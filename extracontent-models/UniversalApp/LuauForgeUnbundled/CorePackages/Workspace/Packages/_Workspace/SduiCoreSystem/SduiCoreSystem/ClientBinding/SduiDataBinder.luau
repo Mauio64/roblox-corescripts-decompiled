@@ -28,13 +28,14 @@ local fFlagSduiMarketplaceCatalogSortSupport = SharedFlags.FFlagSduiMarketplaceC
 local fFlagSduiAddMarketplaceEntityDataHydration = SharedFlags.FFlagSduiAddMarketplaceEntityDataHydration
 local fFlagSduiAddCollectibleItemDataHydration = SharedFlags.FFlagSduiAddCollectibleItemDataHydration
 local fFlagSduiLeaderboardComponent = SharedFlags.FFlagSduiLeaderboardComponent
-local fFlagSduiDevStoreSeeAllSupport = SharedFlags.FFlagSduiDevStoreSeeAllSupport
 local fFlagSduiCapabilityBindings = SharedFlags.FFlagSduiCapabilityBindings
 local fFlagSduiSupportRatingNoPercent = SharedFlags.FFlagSduiSupportRatingNoPercent
 local fFlagSduiNotificationBadgeHydration = SharedFlags.FFlagSduiNotificationBadgeHydration
 
 local FFlagSduiAddMarketplaceItemFavoriteHydration = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/FFlagSduiAddMarketplaceItemFavoriteHydration")
 local fFlagSduiBuyRobuxHydration = SharedFlags.FFlagSduiBuyRobuxHydration
+local fFlagSduiToggleGamePassVote = SharedFlags.FFlagSduiToggleGamePassVote
+local fFlagEnableGroupSidebarSdui = SharedFlags.FFlagEnableGroupSidebarSdui
 
 local dataStatus = DataHydration.DataHydrationTypes.DataStatus
 
@@ -108,6 +109,20 @@ local function updateGamePassStore(p2)
 	DataHydration.Game.getGamePassStore(false).updateGamePassInfos(p2)
 end
 
+local function updateGamePassVoteStore(gamePassVote)
+	local v5 = {}
+
+	for k, item in gamePassVote do
+		v5[k] = {
+			totalUpVotes = tonumber(item.totalUpVotes) or 0,
+			totalDownVotes = tonumber(item.totalDownVotes) or 0,
+			userVote = item.userVote
+		}
+	end
+
+	DataHydration.Game.getGamePassVoteStore(false).updateGamePassVotes(v5)
+end
+
 local function updatePlayabilityStore(p2)
 	DataHydration.Game.getPlayabilityStore(false).updatePlayabilities(p2)
 end
@@ -179,6 +194,10 @@ end
 
 local function updateCommunityUserMembershipStore(p2)
 	DataHydration.CommunityUserMembership.getCommunityUserMembershipStore(false).updateMemberships(p2)
+end
+
+local function updateGroupInfoStore(p2)
+	DataHydration.Group.getGroupInfoStore(false).updateGroupInfos(p2)
 end
 
 local function calculateBadgeDerivedField(p2, data, p3)
@@ -324,6 +343,10 @@ local function getDataObjectSignal(p2, list, p3, p4)
 
 			return DataHydration.Game.getUserVoteFeedbackMetadataStore(false).getUserVoteFeedbackMetadata((tostring(p3)))
 		else
+			if fFlagEnableGroupSidebarSdui and p2 == SduiDataBindingContentType.community then
+				return DataHydration.Group.getGroupInfoStore(false).getGroupInfo(p3)
+			end
+
 			if fFlagSduiCommunitySectionSupport then
 				if p2 == SduiDataBindingContentType.community then
 					return DataHydration.Community.getCommunityInfoStore(false).getCommunityInfo(p3)
@@ -336,7 +359,13 @@ local function getDataObjectSignal(p2, list, p3, p4)
 
 			if p2 == "gamePass" then
 				return DataHydration.Game.getGamePassStore(false).getGamePassInfo((tostring(p3)))
-			elseif p2 == "event" then
+			end
+
+			if fFlagSduiToggleGamePassVote and p2 == SduiDataBindingContentType.gamePassVote then
+				return DataHydration.Game.getGamePassVoteStore(false).getGamePassVote((tostring(p3)))
+			end
+
+			if p2 == "event" then
 				return DataHydration.ExperienceEvents.getExperienceEventInfoStore(false).getExperienceEventInfo(p3)
 			end
 
@@ -390,12 +419,10 @@ local function getDataObjectSignal(p2, list, p3, p4)
 				return DataHydration.LeaderboardStats.getLeaderboardStatsStore(false).getLeaderboardStats((tostring(p3)))
 			end
 
-			if fFlagSduiDevStoreSeeAllSupport then
-				if p2 == "gameDeveloperProduct" then
-					return DataHydration.Game.getGameDeveloperProductStore(false).getGameDeveloperProductInfo((tostring(p3)))
-				elseif p2 == "gameSubscription" then
-					return DataHydration.Game.getGameSubscriptionStore(false).getGameSubscriptionInfo((tostring(p3)))
-				end
+			if p2 == "gameDeveloperProduct" then
+				return DataHydration.Game.getGameDeveloperProductStore(false).getGameDeveloperProductInfo((tostring(p3)))
+			elseif p2 == "gameSubscription" then
+				return DataHydration.Game.getGameSubscriptionStore(false).getGameSubscriptionInfo((tostring(p3)))
 			end
 
 			if fFlagSduiNotificationBadgeHydration and p2 == "notificationBadge" then
@@ -439,6 +466,10 @@ local function calculateDerivedFieldValue(p2, p3, p4, p5)
 
 	if p2 == SduiDataBindingContentType.universeUserVoteFeedbackMetadata then
 		return DataHydration.Game.getUserVoteFeedbackMetadataStore(false).calculateDerivedField(p3, p4, p5)
+	end
+
+	if fFlagSduiToggleGamePassVote and p2 == SduiDataBindingContentType.gamePassVote then
+		return DataHydration.Game.getGamePassVoteStore(false).calculateDerivedField(p3, p4, p5)
 	end
 
 	if p2 ~= "event" then
@@ -590,41 +621,43 @@ local function resolveUniverseField(p2, list, p3, p4, p5)
 	return nil, dataStatus.NotReady
 end
 
-local v6 = {
-	badge = getDataHydrationField,
-	creator = getDataHydrationField,
-	universe = resolveUniverseField,
-	ageRecommendation = getDataHydrationField,
-	mediaAsset = getDataHydrationField,
-	socialLink = getDataHydrationField,
-	event = getDataHydrationField,
-	marketplaceCatalogCategory = if fFlagSduiMarketplaceCatalogCategorySupport then getDataHydrationField else nil,
-	marketplaceCatalogSort = if fFlagSduiMarketplaceCatalogSortSupport then getDataHydrationField else nil,
-	marketplaceAsset = if fFlagSduiAddMarketplaceEntityDataHydration then getDataHydrationField else nil,
-	marketplaceBundle = if fFlagSduiAddMarketplaceEntityDataHydration then getDataHydrationField else nil,
-	marketplaceLook = if fFlagSduiAddMarketplaceEntityDataHydration then getDataHydrationField else nil,
-	marketplaceAssetUserFavorite = if FFlagSduiAddMarketplaceItemFavoriteHydration then getDataHydrationField else nil,
-	marketplaceBundleUserFavorite = if FFlagSduiAddMarketplaceItemFavoriteHydration then getDataHydrationField else nil,
-	collectibleItem = if fFlagSduiAddCollectibleItemDataHydration then getDataHydrationField else nil,
-	leaderboardStats = if fFlagSduiLeaderboardComponent then getDataHydrationField else nil,
-	song = getDataHydrationField,
-	gamePass = getDataHydrationField,
-	gameDeveloperProduct = if fFlagSduiDevStoreSeeAllSupport then getDataHydrationField else nil,
-	gameSubscription = if fFlagSduiDevStoreSeeAllSupport then getDataHydrationField else nil,
-	playability = getDataHydrationField,
-	universeUserVote = getDataHydrationField,
-	universeUserFavorite = getDataHydrationField,
-	universeUserFollow = getDataHydrationField,
-	universeUserVoteFeedbackMetadata = getDataHydrationField,
-	userProfile = DataHydration.UserProfile and DataHydration.UserProfile.resolveField,
-	community = if fFlagSduiCommunitySectionSupport then getDataHydrationField else nil,
-	communityUserMembership = if fFlagSduiCommunitySectionSupport then getDataHydrationField else nil,
-	notificationBadge = if fFlagSduiNotificationBadgeHydration then getDataHydrationField else nil,
-	buyRobuxOneTimeProduct = if fFlagSduiBuyRobuxHydration then getDataHydrationField else nil,
-	buyRobuxSubscriptionProduct = if fFlagSduiBuyRobuxHydration then getDataHydrationField else nil,
-	buyRobuxPendingTransfer = if fFlagSduiBuyRobuxHydration then getDataHydrationField else nil,
-	buyRobuxBonusItem = if fFlagSduiBuyRobuxHydration then getDataHydrationField else nil
-}
+local v6 = {}
+v6.badge = getDataHydrationField
+v6.creator = getDataHydrationField
+v6.universe = resolveUniverseField
+v6.ageRecommendation = getDataHydrationField
+v6.mediaAsset = getDataHydrationField
+v6.socialLink = getDataHydrationField
+v6.event = getDataHydrationField
+v6.marketplaceCatalogCategory = if fFlagSduiMarketplaceCatalogCategorySupport then getDataHydrationField else nil
+v6.marketplaceCatalogSort = if fFlagSduiMarketplaceCatalogSortSupport then getDataHydrationField else nil
+v6.marketplaceAsset = if fFlagSduiAddMarketplaceEntityDataHydration then getDataHydrationField else nil
+v6.marketplaceBundle = if fFlagSduiAddMarketplaceEntityDataHydration then getDataHydrationField else nil
+v6.marketplaceLook = if fFlagSduiAddMarketplaceEntityDataHydration then getDataHydrationField else nil
+v6.marketplaceAssetUserFavorite = if FFlagSduiAddMarketplaceItemFavoriteHydration then getDataHydrationField else nil
+v6.marketplaceBundleUserFavorite = if FFlagSduiAddMarketplaceItemFavoriteHydration then getDataHydrationField else nil
+v6.collectibleItem = if fFlagSduiAddCollectibleItemDataHydration then getDataHydrationField else nil
+v6.leaderboardStats = if fFlagSduiLeaderboardComponent then getDataHydrationField else nil
+v6.song = getDataHydrationField
+v6.gamePass = getDataHydrationField
+v6.gamePassVote = if fFlagSduiToggleGamePassVote then getDataHydrationField else nil
+v6.gameDeveloperProduct = getDataHydrationField
+v6.gameSubscription = getDataHydrationField
+v6.playability = getDataHydrationField
+v6.universeUserVote = getDataHydrationField
+v6.universeUserFavorite = getDataHydrationField
+v6.universeUserFollow = getDataHydrationField
+v6.universeUserVoteFeedbackMetadata = getDataHydrationField
+v6.userProfile = DataHydration.UserProfile and DataHydration.UserProfile.resolveField
+local v17 = if fFlagSduiCommunitySectionSupport or fFlagEnableGroupSidebarSdui then getDataHydrationField else nil
+v6.community = v17
+
+v6.communityUserMembership = if fFlagSduiCommunitySectionSupport then getDataHydrationField else nil
+v6.notificationBadge = if fFlagSduiNotificationBadgeHydration then getDataHydrationField else nil
+v6.buyRobuxOneTimeProduct = if fFlagSduiBuyRobuxHydration then getDataHydrationField else nil
+v6.buyRobuxSubscriptionProduct = if fFlagSduiBuyRobuxHydration then getDataHydrationField else nil
+v6.buyRobuxPendingTransfer = if fFlagSduiBuyRobuxHydration then getDataHydrationField else nil
+v6.buyRobuxBonusItem = if fFlagSduiBuyRobuxHydration then getDataHydrationField else nil
 return {
 	updateDataStores = function(data)
 		if data.badge then
@@ -690,9 +723,18 @@ return {
 			end
 		end
 
+		if fFlagEnableGroupSidebarSdui and data.community then
+			local community = data.community
+			DataHydration.Group.getGroupInfoStore(false).updateGroupInfos(community)
+		end
+
 		if data.gamePass then
 			local gamePass = data.gamePass
 			DataHydration.Game.getGamePassStore(false).updateGamePassInfos(gamePass)
+		end
+
+		if fFlagSduiToggleGamePassVote and data.gamePassVote then
+			updateGamePassVoteStore(data.gamePassVote)
 		end
 
 		if data.event then
@@ -753,16 +795,14 @@ return {
 			DataHydration.LeaderboardStats.getLeaderboardStatsStore(false).updateLeaderboardStatsBatch(leaderboardStats)
 		end
 
-		if fFlagSduiDevStoreSeeAllSupport then
-			if data.gameDeveloperProduct then
-				local gameDeveloperProduct = data.gameDeveloperProduct
-				DataHydration.Game.getGameDeveloperProductStore(false).updateGameDeveloperProductInfos(gameDeveloperProduct)
-			end
+		if data.gameDeveloperProduct then
+			local gameDeveloperProduct = data.gameDeveloperProduct
+			DataHydration.Game.getGameDeveloperProductStore(false).updateGameDeveloperProductInfos(gameDeveloperProduct)
+		end
 
-			if data.gameSubscription then
-				local gameSubscription = data.gameSubscription
-				DataHydration.Game.getGameSubscriptionStore(false).updateGameSubscriptionInfos(gameSubscription)
-			end
+		if data.gameSubscription then
+			local gameSubscription = data.gameSubscription
+			DataHydration.Game.getGameSubscriptionStore(false).updateGameSubscriptionInfos(gameSubscription)
 		end
 
 		if fFlagSduiNotificationBadgeHydration and data.notificationBadge then
@@ -780,13 +820,13 @@ return {
 			return nil, nil
 		end
 
-		local v25 = v6[p2]
+		local v24 = v6[p2]
 
-		if v25 == nil then
+		if v24 == nil then
 			return nil, nil
 		end
 
-		return v25(p2, list, p3, p4, p5)
+		return v24(p2, list, p3, p4, p5)
 	end,
 	calculateBadgeDerivedField = calculateBadgeDerivedField,
 	calculateUniverseDerivedField = calculateUniverseDerivedField,

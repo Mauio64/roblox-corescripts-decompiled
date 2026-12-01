@@ -2,9 +2,9 @@ local CorePackages = game:GetService("CorePackages")
 local HttpService = game:GetService("HttpService")
 local HttpRbxApiService = game:GetService("HttpRbxApiService")
 
-local module = require("@luauforge/bundled/dVn")
-local module2 = require("@luauforge/bundled/dzP")
-local module3 = require("@luauforge/bundled/dPU")
+local module = require("@luauforge/bundled/ecW")
+local module2 = require("@luauforge/bundled/dGO")
+local module3 = require("@luauforge/bundled/dXk")
 local Dash = require(CorePackages.Packages.Dash)
 require("@game/CorePackages/Workspace/Packages/Http")
 require("@game/CorePackages/Workspace/Packages/AvatarExperienceCatalog")
@@ -12,7 +12,7 @@ require("@game/CorePackages/Workspace/Packages/AvatarExperienceCatalog")
 local LuaSocialLibrariesDeps = require(CorePackages.Packages.LuaSocialLibrariesDeps)
 local NetworkingShareLinks = require("@game/CorePackages/Workspace/Packages/NetworkingShareLinks")
 
-local module5 = require("@luauforge/bundled/dVo")
+local module5 = require("@luauforge/bundled/ecX")
 
 local fFlagAXCatalogMakeupSupport = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXCatalogMakeupSupport
 

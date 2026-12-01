@@ -7,6 +7,7 @@ return {
 	authModalShown = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics/Events/authModalShown"),
 	authMsgShown = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics/Events/authMsgShown"),
 	authPageload = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics/Events/authPageload"),
+	pioneerAgeRestrictedActionClicked = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics/Events/pioneerAgeRestrictedActionClicked"),
 	pioneerAgeRestrictedBlocked = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics/Events/pioneerAgeRestrictedBlocked"),
 	pioneerAgeRestrictedInterstitialImpression = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics/Events/pioneerAgeRestrictedInterstitialImpression"),
 	usernameSuggestionShown = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics/Events/usernameSuggestionShown"),

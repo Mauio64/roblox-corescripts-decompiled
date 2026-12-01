@@ -6,12 +6,12 @@ local isVRAppBuild = require("@game/CorePackages/Workspace/Packages/AppCommonLib
 
 local Promise = require(CorePackages.Packages.Promise)
 
-local module = require("@luauforge/bundled/dRg")
+local module = require("@luauforge/bundled/dYw")
 
-local module2 = require("@luauforge/bundled/ipN")
+local module2 = require("@luauforge/bundled/iAV")
 
-local module3 = require("@luauforge/bundled/dPh")
-local module4 = require("@luauforge/bundled/dPi")
+local module3 = require("@luauforge/bundled/dWx")
+local module4 = require("@luauforge/bundled/dWy")
 
 local isSpatial = require("@game/CorePackages/Workspace/Packages/AppCommonLib").isSpatial
 

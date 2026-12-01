@@ -21,7 +21,7 @@ local v5 = {
 	variant = ChatBubbleEnum.BUBBLE_VARIANTS.SINGLE
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hvY_ChatBubbleGroupable(p2)
+function LUAUFORGE_MODULE_GLOBALS_hFR_ChatBubbleGroupable(p2)
 	local union = Cryo.Dictionary.union(v5, p2)
 	local v6 = union.alignment == Enum.HorizontalAlignment.Left
 	local size_500 = useTokens().Size.Size_500
@@ -69,4 +69,4 @@ function LUAUFORGE_MODULE_GLOBALS_hvY_ChatBubbleGroupable(p2)
 	}, element)
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_hvY_ChatBubbleGroupable)
+return React.memo(LUAUFORGE_MODULE_GLOBALS_hFR_ChatBubbleGroupable)

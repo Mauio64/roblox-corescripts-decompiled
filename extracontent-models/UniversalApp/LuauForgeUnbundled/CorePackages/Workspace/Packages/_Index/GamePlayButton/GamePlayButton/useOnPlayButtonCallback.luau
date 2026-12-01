@@ -1,7 +1,7 @@
 local ApiPostPreparePurchase = require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/ApiPostPreparePurchase")
 local GamePlayButtonShareLinkAnalytics = require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/GamePlayButtonShareLinkAnalytics")
 local OpenCentralOverlayForPurchaseGame = require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/OpenCentralOverlayForPurchaseGame")
-local module4 = require("@luauforge/bundled/bGC")
+local module4 = require("@luauforge/bundled/bNW")
 local PlayButtonReferralSource = require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/PlayButtonReferralSource")
 local PlayButtonStates = require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/PlayButtonStates")
 require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/PlayButtonTypes")

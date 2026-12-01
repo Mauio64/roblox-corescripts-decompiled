@@ -9,6 +9,7 @@ local VideoUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/Ser
 local fFlagLuaAppOneByTwoHoverIdleAutoplay = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppOneByTwoHoverIdleAutoplay
 
 local fFlagLuaAppSduiSuppressVideoDetectorDuringScroll = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiSuppressVideoDetectorDuringScroll
+local fFlagLuaAppSduiFullBleedHero = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiFullBleedHero
 
 local useTokens = Foundation.Hooks.useTokens
 
@@ -38,19 +39,26 @@ local function SduiVideoThumbnail(props)
 	end
 
 	if fFlagLuaAppOneByTwoHoverIdleAutoplay then
-		local v8 = if props.videoPlayer then props.videoPlaybackContext else nil
+		local videoPlaybackContext = if props.videoPlayer then props.videoPlaybackContext else nil
+		local v8 = props.videoPlayer ~= nil
+		local v13
+
+		if props.videoPlayer then
+			v13 = { videoKey = v6, isUserIntentModeAutoplayCandidate = 0 }
+
+			local v14 = if fFlagLuaAppSduiFullBleedHero then props.isUserIntentModeAutoplayCandidate == true else false
+			v13.isUserIntentModeAutoplayCandidate = v14
+		end
+
 		useTagAsViewportAutoplayCandidate(
 			playbackCandidateRef,
+			videoPlaybackContext,
 			v8,
-			props.videoPlayer ~= nil,
 			nil,
 			nil,
 			nil,
 			nil,
-			props.videoPlayer and {
-				videoKey = v6,
-				isUserIntentModeAutoplayCandidate = false
-			} or nil
+			v13
 		)
 	end
 

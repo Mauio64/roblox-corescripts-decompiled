@@ -1,14 +1,11 @@
 local gameCollectionItemTypes = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/DiscoveryTypes").GameCollectionItemTypes
 
-local fFlagLuaAppEmphasisGameTileVideo = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppEmphasisGameTileVideo
-
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/React")
 local emphasisGameTile = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/GameTile").EmphasisGameTile
 require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/VideoUtils")
 
 local memo = React.memo(function(props)
-	local createElement = React.createElement
-	local v6 = {
+	return React.createElement(emphasisGameTile, {
 		size = props.item.sizeOverride,
 		index = props.index,
 		layoutOrder = props.index,
@@ -34,15 +31,8 @@ local memo = React.memo(function(props)
 		textSizeOffset = props.textSizeOffset,
 		showDescription = props.item.showDescription,
 		zIndex = props.zIndex,
-		videoPlaybackContext = props.videoPlaybackContext,
-		appPage = 0,
-		videoAnalytics = 0
-	}
-	local v7 = if fFlagLuaAppEmphasisGameTileVideo then props.appPage else nil
-	v6.appPage = v7
-	local v8 = if fFlagLuaAppEmphasisGameTileVideo then props.videoAnalytics else nil
-	v6.videoAnalytics = v8
-	return createElement(emphasisGameTile, v6)
+		videoPlaybackContext = props.videoPlaybackContext
+	})
 end)
 
 return function(p2)

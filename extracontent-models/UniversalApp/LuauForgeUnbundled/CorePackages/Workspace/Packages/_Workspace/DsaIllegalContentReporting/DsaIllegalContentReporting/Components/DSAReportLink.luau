@@ -16,7 +16,7 @@ local useStyle = UIBlox.Core.Style.useStyle
 
 local v5 = { OPEN_CUSTOM_WEBVIEW = 20 }
 
-function LUAUFORGE_MODULE_GLOBALS_dal_DSAReportLink()
+function LUAUFORGE_MODULE_GLOBALS_dfx_DSAReportLink()
 	local v6 = useStyle()
 	local v7 = usePreferredInput() == Responsive.Input.Directional
 
@@ -89,10 +89,10 @@ function LUAUFORGE_MODULE_GLOBALS_dal_DSAReportLink()
 	})
 end
 
-function LUAUFORGE_MODULE_GLOBALS_dal_WrapperContainer()
+function LUAUFORGE_MODULE_GLOBALS_dfx_WrapperContainer()
 	return React.createElement(styleProviderWithDefaultTheme, { withDarkTheme = true }, {
-		Button = React.createElement(LUAUFORGE_MODULE_GLOBALS_dal_DSAReportLink)
+		Button = React.createElement(LUAUFORGE_MODULE_GLOBALS_dfx_DSAReportLink)
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_dal_WrapperContainer
+return LUAUFORGE_MODULE_GLOBALS_dfx_WrapperContainer

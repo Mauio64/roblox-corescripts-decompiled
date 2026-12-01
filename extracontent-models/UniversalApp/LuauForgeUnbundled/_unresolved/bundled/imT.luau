@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/imU"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/React/React"))

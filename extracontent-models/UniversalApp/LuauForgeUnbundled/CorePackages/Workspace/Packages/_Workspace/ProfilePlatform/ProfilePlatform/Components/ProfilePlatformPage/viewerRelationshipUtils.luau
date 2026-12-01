@@ -1,5 +1,5 @@
 require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Types")
-local module = require("@luauforge/bundled/feH")
+local module = require("@luauforge/bundled/foj")
 local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Enums")
 local FriendStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Analytics/FriendStatus")
 

@@ -21,6 +21,10 @@ local function getStatusIndicatorSize(p, p2, flag: boolean)
 		return p.Size.Size_200
 	end
 
+	if p2 == StatusIndicatorSize.XXSmall then
+		return p.Size.Size_100
+	end
+
 	return p.Size.Size_150
 end
 

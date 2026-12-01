@@ -5,7 +5,7 @@ local React = require(parent.React)
 local ReactRoblox = require(parent.ReactRoblox)
 local Foundation = require(parent.Foundation)
 local Loading = Foundation.Loading
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local useTokens = Foundation.Hooks.useTokens
 local ReactFocusNavigation = require(parent.ReactFocusNavigation)
 local RoactUtils = require(parent.RoactUtils)
@@ -353,7 +353,7 @@ local function SduiPageWrapperEntryPoint(props, p)
 					IgnoreGuiInset = true
 				},
 				{
-					Snackbar = React.createElement(Snackbar, {
+					Snackbar = React.createElement(Snackbar_DEPRECATED, {
 						title = v9.snackbarConfig.title,
 						icon = v9.snackbarConfig.icon,
 						Position = UDim2.new(0.5, 0, 1, -v.Padding.XLarge),

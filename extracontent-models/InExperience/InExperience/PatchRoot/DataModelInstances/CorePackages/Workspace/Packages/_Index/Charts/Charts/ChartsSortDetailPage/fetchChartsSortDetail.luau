@@ -19,7 +19,6 @@ local buildChartsSortDetailRequest = require(Charts.ChartsSortDetailPage.buildCh
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSduiChartsSortDetailGenreFilter = SharedFlags.FFlagSduiChartsSortDetailGenreFilter
-local FFlagSduiAdvertiseRuntimeSupportSets = SharedFlags.FFlagSduiAdvertiseRuntimeSupportSets
 
 local function getInheritedFilterSelections() -- 3 equivalent calls inferred from this helper
 	return getSduiClientPageScope(ChartsConstants.ConfigKey).get(ChartsPageScopeFields.FilterSelections)
@@ -98,16 +97,7 @@ local function fetchChartsSortDetail(sortId: string, loadTimer)
 	local ServiceContractsProto = require(parent.ServiceContractsProto)
 	local charts_page = ServiceContractsProto.apppageplatform.charts.charts_page
 
-	local clientCapabilities = ServiceContractsProto.apppageplatform.shared.client_capabilities.ClientCapabilities
-	local clientCapabilities2
-
-	if FFlagSduiAdvertiseRuntimeSupportSets then
-		clientCapabilities2 = SduiCapabilities.buildClientCapabilities()
-	else
-		clientCapabilities2 = clientCapabilities.new({
-			enabled_capabilities = SduiCapabilities.getEnabledCapabilityNumbers({ "CAPABILITY_SUPPORTS_HYDRATION_CLIENT_HINTS" })
-		})
-	end
+	local clientCapabilities = SduiCapabilities.buildClientCapabilities()
 
 	local function buildBody(contentPageToken: string?)
 		local v = {
@@ -130,7 +120,7 @@ local function fetchChartsSortDetail(sortId: string, loadTimer)
 
 		v.cachedRobloxComponentToTemplateId = getSduiTemplateStore().getCachedRobloxComponentToTemplateId("ChartsSortDetail")
 
-		v.clientCapabilities = clientCapabilities2
+		v.clientCapabilities = clientCapabilities
 		return buildChartsSortDetailRequest(charts_page, v)
 	end
 

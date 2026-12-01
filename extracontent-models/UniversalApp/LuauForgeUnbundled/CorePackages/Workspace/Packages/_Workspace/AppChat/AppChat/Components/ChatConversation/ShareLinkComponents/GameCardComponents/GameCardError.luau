@@ -6,7 +6,7 @@ local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspac
 
 local v5, v6 = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Utils/loadFoundationCloudAsset")("pictograms/alert")
 
-function LUAUFORGE_MODULE_GLOBALS_hwJ_GameCardError()
+function LUAUFORGE_MODULE_GLOBALS_hGD_GameCardError()
 	local v7 = useTokens()
 	local v8 = useLocalization({
 		contentLoadingFailed = "Feature.Chat.Label.ContentLoadingFailed"
@@ -35,4 +35,4 @@ function LUAUFORGE_MODULE_GLOBALS_hwJ_GameCardError()
 	)
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_hwJ_GameCardError)
+return React.memo(LUAUFORGE_MODULE_GLOBALS_hGD_GameCardError)

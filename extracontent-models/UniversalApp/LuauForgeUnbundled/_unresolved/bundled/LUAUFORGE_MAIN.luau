@@ -16,16 +16,16 @@ if require("@luauforge/bundled/b") then
 	local module = require("@luauforge/bundled/c")
 	game:BindToClose(module())
 else
-	local v5 = if require("@luauforge/bundled/irS") then require("@luauforge/bundled/irT").start(coroutine.running()) else nil
+	local v5 = if require("@luauforge/bundled/iDb") then require("@luauforge/bundled/iDc").start(coroutine.running()) else nil
 
-	if require("@luauforge/bundled/irV") then
+	if require("@luauforge/bundled/iDe") then
 		NotificationService.SelectedTheme = "dark"
 	end
 
 	local module = require("@game/CorePackages/Workspace/Packages/_Workspace/CoreScriptsErrorBoundary/LoggingProtocol")
 
 	module.default:logEventOnce("lua_app_starter_script_requires_begin")
-	local discoveryAppLaunchTracker = require("@luauforge/bundled/hPY").DiscoveryAppLaunchTracker
+	local discoveryAppLaunchTracker = require("@luauforge/bundled/iaz").DiscoveryAppLaunchTracker
 
 	if discoveryAppLaunchTracker.isEnabled() then
 		discoveryAppLaunchTracker.createDefault(module.default)
@@ -35,15 +35,15 @@ else
 		discoveryAppLaunchTracker.default:onMilestoneChanged("lua_app_starter_script_requires_begin")
 	end
 
-	local module2 = require("@luauforge/bundled/igA")
+	local module2 = require("@luauforge/bundled/irM")
 	local defineFastInt = game:DefineFastInt("EnableSentryUARolloutPercentage", 0)
 
 	if module2 and not UserSettings().GameSettings:InStudioMode() then
-		local module3 = require("@luauforge/bundled/ifv")
-		local module4 = require("@luauforge/bundled/ign")
-		local module5 = require("@luauforge/bundled/igo")
-		local module6 = require("@luauforge/bundled/igB")
-		local module7 = require("@luauforge/bundled/igC")
+		local module3 = require("@luauforge/bundled/iqF")
+		local module4 = require("@luauforge/bundled/irz")
+		local module5 = require("@luauforge/bundled/irA")
+		local module6 = require("@luauforge/bundled/irN")
+		local module7 = require("@luauforge/bundled/irO")
 
 		local fFlagDisableGoogleAnalyticsErrorReporting = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagDisableGoogleAnalyticsErrorReporting
 
@@ -73,11 +73,11 @@ else
 		end
 	end
 
-	require("@luauforge/bundled/ggm").ExperimentCacheManager.default:initialize()
+	require("@luauforge/bundled/goD").ExperimentCacheManager.default:initialize()
 
 	local RoactGamepad = require(CorePackages.Packages.RoactGamepad)
 	local isVRAppBuild = require("@game/CorePackages/Workspace/Packages/AppCommonLib").IsVRAppBuild
-	local soundManager = require("@luauforge/bundled/fGA").SoundManager
+	local soundManager = require("@luauforge/bundled/fQk").SoundManager
 	RoactGamepad.Config.Enabled = not isVRAppBuild()
 
 	local config = RoactGamepad.Config
@@ -90,26 +90,26 @@ else
 	UIBlox.init(require("@luauforge/bundled/d"))
 
 	if require("@game/CorePackages/Workspace/Packages/SharedFlags").GetFFlagEnableCrossExpVoice() then
-		require("@luauforge/bundled/fHd").IXPManager.default:initialize()
+		require("@luauforge/bundled/fQN").IXPManager.default:initialize()
 	end
 
-	local module3 = require("@luauforge/bundled/ego")
-	local module4 = require("@luauforge/bundled/irW")
-	local module5 = require("@luauforge/bundled/ifv")
-	local module6 = require("@luauforge/bundled/ign")
-	local module7 = require("@luauforge/bundled/igo")
-	local module8 = require("@luauforge/bundled/igB")
+	local module3 = require("@luauforge/bundled/eoF")
+	local module4 = require("@luauforge/bundled/iDf")
+	local module5 = require("@luauforge/bundled/iqF")
+	local module6 = require("@luauforge/bundled/irz")
+	local module7 = require("@luauforge/bundled/irA")
+	local module8 = require("@luauforge/bundled/irN")
 	local module9 = require("@luauforge/bundled/n")
-	local module10 = require("@luauforge/bundled/irR")
-	local module11 = require("@luauforge/bundled/isd")
-	local module12 = require("@luauforge/bundled/isj")
-	local module13 = require("@luauforge/bundled/isk")
-	local module14 = require("@luauforge/bundled/igC")
+	local module10 = require("@luauforge/bundled/iDa")
+	local module11 = require("@luauforge/bundled/iDm")
+	local module12 = require("@luauforge/bundled/iDs")
+	local module13 = require("@luauforge/bundled/iDt")
+	local module14 = require("@luauforge/bundled/irO")
 
 	local fFlagDisableGoogleAnalyticsErrorReporting = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagDisableGoogleAnalyticsErrorReporting
 
 	local IXPService = game:GetService("IXPService")
-	local appUserLayers = require("@luauforge/bundled/dPQ").AppUserLayers
+	local appUserLayers = require("@luauforge/bundled/dXg").AppUserLayers
 
 	local getDefaultQualityLevel = require("@game/CorePackages/Workspace/Packages/AppCommonLib").GetDefaultQualityLevel
 
@@ -118,33 +118,33 @@ else
 	local defineFastFlag = game:DefineFastFlag("DebugLuaAppThrowErrorInStarterScript", false)
 
 	if not game:DefineFastFlag("GranularExportsBucket", false) then
-		if not require("@luauforge/bundled/isl") then
-			require("@luauforge/bundled/hGO")
+		if not require("@luauforge/bundled/iDu") then
+			require("@luauforge/bundled/hRp")
 		end
 
 		if not game:DefineFastFlag("LoginV2GranularExports", false) then
-			require("@luauforge/bundled/ism")
+			require("@luauforge/bundled/iDv")
 		end
 
 		if not require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagGenericAbuseReportingGranularExports then
-			require("@luauforge/bundled/hHd")
+			require("@luauforge/bundled/hRE")
 		end
 
 		if not game:DefineFastFlag("SquadsGranularExports", false) then
-			require("@luauforge/bundled/isn")
-			require("@luauforge/bundled/iso")
+			require("@luauforge/bundled/iDw")
+			require("@luauforge/bundled/iDx")
 		end
 
 		if not game:DefineFastFlag("AppChatGranularExports", false) then
-			require("@luauforge/bundled/ist")
+			require("@luauforge/bundled/iDC")
 		end
 
 		if not game:DefineFastFlag("FriendsLandingExports", false) then
-			require("@luauforge/bundled/isB")
+			require("@luauforge/bundled/iDK")
 		end
 
 		if not game:DefineFastFlag("EditProfileGranularExports", false) then
-			require("@luauforge/bundled/hhP")
+			require("@luauforge/bundled/hrC")
 		end
 	end
 
@@ -178,7 +178,7 @@ else
 		end
 	end
 
-	require("@luauforge/bundled/isD").initDataModelStreamWsClient()
+	require("@luauforge/bundled/iDM").initDataModelStreamWsClient()
 
 	if defineFastFlag then
 		error("This is a test error raised by FFlagDebugLuaAppThrowErrorInStarterScript")
@@ -206,7 +206,7 @@ else
 	module4.startup()
 
 	if require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagInitializeSduiForApp then
-		require("@luauforge/bundled/isN")()
+		require("@luauforge/bundled/iDW")()
 	end
 
 	local v8 = module3.createElement(module9, { appName = "LuaApp" })
@@ -242,7 +242,7 @@ else
 		require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagDebugForceConsoleSafeInsets
 		and UserSettings().GameSettings:InStudioMode()
 	then
-		require("@luauforge/bundled/dXA").GetDisplayStore().forceConsoleSafeInsets()
+		require("@luauforge/bundled/efh").GetDisplayStore().forceConsoleSafeInsets()
 	end
 
 	if require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagAvatarJointUpgradeInUA then
@@ -255,7 +255,7 @@ else
 	end
 
 	local defineFastFlag2 = game:DefineFastFlag("EnableCorescriptTrackerForLuaApp", false)
-	local module15 = require("@luauforge/bundled/itq")
+	local module15 = require("@luauforge/bundled/iEJ")
 
 	if defineFastFlag2 then
 		module15.start(true, nil, module15.MemoryScope.UniversalApp)

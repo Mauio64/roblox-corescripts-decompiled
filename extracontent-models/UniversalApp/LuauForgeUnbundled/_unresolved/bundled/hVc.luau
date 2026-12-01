@@ -1,1 +1,3 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/SignalsReact/SignalsReact"))
+return {
+	BEDUI_VERSIONS = { V1 = "v1", DEV = "v_dev" }
+}

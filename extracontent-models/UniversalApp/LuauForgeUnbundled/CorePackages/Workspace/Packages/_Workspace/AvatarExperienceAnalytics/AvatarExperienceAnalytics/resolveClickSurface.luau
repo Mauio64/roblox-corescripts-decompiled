@@ -1,5 +1,7 @@
 local UnifiedEventLogConstants = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/UnifiedEventLogConstants")
-local avatarScreenProperties = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceNavigation").AvatarRoute.AvatarScreenProperties
+local AvatarExperienceNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceNavigation")
+require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/UnifiedEventEnums")
+local avatarScreenProperties = AvatarExperienceNavigation.AvatarRoute.AvatarScreenProperties
 
 local function resolveClickSurface(instance, p2)
 	if not (instance:GetAttribute(UnifiedEventLogConstants.ATTRIBUTE_PREFIX .. "surface") == nil and (p2 and p2.current and p2.opaque)) then

@@ -138,7 +138,6 @@ local SharedFlags16 = require(parent.SharedFlags)
 local FFlagLuaAppTileVideoCandidateOnly = SharedFlags16.FFlagLuaAppTileVideoCandidateOnly
 local SharedFlags17 = require(parent.SharedFlags)
 local FFlagLuaAppOneByTwoHoverIdleAutoplay = SharedFlags17.FFlagLuaAppOneByTwoHoverIdleAutoplay
-local defineFastFlag = game:DefineFastFlag("LuaAppKeepTileBadgesDuringVideo", false)
 local SharedFlags18 = require(parent.SharedFlags)
 local FFlagLuaAppVideoTileDisableActivation = SharedFlags18.FFlagLuaAppVideoTileDisableActivation
 local SharedFlags19 = require(parent.SharedFlags)
@@ -1216,17 +1215,13 @@ function extended:renderContent(reducedMotion, p, p2)
 		thumbnailComponent = createElement(GameTileVideoThumbnail, v7)
 	end
 
-	if defineFastFlag or not self.props.isVideoPlaying then
-		if self.props.tileBadges then
-			v6 = Roact.createFragment({
-				SocialFeaturePill = v6,
-				Badge = React.createElement(GameTileThumbnailBadges, {
-					tileBadgesByPosition = self.props.tileBadges
-				})
+	if self.props.tileBadges then
+		v6 = Roact.createFragment({
+			SocialFeaturePill = v6,
+			Badge = React.createElement(GameTileThumbnailBadges, {
+				tileBadgesByPosition = self.props.tileBadges
 			})
-		end
-	else
-		v6 = nil
+		})
 	end
 
 	if FFlagLuaAppContinueSortInstantPlay and v4.isTreatment1 and not self.props.isHidden then

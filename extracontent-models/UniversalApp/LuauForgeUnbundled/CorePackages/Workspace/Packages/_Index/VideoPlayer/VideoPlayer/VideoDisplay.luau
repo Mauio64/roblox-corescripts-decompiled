@@ -254,6 +254,7 @@ local function VideoDisplay(props)
 				video = props.video,
 				muted = props.muted,
 				looped = props.looped,
+				internalVideoUsage = props.internalVideoUsage,
 				videoPlayerRef = videoPlayerRef,
 				videoDisplayRef = ref,
 				onVideoLooped = v6,

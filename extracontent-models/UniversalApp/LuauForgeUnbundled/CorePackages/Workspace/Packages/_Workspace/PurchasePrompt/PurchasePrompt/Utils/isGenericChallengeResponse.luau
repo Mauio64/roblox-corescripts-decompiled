@@ -1,6 +1,6 @@
 local GetFFlagEnablePerformPurchaseGCSHandling = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Flags/GetFFlagEnablePerformPurchaseGCSHandling")
 
-function LUAUFORGE_MODULE_GLOBALS_bfe_isGenericChallengeResponse(value)
+function LUAUFORGE_MODULE_GLOBALS_biu_isGenericChallengeResponse(value)
 	if type(value) ~= "string" then
 		return false
 	end
@@ -22,4 +22,4 @@ function LUAUFORGE_MODULE_GLOBALS_bfe_isGenericChallengeResponse(value)
 	return v5
 end
 
-return LUAUFORGE_MODULE_GLOBALS_bfe_isGenericChallengeResponse
+return LUAUFORGE_MODULE_GLOBALS_biu_isGenericChallengeResponse

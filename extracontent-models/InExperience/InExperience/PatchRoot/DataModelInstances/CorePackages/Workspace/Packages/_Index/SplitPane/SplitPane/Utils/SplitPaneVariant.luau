@@ -70,7 +70,7 @@ local function resolveVariant() -- 1 equivalent call inferred from this helper
 	return variant
 end
 
-local function getVariantConfig() -- 12 equivalent calls inferred from this helper
+local function getVariantConfig() -- 13 equivalent calls inferred from this helper
 	if not v5 then
 		resolveVariant() -- inferred equivalent call
 	end
@@ -206,6 +206,14 @@ local function getBadgesSeeAllSplitPaneEligibility()
 	return SplitPaneSlot.Support
 end
 
+local function getLeaderboardSeeAllSplitPaneEligibility()
+	if FFlagSplitPaneExperimentVariants and not getVariantConfig().supportSlotEligible then -- inferred equivalent call
+		return nil
+	end
+
+	return SplitPaneSlot.Support
+end
+
 return {
 	getVariantConfig = getVariantConfig,
 	isPaneCollapsedByDefault = isPaneCollapsedByDefault,
@@ -220,5 +228,6 @@ return {
 	getExperienceDetailSplitPaneEligibility = getExperienceDetailSplitPaneEligibility,
 	getDevStoreSeeAllSplitPaneEligibility = getDevStoreSeeAllSplitPaneEligibility,
 	getBadgesSeeAllSplitPaneEligibility = getBadgesSeeAllSplitPaneEligibility,
+	getLeaderboardSeeAllSplitPaneEligibility = getLeaderboardSeeAllSplitPaneEligibility,
 	variantConfigs = { v, v2, v3, v4 }
 }

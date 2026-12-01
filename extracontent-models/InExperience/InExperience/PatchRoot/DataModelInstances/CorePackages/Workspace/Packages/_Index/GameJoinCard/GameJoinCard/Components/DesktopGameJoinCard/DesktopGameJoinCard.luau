@@ -35,6 +35,7 @@ local FFlagJoinabilityCTAContextCopy = SharedFlags.FFlagJoinabilityCTAContextCop
 local FFlagDesktopGameJoinCardGamepadSupport = SharedFlags.FFlagDesktopGameJoinCardGamepadSupport
 local FFlagConsoleOpenGameJoinCard = SharedFlags.FFlagConsoleOpenGameJoinCard
 local FFlagGameJoinCardContent = SharedFlags.FFlagGameJoinCardContent
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 local useGameJoinCardGamepadNavigation, assignPrimaryFocusRef
 
 if FFlagDesktopGameJoinCardGamepadSupport or FFlagConsoleOpenGameJoinCard then
@@ -170,7 +171,8 @@ local function DesktopGameJoinCard(props)
 				},
 				props.onClose,
 				function(props2, layoutOrder2)
-					return React.createElement(Button, {
+					local createElement = React.createElement
+					local v9 = {
 						ref = props2.focusRef,
 						text = props2.text,
 						onActivated = function()
@@ -182,8 +184,17 @@ local function DesktopGameJoinCard(props)
 						size = props2.inputSize,
 						width = props2.width,
 						tag = "align-x-center fill size-full-0",
-						LayoutOrder = layoutOrder2
-					})
+						LayoutOrder = layoutOrder2,
+						testId = 0
+					}
+					local testId
+
+					if FFlagLuaAppAddTestIdsForArrow then
+						testId = `--game-join-card-action-{props2.id}`
+					end
+
+					v9.testId = testId
+					return createElement(Button, v9)
 				end
 			)
 		end
@@ -450,7 +461,8 @@ local function DesktopGameJoinCard(props)
 					size = InputSize.Medium,
 					tag = "align-x-center fill size-full-0",
 					width = UDim.new(1, 0),
-					LayoutOrder = 1
+					LayoutOrder = 1,
+					testId = FFlagLuaAppAddTestIdsForArrow and "--game-join-card-action-JoinExperience" or nil
 				})
 			end
 
@@ -479,7 +491,8 @@ local function DesktopGameJoinCard(props)
 					onActivated = onActivated3,
 					onStateChanged = onStateChanged,
 					stateLayer = { affordance = StateLayerAffordance.None },
-					LayoutOrder = 3
+					LayoutOrder = 3,
+					testId = FFlagLuaAppAddTestIdsForArrow and "--game-join-card-action-ViewProfile" or nil
 				}, {
 					Label = React.createElement(Text, {
 						Text = text,

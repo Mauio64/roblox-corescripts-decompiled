@@ -33,8 +33,11 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/Purchas
 local SetIsUserEligibleForUnifiedPurchaseFlow = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Actions/SetIsUserEligibleForUnifiedPurchaseFlow")
 local SetPurchaseAnalyticsMetadata = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Actions/SetPurchaseAnalyticsMetadata")
 
+local AppContext = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Utils/AppContext")
 local getProductTypeFromRequestType = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Utils/getProductTypeFromRequestType")
 local meetsBundlePrerequisites = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Utils/meetsBundlePrerequisites")
+
+local FFlagEnableRestrictedBundleSaleLocationPurchasePrompt = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Flags/FFlagEnableRestrictedBundleSaleLocationPurchasePrompt")
 local SetPostPurchaseActions = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Actions/SetPostPurchaseActions")
 local fFlagUpdatePriceTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagUpdatePriceTelemetry
 local selectPrice = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Selectors/selectPrice")
@@ -124,7 +127,16 @@ local function resolveBundlePromptState(p2, p3, p4, p5, p6, p7, p8, p9)
 		local v8 = selectCartPricingOverride(object:getState())
 		local v9 = if v8 == nil then p6 else v8.priceInRobux
 
-		local v10, v11 = meetsBundlePrerequisites(p3, p5, v9, p7)
+		local v10, v11 = meetsBundlePrerequisites(
+			p3,
+			p5,
+			v9,
+			p7,
+			FFlagEnableRestrictedBundleSaleLocationPurchasePrompt and AppContext.get() == AppContext.Enum.IN_EXPERIENCE and {
+				universeId = game.GameId
+			} or nil
+		)
+
 		local v12 = p6
 		local platform = UserInputService:GetPlatform()
 		local v13 = v11 == PurchaseError.NotEnoughRobux

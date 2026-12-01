@@ -17,6 +17,7 @@ local PlayerListVisibilityStore = require(parent.Common.PlayerListVisibilityStor
 local PlayerContextualMenuStore = require(parent.Common.PlayerContextualMenuStore)
 local TeamListView = require(parent.Components.Presentation.TeamListView)
 local useGamepadStickScroll = CoreGuiCommon.Hooks.useGamepadStickScroll
+local FFlagFixLeaderboardFocusError = require(parent.Flags.FFlagFixLeaderboardFocusError)
 
 local function isGamepad(): boolean -- 1 equivalent call inferred from this helper
 	return UserInputService:GetLastInputType().Name:find("Gamepad") ~= nil
@@ -25,6 +26,8 @@ end
 local function ConsoleFocusScrollView(props)
 	local ref = React.useRef(nil)
 	local ref2 = React.useRef(nil)
+
+	local ref3 = React.useRef(nil)
 
 	local v = SignalsReact.useSignalState(PlayerListVisibilityStore.getEffectiveVisible)
 	local v2 = SignalsReact.useSignalState(PlayerContextualMenuStore.getMenuData) ~= nil
@@ -38,33 +41,53 @@ local function ConsoleFocusScrollView(props)
 		v3 = props.isGamepadOverride
 	end
 
+	local scrollingFrameRef = props.scrollViewProps.scrollingFrameRef
+	local scrollingFrameRef2 = React.useCallback(function(current)
+		ref3.current = current
+
+		if typeof(scrollingFrameRef) == "function" then
+			scrollingFrameRef(current)
+		elseif scrollingFrameRef ~= nil then
+			scrollingFrameRef.current = current
+		end
+	end, { ref3, scrollingFrameRef })
+	local scrollingFrameRef3
+
+	if FFlagFixLeaderboardFocusError then
+		scrollingFrameRef3 = ref3
+	else
+		scrollingFrameRef3 = ref2
+	end
+
 	useGamepadStickScroll({
 		actionName = "RbxPlayerListReskinGamepadStickScroll",
-		scrollingFrameRef = ref2,
-		enabled = enabled
+		scrollingFrameRef = scrollingFrameRef3,
+		enabled = enabled,
+		contextActionServiceOverride = props.contextActionServiceOverride,
+		runServiceOverride = props.runServiceOverride
 	})
 
-	local ref3 = React.useRef(Enum.OverrideMouseIconBehavior.None)
-	local ref4 = React.useRef(nil)
-	local ref5 = React.useRef(false)
+	local ref4 = React.useRef(Enum.OverrideMouseIconBehavior.None)
+	local ref5 = React.useRef(nil)
 	local ref6 = React.useRef(false)
+	local ref7 = React.useRef(false)
 
 	local function restoreHud() -- 2 equivalent calls inferred from this helper
-		if not ref6.current then
+		if not ref7.current then
 			return
 		end
 
-		UserInputService.OverrideMouseIconBehavior = ref3.current
-		ref3.current = Enum.OverrideMouseIconBehavior.None
+		UserInputService.OverrideMouseIconBehavior = ref4.current
+		ref4.current = Enum.OverrideMouseIconBehavior.None
 		local selectedCoreObject = GuiService.SelectedCoreObject
 
 		if selectedCoreObject and ref2.current and selectedCoreObject:IsDescendantOf(ref2.current) then
-			GuiService.SelectedCoreObject = ref4.current
+			GuiService.SelectedCoreObject = ref5.current
 		end
 
-		ref4.current = nil
+		ref5.current = nil
+		ref7.current = false
 		ref6.current = false
-		ref5.current = false
 	end
 
 	local function releaseRosterSelection() -- 2 equivalent calls inferred from this helper
@@ -74,7 +97,7 @@ local function ConsoleFocusScrollView(props)
 			GuiService.SelectedCoreObject = nil
 		end
 
-		ref5.current = false
+		ref6.current = false
 	end
 
 	React.useEffect(function()
@@ -84,16 +107,16 @@ local function ConsoleFocusScrollView(props)
 				return function() end
 			end
 
-			if not ref5.current and v3 and ref.current then
-				if not ref6.current then
-					ref4.current = GuiService.SelectedCoreObject
-					ref3.current = UserInputService.OverrideMouseIconBehavior
-					ref6.current = true
+			if not ref6.current and v3 and ref.current then
+				if not ref7.current then
+					ref5.current = GuiService.SelectedCoreObject
+					ref4.current = UserInputService.OverrideMouseIconBehavior
+					ref7.current = true
 				end
 
 				GuiService.SelectedCoreObject = ref.current
 				UserInputService.OverrideMouseIconBehavior = Enum.OverrideMouseIconBehavior.ForceHide
-				ref5.current = true
+				ref6.current = true
 			end
 
 			return function()
@@ -116,21 +139,21 @@ local function ConsoleFocusScrollView(props)
 			return
 		end
 
-		if ref5.current then
+		if ref6.current then
 			GuiService.SelectedCoreObject = ref.current
 
 			return
 		end
 
-		if not ref6.current then
-			ref4.current = GuiService.SelectedCoreObject
-			ref3.current = UserInputService.OverrideMouseIconBehavior
-			ref6.current = true
+		if not ref7.current then
+			ref5.current = GuiService.SelectedCoreObject
+			ref4.current = UserInputService.OverrideMouseIconBehavior
+			ref7.current = true
 		end
 
 		GuiService.SelectedCoreObject = ref.current
 		UserInputService.OverrideMouseIconBehavior = Enum.OverrideMouseIconBehavior.ForceHide
-		ref5.current = true
+		ref6.current = true
 	end, { enabled, allTeams, v3 })
 
 	React.useEffect(function()
@@ -219,6 +242,10 @@ local function ConsoleFocusScrollView(props)
 
 	local clone = table.clone(props.scrollViewProps)
 	clone.ref = ref2
+
+	if FFlagFixLeaderboardFocusError then
+		clone.scrollingFrameRef = scrollingFrameRef2
+	end
 
 	return React.createElement(ScrollView, clone, children)
 end

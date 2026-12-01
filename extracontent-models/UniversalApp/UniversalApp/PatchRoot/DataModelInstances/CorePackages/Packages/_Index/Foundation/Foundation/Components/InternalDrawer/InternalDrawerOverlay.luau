@@ -254,6 +254,7 @@ local function InternalDrawerOverlay(props, callback)
 		local createElement5 = React.createElement
 		local v14 = {
 			LayoutOrder = 2,
+			selection = { Selectable = false },
 			scroll = {
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
 				CanvasSize = UDim2.fromScale(1, 0),

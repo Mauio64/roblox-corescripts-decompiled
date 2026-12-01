@@ -17,8 +17,10 @@ local default = VoiceChatServiceManager.default
 local VoiceIndicatorFunc = require(RobloxGui.Modules.VoiceChat.Components.VoiceIndicatorFunc)
 local showVoiceRestrictionEndedSnackbar = require(RobloxGui.Modules.VoiceChat.Helpers.showVoiceRestrictionEndedSnackbar)
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagProactiveVoiceRestrictionsUFR = SharedFlags.FFlagProactiveVoiceRestrictionsUFR
 local FFlagReactiveVoiceRestrictionsUFR = SharedFlags.FFlagReactiveVoiceRestrictionsUFR
+local FFlagMicIndicatorRequiresVoiceDevice = SharedFlags.FFlagMicIndicatorRequiresVoiceDevice
 local VoiceAnalytics = require(RobloxGui.Modules.Settings.Analytics.VoiceAnalytics)
 local GetFFlagEnableVoiceMuteAnalytics = require(RobloxGui.Modules.Flags.GetFFlagEnableVoiceMuteAnalytics)
 local engineFeature = game:GetEngineFeature("AudioFocusManagement")
@@ -28,6 +30,7 @@ local v = engineFeature and defineFastFlag
 local defineFastFlag2 = game:DefineFastFlag("MicConsumerRegistry", false)
 
 local Chrome2 = require(CorePackages.Workspace.Packages.Chrome)
+local SideSheetOpenBehavior = Chrome2.Enums.SideSheetOpenBehavior
 local SideSheetPlacement = Chrome2.Enums.SideSheetPlacement
 
 local Flags = require(Chrome.ChromeShared.Flags)
@@ -118,152 +121,164 @@ end
 
 local FFlagChangeToggleMicText = require(Chrome.Flags.FFlagChangeToggleMicText)
 
-local v4 = Service:register({
+local v4 = {
 	id = "toggle_mic_mute",
 	label = FFlagChangeToggleMicText and "CoreScripts.TopBar.Mic" or "CoreScripts.TopBar.ToggleMic",
 	sideSheetPlacement = SideSheetPlacement.Unibar,
-	activated = fn,
-	isActivated = isActivated,
-	components = {
-		Icon = function(_)
-			local ICON_SIZE
+	sideSheetOpenBehavior = 0,
+	activated = 0,
+	isActivated = 0,
+	components = 0
+}
+local sideSheetOpenBehavior
 
-			if FFlagTokenizeUnibarConstantsWithStyleProvider then
-				ICON_SIZE = UnibarStyle.use().ICON_SIZE
-			else
-				ICON_SIZE = Constants.ICON_SIZE
+if FFlagKeepSideSheetOpenBesideMenu then
+	sideSheetOpenBehavior = SideSheetOpenBehavior.CloseSheet
+end
+
+v4.sideSheetOpenBehavior = sideSheetOpenBehavior
+v4.activated = fn
+v4.isActivated = isActivated
+v4.components = {
+	Icon = function(_)
+		local ICON_SIZE
+
+		if FFlagTokenizeUnibarConstantsWithStyleProvider then
+			ICON_SIZE = UnibarStyle.use().ICON_SIZE
+		else
+			ICON_SIZE = Constants.ICON_SIZE
+		end
+
+		local v5
+
+		if FFlagEnablePlaytestModeUnibar then
+			v5 = useIsPlaytestMode()
+		end
+
+		local iconStyle = FFlagEnablePlaytestModeUnibar and v5 and "MicDark" or "MicLight"
+		local v6 = nil
+
+		if defineFastFlag2 then
+			local micManager = default:GetMicManager()
+			local v7 = not (micManager and micManager:HasConsumer("voice_chat"))
+				and micManager
+				and micManager:GetConsumerCount() > 0
+			local v8
+
+			if micManager then
+				v8 = micManager.localMuted
 			end
 
-			local v4
-
-			if FFlagEnablePlaytestModeUnibar then
-				v4 = useIsPlaytestMode()
-			end
-
-			local iconStyle = FFlagEnablePlaytestModeUnibar and v4 and "MicDark" or "MicLight"
-			local v5 = nil
-
-			if defineFastFlag2 then
-				local micManager = default:GetMicManager()
-				local v6 = not (micManager and micManager:HasConsumer("voice_chat"))
-					and micManager
-					and micManager:GetConsumerCount() > 0
-				local v7
-
-				if micManager then
-					v7 = micManager.localMuted
+			local state, setState = React.useState(v8 ~= false)
+			local v9, v10 = React.useBinding(0)
+			local _, setState2 = React.useState(0)
+			React.useEffect(function()
+				if not micManager then
+					return
 				end
 
-				local state, setState = React.useState(v7 ~= false)
-				local v8, v9 = React.useBinding(0)
-				local _, setState2 = React.useState(0)
-				React.useEffect(function()
-					if not micManager then
-						return
-					end
-
-					local eventConnection = micManager.muteChanged.Event:Connect(function(p)
-						setState(p ~= false)
-					end)
-					local eventConnection2 = micManager.levelChanged.Event:Connect(function(p)
-						v9(p)
-					end)
-					local eventConnection3 = micManager.hasConsumersChanged.Event:Connect(function()
-						setState2(function(p)
-							return p + 1
-						end)
-					end)
-					return function()
-						eventConnection:Disconnect()
-						eventConnection2:Disconnect()
-						eventConnection3:Disconnect()
-					end
-				end, { micManager })
-				local v10 = state and "Muted" or "Unmuted"
-				local image = v8:map(function(p)
-					return default:GetIcon(v10 .. tostring(p), iconStyle)
+				local eventConnection = micManager.muteChanged.Event:Connect(function(p)
+					setState(p ~= false)
 				end)
-
-				if v6 then
-					local createElement = React.createElement
-					local v11 = {
-						Size = UDim2.new(0, ICON_SIZE, 0, ICON_SIZE),
-						BackgroundTransparency = 1,
-						BorderSizePixel = 0,
-						Image = 0
-					}
-
-					if state then
-						image = default:GetIcon(v10, iconStyle)
-					end
-
-					v11.Image = image
-					v5 = createElement("ImageLabel", v11)
+				local eventConnection2 = micManager.levelChanged.Event:Connect(function(p)
+					v10(p)
+				end)
+				local eventConnection3 = micManager.hasConsumersChanged.Event:Connect(function()
+					setState2(function(p)
+						return p + 1
+					end)
+				end)
+				return function()
+					eventConnection:Disconnect()
+					eventConnection2:Disconnect()
+					eventConnection3:Disconnect()
 				end
-			end
-
-			local v6 = not FFlagProactiveVoiceRestrictionsUFR and "normal" or SignalsReact.useSignalState(function(p)
-				return default:GetVoiceRestrictionState(p)
+			end, { micManager })
+			local v11 = state and "Muted" or "Unmuted"
+			local image = v9:map(function(p)
+				return default:GetIcon(v11 .. tostring(p), iconStyle)
 			end)
 
-			if FFlagProactiveVoiceRestrictionsUFR and v6 == "restricted" then
-				return React.createElement(Foundation.Image, {
-					Image = "icons/controls/microphoneMute",
-					imageStyle = { Transparency = 0.5 },
-					Size = UDim2.fromOffset(ICON_SIZE, ICON_SIZE)
-				})
-			end
-
-			if FFlagReactiveVoiceRestrictionsUFR and v6 == "hiddenUntilRejoin" then
-				return React.createElement("ImageLabel", {
+			if v7 then
+				local createElement = React.createElement
+				local v12 = {
 					Size = UDim2.new(0, ICON_SIZE, 0, ICON_SIZE),
 					BackgroundTransparency = 1,
 					BorderSizePixel = 0,
-					Image = default:GetIcon("Muted", iconStyle)
-				})
-			end
-
-			if v5 then
-				return v5
-			end
-
-			return React.createElement(
-				"Frame",
-				{
-					Size = UDim2.new(0, ICON_SIZE, 0, ICON_SIZE),
-					BackgroundTransparency = 1
-				},
-				{
-					React.createElement(VoiceIndicatorFunc, {
-						userId = tostring(Players.LocalPlayer.UserId),
-						hideOnError = false,
-						iconStyle = iconStyle,
-						selectable = false,
-						size = UDim2.new(0, ICON_SIZE, 0, ICON_SIZE),
-						showConnectingShimmer = true
-					}),
-					(React.createElement(RedVoiceDot, { position = UDim2.new(1, -7, 1, -7) }))
+					Image = 0
 				}
-			)
+
+				if state then
+					image = default:GetIcon(v11, iconStyle)
+				end
+
+				v12.Image = image
+				v6 = createElement("ImageLabel", v12)
+			end
 		end
-	}
-})
+
+		local v7 = not FFlagProactiveVoiceRestrictionsUFR and "normal" or SignalsReact.useSignalState(function(p)
+			return default:GetVoiceRestrictionState(p)
+		end)
+
+		if FFlagProactiveVoiceRestrictionsUFR and v7 == "restricted" then
+			return React.createElement(Foundation.Image, {
+				Image = "icons/controls/microphoneMute",
+				imageStyle = { Transparency = 0.5 },
+				Size = UDim2.fromOffset(ICON_SIZE, ICON_SIZE)
+			})
+		end
+
+		if FFlagReactiveVoiceRestrictionsUFR and v7 == "hiddenUntilRejoin" then
+			return React.createElement("ImageLabel", {
+				Size = UDim2.new(0, ICON_SIZE, 0, ICON_SIZE),
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				Image = default:GetIcon("Muted", iconStyle)
+			})
+		end
+
+		if v6 then
+			return v6
+		end
+
+		return React.createElement(
+			"Frame",
+			{
+				Size = UDim2.new(0, ICON_SIZE, 0, ICON_SIZE),
+				BackgroundTransparency = 1
+			},
+			{
+				React.createElement(VoiceIndicatorFunc, {
+					userId = tostring(Players.LocalPlayer.UserId),
+					hideOnError = false,
+					iconStyle = iconStyle,
+					selectable = false,
+					size = UDim2.new(0, ICON_SIZE, 0, ICON_SIZE),
+					showConnectingShimmer = true
+				}),
+				(React.createElement(RedVoiceDot, { position = UDim2.new(1, -7, 1, -7) }))
+			}
+		)
+	end
+}
+local v5 = Service:register(v4)
 
 local function updateMicActivated(p: string)
 	isActivated:set(p == "normal" and default.localMuted == false)
 end
 
-local function applyRestrictionState(): boolean -- 7 equivalent calls inferred from this helper
+local function applyRestrictionState(): boolean -- 5 equivalent calls inferred from this helper
 	if default:GetVoiceRestrictionState(false) == "normal" then
 		return false
 	end
 
-	v4.activated = handleRestrictedActivation
+	v5.activated = handleRestrictedActivation
 
 	if FFlagReactiveVoiceRestrictionsUFR then
-		v4.availability:pinned()
+		v5.availability:pinned()
 	else
-		v4.availability:unavailable()
+		v5.availability:unavailable()
 	end
 
 	return true
@@ -285,15 +300,45 @@ local function observeMicPresentation()
 	end
 end
 
+local function hasNonVoiceMicConsumer(): boolean -- 5 equivalent calls inferred from this helper
+	local micManager = default:GetMicManager()
+
+	if defineFastFlag2 and micManager then
+		return (micManager:HasConsumer("voice_chat") and 1 or 0) < micManager:GetConsumerCount()
+	end
+
+	return false
+end
+
+local function pinVoiceMicWhenDeviceReady()
+	if not default:HasLocalVoiceDevice() and not hasNonVoiceMicConsumer() then -- inferred equivalent call
+		v5.availability:unavailable()
+
+		return
+	end
+
+	v5.availability:pinned()
+end
+
 local function applyVoiceUIVisibility()
 	if FFlagProactiveVoiceRestrictionsUFR and applyRestrictionState() then -- inferred equivalent call
 		return
 	end
 
-	if default.voiceUIVisible then
-		v4.availability:pinned()
+	if FFlagMicIndicatorRequiresVoiceDevice and default.voiceUIVisible then
+		if not default:HasLocalVoiceDevice() and not hasNonVoiceMicConsumer() then -- inferred equivalent call
+			v5.availability:unavailable()
+
+			return
+		end
+
+		v5.availability:pinned()
+	elseif FFlagMicIndicatorRequiresVoiceDevice and hasNonVoiceMicConsumer() then -- inferred equivalent call
+		v5.availability:pinned()
+	elseif default.voiceUIVisible then
+		v5.availability:pinned()
 	else
-		v4.availability:unavailable()
+		v5.availability:unavailable()
 	end
 end
 
@@ -305,50 +350,46 @@ local function updateMicAvailabilityFromConsumers()
 	local micManager = default:GetMicManager()
 
 	if micManager and micManager:GetConsumerCount() > 0 then
-		v4.availability:pinned()
+		v5.availability:pinned()
 	elseif not default.voiceUIVisible then
-		v4.availability:unavailable()
+		v5.availability:unavailable()
 	end
 end
 
-local function updateVoiceState(_, p)
+local function updateVoiceState(_, voiceChatState)
 	if FFlagProactiveVoiceRestrictionsUFR and applyRestrictionState() then -- inferred equivalent call
 		return
 	end
 
-	if p ~= Enum.VoiceChatState.Ended then
+	if voiceChatState ~= Enum.VoiceChatState.Ended then
 		if v then
-			if FFlagProactiveVoiceRestrictionsUFR then
-				if not applyRestrictionState() then -- inferred equivalent call
-					if default.voiceUIVisible then
-						v4.availability:pinned()
-					else
-						v4.availability:unavailable()
-					end
-				end
-			elseif default.voiceUIVisible then
-				v4.availability:pinned()
+			applyVoiceUIVisibility()
+		elseif FFlagMicIndicatorRequiresVoiceDevice then
+			if default:HasLocalVoiceDevice() then
+				v5.availability:pinned()
+			elseif hasNonVoiceMicConsumer() then -- inferred equivalent call
+				v5.availability:pinned()
 			else
-				v4.availability:unavailable()
+				v5.availability:unavailable()
 			end
 		else
-			v4.availability:pinned()
+			v5.availability:pinned()
 		end
 	elseif defineFastFlag2 then
 		updateMicAvailabilityFromConsumers()
 	else
-		v4.availability:unavailable()
+		v5.availability:unavailable()
 	end
 
-	local v5 = p == Enum.VoiceChatState.Failed
-	local v6 = p == Enum.VoiceChatState.Joining or p == Enum.VoiceChatState.JoiningRetry
+	local v6 = voiceChatState == Enum.VoiceChatState.Failed
+	local v7 = voiceChatState == Enum.VoiceChatState.Joining or voiceChatState == Enum.VoiceChatState.JoiningRetry
 
-	if v5 then
-		v4.activated = fn2
-	elseif v6 then
-		v4.activated = fn3
+	if v6 then
+		v5.activated = fn2
+	elseif v7 then
+		v5.activated = fn3
 	else
-		v4.activated = fn
+		v5.activated = fn
 	end
 end
 
@@ -360,36 +401,46 @@ if isVoiceChatSupported() then
 	default:asyncInit():andThen(function()
 		local service = default:getService()
 
-		if service then
-			service.StateChanged:Connect(updateVoiceState)
-			default:SetupParticipantListeners()
+		if not service then
+			return
+		end
 
-			if v then
-				default.showVoiceUI.Event:Connect(applyVoiceUIVisibility)
-				default.hideVoiceUI.Event:Connect(applyVoiceUIVisibility)
+		service.StateChanged:Connect(updateVoiceState)
+		default:SetupParticipantListeners()
 
-				if FFlagProactiveVoiceRestrictionsUFR and applyRestrictionState() then -- inferred equivalent call
-					return
-				end
+		if FFlagMicIndicatorRequiresVoiceDevice then
+			default:SubscribeToLocalAudioDeviceChanges(function()
+				updateVoiceState(nil, service.VoiceChatState)
+			end)
+		end
 
-				if default.voiceUIVisible then
-					v4.availability:pinned()
-				else
-					v4.availability:unavailable()
-				end
-			elseif FFlagProactiveVoiceRestrictionsUFR then
-				if not applyRestrictionState() then -- inferred equivalent call
-					v4.availability:pinned()
-				end
-			else
-				v4.availability:pinned()
+		if v then
+			default.showVoiceUI.Event:Connect(applyVoiceUIVisibility)
+			default.hideVoiceUI.Event:Connect(applyVoiceUIVisibility)
+			applyVoiceUIVisibility()
+		else
+			if FFlagProactiveVoiceRestrictionsUFR and applyRestrictionState() then -- inferred equivalent call
+				return
 			end
+
+			if not FFlagMicIndicatorRequiresVoiceDevice then
+				v5.availability:pinned()
+
+				return
+			end
+
+			if not default:HasLocalVoiceDevice() and not hasNonVoiceMicConsumer() then -- inferred equivalent call
+				v5.availability:unavailable()
+				return
+			end
+
+			v5.availability:pinned()
 		end
 	end):catch(function() end)
 end
 
 if not defineFastFlag2 then
-	return v4
+	return v5
 end
 
 local micManager = default:GetMicManager()
@@ -403,4 +454,4 @@ if micManager and micManager.hasConsumersChanged then
 	micManager:SetMicIndicatorReady(micManager:GetConsumerCount() > 0)
 end
 
-return v4
+return v5

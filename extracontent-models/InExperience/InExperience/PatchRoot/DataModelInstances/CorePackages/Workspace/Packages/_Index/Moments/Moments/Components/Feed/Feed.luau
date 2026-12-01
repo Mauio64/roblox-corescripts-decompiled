@@ -51,15 +51,16 @@ local getFeedScrollLimit = require(script.Parent.getFeedScrollLimit)
 local useFeedTelemetry = require(script.Parent.useFeedTelemetry)
 local FeedNavigationBar = require(script.Parent.FeedNavigationBar)
 local ImmersiveChromeController = require(script.Parent.ImmersiveChromeController)
+local FFlagMomentsHideNavBarOnScroll = require(Moments.Flags.FFlagMomentsHideNavBarOnScroll)
 local DeletionConfirmationDialog = require(script.Parent.DeletionConfirmationDialog)
 local GetImmersiveChromeStore = require(Moments.Stores.GetImmersiveChromeStore)
 local FFlagMomentsCommentsCloseOnFeedJump = require(Moments.Flags.FFlagMomentsCommentsCloseOnFeedJump)
+local FFlagMomentsFixTappedMomentIndex = require(Moments.Flags.FFlagMomentsFixTappedMomentIndex)
 local GetMomentsCapabilities = MomentsCommon.Stores.GetMomentsCapabilities
 local MomentsSessionContext = require(Moments.Stores.GetMomentsStore.MomentsSessionContext)
 local useMomentsSession = MomentsSessionContext.useMomentsSession
 local FFlagMomentsDeleteSnackbar = require(Moments.Flags.FFlagMomentsDeleteSnackbar)
 local FFlagMomentsFixDeleteToastCopy = require(Moments.Flags.FFlagMomentsFixDeleteToastCopy)
-local GetFFlagMomentsNonInfiniteScroll = MomentsCommon.Flags.GetFFlagMomentsNonInfiniteScroll
 local GetToastStore = require(Moments.Stores.GetToastStore)
 local GetDeletedMomentsStore = require(Moments.Stores.GetDeletedMomentsStore)
 local getExperienceDetailsSheetStore = require(Moments.ExperienceDetailsSheet.Sheet.getExperienceDetailsSheetStore)
@@ -255,7 +256,7 @@ local function Feed(props)
 	local v8 = SignalsReact.useSignalState(v7.getPendingDeletion)
 
 	local v9 = React.useMemo(function()
-		local feedScrollLimit = getFeedScrollLimit(true, GetFFlagMomentsNonInfiniteScroll(), function()
+		local feedScrollLimit = getFeedScrollLimit(true, true, function()
 			return GetMomentsCapabilities(false)
 		end)
 		local v9
@@ -507,16 +508,10 @@ local function Feed(props)
 		getAttribution = feedItemAttribution,
 		recommendationSource = source.recommendationSource,
 		onItemBecameActive = onItemBecameActive,
-		onEndStateReached = 0,
+		onEndStateReached = onEndStateReached,
 		onViewEnded = 0,
 		inactiveDestination = 0
 	}
-
-	if not GetFFlagMomentsNonInfiniteScroll() and source.endsWithCaughtUp ~= true then
-		onEndStateReached = nil
-	end
-
-	v15.onEndStateReached = onEndStateReached
 
 	if not FFlagMomentsNavigationEvent then
 		onViewEnded = nil
@@ -575,6 +570,16 @@ local function Feed(props)
 		v19 = SignalsReact.useSignalState(v9.getError)
 	end
 
+	local v20 = FFlagMomentsFixTappedMomentIndex
+
+	if v20 then
+		if v18 == nil then
+			v20 = false
+		else
+			v20 = v18 ~= 1e999
+		end
+	end
+
 	local current2 = SignalsReact.useSignalState(v9.getLoadMoreFailed)
 	local ref10 = React.useRef({})
 
@@ -599,15 +604,15 @@ local function Feed(props)
 			end
 
 			local momentsFirstUIRenderedTimestamp = EventNames.MomentsFirstUIRenderedTimestamp
-			local v20
+			local v21
 
 			if trackSurfaceLoad and MomentsSurfaceLoadManager.isSessionActive() then
-				v20 = MomentsSurfaceLoadManager.elapsedMs()
+				v21 = MomentsSurfaceLoadManager.elapsedMs()
 			else
-				v20 = DateTime.now().UnixTimestampMillis
+				v21 = DateTime.now().UnixTimestampMillis
 			end
 
-			fireAnalyticsEvent(momentsFirstUIRenderedTimestamp, { value = v20 })
+			fireAnalyticsEvent(momentsFirstUIRenderedTimestamp, { value = v21 })
 		end
 	end, {})
 
@@ -649,15 +654,15 @@ local function Feed(props)
 
 	React.useEffect(function()
 		if current2 and not ref14.current then
-			local v20 = v9.pager.getItems(false)[v9.pager.getCurrentIndex(false)]
-			local v21
+			local v21 = v9.pager.getItems(false)[v9.pager.getCurrentIndex(false)]
+			local v22
 
-			if v20 ~= nil then
-				v21 = feedItemAttribution(v20) -- inferred equivalent call
+			if v21 ~= nil then
+				v22 = feedItemAttribution(v21) -- inferred equivalent call
 			end
 
 			local feedLoadMoreFailed = EventNames.FeedLoadMoreFailed
-			local v22 = {
+			local v23 = {
 				recommendationSource = source.recommendationSource or "",
 				feedSourceId = source.id or "",
 				itemId = 0,
@@ -665,19 +670,19 @@ local function Feed(props)
 			}
 			local itemId
 
-			if v21 ~= nil then
-				itemId = v21.itemId
+			if v22 ~= nil then
+				itemId = v22.itemId
 			end
 
-			v22.itemId = itemId
+			v23.itemId = itemId
 			local tracingId
 
-			if v21 ~= nil then
-				tracingId = v21.tracingId
+			if v22 ~= nil then
+				tracingId = v22.tracingId
 			end
 
-			v22.tracingId = tracingId
-			fireAnalyticsEvent(feedLoadMoreFailed, v22)
+			v23.tracingId = tracingId
+			fireAnalyticsEvent(feedLoadMoreFailed, v23)
 		end
 
 		ref14.current = current2
@@ -704,10 +709,10 @@ local function Feed(props)
 			end
 
 			task.spawn(function()
-				local v20, v21 = deleteMoment(feedItemId):await()
+				local v21, v22 = deleteMoment(feedItemId):await()
 
-				if not v20 then
-					getLogger():warning("Failed to delete moment {}: {}", momentId, (tostring(v21))) -- inferred equivalent call
+				if not v21 then
+					getLogger():warning("Failed to delete moment {}: {}", momentId, (tostring(v22))) -- inferred equivalent call
 				end
 			end)
 			removeCurrentItem()
@@ -738,7 +743,7 @@ local function Feed(props)
 		v7.clearPendingDeletion()
 	end, { v7 })
 
-	local v20 = React.useCallback(function(data, failureReason: string?)
+	local v21 = React.useCallback(function(data, failureReason: string?)
 		getLogger():debug( -- inferred equivalent call
 			"Filtering moment after media load failure | momentId: {}, assetId: {}, captureType: {}, failureReason: {}",
 			data.momentId,
@@ -756,20 +761,27 @@ local function Feed(props)
 		fireAnalyticsEvent(EventNames.FeedMediaLoadFailed, mediaLoadEventFields)
 	end, { source })
 
-	local v21 = React.useCallback(function(p: string, p2: string?)
-		if ref10.current[p] then
+	local v22 = React.useCallback(function(targetId: string, p: string?)
+		if ref10.current[targetId] then
 			return
 		end
 
 		local items = v9.pager.getItems(false)
 
 		for k, item in items do
-			if
-				(item.kind == "moment" or FFlagMomentsRenderAvatarPostsInFeed and item.kind == "avatarMoment")
-				and item.moment.momentId == p
-			then
-				ref10.current[p] = true
-				v20(item.moment, p2)
+			if not ((item.kind == "moment" or FFlagMomentsRenderAvatarPostsInFeed and item.kind == "avatarMoment") and item.moment.momentId == targetId) then
+				continue
+			end
+
+			ref10.current[targetId] = true
+			v21(item.moment, p)
+
+			if FFlagMomentsFixTappedMomentIndex and v9.isInitialMoment(item) then
+				local clone = table.clone(items)
+				clone[k] = { kind = "unavailableMoment", targetId = targetId, isModerated = false }
+				v9.pager.setItems(clone)
+				break
+			else
 				local current = ref.current
 
 				if current == nil then
@@ -781,15 +793,15 @@ local function Feed(props)
 				break
 			end
 		end
-	end, { v9, v20 })
+	end, { v9, v21 })
 
 	local onMediaItemLoadAttempted = React.useCallback(function(p: string)
 		Analytics.reportMomentsFeedMediaLoad("attempted", v9.observabilityFeedType)
 
 		if FFlagMomentsFeedMediaLoadAttemptedEvent then
-			for _, v22 in v9.pager.getItems(false) do
-				if v22.kind == "moment" and v22.moment.momentId == p then
-					fireAnalyticsEvent(EventNames.FeedMediaLoadAttempted, makeMediaLoadEventFields(v22.moment, source))
+			for _, v23 in v9.pager.getItems(false) do
+				if v23.kind == "moment" and v23.moment.momentId == p then
+					fireAnalyticsEvent(EventNames.FeedMediaLoadAttempted, makeMediaLoadEventFields(v23.moment, source))
 					return
 				end
 			end
@@ -798,11 +810,11 @@ local function Feed(props)
 
 	local onMediaItemFailed = React.useCallback(function(p: string, p2: string?)
 		Analytics.reportMomentsFeedMediaLoad("failed", v9.observabilityFeedType, p2)
-		v21(p, p2)
-	end, { v9, v21 })
+		v22(p, p2)
+	end, { v9, v22 })
 
-	local v22 = React.useMemo(function()
-		local v22 = {
+	local v23 = React.useMemo(function()
+		local v23 = {
 			getStatus = v9.getStatus,
 			isActiveFeed = isActiveFeed,
 			isPlaybackActive = v2,
@@ -825,35 +837,29 @@ local function Feed(props)
 			getCurrentIndex = v9.pager.getCurrentIndex
 		end
 
-		v22.getCurrentIndex = getCurrentIndex
+		v23.getCurrentIndex = getCurrentIndex
 		local getCurrentItem
 
 		if FFlagMomentsCommentDeepLinks then
 			getCurrentItem = v9.pager.getCurrentItem
 		end
 
-		v22.getCurrentItem = getCurrentItem
-		v22.recommendationSource = source.recommendationSource
-		function v22.logAction(p, p2, p3)
+		v23.getCurrentItem = getCurrentItem
+		v23.recommendationSource = source.recommendationSource
+		function v23.logAction(p, p2, p3)
 			return telemetry.logAction(p, p2, p3)
 		end
 
-		v22.flushView = v16.flushView
+		v23.flushView = v16.flushView
 
-		v22.getChromeVisible = immersiveChromeStore.getChromeVisible
-		v22.revealChrome = immersiveChromeStore.revealChrome
-		v22.removeCurrentItem = removeCurrentItem
-		v22.scrollToNext = v17
-		local loadMoreBeyondLimit
-
-		if GetFFlagMomentsNonInfiniteScroll() then
-			loadMoreBeyondLimit = v9.loadBeyondLimit
-		end
-
-		v22.loadMoreBeyondLimit = loadMoreBeyondLimit
-		v22.getCanLoadMoreBeyondLimit = v9.getCanLoadMoreBeyondLimit
-		v22.caughtUpState = props.caughtUpState
-		return v22
+		v23.getChromeVisible = immersiveChromeStore.getChromeVisible
+		v23.revealChrome = immersiveChromeStore.revealChrome
+		v23.removeCurrentItem = removeCurrentItem
+		v23.scrollToNext = v17
+		v23.loadMoreBeyondLimit = v9.loadBeyondLimit
+		v23.getCanLoadMoreBeyondLimit = v9.getCanLoadMoreBeyondLimit
+		v23.caughtUpState = props.caughtUpState
+		return v23
 	end, {
 		v9,
 		isActiveFeed,
@@ -867,7 +873,7 @@ local function Feed(props)
 		props.caughtUpState
 	})
 
-	local v23 = v11 == "Loaded" or v11 == "LoadingMore"
+	local v24 = v11 == "Loaded" or v11 == "LoadingMore"
 	local active2
 
 	if active then
@@ -880,11 +886,29 @@ local function Feed(props)
 		active2 = active
 	end
 
+	local v25 = FFlagMomentsHideNavBarOnScroll and props.appNavBarHideAfterSwipes ~= nil
 	local createElement = React.createElement
-	local provider = feedContext.Provider
+	local v26 = {
+		pager = v9.pager,
+		active = isActiveFeed and v2,
+		controllerRef = ref,
+		coveringOverlay = coveringOverlay,
+		hideAppNavBarAfterSwipes = 0
+	}
+	local hideAppNavBarAfterSwipes
+
+	if v25 then
+		hideAppNavBarAfterSwipes = props.appNavBarHideAfterSwipes
+	end
+
+	v26.hideAppNavBarAfterSwipes = hideAppNavBarAfterSwipes
+	local element = createElement(ImmersiveChromeController, v26)
 
 	local createElement2 = React.createElement
-	local v24 = {
+	local provider = feedContext.Provider
+
+	local createElement3 = React.createElement
+	local v27 = {
 		AnchorPoint = props.AnchorPoint,
 		BackgroundTransparency = 1,
 		LayoutOrder = props.LayoutOrder,
@@ -893,8 +917,8 @@ local function Feed(props)
 		ZIndex = props.ZIndex
 	}
 
-	local createElement3 = React.createElement
-	local v25 = {
+	local createElement4 = React.createElement
+	local v28 = {
 		store = v9.pager,
 		renderItem = renderFeedItem,
 		keyExtractor = feedItemKey,
@@ -910,17 +934,19 @@ local function Feed(props)
 	local initialIndex
 
 	if FFlagMomentsOptimisticProfilePending then
-		initialIndex = v18 or props.initialIndex
+		if not v20 then
+			initialIndex = v18 or props.initialIndex
+		end
 	else
 		initialIndex = props.initialIndex
 	end
 
-	v25.initialIndex = initialIndex
+	v28.initialIndex = initialIndex
 
-	v25.tuning = props.pager
-	v25.Size = UDim2.fromScale(1, 1)
+	v28.tuning = props.pager
+	v28.Size = UDim2.fromScale(1, 1)
 	local children = {
-		Pager = withLimitReachedHidden(v12, createElement3(verticalPager, v25)),
+		Pager = withLimitReachedHidden(v12, createElement4(verticalPager, v28)),
 		StateOverlay = React.createElement(FeedStateView, {
 			status = v11,
 			loadMoreFailed = current2 or FFlagMomentsOptimisticProfilePending and v19 ~= nil,
@@ -931,12 +957,13 @@ local function Feed(props)
 		}),
 		NavBar = 0,
 		ImmersiveController = 0,
+		ImmersiveControllerAppNavBar = 0,
 		SwipeLatency = 0,
 		DeletionDialog = 0
 	}
 	local navBar
 
-	if v3 and v23 then
+	if v3 and v24 then
 		navBar = React.createElement(FeedNavigationBar, {
 			pager = v9.pager,
 			active = active,
@@ -947,13 +974,19 @@ local function Feed(props)
 	end
 
 	children.NavBar = navBar
+	local immersiveController
 
-	children.ImmersiveController = React.createElement(ImmersiveChromeController, {
-		pager = v9.pager,
-		active = isActiveFeed and v2,
-		controllerRef = ref,
-		coveringOverlay = coveringOverlay
-	})
+	if not v25 then
+		immersiveController = element
+	end
+
+	children.ImmersiveController = immersiveController
+
+	if not v25 then
+		element = nil
+	end
+
+	children.ImmersiveControllerAppNavBar = element
 
 	children.SwipeLatency = React.createElement(SwipeLatencyTracker, {
 		pager = v9.pager,
@@ -970,8 +1003,8 @@ local function Feed(props)
 	end
 
 	children.DeletionDialog = deletionDialog
-	local element = createElement(provider, { value = v22 }, {
-		Root = createElement2("Frame", v24, children)
+	local element2 = createElement2(provider, { value = v23 }, {
+		Root = createElement3("Frame", v27, children)
 	})
 
 	return React.createElement(MomentMediaCoordinatorProvider, {
@@ -981,9 +1014,9 @@ local function Feed(props)
 		onMediaItemLoadAttempted = onMediaItemLoadAttempted,
 		onMediaItemFailed = onMediaItemFailed
 	}, trackSurfaceLoad and {
-		Feed = element,
+		Feed = element2,
 		SurfaceReadyTracker = React.createElement(SurfaceReadyTracker, { pager = v9.pager })
-	} or element)
+	} or element2)
 end
 
 return Feed

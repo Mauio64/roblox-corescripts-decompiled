@@ -5,6 +5,9 @@ local HttpService = game:GetService("HttpService")
 local Foundation = require(parent.Foundation)
 local UIBlox = require(parent.UIBlox)
 local SocialCommon = require(parent.SocialCommon)
+local Promise = require(parent.Promise)
+local RobloxAppEnums = require(parent.RobloxAppEnums)
+local AppPage = RobloxAppEnums.AppPage
 
 local Images = UIBlox.App.ImageSet.Images
 local ButtonVariant = Foundation.Enums.ButtonVariant
@@ -14,6 +17,7 @@ local SetCurrentToastMessage = ToastRodux.Actions.SetCurrentToastMessage
 local NetworkingFriends = require(ProfilePlatform.Networking.NetworkingFriends)
 local refreshProfilePlatformActionInfo = require(ProfilePlatform.Networking.refreshProfilePlatformActionInfo)
 local refreshProfilePlatform = require(ProfilePlatform.Networking.refreshProfilePlatform)
+local SeededPymk = require(ProfilePlatform.Networking.SeededPymk)
 local Constants = require(ProfilePlatform.Common.Constants)
 local Enums = require(ProfilePlatform.Common.Enums)
 require(ProfilePlatform.Components.CTARow.Types)
@@ -26,11 +30,23 @@ local friendsStoreChallengeNetwork = require(ProfilePlatform.Networking.friendsS
 
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagEnableFriendsStoreChallengeInterceptor = SharedFlags2.FFlagEnableFriendsStoreChallengeInterceptor
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagProfilePlatformSeededPymk = SharedFlags3.FFlagProfilePlatformSeededPymk
 local DataHydration = require(parent.DataHydration)
 local v = DataHydration.Friends.FriendsStore.get()
 
 local USER_FRIENDING_ERRORS = Constants.USER_FRIENDING_ERRORS
 local STATUS_CODES = Constants.STATUS_CODES
+
+local function loadSeededPymkRow(data)
+	local profileSessionId = data.profileWrapperContext.profileSessionId
+
+	if data.buttonSurface ~= Enums.ButtonSurface.Actions or profileSessionId == nil then
+		return
+	end
+
+	Promise.try(SeededPymk.fetchSeededPymkPage, profileSessionId, data.profileId, AppPage.ProfilePlatform):catch(function() end)
+end
 
 local function setErrorToast(data, p: string, p2)
 	local function getErrorToastMessage(statusCode, p3)
@@ -138,6 +154,10 @@ return {
 					end
 
 					return v2:andThen(function()
+						if FFlagProfilePlatformSeededPymk then
+							loadSeededPymkRow(data)
+						end
+
 						return data.dispatch(refreshProfilePlatformActionInfo(
 							data.profileId,
 							data.actionsComponentRequest

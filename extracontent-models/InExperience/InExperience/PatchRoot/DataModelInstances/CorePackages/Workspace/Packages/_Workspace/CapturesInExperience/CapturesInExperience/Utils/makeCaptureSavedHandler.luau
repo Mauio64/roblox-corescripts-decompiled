@@ -22,7 +22,6 @@ local waitForFlashOverlay = require(parent.Utils.waitForFlashOverlay)
 
 local SharedFlags = require(parent2.SharedFlags)
 local FFlagBuildExperienceInGameCaptureToChat = SharedFlags.FFlagBuildExperienceInGameCaptureToChat
-local FFlagMomentsCreationFeatureGate = SharedFlags.FFlagMomentsCreationFeatureGate
 local MomentsCommon = require(parent2.MomentsCommon)
 local GetMomentsCapabilities = MomentsCommon.Stores.GetMomentsCapabilities
 
@@ -143,27 +142,27 @@ local function makeCaptureSavedHandler(object, _, callback)
 			gameId = game.GameId
 		end
 
-		local v5 = not FFlagMomentsCreationFeatureGate or GetMomentsCapabilities(false).getCanCreateMoments(false)
+		local canCreateMoments = GetMomentsCapabilities(false).getCanCreateMoments(false)
 
-		if FFlagCreateMomentsToast and engineFeature and v5 then
-			local v6
+		if FFlagCreateMomentsToast and engineFeature and canCreateMoments then
+			local v5
 
 			if captureInfo2 == nil then
-				v6 = false
+				v5 = false
 			else
-				v6 = captureInfo2.CaptureType == Enum.CaptureType.Video
+				v5 = captureInfo2.CaptureType == Enum.CaptureType.Video
 			end
 
 			local timeLength
 
-			if v6 then
+			if v5 then
 				timeLength = captureInfo2.TimeLength
 			end
 
 			if captureInfo2 == nil then
 				v4 = false
 			else
-				v4 = not v6
+				v4 = not v5
 
 				if not v4 then
 					if type(timeLength) == "number" then

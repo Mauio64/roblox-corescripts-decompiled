@@ -27,49 +27,43 @@ local FFlagSduiListComponents = SharedFlags2.FFlagSduiListComponents
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagSduiAccordionComponent = SharedFlags3.FFlagSduiAccordionComponent
 local SharedFlags4 = require(parent.SharedFlags)
-local FFlagSduiExpandableListItem = SharedFlags4.FFlagSduiExpandableListItem
+local FFlagSduiBannerComponent = SharedFlags4.FFlagSduiBannerComponent
 local SharedFlags5 = require(parent.SharedFlags)
-local FFlagSduiBannerComponent = SharedFlags5.FFlagSduiBannerComponent
+local FFlagSduiSheetComponent = SharedFlags5.FFlagSduiSheetComponent
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagSduiSheetComponent = SharedFlags6.FFlagSduiSheetComponent
+local FFlagSduiSystemBannerComponent = SharedFlags6.FFlagSduiSystemBannerComponent
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagSduiSystemBannerComponent = SharedFlags7.FFlagSduiSystemBannerComponent
+local FFlagSduiBannerContextComponent = SharedFlags7.FFlagSduiBannerContextComponent
 local SharedFlags8 = require(parent.SharedFlags)
-local FFlagSduiBannerContextComponent = SharedFlags8.FFlagSduiBannerContextComponent
+local FFlagSduiViewportVisibilityComponent = SharedFlags8.FFlagSduiViewportVisibilityComponent
 local SharedFlags9 = require(parent.SharedFlags)
-local FFlagSduiViewportVisibilityComponent = SharedFlags9.FFlagSduiViewportVisibilityComponent
+local FFlagSduiInteractableTileWrapper = SharedFlags9.FFlagSduiInteractableTileWrapper
 local SharedFlags10 = require(parent.SharedFlags)
-local FFlagSduiInteractableTileWrapper = SharedFlags10.FFlagSduiInteractableTileWrapper
+local FFlagSduiPlayWithReward = SharedFlags10.FFlagSduiPlayWithReward
 local SharedFlags11 = require(parent.SharedFlags)
-local FFlagSduiDevStoreSeeAllSupport = SharedFlags11.FFlagSduiDevStoreSeeAllSupport
+local FFlagSduiPlayWithRewardRefactor = SharedFlags11.FFlagSduiPlayWithRewardRefactor
 local SharedFlags12 = require(parent.SharedFlags)
-local FFlagSduiPlayWithReward = SharedFlags12.FFlagSduiPlayWithReward
+local FFlagSduiShimmerTextComponentEnabled = SharedFlags12.FFlagSduiShimmerTextComponentEnabled
 local SharedFlags13 = require(parent.SharedFlags)
-local FFlagSduiPlayWithRewardRefactor = SharedFlags13.FFlagSduiPlayWithRewardRefactor
+local FFlagSduiTooltipComponentEnabled = SharedFlags13.FFlagSduiTooltipComponentEnabled
 local SharedFlags14 = require(parent.SharedFlags)
-local FFlagSduiShimmerTextComponentEnabled = SharedFlags14.FFlagSduiShimmerTextComponentEnabled
+local FFlagSduiRevealTextComponentEnabled = SharedFlags14.FFlagSduiRevealTextComponentEnabled
 local SharedFlags15 = require(parent.SharedFlags)
-local FFlagSduiTooltipComponentEnabled = SharedFlags15.FFlagSduiTooltipComponentEnabled
+local FFlagSduiAiOverviewEnabled = SharedFlags15.FFlagSduiAiOverviewEnabled
 local SharedFlags16 = require(parent.SharedFlags)
-local FFlagSduiRevealTextComponentEnabled = SharedFlags16.FFlagSduiRevealTextComponentEnabled
+local FFlagSduiPreferredTextSizeLineBudgets = SharedFlags16.FFlagSduiPreferredTextSizeLineBudgets
+
 local SharedFlags17 = require(parent.SharedFlags)
-local FFlagSduiAiOverviewEnabled = SharedFlags17.FFlagSduiAiOverviewEnabled
+local FFlagSduiVerticalListWithImpressionsEnabled = SharedFlags17.FFlagSduiVerticalListWithImpressionsEnabled
+
 local SharedFlags18 = require(parent.SharedFlags)
-local FFlagSduiPreferredTextSizeLineBudgets = SharedFlags18.FFlagSduiPreferredTextSizeLineBudgets
-
+local FFlagSduiCollectionCarouselPlaceholderItem = SharedFlags18.FFlagSduiCollectionCarouselPlaceholderItem
 local SharedFlags19 = require(parent.SharedFlags)
-local FFlagSduiVerticalListWithImpressionsEnabled = SharedFlags19.FFlagSduiVerticalListWithImpressionsEnabled
-
+local FFlagEnableGameJoinEarlyAccess = SharedFlags19.FFlagEnableGameJoinEarlyAccess
 local SharedFlags20 = require(parent.SharedFlags)
-local FFlagSduiCollectionCarouselPlaceholderItem = SharedFlags20.FFlagSduiCollectionCarouselPlaceholderItem
+local FFlagSduiReactionsComponent = SharedFlags20.FFlagSduiReactionsComponent
 local SharedFlags21 = require(parent.SharedFlags)
-local FFlagLuaAppSduiVideoThumbnail = SharedFlags21.FFlagLuaAppSduiVideoThumbnail
-local SharedFlags22 = require(parent.SharedFlags)
-local FFlagEnableGameJoinEarlyAccess = SharedFlags22.FFlagEnableGameJoinEarlyAccess
-local SharedFlags23 = require(parent.SharedFlags)
-local FFlagSduiReactionsComponent = SharedFlags23.FFlagSduiReactionsComponent
-local SharedFlags24 = require(parent.SharedFlags)
-local FFlagSduiMuralSection = SharedFlags24.FFlagSduiMuralSection
+local FFlagSduiMuralSection = SharedFlags21.FFlagSduiMuralSection
 
 local function registerSharedUiComponents()
 	local v = {
@@ -185,11 +179,11 @@ local function registerSharedUiComponents()
 				return require(SduiSharedContent.Components.SduiMediaGallery)
 			end
 		},
-		[SduiComponentType.VideoPlayer] = FFlagLuaAppSduiVideoThumbnail and {
+		[SduiComponentType.VideoPlayer] = {
 			getLazyComponent = function()
 				return require(SduiSharedContent.Components.SduiVideoPlayer)
 			end
-		} or nil,
+		},
 		[SduiComponentType.ActionBar] = {
 			getLazyComponent = function()
 				return require(SduiSharedContent.Components.SduiActionBar)
@@ -275,12 +269,6 @@ local function registerSharedUiComponents()
 		end
 	} or nil
 
-	v[SduiComponentType.ExpandableListItem] = FFlagSduiExpandableListItem and {
-		getLazyComponent = function()
-			return require(SduiSharedContent.Components.SduiExpandableListItem)
-		end
-	} or nil
-
 	v[SduiComponentType.ListItem] = FFlagSduiListComponents and {
 		getLazyComponent = function()
 			return require(SduiSharedContent.Components.SduiListItem)
@@ -299,11 +287,11 @@ local function registerSharedUiComponents()
 		end
 	} or nil
 
-	v[SduiComponentType.SubscriptionCell] = FFlagSduiDevStoreSeeAllSupport and {
+	v[SduiComponentType.SubscriptionCell] = {
 		getLazyComponent = function()
 			return require(SduiSharedContent.Components.SduiSubscriptionCell)
 		end
-	} or nil
+	}
 
 	v[SduiComponentType.Tooltip] = FFlagSduiTooltipComponentEnabled and {
 		getLazyComponent = function()

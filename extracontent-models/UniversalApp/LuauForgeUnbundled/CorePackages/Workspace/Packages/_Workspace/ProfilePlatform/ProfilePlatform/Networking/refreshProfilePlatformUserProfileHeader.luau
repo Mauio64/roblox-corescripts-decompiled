@@ -2,7 +2,7 @@ local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfileP
 
 local getProfilePlatform = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Networking/getProfilePlatform")
 
-function LUAUFORGE_MODULE_GLOBALS_fmw_GetProfilePlatform(p2)
+function LUAUFORGE_MODULE_GLOBALS_fwm_GetProfilePlatform(p2)
 	return getProfilePlatform.API({
 		profileId = p2,
 		profileType = Enums.ProfileTypes.User,
@@ -13,4 +13,4 @@ function LUAUFORGE_MODULE_GLOBALS_fmw_GetProfilePlatform(p2)
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_fmw_GetProfilePlatform
+return LUAUFORGE_MODULE_GLOBALS_fwm_GetProfilePlatform

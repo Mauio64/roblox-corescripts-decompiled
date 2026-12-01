@@ -1,10 +1,15 @@
 local CorePackages = game:GetService("CorePackages")
 local AppStorageService = game:GetService("AppStorageService")
 local HttpService = game:GetService("HttpService")
+local MockableProxyServices = require(CorePackages.Workspace.Packages.MockableProxyServices)
+local VRService = MockableProxyServices.VRService
 
 local React = require(CorePackages.Packages.React)
 require(CorePackages.Packages.UIBlox)
 local GamepadNavigationDialog = require(script.Parent.GamepadNavigationDialog)
+
+local TopBar = script:FindFirstAncestor("TopBar")
+local FFlagGamepadNavigationDialogHideInVR = require(TopBar.Flags.FFlagGamepadNavigationDialogHideInVR)
 
 React.PureComponent:extend("GamepadNavigationDialogShowCounter")
 
@@ -44,7 +49,10 @@ local function GamepadNavigationDialogTextButton(props)
 end
 
 local function GamepadNavigationDialogShowCounter(props)
-	if not (props.isGamepadNavigationDialogEnabled and props.isGamepadNavigationDialogOpen) then
+	if
+		not (props.isGamepadNavigationDialogEnabled and props.isGamepadNavigationDialogOpen)
+		or FFlagGamepadNavigationDialogHideInVR and VRService ~= nil and VRService.VREnabled
+	then
 		return nil
 	end
 

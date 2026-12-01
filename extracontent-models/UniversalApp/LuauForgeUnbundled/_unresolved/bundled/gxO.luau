@@ -1,20 +1,14 @@
-return {
-	TokenValidationFailed = 0,
-	Captcha = 2,
-	TooManyAttempts = 3,
-	InvalidBirthdate = 4,
-	InvalidUsername = 5,
-	UsernameAlreadyTaken = 6,
-	InvalidPassword = 7,
-	UsernameAndPasswordTheSame = 8,
-	PasswordTooSimple = 9,
-	InvalidEmail = 10,
-	InvalidAsset = 11,
-	EmptyAccountSwitchBlobRequired = 21,
-	MaxLoggedInAccountsLimitReached = 22,
-	ParentEmptyAccountSwitchBlobRequired = 23,
-	VNGAgeUnder12 = 24,
-	AccountLinkingRequired = 28,
-	PlatformAccountAlreadyLinked = 29,
-	AccountLinkingFailed = 30
-}
+local url = require("@luauforge/bundled/gwP").Url
+require("@luauforge/bundled/gwP")
+
+function LUAUFORGE_MODULE_GLOBALS_gxO_getCurrentTwoStepMethodUrl(p2)
+	return string.format(
+		"%saccount-recovery-service/v1/get-current-two-step-method?recoverySessionId=%s",
+		url.APIS_URL,
+		p2
+	)
+end
+
+return function(callback, p2)
+	return callback(LUAUFORGE_MODULE_GLOBALS_gxO_getCurrentTwoStepMethodUrl(p2), "GET")
+end

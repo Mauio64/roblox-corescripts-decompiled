@@ -16,7 +16,7 @@ local defineFastString = game:DefineFastString(
 )
 local defineFastFlag = game:DefineFastFlag("ImproveIllegalContentReportingLinkLook", false)
 
-function LUAUFORGE_MODULE_GLOBALS_dav_GenericReportLink()
+function LUAUFORGE_MODULE_GLOBALS_dfH_GenericReportLink()
 	local state, setState
 
 	if defineFastFlag then
@@ -70,4 +70,4 @@ function LUAUFORGE_MODULE_GLOBALS_dav_GenericReportLink()
 		}) })
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_dav_GenericReportLink)
+return React.memo(LUAUFORGE_MODULE_GLOBALS_dfH_GenericReportLink)

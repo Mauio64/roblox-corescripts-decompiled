@@ -23,6 +23,7 @@ local DisclaimerLinksVariant = require("@game/CorePackages/Workspace/Packages/_I
 local FitChildren = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Components/FitChildren")
 local navigateDown = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/NavigationRodux").Thunks.NavigateDown
 local fFlagSignalsNavP3Dispatch = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/SharedFlags").FFlagSignalsNavP3Dispatch
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
 local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/RobloxAppNavigation").NavigationCommands else nil
 
@@ -50,24 +51,21 @@ local v5 = { [DisclaimerLinksVariant.Default] = "TextDefault", [DisclaimerLinksV
 
 local v6 = { affordance = Foundation.Enums.StateLayerAffordance.None }
 
-local function createFoundationLink(p2, onActivated, p3, underlineLinks, underlinedLinkTextTag)
+local function createFoundationLink(p2, onActivated, p3, underlineLinks, underlinedLinkTextTag, p4)
 	if underlineLinks then
-		return Roact.createElement(
-			Foundation.View,
-			{
-				tag = "auto-xy padding-small",
-				onActivated = onActivated,
-				stateLayer = v6,
-				LayoutOrder = p3
-			},
-			{
-				Label = Roact.createElement(Foundation.Text, {
-					Text = `<u>{p2}</u>`,
-					RichText = true,
-					tag = `auto-xy content-emphasis {underlinedLinkTextTag or "text-caption-small"}`
-				})
-			}
-		)
+		return Roact.createElement(Foundation.View, {
+			tag = "auto-xy padding-small",
+			onActivated = onActivated,
+			stateLayer = v6,
+			LayoutOrder = p3,
+			testId = p4
+		}, {
+			Label = Roact.createElement(Foundation.Text, {
+				Text = `<u>{p2}</u>`,
+				RichText = true,
+				tag = `auto-xy content-emphasis {underlinedLinkTextTag or "text-caption-small"}`
+			})
+		})
 	end
 
 	return Roact.createElement(Foundation.Button, {
@@ -75,7 +73,8 @@ local function createFoundationLink(p2, onActivated, p3, underlineLinks, underli
 		variant = Foundation.Enums.ButtonVariant.Utility,
 		size = Foundation.Enums.ButtonSize.Small,
 		onActivated = onActivated,
-		LayoutOrder = p3
+		LayoutOrder = p3,
+		testId = p4
 	})
 end
 
@@ -383,14 +382,16 @@ function extended.render(data)
 							data.openTermsLink,
 							1,
 							data.props.underlineLinks,
-							data.props.underlinedLinkTextTag
+							data.props.underlinedLinkTextTag,
+							fFlagLuaAppAddTestIdsForArrow and "--auth-disclaimer-link-terms" or nil
 						),
 						PrivacyPolicy = createFoundationLink(
 							data2.privacyPolicyText,
 							data.openPrivacyLink,
 							2,
 							data.props.underlineLinks,
-							data.props.underlinedLinkTextTag
+							data.props.underlinedLinkTextTag,
+							fFlagLuaAppAddTestIdsForArrow and "--auth-disclaimer-link-privacy" or nil
 						)
 					}, fn2())
 				)

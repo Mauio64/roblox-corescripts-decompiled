@@ -13,8 +13,10 @@ require(script.Parent.AdsManagerMenuButtonView)
 local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 local useOpenWebViewWithResumeRefresh = require(BuildExperience.utils.useOpenWebViewWithResumeRefresh)
 local useRefreshAdsData = require(script.Parent.useRefreshAdsData)
+local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 
 local FFlagBuildAdsManagerUniverseUrl = require(BuildExperience.Flags.FFlagBuildAdsManagerUniverseUrl)
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceAdsAndRobuxTelemetry)
 
 local IconName = Foundation.Enums.IconName
 local InputSize = Foundation.Enums.InputSize
@@ -49,16 +51,32 @@ local function useAdsManagerMenuButtonViewModel(data)
 		)
 	end
 
-	local v3 = React.useCallback(function()
+	local useCallback = React.useCallback
+	local function fn()
 		setState(false)
+
+		if FFlagBuildExperienceAdsAndRobuxTelemetry then
+			sendBuildExperienceEvent("ADS_MANAGER_OPEN_CLICK", { universeId = universeId }, {
+				context = "get_users_menu"
+			})
+		end
+
 		v2()
-	end, { v2 })
+	end
+
+	local v3
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		v3 = universeId
+	end
+
+	local v4 = useCallback(fn, { v2, v3 })
 
 	local onItemActivated = React.useCallback(function(p)
 		if p == "ads-manager" then
-			v3()
+			v4()
 		end
-	end, { v3 })
+	end, { v4 })
 
 	local onToggleMenu = React.useCallback(function()
 		setState(function(p): boolean

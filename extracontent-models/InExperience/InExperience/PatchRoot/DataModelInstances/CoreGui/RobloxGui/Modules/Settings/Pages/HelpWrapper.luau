@@ -23,6 +23,7 @@ local Signals = require(CorePackages.Packages.Signals)
 local SignalsReact = require(CorePackages.Packages.SignalsReact)
 
 local FFlagRefactorHelpPage = HelpPage.Flags.FFlagRefactorHelpPage
+local FFlagHelpPageGamepadScroll = HelpPage.Flags.FFlagHelpPageGamepadScroll
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagRenameHelpToControls = SharedFlags.FFlagRenameHelpToControls
 local utils, constants
@@ -39,14 +40,17 @@ end
 local v = nil
 local signal, v2 = Signals.createSignal(false)
 
-local function fn()
+local function fn(p)
 	if SignalsReact.useSignalState(signal) then
 		return (React.createElement(
 			FoundationProvider,
 			{ colorMode = Foundation.Enums.ColorMode.Dark, device = utils.getDeviceType() },
 			{
 				Child = React.createElement(LocalizationProvider, { localization = localization }, {
-					Root = React.createElement(HelpReactView)
+					Root = React.createElement(
+						HelpReactView,
+						FFlagHelpPageGamepadScroll and { scrollingFrame = p.scrollingFrame } or nil
+					)
 				})
 			}
 		))
@@ -55,7 +59,7 @@ local function fn()
 	return nil
 end
 
-local function createReactTree(page) -- 1 equivalent call inferred from this helper
+local function createReactTree(page, scrollingFrame) -- 1 equivalent call inferred from this helper
 	if v then
 		return
 	end
@@ -63,7 +67,7 @@ local function createReactTree(page) -- 1 equivalent call inferred from this hel
 	v = ReactRoblox.createRoot(page)
 
 	if v then
-		v:render(React.createElement(fn))
+		v:render(React.createElement(fn, { scrollingFrame = scrollingFrame }))
 	end
 end
 
@@ -87,7 +91,14 @@ local function createHelpPage()
 	newPage.Page:ClearAllChildren()
 
 	newPage.Displayed.Event:Connect(function()
-		createReactTree(newPage.Page) -- inferred equivalent call
+		local page = newPage.Page
+		local v3
+
+		if FFlagHelpPageGamepadScroll then
+			v3 = newPage.Page:FindFirstAncestorWhichIsA("ScrollingFrame")
+		end
+
+		createReactTree(page, v3) -- inferred equivalent call
 		v2(true)
 
 		if newPage.HubRef.VersionContainer then

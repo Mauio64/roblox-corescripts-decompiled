@@ -1,30 +1,15 @@
-local default = require("@luauforge/bundled/bZg").GameProtocol.default
+return function(p2, value, p3)
+	local v5 = tonumber(p3, 10)
+	local v6 = tostring(v5) == tostring((0 / 0)) and 14
+		or math.floor(math.max(0, v5 - DateTime.now().UnixTimestampMillis) / 86400000)
 
-local module = require("@luauforge/bundled/fIE")
+	value = v6 <= 1 and p2 or value
 
-require("@luauforge/bundled/fIx")
-local module2 = require("@luauforge/bundled/fIj")
+	local v7 = value:gsub("{days}", v6):gsub("{boldStart}", "<b>"):gsub("{boldEnd}", "</b>")
 
-return function(p2, p3)
-	local experienceEventData = p2 and p2.responseBody and p2.responseBody.experienceEventData or {}
-
-	if not (experienceEventData and experienceEventData.universeId and experienceEventData.placeId) then
-		return
+	if v6 < 1 then
+		v7 = v7:gsub("1", "&lt; 1")
 	end
 
-	local v5 = {}
-
-	local joinData = experienceEventData.joinData
-
-	if joinData then
-		v5 = module.mergeExperienceJoinData(v5, joinData)
-	end
-
-	p3.launchGame(
-		experienceEventData.placeId,
-		module2.ExperienceEvent,
-		v5.experienceJoinData,
-		default,
-		"ExperienceEventShareLink"
-	)
+	return v7
 end

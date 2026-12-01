@@ -21,6 +21,7 @@ local fFlagShowRequestsInCarouselForAllUsers = require("@game/CorePackages/Works
 local fFlagSocialCarouselBuildPresence = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagSocialCarouselBuildPresence
 local FFlagSocialCarouselXSmallTileText = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Flags/FFlagSocialCarouselXSmallTileText")
 local fFlagSocialCarouselInGamePlayIcon = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagSocialCarouselInGamePlayIcon
+local defineFastFlag = game:DefineFastFlag("SocialCarouselPlayIconSmallGlyph", false)
 local useXSmallTileTypography = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Hooks/useXSmallTileTypography")
 local marqueeScrollContext = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Stores/MarqueeSession/MarqueeScrollContext").MarqueeScrollContext
 
@@ -294,7 +295,7 @@ local function UserTile(props)
 				Position = UDim2.new(0.5, 0, 1, -v6.Gap.Small)
 			}, {
 				PlayIcon = React.createElement(iconButton, {
-					icon = "play-large",
+					icon = defineFastFlag and "play-small" or "play-large",
 					variant = buttonVariant.Standard,
 					size = inputSize.XSmall,
 					isCircular = true,

@@ -21,6 +21,8 @@ local TiltLockup = require(script.Parent.Components.TiltLockup)
 local TiltLoadingScreenStatusPanel = require(script.Parent.Components.TiltLoadingScreenStatusPanel)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagTiltLoadingScreenConsoleHints = SharedFlags.FFlagTiltLoadingScreenConsoleHints
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagTiltLoadingScreenNoRootCanvasGroup = SharedFlags2.FFlagTiltLoadingScreenNoRootCanvasGroup
 
 require(script.Parent.Types)
 
@@ -30,29 +32,63 @@ local function TiltLoadingScreenView(props)
 		autoTranslate = "CoreScripts.TopBar.LoadingScreen.AutoTranslate",
 		back = FFlagTiltLoadingScreenConsoleHints and "CoreScripts.TopBar.Back" or nil
 	})
+	local color
+
+	if FFlagTiltLoadingScreenNoRootCanvasGroup then
+		color = v.Color.Surface.Surface_0.Color3:Lerp(
+			v.Color.Extended.Black.Black_50.Color3,
+			1 - v.Color.Extended.Black.Black_50.Transparency
+		)
+	else
+		color = nil
+	end
 
 	local createElement = React.createElement
 	local v3 = {
-		tag = "size-full bg-surface-0",
-		GroupTransparency = props.chromeReveal:map(function(p: number)
-			return 1 - p
-		end),
+		tag = {
+			["size-full"] = true,
+			["bg-surface-0"] = not FFlagTiltLoadingScreenNoRootCanvasGroup
+		},
+		backgroundStyle = 0,
+		GroupTransparency = 0,
 		testId = "tilt-loading-screen-root"
 	}
+	local backgroundStyle
 
-	local v4 = {
-		Overlay = React.createElement(View, {
+	if FFlagTiltLoadingScreenNoRootCanvasGroup then
+		backgroundStyle = props.chromeReveal:map(function(p: number)
+			return {
+				Color3 = color,
+				Transparency = 1 - p
+			}
+		end)
+	end
+
+	v3.backgroundStyle = backgroundStyle
+	local groupTransparency
+
+	if not FFlagTiltLoadingScreenNoRootCanvasGroup then
+		groupTransparency = props.chromeReveal:map(function(p: number)
+			return 1 - p
+		end)
+	end
+
+	v3.GroupTransparency = groupTransparency
+	local overlay
+
+	if not FFlagTiltLoadingScreenNoRootCanvasGroup then
+		overlay = React.createElement(View, {
 			tag = "size-full",
 			backgroundStyle = v.Color.Extended.Black.Black_50,
 			ZIndex = 0
-		}),
-		SafeArea = 0
-	}
+		})
+	end
+
 	local safeArea
 
 	if props.showContent then
 		local createElement2 = React.createElement
-		local v5 = {
+		local v4 = {
 			tag = "size-full",
 			padding = {
 				left = UDim.new(0, props.safeAreaInsets.left),
@@ -61,8 +97,18 @@ local function TiltLoadingScreenView(props)
 				bottom = UDim.new(0, props.safeAreaInsets.bottom)
 			},
 			ZIndex = 1,
+			Visible = 0,
 			testId = "tilt-loading-screen-safe-area"
 		}
+		local visible
+
+		if FFlagTiltLoadingScreenNoRootCanvasGroup then
+			visible = props.chromeReveal:map(function(p: number): boolean
+				return p >= 1
+			end)
+		end
+
+		v4.Visible = visible
 		local cancelButton
 
 		if not (isPioneerLaunch() or props.isDirectionalInput) then
@@ -137,7 +183,7 @@ local function TiltLoadingScreenView(props)
 			isCreatorVerified = props.gameData.verified
 		end
 
-		local v6 = {
+		local v5 = {
 			Lockup = createElement5(TiltLockup, {
 				LayoutOrder = 1,
 				gameName = gameName,
@@ -172,7 +218,7 @@ local function TiltLoadingScreenView(props)
 			})
 		end
 
-		v6.AutoTranslate = autoTranslate
+		v5.AutoTranslate = autoTranslate
 		local children = {
 			Content = createElement4(
 				View,
@@ -181,7 +227,7 @@ local function TiltLoadingScreenView(props)
 					tag = "col align-x-center align-y-center grow gap-large size-full-0 padding-x-xxlarge",
 					testId = "tilt-loading-screen-lockup-slot"
 				},
-				v6
+				v5
 			),
 			StatusPanel = React.createElement(TiltLoadingScreenStatusPanel, {
 				LayoutOrder = 3,
@@ -217,15 +263,14 @@ local function TiltLoadingScreenView(props)
 		end
 
 		children.ProgressBar = progressBar
-		safeArea = createElement2(View, v5, {
+		safeArea = createElement2(View, v4, {
 			CancelButton = cancelButton,
 			GamepadCancelHint = gamepadCancelHint,
 			Layout = createElement3(View, { tag = "col size-full", ZIndex = 1 }, children)
 		})
 	end
 
-	v4.SafeArea = safeArea
-	return createElement(View, v3, v4)
+	return createElement(View, v3, { Overlay = overlay, SafeArea = safeArea })
 end
 
 return React.memo(TiltLoadingScreenView)

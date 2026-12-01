@@ -37,7 +37,7 @@ if getFFlagDSAIllegalContentReporting() then
 	end)
 end
 
-function LUAUFORGE_MODULE_GLOBALS_dai_isShowEUDSAIllegalContentReportingLink()
+function LUAUFORGE_MODULE_GLOBALS_dfu_isShowEUDSAIllegalContentReportingLink()
 	if isInDSAFeaturesOverrideList() then
 		return true
 	end
@@ -45,4 +45,4 @@ function LUAUFORGE_MODULE_GLOBALS_dai_isShowEUDSAIllegalContentReportingLink()
 	return getFFlagDSAIllegalContentReporting() and v5
 end
 
-return LUAUFORGE_MODULE_GLOBALS_dai_isShowEUDSAIllegalContentReportingLink
+return LUAUFORGE_MODULE_GLOBALS_dfu_isShowEUDSAIllegalContentReportingLink

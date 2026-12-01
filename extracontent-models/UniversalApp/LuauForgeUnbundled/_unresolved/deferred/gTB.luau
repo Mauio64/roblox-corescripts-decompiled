@@ -1,256 +1,562 @@
 local CorePackages = game:GetService("CorePackages")
-local UserInputService = game:GetService("UserInputService")
 
-local Otter = require(CorePackages.Packages.Otter)
-local Roact = require(CorePackages.Packages.Roact)
-local RoactRodux = require(CorePackages.Packages.RoactRodux)
-local t = require(CorePackages.Packages.t)
-local UIBlox = require(CorePackages.Packages.UIBlox)
-local isGamepadInput = require("@game/CorePackages/Workspace/Packages/RoactUtils").isGamepadInput
+local React = require(CorePackages.Packages.React)
+local RoactUtils = require("@game/CorePackages/Workspace/Packages/RoactUtils")
+local LuauPolyfill = require(CorePackages.Packages.LuauPolyfill)
+local setTimeout = LuauPolyfill.setTimeout
 
-local fFlagMigrateRoactUtilsToReactUtils = require("@game/CorePackages/Workspace/Packages/SharedFlags").GetFFlagMigrateRoactUtilsToReactUtils()
+local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags")
+local AvatarExperienceCommon = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon")
+local AvatarExperienceCatalog = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCatalog")
+local module5 = require("@luauforge/bundled/gSl")
+local module6 = require("@luauforge/bundled/dSk")
+local module7 = require("@luauforge/deferred/gTC")
+local saveAsMakeupLookThunk = AvatarExperienceCatalog.Thunks.SaveAsMakeupLookThunk
+local module8 = require("@luauforge/bundled/dXd")
 
-local images = UIBlox.App.ImageSet.Images
+local module9 = require("@luauforge/deferred/gTi")
+local module10 = require("@luauforge/deferred/gTD")
+local module11 = require("@luauforge/deferred/gTE")
+local module12 = require("@luauforge/bundled/fMl")
+local peekViewState = require("@luauforge/bundled/dJH").PeekViewState
+local setTryOnManagerPeekViewState = module6.Actions.SetTryOnManagerPeekViewState
+local module13 = require("@luauforge/bundled/dMr")
 
-local withStyle = UIBlox.Style.withStyle
-local imageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
+local module14 = require("@luauforge/bundled/eeQ")
+local module15 = require("@luauforge/deferred/gSt")
 
-local AvatarExperienceNavigation = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation")
-local avatarScreen = AvatarExperienceNavigation.Enums.AvatarScreen
-local avatarRoute = AvatarExperienceNavigation.AvatarRoute.AvatarRoute
-local module2 = require("@luauforge/bundled/dPN")
-local externalEventConnection = require("@game/CorePackages/Workspace/Packages/RoactUtils").ExternalEventConnection
-local gamepadUtils = require("@luauforge/bundled/fCf").Gamepad.GamepadUtils
+local module16 = require("@luauforge/deferred/gSs")
+local module17 = require("@luauforge/bundled/gTG")
 
-local module3 = require("@luauforge/bundled/fCe")
-local module4 = require("@luauforge/bundled/gTh")
+local module18 = require("@luauforge/bundled/dMl")
+local module19 = require("@luauforge/bundled/dGD")
+local module20 = require("@luauforge/bundled/gGu")
+local module21 = require("@luauforge/bundled/eqw")
+local module22 = require("@luauforge/bundled/epq")
+local module23 = require("@luauforge/bundled/eoO")
+require("@luauforge/bundled/dWI")
+local getUseSelectorDeepEquals = AvatarExperienceCommon.Utils.getUseSelectorDeepEquals
+local getTryOnItemReducerKey = AvatarExperienceCommon.Utils.getTryOnItemReducerKey
 
-local iconsactionszoomIn = images["icons/actions/zoomIn"]
-local vector2 = Vector2.new(36, 36)
-local iconscontrolskeysxboxRS = images["icons/controls/keys/xboxRS"]
-local vector2_2 = Vector2.new(36, 36)
-local component_assetscircle_49 = images["component_assets/circle_49"]
+local avatarLastEquippedStateStore = AvatarExperienceCommon.Stores.AvatarLastEquippedStateStore.avatarLastEquippedStateStore
+local useAvatarSaveContext = require("@luauforge/bundled/gTk").Context.useAvatarSaveContext
 
-local vector2_3 = Vector2.new(49 + vector2_2.X, (math.max(49, vector2_2.Y)))
+local module24 = require("@luauforge/deferred/gTl")
+local module25 = require("@luauforge/deferred/gTg")
+local isEconomicRestrictionResponse = module25.Utility.isEconomicRestrictionResponse
+local economicRestrictionsCounter = module25.Counters.EconomicRestrictionsCounter
+local universalEconomicRestrictionsCounter = economicRestrictionsCounter.UniversalEconomicRestrictionsCounter
+local economicRestrictionsSurface = economicRestrictionsCounter.EconomicRestrictionsSurface
+local parseEconomicRestrictionsFailureReason = module25.Utility.parseEconomicRestrictionsFailureReason
 
-local v5 = { dampingRatio = 1, frequency = 4 }
+local parseEconomicRestrictionsExpirationTimeInMinutes = module25.Utility.parseEconomicRestrictionsExpirationTimeInMinutes
+local default = require("@game/CorePackages/Workspace/Packages/_Workspace/CoreScriptsErrorBoundary/LoggingProtocol").default
 
-local function isGamepad(p2)
-	return isGamepadInput(p2.UserInputType)
+local useTriggerFeedback = require("@luauforge/bundled/gTd").useTriggerFeedback
+
+local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
+local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
+local sendAXCounterV2 = require("@game/CorePackages/Workspace/Packages/AvatarExperienceAnalytics").sendAXCounterV2
+
+local defineFastString = game:DefineFastString("AXDefaultCharacterName", "Avatar")
+local fIntAXLookOutfitCreationDelayMs = AvatarExperienceFlags.FIntAXLookOutfitCreationDelayMs
+local defineFastFlag = game:DefineFastFlag("SupportAlreadyOwnedItemPurchaseStatus", false)
+local module26 = require("@luauforge/bundled/dYI")
+local fFlagAXCatalogMakeupSupport = AvatarExperienceFlags.FFlagAXCatalogMakeupSupport
+
+local fFlagAXRevertEquippedAssetsAfterLayeringTryOnMakeup = AvatarExperienceFlags.FFlagAXRevertEquippedAssetsAfterLayeringTryOnMakeup
+local fFlagAXMISEnableMultiShoppingUnifiedEvents = AvatarExperienceFlags.FFlagAXMISEnableMultiShoppingUnifiedEvents
+local fFlagAXUnifiedEventStrictPayloads = AvatarExperienceFlags.FFlagAXUnifiedEventStrictPayloads
+
+local defineFastFlag2 = game:DefineFastFlag("AXDisableCharacterSaveToast", false)
+
+local function PurchaseResolveNav(p2)
+	module14.closeOverlay(p2)
 end
 
-local function keyBindingHasToggleMeta(p2, p3): boolean
-	local v6 = p3[p2]
-	return typeof(v6) == "table" and v6.tag == module2.SceneGamepad.FullViewIndicatorTag
-end
+local function formatItemForWearAfterPurchaseMIS(bundleId, data, purchased)
+	local v5 = data.itemType == module8.ItemType.Bundle
 
-local function getMotorGoal(p2): number
-	if p2 then
-		return 0
-	end
-
-	return 1
-end
-
-local extended = Roact.PureComponent:extend("FullViewIndicator")
-
-extended.validateProps = t.strictInterface({
-	AnchorPoint = t.Vector2,
-	Position = t.UDim2,
-	LayoutOrder = t.optional(t.number),
-	boundInputs = t.table,
-	isSceneFullView = t.boolean,
-	avatarRoute = avatarRoute.Interface
-})
-
-function extended.getDerivedStateFromProps(p2, p3)
-	local boundInputs = p2.boundInputs
-	local lastGamepadKeyCode = p3.lastGamepadKeyCode
-	local boundInput = boundInputs[Enum.KeyCode.Thumbstick2]
-	local v6
-
-	if typeof(boundInput) == "table" then
-		v6 = boundInput.tag == module2.SceneGamepad.FullViewIndicatorTag
-	else
-		v6 = false
-	end
-
-	local boundInput2 = boundInputs[Enum.KeyCode.ButtonR3]
-	local v8 = typeof(boundInput2) == "table"
-		and boundInput2.tag == module2.SceneGamepad.FullViewIndicatorTag
-
-	local v9 = not p2.isSceneFullView
-		and (not not v6 and lastGamepadKeyCode == Enum.KeyCode.Thumbstick2 or v8 and lastGamepadKeyCode == Enum.KeyCode.ButtonR3)
-		and true
-		or false
-
-	if v9 == p3.isVisible then
-		return nil
-	end
-
-	return { isVisible = v9 }
-end
-
-function extended:setStateIfChanged(items)
 	local v6 = {}
 
-	for k, item in items do
-		if self.state[k] ~= item then
-			v6[k] = item
+	if v5 then
+		for k, v7 in data.assetsInBundle do
+			if v7.isIncluded then
+				v6[tostring(v7.id)] = {
+					assetType = tostring(v7.assetType),
+					order = v7.order
+				}
+			end
 		end
 	end
 
-	if next(v6) then
-		self:setState(v6)
+	local v9 = if v5 then module8.ItemType.Bundle else nil
+	local v7 = {
+		assetId = if not v5 then bundleId else nil,
+		assetIsWearable = not v5,
+		assetType = v9,
+		bundleId = nil,
+		itemSubType = 0,
+		owned = true,
+		purchased = 0,
+		tryOnBundleInfo = 0
+	}
+
+	if not v5 then
+		bundleId = nil
 	end
+
+	v7.bundleId = bundleId
+	local v10 = if v5 then tostring(data.bundleType) else tostring(data.assetType)
+	v7.itemSubType = v10
+
+	v7.purchased = purchased
+
+	if not v5 then
+		v6 = nil
+	end
+
+	v7.tryOnBundleInfo = v6
+	return v7
 end
 
-function extended:init()
-	self:setState({ lastGamepadKeyCode = nil })
+local function formatItemForWearAfterPurchaseLegacy(bundleId, data, purchased)
+	local v5 = data.itemType == module8.ItemType.Bundle
 
-	local binding, v6 = Roact.createBinding(self.state.isVisible and 0 or 1)
-	self.transparencyBinding = binding
-	self.updateTransparencyBinding = v6
-
-	function self.onInputBegan(p2)
-		if not isGamepadInput(p2.UserInputType) then
-			return
-		end
-
-		local v7
-
-		if p2.KeyCode == Enum.KeyCode.ButtonR3 then
-			v7 = not (self.props.isSceneFullView or self.state.isR3BindingOverridden)
-		else
-			v7 = false
-		end
-
-		if v7 then
-			return
-		end
-
-		self:setStateIfChanged({ lastGamepadKeyCode = p2.KeyCode })
-	end
-
-	function self.onInputChanged(data)
-		if not isGamepadInput(data.UserInputType) then
-			return
-		end
-
-		if
-			data.KeyCode ~= Enum.KeyCode.Thumbstick1 and data.KeyCode ~= Enum.KeyCode.Thumbstick2
-			or gamepadUtils.normalizeStickByDeadzone(data.Position) == Vector2.new(0, 0)
-		then
-			return
-		end
-
-		self:setStateIfChanged({ lastGamepadKeyCode = data.KeyCode })
-	end
-end
-
-function extended:didMount()
-	self.transparencyMotor = Otter.createSingleMotor(self.state.isVisible and 0 or 1)
-
-	self.transparencyMotor:onStep(function(p2)
-		self.updateTransparencyBinding(p2)
-	end)
-
-	self.transparencyMotor:start()
-end
-
-function extended.willUpdate(p2, p3, p4)
-	local isVisible = p4.isVisible
-
-	if isVisible ~= p2.state.isVisible then
-		p2.transparencyMotor:setGoal(Otter.spring(isVisible and 0 or 1, v5))
-	end
-end
-
-function extended.render(props)
-	if props.props.avatarRoute.opaque.name == avatarScreen.AvatarExperienceLandingPage then
-		return nil
-	end
-
-	local createFragment = Roact.createFragment
-	local createElement = Roact.createElement
-	local v8 = { event = UserInputService.InputBegan, callback = props.onInputBegan }
-
-	local v10 = if not fFlagMigrateRoactUtilsToReactUtils then Roact.createElement(externalEventConnection, {
-		event = UserInputService.InputChanged,
-		callback = props.onInputChanged
-	}) else nil
+	local v8 = if v5 then module8.ItemType.Bundle else nil
 	local v6 = {
-		InputBeganConnection = createElement(externalEventConnection, v8, {
-			InputChangedConnection = v10
-		}),
-		InputChangedConnection = 0,
-		Indicator = 0
+		assetId = if not v5 then bundleId else nil,
+		assetIsWearable = not v5,
+		assetType = v8,
+		bundleId = nil,
+		itemSubType = 0,
+		overrideOrder = 0,
+		overrideAdjustments = 0,
+		owned = true,
+		purchased = 0,
+		tryOnBundleInfo = 0
 	}
 
-	local v11 = if fFlagMigrateRoactUtilsToReactUtils then Roact.createElement(externalEventConnection, {
-		event = UserInputService.InputChanged,
-		callback = props.onInputChanged
-	}) else nil
-	v6.InputChangedConnection = v11
+	if not v5 then
+		bundleId = nil
+	end
 
-	v6.Indicator = withStyle(function(p2)
-		local theme = p2.Theme
-
-		return Roact.createElement(
-			"Frame",
-			{
-				AnchorPoint = props.props.AnchorPoint,
-				Position = props.props.Position,
-				BackgroundTransparency = 1,
-				Size = UDim2.new(0, vector2_3.X, 0, vector2_3.Y)
-			},
-			{
-				UIListLayout = Roact.createElement("UIListLayout", {
-					FillDirection = Enum.FillDirection.Horizontal,
-					VerticalAlignment = Enum.VerticalAlignment.Center,
-					HorizontalAlignment = Enum.HorizontalAlignment.Right,
-					SortOrder = Enum.SortOrder.LayoutOrder,
-					Padding = UDim.new(0, 5)
-				}),
-				ControllerButtonImage = Roact.createElement(imageSetLabel, {
-					Size = UDim2.new(0, vector2_2.X, 0, vector2_2.Y),
-					BackgroundTransparency = 1,
-					Image = iconscontrolskeysxboxRS,
-					ImageColor3 = theme.TextEmphasis.Color,
-					ImageTransparency = props.transparencyBinding,
-					LayoutOrder = 1
-				}),
-				CircleBackground = Roact.createElement(imageSetLabel, {
-					Size = UDim2.new(0, 49, 0, 49),
-					BackgroundTransparency = 1,
-					Image = component_assetscircle_49,
-					ImageColor3 = theme.BackgroundUIDefault.Color,
-					ImageTransparency = props.transparencyBinding,
-					LayoutOrder = 2
-				}, {
-					IndicatorImage = Roact.createElement(imageSetLabel, {
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						Position = UDim2.new(0.5, 0, 0.5, 0),
-						Size = UDim2.new(0, vector2.X, 0, vector2.Y),
-						BackgroundTransparency = 1,
-						Image = iconsactionszoomIn,
-						ImageColor3 = theme.TextEmphasis.Color,
-						ImageTransparency = props.transparencyBinding
-					})
-				})
-			}
-		)
-	end)
-	return createFragment(v6)
-end
-
-function extended.willUnmount(p2)
-	p2.transparencyMotor:destroy()
-end
-
-return (module4((RoactRodux.connect(function(p2, p3)
-	return {
-		boundInputs = p2.GamepadBottomBar.boundInputs,
-		isSceneFullView = module3.getIsSceneFullViewFromState(p2, p3.avatarRoute)
+	v6.bundleId = bundleId
+	v6.itemSubType = data.itemSubType
+	v6.overrideOrder = data.order
+	v6.overrideAdjustments = {
+		position = data.position,
+		rotation = data.rotation,
+		scale = data.scale
 	}
-end)(extended))))
+
+	v6.purchased = purchased
+	local v9 = if v5 then data.bundleInfo else nil
+	v6.tryOnBundleInfo = v9
+	return v6
+end
+
+local function processItem(list, p2, p3, p4, p5)
+	if (p4 == "Success" or defineFastFlag and p4 == "AlreadyOwned") and p2[p3] ~= nil then
+		table.insert(list, formatItemForWearAfterPurchaseMIS(p3, p2[p3], true))
+	end
+
+	return list
+end
+
+local function processItemLegacy(list, p2, k, p3, p4, p5)
+	local v5 = p3 == "Success" or defineFastFlag and p3 == "AlreadyOwned"
+	local v6
+
+	if
+		p4 == nil
+		or p5 ~= module8.LookType.Avatar
+		and (not fFlagAXCatalogMakeupSupport or p5 ~= module8.LookType.Makeup)
+	then
+		v6 = k
+	else
+		v6 = getTryOnItemReducerKey(k, p4)
+	end
+
+	if v5 and p2[v6] ~= nil then
+		table.insert(list, formatItemForWearAfterPurchaseLegacy(k, p2[v6], true))
+	end
+
+	return list
+end
+
+local function ShowToasts(p2, callback, object)
+	local successCount = p2.successCount
+	local failureCount = p2.failureCount
+
+	if successCount > 0 and failureCount <= 0 then
+		local v5 = if successCount == 1 then object:Format(
+			"Feature.Avatar.Message.LooksPurchaseSuccessSingular",
+			{ numItems = successCount }
+		) else object:Format("Feature.Avatar.Message.LooksPurchaseSuccessPlural", {
+			numItems = successCount
+		})
+
+		callback(module18({
+			isLocalized = true,
+			toastMessage = v5,
+			toastType = module19.PurchaseMessage
+		}))
+	elseif successCount > 0 and failureCount > 0 then
+		local v5
+
+		if successCount == 1 and failureCount == 1 then
+			v5 = "Feature.Avatar.Message.LooksPurchasePartialSuccessGenericSS"
+		elseif successCount == 1 and failureCount > 1 then
+			v5 = "Feature.Avatar.Message.LooksPurchasePartialSuccessGenericSP"
+		elseif successCount > 1 and failureCount == 1 then
+			v5 = "Feature.Avatar.Message.LooksPurchasePartialSuccessGenericPS"
+		else
+			v5 = "Feature.Avatar.Message.LooksPurchasePartialSuccessGenericPP"
+		end
+
+		callback(module18({
+			isLocalized = true,
+			toastMessage = object:Format("Feature.Avatar.Heading.LooksPurchasePartialSuccess"),
+			toastSubMessage = object:Format(v5, {
+				numSuccessItems = successCount,
+				numFailureItems = failureCount
+			}),
+			toastType = module19.NetworkingError
+		}))
+	elseif successCount <= 0 and failureCount > 0 then
+		callback(module18({
+			isLocalized = true,
+			toastMessage = object:Format("Feature.Avatar.Heading.LooksPurchaseFailed"),
+			toastSubMessage = object:Format("Feature.Avatar.Message.LooksPurchaseFailedNetworkError"),
+			toastType = module19.NetworkingError
+		}))
+	end
+end
+
+local function selectTryOnItems(p2)
+	return p2.AvatarExperience.AvatarScene.OutfitTryOn.TryOnItems
+end
+
+local function selectLookAnalyticsInfo(p2)
+	return p2.AvatarExperience.AvatarScene.OutfitTryOn.LookAnalyticsInfo
+end
+
+local fn = fFlagAXMISEnableMultiShoppingUnifiedEvents and function(p2)
+	return p2.AvatarExperience.AvatarScene.OutfitTryOn.MakeupLookAnalyticsInfo
+end or nil
+
+local function PurchaseLookPrompt(props)
+	local v5 = module21(module23)
+	local v6 = useDispatch()
+	local v7 = module21(module22)
+	local v8 = module21(module5)
+	local v9 = module21(module12)
+	local v10 = useTriggerFeedback()
+	local state, setState = React.useState(false)
+	local state2, setState2 = React.useState(true)
+	local state3, setState3 = React.useState(true)
+
+	local v11 = useAvatarSaveContext()
+
+	local v12 = useSelector(selectLookAnalyticsInfo, getUseSelectorDeepEquals())
+	local v13
+
+	if fFlagAXMISEnableMultiShoppingUnifiedEvents then
+		v13 = useSelector(fn, getUseSelectorDeepEquals())
+	end
+
+	local v14 = useSelector(selectTryOnItems, getUseSelectorDeepEquals())
+
+	local v15 = useSelector(function(p2)
+		return module17.getCombinedHumanoidDescriptionFromEquippedAndOutfitTryOn(p2)
+	end, getUseSelectorDeepEquals())
+
+	local v16 = useSelector(function(p2)
+		local look = p2.AvatarExperience.AvatarScene.Looks[props.lookId]
+
+		if look then
+			return look.lookType
+		end
+
+		return nil
+	end, getUseSelectorDeepEquals())
+
+	local v17 = useSelector(function(p2)
+		local look = p2.AvatarExperience.AvatarScene.Looks[props.lookId]
+
+		if look and look.name then
+			return look.name
+		end
+
+		return nil
+	end, getUseSelectorDeepEquals())
+
+	local v18 = module20({
+		buyButtonText = v16 == module8.LookType.Avatar and "Feature.Avatar.Title.BuyAvatar" or fFlagAXCatalogMakeupSupport and v16 == module8.LookType.Makeup and "Feature.Avatar.Title.BuyMakeup" or "Feature.Avatar.Title.BuyOutfit",
+		buyLookQuestion = v16 == module8.LookType.Avatar and "Feature.Avatar.Label.BuyAvatarQuestion" or fFlagAXCatalogMakeupSupport and v16 == module8.LookType.Makeup and "Feature.Avatar.Label.BuyMakeupQuestion" or "Feature.Avatar.Label.BuyLookQuestion",
+		buyLookTitle = v16 == module8.LookType.Avatar and "Feature.Avatar.Title.BuyAvatar" or fFlagAXCatalogMakeupSupport and v16 == module8.LookType.Makeup and "Feature.Avatar.Title.BuyMakeup" or "Feature.Avatar.Title.BuyOutfit",
+		getButtonText = "Feature.Catalog.Label.Get",
+		getLookQuestion = "Feature.Avatar.Label.GetLookQuestion",
+		getLookTitle = "Feature.Avatar.Title.GetOutfit",
+		characterSavedHeading = "Feature.Avatar.Heading.LooksCharacterSaved",
+		characterSavedMsg = "Feature.Avatar.Message.LooksCharacterSaved",
+		makeupLookSavedHeading = "Feature.Avatar.Heading.MakeupLookSaved",
+		makeupLookSavedMsg = "Feature.Avatar.Message.MakeupLookSaved"
+	})
+
+	local function fn2()
+		setState2(not state2)
+	end
+
+	local function fn3()
+		setState3(not state3)
+	end
+
+	local function fn4(p2)
+		if not p2 then
+			return
+		end
+
+		v6(module18({
+			isLocalized = true,
+			toastMessage = v18.characterSavedHeading,
+			toastSubMessage = v18.characterSavedMsg,
+			toastType = module19.SuccessConfirmation
+		}))
+	end
+
+	local function fn5()
+		v6(module18({
+			isLocalized = true,
+			toastMessage = v18.makeupLookSavedHeading,
+			toastSubMessage = v18.makeupLookSavedMsg,
+			toastType = module19.SuccessConfirmation
+		}))
+	end
+
+	local function handleWearAfterPurchase(p2)
+		if not state2 then
+			return
+		end
+
+		local v19 = {}
+
+		if props.isTryOnFromOutsideAX then
+			if props.ownedTryOnItems then
+				for k, ownedTryOnItem in props.ownedTryOnItems do
+					table.insert(
+						v19,
+						formatItemForWearAfterPurchaseLegacy(ownedTryOnItem.itemId, ownedTryOnItem, false)
+					)
+				end
+			end
+
+			if v14 then
+				for k, v20 in p2.assetPurchaseStatus do
+					v19 = processItemLegacy(v19, v14, k, v20, module8.ItemType.Asset, v16)
+				end
+
+				for k, v20 in p2.bundlePurchaseStatus do
+					v19 = processItemLegacy(v19, v14, k, v20, module8.ItemType.Bundle, v16)
+				end
+			end
+		else
+			if props.ownedItemsInLook then
+				for k, v20 in props.ownedItemsInLook do
+					table.insert(v19, formatItemForWearAfterPurchaseMIS(v20.id, v20, false))
+				end
+			end
+
+			if props.allLookItems then
+				for k, v20 in p2.assetPurchaseStatus do
+					local allLookItems = props.allLookItems
+
+					local asset = module8.ItemType.Asset
+
+					if
+						(v20 == "Success" or defineFastFlag and v20 == "AlreadyOwned")
+						and allLookItems[k] ~= nil
+					then
+						table.insert(v19, formatItemForWearAfterPurchaseMIS(k, allLookItems[k], true))
+					end
+				end
+
+				for k, v20 in p2.bundlePurchaseStatus do
+					local allLookItems = props.allLookItems
+
+					local bundle = module8.ItemType.Bundle
+
+					if
+						(v20 == "Success" or defineFastFlag and v20 == "AlreadyOwned")
+						and allLookItems[k] ~= nil
+					then
+						table.insert(v19, formatItemForWearAfterPurchaseMIS(k, allLookItems[k], true))
+					end
+				end
+			end
+		end
+
+		if props.isTryOnFromOutsideAX and v11 and v11.autoSaveNextNewSaveData then
+			v11.autoSaveNextNewSaveData()
+		end
+
+		if fFlagAXRevertEquippedAssetsAfterLayeringTryOnMakeup then
+			avatarLastEquippedStateStore.setShouldRevertLastEquippedState(false)
+		end
+
+		v6(module11(v19, props.navigation, nil, v16))
+
+		if module26() and not props.isTryOnFromOutsideAX then
+			v6(setTryOnManagerPeekViewState(peekViewState.Closed))
+		end
+	end
+
+	local function handleSaveAsCharacter()
+		if not state3 then
+			return
+		end
+
+		local v19 = if v17 then v17 else defineFastString
+
+		local function fn6(): boolean
+			return true
+		end
+
+		if fFlagAXCatalogMakeupSupport and v16 == module8.LookType.Makeup then
+			v6(saveAsMakeupLookThunk(v5, v19, v14, if not defineFastFlag2 then fn5 else nil))
+		else
+			v6(module7(v19, v8, fn6, if not defineFastFlag2 then fn4 else nil, v15))
+		end
+	end
+
+	local fn6 = props.isTryOnFromOutsideAX and function(p2)
+		local v19 = parseEconomicRestrictionsFailureReason(p2)
+		local v20 = parseEconomicRestrictionsExpirationTimeInMinutes(p2)
+		default:logRobloxTelemetryCounter(universalEconomicRestrictionsCounter, 1, {
+			surface = economicRestrictionsSurface.AvatarExperienceLook,
+			failureReason = v19
+		})
+
+		module14.closeOverlay(props.navigation)
+		return v6(module24(v19, v20))
+	end or nil
+
+	local function fn7()
+		if state then
+			return
+		end
+
+		setState(true)
+
+		v10("MakePurchase", "Press")
+
+		v6(module10(v5, props.lookId, props.priceInRobux, v9)):andThen(function(p2)
+			setState(false)
+			ShowToasts(p2, v6, v7)
+
+			if fFlagAXCatalogMakeupSupport and v16 == module8.LookType.Makeup then
+				handleSaveAsCharacter()
+			end
+
+			handleWearAfterPurchase(p2)
+
+			if v16 == module8.LookType.Avatar then
+				setTimeout(handleSaveAsCharacter, fIntAXLookOutfitCreationDelayMs)
+			end
+
+			local navigation = props.navigation
+			module14.closeOverlay(navigation)
+		end, function(p2)
+			sendAXCounterV2(module8.Counter.Errors.PurchaseLooksProductError, {
+				lookId = props.lookId,
+				promptType = "PurchaseLookPromptMIS",
+				isTryOnFromOutsideAX = tostring(props.isTryOnFromOutsideAX)
+			})
+
+			module13("PurchaseLooksProductMIS error", p2)
+
+			if fn6 and isEconomicRestrictionResponse(p2) then
+				fn6(p2)
+				return
+			end
+
+			setState(false)
+			v6(module18({
+				isLocalized = false,
+				toastType = module19.NetworkingError,
+				toastMessage = "CoreScripts.PurchasePrompt.PurchaseFailed.UnknownFailureNoItemName"
+			}))
+
+			local navigation = props.navigation
+			module14.closeOverlay(navigation)
+		end)
+	end
+
+	local function fn8()
+		if state then
+			return
+		end
+
+		module14.closeOverlay(props.navigation)
+	end
+
+	local v19, v20, v21
+
+	if props.priceInRobux == 0 then
+		v19 = v18.getLookTitle
+		v20 = v18.getLookQuestion
+		v21 = v18.getButtonText
+	else
+		v19 = v18.buyLookTitle
+		v20 = v18.buyLookQuestion
+		v21 = v18.buyButtonText
+	end
+
+	local createElement = React.createElement
+	local v23 = {
+		priceInRobux = props.priceInRobux,
+		showWearAfterPurchase = props.showWearAfterPurchase,
+		showSaveAsCharacter = props.showSaveAsCharacter,
+		isWearAfterPurchaseChecked = state2,
+		isSaveAsCharacterChecked = state3,
+		toggleWearAfterPurchase = fn2,
+		toggleSaveAsCharacter = fn3,
+		saveIfWearAfterPurchase = props.isTryOnFromOutsideAX,
+		lookType = v16,
+		analyticsInfo = 0,
+		itemId = 0,
+		titleText = 0,
+		bodyText = 0,
+		confirmButtonText = 0,
+		onConfirm = 0,
+		onCancel = 0,
+		isLoading = 0,
+		isPurchasingOutfit = true,
+		defaultChildRef = 0
+	}
+
+	if fFlagAXMISEnableMultiShoppingUnifiedEvents then
+		if v16 ~= module8.LookType.Makeup then
+			v13 = v12
+		end
+	else
+		v13 = v12
+	end
+
+	v23.analyticsInfo = v13
+
+	local v24 = if fFlagAXUnifiedEventStrictPayloads then props.lookId else nil
+	v23.itemId = v24
+	v23.titleText = v19
+	v23.bodyText = v20
+	v23.confirmButtonText = v21
+	v23.onConfirm = fn7
+	v23.onCancel = fn8
+	v23.isLoading = state
+
+	v23.defaultChildRef = props.defaultChildRef
+	return createElement(module9, v23)
+end
+
+return (module16((module15(PurchaseLookPrompt))))

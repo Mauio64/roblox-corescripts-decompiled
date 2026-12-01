@@ -135,6 +135,20 @@ local function getPurchaseErrorText(data, purchaseError)
 		return data.PurchaseErrorUnsupportedInStudioText
 	end
 
+	if
+		FFlagLuaAppsEnablePromptVIPServerPurchase
+		and purchaseError == PurchaseError.VIPServerTooManyFreeServersOnGame
+	then
+		return data.PurchaseErrorVIPServerTooManyFreeServersOnGameText
+	end
+
+	if
+		FFlagLuaAppsEnablePromptVIPServerPurchase
+		and purchaseError == PurchaseError.VIPServerTooManyTotalActiveFreeServers
+	then
+		return data.PurchaseErrorVIPServerTooManyTotalActiveFreeServersText
+	end
+
 	return data.PurchaseErrorUnknownFailureNoItemNameText
 end
 
@@ -308,6 +322,8 @@ local function ProductPurchasePrompt(props)
 		PurchaseErrorPremiumOnlyText = "CoreScripts.PurchasePrompt.PurchaseFailed.PremiumOnly",
 		PurchaseErrorVIPServerUnavailableText = "Feature.PrivateServers.Description.VipServersNotSupported",
 		PurchaseErrorUnsupportedInStudioText = "Feature.PrivateServers.Description.PrivateServerPurchaseUnavailableInStudio",
+		PurchaseErrorVIPServerTooManyFreeServersOnGameText = FFlagLuaAppsEnablePromptVIPServerPurchase and "Feature.VIPServer.Message.TooManyFreeServersOnGame" or nil,
+		PurchaseErrorVIPServerTooManyTotalActiveFreeServersText = FFlagLuaAppsEnablePromptVIPServerPurchase and "Feature.VIPServer.Message.TooManyTotalActiveFreeServers" or nil,
 		DevProductPendingProductsLimitExceededTitleText = FFlagEnableDevProductPendingProductsLimitExceededInUnifiedPurchase and "Purchasing.PurchaseDialog.Heading.PendingDeveloperProductLimitReached" or nil,
 		DevProductPendingProductsLimitExceededMessageText = FFlagEnableDevProductPendingProductsLimitExceededInUnifiedPurchase and "Purchasing.PurchaseDialog.Message.PendingDeveloperProductLimitReached" or nil,
 		MultiItemPurchaseCompleteBody = "IAPExperience.PurchasePrompt.Body.PurchaseItemsSuccess"

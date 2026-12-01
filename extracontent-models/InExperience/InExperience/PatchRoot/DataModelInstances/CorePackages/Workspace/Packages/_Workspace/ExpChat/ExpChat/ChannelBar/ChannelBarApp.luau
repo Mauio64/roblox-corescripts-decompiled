@@ -18,6 +18,7 @@ local FFlagExpChatUseChatConfigStore = SharedFlags.FFlagExpChatUseChatConfigStor
 local FFlagExpChatLogGlobalChatTabClicked = require(ExpChat.Flags.FFlagExpChatLogGlobalChatTabClicked)
 local FFlagGlobalTextChatAddPlaySessionField = require(ExpChat.Flags.FFlagGlobalTextChatAddPlaySessionField)
 local GetChatConfigurationStore = require(ExpChat.Stores.GetChatConfigurationStore)
+local FFlagExpChatMemoizeChannelBar = require(ExpChat.Flags.FFlagExpChatMemoizeChannelBar)
 
 local selectTabByType = require(ExpChat.TabNavigation.selectTabByType)
 
@@ -33,13 +34,38 @@ local ChannelBar = require(script.Parent.UI.ChannelBar)
 
 local extended = Roact.Component:extend("ChannelBarApp")
 
-if FFlagExpChatUseChatConfigStore then
+if FFlagExpChatUseChatConfigStore or FFlagExpChatMemoizeChannelBar then
 	function extended:init()
-		self.chatConfigStore = GetChatConfigurationStore(false)
-		self.state = {
-			channelTabsSettings = self.chatConfigStore.getChannelTabsSettings(false)
-		}
+		if FFlagExpChatUseChatConfigStore then
+			self.chatConfigStore = GetChatConfigurationStore(false)
+			self.state = {
+				channelTabsSettings = self.chatConfigStore.getChannelTabsSettings(false)
+			}
+		end
+
+		if FFlagExpChatMemoizeChannelBar then
+			function self.onTabSelected(p, p2, p3, p4)
+				self:handleTabSelected(p, p2, p3, p4)
+			end
+		end
 	end
+end
+
+function extended:handleTabSelected(p, p2, channelName, p3)
+	if p3 == "UniverseChat" and FFlagExpChatLogGlobalChatTabClicked and channelName ~= self.props.selectedTabName then
+		local clone = table.clone(Analytics.DefaultStandardizedFields)
+		table.insert(clone, "addPlaceInstanceId")
+
+		if FFlagGlobalTextChatAddPlaySessionField then
+			table.insert(clone, "addPlaySessionId")
+		end
+
+		Analytics:TelemetryLogEvent(Analytics.ExpChatGlobalChatTabClickedConfig, {
+			channelName = channelName
+		}, clone)
+	end
+
+	self.props.onTabSelected(p, p2, channelName, p3)
 end
 
 function extended:didMount()
@@ -80,48 +106,29 @@ function extended:willUnmount()
 	end
 end
 
-function extended.render(p)
+function extended:render()
 	local channelTabsSettings
 
 	if FFlagExpChatUseChatConfigStore then
-		channelTabsSettings = p.state.channelTabsSettings
+		channelTabsSettings = self.state.channelTabsSettings
 	else
-		channelTabsSettings = p.props.channelTabsSettings
+		channelTabsSettings = self.props.channelTabsSettings
 	end
 
 	return React.createElement(ChannelBar, {
 		channelTabsSettings = channelTabsSettings,
-		chatWindowSettings = p.props.chatWindowSettings,
-		allChannelTabs = p.props.allChannelTabs,
-		allTextChannels = p.props.allTextChannels,
-		selectedTabName = p.props.selectedTabName,
-		onTabSelected = function(p2, p3, channelName, p4)
-			if
-				p4 == "UniverseChat"
-				and FFlagExpChatLogGlobalChatTabClicked
-				and channelName ~= p.props.selectedTabName
-			then
-				local clone = table.clone(Analytics.DefaultStandardizedFields)
-				table.insert(clone, "addPlaceInstanceId")
-
-				if FFlagGlobalTextChatAddPlaySessionField then
-					table.insert(clone, "addPlaySessionId")
-				end
-
-				Analytics:TelemetryLogEvent(
-					Analytics.ExpChatGlobalChatTabClickedConfig,
-					{ channelName = channelName },
-					clone
-				)
-			end
-
-			p.props.onTabSelected(p2, p3, channelName, p4)
-		end,
-		onHovered = p.props.onHovered,
-		onUnhovered = p.props.onUnhovered,
-		visible = p.props.visible,
-		transparencyValue = p.props.transparencyValue,
-		topBorderRef = p.props.topBorderRef
+		chatWindowSettings = self.props.chatWindowSettings,
+		allChannelTabs = self.props.allChannelTabs,
+		allTextChannels = self.props.allTextChannels,
+		selectedTabName = self.props.selectedTabName,
+		onTabSelected = not FFlagExpChatMemoizeChannelBar and function(p, p2, p3, p4)
+			self:handleTabSelected(p, p2, p3, p4)
+		end or self.onTabSelected,
+		onHovered = self.props.onHovered,
+		onUnhovered = self.props.onUnhovered,
+		visible = self.props.visible,
+		transparencyValue = self.props.transparencyValue,
+		topBorderRef = self.props.topBorderRef
 	})
 end
 

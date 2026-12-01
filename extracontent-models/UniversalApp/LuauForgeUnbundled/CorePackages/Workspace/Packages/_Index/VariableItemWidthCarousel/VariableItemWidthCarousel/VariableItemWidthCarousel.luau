@@ -21,7 +21,7 @@ local function areScrollButtonsEnabled(p2, p3, p4, p5)
 	return p2 == Responsive.Input.Pointer and p3 ~= Responsive.Input.Directional or p5
 end
 
-function LUAUFORGE_MODULE_GLOBALS_cUJ_VariableItemWidthCarousel(props, p2)
+function LUAUFORGE_MODULE_GLOBALS_cZT_VariableItemWidthCarousel(props, p2)
 	local v5 = if fFlagSduiComponentsUseFoundationTokens then useTokens() else useDesignTokens()
 	local v6 = useLastInput()
 	local v7 = usePreferredInput()
@@ -167,4 +167,4 @@ function LUAUFORGE_MODULE_GLOBALS_cUJ_VariableItemWidthCarousel(props, p2)
 	return createElement("Frame", v20, v21)
 end
 
-return React.forwardRef(LUAUFORGE_MODULE_GLOBALS_cUJ_VariableItemWidthCarousel)
+return React.forwardRef(LUAUFORGE_MODULE_GLOBALS_cZT_VariableItemWidthCarousel)

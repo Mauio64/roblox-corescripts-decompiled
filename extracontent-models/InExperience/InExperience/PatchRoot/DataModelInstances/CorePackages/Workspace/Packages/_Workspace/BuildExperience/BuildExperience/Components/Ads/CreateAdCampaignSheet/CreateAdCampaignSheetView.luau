@@ -4,6 +4,7 @@ local React = require(parent.React)
 local Foundation = require(parent.Foundation)
 local InlineLayout = require(parent.InlineLayout)
 
+local Alert = Foundation.Alert
 local Button = Foundation.Button
 local Chip = Foundation.Chip
 local Icon = Foundation.Icon
@@ -17,8 +18,13 @@ local LinkElement = InlineLayout.Components.InlineLayoutElements.LinkElement
 local TextElement = InlineLayout.Components.InlineLayoutElements.TextElement
 
 local CreateAdCampaignSheetConfig = require(script.Parent.CreateAdCampaignSheetConfig)
+local FundedErrorDialogContainer = require(script.Parent.FundedErrorDialog.FundedErrorDialogContainer)
 local FFlagBuildAdsUiPolish = require(BuildExperience.Flags.FFlagBuildAdsUiPolish)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagBuildAdsFundedNotCreatedError = SharedFlags.FFlagBuildAdsFundedNotCreatedError
 
+local AlertSeverity = Foundation.Enums.AlertSeverity
+local AlertVariant = Foundation.Enums.AlertVariant
 local ButtonVariant = Foundation.Enums.ButtonVariant
 local ChipSize = Foundation.Enums.ChipSize
 local ChipVariant = Foundation.Enums.ChipVariant
@@ -247,6 +253,11 @@ end
 local function CreateAdCampaignSheetView(props)
 	local v2 = useTokens()
 	local gapxlarge = props.variant == "twoOptions"
+	local selectedOption
+
+	if FFlagBuildAdsFundedNotCreatedError and gapxlarge and props.isOptionLocked then
+		selectedOption = props.selectedOption
+	end
 
 	local v3 = math.ceil(v2.Typography.CaptionSmall.FontSize * v2.Typography.CaptionSmall.LineHeight * 2)
 
@@ -433,7 +444,17 @@ local function CreateAdCampaignSheetView(props)
 
 			v11.optionRef = optionRef
 
-			v11.isInteractionDisabled = props.isCreatePending
+			local isInteractionDisabled = props.isCreatePending
+
+			if not isInteractionDisabled then
+				if selectedOption == nil then
+					isInteractionDisabled = false
+				else
+					isInteractionDisabled = selectedOption ~= props.feedbackOption.value
+				end
+			end
+
+			v11.isInteractionDisabled = isInteractionDisabled
 			feedback = createElement8(CampaignOptionItem, v11)
 		end
 
@@ -456,7 +477,17 @@ local function CreateAdCampaignSheetView(props)
 
 			v11.optionRef = optionRef
 
-			v11.isInteractionDisabled = props.isCreatePending
+			local isInteractionDisabled = props.isCreatePending
+
+			if not isInteractionDisabled then
+				if selectedOption == nil then
+					isInteractionDisabled = false
+				else
+					isInteractionDisabled = selectedOption ~= props.playsOption.value
+				end
+			end
+
+			v11.isInteractionDisabled = isInteractionDisabled
 			plays = createElement8(CampaignOptionItem, v11)
 		end
 
@@ -580,7 +611,15 @@ local function CreateAdCampaignSheetView(props)
 	local createElement7 = React.createElement
 	local err
 
-	if props.hasCreateError then
+	if props.hasCreateError and FFlagBuildAdsFundedNotCreatedError then
+		err = React.createElement(Alert, {
+			LayoutOrder = 0,
+			variant = AlertVariant.Feedback,
+			severity = AlertSeverity.Error,
+			text = props.createErrorText,
+			testId = `{v5}-create-error`
+		})
+	elseif props.hasCreateError then
 		local createElement8 = React.createElement
 		local v9 = {
 			LayoutOrder = 0,
@@ -688,7 +727,21 @@ local function CreateAdCampaignSheetView(props)
 			})
 		})
 	})
-	return createElement(root, v6, children)
+	local element = createElement(root, v6, children)
+
+	if not FFlagBuildAdsFundedNotCreatedError then
+		return element
+	end
+
+	local createElement9 = React.createElement
+	local fragment = React.Fragment
+	local fundedErrorDialog
+
+	if gapxlarge and props.fundedErrorDialog ~= nil then
+		fundedErrorDialog = React.createElement(FundedErrorDialogContainer, props.fundedErrorDialog)
+	end
+
+	return createElement9(fragment, nil, { Sheet = element, FundedErrorDialog = fundedErrorDialog })
 end
 
 return CreateAdCampaignSheetView

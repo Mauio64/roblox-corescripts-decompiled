@@ -1,4 +1,4 @@
-local module = require("@luauforge/deferred/hFZ")
+local module = require("@luauforge/deferred/hQA")
 
 return function(callback)
 	return {

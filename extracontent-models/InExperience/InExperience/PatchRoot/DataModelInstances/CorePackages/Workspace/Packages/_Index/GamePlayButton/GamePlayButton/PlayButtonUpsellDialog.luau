@@ -29,6 +29,9 @@ local DiscoveryUtils = require(parent.DiscoveryUtils)
 local extractAndStyleRichTextLinks = DiscoveryUtils.extractAndStyleRichTextLinks
 
 local FFlagEnablePlayButtonWizardVPCPrologue = require(GamePlayButton.Flags.FFlagEnablePlayButtonWizardVPCPrologue)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
+local getTestId = RoactUtils.getTestId
 
 local function PlayButtonUpsellDialog(props)
 	local v = useTokens()
@@ -65,7 +68,11 @@ local function PlayButtonUpsellDialog(props)
 	local root = Dialog.Root
 	local v6 = { size = DialogSize.Medium, hasBackdrop = false, onClose = props.onCloseModal }
 	local children = {
-		Title = React.createElement(Dialog.Title, { LayoutOrder = 1, text = props.titleText }),
+		Title = React.createElement(Dialog.Title, {
+			LayoutOrder = 1,
+			text = props.titleText,
+			testId = FFlagLuaAppAddTestIdsForArrow and "--play-button-upsell-dialog-title" or nil
+		}),
 		Content = 0,
 		Actions = 0
 	}
@@ -103,6 +110,14 @@ local function PlayButtonUpsellDialog(props)
 		end
 
 		v7[activated] = v5
+		local tag = React.Tag
+		local v8
+
+		if FFlagLuaAppAddTestIdsForArrow then
+			v8 = getTestId("play-button-upsell-dialog-body")
+		end
+
+		v7[tag] = v8
 		bodyText = createElement3("TextButton", v7)
 	end
 

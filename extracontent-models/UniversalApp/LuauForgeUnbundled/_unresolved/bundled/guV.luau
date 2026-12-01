@@ -1,5 +1,1 @@
-return {
-	Constants = require("@luauforge/bundled/guW"),
-	SetModerationStatus = require("@luauforge/bundled/guX"),
-	GetModerationStore = require("@luauforge/bundled/gva")
-}
+return { LandingPageConstants = require("@luauforge/bundled/guW") }

@@ -1,31 +1,40 @@
-local CorePackages = game:GetService("CorePackages")
+local module = require("@luauforge/deferred/gOP")
 
-local Roact = require(CorePackages.Packages.Roact)
-local RoactRodux = require(CorePackages.Packages.RoactRodux)
+local roact = module.Roact
+local roactNavigation = module.RoactNavigation
+local roactRodux = module.RoactRodux
+local dash = module.Dash
+local t = module.t
 
-local navigateDownToAvatarScreen = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Thunks.NavigateDownToAvatarScreen
+local module2 = require("@luauforge/deferred/gOZ")
 
-local extended = Roact.Component:extend("RedirectToAppRouterScreen")
+local extended = roact.Component:extend("ShareLinkInvalidModalContainer")
 
-function extended.didMount(p2)
-	local navigation = p2.props.navigation
-	local routeName = navigation.state.routeName
-	local key = navigation.state.key
-	local params = navigation.state.params
-	p2.props.navigateDownToAvatarScreen(routeName, key, params)
-	navigation.pop()
-end
+extended.validateProps = t.interface({
+	navigation = t.table,
+	closeModal = t.optional(t.callback)
+})
 
-function extended.render(p2): nil
-	return nil
-end
+function extended:init()
+	function self.closeModal()
+		local props = self.props
 
-local function mapDispatchToProps(callback)
-	return {
-		navigateDownToAvatarScreen = function(p2, p3, p4)
-			return callback(navigateDownToAvatarScreen(p2, p3, p4))
+		if props.closeModal then
+			props.closeModal()
 		end
-	}
+
+		props.navigation.pop()
+	end
 end
 
-return RoactRodux.connect(nil, mapDispatchToProps)(extended)
+function extended.render(p2)
+	return roact.createElement(module2, dash.join(p2.props, {
+		closeModal = p2.closeModal
+	}))
+end
+
+local v5 = roactRodux.connect(function(p2)
+	return { screenSize = p2.ScreenSize }
+end)(extended)
+
+return roactNavigation.withNavigation(v5)

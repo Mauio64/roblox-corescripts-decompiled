@@ -29,7 +29,10 @@ local enums = SocialCarousel.Enums
 
 local squadQuickStartExperimentation = SocialExperiments.SquadQuickStartExperimentation
 
+local ConversationListItemKind = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ConversationListItemKind")
 local ConversationListViewRecyclerItems = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ConversationListViewRecyclerItems")
+require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ConversationListTrailingItems")
+local ConversationRowLookup = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ConversationRowLookup")
 local defineFastInt = game:DefineFastInt("AppChatChatLandingInitialFetchLimit", 5)
 local fFlagAppIaScrollAway = SharedFlags.FFlagAppIaScrollAway
 
@@ -88,6 +91,20 @@ local function buildConversationItems(itemList, p2)
 	return conversationItems
 end
 
+local function buildTrailingItems(trailingItems, p2)
+	local trailingItems2 = table.create(#trailingItems)
+
+	for k, item in trailingItems do
+		if item.kind == ConversationListItemKind.SuggestedUser then
+			item = ConversationListViewRecyclerItems.suggestedUser(item, p2)
+		end
+
+		trailingItems2[k] = item
+	end
+
+	return trailingItems2
+end
+
 local function concatItems(list, list2)
 	local v9 = table.create(#list + #list2)
 	table.move(list, 1, #list, 1, v9)
@@ -106,6 +123,36 @@ local function usePresentationSignal(p2)
 	end, { v9, p2 })
 
 	return v9.get
+end
+
+local function useListHandle(p2, ancestor)
+	React.useEffect(function()
+		if p2 == nil then
+			return nil
+		end
+
+		p2.current = {
+			findRow = function(p3)
+				if ancestor == nil then
+					return nil
+				end
+
+				return ConversationRowLookup.findVisibleRow(ancestor, p3)
+			end,
+			getConversationId = function(instance)
+				if ancestor == nil or not instance:IsDescendantOf(ancestor) then
+					return nil
+				end
+
+				return ConversationRowLookup.getConversationId(instance)
+			end,
+			onRowReused = ConversationRowLookup.onConversationChanged
+		}
+
+		return function()
+			p2.current = nil
+		end
+	end, { p2, ancestor })
 end
 
 local function usePagination(joined, itemList)
@@ -238,13 +285,22 @@ local function useScrollTracking(onScrollUpdate, callback)
 		end
 	end, { state })
 
-	return v9, v11, v10
+	return v9, v11, v10, state
 end
 
-local function useMeasuredLayout(entryHeight)
-	local v9 = React.useState(function()
-		return ViewRecyclerReact.Layout.measured({ estimatedItemLength = entryHeight })
-	end)
+local frozen = table.freeze({
+	recordMeasurementAndShouldUpdateEstimates = function(p2): boolean
+		return false
+	end
+})
+
+local function useMeasuredLayout(entryHeight, p2)
+	local v9 = React.useMemo(function()
+		return ViewRecyclerReact.Layout.measured({
+			estimatedItemLength = entryHeight,
+			estimationPolicy = if p2 then frozen else nil
+		})
+	end, { p2, not p2 and 0 or entryHeight })
 
 	React.useEffect(function()
 		return function()
@@ -388,7 +444,35 @@ local function ConversationListViewRecycler(p2)
 		v9.Color.Content.Emphasis.Color3
 	)
 
-	local v18, v19, v20 = useScrollTracking(onScrollUpdate, v17)
+	local v18, v19, v20, v21 = useScrollTracking(onScrollUpdate, v17)
+	local handleRef = joined.handleRef
+	React.useEffect(function()
+		if handleRef == nil then
+			return nil
+		end
+
+		handleRef.current = {
+			findRow = function(p3)
+				if v21 == nil then
+					return nil
+				end
+
+				return ConversationRowLookup.findVisibleRow(v21, p3)
+			end,
+			getConversationId = function(instance)
+				if v21 == nil or not instance:IsDescendantOf(v21) then
+					return nil
+				end
+
+				return ConversationRowLookup.getConversationId(instance)
+			end,
+			onRowReused = ConversationRowLookup.onConversationChanged
+		}
+
+		return function()
+			handleRef.current = nil
+		end
+	end, { handleRef, v21 })
 
 	React.useEffect(function()
 		if not FFlagFriendsChatUseViewRecyclerConversationList or joined.shouldLogPerfExposure ~= false then
@@ -409,44 +493,44 @@ local function ConversationListViewRecycler(p2)
 	end, {})
 
 	React.useEffect(function()
-		local v21 = focusNavigationService.new(coreGui)
+		local v22 = focusNavigationService.new(coreGui)
 		return function()
-			v21:teardown()
+			v22:teardown()
 		end
 	end, {})
 
 	local canAccessParty = joined.canAccessParty == true
 	local isPartyQuickStartEnabled = joined.isPartyQuickStartEnabled
-	local v21 = React.useMemo(function()
-		local v22 = {
+	local v22 = React.useMemo(function()
+		local v23 = {
 			appPage = appPage.Chat,
 			impressionTag = 0,
 			scrollViewPositionChangedSignal = 0,
 			sortId = 0,
 			sortIndex = 1
 		}
-		local v23 = if joined.isInExperience then constants.ANALYTICS.SRC.PARTY_PAGE_IN_EXP else constants.ANALYTICS.SRC.PARTY_PAGE_UA
-		v22.impressionTag = v23
+		local v24 = if joined.isInExperience then constants.ANALYTICS.SRC.PARTY_PAGE_IN_EXP else constants.ANALYTICS.SRC.PARTY_PAGE_UA
+		v23.impressionTag = v24
 
-		v22.scrollViewPositionChangedSignal = v18
-		return v22
+		v23.scrollViewPositionChangedSignal = v18
+		return v23
 	end, { joined.isInExperience, v18 })
 
-	local v22 = React.useCallback(function(p3)
+	local v23 = React.useCallback(function(p3)
 		navigateToConversationFromUserId(p3.id)
 	end, { navigateToConversationFromUserId })
 
-	local v23 = React.useMemo(function()
+	local v24 = React.useMemo(function()
 		return {
 			{
 				tileGroup = enums.TileGroup.StartSquad,
 				onActivated = navigateToQuickStartSquadInviteFriends
 			},
-			{ tileGroup = enums.TileGroup.FriendsList, onActivated = v22 }
+			{ tileGroup = enums.TileGroup.FriendsList, onActivated = v23 }
 		}
-	end, { navigateToQuickStartSquadInviteFriends, v22 })
+	end, { navigateToQuickStartSquadInviteFriends, v23 })
 
-	local v25 = usePresentationSignal(React.useMemo(function()
+	local v26 = usePresentationSignal(React.useMemo(function()
 		return {
 			entryHeight = entryHeight,
 			isSquadEnabled = canAccessParty,
@@ -457,7 +541,8 @@ local function ConversationListViewRecycler(p2)
 			fireClickEvent = fireConversationClickedEvent,
 			showBackground = rowProps.showBackground,
 			localUserId = joined.localUserId,
-			isDebugEnabled = joined.isDebugEnabled == true
+			isDebugEnabled = joined.isDebugEnabled == true,
+			markRows = joined.handleRef ~= nil
 		}
 	end, {
 		entryHeight,
@@ -469,42 +554,43 @@ local function ConversationListViewRecycler(p2)
 		fireConversationClickedEvent,
 		rowProps.showBackground,
 		joined.localUserId,
-		joined.isDebugEnabled
+		joined.isDebugEnabled,
+		joined.handleRef
 	}))
 
-	local v26 = joined.filterText == "" or joined.filterText == nil
-	local v27 = showHeaderEntries and v26
+	local v27 = joined.filterText == "" or joined.filterText == nil
+	local v28 = showHeaderEntries and v27
 	local partyPageCarouselEnabled = partyPageCarouselExperimentation.getPartyPageCarouselEnabled()
-	local v28 = React.useMemo(function()
-		local v29 = {}
+	local v29 = React.useMemo(function()
+		local v30 = {}
 
 		if fFlagAppIaScrollAway and joined.canvasTopPadding ~= nil and joined.canvasTopPadding > 0 then
-			table.insert(v29, ConversationListViewRecyclerItems.canvasTopPadding(joined.canvasTopPadding, v9.Color.None))
+			table.insert(v30, ConversationListViewRecyclerItems.canvasTopPadding(joined.canvasTopPadding, v9.Color.None))
 		end
 
-		if not v27 then
-			return v29
+		if not v28 then
+			return v30
 		end
 
-		table.insert(v29, ConversationListViewRecyclerItems.chatLandingModal())
+		table.insert(v30, ConversationListViewRecyclerItems.chatLandingModal())
 
 		if
 			isPartyQuickStartEnabled
 			and partyPageCarouselEnabled
 			and (joined.isWideMode or not joined.isInExperience)
 		then
-			table.insert(v29, ConversationListViewRecyclerItems.socialCarousel(v23, joined.isInExperience, v21))
+			table.insert(v30, ConversationListViewRecyclerItems.socialCarousel(v24, joined.isInExperience, v22))
 		elseif isPartyQuickStartEnabled and not partyPageCarouselEnabled then
-			table.insert(v29, ConversationListViewRecyclerItems.quickStart(entryHeight))
+			table.insert(v30, ConversationListViewRecyclerItems.quickStart(entryHeight))
 		end
 
 		if joined.showGroupsLink == true then
-			table.insert(v29, ConversationListViewRecyclerItems.groupLink(entryHeight))
+			table.insert(v30, ConversationListViewRecyclerItems.groupLink(entryHeight))
 		end
 
-		return v29
+		return v30
 	end, {
-		v27,
+		v28,
 		isPartyQuickStartEnabled,
 		partyPageCarouselEnabled,
 		joined.isWideMode,
@@ -512,39 +598,57 @@ local function ConversationListViewRecycler(p2)
 		joined.showGroupsLink,
 		joined.canvasTopPadding,
 		v9.Color.None,
-		v23,
-		v21,
+		v24,
+		v22,
 		entryHeight
 	})
 
-	local v29 = React.useMemo(function()
-		return buildConversationItems(itemList, v25)
-	end, { itemList, v25 })
-	local v30
+	local v30 = React.useMemo(function()
+		return buildConversationItems(itemList, v26)
+	end, { itemList, v26 })
+	local v32 = usePresentationSignal(React.useMemo(function()
+		return { renderSuggestedUser = joined.renderSuggestedUser }
+	end, { joined.renderSuggestedUser }))
+	local trailingItems = joined.trailingItems
+	local v33 = React.useMemo(function()
+		if trailingItems == nil or #trailingItems == 0 then
+			return nil
+		end
+
+		return buildTrailingItems(trailingItems, v32)
+	end, { trailingItems, v32 })
+	local v34 = React.useMemo(function()
+		if v33 == nil then
+			return v30
+		end
+
+		return concatItems(v30, v33)
+	end, { v30, v33 })
+	local v35
 
 	if FFlagAppChatConversationListViewRecyclerConsoleProps then
 		local canvasBottomPadding = joined.canvasBottomPadding
 		local none = v9.Color.None
-		v30 = React.useMemo(function()
+		v35 = React.useMemo(function()
 			if canvasBottomPadding == nil or canvasBottomPadding <= 0 then
-				return v29
+				return v34
 			end
 
-			return concatItems(v29, { ConversationListViewRecyclerItems.canvasBottomPadding(canvasBottomPadding, none) })
-		end, { v29, canvasBottomPadding, none })
+			return concatItems(v34, { ConversationListViewRecyclerItems.canvasBottomPadding(canvasBottomPadding, none) })
+		end, { v34, canvasBottomPadding, none })
 	else
-		v30 = v29
+		v35 = v34
 	end
 
-	local v31, v32 = useListData(v28, v30)
+	local v36, v37 = useListData(v29, v35)
 
 	if FFlagAppChatConversationListViewRecyclerConsoleProps then
-		v19 = useLegacyListRef(joined.listRef, #v32 > 0, v19)
+		v19 = useLegacyListRef(joined.listRef, #v37 > 0, v19)
 	end
 
-	local v33 = useMeasuredLayout(entryHeight)
+	local v38 = useMeasuredLayout(entryHeight, joined.renderSuggestedUser ~= nil)
 
-	if #v32 == 0 then
+	if #v37 == 0 then
 		return React.createElement(view, {
 			Size = size,
 			backgroundStyle = v9.Color.None,
@@ -554,7 +658,7 @@ local function ConversationListViewRecycler(p2)
 	end
 
 	local createElement = React.createElement
-	local v35 = {
+	local v40 = {
 		Size = size,
 		backgroundStyle = v9.Color.None,
 		BorderSizePixel = 0,
@@ -563,9 +667,9 @@ local function ConversationListViewRecycler(p2)
 
 	local createElement2 = React.createElement
 	local virtualList = ViewRecyclerReact.VirtualList
-	local v37 = {
-		data = v31,
-		layout = v33,
+	local v42 = {
+		data = v36,
+		layout = v38,
 		overscan = 2,
 		axis = ViewRecyclerReact.Axis.Y,
 		itemType = ConversationListViewRecyclerItems.getItemType,
@@ -586,16 +690,16 @@ local function ConversationListViewRecycler(p2)
 		v12 = nil
 	end
 
-	v37.onStartReached = v12
+	v42.onStartReached = v12
 
 	if not v10 then
 		v13 = nil
 	end
 
-	v37.onEndReached = v13
-	v37.startReachedThreshold = entryHeight * defineFastInt3
-	v37.endReachedThreshold = entryHeight * defineFastInt4
-	v37.autoScrollOnChange = ViewRecyclerReact.AutoScrollPolicy.WhenAtStart
+	v42.onEndReached = v13
+	v42.startReachedThreshold = entryHeight * defineFastInt3
+	v42.endReachedThreshold = entryHeight * defineFastInt4
+	v42.autoScrollOnChange = ViewRecyclerReact.AutoScrollPolicy.WhenAtStart
 
 	local rctScrollView = {
 		Name = "RCTScrollView",
@@ -607,11 +711,11 @@ local function ConversationListViewRecycler(p2)
 		ScrollingEnabled = 0
 	}
 
-	local v38 = if FFlagAppChatConversationListViewRecyclerConsoleProps then joined.scrollEnabled ~= false else nil
-	rctScrollView.ScrollingEnabled = v38
-	v37.scrollingFrameProps = rctScrollView
-	return createElement(view, v35, {
-		List = createElement2(virtualList, v37)
+	local v43 = if FFlagAppChatConversationListViewRecyclerConsoleProps then joined.scrollEnabled ~= false else nil
+	rctScrollView.ScrollingEnabled = v43
+	v42.scrollingFrameProps = rctScrollView
+	return createElement(view, v40, {
+		List = createElement2(virtualList, v42)
 	})
 end
 

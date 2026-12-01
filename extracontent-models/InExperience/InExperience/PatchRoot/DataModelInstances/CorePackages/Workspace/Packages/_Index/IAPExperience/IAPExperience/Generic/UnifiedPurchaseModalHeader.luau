@@ -42,7 +42,8 @@ local function UnifiedPurchaseModalHeader(props)
 				RobuxAmount = React.createElement(Text, {
 					LayoutOrder = 1,
 					Text = props.titleText,
-					tag = "auto-xy text-heading-small content-default text-align-x-left"
+					tag = "auto-xy text-heading-small content-default text-align-x-left",
+					testId = props.titleTestId
 				})
 			}
 		),

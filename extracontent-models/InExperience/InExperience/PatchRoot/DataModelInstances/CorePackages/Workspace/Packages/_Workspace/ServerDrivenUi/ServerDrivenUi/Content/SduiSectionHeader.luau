@@ -21,8 +21,11 @@ local FoundationImages = require(parent.FoundationImages)
 local Images = FoundationImages.Images
 local RobloxAppAssets = require(parent.RobloxAppAssets)
 local GetImageData = RobloxAppAssets.GetImageData
+
 local SharedFlags = require(parent.SharedFlags)
-local FFlagLuaAppEnableSduiHomePage = SharedFlags.FFlagLuaAppEnableSduiHomePage
+local FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint = SharedFlags.FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagLuaAppEnableSduiHomePage = SharedFlags2.FFlagLuaAppEnableSduiHomePage
 
 local defineFastFlag = game:DefineFastFlag("AddLayoutOrderToSduiSectionHeaderIconComponent", false)
 local defineFastFlag2 = game:DefineFastFlag("LuaAppSduiSeeAllArrowIconMigration2", false)
@@ -141,7 +144,8 @@ local function SduiSectionHeader(props)
 			VerticalAlignment = Enum.VerticalAlignment.Center
 		}),
 		LeftContentFrame = 0,
-		IconWithTooltip = 0
+		IconWithTooltip = 0,
+		RightComponent = 0
 	}
 
 	local createElement2 = React.createElement
@@ -290,6 +294,15 @@ local function SduiSectionHeader(props)
 	end
 
 	v8.IconWithTooltip = iconWithTooltip
+	local rightComponent
+
+	if FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint and props.rightComponent then
+		rightComponent = React.createElement(View, { LayoutOrder = 3, tag = "auto-xy" }, {
+			RightComponent = props.rightComponent
+		})
+	end
+
+	v8.RightComponent = rightComponent
 	return createElement("Frame", v7, v8)
 end
 

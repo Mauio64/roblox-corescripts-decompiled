@@ -1,87 +1,49 @@
-local CorePackages = game:GetService("CorePackages")
+local VERIFICATION_TYPES = require("@luauforge/deferred/gIA").Constants.VERIFICATION_TYPES
 
-local Roact = require(CorePackages.Packages.Roact)
-local RoactRodux = require(CorePackages.Packages.RoactRodux)
-local Foundation = require(CorePackages.Packages.Foundation)
-local iconSize = Foundation.Enums.IconSize
-local loading = Foundation.Loading
+require("@luauforge/deferred/gIC")
 
-local module = require("@luauforge/bundled/dFu")
-local RobloxAppToastsRodux = require("@game/CorePackages/Workspace/Packages/_Index/RobloxAppToastsRodux/RobloxAppToastsRodux")
-local module3 = require("@luauforge/bundled/ehB")
-local fFlagSignalsNavP3Dispatch = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagSignalsNavP3Dispatch
-local navigationCommands
+require("@luauforge/deferred/gIJ")
 
-if fFlagSignalsNavP3Dispatch then
-	navigationCommands = require("@luauforge/bundled/dFz").NavigationCommands
-else
-	navigationCommands = nil
+local module = require("@luauforge/deferred/gIF")
+local module2 = require("@luauforge/deferred/gIG")
+local text = module2.Text
+local view = module2.View
+
+local useNotApprovedPageContext = require("@luauforge/deferred/gJb").useNotApprovedPageContext
+
+local function ChargebackSteps(p2)
+	local translations = useNotApprovedPageContext().translations
+	local v5
+
+	if p2.moderationDetail.verificationCategory == VERIFICATION_TYPES.Parent then
+		v5 = translations.parentReactivationNotice
+	else
+		v5 = translations.emailReactivationNotice
+	end
+
+	return module.createElement(
+		view,
+		{ tag = "size-full-0 auto-y col gap-medium", LayoutOrder = p2.layoutOrder },
+		{
+			Heading = module.createElement(text, {
+				Text = translations.chargebackNextSteps,
+				tag = "auto-xy text-heading-medium text-align-x-left text-wrap content-emphasis",
+				LayoutOrder = 1
+			}),
+			Content = module.createElement(text, {
+				Text = v5,
+				tag = "auto-xy text-align-x-left text-wrap text-body-large",
+				LayoutOrder = 2
+			})
+		}
+	)
 end
 
-local extended = Roact.PureComponent:extend("HybridOverlayPage")
-
-function extended.init(object)
-	object:setState({ challengeDisplayed = false })
-end
-
-function extended:didMount()
-	self.isMounted = true
-	local v5 = {
-		challengeType = self.props.challengeType,
-		challengeParameters = self.props.challengeParameters,
-		onChallengeAbandoned = self.props.onChallengeAbandoned,
-		onChallengeLoadFailed = self.props.onChallengeLoadFailed,
-		onChallengeDisplayed = function()
-			self:setState({ challengeDisplayed = true })
-		end,
-		onChallengeUnmounted = function()
-			self.props.navigateBack()
-		end,
-		forceWebViewVisible = self.props.forceWebViewVisible
-	}
-
-	self.props.navigateToChallengeWebView(v5)
-end
-
-function extended:willUnmount()
-	self.isMounted = false
-end
-
-function extended.render(p2)
-	local udim = UDim2.fromOffset(p2.props.screenSize.X, p2.props.screenSize.Y)
-
-	return Roact.createElement("Frame", {
-		Size = udim,
-		BackgroundTransparency = 0.2,
-		Active = true
-	}, {
-		Spinner = Roact.createElement(loading, {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			size = iconSize.Large
-		})
-	})
-end
-
-return (RoactRodux.connect(function(p2, p3)
-	return { screenSize = p2.ScreenSize }
-end, function(callback)
-	return {
-		navigateBack = function()
-			if fFlagSignalsNavP3Dispatch then
-				return navigationCommands.back(true)
-			end
-
-			return callback(RobloxAppToastsRodux(true))
-		end,
-		navigateToChallengeWebView = function(p2)
-			local v5 = { name = module.ChallengeHybridWebView, extraProps = p2 }
-
-			if fFlagSignalsNavP3Dispatch then
-				return navigationCommands.down(navigationCommands.fromLegacyPage(v5), true)
-			end
-
-			return callback(module3(v5, true))
-		end
-	}
-end)(extended))
+return {
+	getIsVisible = function(p2): boolean
+		local verificationCategory = p2.verificationCategory
+		return verificationCategory == VERIFICATION_TYPES.Parent
+			or verificationCategory == VERIFICATION_TYPES.Email
+	end,
+	renderComponent = module.memo(ChargebackSteps)
+}

@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/hUW"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/DsaIllegalContentReporting/DsaIllegalContentReporting"))

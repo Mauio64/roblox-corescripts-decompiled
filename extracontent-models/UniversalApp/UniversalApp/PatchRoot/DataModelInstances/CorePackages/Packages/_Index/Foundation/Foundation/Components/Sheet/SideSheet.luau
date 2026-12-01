@@ -221,7 +221,6 @@ local function SideSheet(p, ref3)
 
 	local hasActionsDivider, setHasActionsDivider = React.useBinding(false)
 	local hasHeader, setHasHeader = React.useBinding(false)
-
 	local hasFullBleed = childrenHasFullBleed(v3.children)
 	local fullBleedHeight, setFullBleedHeight = React.useBinding(0)
 

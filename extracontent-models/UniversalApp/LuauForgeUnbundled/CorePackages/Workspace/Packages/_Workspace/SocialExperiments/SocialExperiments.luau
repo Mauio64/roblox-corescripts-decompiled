@@ -4,6 +4,7 @@ return {
 	ExpChatPresetChatEmojiTabExperimentation = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperiments/SocialExperiments/ExpChatPresetChatEmojiTabExperimentation"),
 	ExpChatPresetChatEmojiEffectExperimentation = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperiments/SocialExperiments/ExpChatPresetChatEmojiEffectExperimentation"),
 	ExpChatOpenExpressionTrayExperimentation = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperiments/SocialExperiments/ExpChatOpenExpressionTrayExperimentation"),
+	ExpChatOpenChatWindowHasChatAccessExperimentation = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperiments/SocialExperiments/ExpChatOpenChatWindowHasChatAccessExperimentation"),
 	ExpChatNewSystemMessagesExperimentation = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperiments/SocialExperiments/ExpChatNewSystemMessagesExperimentation"),
 	ExpChatGlobalTabDefaultExperimentation = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperiments/SocialExperiments/ExpChatGlobalTabDefaultExperimentation"),
 	ExpChatMessageHistoryExperimentation = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperiments/SocialExperiments/ExpChatMessageHistoryExperimentation"),

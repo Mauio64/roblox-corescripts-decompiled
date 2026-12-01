@@ -6,7 +6,7 @@ local ExternalNavigationHandler = require("@game/CorePackages/Workspace/Packages
 local mapStateToProps = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ExternalNavigationHandler/mapStateToProps")
 local mapDispatchToProps = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ExternalNavigationHandler/mapDispatchToProps")
 
-local module4 = require("@luauforge/deferred/hGa")
+local module4 = require("@luauforge/deferred/hQB")
 local useSignalState
 
 if module4 then
@@ -16,7 +16,7 @@ else
 	useSignalState = nil
 end
 
-local v5 = if module4 then require("@luauforge/deferred/hGb") else nil
+local v5 = if module4 then require("@luauforge/deferred/hQC") else nil
 
 local memo = React.memo(function(p2)
 	local v6 = v5(false)

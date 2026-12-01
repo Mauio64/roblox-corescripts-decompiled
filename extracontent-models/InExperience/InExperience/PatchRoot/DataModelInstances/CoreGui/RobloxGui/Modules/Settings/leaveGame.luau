@@ -15,6 +15,8 @@ local isExitModalRemoved = require(RobloxGui.Modules.Settings.Flags.isExitModalR
 local VoiceChatCore = require(CorePackages.Workspace.Packages.VoiceChatCore)
 local fFlagVoiceVolumeControlsEnableVoiceVolumeImpressionsTelemetry = VoiceChatCore.Flags.GetFFlagVoiceVolumeControlsEnableVoiceVolumeImpressionsTelemetry()
 
+local FFlagLeaveGameButtonKeepsFocusWhileLeaving = require(RobloxGui.Modules.Settings.Flags.FFlagLeaveGameButtonKeepsFocusWhileLeaving)
+
 local PerfUtils = require(RobloxGui.Modules.Common.PerfUtils)
 local Cryo = require(CorePackages.Packages.Cryo)
 local MessageBus = require(CorePackages.Workspace.Packages.MessageBus)
@@ -64,7 +66,9 @@ return function(flag: boolean, data)
 		memoryTracker:destroy()
 	end
 
-	GuiService.SelectedCoreObject = nil
+	if not (FFlagLeaveGameButtonKeepsFocusWhileLeaving and data and data.keepSelection) then
+		GuiService.SelectedCoreObject = nil
+	end
 
 	local playsessionid = not engineFeature and "" or RbxAnalyticsService:GetPlaySessionId()
 

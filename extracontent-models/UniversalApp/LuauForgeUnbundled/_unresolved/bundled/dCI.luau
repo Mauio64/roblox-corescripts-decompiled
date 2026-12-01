@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/PeekView/PeekView"))
+return (require("@luauforge/bundled/dCJ"))

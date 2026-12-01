@@ -4,11 +4,16 @@ local React = require(parent.React)
 local Foundation = require(parent.Foundation)
 
 local DividerWithText = require(AuthCommon.Components.DividerWithText)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagLandingPageConsoleButtonVariants = SharedFlags.FFlagLandingPageConsoleButtonVariants
 local Localization = require(parent.Localization)
 local useLocalization = Localization.Hooks.useLocalization
 local ThirdPartyUserService = game:GetService("ThirdPartyUserService")
 
 local View = Foundation.View
+local Button = Foundation.Button
+local ButtonVariant = Foundation.Enums.ButtonVariant
+local InputSize = Foundation.Enums.InputSize
 local Text = Foundation.Text
 local Image = Foundation.Image
 local useTokens = Foundation.Hooks.useTokens
@@ -82,14 +87,36 @@ return function(props)
 			})
 		})
 	else
-		local v3, v4
+		local v3
+
+		if FFlagLandingPageConsoleButtonVariants and props.useFoundationButton then
+			v3 = React.createElement(View, {
+				LayoutOrder = 2,
+				tag = "size-full-0 auto-y radius-medium bg-surface-0"
+			}, {
+				Button = React.createElement(Button, {
+					testId = "--auth-platform-account-switch-button",
+					variant = ButtonVariant.Standard,
+					size = InputSize.Large,
+					width = UDim.new(1, 0),
+					icon = "xbox",
+					text = props.thirdPartyUserName,
+					isDisabled = props.isDisabled,
+					NextSelectionUp = props.nextSelectionUp,
+					onActivated = onActivated,
+					ref = props.buttonRef
+				})
+			})
+		end
+
+		local v4, v5
 
 		if props.isDisabled then
-			v3 = "stroke-muted"
-			v4 = "content-inverse-default"
+			v4 = "stroke-muted"
+			v5 = "content-inverse-default"
 		else
-			v3 = "stroke-action-subtle"
-			v4 = "content-default"
+			v4 = "stroke-action-subtle"
+			v5 = "content-default"
 		end
 
 		return React.createElement(
@@ -112,10 +139,10 @@ return function(props)
 					text = not v2 and "" or v2.dividerText,
 					padding = v.Size.Size_800
 				}),
-				SwitchAccountButton = React.createElement(View, {
+				SwitchAccountButton = v3 or React.createElement(View, {
 					LayoutOrder = 2,
 					Size = UDim2.new(1, 0, 0, v.Size.Size_1200),
-					tag = "row gap-medium align-y-center align-x-center radius-medium " .. v3,
+					tag = "row gap-medium align-y-center align-x-center radius-medium " .. v4,
 					ref = props.buttonRef,
 					testId = "--auth-platform-account-switch-button",
 					selection = selection,
@@ -126,12 +153,12 @@ return function(props)
 						LayoutOrder = 0,
 						Image = "rbxasset://textures/ui/Shell/Icons/PlatformLogo.png",
 						Size = UDim2.fromOffset(v.Size.Size_400, v.Size.Size_400),
-						tag = "align-x-center align-x-left align-y-center " .. v4
+						tag = "align-x-center align-x-left align-y-center " .. v5
 					}),
 					Text = React.createElement(Text, {
 						LayoutOrder = 1,
 						Text = props.thirdPartyUserName,
-						tag = "auto-xy " .. v4
+						tag = "auto-xy " .. v5
 					})
 				})
 			}

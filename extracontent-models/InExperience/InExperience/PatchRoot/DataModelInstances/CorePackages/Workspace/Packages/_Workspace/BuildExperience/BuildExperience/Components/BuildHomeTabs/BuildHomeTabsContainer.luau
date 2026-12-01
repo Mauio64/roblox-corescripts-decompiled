@@ -6,8 +6,12 @@ local React = require(parent.React)
 
 local FFlagBuildExperienceFoundationTabs = require(BuildExperience.Flags.FFlagBuildExperienceFoundationTabs)
 local FFlagBuildExperienceHomeTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceHomeTelemetry)
+local FFlagBuildInspirationTab = require(BuildExperience.Flags.FFlagBuildInspirationTab)
+local FFlagBuildUpdatedSearchUXForGA = require(BuildExperience.Flags.FFlagBuildUpdatedSearchUXForGA)
 
 local BuildHomeTabsView = require(script.Parent.BuildHomeTabsView)
+require(BuildExperience.Chat.chatTypes)
+local createBuildHomeTabStore = require(BuildExperience.Stores.GetBuildHomeTabStore.createBuildHomeTabStore)
 require(BuildExperience.Stores.GetSearchQueryStore.createSearchQueryStore)
 local GamesFilter = require(BuildExperience.Stores.GetMyCreationsFilterStore.GamesFilter)
 local GetPreviewsFilterStore = require(BuildExperience.Stores.GetPreviewsFilterStore)
@@ -17,7 +21,15 @@ local useBuildHomeTabsFillBehavior = require(script.Parent.useBuildHomeTabsFillB
 local useBuildHomeTabsViewModel = require(script.Parent.useBuildHomeTabsViewModel)
 local usePreviewResults = require(BuildExperience.Components.PreviewsTab.usePreviewResults)
 local usePreviewsTabViewModel = require(BuildExperience.Components.PreviewsTab.usePreviewsTabViewModel)
+local BuildInspirationTab
 
+if FFlagBuildInspirationTab then
+	BuildInspirationTab = require(BuildExperience.Inspiration.BuildInspirationTab)
+else
+	BuildInspirationTab = nil
+end
+
+local BUILD_HOME_TAB = createBuildHomeTabStore.BUILD_HOME_TAB
 local options = { GamesFilter.All, GamesFilter.GroupGames, GamesFilter.SharedGames }
 local defaultFilter = { games = GamesFilter.SharedGames }
 
@@ -27,18 +39,14 @@ local function BuildHomeTabsContainer(props)
 
 	local filter = previewsFilterStore.useFilter()
 
-	local results = usePreviewResults({
-		searchStore = props.searchStore,
-		creatorGroupsStore = creatorGroupsStore,
-		filter = filter,
-		isFocused = props.isFocused
-	})
+	local v = { tabStore = props.tabStore, searchQueryStore = 0, isFocused = 0 }
+	local searchQueryStore
 
-	local v = {
-		tabStore = props.tabStore,
-		searchQueryStore = props.searchQueryStore,
-		isFocused = 0
-	}
+	if not FFlagBuildUpdatedSearchUXForGA then
+		searchQueryStore = props.searchQueryStore
+	end
+
+	v.searchQueryStore = searchQueryStore
 	local isFocused
 
 	if FFlagBuildExperienceHomeTelemetry then
@@ -47,45 +55,102 @@ local function BuildHomeTabsContainer(props)
 
 	v.isFocused = isFocused
 	local v2 = useBuildHomeTabsViewModel(v)
+
+	local v3 = {
+		searchStore = props.searchStore,
+		creatorGroupsStore = creatorGroupsStore,
+		filter = filter,
+		searchQueryStore = 0,
+		isActiveTab = 0,
+		isFocused = 0
+	}
+	local searchQueryStore2
+
+	if FFlagBuildUpdatedSearchUXForGA then
+		searchQueryStore2 = props.searchQueryStore
+	end
+
+	v3.searchQueryStore = searchQueryStore2
+	local isActiveTab
+
+	if FFlagBuildUpdatedSearchUXForGA then
+		isActiveTab = v2.activeTab == BUILD_HOME_TAB.Previews
+	end
+
+	v3.isActiveTab = isActiveTab
+
+	v3.isFocused = props.isFocused
+	local results = usePreviewResults(v3)
 	local tabsFillBehavior
 
 	if FFlagBuildExperienceFoundationTabs then
 		tabsFillBehavior = useBuildHomeTabsFillBehavior()
 	end
 
-	local v3 = usePreviewsTabViewModel({ results = results })
+	local v4 = usePreviewsTabViewModel({ results = results })
+	local inspirationContent
 
-	return React.createElement(BuildHomeTabsView, {
+	if FFlagBuildInspirationTab then
+		inspirationContent = React.createElement(BuildInspirationTab, {
+			isActive = v2.activeTab == BUILD_HOME_TAB.Inspiration,
+			onOpenChat = props.onOpenChat,
+			onOpenSeeMore = props.onOpenInspirationSeeMore
+		})
+	end
+
+	local createElement = React.createElement
+	local v5 = {
 		LayoutOrder = props.LayoutOrder,
-		showTabs = v2.showTabs,
-		activeTab = v2.activeTab,
-		tabs = v2.tabs,
-		onTabActivated = v2.onTabActivated,
-		pageOffset = v2.pageOffset,
-		tabOrder = v2.tabOrder,
-		tabsFillBehavior = tabsFillBehavior,
-		gamesContent = props.gamesContent,
-		previewsContent = React.createElement(PreviewsTabView, {
-			rows = v3.rows,
-			listStatus = v3.listStatus,
-			loadError = v3.loadError,
-			isLoadingMore = v3.isLoadingMore,
-			failedLoadMore = v3.failedLoadMore,
-			refresh = v3.refresh,
-			loadMoreIfNeeded = v3.loadMoreIfNeeded,
-			retryLoadMore = v3.retryLoadMore,
-			emptyText = v3.emptyText,
-			filterHeader = React.createElement(MyCreationsFilterContainer, {
-				LayoutOrder = 0,
-				filterStore = previewsFilterStore,
-				creatorGroupsStore = creatorGroupsStore,
-				groups = results.previewGroups,
-				defaultFilter = defaultFilter,
-				options = options,
-				testId = "PreviewsFilterView"
-			})
+		showTabs = 0,
+		activeTab = 0,
+		tabs = 0,
+		onTabActivated = 0,
+		pageOffset = 0,
+		tabOrder = 0,
+		tabsFillBehavior = 0,
+		gamesContent = 0,
+		inspirationContent = 0,
+		previewsContent = 0
+	}
+	local showTabs
+
+	if not FFlagBuildUpdatedSearchUXForGA then
+		showTabs = v2.showTabs
+	end
+
+	v5.showTabs = showTabs
+	v5.activeTab = v2.activeTab
+	v5.tabs = v2.tabs
+	v5.onTabActivated = v2.onTabActivated
+	v5.pageOffset = v2.pageOffset
+	v5.tabOrder = v2.tabOrder
+	v5.tabsFillBehavior = tabsFillBehavior
+
+	v5.gamesContent = props.gamesContent
+
+	v5.inspirationContent = inspirationContent
+
+	v5.previewsContent = React.createElement(PreviewsTabView, {
+		rows = v4.rows,
+		listStatus = v4.listStatus,
+		loadError = v4.loadError,
+		isLoadingMore = v4.isLoadingMore,
+		failedLoadMore = v4.failedLoadMore,
+		refresh = v4.refresh,
+		loadMoreIfNeeded = v4.loadMoreIfNeeded,
+		retryLoadMore = v4.retryLoadMore,
+		emptyText = v4.emptyText,
+		filterHeader = React.createElement(MyCreationsFilterContainer, {
+			LayoutOrder = 0,
+			filterStore = previewsFilterStore,
+			creatorGroupsStore = creatorGroupsStore,
+			groups = results.previewGroups,
+			defaultFilter = defaultFilter,
+			options = options,
+			testId = "PreviewsFilterView"
 		})
 	})
+	return createElement(BuildHomeTabsView, v5)
 end
 
 return BuildHomeTabsContainer

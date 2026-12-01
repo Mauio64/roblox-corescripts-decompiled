@@ -463,6 +463,9 @@ return {
 				dynamicCustomFields = {
 					creationSessionId = function(p)
 						return p
+					end,
+					source = function(p)
+						return p
 					end
 				}
 			}
@@ -568,6 +571,20 @@ return {
 				staticCustomFields = {
 					eventContext = Contexts.Captures,
 					btn = EventNames.CapturesCreateMomentToastButtonActivated
+				}
+			}
+		}
+	},
+	[EventNames.CapturesCarouselCreateMomentActivated] = {
+		backendsList = {
+			{
+				type = SupportedTelemetryBackends.EventIngest,
+				overrideName = function()
+					return EventTypes.ButtonClick
+				end,
+				staticCustomFields = {
+					eventContext = Contexts.Captures,
+					btn = EventNames.CapturesCarouselCreateMomentActivated
 				}
 			}
 		}

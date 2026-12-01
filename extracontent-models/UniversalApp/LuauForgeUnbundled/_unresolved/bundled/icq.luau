@@ -1,1 +1,7 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Responsive/Responsive"))
+local CorePackages = game:GetService("CorePackages")
+local UrlBuilder = require(CorePackages.Packages.UrlBuilder)
+local urlBuilder = UrlBuilder.UrlBuilder
+
+return function(callback)
+	return callback(urlBuilder.static.email.getSetEmail(), "GET")
+end

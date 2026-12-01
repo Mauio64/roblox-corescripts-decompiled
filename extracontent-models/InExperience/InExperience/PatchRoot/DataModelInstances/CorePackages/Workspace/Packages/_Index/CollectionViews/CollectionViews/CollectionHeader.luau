@@ -19,10 +19,13 @@ local Responsive = require(parent.Responsive)
 local usePreferredInput = Responsive.usePreferredInput
 local checkAndFormatPossibleLink = require(CollectionViews.checkAndFormatPossibleLink)
 require(CollectionViews.SeeAllButtonType_Legacy)
+local CollectionHeaderMenu = require(CollectionViews.CollectionHeaderMenu)
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppSortHeaderAnchorTag = SharedFlags.FFlagLuaAppSortHeaderAnchorTag
 local FFlagSduiComponentsUseFoundationTokens = SharedFlags.FFlagSduiComponentsUseFoundationTokens
+
+local FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint = SharedFlags.FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint
 
 local iconsactionstruncationCollapse_small = Images["icons/actions/truncationCollapse_small"]
 local iconsactionscycleRight = Images["icons/actions/cycleRight"]
@@ -99,31 +102,50 @@ local function CollectionHeader(p)
 	local v8 = joined.tooltipInfoText ~= nil
 	local v9 = not v7 and 0 or size_500
 	local v10 = not v8 and 0 or size_700 + size_300
-	local v11
+	local v11 = not v8 and 0 or v10
+	local v12
 
 	if joined.subtitle == nil then
-		v11 = false
+		v12 = false
 	else
-		v11 = joined.subtitle ~= ""
+		v12 = joined.subtitle ~= ""
 	end
 
-	local v12, text = checkAndFormatPossibleLink(joined.subtitle)
-	local v13
+	local v13, text = checkAndFormatPossibleLink(joined.subtitle)
+	local v14
 
 	if joined.onActivateSubtitle then
-		v13 = joined.onActivateSubtitle
+		v14 = joined.onActivateSubtitle
 	else
-		v13 = joined.onActivate
+		v14 = joined.onActivate
 	end
 
-	local richText = joined.onActivateSubtitle and true or v12
+	local richText = joined.onActivateSubtitle and true or v13
 
-	local v14 = richText and not (joined.hideSubtitleChevron or v7)
+	local v15 = richText and not (joined.hideSubtitleChevron or v7)
 	local size_250 = v6.Size.Size_250
-	local v15 = not v14 and 0 or size_250
-	local v16 = richText and v13 ~= nil
+	local v16 = not v15 and 0 or size_250
+	local v17 = richText and v14 ~= nil
+	local menuItems, size_1000, v18
+
+	if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then
+		if joined.menuItems and #joined.menuItems > 0 then
+			menuItems = joined.menuItems
+		end
+
+		size_1000 = v6.Size.Size_1000
+
+		if menuItems then
+			v18 = size_1000 + size_300
+		else
+			v18 = 0
+		end
+	else
+		v18 = nil
+	end
+
 	local createElement = React.createElement
-	local v17 = {
+	local v19 = {
 		["Position"] = nil,
 		["Position"] = nil,
 		Position = joined.Position,
@@ -135,35 +157,44 @@ local function CollectionHeader(p)
 		ZIndex = joined.ZIndex
 	}
 	local tag = React.Tag
-	local v18
-
-	if FFlagLuaAppSortHeaderAnchorTag then
-		v18 = joined.headerTag
-	end
-
-	v17[tag] = v18
-	v17[React.Change.AbsoluteSize] = v4
-
-	local createElement2 = React.createElement
-	local v19 = {}
-	v19.Text = v7 and "" or nil
-	v19.Size = UDim2.new(1, -(not v8 and 0 or v10), 0, 0)
-	v19.AutomaticSize = Enum.AutomaticSize.Y
-	v19.BackgroundTransparency = 1
-	v19.AnchorPoint = joined.AnchorPoint
-	v19.BorderSizePixel = 0
-	v19.AutoButtonColor = not v7 and nil
-	local activated = React.Event.Activated
 	local v20
 
-	if v7 then
-		v20 = joined.onActivate
+	if FFlagLuaAppSortHeaderAnchorTag then
+		v20 = joined.headerTag
 	end
 
-	v19[activated] = v20
-	v19.Active = v7
-	v19.Selectable = v7
-	local v21 = {
+	v19[tag] = v20
+	v19[React.Change.AbsoluteSize] = v4
+
+	local createElement2 = React.createElement
+	local v21 = {}
+	v21.Text = v7 and "" or nil
+	local v22
+
+	if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then
+		v22 = -v11 - v18
+	else
+		v22 = -v11
+	end
+
+	v21.Size = UDim2.new(1, v22, 0, 0)
+
+	v21.AutomaticSize = Enum.AutomaticSize.Y
+	v21.BackgroundTransparency = 1
+	v21.AnchorPoint = joined.AnchorPoint
+	v21.BorderSizePixel = 0
+	v21.AutoButtonColor = not v7 and nil
+	local activated = React.Event.Activated
+	local v23
+
+	if v7 then
+		v23 = joined.onActivate
+	end
+
+	v21[activated] = v23
+	v21.Active = v7
+	v21.Selectable = v7
+	local v25 = {
 		UIListLayout = React.createElement("UIListLayout", {
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			FillDirection = Enum.FillDirection.Vertical,
@@ -176,7 +207,7 @@ local function CollectionHeader(p)
 	}
 
 	local createElement3 = React.createElement
-	local v22 = {
+	local v26 = {
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Size = UDim2.new(1, 0, 0, 0),
 		LayoutOrder = 1,
@@ -184,7 +215,7 @@ local function CollectionHeader(p)
 		BorderSizePixel = 0
 	}
 
-	local v24 = {
+	local v27 = {
 		UIListLayout = React.createElement("UIListLayout", {
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			FillDirection = Enum.FillDirection.Horizontal,
@@ -214,10 +245,16 @@ local function CollectionHeader(p)
 		}, {
 			UISizeConstraint = React.createElement("UISizeConstraint", {
 				MaxSize = v2:map(function(p2: number)
-					local v23 = p2 - v9 - v10
+					local v24
 
-					if v23 > 0 then
-						return Vector2.new(v23, 1e999)
+					if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then
+						v24 = p2 - v9 - v10 - v18
+					else
+						v24 = p2 - v9 - v10
+					end
+
+					if v24 > 0 then
+						return Vector2.new(v24, 1e999)
 					end
 
 					return nil
@@ -228,38 +265,38 @@ local function CollectionHeader(p)
 		title = joined.title()
 	end
 
-	v24.Title = title
+	v27.Title = title
 
-	v24.SeeAllButton = v7
+	v27.SeeAllButton = v7
 		and React.createElement(HeaderButton, {
 			LayoutOrder = 2,
 			Size = UDim2.fromOffset(size_500, size_500),
 			image = iconsactionscycleRight
 		})
 		or nil
-	v21.TitleContainer = createElement3("Frame", v22, v24)
+	v25.TitleContainer = createElement3("Frame", v26, v27)
 	local subtitleFrame
 
-	if v11 then
+	if v12 then
 		local createElement4 = React.createElement
-		local v23 = {}
-		v23.LayoutOrder = 2
-		v23.Text = v16 and "" or nil
-		v23.Size = UDim2.new(1, 0, 0, 0)
-		v23.AutomaticSize = Enum.AutomaticSize.Y
-		v23.BackgroundTransparency = 1
-		v23.BorderSizePixel = 0
-		v23.AutoButtonColor = not v16 and nil
+		local v24 = {}
+		v24.LayoutOrder = 2
+		v24.Text = v17 and "" or nil
+		v24.Size = UDim2.new(1, 0, 0, 0)
+		v24.AutomaticSize = Enum.AutomaticSize.Y
+		v24.BackgroundTransparency = 1
+		v24.BorderSizePixel = 0
+		v24.AutoButtonColor = not v17 and nil
 		local activated2 = React.Event.Activated
 
-		if not v16 then
-			v13 = nil
+		if not v17 then
+			v14 = nil
 		end
 
-		v23[activated2] = v13
-		v23.Active = v16
-		v23.Selectable = v16
-		subtitleFrame = createElement4(v16 and "TextButton" or "Frame", v23, {
+		v24[activated2] = v14
+		v24.Active = v17
+		v24.Selectable = v17
+		subtitleFrame = createElement4(v17 and "TextButton" or "Frame", v24, {
 			UIListLayout = React.createElement("UIListLayout", {
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				FillDirection = Enum.FillDirection.Horizontal,
@@ -284,21 +321,27 @@ local function CollectionHeader(p)
 			}, {
 				UISizeConstraint = React.createElement("UISizeConstraint", {
 					MaxSize = v2:map(function(p2: number)
-						local v25 = p2 - v15
+						local v28
 
-						if v25 > 0 then
-							return Vector2.new(v25, 1e999)
+						if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then
+							v28 = p2 - v16 - v18
+						else
+							v28 = p2 - v16
+						end
+
+						if v28 > 0 then
+							return Vector2.new(v28, 1e999)
 						end
 
 						return nil
 					end)
 				})
 			}),
-			SubtitleLinkArrow = v14 and React.createElement(
+			SubtitleLinkArrow = v15 and React.createElement(
 				"Frame",
 				{
 					LayoutOrder = 2,
-					Size = UDim2.fromOffset(v15, v15),
+					Size = UDim2.fromOffset(v16, v16),
 					BackgroundTransparency = 1,
 					ClipsDescendants = true
 				},
@@ -315,16 +358,17 @@ local function CollectionHeader(p)
 		}) or nil
 	end
 
-	v21.SubtitleFrame = subtitleFrame
-	local v23 = {
-		LeftContentFrame = createElement2(v7 and "TextButton" or "Frame", v19, v21),
-		IconWithTooltip = 0
+	v25.SubtitleFrame = subtitleFrame
+	local v24 = {
+		LeftContentFrame = createElement2(v7 and "TextButton" or "Frame", v21, v25),
+		IconWithTooltip = 0,
+		HeaderMenu = 0
 	}
 	local iconWithTooltip
 
 	if v8 then
 		local createElement4 = React.createElement
-		local v25 = {
+		local v28 = {
 			tooltipOrientation = TooltipOrientation.Bottom,
 			hoverText = joined.tooltipInfoText,
 			triggerPointName = "IconWithTooltip",
@@ -337,27 +381,79 @@ local function CollectionHeader(p)
 		}
 		local position
 
-		if v11 then
-			position = UDim2.new(1, 0, 0, 0)
+		if v12 then
+			position = UDim2.new(1, not FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint and 0 or -v18, 0, 0)
 		else
-			position = UDim2.new(1, 0, 0.5, 0)
+			position = UDim2.new(
+				1,
+				not FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint and 0 or -v18,
+				0.5,
+				0
+			)
 		end
 
-		v25.position = position
+		v28.position = position
 		local anchorPoint
 
-		if v11 then
+		if v12 then
 			anchorPoint = Vector2.new(1, 0)
 		else
 			anchorPoint = Vector2.new(1, 0.5)
 		end
 
-		v25.anchorPoint = anchorPoint
-		iconWithTooltip = createElement4(IconWithTooltip, v25) or nil
+		v28.anchorPoint = anchorPoint
+		iconWithTooltip = createElement4(IconWithTooltip, v28) or nil
 	end
 
-	v23.IconWithTooltip = iconWithTooltip
-	return createElement("Frame", v17, v23)
+	v24.IconWithTooltip = iconWithTooltip
+	local headerMenu
+
+	if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint and menuItems then
+		local createElement4 = React.createElement
+		local v28 = {
+			Size = UDim2.fromOffset(size_1000, 0),
+			BackgroundTransparency = 1,
+			Position = 0,
+			AnchorPoint = 0
+		}
+		local position
+
+		if v12 then
+			position = UDim2.fromScale(1, 0)
+		else
+			position = UDim2.fromScale(1, 0.5)
+		end
+
+		v28.Position = position
+		local anchorPoint
+
+		if v12 then
+			anchorPoint = Vector2.new(1, 0)
+		else
+			anchorPoint = Vector2.new(1, 0.5)
+		end
+
+		v28.AnchorPoint = anchorPoint
+
+		local createElement5 = React.createElement
+		local anchorPoint2
+
+		if v12 then
+			anchorPoint2 = Vector2.zero
+		else
+			anchorPoint2 = Vector2.new(0, 0.5)
+		end
+
+		headerMenu = createElement4("Frame", v28, {
+			Menu = createElement5(CollectionHeaderMenu, {
+				menuItems = menuItems,
+				anchorPoint = anchorPoint2
+			})
+		})
+	end
+
+	v24.HeaderMenu = headerMenu
+	return createElement("Frame", v19, v24)
 end
 
 return React.memo(CollectionHeader)

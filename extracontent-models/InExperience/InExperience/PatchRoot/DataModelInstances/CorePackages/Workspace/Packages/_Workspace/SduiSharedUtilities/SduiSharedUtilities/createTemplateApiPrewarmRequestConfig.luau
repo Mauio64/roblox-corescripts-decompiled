@@ -9,8 +9,7 @@ local SduiTemplateApi = require(SduiSharedUtilities.SduiTemplateApi)
 local function createTemplateApiPrewarmRequestConfig(data)
 	local request = SduiTemplateApi.createRequest({
 		surfaceKeys = data.surfaceKeys,
-		locale = data.locale,
-		capabilities = data.capabilities
+		locale = data.locale
 	})
 
 	if request == nil then

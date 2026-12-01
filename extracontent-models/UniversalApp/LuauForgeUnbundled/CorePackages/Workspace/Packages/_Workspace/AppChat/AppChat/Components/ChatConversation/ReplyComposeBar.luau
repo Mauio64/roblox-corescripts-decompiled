@@ -15,7 +15,7 @@ local v5 = {
 	onCloseActivated = function() end
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hzX_ReplyComposeBar(p2)
+function LUAUFORGE_MODULE_GLOBALS_hJZ_ReplyComposeBar(p2)
 	local union = Cryo.Dictionary.union(v5, p2)
 	local v6 = Foundation.Hooks.useTokens()
 
@@ -54,4 +54,4 @@ function LUAUFORGE_MODULE_GLOBALS_hzX_ReplyComposeBar(p2)
 	})
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_hzX_ReplyComposeBar)
+return React.memo(LUAUFORGE_MODULE_GLOBALS_hJZ_ReplyComposeBar)

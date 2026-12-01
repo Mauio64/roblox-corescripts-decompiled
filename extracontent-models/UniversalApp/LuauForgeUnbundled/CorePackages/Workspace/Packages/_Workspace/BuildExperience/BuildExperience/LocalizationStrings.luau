@@ -8,6 +8,31 @@ local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Bu
 local fFlagEnableShareSheet = SharedFlags.FFlagEnableShareSheet
 local fFlagEnableTeamTestLua = SharedFlags.FFlagEnableTeamTestLua
 
+local function formatShareExperience(p2)
+	return `Share {p2}`
+end
+
+local function formatCampaignDate(p2)
+	local robloxLocaleId = LocalizationService.RobloxLocaleId
+	local v5 = robloxLocaleId == "" and "en-us" or robloxLocaleId
+
+	return DateTime.fromUnixTimestampMillis(p2):FormatLocalTime("MMM D", v5)
+end
+
+local function formatAdCampaignSheetDate(p2)
+	local robloxLocaleId = LocalizationService.RobloxLocaleId
+	local v5 = robloxLocaleId == "" and "en-us" or robloxLocaleId
+
+	return DateTime.fromUnixTimestampMillis(p2):FormatUniversalTime("MMM D", v5)
+end
+
+local function formatAdCampaignSheetLocalDate(p2)
+	local robloxLocaleId = LocalizationService.RobloxLocaleId
+	local v5 = robloxLocaleId == "" and "en-us" or robloxLocaleId
+
+	return DateTime.fromUnixTimestampMillis(p2):FormatLocalTime("MMM D", v5)
+end
+
 local v5 = {
 	ask_for_logs = {
 		completed = "Feature.Build.Label.ToolLogsDone",
@@ -252,6 +277,8 @@ return {
 	ARCHIVE_GAME_DESCRIPTION = "Feature.Build.Description.ArchiveRemoval",
 	ARCHIVE_GAME_TITLE = "Feature.Build.Title.ArchiveThisGame",
 	BUILD_ASSISTANT_FALLBACK_NAME = "Feature.Build.Action.Build",
+	BUILD_COMING_SOON_DESCRIPTION = "Feature.Build.Message.MakeGamesByChatting",
+	BUILD_COMING_SOON_TITLE = "Feature.Build.Title.BuildComingSoon",
 	BUILD_ELIGIBILITY_DIALOG_ACTION = "Feature.Build.Action.OK",
 	BUILD_ELIGIBILITY_ERROR_DESCRIPTION = "Feature.Build.Message.TryAgain",
 	BUILD_ELIGIBILITY_ERROR_TITLE = "Feature.Build.Title.GenericError",
@@ -262,6 +289,7 @@ return {
 	BUILD_HEADER_TITLE = "Feature.Build.Action.Build",
 	BUILD_HOME_TAB_GAMES = "Feature.Build.Label.GamesTab",
 	BUILD_HOME_TAB_PREVIEWS = "Feature.Build.Label.PreviewsTab",
+	BUILD_HOME_TAB_INSPIRATION = "Feature.Build.Label.InspirationTab",
 	BUILD_SEARCH_PLACEHOLDER = "Feature.Build.Label.SearchGames",
 	BUILD_SUBLINE = "Feature.Build.Message.WhatToCreate",
 	BUILD_MENU_AUDIENCE = "Feature.Build.Title.Audience",
@@ -412,12 +440,15 @@ return {
 	CHAT_REVERT_TO_VERSION = "Feature.Build.Description.RevertToVersion",
 	CHAT_REVERT_FAILURE = fFlagEnableTeamTestLua and "Feature.Build.Message.RevertVersionFail" or "Feature.Build.Message.PublishNotReverted",
 	CHAT_SEND_UNCONFIRMED = "Feature.Build.Message.BuildSendUnconfirmed",
+	CHAT_STEP_FOR_MINUTES_SECONDS = "Feature.Build.Message.StepForMinutesSeconds",
+	CHAT_STEP_FOR_SECONDS = "Feature.Build.Message.StepForSeconds",
 	CHAT_STOP_CONFIRMATION_ACTION = "Feature.Build.Action.Stop",
 	CHAT_STOP_CONFIRMATION_CANCEL = "Feature.Build.Action.KeepBuilding",
 	CHAT_STOP_CONFIRMATION_DESCRIPTION = "Feature.Build.Description.StopBuild",
 	CHAT_STOP_CONFIRMATION_TITLE = "Feature.Build.Title.StopBuild",
 	CHAT_TOOL = "Feature.Build.Label.Tool",
 	CHAT_TOOL_FAILED = "Feature.Build.Message.FailedTitle",
+	CHAT_TOOL_FAILED_WITH_TITLE = "Feature.Build.Message.FailedWithTitle",
 	CHAT_TOOL_FINISHED = "Feature.Build.Message.FinishedTitle",
 	CHAT_TOOL_RUNNING = "Feature.Build.Message.RunningTitle",
 	CHAT_TASKS_COMPLETED = "Feature.Build.Message.TasksCompleted",
@@ -617,6 +648,9 @@ return {
 	AD_CAMPAIGN_SHEET_INSUFFICIENT_FUNDS_ERROR = "Feature.Build.Error.AdInsufficientFunds",
 	AD_CAMPAIGN_SHEET_INTERNAL_ERROR = "Feature.Build.Error.AdInternalError",
 	AD_CAMPAIGN_SHEET_MISSING_THUMBNAIL_ERROR = "Feature.Build.Error.AdMissingThumbnail",
+	AD_CAMPAIGN_SHEET_FUNDED_NOT_CREATED_TITLE = "Feature.Build.Title.AdNotCreated",
+	AD_CAMPAIGN_SHEET_FUNDED_NOT_CREATED_DESCRIPTION = "Feature.Build.Description.AdCreditsSavedForRetry",
+	AD_CAMPAIGN_SHEET_RETRY = "Feature.Build.Action.Retry",
 	TWO_OPTIONS_AD_CAMPAIGN_SHEET_TITLE = "Feature.Build.Title.CreateYourAd",
 	TWO_OPTIONS_AD_CAMPAIGN_SHEET_INTRODUCTION = "Feature.Build.Description.ChooseAdCampaignLength",
 	TWO_OPTIONS_AD_CAMPAIGN_SHEET_CAMPAIGN_PICKER_TITLE = "Feature.Build.Title.PickCampaign",
@@ -689,9 +723,7 @@ return {
 
 		return `Game shared with {p2}`
 	end,
-	formatShareExperience = function(p2)
-		return `Share {p2}`
-	end,
+	formatShareExperience = formatShareExperience,
 	getChatToolActivityLocalizationKey = function(p2, p3)
 		if p2 == nil then
 			return nil
@@ -711,22 +743,7 @@ return {
 
 		return v6.running
 	end,
-	formatAdCampaignSheetDate = function(p2)
-		local robloxLocaleId = LocalizationService.RobloxLocaleId
-		local v5 = robloxLocaleId == "" and "en-us" or robloxLocaleId
-
-		return DateTime.fromUnixTimestampMillis(p2):FormatUniversalTime("MMM D", v5)
-	end,
-	formatAdCampaignSheetLocalDate = function(p2)
-		local robloxLocaleId = LocalizationService.RobloxLocaleId
-		local v5 = robloxLocaleId == "" and "en-us" or robloxLocaleId
-
-		return DateTime.fromUnixTimestampMillis(p2):FormatLocalTime("MMM D", v5)
-	end,
-	formatCampaignDate = function(p2)
-		local robloxLocaleId = LocalizationService.RobloxLocaleId
-		local v5 = robloxLocaleId == "" and "en-us" or robloxLocaleId
-
-		return DateTime.fromUnixTimestampMillis(p2):FormatLocalTime("MMM D", v5)
-	end
+	formatAdCampaignSheetDate = formatAdCampaignSheetDate,
+	formatAdCampaignSheetLocalDate = formatAdCampaignSheetLocalDate,
+	formatCampaignDate = formatCampaignDate
 }

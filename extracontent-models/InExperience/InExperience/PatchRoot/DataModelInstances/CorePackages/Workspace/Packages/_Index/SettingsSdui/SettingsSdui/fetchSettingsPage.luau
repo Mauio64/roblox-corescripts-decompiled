@@ -14,8 +14,6 @@ local SettingsSduiConstants = require(SettingsSdui.SettingsSduiConstants)
 local SettingsPageSession = require(SettingsSdui.SettingsPageSession)
 local getSettingsPageUrl = require(SettingsSdui.getSettingsPageUrl)
 local buildSettingsPageRequest = require(SettingsSdui.buildSettingsPageRequest)
-local SharedFlags = require(parent.SharedFlags)
-local FFlagSduiAdvertiseRuntimeSupportSets = SharedFlags.FFlagSduiAdvertiseRuntimeSupportSets
 local function fetchSettingsPage(loadTimer, flag: boolean?)
 	local configKey = SettingsSduiConstants.ConfigKey
 	local sduiApiStore = getSduiApiStore()
@@ -29,16 +27,11 @@ local function fetchSettingsPage(loadTimer, flag: boolean?)
 	local ServiceContractsProto = require(parent.ServiceContractsProto)
 	local settings_page = ServiceContractsProto.apppageplatform.settings.settings_page
 	local clientCapabilities = ServiceContractsProto.apppageplatform.shared.client_capabilities.ClientCapabilities
-	local enabled_capabilities
 
-	if FFlagSduiAdvertiseRuntimeSupportSets then
-		enabled_capabilities = SduiCapabilities.getEnabledCapabilityNumbersWithoutExtendedMarker()
-	else
-		enabled_capabilities = SduiCapabilities.getEnabledCapabilityNumbers(SduiCapabilities.getEnabledCapabilities())
-	end
+	local enabledCapabilityNumbersWithoutExtendedMarker = SduiCapabilities.getEnabledCapabilityNumbersWithoutExtendedMarker()
 
 	local clientCapabilities2 = clientCapabilities.new({
-		enabled_capabilities = enabled_capabilities
+		enabled_capabilities = enabledCapabilityNumbersWithoutExtendedMarker
 	})
 
 	local cachedRobloxComponentToTemplateId = getSduiTemplateStore().getCachedRobloxComponentToTemplateId(AppPage.Settings)

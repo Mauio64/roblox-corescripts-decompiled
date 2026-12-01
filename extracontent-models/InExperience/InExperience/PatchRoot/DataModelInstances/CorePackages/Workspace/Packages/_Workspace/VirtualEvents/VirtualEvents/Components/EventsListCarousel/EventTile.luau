@@ -47,9 +47,6 @@ local GetFFlagIsSquadEnabled = SharedFlags.GetFFlagIsSquadEnabled
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagLuaAppSduiEventDetailsEnabled = SharedFlags2.FFlagLuaAppSduiEventDetailsEnabled
 
-local SharedFlags3 = require(parent.SharedFlags)
-local FFlagLuaAppGameViewTileBackgroundColorOverride = SharedFlags3.FFlagLuaAppGameViewTileBackgroundColorOverride
-
 local function fn() end
 
 return function(props)
@@ -200,17 +197,11 @@ return function(props)
 	}
 
 	local createElement2 = React.createElement
-	local backgroundStyle
-
-	if FFlagLuaAppGameViewTileBackgroundColorOverride then
-		backgroundStyle = props.backgroundStyle
-	end
-
-	local children = {
+	local v11 = {
 		forwardRef = ref3,
 		imageAspectRatio = 16 / 9,
 		image = state,
-		backgroundStyle = backgroundStyle,
+		backgroundStyle = props.backgroundStyle,
 		isContained = true,
 		Size = UDim2.fromScale(1, 1),
 		title = event.displayTitle or "",
@@ -236,7 +227,7 @@ return function(props)
 		text = formatDateLocalized(v7.DateAtTime, virtualEventDates.startDate)
 	end
 
-	children.thumbnailOverlay = createElement3(GameTileThumbnailBadges, {
+	v11.thumbnailOverlay = createElement3(GameTileThumbnailBadges, {
 		tileBadgesByPosition = {
 			ImageTopLeft = {
 				{ tileBadgeType = "Text", text = text }
@@ -249,7 +240,7 @@ return function(props)
 		extraFooterSpace = v.Size.Size_700 + v.Size.Size_200
 	end
 
-	children.extraFooterSpace = extraFooterSpace
+	v11.extraFooterSpace = extraFooterSpace
 	local extraFooterContent
 
 	if not props.disableButtons then
@@ -261,11 +252,11 @@ return function(props)
 		})
 	end
 
-	children.extraFooterContent = extraFooterContent
+	v11.extraFooterContent = extraFooterContent
 
-	children.textSizeOffset = textSizeOffset
-	local v11 = {
-		GameTile = createElement2(GameTileView, children),
+	v11.textSizeOffset = textSizeOffset
+	local v12 = {
+		GameTile = createElement2(GameTileView, v11),
 		HoldDetector = 0
 	}
 	local holdDetector
@@ -280,6 +271,6 @@ return function(props)
 		})
 	end
 
-	v11.HoldDetector = holdDetector
-	return createElement("Frame", v10, v11)
+	v12.HoldDetector = holdDetector
+	return createElement("Frame", v10, v12)
 end

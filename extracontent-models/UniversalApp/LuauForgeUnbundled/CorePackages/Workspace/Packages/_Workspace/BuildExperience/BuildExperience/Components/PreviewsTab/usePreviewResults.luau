@@ -7,9 +7,13 @@ local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/B
 local CreatorGroups = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/DataHydration/CreatorGroups")
 local UniverseSearch = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/DataHydration/UniverseSearch")
 
+local FFlagBuildUpdatedSearchUXForGA = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildUpdatedSearchUXForGA")
 local GamesFilter = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetMyCreationsFilterStore/GamesFilter")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetMyCreationsFilterStore")
+local GetSearchQueryStore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetSearchQueryStore")
+require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetSearchQueryStore/createSearchQueryStore")
 local thumbForUniverseId = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/thumbForUniverseId")
+local useActiveTabQuery = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/useActiveTabQuery")
 local useCursorSearchPages = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/useCursorSearchPages")
 
 local dataStatus = DataHydration.DataStatus
@@ -34,40 +38,51 @@ local function toPreviewItem(item)
 	return previewItem
 end
 
-local function createSource(list)
+local function createSource(list, search)
 	local v8 = table.create(#list)
 
 	for k, item in list do
 		v8[k] = `{item.creatorType}:{item.creatorTargetId}`
 	end
 
+	local joined = table.concat(v8, ",")
+
+	if FFlagBuildUpdatedSearchUXForGA then
+		joined = ("%*\0%*"):format(search, joined)
+	end
+
+	if not FFlagBuildUpdatedSearchUXForGA or search == "" then
+		search = nil
+	end
+
 	return {
-		key = table.concat(v8, ","),
+		key = joined,
 		params = {
 			creators = list,
 			surface = "BuildPreview",
 			isArchived = false,
 			sortParam = "LastUpdated",
 			sortOrder = "Desc",
-			pageSize = 15
+			pageSize = 15,
+			search = search
 		}
 	}
 end
 
 local function ignorePromiseRejection() end
 
-local function usePreviewSources(creatorGroupsStore, userId, filter)
+local function usePreviewSources(p2, p3, p4, p5)
 	local v8 = React.useMemo(function()
-		return (creatorGroupsStore.getAndFetchGroups("BuildPreview"))
-	end, { creatorGroupsStore })
+		return (p2.getAndFetchGroups("BuildPreview"))
+	end, { p2 })
 
 	local v9 = useSignalState(v8.data)
 	local v10 = useSignalState(v8.status)
 
-	local games = filter.games
-	local groupId = filter.groupId
+	local games = p4.games
+	local groupId = p4.groupId
 
-	return (React.useMemo(function()
+	local function fn()
 		if v9 == nil and games ~= GamesFilter.SharedGames then
 			local v11 = { sources = nil, previewGroups = v6, status = 0 }
 
@@ -97,19 +112,30 @@ local function usePreviewSources(creatorGroupsStore, userId, filter)
 				end
 
 				if #v14 > 0 then
-					table.insert(v13, createSource(v14))
+					local v16 = if FFlagBuildUpdatedSearchUXForGA then p5 else nil
+					table.insert(v13, createSource(v14, v16))
 				end
 			end
 
 			if games ~= GamesFilter.GroupGames then
+				local v16 = if FFlagBuildUpdatedSearchUXForGA then p5 else nil
 				table.insert(v13, createSource({
-					{ creatorType = "Team", creatorTargetId = userId }
-				}))
+					{ creatorType = "Team", creatorTargetId = p3 }
+				}, v16))
 			end
 
 			return { sources = v13, previewGroups = v11, status = dataStatus.Ready }
 		end
-	end, { games, groupId, v9, v10, userId }))
+	end
+
+	return (React.useMemo(fn, {
+		games,
+		groupId,
+		v9,
+		v10,
+		p3,
+		if FFlagBuildUpdatedSearchUXForGA then p5 else nil
+	}))
 end
 
 local function usePreviewResults(data)
@@ -117,14 +143,21 @@ local function usePreviewResults(data)
 	local creatorGroupsStore = data.creatorGroupsStore or CreatorGroups.getCreatorGroupsStore()
 	local userId = data.userId or not Players.LocalPlayer and 0 or Players.LocalPlayer.UserId
 	local isFocused = data.isFocused ~= false
+	local v8
+
+	if FFlagBuildUpdatedSearchUXForGA then
+		v8 = useActiveTabQuery(data.searchQueryStore or GetSearchQueryStore(), isFocused and data.isActiveTab ~= false)
+	end
 
 	local filter = data.filter or v5
-	local v8 = usePreviewSources(creatorGroupsStore, userId, filter)
-	local v9 = useCursorSearchPages({ searchStore = searchStore, sources = v8.sources })
+	local v10 = if FFlagBuildUpdatedSearchUXForGA then v8 else nil
+	local v11 = usePreviewSources(creatorGroupsStore, userId, filter, v10)
 
-	local refresh = v9.refresh
+	local v12 = useCursorSearchPages({ searchStore = searchStore, sources = v11.sources })
+
+	local refresh = v12.refresh
 	local games = filter.games
-	local v10 = React.useCallback(function()
+	local v13 = React.useCallback(function()
 		if games ~= GamesFilter.SharedGames then
 			creatorGroupsStore.fetchGroups("BuildPreview")
 		end
@@ -138,34 +171,40 @@ local function usePreviewResults(data)
 		ref.current = isFocused
 
 		if isFocused and not current then
-			v10():catch(ignorePromiseRejection)
+			v13():catch(ignorePromiseRejection)
 		end
-	end, { isFocused, v10 })
+	end, { isFocused, v13 })
 
-	local v11 = React.useMemo(function()
-		if #v9.items == 0 then
+	local v14 = React.useMemo(function()
+		if #v12.items == 0 then
 			return v7
 		end
 
-		local result = table.create(#v9.items)
+		local result = table.create(#v12.items)
 
-		for k, item in v9.items do
+		for k, item in v12.items do
 			table.insert(result, toPreviewItem(item))
 		end
 
 		return result
-	end, { v9.items })
+	end, { v12.items })
 
-	local v13 = if v8.sources == nil then v8.status else v9.status
+	local v16 = if v11.sources == nil then v11.status else v12.status
+
+	if not FFlagBuildUpdatedSearchUXForGA then
+		v8 = nil
+	end
+
 	return {
-		items = v11,
-		status = v13,
-		hasPreviews = #v11 > 0,
-		previewGroups = v8.previewGroups,
-		isLoadingMore = v9.isLoadingMore,
-		failedLoadMore = v9.failedLoadMore,
-		refresh = v10,
-		loadMore = v9.loadMore
+		items = v14,
+		status = v16,
+		query = v8,
+		hasPreviews = #v14 > 0,
+		previewGroups = v11.previewGroups,
+		isLoadingMore = v12.isLoadingMore,
+		failedLoadMore = v12.failedLoadMore,
+		refresh = v13,
+		loadMore = v12.loadMore
 	}
 end
 

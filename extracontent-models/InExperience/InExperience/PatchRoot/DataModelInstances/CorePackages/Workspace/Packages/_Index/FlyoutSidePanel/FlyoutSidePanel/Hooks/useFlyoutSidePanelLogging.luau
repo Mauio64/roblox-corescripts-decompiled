@@ -12,12 +12,24 @@ local FFlagFlyoutTradesEntryExposureLogging = require(FlyoutSidePanel.Flags.FFla
 local FFlagFlyoutProfileEntryExposureLogging = require(FlyoutSidePanel.Flags.FFlagFlyoutProfileEntryExposureLogging)
 local FFlagFlyoutTradesEntryImpressionLogging = require(FlyoutSidePanel.Flags.FFlagFlyoutTradesEntryImpressionLogging)
 local FFlagFlyoutSidePanelIxpEnabled = require(FlyoutSidePanel.Flags.FFlagFlyoutSidePanelIxpEnabled)
+local FFlagEnableFlyoutSessionTracking = require(FlyoutSidePanel.Flags.FFlagEnableFlyoutSessionTracking)
+local useFlyoutSessionTracking
+
+if FFlagEnableFlyoutSessionTracking then
+	useFlyoutSessionTracking = require(FlyoutSidePanel.Hooks.useFlyoutSessionTracking)
+else
+	useFlyoutSessionTracking = nil
+end
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableMeTabProfile = SharedFlags.FFlagEnableMeTabProfile
 local FFlagCTAChangeMorePageFlyoutButtonTextIxpEnabled = SharedFlags.FFlagCTAChangeMorePageFlyoutButtonTextIxpEnabled
 
 local function useFlyoutSidePanelLogging(p)
+	if FFlagEnableFlyoutSessionTracking then
+		useFlyoutSessionTracking()
+	end
+
 	if FFlagFlyoutTradesEntryExposureLogging then
 		useFlyoutTradesEntryExposureLogging()
 	end

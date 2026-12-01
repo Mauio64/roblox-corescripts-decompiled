@@ -7,6 +7,8 @@ local SignalsUtils = require(parent.SignalsUtils)
 require(parent.DataHydration.CreatorAgentChat)
 require(BuildExperience.Storage.createAdCampaignCardStorage)
 local FFlagBuildAgentAdCampaignRefreshEligibility = require(BuildExperience.Flags.FFlagBuildAgentAdCampaignRefreshEligibility)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagBuildAdsFundedNotCreatedError = SharedFlags.FFlagBuildAdsFundedNotCreatedError
 
 local function hasToolCallIdempotency(data): boolean -- 4 equivalent calls inferred from this helper
 	return data.idempotencyKey == data.toolCallId
@@ -470,6 +472,10 @@ local function createAgentAdCampaignStore()
 			clone.hasAmbiguousFailure = data.hasAmbiguousFailure == true
 				or failureKind == nil
 				or failureKind == "unknown"
+
+			if FFlagBuildAdsFundedNotCreatedError and failureKind == "funded_not_created" then
+				clone.hasAmbiguousFailure = true
+			end
 
 			p.save(toRecord(clone), data.idempotencyKey)
 			return finish(data, false, failureKind, clone.hasAmbiguousFailure) -- inferred equivalent call

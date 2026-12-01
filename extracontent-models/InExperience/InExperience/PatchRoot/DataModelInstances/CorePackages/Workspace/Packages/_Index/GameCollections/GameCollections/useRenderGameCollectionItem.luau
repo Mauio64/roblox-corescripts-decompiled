@@ -35,11 +35,9 @@ local FFlagLuaAppEnableNxMRoduxApportioning = SharedFlags5.FFlagLuaAppEnableNxMR
 
 local SharedFlags6 = require(parent.SharedFlags)
 local FFlagLuaAppUsePrevalidatedVideoGamePlayability = SharedFlags6.FFlagLuaAppUsePrevalidatedVideoGamePlayability
-local SharedFlags7 = require(parent.SharedFlags)
-local FFlagLuaAppEmphasisGameTileVideo = SharedFlags7.FFlagLuaAppEmphasisGameTileVideo
 
-local SharedFlags8 = require(parent.SharedFlags)
-local FFlagLuaAppSduiGameTileInteractionFeedback = SharedFlags8.FFlagLuaAppSduiGameTileInteractionFeedback
+local SharedFlags7 = require(parent.SharedFlags)
+local FFlagLuaAppSduiGameTileInteractionFeedback = SharedFlags7.FFlagLuaAppSduiGameTileInteractionFeedback
 
 local GameCollectionItemType = GameCollectionItemTypes.GameCollectionItemType
 
@@ -159,7 +157,7 @@ local function useRenderGameCollectionItem(playerCountStyle, isSponsoredFooterAl
 			v7.videoPlaybackContext = videoPlaybackContext
 			local videoAnalytics2
 
-			if FFlagLuaAppEmphasisGameTileVideo or FFlagLuaAppEnableNxMRoduxApportioning then
+			if FFlagLuaAppEnableNxMRoduxApportioning then
 				videoAnalytics2 = videoAnalytics
 			end
 

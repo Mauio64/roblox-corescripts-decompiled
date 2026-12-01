@@ -10,6 +10,7 @@ local GameCardGroupable = require("@game/CorePackages/Workspace/Packages/_Worksp
 local MomentShareCardContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/ShareLinkComponents/MomentShareCard/MomentShareCardContainer")
 local MomentAssetCard = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/ShareLinkComponents/MomentShareCard/MomentAssetCard")
 local PlusReferralAssetCard = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/ShareLinkComponents/PlusReferralAssetCard/PlusReferralAssetCard")
+local GenericShareLinkAssetCard = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/ShareLinkComponents/GenericShareLinkAssetCard/GenericShareLinkAssetCard")
 local isAssetCardClassification = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/ShareLinkComponents/isAssetCardClassification")
 local MessageGroupShape = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/Grouping/MessageGroupShape")
 local ShareLinkClassification = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/Utils/RobloxUrlUtils/ShareLinkClassification")
@@ -30,6 +31,7 @@ local FFlagAppChatResolveShareLinkV2 = require("@game/CorePackages/Workspace/Pac
 local FFlagAppChatMomentShareCard = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatMomentShareCard")
 local FFlagAppChatIntrinsicAssetCardHeight = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatIntrinsicAssetCardHeight")
 local FFlagAppChatShareLinkV2Fallbacks = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatShareLinkV2Fallbacks")
+local FFlagAppChatGenericShareLinkCard = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatGenericShareLinkCard")
 
 local frozen = table.freeze({
 	direction = MessageGroupShape.Direction.Incoming,
@@ -109,6 +111,30 @@ local function ShareLinkV2Container(props)
 				momentId = v8.momentId,
 				targetIdType = v8.targetIdType,
 				openMomentsDeepLink = props.openMomentsDeepLink,
+				groupShape = groupShape,
+				mediaRef = props.mediaRef
+			})
+		end
+
+		if FFlagAppChatGenericShareLinkCard and v8 and v8.type == ShareLinkClassification.Unhandled and props.shareLink.url then
+			return React.createElement(GenericShareLinkAssetCard, {
+				linkId = linkId,
+				url = props.shareLink.url,
+				linkType = v8.linkType,
+				preview = v8.preview,
+				isInvalid = false,
+				groupShape = groupShape,
+				mediaRef = props.mediaRef
+			})
+		end
+
+		if FFlagAppChatGenericShareLinkCard and v8 and v8.type == ShareLinkClassification.Invalid and props.shareLink.url then
+			return React.createElement(GenericShareLinkAssetCard, {
+				linkId = linkId,
+				url = props.shareLink.url,
+				linkType = v8.linkType,
+				isInvalid = true,
+				status = v8.status,
 				groupShape = groupShape,
 				mediaRef = props.mediaRef
 			})

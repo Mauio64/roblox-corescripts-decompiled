@@ -24,7 +24,8 @@ local function ViewProfileLink(props)
 		onActivated = props.onActivated,
 		onStateChanged = onStateChanged,
 		stateLayer = { affordance = StateLayerAffordance.None },
-		LayoutOrder = props.LayoutOrder
+		LayoutOrder = props.LayoutOrder,
+		testId = props.testId
 	}
 
 	local createElement2 = React.createElement

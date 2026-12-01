@@ -33,7 +33,7 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildE
 local FFlagMediaSelectorErrorLogging = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagMediaSelectorErrorLogging")
 
 local formatError = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/formatError")
-local snackbar = Foundation.Snackbar
+local snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 
 local function IconThumbnailsEditor(p2)
 	local v5 = useCompositionLayout()
@@ -628,7 +628,7 @@ local function IconThumbnailsEditor(p2)
 			LayoutOrder = 0
 		},
 		{
-			Snackbar = React.createElement(snackbar, {
+			Snackbar = React.createElement(snackbar_DEPRECATED, {
 				title = state9,
 				onClose = v19,
 				testId = "MediaSelector.error-snackbar"

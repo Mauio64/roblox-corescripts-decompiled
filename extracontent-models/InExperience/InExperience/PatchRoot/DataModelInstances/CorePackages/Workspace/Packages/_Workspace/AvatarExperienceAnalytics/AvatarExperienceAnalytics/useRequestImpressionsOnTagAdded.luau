@@ -1,6 +1,7 @@
 local CollectionService = game:GetService("CollectionService")
 local parent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
 
+require(parent.AppCommonLib)
 local React = require(parent.React)
 local RobloxAppEnums = require(parent.RobloxAppEnums)
 local AvatarExperienceNavigation = require(parent.AvatarExperienceNavigation)

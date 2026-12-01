@@ -12,6 +12,7 @@ local SduiVariableItemWidthCarousel = require("@game/CorePackages/Workspace/Pack
 local fFlagSduiOptionImpressionsEventName = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiOptionImpressionsEventName
 local fFlagSduiOptionSelectorHeaderComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiOptionSelectorHeaderComponent
 local fFlagSduiChartsSortDetailGenreFilter = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiChartsSortDetailGenreFilter
+local fFlagSduiSearchGuidedPills = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiSearchGuidedPills
 local fFlagSduiOptionSelectorAnchorTag = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiOptionSelectorAnchorTag
 
 local fFlagSduiOptionSelectorSkipSelectedRefresh = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiOptionSelectorSkipSelectedRefresh
@@ -56,7 +57,7 @@ local function SduiOptionSelectorCollection(props)
 
 		local current
 
-		if fFlagSduiChartsSortDetailGenreFilter then
+		if fFlagSduiChartsSortDetailGenreFilter or fFlagSduiSearchGuidedPills then
 			current = nil
 		else
 			setState(value)
@@ -67,7 +68,7 @@ local function SduiOptionSelectorCollection(props)
 
 		local v8 = props.onOptionActivated(nil, nil, { selectedOption = value })
 
-		if fFlagSduiChartsSortDetailGenreFilter then
+		if fFlagSduiChartsSortDetailGenreFilter or fFlagSduiSearchGuidedPills then
 			if v8 == nil then
 				return
 			end

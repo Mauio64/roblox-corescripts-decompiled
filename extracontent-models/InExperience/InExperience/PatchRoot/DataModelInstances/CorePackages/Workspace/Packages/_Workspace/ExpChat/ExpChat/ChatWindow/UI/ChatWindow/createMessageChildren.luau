@@ -15,6 +15,21 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableVerifiedBadgeStore = SharedFlags.FFlagEnableVerifiedBadgeStore
 local engineFeature = game:GetEngineFeature("EnableInExpChatRewrite")
 local FFlagExpChatRewriteInline = require(ExpChat.Flags.FFlagExpChatRewriteInline)
+local FFlagExpChatRenderHistoricalMessages = require(ExpChat.Flags.FFlagExpChatRenderHistoricalMessages)
+
+local function getHistoricalCount(list)
+	local count = 0
+
+	for _, item in ipairs(list) do
+		if not item.isHistorical then
+			break
+		end
+
+		count += 1
+	end
+
+	return count
+end
 
 local function createMessageChildren(props)
 	local messages = props.messages
@@ -25,8 +40,23 @@ local function createMessageChildren(props)
 	local showTranslationButton = props.showTranslationButton
 	local isSpatialUIEnabled = props.isSpatialUIEnabled
 	local onTextMessageLabelButtonActivated = props.onTextMessageLabelButtonActivated
+	local count
 
-	local mapped = dictionary.map(messages, function(props2, layoutOrder)
+	if FFlagExpChatRenderHistoricalMessages then
+		count = 0
+
+		for _, message in ipairs(messages) do
+			if message.isHistorical then
+				count += 1
+			else
+				break
+			end
+		end
+	else
+		count = 0
+	end
+
+	local mapped = dictionary.map(messages, function(props2, p)
 		if not props2.isVisibleInChatWindow then
 			return nil, nil
 		end
@@ -48,14 +78,14 @@ local function createMessageChildren(props)
 		local createElement = React.createElement
 		local v2 = {
 			message = props2,
-			LayoutOrder = layoutOrder,
+			LayoutOrder = p - count,
 			isUserVerified = isUserVerified,
 			textTransparency = textTransparency,
-			transparencyValue = nil,
-			onTextMessageLabelButtonActivated = nil,
-			chatWindowSettings = nil,
-			showTranslationButton = nil,
-			isSpatialUIEnabled = nil,
+			transparencyValue = 0,
+			onTextMessageLabelButtonActivated = 0,
+			chatWindowSettings = 0,
+			showTranslationButton = 0,
+			isSpatialUIEnabled = 0,
 			onToggle = 0,
 			chatWindowTransparencyBindable = 0
 		}

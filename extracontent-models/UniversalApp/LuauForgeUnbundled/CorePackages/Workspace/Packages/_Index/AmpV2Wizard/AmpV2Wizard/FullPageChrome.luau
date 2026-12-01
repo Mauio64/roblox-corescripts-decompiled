@@ -8,6 +8,7 @@ local headerBar = Foundation.HeaderBar
 local iconName = Foundation.Enums.IconName
 
 local FFlagAmpV2WizardFullPageHeaderAlign = require("@game/CorePackages/Workspace/Packages/_Index/AmpV2Wizard/AmpV2Wizard/FFlagAmpV2WizardFullPageHeaderAlign")
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/AmpV2Wizard/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
 local function FullPageChrome(props)
 	local onBack = props.onBack
@@ -29,6 +30,7 @@ local function FullPageChrome(props)
 		}) else nil
 
 		local v11 = if title ~= nil and title ~= "" then React.createElement(text, {
+			testId = fFlagLuaAppAddTestIdsForArrow and "amp-v2-wizard-full-page-header-title" or nil,
 			Text = title,
 			tag = "auto-xy text-heading-medium content-emphasis",
 			LayoutOrder = 2

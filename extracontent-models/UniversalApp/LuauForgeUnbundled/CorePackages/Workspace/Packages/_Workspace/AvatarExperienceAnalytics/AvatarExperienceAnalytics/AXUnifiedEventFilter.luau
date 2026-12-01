@@ -1,5 +1,6 @@
 local UnifiedEventLogEnums = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/UnifiedEventLogEnums")
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/Generated/UnifiedEventTypes")
+require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/UnifiedEventEnums")
 local marketplaceUnifiedAction = UnifiedEventLogEnums.MarketplaceUnifiedAction
 local marketplaceUnifiedItemType = UnifiedEventLogEnums.MarketplaceUnifiedItemType
 local widgetUiTreatment = UnifiedEventLogEnums.WidgetUiTreatment

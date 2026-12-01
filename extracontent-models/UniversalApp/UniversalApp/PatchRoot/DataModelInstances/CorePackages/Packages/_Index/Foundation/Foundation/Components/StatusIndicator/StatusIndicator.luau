@@ -5,7 +5,6 @@ local Dash = require(parent.Dash)
 local React = require(parent.React)
 local ReactIs = require(parent.ReactIs)
 
-local Flags = require(Foundation.Utility.Flags)
 local Text = require(Foundation.Components.Text)
 require(Foundation.Components.Types)
 local View = require(Foundation.Components.View)
@@ -101,34 +100,17 @@ local function StatusIndicator(p, ref)
 			text2 = v7(v2.value)
 		end
 
-		local v10 = {
+		text = createElement2(Text, {
 			Text = text2,
 			textStyle = v6.content.style,
-			fontStyle = 0,
-			tag = 0,
-			testId = 0
-		}
-		local fontStyle
-
-		if Flags.FoundationStatusIndicatorDesignUpdate then
 			fontStyle = {
 				Font = v6.content.font,
 				FontSize = v6.content.typography.FontSize,
 				LineHeight = v6.content.typography.LineHeight
-			}
-		else
-			fontStyle = {
-				Font = v6.content.font,
-				FontSize = v4.Typography.LabelSmall.FontSize,
-				LineHeight = v4.Typography.LabelSmall.LineHeight
-			}
-		end
-
-		v10.fontStyle = fontStyle
-
-		v10.tag = v6.content.tag
-		v10.testId = `{v2.testId}--text`
-		text = createElement2(Text, v10)
+			},
+			tag = v6.content.tag,
+			testId = `{v2.testId}--text`
+		})
 	end
 
 	local innerRing

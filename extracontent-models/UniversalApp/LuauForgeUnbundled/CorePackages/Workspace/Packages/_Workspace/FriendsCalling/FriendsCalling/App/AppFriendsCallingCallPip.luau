@@ -3,17 +3,12 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsC
 local CallPip = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Components/CallPip/CallPip")
 local v5 = {
 	displayOrder = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/CallPipDisplayOrder").InApp,
-	exposesTopSafeArea = false,
-	followsAppColorMode = true,
-	screenInsets = Enum.ScreenInsets.None
+	isInExperience = false,
+	followsAppColorMode = true
 }
 
 local function AppFriendsCallingCallPip()
-	return React.createElement(CallPip, {
-		host = v5,
-		isMicrophoneMuted = false,
-		initialPresentation = "Expanded"
-	})
+	return React.createElement(CallPip, { host = v5 })
 end
 
 return AppFriendsCallingCallPip

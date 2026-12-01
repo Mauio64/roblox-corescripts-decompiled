@@ -14,6 +14,7 @@ local RoactNavigation = require("@game/CorePackages/Workspace/Packages/_Workspac
 local MessageList = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/MessageList")
 local SignalsMigrationConfig = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/SignalsMigrationConfig")
 local ReplyComposeBarContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/ReplyComposeBarContainer")
+local module10 = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/MessageReactions/MessageReactionsSheet")
 local v5 = if require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatNewChatInputBar") then require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/ChatInputBar") else require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/ChatInputBarDeprecated")
 local UserTypingIndicator = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/UserTypingIndicator")
 local v6 = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Logger"):new("ChatConversation")
@@ -22,7 +23,7 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Models
 local statusCodes = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/Http").StatusCodes
 local dateTime = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/Time").DateTime
 local ChatConversationMoreMenu = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/ChatConversationMoreMenu")
-local module13 = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/KeyboardOffsetEventHandler")
+local module14 = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/KeyboardOffsetEventHandler")
 local MessageFtuxTooltipDismissSignal = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/MessageFtuxTooltip/MessageFtuxTooltipDismissSignal")
 local ScrollToLatestButton = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/ScrollToLatest/ScrollToLatestButton")
 local FFlagAppChatConsoleFocusFixes = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatConsoleFocusFixes")
@@ -35,6 +36,7 @@ local SmartSuggestionsChipRowContainer = require("@game/CorePackages/Workspace/P
 local FFlagAppChatSmartSuggestions = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatSmartSuggestions")
 
 local GetEmojiSetsStore = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Stores/GetEmojiSetsStore")
+local GetMessageReactionsSheetStore = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Stores/GetMessageReactionsSheetStore")
 local fFlagAppChatEnableReactions = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagAppChatEnableReactions
 
 local ConversationExitType = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Analytics/Enums/ConversationExitType")
@@ -481,6 +483,10 @@ end
 function extended.willUpdate(p2, p3, p4)
 	if p3.chatIsVisible ~= p2.props.chatIsVisible and not p3.chatIsVisible then
 		p2.closeKeyboard()
+
+		if fFlagAppChatEnableReactions then
+			GetMessageReactionsSheetStore(false).closeSheet()
+		end
 	end
 end
 
@@ -534,6 +540,7 @@ function extended.didUpdate(object, data, p2)
 
 		if fFlagAppChatEnableReactions then
 			GetEmojiSetsStore(false).getAndFetchEmojiSets()
+			GetMessageReactionsSheetStore(false).closeSheet()
 		end
 	end
 
@@ -563,6 +570,11 @@ end
 function extended:willUnmount()
 	self.fireAnalyticsEventOnUnmount()
 	self.closeReplying()
+
+	if fFlagAppChatEnableReactions then
+		GetMessageReactionsSheetStore(false).closeSheet()
+	end
+
 	self.keyboardConnections = {}
 	self.isMounted = false
 	self.focusNavigationService:teardown()
@@ -680,10 +692,11 @@ function extended.render(props)
 				}
 
 				local children = {
-					KeyboardOffsetEventHandler = Roact.createElement(module13, {
+					KeyboardOffsetEventHandler = Roact.createElement(module14, {
 						onKeyboardOffsetChanged = props.onKeyboardOffsetChanged,
 						parentViewRef = props.conversationViewRef
 					}),
+					MessageReactionsSheet = 0,
 					Layout = 0,
 					ConversationTopModal = 0,
 					MessageListFrame = 0,
@@ -691,10 +704,13 @@ function extended.render(props)
 					BottomModal = 0
 				}
 
+				local v14 = if fFlagAppChatEnableReactions then Roact.createElement(module10) else nil
+				children.MessageReactionsSheet = v14
+
 				local createElement2 = Roact.createElement
-				local v16 = if not props.isMoreMenuEnabled() then Enum.HorizontalAlignment.Right else nil
+				local v17 = if not props.isMoreMenuEnabled() then Enum.HorizontalAlignment.Right else nil
 				children.Layout = createElement2("UIListLayout", {
-					HorizontalAlignment = v16,
+					HorizontalAlignment = v17,
 					SortOrder = Enum.SortOrder.LayoutOrder
 				})
 
@@ -718,13 +734,13 @@ function extended.render(props)
 					)
 				}
 
-				local v18 = {}
-				v18.MessageListV2 = v10
-				local v20
+				local v19 = {}
+				v19.MessageListV2 = v10
+				local v21
 
 				if v10 == nil then
 					local createElement4 = Roact.createElement
-					local v22 = {
+					local v23 = {
 						Size = UDim2.new(1, 0, 1, 0),
 						bottomMargin = 28,
 						conversationId = props.props.conversationId,
@@ -754,47 +770,47 @@ function extended.render(props)
 						scrollToLatestRef = 0
 					}
 
-					local v23 = if not v8 then props.loadNext(
+					local v24 = if not v8 then props.loadNext(
 						props.props.getOlderMessages,
 						props.props.conversationId
 					) else nil
-					v22.loadNext = v23
+					v23.loadNext = v24
 
-					v22.localUserId = props.props.localUserId
-					v22.markAsRead = props.markAsRead(
+					v23.localUserId = props.props.localUserId
+					v23.markAsRead = props.markAsRead(
 						props.props.markConversationAsRead,
 						props.props.conversationId
 					)
 
-					v22.messageListRef = props.messageListRef
-					v22.openViewProfile = props.props.openViewProfile
-					v22.onDetailsOpened = props.closeKeyboard
-					v22.closeKeyboard = props.closeKeyboard
-					v22.inputBoxRef = props.inputBoxRef
-					v22.wideMode = props.props.wideMode
-					v22.viewProfileOnAvatarPressed = props.props.viewProfileOnAvatarPressed
-					v22.readingMessagesIsEnabled = props.props.readingMessagesIsEnabled
+					v23.messageListRef = props.messageListRef
+					v23.openViewProfile = props.props.openViewProfile
+					v23.onDetailsOpened = props.closeKeyboard
+					v23.closeKeyboard = props.closeKeyboard
+					v23.inputBoxRef = props.inputBoxRef
+					v23.wideMode = props.props.wideMode
+					v23.viewProfileOnAvatarPressed = props.props.viewProfileOnAvatarPressed
+					v23.readingMessagesIsEnabled = props.props.readingMessagesIsEnabled
 
-					v22.invalidMessageTypeText = props.props.invalidMessageTypeText
-					v22.messageDefaultNoticeText = props.props.messageDefaultNoticeText
-					v22.messageModeratedNoticeText = props.props.messageModeratedNoticeText
-					v22.messageHiddenNoticeText = props.props.messageHiddenNoticeText
-					v22.unknownUserText = props.props.unknownUserText
-					v22.openGameDetailsPage = props.props.openGameDetailsPage
-					v22.openMomentsDeepLink = props.props.openMomentsDeepLink
-					v22.scrollToTopOnInitialOsaLoad = props.props.scrollToTopOnInitialOsaLoad
-					v22.isInitialMessageLoading = props.props.isInitialMessageLoading
-					v22.onScrolledAwayFromLatestChanged = onScrolledAwayFromLatestChanged
-					v22.scrollToLatestRef = scrollToLatestRef
-					v20 = createElement4(MessageList, v22)
+					v23.invalidMessageTypeText = props.props.invalidMessageTypeText
+					v23.messageDefaultNoticeText = props.props.messageDefaultNoticeText
+					v23.messageModeratedNoticeText = props.props.messageModeratedNoticeText
+					v23.messageHiddenNoticeText = props.props.messageHiddenNoticeText
+					v23.unknownUserText = props.props.unknownUserText
+					v23.openGameDetailsPage = props.props.openGameDetailsPage
+					v23.openMomentsDeepLink = props.props.openMomentsDeepLink
+					v23.scrollToTopOnInitialOsaLoad = props.props.scrollToTopOnInitialOsaLoad
+					v23.isInitialMessageLoading = props.props.isInitialMessageLoading
+					v23.onScrolledAwayFromLatestChanged = onScrolledAwayFromLatestChanged
+					v23.scrollToLatestRef = scrollToLatestRef
+					v21 = createElement4(MessageList, v23)
 				else
-					v20 = false
+					v21 = false
 				end
 
-				v18[v9] = v20
+				v19[v9] = v21
 
-				v18.ScrollToLatestButton = v11
-				v18.UserTypingIndicator = v7 and Roact.createElement(UserTypingIndicator, {
+				v19.ScrollToLatestButton = v11
+				v19.UserTypingIndicator = v7 and Roact.createElement(UserTypingIndicator, {
 					AnchorPoint = Vector2.new(0, 1),
 					Position = UDim2.new(0, 0, 1, 0),
 					ZIndex = 2,
@@ -807,56 +823,56 @@ function extended.render(props)
 				children.MessageListFrame = createElement3(
 					"Frame",
 					onMessageListSizeChangesByAbsoluteSize,
-					v18
+					v19
 				)
 
 				local createElement4 = React.createElement
 				local view = Foundation.View
 
-				local v23 = if FFlagAppChatSignalsReplyStore then props.props.replyingToMessageId ~= nil else props.props.replyingToMessage
-				local v21 = {
+				local v24 = if FFlagAppChatSignalsReplyStore then props.props.replyingToMessageId ~= nil else props.props.replyingToMessage
+				local v22 = {
 					LayoutOrder = 3,
 					tag = {
 						["col size-full-0 auto-y gap-medium padding-y-medium"] = true,
-						["bg-surface-100"] = v23
+						["bg-surface-100"] = v24
 					},
 					onAbsoluteSizeChanged = props.onHeightChanged,
 					padding = { left = UDim.new(0, p4.left), right = udim }
 				}
 
-				local v25 = if FFlagAppChatSmartSuggestions then React.createElement(SmartSuggestionsChipRowContainer, {
+				local v26 = if FFlagAppChatSmartSuggestions then React.createElement(SmartSuggestionsChipRowContainer, {
 					LayoutOrder = 0,
 					conversationId = props.props.conversationId,
 					sendMessage = props.props.sendMessage,
 					sendGameLinkChatMessage = props.props.sendGameLinkChatMessage
 				}) else nil
 
-				local v26 = if FFlagAppChatSignalsReplyStore then props.props.replyingToMessageId else props.props.replyingToMessage
-				local v27
+				local v27 = if FFlagAppChatSignalsReplyStore then props.props.replyingToMessageId else props.props.replyingToMessage
+				local v28
 
-				if v26 then
+				if v27 then
 					local createElement5 = Roact.createElement
 
-					local v30 = if not FFlagAppChatSignalsReplyStore then props.props.replyingToMessage else nil
-					v27 = createElement5(ReplyComposeBarContainer, {
+					local v31 = if not FFlagAppChatSignalsReplyStore then props.props.replyingToMessage else nil
+					v28 = createElement5(ReplyComposeBarContainer, {
 						LayoutOrder = 1,
-						message = v30,
+						message = v31,
 						close = props.closeReplying,
 						inputBoxRef = props.inputBoxRef
 					})
 				end
 
-				local v28 = if props.isMoreMenuEnabled() and not (props.props.shouldShowChatInputBar or props.props.shouldHideMoreMenuButton) then React.createElement(Foundation.View, {
+				local v29 = if props.isMoreMenuEnabled() and not (props.props.shouldShowChatInputBar or props.props.shouldHideMoreMenuButton) then React.createElement(Foundation.View, {
 					LayoutOrder = 4,
 					tag = "size-full-0 auto-y stroke-standard stroke-default"
 				}) else nil
-				local v29
+				local v30
 
 				if props.isMoreMenuEnabled() then
 					local createElement5 = React.createElement
 					local view2 = Foundation.View
 
-					local v32 = if not props.props.shouldHideMoreMenuButton then Roact.createElement(ChatConversationMoreMenu, {
+					local v33 = if not props.props.shouldHideMoreMenuButton then Roact.createElement(ChatConversationMoreMenu, {
 						conversation = props.props.conversation,
 						conversationId = props.props.conversationId,
 						navigateToSquadLobby = props.props.navigateToSquadLobby,
@@ -865,7 +881,7 @@ function extended.render(props)
 						tooltipText = props.state.tooltipText
 					}) else nil
 
-					local v33 = if props.props.shouldShowChatInputBar then Roact.createElement(v5, {
+					local v34 = if props.props.shouldShowChatInputBar then Roact.createElement(v5, {
 						LayoutOrder = 2,
 						onFocusLost = props.clearKeyboardOffset,
 						conversationId = props.props.conversationId,
@@ -892,17 +908,17 @@ function extended.render(props)
 						onDisabledInputBarActivated = props.props.onDisabledInputBarActivated,
 						moreMenuEnabled = props.isMoreMenuEnabled()
 					}) else nil
-					v29 = createElement5(
+					v30 = createElement5(
 						view2,
 						{
 							LayoutOrder = 2,
 							tag = "size-full-0 row gap-small auto-y align-y-center"
 						},
-						{ MoreMenu = v32, ChatInputBar = v33 }
+						{ MoreMenu = v33, ChatInputBar = v34 }
 					)
 				end
 
-				local v30 = if not (props.isMoreMenuEnabled() or not props.props.shouldShowChatInputBar) then Roact.createElement(v5, {
+				local v31 = if not (props.isMoreMenuEnabled() or not props.props.shouldShowChatInputBar) then Roact.createElement(v5, {
 					LayoutOrder = 4,
 					onFocusLost = props.clearKeyboardOffset,
 					conversationId = props.props.conversationId,
@@ -929,12 +945,12 @@ function extended.render(props)
 					onDisabledInputBarActivated = props.props.onDisabledInputBarActivated,
 					moreMenuEnabled = props.isMoreMenuEnabled()
 				}) else nil
-				children.ReplyAndInputContainer = createElement4(view, v21, {
-					SmartSuggestionsChipRow = v25,
-					ReplyComposeBar = v27,
-					Divider = v28,
-					ActionInputContainer = v29,
-					ChatInputBar = v30
+				children.ReplyAndInputContainer = createElement4(view, v22, {
+					SmartSuggestionsChipRow = v26,
+					ReplyComposeBar = v28,
+					Divider = v29,
+					ActionInputContainer = v30,
+					ChatInputBar = v31
 				})
 
 				children.BottomModal = React.createElement(ConversationBottomModalContainer, {

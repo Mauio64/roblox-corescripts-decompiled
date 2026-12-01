@@ -47,7 +47,6 @@ local useNavigationFocus = Navigation.useNavigationFocus
 local useNavigation = Navigation.useNavigation
 local useSignalState = SignalsReact.useSignalState
 local fFlagEnableArgus = SharedFlags.FFlagEnableArgus
-local fFlagMomentsCreationFeatureGate = SharedFlags.FFlagMomentsCreationFeatureGate
 local fFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticProfilePending
 local fFlagMomentsAvatarLookTryOn = SharedFlags.FFlagMomentsAvatarLookTryOn
 
@@ -107,12 +106,9 @@ local function MomentsImmersivePresentation(props)
 		end
 	end, { onCreatePressed })
 
-	local isCreationEnabled = if fFlagMomentsCreationFeatureGate then useMomentsGating().isCreationEnabled else nil
-	local v8
+	local v8 = useMomentsGating().isCreationEnabled
 
-	if feedKind == immersiveFeedKind.Trending then
-		v8 = not fFlagMomentsCreationFeatureGate or isCreationEnabled
-	else
+	if feedKind ~= immersiveFeedKind.Trending then
 		v8 = false
 	end
 

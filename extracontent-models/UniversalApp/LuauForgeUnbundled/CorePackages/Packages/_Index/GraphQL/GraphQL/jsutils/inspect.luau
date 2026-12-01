@@ -1,7 +1,7 @@
 local HttpService = game:GetService("HttpService")
 
-local module = require("@luauforge/bundled/igW")
-local module2 = require("@luauforge/bundled/igX")
+local module = require("@luauforge/bundled/isi")
+local module2 = require("@luauforge/bundled/isj")
 
 local formatValue
 local formatObjectValue

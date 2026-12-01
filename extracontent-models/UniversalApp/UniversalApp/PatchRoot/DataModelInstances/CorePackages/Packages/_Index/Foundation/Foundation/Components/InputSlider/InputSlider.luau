@@ -13,9 +13,9 @@ local View = require(Components.View)
 local getStateLayerStyle = require(Components.Interactable.getStateLayerStyle)
 local useSliderDirectionalInput = require(Components.InternalSlider.useSliderDirectionalInput)
 
+local Flags = require(Foundation.Utility.Flags)
 local devAssert = require(Foundation.Utility.devAssert)
 local getBindableValue = require(Foundation.Utility.getBindableValue)
-local getDisabledStyle = require(Foundation.Utility.getDisabledStyle)
 local mapBindable = require(Foundation.Utility.mapBindable)
 local useLastInputMode = require(Foundation.Utility.Input.useLastInputMode)
 local usePlugin = require(Foundation.Providers.Plugin.usePlugin)
@@ -39,6 +39,8 @@ local calculateInputSliderValue = require(script.Parent.calculateInputSliderValu
 local formatInputSliderValue = require(script.Parent.formatInputSliderValue)
 local snapInputSliderValue = require(script.Parent.snapInputSliderValue)
 local useInputSliderFill = require(script.Parent.useInputSliderFill)
+local useInputSliderVariants = require(script.Parent.useInputSliderVariants)
+local useTypedValueSteps = require(script.Parent.useTypedValueSteps)
 
 local v = {
 	SelectionBehaviorLeft = Enum.SelectionBehavior.Stop,
@@ -89,26 +91,6 @@ local function getFieldStateLayerStyle(p, state, state2: boolean) -- 1 equivalen
 	return nil
 end
 
-local function getContentStyles(p, flag: boolean, flag2: boolean)
-	local v3
-
-	if flag then
-		v3 = p.Color.Content.Emphasis
-	else
-		v3 = p.Color.Content.Default
-	end
-
-	local v4
-
-	if flag then
-		v4 = p.Color.Content.Default
-	else
-		v4 = p.Color.Content.Muted
-	end
-
-	return getDisabledStyle(v3, flag2), getDisabledStyle(v4, flag2)
-end
-
 local function resolveSensitivity(sensitivity: number) -- 1 equivalent call inferred from this helper
 	local v3 = sensitivity > 0
 	devAssert(v3, `InputSlider: sensitivity must be positive, got {sensitivity}.`)
@@ -150,18 +132,17 @@ local function InputSlider(p, ref)
 	local state6, setState6 = React.useState(ControlState.Initialize)
 	local v7, v8 = React.useBinding("")
 	local selectedState = isSelectedState(state5) -- inferred equivalent call
-	local strokestandardstrokepositioninnerstrokesystememphasis = state or state2 or state4
 	local getValue = React.useCallback(function()
 		return (math.clamp(getBindableValue(v3.value), range.Min, range.Max))
 	end, { v3.value, range })
 
-	local v9 = React.useCallback(function(p2: number, p3)
+	local changeValue = React.useCallback(function(p2: number, p3)
 		if p2 ~= getValue() then
 			v3.onValueChanged(p2, p3)
 		end
 	end, { v3.onValueChanged, getValue })
 
-	local v10 = React.useCallback(function()
+	local v9 = React.useCallback(function()
 		local current = ref2.current
 
 		if current == nil or isDisabled then
@@ -215,11 +196,11 @@ local function InputSlider(p, ref)
 			end
 		end
 
-		v9(
+		changeValue(
 			calculateInputSliderValue(current.startValue, vector2.X - current.originX, sensitivity * 0.25, step, range),
 			OnChangeCallbackReason.Drag
 		)
-	end, { v3.onDragStarted, v9, sensitivity, step, range })
+	end, { v3.onDragStarted, changeValue, sensitivity, step, range })
 
 	local onDragEnd = React.useCallback(function()
 		setState3(false)
@@ -237,14 +218,14 @@ local function InputSlider(p, ref)
 				v3.onDragEnded()
 			end
 		else
-			v10()
+			v9()
 		end
-	end, { v3.onDragEnded, v10 })
+	end, { v3.onDragEnded, v9 })
 
 	local ref7 = React.useRef(v3.onDragEnded)
 	ref7.current = v3.onDragEnded
 
-	local v11 = React.useCallback(function()
+	local v10 = React.useCallback(function()
 		local current = ref3.current
 		ref3.current = nil
 
@@ -271,7 +252,7 @@ local function InputSlider(p, ref)
 		end
 	end, {})
 
-	local v12 = React.useCallback(function(p2)
+	local v11 = React.useCallback(function(p2)
 		local text = formatInputSliderValue(getValue())
 		ref4.current = false
 		v8(text)
@@ -279,50 +260,50 @@ local function InputSlider(p, ref)
 		setState(true)
 	end, { getValue })
 
-	local v13 = React.useCallback(function(p2, flag: boolean, p3)
+	local v12 = React.useCallback(function(p2, flag: boolean, p3)
 		setState(false)
-		local v13
+		local v12
 
 		if p3 == nil then
-			v13 = false
+			v12 = false
 		else
-			v13 = p3.KeyCode == Enum.KeyCode.Escape
+			v12 = p3.KeyCode == Enum.KeyCode.Escape
 		end
 
-		if ref4.current or v13 then
+		if ref4.current or v12 then
 			ref4.current = false
 			return
 		end
 
 		local text = tonumber(p2.Text)
-		local v14 = text ~= text
+		local v13 = text ~= text
 
-		if text == nil or v14 or p2.Text == formatInputSliderValue(getValue()) then
+		if text == nil or v13 or p2.Text == formatInputSliderValue(getValue()) then
 			return
 		end
 
-		local v15 = snapInputSliderValue(text, step, range)
+		local v14 = snapInputSliderValue(text, step, range)
 
-		if v15 ~= getValue() then
+		if v14 ~= getValue() then
 			ref6.current = true
 		end
 
-		local v16
+		local v15
 
 		if flag then
-			v16 = OnChangeCallbackReason.Keyboard
+			v15 = OnChangeCallbackReason.Keyboard
 		else
-			v16 = OnChangeCallbackReason.FocusLost
+			v15 = OnChangeCallbackReason.FocusLost
 		end
 
-		v9(v15, v16)
-	end, { getValue, v9, range, step })
+		changeValue(v14, v15)
+	end, { getValue, changeValue, range, step })
 
-	local v14 = React.useCallback(function(p2)
+	local v13 = React.useCallback(function(p2)
 		v8(p2.Text)
 	end, {})
 
-	local v15 = React.useCallback(function()
+	local v14 = React.useCallback(function()
 		local current = ref2.current
 
 		if current and current:IsFocused() then
@@ -331,75 +312,88 @@ local function InputSlider(p, ref)
 		end
 	end, {})
 
-	local v16 = React.useCallback(function()
+	if Flags.FoundationInputSliderTypedValueSteps then
+		useTypedValueSteps({
+			isTyping = state,
+			isDisabled = isDisabled,
+			textBoxRef = ref2,
+			step = step,
+			defaultStep = 1,
+			range = range,
+			getValue = getValue,
+			changeValue = changeValue
+		})
+	end
+
+	local v15 = React.useCallback(function()
 		ref5.current = getValue()
 		setState4(true)
 	end, { getValue })
 
-	local v17 = React.useCallback(function()
+	local v16 = React.useCallback(function()
 		setState4(false)
 	end, {})
 
 	local onExit = React.useCallback(function()
-		v9(ref5.current, OnChangeCallbackReason.Keyboard)
+		changeValue(ref5.current, OnChangeCallbackReason.Keyboard)
 		setState4(false)
-	end, { v9 })
+	end, { changeValue })
 
 	useSliderDirectionalInput(state4 and not isDisabled, step or 1, range, false, (React.useMemo(function()
 		return {
 			getValue = getValue,
 			onStep = function(p2: number)
 				if step == nil then
-					local v18 = getValue()
-					p2 = math.clamp(v18 + math.sign(p2 - v18) * 1, range.Min, range.Max)
+					local v17 = getValue()
+					p2 = math.clamp(v17 + math.sign(p2 - v17) * 1, range.Min, range.Max)
 				end
 
-				v9(p2, OnChangeCallbackReason.Keyboard)
+				changeValue(p2, OnChangeCallbackReason.Keyboard)
 			end,
 			onExit = onExit
 		}
-	end, { getValue, v9, onExit, step, range })))
+	end, { getValue, changeValue, onExit, step, range })))
 
 	React.useEffect(function()
-		local v18
+		local v17
 
 		if v6 == nil then
-			v18 = false
+			v17 = false
 		else
-			v18 = v6 ~= InputMode.Directional
+			v17 = v6 ~= InputMode.Directional
 		end
 
-		if state4 and (not selectedState or state or v18) then
+		if state4 and (not selectedState or state or v17) then
 			setState4(false)
 		end
 	end, { state4, selectedState, state, v6 })
 
 	local onActivated = React.useCallback(function(_, p2)
-		local v18 = p2.KeyCode == Enum.KeyCode.Return or p2.KeyCode == Enum.KeyCode.KeypadEnter
+		local v17 = p2.KeyCode == Enum.KeyCode.Return or p2.KeyCode == Enum.KeyCode.KeypadEnter
 
-		if not v18 and p2.KeyCode ~= Enum.KeyCode.ButtonA then
+		if not v17 and p2.KeyCode ~= Enum.KeyCode.ButtonA then
 			return
 		end
 
 		if state4 then
-			v17()
-		elseif v18 then
-			v10()
-		else
 			v16()
+		elseif v17 then
+			v9()
+		else
+			v15()
 		end
-	end, { state4, v17, v10, v16 })
+	end, { state4, v16, v9, v15 })
 
 	React.useEffect(function()
 		if isDisabled then
 			setState4(false)
-			v15()
-			v11()
+			v14()
+			v10()
 		end
-	end, { isDisabled, v11 })
-	local v18 = not (isDisabled or state) and (state2 or isHoveredState(state5) or isHoveredState(state6)) -- inferred equivalent call
+	end, { isDisabled, v10 })
+	local v17 = not (isDisabled or state) and (state2 or isHoveredState(state5) or isHoveredState(state6)) -- inferred equivalent call
 	React.useEffect(function()
-		if v5 == nil or not v18 then
+		if v5 == nil or not v17 then
 			return
 		end
 
@@ -409,9 +403,10 @@ local function InputSlider(p, ref)
 		return function()
 			mouse.Icon = icon
 		end
-	end, { v5, v18 })
+	end, { v5, v17 })
 
-	local v19 = useInputSliderFill(v3.value, range, isDisabled, ref6)
+	local v18 = useInputSliderVariants(v4, state or state2 or state4, isDisabled)
+	local v19 = useInputSliderFill(v3.value, range, v18.fill.filledStyle, v18.fill.unfilledStyle, ref6)
 
 	local text = React.useMemo(function()
 		if state then
@@ -422,33 +417,15 @@ local function InputSlider(p, ref)
 			return formatInputSliderValue((math.clamp(value, range.Min, range.Max)))
 		end)
 	end, { state, v7, v3.value, range })
-	local v20
-
-	if strokestandardstrokepositioninnerstrokesystememphasis then
-		v20 = v4.Color.Content.Emphasis
-	else
-		v20 = v4.Color.Content.Default
-	end
-
-	local v21
-
-	if strokestandardstrokepositioninnerstrokesystememphasis then
-		v21 = v4.Color.Content.Default
-	else
-		v21 = v4.Color.Content.Muted
-	end
-
-	local disabledStyle = getDisabledStyle(v20, isDisabled)
-	local disabledStyle2 = getDisabledStyle(v21, isDisabled)
 	local backgroundStyle
 
 	if not (isDisabled or state or state4) then
 		backgroundStyle = getFieldStateLayerStyle(v4, state5, state2) -- inferred equivalent call
 	end
 
-	local v22 = useStyleTags("text-body-small text-align-x-left text-align-y-center gui-object-defaults")
+	local v20 = useStyleTags(v18.textBox.tag)
 
-	local v23 = {
+	local v21 = {
 		isPresent = state2 or state3 or v6 ~= InputMode.Directional,
 		isEnabled = not state and (not isDisabled or state3),
 		onDragStart = onDragStart,
@@ -458,9 +435,9 @@ local function InputSlider(p, ref)
 
 	local createElement = React.createElement
 
-	local v24 = {
+	local v22 = {
 		Size = UDim2.new(v3.width or UDim.new(1, 0), UDim.new()),
-		tag = "col gap-small auto-y",
+		tag = v18.container.tag,
 		selectionGroup = 0,
 		ref = 0
 	}
@@ -470,9 +447,9 @@ local function InputSlider(p, ref)
 		selectionGroup = v
 	end
 
-	v24.selectionGroup = selectionGroup
-	v24.ref = ref
-	local v25 = withCommonProps(v3, v24)
+	v22.selectionGroup = selectionGroup
+	v22.ref = ref
+	local v23 = withCommonProps(v3, v22)
 	local label
 
 	if v3.label and v3.label ~= "" then
@@ -493,7 +470,7 @@ local function InputSlider(p, ref)
 			}),
 			DragDetector = React.createElement(
 				ScrubDragDetector,
-				Dash.join(v23, {
+				Dash.join(v21, {
 					testId = `{v3.testId}--label--drag-detector`
 				})
 			)
@@ -501,18 +478,11 @@ local function InputSlider(p, ref)
 	end
 
 	local createElement2 = React.createElement
-	local v26 = {
-		tag = {
-			["size-full-600 radius-small"] = true,
-			["stroke-standard stroke-position-inner stroke-system-emphasis"] = strokestandardstrokepositioninnerstrokesystememphasis
-		},
+	local v24 = {
+		tag = v18.field.tag,
 		stateLayer = { affordance = StateLayerAffordance.None },
-		backgroundStyle = { Color3 = Color3.new(1, 1, 1), Transparency = 0.001 },
-		cursor = {
-			radius = UDim.new(0, v4.Radius.Small),
-			offset = v4.Stroke.Thick,
-			borderWidth = v4.Stroke.Thick
-		},
+		backgroundStyle = v18.field.backgroundStyle,
+		cursor = v18.field.cursor,
 		onStateChanged = setState5,
 		onActivated = onActivated,
 		isDisabled = isDisabled,
@@ -528,7 +498,7 @@ local function InputSlider(p, ref)
 		}),
 		DragDetector = React.createElement(
 			ScrubDragDetector,
-			Dash.join(v23, {
+			Dash.join(v21, {
 				testId = `{v3.testId}--field--drag-detector`
 			})
 		),
@@ -550,7 +520,7 @@ local function InputSlider(p, ref)
 
 	local createElement3 = React.createElement
 
-	local v27 = {
+	local v25 = {
 		Value = React.createElement("TextBox", {
 			Text = text,
 			ClearTextOnFocus = false,
@@ -559,14 +529,14 @@ local function InputSlider(p, ref)
 			Selectable = false,
 			AutomaticSize = Enum.AutomaticSize.X,
 			Size = UDim2.fromScale(0, 1),
-			TextColor3 = disabledStyle.Color3,
-			TextTransparency = disabledStyle.Transparency,
+			TextColor3 = v18.textBox.TextColor3,
+			TextTransparency = v18.textBox.TextTransparency,
 			LayoutOrder = 1,
 			ref = ref2,
-			[React.Tag] = `{v22} data-testid={v3.testId}--textbox`,
-			[React.Event.Focused] = v12,
-			[React.Event.FocusLost] = v13,
-			[React.Change.Text] = v14
+			[React.Tag] = `{v20} data-testid={v3.testId}--textbox`,
+			[React.Event.Focused] = v11,
+			[React.Event.FocusLost] = v12,
+			[React.Change.Text] = v13
 		}),
 		Suffix = 0
 	}
@@ -575,22 +545,22 @@ local function InputSlider(p, ref)
 	if v3.suffix then
 		suffix = React.createElement(Text, {
 			Text = v3.suffix,
-			tag = "auto-xy text-body-small",
-			textStyle = disabledStyle2,
+			tag = v18.suffix.tag,
+			textStyle = v18.suffix.textStyle,
 			LayoutOrder = 2,
 			testId = `{v3.testId}--suffix`
 		})
 	end
 
-	v27.Suffix = suffix
+	v25.Suffix = suffix
 	children.Content = createElement3(
 		View,
 		{ tag = "row align-y-center gap-xxsmall size-full padding-x-small", ZIndex = 3 },
-		v27
+		v25
 	)
-	return createElement(View, v25, {
+	return createElement(View, v23, {
 		Label = label,
-		Field = createElement2(View, v26, children)
+		Field = createElement2(View, v24, children)
 	})
 end
 

@@ -2,38 +2,43 @@ local react = require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel
 local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/Localization").Hooks.useLocalization
 local getRecommendationContextualInfoDisplay = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SocialCommon").Utils.getRecommendationContextualInfoDisplay
 local FFlagShowClassmatesOnPYMK = require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/SharedFlags/FFlagShowClassmatesOnPYMK")
+local fFlagProfilePlatformSeededPymk = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SharedFlags").FFlagProfilePlatformSeededPymk
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/UserList")
 
-local function useContextualInfo(p2)
+local function useContextualInfo(data)
 	local v5 = useLocalization({
 		singularMutualConnection = "Feature.Friends.Label.OneMutual",
 		mutualConnections = {
 			"Feature.Friends.Label.MultipleMutuals",
-			numConnections = p2.recommendation.mutualFriendsCount
+			numConnections = data.recommendation.mutualFriendsCount
 		},
 		frequents = "Feature.Friends.Label.Frequent",
 		connectionRequests = "Feature.Friends.Label.Request",
 		contacts = "Feature.Friends.Description.FromContacts",
-		classmates = FFlagShowClassmatesOnPYMK and "Feature.Schools.Label.Classmates" or nil
+		classmates = FFlagShowClassmatesOnPYMK and "Feature.Schools.Label.Classmates" or nil,
+		friendOfSeed = fFlagProfilePlatformSeededPymk and data.seedUserDisplayName and {
+			"Feature.Friends.Label.FriendOfUser",
+			displayName = data.seedUserDisplayName
+		} or nil
 	})
 
 	return react.useMemo(function()
 		return getRecommendationContextualInfoDisplay({
 			recommendation = {
-				contextType = p2.recommendation.contextType,
-				mutualFriendsList = p2.recommendation.mutualFriendsList,
-				mutualFriendsCount = p2.recommendation.mutualFriendsCount,
-				hasIncomingFriendRequest = p2.hasIncomingFriendRequest
+				contextType = data.recommendation.contextType,
+				mutualFriendsList = data.recommendation.mutualFriendsList,
+				mutualFriendsCount = data.recommendation.mutualFriendsCount,
+				hasIncomingFriendRequest = data.hasIncomingFriendRequest
 			},
 			localized = v5
 		})
 	end, {
 		v5,
-		p2.recommendation.contextType,
-		p2.recommendation.mutualFriendsList,
-		p2.recommendation.mutualFriendsCount,
-		p2.hasIncomingFriendRequest
+		data.recommendation.contextType,
+		data.recommendation.mutualFriendsList,
+		data.recommendation.mutualFriendsCount,
+		data.hasIncomingFriendRequest
 	})
 end
 

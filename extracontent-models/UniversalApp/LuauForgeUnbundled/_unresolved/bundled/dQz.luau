@@ -1,8 +1,5 @@
-local CorePackages = game:GetService("CorePackages")
+local url = require("@luauforge/bundled/dQA").Url
 
-require("@luauforge/bundled/dPs")
-local Rodux = require(CorePackages.Packages.Rodux)
-
-return Rodux.makeActionCreator("SetBundleOwned", function(p2, p3)
-	return { bundleId = p2, isOwned = p3 }
-end)
+return function(callback)
+	return callback(string.format("%schallenge-dialog-service/v1/dialogs", url.APIS_URL), "GET")
+end

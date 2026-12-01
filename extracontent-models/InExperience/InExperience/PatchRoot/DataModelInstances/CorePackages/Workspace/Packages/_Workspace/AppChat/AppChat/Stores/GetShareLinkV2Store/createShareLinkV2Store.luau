@@ -5,6 +5,7 @@ local DataHydration = require(parent.DataHydration)
 local HttpClient = require(parent.HttpClient)
 
 local classifyShareLinkV2 = require(AppChat.Components.ChatConversation.Utils.RobloxUrlUtils.classifyShareLinkV2)
+local FFlagAppChatGenericShareLinkCard = require(AppChat.Flags.FFlagAppChatGenericShareLinkCard)
 local Logger = require(AppChat.Logger)
 local v = Logger:new(script.Name)
 local fetchResolvedShareLink = require(script.Parent.Requests.fetchResolvedShareLink)
@@ -25,11 +26,24 @@ local function createShareLinkV2Store(options)
 		end
 	})
 
+	local set = {}
+
 	return {
 		getCachedClassification = dataResolver.getCachedItem,
 		fetchClassification = dataResolver.fetchItem,
 		getAndFetchClassification = dataResolver.getAndFetchItem,
-		clear = dataResolver.clear,
+		claimFirstRenderLog = function(p: string): boolean
+			if set[p] then
+				return false
+			end
+
+			set[p] = true
+			return true
+		end,
+		clear = FFlagAppChatGenericShareLinkCard and function()
+			table.clear(set)
+			dataResolver.clear()
+		end or dataResolver.clear,
 		dispose = dataResolver.dispose
 	}
 end

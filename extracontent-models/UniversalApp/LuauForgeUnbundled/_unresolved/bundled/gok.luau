@@ -1,16 +1,28 @@
-local HttpService = game:GetService("HttpService")
-local url = require("@luauforge/bundled/goa").Url
-require("@luauforge/bundled/goa")
+local launchContext = require("@luauforge/bundled/goh").Enums.LaunchContext
 
-require("@luauforge/bundled/gnE")
+local v5 = {
+	Reopen = "Reopen",
+	SignUp = "SignUp",
+	Login = "Login",
+	Unknown = "Unknown"
+}
 
-function LUAUFORGE_MODULE_GLOBALS_gok_getResetPasswordUrl()
-	return string.format("%sv2/passwords/reset", url.AUTH_URL)
+local v6 = { PostAuthenticationEvent = v5 }
+
+function v6.parseLaunchContextToPostAuthenticationEventType(p2)
+	if p2 == launchContext.Startup then
+		return v5.Reopen
+	end
+
+	if p2 == launchContext.SignUp then
+		return v5.SignUp
+	end
+
+	if p2 == launchContext.Login then
+		return v5.Login
+	end
+
+	return v5.Unknown
 end
 
-return function(callback, p2)
-	local jsonEncode = HttpService:JSONEncode(p2)
-	return callback(LUAUFORGE_MODULE_GLOBALS_gok_getResetPasswordUrl(), "POST", {
-		postBody = jsonEncode
-	})
-end
+return v6

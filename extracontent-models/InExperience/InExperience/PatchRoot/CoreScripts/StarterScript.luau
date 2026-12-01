@@ -559,6 +559,12 @@ if GetFFlagEnableSocialContextToast() then
 	ScriptContext:AddCoreScriptLocal("CoreScripts/SocialContextToast", RobloxGui)
 end
 
+local SharedFlags24 = require(CorePackages.Workspace.Packages.SharedFlags)
+
+if SharedFlags24.FFlagSpawnEffectFirstTimeTooltip and game:GetEngineFeature("SpawnEffectPlayedSignal") then
+	ScriptContext:AddCoreScriptLocal("CoreScripts/SpawnEffectTooltip", RobloxGui)
+end
+
 ScriptContext:AddCoreScriptLocal("CoreScripts/GameInviteModalGUI", script.Parent)
 
 if defineFastFlag6 then

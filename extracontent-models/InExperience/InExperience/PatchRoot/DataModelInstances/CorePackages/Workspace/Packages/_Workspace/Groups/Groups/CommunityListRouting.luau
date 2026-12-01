@@ -1,4 +1,5 @@
-local parent = script:FindFirstAncestor("Groups").Parent
+local Groups = script:FindFirstAncestor("Groups")
+local parent = Groups.Parent
 
 local Display = require(parent.Display)
 local Responsive = require(parent.Responsive)
@@ -38,6 +39,11 @@ function CommunityListRouting.getShouldUseLuaCommunityList()
 	end
 
 	return getIsCompactTouch(false)
+end
+
+function CommunityListRouting.isValidGroupId(p)
+	local getGroupSduiPageConfig = require(Groups.Common.getGroupSduiPageConfig)
+	return getGroupSduiPageConfig.isValidGroupId(p)
 end
 
 return CommunityListRouting

@@ -24,8 +24,6 @@ local useEffect = React.useEffect
 
 local fFlagLuaAppSduiEventDetailsEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/VirtualEvents/SharedFlags").FFlagLuaAppSduiEventDetailsEnabled
 
-local fFlagLuaAppGameViewTileBackgroundColorOverride = require("@game/CorePackages/Workspace/Packages/_Workspace/VirtualEvents/SharedFlags").FFlagLuaAppGameViewTileBackgroundColorOverride
-
 return function(props)
 	local v5 = useTextSizeOffset()
 	local v6 = useDesignTokens()
@@ -34,13 +32,8 @@ return function(props)
 	local v8 = React.useMemo(function()
 		return `EventsListCarousel_{props.universeId}{HttpService:GenerateGUID()}`
 	end, { props.universeId })
-	local surface_200
 
-	if fFlagLuaAppGameViewTileBackgroundColorOverride and props.peekViewFormat then
-		surface_200 = v6.Color.Surface.Surface_200
-	else
-		surface_200 = nil
-	end
+	local surface_200 = if props.peekViewFormat then v6.Color.Surface.Surface_200 else nil
 
 	local function fn(p2, p3, p4, p5)
 		local createElement = React.createElement
@@ -67,21 +60,17 @@ return function(props)
 	local onJoinEvent = props.onJoinEvent
 	local onRsvpChanged = props.onRsvpChanged
 	local onTileActivated = props.onTileActivated
-	local suppressRsvpReminderToastBecauseEventDetailsFocused
 
-	if fFlagLuaAppSduiEventDetailsEnabled then
-		suppressRsvpReminderToastBecauseEventDetailsFocused = props.suppressRsvpReminderToastBecauseEventDetailsFocused
-	end
-
+	local v11 = if fFlagLuaAppSduiEventDetailsEnabled then props.suppressRsvpReminderToastBecauseEventDetailsFocused else nil
 	local v12 = useCallback(fn, {
 		defaultThumbnail,
 		onJoinEvent,
 		onRsvpChanged,
 		onTileActivated,
-		suppressRsvpReminderToastBecauseEventDetailsFocused,
+		v11,
 		v8,
 		v7,
-		if fFlagLuaAppGameViewTileBackgroundColorOverride then surface_200 else nil
+		surface_200
 	})
 
 	local v13 = useGetGameTileHeight(

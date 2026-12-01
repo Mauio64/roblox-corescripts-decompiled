@@ -6,11 +6,13 @@ local SignalsReact = require(parent.SignalsReact)
 
 require(script.Parent.Parent.Parent.Types)
 local Sizing = require(script.Parent.Parent.Parent.Sizing)
+local useIdentityNameStyle = require(script.Parent.Parent.Parent.Identity.useIdentityNameStyle)
 
 local flexItem = { ItemLineAlignment = Enum.ItemLineAlignment.Start }
 
 local function BubbleUsername(props)
 	local v = SignalsReact.useSignalBinding(props.getIdentity)
+	local textStyle = useIdentityNameStyle(v)
 	local v2 = Sizing.useSizing()
 	local tag = Foundation.Hooks.useDefaultTags(v2.username.tag, "auto-xy text-align-x-left")
 
@@ -20,6 +22,7 @@ local function BubbleUsername(props)
 		Text = v:map(function(p)
 			return if p then p.displayName else ""
 		end),
+		textStyle = textStyle,
 		LayoutOrder = props.LayoutOrder,
 		testId = props.testId
 	})

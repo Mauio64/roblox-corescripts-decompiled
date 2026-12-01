@@ -4,6 +4,7 @@ local UnifiedEventLogEnums = require(script.Parent.UnifiedEventLogEnums)
 local MarketplaceUnifiedAction = UnifiedEventLogEnums.MarketplaceUnifiedAction
 local AvatarExperienceNavigation = require(parent.AvatarExperienceNavigation)
 local UnifiedLoggingSurface = AvatarExperienceNavigation.Enums.UnifiedLoggingSurface
+require(parent.UnifiedEventEnums)
 
 local v = {
 	"widgetId",
@@ -29,7 +30,7 @@ local v2 = {
 	"organicBundleIds"
 }
 
-local function isDiscoverySurface(surface: number?): boolean -- 1 equivalent call inferred from this helper
+local function isDiscoverySurface(surface): boolean -- 1 equivalent call inferred from this helper
 	return surface == UnifiedLoggingSurface.DISCOVERY_HOMEPAGE
 		or surface == UnifiedLoggingSurface.DISCOVERY_SEARCH_RESULTS
 end

@@ -46,6 +46,9 @@ local defineFastFlag2 = game:DefineFastFlag("FixWindowDragStaleConnection", fals
 local Flags = require(ChromeShared.Flags)
 local FFlagTokenizeUnibarConstantsWithStyleProvider = Flags.FFlagTokenizeUnibarConstantsWithStyleProvider
 
+local InExperienceSideSheet = require(CorePackages.Workspace.Packages.InExperienceSideSheet)
+local FFlagKeepSideSheetOpenBesideMenu = InExperienceSideSheet.Flags.FFlagKeepSideSheetOpenBesideMenu
+
 local useWindowSize = require(ChromeShared.Hooks.useWindowSize)
 
 local v = { dampingRatio = 1, frequency = 3 }
@@ -58,6 +61,14 @@ return function(p)
 	local v2 = useWindowSize(p.integration.integration)
 	local ref = React.useRef(nil)
 	local v3 = React.useRef(nil)
+	local ref2
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		ref2 = React.useRef(nil)
+	else
+		ref2 = nil
+	end
+
 	local visible, v4 = React.useBinding(false)
 	local v5 = 0
 	local v6 = React.useMemo(function(): nil
@@ -82,30 +93,96 @@ return function(p)
 		end)
 	end
 
-	local v13, v14 = React.useBinding(false)
+	local v13, v14
 
-	local v15, v16 = ReactOtter.useAnimatedBinding(v2.X.Offset)
-	local v17, v18 = ReactOtter.useAnimatedBinding(v2.Y.Offset)
+	if FFlagKeepSideSheetOpenBesideMenu then
+		local state, setState = React.useState(function()
+			return InExperienceSideSheet.isWindowBesideSideSheet(p.integration.integration.sideSheetOpenBehavior)
+				and InExperienceSideSheet.getSideSheetVisibility(false)
+				and InExperienceSideSheet.getHasRoomForPeoplePage()
+		end)
+		v13 = state
 
-	local v19 = React.useCallback(function()
-		return Vector2.new(v15:getValue(), v17:getValue()) * (p.integration.integration.windowAnchorPoint or Vector2.zero)
-	end, { v15, v17, p.integration })
+		local state2, setState2 = React.useState(function()
+			return InExperienceSideSheet.getSideSheetVisibility(false)
+		end)
+
+		React.useEffect(function()
+			return Signals.createEffect(function(p2)
+				setState2(InExperienceSideSheet.getSideSheetVisibility(p2))
+
+				if not InExperienceSideSheet.getHasRoomForPeoplePage(p2) then
+					setState(false)
+				end
+			end)
+		end, {})
+		v14 = state2 and not v13
+		React.useEffect(function()
+			if not v13 then
+				return nil
+			end
+
+			local id = p.integration.id
+
+			if InExperienceSideSheet.getWindowShownBesideSideSheet(false) ~= id then
+				InExperienceSideSheet.registerInGameMenuPeoplePageActions.closeWindowShownBesideSideSheet()
+				InExperienceSideSheet.setWindowShownBesideSideSheet(id)
+				InExperienceSideSheet.registerInGameMenuPeoplePageActions.closeMenuShownBesideSideSheet()
+			end
+
+			return function()
+				if
+					(not InExperienceSideSheet.getSideSheetVisibility(false) or InExperienceSideSheet.getHasRoomForPeoplePage(false))
+					and InExperienceSideSheet.getWindowShownBesideSideSheet(false) == id
+				then
+					InExperienceSideSheet.setWindowShownBesideSideSheet(nil)
+				end
+			end
+		end, { v13, p.integration.id })
+	else
+		v13 = false
+		v14 = false
+	end
+
+	local v15, v16 = React.useBinding(false)
+
+	local v17, v18 = ReactOtter.useAnimatedBinding(v2.X.Offset)
+	local v19, v20 = ReactOtter.useAnimatedBinding(v2.Y.Offset)
+
+	local v21 = React.useCallback(function()
+		return Vector2.new(v17:getValue(), v19:getValue()) * (p.integration.integration.windowAnchorPoint or Vector2.zero)
+	end, { v17, v19, p.integration })
+	local v22
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		v22 = { v13, v2.X.Offset }
+	else
+		v22 = { v2.X.Offset }
+	end
+
+	local v23
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		v23 = { v13, v2.Y.Offset }
+	else
+		v23 = { v2.Y.Offset }
+	end
 
 	React.useEffect(function()
-		if v15:getValue() == 0 then
-			v16((ReactOtter.instant(v2.X.Offset)))
+		if FFlagKeepSideSheetOpenBesideMenu and v13 or v17:getValue() == 0 then
+			v18((ReactOtter.instant(v2.X.Offset)))
 		else
-			v16(ReactOtter.spring(v2.X.Offset, v))
+			v18(ReactOtter.spring(v2.X.Offset, v))
 		end
-	end, { v2.X.Offset })
+	end, v22)
 
 	React.useEffect(function()
-		if v17:getValue() == 0 then
-			v18((ReactOtter.instant(v2.Y.Offset)))
+		if FFlagKeepSideSheetOpenBesideMenu and v13 or v19:getValue() == 0 then
+			v20((ReactOtter.instant(v2.Y.Offset)))
 		else
-			v18(ReactOtter.spring(v2.Y.Offset, v))
+			v20(ReactOtter.spring(v2.Y.Offset, v))
 		end
-	end, { v2.Y.Offset })
+	end, v23)
 
 	if FFlagTopBarSignalizeMenuOpen then
 		React.useEffect(function()
@@ -140,37 +217,59 @@ return function(p)
 		local current = ref.current
 		local absoluteSize = ref.current:FindFirstAncestorWhichIsA("ScreenGui").AbsoluteSize
 
-		if connection == nil then
-			local v20
+		if connection == nil or FFlagKeepSideSheetOpenBesideMenu and v13 then
+			if FFlagKeepSideSheetOpenBesideMenu and connection ~= nil then
+				if connection.current then
+					connection.current:Disconnect()
+					connection.current = nil
+				end
+
+				Service:gesture(p.integration.id, nil)
+			end
+
+			local v24
 
 			if FFlagTokenizeUnibarConstantsWithStyleProvider and p.position then
 				local uiScale = getUIScale(false)
-				local v21 = uiScale * p.position.X.Offset
-				local v22 = uiScale * p.position.Y.Offset
+				local v25 = uiScale * p.position.X.Offset
+				local v26 = uiScale * p.position.Y.Offset
 
-				v20 = UDim2.new(p.position.X.Scale, v21, p.position.Y.Scale, v22)
+				v24 = UDim2.new(p.position.X.Scale, v25, p.position.Y.Scale, v26)
 			else
-				v20 = p.position or UDim2.new()
+				v24 = p.position or UDim2.new()
 			end
 
 			if p.integration.integration.cachePosition then
-				local v21 = Service:windowPosition(p.integration.id) or UDim2.new()
-				local v22 = v21.X.Scale ~= 1 and 0 or absoluteSize.X
-				current.Position = UDim2.new(0, v22 + v21.X.Offset, 0, v21.Y.Offset)
+				local v25 = Service:windowPosition(p.integration.id) or UDim2.new()
+				local v26 = v25.X.Scale ~= 1 and 0 or absoluteSize.X
+				current.Position = UDim2.new(0, v26 + v25.X.Offset, 0, v25.Y.Offset)
 			else
-				local v21 = v20.X.Scale ~= 1 and 0 or absoluteSize.X
-				current.Position = UDim2.new(0, v21 + v20.X.Offset, 0, v20.Y.Offset)
+				local v25 = v24.X.Scale ~= 1 and 0 or absoluteSize.X
+				current.Position = UDim2.new(0, v25 + v24.X.Offset, 0, v24.Y.Offset)
+			end
+
+			local v25 = FFlagKeepSideSheetOpenBesideMenu
+				and v13
+				and InExperienceSideSheet.getBesideSideSheetWindowArea()
+
+			if v25 then
+				current.Position = UDim2.fromOffset(v25.position.X, v25.position.Y)
 			end
 		else
 			v3 = connection
+
+			if FFlagKeepSideSheetOpenBesideMenu and ref2 then
+				ref2.current = connection
+			end
+
 			v4(true)
 
 			if v3 then
-				v16((ReactOtter.instant(Constants.WINDOW_ICON_SIZE)))
 				v18((ReactOtter.instant(Constants.WINDOW_ICON_SIZE)))
+				v20((ReactOtter.instant(Constants.WINDOW_ICON_SIZE)))
 
-				task.defer(v16, ReactOtter.spring(v2.X.Offset, v))
-				task.defer(v18, ReactOtter.spring(v2.Y.Offset, v))
+				task.defer(v18, ReactOtter.spring(v2.X.Offset, v))
+				task.defer(v20, ReactOtter.spring(v2.Y.Offset, v))
 
 				local vector3 = Vector3.new(ref.current.AbsolutePosition.X, ref.current.AbsolutePosition.Y, 0)
 
@@ -183,49 +282,73 @@ return function(p)
 						return
 					end
 
-					local v20 = position - vector3
-					local v21 = {
-						X = math.clamp((v20 + vector3).X, 0, absoluteSize.X),
-						Y = math.clamp((v20 + vector3).Y, 0, absoluteSize.Y)
+					local v24 = position - vector3
+					local v25 = {
+						X = math.clamp((v24 + vector3).X, 0, absoluteSize.X),
+						Y = math.clamp((v24 + vector3).Y, 0, absoluteSize.Y)
 					}
 
-					current.Position = UDim2.fromOffset(v21.X, v21.Y)
+					current.Position = UDim2.fromOffset(v25.X, v25.Y)
 				end)
 			end
 		end
 	end, {})
 
-	local v20 = React.useCallback(function(udim: UDim2)
+	if FFlagKeepSideSheetOpenBesideMenu then
+		React.useEffect(function()
+			if v13 then
+				return Signals.createEffect(function(p2)
+					local besideSideSheetWindowArea = InExperienceSideSheet.getBesideSideSheetWindowArea(p2)
+
+					if besideSideSheetWindowArea and ref.current then
+						ref.current.Position = UDim2.fromOffset(
+							besideSideSheetWindowArea.position.X,
+							besideSideSheetWindowArea.position.Y
+						)
+					end
+				end)
+			end
+
+			return nil
+		end, { v13 })
+	end
+
+	local v24 = React.useCallback(function(udim: UDim2)
 		if p.integration.integration.cachePosition then
 			Service:updateWindowPosition(p.integration.id, udim)
 		end
 	end, { p.integration })
 
-	local v21 = React.useCallback(function()
+	local v25 = React.useCallback(function()
 		if not VRService.VREnabled then
 			flag = true
 			MouseIconOverrideService.push(named, Enum.OverrideMouseIconBehavior.ForceShow)
 		end
 	end)
 
-	local v22 = React.useCallback(function()
+	local v26 = React.useCallback(function()
 		if flag then
 			flag = false
 			MouseIconOverrideService.pop(named)
 		end
 	end)
 
-	local v23 = React.useCallback(function(_, p2)
+	local v27 = FFlagKeepSideSheetOpenBesideMenu and { v21, v13 } or { v21 }
+	local v28 = React.useCallback(function(_, p2)
+		if FFlagKeepSideSheetOpenBesideMenu and v13 then
+			return
+		end
+
 		assert(ref.current ~= nil)
 		assert(ref.current.Parent ~= nil)
 
 		local current = ref.current
 		local absoluteSize = ref.current:FindFirstAncestorWhichIsA("ScreenGui").AbsoluteSize
 
-		local v23 = v19()
+		local v28 = v21()
 
 		local position = p2.Position
-		local vector3 = Vector3.new(ref.current.AbsolutePosition.X + v23.X, ref.current.AbsolutePosition.Y + v23.Y, 0)
+		local vector3 = Vector3.new(ref.current.AbsolutePosition.X + v28.X, ref.current.AbsolutePosition.Y + v28.Y, 0)
 
 		if p2.UserInputType == Enum.UserInputType.MouseButton1 or p2.UserInputType == Enum.UserInputType.Touch then
 			ChromeAnalytics.default:onWindowTouchBegan(
@@ -239,81 +362,81 @@ return function(p)
 				v4(false)
 			end
 
-			if (defineFastFlag2 or not v3.current) and not v13:getValue() then
+			if (defineFastFlag2 or not v3.current) and not v15:getValue() then
 				local x = vector3.X
-				local v24
+				local v29
 
 				if defineFastFlag then
-					v24 = math.max(0, absoluteSize.X - (v15:getValue() - v23.X))
+					v29 = math.max(0, absoluteSize.X - (v17:getValue() - v28.X))
 				else
-					v24 = absoluteSize.X - (v15:getValue() - v23.X)
+					v29 = absoluteSize.X - (v17:getValue() - v28.X)
 				end
 
-				local v25 = { X = math.clamp(x, 0, v24), Y = 0 }
+				local v30 = { X = math.clamp(x, 0, v29), Y = 0 }
 
 				local y = vector3.Y
-				local v26
+				local v31
 
 				if defineFastFlag then
-					v26 = math.max(0, absoluteSize.Y - (v17:getValue() - v23.Y))
+					v31 = math.max(0, absoluteSize.Y - (v19:getValue() - v28.Y))
 				else
-					v26 = absoluteSize.Y - (v17:getValue() - v23.Y)
+					v31 = absoluteSize.Y - (v19:getValue() - v28.Y)
 				end
 
-				v25.Y = math.clamp(y, 0, v26)
+				v30.Y = math.clamp(y, 0, v31)
 
-				current.Position = UDim2.fromOffset(v25.X, v25.Y)
+				current.Position = UDim2.fromOffset(v30.X, v30.Y)
 				v3.current = UserInputService.InputChanged:Connect(function(input, _)
 					if shouldRejectMultiTouch(p2, input) then
 						return
 					end
 
 					local position2 = input.Position
-					local v27 = position2 - position
-					local v28
+					local v32 = position2 - position
+					local v37
 
 					if defineFastFlag2 then
-						v28 = v27.Magnitude
+						v37 = v32.Magnitude
 					else
-						v28 = v5 + v27.Magnitude
+						v37 = v5 + v32.Magnitude
 					end
 
-					v5 = v28
+					v5 = v37
 
 					if v5 > Constants.WINDOW_MIN_DRAG_DISTANCE then
 						v4(true)
 
-						local x2 = (v27 + vector3).X
-						local x3 = v23.X
-						local v29
+						local x2 = (v32 + vector3).X
+						local x3 = v28.X
+						local v39
 
 						if defineFastFlag then
-							v29 = math.max(v23.X, absoluteSize.X - (v15:getValue() - v23.X))
+							v39 = math.max(v28.X, absoluteSize.X - (v17:getValue() - v28.X))
 						else
-							v29 = absoluteSize.X - (v15:getValue() - v23.X)
+							v39 = absoluteSize.X - (v17:getValue() - v28.X)
 						end
 
-						local v30 = { X = math.clamp(x2, x3, v29), Y = 0 }
+						local v38 = { X = math.clamp(x2, x3, v39), Y = 0 }
 
-						local y2 = (v27 + vector3).Y
-						local y3 = v23.Y
-						local v31
+						local y2 = (v32 + vector3).Y
+						local y3 = v28.Y
+						local v40
 
 						if defineFastFlag then
-							v31 = math.max(v23.Y, absoluteSize.Y - (v17:getValue() - v23.Y))
+							v40 = math.max(v28.Y, absoluteSize.Y - (v19:getValue() - v28.Y))
 						else
-							v31 = absoluteSize.Y - (v17:getValue() - v23.Y)
+							v40 = absoluteSize.Y - (v19:getValue() - v28.Y)
 						end
 
-						v30.Y = math.clamp(y2, y3, v31)
+						v38.Y = math.clamp(y2, y3, v40)
 
-						current.Position = UDim2.fromOffset(v30.X, v30.Y)
+						current.Position = UDim2.fromOffset(v38.X, v38.Y)
 						ChromeAnalytics.default:onWindowDrag(p.integration.id, position2)
 					end
 				end)
 			end
 		end
-	end, { v19 })
+	end, v27)
 
 	local function fn(current): boolean
 		local parent = current.Parent
@@ -321,17 +444,18 @@ return function(p)
 		local offset = current.Position.X.Offset
 		local offset2 = current.Position.Y.Offset
 
-		local v24 = v19()
+		local v29 = v21()
 
 		local absoluteSize = parent.AbsoluteSize
 
-		return offset < v24.X
-			or absoluteSize.X - (v15:getValue() - v24.X) < offset
-			or offset2 < v24.Y
-			or absoluteSize.Y - (v17:getValue() - v24.Y) < offset2
+		return offset < v29.X
+			or absoluteSize.X - (v17:getValue() - v29.X) < offset
+			or offset2 < v29.Y
+			or absoluteSize.Y - (v19:getValue() - v29.Y) < offset2
 	end
 
-	local v24 = React.useCallback(function(flag2: boolean?)
+	local v29 = FFlagKeepSideSheetOpenBesideMenu and { v21, v13, p.integration, v2 } or { v21 }
+	local v30 = React.useCallback(function(flag2: boolean?)
 		if ref == nil or ref.current == nil then
 			return
 		end
@@ -341,58 +465,69 @@ return function(p)
 
 		local current = ref.current
 
-		local offset = current.Position.X.Offset
-		local offset2 = current.Position.Y.Offset
+		if FFlagKeepSideSheetOpenBesideMenu and v13 then
+			local besideSideSheetWindowArea = InExperienceSideSheet.getBesideSideSheetWindowArea()
 
-		if v6 and v6.PlaybackState == Enum.PlaybackState.Playing then
-			v6:Cancel()
+			if besideSideSheetWindowArea then
+				current.Position = UDim2.fromOffset(
+					besideSideSheetWindowArea.position.X,
+					besideSideSheetWindowArea.position.Y
+				)
+			end
+		else
+			local offset = current.Position.X.Offset
+			local offset2 = current.Position.Y.Offset
+
+			if v6 and v6.PlaybackState == Enum.PlaybackState.Playing then
+				v6:Cancel()
+			end
+
+			if not fn(current) then
+				v24(UDim2.new(0, offset, 0, offset2))
+
+				return
+			end
+
+			if current == nil then
+				return
+			end
+
+			local parent = ref.current.Parent
+
+			local v30 = v21()
+
+			local absoluteSize = parent.AbsoluteSize
+
+			local v31 = not (absoluteSize.X > v17:getValue()) and 0
+				or math.clamp(offset, v30.X, absoluteSize.X - (v17:getValue() - v30.X))
+
+			local v32 = not (absoluteSize.Y > v19:getValue()) and 0
+				or math.clamp(offset2, v30.Y, absoluteSize.Y - (v19:getValue() - v30.Y))
+
+			local udim = UDim2.new(0, v31, 0, v32)
+
+			v24(udim)
+
+			if flag2 then
+				current.Position = udim
+				return
+			end
+
+			v16(true)
+
+			v6 = TweenService:Create(current, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
+				Position = udim
+			})
+			assert(v6 ~= nil)
+			v6.Completed:Connect(function(_)
+				v16(false)
+				v6 = nil
+			end)
+			v6:Play()
 		end
+	end, v29)
 
-		if not fn(current) then
-			v20(UDim2.new(0, offset, 0, offset2))
-
-			return
-		end
-
-		if current == nil then
-			return
-		end
-
-		local parent = ref.current.Parent
-
-		local v24 = v19()
-
-		local absoluteSize = parent.AbsoluteSize
-
-		local v25 = not (absoluteSize.X > v15:getValue()) and 0
-			or math.clamp(offset, v24.X, absoluteSize.X - (v15:getValue() - v24.X))
-
-		local v26 = not (absoluteSize.Y > v17:getValue()) and 0
-			or math.clamp(offset2, v24.Y, absoluteSize.Y - (v17:getValue() - v24.Y))
-
-		local udim = UDim2.new(0, v25, 0, v26)
-
-		v20(udim)
-
-		if flag2 then
-			current.Position = udim
-			return
-		end
-
-		v14(true)
-
-		v6 = TweenService:Create(current, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
-			Position = udim
-		})
-		assert(v6 ~= nil)
-		v6.Completed:Connect(function(_)
-			v14(false)
-			v6 = nil
-		end)
-		v6:Play()
-	end, { v19 })
-
-	local v25 = React.useCallback(function(_, p2)
+	local v31 = React.useCallback(function(_, p2)
 		v5 = 0
 
 		if p2.UserInputType == Enum.UserInputType.MouseButton1 or p2.UserInputType == Enum.UserInputType.Touch then
@@ -404,47 +539,70 @@ return function(p)
 				)
 			end
 
-			if v3.current then
-				v3.current:Disconnect()
-				v3.current = nil
+			local v31 = v3
+
+			if FFlagKeepSideSheetOpenBesideMenu and ref2 and ref2.current then
+				v31 = ref2.current
+			end
+
+			if v31.current then
+				v31.current:Disconnect()
+				v31.current = nil
 				v4(false)
 				Service:gesture(p.integration.id, nil)
-				v24()
+				v30()
 			end
 		end
-	end, {})
+	end, FFlagKeepSideSheetOpenBesideMenu and { v30 } or {})
 
-	local v26 = defineFastInt
+	local v32 = defineFastInt
+
+	if FFlagKeepSideSheetOpenBesideMenu and v13 then
+		v32 = InExperienceSideSheet.Constants.WindowBesideSideSheetDisplayOrder
+	end
 
 	local styleSheet = useStyleSheet()
 
 	local createPortal = ReactRoblox.createPortal
 	local createElement = React.createElement
-	local v27 = {
-		["Name"] = nil,
-		Name = Constants.WINDOW_HOST_GUI_NAME .. ":" .. p.integration.id,
-		[React.Change.AbsoluteSize] = debounce(function()
-			v24()
-		end, 0.2)
-	}
+	local v38 = {}
+	v38.Name = Constants.WINDOW_HOST_GUI_NAME .. ":" .. p.integration.id
+	local ignoreGuiInset
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		ignoreGuiInset = v13
+	end
+
+	v38.IgnoreGuiInset = ignoreGuiInset
+	local enabled
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		enabled = not v14
+	end
+
+	v38.Enabled = enabled
+
+	v38[React.Change.AbsoluteSize] = debounce(function()
+		v30()
+	end, 0.2)
 	local displayOrder
 
 	if FFlagTopBarSignalizeMenuOpen and v11 then
 		displayOrder = v11:map(function(p2)
-			return if p2 then -1 else v26
+			return if p2 then -1 else v32
 		end)
 	else
-		displayOrder = v12 and -1 or v26
+		displayOrder = v12 and -1 or v32
 	end
 
-	v27.DisplayOrder = displayOrder
+	v38.DisplayOrder = displayOrder
 
-	v27.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	v38.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
 	local createElement2 = React.createElement
-	local v28 = {
-		Size = React.joinBindings({ v15, v17 }):map(function(list)
-			v24(true)
+	local v43 = {
+		Size = React.joinBindings({ v17, v19 }):map(function(list)
+			v30(true)
 			return UDim2.fromOffset(list[1], list[2])
 		end),
 		LayoutOrder = 1,
@@ -459,10 +617,10 @@ return function(p)
 		anchorPoint = p.integration.integration.windowAnchorPoint
 	end
 
-	v28.AnchorPoint = anchorPoint
+	v43.AnchorPoint = anchorPoint
 	return createPortal({
-		Name = createElement("ScreenGui", v27, {
-			WindowFrame = createElement2("Frame", v28, {
+		Name = createElement("ScreenGui", v38, {
+			WindowFrame = createElement2("Frame", v43, {
 				WindowWrapper = React.createElement(
 					"Frame",
 					{
@@ -482,11 +640,11 @@ return function(p)
 							ZIndex = 4,
 							Size = UDim2.fromScale(1, 1),
 							BackgroundTransparency = 1,
-							[React.Event.InputBegan] = v23,
-							[React.Event.InputEnded] = v25,
-							[React.Event.MouseEnter] = v21,
-							[React.Event.MouseLeave] = v22,
-							[React.Event.Destroying] = v22
+							[React.Event.InputBegan] = v28,
+							[React.Event.InputEnded] = v31,
+							[React.Event.MouseEnter] = v25,
+							[React.Event.MouseLeave] = v26,
+							[React.Event.Destroying] = v26
 						})
 					}
 				)

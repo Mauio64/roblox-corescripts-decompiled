@@ -20,12 +20,20 @@ local isPioneerLaunch = PioneerUtils.isPioneerLaunch
 local FFlagEnableSideSheetRobuxWidget = require(script.Parent.Flags.FFlagEnableSideSheetRobuxWidget)
 local defineFastFlag = game:DefineFastFlag("SideSheetCloseOtherWindows", false)
 
+local InExperienceSideSheet = require(CorePackages.Workspace.Packages.InExperienceSideSheet)
+local FFlagKeepSideSheetOpenBesideMenu = InExperienceSideSheet.Flags.FFlagKeepSideSheetOpenBesideMenu
+
 local CoreScriptsRoactCommon = require(CorePackages.Workspace.Packages.CoreScriptsRoactCommon)
 local FFlagAddTraversalHistory = CoreScriptsRoactCommon.Traversal.Flags.FFlagAddTraversalHistory
 
-if defineFastFlag then
+if defineFastFlag or FFlagKeepSideSheetOpenBesideMenu then
 	local closeShopAndAvatarSwitcherOnSideSheet = require(script.closeShopAndAvatarSwitcherOnSideSheet)
 	closeShopAndAvatarSwitcherOnSideSheet()
+end
+
+if FFlagKeepSideSheetOpenBesideMenu then
+	local registerCloseWindowBesideSideSheet = require(script.registerCloseWindowBesideSideSheet)
+	registerCloseWindowBesideSideSheet()
 end
 
 local Integrations = {

@@ -6,6 +6,7 @@ local EnumScreens = require(AppChat.EnumScreens)
 require(AppChat.types)
 local useAppPolicy = require(AppChat.Hooks.useAppPolicy)
 local useIsExternalNavigationAvailable = require(AppChat.Hooks.useIsExternalNavigationAvailable)
+local useDisplayOrderAboveFriendsChat = require(AppChat.App.useDisplayOrderAboveFriendsChat)
 local Conversation = require(AppChat.Models.Conversation)
 
 local Cryo = require(parent.Cryo)
@@ -36,6 +37,7 @@ local AppFocusRoot = FocusNavigationUtils.AppFocusRoot
 local FocusNavigationEventNameEnum = FocusNavigationUtils.FocusNavigationEventNameEnum
 
 local FFlagDisableBlockAndReport = SharedFlags.FFlagDisableBlockAndReport
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagAppChatMigrateFriendshipStatuses = require(AppChat.Flags.FFlagAppChatMigrateFriendshipStatuses)
 
 local memo = React.memo
@@ -138,6 +140,14 @@ function ParticipantDialogContainer(p)
 	local v10 = useTrustedFriendAction(joined.participantId)
 	local action = v10.action
 	local refetch = v10.refetch
+	local v11
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		v11 = useDisplayOrderAboveFriendsChat()
+	else
+		v11 = nil
+	end
+
 	local showTrustedFriendButton = v9 and action ~= nil
 	local isTrustedFriendButtonDisabled
 
@@ -150,15 +160,15 @@ function ParticipantDialogContainer(p)
 	local actionText = v10.actionText
 
 	local customEventHandlers = React.useMemo(function()
-		local v11 = {}
-		v11[FocusNavigationEventNameEnum.NavigateBack] = {
+		local v12 = {}
+		v12[FocusNavigationEventNameEnum.NavigateBack] = {
 			handler = InputHandlers.onRelease(function(object)
 				joined.onDismiss()
 				object:cancel()
 			end)
 		}
 
-		return v11
+		return v12
 	end, { joined.onDismiss })
 
 	local openRemoveUserDialog = React.useCallback(function(participantId, conversationId)
@@ -171,9 +181,9 @@ function ParticipantDialogContainer(p)
 	end, { joined.onDismiss, navigateToDialog })
 
 	local openViewProfile = React.useCallback(function(p2)
-		local v11 = v4.getScreenProps("navigateToLuaAppPages", {})[EnumScreens.ViewUserProfile]
+		local v12 = v4.getScreenProps("navigateToLuaAppPages", {})[EnumScreens.ViewUserProfile]
 
-		if not v11 then
+		if not v12 then
 			Logger:warning("UserProfile page was not set in navigateToLuaAppPages screenProps")
 
 			return
@@ -186,7 +196,7 @@ function ParticipantDialogContainer(p)
 		end
 
 		joined.onDismiss()
-		v11(p2, {})
+		v12(p2, {})
 	end, { v4, joined.analytics, joined.onDismiss })
 
 	local openTrustedFriend = React.useCallback(function()
@@ -198,10 +208,10 @@ function ParticipantDialogContainer(p)
 			joined.onDismiss()
 			v5(NetworkingFriends.RemoveTC.API(joined.participantId)):andThen(function()
 				refetch()
-				NotificationModalsManager.SetUIBloxToast({
-					sequenceNumber = DateTime.now().UnixTimestamp,
-					toastTitle = v10.toastText
-				})
+				NotificationModalsManager.SetUIBloxToast(
+					{ sequenceNumber = DateTime.now().UnixTimestamp, toastTitle = v10.toastText },
+					v11
+				)
 			end):catch(function(p2)
 				Logger:warning(
 					"Error removing trusted connection for userId {}: {}",
@@ -214,21 +224,21 @@ function ParticipantDialogContainer(p)
 			joined.onDismiss()
 
 			if action.actionType == "AddIncomingTrustedConnection" then
-				local v11 = { userId = joined.participantId, onRequestAccepted = refetch }
+				local v12 = { userId = joined.participantId, onRequestAccepted = refetch }
 
-				v4.navigate(EnumScreens.TrustedConnectionsUpsell, v11)
+				v4.navigate(EnumScreens.TrustedConnectionsUpsell, v12)
 			else
-				local v11 = {
+				local v12 = {
 					userId = joined.participantId,
 					source = Sources.ChatDetails,
 					modalVariantOverride = modalVariantOverride,
 					onRequestSent = refetch
 				}
 
-				v4.navigate(EnumScreens.TrustedConnectionsUpsell, v11)
+				v4.navigate(EnumScreens.TrustedConnectionsUpsell, v12)
 			end
 		end
-	end, { action, v10, joined.participantId, joined.onDismiss, v5, refetch, v4 })
+	end, { action, v10, joined.participantId, joined.onDismiss, v5, refetch, v4, v11 })
 
 	local openChat = React.useCallback(function(p2)
 		Logger:info("User activated openChat | userId: {}", p2)
@@ -305,7 +315,7 @@ function ParticipantDialogContainer(p)
 	end
 
 	local createElement = React.createElement
-	local v11 = {
+	local v12 = {
 		customEventHandlers = customEventHandlers,
 		isAutoFocusRoot = true,
 		isFocusable = true,
@@ -315,7 +325,7 @@ function ParticipantDialogContainer(p)
 	}
 
 	local createElement2 = React.createElement
-	local v12 = {
+	local v13 = {
 		conversationId = joined.conversationId,
 		participantId = joined.participantId,
 		onDismiss = joined.onDismiss,
@@ -330,8 +340,8 @@ function ParticipantDialogContainer(p)
 		openBlockingModal = joined.openBlockingModal
 	end
 
-	v12.openBlockingModal = openBlockingModal
-	return createElement(AppFocusRoot, v11, { createElement2(PlayerContextualMenuWrapper, v12) })
+	v13.openBlockingModal = openBlockingModal
+	return createElement(AppFocusRoot, v12, { createElement2(PlayerContextualMenuWrapper, v13) })
 end
 
 ParticipantDialogContainer = connectAnalytics(function(analytics)

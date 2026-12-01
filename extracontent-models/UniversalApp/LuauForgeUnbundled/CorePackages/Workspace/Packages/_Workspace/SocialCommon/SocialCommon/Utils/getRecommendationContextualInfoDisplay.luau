@@ -1,6 +1,7 @@
 local getMutualFriendsText = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/SocialCommon/Utils/getMutualFriendsText")
 local RecommendationContextType = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/SocialCommon/Enums/RecommendationContextType")
 local FFlagShowClassmatesOnPYMK = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/SharedFlags/FFlagShowClassmatesOnPYMK")
+local fFlagProfilePlatformSeededPymk = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/SharedFlags").FFlagProfilePlatformSeededPymk
 
 local images = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/UIBlox").App.ImageSet.Images
 
@@ -15,7 +16,10 @@ return function(p2)
 
 	local iconsstatusplayerfriend = nil
 
-	if v5 == RecommendationContextType.Contacts.rawValue() then
+	if fFlagProfilePlatformSeededPymk and v5 == RecommendationContextType.FriendOfSeed.rawValue() then
+		v6 = p2.localized.friendOfSeed
+		iconsstatusplayerfriend = images["icons/status/player/friend"]
+	elseif v5 == RecommendationContextType.Contacts.rawValue() then
 		v6 = p2.localized.contacts
 	elseif v5 == RecommendationContextType.MutualFriends.rawValue() and mutualFriendsCount > 0 then
 		v6 = getMutualFriendsText({

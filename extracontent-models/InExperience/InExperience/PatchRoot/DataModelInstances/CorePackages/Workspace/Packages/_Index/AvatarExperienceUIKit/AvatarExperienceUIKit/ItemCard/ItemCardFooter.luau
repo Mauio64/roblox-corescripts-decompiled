@@ -10,6 +10,9 @@ local ItemCardTitle = require(script.Parent.ItemCardTitle)
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXAddTextXAlignmentProp = AvatarExperienceFlags.FFlagAXAddTextXAlignmentProp
 local AvatarExperienceFlags2 = require(parent.AvatarExperienceFlags)
+local FFlagAXItemCardComponentsMemo = AvatarExperienceFlags2.FFlagAXItemCardComponentsMemo
+local AvatarExperienceFlags3 = require(parent.AvatarExperienceFlags)
+local FFlagAXItemCardTitleMaxLines = AvatarExperienceFlags3.FFlagAXItemCardTitleMaxLines
 
 local function ItemCardFooter(props)
 	local v = useTokens()
@@ -62,9 +65,17 @@ local function ItemCardFooter(props)
 			local v6 = {
 				title = props.title,
 				titleTextSize = props.titleTextSize,
+				maxLines = 0,
 				LayoutOrder = 1,
 				TextXAlignment = 0
 			}
+			local maxLines
+
+			if FFlagAXItemCardTitleMaxLines then
+				maxLines = props.titleMaxLines
+			end
+
+			v6.maxLines = maxLines
 			local textXAlignment
 
 			if FFlagAXAddTextXAlignmentProp then
@@ -114,7 +125,7 @@ local function ItemCardFooter(props)
 	return createElement("Frame", v2, v3)
 end
 
-if AvatarExperienceFlags2.FFlagAXItemCardComponentsMemo then
+if FFlagAXItemCardComponentsMemo then
 	return (React.memo(ItemCardFooter))
 end
 

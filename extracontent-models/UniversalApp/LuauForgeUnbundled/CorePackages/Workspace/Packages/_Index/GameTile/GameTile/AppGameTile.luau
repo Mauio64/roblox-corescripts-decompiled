@@ -104,7 +104,6 @@ local fIntLuaAppGameTileVideoDwellTimeInSec = require("@game/CorePackages/Worksp
 local fIntLuaAppGameTileVideoVisiblePercent = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FIntLuaAppGameTileVideoVisiblePercent
 local fFlagLuaAppTileVideoCandidateOnly = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppTileVideoCandidateOnly
 local fFlagLuaAppOneByTwoHoverIdleAutoplay = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppOneByTwoHoverIdleAutoplay
-local defineFastFlag = game:DefineFastFlag("LuaAppKeepTileBadgesDuringVideo", false)
 local fFlagLuaAppVideoTileDisableActivation = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppVideoTileDisableActivation
 local fFlagLuaAppFixHiddenTileVideoCleanup = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppFixHiddenTileVideoCleanup
 
@@ -1063,17 +1062,13 @@ function extended:renderContent(reducedMotion, p2, p3)
 		v26 = createElement(GameTileVideoThumbnail, v28)
 	end
 
-	if defineFastFlag or not self.props.isVideoPlaying then
-		if self.props.tileBadges then
-			v25 = Roact.createFragment({
-				SocialFeaturePill = v25,
-				Badge = React.createElement(GameTileThumbnailBadges, {
-					tileBadgesByPosition = self.props.tileBadges
-				})
+	if self.props.tileBadges then
+		v25 = Roact.createFragment({
+			SocialFeaturePill = v25,
+			Badge = React.createElement(GameTileThumbnailBadges, {
+				tileBadgesByPosition = self.props.tileBadges
 			})
-		end
-	else
-		v25 = nil
+		})
 	end
 
 	if fFlagLuaAppContinueSortInstantPlay and v23.isTreatment1 and not self.props.isHidden then

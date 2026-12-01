@@ -11,6 +11,7 @@ local UnifiedEventPageStore = require("@game/CorePackages/Workspace/Packages/_Wo
 local UnifiedEventCounterAggregator = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/Lib/UnifiedEventCounterAggregator")
 local AXUnifiedEventFilter = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/AXUnifiedEventFilter")
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/Generated/UnifiedEventTypes")
+local checkUnifiedEventFields = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/checkUnifiedEventFields")
 
 local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceFlags")
 local fFlagAXSendUnifiedEventLogWithInstance = AvatarExperienceFlags.FFlagAXSendUnifiedEventLogWithInstance
@@ -78,10 +79,17 @@ return function(p2, instance, p3)
 	end
 
 	if fFlagAXUnifiedEventCounters then
-		local v6 = if p3 == nil or p3.filterPassed == nil then AXUnifiedEventFilter.filter(p2, {
-			skipReporting = true
-		}) else p3.filterPassed
-		UnifiedEventCounterAggregator.record(p2, v6)
+		local v6
+
+		if p3 == nil or p3.filterPassed == nil then
+			v6 = AXUnifiedEventFilter.filter(p2, { skipReporting = true })
+		else
+			v6 = p3.filterPassed
+		end
+
+		local v7 = if fFlagAXUnifiedEventStrictPayloads and (p3 == nil or not p3.skipConformanceCheck) then checkUnifiedEventFields(p2) else nil
+
+		UnifiedEventCounterAggregator.record(p2, v6, v7)
 	end
 
 	AnalyticsService.EventStream:sendTelemetryEvent(UnifiedEventLogConstants.EVENT_NAME, UnifiedEventLogConstants.EVENT_NAME, p2)

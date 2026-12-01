@@ -1,0 +1,1 @@
+return game:DefineFastFlag("BustAvatarCacheAfterSubscriptionPurchase2", false)

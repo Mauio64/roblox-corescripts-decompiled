@@ -25,6 +25,7 @@ local ChatLandingTelemetryLayer = require(AppChat.Telemetry.Layers.ChatLandingTe
 local ChatLandingTelemetryEvents = require(AppChat.Components.ChatLanding.ChatLandingTelemetryEvents)
 local StreamNotifications = require(parent.StreamNotifications)
 local StreamNotificationsBellIcon = StreamNotifications.StreamNotificationsBellIcon
+local useDisplayOrderAboveFriendsChat = require(AppChat.App.useDisplayOrderAboveFriendsChat)
 
 local IconButton = UIBlox.App.Button.IconButton
 local Images = UIBlox.App.ImageSet.Images
@@ -32,6 +33,7 @@ local DomLocators = require(AppChat.Utils.DomLocators)
 
 local SharedFlags = require(parent.SharedFlags)
 local GetFFlagIsSquadEnabled = SharedFlags.GetFFlagIsSquadEnabled
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagAppChatFoundationSearchInput = require(AppChat.Flags.FFlagAppChatFoundationSearchInput)
 local FFlagAppChatWideAlwaysVisibleSearchBox = require(AppChat.Flags.FFlagAppChatWideAlwaysVisibleSearchBox)
 local FFlagEnableHeaderBarButtonsUpdate = SharedFlags.FFlagEnableHeaderBarButtonsUpdate
@@ -104,6 +106,13 @@ local function ChatLandingTopBar(p)
 
 	local v2 = useChatLandingVisibility()
 	local v3 = useTelemetry(ChatLandingTelemetryLayer.Context)
+	local displayOrder
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		displayOrder = useDisplayOrderAboveFriendsChat()
+	else
+		displayOrder = nil
+	end
 
 	local shouldRenderCenter = v.shouldRenderCenter
 	local rightHidden = v.rightHidden
@@ -238,7 +247,8 @@ local function ChatLandingTopBar(p)
 					layoutOrder = 3,
 					entryPoint = 0,
 					onActivated = 0,
-					testId = 0
+					testId = 0,
+					displayOrder = 0
 				}
 				local entryPoint
 
@@ -261,6 +271,8 @@ local function ChatLandingTopBar(p)
 				end
 
 				v7.testId = testId
+
+				v7.displayOrder = displayOrder
 				notifications = createElement2(StreamNotificationsBellIcon, v7)
 			end
 
@@ -358,7 +370,8 @@ local function ChatLandingTopBar(p)
 						notificationCount = notificationCount,
 						compactWidth = not screenProps2,
 						entryPoint = 0,
-						onActivated = 0
+						onActivated = 0,
+						displayOrder = 0
 					}
 					local entryPoint
 
@@ -374,6 +387,8 @@ local function ChatLandingTopBar(p)
 					end
 
 					v8.onActivated = onActivated3
+
+					v8.displayOrder = displayOrder
 					notifications = createElement2(view, v7, {
 						BellIcon = createElement3(StreamNotificationsBellIcon, v8)
 					})
@@ -384,7 +399,8 @@ local function ChatLandingTopBar(p)
 						compactWidth = not screenProps2,
 						layoutOrder = 3,
 						entryPoint = 0,
-						onActivated = 0
+						onActivated = 0,
+						displayOrder = 0
 					}
 					local entryPoint
 
@@ -400,6 +416,7 @@ local function ChatLandingTopBar(p)
 					end
 
 					v7.onActivated = onActivated3
+					v7.displayOrder = displayOrder
 					notifications = createElement2(StreamNotificationsBellIcon, v7)
 				end
 			end
@@ -441,7 +458,8 @@ local function ChatLandingTopBar(p)
 		topBarShowNotifications,
 		v6,
 		topBarShowSnoozeNotifications,
-		screenProps2
+		screenProps2,
+		displayOrder
 	})
 
 	local hideTitle = FlyoutSidePanelIXP.isFlyoutSidePanelEnabled() and not screenProps

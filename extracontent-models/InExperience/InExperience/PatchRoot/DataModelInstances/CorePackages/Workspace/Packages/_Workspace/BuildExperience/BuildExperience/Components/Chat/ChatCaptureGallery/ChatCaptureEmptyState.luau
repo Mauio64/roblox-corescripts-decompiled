@@ -1,9 +1,11 @@
-local parent = script:FindFirstAncestor("BuildExperience").Parent
+local BuildExperience = script:FindFirstAncestor("BuildExperience")
+local parent = BuildExperience.Parent
 
 local Foundation = require(parent.Foundation)
 local React = require(parent.React)
 
 local ChatCaptureToolbarIllustration = require(script.Parent.ChatCaptureToolbarIllustration)
+local FFlagBuildExperienceChatCaptureStepRichText = require(BuildExperience.Flags.FFlagBuildExperienceChatCaptureStepRichText)
 
 local Text = Foundation.Text
 local View = Foundation.View
@@ -32,6 +34,7 @@ local function renderStep(k: number, howToStep: string)
 			),
 			Text = React.createElement(Text, {
 				LayoutOrder = 2,
+				RichText = FFlagBuildExperienceChatCaptureStepRichText and true or nil,
 				Text = howToStep,
 				tag = "fill auto-y text-body-medium text-wrap text-align-x-left content-default"
 			})

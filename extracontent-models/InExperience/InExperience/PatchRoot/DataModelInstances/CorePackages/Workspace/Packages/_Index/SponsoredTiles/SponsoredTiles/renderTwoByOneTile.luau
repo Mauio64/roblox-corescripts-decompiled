@@ -6,12 +6,17 @@ local GameCollectionItemTypes = DiscoveryTypes.GameCollectionItemTypes
 
 local React = require(parent.React)
 local GameTile = require(parent.GameTile)
-local TwoByOneGameTile = require(SponsoredTiles.TwoByOneGameTile)
+local TwoByOneTile = require(SponsoredTiles.TwoByOneTile)
 local getTileBadgeByPositionConfigFromEntry = GameTile.getTileBadgeByPositionConfigFromEntry
 local resolveWideAssetId = GameTile.resolveWideAssetId
 require(parent.VideoUtils)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppEnableReportExperience = SharedFlags.FFlagLuaAppEnableReportExperience
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagLuaAppSponsoredTileFootnoteText = SharedFlags2.FFlagLuaAppSponsoredTileFootnoteText
+
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagLuaAppEnableFlexibleFeatureTileVariants = SharedFlags3.FFlagLuaAppEnableFlexibleFeatureTileVariants
 
 local memo = React.memo(function(props)
 	local zIndex = -((props.maxItemIndex or 0) + 1)
@@ -35,13 +40,35 @@ local memo = React.memo(function(props)
 	v.zIndex = zIndex
 	v.universeId = props.item.universeId
 	v.placeId = props.item.placeId
+	local contentType
+
+	if FFlagLuaAppEnableFlexibleFeatureTileVariants then
+		contentType = props.item.contentType
+	end
+
+	v.contentType = contentType
+	local clickoutUrl
+
+	if FFlagLuaAppEnableFlexibleFeatureTileVariants then
+		clickoutUrl = props.item.clickoutUrl
+	end
+
+	v.clickoutUrl = clickoutUrl
 	v.topicId = props.topicId
 	v.logoImageAssetId = props.item.logoAssetId
 	v.logoAspectRatio = props.item.logoAspectRatio
 	v.headline = props.item.headline
 	v.subtitle = props.item.subtitle
 	v.ctaText = props.item.ctaText
+
 	v.tileVariant = props.item.tileVariant
+	local footnoteText
+
+	if FFlagLuaAppSponsoredTileFootnoteText then
+		footnoteText = props.item.footnoteText
+	end
+
+	v.footnoteText = footnoteText
 	v.badgeOverride = tileBadgeByPositionConfigFromEntry
 	v.payerName = props.item.payerName
 	v.adId = props.item.adId
@@ -74,7 +101,7 @@ local memo = React.memo(function(props)
 	v.ageRatingLabel = props.item.ageRecommendationDisplayName
 	v.videoPlaybackContext = props.videoPlaybackContext
 	v.SelectionOrder = props.SelectionOrder
-	return createElement(TwoByOneGameTile, v)
+	return createElement(TwoByOneTile, v)
 end)
 
 return function(p)

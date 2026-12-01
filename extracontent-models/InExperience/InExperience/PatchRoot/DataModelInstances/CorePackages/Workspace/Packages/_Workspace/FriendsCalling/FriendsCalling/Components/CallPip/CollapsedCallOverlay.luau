@@ -6,7 +6,10 @@ local React = require(parent.React)
 
 require(FriendsCalling.Components.CallParticipant.CallParticipantCard)
 local ParticipantAvatar = require(FriendsCalling.Components.CallParticipant.ParticipantAvatar)
+require(FriendsCalling.Stores.GetFriendsCallingStore)
+local passInputThrough = require(FriendsCalling.Utils.passInputThrough)
 
+local FriendsCallingParticipantStatus = Enum.FriendsCallingParticipantStatus
 local AvatarSize = Foundation.Enums.AvatarSize
 local IconName = Foundation.Enums.IconName
 local IconButton = Foundation.IconButton
@@ -15,68 +18,100 @@ local Text = Foundation.Text
 local View = Foundation.View
 
 local function CollapsedCallOverlay(props)
-	local createElement = React.createElement
+	local participant = props.participant
+	local v
 
-	local createElement2 = React.createElement
-	local v = {
-		LayoutOrder = 1,
+	if participant == nil then
+		v = props.isRinging
+	else
+		v = participant.showStatusAnimation
+	end
+
+	local selfParticipant = props.selfParticipant
+	local v2
+
+	if selfParticipant == nil then
+		v2 = false
+	else
+		v2 = selfParticipant.status == FriendsCallingParticipantStatus.Muted
+	end
+
+	local v3 = props.callVolume == 0
+	local createElement = React.createElement
+	local v4 = {
 		ref = props.onDragInputTarget,
-		Size = UDim2.fromOffset(70, 70),
+		tag = "col align-x-center align-y-center gap-small size-full padding-medium stroke-standard stroke-default radius-large clip bg-surface-200",
 		testId = "friends-calling-pip-drag-target"
 	}
+
+	local createElement2 = React.createElement
+	local v6 = { LayoutOrder = 1, ref = passInputThrough, Size = UDim2.fromOffset(70, 70) }
 	local content
 
-	if props.participant.showStatusAnimation then
+	if v then
 		content = React.createElement(Text, {
-			Text = props.participant.statusText or "",
+			Text = participant == nil and "Ringing" or participant.statusText or "",
 			tag = "auto-xy text-body-medium text-align-x-center content-default",
 			testId = "friends-calling-pip-ringing"
 		})
-	elseif props.participant.userId ~= 0 then
+	elseif participant ~= nil then
 		content = React.createElement(ParticipantAvatar, {
 			avatarSize = AvatarSize.XLarge,
-			isDimmed = props.participant.isDimmed,
-			isSpeaking = props.participant.isSpeaking,
+			isDimmed = participant.isDimmed,
+			isSpeaking = participant.isSpeaking,
 			ringSize = 70,
-			userId = props.participant.userId
+			userId = participant.userId
 		})
 	end
 
-	local v2 = {
-		Avatar = createElement2(View, v, { Content = content }),
+	local v5 = {
+		Avatar = createElement2(View, v6, { Content = content }),
 		Actions = 0
 	}
 	local actions
 
-	if not props.participant.showStatusAnimation then
+	if not v then
 		local createElement3 = React.createElement
-
-		local v3 = {
-			Headphones = React.createElement(IconButton, {
-				LayoutOrder = 1,
-				icon = IconName.Headphones,
-				isCircular = true,
-				onActivated = props.onToggleConversationAudio,
-				size = InputSize.Medium,
-				testId = "friends-calling-pip-headphones"
-			}),
-			Microphone = 0
-		}
 
 		local createElement4 = React.createElement
 		local icon
 
-		if props.isMicrophoneMuted then
-			icon = IconName.MicrophoneSlash
+		if v3 then
+			icon = IconName.SpeakerSlash
 		else
-			icon = IconName.Microphone
+			icon = IconName.Speaker
 		end
 
-		v3.Microphone = createElement4(IconButton, {
+		local children = {
+			Speaker = createElement4(IconButton, {
+				LayoutOrder = 1,
+				icon = icon,
+				isCircular = true,
+				onActivated = function()
+					props.onToggleConversationAudio(not v3)
+				end,
+				size = InputSize.Medium,
+				testId = "friends-calling-pip-speaker"
+			}),
+			Microphone = 0
+		}
+
+		local createElement5 = React.createElement
+		local icon2
+
+		if v2 then
+			icon2 = IconName.MicrophoneSlash
+		else
+			icon2 = IconName.Microphone
+		end
+
+		children.Microphone = createElement5(IconButton, {
 			LayoutOrder = 2,
-			icon = icon,
+			icon = icon2,
 			isCircular = true,
-			onActivated = props.onToggleMicrophone,
+			onActivated = function()
+				props.onToggleMicrophone(not v2)
+			end,
 			size = InputSize.Medium,
 			testId = "friends-calling-pip-microphone"
 		})
@@ -86,18 +121,12 @@ local function CollapsedCallOverlay(props)
 				LayoutOrder = 2,
 				tag = "row align-x-center align-y-center gap-xsmall auto-xy padding-xsmall radius-circle bg-over-media-300"
 			},
-			v3
+			children
 		)
 	end
 
-	v2.Actions = actions
-	return createElement(
-		View,
-		{
-			tag = "col align-x-center align-y-center gap-small size-full padding-medium stroke-standard stroke-default radius-large clip bg-surface-200"
-		},
-		v2
-	)
+	v5.Actions = actions
+	return createElement(View, v4, v5)
 end
 
 return CollapsedCallOverlay

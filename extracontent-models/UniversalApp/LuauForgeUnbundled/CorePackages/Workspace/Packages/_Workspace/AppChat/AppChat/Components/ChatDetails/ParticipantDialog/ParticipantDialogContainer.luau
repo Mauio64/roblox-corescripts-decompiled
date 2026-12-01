@@ -1,8 +1,9 @@
 local BackHandlerContext = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Contexts/BackHandlerContext")
 local EnumScreens = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/EnumScreens")
 require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/types")
-local module3 = require("@luauforge/bundled/fNh")
+local useAppPolicy = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useAppPolicy")
 local useIsExternalNavigationAvailable = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useIsExternalNavigationAvailable")
+local useDisplayOrderAboveFriendsChat = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/App/useDisplayOrderAboveFriendsChat")
 local Conversation = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Models/Conversation")
 
 local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/Cryo")
@@ -28,6 +29,7 @@ local appFocusRoot = FocusNavigationUtils.AppFocusRoot
 local focusNavigationEventNameEnum = FocusNavigationUtils.FocusNavigationEventNameEnum
 
 local fFlagDisableBlockAndReport = SharedFlags.FFlagDisableBlockAndReport
+local fFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagAppChatMigrateFriendshipStatuses = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatMigrateFriendshipStatuses")
 
 local memo = React.memo
@@ -64,7 +66,7 @@ local v6 = {
 	analytics = nil
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hDG_ParticipantDialogContainer(p2)
+function LUAUFORGE_MODULE_GLOBALS_hNY_ParticipantDialogContainer(p2)
 	local joined = Cryo.Dictionary.join(v6, p2)
 	local v7 = React.useContext(BackHandlerContext)
 	local ref = React.useRef(joined.onDismiss)
@@ -79,7 +81,7 @@ function LUAUFORGE_MODULE_GLOBALS_hDG_ParticipantDialogContainer(p2)
 	local v9 = useDispatch()
 	local navigateToDialog = joined.navigateToDialog or function() end
 
-	local v10 = module3(function(p3)
+	local v10 = useAppPolicy(function(p3)
 		return p3.getChatViewProfileOption()
 	end)
 
@@ -124,23 +126,25 @@ function LUAUFORGE_MODULE_GLOBALS_hDG_ParticipantDialogContainer(p2)
 	local v16 = useTrustedFriendAction(joined.participantId)
 	local action = v16.action
 	local refetch = v16.refetch
-	local v17 = v15 and action ~= nil
-	local v18 = not (action == nil) and action.isDisabled
+
+	local v17 = if fFlagKeepSideSheetOpenBesideMenu then useDisplayOrderAboveFriendsChat() else nil
+	local v18 = v15 and action ~= nil
+	local v19 = not (action == nil) and action.isDisabled
 	local actionText = v16.actionText
 
-	local v19 = React.useMemo(function()
-		local v20 = {}
-		v20[focusNavigationEventNameEnum.NavigateBack] = {
+	local v20 = React.useMemo(function()
+		local v21 = {}
+		v21[focusNavigationEventNameEnum.NavigateBack] = {
 			handler = InputHandlers.onRelease(function(object)
 				joined.onDismiss()
 				object:cancel()
 			end)
 		}
 
-		return v20
+		return v21
 	end, { joined.onDismiss })
 
-	local v20 = React.useCallback(function(p3, p4)
+	local v21 = React.useCallback(function(p3, p4)
 		Logger:info("User activated removeFromGroup | userId: {}, conversationId: {}", p3, p4)
 		joined.onDismiss()
 		navigateToDialog(GenericDialogType.RemoveUserDialog, {
@@ -149,10 +153,10 @@ function LUAUFORGE_MODULE_GLOBALS_hDG_ParticipantDialogContainer(p2)
 		})
 	end, { joined.onDismiss, navigateToDialog })
 
-	local v21 = React.useCallback(function(p3)
-		local v22 = v8.getScreenProps("navigateToLuaAppPages", {})[EnumScreens.ViewUserProfile]
+	local v22 = React.useCallback(function(p3)
+		local v23 = v8.getScreenProps("navigateToLuaAppPages", {})[EnumScreens.ViewUserProfile]
 
-		if not v22 then
+		if not v23 then
 			Logger:warning("UserProfile page was not set in navigateToLuaAppPages screenProps")
 
 			return
@@ -165,10 +169,10 @@ function LUAUFORGE_MODULE_GLOBALS_hDG_ParticipantDialogContainer(p2)
 		end
 
 		joined.onDismiss()
-		v22(p3, {})
+		v23(p3, {})
 	end, { v8, joined.analytics, joined.onDismiss })
 
-	local v22 = React.useCallback(function()
+	local v23 = React.useCallback(function()
 		if action == nil then
 			return
 		end
@@ -177,10 +181,13 @@ function LUAUFORGE_MODULE_GLOBALS_hDG_ParticipantDialogContainer(p2)
 			joined.onDismiss()
 			v9(NetworkingBlocking.RemoveTC.API(joined.participantId)):andThen(function()
 				refetch()
-				NotificationModalsManager.SetUIBloxToast({
-					sequenceNumber = DateTime.now().UnixTimestamp,
-					toastTitle = v16.toastText
-				})
+				NotificationModalsManager.SetUIBloxToast(
+					{
+						sequenceNumber = DateTime.now().UnixTimestamp,
+						toastTitle = v16.toastText
+					},
+					v17
+				)
 			end):catch(function(p3)
 				Logger:warning(
 					"Error removing trusted connection for userId {}: {}",
@@ -193,26 +200,26 @@ function LUAUFORGE_MODULE_GLOBALS_hDG_ParticipantDialogContainer(p2)
 			joined.onDismiss()
 
 			if action.actionType == "AddIncomingTrustedConnection" then
-				local v23 = {
+				local v24 = {
 					userId = joined.participantId,
 					onRequestAccepted = refetch
 				}
 
-				v8.navigate(EnumScreens.TrustedConnectionsUpsell, v23)
+				v8.navigate(EnumScreens.TrustedConnectionsUpsell, v24)
 			else
-				local v23 = {
+				local v24 = {
 					userId = joined.participantId,
 					source = sources.ChatDetails,
 					modalVariantOverride = modalVariantOverride,
 					onRequestSent = refetch
 				}
 
-				v8.navigate(EnumScreens.TrustedConnectionsUpsell, v23)
+				v8.navigate(EnumScreens.TrustedConnectionsUpsell, v24)
 			end
 		end
-	end, { action, v16, joined.participantId, joined.onDismiss, v9, refetch, v8 })
+	end, { action, v16, joined.participantId, joined.onDismiss, v9, refetch, v8, v17 })
 
-	local v23 = React.useCallback(function(p3)
+	local v24 = React.useCallback(function(p3)
 		Logger:info("User activated openChat | userId: {}", p3)
 		v9(enteredChatFromEntryPoint(chatEntryPointNames.ChatDetailsParticipantDialog))
 		joined.onDismiss()
@@ -220,16 +227,16 @@ function LUAUFORGE_MODULE_GLOBALS_hDG_ParticipantDialogContainer(p2)
 			v8.navigate(EnumScreens.ChatConversation, { conversationId = p4.id })
 		end):catch(function(p4)
 			Logger:warning("Error creating 1:1 conversation for userId {}: {}", p3, (tostring(p4)))
-			local v24 = if parseCreateConversationErrors(p4) == "participant_chat_disabled" then v14.chatUnavailableWithUser else v14.networkErrorText
+			local v25 = if parseCreateConversationErrors(p4) == "participant_chat_disabled" then v14.chatUnavailableWithUser else v14.networkErrorText
 			v8.navigate(EnumScreens.RoactChatToast, {
 				toastProps = {
-					toastContent = { toastTitle = v24 }
+					toastContent = { toastTitle = v25 }
 				}
 			})
 		end)
 	end, { v9, v8, joined.onDismiss, v14 })
 
-	local v24 = React.useCallback(function(p3, p4)
+	local v25 = React.useCallback(function(p3, p4)
 		joined.onDismiss()
 		v8.navigate(EnumScreens.AppChatReportAbuse, {
 			participantId = p3,
@@ -237,7 +244,7 @@ function LUAUFORGE_MODULE_GLOBALS_hDG_ParticipantDialogContainer(p2)
 		})
 	end, { v8, joined.onDismiss })
 
-	local v25 = React.useCallback(function(p3, p4)
+	local v26 = React.useCallback(function(p3, p4)
 		local function fn()
 			v8.pop()
 			v8.navigate(EnumScreens.AppChatReportAbuse, {
@@ -259,19 +266,19 @@ function LUAUFORGE_MODULE_GLOBALS_hDG_ParticipantDialogContainer(p2)
 	local joined2 = Cryo.Dictionary.join(joined, v14, {
 		showViewProfileButton = v10,
 		showChatButton = v11 and v12 and true or false,
-		showTrustedFriendButton = v17,
+		showTrustedFriendButton = v18,
 		trustedFriendText = actionText,
-		isTrustedFriendButtonDisabled = v18,
-		openViewProfile = v21,
-		openTrustedFriend = v22,
-		openChat = v23,
-		openReportUser = v24,
-		openRemoveUserDialog = v20
+		isTrustedFriendButtonDisabled = v19,
+		openViewProfile = v22,
+		openTrustedFriend = v23,
+		openChat = v24,
+		openReportUser = v25,
+		openRemoveUserDialog = v21
 	})
 
 	if v15 then
 		return React.createElement(focusNavigableSurfaceWrapper, {
-			customEventHandlers = v19,
+			customEventHandlers = v20,
 			isAutoFocusRoot = true,
 			isFocusable = true,
 			isIsolated = true,
@@ -280,8 +287,8 @@ function LUAUFORGE_MODULE_GLOBALS_hDG_ParticipantDialogContainer(p2)
 	end
 
 	local createElement = React.createElement
-	local v27 = {
-		customEventHandlers = v19,
+	local v28 = {
+		customEventHandlers = v20,
 		isAutoFocusRoot = true,
 		isFocusable = true,
 		isIsolated = true,
@@ -290,27 +297,27 @@ function LUAUFORGE_MODULE_GLOBALS_hDG_ParticipantDialogContainer(p2)
 	}
 
 	local createElement2 = React.createElement
-	local v30 = {
+	local v31 = {
 		conversationId = joined.conversationId,
 		participantId = joined.participantId,
 		onDismiss = joined.onDismiss,
-		openRemoveUserDialog = v20,
+		openRemoveUserDialog = v21,
 		removeFromGroupText = v14.removeFromGroupText,
-		openReportUser = v24,
+		openReportUser = v25,
 		showRemoveUserButton = joined.showRemoveUserButton,
 		openBlockingModal = 0
 	}
 
 	if joined.openBlockingModal then
-		v25 = joined.openBlockingModal
+		v26 = joined.openBlockingModal
 	end
 
-	v30.openBlockingModal = v25
-	return createElement(appFocusRoot, v27, { createElement2(PlayerContextualMenuWrapper, v30) })
+	v31.openBlockingModal = v26
+	return createElement(appFocusRoot, v28, { createElement2(PlayerContextualMenuWrapper, v31) })
 end
 
-LUAUFORGE_MODULE_GLOBALS_hDG_ParticipantDialogContainer = connectAnalytics(function(p2)
+LUAUFORGE_MODULE_GLOBALS_hNY_ParticipantDialogContainer = connectAnalytics(function(p2)
 	return { analytics = p2 }
-end)(LUAUFORGE_MODULE_GLOBALS_hDG_ParticipantDialogContainer)
+end)(LUAUFORGE_MODULE_GLOBALS_hNY_ParticipantDialogContainer)
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hDG_ParticipantDialogContainer)
+return memo(LUAUFORGE_MODULE_GLOBALS_hNY_ParticipantDialogContainer)

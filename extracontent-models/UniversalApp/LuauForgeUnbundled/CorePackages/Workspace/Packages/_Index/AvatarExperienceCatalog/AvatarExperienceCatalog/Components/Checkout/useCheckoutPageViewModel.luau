@@ -16,6 +16,7 @@ local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Av
 local robloxEventReceiver = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCatalog/RealtimeDelivery").RobloxEventReceiver
 
 require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/Components/Checkout/CheckoutPage")
+local getDeselectedItemPosition = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/Components/Checkout/getDeselectedItemPosition")
 
 local PurchaseItemsSuccessThunk = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/State/Thunks/PurchaseItemsSuccessThunk")
 local SaveAsAvatarThunk = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/State/Thunks/SaveAsAvatarThunk")
@@ -57,14 +58,13 @@ local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspac
 local localizationRoactContext = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCatalog/Localization").LocalizationRoactContext
 
 local AvatarExperienceAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCatalog/AvatarExperienceAnalytics")
-local sendUnifiedEventForDeferredAction = AvatarExperienceAnalytics.sendUnifiedEventForDeferredAction
+local sendPartialUnifiedEventForDeferredAction = AvatarExperienceAnalytics.sendPartialUnifiedEventForDeferredAction
 local getUnifiedLoggingSurface = AvatarExperienceAnalytics.Utils.getUnifiedLoggingSurface
 local getMarketplaceUnifiedAssetType = AvatarExperienceAnalytics.Utils.getMarketplaceUnifiedAssetType
 local getMarketplaceUnifiedBundleType = AvatarExperienceAnalytics.Utils.getMarketplaceUnifiedBundleType
 local sendUnifiedEventsForMultiItemShopping = AvatarExperienceAnalytics.sendUnifiedEventsForMultiItemShopping
 local getUnifiedEventsForMIS = AvatarExperienceAnalytics.Utils.getUnifiedEventsForMIS
 local unifiedEventLogEnums = AvatarExperienceAnalytics.UnifiedEventLogEnums
-local unifiedEventLogConstants = AvatarExperienceAnalytics.UnifiedEventLogConstants
 local unifiedSelectionListStore = AvatarExperienceAnalytics.Store.UnifiedSelectionListStore
 local cartIdService = AvatarExperienceAnalytics.Lib.CartIdService
 
@@ -489,40 +489,24 @@ local function useCheckoutPageViewModel(data)
 								v42 = unifiedEventLogEnums.MarketplaceUnifiedItemType.BUNDLE
 							end
 
-							local v43 = nil
-							local v44 = nil
-							local v45 = nil
-							local v46 = nil
-							local v47 = nil
-							local v48 = nil
+							local gridPositionRow, gridPositionColumn, elementSizeHeight, elementSizeWidth, v43, v44
 
 							if fFlagAXUnifiedEventStrictPayloads then
-								local ATTRIBUTE_PREFIX = unifiedEventLogConstants.ATTRIBUTE_PREFIX
-								local v49 = ATTRIBUTE_PREFIX .. unifiedEventLogConstants.FIELD_ITEM_ID
-								local v50 = ATTRIBUTE_PREFIX .. unifiedEventLogConstants.FIELD_ITEM_TYPE
+								local v45 = getDeselectedItemPosition(
+									unifiedSelectionListStore.getSelectionList(),
+									v41.itemId,
+									v42
+								)
 
-								for k2, v52 in unifiedSelectionListStore.getSelectionList() do
-									if
-										tostring(v52[v49]) == tostring(v41.itemId)
-										and tostring(v52[v50]) == tostring(v42)
-									then
-										v43 = v52[ATTRIBUTE_PREFIX .. unifiedEventLogConstants.FIELD_GRID_POSITION_ROW]
-
-										v44 = v52[ATTRIBUTE_PREFIX .. unifiedEventLogConstants.FIELD_GRID_POSITION_COLUMN]
-
-										v45 = v52[ATTRIBUTE_PREFIX .. unifiedEventLogConstants.FIELD_ELEMENT_SIZE_HEIGHT]
-
-										v46 = v52[ATTRIBUTE_PREFIX .. unifiedEventLogConstants.FIELD_ELEMENT_SIZE_WIDTH]
-
-										v47 = v52[ATTRIBUTE_PREFIX .. unifiedEventLogConstants.FIELD_SCREEN_SIZE_HEIGHT]
-
-										v48 = v52[ATTRIBUTE_PREFIX .. unifiedEventLogConstants.FIELD_SCREEN_SIZE_WIDTH]
-										break
-									end
-								end
+								gridPositionRow = v45.gridPositionRow
+								gridPositionColumn = v45.gridPositionColumn
+								elementSizeHeight = v45.elementSizeHeight
+								elementSizeWidth = v45.elementSizeWidth
+								v43 = v45.screenSizeHeight
+								v44 = v45.screenSizeWidth
 							end
 
-							local v49 = {
+							local v45 = {
 								action = unifiedEventLogEnums.MarketplaceUnifiedAction.ITEM_DESELECTED,
 								cartId = cartIdService.getCartId(),
 								itemId = v41.itemId,
@@ -545,68 +529,70 @@ local function useCheckoutPageViewModel(data)
 								end
 							end
 
-							v49.itemType = v42
-							local v50
+							v45.itemType = v42
+							local v46
 
 							if v41.itemType == "Asset" then
 								if fFlagAXUnifiedEventStrictPayloads then
-									v50 = getMarketplaceUnifiedAssetType(v41.itemSubType)
+									v46 = getMarketplaceUnifiedAssetType(v41.itemSubType)
 								else
-									v50 = v41.itemSubType
+									v46 = v41.itemSubType
 								end
 							end
 
-							v49.assetType = v50
-							local v51
+							v45.assetType = v46
+							local v47
 
 							if v41.itemType ~= "Asset" then
 								if fFlagAXUnifiedEventStrictPayloads then
-									v51 = getMarketplaceUnifiedBundleType(v41.itemSubType)
+									v47 = getMarketplaceUnifiedBundleType(v41.itemSubType)
 								else
-									v51 = v41.itemSubType
+									v47 = v41.itemSubType
 								end
 							end
 
-							v49.bundleType = v51
-							local v52 = if fFlagAXUnifiedEventStrictPayloads then v43 or k else nil
-							v49.gridPositionRow = v52
+							v45.bundleType = v47
+							local v48 = if fFlagAXUnifiedEventStrictPayloads then gridPositionRow or k else nil
+							v45.gridPositionRow = v48
 
-							v49.gridPositionColumn = fFlagAXUnifiedEventStrictPayloads and (v44 or 1) or nil
+							v45.gridPositionColumn = fFlagAXUnifiedEventStrictPayloads
+								and (gridPositionColumn or 1)
+								or nil
 
 							if not fFlagAXUnifiedEventStrictPayloads then
-								v45 = nil
+								elementSizeHeight = nil
 							end
 
-							v49.elementSizeHeight = v45
+							v45.elementSizeHeight = elementSizeHeight
 
 							if not fFlagAXUnifiedEventStrictPayloads then
-								v46 = nil
+								elementSizeWidth = nil
 							end
 
-							v49.elementSizeWidth = v46
+							v45.elementSizeWidth = elementSizeWidth
 
 							if fFlagAXUnifiedEventStrictPayloads then
-								if not v47 then
-									v47 = if v11 then math.round(v11.Y) else nil
+								if not v43 then
+									v43 = if v11 then math.round(v11.Y) else nil
 								end
 							else
-								v47 = nil
+								v43 = nil
 							end
 
-							v49.screenSizeHeight = v47
+							v45.screenSizeHeight = v43
 
 							if fFlagAXUnifiedEventStrictPayloads then
-								if not v48 then
-									v48 = if v11 then math.round(v11.X) else nil
+								if not v44 then
+									v44 = if v11 then math.round(v11.X) else nil
 								end
 							else
-								v48 = nil
+								v44 = nil
 							end
 
-							v49.screenSizeWidth = v48
+							v45.screenSizeWidth = v44
 
-							sendUnifiedEventForDeferredAction(
-								v49,
+							sendPartialUnifiedEventForDeferredAction(
+								v45,
 								fFlagAXUnifiedEventStrictPayloads and {
 									surface = getUnifiedLoggingSurface(v6)
 								} or nil

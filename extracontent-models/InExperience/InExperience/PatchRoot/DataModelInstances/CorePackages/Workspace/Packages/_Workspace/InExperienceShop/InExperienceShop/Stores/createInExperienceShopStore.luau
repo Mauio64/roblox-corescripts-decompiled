@@ -53,6 +53,7 @@ local FStringExperienceShopLayer1 = require(InExperienceShop.Flags.FStringExperi
 local FStringExperienceShopLayer2 = require(InExperienceShop.Flags.FStringExperienceShopLayer2)
 local FFlagRefetchRobuxWidgetAfterPurchase = require(InExperienceShop.Flags.FFlagRefetchRobuxWidgetAfterPurchase)
 local FFlagRefetchShopWidgetsAfterPassPurchase = require(InExperienceShop.Flags.FFlagRefetchShopWidgetsAfterPassPurchase)
+local FFlagRefetchTrialsAfterGamePassPurchase = require(InExperienceShop.Flags.FFlagRefetchTrialsAfterGamePassPurchase)
 local FFlagSkipPaymentSessionForPlainRobux = require(InExperienceShop.Flags.FFlagSkipPaymentSessionForPlainRobux)
 local FFlagEnablePartialDisplayInExperienceShop = require(InExperienceShop.Flags.FFlagEnablePartialDisplayInExperienceShop)
 require(InExperienceShop.Flags.FFlagPromoteRobuxInTopPicks)
@@ -300,6 +301,29 @@ local function createInExperienceShopStore()
 		end
 	end
 
+	local function reconcileTrials(data)
+		local v35 = signal9(false)
+		local clone = table.clone(data.available)
+		local clone2 = table.clone(data.active)
+
+		for k in signal10(false).active do
+			if not clone[k] then
+				continue
+			end
+
+			clone[k] = nil
+			clone2[k] = true
+		end
+
+		for k in clone2 do
+			if v35[k] then
+				clone2[k] = nil
+			end
+		end
+
+		return { available = clone, active = clone2, redeemed = data.redeemed }
+	end
+
 	hydrateGamePassTrialAvailabilities = function()
 		if not FFlagLuaAppEnableGamePassFreeTrials or (v17 or v16) then
 			return
@@ -316,6 +340,10 @@ local function createInExperienceShopStore()
 		end
 
 		v35(game.GameId):andThen(function(p)
+			if FFlagRefetchTrialsAfterGamePassPurchase then
+				p = reconcileTrials(p)
+			end
+
 			v11(p)
 			v17 = true
 
@@ -597,6 +625,11 @@ local function createInExperienceShopStore()
 						errorCode = parseGamePassTrialRedeemErrorCode(p2),
 						purchaseContext = purchaseContext
 					})
+				end
+
+				if FFlagRefetchTrialsAfterGamePassPurchase and not flag3 then
+					v17 = false
+					hydrateGamePassTrialAvailabilities()
 				end
 			end):finally(function()
 				setGamePassTrialRedemptionInFlight(gamePassId, false) -- inferred equivalent call
@@ -1234,6 +1267,12 @@ local function createInExperienceShopStore()
 				end
 
 				writeOwnership(p, flag3)
+
+				if FFlagRefetchTrialsAfterGamePassPurchase then
+					v11(reconcileTrials(signal10(false)))
+					v17 = false
+					hydrateGamePassTrialAvailabilities()
+				end
 
 				if FFlagRefetchShopWidgetsAfterPassPurchase then
 					markWidgetDataStale() -- inferred equivalent call

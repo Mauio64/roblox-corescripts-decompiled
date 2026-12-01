@@ -56,26 +56,18 @@ local ShopItemSelection = {}
 ShopItemSelection.findItemById = findItemById
 ShopItemSelection.findBonusItemById = findBonusItemById
 
-function ShopItemSelection.resolveItemForSelection(p, p2: string?, p3, flag: boolean)
+function ShopItemSelection.resolveItemForSelection(p, p2: string?, p3)
 	local itemById = findItemById(p, p2, p3)
 
-	if itemById ~= nil then
-		return itemById
-	end
-
-	if flag then
+	if itemById == nil then
 		return findBonusItemById(p, p2, p3)
 	end
 
-	return nil
+	return itemById
 end
 
-function ShopItemSelection.isRobuxBonusOnlySelection(p, p2: string?, p3, flag: boolean): boolean
-	if not flag or p2 == nil or p3 == nil then
-		return false
-	end
-
-	return findItemById(p, p2, p3) == nil and findBonusItemById(p, p2, p3) ~= nil
+function ShopItemSelection.isRobuxBonusOnlySelection(p, p2: string?, p3): boolean
+	return p2 ~= nil and p3 ~= nil and findItemById(p, p2, p3) == nil and findBonusItemById(p, p2, p3) ~= nil
 end
 
 return ShopItemSelection

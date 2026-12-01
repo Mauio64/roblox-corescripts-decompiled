@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/hQV"))
+return (require("@game/CorePackages/Workspace/Packages/_Index/FriendsRodux/FriendsRodux"))

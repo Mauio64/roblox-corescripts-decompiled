@@ -29,6 +29,7 @@ local FFlagSocialCarouselBuildPresence = SharedFlags3.FFlagSocialCarouselBuildPr
 local FFlagSocialCarouselXSmallTileText = require(SocialCarousel.Flags.FFlagSocialCarouselXSmallTileText)
 local SharedFlags4 = require(parent.SharedFlags)
 local FFlagSocialCarouselInGamePlayIcon = SharedFlags4.FFlagSocialCarouselInGamePlayIcon
+local defineFastFlag = game:DefineFastFlag("SocialCarouselPlayIconSmallGlyph", false)
 local useXSmallTileTypography = require(SocialCarousel.Hooks.useXSmallTileTypography)
 local MarqueeScrollContext = require(SocialCarousel.Stores.MarqueeSession.MarqueeScrollContext)
 local marqueeScrollContext = MarqueeScrollContext.MarqueeScrollContext
@@ -390,7 +391,7 @@ local function UserTile3(props)
 				Position = UDim2.new(0.5, 0, 1, -v.Gap.Small)
 			}, {
 				PlayIcon = React.createElement(IconButton, {
-					icon = "play-large",
+					icon = defineFastFlag and "play-small" or "play-large",
 					variant = ButtonVariant.Standard,
 					size = InputSize.XSmall,
 					isCircular = true,

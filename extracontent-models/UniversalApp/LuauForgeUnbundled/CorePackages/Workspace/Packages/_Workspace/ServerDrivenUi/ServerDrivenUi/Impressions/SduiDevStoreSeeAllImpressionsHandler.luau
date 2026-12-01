@@ -2,7 +2,8 @@ local EdpStoreAnalytics = require("@game/CorePackages/Workspace/Packages/_Worksp
 local edpStoreAnalyticsLogger = EdpStoreAnalytics.EdpStoreAnalyticsLogger
 local storeEnums = EdpStoreAnalytics.Constants.StoreEnums
 
-local unifiedEventLogEnums = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/AvatarExperienceAnalytics").UnifiedEventLogEnums
+local AvatarExperienceAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/AvatarExperienceAnalytics")
+local unifiedEventLogEnums = AvatarExperienceAnalytics.UnifiedEventLogEnums
 
 local SduiCoreSystem = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiCoreSystem")
 local sduiErrors = SduiCoreSystem.SduiErrors
@@ -11,7 +12,7 @@ local findAnalyticsFieldInAncestors = SduiCoreSystem.findAnalyticsFieldInAncesto
 local getSduiClientPageScope = SduiCoreSystem.getSduiClientPageScope
 local fFlagSduiErrorPaths = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiErrorPaths
 
-local SduiMarketplaceItemImpressionsHandler = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Impressions/SduiMarketplaceItemImpressionsHandler")
+local sduiMarketplaceItemImpressionsHandler = AvatarExperienceAnalytics.getSduiMarketplaceItemImpressionsHandler()
 
 local marketplaceUnifiedItemType = unifiedEventLogEnums.MarketplaceUnifiedItemType
 
@@ -32,7 +33,7 @@ local function SduiDevStoreSeeAllImpressionsHandler(p2, list, p3, p4, p5, p6)
 	end
 
 	if v6 then
-		SduiMarketplaceItemImpressionsHandler(p2, list, p3, p4, p5, p6)
+		sduiMarketplaceItemImpressionsHandler(p2, list, p3, p4, p5, p6)
 	end
 
 	local analyticsFieldInAncestors2 = findAnalyticsFieldInAncestors("experienceStoreProductType", v5)

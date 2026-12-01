@@ -1,6 +1,8 @@
-local parent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
+local AvatarExperienceAnalytics = script:FindFirstAncestor("AvatarExperienceAnalytics")
+local parent = AvatarExperienceAnalytics.Parent
 
 require(parent.AvatarExperienceCommon)
+require(AvatarExperienceAnalytics.Generated.UnifiedEventTypes)
 
 local function getWidgetAttributionFields(data)
 	if data == nil or data.widgetType == nil then

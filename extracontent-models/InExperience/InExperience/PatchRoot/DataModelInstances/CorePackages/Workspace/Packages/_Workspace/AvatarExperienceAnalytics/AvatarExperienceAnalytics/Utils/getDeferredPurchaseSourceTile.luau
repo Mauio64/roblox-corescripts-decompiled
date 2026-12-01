@@ -1,8 +1,11 @@
 local AvatarExperienceAnalytics = script:FindFirstAncestor("AvatarExperienceAnalytics")
+local parent = AvatarExperienceAnalytics.Parent
+
+require(parent.UnifiedEventEnums)
 
 local UnifiedEventLogConstants = require(AvatarExperienceAnalytics.UnifiedEventLogConstants)
 
-local function getDeferredPurchaseSourceTile(items, p, p2: string?, p3: number?)
+local function getDeferredPurchaseSourceTile(items, p, p2: string?, p3)
 	if p2 == nil then
 		return nil
 	end

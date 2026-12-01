@@ -4,9 +4,10 @@ local parent2 = parent.Parent
 local MomentsCreationFlowOpened = require(parent.Actions.MomentsCreationFlowOpened)
 require(parent.Types)
 local FFlagCapturesInExpUseMomentsCreation = require(parent.Flags.FFlagCapturesInExpUseMomentsCreation)
+local FFlagCapturesCarouselMomentsButton = require(parent.Flags.FFlagCapturesCarouselMomentsButton)
 
 if FFlagCapturesInExpUseMomentsCreation then
-	return function(p, p2: string)
+	return function(p, p2: string, p3: string?)
 		return function(object)
 			local Constants = require(parent.Constants)
 
@@ -20,7 +21,8 @@ if FFlagCapturesInExpUseMomentsCreation then
 
 			MomentsCreation.resetCreationFlow(creationFlowState.Preview)
 			creationFlowStore.onSelectedCaptureUpdated(p)
-			MomentsCreation.beginCreationFlow("Captures")
+			MomentsCreation.beginCreationFlow(not (FFlagCapturesCarouselMomentsButton and p3) and "Captures" or p3)
+
 			object:dispatch(MomentsCreationFlowOpened(p, p2))
 		end
 	end
@@ -31,7 +33,7 @@ local CreationFlowState = MomentsCreationFlow.Enums.CreationFlowState
 local SelectedCaptureUpdated = MomentsCreationFlow.Actions.SelectedCaptureUpdated
 local CreationFlowStateUpdated = MomentsCreationFlow.Actions.CreationFlowStateUpdated
 
-return function(p, p2: string)
+return function(p, p2: string, _: string?)
 	return function(object)
 		object:dispatch(MomentsCreationFlowOpened(p, p2))
 		object:dispatch(CreationFlowStateUpdated(CreationFlowState.Preview))

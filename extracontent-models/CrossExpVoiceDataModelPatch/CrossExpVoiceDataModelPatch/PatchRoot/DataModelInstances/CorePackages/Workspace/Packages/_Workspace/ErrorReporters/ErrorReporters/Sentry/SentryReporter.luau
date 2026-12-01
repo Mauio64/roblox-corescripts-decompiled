@@ -18,6 +18,9 @@ local SentryReporterUtility = require(script.Parent.SentryReporterUtility)
 local Constants = require(script.Parent.Constants)
 local FFlagLuaAppSentryStampOccurrenceTime = require(script.Parent.Flags.FFlagLuaAppSentryStampOccurrenceTime)
 
+local FFlagLuaAppSentryReportIxpLayersAsFeatureFlags = require(script.Parent.Flags.FFlagLuaAppSentryReportIxpLayersAsFeatureFlags)
+local buildIxpFeatureFlagsContext = require(script.Parent.buildIxpFeatureFlagsContext)
+
 local IAttributes = ErrorReport.IAttributes
 local IAnnotations = ErrorReport.IAnnotations
 
@@ -87,7 +90,14 @@ local strictInterface = t.strictInterface({
 	sentryClientFailureCallback = t.optional(t.callback),
 	logAttachmentSuccessCallback = t.optional(t.callback),
 	logAttachmentFailureCallback = t.optional(t.callback),
-	disableDevelopmentLogging = t.optional(t.boolean)
+	disableDevelopmentLogging = t.optional(t.boolean),
+	ixpService = t.optional(t.some(
+		t.instanceOf("IXPService"),
+		t.interface({
+			GetRegisteredUserLayersToStatus = t.callback,
+			GetUserLayerVariables = t.callback
+		})
+	))
 })
 
 function SentryReporter.new(data)
@@ -104,26 +114,55 @@ function SentryReporter.new(data)
 	local v3 = {
 		_isEnabled = true,
 		_httpService = data.httpService,
+		_ixpService = 0,
 		_debugLevelQueue = nil,
 		_errorLevelQueue = nil,
-		_processErrorReportMethod = data.processErrorReportMethod,
-		_sharedAttributes = {},
-		_sharedAnnotations = {},
-		_generateLogMethod = data.generateLogMethod,
-		_logIntervalInSeconds = data.logIntervalInSeconds or 5,
+		_processErrorReportMethod = 0,
+		_sharedAttributes = 0,
+		_sharedAnnotations = 0,
+		_generateLogMethod = 0,
+		_logIntervalInSeconds = 0,
 		_lastLogTime = 0,
-		_dsn = data.dsn,
-		_environment = data.environment,
-		_release = data.release,
-		_sentryClient = createSentryClient(data.dsn, data.environment, data.release, data.httpService), -- inferred equivalent call
-		_errorQueuedCallback = data.errorQueuedCallback or nil,
-		_errorFlushedCallback = data.errorFlushedCallback or nil,
-		_sentryClientSuccessCallback = data.sentryClientSuccessCallback or nil,
-		_sentryClientFailureCallback = data.sentryClientFailureCallback or nil,
-		_logAttachmentSuccessCallback = data.logAttachmentSuccessCallback or nil,
-		_logAttachmentFailureCallback = data.logAttachmentFailureCallback or nil,
-		_shouldLogDevelopmentInfo = isDevelopmentMode and data.disableDevelopmentLogging ~= true
+		_dsn = 0,
+		_environment = 0,
+		_release = 0,
+		_sentryClient = 0,
+		_errorQueuedCallback = 0,
+		_errorFlushedCallback = 0,
+		_sentryClientSuccessCallback = 0,
+		_sentryClientFailureCallback = 0,
+		_logAttachmentSuccessCallback = 0,
+		_logAttachmentFailureCallback = 0,
+		_shouldLogDevelopmentInfo = 0
 	}
+	local ixpService
+
+	if FFlagLuaAppSentryReportIxpLayersAsFeatureFlags then
+		ixpService = data.ixpService
+	end
+
+	v3._ixpService = ixpService
+
+	v3._processErrorReportMethod = data.processErrorReportMethod
+
+	v3._sharedAttributes = {}
+	v3._sharedAnnotations = {}
+	v3._generateLogMethod = data.generateLogMethod
+	v3._logIntervalInSeconds = data.logIntervalInSeconds or 5
+
+	v3._dsn = data.dsn
+	v3._environment = data.environment
+	v3._release = data.release
+	v3._sentryClient = createSentryClient(data.dsn, data.environment, data.release, data.httpService) -- inferred equivalent call
+
+	v3._errorQueuedCallback = data.errorQueuedCallback or nil
+	v3._errorFlushedCallback = data.errorFlushedCallback or nil
+	v3._sentryClientSuccessCallback = data.sentryClientSuccessCallback or nil
+	v3._sentryClientFailureCallback = data.sentryClientFailureCallback or nil
+	v3._logAttachmentSuccessCallback = data.logAttachmentSuccessCallback or nil
+	v3._logAttachmentFailureCallback = data.logAttachmentFailureCallback or nil
+
+	v3._shouldLogDevelopmentInfo = isDevelopmentMode and data.disableDevelopmentLogging ~= true
 
 	setmetatable(v3, SentryReporter)
 
@@ -280,6 +319,11 @@ function SentryReporter:sendErrorReport(object, p: string?): boolean
 
 	local errorToContext = SentryReporterUtility.parseErrorToContext(object)
 	local threadsToSentry = SentryReporterUtility.parseThreadsToSentry(object.threads)
+
+	if FFlagLuaAppSentryReportIxpLayersAsFeatureFlags then
+		local ixpService = self._ixpService or game:GetService("IXPService")
+		errorToContext.flags = buildIxpFeatureFlagsContext(ixpService)
+	end
 
 	local stacktrace = nil
 

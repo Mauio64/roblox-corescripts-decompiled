@@ -1,78 +1,31 @@
-local module = require("@luauforge/bundled/gnx")
+local CorePackages = game:GetService("CorePackages")
 
-local UserInputService = game:GetService("UserInputService")
-local GuiService = game:GetService("GuiService")
+local t = require(CorePackages.Packages.t)
+local messageBus = require("@luauforge/bundled/goI").MessageBus
 
-local module2 = require("@luauforge/bundled/goz")
-local iconButton = module2.IconButton
-local text = module2.Text
-local buttonVariant = module2.Enums.ButtonVariant
-local inputSize = module2.Enums.InputSize
-local useTokens = module2.Hooks.useTokens
-
-local module3 = require("@luauforge/bundled/gop")
-
-local function releaseAnyFocus()
-	local focusedTextBox = UserInputService:GetFocusedTextBox()
-
-	if focusedTextBox then
-		focusedTextBox:ReleaseFocus()
-	end
-
-	if GuiService.SelectedObject ~= nil then
-		GuiService.SelectedObject = nil
-	end
-end
-
-return function(props)
-	local v5 = useTokens()
-
-	local createElement = module.createElement
-	local v7 = {
-		LayoutOrder = props.LayoutOrder,
-		BackgroundTransparency = 1,
-		AutomaticSize = Enum.AutomaticSize.Y,
-		Size = UDim2.new(1, 0, 0, 0)
-	}
-	local v9
-
-	if props.onBackActivated then
-		v9 = module.createElement(iconButton, {
-			icon = "icons/actions/cycleLeft",
-			size = inputSize.Medium,
-			variant = buttonVariant.Utility,
-			Position = UDim2.new(0, 0, 0.5, 0),
-			AnchorPoint = Vector2.new(0, 0.5),
-			onActivated = function()
-				local focusedTextBox = UserInputService:GetFocusedTextBox()
-
-				if focusedTextBox then
-					focusedTextBox:ReleaseFocus()
-				end
-
-				if GuiService.SelectedObject ~= nil then
-					GuiService.SelectedObject = nil
-				end
-
-				module3.sendBackButtonClickedEvent(
-					props.recoverySessionId or "",
-					props.currentComponent or ""
-				)
-				props.onBackActivated()
-			end,
-			isDisabled = props.backButtonDisabled or false
+return {
+	ON_GAME_LEAVE_DESCRIPTOR = {
+		mid = messageBus.getMessageId("Game", "onGameLeave"),
+		validateParams = t.table
+	},
+	ON_SURVEY_EVENT_DESCRIPTOR = {
+		mid = messageBus.getMessageId("Game", "openSurvey"),
+		validateParams = t.strictInterface({
+			eventType = t.string,
+			userId = t.optional(t.string),
+			customProps = t.optional(t.table)
 		})
-	end
-
-	return createElement("Frame", v7, {
-		BackButton = v9,
-		RecoveryHeadingText = module.createElement(text, {
-			Text = props.recoveryHeadingText,
-			Size = UDim2.new(1, 0, 1, 0),
-			fontStyle = v5.Typography.HeadingSmall,
-			textStyle = v5.Color.Content.Emphasis,
-			TextXAlignment = Enum.TextXAlignment.Center,
-			TextYAlignment = Enum.TextYAlignment.Center
-		})
-	})
-end
+	},
+	LOCAL_STORAGE_KEY_CSAT_SURVEY_COMPLETED_IDS = "CsatCompletedSurveyIds",
+	LOCAL_STORAGE_KEY_CSAT_LAST_SURVBLOX_CALL_TIMESTAMP = "CsatLastSurvBloxCallTimestamp",
+	LOCAL_STORAGE_CSAT_SURVEY_IDS_LIMIT = 10,
+	LOCAL_STORAGE_KEY_EXPERIENCE_MENU_VERSION = "ExperienceMenuVersion",
+	ANALYTICS_CONTEXT_APP = "app",
+	ANALYTICS_EXPERIMENT_MENU_GET_COMPLETED_SURVEY_IDS_FIELD = "get_completed_survey_ids",
+	ANALYTICS_EXPERIMENT_MENU_SET_COMPLETED_SURVEY_IDS_FIELD = "set_completed_survey_ids",
+	ANALYTICS_EXPERIMENT_MENU_GET_LAST_SURVBLOX_CALL_TIMESTAMP = "get_last_survblox_call_timestamp",
+	ANALYTICS_SURVEY_EVENT = "survey_event",
+	EVENT_TYPE_ENUM = { ON_LEAVE_BUTTON_CLICK = "leaveButtonClick" },
+	WEBVIEW_NAME_KEY = "Feature.QualtricsSurveyPrompt.Heading.WebviewName",
+	CHROME_SURVEY_NAME = "chromeSurvey"
+}

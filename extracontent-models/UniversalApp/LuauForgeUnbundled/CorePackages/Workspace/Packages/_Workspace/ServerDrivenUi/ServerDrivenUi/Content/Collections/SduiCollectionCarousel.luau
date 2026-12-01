@@ -44,7 +44,6 @@ local fFlagLuaAppRespectClipAncestorImpressions = SharedFlags.FFlagLuaAppRespect
 local fFlagLuaAppCompositionAlways = SharedFlags.FFlagLuaAppCompositionAlways
 local fFlagLuaAppUseFrameBoundsImpressions = SharedFlags.FFlagLuaAppUseFrameBoundsImpressions
 local fFlagSduiCarouselUseNestedImpressionsFeedContext = SharedFlags.FFlagSduiCarouselUseNestedImpressionsFeedContext
-local fFlagLuaAppSduiVideoThumbnail = SharedFlags.FFlagLuaAppSduiVideoThumbnail
 local fFlagSduiPreferredTextSizeLineBudgets = SharedFlags.FFlagSduiPreferredTextSizeLineBudgets
 
 local v5 = {}
@@ -55,8 +54,7 @@ local function SduiCollectionCarousel(props)
 		or props.sduiContext.appCompositionEnabled
 	local layoutOrder = props.layoutOrder
 	local sduiContext = props.sduiContext
-
-	local videoPlaybackContext = if fFlagLuaAppSduiVideoThumbnail then sduiContext.videoPlaybackContext else nil
+	local videoPlaybackContext = sduiContext.videoPlaybackContext
 
 	local v7 = React.useMemo(function()
 		if not props.items then
@@ -100,25 +98,21 @@ local function SduiCollectionCarousel(props)
 	local state, setState = React.useState(nil)
 
 	local ref = React.useRef(nil)
-	local v8, v9
 
-	if fFlagLuaAppSduiVideoThumbnail then
-		local viewportVideoAutoplayController = if videoPlaybackContext then videoPlaybackContext.viewportVideoAutoplayController else nil
+	local viewportVideoAutoplayController = if videoPlaybackContext then videoPlaybackContext.viewportVideoAutoplayController else nil
 
-		v8 = React.useCallback(function()
-			if viewportVideoAutoplayController then
-				viewportVideoAutoplayController:onScrollStart()
-			end
-		end, { viewportVideoAutoplayController })
-		v9 = React.useCallback(function(p2)
-			if viewportVideoAutoplayController then
-				viewportVideoAutoplayController:onScrollSettled("X", p2, {
-					current = ref.current
-				})
-			end
-		end, { viewportVideoAutoplayController, ref })
-	end
-
+	local v8 = React.useCallback(function()
+		if viewportVideoAutoplayController then
+			viewportVideoAutoplayController:onScrollStart()
+		end
+	end, { viewportVideoAutoplayController })
+	local v9 = React.useCallback(function(p2)
+		if viewportVideoAutoplayController then
+			viewportVideoAutoplayController:onScrollSettled("X", p2, {
+				current = ref.current
+			})
+		end
+	end, { viewportVideoAutoplayController, ref })
 	local v10
 
 	if props.layoutOverrides then
@@ -571,36 +565,17 @@ local function SduiCollectionCarousel(props)
 	end
 
 	v48.wrappedComponent = v49
-	local children = {
+	return createElement2(fragment, nil, join(v32 or v5, {
 		CollectionCarousel = element,
 		ImpressionDetector = createElement3(waitForPropWrapper, v48),
-		ScrollDetector = 0,
-		FocusNavActions = 0
-	}
-
-	local createElement4 = React.createElement
-	local v51 = {
-		scrollingFrameRef = ref,
-		sendScrollEvent = v34,
-		onScrollStart = nil,
-		onScrollSettled = nil
-	}
-
-	if not fFlagLuaAppSduiVideoThumbnail then
-		v8 = nil
-	end
-
-	v51.onScrollStart = v8
-
-	if not fFlagLuaAppSduiVideoThumbnail then
-		v9 = nil
-	end
-
-	v51.onScrollSettled = v9
-	children.ScrollDetector = createElement4(scrollDetector, v51)
-
-	children.FocusNavActions = v36
-	return createElement2(fragment, nil, join(v32 or v5, children))
+		ScrollDetector = React.createElement(scrollDetector, {
+			scrollingFrameRef = ref,
+			sendScrollEvent = v34,
+			onScrollStart = v8,
+			onScrollSettled = v9
+		}),
+		FocusNavActions = v36
+	}))
 end
 
 return React.memo(SduiCollectionCarousel)

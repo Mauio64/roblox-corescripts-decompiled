@@ -12,7 +12,6 @@ local Promise = require(parent.Promise)
 local View = Foundation.View
 
 local FIntShopOwnershipFetchMaxAttempts = require(InExperienceShop.Flags.FIntShopOwnershipFetchMaxAttempts)
-local FFlagEnableInExperienceShopUnifiedLogging = require(InExperienceShop.Flags.FFlagEnableInExperienceShopUnifiedLogging)
 local FFlagEnableCategoryLoggingInShop = require(InExperienceShop.Flags.FFlagEnableCategoryLoggingInShop)
 local FFlagShopUseMockUserOwnsGamePass = require(InExperienceShop.Flags.FFlagShopUseMockUserOwnsGamePass)
 local FFlagSkipPaymentSessionForPlainRobux = require(InExperienceShop.Flags.FFlagSkipPaymentSessionForPlainRobux)
@@ -117,10 +116,6 @@ local function RobuxPackageTileContainer(props)
 	local hasBonusItem2 = hasBonusItem and (not FFlagHideBonusInShopWhenNotClaimable or v2)
 	local useEffect = React.useEffect
 	local function fn()
-		if not FFlagEnableInExperienceShopUnifiedLogging then
-			return
-		end
-
 		task.defer(function()
 			local AvatarExperienceAnalytics = require(parent.AvatarExperienceAnalytics)
 			local addUnifiedEventLogging = AvatarExperienceAnalytics.addUnifiedEventLogging
@@ -314,7 +309,7 @@ local function RobuxPackageTileContainer(props)
 			return
 		end
 
-		if FFlagEnableShopRobuxBuyTelemetry and FFlagEnableInExperienceShopUnifiedLogging and ref.current ~= nil then
+		if FFlagEnableShopRobuxBuyTelemetry and ref.current ~= nil then
 			local sendRobuxBuyClickUnifiedEvent = require(InExperienceShop.Analytics.sendRobuxBuyClickUnifiedEvent)
 			sendRobuxBuyClickUnifiedEvent(ref.current, props.shopPageType)
 		end
@@ -429,14 +424,7 @@ local function RobuxPackageTileContainer(props)
 	end, { hasBonusItem2, bonusItemDetails, onBonusItemActivated })
 
 	local createElement = React.createElement
-	local v4 = { tag = "fill size-full-0", LayoutOrder = props.LayoutOrder, ref = 0 }
-	local ref5
-
-	if FFlagEnableInExperienceShopUnifiedLogging then
-		ref5 = ref
-	end
-
-	v4.ref = ref5
+	local v4 = { tag = "fill size-full-0", LayoutOrder = props.LayoutOrder, ref = ref }
 
 	local createElement2 = React.createElement
 	local v5 = {

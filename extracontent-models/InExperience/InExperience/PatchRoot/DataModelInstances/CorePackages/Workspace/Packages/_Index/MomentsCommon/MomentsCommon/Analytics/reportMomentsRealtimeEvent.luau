@@ -2,7 +2,7 @@ local RealtimeEventNames = require(script.Parent.RealtimeEventNames)
 local RealtimeTelemetryActionList = require(script.Parent.RealtimeTelemetryActionList)
 local realtimeTelemetryEmitter = require(script.Parent.realtimeTelemetryEmitter)
 
-local function emit(p, p2, callback) -- 21 equivalent calls inferred from this helper
+local function emit(p, p2, callback) -- 23 equivalent calls inferred from this helper
 	(callback or realtimeTelemetryEmitter.emit)(p, p2)
 end
 
@@ -144,6 +144,16 @@ function ReportMomentsRealtimeEvent.reportMomentsPostInsightsRequestLatency(quer
 		{ query = query, status = status, statValue = statValue },
 		callback
 	)
+end
+
+function ReportMomentsRealtimeEvent.reportMomentsTimeLimitShown(state, callback)
+	emit(RealtimeTelemetryActionList[RealtimeEventNames.MomentsTimeLimitShown], { state = state }, callback) -- inferred equivalent call
+end
+
+function ReportMomentsRealtimeEvent.reportMomentsEngagementToastShown(kind: string, callback)
+	emit(RealtimeTelemetryActionList[RealtimeEventNames.MomentsEngagementToastShown], { -- inferred equivalent call
+		kind = kind
+	}, callback)
 end
 
 return ReportMomentsRealtimeEvent

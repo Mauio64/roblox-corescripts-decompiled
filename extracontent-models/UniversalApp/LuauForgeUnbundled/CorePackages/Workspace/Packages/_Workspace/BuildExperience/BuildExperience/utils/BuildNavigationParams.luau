@@ -2,6 +2,7 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/DataHy
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Chat/chatTypes")
 
 return {
+	BUILD_HOME_SCREEN = "BuildHome",
 	BUILD_CHAT_SCREEN = "BuildChat",
 	getTarget = function(p2)
 		return p2.getParam("target")

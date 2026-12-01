@@ -35,5 +35,12 @@ return {
 	AnalyticsGameMenuOpenEnd = "gamemenu_open_end",
 	AnalyticsGameMenuCloseStart = "gamemenu_close_start",
 	AnalyticsGameMenuCloseEnd = "gamemenu_close_end",
-	AnalyticsGameMenuFlowEnd = "gamemenu_flow_end"
+	AnalyticsGameMenuFlowEnd = "gamemenu_flow_end",
+	InGameMenu = {
+		HubBarWidth = 800,
+		HubBarHeight = 60,
+		PageMaxHeight = 600,
+		HubPaddingX = 20,
+		HubPaddingBottom = 14
+	}
 }

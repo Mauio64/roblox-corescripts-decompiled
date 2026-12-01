@@ -1,1 +1,3 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/DiscoveryTypes/DiscoveryTypes"))
+return require("@luauforge/bundled/dAv").makeActionCreator("SetDiscoveryNextPageId", function(p2)
+	return { nextPageId = p2 }
+end)

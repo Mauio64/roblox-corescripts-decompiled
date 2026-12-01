@@ -24,6 +24,7 @@ local ProfileCompletion = require("@game/CorePackages/Workspace/Packages/_Worksp
 local CurrentlyPlaying = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/CurrentlyPlaying")
 local CTARow = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/CTARow")
 local Moments = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/Moments")
+local SeededPymkCarouselContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/SeededPymkCarousel/SeededPymkCarouselContainer")
 
 local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Constants")
 local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Enums")
@@ -45,6 +46,7 @@ local fFlagGroupForumsDiscoverySdui = require("@game/CorePackages/Workspace/Pack
 local FFlagProfilePlatformAddCurrentlyPlaying = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformAddCurrentlyPlaying")
 local FFlagAboutBeforeActionClient = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagAboutBeforeActionClient")
 local FFlagProfilePlatformEnableMoments = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformEnableMoments")
+local fFlagProfilePlatformSeededPymk = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfilePlatformSeededPymk
 
 local function orderWithAboutBeforeActions(list)
 	if not FFlagAboutBeforeActionClient then
@@ -170,6 +172,13 @@ if not FFlagProfilePlatformEnableMoments then
 end
 
 v6[moments] = Moments
+local seededPymk = Enums.Components.SeededPymk
+
+if not fFlagProfilePlatformSeededPymk then
+	SeededPymkCarouselContainer = nil
+end
+
+v6[seededPymk] = SeededPymkCarouselContainer
 
 local v8 = {
 	[Enums.Components.CoverPhoto] = CoverPhoto,

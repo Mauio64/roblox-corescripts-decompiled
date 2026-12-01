@@ -15,10 +15,10 @@ local stateLayerAffordance = Foundation.Enums.StateLayerAffordance
 local useProfileJsonComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useProfileJsonComponent")
 local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Enums")
 local TextKeys = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/TextKeys")
-local module6 = require("@luauforge/bundled/feH")
+local module6 = require("@luauforge/bundled/foj")
 local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Localization").Hooks.useLocalization
 local useProfileWrapperContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Contexts/useProfileWrapperContext")
-local module8 = require("@luauforge/bundled/fkN")
+local module8 = require("@luauforge/bundled/fuE")
 
 local RoactUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/RoactUtils")
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector

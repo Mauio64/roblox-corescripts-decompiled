@@ -18,6 +18,9 @@ local FFlagLuaAppContinueSortInstantPlay = SharedFlags7.FFlagLuaAppContinueSortI
 local SharedFlags8 = require(parent.SharedFlags)
 local FFlagLuaAppSupportHomeBackToTop = SharedFlags8.FFlagLuaAppSupportHomeBackToTop
 
+local SharedFlags9 = require(parent.SharedFlags)
+local FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint = SharedFlags9.FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint
+
 require(script.Parent.RoduxTypes)
 
 return {
@@ -28,6 +31,7 @@ return {
 		ShowBackToTop = FFlagLuaAppSupportHomeBackToTop and "showBackToTop" or nil
 	},
 	TopicLayoutDataKeys = {
+		PersonalizedRecommendationsSurfaceKey = FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint and "personalizedRecommendationsSurfaceKey" or nil,
 		PYMKFindFriendsEnabled = "PYMKFindFriendsEnabled",
 		PYMKSeeAllEnabled = "PYMKSeeAllEnabled",
 		JYFFindFriendsEnabled = "JYFFindFriendsEnabled",

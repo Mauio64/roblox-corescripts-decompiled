@@ -6,6 +6,7 @@ local FIntMyCreationsSessionListPollingIntervalSeconds = require("@game/CorePack
 local FFlagBuildExperienceMyCreationsFindSessionsByUniverse = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceMyCreationsFindSessionsByUniverse")
 local FFlagBuildWithGroups = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildWithGroups")
 local FFlagBuildExperienceCursorSearchPages = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceCursorSearchPages")
+local FFlagBuildUpdatedSearchUXForGA = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildUpdatedSearchUXForGA")
 
 local Localization = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Localization")
 local Promise = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Promise")
@@ -24,6 +25,7 @@ local UniverseSearch = require("@game/CorePackages/Workspace/Packages/_Workspace
 local privacyType = UniverseConfiguration.PrivacyType
 
 local thumbForUniverseId = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/thumbForUniverseId")
+local useActiveTabQuery = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/useActiveTabQuery")
 local useCursorSearchPages = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/useCursorSearchPages")
 
 local GetBuildExperienceRefreshStore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetBuildExperienceRefreshStore")
@@ -967,7 +969,14 @@ local function useMyCreationsResults(data)
 	local appLifecycleObserverService = data.appLifecycleObserverService or AppLifecycleObserverService
 	local isFocused = data.isFocused ~= false
 	local state, setState = React.useState(false)
-	local v16 = searchQueryStore.useDebouncedQuery()
+	local v16
+
+	if FFlagBuildUpdatedSearchUXForGA then
+		v16 = useActiveTabQuery(searchQueryStore, data.isActiveTab ~= false)
+	else
+		v16 = searchQueryStore.useDebouncedQuery()
+	end
+
 	local v17 = useSignalState(v15.getRefreshTick)
 
 	local ref = if FFlagBuildExperienceMyCreationsFindSessionsByUniverse then React.useRef(v17) else nil

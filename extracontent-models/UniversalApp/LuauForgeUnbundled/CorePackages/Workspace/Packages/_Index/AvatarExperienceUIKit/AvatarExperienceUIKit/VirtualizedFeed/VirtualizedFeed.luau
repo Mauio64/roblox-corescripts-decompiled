@@ -18,7 +18,6 @@ local VirtualizedList = require("@game/CorePackages/Workspace/Packages/_Workspac
 local flatList = VirtualizedList.FlatList
 local scrollView = VirtualizedList.ScrollView
 local isFeedContentScrollable = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceUIKit/AvatarExperienceUIKit/VirtualizedFeed/isFeedContentScrollable")
-local fFlagVirtualizedFeedFooterWrapperProp = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceUIKit/SharedFlags").FFlagVirtualizedFeedFooterWrapperProp
 local fFlagAXScrollTelemetryIntegration2 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceUIKit/SharedFlags").FFlagAXScrollTelemetryIntegration2
 local useFlatListScrollPerformanceTracker = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceUIKit/AvatarExperienceUIKit/VirtualizedFeed/useFlatListScrollPerformanceTracker")
 
@@ -88,10 +87,10 @@ end
 local function VirtualizedFeed(props, ref)
 	local horizontalPadding = props.horizontalPadding or 0
 	local verticalPadding = fFlagAXVirtualizedFeedVerticalPadding and props.verticalPadding or 0
-	local v9 = not fFlagVirtualizedFeedFooterWrapperProp or props.shouldWrapFooter ~= false
+	local shouldWrapFooter = props.shouldWrapFooter ~= false
 	local ref2 = React.useRef(nil)
 
-	local v10 = React.useCallback(function(current)
+	local v9 = React.useCallback(function(current)
 		ref2.current = current
 		local flatListRef = props.flatListRef
 
@@ -111,18 +110,18 @@ local function VirtualizedFeed(props, ref)
 	local state, setState = React.useState(false)
 
 	local state2 = nil
-	local v11 = nil
+	local v10 = nil
 
-	local v12 = nil
-	local state3, setState2, v13
+	local v11 = nil
+	local state3, setState2, v12
 
 	if fFlagAXSduiFeedBackToTopAndNavClearance and not FFlagAXFixVirtualizedFeedUpdateDepth then
 		local setState3
 		state2, setState3 = React.useState(0)
-		v11 = setState3
+		v10 = setState3
 		state3, setState2 = React.useState(0)
-		v13 = React.useCallback(function(p2, p3)
-			v11(p3)
+		v12 = React.useCallback(function(p2, p3)
+			v10(p3)
 		end, {})
 	else
 		setState2 = nil
@@ -131,20 +130,20 @@ local function VirtualizedFeed(props, ref)
 	if fFlagAXSduiFeedBackToTopAndNavClearance and FFlagAXFixVirtualizedFeedUpdateDepth then
 		local ref3 = React.useRef(0)
 		local ref4 = React.useRef(0)
-		local v14 = React.useCallback(function()
+		local v13 = React.useCallback(function()
 			setState(isFeedContentScrollable(ref3.current, ref4.current, verticalPadding))
 		end, { verticalPadding })
-		v13 = React.useCallback(function(p2, current)
+		v12 = React.useCallback(function(p2, current)
 			ref3.current = current
-			v14()
-		end, { v14 })
-		v12 = React.useCallback(function(current)
+			v13()
+		end, { v13 })
+		v11 = React.useCallback(function(current)
 			ref4.current = current
-			v14()
-		end, { v14 })
+			v13()
+		end, { v13 })
 	end
 
-	local v14 = React.useCallback(function()
+	local v13 = React.useCallback(function()
 		if ref2.current then
 			ref2.current:scrollToOffset({
 				offset = 0,
@@ -201,29 +200,29 @@ local function VirtualizedFeed(props, ref)
 		end, { nativeRef })
 	end
 
-	local v15 = nil
+	local v14 = nil
 
 	if fFlagAXSduiFeedBackToTopAndNavClearance then
 		if not FFlagAXFixVirtualizedFeedUpdateDepth then
 			state = isFeedContentScrollable(state2 or 0, state3 or 0, verticalPadding)
 		end
 
-		local v16 = state and props.isEndOfList == true
-		local v17
+		local v15 = state and props.isEndOfList == true
+		local v16
 
 		if props.ListFooterComponent then
-			v17 = props.ListFooterComponent
-		elseif v16 then
-			v17 = React.createElement(VirtualizedFeedBackToTopButton, {
+			v16 = props.ListFooterComponent
+		elseif v15 then
+			v16 = React.createElement(VirtualizedFeedBackToTopButton, {
 				text = props.scrollToTopLabel,
-				onActivated = v14
+				onActivated = v13
 			})
 		elseif props.isLoading then
-			v17 = React.createElement(loading, { size = iconSize.Medium })
+			v16 = React.createElement(loading, { size = iconSize.Medium })
 		end
 
 		local endOfListBottomPadding = props.endOfListBottomPadding or 0
-		local v18 = React.useMemo(function()
+		local v17 = React.useMemo(function()
 			if endOfListBottomPadding <= 0 then
 				return nil
 			end
@@ -233,76 +232,64 @@ local function VirtualizedFeed(props, ref)
 			}
 		end, { endOfListBottomPadding })
 
-		if v18 then
+		if v17 then
 			local createElement = React.createElement
-			local v22
+			local v21
 
-			if v17 then
-				if fFlagVirtualizedFeedFooterWrapperProp then
-					local v23 = { footerContent = v17, shouldWrap = v9 }
+			if v16 then
+				local v22 = { footerContent = v16, shouldWrap = shouldWrapFooter }
 
-					if v23.shouldWrap then
-						v22 = React.createElement(VirtualizedFeedFooterLayout, {}, v23.footerContent)
-					else
-						v22 = v23.footerContent
-					end
+				if v22.shouldWrap then
+					v21 = React.createElement(VirtualizedFeedFooterLayout, {}, v22.footerContent)
 				else
-					v22 = React.createElement(VirtualizedFeedFooterLayout, {}, v17)
+					v21 = v22.footerContent
 				end
 			end
 
-			v15 = createElement(view, { tag = "size-full-0 auto-y", padding = v18 }, {
-				FooterContent = v22
+			v14 = createElement(view, { tag = "size-full-0 auto-y", padding = v17 }, {
+				FooterContent = v21
 			})
-		elseif v17 then
-			if fFlagVirtualizedFeedFooterWrapperProp then
-				local v19 = { footerContent = v17, shouldWrap = v9 }
+		elseif v16 then
+			local v18 = { footerContent = v16, shouldWrap = shouldWrapFooter }
 
-				if v19.shouldWrap then
-					v15 = React.createElement(VirtualizedFeedFooterLayout, {}, v19.footerContent)
-				else
-					v15 = v19.footerContent
-				end
+			if v18.shouldWrap then
+				v14 = React.createElement(VirtualizedFeedFooterLayout, {}, v18.footerContent)
 			else
-				v15 = React.createElement(VirtualizedFeedFooterLayout, {}, v17)
+				v14 = v18.footerContent
 			end
 		end
 	else
-		local v16
+		local v15
 
 		if props.ListFooterComponent then
-			v16 = props.ListFooterComponent
+			v15 = props.ListFooterComponent
 		elseif props.isEndOfList and state then
-			v16 = React.createElement(VirtualizedFeedBackToTopButton, {
+			v15 = React.createElement(VirtualizedFeedBackToTopButton, {
 				text = props.scrollToTopLabel,
-				onActivated = v14
+				onActivated = v13
 			})
 		elseif props.isLoading then
-			v16 = React.createElement(loading, { size = iconSize.Medium })
+			v15 = React.createElement(loading, { size = iconSize.Medium })
 		end
 
-		if v16 then
-			if fFlagVirtualizedFeedFooterWrapperProp then
-				local v17 = { footerContent = v16, shouldWrap = v9 }
+		if v15 then
+			local v16 = { footerContent = v15, shouldWrap = shouldWrapFooter }
 
-				if v17.shouldWrap then
-					v15 = React.createElement(VirtualizedFeedFooterLayout, {}, v17.footerContent)
-				else
-					v15 = v17.footerContent
-				end
+			if v16.shouldWrap then
+				v14 = React.createElement(VirtualizedFeedFooterLayout, {}, v16.footerContent)
 			else
-				v15 = React.createElement(VirtualizedFeedFooterLayout, {}, v16)
+				v14 = v16.footerContent
 			end
 		end
 	end
 
-	local v16 = React.useCallback(function(p2)
+	local v15 = React.useCallback(function(p2)
 		if props.onScroll then
 			props.onScroll(p2.CanvasPosition.Y)
 		end
 	end, { props.onScroll })
 
-	local v17 = React.useCallback(function(p2)
+	local v16 = React.useCallback(function(p2)
 		if props.onContainerWidthChanged then
 			props.onContainerWidthChanged(p2.AbsoluteSize.X)
 		end
@@ -311,25 +298,25 @@ local function VirtualizedFeed(props, ref)
 			setState2(p2.AbsoluteSize.Y)
 		end
 
-		if FFlagAXFixVirtualizedFeedUpdateDepth and v12 then
-			v12(p2.AbsoluteSize.Y)
+		if FFlagAXFixVirtualizedFeedUpdateDepth and v11 then
+			v11(p2.AbsoluteSize.Y)
 		end
-	end, { props.onContainerWidthChanged, v12 })
+	end, { props.onContainerWidthChanged, v11 })
 
 	local createElement = React.createElement
-	local v19 = {}
-	v19.BackgroundColor3 = props.backgroundColor
-	local v20 = if props.backgroundTransparency == nil then props.backgroundColor and 0 or 1 else props.backgroundTransparency
-	v19.BackgroundTransparency = v20
+	local v18 = {}
+	v18.BackgroundColor3 = props.backgroundColor
+	local v19 = if props.backgroundTransparency == nil then props.backgroundColor and 0 or 1 else props.backgroundTransparency
+	v18.BackgroundTransparency = v19
 
-	v19.BorderSizePixel = 0
-	v19.Size = props.Size or UDim2.new(1, 0, 1, 0)
-	v19.ClipsDescendants = props.clipsDescendants == nil or props.clipsDescendants
-	v19.LayoutOrder = props.LayoutOrder
-	v19[React.Change.AbsoluteSize] = v17
-	v19.ref = ref
+	v18.BorderSizePixel = 0
+	v18.Size = props.Size or UDim2.new(1, 0, 1, 0)
+	v18.ClipsDescendants = props.clipsDescendants == nil or props.clipsDescendants
+	v18.LayoutOrder = props.LayoutOrder
+	v18[React.Change.AbsoluteSize] = v16
+	v18.ref = ref
 
-	local v22 = if horizontalPadding > 0 or verticalPadding > 0 then React.createElement("UIPadding", {
+	local v21 = if horizontalPadding > 0 or verticalPadding > 0 then React.createElement("UIPadding", {
 		PaddingLeft = UDim.new(0, horizontalPadding),
 		PaddingRight = UDim.new(0, horizontalPadding),
 		PaddingTop = UDim.new(0, verticalPadding),
@@ -337,7 +324,7 @@ local function VirtualizedFeed(props, ref)
 	}) else nil
 
 	local createElement2 = React.createElement
-	local v24 = {
+	local v23 = {
 		data = props.data,
 		renderItem = props.renderItem,
 		windowSize = props.windowSize or 21,
@@ -346,10 +333,10 @@ local function VirtualizedFeed(props, ref)
 		updateCellsBatchingPeriod = props.updateCellsBatchingPeriod or 30,
 		scrollEventThrottle = props.scrollEventThrottle or 0,
 		UNSTABLE_forceSiblingLayoutUpdate = true,
-		ref = v10,
+		ref = v9,
 		contentContainerStyle = v5,
 		style = v6,
-		onScroll = v16,
+		onScroll = v15,
 		onContentSizeChange = 0,
 		onEndReachedThreshold = 0,
 		onEndReached = 0,
@@ -361,21 +348,21 @@ local function VirtualizedFeed(props, ref)
 	}
 
 	if not fFlagAXSduiFeedBackToTopAndNavClearance then
-		v13 = nil
+		v12 = nil
 	end
 
-	v24.onContentSizeChange = v13
-	v24.onEndReachedThreshold = props.onEndReachedThreshold
-	v24.onEndReached = props.onEndReached
+	v23.onContentSizeChange = v12
+	v23.onEndReachedThreshold = props.onEndReachedThreshold
+	v23.onEndReached = props.onEndReached
 
-	v24.ListHeaderComponent = props.ListHeaderComponent
-	v24.ListFooterComponent = v15
-	v24.scrollEnabled = props.scrollEnabled
-	local v25 = if fFlagAXSduiFeedSkipScrollWithoutContent and props.skipScrollWithoutContent then renderScrollViewSkippingScrollsWithoutContent else nil
-	v24.renderScrollComponent = v25
-	return createElement("Frame", v19, {
-		UIPadding = v22,
-		FeedFlatList = createElement2(flatList, v24)
+	v23.ListHeaderComponent = props.ListHeaderComponent
+	v23.ListFooterComponent = v14
+	v23.scrollEnabled = props.scrollEnabled
+	local v24 = if fFlagAXSduiFeedSkipScrollWithoutContent and props.skipScrollWithoutContent then renderScrollViewSkippingScrollsWithoutContent else nil
+	v23.renderScrollComponent = v24
+	return createElement("Frame", v18, {
+		UIPadding = v21,
+		FeedFlatList = createElement2(flatList, v23)
 	})
 end
 

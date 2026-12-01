@@ -112,9 +112,15 @@ return function(p2, p3)
 	end
 
 	local v20 = v11 and v17 <= fIntSocialCarouselShowRecsLimit
-	local v21
+	local v21 = v19
+	local v22 = if fFlagShowRequestsInCarouselForAllUsers then v17 else nil
 
 	if fFlagShowRequestsInCarouselForAllUsers then
+		local v23 = v20 and #v9 or 0
+
+		v22 = math.max(v17, #v10.onlineFriends + #v10.offlineFriends)
+
+		local v24 = math.max(fIntFriendsCarouselInitialFetchSize - v22 - v23, 0)
 		v21 = React.useMemo(function()
 			if #v19 == 0 then
 				return v19
@@ -131,40 +137,39 @@ return function(p2, p3)
 			end
 
 			if v20 then
-				for k, v22 in v9 do
-					idSet[tostring(v22.id)] = true
+				for k, v25 in v9 do
+					idSet[tostring(v25.id)] = true
 				end
 			end
 
 			local result = {}
 
-			for k, v22 in v19 do
-				if not idSet[tostring(v22.id)] then
-					table.insert(result, v22)
+			for k, v25 in v19 do
+				if v24 <= #result then
+					break
+				end
+
+				if not idSet[tostring(v25.id)] then
+					table.insert(result, v25)
 				end
 			end
 
 			return result
-		end, { v10.onlineFriends, v10.offlineFriends, v9, v19, v20 })
-	else
-		v21 = v19
+		end, { v10.onlineFriends, v10.offlineFriends, v9, v19, v20, v24 })
 	end
 
-	local v22 = v17 == 0 and not v11
-	local v23 = fFlagSocialCarouselShareQREnabled
+	local v23 = v17 == 0 and not v11
+	local v24 = fFlagSocialCarouselShareQREnabled
 
-	if v23 then
-		v23 = v17 == 0 and not (v11 or v12)
+	if v24 then
+		v24 = v17 == 0 and not (v11 or v12)
 	end
-
-	local v24
 
 	if fFlagShowRequestsInCarouselForAllUsers then
-		v24 = v17 < fIntFriendsCarouselInitialFetchSize and #v21 > 0
-		v23 = v23 and not v24
-		v22 = v22 and not v24
-	else
-		v24 = false
+		local v25 = v22 == 0
+		local v26 = #v21 > 0
+		v24 = v24 and v25 and not v26
+		v23 = v23 and v25 and not v26
 	end
 
 	local useMemo = React.useMemo
@@ -181,8 +186,8 @@ return function(p2, p3)
 			},
 			[tileGroup.AddFriends] = {
 				{ tileType = tile.AddFriends },
-				v23 and { tileType = tile.ShareQR } or nil,
-				v22 and { tileType = tile.FriendsHint } or nil
+				v24 and { tileType = tile.ShareQR } or nil,
+				v23 and { tileType = tile.FriendsHint } or nil
 			},
 			[tileGroup.StartSquad] = {
 				{ tileType = tile.StartSquad }
@@ -190,10 +195,9 @@ return function(p2, p3)
 		}
 
 		if fFlagShowRequestsInCarouselForAllUsers then
-			v25[tileGroup.FriendRequests] = { v24 and {
-					tiles = v21,
-					tileType = tile.FriendRequest
-				} or nil }
+			v25[tileGroup.FriendRequests] = {
+				{ tiles = v21, tileType = tile.FriendRequest }
+			}
 		end
 
 		return v25
@@ -202,16 +206,14 @@ return function(p2, p3)
 	local onlineFriends = v10.onlineFriends
 	local offlineFriends = v10.offlineFriends
 	local v26 = if fFlagShowRequestsInCarouselForAllUsers then v21 else nil
-	local v27 = if fFlagShowRequestsInCarouselForAllUsers then v24 else nil
-	local v30 = useMemo(fn2, {
+	local v29 = useMemo(fn2, {
 		onlineFriends,
 		offlineFriends,
 		v9,
 		v26,
-		v27,
 		v20,
-		v22,
-		if fFlagSocialCarouselShareQREnabled then v23 else nil
+		v23,
+		if fFlagSocialCarouselShareQREnabled then v24 else nil
 	})
 
 	return {
@@ -219,7 +221,7 @@ return function(p2, p3)
 			local result = {}
 
 			for k, v31 in v7 do
-				for k2, v32 in v30[v31.tileGroup] do
+				for k2, v32 in v29[v31.tileGroup] do
 					if not v32 then
 						continue
 					end
@@ -244,9 +246,10 @@ return function(p2, p3)
 			end
 
 			return result
-		end, { v30, v7 }),
+		end, { v29, v7 }),
 		friendCount = v17,
 		friendRequestCount = v15.friendRequestCount,
+		friendRequests = if fFlagShowRequestsInCarouselForAllUsers then v21 else nil,
 		recommendationCount = #v9,
 		refreshFriendsList = v10.refreshFriendsData,
 		isLoading = FFlagSocialCarouselShowLoadingSkeleton and v10.isLoading

@@ -1,197 +1,222 @@
 local CorePackages = game:GetService("CorePackages")
 
-local React = require(CorePackages.Packages.React)
-local RoactGamepad = require(CorePackages.Packages.RoactGamepad)
-local focusable = RoactGamepad.Focusable
+local RoactNavigation = require(CorePackages.Packages.RoactNavigation)
 
-local module = require("@luauforge/bundled/dKX")
-local RobloxAppHooks = require("@game/CorePackages/Workspace/Packages/RobloxAppHooks")
-local RoactUtils = require("@game/CorePackages/Workspace/Packages/RoactUtils")
 local avatarScreen = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Enums.AvatarScreen
-local compositionTags = require("@luauforge/bundled/gRW").CompositionTags
-local Foundation = require(CorePackages.Packages.Foundation)
+local v5 = require("@luauforge/deferred/hiU")
+local module = require("@luauforge/deferred/hpu")
 
-local useTokens = Foundation.Hooks.useTokens
+local module2 = require("@luauforge/deferred/hqM")
+local module3 = require("@luauforge/deferred/hqW")
+local module4 = require("@luauforge/deferred/hiI")
+local module5 = require("@luauforge/deferred/hqX")
+local isVRAppBuild = require("@game/CorePackages/Workspace/Packages/AppCommonLib").IsVRAppBuild
+local module6 = require("@luauforge/deferred/hrf")
+local module7 = require("@luauforge/deferred/hrn")
 
-local RobloxAppEnums = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/RobloxAppEnums")
+local module8 = require("@luauforge/bundled/dXh")
+local module9 = require("@luauforge/bundled/hdJ")
 
-local useTopBarHeight = RobloxAppHooks.useTopBarHeight
-local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
-local useDesignTokens = require("@game/CorePackages/Workspace/Packages/Style").useDesignTokens
-local module5 = require("@luauforge/deferred/hiU")
-local useLocalization = require("@game/CorePackages/Workspace/Packages/Localization").Hooks.useLocalization
+local module10 = require("@luauforge/deferred/hpa")
 
-local getHeadShapeListHeight = module.Utils.getHeadShapeListHeight
-local module6 = require("@luauforge/bundled/gJS")
-local getFoundationMappedStyleTokens = module.Utils.getFoundationMappedStyleTokens
+local module11 = require("@luauforge/bundled/hdK")
 
-local headShapePicker = module.Features.HeadShapePicker
-local module7 = require("@luauforge/bundled/gTf")
-local module8 = require("@luauforge/bundled/fvR")
-local module9 = require("@luauforge/deferred/hhY")
-local module10 = require("@luauforge/deferred/hic")
+local module12 = require("@luauforge/deferred/hru")
+local module13 = require("@luauforge/deferred/hrv")
+local axPrefetchMarketplaceIXP = require("@luauforge/bundled/hih").AXPrefetchMarketplaceIXP
+local v6
 
-local module11 = require("@luauforge/bundled/gTh")
-
-local module12 = require("@luauforge/deferred/gRz")
-
-local fFlagHeadRefinementFacialAnimationToggle = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagHeadRefinementFacialAnimationToggle
-local module13 = require("@luauforge/bundled/dRs")
-require("@luauforge/bundled/dKT")
-
-local deviceOrientationMode = RobloxAppEnums.DeviceOrientationMode
-
-local function selectGlobalGuiInset(p2)
-	return p2.GlobalGuiInset
+if axPrefetchMarketplaceIXP.isEnabled() then
+	v6 = module8.readTestVariable(axPrefetchMarketplaceIXP.EnabledForUser)
 end
 
-local function selectScreenSize(p2)
-	return p2.ScreenSize
+local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags")
+local fFlagAXUnifiedMarketplaceResultsFetcher = AvatarExperienceFlags.FFlagAXUnifiedMarketplaceResultsFetcher
+local fFlagAXEnableProfileTab = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagAXEnableProfileTab
+local fFlagAXUseProfileIconEntryPoint = AvatarExperienceFlags.FFlagAXUseProfileIconEntryPoint
+
+local v7 = if fFlagAXEnableProfileTab then require("@luauforge/deferred/hrx") else nil
+
+local fFlagEnableBottomNavOnMarketplace = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagEnableBottomNavOnMarketplace
+local fFlagAXFavoritesManagerNavEntry = AvatarExperienceFlags.FFlagAXFavoritesManagerNavEntry
+
+local fFlagEditProfileImageV2Enabled = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagEditProfileImageV2Enabled
+
+local fFlagAXHideBottomNavForEditProfileImage = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagAXHideBottomNavForEditProfileImage
+local module15 = require("@luauforge/deferred/hiK")
+
+function LUAUFORGE_MODULE_GLOBALS_hiT_shouldEnableAlwaysRenderedScreensForUser(): boolean
+	return not module8.readTestVariable(module10.DisableAlwaysRenderedScreen)
 end
 
-local function HeadRefinementPage(p2)
-	local v5 = useDesignTokens()
-	local v6 = useTokens()
-	local foundationMappedStyleTokens = getFoundationMappedStyleTokens(v6)
-	local v7 = useLocalization({
-		topBarTitle = "Feature.Avatar.Label.HeadRefinement.Adjust.Title"
-	})
+local v8 = {}
 
-	local v8 = useSelector(module6)
-	local v9 = useSelector(selectGlobalGuiInset)
+local v9 = { alwaysRendered = 0, tabBarVisible = 0 }
+local v10 = if module10.isEnabled() then LUAUFORGE_MODULE_GLOBALS_hiT_shouldEnableAlwaysRenderedScreensForUser() else not isVRAppBuild()
+v9.alwaysRendered = v10
 
-	local v10 = if v8 then deviceOrientationMode.Portrait else deviceOrientationMode.Landscape
-	local v11 = useTopBarHeight()
-	local v12 = foundationMappedStyleTokens.largeTileContainerSize * 4 + foundationMappedStyleTokens.tileListPaddingBetweenItems * 3 + foundationMappedStyleTokens.tileListPaddingLeft + foundationMappedStyleTokens.tileListPaddingRight
+v9.tabBarVisible = not fFlagAXUseProfileIconEntryPoint and fFlagEnableBottomNavOnMarketplace and true or nil
 
-	local ref = React.useRef(nil)
-	local ref2 = React.useRef(nil)
+local fn = fFlagAXHideBottomNavForEditProfileImage and fFlagEnableBottomNavOnMarketplace and function(p2)
+	local success, result = pcall(module15, p2.navigation)
+	local tabBarVisible = if success and typeof(result) == "table" then result.tabBarVisible else nil
+	local v11 = { alwaysRendered = v9.alwaysRendered, tabBarVisible = 0 }
 
-	local v13, v14, v15, v16, v17 = module5()
+	if tabBarVisible == nil then
+		tabBarVisible = v9.tabBarVisible
+	end
 
-	local v18 = useSelector(selectScreenSize)
-	local headShapeListHeight = getHeadShapeListHeight({
-		tokens = v6,
-		itemCount = v13 and #v13 or 0,
-		availableViewportHeight = v18.Y - v11 - v9.bottom
-	})
+	v11.tabBarVisible = tabBarVisible
+	return v11
+end or v9
+local v11
 
-	local function onBackButtonPressed()
-		if module13() then
-			p2.navigation.pop()
-		else
-			p2.navigation.navigate(avatarScreen.AvatarRefinement)
+if fFlagAXEnableProfileTab then
+	v11 = {}
+	v11[avatarScreen.Profile] = { screen = v7, navigationOptions = fn }
+end
+
+if v6 or fFlagAXUnifiedMarketplaceResultsFetcher then
+	local avatarEditor = avatarScreen.AvatarEditor
+
+	if module12() then
+		v5 = module6
+	end
+
+	local v15 = if module10.isEnabled() then LUAUFORGE_MODULE_GLOBALS_hiT_shouldEnableAlwaysRenderedScreensForUser() else not isVRAppBuild()
+	local v12 = {
+		[avatarEditor] = {
+			screen = v5,
+			navigationOptions = {
+				alwaysRendered = v15,
+				tabBarVisible = fFlagEnableBottomNavOnMarketplace and true or nil
+			}
+		}
+	}
+
+	local catalog = avatarScreen.Catalog
+
+	local v19 = if module10.isEnabled() then LUAUFORGE_MODULE_GLOBALS_hiT_shouldEnableAlwaysRenderedScreensForUser() else not isVRAppBuild()
+	local v16 = {
+		[catalog] = {
+			screen = module,
+			navigationOptions = {
+				alwaysRendered = v19,
+				tabBarVisible = fFlagEnableBottomNavOnMarketplace and true or nil
+			}
+		}
+	}
+
+	local modulesByProfilePictureEditorEmotes = {
+		[avatarScreen.ProfilePictureEditorEmotes] = module2
+	}
+
+	table.insert(v8, v16)
+	table.insert(v8, v12)
+
+	if v11 then
+		table.insert(v8, v11)
+	end
+
+	table.insert(v8, modulesByProfilePictureEditorEmotes)
+else
+	v8 = { nil, nil, nil, nil }
+
+	local avatarExperienceLandingPage = avatarScreen.AvatarExperienceLandingPage
+
+	local v15 = if module10.isEnabled() then LUAUFORGE_MODULE_GLOBALS_hiT_shouldEnableAlwaysRenderedScreensForUser() else not isVRAppBuild()
+	local v12 = {
+		[avatarExperienceLandingPage] = {
+			screen = module5,
+			navigationOptions = {
+				alwaysRendered = v15,
+				tabBarVisible = true,
+				backButtonAction = module4.Unhandled
+			}
+		}
+	}
+
+	local avatarEditor = avatarScreen.AvatarEditor
+
+	if module12() then
+		v5 = module6
+	end
+
+	local v19 = if module10.isEnabled() then LUAUFORGE_MODULE_GLOBALS_hiT_shouldEnableAlwaysRenderedScreensForUser() else not isVRAppBuild()
+	local v16 = {
+		[avatarEditor] = {
+			screen = v5,
+			navigationOptions = {
+				alwaysRendered = v19,
+				tabBarVisible = fFlagEnableBottomNavOnMarketplace and true or nil
+			}
+		}
+	}
+
+	local catalog = avatarScreen.Catalog
+
+	local v23 = if module10.isEnabled() then LUAUFORGE_MODULE_GLOBALS_hiT_shouldEnableAlwaysRenderedScreensForUser() else not isVRAppBuild()
+	v8[1], v8[2], v8[3], v8[4] = v12, v16, {
+	[catalog] = {
+		screen = module,
+		navigationOptions = {
+alwaysRendered = v23,
+tabBarVisible = fFlagEnableBottomNavOnMarketplace and true or nil
+		}
+	}
+}, { [avatarScreen.ProfilePictureEditorEmotes] = module2 }
+
+	if v11 then
+		table.insert(v8, v11)
+	end
+end
+
+if fFlagEditProfileImageV2Enabled then
+	local modulesByEditProfileImage = { [avatarScreen.EditProfileImage] = module3 }
+	table.insert(v8, modulesByEditProfileImage)
+end
+
+if fFlagAXFavoritesManagerNavEntry then
+	local v12 = {
+		[avatarScreen.FavoritesSaved] = {
+			screen = module7,
+			navigationOptions = {
+				alwaysRendered = false,
+				tabBarVisible = fFlagEnableBottomNavOnMarketplace and true or nil
+			}
+		}
+	}
+	table.insert(v8, v12)
+end
+
+local function navigationOptions(p2)
+	local v12 = {
+		overlayEnabled = true,
+		overlayTransparency = 1,
+		absorbInput = false,
+		hasSelectionGroup = false
+	}
+
+	if module11() or module9 and module8.readTestVariable(module9.EnabledForUser) then
+		local key = p2.navigation.state.key
+		local noOp = module4.NoOp
+
+		if
+			key ~= "AvatarEditor"
+			and key ~= "Catalog"
+			and (not fFlagAXEnableProfileTab or key ~= "Profile")
+		then
+			noOp = nil
 		end
+
+		v12.backButtonAction = noOp
 	end
 
-	local createElement = React.createElement
-	local frame = focusable.Frame
-	local v19 = {
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		defaultChild = ref
-	}
-
-	local v20 = {
-		HeadRefinementPageTopBar = React.createElement(module8.Container, {
-			tag = compositionTags.ContentRegion.Header,
-			sideMarginOverride = 0,
-			titleText = v7.topBarTitle,
-			transparentBackground = true,
-			leftItem = module8.makeBackButton(onBackButtonPressed),
-			ref = ref,
-			NextSelectionDown = ref2,
-			ZIndex = 3
-		}),
-		RefinementNavBar = 0,
-		HeadRefinementPageContainer = 0
-	}
-	local v21
-
-	if v8 then
-		local createElement2 = React.createElement
-		local v22 = if module13() then module10 else module9
-		v21 = createElement2(v22, {})
-	end
-
-	v20.RefinementNavBar = v21
-
-	local createElement2 = React.createElement
-	local v23 = {
-		Size = UDim2.new(1, 0, 1, -v11 + v9.bottom),
-		Position = UDim2.fromOffset(0, v11),
-		BackgroundTransparency = 1
-	}
-
-	local v24 = {
-		HeadRefinementPageSceneInteractionFrame = React.createElement(module7),
-		HeadRefinementPageControlPanel = 0
-	}
-	local createElement3 = React.createElement
-	local frame2 = focusable.Frame
-
-	local v26 = if v8 then Vector2.new(0, 1) else Vector2.new(0, 0.5)
-
-	local v27 = if v8 then UDim2.new(0, 0, 1, 0) else UDim2.new(0, v5.Size.Size_900, 0.5, 0)
-	local v28 = if v8 then UDim2.new(1, 0, 0, 0) else UDim2.new(0, v12, 0, 0)
-	local v25 = {
-		BackgroundTransparency = 1,
-		AnchorPoint = v26,
-		Position = v27,
-		Size = v28,
-		AutomaticSize = Enum.AutomaticSize.Y,
-		ZIndex = 3
-	}
-
-	local createElement4 = React.createElement
-	local v30 = focusable[headShapePicker]
-	local v31 = {
-		isUnsupported = v14,
-		items = v13,
-		orientation = v10,
-		tileSize = v10 == deviceOrientationMode.Portrait and "small" or "large",
-		isLoading = v15,
-		containerRef = ref2,
-		NextSelectionUp = ref,
-		isFacialAnimationEnabled = 0,
-		onFacialAnimationToggle = 0,
-		headShapeListMaxHeight = 0
-	}
-
-	if not fFlagHeadRefinementFacialAnimationToggle then
-		v16 = nil
-	end
-
-	v31.isFacialAnimationEnabled = v16
-
-	if not fFlagHeadRefinementFacialAnimationToggle then
-		v17 = nil
-	end
-
-	v31.onFacialAnimationToggle = v17
-
-	if v10 ~= deviceOrientationMode.Landscape then
-		headShapeListHeight = nil
-	end
-
-	v31.headShapeListMaxHeight = headShapeListHeight
-	local v29 = {
-		HeadShapePicker = createElement4(v30, v31),
-		HeadRefinementPageBottomFiller = 0
-	}
-
-	local v32 = if v8 then React.createElement("Frame", {
-		BorderSizePixel = 0,
-		Size = UDim2.new(1, 0, 0, v9.bottom),
-		Position = UDim2.new(0, 0, 1, 0),
-		BackgroundColor3 = v5.Color.Surface.Surface_0.Color3,
-		BackgroundTransparency = v5.Color.Surface.Surface_0.Transparency,
-		ZIndex = 0
-	}) else nil
-	v29.HeadRefinementPageBottomFiller = v32
-	v24.HeadRefinementPageControlPanel = createElement3(frame2, v25, v29)
-	v20.HeadRefinementPageContainer = createElement2("Frame", v23, v24)
-	return createElement(frame, v19, v20)
+	return v12
 end
 
-return (module12((module11(HeadRefinementPage))))
+return module13(v8, {
+	backBehavior = RoactNavigation.BackBehavior.InitialRoute,
+	defaultNavigationOptions = navigationOptions,
+	keepVisitedScreensMounted = not isVRAppBuild()
+})

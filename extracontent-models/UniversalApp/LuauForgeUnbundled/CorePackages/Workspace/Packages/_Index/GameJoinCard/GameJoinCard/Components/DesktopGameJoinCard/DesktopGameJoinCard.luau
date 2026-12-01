@@ -31,6 +31,7 @@ local fFlagJoinabilityCTAContextCopy = SharedFlags.FFlagJoinabilityCTAContextCop
 local fFlagDesktopGameJoinCardGamepadSupport = SharedFlags.FFlagDesktopGameJoinCardGamepadSupport
 local fFlagConsoleOpenGameJoinCard = SharedFlags.FFlagConsoleOpenGameJoinCard
 local fFlagGameJoinCardContent = SharedFlags.FFlagGameJoinCardContent
+local fFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 local useGameJoinCardGamepadNavigation, assignPrimaryFocusRef
 
 if fFlagDesktopGameJoinCardGamepadSupport or fFlagConsoleOpenGameJoinCard then
@@ -147,7 +148,8 @@ local function DesktopGameJoinCard(props)
 				},
 				props.onClose,
 				function(props2, p2)
-					return React.createElement(button, {
+					local createElement = React.createElement
+					local v21 = {
 						ref = props2.focusRef,
 						text = props2.text,
 						onActivated = function()
@@ -159,8 +161,13 @@ local function DesktopGameJoinCard(props)
 						size = props2.inputSize,
 						width = props2.width,
 						tag = "align-x-center fill size-full-0",
-						LayoutOrder = p2
-					})
+						LayoutOrder = p2,
+						testId = 0
+					}
+
+					local v22 = if fFlagLuaAppAddTestIdsForArrow then `--game-join-card-action-{props2.id}` else nil
+					v21.testId = v22
+					return createElement(button, v21)
 				end
 			)
 		end
@@ -428,7 +435,8 @@ local function DesktopGameJoinCard(props)
 					size = inputSize.Medium,
 					tag = "align-x-center fill size-full-0",
 					width = UDim.new(1, 0),
-					LayoutOrder = 1
+					LayoutOrder = 1,
+					testId = fFlagLuaAppAddTestIdsForArrow and "--game-join-card-action-JoinExperience" or nil
 				})
 			end
 
@@ -451,7 +459,8 @@ local function DesktopGameJoinCard(props)
 				onActivated = v12,
 				onStateChanged = v13,
 				stateLayer = { affordance = stateLayerAffordance.None },
-				LayoutOrder = 3
+				LayoutOrder = 3,
+				testId = fFlagLuaAppAddTestIdsForArrow and "--game-join-card-action-ViewProfile" or nil
 			}, {
 				Label = React.createElement(text, {
 					Text = v14,

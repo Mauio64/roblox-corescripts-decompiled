@@ -31,6 +31,7 @@ local FlyoutContentSettings = require(script.Parent.Parent.Config.FlyoutContentS
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagEnableFlyoutMenuRobuxCardRefactor = SharedFlags2.FFlagEnableFlyoutMenuRobuxCardRefactor
 local FFlagEnableSharedFlyoutRobuxPill = SharedFlags2.FFlagEnableSharedFlyoutRobuxPill
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags2.FFlagLuaAppAddTestIdsForArrow
 local robuxPill
 
 if FFlagEnableSharedFlyoutRobuxPill then
@@ -69,7 +70,8 @@ local function RobuxPill(props)
 			robuxBalance = props.robuxBalance,
 			buyButtonText = v3.buyRobux,
 			onBuyActivated = v4,
-			showBorder = not FFlagEnableFlyoutMenuRobuxCardRefactor
+			showBorder = not FFlagEnableFlyoutMenuRobuxCardRefactor,
+			buyButtonTestId = FFlagLuaAppAddTestIdsForArrow and "--core-ui-flyout-button-buy-robux" or nil
 		})
 	end
 

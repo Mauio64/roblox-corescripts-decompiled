@@ -9,8 +9,10 @@ local GoalLockedActionId = require("@game/CorePackages/Workspace/Packages/_Works
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Analytics/Goals/GoalTypes")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Chat/chatTypes")
 local FFlagBuildAdsManagerUniverseUrl = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildAdsManagerUniverseUrl")
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceAdsAndRobuxTelemetry")
 local FFlagBuildExperienceMonetizationNativeUI = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceMonetizationNativeUI")
 local FFlagEnablePaidAds = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagEnablePaidAds")
+local fFlagBuildAdsFundedNotCreatedError = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagBuildAdsFundedNotCreatedError
 local adCampaignEligibilityUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Ads/adCampaignEligibilityUtils")
 local adCampaignScheduleUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Ads/adCampaignScheduleUtils")
 local AdCampaignCreatedToast = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Ads/AdCampaignCreatedToast")
@@ -38,6 +40,7 @@ local function useCreateAdAction(p2)
 	local v10, v11 = useGetAdCampaignEligibility(v9)
 	local v12 = useCreateAdCampaign(p2)
 	local clearCreateError = v12.clearCreateError
+	local dismissCreateError = v12.dismissCreateError
 	local createCampaign = v12.createCampaign
 	local isCreatePending = v12.isCreatePending
 	local hasCreateError = v12.hasCreateError
@@ -88,8 +91,13 @@ local function useCreateAdAction(p2)
 
 	local v18 = React.useCallback(function()
 		setState(false)
-		clearCreateError()
-	end, { clearCreateError })
+
+		if fFlagBuildAdsFundedNotCreatedError then
+			dismissCreateError()
+		else
+			clearCreateError()
+		end
+	end, { clearCreateError, dismissCreateError })
 
 	local v19 = React.useCallback(function(p3)
 		ref.current = v10
@@ -135,8 +143,9 @@ local function useCreateAdAction(p2)
 		local createElement = React.createElement
 		local fragment = React.Fragment
 		local createElement2 = React.createElement
+		local v26 = if FFlagBuildAdsManagerUniverseUrl or FFlagBuildExperienceAdsAndRobuxTelemetry then p2 else nil
 		local v25 = {
-			universeId = if FFlagBuildAdsManagerUniverseUrl then p2 else nil,
+			universeId = v26,
 			isOpen = state,
 			onClose = v18,
 			onCreate = v19,

@@ -25,14 +25,14 @@ if fFlagEnableEdpPreviewPurchaseSurface then
 	set[enums.ProductPurchaseSurface.EDPPreview] = true
 end
 
-function LUAUFORGE_MODULE_GLOBALS_bji_emitPerformanceMetrics(p2, p3)
+function LUAUFORGE_MODULE_GLOBALS_bmB_emitPerformanceMetrics(p2, p3)
 	if p3 ~= nil and set[p3] then
-		LUAUFORGE_MODULE_GLOBALS_bji_emitFPSMetrics(p2, p3)
-		LUAUFORGE_MODULE_GLOBALS_bji_emitTTIMetrics(p3)
+		LUAUFORGE_MODULE_GLOBALS_bmB_emitFPSMetrics(p2, p3)
+		LUAUFORGE_MODULE_GLOBALS_bmB_emitTTIMetrics(p3)
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_bji_emitFPSMetrics(p2, p3)
+function LUAUFORGE_MODULE_GLOBALS_bmB_emitFPSMetrics(p2, p3)
 	intervalPerformanceTracker:startTracking(
 		Constants.PerformanceMetrics.Prefix.UnifiedPurchaseModal .. "_" .. p2 .. "_" .. p3,
 		defineFastInt,
@@ -50,11 +50,11 @@ function LUAUFORGE_MODULE_GLOBALS_bji_emitFPSMetrics(p2, p3)
 	)
 end
 
-function LUAUFORGE_MODULE_GLOBALS_bji_emitTTIMetrics(p2)
+function LUAUFORGE_MODULE_GLOBALS_bmB_emitTTIMetrics(p2)
 	local ttiEventName = getTTIEventName(p2)
 	timeToInteractiveTracker.trackEnd(ttiEventName, {
 		samplingRateOverride = fIntTTIUnifiedPurchaseSamplingRate
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_bji_emitPerformanceMetrics
+return LUAUFORGE_MODULE_GLOBALS_bmB_emitPerformanceMetrics

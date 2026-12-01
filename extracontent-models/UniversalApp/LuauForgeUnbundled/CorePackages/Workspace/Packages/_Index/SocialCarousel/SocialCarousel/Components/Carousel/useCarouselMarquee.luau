@@ -12,7 +12,6 @@ local createMarqueeSessionStore = require("@game/CorePackages/Workspace/Packages
 local getMarqueeSessionStore = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Stores/MarqueeSession/getMarqueeSessionStore").getMarqueeSessionStore
 require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Stores/MarqueeSession/MarqueeScrollContext")
 local tile = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Common/Enums").Tile
-local FFlagSocialCarouselFixColdStartJitter = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Flags/FFlagSocialCarouselFixColdStartJitter")
 local fFlagSocialCarouselInGameTitleMarquee = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagSocialCarouselInGameTitleMarquee
 
 local v5 = {}
@@ -182,12 +181,14 @@ return {
 		local v23 = data.appCompositionEnabled and 0 or data.sideMargin
 		local v24
 
-		if FFlagSocialCarouselFixColdStartJitter and not data.isColdStartLayoutReady then
-			v24 = 0
-		elseif data.showSkeleton then
-			v24 = (data.itemsPerRow or data.defaultSkeletonCount) + 1
+		if data.isColdStartLayoutReady then
+			if data.showSkeleton then
+				v24 = (data.itemsPerRow or data.defaultSkeletonCount) + 1
+			else
+				v24 = list and #list or 0
+			end
 		else
-			v24 = list and #list or 0
+			v24 = 0
 		end
 
 		local v25 = math.min(data.maxTilesToShow or v24, v24)

@@ -14,6 +14,9 @@ local WearTimeSelectedOptionInList = AvatarExperienceTimedOptions.WearTimeSelect
 local useLocalization = Localization.Hooks.useLocalization
 local React = require(parent.React)
 local useConvertedItemData = require(AvatarExperienceInspectAndBuy.Hooks.useConvertedItemData)
+local useRobloxPlusUpsell = require(AvatarExperienceInspectAndBuy.Hooks.useRobloxPlusUpsell)
+local UniversalAppPolicy = require(parent.UniversalAppPolicy)
+local getAppFeaturePolicies = UniversalAppPolicy.getAppFeaturePolicies
 require(AvatarExperienceInspectAndBuy.Types)
 local Constants = require(AvatarExperienceInspectAndBuy.Constants)
 local AssetLocalizationKeys = Constants.AssetLocalizationKeys
@@ -42,10 +45,12 @@ local useItemSelectionStore = ItemSelectionStoreContext.useItemSelectionStore
 
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXMarketplaceLicensingItemCards = AvatarExperienceFlags.FFlagAXMarketplaceLicensingItemCards
+local AvatarExperienceFlags2 = require(parent.AvatarExperienceFlags)
+local FFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags2.FFlagAXIaBPlusExclusiveUpsell
 
 local CatalogItemCardStatusIconTypeEnum = AXCommon.Components.CatalogItemCard.CatalogItemCardStatusIconTypeEnum
 
-return function(p, layoutOrder: number, _, callback, p2: number)
+return function(p, layoutOrder: number, p2, callback, p3: number)
 	local v = useTokens()
 	local v2, v3 = useConvertedItemData(p)
 	local v4
@@ -56,10 +61,21 @@ return function(p, layoutOrder: number, _, callback, p2: number)
 		v4 = AssetLocalizationKeys
 	end
 
-	local v5 = useLocalization((Cryo.Dictionary.join(v4, PriceStatusLocalizationKeys)))
+	local v5 = useLocalization((Cryo.Dictionary.join(
+		v4,
+		PriceStatusLocalizationKeys,
+		FFlagAXIaBPlusExclusiveUpsell and {
+			exclusiveWithPlus = "Feature.Avatar.BackgroundGeneration.Label.ExclusiveWithPlus"
+		} or {}
+	)))
+	local v6
 
-	local v6 = useItemSelectionStore()
-	local v7 = useSignalState(v6.getItemData(p.id))
+	if FFlagAXIaBPlusExclusiveUpsell then
+		v6 = useRobloxPlusUpsell(v2)
+	end
+
+	local v7 = useItemSelectionStore()
+	local v8 = useSignalState(v7.getItemData(p.id))
 
 	local isOwned = React.useMemo(function(): boolean
 		return getPriceStatus(v2) == PriceStatus.Owned
@@ -74,29 +90,29 @@ return function(p, layoutOrder: number, _, callback, p2: number)
 		local clone = table.clone(v2.timedOptions)
 		table.insert(clone, { days = 0, price = price, selected = true })
 
-		v6.setItemData(p.id, { timedOptions = clone })
-	end, { v2, p.id, v6 })
+		v7.setItemData(p.id, { timedOptions = clone })
+	end, { v2, p.id, v7 })
 
-	local onTimedOptionPriceChanged = React.useCallback(function(p3: number, p4: number?)
-		if not (v7 and v7.timedOptions) then
+	local onTimedOptionPriceChanged = React.useCallback(function(p4: number, p5: number?)
+		if not (v8 and v8.timedOptions) then
 			return
 		end
 
 		local timedOptions = {}
 
-		for _, timedOption in v7.timedOptions do
-			local v8 = {
+		for _, timedOption in v8.timedOptions do
+			local v9 = {
 				days = timedOption.days,
 				price = timedOption.price,
-				selected = timedOption.price == p3 and (p4 == nil or timedOption.days == p4)
+				selected = timedOption.price == p4 and (p5 == nil or timedOption.days == p5)
 			}
-			table.insert(timedOptions, v8)
+			table.insert(timedOptions, v9)
 		end
 
-		v6.setItemData(p.id, { timedOptions = timedOptions })
-	end, { p.id, v7, v6 })
+		v7.setItemData(p.id, { timedOptions = timedOptions })
+	end, { p.id, v8, v7 })
 
-	local timedOptions = v7 and v7.timedOptions or nil
+	local timedOptions = v8 and v8.timedOptions or nil
 
 	local selectedTimedOptionPrice = React.useMemo(function()
 		if not timedOptions then
@@ -125,8 +141,33 @@ return function(p, layoutOrder: number, _, callback, p2: number)
 		or nil
 	local priceLineContent
 
-	if v3 == RetrievalStatus.Done then
+	if
+		FFlagAXIaBPlusExclusiveUpsell
+		and v3 == RetrievalStatus.Done
+		and v2.isPlusExclusive
+		and not (isOwned or getAppFeaturePolicies().getDisableBlackbirdEntrypoints())
+	then
+		priceLineContent = {
+			{
+				type = "text",
+				text = v5.exclusiveWithPlus,
+				icon = Foundation.Enums.IconName.RobloxPlus
+			}
+		}
+	elseif v3 == RetrievalStatus.Done then
 		priceLineContent = getPriceLineContent(v2, v, v5)
+	end
+
+	local actionButton
+
+	if v6 then
+		actionButton = React.createElement(Foundation.Button, {
+			testId = `--economy-avatar-experience-button-item-row-get-roblox-plus-{p2}-{p.itemType}-{p.id}`,
+			text = v6.text,
+			size = Foundation.Enums.InputSize.Small,
+			variant = Foundation.Enums.ButtonVariant.Standard,
+			onActivated = v6.onActivated
+		})
 	end
 
 	local creator = v2.creator and {
@@ -149,7 +190,7 @@ return function(p, layoutOrder: number, _, callback, p2: number)
 		callback(p)
 	end, { callback, p })
 
-	local v8 = {
+	local v9 = {
 		title = v2.name,
 		presentationSlot = React.createElement(ItemCardThumbnail, { url = itemThumbnailUrl }),
 		itemSubType = itemSubType,
@@ -169,7 +210,8 @@ return function(p, layoutOrder: number, _, callback, p2: number)
 		timedOptions = 0,
 		onTimedOptionPriceChanged = 0,
 		selectedTimedOptionPrice = 0,
-		wearTimeSelectedOptionInList = 0
+		wearTimeSelectedOptionInList = 0,
+		actionButton = 0
 	}
 	local itemLicensingInfo
 
@@ -177,20 +219,21 @@ return function(p, layoutOrder: number, _, callback, p2: number)
 		itemLicensingInfo = v2.itemLicensingInfo
 	end
 
-	v8.itemLicensingInfo = itemLicensingInfo
-	v8.priceLineContent = priceLineContent
-	v8.LayoutOrder = layoutOrder
-	v8.Size = UDim2.fromOffset(p2, 0)
-	v8.headerSize = UDim2.fromOffset(p2, p2)
-	v8.footerAutomaticSize = Enum.AutomaticSize.XY
-	v8.AutomaticSize = Enum.AutomaticSize.XY
-	v8.onActivated = onActivated
-	v8.ref = ref
-	v8.itemStatus = itemStatus
-	v8.isOwned = isOwned
-	v8.timedOptions = timedOptions
-	v8.onTimedOptionPriceChanged = onTimedOptionPriceChanged
-	v8.selectedTimedOptionPrice = selectedTimedOptionPrice
-	v8.wearTimeSelectedOptionInList = WearTimeSelectedOptionInList
-	return v8
+	v9.itemLicensingInfo = itemLicensingInfo
+	v9.priceLineContent = priceLineContent
+	v9.LayoutOrder = layoutOrder
+	v9.Size = UDim2.fromOffset(p3, 0)
+	v9.headerSize = UDim2.fromOffset(p3, p3)
+	v9.footerAutomaticSize = Enum.AutomaticSize.XY
+	v9.AutomaticSize = Enum.AutomaticSize.XY
+	v9.onActivated = onActivated
+	v9.ref = ref
+	v9.itemStatus = itemStatus
+	v9.isOwned = isOwned
+	v9.timedOptions = timedOptions
+	v9.onTimedOptionPriceChanged = onTimedOptionPriceChanged
+	v9.selectedTimedOptionPrice = selectedTimedOptionPrice
+	v9.wearTimeSelectedOptionInList = WearTimeSelectedOptionInList
+	v9.actionButton = actionButton
+	return v9
 end

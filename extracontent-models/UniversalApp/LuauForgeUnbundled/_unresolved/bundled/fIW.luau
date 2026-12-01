@@ -1,113 +1,70 @@
-local appPage = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/RobloxAppEnums").AppPage
-local affiliateJoinLinkResolver = require("@luauforge/bundled/fIX").AffiliateJoinLinkResolver
+local CorePackages = game:GetService("CorePackages")
 
-local playButtonReferralSource = require("@luauforge/bundled/fIC").PlayButtonReferralSource
+local Cryo = require(CorePackages.Packages.Cryo)
+local Roact = require(CorePackages.Packages.Roact)
+local RoactGamepad = require(CorePackages.Packages.RoactGamepad)
+local focusable = RoactGamepad.Focusable
+local UIBlox = require(CorePackages.Packages.UIBlox)
+local withSelectionCursorProvider = UIBlox.App.SelectionImage.withSelectionCursorProvider
+local cursorKind = UIBlox.App.SelectionImage.CursorKind
 
-local module = require("@luauforge/bundled/fIE")
+local imageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
 
-local ExperienceInviteStatus = require("@game/CorePackages/Packages/_Index/RoduxShareLinks/RoduxShareLinks/Enums/ExperienceInviteStatus")
-local module3 = require("@luauforge/bundled/fIe")
-require("@luauforge/bundled/fIx")
-local module4 = require("@luauforge/bundled/fIj")
+local module = require("@luauforge/bundled/eoX")
 
-local fFlagEnableShareLinksInGameDetailEvent = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagEnableShareLinksInGameDetailEvent
+local function TouchFriendlyIconButton(props)
+	local zIndex = props.ZIndex
+	local position = props.Position
+	local anchorPoint = props.AnchorPoint
+	local size = props.Size
+	local layoutOrder = props.LayoutOrder
+	local onActivated = props.onActivated
+	local icon = props.icon
+	local iconSize = props.iconSize
+	local iconPosition = props.iconPosition or UDim2.new(0.5, 0, 0.5, 0)
+	local iconAnchorPoint = props.iconAnchorPoint or Vector2.new(0.5, 0.5)
+	local iconColor = props.iconColor
+	local iconTransparency = props.iconTransparency
+	local useUIBloxImageSet = props.useUIBloxImageSet
+	local v5 = props[Roact.Children]
+	local v6 = props[Roact.Change.AbsolutePosition]
+	local v7 = useUIBloxImageSet and imageSetLabel or module
+	local forwardRef = props.forwardRef
 
-local v5 = { HOME = "Home", INVALID = "Invalid", PROFILE = "Profile" }
-
-return function(p2, p3, p4)
-	local shareLinksAnalytics = p4.analyticsImpls.shareLinksAnalytics
-	return affiliateJoinLinkResolver.resolveReferralCode(p4.network, p2):andThen(function(p5)
-		local responseBody = p5.responseBody
-		local gameDetail = appPage.GameDetail
-		local linkId = tostring(responseBody.linkId)
-		local universeId
-
-		if not (responseBody.universeId == nil or responseBody.universeId == 0) then
-			universeId = tostring(responseBody.universeId)
-		end
-
-		local v6 = {
-			linkStatus = ExperienceInviteStatus.Valid,
-			linkType = module4.ExperienceAffiliate,
-			linkId = linkId,
-			universeId = universeId,
-			isViaAppsFlyer = false
-		}
-
-		shareLinksAnalytics.resolveLink(v6)
-
-		if responseBody.universeId == nil or responseBody.universeId == 0 then
-			if responseBody.fallbackType == "Profile" then
-				return {
-					{
-						{ name = appPage.Home },
-						{
-							name = appPage.ProfilePlatform,
-							detail = tostring(responseBody.fallbackId)
-						}
-					}
-				}
-			end
-
-			return {
-				{
-					{ name = appPage.Home }
-				}
-			}
-		else
-			if fFlagEnableShareLinksInGameDetailEvent then
-				module3(universeId, "ExperienceAffiliateShareLink", {
-					linkType = module4.ExperienceAffiliate,
-					linkId = linkId
-				})
-			else
-				module3(universeId, "ExperienceAffiliateShareLink")
-			end
-
-			local v7 = {
-				mountAsFullView = true,
-				mountAnimation = false,
-				referralSource = playButtonReferralSource.ExperienceAffiliateLink
-			}
-
-			local joinData = responseBody.joinData
-
-			if joinData then
-				v7 = module.mergeExperienceJoinData(v7, joinData)
-			end
-
-			return {
-				{
-					{ name = appPage.Games }
-				},
-				{
-					{ name = appPage.Games },
-					{ name = gameDetail, detail = universeId, extraProps = v7 }
-				}
-			}
-		end
-	end):catch(function()
-		local v6 = {
-			linkStatus = ExperienceInviteStatus.Invalid,
-			linkId = "",
-			linkType = module4.ExperienceAffiliate,
-			isViaAppsFlyer = false
-		}
-
-		shareLinksAnalytics.resolveLink(v6)
-
-		return {
-			{
-				{ name = appPage.Home },
-				{
-					name = appPage.ShareLinkInvalidModal,
-					extraProps = {
-						closeModal = function()
-							shareLinksAnalytics.errorJoinDialogButtonClick(v6)
-						end
-					}
-				}
-			}
-		}
+	return withSelectionCursorProvider(function(callback)
+		return Roact.createElement(focusable.TextButton, {
+			ZIndex = zIndex,
+			Position = position,
+			AnchorPoint = anchorPoint,
+			Size = size,
+			LayoutOrder = layoutOrder,
+			BackgroundTransparency = 1,
+			Text = "",
+			[Roact.Event.Activated] = onActivated,
+			[Roact.Change.AbsolutePosition] = v6,
+			[Roact.Ref] = forwardRef,
+			NextSelectionLeft = props.NextSelectionLeft,
+			NextSelectionRight = props.NextSelectionRight,
+			NextSelectionUp = props.NextSelectionUp,
+			NextSelectionDown = props.NextSelectionDown,
+			inputBindings = props.inputBindings,
+			SelectionImageObject = callback(cursorKind.RoundedRectNoInset)
+		}, {
+			NavigationButton = Roact.createElement(v7, {
+				Size = UDim2.new(0, iconSize, 0, iconSize),
+				Position = iconPosition,
+				AnchorPoint = iconAnchorPoint,
+				Image = icon,
+				ImageColor3 = iconColor,
+				ImageTransparency = iconTransparency,
+				BackgroundTransparency = 1
+			}, v5)
+		})
 	end)
 end
+
+return Roact.forwardRef(function(p2, p3)
+	return Roact.createElement(TouchFriendlyIconButton, Cryo.Dictionary.join(p2, {
+		forwardRef = p3
+	}))
+end)

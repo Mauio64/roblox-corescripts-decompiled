@@ -65,6 +65,7 @@ local useRobloxLocale = require(AppChat.Hooks.useRobloxLocale)
 local ReplyingToMessageProvider = require(AppChat.Components.ChatConversation.MessageInteraction.ReplyingContext.ReplyingToMessageProvider)
 local FFlagAppChatSignalsReplyStore = require(AppChat.Flags.FFlagAppChatSignalsReplyStore)
 local FFlagAppChatReactivePaneLayoutOnRotation = SharedFlags.FFlagAppChatReactivePaneLayoutOnRotation
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local UIBlox2 = require(parent.UIBlox)
 local LayerCollectorProvider = UIBlox2.Core.Layout.LayerCollector.LayerCollectorProvider
 local AppChatNetworking = require(parent.AppChatNetworking)
@@ -208,41 +209,41 @@ function AppChatEntryPoint(p)
 	end, { dispatch, v6, placementInExperience })
 
 	local chatIsVisible = useChatIsVisible()
+	local v9 = FFlagAppChatReactivePaneLayoutOnRotation or FFlagKeepSideSheetOpenBesideMenu and placementInExperience
+	local v10 = nil
+	local setActiveConversationId, v11
 
-	local v9 = nil
-	local setActiveConversationId, v10
-
-	if FFlagAppChatReactivePaneLayoutOnRotation then
-		v9, setActiveConversationId, v10 = useReactivePaneRestore(joined)
+	if v9 then
+		v10, setActiveConversationId, v11 = useReactivePaneRestore(joined)
 	else
 		setActiveConversationId = joined.setActiveConversationId
-		v10 = joined.navigateToRootStack
+		v11 = joined.navigateToRootStack
 	end
 
-	local v11 = React.useMemo(function()
+	local v12 = React.useMemo(function()
 		return {
 			container = RoactNavigation.createAppContainer(getRoactChatStackNavigator(
 				joined.wideMode and v3 or v2,
-				v10,
+				v11,
 				joined.androidBackButtonSignal,
 				joined.androidBackButtonConnection
 			)),
-			restoreParameters = v9 and v9.current and { conversationId = v9.current } or nil
+			restoreParameters = v10 and v10.current and { conversationId = v10.current } or nil
 		}
 	end, {
 		joined.wideMode,
 		v3,
 		v2,
-		v10,
+		v11,
 		joined.androidBackButtonSignal,
 		joined.androidBackButtonConnection,
-		v9
+		v10
 	})
 
-	local v12 = useRef(nil)
+	local v13 = useRef(nil)
 
-	if not FFlagAppChatReactivePaneLayoutOnRotation and not placementInExperience and v12.current == nil then
-		v12.current = RoactNavigation.createAppContainer(getRoactChatStackNavigator(
+	if not FFlagAppChatReactivePaneLayoutOnRotation and not placementInExperience and v13.current == nil then
+		v13.current = RoactNavigation.createAppContainer(getRoactChatStackNavigator(
 			joined.wideMode and v3 or v2,
 			joined.navigateToRootStack,
 			joined.androidBackButtonSignal,
@@ -250,17 +251,17 @@ function AppChatEntryPoint(p)
 		))
 	end
 
-	local v13
+	local v14
 
 	if placementInExperience or FFlagAppChatReactivePaneLayoutOnRotation then
-		v13 = v11.container
+		v14 = v12.container
 	else
-		v13 = v12.current
+		v14 = v13.current
 	end
 
-	local v14 = useRef(false)
-	local v15 = useRef(nil)
-	local v16 = useRef(function(...) end)
+	local v15 = useRef(false)
+	local v16 = useRef(nil)
+	local v17 = useRef(function(...) end)
 
 	useEffect(function()
 		if joined.logger then
@@ -268,15 +269,15 @@ function AppChatEntryPoint(p)
 		end
 	end, { joined.logger })
 
-	local v17 = useCallback(function(p2)
-		if not v14.current then
+	local v18 = useCallback(function(p2)
+		if not v15.current then
 			return
 		end
 
-		if v16.current then
-			v16.current(p2)
+		if v17.current then
+			v17.current(p2)
 		end
-	end, { v14, v16 })
+	end, { v15, v17 })
 
 	local navigateToLuaAppPages = joined.navigateToLuaAppPages
 	useEffect(function()
@@ -290,13 +291,13 @@ function AppChatEntryPoint(p)
 		setOverlayDefaultProps({ onViewUserProfile = onViewUserProfile })
 	end, { navigateToLuaAppPages })
 
-	local v18 = useCallback(function(conversationId)
+	local v19 = useCallback(function(conversationId)
 		return RoactNavigation.Actions.navigate({
 			routeName = EnumScreens.ChatConversation,
 			params = { conversationId = conversationId }
 		})
 	end, {})
-	local v19 = useCallback(function(conversationId, extraParams)
+	local v20 = useCallback(function(conversationId, extraParams)
 		local actions = {
 			RoactNavigation.Actions.navigate({
 				routeName = EnumScreens.ChatConversation,
@@ -327,7 +328,7 @@ function AppChatEntryPoint(p)
 		})
 	end, { joined.wideMode })
 
-	local v20 = useCallback(function(p2)
+	local v21 = useCallback(function(p2)
 		return dispatch(createConversation("one_to_one", { p2 }))
 	end, { dispatch })
 
@@ -336,11 +337,11 @@ function AppChatEntryPoint(p)
 	end, { dispatch })
 
 	local externalDispatchConnector = useCallback(function(current)
-		v16.current = current
+		v17.current = current
 
 		if not joined.updateExternalNavigationForScreen then
 			return function()
-				v16.current = nil
+				v17.current = nil
 			end
 		end
 
@@ -356,12 +357,12 @@ function AppChatEntryPoint(p)
 						conversationId = conversationId,
 						dispatch = dispatch,
 						onAccepted = function()
-							current(v19(conversationId, omit))
+							current(v20(conversationId, omit))
 						end,
 						requireMultiUserForU13 = true
 					})
 				else
-					current(v19(conversationId, omit))
+					current(v20(conversationId, omit))
 				end
 			end, EnumScreens.SquadLobby)
 		end
@@ -402,7 +403,7 @@ function AppChatEntryPoint(p)
 								})
 							end
 
-							current(v18(conversationId))
+							current(v19(conversationId))
 						end
 					})
 
@@ -421,7 +422,7 @@ function AppChatEntryPoint(p)
 						conversationId
 					)
 
-					current(v18(conversationId))
+					current(v19(conversationId))
 				end):catch(function(p3)
 					Logger2:warning(
 						"Error in fetchLatestConversationDetails request before navigate to conversation. error: {}",
@@ -442,7 +443,7 @@ function AppChatEntryPoint(p)
 				end
 
 				spawn(function()
-					v20(userId):andThen(function(p3)
+					v21(userId):andThen(function(p3)
 						if FFlagAppChatPerfTracking then
 							AppChatPerfTracker.start(AppChatPerfTracker.Events.ChatConversationTTI, {
 								conversationId = p3.id
@@ -459,11 +460,11 @@ function AppChatEntryPoint(p)
 								conversationId = p3.id,
 								dispatch = dispatch,
 								onAccepted = function()
-									current(v18(p3.id))
+									current(v19(p3.id))
 								end
 							})
 						else
-							current(v18(p3.id))
+							current(v19(p3.id))
 						end
 					end):catch(function(p3)
 						Logger2:warning(
@@ -497,37 +498,37 @@ function AppChatEntryPoint(p)
 				updateExternalNavigationForScreen(nil, EnumScreens.SquadLobby)
 			end
 
-			v16.current = nil
+			v17.current = nil
 		end
 	end, {
-		v16,
-		v20,
+		v17,
+		v21,
 		dispatch,
 		fetchLatestConversationDetails2,
-		v18,
 		v19,
+		v20,
 		joined.updateExternalNavigationForScreen,
 		joined.wideMode
 	})
 
-	local v21 = useCallback(function(object)
-		if v15.current then
-			v15.current:disconnect()
-			v15.current = nil
+	local v22 = useCallback(function(object)
+		if v16.current then
+			v16.current:disconnect()
+			v16.current = nil
 		end
 
 		if object then
-			v15.current = object:connect(v17)
+			v16.current = object:connect(v18)
 		end
-	end, { v15, v17 })
+	end, { v16, v18 })
 
 	useEffect(function()
-		v14.current = true
-		v21(joined.rnBypassActionSignal)
+		v15.current = true
+		v22(joined.rnBypassActionSignal)
 
 		return function()
-			v14.current = false
-			v21(nil)
+			v15.current = false
+			v22(nil)
 
 			dispatch(EnteredChatFromEntryPoint())
 		end
@@ -558,14 +559,14 @@ function AppChatEntryPoint(p)
 		return function() end
 	end, { dispatch, placementInExperience, joined.requestedRoute, joined.clearRequestedRoute })
 
-	local v22 = nil
+	local v23 = nil
 	local conversationId
 
 	if GetFFlagIsSquadEnabled() then
 		conversationId = useCurrentSquadParentChannelId()
 
 		if GetFFlagEnableCrossExpVoice() then
-			v22 = useIsVoiceConnected()
+			v23 = useIsVoiceConnected()
 		end
 	else
 		conversationId = nil
@@ -579,7 +580,7 @@ function AppChatEntryPoint(p)
 			and joined.requestedRoute == nil
 			and conversationId
 		then
-			if GetFFlagEnableCrossExpVoice() and v22 then
+			if GetFFlagEnableCrossExpVoice() and v23 then
 				dispatch(NavigateIntoChat({
 					screen = EnumScreens.SquadLobby,
 					params = { userId = v6, conversationId = conversationId }
@@ -594,17 +595,17 @@ function AppChatEntryPoint(p)
 	end, {})
 
 	useEffect(function()
-		v21(joined.rnBypassActionSignal)
-	end, { joined.rnBypassActionSignal, v21 })
+		v22(joined.rnBypassActionSignal)
+	end, { joined.rnBypassActionSignal, v22 })
 
-	local v23 = usePageSideMargin(v13.current, FFlagLuaAppCompositionAppChat)
-	local v24 = React.useMemo(function()
+	local v24 = usePageSideMargin(v14.current, FFlagLuaAppCompositionAppChat)
+	local v25 = React.useMemo(function()
 		return {
-			outer = placementInExperience and 12 or v23,
-			inner = placementInExperience and 12 or v23,
+			outer = placementInExperience and 12 or v24,
+			inner = placementInExperience and 12 or v24,
 			default = 12
 		}
-	end, { v23, placementInExperience })
+	end, { v24, placementInExperience })
 	local topBarHeight
 
 	if FFlagAppChatFoundationHeaderBar then
@@ -613,7 +614,7 @@ function AppChatEntryPoint(p)
 		topBarHeight = nil
 	end
 
-	local v25 = useStyle()
+	local v26 = useStyle()
 
 	local setTabBarVisible = useCallback(function(p2)
 		dispatch(SetTabBarVisible(p2))
@@ -621,15 +622,15 @@ function AppChatEntryPoint(p)
 
 	if not FFlagAppChatFoundationHeaderBar then
 		local y = UserInputService.NavBarSize.Y
-		local v26
+		local v27
 
 		if v5 then
-			v26 = v5.Size.Size_1400
+			v27 = v5.Size.Size_1400
 		else
-			v26 = NAV_BAR_WITH_FACEPILE_SIZE
+			v27 = NAV_BAR_WITH_FACEPILE_SIZE
 		end
 
-		topBarHeight = math.max(y, v26)
+		topBarHeight = math.max(y, v27)
 	end
 
 	local size_100
@@ -656,9 +657,9 @@ function AppChatEntryPoint(p)
 			isInExperience = placementInExperience,
 			isVisible = joined.isVisible,
 			notificationCount = joined.notificationCount,
-			appChatOuterPadding = v24.outer,
-			appChatInnerPadding = v24.inner,
-			appChatDefaultPadding = v24.default,
+			appChatOuterPadding = v25.outer,
+			appChatInnerPadding = v25.inner,
+			appChatDefaultPadding = v25.default,
 			topBarUtilityIconSideMargin = size_100,
 			showSearchRow = placementInExperience,
 			navigateToRootStack = joined.navigateToRootStack,
@@ -677,7 +678,7 @@ function AppChatEntryPoint(p)
 			placementInExperience,
 			joined.isVisible,
 			joined.notificationCount,
-			v24,
+			v25,
 			size_100,
 			placementInExperience,
 			joined.navigateToRootStack,
@@ -691,13 +692,13 @@ function AppChatEntryPoint(p)
 	local createElement = React.createElement
 	local parameters
 
-	if FFlagAppChatReactivePaneLayoutOnRotation then
-		parameters = v11.restoreParameters
+	if v9 then
+		parameters = v12.restoreParameters
 	else
 		parameters = joined.parameters
 	end
 
-	local element = createElement(v13, {
+	local element = createElement(v14, {
 		externalDispatchConnector = externalDispatchConnector,
 		parameters = parameters,
 		setActiveConversationId = setActiveConversationId,
@@ -713,11 +714,11 @@ function AppChatEntryPoint(p)
 		{ navigation = element }
 	)
 
-	local v26 = React.useMemo(function()
+	local v27 = React.useMemo(function()
 		return { chatPlacement = joined.chatPlacement }
 	end, { joined.chatPlacement })
 
-	local navigation = React.createElement(ChatPlacementContext.Provider, { value = v26 }, {
+	local navigation = React.createElement(ChatPlacementContext.Provider, { value = v27 }, {
 		navigation = element2
 	})
 
@@ -754,7 +755,7 @@ function AppChatEntryPoint(p)
 		currentSquadId = nil
 	end
 
-	local v27 = React.useMemo(function()
+	local v28 = React.useMemo(function()
 		return {
 			context = "platformChat",
 			locale = locale,
@@ -777,17 +778,17 @@ function AppChatEntryPoint(p)
 		local backgroundColor
 
 		if getFFlagFixChatsBottomInsetBackgroundColor() then
-			backgroundColor = v25.Theme.BackgroundDefault.Color
+			backgroundColor = v26.Theme.BackgroundDefault.Color
 		else
-			backgroundColor = v25.Theme.NavigationBar.Color
+			backgroundColor = v26.Theme.NavigationBar.Color
 		end
 
 		local backgroundTransparency
 
 		if getFFlagFixChatsBottomInsetBackgroundColor() then
-			backgroundTransparency = v25.Theme.BackgroundDefault.Transparency
+			backgroundTransparency = v26.Theme.BackgroundDefault.Transparency
 		else
-			backgroundTransparency = v25.Theme.NavigationBar.Transparency
+			backgroundTransparency = v26.Theme.NavigationBar.Transparency
 		end
 
 		bottomInsetBackground = createElement4("Frame", {
@@ -801,7 +802,7 @@ function AppChatEntryPoint(p)
 	end
 
 	local element3 = createElement2(AnalyticsProvider, { localUserId = v6, entryPoint = entryPoint }, {
-		telemetry = createElement3(provider, { value = v27 }, {
+		telemetry = createElement3(provider, { value = v28 }, {
 			navigation = navigation2,
 			BottomInsetBackground = bottomInsetBackground
 		})

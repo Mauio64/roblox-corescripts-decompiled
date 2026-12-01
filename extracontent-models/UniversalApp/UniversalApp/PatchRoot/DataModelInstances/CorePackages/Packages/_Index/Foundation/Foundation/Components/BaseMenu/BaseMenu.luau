@@ -50,6 +50,15 @@ local function BaseMenu(p, ref)
 		setState(true)
 	end, {})
 
+	if Flags.FoundationPopoverPluginSettleRenders then
+		local v8 = #v7.openPath > 0
+		React.useEffect(function()
+			if v4.isOpen == false and v8 then
+				v7.reset()
+			end
+		end, { v4.isOpen, v8, v7.reset })
+	end
+
 	local v8 = React.useMemo(function()
 		return width:map(function(udim: UDim?)
 			if udim then

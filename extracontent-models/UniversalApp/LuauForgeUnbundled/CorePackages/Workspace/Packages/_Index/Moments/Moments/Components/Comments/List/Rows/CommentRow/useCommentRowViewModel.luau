@@ -23,8 +23,6 @@ local useCommentBodyToggle = require("@game/CorePackages/Workspace/Packages/_Ind
 local useCommentBodyTranslationFade = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Comments/List/Rows/CommentRow/useCommentBodyTranslationFade")
 local useCommentTimestamp = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Comments/List/Rows/CommentRow/useCommentTimestamp")
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Comments/List/Rows/CommentRowTypes")
-
-local fFlagMomentsEngagementMetricsFeature = MomentsCommon.Flags.FFlagMomentsEngagementMetricsFeature
 local getMomentsCapabilities = MomentsCommon.Stores.GetMomentsCapabilities
 
 local feedbackManagerInjectionContext = UIBlox.Core.Control.FeedbackManagerInjectionContext
@@ -202,12 +200,8 @@ local function useCommentRowViewModel(data)
 	end
 
 	local v24 = Localization.abbreviateCount(v23, LocalizationService.RobloxLocaleId) or tostring(v23)
-	local v25
 
-	if fFlagMomentsEngagementMetricsFeature then
-		v25 = not SignalsReact.useSignalState(getMomentsCapabilities(false).getIsEngagementMetricsEnabled)
-	end
-
+	local v25 = not SignalsReact.useSignalState(getMomentsCapabilities(false).getIsEngagementMetricsEnabled)
 	local v26 = v19 and not (v22 or v20)
 	local v27 = React.useCallback(function()
 		if not v19 or v22 or reactions == nil or thumbsUpEmoteId == nil then

@@ -1,4 +1,4 @@
-local module = require("@luauforge/deferred/dZQ")
+local module = require("@luauforge/deferred/ehx")
 
 local v5 = { byUserId = {} }
 

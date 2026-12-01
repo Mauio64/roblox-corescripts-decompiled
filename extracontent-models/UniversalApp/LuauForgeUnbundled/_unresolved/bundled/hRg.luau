@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/SponsoredAdViewability/SponsoredAdViewability"))
+return { GetUnreadConversationCount = require("@luauforge/bundled/hRf") }

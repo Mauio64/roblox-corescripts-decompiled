@@ -12,6 +12,7 @@ local isSpatial = AppCommonLib.isSpatial
 local ttiDebugLog = require("@game/CorePackages/Workspace/Packages/_Index/TimeToInteractiveTracker/TimeToInteractiveTracker/Utils/ttiDebugLog")
 local Util = require("@game/CorePackages/Workspace/Packages/_Index/TimeToInteractiveTracker/TimeToInteractiveTracker/Utils/Util")
 local FFlagTTITrackerMemoryTracking = require("@game/CorePackages/Workspace/Packages/_Index/TimeToInteractiveTracker/TimeToInteractiveTracker/Utils/FFlagTTITrackerMemoryTracking")
+local fFlagTTIEventStreamPlaySessionContext = require("@game/CorePackages/Workspace/Packages/_Workspace/TimeToInteractiveTracker/SharedFlags").FFlagTTIEventStreamPlaySessionContext
 require("@game/CorePackages/Workspace/Packages/_Index/TimeToInteractiveTracker/TimeToInteractiveTracker/Stores/types")
 
 local defineFastString = game:DefineFastString("TTIMetricsTableName", "marketplacePerformanceMetric")
@@ -141,7 +142,17 @@ local function sendTTIStat(data)
 		end
 	end
 
-	eventStreamReporter:sendTelemetryEvent(defineFastString, defineFastString, v8)
+	local v9
+
+	if fFlagTTIEventStreamPlaySessionContext and (data.playSessionId or data.universeId) then
+		v9 = table.clone(v8)
+		v9.play_session_id = data.playSessionId
+		v9.universe_id = data.universeId
+	else
+		v9 = v8
+	end
+
+	eventStreamReporter:sendTelemetryEvent(defineFastString, defineFastString, v9)
 
 	if
 		defineFastFlag2
@@ -151,8 +162,8 @@ local function sendTTIStat(data)
 		clone.milestones_json = nil
 
 		if data.milestones then
-			for k, v9 in Util.milestonesToPointsFields(data.milestones) do
-				clone[k] = v9
+			for k, v10 in Util.milestonesToPointsFields(data.milestones) do
+				clone[k] = v10
 			end
 		end
 

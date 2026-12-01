@@ -12,7 +12,6 @@ local useOpenBlockingModal = require("@game/CorePackages/Workspace/Packages/_Wor
 
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags")
 local fFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticProfilePending
-local fFlagEnableArgusImmersiveNav = SharedFlags.FFlagEnableArgusImmersiveNav
 local fFlagEnableMomentsCommentReporting = SharedFlags.FFlagEnableMomentsCommentReporting
 local fFlagEnableMomentsCommentBlocking = SharedFlags.FFlagEnableMomentsCommentBlocking
 local fFlagAbuseReportSubmissionTargetV4 = SharedFlags.FFlagAbuseReportSubmissionTargetV4
@@ -26,14 +25,8 @@ local splitPaneStore = if fFlagProfileMomentsFeedAboveSplitPane then require("@g
 local useSignalState = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SignalsReact").useSignalState
 
 local view = Foundation.View
-local iconButton = Foundation.IconButton
-local buttonSize = Foundation.Enums.ButtonSize
-local foundationProvider = Foundation.FoundationProvider
-local colorMode = Foundation.Enums.ColorMode
 
 local useScreenSize = RobloxAppHooks.useScreenSize
-local useStatusBarHeight = RobloxAppHooks.useStatusBarHeight
-local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local abuseVector = GenericAbuseReporting.Enums.AbuseVector
 local openDynamicAbuseReport = GenericAbuseReporting.Thunks.OpenDynamicAbuseReport
@@ -42,13 +35,10 @@ local fireAnalyticsEvent = MomentsCommon.Analytics.fireAnalyticsEvent
 local eventNames = MomentsCommon.Analytics.EventNames
 
 local useNavigation = Navigation.useNavigation
-local feed = Moments.Feed
 local reportEdpVideo = Moments.reportEdpVideo
 
 local momentsImmersivePresentation = Moments.MomentsImmersivePresentation
 local immersiveFeedKind = Moments.Constants.ImmersiveFeedKind
-
-local CreateUserMomentsFeedSource = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Moments/CreateUserMomentsFeedSource")
 
 local reportMoment = Moments.reportMoment
 
@@ -241,79 +231,4 @@ local function MomentsFeedPageImmersive()
 	})
 end
 
-local function MomentsFeedPageLegacy()
-	local v5 = useNavigation()
-	local param = v5.getParam("extraProps")
-
-	local v6 = not (param and param.targetUserId) and 0 or param.targetUserId
-	local v7 = not (param and param.initialIndex) and 1 or param.initialIndex
-	local initialMomentId
-
-	if fFlagMomentsOptimisticProfilePending and param ~= nil then
-		initialMomentId = param.initialMomentId
-	else
-		initialMomentId = nil
-	end
-
-	local v8 = React.useMemo(function()
-		return CreateUserMomentsFeedSource(v6, { initialIndex = v7, initialMomentId = initialMomentId })
-	end, { v6, v7, initialMomentId })
-
-	local v9 = React.useCallback(function()
-		fireAnalyticsEvent(eventNames.ProfileClosePressed, { userId = tostring(v6) })
-
-		v5.goBack()
-	end, { v5.goBack, v6 })
-
-	local v10 = useScreenSize()
-	local v11 = useSelector(function(p2)
-		return p2.GlobalGuiInset
-	end)
-
-	local v12 = useStatusBarHeight()
-
-	return React.createElement(view, {
-		Size = UDim2.fromOffset(v10.X, v10.Y),
-		padding = {
-			top = UDim.new(0, v11.top + v12),
-			bottom = UDim.new(0, v11.bottom),
-			left = UDim.new(0, v11.left),
-			right = UDim.new(0, v11.right)
-		},
-		backgroundStyle = fFlagProfileRenderAvatarMoments and { Transparency = 1 } or nil,
-		tag = {
-			["bg-surface-0"] = not fFlagProfileRenderAvatarMoments
-		}
-	}, {
-		OnVideoUI = React.createElement(foundationProvider, {
-			colorMode = colorMode.Dark
-		}, {
-			Feed = React.createElement(feed, {
-				source = v8,
-				active = true,
-				playbackActive = true,
-				initialIndex = v7
-			}),
-			CloseButtonContainer = React.createElement(
-				view,
-				{
-					tag = "position-top-left anchor-top-left auto-xy padding-large",
-					ZIndex = 100000
-				},
-				{
-					CloseButton = React.createElement(iconButton, {
-						icon = "icons/navigation/close",
-						size = buttonSize.Medium,
-						onActivated = v9
-					})
-				}
-			)
-		})
-	})
-end
-
-if fFlagEnableArgusImmersiveNav then
-	return MomentsFeedPageImmersive
-end
-
-return MomentsFeedPageLegacy
+return MomentsFeedPageImmersive

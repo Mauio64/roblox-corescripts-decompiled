@@ -5,18 +5,20 @@ local LoadingScreenMilestones = require("@game/CorePackages/Workspace/Packages/_
 local Constants = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/LoadingScreenMilestones/Constants")
 local fFlagLoadingScreenMilestones = require("@game/CorePackages/Workspace/Packages/_Workspace/ProgressLoading/SharedFlags").FFlagLoadingScreenMilestones
 
-local function useDeferredLoadingLifecycle(p2, instance, current)
+local function useDeferredLoadingLifecycle(p2, instance, current, current2)
 	local state, setState = React.useState(nil)
 	local ref = React.useRef(nil)
 	local ref2 = React.useRef(current)
 	ref2.current = current
-	local ref3 = React.useRef(false)
+	local ref3 = React.useRef(current2)
+	ref3.current = current2
+	local ref4 = React.useRef(false)
 	local v5 = React.useCallback(function(p3, p4)
-		if ref3.current then
+		if ref4.current then
 			return
 		end
 
-		ref3.current = true
+		ref4.current = true
 
 		if ref.current then
 			ref.current.abort(Constants.AbortReason.Cancelled)
@@ -42,6 +44,7 @@ local function useDeferredLoadingLifecycle(p2, instance, current)
 			v6 = LoadingScreenMilestones.start({
 				page = Constants.Page.TiltLoadingScreen,
 				host = Constants.Host.DeferredJoin,
+				destinationUniverseId = ref3.current,
 				holdEnabled = false,
 				reducedMotion = UserGameSettings.ReducedMotion
 			})
@@ -55,7 +58,7 @@ local function useDeferredLoadingLifecycle(p2, instance, current)
 
 			if v6 and instance then
 				onLoadingStateChanged = function()
-					if ref3.current then
+					if ref4.current then
 						return
 					end
 

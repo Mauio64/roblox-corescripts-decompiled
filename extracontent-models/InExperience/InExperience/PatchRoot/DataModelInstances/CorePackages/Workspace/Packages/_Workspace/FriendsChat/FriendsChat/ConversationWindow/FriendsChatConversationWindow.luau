@@ -20,6 +20,7 @@ local FFlagFriendsChatMessageListHeaderFade = require(script.Parent.Parent.Flags
 local FFlagFriendsChatPaginateOlderMessages = require(script.Parent.Parent.Flags.FFlagFriendsChatPaginateOlderMessages)
 local FIntFriendsChatBubbleMaxMessages = require(script.Parent.Parent.Flags.FIntFriendsChatBubbleMaxMessages)
 local FFlagFriendsChatConversationListFocusNav = SharedFlags.FFlagFriendsChatConversationListFocusNav
+local FFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
 local FStringDebugFriendsChatConversationId = require(script.Parent.Parent.Flags.FStringDebugFriendsChatConversationId)
 
 local useInterpolatedClientSettings = require(parent.ExpChatIntegration.useInterpolatedClientSettings)
@@ -186,11 +187,19 @@ local function FriendsChatConversationWindow(props)
 		onHovered = props.onHovered,
 		onUnhovered = props.onUnhovered,
 		onBack = props.onBack,
+		conversationId = 0,
 		onActivated = 0,
 		onAbsoluteSizeChanged = 0,
 		interactable = 0,
 		zIndex = 2
 	}
+	local conversationId2
+
+	if FFlagFriendsCallingClientGate_DEV and hasConversationId then
+		conversationId2 = conversationId
+	end
+
+	v10.conversationId = conversationId2
 
 	if not (props.onOpenDetails and isRealConversation) then
 		onActivated = nil

@@ -11,6 +11,7 @@ local Constants = require(ChromeShared.Unibar.Constants)
 
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagChromeWindowSignalConstraintsToggle = SharedFlags.FFlagChromeWindowSignalConstraintsToggle
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 
 local function getConstrainedWindowSize(p: number, p2: number, flag: boolean?)
 	local v = ViewportUtil.mobileDevice:get()
@@ -64,10 +65,16 @@ function WindowSizeSignal:connect(p)
 	return self._changeSignal:connect(p)
 end
 
-function WindowSizeSignal:requestSize(p: number, p2: number)
+function WindowSizeSignal:requestSize(p: number, p2: number, flag: boolean?)
+	if FFlagKeepSideSheetOpenBesideMenu then
+		self._requestIgnoreConstraints = flag == true
+	end
+
 	local state
 
-	if FFlagChromeWindowSignalConstraintsToggle then
+	if FFlagKeepSideSheetOpenBesideMenu and flag == true then
+		state = UDim2.new(0, p, 0, p2)
+	elseif FFlagChromeWindowSignalConstraintsToggle then
 		state = getConstrainedWindowSize(p, p2, self._ignoreConstraints)
 	else
 		state = getConstrainedWindowSize(p, p2)
@@ -94,7 +101,15 @@ function WindowSizeSignal:getIsLarge()
 end
 
 function WindowSizeSignal:updateConstraints()
-	self:requestSize(self._state.Width.Offset, self._state.Height.Offset)
+	local offset = self._state.Width.Offset
+	local offset2 = self._state.Height.Offset
+	local v
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		v = self._requestIgnoreConstraints
+	end
+
+	self:requestSize(offset, offset2, v)
 end
 
 return WindowSizeSignal

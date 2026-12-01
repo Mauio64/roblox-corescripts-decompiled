@@ -10,6 +10,10 @@ local fFlagLuaAppEnableNxMRoduxApportioning = require("@game/CorePackages/Worksp
 
 local fFlagLuaAppEnableOneByTwoTileFunnelTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/TopicContentsRodux/SharedFlags").FFlagLuaAppEnableOneByTwoTileFunnelTelemetry
 
+local fFlagLuaAppEnableFlexibleFeatureTileVariants = require("@game/CorePackages/Workspace/Packages/_Workspace/TopicContentsRodux/SharedFlags").FFlagLuaAppEnableFlexibleFeatureTileVariants
+
+local fFlagLuaAppDropUnsupportedTwoByOneAdLinks = require("@game/CorePackages/Workspace/Packages/_Workspace/TopicContentsRodux/SharedFlags").FFlagLuaAppDropUnsupportedTwoByOneAdLinks
+
 local v5 = {}
 
 function v5.new()
@@ -89,6 +93,19 @@ function v5.fromContentList(list, callback, callback2, updatedTimestamp, p2)
 					discoveryEventErrorLogger.reportError(
 						"TopicContentsModel_AdLinkMissingClickoutUrl",
 						"AdLink entry dropped: missing clickoutUrl"
+					)
+
+					return
+				end
+
+				if
+					fFlagLuaAppDropUnsupportedTwoByOneAdLinks
+					and not fFlagLuaAppEnableFlexibleFeatureTileVariants
+					and data.componentType == gameCollectionItemType.TwoByOneTile
+				then
+					discoveryEventErrorLogger.reportError(
+						"TopicContentsModel_TwoByOneAdLinkUnsupported",
+						"AdLink entry dropped: this client can't render 2x1 AdLinks"
 					)
 
 					return

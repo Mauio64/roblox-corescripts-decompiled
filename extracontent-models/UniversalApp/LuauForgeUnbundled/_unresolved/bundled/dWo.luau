@@ -2,6 +2,10 @@ local CorePackages = game:GetService("CorePackages")
 
 local Rodux = require(CorePackages.Packages.Rodux)
 
-return Rodux.makeActionCreator("ClearResultsListFocusedWidget", function(p2)
-	return { searchUuid = p2 }
-end)
+local module = require("@luauforge/bundled/dWp")
+
+return Rodux.createReducer(0, {
+	[module.name] = function(p2, p3)
+		return p2 + 1
+	end
+})

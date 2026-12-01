@@ -944,6 +944,14 @@ function VoiceChatServiceManager.GetMicManager(p)
 	return p.coreVoiceManager and p.coreVoiceManager.micManager or nil
 end
 
+function VoiceChatServiceManager:HasLocalVoiceDevice()
+	return self.coreVoiceManager:HasLocalVoiceDevice()
+end
+
+function VoiceChatServiceManager.SubscribeToLocalAudioDeviceChanges(p, callback)
+	p.coreVoiceManager:subscribe("OnLocalAudioDeviceChanged", callback)
+end
+
 function VoiceChatServiceManager:GetMutedAnyone()
 	return self.coreVoiceManager:GetMutedAnyone()
 end
@@ -2363,6 +2371,70 @@ function VoiceChatServiceManager:Leave()
 		task.spawn(function()
 			self.coreVoiceManager:PostUserVoiceConnectionStatus(false)
 		end)
+	end
+end
+
+function VoiceChatServiceManager.GetVoiceToggleDisplayState(p, p2): nil | string
+	local voiceChatState = Enum.VoiceChatState
+
+	if p2 == nil then
+		p2 = if p.service then p.service.VoiceChatState else nil
+	end
+
+	if p2 == voiceChatState.Joined then
+		return "Connected"
+	end
+
+	if p2 == nil or p2 == voiceChatState.Ended or p2 == voiceChatState.Failed or p2 == voiceChatState.Idle then
+		return "Disconnected"
+	end
+
+	return nil
+end
+
+function VoiceChatServiceManager:UserToggleVoice(flag: boolean)
+	local voiceChatState = Enum.VoiceChatState
+	local voiceChatState2
+
+	if self.service then
+		voiceChatState2 = self.service.VoiceChatState
+	end
+
+	if flag then
+		if
+			voiceChatState2 == voiceChatState.Joined
+			or voiceChatState2 == voiceChatState.Joining
+			or voiceChatState2 == voiceChatState.JoiningRetry
+		then
+			return
+		end
+	elseif voiceChatState2 == nil or self:VoiceChatEnded() or voiceChatState2 == voiceChatState.Failed then
+		return
+	end
+
+	if FFlagVoiceRewarmTelemetry then
+		local connectDisconnectButtonAnalyticsData, v4, v5, v6 = self:GetConnectDisconnectButtonAnalyticsData(flag)
+		self.Analytics:reportJoinVoiceButtonEventWithVoiceSessionId(
+			"clicked",
+			connectDisconnectButtonAnalyticsData,
+			v4,
+			v5,
+			v6,
+			self.joinVoiceButtonContext
+		)
+	else
+		self.Analytics:reportJoinVoiceButtonEventWithVoiceSessionId(
+			"clicked",
+			self:GetConnectDisconnectButtonAnalyticsData(flag)
+		)
+	end
+
+	if flag then
+		self.pendingConnectionSource = Constants2.VOICE_CONNECTION_SOURCE.SETTINGS_TOGGLE_ON
+		self:JoinVoice()
+	else
+		self.pendingDisconnectReason = Constants2.VOICE_DISCONNECT_REASON.USER_DISCONNECT
+		self:Leave()
 	end
 end
 

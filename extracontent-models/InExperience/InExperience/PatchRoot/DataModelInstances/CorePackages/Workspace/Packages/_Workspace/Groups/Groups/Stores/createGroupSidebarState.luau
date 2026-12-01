@@ -1,7 +1,10 @@
-local parent = script:FindFirstAncestor("Groups").Parent
+local Groups = script:FindFirstAncestor("Groups")
+local parent = Groups.Parent
 local Signals = require(parent.Signals)
+local foldSearchText = require(Groups.Common.foldSearchText)
 
-local function createGroupSidebarState(groupId: string?, p)
+local function createGroupSidebarState(groupId: string?, p, p2: string?)
+	local sidebarChangeCounts = require(Groups.Common.sidebarChangeCounts)
 	local function overview(groupId2: string?) -- 2 equivalent calls inferred from this helper
 		if groupId2 then
 			return { groupId = groupId2, section = "overview" }
@@ -12,29 +15,60 @@ local function createGroupSidebarState(groupId: string?, p)
 
 	local signal, v = Signals.createSignal(overview(groupId)) -- inferred equivalent call
 
-	local signal2, v2 = Signals.createSignal(not p and {} or table.clone(p))
-	local signal3, v3 = Signals.createSignal({})
-	local signal4, v4 = Signals.createSignal(0)
-	local v5 = {}
+	local signal2, v2 = Signals.createSignal("")
+	local signal3, setSearchVisible = Signals.createSignal(false)
+	local signal4, v3 = Signals.createSignal("")
+
+	local signal5, v4 = Signals.createSignal(not p and {} or table.clone(p))
+	local signal6, setScrollPosition = Signals.createSignal(Vector2.zero)
+	local signal7, v5 = Signals.createSignal({})
+	local signal8, v6 = Signals.createSignal(p2)
+	local v7 = {}
+	local thread = nil
+
+	local function cancelSearch() -- 1 equivalent call inferred from this helper
+		if thread then
+			task.cancel(thread)
+			thread = nil
+		end
+	end
+
+	local function applyQuery(p3: string) -- 1 equivalent call inferred from this helper
+		if p3 ~= signal4(false) then
+			setScrollPosition(Vector2.zero)
+			v3(p3)
+		end
+	end
+
 	return {
 		activeDestination = signal,
-		selectedGroupId = function(p2)
-			local v2 = signal(p2)
+		selectedGroupId = function(p3)
+			local v2 = signal(p3)
 			return if v2 then v2.groupId else nil
 		end,
 		selectGroup = function(groupId2: string?)
 			v(overview(groupId2)) -- inferred equivalent call
 		end,
-		expanded = signal2,
+		searchText = signal2,
+		searchVisible = signal3,
+		setSearchVisible = setSearchVisible,
+		query = signal4,
+		expanded = signal5,
 		hasEntryExpansion = p ~= nil,
-		setSectionFrame = function(p2: string, p3)
-			v5[p2] = p3
+		scrollPosition = signal6,
+		setScrollPosition = setScrollPosition,
+		revealTarget = signal8,
+		clearReveal = function()
+			v6(nil)
 		end,
-		getSectionFrame = function(p2: string)
-			return v5[p2]
+		setSectionFrame = function(p3: string, p4)
+			v7[p3] = p4
 		end,
-		isVisiting = function(p2: string, p3): boolean
-			return signal3(p3)[p2] == true
+		getSectionFrame = function(p3: string)
+			return v7[p3]
+		end,
+		isVisiting = function(p3: string, p4): boolean
+			return signal7(p4)[p3] == true
 		end,
 		setVisitingGroups = function(items)
 			local set = {}
@@ -43,17 +77,36 @@ local function createGroupSidebarState(groupId: string?, p)
 				set[item] = true
 			end
 
-			v3(set)
+			v5(set)
 		end,
-		sectionRefreshCount = signal4,
-		refreshSections = function()
-			v4(signal4(false) + 1)
+		sectionRefreshCount = sidebarChangeCounts.getRefreshCount,
+		refreshSections = sidebarChangeCounts.markRefreshed,
+		missedRefresh = sidebarChangeCounts.missedRefresh,
+		countForLoad = sidebarChangeCounts.countForLoad,
+		markLoaded = sidebarChangeCounts.markLoaded,
+		setExpanded = function(p3: string, flag: boolean)
+			local clone = table.clone(signal5(false))
+			clone[p3] = flag
+			v4(clone)
 		end,
-		setExpanded = function(p2: string, flag: boolean)
-			local clone = table.clone(signal2(false))
-			clone[p2] = flag
-			v2(clone)
-		end
+		setSearchText = function(p3: string)
+			cancelSearch() -- inferred equivalent call
+			v6(nil)
+			v2(p3)
+
+			if p3 == "" then
+				if signal4(false) ~= "" then
+					setScrollPosition(Vector2.zero)
+					v3("")
+				end
+			else
+				thread = task.delay(0.4, function()
+					thread = nil
+					applyQuery(foldSearchText(p3)) -- inferred equivalent call
+				end)
+			end
+		end,
+		dispose = cancelSearch
 	}
 end
 

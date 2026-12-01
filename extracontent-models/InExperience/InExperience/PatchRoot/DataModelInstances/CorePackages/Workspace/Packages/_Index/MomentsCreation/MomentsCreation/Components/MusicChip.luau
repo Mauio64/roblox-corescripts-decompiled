@@ -13,23 +13,16 @@ local MusicNote = BuilderIcons.Icon.MusicNote
 local IconName = Foundation.Enums.IconName
 local IconSize = Foundation.Enums.IconSize
 local useTokens = Foundation.Hooks.useTokens
-
-local FFlagMomentsCreationMusicChipRemoveButton = require(MomentsCreation.Flags.FFlagMomentsCreationMusicChipRemoveButton)
 local useMusicInfo = require(MomentsCreation.Hooks.useMusicInfo)
 
 local function MusicChip(props)
 	local v = useMusicInfo(props.musicAssetId)
-	local v2
-
-	if FFlagMomentsCreationMusicChipRemoveButton then
-		v2 = useTokens()
-	end
-
-	local tag = FFlagMomentsCreationMusicChipRemoveButton and {
+	local v2 = useTokens()
+	local tag = {
 		["row align-x-center align-y-center gap-medium size-0-800 auto-x padding-y-xsmall radius-circle bg-over-media-0"] = true,
 		["padding-x-medium"] = props.onRemove == nil,
 		["padding-left-medium padding-right-small"] = props.onRemove ~= nil
-	} or "row align-x-center align-y-center gap-medium size-0-800 auto-x padding-x-medium padding-y-xsmall radius-circle bg-over-media-0"
+	}
 
 	local createElement = React.createElement
 	local v3 = { tag = tag, LayoutOrder = 1, onActivated = props.onActivated }
@@ -49,7 +42,7 @@ local function MusicChip(props)
 	}
 	local removeButton
 
-	if FFlagMomentsCreationMusicChipRemoveButton and props.onRemove then
+	if props.onRemove then
 		removeButton = React.createElement(View, {
 			backgroundStyle = { Color3 = Color3.new(0, 0, 0) },
 			LayoutOrder = 3,

@@ -1,16 +1,15 @@
 local HttpService = game:GetService("HttpService")
-local url = require("@luauforge/bundled/goa").Url
-require("@luauforge/bundled/goa")
+local url = require("@luauforge/bundled/goU").Url
 
-require("@luauforge/bundled/gnE")
+require("@luauforge/bundled/goV")
 
-function LUAUFORGE_MODULE_GLOBALS_goT_getSetEmailUrl()
-	return string.format("%saccount-recovery-service/v1/set-email", url.APIS_URL)
+function LUAUFORGE_MODULE_GLOBALS_goT_getInitializeLoginUrl()
+	return string.format("%sv1/identity/initialize-login", url.AUTH_URL)
 end
 
 return function(callback, p2)
 	local jsonEncode = HttpService:JSONEncode(p2)
-	return callback(LUAUFORGE_MODULE_GLOBALS_goT_getSetEmailUrl(), "POST", {
+	return callback(LUAUFORGE_MODULE_GLOBALS_goT_getInitializeLoginUrl(), "POST", {
 		postBody = jsonEncode
 	})
 end

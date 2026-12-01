@@ -10,6 +10,7 @@ local fFlagEnableBlackbirdCheck = require("@game/CorePackages/Workspace/Packages
 
 local fFlagUserListCtaIntegrationEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/UserList/SharedFlags").FFlagUserListCtaIntegrationEnabled
 local fFlagUserListSurfaceExtensions = require("@game/CorePackages/Workspace/Packages/_Workspace/UserList/SharedFlags").FFlagUserListSurfaceExtensions
+local fFlagProfilePlatformSeededPymk = require("@game/CorePackages/Workspace/Packages/_Workspace/UserList/SharedFlags").FFlagProfilePlatformSeededPymk
 
 local function UserRow(props)
 	local v5 = useUserDataValues(props.entityId)
@@ -77,7 +78,8 @@ local function UserRow(props)
 		layoutOrder = 0,
 		trustedConnectionIndicatorEnabled = 0,
 		isRobloxSubscriber = 0,
-		disableRowActivation = 0
+		disableRowActivation = 0,
+		textTruncation = 0
 	}
 	local v17 = if fFlagUserListCtaIntegrationEnabled then props.ctaLoading else nil
 	v16.ctaLoading = v17
@@ -93,6 +95,9 @@ local function UserRow(props)
 	v16.isRobloxSubscriber = v6
 	local v19 = if fFlagUserListSurfaceExtensions and props.configs then props.configs.disableRowActivation else nil
 	v16.disableRowActivation = v19
+
+	local v20 = if fFlagProfilePlatformSeededPymk and props.configs then props.configs.textTruncation else nil
+	v16.textTruncation = v20
 	return createElement(BaseRow, v16)
 end
 

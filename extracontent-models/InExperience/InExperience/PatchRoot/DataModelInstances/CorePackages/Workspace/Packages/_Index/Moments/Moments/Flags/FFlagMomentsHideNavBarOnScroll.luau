@@ -1,0 +1,4 @@
+local parent = script:FindFirstAncestor("Moments").Parent
+
+local SharedFlags = require(parent.SharedFlags)
+return SharedFlags.FFlagMomentsHideNavBarOnScroll

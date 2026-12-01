@@ -456,7 +456,8 @@ local function TopBarApp(_)
 	if FFlagEnableRestyleTopBar and FFlagUseUIOverlayForCloudPlay then
 		restyleTimer = React.createElement(RestyleTimer, {
 			buttonSize = buttonSize,
-			layoutOrder = 4
+			layoutOrder = 4,
+			showTopBar = showTopBar
 		})
 	end
 

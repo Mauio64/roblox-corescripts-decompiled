@@ -219,6 +219,18 @@ v.UiComponentType = {
 			return "UI_COMPONENT_TYPE_STATUS_BADGE"
 		elseif p == 286 then
 			return "UI_COMPONENT_TYPE_MURAL_SECTION"
+		elseif p == 287 then
+			return "UI_COMPONENT_TYPE_STATUS_INDICATOR"
+		elseif p == 288 then
+			return "UI_COMPONENT_TYPE_RATING"
+		elseif p == 289 then
+			return "UI_COMPONENT_TYPE_FLOATING_BANNER"
+		elseif p == 290 then
+			return "UI_COMPONENT_TYPE_DROPDOWN_CHIP"
+		elseif p == 291 then
+			return "UI_COMPONENT_TYPE_FULL_BLEED_HERO"
+		elseif p == 292 then
+			return "UI_COMPONENT_TYPE_AVATAR_ICON"
 		elseif p == 300 then
 			return "UI_COMPONENT_TYPE_FOCUS_NAV_ACTIONS"
 		elseif p == 400 then
@@ -265,6 +277,8 @@ v.UiComponentType = {
 			return "UI_COMPONENT_TYPE_GROUP_SIDEBAR"
 		elseif p == 902 then
 			return "UI_COMPONENT_TYPE_GROUP_SECTION"
+		elseif p == 903 then
+			return "UI_COMPONENT_TYPE_GROUP_HEADER"
 		elseif p == 9999 then
 			return "UI_COMPONENT_TYPE_MOCK_COMPONENT"
 		end
@@ -486,6 +500,18 @@ v.UiComponentType = {
 			return 285
 		elseif p == "UI_COMPONENT_TYPE_MURAL_SECTION" then
 			return 286
+		elseif p == "UI_COMPONENT_TYPE_STATUS_INDICATOR" then
+			return 287
+		elseif p == "UI_COMPONENT_TYPE_RATING" then
+			return 288
+		elseif p == "UI_COMPONENT_TYPE_FLOATING_BANNER" then
+			return 289
+		elseif p == "UI_COMPONENT_TYPE_DROPDOWN_CHIP" then
+			return 290
+		elseif p == "UI_COMPONENT_TYPE_FULL_BLEED_HERO" then
+			return 291
+		elseif p == "UI_COMPONENT_TYPE_AVATAR_ICON" then
+			return 292
 		elseif p == "UI_COMPONENT_TYPE_FOCUS_NAV_ACTIONS" then
 			return 300
 		elseif p == "UI_COMPONENT_TYPE_FRAGMENT" then
@@ -532,6 +558,8 @@ v.UiComponentType = {
 			return 901
 		elseif p == "UI_COMPONENT_TYPE_GROUP_SECTION" then
 			return 902
+		elseif p == "UI_COMPONENT_TYPE_GROUP_HEADER" then
+			return 903
 		elseif p == "UI_COMPONENT_TYPE_MOCK_COMPONENT" then
 			return 9999
 		end
@@ -753,6 +781,18 @@ v.UiComponentType = {
 			return "UI_COMPONENT_TYPE_STATUS_BADGE"
 		elseif p == "UI_COMPONENT_TYPE_MURAL_SECTION" then
 			return "UI_COMPONENT_TYPE_MURAL_SECTION"
+		elseif p == "UI_COMPONENT_TYPE_STATUS_INDICATOR" then
+			return "UI_COMPONENT_TYPE_STATUS_INDICATOR"
+		elseif p == "UI_COMPONENT_TYPE_RATING" then
+			return "UI_COMPONENT_TYPE_RATING"
+		elseif p == "UI_COMPONENT_TYPE_FLOATING_BANNER" then
+			return "UI_COMPONENT_TYPE_FLOATING_BANNER"
+		elseif p == "UI_COMPONENT_TYPE_DROPDOWN_CHIP" then
+			return "UI_COMPONENT_TYPE_DROPDOWN_CHIP"
+		elseif p == "UI_COMPONENT_TYPE_FULL_BLEED_HERO" then
+			return "UI_COMPONENT_TYPE_FULL_BLEED_HERO"
+		elseif p == "UI_COMPONENT_TYPE_AVATAR_ICON" then
+			return "UI_COMPONENT_TYPE_AVATAR_ICON"
 		elseif p == "UI_COMPONENT_TYPE_FOCUS_NAV_ACTIONS" then
 			return "UI_COMPONENT_TYPE_FOCUS_NAV_ACTIONS"
 		elseif p == "UI_COMPONENT_TYPE_FRAGMENT" then
@@ -799,6 +839,8 @@ v.UiComponentType = {
 			return "UI_COMPONENT_TYPE_GROUP_SIDEBAR"
 		elseif p == "UI_COMPONENT_TYPE_GROUP_SECTION" then
 			return "UI_COMPONENT_TYPE_GROUP_SECTION"
+		elseif p == "UI_COMPONENT_TYPE_GROUP_HEADER" then
+			return "UI_COMPONENT_TYPE_GROUP_HEADER"
 		elseif p == "UI_COMPONENT_TYPE_MOCK_COMPONENT" then
 			return "UI_COMPONENT_TYPE_MOCK_COMPONENT"
 		end

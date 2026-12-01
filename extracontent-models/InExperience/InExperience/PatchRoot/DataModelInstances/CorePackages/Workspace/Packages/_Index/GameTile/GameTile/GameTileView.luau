@@ -24,10 +24,7 @@ local SharedFlags2 = require(parent.SharedFlags)
 local FFlagLuaAppMigrateGameTileHoverFixes = SharedFlags2.FFlagLuaAppMigrateGameTileHoverFixes
 
 local SharedFlags3 = require(parent.SharedFlags)
-local FFlagLuaAppGameViewTileBackgroundColorOverride = SharedFlags3.FFlagLuaAppGameViewTileBackgroundColorOverride
-
-local SharedFlags4 = require(parent.SharedFlags)
-local FFlagLuaAppHomePageFirstImageLoadObserver = SharedFlags4.FFlagLuaAppHomePageFirstImageLoadObserver
+local FFlagLuaAppHomePageFirstImageLoadObserver = SharedFlags3.FFlagLuaAppHomePageFirstImageLoadObserver
 
 local function GameTileView(props)
 	local v = useDesignTokens()
@@ -155,7 +152,7 @@ local function GameTileView(props)
 		color3 = v.Color.Surface.Surface_300.Color3
 	end
 
-	if FFlagLuaAppGameViewTileBackgroundColorOverride and props.backgroundStyle then
+	if props.backgroundStyle then
 		transparency = isHovered and props.backgroundStyle.Transparency or 1
 		color3 = props.backgroundStyle.Color3
 	end

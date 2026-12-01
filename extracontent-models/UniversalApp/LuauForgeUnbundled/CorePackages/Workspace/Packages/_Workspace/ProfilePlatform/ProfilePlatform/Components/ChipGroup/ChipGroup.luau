@@ -7,7 +7,7 @@ local view = Foundation.View
 
 local udim = UDim2.new(1, 0, 0, 32)
 
-function LUAUFORGE_MODULE_GLOBALS_fkX_ChipGroup(props)
+function LUAUFORGE_MODULE_GLOBALS_fuN_ChipGroup(props)
 	local ref = React.useRef(nil)
 	local ref2 = React.useRef(nil)
 	local state, setState = React.useState(0)
@@ -21,10 +21,6 @@ function LUAUFORGE_MODULE_GLOBALS_fkX_ChipGroup(props)
 			setState3(props.scrollingEnabledOverride)
 		end
 	end, { state, state2, props.scrollingEnabledOverride })
-
-	if #props.chips == 0 then
-		return nil
-	end
 
 	local v5 = React.useMemo(function()
 		local children = {}
@@ -44,7 +40,8 @@ function LUAUFORGE_MODULE_GLOBALS_fkX_ChipGroup(props)
 				LayoutOrder = chip2.layoutOrder or i,
 				size = chip2.size or "Medium",
 				leading = chip2.leading,
-				trailing = chip2.trailing
+				trailing = chip2.trailing,
+				testId = chip2.testId
 			}
 
 			children[i] = React.createElement(chip, v7)
@@ -60,6 +57,10 @@ function LUAUFORGE_MODULE_GLOBALS_fkX_ChipGroup(props)
 	local v7 = React.useCallback(function(p2)
 		setState(p2.AbsoluteSize.X)
 	end, {})
+
+	if #props.chips == 0 then
+		return nil
+	end
 
 	return React.createElement("Frame", {
 		BackgroundTransparency = 1,
@@ -95,4 +96,4 @@ function LUAUFORGE_MODULE_GLOBALS_fkX_ChipGroup(props)
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_fkX_ChipGroup
+return LUAUFORGE_MODULE_GLOBALS_fuN_ChipGroup

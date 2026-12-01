@@ -121,7 +121,7 @@ local v6 = {
 }
 
 local v7 = getFFlagDebugAppChat() and "TextButton" or "Frame"
-function LUAUFORGE_MODULE_GLOBALS_hxN_ChatMessageContainer(p2)
+function LUAUFORGE_MODULE_GLOBALS_hHM_ChatMessageContainer(p2)
 	local joined = Cryo.Dictionary.join(v6, p2)
 
 	local v8 = if joined.visibility then joined.visibility == MessageModel.VisibilityTypes.Hidden else false
@@ -917,6 +917,7 @@ function LUAUFORGE_MODULE_GLOBALS_hxN_ChatMessageContainer(p2)
 		children.MessageWithIcons = createElement4("Frame", v84, v89)
 
 		local v94 = if v9 then React.createElement(module36, {
+			conversationId = joined.conversationId,
 			messageId = joined.messageId,
 			isIncoming = joined.isIncoming,
 			layoutOrder = 3
@@ -1031,4 +1032,4 @@ function LUAUFORGE_MODULE_GLOBALS_hxN_ChatMessageContainer(p2)
 	return createElement(v7, v74, v75)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hxN_ChatMessageContainer
+return LUAUFORGE_MODULE_GLOBALS_hHM_ChatMessageContainer

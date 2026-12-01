@@ -5,7 +5,7 @@ local UIBlox = require(CorePackages.Packages.UIBlox)
 
 local useStyle = UIBlox.Core.Style.useStyle
 
-local module = require("@luauforge/deferred/heM")
+local module = require("@luauforge/deferred/hoA")
 
 local function GradientFrame(props)
 	local frameRef = props.frameRef

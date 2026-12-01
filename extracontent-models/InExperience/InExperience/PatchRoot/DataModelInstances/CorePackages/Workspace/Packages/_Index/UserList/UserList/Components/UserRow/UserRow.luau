@@ -18,6 +18,8 @@ local SharedFlags2 = require(parent.SharedFlags)
 local FFlagUserListCtaIntegrationEnabled = SharedFlags2.FFlagUserListCtaIntegrationEnabled
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagUserListSurfaceExtensions = SharedFlags3.FFlagUserListSurfaceExtensions
+local SharedFlags4 = require(parent.SharedFlags)
+local FFlagProfilePlatformSeededPymk = SharedFlags4.FFlagProfilePlatformSeededPymk
 
 local function UserRow(props)
 	local v = useUserDataValues(props.entityId)
@@ -103,7 +105,8 @@ local function UserRow(props)
 		layoutOrder = 0,
 		trustedConnectionIndicatorEnabled = 0,
 		isRobloxSubscriber = 0,
-		disableRowActivation = 0
+		disableRowActivation = 0,
+		textTruncation = 0
 	}
 	local ctaLoading
 
@@ -129,6 +132,13 @@ local function UserRow(props)
 	end
 
 	v4.disableRowActivation = disableRowActivation
+	local textTruncation
+
+	if FFlagProfilePlatformSeededPymk and props.configs then
+		textTruncation = props.configs.textTruncation
+	end
+
+	v4.textTruncation = textTruncation
 	return createElement(BaseRow, v4)
 end
 

@@ -2,6 +2,7 @@ local AvatarExperienceAnalytics = script:FindFirstAncestor("AvatarExperienceAnal
 local parent = AvatarExperienceAnalytics.Parent
 
 local Cryo = require(parent.Cryo)
+require(parent.UnifiedEventEnums)
 local UnifiedEventLogConstants = require(script.Parent.UnifiedEventLogConstants)
 local UnifiedEventLoggingUtils = require(AvatarExperienceAnalytics.Utils.UnifiedEventLoggingUtils)
 local sendUnifiedEventLog = require(script.Parent.sendUnifiedEventLog)
@@ -15,7 +16,7 @@ local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXFixSearchPurchaseSurface = AvatarExperienceFlags.FFlagAXFixSearchPurchaseSurface
 local FFlagAXUnifiedEventStrictPayloads = AvatarExperienceFlags.FFlagAXUnifiedEventStrictPayloads
 
-return function(items, p: number?, p2)
+return function(items, p, p2)
 	local selectionList = UnifiedSelectionListStore.getSelectionList()
 
 	local v = UnifiedEventLogConstants.ATTRIBUTE_PREFIX .. "itemId"

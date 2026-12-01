@@ -16,6 +16,7 @@ local usePreferredInput = require("@game/CorePackages/Workspace/Packages/_Index/
 local useTokens = Foundation.Hooks.useTokens
 
 local fFlagLuaSupportMicroGamepadPreferredInput = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagLuaSupportMicroGamepadPreferredInput
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
 local formFactor = MomentsCommon.Enums.FormFactor
 
@@ -66,7 +67,8 @@ local function NavigationBar(props)
 					isDisabled = props.currentIndex == 1,
 					LayoutOrder = 1,
 					onActivated = props.onScrollToPrevious,
-					size = Foundation.Enums.IconSize.Medium
+					size = Foundation.Enums.IconSize.Medium,
+					testId = fFlagLuaAppAddTestIdsForArrow and "--moments-feed-nav-previous" or nil
 				}),
 				NextButton = React.createElement(iconButton, {
 					icon = chevronLargeDown,
@@ -74,7 +76,8 @@ local function NavigationBar(props)
 					isDisabled = props.currentIndex == props.numItems,
 					LayoutOrder = 2,
 					onActivated = props.onScrollToNext,
-					size = Foundation.Enums.IconSize.Medium
+					size = Foundation.Enums.IconSize.Medium,
+					testId = fFlagLuaAppAddTestIdsForArrow and "--moments-feed-nav-next" or nil
 				})
 			}
 		)

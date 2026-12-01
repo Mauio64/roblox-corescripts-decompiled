@@ -1,5 +1,5 @@
 local v5 = nil
-function LUAUFORGE_MODULE_GLOBALS_aIQ_make_assets_1x()
+function LUAUFORGE_MODULE_GLOBALS_aDO_make_assets_1x()
 	v5 = {
 		["LuaApp/9-slice/gr-badge"] = {
 			ImageRectOffset = Vector2.new(24, 496),
@@ -1925,7 +1925,7 @@ function LUAUFORGE_MODULE_GLOBALS_aIQ_make_assets_1x()
 end
 
 local v6 = nil
-function LUAUFORGE_MODULE_GLOBALS_aIQ_make_assets_3x()
+function LUAUFORGE_MODULE_GLOBALS_aDO_make_assets_3x()
 	v6 = {
 		["LuaApp/9-slice/gr-badge"] = {
 			ImageRectOffset = Vector2.new(3, 976),
@@ -3826,7 +3826,7 @@ function LUAUFORGE_MODULE_GLOBALS_aIQ_make_assets_3x()
 end
 
 local v7 = nil
-function LUAUFORGE_MODULE_GLOBALS_aIQ_make_assets_2x()
+function LUAUFORGE_MODULE_GLOBALS_aDO_make_assets_2x()
 	v7 = {
 		["LuaApp/9-slice/gr-badge"] = {
 			ImageRectOffset = Vector2.new(470, 227),
@@ -5739,19 +5739,19 @@ end
 return function(p2)
 	if p2 > 2.5 then
 		if not v6 then
-			LUAUFORGE_MODULE_GLOBALS_aIQ_make_assets_3x()
+			LUAUFORGE_MODULE_GLOBALS_aDO_make_assets_3x()
 		end
 
 		return v6, 3
 	elseif p2 > 1.5 then
 		if not v7 then
-			LUAUFORGE_MODULE_GLOBALS_aIQ_make_assets_2x()
+			LUAUFORGE_MODULE_GLOBALS_aDO_make_assets_2x()
 		end
 
 		return v7, 2
 	else
 		if not v5 then
-			LUAUFORGE_MODULE_GLOBALS_aIQ_make_assets_1x()
+			LUAUFORGE_MODULE_GLOBALS_aDO_make_assets_1x()
 		end
 
 		return v5, 1

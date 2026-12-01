@@ -1,3 +1,3 @@
-return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("SetSignUpSelectedBundleId", function(p2)
-	return { bundleId = p2 }
+return require("@luauforge/bundled/dAv").makeActionCreator("SetOmniAutocompleteSorts", function(p2)
+	return { sortsTable = p2 }
 end)

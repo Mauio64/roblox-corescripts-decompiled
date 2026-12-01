@@ -1,7 +1,5 @@
-require("@luauforge/bundled/gnF")
-require("@luauforge/bundled/gnG")
-require("@luauforge/bundled/gnH")
-require("@luauforge/bundled/gnI")
-require("@luauforge/bundled/gnJ")
+local module = require("@luauforge/bundled/ecW")
 
-return {}
+return function(callback)
+	return callback(string.format("%sv2/passwords/current-status", module.AUTH_URL), "GET")
+end

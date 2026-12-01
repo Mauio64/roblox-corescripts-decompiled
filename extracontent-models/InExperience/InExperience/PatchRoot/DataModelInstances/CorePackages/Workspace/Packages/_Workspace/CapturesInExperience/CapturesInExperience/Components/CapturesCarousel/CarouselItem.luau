@@ -22,6 +22,7 @@ require(parent.Types)
 local SharedFlags = require(parent2.SharedFlags)
 local FFlagUseMediaPlayerInCarousel = SharedFlags.FFlagUseMediaPlayerInCarousel
 local FFlagUseRbxstorageInGallery = require(parent.Flags.FFlagUseRbxstorageInGallery)
+local FFlagCapturesCarouselMomentsButton = require(parent.Flags.FFlagCapturesCarouselMomentsButton)
 
 local FFlagEnableCapturesGalleryRetrievalCoreScript = require(parent.Flags.FFlagEnableCapturesGalleryRetrievalCoreScript)
 
@@ -72,9 +73,9 @@ return function(props)
 	local v2 = useStyle()
 
 	local itemSize = props.itemSize
-	local absoluteXPosition2, v3 = React.useBinding(0)
+	local v3, v4 = React.useBinding(0)
 	local state, setState = React.useState(Vector2.new(0, 0))
-	local v4 = useScreenSize()
+	local v5 = useScreenSize()
 	local ref = React.useRef(nil)
 	local ref2 = React.useRef(nil)
 	local state2, setState2 = React.useState(false)
@@ -82,9 +83,9 @@ return function(props)
 	local imagePadding = props.imagePadding
 	local itemIndex = props.itemIndex
 
-	local v5 = React.useCallback(function(p)
-		v3(p.AbsolutePosition.X)
-	end, { v3 })
+	local v6 = React.useCallback(function(p)
+		v4(p.AbsolutePosition.X)
+	end, { v4 })
 
 	React.useEffect(function()
 		return function()
@@ -122,57 +123,57 @@ return function(props)
 		setState(Vector2.new(resolution.X, resolution.Y))
 	end, {})
 
-	local v6 = React.useCallback(function(p: number)
-		local v6 = itemSize.X / 2
-		local v7 = v4.X / 2
-		local v8 = p + v6
-
-		local v9 = math.abs(v7 - v8)
-		local v10 = v9 < 25 and 0 or v9 - 25
-
-		return math.sign(v7 - v8), (math.min(1, v10 / (itemSize.X - 25)))
-	end, { itemSize, itemIndex, v4 })
-
 	local v7 = React.useCallback(function(p: number)
-		local _, v7 = v6(p)
-		local v8 = v(state, itemSize)
+		local v7 = itemSize.X / 2
+		local v8 = v5.X / 2
+		local v9 = p + v7
 
-		if v7 == 0 then
-			return UDim2.fromOffset(v8.X, v8.Y)
-		end
+		local v10 = math.abs(v8 - v9)
+		local v11 = v10 < 25 and 0 or v10 - 25
 
-		local v9 = 1 - v7 * (1 - props.unfocusedSizeMultiplier)
-
-		local v10 = v8.Y * v9
-		local v11 = v8.X * v9
-
-		local v12 = math.floor(v10)
-		local v13 = math.floor(v11)
-
-		return UDim2.fromOffset(v13, v12)
-	end, { state, itemSize, props.unfocusedSizeMultiplier, v6 })
+		return math.sign(v8 - v9), (math.min(1, v11 / (itemSize.X - 25)))
+	end, { itemSize, itemIndex, v5 })
 
 	local v8 = React.useCallback(function(p: number)
-		local v8, v9 = v6(p)
+		local _, v8 = v7(p)
+		local v9 = v(state, itemSize)
 
-		if v9 == 0 then
+		if v8 == 0 then
+			return UDim2.fromOffset(v9.X, v9.Y)
+		end
+
+		local v10 = 1 - v8 * (1 - props.unfocusedSizeMultiplier)
+
+		local v11 = v9.Y * v10
+		local v12 = v9.X * v10
+
+		local v13 = math.floor(v11)
+		local v14 = math.floor(v12)
+
+		return UDim2.fromOffset(v14, v13)
+	end, { state, itemSize, props.unfocusedSizeMultiplier, v7 })
+
+	local v9 = React.useCallback(function(p: number)
+		local v9, v10 = v7(p)
+
+		if v10 == 0 then
 			return UDim2.fromScale(0.5, 0.5)
 		end
 
-		local offset = v7(p).X.Offset
-		local v10 = (itemSize.X / 2 - imagePadding - offset / 2) * v9
+		local offset = v8(p).X.Offset
+		local v11 = (itemSize.X / 2 - imagePadding - offset / 2) * v10
 
-		return UDim2.new(0.5, v10 * v8, 0.5, 0)
-	end, { state, imagePadding, itemSize, v4, v6, v7 })
+		return UDim2.new(0.5, v11 * v9, 0.5, 0)
+	end, { state, imagePadding, itemSize, v5, v7, v8 })
 
 	local transparency = v2.Theme.Overlay.Transparency
 
-	local v9 = React.useCallback(function(p: number)
-		local _, v9 = v6(p)
-		return 1 - (1 - transparency) * v9
-	end, { transparency, v6 })
+	local v10 = React.useCallback(function(p: number)
+		local _, v10 = v7(p)
+		return 1 - (1 - transparency) * v10
+	end, { transparency, v7 })
 
-	local v10 = React.useCallback(function(p)
+	local v11 = React.useCallback(function(p)
 		local absoluteXPosition = p.absoluteXPosition
 		local fadeOutBinding = p.fadeOutBinding
 
@@ -181,11 +182,11 @@ return function(props)
 		end
 
 		if fadeOutBinding then
-			return (math.min(v9(absoluteXPosition), fadeOutBinding))
+			return (math.min(v10(absoluteXPosition), fadeOutBinding))
 		end
 
-		return v9(absoluteXPosition)
-	end, { v9 })
+		return v10(absoluteXPosition)
+	end, { v10 })
 
 	local onExpandCallback = React.useCallback(function()
 		if props.onExpandCallback then
@@ -204,20 +205,69 @@ return function(props)
 	local renderOnFailed = React.useCallback(function()
 		return (React.createElement("Frame", { Size = UDim2.fromScale(1, 1) }))
 	end, {})
-	local v11
-
-	if FFlagEnableCapturesGalleryRetrievalCoreScript then
-		v11 = props.capture.CaptureType == Enum.CaptureType.Screenshot
-	else
-		v11 = props.capture.type == CaptureType.Screenshot
-	end
-
 	local v12
 
 	if FFlagEnableCapturesGalleryRetrievalCoreScript then
-		v12 = props.capture.CaptureType == Enum.CaptureType.Video
+		v12 = props.capture.CaptureType == Enum.CaptureType.Screenshot
 	else
-		v12 = props.capture.type == CaptureType.Video
+		v12 = props.capture.type == CaptureType.Screenshot
+	end
+
+	local v13
+
+	if FFlagEnableCapturesGalleryRetrievalCoreScript then
+		v13 = props.capture.CaptureType == Enum.CaptureType.Video
+	else
+		v13 = props.capture.type == CaptureType.Video
+	end
+
+	local v14 = FFlagCapturesCarouselMomentsButton and props.isPlaybackPaused == true
+	local v15
+
+	if FFlagCapturesCarouselMomentsButton and FFlagUseMediaPlayerInCarousel then
+		local isHeld, v16 = React.useBinding(false)
+
+		local ref3 = React.useRef(false)
+
+		v15 = React.useMemo(function()
+			return React.joinBindings({ isHeld = isHeld, xPos = v3 }):map(function(p): boolean
+				if p.isHeld then
+					return false
+				end
+
+				local _, v17 = v7(p.xPos)
+				return v17 < 0.5
+			end)
+		end, { v3, v7, isHeld })
+
+		React.useEffect(function()
+			if v14 then
+				local current = ref.current
+				ref3.current = current ~= nil and current.Playing
+				v16(true)
+			elseif ref3.current or not props.isSelected then
+				ref3.current = false
+				v16(false)
+			end
+		end, { v14, props.isSelected })
+
+		React.useEffect(function()
+			local current = ref.current
+
+			if v14 or current == nil then
+				return
+			end
+
+			local playingChangedConnection = current:GetPropertyChangedSignal("Playing"):Connect(function()
+				if current.Playing then
+					v16(false)
+				end
+			end)
+
+			return function()
+				playingChangedConnection:Disconnect()
+			end
+		end, { v14 })
 	end
 
 	local imageContent
@@ -228,23 +278,23 @@ return function(props)
 		imageContent = props.capture.contentId
 	end
 
-	local v13
+	local v16
 
 	if FFlagEnableCapturesGalleryRetrievalCoreScript then
-		v13 = props.capture
+		v16 = props.capture
 	else
-		v13 = props.capture.videoCapture
+		v16 = props.capture.videoCapture
 	end
 
 	local createElement = React.createElement
-	local v14 = {
+	local v17 = {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundTransparency = 1,
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromScale(1, 1),
-		[React.Change.AbsolutePosition] = v5
+		[React.Change.AbsolutePosition] = v6
 	}
-	local v15 = {
+	local v18 = {
 		FullScreenOffset = React.createElement("UIPadding", {
 			PaddingTop = UDim.new(0, state2 and 16 or 0)
 		}),
@@ -252,7 +302,7 @@ return function(props)
 	}
 
 	local createElement2 = React.createElement
-	local v16 = {
+	local v19 = {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundTransparency = 1,
 		Position = 0,
@@ -263,24 +313,24 @@ return function(props)
 	if state2 then
 		position = UDim2.fromScale(0.5, 0.5)
 	else
-		position = absoluteXPosition2:map(v8)
+		position = v3:map(v9)
 	end
 
-	v16.Position = position
+	v19.Position = position
 	local size
 
 	if state2 then
-		size = getFullScreenSize(state, v4) -- inferred equivalent call
+		size = getFullScreenSize(state, v5) -- inferred equivalent call
 	else
-		size = absoluteXPosition2:map(v7)
+		size = v3:map(v8)
 	end
 
-	v16.Size = size
+	v19.Size = size
 	local captureImage
 
-	if v11 then
+	if v12 then
 		local createElement3 = React.createElement
-		local v17 = {
+		local v20 = {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundColor3 = v2.Theme.BackgroundContrast.Color,
 			BackgroundTransparency = FFlagEnableCapturesGalleryRetrievalCoreScript and 0 or 1,
@@ -299,14 +349,14 @@ return function(props)
 			image = imageContent
 		end
 
-		v17.Image = image
+		v20.Image = image
 
 		if not FFlagEnableCapturesGalleryRetrievalCoreScript then
 			imageContent = nil
 		end
 
-		v17.ImageContent = imageContent
-		v17.Position = UDim2.fromScale(0.5, 0.5)
+		v20.ImageContent = imageContent
+		v20.Position = UDim2.fromScale(0.5, 0.5)
 		local scaleType
 
 		if FFlagEnableCapturesGalleryRetrievalCoreScript then
@@ -315,7 +365,7 @@ return function(props)
 			scaleType = Enum.ScaleType.Crop
 		end
 
-		v17.ScaleType = scaleType
+		v20.ScaleType = scaleType
 		local size2
 
 		if props.fadeOutBinding then
@@ -324,32 +374,32 @@ return function(props)
 			size2 = UDim2.fromScale(1, 1)
 		end
 
-		v17.Size = size2
+		v20.Size = size2
 
-		v17.Visible = state ~= Vector2.new(0, 0)
-		captureImage = createElement3("ImageLabel", v17)
+		v20.Visible = state ~= Vector2.new(0, 0)
+		captureImage = createElement3("ImageLabel", v20)
 	end
 
 	local captureVideo
 
-	if v12 then
+	if v13 then
 		if FFlagUseMediaPlayerInCarousel then
 			local createElement3 = React.createElement
-			local v17 = {
+			local v20 = {
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				BackgroundColor3 = v2.Theme.BackgroundContrast.Color,
 				BackgroundTransparency = FFlagEnableCapturesGalleryRetrievalCoreScript and 0 or 1,
 				BorderSizePixel = 0,
 				isOverlayDisabled = not props.isSelected or props.isDisabled,
-				isTimeHidden = v4.X > v4.Y and state.Y > state.X and not state2,
+				isTimeHidden = v5.X > v5.Y and state.Y > state.X and not state2,
 				Looped = true,
 				onExpandCallback = onExpandCallback,
 				onMuteCallback = onMuteCallback,
 				onLoaded = onLoaded,
-				Playing = props.isSelected and absoluteXPosition2:map(function(p): boolean
-					local _, v17 = v6(p)
-					return v17 < 0.5
-				end),
+				Playing = props.isSelected and (v15 or v3:map(function(p): boolean
+					local _, v20 = v7(p)
+					return v20 < 0.5
+				end)),
 				Position = UDim2.fromScale(0.5, 0.5),
 				renderOnFailed = renderOnFailed,
 				Size = 0,
@@ -365,24 +415,32 @@ return function(props)
 				size2 = UDim2.fromScale(1, 1)
 			end
 
-			v17.Size = size2
+			v20.Size = size2
 
-			v17.VideoContent = getContentFromObject(v13)
-			v17.videoRef = ref
-			v17.ZIndex = state2 and 5 or 1
-			captureVideo = createElement3(MediaPlayer, v17)
+			v20.VideoContent = getContentFromObject(v16)
+			v20.videoRef = ref
+			v20.ZIndex = state2 and 5 or 1
+			captureVideo = createElement3(MediaPlayer, v20)
 		else
 			local createElement3 = React.createElement
-			local v17 = {}
-			v17.AnchorPoint = Vector2.new(0.5, 0.5)
-			v17.BackgroundTransparency = 1
-			v17.Playing = absoluteXPosition2:map(function(p): boolean
-				local _, v18 = v6(p)
-				return v18 < 0.5
-			end)
+			local v20 = {}
+			v20.AnchorPoint = Vector2.new(0.5, 0.5)
+			v20.BackgroundTransparency = 1
+			local playing
 
-			v17.Position = UDim2.fromScale(0.5, 0.5)
-			v17.Looped = true
+			if FFlagCapturesCarouselMomentsButton and v14 then
+				playing = false
+			else
+				playing = v3:map(function(p): boolean
+					local _, v21 = v7(p)
+					return v21 < 0.5
+				end)
+			end
+
+			v20.Playing = playing
+
+			v20.Position = UDim2.fromScale(0.5, 0.5)
+			v20.Looped = true
 			local size2
 
 			if props.fadeOutBinding then
@@ -391,37 +449,37 @@ return function(props)
 				size2 = UDim2.fromScale(1, 1)
 			end
 
-			v17.Size = size2
+			v20.Size = size2
 			local video
 
 			if not FFlagUseRbxstorageInGallery then
 				video = props.capture.contentId
 			end
 
-			v17.Video = video
+			v20.Video = video
 			local videoContent
 
 			if FFlagUseRbxstorageInGallery then
 				videoContent = getContentFromObject(props.capture.videoCapture)
 			end
 
-			v17.VideoContent = videoContent
+			v20.VideoContent = videoContent
 
-			v17.Volume = 0
-			v17.ZIndex = 1
-			v17[React.Event.Loaded] = onLoaded
-			captureVideo = createElement3("VideoFrame", v17)
+			v20.Volume = 0
+			v20.ZIndex = 1
+			v20[React.Event.Loaded] = onLoaded
+			captureVideo = createElement3("VideoFrame", v20)
 		end
 	end
 
 	local createElement3 = React.createElement
-	local v17 = {
+	local v20 = {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundColor3 = v2.Theme.Overlay.Color,
 		BackgroundTransparency = React.joinBindings({
-			absoluteXPosition = absoluteXPosition2,
+			absoluteXPosition = v3,
 			fadeOutBinding = props.fadeOutBinding
-		}):map(v10),
+		}):map(v11),
 		BorderSizePixel = 0,
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = 0,
@@ -435,11 +493,11 @@ return function(props)
 		size2 = UDim2.fromScale(1, 1)
 	end
 
-	v17.Size = size2
+	v20.Size = size2
 	local children = {
 		CaptureImage = captureImage,
 		CaptureVideo = captureVideo,
-		Overlay = createElement3("Frame", v17),
+		Overlay = createElement3("Frame", v20),
 		TransitionOverlay = React.createElement("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundColor3 = v2.Theme.BackgroundContrast.Color,
@@ -460,12 +518,12 @@ return function(props)
 			BackgroundTransparency = 0,
 			BorderSizePixel = 0,
 			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(v4.X, v4.Y),
+			Size = UDim2.fromOffset(v5.X, v5.Y),
 			ZIndex = 4
 		})
 	end
 
 	children.FullScreenBackground = fullScreenBackground
-	v15.CaptureContainer = createElement2("Frame", v16, children)
-	return createElement("Frame", v14, v15)
+	v18.CaptureContainer = createElement2("Frame", v19, children)
+	return createElement("Frame", v17, v18)
 end

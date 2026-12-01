@@ -18,7 +18,8 @@ function class.new(data)
 	local v2 = {
 		spotlight_collection_id = (data == nil or data.spotlight_collection_id == nil) and "" or data.spotlight_collection_id,
 		session_id = (data == nil or data.session_id == nil) and "" or data.session_id,
-		client_capabilities = 0
+		client_capabilities = 0,
+		page_parameters = 0
 	}
 	local client_capabilities2
 
@@ -27,6 +28,8 @@ function class.new(data)
 	end
 
 	v2.client_capabilities = client_capabilities2
+
+	v2.page_parameters = (data == nil or data.page_parameters == nil) and {} or data.page_parameters
 	return (setmetatable(v2, class))
 end
 
@@ -48,6 +51,19 @@ function class:encode()
 		local encoded = self.client_capabilities:encode()
 		local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 		v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+	end
+
+	if self.page_parameters ~= nil and next(self.page_parameters) ~= nil then
+		for k, page_parameter in self.page_parameters do
+			local buf = buffer.create(0)
+
+			local v4, v5 = proto.writeTag(buf, 0, 1, proto.wireTypes.lengthDelimited)
+			local v6, v7 = proto.writeString(v4, v5, k)
+			local v8, v9 = proto.writeTag(v6, v7, 2, proto.wireTypes.lengthDelimited)
+			local v10, v11 = proto.writeString(v8, v9, page_parameter)
+			local v12, v13 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
+			v2, v3 = proto.writeBuffer(v12, v13, v10, v11)
+		end
 	end
 
 	local buf = buffer.create(v3)
@@ -79,6 +95,13 @@ function class.decode(buf: buffer)
 				local v5
 				v5, v2 = proto.readBuffer(buf, v2)
 				result.client_capabilities = client_capabilities.ClientCapabilities.decode(v5)
+			elseif v3 == 4 then
+				local v5
+				v5, v2 = proto.readBuffer(buf, v2)
+
+				local decoded = v.SpotlightCollectionPageRequest_PageParametersEntry.decode(v5)
+
+				result.page_parameters[decoded.key or ""] = decoded.value or ""
 			else
 				local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -113,6 +136,18 @@ function class:jsonEncode()
 		v2.clientCapabilities = self.client_capabilities:jsonEncode()
 	end
 
+	if self.page_parameters == nil or next(self.page_parameters) == nil then
+		return v2
+	end
+
+	local page_parameters = {}
+
+	for k, page_parameter in self.page_parameters do
+		page_parameters[k] = page_parameter
+	end
+
+	v2.pageParameters = page_parameters
+
 	return v2
 end
 
@@ -143,6 +178,28 @@ function class.jsonDecode(data)
 		v2.client_capabilities = client_capabilities.ClientCapabilities.jsonDecode(data.clientCapabilities)
 	end
 
+	if data.page_parameters ~= nil then
+		local page_parameters = {}
+
+		for k, page_parameter in data.page_parameters do
+			page_parameters[k] = page_parameter
+		end
+
+		v2.page_parameters = page_parameters
+	end
+
+	if data.pageParameters == nil then
+		return v2
+	end
+
+	local pageParameters = {}
+
+	for k, pageParameter in data.pageParameters do
+		pageParameters[k] = pageParameter
+	end
+
+	v2.page_parameters = pageParameters
+
 	return v2
 end
 
@@ -158,7 +215,112 @@ typeRegistry.default:register(v.SpotlightCollectionPageRequest)
 local class2 = {}
 class2.__index = class2
 
-function class2.new(data)
+function class2.new(p)
+	return (setmetatable({
+		key = (p == nil or p.key == nil) and "" or p.key,
+		value = (p == nil or p.value == nil) and "" or p.value
+	}, class2))
+end
+
+function class2:encode()
+	local v2 = buffer.create(0)
+	local v3 = 0
+
+	if self.key ~= nil and self.key ~= "" then
+		local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+		v2, v3 = proto.writeString(v4, v5, self.key)
+	end
+
+	if self.value ~= nil and self.value ~= "" then
+		local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+		v2, v3 = proto.writeString(v4, v5, self.value)
+	end
+
+	local buf = buffer.create(v3)
+	buffer.copy(buf, 0, v2, 0, v3)
+	return buf
+end
+
+function class2.decode(buf: buffer)
+	local result = class2.new()
+	local v2 = 0
+
+	while v2 < buffer.len(buf) do
+		local v3, v4
+		v3, v4, v2 = proto.readTag(buf, v2)
+
+		if v4 == proto.wireTypes.varint then
+			local _
+			_, v2 = proto.readVarInt(buf, v2)
+		elseif v4 == proto.wireTypes.lengthDelimited then
+			if v3 == 1 then
+				local v5
+				v5, v2 = proto.readBuffer(buf, v2)
+				result.key = buffer.tostring(v5)
+			elseif v3 == 2 then
+				local v5
+				v5, v2 = proto.readBuffer(buf, v2)
+				result.value = buffer.tostring(v5)
+			else
+				local varInt, v5 = proto.readVarInt(buf, v2)
+
+				v2 = v5 + varInt
+			end
+		elseif v4 == proto.wireTypes.i32 then
+			local _
+			_, v2 = proto.readFixed32(buf, v2)
+		elseif v4 == proto.wireTypes.i64 then
+			local _
+			_, v2 = proto.readFixed64(buf, v2)
+		else
+			error("Unsupported wire type: " .. v4)
+		end
+	end
+
+	return result
+end
+
+function class2:jsonEncode()
+	local v2 = {}
+
+	if self.key ~= nil and self.key ~= "" then
+		v2.key = self.key
+	end
+
+	if self.value ~= nil and self.value ~= "" then
+		v2.value = self.value
+	end
+
+	return v2
+end
+
+function class2.jsonDecode(p)
+	local v2 = class2.new()
+
+	if p.key ~= nil then
+		v2.key = p.key
+	end
+
+	if p.value ~= nil then
+		v2.value = p.value
+	end
+
+	return v2
+end
+
+class2.descriptor = {
+	name = "SpotlightCollectionPageRequest_PageParametersEntry",
+	fullName = "roblox.apppageplatform.spotlightcollection.v1beta1.PageParametersEntry"
+}
+
+v.SpotlightCollectionPageRequest_PageParametersEntry = class2
+
+typeRegistry.default:register(v.SpotlightCollectionPageRequest_PageParametersEntry)
+
+local class3 = {}
+class3.__index = class3
+
+function class3.new(data)
 	local v2 = {
 		page_entries = (data == nil or data.page_entries == nil) and {} or data.page_entries,
 		hydration_data = 0,
@@ -174,10 +336,10 @@ function class2.new(data)
 	v2.hydration_data = hydration_data
 	v2.templates = (data == nil or data.templates == nil) and {} or data.templates
 	v2.localized_literals = (data == nil or data.localized_literals == nil) and {} or data.localized_literals
-	return (setmetatable(v2, class2))
+	return (setmetatable(v2, class3))
 end
 
-function class2:encode()
+function class3:encode()
 	local v2 = buffer.create(0)
 	local v3 = 0
 
@@ -227,8 +389,8 @@ function class2:encode()
 	return buf
 end
 
-function class2.decode(buf: buffer)
-	local result = class2.new()
+function class3.decode(buf: buffer)
+	local result = class3.new()
 	local v2 = 0
 
 	while v2 < buffer.len(buf) do
@@ -282,7 +444,7 @@ function class2.decode(buf: buffer)
 	return result
 end
 
-function class2:jsonEncode()
+function class3:jsonEncode()
 	local v2 = {}
 
 	if self.page_entries ~= nil and #self.page_entries > 0 then
@@ -324,8 +486,8 @@ function class2:jsonEncode()
 	return v2
 end
 
-function class2.jsonDecode(data)
-	local v2 = class2.new()
+function class3.jsonDecode(data)
+	local v2 = class3.new()
 
 	if data.page_entries ~= nil then
 		local page_entries = {}
@@ -390,19 +552,19 @@ function class2.jsonDecode(data)
 	return v2
 end
 
-class2.descriptor = {
+class3.descriptor = {
 	name = "SpotlightCollectionPageResponse",
 	fullName = "roblox.apppageplatform.spotlightcollection.v1beta1.SpotlightCollectionPageResponse"
 }
 
-v.SpotlightCollectionPageResponse = class2
+v.SpotlightCollectionPageResponse = class3
 
 typeRegistry.default:register(v.SpotlightCollectionPageResponse)
 
-local class3 = {}
-class3.__index = class3
+local class4 = {}
+class4.__index = class4
 
-function class3.new(p)
+function class4.new(p)
 	local v2 = {
 		key = (p == nil or p.key == nil) and "" or p.key,
 		value = 0
@@ -414,10 +576,10 @@ function class3.new(p)
 	end
 
 	v2.value = v3
-	return (setmetatable(v2, class3))
+	return (setmetatable(v2, class4))
 end
 
-function class3:encode()
+function class4:encode()
 	local v2 = buffer.create(0)
 	local v3 = 0
 
@@ -437,8 +599,8 @@ function class3:encode()
 	return buf
 end
 
-function class3.decode(buf: buffer)
-	local result = class3.new()
+function class4.decode(buf: buffer)
+	local result = class4.new()
 	local v2 = 0
 
 	while v2 < buffer.len(buf) do
@@ -476,7 +638,7 @@ function class3.decode(buf: buffer)
 	return result
 end
 
-function class3:jsonEncode()
+function class4:jsonEncode()
 	local v2 = {}
 
 	if self.key ~= nil and self.key ~= "" then
@@ -490,8 +652,8 @@ function class3:jsonEncode()
 	return v2
 end
 
-function class3.jsonDecode(p)
-	local v2 = class3.new()
+function class4.jsonDecode(p)
+	local v2 = class4.new()
 
 	if p.key ~= nil then
 		v2.key = p.key
@@ -504,26 +666,26 @@ function class3.jsonDecode(p)
 	return v2
 end
 
-class3.descriptor = {
+class4.descriptor = {
 	name = "SpotlightCollectionPageResponse_TemplatesEntry",
 	fullName = "roblox.apppageplatform.spotlightcollection.v1beta1.TemplatesEntry"
 }
 
-v.SpotlightCollectionPageResponse_TemplatesEntry = class3
+v.SpotlightCollectionPageResponse_TemplatesEntry = class4
 
 typeRegistry.default:register(v.SpotlightCollectionPageResponse_TemplatesEntry)
 
-local class4 = {}
-class4.__index = class4
+local class5 = {}
+class5.__index = class5
 
-function class4.new(p)
+function class5.new(p)
 	return (setmetatable({
 		key = (p == nil or p.key == nil) and "" or p.key,
 		value = (p == nil or p.value == nil) and "" or p.value
-	}, class4))
+	}, class5))
 end
 
-function class4:encode()
+function class5:encode()
 	local v2 = buffer.create(0)
 	local v3 = 0
 
@@ -542,8 +704,8 @@ function class4:encode()
 	return buf
 end
 
-function class4.decode(buf: buffer)
-	local result = class4.new()
+function class5.decode(buf: buffer)
+	local result = class5.new()
 	local v2 = 0
 
 	while v2 < buffer.len(buf) do
@@ -581,7 +743,7 @@ function class4.decode(buf: buffer)
 	return result
 end
 
-function class4:jsonEncode()
+function class5:jsonEncode()
 	local v2 = {}
 
 	if self.key ~= nil and self.key ~= "" then
@@ -595,8 +757,8 @@ function class4:jsonEncode()
 	return v2
 end
 
-function class4.jsonDecode(p)
-	local v2 = class4.new()
+function class5.jsonDecode(p)
+	local v2 = class5.new()
 
 	if p.key ~= nil then
 		v2.key = p.key
@@ -609,12 +771,12 @@ function class4.jsonDecode(p)
 	return v2
 end
 
-class4.descriptor = {
+class5.descriptor = {
 	name = "SpotlightCollectionPageResponse_LocalizedLiteralsEntry",
 	fullName = "roblox.apppageplatform.spotlightcollection.v1beta1.LocalizedLiteralsEntry"
 }
 
-v.SpotlightCollectionPageResponse_LocalizedLiteralsEntry = class4
+v.SpotlightCollectionPageResponse_LocalizedLiteralsEntry = class5
 
 typeRegistry.default:register(v.SpotlightCollectionPageResponse_LocalizedLiteralsEntry)
 

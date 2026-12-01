@@ -16,7 +16,6 @@ local MomentsCommon2 = require(parent.MomentsCommon)
 local FFlagMomentsTextOverlayV2Redesign = MomentsCommon2.Flags.FFlagMomentsTextOverlayV2Redesign
 local GetFFlagMomentsUseUploadPostAsync = MomentsCommon.Flags.GetFFlagMomentsUseUploadPostAsync
 local defineFastFlag = game:DefineFastFlag("MomentsPostUploadFailureReasons", false)
-local GetFFlagMomentsUseMomentsServiceForUpload = MomentsCommon.Flags.GetFFlagMomentsUseMomentsServiceForUpload
 local makePostMetadata = require(MomentsCreation.Utils.makePostMetadata)
 local FFlagMomentsCreationSessionId = require(MomentsCreation.Flags.FFlagMomentsCreationSessionId)
 
@@ -101,13 +100,7 @@ local function uploadMoment(data, p, p2, data2, uploadStore, toastStore, feedSto
 				v2 = momentMetadata
 			end
 
-			local v3
-
-			if GetFFlagMomentsUseMomentsServiceForUpload() then
-				v3 = data
-			end
-
-			local postMetadata = makePostMetadata(v2, v3, creationSessionId)
+			local postMetadata = makePostMetadata(v2, data, creationSessionId)
 
 			fireAnalyticsEvent(
 				EventNames.EditingFlowMomentPublished,
@@ -115,11 +108,7 @@ local function uploadMoment(data, p, p2, data2, uploadStore, toastStore, feedSto
 			)
 
 			local success, result = pcall(function()
-				if GetFFlagMomentsUseMomentsServiceForUpload() then
-					return (p4 or game:GetService("MomentsService")):CreatePostAsync(postMetadata)
-				end
-
-				return v:UploadPostAsync(data, postMetadata)
+				return (p4 or game:GetService("MomentsService")):CreatePostAsync(postMetadata)
 			end)
 
 			if success then
@@ -136,17 +125,17 @@ local function uploadMoment(data, p, p2, data2, uploadStore, toastStore, feedSto
 					myCreationsStore = myCreationsStore,
 					localizations = data2,
 					onPostedToFeed = function()
-						local v4 = {
+						local v3 = {
 							assetId = tostring(result.assetId),
 							localId = tostring(data.LocalId),
 							captureType = enumName(data.CaptureType)
 						}
 
 						if FFlagMomentsCreationSessionId and result.operationId ~= nil and result.operationId ~= "" then
-							v4.correlationId = result.operationId
+							v3.correlationId = result.operationId
 						end
 
-						fireAnalyticsEvent(EventNames.EditingFlowMomentPostedToFeed, publishFields(v4)) -- inferred equivalent call
+						fireAnalyticsEvent(EventNames.EditingFlowMomentPostedToFeed, publishFields(v3)) -- inferred equivalent call
 					end
 				})
 			else
@@ -155,21 +144,21 @@ local function uploadMoment(data, p, p2, data2, uploadStore, toastStore, feedSto
 				uploadStore.setFailed("GenericFailure")
 				toastStore.triggerToast({ title = data2.failedTitle, text = data2.failedBody })
 
-				local v4 = {
+				local v3 = {
 					status = "GenericFailure",
 					error = tostring(result),
 					captureType = enumName(data.CaptureType)
 				}
-				local v5
+				local v4
 
 				if defineFastFlag then
 					local classifyPostUploadError = require(MomentsCreation.Upload.classifyPostUploadError)
-					v5 = classifyPostUploadError(result)
+					v4 = classifyPostUploadError(result)
 				else
-					v5 = "GenericFailure"
+					v4 = "GenericFailure"
 				end
 
-				fireUploadFailed(v4, v5) -- inferred equivalent call
+				fireUploadFailed(v3, v4) -- inferred equivalent call
 			end
 		elseif engineFeature2 then
 			Logger:debug("event=path_selected path=two_phase localId={}", logValue(data.LocalId)) -- inferred equivalent call

@@ -1,5 +1,7 @@
 local ScriptProfilerService = game:GetService("ScriptProfilerService")
 
+local FFlagCoreScriptsProfilerGuardMissingNodes = require(script.Parent.Flags.FFlagCoreScriptsProfilerGuardMissingNodes)
+
 local ProfilerDataParser = {}
 ProfilerDataParser.__index = ProfilerDataParser
 
@@ -117,10 +119,20 @@ function ProfilerDataParser:getPackageStatistics()
 	local result = {}
 
 	for _, category in self._data.Categories do
-		for _, child in self._data.Nodes[category.NodeId].Children do
-			local node = self._data.Nodes[child]
+		local node = self._data.Nodes[category.NodeId]
 
-			for k, _ in node.Children do
+		if not (not FFlagCoreScriptsProfilerGuardMissingNodes or node ~= nil and node.Children ~= nil) then
+			continue
+		end
+
+		for _, child in node.Children do
+			local node2 = self._data.Nodes[child]
+
+			if not (not FFlagCoreScriptsProfilerGuardMissingNodes or node2 ~= nil and node2.Children ~= nil) then
+				continue
+			end
+
+			for k, _ in node2.Children do
 				local v = tonumber(k)
 
 				if not v then
@@ -138,7 +150,7 @@ function ProfilerDataParser:getPackageStatistics()
 						end
 
 						result[packageName].count += 1
-						result[packageName].totalDuration += node.TotalDuration
+						result[packageName].totalDuration += node2.TotalDuration
 					end
 				end
 

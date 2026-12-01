@@ -6,8 +6,6 @@ local SduiCoreSystem = require("@game/CorePackages/Workspace/Packages/_Workspace
 local sduiErrorType = SduiCoreSystem.SduiErrors.SduiErrorType
 local getActionTelemetryFieldValue = SduiCoreSystem.getActionTelemetryFieldValue
 
-local fFlagLuaAppAddUniverseIdToGameDetailsEvents = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppAddUniverseIdToGameDetailsEvents
-
 local openSearchResultsWithQueryParams = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Actions/openSearchResultsWithQueryParams")
 
 local SduiOpenSearchResultsWithQueryTelemetryHandler = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Actions/TelemetryHandlers/SduiOpenSearchResultsWithQueryTelemetryHandler")
@@ -64,10 +62,7 @@ return function(p2, p3, p4)
 		v6 = ""
 	end
 
-	if
-		fFlagLuaAppAddUniverseIdToGameDetailsEvents
-		and (typeof(v5) ~= "string" and typeof(v5) ~= "number" or v5 == "")
-	then
+	if typeof(v5) ~= "string" and typeof(v5) ~= "number" or v5 == "" then
 		p4.dependencies.logger.reportError(
 			sduiErrorType.InvalidActionParams,
 			{
@@ -86,7 +81,7 @@ return function(p2, p3, p4)
 		uid = tostring(not Players.LocalPlayer and "" or Players.LocalPlayer.UserId),
 		placeId = tostring(v6),
 		subpage = actionTelemetryFieldValue,
-		universeId = not fFlagLuaAppAddUniverseIdToGameDetailsEvents and "" or tostring(v5),
+		universeId = tostring(v5),
 		action = searchQuery,
 		ctx = "OpenSearchResultsWithQuery"
 	}, v7)

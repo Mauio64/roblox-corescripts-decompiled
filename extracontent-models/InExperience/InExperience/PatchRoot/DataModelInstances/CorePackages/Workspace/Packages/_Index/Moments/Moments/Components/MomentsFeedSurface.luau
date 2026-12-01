@@ -40,7 +40,8 @@ local function MomentsFeedSurface(props)
 		initialIndex = props.initialIndex,
 		trackSurfaceLoad = props.trackSurfaceLoad,
 		emptyState = props.emptyState,
-		caughtUpState = props.caughtUpState
+		caughtUpState = props.caughtUpState,
+		appNavBarHideAfterSwipes = props.appNavBarHideAfterSwipes
 	})
 
 	local renderFeedContainer = props.renderFeedContainer

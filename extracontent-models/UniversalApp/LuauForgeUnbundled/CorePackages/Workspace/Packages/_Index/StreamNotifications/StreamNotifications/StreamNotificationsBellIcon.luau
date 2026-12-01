@@ -39,6 +39,9 @@ local fFlagSignalsNavP3bTopBar = SharedFlags.FFlagSignalsNavP3bTopBar
 local fFlagEnableHeaderBarButtonsUpdate = SharedFlags.FFlagEnableHeaderBarButtonsUpdate
 local fFlagStreamNotificationDropdownSingleOwner = SharedFlags.FFlagStreamNotificationDropdownSingleOwner
 local fFlagStreamNotificationDropdownFocusedOwner = SharedFlags.FFlagStreamNotificationDropdownFocusedOwner
+local fFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
+local fFlagPauseScrollAwayForNotificationsDropdown = SharedFlags.FFlagPauseScrollAwayForNotificationsDropdown
+local visibilityControl = require("@game/CorePackages/Workspace/Packages/_Workspace/StreamNotifications/AppNavBar").VisibilityControl
 local iconscommonnotificationOff = images["icons/common/notificationOff"]
 
 local function GetIsFriendCommunicationRestricted()
@@ -164,26 +167,45 @@ local function fn(props)
 		end
 	end, { notificationCount })
 
-	local v10 = React.useMemo(function()
+	local useMemo = React.useMemo
+	local function fn2()
 		if not v7 then
 			return nil
 		end
 
 		local createElement = React.createElement
 
-		local v13 = if fFlagEnableNotificationsDeeplink then StreamNotificationStore.setStreamPresented else setState
-		return createElement(StreamNotifications, { displayStream = v13 })
-	end, { v7 })
+		local v12 = if fFlagEnableNotificationsDeeplink then StreamNotificationStore.setStreamPresented else setState
+
+		local v13 = if fFlagKeepSideSheetOpenBesideMenu then props.displayOrder else nil
+		return createElement(StreamNotifications, { displayStream = v12, displayOrder = v13 })
+	end
+
+	local v12 = if fFlagKeepSideSheetOpenBesideMenu then props.displayOrder else nil
+	local v13 = useMemo(fn2, { v7, v12 })
+
+	if fFlagPauseScrollAwayForNotificationsDropdown then
+		local shouldRestrictStream = getFFlagNotificationsComplianceShouldRestrictStream()
+			and props.shouldRestrictStream
+		local v14 = v7 and dropdownEnabled and isAppNavEnabled() and not shouldRestrictStream
+		React.useEffect(function()
+			if v14 then
+				return visibilityControl.pause()
+			end
+
+			return nil
+		end, { v14 })
+	end
 
 	if getFFlagNotificationsComplianceShouldRestrictStream() and props.shouldRestrictStream then
 		return nil
 	end
 
-	local v11
+	local v14
 
 	if not (ThirdPartyUserService and ThirdPartyUserService:IsChatRestrictionSupported() and ThirdPartyUserService.FriendCommunicationRestrictionStatus ~= Enum.ChatRestrictionStatus.NotRestricted) then
 		if notificationCount > 0 then
-			v11 = notificationCount
+			v14 = notificationCount
 		end
 	end
 
@@ -214,23 +236,23 @@ local function fn(props)
 
 				local click = analyticsConstants.Context.click
 				local openContent = analyticsConstants.EventNames.openContent
-				local v13 = {
+				local v16 = {
 					countOfUnreadNotification = notificationCount,
 					sendrVersion = constants.SENDRVersion,
 					entryPoint = 0
 				}
-				local v14
+				local v17
 
 				if fFlagStreamNotificationBellEntryPoint then
 					if fFlagSignalsNavP3bTopBar and props.getEntryPoint then
-						v14 = props.getEntryPoint()
+						v17 = props.getEntryPoint()
 					else
-						v14 = props.entryPoint
+						v17 = props.entryPoint
 					end
 				end
 
-				v13.entryPoint = v14
-				fireEvent(eventStream, click, openContent, v13)
+				v16.entryPoint = v17
+				fireEvent(eventStream, click, openContent, v16)
 			end
 		else
 			if fFlagEnableNotificationsDeeplink then
@@ -247,23 +269,23 @@ local function fn(props)
 
 			local click = analyticsConstants.Context.click
 			local openContent = analyticsConstants.EventNames.openContent
-			local v13 = {
+			local v16 = {
 				countOfUnreadNotification = notificationCount,
 				sendrVersion = constants.SENDRVersion,
 				entryPoint = 0
 			}
-			local v14
+			local v17
 
 			if fFlagStreamNotificationBellEntryPoint then
 				if fFlagSignalsNavP3bTopBar and props.getEntryPoint then
-					v14 = props.getEntryPoint()
+					v17 = props.getEntryPoint()
 				else
-					v14 = props.entryPoint
+					v17 = props.entryPoint
 				end
 			end
 
-			v13.entryPoint = v14
-			fireEvent(eventStream, click, openContent, v13)
+			v16.entryPoint = v17
+			fireEvent(eventStream, click, openContent, v16)
 		end
 
 		if props.onActivated then
@@ -290,13 +312,13 @@ local function fn(props)
 	if fFlagEnableHeaderBarButtonsUpdate then
 		local createElement = React.createElement
 		local view = Foundation.View
-		local v12 = {
+		local v15 = {
 			tag = "auto-xy radius-circle",
 			LayoutOrder = layoutOrder or 3,
 			ref = props.buttonRef,
 			testId = props.testId
 		}
-		local v13 = {
+		local v16 = {
 			IconButton = React.createElement(Foundation.IconButton, {
 				ZIndex = 1,
 				isCircular = true,
@@ -306,7 +328,7 @@ local function fn(props)
 			Badge = 0,
 			DisplayStreamNotifications = 0
 		}
-		local v14 = if (not (ThirdPartyUserService and ThirdPartyUserService:IsChatRestrictionSupported()) or ThirdPartyUserService.FriendCommunicationRestrictionStatus == Enum.ChatRestrictionStatus.NotRestricted) and notificationCount > 0 then React.createElement(Foundation.StatusIndicator, {
+		local v17 = if (not (ThirdPartyUserService and ThirdPartyUserService:IsChatRestrictionSupported()) or ThirdPartyUserService.FriendCommunicationRestrictionStatus == Enum.ChatRestrictionStatus.NotRestricted) and notificationCount > 0 then React.createElement(Foundation.StatusIndicator, {
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.fromScale(0.5, 0.5),
 			ZIndex = 2,
@@ -314,10 +336,10 @@ local function fn(props)
 			value = notificationCount,
 			max = 99
 		}) else nil
-		v13.Badge = v14
+		v16.Badge = v17
 
-		v13.DisplayStreamNotifications = if not dropdownEnabled then v10 else nil
-		local element = createElement(view, v12, v13)
+		v16.DisplayStreamNotifications = if not dropdownEnabled then v13 else nil
+		local element = createElement(view, v15, v16)
 
 		if isAppNavEnabled() and dropdownEnabled then
 			return React.createElement(popover.Root, { isOpen = v7 }, {
@@ -330,27 +352,27 @@ local function fn(props)
 					hasArrow = true,
 					onPressedOutside = onPopoverDismiss,
 					backgroundStyle = v8.Color.Surface.Surface_200
-				}, { DisplayStreamNotifications = v10 })
+				}, { DisplayStreamNotifications = v13 })
 			})
 		end
 
 		return element
 	elseif isAppNavEnabled() then
-		local v12
+		local v15
 
 		if dropdownEnabled and v7 then
-			v12 = constants.Dropdown.BellIconOpen
+			v15 = constants.Dropdown.BellIconOpen
 		else
-			v12 = iconscommonnotificationOff
+			v15 = iconscommonnotificationOff
 		end
 
 		if dropdownEnabled then
 			return React.createElement(popover.Root, { isOpen = v7 }, {
 				Anchor = React.createElement(popover.Anchor, nil, {
 					BellIcon = React.createElement(utilityActionIcon, {
-						icon = v12,
+						icon = v15,
 						onActivated = onBellActivated,
-						badgeValue = v11,
+						badgeValue = v14,
 						buttonRef = props.buttonRef
 					})
 				}),
@@ -360,23 +382,23 @@ local function fn(props)
 					hasArrow = true,
 					onPressedOutside = onPopoverDismiss,
 					backgroundStyle = v8.Color.Surface.Surface_200
-				}, { DisplayStreamNotifications = v10 })
+				}, { DisplayStreamNotifications = v13 })
 			})
 		end
 
 		return React.createElement(
 			utilityActionIcon,
 			{
-				icon = v12,
+				icon = v15,
 				onActivated = onBellActivated,
-				badgeValue = v11,
+				badgeValue = v14,
 				buttonRef = props.buttonRef
 			},
-			{ DisplayStreamNotifications = v10 }
+			{ DisplayStreamNotifications = v13 }
 		)
 	else
 		local createElement = React.createElement
-		local v13 = {
+		local v16 = {
 			size = UDim2.new(0, v9, 1, 0),
 			icon = iconscommonnotificationOff,
 			iconSize = iconSize.Medium,
@@ -384,13 +406,13 @@ local function fn(props)
 			onActivated = onBellActivated,
 			buttonRef = props.buttonRef
 		}
-		local v15 = if (not (ThirdPartyUserService and ThirdPartyUserService:IsChatRestrictionSupported()) or ThirdPartyUserService.FriendCommunicationRestrictionStatus == Enum.ChatRestrictionStatus.NotRestricted) and notificationCount > 0 then React.createElement(badge, {
+		local v18 = if (not (ThirdPartyUserService and ThirdPartyUserService:IsChatRestrictionSupported()) or ThirdPartyUserService.FriendCommunicationRestrictionStatus == Enum.ChatRestrictionStatus.NotRestricted) and notificationCount > 0 then React.createElement(badge, {
 			position = UDim2.new(0.5, 0, 0.5, 0),
 			anchorPoint = Vector2.new(0, 1),
 			value = notificationCount,
 			badgeVariant = badgeVariant.Alert
 		}) else nil
-		return createElement(iconButton, v13, { notificationBadge = v15 }, { v10 })
+		return createElement(iconButton, v16, { notificationBadge = v18 }, { v13 })
 	end
 end
 

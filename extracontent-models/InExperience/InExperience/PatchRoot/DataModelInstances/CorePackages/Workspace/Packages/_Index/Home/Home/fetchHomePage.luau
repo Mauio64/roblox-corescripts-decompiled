@@ -46,18 +46,12 @@ local FriendRecommendations = FriendsRecommendations.FriendRecommendations
 local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableHomePageSduiPrefetch = SharedFlags.FFlagEnableHomePageSduiPrefetch
 local FFlagUseSignalsForStartup = SharedFlags.FFlagUseSignalsForStartup
-local FFlagSduiAdvertiseRuntimeSupportSets = SharedFlags.FFlagSduiAdvertiseRuntimeSupportSets
 
 local FFlagHomePageSduiPrefetchExtendedClientCapabilities = SharedFlags.FFlagHomePageSduiPrefetchExtendedClientCapabilities
 local FFlagLuaAppSduiHomePageSupport = SharedFlags.FFlagLuaAppSduiHomePageSupport
 local FFlagLuaAppSduiHomeFeedStats = SharedFlags.FFlagLuaAppSduiHomeFeedStats
 local FFlagLuaAppAddHasOneByTwoFieldSdui = SharedFlags.FFlagLuaAppAddHasOneByTwoFieldSdui
-local FFlagSduiPerSectionPoolSizing = SharedFlags.FFlagSduiPerSectionPoolSizing
 local FFlagLuaAppEnableOneByTwoTileFunnelTelemetrySdui = SharedFlags.FFlagLuaAppEnableOneByTwoTileFunnelTelemetrySdui
-local FFlagLuaAppHomeMomentVideoFallback = SharedFlags.FFlagLuaAppHomeMomentVideoFallback
-local FFlagLuaAppSduiGameTileFooterTrailingComponent = SharedFlags.FFlagLuaAppSduiGameTileFooterTrailingComponent
-local FFlagSduiUniverseItemConnectionsPlayed = SharedFlags.FFlagSduiUniverseItemConnectionsPlayed
-local FFlagSduiActiveFriendsFooterTreatment = SharedFlags.FFlagSduiActiveFriendsFooterTreatment
 
 local function resolveRequestIntent(requestIntent: string?, forceRefresh: boolean?) -- 1 equivalent call inferred from this helper
 	if typeof(requestIntent) == "string" and requestIntent ~= "" then
@@ -297,25 +291,9 @@ local function fetchHomePage(pageTimer, data)
 
 	local ServiceContractsProto = require(parent.ServiceContractsProto)
 	local home_page = ServiceContractsProto.apppageplatform.home.home_page
-	local clientCapabilities = ServiceContractsProto.apppageplatform.shared.client_capabilities.ClientCapabilities
-	local enabled_capabilities, clientCapabilities2
 
-	if FFlagSduiAdvertiseRuntimeSupportSets then
-		enabled_capabilities = SduiCapabilities.getEnabledCapabilityNumbersWithoutExtendedMarker()
-		clientCapabilities2 = SduiCapabilities.buildClientCapabilities()
-	else
-		enabled_capabilities = SduiCapabilities.getEnabledCapabilityNumbers({
-			"CAPABILITY_SUPPORTS_HYDRATION_CLIENT_HINTS",
-			FFlagSduiPerSectionPoolSizing and "CAPABILITY_SUPPORTS_MULTI_SIZE_POOL" or nil,
-			FFlagLuaAppHomeMomentVideoFallback and "CAPABILITY_SUPPORTS_VIDEO_PLAYER_ACCESS_CONTEXT" or nil,
-			FFlagSduiUniverseItemConnectionsPlayed and "CAPABILITY_SUPPORTS_UNIVERSE_ITEM_CONNECTIONS_PLAYED" or nil,
-			FFlagLuaAppSduiGameTileFooterTrailingComponent and "CAPABILITY_SUPPORTS_GAME_TILE_FOOTER_TRAILING_COMPONENT" or nil,
-			FFlagSduiActiveFriendsFooterTreatment and "CAPABILITY_SUPPORTS_GAME_TILE_ACTIVE_FRIENDS_TREATMENT" or nil
-		})
-
-		clientCapabilities2 = clientCapabilities.new({ enabled_capabilities = enabled_capabilities })
-	end
-
+	local enabledCapabilityNumbersWithoutExtendedMarker = SduiCapabilities.getEnabledCapabilityNumbersWithoutExtendedMarker()
+	local clientCapabilities = SduiCapabilities.buildClientCapabilities()
 	local collectionLayout
 
 	if FFlagEnableHomePageSduiPrefetch then
@@ -337,7 +315,7 @@ local function fetchHomePage(pageTimer, data)
 		homeApi = home_page,
 		requestIntent = requestIntent,
 		contextualFeatures = contextualFeatures,
-		clientCapabilities = clientCapabilities2,
+		clientCapabilities = clientCapabilities,
 		collectionLayout = collectionLayout
 	}, {
 		configKey = configKey,
@@ -406,9 +384,9 @@ local function fetchHomePage(pageTimer, data)
 
 			if FFlagEnableHomePageSduiPrefetch then
 				if FFlagHomePageSduiPrefetchExtendedClientCapabilities then
-					writeHomePageSduiPrefetchClientCapabilities(clientCapabilities2)
+					writeHomePageSduiPrefetchClientCapabilities(clientCapabilities)
 				else
-					writeHomePageSduiPrefetchDescriptor(enabled_capabilities)
+					writeHomePageSduiPrefetchDescriptor(enabledCapabilityNumbersWithoutExtendedMarker)
 				end
 			end
 		end

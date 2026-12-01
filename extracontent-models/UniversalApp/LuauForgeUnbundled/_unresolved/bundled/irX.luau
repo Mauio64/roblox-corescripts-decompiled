@@ -1,61 +1,34 @@
-local fFlagEnableSchedulerFlagOverrides = require("@luauforge/bundled/irY").FFlagEnableSchedulerFlagOverrides
-local getReactSchedulerIXPConfig = require("@luauforge/bundled/irY").GetReactSchedulerIXPConfig
-local getSchedulerFlagOverrides = require("@luauforge/bundled/irY").GetSchedulerFlagOverrides
-local module = require("@luauforge/bundled/irZ")
-local default = require("@luauforge/bundled/isb").AppStartupSequence.default
-require("@luauforge/bundled/isc")
+local CorePackages = game:GetService("CorePackages")
 
-local defineFastInt = game:DefineFastInt("LuaAppStartupReactSchedulerDelayMs", 0)
-local defineFastInt2 = game:DefineFastInt("LuaAppStartupReactSchedulerInterval", 15)
+local LocalizationService = game:GetService("LocalizationService")
 
-return {
-	startup = function()
-		local reactSchedulerIXPConfig = getReactSchedulerIXPConfig()
+local Roact = require(CorePackages.Packages.Roact)
+local React = require(CorePackages.Packages.React)
 
-		if reactSchedulerIXPConfig then
-			module.unstable_setSchedulerFlags(reactSchedulerIXPConfig)
+local module = require("@luauforge/bundled/epb")
+
+local module2 = require("@luauforge/bundled/irN")
+
+function LUAUFORGE_MODULE_GLOBALS_irX_UpdateLocalizationWithLocale(object)
+	local robloxLocaleId = LocalizationService.RobloxLocaleId
+	object:SetLocale(robloxLocaleId)
+
+	module2:updateSharedAttributes({ Locale = robloxLocaleId })
+end
+
+return function(p2)
+	local localization = p2.localization
+
+	React.useEffect(function()
+		if localization:GetLocale() ~= LocalizationService.RobloxLocaleId then
+			LUAUFORGE_MODULE_GLOBALS_irX_UpdateLocalizationWithLocale(localization)
 		end
+	end, { p2.localization })
 
-		local v5 = fFlagEnableSchedulerFlagOverrides and getSchedulerFlagOverrides.getApp()
-
-		if v5 then
-			module.unstable_setSchedulerFlags(v5)
+	return Roact.createElement(module, {
+		event = LocalizationService:GetPropertyChangedSignal("RobloxLocaleId"),
+		callback = function()
+			LUAUFORGE_MODULE_GLOBALS_irX_UpdateLocalizationWithLocale(localization)
 		end
-
-		if defineFastInt > 0 then
-			local unstable_getSchedulerFlags = module.unstable_getSchedulerFlags()
-
-			module.unstable_setSchedulerFlags({ yieldInterval = defineFastInt2 })
-
-			local thread = nil
-			local changedConnection = nil
-
-			local function resetFlags()
-				module.unstable_setSchedulerFlags(unstable_getSchedulerFlags)
-
-				if changedConnection then
-					changedConnection:disconnect()
-					changedConnection = nil
-				end
-
-				thread = nil
-			end
-
-			thread = task.delay(defineFastInt / 1000, resetFlags)
-
-			changedConnection = default.changed:connect(function()
-				if default.isInteractive and thread then
-					task.cancel(thread)
-					module.unstable_setSchedulerFlags(unstable_getSchedulerFlags)
-
-					if changedConnection then
-						changedConnection:disconnect()
-						changedConnection = nil
-					end
-
-					thread = nil
-				end
-			end)
-		end
-	end
-}
+	})
+end

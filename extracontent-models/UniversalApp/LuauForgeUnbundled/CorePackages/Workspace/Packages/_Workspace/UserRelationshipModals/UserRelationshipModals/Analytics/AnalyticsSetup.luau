@@ -1,10 +1,14 @@
 local SocialLuaAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/UserRelationshipModals/SocialLuaAnalytics")
-local defaultAnalyticsService = SocialLuaAnalytics.Analytics.DefaultAnalyticsService
 local analyticsFactory = SocialLuaAnalytics.Analytics.AnalyticsFactory
+local defaultAnalyticsService = SocialLuaAnalytics.Analytics.DefaultAnalyticsService
 
-local TelemetryActionList = require("@game/CorePackages/Workspace/Packages/_Workspace/UserRelationshipModals/UserRelationshipModals/Analytics/TelemetryActionList")
+local module2 = require("@luauforge/deferred/eqP")
+local module3 = require("@luauforge/deferred/eqS")
 
 return analyticsFactory.setUpAnalyticsFactory({
-	eventLists = { Telemetry = TelemetryActionList },
-	analyticsImpl = { Telemetry = defaultAnalyticsService.Telemetry }
+	eventLists = { EventStream = module2, Telemetry = module3 },
+	analyticsImpl = {
+		EventStream = defaultAnalyticsService.EventStream,
+		Telemetry = defaultAnalyticsService.Telemetry
+	}
 })

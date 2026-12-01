@@ -1,9 +1,8 @@
 local TrustedContacts = script:FindFirstAncestor("TrustedContacts")
 local parent = TrustedContacts.Parent
 
-local ApolloProfileInsights = require(parent.ApolloProfileInsights)
-
-local FriendRequestOriginSource = ApolloProfileInsights.Enums.FriendRequestOriginSource
+local ProfileInsights = require(parent.ProfileInsights)
+local FriendRequestOriginSource = ProfileInsights.Enums.FriendRequestOriginSource
 
 local LocalizationService = game:GetService("LocalizationService")
 

@@ -4,6 +4,7 @@ local SignalsUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/B
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/DataHydration/CreatorAgentChat")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Storage/createAdCampaignCardStorage")
 local FFlagBuildAgentAdCampaignRefreshEligibility = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildAgentAdCampaignRefreshEligibility")
+local fFlagBuildAdsFundedNotCreatedError = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagBuildAdsFundedNotCreatedError
 
 local function hasToolCallIdempotency(p2): boolean
 	return p2.idempotencyKey == p2.toolCallId
@@ -496,6 +497,10 @@ local function createAgentAdCampaignStore()
 			clone.hasAmbiguousFailure = data.hasAmbiguousFailure == true
 				or failureKind == nil
 				or failureKind == "unknown"
+
+			if fFlagBuildAdsFundedNotCreatedError and failureKind == "funded_not_created" then
+				clone.hasAmbiguousFailure = true
+			end
 
 			p2.save(toRecord(clone), data.idempotencyKey)
 			local hasAmbiguousFailure = clone.hasAmbiguousFailure

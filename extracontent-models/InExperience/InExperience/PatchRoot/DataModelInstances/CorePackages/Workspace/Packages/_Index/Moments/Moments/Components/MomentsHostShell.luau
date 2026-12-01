@@ -40,6 +40,31 @@ else
 	PostInsights = nil
 end
 
+local FFlagMomentsEngagementToasts = require(Moments.Flags.FFlagMomentsEngagementToasts)
+local activitySubscription
+
+if FFlagMomentsEngagementToasts then
+	activitySubscription = require(Moments.Engagement.activitySubscription)
+else
+	activitySubscription = nil
+end
+
+local GetNextToastCoordinator
+
+if FFlagMomentsEngagementToasts then
+	GetNextToastCoordinator = require(Moments.Engagement.GetNextToastCoordinator)
+else
+	GetNextToastCoordinator = nil
+end
+
+local EngagementToastPresenter
+
+if FFlagMomentsEngagementToasts then
+	EngagementToastPresenter = require(Moments.Engagement.EngagementToastPresenter)
+else
+	EngagementToastPresenter = nil
+end
+
 local function closeSheets(p)
 	getExperienceDetailsSheetStore(false).close()
 
@@ -148,6 +173,21 @@ local function MomentsHostShell(props)
 		v3
 	})
 
+	if FFlagMomentsEngagementToasts and activitySubscription ~= nil and GetNextToastCoordinator ~= nil then
+		local subscribe = activitySubscription.subscribe
+		local v5 = GetNextToastCoordinator
+
+		React.useEffect(function()
+			local v6 = v5(false)
+			subscribe({
+				onActivityPing = v6.ping,
+				onReconnected = function()
+					v6.request("live")
+				end
+			})
+		end, {})
+	end
+
 	local v5 = not FFlagMomentsOverlaysInTopShellOnly or v
 
 	local createElement = React.createElement
@@ -191,9 +231,15 @@ local function MomentsHostShell(props)
 		v11 = React.createElement(ToastOverlay)
 	end
 
+	local v12
+
+	if FFlagMomentsEngagementToasts and EngagementToastPresenter ~= nil and v5 then
+		v12 = React.createElement(EngagementToastPresenter)
+	end
+
 	return createElement(provider, v6, {
 		Host = createElement2(provider2, { value = v4 }, {
-			Content = createElement3(fragment, nil, children, v7, v8, v9, v10, v11)
+			Content = createElement3(fragment, nil, children, v7, v8, v9, v10, v11, v12)
 		})
 	})
 end

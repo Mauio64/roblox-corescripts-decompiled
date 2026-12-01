@@ -1,15 +1,12 @@
 local CorePackages = game:GetService("CorePackages")
+
 local Rodux = require(CorePackages.Packages.Rodux)
 
-local module = require("@luauforge/bundled/dWN")
-local module2 = require("@luauforge/bundled/dWQ")
-
-local fFlagAXUseSignalsForAdjustmentTypeSelected = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXUseSignalsForAdjustmentTypeSelected
-
-local combineReducers = Rodux.combineReducers
-
-if fFlagAXUseSignalsForAdjustmentTypeSelected then
-	module = nil
-end
-
-return combineReducers({ AdjustmentTypeSelected = module, SelectedAccessory = module2 })
+return Rodux.makeActionCreator("UpdateLookDetailsAfterSuccessfulPurchase", function(p2, p3, p4, p5)
+	return {
+		lookId = p2,
+		purchasedAssetIds = p3,
+		purchasedBundleIds = p4,
+		isOwnedAfterPurchase = p5
+	}
+end)

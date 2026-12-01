@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/_Index/Home/Home/setHomePageSessionInfo")
+return { getUsersFromConversations = require("@luauforge/bundled/hRa") }

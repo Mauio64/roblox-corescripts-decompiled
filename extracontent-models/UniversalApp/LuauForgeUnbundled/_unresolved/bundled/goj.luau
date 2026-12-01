@@ -1,7 +1,1 @@
-return {
-	Unknown = 0,
-	TooManyRequests = 2,
-	InvalidPassword = 20,
-	PasswordsDoNotMatch = 21,
-	TwoStepVerificationRequired = 24
-}
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/LoggingProtocol/LoggingProtocol"))

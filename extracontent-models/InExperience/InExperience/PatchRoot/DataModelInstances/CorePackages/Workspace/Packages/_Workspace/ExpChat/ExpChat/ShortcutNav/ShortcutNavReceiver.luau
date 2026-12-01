@@ -22,6 +22,7 @@ local GetFocusNavigationStore = require(ExpChat.Stores.GetFocusNavigationStore)
 local getAdjacentTabName = require(ExpChat.TabNavigation.getAdjacentTabName)
 local selectTabByType = require(ExpChat.TabNavigation.selectTabByType)
 local shouldNavigateTabs = require(ExpChat.TabNavigation.shouldNavigateTabs)
+local logStickyTabsExposure = require(ExpChat.StickyTabs.logStickyTabsExposure)
 
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
@@ -29,6 +30,8 @@ local useStore = RoactUtils.Hooks.RoactRodux.useStore
 
 local FFlagExpChatTabShortcutNav = SharedFlags.FFlagExpChatTabShortcutNav
 local FFlagExpChatUseChannelTabsStore = SharedFlags.FFlagExpChatUseChannelTabsStore
+local FFlagExpChatStickyTabs = SharedFlags.FFlagExpChatStickyTabs
+local FFlagExpChatStickyTabsLogExposure = require(ExpChat.Flags.FFlagExpChatStickyTabsLogExposure)
 
 local function getActiveTabState(object)
 	if FFlagExpChatUseChannelTabsStore then
@@ -169,6 +172,10 @@ local function ShortcutNavReceiver(p): nil
 
 			if not FocusNavigationExperiment.isTabNavEnabled then
 				return false
+			end
+
+			if FFlagExpChatStickyTabs and FFlagExpChatStickyTabsLogExposure then
+				logStickyTabsExposure(adjacentTabName, activeTabState)
 			end
 
 			selectTabByType(v5, {

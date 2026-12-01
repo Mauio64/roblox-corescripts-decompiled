@@ -34,7 +34,7 @@ local FFlagBuildCheckGamePermissions = require(BuildExperience.Flags.FFlagBuildC
 
 local Button = Foundation.Button
 local Popover = Foundation.Popover
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local View = Foundation.View
 
 local ButtonVariant = Foundation.Enums.ButtonVariant
@@ -635,7 +635,7 @@ local function PublishFooter(props)
 
 	v22.onClose = onClose2
 	v22.testId = `{props.testId}.publish-snackbar`
-	local element = createElement(Snackbar, v22)
+	local element = createElement(Snackbar_DEPRECATED, v22)
 
 	local createElement2 = React.createElement
 

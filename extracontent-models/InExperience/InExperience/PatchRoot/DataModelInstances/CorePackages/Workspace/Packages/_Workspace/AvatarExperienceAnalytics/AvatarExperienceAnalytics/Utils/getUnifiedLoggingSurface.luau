@@ -2,6 +2,7 @@ local parent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
 
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local AvatarExperienceNavigation = require(parent.AvatarExperienceNavigation)
+require(parent.UnifiedEventEnums)
 local AvatarScreenProperties = AvatarExperienceNavigation.AvatarRoute.AvatarScreenProperties
 local UnifiedLoggingSurface = AvatarExperienceNavigation.Enums.UnifiedLoggingSurface
 

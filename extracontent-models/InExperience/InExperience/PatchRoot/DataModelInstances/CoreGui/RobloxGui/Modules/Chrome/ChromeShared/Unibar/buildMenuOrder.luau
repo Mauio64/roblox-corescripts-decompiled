@@ -4,6 +4,7 @@ local CorePackages = game:GetService("CorePackages")
 
 local Constants = require(script.Parent.Constants)
 local InExperienceSideSheet = require(CorePackages.Workspace.Packages.InExperienceSideSheet)
+local IntegrationIds = InExperienceSideSheet.Constants.IntegrationIds
 
 local isConnectDropdownEnabled = require(Chrome.Integrations.Connect.isConnectDropdownEnabled)
 local AppCommonLib = require(CorePackages.Workspace.Packages.AppCommonLib)
@@ -49,7 +50,7 @@ local function reorder(p, p2: string, p3: number) -- 28 equivalent calls inferre
 end
 
 local function removePioneerEntries(p) -- 2 equivalent calls inferred from this helper
-	p.connect_dropdown = nil
+	p[IntegrationIds.ConnectDropdown] = nil
 	p[Constants.AVATAR_SWITCHER_ID] = nil
 	p.emotes = nil
 	p.traversal_history = nil
@@ -69,11 +70,11 @@ local function buildMenuOrder()
 
 	local v5 = {
 		RobuxWidget = FFlagEnableSideSheetRobuxWidget and isSideSheetEnabled and 5 or nil,
-		invite_friends = FFlagAddInviteFriendsIntegration and 10 or nil,
-		people = 20,
+		[IntegrationIds.InviteFriends] = FFlagAddInviteFriendsIntegration and 10 or nil,
+		[IntegrationIds.People] = 20,
 		settings = 30,
 		trust_and_safety = 40,
-		connect_dropdown = v2 and 50 or nil,
+		[IntegrationIds.ConnectDropdown] = v2 and 50 or nil,
 		[Constants.AVATAR_SWITCHER_ID] = FFlagEnableInExperienceAvatarSwitcher and 60 or nil,
 		[Constants.SWITCH_SERVER_ID] = (FFlagShowSwitchServerButton or isPioneerLaunch()) and 65 or nil,
 		[Constants.IN_EXPERIENCE_SHOP_ID] = FFlagEnableInExperienceShop and 70 or nil,
@@ -97,9 +98,9 @@ local function buildMenuOrder()
 			reorder(v5, "AccountUpsell", 185) -- inferred equivalent call
 		end
 
-		reorder(v5, "people", 20) -- inferred equivalent call
-		reorder(v5, "connect_dropdown", 30) -- inferred equivalent call
-		reorder(v5, "invite_friends", 40) -- inferred equivalent call
+		reorder(v5, IntegrationIds.People, 20) -- inferred equivalent call
+		reorder(v5, IntegrationIds.ConnectDropdown, 30) -- inferred equivalent call
+		reorder(v5, IntegrationIds.InviteFriends, 40) -- inferred equivalent call
 		reorder(v5, "settings", 50) -- inferred equivalent call
 		reorder(v5, "leaderboard", 60) -- inferred equivalent call
 		reorder(v5, "emotes", 70) -- inferred equivalent call
@@ -120,7 +121,7 @@ local function buildMenuOrder()
 		removePioneerEntries(v5) -- inferred equivalent call
 		reorder(v5, Constants.SWITCH_SERVER_ID, 200) -- inferred equivalent call
 	elseif not isSideSheetEnabled then
-		reorder(v5, "connect_dropdown", 10) -- inferred equivalent call
+		reorder(v5, IntegrationIds.ConnectDropdown, 10) -- inferred equivalent call
 		reorder(v5, Constants.IN_EXPERIENCE_SHOP_ID, 20) -- inferred equivalent call
 		reorder(v5, "selfie_view", 30) -- inferred equivalent call
 		reorder(v5, Constants.AVATAR_SWITCHER_ID, 40) -- inferred equivalent call
@@ -129,8 +130,8 @@ local function buildMenuOrder()
 		reorder(v5, "trust_and_safety", 70) -- inferred equivalent call
 		v5.respawn = 110
 
-		v5.invite_friends = nil
-		v5.people = nil
+		v5[IntegrationIds.InviteFriends] = nil
+		v5[IntegrationIds.People] = nil
 		v5.settings = nil
 		v5.traversal_history = nil
 		v5.help = nil

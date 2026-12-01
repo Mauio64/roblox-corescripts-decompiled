@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Style/Style"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/HttpStore/HttpStore"))

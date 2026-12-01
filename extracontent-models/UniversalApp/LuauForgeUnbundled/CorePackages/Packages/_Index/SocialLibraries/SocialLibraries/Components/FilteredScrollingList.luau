@@ -1,4 +1,4 @@
-local module = require("@luauforge/deferred/gGN")
+local module = require("@luauforge/deferred/gPA")
 local roact = module.Roact
 local socialLibraries = module.SocialLibraries
 local uiBlox = module.UIBlox
@@ -6,8 +6,8 @@ local user = module.User
 
 local filteredScrollingList = socialLibraries.Components.FilteredScrollingList
 
-local module2 = require("@luauforge/deferred/gGR")
-local module3 = require("@luauforge/deferred/gGS")
+local module2 = require("@luauforge/deferred/gPE")
+local module3 = require("@luauforge/deferred/gPF")
 
 local extended = roact.PureComponent:extend("FilteredConversationList")
 extended.defaultProps = {

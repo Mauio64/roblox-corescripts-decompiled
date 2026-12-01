@@ -1,42 +1,39 @@
-local module = require("@luauforge/bundled/gtJ")
-local module2 = require("@luauforge/bundled/gul")
-local EventIngestService = game:GetService("EventIngestService")
-local eventIngest = module.Analytics.AnalyticsReporters.EventIngest.new(EventIngestService)
+local promise = require("@luauforge/bundled/gtD").Promise
+local module = require("@luauforge/bundled/gul")
+require("@luauforge/bundled/gtU")
+local module2 = require("@luauforge/bundled/guf")
+local module3 = require("@luauforge/bundled/gug")
 
-return {
-	sendPageLoadEvent = function(p2, p3, p4)
-		eventIngest:sendEventDeferred(p2, module2.eventNames.pageLoad, {
-			origin = p3,
-			state = p4
-		})
-	end,
-	sendSelectEvent = function(p2, p3, p4)
-		eventIngest:sendEventDeferred(p2, module2.eventNames.buttonClick, {
-			origin = p3,
-			btn = module2.btn.select,
-			state = p4
-		})
-	end,
-	sendModalShownEvent = function(p2, p3, p4)
-		if p4 == nil then
-			eventIngest:sendEventDeferred(p2, module2.eventNames.modalShown, {
-				origin = p3
-			})
-		else
-			module.getAuthAnalytics().Events.authModalShown(p2, p4, nil, p3)
-		end
-	end,
-	sendButtonClickEvent = function(p2, p3, p4, p5)
-		if p5 == nil then
-			eventIngest:sendEventDeferred(p2, module2.eventNames.buttonClick, {
-				origin = p3,
-				btn = p4
-			})
-		else
-			module.getAuthAnalytics().Events.authButtonClick(p2, p4, p5, nil, nil, p3)
-		end
-	end,
-	sendButtonShownEvent = function(p2, p3, p4, p5)
-		module.getAuthAnalytics().Events.authButtonShown(p2, p4, p5, p3)
+local defineFastFlag = game:DefineFastFlag("ValidateCodeCheckBodyForOtpErrors", false)
+
+return function(p2, p3)
+	return function()
+		return module(p2, p3):andThen(function(p4)
+			return promise.resolve(p4.responseBody)
+		end):catch(function(data)
+			if data.data then
+				return promise.reject(data.data.errorCode)
+			end
+
+			local v5 = module2() and module3(data.Body)
+
+			if v5 then
+				return promise.reject(v5)
+			end
+
+			if
+				defineFastFlag
+				and data.Body
+				and (type(data.Body) == "number" or tonumber(data.Body) ~= nil)
+			then
+				return promise.reject(data.Body)
+			end
+
+			if data.StatusCode then
+				return promise.reject(data.StatusCode)
+			end
+
+			return promise.reject()
+		end)
 	end
-}
+end

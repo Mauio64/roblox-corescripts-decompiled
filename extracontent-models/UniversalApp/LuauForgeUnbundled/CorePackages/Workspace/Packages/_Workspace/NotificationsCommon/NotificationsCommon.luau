@@ -21,5 +21,6 @@ return {
 	FFlagNotificationDeeplinkTapListenersEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/NotificationsCommon/NotificationsCommon/Flags/FFlagNotificationDeeplinkTapListenersEnabled"),
 	ixpHelper = require("@game/CorePackages/Workspace/Packages/_Workspace/NotificationsCommon/NotificationsCommon/utils/ixpHelper"),
 	sendEventDeferred = require("@game/CorePackages/Workspace/Packages/_Workspace/NotificationsCommon/NotificationsCommon/analytics/sendEventDeferred"),
-	GetGameInvitesStatusStore = require("@game/CorePackages/Workspace/Packages/_Workspace/NotificationsCommon/NotificationsCommon/Stores/GetGameInvitesStatusStore")
+	GetGameInvitesStatusStore = require("@game/CorePackages/Workspace/Packages/_Workspace/NotificationsCommon/NotificationsCommon/Stores/GetGameInvitesStatusStore"),
+	isGameInviteJoinForPioneerEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/NotificationsCommon/NotificationsCommon/utils/isGameInviteJoinForPioneerEnabled")
 }

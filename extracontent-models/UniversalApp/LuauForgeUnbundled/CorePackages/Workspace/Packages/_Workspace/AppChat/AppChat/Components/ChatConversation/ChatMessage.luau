@@ -19,6 +19,7 @@ local Logger = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat
 local pruneConsecutiveNewLines = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/SocialLibraries").Utils.pruneConsecutiveNewLines
 local getModeratedMaskText = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Utils/getModeratedMaskText")
 local FFlagAppChatEnableAutotranslation = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatEnableAutotranslation")
+local FFlagAppChatSkipUnsupportedReplyQuote = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatSkipUnsupportedReplyQuote")
 local MessageModel = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Models/MessageModel")
 
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/Foundation")
@@ -151,7 +152,22 @@ return function(p2)
 	local v12 = pruneConsecutiveNewLines(union.content)
 	v12 = union.moderated and getModeratedMaskText(union.messageId or v12) or v12
 
-	local content2 = union.repliesTo and union.repliesTo.messageType and union.repliesTo.content
+	local v13 = union.repliesTo and union.repliesTo.messageType and union.repliesTo.content
+
+	if FFlagAppChatSkipUnsupportedReplyQuote and v13 then
+		local repliesTo = union.repliesTo
+		local v14
+
+		if repliesTo and repliesTo.visibility == MessageModel.VisibilityTypes.Hidden then
+			v14 = v6
+		else
+			v14 = v5[repliesTo.messageType]
+		end
+
+		if not v14 then
+			v13 = false
+		end
+	end
 
 	local bodyLarge = v8.Typography.BodyLarge
 	local fontSize = bodyLarge.FontSize
@@ -179,20 +195,20 @@ return function(p2)
 						Padding = UDim.new(0, 10)
 					}
 				}, options or {})
-				local v15
+				local v16
 
-				if content2 then
+				if v13 then
 					local createElement2 = React.createElement
 					local repliesTo = union.repliesTo
-					local v16
+					local v17
 
 					if repliesTo and repliesTo.visibility == MessageModel.VisibilityTypes.Hidden then
-						v16 = v6
+						v17 = v6
 					else
-						v16 = v5[repliesTo.messageType]
+						v17 = v5[repliesTo.messageType]
 					end
 
-					v15 = createElement2(v16.component, {
+					v16 = createElement2(v17.component, {
 						additionalProps = union.additionalProps,
 						font = bodyLarge.Font,
 						hasTail = false,
@@ -215,13 +231,13 @@ return function(p2)
 
 				local createElement2 = React.createElement
 
-				local v18 = if props then props.ref else nil
+				local v19 = if props then props.ref else nil
 
-				local v20 = if props then props.Icons else nil
+				local v21 = if props then props.Icons else nil
 				local name = v10.name
 				local createElement3 = React.createElement
 				local component = v10.component
-				local v21 = {
+				local v22 = {
 					additionalProps = union.additionalProps,
 					font = bodyLarge.Font,
 					hasTail = union.isNewSender == true,
@@ -243,34 +259,34 @@ return function(p2)
 					LayoutOrder = 0,
 					translatedText = 0
 				}
-				local v22 = if props then props.isPressed else nil
-				v21.isPressed = v22
-				local v23 = if props then props.bubbleRef else nil
-				v21.bubbleRef = v23
+				local v23 = if props then props.isPressed else nil
+				v22.isPressed = v23
+				local v24 = if props then props.bubbleRef else nil
+				v22.bubbleRef = v24
 
-				local v24 = if FFlagAppChatEnableAutotranslation then v9(v11, v12, fontSize, bodyLarge.Font, union.translatedText) else v9(v11, v12, fontSize, bodyLarge.Font)
-				v21.maxWidth = v24
+				local v25 = if FFlagAppChatEnableAutotranslation then v9(v11, v12, fontSize, bodyLarge.Font, union.translatedText) else v9(v11, v12, fontSize, bodyLarge.Font)
+				v22.maxWidth = v25
 
-				v21.messageDefaultNoticeText = union.messageDefaultNoticeText
-				v21.messageModeratedNoticeText = union.messageModeratedNoticeText
-				v21.parentWidth = union.parentWidth
-				v21.text = v12
-				v21.textSize = fontSize
-				v21.wideMode = union.wideMode
-				v21.LayoutOrder = union.isIncoming and 1 or 2
+				v22.messageDefaultNoticeText = union.messageDefaultNoticeText
+				v22.messageModeratedNoticeText = union.messageModeratedNoticeText
+				v22.parentWidth = union.parentWidth
+				v22.text = v12
+				v22.textSize = fontSize
+				v22.wideMode = union.wideMode
+				v22.LayoutOrder = union.isIncoming and 1 or 2
 
-				local v25 = if FFlagAppChatEnableAutotranslation then union.translatedText else nil
-				v21.translatedText = v25
+				local v26 = if FFlagAppChatEnableAutotranslation then union.translatedText else nil
+				v22.translatedText = v26
 				return createElement(image, union2, {
-					repliesTo = v15,
+					repliesTo = v16,
 					mainMessage = createElement2(
 						view,
 						{
 							tag = "row auto-xy align-y-center gap-xxsmall",
 							LayoutOrder = 2,
-							ref = v18
+							ref = v19
 						},
-						{ Icons = v20, [name] = createElement3(component, v21) }
+						{ Icons = v21, [name] = createElement3(component, v22) }
 					)
 				})
 			end

@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/idS"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/GuiObjectUtils/GuiObjectUtils"))

@@ -13,7 +13,7 @@ local module8 = require("@game/CorePackages/Workspace/Packages/_Workspace/Captur
 local NetworkingShareLinks = require("@game/CorePackages/Workspace/Packages/_Workspace/CapturesInExperience/NetworkingShareLinks")
 local module10 = require("@game/CorePackages/Workspace/Packages/_Workspace/CapturesInExperience/ShareLinksRodux")
 
-local module11 = require("@luauforge/deferred/dZs")
+local module11 = require("@luauforge/deferred/egZ")
 
 local logger = Lumberyak.Logger.new(nil, module11.LoggerKey)
 

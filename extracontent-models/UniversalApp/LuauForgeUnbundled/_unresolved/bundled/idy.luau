@@ -1,4 +1,3 @@
-return {
-	SduiVerificationUpsellRegister = require("@luauforge/bundled/idz"),
-	registerVerificationUpsellActions = require("@luauforge/bundled/idB")
-}
+return require("@luauforge/bundled/idw").makeActionCreator("CrossPlayUpdateFailed", function(p2)
+	return { error = p2 }
+end)

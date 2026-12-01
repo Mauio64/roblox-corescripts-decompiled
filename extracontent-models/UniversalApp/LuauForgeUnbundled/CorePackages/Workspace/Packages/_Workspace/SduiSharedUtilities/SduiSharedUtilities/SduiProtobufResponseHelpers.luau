@@ -5,9 +5,6 @@ local getProtoVariableMapper = require("@game/CorePackages/Workspace/Packages/_W
 require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SduiSharedUtilities/SduiIntegrationTypes")
 
 local fFlagSduiHydrationDataCamelCasePropertyKeys = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiHydrationDataCamelCasePropertyKeys
-
-local fFlagEnableHomepagePromptsForModalsAndBanners = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagEnableHomepagePromptsForModalsAndBanners
-local fFlagPromptsHandlerEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagPromptsHandlerEnabled
 local fFlagSduiSandboxContentInputData = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiSandboxContentInputData
 
 local function decodeProto(p2, str)
@@ -122,12 +119,7 @@ return {
 
 			local identifier = page_entry.page_entry.identifier
 			local title = page_entry.page_entry.title
-			local category
-
-			if fFlagEnableHomepagePromptsForModalsAndBanners or fFlagPromptsHandlerEnabled then
-				category = page_entry.page_entry.category
-			end
-
+			local category = page_entry.page_entry.category
 			local v6 = parseSurfacing(page_entry.page_entry.surfacing)
 
 			if identifier == "" then

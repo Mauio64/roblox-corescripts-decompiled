@@ -1,7 +1,7 @@
 local isTenFootInterface = require("@game/CorePackages/Workspace/Packages/_Workspace/Responsive/AppCommonLib").isTenFootInterface
 local getFFlagApplyResolutionScale = require("@game/CorePackages/Workspace/Packages/_Workspace/Responsive/SharedFlags").GetFFlagApplyResolutionScale
 
-function LUAUFORGE_MODULE_GLOBALS_Aq_getVirtualResolutionScale(): nil | number
+function LUAUFORGE_MODULE_GLOBALS_Bc_getVirtualResolutionScale(): nil | number
 	if not getFFlagApplyResolutionScale() then
 		return nil
 	end
@@ -13,4 +13,4 @@ function LUAUFORGE_MODULE_GLOBALS_Aq_getVirtualResolutionScale(): nil | number
 	return 1
 end
 
-return LUAUFORGE_MODULE_GLOBALS_Aq_getVirtualResolutionScale
+return LUAUFORGE_MODULE_GLOBALS_Bc_getVirtualResolutionScale

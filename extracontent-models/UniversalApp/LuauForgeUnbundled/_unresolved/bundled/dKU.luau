@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceRodux/AvatarExperienceRodux"))
+return (require("@game/CorePackages/Workspace/Packages/_Index/NextDataExpirationTimeRodux/NextDataExpirationTimeRodux"))

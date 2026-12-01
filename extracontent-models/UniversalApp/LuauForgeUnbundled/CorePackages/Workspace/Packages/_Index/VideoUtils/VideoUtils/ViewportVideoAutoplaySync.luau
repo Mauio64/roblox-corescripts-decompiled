@@ -5,8 +5,9 @@ require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/View
 local videoEndReason = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/Analytics/Enums").VideoEndReason
 
 local fFlagLuaAppOneByTwoHoverIdleAutoplay = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppOneByTwoHoverIdleAutoplay
+local fFlagLuaAppSduiSearchResultsVideoPreview = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppSduiSearchResultsVideoPreview
 
-local defineFastInt = game:DefineFastInt("LuaAppVideoAutoplayWinnerLineOffsetFromTopBarPx", 240)
+local fIntLuaAppVideoAutoplayWinnerLineOffsetFromTopBarPx = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FIntLuaAppVideoAutoplayWinnerLineOffsetFromTopBarPx
 
 local function ViewportVideoAutoplaySync(p2): nil
 	local v5 = useViewportBounds(p2.scrollingFrameRef)
@@ -18,7 +19,9 @@ local function ViewportVideoAutoplaySync(p2): nil
 			return
 		end
 
-		viewportAutoplayController:setWinnerLineOffsetFromTopBarPx(defineFastInt)
+		if not fFlagLuaAppSduiSearchResultsVideoPreview then
+			viewportAutoplayController:setWinnerLineOffsetFromTopBarPx(fIntLuaAppVideoAutoplayWinnerLineOffsetFromTopBarPx)
+		end
 
 		viewportAutoplayController:setFeedScopeRef(p2.scrollingFrameRef)
 		viewportAutoplayController:setViewPortBounds(v5)

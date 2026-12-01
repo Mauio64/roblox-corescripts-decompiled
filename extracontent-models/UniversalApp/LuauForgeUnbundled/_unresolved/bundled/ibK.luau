@@ -1,1 +1,8 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor"))
+return {
+	ContactMethodPhoneNumber = "ContactMethodPhoneNumber",
+	ContactMethodPhoneNumberVoiceOptIn = "ContactMethodPhoneNumberVoiceOptIn",
+	ContactMethodPhoneNumberEmailVerticalLayout = "ContactMethodPhoneNumberEmailVerticalLayout",
+	ContactMethodPhoneNumberEmailHorizontalLayout = "ContactMethodPhoneNumberEmailHorizontalLayout",
+	ContactMethodEmail = "ContactMethodEmail",
+	VoiceWithoutPvTrial = "VoiceWithoutPvTrial"
+}

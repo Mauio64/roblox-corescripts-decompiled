@@ -1,9 +1,11 @@
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/React")
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Foundation")
+local FFlagBuildAnalyticsFunnelTrackingCTA = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildAnalyticsFunnelTrackingCTA")
 
 local GoalMetricDeltaPill = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Analytics/Goals/GoalMetricDeltaPill")
 
 local icon = Foundation.Icon
+local button = Foundation.Button
 local skeleton = Foundation.Skeleton
 local text = Foundation.Text
 local view = Foundation.View
@@ -39,6 +41,17 @@ local function GoalMetricRowView(props)
 			Size = UDim2.new(1, 0, 0, v5.Size.Size_500),
 			radius = radius.Small,
 			testId = `{testId}-loading`
+		})
+	elseif FFlagBuildAnalyticsFunnelTrackingCTA and props.emptyStateAction ~= nil then
+		v9 = React.createElement(button, {
+			LayoutOrder = 2,
+			text = props.emptyStateAction.text,
+			onActivated = props.emptyStateAction.onActivated,
+			size = Foundation.Enums.InputSize.Small,
+			variant = Foundation.Enums.ButtonVariant.SoftEmphasis,
+			fillBehavior = Foundation.Enums.FillBehavior.Fill,
+			width = UDim.new(1, 0),
+			testId = `{testId}-empty-action`
 		})
 	else
 		local createElement2 = React.createElement

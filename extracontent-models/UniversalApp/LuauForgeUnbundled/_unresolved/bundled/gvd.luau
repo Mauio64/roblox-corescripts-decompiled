@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/SignalsExperimental/SignalsExperimental"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/React/React"))

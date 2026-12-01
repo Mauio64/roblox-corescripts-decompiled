@@ -9,6 +9,7 @@ local module8 = require("@game/CorePackages/Workspace/Packages/_Workspace/Avatar
 local module9 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceModel/AvatarExperienceModel/Enums/ItemTypeEnum")
 local module10 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceModel/AvatarExperienceModel/Enums/ItemLicenseType")
 local module11 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceModel/AvatarExperienceModel/Enums/RecommendationsType")
+require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceModel/AvatarExperienceModel/Types/AnalyticsMetadataType")
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceModel/AvatarExperienceModel/Types/CommonTypes")
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceModel/AvatarExperienceModel/Types/DiscountType")
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceModel/AvatarExperienceModel/Types/TimedOptionType")

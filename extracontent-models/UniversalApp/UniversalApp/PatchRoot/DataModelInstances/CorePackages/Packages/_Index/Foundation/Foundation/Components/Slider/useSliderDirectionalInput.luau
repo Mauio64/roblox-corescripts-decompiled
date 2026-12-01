@@ -5,14 +5,14 @@ local React = require(parent.React)
 
 local Services = require(Foundation.Utility.Wrappers.Services)
 
-local SliderStepDirection = require(script.Parent.SliderStepDirection)
+local SliderStepDirection = require(Foundation.Components.InternalSlider.SliderStepDirection)
 
-local SliderStepSize = require(script.Parent.SliderStepSize)
+local SliderStepSize = require(Foundation.Components.InternalSlider.SliderStepSize)
 
 local Flags = require(Foundation.Utility.Flags)
-local calculateAdjacentStepValue = require(script.Parent.calculateAdjacentStepValue)
+local calculateAdjacentStepValue = require(Foundation.Components.InternalSlider.calculateAdjacentStepValue)
 local calculateDirectionalStepValue = require(script.Parent.calculateDirectionalStepValue)
-local constants = require(script.Parent.constants)
+local constants = require(Foundation.Components.InternalSlider.constants)
 
 local function getStepForKeyCode(keyCode, flag: boolean)
 	if not Flags.FoundationSliderCapture then

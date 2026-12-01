@@ -20,14 +20,12 @@ local FFlagSduiCollectionSlotsLayout = require("@game/CorePackages/Workspace/Pac
 local FFlagSDUIContentRowSelectable = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Flags/FFlagSDUIContentRowSelectable")
 local fFlagSduiListComponents = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiListComponents
 local fFlagSduiAccordionComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiAccordionComponent
-local fFlagSduiExpandableListItem = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiExpandableListItem
 local fFlagSduiBannerComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiBannerComponent
 local fFlagSduiSheetComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiSheetComponent
 local fFlagSduiSystemBannerComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiSystemBannerComponent
 local fFlagSduiBannerContextComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiBannerContextComponent
 local fFlagSduiViewportVisibilityComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiViewportVisibilityComponent
 local fFlagSduiInteractableTileWrapper = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiInteractableTileWrapper
-local fFlagSduiDevStoreSeeAllSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiDevStoreSeeAllSupport
 local fFlagSduiPlayWithReward = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiPlayWithReward
 local fFlagSduiPlayWithRewardRefactor = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiPlayWithRewardRefactor
 local fFlagSduiShimmerTextComponentEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiShimmerTextComponentEnabled
@@ -39,7 +37,6 @@ local fFlagSduiPreferredTextSizeLineBudgets = require("@game/CorePackages/Worksp
 local fFlagSduiVerticalListWithImpressionsEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiVerticalListWithImpressionsEnabled
 
 local fFlagSduiCollectionCarouselPlaceholderItem = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiCollectionCarouselPlaceholderItem
-local fFlagLuaAppSduiVideoThumbnail = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagLuaAppSduiVideoThumbnail
 local fFlagEnableGameJoinEarlyAccess = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagEnableGameJoinEarlyAccess
 local fFlagSduiReactionsComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiReactionsComponent
 local fFlagSduiMuralSection = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiMuralSection
@@ -158,11 +155,11 @@ local function registerSharedUiComponents()
 				return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiMediaGallery")
 			end
 		},
-		[sduiComponentType.VideoPlayer] = fFlagLuaAppSduiVideoThumbnail and {
+		[sduiComponentType.VideoPlayer] = {
 			getLazyComponent = function()
 				return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiVideoPlayer")
 			end
-		} or nil,
+		},
 		[sduiComponentType.ActionBar] = {
 			getLazyComponent = function()
 				return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiActionBar")
@@ -239,12 +236,6 @@ local function registerSharedUiComponents()
 		end
 	} or nil
 
-	v5[sduiComponentType.ExpandableListItem] = fFlagSduiExpandableListItem and {
-		getLazyComponent = function()
-			return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiExpandableListItem")
-		end
-	} or nil
-
 	v5[sduiComponentType.ListItem] = fFlagSduiListComponents and {
 		getLazyComponent = function()
 			return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiListItem")
@@ -263,11 +254,11 @@ local function registerSharedUiComponents()
 		end
 	} or nil
 
-	v5[sduiComponentType.SubscriptionCell] = fFlagSduiDevStoreSeeAllSupport and {
+	v5[sduiComponentType.SubscriptionCell] = {
 		getLazyComponent = function()
 			return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiSubscriptionCell")
 		end
-	} or nil
+	}
 
 	v5[sduiComponentType.Tooltip] = fFlagSduiTooltipComponentEnabled and {
 		getLazyComponent = function()

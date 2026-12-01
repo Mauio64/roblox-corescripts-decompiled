@@ -52,7 +52,13 @@ local function EntityRow(props)
 		presence = 0,
 		shouldShowNewIndicator = 0,
 		trailingContent = 0,
-		configs = 0
+		configs = 0,
+		primaryCtaEnum = 0,
+		secondaryCtaEnum = 0,
+		onCtaSuccess = 0,
+		contextualInfoSource = 0,
+		onCtaToast = 0,
+		friendshipOriginSourceType = 0
 	}
 	local v9 = if fFlagUserListCtaIntegrationEnabled then props.ctaLoading else nil
 	v8.ctaLoading = v9
@@ -63,6 +69,12 @@ local function EntityRow(props)
 	v8.shouldShowNewIndicator = props.shouldShowNewIndicator
 	v8.trailingContent = props.trailingContent
 	v8.configs = props.configs
+	v8.primaryCtaEnum = props.primaryCtaEnum
+	v8.secondaryCtaEnum = props.secondaryCtaEnum
+	v8.onCtaSuccess = props.onCtaSuccess
+	v8.contextualInfoSource = props.contextualInfoSource
+	v8.onCtaToast = props.onCtaToast
+	v8.friendshipOriginSourceType = props.friendshipOriginSourceType
 	return createElement(UserRow, v8)
 end
 

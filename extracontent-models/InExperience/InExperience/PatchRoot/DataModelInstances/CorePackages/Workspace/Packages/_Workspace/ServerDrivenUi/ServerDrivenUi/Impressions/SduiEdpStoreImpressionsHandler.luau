@@ -1,5 +1,4 @@
-local ServerDrivenUi = script:FindFirstAncestor("ServerDrivenUi")
-local parent = ServerDrivenUi.Parent
+local parent = script:FindFirstAncestor("ServerDrivenUi").Parent
 
 local EdpStoreAnalytics = require(parent.EdpStoreAnalytics)
 local EdpStoreAnalyticsLogger = EdpStoreAnalytics.EdpStoreAnalyticsLogger
@@ -10,10 +9,11 @@ local SduiErrors = SduiCoreSystem.SduiErrors
 local SduiLogger = SduiCoreSystem.SduiLogger
 local findAnalyticsFieldInAncestors = SduiCoreSystem.findAnalyticsFieldInAncestors
 
-local SduiMarketplaceItemImpressionsHandler = require(ServerDrivenUi.Impressions.SduiMarketplaceItemImpressionsHandler)
+local AvatarExperienceAnalytics = require(parent.AvatarExperienceAnalytics)
+local sduiMarketplaceItemImpressionsHandler = AvatarExperienceAnalytics.getSduiMarketplaceItemImpressionsHandler()
 
 local function SduiEdpStoreImpressionsHandler(p, items, p2, analyticsData, value: number?, p3: string?)
-	if SduiMarketplaceItemImpressionsHandler(p, items, p2, analyticsData, value, p3) == 0 then
+	if sduiMarketplaceItemImpressionsHandler(p, items, p2, analyticsData, value, p3) == 0 then
 		return
 	end
 

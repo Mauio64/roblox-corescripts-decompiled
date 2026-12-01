@@ -156,7 +156,7 @@ local function encodeConversationIds(p2)
 	return "[]"
 end
 
-function LUAUFORGE_MODULE_GLOBALS_hqU_ChatLandingContainer(p2)
+function LUAUFORGE_MODULE_GLOBALS_hAJ_ChatLandingContainer(p2)
 	local joined = Cryo.Dictionary.join(v6, p2)
 
 	local v7 = useAnalytics()
@@ -756,7 +756,7 @@ local function paginatorParameters()
 	return { pageSize = 30 }
 end
 
-local v7 = compose(RoactRodux.connect(nil, mapDispatchToProps), roactPaginator.connect(paginatorParameters))(LUAUFORGE_MODULE_GLOBALS_hqU_ChatLandingContainer)
+local v7 = compose(RoactRodux.connect(nil, mapDispatchToProps), roactPaginator.connect(paginatorParameters))(LUAUFORGE_MODULE_GLOBALS_hAJ_ChatLandingContainer)
 
 local function PaginatorPropsBridge(p2): nil
 	local v8 = p2[roactPaginator.loadNext]
@@ -773,7 +773,7 @@ end
 
 local v8 = compose(RoactRodux.connect(nil, mapDispatchToProps), roactPaginator.connect(paginatorParameters))(PaginatorPropsBridge)
 
-local v9 = RoactRodux.connect(nil, mapDispatchToProps)(LUAUFORGE_MODULE_GLOBALS_hqU_ChatLandingContainer)
+local v9 = RoactRodux.connect(nil, mapDispatchToProps)(LUAUFORGE_MODULE_GLOBALS_hAJ_ChatLandingContainer)
 
 local function ChatLandingContainerWithRetry(p2)
 	local state, setState = React.useState(0)

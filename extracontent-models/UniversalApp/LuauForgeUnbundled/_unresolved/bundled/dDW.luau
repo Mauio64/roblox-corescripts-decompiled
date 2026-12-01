@@ -1,19 +1,31 @@
-local url = require("@luauforge/bundled/dDS").Url
+local logger = require("@luauforge/bundled/dBv").Logger
+local avatarThumbnailRequests = require("@game/CorePackages/Workspace/Packages/UserLib").Utils.AvatarThumbnailRequests
+local preloadUsersThumbnail = require("@game/CorePackages/Workspace/Packages/UserLib").Thunks.PreloadUsersThumbnail
+local fetchFriendsCarousel = require("@luauforge/bundled/dDX").FetchFriendsCarousel
 
-return function(callback, p2, p3)
-	if p2 == "" then
-		error("GetExperienceSongs: universeId cannot be an empty string")
+local module = require("@luauforge/bundled/dDN")
+local ApiFetchUsersFriends = require("@game/CoreGui/RobloxGui/Modules/Settings/Pages/ShareGame/Thunks/ApiFetchUsersFriends")
+local defineFastFlag = game:DefineFastFlag("RemoveFetchFriendsCarouselAtStartup", false)
+
+local v5 = logger:new("FetchUserDataForHomePage")
+
+local function fetchUserDataForHomePage(p2, p3, object)
+	if not defineFastFlag then
+		object:dispatch(fetchFriendsCarousel()):andThen(function(p4)
+			object:dispatch(ApiFetchUsersFriends(p4))
+			object:dispatch(module(p2, p4))
+			return p4
+		end):catch(function(p4)
+			v5:error(`Error fetching friends sort: {p4}`)
+		end)
 	end
 
-	local v5 = not (p3 and p3 >= 0 and p3 <= 100) and 20 or p3
+	object:dispatch(preloadUsersThumbnail({ p3 }, avatarThumbnailRequests.HOME_HEADER_USER))
+	object:dispatch(preloadUsersThumbnail({ p3 }, avatarThumbnailRequests.CUSTOMIZE_BUTTON))
+end
 
-	return callback(
-		string.format(
-			"%smusic-discovery/v1/experience-songs?universe_id=%s&limit=%s",
-			url.APIS_URL,
-			tostring(p2),
-			(tostring(v5))
-		),
-		"GET"
-	)
+return function(p2, p3)
+	return function(p4)
+		return fetchUserDataForHomePage(p2, p3, p4)
+	end
 end

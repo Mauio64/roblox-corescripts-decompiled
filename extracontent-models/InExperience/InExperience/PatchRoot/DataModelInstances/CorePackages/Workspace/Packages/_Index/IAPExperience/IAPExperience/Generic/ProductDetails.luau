@@ -20,6 +20,11 @@ local VirtualItemBadgeType = require(parent.Enums.VirtualItemBadgeType)
 local ModelViewport = require(parent.Generic.ModelViewport)
 local YellowBadge = require(parent.Generic.YellowBadge)
 
+local SharedFlags = require(parent2.SharedFlags)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
+local RoactUtils = require(parent2.RoactUtils)
+local getTestId = RoactUtils.getTestId
+
 local LocalizationService = game:GetService("LocalizationService")
 local Localization = require(parent2.Localization)
 local useLocalization = Localization.Hooks.useLocalization
@@ -67,9 +72,7 @@ return function(props)
 			Position = UDim2.new(0, 5, 0, 5),
 			Size = UDim2.new(0, v3, 0, v3),
 			ScaleType = Enum.ScaleType.Stretch,
-			Image = 0,
-			ImageColor3 = 0,
-			ImageTransparency = 0
+			[React.Tag] = getTestId("iap-product-details-icon")
 		}
 		local image
 
@@ -147,6 +150,7 @@ return function(props)
 			LayoutOrder = 1,
 			Size = UDim2.new(0, state, 0, 0),
 			Text = withMaxLength(props.itemName), -- inferred equivalent call
+			testId = FFlagLuaAppAddTestIdsForArrow and "--iap-product-details-name" or nil,
 			tag = "auto-y text-align-x-left text-wrap text-title-medium content-emphasis"
 		}),
 		ItemDetails = 0
@@ -163,6 +167,7 @@ return function(props)
 		itemCost = React.createElement(Text, {
 			LayoutOrder = 1,
 			Text = utf8.char(57346) .. " " .. formatNumber(LocalizationService.RobloxLocaleId, props.itemRobuxCost),
+			testId = FFlagLuaAppAddTestIdsForArrow and "--iap-product-details-price" or nil,
 			tag = "auto-xy text-align-x-left text-wrap text-title-medium content-emphasis"
 		})
 	end

@@ -1,14 +1,16 @@
-local TelemetryService = game:GetService("TelemetryService")
+local module = require("@luauforge/bundled/ifD")
 
-local v5 = {
-	eventName = "LuaAppObservedErrorSignal",
-	backends = { "RobloxTelemetryCounter" },
-	lastUpdated = { 2026, 9, 4 },
-	description = "Count every error observed on the LuaErrorReporter's signal, before rate limiting or parsing."
-}
+local context = module.createContext(nil)
 
-return {
-	logObservedErrorSignal = function()
-		TelemetryService:LogCounter(v5, {}, 1)
-	end
-}
+return table.freeze({
+	useVisible = function()
+		local v5 = module.useContext(context)
+
+		if v5 == nil then
+			error("useVisible must be used within a VisibleContext")
+		end
+
+		return v5
+	end,
+	VisibleContext = context
+})

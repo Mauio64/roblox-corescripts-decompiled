@@ -1,23 +1,33 @@
-local v5 = {}
+local promiseUtilities = require("@luauforge/bundled/dAZ").Utils.PromiseUtilities
+local omniRecommendationsContentType = require("@luauforge/bundled/dAo").OmniRecommendationsContentType
+local constants = require("@game/CorePackages/Workspace/Packages/UserLib").Utils.Constants
 
-function v5.new()
-	return { isSubscribed = false, isRenewing = false }
+local module = require("@luauforge/bundled/dBG")
+
+return function(p2, items)
+	return function(object)
+		local v5 = {}
+
+		for k, item in pairs(items) do
+			local v6 = {}
+
+			for k2, v7 in pairs(item) do
+				table.insert(v6, k2)
+			end
+
+			local v7
+
+			if k == omniRecommendationsContentType.CatalogAsset then
+				v7 = constants.RbxthumbTypes.Asset
+			elseif k == omniRecommendationsContentType.CatalogBundle then
+				v7 = constants.RbxthumbTypes.BundleThumbnail
+			end
+
+			if v7 then
+				table.insert(v5, object:dispatch(module(v6, v7, 150)))
+			end
+		end
+
+		return promiseUtilities.Batch(v5)
+	end
 end
-
-function v5.mock(isSubscribed, isRenewing)
-	local v6 = v5.new()
-
-	v6.isSubscribed = isSubscribed
-	v6.isRenewing = isRenewing
-	return v6
-end
-
-function v5.fromJsonData(p2)
-	local v6 = v5.new()
-
-	v6.isSubscribed = p2.isSubscribed
-	v6.isRenewing = p2.isRenewing
-	return v6
-end
-
-return v5

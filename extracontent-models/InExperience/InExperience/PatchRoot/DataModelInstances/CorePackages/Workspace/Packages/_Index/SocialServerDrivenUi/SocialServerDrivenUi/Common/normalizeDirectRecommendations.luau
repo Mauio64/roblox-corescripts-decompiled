@@ -4,6 +4,8 @@ require(parent.PYMKCarousel)
 local FriendsRecommendations = require(parent.DataHydration.FriendsRecommendations)
 local ContextType = FriendsRecommendations.Enums.ContextType
 local FFlagShowClassmatesOnPYMK = require(parent.SharedFlags.FFlagShowClassmatesOnPYMK)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagProfilePlatformSeededPymk = SharedFlags.FFlagProfilePlatformSeededPymk
 
 local RecommendationType = FriendsRecommendations.FriendRecommendations.RecommendationType
 
@@ -27,6 +29,8 @@ local function normalizeDirectRecommendations(items, p)
 				contextType = ContextType.Frequents
 			elseif FFlagShowClassmatesOnPYMK and v.contextType == ContextType.Classmates then
 				contextType = ContextType.Classmates
+			elseif FFlagProfilePlatformSeededPymk and v.contextType == ContextType.FriendOfSeed then
+				contextType = ContextType.FriendOfSeed
 			else
 				contextType = ContextType.None
 			end

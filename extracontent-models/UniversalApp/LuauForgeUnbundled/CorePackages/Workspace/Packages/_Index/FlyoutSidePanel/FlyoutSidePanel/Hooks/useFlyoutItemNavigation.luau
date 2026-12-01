@@ -9,7 +9,6 @@ local navigateDown = require("@game/CorePackages/Workspace/Packages/_Workspace/F
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SharedFlags")
 local fFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
 local fFlagEnableArgus = SharedFlags.FFlagEnableArgus
-local fFlagEnableArgusImmersiveNav = SharedFlags.FFlagEnableArgusImmersiveNav
 local fFlagFlyoutFilterWebViewsAndBrowserLinks = SharedFlags.FFlagFlyoutFilterWebViewsAndBrowserLinks
 local FFlagFlyoutResolveItemContextOnActivation = require("@game/CorePackages/Workspace/Packages/_Index/FlyoutSidePanel/FlyoutSidePanel/Flags/FFlagFlyoutResolveItemContextOnActivation")
 
@@ -57,11 +56,7 @@ local function useFlyoutItemNavigation(data, callback, p2)
 
 				if fFlagCreateConnectionsHub and appPage2 == appPage.CoHubMyConnections then
 					v6.navigate(appPage2)
-				elseif
-					fFlagEnableArgus
-					and fFlagEnableArgusImmersiveNav
-					and appPage2 == appPage.Moments
-				then
+				elseif fFlagEnableArgus and appPage2 == appPage.Moments then
 					local v13 = {
 						name = appPage.MomentsImmersive,
 						source = "flyout_menu"

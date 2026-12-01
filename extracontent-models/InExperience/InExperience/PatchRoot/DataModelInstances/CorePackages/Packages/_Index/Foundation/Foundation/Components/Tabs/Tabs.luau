@@ -16,8 +16,6 @@ local withDefaults = require(Foundation.Utility.withDefaults)
 
 local useAnimatedHighlight = require(Foundation.Utility.useAnimatedHighlight)
 
-local OverflowScrollContainer2 = require(script.Parent.OverflowScrollContainer)
-
 local v = {
 	fillBehavior = FillBehavior.Fill,
 	size = InputSize.Medium,
@@ -47,18 +45,10 @@ local function Tabs(p, p2)
 
 	local ref = React.useRef(nil)
 
-	local v6 = nil
-	local v7 = nil
-	local onAbsoluteSizeChanged
-
-	if Flags.FoundationUnifiedScrimScrolling then
-		local v8
-		v6, v8 = React.useBinding(0)
-		v7 = v8
-		onAbsoluteSizeChanged = React.useCallback(function(p3)
-			v7(p3.AbsoluteSize.X)
-		end, {})
-	end
+	local v6, v7 = React.useBinding(0)
+	local onAbsoluteSizeChanged = React.useCallback(function(p3)
+		v7(p3.AbsoluteSize.X)
+	end, {})
 
 	local ref2 = React.useRef({})
 	local v8 = React.useMemo(function()
@@ -85,9 +75,9 @@ local function Tabs(p, p2)
 	local createElement = React.createElement
 
 	local v10 = withCommonProps(v3, {
-		tag = Flags.FoundationUnifiedScrimScrolling and "auto-y no-clip" or "auto-y clip",
+		tag = "auto-y no-clip",
 		Size = UDim2.fromScale(1, 0),
-		sizeConstraint = Flags.FoundationUnifiedScrimScrolling and not v4 and {
+		sizeConstraint = not v4 and {
 			MaxSize = v6:map(function(p3: number)
 				return Vector2.new(p3, 1e999)
 			end)
@@ -110,38 +100,16 @@ local function Tabs(p, p2)
 	}
 
 	local createElement4 = React.createElement
-	local v13
-
-	if Flags.FoundationUnifiedScrimScrolling then
-		v13 = OverflowScrollContainer
-	else
-		v13 = OverflowScrollContainer2
-	end
-
-	local v15
-
-	if Flags.FoundationUnifiedScrimScrolling then
-		v15 = {
-			LayoutOrder = 1,
-			size = v3.size,
-			scrimBottomInset = v2.Stroke.Thick,
-			testId = `{v3.testId}--scroll-container`
-		}
-	else
-		v15 = {
-			LayoutOrder = 1,
-			size = v3.size,
-			testId = `{v3.testId}--scroll-container`
-		}
-	end
+	local v13 = {
+		LayoutOrder = 1,
+		size = v3.size,
+		scrimBottomInset = v2.Stroke.Thick,
+		testId = `{v3.testId}--scroll-container`
+	}
 
 	local createElement5 = React.createElement
 
-	if not Flags.FoundationUnifiedScrimScrolling then
-		onAbsoluteSizeChanged = nil
-	end
-
-	local v16 = {
+	local v15 = {
 		onAbsoluteSizeChanged = onAbsoluteSizeChanged,
 		tag = Flags.FoundationFixTabsFitGap and "row flex-y-fill auto-xy" or {
 			["row flex-y-fill auto-xy"] = true,
@@ -156,12 +124,12 @@ local function Tabs(p, p2)
 		size2 = UDim2.fromScale(1, 0)
 	end
 
-	v16.Size = size2
-	v16.testId = `{v3.testId}--list`
+	v15.Size = size2
+	v15.testId = `{v3.testId}--list`
 	local v14 = {
 		Wrapper = createElement3(View, v12, {
-			ScrollContainer = createElement4(v13, v15, {
-				TabList = createElement5(View, v16, Dash.map(v3.tabs, function(props, layoutOrder)
+			ScrollContainer = createElement4(OverflowScrollContainer, v13, {
+				TabList = createElement5(View, v15, Dash.map(v3.tabs, function(props, layoutOrder)
 					return React.createElement(TabItem, {
 						id = props.id,
 						text = props.text,

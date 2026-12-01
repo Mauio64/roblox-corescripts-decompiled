@@ -1,3 +1,1 @@
-return require("@luauforge/bundled/hST").makeActionCreator("CrossPlayUpdateFailed", function(p2)
-	return { error = p2 }
-end)
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/InlineLayout/InlineLayout"))

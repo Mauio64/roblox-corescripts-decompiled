@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/FocusNavigationUtils/FocusNavigationUtils"))
+return { Ascending = 1, Descending = 2 }

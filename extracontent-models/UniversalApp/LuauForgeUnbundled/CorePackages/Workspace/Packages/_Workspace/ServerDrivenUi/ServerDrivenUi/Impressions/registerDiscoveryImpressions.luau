@@ -40,7 +40,7 @@ local function registerDiscoveryImpressions()
 		},
 		[sduiImpressionEventType.marketplaceItemImpressions] = {
 			lazyHandler = function()
-				return require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Impressions/SduiMarketplaceItemImpressionsHandler")
+				return require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/AvatarExperienceAnalytics").getSduiMarketplaceItemImpressionsHandler()
 			end,
 			skipItemImpressionsLog = false
 		},

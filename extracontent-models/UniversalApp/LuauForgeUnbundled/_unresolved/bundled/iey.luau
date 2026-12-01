@@ -1,3 +1,16 @@
-local fFlagEnableMeTabProfile = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagEnableMeTabProfile
+local CorePackages = game:GetService("CorePackages")
 
-return game:DefineFastFlag("FlyoutProfileEntryGoesToMeTab", false) and fFlagEnableMeTabProfile
+local Cryo = require(CorePackages.Packages.Cryo)
+local module = require("@luauforge/bundled/his")
+
+return function(options, data)
+	local v5 = options or {}
+
+	if data.type ~= module.name then
+		return v5
+	end
+
+	v5 = Cryo.Dictionary.join(v5, { [data.searchUuid] = data.searchTime })
+
+	return v5
+end

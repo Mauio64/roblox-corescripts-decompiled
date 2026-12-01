@@ -1,5 +1,7 @@
 local AvatarExperienceSave = script:FindFirstAncestor("AvatarExperienceSave")
 local parent = AvatarExperienceSave.Parent
+local SharedFlags = require(parent.SharedFlags)
+local FFlagSplitPaneAvatarInitialSnapshot = SharedFlags.FFlagSplitPaneAvatarInitialSnapshot
 
 local tutils = require(parent.tutils)
 local AvatarExperienceCommon = require(parent.AvatarExperienceCommon)
@@ -15,6 +17,15 @@ local Constants = AvatarExperienceCommon.Constants
 require(parent.AvatarExperienceRodux)
 
 local function shouldInsertNewHistoryEntry(p, p2): boolean
+	if
+		FFlagSplitPaneAvatarInitialSnapshot
+		and p.lastEquippedOutfitId ~= nil
+		and p2.lastEquippedOutfitId ~= nil
+		and p.lastEquippedOutfitId ~= p2.lastEquippedOutfitId
+	then
+		return true
+	end
+
 	local substateToTrackForChanges = getSubstateToTrackForChanges(p, true)
 	local substateToTrackForChanges2 = getSubstateToTrackForChanges(p2, true)
 

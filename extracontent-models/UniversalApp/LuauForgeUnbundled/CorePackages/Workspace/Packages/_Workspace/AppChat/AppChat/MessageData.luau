@@ -1,1 +1,1 @@
-return { RootScreen = require("@luauforge/deferred/gGq"), Types = require("@luauforge/deferred/gGD") }
+return { RootScreen = require("@luauforge/deferred/gPd"), Types = require("@luauforge/deferred/gPq") }

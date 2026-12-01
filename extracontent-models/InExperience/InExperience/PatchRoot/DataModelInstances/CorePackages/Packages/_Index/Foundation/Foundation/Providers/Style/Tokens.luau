@@ -11,12 +11,12 @@ local TokenProcessingUtilities = require(script.TokenProcessingUtilities)
 require(Foundation.Components.Types)
 local themeGenerators = require(script.themeGenerators)
 
-local function getPlatformScale(p, p2: number?) -- 2 equivalent calls inferred from this helper
+local function getPlatformScale(p, p2: number?) -- 1 equivalent call inferred from this helper
 	if Flags.FoundationDisableTokenScaling then
 		return 1
 	end
 
-	local v = (math.clamp)(p2 == nil and 1 or p2, 0, 1e999)
+	local v = math.clamp(p2 == nil and 1 or p2, 0, 1e999)
 
 	return (p == Device.Console and 1.5 or 1) * v
 end
@@ -71,15 +71,28 @@ local function buildTokens(callback, platformScale: number, p)
 	return tokens
 end
 
-local function getTokens(p, p2, p3: number?, p4, p5)
-	local platformScale = getPlatformScale(p2 or Device.Desktop, p3) -- inferred equivalent call
+local v = {}
 
-	return buildTokens(themeGenerators.getGenerator(p5 or ThemeName.Default, p), platformScale, p4)
+local function getTokens(dark, desktop, p: number?, p2, p3)
+	local platformScale = getPlatformScale(desktop or Device.Desktop, p) -- inferred equivalent call
+
+	if not Flags.FoundationShareTokenSets or p2 ~= nil then
+		return buildTokens(themeGenerators.getGenerator(p3 or ThemeName.Default, dark), platformScale, p2)
+	end
+
+	local v2 = p3 or ThemeName.Default
+	local formatted = `{v2}|{dark}|{platformScale}`
+	local v3 = v[formatted]
+
+	if v3 == nil then
+		v3 = buildTokens(themeGenerators.getGenerator(v2, dark), platformScale, nil)
+		v[formatted] = v3
+	end
+
+	return v3
 end
 
-local Dark = ColorMode.Dark
-local platformScale = getPlatformScale(Device.Desktop or Device.Desktop) -- inferred equivalent call
 return {
 	getTokens = getTokens,
-	defaultTokens = buildTokens(themeGenerators.getGenerator(ThemeName.Default, Dark), platformScale, nil)
+	defaultTokens = getTokens(ColorMode.Dark, Device.Desktop)
 }

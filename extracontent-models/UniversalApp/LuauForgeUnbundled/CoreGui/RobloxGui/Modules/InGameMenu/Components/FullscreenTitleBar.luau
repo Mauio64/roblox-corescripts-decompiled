@@ -10,9 +10,9 @@ local appGuiService = require("@game/CorePackages/Workspace/Packages/RoactServic
 local useRoactService = require("@game/CorePackages/Workspace/Packages/RobloxAppHooks").useRoactService
 local useIsInFullScreen = require("@game/CorePackages/Workspace/Packages/Responsive").useIsInFullScreen
 
-local module = require("@luauforge/bundled/fvN")
+local module = require("@luauforge/bundled/fFF")
 
-local module2 = require("@luauforge/bundled/gIF")
+local module2 = require("@luauforge/bundled/gRs")
 
 local UIBlox = require(CorePackages.Packages.UIBlox)
 local fullscreenTitleBar = UIBlox.App.Bar.FullscreenTitleBar

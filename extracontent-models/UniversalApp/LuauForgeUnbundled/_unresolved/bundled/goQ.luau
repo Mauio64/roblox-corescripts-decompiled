@@ -1,43 +1,36 @@
-local module = require("@luauforge/bundled/gnx")
-local memoize = require("@luauforge/bundled/gnB").memoize
+local HttpService = game:GetService("HttpService")
+local module = require("@luauforge/bundled/goR")
 
-require("@luauforge/bundled/gnK")
-local module2 = require("@luauforge/bundled/gnY")
-local module3 = require("@luauforge/bundled/goR")
-local module4 = require("@luauforge/bundled/goU")
-local module5 = require("@luauforge/bundled/gpc")
-local module6 = require("@luauforge/bundled/gpe")
-local module7 = require("@luauforge/bundled/gpj")
-local module8 = require("@luauforge/bundled/gpk")
+local module2 = require("@luauforge/bundled/goS")
+local module3 = require("@luauforge/bundled/goT")
+require("@luauforge/bundled/goV")
 
-return memoize(function(p2)
-	if p2 == nil then
-		return nil
+local defineFastFlag = game:DefineFastFlag("LoginV2EmailCredentialRequiredError", false)
+local defineFastFlag2 = game:DefineFastFlag("LoginV2NoLoginMethodsError", false)
+
+return function(p2, p3)
+	return function()
+		return module3(p2, p3):andThen(function(p4)
+			if p4 and p4.responseBody then
+				return p4.responseBody
+			end
+
+			return module.reject()
+		end, function(p4)
+			local v5 = not p4.Body and 0 or HttpService:JSONDecode(p4.Body).errors[1].code
+			local v6
+
+			if v5 == module2.InvalidUser then
+				v6 = "Authentication.Login.Response.AccountNotFound"
+			elseif defineFastFlag and v5 == module2.EmailCredentialRequired then
+				v6 = "Authentication.Login.Response.EnterEmailForLoginCode"
+			elseif defineFastFlag2 and v5 == module2.NoLoginMethods then
+				v6 = "Authentication.Login.Response.NoLoginMethods"
+			else
+				v6 = "Authentication.Login.Response.SomethingWentWrong"
+			end
+
+			return module.reject({ errorCode = v5, errorKey = v6 })
+		end)
 	end
-
-	if p2.modalState == module2.UPDATE_EMAIL then
-		return module.createElement(module3, p2.props)
-	end
-
-	if p2.modalState == module2.SAVE_OR_DELETE_TWO_STEP_METHOD then
-		return module.createElement(module4, p2.props)
-	end
-
-	if p2.modalState == module2.ADD_NEW_PASSKEY then
-		return module.createElement(module5, p2.props)
-	end
-
-	if p2.modalState == module2.INVALIDATE_CREDENTIALS then
-		return module.createElement(module6, p2.props)
-	end
-
-	if p2.modalState == module2.ACCOUNT_SECURED then
-		return module.createElement(module7, p2.props)
-	end
-
-	if p2.modalState == module2.NO_CHANGES_MADE then
-		return module.createElement(module8, p2.props)
-	end
-
-	return nil
-end)
+end

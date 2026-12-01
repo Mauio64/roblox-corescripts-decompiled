@@ -20,7 +20,7 @@ local v5 = {
 	onModalClose = nil
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hon_EditChatGroupNameDialog(p2)
+function LUAUFORGE_MODULE_GLOBALS_hyb_EditChatGroupNameDialog(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 
 	local v6 = usePositionOffsetForVirtualKeyboard({ isNearBottomOfScreen = false })
@@ -30,4 +30,4 @@ function LUAUFORGE_MODULE_GLOBALS_hon_EditChatGroupNameDialog(p2)
 	}))
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hon_EditChatGroupNameDialog
+return LUAUFORGE_MODULE_GLOBALS_hyb_EditChatGroupNameDialog

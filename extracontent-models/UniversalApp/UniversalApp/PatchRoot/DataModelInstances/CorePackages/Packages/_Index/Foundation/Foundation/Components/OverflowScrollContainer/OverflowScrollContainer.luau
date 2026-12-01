@@ -116,23 +116,10 @@ local function OverflowScrollContainer(p, ref2)
 		end
 	end, {})
 
-	local createElement = React.createElement
-
-	local v11 = withCommonProps(v2, { ref = ref2, tag = "size-full-0 auto-y" })
-
-	local createElement2 = React.createElement
-	local clipsDescendants
-
-	if Flags.FoundationUnifiedScrimScrolling then
-		clipsDescendants = not v6
-	else
-		clipsDescendants = false
-	end
-
-	return createElement(View, v11, {
-		Scroll = createElement2(ScrollView, {
+	return React.createElement(View, withCommonProps(v2, { ref = ref2, tag = "size-full-0 auto-y" }), {
+		Scroll = React.createElement(ScrollView, {
 			tag = "size-full-0 auto-y",
-			ClipsDescendants = clipsDescendants,
+			ClipsDescendants = not v6,
 			onStateChanged = onStateChanged,
 			stateLayer = { affordance = StateLayerAffordance.None },
 			onCanvasPositionChanged = v9,
@@ -153,10 +140,26 @@ local function OverflowScrollContainer(p, ref2)
 		ScrimLayer = React.createElement(View, {
 			tag = "row flex-between",
 			Position = v5:map(function(rect: Rect)
-				return UDim2.fromOffset(rect.Min.X, 0)
+				local v11
+
+				if Flags.FoundationScrimLayerPixelSnap then
+					v11 = math.floor(rect.Min.X)
+				else
+					v11 = rect.Min.X
+				end
+
+				return UDim2.fromOffset(v11, 0)
 			end),
 			Size = v5:map(function(rect: Rect)
-				return UDim2.new(0, rect.Max.X - rect.Min.X, 1, -v2.scrimBottomInset)
+				local v11
+
+				if Flags.FoundationScrimLayerPixelSnap then
+					v11 = math.ceil(rect.Max.X) - math.floor(rect.Min.X)
+				else
+					v11 = rect.Max.X - rect.Min.X
+				end
+
+				return UDim2.new(0, v11, 1, -v2.scrimBottomInset)
 			end),
 			ZIndex = 2,
 			testId = `{v2.testId}--scrim-layer`

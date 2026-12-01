@@ -1,11 +1,25 @@
 local CorePackages = game:GetService("CorePackages")
 
 local Rodux = require(CorePackages.Packages.Rodux)
+require("@luauforge/bundled/dWI")
+require("@luauforge/bundled/dWU")
+require("@luauforge/bundled/dWV")
+require("@luauforge/bundled/dWW")
+require("@luauforge/bundled/dWX")
+require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon")
 
-local module = require("@luauforge/bundled/dWU")
-
-return Rodux.createReducer({}, {
-	[module.name] = function(p2, p3)
-		return p3.savedAccessories
-	end
-})
+return Rodux.makeActionCreator("NavigatedToDeepLinkCatalogFilter", function(data)
+	return {
+		creatorFilter = data.creatorFilter,
+		priceRange = data.priceRange,
+		salesTypeFilter = data.salesTypeFilter,
+		unavailableItemFilter = data.unavailableItemFilter,
+		sortType = data.sortType,
+		sortAggregation = data.sortAggregation,
+		category = data.category,
+		subcategory = data.subcategory,
+		topics = data.topics,
+		wearTimeFilter = data.wearTimeFilter,
+		taxonomy = data.taxonomy
+	}
+end)

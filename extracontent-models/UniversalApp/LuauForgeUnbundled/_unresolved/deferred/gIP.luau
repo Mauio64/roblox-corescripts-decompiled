@@ -1,1 +1,1 @@
-return { Components = require("@luauforge/deferred/gIQ"), Constants = require("@luauforge/deferred/gIZ") }
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppLocales/RobloxAppLocales"))

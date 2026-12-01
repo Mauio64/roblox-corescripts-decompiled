@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/ghd"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/React/React"))

@@ -1,1 +1,5 @@
-return { LeaveButtonClick = "leaveButtonClick", ReportSubmitted = "reportSubmitted" }
+return {
+	LeaveButtonClick = "leaveButtonClick",
+	ReportSubmitted = "reportSubmitted",
+	ReportHistoryClosed = "reportHistoryClosed"
+}

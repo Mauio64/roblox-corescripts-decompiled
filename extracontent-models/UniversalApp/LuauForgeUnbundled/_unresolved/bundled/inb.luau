@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/RoactServiceTags/RoactServiceTags"))
+return require("@luauforge/bundled/inc").useAppPolicy

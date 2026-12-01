@@ -8,7 +8,8 @@ local buttonVariant = Foundation.Enums.ButtonVariant
 local useTokens = Foundation.Hooks.useTokens
 local normalizeFontFace = Foundation.Utility.normalizeFontFace
 
-local useDispatch = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/RoactUtils").Hooks.RoactRodux.useDispatch
+local RoactUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/RoactUtils")
+local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 
 local useRoactService = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/RobloxAppHooks").useRoactService
 local appLinking = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/RoactServiceTags").AppLinking
@@ -21,6 +22,8 @@ local centralOverlayType = require("@game/CorePackages/Workspace/Packages/_Index
 local extractAndStyleRichTextLinks = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/DiscoveryUtils").extractAndStyleRichTextLinks
 
 local FFlagEnablePlayButtonWizardVPCPrologue = require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/Flags/FFlagEnablePlayButtonWizardVPCPrologue")
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppAddTestIdsForArrow
+local getTestId = RoactUtils.getTestId
 
 local function PlayButtonUpsellDialog(props)
 	local v5 = useTokens()
@@ -59,7 +62,8 @@ local function PlayButtonUpsellDialog(props)
 	local children = {
 		Title = React.createElement(dialog.Title, {
 			LayoutOrder = 1,
-			text = props.titleText
+			text = props.titleText,
+			testId = fFlagLuaAppAddTestIdsForArrow and "--play-button-upsell-dialog-title" or nil
 		}),
 		Content = 0,
 		Actions = 0
@@ -98,6 +102,9 @@ local function PlayButtonUpsellDialog(props)
 		end
 
 		v15[activated] = v9
+		local tag = React.Tag
+		local v16 = if fFlagLuaAppAddTestIdsForArrow then getTestId("play-button-upsell-dialog-body") else nil
+		v15[tag] = v16
 		v13 = createElement3("TextButton", v15)
 	end
 

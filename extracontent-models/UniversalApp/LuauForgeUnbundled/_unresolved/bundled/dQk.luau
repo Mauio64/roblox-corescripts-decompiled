@@ -1,11 +1,10 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
-local module = require("@luauforge/bundled/dzP")
-require("@luauforge/bundled/dKU")
+local module = require("@luauforge/bundled/dNJ")
+local splitPaneStore = require("@luauforge/bundled/dQl").SplitPaneStore
 
-return Rodux.makeActionCreator("SetAssetVersionData", function(p2, p3)
-	module.isType(p2, "string", "expect assetId to be a string")
-	module.isType(p3, "table", "expect assetVersionData to be a table")
+return function(p2)
+	if splitPaneStore.isSplitEnabledNow() then
+		return module.Visible
+	end
 
-	return { assetId = p2, assetVersionData = p3 }
-end)
+	return module.PolicyDependent
+end

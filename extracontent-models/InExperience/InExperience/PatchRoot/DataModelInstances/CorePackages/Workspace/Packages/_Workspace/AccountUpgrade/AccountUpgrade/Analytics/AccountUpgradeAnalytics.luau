@@ -37,7 +37,7 @@ local function getEventOrigin(p, p2) -- 18 equivalent calls inferred from this h
 	return p
 end
 
-local function logCounter(p, flow, surface, errorCode: string?) -- 8 equivalent calls inferred from this helper
+local function logCounter(p, flow, surface, errorCode: string?) -- 9 equivalent calls inferred from this helper
 	default:logRobloxTelemetryCounter(p, 1, {
 		flow = flow,
 		surface = surface,
@@ -308,6 +308,14 @@ function AccountUpgradeAnalytics.reportMarketingConsentWriteFailed(flow, surface
 	end
 
 	logCounter(accountUpgradeMarketingConsentWriteFailureConfig, flow, surface, v2) -- inferred equivalent call
+end
+
+function AccountUpgradeAnalytics.reportAgreementIdsMissing(p, p2)
+	if p ~= AccountUpgradeFlow.OAuth then
+		return
+	end
+
+	logCounter(TelemetryConfigs.AccountUpgradeAgreementIdsMissingConfig, p, p2) -- inferred equivalent call
 end
 
 return AccountUpgradeAnalytics

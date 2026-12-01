@@ -3,6 +3,7 @@ local CloudClientServiceAdapter = require("@game/CorePackages/Workspace/Packages
 
 return {
 	CloudClientOfferSheet = require("@game/CorePackages/Workspace/Packages/_Index/CloudClientOffer/CloudClientOffer/Components/CloudClientOfferSheet"),
+	FFlagLuaAppCloudClientOfferSurvivesUnmount = require("@game/CorePackages/Workspace/Packages/_Index/CloudClientOffer/CloudClientOffer/Flags/FFlagLuaAppCloudClientOfferSurvivesUnmount"),
 	createCloudClientServiceAdapter = CloudClientServiceAdapter.createCloudClientServiceAdapter,
 	getCloudClientServiceAdapter = CloudClientServiceAdapter.getCloudClientServiceAdapter,
 	GetCloudClientOfferStore = require("@game/CorePackages/Workspace/Packages/_Index/CloudClientOffer/CloudClientOffer/Stores/GetCloudClientOfferStore"),

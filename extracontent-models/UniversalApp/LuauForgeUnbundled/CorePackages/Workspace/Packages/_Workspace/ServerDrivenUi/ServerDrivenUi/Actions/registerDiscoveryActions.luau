@@ -10,12 +10,13 @@ local getSduiActionHandlerRegistry = SduiCoreSystem.getSduiActionHandlerRegistry
 
 local fFlagSduiActionsUpdateFiresOwnTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiActionsUpdateFiresOwnTelemetry
 local fFlagSduiCommunitySectionSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiCommunitySectionSupport
-local fFlagSduiDevStoreSeeAllSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiDevStoreSeeAllSupport
 local fFlagSduiChartsSortDetailGenreFilter = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiChartsSortDetailGenreFilter
+local fFlagSduiSearchGuidedPills = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiSearchGuidedPills
 local fFlagSduiAiOverviewEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiAiOverviewEnabled
 local fFlagSduiPinShortcutAction = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiPinShortcutAction
 local fFlagLuaAppSduiHomePageSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiHomePageSupport
 local fFlagLuaAppSduiGameTileFeedback = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiGameTileFeedback
+local fFlagAXOwnMarketplaceTryOnAction = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagAXOwnMarketplaceTryOnAction
 
 local function registerDiscoveryActions()
 	local v5 = {
@@ -180,12 +181,12 @@ local function registerDiscoveryActions()
 			end,
 			skipUnifiedLogging = true
 		} or nil,
-		[sduiActionType.OpenMarketplaceTryOn] = {
+		[sduiActionType.OpenMarketplaceTryOn] = not fFlagAXOwnMarketplaceTryOnAction and {
 			lazyHandler = function()
-				return require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Actions/SduiOpenMarketplaceTryOnAction")
+				return require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/AvatarExperienceAnalytics").getSduiOpenMarketplaceTryOnAction()
 			end,
 			skipUnifiedLogging = false
-		},
+		} or nil,
 		[sduiActionType.UpdateUserSettings] = fFlagLuaAppSduiUpdateUserSettingsAction and not fFlagMoveSduiUpdateUserSettingsToAccountManagement and {
 			lazyHandler = function()
 				return require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SettingsSdui").getSduiUpdateUserSettingsAction()
@@ -245,11 +246,11 @@ local function registerDiscoveryActions()
 				return require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Actions/OpenPurchasePrompt/SduiOpenPurchasePromptAction")
 			end
 		},
-		[sduiActionType.OpenSubscriptionPurchasePage] = fFlagSduiDevStoreSeeAllSupport and {
+		[sduiActionType.OpenSubscriptionPurchasePage] = {
 			lazyHandler = function()
 				return require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Actions/SduiOpenSubscriptionPurchasePageAction")
 			end
-		} or nil,
+		},
 		[sduiActionType.OpenSduiOverlay] = {
 			lazyHandler = function()
 				return require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Actions/SduiOpenSduiOverlayAction")
@@ -305,6 +306,12 @@ local function registerDiscoveryActions()
 		[sduiActionType.RefreshChartsSortDetail] = fFlagSduiChartsSortDetailGenreFilter and {
 			lazyHandler = function()
 				return require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Actions/SduiRefreshChartsSortDetailAction")
+			end,
+			skipUnifiedLogging = false
+		} or nil,
+		[sduiActionType.RefreshSearchResultsGuidedPill] = fFlagSduiSearchGuidedPills and {
+			lazyHandler = function()
+				return require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Actions/SduiRefreshSearchResultsGuidedPillAction")
 			end,
 			skipUnifiedLogging = false
 		} or nil,

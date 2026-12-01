@@ -3,6 +3,9 @@ local CoreGui = game:GetService("CoreGui")
 local parent = script.Parent.Parent.Parent
 local UIBlox = require(parent.UIBlox)
 local Roact = require(parent.Roact)
+local SharedFlags = require(parent.SharedFlags)
+
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 
 local withHoverTooltip = UIBlox.App.Dialog.TooltipV2.withHoverTooltip
 local TooltipOrientation = UIBlox.App.Dialog.Enum.TooltipOrientation
@@ -13,10 +16,19 @@ local iconsactionsinfo = Images["icons/actions/info"]
 
 function InfoIconWithTooltip(data)
 	local udim = UDim2.new(0, 18, 0, 18)
+	local displayOrder
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		local Constants = require(parent.InExperienceSideSheetStore.Constants)
+		displayOrder = Constants.PurchasePromptTooltipDisplayOrder
+	else
+		displayOrder = 10
+	end
+
 	return withHoverTooltip({ bodyText = data.text }, {
 		preferredOrientation = TooltipOrientation.Bottom,
 		guiTarget = CoreGui,
-		DisplayOrder = 10,
+		DisplayOrder = displayOrder,
 		delayTime = 0.2,
 		triggerPointName = "BonusBannerInfoIcon"
 	}, function(p, onStateChanged)

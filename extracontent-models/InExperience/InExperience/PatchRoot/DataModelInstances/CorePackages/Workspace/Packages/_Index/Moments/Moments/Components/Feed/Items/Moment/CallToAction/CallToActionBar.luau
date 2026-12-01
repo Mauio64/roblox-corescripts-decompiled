@@ -43,7 +43,6 @@ local FFlagMomentsPostFeedback = SharedFlags2.FFlagMomentsPostFeedback
 local defineFastFlag = game:DefineFastFlag("MomentsFixExperienceHandleVerifiedSpacing", false)
 
 local FFlagMomentsFixRecommendationImpressionLifecycle = require(Moments.Flags.FFlagMomentsFixRecommendationImpressionLifecycle)
-local FFlagMomentsUpdateExperienceActionLabelText = require(Moments.Flags.FFlagMomentsUpdateExperienceActionLabelText)
 local FFlagMomentsJoinImpression = require(Moments.Flags.FFlagMomentsJoinImpression)
 local FFlagMomentsFollowingFeed = require(Moments.Flags.FFlagMomentsFollowingFeed)
 local FFlagMomentsRecommendationFeedType = require(Moments.Flags.FFlagMomentsRecommendationFeedType)
@@ -55,9 +54,7 @@ else
 	VerifiedBadge = nil
 end
 
-local v = {
-	join = FFlagMomentsUpdateExperienceActionLabelText and "Feature.Moments.Action.Play" or "Feature.Moments.Action.Join"
-}
+local v = { join = "Feature.Moments.Action.Play" }
 
 local v2 = utf8.char(57344)
 

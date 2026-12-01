@@ -1,4 +1,4 @@
-local TwoByOneGameTile = require(script.TwoByOneGameTile)
+local TwoByOneTile = require(script.TwoByOneTile)
 require(script.types)
 
 return {
@@ -6,8 +6,9 @@ return {
 	SponsoredUserCohort = require(script.Enums.SponsoredUserCohort),
 	OneByTwoTile = require(script.OneByTwoTile),
 	openAdClickoutUrl = require(script.openAdClickoutUrl),
-	TwoByOneGameTile = TwoByOneGameTile,
+	TwoByOneTile = TwoByOneTile,
 	renderOneByTwoTile = require(script.renderOneByTwoTile),
 	renderTwoByOneTile = require(script.renderTwoByOneTile),
+	SponsoredFootnoteLabel = require(script.SponsoredFootnoteLabel),
 	["jest.config"] = script["jest.config"]
 }

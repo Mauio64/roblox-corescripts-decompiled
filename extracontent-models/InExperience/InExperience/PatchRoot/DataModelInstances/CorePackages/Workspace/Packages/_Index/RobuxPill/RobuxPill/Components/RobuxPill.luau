@@ -120,7 +120,8 @@ local function RobuxPill(props, ref)
 				size = InputSize.Small,
 				Selectable = selectable,
 				onActivated = props.onBuyActivated,
-				fillBehavior = FillBehavior.Fill
+				fillBehavior = FillBehavior.Fill,
+				testId = props.buyButtonTestId
 			})
 		})
 	else
@@ -130,7 +131,8 @@ local function RobuxPill(props, ref)
 			text = props.buyButtonText,
 			size = InputSize.Small,
 			Selectable = selectable,
-			onActivated = props.onBuyActivated
+			onActivated = props.onBuyActivated,
+			testId = props.buyButtonTestId
 		})
 	end
 

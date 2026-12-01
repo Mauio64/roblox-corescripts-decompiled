@@ -4,7 +4,7 @@ local marketplaceUnifiedAction = UnifiedEventLogEnums.MarketplaceUnifiedAction
 local v5 = UnifiedEventLogEnums.MarketplaceUnifiedActionNumbers
 local sendAXCounterV2 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/sendAXCounterV2")
 
-local unifiedLoggingSurface = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceNavigation").Enums.UnifiedLoggingSurface
+local UnifiedEventEnums = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/UnifiedEventEnums")
 
 local isRunningInStudio = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AppCommonLib").isRunningInStudio
 
@@ -67,7 +67,7 @@ end
 
 local v10 = invertEnum(v5)
 
-local v11 = invertEnum(unifiedLoggingSurface)
+local v11 = invertEnum(UnifiedEventEnums.MarketplaceUnifiedSurfaceNumbers)
 
 local function toDimensionString(p2)
 	if p2 == nil or p2 == "" then
@@ -117,12 +117,13 @@ end
 
 local function describe(data)
 	return string.format(
-		"action=%s surface=%s page=%s element=%s filterPass=%s",
+		"action=%s surface=%s page=%s element=%s filterPass=%s conforms=%s",
 		data.action,
 		data.surface,
 		data.navigationPage,
 		data.elementName or "-",
-		data.filterPass or "-"
+		data.filterPass or "-",
+		data.conforms or "-"
 	)
 end
 
@@ -132,7 +133,8 @@ local function bucketKey(data)
 		data.surface,
 		data.navigationPage,
 		data.elementName or "",
-		data.filterPass or ""
+		data.filterPass or "",
+		data.conforms or ""
 	}, "|")
 end
 
@@ -164,6 +166,10 @@ local function emit(data, p2, phase)
 
 	if data.filterPass ~= nil then
 		v12.filterPass = data.filterPass
+	end
+
+	if data.conforms ~= nil then
+		v12.conforms = data.conforms
 	end
 
 	if phase ~= nil then
@@ -262,7 +268,7 @@ local function scheduleFlush(state)
 	end)
 end
 
-function v6.record(data, p2)
+function v6.record(data, p2, p3)
 	local action = data.action
 
 	if action == nil then
@@ -309,7 +315,8 @@ function v6.record(data, p2)
 		surface = v16,
 		navigationPage = (navigationPage == nil or navigationPage == "") and "Unknown" or tostring(navigationPage),
 		elementName = 0,
-		filterPass = 0
+		filterPass = 0,
+		conforms = 0
 	}
 
 	local v17 = if action == marketplaceUnifiedAction.UI_ELEMENT_CLICK then toElementNameDimension(data.elementName) else nil
@@ -317,6 +324,7 @@ function v6.record(data, p2)
 
 	local v18 = if p2 ~= nil then tostring(p2) else nil
 	v12.filterPass = v18
+	v12.conforms = fFlagAXUnifiedEventStrictPayloads and p3 == false and "false" or nil
 
 	if set[action] then
 		emit(v12, 1)

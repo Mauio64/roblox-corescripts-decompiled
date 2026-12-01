@@ -26,6 +26,7 @@ local getFFlagEnableGameInviteRewardsBanner = require("@game/CorePackages/Worksp
 local v5 = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/Loggers").Logger:new("GameInviteContent")
 local GetRewardMetadata = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/Requests/GetRewardMetadata")
 local FFlagGameInviteInExpUserListRenderer = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/Flags/FFlagGameInviteInExpUserListRenderer")
+local isGameInviteJoinForPioneerEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/NotificationsCommon").isGameInviteJoinForPioneerEnabled
 
 local sidePadding = GameInviteConstants.Layout.SidePadding
 local titleHeight = GameInviteConstants.Layout.TitleHeight
@@ -153,7 +154,7 @@ local function fn(p2)
 	}) or nil else nil
 	v16.RewardsBanner = v17
 
-	local v18 = if FFlagGameInviteInExpUserListRenderer and v7.trigger == GameInviteConstants.Triggers.GameMenu then React.createElement(GameInviteFriendsListContainer, {
+	local v18 = if (FFlagGameInviteInExpUserListRenderer or isGameInviteJoinForPioneerEnabled()) and v7.trigger == GameInviteConstants.Triggers.GameMenu then React.createElement(GameInviteFriendsListContainer, {
 		layoutOrder = 3,
 		size = UDim2.new(1, 0, 1, -v11)
 	}) else React.createElement(friendsMenuFriendsList, {

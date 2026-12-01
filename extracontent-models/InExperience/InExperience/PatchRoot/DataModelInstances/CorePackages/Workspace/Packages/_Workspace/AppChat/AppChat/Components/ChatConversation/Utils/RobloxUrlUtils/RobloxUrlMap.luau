@@ -8,8 +8,14 @@ local Regex = UrlMatching.Regex
 local FFlagAppChatResolveShareLinkV2 = require(AppChat.Flags.FFlagAppChatResolveShareLinkV2)
 local FFlagAppChatPlusReferralAssetCard = require(AppChat.Flags.FFlagAppChatPlusReferralAssetCard)
 local FFlagAppChatEarlyTestingLinks = require(AppChat.Flags.FFlagAppChatEarlyTestingLinks)
+local FFlagAppChatGenericShareLinkCard = require(AppChat.Flags.FFlagAppChatGenericShareLinkCard)
 
 local v = { "ExperienceDetails" }
+local pattern = FFlagAppChatGenericShareLinkCard and "[a-zA-Z0-9-]+" or "[a-fA-F0-9-]+"
+
+local function isHexCode(value: string): boolean -- 2 equivalent calls inferred from this helper
+	return string.match(value, "^[a-fA-F0-9-]+$") ~= nil
+end
 
 local function createGameLinkMessage(p)
 	return {
@@ -31,20 +37,20 @@ local function createShareLinkMessage(data)
 		}
 	end
 
-	if data.type then
-		return {
-			shareLink = { linkId = data.code, linkType = data.type, version = 1 }
-		}
+	if not data.type or FFlagAppChatGenericShareLinkCard and not isHexCode(data.code) then -- inferred equivalent call
+		return nil
 	end
 
-	return nil
+	return {
+		shareLink = { linkId = data.code, linkType = data.type, version = 1 }
+	}
 end
 
 local queryParams
 
 if FFlagAppChatResolveShareLinkV2 then
 	queryParams = {
-		{ name = "code", pattern = "[a-fA-F0-9-]+" },
+		{ name = "code", pattern = pattern },
 		{ name = "type", pattern = Regex.oneOf(v), optional = true },
 		{
 			name = "v",
@@ -75,13 +81,13 @@ return {
 	["/plus-referral"] = FFlagAppChatPlusReferralAssetCard and {
 		queryParams = queryParams,
 		paramCallback = function(p)
-			if p.code and p.code ~= "" then
-				return {
-					shareLink = { linkId = p.code, linkType = "PlusReferral", version = 2 }
-				}
+			if not p.code or p.code == "" or FFlagAppChatGenericShareLinkCard and not isHexCode(p.code) then -- inferred equivalent call
+				return nil
 			end
 
-			return nil
+			return {
+				shareLink = { linkId = p.code, linkType = "PlusReferral", version = 2 }
+			}
 		end
 	} or nil
 }

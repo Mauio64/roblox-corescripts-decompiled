@@ -1,109 +1,100 @@
-local CorePackages = game:GetService("CorePackages")
-local Roact = require(CorePackages.Packages.Roact)
-local React = require(CorePackages.Packages.React)
+local module = require("@luauforge/bundled/gwm")
+local module2 = require("@luauforge/bundled/gxo")
+local module3 = require("@luauforge/bundled/gwo")
 
-local module = require("@luauforge/bundled/fJl")
+local useRoactService = require("@luauforge/bundled/gwE").useRoactService
 
-local module2 = require("@luauforge/bundled/gyn")
-local module3 = require("@luauforge/bundled/gyo")
-local module4 = require("@luauforge/bundled/gyp")
+local roactNetworking = require("@luauforge/bundled/gwF").RoactNetworking
 
-local useDesignTokens = require("@game/CorePackages/Workspace/Packages/Style").useDesignTokens
+local view = module2.View
+local text = module2.Text
+local useTokens = module2.Hooks.useTokens
+local loadableImage = module3.App.Loading.LoadableImage
 
-local FitChildren = require("@game/CorePackages/Workspace/Packages/_Index/PeekView/PeekView/FitChildren")
+local logger = require("@luauforge/bundled/gwB").Logger
+
+local getUserById = require("@luauforge/bundled/gwI").Thunks.GetUserById
+
+local getStandardSizeAvatarHeadShotRbxthumb = require("@luauforge/bundled/gxE").Utils.getStandardSizeAvatarHeadShotRbxthumb
 
 return function(props)
-	local loginView = useDesignTokens().LuaApps.LoginView
+	local v5 = useTokens()
+	local v6 = useRoactService(roactNetworking)
 
-	local state, setState = React.useState(false)
-	local v5 = React.useCallback(function()
-		setState(true)
+	local state, setState = module.useState("")
+	local state2, setState2 = module.useState("")
+
+	module.useEffect(function()
+		getUserById(v6, `{props.userId}`):andThen(function(p2)
+			setState2(p2.name)
+			setState(p2.displayName)
+		end):catch(function(p2)
+			logger:warning("Error getting user info: {}", p2)
+		end)
 	end, {})
-	local onHavingTroubleActivated = props.onHavingTroubleActivated or v5
 
-	local qrCodeUrl = if module() then props.QrCodeUrl else nil
-	local v6
-
-	if
-		props.usesFoundationSheetOverlay
-		and not state
-		and module()
-		and not (props.disableCdlQrCodeForMaquettes or props.hideDeviceCode)
-	then
-		v6 = Roact.createElement(module2, {
-			contentStartRef = props.contentStartRef,
-			deviceCode = props.DeviceCode,
-			qrCodeUrl = qrCodeUrl,
-			onHavingTroubleActivated = onHavingTroubleActivated,
-			renderNeedHelpButton = props.renderNeedHelpButton
-		})
-	else
-		v6 = Roact.createElement(module3, {
-			DeviceCode = props.DeviceCode,
-			QrCodeUrl = qrCodeUrl,
-			AltTitle = props.AltTitle,
-			AltInstruction = props.AltInstruction,
-			AltMobileInstruction = props.AltMobileInstruction,
-			AltDesktopInstruction = props.AltDesktopInstruction,
-			DisableQrCode = props.disableCdlQrCodeForMaquettes or state,
-			hideDeviceCode = props.hideDeviceCode,
-			showLockIcon = props.showLockIcon,
-			isDualLayout = props.isDualLayout,
-			leftAlignText = props.isDualLayout,
-			showConfirmLoginText = props.showConfirmLoginText,
-			DisplayName = props.DisplayName,
-			isCrossApp = props.isCrossApp
-		})
-	end
-
-	local createElement = Roact.createElement
-	local fitFrame = FitChildren.FitFrame
-	local v7 = {
+	return module.createElement(view, {
+		LayoutOrder = props.index,
+		BackgroundTransparency = 1,
+		AutomaticSize = Enum.AutomaticSize.Y,
 		Size = UDim2.new(1, 0, 0, 0),
-		fitAxis = FitChildren.FitAxis.Height,
-		BackgroundTransparency = 1
-	}
-
-	local createElement2 = Roact.createElement
-	local v9 = {
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		FillDirection = Enum.FillDirection.Vertical,
-		HorizontalAlignment = 0,
-		Padding = 0
-	}
-	local v10 = if props.isDualLayout then Enum.HorizontalAlignment.Left else Enum.HorizontalAlignment.Center
-	v9.HorizontalAlignment = v10
-
-	v9.Padding = UDim.new(0, 12)
-	local children = {
-		UIListLayout = createElement2("UIListLayout", v9),
-		Padding = 0,
-		View = 0
-	}
-
-	local createElement3 = Roact.createElement
-	local v13 = if props.isDualLayout or props.usesFoundationSheetOverlay then UDim.new(0, 0) else UDim.new(0, 24)
-	local udim
-
-	if props.usesFoundationSheetOverlay then
-		udim = UDim.new(0, 8)
-	else
-		udim = if props.isDualLayout then UDim.new(0, 0) else UDim.new(0, 12)
-	end
-
-	local v14 = if props.isDualLayout then UDim.new(0, loginView.dualLayoutPadding) else nil
-	children.Padding = createElement3("UIPadding", {
-		PaddingTop = v13,
-		PaddingBottom = udim,
-		PaddingLeft = v14
+		onActivated = function()
+			props.onProfileActivated(props.userId)
+		end
+	}, {
+		UIPadding = module.createElement("UIPadding", {
+			PaddingTop = UDim.new(0, v5.Size.Size_300),
+			PaddingBottom = UDim.new(0, v5.Size.Size_300)
+		}),
+		HorizontalLayout = module.createElement("UIListLayout", {
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			FillDirection = Enum.FillDirection.Horizontal,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			Padding = UDim.new(0, v5.Size.Size_400)
+		}),
+		AvatarImage = module.createElement(loadableImage, {
+			LayoutOrder = 1,
+			Size = UDim2.new(0, 48, 0, 48),
+			Image = getStandardSizeAvatarHeadShotRbxthumb(`{props.userId}`),
+			useShimmerAnimationWhileLoading = true,
+			cornerRadius = UDim.new(0.5, 0),
+			shouldHandleReloads = true
+		}),
+		UsernameAndDisplayName = module.createElement(
+			view,
+			{
+				LayoutOrder = 2,
+				Size = UDim2.new(1, 0, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1
+			},
+			{
+				UIListLayout = module.createElement("UIListLayout", {
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					FillDirection = Enum.FillDirection.Vertical,
+					HorizontalAlignment = Enum.HorizontalAlignment.Left
+				}),
+				DisplayName = module.createElement(text, {
+					Text = state,
+					LayoutOrder = 1,
+					Size = UDim2.new(1, 0, 0, 0),
+					AutomaticSize = Enum.AutomaticSize.Y,
+					fontStyle = v5.Typography.TitleMedium,
+					textStyle = v5.Color.Content.Emphasis,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextYAlignment = Enum.TextYAlignment.Center
+				}),
+				Username = module.createElement(text, {
+					Text = "@" .. state2,
+					LayoutOrder = 2,
+					Size = UDim2.new(1, 0, 0, 0),
+					AutomaticSize = Enum.AutomaticSize.Y,
+					fontStyle = v5.Typography.BodyMedium,
+					textStyle = v5.Color.Content.Default,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextYAlignment = Enum.TextYAlignment.Center
+				})
+			}
+		)
 	})
-
-	children.View = props.showCodeView and v6
-		or Roact.createElement(module4, {
-			Url = props.AccountPictureUrl,
-			DisplayName = props.DisplayName,
-			leftAlignText = props.isDualLayout,
-			useFoundationSheet = props.usesFoundationSheetOverlay
-		})
-	return createElement(fitFrame, v7, children)
 end

@@ -8,7 +8,7 @@ local SignalsReact = require(parent.SignalsReact)
 local LocalizationService = game:GetService("LocalizationService")
 
 local Foundation = require(parent.Foundation)
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local Enums = Foundation.Enums
 
 local Localization = require(parent.Localization)
@@ -50,7 +50,7 @@ local function TransferRobuxSuccessToast(_)
 		end
 	end, {})
 
-	return React.createElement(Snackbar, {
+	return React.createElement(Snackbar_DEPRECATED, {
 		title = title,
 		icon = { name = Enums.IconName.CircleCheck, variant = Enums.IconVariant.Filled },
 		Position = UDim2.new(0.5, 0, 0, 50),

@@ -50,9 +50,23 @@ require(script.Votes.UserVoteFeedbackMetadataStoreTypes)
 require(script.GamePass.GamePassStoreTypes)
 require(script.GameDeveloperProduct.GameDeveloperProductStoreTypes)
 require(script.GameSubscription.GameSubscriptionStoreTypes)
+require(script.GamePassVote.GamePassVoteStoreTypes)
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppDataHydrationConnectionsPlayedStore = SharedFlags.FFlagLuaAppDataHydrationConnectionsPlayedStore
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagSduiToggleGamePassVote = SharedFlags2.FFlagSduiToggleGamePassVote
+local createGamePassVoteStore
+
+if FFlagSduiToggleGamePassVote then
+	createGamePassVoteStore = require(script.GamePassVote.createGamePassVoteStore)
+end
+
+local getGamePassVoteStore
+
+if FFlagSduiToggleGamePassVote then
+	getGamePassVoteStore = require(script.GamePassVote.getGamePassVoteStore)
+end
 
 if not FFlagLuaAppDataHydrationConnectionsPlayedStore then
 	createConnectionsPlayedStore = nil
@@ -65,6 +79,8 @@ end
 return {
 	createGamePassStore = createGamePassStore,
 	getGamePassStore = getGamePassStore,
+	createGamePassVoteStore = createGamePassVoteStore,
+	getGamePassVoteStore = getGamePassVoteStore,
 	createGameDeveloperProductStore = createGameDeveloperProductStore,
 	getGameDeveloperProductStore = getGameDeveloperProductStore,
 	createGameSubscriptionStore = createGameSubscriptionStore,

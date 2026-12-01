@@ -8,6 +8,10 @@ local useLocalization = Localization.Hooks.useLocalization
 
 local shopOverflowConstants = require(InExperienceShop.Components.Shared.shopOverflowConstants)
 
+local FFlagEnableContentPersonalizationForExperienceShop = require(InExperienceShop.Flags.FFlagEnableContentPersonalizationForExperienceShop)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagAlignSideSheetWindowCloseRight = SharedFlags.FFlagAlignSideSheetWindowCloseRight
+
 local View = Foundation.View
 local Text = Foundation.Text
 local IconButton = Foundation.IconButton
@@ -25,8 +29,14 @@ local ChipVariant = Foundation.Enums.ChipVariant
 local OVERFLOW_ICON = shopOverflowConstants.OVERFLOW_ICON
 local REPORT_ICON = shopOverflowConstants.REPORT_ICON
 local REPORT_MENU_ITEM_ID = shopOverflowConstants.REPORT_MENU_ITEM_ID
+local CONTENT_PERSONALIZATION_MENU_ITEM_ID = shopOverflowConstants.CONTENT_PERSONALIZATION_MENU_ITEM_ID
+local CONTENT_PERSONALIZATION_ICON = shopOverflowConstants.CONTENT_PERSONALIZATION_ICON
 
-local v = { title = "Feature.Avatar.Action.Shop", report = "Feature.Catalog.Action.Report" }
+local v = {
+	title = "Feature.Avatar.Action.Shop",
+	report = "Feature.Catalog.Action.Report",
+	contentPersonalization = "Feature.InExperienceShop.Label.ContentPersonalization"
+}
 
 local function TopBar(props)
 	local v2 = useLocalization(v)
@@ -37,9 +47,33 @@ local function TopBar(props)
 		table.insert(items, { id = REPORT_MENU_ITEM_ID, icon = REPORT_ICON, text = v2.report })
 	end
 
+	if FFlagEnableContentPersonalizationForExperienceShop and props.isContentPersonalizationEnabled then
+		table.insert(items, {
+			id = CONTENT_PERSONALIZATION_MENU_ITEM_ID,
+			icon = CONTENT_PERSONALIZATION_ICON,
+			text = v2.contentPersonalization
+		})
+	end
+
+	local isReportingEnabled = props.isReportingEnabled
+	local v3 = FFlagEnableContentPersonalizationForExperienceShop and props.isContentPersonalizationEnabled and true
+		or isReportingEnabled
+
+	local element = React.createElement(View, {
+		tag = "auto-xy padding-top-xxsmall",
+		LayoutOrder = FFlagAlignSideSheetWindowCloseRight and 4 or 1
+	}, {
+		CloseButton = React.createElement(IconButton, {
+			icon = IconName.X,
+			isCircular = false,
+			size = InputSize.Medium,
+			variant = ButtonVariant.Utility,
+			onActivated = props.onClose
+		})
+	})
 	local overflow
 
-	if props.isReportingEnabled then
+	if v3 then
 		overflow = React.createElement(Menu, {
 			isOpen = props.isOverflowMenuOpen,
 			items = items,
@@ -64,23 +98,19 @@ local function TopBar(props)
 
 	local createElement = React.createElement
 
-	local v3 = {
-		Leading = React.createElement(View, {
+	local createElement2 = React.createElement
+	local closeButtonContainer
+
+	if not FFlagAlignSideSheetWindowCloseRight then
+		closeButtonContainer = element
+	end
+
+	local children = {
+		Leading = createElement2(View, {
 			tag = "row align-y-center gap-small auto-xy",
 			LayoutOrder = 1
 		}, {
-			CloseButtonContainer = React.createElement(View, {
-				tag = "auto-xy padding-top-xxsmall",
-				LayoutOrder = 1
-			}, {
-				CloseButton = React.createElement(IconButton, {
-					icon = IconName.X,
-					isCircular = false,
-					size = InputSize.Medium,
-					variant = ButtonVariant.Utility,
-					onActivated = props.onClose
-				})
-			}),
+			CloseButtonContainer = closeButtonContainer,
 			Title = React.createElement(Text, {
 				tag = "size-0-1000 auto-x text-heading-small text-align-y-center content-emphasis",
 				Text = v2.title,
@@ -90,7 +120,7 @@ local function TopBar(props)
 		Trailing = 0
 	}
 
-	local createElement2 = React.createElement
+	local createElement3 = React.createElement
 	local offerChip
 
 	if props.showOfferChip then
@@ -108,10 +138,7 @@ local function TopBar(props)
 		})
 	end
 
-	v3.Trailing = createElement2(View, {
-		tag = "row align-y-center gap-small auto-xy",
-		LayoutOrder = 3
-	}, {
+	local v4 = {
 		OfferChip = offerChip,
 		Overflow = overflow,
 		SearchButton = React.createElement(IconButton, {
@@ -122,14 +149,25 @@ local function TopBar(props)
 			onActivated = props.onSearchOpen,
 			LayoutOrder = 3,
 			testId = "SearchButton"
-		})
-	})
+		}),
+		CloseButtonContainer = 0
+	}
+
+	if not FFlagAlignSideSheetWindowCloseRight then
+		element = nil
+	end
+
+	v4.CloseButtonContainer = element
+	children.Trailing = createElement3(View, {
+		tag = "row align-y-center gap-small auto-xy",
+		LayoutOrder = 3
+	}, v4)
 	return createElement(
 		View,
 		{
 			tag = "row flex-between align-y-center size-full-1200 padding-x-xlarge radius-medium bg-surface-0"
 		},
-		v3
+		children
 	)
 end
 

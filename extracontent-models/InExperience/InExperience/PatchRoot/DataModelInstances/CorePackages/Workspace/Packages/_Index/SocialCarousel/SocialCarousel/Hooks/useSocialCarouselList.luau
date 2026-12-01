@@ -129,9 +129,19 @@ return function(p: string?, p2)
 	end
 
 	local v11 = v5 and friendCount <= FIntSocialCarouselShowRecsLimit
-	local tiles2
+	local tiles2 = v10
+	local v12
 
 	if FFlagShowRequestsInCarouselForAllUsers then
+		v12 = friendCount
+	end
+
+	if FFlagShowRequestsInCarouselForAllUsers then
+		local v13 = v11 and #tiles or 0
+
+		v12 = math.max(friendCount, #v4.onlineFriends + #v4.offlineFriends)
+
+		local v14 = math.max(FIntFriendsCarouselInitialFetchSize - v12 - v13, 0)
 		tiles2 = React.useMemo(function()
 			if #v10 == 0 then
 				return v10
@@ -148,56 +158,50 @@ return function(p: string?, p2)
 			end
 
 			if v11 then
-				for _, v12 in tiles do
-					idSet[tostring(v12.id)] = true
+				for _, v15 in tiles do
+					idSet[tostring(v15.id)] = true
 				end
 			end
 
 			local result = {}
 
-			for _, v12 in v10 do
-				if not idSet[tostring(v12.id)] then
-					table.insert(result, v12)
+			for _, v15 in v10 do
+				if v14 <= #result then
+					break
+				end
+
+				if not idSet[tostring(v15.id)] then
+					table.insert(result, v15)
 				end
 			end
 
 			return result
-		end, { v4.onlineFriends, v4.offlineFriends, tiles, v10, v11 })
-	else
-		tiles2 = v10
+		end, { v4.onlineFriends, v4.offlineFriends, tiles, v10, v11, v14 })
 	end
 
-	local v12
+	local v13
 
 	if friendCount == 0 then
-		v12 = not v5
+		v13 = not v5
 	else
-		v12 = false
+		v13 = false
 	end
 
-	local v13 = FFlagSocialCarouselShareQREnabled
+	local v14 = FFlagSocialCarouselShareQREnabled
 
-	if v13 then
+	if v14 then
 		if friendCount == 0 then
-			v13 = not (v5 or v6)
-		else
-			v13 = false
-		end
-	end
-
-	local v14
-
-	if FFlagShowRequestsInCarouselForAllUsers then
-		if friendCount < FIntFriendsCarouselInitialFetchSize then
-			v14 = #tiles2 > 0
+			v14 = not (v5 or v6)
 		else
 			v14 = false
 		end
+	end
 
-		v13 = v13 and not v14
-		v12 = v12 and not v14
-	else
-		v14 = false
+	if FFlagShowRequestsInCarouselForAllUsers then
+		local v15 = v12 == 0
+		local v16 = #tiles2 > 0
+		v14 = v14 and v15 and not v16
+		v13 = v13 and v15 and not v16
 	end
 
 	local useMemo = React.useMemo
@@ -214,8 +218,8 @@ return function(p: string?, p2)
 			},
 			[TileGroup.AddFriends] = {
 				{ tileType = Tile.AddFriends },
-				v13 and { tileType = Tile.ShareQR } or nil,
-				v12 and { tileType = Tile.FriendsHint } or nil
+				v14 and { tileType = Tile.ShareQR } or nil,
+				v13 and { tileType = Tile.FriendsHint } or nil
 			},
 			[TileGroup.StartSquad] = {
 				{ tileType = Tile.StartSquad }
@@ -223,10 +227,9 @@ return function(p: string?, p2)
 		}
 
 		if FFlagShowRequestsInCarouselForAllUsers then
-			v15[TileGroup.FriendRequests] = { v14 and {
-					tiles = tiles2,
-					tileType = Tile.FriendRequest
-				} or nil }
+			v15[TileGroup.FriendRequests] = {
+				{ tiles = tiles2, tileType = Tile.FriendRequest }
+			}
 		end
 
 		return v15
@@ -242,53 +245,59 @@ return function(p: string?, p2)
 
 	local v16
 
-	if FFlagShowRequestsInCarouselForAllUsers then
+	if FFlagSocialCarouselShareQREnabled then
 		v16 = v14
 	end
 
-	local v17
+	local v17 = useMemo(fn2, { onlineFriends, offlineFriends, tiles, v15, v11, v13, v16 })
 
-	if FFlagSocialCarouselShareQREnabled then
-		v17 = v13
-	end
-
-	local v18 = useMemo(fn2, { onlineFriends, offlineFriends, tiles, v15, v16, v11, v12, v17 })
-
-	return {
+	local v18 = {
 		tiles = React.useMemo(function()
 			local result = {}
 
-			for _, v19 in v3 do
-				for _, v20 in v18[v19.tileGroup] do
-					if not v20 then
+			for _, v18 in v3 do
+				for _, v19 in v17[v18.tileGroup] do
+					if not v19 then
 						continue
 					end
 
-					if v20.tiles then
-						for _, tile in v20.tiles do
+					if v19.tiles then
+						for _, tile in v19.tiles do
 							table.insert(
 								result,
 								Cryo.Dictionary.join(tile, {
-									tileType = v20.tileType,
-									onActivated = v19.onActivated
+									tileType = v19.tileType,
+									onActivated = v18.onActivated
 								})
 							)
 						end
 					else
 						table.insert(result, {
-							tileType = v20.tileType,
-							onActivated = v19.onActivated
+							tileType = v19.tileType,
+							onActivated = v18.onActivated
 						})
 					end
 				end
 			end
 
 			return result
-		end, { v18, v3 }),
+		end, { v17, v3 }),
 		friendCount = friendCount,
 		friendRequestCount = v8.friendRequestCount,
-		recommendationCount = #tiles,
-		refreshFriendsList = v4.refreshFriendsData,
-		isLoading = FFlagSocialCarouselShowLoadingSkeleton and v4.isLoading
+		friendRequests = 0,
+		recommendationCount = 0,
+		refreshFriendsList = 0,
+		isLoading = 0
 	}
+	local friendRequests
+
+	if FFlagShowRequestsInCarouselForAllUsers then
+		friendRequests = tiles2
+	end
+
+	v18.friendRequests = friendRequests
+	v18.recommendationCount = #tiles
+	v18.refreshFriendsList = v4.refreshFriendsData
+	v18.isLoading = FFlagSocialCarouselShowLoadingSkeleton and v4.isLoading
+	return v18
 end

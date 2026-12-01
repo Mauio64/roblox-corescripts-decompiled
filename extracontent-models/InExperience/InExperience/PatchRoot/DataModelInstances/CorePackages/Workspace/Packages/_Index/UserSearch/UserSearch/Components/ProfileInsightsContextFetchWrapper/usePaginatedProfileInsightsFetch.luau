@@ -3,7 +3,6 @@ local parent = UserSearch.Parent
 
 local React = require(parent.React)
 local Dash = require(parent.Dash)
-local useProfileInsightsFetch = require(script.Parent.useProfileInsightsFetch)
 local useMatchSearchPagination = require(UserSearch.Utils.useMatchSearchPagination)
 
 local ProfileInsights = require(parent.ProfileInsights)
@@ -13,12 +12,9 @@ require(UserSearch.Common.LocalTypes)
 require(parent.GraphQLServer)
 
 local SharedFlags = require(parent.SharedFlags)
-local GetFFlagEnableProfileInsightsApolloMigration = SharedFlags.GetFFlagEnableProfileInsightsApolloMigration
-
+local FFlagPlayerSearchEnableOnlineFrequents = SharedFlags.FFlagPlayerSearchEnableOnlineFrequents
 local SharedFlags2 = require(parent.SharedFlags)
-local FFlagPlayerSearchEnableOnlineFrequents = SharedFlags2.FFlagPlayerSearchEnableOnlineFrequents
-local SharedFlags3 = require(parent.SharedFlags)
-local FFlagUserSearchClassmatesInsight = SharedFlags3.FFlagUserSearchClassmatesInsight
+local FFlagUserSearchClassmatesInsight = SharedFlags2.FFlagUserSearchClassmatesInsight
 
 local function fn(p)
 	return Dash.reduce(p, function(p2, p3)
@@ -40,45 +36,31 @@ return function(data)
 			return p.id
 		end)
 	end, { v })
-	local v2
 
-	if GetFFlagEnableProfileInsightsApolloMigration() then
-		local getProfileInsightsByPage = ProfileInsights.ProfileInsightsStore(false).getProfileInsightsByPage
-		local v3 = {
-			pageId = fn2(data.searchKeyword), -- inferred equivalent call
-			userIds = userIds,
-			rankingStrategy = 0,
-			count = 0
-		}
-		local rankingStrategy
+	local getProfileInsightsByPage = ProfileInsights.ProfileInsightsStore(false).getProfileInsightsByPage
+	local v2 = {
+		pageId = fn2(data.searchKeyword), -- inferred equivalent call
+		userIds = userIds,
+		rankingStrategy = 0,
+		count = 0
+	}
+	local rankingStrategy
 
-		if FFlagPlayerSearchEnableOnlineFrequents then
-			rankingStrategy = data.rankingStrategy
-		end
-
-		v3.rankingStrategy = rankingStrategy
-		v3.count = FFlagUserSearchClassmatesInsight
-			and FFlagPlayerSearchEnableOnlineFrequents
-			and data.rankingStrategy
-			and 3
-			or nil
-		local profileInsightsByPage = getProfileInsightsByPage(v3)
-
-		v2 = SignalsReact.useSignalState(profileInsightsByPage(false).data.getProfileInsights)
-	else
-		local searchKeyword = data.searchKeyword
-		local v3
-
-		if FFlagPlayerSearchEnableOnlineFrequents then
-			v3 = data.rankingStrategy
-		end
-
-		local v4 = useProfileInsightsFetch(userIds, searchKeyword, v3)
-
-		v2 = not (v4.data and v4.data.profilesInsights) and {} or v4.data.profilesInsights.profileInsights
+	if FFlagPlayerSearchEnableOnlineFrequents then
+		rankingStrategy = data.rankingStrategy
 	end
 
+	v2.rankingStrategy = rankingStrategy
+	v2.count = FFlagUserSearchClassmatesInsight
+		and FFlagPlayerSearchEnableOnlineFrequents
+		and data.rankingStrategy
+		and 3
+		or nil
+	local profileInsightsByPage = getProfileInsightsByPage(v2)
+
+	local v3 = SignalsReact.useSignalState(profileInsightsByPage(false).data.getProfileInsights)
+
 	return (React.useMemo(function()
-		return fn(v2)
-	end, { v2 }))
+		return fn(v3)
+	end, { v3 }))
 end

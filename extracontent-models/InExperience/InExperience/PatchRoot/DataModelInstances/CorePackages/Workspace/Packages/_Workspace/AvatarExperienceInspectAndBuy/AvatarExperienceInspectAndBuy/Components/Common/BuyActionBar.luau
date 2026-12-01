@@ -7,6 +7,8 @@ local itemDetailsUtils = require(AvatarExperienceInspectAndBuy.Utils.itemDetails
 local shouldShowPriceLabel = itemDetailsUtils.shouldShowPriceLabel
 local ButtonVariant = Foundation.Enums.ButtonVariant
 require(AvatarExperienceInspectAndBuy.Enums.PriceStatus)
+local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
+local FFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
 
 local function BuyActionBar(props)
 	local v = useTokens()
@@ -65,25 +67,33 @@ local function BuyActionBar(props)
 		)
 	end
 
+	local createElement2 = React.createElement
+	local button = Foundation.Button
+	local v3 = {
+		size = Foundation.Enums.InputSize.Medium,
+		fillBehavior = Foundation.Enums.FillBehavior.Fill,
+		width = UDim.new(1, 0),
+		text = props.purchaseButtonProps.purchaseButtonText,
+		variant = props.purchaseButtonProps.variant,
+		isDisabled = props.purchaseButtonProps.isDisabled,
+		onActivated = props.purchaseButtonProps.onPurchase,
+		testId = 0,
+		LayoutOrder = 2
+	}
+	local testId
+
+	if FFlagAXIaBPlusExclusiveUpsell then
+		testId = props.purchaseButtonProps.testId
+	end
+
+	v3.testId = testId
 	return createElement(
 		view,
 		{
 			tag = "size-full col gap-xsmall align-x-center padding-x-large padding-bottom-medium",
 			LayoutOrder = 1
 		},
-		{
-			InfoFrame = infoFrame,
-			PurchaseButton = React.createElement(Foundation.Button, {
-				size = Foundation.Enums.InputSize.Medium,
-				fillBehavior = Foundation.Enums.FillBehavior.Fill,
-				width = UDim.new(1, 0),
-				text = props.purchaseButtonProps.purchaseButtonText,
-				variant = props.purchaseButtonProps.variant,
-				isDisabled = props.purchaseButtonProps.isDisabled,
-				onActivated = props.purchaseButtonProps.onPurchase,
-				LayoutOrder = 2
-			})
-		}
+		{ InfoFrame = infoFrame, PurchaseButton = createElement2(button, v3) }
 	)
 end
 

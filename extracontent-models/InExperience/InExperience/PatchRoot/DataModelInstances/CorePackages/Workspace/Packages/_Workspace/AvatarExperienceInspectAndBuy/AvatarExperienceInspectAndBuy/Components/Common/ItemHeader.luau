@@ -8,6 +8,9 @@ require(AvatarExperienceInspectAndBuy.Components.Common.BuyActionBar)
 
 require(AvatarExperienceInspectAndBuy.Types)
 
+local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
+local FFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
+
 local function ItemHeader(props)
 	local v = useTokens()
 	local createElement = React.createElement
@@ -83,15 +86,38 @@ local function ItemHeader(props)
 	local buyButton
 
 	if props.purchaseButtonProps then
-		buyButton = React.createElement(Foundation.Button, {
+		local createElement4 = React.createElement
+		local button = Foundation.Button
+		local v5 = {
 			size = Foundation.Enums.InputSize.Medium,
-			width = UDim.new(0, v.Size.Size_3000),
-			text = props.purchaseButtonProps.purchaseButtonText,
-			variant = props.purchaseButtonProps.variant,
-			isDisabled = props.purchaseButtonProps.isDisabled,
-			onActivated = props.purchaseButtonProps.onPurchase,
+			width = 0,
+			text = 0,
+			variant = 0,
+			isDisabled = 0,
+			onActivated = 0,
+			testId = 0,
 			LayoutOrder = 2
-		})
+		}
+		local width
+
+		if not (FFlagAXIaBPlusExclusiveUpsell and props.purchaseButtonProps.fitText) then
+			width = UDim.new(0, v.Size.Size_3000)
+		end
+
+		v5.width = width
+
+		v5.text = props.purchaseButtonProps.purchaseButtonText
+		v5.variant = props.purchaseButtonProps.variant
+		v5.isDisabled = props.purchaseButtonProps.isDisabled
+		v5.onActivated = props.purchaseButtonProps.onPurchase
+		local testId
+
+		if FFlagAXIaBPlusExclusiveUpsell then
+			testId = props.purchaseButtonProps.testId
+		end
+
+		v5.testId = testId
+		buyButton = createElement4(button, v5)
 	end
 
 	v3.BuyButton = buyButton

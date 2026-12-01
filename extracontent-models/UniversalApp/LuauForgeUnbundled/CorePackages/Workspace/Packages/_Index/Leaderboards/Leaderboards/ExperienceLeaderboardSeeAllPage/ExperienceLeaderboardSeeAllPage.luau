@@ -8,6 +8,15 @@ local sduiPageEntryPoint = SduiSharedUtilities.SduiPageEntryPoint
 local usePageScopeRef = SduiSharedUtilities.usePageScopeRef
 local compositionTags = require("@game/CorePackages/Workspace/Packages/_Workspace/Leaderboards/AppComposition").CompositionTags
 
+local fFlagSplitPaneLeaderboardSeeAllSupportRegion = require("@game/CorePackages/Workspace/Packages/_Workspace/Leaderboards/SharedFlags").FFlagSplitPaneLeaderboardSeeAllSupportRegion
+local paneHostContext
+
+if fFlagSplitPaneLeaderboardSeeAllSupportRegion then
+	paneHostContext = require("@game/CorePackages/Workspace/Packages/_Workspace/Leaderboards/SplitPane").PaneHostContext
+else
+	paneHostContext = nil
+end
+
 local fetchExperienceLeaderboardSeeAllPageIfNeeded = require("@game/CorePackages/Workspace/Packages/_Index/Leaderboards/Leaderboards/ExperienceLeaderboardSeeAllPage/fetchExperienceLeaderboardSeeAllPageIfNeeded")
 
 local getExperienceLeaderboardSeeAllPageKey = require("@game/CorePackages/Workspace/Packages/_Index/Leaderboards/Leaderboards/ExperienceLeaderboardSeeAllPage/getExperienceLeaderboardSeeAllPageKey")
@@ -25,21 +34,26 @@ local function ExperienceLeaderboardSeeAllPage(props)
 	local v6 = useLocalization({
 		pageTitle = "Feature.Leaderboards.Heading.Leaderboard"
 	})
+	local v7
 
-	local v7 = React.useMemo(function()
-		local v8 = props
-		return v8.pageTimer
-			or v8.navigation and v8.navigation.getParam("pageTimer")
+	if fFlagSplitPaneLeaderboardSeeAllSupportRegion then
+		v7 = React.useContext(paneHostContext)
+	end
+
+	local v8 = React.useMemo(function()
+		local v9 = props
+		return v9.pageTimer
+			or v9.navigation and v9.navigation.getParam("pageTimer")
 			or sduiLoadTimer.createLoadTimer("ExperienceLeaderboardSeeAll")
 	end, { v5 })
 
 	React.useEffect(function()
 		if universeId then
-			fetchExperienceLeaderboardSeeAllPageIfNeeded(universeId, initialTab, v7)
+			fetchExperienceLeaderboardSeeAllPageIfNeeded(universeId, initialTab, v8)
 		end
-	end, { universeId, initialTab, v7 })
+	end, { universeId, initialTab, v8 })
 
-	local v8 = React.useCallback(function()
+	local v9 = React.useCallback(function()
 		if universeId then
 			local loadTimer = sduiLoadTimer.createLoadTimer("ExperienceLeaderboardSeeAll")
 			loadTimer.start("refresh")
@@ -54,10 +68,11 @@ local function ExperienceLeaderboardSeeAllPage(props)
 	return React.createElement(sduiPageEntryPoint, {
 		appPage = "ExperienceLeaderboardSeeAll",
 		configKey = v5,
-		pageTimer = v7,
+		pageTimer = v8,
 		includeNavigationHeaderBar = true,
+		navButtonType = fFlagSplitPaneLeaderboardSeeAllSupportRegion and v7 ~= nil and v7.isHostCloseVisible and "none" or nil,
 		pageTitle = v6.pageTitle,
-		refresh = v8,
+		refresh = v9,
 		layoutTag = compositionTags.Layout.Detail,
 		contentTag = compositionTags.ContentRegion.Body
 	})

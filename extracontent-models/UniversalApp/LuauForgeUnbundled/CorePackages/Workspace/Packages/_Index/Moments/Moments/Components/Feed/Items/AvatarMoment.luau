@@ -1,6 +1,6 @@
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/React")
 
-local module2 = require("@luauforge/bundled/eJQ")
+local module2 = require("@luauforge/bundled/eQb")
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/FeedTypes")
 local makeRecommendationAttribution = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Analytics/makeRecommendationAttribution")
 local FFlagMomentsRecommendationContentType = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsRecommendationContentType")

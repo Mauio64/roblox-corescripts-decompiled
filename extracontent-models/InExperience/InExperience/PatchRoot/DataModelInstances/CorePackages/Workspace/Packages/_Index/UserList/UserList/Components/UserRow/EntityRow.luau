@@ -56,7 +56,13 @@ local function EntityRow(props)
 		presence = 0,
 		shouldShowNewIndicator = 0,
 		trailingContent = 0,
-		configs = 0
+		configs = 0,
+		primaryCtaEnum = 0,
+		secondaryCtaEnum = 0,
+		onCtaSuccess = 0,
+		contextualInfoSource = 0,
+		onCtaToast = 0,
+		friendshipOriginSourceType = 0
 	}
 	local ctaLoading
 
@@ -72,6 +78,12 @@ local function EntityRow(props)
 	v.shouldShowNewIndicator = props.shouldShowNewIndicator
 	v.trailingContent = props.trailingContent
 	v.configs = props.configs
+	v.primaryCtaEnum = props.primaryCtaEnum
+	v.secondaryCtaEnum = props.secondaryCtaEnum
+	v.onCtaSuccess = props.onCtaSuccess
+	v.contextualInfoSource = props.contextualInfoSource
+	v.onCtaToast = props.onCtaToast
+	v.friendshipOriginSourceType = props.friendshipOriginSourceType
 	return createElement(UserRow, v)
 end
 

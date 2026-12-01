@@ -28,7 +28,7 @@ local FocusNavigationUtils = require("@game/CorePackages/Workspace/Packages/_Wor
 local focusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum
 local focusRoot = FocusNavigationUtils.FocusRoot
 
-function LUAUFORGE_MODULE_GLOBALS_hAh_InterventionDialog(props)
+function LUAUFORGE_MODULE_GLOBALS_hKz_InterventionDialog(props)
 	local v5 = useLayerCollector().absoluteSize
 	local ref = React.useRef(DateTime.now().UnixTimestampMillis)
 	local v6 = useTokens()
@@ -301,4 +301,4 @@ function LUAUFORGE_MODULE_GLOBALS_hAh_InterventionDialog(props)
 	return element
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_hAh_InterventionDialog)
+return React.memo(LUAUFORGE_MODULE_GLOBALS_hKz_InterventionDialog)

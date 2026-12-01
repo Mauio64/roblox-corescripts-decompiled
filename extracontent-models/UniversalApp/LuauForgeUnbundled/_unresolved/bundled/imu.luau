@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarPolicies/AvatarPolicies"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/InputUi/InputUi"))

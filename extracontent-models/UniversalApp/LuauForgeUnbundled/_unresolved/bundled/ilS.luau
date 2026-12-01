@@ -1,141 +1,104 @@
-local HttpService = game:GetService("HttpService")
-local TelemetryService = game:GetService("TelemetryService")
-local logging = require("@game/CorePackages/Workspace/Packages/AppCommonLib").Logging
+local module = require("@luauforge/bundled/ilI")
+local module2 = require("@luauforge/bundled/ilN")
+local icon = module2.Icon
+local image = module2.Image
+local skeleton = module2.Skeleton
+local text = module2.Text
+local view = module2.View
+local useTokens = module2.Hooks.useTokens
+local iconName = module2.Enums.IconName
+local iconSize = module2.Enums.IconSize
+local radius = module2.Enums.Radius
 
-local module = require("@luauforge/bundled/egs")
-local statusCodes = require("@game/CorePackages/Workspace/Packages/Http").StatusCodes
-local module2 = require("@luauforge/bundled/ilT")
+local useAssetFetchStatus = require("@luauforge/bundled/ilT").Hooks.useAssetFetchStatus
 local module3 = require("@luauforge/bundled/ilU")
-local logger = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChatNetworking/Loggers").Logger
-local telemetryConfigs = require("@luauforge/bundled/fzT").TelemetryConfigs
-local module4 = require("@luauforge/bundled/fzT")
-local authClientError = module4.Events.authClientError
-local authOperationTiming = module4.Events.authOperationTiming
-local authPageload = module4.Events.authPageload
-local module5 = require("@luauforge/bundled/fzS")
-local webViewStateTracker = require("@luauforge/bundled/fBH").WebViewStateTracker
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
-local getFFlagTriggerLogoutOnAuthErrorCode = SharedFlags.GetFFlagTriggerLogoutOnAuthErrorCode
-local getFStringAuthenticationErrorCode = SharedFlags.GetFStringAuthenticationErrorCode
-local getFStringAuthenticationErrorCodeAlternative = SharedFlags.GetFStringAuthenticationErrorCodeAlternative
-local fFlagEnableWebViewStateTracker = SharedFlags.FFlagEnableWebViewStateTracker
+local module4 = require("@luauforge/bundled/ilV")
 
-local defineFastFlag = game:DefineFastFlag("RemoveHttpErrorLog2", false)
-local defineFastFlag2 = game:DefineFastFlag("EnableWebViewOpenDurationCap", false)
-local defineFastInt = game:DefineFastInt("WebViewOpenDurationCapSeconds", 0)
-local defineFastInt2 = game:DefineFastInt("WebViewLastClosedDurationSeconds", 1)
+local function ProfileChip(props, p2)
+	local v5 = useTokens()
 
-return function(p2, p3, p4, p5)
-	return function(object)
-		if p4 == nil then
-			return module.resolve()
-		end
+	local v6 = useAssetFetchStatus(props.thumbnail) == Enum.AssetFetchStatus.Success
 
-		if defineFastFlag then
-			logger:debug("HTTP error url:`" .. tostring(p3) .. "`")
-			logger:debug("HTTP error code:`" .. tostring(p4.StatusCode) .. "`")
-			logger:debug("HTTP error body:`" .. tostring(p4.Body) .. "`")
-		else
-			logging.warn("HTTP error url:`" .. tostring(p3) .. "`")
-			logging.warn("HTTP error code:`" .. tostring(p4.StatusCode) .. "`")
-			logging.warn("HTTP error body:`" .. tostring(p4.Body) .. "`")
-		end
+	local v7 = if module4 then not (props.thumbnail == nil) and props.thumbnail ~= "" else v6
 
-		if p4.StatusCode == statusCodes.FORBIDDEN then
-			object:dispatch(module3(p2, p4))
-		elseif p4.StatusCode == statusCodes.UNAUTHORIZED then
-			local v5 = "empty"
-			local v6 = "empty"
+	local titleLarge = v5.Typography.TitleLarge
 
-			local success, result = pcall(function()
-				return HttpService:JSONDecode(p4.Body)
-			end)
+	local createElement = module.createElement
+	local v9 = {
+		tag = "row align-y-center gap-medium size-0-1000 auto-x padding-xsmall radius-medium",
+		LayoutOrder = props.layoutOrder,
+		onActivated = props.onActivated,
+		ref = p2
+	}
 
-			if success and result.errors and result.errors[1] then
-				local err = result.errors[1]
+	local createElement2 = module.createElement
+	local v11 = {
+		tag = "size-1000-1000 radius-circle",
+		backgroundStyle = v5.Inverse.Common.Shimmer,
+		LayoutOrder = 1
+	}
 
-				if err.code ~= nil then
-					v5 = tostring(err.code)
-				end
+	local v13 = if not (props.isUserLoaded and v6) then module.createElement(skeleton, {
+		radius = radius.Circle,
+		ZIndex = 1,
+		testId = module4 and "profile-chip-thumbnail-shimmer" or nil
+	}) else nil
 
-				if err.subcode ~= nil then
-					v6 = tostring(err.subcode)
-				end
-			end
+	local v14 = if v7 then module.createElement(image, {
+		tag = "size-full radius-circle",
+		Image = props.thumbnail,
+		ZIndex = 2,
+		testId = module4 and "profile-chip-thumbnail" or nil
+	}) else nil
+	local children = {
+		AvatarThumbnail = createElement2(view, v11, {
+			ThumbnailShimmer = v13,
+			Thumbnail = v14
+		}),
+		TextStack = 0
+	}
 
-			TelemetryService:LogCounter(telemetryConfigs.UnauthorizedErrorTelemetryConfig, {
-				customFields = { code = v5, subcode = v6 }
-			}, 1)
+	local createElement3 = module.createElement
 
-			authClientError(module5.Context.UnauthorizedError, v6, p3, v5)
+	local createElement4 = module.createElement
 
-			if fFlagEnableWebViewStateTracker then
-				local openNoLongerThan = webViewStateTracker.isOpenNoLongerThan(
-					defineFastFlag2,
-					defineFastInt
-				)
+	local v21 = if not props.isUserLoaded then module.createElement(skeleton, {
+		radius = radius.Small,
+		Size = UDim2.fromOffset(v5.Size.Size_3000, v5.Size.Size_300)
+	}) else nil
 
-				local wasClosedWithin = webViewStateTracker.wasClosedWithin(defineFastInt2)
-				local v7, v8
+	local v22 = if props.isUserLoaded then module.createElement(text, {
+		tag = "auto-xy content-inverse-emphasis",
+		fontStyle = titleLarge,
+		Text = props.name,
+		LayoutOrder = 1
+	}) else nil
 
-				if openNoLongerThan then
-					v7 = module5.State.Diagnostic401WebviewOpen
-					v8 = webViewStateTracker.getOpenDuration()
-				elseif wasClosedWithin then
-					v7 = module5.State.Diagnostic401WebviewRecentlyClosed
-					v8 = webViewStateTracker.wasLastClosed()
-				elseif webViewStateTracker.wasLastClosed() >= 0 then
-					v7 = module5.State.Diagnostic401WebviewClosedExpired
-					v8 = webViewStateTracker.wasLastClosed()
-				else
-					v7 = module5.State.Diagnostic401WebviewNeverOpened
-					v8 = -1
-				end
+	local v23 = if props.isUserLoaded and props.isVerified then module.createElement(module3, {
+		size = iconSize.Large,
+		LayoutOrder = 2
+	}) else nil
 
-				authOperationTiming(module5.Context.InvoluntaryLogoutGracePeriod, v8, v7)
-
-				if openNoLongerThan or wasClosedWithin then
-					authPageload(
-						module5.Context.InvoluntaryLogoutGracePeriod,
-						module5.State.GracePeriodApplied
-					)
-
-					return module.reject(p4)
-				end
-
-				if openNoLongerThan and defineFastFlag2 then
-					if defineFastInt < webViewStateTracker.getOpenDuration() then
-						authOperationTiming(
-							module5.Context.InvoluntaryLogoutGracePeriod,
-							webViewStateTracker.getOpenDuration(),
-							module5.State.GracePeriodExceeded
-						)
-					elseif not wasClosedWithin then
-						authOperationTiming(
-							module5.Context.InvoluntaryLogoutGracePeriod,
-							webViewStateTracker.wasLastClosed(),
-							module5.State.WebViewLastClosed
-						)
-					end
-				elseif not wasClosedWithin then
-					authOperationTiming(
-						module5.Context.InvoluntaryLogoutGracePeriod,
-						webViewStateTracker.wasLastClosed(),
-						module5.State.WebViewLastClosed
-					)
-				end
-			end
-
-			if
-				getFFlagTriggerLogoutOnAuthErrorCode()
-				and (v5 == getFStringAuthenticationErrorCode() or v5 == getFStringAuthenticationErrorCodeAlternative())
-			then
-				object:dispatch(module2(p2, p5, p3))
-			elseif not getFFlagTriggerLogoutOnAuthErrorCode() then
-				object:dispatch(module2(p2, p5, p3))
-			end
-		end
-
-		return module.reject(p4)
-	end
+	local v24 = if props.isUserLoaded and props.showSubscriberBadge then module.createElement(icon, {
+		name = iconName.RobloxPlus,
+		size = iconSize.Small,
+		style = v5.Inverse.Content.Emphasis,
+		LayoutOrder = 3
+	}) else nil
+	children.TextStack = createElement3(view, { tag = "auto-xy", LayoutOrder = 2 }, {
+		DisplayNameRow = createElement4(
+			view,
+			{ tag = "row align-y-center gap-small auto-xy", LayoutOrder = 1 },
+			{
+				DisplayNameShimmer = v21,
+				DisplayNameText = v22,
+				VerifiedBadge = v23,
+				SubscriberBadge = v24
+			}
+		)
+	})
+	return createElement(view, v9, children)
 end
+
+local forwardRef = module.forwardRef(ProfileChip)
+return module.memo(forwardRef)

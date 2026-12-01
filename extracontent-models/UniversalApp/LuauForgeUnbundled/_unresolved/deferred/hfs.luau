@@ -1,133 +1,68 @@
-local CorePackages = game:GetService("CorePackages")
+local module = require("@luauforge/bundled/dGN")
+local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
+local module2 = require("@luauforge/deferred/hft")
+local module3 = require("@luauforge/bundled/hfu")
+local module4 = require("@luauforge/bundled/gQY")
+local fFlagUseSignalsForPlatform = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagUseSignalsForPlatform
 
-local Roact = require(CorePackages.Packages.Roact)
-local RoactRodux = require(CorePackages.Packages.RoactRodux)
-local RoactNavigation = require(CorePackages.Packages.RoactNavigation)
-local RoactGamepad = require(CorePackages.Packages.RoactGamepad)
-local t = require(CorePackages.Packages.t)
-local Dash = require(CorePackages.Packages.Dash)
-local UIBlox = require(CorePackages.Packages.UIBlox)
-local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
+local v5 = if fFlagUseSignalsForPlatform then require("@luauforge/bundled/fPT") else nil
 
-local segmentedControl = UIBlox.App.Control.SegmentedControl
+return {
+	Fetch = function(p2)
+		return performFetch.Single("IAPProducts", function(object)
+			return module2(p2):andThen(function(list)
+				if
+					list == nil
+					or list[1] == nil
+					or list[1].products == nil
+					or type(list[1].products) ~= "table"
+				then
+					module.assert("Invalid response from GetIAPProducts")
+					return
+				end
 
-local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
-local module = require("@luauforge/bundled/gJz")
-local module2 = require("@luauforge/bundled/fDf")
-local AvatarExperienceNavigation = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation")
-local avatarScreen = AvatarExperienceNavigation.Enums.AvatarScreen
-local avatarRoute = AvatarExperienceNavigation.AvatarRoute.AvatarRoute
-local module4 = require("@luauforge/bundled/fAe")
+				local v6 = {}
+				local v7 = {}
+				local v8 = {}
 
-local fFlagAXUseProfileIconEntryPoint = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXUseProfileIconEntryPoint
+				for i, product in ipairs(list[1].products) do
+					local fromJsonData = module4.fromJsonData
+					local v9
 
-local extended = Roact.PureComponent:extend("AXTransitionSegmentedMenu")
+					if fFlagUseSignalsForPlatform then
+						v9 = v5(false).getPlatform(false)
+					else
+						v9 = object:getState().Platform
+					end
 
-extended.validateProps = t.strictInterface({
-	formFactor = t.string,
-	isCompactView = t.boolean,
-	isSearching = t.boolean,
-	setVisible = Dash.isCallable,
-	cancelSearch = Dash.isCallable,
-	activateSearch = Dash.isCallable,
-	buttonRef = t.optional(t.table),
-	navigation = t.table,
-	avatarRoute = avatarRoute.Interface,
-	topBarHeight = t.number,
-	avatarAnalytics = t.table,
-	catalogAnalytics = t.table,
-	[Roact.Ref] = t.optional(t.table)
-})
+					local v10 = fromJsonData(product, v9)
 
-function extended:getOpaquePage()
-	return self.props.avatarRoute.opaque.name
-end
+					if v10 == nil then
+						continue
+					end
 
-function extended:init()
-	self:setState({ segmentedControlWidth = 234 })
+					if v10.isSubscription then
+						table.insert(v6, v10)
+					elseif v10.requiresPremium then
+						table.insert(v7, v10)
+					else
+						table.insert(v8, v10)
+					end
+				end
 
-	function self.goToAvatarEditorPage()
-		if self:getOpaquePage() ~= avatarScreen.AvatarEditor then
-			self.props.navigation.navigate(avatarScreen.AvatarEditor)
+				local function fn(p3, p4): boolean
+					return p3.robuxAmount < p4.robuxAmount
+				end
 
-			self.props.avatarAnalytics.catalogToAvatarButton()
-		end
+				table.sort(v7, fn)
+				table.sort(v8, fn)
+				table.sort(v6, fn)
+
+				object:dispatch(module3(v8, v7, v6))
+			end)
+		end)
+	end,
+	GetFetchingStatus = function(p2)
+		return performFetch.GetStatus(p2, "IAPProducts")
 	end
-
-	function self.goToCatalogPage()
-		if self:getOpaquePage() ~= avatarScreen.Catalog then
-			self.props.navigation.navigate(avatarScreen.Catalog)
-
-			self.props.catalogAnalytics.avatarToCatalogButton()
-		end
-	end
-
-	function self.onTabActivated(p2)
-		if p2 == 1 then
-			self.goToCatalogPage()
-		elseif p2 == 2 then
-			self.goToAvatarEditorPage()
-		end
-	end
-end
-
-function extended:render()
-	return withLocalization({
-		customizeText = "Feature.Catalog.Action.Customize",
-		shopText = "Feature.Avatar.Action.Marketplace"
-	})(function(p2)
-		return self:renderWithProviders(p2)
-	end)
-end
-
-function extended:renderWithProviders(p2)
-	if fFlagAXUseProfileIconEntryPoint and self:getOpaquePage() == avatarScreen.Profile then
-		return nil
-	end
-
-	local v6 = {
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		[Roact.Change.AbsoluteSize] = function(p3)
-			self:absoluteSizeChanged(p3)
-		end
-	}
-
-	local v7 = self.props.formFactor == "WIDE"
-
-	return Roact.createElement(RoactGamepad.Focusable.Frame, v6, {
-		UIListLayout = Roact.createElement("UIListLayout", {
-			FillDirection = Enum.FillDirection.Vertical,
-			HorizontalAlignment = Enum.HorizontalAlignment.Center,
-			SortOrder = Enum.SortOrder.LayoutOrder,
-			VerticalAlignment = Enum.VerticalAlignment.Center
-		}),
-		SegmentedControl = Roact.createElement(segmentedControl, {
-			width = UDim.new(0, self.state.segmentedControlWidth),
-			maxWidth = not v7 and 234 or nil,
-			selectedTabIndex = self:getOpaquePage() == avatarScreen.Catalog and 1 or 2,
-			onTabActivated = self.onTabActivated,
-			tabs = {
-				{ tabName = p2.shopText },
-				{ tabName = p2.customizeText }
-			}
-		})
-	})
-end
-
-function extended.absoluteSizeChanged(object, p2)
-	object:setState({
-		segmentedControlWidth = p2.AbsoluteSize.X >= 234 and 234 or 224
-	})
-end
-
-local v6 = RoactRodux.connect(function(p2, p3)
-	return { topBarHeight = p2.TopBar.topBarHeight }
-end, nil)(extended)
-
-local v7 = roactServices.connect({
-	avatarAnalytics = module,
-	catalogAnalytics = module2
-})(v6)
-
-return (module4((RoactNavigation.withNavigation(v7))))
+}

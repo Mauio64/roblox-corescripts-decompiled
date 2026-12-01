@@ -1,6 +1,6 @@
-local getDeepValue = require("@luauforge/bundled/ejr").SocialLibraries.config({}).Dictionary.getDeepValue
+local getDeepValue = require("@luauforge/bundled/erJ").SocialLibraries.config({}).Dictionary.getDeepValue
 
-local module = require("@luauforge/bundled/ejh")
+local module = require("@luauforge/bundled/erz")
 
 return function(p2, p3, ...)
 	local v5 = not p3 and "%s" or "%s." .. p3

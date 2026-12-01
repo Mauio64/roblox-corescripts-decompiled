@@ -50,6 +50,7 @@ local useTokens = Foundation.Hooks.useTokens
 local useUsername = require(Moments.Hooks.useUsername)
 local useCreatorVerified = require(Moments.Hooks.useCreatorVerified)
 local FFlagMomentsCreatorFollow = SharedFlags.FFlagMomentsCreatorFollow
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 local FFlagMomentsFlushDwellBeforeNavigation = require(Moments.Flags.FFlagMomentsFlushDwellBeforeNavigation)
 local NavigationDestinationType = require(Moments.Enums.NavigationDestinationType)
 local FFlagMomentsNavigationEvent = require(Moments.Flags.FFlagMomentsNavigationEvent)
@@ -448,7 +449,7 @@ local function CreatorAttribution(p)
 	local createElement = React.createElement
 	local v18 = {
 		LayoutOrder = p.LayoutOrder,
-		testId = FFlagMomentsFlushDwellBeforeNavigation and "--moments-creator-attribution" or nil,
+		testId = (FFlagMomentsFlushDwellBeforeNavigation or FFlagLuaAppAddTestIdsForArrow) and "--moments-creator-attribution" or nil,
 		tag = "row align-x-left align-y-center gap-small auto-xy",
 		stateLayer = { affordance = StateLayerAffordance.None },
 		onActivated = 0,
@@ -487,6 +488,7 @@ local function CreatorAttribution(p)
 			LayoutOrder = 2,
 			tag = "auto-xy text-title-large text-align-x-left text-align-y-center text-truncate-end content-emphasis",
 			Text = text,
+			testId = FFlagLuaAppAddTestIdsForArrow and "--moments-creator-username" or nil,
 			textStyle = mapped:map(function(p2: number)
 				return getColorStyleWithTransparency(v4.Color.Content.Emphasis, p2)
 			end)

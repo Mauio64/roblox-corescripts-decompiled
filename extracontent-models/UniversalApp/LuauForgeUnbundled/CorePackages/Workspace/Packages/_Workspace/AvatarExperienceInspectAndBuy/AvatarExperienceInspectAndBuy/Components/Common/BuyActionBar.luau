@@ -4,6 +4,7 @@ local useTokens = Foundation.Hooks.useTokens
 local shouldShowPriceLabel = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceInspectAndBuy/Utils/itemDetailsUtils").shouldShowPriceLabel
 local buttonVariant = Foundation.Enums.ButtonVariant
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceInspectAndBuy/Enums/PriceStatus")
+local fFlagAXIaBPlusExclusiveUpsell = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceFlags").FFlagAXIaBPlusExclusiveUpsell
 
 local function BuyActionBar(props)
 	local v5 = useTokens()
@@ -61,25 +62,28 @@ local function BuyActionBar(props)
 		)
 	end
 
+	local createElement2 = React.createElement
+	local button = Foundation.Button
+	local v10 = {
+		size = Foundation.Enums.InputSize.Medium,
+		fillBehavior = Foundation.Enums.FillBehavior.Fill,
+		width = UDim.new(1, 0),
+		text = props.purchaseButtonProps.purchaseButtonText,
+		variant = props.purchaseButtonProps.variant,
+		isDisabled = props.purchaseButtonProps.isDisabled,
+		onActivated = props.purchaseButtonProps.onPurchase,
+		testId = 0,
+		LayoutOrder = 2
+	}
+	local v11 = if fFlagAXIaBPlusExclusiveUpsell then props.purchaseButtonProps.testId else nil
+	v10.testId = v11
 	return createElement(
 		view,
 		{
 			tag = "size-full col gap-xsmall align-x-center padding-x-large padding-bottom-medium",
 			LayoutOrder = 1
 		},
-		{
-			InfoFrame = v9,
-			PurchaseButton = React.createElement(Foundation.Button, {
-				size = Foundation.Enums.InputSize.Medium,
-				fillBehavior = Foundation.Enums.FillBehavior.Fill,
-				width = UDim.new(1, 0),
-				text = props.purchaseButtonProps.purchaseButtonText,
-				variant = props.purchaseButtonProps.variant,
-				isDisabled = props.purchaseButtonProps.isDisabled,
-				onActivated = props.purchaseButtonProps.onPurchase,
-				LayoutOrder = 2
-			})
-		}
+		{ InfoFrame = v9, PurchaseButton = createElement2(button, v10) }
 	)
 end
 

@@ -10,6 +10,7 @@ local fFlagLuaAppEnableNxMRoduxApportioning = require("@game/CorePackages/Worksp
 
 local fFlagLuaAppEnableOneByTwoTileFunnelTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/TopicContentsRodux/SharedFlags").FFlagLuaAppEnableOneByTwoTileFunnelTelemetry
 local fFlagLuaAppSponsoredGamePreviewVideo = require("@game/CorePackages/Workspace/Packages/_Workspace/TopicContentsRodux/SharedFlags").FFlagLuaAppSponsoredGamePreviewVideo
+local fFlagLuaAppSponsoredTileFootnoteText = require("@game/CorePackages/Workspace/Packages/_Workspace/TopicContentsRodux/SharedFlags").FFlagLuaAppSponsoredTileFootnoteText
 
 local v5 = fFlagLuaAppEnableOneByTwoTileFunnelTelemetry and {} or nil
 
@@ -32,7 +33,9 @@ function v6.mock(value)
 	v7.headline = nil
 	v7.subtitle = nil
 	v7.ctaText = nil
+
 	v7.tileVariant = nil
+	v7.footnoteText = nil
 	v7.badgePosition = nil
 	v7.badgeAnalyticsId = nil
 	v7.badgeType = nil
@@ -171,7 +174,13 @@ function v6.fromOmniRecommendations(data, recommendationsRequestId)
 		v7.headline = data.contentMetadata.Headline
 		v7.subtitle = data.contentMetadata.Subtitle
 		v7.ctaText = data.contentMetadata.CtaText
+
 		v7.tileVariant = data.contentMetadata.TileVariant
+
+		if fFlagLuaAppSponsoredTileFootnoteText then
+			v7.footnoteText = data.contentMetadata.FootnoteText
+		end
+
 		v7.badgePosition = data.contentMetadata.badgePosition
 		v7.badgeAnalyticsId = data.contentMetadata.badgeAnalyticsId
 		v7.badgeType = data.contentMetadata.badgeType

@@ -1,6 +1,6 @@
 local CorePackages = game:GetService("CorePackages")
 local Cryo = require(CorePackages.Packages.Cryo)
-local module = require("@luauforge/bundled/dFk")
+local module = require("@luauforge/bundled/dMj")
 
 local RoduxNetworking = require(CorePackages.Packages.RoduxNetworking)
 

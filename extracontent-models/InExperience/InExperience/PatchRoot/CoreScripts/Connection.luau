@@ -69,8 +69,6 @@ local engineFeature2 = game:GetEngineFeature("CoreGuiOverflowDetection")
 
 local FFlagCoreScriptShowTeleportPrompt = require(RobloxGui.Modules.Flags.FFlagCoreScriptShowTeleportPrompt)
 
-local FFlagAllowDisconnectGuiForOkUnknown = require(RobloxGui.Modules.Flags.FFlagAllowDisconnectGuiForOkUnknown)
-
 local defineFastFlag8 = game:DefineFastFlag("EnableExperienceGenericChallengeRenderingConnection2", false)
 
 local GetFFlagDisplayChannelNameOnErrorPrompt = require(RobloxGui.Modules.Flags.GetFFlagDisplayChannelNameOnErrorPrompt)
@@ -133,18 +131,15 @@ if defineFastFlag13 then
 end
 
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagConnectionAmpParentalApprovalUpsell = SharedFlags.FFlagConnectionAmpParentalApprovalUpsell
+local FFlagConnectionParentalApprovalLeaveOnly = SharedFlags.FFlagConnectionParentalApprovalLeaveOnly
 
 local SharedFlags2 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagConnectionParentalApprovalLeaveOnly = SharedFlags2.FFlagConnectionParentalApprovalLeaveOnly
-
-local SharedFlags3 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagConnectionUpsellAnalytics = SharedFlags3.FFlagConnectionUpsellAnalytics
+local FFlagConnectionUpsellAnalytics = SharedFlags2.FFlagConnectionUpsellAnalytics
 local PioneerUtils = require(CorePackages.Workspace.Packages.PioneerUtils)
 local isPioneerLaunch = PioneerUtils.isPioneerLaunch
 
-local SharedFlags4 = require(CorePackages.Workspace.Packages.SharedFlags)
-local fFlagErrorPromptUseLeaveGameHelper = SharedFlags4.FFlagErrorPromptUseLeaveGameHelper or isPioneerLaunch()
+local SharedFlags3 = require(CorePackages.Workspace.Packages.SharedFlags)
+local fFlagErrorPromptUseLeaveGameHelper = SharedFlags3.FFlagErrorPromptUseLeaveGameHelper or isPioneerLaunch()
 local leaveGame
 
 if fFlagErrorPromptUseLeaveGameHelper then
@@ -153,8 +148,8 @@ else
 	leaveGame = nil
 end
 
-local SharedFlags5 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagConnectionRelaunchBuildPlaytest = SharedFlags5.FFlagConnectionRelaunchBuildPlaytest
+local SharedFlags4 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagConnectionRelaunchBuildPlaytest = SharedFlags4.FFlagConnectionRelaunchBuildPlaytest
 local playtestReconnect
 
 if FFlagConnectionRelaunchBuildPlaytest then
@@ -882,25 +877,23 @@ v15[v8.RECONNECT_AGE_CHECK_REQUIRED] = {
 	}
 }
 
-if FFlagConnectionAmpParentalApprovalUpsell then
-	local parentalApprovalCallback = ConnectionAmpUpsellOnLeave.createParentalApprovalCallback(v, fn3, 9)
+local parentalApprovalCallback = ConnectionAmpUpsellOnLeave.createParentalApprovalCallback(v, fn3, 9)
 
-	v15[v8.RECONNECT_PARENT_APPROVAL_REQUIRED] = {
-		{
-			Text = "Leave",
-			LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
-			LayoutOrder = 1,
-			Callback = onDismiss
-		},
-		{
-			Text = ConnectionAmpUpsellOnLeave.PrimaryButtonText,
-			LocalizationKey = ConnectionAmpUpsellOnLeave.PrimaryButtonLocalizationKey,
-			LayoutOrder = 2,
-			Callback = parentalApprovalCallback,
-			Primary = true
-		}
+v15[v8.RECONNECT_PARENT_APPROVAL_REQUIRED] = {
+	{
+		Text = "Leave",
+		LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
+		LayoutOrder = 1,
+		Callback = onDismiss
+	},
+	{
+		Text = ConnectionAmpUpsellOnLeave.PrimaryButtonText,
+		LocalizationKey = ConnectionAmpUpsellOnLeave.PrimaryButtonLocalizationKey,
+		LayoutOrder = 2,
+		Callback = parentalApprovalCallback,
+		Primary = true
 	}
-end
+}
 
 if FFlagConnectionParentalApprovalLeaveOnly then
 	v15[v8.RECONNECT_PARENT_APPROVAL_REQUIRED] = {
@@ -1028,10 +1021,7 @@ local v16 = {
 
 local v17 = v16[v8.RECONNECT_PLACELAUNCH]
 v16[v8.RECONNECT_AGE_CHECK_REQUIRED] = v17
-
-if FFlagConnectionAmpParentalApprovalUpsell then
-	v16[v8.RECONNECT_PARENT_APPROVAL_REQUIRED] = v17
-end
+v16[v8.RECONNECT_PARENT_APPROVAL_REQUIRED] = v17
 
 if defineFastFlag14 then
 	v16[v8.RECONNECT_COLLABORATION_CORE_GATED] = function()
@@ -1070,11 +1060,7 @@ local function onExit(p)
 end
 
 local function stateTransit(p, errorCode, p2)
-	if FFlagAllowDisconnectGuiForOkUnknown then
-		if errorCode == Enum.ConnectionError.OK then
-			return v8.NONE
-		end
-	elseif p == Enum.ConnectionError.OK then
+	if errorCode == Enum.ConnectionError.OK then
 		return v8.NONE
 	end
 
@@ -1085,12 +1071,10 @@ local function stateTransit(p, errorCode, p2)
 
 		now = tick()
 
-		if FFlagAllowDisconnectGuiForOkUnknown then
-			assert(errorCode ~= Enum.ConnectionError.OK)
+		assert(errorCode ~= Enum.ConnectionError.OK)
 
-			if p == Enum.ConnectionError.OK then
-				return v8.RECONNECT_DISCONNECT
-			end
+		if p == Enum.ConnectionError.OK then
+			return v8.RECONNECT_DISCONNECT
 		end
 
 		if p == Enum.ConnectionError.ConnectErrors then
@@ -1148,9 +1132,7 @@ local function stateTransit(p, errorCode, p2)
 				end
 
 				return v8.RECONNECT_AGE_CHECK_REQUIRED
-			end
-
-			if FFlagConnectionAmpParentalApprovalUpsell then
+			else
 				local parentalApprovalRequiredEnum = ConnectionAmpUpsellOnLeave.ParentalApprovalRequiredEnum
 
 				if parentalApprovalRequiredEnum and errorCode == parentalApprovalRequiredEnum then
@@ -1164,28 +1146,28 @@ local function stateTransit(p, errorCode, p2)
 
 					return v8.RECONNECT_PARENT_APPROVAL_REQUIRED
 				end
-			end
 
-			if
-				defineFastFlag14
-				and placelaunchCollaborationCoreGated
-				and errorCode == placelaunchCollaborationCoreGated
-			then
+				if
+					defineFastFlag14
+					and placelaunchCollaborationCoreGated
+					and errorCode == placelaunchCollaborationCoreGated
+				then
+					TelemetryService:LogCounter(v, {
+						customFields = { selectedItem = "PlaceLaunchCollaborationCoreGated" }
+					}, 1)
+					return v8.RECONNECT_COLLABORATION_CORE_GATED
+				end
+
+				if set[errorCode] then
+					return v8.RECONNECT_DISABLED_PLACELAUNCH
+				end
+
 				TelemetryService:LogCounter(v, {
-					customFields = { selectedItem = "PlaceLaunchCollaborationCoreGated" }
+					customFields = { selectedItem = "PlaceLaunchError" }
 				}, 1)
-				return v8.RECONNECT_COLLABORATION_CORE_GATED
+				RbxAnalyticsService:ReportCounter("ReconnectPrompt-PlaceLaunch")
+				return v8.RECONNECT_PLACELAUNCH
 			end
-
-			if set[errorCode] then
-				return v8.RECONNECT_DISABLED_PLACELAUNCH
-			end
-
-			TelemetryService:LogCounter(v, {
-				customFields = { selectedItem = "PlaceLaunchError" }
-			}, 1)
-			RbxAnalyticsService:ReportCounter("ReconnectPrompt-PlaceLaunch")
-			return v8.RECONNECT_PLACELAUNCH
 		elseif p == Enum.ConnectionError.TeleportErrors then
 			TelemetryService:LogCounter(v, {
 				customFields = { selectedItem = "TeleportError" }

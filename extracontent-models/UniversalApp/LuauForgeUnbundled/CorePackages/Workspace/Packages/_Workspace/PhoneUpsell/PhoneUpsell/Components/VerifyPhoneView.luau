@@ -5,16 +5,23 @@ local useStyle = UIBlox.Core.Style.useStyle
 local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspace/PhoneUpsell/Localization").Hooks.useLocalization
 
 local buttonType = UIBlox.App.Button.Enum.ButtonType
-local textInputBoxWithBorder = require("@game/CorePackages/Workspace/Packages/_Workspace/PhoneUpsell/AuthCommon").Components.TextInputBoxWithBorder
+local AuthCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/PhoneUpsell/AuthCommon")
+local textInputBoxWithBorder = AuthCommon.Components.TextInputBoxWithBorder
 local partialPageModal = UIBlox.App.Dialog.Modal.PartialPageModal
 local getPartialPageModalMiddleContentWidth = UIBlox.App.Dialog.Modal.getPartialPageModalMiddleContentWidth
+local v5 = AuthCommon.Components.ScrollablePartialPageModal
+
+if not require("@game/CorePackages/Workspace/Packages/_Workspace/PhoneUpsell/SharedFlags").FFlagScrollVerificationUpsellModalContent then
+	v5 = partialPageModal
+end
+
 local linkButton = UIBlox.App.Button.LinkButton
 
 local GetFFlagDisableVerifyPhoneViewOnSuccess = require("@game/CorePackages/Workspace/Packages/_Workspace/PhoneUpsell/PhoneUpsell/Flags/GetFFlagDisableVerifyPhoneViewOnSuccess")
 
 local function VerifyPhoneView(props)
-	local v5 = useStyle()
-	local v6 = {
+	local v6 = useStyle()
+	local v7 = {
 		titleKey = "Feature.VerificationUpsell.Heading.VerifyYourPhone",
 		verificationCodeKey = "Feature.VerificationUpsell.Heading.VerificationCode",
 		placeholderKey = "Feature.VerificationUpsell.Label.SixDigitCode",
@@ -25,10 +32,10 @@ local function VerifyPhoneView(props)
 	}
 
 	if props.extraButtonKey and props.extraButtonKey ~= "" then
-		v6.extraButtonKey = props.extraButtonKey
+		v7.extraButtonKey = props.extraButtonKey
 	end
 
-	local v7 = useLocalization(v6)
+	local v8 = useLocalization(v7)
 	local state, setState = React.useState(false)
 	local state2, setState2 = React.useState(0)
 
@@ -39,10 +46,10 @@ local function VerifyPhoneView(props)
 			setState2(p2)
 			local lastTime = tick()
 			local function countDown()
-				local v9 = p2 - (tick() - lastTime)
+				local v10 = p2 - (tick() - lastTime)
 
-				if v9 > 0 then
-					setState2((math.round(v9)))
+				if v10 > 0 then
+					setState2((math.round(v10)))
 					task.delay(1, countDown)
 				else
 					setState2(0)
@@ -60,18 +67,18 @@ local function VerifyPhoneView(props)
 			return buttonKey
 		end
 
-		local v9 = { buttonType = buttonType.PrimarySystem, props = 0 }
-		local v11 = if state then buttonDisabledKey .. " (" .. state2 .. ")" else buttonKey
+		local v10 = { buttonType = buttonType.PrimarySystem, props = 0 }
+		local v12 = if state then buttonDisabledKey .. " (" .. state2 .. ")" else buttonKey
 
-		v9.props = {
+		v10.props = {
 			onActivated = handleButtonClick,
-			text = v11,
+			text = v12,
 			isDisabled = state or GetFFlagDisableVerifyPhoneViewOnSuccess() and props.isDisabled
 		}
-		local v8 = { v9 }
+		local v9 = { v10 }
 
 		if onActivated and extraButtonKey and extraButtonKey ~= "" then
-			table.insert(v8, 1, {
+			table.insert(v9, 1, {
 				buttonType = buttonType.Secondary,
 				props = {
 					onActivated = onActivated,
@@ -84,7 +91,7 @@ local function VerifyPhoneView(props)
 		return {
 			buttonHeight = 48,
 			forcedFillDirection = Enum.FillDirection.Vertical,
-			buttons = v8
+			buttons = v9
 		}
 	end
 
@@ -95,25 +102,25 @@ local function VerifyPhoneView(props)
 	local partialPageModalMiddleContentWidth = getPartialPageModalMiddleContentWidth(props.screenSize.X)
 
 	local createElement = React.createElement
-	local v9 = {
-		title = v7.titleKey,
+	local v10 = {
+		title = v8.titleKey,
 		screenSize = props.screenSize,
 		buttonStackProps = getButtonStackProps(
-			v7.buttonKey,
-			v7.buttonDisabledKey,
+			v8.buttonKey,
+			v8.buttonDisabledKey,
 			10,
 			props.onResendPhoneCode,
-			v7.extraButtonKey,
+			v8.extraButtonKey,
 			props.onExtraButtonClick
 		),
 		onCloseClicked = props.onClose,
 		position = 0,
 		anchorPoint = 0
 	}
-	local v10 = if props.isKeyboardShowing then UDim2.new(0.5, 0, 1, -props.keyboardHeight) or nil else nil
-	v9.position = v10
-	v9.anchorPoint = props.isKeyboardShowing and Vector2.new(0.5, 1) or nil
-	return createElement(partialPageModal, v9, {
+	local v11 = if props.isKeyboardShowing then UDim2.new(0.5, 0, 1, -props.keyboardHeight) or nil else nil
+	v10.position = v11
+	v10.anchorPoint = props.isKeyboardShowing and Vector2.new(0.5, 1) or nil
+	return createElement(v5, v10, {
 		Middle = React.createElement(
 			"Frame",
 			{
@@ -134,11 +141,11 @@ local function VerifyPhoneView(props)
 				BodyText = React.createElement("TextLabel", {
 					LayoutOrder = 1,
 					BackgroundTransparency = 1,
-					Text = v7.descriptionKey:gsub("{phoneNumber}", "+" .. props.prefix .. props.phoneNumber),
-					TextSize = v5.Font.BaseSize,
-					TextColor3 = v5.Theme.TextDefault.Color,
-					TextTransparency = v5.Theme.TextDefault.Transparency,
-					FontFace = normalizeFontFace(v5.Tokens.Typography.BodyLarge.Font),
+					Text = v8.descriptionKey:gsub("{phoneNumber}", "+" .. props.prefix .. props.phoneNumber),
+					TextSize = v6.Font.BaseSize,
+					TextColor3 = v6.Theme.TextDefault.Color,
+					TextTransparency = v6.Theme.TextDefault.Transparency,
+					FontFace = normalizeFontFace(v6.Tokens.Typography.BodyLarge.Font),
 					TextXAlignment = Enum.TextXAlignment.Left,
 					AutomaticSize = Enum.AutomaticSize.Y,
 					TextWrapped = true,
@@ -149,7 +156,7 @@ local function VerifyPhoneView(props)
 					textInputType = props.useOTPInputType and Enum.TextInputType.OneTimePassword or Enum.TextInputType.Number,
 					textInputHeight = 36,
 					layoutOrder = 2,
-					placeholderText = v7.placeholderKey,
+					placeholderText = v8.placeholderKey,
 					errorText = props.errorMessage,
 					onChangeTextCallback = props.onCodeTextChange,
 					Size = UDim2.new(1, 0, 0, 0),
@@ -157,7 +164,7 @@ local function VerifyPhoneView(props)
 					maxLength = 6
 				}),
 				ChangePhoneButton = React.createElement(linkButton, {
-					text = v7.changePhoneNumberKey,
+					text = v8.changePhoneNumberKey,
 					onActivated = props.returnToAddPhone,
 					layoutOrder = 3,
 					fontStyle = "CaptionBody",

@@ -11,6 +11,7 @@ local sendUnifiedEventLog = AvatarExperienceAnalytics.sendUnifiedEventLog
 local sendPassthroughUnifiedEventLog = AvatarExperienceAnalytics.sendPassthroughUnifiedEventLog
 local FFlagAXUnifiedEventStrictPayloads = AvatarExperienceAnalytics.Flags.FFlagAXUnifiedEventStrictPayloads
 local UnifiedEventLogEnums = AvatarExperienceAnalytics.UnifiedEventLogEnums
+local UnifiedEventEnums = AvatarExperienceAnalytics.UnifiedEventEnums
 local MarketplaceUnifiedAction = UnifiedEventLogEnums.MarketplaceUnifiedAction
 local UnifiedLoggingSurface = AvatarExperienceNavigation.Enums.UnifiedLoggingSurface
 
@@ -48,14 +49,14 @@ local function sendProfilePurchaseEvents(action, items, p)
 			local assetType
 
 			if not v then
-				assetType = item.itemSubType
+				assetType = UnifiedEventEnums.toAssetType(item.itemSubType)
 			end
 
 			v2.assetType = assetType
 			local bundleType
 
 			if v then
-				bundleType = item.itemSubType
+				bundleType = UnifiedEventEnums.toMarketplaceBundleType(item.itemSubType)
 			end
 
 			v2.bundleType = bundleType

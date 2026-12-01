@@ -30,7 +30,6 @@ else
 	local normalizeMomentMetadata = require(parent.Utils.normalizeMomentMetadata)
 
 	local getFFlagMomentsUseUploadPostAsync = MomentsCommon.Flags.GetFFlagMomentsUseUploadPostAsync
-	local getFFlagMomentsUseMomentsServiceForUpload = MomentsCommon.Flags.GetFFlagMomentsUseMomentsServiceForUpload
 	local makePostMetadata = MomentsCreation.makePostMetadata
 
 	return function(p, p2, p3, p4)
@@ -38,19 +37,9 @@ else
 			local momentMetadata = normalizeMomentMetadata(p2)
 
 			if getFFlagMomentsUseUploadPostAsync() then
-				local v
-
-				if getFFlagMomentsUseMomentsServiceForUpload() then
-					v = p
-				end
-
-				local v2 = makePostMetadata(p2, v)
+				local postMetadata = makePostMetadata(p2, p)
 				pcall(function()
-					if getFFlagMomentsUseMomentsServiceForUpload() then
-						(p4 or game:GetService("MomentsService")):CreatePostAsync(v2)
-					else
-						CaptureService:UploadPostAsync(p, v2)
-					end
+					(p4 or game:GetService("MomentsService")):CreatePostAsync(postMetadata)
 				end)
 			else
 				pcall(function()

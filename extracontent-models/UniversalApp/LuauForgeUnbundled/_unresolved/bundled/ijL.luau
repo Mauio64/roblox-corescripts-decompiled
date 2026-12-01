@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/EventReceivers/AppChatPersistentEventReceivers")
+return (require("@game/CorePackages/Workspace/Packages/_Index/ToastRodux/ToastRodux"))

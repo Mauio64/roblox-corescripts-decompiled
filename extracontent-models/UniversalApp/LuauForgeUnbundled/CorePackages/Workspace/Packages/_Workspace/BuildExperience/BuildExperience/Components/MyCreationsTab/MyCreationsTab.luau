@@ -5,6 +5,7 @@ local FFlagBuildExperienceMyCreationsCreateGameButton = require("@game/CorePacka
 local FFlagBuildExperienceMyCreationsLongPressMenu = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceMyCreationsLongPressMenu")
 local FFlagBuildWithGroups = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildWithGroups")
 local FFlagBuildExperienceEventContextTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceEventContextTelemetry")
+local FFlagBuildUpdatedSearchUXForGA = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildUpdatedSearchUXForGA")
 
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Foundation")
 local Localization = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Localization")
@@ -28,7 +29,7 @@ local inputSize = Foundation.Enums.InputSize
 local listItemInputType = Foundation.Enums.ListItemInputType
 local v5 = FFlagBuildExperienceMyCreationsLongPressMenu and "MyCreationsTab.NewGameRow" or nil
 local BuildEmptyState = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/BuildEmptyState/BuildEmptyState")
-local module11 = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/SearchEmptyState/SearchEmptyState")
+local module12 = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/SearchEmptyState/SearchEmptyState")
 
 local chatConstants = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Chat/chatConstants")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Chat/chatTypes")
@@ -51,6 +52,7 @@ local function MyCreationsTab(props)
 		loadError = 0,
 		newGame = 0,
 		noGames = 0,
+		noSearchResults = 0,
 		private = 0,
 		public = 0,
 		publiclyUnavailable = 0,
@@ -65,92 +67,108 @@ local function MyCreationsTab(props)
 	v7.loadError = LocalizationStrings.MY_CREATIONS_LOAD_ERROR
 	v7.newGame = LocalizationStrings.MY_CREATIONS_NEW_GAME
 	v7.noGames = LocalizationStrings.MY_CREATIONS_NO_GAMES
+	local v9 = if FFlagBuildUpdatedSearchUXForGA then LocalizationStrings.LIBRARY_SEARCH_EMPTY else nil
+	v7.noSearchResults = v9
 	v7.private = LocalizationStrings.MY_CREATIONS_PRIVATE
 	v7.public = LocalizationStrings.MY_CREATIONS_PUBLIC
 	v7.publiclyUnavailable = LocalizationStrings.MY_CREATIONS_PUBLICLY_UNAVAILABLE
 	v7.ready = LocalizationStrings.MY_CREATIONS_READY
 	v7.restricted = LocalizationStrings.MY_CREATIONS_RESTRICTED
-	local v9 = useLocalization(v7)
+	local v10 = useLocalization(v7)
 
-	local buildWithAI = v9.buildWithAI
-	local createNewGame = v9.createNewGame
-	local loadError = v9.loadError
-	local newGame = v9.newGame
-	local noGames = v9.noGames
+	local buildWithAI = v10.buildWithAI
+	local createNewGame = v10.createNewGame
+	local loadError = v10.loadError
+	local newGame = v10.newGame
+	local v11 = v10.noGames
 	local searchQueryStore = props.searchQueryStore or GetSearchQueryStore()
 	local isFocused = props.isFocused ~= false
 	local ref = React.useRef(nil)
 	local ref2 = React.useRef(false)
 	useScrollPerformanceTracker("LuaApp_Build_Home_Scroll", ref)
 
-	local v10 = searchQueryStore.useShowEmptyState()
+	local v12 = if not FFlagBuildUpdatedSearchUXForGA then searchQueryStore.useShowEmptyState() else nil
 
-	local v11 = if FFlagBuildWithGroups or FFlagBuildExperienceMyCreationsCreateGameButton then searchQueryStore.useIsSearchActive() else false
+	local v13 = if FFlagBuildUpdatedSearchUXForGA or FFlagBuildWithGroups or FFlagBuildExperienceMyCreationsCreateGameButton then searchQueryStore.useIsSearchActive() else false
 
-	local v12 = searchQueryStore.useDraftQuery()
+	local v14 = searchQueryStore.useDraftQuery()
 	local filterStore = if FFlagBuildWithGroups then props.filterStore or GetMyCreationsFilterStore() else nil
 
-	local v13 = if FFlagBuildWithGroups then filterStore.useFilter() else nil
+	local v15 = if FFlagBuildWithGroups then filterStore.useFilter() else nil
 
-	local v15 = {
+	local v17 = {
 		creatorAgentChatStore = props.creatorAgentChatStore,
 		creatorGroupsStore = props.creatorGroupsStore,
 		configurationStore = props.configurationStore,
 		searchStore = props.searchStore,
 		searchQueryStore = searchQueryStore,
 		appLifecycleObserverService = props.appLifecycleObserverService,
-		isFocused = isFocused,
-		pollingIntervalSeconds = props.pollingIntervalSeconds,
-		userId = props.userId,
+		isActiveTab = 0,
+		isFocused = 0,
+		pollingIntervalSeconds = 0,
+		userId = 0,
 		filter = 0
 	}
+	local v18 = if FFlagBuildUpdatedSearchUXForGA then props.isActiveTab else nil
+	v17.isActiveTab = v18
+	v17.isFocused = isFocused
+	v17.pollingIntervalSeconds = props.pollingIntervalSeconds
+	v17.userId = props.userId
 
-	if v11 then
-		v13 = nil
+	if not FFlagBuildUpdatedSearchUXForGA and v13 then
+		v15 = nil
 	end
 
-	v15.filter = v13
-	local v16 = useMyCreationsResults(v15)
+	v17.filter = v15
+	local v19 = useMyCreationsResults(v17)
 
-	local displayedItems = v16.displayedItems
-	local items = v16.items
-	local hasPendingSummary = v16.hasPendingSummary
-	local listStatus = v16.listStatus
-	local hasDisplayedResult = v16.hasDisplayedResult
-	local failedLoadMore = v16.failedLoadMore
-	local retryLoadMore = v16.retryLoadMore
-	local refresh = v16.refresh
-	local loadMoreIfNeeded = v16.loadMoreIfNeeded
+	local displayedItems = v19.displayedItems
+	local items = v19.items
+	local hasPendingSummary = v19.hasPendingSummary
+	local listStatus = v19.listStatus
+	local hasDisplayedResult = v19.hasDisplayedResult
+	local failedLoadMore = v19.failedLoadMore
+	local retryLoadMore = v19.retryLoadMore
+	local refresh = v19.refresh
+	local loadMoreIfNeeded = v19.loadMoreIfNeeded
 
-	local v17 = React.useCallback(function(p2)
+	local v20 = React.useCallback(function(p2)
 		ref2.current = true
 		local onOpenChat = props.onOpenChat
-		local v18 = {
+		local v21 = {
 			experienceName = chatConstants.BUILD_CHAT_PAGE_TITLE,
 			isNewGameTarget = true,
 			creatorName = 0
 		}
 
-		local v19 = if Players.LocalPlayer then Players.LocalPlayer.Name else nil
-		v18.creatorName = v19
-		onOpenChat(v18, FFlagBuildExperienceEventContextTelemetry and (p2 == "auto_new_game" and "auto_new_game" or "new_game") or nil)
+		local v22 = if Players.LocalPlayer then Players.LocalPlayer.Name else nil
+		v21.creatorName = v22
+		onOpenChat(v21, FFlagBuildExperienceEventContextTelemetry and (p2 == "auto_new_game" and "auto_new_game" or "new_game") or nil)
 	end, { props.onOpenChat })
-	local v18 = v16.hasCompletedFocusedRefresh
+	local v21
 
-	if v18 then
-		v18 = v16.sessionListStatus == "Ready" and v16.sessionCount == 0 and v12 == ""
+	if FFlagBuildUpdatedSearchUXForGA and FFlagBuildExperienceEventContextTelemetry then
+		v21 = React.useCallback(function(p2)
+			props.onOpenChat(p2, v19.query ~= "" and "search_results" or nil)
+		end, { props.onOpenChat, v19.query })
+	end
+
+	local v22 = v19.hasCompletedFocusedRefresh
+
+	if v22 then
+		v22 = v19.sessionListStatus == "Ready" and v19.sessionCount == 0 and v14 == ""
 	end
 
 	React.useEffect(function()
-		if props.autoOpenNewGame ~= false and isFocused and v18 and not ref2.current then
-			v17(FFlagBuildExperienceEventContextTelemetry and "auto_new_game" or nil)
+		if props.autoOpenNewGame ~= false and isFocused and v22 and not ref2.current then
+			v20(FFlagBuildExperienceEventContextTelemetry and "auto_new_game" or nil)
 		end
-	end, { v18, v17, isFocused, props.autoOpenNewGame })
+	end, { v22, v20, isFocused, props.autoOpenNewGame })
 
 	local none = if FFlagBuildExperienceMyCreationsLongPressMenu and props.onOpenConfigurationPage ~= nil then listItemInputType.None else nil
 
-	local v19 = React.useCallback(function()
-		if v16.isLoadingMore then
+	local v23 = React.useCallback(function()
+		if v19.isLoadingMore then
 			return React.createElement(ExperienceResultsLoadingSkeleton, {
 				LayoutOrder = 1,
 				index = 1,
@@ -159,11 +177,11 @@ local function MyCreationsTab(props)
 		end
 
 		return nil
-	end, { v16.isLoadingMore })
-	local v20
+	end, { v19.isLoadingMore })
+	local v24
 
 	if not FFlagBuildExperienceMyCreationsCreateGameButton then
-		v20 = React.useMemo(function()
+		v24 = React.useMemo(function()
 			return {
 				CreateRow = React.createElement(list.Item, {
 					LayoutOrder = 1,
@@ -171,67 +189,65 @@ local function MyCreationsTab(props)
 					title = newGame,
 					description = buildWithAI,
 					testId = v5,
-					onActivated = v17,
+					onActivated = v20,
 					input = none
 				})
 			}
-		end, { buildWithAI, v17, newGame, none })
+		end, { buildWithAI, v20, newGame, none })
 	end
 
-	local v21
+	local children
 
-	if v10 then
-		v21 = {
-			SearchEmptyState = React.createElement(module11, {
-				testId = "MyCreationsTab.SearchEmptyState"
-			})
-		}
-	elseif hasDisplayedResult and not hasPendingSummary and #displayedItems == 0 then
-		v21 = { EmptyContent = 0 }
-		local createElement = React.createElement
+	if FFlagBuildUpdatedSearchUXForGA or not v12 then
+		if hasDisplayedResult and not hasPendingSummary and #displayedItems == 0 then
+			children = { EmptyContent = 0 }
+			local createElement = React.createElement
 
-		local v25 = if not FFlagBuildExperienceMyCreationsCreateGameButton then React.createElement(list.Root, {
-			LayoutOrder = 1,
-			hasDivider = false,
-			isContained = { isContained = false, hasMargin = false },
-			size = inputSize.Large
-		}, {
-			CreateRow = React.createElement(list.Item, {
+			local v28 = if not (FFlagBuildExperienceMyCreationsCreateGameButton or FFlagBuildUpdatedSearchUXForGA and v13) then React.createElement(list.Root, {
 				LayoutOrder = 1,
-				leading = iconName.PlusLarge,
-				title = newGame,
-				description = buildWithAI,
-				testId = v5,
-				onActivated = v17,
-				input = none
+				hasDivider = false,
+				isContained = { isContained = false, hasMargin = false },
+				size = inputSize.Large
+			}, {
+				CreateRow = React.createElement(list.Item, {
+					LayoutOrder = 1,
+					leading = iconName.PlusLarge,
+					title = newGame,
+					description = buildWithAI,
+					testId = v5,
+					onActivated = v20,
+					input = none
+				})
+			}) else nil
+
+			local createElement2 = React.createElement
+
+			local createElement3 = React.createElement
+
+			if FFlagBuildUpdatedSearchUXForGA and v19.query ~= "" then
+				v11 = v10.noSearchResults
+			elseif not FFlagBuildWithGroups then
+				v11 = nil
+			end
+
+			children.EmptyContent = createElement(view, { tag = "col size-full" }, {
+				CreateList = v28,
+				EmptyState = createElement2(
+					view,
+					{
+						LayoutOrder = 2,
+						tag = "col align-x-center align-y-center fill size-full-0 padding-large",
+						testId = "MyCreationsTab.Empty"
+					},
+					{
+						Content = createElement3(BuildEmptyState, { message = v11 })
+					}
+				)
 			})
-		}) else nil
-
-		local createElement2 = React.createElement
-
-		local createElement3 = React.createElement
-
-		if not FFlagBuildWithGroups then
-			noGames = nil
-		end
-
-		v21.EmptyContent = createElement(view, { tag = "col size-full" }, {
-			CreateList = v25,
-			EmptyState = createElement2(
-				view,
-				{
-					LayoutOrder = 2,
-					tag = "col align-x-center align-y-center fill size-full-0 padding-large",
-					testId = "MyCreationsTab.Empty"
-				},
-				{
-					Content = createElement3(BuildEmptyState, { message = noGames })
-				}
-			)
-		})
-	else
-		v21 = {
-			ExperienceList = React.createElement(ExperienceResultsList, {
+		else
+			children = { ExperienceList = 0 }
+			local createElement = React.createElement
+			local v26 = {
 				items = items,
 				hasDisplayedItems = #displayedItems > 0,
 				hasDisplayedResult = hasDisplayedResult,
@@ -240,11 +256,27 @@ local function MyCreationsTab(props)
 				failedLoadMore = failedLoadMore,
 				retryLoadMore = retryLoadMore,
 				loadError = loadError,
-				onOpenChat = props.onOpenChat,
-				onOpenConfigurationPage = props.onOpenConfigurationPage,
-				leadingItems = v20,
+				onOpenChat = 0,
+				onOpenConfigurationPage = 0,
+				leadingItems = 0,
 				firstResultLayoutOrder = 2,
 				testIdPrefix = "MyCreationsTab"
+			}
+
+			if not (FFlagBuildUpdatedSearchUXForGA and FFlagBuildExperienceEventContextTelemetry) then
+				v21 = props.onOpenChat
+			end
+
+			v26.onOpenChat = v21
+
+			v26.onOpenConfigurationPage = props.onOpenConfigurationPage
+			v26.leadingItems = v24
+			children.ExperienceList = createElement(ExperienceResultsList, v26)
+		end
+	else
+		children = {
+			SearchEmptyState = React.createElement(module12, {
+				testId = "MyCreationsTab.SearchEmptyState"
 			})
 		}
 	end
@@ -255,7 +287,7 @@ local function MyCreationsTab(props)
 			tag = "composition-content-body col size-full-0 auto-y",
 			testId = "MyCreationsTab.ContentBody"
 		},
-		v21
+		children
 	)
 
 	local element2 = React.createElement(refreshScrollingFrame, {
@@ -263,7 +295,7 @@ local function MyCreationsTab(props)
 		ref = ref,
 		onCanvasPositionChangedCallback = loadMoreIfNeeded,
 		onCanvasSizeChangedCallback = loadMoreIfNeeded,
-		createFooter = v19,
+		createFooter = v23,
 		usesBuilderIcon = true,
 		scrollingElementProps = {
 			LayoutOrder = (FFlagBuildExperienceMyCreationsCreateGameButton or FFlagBuildWithGroups) and 1 or props.LayoutOrder,
@@ -285,10 +317,10 @@ local function MyCreationsTab(props)
 			testId = "MyCreationsTab.ContentLayout"
 		}, { ContentBody = element })
 	})
-	local v25
+	local v28
 
 	if FFlagBuildWithGroups then
-		v25 = React.createElement(MyCreationsFilterContainer, {
+		v28 = React.createElement(MyCreationsFilterContainer, {
 			LayoutOrder = 0,
 			filterStore = filterStore,
 			creatorGroupsStore = props.creatorGroupsStore
@@ -302,7 +334,7 @@ local function MyCreationsTab(props)
 			{
 				CreateGameButton = React.createElement(button, {
 					text = createNewGame,
-					onActivated = v17,
+					onActivated = v20,
 					variant = buttonVariant.Emphasis,
 					size = inputSize.Medium,
 					width = UDim.new(1, 0),
@@ -312,13 +344,13 @@ local function MyCreationsTab(props)
 		)
 
 		local createElement2 = React.createElement
-		local v27 = { LayoutOrder = props.LayoutOrder, tag = "col fill size-full" }
+		local v30 = { LayoutOrder = props.LayoutOrder, tag = "col fill size-full" }
 
-		if v11 then
-			v25 = nil
+		if not FFlagBuildUpdatedSearchUXForGA and v13 then
+			v28 = nil
 		end
 
-		local v29 = if not v11 then React.createElement(view, {
+		local v32 = if not v13 then React.createElement(view, {
 			LayoutOrder = 2,
 			tag = {
 				["composition-layout-detail"] = true,
@@ -326,24 +358,24 @@ local function MyCreationsTab(props)
 			},
 			testId = "MyCreationsTab.CreateGameLayout"
 		}, { CreateGameBody = element3 }) else nil
-		return createElement2(view, v27, {
-			Filter = v25,
+		return createElement2(view, v30, {
+			Filter = v28,
 			Results = element2,
-			CreateGameFooter = v29
+			CreateGameFooter = v32
 		})
 	else
-		if v25 == nil then
+		if v28 == nil then
 			return element2
 		end
 
 		local createElement2 = React.createElement
-		local v27 = { LayoutOrder = props.LayoutOrder, tag = "col fill size-full" }
+		local v30 = { LayoutOrder = props.LayoutOrder, tag = "col fill size-full" }
 
-		if v11 then
-			v25 = nil
+		if not FFlagBuildUpdatedSearchUXForGA and v13 then
+			v28 = nil
 		end
 
-		return createElement2(view, v27, { Filter = v25, Results = element2 })
+		return createElement2(view, v30, { Filter = v28, Results = element2 })
 	end
 end
 

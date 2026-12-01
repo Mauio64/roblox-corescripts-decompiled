@@ -1,5 +1,8 @@
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/SplitPane/React")
 local Responsive = require("@game/CorePackages/Workspace/Packages/_Workspace/SplitPane/Responsive")
+local useIsTvRemoteDevice = require("@game/CorePackages/Workspace/Packages/_Workspace/SplitPane/RoactUtils").Hooks.useIsTvRemoteDevice
+
+local fFlagSplitPaneMicroGamepadPointerControls = require("@game/CorePackages/Workspace/Packages/_Workspace/SplitPane/SharedFlags").FFlagSplitPaneMicroGamepadPointerControls
 
 local SplitPaneEducationalTourSteps = require("@game/CorePackages/Workspace/Packages/_Index/SplitPane/SplitPane/Components/SplitPaneEducationalTourSteps")
 local getSplitPaneEducationalTourVideoAssetId = require("@game/CorePackages/Workspace/Packages/_Index/SplitPane/SplitPane/Components/getSplitPaneEducationalTourVideoAssetId")
@@ -40,7 +43,9 @@ local function getPreloadAssetIds(p2)
 end
 
 local function useSplitPaneEducationalTourVideoPreload(p2, p3)
-	local v5 = Responsive.usePreferredInput() == Responsive.Input.Directional
+	local v5 = if fFlagSplitPaneMicroGamepadPointerControls then useIsTvRemoteDevice() else false
+
+	local v6 = Responsive.usePreferredInput() == Responsive.Input.Directional and not v5
 
 	local ref = React.useRef(false)
 
@@ -51,14 +56,14 @@ local function useSplitPaneEducationalTourVideoPreload(p2, p3)
 
 		ref.current = true
 
-		local v6 = p3 or game:GetService("ContentProvider")
-		local preloadAssetIds = getPreloadAssetIds(v5)
+		local v7 = p3 or game:GetService("ContentProvider")
+		local preloadAssetIds = getPreloadAssetIds(v6)
 		task.spawn(function()
 			pcall(function()
-				v6:PreloadAsync(preloadAssetIds)
+				v7:PreloadAsync(preloadAssetIds)
 			end)
 		end)
-	end, { p2, v5, p3 })
+	end, { p2, v6, p3 })
 end
 
 return useSplitPaneEducationalTourVideoPreload

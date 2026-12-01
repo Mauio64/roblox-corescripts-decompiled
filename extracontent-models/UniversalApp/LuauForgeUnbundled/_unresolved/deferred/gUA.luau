@@ -1,102 +1,259 @@
-local HttpService = game:GetService("HttpService")
+local CorePackages = game:GetService("CorePackages")
+local UserInputService = game:GetService("UserInputService")
 
-local module = require("@luauforge/deferred/gTZ")
-local module2 = require("@luauforge/deferred/gTY")
-local module3 = require("@luauforge/deferred/gUi")
-local sendUnifiedEventLog = module.sendUnifiedEventLog
-local unifiedEventLogEnums = module.UnifiedEventLogEnums
-local unifiedLoggingElementNameEnums = module.Enums.UnifiedLoggingElementNameEnums
-local unifiedLoggingSurface = module2.Enums.UnifiedLoggingSurface
+local Roact = require(CorePackages.Packages.Roact)
+local RoactRodux = require(CorePackages.Packages.RoactRodux)
+local RoactGamepad = require(CorePackages.Packages.RoactGamepad)
+local UIBlox = require(CorePackages.Packages.UIBlox)
+local t = require(CorePackages.Packages.t)
+local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
+local externalEventConnection = require("@game/CorePackages/Workspace/Packages/RoactUtils").ExternalEventConnection
+local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
+local retrievalStatus = require("@game/CorePackages/Workspace/Packages/Http").Enum.RetrievalStatus
+require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon")
 
-local PHOTOBOOTH_MOMENTS = unifiedLoggingElementNameEnums.PHOTOBOOTH_MOMENTS
+local module = require("@luauforge/bundled/eeQ")
+local avatarScreen = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Enums.AvatarScreen
+require("@luauforge/bundled/dSj")
 
-local frozen = table.freeze({ Open = "open", Close = "close" })
+local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
+local module2 = require("@luauforge/bundled/gSl")
 
-local v5 = {
-	[module3.PhotoboothMoments.MyAvatars] = PHOTOBOOTH_MOMENTS.MY_AVATARS_MENU_BUTTON,
-	[module3.PhotoboothMoments.Emotes] = PHOTOBOOTH_MOMENTS.EMOTES_MENU_BUTTON,
-	[module3.PhotoboothMoments.Backgrounds] = PHOTOBOOTH_MOMENTS.BACKGROUNDS_MENU_BUTTON
-}
+local interactiveAlert = UIBlox.App.Dialog.Alert.InteractiveAlert
+local buttonType = UIBlox.App.Button.Enum.ButtonType
 
-local function nonEmpty(p2)
-	if p2 == "" then
-		return nil
-	end
+local focusable = RoactGamepad.Focusable
 
-	return p2
-end
+local module3 = require("@luauforge/bundled/dYw")
+local module4 = require("@luauforge/bundled/fLm")
+local module5 = require("@luauforge/bundled/fLQ")
+local module6 = require("@luauforge/deferred/gSt")
 
-local function sendClick(p2, items)
-	local v7 = {
-		action = unifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_CLICK,
-		surface = unifiedLoggingSurface.PHOTOBOOTH_MOMENTS,
-		elementName = p2,
-		elementMetadata = 0
-	}
+local module7 = require("@luauforge/deferred/gSs")
+local module8 = require("@luauforge/deferred/gUl")
 
-	local v8 = if items and next(items) ~= nil then HttpService:JSONEncode(items) else nil
-	v7.elementMetadata = v8
-	sendUnifiedEventLog(v7)
-end
+local module9 = require("@luauforge/deferred/gUm")
 
-return {
-	MenuState = frozen,
-	sendMenuItemClick = function(p2, p3, previous_menu)
-		local v6 = v5[p2]
+local module10 = require("@luauforge/deferred/gUB")
+local module11 = require("@luauforge/deferred/gUn")
 
-		if v6 == nil then
+local fFlagAXCharacterToAvatarStrings = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXCharacterToAvatarStrings
+
+local fFlagAXMigrateManageOutfitPageInputBindingsToFocusNavigation = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagAXMigrateManageOutfitPageInputBindingsToFocusNavigation
+local extended = Roact.PureComponent:extend("RenameOutfitPrompt")
+
+extended.validateProps = t.strictInterface({
+	costumeId = t.string,
+	containerWidth = t.optional(t.number),
+	defaultChildRef = t.optional(t.table),
+	onOverlayClosed = t.optional(t.callback),
+	focusController = t.optional(t.table),
+	avatarEditorAnalytics = t.table,
+	navigation = t.table,
+	screenSize = t.Vector2,
+	fetchingState = t.string,
+	shouldPreloadEditableCostumes = t.boolean,
+	ownedItemIdsBySubtype = t.table,
+	outfitInfos = t.table,
+	renameOutfit = t.callback,
+	getEditableUserCostumes = t.callback
+})
+
+function extended:init()
+	self:setState({
+		isKeyboardRepositioned = false,
+		costumeName = "",
+		isNameInvalid = true
+	})
+
+	function self.renameOutfit()
+		if self.state.isNameInvalid then
 			return
 		end
 
-		if previous_menu == "" then
-			previous_menu = nil
+		local costumeName = self.state.costumeName
+
+		if not module5.isDuplicateOutfitName(
+			self.props.ownedItemIdsBySubtype,
+			self.props.outfitInfos,
+			costumeName
+		) then
+			self.props.renameOutfit(self.props.avatarEditorAnalytics, self.props.costumeId, costumeName)
+
+			return
 		end
 
-		sendClick(v6, { menu_state = p3, previous_menu = previous_menu })
-	end,
-	sendContinueClick = function(data)
-		local CONTINUE_BUTTON = PHOTOBOOTH_MOMENTS.CONTINUE_BUTTON
-		local outfitId = data.outfitId
-
-		if outfitId == "" then
-			outfitId = nil
+		local costumeId = self.props.costumeId
+		local function fn()
+			self.props.renameOutfit(self.props.avatarEditorAnalytics, costumeId, costumeName)
 		end
+		local v5 = module3.RenameOutfitKey .. costumeId
 
-		local emoteAssetId = data.emoteAssetId
-
-		if emoteAssetId == "" then
-			emoteAssetId = nil
-		end
-
-		local backgroundAssetId = data.backgroundAssetId
-
-		if backgroundAssetId == "" then
-			backgroundAssetId = nil
-		end
-
-		sendClick(CONTINUE_BUTTON, {
-			outfit_id = outfitId,
-			emote_asset_id = emoteAssetId,
-			background_asset_id = backgroundAssetId,
-			is_r6 = data.isEmotesDisabled
+		module.navigateToNextOverlay(self.props.navigation, avatarScreen.DuplicateOutfitNamePrompt, {
+			outfitName = costumeName,
+			sourcePrompt = avatarScreen.RenameOutfitPrompt,
+			sourceParams = { costumeId = self.props.costumeId },
+			saveCallback = fn,
+			saveFetchingStateKey = v5
 		})
-	end,
-	sendBackClick = function(open_menu)
-		local BACK_BUTTON = PHOTOBOOTH_MOMENTS.BACK_BUTTON
-
-		if open_menu == "" then
-			open_menu = nil
-		end
-
-		sendClick(BACK_BUTTON, { open_menu = open_menu })
-	end,
-	sendPanelDismissClick = function(open_menu)
-		local PANEL_DISMISS_AREA = PHOTOBOOTH_MOMENTS.PANEL_DISMISS_AREA
-
-		if open_menu == "" then
-			open_menu = nil
-		end
-
-		sendClick(PANEL_DISMISS_AREA, { open_menu = open_menu })
 	end
-}
+
+	function self.onOutfitNameUpdated(p2, p3)
+		self:setState({ costumeName = p2, isNameInvalid = p3 })
+	end
+
+	function self.renderMiddleContent()
+		return Roact.createElement(module8, {
+			onOutfitNameUpdated = self.onOutfitNameUpdated
+		})
+	end
+
+	function self.onScreenKeyboardVisibleChanged()
+		if self.state.isKeyboardRepositioned ~= UserInputService.OnScreenKeyboardVisible then
+			self:setState({
+				isKeyboardRepositioned = UserInputService.OnScreenKeyboardVisible
+			})
+		end
+	end
+
+	function self.closePrompt()
+		module.closeOverlay(self.props.navigation)
+	end
+end
+
+function extended:checkFetchEditableCostumes()
+	if self.props.shouldPreloadEditableCostumes then
+		self.props.getEditableUserCostumes()
+	end
+end
+
+function extended:didMount()
+	self:checkFetchEditableCostumes()
+end
+
+function extended.willUpdate(p2, p3, p4)
+	if module4.isFetchingDoneOrFailed(p2.props.fetchingState, p3.fetchingState) then
+		p2.closePrompt()
+	end
+end
+
+function extended:renderWithProviders(props2)
+	local screenSize = self.props.screenSize
+
+	local udim = UDim2.new(0.5, 0, 0.5, 0)
+
+	if self.state.isKeyboardRepositioned then
+		udim = UDim2.new(0.5, 0, 0, (screenSize.Y - UserInputService.OnScreenKeyboardSize.Y) / 2)
+	end
+
+	local createElement = Roact.createElement
+	local textButton = focusable.TextButton
+	local v5 = {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		Text = "",
+		Selectable = false,
+		[Roact.Event.Activated] = self.closePrompt,
+		[Roact.Ref] = self.props.focusNavigationRef,
+		inputBindings = not fFlagAXMigrateManageOutfitPageInputBindingsToFocusNavigation and {
+			NavigateBack = RoactGamepad.Input.onBegin(Enum.KeyCode.ButtonB, self.closePrompt),
+			Confirm = RoactGamepad.Input.onBegin(Enum.KeyCode.ButtonA, function() end, {
+				key = "CommonUI.Controls.Action.Confirm"
+			})
+		} or nil
+	}
+
+	local v6 = {
+		KeyboardConnection = Roact.createElement(externalEventConnection, {
+			event = UserInputService:GetPropertyChangedSignal("OnScreenKeyboardVisible"),
+			callback = self.onScreenKeyboardVisibleChanged
+		}),
+		Alert = 0
+	}
+
+	local createElement2 = Roact.createElement
+	local v8 = {
+		title = props2.titleText,
+		bodyText = 0,
+		buttonStackInfo = 0,
+		middleContent = 0,
+		isMiddleContentFocusable = true,
+		position = 0,
+		screenSize = 0,
+		defaultChildRef = 0
+	}
+	local v9 = if not fFlagAXCharacterToAvatarStrings then props2.messageText else nil
+	v8.bodyText = v9
+
+	local v12 = {
+		props = { onActivated = self.closePrompt, text = props2.cancelButtonText },
+		isDefaultChild = true
+	}
+
+	local v14 = if fFlagAXCharacterToAvatarStrings then buttonType.PrimaryContextual else buttonType.PrimarySystem
+	v8.buttonStackInfo = {
+		buttons = {
+			v12,
+			{
+				buttonType = v14,
+				props = {
+					isDisabled = self.state.isNameInvalid,
+					isLoading = self.props.fetchingState == retrievalStatus.Fetching,
+					onActivated = self.renameOutfit,
+					text = props2.confirmButtonText
+				}
+			}
+		}
+	}
+
+	v8.middleContent = self.renderMiddleContent
+
+	v8.position = udim
+	v8.screenSize = self.props.screenSize
+	v8.defaultChildRef = self.props.defaultChildRef
+	v6.Alert = createElement2(interactiveAlert, v8)
+	return createElement(textButton, v5, v6)
+end
+
+function extended:render()
+	return withLocalization({
+		titleText = fFlagAXCharacterToAvatarStrings and "Feature.Avatar.Label.Title.AvatarName" or "Feature.Avatar.Heading.RenameCharacter",
+		messageText = "Feature.Avatar.Label.EnterNewCostumeName",
+		confirmButtonText = "Feature.Avatar.Action.Save",
+		cancelButtonText = "Feature.Avatar.Action.Cancel"
+	})(function(p2)
+		return self:renderWithProviders(p2)
+	end)
+end
+
+function extended:didUpdate(p2, p3)
+	self:checkFetchEditableCostumes()
+end
+
+local function mapStateToProps(p2, p3)
+	local v5 = module3.RenameOutfitKey .. p3.costumeId
+
+	return {
+		fetchingState = performFetch.GetStatus(p2, v5),
+		screenSize = p2.ScreenSize,
+		shouldPreloadEditableCostumes = module9(p2),
+		ownedItemIdsBySubtype = p2.AvatarExperience.AvatarEditor.Character.OwnedItemIdsBySubtype,
+		outfitInfos = p2.AvatarExperience.AvatarEditor.OutfitInfos
+	}
+end
+
+local function mapDispatchToProps(callback)
+	return {
+		renameOutfit = function(p2, p3, p4)
+			callback(module10(p2, p3, p4))
+		end,
+		getEditableUserCostumes = function()
+			return callback(module11())
+		end
+	}
+end
+
+local v5 = RoactRodux.connect(mapStateToProps, mapDispatchToProps)(extended)
+
+return (module7((module6((roactServices.connect({ avatarEditorAnalytics = module2 })(v5))))))

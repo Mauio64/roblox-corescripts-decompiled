@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/gmf"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/UIBlox/UIBlox"))

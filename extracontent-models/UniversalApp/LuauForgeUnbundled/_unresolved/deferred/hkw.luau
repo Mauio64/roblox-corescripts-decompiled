@@ -1,14 +1,21 @@
-local CorePackages = game:GetService("CorePackages")
+local default = require("@game/CorePackages/Workspace/Packages/_Workspace/CoreScriptsErrorBoundary/LoggingProtocol").default
 
-local React = require(CorePackages.Packages.React)
+local defineFastInt = game:DefineFastInt("AXPointsEventHundredthsPercent", 0)
 
-local module = require("@luauforge/deferred/hkx")
-
-local module2 = require("@luauforge/deferred/hky")
-
-local function AvatarSwitcherPageContainer()
-	local v5 = module()
-	return React.createElement(module2, v5)
+local function generateEventConfig(p2)
+	return {
+		eventName = "AvatarExperience" .. p2,
+		backends = { default.TelemetryBackends.Points },
+		throttlingPercentage = defineFastInt
+	}
 end
 
-return (require("@luauforge/deferred/gRz")(AvatarSwitcherPageContainer))
+return {
+	sendTelemetryEvent = function(p2, p3)
+		default:logRobloxTelemetryEvent({
+			eventName = "AvatarExperience" .. p2,
+			backends = { default.TelemetryBackends.Points },
+			throttlingPercentage = defineFastInt
+		}, nil, p3)
+	end
+}

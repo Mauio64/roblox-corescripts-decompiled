@@ -8,6 +8,7 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCor
 require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/SduiFocusNavigationTypes")
 require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/ClientBinding/SduiPoolStoreTypes")
 local module7 = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/SduiErrors")
+local module8 = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/ClientBinding/getSduiClientPageScope")
 
 return {
 	executeAction = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/executeAction"),
@@ -43,6 +44,7 @@ return {
 	recordTemplateUsage = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/Analytics/recordTemplateUsage"),
 	recordV1ComponentUsage = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/Analytics/recordV1ComponentUsage"),
 	recordV1RegisteredTemplates = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/Analytics/recordV1RegisteredTemplates"),
+	useCurrentSignalState = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/useCurrentSignalState"),
 	useUidRefString = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/useUidRefString"),
 	validateInterface = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/validateInterface"),
 	validateSduiComponentConfig = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/validateSduiComponentConfig"),
@@ -83,7 +85,7 @@ return {
 		return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/ClientBinding/getSduiPolicyStore")()
 	end,
 	getSduiComponentRegistry = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/getSduiComponentRegistry"),
-	getSduiClientPageScope = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/ClientBinding/getSduiClientPageScope"),
+	getSduiClientPageScope = module8,
 	usePageScopeRef = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/ClientBinding/usePageScopeRef"),
 	SduiCapabilities = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/ClientBinding/SduiCapabilities")
 }

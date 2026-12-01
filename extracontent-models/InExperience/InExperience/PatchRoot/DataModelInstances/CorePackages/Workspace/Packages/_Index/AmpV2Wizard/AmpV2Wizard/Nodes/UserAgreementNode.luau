@@ -23,6 +23,8 @@ local LinkBehavior = InlineRichText.Enums.LinkBehavior
 require(AmpV2Wizard.Types)
 local FullPageChrome = require(AmpV2Wizard.FullPageChrome)
 local OdpAnalytics = require(AmpV2Wizard.OdpAnalytics)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 local prepareRichTextCopy = InlineRichText.prepareRichTextCopy
 
 local function canonicalLegalUrl(value: string) -- 3 equivalent calls inferred from this helper
@@ -74,8 +76,16 @@ local function renderBullet(p, k: number)
 	local v = { Leading = renderBulletLeading(p), Copy = 0 }
 	local createElement2 = React.createElement
 
+	local createElement3 = React.createElement
+	local testId
+
+	if FFlagLuaAppAddTestIdsForArrow then
+		testId = `amp-v2-wizard-user-agreement-bullet-{k}-title`
+	end
+
 	local v2 = {
-		Title = React.createElement(Text, {
+		Title = createElement3(Text, {
+			testId = testId,
 			Text = p.title,
 			tag = "size-full-0 auto-y text-title-large text-wrap text-align-x-left content-emphasis",
 			LayoutOrder = 1
@@ -85,7 +95,15 @@ local function renderBullet(p, k: number)
 	local description
 
 	if not (p.description == nil or p.description == "") then
-		description = React.createElement(Text, {
+		local createElement4 = React.createElement
+		local testId2
+
+		if FFlagLuaAppAddTestIdsForArrow then
+			testId2 = `amp-v2-wizard-user-agreement-bullet-{k}-description`
+		end
+
+		description = createElement4(Text, {
+			testId = testId2,
 			Text = p.description,
 			tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-left content-default",
 			LayoutOrder = 2
@@ -190,6 +208,7 @@ local function UserAgreementNode(props)
 
 	local v6 = {
 		Title = React.createElement(Text, {
+			testId = FFlagLuaAppAddTestIdsForArrow and "amp-v2-wizard-user-agreement-title" or nil,
 			Text = props2.title,
 			tag = "size-full-0 auto-y text-heading-medium text-wrap text-align-x-left content-emphasis",
 			LayoutOrder = 1
@@ -200,6 +219,7 @@ local function UserAgreementNode(props)
 
 	if not (props2.description == nil or props2.description == "") then
 		description = React.createElement(Text, {
+			testId = FFlagLuaAppAddTestIdsForArrow and "amp-v2-wizard-user-agreement-description" or nil,
 			Text = props2.description,
 			tag = "size-full-0 auto-y text-body-large text-wrap text-align-x-left content-default",
 			LayoutOrder = 2

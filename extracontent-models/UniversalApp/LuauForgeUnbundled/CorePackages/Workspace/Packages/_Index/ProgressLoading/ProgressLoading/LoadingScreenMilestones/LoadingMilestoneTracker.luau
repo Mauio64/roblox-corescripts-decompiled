@@ -1,3 +1,5 @@
+local fFlagTTIEventStreamPlaySessionContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ProgressLoading/SharedFlags").FFlagTTIEventStreamPlaySessionContext
+
 require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/LoadingScreenMilestones/Types")
 local Constants = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/LoadingScreenMilestones/Constants")
 local tryMilestoneOperation = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/LoadingScreenMilestones/tryMilestoneOperation")
@@ -71,7 +73,7 @@ return {
 			p2.trackMilestone(Constants.EVENT_NAME, p3, p4 and { id = p4 } or nil)
 		end)
 	end,
-	completeMilestoneTracker = function(p2, p3, p4, p5)
+	completeMilestoneTracker = function(p2, p3, p4, p5, p6)
 		local v5 = nil
 		local v6 = nil
 		return tryMilestoneOperation(function()
@@ -82,7 +84,14 @@ return {
 				p2.updateMetadata(Constants.EVENT_NAME, { dismissSource = p4 })
 			end
 
-			p2.trackEnd(Constants.EVENT_NAME, { samplingRateOverride = FIntLoadingScreenMilestonesSampleRate })
+			local v9 = { samplingRateOverride = FIntLoadingScreenMilestonesSampleRate }
+
+			if fFlagTTIEventStreamPlaySessionContext and p6 then
+				v9.playSessionId = p6.playSessionId
+				v9.universeId = p6.universeId
+			end
+
+			p2.trackEnd(Constants.EVENT_NAME, v9)
 		end), v5, v6
 	end,
 	discardMilestoneTracker = function(p2)

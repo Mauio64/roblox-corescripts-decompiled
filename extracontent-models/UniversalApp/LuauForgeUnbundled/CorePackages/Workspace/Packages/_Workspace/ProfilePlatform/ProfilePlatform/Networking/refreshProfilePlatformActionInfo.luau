@@ -8,7 +8,7 @@ local FFlagProfilePlatformAddCurrentlyPlaying = require("@game/CorePackages/Work
 local FFlagProfilePlatformRefreshActionsRespectPolicies = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformRefreshActionsRespectPolicies")
 local FFlagProfilePlatformGracefulVisibility = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformGracefulVisibility")
 
-function LUAUFORGE_MODULE_GLOBALS_fft_GetProfilePlatform(p2, p3)
+function LUAUFORGE_MODULE_GLOBALS_foZ_GetProfilePlatform(p2, p3)
 	local v5 = (not FFlagProfilePlatformRefreshActionsRespectPolicies or p3 == nil)
 		and { component = Enums.Components.Actions, isActionsV2Supported = true }
 		or p3
@@ -34,4 +34,4 @@ function LUAUFORGE_MODULE_GLOBALS_fft_GetProfilePlatform(p2, p3)
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_fft_GetProfilePlatform
+return LUAUFORGE_MODULE_GLOBALS_foZ_GetProfilePlatform

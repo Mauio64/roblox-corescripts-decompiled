@@ -3,7 +3,6 @@ local parent = Foundation.Parent
 
 local React = require(parent.React)
 
-local Flags = require(Foundation.Utility.Flags)
 local StatusIndicator = require(Foundation.Components.StatusIndicator)
 local StatusIndicatorSize = require(Foundation.Enums.StatusIndicatorSize)
 local StatusIndicatorVariant = require(Foundation.Enums.StatusIndicatorVariant)
@@ -30,20 +29,12 @@ local function TileIconIndicator(props)
 		size = StatusIndicatorSize.Small
 	end
 
-	local v3
-
-	if v2 and not Flags.FoundationStatusIndicatorDesignUpdate then
-		v3 = StatusIndicatorSize.Medium
-	else
-		v3 = size
-	end
-
-	local statusIndicatorSize = getStatusIndicatorSize(v, v3, v2)
+	local statusIndicatorSize = getStatusIndicatorSize(v, size, v2)
 	local mask = indicator.mask or v.Color.Surface.Surface_0
 	local formatted = `{props.testId}--status-indicator`
 
 	local createElement = React.createElement
-	local v4 = {
+	local v3 = {
 		tag = "auto-x",
 		Size = UDim2.fromOffset(0, statusIndicatorSize),
 		AnchorPoint = Vector2.new(1, 0.5),
@@ -70,7 +61,7 @@ local function TileIconIndicator(props)
 		})
 	end
 
-	return createElement(View, v4, { Indicator = indicator2 })
+	return createElement(View, v3, { Indicator = indicator2 })
 end
 
 return React.memo(TileIconIndicator)

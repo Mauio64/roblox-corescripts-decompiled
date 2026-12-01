@@ -1,8 +1,8 @@
-return {
-	Invalid = 0,
-	CurrentEmail = 1,
-	BillingEmail = 2,
-	HistoricalEmail = 3,
-	Phone = 4,
-	BackupCode = 10
-}
+local ActionCreator = require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")
+local module2 = require("@luauforge/bundled/dGN")
+
+return ActionCreator("SetFriendRequestsCount", function(p2)
+	module2.isNonNegativeNumber(p2, "SetFriendRequestsCount: count")
+
+	return { count = p2 }
+end)

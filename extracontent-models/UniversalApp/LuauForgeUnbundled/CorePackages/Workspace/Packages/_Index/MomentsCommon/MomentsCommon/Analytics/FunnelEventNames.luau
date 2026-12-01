@@ -141,7 +141,11 @@ v14[draftRecovery] = {
 return {
 	FunnelTypes = v5,
 	FunnelSteps = v14,
-	CreationIntentSource = { Captures = "Captures", TopBar = "TopBar" },
+	CreationIntentSource = {
+		Captures = "Captures",
+		CapturesCarousel = "CapturesCarousel",
+		TopBar = "TopBar"
+	},
 	AppNavigationSteps = v6,
 	CreationFlowSteps = v7,
 	MusicEnhancementSteps = v8,

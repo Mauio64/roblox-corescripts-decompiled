@@ -20,6 +20,8 @@ local CursorKind = UIBlox.App.SelectionImage.CursorKind
 local Images = UIBlox.App.ImageSet.Images
 local ImageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
 
+local FFlagPublishAssetPromptHandleInvalidUtf8 = require(script.Parent.Parent.Flags.FFlagPublishAssetPromptHandleInvalidUtf8)
+
 local component_assetscircle_17_stroke_1 = Images["component_assets/circle_17_stroke_1"]
 local rect = Rect.new(8, 8, 8, 8)
 
@@ -46,7 +48,7 @@ end
 
 function extended:init()
 	self:setState({
-		lastValidDescription = "",
+		lastValidDescription = FFlagPublishAssetPromptHandleInvalidUtf8 and self.props.defaultDescription or "",
 		assetDescription = self.props.defaultDescription or "",
 		descriptionLength = 0,
 		scrollingFrameHeight = 100,
@@ -98,25 +100,30 @@ end
 function extended:onTextChanged(p, p2, p3)
 	local assetDescription = p.Text
 
-	local v = self.state.lastValidDescription
+	local v = FFlagPublishAssetPromptHandleInvalidUtf8 and utf8.len(assetDescription) == nil
 
-	if getStringLength(assetDescription) > 1000 then -- inferred equivalent call
-		p.Text = v
-		assetDescription = v
+	local v2 = self.state.lastValidDescription
+
+	if v then
+		p.Text = v2
+		assetDescription = v2
+	elseif getStringLength(assetDescription) > 1000 then -- inferred equivalent call
+		p.Text = v2
+		assetDescription = v2
 	else
-		v = p.Text
+		v2 = p.Text
 	end
 
 	local stringLength = getStringLength(assetDescription) -- inferred equivalent call
-	local v2 = p3.RelativeSize * p2.Font.BaseSize
+	local v3 = p3.RelativeSize * p2.Font.BaseSize
 	local vector2 = Vector2.new(self.state.textBoxWidth, 10000)
 	self:setState({
-		lastValidDescription = v,
+		lastValidDescription = v2,
 		assetDescription = assetDescription,
 		descriptionLength = stringLength,
 		canvasHeight = math.max(
 			100,
-			GetTextSize(assetDescription, v2, p2.Tokens.Typography.BodySmall.Font, vector2, {
+			GetTextSize(assetDescription, v3, p2.Tokens.Typography.BodySmall.Font, vector2, {
 				addTemporaryPadding = false
 			}).Y
 		)

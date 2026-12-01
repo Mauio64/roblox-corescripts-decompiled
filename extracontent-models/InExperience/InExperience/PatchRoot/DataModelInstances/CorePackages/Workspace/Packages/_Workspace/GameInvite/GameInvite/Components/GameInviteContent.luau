@@ -35,6 +35,8 @@ local Loggers = require(parent.Loggers)
 local v = Loggers.Logger:new(script.Name)
 local GetRewardMetadata = require(GameInvite.Requests.GetRewardMetadata)
 local FFlagGameInviteInExpUserListRenderer = require(GameInvite.Flags.FFlagGameInviteInExpUserListRenderer)
+local NotificationsCommon2 = require(parent.NotificationsCommon)
+local isGameInviteJoinForPioneerEnabled = NotificationsCommon2.isGameInviteJoinForPioneerEnabled
 
 local SidePadding = GameInviteConstants.Layout.SidePadding
 local TitleHeight = GameInviteConstants.Layout.TitleHeight
@@ -163,7 +165,10 @@ local function fn(p)
 	v10.RewardsBanner = rewardsBanner
 	local friendsList
 
-	if FFlagGameInviteInExpUserListRenderer and gameDetailsData.trigger == GameInviteConstants.Triggers.GameMenu then
+	if
+		(FFlagGameInviteInExpUserListRenderer or isGameInviteJoinForPioneerEnabled())
+		and gameDetailsData.trigger == GameInviteConstants.Triggers.GameMenu
+	then
 		friendsList = React.createElement(GameInviteFriendsListContainer, {
 			layoutOrder = 3,
 			size = UDim2.new(1, 0, 1, -v6)

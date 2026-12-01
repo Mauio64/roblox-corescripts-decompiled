@@ -2,6 +2,7 @@ local CoreGui = game:GetService("CoreGui")
 
 local UIBlox = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/UIBlox")
 local Roact = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/Roact")
+local fFlagKeepSideSheetOpenBesideMenu = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/SharedFlags").FFlagKeepSideSheetOpenBesideMenu
 
 local withHoverTooltip = UIBlox.App.Dialog.TooltipV2.withHoverTooltip
 local tooltipOrientation = UIBlox.App.Dialog.Enum.TooltipOrientation
@@ -9,12 +10,16 @@ local images = UIBlox.App.ImageSet.Images
 local interactable = UIBlox.Core.Control.Interactable
 local imageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
 local iconsactionsinfo = images["icons/actions/info"]
-function LUAUFORGE_MODULE_GLOBALS_baQ_InfoIconWithTooltip(data)
+function LUAUFORGE_MODULE_GLOBALS_bei_InfoIconWithTooltip(data)
 	local udim = UDim2.new(0, 18, 0, 18)
+
+	local v5 = not fFlagKeepSideSheetOpenBesideMenu and 10
+		or require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/InExperienceSideSheetStore/Constants").PurchasePromptTooltipDisplayOrder
+
 	return withHoverTooltip({ bodyText = data.text }, {
 		preferredOrientation = tooltipOrientation.Bottom,
 		guiTarget = CoreGui,
-		DisplayOrder = 10,
+		DisplayOrder = v5,
 		delayTime = 0.2,
 		triggerPointName = "BonusBannerInfoIcon"
 	}, function(p2, onStateChanged)
@@ -46,4 +51,4 @@ function LUAUFORGE_MODULE_GLOBALS_baQ_InfoIconWithTooltip(data)
 	end)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_baQ_InfoIconWithTooltip
+return LUAUFORGE_MODULE_GLOBALS_bei_InfoIconWithTooltip

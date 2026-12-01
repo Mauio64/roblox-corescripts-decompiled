@@ -35,6 +35,7 @@ local fFlagUnifiedPurchaseAddSkeleton = require("@game/CorePackages/Workspace/Pa
 local fFlagEnableUnifiedPurchaseFlowForDevSubs = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/SharedFlags").FFlagEnableUnifiedPurchaseFlowForDevSubs
 
 local fFlagOffersOnlyAffordableLock = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/SharedFlags").FFlagOffersOnlyAffordableLock
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
 require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/ProductPurchase/v4/cartPricingResponseLineItem")
 
@@ -219,7 +220,8 @@ local function UnifiedProductPurchaseModalV2(props)
 		size = dialogSize.Medium,
 		onClose = props.buttons.cancelActivated,
 		ref = v8,
-		disablePortal = false
+		disablePortal = false,
+		testId = fFlagLuaAppAddTestIdsForArrow and "--iap-product-purchase" or nil
 	}
 
 	local v23 = {

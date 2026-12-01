@@ -24,7 +24,7 @@ local function voiceMutePlayer(p2, object)
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_eVw_muteUser(p2, p3, object): boolean
+function LUAUFORGE_MODULE_GLOBALS_fcg_muteUser(p2, p3, object): boolean
 	if not (p2 and p3 and p2 ~= p3.UserId) then
 		return false
 	end
@@ -70,7 +70,7 @@ function LUAUFORGE_MODULE_GLOBALS_eVw_muteUser(p2, p3, object): boolean
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_eVw_isUserMuted(p2)
+function LUAUFORGE_MODULE_GLOBALS_fcg_isUserMuted(p2)
 	if not p2 then
 		return false
 	end
@@ -93,6 +93,6 @@ function LUAUFORGE_MODULE_GLOBALS_eVw_isUserMuted(p2)
 end
 
 return {
-	isUserMuted = LUAUFORGE_MODULE_GLOBALS_eVw_isUserMuted,
-	muteUser = LUAUFORGE_MODULE_GLOBALS_eVw_muteUser
+	isUserMuted = LUAUFORGE_MODULE_GLOBALS_fcg_isUserMuted,
+	muteUser = LUAUFORGE_MODULE_GLOBALS_fcg_muteUser
 }

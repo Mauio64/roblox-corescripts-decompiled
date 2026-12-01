@@ -11,9 +11,20 @@ local FFlagBuildAgentAdCampaignCard = require(BuildExperience.Flags.FFlagBuildAg
 local FFlagBuildExperienceToolDisplaySummary = require(BuildExperience.Flags.FFlagBuildExperienceToolDisplaySummary)
 local toolDisplaySummary = require(script.Parent.toolDisplaySummary)
 local getToolDisplaySummary = toolDisplaySummary.getToolDisplaySummary
+local FFlagBuildExperienceStepList = require(BuildExperience.Flags.FFlagBuildExperienceStepList)
+local stepSentences
+
+if FFlagBuildExperienceStepList then
+	stepSentences = require(script.Parent.stepSentences)
+else
+	stepSentences = nil
+end
+
 local FFlagBuildExperienceThoughtStatus = CreatorAgentChat.FFlagBuildExperienceThoughtStatus
 local thoughtHeading = require(script.Parent.thoughtHeading)
 local getThoughtHeading = thoughtHeading.getThoughtHeading
+local thoughtHeading2 = require(script.Parent.thoughtHeading)
+local splitThought = thoughtHeading2.splitThought
 
 local PublishToolUtils = CreatorAgentChat.PublishToolUtils
 local adCampaignEligibilityTool
@@ -167,8 +178,23 @@ local function makeAgentMessageSegment(p: string, text: string, isError: boolean
 	}
 end
 
+local function hasHeadedThought(items): boolean
+	for _, item in items do
+		if item.kind == "thought" and splitThought(item.text).title ~= nil then
+			return true
+		end
+	end
+
+	return false
+end
+
 local function makeCompletedActivitySummary(turnActivityItems, segmentKey: string)
-	if #turnActivityItems == 0 or FFlagBuildExperienceThoughtStatus and countToolCalls(turnActivityItems) == 0 then
+	if
+		#turnActivityItems == 0
+		or FFlagBuildExperienceThoughtStatus
+		and countToolCalls(turnActivityItems) == 0
+		and not (FFlagBuildExperienceStepList and hasHeadedThought(turnActivityItems))
+	then
 		return nil
 	end
 
@@ -195,34 +221,62 @@ local function getLatestThoughtHeading(turnActivityItems)
 	return nil
 end
 
-local function makeActiveActivitySummary(activityItems, isLoading: boolean, p: string, p2: string?, isWaitingForLocalTool: boolean?, label: string?)
+local function getRunningThoughtHeading(turnActivityItems)
+	for i = #turnActivityItems, 1, -1 do
+		local item = turnActivityItems[i]
+
+		if item.kind == "tool_call" then
+			if not stepSentences.isActiveCall(item) then
+				return nil
+			end
+		elseif item.kind == "thought" then
+			local title = splitThought(item.text).title
+
+			if title ~= nil then
+				return title
+			end
+		end
+	end
+
+	return nil
+end
+
+local function makeActiveActivitySummary(activityItems, isLoading: boolean, p: string, p2: string?, isWaitingForLocalTool: boolean?, label: string?, summaryToolActivity2)
 	if #activityItems == 0 and not isLoading then
 		return nil
 	end
 
-	local summaryToolActivity
-
 	if p2 == nil then
-		summaryToolActivity = getSummaryToolActivity(activityItems, "active")
+		local summaryToolActivity = getSummaryToolActivity(activityItems, "active")
+
+		if FFlagBuildExperienceStepList and summaryToolActivity == nil then
+			if isWaitingForLocalTool ~= true then
+				summaryToolActivity2 = nil
+			end
+		else
+			summaryToolActivity2 = summaryToolActivity
+		end
+	else
+		summaryToolActivity2 = nil
 	end
 
 	local v2 = FFlagBuildExperienceToolDisplaySummary
 
 	if v2 then
-		if summaryToolActivity == nil or summaryToolActivity.kind ~= "tool_call" then
+		if summaryToolActivity2 == nil or summaryToolActivity2.kind ~= "tool_call" then
 			v2 = false
 		else
-			v2 = summaryToolActivity.displaySummary ~= nil
+			v2 = summaryToolActivity2.displaySummary ~= nil
 		end
 	end
 
 	if FFlagBuildExperienceThoughtStatus and p2 == nil and label ~= nil and not v2 then
-		summaryToolActivity = nil
+		summaryToolActivity2 = nil
 	else
 		label = p2
 	end
 
-	if label == nil and summaryToolActivity == nil then
+	if label == nil and summaryToolActivity2 == nil then
 		label = LocalizationStrings.CHAT_ASSISTANT_LOADING
 	end
 
@@ -231,7 +285,7 @@ local function makeActiveActivitySummary(activityItems, isLoading: boolean, p: s
 		key = p,
 		summaryKind = "active",
 		label = label,
-		summaryToolActivity = summaryToolActivity,
+		summaryToolActivity = summaryToolActivity2,
 		activityItems = activityItems,
 		isLoading = isLoading,
 		isWaitingForLocalTool = isWaitingForLocalTool
@@ -509,57 +563,75 @@ local function projectWorkSegments(data, turnKey: string, p, flag: boolean)
 	local turnActivityItems = {}
 	local v2 = nil
 	local v3 = false
+
+	local v4 = nil
 	local answeredPromptsByToolCallId = getAnsweredPromptsByToolCallId(data)
 	local completedPlansByToolCallId = getCompletedPlansByToolCallId(data)
 
+	local v5 = nil
+
 	local function flushActivity(flag2: boolean, p2: number?)
-		local segmentKey = makeSegmentKey(turnKey, flag2 and "activity-trailing" or "activity", p2 or #result + 1)
-		local v4
+		local v6
+
+		if FFlagBuildExperienceStepList then
+			v6 = v5
+		end
+
+		local segmentKey = makeSegmentKey(
+			turnKey,
+			v6 == nil and flag2 and "activity-trailing" or "activity",
+			v6 or p2 or #result + 1
+		)
+		local v7
 
 		if flag and flag2 then
 			local activityItems = turnActivityItems
 
-			local v5 = v2
+			local v8 = v2
 			local isWaitingForLocalTool = v3
-			local v6
+			local v9
 
-			if FFlagBuildExperienceThoughtStatus then
-				v6 = getLatestThoughtHeading(turnActivityItems)
+			if FFlagBuildExperienceStepList then
+				v9 = getRunningThoughtHeading(turnActivityItems)
+			elseif FFlagBuildExperienceThoughtStatus then
+				v9 = getLatestThoughtHeading(turnActivityItems)
 			end
 
-			v4 = makeActiveActivitySummary(activityItems, true, segmentKey, v5, isWaitingForLocalTool, v6)
+			v7 = makeActiveActivitySummary(activityItems, true, segmentKey, v8, isWaitingForLocalTool, v9, v4)
 		else
-			v4 = makeCompletedActivitySummary(turnActivityItems, segmentKey)
+			v7 = makeCompletedActivitySummary(turnActivityItems, segmentKey)
 		end
 
-		if v4 ~= nil then
-			table.insert(result, v4)
+		if v7 ~= nil then
+			table.insert(result, v7)
 		end
 
 		turnActivityItems = {}
+		v5 = nil
 		v2 = nil
 		v3 = false
+		v4 = nil
 	end
 
-	local v4 = contentBlocksToText(data.pendingAgentMessageContent)
-	local v5 = false
+	local v6 = contentBlocksToText(data.pendingAgentMessageContent)
+	local v7 = false
 	local function emitPendingAgentMessage()
-		v5 = true
+		v7 = true
 
-		if v4 == "" then
+		if v6 == "" then
 			return
 		end
 
 		flushActivity(false, data.pendingAgentMessageSequenceIndex)
-		local v6
+		local v8
 
 		if data.pendingAgentMessageSequenceIndex == nil then
-			v6 = makeSegmentKey(turnKey, "pending-agent-message")
+			v8 = makeSegmentKey(turnKey, "pending-agent-message")
 		else
-			v6 = makeSegmentKey(turnKey, "agent-message", data.pendingAgentMessageSequenceIndex)
+			v8 = makeSegmentKey(turnKey, "agent-message", data.pendingAgentMessageSequenceIndex)
 		end
 
-		local agentMessageSegment = makeAgentMessageSegment(v6, v4) -- inferred equivalent call
+		local agentMessageSegment = makeAgentMessageSegment(v8, v6) -- inferred equivalent call
 
 		if agentMessageSegment ~= nil then
 			table.insert(result, agentMessageSegment)
@@ -573,7 +645,7 @@ local function projectWorkSegments(data, turnKey: string, p, flag: boolean)
 
 		if
 			FFlagBuildExperienceThoughtStatus
-			and not v5
+			and not v7
 			and pendingAgentMessageSequenceIndex ~= nil
 			and pendingAgentMessageSequenceIndex < sortedActivitySlotIndex
 		then
@@ -598,9 +670,10 @@ local function projectWorkSegments(data, turnKey: string, p, flag: boolean)
 
 			if turnActivityItem ~= nil then
 				table.insert(turnActivityItems, turnActivityItem)
+				v5 = v5 or sortedActivitySlotIndex
 			end
 		elseif activitySlot.kind == "tool_call" then
-			local v6 = projectLocalToolSegments(
+			local v8 = projectLocalToolSegments(
 				data,
 				turnKey,
 				activitySlot.toolCallId,
@@ -609,13 +682,13 @@ local function projectWorkSegments(data, turnKey: string, p, flag: boolean)
 				p
 			)
 
-			if #v6 > 0 then
+			if #v8 > 0 then
 				flushActivity(false, sortedActivitySlotIndex)
 
-				for _, v7 in v6 do
-					table.insert(result, v7)
+				for _, v9 in v8 do
+					table.insert(result, v9)
 
-					if v7.isActive then
+					if v9.isActive then
 						v3 = true
 					end
 				end
@@ -623,7 +696,9 @@ local function projectWorkSegments(data, turnKey: string, p, flag: boolean)
 				if flag then
 					local turnActivityItem = makeTurnActivityItem(data, activitySlot)
 
-					if turnActivityItem ~= nil then
+					if FFlagBuildExperienceStepList then
+						v4 = turnActivityItem
+					elseif turnActivityItem ~= nil then
 						table.insert(turnActivityItems, turnActivityItem)
 					end
 
@@ -634,12 +709,13 @@ local function projectWorkSegments(data, turnKey: string, p, flag: boolean)
 
 				if turnActivityItem ~= nil then
 					table.insert(turnActivityItems, turnActivityItem)
+					v5 = v5 or sortedActivitySlotIndex
 				end
 			end
 		end
 	end
 
-	if not (FFlagBuildExperienceThoughtStatus and v5) then
+	if not (FFlagBuildExperienceThoughtStatus and v7) then
 		emitPendingAgentMessage()
 	end
 

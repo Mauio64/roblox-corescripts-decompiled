@@ -40,6 +40,9 @@ else
 	PresetChatEmojiTabExposureLogger = nil
 end
 
+local FFlagExpChatOpenChatWindowHasChatAccessExposure = require(ExpChat.Flags.FFlagExpChatOpenChatWindowHasChatAccessExposure)
+local OpenChatWindowHasChatAccessExposureLogger = require(script.Parent.OpenChatWindowHasChatAccessExposureLogger)
+
 local getFFlagExpChatTelemetryEventTrigger = require(ExpChat.Flags.getFFlagExpChatTelemetryEventTrigger)
 
 local function computePresetBitmap(allTextChannels)
@@ -120,6 +123,7 @@ function extended.render(p)
 		friendsChatEventReceiver = Roact.createElement(FriendsChatEventReceiverConnector),
 		shortcutNavReceiver = Roact.createElement(ShortcutNavReceiver),
 		presetChatEmojiTabExposureLogger = 0,
+		openChatWindowHasChatAccessExposureLogger = 0,
 		container = 0
 	}
 	local presetChatEmojiTabExposureLogger
@@ -129,6 +133,13 @@ function extended.render(p)
 	end
 
 	children.presetChatEmojiTabExposureLogger = presetChatEmojiTabExposureLogger
+	local openChatWindowHasChatAccessExposureLogger
+
+	if FFlagExpChatOpenChatWindowHasChatAccessExposure then
+		openChatWindowHasChatAccessExposureLogger = Roact.createElement(OpenChatWindowHasChatAccessExposureLogger)
+	end
+
+	children.openChatWindowHasChatAccessExposureLogger = openChatWindowHasChatAccessExposureLogger
 
 	children.container = Roact.createElement(AppContainer, {
 		isChatInputBarVisible = p.props.isChatInputBarVisible,

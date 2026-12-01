@@ -11,7 +11,7 @@ local shouldUseDeviceSafeInsets = Display.shouldUseDeviceSafeInsets
 local SharedFlags = require(parent.SharedFlags)
 local FFlagFixOverlayTopInsetForDeviceSafeInsets = SharedFlags.FFlagFixOverlayTopInsetForDeviceSafeInsets
 
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local useScaledValue = Foundation.Hooks.useScaledValue
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 
@@ -83,7 +83,7 @@ local function SnackbarWrapper(props)
 	end
 
 	v7.onClose = onClose
-	return createElement("Frame", v6, { createElement2(Snackbar, v7) })
+	return createElement("Frame", v6, { createElement2(Snackbar_DEPRECATED, v7) })
 end
 
 return React.memo(SnackbarWrapper)

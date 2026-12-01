@@ -1,7 +1,6 @@
 local MomentsCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/MomentsCommon")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/React")
 local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SignalsReact")
-local fFlagMomentsReactFeatureGate = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsReactFeatureGate
 
 local MomentContext = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/MomentContext")
 local ReactionEffectsContext = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/Reactions/ReactionEffectsContext")
@@ -49,11 +48,10 @@ local function useReactionCommit()
 
 	local v8 = useFeedOptional()
 
-	local v9 = not fFlagMomentsReactFeatureGate
-		or SignalsReact.useSignalState(getMomentsCapabilities(false).getCanReactToMoments)
+	local v9 = SignalsReact.useSignalState(getMomentsCapabilities(false).getCanReactToMoments)
 
 	return React.useCallback(function(p2, p3, p4)
-		if fFlagMomentsReactFeatureGate and not v9 then
+		if not v9 then
 			return
 		end
 

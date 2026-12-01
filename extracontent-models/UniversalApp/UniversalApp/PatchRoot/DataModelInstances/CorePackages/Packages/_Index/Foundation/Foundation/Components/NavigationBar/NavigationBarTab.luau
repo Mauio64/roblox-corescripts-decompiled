@@ -76,11 +76,17 @@ local function NavigationBarTab(props, ref)
 
 	local createElement2 = React.createElement
 	local v3 = {
-		tag = "col align-x-center gap-xxsmall size-full-0 auto-y",
-		padding = {
+		tag = {
+			["col align-x-center"] = true,
+			["gap-xxsmall size-full-0 auto-y"] = not props.isCapsule,
+			["align-y-center"] = props.isCapsule,
+			["gap-xsmall size-full-1400"] = props.isCapsule and props.hasLabel,
+			["size-full-1200"] = props.isCapsule and not props.hasLabel
+		},
+		padding = not props.isCapsule and {
 			top = UDim.new(0, v.Padding.XXSmall + v.Padding.Small),
 			bottom = UDim.new(0, v.Padding.XXSmall + v.Padding.Small)
-		},
+		} or nil,
 		testId = `{props.testId}--content`
 	}
 
@@ -95,43 +101,87 @@ local function NavigationBarTab(props, ref)
 			v4 = {
 				variant = StatusIndicatorVariant.Emphasis,
 				size = StatusIndicatorSize.Small,
-				mask = v.Color.Common.NavigationBar,
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(1, -v.Size.Size_50, 0, v.Size.Size_50),
+				mask = 0,
+				AnchorPoint = 0,
+				Position = 0,
 				ZIndex = 2,
-				testId = `{props.testId}--status`
+				testId = 0
 			}
+			local mask
+
+			if not props.isCapsule then
+				mask = v.Color.Common.NavigationBar
+			end
+
+			v4.mask = mask
+			v4.AnchorPoint = Vector2.new(0.5, 0.5)
+			local position
+
+			if props.isCapsule then
+				position = UDim2.fromScale(1, 0)
+			else
+				position = UDim2.new(1, -v.Size.Size_50, 0, v.Size.Size_50)
+			end
+
+			v4.Position = position
+
+			v4.testId = `{props.testId}--status`
 		else
 			v4 = {
 				value = item.indicator.value,
 				max = item.indicator.max or 99,
 				variant = StatusIndicatorVariant.Emphasis,
 				size = StatusIndicatorSize.Small,
-				mask = v.Color.Common.NavigationBar,
-				AnchorPoint = Vector2.new(0, 0.5),
-				Position = UDim2.new(1, -v.Size.Size_150, 0, v.Size.Size_50),
+				mask = 0,
+				AnchorPoint = 0,
+				Position = 0,
 				ZIndex = 2,
-				testId = `{props.testId}--status`
+				testId = 0
 			}
+			local mask
+
+			if not props.isCapsule then
+				mask = v.Color.Common.NavigationBar
+			end
+
+			v4.mask = mask
+			v4.AnchorPoint = Vector2.new(0, 0.5)
+			local position
+
+			if props.isCapsule then
+				position = UDim2.new(1, -v.Size.Size_100, 0, 0)
+			else
+				position = UDim2.new(1, -v.Size.Size_150, 0, v.Size.Size_50)
+			end
+
+			v4.Position = position
+
+			v4.testId = `{props.testId}--status`
 		end
 
 		status = createElement4(StatusIndicator, v4)
 	end
 
-	return createElement(View, v2, {
-		Content = createElement2(View, v3, {
-			Media = createElement3(View, { LayoutOrder = 1, tag = "size-600" }, {
-				Icon = icon,
-				Status = status
-			}),
-			Label = React.createElement(Text, {
-				LayoutOrder = 2,
-				Text = item.text,
-				tag = "size-full-0 auto-y text-caption-small text-align-x-center text-truncate-end content-emphasis",
-				testId = `{props.testId}--label`
-			})
+	local v4 = {
+		Media = createElement3(View, { LayoutOrder = 1, tag = "size-600" }, {
+			Icon = icon,
+			Status = status
+		}),
+		Label = 0
+	}
+	local label
+
+	if props.hasLabel then
+		label = React.createElement(Text, {
+			LayoutOrder = 2,
+			Text = item.text,
+			tag = "size-full-0 auto-y text-caption-small text-align-x-center text-truncate-end content-emphasis",
+			testId = `{props.testId}--label`
 		})
-	})
+	end
+
+	v4.Label = label
+	return createElement(View, v2, { Content = createElement2(View, v3, v4) })
 end
 
 return React.memo(React.forwardRef(NavigationBarTab))

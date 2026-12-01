@@ -32,9 +32,14 @@ local ExpChatPerfTracker = ChatUIPrimitives.Telemetry.ExpChatPerfTracker
 local ChatUIPrimitives2 = require(parent.ChatUIPrimitives)
 local FFlagExpChatPerfTrackerTabName = ChatUIPrimitives2.Flags.FFlagExpChatPerfTrackerTabName
 local FFlagGlobalTextChatAddPlaySessionField = require(ExpChat.Flags.FFlagGlobalTextChatAddPlaySessionField)
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagExpChatStickyTabs = SharedFlags3.FFlagExpChatStickyTabs
+local FFlagExpChatStickyTabsLogExposure = require(ExpChat.Flags.FFlagExpChatStickyTabsLogExposure)
 local GetChatLayoutStore = require(ExpChat.Stores.GetChatLayoutStore)
+local FFlagExpChatMemoizeChannelBar = require(ExpChat.Flags.FFlagExpChatMemoizeChannelBar)
 
 local ChannelTab = require(script.Parent.Parent.ChannelTab)
+local logStickyTabsExposure = require(ExpChat.StickyTabs.logStickyTabsExposure)
 
 local joined = Cryo.List.join(
 	Analytics.DefaultStandardizedFields,
@@ -125,6 +130,13 @@ local function ChannelBar(props)
 	local v7 = (v5 - (dropdownMenu and Config.ChannelTabsSettings.DropdownIconContainerWidth or 0)) / v6
 
 	local v8 = (count - v6) * 40
+	local v9
+
+	if FFlagExpChatMemoizeChannelBar then
+		v9 = React.useCallback(function(p)
+			return setTransparency(p, props.transparencyValue)
+		end, { props.transparencyValue })
+	end
 
 	React.useEffect(function()
 		if not FFlagExpChatTabShortcutNav then
@@ -158,7 +170,7 @@ local function ChannelBar(props)
 			return
 		end
 
-		local v9 = false
+		local v10 = false
 
 		local effect = createEffect(function(p)
 			local tabNavFocusRequestTime = focusNavigationStore.getTabNavFocusRequestTime(p)
@@ -168,29 +180,29 @@ local function ChannelBar(props)
 				return
 			end
 
-			local v10
+			local v11
 
 			if tabNavFocusTabName then
-				v10 = props.allChannelTabs[tabNavFocusTabName]
+				v11 = props.allChannelTabs[tabNavFocusTabName]
 			end
 
-			if v10 == nil then
+			if v11 == nil then
 				focusNavigationStore.clearTabNavFocusRequest()
 				return
 			end
 
-			local v11
+			local v12
 
 			if FFlagExpChatUseChannelTabsStore then
-				v11 = v10.tabIndex
+				v12 = v11.tabIndex
 			else
-				v11 = v10.TabIndex
+				v12 = v11.TabIndex
 			end
 
-			setState2(v6 < v11)
+			setState2(v6 < v12)
 
 			local function superseded() -- 2 equivalent calls inferred from this helper
-				return v9 or focusNavigationStore.getTabNavFocusRequestTime(false) ~= tabNavFocusRequestTime
+				return v10 or focusNavigationStore.getTabNavFocusRequestTime(false) ~= tabNavFocusRequestTime
 			end
 
 			task.spawn(function()
@@ -221,13 +233,13 @@ local function ChannelBar(props)
 					end
 				end
 
-				if not v9 and focusNavigationStore.getTabNavFocusRequestTime(false) == tabNavFocusRequestTime then
+				if not v10 and focusNavigationStore.getTabNavFocusRequestTime(false) == tabNavFocusRequestTime then
 					focusNavigationStore.clearTabNavFocusRequest()
 				end
 			end)
 		end)
 		return function()
-			v9 = true
+			v10 = true
 			effect()
 		end
 	end, { v6, props.allChannelTabs })
@@ -242,10 +254,10 @@ local function ChannelBar(props)
 			return
 		end
 
-		local v9 = ref2.current[state6]
+		local v10 = ref2.current[state6]
 
-		if v9 then
-			v4(v9)
+		if v10 then
+			v4(v10)
 			setState6(nil)
 		elseif props.allChannelTabs[state6] == nil then
 			setState6(nil)
@@ -254,21 +266,102 @@ local function ChannelBar(props)
 
 	local unreadDot = React.useMemo(function(): boolean
 		for _, allChannelTab in pairs(props.allChannelTabs) do
-			local v9
+			local v10
 
 			if FFlagExpChatUseChannelTabsStore then
-				v9 = allChannelTab.tabIndex
+				v10 = allChannelTab.tabIndex
 			else
-				v9 = allChannelTab.TabIndex
+				v10 = allChannelTab.TabIndex
 			end
 
-			if v6 < v9 and allChannelTab.HasUnreadMessages then
+			if v6 < v10 and allChannelTab.HasUnreadMessages then
 				return true
 			end
 		end
 
 		return false
 	end, { v6, props.allChannelTabs })
+
+	local function handleTabSelected(k: string)
+		local allChannelTab = props.allChannelTabs[k]
+
+		if allChannelTab == nil then
+			return
+		end
+
+		local tabIndex
+
+		if FFlagExpChatUseChannelTabsStore then
+			tabIndex = allChannelTab.tabIndex
+		else
+			tabIndex = allChannelTab.TabIndex
+		end
+
+		local v10 = tabIndex <= v6
+		local kind
+
+		if FFlagExpChatUseChannelTabsStore then
+			kind = allChannelTab.type
+		else
+			kind = allChannelTab.Type
+		end
+
+		ExpChatPerfTracker.cancelAll()
+		ExpChatPerfTracker.start(
+			ExpChatPerfTracker.Events.ChatWindowTabSwitchTTI,
+			{ tabId = k },
+			FFlagExpChatPerfTrackerTabName and { tabName = k } or nil
+		)
+
+		if not v10 and v3 and ref.current then
+			v4(ref.current)
+		end
+
+		Analytics:TelemetryLogEvent(Analytics.ExpChatTabClickedConfig, {
+			name = k,
+			type = kind or "Unknown",
+			index = tabIndex,
+			in_overflow = not v10,
+			badge_count = allChannelTab.HasUnreadMessages and 1 or 0,
+			previous_tab_name = props.selectedTabName
+		}, joined)
+
+		if FFlagExpChatStickyTabs and FFlagExpChatStickyTabsLogExposure then
+			logStickyTabsExposure(k, props.selectedTabName)
+		end
+
+		props.onTabSelected(props.allTextChannels[k], not v10, k, kind)
+		setState2(false)
+	end
+
+	local ref3
+
+	if FFlagExpChatMemoizeChannelBar then
+		ref3 = React.useRef(handleTabSelected)
+	else
+		ref3 = nil
+	end
+
+	if ref3 then
+		ref3.current = handleTabSelected
+	end
+
+	local v10
+
+	if FFlagExpChatMemoizeChannelBar then
+		v10 = React.useCallback(function(p: string)
+			assert(ref3, "handleTabSelectedRef is set when channel bar memoization is on")
+			ref3.current(p)
+		end, {})
+	end
+
+	local v11
+
+	if FFlagExpChatMemoizeChannelBar and FFlagExpChatTabShortcutNav then
+		v11 = React.useCallback(function(p, p2: string)
+			ref2.current[p2] = p
+		end, {})
+	end
 
 	local children = {}
 	children["$layout"] = React.createElement("UIListLayout", {
@@ -291,7 +384,7 @@ local function ChannelBar(props)
 			tabIndex = allChannelTab.TabIndex
 		end
 
-		local v9 = tabIndex <= v6
+		local v12 = tabIndex <= v6
 		local allTextChannel = props.allTextChannels[k]
 		local kind
 
@@ -301,8 +394,16 @@ local function ChannelBar(props)
 			kind = allChannelTab.Type
 		end
 
+		local fn
+
+		if FFlagExpChatTabShortcutNav then
+			fn = not FFlagExpChatMemoizeChannelBar and function(p)
+				ref2.current[k] = p
+			end or v11
+		end
+
 		local createElement = React.createElement
-		local v10 = {
+		local v13 = {
 			channelTabsSettings = props.channelTabsSettings,
 			channelName = k,
 			textChannel = allTextChannel,
@@ -326,47 +427,22 @@ local function ChannelBar(props)
 			isDividerVisible = dropdownMenu
 		end
 
-		v10.isDividerVisible = isDividerVisible
-		v10.isTabCollapsed = not v9
-		v10.isTabSelected = props.selectedTabName and props.selectedTabName == k
-		v10.tabIndex = tabIndex
-		v10.isTabVisibleToUser = v9 or state2
-		v10.isLayoutReady = state4
-		v10.tabRef = FFlagExpChatTabShortcutNav and function(p)
-			ref2.current[k] = p
-		end or nil
-
-		function v10.onTabSelected()
-			ExpChatPerfTracker.cancelAll()
-			ExpChatPerfTracker.start(
-				ExpChatPerfTracker.Events.ChatWindowTabSwitchTTI,
-				{ tabId = k },
-				FFlagExpChatPerfTrackerTabName and { tabName = k } or nil
-			)
-
-			if not v9 and v3 and ref.current then
-				v4(ref.current)
-			end
-
-			Analytics:TelemetryLogEvent(Analytics.ExpChatTabClickedConfig, {
-				name = k,
-				type = kind or "Unknown",
-				index = tabIndex,
-				in_overflow = not v9,
-				badge_count = allChannelTab.HasUnreadMessages and 1 or 0,
-				previous_tab_name = props.selectedTabName
-			}, joined)
-
-			props.onTabSelected(allTextChannel, not v9, k, kind)
-			setState2(false)
-		end
-		function v10.setTransparency(p)
+		v13.isDividerVisible = isDividerVisible
+		v13.isTabCollapsed = not v12
+		v13.isTabSelected = props.selectedTabName and props.selectedTabName == k
+		v13.tabIndex = tabIndex
+		v13.isTabVisibleToUser = v12 or state2
+		v13.isLayoutReady = state4
+		v13.tabRef = fn
+		v13.onTabSelected = not FFlagExpChatMemoizeChannelBar and function()
+			handleTabSelected(k)
+		end or v10
+		v13.setTransparency = not FFlagExpChatMemoizeChannelBar and function(p)
 			return setTransparency(p, props.transparencyValue)
-		end
+		end or v9
+		local element = createElement(ChannelTab, v13)
 
-		local element = createElement(ChannelTab, v10)
-
-		if v9 then
+		if v12 then
 			children[tabIndex] = React.createElement(
 				"Frame",
 				{
@@ -392,11 +468,17 @@ local function ChannelBar(props)
 
 	local channelTabsConfiguration = TextChatService:FindFirstChildOfClass("ChannelTabsConfiguration")
 	local channelTabsSettings = props.channelTabsSettings
-	local backgroundTransparency = useInterpolatedClientSettings(channelTabsSettings).BackgroundTransparency
-	local backgroundColor3 = useInterpolatedClientSettings(channelTabsSettings).BackgroundColor3
+	local v12 = useInterpolatedClientSettings(channelTabsSettings)
+	local backgroundTransparency = v12.BackgroundTransparency
+
+	if not FFlagExpChatMemoizeChannelBar then
+		v12 = useInterpolatedClientSettings(channelTabsSettings)
+	end
+
+	local backgroundColor3 = v12.BackgroundColor3
 
 	local createElement = React.createElement
-	local v9 = {
+	local v13 = {
 		["Size"] = nil,
 		["Size"] = nil,
 		["Size"] = nil,
@@ -412,10 +494,10 @@ local function ChannelBar(props)
 		setState5 = nil
 	end
 
-	v9.ref = setState5
-	v9[React.Event.MouseEnter] = props.onHovered
-	v9[React.Event.MouseLeave] = props.onUnhovered
-	v9[React.Change.AbsoluteSize] = function(p)
+	v13.ref = setState5
+	v13[React.Event.MouseEnter] = props.onHovered
+	v13[React.Event.MouseLeave] = props.onUnhovered
+	v13[React.Change.AbsoluteSize] = function(p)
 		setState3(p.AbsoluteSize.X)
 		setState4(true)
 
@@ -423,12 +505,12 @@ local function ChannelBar(props)
 			channelTabsConfiguration:SetAbsoluteSize(p.AbsoluteSize)
 		end
 	end
-	v9[React.Change.AbsolutePosition] = function(p)
+	v13[React.Change.AbsolutePosition] = function(p)
 		if channelTabsConfiguration then
 			channelTabsConfiguration:SetAbsolutePosition(p.AbsolutePosition)
 		end
 	end
-	local v10 = {
+	local v14 = {
 		HorizontalBar = React.createElement(
 			"Frame",
 			{ Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0 },
@@ -482,7 +564,7 @@ local function ChannelBar(props)
 
 	if dropdownMenu then
 		local createElement2 = React.createElement
-		local v11 = {
+		local v15 = {
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.new(1, 0, 0, 8),
 			Size = UDim2.new(0, Config.ChannelTabsSettings.DropdownIconContainerWidth, 1, -9),
@@ -491,7 +573,7 @@ local function ChannelBar(props)
 			BorderSizePixel = 0
 		}
 
-		local v12 = {
+		local v16 = {
 			TextButton = React.createElement("TextButton", {
 				AnchorPoint = Vector2.new(1, 0.5),
 				Position = UDim2.new(1, -Config.ChannelTabsSettings.DropdownIconPadding / 2, 0.5, -4),
@@ -542,13 +624,13 @@ local function ChannelBar(props)
 			})
 		end
 
-		v12.UnreadDot = unreadDot
-		dropdownButton = createElement2("Frame", v11, v12)
+		v16.UnreadDot = unreadDot
+		dropdownButton = createElement2("Frame", v15, v16)
 	else
 		dropdownButton = dropdownMenu
 	end
 
-	v10.DropdownButton = dropdownButton
+	v14.DropdownButton = dropdownButton
 
 	if dropdownMenu then
 		dropdownMenu = React.createElement("Frame", {
@@ -581,8 +663,8 @@ local function ChannelBar(props)
 		})
 	end
 
-	v10.DropdownMenu = dropdownMenu
-	return createElement("Frame", v9, v10)
+	v14.DropdownMenu = dropdownMenu
+	return createElement("Frame", v13, v14)
 end
 
 return ChannelBar

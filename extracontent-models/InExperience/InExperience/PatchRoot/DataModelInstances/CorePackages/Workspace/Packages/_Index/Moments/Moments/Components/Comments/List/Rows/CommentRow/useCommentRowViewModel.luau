@@ -26,8 +26,6 @@ local useCommentBodyToggle = require(script.Parent.useCommentBodyToggle)
 local useCommentBodyTranslationFade = require(script.Parent.useCommentBodyTranslationFade)
 local useCommentTimestamp = require(script.Parent.useCommentTimestamp)
 require(script.Parent.Parent.CommentRowTypes)
-
-local FFlagMomentsEngagementMetricsFeature = MomentsCommon.Flags.FFlagMomentsEngagementMetricsFeature
 local GetMomentsCapabilities = MomentsCommon.Stores.GetMomentsCapabilities
 
 local FeedbackManagerInjectionContext = UIBlox.Core.Control.FeedbackManagerInjectionContext
@@ -205,12 +203,8 @@ local function useCommentRowViewModel(data)
 		or v12
 	local v13 = countForEmote(reactions2, thumbsUpEmoteId) -- inferred equivalent call
 	local reactionCountLabel = Localization.abbreviateCount(v13, LocalizationService.RobloxLocaleId) or tostring(v13)
-	local isReactionCountHidden
 
-	if FFlagMomentsEngagementMetricsFeature then
-		isReactionCountHidden = not SignalsReact.useSignalState(GetMomentsCapabilities(false).getIsEngagementMetricsEnabled)
-	end
-
+	local isReactionCountHidden = not SignalsReact.useSignalState(GetMomentsCapabilities(false).getIsEngagementMetricsEnabled)
 	local v14 = showReactionControl and not (isReactionDisabled or isReactionSelected)
 	local onReactionActivated = React.useCallback(function()
 		if not showReactionControl or isReactionDisabled or reactions == nil or thumbsUpEmoteId == nil then

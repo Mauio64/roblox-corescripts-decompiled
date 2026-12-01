@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/sendBuildExperienceEvent"))
+return (require("@game/CorePackages/Workspace/Packages/_Index/GameInfosRodux/GameInfosRodux"))

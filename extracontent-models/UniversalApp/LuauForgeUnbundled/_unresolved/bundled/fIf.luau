@@ -1,1 +1,1 @@
-return require("@luauforge/bundled/dzG").Events.gameDetailReferral
+return require("@luauforge/bundled/fIg").Enum.addRawValueMethodToEnum

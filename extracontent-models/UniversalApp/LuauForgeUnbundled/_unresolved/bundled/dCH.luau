@@ -1,15 +1,54 @@
-local CorePackages = game:GetService("CorePackages")
+local addSongs = require("@luauforge/bundled/dCI").AddSongs
+require("@luauforge/bundled/dAo")
+local module = require("@luauforge/bundled/dAt")
+local topicContentsEntryModel = module.TopicContentsEntryModel
+local topicContentsModel = module.TopicContentsModel
+local addTopicContents = module.AddTopicContents
+local songInfoModel = require("@luauforge/bundled/dCU").SongInfoModel
+local fFlagEnableTopSongsSort = require("@luauforge/bundled/dAL").FFlagEnableTopSongsSort
 
-local Cryo = require(CorePackages.Packages.Cryo)
-local peekViewState = require("@luauforge/bundled/dCI").PeekViewState
-local module = require("@luauforge/bundled/dCJ")
+return function(object, data, p2, p3)
+	assert(fFlagEnableTopSongsSort, "Songs sort is not enabled")
+	local v5 = {}
+	local v6 = {}
+	local songs = data.songs
 
-return function(p2, p3)
-	local joined = p2 or { viewState = peekViewState.Closed }
-
-	if p3.type == module.name then
-		joined = Cryo.Dictionary.join(joined, { viewState = p3.viewState })
+	if #songs == 0 then
+		warn(`Found no songs in this sort: {data.sortDisplayName}`)
 	end
 
-	return joined
+	local function forEachSongInfo(song)
+		topicContentsEntryModel.songFromExploreApiData(song):match(function(p4)
+			table.insert(v5, p4)
+		end):matchError(function(p4)
+			warn(p4)
+		end)
+
+		songInfoModel.fromExploreApi(song):match(function(p4)
+			v6[p4.assetId] = p4
+		end):matchError(function(p4)
+			warn(p4)
+		end)
+	end
+
+	for i, song in ipairs(songs) do
+		forEachSongInfo(song)
+	end
+
+	object:dispatch(addSongs(v6))
+
+	local v7 = {
+		entries = v5,
+		hasMoreRows = data.nextPageToken ~= nil and data.nextPageToken ~= "",
+		nextPageToken = data.nextPageToken,
+		nextPageExclusiveStartId = 0,
+		rowsRequested = 0
+	}
+
+	if not p2 then
+		v7.updatedTimestamp = tick()
+	end
+
+	local v9 = topicContentsModel.fromData(v7)
+	object:dispatch(addTopicContents(data.sortId, v9, p2))
 end

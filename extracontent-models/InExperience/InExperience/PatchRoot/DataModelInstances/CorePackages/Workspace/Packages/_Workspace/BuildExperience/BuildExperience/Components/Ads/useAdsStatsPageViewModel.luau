@@ -23,7 +23,11 @@ local StatsCardValueFormat = require(BuildExperience.Components.Analytics.StatsC
 local Foundation = require(parent.Foundation)
 require(parent.DataHydration.CreatorAgentChat)
 local FFlagEnablePaidAds = require(BuildExperience.Flags.FFlagEnablePaidAds)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagBuildAdsFundedNotCreatedError = SharedFlags.FFlagBuildAdsFundedNotCreatedError
 local FFlagBuildAdsManagerUniverseUrl = require(BuildExperience.Flags.FFlagBuildAdsManagerUniverseUrl)
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceAdsAndRobuxTelemetry)
+local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 
 local IconName = Foundation.Enums.IconName
 local IconPosition = Foundation.Enums.IconPosition
@@ -69,13 +73,13 @@ local function scalarCard(title: string, statValue: number, statIcon, hasData: b
 	}
 end
 
-local function useAdsStatsPageViewModel(p: number?, p2, p3, p4: number?, p5, p6)
-	local v2, v3 = useGetAdCampaigns(p2)
+local function useAdsStatsPageViewModel(universeId: number?, p, p2, p3: number?, p4, p5)
+	local v2, v3 = useGetAdCampaigns(p)
 
 	local flag = false
 
-	if v2 ~= nil and p ~= nil then
-		local v4 = tostring(p)
+	if v2 ~= nil and universeId ~= nil then
+		local v4 = tostring(universeId)
 
 		for _, v5 in v2 do
 			if v5.targetUniverseId == v4 then
@@ -88,12 +92,12 @@ local function useAdsStatsPageViewModel(p: number?, p2, p3, p4: number?, p5, p6)
 	local v4
 
 	if flag then
-		v4 = p
+		v4 = universeId
 	end
 
-	local v5, v6, v7 = useGetCampaignStats(v4, p3)
-	local current2, v8 = useGetAdCampaignEligibility(p, p5)
-	local v9 = useCreateAdCampaign(p, nil, p6)
+	local v5, v6, v7 = useGetCampaignStats(v4, p2)
+	local current2, v8 = useGetAdCampaignEligibility(universeId, p4)
+	local v9 = useCreateAdCampaign(universeId, nil, p5)
 	local state, setState = React.useState(false)
 
 	local state2, setState2 = React.useState(nil)
@@ -112,9 +116,13 @@ local function useAdsStatsPageViewModel(p: number?, p2, p3, p4: number?, p5, p6)
 		setState(false)
 
 		if FFlagEnablePaidAds then
-			v9.clearCreateError()
+			if FFlagBuildAdsFundedNotCreatedError then
+				v9.dismissCreateError()
+			else
+				v9.clearCreateError()
+			end
 		end
-	end, { v9.clearCreateError })
+	end, { v9.clearCreateError, v9.dismissCreateError })
 
 	local state5, setState5 = React.useState(false)
 	local onDismissCreateSuccessToast = React.useCallback(function()
@@ -122,9 +130,21 @@ local function useAdsStatsPageViewModel(p: number?, p2, p3, p4: number?, p5, p6)
 	end, {})
 
 	local ref2 = React.useRef(false)
+	local ref3
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		ref3 = React.useRef(false)
+	else
+		ref3 = nil
+	end
+
 	React.useEffect(function()
 		local current = ref2.current
 		ref2.current = v9.isCreatePending
+
+		if FFlagBuildExperienceAdsAndRobuxTelemetry and ref3 ~= nil and current and not v9.isCreatePending then
+			ref3.current = v9.hasCreateError
+		end
 
 		if current and not (v9.isCreatePending or v9.hasCreateError) then
 			setState(false)
@@ -152,18 +172,22 @@ local function useAdsStatsPageViewModel(p: number?, p2, p3, p4: number?, p5, p6)
 		ref.current = nil
 		setState4(false)
 
+		if FFlagBuildExperienceAdsAndRobuxTelemetry and ref3 ~= nil then
+			ref3.current = false
+		end
+
 		if FFlagEnablePaidAds then
 			setState3(nil)
 		end
-	end, { p })
+	end, { universeId })
 
 	local v10 = React.useMemo(function()
-		if p4 == nil then
+		if p3 == nil then
 			return DateTime.now().UnixTimestampMillis
 		end
 
-		return p4
-	end, { p4 })
+		return p3
+	end, { p3 })
 
 	local v11 = useLocalization({
 		gamePlays = LocalizationStrings.ADS_STATS_GAME_PLAYS,
@@ -192,7 +216,7 @@ local function useAdsStatsPageViewModel(p: number?, p2, p3, p4: number?, p5, p6)
 	local dateRange = v11.dateRange
 
 	local v12 = {
-		p,
+		universeId,
 		v2,
 		v5,
 		v7,
@@ -209,8 +233,8 @@ local function useAdsStatsPageViewModel(p: number?, p2, p3, p4: number?, p5, p6)
 		local v14 = v10 - WINDOW_DAYS * MS_PER_DAY
 		local v15
 
-		if p ~= nil then
-			v15 = tostring(p)
+		if universeId ~= nil then
+			v15 = tostring(universeId)
 		end
 
 		local v16 = {}
@@ -322,7 +346,7 @@ local function useAdsStatsPageViewModel(p: number?, p2, p3, p4: number?, p5, p6)
 	local v14 = not hasCampaigns
 
 	if v14 then
-		if p == nil then
+		if universeId == nil then
 			v14 = false
 		else
 			v14 = v8 == "NotReady"
@@ -392,14 +416,22 @@ local function useAdsStatsPageViewModel(p: number?, p2, p3, p4: number?, p5, p6)
 	local v17
 
 	if FFlagBuildAdsManagerUniverseUrl then
-		v17 = useOpenWebViewWithResumeRefresh(getAdsManagerUrl.getAdsManagerUrl(p), adsManager, v9.refresh)
+		v17 = useOpenWebViewWithResumeRefresh(getAdsManagerUrl.getAdsManagerUrl(universeId), adsManager, v9.refresh)
 	else
 		v17 = useOpenWebViewWithResumeRefresh(getAdsManagerUrl.getDefaultAdsManagerUrl(), adsManager, v9.refresh)
 	end
 
-	local onCreatePrimary = React.useCallback(function()
+	local useCallback = React.useCallback
+	local function fn()
 		if state4 then
 			return
+		end
+
+		if FFlagBuildExperienceAdsAndRobuxTelemetry then
+			sendBuildExperienceEvent("AD_CAMPAIGN_CREATE_ENTRY_CLICK", { universeId = universeId }, {
+				context = "get_users",
+				destination = canCreateCampaign and "sheet" or "ads_manager"
+			})
 		end
 
 		if not canCreateCampaign then
@@ -417,9 +449,9 @@ local function useAdsStatsPageViewModel(p: number?, p2, p3, p4: number?, p5, p6)
 		setState2(DateTime.now().UnixTimestampMillis)
 
 		if FFlagEnablePaidAds then
-			setState3(function(p7)
-				if v9.hasCreateError and p7 ~= nil then
-					return p7
+			setState3(function(p6)
+				if v9.hasCreateError and p6 ~= nil then
+					return p6
 				end
 
 				return v15
@@ -427,20 +459,62 @@ local function useAdsStatsPageViewModel(p: number?, p2, p3, p4: number?, p5, p6)
 		end
 
 		setState(true)
-	end, { state4, canCreateCampaign, v17, v9.clearCreateError, v9.hasCreateError, v15 })
+	end
 
-	local onCreateCampaign = React.useCallback(function(p7)
+	local clearCreateError = v9.clearCreateError
+	local hasCreateError = v9.hasCreateError
+	local v18
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		v18 = universeId
+	end
+
+	local onCreatePrimary = useCallback(fn, {
+		state4,
+		canCreateCampaign,
+		v17,
+		clearCreateError,
+		hasCreateError,
+		v15,
+		v18
+	})
+
+	local useCallback2 = React.useCallback
+	local function fn2(p6)
+		if FFlagBuildExperienceAdsAndRobuxTelemetry then
+			local v19 = {
+				context = "get_users",
+				isRetry = (ref3 == nil or not ref3.current) and "false" or "true"
+			}
+
+			if FFlagEnablePaidAds and p6 ~= nil then
+				v19.campaignOption = p6.campaignOption
+				v19.fundingType = p6.paymentType
+			end
+
+			sendBuildExperienceEvent("AD_CAMPAIGN_CREATE_CLICK", { universeId = universeId }, v19)
+		end
+
 		ref.current = current2
 		local createCampaign = v9.createCampaign
 
 		if not FFlagEnablePaidAds then
-			p7 = nil
+			p6 = nil
 		end
 
-		createCampaign(p7)
-	end, { current2, v9.createCampaign })
+		createCampaign(p6)
+	end
 
-	local v18 = {
+	local createCampaign = v9.createCampaign
+	local v19
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		v19 = universeId
+	end
+
+	local onCreateCampaign = useCallback2(fn2, { current2, createCampaign, v19 })
+
+	local v20 = {
 		activeCampaigns = v13.activeCampaigns,
 		universeId = 0,
 		pastCampaignsTitle = 0,
@@ -469,46 +543,46 @@ local function useAdsStatsPageViewModel(p: number?, p2, p3, p4: number?, p5, p6)
 		onClosePromotionSheet = 0,
 		onCreateCampaign = 0
 	}
-	local universeId
+	local universeId2
 
 	if FFlagBuildAdsManagerUniverseUrl then
-		universeId = p
+		universeId2 = universeId
 	end
 
-	v18.universeId = universeId
-	v18.pastCampaignsTitle = pastCampaigns
-	v18.pastCampaigns = v13.pastCampaigns
-	v18.errorText = err
-	v18.isLoading = isLoading
-	v18.isFailed = isFailed
-	v18.hasCampaigns = hasCampaigns
-	v18.emptyTitle = emptyTitle
-	v18.emptySubtitle = emptySubtitle
-	v18.createButtonText = v11.create
+	v20.universeId = universeId2
+	v20.pastCampaignsTitle = pastCampaigns
+	v20.pastCampaigns = v13.pastCampaigns
+	v20.errorText = err
+	v20.isLoading = isLoading
+	v20.isFailed = isFailed
+	v20.hasCampaigns = hasCampaigns
+	v20.emptyTitle = emptyTitle
+	v20.emptySubtitle = emptySubtitle
+	v20.createButtonText = v11.create
 
-	v18.createButtonIsExternal = not canCreateCampaign
-	v18.isPromotionCreatePending = v9.isCreatePending or state4
-	v18.hasPromotionCreateError = v9.hasCreateError
-	v18.promotionCreateErrorKind = v9.createErrorKind
-	v18.showCreateSuccessToast = state5 and not (isLoading or isFailed)
-	v18.createSuccessToastText = v11.createSuccess
-	v18.onDismissCreateSuccessToast = onDismissCreateSuccessToast
-	v18.isPromotionSheetOpen = state
-	v18.adCampaignDurationDays = durationDays
+	v20.createButtonIsExternal = not canCreateCampaign
+	v20.isPromotionCreatePending = v9.isCreatePending or state4
+	v20.hasPromotionCreateError = v9.hasCreateError
+	v20.promotionCreateErrorKind = v9.createErrorKind
+	v20.showCreateSuccessToast = state5 and not (isLoading or isFailed)
+	v20.createSuccessToastText = v11.createSuccess
+	v20.onDismissCreateSuccessToast = onDismissCreateSuccessToast
+	v20.isPromotionSheetOpen = state
+	v20.adCampaignDurationDays = durationDays
 	local adCampaignEstimatedPriceRobux
 
 	if offer ~= nil then
 		adCampaignEstimatedPriceRobux = offer.displayAmountRobux
 	end
 
-	v18.adCampaignEstimatedPriceRobux = adCampaignEstimatedPriceRobux
-	v18.adCampaignOffers = state3
-	v18.adCampaignRunStartTimeMs = state2
-	v18.adCampaignRunEndTimeMs = adCampaignRunEndTimeMs
-	v18.onCreatePrimary = onCreatePrimary
-	v18.onClosePromotionSheet = onClosePromotionSheet
-	v18.onCreateCampaign = onCreateCampaign
-	return v18
+	v20.adCampaignEstimatedPriceRobux = adCampaignEstimatedPriceRobux
+	v20.adCampaignOffers = state3
+	v20.adCampaignRunStartTimeMs = state2
+	v20.adCampaignRunEndTimeMs = adCampaignRunEndTimeMs
+	v20.onCreatePrimary = onCreatePrimary
+	v20.onClosePromotionSheet = onClosePromotionSheet
+	v20.onCreateCampaign = onCreateCampaign
+	return v20
 end
 
 return useAdsStatsPageViewModel

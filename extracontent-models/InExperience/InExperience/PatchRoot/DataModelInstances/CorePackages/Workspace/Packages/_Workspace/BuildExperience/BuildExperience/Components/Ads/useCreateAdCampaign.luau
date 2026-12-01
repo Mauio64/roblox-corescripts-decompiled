@@ -16,6 +16,8 @@ local FFlagBuildAgentAdCampaignToolCallStatusFallback = require(BuildExperience.
 local useRefreshAdsData = require(script.Parent.useRefreshAdsData)
 local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 local FFlagEnablePaidAds = require(BuildExperience.Flags.FFlagEnablePaidAds)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagBuildAdsFundedNotCreatedError = SharedFlags.FFlagBuildAdsFundedNotCreatedError
 
 local asPromise = HttpClient.asPromise
 local classifyAdCampaignFailure = CreatorAgentChat.classifyAdCampaignFailure
@@ -39,6 +41,15 @@ local function useCreateAdCampaign(universeId: number?, conversationId: string?,
 		setState3 = nil
 		ref2 = nil
 		ref3 = nil
+		state3 = nil
+	end
+
+	local state4, setState4
+
+	if FFlagBuildAdsFundedNotCreatedError then
+		state4, setState4 = React.useState(nil)
+	else
+		setState4 = nil
 	end
 
 	local ref4 = React.useRef(false)
@@ -57,7 +68,24 @@ local function useCreateAdCampaign(universeId: number?, conversationId: string?,
 		if FFlagEnablePaidAds then
 			setState3(nil)
 		end
+
+		if FFlagBuildAdsFundedNotCreatedError then
+			setState4(nil)
+		end
 	end, {})
+	local dismissCreateError
+
+	if FFlagBuildAdsFundedNotCreatedError then
+		dismissCreateError = React.useCallback(function()
+			if state2 and state3 == "funded_not_created" then
+				return
+			end
+
+			clearCreateError()
+		end, { state2, state3, clearCreateError })
+	else
+		dismissCreateError = clearCreateError
+	end
 
 	React.useEffect(function()
 		ref.current = nil
@@ -125,6 +153,10 @@ local function useCreateAdCampaign(universeId: number?, conversationId: string?,
 				ref2.current = p
 			end
 
+			if FFlagBuildAdsFundedNotCreatedError then
+				setState4(p)
+			end
+
 			ref4.current = true
 			setState(true)
 			setState2(false)
@@ -171,6 +203,10 @@ local function useCreateAdCampaign(universeId: number?, conversationId: string?,
 
 				if ref5.current then
 					setState(false)
+
+					if FFlagBuildAdsFundedNotCreatedError then
+						setState4(nil)
+					end
 				end
 
 				if FFlagBuildAgentAdCampaignCard and callback ~= nil then
@@ -195,11 +231,19 @@ local function useCreateAdCampaign(universeId: number?, conversationId: string?,
 					ref3.current = true
 				end
 
+				if FFlagBuildAdsFundedNotCreatedError and kind == "funded_not_created" then
+					ref3.current = true
+				end
+
 				if ref5.current then
 					setState2(true)
 
 					if FFlagEnablePaidAds then
 						setState3(kind)
+					end
+
+					if FFlagBuildAdsFundedNotCreatedError and kind ~= "funded_not_created" then
+						setState4(nil)
 					end
 
 					setState(false)
@@ -218,17 +262,26 @@ local function useCreateAdCampaign(universeId: number?, conversationId: string?,
 			v.generateIdempotencyKey
 		}),
 		clearCreateError = clearCreateError,
+		dismissCreateError = dismissCreateError,
 		refresh = refresh,
 		isCreatePending = state,
 		hasCreateError = state2,
-		createErrorKind = 0
+		createErrorKind = 0,
+		attemptedOption = 0
 	}
+	local createErrorKind
 
-	if not FFlagEnablePaidAds then
-		state3 = nil
+	if FFlagEnablePaidAds then
+		createErrorKind = state3
 	end
 
-	v2.createErrorKind = state3
+	v2.createErrorKind = createErrorKind
+
+	if not FFlagBuildAdsFundedNotCreatedError then
+		state4 = nil
+	end
+
+	v2.attemptedOption = state4
 	return v2
 end
 

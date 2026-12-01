@@ -24,6 +24,7 @@ local module21 = require("@game/CorePackages/Workspace/Packages/_Index/GameColle
 
 return {
 	GameCollectionGrid = require("@game/CorePackages/Workspace/Packages/_Index/GameCollections/GameCollections/GameCollectionGrid"),
+	usePersonalizedRecommendationsMenuItems = require("@game/CorePackages/Workspace/Packages/_Index/GameCollections/GameCollections/usePersonalizedRecommendationsMenuItems"),
 	isSeeAllTileEnabled = module,
 	useCountdownSubtitleTextBinding = module2,
 	useGameCollectionLayoutParams = module6,

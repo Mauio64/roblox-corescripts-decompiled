@@ -25,7 +25,6 @@ local GetFStringTopSongsSortExploreApiPageType = SharedFlags.GetFStringTopSongsS
 local FFlagSduiChartsRequestPlaceholders = SharedFlags.FFlagSduiChartsRequestPlaceholders
 local FFlagSduiChartsPlaceholderMergeStrategySupport = SharedFlags.FFlagSduiChartsPlaceholderMergeStrategySupport
 local FFlagChartsHydrationStreaming = SharedFlags.FFlagChartsHydrationStreaming
-local FFlagSduiAdvertiseRuntimeSupportSets = SharedFlags.FFlagSduiAdvertiseRuntimeSupportSets
 
 local function getCurrentFilterSelections() -- 1 equivalent call inferred from this helper
 	return getSduiClientPageScope(ChartsConstants.ConfigKey).get(ChartsPageScopeFields.FilterSelections)
@@ -90,16 +89,7 @@ local function fetchChartsPage(loadTimer, flag: boolean?)
 
 	local ServiceContractsProto = require(parent.ServiceContractsProto)
 	local charts_page = ServiceContractsProto.apppageplatform.charts.charts_page
-	local clientCapabilities = ServiceContractsProto.apppageplatform.shared.client_capabilities.ClientCapabilities
-	local clientCapabilities2
-
-	if FFlagSduiAdvertiseRuntimeSupportSets then
-		clientCapabilities2 = SduiCapabilities.buildClientCapabilities()
-	else
-		clientCapabilities2 = clientCapabilities.new({
-			enabled_capabilities = SduiCapabilities.getEnabledCapabilityNumbers({ "CAPABILITY_SUPPORTS_HYDRATION_CLIENT_HINTS" })
-		})
-	end
+	local clientCapabilities = SduiCapabilities.buildClientCapabilities()
 
 	local function buildBody(feedPageToken: string?)
 		return buildChartsPageRequest(charts_page, {
@@ -110,7 +100,7 @@ local function fetchChartsPage(loadTimer, flag: boolean?)
 			includePlaceholders = FFlagSduiChartsRequestPlaceholders and true or nil,
 			hydrationStreamEnabled = FFlagChartsHydrationStreaming and true or nil,
 			cachedRobloxComponentToTemplateId = getSduiTemplateStore().getCachedRobloxComponentToTemplateId(AppPage.Games),
-			clientCapabilities = clientCapabilities2
+			clientCapabilities = clientCapabilities
 		})
 	end
 

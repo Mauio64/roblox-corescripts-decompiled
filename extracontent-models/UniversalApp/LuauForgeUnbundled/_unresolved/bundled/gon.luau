@@ -1,5 +1,4 @@
-local fFlagEnable2SVRecovery = require("@luauforge/bundled/god").FFlagEnable2SVRecovery
-
-return function()
-	return fFlagEnable2SVRecovery
-end
+return {
+	GetFFlagEnableLuaAppsAppsflyerIdCounter = require("@luauforge/bundled/goo"),
+	GetFIntLuaAppsAppsflyerIdCounterThrottle = require("@luauforge/bundled/gop")
+}

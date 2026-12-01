@@ -7,6 +7,7 @@ local module5 = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils
 local module6 = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/ViewportVideoAutoplayController")
 local module7 = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/VideoPlayer")
 local module8 = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/EdpVideoBlockingConfig")
+local module9 = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/ReadingOrderPosition")
 
 return {
 	FeedVideoPlaybackContext = module2,
@@ -26,6 +27,12 @@ return {
 	useCanDevicePlayVideoPreview = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/useCanDevicePlayVideoPreview"),
 	useFeedVideoPlaybackContext = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/useFeedVideoPlaybackContext"),
 	useTagAsViewportAutoplayCandidate = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/useTagAsViewportAutoplayCandidate"),
+	ReadingOrderPosition = module9,
+	ViewportAutoplayAnchorTileTag = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/ViewportAutoplayAnchorTileTag"),
+	getViewportAutoplayAnchorTileTag = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/getViewportAutoplayAnchorTileTag"),
+	ViewportAutoplayGridCellTag = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/ViewportAutoplayGridCellTag"),
+	ViewportAutoplayColSpanAttribute = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/ViewportAutoplayColSpanAttribute"),
+	ViewportAutoplayCellHorizontalPaddingAttribute = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/ViewportAutoplayCellHorizontalPaddingAttribute"),
 	EdpVideoBlockingConfig = module8,
 	VideoBlockingHelpers = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/VideoBlockingHelpers")
 }

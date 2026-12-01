@@ -2,7 +2,7 @@ local default = require("@game/CorePackages/Workspace/Packages/_Workspace/Curren
 
 local RobuxTransferFlowTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/CurrencyTransfers/CurrencyTransfers/Events/RobuxTransferFlowTelemetry")
 
-function LUAUFORGE_MODULE_GLOBALS_eqz_sendRobuxTransferFlowEvent(p2)
+function LUAUFORGE_MODULE_GLOBALS_eyV_sendRobuxTransferFlowEvent(p2)
 	default:logRobloxTelemetryEvent(
 		RobuxTransferFlowTelemetry.RobuxTransferFlowEvent,
 		{ default.StandardizedFields.addOsInfo, default.StandardizedFields.addSessionId, "addSessionInfo" },
@@ -11,4 +11,4 @@ function LUAUFORGE_MODULE_GLOBALS_eqz_sendRobuxTransferFlowEvent(p2)
 	)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_eqz_sendRobuxTransferFlowEvent
+return LUAUFORGE_MODULE_GLOBALS_eyV_sendRobuxTransferFlowEvent

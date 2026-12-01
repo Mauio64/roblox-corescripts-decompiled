@@ -18,7 +18,6 @@ local getMarqueeSessionStore2 = getMarqueeSessionStore.getMarqueeSessionStore
 require(SocialCarousel.Stores.MarqueeSession.MarqueeScrollContext)
 local Enums = require(SocialCarousel.Common.Enums)
 local Tile = Enums.Tile
-local FFlagSocialCarouselFixColdStartJitter = require(SocialCarousel.Flags.FFlagSocialCarouselFixColdStartJitter)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSocialCarouselInGameTitleMarquee = SharedFlags.FFlagSocialCarouselInGameTitleMarquee
 
@@ -216,12 +215,14 @@ return {
 		local v10 = data.appCompositionEnabled and 0 or data.sideMargin
 		local v11
 
-		if FFlagSocialCarouselFixColdStartJitter and not data.isColdStartLayoutReady then
-			v11 = 0
-		elseif data.showSkeleton then
-			v11 = (data.itemsPerRow or data.defaultSkeletonCount) + 1
+		if data.isColdStartLayoutReady then
+			if data.showSkeleton then
+				v11 = (data.itemsPerRow or data.defaultSkeletonCount) + 1
+			else
+				v11 = list and #list or 0
+			end
 		else
-			v11 = list and #list or 0
+			v11 = 0
 		end
 
 		local v12 = math.min(data.maxTilesToShow or v11, v11)

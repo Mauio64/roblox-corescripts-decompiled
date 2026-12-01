@@ -1,68 +1,45 @@
-local socialLibraries = require("@luauforge/bundled/fIp").SocialLibraries
+require("@luauforge/bundled/fIz")
+local module = require("@luauforge/bundled/fIB")
+local createSessionScopedSignal = require("@luauforge/bundled/fIC").createSessionScopedSignal
 
-local module = require("@luauforge/bundled/dFu")
-local ExperienceInviteStatus = require("@game/CorePackages/Packages/_Index/RoduxShareLinks/RoduxShareLinks/Enums/ExperienceInviteStatus")
-local getDeepValue = socialLibraries.Dictionary.getDeepValue
-require("@luauforge/bundled/fIx")
+return function()
+	local sessionScopedSignal, v5 = createSessionScopedSignal(nil)
+	local sessionScopedSignal2, v6 = createSessionScopedSignal(nil)
+	local sessionScopedSignal3, v7 = createSessionScopedSignal(nil)
 
-local enums = require("@luauforge/bundled/eoT").Enums
-local module3 = require("@luauforge/bundled/ehC")
+	local sessionScopedSignal4, v8 = createSessionScopedSignal(nil)
 
-return function(data, p2)
-	local v5 = getDeepValue(data, "responseBody.friendInviteData") or {}
-	local shareLinksAnalytics = p2.analyticsImpls.shareLinksAnalytics
+	local sessionScopedSignal5, v9 = createSessionScopedSignal(nil)
 
-	if not v5.senderUserId then
-		shareLinksAnalytics.resolveLink({
-			linkStatus = ExperienceInviteStatus.Invalid,
-			linkId = data.linkId,
-			linkType = data.linkType,
-			isViaAppsFlyer = data.isViaAppsFlyer
-		})
-
-		return {
-			{
-				{ name = module.Home },
-				{
-					name = module.ShareLinkInvalidModal,
-					extraProps = {
-						closeModal = function()
-							shareLinksAnalytics.errorDialogButtonClick({
-								linkId = data.linkId,
-								linkStatus = ExperienceInviteStatus.Invalid,
-								linkType = data.linkType
-							})
-						end
-					}
-				}
-			}
-		}
-	end
-
-	local v6 = v5.friendingToken and v5.friendingToken ~= ""
-	local status = v5.status
-	shareLinksAnalytics.resolveLink({
-		linkStatus = status,
-		linkId = data.linkId,
-		linkType = data.linkType,
-		isViaAppsFlyer = data.isViaAppsFlyer
-	})
-
-	local v9 = { name = module.Home }
-	local v10 = {
-		name = module.ProfilePlatform,
-		detail = tostring(v5.senderUserId),
-		extraProps = 0
-	}
-
-	local v11 = if v6 then {
-		offNetworkFriendRequestToken = v5.friendingToken,
-		shareLinkId = data.linkId,
-		contextualInfoType = enums.ContextualInfoTypes.OffNetworkFriendRequest,
-		source = module3.Sources.OffNetworkFriendRequest
-	} else { source = module3.Sources.OffNetworkFriendRequest }
-	v10.extraProps = v11
 	return {
-		{ v9, v10 }
+		getIsGeneric = sessionScopedSignal,
+		getPromptType = sessionScopedSignal2,
+		getMetadata = sessionScopedSignal3,
+		getLastUpdatedPromptTypeAt = sessionScopedSignal4,
+		getAccountPinUnlockedUntil = sessionScopedSignal5,
+		updatePromptType = function(p2, p3, p4)
+			module.batch(function()
+				local v10 = sessionScopedSignal2(false) ~= p3
+				v5(p2 or nil)
+				v6(p3 or nil)
+				v7(p4 or nil)
+
+				if v10 then
+					v8(DateTime.now())
+				end
+			end)
+		end,
+		updateAccountPinUnlockTimeout = function(p2)
+			v9(p2 or nil)
+		end,
+		reset = function()
+			module.batch(function()
+				v5(nil)
+				v6(nil)
+				v7(nil)
+				v8(nil)
+				v9(nil)
+			end)
+		end
 	}
 end

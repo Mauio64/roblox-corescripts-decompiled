@@ -1,5 +1,15 @@
 local parent = script:FindFirstAncestor("ProgressLoading").Parent
 
+local SharedFlags = require(parent.SharedFlags)
+local FFlagTTIEventStreamPlaySessionContext = SharedFlags.FFlagTTIEventStreamPlaySessionContext
+local RbxAnalyticsService
+
+if FFlagTTIEventStreamPlaySessionContext and game:GetEngineFeature("RbxAnalyticsServiceExposePlaySessionId") then
+	RbxAnalyticsService = game:GetService("RbxAnalyticsService")
+else
+	RbxAnalyticsService = nil
+end
+
 local Constants = require(script.Parent.Constants)
 require(script.Parent.Types)
 local LoadingMilestoneTelemetry = require(script.Parent.LoadingMilestoneTelemetry)
@@ -14,6 +24,40 @@ local v = nil
 
 local function getTreatmentSubcategory(data) -- 1 equivalent call inferred from this helper
 	return (data.host == Constants.Host.DeferredJoin and "DeferredJoin_" or "") .. (data.reducedMotion and "ReducedMotion_" or "") .. (data.holdEnabled and "HoldOn" or "HoldOff")
+end
+
+local function readPlaySessionContext(data)
+	if data.host == Constants.Host.DeferredJoin then
+		local destinationUniverseId = data.destinationUniverseId
+
+		if not (destinationUniverseId and destinationUniverseId > 0) then
+			destinationUniverseId = nil
+		end
+
+		return { universeId = destinationUniverseId }
+	else
+		local playSessionId = nil
+
+		if RbxAnalyticsService then
+			tryMilestoneOperation(function()
+				playSessionId = RbxAnalyticsService:GetPlaySessionId()
+			end)
+		end
+
+		local playSessionId2
+
+		if playSessionId ~= "" then
+			playSessionId2 = playSessionId
+		end
+
+		local universeId
+
+		if game.GameId > 0 then
+			universeId = game.GameId
+		end
+
+		return { playSessionId = playSessionId2, universeId = universeId }
+	end
 end
 
 return {
@@ -156,32 +200,38 @@ return {
 				local v7 = v2
 
 				if v7 then
-					local completeMilestoneTracker = LoadingMilestoneTracker.completeMilestoneTracker
 					local v8
 
-					if v4 == nil then
-						v8 = false
-					else
-						v8 = set[Milestone.DismissStarted] == true
+					if FFlagTTIEventStreamPlaySessionContext then
+						v8 = readPlaySessionContext(data)
 					end
 
-					local v9 = v4
-					local v10
+					local completeMilestoneTracker = LoadingMilestoneTracker.completeMilestoneTracker
+					local v9
+
+					if v4 == nil then
+						v9 = false
+					else
+						v9 = set[Milestone.DismissStarted] == true
+					end
+
+					local v10 = v4
+					local v11
 
 					if treatmentSubcategory == "HoldOn" then
-						v10 = v4 == Constants.DismissSource.NormalReady
+						v11 = v4 == Constants.DismissSource.NormalReady
 					else
-						v10 = false
+						v11 = false
 					end
 
-					local v11, v12, v13 = completeMilestoneTracker(v7, v8, v9, v10)
+					local v12, v13, v14 = completeMilestoneTracker(v7, v9, v10, v11, v8)
 
-					if v11 and v12 ~= nil and v4 then
-						v11 = LoadingMilestoneTelemetry.reportAddedWait(v5, v12, v4)
+					if v12 and v13 ~= nil and v4 then
+						v12 = LoadingMilestoneTelemetry.reportAddedWait(v5, v13, v4)
 					end
 
-					if v11 and set[Milestone.ScreenVisible] and set[Milestone.DismissStarted] then
-						v11 = LoadingMilestoneTelemetry.reportContentVisibility(
+					if v12 and set[Milestone.ScreenVisible] and set[Milestone.DismissStarted] then
+						v12 = LoadingMilestoneTelemetry.reportContentVisibility(
 							v5,
 							set[Milestone.ContentVisible .. "/" .. Constants.ContentId.Title] == true,
 							set[Milestone.ContentVisible .. "/" .. Constants.ContentId.Creator] == true,
@@ -189,11 +239,11 @@ return {
 						)
 					end
 
-					if v11 and v13 ~= nil then
-						v11 = LoadingMilestoneTelemetry.reportHoldGateHit(v5, v13)
+					if v12 and v14 ~= nil then
+						v12 = LoadingMilestoneTelemetry.reportHoldGateHit(v5, v14)
 					end
 
-					if not v11 then
+					if not v12 then
 						discard() -- inferred equivalent call
 						v6 = Outcome.InstrumentationError
 					end

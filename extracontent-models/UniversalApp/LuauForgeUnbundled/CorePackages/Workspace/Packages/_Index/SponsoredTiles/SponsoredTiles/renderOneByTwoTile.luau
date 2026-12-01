@@ -8,6 +8,7 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/SponsoredTiles/VideoUt
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/SponsoredTiles/SharedFlags")
 local fFlagLuaAppEnableReportExperience = SharedFlags.FFlagLuaAppEnableReportExperience
 local fFlagLuaAppEnableOneByTwoTileFunnelTelemetry = SharedFlags.FFlagLuaAppEnableOneByTwoTileFunnelTelemetry
+local fFlagLuaAppSponsoredTileFootnoteText = SharedFlags.FFlagLuaAppSponsoredTileFootnoteText
 
 local memo = React.memo(function(props)
 	local tileBadgeByPositionConfigFromEntry = getTileBadgeByPositionConfigFromEntry(props.item)
@@ -52,6 +53,8 @@ local memo = React.memo(function(props)
 	v8.headline = props.item.headline
 	v8.subtitle = props.item.subtitle
 	v8.ctaText = props.item.ctaText or ""
+	local v10 = if fFlagLuaAppSponsoredTileFootnoteText then props.item.footnoteText else nil
+	v8.footnoteText = v10
 	v8.adId = props.item.adId
 	v8.impressionsTag = props.impressionsTag
 	v8.index = props.index
@@ -65,18 +68,18 @@ local memo = React.memo(function(props)
 	v8.setGameHidden = props.setGameHidden
 	v8.enableSponsoredFeedback = props.enableSponsoredFeedback
 	v8.enableReportAd = props.enableReportAd
-	local v10 = if fFlagLuaAppEnableReportExperience then props.enableReportExperience else nil
-	v8.enableReportExperience = v10
+	local v11 = if fFlagLuaAppEnableReportExperience then props.enableReportExperience else nil
+	v8.enableReportExperience = v11
 	v8.enableExplicitFeedback = props.enableExplicitFeedback
 	v8.onSelectionGained = v6
 	v8.onSelectionLost = props.onSelectionLost
 	v8.SelectionOrder = props.SelectionOrder
 
-	local v11 = if fFlagLuaAppEnableOneByTwoTileFunnelTelemetry then props.item.oneByTwoTileFlowId else nil
-	v8.oneByTwoTileFlowId = v11
+	local v12 = if fFlagLuaAppEnableOneByTwoTileFunnelTelemetry then props.item.oneByTwoTileFlowId else nil
+	v8.oneByTwoTileFlowId = v12
 
-	local v12 = if fFlagLuaAppEnableOneByTwoTileFunnelTelemetry then props.item.recommendationsRequestId else nil
-	v8.recommendationsRequestId = v12
+	local v13 = if fFlagLuaAppEnableOneByTwoTileFunnelTelemetry then props.item.recommendationsRequestId else nil
+	v8.recommendationsRequestId = v13
 
 	v8.isSdui = if fFlagLuaAppEnableOneByTwoTileFunnelTelemetry then false else nil
 	return createElement(OneByTwoTile, v8)

@@ -23,13 +23,15 @@ local useProfileAnalyticsContext = require("@game/CorePackages/Workspace/Package
 local EventNames = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Analytics/EventNames")
 local TextKeys = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/TextKeys")
 local makeViewGroupPage = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Utils/makeViewGroupPage")
+local openViewGroupPage = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Utils/openViewGroupPage")
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags")
 local fFlagEnableGroupOverviewPane = SharedFlags.FFlagEnableGroupOverviewPane
+local fFlagEnableGroupSidebarSdui = SharedFlags.FFlagEnableGroupSidebarSdui
 local fFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
 
 local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/RobloxAppNavigation").NavigationCommands else nil
 
-function LUAUFORGE_MODULE_GLOBALS_fnV_ViewFullProfile(p2)
+function LUAUFORGE_MODULE_GLOBALS_fxM_ViewFullProfile(p2)
 	local v5 = useProfileJsonComponent(Enums.Components.ViewFullProfile) or {}
 	local v6 = useProfileWrapperContext()
 	local profileId = v6.profileId
@@ -89,7 +91,9 @@ function LUAUFORGE_MODULE_GLOBALS_fnV_ViewFullProfile(p2)
 				v14 = makeViewGroupPage(profileId)
 			end
 
-			if fFlagSignalsNavP3Dispatch then
+			if fFlagEnableGroupSidebarSdui then
+				openViewGroupPage(v14, v8)
+			elseif fFlagSignalsNavP3Dispatch then
 				navigationCommands.down(navigationCommands.fromLegacyPage(v14))
 			else
 				v8(navigateDown(v14))
@@ -134,4 +138,4 @@ function LUAUFORGE_MODULE_GLOBALS_fnV_ViewFullProfile(p2)
 	)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_fnV_ViewFullProfile
+return LUAUFORGE_MODULE_GLOBALS_fxM_ViewFullProfile

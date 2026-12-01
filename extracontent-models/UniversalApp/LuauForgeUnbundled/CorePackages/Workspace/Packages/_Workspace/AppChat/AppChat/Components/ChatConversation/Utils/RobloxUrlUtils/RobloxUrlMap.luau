@@ -3,8 +3,14 @@ local regex = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/
 local FFlagAppChatResolveShareLinkV2 = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatResolveShareLinkV2")
 local FFlagAppChatPlusReferralAssetCard = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatPlusReferralAssetCard")
 local FFlagAppChatEarlyTestingLinks = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatEarlyTestingLinks")
+local FFlagAppChatGenericShareLinkCard = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatGenericShareLinkCard")
 
 local v5 = { "ExperienceDetails" }
+local v6 = FFlagAppChatGenericShareLinkCard and "[a-zA-Z0-9-]+" or "[a-fA-F0-9-]+"
+
+local function isHexCode(value): boolean
+	return string.match(value, "^[a-fA-F0-9-]+$") ~= nil
+end
 
 local function createGameLinkMessage(p2)
 	return {
@@ -26,20 +32,28 @@ local function createShareLinkMessage(data)
 		}
 	end
 
-	if data.type then
-		return {
-			shareLink = { linkId = data.code, linkType = data.type, version = 1 }
-		}
+	if not data.type then
+		return nil
 	end
 
-	return nil
+	if FFlagAppChatGenericShareLinkCard then
+		local code = data.code
+
+		if string.match(code, "^[a-fA-F0-9-]+$") == nil then
+			return nil
+		end
+	end
+
+	return {
+		shareLink = { linkId = data.code, linkType = data.type, version = 1 }
+	}
 end
 
-local v6
+local v7
 
 if FFlagAppChatResolveShareLinkV2 then
-	v6 = {
-		{ name = "code", pattern = "[a-fA-F0-9-]+" },
+	v7 = {
+		{ name = "code", pattern = v6 },
 		{ name = "type", pattern = regex.oneOf(v5), optional = true },
 		{
 			name = "v",
@@ -48,7 +62,7 @@ if FFlagAppChatResolveShareLinkV2 then
 		}
 	}
 else
-	v6 = {
+	v7 = {
 		{ name = "code", pattern = "[a-fA-F0-9]+" },
 		{ name = "type", pattern = regex.oneOf(v5) }
 	}
@@ -66,21 +80,25 @@ return {
 		} or nil,
 		paramCallback = createGameLinkMessage
 	},
-	["/share"] = { queryParams = v6, paramCallback = createShareLinkMessage },
+	["/share"] = { queryParams = v7, paramCallback = createShareLinkMessage },
 	["/plus-referral"] = FFlagAppChatPlusReferralAssetCard and {
-		queryParams = v6,
+		queryParams = v7,
 		paramCallback = function(p2)
-			if p2.code and p2.code ~= "" then
-				return {
-					shareLink = {
-						linkId = p2.code,
-						linkType = "PlusReferral",
-						version = 2
-					}
-				}
+			if not p2.code or p2.code == "" then
+				return nil
 			end
 
-			return nil
+			if FFlagAppChatGenericShareLinkCard then
+				local code = p2.code
+
+				if string.match(code, "^[a-fA-F0-9-]+$") == nil then
+					return nil
+				end
+			end
+
+			return {
+				shareLink = { linkId = p2.code, linkType = "PlusReferral", version = 2 }
+			}
 		end
 	} or nil
 }

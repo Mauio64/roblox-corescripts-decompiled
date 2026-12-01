@@ -7,6 +7,30 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydr
 local playtestersRequests = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/PrivatePlaytesters/playtestersRequests")
 require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/PrivatePlaytesters/PrivatePlaytestersStoreTypes")
 local createPlayersGetterCache = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/PrivatePlaytesters/createPlayersGetterCache")
+local FFlagBuildExperiencePlaytesterEligibleRetry = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/PrivatePlaytesters/FFlagBuildExperiencePlaytesterEligibleRetry")
+
+local function splitAddResult(items, list)
+	local v5 = {}
+	local v6 = {}
+
+	for k, item in items do
+		if table.find(list, item) == nil then
+			table.insert(v5, item)
+		else
+			table.insert(v6, item)
+		end
+	end
+
+	return { added = v6, rejected = v5 }
+end
+
+local function isSafetyCheckFailure(p2): boolean
+	if type(p2) == "table" then
+		return p2.responseCode == 51
+	end
+
+	return false
+end
 
 local function createPrivatePlaytestersStore(options)
 	local v5 = options or {}
@@ -26,6 +50,34 @@ local function createPrivatePlaytestersStore(options)
 		end,
 		onClear = v8.clear
 	})
+
+	local function addEligibleAfterSafetyCheckFailure(p2, list, list2, p3)
+		return playtestersRequests.fetchEligiblePlaytesters(p2, list2, v6):andThen(function(list3)
+			local v10 = {}
+
+			for k, item in list2 do
+				if table.find(list3, item) ~= nil then
+					table.insert(v10, item)
+				end
+			end
+
+			if #v10 == #list2 then
+				return Promise.reject(p3)
+			end
+
+			if #v10 ~= 0 then
+				return playtestersRequests.addPlaytester(p2, v10, v6):andThen(function(p4)
+					v7.replaceItem(tostring(p2), p4)
+					return splitAddResult(list2, p4)
+				end)
+			end
+
+			v7.replaceItem(tostring(p2), list)
+			return { added = {}, rejected = list2 }
+		end, function()
+			return Promise.reject(p3)
+		end)
+	end
 
 	return {
 		MAX_INVITES = 10,
@@ -48,27 +100,42 @@ local function createPrivatePlaytestersStore(options)
 					end
 				end
 
-				if #v11 ~= 0 then
-					return playtestersRequests.addPlaytester(p2, v11, v6):andThen(function(list2)
-						v7.replaceItem(tostring(p2), list2)
+				if #v11 == 0 then
+					v7.replaceItem(tostring(p2), list)
+					return Promise.resolve({ added = {}, rejected = {} })
+				end
 
-						local v12 = {}
-						local v13 = {}
+				if FFlagBuildExperiencePlaytesterEligibleRetry then
+					return playtestersRequests.addPlaytester(p2, v11, v6):andThen(function(p4)
+						v7.replaceItem(tostring(p2), p4)
+						return splitAddResult(v11, p4)
+					end):catch(function(p4)
+						local v12 = type(p4) == "table" and p4.responseCode == 51
 
-						for k, v14 in v11 do
-							if table.find(list2, v14) == nil then
-								table.insert(v12, v14)
-							else
-								table.insert(v13, v14)
-							end
+						if v12 then
+							return addEligibleAfterSafetyCheckFailure(p2, list, v11, p4)
 						end
 
-						return { added = v13, rejected = v12 }
+						return Promise.reject(p4)
 					end)
 				end
 
-				v7.replaceItem(tostring(p2), list)
-				return Promise.resolve({ added = {}, rejected = {} })
+				return playtestersRequests.addPlaytester(p2, v11, v6):andThen(function(list2)
+					v7.replaceItem(tostring(p2), list2)
+
+					local v12 = {}
+					local v13 = {}
+
+					for k, v14 in v11 do
+						if table.find(list2, v14) == nil then
+							table.insert(v12, v14)
+						else
+							table.insert(v13, v14)
+						end
+					end
+
+					return { added = v13, rejected = v12 }
+				end)
 			end)
 		end,
 		removeInvite = function(p2, p3)

@@ -7,6 +7,10 @@ local useEffectOnce = RoactUtils.Hooks.useEffectOnce
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableGroupOverviewPane = SharedFlags.FFlagEnableGroupOverviewPane
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagEnableGroupSidebarSdui = SharedFlags2.FFlagEnableGroupSidebarSdui
+
+local v = nil
 local useIsCompactTouch
 
 if FFlagEnableGroupOverviewPane then
@@ -38,32 +42,37 @@ local useGroupsAnalytics = require(Groups.Hooks.useGroupsAnalytics)
 local EventNames = require(Groups.Analytics.EventNames)
 
 local function GroupsPage(_)
-	local v = useGroupsWrapperContext()
-	local v2 = useTokens()
-	local v3 = useGroupsListData(v.userId)
-	local v4 = useGroupsAnalytics()
-	local v5
+	if FFlagEnableGroupSidebarSdui then
+		v = v or require(Groups.Components.GroupSidebarPage)
+		return React.createElement(v)
+	end
+
+	local v2 = useGroupsWrapperContext()
+	local v3 = useTokens()
+	local v4 = useGroupsListData(v2.userId)
+	local v5 = useGroupsAnalytics()
+	local v6
 
 	if FFlagEnableGroupOverviewPane then
-		v5 = useIsCompactTouch()
+		v6 = useIsCompactTouch()
 	else
-		v5 = false
+		v6 = false
 	end
 
 	useEffectOnce(function()
-		v4.fireAnalyticsEvent(EventNames.GroupsListPageExposure)
-	end, not (v3.isLoading or v3.loadFailure))
+		v5.fireAnalyticsEvent(EventNames.GroupsListPageExposure)
+	end, not (v4.isLoading or v4.loadFailure))
 
 	local element = React.createElement(GroupsList, {
 		layoutOrder = 1,
-		groupsList = v3.groupsList,
-		canCreateGroup = v3.canCreateGroup,
-		isLoading = v3.isLoading,
-		loadFailure = v3.loadFailure
+		groupsList = v4.groupsList,
+		canCreateGroup = v4.canCreateGroup,
+		isLoading = v4.isLoading,
+		loadFailure = v4.loadFailure
 	})
 	local groupsPageContent
 
-	if FFlagEnableGroupOverviewPane and not v5 then
+	if FFlagEnableGroupOverviewPane and not v6 then
 		groupsPageContent = React.createElement(
 			View,
 			{ testId = "GroupsPage.DesktopLayout", tag = "row size-full-full" },
@@ -81,7 +90,7 @@ local function GroupsPage(_)
 				Divider = React.createElement(View, {
 					LayoutOrder = 2,
 					Size = UDim2.new(0, 1, 1, 0),
-					backgroundStyle = v2.Color.Surface.Surface_300,
+					backgroundStyle = v3.Color.Surface.Surface_300,
 					testId = "GroupsPage.Divider"
 				}),
 				MainPage = React.createElement(
@@ -93,8 +102,8 @@ local function GroupsPage(_)
 					},
 					{
 						GroupOverviewPane = React.createElement(GroupOverviewPane, {
-							groupId = v.groupId,
-							source = v.groupOverviewPaneSource
+							groupId = v2.groupId,
+							source = v2.groupOverviewPaneSource
 						})
 					}
 				)
@@ -115,8 +124,8 @@ local function GroupsPage(_)
 		FullscreenPageWithSafeArea,
 		{
 			includeStatusBar = true,
-			BackgroundColor3 = v2.Color.Surface.Surface_0.Color3,
-			BackgroundTransparency = v2.Color.Surface.Surface_0.Transparency
+			BackgroundColor3 = v3.Color.Surface.Surface_0.Color3,
+			BackgroundTransparency = v3.Color.Surface.Surface_0.Transparency
 		},
 		{ GroupsPageContent = groupsPageContent }
 	)

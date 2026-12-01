@@ -5,6 +5,7 @@ local Foundation = require(parent.Foundation)
 local Motion = require(parent.Motion)
 local React = require(parent.React)
 
+local FFlagBuildUpdatedSearchUXForGA = require(BuildExperience.Flags.FFlagBuildUpdatedSearchUXForGA)
 local FIntBuildExperienceHomeTabsSlideMilliseconds = require(BuildExperience.Flags.FIntBuildExperienceHomeTabsSlideMilliseconds)
 
 local function useBuildHomeTabsPageLayout(data)
@@ -25,18 +26,29 @@ local function useBuildHomeTabsPageLayout(data)
 	local page = tabOrder[data.activeTab] or 0
 	local v2, v3 = Motion.useMotion({ page = page })
 
-	local ref = React.useRef(data.showTabs)
-	local showTabs = data.showTabs
-	React.useLayoutEffect(function()
-		local v4 = showTabs and ref.current and not reducedMotion
-		ref.current = showTabs
-		v3(Motion.createState({ page = page }, {
-			default = Motion.transition({
-				duration = not v4 and 0 or v,
-				easingStyle = Enum.EasingStyle.Quad
-			})
-		}))
-	end, { page, v3, reducedMotion, showTabs, v })
+	if FFlagBuildUpdatedSearchUXForGA then
+		React.useLayoutEffect(function()
+			v3(Motion.createState({ page = page }, {
+				default = Motion.transition({
+					duration = reducedMotion and 0 or v,
+					easingStyle = Enum.EasingStyle.Quad
+				})
+			}))
+		end, { page, v3, reducedMotion, v })
+	else
+		local ref = React.useRef(data.showTabs)
+		local showTabs = data.showTabs
+		React.useLayoutEffect(function()
+			local v4 = showTabs and ref.current and not reducedMotion
+			ref.current = showTabs
+			v3(Motion.createState({ page = page }, {
+				default = Motion.transition({
+					duration = not v4 and 0 or v,
+					easingStyle = Enum.EasingStyle.Quad
+				})
+			}))
+		end, { page, v3, reducedMotion, showTabs, v })
+	end
 
 	return { pageOffset = v2.page, tabOrder = tabOrder }
 end

@@ -1,7 +1,9 @@
-local CorePackages = game:GetService("CorePackages")
-
-local Rodux = require(CorePackages.Packages.Rodux)
-
-return Rodux.makeActionCreator("SetCurrentSort", function(p2)
-	return { currentSort = p2 }
-end)
+return {
+	Relevance = "Relevance",
+	MostFavorited = "MostFavorited",
+	Bestselling = "Bestselling",
+	PriceLowToHigh = "PriceLowToHigh",
+	PriceHighToLow = "PriceHighToLow",
+	RecentlyCreated = "RecentlyCreated",
+	RecentlyUpdated = "RecentlyUpdated"
+}

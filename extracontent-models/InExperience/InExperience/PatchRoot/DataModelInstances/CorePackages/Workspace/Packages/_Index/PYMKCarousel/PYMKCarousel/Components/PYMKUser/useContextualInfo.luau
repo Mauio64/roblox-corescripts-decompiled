@@ -8,38 +8,44 @@ local useLocalization = Localization.Hooks.useLocalization
 local SocialCommon = require(parent2.SocialCommon)
 local getRecommendationContextualInfoDisplay = SocialCommon.Utils.getRecommendationContextualInfoDisplay
 local FFlagShowClassmatesOnPYMK = require(parent2.SharedFlags.FFlagShowClassmatesOnPYMK)
+local SharedFlags = require(parent2.SharedFlags)
+local FFlagProfilePlatformSeededPymk = SharedFlags.FFlagProfilePlatformSeededPymk
 
 require(parent2.UserList)
 
-local function useContextualInfo(p)
+local function useContextualInfo(data)
 	local localized = useLocalization({
 		singularMutualConnection = "Feature.Friends.Label.OneMutual",
 		mutualConnections = {
 			"Feature.Friends.Label.MultipleMutuals",
-			numConnections = p.recommendation.mutualFriendsCount
+			numConnections = data.recommendation.mutualFriendsCount
 		},
 		frequents = "Feature.Friends.Label.Frequent",
 		connectionRequests = "Feature.Friends.Label.Request",
 		contacts = "Feature.Friends.Description.FromContacts",
-		classmates = FFlagShowClassmatesOnPYMK and "Feature.Schools.Label.Classmates" or nil
+		classmates = FFlagShowClassmatesOnPYMK and "Feature.Schools.Label.Classmates" or nil,
+		friendOfSeed = FFlagProfilePlatformSeededPymk and data.seedUserDisplayName and {
+			"Feature.Friends.Label.FriendOfUser",
+			displayName = data.seedUserDisplayName
+		} or nil
 	})
 
 	return react.useMemo(function()
 		return getRecommendationContextualInfoDisplay({
 			recommendation = {
-				contextType = p.recommendation.contextType,
-				mutualFriendsList = p.recommendation.mutualFriendsList,
-				mutualFriendsCount = p.recommendation.mutualFriendsCount,
-				hasIncomingFriendRequest = p.hasIncomingFriendRequest
+				contextType = data.recommendation.contextType,
+				mutualFriendsList = data.recommendation.mutualFriendsList,
+				mutualFriendsCount = data.recommendation.mutualFriendsCount,
+				hasIncomingFriendRequest = data.hasIncomingFriendRequest
 			},
 			localized = localized
 		})
 	end, {
 		localized,
-		p.recommendation.contextType,
-		p.recommendation.mutualFriendsList,
-		p.recommendation.mutualFriendsCount,
-		p.hasIncomingFriendRequest
+		data.recommendation.contextType,
+		data.recommendation.mutualFriendsList,
+		data.recommendation.mutualFriendsCount,
+		data.hasIncomingFriendRequest
 	})
 end
 

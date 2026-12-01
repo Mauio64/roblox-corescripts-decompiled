@@ -1,0 +1,4 @@
+return game:DefineFastString(
+	"TrustedFriendCandidatesSectionIxpLayer",
+	"Social.FriendsLanding.TrustedFriendCandidates"
+)

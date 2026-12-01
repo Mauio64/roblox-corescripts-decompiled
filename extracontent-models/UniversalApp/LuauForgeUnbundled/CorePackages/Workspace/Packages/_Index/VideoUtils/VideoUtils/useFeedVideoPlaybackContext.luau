@@ -8,17 +8,18 @@ local useNavigationFocus = require("@game/CorePackages/Workspace/Packages/_Works
 local videoEndReason = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/Analytics/Enums").VideoEndReason
 local FeedVideoPlaybackContext = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/FeedVideoPlaybackContext")
 require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/VideoPlaybackDetectionMethod")
-
-local fFlagLuaAppSearchResultsPageGameTileVideo = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppSearchResultsPageGameTileVideo
+require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/ViewportVideoAutoplayController")
 
 local fFlagLuaAppSuppressVideoDetectorDuringScroll = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppSuppressVideoDetectorDuringScroll
 local fFlagLuaAppVideoAutoplayFeedElection = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppVideoAutoplayFeedElection
 local fFlagLuaAppOneByTwoHoverIdleAutoplay = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppOneByTwoHoverIdleAutoplay
+local fFlagLuaAppSduiSearchResultsVideoPreview = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppSduiSearchResultsVideoPreview
+local fFlagLuaAppVideoAutoplayPause = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppVideoAutoplayPause
 local fFlagEnableOnScreenAPIIntegration = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagEnableOnScreenAPIIntegration
 
 local useIsRouteOnScreen = if fFlagEnableOnScreenAPIIntegration then require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/RobloxAppNavigation").useIsRouteOnScreen else nil
 
-local function useFeedVideoPlaybackContext(p2, p3, p4, p5, p6)
+local function useFeedVideoPlaybackContext(p2, p3, p4, p5, p6, p7)
 	local v5 = if fFlagEnableOnScreenAPIIntegration then useIsRouteOnScreen() else useNavigationFocus()
 	local v6
 
@@ -36,43 +37,55 @@ local function useFeedVideoPlaybackContext(p2, p3, p4, p5, p6)
 		setState = nil
 	end
 
-	local v7 = fFlagLuaAppSearchResultsPageGameTileVideo and p3 == true and true or not v5
-	local v8 = fFlagLuaAppSuppressVideoDetectorDuringScroll and state == true
+	local v7 = fFlagLuaAppVideoAutoplayPause and p6 == true and true or nil
+	local v8 = not (fFlagLuaAppVideoAutoplayPause and v7) and not v5
+	local v9 = fFlagLuaAppSuppressVideoDetectorDuringScroll and state == true
 	local useMemo = React.useMemo
 	local function fn()
 		local new = FeedVideoPlaybackContext.new
-		local v9 = if not fFlagLuaAppOneByTwoHoverIdleAutoplay then p2 else nil
-		local v10 = if fFlagLuaAppVideoAutoplayFeedElection then p4 else nil
-		local v11 = if fFlagLuaAppVideoAutoplayFeedElection then p5 else nil
-		return new(v9, v10, v11, if fFlagLuaAppOneByTwoHoverIdleAutoplay then p6 else nil)
+		local v10 = if not fFlagLuaAppOneByTwoHoverIdleAutoplay then p2 else nil
+		local v11 = if fFlagLuaAppVideoAutoplayFeedElection then p3 else nil
+		local v12 = if fFlagLuaAppOneByTwoHoverIdleAutoplay then p4 else nil
+		return new(v10, v11, v12, if fFlagLuaAppSduiSearchResultsVideoPreview then p5 else nil)
 	end
 
-	local v10 = if fFlagLuaAppOneByTwoHoverIdleAutoplay then p6 else p2
-	local v11 = if fFlagLuaAppVideoAutoplayFeedElection then p4 else nil
-	local v13 = useMemo(fn, { v10, v11, if fFlagLuaAppVideoAutoplayFeedElection then p5 else nil })
+	local v11 = if fFlagLuaAppOneByTwoHoverIdleAutoplay then p4 else p2
+	local v12 = if fFlagLuaAppVideoAutoplayFeedElection then p3 else nil
+	local v14 = useMemo(fn, { v11, v12, if fFlagLuaAppSduiSearchResultsVideoPreview then p5 else nil })
 
 	local function fn2()
-		if v7 or fFlagLuaAppSuppressVideoDetectorDuringScroll and v8 then
+		if v8 or fFlagLuaAppSuppressVideoDetectorDuringScroll and v9 then
 			return (setmetatable({
-				videoPlaybackCoordinator = v13.videoPlaybackCoordinator,
-				viewportVideoAutoplayController = v13.viewportVideoAutoplayController,
-				disablePlayback = (not fFlagLuaAppSuppressVideoDetectorDuringScroll or v7) and true or nil,
-				disableDetectors = fFlagLuaAppSuppressVideoDetectorDuringScroll and v8 and true or nil
+				videoPlaybackCoordinator = v14.videoPlaybackCoordinator,
+				viewportVideoAutoplayController = v14.viewportVideoAutoplayController,
+				disablePlayback = (not fFlagLuaAppSuppressVideoDetectorDuringScroll or v8) and true or nil,
+				disableDetectors = fFlagLuaAppSuppressVideoDetectorDuringScroll and v9 and true or nil
 			}, FeedVideoPlaybackContext))
 		end
 
-		return v13
+		return v14
 	end
 
-	local v16 = React.useMemo(fn2, {
-		v13,
-		v7,
-		if fFlagLuaAppSuppressVideoDetectorDuringScroll then v8 else nil
+	local v17 = React.useMemo(fn2, {
+		v14,
+		v8,
+		if fFlagLuaAppSuppressVideoDetectorDuringScroll then v9 else nil
 	})
+
+	if fFlagLuaAppVideoAutoplayPause then
+		local v18 = p7 == true or v7 == true and not v5
+		React.useEffect(function()
+			local viewportVideoAutoplayController = v14.viewportVideoAutoplayController
+
+			if viewportVideoAutoplayController then
+				viewportVideoAutoplayController:setPaused(v18)
+			end
+		end, { v14.viewportVideoAutoplayController, v18 })
+	end
 
 	if fFlagLuaAppOneByTwoHoverIdleAutoplay then
 		React.useEffect(function()
-			local viewportVideoAutoplayController = v13.viewportVideoAutoplayController
+			local viewportVideoAutoplayController = v14.viewportVideoAutoplayController
 
 			if
 				v5
@@ -81,16 +94,16 @@ local function useFeedVideoPlaybackContext(p2, p3, p4, p5, p6)
 			then
 				viewportVideoAutoplayController:scheduleUpdateWinner("Y", nil, true)
 			end
-		end, { v13.viewportVideoAutoplayController, v5 })
+		end, { v14.viewportVideoAutoplayController, v5 })
 	end
 
 	local function fn3()
-		if v16.viewportVideoAutoplayController then
+		if v17.viewportVideoAutoplayController then
 			if fFlagLuaAppSuppressVideoDetectorDuringScroll then
-				v16.viewportVideoAutoplayController:setSuppressDetectorsDuringScroll(v6 == true)
+				v17.viewportVideoAutoplayController:setSuppressDetectorsDuringScroll(v6 == true)
 			end
 
-			v16.viewportVideoAutoplayController:onScrollStart()
+			v17.viewportVideoAutoplayController:onScrollStart()
 		end
 
 		if fFlagLuaAppSuppressVideoDetectorDuringScroll and v6 and setState then
@@ -98,24 +111,24 @@ local function useFeedVideoPlaybackContext(p2, p3, p4, p5, p6)
 		end
 	end
 
-	local v19 = React.useCallback(fn3, {
-		v16.viewportVideoAutoplayController,
+	local v20 = React.useCallback(fn3, {
+		v17.viewportVideoAutoplayController,
 		if fFlagLuaAppSuppressVideoDetectorDuringScroll then v6 else nil
 	})
 
-	local v20 = React.useCallback(function(p7)
+	local v21 = React.useCallback(function(p8)
 		if fFlagLuaAppSuppressVideoDetectorDuringScroll and setState then
 			setState(false)
 		end
 
-		if v16.viewportVideoAutoplayController then
-			v16.viewportVideoAutoplayController:onScrollSettled("Y", p7, nil)
+		if v17.viewportVideoAutoplayController then
+			v17.viewportVideoAutoplayController:onScrollSettled("Y", p8, nil)
 		end
-	end, { v16.viewportVideoAutoplayController })
+	end, { v17.viewportVideoAutoplayController })
 
 	if fFlagLuaAppSuppressVideoDetectorDuringScroll then
 		React.useEffect(function()
-			local viewportVideoAutoplayController2 = v16.viewportVideoAutoplayController
+			local viewportVideoAutoplayController2 = v17.viewportVideoAutoplayController
 
 			if viewportVideoAutoplayController2 and v6 then
 				local onHideConnection = AppLifecycleObserverService.OnHide:Connect(function()
@@ -130,10 +143,10 @@ local function useFeedVideoPlaybackContext(p2, p3, p4, p5, p6)
 					connection:Disconnect()
 				end
 			end
-		end, { v16.viewportVideoAutoplayController, v6 })
+		end, { v17.viewportVideoAutoplayController, v6 })
 	end
 
-	return v16, v19, v20
+	return v17, v20, v21
 end
 
 return useFeedVideoPlaybackContext

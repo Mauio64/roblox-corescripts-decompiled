@@ -1,1 +1,4 @@
-return {}
+return {
+	SearchTimeToSearchMs = "SearchTimeToSearchMs",
+	FetchRecentlyViewedItemsMs = "AXFetchRecentlyViewedItemsMs"
+}

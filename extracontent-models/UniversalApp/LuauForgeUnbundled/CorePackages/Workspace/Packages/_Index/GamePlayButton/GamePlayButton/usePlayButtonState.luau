@@ -38,6 +38,8 @@ local fFlagLuaAppPlayButtonPrivatePTEnableSingleButton = require("@game/CorePack
 local fFlagLuaAppPlayButtonPrivatePTEnableDualButton = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppPlayButtonPrivatePTEnableDualButton
 local defineFastFlag = game:DefineFastFlag("LuaAppPlaytestSingleBlocksPlayable", false)
 
+local fFlagLuaAppEnableFlexibleFeatureTileVariants = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppEnableFlexibleFeatureTileVariants
+
 local function selectPlayButtonState(p2, data, p3, p4, p5, p6, p7, p8)
 	local v5
 
@@ -166,6 +168,10 @@ return function(p2, current, duration, p3, p4, current2, p5)
 	local v5 = useDispatch()
 
 	React.useEffect(function()
+		if fFlagLuaAppEnableFlexibleFeatureTileVariants and current == "" then
+			return
+		end
+
 		local thread = nil
 
 		if duration == nil or not (duration > 0) then

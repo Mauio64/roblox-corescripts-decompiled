@@ -3,8 +3,12 @@ local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDri
 
 local impressionsTagUtility = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/Impressions").ImpressionsTagUtility
 local combineReactTags = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/RoactUtils").combineReactTags
+local VideoUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/VideoUtils")
+local viewportAutoplayColSpanAttribute = VideoUtils.ViewportAutoplayColSpanAttribute
+local viewportAutoplayCellHorizontalPaddingAttribute = VideoUtils.ViewportAutoplayCellHorizontalPaddingAttribute
 
 local fFlagSduiOptionSelectorAnchorTag = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiOptionSelectorAnchorTag
+local fFlagLuaAppSduiSearchResultsVideoPreview = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiSearchResultsVideoPreview
 
 local function SduiCollectionItem(props)
 	local layoutOrder = props.layoutOrder
@@ -29,6 +33,30 @@ local function SduiCollectionItem(props)
 			impressionsTagUtility.AddTag(ref, props.impressionsTag, props.index)
 		end
 	end, { props.impressionsTag, props.index })
+
+	local ref2 = if fFlagLuaAppSduiSearchResultsVideoPreview then React.useRef(nil) else nil
+
+	if fFlagLuaAppSduiSearchResultsVideoPreview then
+		local autoplayColSpan = props.autoplayColSpan
+		local autoplayCellHorizontalPadding = props.autoplayCellHorizontalPadding
+		React.useEffect(function()
+			local current = ref2.current
+
+			if not current or autoplayColSpan == nil then
+				return nil
+			end
+
+			current:SetAttribute(viewportAutoplayColSpanAttribute, autoplayColSpan)
+			current:SetAttribute(
+				viewportAutoplayCellHorizontalPaddingAttribute,
+				autoplayCellHorizontalPadding
+			)
+			return function()
+				current:SetAttribute(viewportAutoplayColSpanAttribute, nil)
+				current:SetAttribute(viewportAutoplayCellHorizontalPaddingAttribute, nil)
+			end
+		end, { autoplayColSpan, autoplayCellHorizontalPadding })
+	end
 
 	local v6 = React.useCallback(function(p2)
 		if props.onItemSizeChanged then
@@ -67,7 +95,7 @@ local function SduiCollectionItem(props)
 	local createElement = React.createElement
 
 	if innerWrapperSize ~= nil then
-		v5 = nil
+		v5 = if fFlagLuaAppSduiSearchResultsVideoPreview then ref2 else nil
 	end
 
 	local v9 = {
@@ -92,7 +120,7 @@ local function SduiCollectionItem(props)
 	local tag = React.Tag
 	local v10
 
-	if fFlagSduiOptionSelectorAnchorTag then
+	if fFlagSduiOptionSelectorAnchorTag or fFlagLuaAppSduiSearchResultsVideoPreview then
 		local tag2 = props.tag
 		local v12 = if props.testId then `data-testid={props.testId}` else nil
 		v10 = combineReactTags(tag2, v12)

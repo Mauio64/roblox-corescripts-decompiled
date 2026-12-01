@@ -37,7 +37,6 @@ local ToastController = require(script.Parent.ToastController)
 
 local SharedFlags = require(parent2.SharedFlags)
 local FFlagBuildExperienceInGameCaptureToChat = SharedFlags.FFlagBuildExperienceInGameCaptureToChat
-local FFlagMomentsCreationFeatureGate = SharedFlags.FFlagMomentsCreationFeatureGate
 local MomentsCommon = require(parent2.MomentsCommon)
 local GetMomentsCapabilities = MomentsCommon.Stores.GetMomentsCapabilities
 local FFlagCreateMomentsToast = require(parent.Flags.FFlagCreateMomentsToast)
@@ -45,6 +44,11 @@ local FFlagCreateMomentsToast = require(parent.Flags.FFlagCreateMomentsToast)
 local FFlagCapturesInExpMomentsToastDownloadButton = require(parent.Flags.FFlagCapturesInExpMomentsToastDownloadButton)
 
 local FFlagEnableCapturesGalleryRetrievalCoreScript = require(parent.Flags.FFlagEnableCapturesGalleryRetrievalCoreScript)
+local FFlagCapturesOmitToastContentDuration = require(parent.Flags.FFlagCapturesOmitToastContentDuration)
+local FFlagCapturesCarouselMomentsButton = require(parent.Flags.FFlagCapturesCarouselMomentsButton)
+
+local MomentsCommon2 = require(parent2.MomentsCommon)
+local Captures = MomentsCommon2.Analytics.FunnelEventNames.CreationIntentSource.Captures
 
 local _ = {
 	captureSaved = "captureSaved",
@@ -232,7 +236,7 @@ return function(_)
 		return nil
 	end)
 
-	local toastContent = React.useMemo(function()
+	local v10 = React.useMemo(function()
 		if v6 == CapturesToastType.None then
 			return nil
 		end
@@ -271,92 +275,116 @@ return function(_)
 			toastTitleKey = Dash.None
 		})
 	end, { v6, v7 })
+	local v11
+
+	if FFlagCapturesOmitToastContentDuration then
+		v11 = React.useMemo(function()
+			if v10 == nil then
+				return nil
+			end
+
+			return Dash.join(v10, { duration = Dash.None })
+		end, { v10 })
+	end
 
 	if
-		not toastContent
-		or FFlagMomentsCreationFeatureGate
-		and v6 == CapturesToastType.CaptureTakenWithMomentsCTA
+		not v10
+		or v6 == CapturesToastType.CaptureTakenWithMomentsCTA
 		and not GetMomentsCapabilities(false).getCanCreateMoments(false)
 	then
 		return nil
 	end
 
-	if not FFlagCreateMomentsToast then
-		return React.createElement(React.Fragment, {}, {
-			[v6] = React.createElement(Toast, {
-				duration = toastContent.duration,
-				show = not v8,
-				toastContent = toastContent
-			})
-		})
-	end
-
-	if v6 == CapturesToastType.CaptureTakenWithMomentsCTA then
-		return React.createElement(ToastController, {
-			title = v9("momentsTitle"),
-			text = v9("discoverPostWatch"),
-			icon = "icons/brands/moments_large",
-			actionText = v9("createAction"),
-			onAction = function()
-				if v7 and v7.captureInfo then
-					local guid = HttpService:GenerateGUID(false)
-					v4(StartMomentsCreationFlow(v7.captureInfo, guid))
-					v3.fireEvent(EventNames.XExpMomentCreationStarted, { creationSessionId = guid })
-				end
-
-				v3.fireEvent(EventNames.CapturesCreateMomentToastButtonActivated)
-			end,
-			iconAction = FFlagCapturesInExpMomentsToastDownloadButton and {
-				icon = IconName.ArrowDownToLine,
-				onActivated = function()
+	if FFlagCreateMomentsToast then
+		if v6 == CapturesToastType.CaptureTakenWithMomentsCTA then
+			return React.createElement(ToastController, {
+				title = v9("momentsTitle"),
+				text = v9("discoverPostWatch"),
+				icon = "icons/brands/moments_large",
+				actionText = v9("createAction"),
+				onAction = function()
 					if v7 and v7.captureInfo then
-						getSaveToStoragePermission({ v7.captureInfo }, nil, v4)
+						local guid = HttpService:GenerateGUID(false)
+						v4(StartMomentsCreationFlow(v7.captureInfo, guid))
+						local fireEvent = v3.fireEvent
+						local xExpMomentCreationStarted = EventNames.XExpMomentCreationStarted
+						local source
+
+						if FFlagCapturesCarouselMomentsButton then
+							source = Captures
+						end
+
+						fireEvent(xExpMomentCreationStarted, {
+							creationSessionId = guid,
+							source = source
+						})
 					end
 
-					v3.fireEvent(EventNames.CapturesCreateMomentToastDownloadActivated)
-				end
-			} or nil,
-			onDismissed = function()
-				v4(ToastVanished())
-			end,
-			duration = toastContent.duration,
-			show = not v8
-		})
-	end
+					v3.fireEvent(EventNames.CapturesCreateMomentToastButtonActivated)
+				end,
+				iconAction = FFlagCapturesInExpMomentsToastDownloadButton and {
+					icon = IconName.ArrowDownToLine,
+					onActivated = function()
+						if v7 and v7.captureInfo then
+							getSaveToStoragePermission({ v7.captureInfo }, nil, v4)
+						end
 
-	if v6 == CapturesToastType.MomentProcessing then
-		return React.createElement(ToastController, {
-			title = v9("momentProcessingTitle"),
-			text = v9("momentProcessingDescription"),
-			icon = "icons/brands/moments_large",
-			onDismissed = function()
-				v4(ToastVanished())
-			end,
-			duration = toastContent.duration,
-			show = not v8
-		})
-	end
+						v3.fireEvent(EventNames.CapturesCreateMomentToastDownloadActivated)
+					end
+				} or nil,
+				onDismissed = function()
+					v4(ToastVanished())
+				end,
+				duration = v10.duration,
+				show = not v8
+			})
+		end
 
-	if v6 == CapturesToastType.MomentFailed then
-		return React.createElement(React.Fragment, {}, {
-			[v6] = React.createElement(ToastController, {
-				title = v9("momentFailedTitle"),
-				text = v9("momentFailedDescription"),
+		if v6 == CapturesToastType.MomentProcessing then
+			return React.createElement(ToastController, {
+				title = v9("momentProcessingTitle"),
+				text = v9("momentProcessingDescription"),
 				icon = "icons/brands/moments_large",
 				onDismissed = function()
 					v4(ToastVanished())
 				end,
-				duration = toastContent.duration,
+				duration = v10.duration,
 				show = not v8
 			})
-		})
+		end
+
+		if v6 == CapturesToastType.MomentFailed then
+			return React.createElement(React.Fragment, {}, {
+				[v6] = React.createElement(ToastController, {
+					title = v9("momentFailedTitle"),
+					text = v9("momentFailedDescription"),
+					icon = "icons/brands/moments_large",
+					onDismissed = function()
+						v4(ToastVanished())
+					end,
+					duration = v10.duration,
+					show = not v8
+				})
+			})
+		end
 	end
 
-	return React.createElement(React.Fragment, {}, {
-		[v6] = React.createElement(Toast, {
-			duration = toastContent.duration,
-			show = not v8,
-			toastContent = toastContent
-		})
-	})
+	local createElement = React.createElement
+	local fragment = React.Fragment
+	local createElement2 = React.createElement
+	local v12 = {
+		duration = v10.duration,
+		show = not v8,
+		toastContent = 0
+	}
+	local toastContent
+
+	if FFlagCapturesOmitToastContentDuration then
+		toastContent = v11 or v10
+	else
+		toastContent = v10
+	end
+
+	v12.toastContent = toastContent
+	return createElement(fragment, {}, { [v6] = createElement2(Toast, v12) })
 end

@@ -5,7 +5,7 @@ local Foundation = require(parent.Foundation)
 local React = require(parent.React)
 
 local FoundationProvider = Foundation.FoundationProvider
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local View = Foundation.View
 local usePreferences = Foundation.Hooks.usePreferences
 local useTokens = Foundation.Hooks.useTokens
@@ -16,7 +16,7 @@ local function TransientSnackbar(props)
 	local v = useTokens()
 	local v2 = usePreferences()
 
-	local element = React.createElement(Snackbar, {
+	local element = React.createElement(Snackbar_DEPRECATED, {
 		title = props.title,
 		icon = props.icon,
 		action = props.actionText and {

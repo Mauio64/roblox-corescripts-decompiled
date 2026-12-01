@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/SignalsReact/SignalsReact"))
+return require("@luauforge/bundled/gsE")

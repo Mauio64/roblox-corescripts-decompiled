@@ -1,3 +1,9 @@
+local v5
+
+if require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/SharedFlags").FFlagSplitPaneAvatarInitialSnapshot then
+	v5 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Stores/AppearanceSnapshotStore")
+end
+
 local module = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Components/CatalogItemCard/CatalogItemCard")
 local module2 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Components/CatalogRowItemCard/CatalogRowItemCard")
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Components/CatalogRowItemCard/CatalogRowItemCardFooter")
@@ -193,6 +199,7 @@ return {
 		Actions = { CharacterHistoryStateChangeButtonActivated = module48 }
 	},
 	Stores = {
+		getAppearanceSnapshotStore = v5,
 		AnimatedVisibilityStore = {
 			createAnimatedVisibilityStore = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Stores/AnimatedVisibilityStore/createAnimatedVisibilityStore"),
 			AnimatedVisibilityContext = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Stores/AnimatedVisibilityStore/AnimatedVisibilityContext"),
@@ -211,6 +218,7 @@ return {
 	},
 	Utils = {
 		createSelectorSignal = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Utils/createSelectorSignal"),
+		createAssetIdListGetter = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Utils/createAssetIdListGetter"),
 		buildHumanoidDescription = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Utils/Humanoid/buildHumanoidDescription"),
 		getAssetIdToAssetTypeIdFromHumanoidDescription = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Utils/Humanoid/getAssetIdToAssetTypeIdFromHumanoidDescription"),
 		getHumanoidDescriptionFromState = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Utils/Humanoid/getHumanoidDescriptionFromState"),

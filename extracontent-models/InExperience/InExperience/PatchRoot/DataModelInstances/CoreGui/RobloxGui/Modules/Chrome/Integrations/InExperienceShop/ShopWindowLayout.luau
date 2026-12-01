@@ -8,6 +8,7 @@ local ViewportUtil = require(Chrome.ChromeShared.Service.ViewportUtil)
 local Constants = require(Chrome.ChromeShared.Unibar.Constants)
 
 local FFlagCenterInExperienceShopWindow = require(CorePackages.Workspace.Packages.InExperienceShop.FFlagCenterInExperienceShopWindow)
+local FFlagLogFreeTrialDotAndMenuItemClick = require(Chrome.Flags.FFlagLogFreeTrialDotAndMenuItemClick)
 
 local v = false
 
@@ -75,11 +76,20 @@ function ShopWindowLayout.openInExperienceShopWindow()
 	end
 
 	if Service:isIntegrationValid(IN_EXPERIENCE_SHOP_ID) then
-		Service:activate(IN_EXPERIENCE_SHOP_ID)
-		return
-	end
+		if FFlagLogFreeTrialDotAndMenuItemClick then
+			local trialIndicatorShopOpen = require(script.Parent.trialIndicatorShopOpen)
+			trialIndicatorShopOpen.beginOutsideTrialIndicator()
+		end
 
-	toggleInExperienceShopWindow() -- inferred equivalent call
+		Service:activate(IN_EXPERIENCE_SHOP_ID)
+
+		if FFlagLogFreeTrialDotAndMenuItemClick then
+			local trialIndicatorShopOpen = require(script.Parent.trialIndicatorShopOpen)
+			trialIndicatorShopOpen.finishOutsideTrialIndicator()
+		end
+	else
+		toggleInExperienceShopWindow() -- inferred equivalent call
+	end
 end
 
 return ShopWindowLayout

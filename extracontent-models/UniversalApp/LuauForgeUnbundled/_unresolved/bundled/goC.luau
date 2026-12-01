@@ -1,30 +1,52 @@
-local HttpService = game:GetService("HttpService")
+local setAuthenticationStatus = require("@luauforge/bundled/goy").Actions.SetAuthenticationStatus
+local module = require("@luauforge/bundled/dRK")
+local module2 = require("@luauforge/bundled/gnX")
+local module3 = require("@luauforge/bundled/goA")
+local module4 = require("@luauforge/bundled/gns")
+local module5 = require("@luauforge/bundled/dMt")
+local module6 = require("@luauforge/bundled/epT")
+local module7 = require("@luauforge/bundled/dMs")
 
-require("@luauforge/bundled/goa")
+local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
+local fFlagUseSignalsForAuthenticationStatus = SharedFlags.FFlagUseSignalsForAuthenticationStatus
+local getAuthenticationStatusStore
 
-local module = require("@luauforge/bundled/gog")
-local module2 = require("@luauforge/bundled/goD")
-require("@luauforge/bundled/gnE")
-local module3 = require("@luauforge/bundled/goc")
+if fFlagUseSignalsForAuthenticationStatus then
+	getAuthenticationStatusStore = require("@luauforge/bundled/goy").GetAuthenticationStatusStore
+else
+	getAuthenticationStatusStore = nil
+end
 
-return function(p2, p3)
-	return function()
-		return module2(p2, p3):andThen(function(p4)
-			if p4 and p4.responseBody and p4.responseBody ~= "" then
-				return { isError = false, data = p4.responseBody }
+local fFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
+
+local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@luauforge/bundled/dMy").NavigationCommands else nil
+
+return function(p2)
+	return function(object)
+		return module4(p2):andThen(function(p3)
+			module2.setRobloxLocaleId(p3.signupAndLoginLocale)
+
+			if fFlagUseSignalsForAuthenticationStatus then
+				getAuthenticationStatusStore(false).setAuthenticationStatus(module3.LOGGED_OUT)
+			else
+				object:dispatch(setAuthenticationStatus(module3.LOGGED_OUT))
 			end
 
-			return { isError = true, errorCode = 0, errorKey = module3.UnknownErrorKey }
-		end, function(p4)
-			local v5 = (not p4.Body or p4.Body == "") and 0
-				or HttpService:JSONDecode(p4.Body).errors[1].code
-
-			local unknownErrorKey = module3.UnknownErrorKey
-			return {
-				isError = true,
-				errorCode = v5,
-				errorKey = v5 == module.IdentifierInvalid and "Authentication.AccountRecovery.Message.Error.AccountNotFound" or v5 == module.TooManyRequests and "Authentication.AccountRecovery.Message.Error.TooManyRequests" or unknownErrorKey
-			}
+			if module7.WeChatLoginEnabled() then
+				object:dispatch(module({
+					{ name = module5.WeChatLoginWrapper }
+				}))
+			elseif module7.LuaAppLoginUIEnabled() then
+				object:dispatch(module({
+					{ name = module5.Landing }
+				}))
+			elseif fFlagSignalsNavP3Dispatch then
+				navigationCommands.down(navigationCommands.fromLegacyPage({
+					name = module5.LoginNative
+				}))
+			else
+				object:dispatch(module6({ name = module5.LoginNative }))
+			end
 		end)
 	end
 end

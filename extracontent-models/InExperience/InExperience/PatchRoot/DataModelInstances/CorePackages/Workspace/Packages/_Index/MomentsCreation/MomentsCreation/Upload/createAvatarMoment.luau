@@ -11,6 +11,7 @@ local makeCreationEventFields = require(MomentsCreation.Analytics.makeCreationEv
 local createAvatarMomentLook = require(MomentsCreation.Requests.createAvatarMomentLook)
 local makePostMetadata = require(MomentsCreation.Utils.makePostMetadata)
 require(MomentsCreation.Types.CreationFlowTypes)
+local FFlagMomentsAvatarPostEmoteName = require(MomentsCreation.Flags.FFlagMomentsAvatarPostEmoteName)
 
 local function fireAvatarMomentFailure(p: string, p2: string, p3: string?)
 	local v = { status = "GenericFailure", error = `{p}: {p2}` }
@@ -29,10 +30,16 @@ local function postAvatarMoment(p, outfitId: number, edits, description: string,
 		p2
 	)
 
+	local avatar = { outfitId = outfitId, cameraData = p.AvatarPost.cameraData, emoteName = 0 }
+	local emoteName
+
+	if FFlagMomentsAvatarPostEmoteName then
+		emoteName = p.SceneSpec.args.emote
+	end
+
+	avatar.emoteName = emoteName
 	postMetadata.media = {
-		{
-			avatar = { outfitId = outfitId, cameraData = p.AvatarPost.cameraData }
-		}
+		{ avatar = avatar }
 	}
 
 	local success, result = pcall(function()

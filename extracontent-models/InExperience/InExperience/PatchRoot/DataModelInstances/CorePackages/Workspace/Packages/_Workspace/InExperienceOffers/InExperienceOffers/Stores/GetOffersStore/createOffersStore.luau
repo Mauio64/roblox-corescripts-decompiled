@@ -17,7 +17,6 @@ local isNotificationEligible = require(InExperienceOffers.Utils.isNotificationEl
 local FeatureKey = require(InExperienceOffers.Enums.FeatureKey)
 local NotificationLocation = require(InExperienceOffers.Enums.NotificationLocation)
 local FFlagHideOfferNotificationsWhenShopEmpty = SharedFlags.FFlagHideOfferNotificationsWhenShopEmpty
-local FFlagOffersRespectExpiration = require(InExperienceOffers.Flags.FFlagOffersRespectExpiration)
 local FFlagOffersMergeStoreResults = require(InExperienceOffers.Flags.FFlagOffersMergeStoreResults)
 local FFlagUseMockUserOffers = require(InExperienceOffers.Flags.FFlagUseMockUserOffers)
 local FIntOfferExpirationRefetchBufferSeconds = require(InExperienceOffers.Flags.FIntOfferExpirationRefetchBufferSeconds)
@@ -251,20 +250,14 @@ local function createOffersStore()
 		end
 
 		v(v6)
-
-		if FFlagOffersRespectExpiration then
-			scheduleExpirationRefetch(v6)
-		end
+		scheduleExpirationRefetch(v6)
 	end
 
-	local function commitMergedOffers(p, p2) -- 2 equivalent calls inferred from this helper
+	local function commitMergedOffers(p, p2) -- 1 equivalent call inferred from this helper
 		local v6 = bucketResponse(p2)
 		local v7 = mergeRequestedKeys(sessionScopedSignal(false), v6, p)
 		v(v7)
-
-		if FFlagOffersRespectExpiration then
-			scheduleExpirationRefetch(v7)
-		end
+		scheduleExpirationRefetch(v7)
 	end
 
 	local function expireShopOffers()
@@ -302,19 +295,6 @@ local function createOffersStore()
 	end
 
 	local function fetchOffers(p)
-		if not FFlagOffersRespectExpiration then
-			v4(p):andThen(function(p2)
-				if FFlagOffersMergeStoreResults then
-					commitMergedOffers(p, p2) -- inferred equivalent call
-				else
-					commitOffers(p2)
-				end
-			end):catch(function(p2)
-				OffersDebugLogger.log("fetchOffers failed: " .. tostring(p2))
-			end)
-			return
-		end
-
 		v5 = p
 		cancelExpirationRefetch() -- inferred equivalent call
 		count2 += 1

@@ -3,7 +3,7 @@ local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePl
 local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Enums")
 local getProfilePlatform = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Networking/getProfilePlatform")
 
-function LUAUFORGE_MODULE_GLOBALS_ffB_refreshProfilePlatform(data)
+function LUAUFORGE_MODULE_GLOBALS_fph_refreshProfilePlatform(data)
 	local mapped = Cryo.List.map(data.components, function(p2)
 		local v5 = { component = p2 }
 
@@ -22,4 +22,4 @@ function LUAUFORGE_MODULE_GLOBALS_ffB_refreshProfilePlatform(data)
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_ffB_refreshProfilePlatform
+return LUAUFORGE_MODULE_GLOBALS_fph_refreshProfilePlatform

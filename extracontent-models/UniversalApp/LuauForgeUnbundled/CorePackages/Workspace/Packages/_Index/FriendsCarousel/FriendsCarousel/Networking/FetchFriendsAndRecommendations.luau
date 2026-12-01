@@ -1,15 +1,9 @@
-local UserInputService = game:GetService("UserInputService")
-
 local dependencies = require("@game/CorePackages/Workspace/Packages/_Index/FriendsCarousel/FriendsCarousel/dependencies")
-local ThirdPartyUserService = game:GetService("ThirdPartyUserService")
 
 local networkingFriends = dependencies.NetworkingFriends
 local networkingAliases = dependencies.NetworkingAliases
-local roduxFriends = dependencies.RoduxFriends
-local roduxAnalytics = dependencies.RoduxAnalytics
 local promise = dependencies.Promise
 local dash = dependencies.Dash
-local showRecommendations = require("@game/CorePackages/Workspace/Packages/_Index/FriendsCarousel/FriendsCarousel/Utils/showRecommendations")
 
 local eventNames = require("@game/CorePackages/Workspace/Packages/_Index/FriendsCarousel/FriendsCarousel/Analytics").EventNames
 local analytics = require("@game/CorePackages/Workspace/Packages/_Index/FriendsCarousel/FriendsCarousel/Analytics").Analytics
@@ -18,33 +12,10 @@ local FetchNames = require("@game/CorePackages/Workspace/Packages/_Index/Friends
 local retrievalStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCarousel/UIBlox").App.Loading.Enum.RetrievalStatus
 
 local UserSorts = require("@game/CorePackages/Workspace/Packages/_Index/FriendsCarousel/FriendsCarousel/Common/UserSorts")
-local RECOMMENDATION_SESSION_ID_KEY = require("@game/CorePackages/Workspace/Packages/_Index/FriendsCarousel/FriendsCarousel/Common/Constants").RECOMMENDATION_SESSION_ID_KEY
-local socialCommon = dependencies.SocialCommon
-local recommendationSourceEnum = socialCommon.Enums.RecommendationSourceEnum
-local contextualInfoTypes = socialCommon.Enums.ContextualInfoTypes
 
 local timers = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCarousel/SocialLuaAnalytics").Analytics.Timing.Timers
 
 local v5 = dependencies.logger:new("FriendsCarousel/FetchFriendsAndRecommendations")
-
-local isSubjectToDesktopPolicies = dependencies.isSubjectToDesktopPolicies
-local fFlagEnableRecommendationsForPCGDK = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCarousel/SharedFlags").FFlagEnableRecommendationsForPCGDK
-local fFlagFixIsConsoleCheckForSocialCarousel = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCarousel/SharedFlags").FFlagFixIsConsoleCheckForSocialCarousel
-
-local fFlagSocialCarouselMigrateRecommendations = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCarousel/SharedFlags").FFlagSocialCarouselMigrateRecommendations
-
-local fFlagLuaSupportMicroGamepadPreferredInput = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCarousel/SharedFlags").FFlagLuaSupportMicroGamepadPreferredInput
-
-local function fn(p2)
-	return showRecommendations(p2) and not isSubjectToDesktopPolicies()
-		or showRecommendations(p2)
-		and fFlagEnableRecommendationsForPCGDK
-		and ThirdPartyUserService
-		and ThirdPartyUserService:HaveActiveUser()
-		or showRecommendations(p2)
-		and fFlagFixIsConsoleCheckForSocialCarousel
-		and (UserInputService.PreferredInput == Enum.PreferredInput.Gamepad or fFlagLuaSupportMicroGamepadPreferredInput and UserInputService.PreferredInput == Enum.PreferredInput.MicroGamepad)
-end
 
 local v6 = 0
 
@@ -84,50 +55,7 @@ return function(p2)
 				v5:info(`GetTagsFromUserIds failed: {p4}`)
 			end)
 
-			if fn(v9) and not fFlagSocialCarouselMigrateRecommendations then
-				object:dispatch(networkingFriends.GetFriendRecommendationsFromUserId.API({
-					targetUserId = localUserId
-				})):andThen(function(p4)
-					local data2 = p4.responseBody.data
-					local mapped = dash.map(data2, function(data3)
-						if data3.contextType == contextualInfoTypes.Contacts then
-							return data3.contactId
-						end
-
-						return data3.id
-					end)
-
-					object:dispatch(roduxFriends.Actions.RecommendationSourceCreated({
-						source = recommendationSourceEnum.HomepageFriendsCarousel,
-						recommendationIds = mapped
-					}))
-
-					local recommendationRequestId = p4.responseBody.recommendationRequestId
-					object:dispatch(roduxAnalytics.Actions.SessionIdUpdated({
-						sessionKey = RECOMMENDATION_SESSION_ID_KEY,
-						sessionId = recommendationRequestId
-					}))
-
-					return promise.resolve(p4):andThen(function(p5)
-						if fireAnalyticsEvent then
-							local data3 = p5.responseBody.data
-							local v13 = data3 and #data3 or 0
-							local recommendationRequestId2 = p5.responseBody.recommendationRequestId
-
-							fireAnalyticsEvent(eventNames.CarouselLoadedWithUsers, {
-								friendCount = v9,
-								recommendationCount = v13,
-								recommendationLimit = true,
-								refreshCount = v6,
-								fetchedRecommendations = true,
-								recommendationSessionId = recommendationRequestId2
-							})
-						end
-					end)
-				end):catch(function(p4)
-					v5:info(`GetFriendRecommendationsFromUserId failed: {p4}`)
-				end)
-			elseif fireAnalyticsEvent then
+			if fireAnalyticsEvent then
 				fireAnalyticsEvent(eventNames.CarouselLoadedWithUsers, {
 					friendCount = v9,
 					recommendationCount = 0,

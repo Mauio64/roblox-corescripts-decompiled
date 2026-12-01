@@ -38,7 +38,7 @@ require(script.Parent.types)
 local FFlagMediaSelectorErrorLogging = require(BuildExperience.Flags.FFlagMediaSelectorErrorLogging)
 
 local formatError = require(BuildExperience.utils.formatError)
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 
 local function IconThumbnailsEditor(p)
 	local v = useCompositionLayout()
@@ -671,7 +671,7 @@ local function IconThumbnailsEditor(p)
 			View,
 			{ tag = "row align-x-center size-full-0 auto-y padding-x-large", LayoutOrder = 0 },
 			{
-				Snackbar = React.createElement(Snackbar, {
+				Snackbar = React.createElement(Snackbar_DEPRECATED, {
 					title = state9,
 					onClose = onClose,
 					testId = "MediaSelector.error-snackbar"

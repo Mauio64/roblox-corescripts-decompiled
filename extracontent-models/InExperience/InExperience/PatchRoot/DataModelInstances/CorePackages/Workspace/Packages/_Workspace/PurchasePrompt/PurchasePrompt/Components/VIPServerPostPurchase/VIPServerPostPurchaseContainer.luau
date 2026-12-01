@@ -32,6 +32,7 @@ local useVIPServerJoinViewModel = require(script.Parent.useVIPServerJoinViewMode
 local function VIPServerConfiguration(props)
 	local v = useVIPServerConfigurationViewModel({
 		defaultServerName = props.serverName,
+		gameName = props.gameName,
 		price = props.price,
 		offerType = props.offerType,
 		generateLink = props.generateLink,
@@ -107,6 +108,7 @@ local function VIPServerPostPurchase(props)
 
 	return React.createElement(VIPServerConfiguration, {
 		serverName = props.serverName,
+		gameName = props.gameName,
 		price = props.price,
 		offerType = props.offerType,
 		generateLink = props.generateLink,

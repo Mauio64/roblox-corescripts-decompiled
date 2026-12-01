@@ -52,11 +52,15 @@ local function CarouselContainer(p2)
 		v10 = nil
 	end
 
-	return createElement(Carousel, {
+	local v12 = {
 		onActivateHeader = v9,
 		onTileContentChanged = v10,
-		appCompositionEnabled = p2.appCompositionEnabled
-	})
+		appCompositionEnabled = p2.appCompositionEnabled,
+		carouselFrameRef = 0
+	}
+	local v13 = if fFlagShowRequestsInCarouselForAllUsers then p2.carouselFrameRef else nil
+	v12.carouselFrameRef = v13
+	return createElement(Carousel, v12)
 end
 
 return CarouselContainer

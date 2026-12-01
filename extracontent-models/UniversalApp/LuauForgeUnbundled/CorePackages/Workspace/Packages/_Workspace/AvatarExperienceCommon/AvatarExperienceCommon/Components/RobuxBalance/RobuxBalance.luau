@@ -7,6 +7,8 @@ local useCursor = Foundation.Hooks.useCursor
 
 local fFlagAXResetAvatarButton = AvatarExperienceFlags.FFlagAXResetAvatarButton
 
+local fFlagAXRobuxBalanceAndPhotoboothButtonOverMedia = AvatarExperienceFlags.FFlagAXRobuxBalanceAndPhotoboothButtonOverMedia
+
 return (React.forwardRef(function(props, p2)
 	local v5 = Foundation.Hooks.useTokens()
 
@@ -21,26 +23,50 @@ return (React.forwardRef(function(props, p2)
 		end
 	end, {})
 
-	return React.createElement(Foundation.View, {
+	local createElement = React.createElement
+	local view = Foundation.View
+	local v10 = {
 		tag = fFlagAXResetAvatarButton and "row auto-xy align-y-center radius-circle padding-x-large gap-xsmall size-0-1000" or "row auto-xy align-y-center radius-circle padding-x-large gap-xsmall size-0-1100",
 		testId = "RobuxBalance",
 		ref = p2,
 		onActivated = props.onActivated,
-		onStateChanged = v9,
-		backgroundStyle = v7:map(function(p3)
+		onStateChanged = 0,
+		backgroundStyle = 0,
+		stateLayer = 0,
+		selection = 0
+	}
+
+	if fFlagAXRobuxBalanceAndPhotoboothButtonOverMedia then
+		v9 = nil
+	end
+
+	v10.onStateChanged = v9
+	local v11
+
+	if fFlagAXRobuxBalanceAndPhotoboothButtonOverMedia then
+		v11 = v5.Color.OverMedia.OverMedia_0
+	else
+		v11 = v7:map(function(p3)
 			if p3 then
 				return v5.Color.Shift.Shift_200
 			end
 
 			return v5.Color.Surface.Surface_0
-		end),
-		stateLayer = { affordance = Foundation.Enums.StateLayerAffordance.None },
-		selection = {
-			Selectable = true,
-			SelectionImageObject = v6,
-			NextSelectionLeft = props.NextSelectionLeft
-		}
-	}, {
+		end)
+	end
+
+	v10.backgroundStyle = v11
+
+	v10.stateLayer = not fFlagAXRobuxBalanceAndPhotoboothButtonOverMedia
+		and { affordance = Foundation.Enums.StateLayerAffordance.None }
+		or nil
+
+	v10.selection = {
+		Selectable = true,
+		SelectionImageObject = v6,
+		NextSelectionLeft = props.NextSelectionLeft
+	}
+	return createElement(view, v10, {
 		RobuxBalanceIcon = React.createElement(Foundation.Icon, {
 			name = "robux",
 			style = v5.Color.ActionStandard.Foreground,

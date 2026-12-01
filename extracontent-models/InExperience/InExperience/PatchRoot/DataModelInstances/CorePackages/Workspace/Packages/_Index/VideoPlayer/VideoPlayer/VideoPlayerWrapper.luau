@@ -1,7 +1,10 @@
-local parent = script:FindFirstAncestor("VideoPlayer").Parent
+local VideoPlayer = script:FindFirstAncestor("VideoPlayer")
+local parent = VideoPlayer.Parent
 
 local React = require(parent.React)
 local ArgCheck = require(parent.ArgCheck)
+
+local FFlagLuaAppInterstitialAdVideoUsage = require(VideoPlayer.Flags.FFlagLuaAppInterstitialAdVideoUsage)
 
 local function VideoPlayerWrapper(props)
 	local videoContent = React.useMemo(function()
@@ -49,15 +52,23 @@ local function VideoPlayerWrapper(props)
 		end
 	end, { props.videoPlayerRef, props.videoDisplayRef })
 
-	return React.createElement("VideoPlayer", {
-		Name = "VideoPlayer",
-		VideoContent = videoContent,
-		Volume = props.muted and 0 or 1,
-		Looping = props.looped or false,
-		[React.Event.DidLoop] = v,
-		[React.Event.DidEnd] = v2,
-		ref = props.videoPlayerRef
-	})
+	local createElement = React.createElement
+	local v3 = {}
+	v3.Name = "VideoPlayer"
+	v3.VideoContent = videoContent
+	v3.Volume = props.muted and 0 or 1
+	v3.Looping = props.looped or false
+	local internalVideoUsage
+
+	if FFlagLuaAppInterstitialAdVideoUsage then
+		internalVideoUsage = props.internalVideoUsage
+	end
+
+	v3.InternalVideoUsage = internalVideoUsage
+	v3[React.Event.DidLoop] = v
+	v3[React.Event.DidEnd] = v2
+	v3.ref = props.videoPlayerRef
+	return createElement("VideoPlayer", v3)
 end
 
 return VideoPlayerWrapper

@@ -1,5 +1,3 @@
-local FFlagBlockRobuxTileClickInShop = require(script.Parent.FFlagBlockRobuxTileClickInShop)
-
-return function()
-	return FFlagBlockRobuxTileClickInShop
+return function(): boolean
+	return true
 end

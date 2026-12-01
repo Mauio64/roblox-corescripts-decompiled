@@ -1,10 +1,9 @@
 local CorePackages = game:GetService("CorePackages")
-local module = require("@luauforge/bundled/dzP")
+
 local Rodux = require(CorePackages.Packages.Rodux)
 
-return Rodux.makeActionCreator("AddAvatarAutocompleteSuggestion", function(p2, p3)
-	module.isType(p2, "string", "Actions.AddAutocompleteSuggestion.prefix")
-	module.isType(p3, "table", "Actions.AddAutocompleteSuggestion.autocompleteSuggestions")
+require("@luauforge/bundled/dWI")
 
-	return { prefix = p2, autocompleteSuggestions = p3 }
+return Rodux.makeActionCreator("UpdateLookDetails", function(p2, p3)
+	return { lookId = p2, lookDetails = p3 }
 end)

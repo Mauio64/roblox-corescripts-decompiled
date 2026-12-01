@@ -13,6 +13,7 @@ local constants = require("@game/CorePackages/Workspace/Packages/_Workspace/Song
 local getFFlagSongbirdPopoverSubmenu = require("@game/CorePackages/Workspace/Packages/_Workspace/Songbird/Songbird/Flags/getFFlagSongbirdPopoverSubmenu")
 
 local getFFlagChromeMusicWindowTopbarReappearsOnGamepad = require("@game/CorePackages/Workspace/Packages/_Workspace/Songbird/SharedFlags").GetFFlagChromeMusicWindowTopbarReappearsOnGamepad
+local fFlagAlignSideSheetWindowCloseRight = require("@game/CorePackages/Workspace/Packages/_Workspace/Songbird/SharedFlags").FFlagAlignSideSheetWindowCloseRight
 
 local createNextOrder = ReactUtils.createNextOrder
 local usePrevious = ReactUtils.usePrevious
@@ -196,11 +197,58 @@ local function ChromeWindowFrame(p2)
 	local createElement2 = React.createElement
 	local view2 = Foundation.View
 
-	local v22 = {
-		CollapsibleTitleBar = React.createElement(CollapsibleFrame, {
-			isCollapsed = not state,
-			LayoutOrder = nextOrder()
-		}, {
+	local createElement3 = React.createElement
+
+	local v23 = {
+		isCollapsed = not state,
+		LayoutOrder = nextOrder()
+	}
+	local v24
+
+	if fFlagAlignSideSheetWindowCloseRight then
+		local v25 = nextOrder()
+		local v26 = nextOrder()
+		local v27 = nextOrder()
+
+		v24 = {
+			TitleBar = React.createElement(
+				Foundation.View,
+				{ tag = "size-full-0 auto-y row flex-between items-center" },
+				{
+					Actions = React.createElement(
+						Foundation.View,
+						{
+							tag = "auto-xy row",
+							LayoutOrder = v27,
+							onAbsoluteSizeChanged = v15
+						},
+						{
+							CloseButton = React.createElement(Foundation.IconButton, {
+								icon = Foundation.Enums.IconName.X,
+								layoutOrder = v26,
+								size = Foundation.Enums.IconSize.Medium,
+								onActivated = v13,
+								ref = v7
+							})
+						}
+					),
+					CenterAlignedTitle = React.createElement(
+						Foundation.View,
+						{ tag = "size-full-0 shrink auto-y", LayoutOrder = v25 },
+						{
+							Title = React.createElement(Foundation.Text, {
+								tag = "size-full-0 text-title-medium content-emphasis",
+								Text = joined.title,
+								fontStyle = v6.Typography.TitleMedium,
+								Position = UDim2.new(0, state2.X / 2, 0, 0)
+							})
+						}
+					)
+				}
+			)
+		}
+	else
+		v24 = {
 			TitleBar = React.createElement(
 				Foundation.View,
 				{ tag = "size-full-0 auto-y row flex-between items-center" },
@@ -236,25 +284,29 @@ local function ChromeWindowFrame(p2)
 					)
 				}
 			)
-		}),
+		}
+	end
+
+	local children = {
+		CollapsibleTitleBar = createElement3(CollapsibleFrame, v23, v24),
 		Divider = 0,
 		Content = 0
 	}
 
-	local v23 = if state then React.createElement(Foundation.View, {
+	local v25 = if state then React.createElement(Foundation.View, {
 		backgroundStyle = v6.Color.Stroke.Emphasis,
 		Size = UDim2.new(1, 0, 0, 1),
 		LayoutOrder = nextOrder()
 	}) else nil
-	v22.Divider = v23
+	children.Divider = v25
 
-	local createElement3 = React.createElement
+	local createElement4 = React.createElement
 	local view3 = Foundation.View
-	local v24 = {
+	local v26 = {
 		tag = "size-full-0 auto-y row flex-between items-center padding-left-small padding-y-small",
 		LayoutOrder = nextOrder()
 	}
-	local v25 = {
+	local v27 = {
 		Body = React.createElement(
 			Foundation.View,
 			{ tag = "size-full-0 auto-y shrink clip", LayoutOrder = nextOrder() },
@@ -263,23 +315,23 @@ local function ChromeWindowFrame(p2)
 		Actions = 0
 	}
 
-	local createElement4 = React.createElement
+	local createElement5 = React.createElement
 	local view4 = Foundation.View
-	local v26 = {
+	local v28 = {
 		tag = "auto-xy row flex-between items-center",
 		LayoutOrder = nextOrder()
 	}
 
-	local v28 = if joined.actions then React.createElement(
+	local v30 = if joined.actions then React.createElement(
 		Foundation.View,
 		{ tag = "row auto-xy", LayoutOrder = nextOrder() },
 		joined.actions
 	) else nil
-	local v29
+	local v31
 
 	if getFFlagSongbirdPopoverSubmenu() then
 		if joined.menuItems and v9 ~= Responsive.Input.Directional then
-			v29 = React.createElement(Foundation.IconButton, {
+			v31 = React.createElement(Foundation.IconButton, {
 				icon = "icons/common/overflow",
 				size = Foundation.Enums.IconSize.Medium,
 				onActivated = joined.onToggleSubMenu,
@@ -287,7 +339,7 @@ local function ChromeWindowFrame(p2)
 			})
 		end
 	elseif joined.submenu and v9 ~= Responsive.Input.Directional then
-		v29 = React.createElement(Foundation.IconButton, {
+		v31 = React.createElement(Foundation.IconButton, {
 			icon = "icons/common/overflow",
 			size = Foundation.Enums.IconSize.Medium,
 			onActivated = joined.onToggleSubMenu,
@@ -296,47 +348,47 @@ local function ChromeWindowFrame(p2)
 		})
 	end
 
-	v25.Actions = createElement4(view4, v26, {
-		CustomActions = v28,
-		OverflowButton = v29
+	v27.Actions = createElement5(view4, v28, {
+		CustomActions = v30,
+		OverflowButton = v31
 	})
-	v22.Content = createElement3(view3, v24, v25)
+	children.Content = createElement4(view3, v26, v27)
 	local v20 = {
 		WindowFrame = createElement2(
 			view2,
 			{
 				tag = "size-full-0 auto-y bg-over-media-100 radius-medium col gap-xxsmall stroke-emphasis"
 			},
-			v22
+			children
 		),
 		SubMenu = 0,
 		OverflowMenu = 0
 	}
-	local v30
+	local v32
 
 	if not (getFFlagSongbirdPopoverSubmenu() or not (joined.submenu and joined.isSubMenuOpen)) then
-		local createElement5 = React.createElement
+		local createElement6 = React.createElement
 		local view5 = Foundation.View
 
-		local v32 = if v11 then UDim2.fromScale(1, 0) + UDim2.fromOffset(v6.Gap.Small, 0) else UDim2.new(
+		local v34 = if v11 then UDim2.fromScale(1, 0) + UDim2.fromOffset(v6.Gap.Small, 0) else UDim2.new(
 			1,
 			-constants.SUBMENU_WIDTH - constants.ICON_BUTTON_WIDTH / 2,
 			1,
 			0
 		) + UDim2.fromOffset(v6.Gap.Small / 2, v6.Gap.Small)
-		v30 = createElement5(
+		v32 = createElement6(
 			view5,
 			{
 				tag = "auto-xy bg-over-media-200 radius-medium padding-small",
-				Position = v32
+				Position = v34
 			},
 			joined.submenu
 		)
 	end
 
-	v20.SubMenu = v30
+	v20.SubMenu = v32
 
-	local v31 = if getFFlagSongbirdPopoverSubmenu() and joined.menuItems then React.createElement(Foundation.Menu, {
+	local v33 = if getFFlagSongbirdPopoverSubmenu() and joined.menuItems then React.createElement(Foundation.Menu, {
 		isOpen = joined.isSubMenuOpen,
 		items = joined.menuItems,
 		side = Foundation.Enums.PopoverSide.Right,
@@ -344,7 +396,7 @@ local function ChromeWindowFrame(p2)
 		anchorRef = v8,
 		onPressedOutside = joined.onToggleSubMenu
 	}) else nil
-	v20.OverflowMenu = v31
+	v20.OverflowMenu = v33
 	return createElement(view, v16, v20)
 end
 

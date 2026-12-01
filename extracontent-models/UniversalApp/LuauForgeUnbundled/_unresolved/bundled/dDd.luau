@@ -1,16 +1,6 @@
-local module = require("@luauforge/bundled/dDe")
-local module2 = require("@luauforge/bundled/dCZ")
+local makeActionCreator = require("@luauforge/bundled/dAv").makeActionCreator
+require("@luauforge/bundled/dAo")
 
-return {
-	key = "SongExperiencesKey",
-	reducer = function(options, p2)
-		local joined = options or {}
-		assert(joined, "")
-
-		if p2 and p2.type == module.name then
-			joined = module2.Dictionary.join(joined, p2.songExperiences)
-		end
-
-		return joined
-	end
-}
+return makeActionCreator("AddExploreOmniItems", function(p2, p3, p4, p5)
+	return { appPage = p2, topicInfos = p3, isAppend = p4, omniFeedPageSection = p5 }
+end)

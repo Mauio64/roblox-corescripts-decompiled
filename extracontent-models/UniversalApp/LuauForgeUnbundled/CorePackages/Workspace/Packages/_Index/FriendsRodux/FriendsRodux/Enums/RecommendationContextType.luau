@@ -3,5 +3,6 @@ return require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsRodux/en
 	MutualFriends = "MutualFriends",
 	Frequents = "Frequents",
 	Contacts = "Contacts",
-	Classmates = "Classmates"
+	Classmates = "Classmates",
+	FriendOfSeed = "FriendOfSeed"
 })

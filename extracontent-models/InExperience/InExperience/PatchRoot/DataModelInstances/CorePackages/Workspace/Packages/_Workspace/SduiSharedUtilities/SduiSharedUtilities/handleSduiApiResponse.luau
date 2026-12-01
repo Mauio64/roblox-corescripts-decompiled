@@ -26,23 +26,16 @@ local FFlagSduiAllowNoConfigsBuilt = SharedFlags2.FFlagSduiAllowNoConfigsBuilt
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagSduiAlwaysCacheWithIdentifier = SharedFlags3.FFlagSduiAlwaysCacheWithIdentifier
 local SharedFlags4 = require(parent.SharedFlags)
-local FFlagEnableSduiV2HomepagePrompts = SharedFlags4.FFlagEnableSduiV2HomepagePrompts
+local FFlagLuaAppEnableSduiHomePage = SharedFlags4.FFlagLuaAppEnableSduiHomePage
 
 local SharedFlags5 = require(parent.SharedFlags)
-local FFlagEnableHomepagePromptsForModalsAndBanners = SharedFlags5.FFlagEnableHomepagePromptsForModalsAndBanners
+local FFlagSduiStreamingRefreshReplacesInputData = SharedFlags5.FFlagSduiStreamingRefreshReplacesInputData
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagPromptsHandlerEnabled = SharedFlags6.FFlagPromptsHandlerEnabled
+local FFlagSduiFreshInputDataSignalOnRebuild = SharedFlags6.FFlagSduiFreshInputDataSignalOnRebuild
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagLuaAppEnableSduiHomePage = SharedFlags7.FFlagLuaAppEnableSduiHomePage
-
+local FFlagSduiSharedLocalizedLiterals = SharedFlags7.FFlagSduiSharedLocalizedLiterals
 local SharedFlags8 = require(parent.SharedFlags)
-local FFlagSduiStreamingRefreshReplacesInputData = SharedFlags8.FFlagSduiStreamingRefreshReplacesInputData
-local SharedFlags9 = require(parent.SharedFlags)
-local FFlagSduiFreshInputDataSignalOnRebuild = SharedFlags9.FFlagSduiFreshInputDataSignalOnRebuild
-local SharedFlags10 = require(parent.SharedFlags)
-local FFlagSduiSharedLocalizedLiterals = SharedFlags10.FFlagSduiSharedLocalizedLiterals
-local SharedFlags11 = require(parent.SharedFlags)
-local FFlagLuaAppSduiHomePageSupport = SharedFlags11.FFlagLuaAppSduiHomePageSupport
+local FFlagLuaAppSduiHomePageSupport = SharedFlags8.FFlagLuaAppSduiHomePageSupport
 
 local Cryo = require(parent.Cryo)
 local function mergeTables(p, item)
@@ -352,10 +345,8 @@ local function handleSduiApiResponse(data)
 
 				if v11 then
 					local v12 = v11
-					local v13 = robloxComponentType
-					local v14 = identifier
 					local success2, result3 = pcall(function()
-						local v15 = {
+						local v13 = {
 							appPage = surfaceKey,
 							debugName = configCacheKey,
 							getTemplateForRobloxComponent = function(p)
@@ -376,47 +367,47 @@ local function handleSduiApiResponse(data)
 							getTemplateIdForRCT2 = getTemplateIdForRCT
 						end
 
-						v15.getTemplateIdForRCT = getTemplateIdForRCT2
+						v13.getTemplateIdForRCT = getTemplateIdForRCT2
 						local localizedLiterals
 
 						if not FFlagSduiSharedLocalizedLiterals then
 							localizedLiterals = v3
 						end
 
-						v15.localizedLiterals = localizedLiterals
+						v13.localizedLiterals = localizedLiterals
 						local getLocalizedLiteral2
 
 						if FFlagSduiSharedLocalizedLiterals then
 							getLocalizedLiteral2 = getLocalizedLiteral
 						end
 
-						v15.getLocalizedLiteral = getLocalizedLiteral2
+						v13.getLocalizedLiteral = getLocalizedLiteral2
 
-						v15.configKey = configCacheKey
-						local builderConfig = createBuilderConfig(v15)
+						v13.configKey = configCacheKey
+						local builderConfig = createBuilderConfig(v13)
 
 						local buildConfigForComponent = getSduiClientBindingBuilder().buildConfigForComponent
-						local v16
+						local v14
 
 						if FFlagLuaAppSduiHomePageSupport and v6.componentInputDataGetter then
-							v16 = v6.componentInputDataGetter
+							v14 = v6.componentInputDataGetter
 						else
-							v16 = v8.get
+							v14 = v8.get
 						end
 
-						local v17
+						local v15
 
 						if FFlagSduiErrorPaths then
-							v17 = v13
+							v15 = robloxComponentType
 						end
 
-						local v18
+						local v16
 
 						if FFlagSduiErrorPaths then
-							v18 = v14
+							v16 = identifier
 						end
 
-						return (buildConfigForComponent(v12, v16, builderConfig, nil, nil, nil, nil, v17, v18))
+						return (buildConfigForComponent(v12, v14, builderConfig, nil, nil, nil, nil, v15, v16))
 					end)
 
 					if success2 then
@@ -427,62 +418,40 @@ local function handleSduiApiResponse(data)
 						end
 
 						if result2[v7] then
-							local v15 = {
+							local v13 = {
 								name = robloxComponentType,
 								message = `Existing config found for cacheKey {v7}. Need to specify identifer in page entry for multiple configs`
 							}
 
 							if FFlagSduiErrorPaths then
-								addSduiErrorContextFields(v15, result3 and result3.errorContext)
+								addSduiErrorContextFields(v13, result3 and result3.errorContext)
 							end
 
 							SduiLogger.reportError(
 								SduiErrors.SduiErrorType.DuplicateOrMissingIdentifier,
-								v15,
+								v13,
 								surfaceKey
 							)
 						end
 
-						local v15 = {
+						result2[v7] = {
 							config = result3,
 							dataUpdatedTimestamp = os.clock(),
-							identifier = 0,
-							robloxComponentType = 0,
-							category = 0,
-							surfacing = 0
+							identifier = identifier,
+							robloxComponentType = robloxComponentType,
+							category = v6.category,
+							surfacing = v6.surfacing
 						}
-
-						if not (FFlagEnableSduiV2HomepagePrompts or FFlagPromptsHandlerEnabled) then
-							identifier = nil
-						end
-
-						v15.identifier = identifier
-
-						if not (FFlagEnableSduiV2HomepagePrompts or FFlagPromptsHandlerEnabled) then
-							robloxComponentType = nil
-						end
-
-						v15.robloxComponentType = robloxComponentType
-						local category
-
-						if FFlagEnableHomepagePromptsForModalsAndBanners or FFlagPromptsHandlerEnabled then
-							category = v6.category
-						end
-
-						v15.category = category
-
-						v15.surfacing = v6.surfacing
-						result2[v7] = v15
 					else
-						local v15 = { name = robloxComponentType, message = `{result3}` }
+						local v13 = { name = robloxComponentType, message = `{result3}` }
 
 						if FFlagSduiErrorPaths then
-							addSduiErrorContextFields(v15, createErrorContextForRCT(robloxComponentType, v6))
+							addSduiErrorContextFields(v13, createErrorContextForRCT(robloxComponentType, v6))
 						end
 
 						SduiLogger.reportError(
 							SduiErrors.SduiErrorType.FailedToBuildClientBindingConfig,
-							v15,
+							v13,
 							surfaceKey
 						)
 					end

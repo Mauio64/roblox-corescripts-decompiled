@@ -4,6 +4,7 @@ local tutils = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarE
 local itemTypeEnum = AvatarExperienceModel.Enums.ItemTypeEnum
 
 local fFlagAXMarketplaceLicensingItemCards = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceFlags").FFlagAXMarketplaceLicensingItemCards
+local fFlagAXIaBPlusExclusiveUpsell = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceFlags").FFlagAXIaBPlusExclusiveUpsell
 
 return function(data, p2)
 	local v5 = not p2 and 0 or tutils.fieldCount(p2)
@@ -32,7 +33,8 @@ return function(data, p2)
 		creatingUniverseId = 0,
 		collectibleItemDetails = 0,
 		favoritesDetails = 0,
-		timedOptions = 0
+		timedOptions = 0,
+		isPlusExclusive = 0
 	}
 
 	local v7 = if fFlagAXMarketplaceLicensingItemCards then data.itemLicensingInfo else nil
@@ -64,5 +66,7 @@ return function(data, p2)
 	}
 
 	v6.timedOptions = data.timedOptions
+	local v8 = if fFlagAXIaBPlusExclusiveUpsell then data.isPlusExclusive else nil
+	v6.isPlusExclusive = v8
 	return v6
 end

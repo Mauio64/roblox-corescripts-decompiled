@@ -16,6 +16,7 @@ local isPioneerLaunch = require("@game/CorePackages/Workspace/Packages/_Workspac
 local TiltLockup = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/TiltLoadingScreen/Components/TiltLockup")
 local TiltLoadingScreenStatusPanel = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/TiltLoadingScreen/Components/TiltLoadingScreenStatusPanel")
 local fFlagTiltLoadingScreenConsoleHints = require("@game/CorePackages/Workspace/Packages/_Workspace/ProgressLoading/SharedFlags").FFlagTiltLoadingScreenConsoleHints
+local fFlagTiltLoadingScreenNoRootCanvasGroup = require("@game/CorePackages/Workspace/Packages/_Workspace/ProgressLoading/SharedFlags").FFlagTiltLoadingScreenNoRootCanvasGroup
 
 require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/TiltLoadingScreen/Types")
 
@@ -25,29 +26,59 @@ local function TiltLoadingScreenView(props)
 		autoTranslate = "CoreScripts.TopBar.LoadingScreen.AutoTranslate",
 		back = fFlagTiltLoadingScreenConsoleHints and "CoreScripts.TopBar.Back" or nil
 	})
+	local v7
+
+	if fFlagTiltLoadingScreenNoRootCanvasGroup then
+		v7 = v5.Color.Surface.Surface_0.Color3:Lerp(
+			v5.Color.Extended.Black.Black_50.Color3,
+			1 - v5.Color.Extended.Black.Black_50.Transparency
+		)
+	else
+		v7 = nil
+	end
 
 	local createElement = React.createElement
-	local v8 = {
-		tag = "size-full bg-surface-0",
-		GroupTransparency = props.chromeReveal:map(function(p2)
-			return 1 - p2
-		end),
-		testId = "tilt-loading-screen-root"
-	}
-
 	local v9 = {
-		Overlay = React.createElement(view, {
-			tag = "size-full",
-			backgroundStyle = v5.Color.Extended.Black.Black_50,
-			ZIndex = 0
-		}),
-		SafeArea = 0
+		tag = {
+			["size-full"] = true,
+			["bg-surface-0"] = not fFlagTiltLoadingScreenNoRootCanvasGroup
+		},
+		backgroundStyle = 0,
+		GroupTransparency = 0,
+		testId = "tilt-loading-screen-root"
 	}
 	local v10
 
+	if fFlagTiltLoadingScreenNoRootCanvasGroup then
+		v10 = props.chromeReveal:map(function(p2)
+			return {
+				Color3 = v7,
+				Transparency = 1 - p2
+			}
+		end)
+	end
+
+	v9.backgroundStyle = v10
+	local v11
+
+	if not fFlagTiltLoadingScreenNoRootCanvasGroup then
+		v11 = props.chromeReveal:map(function(p2)
+			return 1 - p2
+		end)
+	end
+
+	v9.GroupTransparency = v11
+
+	local v13 = if not fFlagTiltLoadingScreenNoRootCanvasGroup then React.createElement(view, {
+		tag = "size-full",
+		backgroundStyle = v5.Color.Extended.Black.Black_50,
+		ZIndex = 0
+	}) else nil
+	local v14
+
 	if props.showContent then
 		local createElement2 = React.createElement
-		local v12 = {
+		local v16 = {
 			tag = "size-full",
 			padding = {
 				left = UDim.new(0, props.safeAreaInsets.left),
@@ -56,10 +87,20 @@ local function TiltLoadingScreenView(props)
 				bottom = UDim.new(0, props.safeAreaInsets.bottom)
 			},
 			ZIndex = 1,
+			Visible = 0,
 			testId = "tilt-loading-screen-safe-area"
 		}
+		local v17
 
-		local v14 = if not (isPioneerLaunch() or props.isDirectionalInput) then React.createElement(
+		if fFlagTiltLoadingScreenNoRootCanvasGroup then
+			v17 = props.chromeReveal:map(function(p2): boolean
+				return p2 >= 1
+			end)
+		end
+
+		v16.Visible = v17
+
+		local v19 = if not (isPioneerLaunch() or props.isDirectionalInput) then React.createElement(
 			view,
 			{
 				tag = "col align-x-left align-y-top size-full padding-xlarge",
@@ -77,7 +118,7 @@ local function TiltLoadingScreenView(props)
 			}
 		) else nil
 
-		local v15 = if not (isPioneerLaunch() or not props.isDirectionalInput) then React.createElement(
+		local v20 = if not (isPioneerLaunch() or not props.isDirectionalInput) then React.createElement(
 			view,
 			{
 				tag = "col align-x-left align-y-bottom size-full padding-xlarge",
@@ -111,25 +152,25 @@ local function TiltLoadingScreenView(props)
 
 		local createElement5 = React.createElement
 
-		local v23 = if props.gameData then props.gameData.name else nil
-		local v24 = if props.gameData then props.gameData.creator else nil
-		local v25 = if props.gameData then props.gameData.verified else nil
-		local v20 = {
+		local v28 = if props.gameData then props.gameData.name else nil
+		local v29 = if props.gameData then props.gameData.creator else nil
+		local v30 = if props.gameData then props.gameData.verified else nil
+		local v25 = {
 			Lockup = createElement5(TiltLockup, {
 				LayoutOrder = 1,
-				gameName = v23,
-				creatorName = v24,
-				isCreatorVerified = v25,
+				gameName = v28,
+				creatorName = v29,
+				isCreatorVerified = v30,
 				thumbnailUrl = props.thumbnailUrl,
 				onThumbnailLoaded = props.onThumbnailLoaded,
 				animation = props.animation
 			}),
 			AutoTranslate = 0
 		}
-		local v26
+		local v31
 
 		if props.isAutoTranslated then
-			v26 = React.createElement(view, {
+			v31 = React.createElement(view, {
 				LayoutOrder = 2,
 				tag = "auto-xy",
 				GroupTransparency = props.animation.creator.reveal:map(function(p2)
@@ -149,7 +190,7 @@ local function TiltLoadingScreenView(props)
 			})
 		end
 
-		v20.AutoTranslate = v26
+		v25.AutoTranslate = v31
 		local children = {
 			Content = createElement4(
 				view,
@@ -158,7 +199,7 @@ local function TiltLoadingScreenView(props)
 					tag = "col align-x-center align-y-center grow gap-large size-full-0 padding-x-xxlarge",
 					testId = "tilt-loading-screen-lockup-slot"
 				},
-				v20
+				v25
 			),
 			StatusPanel = React.createElement(TiltLoadingScreenStatusPanel, {
 				LayoutOrder = 3,
@@ -176,7 +217,7 @@ local function TiltLoadingScreenView(props)
 			ProgressBar = 0
 		}
 
-		local v27 = if props.statusPanel.queueTreatment == nil then React.createElement(view, {
+		local v32 = if props.statusPanel.queueTreatment == nil then React.createElement(view, {
 			LayoutOrder = 4,
 			testId = "tilt-loading-screen-progress-slot",
 			tag = {
@@ -189,16 +230,15 @@ local function TiltLoadingScreenView(props)
 				testId = "loading-screen-progress-bar"
 			})
 		}) else nil
-		children.ProgressBar = v27
-		v10 = createElement2(view, v12, {
-			CancelButton = v14,
-			GamepadCancelHint = v15,
+		children.ProgressBar = v32
+		v14 = createElement2(view, v16, {
+			CancelButton = v19,
+			GamepadCancelHint = v20,
 			Layout = createElement3(view, { tag = "col size-full", ZIndex = 1 }, children)
 		})
 	end
 
-	v9.SafeArea = v10
-	return createElement(view, v8, v9)
+	return createElement(view, v9, { Overlay = v13, SafeArea = v14 })
 end
 
 return React.memo(TiltLoadingScreenView)

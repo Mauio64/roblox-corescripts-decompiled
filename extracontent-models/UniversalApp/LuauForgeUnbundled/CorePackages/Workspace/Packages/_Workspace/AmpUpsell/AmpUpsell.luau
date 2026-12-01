@@ -1,6 +1,9 @@
 require("@game/CorePackages/Workspace/Packages/_Workspace/AmpUpsell/AmpUpsell/Common/Types")
 
 return {
+	useVpcLauncher = function()
+		return require("@game/CorePackages/Workspace/Packages/_Workspace/AmpUpsell/AmpUpsell/useVpcLauncher")()
+	end,
 	AccountSettingsUpsell = require("@game/CorePackages/Workspace/Packages/_Workspace/AmpUpsell/AmpUpsell/Components/Upsells/AccountSettingsUpsell"),
 	VPCUpsellContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/AmpUpsell/AmpUpsell/Components/Upsells/ParentalRequest/VPCUpsellContainer"),
 	VPCPrologue = require("@game/CorePackages/Workspace/Packages/_Workspace/AmpUpsell/AmpUpsell/Components/Prologues/VPCPrologue"),

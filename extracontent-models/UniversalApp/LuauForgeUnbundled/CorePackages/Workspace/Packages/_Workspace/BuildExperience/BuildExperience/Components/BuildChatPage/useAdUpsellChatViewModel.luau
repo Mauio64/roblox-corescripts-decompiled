@@ -15,6 +15,7 @@ local FFlagEnablePaidAds = require("@game/CorePackages/Workspace/Packages/_Works
 local FFlagBuildAdUpsell = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildAdUpsell")
 local FFlagBuildAdUpsellPinned = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildAdUpsellPinned")
 local fFlagBuildAdsNotificationRouting = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagBuildAdsNotificationRouting
+local fFlagBuildAdsFundedNotCreatedError = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagBuildAdsFundedNotCreatedError
 local useAdsCampaignDeepLink = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Ads/useAdsCampaignDeepLink")
 
 local engineFeature = game:GetEngineFeature("BuildAppStorageKey")
@@ -357,9 +358,13 @@ local function useAdUpsellChatViewModel(data)
 		end
 
 		if FFlagEnablePaidAds then
-			v11.clearCreateError()
+			if fFlagBuildAdsFundedNotCreatedError then
+				v11.dismissCreateError()
+			else
+				v11.clearCreateError()
+			end
 		end
-	end, { v11.clearCreateError, v17 })
+	end, { v11.clearCreateError, v11.dismissCreateError, v17 })
 
 	local v33 = React.useCallback(function(p2)
 		local v34 = if FFlagBuildAdUpsell then v17.getPresentedRequestId() else nil
@@ -429,6 +434,7 @@ local function useAdUpsellChatViewModel(data)
 		isAdCampaignSheetOpen = state,
 		hasAdCampaignCreateError = v11.hasCreateError,
 		adCampaignCreateErrorKind = v11.createErrorKind,
+		adCampaignAttemptedOption = 0,
 		adCampaignDurationDays = 0,
 		adCampaignEstimatedPriceRobux = 0,
 		adCampaignOffers = 0,
@@ -442,14 +448,18 @@ local function useAdUpsellChatViewModel(data)
 		onAdCampaignSheetClose = 0,
 		onAdCampaignSheetCreate = 0
 	}
-	local v38 = if state2 ~= nil then state2.durationDays else nil
-	v37.adCampaignDurationDays = v38
-	local v39 = if state2 ~= nil then state2.estimatedPriceRobux else nil
-	v37.adCampaignEstimatedPriceRobux = v39
-	local v40 = if state2 ~= nil then state2.campaignOffers else nil
-	v37.adCampaignOffers = v40
-	local v41 = if state2 ~= nil then state2.runStartMs else nil
-	v37.adCampaignRunStartTimeMs = v41
+
+	local v38 = if fFlagBuildAdsFundedNotCreatedError then v11.attemptedOption else nil
+	v37.adCampaignAttemptedOption = v38
+
+	local v39 = if state2 ~= nil then state2.durationDays else nil
+	v37.adCampaignDurationDays = v39
+	local v40 = if state2 ~= nil then state2.estimatedPriceRobux else nil
+	v37.adCampaignEstimatedPriceRobux = v40
+	local v41 = if state2 ~= nil then state2.campaignOffers else nil
+	v37.adCampaignOffers = v41
+	local v42 = if state2 ~= nil then state2.runStartMs else nil
+	v37.adCampaignRunStartTimeMs = v42
 	v37.adCampaignRunEndTimeMs = v36
 	v37.isAdCampaignCreatedToastVisible = state3
 	v37.onAdCampaignCreatedToastDismiss = v34

@@ -6,6 +6,8 @@ local Foundation = require(parent.Foundation)
 local FriendsMenu = require(parent.FriendsMenu)
 local UserList = require(parent.UserList)
 local FFlagGameInviteInExpJoinCta = require(GameInvite.Flags.FFlagGameInviteInExpJoinCta)
+local NotificationsCommon = require(parent.NotificationsCommon)
+local isGameInviteJoinForPioneerEnabled = NotificationsCommon.isGameInviteJoinForPioneerEnabled
 local SharedFlags = require(parent.SharedFlags)
 local FFlagUserListFixedRowHeightConfig = SharedFlags.FFlagUserListFixedRowHeightConfig
 
@@ -71,7 +73,7 @@ local function GameInviteFriendsListView(props)
 	}
 	local ctaConfig
 
-	if FFlagGameInviteInExpJoinCta then
+	if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then
 		ctaConfig = props.ctaConfig
 	end
 
@@ -93,7 +95,11 @@ local function GameInviteFriendsListView(props)
 	}
 	local joinCard
 
-	if FFlagGameInviteInExpJoinCta and props.joinCard and props.joinCard.userId then
+	if
+		(FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled())
+		and props.joinCard
+		and props.joinCard.userId
+	then
 		joinCard = React.createElement(GameInviteJoinCardPortal, { joinCard = props.joinCard })
 	end
 

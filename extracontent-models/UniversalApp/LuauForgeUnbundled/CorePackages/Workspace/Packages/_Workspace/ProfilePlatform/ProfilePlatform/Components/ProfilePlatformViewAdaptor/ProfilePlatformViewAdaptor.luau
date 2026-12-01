@@ -18,7 +18,7 @@ local useProfilePeekViewHeight = require("@game/CorePackages/Workspace/Packages/
 local useShouldShowContextualInformation = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useShouldShowContextualInformation")
 local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Constants")
 local Presence = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Rodux/Presence")
-local module15 = require("@luauforge/bundled/fkm")
+local module15 = require("@luauforge/bundled/fue")
 local convertPresenceEnum = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Utils/convertPresenceEnum")
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useEffectOnMount = RoactUtils.Hooks.useEffectOnMount
@@ -32,6 +32,7 @@ local isPeekViewStateFullyOpen = require("@game/CorePackages/Workspace/Packages/
 local fFlagProfileInspectAvatarSlideIn = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfileInspectAvatarSlideIn
 local fFlagProfileInspectAvatarShopChip = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfileInspectAvatarShopChip
 local fFlagProfilePlatformNewProfileHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfilePlatformNewProfileHeader
+local fFlagProfilePlatformSeededPymk = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfilePlatformSeededPymk
 
 local fFlagSwitchProfileWidthHookToSocialCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagSwitchProfileWidthHookToSocialCommon
 local fFlagEnableMobileGameJoinCard = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableMobileGameJoinCard
@@ -173,17 +174,31 @@ return function(p2)
 		fullViewContentHeight = UDim.new(1, 0),
 		mountAsFullView = v12,
 		onClosed = v14,
-		onViewStateChanged = (fFlagProfileInspectAvatarSlideIn or fFlagProfileInspectAvatarShopChip) and function(p3)
-			v9.setIsPeekViewFullyOpen(isPeekViewStateFullyOpen(p3))
+		onViewStateChanged = (fFlagProfileInspectAvatarSlideIn or fFlagProfileInspectAvatarShopChip or fFlagProfilePlatformSeededPymk) and function(p3)
+			if fFlagProfileInspectAvatarSlideIn or fFlagProfileInspectAvatarShopChip then
+				v9.setIsPeekViewFullyOpen(isPeekViewStateFullyOpen(p3))
+			end
+
+			if fFlagProfilePlatformSeededPymk and v9.setPeekViewState then
+				v9.setPeekViewState(p3)
+			end
 		end or nil,
-		topBarHeight = v11,
-		topBarSlot = v21(),
-		viewWidth = UDim.new(0, safeAreaSize.X.Offset),
-		transitionPercentCallback = function(p3)
-			v9.setPeekViewOpenPercent(p3)
-		end,
+		peekViewState = 0,
+		topBarHeight = 0,
+		topBarSlot = 0,
+		viewWidth = 0,
+		transitionPercentCallback = 0,
 		profileType = 0
 	}
+
+	local v26 = if fFlagProfilePlatformSeededPymk then v9.peekViewState else nil
+	v25.peekViewState = v26
+	v25.topBarHeight = v11
+	v25.topBarSlot = v21()
+	v25.viewWidth = UDim.new(0, safeAreaSize.X.Offset)
+	function v25.transitionPercentCallback(p3)
+		v9.setPeekViewOpenPercent(p3)
+	end
 
 	if not fFlagProfilePlatformNewProfileHeader then
 		profileType = nil

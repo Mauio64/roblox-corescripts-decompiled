@@ -85,9 +85,7 @@ local function BottomSheet(p, p2)
 			v8 = v9
 		end
 
-		if Flags.FoundationSheetReversedContent then
-			minValue = math.min(minValue, v9)
-		end
+		minValue = math.min(minValue, v9)
 	end
 
 	local v9 = math.min(v8, v5)
@@ -96,9 +94,7 @@ local function BottomSheet(p, p2)
 		v9 = math.min(v9, state)
 	end
 
-	if Flags.FoundationSheetReversedContent then
-		minValue = math.min(minValue, v9)
-	end
+	local v10 = math.min(minValue, v9)
 
 	local bottom = useHardwareInsets(v3).bottom
 
@@ -108,7 +104,7 @@ local function BottomSheet(p, p2)
 	local ref3 = React.useRef(v2.onSnapPointChanged)
 	ref3.current = v2.onSnapPointChanged
 
-	local transparency, v10 = useAnimatedBinding(1, function()
+	local transparency, v11 = useAnimatedBinding(1, function()
 		if ref2.current then
 			v2.onClose()
 		end
@@ -117,55 +113,36 @@ local function BottomSheet(p, p2)
 	local actionsHeight, setActionsHeight = React.useBinding(0)
 	local hasActionsDivider, setHasActionsDivider = React.useBinding(false)
 	local hasHeader, setHasHeader = React.useBinding(false)
-
 	local hasFullBleed = childrenHasFullBleed(v2.children)
 	local fullBleedHeight, setFullBleedHeight = React.useBinding(0)
 
 	local ref4 = React.useRef(0)
 	local ref5 = React.useRef(nil)
-	local innerScrollY, v11 = React.useBinding(0)
+	local innerScrollY, v12 = React.useBinding(0)
 	local ref6 = React.useRef(nil)
-	local innerScrollingEnabled, v12 = React.useBinding(false)
-	local ref7
+	local innerScrollingEnabled, v13 = React.useBinding(false)
 
-	if Flags.FoundationSheetReversedContent then
-		ref7 = React.useRef(false)
-	else
-		ref7 = nil
-	end
+	local ref7 = React.useRef(false)
+	local setIsContentReversed = React.useCallback(function(current: boolean)
+		ref7.current = current
+	end, {})
 
-	local setIsContentReversed
+	local contentRevealOffset = React.useMemo(function()
+		if v2.snapPoints == nil then
+			return nil
+		end
 
-	if Flags.FoundationSheetReversedContent then
-		setIsContentReversed = React.useCallback(function(current: boolean)
-			ref7.current = current
-		end, {})
-	else
-		setIsContentReversed = nil
-	end
-
-	local contentRevealOffset
-
-	if Flags.FoundationSheetReversedContent then
-		contentRevealOffset = React.useMemo(function()
-			if v2.snapPoints == nil then
-				return nil
-			end
-
-			return sheetHeightAvailable:map(function(p3: number)
-				local v13 = p3 + v4.Margin.Small
-				return v9 - math.clamp(v13, minValue, v9)
-			end)
-		end, {
-			v2.snapPoints == nil,
-			sheetHeightAvailable,
-			minValue,
-			v9,
-			v4.Margin.Small
-		})
-	else
-		contentRevealOffset = nil
-	end
+		return sheetHeightAvailable:map(function(p3: number)
+			local v14 = p3 + v4.Margin.Small
+			return v9 - math.clamp(v14, v10, v9)
+		end)
+	end, {
+		v2.snapPoints == nil,
+		sheetHeightAvailable,
+		v10,
+		v9,
+		v4.Margin.Small
+	})
 
 	local ref8 = React.useRef(false)
 	local ref9 = React.useRef(0)
@@ -175,7 +152,7 @@ local function BottomSheet(p, p2)
 
 	local ref13 = React.useRef(false)
 	local state3, setState3 = React.useState(false)
-	local v13 = React.useCallback(function(current: boolean)
+	local v14 = React.useCallback(function(current: boolean)
 		if ref13.current == current then
 			return
 		end
@@ -184,7 +161,7 @@ local function BottomSheet(p, p2)
 		setState3(current)
 	end, {})
 
-	local v14 = React.useCallback(function()
+	local v15 = React.useCallback(function()
 		if ref10.current then
 			ref10.current:Disconnect()
 			ref10.current = nil
@@ -194,8 +171,8 @@ local function BottomSheet(p, p2)
 		ref11.current = false
 	end, {})
 
-	local v15 = React.useCallback(function(p3: number)
-		v14()
+	local v16 = React.useCallback(function(p3: number)
+		v15()
 		ref11.current = true
 
 		if ref5.current then
@@ -205,149 +182,149 @@ local function BottomSheet(p, p2)
 		local RunService = game:GetService("RunService")
 		ref10.current = RunService.Heartbeat:Connect(function(dt)
 			if not (ref5.current and ref11.current) then
-				v14()
+				v15()
 				return
 			end
 
-			local v15, current = advanceCriticalDampedSpring(ref5.current.CanvasPosition.Y, ref12.current, p3, dt) -- inferred equivalent call
+			local v16, current = advanceCriticalDampedSpring(ref5.current.CanvasPosition.Y, ref12.current, p3, dt) -- inferred equivalent call
 
 			ref12.current = current
-			ref5.current.CanvasPosition = Vector2.new(0, v15)
-			local v16
+			ref5.current.CanvasPosition = Vector2.new(0, v16)
+			local v17
 
 			if math.abs(p3 - ref5.current.CanvasPosition.Y) < 0.5 then
-				v16 = math.abs(ref12.current) < 1
+				v17 = math.abs(ref12.current) < 1
 			else
-				v16 = false
+				v17 = false
 			end
 
-			if v16 then
+			if v17 then
 				ref5.current.CanvasPosition = Vector2.new(0, p3)
-				v14()
+				v15()
 			end
 		end)
-	end, { v14 })
+	end, { v15 })
 
-	local v16 = React.useCallback(function(p3: number)
+	local v17 = React.useCallback(function(p3: number)
 		return math.min(v7(p3), v9) + bottom
 	end, { bottom, v7, v9 })
 
-	local v17 = React.useCallback(function(current: number)
+	local v18 = React.useCallback(function(current: number)
 		ref.current = current
-		v15(v16(snapPoints[current]))
+		v16(v17(snapPoints[current]))
 
 		if ref3.current then
 			ref3.current(snapPoints[current], current)
 		end
-	end, { v16, snapPoints })
+	end, { v17, snapPoints })
 
-	local v18 = React.useCallback(function(current: number)
-		v14()
+	local v19 = React.useCallback(function(current: number)
+		v15()
 		ref.current = current
 
 		if ref5.current then
-			ref5.current.CanvasPosition = Vector2.new(0, v16(snapPoints[current]))
+			ref5.current.CanvasPosition = Vector2.new(0, v17(snapPoints[current]))
 		end
 
 		if ref3.current then
 			ref3.current(snapPoints[current], current)
 		end
-	end, { v14, v16, snapPoints })
+	end, { v15, v17, snapPoints })
 
-	local v19 = React.useCallback(function(flag: boolean?)
+	local v20 = React.useCallback(function(flag: boolean?)
 		if ref2.current then
 			return
 		end
 
 		if reducedMotion and not flag then
 			ref2.current = true
-			v14()
+			v15()
 
 			if ref5.current then
 				ref5.current.CanvasPosition = Vector2.new(0, 0)
 			end
 
-			v10((Otter.instant(1)))
+			v11((Otter.instant(1)))
 		else
 			ref12.current = -ref9.current
-			v15(0)
-			v10(Otter.ease(1, { duration = v4.Time.Time_100 }))
+			v16(0)
+			v11(Otter.ease(1, { duration = v4.Time.Time_100 }))
 
 			ref2.current = true
 		end
-	end, { v15, v14, reducedMotion })
+	end, { v16, v15, reducedMotion })
 
-	local v20 = React.useCallback(function(): boolean
-		local v20 = math.floor(v9 + bottom)
+	local v21 = React.useCallback(function(): boolean
+		local v21 = math.floor(v9 + bottom)
 		local current = ref4.current
-		return v20 - 0.01 <= current
+		return v21 - 0.01 <= current
 	end, { v9, bottom })
 
-	local v21 = React.useCallback(function()
-		local v21 = innerScrollY:getValue() <= 0
-		local v22 = v20()
+	local v22 = React.useCallback(function()
+		local v22 = innerScrollY:getValue() <= 0
+		local v23 = v21()
 
-		if Flags.FoundationSheetReversedContent and ref7.current then
-			if ref8.current and not (innerScrollingEnabled:getValue() or v22) then
+		if ref7.current then
+			if ref8.current and not (innerScrollingEnabled:getValue() or v23) then
 				return
 			end
 
 			local current = ref6.current
-			local v23 = current == nil
+			local v24 = current == nil
 				or innerScrollY:getValue() >= current.AbsoluteCanvasSize.Y - current.AbsoluteWindowSize.Y - 1
 			local current2 = ref9.current
-			local v24 = ref8.current
+			local v25 = ref8.current
 
-			if v24 then
-				if current2 > 0 and v21 then
-					v24 = v21
+			if v25 then
+				if current2 > 0 and v22 then
+					v25 = v22
 				elseif current2 < 0 then
-					v24 = v23 and not v22
+					v25 = v24 and not v23
 				else
-					v24 = false
+					v25 = false
 				end
 			end
 
-			v12(not v24)
-		elseif not v22 and ref9.current < 0 or ref9.current > 0 and v21 and ref8.current then
-			v12(false)
-		elseif (ref9.current < 0 or ref9.current == 0) and v22 then
-			v12(true)
+			v13(not v25)
+		elseif not v23 and ref9.current < 0 or ref9.current > 0 and v22 and ref8.current then
+			v13(false)
+		elseif (ref9.current < 0 or ref9.current == 0) and v23 then
+			v13(true)
 		end
-	end, { v20 })
+	end, { v21 })
 
-	local v22 = React.useCallback(function()
+	local v23 = React.useCallback(function()
 		local current = ref9.current
-		local v22 = ref4.current - current / 2.35
+		local v23 = ref4.current - current / 2.35
 
-		local v23 = {
+		local v24 = {
 			{ index = 0, position = 0 }
 		}
 
 		for k, snapPoint in snapPoints do
-			table.insert(v23, { index = k, position = v16(snapPoint) })
+			table.insert(v24, { index = k, position = v17(snapPoint) })
 		end
 
-		table.sort(v23, function(a, b): boolean
-			return math.abs(a.position - v22) < math.abs(b.position - v22)
+		table.sort(v24, function(a, b): boolean
+			return math.abs(a.position - v23) < math.abs(b.position - v23)
 		end)
 
-		local v24 = v23[1]
+		local v25 = v24[1]
 
 		if not ref8.current then
 			ref12.current = -current
 
-			if v24.index == 0 then
-				v19(true)
+			if v25.index == 0 then
+				v20(true)
 			else
-				v17(v24.index)
+				v18(v25.index)
 			end
 		end
-	end, { snapPoints, v17, v16, v19 })
-	local v23
+	end, { snapPoints, v18, v17, v20 })
+	local v24
 
 	if Flags.FoundationBottomSheetKeepsSnapPoint then
-		v23 = React.useCallback(function()
+		v24 = React.useCallback(function()
 			local snapPoint = snapPoints[ref.current]
 
 			if snapPoint ~= nil and not (v9 <= v7(snapPoint)) then
@@ -367,40 +344,34 @@ local function BottomSheet(p, p2)
 			end
 		end, { snapPoints, v7, v9 })
 	else
-		v23 = nil
+		v24 = nil
 	end
 
 	React.useEffect(function()
 		if v3 then
-			local v24
+			local v25
 
 			if Flags.FoundationBottomSheetKeepsSnapPoint and snapPoints[ref.current] ~= nil then
-				v24 = ref.current
+				v25 = ref.current
 			else
-				v24 = v2.defaultSnapPointIndex
+				v25 = v2.defaultSnapPointIndex
 			end
 
 			if reducedMotion then
-				v18(v24)
-				v10(Otter.instant(0))
+				v19(v25)
+				v11(Otter.instant(0))
 			else
-				v17(v24)
-				v10(Otter.ease(0, { duration = v4.Time.Time_100 }))
+				v18(v25)
+				v11(Otter.ease(0, { duration = v4.Time.Time_100 }))
 			end
 
-			local v25 = v9 <= v7(snapPoints[v24])
-
-			if Flags.FoundationSheetReversedContent and not v25 then
-				v25 = ref7.current
-			end
-
-			v12(v25)
+			v13(v9 <= v7(snapPoints[v25]) or ref7.current)
 		end
 
 		return function()
-			v14()
+			v15()
 		end
-	end, { v3, snapPoints, v2.defaultSnapPointIndex, v17, v7, v18, reducedMotion })
+	end, { v3, snapPoints, v2.defaultSnapPointIndex, v18, v7, v19, reducedMotion })
 
 	React.useLayoutEffect(function()
 		if not v3 then
@@ -422,17 +393,17 @@ local function BottomSheet(p, p2)
 			ref9.current = p4.Y
 
 			if ref8.current and p3 and math.abs(p3.Y) > math.abs(p3.X) then
-				v13(true)
+				v14(true)
 			end
 
-			v21()
+			v22()
 		end)
 		local UserInputService2 = game:GetService("UserInputService")
 		local inputBeganConnection = UserInputService2.InputBegan:Connect(function()
 			ref8.current = true
 			ref9.current = 0
-			v13(false)
-			v14()
+			v14(false)
+			v15()
 		end)
 		local UserInputService3 = game:GetService("UserInputService")
 		local inputEndedConnection = UserInputService3.InputEnded:Connect(function()
@@ -441,32 +412,32 @@ local function BottomSheet(p, p2)
 			end
 
 			ref8.current = false
-			v13(false)
+			v14(false)
 			ref9.current = not ref5.current and 0 or ref5.current:GetScrollVelocity().Y
 
-			if Flags.FoundationSheetReversedContent and ref7.current then
-				v12(true)
+			if ref7.current then
+				v13(true)
 			end
 
-			if not (v20() or ref2.current) then
-				v22()
+			if not (v21() or ref2.current) then
+				v23()
 				return
 			end
 
-			v12(true)
+			v13(true)
 
 			if Flags.FoundationBottomSheetKeepsSnapPoint and not ref2.current then
-				v23()
+				v24()
 			end
 		end)
 
 		return function()
-			v13(false)
+			v14(false)
 			touchPanConnection:Disconnect()
 			inputBeganConnection:Disconnect()
 			inputEndedConnection:Disconnect()
 		end
-	end, { v3, v22, v21, v14, v20, v13, v23 })
+	end, { v3, v23, v22, v15, v21, v14, v24 })
 
 	local ref14 = React.useRef(nil)
 	local state4, setState4 = React.useState(nil)
@@ -475,10 +446,10 @@ local function BottomSheet(p, p2)
 	local ref15 = ReactUtils.useComposedRef(p2, setState5)
 
 	React.useImperativeHandle(v2.sheetRef, function()
-		return { close = v19 }
+		return { close = v20 }
 	end, {})
 
-	local v24 = React.useMemo(function()
+	local v25 = React.useMemo(function()
 		return {
 			actionsHeight = actionsHeight,
 			setActionsHeight = setActionsHeight,
@@ -492,15 +463,15 @@ local function BottomSheet(p, p2)
 			innerScrollY = innerScrollY,
 			innerScrollingRef = ref6,
 			setInnerScrollY = function(p3: number)
-				v11(p3)
-				v21()
+				v12(p3)
+				v22()
 			end,
 			hasHeader = hasHeader,
 			setHasHeader = setHasHeader,
 			hasFullBleed = hasFullBleed,
 			fullBleedHeight = fullBleedHeight,
 			setFullBleedHeight = setFullBleedHeight,
-			closeSheet = v19,
+			closeSheet = v20,
 			hasRadius = true,
 			sheetType = SheetType.Bottom,
 			innerSurface = state5,
@@ -514,9 +485,9 @@ local function BottomSheet(p, p2)
 		}
 	end, {
 		v2.testId,
-		v19,
+		v20,
 		bottom,
-		v21,
+		v22,
 		state5,
 		ref14,
 		state4,
@@ -527,7 +498,7 @@ local function BottomSheet(p, p2)
 	})
 
 	local createElement = React.createElement
-	local v25 = {
+	local v26 = {
 		ZIndex = 5,
 		backgroundStyle = v4.Color.Content.Muted,
 		Position = 0,
@@ -535,59 +506,53 @@ local function BottomSheet(p, p2)
 		tag = "align-y-center size-1000-100 padding-y-small radius-small",
 		testId = 0
 	}
-	local v26
+	local v27
 
 	if hasFullBleed then
-		v26 = v4.Padding.Small
+		v27 = v4.Padding.Small
 	else
-		v26 = -v4.Padding.XSmall
+		v27 = -v4.Padding.XSmall
 	end
 
-	v25.Position = UDim2.new(0.5, 0, 0, v26)
-	v25.AnchorPoint = Vector2.new(0.5, 0)
+	v26.Position = UDim2.new(0.5, 0, 0, v27)
+	v26.AnchorPoint = Vector2.new(0.5, 0)
 
-	v25.testId = `{v2.testId}--gripper`
-	local element = createElement(View, v25, {
+	v26.testId = `{v2.testId}--gripper`
+	local element = createElement(View, v26, {
 		TouchTarget = React.createElement(View, {
 			tag = "size-1000-600",
 			stateLayer = { affordance = StateLayerAffordance.None },
 			onActivated = function()
 				ref8.current = false
 
-				if Flags.FoundationSheetReversedContent and ref7.current and ref6.current then
+				if ref7.current and ref6.current then
 					local current = ref6.current
 
-					local v27 = math.max(0, current.AbsoluteCanvasSize.Y - current.AbsoluteWindowSize.Y)
-					v11(v27)
-					current.CanvasPosition = Vector2.new(0, v27)
+					local v28 = math.max(0, current.AbsoluteCanvasSize.Y - current.AbsoluteWindowSize.Y)
+					v12(v28)
+					current.CanvasPosition = Vector2.new(0, v28)
 					current:ResetScrollVelocity()
 				elseif ref6.current then
-					v11(0)
+					v12(0)
 					ref6.current.CanvasPosition = Vector2.new(0, 0)
 					ref6.current:ResetScrollVelocity()
 				end
 
 				if not (#snapPoints > 1) then
-					v19()
+					v20()
 
 					return
 				end
 
-				local v27 = ref.current % #snapPoints + 1
+				local v28 = ref.current % #snapPoints + 1
 
 				if reducedMotion then
-					v18(v27)
+					v19(v28)
 				else
-					v17(v27)
+					v18(v28)
 				end
 
-				local v28 = v9 <= v7(snapPoints[v27])
-
-				if Flags.FoundationSheetReversedContent and not v28 then
-					v28 = ref7.current
-				end
-
-				v12(v28)
+				v13(v9 <= v7(snapPoints[v28]) or ref7.current)
 			end
 		})
 	})
@@ -596,7 +561,7 @@ local function BottomSheet(p, p2)
 		local createPortal = ReactRoblox.createPortal
 		local createElement2 = React.createElement
 
-		local v27 = {
+		local v28 = {
 			ZIndex = owner.zIndex,
 			ref = ref15,
 			selection = Types.nonSelectable,
@@ -606,7 +571,7 @@ local function BottomSheet(p, p2)
 		}
 
 		local createElement3 = React.createElement
-		local v28 = {
+		local v29 = {
 			Size = UDim2.fromScale(1, 1),
 			CanvasSize = UDim2.new(1, 0, 1, v9 + bottom),
 			ClipsDescendants = false,
@@ -616,33 +581,33 @@ local function BottomSheet(p, p2)
 			ref = ref5,
 			[React.Change.CanvasPosition] = function(p3)
 				ref4.current = p3.CanvasPosition.Y
-				local v28
+				local v29
 
-				if Flags.FoundationSheetReversedContent and contentRevealOffset then
-					v28 = contentRevealOffset:getValue()
+				if contentRevealOffset then
+					v29 = contentRevealOffset:getValue()
 				end
 
 				setSheetHeightAvailable(ref4.current - bottom - v4.Margin.Small)
 
-				if Flags.FoundationSheetReversedContent and contentRevealOffset and v28 then
+				if contentRevealOffset and v29 then
 					local current = ref6.current
-					local v29 = contentRevealOffset:getValue() - v28
+					local v30 = contentRevealOffset:getValue() - v29
 
-					if ref7.current and current and v29 ~= 0 then
-						current.CanvasPosition = Vector2.new(0, current.CanvasPosition.Y + v29)
+					if ref7.current and current and v30 ~= 0 then
+						current.CanvasPosition = Vector2.new(0, current.CanvasPosition.Y + v30)
 					end
 				end
 
-				v21()
+				v22()
 
 				if ref4.current <= 0 then
-					v19()
+					v20()
 				end
 			end
 		}
 
 		local createElement4 = React.createElement
-		local v29 = {
+		local v30 = {
 			Size = UDim2.new(1, 0, 1, 200 - v9 - bottom),
 			Position = UDim2.new(0, 0, 1, -v9),
 			ZIndex = 3
@@ -663,8 +628,8 @@ local function BottomSheet(p, p2)
 			automaticSize = Enum.AutomaticSize.Y
 		end
 
-		local v30 = {
-			SheetContainer = createElement4(View, v29, {
+		local v31 = {
+			SheetContainer = createElement4(View, v30, {
 				Sheet = createElement5(View, {
 					Size = size,
 					AutomaticSize = automaticSize,
@@ -682,7 +647,7 @@ local function BottomSheet(p, p2)
 					GripperContainer = React.createElement("Folder", nil, { Gripper = element }),
 					Content = React.createElement(
 						SheetContext.Provider,
-						{ value = v24 },
+						{ value = v25 },
 						React.createElement(ElevationOwnerScope, { owner = owner }, v2.children)
 					)
 				})
@@ -714,14 +679,14 @@ local function BottomSheet(p, p2)
 			})
 		end
 
-		v30.Shadow = shadow
+		v31.Shadow = shadow
 		local backdrop
 
 		if Flags.FoundationBottomSheetInternalBackdrop then
 			backdrop = React.createElement(Backdrop, {
 				transparency = transparency,
 				onActivated = function()
-					v19()
+					v20()
 				end,
 				Size = UDim2.fromScale(1, 2),
 				ZIndex = 1,
@@ -740,14 +705,14 @@ local function BottomSheet(p, p2)
 					}
 				end),
 				onActivated = function()
-					v19()
+					v20()
 				end,
 				testId = `{v2.testId}--backdrop`
 			})
 		end
 
-		v30.Backdrop = backdrop
-		return (createPortal(createElement2(View, v27, createElement3("ScrollingFrame", v28, v30)), v3))
+		v31.Backdrop = backdrop
+		return (createPortal(createElement2(View, v28, createElement3("ScrollingFrame", v29, v31)), v3))
 	end
 
 	return v3

@@ -2,6 +2,7 @@ local InExperienceSideSheet = script:FindFirstAncestor("InExperienceSideSheet")
 local parent = InExperienceSideSheet.Parent
 
 local React = require(parent.React)
+require(parent.Signals)
 local SignalsReact = require(parent.SignalsReact)
 
 local Foundation = require(parent.Foundation)
@@ -22,18 +23,37 @@ else
 end
 
 local GetSessionActionButtonsStore = require(InExperienceSideSheet.Stores.GetSessionActionButtonsStore)
+local Flags = require(InExperienceSideSheet.Flags)
+local FFlagPioneerSwitchServerNextToRespawn = Flags.FFlagPioneerSwitchServerNextToRespawn
+require(InExperienceSideSheet.Common.Types)
 
 local buildSessionActionButtonLayout = require(InExperienceSideSheet.Utils.buildSessionActionButtonLayout)
 
 local function getSessionActionButtonConfigs(p)
-	return GetSessionActionButtonsStore(p).sessionActionButtonConfigs
+	local sessionActionButtonConfigs = GetSessionActionButtonsStore(p).sessionActionButtonConfigs
+
+	if not (FFlagShowSwitchServerButton or isPioneerLaunch() and FFlagPioneerSwitchServerNextToRespawn) then
+		return sessionActionButtonConfigs
+	end
+
+	local sessionActionButtonConfigs2 = {}
+
+	for _, sessionActionButtonConfig in sessionActionButtonConfigs do
+		if sessionActionButtonConfig.getIsHidden == nil or not sessionActionButtonConfig.getIsHidden(p) then
+			table.insert(sessionActionButtonConfigs2, sessionActionButtonConfig)
+		end
+	end
+
+	return sessionActionButtonConfigs2
 end
 
 local function SessionActionButtons(p)
 	local v = SignalsReact.useSignalState(getSessionActionButtonConfigs)
 	local v2
 
-	if FFlagShowSwitchServerButton or isPioneerLaunch() then
+	if FFlagShowSwitchServerButton or not isPioneerLaunch() or FFlagPioneerSwitchServerNextToRespawn then
+		v2 = v
+	else
 		v2 = {}
 
 		for _, v3 in v do
@@ -41,8 +61,6 @@ local function SessionActionButtons(p)
 				table.insert(v2, v3)
 			end
 		end
-	else
-		v2 = v
 	end
 
 	local sessionActionButtonLayout = buildSessionActionButtonLayout(v2)

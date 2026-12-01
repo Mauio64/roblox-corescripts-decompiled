@@ -1,68 +1,184 @@
-local module = require("@luauforge/bundled/dzO")
-local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
-local module2 = require("@luauforge/deferred/gMQ")
-local module3 = require("@luauforge/bundled/gMR")
-local module4 = require("@luauforge/bundled/gIl")
-local fFlagUseSignalsForPlatform = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagUseSignalsForPlatform
+local module = require("@luauforge/deferred/gMQ")
+local module2 = require("@luauforge/deferred/gMR")
+local collectionCarousel = module2.CollectionCarousel
+local useCollectionImpressionsSignal = module2.useCollectionImpressionsSignal
 
-local v5 = if fFlagUseSignalsForPlatform then require("@luauforge/bundled/fGm") else nil
+local useRoactService = require("@luauforge/deferred/gMS").useRoactService
+local module3 = require("@luauforge/deferred/gMT")
+local appEventIngestService = module3.AppEventIngestService
+local roactAnalytics = module3.RoactAnalytics
 
-return {
-	Fetch = function(p2)
-		return performFetch.Single("IAPProducts", function(object)
-			return module2(p2):andThen(function(list)
-				if
-					list == nil
-					or list[1] == nil
-					or list[1].products == nil
-					or type(list[1].products) ~= "table"
-				then
-					module.assert("Invalid response from GetIAPProducts")
-					return
-				end
+local module4 = require("@luauforge/deferred/gMU")
+local useGameCollectionLayoutParams = module4.useGameCollectionLayoutParams
+local useGetGameTileHeight = module4.useGetGameTileHeight
 
-				local v6 = {}
-				local v7 = {}
-				local v8 = {}
+local frameBoundsImpressionsTracker = require("@luauforge/deferred/gMV").FrameBoundsImpressionsTracker
 
-				for i, product in ipairs(list[1].products) do
-					local fromJsonData = module4.fromJsonData
-					local v9
+local sendItemImpressions = require("@luauforge/deferred/gMW").SendItemImpressions
+local sendItemActionEvent = require("@luauforge/deferred/gMW").SendItemActionEvent
+local contentType = require("@luauforge/deferred/gMW").ContentType
 
-					if fFlagUseSignalsForPlatform then
-						v9 = v5(false).getPlatform(false)
-					else
-						v9 = object:getState().Platform
-					end
+local useTextSizeOffset = require("@luauforge/deferred/gMX").Core.Style.useTextSizeOffset
 
-					local v10 = fromJsonData(product, v9)
+local module5 = require("@luauforge/deferred/gMY")
+local usePreferredInput = module5.usePreferredInput
 
-					if v10 == nil then
-						continue
-					end
+local songTile = require("@luauforge/deferred/gMZ").SongTile
 
-					if v10.isSubscription then
-						table.insert(v6, v10)
-					elseif v10.requiresPremium then
-						table.insert(v7, v10)
-					else
-						table.insert(v8, v10)
-					end
-				end
+local fFlagSongEdpCarouselIxp = require("@luauforge/deferred/gNa").FFlagSongEdpCarouselIxp
+local fFlagSongCarouselPropUpdate = require("@luauforge/deferred/gNa").FFlagSongCarouselPropUpdate
+local fFlagUpdateSongCarouselClipDefault = require("@luauforge/deferred/gNa").FFlagUpdateSongCarouselClipDefault
 
-				local function fn(p3, p4): boolean
-					return p3.robuxAmount < p4.robuxAmount
-				end
+local gameTileConstants = require("@luauforge/deferred/gNb").GameTileConstants
 
-				table.sort(v7, fn)
-				table.sort(v8, fn)
-				table.sort(v6, fn)
+return module.memo(function(props)
+	local v5 = useTextSizeOffset()
+	local v6 = usePreferredInput() == module5.Input.Pointer
+	local v7 = useGetGameTileHeight(
+		v6,
+		"Narrow",
+		v6,
+		false,
+		false,
+		v5,
+		nil,
+		gameTileConstants.TileTextLines.Narrow.titleTextLines
+	)
 
-				object:dispatch(module3(v8, v7, v6))
-			end)
-		end)
-	end,
-	GetFetchingStatus = function(p2)
-		return performFetch.GetStatus(p2, "IAPProducts")
+	local v8 = useRoactService(appEventIngestService)
+	local v9 = useRoactService(roactAnalytics)
+	local state, setState = module.useState(nil)
+	local v13 = {
+		numColumns = props.numColumns,
+		sideMargin = fFlagSongEdpCarouselIxp and 0 or nil,
+		columnGap = 0,
+		fractionalItemAmount = 0
+	}
+
+	local v14 = if fFlagSongEdpCarouselIxp then props.columnGap else nil
+	v13.columnGap = v14
+	v13.fractionalItemAmount = props.fractionalItemAmount
+	local v15 = useGameCollectionLayoutParams("Narrow", state, false, v13)
+
+	local useCallback = module.useCallback
+	local function fn(p2, p3)
+		local sendFromItemCollection = sendItemActionEvent.sendFromItemCollection
+
+		local pageContext = props.pageContext
+		local v20 = if fFlagSongCarouselPropUpdate then props.collectionOrder else props.layoutOrder
+		sendFromItemCollection(
+			v8,
+			v9,
+			{ id = p2 },
+			1,
+			p3,
+			pageContext,
+			v20,
+			props.referralId,
+			#props.songIds,
+			contentType.Song,
+			"OpenSongDetails"
+		)
 	end
-}
+
+	local v17 = if fFlagSongCarouselPropUpdate then props.collectionOrder else props.layoutOrder
+	local v18 = useCallback(fn, {
+		v8,
+		v9,
+		v17,
+		props.title,
+		props.songIds,
+		props.pageContext,
+		props.referralId
+	})
+
+	local v19 = module.useCallback(function(p2, p3, p4, p5)
+		return module.createElement(songTile, {
+			contentId = p2,
+			hasBackground = v6,
+			impressionsTag = props.impressionsTag,
+			layoutOrder = p3,
+			size = p4,
+			zIndex = -p3,
+			useLargerFooterFont = v6,
+			reportTileOpened = function()
+				v18(p2, p3)
+			end
+		}), "SongTile"
+	end, { v6, props.impressionsTag, v18 })
+
+	local ref = module.useRef(nil)
+
+	local v20, v21 = useCollectionImpressionsSignal()
+	local ref2 = module.useRef(os.clock())
+	module.useEffect(function()
+		ref2.current = os.clock()
+	end, { props.songIds })
+
+	local useCallback2 = module.useCallback
+	local function fn2(p2)
+		if not props.songIds then
+			return
+		end
+
+		local v22 = {}
+
+		for i, songId in ipairs(props.songIds) do
+			table.insert(v22, { id = songId })
+		end
+
+		local sendFromItemCollection = sendItemImpressions.sendFromItemCollection
+
+		local v25 = #v22
+		local pageContext = props.pageContext
+		local v26 = if fFlagSongCarouselPropUpdate then props.collectionOrder else props.layoutOrder
+		sendFromItemCollection(
+			v8,
+			v9,
+			p2,
+			v22,
+			v25,
+			pageContext,
+			v26,
+			contentType.Song,
+			#v22,
+			nil,
+			props.referralId
+		)
+	end
+
+	local songIds = props.songIds
+	local title = props.title
+	local v23 = if fFlagSongCarouselPropUpdate then props.collectionOrder else props.layoutOrder
+	local v24 = useCallback2(fn2, { v8, v9, songIds, title, v23, props.pageContext })
+
+	return module.createElement("Frame", {
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ClipsDescendants = not (fFlagSongEdpCarouselIxp or fFlagUpdateSongCarouselClipDefault) or (props.clipsDescendants or false),
+		Size = UDim2.fromScale(1, 1),
+		ref = setState
+	}, {
+		Carousel = module.createElement(collectionCarousel, {
+			columnGap = v15.columnGap,
+			fractionalItemAmount = v15.fractionalItemAmount,
+			getItemHeight = v7,
+			items = props.songIds,
+			maxItemsToShow = v15.maxTilesToShow,
+			numColumns = v15.numColumns,
+			onViewableItemsChanged = v21,
+			onChangeCanvasPosition = v21,
+			renderItem = v19,
+			scrollingFrameRef = ref,
+			title = props.title
+		}),
+		SongTileImpressionsTracker = module.createElement(frameBoundsImpressionsTracker, {
+			parentRef = ref,
+			pageContext = props.pageContext,
+			impressionsTag = props.impressionsTag,
+			scrollViewPositionChangedSignal = v20,
+			sendImpressions = v24,
+			dataUpdatedTimestamp = ref2.current
+		})
+	})
+end)

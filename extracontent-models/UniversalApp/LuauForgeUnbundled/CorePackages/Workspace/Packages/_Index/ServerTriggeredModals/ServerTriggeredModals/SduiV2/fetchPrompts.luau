@@ -14,12 +14,6 @@ local getSduiApiStore = SduiSharedUtilities.getSduiApiStore
 local parsePageEntriesFromResponse = SduiSharedUtilities.SduiProtobufResponseHelpers.parsePageEntriesFromResponse
 
 local fFlagSduiAllowNoConfigsBuilt = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/SharedFlags").FFlagSduiAllowNoConfigsBuilt
-local fFlagEdpGameLeavePromptsHandlerEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/SharedFlags").FFlagEdpGameLeavePromptsHandlerEnabled
-local fFlagEdpOpenPromptsHandlerEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/SharedFlags").FFlagEdpOpenPromptsHandlerEnabled
-
-local fFlagNotificationStreamPromptsHandlerEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/SharedFlags").FFlagNotificationStreamPromptsHandlerEnabled
-
-local fFlagHomepagePromptsHandlerPassClientAttributes = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/SharedFlags").FFlagHomepagePromptsHandlerPassClientAttributes
 local fFlagSduiExtendedCapabilitiesPrompts = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/SharedFlags").FFlagSduiExtendedCapabilitiesPrompts
 
 local fFlagPushNotificationsUpsellHomePromptsExperiment = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/SharedFlags").FFlagPushNotificationsUpsellHomePromptsExperiment
@@ -34,7 +28,7 @@ local v6 = if FFlagPlusUpsellSheetHomePrompt then require("@game/CorePackages/Wo
 local fFlagPromptsEdpOpenReplaceOnFetch = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/SharedFlags").FFlagPromptsEdpOpenReplaceOnFetch
 local fFlagChatPushUpsellPromptsEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/SharedFlags").FFlagChatPushUpsellPromptsEnabled
 
-local function getPromptsUrl(entryPoint, p2, promptStyles)
+local function getPromptsUrl(entryPoint, clientAttributes, promptStyles)
 	local v7 = { entryPoint = entryPoint }
 
 	if promptStyles ~= nil then
@@ -47,11 +41,11 @@ local function getPromptsUrl(entryPoint, p2, promptStyles)
 		query = v7
 	})()
 
-	if p2 == nil then
+	if clientAttributes == nil then
 		return v8
 	end
 
-	return `{v8}&clientAttributes={HttpService:UrlEncode(HttpService:JSONEncode(p2))}`
+	return `{v8}&clientAttributes={HttpService:UrlEncode(HttpService:JSONEncode(clientAttributes))}`
 end
 
 local function isChatLandingRequest(p2)
@@ -121,22 +115,11 @@ local function fetchPrompts(data, p2)
 		parsePageEntriesFromResponse = 0,
 		postConfig = 0
 	}
-	local v10
 
-	if fFlagSduiExtendedCapabilitiesPrompts then
-		v10 = urlBuilder.new({ base = urlBase.APIS, path = "modals-api/v1/prompts" })()
-	elseif
-		fFlagEdpGameLeavePromptsHandlerEnabled
-		or fFlagEdpOpenPromptsHandlerEnabled
-		or fFlagHomepagePromptsHandlerPassClientAttributes
-		or fFlagChatPushUpsellPromptsEnabled and data.entryPoint == PromptsEntryPoint.ChatLandingOpen
-		or fFlagNotificationStreamPromptsHandlerEnabled and data.entryPoint == PromptsEntryPoint.NotificationStreamOpen
-	then
-		v10 = getPromptsUrl(data.entryPoint, data.clientAttributes, data.promptStyles)
-	else
-		v10 = getPromptsUrl(data.entryPoint, nil, data.promptStyles)
-	end
-
+	local v10 = if fFlagSduiExtendedCapabilitiesPrompts then urlBuilder.new({
+		base = urlBase.APIS,
+		path = "modals-api/v1/prompts"
+	})() else getPromptsUrl(data.entryPoint, data.clientAttributes, data.promptStyles)
 	v9.url = v10
 
 	v9.surfaceKey = data.surfaceKey

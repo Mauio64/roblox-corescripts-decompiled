@@ -12,6 +12,7 @@ require(parent.VideoUtils)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppEnableReportExperience = SharedFlags.FFlagLuaAppEnableReportExperience
 local FFlagLuaAppEnableOneByTwoTileFunnelTelemetry = SharedFlags.FFlagLuaAppEnableOneByTwoTileFunnelTelemetry
+local FFlagLuaAppSponsoredTileFootnoteText = SharedFlags.FFlagLuaAppSponsoredTileFootnoteText
 
 local memo = React.memo(function(props)
 	local tileBadgeByPositionConfigFromEntry = getTileBadgeByPositionConfigFromEntry(props.item)
@@ -61,6 +62,13 @@ local memo = React.memo(function(props)
 	v.headline = props.item.headline
 	v.subtitle = props.item.subtitle
 	v.ctaText = props.item.ctaText or ""
+	local footnoteText
+
+	if FFlagLuaAppSponsoredTileFootnoteText then
+		footnoteText = props.item.footnoteText
+	end
+
+	v.footnoteText = footnoteText
 	v.adId = props.item.adId
 	v.impressionsTag = props.impressionsTag
 	v.index = props.index

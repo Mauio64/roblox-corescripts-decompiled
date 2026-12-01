@@ -12,6 +12,7 @@ local useRoactService = require("@game/CorePackages/Workspace/Packages/_Workspac
 local useAppPolicy = require("@game/CorePackages/Workspace/Packages/_Workspace/GameJoinCard/UniversalAppPolicy").useAppPolicy
 local fFlagEnableSplitPane = require("@game/CorePackages/Workspace/Packages/_Workspace/GameJoinCard/SharedFlags").FFlagEnableSplitPane
 local fFlagSocialCarouselBuildPresence = require("@game/CorePackages/Workspace/Packages/_Workspace/GameJoinCard/SharedFlags").FFlagSocialCarouselBuildPresence
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/GameJoinCard/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
 local AnalyticsConstants = require("@game/CorePackages/Workspace/Packages/_Index/GameJoinCard/GameJoinCard/Analytics/AnalyticsConstants")
 local useGameJoinCardAnalytics = require("@game/CorePackages/Workspace/Packages/_Index/GameJoinCard/GameJoinCard/Analytics/useGameJoinCardAnalytics")
@@ -42,7 +43,8 @@ local function renderViewProfileLink(p2, p3)
 	return React.createElement(ViewProfileLink, {
 		text = p2.text,
 		onActivated = p2.onActivated,
-		LayoutOrder = p3
+		LayoutOrder = p3,
+		testId = fFlagLuaAppAddTestIdsForArrow and "--build-join-card-action-ViewProfile" or nil
 	})
 end
 

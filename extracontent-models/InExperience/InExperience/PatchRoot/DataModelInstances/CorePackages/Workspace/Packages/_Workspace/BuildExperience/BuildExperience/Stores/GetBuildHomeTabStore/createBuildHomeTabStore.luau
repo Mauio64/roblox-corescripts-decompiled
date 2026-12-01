@@ -3,7 +3,7 @@ local parent = script:FindFirstAncestor("BuildExperience").Parent
 local Signals = require(parent.Signals)
 local SignalsReact = require(parent.SignalsReact)
 
-local v = { Games = "Games", Previews = "Previews" }
+local v = { Games = "Games", Previews = "Previews", Inspiration = "Inspiration" }
 
 return {
 	BUILD_HOME_TAB = v,

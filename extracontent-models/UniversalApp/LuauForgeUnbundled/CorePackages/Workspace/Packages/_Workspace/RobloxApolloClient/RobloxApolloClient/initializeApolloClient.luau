@@ -6,7 +6,7 @@ local httpLink = ApolloClient.HttpLink
 local inMemoryCache = ApolloClient.InMemoryCache
 local typePolicies = ApolloLocalState.typePolicies
 
-function LUAUFORGE_MODULE_GLOBALS_doc_initalizeApolloClient(p2)
+function LUAUFORGE_MODULE_GLOBALS_duf_initalizeApolloClient(p2)
 	local v5 = graphQLServer.new(p2)
 	local v6 = httpLink.new({
 		uri = "/api",
@@ -20,4 +20,4 @@ function LUAUFORGE_MODULE_GLOBALS_doc_initalizeApolloClient(p2)
 	return (apolloClient.new({ link = v6, cache = v7 }))
 end
 
-return LUAUFORGE_MODULE_GLOBALS_doc_initalizeApolloClient
+return LUAUFORGE_MODULE_GLOBALS_duf_initalizeApolloClient

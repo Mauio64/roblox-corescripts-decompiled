@@ -1,3 +1,5 @@
+require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceModel")
+require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/UnifiedEventEnums")
 local UnifiedEventLogEnums = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/UnifiedEventLogEnums")
 
 local v5 = {
@@ -7,7 +9,7 @@ local v5 = {
 	[14] = UnifiedEventLogEnums.MarketplaceTimedOption.DAYS_14
 }
 
-function LUAUFORGE_MODULE_GLOBALS_ayN_getTimedOptionForItemData(p2)
+function LUAUFORGE_MODULE_GLOBALS_aFr_getTimedOptionForItemData(p2)
 	if not (p2 and p2.timedOptions) then
 		return UnifiedEventLogEnums.MarketplaceTimedOption.PERMANENT
 	end
@@ -21,4 +23,4 @@ function LUAUFORGE_MODULE_GLOBALS_ayN_getTimedOptionForItemData(p2)
 	return UnifiedEventLogEnums.MarketplaceTimedOption.PERMANENT
 end
 
-return LUAUFORGE_MODULE_GLOBALS_ayN_getTimedOptionForItemData
+return LUAUFORGE_MODULE_GLOBALS_aFr_getTimedOptionForItemData

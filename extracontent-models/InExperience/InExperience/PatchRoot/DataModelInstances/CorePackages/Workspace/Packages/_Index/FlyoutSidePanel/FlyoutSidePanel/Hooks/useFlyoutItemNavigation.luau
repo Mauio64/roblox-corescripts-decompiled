@@ -15,7 +15,6 @@ local NavigateDown = NavigationRodux.Thunks.NavigateDown
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
 local FFlagEnableArgus = SharedFlags.FFlagEnableArgus
-local FFlagEnableArgusImmersiveNav = SharedFlags.FFlagEnableArgusImmersiveNav
 local FFlagFlyoutFilterWebViewsAndBrowserLinks = SharedFlags.FFlagFlyoutFilterWebViewsAndBrowserLinks
 local FFlagFlyoutResolveItemContextOnActivation = require(FlyoutSidePanel.Flags.FFlagFlyoutResolveItemContextOnActivation)
 local navigationCommands
@@ -85,7 +84,7 @@ local function useFlyoutItemNavigation(data, callback, callback2)
 
 				if FFlagCreateConnectionsHub and appPage == AppPage.CoHubMyConnections then
 					v2.navigate(appPage)
-				elseif FFlagEnableArgus and FFlagEnableArgusImmersiveNav and appPage == AppPage.Moments then
+				elseif FFlagEnableArgus and appPage == AppPage.Moments then
 					local v8 = { name = AppPage.MomentsImmersive, source = "flyout_menu" }
 
 					if FFlagSignalsNavP3Dispatch then

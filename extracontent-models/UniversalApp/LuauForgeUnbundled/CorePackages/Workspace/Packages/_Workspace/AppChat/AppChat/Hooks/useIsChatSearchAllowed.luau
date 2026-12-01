@@ -1,8 +1,8 @@
-local module = require("@luauforge/bundled/fNh")
+local useAppPolicy = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useAppPolicy")
 local useIsChatEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useIsChatEnabled")
 
 return function()
-	local v5 = module(function(p2)
+	local v5 = useAppPolicy(function(p2)
 		return p2.getChatHeaderSearch()
 	end)
 

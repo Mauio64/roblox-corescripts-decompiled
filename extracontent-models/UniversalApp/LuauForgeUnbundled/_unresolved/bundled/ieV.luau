@@ -1,7 +1,32 @@
-return {
-	SHIFT_OVERLAY_Z_INDEX = 0,
-	DRAG_LAYER_Z_INDEX = 1,
-	TITLE_LABEL_Z_INDEX = 2,
-	CAPTION_BUTTONS_Z_INDEX = 3,
-	BOTTOM_DIVIDER_Z_INDEX = 4
-}
+local CorePackages = game:GetService("CorePackages")
+local Cryo = require(CorePackages.Packages.Cryo)
+local Rodux = require(CorePackages.Packages.Rodux)
+local module = require("@luauforge/bundled/gHK")
+local module2 = require("@luauforge/bundled/gCb")
+local module3 = require("@luauforge/bundled/ieW")
+
+return Rodux.createReducer({
+	signUpInProgress = false,
+	prefilledDisplayName = "",
+	signUpVoucher = "",
+	authMethod = "",
+	channelId = -1,
+	agreedUserAgreements = {}
+}, {
+	[module.name] = function(p2, p3)
+		return Cryo.Dictionary.join(p2, { signUpInProgress = p3.signUpInProgress })
+	end,
+	[module2.name] = function(p2, data)
+		return Cryo.Dictionary.join(p2, {
+			prefilledDisplayName = data.prefilledDisplayName,
+			signUpVoucher = data.signUpVoucher,
+			authMethod = data.authMethod,
+			channelId = data.channelId
+		})
+	end,
+	[module3.name] = function(p2, p3)
+		return Cryo.Dictionary.join(p2, {
+			agreedUserAgreements = p3.agreedUserAgreements
+		})
+	end
+})

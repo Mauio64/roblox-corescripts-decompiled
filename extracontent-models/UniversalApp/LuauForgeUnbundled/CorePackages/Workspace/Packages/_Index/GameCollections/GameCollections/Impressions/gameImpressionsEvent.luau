@@ -21,11 +21,12 @@ local defineFastInt2 = game:DefineFastInt("LuaAppGameImpressionsShadowThrottling
 
 local fFlagLuaAppGameImpressionsAddUnifiedFields = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppGameImpressionsAddUnifiedFields
 local fFlagLuaAppSduiLandingPageEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppSduiLandingPageEnabled
+local fFlagAppIaHomeCampaignSubTab = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagAppIaHomeCampaignSubTab
+local fFlagBuildInspirationTab = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagBuildInspirationTab
 
 local fFlagLuaAppAddAnalyticsDataToSeeAllImpressions = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppAddAnalyticsDataToSeeAllImpressions
 local fFlagSduiSearchResultsPageEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagSduiSearchResultsPageEnabled
-
-local fFlagLuaAppSearchResultsPageGameTileVideo = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppSearchResultsPageGameTileVideo
+local fFlagLuaAppSduiSearchResultsVideoPreview = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppSduiSearchResultsVideoPreview
 local fFlagLuaAppDiscoveryMomentVideoTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppDiscoveryMomentVideoTelemetry
 
 local v5 = fFlagLuaAppMigrateGameEventsTelemetryService and {
@@ -191,7 +192,7 @@ local v23 = if fFlagLuaAppGameImpressionsMobileAdsId then t.optional(t.string) e
 v22.mobileAdvertisingId = v23
 v22.thumbnailAssetIds = t.optional(t.string)
 v22.thumbnailListIds = t.optional(t.string)
-local v24 = if fFlagLuaAppSearchResultsPageGameTileVideo then t.optional(t.string) else nil
+local v24 = if fFlagLuaAppSduiSearchResultsVideoPreview then t.optional(t.string) else nil
 v22.videoThumbnailAssetIds = v24
 local v25 = if fFlagLuaAppDiscoveryMomentVideoTelemetry then t.optional(t.string) else nil
 v22.videoIsMoment_arr = v25
@@ -317,14 +318,18 @@ if fFlagTraversalHistoryDiscoveryTelemetry then
 end
 
 local v45 = { [appPage.Home] = v13, [appPage.Games] = v13 }
+local campaign = appPage.Campaign
+v45[campaign] = if fFlagAppIaHomeCampaignSubTab then v13 else nil
 local sduiLandingPage = appPage.SduiLandingPage
+v45[sduiLandingPage] = if fFlagLuaAppSduiLandingPageEnabled then v13 else nil
 
-if not fFlagLuaAppSduiLandingPageEnabled then
+local build = appPage.Build
+
+if not fFlagBuildInspirationTab then
 	v13 = nil
 end
 
-v45[sduiLandingPage] = v13
-
+v45[build] = v13
 v45[appPage.SearchPage] = v30
 v45[appPage.SearchLandingPage] = v43
 v45.recommended = v36
@@ -332,13 +337,21 @@ v45.Deeplink = v21
 v45.InExpHistoryPage = v44
 
 return function(object, p2, p3)
-	local v46 = if p3.seeAllFlag and (p2 == appPage.Home or p2 == appPage.Games) then v21 else v45[p2]
+	local v48
 
-	if v46 then
-		local v47, v48 = v46(p3)
+	if p3.seeAllFlag and (p2 == appPage.Home or p2 == appPage.Games) then
+		v48 = v21
+	elseif fFlagAppIaHomeCampaignSubTab and p3.seeAllFlag and p2 == appPage.Campaign then
+		v48 = v21
+	else
+		v48 = v45[p2]
+	end
 
-		if not v47 then
-			discoveryEventErrorLogger.reportError("GameImpressionsEventInvalidInterface", v48)
+	if v48 then
+		local v49, v50 = v48(p3)
+
+		if not v49 then
+			discoveryEventErrorLogger.reportError("GameImpressionsEventInvalidInterface", v50)
 		end
 	else
 		discoveryEventErrorLogger.reportError(

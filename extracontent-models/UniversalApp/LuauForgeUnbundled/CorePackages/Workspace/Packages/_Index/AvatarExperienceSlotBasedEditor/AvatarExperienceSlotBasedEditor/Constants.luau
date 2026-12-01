@@ -193,7 +193,10 @@ local v8 = if fFlagAXMigrateBuilderIcons then {
 v6.Eyebrows = v8
 
 v6.Backgrounds = { name = iconName.Image, variant = iconVariant.Filled }
-v6.SpawnEffects = { name = iconName.CursorStars, variant = iconVariant.Filled }
+v6.SpawnEffects = {
+	name = iconName.SquareDashedPersonStanding,
+	variant = iconVariant.Filled
+}
 
 local v9 = {
 	Enum.AssetType.LeftLeg,

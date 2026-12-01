@@ -1,30 +1,33 @@
 local GuiService = game:GetService("GuiService")
 
-local parent = script.Parent.Parent.Parent
-local React = require(parent.React)
-local UIBlox = require(parent.UIBlox)
-local ReactRoblox = require(parent.ReactRoblox)
+local parent = script.Parent.Parent
+local parent2 = parent.Parent
+local React = require(parent2.React)
+local UIBlox = require(parent2.UIBlox)
+local ReactRoblox = require(parent2.ReactRoblox)
 
 local InteractiveAlert = UIBlox.App.Dialog.Alert.InteractiveAlert
 local ButtonType = UIBlox.App.Button.Enum.ButtonType
 
 local defineFastFlag = game:DefineFastFlag("EnableToastNotificationsDeeplinkConfirmationModalHeightFix", false)
 
-local RobloxTranslator = require(parent.RobloxTranslator)
-local SharedFlags = require(parent.SharedFlags)
+local RobloxTranslator = require(parent2.RobloxTranslator)
+local SharedFlags = require(parent2.SharedFlags)
 local FFlagGameInviteInExpJoinCta3 = SharedFlags.FFlagGameInviteInExpJoinCta3
+local isGameInviteJoinForPioneerEnabled = require(parent.utils.isGameInviteJoinForPioneerEnabled)
 
 return function(props)
 	local state, setState = React.useState(Vector2.new(800, 600))
 
-	local formatByKey = RobloxTranslator:FormatByKey(FFlagGameInviteInExpJoinCta3 and props.titleKey or "Notifications.ToastNotifications.Title.LeavingExperience")
+	local v = FFlagGameInviteInExpJoinCta3 or isGameInviteJoinForPioneerEnabled()
+	local formatByKey = RobloxTranslator:FormatByKey(v and props.titleKey or "Notifications.ToastNotifications.Title.LeavingExperience")
 
-	local formatByKey2 = RobloxTranslator:FormatByKey(FFlagGameInviteInExpJoinCta3 and props.bodyKey or "Notifications.ToastNotifications.Label.LeaveExperienceConfirmation")
+	local formatByKey2 = RobloxTranslator:FormatByKey(v and props.bodyKey or "Notifications.ToastNotifications.Label.LeaveExperienceConfirmation")
 
 	local formatByKey3 = RobloxTranslator:FormatByKey("InGame.InspectMenu.Action.Cancel")
 	local formatByKey4 = RobloxTranslator:FormatByKey("InGame.InspectMenu.Action.Confirm")
 	local createElement = React.createElement
-	local v = {
+	local v2 = {
 		Active = true,
 		BackgroundTransparency = not props.backgroundTransparency and 0.5 or props.backgroundTransparency,
 		BackgroundColor3 = Color3.new(0, 0, 0),
@@ -39,8 +42,8 @@ return function(props)
 		position = UDim2.fromOffset(0, -GuiService.TopbarInset.Height)
 	end
 
-	v.Position = position
-	return createElement("Frame", v, {
+	v2.Position = position
+	return createElement("Frame", v2, {
 		Alert = React.createElement(InteractiveAlert, {
 			screenSize = state,
 			title = formatByKey,

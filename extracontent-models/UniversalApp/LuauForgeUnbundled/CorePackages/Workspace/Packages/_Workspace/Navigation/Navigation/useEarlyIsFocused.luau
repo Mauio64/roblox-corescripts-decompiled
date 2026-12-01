@@ -1,7 +1,7 @@
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/React")
 local RoactNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/RoactNavigation")
 
-local useNavigation = require("@game/CorePackages/Packages/_Index/RoactNavigation/RoactNavigation/views/useNavigation")
+local useNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/useNavigation")
 
 local function useEarlyIsFocused()
 	local v5 = useNavigation()

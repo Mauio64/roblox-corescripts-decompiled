@@ -3,9 +3,14 @@ local parent = script:FindFirstAncestor("AvatarWorkshop").Parent
 local React = require(parent.React)
 local Foundation = require(parent.Foundation)
 local DividerOrientation = Foundation.Enums.DividerOrientation
+local SharedFlags = require(parent.SharedFlags)
+local FFlagAlignSideSheetWindowCloseRight = SharedFlags.FFlagAlignSideSheetWindowCloseRight
 
 local function HorizontalLayout(props)
-	return (React.createElement(Foundation.View, { tag = "size-full-full" }, {
+	local createElement = React.createElement
+	local view = Foundation.View
+
+	local v = {
 		LeftPanel = React.createElement(Foundation.View, {
 			tag = "col",
 			Size = UDim2.fromScale(0.67, 1)
@@ -34,8 +39,31 @@ local function HorizontalLayout(props)
 			Position = UDim2.fromScale(0.67, 0),
 			ZIndex = 2,
 			orientation = DividerOrientation.Vertical
-		})
-	}))
+		}),
+		CloseButtonContainer = 0
+	}
+	local closeButtonContainer
+
+	if FFlagAlignSideSheetWindowCloseRight and props.onClose then
+		closeButtonContainer = React.createElement(
+			Foundation.View,
+			{
+				tag = "row align-y-center position-top-right anchor-top-right size-0-1200 auto-x padding-x-medium",
+				ZIndex = 3
+			},
+			{
+				CloseButton = React.createElement(Foundation.Image, {
+					tag = "size-600 radius-small",
+					Image = "icons/navigation/close",
+					onActivated = props.onClose,
+					testId = "avatar-workshop-close-button"
+				})
+			}
+		)
+	end
+
+	v.CloseButtonContainer = closeButtonContainer
+	return (createElement(view, { tag = "size-full-full" }, v))
 end
 
 return HorizontalLayout

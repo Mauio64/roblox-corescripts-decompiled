@@ -27,7 +27,7 @@ local v5 = {
 	failureButtonKey = "Feature.Chat.Action.Confirm"
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hpg_RemoveUserDialogContainer(p2)
+function LUAUFORGE_MODULE_GLOBALS_hyU_RemoveUserDialogContainer(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 	local state, setState = useState(true)
 	local state2, setState2 = useState(false)
@@ -95,4 +95,4 @@ function LUAUFORGE_MODULE_GLOBALS_hpg_RemoveUserDialogContainer(p2)
 	)
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hpg_RemoveUserDialogContainer)
+return memo(LUAUFORGE_MODULE_GLOBALS_hyU_RemoveUserDialogContainer)

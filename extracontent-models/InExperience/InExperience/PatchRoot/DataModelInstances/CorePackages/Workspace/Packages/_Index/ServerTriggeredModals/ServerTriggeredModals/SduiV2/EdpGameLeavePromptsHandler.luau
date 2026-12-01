@@ -12,6 +12,7 @@ local PromptsEntryPoint = require(script.Parent.PromptsEntryPoint)
 local isPinShortcutAvailable = require(script.Parent.isPinShortcutAvailable)
 local isCustomAppEntryPointAutoJoinAvailable = require(script.Parent.isCustomAppEntryPointAutoJoinAvailable)
 local isRecentInstall = require(script.Parent.isRecentInstall)
+local getOsInfo = require(script.Parent.getOsInfo)
 local RobloxAppHooks = require(parent.RobloxAppHooks)
 local useLocalUserId = RobloxAppHooks.useLocalUserId
 local getAppFeaturePolicies = UniversalAppPolicy.getAppFeaturePolicies
@@ -29,6 +30,7 @@ local defineFastFlag = game:DefineFastFlag("AvoidShowingMobileUpsellDialogOnDesk
 
 local defineFastFlag2 = game:DefineFastFlag("PassInPinShortcutTargetDestinationToUpsellResolver", false)
 local FFlagEdpGameLeavePromptsPassIsRecentInstall = SharedFlags.FFlagEdpGameLeavePromptsPassIsRecentInstall
+local FFlagEdpGameLeavePromptsPassOsVersion = SharedFlags.FFlagEdpGameLeavePromptsPassOsVersion
 
 local function EdpGameLeavePromptsHandler(p)
 	local state, setState = React.useState(0)
@@ -38,13 +40,21 @@ local function EdpGameLeavePromptsHandler(p)
 	end, {})
 	local v3
 
-	if FFlagEdpGameLeavePromptsPassIsRecentInstall then
-		v3 = useLocalUserId()
+	if FFlagEdpGameLeavePromptsPassOsVersion then
+		v3 = React.useMemo(getOsInfo, {})
 	else
 		v3 = nil
 	end
 
-	local v4 = not FFlagAddPinExperienceTargetDestinationGUACPolicy and "HomeScreen"
+	local v4
+
+	if FFlagEdpGameLeavePromptsPassIsRecentInstall then
+		v4 = useLocalUserId()
+	else
+		v4 = nil
+	end
+
+	local v5 = not FFlagAddPinExperienceTargetDestinationGUACPolicy and "HomeScreen"
 		or getAppFeaturePolicies().getPinExperienceTargetDestination()
 
 	local clientAttributes = React.useMemo(function()
@@ -52,36 +62,41 @@ local function EdpGameLeavePromptsHandler(p)
 			return nil
 		end
 
-		local v5 = { universeId = p.universeId }
+		local v6 = { universeId = p.universeId }
 
 		if FFlagEdpGameLeavePromptsPassPinShortcutAvailable then
 			if defineFastFlag and FFlagAddPinExperienceTargetDestinationGUACPolicy then
-				if v4 == "Desktop" then
-					v5.isPinnedShortcutAvailableDesktop = tostring(v)
+				if v5 == "Desktop" then
+					v6.isPinnedShortcutAvailableDesktop = tostring(v)
 
-					v5.isPinnedShortcutAvailable = "false"
+					v6.isPinnedShortcutAvailable = "false"
 				else
-					v5.isPinnedShortcutAvailable = tostring(v)
+					v6.isPinnedShortcutAvailable = tostring(v)
 				end
 			else
-				v5.isPinnedShortcutAvailable = tostring(v)
+				v6.isPinnedShortcutAvailable = tostring(v)
 			end
 		end
 
 		if FFlagEdpGameLeavePromptsPassCustomAppEntryPointAutoJoin then
-			v5.isCustomAppEntryPointAutoJoinAvailable = tostring(v2)
+			v6.isCustomAppEntryPointAutoJoinAvailable = tostring(v2)
+		end
+
+		if FFlagEdpGameLeavePromptsPassOsVersion and v3 ~= nil then
+			v6.osName = v3.osName
+			v6.osMajorVersion = v3.osMajorVersion
 		end
 
 		if FFlagEdpGameLeavePromptsPassIsRecentInstall and state > 0 then
-			v5.isRecentInstall = tostring(isRecentInstall(v3))
+			v6.isRecentInstall = tostring(isRecentInstall(v4))
 		end
 
 		if defineFastFlag2 and FFlagAddPinExperienceTargetDestinationGUACPolicy then
-			v5.pinnedShortcutTargetDestination = getAppFeaturePolicies().getPinExperienceTargetDestination()
+			v6.pinnedShortcutTargetDestination = getAppFeaturePolicies().getPinExperienceTargetDestination()
 		end
 
-		return v5
-	end, { p.universeId, v, v2, v4, v3, state })
+		return v6
+	end, { p.universeId, v, v2, v5, v4, state })
 
 	React.useEffect(function()
 		if not (p.universeId ~= nil and (FFlagEdpGameLeavePromptsPassPinShortcutAvailable or v)) then

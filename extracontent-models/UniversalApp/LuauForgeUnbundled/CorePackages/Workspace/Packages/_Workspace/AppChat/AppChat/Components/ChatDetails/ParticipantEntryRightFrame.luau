@@ -17,7 +17,7 @@ local v5 = {
 	shouldShowDots = false
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hDS_ParticipantEntryRightFrame(p2)
+function LUAUFORGE_MODULE_GLOBALS_hOp_ParticipantEntryRightFrame(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 	local v6 = useStyle()
 	local style = joined.style or v6
@@ -87,4 +87,4 @@ function LUAUFORGE_MODULE_GLOBALS_hDS_ParticipantEntryRightFrame(p2)
 	return createElement("Frame", v8, v9)
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hDS_ParticipantEntryRightFrame)
+return memo(LUAUFORGE_MODULE_GLOBALS_hOp_ParticipantEntryRightFrame)

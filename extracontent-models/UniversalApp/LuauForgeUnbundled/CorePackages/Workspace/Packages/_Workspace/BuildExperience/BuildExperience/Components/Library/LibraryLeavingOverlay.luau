@@ -1,5 +1,5 @@
-local module = require("@luauforge/bundled/hHr")
-local module2 = require("@luauforge/bundled/hHu")
+local module = require("@luauforge/bundled/hRS")
+local module2 = require("@luauforge/bundled/hRV")
 
 local function noop() end
 

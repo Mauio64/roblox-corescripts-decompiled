@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/dFC"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/SignalsReact/SignalsReact"))

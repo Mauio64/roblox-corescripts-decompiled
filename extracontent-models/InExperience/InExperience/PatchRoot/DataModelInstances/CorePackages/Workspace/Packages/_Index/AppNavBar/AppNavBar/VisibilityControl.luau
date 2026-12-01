@@ -11,6 +11,7 @@ local defineFastInt = game:DefineFastInt("AppIaScrollAwayThreshold", 10)
 local FFlagAppIaScrollAwayPinHeader = SharedFlags.FFlagAppIaScrollAwayPinHeader
 local FFlagAppIaScopedScrollAway = SharedFlags.FFlagAppIaScopedScrollAway
 local FFlagEnableScrollAwayContentScrollableFix = SharedFlags.FFlagEnableScrollAwayContentScrollableFix
+local FFlagPauseScrollAwayForNotificationsDropdown = SharedFlags.FFlagPauseScrollAwayForNotificationsDropdown
 
 local v = {
 	dampingRatio = 1,
@@ -78,7 +79,8 @@ local v3 = {
 	touchPositionY = 0,
 	horizontalLocked = false,
 	scrollDistance = 50,
-	contentScrollable = true
+	contentScrollable = true,
+	pauseCount = 0
 }
 
 v3.__index = v3
@@ -86,7 +88,10 @@ v3.__index = v3
 local instance = nil
 
 function v3:onTouchMoved(p: number)
-	if FFlagEnableScrollAwayContentScrollableFix and not self.contentScrollable then
+	if
+		FFlagPauseScrollAwayForNotificationsDropdown and self.pauseCount > 0
+		or FFlagEnableScrollAwayContentScrollableFix and not self.contentScrollable
+	then
 		return
 	end
 
@@ -106,6 +111,10 @@ function v3:onTouchMoved(p: number)
 end
 
 function v3:onTouchEnded()
+	if FFlagPauseScrollAwayForNotificationsDropdown and self.pauseCount > 0 then
+		return
+	end
+
 	if self.footerVisible then
 		self.footer:finishUp()
 	end
@@ -300,6 +309,28 @@ function v3:hide()
 	end
 end
 
+function v3:pause()
+	self.pauseCount += 1
+
+	if self.pauseCount == 1 then
+		self.header:show()
+
+		if self.footerVisible then
+			self.footer:show()
+		end
+	end
+
+	local flag = false
+	return function()
+		if flag then
+			return
+		end
+
+		flag = true
+		self.pauseCount -= 1
+	end
+end
+
 function v3.getInstance()
 	if not instance then
 		instance = {}
@@ -391,6 +422,9 @@ end or nil
 
 function VisibilityControl:setContentScrollable()
 	v3.getInstance():setContentScrollable(self)
+end
+function VisibilityControl.pause()
+	return v3.getInstance():pause()
 end
 
 return VisibilityControl

@@ -1,3 +1,1 @@
-local module = require("@luauforge/deferred/gOT")
-
-return require("@luauforge/deferred/gRz")(module)
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Roact/Roact"))

@@ -34,5 +34,8 @@ return {
 		end
 
 		return getIsCompactTouch(false)
+	end,
+	isValidGroupId = function(p2)
+		return require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Common/getGroupSduiPageConfig").isValidGroupId(p2)
 	end
 }

@@ -1,31 +1,18 @@
-return {
-	eventNames = {
-		buttonClick = "authButtonClick",
-		buttonShown = "authButtonShown",
-		pageLoad = "authPageload",
-		modalShown = "authModalShown"
-	},
-	btn = {
-		select = "select",
-		addAccount = "addAccount",
-		login = "login",
-		signup = "signup",
-		manageAccounts = "manageAccounts",
-		googleSso = "googleSso",
-		appleSso = "appleSso",
-		dismissSheet = "dismissSheet",
-		close = "close"
-	},
-	ctx = {
-		accountSwitcher = "accountSwitcher",
-		accountSwitcherAddAccount = "accountSwitcherAddAccount",
-		accountSwitcherManageAccounts = "accountSwitcherManageAccounts"
-	},
-	state = {
-		visible = "visible",
-		shown = "shown",
-		addAccount = "addAccount",
-		externalIdentity = "externalIdentity",
-		dismissed = "dismissed"
-	}
-}
+local module = require("@luauforge/bundled/gtD")
+local HttpService = game:GetService("HttpService")
+local urlBuilder = module.UrlBuilder.UrlBuilder
+local urlBase = module.UrlBuilder.UrlBase
+require("@luauforge/bundled/gtU")
+
+local v5 = urlBuilder.new({ base = urlBase.APIS, path = "otp-service/v1/validateCode" })
+
+return function(callback, data)
+	local jsonEncode = HttpService:JSONEncode({
+		origin = data.origin,
+		contactType = data.contactType,
+		passCode = data.passCode,
+		otpSessionToken = data.otpSessionToken
+	})
+
+	return callback(v5(), "POST", { postBody = jsonEncode })
+end

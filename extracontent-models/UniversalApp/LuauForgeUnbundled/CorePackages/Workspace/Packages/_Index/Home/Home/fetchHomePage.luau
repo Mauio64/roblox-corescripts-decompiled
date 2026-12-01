@@ -35,18 +35,12 @@ local friendRecommendations = require("@game/CorePackages/Workspace/Packages/_In
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Home/SharedFlags")
 local fFlagEnableHomePageSduiPrefetch = SharedFlags.FFlagEnableHomePageSduiPrefetch
 local fFlagUseSignalsForStartup = SharedFlags.FFlagUseSignalsForStartup
-local fFlagSduiAdvertiseRuntimeSupportSets = SharedFlags.FFlagSduiAdvertiseRuntimeSupportSets
 
 local fFlagHomePageSduiPrefetchExtendedClientCapabilities = SharedFlags.FFlagHomePageSduiPrefetchExtendedClientCapabilities
 local fFlagLuaAppSduiHomePageSupport = SharedFlags.FFlagLuaAppSduiHomePageSupport
 local fFlagLuaAppSduiHomeFeedStats = SharedFlags.FFlagLuaAppSduiHomeFeedStats
 local fFlagLuaAppAddHasOneByTwoFieldSdui = SharedFlags.FFlagLuaAppAddHasOneByTwoFieldSdui
-local fFlagSduiPerSectionPoolSizing = SharedFlags.FFlagSduiPerSectionPoolSizing
 local fFlagLuaAppEnableOneByTwoTileFunnelTelemetrySdui = SharedFlags.FFlagLuaAppEnableOneByTwoTileFunnelTelemetrySdui
-local fFlagLuaAppHomeMomentVideoFallback = SharedFlags.FFlagLuaAppHomeMomentVideoFallback
-local fFlagLuaAppSduiGameTileFooterTrailingComponent = SharedFlags.FFlagLuaAppSduiGameTileFooterTrailingComponent
-local fFlagSduiUniverseItemConnectionsPlayed = SharedFlags.FFlagSduiUniverseItemConnectionsPlayed
-local fFlagSduiActiveFriendsFooterTreatment = SharedFlags.FFlagSduiActiveFriendsFooterTreatment
 
 local function resolveRequestIntent(value, p2)
 	if typeof(value) == "string" and value ~= "" then
@@ -256,32 +250,16 @@ local function fetchHomePage(p2, data)
 		end
 	end
 
-	local ServiceContractsProto = require("@game/CorePackages/Workspace/Packages/_Workspace/Home/ServiceContractsProto")
-	local home_page = ServiceContractsProto.apppageplatform.home.home_page
-	local clientCapabilities = ServiceContractsProto.apppageplatform.shared.client_capabilities.ClientCapabilities
-	local v8, v9
+	local home_page = require("@game/CorePackages/Workspace/Packages/_Workspace/Home/ServiceContractsProto").apppageplatform.home.home_page
 
-	if fFlagSduiAdvertiseRuntimeSupportSets then
-		v8 = sduiCapabilities.getEnabledCapabilityNumbersWithoutExtendedMarker()
-		v9 = sduiCapabilities.buildClientCapabilities()
-	else
-		v8 = sduiCapabilities.getEnabledCapabilityNumbers({
-			"CAPABILITY_SUPPORTS_HYDRATION_CLIENT_HINTS",
-			fFlagSduiPerSectionPoolSizing and "CAPABILITY_SUPPORTS_MULTI_SIZE_POOL" or nil,
-			fFlagLuaAppHomeMomentVideoFallback and "CAPABILITY_SUPPORTS_VIDEO_PLAYER_ACCESS_CONTEXT" or nil,
-			fFlagSduiUniverseItemConnectionsPlayed and "CAPABILITY_SUPPORTS_UNIVERSE_ITEM_CONNECTIONS_PLAYED" or nil,
-			fFlagLuaAppSduiGameTileFooterTrailingComponent and "CAPABILITY_SUPPORTS_GAME_TILE_FOOTER_TRAILING_COMPONENT" or nil,
-			fFlagSduiActiveFriendsFooterTreatment and "CAPABILITY_SUPPORTS_GAME_TILE_ACTIVE_FRIENDS_TREATMENT" or nil
-		})
+	local enabledCapabilityNumbersWithoutExtendedMarker = sduiCapabilities.getEnabledCapabilityNumbersWithoutExtendedMarker()
+	local clientCapabilities = sduiCapabilities.buildClientCapabilities()
 
-		v9 = clientCapabilities.new({ enabled_capabilities = v8 })
-	end
+	local v8 = if fFlagEnableHomePageSduiPrefetch then measureHomeCollectionLayout() else nil
 
-	local v10 = if fFlagEnableHomePageSduiPrefetch then measureHomeCollectionLayout() else nil
+	local v10 = if focusedRefresh then HomePageFocusedFetchUtils.register(focusedRefresh) else nil
 
-	local v12 = if focusedRefresh then HomePageFocusedFetchUtils.register(focusedRefresh) else nil
-
-	if focusedRefresh and v12 == nil then
+	if focusedRefresh and v10 == nil then
 		return Promise.resolve(false), configKey
 	end
 
@@ -290,8 +268,8 @@ local function fetchHomePage(p2, data)
 		homeApi = home_page,
 		requestIntent = v6,
 		contextualFeatures = contextualFeatures,
-		clientCapabilities = v9,
-		collectionLayout = v10
+		clientCapabilities = clientCapabilities,
+		collectionLayout = v8
 	}, {
 		configKey = configKey,
 		sessionId = HomePageSession:Get(),
@@ -300,11 +278,11 @@ local function fetchHomePage(p2, data)
 
 	homePageRequestConfig.mergeStrategy = SduiSharedUtilities.streamingFeedMergeStrategy
 
-	if v12 then
-		HomePageFocusedFetchUtils.applyToRequestConfig(homePageRequestConfig, v12)
+	if v10 then
+		HomePageFocusedFetchUtils.applyToRequestConfig(homePageRequestConfig, v10)
 	end
 
-	if v12 == nil then
+	if v10 == nil then
 		function homePageRequestConfig.onSuccess(p3, p4)
 			if fFlagLuaAppSduiHomePageSupport then
 				friendRecommendations.getStore().replaceFriendRecommendations(readFriendRecommendations(p4))
@@ -314,7 +292,7 @@ local function fetchHomePage(p2, data)
 
 			if fFlagLuaAppSduiHomeFeedStats then
 				local reportSduiV2FeedStats = sduiLogger.reportSduiV2FeedStats
-				local v13 = buildHomeFeedStats(p4)
+				local v11 = buildHomeFeedStats(p4)
 				local home = appPage.Home
 				local request_id = if type(p4) == "table" then p4.request_id else nil
 
@@ -322,8 +300,8 @@ local function fetchHomePage(p2, data)
 					request_id = nil
 				end
 
-				local v15 = if fFlagLuaAppAddHasOneByTwoFieldSdui then hasOneByTwoInResponse(p4) else nil
-				reportSduiV2FeedStats(v13, home, request_id, nil, v15)
+				local v13 = if fFlagLuaAppAddHasOneByTwoFieldSdui then hasOneByTwoInResponse(p4) else nil
+				reportSduiV2FeedStats(v11, home, request_id, nil, v13)
 			end
 
 			if fFlagLuaAppEnableOneByTwoTileFunnelTelemetrySdui then
@@ -359,9 +337,9 @@ local function fetchHomePage(p2, data)
 
 			if fFlagEnableHomePageSduiPrefetch then
 				if fFlagHomePageSduiPrefetchExtendedClientCapabilities then
-					writeHomePageSduiPrefetchClientCapabilities(v9)
+					writeHomePageSduiPrefetchClientCapabilities(clientCapabilities)
 				else
-					writeHomePageSduiPrefetchDescriptor(v8)
+					writeHomePageSduiPrefetchDescriptor(enabledCapabilityNumbersWithoutExtendedMarker)
 				end
 			end
 		end
@@ -384,10 +362,10 @@ local function fetchHomePage(p2, data)
 		end
 	end
 
-	local ifNeeded = sduiApiStore.fetchIfNeeded(homePageRequestConfig, v12 and true or forceRefresh)
+	local ifNeeded = sduiApiStore.fetchIfNeeded(homePageRequestConfig, v10 and true or forceRefresh)
 
-	if v12 then
-		return HomePageFocusedFetchUtils.resolve(ifNeeded, v12), configKey
+	if v10 then
+		return HomePageFocusedFetchUtils.resolve(ifNeeded, v10), configKey
 	end
 
 	return ifNeeded and ifNeeded:catch(function(p3)

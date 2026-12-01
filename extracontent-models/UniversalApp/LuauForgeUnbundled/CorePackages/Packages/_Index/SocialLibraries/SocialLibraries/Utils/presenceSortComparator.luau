@@ -1,7 +1,7 @@
-local module = require("@luauforge/bundled/dAF")
+local module = require("@luauforge/bundled/dHE")
 
-local module2 = require("@luauforge/deferred/hWA")
-local module3 = require("@luauforge/deferred/hWB")
+local module2 = require("@luauforge/deferred/ihd")
+local module3 = require("@luauforge/deferred/ihe")
 
 local v5 = {
 	[module.PresenceType.IN_GAME] = 3,

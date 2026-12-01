@@ -35,6 +35,7 @@ local SharedFlags = require(parent.SharedFlags)
 
 local GetFFlagEnableMultiPageSignupV2Updates = SharedFlags.GetFFlagEnableMultiPageSignupV2Updates
 local GetFFlagEnableLuafiedRecoveryFlow = SharedFlags.GetFFlagEnableLuafiedRecoveryFlow
+local FFlagAuthStrictNilGuards = SharedFlags.FFlagAuthStrictNilGuards
 
 local function AuthTextInputValidator(props)
 	local v = useDesignTokens()
@@ -144,7 +145,11 @@ local function AuthTextInputValidator(props)
 		if GetFFlagEnableMultiPageSignupV2Updates() and state7 then
 			local textBoxRef = props.textBoxRef
 
-			if textBoxRef.current and textBoxRef.current.focus then
+			if FFlagAuthStrictNilGuards then
+				if textBoxRef and typeof(textBoxRef) == "table" and textBoxRef.current then
+					textBoxRef.current.focus()
+				end
+			elseif textBoxRef.current and textBoxRef.current.focus then
 				textBoxRef.current.focus()
 			end
 
@@ -273,10 +278,10 @@ local function AuthTextInputValidator(props)
 	local iconTrailing
 
 	if not (GetFFlagEnableLuafiedRecoveryFlow() and props.hideIconButton) then
-		iconTrailing = showPasswordIconButton and {
-			name = showPasswordIconButton,
-			onActivated = onActivated
-		} or nil
+		iconTrailing = showPasswordIconButton
+			and onActivated
+			and { name = showPasswordIconButton, onActivated = onActivated }
+			or nil
 	end
 
 	v11.iconTrailing = iconTrailing

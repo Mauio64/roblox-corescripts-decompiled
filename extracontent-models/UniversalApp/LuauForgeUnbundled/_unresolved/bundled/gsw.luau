@@ -1,5 +1,5 @@
-return {
-	Success = "Luobu-SessionCheck-Success",
-	Failure = "Luobu-SessionCheck-Failure",
-	Failure401Unauthenticated = "Luobu-SessionCheck-Failure-401-Unauthenticated"
-}
+local module = require("@luauforge/bundled/fIS")
+
+return function(callback)
+	return callback(module.usermoderation.moderationDetail(), "GET")
+end

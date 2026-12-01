@@ -13,6 +13,8 @@ require(Foundation.Enums.IconSize)
 
 local ButtonVariant = require(Foundation.Enums.ButtonVariant)
 
+local ControlState = require(Foundation.Enums.ControlState)
+
 require(Foundation.Enums.Radius)
 
 local useTokens = require(Foundation.Providers.Style.useTokens)
@@ -28,8 +30,11 @@ local withDefaults = require(Foundation.Utility.withDefaults)
 local isMigrated = iconMigrationUtils.isMigrated
 local isBuilderOrMigratedIcon = iconMigrationUtils.isBuilderOrMigratedIcon
 
+local devAssert = require(Foundation.Utility.devAssert)
+
 local Constants = require(Foundation.Constants)
 
+local IconButtonIndicator = require(script.Parent.IconButtonIndicator)
 local Image = require(Foundation.Components.Image)
 local Text = require(Foundation.Components.Text)
 require(Foundation.Components.Types)
@@ -106,11 +111,19 @@ local function IconButton(p, ref)
 		v10 = if v9 then v2.width else size2.X
 	end
 
+	devAssert(
+		v2.indicator == nil or not (v8 or v9),
+		"IconButton: indicator is only supported on square buttons; remove width and fillBehavior = Fill."
+	)
+
+	local controlState, onStateChanged = React.useBinding(ControlState.Initialize)
+
 	local createElement = React.createElement
 
 	local v11 = {
 		onActivated = v2.onActivated,
-		Size = UDim2.new(v10, UDim.new(0, size2.Y.Offset)),
+		onStateChanged = 0,
+		Size = 0,
 		flexItem = 0,
 		selection = 0,
 		isDisabled = 0,
@@ -123,6 +136,13 @@ local function IconButton(p, ref)
 		GroupTransparency = 0,
 		ref = 0
 	}
+
+	if not v2.indicator then
+		onStateChanged = nil
+	end
+
+	v11.onStateChanged = onStateChanged
+	v11.Size = UDim2.new(v10, UDim.new(0, size2.Y.Offset))
 	local flexItem
 
 	if v2.fillBehavior then
@@ -210,7 +230,23 @@ local function IconButton(p, ref)
 		})
 	end
 
-	return createElement(View, v12, { Icon = icon })
+	local indicator
+
+	if v2.indicator and not v2.isDisabled then
+		indicator = React.createElement(IconButtonIndicator, {
+			indicator = v2.indicator,
+			buttonSize = v2.size,
+			buttonVariant = v2.variant,
+			isCircular = v2.isCircular,
+			buttonHalfSize = size2.Y.Offset / 2,
+			buttonRadius = udim.Offset,
+			controlState = controlState,
+			stateLayerMode = v7.container.stateLayer.mode,
+			testId = v2.testId
+		})
+	end
+
+	return createElement(View, v12, { Icon = icon, Indicator = indicator })
 end
 
 return React.memo(React.forwardRef(IconButton))

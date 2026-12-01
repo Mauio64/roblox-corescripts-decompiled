@@ -6,6 +6,7 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildE
 local AnalyticsWindow = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Analytics/AnalyticsWindow")
 local FFlagBuildCheckGamePermissions = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildCheckGamePermissions")
 local FFlagBuildExperienceEventContextTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceEventContextTelemetry")
+local FFlagBuildAnalyticsFunnelTrackingCTA = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildAnalyticsFunnelTrackingCTA")
 local AnalyticsOverviewView = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Analytics/Overview/AnalyticsOverviewView")
 local useAnalyticsOverviewViewModel = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Analytics/Overview/useAnalyticsOverviewViewModel")
 local useGamePermissions = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/useGamePermissions")
@@ -36,7 +37,8 @@ local function AnalyticsOverview(props)
 		onOpenChat = nil
 	end
 
-	local element = React.createElement(AnalyticsOverviewView, {
+	local createElement = React.createElement
+	local v10 = {
 		overviewTitle = v6.overviewTitle,
 		keyStatsTitle = v6.keyStatsTitle,
 		instantStats = v6.instantStats,
@@ -49,9 +51,19 @@ local function AnalyticsOverview(props)
 		sheet = v6.sheet,
 		onSheetClose = v7,
 		onOpenChat = onOpenChat,
-		layoutOrder = props.layoutOrder,
-		testId = props.testId
-	})
+		onOpenFunnelChat = 0,
+		layoutOrder = 0,
+		testId = 0
+	}
+
+	if not FFlagBuildAnalyticsFunnelTrackingCTA then
+		onOpenChat = nil
+	end
+
+	v10.onOpenFunnelChat = onOpenChat
+	v10.layoutOrder = props.layoutOrder
+	v10.testId = props.testId
+	local element = createElement(AnalyticsOverviewView, v10)
 
 	if v8 == nil then
 		return element

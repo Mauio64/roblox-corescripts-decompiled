@@ -1,41 +1,97 @@
-return {
-	BackgroundSwatches = {
-		{ assetId = "83998528884147", color = "Red_800" },
-		{ assetId = "123695361944268", color = "Orange_800" },
-		{ assetId = "116647855714263", color = "Yellow_800" },
-		{ assetId = "122989298776415", color = Color3.fromHex("74900E") },
-		{ assetId = "87947078063795", color = "Green_800" },
-		{ assetId = "102766001889877", color = Color3.fromHex("06987B") },
-		{ assetId = "90388630337487", color = Color3.fromHex("0C90C0") },
-		{ assetId = "80522783665504", color = "Blue_800" },
-		{ assetId = "86732360563445", color = "Purple_800" },
-		{ assetId = "75797463275757", color = "Magenta_800" },
-		{ assetId = "79286156054996", color = Color3.fromHex("E54C7F") },
-		{ assetId = "70778543512143", color = "Gray_800" },
-		{ assetId = "128028524100629", color = "Gray_200" }
-	},
-	DefaultBackgroundAssetId = "128028524100629",
-	R6WaveEmoteId = "wave",
-	R15WaveEmoteId = "3576686446",
-	BackgroundSwatchesStrip = {
-		GradientBottomTransparency = 0.2,
-		SwatchHeightRatio = 0.38
-	},
-	Page = {
-		PortraitPanelHeightScale = 0.5,
-		PortraitPanelSize = UDim2.fromScale(1, 0.5),
-		PortraitPanelPosition = UDim2.fromScale(0, 1),
-		PortraitPanelAnchorPoint = Vector2.new(0, 1),
-		PortraitPanelFillZIndex = 0,
-		DismissAreaZIndex = -1,
-		PortraitSwatchesPosition = UDim2.fromScale(0, 0.5),
-		PortraitSwatchesAnchorPoint = Vector2.new(0, 0),
-		LandscapeSwatchesAnchorPoint = Vector2.new(0, 1),
-		LandscapePanelSize = UDim2.new(0.35, 0, 1, 0),
-		LandscapeBackgroundsPanelSize = UDim2.new(0.35, 0, 0.7, 0),
-		SnackbarBottomInset = 24,
-		SnackbarPosition = UDim2.new(0.5, 0, 1, -24),
-		SnackbarAnchorPoint = Vector2.new(0.5, 1),
-		SnackbarZIndex = 2
-	}
-}
+local CorePackages = game:GetService("CorePackages")
+
+local Roact = require(CorePackages.Packages.Roact)
+local RoactRodux = require(CorePackages.Packages.RoactRodux)
+local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
+local t = require(CorePackages.Packages.t)
+require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon")
+
+local UIBlox = require(CorePackages.Packages.UIBlox)
+local interactiveAlert = UIBlox.App.Dialog.Alert.InteractiveAlert
+local buttonType = UIBlox.App.Button.Enum.ButtonType
+
+local GetExperienceSourceLanguage = require("@game/CoreGui/RobloxGui/Modules/Feedback/Network/GetExperienceSourceLanguage")
+local module2 = require("@luauforge/deferred/gSt")
+
+local module3 = require("@luauforge/deferred/gSs")
+local module4 = require("@luauforge/bundled/eeQ")
+local extended = Roact.PureComponent:extend("CatalogReport")
+
+extended.validateProps = t.strictInterface({
+	userId = t.string,
+	itemId = t.string,
+	itemCreatorId = t.string,
+	itemName = t.string,
+	itemDescription = t.string,
+	screenSize = t.Vector2,
+	defaultChildRef = t.optional(t.table),
+	focusController = t.optional(t.table),
+	navigation = t.table,
+	onOverlayClosed = t.optional(t.callback)
+})
+
+function extended:init()
+	function self.sendReport()
+		local userId = self.props.userId
+		local itemId = self.props.itemId
+		local itemCreatorId = self.props.itemCreatorId
+		local itemName = self.props.itemName
+		local itemDescription = self.props.itemDescription
+
+		GetExperienceSourceLanguage.ReportItemV2(
+			userId,
+			itemId,
+			itemCreatorId,
+			itemName,
+			itemDescription,
+			"xbox-app",
+			"xbox-catalog",
+			"7",
+			"Item reported from the Xbox App."
+		)
+
+		self.closePrompt()
+	end
+
+	function self.closePrompt()
+		module4.closeOverlay(self.props.navigation)
+	end
+end
+
+function extended.render(data)
+	return withLocalization({
+		titleText = "Feature.Catalog.Label.ReportItem",
+		messageText = "Feature.Catalog.Message.ReportCatalogItemPhrase",
+		submitText = "Feature.Catalog.Action.Submit",
+		cancelButtonText = "Feature.Catalog.Action.Cancel"
+	})(function(props)
+		return Roact.createElement(interactiveAlert, {
+			title = props.titleText,
+			bodyText = props.messageText,
+			buttonStackInfo = {
+				buttons = {
+					{
+						props = {
+							onActivated = data.closePrompt,
+							text = props.cancelButtonText
+						},
+						isDefaultChild = true
+					},
+					{
+						buttonType = buttonType.PrimarySystem,
+						props = {
+							onActivated = data.sendReport,
+							text = props.submitText
+						}
+					}
+				}
+			},
+			screenSize = data.props.screenSize,
+			defaultChildRef = data.props.defaultChildRef
+		})
+	end)
+end
+
+return (module3((module2((RoactRodux.connect(function(p2, p3)
+	return { screenSize = p2.ScreenSize }
+end)(extended))))))

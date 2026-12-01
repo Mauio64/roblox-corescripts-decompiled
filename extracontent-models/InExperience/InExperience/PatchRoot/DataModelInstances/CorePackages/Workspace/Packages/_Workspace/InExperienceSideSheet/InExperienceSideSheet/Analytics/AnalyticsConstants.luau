@@ -1,7 +1,3 @@
-return {
-	Source = {
-		AccountUpsell = "account_upsell",
-		ItemSelected = "item_selected",
-		RobuxWidget = "robux_widget"
-	}
-}
+local parent = script:FindFirstAncestor("InExperienceSideSheet").Parent
+
+return require(parent.InExperienceSideSheetStore.AnalyticsConstants)

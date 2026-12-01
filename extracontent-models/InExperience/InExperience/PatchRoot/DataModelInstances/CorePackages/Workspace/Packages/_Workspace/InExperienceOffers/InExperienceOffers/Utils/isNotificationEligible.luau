@@ -2,7 +2,6 @@ local InExperienceOffers = script:FindFirstAncestor("InExperienceOffers")
 
 require(InExperienceOffers.Types)
 
-local FFlagOffersRespectExpiration = require(InExperienceOffers.Flags.FFlagOffersRespectExpiration)
 local isOfferExpired = require(InExperienceOffers.Utils.isOfferExpired)
 
 local defineFastInt = game:DefineFastInt("InExperienceOffersNotificationMaxExposureCount", 3)
@@ -10,7 +9,7 @@ local defineFastInt = game:DefineFastInt("InExperienceOffersNotificationMaxExpos
 local defineFastInt2 = game:DefineFastInt("InExperienceOffersNotificationCooldownSeconds", 86400)
 
 local function isNotificationEligible(p, p2): boolean
-	if p.offerStatus ~= "AVAILABLE" or FFlagOffersRespectExpiration and isOfferExpired(p) then
+	if p.offerStatus ~= "AVAILABLE" or isOfferExpired(p) then
 		return false
 	end
 

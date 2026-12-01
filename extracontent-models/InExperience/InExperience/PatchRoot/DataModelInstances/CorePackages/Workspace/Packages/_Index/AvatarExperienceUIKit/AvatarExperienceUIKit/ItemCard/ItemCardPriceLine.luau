@@ -15,6 +15,8 @@ local useDesignTokens = Style.useDesignTokens
 local getLocalizedPrice = require(AvatarExperienceUIKit.ItemCard.Utils.getLocalizedPrice)
 
 local FFlagAXDurablesFooter = AvatarExperienceFlags.FFlagAXDurablesFooter
+local FFlagAXItemCardComponentsMemo = AvatarExperienceFlags.FFlagAXItemCardComponentsMemo
+local FFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
 
 local function renderIconTextPair(props)
 	local children = {}
@@ -44,8 +46,7 @@ local function renderIconTextPair(props)
 end
 
 local function renderContentChildren(content, p: string, textLayoutOrder: number, p2: number, resolvedColorStyle, tokens, designTokens)
-	local iconName = nil
-	local text, v, v2
+	local text, iconName, v, v2
 
 	if content.type == "price" then
 		text = getLocalizedPrice(content.price)
@@ -62,8 +63,12 @@ local function renderContentChildren(content, p: string, textLayoutOrder: number
 			return {}
 		end
 
+		if FFlagAXIaBPlusExclusiveUpsell then
+			iconName = content.icon
+		end
+
 		text = content.text
-		v = "Text"
+		v = FFlagAXIaBPlusExclusiveUpsell and "TextIcon" or "Text"
 		v2 = "Text"
 	end
 
@@ -216,6 +221,7 @@ local function ItemCardPriceLine(p)
 				Padding = UDim.new(0, tokens.Gap.XXSmall)
 			}),
 			ItemCardPriceLineRobuxIcon = 0,
+			ItemCardPriceLineTextIcon = 0,
 			ItemCardPriceLineAmount = 0
 		}
 		local itemCardPriceLineRobuxIcon
@@ -231,6 +237,19 @@ local function ItemCardPriceLine(p)
 		end
 
 		v3.ItemCardPriceLineRobuxIcon = itemCardPriceLineRobuxIcon
+		local itemCardPriceLineTextIcon
+
+		if FFlagAXIaBPlusExclusiveUpsell and p.content.type == "text" and p.content.icon then
+			itemCardPriceLineTextIcon = React.createElement(Icon, {
+				name = p.content.icon,
+				style = v,
+				size = size,
+				LayoutOrder = 1,
+				testId = "priceLineTextIcon"
+			})
+		end
+
+		v3.ItemCardPriceLineTextIcon = itemCardPriceLineTextIcon
 
 		local createElement2 = React.createElement
 		local text
@@ -255,7 +274,7 @@ local function ItemCardPriceLine(p)
 	end
 end
 
-if AvatarExperienceFlags.FFlagAXItemCardComponentsMemo then
+if FFlagAXItemCardComponentsMemo then
 	return (React.memo(ItemCardPriceLine))
 end
 

@@ -1,1 +1,1 @@
-return { Components = require("@luauforge/bundled/gtp") }
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/UserLib/UserLib"))

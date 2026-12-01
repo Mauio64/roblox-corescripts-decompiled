@@ -2,10 +2,15 @@ local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/App
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/React")
 local Reactions = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/Reactions")
 
+local GetMessageReactionsSheetStore = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Stores/GetMessageReactionsSheetStore")
 local useMessageReactionCounts = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/MessageReactions/useMessageReactionCounts")
 
 local function MessageReactionChip(props)
 	local v5 = useMessageReactionCounts(props.messageId)
+
+	local v6 = React.useCallback(function()
+		GetMessageReactionsSheetStore(false).openSheet(props.conversationId, props.messageId)
+	end, { props.conversationId, props.messageId })
 
 	if v5 == nil then
 		return nil
@@ -22,7 +27,8 @@ local function MessageReactionChip(props)
 		testId = "MessageReactionChip"
 	}, {
 		ReactionChip = React.createElement(Reactions.ReactionChip, {
-			reactionCounts = v5
+			reactionCounts = v5,
+			onActivated = v6
 		})
 	})
 end

@@ -23,10 +23,8 @@ local Performance = require(script.Performance)
 
 local GetFFlagEnableMomentTextGeneration = require(script.Flags.GetFFlagEnableMomentTextGeneration)
 local GetFFlagMomentsCreationSaveDraft = require(script.Flags.GetFFlagMomentsCreationSaveDraft)
-local GetFFlagMomentsNonInfiniteScroll = require(script.Flags.GetFFlagMomentsNonInfiniteScroll)
 local GetFFlagMomentsStickerButton = require(script.Flags.GetFFlagMomentsStickerButton)
 local GetFFlagMomentsUseUploadPostAsync = require(script.Flags.GetFFlagMomentsUseUploadPostAsync)
-local GetFFlagMomentsUseMomentsServiceForUpload = require(script.Flags.GetFFlagMomentsUseMomentsServiceForUpload)
 return {
 	Analytics = Analytics,
 	canRenderNativeMoments = function(data)
@@ -35,11 +33,9 @@ return {
 	Flags = {
 		GetFFlagEnableMomentTextGeneration = GetFFlagEnableMomentTextGeneration,
 		GetFFlagMomentsCreationSaveDraft = GetFFlagMomentsCreationSaveDraft,
-		GetFFlagMomentsNonInfiniteScroll = GetFFlagMomentsNonInfiniteScroll,
 		GetFFlagMomentsStickerButton = GetFFlagMomentsStickerButton,
 		FFlagMomentsFeedMediaLoadAttemptedEvent = require(script.Flags.FFlagMomentsFeedMediaLoadAttemptedEvent),
 		FFlagMomentsVideoPermissionContextFix = require(script.Flags.FFlagMomentsVideoPermissionContextFix),
-		FFlagMomentsEngagementMetricsFeature = require(script.Flags.FFlagMomentsEngagementMetricsFeature),
 		FFlagMomentTextGenerationFilteredSignal = require(script.Flags.FFlagMomentTextGenerationFilteredSignal),
 		FFlagMomentsCreationBackCta = require(script.Flags.FFlagMomentsCreationBackCta),
 		FFlagMomentsTextOverlayV2Redesign = require(script.Flags.FFlagMomentsTextOverlayV2Redesign),
@@ -49,7 +45,6 @@ return {
 		FFlagMomentsTextOverlayChipGrowAboveKeyboard = require(script.Flags.FFlagMomentsTextOverlayChipGrowAboveKeyboard),
 		FFlagMomentsTextOverlayEdgeClipFix = require(script.Flags.FFlagMomentsTextOverlayEdgeClipFix),
 		GetFFlagMomentsUseUploadPostAsync = GetFFlagMomentsUseUploadPostAsync,
-		GetFFlagMomentsUseMomentsServiceForUpload = GetFFlagMomentsUseMomentsServiceForUpload,
 		GetFFlagMomentsCoachmarkPersistence = require(script.Flags.GetFFlagMomentsCoachmarkPersistence),
 		GetFIntMomentsCoachmarkMaxImpressions = require(script.Flags.GetFIntMomentsCoachmarkMaxImpressions),
 		GetFIntMomentsCoachmarkAutoDismissSeconds = require(script.Flags.GetFIntMomentsCoachmarkAutoDismissSeconds)

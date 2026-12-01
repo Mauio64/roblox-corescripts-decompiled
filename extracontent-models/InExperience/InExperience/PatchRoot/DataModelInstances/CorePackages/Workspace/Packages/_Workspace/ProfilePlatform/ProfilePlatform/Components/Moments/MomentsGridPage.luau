@@ -66,15 +66,11 @@ local FFlagAXEnableProfileTab = SharedFlags.FFlagAXEnableProfileTab
 local FFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
 local FFlagProfileMomentsFeedRootRoute = SharedFlags.FFlagProfileMomentsFeedRootRoute
 local FFlagEnableArgus = SharedFlags.FFlagEnableArgus
-local FFlagEnableArgusImmersiveNav = SharedFlags.FFlagEnableArgusImmersiveNav
 local FFlagProfileRenderAvatarMoments = SharedFlags.FFlagProfileRenderAvatarMoments
 local FFlagProfileMomentSceneOutfitPoster = SharedFlags.FFlagProfileMomentSceneOutfitPoster
 local FFlagProfileMomentsLoadFailureAnalytics = require(ProfilePlatform.Flags.FFlagProfileMomentsLoadFailureAnalytics)
 local defineFastFlag = game:DefineFastFlag("ProfileMomentsGridMeTabTopInset", false)
-local v = FFlagProfileMomentsFeedRootRoute
-	and FFlagEnableArgus
-	and FFlagEnableArgusImmersiveNav
-	and FFlagProfileRenderAvatarMoments
+local v = FFlagProfileMomentsFeedRootRoute and FFlagEnableArgus and FFlagProfileRenderAvatarMoments
 local navigationCommands
 
 if FFlagSignalsNavP3Dispatch then

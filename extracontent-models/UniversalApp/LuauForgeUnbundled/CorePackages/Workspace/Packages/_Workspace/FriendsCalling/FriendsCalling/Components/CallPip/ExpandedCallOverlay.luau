@@ -2,7 +2,10 @@ local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Fri
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/React")
 
 local CallParticipantCard = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Components/CallParticipant/CallParticipantCard")
+require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Stores/GetFriendsCallingStore")
+local passInputThrough = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Utils/passInputThrough")
 
+local friendsCallingParticipantStatus = Enum.FriendsCallingParticipantStatus
 local headerBar = Foundation.HeaderBar
 local icon = Foundation.Icon
 local iconButton = Foundation.IconButton
@@ -40,103 +43,151 @@ local function useElapsedText(connectedAt)
 end
 
 local function ExpandedCallOverlay(props)
+	local participant = props.participants[1]
 	local v5 = useTokens()
-	local v6 = useElapsedText(props.connectedAt)
+	local selfParticipant = props.selfParticipant
+	local v6
+
+	if selfParticipant == nil then
+		v6 = false
+	else
+		v6 = selfParticipant.status == friendsCallingParticipantStatus.Muted
+	end
+
+	local v7 = props.callVolume == 0
+	local v8 = useElapsedText(props.connectedAt)
+	local state, setState = React.useState(nil)
+	local state2, setState2 = React.useState(nil)
+	local v9, v10 = React.useBinding(UDim2.fromScale(0, 0))
+	React.useLayoutEffect(function()
+		if state == nil or state2 == nil then
+			return
+		end
+
+		local v11 = state
+		local v12 = state2
+		local function sync()
+			local v13 = v12.AbsolutePosition - v11.AbsolutePosition + v12.AbsoluteSize / 2
+			v10(UDim2.fromOffset(v13.X, v13.Y))
+		end
+
+		local v13 = v12.AbsolutePosition - v11.AbsolutePosition + v12.AbsoluteSize / 2
+		v10(UDim2.fromOffset(v13.X, v13.Y))
+
+		local absolutePositionChangedConnection = state2:GetPropertyChangedSignal("AbsolutePosition"):Connect(sync)
+		local absoluteSizeChangedConnection = state2:GetPropertyChangedSignal("AbsoluteSize"):Connect(sync)
+		return function()
+			absolutePositionChangedConnection:Disconnect()
+			absoluteSizeChangedConnection:Disconnect()
+		end
+	end, { state, state2 })
 	local createElement = React.createElement
-	local v8 = {
-		padding = { top = UDim.new(0, props.topPadding) },
+	local v12 = {
+		ref = setState,
 		tag = {
-			["col size-full bg-surface-100"] = true,
+			["size-full bg-surface-100"] = true,
 			["stroke-standard stroke-default radius-large clip"] = props.hasRoundedCorners
 		}
 	}
 
 	local createElement2 = React.createElement
-	local v10 = {
-		LayoutOrder = 1,
+	local v14 = {
+		padding = { top = UDim.new(0, props.topPadding) },
 		ref = props.onDragInputTarget,
-		tag = "size-full-0 auto-y",
+		tag = "col align-x-center size-full",
 		testId = "friends-calling-pip-drag-target"
 	}
 
 	local createElement3 = React.createElement
+
+	local createElement4 = React.createElement
 	local root = headerBar.Root
 
-	local children2 = {
+	local children3 = {
 		Leading = React.createElement(headerBar.Leading, nil, {
-			Actions = React.createElement(headerBar.Actions, {
-				actions = {
-					{
-						id = "collapse",
-						icon = iconName.TwoArrowsToCenter,
-						onActivated = props.onCollapse
-					}
-				}
+			Spacer = React.createElement(view, {
+				ref = setState2,
+				tag = "size-1000-1000"
 			})
 		}),
 		Content = 0,
 		Trailing = 0
 	}
 
-	local createElement4 = React.createElement
-	local content = headerBar.Content
 	local createElement5 = React.createElement
+	local content = headerBar.Content
+	local createElement6 = React.createElement
 
-	local v17 = {
-		Title = React.createElement(text, {
+	local createElement7 = React.createElement
+
+	local v26 = if participant == nil then props.isRinging and "Ringing" or "" else participant.name
+	local v23 = {
+		Title = createElement7(text, {
 			LayoutOrder = 1,
-			Text = props.participant.name,
+			Text = v26,
 			tag = "auto-xy text-title-large content-emphasis",
 			testId = "friends-calling-pip-title"
 		}),
 		Timer = 0
 	}
 
-	local v18 = if v6 ~= nil then React.createElement(text, {
+	local v27 = if v8 ~= nil then React.createElement(text, {
 		LayoutOrder = 2,
-		Text = v6,
+		Text = v8,
 		tag = "auto-xy text-body-medium content-default",
 		testId = "friends-calling-pip-timer"
 	}) else nil
-	v17.Timer = v18
-	children2.Content = createElement4(content, nil, {
-		Titles = createElement5(view, { tag = "col align-x-center auto-xy" }, v17)
+	v23.Timer = v27
+	children3.Content = createElement5(content, nil, {
+		Titles = createElement6(view, { tag = "col align-x-center auto-xy" }, v23)
 	})
 
-	children2.Trailing = React.createElement(headerBar.Trailing, nil, {
+	children3.Trailing = React.createElement(headerBar.Trailing, nil, {
 		Spacer = React.createElement(view, { tag = "size-1000-1000" })
 	})
-	local children = {
-		Header = createElement2(view, v10, {
-			Bar = createElement3(root, { hasBackground = false }, children2)
+	local children2 = {
+		Header = createElement3(view, {
+			LayoutOrder = 1,
+			ref = passInputThrough,
+			tag = "size-full-0 auto-y"
+		}, {
+			Bar = createElement4(
+				root,
+				{ hasBackground = false, testId = "friends-calling-pip-header" },
+				children3
+			)
 		}),
-		Body = React.createElement(
-			view,
-			{
-				LayoutOrder = 2,
-				tag = "fill size-full-0 padding-x-xlarge padding-bottom-xxlarge"
-			},
-			{
-				PlayerCard = React.createElement(CallParticipantCard, {
-					userId = props.participant.userId,
-					name = props.participant.name,
-					statusText = props.participant.statusText,
-					isMuted = props.participant.isMuted,
-					isSpeaking = props.participant.isSpeaking,
-					isDimmed = props.participant.isDimmed,
-					showStatusAnimation = props.participant.showStatusAnimation,
-					testId = "friends-calling-pip-player-card"
-				})
-			}
-		),
+		Body = 0,
 		Actions = 0
 	}
 
-	local createElement6 = React.createElement
+	local createElement8 = React.createElement
 
-	local createElement7 = React.createElement
+	local v31 = if participant ~= nil then React.createElement(CallParticipantCard, {
+		userId = participant.userId,
+		name = participant.name,
+		statusText = participant.statusText,
+		isMuted = participant.isMuted,
+		isSpeaking = participant.isSpeaking,
+		isDimmed = participant.isDimmed,
+		showStatusAnimation = participant.showStatusAnimation,
+		testId = "friends-calling-pip-player-card"
+	}) else nil
+	children2.Body = createElement8(
+		view,
+		{
+			LayoutOrder = 2,
+			ref = passInputThrough,
+			tag = "fill size-full-0 padding-x-xlarge padding-bottom-xxlarge"
+		},
+		{ PlayerCard = v31 }
+	)
 
-	local children3 = {
+	local createElement9 = React.createElement
+
+	local createElement10 = React.createElement
+
+	local children4 = {
 		Message = React.createElement(iconButton, {
 			LayoutOrder = 1,
 			icon = iconName.SpeechBubbleAlignCenter,
@@ -145,31 +196,40 @@ local function ExpandedCallOverlay(props)
 			size = inputSize.Large,
 			testId = "friends-calling-pip-message"
 		}),
-		Headphones = React.createElement(iconButton, {
-			LayoutOrder = 2,
-			icon = iconName.Headphones,
-			isCircular = true,
-			onActivated = props.onToggleConversationAudio,
-			size = inputSize.Large,
-			testId = "friends-calling-pip-headphones"
-		}),
+		Speaker = 0,
 		Microphone = 0,
 		EndCall = 0
 	}
 
-	local createElement8 = React.createElement
+	local createElement11 = React.createElement
 
-	local v26 = if props.isMicrophoneMuted then iconName.MicrophoneSlash else iconName.Microphone
-	children3.Microphone = createElement8(iconButton, {
-		LayoutOrder = 3,
-		icon = v26,
+	local v39 = if v7 then iconName.SpeakerSlash else iconName.Speaker
+	children4.Speaker = createElement11(iconButton, {
+		LayoutOrder = 2,
+		icon = v39,
 		isCircular = true,
-		onActivated = props.onToggleMicrophone,
+		onActivated = function()
+			props.onToggleConversationAudio(not v7)
+		end,
+		size = inputSize.Large,
+		testId = "friends-calling-pip-speaker"
+	})
+
+	local createElement12 = React.createElement
+
+	local v42 = if v6 then iconName.MicrophoneSlash else iconName.Microphone
+	children4.Microphone = createElement12(iconButton, {
+		LayoutOrder = 3,
+		icon = v42,
+		isCircular = true,
+		onActivated = function()
+			props.onToggleMicrophone(not v6)
+		end,
 		size = inputSize.Large,
 		testId = "friends-calling-pip-microphone"
 	})
 
-	children3.EndCall = React.createElement(
+	children4.EndCall = React.createElement(
 		view,
 		{
 			LayoutOrder = 4,
@@ -180,28 +240,35 @@ local function ExpandedCallOverlay(props)
 		{
 			Icon = React.createElement(icon, {
 				name = iconName.X,
+				ref = passInputThrough,
 				size = iconSize.Medium,
 				style = v5.Color.Extended.White.White_100
 			})
 		}
 	)
-	children.Actions = createElement6(
+	children2.Actions = createElement9(
 		view,
+		{ LayoutOrder = 3, tag = "auto-xy padding-x-xlarge padding-bottom-xlarge" },
 		{
-			LayoutOrder = 3,
-			tag = "align-x-center size-full-0 auto-y padding-x-xlarge padding-bottom-xlarge"
-		},
-		{
-			Pill = createElement7(
+			Pill = createElement10(
 				view,
 				{
 					tag = "row align-y-center gap-medium auto-xy padding-medium radius-circle bg-over-media-0"
 				},
-				children3
+				children4
 			)
 		}
 	)
-	return createElement(view, v8, children)
+	return createElement(view, v12, {
+		Stack = createElement2(view, v14, children2),
+		Collapse = React.createElement(iconButton, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = v9,
+			ZIndex = 2,
+			icon = iconName.TwoArrowsToCenter,
+			onActivated = props.onCollapse
+		})
+	})
 end
 
 return ExpandedCallOverlay

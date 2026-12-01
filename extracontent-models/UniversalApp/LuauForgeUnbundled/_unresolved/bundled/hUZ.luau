@@ -1,5 +1,1 @@
-require("@luauforge/bundled/hVa")
-
-require("@luauforge/bundled/hUX")
-
-return table.freeze({})
+return (require("@game/CorePackages/Workspace/Packages/_Index/ToastRodux/ToastRodux"))

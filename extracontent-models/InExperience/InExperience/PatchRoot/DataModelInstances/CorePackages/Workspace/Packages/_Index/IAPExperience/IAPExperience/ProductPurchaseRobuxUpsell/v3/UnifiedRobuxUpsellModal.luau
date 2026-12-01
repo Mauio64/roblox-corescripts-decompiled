@@ -36,6 +36,10 @@ local useCartPricing = require(parent.ProductPurchase.v4.useCartPricing)
 local useInitialButtonDisableDelay = require(parent.Generic.Hooks.useInitialButtonDisableDelay)
 local useFocusNavigationRefs = require(parent.Generic.Hooks.useFocusNavigationRefs)
 
+local useManageRecommendationsMenuViewModel = require(parent.Generic.ManageRecommendationsMenu.useManageRecommendationsMenuViewModel)
+
+require(parent.Generic.ManageRecommendationsMenu.ManageRecommendationsMenuView)
+
 local UnifiedPurchaseModalTypeEnum = require(parent.Enums.UnifiedPurchaseModalTypeEnum)
 require(parent.ProductPurchase.v4.cartPricingResponseLineItem)
 
@@ -66,6 +70,10 @@ local GetFFlagIAPExperienceEnableMultiDisplayUpsell = require(parent.Flags.GetFF
 
 local GetFFlagIAPExperienceUseUpsellBadgeHelper = require(parent.Flags.GetFFlagIAPExperienceUseUpsellBadgeHelper)
 local FFlagFixUpsellModalUnevenLayout = require(parent.Flags.FFlagFixUpsellModalUnevenLayout)
+
+local FFlagPurchasePromptVLOPUpsellSettingsEntryPoint = require(parent.Flags.FFlagPurchasePromptVLOPUpsellSettingsEntryPoint)
+
+local FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint = require(parent.Flags.FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint)
 
 local SharedFlags4 = require(parent.Parent.SharedFlags)
 local FFlagLuaAppsEnablePromptVIPServerPurchase = SharedFlags4.FFlagLuaAppsEnablePromptVIPServerPurchase
@@ -434,6 +442,18 @@ local function resolveRobloxPlusCta(p)
 	return nil, nil
 end
 
+local function getFocusRootFocusable(p): nil | boolean
+	if p then
+		return not p.isActive
+	end
+
+	return nil
+end
+
+local function getManageRecommendationsMenuProps(p)
+	return if p then p.viewProps else nil
+end
+
 local function UnifiedRobuxUpsellModal(props)
 	local robloxPlusDiscountPercentage, onRobloxPlusButtonActivated
 
@@ -597,29 +617,51 @@ local function UnifiedRobuxUpsellModal(props)
 		itemName,
 		v2
 	})
+	local v3
 
-	local ref, ref2 = useFocusNavigationRefs(props.buttons.cancelPurchaseActivated, props.onBuyItemButtonMounted)
+	if FFlagPurchasePromptVLOPUpsellSettingsEntryPoint or FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint then
+		local v4
+
+		if FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint then
+			v4 = props.isMarketplacePurchase
+		end
+
+		v3 = useManageRecommendationsMenuViewModel(v4)
+	end
+
+	local cancelPurchaseActivated = props.buttons.cancelPurchaseActivated
+	local onBuyItemButtonMounted = props.onBuyItemButtonMounted
+	local v4
+
+	if
+		(FFlagPurchasePromptVLOPUpsellSettingsEntryPoint or FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint)
+		and v3
+	then
+		v4 = not v3.isActive
+	end
+
+	local ref, ref2 = useFocusNavigationRefs(cancelPurchaseActivated, onBuyItemButtonMounted, v4)
 
 	React.useEffect(function() end, { props.upsellSuggestions })
 
-	local v3 = string.split(v.DisclosureTermsURL, " {termsofuse} ")
+	local v5 = string.split(v.DisclosureTermsURL, " {termsofuse} ")
 	local text = v.TermsOfUse
 
 	if props.termsOfUseActivated then
 		text = "<u>" .. text .. "</u>"
 	end
 
-	local v4 = FFlagEnableUnifiedPurchaseFlowForDevSubs
+	local v6 = FFlagEnableUnifiedPurchaseFlowForDevSubs
 		and props.purchaseModalType == UnifiedPurchaseModalTypeEnum.DeveloperSubscription
 	local perMonth
 
-	if v4 then
+	if v6 then
 		perMonth = v.PerMonth
 	elseif FFlagLuaAppsEnablePromptVIPServerPurchase and props.isMonthlyPrice then
 		perMonth = v.PerMonth
 	end
 
-	local text2 = if v4 then v.Subscribe else v.Buy
+	local text2 = if v6 then v.Subscribe else v.Buy
 
 	local cartPricingOfferCheckboxes = buildCartPricingOfferCheckboxes({
 		cartPricing = cartPricing,
@@ -636,7 +678,7 @@ local function UnifiedRobuxUpsellModal(props)
 	end
 
 	local createElement = React.createElement
-	local v5 = {
+	local v7 = {
 		purchaseModalType = props.purchaseModalType,
 		product = product,
 		isCompact = isCompact,
@@ -644,7 +686,8 @@ local function UnifiedRobuxUpsellModal(props)
 		priceSuffix = perMonth,
 		includePriceSuffixOnOriginal = 0,
 		hideDiscountSummary = 0,
-		savingsSummary = 0
+		savingsSummary = 0,
+		manageRecommendationsMenu = 0
 	}
 	local includePriceSuffixOnOriginal
 
@@ -652,14 +695,24 @@ local function UnifiedRobuxUpsellModal(props)
 		includePriceSuffixOnOriginal = props.isMonthlyPrice
 	end
 
-	v5.includePriceSuffixOnOriginal = includePriceSuffixOnOriginal
-	v5.hideDiscountSummary = props.isCartPricingLoading
-	v5.savingsSummary = cartPricing.cartPricingSavingsSummary
-	local productDetailsContainer = createElement(ProductDetailsContainer, v5)
+	v7.includePriceSuffixOnOriginal = includePriceSuffixOnOriginal
+	v7.hideDiscountSummary = props.isCartPricingLoading
+	v7.savingsSummary = cartPricing.cartPricingSavingsSummary
+	local manageRecommendationsMenu
+
+	if
+		(FFlagPurchasePromptVLOPUpsellSettingsEntryPoint or FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint)
+		and v3
+	then
+		manageRecommendationsMenu = v3.viewProps
+	end
+
+	v7.manageRecommendationsMenu = manageRecommendationsMenu
+	local productDetailsContainer = createElement(ProductDetailsContainer, v7)
 
 	local fFlagIAPExperienceEnableMultiDisplayUpsell = GetFFlagIAPExperienceEnableMultiDisplayUpsell()
 	local size = isCompact and "Small" or fFlagIAPExperienceEnableMultiDisplayUpsell and "Medium" or nil
-	local v6 = {
+	local v8 = {
 		LayoutOrder = 1,
 		text = text2,
 		onActivated = props.buttons.buyItemActivated,
@@ -675,7 +728,7 @@ local function UnifiedRobuxUpsellModal(props)
 		or "col gap-medium auto-y size-full-0 align-x-center align-y-center"
 	local createElement2 = React.createElement
 	local root = Sheet.Root
-	local v7 = {
+	local v9 = {
 		onClose = props.buttons.cancelPurchaseActivated,
 		snapPoints = { centerSheetHeight, 0.8 },
 		centerSheetHeight = 0,
@@ -689,13 +742,13 @@ local function UnifiedRobuxUpsellModal(props)
 		centerSheetHeight = nil
 	end
 
-	v7.centerSheetHeight = centerSheetHeight
+	v9.centerSheetHeight = centerSheetHeight
 
 	if isDisabled then
 		ref = nil
 	end
 
-	v7.ref = ref
+	v9.ref = ref
 
 	local createElement3 = React.createElement
 	local header = Sheet.Header
@@ -706,7 +759,7 @@ local function UnifiedRobuxUpsellModal(props)
 	end
 
 	local createElement4 = React.createElement
-	local v8 = {
+	local v10 = {
 		titleText = state2,
 		robuxBalanceAmount = props.userBalance,
 		hideUserRobuxBalance = 0
@@ -717,10 +770,10 @@ local function UnifiedRobuxUpsellModal(props)
 		hideUserRobuxBalance = props.hideUserRobuxBalance
 	end
 
-	v8.hideUserRobuxBalance = hideUserRobuxBalance
+	v10.hideUserRobuxBalance = hideUserRobuxBalance
 	local children = {
 		Header = createElement3(header, { hasCloseAffordance = hasCloseAffordance }, {
-			ModalHeader = createElement4(UnifiedPurchaseModalHeader, v8)
+			ModalHeader = createElement4(UnifiedPurchaseModalHeader, v10)
 		}),
 		Content = 0,
 		Actions = 0
@@ -729,7 +782,7 @@ local function UnifiedRobuxUpsellModal(props)
 	local createElement5 = React.createElement
 	local content = Sheet.Content
 
-	local v9 = { SheetContentContainer = 0 }
+	local v11 = { SheetContentContainer = 0 }
 	local createElement6 = React.createElement
 
 	if not productDetailsContainer then
@@ -742,7 +795,7 @@ local function UnifiedRobuxUpsellModal(props)
 			})
 		else
 			local createElement8 = React.createElement
-			local v10 = {
+			local v12 = {
 				isPortrait = false,
 				isCompact = isCompact,
 				itemIcon = product.itemIcon,
@@ -758,8 +811,8 @@ local function UnifiedRobuxUpsellModal(props)
 				includePriceSuffixOnOriginal2 = props.isMonthlyPrice
 			end
 
-			v10.includePriceSuffixOnOriginal = includePriceSuffixOnOriginal2
-			productDetails = createElement8(UnifiedProductDetails, v10)
+			v12.includePriceSuffixOnOriginal = includePriceSuffixOnOriginal2
+			productDetails = createElement8(UnifiedProductDetails, v12)
 		end
 
 		productDetailsContainer = createElement7(View, { tag = tag, LayoutOrder = 1 }, {
@@ -834,10 +887,10 @@ local function UnifiedRobuxUpsellModal(props)
 		LayoutOrder = 2,
 		tag = fFlagIAPExperienceEnableMultiDisplayUpsell and "col align-x-center align-y-start gap-medium size-full-0 auto-y padding-x-xsmall" or "col gap-medium auto-y size-full-0 align-x-center align-y-center padding-x-xsmall padding-y-small padding-bottom-xxlarge"
 	}, children3)
-	v9.SheetContentContainer = createElement6(View, {
+	v11.SheetContentContainer = createElement6(View, {
 		tag = fFlagIAPExperienceEnableMultiDisplayUpsell and "col align-x-center align-y-start gap-medium size-full-0 auto-y" or "col gap-medium auto-y size-full-0 align-x-center align-y-start"
 	}, children2)
-	children.Content = createElement5(content, { LayoutOrder = 2 }, v9)
+	children.Content = createElement5(content, { LayoutOrder = 2 }, v11)
 
 	local createElement8 = React.createElement
 	local actions = Sheet.Actions
@@ -852,12 +905,12 @@ local function UnifiedRobuxUpsellModal(props)
 			size = size,
 			buttons = {
 				{
-					text = v6.text,
-					onActivated = v6.onActivated,
-					inputDelay = v6.inputDelay,
-					isDisabled = v6.isDisabled,
-					ref = v6.ref,
-					variant = v6.variant
+					text = v8.text,
+					onActivated = v8.onActivated,
+					inputDelay = v8.inputDelay,
+					isDisabled = v8.isDisabled,
+					ref = v8.ref,
+					variant = v8.variant
 				},
 				{
 					text = v.GetTenPercentOff,
@@ -869,7 +922,7 @@ local function UnifiedRobuxUpsellModal(props)
 			}
 		})
 	else
-		buyAndPlusRow = React.createElement(Foundation.Button, v6)
+		buyAndPlusRow = React.createElement(Foundation.Button, v8)
 	end
 
 	children.Actions = createElement8(actions, { LayoutOrder = 3 }, { createElement9(View, {
@@ -888,7 +941,7 @@ local function UnifiedRobuxUpsellModal(props)
 				}),
 				BeforeText = React.createElement(Text, {
 					LayoutOrder = 2,
-					Text = v3[1],
+					Text = v5[1],
 					tag = "auto-xy text-body content-default text-align-x-left content-muted text-caption-small"
 				}),
 				TextLink = React.createElement(Text, {
@@ -900,12 +953,12 @@ local function UnifiedRobuxUpsellModal(props)
 				}),
 				AfterText = React.createElement(Text, {
 					LayoutOrder = 4,
-					Text = v3[2],
+					Text = v5[2],
 					tag = "auto-xy text-body content-default text-align-x-left content-muted text-caption-small"
 				})
 			})
 		}) })
-	return createElement2(root, v7, children)
+	return createElement2(root, v9, children)
 end
 
 local function UnifiedRobuxUpsellModalContainer(p)

@@ -1,6 +1,1 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
-
-return Rodux.makeActionCreator("ResetSortAndFilters", function()
-	return {}
-end)
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Style/Style"))

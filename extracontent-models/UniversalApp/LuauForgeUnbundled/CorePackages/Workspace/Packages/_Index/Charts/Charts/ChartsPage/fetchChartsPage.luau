@@ -21,7 +21,6 @@ local getFStringTopSongsSortExploreApiPageType = SharedFlags.GetFStringTopSongsS
 local fFlagSduiChartsRequestPlaceholders = SharedFlags.FFlagSduiChartsRequestPlaceholders
 local fFlagSduiChartsPlaceholderMergeStrategySupport = SharedFlags.FFlagSduiChartsPlaceholderMergeStrategySupport
 local fFlagChartsHydrationStreaming = SharedFlags.FFlagChartsHydrationStreaming
-local fFlagSduiAdvertiseRuntimeSupportSets = SharedFlags.FFlagSduiAdvertiseRuntimeSupportSets
 
 local function getCurrentFilterSelections()
 	return getSduiClientPageScope(ChartsConstants.ConfigKey).get(ChartsPageScopeFields.FilterSelections)
@@ -78,21 +77,11 @@ local function fetchChartsPage(p2, p3)
 
 	local refreshUrl = if fFlagChartsHydrationStreaming then getChartsPageStreamUrl() else getChartsPagePostUrl()
 
-	local ServiceContractsProto = require("@game/CorePackages/Workspace/Packages/_Workspace/Charts/ServiceContractsProto")
-	local charts_page = ServiceContractsProto.apppageplatform.charts.charts_page
-	local clientCapabilities = ServiceContractsProto.apppageplatform.shared.client_capabilities.ClientCapabilities
-	local v6
-
-	if fFlagSduiAdvertiseRuntimeSupportSets then
-		v6 = sduiCapabilities.buildClientCapabilities()
-	else
-		v6 = clientCapabilities.new({
-			enabled_capabilities = sduiCapabilities.getEnabledCapabilityNumbers({ "CAPABILITY_SUPPORTS_HYDRATION_CLIENT_HINTS" })
-		})
-	end
+	local charts_page = require("@game/CorePackages/Workspace/Packages/_Workspace/Charts/ServiceContractsProto").apppageplatform.charts.charts_page
+	local clientCapabilities = sduiCapabilities.buildClientCapabilities()
 
 	local function buildBody(p4)
-		local v9 = {
+		local v8 = {
 			feedPageToken = p4,
 			sessionId = ChartsPageSession:Get(),
 			filterSelections = getSduiClientPageScope(ChartsConstants.ConfigKey).get(ChartsPageScopeFields.FilterSelections),
@@ -102,15 +91,15 @@ local function fetchChartsPage(p2, p3)
 			cachedRobloxComponentToTemplateId = 0,
 			clientCapabilities = 0
 		}
-		local v10 = if fFlagEnableTopSongsSort then getFStringTopSongsSortExploreApiPageType() else nil
+		local v9 = if fFlagEnableTopSongsSort then getFStringTopSongsSortExploreApiPageType() else nil
 
-		v9.pageType = v10
-		v9.includePlaceholders = fFlagSduiChartsRequestPlaceholders and true or nil
-		v9.hydrationStreamEnabled = fFlagChartsHydrationStreaming and true or nil
-		v9.cachedRobloxComponentToTemplateId = getSduiTemplateStore().getCachedRobloxComponentToTemplateId(appPage.Games)
+		v8.pageType = v9
+		v8.includePlaceholders = fFlagSduiChartsRequestPlaceholders and true or nil
+		v8.hydrationStreamEnabled = fFlagChartsHydrationStreaming and true or nil
+		v8.cachedRobloxComponentToTemplateId = getSduiTemplateStore().getCachedRobloxComponentToTemplateId(appPage.Games)
 
-		v9.clientCapabilities = v6
-		return buildChartsPageRequest(charts_page, v9)
+		v8.clientCapabilities = clientCapabilities
+		return buildChartsPageRequest(charts_page, v8)
 	end
 
 	return sduiApiStore.fetchIfNeeded({
@@ -137,10 +126,10 @@ local function fetchChartsPage(p2, p3)
 			return nil
 		end,
 		buildNextPagePostBody = function(p4)
-			local v9 = extractNextFeedPageToken(p4)
+			local v8 = extractNextFeedPageToken(p4)
 
-			if v9 then
-				return buildBody(v9)
+			if v8 then
+				return buildBody(v8)
 			end
 
 			return nil

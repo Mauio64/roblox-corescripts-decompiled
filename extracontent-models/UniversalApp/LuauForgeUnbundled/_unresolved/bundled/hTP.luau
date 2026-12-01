@@ -1,8 +1,7 @@
-local NavigationRodux = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppToastsRodux/NavigationRodux")
-
-if require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagSignalsNavP2NavigationPrimitives then
-	return NavigationRodux.GetLegacyNavigationStore(false)
-end
-
-local module2 = require("@luauforge/bundled/dFy")
-return NavigationRodux.createLegacyNavigationStore(module2)
+return {
+	SearchDebounceSeconds = 0.5,
+	SearchMinCharacters = 3,
+	SearchMaxCharacters = 30,
+	SearchMaxResults = 25,
+	TransferOrigination = "buyRobux"
+}

@@ -42,7 +42,7 @@ local fFlagEnablePlayWithRewardNonPeekviewEdp = SharedFlags.FFlagEnablePlayWithR
 local fFlagSduiPlayWithReward = SharedFlags.FFlagSduiPlayWithReward
 local fFlagLuaAppEnableContainedRewardUi = PlayWithRewardState.FFlagLuaAppEnableContainedRewardUi
 
-function LUAUFORGE_MODULE_GLOBALS_cLq_PlayWithRewardComponent(props)
+function LUAUFORGE_MODULE_GLOBALS_cQY_PlayWithRewardComponent(props)
 	local v5 = useTokens()
 	local v6 = useRoactService(roactAnalytics)
 	local v7 = useRoactService(appUpdateService)
@@ -433,4 +433,4 @@ function LUAUFORGE_MODULE_GLOBALS_cLq_PlayWithRewardComponent(props)
 	end
 end
 
-return LUAUFORGE_MODULE_GLOBALS_cLq_PlayWithRewardComponent
+return LUAUFORGE_MODULE_GLOBALS_cQY_PlayWithRewardComponent

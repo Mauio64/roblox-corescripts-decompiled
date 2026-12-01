@@ -1,4 +1,7 @@
-return require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/React").createContext({
+local React = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/React")
+require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Signals")
+
+return React.createContext({
 	navigateTo = {
 		previousView = nil,
 		webView = function() end,

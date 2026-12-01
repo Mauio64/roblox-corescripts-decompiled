@@ -1,5 +1,1 @@
-local CorePackages = game:GetService("CorePackages")
-
-local Roact = require(CorePackages.Packages.Roact)
-
-return Roact.createContext({})
+return (require("@game/CorePackages/Workspace/Packages/_Index/CentralOverlay/CentralOverlay"))

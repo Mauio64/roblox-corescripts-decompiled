@@ -1,11 +1,14 @@
-local parent = script:FindFirstAncestor("BuildExperience").Parent
+local BuildExperience = script:FindFirstAncestor("BuildExperience")
+local parent = BuildExperience.Parent
 
 local React = require(parent.React)
 local Foundation = require(parent.Foundation)
+local FFlagBuildAnalyticsFunnelTrackingCTA = require(BuildExperience.Flags.FFlagBuildAnalyticsFunnelTrackingCTA)
 
 local GoalMetricDeltaPill = require(script.Parent.GoalMetricDeltaPill)
 
 local Icon = Foundation.Icon
+local Button = Foundation.Button
 local Skeleton = Foundation.Skeleton
 local Text = Foundation.Text
 local View = Foundation.View
@@ -41,6 +44,17 @@ local function GoalMetricRowView(props)
 			Size = UDim2.new(1, 0, 0, v.Size.Size_500),
 			radius = Radius.Small,
 			testId = `{testId}-loading`
+		})
+	elseif FFlagBuildAnalyticsFunnelTrackingCTA and props.emptyStateAction ~= nil then
+		v4 = React.createElement(Button, {
+			LayoutOrder = 2,
+			text = props.emptyStateAction.text,
+			onActivated = props.emptyStateAction.onActivated,
+			size = Foundation.Enums.InputSize.Small,
+			variant = Foundation.Enums.ButtonVariant.SoftEmphasis,
+			fillBehavior = Foundation.Enums.FillBehavior.Fill,
+			width = UDim.new(1, 0),
+			testId = `{testId}-empty-action`
 		})
 	else
 		local createElement2 = React.createElement

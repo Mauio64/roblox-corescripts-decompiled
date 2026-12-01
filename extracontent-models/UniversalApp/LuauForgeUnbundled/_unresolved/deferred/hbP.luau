@@ -1,139 +1,394 @@
-local CorePackages = game:GetService("CorePackages")
+local LocalizationService = game:GetService("LocalizationService")
 
-local React = require(CorePackages.Packages.React)
-
-require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon")
-local widgetListItem = require("@luauforge/deferred/gPt").WidgetComponents.WidgetListItem
-local useDesignTokens = require("@game/CorePackages/Workspace/Packages/Style").useDesignTokens
-
+local logging = require("@game/CorePackages/Workspace/Packages/AppCommonLib").Logging
+local module = require("@luauforge/bundled/eoJ")
+local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
+local peekViewState = require("@luauforge/bundled/dJH").PeekViewState
+local avatarScreen = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Enums.AvatarScreen
+local selectors = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppToastsRodux/NavigationRodux").Selectors
+local module2 = require("@luauforge/bundled/dXk")
+local GetExperienceSourceLanguage = require("@game/CoreGui/RobloxGui/Modules/Feedback/Network/GetExperienceSourceLanguage")
 local AvatarExperienceCatalog = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCatalog")
-local widgetIxpLayerMap = AvatarExperienceCatalog.Utils.WidgetIxpLayerMap
-
-require("@luauforge/bundled/dPs")
+local module5 = require("@luauforge/bundled/dXd")
+require("@luauforge/bundled/dWI")
+local module6 = require("@luauforge/bundled/fLm")
 local widgetConstants = AvatarExperienceCatalog.WidgetConstants
-local module2 = require("@luauforge/deferred/hbQ")
-local module3 = require("@luauforge/deferred/hbV")
-local module4 = require("@luauforge/deferred/hbR")
-local module5 = require("@luauforge/deferred/hbX")
-local module6 = require("@luauforge/bundled/fDf")
-local module7 = require("@luauforge/bundled/eie")
-local impressionEnums = require("@game/CorePackages/Workspace/Packages/AvatarExperienceAnalytics").Enums.ImpressionEnums
+local module7 = require("@luauforge/bundled/dMr")
+local module8 = require("@luauforge/bundled/dGD")
+local module9 = require("@luauforge/bundled/dXj")
+local module10 = require("@luauforge/bundled/gTF")
+local module11 = require("@luauforge/bundled/dWH")
+local module12 = require("@luauforge/bundled/dSk")
+local setTryOnManagerPeekViewState = module12.Actions.SetTryOnManagerPeekViewState
+local setLookDetailsPeekViewSelectedTab = module12.Actions.SetLookDetailsPeekViewSelectedTab
+local tryOnLooksOutfit = module12.Actions.TryOnLooksOutfit
+local module13 = require("@luauforge/bundled/fLQ")
 
-local module8 = require("@luauforge/deferred/hcl")
-local module9 = require("@luauforge/deferred/hcm")
+local module14 = require("@luauforge/bundled/dMl")
+local localization = require("@game/CorePackages/Workspace/Packages/RobloxAppLocales").Localization
+local clearTryOns = module12.Actions.ClearTryOns
+local setFullView = module12.Actions.SetFullView
+local fullView = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon").Enums.FullView
+local module15 = require("@luauforge/deferred/hbQ")
 
-local fFlagAXCatalogCategoriesStoreImprovePerf = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXCatalogCategoriesStoreImprovePerf
-local defineFastFlag = game:DefineFastFlag("AXRemoveEntryButtonWidget", false)
+local navigateWithLock = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Thunks.NavigateWithLock
+local module16 = require("@luauforge/bundled/eeQ")
+local module17 = require("@luauforge/bundled/fSt")
+local module18 = require("@luauforge/deferred/hbS")
+local defineFastFlag = game:DefineFastFlag("RemoveTryOnLookV2MutedError", false)
+local fFlagUseNavigationSelectors = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagUseNavigationSelectors
 
-local v5 = {
-	[widgetConstants.Templates.ItemGroup] = {
-		component = module2,
-		horizontalMargin = 15
-	},
-	[widgetConstants.Templates.Carousel] = {
-		component = module4,
-		horizontalMargin = 15
-	},
-	[widgetConstants.Templates.Button] = not defineFastFlag and {
-		component = module3,
-		horizontalMargin = 15
-	} or nil,
-	[widgetConstants.Templates.HeroUnit] = {
-		component = module5,
-		horizontalMargin = 15
-	}
-}
+local fFlagSignalsNavP3gAvatarExperience = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagSignalsNavP3gAvatarExperience
+local getLegacyNavigationStore = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppToastsRodux/NavigationRodux").GetLegacyNavigationStore
 
-local forwardRef = React.forwardRef(function(props, p2)
-	local widgetRow = props.widgetRow
-	local widgetInfo = props.widgetInfo
-	local widgetConfiguration = props.widgetConfiguration
-	local v6 = module7(module6)
-	local v7 = useDesignTokens()
+local fFlagParseHeadShapeFromAPIResponse = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagParseHeadShapeFromAPIResponse
 
-	if
-		not widgetInfo
-		or not widgetInfo.template
-		or not widgetInfo.template.type
-		or v5[widgetInfo.template.type] == nil
-	then
-		return nil
+local fFlagAXCatalogMakeupSupport = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXCatalogMakeupSupport
+local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags")
+
+local function keyMapper(p2)
+	return module2.FetchLookDetailInfoKey .. p2
+end
+
+local function translateString(p2, p3)
+	local robloxLocaleId = LocalizationService.RobloxLocaleId
+	local v5 = localization.new(robloxLocaleId)
+	v5:SetLocale(robloxLocaleId)
+
+	return v5:Format(p2, p3)
+end
+
+local function handleErrorCases(object, p2, p3, p4)
+	if not defineFastFlag then
+		module7(tostring(p4) .. tostring(p3))
 	end
 
-	assert(widgetInfo.template, "")
-	local v8 = v5[widgetInfo.template.type]
-	local component = v8.component
+	object:dispatch(clearTryOns())
 
-	local horizontalMargin = v8.horizontalMargin
+	if p2 ~= nil then
+		object:dispatch(navigateWithLock(function()
+			module16.closeTryOnManager(p2)
+		end))
+	end
 
-	local v9 = React.useCallback(function()
-		if props.requestWidgetAcquireFocus then
-			local SEE_ALL = impressionEnums.ActionType.SEE_ALL
-			v6.widgetInteractionV2(props.widgetAnalyticsInfo, SEE_ALL)
-			props.requestWidgetAcquireFocus()
+	object:dispatch(module14({
+		isLocalized = false,
+		toastType = module8.NetworkingError,
+		toastMessage = "Feature.Toast.NetworkingError.SomethingIsWrong"
+	}))
+end
+
+local function processAssetItem(data)
+	local v5 = data.id ~= nil and data.assetType ~= nil
+	assert(v5, "Asset is missing required fields")
+
+	local v6 = {
+		itemId = data.id,
+		itemType = widgetConstants.ContentType.Asset,
+		itemSubType = tostring(data.assetType),
+		tryOnItemOrder = data.tryOnItemOrder,
+		isNotSelectable = not module6.isItemSelectable(data),
+		order = 0
+	}
+	local v7 = if data.meta then data.meta.order else nil
+	v6.order = v7
+	return v6
+end
+
+local function processAssetItemInBundle(data)
+	local v5 = data.id ~= nil and data.assetType ~= nil
+	assert(v5, "Asset is missing required fields")
+
+	local v6 = {
+		itemId = tostring(data.id),
+		itemType = widgetConstants.ContentType.Asset,
+		itemSubType = tostring(data.assetType),
+		tryOnItemOrder = data.tryOnItemOrder,
+		headShape = 0
+	}
+	local v7 = if fFlagParseHeadShapeFromAPIResponse and data.meta then data.meta.headShape else nil
+	v6.headShape = v7
+	return v6
+end
+
+local function processBundleItem(data)
+	local v5 = data.id ~= nil and data.bundleType ~= nil
+	assert(v5, "Bundle is missing required fields")
+	local v6 = 0
+	local v7 = {}
+
+	for k, v8 in data.assetsInBundle do
+		if not v8.isIncluded then
+			continue
 		end
-	end, { props.requestWidgetAcquireFocus })
-	local v10
 
-	if module8() then
-		local v11 = {
-			[32] = v7.Size.Size_800,
-			[24] = v7.Size.Size_600,
-			[20] = v7.Size.Size_500,
-			[16] = v7.Size.Size_400
-		}
-
-		v10 = if v11[module9()] == nil then v7.Size.Size_800 else v11[module9()]
+		v8.tryOnItemOrder = k
+		v6 += 1
+		table.insert(v7, processAssetItemInBundle(v8))
 	end
 
-	local createElement = React.createElement
-	local v12 = {
-		ref = p2,
-		NextSelectionUp = props.NextSelectionUp,
-		NextSelectionDown = props.NextSelectionDown,
-		padding = 0,
-		horizontalMargin = 0
+	local v8 = {
+		itemId = data.id,
+		itemType = widgetConstants.ContentType.Bundle,
+		itemSubType = tostring(data.bundleType),
+		items = v7,
+		numberOfAssetsIncluded = 0,
+		tryOnItemOrder = 0,
+		isNotSelectable = 0
 	}
 
-	local v14 = if module8() then UDim.new(0, v10) else UDim.new(0, v7.Size.Size_800)
-	v12.padding = { bottom = v14 }
+	if not (v6 > 0) then
+		v6 = nil
+	end
 
-	v12.horizontalMargin = horizontalMargin
+	v8.numberOfAssetsIncluded = v6
+	v8.tryOnItemOrder = data.tryOnItemOrder
+	v8.isNotSelectable = not module6.isItemSelectable(data)
+	return v8
+end
 
-	local createElement2 = React.createElement
-	local v16 = {
-		widgetInfo = props.widgetInfo,
-		itemsPerRow = props.itemsPerRow,
-		rowHeight = props.rowHeight,
-		rowCount = props.rowCount,
-		widgetRow = widgetRow,
-		widgetAnalyticsInfo = props.widgetAnalyticsInfo,
-		widgetFocused = props.widgetFocused,
-		requestWidgetAcquireFocus = v9,
-		requestWidgetReleaseFocus = props.requestWidgetReleaseFocus,
-		itemDetailsPeekViewRefs = props.itemDetailsPeekViewRefs,
-		gridRef = props.gridRef,
-		gamepadNavigationFocusPos = props.gamepadNavigationFocusPos,
-		setGamepadNavigationFocusPos = props.setGamepadNavigationFocusPos,
-		itemSize = props.itemSize,
-		ixpLayerToExpose = widgetIxpLayerMap[props.widgetInfo.type],
-		widgetConfiguration = widgetConfiguration,
-		rowWidth = props.rowWidth,
-		onThumbnailLoaded = props.onThumbnailLoaded,
-		selectedCategory = 0,
-		selectedSubcategory = 0,
-		selectedCategoryInfo = 0
-	}
+local function GetLookDetailsComplete(p2, p3)
+	local v5 = { GetExperienceSourceLanguage.GetLookDetailsV2(p2, p3), (GetExperienceSourceLanguage.HasFavoritedLook(p2, p3)) }
 
-	local v17 = if fFlagAXCatalogCategoriesStoreImprovePerf then props.selectedCategory else nil
-	v16.selectedCategory = v17
-	local v18 = if fFlagAXCatalogCategoriesStoreImprovePerf then props.selectedSubcategory else nil
-	v16.selectedSubcategory = v18
-	local v19 = if fFlagAXCatalogCategoriesStoreImprovePerf then props.selectedCategoryInfo else nil
-	v16.selectedCategoryInfo = v19
-	return createElement(widgetListItem, v12, {
-		Widget = createElement2(component, v16)
-	})
-end)
+	return module.allSettled(v5):andThen(function(list)
+		if list[1] ~= module.Status.Resolved then
+			return module.reject("Failed to fetch look details")
+		end
 
-return (React.memo(forwardRef))
+		local expect = v5[1]:expect()
+
+		local v6 = false
+
+		if list[2] == module.Status.Resolved then
+			v6 = v5[2]:expect().responseBody.isFavorited
+		else
+			warn("HasFavoritedLook API call failed for lookId:", p3)
+		end
+
+		if expect.responseBody.look then
+			expect.responseBody.look.isFavorited = v6
+		end
+
+		return expect
+	end)
+end
+
+return function(p2, p3, p4, p5, p6, p7, p8)
+	return function(object)
+		if module18() then
+			object:dispatch(setFullView(avatarScreen.Catalog, fullView.None))
+		end
+
+		if p7 then
+			object:dispatch(setLookDetailsPeekViewSelectedTab(p7))
+		end
+
+		return performFetch.Single(module2.FetchLookDetailInfoKey .. p5, function(object2)
+			return GetLookDetailsComplete(p2, p5):andThen(function(p9)
+				local look = p9.responseBody.look
+				local discounts = nil
+
+				if look then
+					local v6 = if fFlagAXCatalogMakeupSupport then look.lookType == module5.LookType.Makeup else nil
+
+					local v7 = {}
+					local v8 = {}
+
+					for k, item in look.items do
+						item.id = tostring(item.id)
+
+						local restrictionInfo, v9 = module9.CreateRestrictionInfo(item.itemRestrictions)
+						item.itemRestrictionsMap = v9
+
+						item.tryOnItemOrder = k
+
+						if item.itemType == widgetConstants.ContentType.Asset then
+							if item.timedOptions then
+								table.insert(item.timedOptions, {
+									days = 0,
+									price = item.priceInRobux,
+									selected = true
+								})
+							end
+
+							table.insert(v7, item)
+						elseif item.itemType == widgetConstants.ContentType.Bundle then
+							table.insert(v8, item)
+						else
+							warn("TryOnLookV2 - Unknown item type: " .. item.itemType)
+						end
+
+						if item.discountInformation and discounts == nil then
+							discounts = item.discountInformation.discounts
+						end
+					end
+
+					local v9
+
+					if not (fFlagAXCatalogMakeupSupport and v6) then
+						v9 = module10.buildBlockyLookDetailItem(v8, translateString)
+					end
+
+					if v9 then
+						table.insert(v8, v9)
+						module10.adjustTryOnItemOrderForBlockyBundle(v7, v8, look.items)
+					end
+
+					local clone = table.clone(look.items)
+
+					if v9 then
+						table.insert(clone, v9)
+					end
+
+					object2:dispatch(module15(p2, p4, clone))
+
+					object2:dispatch(module11(
+						p5,
+						look.totalPrice,
+						nil,
+						v7,
+						v8,
+						look.lookType,
+						look.totalValue,
+						look.curator,
+						look.description,
+						look.moderationStatus,
+						look.name,
+						look.displayProperties,
+						look.favoriteCount,
+						look.isFavorited,
+						discounts
+					))
+
+					if p8 then
+						return module.resolve()
+					end
+
+					local v10 = {}
+
+					for k, v11 in v7 do
+						table.insert(v10, processAssetItem(v11))
+					end
+
+					local v11 = {}
+
+					for k, v12 in v8 do
+						table.insert(v11, processBundleItem(v12))
+					end
+
+					if module17 then
+						if p6 then
+							object2:dispatch(setTryOnManagerPeekViewState(p6))
+						end
+					else
+						object2:dispatch(setTryOnManagerPeekViewState(peekViewState.SuperBrief))
+					end
+
+					local v12
+
+					if not (fFlagAXCatalogMakeupSupport and v6 or not look.avatarProperties) then
+						v12 = module6.convertBodyColor3HexesToColor3s(look.avatarProperties.bodyColor3s)
+					end
+
+					local rangeAndSliderValueForColor3s
+
+					if v12 then
+						local defaultBodyColorRanges = object2:getState().AvatarExperience.AvatarEditor.DefaultBodyColorRanges
+						rangeAndSliderValueForColor3s = {}
+
+						for k, v13 in v12 do
+							local rangeAndSliderValueForColor3, v14 = module13.findRangeAndSliderValueForColor3(
+								v13,
+								defaultBodyColorRanges
+							)
+
+							rangeAndSliderValueForColor3s[k] = rangeAndSliderValueForColor3
+						end
+					end
+
+					local scale
+
+					if not (fFlagAXCatalogMakeupSupport and v6 or not look.avatarProperties) then
+						scale = look.avatarProperties.scale
+					end
+
+					local v13 = look.lookType
+
+					if
+						AvatarExperienceFlags.FFlagAXTryOnAvatarMomentLookAsAvatar
+						and v13 == module5.LookType.AvatarMoment
+					then
+						v13 = module5.LookType.Avatar
+					end
+
+					object2:dispatch(tryOnLooksOutfit({
+						assetItemIdTypeAndSubtype = v10,
+						bundleItemIdTypeAndSubtype = v11,
+						lookId = p5,
+						analyticsInfo = p4,
+						lookType = v13,
+						bodyColor3s = v12,
+						bodyPartColorRangeIds = rangeAndSliderValueForColor3s,
+						scale = scale
+					}))
+
+					if p3 ~= nil then
+						local state = object2:getState()
+						local routeName
+
+						if fFlagSignalsNavP3gAvatarExperience then
+							routeName = getLegacyNavigationStore(false).getCurrentRoute(false).routeName
+						elseif fFlagUseNavigationSelectors then
+							routeName = selectors.selectCurrentRoactNavigationRoute(state).routeName
+						else
+							routeName = state.Navigation.currentRoute.routeName
+						end
+
+						if routeName == avatarScreen.Checkout then
+							module16.closeFocusedScreen(p3)
+						elseif routeName == avatarScreen.MySharedAvatars or p6 == peekViewState.Full then
+							object2:dispatch(navigateWithLock(function()
+								module16.closeFiltersAndItemDetails(p3)
+								module16.closeTryOnManager(p3, { avatarScreen.TryOnManager })
+								p3.navigate(avatarScreen.LookDetails)
+							end))
+						end
+					end
+
+					return module.resolve()
+				end
+
+				logging.warn("Unexpectedly received an empty response from Look Details V2")
+
+				if module18() then
+					handleErrorCases(
+						object2,
+						p3,
+						p5,
+						"Unexpectedly received an empty response from Look Details V2"
+					)
+				else
+					object2:dispatch(module14({
+						isLocalized = false,
+						toastType = module8.NetworkingError,
+						toastMessage = "Feature.Toast.NetworkingError.SomethingIsWrong"
+					}))
+				end
+			end):catch(function(p9)
+				logging.warn("Failed to fetch Look Details V2")
+
+				if module18() then
+					handleErrorCases(object2, p3, p5, "Failed to fetch Look Details V2 with lookId: ")
+				else
+					object2:dispatch(module14({
+						isLocalized = false,
+						toastType = module8.NetworkingError,
+						toastMessage = "Feature.Toast.NetworkingError.SomethingIsWrong"
+					}))
+				end
+
+				return module.reject(p9)
+			end)
+		end)(object)
+	end
+end

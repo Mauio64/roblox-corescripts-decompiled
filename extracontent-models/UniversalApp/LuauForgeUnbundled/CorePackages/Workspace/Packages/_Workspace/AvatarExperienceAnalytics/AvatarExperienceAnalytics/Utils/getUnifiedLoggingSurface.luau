@@ -1,5 +1,6 @@
 local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceFlags")
 local AvatarExperienceNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceNavigation")
+require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/UnifiedEventEnums")
 local avatarScreenProperties = AvatarExperienceNavigation.AvatarRoute.AvatarScreenProperties
 local unifiedLoggingSurface = AvatarExperienceNavigation.Enums.UnifiedLoggingSurface
 

@@ -4,7 +4,9 @@ local GuiService = game:GetService("GuiService")
 local tokens = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/UIBlox").App.Style.Tokens
 local colorMode = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/Foundation").Enums.ColorMode
 
-local fFlagSettingsHubIndependentBackgroundVisibility = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").getFFlagSettingsHubIndependentBackgroundVisibility()
+local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags")
+local fFlagSettingsHubIndependentBackgroundVisibility = SharedFlags.getFFlagSettingsHubIndependentBackgroundVisibility()
+local fFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local getFFlagAppChatInExperienceTabBarAdjustment = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/getFFlagAppChatInExperienceTabBarAdjustment")
 local EnumScreens = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/EnumScreens")
 
@@ -41,6 +43,7 @@ function class._new()
 		requestedRoute = nil,
 		requestedRouteSignal = Instance.new("BindableEvent"),
 		_reserveChatSessionOnClose = false,
+		_areaBesideSideSheetCleanup = nil,
 		topMargin = 12
 	}
 
@@ -152,7 +155,43 @@ function class:setVisible(visible, p2)
 		uiCorner.Parent = imageButton
 
 		self.frame = imageButton
+
+		if fFlagKeepSideSheetOpenBesideMenu then
+			self._standAloneLayout = {
+				screenGui = inExperienceAppChatModal,
+				frame = imageButton,
+				displayOrder = inExperienceAppChatModal.DisplayOrder,
+				backgroundTransparency = imageButton.BackgroundTransparency,
+				uiPadding = uiPadding,
+				uiListLayout = uiListLayout,
+				uiSizeConstraint = uiSizeConstraint
+			}
+
+			self:_watchAreaBesideSideSheet()
+		end
 	else
+		if fFlagKeepSideSheetOpenBesideMenu then
+			self:_stopWatchingAreaBesideSideSheet()
+
+			require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/InExperienceSideSheetStore/releaseWindowBesideSideSheet")(
+				require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/InExperienceSideSheetStore/Constants").IntegrationIds.ConnectDropdown,
+				require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/InExperienceSideSheetStore/AnalyticsConstants").Source.FriendsChatClosed
+			)
+		end
+
+		if fFlagKeepSideSheetOpenBesideMenu then
+			local standAloneLayout = self._standAloneLayout
+
+			if standAloneLayout then
+				standAloneLayout.uiPadding:Destroy()
+				standAloneLayout.uiListLayout:Destroy()
+				standAloneLayout.uiSizeConstraint:Destroy()
+			end
+
+			self._standAloneLayout = nil
+			self.areaBesideSideSheet = nil
+		end
+
 		if self.frame and self.frame.Parent then
 			self.frame.Parent:Destroy()
 			self.frame = nil
@@ -169,6 +208,71 @@ function class:setVisible(visible, p2)
 
 	if self.settingsHub and fFlagSettingsHubIndependentBackgroundVisibility then
 		self.settingsHub:SetBackgroundVisibility(visible, false)
+	end
+end
+
+function class:_watchAreaBesideSideSheet()
+	self:_stopWatchingAreaBesideSideSheet()
+	local Signals = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/Signals")
+
+	local getClaimedWindowAreaBesideSideSheet = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/InExperienceSideSheetStore/getClaimedWindowAreaBesideSideSheet")
+	local connectDropdown = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/InExperienceSideSheetStore/Constants").IntegrationIds.ConnectDropdown
+	self._areaBesideSideSheetCleanup = Signals.createEffect(function(p2)
+		self:setAreaBesideSideSheet(getClaimedWindowAreaBesideSideSheet(connectDropdown, p2))
+	end)
+end
+
+function class:_stopWatchingAreaBesideSideSheet()
+	local areaBesideSideSheetCleanup = self._areaBesideSideSheetCleanup
+	self._areaBesideSideSheetCleanup = nil
+
+	if areaBesideSideSheetCleanup then
+		areaBesideSideSheetCleanup()
+	end
+end
+
+function class:setAreaBesideSideSheet(areaBesideSideSheet)
+	local standAloneLayout = self._standAloneLayout
+
+	if standAloneLayout == nil or standAloneLayout.frame.Parent == nil then
+		return
+	end
+
+	local screenGui = standAloneLayout.screenGui
+	local frame = standAloneLayout.frame
+
+	if areaBesideSideSheet == nil then
+		if self.areaBesideSideSheet == nil then
+			return
+		end
+
+		self.areaBesideSideSheet = nil
+		screenGui.DisplayOrder = standAloneLayout.displayOrder
+		screenGui.IgnoreGuiInset = false
+		standAloneLayout.uiPadding.Parent = screenGui
+		standAloneLayout.uiListLayout.Parent = screenGui
+		standAloneLayout.uiSizeConstraint.Parent = frame
+		frame.Modal = true
+		frame.Active = true
+		frame.BackgroundTransparency = standAloneLayout.backgroundTransparency
+		frame.AnchorPoint = Vector2.zero
+		frame.Position = UDim2.new()
+		frame.Size = UDim2.fromScale(1, 1)
+	else
+		self.areaBesideSideSheet = areaBesideSideSheet
+		screenGui.DisplayOrder = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/InExperienceSideSheetStore/Constants").FriendsChatFrameDisplayOrder
+		screenGui.IgnoreGuiInset = true
+		standAloneLayout.uiPadding.Parent = nil
+		standAloneLayout.uiListLayout.Parent = nil
+		standAloneLayout.uiSizeConstraint.Parent = nil
+
+		frame.Modal = false
+		frame.Active = false
+
+		frame.BackgroundTransparency = 0
+		frame.AnchorPoint = Vector2.zero
+		frame.Position = UDim2.fromOffset(areaBesideSideSheet.position.X, areaBesideSideSheet.position.Y)
+		frame.Size = UDim2.fromOffset(areaBesideSideSheet.size.X, areaBesideSideSheet.size.Y)
 	end
 end
 

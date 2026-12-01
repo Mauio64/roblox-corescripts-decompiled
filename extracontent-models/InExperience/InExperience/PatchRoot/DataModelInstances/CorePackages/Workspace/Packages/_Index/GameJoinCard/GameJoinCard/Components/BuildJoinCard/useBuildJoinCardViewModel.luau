@@ -24,6 +24,8 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableSplitPane = SharedFlags.FFlagEnableSplitPane
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagSocialCarouselBuildPresence = SharedFlags2.FFlagSocialCarouselBuildPresence
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags3.FFlagLuaAppAddTestIdsForArrow
 
 local AnalyticsConstants = require(GameJoinCard.Analytics.AnalyticsConstants)
 local useGameJoinCardAnalytics = require(GameJoinCard.Analytics.useGameJoinCardAnalytics)
@@ -58,7 +60,8 @@ local function renderViewProfileLink(p, layoutOrder: number)
 	return React.createElement(ViewProfileLink, {
 		text = p.text,
 		onActivated = p.onActivated,
-		LayoutOrder = layoutOrder
+		LayoutOrder = layoutOrder,
+		testId = FFlagLuaAppAddTestIdsForArrow and "--build-join-card-action-ViewProfile" or nil
 	})
 end
 

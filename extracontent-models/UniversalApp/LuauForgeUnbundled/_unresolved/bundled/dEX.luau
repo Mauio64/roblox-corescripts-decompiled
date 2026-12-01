@@ -1,21 +1,14 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
-local Cryo = require(CorePackages.Packages.Cryo)
-local omniRecommendationsContentType = require("@luauforge/bundled/cBc").OmniRecommendationsContentType
+local HttpService = game:GetService("HttpService")
 
-local addContentMetadata = require("@luauforge/bundled/dtb").Modules.LuaApp.Actions.Games.AddContentMetadata
+local url = require("@luauforge/bundled/dBr").Url
 
-return Rodux.createReducer({}, {
-	[addContentMetadata.name] = function(options, p2)
-		local joined = options or {}
+return function(callback, p2)
+	assert(callback, "requestImpl is required")
+	assert(p2, "upsellCardType is required")
 
-		if p2.contentMetadata[omniRecommendationsContentType.CatalogAsset] then
-			joined = Cryo.Dictionary.join(
-				joined,
-				p2.contentMetadata[omniRecommendationsContentType.CatalogAsset]
-			)
-		end
+	local jsonEncode = HttpService:JSONEncode({ cardType = p2 })
 
-		return joined
-	end
-})
+	return callback(string.format("%supsellcard/dismiss", url.APIS_URL), "POST", {
+		postBody = jsonEncode
+	})
+end

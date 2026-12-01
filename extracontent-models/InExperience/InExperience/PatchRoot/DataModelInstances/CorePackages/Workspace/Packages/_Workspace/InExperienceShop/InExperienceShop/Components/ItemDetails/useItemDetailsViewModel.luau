@@ -17,15 +17,8 @@ local FFlagCategoryLoggingInShopPurchase = require(InExperienceShop.Flags.FFlagC
 local formatUpdatedDate = require(InExperienceShop.Utils.formatUpdatedDate)
 local getInExperienceShopStore = require(InExperienceShop.Stores.getInExperienceShopStore)
 local Constants = require(InExperienceShop.Constants)
-local shopPageType
-
-if SharedFlags.FFlagPassShopPurchaseSurfaceToBuyModal then
-	local Constants2 = require(InExperienceShop.Analytics.Constants)
-	shopPageType = Constants2.ShopPageType
-else
-	shopPageType = nil
-end
-
+local Constants2 = require(InExperienceShop.Analytics.Constants)
+local ShopPageType = Constants2.ShopPageType
 local useGamePassTrialRedemption = require(InExperienceShop.Hooks.useGamePassTrialRedemption)
 local useShopReportOverflow = require(InExperienceShop.Hooks.useShopReportOverflow)
 
@@ -107,14 +100,14 @@ local function useItemDetailsViewModel(data)
 				or categoryLocation
 		end
 
-		local shopPageType2
+		local shopPageType
 
-		if shopPageType then
-			shopPageType2 = shopPageType.Category
+		if ShopPageType then
+			shopPageType = ShopPageType.Category
 		end
 
 		return {
-			shopPageType = shopPageType2,
+			shopPageType = shopPageType,
 			categoryLocation = categoryLocation,
 			trialStatus = FFlagEnableGamePassTrialUnifiedLogging and item.itemType == "GamePass" and (showTry and isOwned ~= true and "available" or "unavailable") or nil
 		}

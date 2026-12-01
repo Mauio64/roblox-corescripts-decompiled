@@ -50,7 +50,6 @@ local fFlagSduiSurfaceBannerAlwaysMounted = SharedFlags.FFlagSduiSurfaceBannerAl
 local fFlagAppIaScrollAway = SharedFlags.FFlagAppIaScrollAway
 local fFlagSduiDismissPromptAction = SharedFlags.FFlagSduiDismissPromptAction
 local fFlagHomepagePromptsPaddingFix = SharedFlags.FFlagHomepagePromptsPaddingFix
-local fFlagHomepagePromptsHandlerPassClientAttributes = SharedFlags.FFlagHomepagePromptsHandlerPassClientAttributes
 local fFlagPromptsEdpOpenReplaceOnFetch = SharedFlags.FFlagPromptsEdpOpenReplaceOnFetch
 local fFlagPromptsHandlerFetchOncePerSession = SharedFlags.FFlagPromptsHandlerFetchOncePerSession
 local fIntPromptsHandlerSessionTimeoutMs = SharedFlags.FIntPromptsHandlerSessionTimeoutMs
@@ -151,124 +150,76 @@ local function PromptsHandler(props)
 	local v13 = SignalsReact.useSignalState(v10.getHasShownGetter(entryPoint))
 	local v14 = SignalsReact.useSignalState(v10.getMetadataGetter(entryPoint))
 
-	local v15 = nil
-	local v16
-
-	if fFlagHomepagePromptsHandlerPassClientAttributes then
-		v15 = React.useMemo(function()
-			if v7 then
-				return props.clientAttributes
-			end
-
-			if
-				fFlagPushNotificationsUpsellPassClientAttributesToPrompts
-				and entryPoint == PromptsEntryPoint.HomepageLaunch
-				and (not (fFlagEdpGameLeavePromptsHandlerEnabled or fFlagEdpOpenPromptsHandlerEnabled) or props.clientAttributes == nil)
-			then
-				return v11
-			end
-
-			if
-				(fFlagEdpGameLeavePromptsHandlerEnabled or fFlagEdpOpenPromptsHandlerEnabled or fFlagChatPushUpsellPromptsEnabled and entryPoint == PromptsEntryPoint.ChatLandingOpen)
-				and props.clientAttributes ~= nil
-			then
-				return props.clientAttributes
-			end
-
-			if entryPoint == PromptsEntryPoint.HomepageLaunch then
-				return getHomepagePromptsClientAttributes.get()
-			end
-
-			return nil
-		end, { entryPoint, v11, props.clientAttributes, v7 })
-
-		local useMemo = React.useMemo
-		local function fn()
-			local v17 = {
-				entryPoint = entryPoint,
-				surfaceKey = v12.surfaceKey,
-				configKey = v12.configKey,
-				clearOnEmptyResponse = true,
-				allowNoConfigsBuilt = fFlagSduiAllowNoConfigsBuilt and true or nil,
-				loadTimer = sduiLoadTimer.createLoadTimer(v12.configKey),
-				clientAttributes = v15,
-				replaceOnFetch = if fFlagPromptsEdpOpenReplaceOnFetch then replaceOnFetch else nil,
-				promptStyles = 0
-			}
-			local v19 = if fFlagLuaAppEnableSduiHomePage and entryPoint == PromptsEntryPoint.HomepageLaunch then parsePromptStyles(SharedFlags.FStringHomePromptsHandlerPromptStyles) else nil
-
-			v17.promptStyles = v19
-			return v17
+	local v15 = React.useMemo(function()
+		if v7 then
+			return props.clientAttributes
 		end
-
-		v16 = useMemo(fn, {
-			entryPoint,
-			v12,
-			v15,
-			fFlagLuaAppEnableSduiHomePage,
-			if fFlagPromptsEdpOpenReplaceOnFetch then replaceOnFetch else nil
-		})
-	else
-		local useMemo = React.useMemo
-		local function fn()
-			local v17 = {
-				entryPoint = entryPoint,
-				surfaceKey = v12.surfaceKey,
-				configKey = v12.configKey,
-				clearOnEmptyResponse = true,
-				allowNoConfigsBuilt = fFlagSduiAllowNoConfigsBuilt and true or nil,
-				loadTimer = sduiLoadTimer.createLoadTimer(v12.configKey),
-				clientAttributes = 0,
-				replaceOnFetch = 0,
-				promptStyles = 0
-			}
-			local v19 = if (fFlagEdpGameLeavePromptsHandlerEnabled or fFlagEdpOpenPromptsHandlerEnabled) and true or fFlagChatPushUpsellPromptsEnabled and entryPoint == PromptsEntryPoint.ChatLandingOpen or v7 then props.clientAttributes else nil
-			v17.clientAttributes = v19
-
-			v17.replaceOnFetch = if fFlagPromptsEdpOpenReplaceOnFetch then replaceOnFetch else nil
-			local v21 = if fFlagLuaAppEnableSduiHomePage and entryPoint == PromptsEntryPoint.HomepageLaunch then parsePromptStyles(SharedFlags.FStringHomePromptsHandlerPromptStyles) else nil
-
-			v17.promptStyles = v21
-			return v17
-		end
-
-		local v17
 
 		if
-			fFlagEdpGameLeavePromptsHandlerEnabled
-			or fFlagEdpOpenPromptsHandlerEnabled
-			or fFlagChatPushUpsellPromptsEnabled
-			or fFlagNotificationStreamPromptsHandlerEnabled
+			fFlagPushNotificationsUpsellPassClientAttributesToPrompts
+			and entryPoint == PromptsEntryPoint.HomepageLaunch
+			and (not (fFlagEdpGameLeavePromptsHandlerEnabled or fFlagEdpOpenPromptsHandlerEnabled) or props.clientAttributes == nil)
 		then
-			v17 = { nil, nil, nil, nil, nil, nil }
-
-			v17[1], v17[2], v17[3], v17[4], v17[5], v17[6] = entryPoint, v12, props.clientAttributes, fFlagLuaAppEnableSduiHomePage, if fFlagPromptsEdpOpenReplaceOnFetch then replaceOnFetch else nil, v7
-		else
-			v17 = { nil, nil, nil, nil }
-
-			v17[1], v17[2], v17[3], v17[4] = entryPoint, v12, fFlagLuaAppEnableSduiHomePage, if fFlagPromptsEdpOpenReplaceOnFetch then replaceOnFetch else nil
+			return v11
 		end
 
-		v16 = useMemo(fn, v17)
+		if
+			(fFlagEdpGameLeavePromptsHandlerEnabled or fFlagEdpOpenPromptsHandlerEnabled or fFlagChatPushUpsellPromptsEnabled and entryPoint == PromptsEntryPoint.ChatLandingOpen)
+			and props.clientAttributes ~= nil
+		then
+			return props.clientAttributes
+		end
+
+		if entryPoint == PromptsEntryPoint.HomepageLaunch then
+			return getHomepagePromptsClientAttributes.get()
+		end
+
+		return nil
+	end, { entryPoint, v11, props.clientAttributes, v7 })
+
+	local function fn()
+		local v16 = {
+			entryPoint = entryPoint,
+			surfaceKey = v12.surfaceKey,
+			configKey = v12.configKey,
+			clearOnEmptyResponse = true,
+			allowNoConfigsBuilt = fFlagSduiAllowNoConfigsBuilt and true or nil,
+			loadTimer = sduiLoadTimer.createLoadTimer(v12.configKey),
+			clientAttributes = v15,
+			replaceOnFetch = if fFlagPromptsEdpOpenReplaceOnFetch then replaceOnFetch else nil,
+			promptStyles = 0
+		}
+		local v18 = if fFlagLuaAppEnableSduiHomePage and entryPoint == PromptsEntryPoint.HomepageLaunch then parsePromptStyles(SharedFlags.FStringHomePromptsHandlerPromptStyles) else nil
+
+		v16.promptStyles = v18
+		return v16
 	end
+
+	local v18 = React.useMemo(fn, {
+		entryPoint,
+		v12,
+		v15,
+		fFlagLuaAppEnableSduiHomePage,
+		if fFlagPromptsEdpOpenReplaceOnFetch then replaceOnFetch else nil
+	})
 
 	local ref = React.useRef(os.clock() + fIntPromptsHandlerSessionTimeoutMs / 1000)
 
 	if fFlagPushNotificationsUpsellPassClientAttributesToPrompts then
 		React.useEffect(function()
-			local v17
+			local v19
 
 			if entryPoint == PromptsEntryPoint.HomepageLaunch then
-				v17 = not (fFlagEdpGameLeavePromptsHandlerEnabled or fFlagEdpOpenPromptsHandlerEnabled)
+				v19 = not (fFlagEdpGameLeavePromptsHandlerEnabled or fFlagEdpOpenPromptsHandlerEnabled)
 					or props.clientAttributes == nil
 			else
-				v17 = false
+				v19 = false
 			end
 
-			local sessionClientAttribute = if v17 then getHomepagePromptsClientAttributes.sessionClientAttribute else nil
+			local sessionClientAttribute = if v19 then getHomepagePromptsClientAttributes.sessionClientAttribute else nil
 
 			if
-				v17
+				v19
 				and v15 == nil
 				and (not fFlagPromptsHandlerFetchOncePerSession or sessionClientAttribute == nil)
 			then
@@ -276,11 +227,11 @@ local function PromptsHandler(props)
 			end
 
 			if fFlagPromptsHandlerFetchOncePerSession and sessionClientAttribute ~= nil then
-				local configKey = v16.configKey
+				local configKey = v18.configKey
 
-				local v18 = if v15 then v15[sessionClientAttribute] else nil
+				local v20 = if v15 then v15[sessionClientAttribute] else nil
 
-				if v18 == nil then
+				if v20 == nil then
 					if v6[configKey] ~= nil then
 						return
 					end
@@ -288,7 +239,7 @@ local function PromptsHandler(props)
 					local thread = task.delay(math.max(0, ref.current - os.clock()), function()
 						if v6[configKey] == nil then
 							v6[configKey] = false
-							fetchPrompts(v16, true)
+							fetchPrompts(v18, true)
 						end
 					end)
 					return function()
@@ -297,145 +248,153 @@ local function PromptsHandler(props)
 				end
 
 				if v6[configKey] == false then
-					v6[configKey] = v18
+					v6[configKey] = v20
 					return
 				end
 
-				if v6[configKey] == v18 then
+				if v6[configKey] == v20 then
 					return
 				end
 
-				v6[configKey] = v18
-				fetchPrompts(v16, true)
+				v6[configKey] = v20
+				fetchPrompts(v18, true)
 			else
-				local configKey = v16.configKey
-				local v19
+				local configKey = v18.configKey
+				local v21
 
 				if fFlagChatPushUpsellPromptsEnabled and entryPoint == PromptsEntryPoint.ChatLandingOpen then
 					local currentUserId = localUserIdStore.getCurrentUserId(false)
 
 					if currentUserIds[configKey] == currentUserId then
-						v19 = false
+						v21 = false
 					else
 						currentUserIds[configKey] = currentUserId
-						v19 = true
+						v21 = true
 					end
 				else
-					v19 = true
+					v21 = true
 				end
 
-				if not v19 then
+				if not v21 then
 					return
 				end
 
-				local v20
+				local v22
 
 				if fFlagEdpOpenPromptsHandlerEnabled then
-					v20 = v17 or entryPoint == PromptsEntryPoint.ExperienceDetailsPageOpen
+					v22 = v19 or entryPoint == PromptsEntryPoint.ExperienceDetailsPageOpen
 				end
 
 				if
 					v7
-					or not fFlagEdpOpenPromptsHandlerEnabled and v17
-					or fFlagEdpOpenPromptsHandlerEnabled and v20
+					or not fFlagEdpOpenPromptsHandlerEnabled and v19
+					or fFlagEdpOpenPromptsHandlerEnabled and v22
 				then
-					fetchPrompts(v16, true)
+					fetchPrompts(v18, true)
 				else
-					fetchPrompts(v16)
+					fetchPrompts(v18)
 				end
 			end
-		end, { entryPoint, v16, props.clientAttributes, v15, v7 })
+		end, { entryPoint, v18, props.clientAttributes, v15, v7 })
 	else
-		local function fn()
-			local configKey = v16.configKey
-			local v18
+		local function fn2()
+			local configKey = v18.configKey
+			local v20
 
 			if fFlagChatPushUpsellPromptsEnabled and entryPoint == PromptsEntryPoint.ChatLandingOpen then
 				local currentUserId = localUserIdStore.getCurrentUserId(false)
 
 				if currentUserIds[configKey] == currentUserId then
-					v18 = false
+					v20 = false
 				else
 					currentUserIds[configKey] = currentUserId
-					v18 = true
+					v20 = true
 				end
 			else
-				v18 = true
+				v20 = true
 			end
 
-			if not v18 then
+			if not v20 then
 				return
 			end
 
-			local v19 = if fFlagEdpOpenPromptsHandlerEnabled then entryPoint == PromptsEntryPoint.ExperienceDetailsPageOpen else nil
+			local v21
 
-			fetchPrompts(v16, (v7 or fFlagEdpOpenPromptsHandlerEnabled and v19) and true or nil)
+			if fFlagEdpOpenPromptsHandlerEnabled then
+				v21 = entryPoint == PromptsEntryPoint.ExperienceDetailsPageOpen
+			end
+
+			if v7 or fFlagEdpOpenPromptsHandlerEnabled and v21 then
+				fetchPrompts(v18, true)
+			else
+				fetchPrompts(v18)
+			end
 		end
 
-		local v19 = if fFlagEdpOpenPromptsHandlerEnabled or fFlagChatPushUpsellPromptsEnabled then entryPoint else nil
-		React.useEffect(fn, { v16, v19, v7 })
+		local v20 = if fFlagEdpOpenPromptsHandlerEnabled or fFlagChatPushUpsellPromptsEnabled then entryPoint else nil
+		React.useEffect(fn2, { v18, v20, v7 })
 	end
 
-	local v17 = usePromptEntries(v12.configKey, PromptStyle.Modal)
-	local v18 = v17[1]
+	local v19 = usePromptEntries(v12.configKey, PromptStyle.Modal)
+	local v20 = v19[1]
 
 	local ref2 = if fFlagSduiDismissPromptAction then React.useRef(nil) else nil
 	local ref3 = if fFlagSduiDismissPromptAction then React.useRef(nil) else nil
 
-	local function fn()
+	local function fn2()
 		if v13 then
 			if FFlagPromptsModalSkipTelemetry then
-				logPromptModalSkipped.logAll(logPromptModalSkipped.Reason.AlreadyShown, entryPoint, v17)
+				logPromptModalSkipped.logAll(logPromptModalSkipped.Reason.AlreadyShown, entryPoint, v19)
 			end
 		elseif v14 then
 			if FFlagPromptsModalSkipTelemetry then
-				logPromptModalSkipped.logAll(logPromptModalSkipped.Reason.LegacyMetadata, entryPoint, v17)
+				logPromptModalSkipped.logAll(logPromptModalSkipped.Reason.LegacyMetadata, entryPoint, v19)
 			end
 		elseif
-			v18 == nil
-			or v18.config == nil
-			or v18.identifier == nil
-			or v18.robloxComponentType == nil
-			or v18.title == nil
+			v20 == nil
+			or v20.config == nil
+			or v20.identifier == nil
+			or v20.robloxComponentType == nil
+			or v20.title == nil
 		then
-			if FFlagPromptsModalSkipTelemetry and v18 ~= nil then
-				logPromptModalSkipped.log(logPromptModalSkipped.Reason.IncompleteEntry, entryPoint, v18)
+			if FFlagPromptsModalSkipTelemetry and v20 ~= nil then
+				logPromptModalSkipped.log(logPromptModalSkipped.Reason.IncompleteEntry, entryPoint, v20)
 			end
 		else
 			v10.setHasShown(entryPoint, true)
 
 			if FFlagPromptsModalSkipTelemetry then
-				logPromptModalSkipped.markShown(entryPoint, v18)
+				logPromptModalSkipped.markShown(entryPoint, v20)
 			end
 
 			local sduiPromptModal = centralOverlayType.SduiPromptModal
-			local v21 = {
+			local v23 = {
 				configKey = v12.configKey,
 				appPage = v12.appPage,
-				modalId = v18.identifier,
+				modalId = v20.identifier,
 				modalType = 0
 			}
 
-			local v22 = if fFlagPromptsImpressionUsesTitle then v18.title else v18.robloxComponentType
-			v21.modalType = v22
-			v8(setCentralOverlay(sduiPromptModal, v21))
+			local v24 = if fFlagPromptsImpressionUsesTitle then v20.title else v20.robloxComponentType
+			v23.modalType = v24
+			v8(setCentralOverlay(sduiPromptModal, v23))
 
 			if fFlagSduiDismissPromptAction then
-				ref2.current = v18.title
-				ref3.current = v18.identifier
+				ref2.current = v20.title
+				ref3.current = v20.identifier
 			end
 		end
 	end
 
-	React.useEffect(fn, {
+	React.useEffect(fn2, {
 		v13,
 		v14,
 		v8,
 		v10,
-		v18,
+		v20,
 		v12,
 		entryPoint,
-		if FFlagPromptsModalSkipTelemetry then v17 else nil
+		if FFlagPromptsModalSkipTelemetry then v19 else nil
 	})
 
 	if fFlagSduiDismissPromptAction then
@@ -446,8 +405,8 @@ local function PromptsHandler(props)
 				return
 			end
 
-			for k, v21 in v17 do
-				if v21.title == current then
+			for k, v23 in v19 do
+				if v23.title == current then
 					return
 				end
 			end
@@ -465,7 +424,7 @@ local function PromptsHandler(props)
 			then
 				v8(setCentralOverlay())
 			end
-		end, { v17, v8, v9 })
+		end, { v19, v8, v9 })
 	end
 
 	if FFlagPlusUpsellSheetHomePrompt then
@@ -476,82 +435,82 @@ local function PromptsHandler(props)
 		})
 	end
 
-	local v21 = promptStyle == PromptStyle.SurfaceBanner
-	local v22 = usePromptEntries(v12.configKey, PromptStyle.SurfaceBanner)
-	local v23 = if v21 then v22[1] else nil
-	local identifier = if v23 then v23.identifier or nil else nil
-	local v24
+	local v23 = promptStyle == PromptStyle.SurfaceBanner
+	local v24 = usePromptEntries(v12.configKey, PromptStyle.SurfaceBanner)
+	local v25 = if v23 then v24[1] else nil
+	local identifier = if v25 then v25.identifier or nil else nil
+	local v26
 
-	if v23 then
-		v24 = if fFlagPromptsImpressionUsesTitle then v23.title else v23.robloxComponentType
+	if v25 then
+		v26 = if fFlagPromptsImpressionUsesTitle then v25.title else v25.robloxComponentType
 	else
-		v24 = nil
+		v26 = nil
 	end
 
-	local v25 = promptStyle == PromptStyle.InlineBanner
-	local v26 = usePromptEntries(v12.configKey, PromptStyle.InlineBanner)
-	local v27 = if v25 then v26[1] else nil
-	local identifier2 = if v27 then v27.identifier or nil else nil
-	local v28
+	local v27 = promptStyle == PromptStyle.InlineBanner
+	local v28 = usePromptEntries(v12.configKey, PromptStyle.InlineBanner)
+	local v29 = if v27 then v28[1] else nil
+	local identifier2 = if v29 then v29.identifier or nil else nil
+	local v30
 
-	if v27 then
-		v28 = if fFlagPromptsImpressionUsesTitle then v27.title else v27.robloxComponentType
+	if v29 then
+		v30 = if fFlagPromptsImpressionUsesTitle then v29.title else v29.robloxComponentType
 	else
-		v28 = nil
+		v30 = nil
 	end
 
 	React.useEffect(function()
-		if identifier and v24 then
-			reportPromptImpression(v24, identifier):catch(function()
+		if identifier and v26 then
+			reportPromptImpression(v26, identifier):catch(function()
 				Logger:warning("Failed to report prompt impression")
 			end)
-			sendModalImpressionEvent(identifier, v24)
+			sendModalImpressionEvent(identifier, v26)
 		end
-	end, { identifier, v24 })
+	end, { identifier, v26 })
 
 	React.useEffect(function()
-		if identifier2 and v28 then
-			reportPromptImpression(v28, identifier2):catch(function()
+		if identifier2 and v30 then
+			reportPromptImpression(v30, identifier2):catch(function()
 				Logger:warning("Failed to report prompt impression")
 			end)
-			sendModalImpressionEvent(identifier2, v28)
+			sendModalImpressionEvent(identifier2, v30)
 		end
-	end, { identifier2, v28 })
+	end, { identifier2, v30 })
 
-	local v29 = false
+	local v31 = false
 
 	if fFlagPromptsHandlerCoachmarkEnabled then
-		local v30 = usePromptEntries(v12.configKey, PromptStyle.Coachmark)
+		local v32 = usePromptEntries(v12.configKey, PromptStyle.Coachmark)
 
-		for k, v32 in v30 do
-			if v32.config and v32.identifier and v32.title then
-				v29 = true
+		for k, v34 in v32 do
+			if v34.config and v34.identifier and v34.title then
+				v31 = true
 				break
 			end
 		end
 	end
 
-	local v30 = fFlagSduiSurfaceBannerScrollAwaySticky
+	local v32 = fFlagSduiSurfaceBannerScrollAwaySticky
 		and fFlagAppIaScrollAway
 		and AppNavBar.getScrollAwayEnabled()
-	local v31 = v23 ~= nil or fFlagSduiSurfaceBannerAlwaysMounted
-	local v32 = nil
+	local v33 = v25 ~= nil or fFlagSduiSurfaceBannerAlwaysMounted
+	local v34 = nil
 
-	if v21 then
-		if fFlagSduiSystemBannerComponent and v31 and v30 then
+	if v23 then
+		if fFlagSduiSystemBannerComponent and v33 and v32 then
 			local createElement = React.createElement
-			local v35 = if v23 then v23.identifier else nil
-			v32 = createElement(module23, {
-				identifier = v35,
+			local v37 = if v25 then v25.identifier else nil
+			v34 = createElement(module23, {
+				identifier = v37,
 				configKey = v12.configKey,
 				appPage = v12.appPage,
 				surfaceBannerContent = props.surfaceBannerContent
 			})
-		elseif fFlagSduiSystemBannerComponent and v31 then
+		elseif fFlagSduiSystemBannerComponent and v33 then
 			local createElement = React.createElement
-			local v34 = { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1 }
+			local v36 = { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1 }
 
-			local v35 = {
+			local v37 = {
 				Layout = React.createElement("UIListLayout", {
 					FillDirection = Enum.FillDirection.Vertical,
 					SortOrder = Enum.SortOrder.LayoutOrder
@@ -559,34 +518,34 @@ local function PromptsHandler(props)
 				SurfaceBanner = 0,
 				ContentContainer = 0
 			}
-			local v36
+			local v38
 
-			if v23 then
+			if v25 then
 				local createElement2 = React.createElement
-				local v38 = {
+				local v40 = {
 					configKey = v12.configKey,
-					identifier = v23.identifier,
+					identifier = v25.identifier,
 					appPage = v12.appPage,
 					additionalAnalyticsData = 0,
 					shouldDisplayLoading = false,
 					shouldDisplayError = false,
 					LayoutOrder = 1
 				}
-				local v39
+				local v41
 
 				if FFlagPromptsActionEventLogging then
-					v39 = { promptInstanceId = 0 }
-					local v40 = if v23.identifier then v23.identifier else nil
-					v39.promptInstanceId = v40
+					v41 = { promptInstanceId = 0 }
+					local v42 = if v25.identifier then v25.identifier else nil
+					v41.promptInstanceId = v42
 				end
 
-				v38.additionalAnalyticsData = v39
-				v36 = createElement2(sduiFeatureEntryPoint, v38)
+				v40.additionalAnalyticsData = v41
+				v38 = createElement2(sduiFeatureEntryPoint, v40)
 			end
 
-			v35.SurfaceBanner = v36
+			v37.SurfaceBanner = v38
 
-			v35.ContentContainer = React.createElement(
+			v37.ContentContainer = React.createElement(
 				"Frame",
 				{
 					LayoutOrder = 2,
@@ -600,64 +559,64 @@ local function PromptsHandler(props)
 					Content = props.surfaceBannerContent
 				}
 			)
-			v32 = createElement("Frame", v34, v35)
+			v34 = createElement("Frame", v36, v37)
 		else
-			v32 = props.surfaceBannerContent
+			v34 = props.surfaceBannerContent
 		end
-	elseif v25 then
-		if v27 then
+	elseif v27 then
+		if v29 then
 			local createElement = React.createElement
-			local v34 = {
+			local v36 = {
 				configKey = v12.configKey,
-				identifier = v27.identifier,
+				identifier = v29.identifier,
 				appPage = v12.appPage,
 				additionalAnalyticsData = 0,
 				shouldDisplayLoading = false,
 				shouldDisplayError = false
 			}
-			local v35
+			local v37
 
 			if FFlagPromptsActionEventLogging then
-				v35 = { promptInstanceId = 0 }
-				local v36 = if v27.identifier then v27.identifier else nil
-				v35.promptInstanceId = v36
+				v37 = { promptInstanceId = 0 }
+				local v38 = if v29.identifier then v29.identifier else nil
+				v37.promptInstanceId = v38
 			end
 
-			v34.additionalAnalyticsData = v35
-			v32 = createElement(sduiFeatureEntryPoint, v34)
+			v36.additionalAnalyticsData = v37
+			v34 = createElement(sduiFeatureEntryPoint, v36)
 		else
-			v32 = props.inlineBannerFallback
+			v34 = props.inlineBannerFallback
 		end
 	end
 
-	if (fFlagHomepagePromptsPaddingFix or v7) and v25 then
-		local v33 = v22[1] ~= nil
+	if (fFlagHomepagePromptsPaddingFix or v7) and v27 then
+		local v35 = v24[1] ~= nil
 
-		if v32 ~= nil then
-			local v34 = v33 and props.topPadding ~= nil
-			local v35 = props.bottomPadding ~= nil
+		if v34 ~= nil then
+			local v36 = v35 and props.topPadding ~= nil
+			local v37 = props.bottomPadding ~= nil
 			local createElement = React.createElement
-			local v37 = {
+			local v39 = {
 				Size = UDim2.new(1, 0, 0, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				padding = 0
 			}
 
-			local v39 = if v34 then UDim.new(0, props.topPadding) else nil
-			local v40 = if v35 then UDim.new(0, props.bottomPadding) else nil
-			v37.padding = { top = v39, bottom = v40 }
-			v32 = createElement(view, v37, { InlineBanner = v32 })
-		elseif v33 and props.topPadding then
-			v32 = React.createElement("Frame", {
+			local v41 = if v36 then UDim.new(0, props.topPadding) else nil
+			local v42 = if v37 then UDim.new(0, props.bottomPadding) else nil
+			v39.padding = { top = v41, bottom = v42 }
+			v34 = createElement(view, v39, { InlineBanner = v34 })
+		elseif v35 and props.topPadding then
+			v34 = React.createElement("Frame", {
 				Size = UDim2.new(1, 0, 0, props.topPadding),
 				BackgroundTransparency = 1
 			})
 		end
 	end
 
-	if fFlagPromptsHandlerCoachmarkEnabled and v29 then
+	if fFlagPromptsHandlerCoachmarkEnabled and v31 then
 		return React.createElement(React.Fragment, nil, {
-			Slot = v32,
+			Slot = v34,
 			Coachmarks = React.createElement(CoachmarkRenderer, {
 				surfaceConfig = v12,
 				hasShownKey = entryPoint
@@ -665,7 +624,7 @@ local function PromptsHandler(props)
 		})
 	end
 
-	return v32
+	return v34
 end
 
 local memo = React.memo(PromptsHandler)

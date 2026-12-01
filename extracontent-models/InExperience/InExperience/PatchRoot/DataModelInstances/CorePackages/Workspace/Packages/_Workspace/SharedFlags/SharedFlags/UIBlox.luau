@@ -16,5 +16,6 @@ return {
 	FFlagUIBloxAddNavigationTabTooltipAndTruncation = game:DefineFastFlag(
 		"UIBloxAddNavigationTabTooltipAndTruncation",
 		false
-	)
+	),
+	FFlagUIBloxShareDerivedStyleTokens = game:DefineFastFlag("UIBloxShareDerivedStyleTokens", false)
 }

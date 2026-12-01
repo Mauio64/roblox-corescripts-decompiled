@@ -5,7 +5,6 @@ local React = require(parent.React)
 local RobloxAppHooks = require(parent.RobloxAppHooks)
 require(ProfilePlatform.Common.Types)
 local Foundation = require(parent.Foundation)
-local ApolloProfileInsights = require(parent.ApolloProfileInsights)
 
 local Enums = require(ProfilePlatform.Common.Enums)
 local useProfileAnalyticsContext = require(ProfilePlatform.Contexts.useProfileAnalyticsContext)
@@ -15,13 +14,8 @@ local ChipGroup = require(ProfilePlatform.Components.ChipGroup)
 local chipGroup = ChipGroup.ChipGroup
 
 local useLocalUserId = RobloxAppHooks.useLocalUserId
-local useProfileInsightsByUserIds = ApolloProfileInsights.Hooks.useProfileInsightsByUserIds
-local getProfileInsightsByUserIdFromData = ApolloProfileInsights.Selectors.getProfileInsightsByUserIdFromData
 local ProfileInsights = require(parent.ProfileInsights)
 local useSignalProfileInsightsByUserId = ProfileInsights.useSignalProfileInsightsByUserId
-
-local SharedFlags = require(parent.SharedFlags)
-local GetFFlagEnableProfileInsightsApolloMigration = SharedFlags.GetFFlagEnableProfileInsightsApolloMigration
 
 local parent2 = script.Parent
 local useSocialCountsData = require(parent2.hooks.useSocialCountsData)
@@ -31,12 +25,13 @@ local useDynamicSizeMargin = require(ProfilePlatform.Hooks.useDynamicSizeMargin)
 
 local ChipSize = Foundation.Enums.ChipSize
 
-local SharedFlags2 = require(parent.SharedFlags)
-local FFlagAddIEMProfilePage = SharedFlags2.FFlagAddIEMProfilePage
-local FFlagEnableSocialTabsPage = SharedFlags2.FFlagEnableSocialTabsPage
-local FFlagProfilePlatformEnableSchoolChip = SharedFlags2.FFlagProfilePlatformEnableSchoolChip
+local SharedFlags = require(parent.SharedFlags)
+local FFlagAddIEMProfilePage = SharedFlags.FFlagAddIEMProfilePage
+local FFlagEnableSocialTabsPage = SharedFlags.FFlagEnableSocialTabsPage
+local FFlagProfilePlatformEnableSchoolChip = SharedFlags.FFlagProfilePlatformEnableSchoolChip
 local FFlagProfilePlatformGracefulVisibility = require(ProfilePlatform.Flags.FFlagProfilePlatformGracefulVisibility)
 local FFlagSocialTabsPageIxpEnabled = require(ProfilePlatform.Flags.FFlagSocialTabsPageIxpEnabled)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 
 local function SocialCountsChipRowContainer(props)
 	local v = useProfileWrapperContext()
@@ -56,22 +51,10 @@ local function SocialCountsChipRowContainer(props)
 
 	local v7 = profileId == tostring(v4)
 
-	local v8 = nil
-
-	if GetFFlagEnableProfileInsightsApolloMigration() then
-		v8 = useSignalProfileInsightsByUserId({
-			userId = profileId,
-			rankingStrategy = "tc_info_boost"
-		})
-	else
-		local v9 = useProfileInsightsByUserIds({
-			userIds = { profileId }
-		})
-
-		if v9 and v9.data and not v9.loading then
-			v8 = getProfileInsightsByUserIdFromData(v9.data, profileId)
-		end
-	end
+	local v8 = useSignalProfileInsightsByUserId({
+		userId = profileId,
+		rankingStrategy = "tc_info_boost"
+	})
 
 	local v9 = not (v8 and v8.mutualFriends) and {} or v8.mutualFriends
 
@@ -132,7 +115,8 @@ local function SocialCountsChipRowContainer(props)
 				onActivated = 0,
 				isDisabled = 0,
 				size = 0,
-				leading = 0
+				leading = 0,
+				testId = 0
 			}
 			local onActivated
 
@@ -145,6 +129,13 @@ local function SocialCountsChipRowContainer(props)
 			v16.isDisabled = v14.isDisabled
 			v16.size = ChipSize.Medium
 			v16.leading = v14.leading
+			local testId
+
+			if FFlagLuaAppAddTestIdsForArrow then
+				testId = `--profile-social-count-{v14.fieldName}`
+			end
+
+			v16.testId = testId
 			table.insert(result, v16)
 		end
 

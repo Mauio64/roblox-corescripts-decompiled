@@ -7,6 +7,7 @@ local text = Foundation.Text
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/DataHydration/CreatorAnalytics")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Analytics/AnalyticsWindow")
+local FFlagBuildAnalyticsFunnelTrackingCTA = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildAnalyticsFunnelTrackingCTA")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Analytics/Goals/GoalTypes")
 local GoalLockedContent = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Analytics/Goals/GoalLockedContent")
 local GoalMetricRow = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Analytics/Goals/GoalMetricRow")
@@ -32,7 +33,11 @@ local function GoalCard(props)
 			v6 = props.latestByMetric[metricSummary.source.query.metric]
 		end
 
-		children[metricSummary.id] = React.createElement(GoalMetricRow, {
+		local id = metricSummary.id
+		local createElement = React.createElement
+		local v9 = if FFlagBuildAnalyticsFunnelTrackingCTA then props.onOpenChat else nil
+		children[id] = createElement(GoalMetricRow, {
+			onOpenChat = v9,
 			title = v5[metricSummary.id],
 			universeId = props.universeId,
 			summary = metricSummary,

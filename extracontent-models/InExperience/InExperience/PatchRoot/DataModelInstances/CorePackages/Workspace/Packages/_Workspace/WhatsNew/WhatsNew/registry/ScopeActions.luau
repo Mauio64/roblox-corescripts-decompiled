@@ -1,6 +1,7 @@
 local WhatsNew = script:FindFirstAncestor("WhatsNew")
 local parent = WhatsNew.Parent
 
+local FFlagWhatsNewCompleteOnOpenAction = require(WhatsNew.Flags.FFlagWhatsNewCompleteOnOpenAction)
 local Signals = require(parent.Signals)
 require(WhatsNew.Types)
 
@@ -112,7 +113,7 @@ function ScopeActions.createScopeActions(items)
 	return scopeActions
 end
 
-function ScopeActions.collectRegistryActionKeys(p)
+function ScopeActions.collectRegistryActionKeys(data)
 	local set = {}
 	local registryActionKeys = {}
 
@@ -125,7 +126,7 @@ function ScopeActions.collectRegistryActionKeys(p)
 		table.insert(registryActionKeys, openActionKey)
 	end
 
-	for _, scopeTour in p.scopeTours do
+	for _, scopeTour in data.scopeTours do
 		addKey(scopeTour.openActionKey) -- inferred equivalent call
 		local closeActionKey = scopeTour.closeActionKey
 
@@ -135,6 +136,30 @@ function ScopeActions.collectRegistryActionKeys(p)
 
 		set[closeActionKey] = true
 		table.insert(registryActionKeys, closeActionKey)
+	end
+
+	if FFlagWhatsNewCompleteOnOpenAction then
+		for _, v in data.whatsNew do
+			local completeOnOpenActionKey = v.completeOnOpenActionKey
+
+			if completeOnOpenActionKey == nil or completeOnOpenActionKey == "" or set[completeOnOpenActionKey] then
+				continue
+			end
+
+			set[completeOnOpenActionKey] = true
+			table.insert(registryActionKeys, completeOnOpenActionKey)
+		end
+
+		for _, v in data.onboarding do
+			local completeOnOpenActionKey = v.completeOnOpenActionKey
+
+			if completeOnOpenActionKey == nil or completeOnOpenActionKey == "" or set[completeOnOpenActionKey] then
+				continue
+			end
+
+			set[completeOnOpenActionKey] = true
+			table.insert(registryActionKeys, completeOnOpenActionKey)
+		end
 	end
 
 	table.sort(registryActionKeys)

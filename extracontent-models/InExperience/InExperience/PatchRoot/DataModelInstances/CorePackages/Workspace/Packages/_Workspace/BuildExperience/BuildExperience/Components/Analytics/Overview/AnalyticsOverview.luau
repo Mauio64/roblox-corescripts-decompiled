@@ -9,6 +9,7 @@ require(BuildExperience.Analytics.AnalyticsPageEvents)
 local AnalyticsWindow = require(BuildExperience.Analytics.AnalyticsWindow)
 local FFlagBuildCheckGamePermissions = require(BuildExperience.Flags.FFlagBuildCheckGamePermissions)
 local FFlagBuildExperienceEventContextTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceEventContextTelemetry)
+local FFlagBuildAnalyticsFunnelTrackingCTA = require(BuildExperience.Flags.FFlagBuildAnalyticsFunnelTrackingCTA)
 local AnalyticsOverviewView = require(script.Parent.AnalyticsOverviewView)
 local useAnalyticsOverviewViewModel = require(script.Parent.useAnalyticsOverviewViewModel)
 local useGamePermissions = require(BuildExperience.useGamePermissions)
@@ -39,7 +40,8 @@ local function AnalyticsOverview(props)
 		onOpenChat = nil
 	end
 
-	local element = React.createElement(AnalyticsOverviewView, {
+	local createElement = React.createElement
+	local v3 = {
 		overviewTitle = v.overviewTitle,
 		keyStatsTitle = v.keyStatsTitle,
 		instantStats = v.instantStats,
@@ -52,9 +54,19 @@ local function AnalyticsOverview(props)
 		sheet = v.sheet,
 		onSheetClose = onSheetClose,
 		onOpenChat = onOpenChat,
-		layoutOrder = props.layoutOrder,
-		testId = props.testId
-	})
+		onOpenFunnelChat = 0,
+		layoutOrder = 0,
+		testId = 0
+	}
+
+	if not FFlagBuildAnalyticsFunnelTrackingCTA then
+		onOpenChat = nil
+	end
+
+	v3.onOpenFunnelChat = onOpenChat
+	v3.layoutOrder = props.layoutOrder
+	v3.testId = props.testId
+	local element = createElement(AnalyticsOverviewView, v3)
 
 	if v2 == nil then
 		return element

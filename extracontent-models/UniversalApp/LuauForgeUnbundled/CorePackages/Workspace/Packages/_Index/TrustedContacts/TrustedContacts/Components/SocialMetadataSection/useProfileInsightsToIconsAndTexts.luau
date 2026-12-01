@@ -1,4 +1,4 @@
-local friendRequestOriginSource = require("@game/CorePackages/Workspace/Packages/_Workspace/TrustedContacts/ApolloProfileInsights").Enums.FriendRequestOriginSource
+local friendRequestOriginSource = require("@game/CorePackages/Workspace/Packages/_Workspace/TrustedContacts/ProfileInsights").Enums.FriendRequestOriginSource
 
 local LocalizationService = game:GetService("LocalizationService")
 

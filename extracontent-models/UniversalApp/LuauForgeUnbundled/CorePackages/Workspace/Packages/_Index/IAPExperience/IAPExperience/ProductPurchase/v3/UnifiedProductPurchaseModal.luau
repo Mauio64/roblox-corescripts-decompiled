@@ -37,6 +37,7 @@ local fFlagEnableUnifiedPurchaseFlowForDevSubs = require("@game/CorePackages/Wor
 
 local fFlagUnifiedPurchaseFlowMarketplaceUIImprovements = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/SharedFlags").FFlagUnifiedPurchaseFlowMarketplaceUIImprovements
 local fFlagOffersOnlyAffordableLock = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/SharedFlags").FFlagOffersOnlyAffordableLock
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
 local fFlagLuaAppsEnablePromptVIPServerPurchase = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/SharedFlags").FFlagLuaAppsEnablePromptVIPServerPurchase
 
@@ -271,11 +272,14 @@ local function UnifiedProductPurchaseModal(props)
 	local v30 = {
 		titleText = state2,
 		robuxBalanceAmount = props.robuxBalanceAmount,
-		hideUserRobuxBalance = 0
+		hideUserRobuxBalance = 0,
+		titleTestId = 0
 	}
 
 	local v31 = if fFlagUnifiedPurchaseFlowMarketplaceUIImprovements then props.hideUserRobuxBalance else nil
 	v30.hideUserRobuxBalance = v31
+
+	v30.titleTestId = fFlagLuaAppAddTestIdsForArrow and "--iap-product-purchase--title" or nil
 	local children = {
 		Header = createElement3(header, { hasCloseAffordance = v27 }, {
 			ModalHeader = createElement4(UnifiedPurchaseModalHeader, v30)

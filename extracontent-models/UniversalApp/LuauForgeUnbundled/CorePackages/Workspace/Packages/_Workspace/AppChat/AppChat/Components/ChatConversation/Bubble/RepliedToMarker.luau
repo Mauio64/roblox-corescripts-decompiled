@@ -5,7 +5,7 @@ local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/App
 
 local v5 = { isIncoming = false }
 
-function LUAUFORGE_MODULE_GLOBALS_hwd_RepliedToMarker(p2)
+function LUAUFORGE_MODULE_GLOBALS_hFW_RepliedToMarker(p2)
 	local union = Cryo.Dictionary.union(v5, p2)
 
 	local createElement = React.createElement
@@ -26,4 +26,4 @@ function LUAUFORGE_MODULE_GLOBALS_hwd_RepliedToMarker(p2)
 	})
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_hwd_RepliedToMarker)
+return React.memo(LUAUFORGE_MODULE_GLOBALS_hFW_RepliedToMarker)

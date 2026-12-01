@@ -12,6 +12,7 @@ local fFlagEnableBlackbirdCheck = require("@game/CorePackages/Workspace/Packages
 local fFlagUserListCtaIntegrationEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/UserList/SharedFlags").FFlagUserListCtaIntegrationEnabled
 local fFlagUserListSurfaceExtensions = require("@game/CorePackages/Workspace/Packages/_Workspace/UserList/SharedFlags").FFlagUserListSurfaceExtensions
 local fFlagUserListInviteCta = require("@game/CorePackages/Workspace/Packages/_Workspace/UserList/SharedFlags").FFlagUserListInviteCta
+local fFlagProfilePlatformSeededPymk = require("@game/CorePackages/Workspace/Packages/_Workspace/UserList/SharedFlags").FFlagProfilePlatformSeededPymk
 
 local view = Foundation.View
 local button = Foundation.Button
@@ -94,7 +95,8 @@ local function BaseRow(props)
 		isContextualInfoLoading = 0,
 		avatarSize = 0,
 		trustedConnectionIndicatorEnabled = 0,
-		isRobloxSubscriber = 0
+		isRobloxSubscriber = 0,
+		customTextTruncation = 0
 	}
 	local v22 = if not v7 then props.onActivated else nil
 	v21.onActivated = v22
@@ -110,6 +112,8 @@ local function BaseRow(props)
 	v21.trustedConnectionIndicatorEnabled = props.trustedConnectionIndicatorEnabled
 	local v25 = if fFlagEnableBlackbirdCheck then props.isRobloxSubscriber else nil
 	v21.isRobloxSubscriber = v25
+	local v26 = if fFlagProfilePlatformSeededPymk then props.textTruncation else nil
+	v21.customTextTruncation = v26
 	local children = {
 		UserTileContainer = createElement2(view, v17, {
 			UserTile = createElement3(userTile, v21)
@@ -118,7 +122,7 @@ local function BaseRow(props)
 	}
 
 	local createElement4 = React.createElement
-	local v27 = {
+	local v28 = {
 		tag = {
 			["gap-xsmall"] = true,
 			["row align-y-center auto-xy"] = props.layoutMode == Enums.RowLayoutMode.Wide,
@@ -128,10 +132,10 @@ local function BaseRow(props)
 		selectionGroup = 0
 	}
 
-	local v28 = if v7 and props.layoutMode == Enums.RowLayoutMode.Wide then v5 else nil
-	v27.selectionGroup = v28
+	local v29 = if v7 and props.layoutMode == Enums.RowLayoutMode.Wide then v5 else nil
+	v28.selectionGroup = v29
 
-	local v30 = if props.shouldShowNewIndicator then React.createElement(
+	local v31 = if props.shouldShowNewIndicator then React.createElement(
 		view,
 		{ LayoutOrder = 1, tag = "auto-xy padding-right-small" },
 		{
@@ -140,18 +144,18 @@ local function BaseRow(props)
 			})
 		}
 	) else nil
-	local v31
+	local v32
 
 	if props.primaryCta and props.primaryCta.onActivated then
 		if props.layoutMode == Enums.RowLayoutMode.Wide then
 			local createElement5 = React.createElement
 
-			local v35 = if props.primaryCta.minWidth then Vector2.new(props.primaryCta.minWidth, 0) else nil
+			local v36 = if props.primaryCta.minWidth then Vector2.new(props.primaryCta.minWidth, 0) else nil
 
-			local v36 = if props.primaryCta.maxWidth then Vector2.new(props.primaryCta.maxWidth, 1e999) else nil
+			local v37 = if props.primaryCta.maxWidth then Vector2.new(props.primaryCta.maxWidth, 1e999) else nil
 
 			local createElement6 = React.createElement
-			local v39 = {
+			local v40 = {
 				text = v13[props.primaryCta.type],
 				size = inputSize.Small,
 				variant = 0,
@@ -161,21 +165,21 @@ local function BaseRow(props)
 				fillBehavior = 0
 			}
 
-			local v40 = if fFlagFriendsPageViewBtnEnabled or fFlagUserListCtaIntegrationEnabled then props.primaryCta.variant or buttonVariant.SoftEmphasis else buttonVariant.SoftEmphasis
-			v39.variant = v40
+			local v41 = if fFlagFriendsPageViewBtnEnabled or fFlagUserListCtaIntegrationEnabled then props.primaryCta.variant or buttonVariant.SoftEmphasis else buttonVariant.SoftEmphasis
+			v40.variant = v41
 
-			v39.onActivated = props.primaryCta.onActivated
-			v39.isDisabled = props.primaryCta.isDisabled
-			v39.isLoading = props.primaryCta.isLoading
-			v39.fillBehavior = fillBehavior.Fill
-			v31 = createElement5(view, {
+			v40.onActivated = props.primaryCta.onActivated
+			v40.isDisabled = props.primaryCta.isDisabled
+			v40.isLoading = props.primaryCta.isLoading
+			v40.fillBehavior = fillBehavior.Fill
+			v32 = createElement5(view, {
 				LayoutOrder = 2,
 				tag = "auto-xy",
-				sizeConstraint = { MinSize = v35, MaxSize = v36 }
-			}, { Button = createElement6(button, v39) })
+				sizeConstraint = { MinSize = v36, MaxSize = v37 }
+			}, { Button = createElement6(button, v40) })
 		else
 			local createElement5 = React.createElement
-			local v33 = {
+			local v34 = {
 				text = v13[props.primaryCta.type],
 				size = inputSize.Small,
 				variant = 0,
@@ -186,30 +190,30 @@ local function BaseRow(props)
 				width = 0
 			}
 
-			local v34 = if fFlagFriendsPageViewBtnEnabled or fFlagUserListCtaIntegrationEnabled then props.primaryCta.variant or buttonVariant.SoftEmphasis else buttonVariant.SoftEmphasis
-			v33.variant = v34
+			local v35 = if fFlagFriendsPageViewBtnEnabled or fFlagUserListCtaIntegrationEnabled then props.primaryCta.variant or buttonVariant.SoftEmphasis else buttonVariant.SoftEmphasis
+			v34.variant = v35
 
-			v33.onActivated = props.primaryCta.onActivated
-			v33.isDisabled = props.primaryCta.isDisabled
-			v33.isLoading = props.primaryCta.isLoading
+			v34.onActivated = props.primaryCta.onActivated
+			v34.isDisabled = props.primaryCta.isDisabled
+			v34.isLoading = props.primaryCta.isLoading
 
-			local v35 = if props.layoutMode == Enums.RowLayoutMode.Compact then UDim.new(1, 0) else nil
-			v33.width = v35
-			v31 = createElement5(button, v33)
+			local v36 = if props.layoutMode == Enums.RowLayoutMode.Compact then UDim.new(1, 0) else nil
+			v34.width = v36
+			v32 = createElement5(button, v34)
 		end
 	elseif
 		fFlagUserListCtaIntegrationEnabled
 		and props.ctaLoading
 		and props.layoutMode == Enums.RowLayoutMode.Wide
 	then
-		v31 = React.createElement(skeleton, {
+		v32 = React.createElement(skeleton, {
 			LayoutOrder = 2,
 			Size = UDim2.fromOffset(props.ctaLoading.minWidth or 0, v6.Size.Size_800),
 			radius = radius.Medium
 		})
 	end
 
-	local v32 = if props.layoutMode == Enums.RowLayoutMode.Wide and props.secondaryCta and props.secondaryCta.icon and props.secondaryCta.onActivated then React.createElement(iconButton, {
+	local v33 = if props.layoutMode == Enums.RowLayoutMode.Wide and props.secondaryCta and props.secondaryCta.icon and props.secondaryCta.onActivated then React.createElement(iconButton, {
 		icon = props.secondaryCta.icon,
 		size = iconSize.Small,
 		variant = buttonVariant.Utility,
@@ -219,16 +223,16 @@ local function BaseRow(props)
 		LayoutOrder = 3
 	}) else nil
 
-	local v33 = if props.layoutMode == Enums.RowLayoutMode.Wide and props.trailingContent then React.createElement(
+	local v34 = if props.layoutMode == Enums.RowLayoutMode.Wide and props.trailingContent then React.createElement(
 		view,
 		{ tag = "auto-xy", LayoutOrder = 4 },
 		{ Content = props.trailingContent }
 	) else nil
-	children.TrailingSection = createElement4(view, v27, {
-		StatusIndicatorContainer = v30,
-		PrimaryActionCta = v31,
-		SecondaryActionCta = v32,
-		TrailingContentWrapper = v33
+	children.TrailingSection = createElement4(view, v28, {
+		StatusIndicatorContainer = v31,
+		PrimaryActionCta = v32,
+		SecondaryActionCta = v33,
+		TrailingContentWrapper = v34
 	})
 	return createElement(view, v15, children)
 end

@@ -422,7 +422,6 @@ local function UserProfileHeader(props)
 			username = props.username,
 			isPremium = props.isPremium,
 			isVerified = props.isVerified,
-			isRobloxAdmin = props.isRobloxAdmin,
 			isEdited = props.isEdited,
 			openEditName = props.openEditName,
 			platformName = 0

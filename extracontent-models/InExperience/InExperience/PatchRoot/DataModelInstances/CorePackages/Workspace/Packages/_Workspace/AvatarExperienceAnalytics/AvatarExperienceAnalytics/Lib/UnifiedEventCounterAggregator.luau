@@ -6,8 +6,7 @@ local MarketplaceUnifiedAction = UnifiedEventLogEnums.MarketplaceUnifiedAction
 local v = UnifiedEventLogEnums.MarketplaceUnifiedActionNumbers
 local sendAXCounterV2 = require(script.Parent.Parent.sendAXCounterV2)
 
-local AvatarExperienceNavigation = require(parent.AvatarExperienceNavigation)
-local UnifiedLoggingSurface = AvatarExperienceNavigation.Enums.UnifiedLoggingSurface
+local UnifiedEventEnums = require(parent.UnifiedEventEnums)
 
 local AppCommonLib = require(parent.AppCommonLib)
 local isRunningInStudio = AppCommonLib.isRunningInStudio
@@ -71,7 +70,7 @@ end
 
 local v5 = invertEnum(v)
 
-local v6 = invertEnum(UnifiedLoggingSurface)
+local v6 = invertEnum(UnifiedEventEnums.MarketplaceUnifiedSurfaceNumbers)
 
 local function toDimensionString(p: string?) -- 2 equivalent calls inferred from this helper
 	if p == nil or p == "" then
@@ -120,12 +119,13 @@ end
 
 local function describe(data)
 	return string.format(
-		"action=%s surface=%s page=%s element=%s filterPass=%s",
+		"action=%s surface=%s page=%s element=%s filterPass=%s conforms=%s",
 		data.action,
 		data.surface,
 		data.navigationPage,
 		data.elementName or "-",
-		data.filterPass or "-"
+		data.filterPass or "-",
+		data.conforms or "-"
 	)
 end
 
@@ -135,7 +135,8 @@ local function bucketKey(data)
 		data.surface,
 		data.navigationPage,
 		data.elementName or "",
-		data.filterPass or ""
+		data.filterPass or "",
+		data.conforms or ""
 	}, "|")
 end
 
@@ -162,6 +163,10 @@ local function emit(data, p: number, phase: string?)
 
 	if data.filterPass ~= nil then
 		v7.filterPass = data.filterPass
+	end
+
+	if data.conforms ~= nil then
+		v7.conforms = data.conforms
 	end
 
 	if phase ~= nil then
@@ -259,7 +264,7 @@ local function scheduleFlush(state)
 	end)
 end
 
-function UnifiedEventCounterAggregator.record(data, flag: boolean?)
+function UnifiedEventCounterAggregator.record(data, flag: boolean?, flag2: boolean?)
 	local action = data.action
 
 	if action == nil then
@@ -278,7 +283,8 @@ function UnifiedEventCounterAggregator.record(data, flag: boolean?)
 		surface = toEnumName(data.surface, v6), -- inferred equivalent call
 		navigationPage = toDimensionString(data.navigationPage), -- inferred equivalent call
 		elementName = 0,
-		filterPass = 0
+		filterPass = 0,
+		conforms = 0
 	}
 	local elementName
 
@@ -294,6 +300,7 @@ function UnifiedEventCounterAggregator.record(data, flag: boolean?)
 	end
 
 	dimensions.filterPass = filterPass
+	dimensions.conforms = FFlagAXUnifiedEventStrictPayloads and flag2 == false and "false" or nil
 
 	if set[action] then
 		emit(dimensions, 1)

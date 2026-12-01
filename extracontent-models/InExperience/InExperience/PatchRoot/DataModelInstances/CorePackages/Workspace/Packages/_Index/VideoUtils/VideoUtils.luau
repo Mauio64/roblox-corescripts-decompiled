@@ -7,6 +7,7 @@ local VideoPlaybackDetector = require(script.VideoPlaybackDetector)
 local ViewportVideoAutoplayController = require(script.ViewportVideoAutoplayController)
 local VideoPlayer = require(script.VideoPlayer)
 local EdpVideoBlockingConfig = require(script.EdpVideoBlockingConfig)
+local ReadingOrderPosition = require(script.ReadingOrderPosition)
 
 return {
 	FeedVideoPlaybackContext = FeedVideoPlaybackContext,
@@ -26,6 +27,12 @@ return {
 	useCanDevicePlayVideoPreview = require(script.useCanDevicePlayVideoPreview),
 	useFeedVideoPlaybackContext = require(script.useFeedVideoPlaybackContext),
 	useTagAsViewportAutoplayCandidate = require(script.useTagAsViewportAutoplayCandidate),
+	ReadingOrderPosition = ReadingOrderPosition,
+	ViewportAutoplayAnchorTileTag = require(script.ViewportAutoplayAnchorTileTag),
+	getViewportAutoplayAnchorTileTag = require(script.getViewportAutoplayAnchorTileTag),
+	ViewportAutoplayGridCellTag = require(script.ViewportAutoplayGridCellTag),
+	ViewportAutoplayColSpanAttribute = require(script.ViewportAutoplayColSpanAttribute),
+	ViewportAutoplayCellHorizontalPaddingAttribute = require(script.ViewportAutoplayCellHorizontalPaddingAttribute),
 	EdpVideoBlockingConfig = EdpVideoBlockingConfig,
 	VideoBlockingHelpers = require(script.VideoBlockingHelpers),
 	["jest.config"] = script["jest.config"]

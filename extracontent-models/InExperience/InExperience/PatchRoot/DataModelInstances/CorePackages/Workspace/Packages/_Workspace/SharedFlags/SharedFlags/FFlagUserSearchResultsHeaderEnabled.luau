@@ -1,0 +1,2 @@
+return game:DefineFastFlag("UserSearchResultsHeaderEnabled", false)
+	and require(script.Parent.FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint)

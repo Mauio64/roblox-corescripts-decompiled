@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/dwZ"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/VrCommon/VrCommon"))

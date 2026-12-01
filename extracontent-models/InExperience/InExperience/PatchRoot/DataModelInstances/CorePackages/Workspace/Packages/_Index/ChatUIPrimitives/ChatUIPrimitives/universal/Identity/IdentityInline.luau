@@ -7,10 +7,12 @@ local ReactUtils = require(parent.ReactUtils)
 local createNextOrder = ReactUtils.createNextOrder
 
 require(script.Parent.Parent.Types)
+local useIdentityNameStyle = require(script.Parent.useIdentityNameStyle)
 
 local function IdentityInline(p)
 	local nextOrder = createNextOrder()
 	local v = SignalsReact.useSignalBinding(p.getIdentity)
+	local textStyle = useIdentityNameStyle(v)
 
 	return React.createElement(
 		Foundation.View,
@@ -36,6 +38,7 @@ local function IdentityInline(p)
 
 					return ""
 				end),
+				textStyle = textStyle,
 				LayoutOrder = nextOrder()
 			})
 		}

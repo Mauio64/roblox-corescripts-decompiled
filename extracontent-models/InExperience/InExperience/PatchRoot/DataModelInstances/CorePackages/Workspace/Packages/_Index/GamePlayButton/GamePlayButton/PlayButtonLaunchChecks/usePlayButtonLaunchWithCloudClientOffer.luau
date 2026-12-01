@@ -23,10 +23,12 @@ return function(universeId, p, p2, p3, pageName: string?, callback)
 
 	React.useEffect(function()
 		return function()
-			local current = ref.current
+			if not CloudClientOffer.FFlagLuaAppCloudClientOfferSurvivesUnmount then
+				local current = ref.current
 
-			if current ~= nil then
-				CloudClientOffer.GetCloudClientOfferStore(false).cancel(current)
+				if current ~= nil then
+					CloudClientOffer.GetCloudClientOfferStore(false).cancel(current)
+				end
 			end
 		end
 	end, {})
@@ -45,46 +47,49 @@ return function(universeId, p, p2, p3, pageName: string?, callback)
 			v3 = p2 ~= nil
 		end
 
-		if not v3 or p5 ~= nil and p5.hasShownUpsell == true then
-			callback(callback2, p4, p5)
-			return
-		end
+		if v3 and (p5 == nil or p5.hasShownUpsell ~= true) then
+			local v4
 
-		local v4
-
-		if fFlagLuaAppEnableVirtualEventPlaceId then
-			v4 = p
-		else
-			v4 = p2
-		end
-
-		local cloudClientOfferStore = CloudClientOffer.GetCloudClientOfferStore(false)
-		local request = cloudClientOfferStore.request(tostring(v4), function(p6)
-			ref.current = nil
-
-			if p6.kind == "Stream" then
-				callback(callback2, p4, {
-					cloudClientReservation = {
-						reservationToken = p6.offer.reservationToken,
-						offerKind = p6.offer.kind
-					}
-				})
-			elseif p6.kind == "Local" then
-				callback(callback2, p4)
+			if fFlagLuaAppEnableVirtualEventPlaceId then
+				v4 = p
+			else
+				v4 = p2
 			end
-		end, function(p6)
-			ref.current = nil
-			v2(CloudClientOffer.OpenCloudClientOfferSheet(cloudClientOfferStore, p6))
-			unlockPlayIntent(v, {
-				universeId = universeId,
-				upsellName = p6.kind,
-				playabilityStatus = p3 and p3.playabilityStatus or nil,
-				pageName = pageName
-			})
-		end)
 
-		if request ~= nil then
-			ref.current = request
+			local cloudClientOfferStore = CloudClientOffer.GetCloudClientOfferStore(false)
+			local request = cloudClientOfferStore.request(tostring(v4), function(p6)
+				ref.current = nil
+
+				if p6.kind == "Stream" then
+					callback(callback2, p4, {
+						cloudClientReservation = {
+							reservationToken = p6.offer.reservationToken,
+							offerKind = p6.offer.kind
+						}
+					})
+				elseif p6.kind == "Local" then
+					callback(callback2, p4)
+				end
+			end, function(p6)
+				ref.current = nil
+				v2(CloudClientOffer.OpenCloudClientOfferSheet(cloudClientOfferStore, p6))
+				unlockPlayIntent(v, {
+					universeId = universeId,
+					upsellName = p6.kind,
+					playabilityStatus = p3 and p3.playabilityStatus or nil,
+					pageName = pageName
+				})
+			end)
+
+			if request ~= nil then
+				ref.current = request
+			end
+		else
+			if CloudClientOffer.FFlagLuaAppCloudClientOfferSurvivesUnmount then
+				CloudClientOffer.GetCloudClientOfferStore(false).cancelPending()
+			end
+
+			callback(callback2, p4, p5)
 		end
 	end, { universeId, p, p2, p3, pageName, callback, v2, v })
 end

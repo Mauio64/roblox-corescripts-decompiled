@@ -13,6 +13,7 @@ local SeenImpressionsStore = require("@game/CorePackages/Workspace/Packages/_Wor
 
 local unifiedImpressions = SeenImpressionsStore.Category.UnifiedImpressions
 local AvatarExperienceCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceCommon")
+require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceModel")
 local useSelectorSignal = AvatarExperienceCommon.Hooks.useSelectorSignal
 local selectSearchKeyword = AvatarExperienceCommon.State.Selectors.selectSearchKeyword
 

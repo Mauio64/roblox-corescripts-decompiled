@@ -8,6 +8,7 @@ local getFixedTabHeight = require(AvatarExperienceUIKit.Utils.getFixedTabHeight)
 
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXCategoryMenuVisualFixes = AvatarExperienceFlags.FFlagAXCategoryMenuVisualFixes
+local FFlagAXCategoryTabFullRowTapArea = AvatarExperienceFlags.FFlagAXCategoryTabFullRowTapArea
 
 local Text = Foundation.Text
 local View = Foundation.View
@@ -23,21 +24,23 @@ local v = {
 
 local backgroundStyle2 = { Transparency = 1 }
 
+local v2 = { offset = 0 }
+
 local function TabGroupTabComponent(props, ref)
-	local v2 = useTokens()
+	local v3 = useTokens()
 	local textStyle
 
 	if props.isActive then
-		textStyle = props.activeTextStyle or v2.Color.Content.Emphasis
+		textStyle = props.activeTextStyle or v3.Color.Content.Emphasis
 	else
-		textStyle = props.textStyle or v2.Color.Content.Muted
+		textStyle = props.textStyle or v3.Color.Content.Muted
 	end
 
-	local fontStyle = props.fontStyle or v2.Typography.TitleLarge
-	local padding = props.padding or Vector2.new(v2.Padding.Small, v2.Padding.Medium)
+	local fontStyle = props.fontStyle or v3.Typography.TitleLarge
+	local padding = props.padding or Vector2.new(v3.Padding.Small, v3.Padding.Medium)
 
 	local createElement = React.createElement
-	local v3 = {
+	local v4 = {
 		ref = ref,
 		onActivated = props.onActivated,
 		backgroundStyle = backgroundStyle,
@@ -45,6 +48,7 @@ local function TabGroupTabComponent(props, ref)
 		Size = 0,
 		AutomaticSize = 0,
 		layout = 0,
+		cursor = 0,
 		LayoutOrder = 0
 	}
 
@@ -52,16 +56,16 @@ local function TabGroupTabComponent(props, ref)
 		padding = Vector2.new(padding.X, 0)
 	end
 
-	v3.padding = padding
+	v4.padding = padding
 	local size
 
 	if FFlagAXCategoryMenuVisualFixes then
-		size = UDim2.fromOffset(0, getFixedTabHeight(v2))
+		size = UDim2.fromOffset(0, getFixedTabHeight(v3))
 	else
 		size = UDim2.fromScale(0, 0)
 	end
 
-	v3.Size = size
+	v4.Size = size
 	local automaticSize
 
 	if FFlagAXCategoryMenuVisualFixes then
@@ -70,16 +74,23 @@ local function TabGroupTabComponent(props, ref)
 		automaticSize = Enum.AutomaticSize.XY
 	end
 
-	v3.AutomaticSize = automaticSize
+	v4.AutomaticSize = automaticSize
 	local layout
 
 	if FFlagAXCategoryMenuVisualFixes then
 		layout = v
 	end
 
-	v3.layout = layout
-	v3.LayoutOrder = props.LayoutOrder
-	return createElement(View, v3, {
+	v4.layout = layout
+	local cursor
+
+	if FFlagAXCategoryMenuVisualFixes and FFlagAXCategoryTabFullRowTapArea then
+		cursor = v2
+	end
+
+	v4.cursor = cursor
+	v4.LayoutOrder = props.LayoutOrder
+	return createElement(View, v4, {
 		Text = React.createElement(Text, {
 			Text = props.text,
 			textStyle = textStyle,

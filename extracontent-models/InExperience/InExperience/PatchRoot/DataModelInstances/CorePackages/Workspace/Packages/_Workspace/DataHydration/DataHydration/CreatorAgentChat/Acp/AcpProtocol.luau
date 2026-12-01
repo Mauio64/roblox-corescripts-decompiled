@@ -50,7 +50,8 @@ AcpProtocol.ErrorCodes = {
 	OutOfCredits = -32006,
 	PayloadTooLarge = -32007,
 	InsufficientFunds = -32008,
-	MissingThumbnail = -32009
+	MissingThumbnail = -32009,
+	AdCreditFundedNotCreated = -32010
 }
 AcpProtocol.AskTool = { Name = "ask_tool" }
 AcpProtocol.CapRtnNamespace = "AssistantPlugin"

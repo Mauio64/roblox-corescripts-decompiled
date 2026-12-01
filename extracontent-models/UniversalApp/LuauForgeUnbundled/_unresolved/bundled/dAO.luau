@@ -1,3 +1,3 @@
-return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("SetSignUpBundles", function(p2)
-	return { bundles = p2 }
+return require("@luauforge/bundled/dAv").makeActionCreator("AddContentMetadata", function(p2)
+	return { contentMetadata = p2 }
 end)

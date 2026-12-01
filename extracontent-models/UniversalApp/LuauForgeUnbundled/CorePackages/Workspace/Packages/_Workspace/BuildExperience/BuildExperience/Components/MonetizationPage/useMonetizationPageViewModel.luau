@@ -13,6 +13,7 @@ local formatError = require("@game/CorePackages/Workspace/Packages/_Workspace/Bu
 local FFlagBuildExperienceMonetizationNativeUI = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceMonetizationNativeUI")
 local FFlagBuildExperienceMonetizationMultiKind = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceMonetizationMultiKind")
 local FFlagBuildExperienceDeveloperProductContext = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceDeveloperProductContext")
+local FFlagBuildExperienceSingleLineComposer = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceSingleLineComposer")
 local FFlagBuildCheckGamePermissions = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildCheckGamePermissions")
 
 local FFlagBuildExperienceMonetizationProductEditing = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceMonetizationProductEditing")
@@ -2446,6 +2447,7 @@ local function useMonetizationPageViewModel(data)
 					isAssistantResponding = false,
 					canSendWhileResponding = false,
 					allowImageAttachments = false,
+					isSingleLine = FFlagBuildExperienceSingleLineComposer and true or nil,
 					tracksExternalText = true,
 					onSend = v41,
 					onStop = function() end,

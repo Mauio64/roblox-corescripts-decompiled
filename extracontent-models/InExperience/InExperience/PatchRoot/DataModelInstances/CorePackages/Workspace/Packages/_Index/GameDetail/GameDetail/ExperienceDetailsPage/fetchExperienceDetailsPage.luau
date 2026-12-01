@@ -11,10 +11,6 @@ local getExperienceDetailsUrl = require(script.Parent.getExperienceDetailsUrl)
 local getExperienceDetailsPageKey = require(script.Parent.getExperienceDetailsPageKey)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSduiEdpClientTemplateCache = SharedFlags.FFlagSduiEdpClientTemplateCache
-local FFlagSduiEdpTemplatePrewarm = SharedFlags.FFlagSduiEdpTemplatePrewarm
-local FFlagSduiAdvertiseRuntimeSupportSets = SharedFlags.FFlagSduiAdvertiseRuntimeSupportSets
-local FFlagInfoTableStableItemKeys = SharedFlags.FFlagInfoTableStableItemKeys
-local FFlagLuaAppEdpMomentVideo = SharedFlags.FFlagLuaAppEdpMomentVideo
 
 local function fetchExperienceDetailsPage(p: string, loadTimer, flag: boolean?)
 	local experienceDetailsUrl = getExperienceDetailsUrl(p)
@@ -24,40 +20,7 @@ local function fetchExperienceDetailsPage(p: string, loadTimer, flag: boolean?)
 	local postConfig
 
 	if FFlagSduiEdpClientTemplateCache then
-		local clientCapabilities = ServiceContractsProto.apppageplatform.shared.client_capabilities.ClientCapabilities
-		local client_capabilities
-
-		if FFlagSduiAdvertiseRuntimeSupportSets then
-			client_capabilities = SduiCapabilities.buildClientCapabilities()
-		else
-			local enabled_capabilities
-
-			if FFlagSduiEdpTemplatePrewarm then
-				enabled_capabilities = SduiCapabilities.getEnabledCapabilityNumbers((SduiCapabilities.getEnabledCapabilities()))
-			else
-				local v = {
-					"CAPABILITY_SUPPORTS_EDP_PERSISTENT_ACTION_BAR_PLAY_BUTTON",
-					"CAPABILITY_SUPPORTS_EDP_COMMUNITY_SECTION",
-					"CAPABILITY_SUPPORTS_EDP_BUILD_TAG",
-					"CAPABILITY_SUPPORTS_OPEN_EXPERIENCE_STORE_SEE_ALL_WITH_WEBVIEW_FALLBACK_ACTION",
-					"CAPABILITY_SUPPORTS_PIN_SHORTCUT_ACTION",
-					"CAPABILITY_SUPPORTS_SCALED_PLAY_BUTTON_AND_IMAGE_SIZES",
-					"CAPABILITY_SUPPORTS_CONTAINER_QUERIES",
-					"CAPABILITY_SUPPORTS_EDP_EARLY_ACCESS_UPSELL",
-					FFlagLuaAppEdpMomentVideo and "CAPABILITY_SUPPORTS_EDP_MEDIA_GALLERY_MOMENT_VIDEO" or nil
-				}
-
-				if FFlagInfoTableStableItemKeys then
-					table.insert(v, "CAPABILITY_SUPPORTS_EDP_INFO_TABLE_STABLE_ITEM_KEYS")
-				end
-
-				enabled_capabilities = SduiCapabilities.getEnabledCapabilityNumbers(v)
-			end
-
-			client_capabilities = clientCapabilities.new({
-				enabled_capabilities = enabled_capabilities
-			})
-		end
+		local clientCapabilities = SduiCapabilities.buildClientCapabilities()
 
 		local cachedRobloxComponentToTemplateId = getSduiTemplateStore().getCachedRobloxComponentToTemplateId(AppPage.ExperienceDetail)
 
@@ -66,7 +29,7 @@ local function fetchExperienceDetailsPage(p: string, loadTimer, flag: boolean?)
 			protoMessage = experience_details_page.ExperienceDetailsPageRequest,
 			body = {
 				cached_roblox_component_to_template_id = cachedRobloxComponentToTemplateId,
-				client_capabilities = client_capabilities
+				client_capabilities = clientCapabilities
 			}
 		}
 	end

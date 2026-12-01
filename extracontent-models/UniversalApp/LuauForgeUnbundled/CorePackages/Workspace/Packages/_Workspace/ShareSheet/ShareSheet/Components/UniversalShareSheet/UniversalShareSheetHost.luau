@@ -59,14 +59,17 @@ local function UniversalShareSheetHost()
 		url = v7.url
 	}) else nil
 
-	local v13 = if state and v5 then ReactRoblox.createPortal(React.createElement(Foundation.Snackbar, {
-		action = v9,
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -v6.Padding.XLarge),
-		testId = "share-sheet-snackbar",
-		title = state.title,
-		ZIndex = 999
-	}), v5) else nil
+	local v13 = if state and v5 then ReactRoblox.createPortal(
+		React.createElement(Foundation.Snackbar_DEPRECATED, {
+			action = v9,
+			AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.new(0.5, 0, 1, -v6.Padding.XLarge),
+			testId = "share-sheet-snackbar",
+			title = state.title,
+			ZIndex = 999
+		}),
+		v5
+	) else nil
 	return createElement(fragment, nil, {
 		ShareSheet = v12,
 		ShareSendResultSnackbar = v13

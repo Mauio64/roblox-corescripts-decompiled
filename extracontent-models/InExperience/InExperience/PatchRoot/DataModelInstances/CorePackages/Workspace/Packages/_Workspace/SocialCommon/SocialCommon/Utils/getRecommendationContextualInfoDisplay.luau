@@ -4,6 +4,8 @@ local parent = SocialCommon.Parent
 local getMutualFriendsText = require(SocialCommon.Utils.getMutualFriendsText)
 local RecommendationContextType = require(SocialCommon.Enums.RecommendationContextType)
 local FFlagShowClassmatesOnPYMK = require(parent.SharedFlags.FFlagShowClassmatesOnPYMK)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagProfilePlatformSeededPymk = SharedFlags.FFlagProfilePlatformSeededPymk
 
 local UIBlox = require(parent.UIBlox)
 local Images = UIBlox.App.ImageSet.Images
@@ -19,7 +21,10 @@ return function(p)
 
 	local iconsstatusplayerfriend = nil
 
-	if v == RecommendationContextType.Contacts.rawValue() then
+	if FFlagProfilePlatformSeededPymk and v == RecommendationContextType.FriendOfSeed.rawValue() then
+		text = p.localized.friendOfSeed
+		iconsstatusplayerfriend = Images["icons/status/player/friend"]
+	elseif v == RecommendationContextType.Contacts.rawValue() then
 		text = p.localized.contacts
 	elseif v == RecommendationContextType.MutualFriends.rawValue() and mutualFriendsCount > 0 then
 		text = getMutualFriendsText({

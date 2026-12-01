@@ -16,10 +16,17 @@ local Service = require(Chrome.Service)
 local CommonIcon = require(Chrome.Integrations.CommonIcon)
 local ChromeUtils = require(Chrome.ChromeShared.Service.ChromeUtils)
 local MappedSignal = ChromeUtils.MappedSignal
+local SideSheetOpenBehavior = Chrome2.Enums.SideSheetOpenBehavior
 local SideSheetPlacement = Chrome2.Enums.SideSheetPlacement
+
+local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local Signal = AppCommonLib.Signal
 
 local InGameMenuIntegrationUtils = require(script.Parent.InGameMenuIntegrationUtils)
+
+local InExperienceSideSheet = require(CorePackages.Workspace.Packages.InExperienceSideSheet)
+local IntegrationIds = InExperienceSideSheet.Constants.IntegrationIds
 
 local v = Signal.new()
 local isActivated = MappedSignal.new(v, function()
@@ -52,16 +59,28 @@ else
 	initialAvailability = Service.AvailabilitySignal.Unavailable
 end
 
-return Service:register({
+local v2 = {
 	initialAvailability = initialAvailability,
-	id = "invite_friends",
+	id = IntegrationIds.InviteFriends,
 	label = FFlagGameInviteInExpJoinOrInviteLabel and not isPlatformInviteUIEnabled() and "CoreScripts.InGameMenu.PageTitle.JoinOrInvite" or "CoreScripts.InGameMenu.PageTitle.InviteFriends",
 	sideSheetPlacement = SideSheetPlacement.AboveFold,
-	activated = InGameMenuIntegrationUtils.toggleInviteFriendsPage,
-	isActivated = isActivated,
-	components = {
-		Icon = function()
-			return CommonIcon("PersonArrowFromBottomRight", nil, isActivated)
-		end
-	}
-})
+	sideSheetOpenBehavior = 0,
+	activated = 0,
+	isActivated = 0,
+	components = 0
+}
+local sideSheetOpenBehavior
+
+if FFlagKeepSideSheetOpenBesideMenu then
+	sideSheetOpenBehavior = SideSheetOpenBehavior.WindowBesideSheet
+end
+
+v2.sideSheetOpenBehavior = sideSheetOpenBehavior
+v2.activated = InGameMenuIntegrationUtils.toggleInviteFriendsPage
+v2.isActivated = isActivated
+v2.components = {
+	Icon = function()
+		return CommonIcon("PersonArrowFromBottomRight", nil, isActivated)
+	end
+}
+return Service:register(v2)

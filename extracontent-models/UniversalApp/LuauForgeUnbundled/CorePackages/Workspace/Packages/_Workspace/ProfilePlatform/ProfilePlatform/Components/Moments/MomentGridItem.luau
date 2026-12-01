@@ -9,7 +9,6 @@ local useSceneOutfitMediaItem = require("@game/CorePackages/Workspace/Packages/_
 local SceneOutfitPoster = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/Moments/SceneOutfitPoster")
 
 local MomentEngagementCount = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/Moments/MomentEngagementCount")
-local fFlagMomentsEngagementMetricsFeature = MomentsCommon.Flags.FFlagMomentsEngagementMetricsFeature
 local fFlagProfileMomentSceneOutfitPoster = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfileMomentSceneOutfitPoster
 local fFlagMomentsPostFeedback = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagMomentsPostFeedback
 local PostStatusBadge = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Moments/PostStatusBadge")
@@ -35,11 +34,7 @@ local function MomentGridItem(props)
 	local moment = props.moment
 	local onHoverChanged = props.onHoverChanged
 	local v5 = useTokens()
-	local v6
-
-	if fFlagMomentsEngagementMetricsFeature then
-		v6 = useSignalState(getMomentsCapabilities(false).getIsEngagementMetricsEnabled)
-	end
+	local v6 = useSignalState(getMomentsCapabilities(false).getIsEngagementMetricsEnabled)
 
 	React.useEffect(function()
 		local v7 = props.userId
@@ -60,7 +55,7 @@ local function MomentGridItem(props)
 		onHoverChanged(p2 == controlState.Hover)
 	end, { onHoverChanged })
 
-	if not fFlagMomentsEngagementMetricsFeature or v6 then
+	if v6 then
 		v6 = not (moment.metadata.likeCount == nil) and moment.metadata.likeCount > 0
 	end
 

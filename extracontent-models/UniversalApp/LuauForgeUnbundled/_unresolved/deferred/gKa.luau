@@ -1,2 +1,23 @@
-return require("@luauforge/bundled/dRs")()
-	and game:DefineFastFlag("AXFixEmoteRedirectFromCatalogForSlots", false)
+local module = require("@luauforge/deferred/gIF")
+
+local module2 = require("@luauforge/deferred/gIG")
+local buttonSize = module2.Enums.ButtonSize
+local buttonVariant = module2.Enums.ButtonVariant
+local iconButton = module2.IconButton
+local iconName = module2.Enums.IconName
+
+local usePageNavigation = require("@luauforge/deferred/gIL").usePageNavigation
+
+local function BackButton()
+	local v5 = usePageNavigation()
+
+	return module.createElement(iconButton, {
+		icon = iconName.ChevronLargeLeft,
+		variant = buttonVariant.Utility,
+		onActivated = v5.goToPreviousPage,
+		size = buttonSize.Medium,
+		testId = "back-button"
+	})
+end
+
+return module.memo(BackButton)

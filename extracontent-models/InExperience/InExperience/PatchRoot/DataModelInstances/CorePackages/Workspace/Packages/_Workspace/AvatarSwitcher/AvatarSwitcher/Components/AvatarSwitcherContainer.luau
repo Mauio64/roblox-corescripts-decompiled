@@ -27,6 +27,8 @@ local AvatarExperienceCommon = require(parent.AvatarExperienceCommon)
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAvatarSwitcherUiFixes = AvatarExperienceFlags.FFlagAvatarSwitcherUiFixes
 local FFlagAXTimeoutAcknowledgementGating = AvatarExperienceFlags.FFlagAXTimeoutAcknowledgementGating
+local SharedFlags = require(parent.SharedFlags)
+local FFlagAlignSideSheetWindowCloseRight = SharedFlags.FFlagAlignSideSheetWindowCloseRight
 local TimeoutBanner = AvatarExperienceCommon.Components.TimeoutBanner
 
 local function AvatarSwitcherContainer(props)
@@ -47,7 +49,18 @@ local function AvatarSwitcherContainer(props)
 		end)
 	end, {})
 
-	local element = React.createElement(TopBar, { onClose = props.toggleWindow })
+	local v5 = FFlagAlignSideSheetWindowCloseRight and not props.verticalLayout and not (v3 or v4)
+
+	local createElement = React.createElement
+	local v6 = { onClose = props.toggleWindow, hideClose = 0 }
+	local hideClose
+
+	if FFlagAlignSideSheetWindowCloseRight then
+		hideClose = v5
+	end
+
+	v6.hideClose = hideClose
+	local element = createElement(TopBar, v6)
 
 	local element2 = React.createElement(Foundation.View, { tag = "auto-y size-full-0 col gap-0" }, {
 		TopBar = element,
@@ -64,8 +77,8 @@ local function AvatarSwitcherContainer(props)
 	local element3 = React.createElement(OutfitsGridWithMessage)
 	local element4 = React.createElement(PreviewPanel, { compactLayout = props.verticalLayout })
 
-	local createElement = React.createElement
-	local v5 = {
+	local createElement2 = React.createElement
+	local v7 = {
 		Active = true,
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = v.Color.OverMedia.OverMedia_0.Color3,
@@ -79,9 +92,9 @@ local function AvatarSwitcherContainer(props)
 		backgroundTransparency = v.Color.OverMedia.OverMedia_0.Transparency
 	end
 
-	v5.BackgroundTransparency = backgroundTransparency
+	v7.BackgroundTransparency = backgroundTransparency
 
-	local v6 = {
+	local v8 = {
 		Corner = React.createElement("UICorner", { CornerRadius = UDim.new(0, v.Radius.Medium) }),
 		Layout = 0,
 		RespawnDialogContainer = 0
@@ -110,8 +123,16 @@ local function AvatarSwitcherContainer(props)
 			)
 		})
 	else
-		layout = React.createElement(HorizontalLayout, {
+		local createElement3 = React.createElement
+		local onClose
+
+		if v5 then
+			onClose = props.toggleWindow
+		end
+
+		layout = createElement3(HorizontalLayout, {
 			headerSlot = element2,
+			onClose = onClose,
 			leftItemSlot = React.createElement(Foundation.View, {
 				tag = "size-full-full padding-x-xlarge"
 			}, {
@@ -121,14 +142,14 @@ local function AvatarSwitcherContainer(props)
 		})
 	end
 
-	v6.Layout = layout
+	v8.Layout = layout
 
-	v6.RespawnDialogContainer = React.createElement(RespawnDialogContainer, {
+	v8.RespawnDialogContainer = React.createElement(RespawnDialogContainer, {
 		toggleWindow = props.toggleWindow,
 		getRespawnBehaviour = props.getRespawnBehaviour,
 		respawnBehaviorChangedEvent = props.respawnBehaviorChangedEvent
 	})
-	return (createElement("Frame", v5, v6))
+	return (createElement2("Frame", v7, v8))
 end
 
 return AvatarSwitcherContainer

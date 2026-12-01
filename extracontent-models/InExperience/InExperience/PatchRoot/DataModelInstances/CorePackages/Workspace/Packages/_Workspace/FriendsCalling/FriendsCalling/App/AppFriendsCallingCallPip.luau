@@ -8,17 +8,12 @@ local CallPipDisplayOrder = require(FriendsCalling.CallPipDisplayOrder)
 
 local host = {
 	displayOrder = CallPipDisplayOrder.InApp,
-	exposesTopSafeArea = false,
-	followsAppColorMode = true,
-	screenInsets = Enum.ScreenInsets.None
+	isInExperience = false,
+	followsAppColorMode = true
 }
 
 local function AppFriendsCallingCallPip()
-	return React.createElement(CallPip, {
-		host = host,
-		isMicrophoneMuted = false,
-		initialPresentation = "Expanded"
-	})
+	return React.createElement(CallPip, { host = host })
 end
 
 return AppFriendsCallingCallPip

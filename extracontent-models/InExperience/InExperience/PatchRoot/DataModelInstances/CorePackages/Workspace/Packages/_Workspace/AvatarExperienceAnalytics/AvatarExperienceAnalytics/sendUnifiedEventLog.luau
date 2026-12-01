@@ -14,6 +14,7 @@ local UnifiedEventPageStore = require(script.Parent.Store.UnifiedEventPageStore)
 local UnifiedEventCounterAggregator = require(script.Parent.Lib.UnifiedEventCounterAggregator)
 local AXUnifiedEventFilter = require(script.Parent.AXUnifiedEventFilter)
 require(script.Parent.Generated.UnifiedEventTypes)
+local checkUnifiedEventFields = require(script.Parent.checkUnifiedEventFields)
 
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXSendUnifiedEventLogWithInstance = AvatarExperienceFlags.FFlagAXSendUnifiedEventLogWithInstance
@@ -93,7 +94,13 @@ return function(fields, instance, p)
 			v2 = p.filterPassed
 		end
 
-		UnifiedEventCounterAggregator.record(fields, v2)
+		local v3
+
+		if FFlagAXUnifiedEventStrictPayloads and (p == nil or not p.skipConformanceCheck) then
+			v3 = checkUnifiedEventFields(fields)
+		end
+
+		UnifiedEventCounterAggregator.record(fields, v2, v3)
 	end
 
 	AnalyticsService.EventStream:sendTelemetryEvent(

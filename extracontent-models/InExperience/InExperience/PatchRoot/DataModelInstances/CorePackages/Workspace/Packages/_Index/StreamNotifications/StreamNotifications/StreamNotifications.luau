@@ -28,6 +28,7 @@ local analyticsConstants = require(streamNotifications.analytics.analyticsConsta
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppSupportDeviceSafeInsets = SharedFlags.FFlagLuaAppSupportDeviceSafeInsets
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 
 local StreamNotificationDropdownExperimentation = require(streamNotifications.StreamNotificationDropdownExperimentation)
 
@@ -208,30 +209,41 @@ return function(p)
 		})
 	}
 
-	local createPortal = ReactRoblox.createPortal
-	local createElement4 = React.createElement
-	local v6 = {
-		Enabled = state4,
-		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-		DisplayOrder = 10,
-		ScreenInsets = 0,
-		IgnoreGuiInset = true
-	}
-	local screenInsets
+	local element = React.createElement(FocusNavigableSurfaceWrapper, {
+		surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.PopUp,
+		isIsolated = true,
+		frameProps = { ref = ref },
+		customEventHandlers = {
+			[FocusNavigationEventNameEnum.NavigateBack] = { handler = handler }
+		}
+	}, v5)
+
+	local displayOrder = (not FFlagKeepSideSheetOpenBesideMenu or p.displayOrder == nil) and 10 or p.displayOrder
+	local none
 
 	if FFlagLuaAppSupportDeviceSafeInsets then
-		screenInsets = Enum.ScreenInsets.None
+		none = Enum.ScreenInsets.None
 	end
 
-	v6.ScreenInsets = screenInsets
-	return createPortal({
-		ScreenGui = createElement4("ScreenGui", v6, { React.createElement(FocusNavigableSurfaceWrapper, {
-				surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.PopUp,
-				isIsolated = true,
-				frameProps = { ref = ref },
-				customEventHandlers = {
-					[FocusNavigationEventNameEnum.NavigateBack] = { handler = handler }
-				}
-			}, v5) })
+	if FFlagKeepSideSheetOpenBesideMenu then
+		return ReactRoblox.createPortal({
+			ScreenGui = React.createElement("ScreenGui", {
+				Enabled = state4,
+				ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+				DisplayOrder = displayOrder,
+				ScreenInsets = none,
+				IgnoreGuiInset = true
+			}, { Surface = element })
+		}, CoreGui)
+	end
+
+	return ReactRoblox.createPortal({
+		ScreenGui = React.createElement("ScreenGui", {
+			Enabled = state4,
+			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+			DisplayOrder = displayOrder,
+			ScreenInsets = none,
+			IgnoreGuiInset = true
+		}, { element })
 	}, CoreGui)
 end

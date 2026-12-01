@@ -1,517 +1,453 @@
 local CorePackages = game:GetService("CorePackages")
+local HttpService = game:GetService("HttpService")
+
+local NotificationService = game:GetService("NotificationService")
 local UserInputService = game:GetService("UserInputService")
 
-local React = require(CorePackages.Packages.React)
-local RoactRodux = require(CorePackages.Packages.RoactRodux)
-local Cryo = require(CorePackages.Packages.Cryo)
-local AvatarExperienceDeps = require(CorePackages.Packages.AvatarExperienceDeps)
-local module = require("@luauforge/deferred/gRT")
-local module2 = require("@luauforge/deferred/gRU")
+local default = require("@luauforge/bundled/goL").CredentialsProtocol.default
 
-local module3 = require("@luauforge/deferred/gRV")
-local useDispatch = require("@game/CorePackages/Workspace/Packages/RoactUtils").Hooks.RoactRodux.useDispatch
-local module4 = require("@luauforge/bundled/eie")
-local useSelector = require("@game/CorePackages/Workspace/Packages/RoactUtils").Hooks.RoactRodux.useSelector
+local logging = require("@game/CorePackages/Workspace/Packages/AppCommonLib").Logging
+local RoactNavigation = require(CorePackages.Packages.RoactNavigation)
+local LoggingProtocol = require("@game/CorePackages/Workspace/Packages/_Workspace/CoreScriptsErrorBoundary/LoggingProtocol")
+local t = require(CorePackages.Packages.t)
+local module2 = require("@luauforge/bundled/fLd")
 
-local module5 = require("@luauforge/deferred/gQK")
-local fitFrameVertical = AvatarExperienceDeps.RoactFitComponents.FitFrameVertical
+local module3 = require("@luauforge/deferred/fFH")
+local module4 = require("@luauforge/deferred/gRT")
+local module5 = require("@luauforge/bundled/gRU")
+local module6 = require("@luauforge/deferred/gRm")
 
-local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
-local module6 = require("@luauforge/bundled/egx")
-local module7 = require("@luauforge/bundled/fvR")
-local retrievalStatus = require("@game/CorePackages/Workspace/Packages/Http").Enum.RetrievalStatus
-local getSafeAreaSize = require("@luauforge/bundled/fCf").getSafeAreaSize
-local compositionTags = require("@luauforge/bundled/gRW").CompositionTags
-local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags")
+local module7 = require("@luauforge/bundled/gDJ")
 
-local RoactGamepad = require(CorePackages.Packages.RoactGamepad)
-local focusable = RoactGamepad.Focusable
-local externalEventConnection = require("@game/CorePackages/Workspace/Packages/RoactUtils").ExternalEventConnection
+local module8 = require("@luauforge/deferred/gRV")
 
-local module9 = require("@luauforge/deferred/gJH")
-local module10 = require("@luauforge/deferred/gOU")
+local module9 = require("@luauforge/deferred/gRW")
 
-local itemData = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon").State.Selectors.ItemData
-local module11 = require("@luauforge/bundled/dPU")
-local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
-local module12 = require("@luauforge/deferred/gRX")
+local module10 = require("@luauforge/deferred/gRX")
+
+local getFFlagLuaAppEnableCredentialsProtocol = require("@luauforge/bundled/goL").Flags.GetFFlagLuaAppEnableCredentialsProtocol
+
+local getFIntLuaAppCredentialsProtocolTimeout = require("@luauforge/bundled/goL").Flags.GetFIntLuaAppCredentialsProtocolTimeout
+
+local getFIntLuaAppCredentialsProtocolAvailableTimeout = require("@luauforge/bundled/goL").Flags.GetFIntLuaAppCredentialsProtocolAvailableTimeout
+
+local module11 = require("@luauforge/deferred/gRY")
+local module12 = require("@luauforge/deferred/fLc")
+
 local module13 = require("@luauforge/deferred/gRZ")
 
 local module14 = require("@luauforge/deferred/gSa")
-local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
+local defineFastFlag = game:DefineFastFlag("EnableGCSWebViewLaunchFlowLogging", false)
 
-local module15 = require("@luauforge/deferred/gRz")
+local module15 = require("@luauforge/deferred/gIt")
+local module16 = require("@luauforge/bundled/eoF")
+local module17 = require("@luauforge/bundled/ejX")
+local useSheetNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/FoundationFork/Sheet/useSheetNavigation")
+local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
+local module19 = require("@luauforge/bundled/gSb")
+local module20 = require("@luauforge/bundled/ecW")
+local module21 = require("@luauforge/bundled/epr")
 
-local module16 = require("@luauforge/bundled/fCp")
+local Foundation = require(CorePackages.Packages.Foundation)
+local colorMode = Foundation.Enums.ColorMode
+local default2 = LoggingProtocol.default
 
-local module17 = require("@luauforge/bundled/fCr")
-local module18 = require("@luauforge/bundled/dVN")
-local roactAppPolicy = require("@game/CorePackages/Workspace/Packages/UniversalAppPolicy").RoactAppPolicy
+local extended = module16.PureComponent:extend("HybridWebView")
 
-local module19 = require("@luauforge/bundled/ehL")
-local ReactFocusNavigation = require(CorePackages.Packages.ReactFocusNavigation)
-local InputHandlers = require(CorePackages.Packages.InputHandlers)
-local focusNavigationEventNameEnum = module19.FocusNavigationEventNameEnum
+local v5 = nil
+pcall(function()
+	local AccountService = game:GetService("AccountService")
+	v5 = AccountService
+end)
 
-local UIBlox = require(CorePackages.Packages.UIBlox)
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
-
-local withStyle = UIBlox.Style.withStyle
-local defaultMetricsGridView = UIBlox.App.Grid.DefaultMetricsGridView
-local gridMetrics = UIBlox.App.Grid.GridMetrics
-local loadingStateContainer = UIBlox.App.Container.LoadingStateContainer
-local retrievalStatus2 = UIBlox.App.Loading.Enum.RetrievalStatus
-local emptyState = UIBlox.App.Indicator.EmptyState
-local button = UIBlox.App.Button.Button
-local buttonType = UIBlox.App.Button.Enum.ButtonType
-local standardButtonSize = UIBlox.App.Button.Enum.StandardButtonSize
-local module21 = require("@luauforge/bundled/egE")
-local fFlagUpdateNoInternetConnectionText = AvatarExperienceFlags.FFlagUpdateNoInternetConnectionText
-local module22 = require("@luauforge/bundled/dKz")
-local fFlagAppIaScrollAway = SharedFlags.FFlagAppIaScrollAway
-local module23 = require("@luauforge/deferred/gSb")
-local fFlagAXScrollTelemetryIntegration2 = SharedFlags.FFlagAXScrollTelemetryIntegration2
-
-local navigateBacks = {
-	[Enum.KeyCode.ButtonB] = focusNavigationEventNameEnum.NavigateBack,
-	[Enum.KeyCode.Escape] = focusNavigationEventNameEnum.NavigateBack
-}
-
-local function useResellersPageFocusNavigationBindings(p2, callback)
-	local v5 = ReactFocusNavigation.useEventMap(navigateBacks, p2)
-	local v6 = React.useMemo(function()
-		return {
-			[focusNavigationEventNameEnum.NavigateBack] = callback and {
-				handler = InputHandlers.onRelease(function(p3)
-					p3.cancelled = true
-					callback()
-				end)
-			} or nil
-		}
-	end, { callback })
-	return ReactFocusNavigation.useEventHandlerMap(v6, v5)
-end
-
-local extended = React.PureComponent:extend("ResellersPage")
+extended.validateProps = t.intersection(t.interface({
+	appContainerNavigation = t.interface({
+		isVisible = t.boolean,
+		displayOrder = t.integer
+	}),
+	onChallengeAbandoned = t.callback,
+	onChallengeLoadFailed = t.callback,
+	forceWebViewVisible = t.optional(t.boolean),
+	onChallengeDisplayed = t.optional(t.callback),
+	onChallengeUnmounted = t.optional(t.callback)
+}), t.union(t.interface({
+	challengeType = t.literal(module5.Captcha),
+	challengeParameters = t.strictInterface({
+		actionType = module4.isEnumValue,
+		dataExchangeBlob = t.string,
+		captchaId = t.string,
+		onChallengeCompleted = t.callback,
+		onChallengeInvalidated = t.callback
+	})
+}), t.interface({
+	challengeType = t.literal(module5.SecurityQuestions),
+	challengeParameters = t.strictInterface({
+		userId = t.string,
+		sessionId = t.string,
+		onChallengeCompleted = t.callback,
+		onChallengeInvalidated = t.callback
+	})
+}), t.interface({
+	challengeType = t.literal(module5.TwoStepVerification),
+	challengeParameters = t.strictInterface({
+		challengeId = t.string,
+		userId = t.string,
+		actionType = module19.isEnumValue,
+		allowRememberDevice = t.boolean,
+		onChallengeCompleted = t.callback,
+		onChallengeInvalidated = t.callback,
+		clientSupports2svRecovery = t.optional(t.boolean),
+		recoverySessionId = t.optional(t.string)
+	})
+}), t.interface({
+	challengeType = t.literal(module5.Reauthentication),
+	challengeParameters = t.strictInterface({
+		onChallengeCompleted = t.callback,
+		onChallengeInvalidated = t.callback
+	})
+}), t.interface({
+	challengeType = t.literal(module5.Generic),
+	challengeParameters = t.strictInterface({
+		genericChallengeId = t.string,
+		genericChallengeType = t.string,
+		genericChallengeMetadata = t.string,
+		onChallengeCompleted = t.callback,
+		onChallengeInvalidated = t.callback
+	})
+})))
 
 function extended:init()
-	self.nextPageCursor = nil
-
-	self.gridViewRef = React.createRef()
-	self.topBarRef = React.createRef()
-
-	function self.renderCard(p2, p3, p4)
-		return withStyle(function(p5)
-			local theme = p5.Theme
-
-			return React.createElement(fitFrameVertical, {
-				width = UDim.new(1, 0),
-				contentPadding = UDim.new(0, 8),
-				FillDirection = Enum.FillDirection.Vertical,
-				HorizontalAlignment = Enum.HorizontalAlignment.Right,
-				BackgroundTransparency = 1,
-				LayoutOrder = p4
-			}, {
-				AssetResellerCard = React.createElement(module12, {
-					LayoutOrder = 1,
-					itemId = self.props.itemId,
-					itemType = self.props.itemType,
-					productId = self.props.productId,
-					userAssetId = p2,
-					horizontalPadding = 24
-				}),
-				Divider = React.createElement("Frame", {
-					BackgroundColor3 = theme.Divider.Color,
-					BackgroundTransparency = theme.Divider.Transparency,
-					BorderSizePixel = 0,
-					LayoutOrder = 2,
-					Size = UDim2.new(1, -24, 0, 1)
-				})
-			})
-		end)
-	end
-
-	function self.renderCollectibleCard(p2, p3, p4)
-		local collectibleItemId = self.props.collectibleItemId
-		return withStyle(function(p5)
-			local theme = p5.Theme
-
-			return React.createElement(
-				"Frame",
-				{
-					BackgroundTransparency = 1,
-					LayoutOrder = p4,
-					AutomaticSize = Enum.AutomaticSize.Y,
-					Size = UDim2.fromScale(1, 0)
-				},
-				{
-					UIListLayout = React.createElement("UIListLayout", {
-						FillDirection = Enum.FillDirection.Vertical,
-						VerticalAlignment = Enum.VerticalAlignment.Top,
-						SortOrder = Enum.SortOrder.LayoutOrder,
-						Padding = UDim.new(0, 8)
-					}),
-					CollectibleResellerCard = React.createElement(module13, {
-						LayoutOrder = 1,
-						itemId = self.props.itemId,
-						collectibleItemId = collectibleItemId,
-						collectibleInstanceId = p2,
-						itemType = self.props.itemType,
-						horizontalPadding = 24
-					}),
-					Divider = React.createElement("Frame", {
-						BackgroundColor3 = theme.Divider.Color,
-						BackgroundTransparency = theme.Divider.Transparency,
-						BorderSizePixel = 0,
-						LayoutOrder = 2,
-						Size = UDim2.new(1, 0, 0, 1)
-					})
-				}
-			)
-		end)
-	end
-
-	function self.renderLoadMoreButton(p2, onActivated)
-		return withLocalization({ loadMore = "Feature.Catalog.Action.LoadMore" })(function(p3)
-			return React.createElement(
-				"Frame",
-				{
-					BackgroundTransparency = 1,
-					LayoutOrder = p2,
-					AutomaticSize = Enum.AutomaticSize.Y,
-					Size = UDim2.fromScale(1, 0)
-				},
-				{
-					UIPadding = React.createElement("UIPadding", {
-						PaddingTop = UDim.new(0, 8),
-						PaddingLeft = UDim.new(0, 24),
-						PaddingRight = UDim.new(0, 24)
-					}),
-					LoadMoreButton = React.createElement(button, {
-						onActivated = onActivated,
-						text = p3.loadMore,
-						standardSize = standardButtonSize.Regular,
-						buttonType = buttonType.Secondary
-					})
-				}
-			)
-		end)
-	end
-
-	function self.makeRenderItem(p2)
-		return function(p3, p4, p5)
-			if p3 == module11.FinalRowRenderLoadMoreButton then
-				return self.renderLoadMoreButton(p5, p2)
-			end
-
-			if self.props.collectibleResellersInstancesIds then
-				return self.renderCollectibleCard(p3, nil, p5)
-			end
-
-			return self.renderCard(p3, nil, p5)
-		end
-	end
-
-	function self.goBack()
-		local navigation = self.props.navigation
-		self.props.closeFocusedScreen(navigation)
-	end
-end
-
-function extended.didMount(object)
-	object.props.fetchInitialItems()
-
-	local lastInputType = UserInputService:GetLastInputType()
-
-	if lastInputType then
-		object:setState({ lastInputType = lastInputType })
-	end
-end
-
-function extended.willUpdate(p2, p3, p4)
-	local v5 = p2.props.purchaseFetchingState == retrievalStatus.Fetching
-	local v6 = p3.purchaseFetchingState == retrievalStatus.Done
-		or p3.purchaseFetchingState == retrievalStatus.Failed
-
-	if v5 and v6 then
-		p2.props.fetchInitialItems()
-	end
-end
-
-function extended.willUnmount(p2)
-	p2.props.clearResellerCursor()
-end
-
-function extended:renderOnLoaded()
-	return React.createElement(module7.PageContent, {}, {
-		Content = self:renderContent()
+	self:setState({
+		challengeDisplayed = false,
+		forceWebViewVisibleOnLoadFailure = false
 	})
+
+	self.webViewLoaded = false
+	self.challengeInitializationFailed = false
+	self.completionData = nil
+	self.invalidationData = nil
+
+	local platform = UserInputService:GetPlatform()
+	self.appType = platform == Enum.Platform.Android and "android"
+		or platform == Enum.Platform.IOS and "ios"
+		or platform == Enum.Platform.Windows and "windows"
+		or platform == Enum.Platform.OSX and "osx"
+		or platform == Enum.Platform.UWP and "uwp"
+		or platform == Enum.Platform.XBoxOne and "xbox"
+		or "unknown"
 end
 
-function extended.renderContent(data)
-	local screenSize = data.props.screenSize
-	local globalGuiInset = data.props.globalGuiInset
-	local resellerUserAssetIds = data.props.resellerUserAssetIds
-	local hasMoreRows = data.props.hasMoreRows
-	local enableContinuousLoad = data.props.enableContinuousLoad
+function extended:didMount()
+	self.isMounted = true
 
-	local collectibleResellersInstancesIds = data.props.collectibleResellersInstancesIds
+	local analytics = self.props.analytics
 
-	if not (resellerUserAssetIds or collectibleResellersInstancesIds) then
-		return
-	end
+	local unixTimestampMillis = DateTime.now().UnixTimestampMillis
+	spawn(function()
+		local unixTimestampMillis2 = DateTime.now().UnixTimestampMillis
 
-	local safeAreaSize = getSafeAreaSize(screenSize, globalGuiInset)
+		while unixTimestampMillis2 - unixTimestampMillis < module11() * 1000 do
+			wait(1)
 
-	local v5 = { minimumItemsPerRow = 1, minimumItemWidth = safeAreaSize.X.Offset }
+			if self.webViewLoaded then
+				return
+			end
 
-	local joined = collectibleResellersInstancesIds or resellerUserAssetIds
+			if
+				module13()
+				and unixTimestampMillis2 - unixTimestampMillis >= module14() * 1000
+				and not self.state.forceWebViewVisibleOnLoadFailure
+			then
+				self:setState({ forceWebViewVisibleOnLoadFailure = true })
+			end
 
-	local v6 = hasMoreRows and #joined == 0
-	local isFetchingMore = data.props.isFetchingMore or v6
-	local v7 = not isFetchingMore and hasMoreRows
-	local loadMoreItems = if v7 and enableContinuousLoad then data.props.loadMoreItems else nil
+			unixTimestampMillis2 = DateTime.now().UnixTimestampMillis
+		end
 
-	if v7 and not enableContinuousLoad then
-		joined = Cryo.List.join(joined, { module11.FinalRowRenderLoadMoreButton })
-	end
+		if analytics ~= nil and analytics.Diag ~= nil then
+			analytics.Diag:reportCounter("ChallengeHybridWebView_Timeout", 1)
+		end
 
-	return withStyle(function(p2)
-		local createElement = React.createElement
-		local v9 = {
-			Position = UDim2.fromScale(0, 0),
-			Size = UDim2.fromScale(1, 1),
-			refresh = data.props.fetchInitialItems,
-			createEndOfScrollElement = not hasMoreRows,
-			scrollPerformanceIntervalName = 0,
-			onThresholdReached = 0
-		}
+		if self.isMounted then
+			if defineFastFlag then
+				default2:logEventOnce("challenge_launch_fail")
+			end
 
-		local v10 = if fFlagAXScrollTelemetryIntegration2 then module2.Resellers else nil
-		v9.scrollPerformanceIntervalName = v10
-
-		v9.onThresholdReached = loadMoreItems
-
-		local createElement2 = React.createElement
-
-		local v13 = if module23 then data.props.pagePaddingTop else UDim.new(0, 24)
-		local children = {
-			UIPadding = createElement2("UIPadding", { PaddingTop = v13 }),
-			UIListLayout = React.createElement("UIListLayout", {
-				FillDirection = Enum.FillDirection.Vertical,
-				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				SortOrder = Enum.SortOrder.LayoutOrder
-			}),
-			ResellerGridView = React.createElement(focusable[defaultMetricsGridView], {
-				renderItem = data.makeRenderItem(data.props.loadMoreItems),
-				windowHeight = safeAreaSize.Y.Offset,
-				getItemHeight = function(p3): number
-					return 100
-				end,
-				getItemMetrics = gridMetrics.makeCustomMetricsGetter(v5),
-				itemPadding = Vector2.new(0, 12),
-				items = joined,
-				maxHeight = 1e999,
-				LayoutOrder = 1,
-				defaultChildIndex = 1,
-				ref = data.gridViewRef,
-				NextSelectionUp = data.topBarRef
-			}),
-			LoadingBar = 0
-		}
-
-		local v14 = if isFetchingMore then React.createElement(
-			"Frame",
-			{
-				BackgroundTransparency = 1,
-				Size = UDim2.new(1, 0, 0, p2.Tokens.Size.Size_1400),
-				LayoutOrder = 2
-			},
-			{ LoadingBar = React.createElement(module21) }
-		) else nil
-		children.LoadingBar = v14
-		return createElement(module14, v9, children)
+			self:navigateBack()
+		end
 	end)
 end
 
-function extended.renderOnFailed(p2, p3)
-	return React.createElement(emptyState, {
-		onActivated = p2.props.fetchInitialItems,
-		text = p3.failedMessage
-	})
+function extended:willUnmount()
+	self.isMounted = false
+
+	if self.props.onChallengeUnmounted ~= nil then
+		self.props.onChallengeUnmounted()
+	end
+
+	local v6
+
+	if self.completionData == nil then
+		if self.invalidationData == nil then
+			if self.webViewLoaded and not self.challengeInitializationFailed then
+				self.props.onChallengeAbandoned()
+				v6 = "Abandoned"
+			else
+				v6 = self.webViewLoaded and "InitializationFailed" or "LoadFailed"
+				self.props.onChallengeLoadFailed()
+			end
+		else
+			self.props.challengeParameters.onChallengeInvalidated(self.invalidationData)
+			v6 = "Invalidated"
+		end
+	else
+		self.props.challengeParameters.onChallengeCompleted(self.completionData)
+		v6 = "Completed"
+	end
+
+	if self.props.analytics ~= nil then
+		local v7 = module5.toRawValue(self.props.challengeType):gsub("%-", "")
+
+		if self.props.analytics.Diag ~= nil then
+			local v8 = string.format("ChallengeHybridWebView_Result_%s_%s_%s", v6, self.appType, v7)
+			self.props.analytics.Diag:reportCounter(v8, 1)
+		end
+
+		if self.props.analytics.EventStream ~= nil then
+			self.props.analytics.EventStream:setRBXEventStream(v6, "challengeHybridWebViewResult", {
+				appType = self.appType,
+				challengeType = v7,
+				queryParameters = self:getBaseQueryParameters() .. self:getChallengeTypeQueryParameters()
+			})
+		end
+	end
+end
+
+local function buildQueryParametersFromTable(items)
+	local queryParametersFromTable = ""
+
+	for k, item in pairs(items) do
+		queryParametersFromTable ..= string.format("%s=%s&", k, item)
+	end
+
+	return queryParametersFromTable
+end
+
+function extended:getChallengeTypeQueryParameters()
+	local v6 = {
+		[module5.Captcha] = function()
+			return buildQueryParametersFromTable({
+				["action-type"] = module4.toRawValue(self.props.challengeParameters.actionType),
+				["data-exchange-blob"] = self.props.challengeParameters.dataExchangeBlob,
+				["captcha-id"] = self.props.challengeParameters.captchaId
+			})
+		end,
+		[module5.TwoStepVerification] = function()
+			local v7 = {
+				["challenge-id"] = self.props.challengeParameters.challengeId,
+				["user-id"] = self.props.challengeParameters.userId,
+				["action-type"] = module19.toRawValue(self.props.challengeParameters.actionType),
+				["allow-remember-device"] = self.props.challengeParameters.allowRememberDevice and "true" or "false",
+				["client-supports-2sv-recovery"] = self.props.challengeParameters.clientSupports2svRecovery and "true" or "false"
+			}
+
+			local recoverySessionId = self.props.challengeParameters.recoverySessionId
+
+			if recoverySessionId ~= nil and string.len(recoverySessionId) > 0 then
+				v7["recovery-session-id"] = recoverySessionId
+			end
+
+			return buildQueryParametersFromTable(v7)
+		end,
+		[module5.SecurityQuestions] = function()
+			return buildQueryParametersFromTable({
+				["user-id"] = self.props.challengeParameters.userId,
+				["session-id"] = self.props.challengeParameters.sessionId
+			})
+		end,
+		[module5.Reauthentication] = function()
+			return buildQueryParametersFromTable({})
+		end,
+		[module5.Generic] = function()
+			return buildQueryParametersFromTable({
+				["generic-challenge-id"] = self.props.challengeParameters.genericChallengeId,
+				["generic-challenge-type"] = self.props.challengeParameters.genericChallengeType,
+				["challenge-metadata-json"] = self.props.challengeParameters.genericChallengeMetadata
+			})
+		end
+	}
+
+	return v6[self.props.challengeType]()
+end
+
+function extended:getBaseQueryParameters()
+	local v6 = NotificationService.SelectedTheme == colorMode.Dark
+	local v7 = {
+		["challenge-type"] = module5.toRawValue(self.props.challengeType),
+		["app-type"] = self.appType,
+		["dark-mode"] = v6 and "true" or "false"
+	}
+
+	if module9() then
+		v7.fc_nosuppress = "1"
+	end
+
+	if module8() then
+		v7.fc_suppress = "1"
+	end
+
+	return buildQueryParametersFromTable(v7)
+end
+
+function extended.navigateBack(p2)
+	p2.props.navigation.goBack()
 end
 
 function extended:render()
-	return React.createElement(module5, { forwardRef = self.props.focusNavigationRef }, {
-		Content = self:renderContents()
-	})
-end
+	local isVisible = self.props.appContainerNavigation.isVisible
+	local displayOrder = self.props.appContainerNavigation.displayOrder
+	local v6 = self.props.forceWebViewVisible and true
+	local challengeDisplayed = self.state.challengeDisplayed
+	local forceWebViewVisibleOnLoadFailure = self.state.forceWebViewVisibleOnLoadFailure
 
-function extended:renderContents()
-	local globalGuiInset = self.props.globalGuiInset
-	local v5 = self.props.fetchingStatus
+	local STATIC_CDN_URL = module7(self.props.challengeParameters.userId) and module20.STATIC_CDN_URL
+		or module20.WWW_URL
+	local v7 = string.format(
+		"%schallenge/cdn/hybrid?%s%s",
+		STATIC_CDN_URL,
+		self:getBaseQueryParameters(),
+		self:getChallengeTypeQueryParameters()
+	)
 
-	local v6 = self.props.resellerUserAssetIds and not Cryo.isEmpty(self.props.resellerUserAssetIds)
-		or self.props.collectibleResellersInstancesIds
-		and not Cryo.isEmpty(self.props.collectibleResellersInstancesIds)
-
-	if v5 == retrievalStatus.Fetching and v6 then
-		v5 = retrievalStatus.Done
+	if defineFastFlag then
+		default2:logEventOnce("challenge_launch_begin")
 	end
 
-	return withStyle(function(p2)
-		return withLocalization({
-			title = "Feature.Catalog.Heading.Sellers",
-			failedMessage = fFlagUpdateNoInternetConnectionText and "Feature.DisplayName.ErrorMessage.SomethingWentWrong" or "Feature.EmptyStatePage.Message.NoInternet"
-		})(function(p3)
-			local theme = p2.Theme
-			return React.createElement(focusable.Frame, {
-				BackgroundColor3 = theme.BackgroundDefault.Color,
-				BackgroundTransparency = theme.BackgroundDefault.Transparency,
-				BorderSizePixel = 0,
-				Size = UDim2.fromScale(1, 1),
-				Position = UDim2.new(0, 0, 0, globalGuiInset.top),
-				Active = true
-			}, {
-				TopBar = React.createElement(module7.Container, {
-					ZIndex = 2,
-					tag = compositionTags.ContentRegion.Header,
-					sideMarginOverride = 0,
-					titleText = p3.title,
-					ref = self.topBarRef,
-					NextSelectionDown = v5 == retrievalStatus.Done and self.gridViewRef or nil,
-					leftItem = module7.BackButton
-				}),
-				LastInputTypeChangedConnection = React.createElement(externalEventConnection, {
-					event = UserInputService.LastInputTypeChanged,
-					callback = function(p4)
-						if p4 then
-							self:setState({ lastInputType = p4 })
+	return module21({ title = "Feature.AccountSettings.Heading.Tab.Security" })(function(p2)
+		return module16.createElement(module3, {
+			isVisible = isVisible,
+			displayOrder = displayOrder,
+			ignoreBackNavigationDisabled = module10(),
+			backNavigationHandledByParent = true,
+			webViewVisible = v6 or isVisible and challengeDisplayed or forceWebViewVisibleOnLoadFailure,
+			windowClosedCallback = function()
+				if not module12() then
+					self:navigateBack()
+				end
+			end,
+			modal = false,
+			isGenericWebview = true,
+			enableOverlayReplacement = true,
+			title = p2.title,
+			url = v7,
+			javaScriptCallback = function(json)
+				if not self.isMounted then
+					return
+				end
+
+				local jsonDecode = HttpService:JSONDecode(json)
+
+				if
+					jsonDecode.moduleID ~= module15.Module.Navigation
+					or jsonDecode.functionName ~= module15.Function.navigateToFeature
+					or not (jsonDecode.params and jsonDecode.params.params)
+				then
+					return
+				end
+
+				if not self.webViewLoaded then
+					if defineFastFlag then
+						default2:logEventOnce("challenge_launch_end")
+					end
+
+					self.webViewLoaded = true
+
+					if self.props.analytics ~= nil and self.props.analytics.Diag ~= nil then
+						self.props.analytics.Diag:reportCounter("ChallengeHybridWebView_NotTimeout", 1)
+					end
+				end
+
+				local params = jsonDecode.params.params
+
+				if params.feature == module15.Feature.ChallengeParsed and params.data.parsed == false then
+					self.challengeInitializationFailed = true
+					self:navigateBack()
+				elseif
+					params.feature == module15.Feature.ChallengeInitialized
+					and params.data.initialized == false
+				then
+					self.challengeInitializationFailed = true
+					self:navigateBack()
+				elseif
+					getFFlagLuaAppEnableCredentialsProtocol()
+					and params.feature == module15.Feature.CredentialsProtocolAvailable
+				then
+					default:isAvailable(
+						default.CredentialsTypes.FIDO2,
+						getFIntLuaAppCredentialsProtocolAvailableTimeout()
+					):andThen(function(p3)
+						local isAvailable = p3.isAvailable or false
+						module6.Execute(params.data.callId, (tostring(isAvailable)))
+					end):catch(function()
+						module6.Execute(params.data.callId, "false")
+					end)
+				elseif
+					getFFlagLuaAppEnableCredentialsProtocol()
+					and params.feature == module15.Feature.GetCredentials
+				then
+					default:getCredentials(
+						default.CredentialsTypes.FIDO2,
+						params.data.authenticationOptionsJSON,
+						getFIntLuaAppCredentialsProtocolTimeout()
+					):andThen(function(p3)
+						if p3 ~= nil then
+							logging.warn("Executing javascript on webview to return GetCredentialsResponse")
+							local jsonEncode = HttpService:JSONEncode(p3)
+							module6.Execute(params.data.callId, jsonEncode)
+						end
+					end):catch(function()
+						module6.Execute(params.data.callId, "")
+					end)
+				elseif params.feature == module15.Feature.GetIntegrityToken then
+					if game:GetEngineFeature("AccountService") and v5 and v5:DeviceIntegrityAvailable() then
+						local deviceIntegrityTokenYield = v5:GetDeviceIntegrityTokenYield(params.data.deviceIntegrityParams)
+
+						if deviceIntegrityTokenYield ~= nil then
+							local jsonEncode = HttpService:JSONEncode(deviceIntegrityTokenYield)
+							module6.Execute(params.data.callId, jsonEncode)
+							return
 						end
 					end
-				}),
-				LoadingStateContainer = React.createElement(loadingStateContainer, {
-					dataStatus = retrievalStatus2.fromRawValue(v5),
-					renderOnLoaded = function()
-						return self:renderOnLoaded()
-					end,
-					renderOnFailed = function()
-						return self:renderOnFailed(p3)
+
+					module6.Execute(params.data.callId, "")
+				elseif params.feature == module15.Feature.ChallengeCompleted then
+					self.completionData = params.data
+
+					self:navigateBack()
+				elseif params.feature == module15.Feature.ChallengeInvalidated then
+					self.invalidationData = params.data
+
+					self:navigateBack()
+				elseif jsonDecode.params.params.feature == module15.Feature.ChallengeDisplayed then
+					self:setState({ challengeDisplayed = true })
+
+					if self.props.onChallengeDisplayed ~= nil then
+						self.props.onChallengeDisplayed()
 					end
-				})
-			})
-		end)
+				end
+			end
+		})
 	end)
 end
 
-local v5 = RoactRodux.connect(function(data, data2)
-	local itemId = data2.itemId
-	local itemType = data2.itemType
+local v6 = RoactNavigation.withNavigation(extended)
 
-	local v6 = itemData(data.AvatarExperience.Common, itemId, itemType)
-	local id = v6 and v6.product and v6.product.id
-	local resellerUserAssetIds = v6 and v6.resellerUserAssetIds
-
-	local collectibleItemId = data2.collectibleItemId
-	local instanceIdsList
-
-	if collectibleItemId ~= nil then
-		local collectiblesResellersInstances = data.AvatarExperience.Common.Collectibles.CollectiblesResellersInstances
-
-		instanceIdsList = collectiblesResellersInstances
-			and collectiblesResellersInstances[collectibleItemId]
-			and collectiblesResellersInstances[collectibleItemId].InstanceIdsList
-	end
-
+local v7 = useSheetNavigation.connect(nil, function(p2)
 	return {
-		globalGuiInset = data.GlobalGuiInset,
-		hasMoreRows = data.AvatarExperience.Catalog.ResellerCursor.hasMoreRows,
-		fetchingStatus = performFetch.GetStatus(
-			data,
-			module11.GetResellersKey .. tostring(collectibleItemId or itemId)
-		),
-		productId = id,
-		purchaseFetchingState = performFetch.GetStatus(data, module11.PurchaseProductKey .. tostring(id)),
-		resellerCursor = data.AvatarExperience.Catalog.ResellerCursor.nextPageCursor,
-		resellerUserAssetIds = resellerUserAssetIds,
-		screenSize = data.ScreenSize,
-		collectibleResellersInstancesIds = instanceIdsList
-	}
-end, function(callback)
-	return {
-		clearResellerCursor = function()
-			return callback(module18(nil))
-		end,
-		closeFocusedScreen = function(p2)
-			callback(module10(p2))
+		setBackNavigationDisabled = function(p3)
+			return module2.setDisabled(p3)
 		end
 	}
-end)(extended)
+end)(v6)
 
-local v6 = roactServices.connect({ networking = module6 })(v5)
-
-local v7 = module9((module15((roactAppPolicy.connect(function(p2, p3)
-	return { enableContinuousLoad = p2.getEnableContinuousLoad() }
-end)(v6)))))
-
-return function(p2)
-	local v8 = useDispatch()
-	local v9 = module4(module6)
-	local v10 = useSelector(function(p3)
-		return p3.AvatarExperience.Catalog.ResellerCursor.nextPageCursor
-	end)
-
-	local collectibleItemId = p2.navigation.state.params.collectibleItemId
-	local itemId = p2.navigation.state.params.itemId
-
-	local v11 = React.useCallback(function()
-		if collectibleItemId then
-			return v8(module17(v9, collectibleItemId, v10, module11.MaxResellersPerPage))
-		end
-
-		return v8(module16(v9, itemId, v10, module11.MaxResellersPerPage, false))
-	end, { collectibleItemId, v10, itemId })
-
-	local v12 = React.useCallback(function()
-		if collectibleItemId then
-			return v8(module17(v9, collectibleItemId, nil, module11.MaxResellersPerPage))
-		end
-
-		return v8(module16(v9, itemId, nil, module11.MaxResellersPerPage, true))
-	end, { collectibleItemId, itemId })
-
-	local v13, v14 = module3(v11)
-	local v15, v16 = module3(v12)
-	local v17 = v13.status == module.Pending or v15.status == module.Pending
-
-	local v19 = useResellersPageFocusNavigationBindings(nil, React.useCallback(function()
-		v8(module10(p2.navigation))
-	end, { p2.navigation, v8 }))
-	local udim
-
-	if module23 then
-		local v20 = useSelector(module7.selectTopBarHeight)
-
-		if fFlagAppIaScrollAway and module22.getScrollAwayEnabled() then
-			udim = UDim.new(0, 24 + v20)
-		else
-			udim = UDim.new(0, 24)
-		end
-	end
-
-	local createElement = React.createElement
-
-	local join = Cryo.Dictionary.join
-
-	if not module23 then
-		udim = nil
-	end
-
-	return createElement(v7, join(p2, {
-		loadMoreItems = v14,
-		fetchInitialItems = v16,
-		isFetchingMore = v17,
-		focusNavigationRef = v19,
-		pagePaddingTop = udim
-	}))
-end
+return (roactServices.connect({ analytics = module17 })(v7))

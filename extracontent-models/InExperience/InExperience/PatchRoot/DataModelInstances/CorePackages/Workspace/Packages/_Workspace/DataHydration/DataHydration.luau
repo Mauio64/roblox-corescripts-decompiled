@@ -28,12 +28,16 @@ local FFlagSduiBuyRobuxHydration = SharedFlags.FFlagSduiBuyRobuxHydration
 
 local UserProfile = require(script.UserProfile)
 local Community = require(script.Community)
+local Group = require(script.Group)
 local CommunityUserMembership = require(script.CommunityUserMembership)
 local NotificationBadge = require(script.NotificationBadge)
 local LeaderboardStats = require(script.LeaderboardStats)
 local BuyRobux = require(script.BuyRobux)
 
 local DataHydration = {
+	["jest.config"] = nil,
+	["jest.config"] = nil,
+	["jest.config"] = nil,
 	["jest.config"] = script["jest.config"],
 	createDataResolver = require(script.createDataResolver),
 	createDataCache = require(script.createDataCache),
@@ -62,6 +66,7 @@ local DataHydration = {
 	UserSettings = UserSettings,
 	UserProfile = UserProfile,
 	Community = Community,
+	Group = Group,
 	CommunityUserMembership = CommunityUserMembership
 }
 

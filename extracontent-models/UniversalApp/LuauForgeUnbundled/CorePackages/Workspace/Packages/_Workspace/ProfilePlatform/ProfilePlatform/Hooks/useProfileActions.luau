@@ -28,6 +28,10 @@ local useShortUrl = ProfileShareLinks.Hooks.useShortUrl
 local useGetOrGenerateLinkUrl = ProfileShareLinks.Hooks.useGetOrGenerateLinkUrl
 local useEffectOnce = RoactUtils.Hooks.useEffectOnce
 
+local fFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
+
+local v5 = if fFlagFriendsCallingClientGate_DEV then require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/FriendsCalling/useIsCallButtonDisabled") else nil
+
 local fFlagProfilePlatformAddTC = SharedFlags.FFlagProfilePlatformAddTC
 
 local fFlagEnablePlatformProfileContextualMenuOption = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnablePlatformProfileContextualMenuOption
@@ -61,27 +65,27 @@ local FFlagProfilePlatformEnableUserFollow = require("@game/CorePackages/Workspa
 
 local unixTimestampMillis = tostring(DateTime.now().UnixTimestampMillis)
 
-local v5 = { skipFetch = true }
+local v6 = { skipFetch = true }
 
 return function(p2)
-	local v6 = useLocalUserId()
-	local v7 = useDispatch()
-	local v8 = useNavigation()
-	local v9 = useProfileWrapperContext()
-	local navigateToTransfer = if v9.navigateTo then v9.navigateTo.navigateToTransfer or nil else nil
+	local v7 = useLocalUserId()
+	local v8 = useDispatch()
+	local v9 = useNavigation()
+	local v10 = useProfileWrapperContext()
+	local navigateToTransfer = if v10.navigateTo then v10.navigateTo.navigateToTransfer or nil else nil
 
-	local v10 = useProfileAnalyticsContext()
-	local v11 = useShortUrl()
-	useEffectOnce(useGetOrGenerateLinkUrl(), v11 == nil)
+	local v11 = useProfileAnalyticsContext()
+	local v12 = useShortUrl()
+	useEffectOnce(useGetOrGenerateLinkUrl(), v12 == nil)
 
-	local v13 = React.useMemo(function()
-		return string.format("%s&source=ProfileShare&stamp=%s", v11 or "", unixTimestampMillis)
-	end, { v11 })
+	local v14 = React.useMemo(function()
+		return string.format("%s&source=ProfileShare&stamp=%s", v12 or "", unixTimestampMillis)
+	end, { v12 })
 
 	local acceptFriend = TextKeys.AcceptFriend
 	local addFriend = TextKeys.AddFriend
 
-	local v15 = {
+	local v16 = {
 		[Enums.ProfileActions.AcceptFriendRequest] = acceptFriend,
 		[Enums.ProfileActions.AcceptOffNetworkFriendRequest] = acceptFriend,
 		[Enums.ProfileActions.AddFriend] = addFriend,
@@ -89,126 +93,126 @@ return function(p2)
 		[Enums.ProfileActions.AddFriendFromContactsSent] = TextKeys.PendingRequest
 	}
 	local addTrustedConnection = Enums.ProfileActions.AddTrustedConnection
-	local v16 = if fFlagProfilePlatformAddTC then TextKeys.AddTrustedConnection else nil
-	v15[addTrustedConnection] = v16
+	local v17 = if fFlagProfilePlatformAddTC then TextKeys.AddTrustedConnection else nil
+	v16[addTrustedConnection] = v17
 
 	local addIncomingTrustedConnection = Enums.ProfileActions.AddIncomingTrustedConnection
-	local v17 = if fFlagProfilePlatformAddTC then TextKeys.AcceptTrustedConnection else nil
-	v15[addIncomingTrustedConnection] = v17
+	local v18 = if fFlagProfilePlatformAddTC then TextKeys.AcceptTrustedConnection else nil
+	v16[addIncomingTrustedConnection] = v18
 
-	v15[Enums.ProfileActions.Block] = TextKeys.Block
-	v15[Enums.ProfileActions.CannotAddFriend] = addFriend
-	v15[Enums.ProfileActions.Chat] = TextKeys.Chat
-	v15[Enums.ProfileActions.UnlockChat] = TextKeys.UnlockChat
-	v15[Enums.ProfileActions.EditAlias] = TextKeys.CustomizeName
+	v16[Enums.ProfileActions.Block] = TextKeys.Block
+	v16[Enums.ProfileActions.CannotAddFriend] = addFriend
+	v16[Enums.ProfileActions.Chat] = TextKeys.Chat
+	v16[Enums.ProfileActions.UnlockChat] = TextKeys.UnlockChat
+	v16[Enums.ProfileActions.EditAlias] = TextKeys.CustomizeName
 	local editAppearance = Enums.ProfileActions.EditAppearance
-	local v18 = if FFlagProfilePlatformEnableEditAppearanceMenu then TextKeys.EditAppearance else nil
-	v15[editAppearance] = v18
+	local v19 = if FFlagProfilePlatformEnableEditAppearanceMenu then TextKeys.EditAppearance else nil
+	v16[editAppearance] = v19
 
 	local editEmotes = Enums.ProfileActions.EditEmotes
-	local v19 = if FFlagProfilePlatformEnableEditAppearanceMenu then TextKeys.EditEmotes else nil
-	v15[editEmotes] = v19
+	local v20 = if FFlagProfilePlatformEnableEditAppearanceMenu then TextKeys.EditEmotes else nil
+	v16[editEmotes] = v20
 
 	local switchAvatar = Enums.ProfileActions.SwitchAvatar
-	local v20 = if FFlagProfilePlatformEnableEditAppearanceMenu then TextKeys.SwitchAvatar else nil
-	v15[switchAvatar] = v20
+	local v21 = if FFlagProfilePlatformEnableEditAppearanceMenu then TextKeys.SwitchAvatar else nil
+	v16[switchAvatar] = v21
 
 	local editBackground = Enums.ProfileActions.EditBackground
 
-	local v21 = if FFlagProfilePlatformEnableEditAppearanceMenu and FFlagProfilePlatformEditBackgroundMenuItem then TextKeys.EditBackground else nil
-	v15[editBackground] = v21
+	local v22 = if FFlagProfilePlatformEnableEditAppearanceMenu and FFlagProfilePlatformEditBackgroundMenuItem then TextKeys.EditBackground else nil
+	v16[editBackground] = v22
 
-	v15[Enums.ProfileActions.EditAvatar] = TextKeys.EditAvatar
+	v16[Enums.ProfileActions.EditAvatar] = TextKeys.EditAvatar
 	local editLook = Enums.ProfileActions.EditLook
-	local v22 = if FFlagProfilePlatformEnableEditLook then TextKeys.EditLook else nil
-	v15[editLook] = v22
+	local v23 = if FFlagProfilePlatformEnableEditLook then TextKeys.EditLook else nil
+	v16[editLook] = v23
 
-	v15[Enums.ProfileActions.EditProfile] = TextKeys.EditProfile
-	v15[Enums.ProfileActions.IgnoreFriendRequest] = TextKeys.IgnoreFriendRequest
-	v15[Enums.ProfileActions.JoinExperience] = TextKeys.Join
+	v16[Enums.ProfileActions.EditProfile] = TextKeys.EditProfile
+	v16[Enums.ProfileActions.IgnoreFriendRequest] = TextKeys.IgnoreFriendRequest
+	v16[Enums.ProfileActions.JoinExperience] = TextKeys.Join
 	local playExperience = Enums.ProfileActions.PlayExperience
-	local v23
+	local v24
 
 	if fFlagJoinabilityCTAContextCopy then
-		v23 = TextKeys.Play
+		v24 = TextKeys.Play
 	elseif fFlagJoinabilityCTARefactor then
-		v23 = TextKeys.Join
+		v24 = TextKeys.Join
 	end
 
-	v15[playExperience] = v23
+	v16[playExperience] = v24
 
-	v15[Enums.ProfileActions.PendingFriendRequest] = TextKeys.PendingRequest
-	v15[Enums.ProfileActions.QrCode] = TextKeys.ToQRCode
-	v15[Enums.ProfileActions.Report] = TextKeys.Report
-	v15[Enums.ProfileActions.ShareProfile] = TextKeys.ShareProfile
-	v15[Enums.ProfileActions.Unblock] = TextKeys.Unblock
-	v15[Enums.ProfileActions.Unfriend] = TextKeys.Unfriend
-	v15[Enums.ProfileActions.CopyLink] = TextKeys.CopyLink
-	v15[Enums.ProfileActions.JoinCommunity] = TextKeys.JoinCommunity
-	v15[Enums.ProfileActions.CancelJoinCommunityRequest] = TextKeys.CancelJoinCommunityRequest
-	v15[Enums.ProfileActions.ViewCommunity] = TextKeys.ViewCommunity
-	v15[Enums.ProfileActions.ViewFullProfile] = TextKeys.ViewFullProfile
-	v15[Enums.ProfileActions.LeaveCommunity] = TextKeys.LeaveCommunity
-	v15[Enums.ProfileActions.MakePrimaryCommunity] = TextKeys.MakePrimaryCommunity
-	v15[Enums.ProfileActions.RemovePrimaryCommunity] = TextKeys.RemovePrimaryCommunity
-	v15[Enums.ProfileActions.Follow] = TextKeys.Follow
-	v15[Enums.ProfileActions.Unfollow] = TextKeys.Unfollow
-	v15[Enums.ProfileActions.RemoveTrustedConnection] = TextKeys.RemoveTrustedConnection
+	v16[Enums.ProfileActions.PendingFriendRequest] = TextKeys.PendingRequest
+	v16[Enums.ProfileActions.QrCode] = TextKeys.ToQRCode
+	v16[Enums.ProfileActions.Report] = TextKeys.Report
+	v16[Enums.ProfileActions.ShareProfile] = TextKeys.ShareProfile
+	v16[Enums.ProfileActions.Unblock] = TextKeys.Unblock
+	v16[Enums.ProfileActions.Unfriend] = TextKeys.Unfriend
+	v16[Enums.ProfileActions.CopyLink] = TextKeys.CopyLink
+	v16[Enums.ProfileActions.JoinCommunity] = TextKeys.JoinCommunity
+	v16[Enums.ProfileActions.CancelJoinCommunityRequest] = TextKeys.CancelJoinCommunityRequest
+	v16[Enums.ProfileActions.ViewCommunity] = TextKeys.ViewCommunity
+	v16[Enums.ProfileActions.ViewFullProfile] = TextKeys.ViewFullProfile
+	v16[Enums.ProfileActions.LeaveCommunity] = TextKeys.LeaveCommunity
+	v16[Enums.ProfileActions.MakePrimaryCommunity] = TextKeys.MakePrimaryCommunity
+	v16[Enums.ProfileActions.RemovePrimaryCommunity] = TextKeys.RemovePrimaryCommunity
+	v16[Enums.ProfileActions.Follow] = TextKeys.Follow
+	v16[Enums.ProfileActions.Unfollow] = TextKeys.Unfollow
+	v16[Enums.ProfileActions.RemoveTrustedConnection] = TextKeys.RemoveTrustedConnection
 	local viewAbout = Enums.ProfileActions.ViewAbout
-	local v24 = if fFlagProfilePlatformNewProfileHeader then TextKeys.AboutThisProfile else nil
-	v15[viewAbout] = v24
+	local v25 = if fFlagProfilePlatformNewProfileHeader then TextKeys.AboutThisProfile else nil
+	v16[viewAbout] = v25
 
 	local viewPlatformProfile = Enums.ProfileActions.ViewPlatformProfile
-	local v25 = if fFlagEnablePlatformProfileContextualMenuOption then TextKeys.ViewPlatformProfile else nil
-	v15[viewPlatformProfile] = v25
+	local v26 = if fFlagEnablePlatformProfileContextualMenuOption then TextKeys.ViewPlatformProfile else nil
+	v16[viewPlatformProfile] = v26
 
 	local currencyTransfer = Enums.ProfileActions.CurrencyTransfer
-	local v26 = if fFlagProfilePlatformEnableCurrencyTransfer then TextKeys.CurrencyTransfer else nil
-	v15[currencyTransfer] = v26
+	local v27 = if fFlagProfilePlatformEnableCurrencyTransfer then TextKeys.CurrencyTransfer else nil
+	v16[currencyTransfer] = v27
 
 	local tradeItems = Enums.ProfileActions.TradeItems
-	local v27 = if FFlagProfilePlatformEnableTradeItems then TextKeys.TradeItems else nil
-	v15[tradeItems] = v27
-	v15.friendAcceptedToast = TextKeys.FriendAdded
-	v15.friendRemovedToast = TextKeys.FriendRemoved
-	v15.trustedConnectionRemovedToast = TextKeys.TrustedConnectionRemoved
-	v15.friendRequestSentToast = TextKeys.FriendRequestSent
-	v15.friendRequestIgnoredToast = TextKeys.RequestIgnored
-	local v28 = if FFlagProfilePlatformEnableUserFollow then TextKeys.Followed else nil
-	v15.followedToast = v28
-	local v29 = if FFlagProfilePlatformEnableUserFollow then TextKeys.Unfollowed else nil
-	v15.unfollowedToast = v29
-	v15.userBlockedToast = TextKeys.UserBlocked
-	v15.blockLimitReachedToast = TextKeys.BlockLimitReached
-	v15.blocktargetAlreadyBlockedToast = TextKeys.BlockTargetAlreadyBlocked
-	v15.blockedOnPlatformToast = TextKeys.UnblockTargetBlockedOnPlatform
-	v15.unblockTargetNotBlockedToast = TextKeys.UnblockTargetNotBlocked
-	v15.unblockTargetParentManagedToast = TextKeys.UnblockTargetParentManaged
-	v15.somethingIsWrongToast = TextKeys.SomethingIsWrong
+	local v28 = if FFlagProfilePlatformEnableTradeItems then TextKeys.TradeItems else nil
+	v16[tradeItems] = v28
+	v16.friendAcceptedToast = TextKeys.FriendAdded
+	v16.friendRemovedToast = TextKeys.FriendRemoved
+	v16.trustedConnectionRemovedToast = TextKeys.TrustedConnectionRemoved
+	v16.friendRequestSentToast = TextKeys.FriendRequestSent
+	v16.friendRequestIgnoredToast = TextKeys.RequestIgnored
+	local v29 = if FFlagProfilePlatformEnableUserFollow then TextKeys.Followed else nil
+	v16.followedToast = v29
+	local v30 = if FFlagProfilePlatformEnableUserFollow then TextKeys.Unfollowed else nil
+	v16.unfollowedToast = v30
+	v16.userBlockedToast = TextKeys.UserBlocked
+	v16.blockLimitReachedToast = TextKeys.BlockLimitReached
+	v16.blocktargetAlreadyBlockedToast = TextKeys.BlockTargetAlreadyBlocked
+	v16.blockedOnPlatformToast = TextKeys.UnblockTargetBlockedOnPlatform
+	v16.unblockTargetNotBlockedToast = TextKeys.UnblockTargetNotBlocked
+	v16.unblockTargetParentManagedToast = TextKeys.UnblockTargetParentManaged
+	v16.somethingIsWrongToast = TextKeys.SomethingIsWrong
 
-	v15.alreadyFriendError = TextKeys.AlreadyFriendError
-	v15.defaultFriendingError = TextKeys.DefaultFriendingError
-	v15.invalidNicknameError = TextKeys.InvalidNicknameError
-	v15.invalidTargetUserError = TextKeys.InvalidTargetUserError
-	v15.maxFriendsError = TextKeys.MaxFriendsError
-	v15.unauthorizedError = TextKeys.UnauthorizedError
-	v15.userBannedError = TextKeys.UserBannedError
-	v15.userBlockedError = TextKeys.UserBlockedError
-	v15.userNotPassedCaptchaError = TextKeys.UserNotPassedCaptchaError
-	v15.tooManyRequestsError = TextKeys.TooManyRequestsError
-	local v30 = useLocalization(v15)
+	v16.alreadyFriendError = TextKeys.AlreadyFriendError
+	v16.defaultFriendingError = TextKeys.DefaultFriendingError
+	v16.invalidNicknameError = TextKeys.InvalidNicknameError
+	v16.invalidTargetUserError = TextKeys.InvalidTargetUserError
+	v16.maxFriendsError = TextKeys.MaxFriendsError
+	v16.unauthorizedError = TextKeys.UnauthorizedError
+	v16.userBannedError = TextKeys.UserBannedError
+	v16.userBlockedError = TextKeys.UserBlockedError
+	v16.userNotPassedCaptchaError = TextKeys.UserNotPassedCaptchaError
+	v16.tooManyRequestsError = TextKeys.TooManyRequestsError
+	local v31 = useLocalization(v16)
 
-	local v31 = React.useCallback(function()
-		v9.navigateTo.previousView(true)
-	end, { v9.navigateTo.previousView })
-	local profileId = v9.profileId
-	local profileType = v9.profileType
-	local v32
+	local v32 = React.useCallback(function()
+		v10.navigateTo.previousView(true)
+	end, { v10.navigateTo.previousView })
+	local profileId = v10.profileId
+	local profileType = v10.profileType
+	local v33
 
 	if FFlagProfilePlatformPresenceStoreMigration then
-		v32 = useGetPresenceByUserId(profileId, v5)
+		v33 = useGetPresenceByUserId(profileId, v6)
 	elseif fFlagProfilePlatformPassPresenceToJoinUserInExperience then
-		v32 = useSelector(function(p3)
+		v33 = useSelector(function(p3)
 			return Presence.Selectors.getUserPresenceByUserId(p3, profileId)
 				or {
 					userPresenceType = Presence.Enums.PresenceType.Offline,
@@ -220,79 +224,88 @@ return function(p2)
 	local aboutSections, profileName
 
 	if fFlagProfilePlatformNewProfileHeader then
-		local v33 = useAboutSections()
-		aboutSections = v33.aboutSections
+		local v34 = useAboutSections()
+		aboutSections = v34.aboutSections
 
 		if fFlagProfileAboutDetailsUseSheet then
-			profileName = v33.profileName
+			profileName = v34.profileName
 		end
 	end
 
-	local v33 = if FFlagProfilePlatformRefreshActionsRespectPolicies then useActionsComponentRequest() else nil
+	local v34 = if FFlagProfilePlatformRefreshActionsRespectPolicies then useActionsComponentRequest() else nil
 
-	local v34 = if FFlagHideLeaveFromOpenCommunityOwner then useProfileJson() else nil
-	local v35
+	local v35 = if FFlagHideLeaveFromOpenCommunityOwner then useProfileJson() else nil
+	local v36
 
 	if FFlagHideLeaveFromOpenCommunityOwner and profileType == Enums.ProfileTypes.Community then
-		v35 = module13(v34, v6)
+		v36 = module13(v35, v7)
 	else
-		v35 = false
+		v36 = false
 	end
 
-	local v37 = {
-		isHomePageCarousel = v9.sourceInfo.source == Enums.Sources.HomepageFriendsCarousel,
-		homepageCarouselAbsolutePosition = v9.sourceInfo.homepageCarouselAbsolutePosition,
-		openGameDetailsPeekViewClosed = v31,
+	local v37 = if fFlagFriendsCallingClientGate_DEV then v5() else false
+
+	local v39 = {
+		isHomePageCarousel = v10.sourceInfo.source == Enums.Sources.HomepageFriendsCarousel,
+		homepageCarouselAbsolutePosition = v10.sourceInfo.homepageCarouselAbsolutePosition,
+		openGameDetailsPeekViewClosed = v32,
 		presence = 0
 	}
 
 	if not fFlagProfilePlatformPassPresenceToJoinUserInExperience then
-		v32 = nil
+		v33 = nil
 	end
 
-	v37.presence = v32
-	local v38 = useJoinUserInExperience(profileId, v37)
+	v39.presence = v33
+	local v40 = useJoinUserInExperience(profileId, v39)
 
-	local qRCodePage = v9.navigateTo.qRCodePage
-	local editUsername = v9.navigateTo.editUsername
+	local qRCodePage = v10.navigateTo.qRCodePage
+	local editUsername = v10.navigateTo.editUsername
 
-	local editEmotes2 = if FFlagProfilePlatformEnableEditAppearanceMenu then v9.navigateTo.editEmotes else nil
+	local editEmotes2 = if FFlagProfilePlatformEnableEditAppearanceMenu then v10.navigateTo.editEmotes else nil
 
-	local switchAvatar2 = if FFlagProfilePlatformEnableEditAppearanceMenu then v9.navigateTo.switchAvatar else nil
+	local switchAvatar2 = if FFlagProfilePlatformEnableEditAppearanceMenu then v10.navigateTo.switchAvatar else nil
 
-	local editAvatar = v9.navigateTo.editAvatar
+	local editAvatar = v10.navigateTo.editAvatar
 
-	local v39 = useProfileShareLink({ context = contexts.ProfileCard })
+	local v41 = useProfileShareLink({ context = contexts.ProfileCard })
 
-	local v40 = {
-		localized = v30,
-		analytics = v10,
+	local v42 = {
+		localized = v31,
+		analytics = v11,
 		buttonSurface = p2,
-		profileWrapperContext = v9,
-		navigateTo = v9.navigateTo,
-		dispatch = v7,
+		profileWrapperContext = v10,
+		navigateTo = v10.navigateTo,
+		dispatch = v8,
 		profileId = profileId,
-		localUserId = v6,
-		navigation = v8,
+		localUserId = v7,
+		navigation = v9,
 		profileType = profileType,
-		experienceUtilities = v38,
-		profileShareLink = v39,
-		PROFILE_SHARE_LINK_URL = v13,
+		experienceUtilities = v40,
+		profileShareLink = v41,
+		PROFILE_SHARE_LINK_URL = v14,
 		aboutSections = if fFlagProfilePlatformNewProfileHeader then aboutSections else nil,
 		aboutProfileName = if fFlagProfileAboutDetailsUseSheet then profileName else nil,
-		actionsComponentRequest = if FFlagProfilePlatformRefreshActionsRespectPolicies then v33 else nil,
-		viewerOwnsOpenCommunity = v35
+		actionsComponentRequest = if FFlagProfilePlatformRefreshActionsRespectPolicies then v34 else nil,
+		viewerOwnsOpenCommunity = v36,
+		isCallButtonDisabled = 0
 	}
+
+	if not fFlagFriendsCallingClientGate_DEV then
+		v37 = nil
+	end
+
+	v42.isCallButtonDisabled = v37
 
 	local useMemo = React.useMemo
 	local function fn()
 		local result = {}
 
-		for k, v44 in ProfileActions do
-			local v45 = v44(v40)
+		for k, v46 in ProfileActions do
+			local v47 = v46(v42)
 
-			if v45 ~= nil then
-				result[k] = v45
+			if v47 ~= nil then
+				result[k] = v47
 			end
 		end
 
@@ -303,9 +316,9 @@ return function(p2)
 		navigateToTransfer = nil
 	end
 
-	local joinExperience = v38.joinExperience
-	local playExperience2 = if fFlagJoinabilityCTARefactor then v38.playExperience else nil
-	local isLoading = v38.isLoading
+	local joinExperience = v40.joinExperience
+	local playExperience2 = if fFlagJoinabilityCTARefactor then v40.playExperience else nil
+	local isLoading = v40.isLoading
 
 	if not fFlagProfilePlatformNewProfileHeader then
 		aboutSections = nil
@@ -315,20 +328,20 @@ return function(p2)
 		profileName = nil
 	end
 
-	local v44 = {
-		v7,
+	local v46 = {
+		v8,
 		profileId,
-		v9,
+		v10,
 		navigateToTransfer,
 		qRCodePage,
-		v30,
-		v6,
-		v8,
+		v31,
+		v7,
+		v9,
 		editUsername,
 		joinExperience,
 		playExperience2,
 		isLoading,
-		v10,
+		v11,
 		p2,
 		aboutSections,
 		profileName,
@@ -351,12 +364,12 @@ return function(p2)
 		switchAvatar2 = nil
 	end
 
-	local isInExperience = v38.isInExperience
+	local isInExperience = v40.isInExperience
 
 	if not FFlagProfilePlatformRefreshActionsRespectPolicies then
-		v33 = nil
+		v34 = nil
 	end
 
-	v44[17], v44[18], v44[19], v44[20], v44[21], v44[22], v44[23], v44[24], v44[25] = profileType, editAvatar, editEmotes2, switchAvatar2, v13, isInExperience, v40, v33, v35
-	return (useMemo(fn, v44))
+	v46[17], v46[18], v46[19], v46[20], v46[21], v46[22], v46[23], v46[24], v46[25] = profileType, editAvatar, editEmotes2, switchAvatar2, v14, isInExperience, v42, v34, v36
+	return (useMemo(fn, v46))
 end

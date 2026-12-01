@@ -6,7 +6,7 @@ local shouldUseDeviceSafeInsets = require("@game/CorePackages/Workspace/Packages
 
 local fFlagFixOverlayTopInsetForDeviceSafeInsets = require("@game/CorePackages/Workspace/Packages/_Workspace/AppBlox/SharedFlags").FFlagFixOverlayTopInsetForDeviceSafeInsets
 
-local snackbar = Foundation.Snackbar
+local snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local useScaledValue = Foundation.Hooks.useScaledValue
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 
@@ -74,7 +74,7 @@ local function SnackbarWrapper(props)
 
 	local v16 = if not props.hideCloseAffordance then props.closeSnackbar else nil
 	v15.onClose = v16
-	return createElement("Frame", v12, { createElement2(snackbar, v15) })
+	return createElement("Frame", v12, { createElement2(snackbar_DEPRECATED, v15) })
 end
 
 return React.memo(SnackbarWrapper)

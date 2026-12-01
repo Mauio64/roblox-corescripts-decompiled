@@ -1,12 +1,27 @@
-local v5 = {
-	FailedToRead = "Failed to read selected text.",
-	SystemEnabled = "Read aloud is enabled."
-}
+local RunService = game:GetService("RunService")
 
-setmetatable(v5, {
-	__index = function(p2, p3)
-		error(string.format("%q is not a valid system text key", (tostring(p3))), 2)
+local HttpService = game:GetService("HttpService")
+
+local roRum = require("@luauforge/bundled/irF").RoRum
+
+local isStudio = RunService:IsStudio()
+
+local function generateGuid()
+	return HttpService:GenerateGUID(false):lower()
+end
+
+local v5 = roRum.new({
+	generateId = generateGuid,
+	generateTraceId = function()
+		return HttpService:GenerateGUID(false):gsub("-", ""):lower()
+	end,
+	generateSpanId = function()
+		return HttpService:GenerateGUID(false):gsub("-", ""):sub(1, 16):lower()
 	end
 })
+
+if isStudio then
+	print("[LuaAppRoRum] Initialized successfully")
+end
 
 return v5

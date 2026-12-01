@@ -39,7 +39,7 @@ local v6 = {
 	[presenceType2.InStudio] = presenceType.InStudio
 }
 
-function LUAUFORGE_MODULE_GLOBALS_edF_FriendsLandingContainer(p2)
+function LUAUFORGE_MODULE_GLOBALS_elm_FriendsLandingContainer(p2)
 	React.useEffect(function()
 		ixpServiceWrapper:LogFlagLinkedUserLayerExposure(appUserLayers.ConnectionsHubExposureLayer)
 
@@ -166,4 +166,4 @@ function LUAUFORGE_MODULE_GLOBALS_edF_FriendsLandingContainer(p2)
 	return createElement(FriendsLandingPage, v18)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_edF_FriendsLandingContainer
+return LUAUFORGE_MODULE_GLOBALS_elm_FriendsLandingContainer

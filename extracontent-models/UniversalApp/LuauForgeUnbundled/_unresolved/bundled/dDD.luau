@@ -1,18 +1,43 @@
-local url = require("@luauforge/bundled/dDl").Url
+local topicInfosReducer = require("@luauforge/bundled/dAs").TopicInfosReducer
+local gameSortGroups = require("@luauforge/bundled/dAo").GameSortGroups
+local module = require("@luauforge/bundled/dAf")
+local promiseUtilities = require("@luauforge/bundled/dAZ").Utils.PromiseUtilities
 
-return function(callback, p2, p3)
-	if p2 == "" then
-		error("GetSongExperiences: songId cannot be an empty string")
+local module2 = require("@luauforge/bundled/dDE")
+
+return function(p2, p3, p4, p5, p6)
+	local v5 = p3 or gameSortGroups.Games
+
+	assert(v5, "not nil")
+
+	return function(object)
+		local v6 = {}
+		local state = object:getState()
+
+		if p4 then
+			if state.Personalization[topicInfosReducer.key][p4] then
+				table.insert(
+					v6,
+					(object:dispatch(module2(p2, state.Personalization[topicInfosReducer.key][p4], nil, p5)))
+				)
+			else
+				module.reject()
+			end
+		else
+			local count = #state.GameSortGroups[v5].sorts
+
+			if p6 ~= nil then
+				count = math.min(p6, count)
+			end
+
+			for i = 1, count do
+				local sort = state.GameSortGroups[v5].sorts[i]
+				local v7 = state.Personalization[topicInfosReducer.key][sort]
+
+				table.insert(v6, (object:dispatch(module2(p2, v7, nil, p5))))
+			end
+		end
+
+		return promiseUtilities.Batch(v6)
 	end
-
-	local v5 = not (p3 and p3 >= 0 and p3 <= 100) and 20 or p3
-	return callback(
-		string.format(
-			"%smusic-discovery/v1/song-experiences?asset_id=%s&limit=%s",
-			url.APIS_URL,
-			tostring(p2),
-			(tostring(v5))
-		),
-		"GET"
-	)
 end

@@ -88,12 +88,15 @@ local function CenterSheet(p, ref)
 	end)
 
 	local v10, v11 = useAnimatedBinding(size_800, function()
+		if Flags.FoundationCenterSheetOverlayShadow and ref2.current then
+			return
+		end
+
 		setState(false)
 	end)
 
 	local hasActionsDivider, setHasActionsDivider = React.useBinding(false)
 	local hasHeader, setHasHeader = React.useBinding(false)
-
 	local hasFullBleed = childrenHasFullBleed(v2.children)
 	local fullBleedHeight, setFullBleedHeight = React.useBinding(0)
 
@@ -323,7 +326,8 @@ local function CenterSheet(p, ref)
 	local shadowHost
 
 	if Flags.FoundationCenterSheetOverlayShadow then
-		shadowHost = React.createElement(View, {
+		local createElement6 = React.createElement
+		local v20 = {
 			ZIndex = 2,
 			sizeConstraint = {
 				MaxSize = Vector2.new(
@@ -338,10 +342,24 @@ local function CenterSheet(p, ref)
 				return UDim2.new(0.5, 0, 0.5, p2)
 			end),
 			tag = "anchor-center-center size-full",
-			GroupTransparency = v10:map(function(p2: number)
+			testId = `{v2.testId}--shadow-host`,
+			GroupTransparency = 0,
+			Visible = 0
+		}
+		local groupTransparency
+
+		if state then
+			groupTransparency = v10:map(function(p2: number)
 				return p2 / size_800
 			end)
-		}, {
+		end
+
+		v20.GroupTransparency = groupTransparency
+
+		v20.Visible = v10:map(function(p2: number): boolean
+			return not (ref2.current and size_800 <= p2)
+		end)
+		shadowHost = createElement6(View, v20, {
 			SheetContainer = React.createElement(View, {
 				ref = ref4,
 				ZIndex = 2,
@@ -350,8 +368,8 @@ local function CenterSheet(p, ref)
 				tag = "col align-y-center anchor-center-center size-full padding-medium",
 				testId = `{v2.testId}--center-sheet-container`,
 				onAbsoluteSizeChanged = function(p2)
-					local v20 = v4.Margin.Medium * 2
-					v8((math.min(p2.AbsoluteSize.Y - v20, v6)))
+					local v21 = v4.Margin.Medium * 2
+					v8((math.min(p2.AbsoluteSize.Y - v21, v6)))
 				end
 			}, nil)
 		})

@@ -14,6 +14,9 @@ local GameInviteInviteButton = require(script.Parent.GameInviteInviteButton)
 local friendMetadataLine = require(script.Parent.friendMetadataLine)
 local FFlagGameInviteInExpLivePresence = require(GameInvite.Flags.FFlagGameInviteInExpLivePresence)
 
+local NotificationsCommon = require(parent.NotificationsCommon)
+local isGameInviteJoinForPioneerEnabled = NotificationsCommon.isGameInviteJoinForPioneerEnabled
+
 local v = { skipFetch = true }
 
 local v2 = {
@@ -29,13 +32,13 @@ local function GameInviteFriendRow(data)
 	local rowNumber = data.rowNumber
 	local v3 = useLocalization({
 		inStudio = "Common.Presence.Label.RobloxStudio",
-		online = FFlagGameInviteInExpLivePresence and "Common.Presence.Label.Online" or nil
+		online = (FFlagGameInviteInExpLivePresence or isGameInviteJoinForPioneerEnabled()) and "Common.Presence.Label.Online" or nil
 	})
 
 	local text = friendMetadataLine.getContextText(friend, v3)
 	local presence
 
-	if FFlagGameInviteInExpLivePresence then
+	if FFlagGameInviteInExpLivePresence or isGameInviteJoinForPioneerEnabled() then
 		presence = v2[friend.presence]
 		local lastLocation = friend.lastLocation
 		local v4 = useGetPresenceByUserId(id, v)
@@ -61,7 +64,7 @@ local function GameInviteFriendRow(data)
 
 	local createRow = data.createRow
 
-	if not FFlagGameInviteInExpLivePresence then
+	if not (FFlagGameInviteInExpLivePresence or isGameInviteJoinForPioneerEnabled()) then
 		presence = v2[friend.presence]
 	end
 

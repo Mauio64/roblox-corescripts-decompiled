@@ -59,7 +59,7 @@ if fFlagLuaAppResponsiveEnginePreferredInput and fFlagLuaSupportMicroGamepadPref
 	v9[Enum.PreferredInput.MicroGamepad] = v5.Directional
 end
 
-function LUAUFORGE_MODULE_GLOBALS_xN_getPreferredInput()
+function LUAUFORGE_MODULE_GLOBALS_yC_getPreferredInput()
 	if fFlagLuaAppResponsiveEnginePreferredInput then
 		local preferredInput = UserInputService.PreferredInput or Enum.PreferredInput.KeyboardAndMouse
 		return v9[preferredInput] or v5.Pointer
@@ -85,8 +85,8 @@ function LUAUFORGE_MODULE_GLOBALS_xN_getPreferredInput()
 	return v5.Pointer
 end
 
-function LUAUFORGE_MODULE_GLOBALS_xN_updatePreferredInput()
-	local v10 = LUAUFORGE_MODULE_GLOBALS_xN_getPreferredInput()
+function LUAUFORGE_MODULE_GLOBALS_yC_updatePreferredInput()
+	local v10 = LUAUFORGE_MODULE_GLOBALS_yC_getPreferredInput()
 
 	if v10 ~= v8.preferred then
 		v8.preferred = v10
@@ -99,7 +99,7 @@ function LUAUFORGE_MODULE_GLOBALS_xN_updatePreferredInput()
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_xN_updateLastInput()
+function LUAUFORGE_MODULE_GLOBALS_yC_updateLastInput()
 	local v10 = v6[UserInputService:GetLastInputType()]
 
 	if v10 and v10 ~= v8.last then
@@ -108,23 +108,23 @@ function LUAUFORGE_MODULE_GLOBALS_xN_updateLastInput()
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_xN_init()
+function LUAUFORGE_MODULE_GLOBALS_yC_init()
 	if fFlagLuaAppResponsiveEnginePreferredInput then
-		UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(LUAUFORGE_MODULE_GLOBALS_xN_updatePreferredInput)
+		UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(LUAUFORGE_MODULE_GLOBALS_yC_updatePreferredInput)
 	end
 
-	UserInputService.GamepadConnected:Connect(LUAUFORGE_MODULE_GLOBALS_xN_updatePreferredInput)
-	UserInputService:GetPropertyChangedSignal("KeyboardEnabled"):Connect(LUAUFORGE_MODULE_GLOBALS_xN_updatePreferredInput)
-	UserInputService:GetPropertyChangedSignal("MouseEnabled"):Connect(LUAUFORGE_MODULE_GLOBALS_xN_updatePreferredInput)
-	UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(LUAUFORGE_MODULE_GLOBALS_xN_updatePreferredInput)
-	UserInputService:GetPropertyChangedSignal("GamepadEnabled"):Connect(LUAUFORGE_MODULE_GLOBALS_xN_updatePreferredInput)
-	AppCommonLib.connectToIsSpatialChanged(LUAUFORGE_MODULE_GLOBALS_xN_updatePreferredInput)
-	UserInputService.LastInputTypeChanged:Connect(LUAUFORGE_MODULE_GLOBALS_xN_updateLastInput)
-	LUAUFORGE_MODULE_GLOBALS_xN_updateLastInput()
-	LUAUFORGE_MODULE_GLOBALS_xN_updatePreferredInput()
+	UserInputService.GamepadConnected:Connect(LUAUFORGE_MODULE_GLOBALS_yC_updatePreferredInput)
+	UserInputService:GetPropertyChangedSignal("KeyboardEnabled"):Connect(LUAUFORGE_MODULE_GLOBALS_yC_updatePreferredInput)
+	UserInputService:GetPropertyChangedSignal("MouseEnabled"):Connect(LUAUFORGE_MODULE_GLOBALS_yC_updatePreferredInput)
+	UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(LUAUFORGE_MODULE_GLOBALS_yC_updatePreferredInput)
+	UserInputService:GetPropertyChangedSignal("GamepadEnabled"):Connect(LUAUFORGE_MODULE_GLOBALS_yC_updatePreferredInput)
+	AppCommonLib.connectToIsSpatialChanged(LUAUFORGE_MODULE_GLOBALS_yC_updatePreferredInput)
+	UserInputService.LastInputTypeChanged:Connect(LUAUFORGE_MODULE_GLOBALS_yC_updateLastInput)
+	LUAUFORGE_MODULE_GLOBALS_yC_updateLastInput()
+	LUAUFORGE_MODULE_GLOBALS_yC_updatePreferredInput()
 end
 
-LUAUFORGE_MODULE_GLOBALS_xN_init()
+LUAUFORGE_MODULE_GLOBALS_yC_init()
 
 return {
 	Enum = v5,

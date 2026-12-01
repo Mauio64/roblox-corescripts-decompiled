@@ -1,1 +1,1 @@
-return (require("@luauforge/deferred/hmD").Roact.createContext(nil))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Signals/Signals"))

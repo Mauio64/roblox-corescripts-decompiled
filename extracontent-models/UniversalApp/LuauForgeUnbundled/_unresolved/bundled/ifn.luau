@@ -1,11 +1,22 @@
 local CorePackages = game:GetService("CorePackages")
 
-local React = require(CorePackages.Packages.React)
+local module = require("@luauforge/bundled/gsh")
+local module2 = require("@luauforge/bundled/gsx")
+local Cryo = require(CorePackages.Packages.Cryo)
 
-local module = require("@luauforge/bundled/fAx")
+return function(options, data)
+	local v5 = options or {}
+	assert(v5, "")
 
-local function SduiHomeUserInfoWidget()
-	return React.createElement(module, { sideMargin = 0 })
+	local joined = data.type == module.name and { userModerated = data.userModerated } or v5
+
+	if data.type == module2.name then
+		local joined2 = Cryo.Dictionary.join(joined or {}, {
+			moderationDetail = data.moderationDetail
+		})
+
+		joined = Cryo.Dictionary.join(joined, joined2)
+	end
+
+	return joined
 end
-
-return React.memo(SduiHomeUserInfoWidget)

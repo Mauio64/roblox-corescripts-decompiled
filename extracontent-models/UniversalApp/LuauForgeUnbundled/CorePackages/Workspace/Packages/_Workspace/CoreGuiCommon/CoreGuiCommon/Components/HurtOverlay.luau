@@ -35,7 +35,7 @@ v5.hideOverlay = createState2({ size = v9, transparency = 1 }, {
 	})
 })
 
-function LUAUFORGE_MODULE_GLOBALS_gdE_HurtOverlay(p2)
+function LUAUFORGE_MODULE_GLOBALS_glV_HurtOverlay(p2)
 	local mockStarterGui = p2.mockStarterGui or StarterGui
 	local v10, v11 = Motion.useMotion(v5.hideOverlay)
 
@@ -115,4 +115,4 @@ function LUAUFORGE_MODULE_GLOBALS_gdE_HurtOverlay(p2)
 	return v15
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_gdE_HurtOverlay)
+return React.memo(LUAUFORGE_MODULE_GLOBALS_glV_HurtOverlay)

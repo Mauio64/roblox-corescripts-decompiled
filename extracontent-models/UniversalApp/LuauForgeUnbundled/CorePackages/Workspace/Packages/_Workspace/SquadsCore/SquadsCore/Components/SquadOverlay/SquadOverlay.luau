@@ -8,7 +8,7 @@ local useSelector = require("@game/CorePackages/Workspace/Packages/_Workspace/Sq
 
 local useTokens = Foundation.Hooks.useTokens
 
-function LUAUFORGE_MODULE_GLOBALS_hlN_SquadOverlay()
+function LUAUFORGE_MODULE_GLOBALS_hvB_SquadOverlay()
 	local v5 = useTokens()
 	local state, setState = React.useState(Vector2.new(0, 0))
 
@@ -39,4 +39,4 @@ function LUAUFORGE_MODULE_GLOBALS_hlN_SquadOverlay()
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hlN_SquadOverlay
+return LUAUFORGE_MODULE_GLOBALS_hvB_SquadOverlay

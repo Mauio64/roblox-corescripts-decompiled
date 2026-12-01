@@ -13,6 +13,7 @@ local inputSize = Foundation.Enums.InputSize
 require("@game/CorePackages/Workspace/Packages/_Index/AmpV2Wizard/AmpV2Wizard/Types")
 local OdpAnalytics = require("@game/CorePackages/Workspace/Packages/_Index/AmpV2Wizard/AmpV2Wizard/OdpAnalytics")
 local FullPageChrome = require("@game/CorePackages/Workspace/Packages/_Index/AmpV2Wizard/AmpV2Wizard/FullPageChrome")
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/AmpV2Wizard/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
 local v5 = {
 	FAE = "square-person",
@@ -72,11 +73,13 @@ local function VerificationMethodSelectionNode(props)
 			{ tag = "col gap-xsmall size-full-0 auto-y", LayoutOrder = 1 },
 			{
 				Title = React.createElement(text, {
+					testId = fFlagLuaAppAddTestIdsForArrow and "amp-v2-wizard-verification-method-title" or nil,
 					Text = props2.title,
 					tag = "size-full-0 auto-y text-heading-medium text-wrap text-align-x-left text-align-y-top content-emphasis",
 					LayoutOrder = 1
 				}),
 				Description = React.createElement(text, {
+					testId = fFlagLuaAppAddTestIdsForArrow and "amp-v2-wizard-verification-method-description" or nil,
 					Text = props2.description,
 					tag = "size-full-0 auto-y text-body-large text-wrap text-align-x-left text-align-y-top content-default",
 					LayoutOrder = 2

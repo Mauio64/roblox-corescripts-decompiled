@@ -17,6 +17,7 @@ local function useFriendsChatComposerViewModel(data)
 	local onSend = data.onSend
 	local onFocusGained = data.onFocusGained
 	local onFocusLost = data.onFocusLost
+	local onDictationActiveChanged = data.onDictationActiveChanged
 
 	local chatAvailability = React.useMemo(function()
 		return {
@@ -55,8 +56,12 @@ local function useFriendsChatComposerViewModel(data)
 
 	if FFlagFriendsChatVoiceTyping then
 		dictation = React.useMemo(function()
-			return { surfaceName = "FriendsChat", logger = logger }
-		end, {})
+			return {
+				surfaceName = "FriendsChat",
+				logger = logger,
+				onActiveChanged = onDictationActiveChanged
+			}
+		end, { onDictationActiveChanged })
 	end
 
 	return {

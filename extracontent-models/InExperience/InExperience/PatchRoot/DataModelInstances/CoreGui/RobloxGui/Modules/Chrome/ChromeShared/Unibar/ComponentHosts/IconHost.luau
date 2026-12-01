@@ -8,6 +8,7 @@ local React = require(CorePackages.Packages.React)
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagEnableConsoleExpControls = SharedFlags.FFlagEnableConsoleExpControls
 local FFlagEnableWhatsNew = SharedFlags.FFlagEnableWhatsNew
+local FFlagAllowGrayUnsupportedFeatures = SharedFlags.FFlagAllowGrayUnsupportedFeatures
 local whatsNewAnchor
 
 if FFlagEnableWhatsNew then
@@ -669,13 +670,16 @@ function IconHost(props)
 		return p == props.integration.id
 	end)
 
+	local v4 = FFlagAllowGrayUnsupportedFeatures and props.integration.integration.isDisabled == true
+
 	local createElement = React.createElement
-	local v4 = {
+	local v5 = {
 		Name = "IntegrationIconFrame",
 		Size = UDim2.new(1, 0, 1, 0),
 		BorderSizePixel = 0,
 		BackgroundTransparency = 1,
-		Visible = visible2
+		Visible = visible2,
+		GroupTransparency = FFlagAllowGrayUnsupportedFeatures and v4 and 0.5 or nil
 	}
 	local integrationIcon
 
@@ -683,7 +687,7 @@ function IconHost(props)
 		integrationIcon = props.integration.component(props) or nil
 	end
 
-	local element = createElement("Frame", v4, {
+	local element = createElement(FFlagAllowGrayUnsupportedFeatures and v4 and "CanvasGroup" or "Frame", v5, {
 		IntegrationIcon = integrationIcon,
 		UIListLayout = React.createElement("UIListLayout", {
 			FillDirection = Enum.FillDirection.Horizontal,
@@ -691,10 +695,10 @@ function IconHost(props)
 			HorizontalAlignment = Enum.HorizontalAlignment.Center
 		})
 	})
-	local v5
+	local v6
 
 	if props.integration.integration.flashNotificationSource then
-		v5 = React.createElement(NotificationIndicator, {
+		v6 = React.createElement(NotificationIndicator, {
 			integration = props.integration,
 			setIconVisible = setIconVisible
 		})
@@ -711,35 +715,35 @@ function IconHost(props)
 		color = backgroundOnHover,
 		visible = visible
 	})
-	local v6
+	local v7
 
 	if props.integration.id == "chat" then
-		v6 = React.createElement(ChatNotificationBadge, {
+		v7 = React.createElement(ChatNotificationBadge, {
 			iconHostProps = props,
 			NotificationBadge = NotificationBadge
 		})
 	elseif FFlagChromeNineDotActivityIndicator and props.integration.id == "nine_dot" then
-		v6 = React.createElement(NineDotNotificationBadge, {
+		v7 = React.createElement(NineDotNotificationBadge, {
 			iconHostProps = props,
 			NotificationBadge = NotificationBadge
 		})
 	else
-		v6 = React.createElement(NotificationBadge, props)
+		v7 = React.createElement(NotificationBadge, props)
 	end
 
-	local v7
+	local v8
 
 	if not props.disableButtonBehaviors then
-		v7 = React.createElement(TooltipButton, {
+		v8 = React.createElement(TooltipButton, {
 			integration = props.integration,
 			setHovered = setHovered,
 			isCurrentlyOpenSubMenu = v3
 		})
 	end
 
-	local v8 = { element, v5, element2, element3, v6, v7 }
+	local v9 = { element, v6, element2, element3, v7, v8 }
 
-	local v9 = {
+	local v10 = {
 		Size = UDim2.new(0, ICON_CELL_WIDTH, 0, ICON_CELL_WIDTH),
 		LayoutOrder = props.integration.order,
 		BorderSizePixel = 0,
@@ -754,19 +758,19 @@ function IconHost(props)
 		zIndex = props.integration.order
 	end
 
-	v9.ZIndex = zIndex
+	v10.ZIndex = zIndex
 
 	if FFlagEnableWhatsNew then
-		return React.createElement("Frame", v9, {
+		return React.createElement("Frame", v10, {
 			WhatsNewAnchor = React.createElement(
 				whatsNewAnchor,
 				{ anchorId = props.integration.id, tag = "size-full" },
-				v8
+				v9
 			)
 		})
 	end
 
-	return React.createElement("Frame", v9, v8)
+	return React.createElement("Frame", v10, v9)
 end
 
 return IconHost

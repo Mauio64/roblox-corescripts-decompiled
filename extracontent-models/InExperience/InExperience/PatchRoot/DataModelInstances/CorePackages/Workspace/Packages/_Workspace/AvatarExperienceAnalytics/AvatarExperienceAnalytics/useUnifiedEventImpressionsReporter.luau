@@ -10,6 +10,7 @@ local AvatarScreenProperties = AvatarExperienceNavigation.AvatarRoute.AvatarScre
 local UnifiedLoggingSurface = AvatarExperienceNavigation.Enums.UnifiedLoggingSurface
 local sendUnifiedEventLogForInstance = require(script.Parent.sendUnifiedEventLogForInstance)
 local AvatarExperienceCommon = require(parent.AvatarExperienceCommon)
+require(parent.AvatarExperienceModel)
 local useSelectorSignal = AvatarExperienceCommon.Hooks.useSelectorSignal
 local selectSearchKeyword = AvatarExperienceCommon.State.Selectors.selectSearchKeyword
 local UnifiedEventLoggingUtils = require(AvatarExperienceAnalytics.Utils.UnifiedEventLoggingUtils)

@@ -1,3 +1,3 @@
-return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("SetSignUpBirthday", function(p2)
-	return { birthday = p2 }
+return require("@luauforge/bundled/dAv").makeActionCreator("AppendGameSortsInGroup", function(p2, p3, p4)
+	return { groupId = p2, sorts = p3, sortsTopicLayoutData = p4 }
 end)

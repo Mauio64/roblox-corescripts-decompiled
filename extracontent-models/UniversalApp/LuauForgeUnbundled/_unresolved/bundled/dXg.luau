@@ -1,4 +1,1 @@
-local getFFlagProfileFrameThumbnailEnabled = require("@game/CorePackages/Workspace/Packages/SharedFlags").GetFFlagProfileFrameThumbnailEnabled
-
-return game:DefineFastFlag("AvatarHeadshotIconUseProfileFrameThumbnail", false)
-	and getFFlagProfileFrameThumbnailEnabled()
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/ExperimentLayers/ExperimentLayers"))

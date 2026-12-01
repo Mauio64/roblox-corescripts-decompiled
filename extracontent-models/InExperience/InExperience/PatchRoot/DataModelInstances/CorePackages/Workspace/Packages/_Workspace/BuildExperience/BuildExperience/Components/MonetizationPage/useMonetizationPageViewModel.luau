@@ -18,6 +18,7 @@ local formatError = require(BuildExperience.utils.formatError)
 local FFlagBuildExperienceMonetizationNativeUI = require(BuildExperience.Flags.FFlagBuildExperienceMonetizationNativeUI)
 local FFlagBuildExperienceMonetizationMultiKind = require(BuildExperience.Flags.FFlagBuildExperienceMonetizationMultiKind)
 local FFlagBuildExperienceDeveloperProductContext = require(BuildExperience.Flags.FFlagBuildExperienceDeveloperProductContext)
+local FFlagBuildExperienceSingleLineComposer = require(BuildExperience.Flags.FFlagBuildExperienceSingleLineComposer)
 local FFlagBuildCheckGamePermissions = require(BuildExperience.Flags.FFlagBuildCheckGamePermissions)
 
 local FFlagBuildExperienceMonetizationProductEditing = require(BuildExperience.Flags.FFlagBuildExperienceMonetizationProductEditing)
@@ -1919,6 +1920,7 @@ local function useMonetizationPageViewModel(data)
 					isAssistantResponding = false,
 					canSendWhileResponding = false,
 					allowImageAttachments = false,
+					isSingleLine = FFlagBuildExperienceSingleLineComposer and true or nil,
 					tracksExternalText = true,
 					onSend = onSend,
 					onStop = function() end,

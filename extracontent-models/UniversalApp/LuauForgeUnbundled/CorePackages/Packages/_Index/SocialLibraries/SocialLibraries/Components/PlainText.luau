@@ -1,8 +1,8 @@
-local module = require("@luauforge/bundled/dJa")
+local module = require("@luauforge/bundled/dQp")
 local UIBlox = require("@game/CorePackages/Workspace/Packages/UIBlox")
 local LuaSocialLibrariesDeps = require("@game/CorePackages/Workspace/Packages/LuaSocialLibrariesDeps")
 local normalizeFontFace = require("@game/CorePackages/Workspace/Packages/Foundation").Utility.normalizeFontFace
-local module4 = require("@luauforge/bundled/dJy")
+local module4 = require("@luauforge/bundled/dQN")
 
 local fitTextLabel = LuaSocialLibrariesDeps.RoactFitComponents.FitTextLabel
 local withStyle = UIBlox.Style.withStyle

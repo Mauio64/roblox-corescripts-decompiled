@@ -37,10 +37,12 @@ local getAccountUpgradeErrorTextKey = require(AccountUpgrade.Utils.getAccountUpg
 local resolveFieldStates = require(AccountUpgrade.Utils.resolveFieldStates)
 
 local useMarketingConsent = require(AccountUpgrade.Hooks.useMarketingConsent)
+local useSignupAgreementIds = require(AccountUpgrade.Hooks.useSignupAgreementIds)
 local useTextFieldValue = require(AccountUpgrade.Hooks.useTextFieldValue)
 local FFlagAccountUpgradeOAuthTelemetry = require(AccountUpgrade.Flags.FFlagAccountUpgradeOAuthTelemetry)
 local FFlagAccountUpgradeOAuthDialogFitsContent = require(AccountUpgrade.Flags.FFlagAccountUpgradeOAuthDialogFitsContent)
 local FFlagAccountUpgradeMarketingConsent = require(AccountUpgrade.Flags.FFlagAccountUpgradeMarketingConsent)
+local FFlagAccountUpgradeSendAgreementIds = require(AccountUpgrade.Flags.FFlagAccountUpgradeSendAgreementIds)
 require(script.Parent.AccountUpgradeView)
 require(script.Parent.AccountUpgradeFields)
 
@@ -281,7 +283,25 @@ local function useAccountUpgradeViewModel(data)
 	local activeKey = legalText.activeKey
 	local linkedPlatformAccountName = legalText.linkedPlatformAccountName
 
-	local v15 = {
+	local v15 = FFlagAccountUpgradeSendAgreementIds
+
+	if v15 then
+		if flow == AccountUpgradeFlow.OAuth and submit == nil then
+			v15 = activeKey ~= nil
+		else
+			v15 = false
+		end
+	end
+
+	local v16
+
+	if FFlagAccountUpgradeSendAgreementIds then
+		v16 = useSignupAgreementIds(v15)
+	else
+		v16 = nil
+	end
+
+	local v17 = {
 		titleText = flowSpec.titleTextKey,
 		subtitleText = flowSpec.subtitleTextKey,
 		legalText = legalText.standardKey,
@@ -311,17 +331,17 @@ local function useAccountUpgradeViewModel(data)
 		legalTextTemplate2 = activeKey
 	end
 
-	v15.legalTextTemplate = legalTextTemplate2
-	v15.usernameTitle = v14 and "Authentication.Login.Label.Username" or nil
-	v15.passwordTitle = v14 and "CommonUI.Messages.Label.Password" or nil
+	v17.legalTextTemplate = legalTextTemplate2
+	v17.usernameTitle = v14 and "Authentication.Login.Label.Username" or nil
+	v17.passwordTitle = v14 and "CommonUI.Messages.Label.Password" or nil
 
-	v15.saveText = flowSpec.submitTextKey
-	v15.emailError = emailError
-	v15.submitError = errorTextKey
-	v15.monthText = monthText
-	v15.dayAffix = DateHelper.DayAffixLocalizationKey
-	v15.yearAffix = DateHelper.YearAffixLocalizationKey
-	local v16 = useLocalization(v15)
+	v17.saveText = flowSpec.submitTextKey
+	v17.emailError = emailError
+	v17.submitError = errorTextKey
+	v17.monthText = monthText
+	v17.dayAffix = DateHelper.DayAffixLocalizationKey
+	v17.yearAffix = DateHelper.YearAffixLocalizationKey
+	local v18 = useLocalization(v17)
 	local legalText2
 
 	if FFlagEnableDesktopSsoSignupDialog then
@@ -329,7 +349,7 @@ local function useAccountUpgradeViewModel(data)
 			legalText = linkedPlatformAccountName and {
 				flowSpec.linkedAccountLegalTextKey,
 				platform = linkedPlatformAccountName,
-				ctaButton = v16.saveText
+				ctaButton = v18.saveText
 			} or nil
 		}).legalText
 	end
@@ -354,65 +374,65 @@ local function useAccountUpgradeViewModel(data)
 			end
 
 			if hasField(flowSpec, AccountUpgradeField.Birthday) then -- inferred equivalent call
-				add("Authentication.SignUp.Label.Birthday", v16.birthdayLabel) -- inferred equivalent call
+				add("Authentication.SignUp.Label.Birthday", v18.birthdayLabel) -- inferred equivalent call
 			end
 
-			add("Authentication.Login.Label.Username", v16.usernameTitle) -- inferred equivalent call
+			add("Authentication.Login.Label.Username", v18.usernameTitle) -- inferred equivalent call
 
 			if hasField(flowSpec, AccountUpgradeField.Password) then -- inferred equivalent call
-				add("CommonUI.Messages.Label.Password", v16.passwordTitle) -- inferred equivalent call
+				add("CommonUI.Messages.Label.Password", v18.passwordTitle) -- inferred equivalent call
 			end
 
 			if hasField(flowSpec, AccountUpgradeField.Email) then -- inferred equivalent call
-				add("Authentication.Login.Label.Email", v16.emailLabel) -- inferred equivalent call
+				add("Authentication.Login.Label.Email", v18.emailLabel) -- inferred equivalent call
 			end
 
 			if hasField(flowSpec, AccountUpgradeField.Gender) then -- inferred equivalent call
-				add("Authentication.SignUp.Label.Gender", v16.genderLabel) -- inferred equivalent call
+				add("Authentication.SignUp.Label.Gender", v18.genderLabel) -- inferred equivalent call
 			end
 
 			if not activeKey then
 				return translationEntries
 			end
 
-			local legalTextTemplate = v16.legalTextTemplate
-			local v17
+			local legalTextTemplate = v18.legalTextTemplate
+			local v19
 
 			if linkedPlatformAccountName then
-				v17 = { platform = linkedPlatformAccountName, ctaButton = v16.saveText }
+				v19 = { platform = linkedPlatformAccountName, ctaButton = v18.saveText }
 			else
-				v17 = v
+				v19 = v
 			end
 
-			add(activeKey, legalTextTemplate, v17) -- inferred equivalent call
+			add(activeKey, legalTextTemplate, v19) -- inferred equivalent call
 			return translationEntries
 		end, {
 			v14,
 			flowSpec,
 			activeKey,
 			linkedPlatformAccountName,
-			v16.saveText,
-			v16.birthdayLabel,
-			v16.usernameTitle,
-			v16.passwordTitle,
-			v16.emailLabel,
-			v16.genderLabel,
-			v16.legalTextTemplate
+			v18.saveText,
+			v18.birthdayLabel,
+			v18.usernameTitle,
+			v18.passwordTitle,
+			v18.emailLabel,
+			v18.genderLabel,
+			v18.legalTextTemplate
 		})
 	end
 
-	local birthdayText = (state == nil or v16.monthText == nil) and ""
+	local birthdayText = (state == nil or v18.monthText == nil) and ""
 		or DateHelper:GetFormattedFullString(
-			v16.monthText,
+			v18.monthText,
 			state.Day,
-			v16.dayAffix,
+			v18.dayAffix,
 			state.Year,
-			v16.yearAffix,
+			v18.yearAffix,
 			" ",
 			LocalizationService.RobloxLocaleId
 		)
 
-	local v17 = { spec = flowSpec, isSatisfied = 0 }
+	local v19 = { spec = flowSpec, isSatisfied = 0 }
 
 	local isSatisfied = {
 		[AccountUpgradeField.Birthday] = state ~= nil
@@ -421,8 +441,8 @@ local function useAccountUpgradeViewModel(data)
 	isSatisfied[username] = username2 ~= "" and state2 ~= InputValidity.Invalid
 	local password = AccountUpgradeField.Password
 	isSatisfied[password] = password2 ~= "" and state3 == InputValidity.Valid
-	v17.isSatisfied = isSatisfied
-	local fieldStates = resolveFieldStates(v17)
+	v19.isSatisfied = isSatisfied
+	local fieldStates = resolveFieldStates(v19)
 
 	local fieldState = fieldStates[AccountUpgradeField.Username]
 	local fieldState2 = fieldStates[AccountUpgradeField.Password]
@@ -528,24 +548,24 @@ local function useAccountUpgradeViewModel(data)
 		end, { onFieldInteraction })
 	end
 
-	local v18
+	local v20
 
 	if FFlagEnableDesktopSsoSignupDialog or FFlagAccountUpgradeOAuthTelemetry then
-		v18 = React.useCallback(function(p: string)
-			local v19
+		v20 = React.useCallback(function(p: string)
+			local v21
 
 			if p == UserGender.Unknown then
-				v19 = state4
+				v21 = state4
 			else
-				v19 = p
+				v21 = p
 			end
 
 			if FFlagAccountUpgradeOAuthTelemetry then
-				AccountUpgradeAnalytics.reportGenderActivated(flow, surface, v19)
+				AccountUpgradeAnalytics.reportGenderActivated(flow, surface, v21)
 			end
 
 			if onFieldInteraction then
-				onFieldInteraction(v19 == UserGender.Male and "GenderMaleActivated" or "GenderFemaleActivated")
+				onFieldInteraction(v21 == UserGender.Male and "GenderMaleActivated" or "GenderFemaleActivated")
 			end
 
 			setState4(p)
@@ -642,10 +662,10 @@ local function useAccountUpgradeViewModel(data)
 
 	local usernameSuggestions = (state2 ~= InputValidity.Invalid or not (#state9 > 0)) and {} or state9
 
-	local v19 = v2
+	local v21 = v2
 
 	if FFlagAccountUpgradeMarketingConsent then
-		v19 = useMarketingConsent({
+		v21 = useMarketingConsent({
 			spec = flowSpec,
 			flow = flow,
 			surface = surface,
@@ -661,19 +681,19 @@ local function useAccountUpgradeViewModel(data)
 		if not v6 then
 			local accountUpgrade = EventStreamConstants.Context.AccountUpgrade
 			local save = EventStreamConstants.Button.Save
-			local v20
+			local v22
 
 			if FFlagAccountUpgradeOAuthTelemetry then
-				v20 = flow
+				v22 = flow
 			end
 
-			authButtonClick(accountUpgrade, save, v20, nil, nil, v4)
+			authButtonClick(accountUpgrade, save, v22, nil, nil, v4)
 		end
 
 		setState7(true)
 		setState11(nil)
 
-		local v20 = {
+		local v22 = {
 			username = username2,
 			password = password2,
 			birthday = not state and "" or state:FormatForEndpoint(),
@@ -687,38 +707,54 @@ local function useAccountUpgradeViewModel(data)
 			age = state:GetAgeInYears()
 		end
 
-		v20.age = age
-		v20.email = email
-		v20.gender = state4
-		local v21
+		v22.age = age
+		v22.email = email
+		v22.gender = state4
+		local v23
 
 		if submit then
-			v21 = Promise.try(function()
-				local v22 = submit(v20)
+			v23 = Promise.try(function()
+				local v24 = submit(v22)
 
-				if Promise.is(v22) then
-					return v22
+				if Promise.is(v24) then
+					return v24
 				end
 
 				return Promise.reject({})
 			end)
+		elseif v15 and v16 then
+			v23 = v16():andThen(function(agreementIds)
+				if agreementIds == nil then
+					AccountUpgradeAnalytics.reportAgreementIdsMissing(flow, surface)
+				end
+
+				return AccountUpgradeRequest(v5, {
+					upgradeType = flowSpec.upgradeType,
+					username = v22.username,
+					password = v22.password,
+					birthday = v22.birthday,
+					email = v22.email,
+					gender = v22.gender,
+					agreementIds = agreementIds
+				})
+			end)
 		else
-			v21 = AccountUpgradeRequest(v5, {
+			v23 = AccountUpgradeRequest(v5, {
 				upgradeType = flowSpec.upgradeType,
-				username = v20.username,
-				password = v20.password,
-				birthday = v20.birthday,
-				email = v20.email,
-				gender = v20.gender
+				username = v22.username,
+				password = v22.password,
+				birthday = v22.birthday,
+				email = v22.email,
+				gender = v22.gender
 			})
 		end
 
-		v21:andThen(function()
+		v23:andThen(function()
 			if FFlagAccountUpgradeOAuthTelemetry and not v6 then
 				AccountUpgradeAnalytics.reportSucceeded(flow, surface)
 			end
 
-			v19.submit()
+			v21.submit()
 			local onSignUpComplete = data.onSignUpComplete
 			local username3
 
@@ -734,17 +770,17 @@ local function useAccountUpgradeViewModel(data)
 
 			onSignUpComplete({ isSuccess = true, username = username3, displayName = displayName })
 		end, function(p)
-			local v22
+			local v24
 
 			if submit == nil then
-				v22 = { errorCode = getAccountUpgradeErrorCode(p) }
+				v24 = { errorCode = getAccountUpgradeErrorCode(p) }
 			else
-				v22 = type(p) ~= "table" and {} or p
+				v24 = type(p) ~= "table" and {} or p
 			end
 
-			local errorCode = v22.errorCode
+			local errorCode = v24.errorCode
 			setState7(false)
-			setState11(v22)
+			setState11(v24)
 
 			if data.onSignUpFailed then
 				data.onSignUpFailed(errorCode)
@@ -752,15 +788,15 @@ local function useAccountUpgradeViewModel(data)
 
 			if not v6 then
 				local accountUpgrade = EventStreamConstants.Context.AccountUpgrade
-				local v23
+				local v25
 
 				if errorCode == nil then
-					v23 = EventStreamConstants.State.Unknown
+					v25 = EventStreamConstants.State.Unknown
 				else
-					v23 = tostring(errorCode)
+					v25 = tostring(errorCode)
 				end
 
-				authClientError(accountUpgrade, v23, nil, v4)
+				authClientError(accountUpgrade, v25, nil, v4)
 
 				if FFlagAccountUpgradeOAuthTelemetry and not ref.current then
 					ref.current = true
@@ -775,53 +811,55 @@ local function useAccountUpgradeViewModel(data)
 		v4,
 		flow,
 		state4,
+		v16,
 		state7,
-		v19.submit,
+		v21.submit,
 		v5,
 		password2,
 		data.onSignUpComplete,
 		data.onSignUpFailed,
 		submit,
 		v6,
+		v15,
 		flowSpec,
 		surface,
 		username2
 	})
 
-	local v20 = {}
-	v20.titleText = v16.titleText
-	v20.subtitleText = v16.subtitleText
-	v20.birthdayLabel = v16.birthdayLabel
-	v20.birthday = state
-	v20.birthdayText = birthdayText
-	v20.birthdayPlaceholder = v16.birthdayPlaceholder
-	v20.usernameTitleTextKey = "Authentication.Login.Label.Username"
-	v20.usernameSummaryErrorTextKey = getSummaryErrorTextKey( -- inferred equivalent call
+	local v22 = {}
+	v22.titleText = v18.titleText
+	v22.subtitleText = v18.subtitleText
+	v22.birthdayLabel = v18.birthdayLabel
+	v22.birthday = state
+	v22.birthdayText = birthdayText
+	v22.birthdayPlaceholder = v18.birthdayPlaceholder
+	v22.usernameTitleTextKey = "Authentication.Login.Label.Username"
+	v22.usernameSummaryErrorTextKey = getSummaryErrorTextKey( -- inferred equivalent call
 		fieldState,
 		"Authentication.SignUp.Label.ErrorsWithUsername"
 	)
-	v20.isUsernamePrerequisiteMet = fieldState.isUnlocked
-	v20.fieldStates = fieldStates
-	v20.usernameValidatorAdditionalProps = usernameValidatorAdditionalProps
-	v20.usernamePlaceholder = v16.usernamePlaceholder
-	v20.username = username2
-	v20.prefilledUsername = ref2.current
-	v20.usernameSuggestions = usernameSuggestions
-	v20.usernameSuggestionPrompt = `{v16.usernameSuggestionPrompt}:`
+	v22.isUsernamePrerequisiteMet = fieldState.isUnlocked
+	v22.fieldStates = fieldStates
+	v22.usernameValidatorAdditionalProps = usernameValidatorAdditionalProps
+	v22.usernamePlaceholder = v18.usernamePlaceholder
+	v22.username = username2
+	v22.prefilledUsername = ref2.current
+	v22.usernameSuggestions = usernameSuggestions
+	v22.usernameSuggestionPrompt = `{v18.usernameSuggestionPrompt}:`
 	local usernameSuggestionEventContext
 
 	if FFlagAccountUpgradeOAuthTelemetry and flow == AccountUpgradeFlow.OAuth then
 		usernameSuggestionEventContext = EventStreamConstants.Context.AccountUpgrade
 	end
 
-	v20.usernameSuggestionEventContext = usernameSuggestionEventContext
+	v22.usernameSuggestionEventContext = usernameSuggestionEventContext
 
-	v20.onUsernameSuggestionSelected = onUsernameSuggestionSelected
-	v20.pillClicked = state10
-	v20.updatePillClicked = updatePillClicked
-	v20.resetPillClicked = resetPillClicked
-	v20.onUsernameValidated = onUsernameValidated
-	v20.passwordTitleTextKey = "CommonUI.Messages.Label.Password"
+	v22.onUsernameSuggestionSelected = onUsernameSuggestionSelected
+	v22.pillClicked = state10
+	v22.updatePillClicked = updatePillClicked
+	v22.resetPillClicked = resetPillClicked
+	v22.onUsernameValidated = onUsernameValidated
+	v22.passwordTitleTextKey = "CommonUI.Messages.Label.Password"
 	local passwordSummaryErrorTextKey
 
 	if fieldState2 then
@@ -833,7 +871,7 @@ local function useAccountUpgradeViewModel(data)
 		passwordSummaryErrorTextKey = "Authentication.SignUp.Label.ErrorsWithPassword"
 	end
 
-	v20.passwordSummaryErrorTextKey = passwordSummaryErrorTextKey
+	v22.passwordSummaryErrorTextKey = passwordSummaryErrorTextKey
 	local isPasswordPrerequisiteMet
 
 	if fieldState2 then
@@ -842,52 +880,52 @@ local function useAccountUpgradeViewModel(data)
 		isPasswordPrerequisiteMet = false
 	end
 
-	v20.isPasswordPrerequisiteMet = isPasswordPrerequisiteMet
-	v20.passwordValidatorAdditionalProps = passwordValidatorAdditionalProps
-	v20.passwordPlaceholder = v16.passwordPlaceholder
-	v20.onPasswordValidated = onPasswordValidated
-	v20.hidePassword = state8
-	v20.emailLabel = v16.emailLabel
-	v20.emailPlaceholder = v16.emailPlaceholder
-	v20.email = email
-	v20.emailError = v16.emailError
-	v20.genderLabel = v16.genderLabel
-	v20.femaleText = v16.femaleText
-	v20.maleText = v16.maleText
-	v20.gender = state4
-	v20.saveText = v16.saveText
-	v20.isSaveEnabled = isSaveEnabled
-	v20.isSubmitting = state7
-	v20.submitError = v16.submitError
-	v20.legalText = legalText2 or v16.legalText
-	v20.onLegalLinkActivated = onLegalLinkActivated
-	v20.marketingConsentText = v19.text
-	v20.isMarketingConsentChecked = v19.isChecked
-	v20.isMarketingConsentDisabled = v19.isDisabled
-	v20.onMarketingConsentToggled = v19.onToggled
-	v20.boldFieldLabels = FFlagEnableDesktopSsoSignupDialog and flowSpec.boldFieldLabels == true
-	v20.fitsDialogToContent = FFlagAccountUpgradeOAuthDialogFitsContent and flowSpec.fitsDialogToContent == true
-	v20.auditContent = auditContent
-	v20.isBirthdayPickerOpen = state5
-	v20.hasBackdrop = data.hasBackdrop
-	v20.onClose = onClose
-	v20.confirmsClose = onClose ~= nil and flowSpec.signsOutOnDismiss
-	v20.isCloseConfirmationOpen = state6
-	v20.onCloseConfirmationBack = onCloseConfirmationBack
-	v20.onSignOut = onSignOut2
-	v20.onBirthdayActivated = onBirthdayActivated
-	v20.onBirthdayConfirmed = onBirthdayConfirmed
-	v20.onBirthdayPickerClosed = onBirthdayPickerClosed
-	v20.onBirthdayPickerAllPicked = onBirthdayPickerAllPicked
-	v20.onUsernameChanged = v10.onChanged
-	v20.onPasswordChanged = v11.onChanged
-	v20.onEmailChanged = v12.onChanged
-	v20.onGenderChanged = v18 or setState4
-	v20.onUsernameFocused = onUsernameFocused
-	v20.onPasswordFocused = onPasswordFocused
-	v20.onPasswordVisibilityToggle = onPasswordVisibilityToggle
-	v20.onSaveActivated = onSaveActivated
-	return v20
+	v22.isPasswordPrerequisiteMet = isPasswordPrerequisiteMet
+	v22.passwordValidatorAdditionalProps = passwordValidatorAdditionalProps
+	v22.passwordPlaceholder = v18.passwordPlaceholder
+	v22.onPasswordValidated = onPasswordValidated
+	v22.hidePassword = state8
+	v22.emailLabel = v18.emailLabel
+	v22.emailPlaceholder = v18.emailPlaceholder
+	v22.email = email
+	v22.emailError = v18.emailError
+	v22.genderLabel = v18.genderLabel
+	v22.femaleText = v18.femaleText
+	v22.maleText = v18.maleText
+	v22.gender = state4
+	v22.saveText = v18.saveText
+	v22.isSaveEnabled = isSaveEnabled
+	v22.isSubmitting = state7
+	v22.submitError = v18.submitError
+	v22.legalText = legalText2 or v18.legalText
+	v22.onLegalLinkActivated = onLegalLinkActivated
+	v22.marketingConsentText = v21.text
+	v22.isMarketingConsentChecked = v21.isChecked
+	v22.isMarketingConsentDisabled = v21.isDisabled
+	v22.onMarketingConsentToggled = v21.onToggled
+	v22.boldFieldLabels = FFlagEnableDesktopSsoSignupDialog and flowSpec.boldFieldLabels == true
+	v22.fitsDialogToContent = FFlagAccountUpgradeOAuthDialogFitsContent and flowSpec.fitsDialogToContent == true
+	v22.auditContent = auditContent
+	v22.isBirthdayPickerOpen = state5
+	v22.hasBackdrop = data.hasBackdrop
+	v22.onClose = onClose
+	v22.confirmsClose = onClose ~= nil and flowSpec.signsOutOnDismiss
+	v22.isCloseConfirmationOpen = state6
+	v22.onCloseConfirmationBack = onCloseConfirmationBack
+	v22.onSignOut = onSignOut2
+	v22.onBirthdayActivated = onBirthdayActivated
+	v22.onBirthdayConfirmed = onBirthdayConfirmed
+	v22.onBirthdayPickerClosed = onBirthdayPickerClosed
+	v22.onBirthdayPickerAllPicked = onBirthdayPickerAllPicked
+	v22.onUsernameChanged = v10.onChanged
+	v22.onPasswordChanged = v11.onChanged
+	v22.onEmailChanged = v12.onChanged
+	v22.onGenderChanged = v20 or setState4
+	v22.onUsernameFocused = onUsernameFocused
+	v22.onPasswordFocused = onPasswordFocused
+	v22.onPasswordVisibilityToggle = onPasswordVisibilityToggle
+	v22.onSaveActivated = onSaveActivated
+	return v22
 end
 
 return useAccountUpgradeViewModel

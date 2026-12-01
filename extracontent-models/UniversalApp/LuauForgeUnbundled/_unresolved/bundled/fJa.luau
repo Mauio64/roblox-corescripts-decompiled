@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Http/Http"))
+return require("@luauforge/bundled/fJb").EventStreamConstants

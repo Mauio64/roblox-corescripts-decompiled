@@ -2,6 +2,7 @@ local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Bui
 local Motion = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Motion")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/React")
 
+local FFlagBuildUpdatedSearchUXForGA = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildUpdatedSearchUXForGA")
 local FIntBuildExperienceHomeTabsSlideMilliseconds = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FIntBuildExperienceHomeTabsSlideMilliseconds")
 
 local function useBuildHomeTabsPageLayout(data)
@@ -22,18 +23,29 @@ local function useBuildHomeTabsPageLayout(data)
 	local v7 = v6[data.activeTab] or 0
 	local v8, v9 = Motion.useMotion({ page = v7 })
 
-	local ref = React.useRef(data.showTabs)
-	local showTabs = data.showTabs
-	React.useLayoutEffect(function()
-		local v10 = showTabs and ref.current and not reducedMotion
-		ref.current = showTabs
-		v9(Motion.createState({ page = v7 }, {
-			default = Motion.transition({
-				duration = not v10 and 0 or v5,
-				easingStyle = Enum.EasingStyle.Quad
-			})
-		}))
-	end, { v7, v9, reducedMotion, showTabs, v5 })
+	if FFlagBuildUpdatedSearchUXForGA then
+		React.useLayoutEffect(function()
+			v9(Motion.createState({ page = v7 }, {
+				default = Motion.transition({
+					duration = reducedMotion and 0 or v5,
+					easingStyle = Enum.EasingStyle.Quad
+				})
+			}))
+		end, { v7, v9, reducedMotion, v5 })
+	else
+		local ref = React.useRef(data.showTabs)
+		local showTabs = data.showTabs
+		React.useLayoutEffect(function()
+			local v10 = showTabs and ref.current and not reducedMotion
+			ref.current = showTabs
+			v9(Motion.createState({ page = v7 }, {
+				default = Motion.transition({
+					duration = not v10 and 0 or v5,
+					easingStyle = Enum.EasingStyle.Quad
+				})
+			}))
+		end, { v7, v9, reducedMotion, showTabs, v5 })
+	end
 
 	return { pageOffset = v8.page, tabOrder = v6 }
 end

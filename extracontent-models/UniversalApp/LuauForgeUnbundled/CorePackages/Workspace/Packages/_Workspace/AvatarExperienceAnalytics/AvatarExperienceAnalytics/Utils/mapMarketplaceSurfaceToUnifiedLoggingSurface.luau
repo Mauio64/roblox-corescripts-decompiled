@@ -1,4 +1,6 @@
-local unifiedLoggingSurface = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceNavigation").Enums.UnifiedLoggingSurface
+local AvatarExperienceNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceNavigation")
+local UnifiedEventEnums = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/UnifiedEventEnums")
+local unifiedLoggingSurface = AvatarExperienceNavigation.Enums.UnifiedLoggingSurface
 
 local marketplaceSurfaceType = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/Enums/ImpressionEnums").MarketplaceSurfaceType
 
@@ -18,11 +20,11 @@ for k, v6 in marketplaceSurfaceType do
 	set[v6] = true
 end
 
-local set2 = {}
+local marketplaceUnifiedSurfaceNumberSet = {}
 
-for k, v6 in unifiedLoggingSurface do
-	if not set[v6] then
-		set2[v6] = true
+for k, marketplaceUnifiedSurfaceNumber in UnifiedEventEnums.MarketplaceUnifiedSurfaceNumbers do
+	if not set[marketplaceUnifiedSurfaceNumber] then
+		marketplaceUnifiedSurfaceNumberSet[marketplaceUnifiedSurfaceNumber] = true
 	end
 end
 
@@ -37,8 +39,8 @@ local function mapMarketplaceSurfaceToUnifiedLoggingSurface(p2)
 		return v6
 	end
 
-	if set2[p2] then
-		return p2
+	if marketplaceUnifiedSurfaceNumberSet[p2] then
+		return UnifiedEventEnums.toMarketplaceUnifiedSurface(p2)
 	end
 
 	return nil

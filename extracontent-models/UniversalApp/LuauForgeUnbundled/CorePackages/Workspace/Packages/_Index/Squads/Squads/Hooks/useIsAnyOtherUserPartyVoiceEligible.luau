@@ -9,7 +9,7 @@ local getFFlagEnablePartyVoiceOnlyForEligibleUsers = require("@game/CorePackages
 
 local getFStringPartyVoiceEligibilityAllowList = require("@game/CorePackages/Workspace/Packages/_Index/Squads/SquadsCore/Flags").GetFStringPartyVoiceEligibilityAllowList
 
-function LUAUFORGE_MODULE_GLOBALS_htS_getIsUserWhitelisted(p2): boolean
+function LUAUFORGE_MODULE_GLOBALS_hDH_getIsUserWhitelisted(p2): boolean
 	for k in getFStringPartyVoiceEligibilityAllowList():gmatch("%d+") do
 		if tonumber(k) == p2 then
 			return true
@@ -19,7 +19,7 @@ function LUAUFORGE_MODULE_GLOBALS_htS_getIsUserWhitelisted(p2): boolean
 	return false
 end
 
-function LUAUFORGE_MODULE_GLOBALS_htS_useIsAnyOtherUserPartyVoiceEligible()
+function LUAUFORGE_MODULE_GLOBALS_hDH_useIsAnyOtherUserPartyVoiceEligible()
 	local userId = Players.LocalPlayer and Players.LocalPlayer.UserId or 0
 	local v5 = useCurrentSquadSelector()
 	local v6 = react.useMemo(function()
@@ -35,7 +35,7 @@ function LUAUFORGE_MODULE_GLOBALS_htS_useIsAnyOtherUserPartyVoiceEligible()
 			for i, v7 in ipairs(v6) do
 				if
 					v7.userId ~= userId
-					and (v7.partyVoiceEligible or LUAUFORGE_MODULE_GLOBALS_htS_getIsUserWhitelisted(v7.userId))
+					and (v7.partyVoiceEligible or LUAUFORGE_MODULE_GLOBALS_hDH_getIsUserWhitelisted(v7.userId))
 				then
 					return true
 				end
@@ -47,7 +47,7 @@ function LUAUFORGE_MODULE_GLOBALS_htS_useIsAnyOtherUserPartyVoiceEligible()
 end
 
 if getFFlagEnablePartyVoiceOnlyForEligibleUsers() then
-	return LUAUFORGE_MODULE_GLOBALS_htS_useIsAnyOtherUserPartyVoiceEligible
+	return LUAUFORGE_MODULE_GLOBALS_hDH_useIsAnyOtherUserPartyVoiceEligible
 end
 
 return function(): boolean

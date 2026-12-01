@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/VerifiedBadges/VerifiedBadges/Components/VerifiedBadge"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics/RobloxTelemetry/TimeToLoginTracker"))

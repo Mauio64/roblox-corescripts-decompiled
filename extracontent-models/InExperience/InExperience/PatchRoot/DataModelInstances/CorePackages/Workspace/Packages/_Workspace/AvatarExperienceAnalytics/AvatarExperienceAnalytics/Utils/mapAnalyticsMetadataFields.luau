@@ -2,6 +2,7 @@ local parent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
 
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXUnifiedEventStrictPayloads = AvatarExperienceFlags.FFlagAXUnifiedEventStrictPayloads
+require(parent.UnifiedEventEnums)
 
 local v = {
 	{

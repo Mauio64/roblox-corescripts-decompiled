@@ -1,6 +1,6 @@
 local fFlagOptionalNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/SharedFlags").FFlagOptionalNavigation
 
-local useNavigation = require("@game/CorePackages/Packages/_Index/RoactNavigation/RoactNavigation/views/useNavigation")
+local useNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/useNavigation")
 
 local function useRouteName()
 	local v5 = useNavigation()

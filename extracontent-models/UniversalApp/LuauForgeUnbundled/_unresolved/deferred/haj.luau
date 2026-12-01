@@ -1,214 +1,476 @@
 local CorePackages = game:GetService("CorePackages")
-local GuiService = game:GetService("GuiService")
 
 local Roact = require(CorePackages.Packages.Roact)
 local RoactRodux = require(CorePackages.Packages.RoactRodux)
 local t = require(CorePackages.Packages.t)
-local selectors = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppToastsRodux/NavigationRodux").Selectors
+local UIBlox = require(CorePackages.Packages.UIBlox)
+local FitFrame = require(CorePackages.Packages.FitFrame)
+local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
 
-local module = require("@luauforge/bundled/fvN")
-local module2 = require("@luauforge/deferred/hak")
+local module = require("@luauforge/deferred/hak")
+local module2 = require("@luauforge/deferred/han")
+local NavigationTabLayout = require("@game/CorePackages/Packages/_Index/UIBlox/UIBlox/App/Navigation/Enum/NavigationTabLayout")
+local BadgeVariant = require("@game/CorePackages/Packages/_Index/UIBlox/UIBlox/App/Indicator/Enum/BadgeVariant")
 
-local module3 = require("@luauforge/deferred/hal")
-local module4 = require("@luauforge/bundled/dXh")
-local logger = require("@game/CorePackages/Workspace/Packages/AppDebug").LogTree.logger("ax.rn.backButton")
+local roactAppPolicy = require("@game/CorePackages/Workspace/Packages/UniversalAppPolicy").RoactAppPolicy
 
-local module5 = require("@luauforge/deferred/ham")
-local module6 = require("@luauforge/bundled/dKv")
-local MockAppStorageService = require("@game/CoreGui/RobloxGui/Modules/TestHelpers/MockAppStorageService")
-local avatarScreen = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Enums.AvatarScreen
-local module8 = require("@luauforge/bundled/fAe")
-require("@luauforge/bundled/dKT")
+local DefaultMetricsGridView = require("@game/CorePackages/Packages/_Index/UIBlox/UIBlox/App/Grid/DefaultMetricsGridView")
+require("@luauforge/bundled/dSj")
+local module6 = require("@luauforge/deferred/gXD")
 
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
-local fFlagUseNavigationSelectors = SharedFlags.FFlagUseNavigationSelectors
-local fFlagAndroidTVExitWithB = SharedFlags.FFlagAndroidTVExitWithB
-local fFlagSignalsNavP3gAvatarExperience = SharedFlags.FFlagSignalsNavP3gAvatarExperience
+local module7 = require("@luauforge/bundled/dYw")
 
-local androidTVExitButtonManager = require("@luauforge/bundled/dFB").AndroidTVExitButtonManager
-local backHandlerRegistry = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").BackHandlerRegistry
+local module8 = require("@luauforge/bundled/fLm")
+local module9 = require("@luauforge/bundled/dXd")
 
-local fFlagAXFixBackgroundGenerationResultMenuNavigation = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXFixBackgroundGenerationResultMenuNavigation
+local module10 = require("@luauforge/bundled/coj")
+local constants = module10.Utils.Constants
+local getRbxthumbWithTypeSizeAndOptions = module10.Utils.getRbxthumbWithTypeSizeAndOptions
+local appPage = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/RobloxAppEnums").AppPage
+local navigateDown = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppToastsRodux/NavigationRodux").Thunks.NavigateDown
+local fFlagSignalsNavP3Dispatch = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagSignalsNavP3Dispatch
+local navigationCommands
 
-local React = require(CorePackages.Packages.React)
-local Cryo = require(CorePackages.Packages.Cryo)
-local SignalsReact = require(CorePackages.Packages.SignalsReact)
-local useSignalState = SignalsReact.useSignalState
-local getLegacyNavigationStore
-
-if fFlagSignalsNavP3gAvatarExperience then
-	getLegacyNavigationStore = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppToastsRodux/NavigationRodux").GetLegacyNavigationStore
+if fFlagSignalsNavP3Dispatch then
+	navigationCommands = require("@luauforge/bundled/dMy").NavigationCommands
 else
-	getLegacyNavigationStore = nil
+	navigationCommands = nil
 end
 
-local extended = Roact.Component:extend("BackButtonHandler")
+local module11 = require("@luauforge/bundled/dMl")
+local toastType = require("@luauforge/bundled/dGE").Enums.ToastType
+local inventoryItemAvailability = require("@luauforge/bundled/fLv").Enums.InventoryItemAvailability
 
-extended.validateProps = t.strictInterface({
-	navigation = t.table,
-	avatarExperienceActive = t.boolean,
-	resetNavigationHistory = t.optional(t.callback),
-	instantResetNavigationHistory = t.optional(t.callback),
-	avatarRoute = t.optional(t.table),
-	EventForTests = t.optional(t.table)
+local withStyle = UIBlox.Style.withStyle
+local getPageMargin = UIBlox.App.Container.getPageMargin
+local loadableImage = UIBlox.App.Loading.LoadableImage
+local gridMetrics = UIBlox.App.Grid.GridMetrics
+local itemTile = UIBlox.Tile.ItemTile
+local AvatarExperienceCommon = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon")
+local catalogItemCard = AvatarExperienceCommon.Components.CatalogItemCard.CatalogItemCard
+local normalizeBackgroundId = AvatarExperienceCommon.Backgrounds.normalizeBackgroundId
+local Foundation = require(CorePackages.Packages.Foundation)
+local skeleton = Foundation.Skeleton
+
+local fitFrameVertical = FitFrame.FitFrameVertical
+local fitTextLabel = FitFrame.FitTextLabel
+
+local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags")
+local fFlagAXModeratedItemsFlow = AvatarExperienceFlags.FFlagAXModeratedItemsFlow
+local fFlagAXModeratedItemIconUpdates = AvatarExperienceFlags.FFlagAXModeratedItemIconUpdates
+local fFlagAXBackgroundsInOutfitDetails = AvatarExperienceFlags.FFlagAXBackgroundsInOutfitDetails
+
+local v5 = {
+	toastMessage = "CommonUI.Messages.Label.ActionNotAvailableOnCurrentDevice",
+	isLocalized = false,
+	toastType = toastType.InformationMessage
+}
+
+local customMetricsGetter = gridMetrics.makeCustomMetricsGetter({
+	minimumItemsPerRow = 3,
+	minimumItemWidth = 110
 })
 
+local extended = Roact.PureComponent:extend("OutfitDetailsContainer")
+
+local strictInterface = t.strictInterface
+local v6 = {
+	outfitId = t.string,
+	itemType = t.optional(t.string),
+	itemsGridRef = t.optional(t.table),
+	NextSelectionUp = t.optional(t.table),
+	showCustomOutfitNames = t.boolean,
+	isWebViewSupported = t.boolean,
+	outfitInfo = t.optional(t.table),
+	outfitName = t.optional(t.string),
+	itemsList = 0,
+	screenSize = 0,
+	assetInfos = 0,
+	backgroundAssetId = 0,
+	navigateDown = 0,
+	setCurrentToastMessage = 0,
+	bottomPadding = 0
+}
+
+local v7 = if fFlagAXModeratedItemsFlow then t.optional(t.array(t.tuple(t.union(t.string, t.table), t.optional(t.string)))) else t.optional(t.array(t.string))
+v6.itemsList = v7
+
+v6.screenSize = t.Vector2
+v6.assetInfos = t.table
+local v8 = if fFlagAXBackgroundsInOutfitDetails then t.optional(t.string) else nil
+v6.backgroundAssetId = v8
+
+v6.navigateDown = t.callback
+v6.setCurrentToastMessage = t.callback
+v6.bottomPadding = t.optional(t.number)
+extended.validateProps = strictInterface(v6)
+
 function extended:init()
-	self.backButtonConnection = nil
-	self.tvExitDisconnect = nil
+	self.attributionRef = Roact.createRef()
+	self.itemsGridRef = self.props.itemsGridRef or Roact.createRef()
+	self:setState({
+		margin = getPageMargin(self.props.screenSize.X)
+	})
 
-	function self.onBackButtonPressed()
-		if fFlagAXFixBackgroundGenerationResultMenuNavigation and backHandlerRegistry.consume() then
-			return
-		end
+	function self.containerSizeChanged(p2)
+		local pageMargin = getPageMargin(p2.AbsoluteSize.X)
 
-		local navigation = self.props.navigation
-		local backButtonAction = self:getBackButtonAction()
-
-		logger:info("pressed: {}", backButtonAction)
-
-		if backButtonAction == module2.GoBack then
-			local prevNavPage = self.props.avatarRoute.current.params.prevNavPage
-			local prevNavHistory = self.props.avatarRoute.current.params.prevNavHistory
-
-			if not (prevNavPage and prevNavHistory) then
-				module4.closeFocusedScreen(navigation)
-			elseif rawget(avatarScreen, prevNavPage) then
-				navigation.navigate(prevNavPage)
-			else
-				self.props.resetNavigationHistory(prevNavHistory)
-			end
-		else
-			if backButtonAction == module2.Unhandled then
-				GuiService:BroadcastNotification("", module.BACK_BUTTON_NOT_CONSUMED)
-				return
-			end
-
-			if backButtonAction == module2.NoOp then
-				return
-			end
-
-			logger:warning("Invalid back button action: {}", backButtonAction)
+		if pageMargin ~= self.state.margin then
+			self:setState({ margin = pageMargin })
 		end
 	end
 
-	module3(self.onBackButtonPressed)
+	function self.goToAppealsPortal()
+		if self.props.isWebViewSupported then
+			self.props.navigateDown({
+				name = appPage.GenericWebPage,
+				detail = "https://www.roblox.com/report-appeals#/",
+				extraProps = { title = "" }
+			})
+		else
+			self.props.setCurrentToastMessage(v5)
+		end
+	end
 end
 
-function extended:getBackButtonAction()
-	return module5(self.props.navigation).backButtonAction or module2.GoBack
+function extended:renderOutfitName(p3)
+	local theme = p3.Theme
+	local font = p3.Font
+
+	if self.props.outfitName then
+		return Roact.createElement(fitTextLabel, {
+			width = UDim.new(1, 0),
+			BackgroundTransparency = 1,
+			Text = self.props.outfitName,
+			LayoutOrder = 1,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Size = UDim2.new(1, 0, 0, font.Header1.RelativeSize * font.BaseSize),
+			TextColor3 = theme.TextEmphasis.Color,
+			TextTransparency = theme.TextEmphasis.Transparency,
+			TextWrapped = true,
+			Font = font.Header1.Font,
+			TextSize = font.Header1.RelativeSize * font.BaseSize
+		})
+	end
+
+	return Roact.createElement(skeleton, {
+		LayoutOrder = 1,
+		Size = UDim2.new(1, 0, 0, font.Header1.RelativeSize * font.BaseSize)
+	})
 end
 
-function extended.render(p2): nil
+function extended:renderOutfitThumbnail()
+	local outfit = constants.RbxthumbTypes.Outfit
+
+	local v9 = getRbxthumbWithTypeSizeAndOptions(self.props.outfitId, outfit, 420)
+	local v10
+
+	if module8.isModerationPendingOrRejected(self:getModerationStatus()) then
+		v9 = module7.BrokenAvatarThumbnail
+		v10 = 0.25
+	end
+
+	return Roact.createElement(
+		"Frame",
+		{
+			LayoutOrder = 3,
+			BackgroundTransparency = 1,
+			Size = UDim2.new(1, -24, 0, 300)
+		},
+		{
+			AspectRatioConstraint = Roact.createElement("UIAspectRatioConstraint", {
+				AspectRatio = 1,
+				AspectType = Enum.AspectType.FitWithinMaxSize,
+				DominantAxis = Enum.DominantAxis.Width
+			}),
+			MaxSize = Roact.createElement("UISizeConstraint", {
+				MaxSize = Vector2.new(1e999, 300)
+			}),
+			LoadableImage = Roact.createElement(loadableImage, {
+				BackgroundTransparency = 1,
+				ImageTransparency = v10,
+				Image = v9,
+				Size = UDim2.fromScale(1, 1),
+				useShimmerAnimationWhileLoading = true,
+				ZIndex = 1
+			})
+		}
+	)
+end
+
+function extended:renderItemWithAvailabilityStatus(list, p3)
+	local item = list[1]
+	local item2 = list[2]
+	local v9
+
+	if typeof(item) == "table" then
+		p3 = nil
+	else
+		v9 = getRbxthumbWithTypeSizeAndOptions(item, constants.RbxthumbTypes.Asset, 150)
+
+		local assetInfo = self.props.assetInfos[item]
+		local name = assetInfo and assetInfo.name
+
+		if fFlagAXBackgroundsInOutfitDetails and name == nil and self.props.backgroundAssetId ~= nil then
+			if item ~= self.props.backgroundAssetId then
+				p3 = nil
+			end
+		else
+			p3 = name
+		end
+
+		if assetInfo and assetInfo.outfitModerationStatus then
+			v9 ..= `&filters=__{assetInfo.outfitModerationStatus}__`
+		end
+	end
+
+	local createElement = Roact.createElement
+	local v11 = {
+		title = p3,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		presentationSlot = Roact.createElement(Foundation.Image, {
+			tag = "size-full clip radius-medium",
+			Image = v9,
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			ScaleType = Enum.ScaleType.Crop
+		}),
+		itemStatus = 0
+	}
+
+	local v12 = if item2 == inventoryItemAvailability.Unavailable then {
+		type = "placeholder",
+		iconType = fFlagAXModeratedItemIconUpdates and "Unavailable" or "Error"
+	} else item2 == inventoryItemAvailability.Revoked and {
+		type = "placeholder",
+		iconType = "Error"
+	} or nil
+	v11.itemStatus = v12
+	return createElement(catalogItemCard, v11)
+end
+
+function extended.renderItem(p2, p3, p4)
+	local v9
+
+	if typeof(p3) == "table" then
+		p4 = nil
+	else
+		v9 = getRbxthumbWithTypeSizeAndOptions(p3, constants.RbxthumbTypes.Asset, 150)
+
+		local assetInfo = p2.props.assetInfos[p3]
+		local name = assetInfo and assetInfo.name
+
+		if fFlagAXBackgroundsInOutfitDetails and name == nil and p2.props.backgroundAssetId ~= nil then
+			if p3 ~= p2.props.backgroundAssetId then
+				p4 = nil
+			end
+		else
+			p4 = name
+		end
+
+		if assetInfo and assetInfo.outfitModerationStatus then
+			v9 ..= `&filters=__{assetInfo.outfitModerationStatus}__`
+		end
+	end
+
+	return Roact.createElement(itemTile, {
+		name = p4,
+		titleTextLineCount = module9.ItemTileTitleMaxLines,
+		thumbnail = v9
+	})
+end
+
+function extended:renderItemsGrid(p2, p3)
+	local itemsList = self.props.itemsList
+	local shimmerCardsToDisplay = module9.ShimmerCardsToDisplay
+	local v9 = itemsList and (#itemsList or shimmerCardsToDisplay) or shimmerCardsToDisplay
+
+	local font = p2.Font
+	local v10 = font.BaseSize * font.Header2.RelativeSize
+
+	local bundleItemTile = module9.ItemTileType.BundleItemTile
+	local gridItemHeightGetter = module8.GridItemHeightGetter(bundleItemTile, v10)
+
+	return Roact.createElement(
+		fitFrameVertical,
+		{
+			width = UDim.new(1, 0),
+			LayoutOrder = 4,
+			BackgroundTransparency = 1,
+			[Roact.Ref] = self.itemsGridRef
+		},
+		{
+			LoadableGridView = Roact.createElement(DefaultMetricsGridView, {
+				getItemMetrics = customMetricsGetter,
+				items = itemsList,
+				totalNumItems = v9,
+				renderItem = fFlagAXModeratedItemsFlow and function(p4)
+					return self:renderItemWithAvailabilityStatus(p4, p3)
+				end or function(p4)
+					return self:renderItem(p4, p3)
+				end,
+				getItemHeight = gridItemHeightGetter,
+				windowHeight = self.props.screenSize.Y
+			})
+		}
+	)
+end
+
+function extended:getModerationStatus()
+	local outfitInfo = self.props.outfitInfo
+
+	if outfitInfo then
+		return outfitInfo.moderationStatus
+	end
+
 	return nil
 end
 
-function extended:didMount()
-	if self.props.avatarExperienceActive then
-		self:connectBackButton()
+function extended:renderWithProviders(p2, props2)
+	local outfitInfo = self.props.outfitInfo
+	local creatingUniverseId = outfitInfo and outfitInfo.creatingUniverseId or nil
+	local theme = p2.Theme
+
+	local quad = FitFrame.Rect.quad(
+		self.state.margin,
+		self.state.margin,
+		self.props.bottomPadding or self.state.margin,
+		self.state.margin
+	)
+
+	local moderationStatus = self:getModerationStatus()
+	local v9 = module8.isModerationPendingOrRejected(moderationStatus)
+	local v10 = moderationStatus == Enum.ModerationStatus.ReviewedRejected
+
+	local background = if fFlagAXBackgroundsInOutfitDetails then props2.background else nil
+
+	local createElement = Roact.createElement
+	local containerSizeChangedsByAbsoluteSize = {
+		BackgroundColor3 = theme.BackgroundDefault.Color,
+		BackgroundTransparency = theme.BackgroundDefault.Transparency,
+		BorderSizePixel = 0,
+		width = UDim.new(1, 0),
+		contentPadding = UDim.new(0, 24),
+		margin = quad,
+		FillDirection = Enum.FillDirection.Vertical,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		[Roact.Change.AbsoluteSize] = self.containerSizeChanged
+	}
+	local v12 = {
+		ItemName = self.props.showCustomOutfitNames and self:renderOutfitName(p2),
+		FullBleedFrame = 0,
+		ItemThumbnail = 0,
+		ItemsGrid = 0,
+		ItemInfoList = 0
+	}
+
+	if v9 then
+		local createElement2 = Roact.createElement
+		local v14 = {
+			BackgroundTransparency = 1,
+			Size = UDim2.new(1, quad.left + quad.right, 0, 0),
+			Position = UDim2.fromOffset(-quad.left, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			LayoutOrder = 2
+		}
+
+		local v16 = if v10 then Roact.createElement(module, {
+			contentText = props2.moderated,
+			variant = BadgeVariant.Alert,
+			placement = NavigationTabLayout.Bleed,
+			actionText = props2.details,
+			onActivated = self.goToAppealsPortal
+		}) else Roact.createElement(module, {
+			contentText = props2.pending,
+			variant = BadgeVariant.Default,
+			placement = NavigationTabLayout.Bleed
+		})
+		v9 = createElement2("Frame", v14, { ModerationStatusBanner = v16 })
 	end
+
+	v12.FullBleedFrame = v9
+
+	v12.ItemThumbnail = self:renderOutfitThumbnail(props2)
+
+	v12.ItemsGrid = self:renderItemsGrid(p2, background)
+
+	local v13 = if creatingUniverseId then Roact.createElement(module6, {
+		itemId = self.props.outfitId,
+		outfitInfo = self.props.outfitInfo,
+		itemType = self.props.itemType,
+		LayoutOrder = 5,
+		attributionRef = self.attributionRef
+	}) else nil
+	v12.ItemInfoList = v13
+	return createElement(fitFrameVertical, containerSizeChangedsByAbsoluteSize, v12)
 end
 
-function extended:didUpdate(p2, p3)
-	if p2.avatarExperienceActive ~= self.props.avatarExperienceActive then
-		if self.props.avatarExperienceActive then
-			self:connectBackButton()
-		else
-			self:disconnectBackButton()
-		end
-	end
-end
-
-function extended:willUnmount()
-	self:disconnectBackButton()
-end
-
-function extended:connectBackButton()
-	if self.backButtonConnection then
-		return
-	end
-
-	logger:info("connected")
-
-	pcall(function()
-		if self.props.EventForTests then
-			self.backButtonConnection = self.props.EventForTests:Connect(self.onBackButtonPressed)
-			return
-		end
-
-		self.backButtonConnection = GuiService.ShowLeaveConfirmation:Connect(self.onBackButtonPressed)
-	end)
-
-	if fFlagAndroidTVExitWithB then
-		self.tvExitDisconnect = androidTVExitButtonManager.register(function()
-			self:onBackButtonPressed()
+function extended:render()
+	return withStyle(function(p2)
+		return withLocalization({
+			details = "Feature.Avatar.Label.DetailsButton",
+			moderated = "Feature.Catalog.Message.AvatarModerationModerated",
+			pending = "Feature.Catalog.Message.AvatarModerationPending",
+			background = "Feature.Avatar.Label.Backgrounds"
+		})(function(p3)
+			return self:renderWithProviders(p2, p3)
 		end)
-	end
+	end)
 end
 
-function extended:disconnectBackButton()
-	logger:info("disconnected")
-
-	if self.backButtonConnection then
-		self.backButtonConnection:Disconnect()
-		self.backButtonConnection = nil
-	end
-
-	if fFlagAndroidTVExitWithB and self.tvExitDisconnect then
-		self.tvExitDisconnect()
-		self.tvExitDisconnect = nil
-	end
-end
+local v9 = roactAppPolicy.connect(function(p2, p3)
+	return {
+		showCustomOutfitNames = p2.getCustomOutfitNames(),
+		isWebViewSupported = p2.getWebViewSupport()
+	}
+end)(extended)
 
 local function mapStateToProps(p2, p3)
-	local v5
+	local outfitInfos = p2.AvatarExperience.AvatarEditor.OutfitInfos
 
-	if fFlagUseNavigationSelectors then
-		v5 = selectors.selectCurrentLegacyPage(p2)
-	else
-		local history = p2.Navigation.history
-		local v6 = history[#history]
-		v5 = v6[#v6]
+	local v10 = nil
+	local name, v11
+
+	if outfitInfos[p3.outfitId] then
+		local outfitInfo = outfitInfos[p3.outfitId]
+		name = outfitInfo.name
+		local v12
+
+		if fFlagAXBackgroundsInOutfitDetails then
+			v12 = normalizeBackgroundId(outfitInfo.profileConfiguration and outfitInfo.profileConfiguration.BackgroundAssetId)
+		end
+
+		v11 = module2(outfitInfo.assets, v12)
+
+		if fFlagAXBackgroundsInOutfitDetails and v12 ~= nil then
+			v10 = tostring(v12)
+		end
 	end
 
 	return {
-		avatarExperienceActive = v5.name == avatarScreen.AvatarExperienceRoot
+		outfitInfo = outfitInfos[p3.outfitId],
+		outfitName = name,
+		itemsList = v11,
+		backgroundAssetId = v10,
+		screenSize = p2.ScreenSize,
+		assetInfos = p2.AvatarExperience.Common.AssetInfos
 	}
 end
 
 local function mapDispatchToProps(callback)
 	return {
-		resetNavigationHistory = function(p2)
-			return callback(module6(nil, p2))
+		navigateDown = function(p2)
+			if fFlagSignalsNavP3Dispatch then
+				navigationCommands.down(navigationCommands.fromLegacyPage(p2))
+			else
+				callback(navigateDown(p2))
+			end
 		end,
-		instantResetNavigationHistory = function(p2)
-			return callback(MockAppStorageService(nil, p2))
+		setCurrentToastMessage = function(p2)
+			callback(module11(p2))
 		end
 	}
 end
 
-local v5 = module8(extended)
-
-local connect = RoactRodux.connect
-
-if fFlagSignalsNavP3gAvatarExperience then
-	mapStateToProps = nil
-end
-
-local v6 = connect(mapStateToProps, mapDispatchToProps)(v5)
-local v7
-
-if fFlagSignalsNavP3gAvatarExperience then
-	local function BackButtonHandlerWithSignals(p2)
-		local v8 = useSignalState(getLegacyNavigationStore(false).getIsCurrentPageSignal(avatarScreen.AvatarExperienceRoot))
-		return React.createElement(v6, Cryo.Dictionary.union(p2, {
-			avatarExperienceActive = v8
-		}))
-	end
-
-	v7 = React.memo(BackButtonHandlerWithSignals)
-else
-	v7 = v6
-end
-
-return v7
+return RoactRodux.connect(mapStateToProps, mapDispatchToProps)(v9)

@@ -20,9 +20,9 @@ local FFlagSduiActionsUpdateFiresOwnTelemetry = SharedFlags5.FFlagSduiActionsUpd
 local SharedFlags6 = require(parent.SharedFlags)
 local FFlagSduiCommunitySectionSupport = SharedFlags6.FFlagSduiCommunitySectionSupport
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagSduiDevStoreSeeAllSupport = SharedFlags7.FFlagSduiDevStoreSeeAllSupport
+local FFlagSduiChartsSortDetailGenreFilter = SharedFlags7.FFlagSduiChartsSortDetailGenreFilter
 local SharedFlags8 = require(parent.SharedFlags)
-local FFlagSduiChartsSortDetailGenreFilter = SharedFlags8.FFlagSduiChartsSortDetailGenreFilter
+local FFlagSduiSearchGuidedPills = SharedFlags8.FFlagSduiSearchGuidedPills
 local SharedFlags9 = require(parent.SharedFlags)
 local FFlagSduiAiOverviewEnabled = SharedFlags9.FFlagSduiAiOverviewEnabled
 local SharedFlags10 = require(parent.SharedFlags)
@@ -31,6 +31,8 @@ local SharedFlags11 = require(parent.SharedFlags)
 local FFlagLuaAppSduiHomePageSupport = SharedFlags11.FFlagLuaAppSduiHomePageSupport
 local SharedFlags12 = require(parent.SharedFlags)
 local FFlagLuaAppSduiGameTileFeedback = SharedFlags12.FFlagLuaAppSduiGameTileFeedback
+local SharedFlags13 = require(parent.SharedFlags)
+local FFlagAXOwnMarketplaceTryOnAction = SharedFlags13.FFlagAXOwnMarketplaceTryOnAction
 
 local function registerDiscoveryActions()
 	local v = {
@@ -195,12 +197,13 @@ local function registerDiscoveryActions()
 			end,
 			skipUnifiedLogging = true
 		} or nil,
-		[SduiActionType.OpenMarketplaceTryOn] = {
+		[SduiActionType.OpenMarketplaceTryOn] = not FFlagAXOwnMarketplaceTryOnAction and {
 			lazyHandler = function()
-				return require(ServerDrivenUi.Actions.SduiOpenMarketplaceTryOnAction)
+				local AvatarExperienceAnalytics = require(parent.AvatarExperienceAnalytics)
+				return AvatarExperienceAnalytics.getSduiOpenMarketplaceTryOnAction()
 			end,
 			skipUnifiedLogging = false
-		},
+		} or nil,
 		[SduiActionType.UpdateUserSettings] = FFlagLuaAppSduiUpdateUserSettingsAction and not FFlagMoveSduiUpdateUserSettingsToAccountManagement and {
 			lazyHandler = function()
 				local SettingsSdui = require(parent.SettingsSdui)
@@ -261,11 +264,11 @@ local function registerDiscoveryActions()
 				return require(ServerDrivenUi.Actions.OpenPurchasePrompt.SduiOpenPurchasePromptAction)
 			end
 		},
-		[SduiActionType.OpenSubscriptionPurchasePage] = FFlagSduiDevStoreSeeAllSupport and {
+		[SduiActionType.OpenSubscriptionPurchasePage] = {
 			lazyHandler = function()
 				return require(ServerDrivenUi.Actions.SduiOpenSubscriptionPurchasePageAction)
 			end
-		} or nil,
+		},
 		[SduiActionType.OpenSduiOverlay] = {
 			lazyHandler = function()
 				return require(ServerDrivenUi.Actions.SduiOpenSduiOverlayAction)
@@ -321,6 +324,12 @@ local function registerDiscoveryActions()
 		[SduiActionType.RefreshChartsSortDetail] = FFlagSduiChartsSortDetailGenreFilter and {
 			lazyHandler = function()
 				return require(ServerDrivenUi.Actions.SduiRefreshChartsSortDetailAction)
+			end,
+			skipUnifiedLogging = false
+		} or nil,
+		[SduiActionType.RefreshSearchResultsGuidedPill] = FFlagSduiSearchGuidedPills and {
+			lazyHandler = function()
+				return require(ServerDrivenUi.Actions.SduiRefreshSearchResultsGuidedPillAction)
 			end,
 			skipUnifiedLogging = false
 		} or nil,

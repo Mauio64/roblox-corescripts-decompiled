@@ -1,253 +1,339 @@
 local CorePackages = game:GetService("CorePackages")
 
-local React = require(CorePackages.Packages.React)
 local Roact = require(CorePackages.Packages.Roact)
-local RoactRodux = require(CorePackages.Packages.RoactRodux)
-local RoactGamepad = require(CorePackages.Packages.RoactGamepad)
-local t = require(CorePackages.Packages.t)
-local Foundation = require(CorePackages.Packages.Foundation)
-local useTokens = Foundation.Hooks.useTokens
-local normalizeFontFace = Foundation.Utility.normalizeFontFace
-local focusable = RoactGamepad.Focusable
-local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
-local UIBlox = require(CorePackages.Packages.UIBlox)
-local withStyle = UIBlox.Style.withStyle
-local images = UIBlox.App.ImageSet.Images
-local imageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
-local Cryo = require(CorePackages.Packages.Cryo)
+local AvatarExperienceNavigation = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation")
+local avatarScreen = AvatarExperienceNavigation.Enums.AvatarScreen
+local avatarRouteContext = AvatarExperienceNavigation.AvatarRoute.Context.AvatarRouteContext
 
-local avatarScreen = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Enums.AvatarScreen
+local useTTINavigationTracking = require("@luauforge/bundled/fNy").useTTINavigationTracking
+local appPage = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/RobloxAppEnums").AppPage
+
+local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags")
 local AvatarExperienceCommon = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon")
-local compositionTags = require("@luauforge/bundled/gRW").CompositionTags
+local module4 = require("@luauforge/deferred/hdU")
+local module5 = require("@luauforge/deferred/hhW")
 
-local module2 = require("@luauforge/deferred/gRz")
+local module6 = require("@luauforge/deferred/hiQ")
+local module7 = require("@luauforge/bundled/fIO")
+local module8 = require("@luauforge/bundled/gSd")
+local module9 = require("@luauforge/bundled/dXd")
+local module10 = require("@luauforge/bundled/eeQ")
 local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
-local module3 = require("@luauforge/deferred/gLv")
-local module4 = require("@luauforge/bundled/dRg")
+local module11 = require("@luauforge/bundled/fMl")
+local logger = require("@game/CorePackages/Workspace/Packages/AppDebug").LogTree.logger("ax.loadtime")
 
-local avatarExperienceAnalyticsService = require("@game/CorePackages/Workspace/Packages/AvatarExperienceAnalytics").AvatarExperienceAnalyticsService
-local module5 = require("@luauforge/deferred/fCL")
-local module6 = require("@luauforge/bundled/fvR")
-local module7 = require("@luauforge/bundled/gTf")
-local module8 = require("@luauforge/bundled/gSD")
-local module9 = require("@luauforge/bundled/gSI")
-local useSelector = require("@game/CorePackages/Workspace/Packages/RoactUtils").Hooks.RoactRodux.useSelector
+local intervalPerformanceTracker = require("@luauforge/bundled/fMr").IntervalPerformanceTracker
+local module12 = require("@luauforge/bundled/fLm")
 
-local module10 = require("@luauforge/deferred/hhW")
-local deviceOrientationMode = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/RobloxAppEnums").DeviceOrientationMode
-require("@luauforge/bundled/dKT")
+local module13 = require("@luauforge/deferred/hdk")
+local RoactUtils = require("@game/CorePackages/Workspace/Packages/RoactUtils")
+local module15 = require("@luauforge/bundled/dXh")
+local ixpServiceWrapper = require("@luauforge/bundled/fGe").IXPServiceWrapper
 
-local module11 = require("@luauforge/deferred/hhY")
-local module12 = require("@luauforge/deferred/hib")
-local fullView = AvatarExperienceCommon.Enums.FullView
-local module13 = require("@luauforge/deferred/hic")
+local module16 = require("@luauforge/deferred/gTX")
+local extended = Roact.Component:extend("AvatarExperienceRootContainer")
+local RoactGamepad = require(CorePackages.Packages.RoactGamepad)
 
-local module14 = require("@luauforge/bundled/dRs")
+local useUnifiedEventListener = require("@game/CorePackages/Workspace/Packages/AvatarExperienceAnalytics").useUnifiedEventListener.useUnifiedEventListener
+local providerContainer = RoactUtils.Components.ProviderContainer
 
-local fFlagAXMigrateAdjustAccessoryViewToFocusNavigation = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagAXMigrateAdjustAccessoryViewToFocusNavigation
+local axCatalogStoreContext = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCatalog").Context.AXCatalogStoreContext
+local getCatalogStores = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCatalog").Stores.getCatalogStores
 
-local fFlagAXUseSignalsForAvatarSettings = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXUseSignalsForAvatarSettings
-local getAvatarSettingsStore
+local module17 = require("@luauforge/bundled/fLv")
+local avatarEditorStores = module17.Context.AvatarEditorStores
 
-if fFlagAXUseSignalsForAvatarSettings then
-	getAvatarSettingsStore = require("@luauforge/bundled/dPt").Stores.getAvatarSettingsStore
-else
-	getAvatarSettingsStore = nil
+local module18 = require("@luauforge/deferred/hrg")
+
+local module19 = require("@luauforge/deferred/hri")
+local createAvatarEditorStores = module17.Stores.createAvatarEditorStores
+local animatedVisibilityProvider = AvatarExperienceCommon.Stores.AnimatedVisibilityStore.AnimatedVisibilityProvider
+
+local module20 = require("@luauforge/bundled/ejX")
+
+local module21 = require("@luauforge/deferred/huI")
+
+local module22 = require("@luauforge/deferred/huJ")
+local sendAXCounterV2 = require("@game/CorePackages/Workspace/Packages/AvatarExperienceAnalytics").sendAXCounterV2
+local v5 = game:DefineFastInt("AvatarExperienceFPSDuration", 6)
+
+local fFlagAXAvatarEditorStoresContext = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXAvatarEditorStoresContext
+local fFlagAXEditorEnableThumbnailLatencyStore = AvatarExperienceFlags.FFlagAXEditorEnableThumbnailLatencyStore
+local fFlagAXAvatarFoldersEnabled = AvatarExperienceFlags.FFlagAXAvatarFoldersEnabled
+
+local v6 = if fFlagAXAvatarFoldersEnabled then require("@luauforge/deferred/gWd") else nil
+
+local provider = if fFlagAXAvatarFoldersEnabled then v6.Context.FoldersStoreContext.Provider else nil
+
+local appUserLayers = require("@luauforge/bundled/dXg").AppUserLayers
+
+local fFlagAXHideMenuOnScroll = AvatarExperienceFlags.FFlagAXHideMenuOnScroll
+
+local defineFastFlag = game:DefineFastFlag("AXGamepadNoHarmExposureLogging", false)
+local defineFastFlag2 = game:DefineFastFlag("AXUseFlagLinkedUserLayerExposure", false)
+local defineFastFlag3 = game:DefineFastFlag("AXAllViewsSecondaryExposure", false)
+
+local fFlagAXDurablesSupportExposureLogging = AvatarExperienceFlags.FFlagAXDurablesSupportExposureLogging
+local fStringAXDurablesSupportExposureLayer = AvatarExperienceFlags.FStringAXDurablesSupportExposureLayer
+
+local fFlagAXSlotsDesignUpdatesExposureLogging = AvatarExperienceFlags.FFlagAXSlotsDesignUpdatesExposureLogging
+
+local defineFastFlag4 = game:DefineFastFlag("AXAllViewsDefaultExposureLogging", false)
+
+local fFlagFixNavigateToCatalogMetric = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagFixNavigateToCatalogMetric
+
+local defineFastFlag5 = game:DefineFastFlag("AXTopLevelErrorCounterV2", false)
+
+local function fn(): nil
+	useUnifiedEventListener()
+	return nil
 end
 
-local SignalsReact = require(CorePackages.Packages.SignalsReact)
-local useSignalState = SignalsReact.useSignalState
-
-local iconsmenuabout_large = images["icons/menu/about_large"]
-
-local extended = Roact.PureComponent:extend("AccessoryAdjustmentPage")
-
-local strictInterface = t.strictInterface
-local v6 = if fFlagAXMigrateAdjustAccessoryViewToFocusNavigation then t.table else nil
-extended.validateProps = strictInterface({
-	tokens = v6,
-	fullView = t.userdata,
-	isPortrait = t.boolean,
-	setFullView = t.callback,
-	noAccessoriesEquipped = t.boolean,
-	avatarExperienceAnalytics = t.table,
-	avatarRoute = t.table,
-	navigation = t.table
-})
+local function fn2(): nil
+	useTTINavigationTracking("NavigateTo_" .. appPage.AvatarExperienceRoot)
+	return nil
+end
 
 function extended:init()
-	self.verticalDrawerRef = Roact.createRef()
-	self.topBarRef = Roact.createRef()
-	self.adjustmentButtonRef = Roact.createRef()
-	self.refinementNavBarRef = Roact.createRef()
+	self.namedRefs = RoactGamepad.createRefCache()
+	self.startAXLatencyTimer = os.clock()
+	self.isNavigating = false
 
-	self.props.setFullView(self.props.avatarExperienceAnalytics, fullView.SceneFullView)
-	self.backButtonComponent = module6.makeBackButton(function()
-		self.props.navigation.pop()
-	end)
+	self:trackTopLevelPageFPS((module4(self.props.navigation, false)))
+
+	if fFlagAXAvatarEditorStoresContext then
+		self.avatarEditorStores = createAvatarEditorStores()
+		self.avatarEditorStores.categoryInventoryStores = module18()
+
+		if fFlagAXEditorEnableThumbnailLatencyStore then
+			self.avatarEditorStores.thumbnailLatencyStores = module19()
+		end
+	end
+
+	self.catalogStores = getCatalogStores()
 end
 
-function extended:renderTopBar()
-	local isPortrait = self.props.isPortrait
+function extended:getProviders()
+	local providers = {}
 
-	return withLocalization({
-		titleText = "Feature.Avatar.Heading.AccessoryAdjustmentTitle"
-	})(function(p2)
-		return Roact.createElement(module6.Container, {
-			tag = compositionTags.ContentRegion.Header,
-			sideMarginOverride = 0,
-			titleText = p2.titleText,
-			NextSelectionDown = self.adjustmentButtonRef,
-			transparentBackground = true,
-			hideSiteMessageBanner = isPortrait,
-			leftItem = self.backButtonComponent,
-			ref = self.topBarRef
-		})
-	end)
-end
+	if fFlagAXHideMenuOnScroll then
+		table.insert(providers, { class = animatedVisibilityProvider })
+	end
 
-function extended:renderWithProviders(p2, p3)
-	local theme = p2.Theme
-
-	local v7 = {
-		SceneInteractionFrame = Roact.createElement(module7),
-		TopBar = self:renderTopBar(),
-		RefinementNavBar = 0,
-		VerticalDrawer = 0,
-		NoAccessoriesWarning = 0
-	}
-	local createElement = Roact.createElement
-	local v8 = if module14() then module13 else module11
-	v7.RefinementNavBar = createElement(v8, {
-		NextSelectionRight = self.verticalDrawerRef,
-		NextSelectionUp = self.topBarRef,
-		ref = self.refinementNavBarRef
-	})
-
-	local v9 = if not self.props.noAccessoriesEquipped then Roact.createElement(module12, {
-		ref = self.verticalDrawerRef,
-		NextSelectionLeft = self.refinementNavBarRef
-	}) else nil
-	v7.VerticalDrawer = v9
-	local v10
-
-	if self.props.noAccessoriesEquipped then
-		local createElement2 = Roact.createElement
-		local v12 = {
-			AnchorPoint = Vector2.new(0, 1),
-			Position = UDim2.new(0, 0, 1, module3.NoItem.BottomPadding),
-			Size = UDim2.new(1, 0, 0, 100),
-			BackgroundTransparency = 1
-		}
-
-		local createElement3 = Roact.createElement
-		local v15 = {
-			BackgroundTransparency = 1,
-			AutomaticSize = Enum.AutomaticSize.XY,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(0, 0),
-			Text = p3.noAccessoriesText,
-			FontFace = normalizeFontFace(p2.Tokens.Typography.CaptionLarge.Font),
-			TextSize = 0,
-			TextColor3 = 0,
-			TextWrapped = true,
-			TextXAlignment = 0
-		}
-
-		local v16 = if fFlagAXMigrateAdjustAccessoryViewToFocusNavigation then self.props.tokens.Typography.BodyMedium.FontSize else module3.NoItem.TextSize
-		v15.TextSize = v16
-
-		v15.TextColor3 = theme.IconEmphasis.Color
-
-		v15.TextXAlignment = Enum.TextXAlignment.Left
-		v10 = createElement2("Frame", v12, {
-			Label = createElement3("TextLabel", v15, {
-				Icon = Roact.createElement(imageSetLabel, {
-					Image = iconsmenuabout_large,
-					AnchorPoint = Vector2.new(1, 0.5),
-					BackgroundTransparency = 1,
-					Position = UDim2.new(0, -2, 0.5, 0),
-					Size = UDim2.fromOffset(module3.NoItem.IconSize, module3.NoItem.IconSize),
-					ImageColor3 = theme.IconEmphasis.Color
-				})
-			})
+	if fFlagAXAvatarEditorStoresContext then
+		table.insert(providers, {
+			class = avatarEditorStores.Provider,
+			props = { value = self.avatarEditorStores }
 		})
 	end
 
-	v7.NoAccessoriesWarning = v10
+	table.insert(providers, {
+		class = axCatalogStoreContext.Provider,
+		props = { value = self.catalogStores }
+	})
 
-	return Roact.createElement(
-		focusable.Frame,
-		{
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			defaultChild = self.verticalDrawerRef,
-			ZIndex = 2
-		},
-		v7
-	)
+	if fFlagAXAvatarFoldersEnabled then
+		table.insert(providers, { class = provider })
+	end
+
+	return providers
 end
 
 function extended:render()
-	return withStyle(function(p2)
-		return withLocalization({
-			noAccessoriesText = "Feature.Avatar.Message.NoAccessoriesEquipped"
-		})(function(p3)
-			return self:renderWithProviders(p2, p3)
-		end)
+	return Roact.createElement(module7.Consumer, {
+		render = function(p2)
+			return Roact.createElement(module8.Consumer, {
+				render = function(p3)
+					local isVisible = self.props.screenProps and self.props.screenProps.isVisible
+						or p3 and p2 == avatarScreen.AvatarExperienceRoot and true
+						or false
+
+					local createElement = Roact.createElement
+					local v8 = {
+						Size = UDim2.fromScale(1, 1),
+						BackgroundTransparency = 1,
+						BorderSizePixel = 0,
+						Visible = isVisible
+					}
+
+					local v9 = {
+						AvatarExperienceRoot = self:renderWithVisibility(isVisible),
+						OnFocusExperimentExposureLogger = 0
+					}
+					local createElement2 = Roact.createElement
+					local v11 = { ixpTests = {}, flagIXPTestLayers = 0 }
+					local v12
+
+					if
+						defineFastFlag4
+						or fFlagAXDurablesSupportExposureLogging
+						or fFlagAXSlotsDesignUpdatesExposureLogging
+					then
+						v12 = { nil, nil }
+
+						local avatarExperienceUAAllViews = if defineFastFlag4 then appUserLayers.AvatarExperienceUAAllViews else nil
+
+						v12[1], v12[2] = avatarExperienceUAAllViews, if fFlagAXDurablesSupportExposureLogging then fStringAXDurablesSupportExposureLayer else nil
+					end
+
+					v11.flagIXPTestLayers = v12
+					v9.OnFocusExperimentExposureLogger = createElement2(module13, v11)
+					return createElement("Frame", v8, v9)
+				end
+			})
+		end
+	})
+end
+
+function extended:renderWithVisibility(p2)
+	local navigation = self.props.navigation
+	local v7 = module4(navigation, p2)
+
+	local providers = self:getProviders()
+	local createElement = Roact.createElement
+	local provider2 = avatarRouteContext.Provider
+
+	local createElement2 = Roact.createElement
+
+	local createElement3 = Roact.createElement
+	local provider3 = module16.Provider
+	local v13 = { value = self.namedRefs }
+	local v14 = {
+		RootNavigator = Roact.createElement(module6, {
+			navigation = navigation,
+			avatarRoute = v7
+		}),
+		AlwaysMounted = Roact.createElement(module5, {
+			navigation = navigation,
+			avatarRoute = v7
+		}),
+		Analytics = Roact.createElement(fn),
+		NavigationTTI = 0
+	}
+
+	local v15 = if fFlagFixNavigateToCatalogMetric then Roact.createElement(fn2) else nil
+	v14.NavigationTTI = v15
+	return createElement(provider2, { value = v7 }, {
+		ProviderContainer = createElement2(providerContainer, { providers = providers }, {
+			AvatarExperienceRootWithProviders = createElement3(provider3, v13, v14)
+		})
+	})
+end
+
+local function getPageErrorCounterMap(withinViewContext)
+	local topLevelErrors = module9.Counter.TopLevelErrors
+	return {
+		[avatarScreen.Catalog] = topLevelErrors.CatalogViewError,
+		[avatarScreen.CatalogSearch] = topLevelErrors.SearchViewError,
+		[avatarScreen.AvatarEditor] = topLevelErrors.EditorViewError,
+		[avatarScreen.ItemDetails] = withinViewContext and topLevelErrors.SearchItemDetailsViewError or topLevelErrors.CatalogItemDetailsViewError,
+		[avatarScreen.SortAndFilters] = withinViewContext and topLevelErrors.SearchFiltersViewError or topLevelErrors.CatalogFiltersViewError
+	}
+end
+
+local function trackTopLevelErrorCounters(p2, catalogAnalytics, message, p3)
+	local name = p2.current.name
+	local v7 = getPageErrorCounterMap(module10.isWithinViewContext(p2, avatarScreen.CatalogSearch))[name]
+		or module9.Counter.TopLevelErrors.UnknownViewError
+
+	task.spawn(function()
+		if not defineFastFlag5 then
+			catalogAnalytics.sendAXCounter(v7)
+
+			return
+		end
+
+		sendAXCounterV2(v7, (module22(message, p3, name, p2.opaque.name)))
 	end)
 end
 
-local function mapStateToProps(p2, p3)
+local function getPageLatencyCountersMap(withinViewContext)
+	local topLevelLatency = module9.Counter.TopLevelLatency
 	return {
-		isPortrait = p2.DeviceOrientation == deviceOrientationMode.Portrait,
-		fullView = module9(p2, avatarScreen.AccessoryAdjustment)
+		[avatarScreen.Catalog] = topLevelLatency.CatalogViewLatency,
+		[avatarScreen.CatalogSearch] = topLevelLatency.SearchViewLatency,
+		[avatarScreen.AvatarEditor] = topLevelLatency.EditorViewLatency,
+		[avatarScreen.ItemDetails] = withinViewContext and topLevelLatency.SearchItemDetailsViewLatency or topLevelLatency.CatalogItemDetailsViewLatency,
+		[avatarScreen.SortAndFilters] = withinViewContext and topLevelLatency.SearchFiltersViewLatency or topLevelLatency.CatalogFiltersViewLatency
 	}
 end
 
-local function mapDispatchToProps(callback)
-	return {
-		setFullView = function(p2, p3)
-			callback(module8(p2, avatarScreen.AccessoryAdjustment, p3))
+function extended:trackTopLevelPageLatency()
+	local v7 = module4(self.props.navigation, false)
+	local appAnalytics = self.props.appAnalytics
+	local name = v7.current.name
+	local v8 = getPageLatencyCountersMap(module10.isWithinViewContext(v7, avatarScreen.CatalogSearch))[name]
+		or module9.Counter.TopLevelLatency.UnknownViewLatency
+	local v9 = (os.clock() - self.startAXLatencyTimer) * 1000
+	logger:info("Avatar experirence load time: {} ms", v9)
+
+	local v10 = v8 .. "_" .. module12.getDeviceType()
+	appAnalytics.Diag:reportStats(v10, v9)
+
+	self.props.catalogAnalytics.sendAXStat(module9.Counter.TopLevelLatency.Name, v9, {
+		Page = v8
+	})
+
+	self.startAXLatencyTimer = nil
+end
+
+function extended:trackTopLevelPageFPS(p3)
+	local v7 = module21(p3.current.name, p3)
+
+	if not v5 or v5 <= 0 then
+		v5 = 1
+	end
+
+	intervalPerformanceTracker:startTracking(v7, v5, nil, true, true)
+end
+
+function extended.componentDidCatch(p2, message, p3)
+	trackTopLevelErrorCounters(module4(p2.props.navigation, false), p2.props.catalogAnalytics, message, p3)
+
+	error(message)
+end
+
+function extended:didMount()
+	self:trackTopLevelPageLatency()
+
+	if defineFastFlag then
+		if defineFastFlag2 then
+			ixpServiceWrapper:LogFlagLinkedUserLayerExposure(appUserLayers.AvatarExperienceUAAllViews)
+		else
+			module15.logLayerExposure(appUserLayers.AvatarExperienceUAAllViews)
 		end
-	}
-end
-
-local v7 = RoactRodux.connect(mapStateToProps, mapDispatchToProps)(extended)
-
-local v8 = module2((roactServices.connect({
-	avatarExperienceAnalytics = avatarExperienceAnalyticsService
-})(v7)))
-
-local function selectAllowedAATypes(p2)
-	return p2.AvatarExperience.AvatarEditor.AvatarSettings[module4.AvatarSettings.accessoryRefinementTypes]
-end
-
-return function(p2)
-	local value = module10().appliedDescriptionBinding:getValue()
-
-	if fFlagAXMigrateAdjustAccessoryViewToFocusNavigation then
-		local v9 = useTokens()
-		p2 = Cryo.Dictionary.join(p2, { tokens = v9 })
 	end
 
-	local v9
-
-	if fFlagAXUseSignalsForAvatarSettings then
-		v9 = useSignalState(getAvatarSettingsStore(false).getAccessoryRefinementTypes)
+	if defineFastFlag3 then
+		ixpServiceWrapper:LogFlagLinkedUserLayerExposure("AvatarExperience.UA.AllViews.Secondary")
 	end
-
-	if value then
-		if not fFlagAXUseSignalsForAvatarSettings then
-			v9 = useSelector(selectAllowedAATypes)
-		end
-
-		local adjustableAccessories = module5.getAdjustableAccessories(value, v9)
-		p2 = Cryo.Dictionary.join(p2, {
-			noAccessoriesEquipped = Cryo.isEmpty(adjustableAccessories)
-		})
-	end
-
-	return React.createElement(v8, p2)
 end
+
+function extended:willUpdate(p2)
+	local v7 = module4(p2.navigation, false)
+
+	if v7.current.name ~= module4(self.props.navigation, false).current.name then
+		self.startAXLatencyTimer = os.clock()
+		self.isNavigating = true
+		self:trackTopLevelPageFPS(v7)
+	end
+end
+
+function extended:didUpdate(p2)
+	local v7 = module4(self.props.navigation, false)
+	local name = module4(p2.navigation, false).current.name
+	local name2 = v7.current.name
+
+	if self.isNavigating and name2 ~= name then
+		self:trackTopLevelPageLatency()
+		self.isNavigating = false
+	end
+end
+
+local v7 = roactServices.connect({
+	catalogAnalytics = module11,
+	appAnalytics = module20
+})(extended)
+
+v7.router = module6.router
+return v7

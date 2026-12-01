@@ -1,1 +1,7 @@
-return require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/App/AppChatToastManagerUA")
+local module = require("@luauforge/bundled/ilH")
+
+return {
+	Components = { SupportRegionAvatarOverlayContainer = require("@luauforge/bundled/ilK") },
+	Hooks = { useOverlayFocusNavigationBindings = require("@luauforge/bundled/imz") },
+	Providers = { SupportOverlayMonolithDependenciesContext = module }
+}

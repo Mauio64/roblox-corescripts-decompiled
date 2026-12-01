@@ -20,6 +20,7 @@ local normalizeDirectRecommendations = require(SocialServerDrivenUi.Common.norma
 local FFlagCreateConnectionsHub = SharedFlags.FFlagCreateConnectionsHub
 local FFlagLuaAppEnableSduiHomePage = SharedFlags.FFlagLuaAppEnableSduiHomePage
 local FFlagPymkCarouselExtendProps = SharedFlags.FFlagPymkCarouselExtendProps
+local FFlagProfilePlatformSeededPymk = SharedFlags.FFlagProfilePlatformSeededPymk
 
 local v = {}
 
@@ -100,7 +101,8 @@ local function SduiPymkCarousel(props)
 		eventIngestService = 0,
 		appCompositionEnabled = 0,
 		onRecommendationsShown = 0,
-		analyticsSurface = 0
+		analyticsSurface = 0,
+		seedUserDisplayName = 0
 	}
 
 	if
@@ -137,6 +139,13 @@ local function SduiPymkCarousel(props)
 	end
 
 	v4.analyticsSurface = analyticsSurface
+	local seedUserDisplayName
+
+	if FFlagProfilePlatformSeededPymk then
+		seedUserDisplayName = props.seedUserDisplayName
+	end
+
+	v4.seedUserDisplayName = seedUserDisplayName
 	return createElement(pymkCarouselEntryPoint, v4)
 end
 

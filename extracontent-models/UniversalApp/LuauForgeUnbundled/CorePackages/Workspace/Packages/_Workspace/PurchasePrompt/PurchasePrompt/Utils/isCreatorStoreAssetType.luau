@@ -1,4 +1,4 @@
-function LUAUFORGE_MODULE_GLOBALS_bgD_isCreatorStoreAssetType(value): boolean
+function LUAUFORGE_MODULE_GLOBALS_bjT_isCreatorStoreAssetType(value): boolean
 	if value == nil or type(value) ~= "string" then
 		return false
 	end
@@ -20,4 +20,4 @@ function LUAUFORGE_MODULE_GLOBALS_bgD_isCreatorStoreAssetType(value): boolean
 	return false
 end
 
-return LUAUFORGE_MODULE_GLOBALS_bgD_isCreatorStoreAssetType
+return LUAUFORGE_MODULE_GLOBALS_bjT_isCreatorStoreAssetType

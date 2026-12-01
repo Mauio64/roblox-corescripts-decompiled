@@ -1,1 +1,6 @@
-return require("@luauforge/deferred/eiM")
+return {
+	NextPostsLoading = "NextPostsLoading",
+	PostsNotFound = "PostsNotFound",
+	PostsNotLoaded = "PostsNotLoaded",
+	PreviousPostsLoading = "PreviousPostsLoading"
+}

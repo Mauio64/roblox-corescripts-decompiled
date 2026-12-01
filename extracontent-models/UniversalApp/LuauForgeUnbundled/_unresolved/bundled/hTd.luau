@@ -1,24 +1,17 @@
-local signal = require("@luauforge/bundled/hTe").Signal
-local module = require("@luauforge/bundled/hTa")
-
-local v5 = { OnLeaveConstrained = signal.new() }
-
-function v5:BeginCheckXboxPrivilege(p3)
-	return {
-		CanJoinGame = true,
-		PrivilegeCheckResult = module.PrivilegeCheckResults.NO_ISSUE,
-		Success = true
-	}
-end
-
-function v5.GetPlatformPartyMembers(p2)
-	return {}
-end
-
-local v6 = nil
-pcall(function()
-	local PlatformService = game:GetService("PlatformService")
-	v6 = PlatformService
-end)
-
-return v6 or v5
+return {
+	Undefined = "Undefined",
+	NoAction = "NoAction",
+	U13PaymentModal = "U13PaymentModal",
+	U13MonthlyThreshold1Modal = "U13MonthlyThreshold1Modal",
+	RequireEmailVerification = "RequireEmailVerification",
+	U13MonthlyThreshold2Modal = "U13MonthlyThreshold2Modal",
+	ParentalConsentWarningPaymentModal13To17 = "ParentalConsentWarningPaymentModal13To17",
+	ParentalAuthorization13To17 = "ParentalAuthorization13To17",
+	GeneralError = "GeneralError",
+	EconomicRestriction = "EconomicRestriction",
+	AccessManagementUpsell = "AccessManagementUpsell",
+	PurchaseDisabledRequestPendingModal = "PurchaseDisabledRequestPendingModal",
+	PurchaseDisabledUpdateSettingsModal = "PurchaseDisabledUpdateSettingsModal",
+	PurchaseDisabledAskParentModal = "PurchaseDisabledAskParentModal",
+	FirstTimePurchaseConsent = "FirstTimePurchaseConsent"
+}

@@ -28,6 +28,7 @@ local GetChannelTabsStore = require(ExpChat.Stores.GetChannelTabsStore)
 local UIBlox = require(parent.UIBlox)
 local FFlagExpChatUseChannelTabsStore = SharedFlags.FFlagExpChatUseChannelTabsStore
 local FFlagExpChatReportHistoricalRenders = SharedFlags.FFlagExpChatReportHistoricalRenders
+local FFlagExpChatRenderHistoricalMessages = SharedFlags.FFlagExpChatRenderHistoricalMessages
 local RoactUtils = require(parent.RoactUtils)
 local useStore = RoactUtils.Hooks.RoactRodux.useStore
 local shouldSendHighFrequencyTelemetry = require(ExpChat.shouldSendHighFrequencyTelemetry)
@@ -1073,13 +1074,14 @@ local function areEqual(data, data2)
 			v2 = v3
 				and (not FFlagExpChatRewriteInline or data.chatWindowTransparencyBindable == data2.chatWindowTransparencyBindable)
 				and (not FFlagEnableInExpChatSummaryOnLua or data.message.chatActionType == data2.message.chatActionType)
+				and (not FFlagExpChatPresetChatEnabled or data.message.presetId == data2.message.presetId)
 
 			if not v2 then
 				return v2
 			end
 
-			if FFlagExpChatPresetChatEnabled then
-				return data.message.presetId == data2.message.presetId
+			if FFlagExpChatRenderHistoricalMessages and data2.message.isHistorical then
+				return data.LayoutOrder == data2.LayoutOrder
 			end
 
 			v2 = true

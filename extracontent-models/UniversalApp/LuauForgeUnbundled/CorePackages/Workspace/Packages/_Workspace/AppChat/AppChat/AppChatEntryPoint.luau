@@ -54,6 +54,7 @@ local useRobloxLocale = require("@game/CorePackages/Workspace/Packages/_Workspac
 local ReplyingToMessageProvider = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/MessageInteraction/ReplyingContext/ReplyingToMessageProvider")
 local FFlagAppChatSignalsReplyStore = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatSignalsReplyStore")
 local fFlagAppChatReactivePaneLayoutOnRotation = SharedFlags.FFlagAppChatReactivePaneLayoutOnRotation
+local fFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local layerCollectorProvider = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/UIBlox").Core.Layout.LayerCollector.LayerCollectorProvider
 local AppChatNetworking = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChatNetworking")
 local InteractionFeedback = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/InteractionFeedback")
@@ -137,7 +138,7 @@ local function useReactivePaneRestore(joined)
 	return v12, v13, v15
 end
 
-function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
+function LUAUFORGE_MODULE_GLOBALS_hxG_AppChatEntryPoint(p2)
 	local joined = Cryo.Dictionary.join(v9, p2)
 	local placementInExperience = ChatPlacementContext.isPlacementInExperience(joined.chatPlacement)
 
@@ -173,45 +174,46 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 	end, { v15, v11, placementInExperience })
 
 	local v16 = useChatIsVisible()
+	local v17 = fFlagAppChatReactivePaneLayoutOnRotation
+		or fFlagKeepSideSheetOpenBesideMenu and placementInExperience
+	local v18 = nil
+	local v19, v20
 
-	local v17 = nil
-	local v18, v19
-
-	if fFlagAppChatReactivePaneLayoutOnRotation then
-		v17, v18, v19 = useReactivePaneRestore(joined)
+	if v17 then
+		v18, v19, v20 = useReactivePaneRestore(joined)
 	else
-		v18 = joined.setActiveConversationId
-		v19 = joined.navigateToRootStack
+		v19 = joined.setActiveConversationId
+		v20 = joined.navigateToRootStack
 	end
 
-	local v20 = React.useMemo(function()
+	local v21 = React.useMemo(function()
 		return {
 			container = RoactNavigation.createAppContainer(getRoactChatStackNavigator(
 				joined.wideMode and v7 or v6,
-				v19,
+				v20,
 				joined.androidBackButtonSignal,
 				joined.androidBackButtonConnection
 			)),
-			restoreParameters = v17 and v17.current and { conversationId = v17.current } or nil
+			restoreParameters = v18 and v18.current and { conversationId = v18.current } or nil
 		}
 	end, {
 		joined.wideMode,
 		v7,
 		v6,
-		v19,
+		v20,
 		joined.androidBackButtonSignal,
 		joined.androidBackButtonConnection,
-		v17
+		v18
 	})
 
-	local v21 = useRef(nil)
+	local v22 = useRef(nil)
 
 	if
 		not fFlagAppChatReactivePaneLayoutOnRotation
 		and not placementInExperience
-		and v21.current == nil
+		and v22.current == nil
 	then
-		v21.current = RoactNavigation.createAppContainer(getRoactChatStackNavigator(
+		v22.current = RoactNavigation.createAppContainer(getRoactChatStackNavigator(
 			joined.wideMode and v7 or v6,
 			joined.navigateToRootStack,
 			joined.androidBackButtonSignal,
@@ -219,17 +221,17 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 		))
 	end
 
-	local v22
+	local v23
 
 	if placementInExperience or fFlagAppChatReactivePaneLayoutOnRotation then
-		v22 = v20.container
+		v23 = v21.container
 	else
-		v22 = v21.current
+		v23 = v22.current
 	end
 
-	local v23 = useRef(false)
-	local v24 = useRef(nil)
-	local v25 = useRef(function(...) end)
+	local v24 = useRef(false)
+	local v25 = useRef(nil)
+	local v26 = useRef(function(...) end)
 
 	useEffect(function()
 		if joined.logger then
@@ -237,32 +239,32 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 		end
 	end, { joined.logger })
 
-	local v26 = useCallback(function(p3)
-		if not v23.current then
+	local v27 = useCallback(function(p3)
+		if not v24.current then
 			return
 		end
 
-		if v25.current then
-			v25.current(p3)
+		if v26.current then
+			v26.current(p3)
 		end
-	end, { v23, v25 })
+	end, { v24, v26 })
 
 	local navigateToLuaAppPages = joined.navigateToLuaAppPages
 	useEffect(function()
 		local setOverlayDefaultProps = GetOverlayStore(false).setOverlayDefaultProps
 
-		local v28 = if navigateToLuaAppPages then navigateToLuaAppPages[EnumScreens.ViewUserProfile] else nil
-		setOverlayDefaultProps({ onViewUserProfile = v28 })
+		local v29 = if navigateToLuaAppPages then navigateToLuaAppPages[EnumScreens.ViewUserProfile] else nil
+		setOverlayDefaultProps({ onViewUserProfile = v29 })
 	end, { navigateToLuaAppPages })
 
-	local v27 = useCallback(function(p3)
+	local v28 = useCallback(function(p3)
 		return RoactNavigation.Actions.navigate({
 			routeName = EnumScreens.ChatConversation,
 			params = { conversationId = p3 }
 		})
 	end, {})
-	local v28 = useCallback(function(p3, p4)
-		local v29 = {
+	local v29 = useCallback(function(p3, p4)
+		local v30 = {
 			RoactNavigation.Actions.navigate({
 				routeName = EnumScreens.ChatConversation,
 				params = { conversationId = p3 }
@@ -277,35 +279,35 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 			return RoactNavigation.Actions.navigate({
 				routeName = EnumScreens.ChatLanding,
 				params = { conversationId = p3 },
-				action = RoactNavigation.StackActions.reset({ index = 2, actions = v29 })
+				action = RoactNavigation.StackActions.reset({ index = 2, actions = v30 })
 			})
 		end
 
-		table.insert(v29, 1, RoactNavigation.Actions.navigate({
+		table.insert(v30, 1, RoactNavigation.Actions.navigate({
 			routeName = EnumScreens.ChatLanding
 		}))
 
 		return RoactNavigation.Actions.navigate({
 			routeName = EnumScreens.ChatLandingStack,
 			params = { conversationId = p3 },
-			action = RoactNavigation.StackActions.reset({ index = 3, actions = v29 })
+			action = RoactNavigation.StackActions.reset({ index = 3, actions = v30 })
 		})
 	end, { joined.wideMode })
 
-	local v29 = useCallback(function(p3)
+	local v30 = useCallback(function(p3)
 		return v15(createConversation("one_to_one", { p3 }))
 	end, { v15 })
 
-	local v30 = useCallback(function(p3)
+	local v31 = useCallback(function(p3)
 		return v15(module23(p3))
 	end, { v15 })
 
-	local v31 = useCallback(function(current)
-		v25.current = current
+	local v32 = useCallback(function(current)
+		v26.current = current
 
 		if not joined.updateExternalNavigationForScreen then
 			return function()
-				v25.current = nil
+				v26.current = nil
 			end
 		end
 
@@ -321,12 +323,12 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 						conversationId = conversationId,
 						dispatch = v15,
 						onAccepted = function()
-							current(v28(conversationId, omit))
+							current(v29(conversationId, omit))
 						end,
 						requireMultiUserForU13 = true
 					})
 				else
-					current(v28(conversationId, omit))
+					current(v29(conversationId, omit))
 				end
 			end, EnumScreens.SquadLobby)
 		end
@@ -338,7 +340,7 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 					{
 						callback = current,
 						dispatch = v15,
-						fetchLatestConversationDetails = v30
+						fetchLatestConversationDetails = v31
 					},
 					p3
 				)
@@ -367,7 +369,7 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 								})
 							end
 
-							current(v27(conversationId))
+							current(v28(conversationId))
 						end
 					})
 
@@ -380,13 +382,13 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 					})
 				end
 
-				v30(conversationId):andThen(function()
+				v31(conversationId):andThen(function()
 					Logger:info(
 						"Successfully fetched conversation details for conversationId {} for external navigation",
 						conversationId
 					)
 
-					current(v27(conversationId))
+					current(v28(conversationId))
 				end):catch(function(p4)
 					Logger:warning(
 						"Error in fetchLatestConversationDetails request before navigate to conversation. error: {}",
@@ -407,7 +409,7 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 				end
 
 				spawn(function()
-					v29(userId):andThen(function(p4)
+					v30(userId):andThen(function(p4)
 						if FFlagAppChatPerfTracking then
 							AppChatPerfTracker.start(AppChatPerfTracker.Events.ChatConversationTTI, {
 								conversationId = p4.id
@@ -424,11 +426,11 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 								conversationId = p4.id,
 								dispatch = v15,
 								onAccepted = function()
-									current(v27(p4.id))
+									current(v28(p4.id))
 								end
 							})
 						else
-							current(v27(p4.id))
+							current(v28(p4.id))
 						end
 					end):catch(function(p4)
 						Logger:warning(
@@ -462,37 +464,37 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 				updateExternalNavigationForScreen(nil, EnumScreens.SquadLobby)
 			end
 
-			v25.current = nil
+			v26.current = nil
 		end
 	end, {
-		v25,
-		v29,
-		v15,
+		v26,
 		v30,
-		v27,
+		v15,
+		v31,
 		v28,
+		v29,
 		joined.updateExternalNavigationForScreen,
 		joined.wideMode
 	})
 
-	local v32 = useCallback(function(object)
-		if v24.current then
-			v24.current:disconnect()
-			v24.current = nil
+	local v33 = useCallback(function(object)
+		if v25.current then
+			v25.current:disconnect()
+			v25.current = nil
 		end
 
 		if object then
-			v24.current = object:connect(v26)
+			v25.current = object:connect(v27)
 		end
-	end, { v24, v26 })
+	end, { v25, v27 })
 
 	useEffect(function()
-		v23.current = true
-		v32(joined.rnBypassActionSignal)
+		v24.current = true
+		v33(joined.rnBypassActionSignal)
 
 		return function()
-			v23.current = false
-			v32(nil)
+			v24.current = false
+			v33(nil)
 
 			v15(EnteredChatFromEntryPoint())
 		end
@@ -532,17 +534,17 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 		joined.clearRequestedRoute
 	})
 
-	local v33 = nil
-	local v34
+	local v34 = nil
+	local v35
 
 	if getFFlagIsSquadEnabled() then
-		v34 = useCurrentSquadParentChannelId()
+		v35 = useCurrentSquadParentChannelId()
 
 		if getFFlagEnableCrossExpVoice() then
-			v33 = useIsVoiceConnected()
+			v34 = useIsVoiceConnected()
 		end
 	else
-		v34 = nil
+		v35 = nil
 	end
 
 	useEffect(function()
@@ -551,47 +553,47 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 			and placementInExperience
 			and joined.initialConversationId == ""
 			and joined.requestedRoute == nil
-			and v34
+			and v35
 		then
-			if getFFlagEnableCrossExpVoice() and v33 then
+			if getFFlagEnableCrossExpVoice() and v34 then
 				v15(NavigateIntoChat({
 					screen = EnumScreens.SquadLobby,
-					params = { userId = v11, conversationId = v34 }
+					params = { userId = v11, conversationId = v35 }
 				}))
 			else
 				v15(NavigateIntoChat({
 					screen = EnumScreens.ChatConversation,
-					params = { userId = v11, conversationId = v34 }
+					params = { userId = v11, conversationId = v35 }
 				}))
 			end
 		end
 	end, {})
 
 	useEffect(function()
-		v32(joined.rnBypassActionSignal)
-	end, { joined.rnBypassActionSignal, v32 })
+		v33(joined.rnBypassActionSignal)
+	end, { joined.rnBypassActionSignal, v33 })
 
-	local v35 = usePageSideMargin(v22.current, fFlagLuaAppCompositionAppChat)
-	local v36 = React.useMemo(function()
+	local v36 = usePageSideMargin(v23.current, fFlagLuaAppCompositionAppChat)
+	local v37 = React.useMemo(function()
 		return {
-			outer = placementInExperience and 12 or v35,
-			inner = placementInExperience and 12 or v35,
+			outer = placementInExperience and 12 or v36,
+			inner = placementInExperience and 12 or v36,
 			default = 12
 		}
-	end, { v35, placementInExperience })
+	end, { v36, placementInExperience })
 
-	local v37 = if FFlagAppChatFoundationHeaderBar then useHeaderBarHeight() else nil
+	local v38 = if FFlagAppChatFoundationHeaderBar then useHeaderBarHeight() else nil
 
-	local v38 = useStyle()
+	local v39 = useStyle()
 
-	local v39 = useCallback(function(p3)
+	local v40 = useCallback(function(p3)
 		v15(setTabBarVisible(p3))
 	end, { v15 })
 
 	if not FFlagAppChatFoundationHeaderBar then
 		local y = UserInputService.NavBarSize.Y
-		local v40 = if v10 then v10.Size.Size_1400 else NAV_BAR_WITH_FACEPILE_SIZE
-		v37 = math.max(y, v40)
+		local v41 = if v10 then v10.Size.Size_1400 else NAV_BAR_WITH_FACEPILE_SIZE
+		v38 = math.max(y, v41)
 	end
 
 	local size_100 = if fFlagEnableHeaderBarButtonsUpdate then v10.Size.Size_100 else nil
@@ -599,14 +601,14 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 	local function createScreenProps()
 		return {
 			navigateToLuaAppPages = joined.navigateToLuaAppPages,
-			topBarHeight = v37,
+			topBarHeight = v38,
 			wideMode = joined.wideMode,
 			isInExperience = placementInExperience,
 			isVisible = joined.isVisible,
 			notificationCount = joined.notificationCount,
-			appChatOuterPadding = v36.outer,
-			appChatInnerPadding = v36.inner,
-			appChatDefaultPadding = v36.default,
+			appChatOuterPadding = v37.outer,
+			appChatInnerPadding = v37.inner,
+			appChatDefaultPadding = v37.default,
 			topBarUtilityIconSideMargin = size_100,
 			showSearchRow = placementInExperience,
 			navigateToRootStack = joined.navigateToRootStack,
@@ -615,17 +617,17 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 		}
 	end
 
-	local v40
+	local v41
 
 	if FFlagAppChatFoundationHeaderBar then
-		v40 = React.useMemo(createScreenProps, {
+		v41 = React.useMemo(createScreenProps, {
 			joined.navigateToLuaAppPages,
-			v37,
+			v38,
 			joined.wideMode,
 			placementInExperience,
 			joined.isVisible,
 			joined.notificationCount,
-			v36,
+			v37,
 			size_100,
 			placementInExperience,
 			joined.navigateToRootStack,
@@ -633,20 +635,20 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 			renderChatLandingPrompts
 		})
 	else
-		v40 = createScreenProps()
+		v41 = createScreenProps()
 	end
 
 	local createElement = React.createElement
 
-	local v42 = if fFlagAppChatReactivePaneLayoutOnRotation then v20.restoreParameters else joined.parameters
-	local element = createElement(v22, {
-		externalDispatchConnector = v31,
-		parameters = v42,
-		setActiveConversationId = v18,
+	local v43 = if v17 then v21.restoreParameters else joined.parameters
+	local element = createElement(v23, {
+		externalDispatchConnector = v32,
+		parameters = v43,
+		setActiveConversationId = v19,
 		setBackButtonEnabled = joined.setBackButtonEnabled,
-		setTabBarVisible = v39,
+		setTabBarVisible = v40,
 		chatIsVisible = v16,
-		screenProps = v40
+		screenProps = v41
 	})
 
 	local element2 = React.createElement(
@@ -655,35 +657,35 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 		{ navigation = element }
 	)
 
-	local v43 = React.useMemo(function()
+	local v44 = React.useMemo(function()
 		return { chatPlacement = joined.chatPlacement }
 	end, { joined.chatPlacement })
 
-	local v44 = React.createElement(ChatPlacementContext.Provider, { value = v43 }, {
+	local v45 = React.createElement(ChatPlacementContext.Provider, { value = v44 }, {
 		navigation = element2
 	})
 
 	if not FFlagAppChatSignalsReplyStore then
-		v44 = React.createElement(ReplyingToMessageProvider, {}, { navigation = v44 })
+		v45 = React.createElement(ReplyingToMessageProvider, {}, { navigation = v45 })
 	end
 
-	local v45 = React.createElement(
+	local v46 = React.createElement(
 		InteractionFeedback.InteractionFeedbackContext.Provider,
 		{ value = hapticFeedbackConfig },
-		{ navigation = v44 }
+		{ navigation = v45 }
 	)
 
 	if not placementInExperience then
-		v45 = React.createElement(layerCollectorProvider, {}, { navigation = v45 })
+		v46 = React.createElement(layerCollectorProvider, {}, { navigation = v46 })
 	end
 
-	local v46 = useRobloxLocale()
+	local v47 = useRobloxLocale()
 
 	local playSessionId = RbxAnalyticsService:GetPlaySessionId()
-	local v47
+	local v48
 
 	if getFFlagIsSquadEnabled() then
-		v47 = useSelector(function(p3)
+		v48 = useSelector(function(p3)
 			local currentSquad = p3.Squad and p3.Squad.Squad and p3.Squad.Squad.currentSquad
 
 			if currentSquad and currentSquad.squadId then
@@ -693,34 +695,34 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 			return nil
 		end)
 	else
-		v47 = nil
+		v48 = nil
 	end
 
-	local v48 = React.useMemo(function()
+	local v49 = React.useMemo(function()
 		return {
 			context = "platformChat",
-			locale = v46,
+			locale = v47,
 			entryPoint = v14 or "unknown",
 			userId = v11,
 			playSessionId = playSessionId,
-			currentSquadId = v47,
+			currentSquadId = v48,
 			placement = joined.chatPlacement
 		}
-	end, { v46, v14, v11, playSessionId, v47, joined.chatPlacement })
+	end, { v47, v14, v11, playSessionId, v48, joined.chatPlacement })
 
 	local createElement2 = React.createElement
 
 	local createElement3 = React.createElement
 	local provider = AppTelemetryLayer.Provider
-	local v54
+	local v55
 
 	if v12.bottom > 0 then
 		local createElement4 = React.createElement
-		local v57 = if getFFlagFixChatsBottomInsetBackgroundColor() then v38.Theme.BackgroundDefault.Color else v38.Theme.NavigationBar.Color
-		local v58 = if getFFlagFixChatsBottomInsetBackgroundColor() then v38.Theme.BackgroundDefault.Transparency else v38.Theme.NavigationBar.Transparency
-		v54 = createElement4("Frame", {
-			BackgroundColor3 = v57,
-			BackgroundTransparency = v58,
+		local v58 = if getFFlagFixChatsBottomInsetBackgroundColor() then v39.Theme.BackgroundDefault.Color else v39.Theme.NavigationBar.Color
+		local v59 = if getFFlagFixChatsBottomInsetBackgroundColor() then v39.Theme.BackgroundDefault.Transparency else v39.Theme.NavigationBar.Transparency
+		v55 = createElement4("Frame", {
+			BackgroundColor3 = v58,
+			BackgroundTransparency = v59,
 			BorderSizePixel = 0,
 			Position = UDim2.new(0, 0, 1, 0),
 			Size = UDim2.new(1, 0, 0, v12.bottom),
@@ -729,9 +731,9 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 	end
 
 	local element3 = createElement2(AnalyticsProvider, { localUserId = v11, entryPoint = v14 }, {
-		telemetry = createElement3(provider, { value = v48 }, {
-			navigation = v45,
-			BottomInsetBackground = v54
+		telemetry = createElement3(provider, { value = v49 }, {
+			navigation = v46,
+			BottomInsetBackground = v55
 		})
 	})
 
@@ -740,12 +742,12 @@ function LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint(p2)
 			AppChatPerfTracker.setSharedContext({
 				placement = joined.chatPlacement,
 				entryPoint = v14,
-				hasActiveParty = v47 ~= nil
+				hasActiveParty = v48 ~= nil
 			})
-		end, { joined.chatPlacement, v14, v47 })
+		end, { joined.chatPlacement, v14, v48 })
 	end
 
 	return React.createElement(RoactChatAnalyticsProvider, { entryPoint = v14 }, { element3 })
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hnS_AppChatEntryPoint)
+return memo(LUAUFORGE_MODULE_GLOBALS_hxG_AppChatEntryPoint)

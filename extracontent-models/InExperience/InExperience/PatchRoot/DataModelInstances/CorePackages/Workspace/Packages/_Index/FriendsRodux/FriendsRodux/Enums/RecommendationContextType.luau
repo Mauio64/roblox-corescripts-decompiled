@@ -6,5 +6,6 @@ return enumerate(script.Name, {
 	MutualFriends = "MutualFriends",
 	Frequents = "Frequents",
 	Contacts = "Contacts",
-	Classmates = "Classmates"
+	Classmates = "Classmates",
+	FriendOfSeed = "FriendOfSeed"
 })

@@ -10,6 +10,8 @@ local iconName = enums.IconName
 local iconSize = enums.IconSize
 local iconVariant = enums.IconVariant
 
+require("@game/CorePackages/Workspace/Packages/_Index/UserList/UserList/Common/Types")
+
 local function UserListHeader(props)
 	local createElement = React.createElement
 	local v6 = {

@@ -1,0 +1,277 @@
+local EnumHelpers = require("@game/CorePackages/Workspace/Packages/_Index/UnifiedEventEnums/UnifiedEventEnums/EnumHelpers")
+
+local v5 = {
+	ASSET_TYPE_INVALID = 0,
+	ASSET_TYPE_IMAGE = 1,
+	ASSET_TYPE_TSHIRT = 2,
+	ASSET_TYPE_AUDIO = 3,
+	ASSET_TYPE_MESH = 4,
+	ASSET_TYPE_LUA = 5,
+	ASSET_TYPE_HTML = 6,
+	ASSET_TYPE_TEXT = 7,
+	ASSET_TYPE_HAT = 8,
+	ASSET_TYPE_PLACE = 9,
+	ASSET_TYPE_MODEL = 10,
+	ASSET_TYPE_SHIRT = 11,
+	ASSET_TYPE_PANTS = 12,
+	ASSET_TYPE_DECAL = 13,
+	ASSET_TYPE_AVATAR = 16,
+	ASSET_TYPE_HEAD = 17,
+	ASSET_TYPE_FACE = 18,
+	ASSET_TYPE_GEAR = 19,
+	ASSET_TYPE_BADGE = 21,
+	ASSET_TYPE_GROUP_EMBLEM = 22,
+	ASSET_TYPE_ANIMATION = 24,
+	ASSET_TYPE_ARMS = 25,
+	ASSET_TYPE_LEGS = 26,
+	ASSET_TYPE_TORSO = 27,
+	ASSET_TYPE_RIGHT_ARM = 28,
+	ASSET_TYPE_LEFT_ARM = 29,
+	ASSET_TYPE_LEFT_LEG = 30,
+	ASSET_TYPE_RIGHT_LEG = 31,
+	ASSET_TYPE_PACKAGE = 32,
+	ASSET_TYPE_YOUTUBE_VIDEO = 33,
+	ASSET_TYPE_GAME_PASS = 34,
+	ASSET_TYPE_APP = 35,
+	ASSET_TYPE_CODE = 37,
+	ASSET_TYPE_PLUGIN = 38,
+	ASSET_TYPE_SOLID_MODEL = 39,
+	ASSET_TYPE_MESH_PART = 40,
+	ASSET_TYPE_HAIR_ACCESSORY = 41,
+	ASSET_TYPE_FACE_ACCESSORY = 42,
+	ASSET_TYPE_NECK_ACCESSORY = 43,
+	ASSET_TYPE_SHOULDER_ACCESSORY = 44,
+	ASSET_TYPE_FRONT_ACCESSORY = 45,
+	ASSET_TYPE_BACK_ACCESSORY = 46,
+	ASSET_TYPE_WAIST_ACCESSORY = 47,
+	ASSET_TYPE_CLIMB_ANIMATION = 48,
+	ASSET_TYPE_DEATH_ANIMATION = 49,
+	ASSET_TYPE_FALL_ANIMATION = 50,
+	ASSET_TYPE_IDLE_ANIMATION = 51,
+	ASSET_TYPE_JUMP_ANIMATION = 52,
+	ASSET_TYPE_RUN_ANIMATION = 53,
+	ASSET_TYPE_SWIM_ANIMATION = 54,
+	ASSET_TYPE_WALK_ANIMATION = 55,
+	ASSET_TYPE_POSE_ANIMATION = 56,
+	ASSET_TYPE_LOCALIZATION_TABLE_MANIFEST = 59,
+	ASSET_TYPE_LOCALIZATION_TABLE_TRANSLATION = 60,
+	ASSET_TYPE_EMOTE_ANIMATION = 61,
+	ASSET_TYPE_VIDEO = 62,
+	ASSET_TYPE_TEXTURE_PACK = 63,
+	ASSET_TYPE_TSHIRT_ACCESSORY = 64,
+	ASSET_TYPE_SHIRT_ACCESSORY = 65,
+	ASSET_TYPE_PANTS_ACCESSORY = 66,
+	ASSET_TYPE_JACKET_ACCESSORY = 67,
+	ASSET_TYPE_SWEATER_ACCESSORY = 68,
+	ASSET_TYPE_SHORTS_ACCESSORY = 69,
+	ASSET_TYPE_LEFT_SHOE_ACCESSORY = 70,
+	ASSET_TYPE_RIGHT_SHOE_ACCESSORY = 71,
+	ASSET_TYPE_DRESS_SKIRT_ACCESSORY = 72,
+	ASSET_TYPE_FONT_FAMILY = 73,
+	ASSET_TYPE_FONT_FACE = 74,
+	ASSET_TYPE_MESH_HIDDEN_SURFACE_REMOVAL = 75,
+	ASSET_TYPE_EYEBROW_ACCESSORY = 76,
+	ASSET_TYPE_EYELASH_ACCESSORY = 77,
+	ASSET_TYPE_MOOD_ANIMATION = 78,
+	ASSET_TYPE_DYNAMIC_HEAD = 79,
+	ASSET_TYPE_CODE_SNIPPET = 80,
+	ASSET_TYPE_ADS_VIDEO = 81,
+	ASSET_TYPE_OTA_UPDATE = 82,
+	ASSET_TYPE_SCREENSHOT = 83,
+	ASSET_TYPE_RUNTIME_PROPERTY_SET = 84,
+	ASSET_TYPE_STORE_PREVIEW_VIDEO = 85,
+	ASSET_TYPE_GAME_PREVIEW_VIDEO = 86,
+	ASSET_TYPE_CREATOR_EXPERIENCE_CONFIG = 87,
+	ASSET_TYPE_FACE_MAKEUP = 88,
+	ASSET_TYPE_LIP_MAKEUP = 89,
+	ASSET_TYPE_EYE_MAKEUP = 90
+}
+
+local nameTyped = EnumHelpers.nameTyped(v5)
+local validator = EnumHelpers.validator(v5)
+
+local v6 = {
+	UNKNOWN_BUNDLE_TYPE = 0,
+	BODY_PARTS = 1,
+	AVATAR_ANIMATION = 2,
+	SHOES = 3,
+	DYNAMIC_HEAD = 4
+}
+
+local nameTyped2 = EnumHelpers.nameTyped(v6)
+
+local validator2 = EnumHelpers.validator(v6)
+
+local v7 = { CREATORS_ALL = 0, CREATORS_BY_USERNAME = 1 }
+
+local nameTyped3 = EnumHelpers.nameTyped(v7)
+
+local validator3 = EnumHelpers.validator(v7)
+
+local v8 = { PRICE_ANY = 0, PRICE_RANGE = 1 }
+
+local nameTyped4 = EnumHelpers.nameTyped(v8)
+
+local validator4 = EnumHelpers.validator(v8)
+
+local v9 = { SALES_TYPE_ALL = 0, SALES_TYPE_LIMITED = 1 }
+
+local nameTyped5 = EnumHelpers.nameTyped(v9)
+
+local validator5 = EnumHelpers.validator(v9)
+
+local v10 = { UNAVAILABLE_ITEMS_HIDE = 0, UNAVAILABLE_ITEMS_SHOW = 1 }
+
+local nameTyped6 = EnumHelpers.nameTyped(v10)
+
+local validator6 = EnumHelpers.validator(v10)
+
+local v11 = {
+	LOOK_TYPE_INVALID = 0,
+	LOOK_TYPE_OUTFIT = 1,
+	LOOK_TYPE_AVATAR = 2,
+	LOOK_TYPE_MAKEUP = 3
+}
+
+local nameTyped7 = EnumHelpers.nameTyped(v11)
+local validator7 = EnumHelpers.validator(v11)
+
+local v12 = {
+	UNKNOWN_SORT = 0,
+	RELEVANCE = 1,
+	MOST_FAVORITED_ALL_TIME = 2,
+	MOST_FAVORITED_PAST_WEEK = 3,
+	MOST_FAVORITED_PAST_DAY = 4,
+	BEST_SELLING_ALL_TIME = 5,
+	BEST_SELLING_PAST_WEEK = 6,
+	BEST_SELLING_PAST_DAY = 7,
+	PRICE_LOW_TO_HIGH = 8,
+	PRICE_HIGH_TO_LOW = 9,
+	RECENTLY_CREATED = 10
+}
+
+local nameTyped8 = EnumHelpers.nameTyped(v12)
+local validator8 = EnumHelpers.validator(v12)
+
+local v13 = { PERMANENT = 0, DAYS_3 = 1, DAYS_7 = 2, DAYS_14 = 3 }
+
+local nameTyped9 = EnumHelpers.nameTyped(v13)
+
+local validator9 = EnumHelpers.validator(v13)
+
+local v14 = {
+	UNDEFINED_ACTION = 0,
+	UI_ELEMENT_CLICK = 1,
+	ITEM_IMPRESSION = 2,
+	ITEM_SELECTED = 3,
+	ITEM_DESELECTED = 4,
+	PURCHASE_ATTEMPT = 5,
+	PURCHASE_SUCCESS = 6,
+	WIDGET_IMPRESSION = 7,
+	WIDGET_LOADED = 8,
+	UI_ELEMENT_IMPRESSION = 9,
+	PAGE_VIEW = 10,
+	PAGE_EXIT = 11
+}
+
+local nameTyped10 = EnumHelpers.nameTyped(v14)
+
+local validator10 = EnumHelpers.validator(v14)
+
+local v15 = {
+	UNDEFINED_ITEM_TYPE = 0,
+	ASSET = 1,
+	BUNDLE = 2,
+	LOOK = 3,
+	GAME_PASS = 4,
+	DEVELOPER_PRODUCT = 5,
+	ROBUX = 6,
+	ROBUX_WITH_BONUS = 7
+}
+
+local nameTyped11 = EnumHelpers.nameTyped(v15)
+
+local validator11 = EnumHelpers.validator(v15)
+
+local v16 = {
+	UNDEFINED_SURFACE = 0,
+	CATALOG = 1,
+	CUSTOMIZE = 2,
+	SEARCH_LANDING_PAGE = 3,
+	SEARCH_RESULTS = 4,
+	ITEM_DETAILS = 5,
+	COMMUNITY_PROFILE = 6,
+	USER_PROFILE = 7,
+	IN_EXPERIENCE_INSPECT_BUY = 8,
+	IN_EXPERIENCE_AVATAR_SWITCHER = 9,
+	DISCOVERY_HOMEPAGE = 10,
+	DISCOVERY_SEARCH_RESULTS = 11,
+	EDP_PREVIEW = 12,
+	EDP_STORE = 13,
+	IN_EXPERIENCE_SHOP_HOME = 14,
+	IN_EXPERIENCE_SHOP_DETAILS = 15,
+	IN_EXPERIENCE_SHOP_SEARCH = 16,
+	EDIT_PROFILE_IMAGE = 17,
+	BACKGROUND_GENERATION = 18,
+	SUPPORT_PANE_AVATAR_OVERLAY = 19,
+	PHOTOBOOTH_MOMENTS = 20,
+	SHOP_AVATAR_MOMENT = 21,
+	IN_EXPERIENCE_NOTIFICATIONS = 22
+}
+
+local nameTyped12 = EnumHelpers.nameTyped(v16)
+
+local validator12 = EnumHelpers.validator(v16)
+
+local v17 = {
+	UNKNOWN_WIDGET_UI = 0,
+	ITEM_GROUP = 1,
+	CAROUSEL = 2,
+	WIDGET_SEE_ALL = 3,
+	HERO_UNIT = 4
+}
+
+local nameTyped13 = EnumHelpers.nameTyped(v17)
+local validator13 = EnumHelpers.validator(v17)
+
+return table.freeze({
+	AssetType = nameTyped,
+	AssetTypeNumbers = v5,
+	toAssetType = validator,
+	MarketplaceBundleType = nameTyped2,
+	MarketplaceBundleTypeNumbers = v6,
+	toMarketplaceBundleType = validator2,
+	MarketplaceFiltersCreators = nameTyped3,
+	MarketplaceFiltersCreatorsNumbers = v7,
+	toMarketplaceFiltersCreators = validator3,
+	MarketplaceFiltersPrice = nameTyped4,
+	MarketplaceFiltersPriceNumbers = v8,
+	toMarketplaceFiltersPrice = validator4,
+	MarketplaceFiltersSalesType = nameTyped5,
+	MarketplaceFiltersSalesTypeNumbers = v9,
+	toMarketplaceFiltersSalesType = validator5,
+	MarketplaceFiltersUnavailableItems = nameTyped6,
+	MarketplaceFiltersUnavailableItemsNumbers = v10,
+	toMarketplaceFiltersUnavailableItems = validator6,
+	MarketplaceLookType = nameTyped7,
+	MarketplaceLookTypeNumbers = v11,
+	toMarketplaceLookType = validator7,
+	MarketplaceSorts = nameTyped8,
+	MarketplaceSortsNumbers = v12,
+	toMarketplaceSorts = validator8,
+	MarketplaceTimedOption = nameTyped9,
+	MarketplaceTimedOptionNumbers = v13,
+	toMarketplaceTimedOption = validator9,
+	MarketplaceUnifiedAction = nameTyped10,
+	MarketplaceUnifiedActionNumbers = v14,
+	toMarketplaceUnifiedAction = validator10,
+	MarketplaceUnifiedItemType = nameTyped11,
+	MarketplaceUnifiedItemTypeNumbers = v15,
+	toMarketplaceUnifiedItemType = validator11,
+	MarketplaceUnifiedSurface = nameTyped12,
+	MarketplaceUnifiedSurfaceNumbers = v16,
+	toMarketplaceUnifiedSurface = validator12,
+	WidgetUiTreatment = nameTyped13,
+	WidgetUiTreatmentNumbers = v17,
+	toWidgetUiTreatment = validator13
+})

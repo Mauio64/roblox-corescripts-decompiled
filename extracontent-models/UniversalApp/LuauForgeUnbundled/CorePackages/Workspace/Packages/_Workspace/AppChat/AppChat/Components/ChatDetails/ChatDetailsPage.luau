@@ -75,7 +75,7 @@ local v5 = {
 	})
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hDM_ChatDetailsPage(p2)
+function LUAUFORGE_MODULE_GLOBALS_hOj_ChatDetailsPage(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 	local style = joined.style
 	local v6 = useTextSizeOffset()
@@ -340,4 +340,4 @@ function LUAUFORGE_MODULE_GLOBALS_hDM_ChatDetailsPage(p2)
 	})
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hDM_ChatDetailsPage)
+return memo(LUAUFORGE_MODULE_GLOBALS_hOj_ChatDetailsPage)

@@ -1,179 +1,144 @@
-local Players = game:GetService("Players")
+local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/Cryo")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/React")
+local Signals = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/Signals")
 local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/SignalsReact")
+local userProfileStore = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/UserProfiles/Stores").UserProfileStore
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Components/CallParticipant/CallParticipantCard")
 local GetFriendsCallingStore = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Stores/GetFriendsCallingStore")
 local Logger = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Logger")
+local getLocalUserId = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Utils/getLocalUserId")
 
 local friendsCallingParticipantStatus = Enum.FriendsCallingParticipantStatus
 local friendsCallingPhase = Enum.FriendsCallingPhase
 
 local useSignalState = SignalsReact.useSignalState
 
-local v5 = {
-	userId = 0,
-	name = "",
-	statusText = nil,
-	isMuted = false,
-	isSpeaking = false,
-	isDimmed = true,
-	showStatusAnimation = false
-}
-
 local function isBeingRung(p2): boolean
 	return p2.status == friendsCallingParticipantStatus.Ringing
 end
 
-local function getSelfUserId()
-	local localPlayer = Players.LocalPlayer
-
-	if localPlayer then
-		return localPlayer.UserId
-	end
-
-	return 0
+local function toCard(p2, participant, p3)
+	local v5 = participant.status == friendsCallingParticipantStatus.Invited
+	local v6 = p2.phase == friendsCallingPhase.Ringing
+	return {
+		userId = participant.userId,
+		name = p3[tostring(participant.userId)] or "",
+		statusText = v6 and "Ringing" or nil,
+		isMuted = participant.status == friendsCallingParticipantStatus.Muted,
+		isSpeaking = participant.isSpeaking,
+		isDimmed = v6 or v5,
+		showStatusAnimation = v6
+	}
 end
 
-local function isRingingForSomeoneElse(p2)
-	local initiatorUserId = p2.initiatorUserId
-	local v6
+local function toCards(data, p2)
+	local v5 = getLocalUserId()
+	local cards = {}
+	local v6 = {}
 
-	if p2.phase == friendsCallingPhase.Ringing and initiatorUserId ~= 0 then
-		local localPlayer = Players.LocalPlayer
-		v6 = initiatorUserId ~= (not localPlayer and 0 or localPlayer.UserId)
-	else
-		v6 = false
-	end
-
-	return v6
-end
-
-local function getOtherParticipant(p2)
-	local localPlayer = Players.LocalPlayer
-	local v6 = not localPlayer and 0 or localPlayer.UserId
-	local otherParticipant = nil
-
-	for k, participant in p2.participants do
-		if participant.userId == v6 then
+	for k, participant in data.participants do
+		if participant.userId == v5 then
 			continue
 		end
 
+		local v7 = toCard(data, participant, p2)
+
 		if participant.status == friendsCallingParticipantStatus.Ringing then
-			otherParticipant = participant
-			break
-		end
-
-		otherParticipant = participant
-	end
-
-	return otherParticipant
-end
-
-local function toCard(p2)
-	local otherParticipant = getOtherParticipant(p2)
-
-	if otherParticipant == nil then
-		if p2.phase == friendsCallingPhase.Ringing then
-			return {
-				userId = 0,
-				name = "",
-				statusText = "Ringing",
-				isMuted = false,
-				isSpeaking = false,
-				isDimmed = true,
-				showStatusAnimation = true
-			}
-		end
-
-		return v5
-	else
-		local v6 = p2.phase == friendsCallingPhase.Ended
-		local v7 = otherParticipant.status == friendsCallingParticipantStatus.Invited
-		local v8 = p2.phase == friendsCallingPhase.Ringing
-		return {
-			userId = otherParticipant.userId,
-			name = tostring(otherParticipant.userId),
-			statusText = v8 and "Ringing" or nil,
-			isMuted = otherParticipant.isLocalMuted,
-			isSpeaking = otherParticipant.isSpeaking,
-			isDimmed = v8 or v6 or v7,
-			showStatusAnimation = v8
-		}
-	end
-end
-
-local function useCallPipViewModel()
-	local v6 = GetFriendsCallingStore(false)
-	local v7 = useSignalState(v6.getWindowView)
-	local v8 = useSignalState(v6.getCall)
-	local v9 = useSignalState(v6.getExpandCount)
-	local ref = React.useRef(nil)
-	local at
-
-	if v8 and v8.phase == friendsCallingPhase.Active then
-		local current = ref.current
-		local v10 = (current == nil or current.callId ~= v8.callId)
-			and { callId = v8.callId, at = os.clock() }
-			or current
-
-		if current ~= v10 then
-			ref.current = v10
-		end
-
-		at = v10.at
-	else
-		at = nil
-	end
-
-	local v10 = if v8 then toCard(v8) else v5
-	local v11 = v7.hasCall
-
-	if v11 then
-		local v12
-
-		if v8 == nil then
-			v12 = false
+			table.insert(cards, v7)
 		else
-			local initiatorUserId = v8.initiatorUserId
-
-			if v8.phase == friendsCallingPhase.Ringing and initiatorUserId ~= 0 then
-				local localPlayer = Players.LocalPlayer
-				v12 = initiatorUserId ~= (not localPlayer and 0 or localPlayer.UserId)
-			else
-				v12 = false
-			end
+			table.insert(v6, v7)
 		end
-
-		v11 = not v12
 	end
 
-	local callId = v8 and v8.callId or ""
-	local v12 = not v8 and "" or v8.phase.Name
+	for k, v7 in v6 do
+		table.insert(cards, v7)
+	end
+
+	return cards
+end
+
+local function getSelfParticipant(p2)
+	local v5 = getLocalUserId()
+
+	for k, participant in p2.participants do
+		if participant.userId == v5 then
+			return participant
+		end
+	end
+
+	return nil
+end
+
+local function useCallPipViewModel(data)
+	local v5 = GetFriendsCallingStore(false)
+	local v6 = useSignalState(v5.getIsExpanded)
+	local mapped = Cryo.List.map(data.participants, function(p2)
+		return (tostring(p2.userId))
+	end)
+
+	local v7 = { (table.concat(mapped, ",")) }
+	local v9 = useSignalState((React.useMemo(function()
+		local namesByUserIds = userProfileStore.get().fetchNamesByUserIds(mapped)
+		return Signals.createComputed(function(p2)
+			local result = {}
+
+			for k, v9 in namesByUserIds(p2).data do
+				result[v9.userId] = v9.names.getCombinedName(p2)
+			end
+
+			return result
+		end)
+	end, v7)))
+	local v10 = data.phase == friendsCallingPhase.Active
+	local state, setState = React.useState(function()
+		if v10 then
+			return (os.clock())
+		end
+
+		return nil
+	end)
+
+	if v10 and state == nil then
+		setState(os.clock())
+	end
+
+	if not v10 then
+		state = nil
+	end
+
+	local callId = data.callId
+	local name = data.phase.Name
 	React.useEffect(function()
 		Logger:debug(
-			"{} - pip applied: enabled={}, session={}, callId={}, phase={}, connectedAt={}",
+			"{} - pip applied: callId={}, phase={}, connectedAt={}",
 			"useCallPipViewModel",
-			tostring(v11),
-			v7.session,
 			callId,
-			v12,
-			(tostring(at))
+			name,
+			(tostring(state))
 		)
-	end, { callId, at, v11, v12, v7.session })
-	local v13 = {
-		enabled = v11,
-		session = v7.session,
-		expandCount = v9,
-		connectedAt = at,
-		callId = 0,
-		participant = 0
+	end, { callId, state, name })
+	local v11 = {
+		isExpanded = v6,
+		onExpand = v5.expand,
+		onCollapse = v5.collapse,
+		connectedAt = state,
+		isRinging = data.phase == friendsCallingPhase.Ringing,
+		participants = toCards(data, v9),
+		selfParticipant = 0
 	}
+	local v12 = getLocalUserId()
+	local v13 = nil
 
-	local v14 = if v8 then v8.callId else nil
-	v13.callId = v14
-	v13.participant = v10
-	return v13
+	for k, participant in data.participants do
+		if participant.userId == v12 then
+			v13 = participant
+			break
+		end
+	end
+
+	v11.selfParticipant = v13
+	return v11
 end
 
 return useCallPipViewModel

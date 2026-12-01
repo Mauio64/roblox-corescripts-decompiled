@@ -46,6 +46,8 @@ else
 end
 
 local leaveGame = require(RobloxGui.Modules.Settings.leaveGame)
+
+local FFlagLeaveGameButtonKeepsFocusWhileLeaving = require(RobloxGui.Modules.Settings.Flags.FFlagLeaveGameButtonKeepsFocusWhileLeaving)
 local PioneerUtils = require(CorePackages.Workspace.Packages.PioneerUtils)
 local FFlagPioneerLeaveLogsOut = SharedFlags.FFlagPioneerLeaveLogsOut
 
@@ -68,20 +70,32 @@ local v = {
 
 		if SettingsHub:GetVisibility() then
 			if SettingsHub.Instance.Pages.CurrentPage == leaveGamePage then
+				local v = FFlagLeaveGameButtonKeepsFocusWhileLeaving and leaveGamePage.ShowLeaving ~= nil
+
+				if v then
+					leaveGamePage.ShowLeaving(true)
+				end
+
 				if FFlagPioneerLeaveLogsOut and PioneerUtils.isPioneerLaunch() then
 					leaveGame(false, {
 						leaveReason = PioneerUtils.PioneerLeaveReason.Logout,
 						inhibitAppRating = true,
 						telemetryFields = FFlagLeaveActionChromeShortcutTelemetry and {
 							used_shortcut = true
-						} or nil
+						} or nil,
+						keepSelection = v and true or nil
 					})
+
+					if FFlagLeaveGameButtonKeepsFocusWhileLeaving and leaveGamePage.ShowLeaving then
+						leaveGamePage.ShowLeaving(false)
+					end
 				elseif FFlagLeaveActionChromeShortcutTelemetry then
 					leaveGame(true, {
-						telemetryFields = { used_shortcut = true }
+						telemetryFields = { used_shortcut = true },
+						keepSelection = v and true or nil
 					})
 				else
-					leaveGame(true)
+					leaveGame(true, v and { keepSelection = true } or nil)
 				end
 			elseif FFlagLeaveChromeShortcutTelemetry then
 				switchToLeavePage() -- inferred equivalent call
@@ -93,14 +107,12 @@ local v = {
 				focusNavigationStore.unfocusChatInputBar()
 			end
 
-			if not FFlagRespawnChromeShortcutTelemetry then
+			if FFlagRespawnChromeShortcutTelemetry then
+				SettingsHub:SetVisibility(true)
+				switchToLeavePage() -- inferred equivalent call
+			else
 				SettingsHub:SetVisibility(true, false, leaveGamePage)
-
-				return
 			end
-
-			SettingsHub:SetVisibility(true)
-			switchToLeavePage() -- inferred equivalent call
 		end
 	end
 }

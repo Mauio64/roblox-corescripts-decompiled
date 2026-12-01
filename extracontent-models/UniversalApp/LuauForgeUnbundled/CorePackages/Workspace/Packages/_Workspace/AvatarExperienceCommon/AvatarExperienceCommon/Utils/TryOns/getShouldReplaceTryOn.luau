@@ -7,7 +7,7 @@ local itemTypeEnum = AvatarExperienceModel.Enums.ItemTypeEnum
 
 local fFlagAXCatalogMakeupSupport = AvatarExperienceFlags.FFlagAXCatalogMakeupSupport
 
-function LUAUFORGE_MODULE_GLOBALS_awt_shouldReplaceTryOn(data, data2): boolean
+function LUAUFORGE_MODULE_GLOBALS_ayn_shouldReplaceTryOn(data, data2): boolean
 	if
 		data.isDynamicHead and data2.isClassicHeadOrFace
 		or data.isClassicHeadOrFace and data2.isDynamicHead
@@ -61,4 +61,4 @@ function LUAUFORGE_MODULE_GLOBALS_awt_shouldReplaceTryOn(data, data2): boolean
 	return false
 end
 
-return LUAUFORGE_MODULE_GLOBALS_awt_shouldReplaceTryOn
+return LUAUFORGE_MODULE_GLOBALS_ayn_shouldReplaceTryOn

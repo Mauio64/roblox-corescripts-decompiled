@@ -1,132 +1,91 @@
-local v5 = {
-	None = "None",
-	Warning = "Warning",
-	Banned = "Banned",
-	Deleted = "Deleted"
-}
+local colors = require("@luauforge/bundled/guX").App.Style.Colors
+local module = require("@luauforge/bundled/guY")
+
+local module2 = require("@luauforge/bundled/guZ")
+local getGenreBackgroundAssetId = module2.getGenreBackgroundAssetId
+local genreBackgroundAssetIdMap = module2.genreBackgroundAssetIdMap
+
+local v5 = { VERTICAL = 90, HORIZONTAL = 0 }
 
 return {
-	INTERVENTION_TYPES = v5,
-	PUNISHMENT_TYPE_TO_INTERVENTION_MAP = {
-		None = v5.None,
-		Warn = v5.Warning,
-		["Ban 1 Hour"] = v5.Banned,
-		["Ban 6 Hours"] = v5.Banned,
-		["Ban 1 Day"] = v5.Banned,
-		["Ban 3 Days"] = v5.Banned,
-		["Ban 7 Days"] = v5.Banned,
-		["Ban 14 Days"] = v5.Banned,
-		["Ban 30 Days"] = v5.Banned,
-		["Ban 60 Days"] = v5.Banned,
-		["Ban 6 Months"] = v5.Banned,
-		["Ban 1 Year"] = v5.Banned,
-		Delete = v5.Deleted
+	ContentProps = {
+		ContentFocusedStyle = {
+			Position = UDim2.new(0.5, 0, 1, 0),
+			AnchorPoint = Vector2.new(0.5, 1),
+			LogoPositionYScale = 0.08,
+			BodyPositionYScale = 0.3
+		}
 	},
-	VIOLATION_TYPE_TO_PLURAL_MAP = {
-		["Label.Type.Avatar"] = "Feature.AppealsPortal.Label.TypePlural.Avatar",
-		["Label.Type.Audio"] = "Feature.AppealsPortal.Label.TypePlural.Audio",
-		["Label.Type.AvatarAccessory"] = "Feature.AppealsPortal.Label.TypePlural.AvatarAccessory",
-		["Label.Type.Bundle"] = "Feature.AppealsPortal.Label.TypePlural.Bundle",
-		["Label.Type.Chat"] = "Feature.AppealsPortal.Label.TypePlural.Chat",
-		["Label.Type.CommerceProduct"] = "Feature.AppealsPortal.Label.TypePlural.CommerceProduct",
-		["Label.Type.Experience"] = "Feature.AppealsPortal.Label.TypePlural.Experience",
-		["Label.Type.Image"] = "Feature.AppealsPortal.Label.TypePlural.Image",
-		["Label.Type.Look"] = "Feature.AppealsPortal.Label.TypePlural.Look",
-		["Label.Type.Mesh"] = "Feature.AppealsPortal.Label.TypePlural.Mesh",
-		["Label.Type.Model"] = "Feature.AppealsPortal.Label.TypePlural.Model",
-		["Label.Type.Plugin"] = "Feature.AppealsPortal.Label.TypePlural.Plugin",
-		["Label.Type.Video"] = "Feature.AppealsPortal.Label.TypePlural.Video",
-		["Label.Type.Voice"] = "Feature.AppealsPortal.Label.TypePlural.Voice"
-	},
-	EVENT_TYPES = {
-		AccountReactivationPageRendered = "accountReactivationPageRendered",
-		PageRendered = "pageRendered",
-		CheckboxChecked = "checkboxChecked",
-		LogoutClicked = "logoutClicked",
-		ReactivateClicked = "reactivateClicked",
-		SecondChanceReactivateClicked = "secondChanceReactivateClicked",
-		ParentVerificationClicked = "parentVerificationClicked",
-		EmailVerificationClicked = "emailVerificationClicked",
-		TermsOfUseClicked = "termsOfUseClicked",
-		AppealsProcessClicked = "appealsProcessClicked",
-		CommunityGuidelineClicked = "communityGuidelineClicked",
-		UGCGuidelinesClicked = "ugcGuidelinesClicked",
-		AppealsPortalClicked = "appealsPortalClicked",
-		EvidenceValidationError = "evidenceValidationError",
-		ContinueClicked = "continueClicked",
-		BackClicked = "backClicked",
-		UnmappedViolationKey = "unmappedViolationKey",
-		MissingTranslation = "missingTranslation"
-	},
-	VERIFICATION_TYPES = { Parent = "VPC", Email = "Email" },
-	TRANSLATION_KEYS = {
-		["Ban 1 Hour"] = "Feature.NotApproved.Heading.SuspendedOneHour",
-		["Ban 6 Hours"] = "Feature.NotApproved.Heading.SuspendedSixHours",
-		["Ban 1 Day"] = "Feature.NotApproved.Heading.SuspendedOneDay",
-		["Ban 3 Days"] = "Feature.NotApproved.Heading.SuspendedThreeDays",
-		["Ban 7 Days"] = "Feature.NotApproved.Heading.SuspendedSevenDays",
-		["Ban 14 Days"] = "Feature.NotApproved.Heading.Suspended14Days",
-		["Ban 30 Days"] = "Feature.NotApproved.Heading.Suspended30Days",
-		["Ban 60 Days"] = "Feature.NotApproved.Heading.SuspendedSixtyDays",
-		["Ban 6 Months"] = "Feature.NotApproved.Heading.SuspendedSixMonths",
-		["Ban 1 Year"] = "Feature.NotApproved.Heading.Suspended1Year",
-		Warn = "Feature.NotApproved.Heading.Warning",
-		Delete = "Feature.NotApproved.Heading.Banned",
-		genericSuspended = "Feature.NotApproved.Heading.Suspended",
-		chargebackNextSteps = "Feature.NotApproved.Label.ChargebackNextSteps",
-		parentVerificationButton = "Feature.NotApproved.Label.ParentVerificationButtonText",
-		parentReactivationNotice = "Feature.NotApproved.Label.ParentReactivationNoticeUA",
-		emailReactivationNotice = "Feature.NotApproved.Label.EmailReactivationNoticeUA",
-		emailVerificationButton = "Feature.NotApproved.Label.EmailVerificationButtonText",
-		latestActivityLabel = "Feature.NotApproved.Label.LatestActivity",
-		latestActivityLabelKids = "Feature.NotApproved.Heading.RecentlyChecked",
-		viewMoreButton = "Feature.NotApproved.Action.ViewMore",
-		viewLessButton = "Feature.NotApproved.Action.ViewLess",
-		moderatorNoteLabel = "Feature.NotApproved.Label.ModeratorNote",
-		reasonLabel = "Feature.NotApproved.Label.Reason",
-		otherAbuseType = "Feature.NotApproved.Label.AbuseType.Other",
-		offensiveItemLabel = "Feature.NotApproved.Label.OffensiveItem.V2",
-		dateReviewedLabel = "Feature.NotApproved.Label.ReviewDate",
-		decisionMethodLabel = "Feature.NotApproved.Label.DecisionMethod",
-		whatHappenedLabel = "Feature.NotApproved.Label.WhatHappened",
-		whatHappenedLabelKids = "Feature.NotApproved.Heading.Why",
-		fallbackModeratorNote = {
-			"Feature.NotApproved.Description.Violation",
-			startLink = "",
-			endLink = ""
+	Common = {
+		RobloxLogo = {
+			IMAGE = "rbxasset://textures/ui/LuaApp/graphic/Auth/logo_white_1x.png",
+			ASPECT_RATIO = 5.78,
+			MAX_WIDTH_SMALL = 150,
+			MAX_WIDTH_LARGE = 460
 		},
-		communityStandardsLabel = "Feature.NotApproved.Label.CommunityStandards",
-		avatarGuidelinesLabel = "Feature.NotApproved.Action.ViewRulesUGCAvatarGuidelines",
-		preventionStepsHeading = "Feature.NotApproved.Label.RuleBreakingAddsUp",
-		preventionStepsHeadingKids = "Feature.NotApproved.Heading.WhatNext",
-		foreshadowDescription = "Feature.NotApproved.Description.Foreshadow",
-		foreshadowDescriptionKids = "Feature.NotApproved.Description.Foreshadow.Kids",
-		linkedAccountsDescription = "Feature.NotApproved.Description.LinkedAccounts",
-		followTheRulesDescription = "Feature.NotApproved.Description.FollowTheRules",
-		viewRulesButton = "Feature.NotApproved.Action.ViewRules",
-		reportMistakeHeading = "Feature.NotApproved.Label.Mistake",
-		reportMistakeDescription = "Feature.NotApproved.Description.Mistake",
-		reportMistakeDescriptionV2 = "Feature.NotApproved.Description.Mistake.V2",
-		reportMistakeDescriptionV3 = "Feature.NotApproved.Description.Mistake.V3",
-		reportMistakeDescriptionKids = "Feature.NotApproved.Description.Mistake.Kids",
-		continueButton = "Feature.NotApproved.Action.Continue",
-		reportMistakeButton = "Feature.NotApproved.Action.ReportMistake",
-		checkboxLabel = "Feature.NotApproved.Action.RuleConfirmation",
-		acknowledgementCheckboxLabel = "Feature.NotApproved.Label.RuleAcknowledgment",
-		suspensionLabel = "Feature.NotApproved.Label.Suspension",
-		errorMessage = "Feature.NotApproved.Heading.Error",
-		appealsPortalTitle = "Feature.AppealsPortal.Label.ReportAndAppeals",
-		accountStatusTitle = "Feature.SafetyDashboard.Heading.AccountStatus.V2",
-		sendAppealButton = "Feature.AppealsPortal.Action.SendAppeal",
-		secondChanceIntroHeading = "Feature.NotApproved.Heading.SecondChance",
-		secondChanceIntroDescription = "Feature.NotApproved.Description.SecondChance.Second",
-		secondChanceConclusionHeading = "Feature.NotApproved.Heading.SecondChance.Details",
-		secondChanceConclusionDescription = "Feature.NotApproved.Description.SecondChance.Details",
-		reactivationNoticeHeading = "Feature.NotApproved.Heading.ReactivationNotice",
-		reactivationNoticeDescription = "Feature.NotApproved.Description.ReactivationNotice",
-		okButton = "CommonUI.Controls.Action.OK",
-		backButton = "CommonUI.Controls.Action.Back",
-		logoutButton = "Application.Logout.Action.Logout"
+		DefaultBackground = {
+			IMAGE = "rbxasset://textures/ui/LuaApp/graphic/Auth/GridBackground_05202026.jpg",
+			ASPECT_RATIO = 1
+		},
+		GenreBackgrounds = {
+			RPG = {
+				IMAGE = "rbxasset://textures/ui/LuaApp/graphic/Auth/RPGBackground.png",
+				ASPECT_RATIO = 1
+			},
+			Simulation = {
+				IMAGE = "rbxasset://textures/ui/LuaApp/graphic/Auth/SimulationBackground.png",
+				ASPECT_RATIO = 1
+			},
+			Shooter = {
+				IMAGE = "rbxasset://textures/ui/LuaApp/graphic/Auth/FPSBackground.png",
+				ASPECT_RATIO = 1
+			},
+			SportsAndRacing = {
+				IMAGE = "rbxasset://textures/ui/LuaApp/graphic/Auth/SportsAndRacingBackground.png",
+				ASPECT_RATIO = 1
+			}
+		},
+		GenreBackgroundAssetIdMap = genreBackgroundAssetIdMap,
+		GetGenreBackgroundAssetId = getGenreBackgroundAssetId,
+		GradientOrientation = { VERTICAL = 90, HORIZONTAL = 0 },
+		IMAGE_ASSET_URL_TEMPLATE = "http://www.roblox.com/asset/?id=%s"
 	},
-	COMMUTATION_CATEGORIES = { Educational = "EDUCATIONAL_PASS" }
+	Pioneer = { MAX_CONTENT_SIZE = Vector2.new(340, 1000000) },
+	CustomizedLandingPage = {
+		GameIcon = {
+			SIZE = 100,
+			PADDING = 0,
+			CORNER_RADIUS = 0.12,
+			IMAGE_URI_TEMPLATE = "rbxthumb://type=GameIcon&id=%s&w=150&h=150"
+		},
+		BackgroundGradient = {
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, colors.Black),
+				ColorSequenceKeypoint.new(0.4, colors.White),
+				ColorSequenceKeypoint.new(0.75, colors.Black),
+				ColorSequenceKeypoint.new(1, colors.Black)
+			}),
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0),
+				NumberSequenceKeypoint.new(1, 0)
+			}),
+			Rotation = 90
+		},
+		BackgroundAnimation = {
+			RIGHT_EDGE = 0,
+			LEFT_EDGE = 1,
+			TRANSPARENT = 1,
+			OPAQUE = 0,
+			OTTER_SCROLL_LEFT = module.ease(1, {
+				duration = 16,
+				easingStyle = Enum.EasingStyle.Linear
+			}),
+			OTTER_INSTANT_RIGHT = module.instant(0),
+			OTTER_FADE_OUT = module.ease(1, {
+				duration = 0.4,
+				easingStyle = Enum.EasingStyle.Linear
+			}),
+			OTTER_INSTANT_IN = module.instant(0)
+		}
+	}
 }

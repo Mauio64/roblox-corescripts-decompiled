@@ -1,13 +1,9 @@
-local url = require("@luauforge/bundled/fJa").Url
-require("@luauforge/bundled/fJa")
+return function(object, p2, value, value2)
+	assert(type(value) == "string", "expected promptType to be a string")
+	assert(type(value2) == "string", "expected modalState to be a string")
 
-return {
-	resolveReferralCode = function(callback, p2)
-		local queryString = url:makeQueryString({ referralCode = p2 })
-
-		return callback(
-			string.format("%saffiliate-links/v1/links/resolve?%s", url.APIS_URL, queryString),
-			"GET"
-		)
-	end
-}
+	object:setRBXEventStream(p2, "accountSecurityPromptEvent", {
+		promptType = value,
+		state = value2
+	})
+end

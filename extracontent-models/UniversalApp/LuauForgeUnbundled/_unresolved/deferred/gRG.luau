@@ -1,3 +1,1 @@
-return {
-	ActionBarHeight = require("@luauforge/bundled/fCn").Constants.ActionBarHeight
-}
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/ExperienceService/ExperienceService"))

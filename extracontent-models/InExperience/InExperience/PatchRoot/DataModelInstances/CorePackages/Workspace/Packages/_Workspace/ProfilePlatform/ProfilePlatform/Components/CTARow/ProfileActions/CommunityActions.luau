@@ -43,6 +43,10 @@ local Enums = require(ProfilePlatform.Common.Enums)
 require(ProfilePlatform.Components.CTARow.Types)
 local EventNames = require(ProfilePlatform.Analytics.EventNames)
 local makeViewGroupPage = require(ProfilePlatform.Utils.makeViewGroupPage)
+local openViewGroupPage = require(ProfilePlatform.Utils.openViewGroupPage)
+local notifyCommunityMembershipChanged = require(ProfilePlatform.Utils.notifyCommunityMembershipChanged)
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagEnableGroupSidebarSdui = SharedFlags2.FFlagEnableGroupSidebarSdui
 local ProfileTypes = Enums.ProfileTypes
 
 local formatted = `{Url.BASE_URL}share/g/%s`
@@ -85,6 +89,10 @@ return {
 							components = getAvailableCommunityComponents(),
 							includeComponentOrdering = true
 						}))
+
+						if FFlagEnableGroupSidebarSdui then
+							notifyCommunityMembershipChanged()
+						end
 					end)
 				end
 			}
@@ -135,7 +143,9 @@ return {
 						}))
 					end)
 
-					if FFlagSignalsNavP3Dispatch then
+					if FFlagEnableGroupSidebarSdui then
+						openViewGroupPage(viewGroupPage, data.dispatch)
+					elseif FFlagSignalsNavP3Dispatch then
 						navigationCommands.down(navigationCommands.fromLegacyPage(viewGroupPage))
 					else
 						data.dispatch(NavigateDown(viewGroupPage))
@@ -207,6 +217,10 @@ return {
 							components = getAvailableCommunityComponents(),
 							includeComponentOrdering = true
 						}))
+
+						if FFlagEnableGroupSidebarSdui then
+							notifyCommunityMembershipChanged()
+						end
 					end)
 				end
 			}
@@ -230,6 +244,10 @@ return {
 							profileId = data.profileId,
 							components = { Enums.Components.Actions }
 						}))
+
+						if FFlagEnableGroupSidebarSdui then
+							notifyCommunityMembershipChanged()
+						end
 					end)
 				end
 			}
@@ -251,6 +269,10 @@ return {
 							profileId = data.profileId,
 							components = { Enums.Components.Actions }
 						}))
+
+						if FFlagEnableGroupSidebarSdui then
+							notifyCommunityMembershipChanged()
+						end
 					end)
 				end
 			}

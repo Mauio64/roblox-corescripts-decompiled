@@ -1,5 +1,5 @@
-local module = require("@luauforge/deferred/hnu")
-local context = require("@luauforge/deferred/hmD").SocialLibraries.Context
+local module = require("@luauforge/deferred/hxi")
+local context = require("@luauforge/deferred/hwr").SocialLibraries.Context
 
 return {
 	Context = module,

@@ -33,6 +33,7 @@ local FFlagAppChatResolveShareLinkV2 = require("@game/CorePackages/Workspace/Pac
 local FFlagAppChatPlusReferralAssetCard = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatPlusReferralAssetCard")
 local FFlagAppChatMomentAssetCard = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatMomentAssetCard")
 local FFlagAppChatGameAssetCard = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatGameAssetCard")
+local FFlagAppChatGenericShareLinkCard = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatGenericShareLinkCard")
 
 local BUBBLE_PADDING = ChatMessageContainerConstants.BUBBLE_PADDING
 local TEXT_BUBBLE_X_PADDING = ChatMessageContainerConstants.TEXT_BUBBLE_X_PADDING
@@ -138,7 +139,7 @@ local function AssetCardTemp(p2)
 
 	local v10, v11
 
-	if FFlagAppChatPlusReferralAssetCard or FFlagAppChatMomentAssetCard or FFlagAppChatGameAssetCard then
+	if FFlagAppChatPlusReferralAssetCard or FFlagAppChatMomentAssetCard or FFlagAppChatGameAssetCard or FFlagAppChatGenericShareLinkCard then
 		v10 = useRendersAssetCardView(union2.shareLink)
 		v11 = React.useMemo(function()
 			return toMessageGroupShape(

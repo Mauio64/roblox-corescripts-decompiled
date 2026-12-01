@@ -1,8 +1,7 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
+local module = require("@luauforge/bundled/dSq")
 
-require("@luauforge/bundled/dPs")
+require("@luauforge/bundled/dSs")
 
-return Rodux.makeActionCreator("SetRemoteUprankedItems", function(p2)
-	return { uprankedItems = p2 }
+return module.makeActionCreator("SetLastSelectedHeadShape", function(p2)
+	return { headShape = p2 }
 end)

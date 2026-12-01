@@ -20,6 +20,8 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableDrawerFocusNav = SharedFlags.FFlagEnableDrawerFocusNav
 local FFlagEnableDrawerAnimatingHook = SharedFlags.FFlagEnableDrawerAnimatingHook
 local FFlagSideSheetOpenPeoplePage = SharedFlags.FFlagSideSheetOpenPeoplePage
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
+local v = FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu
 local FFlagFixOverlayTopInsetForDeviceSafeInsets = SharedFlags.FFlagFixOverlayTopInsetForDeviceSafeInsets
 local Flags = require(drawer.Flags)
 local FFlagFixDrawerNavigateBackWhileClosing = Flags.FFlagFixDrawerNavigateBackWhileClosing
@@ -39,21 +41,21 @@ else
 end
 
 local function fn(props)
-	local v = useSetDrawerVisible()
-	local v2 = useSetDrawerShouldMount()
+	local v2 = useSetDrawerVisible()
+	local v3 = useSetDrawerShouldMount()
 
 	local fn2 = not FFlagEnableDrawerAnimatingHook and function(_: boolean) end or useSetDrawerAnimating()
 	local ref = React.useRef(nil)
 	local ref2 = React.useRef(nil)
-	local v3, v4 = React.useBinding(DrawerPanelStatus.Scrollable)
-	local v5 = React.useMemo(function()
-		return v3:map(function(p): boolean
+	local v4, v5 = React.useBinding(DrawerPanelStatus.Scrollable)
+	local v6 = React.useMemo(function()
+		return v4:map(function(p): boolean
 			return p == DrawerPanelStatus.Scrollable
 		end)
 	end, {})
 
 	local zIndex = React.useMemo(function()
-		return v3:map(function(p): number
+		return v4:map(function(p): number
 			return if p == DrawerPanelStatus.Movable then 3 else 1
 		end)
 	end, {})
@@ -106,34 +108,35 @@ local function fn(props)
 		deviceSafeInsets = props.deviceSafeInsets
 	end
 
-	local clipsDescendants = FFlagSideSheetOpenPeoplePage and props.allowOutsideInteraction == true
+	local clipsDescendants = v and props.allowOutsideInteraction == true
 	local current2 = props.menuWidth + leftOffset
 	local ref3 = React.useRef(false)
-	local v6 = React.useCallback(function(p)
+
+	local v7 = React.useCallback(function(p)
 		if FFlagEnableDrawerAnimatingHook then
 			fn2(false)
 		end
 
-		if v3:getValue() == DrawerPanelStatus.Closing then
-			v4(DrawerPanelStatus.Scrollable)
+		if v4:getValue() == DrawerPanelStatus.Closing then
+			v5(DrawerPanelStatus.Scrollable)
 		end
 
 		if p == -current2 then
-			v2(false)
+			v3(false)
 		end
-	end, (FFlagSideSheetOpenPeoplePage or FFlagEnableDrawerAnimatingHook) and { current2, fn2, v2 } or {})
+	end, (v or FFlagEnableDrawerAnimatingHook) and { current2, fn2, v3 } or {})
 
-	local menuPosX, v7 = ReactOtter.useAnimatedBinding(-current2, v6)
+	local menuPosX, v8 = ReactOtter.useAnimatedBinding(-current2, v7)
 
 	local ref4 = React.useRef(current2)
 	ref4.current = current2
 
 	local ref5 = React.useRef(nil)
-	local v8, v9 = ReactOtter.useAnimatedBinding(1)
-	local v10
+	local v9, v10 = ReactOtter.useAnimatedBinding(1)
+	local v11
 
-	if FFlagSideSheetOpenPeoplePage then
-		v10 = React.useCallback(function(p): boolean
+	if v then
+		v11 = React.useCallback(function(p): boolean
 			local current = ref5.current
 
 			if current == nil then
@@ -149,65 +152,65 @@ local function fn(props)
 				and position.Y <= absolutePosition.Y + absoluteSize.Y
 		end, {})
 	else
-		v10 = nil
+		v11 = nil
 	end
 
 	local useCallback = React.useCallback
 	local function fn3(source)
-		v(false)
-		v4(DrawerPanelStatus.Closing)
+		v2(false)
+		v5(DrawerPanelStatus.Closing)
 
 		if props.onDrawerClosedAnalytics then
 			props.onDrawerClosedAnalytics({ source = source })
 		end
 	end
 
-	local v11
+	local v12
 
-	if FFlagSideSheetOpenPeoplePage then
-		v11 = { props.onDrawerClosedAnalytics, v }
+	if v then
+		v12 = { props.onDrawerClosedAnalytics, v2 }
 	else
-		v11 = { props.onDrawerClosedAnalytics }
+		v12 = { props.onDrawerClosedAnalytics }
 	end
 
-	local v12 = useCallback(fn3, v11)
+	local v13 = useCallback(fn3, v12)
 
-	local v13 = React.useCallback(function(p)
-		if not ref3.current or v3:getValue() == DrawerPanelStatus.Closing or clipsDescendants and not v10(p) then
+	local v14 = React.useCallback(function(p)
+		if not ref3.current or v4:getValue() == DrawerPanelStatus.Closing or clipsDescendants and not v11(p) then
 			return
 		end
 
 		ref.current = p.Position
 		ref2.current = DateTime.now().UnixTimestampMillis
-		v4(DrawerPanelStatus.Static)
-	end, FFlagSideSheetOpenPeoplePage and { clipsDescendants, v10 } or {})
+		v5(DrawerPanelStatus.Static)
+	end, v and { clipsDescendants, v11 } or {})
 
-	local v14 = React.useCallback(function(p)
+	local v15 = React.useCallback(function(p)
 		if
 			ref3.current
 			and ref.current ~= nil
 			and ref2.current ~= nil
-			and v3:getValue() == DrawerPanelStatus.Movable
+			and v4:getValue() == DrawerPanelStatus.Movable
 		then
-			local v14 = ref.current.X - p.Position.X
+			local v15 = ref.current.X - p.Position.X
 
-			if ref4.current * Constants.DRAWER_SWIPE_THRESHOLD_PERCENT <= v14 then
-				v12("swipe")
-			elseif v14 > 0 then
-				local v15 = (DateTime.now().UnixTimestampMillis - ref2.current) / 1000
+			if ref4.current * Constants.DRAWER_SWIPE_THRESHOLD_PERCENT <= v15 then
+				v13("swipe")
+			elseif v15 > 0 then
+				local v16 = (DateTime.now().UnixTimestampMillis - ref2.current) / 1000
 
-				if v15 > 0.01 and v14 / v15 >= Constants.DRAWER_VELOCITY_THRESHOLD then
-					v12("swipe")
+				if v16 > 0.01 and v15 / v16 >= Constants.DRAWER_VELOCITY_THRESHOLD then
+					v13("swipe")
 				end
 			end
 
-			if v3:getValue() ~= DrawerPanelStatus.Closing then
+			if v4:getValue() ~= DrawerPanelStatus.Closing then
 				if FFlagEnableDrawerAnimatingHook then
 					fn2(true)
 				end
 
-				v7(ReactOtter.ease(0, Constants.DRAWER_ANIM_SETTINGS))
-				v4(DrawerPanelStatus.Scrollable)
+				v8(ReactOtter.ease(0, Constants.DRAWER_ANIM_SETTINGS))
+				v5(DrawerPanelStatus.Scrollable)
 			end
 
 			ref.current = nil
@@ -217,27 +220,27 @@ local function fn(props)
 
 		ref.current = nil
 		ref2.current = nil
-	end, FFlagEnableDrawerAnimatingHook and { v12, fn2 } or {})
+	end, FFlagEnableDrawerAnimatingHook and { v13, fn2 } or {})
 
-	local v15 = React.useCallback(function(p)
-		if not ref3.current or (ref.current == nil or v3:getValue() == DrawerPanelStatus.Closing) then
+	local v16 = React.useCallback(function(p)
+		if not ref3.current or (ref.current == nil or v4:getValue() == DrawerPanelStatus.Closing) then
 			return
 		end
 
-		local v15 = p.Position.X - ref.current.X
+		local v16 = p.Position.X - ref.current.X
 
-		if v3:getValue() == DrawerPanelStatus.Static then
-			local v16 = p.Position.Y - ref.current.Y
+		if v4:getValue() == DrawerPanelStatus.Static then
+			local v17 = p.Position.Y - ref.current.Y
 
-			if math.abs(v15) > math.abs(v16) then
-				v4(DrawerPanelStatus.Movable)
+			if math.abs(v16) > math.abs(v17) then
+				v5(DrawerPanelStatus.Movable)
 			else
-				v4(DrawerPanelStatus.Scrollable)
+				v5(DrawerPanelStatus.Scrollable)
 			end
 		end
 
-		if v3:getValue() == DrawerPanelStatus.Movable and v15 < 0 then
-			v7((ReactOtter.instant(v15)))
+		if v4:getValue() == DrawerPanelStatus.Movable and v16 < 0 then
+			v8((ReactOtter.instant(v16)))
 		end
 
 		if p.Position.X > ref.current.X then
@@ -251,73 +254,73 @@ local function fn(props)
 			local drawerVisible = getDrawerVisible(p)
 			ref3.current = drawerVisible
 
-			local v16 = drawerVisible and 0 or -ref4.current
+			local v17 = drawerVisible and 0 or -ref4.current
 
 			if FFlagEnableDrawerAnimatingHook then
 				fn2(true)
 			end
 
-			v7(ReactOtter.ease(v16, Constants.DRAWER_ANIM_SETTINGS))
+			v8(ReactOtter.ease(v17, Constants.DRAWER_ANIM_SETTINGS))
 
-			if not FFlagSideSheetOpenPeoplePage then
-				local v17 = not drawerVisible and 1 or Constants.SCRIM_TRANSPARENCY
-				v9(ReactOtter.ease(v17, Constants.DRAWER_ANIM_SETTINGS))
+			if not v then
+				local v18 = not drawerVisible and 1 or Constants.SCRIM_TRANSPARENCY
+				v10(ReactOtter.ease(v18, Constants.DRAWER_ANIM_SETTINGS))
 			end
 		end)
 	end, FFlagEnableDrawerAnimatingHook and { fn2 } or {})
 
-	if FFlagSideSheetOpenPeoplePage then
+	if v then
 		React.useEffect(function()
 			local getDrawerVisible = GetDrawerVisibleStore(false).getDrawerVisible
 			return Signals.createEffect(function(p)
-				local v16 = (not getDrawerVisible(p) or clipsDescendants) and 1 or Constants.SCRIM_TRANSPARENCY
+				local v17 = (not getDrawerVisible(p) or clipsDescendants) and 1 or Constants.SCRIM_TRANSPARENCY
 
-				v9(ReactOtter.ease(v16, Constants.DRAWER_ANIM_SETTINGS))
+				v10(ReactOtter.ease(v17, Constants.DRAWER_ANIM_SETTINGS))
 			end)
 		end, { clipsDescendants })
 	end
 
 	React.useEffect(function()
-		if FFlagSideSheetOpenPeoplePage and not ref3.current and menuPosX:getValue() ~= -current2 then
-			v7((ReactOtter.instant(-current2)))
+		if v and not ref3.current and menuPosX:getValue() ~= -current2 then
+			v8((ReactOtter.instant(-current2)))
 		end
 	end, { current2 })
 
 	React.useEffect(function()
-		local touchStartedConnection = UserInputService.TouchStarted:Connect(v13)
-		local touchEndedConnection = UserInputService.TouchEnded:Connect(v14)
-		local touchMovedConnection = UserInputService.TouchMoved:Connect(v15)
+		local touchStartedConnection = UserInputService.TouchStarted:Connect(v14)
+		local touchEndedConnection = UserInputService.TouchEnded:Connect(v15)
+		local touchMovedConnection = UserInputService.TouchMoved:Connect(v16)
 		return function()
 			touchStartedConnection:Disconnect()
 			touchEndedConnection:Disconnect()
 			touchMovedConnection:Disconnect()
 		end
-	end, FFlagSideSheetOpenPeoplePage and { v14, v15, v13 } or {})
+	end, v and { v15, v16, v14 } or {})
 
 	local onActivated = React.useCallback(function()
-		if v3:getValue() == DrawerPanelStatus.Closing then
+		if v4:getValue() == DrawerPanelStatus.Closing then
 			return
 		end
 
-		if v3:getValue() ~= DrawerPanelStatus.Movable then
-			v12("shield")
+		if v4:getValue() ~= DrawerPanelStatus.Movable then
+			v13("shield")
 		end
-	end, { v3, v12 })
+	end, { v4, v13 })
 	local visible
 
-	if FFlagSideSheetOpenPeoplePage then
+	if v then
 		visible = React.useMemo(function()
-			return React.joinBindings({ menuPosX = menuPosX, scrimTransparency = v8 }):map(function(p): boolean
+			return React.joinBindings({ menuPosX = menuPosX, scrimTransparency = v9 }):map(function(p): boolean
 				return p.menuPosX > -current2 or p.scrimTransparency < 1
 			end)
 		end, { current2 })
 	else
-		visible = v8:map(function(p): boolean
+		visible = v9:map(function(p): boolean
 			return p < 1
 		end)
 	end
 
-	local v16 = {
+	local v17 = {
 		DrawerContent = React.createElement("ScrollingFrame", {
 			ref = ref5,
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -326,12 +329,12 @@ local function fn(props)
 			Size = UDim2.new(0, props.menuWidth, 1, -topOffset - bottomOffset),
 			Position = UDim2.new(0, leftOffset, 0, topOffset),
 			CanvasSize = UDim2.new(0, props.menuWidth, 0, 0),
-			Active = v5,
+			Active = v6,
 			BorderSizePixel = 0,
 			ScrollBarThickness = 0,
 			ClipsDescendants = true,
 			ScrollingDirection = Enum.ScrollingDirection.Y,
-			ScrollingEnabled = v5,
+			ScrollingEnabled = v6,
 			ZIndex = 2
 		}, props.children),
 		DeviceSafeInsetsBackground = 0,
@@ -348,7 +351,7 @@ local function fn(props)
 		})
 	end
 
-	v16.DeviceSafeInsetsBackground = deviceSafeInsetsBackground
+	v17.DeviceSafeInsetsBackground = deviceSafeInsetsBackground
 
 	local createElement = React.createElement
 	local position
@@ -365,7 +368,7 @@ local function fn(props)
 		size = UDim2.fromScale(1, 1)
 	end
 
-	v16.SinkInput = createElement("ImageButton", {
+	v17.SinkInput = createElement("ImageButton", {
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Position = position,
@@ -384,23 +387,23 @@ local function fn(props)
 			[focusNavigationEventNameEnum.NavigateBack] = {
 				handler = InputHandlers.onRelease(function(object)
 					if FFlagFixDrawerNavigateBackWhileClosing then
-						if v3:getValue() ~= DrawerPanelStatus.Closing then
-							v12("focus-navigation-back")
+						if v4:getValue() ~= DrawerPanelStatus.Closing then
+							v13("focus-navigation-back")
 						end
 					else
-						v12("focus-navigation-back")
+						v13("focus-navigation-back")
 					end
 
 					object:cancel()
 				end)
 			}
 		}
-	end, { v12 })
+	end, { v13 })
 
 	local createElement2 = React.createElement
 	local view = Foundation.View
-	local v17 = {
-		testId = FFlagSideSheetOpenPeoplePage and "drawer-root" or nil,
+	local v18 = {
+		testId = v and "drawer-root" or nil,
 		Size = 0,
 		ClipsDescendants = 0,
 		backgroundStyle = 0,
@@ -414,11 +417,11 @@ local function fn(props)
 		size2 = UDim2.fromScale(1, 1)
 	end
 
-	v17.Size = size2
-	v17.ClipsDescendants = clipsDescendants
-	v17.backgroundStyle = { Transparency = 1 }
+	v18.Size = size2
+	v18.ClipsDescendants = clipsDescendants
+	v18.backgroundStyle = { Transparency = 1 }
 
-	v17.Visible = visible
+	v18.Visible = visible
 	local scrim
 
 	if not clipsDescendants then
@@ -436,7 +439,7 @@ local function fn(props)
 			}, {
 				Scrim = React.createElement(Scrim, {
 					onActivated = onActivated,
-					transparencyBinding = v8,
+					transparencyBinding = v9,
 					zIndex = 1,
 					isModal = props.scrimIsModal
 				})
@@ -444,7 +447,7 @@ local function fn(props)
 		else
 			scrim = React.createElement(Scrim, {
 				onActivated = onActivated,
-				transparencyBinding = v8,
+				transparencyBinding = v9,
 				zIndex = 1,
 				isModal = props.scrimIsModal
 			})
@@ -455,7 +458,7 @@ local function fn(props)
 
 	if FFlagEnableDrawerFocusNav then
 		local createElement3 = React.createElement
-		local v18 = {
+		local v19 = {
 			surfaceIdentifier = focusNavigableSurfaceIdentifierEnum.Drawer,
 			frameProps = 0,
 			isIsolated = true,
@@ -480,10 +483,10 @@ local function fn(props)
 		end
 
 		frameProps.SelectionBehaviorRight = selectionBehaviorRight
-		v18.frameProps = frameProps
+		v19.frameProps = frameProps
 
-		v18.customEventHandlers = customEventHandlers
-		drawerAnimatedFrame = createElement3(focusNavigableSurfaceWrapper, v18, v16)
+		v19.customEventHandlers = customEventHandlers
+		drawerAnimatedFrame = createElement3(focusNavigableSurfaceWrapper, v19, v17)
 	else
 		drawerAnimatedFrame = React.createElement(Foundation.View, {
 			Position = menuPosX:map(function(p)
@@ -494,10 +497,10 @@ local function fn(props)
 			BorderSizePixel = 0,
 			backgroundStyle = props.backgroundStyle,
 			Selectable = false
-		}, v16)
+		}, v17)
 	end
 
-	return createElement2(view, v17, { Scrim = scrim, DrawerAnimatedFrame = drawerAnimatedFrame })
+	return createElement2(view, v18, { Scrim = scrim, DrawerAnimatedFrame = drawerAnimatedFrame })
 end
 
 return React.memo(fn)

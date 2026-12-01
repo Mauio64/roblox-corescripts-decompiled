@@ -39,11 +39,13 @@ local SharedFlags2 = require(parent.SharedFlags)
 local FFlagProfileInspectAvatarShopChip = SharedFlags2.FFlagProfileInspectAvatarShopChip
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagProfilePlatformNewProfileHeader = SharedFlags3.FFlagProfilePlatformNewProfileHeader
-
 local SharedFlags4 = require(parent.SharedFlags)
-local FFlagSwitchProfileWidthHookToSocialCommon = SharedFlags4.FFlagSwitchProfileWidthHookToSocialCommon
+local FFlagProfilePlatformSeededPymk = SharedFlags4.FFlagProfilePlatformSeededPymk
+
 local SharedFlags5 = require(parent.SharedFlags)
-local FFlagEnableMobileGameJoinCard = SharedFlags5.FFlagEnableMobileGameJoinCard
+local FFlagSwitchProfileWidthHookToSocialCommon = SharedFlags5.FFlagSwitchProfileWidthHookToSocialCommon
+local SharedFlags6 = require(parent.SharedFlags)
+local FFlagEnableMobileGameJoinCard = SharedFlags6.FFlagEnableMobileGameJoinCard
 
 local FFlagProfilePlatformPresenceStoreMigration = require(ProfilePlatform.Flags.FFlagProfilePlatformPresenceStoreMigration)
 local useGetPresenceByUserId
@@ -64,8 +66,8 @@ else
 	v = nil
 end
 
-local SharedFlags6 = require(parent.SharedFlags)
-local FFlagEnableSplitPane = SharedFlags6.FFlagEnableSplitPane
+local SharedFlags7 = require(parent.SharedFlags)
+local FFlagEnableSplitPane = SharedFlags7.FFlagEnableSplitPane
 local SplitPane
 
 if FFlagEnableSplitPane then
@@ -235,17 +237,35 @@ return function(_)
 		fullViewContentHeight = UDim.new(1, 0),
 		mountAsFullView = mountAsFullView,
 		onClosed = onClosed,
-		onViewStateChanged = (FFlagProfileInspectAvatarSlideIn or FFlagProfileInspectAvatarShopChip) and function(p)
-			v4.setIsPeekViewFullyOpen(isPeekViewStateFullyOpen(p))
+		onViewStateChanged = (FFlagProfileInspectAvatarSlideIn or FFlagProfileInspectAvatarShopChip or FFlagProfilePlatformSeededPymk) and function(p)
+			if FFlagProfileInspectAvatarSlideIn or FFlagProfileInspectAvatarShopChip then
+				v4.setIsPeekViewFullyOpen(isPeekViewStateFullyOpen(p))
+			end
+
+			if FFlagProfilePlatformSeededPymk and v4.setPeekViewState then
+				v4.setPeekViewState(p)
+			end
 		end or nil,
-		topBarHeight = topBarHeight,
-		topBarSlot = renderTopBar(),
-		viewWidth = UDim.new(0, safeAreaSize.X.Offset),
-		transitionPercentCallback = function(p: number)
-			v4.setPeekViewOpenPercent(p)
-		end,
+		peekViewState = 0,
+		topBarHeight = 0,
+		topBarSlot = 0,
+		viewWidth = 0,
+		transitionPercentCallback = 0,
 		profileType = 0
 	}
+	local peekViewState
+
+	if FFlagProfilePlatformSeededPymk then
+		peekViewState = v4.peekViewState
+	end
+
+	v11.peekViewState = peekViewState
+	v11.topBarHeight = topBarHeight
+	v11.topBarSlot = renderTopBar()
+	v11.viewWidth = UDim.new(0, safeAreaSize.X.Offset)
+	function v11.transitionPercentCallback(p: number)
+		v4.setPeekViewOpenPercent(p)
+	end
 
 	if not FFlagProfilePlatformNewProfileHeader then
 		profileType = nil

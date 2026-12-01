@@ -24,7 +24,6 @@ local useAddFriendsTileSeenImpression = require(SocialCarousel.Hooks.useAddFrien
 local useTokens = Foundation.Hooks.useTokens
 local useTilesSeenCollection = require(SocialCarousel.Analytics.useTilesSeenCollection)
 local FFlagSocialCarouselShowLoadingSkeleton = require(SocialCarousel.Flags.FFlagSocialCarouselShowLoadingSkeleton)
-local FFlagSocialCarouselFixColdStartJitter = require(SocialCarousel.Flags.FFlagSocialCarouselFixColdStartJitter)
 local defineFastFlag = game:DefineFastFlag("FixCarouselTileSizeScaling", false)
 local FFlagFlyoutHideFriendsHeader = require(SocialCarousel.Flags.FFlagFlyoutHideFriendsHeader)
 local SharedExperimentDefinition = require(parent.SharedExperimentDefinition)
@@ -175,40 +174,33 @@ local function Carousel(props)
 		v11 = v8.numColumns
 	end
 
-	local isColdStartLayoutReady, onContainerSizeChanged
-
-	if FFlagSocialCarouselFixColdStartJitter then
-		local state2, setState2 = React.useState(Vector2.zero)
-		isColdStartLayoutReady = useColdStartLayoutReady(
-			RobloxAppHooks.useDeviceOrientation() ~= nil,
-			RobloxAppHooks.useScreenSize(),
-			state2.X,
-			v11
-		)
-		onContainerSizeChanged = React.useCallback(function(vector2: Vector2)
-			setState2(vector2)
-		end, {})
-	else
-		isColdStartLayoutReady = false
-	end
-
-	local ref6, setState2
+	local state2, setState2 = React.useState(Vector2.zero)
+	local isColdStartLayoutReady = useColdStartLayoutReady(
+		RobloxAppHooks.useDeviceOrientation() ~= nil,
+		RobloxAppHooks.useScreenSize(),
+		state2.X,
+		v11
+	)
+	local onContainerSizeChanged = React.useCallback(function(vector2: Vector2)
+		setState2(vector2)
+	end, {})
+	local ref6, setState3
 
 	if FFlagSocialCarouselLogNewFriendRequestsBadge then
 		local v12 = React.useMemo(function()
 			return findAddFriendsTileIndex(v4.tiles) -- inferred equivalent call
 		end, { v4.tiles })
 		ref6 = React.useRef(nil)
-		local state2
-		state2, setState2 = React.useState(nil)
+		local state3
+		state3, setState3 = React.useState(nil)
 
-		if state2 == nil or v12 == nil or not (state2.startIndex <= v12 and v12 <= state2.endIndex) then
+		if state3 == nil or v12 == nil or not (state3.startIndex <= v12 and v12 <= state3.endIndex) then
 			v12 = nil
 		end
 
 		useAddFriendsTileSeenImpression(v12)
 	else
-		setState2 = nil
+		setState3 = nil
 		ref6 = nil
 	end
 
@@ -352,7 +344,7 @@ local function Carousel(props)
 			v25 = onManualMarqueeEnd
 			local v31 = v16
 			local v32 = v17
-			local v41 = v18
+			local v43 = v18
 			v26 = v19
 
 			if p.tileType == Tile.Friend and v29 ~= nil then
@@ -362,17 +354,17 @@ local function Carousel(props)
 					v23 = nil
 				end
 
-				local v42 = v32 or v41
+				local v44 = v32 or v43
 
-				if not v42 then
+				if not v44 then
 					v24 = nil
 				end
 
-				if not v42 then
+				if not v44 then
 					v25 = nil
 				end
 
-				v28 = v41 and true or nil
+				v28 = v43 and true or nil
 			else
 				v23 = nil
 				v22 = nil
@@ -501,14 +493,14 @@ local function Carousel(props)
 	})
 
 	local onViewableItemsChanged = React.useCallback(function(startIndex: number, endIndex: number)
-		if FFlagSocialCarouselLogNewFriendRequestsBadge and setState2 ~= nil and ref6 ~= nil then
+		if FFlagSocialCarouselLogNewFriendRequestsBadge and setState3 ~= nil and ref6 ~= nil then
 			local current = ref6.current
 
 			if current == nil or current.startIndex ~= startIndex or current.endIndex ~= endIndex then
 				local current2 = { startIndex = startIndex, endIndex = endIndex }
 
 				ref6.current = current2
-				setState2(current2)
+				setState3(current2)
 			end
 		end
 
@@ -546,7 +538,7 @@ local function Carousel(props)
 		ref,
 		v11,
 		v5,
-		setState2,
+		setState3,
 		ref6
 	})
 
@@ -571,14 +563,20 @@ local function Carousel(props)
 		items = v4.tiles
 	end
 
-	if FFlagSocialCarouselFixColdStartJitter and not isColdStartLayoutReady then
+	if not isColdStartLayoutReady then
 		items = v
 	end
 
 	local createElement = React.createElement
-	local v32 = { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1 }
+	local v32 = { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, ref = 0 }
+	local ref7
 
-	local v46 = {
+	if FFlagShowRequestsInCarouselForAllUsers then
+		ref7 = props.carouselFrameRef
+	end
+
+	v32.ref = ref7
+	local v49 = {
 		UIPadding = React.createElement("UIPadding", {
 			PaddingLeft = UDim.new(0, 0),
 			PaddingRight = UDim.new(0, 0)
@@ -588,15 +586,15 @@ local function Carousel(props)
 	}
 
 	local createElement2 = React.createElement
-	local v47 = {
+	local v50 = {
 		containerRef = setState,
 		scrollingFrameRef = ref,
-		onContainerSizeChanged = nil,
+		onContainerSizeChanged = onContainerSizeChanged,
 		LayoutOrder = 1,
-		title = 0,
-		items = 0,
-		renderItem = 0,
-		getItemHeight = 0,
+		title = v7.friendsLabel,
+		items = items,
+		renderItem = renderItem,
+		getItemHeight = getItemHeight,
 		collectionItemSize = 0,
 		numColumns = 0,
 		fractionalItemAmount = 0,
@@ -609,24 +607,13 @@ local function Carousel(props)
 		onActivateHeader = 0,
 		headerComponent = 0
 	}
-
-	if not FFlagSocialCarouselFixColdStartJitter then
-		onContainerSizeChanged = nil
-	end
-
-	v47.onContainerSizeChanged = onContainerSizeChanged
-
-	v47.title = v7.friendsLabel
-	v47.items = items
-	v47.renderItem = renderItem
-	v47.getItemHeight = getItemHeight
 	local collectionItemSize
 
 	if appCompositionEnabled then
 		collectionItemSize = CollectionItemSize.XSmall
 	end
 
-	v47.collectionItemSize = collectionItemSize
+	v50.collectionItemSize = collectionItemSize
 
 	if appCompositionEnabled then
 		if not (FFlagSocialCarouselXXSmallTiles and v9) then
@@ -636,49 +623,45 @@ local function Carousel(props)
 		numColumns = v8.numColumns
 	end
 
-	v47.numColumns = numColumns
+	v50.numColumns = numColumns
 	local fractionalItemAmount
 
 	if not appCompositionEnabled then
 		fractionalItemAmount = v8.fractionalItemAmount
 	end
 
-	v47.fractionalItemAmount = fractionalItemAmount
+	v50.fractionalItemAmount = fractionalItemAmount
 	local columnGap
 
 	if not appCompositionEnabled then
 		columnGap = v8.columnGap
 	end
 
-	v47.columnGap = columnGap
+	v50.columnGap = columnGap
 	local sideMargin2
 
 	if not appCompositionEnabled then
 		sideMargin2 = v8.sideMargin
 	end
 
-	v47.sideMargin = sideMargin2
-	v47.maxItemsToShow = v8.maxTilesToShow
-	v47.thresholdFromEnd = v8.loadMoreThreshold
+	v50.sideMargin = sideMargin2
+	v50.maxItemsToShow = v8.maxTilesToShow
+	v50.thresholdFromEnd = v8.loadMoreThreshold
 
-	if isLoading or FFlagSocialCarouselFixColdStartJitter and not isColdStartLayoutReady then
+	if isLoading or not isColdStartLayoutReady then
 		onViewableItemsChanged = nil
 	end
 
-	v47.onViewableItemsChanged = onViewableItemsChanged
+	v50.onViewableItemsChanged = onViewableItemsChanged
 	local onChangeCanvasPosition
 
-	if
-		v4.unifiedLogging
-		and not isLoading
-		and (not FFlagSocialCarouselFixColdStartJitter or isColdStartLayoutReady)
-	then
+	if v4.unifiedLogging and not isLoading and isColdStartLayoutReady then
 		onChangeCanvasPosition = v4.unifiedLogging.onCollectionViewabilityChanged
 	end
 
-	v47.onChangeCanvasPosition = onChangeCanvasPosition
+	v50.onChangeCanvasPosition = onChangeCanvasPosition
 
-	v47.onActivateHeader = props.onActivateHeader
+	v50.onActivateHeader = props.onActivateHeader
 	local headerComponent
 
 	if FFlagLuaAppFriendsSortHeaderByPosition then
@@ -688,29 +671,29 @@ local function Carousel(props)
 	elseif v4.hideCarouselHeader then
 		headerComponent = React.createElement(React.Fragment, nil, {})
 	elseif FFlagFlyoutHideFriendsHeader then
-		local v54
+		local v57
 
 		if FFlagEnableFlyoutFriendsHeaderFix then
-			v54 = FlyoutSidePanelIXP.isFriendsSortHeaderHiddenInFlyoutIxp()
+			v57 = FlyoutSidePanelIXP.isFriendsSortHeaderHiddenInFlyoutIxp()
 		else
-			v54 = FlyoutSidePanelIXP.isFlyoutSidePanelEnabled()
+			v57 = FlyoutSidePanelIXP.isFlyoutSidePanelEnabled()
 		end
 
-		if v54 then
+		if v57 then
 			headerComponent = React.createElement(React.Fragment, nil, {})
 		end
 	end
 
-	v47.headerComponent = headerComponent
-	v46.CollectionCarousel = createElement2(CollectionCarousel, v47)
+	v50.headerComponent = headerComponent
+	v49.CollectionCarousel = createElement2(CollectionCarousel, v50)
 	local screenSizeImpressionsTracker
 
-	if v4.unifiedLogging and (not FFlagSocialCarouselFixColdStartJitter or isColdStartLayoutReady) then
+	if v4.unifiedLogging and isColdStartLayoutReady then
 		screenSizeImpressionsTracker = v4.unifiedLogging.renderImpressionsTrackerComponent(ref)
 	end
 
-	v46.ScreenSizeImpressionsTracker = screenSizeImpressionsTracker
-	local element = createElement("Frame", v32, v46)
+	v49.ScreenSizeImpressionsTracker = screenSizeImpressionsTracker
+	local element = createElement("Frame", v32, v49)
 
 	if scrollContext == nil then
 		return element

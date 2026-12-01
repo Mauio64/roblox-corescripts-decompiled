@@ -12,6 +12,7 @@ require("@game/CorePackages/Workspace/Packages/_Index/AmpV2Wizard/AmpV2Wizard/Ty
 local FullPageChrome = require("@game/CorePackages/Workspace/Packages/_Index/AmpV2Wizard/AmpV2Wizard/FullPageChrome")
 local ODPTiltedCardsArt = require("@game/CorePackages/Workspace/Packages/_Index/AmpV2Wizard/AmpV2Wizard/ODPTiltedCardsArt")
 local OdpAnalytics = require("@game/CorePackages/Workspace/Packages/_Index/AmpV2Wizard/AmpV2Wizard/OdpAnalytics")
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/AmpV2Wizard/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
 local function OdpHandoffNode(props)
 	local props2 = props.props
@@ -69,6 +70,7 @@ local function OdpHandoffNode(props)
 
 	local v24 = {
 		Title = React.createElement(text, {
+			testId = fFlagLuaAppAddTestIdsForArrow and "amp-v2-wizard-odp-handoff-title" or nil,
 			Text = props2.title,
 			tag = "size-full-0 auto-y text-heading-medium text-wrap text-align-x-left content-emphasis",
 			LayoutOrder = 1
@@ -77,6 +79,7 @@ local function OdpHandoffNode(props)
 	}
 
 	local v25 = if props2.description ~= nil and props2.description ~= "" then React.createElement(text, {
+		testId = fFlagLuaAppAddTestIdsForArrow and "amp-v2-wizard-odp-handoff-description" or nil,
 		Text = props2.description,
 		tag = "size-full-0 auto-y text-body-large text-wrap text-align-x-left content-default",
 		LayoutOrder = 2

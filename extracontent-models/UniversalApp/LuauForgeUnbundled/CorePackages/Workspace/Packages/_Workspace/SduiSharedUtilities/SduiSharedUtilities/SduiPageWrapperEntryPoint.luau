@@ -4,7 +4,7 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiShar
 local ReactRoblox = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/ReactRoblox")
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/Foundation")
 local loading = Foundation.Loading
-local snackbar = Foundation.Snackbar
+local snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local useTokens = Foundation.Hooks.useTokens
 local ReactFocusNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/ReactFocusNavigation")
 local useDispatch = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/RoactUtils").Hooks.RoactRodux.useDispatch
@@ -282,7 +282,7 @@ local function SduiPageWrapperEntryPoint(props, p2)
 				IgnoreGuiInset = true
 			},
 			{
-				Snackbar = React.createElement(snackbar, {
+				Snackbar = React.createElement(snackbar_DEPRECATED, {
 					title = v21.snackbarConfig.title,
 					icon = v21.snackbarConfig.icon,
 					Position = UDim2.new(0.5, 0, 1, -v5.Padding.XLarge),

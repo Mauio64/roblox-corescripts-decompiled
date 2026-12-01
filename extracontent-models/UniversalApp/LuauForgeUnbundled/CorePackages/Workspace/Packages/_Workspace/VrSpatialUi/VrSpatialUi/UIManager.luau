@@ -80,7 +80,7 @@ local function panelExistsInSpace(p2): boolean
 	return p2 ~= nil and p2.panelObject ~= nil and p2.uiType ~= spatialUIType.ScreenUI
 end
 
-function LUAUFORGE_MODULE_GLOBALS_dnj_createUIGroup(data, p2, p3)
+function LUAUFORGE_MODULE_GLOBALS_dtm_createUIGroup(data, p2, p3)
 	local uiGroupHelper = data.uiGroupHelper
 	local v9 = {
 		uiGroupHeadRotation = v7,
@@ -323,10 +323,10 @@ end
 
 function class:setUpUiGroups(p2)
 	if isInExperienceUIVREnabled then
-		LUAUFORGE_MODULE_GLOBALS_dnj_createUIGroup(self, Constants.SpatialUIGroupType.MainUIGroup, p2)
-		LUAUFORGE_MODULE_GLOBALS_dnj_createUIGroup(self, Constants.SpatialUIGroupType.MenuUIGroup, p2)
-		LUAUFORGE_MODULE_GLOBALS_dnj_createUIGroup(self, Constants.SpatialUIGroupType.ChatUIGroup, p2)
-		LUAUFORGE_MODULE_GLOBALS_dnj_createUIGroup(
+		LUAUFORGE_MODULE_GLOBALS_dtm_createUIGroup(self, Constants.SpatialUIGroupType.MainUIGroup, p2)
+		LUAUFORGE_MODULE_GLOBALS_dtm_createUIGroup(self, Constants.SpatialUIGroupType.MenuUIGroup, p2)
+		LUAUFORGE_MODULE_GLOBALS_dtm_createUIGroup(self, Constants.SpatialUIGroupType.ChatUIGroup, p2)
+		LUAUFORGE_MODULE_GLOBALS_dtm_createUIGroup(
 			self,
 			Constants.SpatialUIGroupType.ChromeSubMenuUIGroup,
 			p2

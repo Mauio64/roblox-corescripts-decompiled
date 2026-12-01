@@ -2,7 +2,6 @@ local StarterGui = game:GetService("StarterGui")
 local Players = game:GetService("Players")
 local CoreGui = game:GetService("CoreGui")
 local RbxAnalyticsService = game:GetService("RbxAnalyticsService")
-local IXPService = game:GetService("IXPService")
 local CorePackages = game:GetService("CorePackages")
 
 local RobloxGui = CoreGui.RobloxGui
@@ -23,8 +22,6 @@ local UserRelationshipModals = require(CorePackages.Workspace.Packages.UserRelat
 
 local LegacyThumbnailUrls = require(Modules.Common.LegacyThumbnailUrls)
 local FFlagRemoveHardCodedFriendLimitPrompt = require(Modules.Flags.FFlagRemoveHardCodedFriendLimitPrompt)
-local defineFastFlag = game:DefineFastFlag("FriendRequestModalIxpEnabled", false)
-local defineFastString = game:DefineFastString("FriendRequestModalIxpLayer", "")
 
 local Thumbnail = LegacyThumbnailUrls.Thumbnail
 local Bust = LegacyThumbnailUrls.Bust
@@ -78,10 +75,6 @@ end
 function DoPromptRequestFriendPlayer(p)
 	if LocalPlayer:IsFriendsWithAsync(p.UserId) then
 		return
-	end
-
-	if defineFastFlag then
-		IXPService:LogFlagLinkedUserLayerExposure(defineFastString)
 	end
 
 	UserRelationshipModals.launchPromptFriendRequestModal(p.UserId)

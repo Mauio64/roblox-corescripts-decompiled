@@ -7,6 +7,8 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildE
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Analytics/Goals/GoalTypes")
 local useGoalMetricSummary = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Analytics/Goals/useGoalMetricSummary")
 local AnalyticsUnit = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Analytics/AnalyticsUnit")
+local AnalyticsKeys = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Analytics/AnalyticsKeys")
+local FFlagBuildAnalyticsFunnelTrackingCTA = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildAnalyticsFunnelTrackingCTA")
 local formatStatNumber = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Analytics/formatStatNumber")
 local FFlagBuildAnalyticsTwoDecimalPlaces = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildAnalyticsTwoDecimalPlaces")
 local metricValueRoundsToZero = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Analytics/metricValueRoundsToZero")
@@ -148,10 +150,17 @@ local function useGoalMetricRowViewModel(data)
 
 	local v10 = v9 == nil and { type = "empty" } or getDeltaValueText(v9)
 
-	local v11 = useLocalization(buildLocalizationRequest({
+	local localizationRequest = buildLocalizationRequest({
 		valueText = v8,
 		deltaText = v10
-	}))
+	})
+
+	if FFlagBuildAnalyticsFunnelTrackingCTA then
+		localizationRequest.addFunnelTracking = AnalyticsKeys.ANALYTICS_ADD_FUNNEL_TRACKING
+		localizationRequest.funnelTrackingPrompt = AnalyticsKeys.ANALYTICS_FUNNEL_TRACKING_PROMPT
+	end
+
+	local v11 = useLocalization(localizationRequest)
 	local v12
 
 	if v8.type == "empty" then
@@ -162,7 +171,31 @@ local function useGoalMetricRowViewModel(data)
 
 	local v13 = if v10.type == "raw" then v10.value elseif v10.type ~= "empty" then v11.deltaText else nil
 
-	local v14 = {
+	local v14 = nil
+
+	if FFlagBuildAnalyticsFunnelTrackingCTA and summary.id == "TopDropOffStep" then
+		local onOpenChat = data.onOpenChat
+		local v15
+
+		if data.metadataStatus == dataStatus.Ready and (not v6 or v5.status == dataStatus.Ready) then
+			v15 = value == nil
+		else
+			v15 = false
+		end
+
+		if v15 and onOpenChat ~= nil then
+			local funnelTrackingPrompt = v11.funnelTrackingPrompt
+			v14 = {
+				text = v11.addFunnelTracking,
+				onActivated = function()
+					onOpenChat(funnelTrackingPrompt)
+				end
+			}
+		end
+	end
+
+	local v15 = {
+		emptyStateAction = v14,
 		title = data.title,
 		valueText = v12,
 		icon = 0,
@@ -173,14 +206,14 @@ local function useGoalMetricRowViewModel(data)
 		testId = 0
 	}
 
-	local v15 = if summary.kind == "number" then summary.icon else nil
-	v14.icon = v15
-	v14.deltaText = v13
-	v14.isDeltaPositive = v9 ~= nil and v9.isPositive
-	v14.isLoading = v7
-	v14.layoutOrder = data.layoutOrder
-	v14.testId = data.testId
-	return v14
+	local v16 = if summary.kind == "number" then summary.icon else nil
+	v15.icon = v16
+	v15.deltaText = v13
+	v15.isDeltaPositive = v9 ~= nil and v9.isPositive
+	v15.isLoading = v7
+	v15.layoutOrder = data.layoutOrder
+	v15.testId = data.testId
+	return v15
 end
 
 return useGoalMetricRowViewModel

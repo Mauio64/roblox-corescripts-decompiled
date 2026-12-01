@@ -337,13 +337,7 @@ local function Dialog(p)
 	}
 	local groupTransparency
 
-	if Flags.FoundationDialogOverlayShadow then
-		if not (reducedMotion or not v11) then
-			groupTransparency = v11:map(function(p2: number)
-				return p2 / size_800
-			end)
-		end
-	elseif not (reducedMotion or not (state and v11)) then
+	if not (reducedMotion or not state) then
 		groupTransparency = v11:map(function(p2: number)
 			return p2 / size_800
 		end)

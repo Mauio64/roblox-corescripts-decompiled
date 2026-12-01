@@ -4,7 +4,11 @@ local CorePackages = game:GetService("CorePackages")
 local Service = require(Chrome.Service)
 local CommonIcon = require(Chrome.Integrations.CommonIcon)
 local Chrome2 = require(CorePackages.Workspace.Packages.Chrome)
+local SideSheetOpenBehavior = Chrome2.Enums.SideSheetOpenBehavior
 local SideSheetPlacement = Chrome2.Enums.SideSheetPlacement
+
+local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local Constants = require(Chrome.ChromeShared.Unibar.Constants)
 local ChromeUtils = require(Chrome.ChromeShared.Service.ChromeUtils)
 local MappedSignal = ChromeUtils.MappedSignal
@@ -15,6 +19,8 @@ local constants = SwitchServer.Constants
 local switchServerStore = GetSwitchServerStore(false)
 local PioneerUtils = require(CorePackages.Workspace.Packages.PioneerUtils)
 local isPioneerLaunch = PioneerUtils.isPioneerLaunch
+local SharedFlags2 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagShowSwitchServerButton = SharedFlags2.FFlagShowSwitchServerButton
 
 local AppCommonLib = require(CorePackages.Workspace.Packages.AppCommonLib)
 local Signal = AppCommonLib.Signal
@@ -40,19 +46,27 @@ local v3 = {
 	id = Constants.SWITCH_SERVER_ID,
 	label = constants.BUTTON.LABEL,
 	sideSheetPlacement = 0,
+	sideSheetOpenBehavior = 0,
 	activated = 0,
 	isActivated = 0,
 	components = 0
 }
 local sideSheetPlacement
 
-if isPioneerLaunch() then
+if isPioneerLaunch() or FFlagShowSwitchServerButton then
 	sideSheetPlacement = SideSheetPlacement.SessionAction
 else
 	sideSheetPlacement = SideSheetPlacement.BelowFold
 end
 
 v3.sideSheetPlacement = sideSheetPlacement
+local sideSheetOpenBehavior
+
+if FFlagKeepSideSheetOpenBesideMenu then
+	sideSheetOpenBehavior = SideSheetOpenBehavior.CloseSheet
+end
+
+v3.sideSheetOpenBehavior = sideSheetOpenBehavior
 function v3.activated()
 	switchServerStore.setConfirmationOpen(true)
 end
@@ -65,7 +79,7 @@ v3.components = {
 local v4 = Service:register(v3)
 
 SignalsUtils.createDetachedEffect(function(p)
-	if switchServerStore.shouldEnableSwitchServer(p) or isPioneerLaunch() then
+	if switchServerStore.shouldEnableSwitchServer(p) or isPioneerLaunch() or FFlagShowSwitchServerButton then
 		v4.availability:available()
 	else
 		v4.availability:unavailable()

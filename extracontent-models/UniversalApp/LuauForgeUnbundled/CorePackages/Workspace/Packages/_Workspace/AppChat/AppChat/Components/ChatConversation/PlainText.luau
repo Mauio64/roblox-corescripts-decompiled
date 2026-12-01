@@ -31,7 +31,7 @@ local v5 = {
 	[React.Change.AbsoluteSize] = function() end
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hvV_PlainText(p2)
+function LUAUFORGE_MODULE_GLOBALS_hFO_PlainText(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 
 	local v6 = useTokens()
@@ -196,4 +196,4 @@ function LUAUFORGE_MODULE_GLOBALS_hvV_PlainText(p2)
 	end
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hvV_PlainText
+return LUAUFORGE_MODULE_GLOBALS_hFO_PlainText

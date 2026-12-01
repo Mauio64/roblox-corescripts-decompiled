@@ -7,7 +7,6 @@ local GetFriendsCallingStore = Stores.GetFriendsCallingStore
 local React = require(parent.React)
 local Loggers = require(parent.Loggers)
 local v = Loggers.Logger:new(script.Name)
-local SharedFlags = require(parent.SharedFlags)
 
 local Icon = Foundation.Icon
 local IconSize = Foundation.Enums.IconSize
@@ -19,8 +18,6 @@ local mapCallCard = require(SocialCards.Components.CallCard.mapCallCard)
 local parseCallCard = require(SocialCards.Components.CallCard.parseCallCard)
 local RingingIndicator = require(SocialCards.Components.CallCard.RingingIndicator)
 local useCallCard = require(SocialCards.Components.CallCard.useCallCard)
-
-local FFlagFriendsCallingServiceLuaMigration = SharedFlags.FFlagFriendsCallingServiceLuaMigration
 
 local FriendsCallingService = game:GetService("FriendsCallingService")
 
@@ -49,32 +46,17 @@ local function CallCard(props)
 		GetFriendsCallingStore(false).expand()
 	end, {})
 	local v7 = React.useCallback(function()
-		if FFlagFriendsCallingServiceLuaMigration then
-			pcall(function()
-				FriendsCallingService:AnswerCall(callId)
-			end)
-			return
-		end
-
-		local CallingService = game:GetService("CallingService")
-		CallingService:AnswerIncomingCall(callId)
+		pcall(function()
+			FriendsCallingService:AnswerCall(callId)
+		end)
 	end, { callId })
 	local v8 = React.useCallback(function()
-		if FFlagFriendsCallingServiceLuaMigration then
-			local success, result = pcall(function()
-				FriendsCallingService:StartCall({ conversationId = conversationId })
-			end)
+		local success, result = pcall(function()
+			FriendsCallingService:StartCall({ conversationId = conversationId })
+		end)
 
-			if not success then
-				v:debug("FriendsCallingService:StartCall failed: {}", result)
-			end
-		else
-			local CallingService = game:GetService("CallingService")
-			task.spawn(function()
-				pcall(function()
-					CallingService:CreateCallAsync({}, conversationId)
-				end)
-			end)
+		if not success then
+			v:debug("FriendsCallingService:StartCall failed: {}", result)
 		end
 	end, { conversationId })
 

@@ -3,9 +3,9 @@ local SocialLuaAnalytics = require("@game/CorePackages/Workspace/Packages/_Works
 local fireEventStream = SocialLuaAnalytics.Analytics.FireEvent.fireEventStream
 local fireTelemetry = SocialLuaAnalytics.Analytics.FireEvent.fireTelemetry
 
-require("@luauforge/deferred/eam")
-local module2 = require("@luauforge/deferred/ebv")
-local module3 = require("@luauforge/deferred/ebx")
+require("@luauforge/deferred/ehT")
+local module2 = require("@luauforge/deferred/ejc")
+local module3 = require("@luauforge/deferred/eje")
 
 return function(p2)
 	local v5 = fireEventStream({

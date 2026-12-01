@@ -1,87 +1,33 @@
-local CorePackages = game:GetService("CorePackages")
-local Cryo = require(CorePackages.Packages.Cryo)
-
-local module = require("@luauforge/bundled/egs")
-local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
-
+local module = require("@luauforge/bundled/eoJ")
 local module2 = require("@luauforge/bundled/gCt")
-local module3 = require("@luauforge/bundled/dBG")
+local module3 = require("@luauforge/bundled/gqi")
+local module4 = require("@luauforge/bundled/gnX")
 
-local module4 = require("@luauforge/bundled/gCv")
-local module5 = require("@luauforge/bundled/gCx")
-local module6 = require("@luauforge/bundled/gCz")
-require("@luauforge/bundled/gCA")
+if game:DefineFastFlag("EnablePackageGetAccountsList1", false) then
+	return require("@luauforge/bundled/gpt").GetAccountsList
+end
 
-local module7 = require("@luauforge/bundled/gCB")
+return function(p2, p3)
+	if not module3 then
+		return module.resolve()
+	end
 
-return function(p2, p3, p4, p5)
-	return performFetch.Single("ApiFetchGameDeveloperProducts" .. tostring(p3) .. p5, function(object)
-		local v5 = module6()
-		local v6 = ""
-		local joined = {}
-
-		local function createProductsFromResponseData(responseBody)
-			local productsFromResponseData = {}
-
-			if responseBody.developerProducts then
-				for k, developerProduct in responseBody.developerProducts do
-					table.insert(productsFromResponseData, {
-						iconImageAssetId = developerProduct.IconImageAssetId,
-						id = developerProduct.DeveloperProductId,
-						name = developerProduct.Name,
-						priceInRobux = developerProduct.PriceInRobux,
-						productId = developerProduct.ProductId
-					})
-				end
-			end
-
-			return productsFromResponseData
+	return module2(p2, module3 and module4.getAccountBlob() or "", not p3):andThen(function(p4)
+		if module3 then
+			module4.setAccountBlob(p4.responseBody.encrypted_users_data_blob)
+			module4.flush()
 		end
 
-		local function fetchPage(p6)
-			if v5 < p6 then
-				return module.resolve({ responseBody = joined })
-			end
-
-			return module2(p2, p3, v6):andThen(function(p7)
-				local responseBody = p7.responseBody
-				local productsFromResponseData = createProductsFromResponseData(responseBody)
-				joined = Cryo.List.join(joined, productsFromResponseData)
-
-				if not responseBody.nextPageCursor or responseBody.nextPageCursor == "" then
-					return module.resolve({ responseBody = joined })
-				end
-
-				v6 = responseBody.nextPageCursor
-				return fetchPage(p6 + 1)
-			end):catch(function(p7)
-				return module.resolve({ responseBody = joined })
-			end)
+		return module.resolve(p4.responseBody)
+	end):catch(function(p4)
+		if p4.data then
+			return module.reject(p4.data.errorCode)
 		end
 
-		return fetchPage(1):andThen(function(p6)
-			local responseBody = p6.responseBody
-			table.sort(responseBody, module7)
+		if p4.StatusCode then
+			return module.reject({ p4.StatusCode })
+		end
 
-			object:dispatch(module3(p3, responseBody))
-
-			if responseBody and type(responseBody) == "table" and #responseBody > 0 then
-				local iconImageAssetIds = {}
-
-				for i, v7 in ipairs(responseBody) do
-					if v7.iconImageAssetId then
-						table.insert(iconImageAssetIds, v7.iconImageAssetId)
-					end
-				end
-
-				object:dispatch(module4(p2, iconImageAssetIds))
-			end
-
-			object:dispatch(module5(p2, p5, p3, p4))
-
-			return module.resolve(p6)
-		end, function(p6)
-			return module.resolve()
-		end)
+		return module.reject()
 	end)
 end

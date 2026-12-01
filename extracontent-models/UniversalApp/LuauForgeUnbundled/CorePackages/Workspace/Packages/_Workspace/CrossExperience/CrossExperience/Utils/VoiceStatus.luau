@@ -21,7 +21,7 @@ local set = {
 
 v5[VOICE_STATUS.ERROR_VOICE_MIC_REJECTED] = nil
 
-function LUAUFORGE_MODULE_GLOBALS_bqt_isVoiceRetriableErrorByGameJoin(p2): boolean
+function LUAUFORGE_MODULE_GLOBALS_btM_isVoiceRetriableErrorByGameJoin(p2): boolean
 	if p2 == nil then
 		return false
 	end
@@ -29,7 +29,7 @@ function LUAUFORGE_MODULE_GLOBALS_bqt_isVoiceRetriableErrorByGameJoin(p2): boole
 	return set[p2] == true
 end
 
-function LUAUFORGE_MODULE_GLOBALS_bqt_isMicPermissionsError(p2): boolean
+function LUAUFORGE_MODULE_GLOBALS_btM_isMicPermissionsError(p2): boolean
 	if p2 == nil then
 		return false
 	end
@@ -37,7 +37,7 @@ function LUAUFORGE_MODULE_GLOBALS_bqt_isMicPermissionsError(p2): boolean
 	return p2 == VOICE_STATUS.ERROR_VOICE_MIC_REJECTED
 end
 
-function LUAUFORGE_MODULE_GLOBALS_bqt_isVoiceRetriableErrorByVoiceJoin(p2): boolean
+function LUAUFORGE_MODULE_GLOBALS_btM_isVoiceRetriableErrorByVoiceJoin(p2): boolean
 	if p2 == nil then
 		return false
 	end
@@ -45,14 +45,14 @@ function LUAUFORGE_MODULE_GLOBALS_bqt_isVoiceRetriableErrorByVoiceJoin(p2): bool
 	return v5[p2] == true
 end
 
-function LUAUFORGE_MODULE_GLOBALS_bqt_isVoiceRetriableError(p2)
-	return LUAUFORGE_MODULE_GLOBALS_bqt_isVoiceRetriableErrorByGameJoin(p2)
-		or LUAUFORGE_MODULE_GLOBALS_bqt_isVoiceRetriableErrorByVoiceJoin(p2)
+function LUAUFORGE_MODULE_GLOBALS_btM_isVoiceRetriableError(p2)
+	return LUAUFORGE_MODULE_GLOBALS_btM_isVoiceRetriableErrorByGameJoin(p2)
+		or LUAUFORGE_MODULE_GLOBALS_btM_isVoiceRetriableErrorByVoiceJoin(p2)
 end
 
 return {
-	isVoiceRetriableError = LUAUFORGE_MODULE_GLOBALS_bqt_isVoiceRetriableError,
-	isVoiceRetriableErrorByGameJoin = LUAUFORGE_MODULE_GLOBALS_bqt_isVoiceRetriableErrorByGameJoin,
-	isVoiceRetriableErrorByVoiceJoin = LUAUFORGE_MODULE_GLOBALS_bqt_isVoiceRetriableErrorByVoiceJoin,
-	isMicPermissionsError = LUAUFORGE_MODULE_GLOBALS_bqt_isMicPermissionsError
+	isVoiceRetriableError = LUAUFORGE_MODULE_GLOBALS_btM_isVoiceRetriableError,
+	isVoiceRetriableErrorByGameJoin = LUAUFORGE_MODULE_GLOBALS_btM_isVoiceRetriableErrorByGameJoin,
+	isVoiceRetriableErrorByVoiceJoin = LUAUFORGE_MODULE_GLOBALS_btM_isVoiceRetriableErrorByVoiceJoin,
+	isMicPermissionsError = LUAUFORGE_MODULE_GLOBALS_btM_isMicPermissionsError
 }

@@ -12,7 +12,6 @@ local useSceneOutfitMediaItem = require(script.Parent.useSceneOutfitMediaItem)
 local SceneOutfitPoster = require(script.Parent.SceneOutfitPoster)
 
 local MomentEngagementCount = require(script.Parent.MomentEngagementCount)
-local FFlagMomentsEngagementMetricsFeature = MomentsCommon.Flags.FFlagMomentsEngagementMetricsFeature
 local SharedFlags = require(parent.SharedFlags)
 local FFlagProfileMomentSceneOutfitPoster = SharedFlags.FFlagProfileMomentSceneOutfitPoster
 local SharedFlags2 = require(parent.SharedFlags)
@@ -40,11 +39,7 @@ local function MomentGridItem(props)
 	local moment = props.moment
 	local onHoverChanged = props.onHoverChanged
 	local v = useTokens()
-	local v2
-
-	if FFlagMomentsEngagementMetricsFeature then
-		v2 = useSignalState(GetMomentsCapabilities(false).getIsEngagementMetricsEnabled)
-	end
+	local v2 = useSignalState(GetMomentsCapabilities(false).getIsEngagementMetricsEnabled)
 
 	React.useEffect(function()
 		local v3 = props.userId
@@ -69,7 +64,7 @@ local function MomentGridItem(props)
 		onHoverChanged(p == ControlState.Hover)
 	end, { onHoverChanged })
 
-	if not FFlagMomentsEngagementMetricsFeature or v2 then
+	if v2 then
 		if moment.metadata.likeCount == nil then
 			v2 = false
 		else

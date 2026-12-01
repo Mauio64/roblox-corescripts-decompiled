@@ -15,8 +15,8 @@ local MomentsSurfaceLoadManager = MomentsCommon.Performance.MomentsSurfaceLoadMa
 
 require(script.Parent.FeedTypes)
 local createPagerStore = require(Moments.Components.VerticalPager.createPagerStore)
-local FFlagMomentsLoadMoreKeepsPosition = require(Moments.Flags.FFlagMomentsLoadMoreKeepsPosition)
 local FFlagMomentsModeratedMomentPage = require(Moments.Flags.FFlagMomentsModeratedMomentPage)
+local FFlagMomentsFixTappedMomentIndex = require(Moments.Flags.FFlagMomentsFixTappedMomentIndex)
 
 local createSignal = Signals.createSignal
 
@@ -46,37 +46,38 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 	end
 
 	local v5 = nil
+	local v6 = false
 
-	local signal, v6 = createSignal(nil)
+	local signal, v7 = createSignal(nil)
 
-	local signal2, v7 = createSignal("Loading")
-	local v8 = "Loading"
+	local signal2, v8 = createSignal("Loading")
+	local v9 = "Loading"
 
-	local signal3, v9 = createSignal(nil)
-	local signal4, v10 = createSignal(true)
-	local signal5, v11 = createSignal(false)
+	local signal3, v10 = createSignal(nil)
+	local signal4, v11 = createSignal(true)
+	local signal5, v12 = createSignal(false)
 	local recommendationSource = data.recommendationSource or "Unknown"
 
 	local nextCursor = nil
-	local v12 = false
-	local flag2 = false
 	local v13 = false
-	local v14 = nil
-
+	local flag2 = false
+	local v14 = false
 	local v15 = nil
 
-	local v16 = 0
+	local v16 = nil
+
+	local v17 = 0
 
 	local count = 0
 
 	local set = {}
 
-	local v17 = p
-	local signal6, v18 = createSignal(false)
+	local v18 = p
+	local signal6, v19 = createSignal(false)
 
-	local signal7, v19 = createSignal(false)
+	local signal7, v20 = createSignal(false)
 
-	local v20 = {}
+	local v21 = {}
 
 	local function stripTrailingSkeleton() -- 6 equivalent calls inferred from this helper
 		local items = pagerStore.getItems(false)
@@ -114,7 +115,7 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 		return result
 	end
 
-	local function countRealItems(items) -- 20 equivalent calls inferred from this helper
+	local function countRealItems(items) -- 19 equivalent calls inferred from this helper
 		local count2 = 0
 
 		for _, item in items do
@@ -127,84 +128,84 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 	end
 
 	local function publishStatus() -- 3 equivalent calls inferred from this helper
-		local v21 = v8
+		local v22 = v9
 
-		if FFlagMomentsParentTimeLimit and v13 then
-			v21 = "LimitReached"
+		if FFlagMomentsParentTimeLimit and v14 then
+			v22 = "LimitReached"
 		elseif v4 ~= nil then
 			if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
-				v21 = v8 == "LoadingMore" and "LoadingMore" or "Loaded"
+				v22 = v9 == "LoadingMore" and "LoadingMore" or "Loaded"
 			else
-				v21 = v8 == "Loaded" and "Empty" or v21
+				v22 = v9 == "Loaded" and "Empty" or v22
 			end
 		end
 
-		v7(v21)
+		v8(v22)
 	end
 
 	local function setStatus(p3) -- 1 equivalent call inferred from this helper
-		v8 = p3
+		v9 = p3
 		publishStatus() -- inferred equivalent call
 	end
 
 	local function getRetainedItems() -- 2 equivalent calls inferred from this helper
 		local clone = table.clone(pagerStore.getItems(false))
 
-		for _, v21 in v20 do
-			table.insert(clone, v21)
+		for _, v22 in v21 do
+			table.insert(clone, v22)
 		end
 
 		return clone
 	end
 
 	local function maybeAppendEndState()
-		if v17 == nil or signal6(false) then
+		if v18 == nil or signal6(false) then
 			return
 		end
 
 		local items = pagerStore.getItems(false)
 
-		if countRealItems(items) < v17 then -- inferred equivalent call
+		if countRealItems(items) < v18 then -- inferred equivalent call
 			return
 		end
 
 		local count3 = countRealItems(items) -- inferred equivalent call
 
-		if v17 < count3 then
+		if v18 < count3 then
 			local count2 = 0
-			local v21 = {}
+			local v22 = {}
 
 			for _, item in items do
 				if not (item.kind ~= "skeleton" and item.kind ~= "endState" and item.kind ~= "caughtUp") then
 					continue
 				end
 
-				if count2 < v17 then
+				if count2 < v18 then
 					count2 += 1
-					table.insert(v21, item)
+					table.insert(v22, item)
 				else
-					table.insert(v20, item)
+					table.insert(v21, item)
 				end
 			end
 
-			pagerStore.setItems(v21)
+			pagerStore.setItems(v22)
 		end
 
-		assert(v19, "end-state fixes require the eligibility signal")(signal4(false) or #v20 > 0)
+		assert(v20, "end-state fixes require the eligibility signal")(signal4(false) or #v21 > 0)
 
-		v18(true)
+		v19(true)
 		pagerStore.addItems({ v2 })
 	end
 
 	local function appendTerminalPage()
 		local items = pagerStore.getItems(false)
 
-		if not endsWithCaughtUp or signal4(false) or #v20 ~= 0 then
+		if not endsWithCaughtUp or signal4(false) or #v21 ~= 0 then
 			maybeAppendEndState()
 			return
 		end
 
-		if v17 ~= nil and not (countRealItems(items) <= v17) then -- inferred equivalent call
+		if v18 ~= nil and not (countRealItems(items) <= v18) then -- inferred equivalent call
 			maybeAppendEndState()
 			return
 		end
@@ -223,12 +224,12 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 		end
 
 		local currentItem = pagerStore.getCurrentItem(false)
-		local v21
+		local v22
 
 		if currentItem == nil then
-			v21 = nil
+			v22 = nil
 		else
-			v21 = v4.identity(currentItem)
+			v22 = v4.identity(currentItem)
 		end
 
 		v4.retireMissing(getRetainedItems()) -- inferred equivalent call
@@ -236,25 +237,25 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 		SignalsExperimental.batch(function()
 			pagerStore.setItems(merged)
 
-			for k, v22 in merged do
-				local identity = v4.identity(v22)
+			for k, v23 in merged do
+				local identity = v4.identity(v23)
 
-				if v21 ~= nil and identity == v21 then
+				if v22 ~= nil and identity == v22 then
 					pagerStore.goToItem(k)
 				end
 			end
 		end)
 
 		if callback ~= nil then
-			for _, v22 in merged do
-				if v22.kind ~= "moment" then
+			for _, v23 in merged do
+				if v23.kind ~= "moment" then
 					continue
 				end
 
-				local v23 = callback(v22)
+				local v24 = callback(v23)
 
-				if v23 ~= nil then
-					set[v23] = true
+				if v24 ~= nil then
+					set[v24] = true
 				end
 			end
 		end
@@ -265,13 +266,13 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 			return nil
 		end
 
-		local v21 = assert(v4, "initial identity resolution requires the pending overlay")
+		local v22 = assert(v4, "initial identity resolution requires the pending overlay")
 
-		for k, v22 in pagerStore.getItems(false) do
+		for k, v23 in pagerStore.getItems(false) do
 			if
-				v22.kind == "moment"
-				and (v21.identity(v22) == initialMomentId or v22.moment.momentId == initialMomentId)
-				or v22.kind == "unavailableMoment" and v22.targetId == initialMomentId
+				v23.kind == "moment"
+				and (v22.identity(v23) == initialMomentId or v23.moment.momentId == initialMomentId)
+				or v23.kind == "unavailableMoment" and v23.targetId == initialMomentId
 			then
 				return k
 			end
@@ -280,422 +281,136 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 		return nil
 	end
 
+	local function isInitialMoment(p3): boolean
+		local initialMomentId = data.initialMomentId
+
+		if initialMomentId == nil or p3.kind ~= "moment" and p3.kind ~= "avatarMoment" then
+			return false
+		end
+
+		return p3.moment.momentId == initialMomentId or v4 ~= nil and v4.identity(p3) == initialMomentId
+	end
+
 	local function resolveInitialIndex(flag3: boolean) -- 2 equivalent calls inferred from this helper
 		local momentIndex = findMomentIndex(data.initialMomentId)
 
 		if momentIndex ~= nil or flag3 then
-			v6(momentIndex)
+			v7(momentIndex)
+
+			if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not v6 then
+				v6 = true
+				pagerStore.goToItem(momentIndex)
+			end
 		end
 	end
 
 	local function runFetch(flag3: boolean, flag4: boolean?)
-		if flag2 or not (flag3 or signal4(false)) or FFlagMomentsParentTimeLimit and v13 then
+		if flag2 or not (flag3 or signal4(false)) or FFlagMomentsParentTimeLimit and v14 then
 			return
 		end
 
 		count += 1
-		local v21 = count
-		v12 = true
-		v11(false)
+		local v22 = count
+		v13 = true
+		v12(false)
 
-		local v22 = nil
+		local v23 = nil
 
 		if flag3 then
 			Analytics.reportMomentsFeedLoadAttempt(recommendationSource)
 
-			v9(nil)
+			v10(nil)
 			commitItems({ v })
 
 			if v4 ~= nil then
 				resolveInitialIndex(false) -- inferred equivalent call
 			end
 
-			v8 = "Loading"
-			local v23 = v8
+			v9 = "Loading"
+			local v24 = v9
 
-			if FFlagMomentsParentTimeLimit and v13 then
-				v23 = "LimitReached"
+			if FFlagMomentsParentTimeLimit and v14 then
+				v24 = "LimitReached"
 			elseif v4 ~= nil then
 				if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
-					if v8 == "LoadingMore" then
-						v23 = "LoadingMore"
+					if v9 == "LoadingMore" then
+						v24 = "LoadingMore"
 					else
-						v23 = "Loaded"
+						v24 = "Loaded"
 					end
-				elseif v8 == "Loaded" then
-					v23 = "Empty"
+				elseif v9 == "Loaded" then
+					v24 = "Empty"
 				end
 			end
 
-			v7(v23)
+			v8(v24)
 
-			v17 = p
-			v18(false)
-			assert(v19, "end-state fixes require the eligibility signal")(false)
-			table.clear(v20)
+			v18 = p
+			v19(false)
+			assert(v20, "end-state fixes require the eligibility signal")(false)
+			table.clear(v21)
 
 			if flag then
 				MomentsSurfaceLoadManager.start()
 				MomentsSurfaceLoadManager.primaryDataStarted()
 				MomentsSurfaceLoadManager.primaryDataNetworkFetch()
-				v22 = MomentsSurfaceLoadManager.getSessionGeneration()
+				v23 = MomentsSurfaceLoadManager.getSessionGeneration()
 
 				if FFlagMomentsParentTimeLimit then
-					v15 = v22
+					v16 = v23
 				end
 			end
 		else
 			Analytics.reportMomentsFeedLoadMore("attempted", recommendationSource)
 
-			if not (FFlagMomentsLoadMoreKeepsPosition and flag4) then
+			if not flag4 then
 				pagerStore.addItems({ v })
 			end
 
-			v8 = "LoadingMore"
-			local v23 = v8
+			v9 = "LoadingMore"
+			local v24 = v9
 
-			if FFlagMomentsParentTimeLimit and v13 then
-				v23 = "LimitReached"
+			if FFlagMomentsParentTimeLimit and v14 then
+				v24 = "LimitReached"
 			elseif v4 ~= nil then
 				if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
-					if v8 == "LoadingMore" then
-						v23 = "LoadingMore"
+					if v9 == "LoadingMore" then
+						v24 = "LoadingMore"
 					else
-						v23 = "Loaded"
+						v24 = "Loaded"
 					end
-				elseif v8 == "Loaded" then
-					v23 = "Empty"
+				elseif v9 == "Loaded" then
+					v24 = "Empty"
 				end
 			end
 
-			v7(v23)
+			v8(v24)
 		end
 
-		local v23
+		local v24
 
 		if flag3 then
-			v23 = nil
+			v24 = nil
 		else
-			v23 = nextCursor
+			v24 = nextCursor
 		end
 
-		task.spawn(function()
-			local success, result = pcall(data.fetchAsync, v23)
-
-			if flag2 or v21 ~= count then
-				return
-			end
-
-			v12 = false
-
-			local v24 = flag and flag3
-
-			if v24 then
-				if v22 == nil then
-					v24 = false
-				else
-					v24 = MomentsSurfaceLoadManager.getSessionGeneration() == v22
-				end
-			end
-
-			if v24 then
-				MomentsSurfaceLoadManager.primaryDataResponseReceived()
-			end
-
-			local v25
-
-			if FFlagMomentsParentTimeLimit and not success and p2 ~= nil then
-				local MomentsParseMomentsLimitError = require(parent.DataHydration.MomentsParseMomentsLimitError)
-				v25 = MomentsParseMomentsLimitError(result)
-			end
-
-			if v25 == nil then
-				local v26
-
-				if success and type(result) == "table" and type(result.items) == "table" then
-					v26 = result
-				end
-
-				if v26 == nil then
-					if flag3 then
-						if v4 == nil then
-							pagerStore.reset()
-						else
-							commitItems({})
-							local momentIndex = findMomentIndex(data.initialMomentId)
-
-							v6(momentIndex)
-						end
-
-						v9(success and "Malformed feed batch" or tostring(result))
-						v8 = "Failed"
-						local v27 = v8
-
-						if FFlagMomentsParentTimeLimit and v13 then
-							v27 = "LimitReached"
-						elseif v4 ~= nil then
-							if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
-								if v8 == "LoadingMore" then
-									v27 = "LoadingMore"
-								else
-									v27 = "Loaded"
-								end
-							elseif v8 == "Loaded" then
-								v27 = "Empty"
-							end
-						end
-
-						v7(v27)
-
-						Analytics.reportMomentsFeedState(
-							"failed",
-							recommendationSource,
-							success and "malformedResponse" or "requestFailed"
-						)
-
-						if v24 then
-							MomentsSurfaceLoadManager.abort("failed")
-						end
-					else
-						stripTrailingSkeleton() -- inferred equivalent call
-						v11(true)
-						v8 = pagerStore.getCount(false) == 0 and "Empty" or "Loaded"
-						local v27 = v8
-
-						if FFlagMomentsParentTimeLimit and v13 then
-							v27 = "LimitReached"
-						elseif v4 ~= nil then
-							if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
-								if v8 == "LoadingMore" then
-									v27 = "LoadingMore"
-								else
-									v27 = "Loaded"
-								end
-							elseif v8 == "Loaded" then
-								v27 = "Empty"
-							end
-						end
-
-						v7(v27)
-
-						Analytics.reportMomentsFeedLoadMore(
-							"failed",
-							recommendationSource,
-							success and "malformedResponse" or "requestFailed"
-						)
-					end
-				else
-					local v27
-
-					if flag3 then
-						set = {}
-						v27 = dedupeAndTrack(v26.items)
-						commitItems(v27)
-
-						if v4 ~= nil then
-							local momentIndex = findMomentIndex(data.initialMomentId)
-
-							v6(momentIndex)
-
-							local momentIndex2 = findMomentIndex(v26.initialMomentId)
-
-							if momentIndex2 ~= nil then
-								pagerStore.goToItem(momentIndex2)
-							end
-						end
-					else
-						v27 = dedupeAndTrack(v26.items)
-						local clone = table.clone(pagerStore.getItems(false))
-						local v28 = clone[#clone]
-
-						if v28 ~= nil and v28.kind == "skeleton" then
-							table.remove(clone)
-						end
-
-						for _, v29 in v27 do
-							table.insert(clone, v29)
-						end
-
-						commitItems(clone)
-					end
-
-					nextCursor = v26.nextCursor
-
-					v16 = (flag3 or #v27 ~= 0) and 0 or v16 + 1
-					v10(v26.nextCursor ~= nil and v16 < 3)
-					local v28 = pagerStore.getCount(false) == 0 and "Empty" or "Loaded"
-					v8 = v28
-					local v29 = v8
-
-					if FFlagMomentsParentTimeLimit and v13 then
-						v29 = "LimitReached"
-					elseif v4 ~= nil then
-						if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
-							if v8 == "LoadingMore" then
-								v29 = "LoadingMore"
-							else
-								v29 = "Loaded"
-							end
-						elseif v8 == "Loaded" then
-							v29 = "Empty"
-						end
-					end
-
-					v7(v29)
-
-					if flag3 then
-						Analytics.reportMomentsFeedState(
-							v28 == "Loaded" and "loaded" or "empty",
-							recommendationSource,
-							nil
-						)
-					end
-
-					if v24 then
-						local currentItem = pagerStore.getCurrentItem(false)
-
-						if
-							FFlagMomentsModeratedMomentPage
-							and currentItem ~= nil
-							and currentItem.kind == "unavailableMoment"
-						then
-							MomentsSurfaceLoadManager.abort("unavailable")
-						elseif v28 == "Loaded" then
-							MomentsSurfaceLoadManager.primaryDataReady()
-						else
-							MomentsSurfaceLoadManager.abort("empty")
-						end
-					end
-
-					if v26.onAccepted ~= nil then
-						v26.onAccepted()
-					end
-
-					if p ~= nil or endsWithCaughtUp then
-						appendTerminalPage()
-					end
-				end
-			else
-				if flag3 and v4 ~= nil then
-					commitItems({})
-					local momentIndex = findMomentIndex(data.initialMomentId)
-
-					v6(momentIndex)
-				else
-					stripTrailingSkeleton() -- inferred equivalent call
-				end
-
-				v13 = true
-				v8 = pagerStore.getCount(false) == 0 and "Empty" or "Loaded"
-				local v26 = v8
-
-				if FFlagMomentsParentTimeLimit and v13 then
-					v26 = "LimitReached"
-				elseif v4 ~= nil then
-					if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
-						if v8 == "LoadingMore" then
-							v26 = "LoadingMore"
-						else
-							v26 = "Loaded"
-						end
-					elseif v8 == "Loaded" then
-						v26 = "Empty"
-					end
-				end
-
-				v7(v26)
-
-				if flag3 then
-					Analytics.reportMomentsFeedState("failed", recommendationSource, "parentalTimeLimitReached")
-				else
-					Analytics.reportMomentsFeedLoadMore("failed", recommendationSource, "parentalTimeLimitReached")
-				end
-
-				if v24 then
-					MomentsSurfaceLoadManager.abort("parentalTimeLimitReached")
-				end
-
-				p2.markLimitReached(v25.limitSeconds)
-			end
-		end)
-	end
-
-	local function loadInitial()
-		runFetch(true)
-	end
-
-	local function loadMore()
-		if
-			v4 ~= nil and (count == 0 or signal3(false) ~= nil)
-			or p ~= nil and signal6(false)
-			or (v12 or signal5(false))
-		then
-			return
-		end
-
-		if flag2 or not signal4(false) or FFlagMomentsParentTimeLimit and v13 then
-			return
-		end
-
-		count += 1
-		local v21 = count
-		v12 = true
-		v11(false)
-
-		local v22 = nil
-
-		Analytics.reportMomentsFeedLoadMore("attempted", recommendationSource)
-
-		pagerStore.addItems({ v })
-		v8 = "LoadingMore"
-		local v23 = v8
-
-		if FFlagMomentsParentTimeLimit and v13 then
-			v23 = "LimitReached"
-		elseif v4 ~= nil then
-			local items = pagerStore.getItems(false)
-			local count2 = 0
-
-			for _, item in items do
-				if item.kind == "skeleton" or isTerminalPage(item) then
-					continue
-				end
-
-				count2 += 1
-			end
-
-			if count2 > 0 then
-				if v8 == "LoadingMore" then
-					v23 = "LoadingMore"
-				else
-					v23 = "Loaded"
-				end
-			elseif v8 == "Loaded" then
-				v23 = "Empty"
-			end
-		end
-
-		v7(v23)
-
-		local v24 = nextCursor
-
-		local flag3 = false
 		task.spawn(function()
 			local success, result = pcall(data.fetchAsync, v24)
 
-			if flag2 or v21 ~= count then
+			if flag2 or v22 ~= count then
 				return
 			end
 
-			v12 = false
+			v13 = false
 
 			local v25 = flag and flag3
 
 			if v25 then
-				if v22 == nil then
+				if v23 == nil then
 					v25 = false
 				else
-					v25 = MomentsSurfaceLoadManager.getSessionGeneration() == v22
+					v25 = MomentsSurfaceLoadManager.getSessionGeneration() == v23
 				end
 			end
 
@@ -715,6 +430,8 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 
 				if success and type(result) == "table" and type(result.items) == "table" then
 					v27 = result
+				else
+					v27 = nil
 				end
 
 				if v27 == nil then
@@ -725,28 +442,33 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 							commitItems({})
 							local momentIndex = findMomentIndex(data.initialMomentId)
 
-							v6(momentIndex)
+							v7(momentIndex)
+
+							if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not v6 then
+								v6 = true
+								pagerStore.goToItem(momentIndex)
+							end
 						end
 
-						v9(success and "Malformed feed batch" or tostring(result))
-						v8 = "Failed"
-						local v28 = v8
+						v10(success and "Malformed feed batch" or tostring(result))
+						v9 = "Failed"
+						local v28 = v9
 
-						if FFlagMomentsParentTimeLimit and v13 then
+						if FFlagMomentsParentTimeLimit and v14 then
 							v28 = "LimitReached"
 						elseif v4 ~= nil then
 							if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
-								if v8 == "LoadingMore" then
+								if v9 == "LoadingMore" then
 									v28 = "LoadingMore"
 								else
 									v28 = "Loaded"
 								end
-							elseif v8 == "Loaded" then
+							elseif v9 == "Loaded" then
 								v28 = "Empty"
 							end
 						end
 
-						v7(v28)
+						v8(v28)
 
 						Analytics.reportMomentsFeedState(
 							"failed",
@@ -759,25 +481,25 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 						end
 					else
 						stripTrailingSkeleton() -- inferred equivalent call
-						v11(true)
-						v8 = pagerStore.getCount(false) == 0 and "Empty" or "Loaded"
-						local v28 = v8
+						v12(true)
+						v9 = pagerStore.getCount(false) == 0 and "Empty" or "Loaded"
+						local v28 = v9
 
-						if FFlagMomentsParentTimeLimit and v13 then
+						if FFlagMomentsParentTimeLimit and v14 then
 							v28 = "LimitReached"
 						elseif v4 ~= nil then
 							if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
-								if v8 == "LoadingMore" then
+								if v9 == "LoadingMore" then
 									v28 = "LoadingMore"
 								else
 									v28 = "Loaded"
 								end
-							elseif v8 == "Loaded" then
+							elseif v9 == "Loaded" then
 								v28 = "Empty"
 							end
 						end
 
-						v7(v28)
+						v8(v28)
 
 						Analytics.reportMomentsFeedLoadMore(
 							"failed",
@@ -791,18 +513,35 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 					if flag3 then
 						set = {}
 						v28 = dedupeAndTrack(v27.items)
-						commitItems(v28)
+						local function commitFirstPage() -- 1 equivalent call inferred from this helper
+							commitItems(v28)
 
-						if v4 ~= nil then
-							local momentIndex = findMomentIndex(data.initialMomentId)
+							if v4 ~= nil then
+								local momentIndex = findMomentIndex(data.initialMomentId)
 
-							v6(momentIndex)
+								v7(momentIndex)
 
-							local momentIndex2 = findMomentIndex(v27.initialMomentId)
+								if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not v6 then
+									v6 = true
+									pagerStore.goToItem(momentIndex)
+								end
 
-							if momentIndex2 ~= nil then
-								pagerStore.goToItem(momentIndex2)
+								if FFlagMomentsFixTappedMomentIndex then
+									v6 = true
+								end
+
+								local momentIndex2 = findMomentIndex(v27.initialMomentId)
+
+								if momentIndex2 ~= nil then
+									pagerStore.goToItem(momentIndex2)
+								end
 							end
+						end
+
+						if FFlagMomentsFixTappedMomentIndex then
+							SignalsExperimental.batch(commitFirstPage)
+						else
+							commitFirstPage() -- inferred equivalent call
 						end
 					else
 						v28 = dedupeAndTrack(v27.items)
@@ -822,27 +561,27 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 
 					nextCursor = v27.nextCursor
 
-					v16 = (flag3 or #v28 ~= 0) and 0 or v16 + 1
-					v10(v27.nextCursor ~= nil and v16 < 3)
+					v17 = (flag3 or #v28 ~= 0) and 0 or v17 + 1
+					v11(v27.nextCursor ~= nil and v17 < 3)
 					local v29 = pagerStore.getCount(false) == 0 and "Empty" or "Loaded"
-					v8 = v29
-					local v30 = v8
+					v9 = v29
+					local v30 = v9
 
-					if FFlagMomentsParentTimeLimit and v13 then
+					if FFlagMomentsParentTimeLimit and v14 then
 						v30 = "LimitReached"
 					elseif v4 ~= nil then
 						if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
-							if v8 == "LoadingMore" then
+							if v9 == "LoadingMore" then
 								v30 = "LoadingMore"
 							else
 								v30 = "Loaded"
 							end
-						elseif v8 == "Loaded" then
+						elseif v9 == "Loaded" then
 							v30 = "Empty"
 						end
 					end
 
-					v7(v30)
+					v8(v30)
 
 					if flag3 then
 						Analytics.reportMomentsFeedState(
@@ -881,30 +620,37 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 					commitItems({})
 					local momentIndex = findMomentIndex(data.initialMomentId)
 
-					v6(momentIndex)
+					v7(momentIndex)
+
+					if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not v6 then
+						v6 = true
+						pagerStore.goToItem(momentIndex)
+					end
 				else
 					stripTrailingSkeleton() -- inferred equivalent call
 				end
 
-				v13 = true
-				v8 = pagerStore.getCount(false) == 0 and "Empty" or "Loaded"
-				local v27 = v8
+				v14 = true
 
-				if FFlagMomentsParentTimeLimit and v13 then
+				p2.markLimitReached(v26.limitSeconds)
+				v9 = pagerStore.getCount(false) == 0 and "Empty" or "Loaded"
+				local v27 = v9
+
+				if FFlagMomentsParentTimeLimit and v14 then
 					v27 = "LimitReached"
 				elseif v4 ~= nil then
 					if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
-						if v8 == "LoadingMore" then
+						if v9 == "LoadingMore" then
 							v27 = "LoadingMore"
 						else
 							v27 = "Loaded"
 						end
-					elseif v8 == "Loaded" then
+					elseif v9 == "Loaded" then
 						v27 = "Empty"
 					end
 				end
 
-				v7(v27)
+				v8(v27)
 
 				if flag3 then
 					Analytics.reportMomentsFeedState("failed", recommendationSource, "parentalTimeLimitReached")
@@ -915,63 +661,374 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 				if v25 then
 					MomentsSurfaceLoadManager.abort("parentalTimeLimitReached")
 				end
+			end
+		end)
+	end
 
-				p2.markLimitReached(v26.limitSeconds)
+	local function loadInitial()
+		runFetch(true)
+	end
+
+	local function loadMore()
+		if
+			v4 ~= nil and (count == 0 or signal3(false) ~= nil)
+			or p ~= nil and signal6(false)
+			or (v13 or signal5(false))
+		then
+			return
+		end
+
+		if flag2 or not signal4(false) or FFlagMomentsParentTimeLimit and v14 then
+			return
+		end
+
+		count += 1
+		local v22 = count
+		v13 = true
+		v12(false)
+
+		local v23 = nil
+
+		Analytics.reportMomentsFeedLoadMore("attempted", recommendationSource)
+
+		pagerStore.addItems({ v })
+		v9 = "LoadingMore"
+		local v24 = v9
+
+		if FFlagMomentsParentTimeLimit and v14 then
+			v24 = "LimitReached"
+		elseif v4 ~= nil then
+			local items = pagerStore.getItems(false)
+			local count2 = 0
+
+			for _, item in items do
+				if item.kind == "skeleton" or isTerminalPage(item) then
+					continue
+				end
+
+				count2 += 1
+			end
+
+			if count2 > 0 then
+				if v9 == "LoadingMore" then
+					v24 = "LoadingMore"
+				else
+					v24 = "Loaded"
+				end
+			elseif v9 == "Loaded" then
+				v24 = "Empty"
+			end
+		end
+
+		v8(v24)
+
+		local v25 = nextCursor
+
+		local flag3 = false
+		task.spawn(function()
+			local success, result = pcall(data.fetchAsync, v25)
+
+			if flag2 or v22 ~= count then
+				return
+			end
+
+			v13 = false
+
+			local v26 = flag and flag3
+
+			if v26 then
+				if v23 == nil then
+					v26 = false
+				else
+					v26 = MomentsSurfaceLoadManager.getSessionGeneration() == v23
+				end
+			end
+
+			if v26 then
+				MomentsSurfaceLoadManager.primaryDataResponseReceived()
+			end
+
+			local v27
+
+			if FFlagMomentsParentTimeLimit and not success and p2 ~= nil then
+				local MomentsParseMomentsLimitError = require(parent.DataHydration.MomentsParseMomentsLimitError)
+				v27 = MomentsParseMomentsLimitError(result)
+			end
+
+			if v27 == nil then
+				local v28
+
+				if success and type(result) == "table" and type(result.items) == "table" then
+					v28 = result
+				else
+					v28 = nil
+				end
+
+				if v28 == nil then
+					if flag3 then
+						if v4 == nil then
+							pagerStore.reset()
+						else
+							commitItems({})
+							local momentIndex = findMomentIndex(data.initialMomentId)
+
+							v7(momentIndex)
+
+							if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not v6 then
+								v6 = true
+								pagerStore.goToItem(momentIndex)
+							end
+						end
+
+						v10(success and "Malformed feed batch" or tostring(result))
+						v9 = "Failed"
+						local v29 = v9
+
+						if FFlagMomentsParentTimeLimit and v14 then
+							v29 = "LimitReached"
+						elseif v4 ~= nil then
+							if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
+								if v9 == "LoadingMore" then
+									v29 = "LoadingMore"
+								else
+									v29 = "Loaded"
+								end
+							elseif v9 == "Loaded" then
+								v29 = "Empty"
+							end
+						end
+
+						v8(v29)
+
+						Analytics.reportMomentsFeedState(
+							"failed",
+							recommendationSource,
+							success and "malformedResponse" or "requestFailed"
+						)
+
+						if v26 then
+							MomentsSurfaceLoadManager.abort("failed")
+						end
+					else
+						stripTrailingSkeleton() -- inferred equivalent call
+						v12(true)
+						v9 = pagerStore.getCount(false) == 0 and "Empty" or "Loaded"
+						local v29 = v9
+
+						if FFlagMomentsParentTimeLimit and v14 then
+							v29 = "LimitReached"
+						elseif v4 ~= nil then
+							if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
+								if v9 == "LoadingMore" then
+									v29 = "LoadingMore"
+								else
+									v29 = "Loaded"
+								end
+							elseif v9 == "Loaded" then
+								v29 = "Empty"
+							end
+						end
+
+						v8(v29)
+
+						Analytics.reportMomentsFeedLoadMore(
+							"failed",
+							recommendationSource,
+							success and "malformedResponse" or "requestFailed"
+						)
+					end
+				else
+					local v29
+
+					if flag3 then
+						set = {}
+						v29 = dedupeAndTrack(v28.items)
+						local function commitFirstPage() -- 1 equivalent call inferred from this helper
+							commitItems(v29)
+
+							if v4 ~= nil then
+								local momentIndex = findMomentIndex(data.initialMomentId)
+
+								v7(momentIndex)
+
+								if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not v6 then
+									v6 = true
+									pagerStore.goToItem(momentIndex)
+								end
+
+								if FFlagMomentsFixTappedMomentIndex then
+									v6 = true
+								end
+
+								local momentIndex2 = findMomentIndex(v28.initialMomentId)
+
+								if momentIndex2 ~= nil then
+									pagerStore.goToItem(momentIndex2)
+								end
+							end
+						end
+
+						if FFlagMomentsFixTappedMomentIndex then
+							SignalsExperimental.batch(commitFirstPage)
+						else
+							commitFirstPage() -- inferred equivalent call
+						end
+					else
+						v29 = dedupeAndTrack(v28.items)
+						local clone = table.clone(pagerStore.getItems(false))
+						local v30 = clone[#clone]
+
+						if v30 ~= nil and v30.kind == "skeleton" then
+							table.remove(clone)
+						end
+
+						for _, v31 in v29 do
+							table.insert(clone, v31)
+						end
+
+						commitItems(clone)
+					end
+
+					nextCursor = v28.nextCursor
+
+					v17 = (flag3 or #v29 ~= 0) and 0 or v17 + 1
+					v11(v28.nextCursor ~= nil and v17 < 3)
+					local v30 = pagerStore.getCount(false) == 0 and "Empty" or "Loaded"
+					v9 = v30
+					local v31 = v9
+
+					if FFlagMomentsParentTimeLimit and v14 then
+						v31 = "LimitReached"
+					elseif v4 ~= nil then
+						if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
+							if v9 == "LoadingMore" then
+								v31 = "LoadingMore"
+							else
+								v31 = "Loaded"
+							end
+						elseif v9 == "Loaded" then
+							v31 = "Empty"
+						end
+					end
+
+					v8(v31)
+
+					if flag3 then
+						Analytics.reportMomentsFeedState(
+							v30 == "Loaded" and "loaded" or "empty",
+							recommendationSource,
+							nil
+						)
+					end
+
+					if v26 then
+						local currentItem = pagerStore.getCurrentItem(false)
+
+						if
+							FFlagMomentsModeratedMomentPage
+							and currentItem ~= nil
+							and currentItem.kind == "unavailableMoment"
+						then
+							MomentsSurfaceLoadManager.abort("unavailable")
+						elseif v30 == "Loaded" then
+							MomentsSurfaceLoadManager.primaryDataReady()
+						else
+							MomentsSurfaceLoadManager.abort("empty")
+						end
+					end
+
+					if v28.onAccepted ~= nil then
+						v28.onAccepted()
+					end
+
+					if p ~= nil or endsWithCaughtUp then
+						appendTerminalPage()
+					end
+				end
+			else
+				if flag3 and v4 ~= nil then
+					commitItems({})
+					local momentIndex = findMomentIndex(data.initialMomentId)
+
+					v7(momentIndex)
+
+					if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not v6 then
+						v6 = true
+						pagerStore.goToItem(momentIndex)
+					end
+				else
+					stripTrailingSkeleton() -- inferred equivalent call
+				end
+
+				v14 = true
+
+				p2.markLimitReached(v27.limitSeconds)
+				v9 = pagerStore.getCount(false) == 0 and "Empty" or "Loaded"
+				local v28 = v9
+
+				if FFlagMomentsParentTimeLimit and v14 then
+					v28 = "LimitReached"
+				elseif v4 ~= nil then
+					if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
+						if v9 == "LoadingMore" then
+							v28 = "LoadingMore"
+						else
+							v28 = "Loaded"
+						end
+					elseif v9 == "Loaded" then
+						v28 = "Empty"
+					end
+				end
+
+				v8(v28)
+
+				if flag3 then
+					Analytics.reportMomentsFeedState("failed", recommendationSource, "parentalTimeLimitReached")
+				else
+					Analytics.reportMomentsFeedLoadMore("failed", recommendationSource, "parentalTimeLimitReached")
+				end
+
+				if v26 then
+					MomentsSurfaceLoadManager.abort("parentalTimeLimitReached")
+				end
 			end
 		end)
 	end
 
 	local function loadBeyondLimit()
-		if flag2 or p == nil or not signal6(false) or not signal4(false) and #v20 == 0 then
+		if flag2 or p == nil or not signal6(false) or not signal4(false) and #v21 == 0 then
 			return
 		end
 
 		local items = pagerStore.getItems(false)
 		local clone = table.clone(items)
-		local v21 = clone[#clone]
-		local v22
+		local v22 = clone[#clone]
+		local v23
 
-		if v21 == nil then
-			v22 = false
+		if v22 == nil then
+			v23 = false
 		else
-			v22 = v21.kind == "endState"
+			v23 = v22.kind == "endState"
 		end
 
-		if v22 then
+		if v23 then
 			table.remove(clone)
 		end
 
-		if FFlagMomentsLoadMoreKeepsPosition and v22 then
+		if v23 then
 			pagerStore.goToItem(#items)
 		end
 
-		if not FFlagMomentsLoadMoreKeepsPosition and v22 then
-			pagerStore.removeItem(#items)
-		end
-
-		local v23
-
-		if FFlagMomentsLoadMoreKeepsPosition then
-			v23 = countRealItems(clone) + p -- inferred equivalent call
-		else
-			v23 = countRealItems(pagerStore.getItems(false)) + p -- inferred equivalent call
-		end
-
-		v17 = v23
-
-		v18(false)
+		v18 = countRealItems(clone) + p -- inferred equivalent call
+		v19(false)
 		local v24 = false
 
-		if #v20 > 0 then
-			if not FFlagMomentsLoadMoreKeepsPosition then
-				clone = table.clone(pagerStore.getItems(false))
-			end
-
-			for _, v25 in v20 do
+		if #v21 > 0 then
+			for _, v25 in v21 do
 				table.insert(clone, v25)
 			end
 
-			table.clear(v20)
+			table.clear(v21)
 			pagerStore.setItems(clone)
 
 			appendTerminalPage()
@@ -979,37 +1036,33 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 			if signal6(false) then
 				return
 			end
-		elseif FFlagMomentsLoadMoreKeepsPosition then
+		else
 			table.insert(clone, v)
 			pagerStore.setItems(clone)
 			v24 = true
 		end
 
-		if not FFlagMomentsLoadMoreKeepsPosition then
-			v24 = nil
-		end
-
-		if flag2 or not signal4(false) or FFlagMomentsParentTimeLimit and v13 then
+		if flag2 or not signal4(false) or FFlagMomentsParentTimeLimit and v14 then
 			return
 		end
 
 		count += 1
 		local v25 = count
-		v12 = true
-		v11(false)
+		v13 = true
+		v12(false)
 
 		local v26 = nil
 
 		Analytics.reportMomentsFeedLoadMore("attempted", recommendationSource)
 
-		if not (FFlagMomentsLoadMoreKeepsPosition and v24) then
+		if not v24 then
 			pagerStore.addItems({ v })
 		end
 
-		v8 = "LoadingMore"
-		local v27 = v8
+		v9 = "LoadingMore"
+		local v27 = v9
 
-		if FFlagMomentsParentTimeLimit and v13 then
+		if FFlagMomentsParentTimeLimit and v14 then
 			v27 = "LimitReached"
 		elseif v4 ~= nil then
 			local items2 = pagerStore.getItems(false)
@@ -1024,17 +1077,17 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 			end
 
 			if count2 > 0 then
-				if v8 == "LoadingMore" then
+				if v9 == "LoadingMore" then
 					v27 = "LoadingMore"
 				else
 					v27 = "Loaded"
 				end
-			elseif v8 == "Loaded" then
+			elseif v9 == "Loaded" then
 				v27 = "Empty"
 			end
 		end
 
-		v7(v27)
+		v8(v27)
 
 		local v28 = nextCursor
 
@@ -1046,7 +1099,7 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 				return
 			end
 
-			v12 = false
+			v13 = false
 
 			local v29 = flag and flag3
 
@@ -1074,6 +1127,8 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 
 				if success and type(result) == "table" and type(result.items) == "table" then
 					v31 = result
+				else
+					v31 = nil
 				end
 
 				if v31 == nil then
@@ -1084,28 +1139,33 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 							commitItems({})
 							local momentIndex = findMomentIndex(data.initialMomentId)
 
-							v6(momentIndex)
+							v7(momentIndex)
+
+							if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not v6 then
+								v6 = true
+								pagerStore.goToItem(momentIndex)
+							end
 						end
 
-						v9(success and "Malformed feed batch" or tostring(result))
-						v8 = "Failed"
-						local v32 = v8
+						v10(success and "Malformed feed batch" or tostring(result))
+						v9 = "Failed"
+						local v32 = v9
 
-						if FFlagMomentsParentTimeLimit and v13 then
+						if FFlagMomentsParentTimeLimit and v14 then
 							v32 = "LimitReached"
 						elseif v4 ~= nil then
 							if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
-								if v8 == "LoadingMore" then
+								if v9 == "LoadingMore" then
 									v32 = "LoadingMore"
 								else
 									v32 = "Loaded"
 								end
-							elseif v8 == "Loaded" then
+							elseif v9 == "Loaded" then
 								v32 = "Empty"
 							end
 						end
 
-						v7(v32)
+						v8(v32)
 
 						Analytics.reportMomentsFeedState(
 							"failed",
@@ -1118,25 +1178,25 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 						end
 					else
 						stripTrailingSkeleton() -- inferred equivalent call
-						v11(true)
-						v8 = pagerStore.getCount(false) == 0 and "Empty" or "Loaded"
-						local v32 = v8
+						v12(true)
+						v9 = pagerStore.getCount(false) == 0 and "Empty" or "Loaded"
+						local v32 = v9
 
-						if FFlagMomentsParentTimeLimit and v13 then
+						if FFlagMomentsParentTimeLimit and v14 then
 							v32 = "LimitReached"
 						elseif v4 ~= nil then
 							if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
-								if v8 == "LoadingMore" then
+								if v9 == "LoadingMore" then
 									v32 = "LoadingMore"
 								else
 									v32 = "Loaded"
 								end
-							elseif v8 == "Loaded" then
+							elseif v9 == "Loaded" then
 								v32 = "Empty"
 							end
 						end
 
-						v7(v32)
+						v8(v32)
 
 						Analytics.reportMomentsFeedLoadMore(
 							"failed",
@@ -1150,18 +1210,35 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 					if flag3 then
 						set = {}
 						v32 = dedupeAndTrack(v31.items)
-						commitItems(v32)
+						local function commitFirstPage() -- 1 equivalent call inferred from this helper
+							commitItems(v32)
 
-						if v4 ~= nil then
-							local momentIndex = findMomentIndex(data.initialMomentId)
+							if v4 ~= nil then
+								local momentIndex = findMomentIndex(data.initialMomentId)
 
-							v6(momentIndex)
+								v7(momentIndex)
 
-							local momentIndex2 = findMomentIndex(v31.initialMomentId)
+								if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not v6 then
+									v6 = true
+									pagerStore.goToItem(momentIndex)
+								end
 
-							if momentIndex2 ~= nil then
-								pagerStore.goToItem(momentIndex2)
+								if FFlagMomentsFixTappedMomentIndex then
+									v6 = true
+								end
+
+								local momentIndex2 = findMomentIndex(v31.initialMomentId)
+
+								if momentIndex2 ~= nil then
+									pagerStore.goToItem(momentIndex2)
+								end
 							end
+						end
+
+						if FFlagMomentsFixTappedMomentIndex then
+							SignalsExperimental.batch(commitFirstPage)
+						else
+							commitFirstPage() -- inferred equivalent call
 						end
 					else
 						v32 = dedupeAndTrack(v31.items)
@@ -1181,27 +1258,27 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 
 					nextCursor = v31.nextCursor
 
-					v16 = (flag3 or #v32 ~= 0) and 0 or v16 + 1
-					v10(v31.nextCursor ~= nil and v16 < 3)
+					v17 = (flag3 or #v32 ~= 0) and 0 or v17 + 1
+					v11(v31.nextCursor ~= nil and v17 < 3)
 					local v35 = pagerStore.getCount(false) == 0 and "Empty" or "Loaded"
-					v8 = v35
-					local v36 = v8
+					v9 = v35
+					local v36 = v9
 
-					if FFlagMomentsParentTimeLimit and v13 then
+					if FFlagMomentsParentTimeLimit and v14 then
 						v36 = "LimitReached"
 					elseif v4 ~= nil then
 						if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
-							if v8 == "LoadingMore" then
+							if v9 == "LoadingMore" then
 								v36 = "LoadingMore"
 							else
 								v36 = "Loaded"
 							end
-						elseif v8 == "Loaded" then
+						elseif v9 == "Loaded" then
 							v36 = "Empty"
 						end
 					end
 
-					v7(v36)
+					v8(v36)
 
 					if flag3 then
 						Analytics.reportMomentsFeedState(
@@ -1240,30 +1317,37 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 					commitItems({})
 					local momentIndex = findMomentIndex(data.initialMomentId)
 
-					v6(momentIndex)
+					v7(momentIndex)
+
+					if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not v6 then
+						v6 = true
+						pagerStore.goToItem(momentIndex)
+					end
 				else
 					stripTrailingSkeleton() -- inferred equivalent call
 				end
 
-				v13 = true
-				v8 = pagerStore.getCount(false) == 0 and "Empty" or "Loaded"
-				local v31 = v8
+				v14 = true
 
-				if FFlagMomentsParentTimeLimit and v13 then
+				p2.markLimitReached(v30.limitSeconds)
+				v9 = pagerStore.getCount(false) == 0 and "Empty" or "Loaded"
+				local v31 = v9
+
+				if FFlagMomentsParentTimeLimit and v14 then
 					v31 = "LimitReached"
 				elseif v4 ~= nil then
 					if countRealItems(pagerStore.getItems(false)) > 0 then -- inferred equivalent call
-						if v8 == "LoadingMore" then
+						if v9 == "LoadingMore" then
 							v31 = "LoadingMore"
 						else
 							v31 = "Loaded"
 						end
-					elseif v8 == "Loaded" then
+					elseif v9 == "Loaded" then
 						v31 = "Empty"
 					end
 				end
 
-				v7(v31)
+				v8(v31)
 
 				if flag3 then
 					Analytics.reportMomentsFeedState("failed", recommendationSource, "parentalTimeLimitReached")
@@ -1274,20 +1358,18 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 				if v29 then
 					MomentsSurfaceLoadManager.abort("parentalTimeLimitReached")
 				end
-
-				p2.markLimitReached(v30.limitSeconds)
 			end
 		end)
 	end
 
 	local function prependItem(p3)
-		local v21 = dedupeAndTrack({ p3 })
+		local v22 = dedupeAndTrack({ p3 })
 
-		if #v21 == 0 then
+		if #v22 == 0 then
 			return
 		end
 
-		pagerStore.addItemAt(1, v21[1])
+		pagerStore.addItemAt(1, v22[1])
 
 		if signal2(false) == "Empty" then
 			setStatus("Loaded") -- inferred equivalent call
@@ -1309,8 +1391,8 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 			v5()
 		end
 
-		if FFlagMomentsParentTimeLimit and v14 ~= nil then
-			v14()
+		if FFlagMomentsParentTimeLimit and v15 ~= nil then
+			v15()
 		end
 
 		if data.dispose then
@@ -1322,19 +1404,19 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 
 	if FFlagMomentsParentTimeLimit and p2 ~= nil then
 		local getIsLimitReached = p2.getIsLimitReached
-		v14 = Signals.createEffect(function(p3)
+		v15 = Signals.createEffect(function(p3)
 			local isLimitReached = getIsLimitReached(p3)
 
-			if isLimitReached == v13 then
+			if isLimitReached == v14 then
 				return
 			end
 
-			v13 = isLimitReached
+			v14 = isLimitReached
 
 			if isLimitReached then
 				publishStatus() -- inferred equivalent call
 
-				if flag and v15 == MomentsSurfaceLoadManager.getSessionGeneration() then
+				if flag and v16 == MomentsSurfaceLoadManager.getSessionGeneration() then
 					MomentsSurfaceLoadManager.abort("parentalTimeLimitReached")
 				end
 			else
@@ -1345,12 +1427,12 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 
 	if v4 ~= nil and data.getPendingItems ~= nil then
 		if data.initialMomentId ~= nil then
-			v6(1e999)
+			v7(1e999)
 		end
 
 		local getPendingItems = data.getPendingItems
 		v5 = Signals.createEffect(function(p3)
-			local v21 = v4.update(getPendingItems(p3), GetDeletedMomentsStore(false).getDeletedIds(p3))
+			local v22 = v4.update(getPendingItems(p3), GetDeletedMomentsStore(false).getDeletedIds(p3))
 			local retainedItems = getRetainedItems() -- inferred equivalent call
 
 			for i = #retainedItems, 1, -1 do
@@ -1361,13 +1443,13 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 
 			SignalsExperimental.batch(function()
 				commitItems(retainedItems)
-				table.clear(v20)
+				table.clear(v21)
 				resolveInitialIndex(false) -- inferred equivalent call
-				v18(false)
+				v19(false)
 				appendTerminalPage()
 				publishStatus() -- inferred equivalent call
 
-				if v21 and data.recommendationSource == "Trending" then
+				if v22 and data.recommendationSource == "Trending" then
 					pagerStore.goToItem(1)
 				end
 			end)
@@ -1376,6 +1458,7 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 
 	return {
 		getInitialIndex = signal,
+		isInitialMoment = isInitialMoment,
 		observabilityFeedType = recommendationSource,
 		pager = pagerStore,
 		getStatus = signal2,

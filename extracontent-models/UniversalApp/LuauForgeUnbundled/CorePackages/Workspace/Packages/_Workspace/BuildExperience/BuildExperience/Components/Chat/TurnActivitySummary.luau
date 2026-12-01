@@ -1,6 +1,5 @@
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Foundation")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/React")
-local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SignalsReact")
 local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Localization").Hooks.useLocalization
 local localizationRoactContext = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Localization").LocalizationRoactContext
 
@@ -8,12 +7,14 @@ local ChatScrollAnchorContext = require("@game/CorePackages/Workspace/Packages/_
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Chat/chatTypes")
 local chatConstants = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Chat/chatConstants")
 local LocalizationStrings = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/LocalizationStrings")
-
-local fFlagBuildExperienceManageMonetizationTool = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagBuildExperienceManageMonetizationTool
+local activityLabelHelpers = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Chat/activityLabelHelpers")
 
 local FFlagBuildExperienceChatAccordionScrollAnchor = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceChatAccordionScrollAnchor")
 local FFlagBuildExperiencePromptStallMessage = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperiencePromptStallMessage")
-local FFlagBuildExperienceToolDisplaySummary = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceToolDisplaySummary")
+
+local localizeActivityLabel = activityLabelHelpers.localizeActivityLabel
+local useReactiveValue = activityLabelHelpers.useReactiveValue
+local useStallState = activityLabelHelpers.useStallState
 
 local icon = Foundation.Icon
 local scrollView = Foundation.ScrollView
@@ -25,26 +26,6 @@ local iconSize = Foundation.Enums.IconSize
 local stateLayerAffordance = Foundation.Enums.StateLayerAffordance
 
 local v5 = {}
-
-local function constantSource(): number
-	return 0
-end
-
-local function useReactiveValue(callback)
-	local v6 = React.useCallback(function(callback2)
-		if typeof(callback) == "function" then
-			return callback(callback2)
-		end
-
-		if typeof(callback2) == "function" then
-			callback2(constantSource)
-		end
-
-		return callback
-	end, { callback })
-
-	return SignalsReact.useSignalState(v6)
-end
 
 local function createThinkingGradient(object, p2)
 	return React.createElement("UIGradient", {
@@ -124,66 +105,6 @@ local function getActivitySummaryActionText(p2, p3, p4, p5, object, state, objec
 	end
 
 	return p2
-end
-
-local function localizeActivityLabel(p2, data, p3, tool, object)
-	local v6 = p3[p2]
-
-	if v6 ~= nil then
-		return v6
-	end
-
-	if data == nil or data.kind ~= "tool_call" then
-		return p2
-	end
-
-	if
-		FFlagBuildExperienceToolDisplaySummary
-		and data.status ~= "failed"
-		and typeof(data.displaySummary) == "string"
-		and data.displaySummary ~= ""
-	then
-		return data.displaySummary
-	end
-
-	local v7
-
-	if typeof(data.title) == "string" and data.title ~= "" then
-		v7 = data.title
-	else
-		v7 = LocalizationStrings.CHAT_TOOL
-	end
-
-	local chatToolActivityLocalizationKey = LocalizationStrings.getChatToolActivityLocalizationKey(
-		data.title,
-		data.status
-	)
-
-	if chatToolActivityLocalizationKey ~= nil then
-		if not fFlagBuildExperienceManageMonetizationTool then
-			return object:Format(chatToolActivityLocalizationKey)
-		end
-
-		local success, result = pcall(object.Format, object, chatToolActivityLocalizationKey)
-
-		if success then
-			return result
-		end
-	end
-
-	if v7 == LocalizationStrings.CHAT_TOOL then
-		v7 = tool
-	end
-
-	if data.status == "completed" then
-		return object:Format(LocalizationStrings.CHAT_TOOL_FINISHED, { TITLE = v7 })
-	end
-
-	if data.status == "failed" then
-		return object:Format(LocalizationStrings.CHAT_TOOL_FAILED, { TITLE = v7 })
-	end
-
-	return object:Format(LocalizationStrings.CHAT_TOOL_RUNNING, { title = v7 })
 end
 
 local function TurnActivitySummary(props)
@@ -271,28 +192,9 @@ local function TurnActivitySummary(props)
 		current.startedAt = nil
 	end
 
-	local current2
+	local v21 = if FFlagBuildExperiencePromptStallMessage then useStallState(segment, v11, #v12) else nil
 
-	if FFlagBuildExperiencePromptStallMessage then
-		current2 = React.useRef({
-			segment = nil,
-			label = "",
-			activityCount = 0,
-			lastProgressAt = nil
-		}).current
-		local count = #v12
-
-		if current2.segment ~= segment or current2.label ~= v11 or current2.activityCount ~= count then
-			current2.segment = segment
-			current2.label = v11
-			current2.activityCount = count
-			current2.lastProgressAt = nil
-		end
-	else
-		current2 = nil
-	end
-
-	local v21 = React.useCallback(function()
+	local v22 = React.useCallback(function()
 		if FFlagBuildExperienceChatAccordionScrollAnchor and v18 ~= nil and ref2 ~= nil then
 			v18(ref2.current)
 		end
@@ -302,7 +204,7 @@ local function TurnActivitySummary(props)
 		end)
 	end, { v18 })
 
-	local v22 = React.useCallback(function(state2)
+	local v23 = React.useCallback(function(state2)
 		if state2 == nil then
 			return
 		end
@@ -312,50 +214,50 @@ local function TurnActivitySummary(props)
 				return
 			end
 
-			local v23 = math.max(0, state2.AbsoluteCanvasSize.Y - state2.AbsoluteWindowSize.Y)
-			state2.CanvasPosition = Vector2.new(0, v23)
+			local v24 = math.max(0, state2.AbsoluteCanvasSize.Y - state2.AbsoluteWindowSize.Y)
+			state2.CanvasPosition = Vector2.new(0, v24)
 		end)
 	end, {})
 
-	local v23 = React.useCallback(function(current3)
-		ref.current = current3
+	local v24 = React.useCallback(function(current2)
+		ref.current = current2
 
-		if current3 then
-			v22(current3)
+		if current2 then
+			v23(current2)
 		end
-	end, { v22 })
-
-	local v24 = React.useCallback(function(p2)
-		v17(p2.AbsoluteCanvasSize.Y)
-		v22(p2)
-	end, { v17, v22 })
+	end, { v23 })
 
 	local v25 = React.useCallback(function(p2)
-		v22(p2)
-	end, { v22 })
+		v17(p2.AbsoluteCanvasSize.Y)
+		v23(p2)
+	end, { v17, v23 })
+
+	local v26 = React.useCallback(function(p2)
+		v23(p2)
+	end, { v23 })
 
 	React.useEffect(function()
-		v22(ref.current)
+		v23(ref.current)
 		return function() end
-	end, { v22, v12 })
+	end, { v23, v12 })
 
-	local v26 = {}
+	local v27 = {}
 	local count = 0
 
-	for k, v27 in v12 do
-		local v28 = fn(v27, k)
+	for k, v28 in v12 do
+		local v29 = fn(v28, k)
 
-		if v28 == nil then
+		if v29 == nil then
 			continue
 		end
 
-		v26[`Tool{k}`] = v28
+		v27[`Tool{k}`] = v29
 		count += 1
 	end
 
-	local v27 = next(v26) ~= nil
-	local v28 = count > 1
-	local v29
+	local v28 = next(v27) ~= nil
+	local v29 = count > 1
+	local v30
 
 	if v15 then
 		local createElement = React.createElement
@@ -379,11 +281,11 @@ local function TurnActivitySummary(props)
 					current.startedAt = startedAt
 				end
 
-				local v34 = math.max(0, startedAt - current.startedAt)
+				local v35 = math.max(0, startedAt - current.startedAt)
 
-				if FFlagBuildExperiencePromptStallMessage and current2 ~= nil and assistantTakingLonger ~= nil then
-					local lastProgressAt = current2.lastProgressAt or startedAt
-					current2.lastProgressAt = lastProgressAt
+				if FFlagBuildExperiencePromptStallMessage and v21 ~= nil and assistantTakingLonger ~= nil then
+					local lastProgressAt = v21.lastProgressAt or startedAt
+					v21.lastProgressAt = lastProgressAt
 
 					if startedAt - lastProgressAt >= chatConstants.PROMPT_STALL_SECONDS then
 						return assistantTakingLonger
@@ -391,23 +293,23 @@ local function TurnActivitySummary(props)
 				end
 
 				local ASSISTANT_STATUS_SWAP_INTERVAL_SECONDS = chatConstants.ASSISTANT_STATUS_SWAP_INTERVAL_SECONDS
-				local v35 = assistantLoading
+				local v36 = assistantLoading
 
-				if chatConstants.ASSISTANT_THINKING_DURATION_SUFFIX_DELAY_SECONDS <= v34 then
-					v35 = v10:Format(LocalizationStrings.CHAT_THINKING_SECONDS, {
-						SECONDS = math.max(0, (math.floor(v34)))
+				if chatConstants.ASSISTANT_THINKING_DURATION_SUFFIX_DELAY_SECONDS <= v35 then
+					v36 = v10:Format(LocalizationStrings.CHAT_THINKING_SECONDS, {
+						SECONDS = math.max(0, (math.floor(v35)))
 					})
 				end
 
-				if math.floor(v34 / ASSISTANT_STATUS_SWAP_INTERVAL_SECONDS) % 2 == 0 then
-					return v35
+				if math.floor(v35 / ASSISTANT_STATUS_SWAP_INTERVAL_SECONDS) % 2 == 0 then
+					return v36
 				end
 
 				return assistantStillWorking
 			end)
 		end
 
-		v29 = createElement(view, {
+		v30 = createElement(view, {
 			LayoutOrder = 2,
 			tag = "col fill gap-xxsmall auto-y"
 		}, {
@@ -419,7 +321,7 @@ local function TurnActivitySummary(props)
 			)
 		})
 	else
-		v29 = React.createElement(text, {
+		v30 = React.createElement(text, {
 			LayoutOrder = 2,
 			Text = v14,
 			tag = "fill text-body-medium text-wrap text-align-x-left content-muted"
@@ -427,14 +329,14 @@ local function TurnActivitySummary(props)
 	end
 
 	local createElement = React.createElement
-	local v31 = {
+	local v32 = {
 		LayoutOrder = props.LayoutOrder,
 		tag = "col gap-xsmall size-full-0 auto-y",
 		testId = "TurnActivitySummary"
 	}
 
 	local createElement2 = React.createElement
-	local v34 = {
+	local v35 = {
 		LayoutOrder = 1,
 		ref = ref2,
 		onActivated = nil,
@@ -443,42 +345,42 @@ local function TurnActivitySummary(props)
 		testId = "TurnActivitySummary.Summary"
 	}
 
-	if not v28 then
-		v21 = nil
+	if not v29 then
+		v22 = nil
 	end
 
-	v34.onActivated = v21
-	v34.stateLayer = { affordance = stateLayerAffordance.None }
-	local v36
+	v35.onActivated = v22
+	v35.stateLayer = { affordance = stateLayerAffordance.None }
+	local v37
 
-	if v28 then
+	if v29 then
 		local createElement3 = React.createElement
 
-		local v39 = if state then iconName.ChevronLargeDown else iconName.ChevronLargeRight
-		v36 = createElement3(icon, {
+		local v40 = if state then iconName.ChevronLargeDown else iconName.ChevronLargeRight
+		v37 = createElement3(icon, {
 			LayoutOrder = 1,
-			name = v39,
+			name = v40,
 			size = iconSize.XSmall,
 			style = v19.Color.Content.Muted,
 			testId = "TurnActivitySummary.Chevron"
 		})
 	end
 
-	local v32 = {
-		ActivitySummary = createElement2(view, v34, { Chevron = v36, Label = v29 }),
+	local v33 = {
+		ActivitySummary = createElement2(view, v35, { Chevron = v37, Label = v30 }),
 		ActivityHistory = 0
 	}
-	local v37
+	local v38
 
-	if state and v27 and v28 then
-		v37 = React.createElement(scrollView, {
+	if state and v28 and v29 then
+		v38 = React.createElement(scrollView, {
 			LayoutOrder = 2,
 			Size = v16:map(function(value)
 				return UDim2.new(1, 0, 0, (math.clamp(value, 24, 220)))
 			end),
-			scrollingFrameRef = v23,
-			onAbsoluteCanvasSizeChanged = v24,
-			onAbsoluteWindowSizeChanged = v25,
+			scrollingFrameRef = v24,
+			onAbsoluteCanvasSizeChanged = v25,
+			onAbsoluteWindowSizeChanged = v26,
 			tag = "size-full-0 clip",
 			testId = "TurnActivitySummary.ActivityHistory",
 			scroll = {
@@ -490,13 +392,13 @@ local function TurnActivitySummary(props)
 			ActivityColumn = React.createElement(
 				view,
 				{ tag = "col gap-xsmall size-full-0 auto-y padding-left-large" },
-				v26
+				v27
 			)
 		})
 	end
 
-	v32.ActivityHistory = v37
-	return createElement(view, v31, v32)
+	v33.ActivityHistory = v38
+	return createElement(view, v32, v33)
 end
 
 return TurnActivitySummary

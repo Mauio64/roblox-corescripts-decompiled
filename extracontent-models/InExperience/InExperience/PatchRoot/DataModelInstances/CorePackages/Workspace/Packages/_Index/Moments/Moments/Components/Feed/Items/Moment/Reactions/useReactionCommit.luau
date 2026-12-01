@@ -4,8 +4,6 @@ local parent = Moments.Parent
 local MomentsCommon = require(parent.MomentsCommon)
 local React = require(parent.React)
 local SignalsReact = require(parent.SignalsReact)
-local SharedFlags = require(parent.SharedFlags)
-local FFlagMomentsReactFeatureGate = SharedFlags.FFlagMomentsReactFeatureGate
 
 local MomentContext = require(script.Parent.Parent.MomentContext)
 local ReactionEffectsContext = require(script.Parent.ReactionEffectsContext)
@@ -67,11 +65,10 @@ local function useReactionCommit()
 
 	local v2 = useFeedOptional()
 
-	local v3 = not FFlagMomentsReactFeatureGate
-		or SignalsReact.useSignalState(GetMomentsCapabilities(false).getCanReactToMoments)
+	local v3 = SignalsReact.useSignalState(GetMomentsCapabilities(false).getCanReactToMoments)
 
 	return React.useCallback(function(p, vector2: Vector2?, p2)
-		if FFlagMomentsReactFeatureGate and not v3 then
+		if not v3 then
 			return
 		end
 

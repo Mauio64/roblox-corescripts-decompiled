@@ -2,6 +2,7 @@ local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
 local parent = InExperienceShop.Parent
 
 require(InExperienceShop.Types)
+require(parent.UnifiedEventEnums)
 
 local function mapShopItemTypeToUnifiedItemType(p)
 	local AvatarExperienceAnalytics = require(parent.AvatarExperienceAnalytics)

@@ -32,7 +32,6 @@ local defineFastFlag2 = game:DefineFastFlag(
 	"EnableIllegalChildAccountLinkingErrorMessageOnLoginByUsername",
 	false
 )
-local defineFastFlag3 = game:DefineFastFlag("EnableLoginNetworkingErrorToast", false)
 local setNetworkingErrorToast = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/RobloxAppToastsRodux").Thunks.SetNetworkingErrorToast
 
 local function loginRequest(p2, p3, p4, p5, p6)
@@ -89,12 +88,7 @@ local function loginByUsername(p2, p3, p4, p5, p6, p7, p8)
 
 			return v11
 		end, function(p9)
-			if
-				defineFastFlag3
-				and p9.Body == nil
-				and p9.HttpError ~= nil
-				and p9.HttpError ~= Enum.HttpError.OK
-			then
+			if p9.Body == nil and p9.HttpError ~= nil and p9.HttpError ~= Enum.HttpError.OK then
 				object:dispatch(setNetworkingErrorToast(p9))
 				return Promise.reject({ errorKey = nil, errorCode = nil })
 			end

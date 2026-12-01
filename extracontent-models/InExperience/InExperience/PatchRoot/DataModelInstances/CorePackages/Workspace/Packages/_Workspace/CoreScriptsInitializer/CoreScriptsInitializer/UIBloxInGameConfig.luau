@@ -11,5 +11,6 @@ return {
 	didMountUpdateFullPageModal = true,
 	useFoundationToastButtonSizing = UIBlox.FFlagUIBloxToastFoundationButtonSizing,
 	useTokenizedShortcutBar = SharedFlags.FFlagEnableConsoleExpControls,
-	disableTokenScaling = UIBlox.FFlagUIBloxDisableTokenScaling
+	disableTokenScaling = UIBlox.FFlagUIBloxDisableTokenScaling,
+	shareDerivedStyleTokens = UIBlox.FFlagUIBloxShareDerivedStyleTokens
 }

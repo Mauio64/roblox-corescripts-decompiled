@@ -14,6 +14,8 @@ return {
 	Logger = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Components/Logger"),
 	PasswordBox = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Components/PasswordBox"),
 	PhoneNumberTextBox = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Components/PhoneNumberTextBox"),
+	ScrollablePartialPageModal = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Components/ScrollablePartialPageModal").ScrollablePartialPageModal,
+	getPartialPageModalMaxMiddleHeight = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Components/ScrollablePartialPageModal").getMaxMiddleHeight,
 	ScrollingPicker = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Components/ScrollingPicker"),
 	SearchBar = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Components/SearchBar"),
 	TextBoxStateWrapper = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Components/TextBoxStateWrapper"),

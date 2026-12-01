@@ -5,6 +5,8 @@ local sendAXCounterV2 = require("@game/CorePackages/Workspace/Packages/_Workspac
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/Generated/UnifiedEventTypes")
 local fFlagAXUnifiedEventStrictPayloads = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceFlags").FFlagAXUnifiedEventStrictPayloads
 
+require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/UnifiedEventEnums")
+
 local function buildDiscoveryPurchaseAttempt(data)
 	local v5 = data.surface
 
@@ -38,7 +40,8 @@ local function buildDiscoveryPurchaseAttempt(data)
 			organicItemPrice = 0,
 			assetType = 0,
 			bundleType = 0,
-			cartId = 0
+			cartId = 0,
+			category = 0
 		}
 		local v7 = if fFlagAXUnifiedEventStrictPayloads then tostring(data.itemId) else data.itemId
 		v6.itemId = v7
@@ -54,6 +57,7 @@ local function buildDiscoveryPurchaseAttempt(data)
 		v6.assetType = data.assetType
 		v6.bundleType = data.bundleType
 		v6.cartId = data.cartId
+		v6.category = data.category
 		return v6
 	end
 end

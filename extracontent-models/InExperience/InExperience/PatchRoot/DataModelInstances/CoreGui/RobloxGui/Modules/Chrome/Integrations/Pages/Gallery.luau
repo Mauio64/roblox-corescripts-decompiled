@@ -7,6 +7,7 @@ local CommonIcon = require(Chrome.Integrations.CommonIcon)
 local CapturesInExperience = require(CorePackages.Workspace.Packages.CapturesInExperience)
 local CapturesPolicy = CapturesInExperience.CapturesPolicy
 local Chrome2 = require(CorePackages.Workspace.Packages.Chrome)
+local SideSheetOpenBehavior = Chrome2.Enums.SideSheetOpenBehavior
 local SideSheetPlacement = Chrome2.Enums.SideSheetPlacement
 local AppCommonLib = require(CorePackages.Workspace.Packages.AppCommonLib)
 local isSpatial = AppCommonLib.isSpatial
@@ -15,8 +16,7 @@ local SharedExperimentDefinition = require(CorePackages.Workspace.Packages.Share
 local isInExperienceUIVREnabled = SharedExperimentDefinition.isInExperienceUIVREnabled
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagFixSpatialUICaptures = SharedFlags.FFlagFixSpatialUICaptures
-
-local defineFastFlag = game:DefineFastFlag("UpdateGalleryIcon", false)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 
 local InGameMenuIntegrationUtils = require(script.Parent.InGameMenuIntegrationUtils)
 
@@ -44,22 +44,30 @@ else
 	initialAvailability = Service.AvailabilitySignal.Unavailable
 end
 
-return Service:register({
+local v4 = {
 	initialAvailability = initialAvailability,
 	id = "gallery",
 	label = "Feature.Captures.Title.Gallery",
 	sideSheetPlacement = SideSheetPlacement.BelowFold,
-	activated = function(_)
-		InGameMenuIntegrationUtils.toggleIGMPage("CapturesPage", pageOpenSignal:get())
-	end,
-	isActivated = pageOpenSignal,
-	components = {
-		Icon = function(_)
-			if defineFastFlag then
-				return CommonIcon("Image", nil, pageOpenSignal)
-			end
+	sideSheetOpenBehavior = 0,
+	activated = 0,
+	isActivated = 0,
+	components = 0
+}
+local sideSheetOpenBehavior
 
-			return CommonIcon("icons/controls/cameraOff", "icons/controls/cameraOn", pageOpenSignal)
-		end
-	}
-})
+if FFlagKeepSideSheetOpenBesideMenu then
+	sideSheetOpenBehavior = SideSheetOpenBehavior.MenuBesideSheet
+end
+
+v4.sideSheetOpenBehavior = sideSheetOpenBehavior
+function v4.activated(_)
+	InGameMenuIntegrationUtils.toggleIGMPage("CapturesPage", pageOpenSignal:get())
+end
+v4.isActivated = pageOpenSignal
+v4.components = {
+	Icon = function(_)
+		return CommonIcon("Image", nil, pageOpenSignal)
+	end
+}
+return Service:register(v4)

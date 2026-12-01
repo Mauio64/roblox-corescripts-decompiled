@@ -7,9 +7,12 @@ local SduiSharedUtilities = require(parent.SduiSharedUtilities)
 local DataHydration = require(parent.DataHydration)
 local useGroupsWrapperContext = require(Groups.Contexts.useGroupsWrapperContext)
 local GroupSidebarContext = require(Groups.Contexts.GroupSidebarContext)
+local useOnChange = require(Groups.Hooks.useOnChange)
 local constants = require(Groups.Common.constants)
 local getGroupSduiPageConfig = require(Groups.Common.getGroupSduiPageConfig)
+local getGroupSduiPageConfig2 = getGroupSduiPageConfig.getGroupSduiPageConfig
 local fetchGroupSduiPage = require(Groups.Common.fetchGroupSduiPage)
+local groupSidebarActions = require(Groups.Navigation.groupSidebarActions)
 
 local function isFresh(p: number?): boolean -- 1 equivalent call inferred from this helper
 	return p ~= nil and os.clock() - p < constants.SIDEBAR_STALE_TIME_SEC
@@ -24,7 +27,7 @@ local function useGroupSidebarSection(p, groupId: string)
 	local v2 = React.useContext(GroupSidebarContext)
 	local configKey = p.configKey
 	local v3 = React.useMemo(function()
-		return getGroupSduiPageConfig("sidebarSection", v.userId, groupId)
+		return getGroupSduiPageConfig2("sidebarSection", v.userId, groupId)
 	end, { v.userId, groupId })
 	local v4 = not v3 and "" or v3.configKey
 
@@ -76,71 +79,106 @@ local function useGroupSidebarSection(p, groupId: string)
 
 	local v13 = React.useCallback(function(flag: boolean)
 		if v3 then
-			fetchGroupSduiPage(
-				v3,
-				SduiSharedUtilities.SduiLoadTimer.createLoadTimer(v3.surfaceKey),
-				flag,
-				constants.SIDEBAR_STALE_TIME_SEC
-			)
+			local loadTimer = SduiSharedUtilities.SduiLoadTimer.createLoadTimer(v3.surfaceKey)
+			loadTimer.start(flag and "refresh" or "mount")
+			local v13
+
+			if v2 then
+				v13 = v2.countForLoad(v3.configKey)
+			else
+				v13 = nil
+			end
+
+			local v14 = fetchGroupSduiPage(v3, loadTimer, flag, constants.SIDEBAR_STALE_TIME_SEC)
+
+			if flag then
+				v14:finally(loadTimer.logRefreshComplete)
+			else
+				v14:andThen(loadTimer.logComponentReady, function() end)
+			end
+
+			if v2 then
+				v14:andThen(function()
+					v2.markLoaded(v3.configKey, v13)
+				end, function() end)
+			end
 		end
-	end, { v3 })
+	end, { v3, v2 })
 	React.useEffect(function()
 		if not v3 then
 			return
 		end
 
 		ref.current = os.clock()
-		local sduiApiStore = SduiSharedUtilities.getSduiApiStore()
 		local v14
 
-		if configKey then
-			v14 = sduiApiStore.getDataUpdatedTimestamp(configKey, false, `{configKey}_groupSidebarSection`)
+		if v2 == nil then
+			v14 = false
+		else
+			v14 = v2.missedRefresh(v3.configKey)
 		end
 
-		if v5(false) ~= nil and isFresh(v14) then -- inferred equivalent call
+		local sduiApiStore = SduiSharedUtilities.getSduiApiStore()
+		local v15
+
+		if configKey then
+			v15 = sduiApiStore.getDataUpdatedTimestamp(configKey, false, `{configKey}_groupSidebarSection`)
+		end
+
+		if not v14 and v5(false) ~= nil and isFresh(v15) then -- inferred equivalent call
+			if v2 then
+				v2.markLoaded(v3.configKey, v2.sectionRefreshCount(false))
+			end
+
 			return
 		end
 
-		v13(false)
-	end, { v3, v13, v5, configKey })
+		v13(v14)
+	end, { v3, v13, v5, configKey, v2 })
+
+	React.useEffect(function()
+		if v3 and configKey then
+			return groupSidebarActions.link(v3.configKey, configKey)
+		end
+
+		return function() end
+	end, { v3, configKey })
 
 	local useSignalState = SignalsReact.useSignalState
 	local v14 = if v2 then v2.sectionRefreshCount else noRefreshes
-	local current = useSignalState(v14)
-	local ref2 = React.useRef(current)
-	React.useEffect(function()
-		if current ~= ref2.current then
-			ref2.current = current
-			local v15 = v9(false)
-			local v16
+	local v15 = useSignalState(v14)
+	useOnChange(v15, function()
+		local v16 = v9(false)
+		local v17
 
-			if v15 == nil then
-				v16 = false
-			else
-				v16 = ref.current < v15
-			end
-
-			ref.current = os.clock()
-
-			if not v16 then
-				v13(true)
-			end
+		if v16 == nil then
+			v17 = false
+		else
+			v17 = ref.current < v16
 		end
-	end, { current, v13, v9 })
+
+		ref.current = os.clock()
+
+		if not v17 then
+			v13(true)
+		elseif v2 and v3 then
+			v2.markLoaded(v3.configKey, v15)
+		end
+	end)
 	local retry = React.useCallback(function()
 		v13(true)
 	end, { v13 })
 	local root = v11 and v6 or v8 or v6
-	local ref3 = React.useRef(nil)
+	local ref2 = React.useRef(nil)
 
 	if root then
-		ref3.current = { groupId = groupId, root = root }
+		ref2.current = { groupId = groupId, root = root }
 	elseif
 		status ~= DataHydration.DataHydrationTypes.DataStatus.Ready
-		and ref3.current
-		and ref3.current.groupId == groupId
+		and ref2.current
+		and ref2.current.groupId == groupId
 	then
-		root = ref3.current.root
+		root = ref2.current.root
 	end
 
 	return { root = root, status = status, retry = retry }

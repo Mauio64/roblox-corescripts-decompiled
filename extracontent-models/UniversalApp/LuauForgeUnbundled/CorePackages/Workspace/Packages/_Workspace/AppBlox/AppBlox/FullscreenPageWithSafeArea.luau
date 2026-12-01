@@ -11,6 +11,7 @@ local Display = require("@game/CorePackages/Workspace/Packages/_Workspace/AppBlo
 local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/AppBlox/Cryo")
 
 local fFlagExtendScrollingFramesBySafeInsets = require("@game/CorePackages/Workspace/Packages/_Workspace/AppBlox/SharedFlags").FFlagExtendScrollingFramesBySafeInsets
+local defineFastFlag = game:DefineFastFlag("FixFullscreenPageDeviceSafePadding", false)
 
 function extended.render(p2)
 	local statusBarHeight = p2.props.statusBarHeight
@@ -21,6 +22,7 @@ function extended.render(p2)
 	local backgroundTransparency = p2.props.BackgroundTransparency
 	local includeStatusBar = p2.props.includeStatusBar
 	local includeBottomBar = p2.props.includeBottomBar
+	local countSystemBarsOnce = if defineFastFlag then p2.props.countSystemBarsOnce else nil
 	local renderFullscreenBackground = p2.props.renderFullscreenBackground
 	local v5 = p2.props[Roact.Children]
 	local buttonRef = p2.props.buttonRef
@@ -32,6 +34,19 @@ function extended.render(p2)
 	end
 
 	local v6 = getSafeAreaSize(screenSize, globalGuiInset)
+
+	if
+		fFlagExtendScrollingFramesBySafeInsets
+		and defineFastFlag
+		and countSystemBarsOnce
+		and Display.shouldUseDeviceSafeInsets
+	then
+		v6 = UDim2.fromOffset(
+			screenSize.X - globalGuiInset.left - deviceSafePadding.left - deviceSafePadding.right,
+			screenSize.Y - globalGuiInset.top - deviceSafePadding.top - deviceSafePadding.bottom
+		)
+	end
+
 	local v7 = globalGuiInset.top + (fFlagExtendScrollingFramesBySafeInsets and deviceSafePadding.top or 0)
 
 	local useFullScalePage = p2.props.useFullScalePage or isVRAppBuild()

@@ -1,12 +1,20 @@
+local parent = script:FindFirstAncestor("DataHydration").Parent
+
 local AcpProtocol = require(script.Parent.Acp.AcpProtocol)
 local ErrorCodes = AcpProtocol.ErrorCodes
 require(script.Parent.Types.store)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagBuildAdsFundedNotCreatedError = SharedFlags.FFlagBuildAdsFundedNotCreatedError
 
 local v = {
 	[ErrorCodes.InsufficientFunds] = "payment_required",
 	[ErrorCodes.Forbidden] = "ineligible",
 	[ErrorCodes.MissingThumbnail] = "missing_thumbnail"
 }
+
+if FFlagBuildAdsFundedNotCreatedError then
+	v[ErrorCodes.AdCreditFundedNotCreated] = "funded_not_created"
+end
 
 local function classifyAdCampaignFailure(p)
 	local responseCode

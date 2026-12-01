@@ -3,6 +3,7 @@ local parent = AppChat.Parent
 
 local Foundation = require(parent.Foundation)
 local React = require(parent.React)
+require(parent.Signals)
 local SignalsReact = require(parent.SignalsReact)
 local SocialCarousel = require(parent.SocialCarousel)
 local ViewRecycler = require(parent.ViewRecycler)
@@ -10,13 +11,17 @@ local ViewRecycler = require(parent.ViewRecycler)
 local ChatLandingModalContainer = require(script.Parent.ChatLandingModal.ChatLandingModalContainer)
 local ConversationGroupsEntryContainer = require(script.Parent.ConversationGroupsEntryContainer)
 local ConversationListItemKind = require(script.Parent.ConversationListItemKind)
+require(script.Parent.ConversationListTrailingItems)
 local ConversationRow = require(script.Parent.ConversationRow.ConversationRow)
 local ConversationRowBindingHost = require(script.Parent.ConversationRow.ConversationRowBindingHost)
+local useMarkedRowRef = require(script.Parent.ConversationRow.useMarkedRowRef)
 local PartyQuickStartContainer = require(script.Parent.PartyQuickStartContainer)
+local useChatPagePadding = require(AppChat.Contexts.ChatPagePadding.useChatPagePadding)
 
 local FFlagAppChatUseBindingViewRecyclerConversationRow = require(AppChat.Flags.FFlagAppChatUseBindingViewRecyclerConversationRow)
 
 local Constants = SocialCarousel.Constants
+local Text = Foundation.Text
 local View = Foundation.View
 local v = { readiness = ViewRecycler.RecyclableViewReadiness.ReadyOnCommit }
 
@@ -61,9 +66,11 @@ end
 local function StatefulConversationItemView(p)
 	local v2 = SignalsReact.useSignalState(p.itemSignal)
 	local v3 = SignalsReact.useSignalState(v2.presentationSignal)
+	local ref = useMarkedRowRef(p.itemSignal)
 
 	local createElement = React.createElement
 	local v4 = {
+		ref = ref,
 		conversationId = v2.id,
 		entryHeight = v3.entryHeight,
 		isSquadEnabled = v3.isSquadEnabled,
@@ -125,9 +132,49 @@ local function SocialCarouselItemView(p)
 	return createElement(entry, v3)
 end
 
+local function TrailingTextItemView(p)
+	local v2 = SignalsReact.useSignalState(p.itemSignal)
+	local texttitlemediumcontentemphasis = v2.kind == ConversationListItemKind.SectionHeader
+	local v3 = useChatPagePadding()
+	return React.createElement(View, {
+		tag = "size-full-0 auto-y padding-y-small",
+		padding = { left = UDim.new(0, v3.left), right = UDim.new(0, v3.right) }
+	}, {
+		Text = React.createElement(Text, {
+			tag = {
+				["size-full-0 auto-y text-wrap text-align-x-left"] = true,
+				["text-title-medium content-emphasis"] = texttitlemediumcontentemphasis,
+				["text-body-small content-default"] = not texttitlemediumcontentemphasis
+			},
+			Text = v2.text
+		})
+	})
+end
+
+local function SuggestedUserItemView(p)
+	local v2 = SignalsReact.useSignalState(p.itemSignal)
+	local renderSuggestedUser = SignalsReact.useSignalState(v2.presentationSignal).renderSuggestedUser
+	local v3 = useChatPagePadding()
+	local createElement = React.createElement
+	local v4 = {
+		tag = "size-full-0 auto-y",
+		padding = { left = UDim.new(0, v3.left), right = UDim.new(0, v3.right) }
+	}
+
+	local id = v2.id
+	local v5
+
+	if renderSuggestedUser ~= nil then
+		v5 = renderSuggestedUser(v2.suggestedUser)
+	end
+
+	return createElement(View, v4, { [id] = v5 })
+end
+
 local recyclableView = ViewRecycler.createRecyclableView(StatefulConversationItemView, v)
 local v2 = ViewRecycler.createRecyclableView(BindingConversationItemView)
 local recyclableView2 = ViewRecycler.createRecyclableView(CanvasPaddingItemView)
+local recyclableView3 = ViewRecycler.createRecyclableView(TrailingTextItemView, v)
 
 local v3 = {
 	[ConversationListItemKind.CanvasBottomPadding] = recyclableView2,
@@ -145,7 +192,11 @@ v3[Conversation] = v2
 v3[ConversationListItemKind.GroupLink] = ViewRecycler.createRecyclableView(GroupLinkItemView, v)
 v3[ConversationListItemKind.QuickStartLink] = ViewRecycler.createRecyclableView(QuickStartItemView, v)
 
+v3[ConversationListItemKind.SectionHeader] = recyclableView3
 v3[ConversationListItemKind.SocialCarousel] = ViewRecycler.createRecyclableView(SocialCarouselItemView, v)
+
+v3[ConversationListItemKind.StatusText] = recyclableView3
+v3[ConversationListItemKind.SuggestedUser] = ViewRecycler.createRecyclableView(SuggestedUserItemView, v)
 local frozen = table.freeze(v3)
 
 return table.freeze({
@@ -204,6 +255,14 @@ return table.freeze({
 			customTileList = customTileList,
 			isInExperience = isInExperience,
 			unifiedLogging = unifiedLogging
+		}
+	end,
+	suggestedUser = function(suggestedUser, presentationSignal)
+		return {
+			id = suggestedUser.id,
+			kind = ConversationListItemKind.SuggestedUser,
+			suggestedUser = suggestedUser,
+			presentationSignal = presentationSignal
 		}
 	end
 })

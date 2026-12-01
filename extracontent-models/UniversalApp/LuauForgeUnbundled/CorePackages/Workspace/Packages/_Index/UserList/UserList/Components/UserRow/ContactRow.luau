@@ -5,6 +5,7 @@ local BaseRow = require("@game/CorePackages/Workspace/Packages/_Index/UserList/U
 local useContactsData = require("@game/CorePackages/Workspace/Packages/_Index/UserList/UserList/Hooks/useContactsData")
 
 local fFlagUserListSurfaceExtensions = require("@game/CorePackages/Workspace/Packages/_Workspace/UserList/SharedFlags").FFlagUserListSurfaceExtensions
+local fFlagProfilePlatformSeededPymk = require("@game/CorePackages/Workspace/Packages/_Workspace/UserList/SharedFlags").FFlagProfilePlatformSeededPymk
 
 local function ContactRow(props)
 	local v5 = useContactsData(props.entityId)
@@ -36,10 +37,14 @@ local function ContactRow(props)
 		secondaryCta = props.secondaryCta,
 		trailingContent = props.trailingContent,
 		layoutOrder = props.layoutOrder,
-		disableRowActivation = 0
+		disableRowActivation = 0,
+		textTruncation = 0
 	}
 	local v9 = if fFlagUserListSurfaceExtensions and props.configs then props.configs.disableRowActivation else nil
 	v8.disableRowActivation = v9
+
+	local v10 = if fFlagProfilePlatformSeededPymk and props.configs then props.configs.textTruncation else nil
+	v8.textTruncation = v10
 	return createElement(BaseRow, v8)
 end
 

@@ -1,29 +1,10 @@
-local appUserLayers = require("@luauforge/bundled/dPQ").AppUserLayers
-local module = require("@luauforge/bundled/dPR")
+local module = require("@luauforge/bundled/fIS")
+require("@game/CorePackages/Workspace/Packages/Http")
 
-game:DefineFastFlag("AXDisableAlwaysRenderedScreensIXP2", false)
+local module2 = require("@luauforge/deferred/hfn")
 
-game:DefineFastFlag("AXDisableAlwaysRenderedScreensIXPEnabledForAll2", false)
+return function(callback, p2, p3, p4)
+	local v5 = if module2() then module.economy.purchaseWarning.getPurchaseWarning(p2, p3, p4 == false) else module.economy.purchaseWarning.getPurchaseWarning(p2)
 
-return module.defineIXPTest({
-	name = "AvatarMarketplace.All.DisableAlwaysRenderedScreens",
-	layer = appUserLayers.AvatarExperienceUAMarketplaceView,
-	recordExposure = false,
-	getIsUserInExperiment = function(p2): boolean
-		return p2.disableAlwaysRenderedScreens ~= nil
-	end,
-	getDependentFlagsEnabled = function(): boolean
-		return true
-	end,
-	getEnabledFlag = function()
-		return game:GetFastFlag("AXDisableAlwaysRenderedScreensIXP2")
-	end,
-	getEnabledForAllFlag = function()
-		return game:GetFastFlag("AXDisableAlwaysRenderedScreensIXPEnabledForAll2")
-	end,
-	variables = {
-		DisableAlwaysRenderedScreen = function(p2, p3)
-			return p3 or p2.disableAlwaysRenderedScreens or false
-		end
-	}
-})
+	return callback(v5, "GET")
+end

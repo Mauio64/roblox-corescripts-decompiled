@@ -15,7 +15,8 @@ return function(callback, data)
 		password = 0,
 		birthday = 0,
 		email = 0,
-		gender = 0
+		gender = 0,
+		agreementIds = 0
 	}
 	local password
 
@@ -40,6 +41,7 @@ return function(callback, data)
 	v2.email = email
 
 	v2.gender = data.gender
+	v2.agreementIds = data.agreementIds
 	local jsonEncode = HttpService:JSONEncode(v2)
 
 	return callback(v(), "POST", {

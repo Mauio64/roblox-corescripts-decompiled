@@ -53,8 +53,6 @@ local FFlagMomentsTTSDraftRestore = require(MomentsCreation.Flags.FFlagMomentsTT
 
 local GetFFlagMomentsCreationCloseButtonZIndexFix = require(MomentsCreation.Flags.GetFFlagMomentsCreationCloseButtonZIndexFix)
 local FFlagMomentsCreationToolsIxpEnabled = require(MomentsCreation.Flags.FFlagMomentsCreationToolsIxpEnabled)
-
-local FFlagMomentsCreationMusicChipRemoveButton = require(MomentsCreation.Flags.FFlagMomentsCreationMusicChipRemoveButton)
 local FFlagMomentsCreationMusicEditorRedesign = require(MomentsCreation.Flags.FFlagMomentsCreationMusicEditorRedesign)
 local FFlagMomentsTextOverlayTopNav = require(MomentsCreation.Flags.FFlagMomentsTextOverlayTopNav)
 
@@ -599,20 +597,14 @@ local function CreationFlowContent(props)
 		and (current2 == CreationFlowState.Preview or current2 == CreationFlowState.Description)
 		and not (FFlagMomentsTextOverlayDragToDeleteRefinement and hidden)
 	then
-		local createElement8 = React.createElement
-
-		local createElement9 = React.createElement
-		local v27 = { musicAssetId = music.assetId, onActivated = onActivated2, onRemove = 0 }
-
-		if not FFlagMomentsCreationMusicChipRemoveButton then
-			onRemove = nil
-		end
-
-		v27.onRemove = onRemove
-		musicIndicator = createElement8(View, {
+		musicIndicator = React.createElement(View, {
 			tag = "position-bottom-left anchor-bottom-left auto-xy"
 		}, {
-			MusicChip = createElement9(MusicChip, v27)
+			MusicChip = React.createElement(MusicChip, {
+				musicAssetId = music.assetId,
+				onActivated = onActivated2,
+				onRemove = onRemove
+			})
 		})
 	end
 

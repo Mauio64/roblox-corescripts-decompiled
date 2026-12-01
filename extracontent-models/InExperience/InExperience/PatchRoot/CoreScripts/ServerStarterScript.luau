@@ -17,6 +17,8 @@ local getFFlagExpChatAlwaysRunTCS = SharedFlags2.getFFlagExpChatAlwaysRunTCS
 local SharedFlags3 = require(CorePackages.Workspace.Packages.SharedFlags)
 local GetFFlagEnableReferredPlayerJoinRemoteEvent = SharedFlags3.GetFFlagEnableReferredPlayerJoinRemoteEvent
 local defineFastFlag = game:DefineFastFlag("DebugLogExpchatMigration", false)
+local engineFeature = game:DefineFastFlag("ServerVersionIncludesArchitecture", false)
+	and game:GetEngineFeature("RunServiceGetRobloxArchitectureEnabled")
 
 local SharedFlags4 = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagAXEnableInspectAndBuyBulkPurchase = SharedFlags4.FFlagAXEnableInspectAndBuyBulkPurchase
@@ -33,6 +35,7 @@ local RobloxGui = CoreGui:WaitForChild("RobloxGui", 1e999)
 assert(RobloxGui ~= nil, "RobloxGui should exist")
 
 local ServerUtil = require(RobloxGui.Modules.Server.ServerUtil)
+local getServerArchitectureSuffix = require(RobloxGui.Modules.Server.getServerArchitectureSuffix)
 
 if ServerUtil.getFFlagServerCoreScriptSourceCode() then
 	ServerUtil.initSourceCodeFolder()
@@ -42,10 +45,7 @@ local RemoteAllowList = require(RobloxGui.Modules.Server.RemoteAllowList)
 RemoteAllowList()
 
 ScriptContext:AddCoreScriptLocal("ServerCoreScripts/OpenCloud/OpenCloudV2", script.Parent)
-
-if game:DefineFastFlag("OpenCloudClientLibraryCoreScriptEnabled", false) then
-	ScriptContext:AddCoreScriptLocal("ServerCoreScripts/OpenCloud/OpenCloudClientLibraryCoreScript", script.Parent)
-end
+ScriptContext:AddCoreScriptLocal("ServerCoreScripts/OpenCloud/OpenCloudClientLibraryCoreScript", script.Parent)
 
 ScriptContext:AddCoreScriptLocal("ServerCoreScripts/ServerInGameMenu", script.Parent)
 ScriptContext:AddCoreScriptLocal("ServerCoreScripts/ServerSocialScript", script.Parent)
@@ -100,6 +100,11 @@ local function getServerVersion2()
 	end
 
 	local clientGitHash = RunService.ClientGitHash
+
+	if engineFeature then
+		return string.format("%s%s (%.6s)", v, getServerArchitectureSuffix(RunService), clientGitHash)
+	end
+
 	return string.format("%s (%.6s)", v, clientGitHash)
 end
 

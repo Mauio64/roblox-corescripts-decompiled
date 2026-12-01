@@ -1,5 +1,6 @@
 local ChromeShared = script:FindFirstAncestor("ChromeShared")
 
+local CoreGui = game:GetService("CoreGui")
 local CorePackages = game:GetService("CorePackages")
 local GuiService = game:GetService("GuiService")
 local UserGameSettings = UserSettings():GetService("UserGameSettings")
@@ -7,6 +8,7 @@ local UserGameSettings = UserSettings():GetService("UserGameSettings")
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagEnableConsoleExpControls = SharedFlags.FFlagEnableConsoleExpControls
 local FFlagEnableMenuTrailingBadge = SharedFlags.FFlagEnableMenuTrailingBadge
+local FFlagAllowGrayUnsupportedFeatures = SharedFlags.FFlagAllowGrayUnsupportedFeatures
 local defineFastFlag = game:DefineFastFlag("AvatarSwitcherHamburgerExposure", false)
 local defineFastString = game:DefineFastString("AvatarSwitcherIXPLayer", "UIEcosystem.User.Migration")
 
@@ -94,23 +96,38 @@ local RoundedSlot = Foundation.Enums.CursorType.RoundedSlot
 local vector2 = Vector2.new(0, 0)
 
 local _ = { Closed = 0, Open = 1 }
+
+local v = {}
+
+local function isOverDisabledRow(vector2_2: Vector2): boolean
+	for _, v2 in CoreGui:GetGuiObjectsAtPosition(vector2_2.X, vector2_2.Y) do
+		for ancestor in v do
+			if v2 == ancestor or v2:IsDescendantOf(ancestor) then
+				return true
+			end
+		end
+	end
+
+	return false
+end
+
 local items = {}
-local v = nil
+local v2 = nil
 
 function MenuRow(props)
 	local theme = useStyle().Theme
-	local v2 = { Color = Color3.new(0, 0, 0), Transparency = 1 }
+	local v3 = { Color = Color3.new(0, 0, 0), Transparency = 1 }
 	local ICON_SIZE, SUB_MENU_ROW_HEIGHT, SUBMENU_PADDING_LEFT, SUBMENU_PADDING_RIGHT, SUBMENU_ROW_LABEL_FONT, SUBMENU_ROW_PADDING, SUBMENU_ROW_CORNER_RADIUS
 
 	if FFlagTokenizeUnibarConstantsWithStyleProvider then
-		local v3 = UnibarStyle.use()
-		ICON_SIZE = v3.ICON_SIZE
-		SUB_MENU_ROW_HEIGHT = v3.SUB_MENU_ROW_HEIGHT
-		SUBMENU_PADDING_LEFT = v3.SUBMENU_PADDING_LEFT
-		SUBMENU_PADDING_RIGHT = v3.SUBMENU_PADDING_RIGHT
-		SUBMENU_ROW_LABEL_FONT = v3.SUBMENU_ROW_LABEL_FONT
-		SUBMENU_ROW_PADDING = v3.SUBMENU_ROW_PADDING
-		SUBMENU_ROW_CORNER_RADIUS = v3.SUBMENU_ROW_CORNER_RADIUS
+		local v4 = UnibarStyle.use()
+		ICON_SIZE = v4.ICON_SIZE
+		SUB_MENU_ROW_HEIGHT = v4.SUB_MENU_ROW_HEIGHT
+		SUBMENU_PADDING_LEFT = v4.SUBMENU_PADDING_LEFT
+		SUBMENU_PADDING_RIGHT = v4.SUBMENU_PADDING_RIGHT
+		SUBMENU_ROW_LABEL_FONT = v4.SUBMENU_ROW_LABEL_FONT
+		SUBMENU_ROW_PADDING = v4.SUBMENU_ROW_PADDING
+		SUBMENU_ROW_CORNER_RADIUS = v4.SUBMENU_ROW_CORNER_RADIUS
 	else
 		ICON_SIZE = Constants.ICON_SIZE
 		SUB_MENU_ROW_HEIGHT = Constants.SUB_MENU_ROW_HEIGHT
@@ -121,22 +138,22 @@ function MenuRow(props)
 		SUBMENU_ROW_CORNER_RADIUS = Constants.SUBMENU_ROW_CORNER_RADIUS
 	end
 
-	local v3 = React.useContext(SubMenuContext)
-	local v4
+	local v4 = React.useContext(SubMenuContext)
+	local v5
 
 	if FFlagEnableConsoleExpControls then
-		v4 = React.useContext(MenuIconContext)
+		v5 = React.useContext(MenuIconContext)
 	end
 
-	local v5, v6 = React.useBinding(v2)
+	local v6, v7 = React.useBinding(v3)
 
 	local onStateChanged = React.useCallback(function(_, p)
 		if p == ControlState.Pressed then
-			v6(theme.BackgroundOnPress)
+			v7(theme.BackgroundOnPress)
 		elseif p == ControlState.Hover then
-			v6(theme.BackgroundOnHover)
+			v7(theme.BackgroundOnHover)
 		else
-			v6(v2)
+			v7(v3)
 		end
 	end)
 	local menuTrailingBadgeConfig
@@ -145,19 +162,63 @@ function MenuRow(props)
 		menuTrailingBadgeConfig = props.integration.menuTrailingBadgeConfig
 	end
 
-	local v7 = React.useCallback(function()
-		if not FFlagEnableConsoleExpControls then
+	local v8 = FFlagAllowGrayUnsupportedFeatures and props.integration.isDisabled == true
+	local ref
+
+	if FFlagAllowGrayUnsupportedFeatures then
+		ref = React.useRef(nil)
+	else
+		ref = nil
+	end
+
+	if FFlagAllowGrayUnsupportedFeatures then
+		React.useEffect(function()
+			local current
+
+			if ref then
+				current = ref.current
+			else
+				current = nil
+			end
+
+			if v8 and current then
+				v[current] = true
+				return function()
+					v[current] = nil
+				end
+			end
+
+			return nil
+		end, { v8 })
+	end
+
+	local v9
+
+	if FFlagAllowGrayUnsupportedFeatures then
+		v9 = { props.id, props.activated, props.integration, v8 }
+	else
+		v9 = { props.id }
+	end
+
+	local v10 = React.useCallback(function()
+		if FFlagAllowGrayUnsupportedFeatures and v8 then
+			if props.integration.disabledActivated then
+				props.integration.disabledActivated(props.integration)
+			end
+		else
+			if not FFlagEnableConsoleExpControls then
+				props.activated()
+
+				return
+			end
+
+			Service:disableFocusNav()
+			GuiService.SelectedCoreObject = nil
+			Service:setShortcutBar(nil)
+			Service:selectedItem():set(nil)
 			props.activated()
-
-			return
 		end
-
-		Service:disableFocusNav()
-		GuiService.SelectedCoreObject = nil
-		Service:setShortcutBar(nil)
-		Service:selectedItem():set(nil)
-		props.activated()
-	end, { props.id })
+	end, v9)
 
 	local createElement = React.createElement
 	local size
@@ -170,18 +231,27 @@ function MenuRow(props)
 
 	local colorStyle
 
-	if v3 then
+	if v4 then
 		colorStyle = {
 			Color = theme.TextEmphasis.Color,
-			Transparency = v3:map(function(p)
+			Transparency = v4:map(function(p: number)
+				if FFlagAllowGrayUnsupportedFeatures and v8 then
+					return 1 - p * 0.5
+				end
+
 				return 1 - p
 			end)
+		}
+	elseif FFlagAllowGrayUnsupportedFeatures and v8 then
+		colorStyle = {
+			Color = theme.TextEmphasis.Color,
+			Transparency = 1 - (1 - theme.TextEmphasis.Transparency) * 0.5
 		}
 	else
 		colorStyle = theme.TextEmphasis
 	end
 
-	local v8 = createElement(StyledTextLabel, {
+	local v11 = createElement(StyledTextLabel, {
 		size = size,
 		lineHeight = 1,
 		fontStyle = SUBMENU_ROW_LABEL_FONT,
@@ -194,19 +264,19 @@ function MenuRow(props)
 	})
 
 	if FFlagEnableMenuTrailingBadge then
-		v8 = React.createElement(
+		v11 = React.createElement(
 			"Frame",
 			{ Size = UDim2.fromScale(0, 1), BackgroundTransparency = 1, BorderSizePixel = 0 },
 			{
 				UIFlexItem = React.createElement("UIFlexItem", { FlexMode = Enum.UIFlexMode.Fill }),
-				StyledTextLabel = v8
+				StyledTextLabel = v11
 			}
 		)
 	end
 
 	local createElement2 = React.createElement
 	local fragment = React.Fragment
-	local v9 = {
+	local v12 = {
 		UIPadding = React.createElement("UIPadding", {
 			PaddingLeft = UDim.new(0, SUBMENU_PADDING_LEFT),
 			PaddingRight = UDim.new(0, SUBMENU_PADDING_RIGHT)
@@ -221,7 +291,7 @@ function MenuRow(props)
 			integration = props,
 			disableButtonBehaviors = true
 		}),
-		Label = v8,
+		Label = v11,
 		TrailingBadge = 0
 	}
 	local trailingBadge
@@ -233,36 +303,45 @@ function MenuRow(props)
 		})
 	end
 
-	v9.TrailingBadge = trailingBadge
-	local rowLabel = createElement2(fragment, nil, v9)
+	v12.TrailingBadge = trailingBadge
+	local v13 = createElement2(fragment, nil, v12)
 
-	local v10 = (not isInExperienceUIVREnabled or InExperienceUIVRIXP:isSpatialUIScalingFixEnabled()) and 1
+	local v14 = (not isInExperienceUIVREnabled or InExperienceUIVRIXP:isSpatialUIScalingFixEnabled()) and 1
 		or uiManager.getInstance():getAdditionalCameraScaleIfNeeded()
 
 	local createElement3 = React.createElement
-	local v11 = {
+	local v15 = {
 		["Size"] = nil,
-		Size = UDim2.new(1, 0, 0, SUB_MENU_ROW_HEIGHT * v10),
+		["Size"] = nil,
+		["Size"] = nil,
+		Size = UDim2.new(1, 0, 0, SUB_MENU_ROW_HEIGHT * v14),
 		BorderSizePixel = 0,
-		BackgroundTransparency = v5:map(function(p)
+		BackgroundTransparency = v6:map(function(p)
 			return p.Transparency
 		end),
-		BackgroundColor3 = v5:map(function(p)
+		BackgroundColor3 = v6:map(function(p)
 			return p.Color
 		end),
 		SelectionImageObject = useCursor(RoundedSlot),
-		[React.Event.Activated] = v7,
-		LayoutOrder = props.order,
-		onStateChanged = onStateChanged
+		[React.Event.Activated] = v10
 	}
+	local ref2
+
+	if FFlagAllowGrayUnsupportedFeatures then
+		ref2 = ref
+	end
+
+	v15.ref = ref2
+	v15.LayoutOrder = props.order
+	v15.onStateChanged = onStateChanged
 	local nextSelectionLeft
 
 	if FFlagEnableConsoleExpControls then
-		nextSelectionLeft = v4.menuIconRef
+		nextSelectionLeft = v5.menuIconRef
 	end
 
-	v11.NextSelectionLeft = nextSelectionLeft
-	local v12 = {
+	v15.NextSelectionLeft = nextSelectionLeft
+	local v16 = {
 		UICorner = React.createElement("UICorner", {
 			CornerRadius = UDim.new(0, SUBMENU_ROW_CORNER_RADIUS)
 		}),
@@ -270,7 +349,7 @@ function MenuRow(props)
 	}
 
 	if defineFastFlag2 then
-		rowLabel = React.createElement(
+		v13 = React.createElement(
 			"Frame",
 			{
 				Size = UDim2.new(1, 0, 1, 0),
@@ -278,12 +357,12 @@ function MenuRow(props)
 				BackgroundTransparency = 1,
 				LayoutOrder = props.order
 			},
-			{ rowLabel }
+			{ RowContent = v13 }
 		)
 	end
 
-	v12.RowLabel = rowLabel
-	return createElement3(Interactable, v11, v12)
+	v16.RowLabel = v13
+	return createElement3(Interactable, v15, v16)
 end
 
 function isLeft(p): boolean
@@ -291,22 +370,22 @@ function isLeft(p): boolean
 end
 
 function SubMenu(props)
-	local v2 = useStyle()
+	local v3 = useStyle()
 
-	local theme = v2.Theme
+	local theme = v3.Theme
 	local ref = React.useRef(nil)
-	local v3 = useObservableValue(ViewportUtil.screenSize)
-	local v4 = useTopbarInsetHeight()
+	local v4 = useObservableValue(ViewportUtil.screenSize)
+	local v5 = useTopbarInsetHeight()
 	local UNIBAR_LEFT_MARGIN, ICON_CELL_WIDTH, UNIBAR_END_PADDING, SUB_MENU_ROW_HEIGHT, SUBMENU_CORNER_RADIUS, SUBMENU_BOTTOM_PADDING
 
 	if FFlagTokenizeUnibarConstantsWithStyleProvider then
-		local v5 = UnibarStyle.use()
-		UNIBAR_LEFT_MARGIN = v5.UNIBAR_LEFT_MARGIN
-		ICON_CELL_WIDTH = v5.ICON_CELL_WIDTH
-		UNIBAR_END_PADDING = v5.UNIBAR_END_PADDING
-		SUB_MENU_ROW_HEIGHT = v5.SUB_MENU_ROW_HEIGHT
-		SUBMENU_CORNER_RADIUS = v5.SUBMENU_CORNER_RADIUS
-		SUBMENU_BOTTOM_PADDING = v5.SUBMENU_BOTTOM_PADDING
+		local v6 = UnibarStyle.use()
+		UNIBAR_LEFT_MARGIN = v6.UNIBAR_LEFT_MARGIN
+		ICON_CELL_WIDTH = v6.ICON_CELL_WIDTH
+		UNIBAR_END_PADDING = v6.UNIBAR_END_PADDING
+		SUB_MENU_ROW_HEIGHT = v6.SUB_MENU_ROW_HEIGHT
+		SUBMENU_CORNER_RADIUS = v6.SUBMENU_CORNER_RADIUS
+		SUBMENU_BOTTOM_PADDING = v6.SUBMENU_BOTTOM_PADDING
 	else
 		UNIBAR_LEFT_MARGIN = Constants.UNIBAR_LEFT_MARGIN
 		ICON_CELL_WIDTH = Constants.ICON_CELL_WIDTH
@@ -316,7 +395,7 @@ function SubMenu(props)
 		SUBMENU_BOTTOM_PADDING = Constants.SUBMENU_BOTTOM_PADDING
 	end
 
-	local v5 = SUB_MENU_ROW_HEIGHT * 0.5
+	local v6 = SUB_MENU_ROW_HEIGHT * 0.5
 	React.useEffect(function()
 		local function moveLeft() -- 2 equivalent calls inferred from this helper
 			if ref.current and ref.current:IsAncestorOf(GuiService.SelectedCoreObject) then
@@ -336,12 +415,12 @@ function SubMenu(props)
 			inputChangedConnection = UserInputService.InputChanged:Connect(function(_)
 				local gamepadState = UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1)
 
-				for _, v6 in gamepadState do
-					if v6.KeyCode ~= Enum.KeyCode.Thumbstick1 then
+				for _, v7 in gamepadState do
+					if v7.KeyCode ~= Enum.KeyCode.Thumbstick1 then
 						continue
 					end
 
-					local x = gamepadUtils.normalizeStickByDeadzone(Vector2.new(v6.Position.X, v6.Position.Y)).X
+					local x = gamepadUtils.normalizeStickByDeadzone(Vector2.new(v7.Position.X, v7.Position.Y)).X
 
 					if x < -0.5 then
 						moveLeft() -- inferred equivalent call
@@ -379,26 +458,26 @@ function SubMenu(props)
 		end, {})
 	end
 
-	local v6 = v4 + ICON_CELL_WIDTH
-	local v7 = not (props and props.items) and 0 or SUB_MENU_ROW_HEIGHT * #props.items
-	local v8 = v7 * ((not isInExperienceUIVREnabled or InExperienceUIVRIXP:isSpatialUIScalingFixEnabled()) and 1 or uiManager.getInstance():getAdditionalCameraScaleIfNeeded())
-	local v9 = if props.panelSize then props.panelSize.Y else v8
-	local v10 = isInExperienceUIVREnabled and isSpatial()
-	local v11
+	local v7 = v5 + ICON_CELL_WIDTH
+	local v8 = not (props and props.items) and 0 or SUB_MENU_ROW_HEIGHT * #props.items
+	local v9 = v8 * ((not isInExperienceUIVREnabled or InExperienceUIVRIXP:isSpatialUIScalingFixEnabled()) and 1 or uiManager.getInstance():getAdditionalCameraScaleIfNeeded())
+	local v10 = if props.panelSize then props.panelSize.Y else v9
+	local v11 = isInExperienceUIVREnabled and isSpatial()
+	local v12
 
-	if v10 then
-		v11 = math.min(v8, v9)
+	if v11 then
+		v12 = math.min(v9, v10)
 	else
-		v11 = math.min(v3.Y - v6, v7)
+		v12 = math.min(v4.Y - v7, v8)
 	end
 
-	if not v10 and v3.Y - v6 < v7 then
-		local v12 = math.floor((v3.Y - v6) / SUB_MENU_ROW_HEIGHT)
+	if not v11 and v4.Y - v7 < v8 then
+		local v13 = math.floor((v4.Y - v7) / SUB_MENU_ROW_HEIGHT)
 
-		if SUB_MENU_ROW_HEIGHT * v12 + v5 <= v3.Y - v6 then
-			v11 = SUB_MENU_ROW_HEIGHT * v12 + v5
+		if SUB_MENU_ROW_HEIGHT * v13 + v6 <= v4.Y - v7 then
+			v12 = SUB_MENU_ROW_HEIGHT * v13 + v6
 		else
-			v11 = SUB_MENU_ROW_HEIGHT * v12 - v5
+			v12 = SUB_MENU_ROW_HEIGHT * v13 - v6
 		end
 	end
 
@@ -417,10 +496,10 @@ function SubMenu(props)
 	local minSize
 
 	if UserGameSettings.ReducedMotion or not props.menuTransition then
-		minSize = Vector2.new(0, v11)
+		minSize = Vector2.new(0, v12)
 	else
 		minSize = props.menuTransition:map(function(p)
-			return Vector2.new(0, v11 * p)
+			return Vector2.new(0, v12 * p)
 		end)
 	end
 
@@ -436,14 +515,14 @@ function SubMenu(props)
 		children[item.id] = React.createElement(MenuRow, item)
 	end
 
-	local v12 = useMappedObservableValue(Service:orderAlignment(), isLeft)
+	local v13 = useMappedObservableValue(Service:orderAlignment(), isLeft)
 
-	local v13 = v2.Theme.BackgroundUIContrast.Transparency * v2.Settings.PreferredTransparency
+	local v14 = v3.Theme.BackgroundUIContrast.Transparency * v3.Settings.PreferredTransparency
 	local anchorPoint
 
-	if v10 then
+	if v11 then
 		anchorPoint = Vector2.new(0, 1)
-	elseif v12 then
+	elseif v13 then
 		anchorPoint = Vector2.zero
 	else
 		anchorPoint = Vector2.new(1, 0)
@@ -452,29 +531,29 @@ function SubMenu(props)
 	local createElement2 = React.createElement
 	local udim
 
-	if v10 then
-		local v14
+	if v11 then
+		local v15
 
-		if v10 then
-			v14 = math.min(v8, v9)
+		if v11 then
+			v15 = math.min(v9, v10)
 		else
-			v14 = v8
+			v15 = v9
 		end
 
-		udim = UDim2.new(1, 0, 0, v14)
+		udim = UDim2.new(1, 0, 0, v15)
 	else
 		udim = UDim2.new(0, ICON_CELL_WIDTH * 4 + UNIBAR_LEFT_MARGIN + UNIBAR_END_PADDING * 2, 0, 0)
 	end
 
 	local position
 
-	if v10 then
+	if v11 then
 		position = UDim2.new(0, 0, 1, 0)
 	else
-		position = UDim2.new(0, -v4 - 2 + UNIBAR_LEFT_MARGIN, 0, 0)
+		position = UDim2.new(0, -v5 - 2 + UNIBAR_LEFT_MARGIN, 0, 0)
 	end
 
-	local v14 = {
+	local v15 = {
 		Size = udim,
 		AnchorPoint = anchorPoint,
 		Position = position,
@@ -489,30 +568,30 @@ function SubMenu(props)
 
 	if props.menuTransition then
 		backgroundTransparency = props.menuTransition:map(function(p)
-			return v13 + (1 - v13) * (1 - p)
+			return v14 + (1 - v14) * (1 - p)
 		end)
 	else
-		backgroundTransparency = v13
+		backgroundTransparency = v14
 	end
 
-	v14.BackgroundTransparency = backgroundTransparency
+	v15.BackgroundTransparency = backgroundTransparency
 	local automaticSize
 
-	if not v10 then
+	if not v11 then
 		automaticSize = Enum.AutomaticSize.Y
 	end
 
-	v14.AutomaticSize = automaticSize
-	v14.ref = ref
-	v14.SelectionGroup = FFlagEnableConsoleExpControls and true or nil
+	v15.AutomaticSize = automaticSize
+	v15.ref = ref
+	v15.SelectionGroup = FFlagEnableConsoleExpControls and true or nil
 	local selectionBehaviorDown
 
 	if FFlagEnableConsoleExpControls then
 		selectionBehaviorDown = Enum.SelectionBehavior.Stop
 	end
 
-	v14.SelectionBehaviorDown = selectionBehaviorDown
-	local v15 = {
+	v15.SelectionBehaviorDown = selectionBehaviorDown
+	local v16 = {
 		UICorner = React.createElement("UICorner", {
 			CornerRadius = UDim.new(0, SUBMENU_CORNER_RADIUS)
 		}),
@@ -520,22 +599,22 @@ function SubMenu(props)
 	}
 
 	local createElement3 = React.createElement
-	local v16 = {
+	local v17 = {
 		size = UDim2.new(1, 0, 1, 0),
 		canvasSizeY = 0,
 		selectable = false,
 		scrollBarType = 0
 	}
 
-	if v10 then
-		v7 = v8
+	if v11 then
+		v8 = v9
 	end
 
-	v16.canvasSizeY = UDim.new(0, v7)
+	v17.canvasSizeY = UDim.new(0, v8)
 
-	v16.scrollBarType = ScrollBarType.Compact
-	v15.ScrollingFrame = createElement3(VerticalScrollView, v16, children)
-	return createElement2("Frame", v14, v15)
+	v17.scrollBarType = ScrollBarType.Compact
+	v16.ScrollingFrame = createElement3(VerticalScrollView, v17, children)
+	return createElement2("Frame", v15, v16)
 end
 
 return function(p)
@@ -544,38 +623,41 @@ return function(p)
 	local ref = React.useRef(nil)
 	local ref2 = React.useRef(nil)
 	local ref3 = React.useRef(nil)
-	local v2 = useObservableValue(Service:currentSubMenu())
+	local v3 = useObservableValue(Service:currentSubMenu())
 
 	local _, setState = React.useState(0)
 
-	local v3 = useChromeMenuItems()
+	local v4 = useChromeMenuItems()
 	local items2 = {}
 
-	local menuTransition, v4 = ReactOtter.useAnimatedBinding(0, function(p2)
+	local menuTransition, v5 = ReactOtter.useAnimatedBinding(0, function(p2)
 		setState(p2)
 	end)
 
 	React.useEffect(function()
 		items = items2
-		v = v2
+		v2 = v3
 
-		if v2 then
+		if v3 then
 			setState(0)
-			v4(ReactOtter.spring(1, Constants.MENU_ANIMATION_SPRING))
+			v5(ReactOtter.spring(1, Constants.MENU_ANIMATION_SPRING))
 
 			ref3.current = UserInputService.TouchStarted:Connect(function(p2)
 				vector2 = Vector2.new(p2.Position.X, p2.Position.Y)
 			end)
 
 			ref2.current = UserInputService.TouchTap:Connect(function(list)
-				if list[1] - vector2 ~= Vector2.zero then
+				if
+					list[1] - vector2 ~= Vector2.zero
+					or FFlagAllowGrayUnsupportedFeatures and isOverDisabledRow(list[1])
+				then
 					return
 				end
 
-				local v5 = Service:currentSubMenu():get()
+				local v6 = Service:currentSubMenu():get()
 
-				if v5 then
-					Service:toggleSubMenu(v5)
+				if v6 then
+					Service:toggleSubMenu(v6)
 				end
 			end)
 
@@ -584,17 +666,25 @@ return function(p)
 					return
 				end
 
-				local v5 = input.UserInputType == Enum.UserInputType.MouseButton1
+				local v6 = input.UserInputType == Enum.UserInputType.MouseButton1
 
-				local v6 = Service:currentSubMenu():get()
+				if
+					FFlagAllowGrayUnsupportedFeatures
+					and v6
+					and isOverDisabledRow(Vector2.new(input.Position.X, input.Position.Y))
+				then
+					return
+				end
 
-				if v6 and v5 then
-					Service:toggleSubMenu(v6)
+				local v7 = Service:currentSubMenu():get()
+
+				if v7 and v6 then
+					Service:toggleSubMenu(v7)
 				end
 			end)
 		else
 			setState(1)
-			v4(ReactOtter.spring(0, Constants.MENU_ANIMATION_SPRING))
+			v5(ReactOtter.spring(0, Constants.MENU_ANIMATION_SPRING))
 		end
 
 		return function()
@@ -613,25 +703,25 @@ return function(p)
 				ref3.current = nil
 			end
 		end
-	end, { v2 })
+	end, { v3 })
 
-	if v2 and v3 then
-		for _, v5 in v3 do
-			if v2 == v5.id then
-				items2 = v5.children
+	if v3 and v4 then
+		for _, v6 in v4 do
+			if v3 == v6.id then
+				items2 = v6.children
 				break
 			end
 		end
 	end
 
 	if #items2 > 0 then
-		children[v2] = React.createElement(SubMenu, {
+		children[v3] = React.createElement(SubMenu, {
 			items = items2,
 			menuTransition = menuTransition,
 			panelSize = p.panelSize
 		})
 	elseif #items > 0 then
-		children[v] = React.createElement(SubMenu, {
+		children[v2] = React.createElement(SubMenu, {
 			items = items,
 			menuTransition = menuTransition,
 			panelSize = p.panelSize

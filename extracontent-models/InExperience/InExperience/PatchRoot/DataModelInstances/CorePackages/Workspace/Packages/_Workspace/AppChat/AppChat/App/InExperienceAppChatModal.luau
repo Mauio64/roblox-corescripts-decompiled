@@ -11,6 +11,7 @@ local ColorMode = Foundation.Enums.ColorMode
 
 local SharedFlags = require(parent.SharedFlags)
 local fFlagSettingsHubIndependentBackgroundVisibility = SharedFlags.getFFlagSettingsHubIndependentBackgroundVisibility()
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local getFFlagAppChatInExperienceTabBarAdjustment = require(AppChat.Flags.getFFlagAppChatInExperienceTabBarAdjustment)
 local EnumScreens = require(AppChat.EnumScreens)
 
@@ -53,6 +54,7 @@ function InExperienceAppChatModal._new()
 		requestedRoute = nil,
 		requestedRouteSignal = Instance.new("BindableEvent"),
 		_reserveChatSessionOnClose = false,
+		_areaBesideSideSheetCleanup = nil,
 		topMargin = 12
 	}
 
@@ -164,7 +166,46 @@ function InExperienceAppChatModal:setVisible(visible: boolean, p: string?)
 		uiCorner.Parent = imageButton
 
 		self.frame = imageButton
+
+		if FFlagKeepSideSheetOpenBesideMenu then
+			self._standAloneLayout = {
+				screenGui = inExperienceAppChatModal,
+				frame = imageButton,
+				displayOrder = inExperienceAppChatModal.DisplayOrder,
+				backgroundTransparency = imageButton.BackgroundTransparency,
+				uiPadding = uiPadding,
+				uiListLayout = uiListLayout,
+				uiSizeConstraint = uiSizeConstraint
+			}
+
+			self:_watchAreaBesideSideSheet()
+		end
 	else
+		if FFlagKeepSideSheetOpenBesideMenu then
+			self:_stopWatchingAreaBesideSideSheet()
+
+			local releaseWindowBesideSideSheet = require(parent.InExperienceSideSheetStore.releaseWindowBesideSideSheet)
+
+			local Constants = require(parent.InExperienceSideSheetStore.Constants)
+			local connectDropdown = Constants.IntegrationIds.ConnectDropdown
+
+			local AnalyticsConstants = require(parent.InExperienceSideSheetStore.AnalyticsConstants)
+			releaseWindowBesideSideSheet(connectDropdown, AnalyticsConstants.Source.FriendsChatClosed)
+		end
+
+		if FFlagKeepSideSheetOpenBesideMenu then
+			local standAloneLayout = self._standAloneLayout
+
+			if standAloneLayout then
+				standAloneLayout.uiPadding:Destroy()
+				standAloneLayout.uiListLayout:Destroy()
+				standAloneLayout.uiSizeConstraint:Destroy()
+			end
+
+			self._standAloneLayout = nil
+			self.areaBesideSideSheet = nil
+		end
+
 		if self.frame and self.frame.Parent then
 			self.frame.Parent:Destroy()
 			self.frame = nil
@@ -181,6 +222,73 @@ function InExperienceAppChatModal:setVisible(visible: boolean, p: string?)
 
 	if self.settingsHub and fFlagSettingsHubIndependentBackgroundVisibility then
 		self.settingsHub:SetBackgroundVisibility(visible, false)
+	end
+end
+
+function InExperienceAppChatModal:_watchAreaBesideSideSheet()
+	self:_stopWatchingAreaBesideSideSheet()
+	local Signals = require(parent.Signals)
+
+	local getClaimedWindowAreaBesideSideSheet = require(parent.InExperienceSideSheetStore.getClaimedWindowAreaBesideSideSheet)
+	local Constants = require(parent.InExperienceSideSheetStore.Constants)
+	local connectDropdown = Constants.IntegrationIds.ConnectDropdown
+	self._areaBesideSideSheetCleanup = Signals.createEffect(function(p)
+		self:setAreaBesideSideSheet(getClaimedWindowAreaBesideSideSheet(connectDropdown, p))
+	end)
+end
+
+function InExperienceAppChatModal:_stopWatchingAreaBesideSideSheet()
+	local areaBesideSideSheetCleanup = self._areaBesideSideSheetCleanup
+	self._areaBesideSideSheetCleanup = nil
+
+	if areaBesideSideSheetCleanup then
+		areaBesideSideSheetCleanup()
+	end
+end
+
+function InExperienceAppChatModal:setAreaBesideSideSheet(areaBesideSideSheet)
+	local standAloneLayout = self._standAloneLayout
+
+	if standAloneLayout == nil or standAloneLayout.frame.Parent == nil then
+		return
+	end
+
+	local screenGui = standAloneLayout.screenGui
+	local frame = standAloneLayout.frame
+
+	if areaBesideSideSheet == nil then
+		if self.areaBesideSideSheet == nil then
+			return
+		end
+
+		self.areaBesideSideSheet = nil
+		screenGui.DisplayOrder = standAloneLayout.displayOrder
+		screenGui.IgnoreGuiInset = false
+		standAloneLayout.uiPadding.Parent = screenGui
+		standAloneLayout.uiListLayout.Parent = screenGui
+		standAloneLayout.uiSizeConstraint.Parent = frame
+		frame.Modal = true
+		frame.Active = true
+		frame.BackgroundTransparency = standAloneLayout.backgroundTransparency
+		frame.AnchorPoint = Vector2.zero
+		frame.Position = UDim2.new()
+		frame.Size = UDim2.fromScale(1, 1)
+	else
+		self.areaBesideSideSheet = areaBesideSideSheet
+		local Constants = require(parent.InExperienceSideSheetStore.Constants)
+		screenGui.DisplayOrder = Constants.FriendsChatFrameDisplayOrder
+		screenGui.IgnoreGuiInset = true
+		standAloneLayout.uiPadding.Parent = nil
+		standAloneLayout.uiListLayout.Parent = nil
+		standAloneLayout.uiSizeConstraint.Parent = nil
+
+		frame.Modal = false
+		frame.Active = false
+
+		frame.BackgroundTransparency = 0
+		frame.AnchorPoint = Vector2.zero
+		frame.Position = UDim2.fromOffset(areaBesideSideSheet.position.X, areaBesideSideSheet.position.Y)
+		frame.Size = UDim2.fromOffset(areaBesideSideSheet.size.X, areaBesideSideSheet.size.Y)
 	end
 end
 

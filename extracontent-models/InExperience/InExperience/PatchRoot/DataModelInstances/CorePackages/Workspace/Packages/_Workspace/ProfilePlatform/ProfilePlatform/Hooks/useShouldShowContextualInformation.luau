@@ -4,6 +4,7 @@ local Enums = require(ProfilePlatform.Common.Enums)
 local useProfileJsonComponent = require(ProfilePlatform.Hooks.useProfileJsonComponent)
 
 local FFlagProfilePlatformAddCurrentlyPlaying = require(ProfilePlatform.Flags.FFlagProfilePlatformAddCurrentlyPlaying)
+local FFlagRemoveMutualFriendsContextualInfo = require(ProfilePlatform.Flags.FFlagRemoveMutualFriendsContextualInfo)
 
 return function(p: string?): boolean
 	local contextualInformation = (useProfileJsonComponent(Enums.Components.UserProfileHeader) or {}).contextualInformation
@@ -21,5 +22,5 @@ return function(p: string?): boolean
 		return false
 	end
 
-	return true
+	return not FFlagRemoveMutualFriendsContextualInfo or context ~= Enums.ContextualTypes.MutualFriends
 end

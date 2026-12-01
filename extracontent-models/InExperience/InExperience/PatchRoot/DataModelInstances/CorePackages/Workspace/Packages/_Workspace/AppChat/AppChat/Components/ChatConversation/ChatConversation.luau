@@ -19,6 +19,7 @@ local RoactNavigation = require(parent.RoactNavigation)
 local MessageList = require(script.Parent.MessageList)
 local SignalsMigrationConfig = require(AppChat.Flags.SignalsMigrationConfig)
 local ReplyComposeBarContainer = require(script.Parent.ReplyComposeBarContainer)
+local MessageReactionsSheet = require(script.Parent.MessageReactions.MessageReactionsSheet)
 local FFlagAppChatNewChatInputBar = require(AppChat.Flags.FFlagAppChatNewChatInputBar)
 local v
 
@@ -51,6 +52,7 @@ local SmartSuggestionsChipRowContainer = require(script.Parent.SmartSuggestions.
 local FFlagAppChatSmartSuggestions = require(AppChat.Flags.FFlagAppChatSmartSuggestions)
 
 local GetEmojiSetsStore = require(AppChat.Stores.GetEmojiSetsStore)
+local GetMessageReactionsSheetStore = require(AppChat.Stores.GetMessageReactionsSheetStore)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagAppChatEnableReactions = SharedFlags.FFlagAppChatEnableReactions
 
@@ -518,6 +520,10 @@ end
 function extended.willUpdate(p, p2, _)
 	if p2.chatIsVisible ~= p.props.chatIsVisible and not p2.chatIsVisible then
 		p.closeKeyboard()
+
+		if FFlagAppChatEnableReactions then
+			GetMessageReactionsSheetStore(false).closeSheet()
+		end
 	end
 end
 
@@ -583,6 +589,7 @@ function extended.didUpdate(object, data, p)
 
 		if FFlagAppChatEnableReactions then
 			GetEmojiSetsStore(false).getAndFetchEmojiSets()
+			GetMessageReactionsSheetStore(false).closeSheet()
 		end
 	end
 
@@ -610,6 +617,11 @@ end
 function extended:willUnmount()
 	self.fireAnalyticsEventOnUnmount()
 	self.closeReplying()
+
+	if FFlagAppChatEnableReactions then
+		GetMessageReactionsSheetStore(false).closeSheet()
+	end
+
 	self.keyboardConnections = {}
 	self.isMounted = false
 	self.focusNavigationService:teardown()
@@ -760,12 +772,20 @@ function extended.render(props)
 						onKeyboardOffsetChanged = props.onKeyboardOffsetChanged,
 						parentViewRef = props.conversationViewRef
 					}),
+					MessageReactionsSheet = 0,
 					Layout = 0,
 					ConversationTopModal = 0,
 					MessageListFrame = 0,
 					ReplyAndInputContainer = 0,
 					BottomModal = 0
 				}
+				local messageReactionsSheet
+
+				if FFlagAppChatEnableReactions then
+					messageReactionsSheet = Roact.createElement(MessageReactionsSheet)
+				end
+
+				children.MessageReactionsSheet = messageReactionsSheet
 
 				local createElement2 = Roact.createElement
 				local horizontalAlignment

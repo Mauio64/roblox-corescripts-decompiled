@@ -1,4 +1,5 @@
 local module = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Enums")
+local module2 = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Experiments")
 
 return {
 	Components = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Components"),
@@ -15,7 +16,7 @@ return {
 	RoduxKey = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Common/Constants").RODUX_KEY,
 	Hooks = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Hooks"),
 	EventReceivers = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/EventReceivers"),
-	Experiments = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Experiments"),
+	Experiments = module2,
 	Stores = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Stores"),
 	DesignTokenMappers = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/DesignTokenMappers"),
 	Flags = { FFlagEnableCrossDeviceApproverDialog = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Flags/FFlagEnableCrossDeviceApproverDialog") }

@@ -17,6 +17,8 @@ local function buildTTIStatArgs(data, p2)
 		}),
 		samplingRateOverride = data.samplingRateOverride,
 		milestones = data.milestones,
+		playSessionId = data.playSessionId,
+		universeId = data.universeId,
 		totalMemoryMB = 0,
 		luaHeapMB = 0
 	}

@@ -10,7 +10,6 @@ local v = Loggers.Logger:new("Moments.Gating")
 
 local FFlagEnableArgus = SharedFlags.FFlagEnableArgus
 local FFlagArgoEnableMoments = SharedFlags.FFlagArgoEnableMoments
-local FFlagMomentsCreationFeatureGate = SharedFlags.FFlagMomentsCreationFeatureGate
 local defineFastFlag = game:DefineFastFlag("DebugMomentsGating", false)
 local FFlagFlyoutRemoveMomentsForArgoEnabled = SharedFlags.FFlagFlyoutRemoveMomentsForArgoEnabled
 
@@ -29,14 +28,8 @@ local function useMomentsGating()
 	local momentsCapabilities = GetMomentsCapabilities(false)
 	local isAmpPolicyEnabled = useSignalState(momentsCapabilities.getHasMomentsAccess)
 	local v2 = useSignalState(momentsCapabilities.getIsInfluencerContentEnabled)
-	local v3
 
-	if FFlagMomentsCreationFeatureGate then
-		v3 = useSignalState(momentsCapabilities.getCanCreateMoments)
-	else
-		v3 = nil
-	end
-
+	local v3 = useSignalState(momentsCapabilities.getCanCreateMoments)
 	local isSupportedOnPlatform
 
 	if FFlagFlyoutRemoveMomentsForArgoEnabled then
@@ -47,8 +40,7 @@ local function useMomentsGating()
 
 	local v4 = isMasterEnabled and isAmpPolicyEnabled
 
-	local useMemo = React.useMemo
-	local function fn()
+	local v5 = React.useMemo(function()
 		return {
 			isMasterEnabled = isMasterEnabled,
 			isAmpPolicyEnabled = isAmpPolicyEnabled,
@@ -56,21 +48,18 @@ local function useMomentsGating()
 			isSupportedOnPlatform = isSupportedOnPlatform,
 			isFlyoutEntryEnabled = v4,
 			isTabEnabled = FFlagArgoEnableMoments and v4,
-			isCreationEnabled = v4 and (not FFlagMomentsCreationFeatureGate or v3),
+			isCreationEnabled = v4 and v3,
 			platformIntegrationEnabled = v4,
 			influencerUploadsEnabled = v4 and v2
 		}
-	end
-
-	local v5 = if FFlagMomentsCreationFeatureGate then v3 else false
-	local v6 = useMemo(fn, {
+	end, {
 		isMasterEnabled,
 		isAmpPolicyEnabled,
 		v4,
 		isSupportedOnPlatform,
 		isAmpPolicyEnabled,
 		v2,
-		v5
+		v3
 	})
 
 	React.useEffect(function()
@@ -80,20 +69,20 @@ local function useMomentsGating()
 
 		v:debug(
 			"Moments.Gating master={} ampPolicy={} moments={} supportedOnPlatform={} platformIntegration={} influencerUploads={} creation={} flyout={} tab={} forceAll={}",
-			tostring(v6.isMasterEnabled),
-			tostring(v6.isAmpPolicyEnabled),
-			tostring(v6.isMomentsEnabled),
-			tostring(v6.isSupportedOnPlatform),
-			tostring(v6.platformIntegrationEnabled),
-			tostring(v6.influencerUploadsEnabled),
-			tostring(v6.isCreationEnabled),
-			tostring(v6.isFlyoutEntryEnabled),
-			tostring(v6.isTabEnabled),
+			tostring(v5.isMasterEnabled),
+			tostring(v5.isAmpPolicyEnabled),
+			tostring(v5.isMomentsEnabled),
+			tostring(v5.isSupportedOnPlatform),
+			tostring(v5.platformIntegrationEnabled),
+			tostring(v5.influencerUploadsEnabled),
+			tostring(v5.isCreationEnabled),
+			tostring(v5.isFlyoutEntryEnabled),
+			tostring(v5.isTabEnabled),
 			(tostring(FFlagArgoEnableMoments))
 		)
-	end, { defineFastFlag, v6 })
+	end, { defineFastFlag, v5 })
 
-	return v6
+	return v5
 end
 
 return useMomentsGating

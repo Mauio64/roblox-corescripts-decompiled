@@ -17,6 +17,8 @@ local useRefreshCreatorCreditOnUnhide = require(BuildExperience.Components.Creat
 local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 local FFlagBuildExperienceFreeLimitCard = require(BuildExperience.Flags.FFlagBuildExperienceFreeLimitCard)
 local FFlagBuildExperienceModelPicker = require(BuildExperience.Flags.FFlagBuildExperienceModelPicker)
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceAdsAndRobuxTelemetry)
+local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 local GetBuildCreatorCreditRefreshStore = require(BuildExperience.Stores.GetBuildCreatorCreditRefreshStore)
 local LocalUserIdStore = require(parent.LocalUserIdStore)
 local localUserIdStore = LocalUserIdStore.LocalUserIdStore
@@ -316,7 +318,7 @@ local function useCreatorCreditChatUpsellViewModel(data)
 		useRefreshCreatorCreditOnUnhide(v9)
 	end
 
-	local onBuyMoreRobuxCardPrimaryAction = React.useCallback(function()
+	local v12 = React.useCallback(function()
 		setState(true)
 
 		if data.onOpenCreatorCreditPage then
@@ -327,38 +329,64 @@ local function useCreatorCreditChatUpsellViewModel(data)
 		setState(true)
 	end, {})
 
-	local v12 = state2 or getQuotaBlockReason(v4)
+	local v13 = state2 or getQuotaBlockReason(v4)
+	local namedTier = data.namedTier
+	local onBuyMoreRobuxCardPrimaryAction
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		onBuyMoreRobuxCardPrimaryAction = React.useCallback(function()
+			local v14 = {
+				context = "chat_card",
+				isInExperience = game.GameId == 0 and "false" or "true",
+				reason = v13 == nil and "unknown" or v13,
+				tier = namedTier == nil and "default" or namedTier
+			}
+
+			if v5 ~= nil then
+				v14.requiredRobux = tostring(v5)
+			end
+
+			sendBuildExperienceEvent("BUY_ROBUX_CLICK", {}, v14)
+			v11()
+		end, { v13, namedTier, v5, v11 })
+	end
 
 	local buyMoreRobuxCardTitle = v7.buyMoreTitle
 	local buyMoreRobuxCardDescription = v7.buyMoreDescription
 	local buyMoreRobuxCardPrimaryActionText = v7.buyRobux
 	local buyMoreRobuxCardSecondaryActionText = v7.viewUsage
 
-	if v12 == "FreeTrialExhausted" then
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		if onBuyMoreRobuxCardPrimaryAction == nil then
+			onBuyMoreRobuxCardPrimaryAction = v11
+		end
+	else
+		onBuyMoreRobuxCardPrimaryAction = v11
+	end
+
+	if v13 == "FreeTrialExhausted" then
 		buyMoreRobuxCardTitle = v7.freeTrialTitle
 		buyMoreRobuxCardDescription = v7.freeTrialDescription
 		buyMoreRobuxCardPrimaryActionText = v7.freeTrialAction
 		buyMoreRobuxCardSecondaryActionText = v7.notNow
-	elseif v12 == "DailyLimitReached" then
+		onBuyMoreRobuxCardPrimaryAction = v12
+	elseif v13 == "DailyLimitReached" then
 		buyMoreRobuxCardTitle = v7.dailyLimitTitle
 		buyMoreRobuxCardDescription = v7.dailyLimitDescription
 		buyMoreRobuxCardPrimaryActionText = v7.adjustLimit
 		buyMoreRobuxCardSecondaryActionText = v7.notNow
+		onBuyMoreRobuxCardPrimaryAction = v12
+	elseif v13 == "InsufficientRobuxBalance" and v5 ~= nil then
+		buyMoreRobuxCardTitle = v7.insufficientTitle
+		buyMoreRobuxCardDescription = v7.insufficientDescription
+		buyMoreRobuxCardPrimaryActionText = v7.modelBuyRobux
+		buyMoreRobuxCardSecondaryActionText = v7.notNow
 	else
-		if v12 == "InsufficientRobuxBalance" and v5 ~= nil then
-			buyMoreRobuxCardTitle = v7.insufficientTitle
-			buyMoreRobuxCardDescription = v7.insufficientDescription
-			buyMoreRobuxCardPrimaryActionText = v7.modelBuyRobux
-			buyMoreRobuxCardSecondaryActionText = v7.notNow
-		else
-			onBuyMoreRobuxCardSecondaryAction = onBuyMoreRobuxCardPrimaryAction
-		end
-
-		onBuyMoreRobuxCardPrimaryAction = v11
+		onBuyMoreRobuxCardSecondaryAction = v12
 	end
 
 	return {
-		showBuyMoreRobuxCard = v12 ~= nil and not state and data.onOpenCreatorCreditPage ~= nil,
+		showBuyMoreRobuxCard = v13 ~= nil and not state and data.onOpenCreatorCreditPage ~= nil,
 		buyMoreRobuxCardTitle = buyMoreRobuxCardTitle,
 		buyMoreRobuxCardDescription = buyMoreRobuxCardDescription,
 		buyMoreRobuxCardPrimaryActionText = buyMoreRobuxCardPrimaryActionText,

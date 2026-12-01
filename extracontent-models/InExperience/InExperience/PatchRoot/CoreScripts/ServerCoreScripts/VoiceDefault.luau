@@ -1,4 +1,4 @@
-game:GetService("Players")
+local Players = game:GetService("Players")
 local RobloxReplicatedStorage = game:GetService("RobloxReplicatedStorage")
 local VoiceChatService = game:GetService("VoiceChatService")
 local SoundService = game:GetService("SoundService")
@@ -17,6 +17,9 @@ local engineFeature = game:GetEngineFeature("AudioInstanceAddedApiEnabled")
 
 local SharedFlags3 = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagExpChatDictation = SharedFlags3.FFlagExpChatDictation
+local SharedFlags4 = require(CorePackages.Workspace.Packages.SharedFlags)
+local engineFeature2 = SharedFlags4.FFlagFaeEnablesVoiceDevice
+	and game:GetEngineFeature("AvatarChatServicePlayerClientFeaturesResolved")
 
 local function log(...)
 	if defineFastFlag then
@@ -77,7 +80,7 @@ local function addEmitterToHead(parent)
 	return audioEmitter
 end
 
-local function hookupDeviceInputToEmitter(character, audioDeviceInput) -- 2 equivalent calls inferred from this helper
+local function hookupDeviceInputToEmitter(character, audioDeviceInput) -- 4 equivalent calls inferred from this helper
 	local v4 = addEmitterToHead(character)
 	log("Hooking input device to emitter", character, audioDeviceInput, v4)
 	local wire = Instance.new("Wire")
@@ -169,18 +172,66 @@ local function createAudioDevice(player)
 	log("Creating device for ", player.Name)
 end
 
+local function createDefaultVoiceDevice(player)
+	local connection = connections[player]
+
+	if connection then
+		connection:Disconnect()
+	end
+
+	local audioDeviceInput = Instance.new("AudioDeviceInput")
+	audioDeviceInput.Player = player
+	audioDeviceInput.Parent = player
+	audioDeviceInput.Active = false
+	trackDevice(audioDeviceInput)
+
+	if player.Character then
+		hookupDeviceInputToEmitter(player.Character, audioDeviceInput) -- inferred equivalent call
+	end
+
+	connections[player] = player.CharacterAdded:Connect(function(character)
+		hookupDeviceInputToEmitter(character, audioDeviceInput) -- inferred equivalent call
+	end)
+	log("Creating device for ", player.Name)
+end
+
+local function playerHasDevice(p): boolean
+	local v4 = v2[p]
+	return v4 ~= nil and next(v4) ~= nil
+end
+
 if VoiceChatService.UseNewAudioApi then
 	log("Using new Audio API, EnableDefaultVoice: ", VoiceChatService.EnableDefaultVoice)
 
 	if VoiceChatService.EnableDefaultVoice then
-		local Players = game:GetService("Players")
-		Players.PlayerAdded:Connect(createAudioDevice)
-		Players.PlayerRemoving:Connect(function(player)
-			local v4 = v2[player]
-			local connection = connections[player]
-			log(player.Name, "removed. Deleting instance", v4)
+		local Players2 = game:GetService("Players")
+		local v4 = nil
 
-			if v4 then
+		if engineFeature2 then
+			local createDefaultVoiceDeviceRequester = require(CoreGui:WaitForChild("RobloxGui").Modules.Server.createDefaultVoiceDeviceRequester)
+			v4 = createDefaultVoiceDeviceRequester({
+				isVoiceEnabledAsync = function(p)
+					return VoiceChatService:IsVoiceEnabledForUserIdAsync(p.UserId)
+				end,
+				playerHasDevice = playerHasDevice,
+				isPlayerInGame = function(p): boolean
+					return p.Parent == Players
+				end,
+				createDevice = createDefaultVoiceDevice,
+				log = log
+			})
+
+			Players2.PlayerAdded:Connect(v4)
+		else
+			Players2.PlayerAdded:Connect(createAudioDevice)
+		end
+
+		Players2.PlayerRemoving:Connect(function(player)
+			local v5 = v2[player]
+			local connection = connections[player]
+			log(player.Name, "removed. Deleting instance", v5)
+
+			if v5 then
 				v2[player] = nil
 			end
 
@@ -189,8 +240,23 @@ if VoiceChatService.UseNewAudioApi then
 			end
 		end)
 
-		for _, v4 in Players:GetPlayers() do
-			createAudioDevice(v4)
+		if engineFeature2 then
+			AvatarChatService.PlayerClientFeaturesResolved:Connect(function(p, p2: number)
+				local isEnabled = AvatarChatService:IsEnabled(p2, Enum.AvatarChatServiceFeature.UserAudio)
+				log("Client features resolved for", p.Name, "UserAudio enabled:", isEnabled)
+
+				if isEnabled then
+					v4(p)
+				end
+			end)
+		end
+
+		for _, v5 in Players2:GetPlayers() do
+			if engineFeature2 then
+				v4(v5)
+			else
+				createAudioDevice(v5)
+			end
 		end
 	end
 

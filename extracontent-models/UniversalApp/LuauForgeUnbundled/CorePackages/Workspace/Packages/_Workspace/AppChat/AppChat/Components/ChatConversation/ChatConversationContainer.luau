@@ -215,7 +215,7 @@ local function getOsaState(data, p2, p3, p4)
 	}
 end
 
-function LUAUFORGE_MODULE_GLOBALS_hvJ_ChatConversationContainer(p2)
+function LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer(p2)
 	local joined = Cryo.Dictionary.join(v6, p2)
 	local v7 = useAnalytics()
 	local v8 = React.useCallback(function(p3)
@@ -1124,4 +1124,4 @@ return universalAppPolicy.connect(function(p2)
 		viewProfileOnAvatarPressed = p2.getChatTapConversationThumbnail(),
 		getCanAccessParty = p2.getCanAccessParty()
 	}
-end)(LUAUFORGE_MODULE_GLOBALS_hvJ_ChatConversationContainer)
+end)(LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer)

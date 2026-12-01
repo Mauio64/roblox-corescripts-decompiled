@@ -27,7 +27,6 @@ local GetMessageReactionsStore = require("@game/CorePackages/Workspace/Packages/
 local GetMessageReactionsViewModelStore = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Stores/GetMessageReactionsViewModelStore")
 
 local FFlagAppChatIncrementalPaginationProjection = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatIncrementalPaginationProjection")
-local FFlagAppChatSignalsMessageStore = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatSignalsMessageStore")
 local fFlagAppChatEnableReactions = SharedFlags.FFlagAppChatEnableReactions
 
 local function determineStatus(p2, p3, p4, p5)
@@ -341,10 +340,6 @@ local v5 = {
 local function SignalsMessageIngestionMiddleware(callback, p2)
 	return function(p3)
 		local v6 = callback(p3)
-
-		if not FFlagAppChatSignalsMessageStore then
-			return v6
-		end
 
 		local v7 = v5[p3.type]
 

@@ -15,6 +15,7 @@ local useSduiVideoAnalytics = require("@game/CorePackages/Workspace/Packages/_Wo
 
 local fIntLuaAppGameTileVideoDwellTimeInSec = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FIntLuaAppGameTileVideoDwellTimeInSec
 local fIntLuaAppGameTileVideoVisiblePercent = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FIntLuaAppGameTileVideoVisiblePercent
+local fFlagLuaAppSduiFullBleedHero = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiFullBleedHero
 
 local function SduiGameVideoThumbnail(props)
 	local playabilityStore = DataHydration.Game.getPlayabilityStore(false)
@@ -51,7 +52,8 @@ local function SduiGameVideoThumbnail(props)
 		setState(v9())
 	end, { props.universeId, v6, playabilityStore, v9 })
 
-	return React.createElement(SduiVideoThumbnail, {
+	local createElement = React.createElement
+	local v12 = {
 		sduiContext = props.sduiContext,
 		videoPlayer = props.videoPlayer,
 		imageComponent = props.imageComponent,
@@ -65,8 +67,13 @@ local function SduiGameVideoThumbnail(props)
 		isHovered = props.isHovered,
 		isSelected = props.isSelected,
 		cornerRadius = props.cornerRadius,
-		playbackCandidateRef = props.playbackCandidateRef
-	})
+		playbackCandidateRef = props.playbackCandidateRef,
+		isUserIntentModeAutoplayCandidate = 0
+	}
+
+	local v13 = if fFlagLuaAppSduiFullBleedHero then props.isUserIntentModeAutoplayCandidate else nil
+	v12.isUserIntentModeAutoplayCandidate = v13
+	return createElement(SduiVideoThumbnail, v12)
 end
 
 return SduiGameVideoThumbnail

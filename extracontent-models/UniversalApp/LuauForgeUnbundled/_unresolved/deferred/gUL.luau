@@ -1,151 +1,119 @@
-local CoreGui = game:GetService("CoreGui")
-
 local CorePackages = game:GetService("CorePackages")
 
-local Cryo = require(CorePackages.Packages.Cryo)
-local React = require(CorePackages.Packages.React)
 local Roact = require(CorePackages.Packages.Roact)
+local RoactRodux = require(CorePackages.Packages.RoactRodux)
+local t = require(CorePackages.Packages.t)
+local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
 local UIBlox = require(CorePackages.Packages.UIBlox)
+require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon")
 
-local withTooltip = UIBlox.App.Dialog.TooltipV2.withTooltip
-local images = UIBlox.App.ImageSet.Images
-local imageSetButton = UIBlox.Core.ImageSet.ImageSetButton
-local tooltipOrientation = UIBlox.App.Dialog.Enum.TooltipOrientation
-local useStyle = UIBlox.Core.Style.useStyle
-local useDispatch = require("@game/CorePackages/Workspace/Packages/RoactUtils").Hooks.RoactRodux.useDispatch
-local module = require("@luauforge/bundled/eie")
+local module = require("@luauforge/bundled/eeQ")
+require("@luauforge/bundled/dSj")
 
-local module2 = require("@luauforge/deferred/gUM")
-local useLocalization = require("@game/CorePackages/Workspace/Packages/Localization").Hooks.useLocalization
-local useIsSpatial = require("@game/CorePackages/Workspace/Packages/Responsive").useIsSpatial
+local module2 = require("@luauforge/deferred/gSt")
 
-local RoactNavigation = require(CorePackages.Packages.RoactNavigation)
-local withNavigationFocus = RoactNavigation.withNavigationFocus
-local module3 = require("@luauforge/bundled/gTh")
-local useSelectionCursor = UIBlox.App.SelectionImage.useSelectionCursor
-local cursorKind = UIBlox.App.SelectionImage.CursorKind
-local iconSize = UIBlox.App.Constant.IconSize
-local module4 = require("@luauforge/deferred/gKK")
+local module3 = require("@luauforge/deferred/gSs")
 
-local module5 = require("@luauforge/deferred/gUO")
-local module6 = require("@luauforge/bundled/fCe")
+local module4 = require("@luauforge/bundled/dYv")
+local mockStore = require("@game/CorePackages/Packages/_Index/RoduxNetworking/RoduxNetworking/mockStore")
+local module6 = require("@luauforge/bundled/dZo")
 
-local iconsactionsadjust = images["icons/actions/adjust"]
+local module7 = require("@luauforge/bundled/dXd")
 
-local function isVisible(data)
-	return (module6.isAvatarSceneButtonsVisible(
-		data.avatarRoute,
-		data.isFocused,
-		data.isUIFullView,
-		data.isSceneFullView,
-		data.navigation
-	))
-end
+local interactiveAlert = UIBlox.App.Dialog.Alert.InteractiveAlert
+local buttonType = UIBlox.App.Button.Enum.ButtonType
 
-local function RefinementEntryButton(props)
-	local v5 = useDispatch()
-	local theme = useStyle().Theme
-	local forwardRef = props.forwardRef
-	local v6 = module(module4)
-	local v7 = useIsSpatial()
-	local v8 = useSelectionCursor(cursorKind.RoundedRect)
+local fFlagAXBlockMakeupEquipR6 = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXBlockMakeupEquipR6
 
-	local v9 = useLocalization({
-		headRefinementTooltip = "Feature.Avatar.Label.HeadRefinement.Adjust.Tooltip"
-	})
-	local v10, v11 = module2({
-		avatarRoute = props.avatarRoute,
-		shouldBeVisible = module6.isAvatarSceneButtonsVisible(
-			props.avatarRoute,
-			props.isFocused,
-			props.isUIFullView,
-			props.isSceneFullView,
-			props.navigation
-		)
-	})
+local extended = Roact.PureComponent:extend("LayeredClothingR6SwitchPrompt")
 
-	local v12 = React.useCallback(function()
-		if v10 and v11 then
-			v11({ saveDismissTime = true })
+local strictInterface = t.strictInterface
+local v5 = {
+	onOverlayClosed = t.optional(t.callback),
+	defaultChildRef = t.optional(t.table),
+	focusController = t.optional(t.table),
+	navigation = t.table,
+	screenSize = t.Vector2,
+	setAvatarType = t.callback,
+	removeLayeredClothing = t.callback,
+	removeMakeup = 0
+}
+local v6 = if fFlagAXBlockMakeupEquipR6 then t.callback else nil
+v5.removeMakeup = v6
+extended.validateProps = strictInterface(v5)
+
+function extended:init()
+	function self.switchToR6()
+		self.props.removeLayeredClothing()
+
+		if fFlagAXBlockMakeupEquipR6 then
+			self.props.removeMakeup()
 		end
 
-		v5(module5(props.navigation, props.avatarRoute, v6))
-	end, { props.navigation, props.avatarRoute, v6, v11, v10 })
-
-	local function renderImageSetButton(p2, p3)
-		return React.createElement(imageSetButton, {
-			Position = UDim2.fromScale(0.5, 0.5),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Size = UDim2.fromOffset(iconSize.Regular, iconSize.Regular),
-			BackgroundTransparency = 1,
-			Image = iconsactionsadjust,
-			ImageColor3 = theme.IconEmphasis.Color,
-			ImageTransparency = 0,
-			[React.Event.Activated] = v12,
-			[Roact.Change.AbsoluteSize] = p2,
-			[Roact.Change.AbsolutePosition] = p3,
-			SelectionImageObject = v8
-		})
+		self.props.setAvatarType(module7.AvatarType.R6)
+		self.closePrompt()
 	end
 
-	local function renderImageSetButtonWithHeadRefinementTooltip()
-		return withTooltip(
-			{ bodyText = v9.headRefinementTooltip, useLargeDropShadow = true },
-			{
-				preferredOrientation = tooltipOrientation.Right,
-				guiTarget = CoreGui,
-				active = v10
-			},
-			function(p2)
-				return renderImageSetButton(p2, p2)
-			end
-		)
+	function self.closePrompt()
+		module.closeOverlay(self.props.navigation)
 	end
-
-	local createElement = React.createElement
-	local forwardRefsByRef = {
-		Size = UDim2.fromOffset(44, 44),
-		Visible = module6.isAvatarSceneButtonsVisible(
-			props.avatarRoute,
-			props.isFocused,
-			props.isUIFullView,
-			props.isSceneFullView,
-			props.navigation
-		),
-		BackgroundColor3 = theme.BackgroundMuted.Color,
-		BackgroundTransparency = theme.BackgroundMuted.Transparency,
-		LayoutOrder = props.layoutOrder,
-		[Roact.Ref] = forwardRef
-	}
-	local v14 = {
-		Corner = React.createElement("UICorner", { CornerRadius = UDim.new(0, 8) }),
-		Image = 0
-	}
-	local v15
-
-	if v7 then
-		v15 = React.createElement(imageSetButton, {
-			Position = UDim2.fromScale(0.5, 0.5),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Size = UDim2.fromOffset(iconSize.Regular, iconSize.Regular),
-			BackgroundTransparency = 1,
-			Image = iconsactionsadjust,
-			ImageColor3 = theme.IconEmphasis.Color,
-			ImageTransparency = 0,
-			ZIndex = 2,
-			[React.Event.Activated] = v12,
-			SelectionImageObject = v8
-		})
-	else
-		v15 = renderImageSetButtonWithHeadRefinementTooltip()
-	end
-
-	v14.Image = v15
-	return createElement("Frame", forwardRefsByRef, v14)
 end
 
-local v5 = withNavigationFocus((module3(RefinementEntryButton)))
+function extended:renderLocalized(props2)
+	return Roact.createElement(interactiveAlert, {
+		title = props2.titleText,
+		bodyText = props2.bodyText,
+		buttonStackInfo = {
+			buttons = {
+				{
+					props = {
+						onActivated = self.closePrompt,
+						text = props2.cancelButtonText
+					},
+					isDefaultChild = true
+				},
+				{
+					buttonType = buttonType.PrimarySystem,
+					props = {
+						onActivated = self.switchToR6,
+						text = props2.confirmButtonText
+					}
+				}
+			}
+		},
+		position = UDim2.fromScale(0.5, 0.5),
+		screenSize = self.props.screenSize,
+		defaultChildRef = self.props.defaultChildRef
+	})
+end
 
-return Roact.forwardRef(function(p2, p3)
-	return Roact.createElement(v5, Cryo.Dictionary.join(p2, { forwardRef = p3 }))
-end)
+function extended:render()
+	return withLocalization({
+		titleText = "Common.AlertsAndOptions.Title.Warning",
+		bodyText = "Feature.Avatar.Label.LayeredClothingSwitchR6Warning",
+		confirmButtonText = "CommonUI.Controls.Action.Confirm",
+		cancelButtonText = "Feature.Avatar.Action.Cancel"
+	})(function(p2)
+		return self:renderLocalized(p2)
+	end)
+end
+
+local function mapStateToProps(p2, p3)
+	return { screenSize = p2.ScreenSize }
+end
+
+local function mapDispatchToProps(callback)
+	return {
+		setAvatarType = function(p2)
+			callback(module4(p2))
+		end,
+		removeLayeredClothing = function()
+			callback(mockStore())
+		end,
+		removeMakeup = fFlagAXBlockMakeupEquipR6 and function()
+			callback(module6())
+		end or nil
+	}
+end
+
+return (module3((module2((RoactRodux.connect(mapStateToProps, mapDispatchToProps)(extended))))))

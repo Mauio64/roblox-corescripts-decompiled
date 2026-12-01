@@ -1,453 +1,165 @@
-local CorePackages = game:GetService("CorePackages")
-local HttpService = game:GetService("HttpService")
+local module = require("@luauforge/deferred/gIK")
 
-local NotificationService = game:GetService("NotificationService")
-local UserInputService = game:GetService("UserInputService")
+require("@luauforge/deferred/gIC")
 
-local default = require("@luauforge/bundled/ggu").CredentialsProtocol.default
+local constants = require("@luauforge/deferred/gIA").Constants
+local INTERVENTION_TYPES = constants.INTERVENTION_TYPES
+local EVENT_TYPES = constants.EVENT_TYPES
+local PUNISHMENT_TYPE_TO_INTERVENTION_MAP = constants.PUNISHMENT_TYPE_TO_INTERVENTION_MAP
 
-local logging = require("@game/CorePackages/Workspace/Packages/AppCommonLib").Logging
-local RoactNavigation = require(CorePackages.Packages.RoactNavigation)
-local LoggingProtocol = require("@game/CorePackages/Workspace/Packages/_Workspace/CoreScriptsErrorBoundary/LoggingProtocol")
-local t = require(CorePackages.Packages.t)
-local module2 = require("@luauforge/bundled/fBV")
+local module2 = require("@luauforge/deferred/gIF")
+local appPage = require("@luauforge/deferred/gJh").AppPage
+local navigateDown = require("@luauforge/deferred/gJi").Thunks.NavigateDown
+local urlBuilder = require("@luauforge/deferred/gJj").UrlBuilder
+local useCallback = module2.useCallback
 
-local module3 = require("@luauforge/deferred/fvP")
-local module4 = require("@luauforge/deferred/gJh")
-local module5 = require("@luauforge/bundled/gJi")
-local module6 = require("@luauforge/deferred/gIz")
+local fFlagSignalsNavP3Dispatch = require("@luauforge/deferred/gIQ").FFlagSignalsNavP3Dispatch
 
-local module7 = require("@luauforge/bundled/gvg")
+local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@luauforge/deferred/gJk").NavigationCommands else nil
 
-local module8 = require("@luauforge/deferred/gJj")
+local module3 = require("@luauforge/deferred/gIG")
+local text = module3.Text
+local view = module3.View
+local button = module3.Button
+local buttonVariant = module3.Enums.ButtonVariant
+local inputSize = module3.Enums.InputSize
 
-local module9 = require("@luauforge/deferred/gJk")
+local useNotApprovedPageContext = require("@luauforge/deferred/gJb").useNotApprovedPageContext
+local module4 = require("@luauforge/deferred/gJl")
 
-local module10 = require("@luauforge/deferred/gJl")
+require("@luauforge/deferred/gIJ")
 
-local getFFlagLuaAppEnableCredentialsProtocol = require("@luauforge/bundled/ggu").Flags.GetFFlagLuaAppEnableCredentialsProtocol
+local module5 = require("@luauforge/deferred/gJr")
 
-local getFIntLuaAppCredentialsProtocolTimeout = require("@luauforge/bundled/ggu").Flags.GetFIntLuaAppCredentialsProtocolTimeout
+local function PreventionSteps(props)
+	local v5 = useNotApprovedPageContext()
+	local translations = v5.translations
+	local isKidsTreatment = v5.isKidsTreatment
+	local dispatch = props.dispatch
 
-local getFIntLuaAppCredentialsProtocolAvailableTimeout = require("@luauforge/bundled/ggu").Flags.GetFIntLuaAppCredentialsProtocolAvailableTimeout
-
-local module11 = require("@luauforge/deferred/gJm")
-local module12 = require("@luauforge/deferred/fBU")
-
-local module13 = require("@luauforge/deferred/gJn")
-
-local module14 = require("@luauforge/deferred/gJo")
-local defineFastFlag = game:DefineFastFlag("EnableGCSWebViewLaunchFlowLogging", false)
-
-local module15 = require("@luauforge/deferred/gzG")
-local module16 = require("@luauforge/bundled/ego")
-local module17 = require("@luauforge/bundled/ecq")
-local useSheetNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/FoundationFork/Sheet/useSheetNavigation")
-local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
-local module19 = require("@luauforge/bundled/gJp")
-local module20 = require("@luauforge/bundled/dVn")
-local module21 = require("@luauforge/bundled/egZ")
-
-local Foundation = require(CorePackages.Packages.Foundation)
-local colorMode = Foundation.Enums.ColorMode
-local default2 = LoggingProtocol.default
-
-local extended = module16.PureComponent:extend("HybridWebView")
-
-local v5 = nil
-pcall(function()
-	local AccountService = game:GetService("AccountService")
-	v5 = AccountService
-end)
-
-extended.validateProps = t.intersection(t.interface({
-	appContainerNavigation = t.interface({
-		isVisible = t.boolean,
-		displayOrder = t.integer
-	}),
-	onChallengeAbandoned = t.callback,
-	onChallengeLoadFailed = t.callback,
-	forceWebViewVisible = t.optional(t.boolean),
-	onChallengeDisplayed = t.optional(t.callback),
-	onChallengeUnmounted = t.optional(t.callback)
-}), t.union(t.interface({
-	challengeType = t.literal(module5.Captcha),
-	challengeParameters = t.strictInterface({
-		actionType = module4.isEnumValue,
-		dataExchangeBlob = t.string,
-		captchaId = t.string,
-		onChallengeCompleted = t.callback,
-		onChallengeInvalidated = t.callback
-	})
-}), t.interface({
-	challengeType = t.literal(module5.SecurityQuestions),
-	challengeParameters = t.strictInterface({
-		userId = t.string,
-		sessionId = t.string,
-		onChallengeCompleted = t.callback,
-		onChallengeInvalidated = t.callback
-	})
-}), t.interface({
-	challengeType = t.literal(module5.TwoStepVerification),
-	challengeParameters = t.strictInterface({
-		challengeId = t.string,
-		userId = t.string,
-		actionType = module19.isEnumValue,
-		allowRememberDevice = t.boolean,
-		onChallengeCompleted = t.callback,
-		onChallengeInvalidated = t.callback,
-		clientSupports2svRecovery = t.optional(t.boolean),
-		recoverySessionId = t.optional(t.string)
-	})
-}), t.interface({
-	challengeType = t.literal(module5.Reauthentication),
-	challengeParameters = t.strictInterface({
-		onChallengeCompleted = t.callback,
-		onChallengeInvalidated = t.callback
-	})
-}), t.interface({
-	challengeType = t.literal(module5.Generic),
-	challengeParameters = t.strictInterface({
-		genericChallengeId = t.string,
-		genericChallengeType = t.string,
-		genericChallengeMetadata = t.string,
-		onChallengeCompleted = t.callback,
-		onChallengeInvalidated = t.callback
-	})
-})))
-
-function extended:init()
-	self:setState({
-		challengeDisplayed = false,
-		forceWebViewVisibleOnLoadFailure = false
-	})
-
-	self.webViewLoaded = false
-	self.challengeInitializationFailed = false
-	self.completionData = nil
-	self.invalidationData = nil
-
-	local platform = UserInputService:GetPlatform()
-	self.appType = platform == Enum.Platform.Android and "android"
-		or platform == Enum.Platform.IOS and "ios"
-		or platform == Enum.Platform.Windows and "windows"
-		or platform == Enum.Platform.OSX and "osx"
-		or platform == Enum.Platform.UWP and "uwp"
-		or platform == Enum.Platform.XBoxOne and "xbox"
-		or "unknown"
-end
-
-function extended:didMount()
-	self.isMounted = true
-
-	local analytics = self.props.analytics
-
-	local unixTimestampMillis = DateTime.now().UnixTimestampMillis
-	spawn(function()
-		local unixTimestampMillis2 = DateTime.now().UnixTimestampMillis
-
-		while unixTimestampMillis2 - unixTimestampMillis < module11() * 1000 do
-			wait(1)
-
-			if self.webViewLoaded then
-				return
-			end
-
-			if
-				module13()
-				and unixTimestampMillis2 - unixTimestampMillis >= module14() * 1000
-				and not self.state.forceWebViewVisibleOnLoadFailure
-			then
-				self:setState({ forceWebViewVisibleOnLoadFailure = true })
-			end
-
-			unixTimestampMillis2 = DateTime.now().UnixTimestampMillis
-		end
-
-		if analytics ~= nil and analytics.Diag ~= nil then
-			analytics.Diag:reportCounter("ChallengeHybridWebView_Timeout", 1)
-		end
-
-		if self.isMounted then
-			if defineFastFlag then
-				default2:logEventOnce("challenge_launch_fail")
-			end
-
-			self:navigateBack()
-		end
-	end)
-end
-
-function extended:willUnmount()
-	self.isMounted = false
-
-	if self.props.onChallengeUnmounted ~= nil then
-		self.props.onChallengeUnmounted()
-	end
-
+	local hasEducationalPages = props.hasEducationalPages
+	local showUGCAvatarGuidelinesLink = props.moderationDetail.showUGCAvatarGuidelinesLink
+	local isAltInformed = props.moderationDetail.isAltInformed
 	local v6
 
-	if self.completionData == nil then
-		if self.invalidationData == nil then
-			if self.webViewLoaded and not self.challengeInitializationFailed then
-				self.props.onChallengeAbandoned()
-				v6 = "Abandoned"
-			else
-				v6 = self.webViewLoaded and "InitializationFailed" or "LoadFailed"
-				self.props.onChallengeLoadFailed()
-			end
+	if module5 then
+		local v8
+
+		if showUGCAvatarGuidelinesLink then
+			v8 = urlBuilder.static.creatorHub() .. "/docs/marketplace/marketplace-policy#general-creation-guidelines"
 		else
-			self.props.challengeParameters.onChallengeInvalidated(self.invalidationData)
-			v6 = "Invalidated"
+			v8 = urlBuilder.static.about.guidelines()
 		end
+
+		local v9
+
+		if showUGCAvatarGuidelinesLink then
+			v9 = translations.avatarGuidelinesLabel
+		else
+			v9 = translations.communityStandardsLabel
+		end
+
+		v6 = module4(v8, v9)
 	else
-		self.props.challengeParameters.onChallengeCompleted(self.completionData)
-		v6 = "Completed"
+		v6 = nil
 	end
 
-	if self.props.analytics ~= nil then
-		local v7 = module5.toRawValue(self.props.challengeType):gsub("%-", "")
+	local v7 = useCallback(function()
+		local v10 = if showUGCAvatarGuidelinesLink then EVENT_TYPES.UGCGuidelinesClicked else EVENT_TYPES.CommunityGuidelineClicked
+		module({ eventType = v10 })
 
-		if self.props.analytics.Diag ~= nil then
-			local v8 = string.format("ChallengeHybridWebView_Result_%s_%s_%s", v6, self.appType, v7)
-			self.props.analytics.Diag:reportCounter(v8, 1)
+		if module5 and v6 then
+			v6()
+			return
 		end
 
-		if self.props.analytics.EventStream ~= nil then
-			self.props.analytics.EventStream:setRBXEventStream(v6, "challengeHybridWebViewResult", {
-				appType = self.appType,
-				challengeType = v7,
-				queryParameters = self:getBaseQueryParameters() .. self:getChallengeTypeQueryParameters()
-			})
+		local v11 = { name = appPage.GenericWebPage, detail = 0, extraProps = 0 }
+
+		local v12 = if showUGCAvatarGuidelinesLink then urlBuilder.static.creatorHub() .. "/docs/marketplace/marketplace-policy#general-creation-guidelines" else urlBuilder.static.about.guidelines()
+		v11.detail = v12
+
+		local v14 = if showUGCAvatarGuidelinesLink then translations.avatarGuidelinesLabel else translations.communityStandardsLabel
+		v11.extraProps = { title = v14 }
+
+		if fFlagSignalsNavP3Dispatch then
+			navigationCommands.down(navigationCommands.fromLegacyPage(v11))
+		else
+			dispatch(navigateDown(v11))
 		end
-	end
-end
+	end, {
+		dispatch,
+		v6,
+		showUGCAvatarGuidelinesLink,
+		translations.avatarGuidelinesLabel,
+		translations.communityStandardsLabel
+	})
 
-local function buildQueryParametersFromTable(items)
-	local queryParametersFromTable = ""
-
-	for k, item in pairs(items) do
-		queryParametersFromTable ..= string.format("%s=%s&", k, item)
-	end
-
-	return queryParametersFromTable
-end
-
-function extended:getChallengeTypeQueryParameters()
-	local v6 = {
-		[module5.Captcha] = function()
-			return buildQueryParametersFromTable({
-				["action-type"] = module4.toRawValue(self.props.challengeParameters.actionType),
-				["data-exchange-blob"] = self.props.challengeParameters.dataExchangeBlob,
-				["captcha-id"] = self.props.challengeParameters.captchaId
-			})
-		end,
-		[module5.TwoStepVerification] = function()
-			local v7 = {
-				["challenge-id"] = self.props.challengeParameters.challengeId,
-				["user-id"] = self.props.challengeParameters.userId,
-				["action-type"] = module19.toRawValue(self.props.challengeParameters.actionType),
-				["allow-remember-device"] = self.props.challengeParameters.allowRememberDevice and "true" or "false",
-				["client-supports-2sv-recovery"] = self.props.challengeParameters.clientSupports2svRecovery and "true" or "false"
-			}
-
-			local recoverySessionId = self.props.challengeParameters.recoverySessionId
-
-			if recoverySessionId ~= nil and string.len(recoverySessionId) > 0 then
-				v7["recovery-session-id"] = recoverySessionId
-			end
-
-			return buildQueryParametersFromTable(v7)
-		end,
-		[module5.SecurityQuestions] = function()
-			return buildQueryParametersFromTable({
-				["user-id"] = self.props.challengeParameters.userId,
-				["session-id"] = self.props.challengeParameters.sessionId
-			})
-		end,
-		[module5.Reauthentication] = function()
-			return buildQueryParametersFromTable({})
-		end,
-		[module5.Generic] = function()
-			return buildQueryParametersFromTable({
-				["generic-challenge-id"] = self.props.challengeParameters.genericChallengeId,
-				["generic-challenge-type"] = self.props.challengeParameters.genericChallengeType,
-				["challenge-metadata-json"] = self.props.challengeParameters.genericChallengeMetadata
-			})
-		end
+	local createElement = module2.createElement
+	local v9 = {
+		tag = "col gap-medium size-full-0 auto-y",
+		LayoutOrder = props.layoutOrder
 	}
 
-	return v6[self.props.challengeType]()
-end
+	local createElement2 = module2.createElement
 
-function extended:getBaseQueryParameters()
-	local v6 = NotificationService.SelectedTheme == colorMode.Dark
-	local v7 = {
-		["challenge-type"] = module5.toRawValue(self.props.challengeType),
-		["app-type"] = self.appType,
-		["dark-mode"] = v6 and "true" or "false"
+	local v12 = if isKidsTreatment then translations.preventionStepsHeadingKids else translations.preventionStepsHeading
+	local children = {
+		Heading = createElement2(text, {
+			Text = v12,
+			tag = "auto-xy text-heading-medium text-wrap text-align-x-left content-emphasis",
+			LayoutOrder = 1
+		}),
+		Content = 0
 	}
 
-	if module9() then
-		v7.fc_nosuppress = "1"
-	end
+	local createElement3 = module2.createElement
 
-	if module8() then
-		v7.fc_suppress = "1"
-	end
+	local createElement4 = module2.createElement
 
-	return buildQueryParametersFromTable(v7)
-end
+	local v18 = if isKidsTreatment then translations.foreshadowDescriptionKids else translations.foreshadowDescription
+	local v15 = {
+		Description = createElement4(text, {
+			Text = v18,
+			tag = "auto-xy text-body-large text-wrap text-align-x-left",
+			LayoutOrder = 3
+		}),
+		LinkedAccountsDescription = isAltInformed and module2.createElement(text, {
+			Text = translations.linkedAccountsDescription,
+			tag = "auto-xy text-body-large text-wrap text-align-x-left",
+			LayoutOrder = 4
+		}),
+		GuidelinesLink = 0
+	}
+	local v19
 
-function extended.navigateBack(p2)
-	p2.props.navigation.goBack()
-end
+	if hasEducationalPages and not showUGCAvatarGuidelinesLink then
+		v19 = showUGCAvatarGuidelinesLink
+	else
+		local createElement5 = module2.createElement
 
-function extended:render()
-	local isVisible = self.props.appContainerNavigation.isVisible
-	local displayOrder = self.props.appContainerNavigation.displayOrder
-	local v6 = self.props.forceWebViewVisible and true
-	local challengeDisplayed = self.state.challengeDisplayed
-	local forceWebViewVisibleOnLoadFailure = self.state.forceWebViewVisibleOnLoadFailure
-
-	local STATIC_CDN_URL = module7(self.props.challengeParameters.userId) and module20.STATIC_CDN_URL
-		or module20.WWW_URL
-	local v7 = string.format(
-		"%schallenge/cdn/hybrid?%s%s",
-		STATIC_CDN_URL,
-		self:getBaseQueryParameters(),
-		self:getChallengeTypeQueryParameters()
-	)
-
-	if defineFastFlag then
-		default2:logEventOnce("challenge_launch_begin")
-	end
-
-	return module21({ title = "Feature.AccountSettings.Heading.Tab.Security" })(function(p2)
-		return module16.createElement(module3, {
-			isVisible = isVisible,
-			displayOrder = displayOrder,
-			ignoreBackNavigationDisabled = module10(),
-			backNavigationHandledByParent = true,
-			webViewVisible = v6 or isVisible and challengeDisplayed or forceWebViewVisibleOnLoadFailure,
-			windowClosedCallback = function()
-				if not module12() then
-					self:navigateBack()
-				end
-			end,
-			modal = false,
-			isGenericWebview = true,
-			enableOverlayReplacement = true,
-			title = p2.title,
-			url = v7,
-			javaScriptCallback = function(json)
-				if not self.isMounted then
-					return
-				end
-
-				local jsonDecode = HttpService:JSONDecode(json)
-
-				if
-					jsonDecode.moduleID ~= module15.Module.Navigation
-					or jsonDecode.functionName ~= module15.Function.navigateToFeature
-					or not (jsonDecode.params and jsonDecode.params.params)
-				then
-					return
-				end
-
-				if not self.webViewLoaded then
-					if defineFastFlag then
-						default2:logEventOnce("challenge_launch_end")
-					end
-
-					self.webViewLoaded = true
-
-					if self.props.analytics ~= nil and self.props.analytics.Diag ~= nil then
-						self.props.analytics.Diag:reportCounter("ChallengeHybridWebView_NotTimeout", 1)
-					end
-				end
-
-				local params = jsonDecode.params.params
-
-				if params.feature == module15.Feature.ChallengeParsed and params.data.parsed == false then
-					self.challengeInitializationFailed = true
-					self:navigateBack()
-				elseif
-					params.feature == module15.Feature.ChallengeInitialized
-					and params.data.initialized == false
-				then
-					self.challengeInitializationFailed = true
-					self:navigateBack()
-				elseif
-					getFFlagLuaAppEnableCredentialsProtocol()
-					and params.feature == module15.Feature.CredentialsProtocolAvailable
-				then
-					default:isAvailable(
-						default.CredentialsTypes.FIDO2,
-						getFIntLuaAppCredentialsProtocolAvailableTimeout()
-					):andThen(function(p3)
-						local isAvailable = p3.isAvailable or false
-						module6.Execute(params.data.callId, (tostring(isAvailable)))
-					end):catch(function()
-						module6.Execute(params.data.callId, "false")
-					end)
-				elseif
-					getFFlagLuaAppEnableCredentialsProtocol()
-					and params.feature == module15.Feature.GetCredentials
-				then
-					default:getCredentials(
-						default.CredentialsTypes.FIDO2,
-						params.data.authenticationOptionsJSON,
-						getFIntLuaAppCredentialsProtocolTimeout()
-					):andThen(function(p3)
-						if p3 ~= nil then
-							logging.warn("Executing javascript on webview to return GetCredentialsResponse")
-							local jsonEncode = HttpService:JSONEncode(p3)
-							module6.Execute(params.data.callId, jsonEncode)
-						end
-					end):catch(function()
-						module6.Execute(params.data.callId, "")
-					end)
-				elseif params.feature == module15.Feature.GetIntegrityToken then
-					if game:GetEngineFeature("AccountService") and v5 and v5:DeviceIntegrityAvailable() then
-						local deviceIntegrityTokenYield = v5:GetDeviceIntegrityTokenYield(params.data.deviceIntegrityParams)
-
-						if deviceIntegrityTokenYield ~= nil then
-							local jsonEncode = HttpService:JSONEncode(deviceIntegrityTokenYield)
-							module6.Execute(params.data.callId, jsonEncode)
-							return
-						end
-					end
-
-					module6.Execute(params.data.callId, "")
-				elseif params.feature == module15.Feature.ChallengeCompleted then
-					self.completionData = params.data
-
-					self:navigateBack()
-				elseif params.feature == module15.Feature.ChallengeInvalidated then
-					self.invalidationData = params.data
-
-					self:navigateBack()
-				elseif jsonDecode.params.params.feature == module15.Feature.ChallengeDisplayed then
-					self:setState({ challengeDisplayed = true })
-
-					if self.props.onChallengeDisplayed ~= nil then
-						self.props.onChallengeDisplayed()
-					end
-				end
-			end
+		local v22 = if showUGCAvatarGuidelinesLink then translations.avatarGuidelinesLabel else translations.viewRulesButton
+		v19 = createElement5(button, {
+			text = v22,
+			onActivated = v7,
+			variant = buttonVariant.Standard,
+			size = inputSize.Small,
+			width = UDim.new(1, 0),
+			LayoutOrder = 5
 		})
-	end)
+	end
+
+	v15.GuidelinesLink = v19
+	children.Content = createElement3(
+		view,
+		{ tag = "col gap-medium size-full-0 auto-y", LayoutOrder = 3 },
+		v15
+	)
+	return createElement(view, v9, children)
 end
 
-local v6 = RoactNavigation.withNavigation(extended)
-
-local v7 = useSheetNavigation.connect(nil, function(p2)
-	return {
-		setBackNavigationDisabled = function(p3)
-			return module2.setDisabled(p3)
-		end
-	}
-end)(v6)
-
-return (roactServices.connect({ analytics = module17 })(v7))
+return {
+	getIsVisible = function(p2): boolean
+		return PUNISHMENT_TYPE_TO_INTERVENTION_MAP[p2.punishmentTypeDescription] ~= INTERVENTION_TYPES.Deleted
+	end,
+	renderComponent = module2.memo(PreventionSteps)
+}

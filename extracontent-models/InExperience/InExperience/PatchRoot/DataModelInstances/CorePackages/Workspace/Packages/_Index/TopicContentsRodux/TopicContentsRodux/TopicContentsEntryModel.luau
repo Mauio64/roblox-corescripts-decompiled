@@ -16,6 +16,8 @@ local SharedFlags3 = require(parent.SharedFlags)
 local FFlagLuaAppEnableOneByTwoTileFunnelTelemetry = SharedFlags3.FFlagLuaAppEnableOneByTwoTileFunnelTelemetry
 local SharedFlags4 = require(parent.SharedFlags)
 local FFlagLuaAppSponsoredGamePreviewVideo = SharedFlags4.FFlagLuaAppSponsoredGamePreviewVideo
+local SharedFlags5 = require(parent.SharedFlags)
+local FFlagLuaAppSponsoredTileFootnoteText = SharedFlags5.FFlagLuaAppSponsoredTileFootnoteText
 
 local v = FFlagLuaAppEnableOneByTwoTileFunnelTelemetry and {} or nil
 
@@ -38,7 +40,9 @@ function TopicContentsEntryModel.mock(value: string?)
 	v2.headline = nil
 	v2.subtitle = nil
 	v2.ctaText = nil
+
 	v2.tileVariant = nil
+	v2.footnoteText = nil
 	v2.badgePosition = nil
 	v2.badgeAnalyticsId = nil
 	v2.badgeType = nil
@@ -177,7 +181,13 @@ function TopicContentsEntryModel.fromOmniRecommendations(data, recommendationsRe
 		v2.headline = data.contentMetadata.Headline
 		v2.subtitle = data.contentMetadata.Subtitle
 		v2.ctaText = data.contentMetadata.CtaText
+
 		v2.tileVariant = data.contentMetadata.TileVariant
+
+		if FFlagLuaAppSponsoredTileFootnoteText then
+			v2.footnoteText = data.contentMetadata.FootnoteText
+		end
+
 		v2.badgePosition = data.contentMetadata.badgePosition
 		v2.badgeAnalyticsId = data.contentMetadata.badgeAnalyticsId
 		v2.badgeType = data.contentMetadata.badgeType

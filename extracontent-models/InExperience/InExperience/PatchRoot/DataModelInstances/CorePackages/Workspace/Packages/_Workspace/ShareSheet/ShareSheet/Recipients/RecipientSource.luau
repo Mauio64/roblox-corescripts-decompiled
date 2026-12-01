@@ -1,4 +1,8 @@
-local recipientSource = { ChatInbox = "chatInbox", OneToOneFriends = "oneToOneFriends" }
+local recipientSource = {
+	ChatInbox = "chatInbox",
+	OneToOneFriends = "oneToOneFriends",
+	SchoolInviteCandidates = "schoolInviteCandidates"
+}
 
 local set = {}
 

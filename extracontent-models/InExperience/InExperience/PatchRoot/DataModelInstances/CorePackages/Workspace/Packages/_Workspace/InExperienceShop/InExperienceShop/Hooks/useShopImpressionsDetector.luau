@@ -5,19 +5,7 @@ local React = require(parent.React)
 local AppCommonLib = require(parent.AppCommonLib)
 local Signal = AppCommonLib.Signal
 
-local FFlagEnableInExperienceShopUnifiedLogging = require(InExperienceShop.Flags.FFlagEnableInExperienceShopUnifiedLogging)
-
-local function onLayoutChange() end
-
 local function useShopImpressionsDetector(data)
-	if not FFlagEnableInExperienceShopUnifiedLogging then
-		return {
-			gridRef = { current = nil },
-			onLayoutChange = onLayoutChange,
-			impressionsDetector = nil
-		}
-	end
-
 	local requestImpressionsSignal = React.useMemo(function()
 		return Signal.new()
 	end, {})
@@ -40,7 +28,7 @@ local function useShopImpressionsDetector(data)
 		end
 	end, { data.externalScrollSignal, requestImpressionsSignal })
 
-	local onLayoutChange2 = React.useCallback(function()
+	local onLayoutChange = React.useCallback(function()
 		requestImpressionsSignal:fire()
 	end, { requestImpressionsSignal })
 
@@ -50,7 +38,7 @@ local function useShopImpressionsDetector(data)
 
 	return {
 		gridRef = ref,
-		onLayoutChange = onLayoutChange2,
+		onLayoutChange = onLayoutChange,
 		impressionsDetector = React.useMemo(function()
 			local Analytics = require(InExperienceShop.Analytics)
 			local shopTagBasedImpressionsDetector = Analytics.ShopTagBasedImpressionsDetector

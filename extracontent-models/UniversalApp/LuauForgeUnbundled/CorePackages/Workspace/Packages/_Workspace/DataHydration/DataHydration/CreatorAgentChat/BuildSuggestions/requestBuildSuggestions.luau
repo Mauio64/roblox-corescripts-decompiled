@@ -1,5 +1,6 @@
 local HttpClient = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/HttpClient")
 local urlBase = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/UrlBuilder").UrlBase
+local fFlagBuildFTUXChipInfiniteScroll = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagBuildFTUXChipInfiniteScroll
 
 local decodeBuildSuggestionsResponse = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/CreatorAgentChat/BuildSuggestions/decodeBuildSuggestionsResponse")
 local getDefaultAuthHeaders = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/CreatorAgentChat/Acp/getDefaultAuthHeaders")
@@ -36,11 +37,22 @@ local function requestBuildSuggestions(data)
 		method = "POST",
 		url = v7,
 		headers = getAuthHeaders(),
-		body = { prompt = data.prompt, selected_chip = v5 },
-		network = data.network or withCsrfRetry(HttpClient.createRequestInternalNetwork()),
+		body = 0,
+		network = 0,
 		analyticsKey = "cas.build-suggestions",
-		decode = decodeBuildSuggestionsResponse
+		decode = 0
 	}
+	local v8 = { prompt = data.prompt, selected_chip = v5, seed = 0, cursor = 0 }
+
+	local v9 = if fFlagBuildFTUXChipInfiniteScroll then data.seed else nil
+	v8.seed = v9
+	local v10 = if fFlagBuildFTUXChipInfiniteScroll then data.cursor else nil
+	v8.cursor = v10
+	v6.body = v8
+
+	v6.network = data.network or withCsrfRetry(HttpClient.createRequestInternalNetwork())
+
+	v6.decode = decodeBuildSuggestionsResponse
 
 	return HttpClient.fetch(v6)
 end

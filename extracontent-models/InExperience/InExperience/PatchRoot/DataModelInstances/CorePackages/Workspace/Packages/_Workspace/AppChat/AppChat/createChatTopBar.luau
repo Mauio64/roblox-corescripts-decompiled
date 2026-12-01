@@ -11,6 +11,7 @@ local VisibilityControl = AppNavBar.VisibilityControl
 local HeaderBarTitleLeftAligned = require(AppChat.Components.ChatConversation.HeaderBarTitleLeftAligned)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagAppIaScrollAway = SharedFlags.FFlagAppIaScrollAway
+local FFlagAlignSideSheetWindowCloseRight = SharedFlags.FFlagAlignSideSheetWindowCloseRight
 local FFlagEnableHomeRobloxLogo = SharedFlags.FFlagEnableHomeRobloxLogo
 
 local HeaderBar = UIBlox.App.Bar.HeaderBar
@@ -19,6 +20,7 @@ local Foundation = require(parent.Foundation)
 local React = require(parent.React)
 local FFlagAppChatDomLocatorFoundationMigration = require(AppChat.Flags.FFlagAppChatDomLocatorFoundationMigration)
 local createBackFunc = require(AppChat.Components.TopBar.createBackFunc)
+local makeRightAlignedClose = require(AppChat.Components.TopBar.makeRightAlignedClose)
 local ThemeBackground = require(parent.ThemeBackground)
 local FFlagAppThemeHalloween2026ChatBackground = require(AppChat.Flags.FFlagAppThemeHalloween2026ChatBackground)
 local SharedExperimentDefinition = require(parent.SharedExperimentDefinition)
@@ -56,8 +58,15 @@ return function(data)
 	local screenProps = data.navigation.getScreenProps("topBarHeight", 0)
 
 	local screenProps2 = data.navigation.getScreenProps("navigateToRootStack", nil)
+	local v3
 
-	local v3 = data.shouldRenderCenter and data.renderCenter ~= nil
+	if FFlagAlignSideSheetWindowCloseRight then
+		v3 = data.navigation.getScreenProps("wideMode", false)
+	else
+		v3 = nil
+	end
+
+	local v4 = data.shouldRenderCenter and data.renderCenter ~= nil
 	local headerText = data.headerText or {}
 	local makeBackButton = AppHeaderBar.makeBackButton
 
@@ -70,21 +79,21 @@ return function(data)
 
 	return withLocalization({ headerText = headerText2 })(function(p)
 		local titleText = headerText.shouldLocalize and p.headerText or headerText.raw
-		local renderCenter, v4, fn
+		local renderCenter, v5, fn
 
-		if v3 then
+		if v4 then
 			renderCenter = data.renderCenter
 			fn = nil
 			titleText = ""
 		else
 			fn = function()
-				local v5
+				local v6
 
 				if data.renderRight then
 					return not data.rightHidden and data.renderRight() or nil
 				end
 
-				return v5
+				return v6
 			end
 
 			renderCenter = nil
@@ -101,34 +110,37 @@ return function(data)
 			end
 
 			if data.backButtonEnabled then
-				v4 = makeBackButton(fn2)
+				v5 = makeBackButton(fn2)
 
 				if FFlagAppChatDomLocatorFoundationMigration and data.backButtonTestId then
-					local v5 = v4
-					v4 = function()
+					local v6 = v5
+					v5 = function()
 						return React.createElement(
 							Foundation.View,
 							{ tag = "auto-xy", testId = data.backButtonTestId },
-							{ backButton = v5() }
+							{ backButton = v6() }
 						)
 					end
 				end
+			elseif data.closeButtonEnabled and FFlagAlignSideSheetWindowCloseRight and not v3 then
+				fn = makeRightAlignedClose(fn, makeCloseButton(fn2))
+				v5 = noOpt
 			elseif data.closeButtonEnabled then
-				v4 = makeCloseButton(fn2)
+				v5 = makeCloseButton(fn2)
 			else
-				v4 = noOpt
+				v5 = noOpt
 			end
 		end
 
-		local v5 = not (data.backButtonEnabled or v3)
+		local v6 = not (data.backButtonEnabled or v4)
 
 		local fn2 = FlyoutSidePanelIXP.isFlyoutSidePanelEnabled()
 			and not v2
-			and v5
+			and v6
 			and not data.conversationId
 			and function()
 				local createElement = Roact.createElement
-				local v6 = {
+				local v7 = {
 					titleText = titleText,
 					isRobloxLogoEnabled = false,
 					isFlyoutEntrypointEnabled = 0,
@@ -140,12 +152,12 @@ return function(data)
 					isFlyoutEntrypointEnabled = FlyoutSidePanelIXP.isFlyoutSidePanelEnabled()
 				end
 
-				v6.isFlyoutEntrypointEnabled = isFlyoutEntrypointEnabled
+				v7.isFlyoutEntrypointEnabled = isFlyoutEntrypointEnabled
 
-				v6.isAlternateEntryPointEnabled = FlyoutSidePanelIXP.isAlternateEntryPointEnabled()
-				return createElement(flyoutLeftHeader, v6)
+				v7.isAlternateEntryPointEnabled = FlyoutSidePanelIXP.isAlternateEntryPointEnabled()
+				return createElement(flyoutLeftHeader, v7)
 			end
-			or v4
+			or v5
 
 		if data.shouldBoldHeader and fn2 == noOpt then
 			fn2 = nil
@@ -184,16 +196,16 @@ return function(data)
 
 		if FFlagAppIaScrollAway and not v2 and AppNavBar.getScrollAwayEnabled() then
 			position = VisibilityControl.getHeaderBinding():map(function(p2: number)
-				local v6 = (p2 - 1) * (screenProps + 36)
-				return UDim2.new(0, 0, 0, v6)
+				local v7 = (p2 - 1) * (screenProps + 36)
+				return UDim2.new(0, 0, 0, v7)
 			end)
 		end
 
-		local v6 = FlyoutSidePanelIXP.isFlyoutSidePanelEnabled() and not v2 and v5
+		local v7 = FlyoutSidePanelIXP.isFlyoutSidePanelEnabled() and not v2 and v6
 
 		if screenProps2 then
 			local createElement = Roact.createElement
-			local v7 = {
+			local v8 = {
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, 0, 0, screenProps),
 				LayoutOrder = -1,
@@ -205,24 +217,24 @@ return function(data)
 				position = nil
 			end
 
-			v7.Position = position
+			v8.Position = position
 			local backgroundSlot
 
 			if v then
 				backgroundSlot = Roact.createElement(ThemeBackground.ThemeBackgroundHeaderSlot)
 			end
 
-			return createElement("Frame", v7, {
+			return createElement("Frame", v8, {
 				BackgroundSlot = backgroundSlot,
 				headerBar = withStyle(function(p2)
 					local createElement2 = Roact.createElement
 					local title
 
-					if not (data.conversationId or v6) then
+					if not (data.conversationId or v7) then
 						title = titleText
 					end
 
-					local v8 = {
+					local v9 = {
 						title = title,
 						barHeight = screenProps,
 						renderLeft = 0,
@@ -241,8 +253,8 @@ return function(data)
 						renderLeft = fn2
 					end
 
-					v8.renderLeft = renderLeft
-					v8.isSecondary = data.isSecondary
+					v9.renderLeft = renderLeft
+					v9.isSecondary = data.isSecondary
 					local renderCenter2
 
 					if data.conversationId then
@@ -251,18 +263,18 @@ return function(data)
 						renderCenter2 = renderCenter
 					end
 
-					v8.renderCenter = renderCenter2
+					v9.renderCenter = renderCenter2
 					local renderRight
 
 					if not data.conversationId then
 						renderRight = fn
 					end
 
-					v8.renderRight = renderRight
-					v8.paddingLeft = udim
-					v8.paddingRight = udim2
-					v8.isTitleCentered = not data.isTitleLeftAligned
-					v8.contentPaddingRight = UDim.new(0, 0)
+					v9.renderRight = renderRight
+					v9.paddingLeft = udim
+					v9.paddingRight = udim2
+					v9.isTitleCentered = not data.isTitleLeftAligned
+					v9.contentPaddingRight = UDim.new(0, 0)
 					local backgroundTransparency
 
 					if v then
@@ -271,13 +283,13 @@ return function(data)
 						backgroundTransparency = p2.Tokens.Color.None.Transparency
 					end
 
-					v8.backgroundTransparency = backgroundTransparency
-					return createElement2(HeaderBar, v8)
+					v9.backgroundTransparency = backgroundTransparency
+					return createElement2(HeaderBar, v9)
 				end)
 			})
 		else
 			local createElement = Roact.createElement
-			local v7 = {
+			local v8 = {
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, 0, 0, screenProps),
 				LayoutOrder = -1,
@@ -289,24 +301,24 @@ return function(data)
 				position = nil
 			end
 
-			v7.Position = position
+			v8.Position = position
 			local backgroundSlot
 
 			if v then
 				backgroundSlot = Roact.createElement(ThemeBackground.ThemeBackgroundHeaderSlot)
 			end
 
-			return createElement("Frame", v7, {
+			return createElement("Frame", v8, {
 				BackgroundSlot = backgroundSlot,
 				headerBar = withStyle(function(p2)
 					local createElement2 = Roact.createElement
 					local title
 
-					if not (data.conversationId or v6) then
+					if not (data.conversationId or v7) then
 						title = titleText
 					end
 
-					local v8 = {
+					local v9 = {
 						title = title,
 						barHeight = screenProps,
 						renderLeft = 0,
@@ -321,12 +333,12 @@ return function(data)
 					}
 					local renderLeft
 
-					if not (data.conversationId or v5) then
+					if not (data.conversationId or v6) then
 						renderLeft = fn2 or nil
 					end
 
-					v8.renderLeft = renderLeft
-					v8.isSecondary = data.isSecondary
+					v9.renderLeft = renderLeft
+					v9.isSecondary = data.isSecondary
 					local renderCenter2
 
 					if data.conversationId then
@@ -335,18 +347,18 @@ return function(data)
 						renderCenter2 = renderCenter
 					end
 
-					v8.renderCenter = renderCenter2
+					v9.renderCenter = renderCenter2
 					local renderRight
 
 					if not data.conversationId then
 						renderRight = fn
 					end
 
-					v8.renderRight = renderRight
-					v8.paddingLeft = udim
-					v8.paddingRight = udim2
-					v8.isTitleCentered = not data.isTitleLeftAligned
-					v8.contentPaddingRight = UDim.new(0, 0)
+					v9.renderRight = renderRight
+					v9.paddingLeft = udim
+					v9.paddingRight = udim2
+					v9.isTitleCentered = not data.isTitleLeftAligned
+					v9.contentPaddingRight = UDim.new(0, 0)
 					local backgroundTransparency
 
 					if v then
@@ -355,8 +367,8 @@ return function(data)
 						backgroundTransparency = p2.Tokens.Color.None.Transparency
 					end
 
-					v8.backgroundTransparency = backgroundTransparency
-					return createElement2(HeaderBar, v8)
+					v9.backgroundTransparency = backgroundTransparency
+					return createElement2(HeaderBar, v9)
 				end)
 			})
 		end

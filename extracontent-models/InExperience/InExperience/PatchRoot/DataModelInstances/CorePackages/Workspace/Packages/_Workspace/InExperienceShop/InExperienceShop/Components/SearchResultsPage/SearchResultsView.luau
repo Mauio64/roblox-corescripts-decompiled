@@ -11,15 +11,7 @@ local Text = Foundation.Text
 local ScrollView = Foundation.ScrollView
 
 local ItemRow = require(InExperienceShop.Components.ItemRow)
-local FFlagEnableInExperienceShopUnifiedLogging = require(InExperienceShop.Flags.FFlagEnableInExperienceShopUnifiedLogging)
-local SharedFlags = require(parent.SharedFlags)
-local FFlagPassShopPurchaseSurfaceToBuyModal = SharedFlags.FFlagPassShopPurchaseSurfaceToBuyModal
-local Analytics
-
-if FFlagEnableInExperienceShopUnifiedLogging then
-	Analytics = require(InExperienceShop.Analytics)
-end
-
+local Analytics = require(InExperienceShop.Analytics)
 local shopPageType
 
 if Analytics then
@@ -28,21 +20,14 @@ else
 	shopPageType = nil
 end
 
-local shopPageType2
-
-if FFlagPassShopPurchaseSurfaceToBuyModal then
-	local Constants = require(InExperienceShop.Analytics.Constants)
-	shopPageType2 = Constants.ShopPageType
-else
-	shopPageType2 = nil
-end
-
+local Constants = require(InExperienceShop.Analytics.Constants)
+local ShopPageType = Constants.ShopPageType
 local useShopImpressionsDetector = require(InExperienceShop.Hooks.useShopImpressionsDetector)
 
-local Constants = require(InExperienceShop.Constants)
+local Constants2 = require(InExperienceShop.Constants)
 require(InExperienceShop.Types)
 
-local v = string.format("Type at least %d characters to search", Constants.SEARCH_MIN_LENGTH)
+local v = string.format("Type at least %d characters to search", Constants2.SEARCH_MIN_LENGTH)
 
 local v2 = { emptyText = "CommonUI.Messages.Response.NoResults" }
 
@@ -56,9 +41,7 @@ local function SearchResultsView(props)
 	})
 
 	local onCanvasPositionChanged = React.useCallback(function(_)
-		if FFlagEnableInExperienceShopUnifiedLogging then
-			v4.onLayoutChange()
-		end
+		v4.onLayoutChange()
 	end, { v4.onLayoutChange })
 
 	local v5 = React.useMemo(function()
@@ -79,13 +62,13 @@ local function SearchResultsView(props)
 				shopPageType = 0,
 				LayoutOrder = 0
 			}
-			local shopPageType3
+			local shopPageType2
 
-			if shopPageType2 then
-				shopPageType3 = shopPageType2.Search
+			if ShopPageType then
+				shopPageType2 = ShopPageType.Search
 			end
 
-			v6.shopPageType = shopPageType3
+			v6.shopPageType = shopPageType2
 			v6.LayoutOrder = k
 			children[v5] = createElement(ItemRow, v6)
 		end
@@ -109,46 +92,27 @@ local function SearchResultsView(props)
 	local scroll
 
 	if text == nil then
-		local createElement2 = React.createElement
-		local v7 = { Size = UDim2.fromScale(1, 1), onCanvasPositionChanged = 0, scroll = 0 }
-
-		if not FFlagEnableInExperienceShopUnifiedLogging then
-			onCanvasPositionChanged = nil
-		end
-
-		v7.onCanvasPositionChanged = onCanvasPositionChanged
-
-		v7.scroll = {
-			AutomaticCanvasSize = Enum.AutomaticSize.Y,
-			CanvasSize = UDim2.fromScale(1, 0),
-			ScrollingDirection = Enum.ScrollingDirection.Y,
-			scrollBarVisibility = Foundation.Enums.Visibility.None
-		}
-
-		local createElement3 = React.createElement
-		local ref
-
-		if FFlagEnableInExperienceShopUnifiedLogging then
-			ref = v4.gridRef
-		end
-
-		scroll = createElement2(ScrollView, v7, {
-			Content = createElement3(View, {
+		scroll = React.createElement(ScrollView, {
+			Size = UDim2.fromScale(1, 1),
+			onCanvasPositionChanged = onCanvasPositionChanged,
+			scroll = {
+				AutomaticCanvasSize = Enum.AutomaticSize.Y,
+				CanvasSize = UDim2.fromScale(1, 0),
+				ScrollingDirection = Enum.ScrollingDirection.Y,
+				scrollBarVisibility = Foundation.Enums.Visibility.None
+			}
+		}, {
+			Content = React.createElement(View, {
 				tag = "col gap-medium size-full-0 auto-y padding-x-xlarge padding-bottom-xlarge padding-top-medium",
-				ref = ref,
-				onAbsoluteSizeChanged = FFlagEnableInExperienceShopUnifiedLogging and function(_)
+				ref = v4.gridRef,
+				onAbsoluteSizeChanged = function(_)
 					v4.onLayoutChange()
-				end or nil
+				end
 			}, v5)
 		})
 	end
 
-	local impressionsDetector
-
-	if FFlagEnableInExperienceShopUnifiedLogging then
-		impressionsDetector = v4.impressionsDetector
-	end
-
+	local v7 = { Scroll = scroll, ImpressionsDetector = v4.impressionsDetector, Message = 0 }
 	local message
 
 	if text ~= nil then
@@ -167,11 +131,8 @@ local function SearchResultsView(props)
 		)
 	end
 
-	return createElement(View, v6, {
-		Scroll = scroll,
-		ImpressionsDetector = impressionsDetector,
-		Message = message
-	})
+	v7.Message = message
+	return createElement(View, v6, v7)
 end
 
 return SearchResultsView

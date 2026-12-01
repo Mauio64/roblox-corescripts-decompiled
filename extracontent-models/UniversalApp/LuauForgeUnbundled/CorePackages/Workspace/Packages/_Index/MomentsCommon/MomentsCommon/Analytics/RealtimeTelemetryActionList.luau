@@ -258,14 +258,33 @@ local function normalizeCommentTranslationShown(p2)
 	return "unknown"
 end
 
-local function formatFeedOperationInfo(data, callback)
-	local v18 = { status = data.status, feedType = data.feedType }
-
-	if data.status == "failed" then
-		v18.failureReason = callback(data.failureReason)
+local function normalizeTimeLimitState(p2)
+	if p2 == "time_up" or p2 == "moments_off" then
+		return p2
 	end
 
-	return v18
+	return "unknown"
+end
+
+local v18 = {
+	comments = "comments",
+	reactionMilestone = "reactionMilestone",
+	likes = "likes",
+	rollup = "rollup"
+}
+
+local function normalizeEngagementToastKind(p2)
+	return v18[p2] or "unknown"
+end
+
+local function formatFeedOperationInfo(data, callback)
+	local v19 = { status = data.status, feedType = data.feedType }
+
+	if data.status == "failed" then
+		v19.failureReason = callback(data.failureReason)
+	end
+
+	return v19
 end
 
 return {
@@ -294,27 +313,27 @@ return {
 				type = supportedTelemetryBackends.RobloxTelemetryCounter,
 				incrementValue = 1,
 				format = function(data)
-					local v19 = { status = data.status, feedType = data.feedType }
+					local v20 = { status = data.status, feedType = data.feedType }
 
 					if data.status ~= "failed" then
-						return v19
+						return v20
 					end
 
-					local v20 = data.failureReason
+					local v21 = data.failureReason
 
-					if v20 == nil or v20 == "" then
-						v20 = "unknown"
+					if v21 == nil or v21 == "" then
+						v21 = "unknown"
 					else
-						v20 = v20 ~= "requestFailed"
-							and v20 ~= "malformedResponse"
-							and (not FFlagMomentsParentTimeLimit or v20 ~= "parentalTimeLimitReached")
+						v21 = v21 ~= "requestFailed"
+							and v21 ~= "malformedResponse"
+							and (not FFlagMomentsParentTimeLimit or v21 ~= "parentalTimeLimitReached")
 							and "unknown"
-							or v20
+							or v21
 					end
 
-					v19.failureReason = v20
+					v20.failureReason = v21
 
-					return v19
+					return v20
 				end
 			}
 		}
@@ -329,27 +348,27 @@ return {
 				type = supportedTelemetryBackends.RobloxTelemetryCounter,
 				incrementValue = 1,
 				format = function(data)
-					local v19 = { status = data.status, feedType = data.feedType }
+					local v20 = { status = data.status, feedType = data.feedType }
 
 					if data.status ~= "failed" then
-						return v19
+						return v20
 					end
 
-					local v20 = data.failureReason
+					local v21 = data.failureReason
 
-					if v20 == nil or v20 == "" then
-						v20 = "unknown"
+					if v21 == nil or v21 == "" then
+						v21 = "unknown"
 					else
-						v20 = v20 ~= "requestFailed"
-							and v20 ~= "malformedResponse"
-							and (not FFlagMomentsParentTimeLimit or v20 ~= "parentalTimeLimitReached")
+						v21 = v21 ~= "requestFailed"
+							and v21 ~= "malformedResponse"
+							and (not FFlagMomentsParentTimeLimit or v21 ~= "parentalTimeLimitReached")
 							and "unknown"
-							or v20
+							or v21
 					end
 
-					v19.failureReason = v20
+					v20.failureReason = v21
 
-					return v19
+					return v20
 				end
 			}
 		}
@@ -364,14 +383,14 @@ return {
 				type = supportedTelemetryBackends.RobloxTelemetryCounter,
 				incrementValue = 1,
 				format = function(data)
-					local v19 = normalizeMediaFailureReason
-					local v20 = { status = data.status, feedType = data.feedType }
+					local v20 = normalizeMediaFailureReason
+					local v21 = { status = data.status, feedType = data.feedType }
 
 					if data.status == "failed" then
-						v20.failureReason = v19(data.failureReason)
+						v21.failureReason = v20(data.failureReason)
 					end
 
-					return v20
+					return v21
 				end
 			}
 		}
@@ -486,20 +505,20 @@ return {
 				type = supportedTelemetryBackends.RobloxTelemetryCounter,
 				incrementValue = 1,
 				format = function(data)
-					local v19 = {
+					local v20 = {
 						step = v7[data.step] or "unknown"
 					}
 
 					if data.status ~= nil then
 						local status = data.status
-						v19.status = status ~= "success" and status ~= "failed" and "unknown" or status
+						v20.status = status ~= "success" and status ~= "failed" and "unknown" or status
 					end
 
 					if data.reason ~= nil then
-						v19.reason = v8[data.reason] or "unknown"
+						v20.reason = v8[data.reason] or "unknown"
 					end
 
-					return v19
+					return v20
 				end
 			}
 		}
@@ -649,23 +668,23 @@ return {
 				type = supportedTelemetryBackends.RobloxTelemetryCounter,
 				incrementValue = 1,
 				format = function(data)
-					local v19 = v12[data.status] or "unknown"
-					local v20 = {
-						status = v19,
+					local v20 = v12[data.status] or "unknown"
+					local v21 = {
+						status = v20,
 						loadType = v13[data.loadType] or "unknown",
 						surface = 0
 					}
 					local surface = data.surface
-					v20.surface = surface ~= "watch_tab" and surface ~= "profile" and "unknown" or surface
+					v21.surface = surface ~= "watch_tab" and surface ~= "profile" and "unknown" or surface
 
-					if v19 == "failed" then
+					if v20 == "failed" then
 						local failureReason = data.failureReason
-						v20.failureReason = (failureReason == nil or string.find(failureReason, "^unknown_") ~= nil)
+						v21.failureReason = (failureReason == nil or string.find(failureReason, "^unknown_") ~= nil)
 							and "unknown"
 							or failureReason
 					end
 
-					return v20
+					return v21
 				end
 			}
 		}
@@ -680,22 +699,22 @@ return {
 				type = supportedTelemetryBackends.RobloxTelemetryCounter,
 				incrementValue = 1,
 				format = function(data)
-					local v19 = v14[data.status] or "unknown"
+					local v20 = v14[data.status] or "unknown"
 
 					local surface = data.surface
-					local v20 = {
-						status = v19,
+					local v21 = {
+						status = v20,
 						surface = surface ~= "watch_tab" and surface ~= "profile" and "unknown" or surface
 					}
 
-					if v15[v19] then
+					if v15[v20] then
 						local failureReason = data.failureReason
-						v20.failureReason = (failureReason == nil or string.find(failureReason, "^unknown_") ~= nil)
+						v21.failureReason = (failureReason == nil or string.find(failureReason, "^unknown_") ~= nil)
 							and "unknown"
 							or failureReason
 					end
 
-					return v20
+					return v21
 				end
 			}
 		}
@@ -710,26 +729,26 @@ return {
 				type = supportedTelemetryBackends.RobloxTelemetryCounter,
 				incrementValue = 1,
 				format = function(data)
-					local v19 = v16[data.status] or "unknown"
+					local v20 = v16[data.status] or "unknown"
 
 					local action = data.action
-					local v20 = {
-						status = v19,
+					local v21 = {
+						status = v20,
 						action = action ~= "add" and action ~= "remove" and "unknown" or action,
 						surface = 0
 					}
 
 					local surface = data.surface
-					v20.surface = surface ~= "watch_tab" and surface ~= "profile" and "unknown" or surface
+					v21.surface = surface ~= "watch_tab" and surface ~= "profile" and "unknown" or surface
 
-					if v19 == "failed" then
+					if v20 == "failed" then
 						local failureReason = data.failureReason
-						v20.failureReason = (failureReason == nil or string.find(failureReason, "^unknown_") ~= nil)
+						v21.failureReason = (failureReason == nil or string.find(failureReason, "^unknown_") ~= nil)
 							and "unknown"
 							or failureReason
 					end
 
-					return v20
+					return v21
 				end
 			}
 		}
@@ -745,22 +764,22 @@ return {
 				incrementValue = 1,
 				format = function(data)
 					local status = data.status
-					local v19 = status ~= "already_deleted" and (v16[status] or "unknown") or status
+					local v20 = status ~= "already_deleted" and (v16[status] or "unknown") or status
 
 					local surface = data.surface
-					local v20 = {
-						status = v19,
+					local v21 = {
+						status = v20,
 						surface = surface ~= "watch_tab" and surface ~= "profile" and "unknown" or surface
 					}
 
-					if v19 == "failed" then
+					if v20 == "failed" then
 						local failureReason = data.failureReason
-						v20.failureReason = (failureReason == nil or string.find(failureReason, "^unknown_") ~= nil)
+						v21.failureReason = (failureReason == nil or string.find(failureReason, "^unknown_") ~= nil)
 							and "unknown"
 							or failureReason
 					end
 
-					return v20
+					return v21
 				end
 			}
 		}
@@ -776,14 +795,14 @@ return {
 				incrementValue = 1,
 				format = function(p2)
 					local status = p2.status
-					local v19 = {
+					local v20 = {
 						status = status ~= "clicked" and "unknown" or status,
 						surface = 0
 					}
 
 					local surface = p2.surface
-					v19.surface = surface ~= "watch_tab" and surface ~= "profile" and "unknown" or surface
-					return v19
+					v20.surface = surface ~= "watch_tab" and surface ~= "profile" and "unknown" or surface
+					return v20
 				end
 			}
 		}
@@ -798,13 +817,13 @@ return {
 				type = supportedTelemetryBackends.RobloxTelemetryCounter,
 				incrementValue = 1,
 				format = function(p2)
-					local v19 = {
+					local v20 = {
 						status = v16[p2.status] or "unknown",
 						surface = 0
 					}
 					local surface = p2.surface
-					v19.surface = surface ~= "watch_tab" and surface ~= "profile" and "unknown" or surface
-					return v19
+					v20.surface = surface ~= "watch_tab" and surface ~= "profile" and "unknown" or surface
+					return v20
 				end
 			}
 		}
@@ -819,13 +838,13 @@ return {
 				type = supportedTelemetryBackends.RobloxTelemetryCounter,
 				incrementValue = 1,
 				format = function(p2)
-					local v19 = {
+					local v20 = {
 						query = v17[p2.query] or "unknown",
 						status = 0
 					}
 					local status = p2.status
-					v19.status = status ~= "success" and status ~= "failed" and "unknown" or status
-					return v19
+					v20.status = status ~= "success" and status ~= "failed" and "unknown" or status
+					return v20
 				end
 			}
 		}
@@ -839,13 +858,13 @@ return {
 			{
 				type = supportedTelemetryBackends.RobloxTelemetryStat,
 				format = function(p2)
-					local v19 = {
+					local v20 = {
 						query = v17[p2.query] or "unknown",
 						status = 0
 					}
 					local status = p2.status
-					v19.status = status ~= "success" and status ~= "failed" and "unknown" or status
-					return v19
+					v20.status = status ~= "success" and status ~= "failed" and "unknown" or status
+					return v20
 				end
 			}
 		}
@@ -861,14 +880,49 @@ return {
 				incrementValue = 1,
 				format = function(p2)
 					local status = p2.status
-					local v19 = {
+					local v20 = {
 						status = status ~= "translated" and status ~= "original" and "unknown" or status,
 						surface = 0
 					}
 
 					local surface = p2.surface
-					v19.surface = surface ~= "watch_tab" and surface ~= "profile" and "unknown" or surface
-					return v19
+					v20.surface = surface ~= "watch_tab" and surface ~= "profile" and "unknown" or surface
+					return v20
+				end
+			}
+		}
+	}),
+	[RealtimeEventNames.MomentsTimeLimitShown] = telemetry.new({
+		name = RealtimeEventNames.MomentsTimeLimitShown,
+		description = "Counts the parent-managed daily limit's screens in real time by state: time_up (today's limit is used up) or moments_off (the limit is 0). Counted at the same point as the product time-limit-shown event.",
+		lastUpdated = { 2026, 11, 12 },
+		throttlingThousandths = 10000,
+		backendsList = {
+			{
+				type = supportedTelemetryBackends.RobloxTelemetryCounter,
+				incrementValue = 1,
+				format = function(p2)
+					local state = p2.state
+					return {
+						state = state ~= "time_up" and state ~= "moments_off" and "unknown" or state
+					}
+				end
+			}
+		}
+	}),
+	[RealtimeEventNames.MomentsEngagementToastShown] = telemetry.new({
+		name = RealtimeEventNames.MomentsEngagementToastShown,
+		description = "Counts engagement toasts shown in Moments in real time by kind: comments, reactionMilestone, likes or rollup (a digest). Counted at the same point as the product engagement-toast-shown event.",
+		lastUpdated = { 2026, 11, 17 },
+		throttlingThousandths = 10000,
+		backendsList = {
+			{
+				type = supportedTelemetryBackends.RobloxTelemetryCounter,
+				incrementValue = 1,
+				format = function(p2)
+					return {
+						kind = v18[p2.kind] or "unknown"
+					}
 				end
 			}
 		}

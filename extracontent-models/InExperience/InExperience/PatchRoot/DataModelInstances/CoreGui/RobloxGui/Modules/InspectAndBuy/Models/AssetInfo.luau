@@ -5,6 +5,9 @@ local Dash = require(CorePackages.Packages.Dash)
 local AvatarExperienceFlags = require(CorePackages.Workspace.Packages.AvatarExperienceFlags)
 local FFlagAXMarketplaceLicensing = AvatarExperienceFlags.FFlagAXMarketplaceLicensing
 
+local AvatarExperienceFlags2 = require(CorePackages.Workspace.Packages.AvatarExperienceFlags)
+local FFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags2.FFlagAXIaBPlusExclusiveUpsell
+
 local parent = script.Parent.Parent
 
 local MockId = require(parent.MockId)
@@ -97,6 +100,10 @@ function AssetInfo.fromAvatarPreviewItem(data)
 
 	if FFlagAXMarketplaceLicensing then
 		v.itemLicensingInfo = parseItemLicensing(getRawItemLicensingInfo(data))
+	end
+
+	if FFlagAXIaBPlusExclusiveUpsell then
+		v.isPlusExclusive = data.isPlusExclusive
 	end
 
 	if not data.itemRestrictions then

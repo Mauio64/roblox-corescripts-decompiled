@@ -1,0 +1,12 @@
+local React = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/React")
+
+local context = React.createContext({
+	tryMuteExperienceVoice = function() end
+})
+
+return {
+	Context = context,
+	useFriendsCallingExternal = function()
+		return React.useContext(context)
+	end
+}

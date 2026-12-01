@@ -18,6 +18,8 @@ local IconSize = UIBlox.App.ImageSet.Enum.IconSize
 
 local Display = require(CorePackages.Workspace.Packages.Display)
 local getUIScale = Display.GetDisplayStore(false).getUIScale
+local CoreScriptsCommon = require(CorePackages.Workspace.Packages.CoreScriptsCommon)
+local InGameMenu = CoreScriptsCommon.Constants.InGameMenu
 
 local defineFastFlag = game:DefineFastFlag("IncreaseUtilityRowTextSizeConsole", false)
 
@@ -219,9 +221,9 @@ local v7 = getViewportSize()
 local v8 = v7 and UserInputService.TouchEnabled and (v7.Y < 500 or v7.X < 700)
 local v9 = {
 	PaddingTop = UDim.new(0, 0),
-	PaddingLeft = UDim.new(0, 20),
-	PaddingRight = UDim.new(0, 20),
-	PaddingBottom = UDim.new(0, 14)
+	PaddingLeft = UDim.new(0, InGameMenu.HubPaddingX),
+	PaddingRight = UDim.new(0, InGameMenu.HubPaddingX),
+	PaddingBottom = UDim.new(0, InGameMenu.HubPaddingBottom)
 }
 
 local v10 = {

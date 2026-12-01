@@ -27,6 +27,8 @@ local fFlagLuaAppSduiEventDetailsActionBarInFeed = require("@game/CorePackages/W
 local fStringLuaAppSduiEventDetailsIxpLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/VirtualEvents/SharedFlags").FStringLuaAppSduiEventDetailsIxpLayer
 local fFlagSduiPageEntryUseSharedHooks = require("@game/CorePackages/Workspace/Packages/_Workspace/VirtualEvents/SharedFlags").FFlagSduiPageEntryUseSharedHooks
 
+local fFlagLuaAppSduiEventDetailsSheetFocusNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/VirtualEvents/SharedFlags").FFlagLuaAppSduiEventDetailsSheetFocusNavigation
+
 local function getFromPropsOrNavigationParams(p2, p3)
 	local v5 = p2.navigation and p2.navigation.getParam("extraProps")
 	return p2[p3] or v5 and v5[p3]
@@ -66,6 +68,41 @@ local function SduiEventDetailsPage(props)
 			v11.goBack()
 		end
 	end, { v11, v12, v13 })
+	local state, v16, v17, v18
+
+	if fFlagLuaAppSduiEventDetailsSheetFocusNavigation then
+		local setState
+		state, setState = React.useState(false)
+
+		v16 = React.useCallback(function()
+			setState(true)
+		end, {})
+
+		React.useEffect(function()
+			if not v13 then
+				setState(false)
+			end
+		end, { v13 })
+		v17 = React.useCallback(function()
+			setState(false)
+			v15()
+		end, { v15 })
+		local v19 = require("@game/CorePackages/Workspace/Packages/_Workspace/VirtualEvents/VirtualEvents/Components/SduiEventDetailsPage/useEventDetailsSheetFocusNavigation")(v16, v13)
+		local ref = React.useRef(nil)
+		local v20 = React.useCallback(function(current)
+			if current and ref.current and current ~= ref.current then
+				setState(false)
+			end
+
+			if current then
+				ref.current = current
+			end
+		end, {})
+		v18 = require("@game/CorePackages/Workspace/Packages/_Workspace/VirtualEvents/ReactUtils").useComposedRef(v19, v20)
+	else
+		v17 = v15
+		state = false
+	end
 
 	React.useEffect(function()
 		if eventId then
@@ -97,15 +134,18 @@ local function SduiEventDetailsPage(props)
 
 	local createElement = React.createElement
 	local root = Foundation.Sheet.Root
-	local v16 = {
-		isOpen = v13,
+	local v20 = if fFlagLuaAppSduiEventDetailsSheetFocusNavigation and v13 then not state else v13
+	local v19 = {
+		isOpen = v20,
 		snapPoints = { 1 },
 		displaySize = Foundation.Enums.DialogSize.Large,
 		preferCenterSheet = v14,
 		centerSheetHeight = fFlagLuaAppSduiEventDetailsCenterSheet and 1 or nil,
-		onClose = v15
+		onClose = v17,
+		ref = v18
 	}
-	local v17 = {
+
+	local v21 = {
 		FullBleed = React.createElement(Foundation.Sheet.FullBleed, {
 			aspectRatio = 16 / 9
 		}, {
@@ -119,26 +159,47 @@ local function SduiEventDetailsPage(props)
 				AutomaticSize = Enum.AutomaticSize.None
 			})
 		}),
-		Content = React.createElement(
-			Foundation.Sheet.Content,
-			{ scrollingFrameRef = ref },
-			React.createElement(sduiPageEntryPoint, {
-				appPage = appPage.EventDetails,
-				configKey = v9,
-				identifier = fFlagSduiPageEntryUseSharedHooks and "event_details_feed" or v9 .. "_event_details_feed",
-				pageTimer = v10,
-				includeNavigationHeaderBar = false,
-				backgroundStyle = v5.Color.None,
-				disableRootPadding = true,
-				scrollingFrameRef = ref,
-				snackbarPortalLayoutOrder = 2147483647,
-				loadingSlot = React.createElement(EventDetailsFeedSkeleton)
-			})
-		),
+		Content = 0,
 		Actions = 0
 	}
 
-	local v18 = if not fFlagLuaAppSduiEventDetailsActionBarInFeed then React.createElement(
+	local createElement2 = React.createElement
+	local content = Foundation.Sheet.Content
+
+	local createElement3 = React.createElement
+	local v24 = {
+		appPage = appPage.EventDetails,
+		configKey = v9,
+		identifier = fFlagSduiPageEntryUseSharedHooks and "event_details_feed" or v9 .. "_event_details_feed",
+		onCloseActivated = 0,
+		pageTimer = 0,
+		includeNavigationHeaderBar = false,
+		backgroundStyle = 0,
+		disableRootPadding = true,
+		scrollingFrameRef = 0,
+		snackbarPortalLayoutOrder = 2147483647,
+		loadingSlot = 0
+	}
+
+	if not fFlagLuaAppSduiEventDetailsSheetFocusNavigation then
+		v16 = nil
+	end
+
+	v24.onCloseActivated = v16
+	v24.pageTimer = v10
+
+	v24.backgroundStyle = v5.Color.None
+
+	v24.scrollingFrameRef = ref
+
+	v24.loadingSlot = React.createElement(EventDetailsFeedSkeleton)
+	v21.Content = createElement2(
+		content,
+		{ scrollingFrameRef = ref },
+		createElement3(sduiPageEntryPoint, v24)
+	)
+
+	local v25 = if not fFlagLuaAppSduiEventDetailsActionBarInFeed then React.createElement(
 		Foundation.Sheet.Actions,
 		nil,
 		React.createElement(sduiFeatureEntryPoint, {
@@ -149,8 +210,8 @@ local function SduiEventDetailsPage(props)
 			shouldDisplayError = false
 		})
 	) else nil
-	v17.Actions = v18
-	return createElement(root, v16, v17)
+	v21.Actions = v25
+	return createElement(root, v19, v21)
 end
 
 return React.memo(SduiEventDetailsPage)

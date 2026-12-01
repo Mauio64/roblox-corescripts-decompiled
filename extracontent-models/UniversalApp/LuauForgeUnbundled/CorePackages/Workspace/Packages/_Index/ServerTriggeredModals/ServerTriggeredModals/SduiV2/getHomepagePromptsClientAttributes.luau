@@ -11,6 +11,7 @@ local FFlagHomepagePromptsHalloween2026Theme = require("@game/CorePackages/Works
 local FFlagAppThemeHalloween2026 = require("@game/CorePackages/Workspace/Packages/_Index/ServerTriggeredModals/SharedFlags/FFlagAppThemeHalloween2026")
 local FFlagAppThemeHalloween2026ForAll = require("@game/CorePackages/Workspace/Packages/_Index/ServerTriggeredModals/SharedFlags/FFlagAppThemeHalloween2026ForAll")
 
+local fFlagUIScaleDiscoveryEducation = SharedFlags.FFlagUIScaleDiscoveryEducation
 local Promise = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/Promise")
 local NotificationsUpsell = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/NotificationsUpsell")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/React")
@@ -46,6 +47,20 @@ local function readStoredNumber(p2)
 	return false, -1
 end
 
+local function getUIScaleSavedHundredths()
+	if not (require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/AppCommonLib").isTenFootInterface() and SharedFlags.FFlagUnifyConsoleSettingsPage and SharedFlags.FFlagUIScaleEngineOptions) then
+		return nil
+	end
+
+	local v6 = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/Responsive").UIScaleOptions.get(game:GetService("GuiService"))
+
+	if v6 == nil then
+		return nil
+	end
+
+	return (tostring(v6.savedHundredths))
+end
+
 local function getExistingHomepageClientAttributes()
 	local existingHomepageClientAttributes = {}
 
@@ -59,6 +74,14 @@ local function getExistingHomepageClientAttributes()
 		and not getAppFeaturePolicies().getDisableBlackbirdEntrypoints()
 	then
 		existingHomepageClientAttributes.isPlusUpsellSheetPromptSupported = "true"
+	end
+
+	if fFlagUIScaleDiscoveryEducation then
+		local uiScaleSavedHundredths = getUIScaleSavedHundredths()
+
+		if uiScaleSavedHundredths ~= nil then
+			existingHomepageClientAttributes.uiScaleSavedHundredths = uiScaleSavedHundredths
+		end
 	end
 
 	local success, item = pcall(

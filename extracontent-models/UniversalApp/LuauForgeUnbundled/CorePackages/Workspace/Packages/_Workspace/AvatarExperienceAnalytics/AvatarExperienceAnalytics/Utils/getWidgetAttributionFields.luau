@@ -1,4 +1,5 @@
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceCommon")
+require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/Generated/UnifiedEventTypes")
 
 local function getWidgetAttributionFields(data)
 	if data == nil or data.widgetType == nil then

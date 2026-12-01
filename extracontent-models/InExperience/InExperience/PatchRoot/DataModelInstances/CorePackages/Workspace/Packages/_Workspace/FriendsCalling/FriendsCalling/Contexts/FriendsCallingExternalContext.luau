@@ -1,0 +1,14 @@
+local parent = script:FindFirstAncestor("FriendsCalling").Parent
+
+local React = require(parent.React)
+
+local context = React.createContext({
+	tryMuteExperienceVoice = function() end
+})
+
+return {
+	Context = context,
+	useFriendsCallingExternal = function()
+		return React.useContext(context)
+	end
+}

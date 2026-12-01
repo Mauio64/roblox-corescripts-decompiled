@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/UniversalAppPolicy").useAppPolicy
+return require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/UniversalAppPolicy").useAppPolicy

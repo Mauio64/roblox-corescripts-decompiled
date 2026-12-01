@@ -17,7 +17,7 @@ local v5 = {
 	end
 }
 
-function LUAUFORGE_MODULE_GLOBALS_cHW_utf8Sub(value, p2, p3)
+function LUAUFORGE_MODULE_GLOBALS_cNE_utf8Sub(value, p2, p3)
 	local v6 = utf8.offset(value, p2)
 	local v7 = utf8.offset(value, p3 + 1)
 
@@ -103,7 +103,7 @@ local function formatString(text2)
 				continue
 			end
 
-			local v12 = LUAUFORGE_MODULE_GLOBALS_cHW_utf8Sub(text3, v10.Position + 1, v11.Position)
+			local v12 = LUAUFORGE_MODULE_GLOBALS_cNE_utf8Sub(text3, v10.Position + 1, v11.Position)
 
 			for k, v13 in pairs(v5) do
 				if v8[k] > 0 then
@@ -169,7 +169,7 @@ local function formatString(text2)
 				continue
 			end
 
-			local v12 = LUAUFORGE_MODULE_GLOBALS_cHW_utf8Sub(v6, v10.Position + 1, v11.Position)
+			local v12 = LUAUFORGE_MODULE_GLOBALS_cNE_utf8Sub(v6, v10.Position + 1, v11.Position)
 
 			for k, v13 in pairs(v5) do
 				if v8[k] > 0 then

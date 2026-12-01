@@ -20,16 +20,20 @@ local shouldShowJoinCta = require(GameInvite.utils.shouldShowJoinCta)
 local FFlagGameInviteInExpJoinCta = require(GameInvite.Flags.FFlagGameInviteInExpJoinCta)
 local FFlagGameInviteInExpLivePresence = require(GameInvite.Flags.FFlagGameInviteInExpLivePresence)
 local FFlagGameInviteInExpRefetchOnPresenceEvent = require(GameInvite.Flags.FFlagGameInviteInExpRefetchOnPresenceEvent)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagGameInviteEnableJoinForPioneer = SharedFlags.FFlagGameInviteEnableJoinForPioneer
 local useRefetchOnlineFriendsOnPresenceEvent
 
-if FFlagGameInviteInExpRefetchOnPresenceEvent then
+if FFlagGameInviteInExpRefetchOnPresenceEvent or FFlagGameInviteEnableJoinForPioneer then
 	useRefetchOnlineFriendsOnPresenceEvent = require(script.Parent.useRefetchOnlineFriendsOnPresenceEvent)
 else
 	useRefetchOnlineFriendsOnPresenceEvent = nil
 end
 
-local SharedFlags = require(parent.SharedFlags)
-local FFlagUserListHideNotJoinableJoin = SharedFlags.FFlagUserListHideNotJoinableJoin
+local NotificationsCommon = require(parent.NotificationsCommon)
+local isGameInviteJoinForPioneerEnabled = NotificationsCommon.isGameInviteJoinForPioneerEnabled
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagUserListHideNotJoinableJoin = SharedFlags2.FFlagUserListHideNotJoinableJoin
 local isPioneerLaunch
 
 if FFlagUserListHideNotJoinableJoin then
@@ -82,7 +86,7 @@ local function useGameInviteFriendsListViewModel(p)
 		return p2.getExperienceInviteShareLinkEnabled()
 	end)
 
-	if FFlagGameInviteInExpLivePresence then
+	if FFlagGameInviteInExpLivePresence or isGameInviteJoinForPioneerEnabled() then
 		React.useEffect(function()
 			DataHydration.Friends.FriendsStore.get().RefetchOnlineFriends()
 		end, {})
@@ -106,19 +110,19 @@ local function useGameInviteFriendsListViewModel(p)
 
 	local friendsById = v4.friendsById
 
-	if FFlagGameInviteInExpRefetchOnPresenceEvent then
+	if FFlagGameInviteInExpRefetchOnPresenceEvent or isGameInviteJoinForPioneerEnabled() then
 		useRefetchOnlineFriendsOnPresenceEvent(friendsById)
 	end
 
 	local joinCard
 
-	if FFlagGameInviteInExpJoinCta then
+	if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then
 		joinCard = useGameInviteJoinCard(tostring(game.GameId), game.JobId)
 	end
 
 	local v5
 
-	if FFlagGameInviteInExpJoinCta then
+	if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then
 		v5 = useJoinCtaConfig(friendsById, v2, joinCard.open)
 	end
 
@@ -161,13 +165,13 @@ local function useGameInviteFriendsListViewModel(p)
 	v6.showShareGameInviteLink = canShareGameInviteLink(game.GameId, v2, v3)
 	local ctaConfig
 
-	if FFlagGameInviteInExpJoinCta then
+	if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then
 		ctaConfig = v5
 	end
 
 	v6.ctaConfig = ctaConfig
 
-	if not FFlagGameInviteInExpJoinCta or v5 == nil then
+	if not (FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled()) or v5 == nil then
 		joinCard = nil
 	end
 

@@ -21,6 +21,8 @@ local SharedFlags = require(parent.SharedFlags)
 local FIntLuaAppGameTileVideoDwellTimeInSec = SharedFlags.FIntLuaAppGameTileVideoDwellTimeInSec
 local SharedFlags2 = require(parent.SharedFlags)
 local FIntLuaAppGameTileVideoVisiblePercent = SharedFlags2.FIntLuaAppGameTileVideoVisiblePercent
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagLuaAppSduiFullBleedHero = SharedFlags3.FFlagLuaAppSduiFullBleedHero
 
 local function SduiGameVideoThumbnail(props)
 	local playabilityStore = DataHydration.Game.getPlayabilityStore(false)
@@ -53,7 +55,8 @@ local function SduiGameVideoThumbnail(props)
 		setState(v3())
 	end, { props.universeId, v2, playabilityStore, v3 })
 
-	return React.createElement(SduiVideoThumbnail, {
+	local createElement = React.createElement
+	local v4 = {
 		sduiContext = props.sduiContext,
 		videoPlayer = props.videoPlayer,
 		imageComponent = props.imageComponent,
@@ -67,8 +70,17 @@ local function SduiGameVideoThumbnail(props)
 		isHovered = props.isHovered,
 		isSelected = props.isSelected,
 		cornerRadius = props.cornerRadius,
-		playbackCandidateRef = props.playbackCandidateRef
-	})
+		playbackCandidateRef = props.playbackCandidateRef,
+		isUserIntentModeAutoplayCandidate = 0
+	}
+	local isUserIntentModeAutoplayCandidate
+
+	if FFlagLuaAppSduiFullBleedHero then
+		isUserIntentModeAutoplayCandidate = props.isUserIntentModeAutoplayCandidate
+	end
+
+	v4.isUserIntentModeAutoplayCandidate = isUserIntentModeAutoplayCandidate
+	return createElement(SduiVideoThumbnail, v4)
 end
 
 return SduiGameVideoThumbnail

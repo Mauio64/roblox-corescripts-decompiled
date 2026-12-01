@@ -3,7 +3,10 @@ local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Gam
 local useTokens = Foundation.Hooks.useTokens
 local normalizeFontFace = Foundation.Utility.normalizeFontFace
 
-local useDispatch = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/RoactUtils").Hooks.RoactRodux.useDispatch
+local RoactUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/RoactUtils")
+local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
+local getTestId = RoactUtils.getTestId
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
 local useRoactService = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/RobloxAppHooks").useRoactService
 local appLinking = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/RoactServiceTags").AppLinking
@@ -65,6 +68,9 @@ local function PlayButtonUpsellBody(p2)
 	end
 
 	v11[activated] = v9
+	local tag = React.Tag
+	local v12 = if fFlagLuaAppAddTestIdsForArrow then getTestId("play-button-upsell-dialog-body") else nil
+	v11[tag] = v12
 	return createElement("TextButton", v11)
 end
 

@@ -1,16 +1,20 @@
-local CorePackages = game:GetService("CorePackages")
+game:DefineFastInt("LuaAppAccountSecurityPromptRollout", 0)
+game:DefineFastFlag("LuaAppAccountSecurityPromptRolloutEnabledForAll", false)
 
-local module = require("@luauforge/bundled/fyX")
-local enumerate = require(CorePackages.Packages.enumerate)
+return function(p2): boolean
+	if game:GetFastFlag("LuaAppAccountSecurityPromptRolloutEnabledForAll") then
+		return true
+	end
 
-local v5 = {
-	EXPERIENCE_AFFILIATE_DEEP_LINK_FALLBACK_TYPE_INVALID = 0,
-	EXPERIENCE_AFFILIATE_DEEP_LINK_FALLBACK_TYPE_PROFILE = 1,
-	EXPERIENCE_AFFILIATE_DEEP_LINK_FALLBACK_TYPE_HOME = 2
-}
+	local fastInt = game:GetFastInt("LuaAppAccountSecurityPromptRollout")
 
-local v6 = enumerate("ExperienceAffiliateDeepLinkFallbackType", v5)
+	if fastInt <= 0 then
+		return false
+	end
 
-module(v6, v5)
+	if p2 and p2 ~= "" then
+		return (p2 + 37) % 100 < fastInt
+	end
 
-return v6
+	return false
+end

@@ -1,1 +1,1 @@
-return require("@luauforge/bundled/grL").Requests.SignUpRequests
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/LoggingProtocol/LoggingProtocol"))

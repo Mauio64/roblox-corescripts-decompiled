@@ -2,10 +2,14 @@ local InExperienceCloudPlay = script:FindFirstAncestor("InExperienceCloudPlay")
 local parent = InExperienceCloudPlay.Parent
 
 local React = require(parent.React)
+local Localization = require(parent.Localization)
+local useLocalization = Localization.Hooks.useLocalization
 local TransientUIOverlay = require(parent.TransientUIOverlay)
 local getCloudClientService = require(InExperienceCloudPlay.getCloudClientService)
 local useSecondsLeft = require(InExperienceCloudPlay.Hooks.useSecondsLeft)
 local useServiceProperty = require(InExperienceCloudPlay.Hooks.useServiceProperty)
+local FFlagLuaAppCloudClientRobloxRealityNameParam = require(InExperienceCloudPlay.Flags.FFlagLuaAppCloudClientRobloxRealityNameParam)
+local FStringLuaAppCloudClientRobloxRealityName = require(InExperienceCloudPlay.Flags.FStringLuaAppCloudClientRobloxRealityName)
 
 local function RestyleTimeLimitSnackbar(): nil
 	local v = React.useMemo(getCloudClientService, {})
@@ -25,24 +29,31 @@ local function RestyleTimeLimitSnackbar(): nil
 	local ref = React.useRef(false)
 	local v5
 
-	if v4 == nil or not (v4 > 0) then
-		v5 = false
+	if FFlagLuaAppCloudClientRobloxRealityNameParam then
+		v5 = useLocalization({
+			title = {
+				"Feature.CloudClient.Label.RobloxRealityEndingSoonV2",
+				productName = FStringLuaAppCloudClientRobloxRealityName
+			}
+		})
 	else
-		v5 = v4 <= 60
+		v5 = useLocalization({ title = "Feature.CloudClient.Label.RobloxRealityEndingSoon" })
+	end
+
+	local v6
+
+	if v4 == nil or not (v4 > 0) then
+		v6 = false
+	else
+		v6 = v4 <= 60
 	end
 
 	React.useEffect(function()
-		if v5 and not ref.current then
+		if v6 and not ref.current then
 			ref.current = true
-			TransientUIOverlay.displaySnackbar(
-				{
-					kind = "snackbar",
-					title = "Restyle ends in 1 minute, and you’ll leave the game."
-				},
-				7
-			)
+			TransientUIOverlay.displaySnackbar({ kind = "snackbar", title = v5.title }, 7)
 		end
-	end, { v5 })
+	end, { v6, v5.title })
 
 	return nil
 end

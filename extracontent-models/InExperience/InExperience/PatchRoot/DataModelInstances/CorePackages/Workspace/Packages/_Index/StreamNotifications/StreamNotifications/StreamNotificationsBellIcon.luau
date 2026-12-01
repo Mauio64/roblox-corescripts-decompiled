@@ -48,6 +48,10 @@ local FFlagSignalsNavP3bTopBar = SharedFlags.FFlagSignalsNavP3bTopBar
 local FFlagEnableHeaderBarButtonsUpdate = SharedFlags.FFlagEnableHeaderBarButtonsUpdate
 local FFlagStreamNotificationDropdownSingleOwner = SharedFlags.FFlagStreamNotificationDropdownSingleOwner
 local FFlagStreamNotificationDropdownFocusedOwner = SharedFlags.FFlagStreamNotificationDropdownFocusedOwner
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
+local FFlagPauseScrollAwayForNotificationsDropdown = SharedFlags.FFlagPauseScrollAwayForNotificationsDropdown
+local AppNavBar = require(parent.AppNavBar)
+local VisibilityControl = AppNavBar.VisibilityControl
 local iconscommonnotificationOff = Images["icons/common/notificationOff"]
 
 local function GetIsFriendCommunicationRestricted()
@@ -164,7 +168,8 @@ local function fn(props)
 		end
 	end, { notificationCount })
 
-	local displayStreamNotifications = React.useMemo(function()
+	local useMemo = React.useMemo
+	local function fn2()
 		if not isOpen then
 			return nil
 		end
@@ -178,8 +183,38 @@ local function fn(props)
 			displayStream = setState
 		end
 
-		return createElement(StreamNotifications2, { displayStream = displayStream })
-	end, { isOpen })
+		local displayOrder
+
+		if FFlagKeepSideSheetOpenBesideMenu then
+			displayOrder = props.displayOrder
+		end
+
+		return createElement(StreamNotifications2, {
+			displayStream = displayStream,
+			displayOrder = displayOrder
+		})
+	end
+
+	local v5
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		v5 = props.displayOrder
+	end
+
+	local displayStreamNotifications = useMemo(fn2, { isOpen, v5 })
+
+	if FFlagPauseScrollAwayForNotificationsDropdown then
+		local shouldRestrictStream = GetFFlagNotificationsComplianceShouldRestrictStream()
+			and props.shouldRestrictStream
+		local v6 = isOpen and dropdownEnabled and isAppNavEnabled() and not shouldRestrictStream
+		React.useEffect(function()
+			if v6 then
+				return VisibilityControl.pause()
+			end
+
+			return nil
+		end, { v6 })
+	end
 
 	if GetFFlagNotificationsComplianceShouldRestrictStream() and props.shouldRestrictStream then
 		return nil
@@ -201,13 +236,13 @@ local function fn(props)
 			if FFlagEnableNotificationsDeeplink then
 				if FFlagStreamNotificationDropdownSingleOwner then
 					local setActiveBellId = StreamNotificationStore.setActiveBellId
-					local v5
+					local v6
 
 					if not isOpen then
-						v5 = current
+						v6 = current
 					end
 
-					setActiveBellId(v5)
+					setActiveBellId(v6)
 				end
 
 				StreamNotificationStore.setStreamPresented(not isOpen)
@@ -284,13 +319,13 @@ local function fn(props)
 	if FFlagEnableHeaderBarButtonsUpdate then
 		local createElement = React.createElement
 		local view = Foundation.View
-		local v5 = {
+		local v6 = {
 			tag = "auto-xy radius-circle",
 			LayoutOrder = layoutOrder or 3,
 			ref = props.buttonRef,
 			testId = props.testId
 		}
-		local v6 = {
+		local v7 = {
 			IconButton = React.createElement(Foundation.IconButton, {
 				ZIndex = 1,
 				isCircular = true,
@@ -313,15 +348,15 @@ local function fn(props)
 			})
 		end
 
-		v6.Badge = badge
+		v7.Badge = badge
 		local displayStreamNotifications2
 
 		if not dropdownEnabled then
 			displayStreamNotifications2 = displayStreamNotifications
 		end
 
-		v6.DisplayStreamNotifications = displayStreamNotifications2
-		local element = createElement(view, v5, v6)
+		v7.DisplayStreamNotifications = displayStreamNotifications2
+		local element = createElement(view, v6, v7)
 
 		if isAppNavEnabled() and dropdownEnabled then
 			return (React.createElement(Popover.Root, { isOpen = isOpen }, {
@@ -378,7 +413,7 @@ local function fn(props)
 		))
 	else
 		local createElement = React.createElement
-		local v5 = {
+		local v6 = {
 			size = UDim2.new(0, v4, 1, 0),
 			icon = iconscommonnotificationOff,
 			iconSize = IconSize.Medium,
@@ -397,7 +432,7 @@ local function fn(props)
 			})
 		end
 
-		return (createElement(IconButton, v5, { notificationBadge = notificationBadge }, { displayStreamNotifications }))
+		return (createElement(IconButton, v6, { notificationBadge = notificationBadge }, { displayStreamNotifications }))
 	end
 end
 

@@ -1,10 +1,14 @@
 local CorePackages = game:GetService("CorePackages")
 local Rodux = require(CorePackages.Packages.Rodux)
-local module = require("@luauforge/bundled/dzP")
 
-local function SetEmoteAssetId(p2)
-	module.isTypeOrNil(p2, "string", "SetEmoteAssetId action expects emoteAssetId to be a string or nil")
-	return { emoteAssetId = p2 }
-end
+local module = require("@luauforge/bundled/dWx")
+local module2 = require("@luauforge/bundled/dWy")
 
-return Rodux.makeActionCreator("SetEmoteAssetId", SetEmoteAssetId)
+return Rodux.createReducer(false, {
+	[module.name] = function(p2, p3): boolean
+		return true
+	end,
+	[module2.name] = function(p2, p3): boolean
+		return false
+	end
+})

@@ -1,3 +1,3 @@
-return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("ClearSignUpInfo", function()
-	return {}
+return require("@luauforge/bundled/dAv").makeActionCreator("SetOmniRecommendationsMetadataRequestStatus", function(p2)
+	return { contentIds = p2 }
 end)

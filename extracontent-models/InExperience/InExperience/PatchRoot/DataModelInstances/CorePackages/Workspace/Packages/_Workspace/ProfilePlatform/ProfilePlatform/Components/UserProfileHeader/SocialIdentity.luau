@@ -45,8 +45,6 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableFontStylisticAlternativesOnSocialScreens = SharedFlags.FFlagEnableFontStylisticAlternativesOnSocialScreens
 local SharedFlags2 = require(parent.SharedFlags)
 local GetFFlagLuaAppEnableOpenTypeSupport = SharedFlags2.GetFFlagLuaAppEnableOpenTypeSupport
-
-local FFlagProfilePlatformEnableRobloxAdminBadge = require(ProfilePlatform.Flags.FFlagProfilePlatformEnableRobloxAdminBadge)
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagEnableBlackbirdCheck = SharedFlags3.FFlagEnableBlackbirdCheck
 local SharedFlags4 = require(parent.SharedFlags)
@@ -223,20 +221,8 @@ local function SocialIdentity(props)
 				fontStyle = v.Typography.HeadingSmall,
 				LayoutOrder = 2
 			}),
-			AdminTiltIcon = 0,
 			SubscriptionBadge = 0
 		}
-		local adminTiltIcon
-
-		if FFlagProfilePlatformEnableRobloxAdminBadge and props.isRobloxAdmin then
-			adminTiltIcon = React.createElement(Foundation.Icon, {
-				name = Foundation.Enums.IconName.Tilt,
-				size = Foundation.Enums.IconSize.Large,
-				LayoutOrder = 3
-			})
-		end
-
-		v9.AdminTiltIcon = adminTiltIcon
 		local subscriptionBadge
 
 		if FFlagEnableBlackbirdCheck and props.isRobloxSubscriber == true then
@@ -285,35 +271,21 @@ local function SocialIdentity(props)
 			Selectable = false
 		}
 
-		local createElement4 = React.createElement
 		local v11 = {
-			FillDirection = Enum.FillDirection.Horizontal,
-			HorizontalAlignment = Enum.HorizontalAlignment.Left,
-			VerticalAlignment = 0,
-			SortOrder = 0
-		}
-		local verticalAlignment
-
-		if FFlagProfilePlatformEnableRobloxAdminBadge and props.isRobloxAdmin then
-			verticalAlignment = Enum.VerticalAlignment.Center
-		else
-			verticalAlignment = Enum.VerticalAlignment.Bottom
-		end
-
-		v11.VerticalAlignment = verticalAlignment
-
-		v11.SortOrder = Enum.SortOrder.LayoutOrder
-		local children = {
-			UIListLayout = createElement4("UIListLayout", v11),
+			UIListLayout = React.createElement("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Left,
+				VerticalAlignment = Enum.VerticalAlignment.Bottom,
+				SortOrder = Enum.SortOrder.LayoutOrder
+			}),
 			EditNameButton = 0,
 			PrimaryName = 0,
-			AdminTiltIcon = 0,
 			SubscriptionBadge = 0
 		}
 		local editNameButton
 
 		if props.openEditName then
-			local createElement5 = React.createElement
+			local createElement4 = React.createElement
 			local v12 = {
 				icon = icon,
 				iconSize = IconSize.Small,
@@ -335,41 +307,17 @@ local function SocialIdentity(props)
 				})
 			end
 
-			editNameButton = createElement5(IconButton, v12, { tooltip = tooltip })
+			editNameButton = createElement4(IconButton, v12, { tooltip = tooltip })
 		end
 
-		children.EditNameButton = editNameButton
+		v11.EditNameButton = editNameButton
 
-		children.PrimaryName = React.createElement(Text, {
+		v11.PrimaryName = React.createElement(Text, {
 			Text = text,
 			tag = "auto-xy text-align-x-left text-align-y-bottom content-emphasis",
 			fontStyle = v.Typography.HeadingSmall,
 			LayoutOrder = 2
 		})
-		local adminTiltIcon
-
-		if FFlagProfilePlatformEnableRobloxAdminBadge and props.isRobloxAdmin then
-			adminTiltIcon = React.createElement(
-				"Frame",
-				{
-					AutomaticSize = Enum.AutomaticSize.XY,
-					BackgroundTransparency = 1,
-					LayoutOrder = 3
-				},
-				{
-					UIPadding = React.createElement("UIPadding", {
-						PaddingLeft = UDim.new(0, v.Gap.XXSmall),
-						PaddingBottom = UDim.new(0, v.Gap.XXSmall)
-					}),
-					Icon = React.createElement(Foundation.Icon, {
-						name = Foundation.Enums.IconName.Tilt,
-						size = Foundation.Enums.IconSize.Large
-					})
-				}
-			)
-		end
-
-		children.AdminTiltIcon = adminTiltIcon
 		local subscriptionBadge
 
 		if FFlagEnableBlackbirdCheck and props.isRobloxSubscriber == true then
@@ -393,9 +341,9 @@ local function SocialIdentity(props)
 			)
 		end
 
-		children.SubscriptionBadge = subscriptionBadge
+		v11.SubscriptionBadge = subscriptionBadge
 		primaryNameFrame = createElement2("Frame", v9, {
-			PrimaryNameFrameTouchable = createElement3("TextButton", v10, children)
+			PrimaryNameFrameTouchable = createElement3("TextButton", v10, v11)
 		})
 	end
 

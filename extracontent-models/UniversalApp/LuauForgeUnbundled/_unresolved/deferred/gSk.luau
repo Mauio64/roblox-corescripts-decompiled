@@ -1,220 +1,117 @@
 local CorePackages = game:GetService("CorePackages")
 
-local React = require(CorePackages.Packages.React)
-local numberLocalization = require("@game/CorePackages/Workspace/Packages/Localization").NumberLocalization
-local RoactGamepad = require(CorePackages.Packages.RoactGamepad)
-local focusable = RoactGamepad.Focusable
-
+local Roact = require(CorePackages.Packages.Roact)
+local RoactRodux = require(CorePackages.Packages.RoactRodux)
 local UIBlox = require(CorePackages.Packages.UIBlox)
-local Foundation = require(CorePackages.Packages.Foundation)
-local normalizeFontFace = Foundation.Utility.normalizeFontFace
-local itemTile = UIBlox.Tile.ItemTile
-local button = UIBlox.App.Button.Button
+local t = require(CorePackages.Packages.t)
+
+local interactiveAlert = UIBlox.App.Dialog.Alert.InteractiveAlert
 local buttonType = UIBlox.App.Button.Enum.ButtonType
-local useStyle = UIBlox.Core.Style.useStyle
+local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
+local module = require("@luauforge/bundled/gSl")
+require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon")
 
-local module = require("@luauforge/bundled/dVl")
-local module2 = require("@luauforge/bundled/dPU")
-local module3 = require("@luauforge/bundled/gxM")
-local module4 = require("@luauforge/bundled/eie")
-local module5 = require("@luauforge/bundled/egY")
-local getRbxthumbWithTypeSizeAndOptions = require("@luauforge/bundled/ciE").Utils.getRbxthumbWithTypeSizeAndOptions
-local module6 = require("@luauforge/deferred/gOY")
-local fFlagAXThumbTypeNilCheck = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXThumbTypeNilCheck
-require("@luauforge/bundled/dPs")
+local module2 = require("@luauforge/deferred/gSs")
+local module3 = require("@luauforge/deferred/gSt")
+local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
+local module4 = require("@luauforge/bundled/gSx")
+local module5 = require("@luauforge/bundled/eeQ")
 
-return (React.forwardRef(function(props, ref)
-	local itemType = props.itemType
-	local rbxThumbType = module.GetRbxThumbType(itemType)
+local extended = Roact.PureComponent:extend("EquipOutfitConfirmation")
+local module6 = require("@luauforge/deferred/gSz")
 
-	if fFlagAXThumbTypeNilCheck and rbxThumbType then
-	end
+extended.validateProps = t.strictInterface({
+	outfitInfo = t.table,
+	onOverlayClosed = t.optional(t.callback),
+	onEquip = t.optional(t.callback),
+	screenSize = t.Vector2,
+	equipOutfit = t.callback,
+	defaultChildRef = t.optional(t.table),
+	focusController = t.optional(t.table),
+	analytics = t.optional(t.table),
+	navigation = t.table
+})
 
-	local rbxthumbWithTypeSizeAndOptions = getRbxthumbWithTypeSizeAndOptions(
-		props.itemId,
-		rbxThumbType,
-		150
-	)
+function extended:init()
+	function self.equipCostume()
+		local outfitInfo = self.props.outfitInfo
+		local analytics = self.props.analytics
+		local navigation = self.props.navigation
 
-	local v5 = module3({
-		holdingLabel = "Feature.Catalog.Label.Holding",
-		offSaleLabel = "Feature.Catalog.Heading.TakeOffSale",
-		sellAction = "Feature.Catalog.Action.Sell",
-		buyPriceLabel = "Feature.Catalog.Label.BuyPrice",
-		salePriceLabel = "Feature.Catalog.Label.SalePrice"
-	})
+		if module6() then
+			self.closePrompt()
+			local v5 = self.props.equipOutfit(outfitInfo, analytics, navigation, nil)
 
-	local v6 = useStyle()
+			if self.props.onEquip then
+				self.props.onEquip(v5)
+			end
+		else
+			local v5 = self.props.equipOutfit(outfitInfo, analytics, navigation, nil)
 
-	local v7 = module4(module5)
-	local v8 = props.buyPrice and string.format("%.0f", props.buyPrice)
-	local v9 = v8 and numberLocalization.localize(v8, v7:GetLocale())
-	local v10 = props.salePrice and string.format("%.0f", props.salePrice)
-	local v11 = v10 and numberLocalization.localize(v10, v7:GetLocale())
-	local v12
-
-	if props.isOnHold then
-		v12 = v5.holdingLabel
-	else
-		v12 = if props.isOnSale then v5.offSaleLabel else v5.sellAction
-	end
-
-	local createElement = React.createElement
-	local v14 = {
-		Size = UDim2.new(1, 0, 0, 100),
-		BackgroundTransparency = 1,
-		LayoutOrder = props.layoutOrder
-	}
-	local v15 = {
-		Layout = React.createElement("UIListLayout", {
-			FillDirection = Enum.FillDirection.Horizontal,
-			SortOrder = Enum.SortOrder.LayoutOrder,
-			Padding = UDim.new(0, 8)
-		}),
-		ItemTileContainer = React.createElement(
-			"Frame",
-			{
-				Size = UDim2.fromOffset(100, 100),
-				BackgroundTransparency = 1,
-				LayoutOrder = 1
-			},
-			{
-				ItemTile = React.createElement(itemTile, {
-					thumbnail = rbxthumbWithTypeSizeAndOptions,
-					name = "",
-					restrictionTypes = props.restrictionTypes
-				})
-			}
-		),
-		DetailsContainer = 0
-	}
-
-	local createElement2 = React.createElement
-	local v17 = {
-		Size = UDim2.new(1, -108, 1, 0),
-		BackgroundTransparency = 1,
-		LayoutOrder = 2
-	}
-
-	local v18 = {
-		LabelsContainer = React.createElement(
-			"Frame",
-			{ Size = UDim2.fromScale(1, 0), BackgroundTransparency = 1 },
-			{
-				Layout = React.createElement("UIListLayout", {
-					Padding = UDim.new(0, 4),
-					SortOrder = Enum.SortOrder.LayoutOrder
-				}),
-				ItemTitleLabel = React.createElement("TextLabel", {
-					AutomaticSize = Enum.AutomaticSize.Y,
-					Size = UDim2.fromScale(1, 0),
-					Text = props.title,
-					FontFace = normalizeFontFace(v6.Tokens.Typography.TitleLarge.Font),
-					TextSize = v6.Font.BaseSize * v6.Font.Header2.RelativeSize,
-					TextColor3 = v6.Theme.TextEmphasis.Color,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					BackgroundTransparency = 1,
-					LayoutOrder = 1
-				}),
-				BuyPriceLabel = v9 and React.createElement("TextLabel", {
-					AutomaticSize = Enum.AutomaticSize.XY,
-					Text = v5.buyPriceLabel .. " " .. module2.RobloxEmoji.Robux .. v9,
-					FontFace = normalizeFontFace(v6.Tokens.Typography.BodyLarge.Font),
-					TextSize = v6.Font.BaseSize * v6.Font.Body.RelativeSize,
-					TextColor3 = v6.Theme.TextEmphasis.Color,
-					BackgroundTransparency = 1,
-					LayoutOrder = 2
-				}),
-				SalePriceLabel = v11 and React.createElement("TextLabel", {
-					AutomaticSize = Enum.AutomaticSize.XY,
-					Text = v5.salePriceLabel .. " " .. module2.RobloxEmoji.Robux .. v11,
-					FontFace = normalizeFontFace(v6.Tokens.Typography.BodyLarge.Font),
-					TextSize = v6.Font.BaseSize * v6.Font.Body.RelativeSize,
-					TextColor3 = v6.Theme.TextEmphasis.Color,
-					BackgroundTransparency = 1,
-					LayoutOrder = 3
-				})
-			}
-		),
-		Button = 0,
-		ButtonContainer = 0
-	}
-	local v19
-
-	if props.resaleRestriction == module2.ResaleRestriction.Disabled then
-		v19 = false
-	else
-		v19 = not module6()
-
-		if v19 then
-			local createElement3 = React.createElement
-			local v22 = if props.isOnSale then buttonType.Secondary else buttonType.PrimarySystem
-			v19 = createElement3(button, {
-				buttonType = v22,
-				size = UDim2.new(1, 0, 0, 28),
-				text = v12,
-				position = UDim2.fromScale(0, 1),
-				anchorPoint = Vector2.new(0, 1),
-				layoutOrder = 2,
-				onActivated = props.onActivated,
-				isDisabled = props.isOnHold
-			})
-		end
-	end
-
-	v18.Button = v19
-	local v20
-
-	if props.resaleRestriction == module2.ResaleRestriction.Disabled then
-		v20 = false
-	else
-		v20 = module6()
-
-		if v20 then
-			local createElement3 = React.createElement
-			local frame = focusable.Frame
-			local v21 = {
-				Size = UDim2.new(1, 0, 0, 28),
-				Position = UDim2.fromScale(0, 1),
-				AnchorPoint = Vector2.new(0, 1),
-				BackgroundTransparency = 1,
-				LayoutOrder = 2,
-				NextSelectionUp = 0,
-				NextSelectionDown = 0,
-				ref = 0
-			}
-
-			local v22 = if module6() then props.NextSelectionUp else nil
-			v21.NextSelectionUp = v22
-			local v23 = if module6() then props.NextSelectionDown else nil
-			v21.NextSelectionDown = v23
-
-			if not module6() then
-				ref = nil
+			if self.props.onEquip then
+				self.props.onEquip(v5)
 			end
 
-			v21.ref = ref
-			v20 = createElement3(frame, v21, {
-				OnSaleButton = props.isOnSale and React.createElement(button, {
-					buttonType = buttonType.Secondary,
-					size = UDim2.fromScale(1, 1),
-					text = v12,
-					onActivated = props.onActivated,
-					isDisabled = props.isOnHold
-				}),
-				OffSaleButton = not props.isOnSale and React.createElement(button, {
-					buttonType = buttonType.PrimarySystem,
-					size = UDim2.fromScale(1, 1),
-					text = v12,
-					onActivated = props.onActivated,
-					isDisabled = props.isOnHold
-				})
-			})
+			self.closePrompt()
 		end
 	end
 
-	v18.ButtonContainer = v20
-	v15.DetailsContainer = createElement2("Frame", v17, v18)
-	return createElement("Frame", v14, v15)
-end))
+	function self.closePrompt()
+		module5.closeOverlay(self.props.navigation)
+	end
+end
+
+function extended:renderLocalized(props2)
+	return Roact.createElement(interactiveAlert, {
+		title = props2.titleText,
+		bodyText = props2.messageText,
+		buttonStackInfo = {
+			buttons = {
+				{
+					props = {
+						onActivated = self.closePrompt,
+						text = props2.cancelButtonText
+					},
+					isDefaultChild = true
+				},
+				{
+					buttonType = buttonType.PrimarySystem,
+					props = {
+						onActivated = self.equipCostume,
+						text = props2.confirmButtonText
+					}
+				}
+			}
+		},
+		screenSize = self.props.screenSize,
+		defaultChildRef = self.props.defaultChildRef
+	})
+end
+
+function extended:render()
+	return withLocalization({
+		titleText = "Feature.Avatar.Action.Switch",
+		messageText = "Feature.Avatar.Message.EquipCostumeConfirmation",
+		confirmButtonText = "Feature.Avatar.Action.Switch",
+		cancelButtonText = "Feature.Catalog.Action.Cancel"
+	})(function(p2)
+		return self:renderLocalized(p2)
+	end)
+end
+
+local v5 = module2((module3((RoactRodux.connect(function(p2, p3)
+	return { screenSize = p2.ScreenSize }
+end, function(callback)
+	return {
+		equipOutfit = function(p2, p3, p4, p5)
+			return callback(module4({
+				outfitInfo = p2,
+				analytics = p3,
+				navigation = p4,
+				isSelected = p5
+			}))
+		end
+	}
+end)(extended)))))
+
+return (roactServices.connect({ analytics = module })(v5))

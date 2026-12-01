@@ -3,6 +3,7 @@ local parent = AvatarExperienceInspectAndBuy.Parent
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXInspectAndBuyMakeupSupport = AvatarExperienceFlags.FFlagAXInspectAndBuyMakeupSupport
 local FFlagAXCatalogBackgroundsSupport = AvatarExperienceFlags.FFlagAXCatalogBackgroundsSupport
+local FFlagAXInspectAndBuySpawnEffects = AvatarExperienceFlags.FFlagAXInspectAndBuySpawnEffects
 
 local PriceStatus = require(AvatarExperienceInspectAndBuy.Enums.PriceStatus)
 local Constants = {}
@@ -41,6 +42,10 @@ end
 
 if FFlagAXCatalogBackgroundsSupport then
 	Constants.AssetLocalizationKeys[tostring(Enum.AssetType.AvatarBackground.Value)] = "Feature.Avatar.Label.Backgrounds"
+end
+
+if FFlagAXInspectAndBuySpawnEffects then
+	Constants.AssetLocalizationKeys[tostring(97)] = "Feature.Avatar.Label.SpawnEffects"
 end
 
 Constants.BundleLocalizationKeys = {

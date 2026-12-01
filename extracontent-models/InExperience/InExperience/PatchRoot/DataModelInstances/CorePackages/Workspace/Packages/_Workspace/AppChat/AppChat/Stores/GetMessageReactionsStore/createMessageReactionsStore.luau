@@ -9,7 +9,7 @@ local v = {}
 local function createMessageReactionsStore()
 	local dataCache = DataHydration.createDataCache()
 
-	local function getMessageReactions(p: string, p2) -- 2 equivalent calls inferred from this helper
+	local function getMessageReactions(p: string, p2) -- 4 equivalent calls inferred from this helper
 		return dataCache.getItem(p).data(p2)
 	end
 
@@ -36,6 +36,33 @@ local function createMessageReactionsStore()
 			end
 
 			dataCache.replaceItems(v2)
+		end,
+		setPendingReaction = function(p: string, pending)
+			local messageReactions = getMessageReactions(p, false) -- inferred equivalent call
+
+			if messageReactions == nil and pending == nil then
+				return
+			end
+
+			local replaceItem = dataCache.replaceItem
+			local reactions
+
+			if messageReactions then
+				reactions = messageReactions.reactions
+			else
+				reactions = v
+			end
+
+			replaceItem(p, { reactions = reactions, pending = pending })
+		end,
+		setConfirmedReactions = function(p: string, reactions)
+			local messageReactions = getMessageReactions(p, false) -- inferred equivalent call
+
+			if messageReactions == nil then
+				return
+			end
+
+			dataCache.replaceItem(p, { reactions = reactions, pending = messageReactions.pending })
 		end,
 		evictMessageReactions = function(items)
 			for _, item in items do

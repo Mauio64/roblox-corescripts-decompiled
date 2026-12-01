@@ -7,6 +7,7 @@ local FFlagAppChatFoundationHeaderBarPageMarginInset = require(AppChat.Flags.FFl
 local FFlagAppChatPerfTracking = require(AppChat.Flags.FFlagAppChatPerfTracking)
 local AppChatPerfTracker = require(AppChat.Telemetry.AppChatPerfTracker)
 local createBackFunc = require(script.Parent.createBackFunc)
+local makeRightAlignedClose = require(script.Parent.makeRightAlignedClose)
 local Foundation = require(parent.Foundation)
 local useTokens = Foundation.Hooks.useTokens
 local React = require(parent.React)
@@ -18,6 +19,7 @@ local AppNavBar = require(parent.AppNavBar)
 local VisibilityControl = AppNavBar.VisibilityControl
 local SharedFlags = require(parent.SharedFlags)
 local FFlagAppIaScrollAway = SharedFlags.FFlagAppIaScrollAway
+local FFlagAlignSideSheetWindowCloseRight = SharedFlags.FFlagAlignSideSheetWindowCloseRight
 
 local HeaderBar = UIBlox.App.Bar.HeaderBar
 local headerBar = Foundation.HeaderBar
@@ -50,6 +52,40 @@ local function createFoundationTitle(headerText: string?, shouldBoldHeader: bool
 	return nil
 end
 
+local function resolveSideRenderers(props, data)
+	local selected
+
+	if props.renderRight then
+		selected = props.renderRight
+	else
+		selected = noOp
+	end
+
+	if data.renderCenter then
+		return nil, nil
+	end
+
+	if props.renderLeft then
+		return props.renderLeft, selected
+	end
+
+	local backFunc = createBackFunc(data.backFuncParams)
+
+	if data.backButtonEnabled then
+		return data.makeBackButton(backFunc), selected
+	end
+
+	if data.closeButtonEnabled and not data.wideMode then
+		return nil, makeRightAlignedClose(props.renderRight, data.makeCloseButton(backFunc))
+	end
+
+	if data.closeButtonEnabled then
+		return data.makeCloseButton(backFunc), selected
+	end
+
+	return noOp, selected
+end
+
 local function ChatTopBarBase(props)
 	React.useEffect(function()
 		if FFlagAppChatPerfTracking then
@@ -69,6 +105,11 @@ local function ChatTopBarBase(props)
 
 	local screenProps = navigation.getScreenProps("topBarHeight", 0)
 	local screenProps2 = navigation.getScreenProps("navigateToRootStack", nil)
+	local wideMode
+
+	if FFlagAlignSideSheetWindowCloseRight then
+		wideMode = navigation.getScreenProps("wideMode", false)
+	end
 
 	local headerText = v.headerText or {}
 	local backButtonEnabled = v.backButtonEnabled
@@ -95,43 +136,58 @@ local function ChatTopBarBase(props)
 
 	local v6 = useStyle()
 	local v7 = useTokens()
-	local renderRight
-
-	if props.renderRight then
-		renderRight = props.renderRight
-	else
-		renderRight = noOp
-	end
-
 	local renderCenter
 
 	if props.renderCenter then
 		renderCenter = props.renderCenter
 	end
 
-	if renderCenter then
-		renderRight = nil
-	end
+	local renderLeft, renderRight
 
-	local renderLeft
-
-	if not renderCenter then
-		if props.renderLeft then
-			renderLeft = props.renderLeft
-		else
-			local backFunc = createBackFunc({
+	if FFlagAlignSideSheetWindowCloseRight then
+		renderLeft, renderRight = resolveSideRenderers(props, {
+			renderCenter = renderCenter,
+			backButtonEnabled = backButtonEnabled,
+			closeButtonEnabled = closeButtonEnabled,
+			wideMode = wideMode,
+			backFuncParams = {
 				navigation = navigation,
 				navigateToRootStack = screenProps2,
 				isRoot = isRoot,
 				closeInputBar = closeInputBar
-			})
+			},
+			makeBackButton = makeBackButton,
+			makeCloseButton = makeCloseButton
+		})
+	else
+		if props.renderRight then
+			renderRight = props.renderRight
+		else
+			renderRight = noOp
+		end
 
-			if backButtonEnabled then
-				renderLeft = makeBackButton(backFunc)
-			elseif closeButtonEnabled then
-				renderLeft = makeCloseButton(backFunc)
+		if renderCenter then
+			renderRight = nil
+		end
+
+		if not renderCenter then
+			if props.renderLeft then
+				renderLeft = props.renderLeft
 			else
-				renderLeft = noOp
+				local backFunc = createBackFunc({
+					navigation = navigation,
+					navigateToRootStack = screenProps2,
+					isRoot = isRoot,
+					closeInputBar = closeInputBar
+				})
+
+				if backButtonEnabled then
+					renderLeft = makeBackButton(backFunc)
+				elseif closeButtonEnabled then
+					renderLeft = makeCloseButton(backFunc)
+				else
+					renderLeft = noOp
+				end
 			end
 		end
 	end

@@ -5,9 +5,12 @@ require(parent.Signals)
 
 local ConversationRowView = require(script.Parent.ConversationRowView)
 local useConversationRowBindingPresentation = require(script.Parent.useConversationRowBindingPresentation)
+local useMarkedRowRef = require(script.Parent.useMarkedRowRef)
 
 local function ConversationRowBindingHost(p)
 	local v = useConversationRowBindingPresentation({ itemSignal = p.itemSignal })
+
+	local v2 = useMarkedRowRef(p.itemSignal, v.rowRef)
 
 	if v.hasConversation then
 		return React.createElement(ConversationRowView, {
@@ -25,7 +28,7 @@ local function ConversationRowBindingHost(p)
 			showSquadButton = v.showSquadButton,
 			showTimestamp = v.showTimestamp,
 			squadLocation = v.squadLocation,
-			rowRef = v.rowRef,
+			rowRef = v2 or v.rowRef,
 			onRowActivated = v.onRowActivated,
 			onSquadActivated = v.onSquadActivated,
 			showBackground = v.showBackground,

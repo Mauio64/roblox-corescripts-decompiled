@@ -45,60 +45,37 @@ local function SheetContent(props, ref)
 		innerScrollingEnabled and setInnerScrollY and actionsHeight and setHasActionsDivider and bottomPadding and hasHeader and testId,
 		"SheetContent must be used within a Sheet"
 	)
-	local alignybottom
 
-	if Flags.FoundationSheetReversedContent then
-		alignybottom = props.isReversed == true
-	else
-		alignybottom = false
-	end
-
+	local isReversed = props.isReversed == true
 	local contentRevealOffset
 
-	if alignybottom then
+	if isReversed then
 		contentRevealOffset = v2.contentRevealOffset
 	end
 
-	if Flags.FoundationSheetReversedContent then
-		devAssert(
-			not (alignybottom and hasFullBleed),
-			"Sheet.Content with isReversed=true is unsupported when used with Sheet.FullBleed"
-		)
-	end
+	devAssert(
+		not (isReversed and hasFullBleed),
+		"Sheet.Content with isReversed=true is unsupported when used with Sheet.FullBleed"
+	)
 
-	if Flags.FoundationSheetReversedContent then
-		local setIsContentReversed = v2.setIsContentReversed
-		React.useLayoutEffect(function()
-			if alignybottom and setIsContentReversed then
-				setIsContentReversed(true)
-				return function()
-					setIsContentReversed(false)
-				end
+	local setIsContentReversed = v2.setIsContentReversed
+	React.useLayoutEffect(function()
+		if isReversed and setIsContentReversed then
+			setIsContentReversed(true)
+			return function()
+				setIsContentReversed(false)
 			end
+		end
 
-			return nil
-		end, { alignybottom, setIsContentReversed })
-	end
+		return nil
+	end, { isReversed, setIsContentReversed })
 
 	local v3, v4 = React.useBinding(false)
-	local ref2
-
-	if Flags.FoundationSheetReversedContent then
-		ref2 = React.useRef(true)
-	else
-		ref2 = nil
-	end
-
-	local windowSizeY, v5
-
-	if Flags.FoundationSheetReversedContent then
-		windowSizeY, v5 = React.useBinding(0)
-	else
-		v5 = nil
-	end
+	local ref2 = React.useRef(true)
+	local windowSizeY, v5 = React.useBinding(0)
 
 	local v6 = React.useCallback(function(state)
-		if alignybottom and ref2.current then
+		if isReversed and ref2.current then
 			state.CanvasPosition = Vector2.new(0, getMaxCanvasPositionY(state)) -- inferred equivalent call
 		end
 
@@ -106,7 +83,7 @@ local function SheetContent(props, ref)
 
 		local scrollingFrameOverflowingY = isScrollingFrameOverflowingY(state, 1)
 
-		if alignybottom then
+		if isReversed then
 			v5(state.AbsoluteWindowSize.Y)
 			setHasActionsDivider(getMaxCanvasPositionY(state) - state.CanvasPosition.Y > 1) -- inferred equivalent call
 		else
@@ -114,7 +91,7 @@ local function SheetContent(props, ref)
 		end
 
 		v4(scrollingFrameOverflowingY)
-	end, { alignybottom, setHasActionsDivider, setInnerScrollY })
+	end, { isReversed, setHasActionsDivider, setInnerScrollY })
 
 	local v7, v8 = React.useBinding(0)
 	local onAbsoluteSizeChanged = React.useCallback(function(p)
@@ -134,7 +111,7 @@ local function SheetContent(props, ref)
 		size = React.joinBindings({ windowSizeY = windowSizeY, revealOffset = contentRevealOffset }):map(function(p)
 			return UDim2.new(1, 0, 0, (math.max(0, p.windowSizeY - p.revealOffset)))
 		end)
-	elseif alignybottom then
+	elseif isReversed then
 		size = windowSizeY:map(function(p: number)
 			return UDim2.new(1, 0, 0, p)
 		end)
@@ -206,7 +183,7 @@ local function SheetContent(props, ref)
 	v12.tag = {
 		["col align-x-center gap-medium size-full-0 auto-y"] = true,
 		["padding-x-medium"] = paddingxmedium,
-		["align-y-bottom"] = alignybottom
+		["align-y-bottom"] = isReversed
 	}
 	local fullBleedSpacer
 
@@ -323,7 +300,7 @@ local function SheetContent(props, ref)
 
 	v13.ClipsDescendants = not v9 or hasHeader
 	function v13.onCanvasPositionChanged(p)
-		if alignybottom then
+		if isReversed then
 			ref2.current = getMaxCanvasPositionY(p) - p.CanvasPosition.Y <= 1 -- inferred equivalent call
 			setHasActionsDivider(not ref2.current)
 		end

@@ -1,41 +1,9 @@
-local HttpService = game:GetService("HttpService")
+local url = require("@luauforge/bundled/goU").Url
 
-require("@luauforge/bundled/goa")
+function LUAUFORGE_MODULE_GLOBALS_gpa_getStartAuthenticationUrl()
+	return string.format("%sv1/passkey/StartAuthentication", url.AUTH_URL)
+end
 
-local module = require("@luauforge/bundled/gog")
-local module2 = require("@luauforge/bundled/gpb")
-require("@luauforge/bundled/gnE")
-local module3 = require("@luauforge/bundled/goc")
-
-return function(p2, p3)
-	return function()
-		return module2(p2, p3):andThen(function(p4)
-			if p4 and p4.responseBody and p4.responseBody ~= "" then
-				return { isError = false, data = p4.responseBody }
-			end
-
-			return { isError = true, errorCode = 0, errorKey = module3.UnknownErrorKey }
-		end, function(p4)
-			local v5 = 0
-
-			if p4.Body and p4.Body ~= "" then
-				local success, result = pcall(HttpService.JSONDecode, HttpService, p4.Body)
-
-				if success then
-					local v6 = result.errors and result.errors[1]
-
-					if v6 then
-						v5 = v6.code
-					end
-				end
-			end
-
-			local unknownErrorKey = module3.UnknownErrorKey
-			return {
-				isError = true,
-				errorCode = v5,
-				errorKey = v5 == module.IdentifierInvalid and "Authentication.AccountRecovery.Message.Error.AccountNotFound" or unknownErrorKey
-			}
-		end)
-	end
+return function(callback)
+	return callback(LUAUFORGE_MODULE_GLOBALS_gpa_getStartAuthenticationUrl(), "POST")
 end

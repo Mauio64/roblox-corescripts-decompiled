@@ -3,6 +3,8 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExp
 local ReactUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/ReactUtils")
 
 local FFlagBuildExperienceFoundationTabs = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceFoundationTabs")
+local FFlagBuildInspirationTab = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildInspirationTab")
+local FFlagBuildUpdatedSearchUXForGA = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildUpdatedSearchUXForGA")
 local fFlagSubTabSizeSmall = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagSubTabSizeSmall
 
 local BuildTabStrip = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/BuildTabStrip/BuildTabStrip")
@@ -19,6 +21,26 @@ local function isPageShown(p2, p3, p4)
 	return p4 or math.abs(p2 - p3) < 1
 end
 
+local function renderInspirationPage(props, inspirationContent)
+	local inspiration = BUILD_HOME_TAB.Inspiration
+	local v5 = props.tabOrder[inspiration]
+	return React.createElement(view, {
+		Position = props.pageOffset:map(function(p2)
+			return UDim2.fromScale(v5 - p2, 0)
+		end),
+		tag = "size-full",
+		testId = `BuildHomeTabs.{inspiration}Page`
+	}, {
+		Content = React.createElement(view, {
+			Visible = props.pageOffset:map(function(p2): boolean
+				return props.activeTab == inspiration or math.abs(v5 - p2) < 1
+			end),
+			tag = "size-full",
+			testId = `BuildHomeTabs.{inspiration}Content`
+		}, { Content = inspirationContent })
+	})
+end
+
 local function BuildHomeTabsView(props)
 	local tabOrder = props.tabOrder
 	local pageOffset = props.pageOffset
@@ -33,7 +55,7 @@ local function BuildHomeTabsView(props)
 	}
 	local v8
 
-	if props.showTabs then
+	if FFlagBuildUpdatedSearchUXForGA or props.showTabs then
 		local createElement2 = React.createElement
 		local v10 = {
 			LayoutOrder = nextOrder(),
@@ -79,50 +101,54 @@ local function BuildHomeTabsView(props)
 		})
 	end
 
+	local createElement2 = React.createElement
+	local v10 = {
+		LayoutOrder = nextOrder(),
+		tag = "fill size-full clip",
+		testId = "BuildHomeTabs.Panes"
+	}
+
+	local v11 = {
+		GamesPage = React.createElement(view, {
+			Position = pageOffset:map(function(p2)
+				return UDim2.fromScale(tabOrder[BUILD_HOME_TAB.Games] - p2, 0)
+			end),
+			tag = "size-full",
+			testId = "BuildHomeTabs.GamesPage"
+		}, {
+			Content = React.createElement(view, {
+				Visible = pageOffset:map(function(p2): boolean
+					local v12 = tabOrder[BUILD_HOME_TAB.Games]
+					return props.activeTab == BUILD_HOME_TAB.Games or math.abs(v12 - p2) < 1
+				end),
+				tag = "size-full",
+				testId = "BuildHomeTabs.GamesContent"
+			}, { Content = props.gamesContent })
+		}),
+		PreviewsPage = React.createElement(view, {
+			Position = pageOffset:map(function(p2)
+				return UDim2.fromScale(tabOrder[BUILD_HOME_TAB.Previews] - p2, 0)
+			end),
+			tag = "size-full",
+			testId = "BuildHomeTabs.PreviewsPage"
+		}, {
+			Content = React.createElement(view, {
+				Visible = pageOffset:map(function(p2): boolean
+					local v12 = tabOrder[BUILD_HOME_TAB.Previews]
+					return props.activeTab == BUILD_HOME_TAB.Previews or math.abs(v12 - p2) < 1
+				end),
+				tag = "size-full",
+				testId = "BuildHomeTabs.PreviewsContent"
+			}, { Content = props.previewsContent })
+		}),
+		InspirationPage = 0
+	}
+
+	local v12 = if FFlagBuildInspirationTab and props.inspirationContent and tabOrder[BUILD_HOME_TAB.Inspiration] ~= nil then renderInspirationPage(props, props.inspirationContent) else nil
+	v11.InspirationPage = v12
 	return createElement(view, v6, {
 		TabsLayout = v8,
-		Panes = React.createElement(
-			view,
-			{
-				LayoutOrder = nextOrder(),
-				tag = "fill size-full clip",
-				testId = "BuildHomeTabs.Panes"
-			},
-			{
-				GamesPage = React.createElement(view, {
-					Position = pageOffset:map(function(p2)
-						return UDim2.fromScale(tabOrder[BUILD_HOME_TAB.Games] - p2, 0)
-					end),
-					tag = "size-full",
-					testId = "BuildHomeTabs.GamesPage"
-				}, {
-					Content = React.createElement(view, {
-						Visible = pageOffset:map(function(p2): boolean
-							local v9 = tabOrder[BUILD_HOME_TAB.Games]
-							return props.activeTab == BUILD_HOME_TAB.Games or math.abs(v9 - p2) < 1
-						end),
-						tag = "size-full",
-						testId = "BuildHomeTabs.GamesContent"
-					}, { Content = props.gamesContent })
-				}),
-				PreviewsPage = React.createElement(view, {
-					Position = pageOffset:map(function(p2)
-						return UDim2.fromScale(tabOrder[BUILD_HOME_TAB.Previews] - p2, 0)
-					end),
-					tag = "size-full",
-					testId = "BuildHomeTabs.PreviewsPage"
-				}, {
-					Content = React.createElement(view, {
-						Visible = pageOffset:map(function(p2): boolean
-							local v9 = tabOrder[BUILD_HOME_TAB.Previews]
-							return props.activeTab == BUILD_HOME_TAB.Previews or math.abs(v9 - p2) < 1
-						end),
-						tag = "size-full",
-						testId = "BuildHomeTabs.PreviewsContent"
-					}, { Content = props.previewsContent })
-				})
-			}
-		)
+		Panes = createElement2(view, v10, v11)
 	})
 end
 

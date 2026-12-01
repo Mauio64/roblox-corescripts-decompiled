@@ -51,10 +51,7 @@ local SharedFlags3 = require(parent2.SharedFlags)
 local FFlagAddFriendsPageHighlightUnseenTrustedRequests = SharedFlags3.FFlagAddFriendsPageHighlightUnseenTrustedRequests
 
 local SharedFlags4 = require(parent2.SharedFlags)
-local FFlagSocialCarouselMigrateRecommendations = SharedFlags4.FFlagSocialCarouselMigrateRecommendations
-
-local SharedFlags5 = require(parent2.SharedFlags)
-local FFlagFriendSortedByPresenceSignalsImplementation = SharedFlags5.FFlagFriendSortedByPresenceSignalsImplementation
+local FFlagFriendSortedByPresenceSignalsImplementation = SharedFlags4.FFlagFriendSortedByPresenceSignalsImplementation
 
 local SignalsReact = require(parent2.SignalsReact)
 local useSignalState = SignalsReact.useSignalState
@@ -153,13 +150,11 @@ local function Container(p): nil
 		end, { userId, friends })
 	end
 
-	if FFlagSocialCarouselMigrateRecommendations then
-		React.useEffect(function()
-			if getAppFeaturePolicies().getSocialGraphSyncEnabled() then
-				FriendsRecommendationsStore.get().getFriendsRecommendations(DataSource.HomepageFriendsCarousel)
-			end
-		end, { userId })
-	end
+	React.useEffect(function()
+		if getAppFeaturePolicies().getSocialGraphSyncEnabled() then
+			FriendsRecommendationsStore.get().getFriendsRecommendations(DataSource.HomepageFriendsCarousel)
+		end
+	end, { userId })
 
 	useAutoSyncContacts(isContactImporterPolicyEnabled)
 

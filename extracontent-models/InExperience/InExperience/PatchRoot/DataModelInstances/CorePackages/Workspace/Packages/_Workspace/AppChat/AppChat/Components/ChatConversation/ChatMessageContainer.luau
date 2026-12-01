@@ -1167,6 +1167,7 @@ function ChatMessageContainer(p)
 
 		if v4 then
 			messageReactionChip = React.createElement(MessageReactionChip, {
+				conversationId = joined.conversationId,
 				messageId = joined.messageId,
 				isIncoming = joined.isIncoming,
 				layoutOrder = 3

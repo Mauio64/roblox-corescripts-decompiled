@@ -14,6 +14,8 @@ local useRefreshCreatorCreditOnUnhide = require("@game/CorePackages/Workspace/Pa
 local LocalizationStrings = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/LocalizationStrings")
 local FFlagBuildExperienceFreeLimitCard = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceFreeLimitCard")
 local FFlagBuildExperienceModelPicker = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceModelPicker")
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceAdsAndRobuxTelemetry")
+local sendBuildExperienceEvent = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/sendBuildExperienceEvent")
 local GetBuildCreatorCreditRefreshStore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetBuildCreatorCreditRefreshStore")
 local localUserIdStore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/LocalUserIdStore").LocalUserIdStore
 
@@ -270,42 +272,68 @@ local function useCreatorCreditChatUpsellViewModel(data)
 	end, {})
 
 	local v29 = state2 or getQuotaBlockReason(v9)
+	local namedTier = data.namedTier
+	local v30
 
-	local v30 = v19.buyMoreTitle
-	local v31 = v19.buyMoreDescription
-	local v32 = v19.buyRobux
-	local v33 = v19.viewUsage
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		v30 = React.useCallback(function()
+			local v31 = {
+				context = "chat_card",
+				isInExperience = game.GameId == 0 and "false" or "true",
+				reason = v29 == nil and "unknown" or v29,
+				tier = namedTier == nil and "default" or namedTier
+			}
+
+			if v10 ~= nil then
+				v31.requiredRobux = tostring(v10)
+			end
+
+			sendBuildExperienceEvent("BUY_ROBUX_CLICK", {}, v31)
+			v26()
+		end, { v29, namedTier, v10, v26 })
+	end
+
+	local v31 = v19.buyMoreTitle
+	local v32 = v19.buyMoreDescription
+	local v33 = v19.buyRobux
+	local v34 = v19.viewUsage
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		if v30 == nil then
+			v30 = v26
+		end
+	else
+		v30 = v26
+	end
 
 	if v29 == "FreeTrialExhausted" then
-		v30 = v19.freeTrialTitle
-		v31 = v19.freeTrialDescription
-		v32 = v19.freeTrialAction
-		v33 = v19.notNow
+		v31 = v19.freeTrialTitle
+		v32 = v19.freeTrialDescription
+		v33 = v19.freeTrialAction
+		v34 = v19.notNow
+		v30 = v27
 	elseif v29 == "DailyLimitReached" then
-		v30 = v19.dailyLimitTitle
-		v31 = v19.dailyLimitDescription
-		v32 = v19.adjustLimit
-		v33 = v19.notNow
+		v31 = v19.dailyLimitTitle
+		v32 = v19.dailyLimitDescription
+		v33 = v19.adjustLimit
+		v34 = v19.notNow
+		v30 = v27
+	elseif v29 == "InsufficientRobuxBalance" and v10 ~= nil then
+		v31 = v19.insufficientTitle
+		v32 = v19.insufficientDescription
+		v33 = v19.modelBuyRobux
+		v34 = v19.notNow
 	else
-		if v29 == "InsufficientRobuxBalance" and v10 ~= nil then
-			v30 = v19.insufficientTitle
-			v31 = v19.insufficientDescription
-			v32 = v19.modelBuyRobux
-			v33 = v19.notNow
-		else
-			v28 = v27
-		end
-
-		v27 = v26
+		v28 = v27
 	end
 
 	return {
 		showBuyMoreRobuxCard = v29 ~= nil and not state and data.onOpenCreatorCreditPage ~= nil,
-		buyMoreRobuxCardTitle = v30,
-		buyMoreRobuxCardDescription = v31,
-		buyMoreRobuxCardPrimaryActionText = v32,
-		onBuyMoreRobuxCardPrimaryAction = v27,
-		buyMoreRobuxCardSecondaryActionText = v33,
+		buyMoreRobuxCardTitle = v31,
+		buyMoreRobuxCardDescription = v32,
+		buyMoreRobuxCardPrimaryActionText = v33,
+		onBuyMoreRobuxCardPrimaryAction = v30,
+		buyMoreRobuxCardSecondaryActionText = v34,
 		onBuyMoreRobuxCardSecondaryAction = v28
 	}
 end

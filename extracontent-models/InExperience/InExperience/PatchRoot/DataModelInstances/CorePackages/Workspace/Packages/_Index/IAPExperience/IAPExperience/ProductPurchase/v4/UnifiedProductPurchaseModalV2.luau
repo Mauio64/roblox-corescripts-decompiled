@@ -45,6 +45,8 @@ local FFlagEnableUnifiedPurchaseFlowForDevSubs = SharedFlags3.FFlagEnableUnified
 
 local SharedFlags4 = require(parent.Parent.SharedFlags)
 local FFlagOffersOnlyAffordableLock = SharedFlags4.FFlagOffersOnlyAffordableLock
+local SharedFlags5 = require(parent.Parent.SharedFlags)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags5.FFlagLuaAppAddTestIdsForArrow
 
 require(script.Parent.cartPricingResponseLineItem)
 
@@ -245,7 +247,8 @@ local function UnifiedProductPurchaseModalV2(props)
 		size = DialogSize.Medium,
 		onClose = props.buttons.cancelActivated,
 		ref = ref,
-		disablePortal = false
+		disablePortal = false,
+		testId = FFlagLuaAppAddTestIdsForArrow and "--iap-product-purchase" or nil
 	}
 
 	local v7 = {

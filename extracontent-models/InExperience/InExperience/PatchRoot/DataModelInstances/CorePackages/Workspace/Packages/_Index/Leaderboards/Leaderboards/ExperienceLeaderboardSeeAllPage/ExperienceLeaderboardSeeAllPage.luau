@@ -13,6 +13,17 @@ local usePageScopeRef = SduiSharedUtilities.usePageScopeRef
 local AppComposition = require(parent.AppComposition)
 local CompositionTags = AppComposition.CompositionTags
 
+local SharedFlags = require(parent.SharedFlags)
+local FFlagSplitPaneLeaderboardSeeAllSupportRegion = SharedFlags.FFlagSplitPaneLeaderboardSeeAllSupportRegion
+local paneHostContext
+
+if FFlagSplitPaneLeaderboardSeeAllSupportRegion then
+	local SplitPane = require(parent.SplitPane)
+	paneHostContext = SplitPane.PaneHostContext
+else
+	paneHostContext = nil
+end
+
 local fetchExperienceLeaderboardSeeAllPageIfNeeded = require(Leaderboards.ExperienceLeaderboardSeeAllPage.fetchExperienceLeaderboardSeeAllPageIfNeeded)
 
 local getExperienceLeaderboardSeeAllPageKey = require(Leaderboards.ExperienceLeaderboardSeeAllPage.getExperienceLeaderboardSeeAllPageKey)
@@ -27,6 +38,11 @@ local function ExperienceLeaderboardSeeAllPage(p)
 	local experienceLeaderboardSeeAllPageKey = getExperienceLeaderboardSeeAllPageKey(v)
 	usePageScopeRef(experienceLeaderboardSeeAllPageKey)
 	local v3 = useLocalization({ pageTitle = "Feature.Leaderboards.Heading.Leaderboard" })
+	local v4
+
+	if FFlagSplitPaneLeaderboardSeeAllSupportRegion then
+		v4 = React.useContext(paneHostContext)
+	end
 
 	local pageTimer = React.useMemo(function()
 		return getFromPropsOrNavigationParams(p, "pageTimer") -- inferred equivalent call
@@ -56,6 +72,7 @@ local function ExperienceLeaderboardSeeAllPage(p)
 		configKey = experienceLeaderboardSeeAllPageKey,
 		pageTimer = pageTimer,
 		includeNavigationHeaderBar = true,
+		navButtonType = FFlagSplitPaneLeaderboardSeeAllSupportRegion and v4 ~= nil and v4.isHostCloseVisible and "none" or nil,
 		pageTitle = v3.pageTitle,
 		refresh = refresh,
 		layoutTag = CompositionTags.Layout.Detail,

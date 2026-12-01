@@ -2,6 +2,7 @@ local parent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
 
 local UnifiedEventLogEnums = require(script.Parent.UnifiedEventLogEnums)
 require(script.Parent.Generated.UnifiedEventTypes)
+require(parent.UnifiedEventEnums)
 local MarketplaceUnifiedAction = UnifiedEventLogEnums.MarketplaceUnifiedAction
 local MarketplaceUnifiedItemType = UnifiedEventLogEnums.MarketplaceUnifiedItemType
 local WidgetUiTreatment = UnifiedEventLogEnums.WidgetUiTreatment

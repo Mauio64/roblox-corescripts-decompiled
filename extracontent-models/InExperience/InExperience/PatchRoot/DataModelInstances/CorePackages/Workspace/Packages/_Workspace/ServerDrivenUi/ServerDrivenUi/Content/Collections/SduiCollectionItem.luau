@@ -6,9 +6,14 @@ local Impressions = require(parent.Impressions)
 local ImpressionsTagUtility = Impressions.ImpressionsTagUtility
 local RoactUtils = require(parent.RoactUtils)
 local combineReactTags = RoactUtils.combineReactTags
+local VideoUtils = require(parent.VideoUtils)
+local ViewportAutoplayColSpanAttribute = VideoUtils.ViewportAutoplayColSpanAttribute
+local ViewportAutoplayCellHorizontalPaddingAttribute = VideoUtils.ViewportAutoplayCellHorizontalPaddingAttribute
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSduiOptionSelectorAnchorTag = SharedFlags.FFlagSduiOptionSelectorAnchorTag
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagLuaAppSduiSearchResultsVideoPreview = SharedFlags2.FFlagLuaAppSduiSearchResultsVideoPreview
 
 local function SduiCollectionItem(props)
 	local layoutOrder = props.layoutOrder
@@ -26,13 +31,39 @@ local function SduiCollectionItem(props)
 		end
 	end, { ref, props.impressionsTag, props.index })
 
-	local ref2 = React.useCallback(function(current)
+	local ref3 = React.useCallback(function(current)
 		ref.current = current
 
 		if current then
 			ImpressionsTagUtility.AddTag(ref, props.impressionsTag, props.index)
 		end
 	end, { props.impressionsTag, props.index })
+	local ref2
+
+	if FFlagLuaAppSduiSearchResultsVideoPreview then
+		ref2 = React.useRef(nil)
+	else
+		ref2 = nil
+	end
+
+	if FFlagLuaAppSduiSearchResultsVideoPreview then
+		local autoplayColSpan = props.autoplayColSpan
+		local autoplayCellHorizontalPadding = props.autoplayCellHorizontalPadding
+		React.useEffect(function()
+			local current = ref2.current
+
+			if not current or autoplayColSpan == nil then
+				return nil
+			end
+
+			current:SetAttribute(ViewportAutoplayColSpanAttribute, autoplayColSpan)
+			current:SetAttribute(ViewportAutoplayCellHorizontalPaddingAttribute, autoplayCellHorizontalPadding)
+			return function()
+				current:SetAttribute(ViewportAutoplayColSpanAttribute, nil)
+				current:SetAttribute(ViewportAutoplayCellHorizontalPaddingAttribute, nil)
+			end
+		end, { autoplayColSpan, autoplayCellHorizontalPadding })
+	end
 
 	local v = React.useCallback(function(p)
 		if props.onItemSizeChanged then
@@ -48,7 +79,7 @@ local function SduiCollectionItem(props)
 			InnerWrapper = React.createElement(
 				"Frame",
 				{
-					ref = ref2,
+					ref = ref3,
 					Size = innerWrapperSize,
 					Position = UDim2.fromScale(0, 0),
 					BackgroundTransparency = 1
@@ -71,12 +102,16 @@ local function SduiCollectionItem(props)
 	local createElement = React.createElement
 
 	if innerWrapperSize ~= nil then
-		ref2 = nil
+		if FFlagLuaAppSduiSearchResultsVideoPreview then
+			ref3 = ref2
+		else
+			ref3 = nil
+		end
 	end
 
 	local v3 = {
 		["ref"] = nil,
-		ref = ref2,
+		ref = ref3,
 		AnchorPoint = anchorPoint,
 		Position = position,
 		Size = size,
@@ -96,7 +131,7 @@ local function SduiCollectionItem(props)
 	local tag = React.Tag
 	local v4
 
-	if FFlagSduiOptionSelectorAnchorTag then
+	if FFlagSduiOptionSelectorAnchorTag or FFlagLuaAppSduiSearchResultsVideoPreview then
 		local tag2 = props.tag
 		local v5
 

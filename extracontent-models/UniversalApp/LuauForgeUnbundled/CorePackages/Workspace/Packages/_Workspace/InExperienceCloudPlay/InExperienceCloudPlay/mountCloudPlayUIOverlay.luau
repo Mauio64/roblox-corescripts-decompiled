@@ -1,6 +1,9 @@
 local CoreGui = game:GetService("CoreGui")
+local LocalizationService = game:GetService("LocalizationService")
 
-local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceCloudPlay/Foundation")
+local module = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceCloudPlay/Foundation")
+local localization = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceCloudPlay/InExperienceLocales").Localization
+local localizationProvider = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceCloudPlay/Localization").LocalizationProvider
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceCloudPlay/React")
 local ReactRoblox = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceCloudPlay/ReactRoblox")
 local TransientUIOverlay = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceCloudPlay/TransientUIOverlay")
@@ -14,19 +17,22 @@ local function mountCloudPlayUIOverlay()
 	inExperienceCloudPlay.Name = "InExperienceCloudPlay"
 	inExperienceCloudPlay.Parent = CoreGui
 
+	local v5 = localization.new(LocalizationService.RobloxLocaleId)
 	local root = ReactRoblox.createRoot(inExperienceCloudPlay)
-	root:render(React.createElement(
-		Foundation.FoundationProvider,
-		{ colorMode = Foundation.Enums.ColorMode.Dark },
-		{
-			OverlayScreen = React.createElement(TransientUIOverlay.OverlayScreen, {
-				displayOrder = defineFastInt
-			}),
-			RestyleTimeLimitSnackbar = React.createElement(module5)
-		}
-	))
+	root:render(React.createElement(localizationProvider, { localization = v5 }, {
+		Foundation = React.createElement(
+			module.FoundationProvider,
+			{ colorMode = module.Enums.ColorMode.Dark },
+			{
+				OverlayScreen = React.createElement(TransientUIOverlay.OverlayScreen, {
+					displayOrder = defineFastInt
+				}),
+				RestyleTimeLimitSnackbar = React.createElement(module5)
+			}
+		)
+	}))
 
-	showUnsuccessfulJoinSnackbar()
+	showUnsuccessfulJoinSnackbar(v5)
 
 	return root
 end

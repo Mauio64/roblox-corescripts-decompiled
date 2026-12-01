@@ -39,13 +39,22 @@ local SharedFlags2 = require(parent.SharedFlags)
 local FFlagPurchasePromptFetchCartPricingForLooks = SharedFlags2.FFlagPurchasePromptFetchCartPricingForLooks
 local FFlagEnablePriceChangedErrorHandling = require(PurchasePrompt.Flags.FFlagEnablePriceChangedErrorHandling)
 local FFlagEnableRequestLocationTypeForSduiPurchase = require(PurchasePrompt.Flags.FFlagEnableRequestLocationTypeForSduiPurchase)
+
+local FFlagSendIdempotencyKeyForEdpDevProductPurchase = require(PurchasePrompt.Flags.FFlagSendIdempotencyKeyForEdpDevProductPurchase)
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagEnableSearchGameItemOwnershipUpdate = SharedFlags3.FFlagEnableSearchGameItemOwnershipUpdate
 local SharedFlags4 = require(parent.SharedFlags)
 local FFlagEnableEdpPreviewPurchaseSurface = SharedFlags4.FFlagEnableEdpPreviewPurchaseSurface
 
 local SharedFlags5 = require(parent.SharedFlags)
-local FFlagLuaAppsEnablePromptVIPServerPurchase = SharedFlags5.FFlagLuaAppsEnablePromptVIPServerPurchase
+local FFlagEnableCampaignGameItemPurchaseLocation = SharedFlags5.FFlagEnableCampaignGameItemPurchaseLocation
+local SharedFlags6 = require(parent.SharedFlags)
+local FFlagAppIaHomeCampaignSubTab = SharedFlags6.FFlagAppIaHomeCampaignSubTab
+local SharedFlags7 = require(parent.SharedFlags)
+local FFlagEnableGameItemDetailsSdui = SharedFlags7.FFlagEnableGameItemDetailsSdui
+
+local SharedFlags8 = require(parent.SharedFlags)
+local FFlagLuaAppsEnablePromptVIPServerPurchase = SharedFlags8.FFlagLuaAppsEnablePromptVIPServerPurchase
 local RobloxTranslator = require(parent.RobloxTranslator)
 
 local PurchasePromptLite = require(parent.PurchasePromptLite)
@@ -55,7 +64,9 @@ local v = {
 	[ProductPurchaseSurface.EDP] = "ExperienceDetailPage",
 	[ProductPurchaseSurface.EDPPreview] = FFlagEnableEdpPreviewPurchaseSurface and "ExperienceDetailPagePreview" or nil,
 	[ProductPurchaseSurface.HomePageGameItemShop] = "HomePageGameItemShop",
-	[ProductPurchaseSurface.SearchPageGameItemShop] = FFlagEnableSearchGameItemOwnershipUpdate and "SearchPageGameItemShop" or nil
+	[ProductPurchaseSurface.SearchPageGameItemShop] = FFlagEnableSearchGameItemOwnershipUpdate and "SearchPageGameItemShop" or nil,
+	[ProductPurchaseSurface.CampaignPageGameItemShop] = FFlagEnableCampaignGameItemPurchaseLocation and "CampaignPageGameItemShop" or FFlagAppIaHomeCampaignSubTab and "HomePageGameItemShop" or nil,
+	[ProductPurchaseSurface.GameItemDetailsPage] = FFlagEnableGameItemDetailsSdui and "GameItemDetailsPage" or nil
 }
 
 local function decodePurchasePayload(value: string?)
@@ -117,6 +128,10 @@ local function performLuaPurchase()
 				expectedPrice = price,
 				saleLocationId = productPayload.universeId
 			}
+
+			if FFlagSendIdempotencyKeyForEdpDevProductPurchase then
+				v5.idempotencyKey = promptRequest.idempotencyKey
+			end
 
 			if FFlagEnableRequestLocationTypeForSduiPurchase then
 				local surface = state.purchaseAnalyticsMetadata and state.purchaseAnalyticsMetadata.surface

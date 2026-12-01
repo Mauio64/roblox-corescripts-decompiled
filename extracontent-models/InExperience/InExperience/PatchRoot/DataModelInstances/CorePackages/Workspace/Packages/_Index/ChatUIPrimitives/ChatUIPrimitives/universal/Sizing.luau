@@ -4,19 +4,20 @@ local React = require(parent.React)
 local Foundation = require(parent.Foundation)
 local Responsive = require(parent.Responsive)
 
+local FFlagExpChatIdentityDisplayColor = require(ChatUIPrimitives.Flags.FFlagExpChatIdentityDisplayColor)
 local FFlagExpChatMessageListScrollParity = require(ChatUIPrimitives.Flags.FFlagExpChatMessageListScrollParity)
-
+local v = FFlagExpChatIdentityDisplayColor and "" or " content-default"
 local Keys = Responsive.Keys
 local getMinWidthFor = Responsive.BreakpointConfig.getMinWidthFor
 
-local v = {
+local v2 = {
 	{ Key = Keys.Large, minWidth = getMinWidthFor(Keys.Large) },
 	{ Key = Keys.Medium, minWidth = getMinWidthFor(Keys.Medium) },
 	{ Key = "Regular", minWidth = 480 },
 	{ Key = "Compact", minWidth = 1 }
 }
 
-local v2 = {
+local v3 = {
 	[Keys.Large] = { density = "regular", widthUnits = 3 },
 	[Keys.Medium] = { density = "regular", widthUnits = 2 },
 	Regular = { density = "regular", widthUnits = 1 },
@@ -34,30 +35,30 @@ local function getLineHeight(p) -- 2 equivalent calls inferred from this helper
 end
 
 local function resolve(density: string, p: number, data)
-	local v3 = density == "compact"
+	local v4 = density == "compact"
 	local paddingX
 
-	if v3 then
+	if v4 then
 		paddingX = data.Padding.Small
 	else
 		paddingX = data.Padding.Medium
 	end
 
-	local maxWidth = data.Size.Size_3000 * (v3 and 2 or p)
+	local maxWidth = data.Size.Size_3000 * (v4 and 2 or p)
 	local contentMaxWidth = math.max(0, maxWidth - paddingX * 2)
-	local v4
+	local v5
 
-	if v3 then
-		v4 = data.Typography.CaptionSmall
+	if v4 then
+		v5 = data.Typography.CaptionSmall
 	else
-		v4 = data.Typography.BodyMedium
+		v5 = data.Typography.BodyMedium
 	end
 
-	local fontStyle = toFontStyle(v4) -- inferred equivalent call
+	local fontStyle = toFontStyle(v5) -- inferred equivalent call
 	local size_100 = data.Size.Size_100
 	local paddingY
 
-	if v3 then
+	if v4 then
 		paddingY = data.Padding.XSmall
 	else
 		paddingY = data.Padding.Small
@@ -66,7 +67,7 @@ local function resolve(density: string, p: number, data)
 	local bubble = {
 		paddingX = paddingX,
 		paddingY = paddingY,
-		minHeight = v3 and 0 or data.Size.Size_1000,
+		minHeight = v4 and 0 or data.Size.Size_1000,
 		cornerRadius = 0,
 		maxWidth = 0,
 		contentMaxWidth = 0,
@@ -74,7 +75,7 @@ local function resolve(density: string, p: number, data)
 	}
 	local cornerRadius
 
-	if v3 then
+	if v4 then
 		cornerRadius = data.Size.Size_350
 	else
 		cornerRadius = data.Size.Size_500
@@ -83,46 +84,46 @@ local function resolve(density: string, p: number, data)
 	bubble.cornerRadius = cornerRadius
 	bubble.maxWidth = maxWidth
 	bubble.contentMaxWidth = contentMaxWidth
-	local v5
+	local v6
 
-	if v3 then
-		v5 = data.Typography.BodySmall
+	if v4 then
+		v6 = data.Typography.BodySmall
 	else
-		v5 = data.Typography.BodyLarge
+		v6 = data.Typography.BodyLarge
 	end
 
-	bubble.fontStyle = toFontStyle(v5) -- inferred equivalent call
-	local v6 = {
+	bubble.fontStyle = toFontStyle(v6) -- inferred equivalent call
+	local v7 = {
 		density = density,
 		bubble = bubble,
 		avatar = {
 			tag = {
-				["size-500-500"] = v3,
-				["size-700-700"] = not v3
+				["size-500-500"] = v4,
+				["size-700-700"] = not v4
 			}
 		},
 		row = {
 			tag = {
-				["padding-x-small"] = v3,
-				["padding-x-medium"] = not v3
+				["padding-x-small"] = v4,
+				["padding-x-medium"] = not v4
 			}
 		},
 		username = {
 			tag = {
-				["padding-left-small text-caption-small"] = v3,
-				["padding-left-medium text-caption-medium"] = not v3
+				["padding-left-small text-caption-small"] = v4,
+				["padding-left-medium text-caption-medium"] = not v4
 			}
 		},
 		timestamp = {
 			tag = {
-				["padding-top-small text-caption-small"] = v3,
-				["text-body-large"] = not v3
+				["padding-top-small text-caption-small"] = v4,
+				["text-body-large"] = not v4
 			}
 		},
 		system = {
 			tag = {
-				["padding-top-medium text-caption-small"] = v3,
-				["padding-bottom-xsmall padding-top-large text-caption-medium"] = not v3
+				["padding-top-medium text-caption-small"] = v4,
+				["padding-bottom-xsmall padding-top-large text-caption-medium"] = not v4
 			}
 		},
 		reply = {
@@ -131,12 +132,12 @@ local function resolve(density: string, p: number, data)
 			textMaxWidth = math.max(0, contentMaxWidth - size_100 - data.Gap.Small),
 			textMaxHeight = math.ceil(fontStyle.FontSize * fontStyle.LineHeight * 3),
 			leftLabelTag = {
-				["padding-left-small text-align-x-left text-caption-small"] = v3,
-				["padding-left-medium text-align-x-left text-caption-medium"] = not v3
+				["padding-left-small text-align-x-left text-caption-small"] = v4,
+				["padding-left-medium text-align-x-left text-caption-medium"] = not v4
 			},
 			rightLabelTag = {
-				["padding-right-small text-align-x-right text-caption-small"] = v3,
-				["padding-right-medium text-align-x-right text-caption-medium"] = not v3
+				["padding-right-small text-align-x-right text-caption-small"] = v4,
+				["padding-right-medium text-align-x-right text-caption-medium"] = not v4
 			}
 		},
 		discussion = 0,
@@ -144,32 +145,44 @@ local function resolve(density: string, p: number, data)
 	}
 
 	local discussion = {
-		frameTag = v3 and "col size-full-0 auto-y padding-x-small" or "col size-full-0 auto-y padding-x-medium",
-		headRowTag = v3 and "row align-x-left align-y-top size-full-0 auto-y gap-small padding-top-medium" or "row align-x-left align-y-top size-full-0 auto-y gap-medium padding-top-large",
-		continuationRowTag = v3 and "row align-x-left align-y-top size-full-0 auto-y gap-small padding-top-xxsmall" or "row align-x-left align-y-top size-full-0 auto-y gap-medium padding-top-xxsmall",
-		gutterTag = v3 and "size-600-0" or "size-800-0",
-		avatarTag = v3 and "size-600-600" or "size-800-800",
+		frameTag = v4 and "col size-full-0 auto-y padding-x-small" or "col size-full-0 auto-y padding-x-medium",
+		headRowTag = v4 and "row align-x-left align-y-top size-full-0 auto-y gap-small padding-top-medium" or "row align-x-left align-y-top size-full-0 auto-y gap-medium padding-top-large",
+		continuationRowTag = v4 and "row align-x-left align-y-top size-full-0 auto-y gap-small padding-top-xxsmall" or "row align-x-left align-y-top size-full-0 auto-y gap-medium padding-top-xxsmall",
+		gutterTag = v4 and "size-600-0" or "size-800-0",
+		avatarTag = v4 and "size-600-600" or "size-800-800",
 		columnTag = "col grow size-0 auto-y gap-xsmall",
 		topLineTag = "row align-y-center size-full-0 auto-y gap-xsmall",
-		nameTag = v3 and "auto-xy text-align-x-left text-caption-small content-default" or "auto-xy text-align-x-left text-caption-large content-default",
-		timestampTag = v3 and "auto-xy padding-x-xsmall text-caption-small content-muted" or "auto-xy padding-x-xsmall text-body-small content-muted",
+		nameTag = 0,
+		timestampTag = 0,
 		estimatedRowHeight = 0
 	}
+	local nameTag
 
-	local v7 = if v3 then data.Padding.Medium else data.Padding.Large
-	local v8
-
-	if v3 then
-		v8 = data.Typography.CaptionSmall
+	if v4 then
+		nameTag = "auto-xy text-align-x-left text-caption-small" .. v
 	else
-		v8 = data.Typography.CaptionLarge
+		nameTag = "auto-xy text-align-x-left text-caption-large" .. v
 	end
 
-	discussion.estimatedRowHeight = v7 + getLineHeight(toFontStyle(v8)) + data.Gap.XSmall + getLineHeight(toFontStyle(data.Typography.BodyLarge)) -- inferred equivalent call
-	v6.discussion = discussion
+	discussion.nameTag = nameTag
+
+	discussion.timestampTag = v4 and "auto-xy padding-x-xsmall text-caption-small content-muted"
+		or "auto-xy padding-x-xsmall text-body-small content-muted"
+
+	local v8 = if v4 then data.Padding.Medium else data.Padding.Large
+	local v9
+
+	if v4 then
+		v9 = data.Typography.CaptionSmall
+	else
+		v9 = data.Typography.CaptionLarge
+	end
+
+	discussion.estimatedRowHeight = v8 + getLineHeight(toFontStyle(v9)) + data.Gap.XSmall + getLineHeight(toFontStyle(data.Typography.BodyLarge)) -- inferred equivalent call
+	v7.discussion = discussion
 
 	local list = {
-		scrollBarThickness = v3 and (FFlagExpChatMessageListScrollParity and 8 or 4) or 12,
+		scrollBarThickness = v4 and (FFlagExpChatMessageListScrollParity and 8 or 4) or 12,
 		scrollBarInset = 0,
 		scrollBarColor = 0
 	}
@@ -189,20 +202,20 @@ local function resolve(density: string, p: number, data)
 	end
 
 	list.scrollBarColor = scrollBarColor
-	v6.list = list
-	return v6
+	v7.list = list
+	return v7
 end
 
 local function useResolvedSizing(density: string, p: number)
-	local v3 = Foundation.Hooks.useTokens()
+	local v4 = Foundation.Hooks.useTokens()
 	return React.useMemo(function()
-		return resolve(density, p, v3)
-	end, { density, p, v3 })
+		return resolve(density, p, v4)
+	end, { density, p, v4 })
 end
 
 local function SizingProvider(props)
-	local v3 = useResolvedSizing(props.density, props.widthUnits or 1)
-	return React.createElement(context.Provider, { value = v3 }, props.children)
+	local v4 = useResolvedSizing(props.density, props.widthUnits or 1)
+	return React.createElement(context.Provider, { value = v4 }, props.children)
 end
 
 local Sizing = {}
@@ -212,9 +225,9 @@ Sizing.COMPACT_BELOW_WIDTH = 480
 Sizing.resolve = resolve
 
 function Sizing.useMeasured()
-	local v3 = Responsive.useResponsive(v)
+	local v4 = Responsive.useResponsive(v2)
 	local ref = React.useRef(nil)
-	local current = v2[v3]
+	local current = v3[v4]
 
 	if current ~= nil then
 		ref.current = current
@@ -226,9 +239,9 @@ end
 Sizing.useResolvedSizing = useResolvedSizing
 
 function Sizing.useSizing()
-	local v3 = React.useContext(context)
-	local v4 = useResolvedSizing("regular", 1)
-	return if v3 == nil then v4 else v3
+	local v4 = React.useContext(context)
+	local v5 = useResolvedSizing("regular", 1)
+	return if v4 == nil then v5 else v4
 end
 
 return Sizing

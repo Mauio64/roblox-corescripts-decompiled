@@ -2,6 +2,7 @@ local AvatarScreen = require("@game/CorePackages/Workspace/Packages/_Workspace/A
 local UnifiedLoggingSurface = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceNavigation/AvatarExperienceNavigation/Enums/UnifiedLoggingSurface")
 local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceNavigation/Cryo")
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceNavigation/Dash")
+require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceNavigation/UnifiedEventEnums")
 local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceNavigation/AvatarExperienceFlags")
 local fFlagAXEditorSubcategoryFilters = AvatarExperienceFlags.FFlagAXEditorSubcategoryFilters
 local fFlagAXEnableExpiredUserLookCheckout = AvatarExperienceFlags.FFlagAXEnableExpiredUserLookCheckout

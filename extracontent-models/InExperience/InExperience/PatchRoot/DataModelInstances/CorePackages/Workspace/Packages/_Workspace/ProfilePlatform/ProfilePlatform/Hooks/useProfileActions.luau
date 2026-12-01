@@ -33,6 +33,15 @@ local useShortUrl = ProfileShareLinks.Hooks.useShortUrl
 local useGetOrGenerateLinkUrl = ProfileShareLinks.Hooks.useGetOrGenerateLinkUrl
 local useEffectOnce = RoactUtils.Hooks.useEffectOnce
 
+local FFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
+local useIsCallButtonDisabled
+
+if FFlagFriendsCallingClientGate_DEV then
+	useIsCallButtonDisabled = require(parent.FriendsCalling.useIsCallButtonDisabled)
+else
+	useIsCallButtonDisabled = nil
+end
+
 local FFlagProfilePlatformAddTC = SharedFlags.FFlagProfilePlatformAddTC
 
 local SharedFlags2 = require(parent.SharedFlags)
@@ -325,6 +334,14 @@ return function(buttonSurface)
 		viewerOwnsOpenCommunity2 = false
 	end
 
+	local isCallButtonDisabled
+
+	if FFlagFriendsCallingClientGate_DEV then
+		isCallButtonDisabled = useIsCallButtonDisabled()
+	else
+		isCallButtonDisabled = false
+	end
+
 	local v19 = {
 		isHomePageCarousel = profileWrapperContext.sourceInfo.source == Enums.Sources.HomepageFriendsCarousel,
 		homepageCarouselAbsolutePosition = profileWrapperContext.sourceInfo.homepageCarouselAbsolutePosition,
@@ -374,7 +391,8 @@ return function(buttonSurface)
 		aboutSections = 0,
 		aboutProfileName = 0,
 		actionsComponentRequest = 0,
-		viewerOwnsOpenCommunity = 0
+		viewerOwnsOpenCommunity = 0,
+		isCallButtonDisabled = 0
 	}
 	local aboutSections2
 
@@ -399,6 +417,12 @@ return function(buttonSurface)
 	v20.actionsComponentRequest = actionsComponentRequest
 
 	v20.viewerOwnsOpenCommunity = viewerOwnsOpenCommunity2
+
+	if not FFlagFriendsCallingClientGate_DEV then
+		isCallButtonDisabled = nil
+	end
+
+	v20.isCallButtonDisabled = isCallButtonDisabled
 
 	local useMemo = React.useMemo
 	local function fn()

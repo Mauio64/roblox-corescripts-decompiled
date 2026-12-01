@@ -22,7 +22,9 @@ local v = {
 
 local transparencyStore = {
 	setTextboxFocus = function() end,
-	clearTextboxFocus = function() end
+	clearTextboxFocus = function() end,
+	setDictationActive = function() end,
+	clearDictationActive = function() end
 }
 
 local function createDefaultChatPlatformValue()

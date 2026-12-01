@@ -26,10 +26,8 @@ local getInExperienceShopStore = require(InExperienceShop.Stores.getInExperience
 local toUnifiedCategoryId = require(InExperienceShop.Analytics.toUnifiedCategoryId)
 local computeShopRowTileWidths = require(InExperienceShop.Components.computeShopRowTileWidths)
 local SHOP_ITEM_MEDIA_HEIGHT_SCALE = computeShopRowTileWidths.SHOP_ITEM_MEDIA_HEIGHT_SCALE
-local FFlagEnableInExperienceShopUnifiedLogging = require(InExperienceShop.Flags.FFlagEnableInExperienceShopUnifiedLogging)
 local FFlagEnableCategoryLoggingInShop = require(InExperienceShop.Flags.FFlagEnableCategoryLoggingInShop)
 local FFlagCategoryLoggingInShopPurchase = require(InExperienceShop.Flags.FFlagCategoryLoggingInShopPurchase)
-local FFlagFixThumbnailBackgroundInExperienceShop = require(InExperienceShop.Flags.FFlagFixThumbnailBackgroundInExperienceShop)
 local FFlagEnableDiscountOnInShopTile = require(InExperienceShop.Flags.FFlagEnableDiscountOnInShopTile)
 local FFlagLuaAppEnableGamePassFreeTrials = require(InExperienceShop.Flags.FFlagLuaAppEnableGamePassFreeTrials)
 local FFlagUseOverMediaOnAllFreeTrialBadges = require(InExperienceShop.Flags.FFlagUseOverMediaOnAllFreeTrialBadges)
@@ -174,10 +172,7 @@ local function ShopItemTile(props)
 
 	local useEffect = React.useEffect
 	local function fn()
-		if
-			not FFlagEnableInExperienceShopUnifiedLogging
-			or FFlagEnableGamePassTrialUnifiedLogging and props.itemType == "GamePass" and v6 ~= "settled"
-		then
+		if FFlagEnableGamePassTrialUnifiedLogging and props.itemType == "GamePass" and v6 ~= "settled" then
 			return
 		end
 
@@ -185,6 +180,7 @@ local function ShopItemTile(props)
 			local AvatarExperienceAnalytics = require(parent.AvatarExperienceAnalytics)
 			local addUnifiedEventLogging = AvatarExperienceAnalytics.addUnifiedEventLogging
 			local mapShopItemTypeToUnifiedItemType = require(InExperienceShop.Utils.mapShopItemTypeToUnifiedItemType)
+
 			local itemType = mapShopItemTypeToUnifiedItemType(props.itemType)
 
 			if itemType == nil then
@@ -485,20 +481,12 @@ local function ShopItemTile(props)
 	end
 
 	v18.onActivated = onActivated
-	local ref2
-
-	if FFlagEnableInExperienceShopUnifiedLogging then
-		ref2 = ref
-	end
-
-	v18.ref = ref2
+	v18.ref = ref
 
 	local createElement2 = React.createElement
 	local v19 = {
-		tag = {
-			["radius-medium bg-shift-200"] = FFlagFixThumbnailBackgroundInExperienceShop,
-			["radius-medium"] = not FFlagFixThumbnailBackgroundInExperienceShop
-		},
+		tag = "radius-medium bg-shift-200",
+		testId = "ShopItemTile-Thumbnail",
 		Size = UDim2.fromScale(1, SHOP_ITEM_MEDIA_HEIGHT_SCALE),
 		SizeConstraint = Enum.SizeConstraint.RelativeXX,
 		Image = props.thumbnail,

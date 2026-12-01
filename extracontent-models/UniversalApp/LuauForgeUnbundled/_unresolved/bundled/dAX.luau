@@ -1,5 +1,3 @@
-return {
-	ReceivedUserCountryCode = require("@luauforge/bundled/dAY"),
-	CountryCodeReducer = require("@luauforge/bundled/dBa"),
-	GetCountryCodeStore = require("@luauforge/bundled/dBb")
-}
+return require("@luauforge/bundled/dAv").makeActionCreator("RemoveTextSearchResults", function(p2)
+	return { searchUuid = p2 }
+end)

@@ -1,134 +1,78 @@
 local CorePackages = game:GetService("CorePackages")
 
-local Cryo = require(CorePackages.Packages.Cryo)
 local Roact = require(CorePackages.Packages.Roact)
+local t = require(CorePackages.Packages.t)
+local RoactRodux = require(CorePackages.Packages.RoactRodux)
+require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon")
 
-local RoactGamepad = require(CorePackages.Packages.RoactGamepad)
-local focusable = RoactGamepad.Focusable
+local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
+local module = require("@luauforge/deferred/gSt")
 
-local module = require("@luauforge/deferred/gTB")
-local module2 = require("@luauforge/deferred/gQF")
-require("@luauforge/bundled/dKT")
-local module3 = require("@luauforge/deferred/gTC")
+local module2 = require("@luauforge/deferred/gSs")
 
-local module4 = require("@luauforge/deferred/gTD")
+local UIBlox = require(CorePackages.Packages.UIBlox)
+local interactiveAlert = UIBlox.App.Dialog.Alert.InteractiveAlert
+local buttonType = UIBlox.App.Button.Enum.ButtonType
+local module3 = require("@luauforge/bundled/eeQ")
 
-local useDesignTokens = require("@game/CorePackages/Workspace/Packages/Style").useDesignTokens
-local useDeviceOrientation = require("@game/CorePackages/Workspace/Packages/RobloxAppHooks").useDeviceOrientation
-local deviceOrientationMode = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/RobloxAppEnums").DeviceOrientationMode
+local extended = Roact.PureComponent:extend("OutfitIncompletePrompt")
 
-local module5 = require("@luauforge/deferred/gTE")
+extended.validateProps = t.strictInterface({
+	screenSize = t.Vector2,
+	navigationCallback = t.callback,
+	navigation = t.table,
+	focusController = t.optional(t.table),
+	defaultChildRef = t.optional(t.table),
+	onOverlayClosed = t.optional(t.callback)
+})
 
-local module6 = require("@luauforge/deferred/gTF")
-
-local extended = Roact.PureComponent:extend("SceneUIContainer")
-
-extended.defaultProps = { isVisible = true }
+function LUAUFORGE_MODULE_GLOBALS_gTA_closePrompt(p2)
+	module3.closeOverlay(p2)
+end
 
 function extended:init()
-	self.robuxBalanceRef = Roact.createRef()
-	self.quickMenuRef = Roact.createRef()
-end
-
-function extended:renderRobloxBalanceContainer()
-	return Roact.createElement("Frame", {
-		AutomaticSize = Enum.AutomaticSize.XY,
-		AnchorPoint = Vector2.new(1, 0),
-		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 0, 0, 0),
-		LayoutOrder = 2
-	}, {
-		RobuxBalance = Roact.createElement(module2, {
-			[Roact.Ref] = self.robuxBalanceRef,
-			NextSelectionLeft = self.quickMenuRef
-		})
-	})
-end
-
-function extended:getRow1Children()
-	local showRobuxBalance = self.props.showRobuxBalance
-
-	local row1Children = {
-		UIListLayout = Roact.createElement("UIListLayout", {
-			FillDirection = Enum.FillDirection.Horizontal,
-			VerticalAlignment = Enum.VerticalAlignment.Center,
-			HorizontalAlignment = Enum.HorizontalAlignment.Right,
-			SortOrder = Enum.SortOrder.LayoutOrder,
-			Padding = UDim.new(0, 5)
-		}),
-		QuickMenuButton = 0,
-		RobuxBalanceContainer = 0
-	}
-	local v5
-
-	if self.props.showQuickMenuButton then
-		v5 = Roact.createElement(module6, {
-			[Roact.Ref] = self.quickMenuRef,
-			NextSelectionRight = self.robuxBalanceRef
-		})
+	function self.onStay()
+		LUAUFORGE_MODULE_GLOBALS_gTA_closePrompt(self.props.navigation)
 	end
 
-	row1Children.QuickMenuButton = v5
+	function self.onLeave()
+		LUAUFORGE_MODULE_GLOBALS_gTA_closePrompt(self.props.navigation)
+		self.props.navigationCallback()
+	end
+end
 
-	local v6 = if not module5 then showRobuxBalance and self:renderRobloxBalanceContainer() else nil
-	row1Children.RobuxBalanceContainer = v6
-	return row1Children
+function extended:renderAlertLocalized(props2)
+	return Roact.createElement(interactiveAlert, {
+		title = props2.outfitIncompleteTitle,
+		bodyText = props2.outfitIncompleteBody,
+		buttonStackInfo = {
+			buttons = {
+				{
+					props = { onActivated = self.onLeave, text = props2.leave },
+					isDefaultChild = true
+				},
+				{
+					buttonType = buttonType.PrimarySystem,
+					props = { onActivated = self.onStay, text = props2.stay }
+				}
+			}
+		},
+		screenSize = self.props.screenSize,
+		defaultChildRef = self.props.defaultChildRef
+	})
 end
 
 function extended:render()
-	local isVisible = self.props.isVisible
-
-	local forwardRef = self.props.forwardRef
-	local v5
-
-	if self.props.deviceOrientation == deviceOrientationMode.Landscape then
-		local designTokens = self.props.designTokens
-
-		if module4() then
-			v5 = self.props.statusBarHeight + designTokens.Size.Size_300
-		else
-			v5 = ((self.props.globalGuiInset or {}).top or 0) + designTokens.Size.Size_300
-		end
-	else
-		v5 = 4
-	end
-
-	return Roact.createElement(focusable.Frame, {
-		BackgroundTransparency = 1,
-		Size = UDim2.new(1, 0, 0, 72),
-		Position = UDim2.new(0, -12, 0, v5),
-		Visible = isVisible,
-		[Roact.Ref] = forwardRef,
-		restorePreviousChildFocus = true,
-		defaultChild = self.quickMenuRef
-	}, {
-		Row1 = Roact.createElement(
-			"Frame",
-			{
-				BackgroundTransparency = 1,
-				Size = UDim2.new(1, 0, 0, 36),
-				Visible = self.props.row1ChildrenVisible
-			},
-			self:getRow1Children()
-		),
-		FullViewIndicator = Roact.createElement(module, {
-			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.new(1, 0, 0, 40)
-		})
-	})
+	return withLocalization({
+		outfitIncompleteTitle = "Feature.Avatar.Title.OutfitIncomplete",
+		outfitIncompleteBody = "Feature.Avatar.Label.OutfitIncomplete",
+		leave = "Feature.Chat.Action.Leave",
+		stay = "Feature.Chat.Action.Stay"
+	})(function(p2)
+		return self:renderAlertLocalized(p2)
+	end)
 end
 
-return Roact.forwardRef(function(p2, p3)
-	local v5 = module3()
-	local v6 = useDesignTokens()
-	local v7 = useDeviceOrientation()
-	return Roact.createElement(
-		extended,
-		Cryo.Dictionary.join(p2, {
-			forwardRef = p3,
-			showQuickMenuButton = v5,
-			designTokens = v6,
-			deviceOrientation = v7
-		})
-	)
-end)
+return (module2((module((RoactRodux.connect(function(p2, p3)
+	return { screenSize = p2.ScreenSize }
+end, nil)(extended))))))

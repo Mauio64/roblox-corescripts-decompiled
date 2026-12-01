@@ -1,1 +1,3 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/ReactFocusNavigation/ReactFocusNavigation"))
+local module = require("@luauforge/bundled/ibR")
+
+return game:DefineFastFlag("AppIaHomeSubTabScrollAwayFix", false) and module

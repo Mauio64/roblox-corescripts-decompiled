@@ -1,1 +1,17 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/UniversalAppPolicy/UniversalAppPolicy"))
+local module = require("@luauforge/bundled/gtD")
+local HttpService = game:GetService("HttpService")
+local urlBuilder = module.UrlBuilder.UrlBuilder
+local urlBase = module.UrlBuilder.UrlBase
+require("@luauforge/bundled/gtU")
+
+local v5 = urlBuilder.new({ base = urlBase.APIS, path = "otp-service/v1/sendCode" })
+
+return function(callback, data)
+	local jsonEncode = HttpService:JSONEncode({
+		origin = data.origin,
+		contactType = data.contactType,
+		contactValue = data.contactValue
+	})
+
+	return callback(v5(), "POST", { postBody = jsonEncode })
+end

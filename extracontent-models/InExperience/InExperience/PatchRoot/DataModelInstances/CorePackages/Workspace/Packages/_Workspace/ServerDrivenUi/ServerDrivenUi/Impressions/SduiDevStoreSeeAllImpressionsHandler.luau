@@ -1,5 +1,4 @@
-local ServerDrivenUi = script:FindFirstAncestor("ServerDrivenUi")
-local parent = ServerDrivenUi.Parent
+local parent = script:FindFirstAncestor("ServerDrivenUi").Parent
 
 local EdpStoreAnalytics = require(parent.EdpStoreAnalytics)
 local EdpStoreAnalyticsLogger = EdpStoreAnalytics.EdpStoreAnalyticsLogger
@@ -16,7 +15,7 @@ local getSduiClientPageScope = SduiCoreSystem.getSduiClientPageScope
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSduiErrorPaths = SharedFlags.FFlagSduiErrorPaths
 
-local SduiMarketplaceItemImpressionsHandler = require(ServerDrivenUi.Impressions.SduiMarketplaceItemImpressionsHandler)
+local sduiMarketplaceItemImpressionsHandler = AvatarExperienceAnalytics.getSduiMarketplaceItemImpressionsHandler()
 
 local MarketplaceUnifiedItemType = UnifiedEventLogEnums.MarketplaceUnifiedItemType
 
@@ -37,7 +36,7 @@ local function SduiDevStoreSeeAllImpressionsHandler(p, list, p2, analyticsData, 
 	end
 
 	if v2 then
-		SduiMarketplaceItemImpressionsHandler(p, list, p2, analyticsData, p3, p4)
+		sduiMarketplaceItemImpressionsHandler(p, list, p2, analyticsData, p3, p4)
 	end
 
 	local analyticsFieldInAncestors2 = findAnalyticsFieldInAncestors("experienceStoreProductType", v)

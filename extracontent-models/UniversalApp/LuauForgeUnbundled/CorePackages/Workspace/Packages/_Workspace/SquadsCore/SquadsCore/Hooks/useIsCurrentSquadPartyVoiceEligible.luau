@@ -5,7 +5,7 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/SquadsCo
 
 local GetFFlagEnablePartyVoiceOnlyForUnfilteredThreads = require("@game/CorePackages/Workspace/Packages/_Workspace/SquadsCore/SquadsCore/Flags/GetFFlagEnablePartyVoiceOnlyForUnfilteredThreads")
 
-function LUAUFORGE_MODULE_GLOBALS_buJ_useIsCurrentSquadPartyVoiceEligible()
+function LUAUFORGE_MODULE_GLOBALS_byd_useIsCurrentSquadPartyVoiceEligible()
 	local v5 = React.useContext(SquadExternalContractContext)
 	local v6 = useCurrentSquadParentChannelId() or ""
 
@@ -13,7 +13,7 @@ function LUAUFORGE_MODULE_GLOBALS_buJ_useIsCurrentSquadPartyVoiceEligible()
 end
 
 if GetFFlagEnablePartyVoiceOnlyForUnfilteredThreads() then
-	return LUAUFORGE_MODULE_GLOBALS_buJ_useIsCurrentSquadPartyVoiceEligible
+	return LUAUFORGE_MODULE_GLOBALS_byd_useIsCurrentSquadPartyVoiceEligible
 end
 
 return function(): boolean

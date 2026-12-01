@@ -1,6 +1,23 @@
 local HttpService = game:GetService("HttpService")
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/types")
+local fFlagEnableNotificationsBuyModalSurface = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagEnableNotificationsBuyModalSurface
+
+local function appendDiscountsToObjectText(value, p2)
+	local v5 = string.match(value, "^%s*({.*)}%s*$")
+
+	if v5 == nil then
+		return nil
+	end
+
+	local success, result = pcall(HttpService.JSONEncode, HttpService, p2)
+
+	if success and type(result) == "string" then
+		return v5 .. (string.match(v5, "^{%s*$") ~= nil and "" or ",") .. "\"discounts\":" .. result .. "}"
+	end
+
+	return nil
+end
 
 local function mergeOfferIdsIntoPurchasePayload(value, p2)
 	if p2 == nil or p2.Offers == nil then
@@ -29,6 +46,14 @@ local function mergeOfferIdsIntoPurchasePayload(value, p2)
 
 		if not success or type(result) ~= "table" then
 			return value
+		end
+
+		if fFlagEnableNotificationsBuyModalSurface and result.discounts == nil then
+			local v6 = appendDiscountsToObjectText(value, v5)
+
+			if v6 ~= nil then
+				return v6
+			end
 		end
 	else
 		result = {}

@@ -1,1 +1,1 @@
-return { GetFIntAttributeJoinLinkFailureCounterThrottle = require("@luauforge/bundled/fJh") }
+return require("@game/CorePackages/Workspace/Packages/UniversalAppPolicy").useAppPolicy

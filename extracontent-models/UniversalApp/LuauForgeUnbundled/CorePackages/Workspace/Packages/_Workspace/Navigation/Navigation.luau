@@ -19,7 +19,7 @@ return {
 	getRouteIsActive = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/getRouteIsActive"),
 	getRouteIsFocused = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/getRouteIsFocused"),
 	useEarlyIsFocused = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/useEarlyIsFocused"),
-	useNavigation = require("@game/CorePackages/Packages/_Index/RoactNavigation/RoactNavigation/views/useNavigation"),
+	useNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/useNavigation"),
 	useNavigationFocus = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/useNavigationFocus"),
 	useRouteName = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/useRouteName"),
 	useStackScreens = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/useStackScreens"),

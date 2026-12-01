@@ -23,6 +23,9 @@ local useOpenWebView = WebViewUtils.useOpenWebView
 
 local FFlagEnablePaidAds = require(BuildExperience.Flags.FFlagEnablePaidAds)
 local FFlagBuildAdsManagerUniverseUrl = require(BuildExperience.Flags.FFlagBuildAdsManagerUniverseUrl)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagBuildAdsFundedNotCreatedError = SharedFlags.FFlagBuildAdsFundedNotCreatedError
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceAdsAndRobuxTelemetry)
 local getAdsManagerUrl = require(script.Parent.Parent.getAdsManagerUrl)
 local adCampaignEligibilityUtils = require(script.Parent.Parent.adCampaignEligibilityUtils)
 local adCampaignScheduleUtils = require(script.Parent.Parent.adCampaignScheduleUtils)
@@ -31,6 +34,7 @@ require(script.Parent.CreateAdCampaignSheetView)
 local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 local useOpenBuyRobuxWebView = require(BuildExperience.Components.CreatorCreditSheet.useOpenBuyRobuxWebView)
 local useOpenWebViewWithResumeRefresh = require(BuildExperience.utils.useOpenWebViewWithResumeRefresh)
+local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 
 local DataStatus = DataHydration.DataStatus
 local FocusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum
@@ -43,6 +47,14 @@ local useFocusRoot = FocusNavigationUtils.useFocusRoot
 local _ = { Pending = "pending", Succeeded = "succeeded", Failed = "failed" }
 
 local signal = Signals.createSignal({ status = "succeeded" })
+
+local v = {
+	isDismissed = false,
+	isRetryPending = false,
+	isSheetHiddenAfterRetry = false,
+	markRetrying = function() end,
+	markDismissed = function() end
+}
 
 local navigateBacks = {
 	[Enum.KeyCode.ButtonB] = FocusNavigationEventNameEnum.NavigateBack,
@@ -80,7 +92,7 @@ local function getCampaignOffer(p, p2: string?) -- 2 equivalent calls inferred f
 end
 
 local function toCampaignOption(data, title: string, runDates: string, description: string, free: string)
-	local v = data.fundingType == "free"
+	local v2 = data.fundingType == "free"
 	local campaignOption = {
 		value = data.campaignOption,
 		title = title,
@@ -90,14 +102,14 @@ local function toCampaignOption(data, title: string, runDates: string, descripti
 		originalPriceText = 0
 	}
 
-	if not v then
+	if not v2 then
 		free = formatNumber(data.priceRobux) -- inferred equivalent call
 	end
 
 	campaignOption.priceText = free
 	local originalPriceText
 
-	if v then
+	if v2 then
 		originalPriceText = formatNumber(data.priceRobux) -- inferred equivalent call
 	end
 
@@ -105,8 +117,8 @@ local function toCampaignOption(data, title: string, runDates: string, descripti
 	return campaignOption
 end
 
-local function useTwoOptionsControls(isOpen: boolean, callback, callback2, campaignOffers, flag: boolean, flag2: boolean, callback3, attemptedOption, adsManager: string, p: number?)
-	local v = Responsive.usePreferredInput()
+local function useTwoOptionsControls(isOpen: boolean, callback, callback2, campaignOffers, flag: boolean, flag2: boolean, callback3, attemptedOption, adsManager: string, universeId: number?, flag3: boolean, isRetryPending: boolean, isSheetHiddenAfterRetry: boolean, flag4: boolean, universeId2: number?)
+	local v2 = Responsive.usePreferredInput()
 	local adCampaignCheckFunds = CreatorAgentChat.getCreatorAgentChatStore(false).adCampaignCheckFunds
 	local defaultOffer = adCampaignEligibilityUtils.getDefaultOffer(campaignOffers)
 	local campaignOption
@@ -123,13 +135,13 @@ local function useTwoOptionsControls(isOpen: boolean, callback, callback2, campa
 	local state2, setState2 = React.useState(nil)
 
 	local useSignalState = SignalsReact.useSignalState
-	local v2 = if state2 == nil then signal else state2.state
-	local v3 = useSignalState(v2)
-	local v4 = React.useCallback(function(p2)
-		if p2 == nil or p2.fundingType ~= "paid" then
+	local v3 = if state2 == nil then signal else state2.state
+	local v4 = useSignalState(v3)
+	local v5 = React.useCallback(function(p)
+		if p == nil or p.fundingType ~= "paid" then
 			setState2(nil)
 		else
-			setState2(adCampaignCheckFunds({ campaignOption = p2.campaignOption }))
+			setState2(adCampaignCheckFunds({ campaignOption = p.campaignOption }))
 		end
 	end, { adCampaignCheckFunds })
 	React.useEffect(function()
@@ -144,9 +156,9 @@ local function useTwoOptionsControls(isOpen: boolean, callback, callback2, campa
 
 	React.useEffect(function()
 		if isOpen then
-			setState(function(p2)
-				if (flag or flag2) and getCampaignOffer(campaignOffers, p2) ~= nil then -- inferred equivalent call
-					return p2
+			setState(function(p)
+				if (flag or flag2) and getCampaignOffer(campaignOffers, p) ~= nil then -- inferred equivalent call
+					return p
 				end
 
 				return campaignOption
@@ -165,9 +177,9 @@ local function useTwoOptionsControls(isOpen: boolean, callback, callback2, campa
 	local isErrorForSelectedOption = flag2 and (ref.current == nil or ref.current == state)
 	React.useEffect(function()
 		if isOpen and not (isErrorForSelectedOption or flag) then
-			v4(campaignOffer)
+			v5(campaignOffer)
 		end
-	end, { isOpen, flag, isErrorForSelectedOption, campaignOffer, v4 })
+	end, { isOpen, flag, isErrorForSelectedOption, campaignOffer, v5 })
 
 	local eventHandlers = React.useMemo(function()
 		return {
@@ -179,136 +191,271 @@ local function useTwoOptionsControls(isOpen: boolean, callback, callback2, campa
 			}
 		}
 	end, { callback })
+	local isFundedErrorDialogOpen = FFlagBuildAdsFundedNotCreatedError
+		and isOpen
+		and (flag3 and isErrorForSelectedOption or isRetryPending)
+	local isSheetHidden = FFlagBuildAdsFundedNotCreatedError and (isFundedErrorDialogOpen or isSheetHiddenAfterRetry)
 	local defaultOptionRef, sheetRootRef = useDefaultFocusBehavior((useFocusRoot({
 		surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.PopUp,
 		isAutoFocusRoot = true,
-		isFocusable = isOpen,
+		isFocusable = isOpen and not isSheetHidden,
 		shouldRestoreFocus = false,
 		eventMap = navigateBacks,
 		eventHandlers = eventHandlers
 	})))
-	local onOptionChanged = React.useCallback(function(p2: string)
-		setState(p2)
-	end, {})
-	local result = v3.result
-	local v5
+	local onOptionChanged = React.useCallback(function(p: string)
+		if FFlagBuildAdsFundedNotCreatedError and flag4 then
+			return
+		end
+
+		setState(p)
+	end, { flag4 })
+	local result = v4.result
+	local v6
 
 	if campaignOffer == nil then
-		v5 = false
+		v6 = false
 	else
-		v5 = campaignOffer.fundingType == "paid"
+		v6 = campaignOffer.fundingType == "paid"
 	end
 
 	local isFundingCheckPending = not flag
 		and not isErrorForSelectedOption
-		and v5
-		and (state2 == nil or v3.status == "pending")
+		and v6
+		and (state2 == nil or v4.status == "pending")
 
-	local v6 = not flag and not isErrorForSelectedOption and v5 and v3.status == "failed"
-	local v7
+	local v7 = not flag and not isErrorForSelectedOption and v6 and v4.status == "failed"
+	local v8
 
-	if v5 then
-		if v3.status == "succeeded" and result ~= nil then
-			v7 = result.canFund
+	if v6 then
+		if v4.status == "succeeded" and result ~= nil then
+			v8 = result.canFund
 		else
-			v7 = false
+			v8 = false
 		end
 	else
-		v7 = v5
+		v8 = v6
 	end
 
 	local shouldBuyRobux = not (flag or isErrorForSelectedOption)
 
 	if shouldBuyRobux then
-		if v5 then
-			if v3.status == "succeeded" and result ~= nil then
+		if v6 then
+			if v4.status == "succeeded" and result ~= nil then
 				shouldBuyRobux = not result.canFund
 			else
 				shouldBuyRobux = false
 			end
 		else
-			shouldBuyRobux = v5
+			shouldBuyRobux = v6
 		end
 	end
 
-	local v8 = React.useCallback(function()
+	local v9 = React.useCallback(function()
 		callback3()
 
-		if isOpen and v5 then
-			v4(campaignOffer)
+		if isOpen and v6 then
+			v5(campaignOffer)
 		end
-	end, { isOpen, v5, campaignOffer, v4, callback3 })
-	local onOpenBuyRobux = useOpenBuyRobuxWebView(v8)
-	local onOpenAdsManager
+	end, { isOpen, v6, campaignOffer, v5, callback3 })
+	local v10 = useOpenBuyRobuxWebView(v9)
+	local v11
 
 	if FFlagBuildAdsManagerUniverseUrl then
-		onOpenAdsManager = useOpenWebViewWithResumeRefresh(getAdsManagerUrl.getAdsManagerUrl(p), adsManager, v8)
+		v11 = useOpenWebViewWithResumeRefresh(getAdsManagerUrl.getAdsManagerUrl(universeId), adsManager, v9)
 	else
-		onOpenAdsManager = useOpenWebViewWithResumeRefresh(getAdsManagerUrl.getDefaultAdsManagerUrl(), adsManager, v8)
+		v11 = useOpenWebViewWithResumeRefresh(getAdsManagerUrl.getDefaultAdsManagerUrl(), adsManager, v9)
 	end
 
-	local onCreate = React.useCallback(function()
+	local v12
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		v12 = React.useCallback(function(p, context: string)
+			local v13 = { context = context }
+
+			if state ~= nil then
+				v13.campaignOption = state
+			end
+
+			sendBuildExperienceEvent(p, { universeId = universeId2 }, v13)
+		end, { state, universeId2 })
+	else
+		v12 = nil
+	end
+
+	local onOpenBuyRobux
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		onOpenBuyRobux = React.useCallback(function()
+			if v12 ~= nil then
+				v12("BUY_ROBUX_CLICK", "ad_campaign_balance")
+			end
+
+			v10()
+		end, { v12, v10 })
+	end
+
+	local onOpenAdsManager
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		onOpenAdsManager = React.useCallback(function()
+			if v12 ~= nil then
+				v12("ADS_MANAGER_OPEN_CLICK", "ad_credits_callout")
+			end
+
+			v11()
+		end, { v12, v11 })
+	end
+
+	local useCallback = React.useCallback
+	local function fn()
 		if shouldBuyRobux then
-			onOpenBuyRobux()
-			return
-		end
+			if FFlagBuildExperienceAdsAndRobuxTelemetry and v12 ~= nil then
+				v12("BUY_ROBUX_CLICK", "ad_campaign_primary")
+			end
 
-		if v6 then
-			v4(campaignOffer)
-			return
-		end
+			v10()
+		else
+			if v7 then
+				v5(campaignOffer)
+				return
+			end
 
-		if v5 and not (isErrorForSelectedOption or v7) or campaignOffer == nil then
-			return
-		end
+			if v6 and not (isErrorForSelectedOption or v8) or campaignOffer == nil then
+				return
+			end
 
-		ref.current = campaignOffer.campaignOption
-		callback2({
-			paymentType = campaignOffer.fundingType,
-			campaignOption = campaignOffer.campaignOption
-		})
-	end, {
+			ref.current = campaignOffer.campaignOption
+			callback2({
+				paymentType = campaignOffer.fundingType,
+				campaignOption = campaignOffer.campaignOption
+			})
+		end
+	end
+
+	local v13
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		v13 = v12
+	end
+
+	local onCreate = useCallback(fn, {
 		callback2,
 		campaignOffer,
 		shouldBuyRobux,
-		onOpenBuyRobux,
-		v5,
-		isErrorForSelectedOption,
-		v7,
+		v10,
 		v6,
-		v4
+		isErrorForSelectedOption,
+		v8,
+		v7,
+		v5,
+		v13
 	})
 
-	return {
+	local v14 = {
 		sheetRootRef = sheetRootRef,
 		defaultOptionRef = defaultOptionRef,
 		selectedOption = state,
-		showCloseButton = v ~= Responsive.Input.Directional,
+		showCloseButton = v2 ~= Responsive.Input.Directional,
 		isFundingCheckPending = isFundingCheckPending,
-		isPrimaryActionDisabled = campaignOffer == nil or not isErrorForSelectedOption and v5 and not v7 and not (shouldBuyRobux or v6),
+		isPrimaryActionDisabled = campaignOffer == nil or not isErrorForSelectedOption and v6 and not v8 and not (shouldBuyRobux or v7),
 		shouldBuyRobux = shouldBuyRobux,
-		showAdCreditsCallout = not flag and v7 and result.fundingSource == "ad_credit",
+		showAdCreditsCallout = not flag and v8 and result.fundingSource == "ad_credit",
 		isErrorForSelectedOption = isErrorForSelectedOption,
+		isFundedErrorDialogOpen = isFundedErrorDialogOpen,
+		isSheetHidden = isSheetHidden,
 		onOptionChanged = onOptionChanged,
-		onOpenBuyRobux = onOpenBuyRobux,
-		onOpenAdsManager = onOpenAdsManager,
-		onCreate = onCreate
+		onOpenBuyRobux = 0,
+		onOpenAdsManager = 0,
+		onCreate = 0
 	}
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		if onOpenBuyRobux == nil then
+			onOpenBuyRobux = v10
+		end
+	else
+		onOpenBuyRobux = v10
+	end
+
+	v14.onOpenBuyRobux = onOpenBuyRobux
+
+	if not FFlagBuildExperienceAdsAndRobuxTelemetry or onOpenAdsManager == nil then
+		onOpenAdsManager = v11
+	end
+
+	v14.onOpenAdsManager = onOpenAdsManager
+
+	v14.onCreate = onCreate
+	return v14
+end
+
+local function useFundedErrorDialogFlow(isOpen: boolean, wasCreatePending: boolean, flag: boolean)
+	local state, setState = React.useState({
+		wasCreatePending = wasCreatePending,
+		wasOpen = isOpen,
+		isDismissed = false,
+		isRetrying = false,
+		isHiddenAfterRetry = false
+	})
+
+	if state.wasCreatePending ~= wasCreatePending or state.wasOpen ~= isOpen then
+		local v2 = state.wasCreatePending and not wasCreatePending
+		state = {
+			wasCreatePending = wasCreatePending,
+			wasOpen = isOpen,
+			isDismissed = state.isDismissed and not v2,
+			isRetrying = state.isRetrying and not v2,
+			isHiddenAfterRetry = isOpen and (state.isHiddenAfterRetry or v2 and state.isRetrying and not flag)
+		}
+
+		setState(state)
+	end
+
+	return {
+		isDismissed = state.isDismissed,
+		isRetryPending = wasCreatePending and state.isRetrying,
+		isSheetHiddenAfterRetry = state.isHiddenAfterRetry and not wasCreatePending and not flag,
+		markRetrying = function()
+			local clone = table.clone(state)
+			clone.isRetrying = true
+			setState(clone)
+		end,
+		markDismissed = function()
+			local clone = table.clone(state)
+			clone.isDismissed = true
+			clone.isRetrying = false
+			setState(clone)
+		end
+	}
+end
+
+local function useCloseWhileSheetShown(current: boolean, callback)
+	local ref = React.useRef(current)
+
+	ref.current = current
+	return React.useCallback(function()
+		if ref.current then
+			return
+		end
+
+		callback()
+	end, { callback })
 end
 
 local function useCreateAdCampaignSheetViewModel(data)
 	local creatorCreditStore = CreatorCredit.getCreatorCreditStore(false)
-	local v = React.useMemo(function()
+	local v2 = React.useMemo(function()
 		return creatorCreditStore.getQuotaSummary()
 	end, { creatorCreditStore })
-	local v2 = SignalsReact.useSignalState(v.data)
-	local v3 = SignalsReact.useSignalState(v.status)
+	local v3 = SignalsReact.useSignalState(v2.data)
+	local v4 = SignalsReact.useSignalState(v2.status)
 
-	local v4 = useOpenWebView()
-	local v5 = FFlagEnablePaidAds
+	local v5 = useOpenWebView()
+	local v6 = FFlagEnablePaidAds
 	local campaignOffers
 
-	if v5 then
+	if v6 then
 		campaignOffers = data.campaignOffers
 		requireCampaignOffers(campaignOffers) -- inferred equivalent call
 	end
@@ -327,52 +474,52 @@ local function useCreateAdCampaignSheetViewModel(data)
 
 	local durationDays
 
-	if v5 and feedback ~= nil then
+	if v6 and feedback ~= nil then
 		durationDays = feedback.durationDays
 	else
 		durationDays = data.campaignDurationDays or CreateAdCampaignSheetConfig.DEFAULT_CAMPAIGN_DURATION_DAYS
 	end
 
-	local v6
+	local v7
 
-	if v5 and feedback ~= nil then
-		v6 = feedback.priceRobux
+	if v6 and feedback ~= nil then
+		v7 = feedback.priceRobux
 	else
-		v6 = data.estimatedPriceRobux or CreateAdCampaignSheetConfig.DEFAULT_ESTIMATED_PRICE_ROBUX
+		v7 = data.estimatedPriceRobux or CreateAdCampaignSheetConfig.DEFAULT_ESTIMATED_PRICE_ROBUX
 	end
 
 	local runStartTimeMs
 
-	if v5 then
+	if v6 then
 		runStartTimeMs = data.runStartTimeMs
 		requireCampaignValue(runStartTimeMs, "runStartTimeMs") -- inferred equivalent call
 	else
 		runStartTimeMs = data.runStartTimeMs or CreateAdCampaignSheetConfig.DEFAULT_RUN_START_TIME_MS
 	end
 
-	local v7
-
-	if v5 then
-		v7 = campaignEndMs(runStartTimeMs, durationDays)
-	elseif data.runEndTimeMs == nil then
-		v7 = CreateAdCampaignSheetConfig.DEFAULT_RUN_END_TIME_MS
-	else
-		v7 = data.runEndTimeMs
-	end
-
 	local v8
 
-	if data.useLocalRunDates == true then
-		v8 = LocalizationStrings.formatAdCampaignSheetLocalDate
+	if v6 then
+		v8 = campaignEndMs(runStartTimeMs, durationDays)
+	elseif data.runEndTimeMs == nil then
+		v8 = CreateAdCampaignSheetConfig.DEFAULT_RUN_END_TIME_MS
 	else
-		v8 = LocalizationStrings.formatAdCampaignSheetDate
+		v8 = data.runEndTimeMs
 	end
 
-	local startDate = v8(runStartTimeMs)
-	local endDate = v8(v7)
+	local v9
+
+	if data.useLocalRunDates == true then
+		v9 = LocalizationStrings.formatAdCampaignSheetLocalDate
+	else
+		v9 = LocalizationStrings.formatAdCampaignSheetDate
+	end
+
+	local startDate = v9(runStartTimeMs)
+	local endDate = v9(v8)
 	local title
 
-	if v5 then
+	if v6 then
 		title = LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_TITLE
 	else
 		title = LocalizationStrings.AD_CAMPAIGN_SHEET_TITLE
@@ -380,13 +527,13 @@ local function useCreateAdCampaignSheetViewModel(data)
 
 	local moderationNotice
 
-	if v5 then
+	if v6 then
 		moderationNotice = LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_MODERATION_NOTICE
 	else
 		moderationNotice = LocalizationStrings.AD_CAMPAIGN_SHEET_MODERATION_NOTICE
 	end
 
-	local v9 = {
+	local v10 = {
 		title = title,
 		description = {
 			LocalizationStrings.AD_CAMPAIGN_SHEET_DESCRIPTION,
@@ -419,78 +566,100 @@ local function useCreateAdCampaignSheetViewModel(data)
 		createError = LocalizationStrings.AD_CAMPAIGN_SHEET_CREATE_ERROR
 	}
 
-	if v5 then
-		v9.forbiddenError = LocalizationStrings.AD_CAMPAIGN_SHEET_FORBIDDEN_ERROR
-		v9.insufficientFundsError = LocalizationStrings.AD_CAMPAIGN_SHEET_INSUFFICIENT_FUNDS_ERROR
-		v9.internalError = LocalizationStrings.AD_CAMPAIGN_SHEET_INTERNAL_ERROR
-		v9.missingThumbnailError = LocalizationStrings.AD_CAMPAIGN_SHEET_MISSING_THUMBNAIL_ERROR
-		v9.introduction = LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_INTRODUCTION
-		v9.startCampaignTitle = LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_CAMPAIGN_PICKER_TITLE
+	if v6 then
+		v10.forbiddenError = LocalizationStrings.AD_CAMPAIGN_SHEET_FORBIDDEN_ERROR
+		v10.insufficientFundsError = LocalizationStrings.AD_CAMPAIGN_SHEET_INSUFFICIENT_FUNDS_ERROR
+		v10.internalError = LocalizationStrings.AD_CAMPAIGN_SHEET_INTERNAL_ERROR
+		v10.missingThumbnailError = LocalizationStrings.AD_CAMPAIGN_SHEET_MISSING_THUMBNAIL_ERROR
+		v10.introduction = LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_INTRODUCTION
+		v10.startCampaignTitle = LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_CAMPAIGN_PICKER_TITLE
 
 		if feedback ~= nil then
-			v9.feedbackOptionTitle = {
+			v10.feedbackOptionTitle = {
 				LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_OPTION_TITLE,
 				durationDays = feedback.durationDays
 			}
 
-			v9.feedbackRunDates = {
+			v10.feedbackRunDates = {
 				LocalizationStrings.AD_CAMPAIGN_SHEET_RUN_DATES,
 				startDate = startDate,
-				endDate = v8(campaignEndMs(runStartTimeMs, feedback.durationDays))
+				endDate = v9(campaignEndMs(runStartTimeMs, feedback.durationDays))
 			}
 
-			v9.feedbackDescription = LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_SHORT_DESCRIPTION
+			v10.feedbackDescription = LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_SHORT_DESCRIPTION
 		end
 
 		if plays ~= nil then
-			v9.playsOptionTitle = {
+			v10.playsOptionTitle = {
 				LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_OPTION_TITLE,
 				durationDays = plays.durationDays
 			}
 
-			v9.playsRunDates = {
+			v10.playsRunDates = {
 				LocalizationStrings.AD_CAMPAIGN_SHEET_RUN_DATES,
 				startDate = startDate,
-				endDate = v8(campaignEndMs(runStartTimeMs, plays.durationDays))
+				endDate = v9(campaignEndMs(runStartTimeMs, plays.durationDays))
 			}
 
-			v9.playsDescription = LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_LONG_DESCRIPTION
+			v10.playsDescription = LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_LONG_DESCRIPTION
 		end
 
-		v9.buyRobux = LocalizationStrings.CREATOR_CREDIT_BUY_ROBUX_BUTTON
-		v9.adCreditsTitle = LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_AD_CREDITS_TITLE
-		v9.adCreditsAction = LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_AD_CREDITS_ACTION
-		v9.adsManager = LocalizationStrings.ADS_STATS_ADS_MANAGER
+		v10.buyRobux = LocalizationStrings.CREATOR_CREDIT_BUY_ROBUX_BUTTON
+		v10.adCreditsTitle = LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_AD_CREDITS_TITLE
+		v10.adCreditsAction = LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_AD_CREDITS_ACTION
+		v10.adsManager = LocalizationStrings.ADS_STATS_ADS_MANAGER
+
+		if FFlagBuildAdsFundedNotCreatedError then
+			v10.fundedNotCreatedTitle = LocalizationStrings.AD_CAMPAIGN_SHEET_FUNDED_NOT_CREATED_TITLE
+			v10.fundedNotCreatedDescription = LocalizationStrings.AD_CAMPAIGN_SHEET_FUNDED_NOT_CREATED_DESCRIPTION
+			v10.retry = LocalizationStrings.AD_CAMPAIGN_SHEET_RETRY
+		end
 	end
 
-	local v10 = useLocalization(v9)
+	local v11 = useLocalization(v10)
 
 	local waitForCreateResult = data.waitForCreateResult == true
-	local isCreatePending = waitForCreateResult and data.isCreatePending == true
+	local v12 = waitForCreateResult and data.isCreatePending == true
 	local hasCreateError = waitForCreateResult and data.hasCreateError == true
-	local createErrorText = v10.createError
 
-	if v5 and hasCreateError then
+	local v13 = FFlagBuildAdsFundedNotCreatedError and v6 and data.createErrorKind == "funded_not_created"
+	local v14 = v
+
+	if FFlagBuildAdsFundedNotCreatedError then
+		v14 = useFundedErrorDialogFlow(data.isOpen, v12, hasCreateError)
+	end
+
+	local createErrorText = v11.createError
+
+	if v6 and hasCreateError then
 		local createErrorKind = data.createErrorKind
 
 		if createErrorKind == "payment_required" then
-			createErrorText = v10.insufficientFundsError
+			createErrorText = v11.insufficientFundsError
 		elseif createErrorKind == "ineligible" then
-			createErrorText = v10.forbiddenError
+			createErrorText = v11.forbiddenError
 		elseif createErrorKind == "missing_thumbnail" then
-			createErrorText = v10.missingThumbnailError
+			createErrorText = v11.missingThumbnailError
 		else
-			createErrorText = v10.internalError
+			createErrorText = v11.internalError
 		end
 	end
 
+	if v13 then
+		createErrorText = v11.fundedNotCreatedDescription
+	end
+
+	local v15 = v13 and not v14.isDismissed
+
+	local isOptionLocked = v13 and hasCreateError
+
 	local onClose = React.useCallback(function()
-		if isCreatePending then
+		if v12 then
 			return
 		end
 
 		data.onClose()
-	end, { data.onClose, isCreatePending })
+	end, { data.onClose, v12 })
 
 	local onCreate = React.useCallback(function(p)
 		data.onCreate(p)
@@ -500,46 +669,70 @@ local function useCreateAdCampaignSheetViewModel(data)
 		end
 	end, { data.onCreate, onClose, waitForCreateResult })
 	local onAdvertisingTerms = React.useCallback(function(p: string)
-		v4(CreateAdCampaignSheetConfig.ADVERTISING_TERMS_URL, p)
-	end, { v4 })
+		v5(CreateAdCampaignSheetConfig.ADVERTISING_TERMS_URL, p)
+	end, { v5 })
 	local onAdvertisingStandards = React.useCallback(function(p: string)
-		v4(CreateAdCampaignSheetConfig.ADVERTISING_STANDARDS_URL, p)
-	end, { v4 })
-	local v11
+		v5(CreateAdCampaignSheetConfig.ADVERTISING_STANDARDS_URL, p)
+	end, { v5 })
+	local v16
 
 	if FFlagEnablePaidAds then
-		local v12 = React.useCallback(function()
+		local v17 = React.useCallback(function()
 			creatorCreditStore.refreshQuotaSummary():catch(function() end)
 		end, { creatorCreditStore })
 
 		local isOpen = data.isOpen
 
 		local attemptedOption = data.attemptedOption
-		local adsManager = v10.adsManager
-		local v13
+		local adsManager = v11.adsManager
+		local universeId
 
 		if FFlagBuildAdsManagerUniverseUrl then
-			v13 = data.universeId
+			universeId = data.universeId
 		end
 
-		v11 = useTwoOptionsControls(
+		local isRetryPending = v14.isRetryPending
+		local isSheetHiddenAfterRetry = v14.isSheetHiddenAfterRetry
+		local v18
+
+		if FFlagBuildExperienceAdsAndRobuxTelemetry then
+			v18 = data.universeId
+		end
+
+		v16 = useTwoOptionsControls(
 			isOpen,
 			onClose,
 			onCreate,
 			campaignOffers,
-			isCreatePending,
-			hasCreateError,
 			v12,
+			hasCreateError,
+			v17,
 			attemptedOption,
 			adsManager,
-			v13
+			universeId,
+			v15,
+			isRetryPending,
+			isSheetHiddenAfterRetry,
+			isOptionLocked,
+			v18
 		)
+	else
+		v16 = nil
+	end
+
+	local onClose2
+
+	if FFlagBuildAdsFundedNotCreatedError then
+		local v17 = not (v16 == nil) and v16.isSheetHidden
+		onClose2 = useCloseWhileSheetShown(v17, onClose)
+	else
+		onClose2 = onClose
 	end
 
 	local balanceText, balanceState
 
-	if v2 == nil then
-		if v3 == DataStatus.Failed then
+	if v3 == nil then
+		if v4 == DataStatus.Failed then
 			balanceText = CreateAdCampaignSheetConfig.BALANCE_UNAVAILABLE
 			balanceState = "failed"
 		else
@@ -547,33 +740,33 @@ local function useCreateAdCampaignSheetViewModel(data)
 			balanceState = "loading"
 		end
 	else
-		balanceText = formatNumber(v2.robuxBalance) -- inferred equivalent call
+		balanceText = formatNumber(v3.robuxBalance) -- inferred equivalent call
 		balanceState = "ready"
 	end
 
-	if not v5 then
+	if not v6 then
 		return {
 			variant = "freeOptionOnly",
 			isOpen = data.isOpen,
-			title = v10.title,
-			description = v10.description,
-			campaignTitle = v10.campaignTitle,
-			estimatedPriceText = formatNumber(v6), -- inferred equivalent call
-			freeText = v10.free,
-			earnedRobuxDisclaimer = v10.earnedRobuxDisclaimer,
-			includedTitle = v10.includedTitle,
+			title = v11.title,
+			description = v11.description,
+			campaignTitle = v11.campaignTitle,
+			estimatedPriceText = formatNumber(v7), -- inferred equivalent call
+			freeText = v11.free,
+			earnedRobuxDisclaimer = v11.earnedRobuxDisclaimer,
+			includedTitle = v11.includedTitle,
 			benefits = {
-				{ icon = IconName.Calendar, text = v10.runDates },
-				{ icon = IconName.CirclePlay, text = v10.maximizePlays },
-				{ icon = IconName.ThreePeople, text = v10.targetPlayers },
-				{ icon = IconName.ChartScatterPlot, text = v10.performanceReport }
+				{ icon = IconName.Calendar, text = v11.runDates },
+				{ icon = IconName.CirclePlay, text = v11.maximizePlays },
+				{ icon = IconName.ThreePeople, text = v11.targetPlayers },
+				{ icon = IconName.ChartScatterPlot, text = v11.performanceReport }
 			},
-			legalText = v10.legal,
-			createText = v10.create,
-			moderationNotice = v10.moderationNotice,
+			legalText = v11.legal,
+			createText = v11.create,
+			moderationNotice = v11.moderationNotice,
 			balanceState = balanceState,
 			balanceText = balanceText,
-			isCreatePending = isCreatePending,
+			isCreatePending = v12,
 			hasCreateError = hasCreateError,
 			createErrorText = createErrorText,
 			onClose = onClose,
@@ -583,90 +776,90 @@ local function useCreateAdCampaignSheetViewModel(data)
 		}
 	end
 
-	local v12 = {
-		variant = "twoOptions",
-		isOpen = data.isOpen,
-		sheetRootRef = v11.sheetRootRef,
-		title = v10.title,
-		description = v10.introduction,
-		startCampaignTitle = v10.startCampaignTitle,
-		selectedOption = v11.selectedOption,
-		defaultOptionRef = v11.defaultOptionRef,
-		feedbackOption = 0,
-		playsOption = 0,
-		legalText = 0,
-		createText = 0,
-		moderationNotice = 0,
-		isCreatePending = 0,
-		isFundingCheckPending = 0,
-		isCreateDisabled = 0,
-		showAdCreditsCallout = 0,
-		adCreditsTitle = 0,
-		adCreditsAction = 0,
-		hasCreateError = 0,
-		createErrorText = 0,
-		balanceState = 0,
-		balanceText = 0,
-		showCloseButton = 0,
-		onOptionChanged = 0,
-		onOpenBuyRobux = 0,
-		onOpenAdsManager = 0,
-		onClose = 0,
-		onCreate = 0,
-		onAdvertisingTerms = 0,
-		onAdvertisingStandards = 0
-	}
+	local v17 = {}
+	v17.variant = "twoOptions"
+	v17.isOpen = data.isOpen and not v16.isSheetHidden
+	v17.sheetRootRef = v16.sheetRootRef
+	v17.title = v11.title
+	v17.description = v11.introduction
+	v17.startCampaignTitle = v11.startCampaignTitle
+	v17.selectedOption = v16.selectedOption
+	v17.defaultOptionRef = v16.defaultOptionRef
 	local feedbackOption
 
 	if feedback ~= nil then
 		feedbackOption = toCampaignOption(
 			feedback,
-			v10.feedbackOptionTitle,
-			v10.feedbackRunDates,
-			v10.feedbackDescription,
-			v10.free
+			v11.feedbackOptionTitle,
+			v11.feedbackRunDates,
+			v11.feedbackDescription,
+			v11.free
 		)
 	end
 
-	v12.feedbackOption = feedbackOption
+	v17.feedbackOption = feedbackOption
 	local playsOption
 
 	if plays ~= nil then
-		playsOption = toCampaignOption(plays, v10.playsOptionTitle, v10.playsRunDates, v10.playsDescription, v10.free)
+		playsOption = toCampaignOption(plays, v11.playsOptionTitle, v11.playsRunDates, v11.playsDescription, v11.free)
 	end
 
-	v12.playsOption = playsOption
+	v17.playsOption = playsOption
 
-	v12.legalText = v10.legal
+	v17.legalText = v11.legal
 	local createText
 
-	if v11.shouldBuyRobux then
-		createText = v10.buyRobux
+	if v16.shouldBuyRobux then
+		createText = v11.buyRobux
 	else
-		createText = v10.create
+		createText = v11.create
 	end
 
-	v12.createText = createText
-	v12.moderationNotice = v10.moderationNotice
-	v12.isCreatePending = isCreatePending
-	v12.isFundingCheckPending = v11.isFundingCheckPending
-	v12.isCreateDisabled = v11.isPrimaryActionDisabled
-	v12.showAdCreditsCallout = v11.showAdCreditsCallout
-	v12.adCreditsTitle = v10.adCreditsTitle
-	v12.adCreditsAction = v10.adCreditsAction
-	v12.hasCreateError = v11.isErrorForSelectedOption
-	v12.createErrorText = createErrorText
-	v12.balanceState = balanceState
-	v12.balanceText = balanceText
-	v12.showCloseButton = v11.showCloseButton
-	v12.onOptionChanged = v11.onOptionChanged
-	v12.onOpenBuyRobux = v11.onOpenBuyRobux
-	v12.onOpenAdsManager = v11.onOpenAdsManager
-	v12.onClose = onClose
-	v12.onCreate = v11.onCreate
-	v12.onAdvertisingTerms = onAdvertisingTerms
-	v12.onAdvertisingStandards = onAdvertisingStandards
-	return v12
+	v17.createText = createText
+	v17.moderationNotice = v11.moderationNotice
+	v17.isCreatePending = v12
+	v17.isFundingCheckPending = v16.isFundingCheckPending
+	v17.isCreateDisabled = v16.isPrimaryActionDisabled
+	v17.showAdCreditsCallout = v16.showAdCreditsCallout
+	v17.adCreditsTitle = v11.adCreditsTitle
+	v17.adCreditsAction = v11.adCreditsAction
+	v17.hasCreateError = v16.isErrorForSelectedOption and not v15
+	v17.createErrorText = createErrorText
+	v17.fundedErrorDialog = v16.isFundedErrorDialogOpen and {
+		title = v11.fundedNotCreatedTitle,
+		description = v11.fundedNotCreatedDescription,
+		retryText = v11.retry,
+		isRetryPending = v12,
+		onRetry = function()
+			v14.markRetrying()
+			v16.onCreate()
+		end,
+		onDismiss = function()
+			if v12 then
+				return
+			end
+
+			v14.markDismissed()
+			onClose()
+		end
+	} or nil
+
+	if not FFlagBuildAdsFundedNotCreatedError then
+		isOptionLocked = nil
+	end
+
+	v17.isOptionLocked = isOptionLocked
+	v17.balanceState = balanceState
+	v17.balanceText = balanceText
+	v17.showCloseButton = v16.showCloseButton
+	v17.onOptionChanged = v16.onOptionChanged
+	v17.onOpenBuyRobux = v16.onOpenBuyRobux
+	v17.onOpenAdsManager = v16.onOpenAdsManager
+	v17.onClose = onClose2
+	v17.onCreate = v16.onCreate
+	v17.onAdvertisingTerms = onAdvertisingTerms
+	v17.onAdvertisingStandards = onAdvertisingStandards
+	return v17
 end
 
 return useCreateAdCampaignSheetViewModel

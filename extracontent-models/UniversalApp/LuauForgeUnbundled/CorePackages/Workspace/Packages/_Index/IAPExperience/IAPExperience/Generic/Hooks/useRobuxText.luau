@@ -5,11 +5,11 @@ local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/IAP
 local enums = Foundation.Enums
 local getIconRichText = Foundation.Utility.getIconRichText
 
-function LUAUFORGE_MODULE_GLOBALS_aYt_useRobuxText(value)
+function LUAUFORGE_MODULE_GLOBALS_baU_useRobuxText(value)
 	return (React.useMemo(function()
 		local v5 = formatNumber(LocalizationService.RobloxLocaleId, value or 0)
 		return `{getIconRichText(enums.IconName.Robux)} {v5}`
 	end, { value, LocalizationService.RobloxLocaleId }))
 end
 
-return LUAUFORGE_MODULE_GLOBALS_aYt_useRobuxText
+return LUAUFORGE_MODULE_GLOBALS_baU_useRobuxText

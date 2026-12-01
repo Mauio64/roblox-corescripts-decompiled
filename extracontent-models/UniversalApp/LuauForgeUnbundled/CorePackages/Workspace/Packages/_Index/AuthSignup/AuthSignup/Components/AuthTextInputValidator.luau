@@ -27,6 +27,7 @@ local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Au
 
 local getFFlagEnableMultiPageSignupV2Updates = SharedFlags.GetFFlagEnableMultiPageSignupV2Updates
 local getFFlagEnableLuafiedRecoveryFlow = SharedFlags.GetFFlagEnableLuafiedRecoveryFlow
+local fFlagAuthStrictNilGuards = SharedFlags.FFlagAuthStrictNilGuards
 
 local function AuthTextInputValidator(props)
 	local v5 = useDesignTokens()
@@ -130,7 +131,11 @@ local function AuthTextInputValidator(props)
 		if getFFlagEnableMultiPageSignupV2Updates() and state7 then
 			local textBoxRef = props.textBoxRef
 
-			if textBoxRef.current and textBoxRef.current.focus then
+			if fFlagAuthStrictNilGuards then
+				if textBoxRef and typeof(textBoxRef) == "table" and textBoxRef.current then
+					textBoxRef.current.focus()
+				end
+			elseif textBoxRef.current and textBoxRef.current.focus then
 				textBoxRef.current.focus()
 			end
 
@@ -269,7 +274,7 @@ local function AuthTextInputValidator(props)
 		size = 0
 	}
 
-	local v21 = if not (getFFlagEnableLuafiedRecoveryFlow() and props.hideIconButton) then showPasswordIconButton and {
+	local v21 = if not (getFFlagEnableLuafiedRecoveryFlow() and props.hideIconButton) then showPasswordIconButton and v13 and {
 		name = showPasswordIconButton,
 		onActivated = v13
 	} or nil else nil

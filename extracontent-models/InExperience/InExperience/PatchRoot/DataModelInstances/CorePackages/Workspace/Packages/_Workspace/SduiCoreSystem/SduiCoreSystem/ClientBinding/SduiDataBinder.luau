@@ -31,13 +31,14 @@ local FFlagSduiMarketplaceCatalogSortSupport = SharedFlags.FFlagSduiMarketplaceC
 local FFlagSduiAddMarketplaceEntityDataHydration = SharedFlags.FFlagSduiAddMarketplaceEntityDataHydration
 local FFlagSduiAddCollectibleItemDataHydration = SharedFlags.FFlagSduiAddCollectibleItemDataHydration
 local FFlagSduiLeaderboardComponent = SharedFlags.FFlagSduiLeaderboardComponent
-local FFlagSduiDevStoreSeeAllSupport = SharedFlags.FFlagSduiDevStoreSeeAllSupport
 local FFlagSduiCapabilityBindings = SharedFlags.FFlagSduiCapabilityBindings
 local FFlagSduiSupportRatingNoPercent = SharedFlags.FFlagSduiSupportRatingNoPercent
 local FFlagSduiNotificationBadgeHydration = SharedFlags.FFlagSduiNotificationBadgeHydration
 
 local FFlagSduiAddMarketplaceItemFavoriteHydration = require(SduiCoreSystem.FFlagSduiAddMarketplaceItemFavoriteHydration)
 local FFlagSduiBuyRobuxHydration = SharedFlags.FFlagSduiBuyRobuxHydration
+local FFlagSduiToggleGamePassVote = SharedFlags.FFlagSduiToggleGamePassVote
+local FFlagEnableGroupSidebarSdui = SharedFlags.FFlagEnableGroupSidebarSdui
 
 local DataStatus = DataHydration.DataHydrationTypes.DataStatus
 
@@ -111,6 +112,20 @@ local function updateGamePassStore(gamePass) -- 1 equivalent call inferred from 
 	DataHydration.Game.getGamePassStore(false).updateGamePassInfos(gamePass)
 end
 
+local function updateGamePassVoteStore(gamePassVote)
+	local v = {}
+
+	for k, item in gamePassVote do
+		v[k] = {
+			totalUpVotes = tonumber(item.totalUpVotes) or 0,
+			totalDownVotes = tonumber(item.totalDownVotes) or 0,
+			userVote = item.userVote
+		}
+	end
+
+	DataHydration.Game.getGamePassVoteStore(false).updateGamePassVotes(v)
+end
+
 local function updatePlayabilityStore(playability) -- 1 equivalent call inferred from this helper
 	DataHydration.Game.getPlayabilityStore(false).updatePlayabilities(playability)
 end
@@ -182,6 +197,10 @@ end
 
 local function updateCommunityUserMembershipStore(communityUserMembership) -- 1 equivalent call inferred from this helper
 	DataHydration.CommunityUserMembership.getCommunityUserMembershipStore(false).updateMemberships(communityUserMembership)
+end
+
+local function updateGroupInfoStore(community) -- 1 equivalent call inferred from this helper
+	DataHydration.Group.getGroupInfoStore(false).updateGroupInfos(community)
 end
 
 local function calculateBadgeDerivedField(p: string, data, _)
@@ -323,6 +342,10 @@ local function getDataObjectSignal(p, _, p2: string, flag: boolean?)
 
 			return DataHydration.Game.getUserVoteFeedbackMetadataStore(false).getUserVoteFeedbackMetadata((tostring(p2)))
 		else
+			if FFlagEnableGroupSidebarSdui and p == SduiDataBindingContentType.community then
+				return DataHydration.Group.getGroupInfoStore(false).getGroupInfo(p2)
+			end
+
 			if FFlagSduiCommunitySectionSupport then
 				if p == SduiDataBindingContentType.community then
 					return DataHydration.Community.getCommunityInfoStore(false).getCommunityInfo(p2)
@@ -335,7 +358,13 @@ local function getDataObjectSignal(p, _, p2: string, flag: boolean?)
 
 			if p == "gamePass" then
 				return DataHydration.Game.getGamePassStore(false).getGamePassInfo((tostring(p2)))
-			elseif p == "event" then
+			end
+
+			if FFlagSduiToggleGamePassVote and p == SduiDataBindingContentType.gamePassVote then
+				return DataHydration.Game.getGamePassVoteStore(false).getGamePassVote((tostring(p2)))
+			end
+
+			if p == "event" then
 				return DataHydration.ExperienceEvents.getExperienceEventInfoStore(false).getExperienceEventInfo(p2)
 			end
 
@@ -389,12 +418,10 @@ local function getDataObjectSignal(p, _, p2: string, flag: boolean?)
 				return DataHydration.LeaderboardStats.getLeaderboardStatsStore(false).getLeaderboardStats((tostring(p2)))
 			end
 
-			if FFlagSduiDevStoreSeeAllSupport then
-				if p == "gameDeveloperProduct" then
-					return DataHydration.Game.getGameDeveloperProductStore(false).getGameDeveloperProductInfo((tostring(p2)))
-				elseif p == "gameSubscription" then
-					return DataHydration.Game.getGameSubscriptionStore(false).getGameSubscriptionInfo((tostring(p2)))
-				end
+			if p == "gameDeveloperProduct" then
+				return DataHydration.Game.getGameDeveloperProductStore(false).getGameDeveloperProductInfo((tostring(p2)))
+			elseif p == "gameSubscription" then
+				return DataHydration.Game.getGameSubscriptionStore(false).getGameSubscriptionInfo((tostring(p2)))
 			end
 
 			if FFlagSduiNotificationBadgeHydration and p == "notificationBadge" then
@@ -438,6 +465,10 @@ local function calculateDerivedFieldValue(p, p2: string, p3, p4)
 
 	if p == SduiDataBindingContentType.universeUserVoteFeedbackMetadata then
 		return DataHydration.Game.getUserVoteFeedbackMetadataStore(false).calculateDerivedField(p2, p3, p4)
+	end
+
+	if FFlagSduiToggleGamePassVote and p == SduiDataBindingContentType.gamePassVote then
+		return DataHydration.Game.getGamePassVoteStore(false).calculateDerivedField(p2, p3, p4)
 	end
 
 	if p ~= "event" then
@@ -662,20 +693,15 @@ end
 v2.leaderboardStats = leaderboardStats
 v2.song = getDataHydrationField
 v2.gamePass = getDataHydrationField
-local gameDeveloperProduct
+local gamePassVote
 
-if FFlagSduiDevStoreSeeAllSupport then
-	gameDeveloperProduct = getDataHydrationField
+if FFlagSduiToggleGamePassVote then
+	gamePassVote = getDataHydrationField
 end
 
-v2.gameDeveloperProduct = gameDeveloperProduct
-local gameSubscription
-
-if FFlagSduiDevStoreSeeAllSupport then
-	gameSubscription = getDataHydrationField
-end
-
-v2.gameSubscription = gameSubscription
+v2.gamePassVote = gamePassVote
+v2.gameDeveloperProduct = getDataHydrationField
+v2.gameSubscription = getDataHydrationField
 v2.playability = getDataHydrationField
 v2.universeUserVote = getDataHydrationField
 v2.universeUserFavorite = getDataHydrationField
@@ -684,7 +710,7 @@ v2.universeUserVoteFeedbackMetadata = getDataHydrationField
 v2.userProfile = DataHydration.UserProfile and DataHydration.UserProfile.resolveField
 local community
 
-if FFlagSduiCommunitySectionSupport then
+if FFlagSduiCommunitySectionSupport or FFlagEnableGroupSidebarSdui then
 	community = getDataHydrationField
 end
 
@@ -785,8 +811,16 @@ function SduiDataBinder.updateDataStores(data)
 		end
 	end
 
+	if FFlagEnableGroupSidebarSdui and data.community then
+		updateGroupInfoStore(data.community) -- inferred equivalent call
+	end
+
 	if data.gamePass then
 		updateGamePassStore(data.gamePass) -- inferred equivalent call
+	end
+
+	if FFlagSduiToggleGamePassVote and data.gamePassVote then
+		updateGamePassVoteStore(data.gamePassVote)
 	end
 
 	if data.event then
@@ -837,14 +871,12 @@ function SduiDataBinder.updateDataStores(data)
 		updateLeaderboardStatsStore(data.leaderboardStats) -- inferred equivalent call
 	end
 
-	if FFlagSduiDevStoreSeeAllSupport then
-		if data.gameDeveloperProduct then
-			updateGameDeveloperProductStore(data.gameDeveloperProduct) -- inferred equivalent call
-		end
+	if data.gameDeveloperProduct then
+		updateGameDeveloperProductStore(data.gameDeveloperProduct) -- inferred equivalent call
+	end
 
-		if data.gameSubscription then
-			updateGameSubscriptionStore(data.gameSubscription) -- inferred equivalent call
-		end
+	if data.gameSubscription then
+		updateGameSubscriptionStore(data.gameSubscription) -- inferred equivalent call
 	end
 
 	if FFlagSduiNotificationBadgeHydration and data.notificationBadge then

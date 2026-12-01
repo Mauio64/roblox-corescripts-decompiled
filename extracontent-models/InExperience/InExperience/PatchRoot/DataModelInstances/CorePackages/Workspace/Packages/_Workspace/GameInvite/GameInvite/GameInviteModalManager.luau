@@ -20,11 +20,17 @@ local IxpServiceWrapper = require(parent.IxpServiceWrapper)
 local IXPServiceWrapper = IxpServiceWrapper.IXPServiceWrapper
 local FFlagGameInviteInExpUserListExposure = require(GameInvite.Flags.FFlagGameInviteInExpUserListExposure)
 local FStringGameInviteInExpIxpLayer = require(GameInvite.Flags.FStringGameInviteInExpIxpLayer)
+local NotificationsCommon = require(parent.NotificationsCommon)
+local isGameInviteJoinForPioneerEnabled = NotificationsCommon.isGameInviteJoinForPioneerEnabled
 
 game:DefineFastFlag("GameInviteModalAnalyticsEmptyEventContextFix", false)
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagGameInviteOpenModalWithoutBlockingOnCanPrompt = SharedFlags.FFlagGameInviteOpenModalWithoutBlockingOnCanPrompt
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags2.FFlagKeepSideSheetOpenBesideMenu
+
+local v = false
 
 local class = {}
 class.__index = class
@@ -119,6 +125,11 @@ function class:openModal(data, p)
 	else
 		self.isModalOpen = true
 
+		if FFlagKeepSideSheetOpenBesideMenu then
+			local inviteFriendsBesideSideSheet = require(GameInvite.utils.inviteFriendsBesideSideSheet)
+			v = inviteFriendsBesideSideSheet.isInviteFriendsClaimedBesideSideSheet()
+		end
+
 		if FFlagGameInviteOpenModalWithoutBlockingOnCanPrompt then
 			self.openSession += 1
 		end
@@ -187,7 +198,11 @@ function class:openModal(data, p)
 		else
 			self.ToggleGameInviteModalEvent:Fire(true, false, data)
 
-			if FFlagGameInviteInExpUserListExposure and isTriggerGameMenu(data.trigger) then
+			if
+				FFlagGameInviteInExpUserListExposure
+				and isTriggerGameMenu(data.trigger)
+				and not isGameInviteJoinForPioneerEnabled()
+			then
 				IXPServiceWrapper:LogFlagLinkedUserLayerExposure(FStringGameInviteInExpIxpLayer)
 			end
 
@@ -268,9 +283,30 @@ function class:closeModal(max_recipient_row_number: number?)
 
 		self.openTrigger = nil
 		self.placeId = nil
+
+		if FFlagKeepSideSheetOpenBesideMenu then
+			local v2 = v
+			v = false
+			local inviteFriendsBesideSideSheet = require(GameInvite.utils.inviteFriendsBesideSideSheet)
+
+			if v2 then
+				inviteFriendsBesideSideSheet.releaseInviteFriendsBesideSideSheet()
+			else
+				inviteFriendsBesideSideSheet.dropInviteFriendsClaimBesideSideSheet()
+			end
+		end
 	end
 
 	self.ToggleGameInviteModalEvent:Fire(false)
+end
+
+function class:closeModalKeepingSideSheet()
+	if self.isModalOpen and FFlagKeepSideSheetOpenBesideMenu then
+		local inviteFriendsBesideSideSheet = require(GameInvite.utils.inviteFriendsBesideSideSheet)
+		inviteFriendsBesideSideSheet.dropInviteFriendsClaimBesideSideSheet()
+	end
+
+	self:closeModal()
 end
 
 function class.isGameModalOpen(p)

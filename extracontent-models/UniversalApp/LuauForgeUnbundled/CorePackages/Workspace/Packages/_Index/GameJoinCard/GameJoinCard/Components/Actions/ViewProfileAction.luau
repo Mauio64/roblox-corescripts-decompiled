@@ -13,6 +13,7 @@ local useTokens = Foundation.Hooks.useTokens
 local appPage = RobloxAppEnums.AppPage
 local fFlagEnableSplitPane = SharedFlags.FFlagEnableSplitPane
 local fFlagSocialCarouselBuildPresence = SharedFlags.FFlagSocialCarouselBuildPresence
+local fFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 
 local AnalyticsConstants = require("@game/CorePackages/Workspace/Packages/_Index/GameJoinCard/GameJoinCard/Analytics/AnalyticsConstants")
 local gameJoinCardButtonAction = AnalyticsConstants.GameJoinCardButtonAction
@@ -37,7 +38,8 @@ local function ViewProfileLink(props)
 		onActivated = props.onActivated,
 		onStateChanged = v6,
 		stateLayer = { affordance = stateLayerAffordance.None },
-		LayoutOrder = props.LayoutOrder
+		LayoutOrder = props.LayoutOrder,
+		testId = props.testId
 	}
 
 	local createElement2 = React.createElement
@@ -66,7 +68,8 @@ return {
 						onActivated = function()
 							p2.onActivated(viewProfileSourceValues.ViewProfileButton)
 						end,
-						LayoutOrder = p3
+						LayoutOrder = p3,
+						testId = fFlagLuaAppAddTestIdsForArrow and "--game-join-card-action-ViewProfile" or nil
 					}
 				)
 			end,

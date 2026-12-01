@@ -89,6 +89,8 @@ local FIntTTIUnifiedPurchaseSamplingRate = SharedFlags5.FIntTTIUnifiedPurchaseSa
 local SharedFlags6 = require(parent3.SharedFlags)
 local FFlagAddCenterDialogForUnifiedPurchaseModal = SharedFlags6.FFlagAddCenterDialogForUnifiedPurchaseModal
 
+local FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint = require(parent2.Flags.FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint)
+
 game:DefineFastFlag("DisableNonSchematizedInGameRobuxUpsellEvent", false)
 
 local defineFastFlag = game:DefineFastFlag("FixUnifiedUpsellCompletionModal", false)
@@ -244,6 +246,7 @@ function extended:constructRobuxUpsellPromptAnimatorObj()
 					purchaseModalType = props.unifiedProductPurchaseModalType,
 					onBuyItemButtonMounted = props.onBuyItemButtonMounted,
 					hideUserRobuxBalance = 0,
+					isMarketplacePurchase = 0,
 					cartPricingResponse = 0,
 					collectibleItemId = 0,
 					isCartPricingLoading = 0,
@@ -263,6 +266,13 @@ function extended:constructRobuxUpsellPromptAnimatorObj()
 				end
 
 				v2.hideUserRobuxBalance = hideUserRobuxBalance
+				local isMarketplacePurchase
+
+				if FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint then
+					isMarketplacePurchase = props.isMarketplacePurchase
+				end
+
+				v2.isMarketplacePurchase = isMarketplacePurchase
 
 				v2.cartPricingResponse = props.cartPricingResponse
 				v2.collectibleItemId = props.collectibleItemId
@@ -314,6 +324,7 @@ function extended:constructRobuxUpsellPromptAnimatorObj()
 					purchaseModalType = props.unifiedProductPurchaseModalType,
 					onBuyItemButtonMounted = props.onBuyItemButtonMounted,
 					hideUserRobuxBalance = 0,
+					isMarketplacePurchase = 0,
 					cartPricingResponse = 0,
 					isCartPricingLoading = 0,
 					onCartOfferAppliedChanged = 0,
@@ -331,6 +342,13 @@ function extended:constructRobuxUpsellPromptAnimatorObj()
 				end
 
 				v2.hideUserRobuxBalance = hideUserRobuxBalance
+				local isMarketplacePurchase
+
+				if FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint then
+					isMarketplacePurchase = props.isMarketplacePurchase
+				end
+
+				v2.isMarketplacePurchase = isMarketplacePurchase
 
 				v2.cartPricingResponse = props.cartPricingResponse
 				v2.isCartPricingLoading = props.isCartPricingLoading

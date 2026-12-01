@@ -7,8 +7,7 @@ local SduiTemplateApi = require("@game/CorePackages/Workspace/Packages/_Workspac
 local function createTemplateApiRequestConfig(data)
 	local request = SduiTemplateApi.createRequest({
 		surfaceKeys = { data.surfaceKey },
-		locale = data.locale,
-		capabilities = data.capabilities
+		locale = data.locale
 	})
 
 	if request == nil then

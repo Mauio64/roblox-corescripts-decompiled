@@ -49,28 +49,26 @@ local FFlagSduiTileDisableLegacyHover = Flags.FFlagSduiTileDisableLegacyHover
 local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableGameJoinEarlyAccess = SharedFlags.FFlagEnableGameJoinEarlyAccess
 local SharedFlags2 = require(parent.SharedFlags)
-local FFlagLuaAppSduiVideoThumbnail = SharedFlags2.FFlagLuaAppSduiVideoThumbnail
-local SharedFlags3 = require(parent.SharedFlags)
-local FFlagLuaAppSduiGameTileFeedback = SharedFlags3.FFlagLuaAppSduiGameTileFeedback
+local FFlagLuaAppSduiGameTileFeedback = SharedFlags2.FFlagLuaAppSduiGameTileFeedback
 
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagLuaAppSduiGameTileInteractionFeedback = SharedFlags3.FFlagLuaAppSduiGameTileInteractionFeedback
 local SharedFlags4 = require(parent.SharedFlags)
-local FFlagLuaAppSduiGameTileInteractionFeedback = SharedFlags4.FFlagLuaAppSduiGameTileInteractionFeedback
-local SharedFlags5 = require(parent.SharedFlags)
-local FFlagSduiFixSearchTelemetry = SharedFlags5.FFlagSduiFixSearchTelemetry
+local FFlagSduiFixSearchTelemetry = SharedFlags4.FFlagSduiFixSearchTelemetry
 
 local defineFastFlag = game:DefineFastFlag("SduiGameTileDisableDefaultPlayButtonOnHover", false)
+local SharedFlags5 = require(parent.SharedFlags)
+local FFlagSduiGameTileEnableHoverInVR = SharedFlags5.FFlagSduiGameTileEnableHoverInVR
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagSduiGameTileEnableHoverInVR = SharedFlags6.FFlagSduiGameTileEnableHoverInVR
+local FFlagSduiGameTileDirectAction = SharedFlags6.FFlagSduiGameTileDirectAction
+
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagSduiGameTileDirectAction = SharedFlags7.FFlagSduiGameTileDirectAction
+local FFlagSduiGameTileUseFooterComponentAsDefault = SharedFlags7.FFlagSduiGameTileUseFooterComponentAsDefault
 
 local SharedFlags8 = require(parent.SharedFlags)
-local FFlagSduiGameTileUseFooterComponentAsDefault = SharedFlags8.FFlagSduiGameTileUseFooterComponentAsDefault
-
+local FFlagLuaAppSduiGameTileFooterTrailingComponent = SharedFlags8.FFlagLuaAppSduiGameTileFooterTrailingComponent
 local SharedFlags9 = require(parent.SharedFlags)
-local FFlagLuaAppSduiGameTileFooterTrailingComponent = SharedFlags9.FFlagLuaAppSduiGameTileFooterTrailingComponent
-local SharedFlags10 = require(parent.SharedFlags)
-local FFlagSduiActiveFriendsFooterTreatment = SharedFlags10.FFlagSduiActiveFriendsFooterTreatment
+local FFlagSduiActiveFriendsFooterTreatment = SharedFlags9.FFlagSduiActiveFriendsFooterTreatment
 local v
 
 if FFlagLuaAppSduiGameTileFeedback then
@@ -83,13 +81,7 @@ local function SduiGameTile(props)
 	local v2 = useTokens()
 	local v3 = usePreferences()
 	local enableLegacyHoverState = not FFlagSduiTileDisableLegacyHover and props.enableLegacyHoverState
-	local videoPlaybackContext
-
-	if FFlagLuaAppSduiVideoThumbnail then
-		videoPlaybackContext = props.sduiContext.videoPlaybackContext
-	else
-		videoPlaybackContext = nil
-	end
+	local videoPlaybackContext = props.sduiContext.videoPlaybackContext
 
 	local ref = React.useRef(nil)
 
@@ -182,7 +174,7 @@ local function SduiGameTile(props)
 				return
 			end
 
-			if FFlagLuaAppSduiVideoThumbnail and videoPlaybackContext then
+			if videoPlaybackContext then
 				videoPlaybackContext.videoPlaybackCoordinator:reset(VideoEndReason.TileClicked, nil, universeId, nil)
 			end
 
@@ -228,14 +220,8 @@ local function SduiGameTile(props)
 	local componentConfig = props.componentConfig
 	local v7
 
-	if FFlagLuaAppSduiVideoThumbnail then
-		v7 = videoPlaybackContext
-	end
-
-	local v8
-
 	if FFlagLuaAppSduiGameTileInteractionFeedback then
-		v8 = v6
+		v7 = v6
 	end
 
 	local onActivated2 = useCallback(fn, {
@@ -245,8 +231,8 @@ local function SduiGameTile(props)
 		placeId,
 		universeId,
 		componentConfig,
-		v7,
-		v8
+		videoPlaybackContext,
+		v7
 	})
 
 	local state, setState = React.useState(false)
@@ -286,15 +272,15 @@ local function SduiGameTile(props)
 	local default2 = default.default
 	local onMouseEnter = React.useCallback(function()
 		if ref4.current == 0 and current then
-			local v9
+			local v8
 
 			if FFlagSduiGameTileEnableHoverInVR then
-				v9 = GetInputModeStore(false).getPreferredInputType(false) == Responsive.Input.Pointer
+				v8 = GetInputModeStore(false).getPreferredInputType(false) == Responsive.Input.Pointer
 			else
-				v9 = GetInputModeStore(false).getLastInputType(false) == Responsive.Input.Pointer
+				v8 = GetInputModeStore(false).getLastInputType(false) == Responsive.Input.Pointer
 			end
 
-			if v9 then
+			if v8 then
 				default2:requestHover(current)
 			end
 		end
@@ -314,21 +300,21 @@ local function SduiGameTile(props)
 	end, { current })
 
 	React.useEffect(function()
-		local v9 = current
-		local v10 = state2
+		local v8 = current
+		local v9 = state2
 
 		local changedConnection = default2.changed:connect(function(p)
-			local v11 = p == current
-			setState2(v11)
+			local v10 = p == current
+			setState2(v10)
 
-			if props.setCustomConditionState and v11 ~= v10 then
-				props.setCustomConditionState("hovered", v11)
+			if props.setCustomConditionState and v10 ~= v9 then
+				props.setCustomConditionState("hovered", v10)
 			end
 
-			v10 = v11
+			v9 = v10
 		end)
 		return function()
-			default2:cancelHover(v9)
+			default2:cancelHover(v8)
 			ref4.current = 0
 
 			if changedConnection ~= nil then
@@ -399,7 +385,7 @@ local function SduiGameTile(props)
 		})
 
 		if FFlagSduiTileDisableLegacyHover or not props.enableLegacyHoverState then
-			local v9 = localizeStrings(props.sduiContext.dependencies.localization, {
+			local v8 = localizeStrings(props.sduiContext.dependencies.localization, {
 				Join = "Common.VisitGame.Label.Play"
 			})
 
@@ -407,7 +393,7 @@ local function SduiGameTile(props)
 				universeId = universeId,
 				placeId = placeId,
 				sduiContext = props.sduiContext,
-				playableText = v9.Join,
+				playableText = v8.Join,
 				hidePlayableIcon = true,
 				height = 40,
 				width = UDim.new(0, 60),
@@ -447,10 +433,10 @@ local function SduiGameTile(props)
 
 	local enableUiBloxButton = props.enableUiBloxButton
 	local openGameDetailsOnPurchaseRequired = props.openGameDetailsOnPurchaseRequired
-	local v9
+	local v8
 
 	if defineFastFlag then
-		v9 = props.disableDefaultPlayButtonOnHover
+		v8 = props.disableDefaultPlayButtonOnHover
 	end
 
 	local ctaButtonComponent2 = useMemo(fn2, {
@@ -464,7 +450,7 @@ local function SduiGameTile(props)
 		onActivatedEffect,
 		enableUiBloxButton,
 		openGameDetailsOnPurchaseRequired,
-		v9
+		v8
 	})
 	local renderLegacyHoverState
 
@@ -532,7 +518,7 @@ local function SduiGameTile(props)
 		end
 
 		local createElement = React.createElement
-		local v10 = {
+		local v9 = {
 			isHovered = state2,
 			isSelected = state,
 			ageRatingText = props.ageRatingText,
@@ -553,23 +539,23 @@ local function SduiGameTile(props)
 			useFooterComponentAsDefault = props.useFooterComponentAsDefault
 		end
 
-		v10.useFooterComponentAsDefault = useFooterComponentAsDefault
+		v9.useFooterComponentAsDefault = useFooterComponentAsDefault
 
-		v10.sduiContext = props.sduiContext
-		v10.universeId = universeId
-		v10.placeId = placeId
-		v10.analyticsContext = props.analyticsContext
-		v10.ratingText = props.ratingText
-		v10.playerCount = props.playerCount
-		v10.metadataFontStyle = props.metadataFontStyle
+		v9.sduiContext = props.sduiContext
+		v9.universeId = universeId
+		v9.placeId = placeId
+		v9.analyticsContext = props.analyticsContext
+		v9.ratingText = props.ratingText
+		v9.playerCount = props.playerCount
+		v9.metadataFontStyle = props.metadataFontStyle
 		local activeFriendsFooterComponent
 
 		if FFlagSduiActiveFriendsFooterTreatment then
 			activeFriendsFooterComponent = props.activeFriendsFooterComponent
 		end
 
-		v10.activeFriendsFooterComponent = activeFriendsFooterComponent
-		return createElement(SduiGameTileFooter, v10)
+		v9.activeFriendsFooterComponent = activeFriendsFooterComponent
+		return createElement(SduiGameTileFooter, v9)
 	end
 
 	local ageRatingText = props.ageRatingText
@@ -586,10 +572,10 @@ local function SduiGameTile(props)
 	local ratingText = props.ratingText
 	local playerCount = props.playerCount
 	local metadataFontStyle = props.metadataFontStyle
-	local v10
+	local v9
 
 	if FFlagSduiActiveFriendsFooterTreatment then
-		v10 = props.activeFriendsFooterComponent
+		v9 = props.activeFriendsFooterComponent
 	end
 
 	local _1_Footer = useMemo2(fn3, {
@@ -606,7 +592,7 @@ local function SduiGameTile(props)
 		ratingText,
 		playerCount,
 		metadataFontStyle,
-		v10
+		v9
 	})
 	local footerComponent2
 
@@ -640,7 +626,7 @@ local function SduiGameTile(props)
 
 	if FFlagLuaAppSduiGameTileFeedback and v4 and props.overflowMenuComponent and not v5 then
 		local createElement = React.createElement
-		local v11 = {
+		local v10 = {
 			componentConfig = props.overflowMenuComponent,
 			debugName = "SduiGameTile.OverflowMenu",
 			directActionComponentConfig = 0,
@@ -658,19 +644,19 @@ local function SduiGameTile(props)
 			directActionComponentConfig = props.directActionComponent
 		end
 
-		v11.directActionComponentConfig = directActionComponentConfig
-		v11.isHovered = state2
-		v11.isSelected = state
-		v11.menuKey = current
-		v11.onMenuOpenChanged = onMenuOpenChanged
-		v11.parentRef = ref2
-		v11.sduiContext = props.sduiContext
-		thumbnailOverflowMenuComponent = createElement(SduiTileOverflowMenu, v11)
+		v10.directActionComponentConfig = directActionComponentConfig
+		v10.isHovered = state2
+		v10.isSelected = state
+		v10.menuKey = current
+		v10.onMenuOpenChanged = onMenuOpenChanged
+		v10.parentRef = ref2
+		v10.sduiContext = props.sduiContext
+		thumbnailOverflowMenuComponent = createElement(SduiTileOverflowMenu, v10)
 	end
 
-	local v11
+	local v10
 
-	if FFlagLuaAppSduiVideoThumbnail and props.videoPlayer and not (FFlagLuaAppSduiGameTileFeedback and v5) then
+	if props.videoPlayer and not (FFlagLuaAppSduiGameTileFeedback and v5) then
 		local cornerRadius = props.cornerRadius or v2.Radius.Medium
 
 		local imageComponent = props.imageComponent
@@ -684,7 +670,7 @@ local function SduiGameTile(props)
 			})
 		end
 
-		v11 = React.createElement(SduiGameVideoThumbnail, {
+		v10 = React.createElement(SduiGameVideoThumbnail, {
 			sduiContext = props.sduiContext,
 			analyticsContext = props.analyticsContext,
 			videoPlayer = props.videoPlayer,
@@ -736,7 +722,7 @@ local function SduiGameTile(props)
 		local createElement = React.createElement
 
 		local join = Cryo.Dictionary.join
-		local v12 = {
+		local v11 = {
 			ctaButtonComponent = ctaButtonComponent2,
 			onMouseEnter = onMouseEnter,
 			onMouseLeave = onMouseLeave,
@@ -759,37 +745,37 @@ local function SduiGameTile(props)
 			onGuiStateChanged = nil
 		end
 
-		v12.onGuiStateChanged = onGuiStateChanged
+		v11.onGuiStateChanged = onGuiStateChanged
 
 		if FFlagSduiTileDisableLegacyHover then
 			renderLegacyHoverState = nil
 		end
 
-		v12.renderLegacyHoverState = renderLegacyHoverState
-		v12.isHovered = state2
-		v12.imageComponent = FFlagLuaAppSduiVideoThumbnail and v11 or props.imageComponent
-		v12.setGuiObject = setGuiObject
-		v12.onActivated = onActivated2
+		v11.renderLegacyHoverState = renderLegacyHoverState
+		v11.isHovered = state2
+		v11.imageComponent = v10 or props.imageComponent
+		v11.setGuiObject = setGuiObject
+		v11.onActivated = onActivated2
 
 		if not (FFlagLuaAppSduiGameTileFeedback and thumbnailOverflowMenuComponent) then
 			onTouchLongPress = nil
 		end
 
-		v12.onTouchLongPress = onTouchLongPress
+		v11.onTouchLongPress = onTouchLongPress
 
 		if not FFlagLuaAppSduiGameTileFeedback then
 			thumbnailOverflowMenuComponent = nil
 		end
 
-		v12.thumbnailOverflowMenuComponent = thumbnailOverflowMenuComponent
-		v12.focusNavActionsComponent = focusNavActionsComponent
+		v11.thumbnailOverflowMenuComponent = thumbnailOverflowMenuComponent
+		v11.focusNavActionsComponent = focusNavActionsComponent
 
 		if not FFlagLuaAppSduiGameTileFooterTrailingComponent then
 			footerComponent2 = _1_Footer
 		end
 
-		v12.footerComponent = footerComponent2
-		tile = createElement(SduiTile, join(props, v12))
+		v11.footerComponent = footerComponent2
+		tile = createElement(SduiTile, join(props, v11))
 	end
 
 	if not enableLegacyHoverState then
@@ -798,7 +784,7 @@ local function SduiGameTile(props)
 
 	local xSmall = v2.Gap.XSmall
 	local createElement = React.createElement
-	local v12 = {
+	local v11 = {
 		isZoomEnabled = state2 and (not FFlagLuaAppSduiGameTileFeedback or not v5),
 		expansionOffsetX = xSmall * 2,
 		expansionOffsetTop = xSmall,
@@ -815,7 +801,7 @@ local function SduiGameTile(props)
 		})
 	end
 
-	return createElement(ZoomAnimatedFrame, v12, { HoverShadow = hoverShadow, Tile = tile })
+	return createElement(ZoomAnimatedFrame, v11, { HoverShadow = hoverShadow, Tile = tile })
 end
 
 return React.memo(SduiGameTile)

@@ -1,98 +1,30 @@
 local CorePackages = game:GetService("CorePackages")
 
-local Roact = require(CorePackages.Packages.Roact)
-local RoactRodux = require(CorePackages.Packages.RoactRodux)
+local Cryo = require(CorePackages.Packages.Cryo)
+local module = require("@luauforge/bundled/ibn")
 
-local module = require("@luauforge/bundled/cio")
+local v5 = {
+	EventTypes = {
+		CtaClicked = "REMINDER_INTERACTION_CTA_CLICKED",
+		Dimissed = "REMINDER_INTERACTION_REMINDER_DISMISSED"
+	},
+	ExperimentVariants = {
+		Invalid = "EXPERIMENT_VARIANT_INVALID",
+		[module.ExperimentVariant.ChangeOrBlock] = "EXPERIMENT_VARIANT_CHANGE_OR_BLOCK",
+		[module.ExperimentVariant.Warning] = "EXPERIMENT_VARIANT_WARNING"
+	},
+	EventContext = "HomePageRemindersEvent",
+	EventName = "HomePageRemindersEvent",
+	Platform = "PLATFORM_UNIVERSAL_APP"
+}
 
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
-local fFlagAddFriendsPageHighlightUnseenTrustedRequests = SharedFlags.FFlagAddFriendsPageHighlightUnseenTrustedRequests
-
-local fFlagFriendRequestsEventReceiverListenTrustedFriends = SharedFlags.FFlagFriendRequestsEventReceiverListenTrustedFriends
-local fFlagShowRequestsInCarouselForAllUsers = SharedFlags.FFlagShowRequestsInCarouselForAllUsers
-
-local module3 = require("@luauforge/bundled/ijr")
-local friendsRequestsStore = module3.FriendsRequestsStore
-local unseenRequestsStore = module3.UnseenRequestsStore
-
-local v5 = { Created = 1, Deleted = 2, RequestSent = 3 }
-
-local extended = Roact.PureComponent:extend("FriendRequestsEventReceiver")
-
-function extended:init()
-	local robloxEventReceiver = self.props.RobloxEventReceiver
-
-	self.tokens = { robloxEventReceiver:observeEvent("FriendshipNotifications", function(p2)
-			if ({
-				FriendshipRequested = true,
-				FriendshipDeclined = true,
-				FriendshipCreated = true
-			})[p2.Type] then
-				local v6 = friendsRequestsStore.get()
-
-				if
-					fFlagShowRequestsInCarouselForAllUsers
-					and p2.Type == "FriendshipRequested"
-					and p2.EventArgs
-					and tostring(p2.EventArgs.UserId2) == tostring(self.props.localUserId)
-				then
-					v6.appendNewUserId((tostring(p2.EventArgs.UserId1)))
-				end
-
-				v6.refetchFriendRequestCount()
-
-				if fFlagAddFriendsPageHighlightUnseenTrustedRequests then
-					unseenRequestsStore.get().refetchUnseenRequestCount()
-				else
-					v6.refetchNewFriendRequestCount()
-				end
-
-				if self.props.friendRequestCountStatus ~= module.RoduxNetworking.Enum.NetworkStatus.Fetching then
-					self.props.dispatchFetchFriendRequestsCount(self.props.localUserId)
-				end
-			end
-		end) }
-
-	if fFlagFriendRequestsEventReceiverListenTrustedFriends then
-		table.insert(
-			self.tokens,
-			robloxEventReceiver:observeEvent("TrustedConnectionNotifications", function(p2)
-				local eventType = p2.EventType
-
-				if eventType == v5.Created or eventType == v5.Deleted or eventType == v5.RequestSent then
-					if fFlagAddFriendsPageHighlightUnseenTrustedRequests then
-						unseenRequestsStore.get().refetchUnseenRequestCount()
-					else
-						friendsRequestsStore.get().refetchNewFriendRequestCount()
-					end
-				end
-			end)
+return {
+	sendEvent = function(object, p2)
+		object:sendEventDeferred(
+			v5.EventContext,
+			v5.EventName,
+			Cryo.Dictionary.join({ platform = v5.Platform }, p2)
 		)
-	end
-end
-
-function extended.render(p2): nil
-	return nil
-end
-
-function extended.willUnmount(p2)
-	for k, token in pairs(p2.tokens) do
-		token:disconnect()
-	end
-end
-
-return RoactRodux.connect(function(p2)
-	return {
-		localUserId = p2.LocalUserId,
-		friendRequestCountStatus = module.FriendsNetworking.GetFriendRequestsCount.getStatus(p2)
-	}
-end, function(callback, p2)
-	return {
-		dispatchFetchFriendRequestsCount = function(p3)
-			return callback(module.FriendsNetworking.GetFriendRequestsCount.API(p3))
-		end,
-		updateNewFriendRequestsCount = function(p3)
-			return callback(module.FriendsNetworking.GetNewFriendRequestsCount.API(p3))
-		end
-	}
-end)(extended)
+	end,
+	Constants = v5
+}

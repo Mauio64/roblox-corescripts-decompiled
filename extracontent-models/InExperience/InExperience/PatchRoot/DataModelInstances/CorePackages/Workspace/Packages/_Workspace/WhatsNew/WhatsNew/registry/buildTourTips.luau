@@ -1,5 +1,6 @@
 local WhatsNew = script:FindFirstAncestor("WhatsNew")
 local Constants = require(WhatsNew.Constants)
+local FFlagWhatsNewCompleteOnOpenAction = require(WhatsNew.Flags.FFlagWhatsNewCompleteOnOpenAction)
 require(WhatsNew.Types)
 local DeriveResolvedFields = require(script.Parent.DeriveResolvedFields)
 
@@ -134,7 +135,7 @@ local function getScopePathFromScreen(p: string, screenScopeId: string, scopeTou
 end
 
 local function entryToTourTip(data, data2)
-	return {
+	local v = {
 		id = data.id,
 		scopeId = data.scopeId,
 		title = data.title,
@@ -149,10 +150,22 @@ local function entryToTourTip(data, data2)
 		adopted = data.adopted,
 		toShow = data.toShow,
 		anchorId = data2.anchorId,
+		completeOnOpenActionKey = 0,
 		stepCount = 1,
-		side = data2.side,
-		align = data2.align
+		side = 0,
+		align = 0
 	}
+	local completeOnOpenActionKey
+
+	if FFlagWhatsNewCompleteOnOpenAction then
+		completeOnOpenActionKey = data2.completeOnOpenActionKey
+	end
+
+	v.completeOnOpenActionKey = completeOnOpenActionKey
+
+	v.side = data2.side
+	v.align = data2.align
+	return v
 end
 
 local function buildNestedGatewayTip(scopeTour, scope, labels)

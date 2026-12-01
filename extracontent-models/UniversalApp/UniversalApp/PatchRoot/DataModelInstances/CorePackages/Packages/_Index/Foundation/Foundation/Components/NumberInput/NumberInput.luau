@@ -233,12 +233,16 @@ local function NumberInput(p, ref5)
 	end
 
 	local onFocus = React.useCallback(function()
-		v15((tostring(getBindableValue(v3.value))))
+		if Flags.FoundationNumberInputBetterFormatting then
+			v15((tostring(v14(getBindableValue(v3.value)))))
+		else
+			v15((tostring(getBindableValue(v3.value))))
+		end
 
 		if v3.onFocusGained then
 			v3.onFocusGained()
 		end
-	end, { v3.onFocusGained, v3.value })
+	end, { v3.onFocusGained, v3.value, v14 })
 
 	local v28 = React.useCallback(function(p2: number, p3)
 		local v28 = v14(p2)

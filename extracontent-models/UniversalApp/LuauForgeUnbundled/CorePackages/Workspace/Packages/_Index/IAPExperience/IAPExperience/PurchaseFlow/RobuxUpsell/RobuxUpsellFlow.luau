@@ -75,6 +75,8 @@ local fIntTTIUnifiedPurchaseSamplingRate = require("@game/CorePackages/Workspace
 
 local fFlagAddCenterDialogForUnifiedPurchaseModal = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/SharedFlags").FFlagAddCenterDialogForUnifiedPurchaseModal
 
+local FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Flags/FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint")
+
 game:DefineFastFlag("DisableNonSchematizedInGameRobuxUpsellEvent", false)
 
 local defineFastFlag = game:DefineFastFlag("FixUnifiedUpsellCompletionModal", false)
@@ -227,6 +229,7 @@ function extended:constructRobuxUpsellPromptAnimatorObj()
 					purchaseModalType = props.unifiedProductPurchaseModalType,
 					onBuyItemButtonMounted = props.onBuyItemButtonMounted,
 					hideUserRobuxBalance = 0,
+					isMarketplacePurchase = 0,
 					cartPricingResponse = 0,
 					collectibleItemId = 0,
 					isCartPricingLoading = 0,
@@ -242,6 +245,9 @@ function extended:constructRobuxUpsellPromptAnimatorObj()
 
 				local v10 = if fFlagUnifiedPurchaseFlowMarketplaceUIImprovements then props.hideUserRobuxBalance else nil
 				v9.hideUserRobuxBalance = v10
+
+				local v11 = if FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint then props.isMarketplacePurchase else nil
+				v9.isMarketplacePurchase = v11
 
 				v9.cartPricingResponse = props.cartPricingResponse
 				v9.collectibleItemId = props.collectibleItemId
@@ -293,6 +299,7 @@ function extended:constructRobuxUpsellPromptAnimatorObj()
 					purchaseModalType = props.unifiedProductPurchaseModalType,
 					onBuyItemButtonMounted = props.onBuyItemButtonMounted,
 					hideUserRobuxBalance = 0,
+					isMarketplacePurchase = 0,
 					cartPricingResponse = 0,
 					isCartPricingLoading = 0,
 					onCartOfferAppliedChanged = 0,
@@ -307,13 +314,16 @@ function extended:constructRobuxUpsellPromptAnimatorObj()
 				local v10 = if fFlagUnifiedPurchaseFlowMarketplaceUIImprovements then props.hideUserRobuxBalance else nil
 				v9.hideUserRobuxBalance = v10
 
+				local v11 = if FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint then props.isMarketplacePurchase else nil
+				v9.isMarketplacePurchase = v11
+
 				v9.cartPricingResponse = props.cartPricingResponse
 				v9.isCartPricingLoading = props.isCartPricingLoading
 				v9.onCartOfferAppliedChanged = props.onCartOfferAppliedChanged
 				v9.onRobloxPlusButtonActivated = props.onRobloxPlusButtonActivated
 				v9.robloxPlusDiscountPercentage = props.robloxPlusDiscountPercentage
-				local v11 = if fFlagLuaAppsEnablePromptVIPServerPurchase then props.isMonthlyPrice else nil
-				v9.isMonthlyPrice = v11
+				local v12 = if fFlagLuaAppsEnablePromptVIPServerPurchase then props.isMonthlyPrice else nil
+				v9.isMonthlyPrice = v12
 				v9.buttons = {
 					buyItemActivated = function()
 						self:reportUserInput("Buy")

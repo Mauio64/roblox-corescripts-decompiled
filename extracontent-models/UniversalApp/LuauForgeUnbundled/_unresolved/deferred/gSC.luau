@@ -1,202 +1,84 @@
 local CorePackages = game:GetService("CorePackages")
 
-local Cryo = require(CorePackages.Packages.Cryo)
-require("@luauforge/bundled/dKT")
+local Roact = require(CorePackages.Packages.Roact)
+local RoactRodux = require(CorePackages.Packages.RoactRodux)
+local t = require(CorePackages.Packages.t)
 
-local module = require("@luauforge/bundled/dPN")
-local module2 = require("@luauforge/bundled/dVl")
+local getSafeAreaSize = require("@luauforge/bundled/fLn").getSafeAreaSize
 
-require("@luauforge/bundled/dKU")
+local module = require("@luauforge/bundled/dXd")
+local fFlagEnableSplitPane = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagEnableSplitPane
 
-require("@luauforge/bundled/dPq")
-require("@luauforge/bundled/dPs")
-require("@luauforge/bundled/dQB")
-require("@luauforge/bundled/dQN")
+local v5 = if fFlagEnableSplitPane then require("@luauforge/bundled/fLw") else nil
 
-require("@game/CoreGui/RobloxGui/Modules/InspectAndBuy/Reducers/CollectibleResellableInstances")
+require("@luauforge/bundled/dSj")
+local module2 = require("@luauforge/bundled/gSD")
 
-local defineFastFlag = game:DefineFastFlag("HideLookDiscountPercentWithIneligibleItems", false)
+local isVRAppBuild = require("@game/CorePackages/Workspace/Packages/AppCommonLib").IsVRAppBuild
 
-local fIntBlackbirdUpsellMinPriceForDiscountInclusive = require("@game/CorePackages/Workspace/Packages/SharedFlags").FIntBlackbirdUpsellMinPriceForDiscountInclusive
+local extended = Roact.PureComponent:extend("NavOverlayContainer")
 
-local fIntBlackbirdUpsellMaxPriceForDiscountInclusive = require("@game/CorePackages/Workspace/Packages/SharedFlags").FIntBlackbirdUpsellMaxPriceForDiscountInclusive
+extended.validateProps = t.strictInterface({
+	onAbsoluteSizeChanged = t.optional(t.callback),
+	onAbsolutePositionChanged = t.optional(t.callback),
+	ZIndex = t.optional(t.integer),
+	[Roact.Children] = t.table,
+	globalGuiInset = t.strictInterface({
+		left = t.integer,
+		top = t.integer,
+		right = t.integer,
+		bottom = t.integer
+	}),
+	screenSize = t.Vector2,
+	isPortrait = t.boolean
+})
 
-local v5 = {}
+function extended.render(p2)
+	local globalGuiInset = p2.props.globalGuiInset
+	local v6 = getSafeAreaSize(p2.props.screenSize, globalGuiInset)
 
-function v5.getItemInfo(p2, p3, p4, p5)
-	if not (p4 and p5) then
-		return nil
+	local udim = UDim2.fromScale(1, 1)
+	local udim2 = UDim2.fromOffset(0, 0)
+
+	if not p2.props.isPortrait then
+		local fromScale = UDim2.fromScale
+		local v7 = if fFlagEnableSplitPane then v5.getLandscapeNavWidth() else module.LandscapeNavWidth
+		udim = fromScale(v7, 1)
+
+		udim2 = UDim2.fromOffset(0, 0)
 	end
 
-	local v6 = p4[p5]
+	local createElement = Roact.createElement
+	local v8 = {
+		BackgroundTransparency = 1,
+		Position = UDim2.fromScale(0, 0),
+		Size = 0,
+		ZIndex = 0
+	}
 
-	if not v6 then
-		return nil
+	if isVRAppBuild() then
+		v6 = UDim2.fromScale(1, 1)
 	end
 
-	if p3 == module.ItemType.Asset then
-		return v6.lookAssetInfos[p2]
-	end
-
-	if p3 ~= module.ItemType.Bundle then
-		return nil
-	end
-
-	local lookBundleInfos = v6.lookBundleInfos
-
-	if lookBundleInfos then
-		return lookBundleInfos[p2]
-	end
-
-	return nil
+	v8.Size = v6
+	v8.ZIndex = p2.props.ZIndex
+	return createElement("Frame", v8, {
+		WidthFrame = Roact.createElement("Frame", {
+			BackgroundTransparency = 1,
+			Size = udim,
+			Position = udim2,
+			[Roact.Change.AbsoluteSize] = p2.props.onAbsoluteSizeChanged,
+			[Roact.Change.AbsolutePosition] = p2.props.onAbsolutePositionChanged
+		}, p2.props[Roact.Children])
+	})
 end
 
-function v5.getOwnedTryOnItems(items, p2, p3)
-	local result = {}
-
-	for k, item in items do
-		if not item.selectedInTryOnManager then
-			continue
-		end
-
-		local itemInfo = v5.getItemInfo(item.itemId, item.itemType, p2, p3)
-
-		if itemInfo and itemInfo.quantityOwned > 0 then
-			result[k] = item
-		end
-	end
-
-	return result
+local function mapStateToProps(p2, p3)
+	return {
+		globalGuiInset = p2.GlobalGuiInset,
+		screenSize = p2.ScreenSize,
+		isPortrait = module2(p2)
+	}
 end
 
-function v5.getPriceForItem(data, p2, p3, p4, p5)
-	local v6 = data.priceInRobux
-
-	if p5 and data.timedOptions then
-		local timedOption = data.timedOptions[p5]
-
-		if timedOption then
-			v6 = timedOption.price
-		end
-	end
-
-	if data.collectibleItemId then
-		local cheapestCollectiblePurchaseInfoV2 = module2.findCheapestCollectiblePurchaseInfoV2(
-			data.collectibleItemId,
-			module2.IsResellable(data),
-			p2,
-			p3,
-			p4
-		)
-
-		if cheapestCollectiblePurchaseInfoV2.price then
-			v6 = cheapestCollectiblePurchaseInfoV2.price
-		end
-	end
-
-	return v6
-end
-
-function v5.getBottomBarInfoMIS(items, p2, p3, p4, p5, p6, items2)
-	local count = 0
-	local count2 = 0
-	local total = 0
-	local total2 = 0
-	local v6 = false
-	local result = {}
-	local v7 = false
-	local v8 = false
-
-	if p6 then
-		for k, item in items do
-			count += 1
-
-			local itemInfo = v5.getItemInfo(item.id, item.itemType, p5, p6)
-
-			if itemInfo then
-				if not (itemInfo and itemInfo.quantityOwned and itemInfo.quantityOwned > 0) then
-					local selectedTimedOptionIndex = nil
-					local v9 = nil
-
-					if items2 then
-						for k2, item2 in items2 do
-							if item2.itemId == item.id and item2.itemType == item.itemType then
-								selectedTimedOptionIndex = item2.selectedTimedOptionIndex
-								v9 = item2
-								break
-							end
-						end
-					end
-
-					local priceForItem = v5.getPriceForItem(itemInfo, p2, p3, p4, selectedTimedOptionIndex)
-
-					if priceForItem ~= nil then
-						total += priceForItem
-						count2 += 1
-						local v10
-
-						if itemInfo and itemInfo.discountInformation then
-							v10 = itemInfo.discountInformation.originalPrice
-						else
-							v10 = priceForItem
-						end
-
-						local v11 = fIntBlackbirdUpsellMaxPriceForDiscountInclusive
-						local v12 = v10 <= fIntBlackbirdUpsellMinPriceForDiscountInclusive
-							or not (v11 == 0) and v11 <= v10
-
-						if itemInfo and itemInfo.discountInformation and not v12 then
-							v7 = true
-						else
-							v8 = true
-						end
-
-						if itemInfo and itemInfo.discountInformation then
-							total2 += itemInfo.discountInformation.originalPrice
-						else
-							total2 += priceForItem
-						end
-
-						if v9 then
-							result[item.id] = Cryo.Dictionary.join(v9, {
-								expectedPrice = priceForItem
-							})
-						end
-					end
-				end
-			elseif not v6 then
-				v6 = true
-			end
-		end
-
-		if defineFastFlag then
-			return total, count, count2, v6, result, total2, v7 and v8
-		end
-
-		return total, count, count2, v6, result, total2, nil
-	else
-		local v9 = nil
-
-		if defineFastFlag then
-			return total, count, count2, false, v9, total2, false
-		end
-
-		return total, count, count2, v6, v9, total2, nil
-	end
-end
-
-function v5.getOwnedItemsInLook(items, p2, p3)
-	local result = {}
-
-	for k, item in items do
-		local v6 = if item.itemType then v5.getItemInfo(item.id, item.itemType, p2, p3) else nil
-
-		if v6 and v6.quantityOwned > 0 then
-			result[k] = item
-		end
-	end
-
-	return result
-end
-
-return v5
+return RoactRodux.connect(mapStateToProps, nil)(extended)

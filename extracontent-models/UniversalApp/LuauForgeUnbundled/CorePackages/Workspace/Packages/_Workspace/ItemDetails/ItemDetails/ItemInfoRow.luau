@@ -18,7 +18,7 @@ local cursorKind = UIBlox.App.SelectionImage.CursorKind
 local images = UIBlox.App.ImageSet.Images
 local imageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
 
-local module2 = require("@luauforge/bundled/gxM")
+local module2 = require("@luauforge/bundled/gGu")
 
 local iconsnavigationpushRight_small = images["icons/navigation/pushRight_small"]
 	or "LuaApp/icons/GameDetails/navigation/pushRight_small"

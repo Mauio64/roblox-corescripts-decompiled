@@ -25,6 +25,8 @@ local FFlagLuaAppSortHeaderAnchorTag = SharedFlags.FFlagLuaAppSortHeaderAnchorTa
 local FFlagSduiCollectionGridRevealRows = SharedFlags.FFlagSduiCollectionGridRevealRows
 local FFlagSduiComponentsUseFoundationTokens = SharedFlags.FFlagSduiComponentsUseFoundationTokens
 
+local FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint = SharedFlags.FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint
+
 local strictInterface = t.strictInterface
 local v = {}
 v.testId = t.optional(t.string)
@@ -70,6 +72,13 @@ v.bufferRowsBelowScreen = t.optional(t.number)
 v.bufferRowsAboveScreen = t.optional(t.number)
 v.disableRelativeGap = t.optional(t.boolean)
 v.headerComponent = t.optional(t.table)
+local headerMenuItems
+
+if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then
+	headerMenuItems = t.optional(t.table)
+end
+
+v.headerMenuItems = headerMenuItems
 
 v.thresholdRowsFromBottom = t.optional(t.number)
 v.onReachedThresholdFromEnd = t.optional(t.union(t.table, t.callback))
@@ -194,7 +203,8 @@ local function CollectionGrid(props)
 			hideButton = #joined.items < 1 or (joined.hideHeaderButton or not v7),
 			onActivate = joined.onActivateHeader,
 			buttonText = joined.headerButtonText,
-			headerTag = 0
+			headerTag = 0,
+			menuItems = 0
 		}
 		local headerTag2
 
@@ -203,6 +213,13 @@ local function CollectionGrid(props)
 		end
 
 		v12.headerTag = headerTag2
+		local menuItems
+
+		if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then
+			menuItems = joined.headerMenuItems
+		end
+
+		v12.menuItems = menuItems
 		header = createElement4(CollectionHeader, v12)
 	end
 

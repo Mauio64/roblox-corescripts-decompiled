@@ -1,3 +1,8 @@
+local CorePackages = game:GetService("CorePackages")
+
+local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagSpatialUIRobloxGuiPanelTransparent = SharedFlags.FFlagSpatialUIRobloxGuiPanelTransparent
+
 local spatialUIType = {
 	ScreenUI = "ScreenUI",
 	SpatialUI = "SpatialUI",
@@ -38,7 +43,7 @@ local v = {
 			faceCamera = true,
 			lerp = true,
 			partSize = partSize2,
-			transparency = 0.5
+			transparency = FFlagSpatialUIRobloxGuiPanelTransparent and 1 or 0.5
 		}
 	}
 }

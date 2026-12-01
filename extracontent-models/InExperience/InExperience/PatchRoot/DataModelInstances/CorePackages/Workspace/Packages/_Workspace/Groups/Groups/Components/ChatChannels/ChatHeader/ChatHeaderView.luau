@@ -7,9 +7,7 @@ local View = Foundation.View
 local Text = Foundation.Text
 local Image = Foundation.Image
 local Button = Foundation.Button
-local IconButton = Foundation.IconButton
-local Menu = Foundation.Menu
-local ButtonVariant = Foundation.Enums.ButtonVariant
+local ChatOverflowMenuContainer = require(script.Parent.Parent.ChatOverflowMenuContainer)
 local InputSize = Foundation.Enums.InputSize
 
 local function ChatHeaderView(props)
@@ -79,29 +77,13 @@ local function ChatHeaderView(props)
 	local overflow
 
 	if #props.menuItems > 0 then
-		overflow = React.createElement(Menu, {
-			items = props.menuItems,
-			isOpen = props.isMenuOpen,
-			onPressedOutside = props.onCloseMenu,
-			side = Foundation.Enums.PopoverSide.Bottom,
-			align = Foundation.Enums.PopoverAlign.End,
-			selectionGroup = {
-				SelectionBehaviorUp = Enum.SelectionBehavior.Stop,
-				SelectionBehaviorDown = Enum.SelectionBehavior.Stop,
-				SelectionBehaviorLeft = Enum.SelectionBehavior.Stop,
-				SelectionBehaviorRight = Enum.SelectionBehavior.Stop
-			},
-			ref = props.menuRef,
+		overflow = React.createElement(ChatOverflowMenuContainer, {
+			menuItems = props.menuItems,
+			isMenuOpen = props.isMenuOpen,
+			onToggleMenu = props.onToggleMenu,
+			onCloseMenu = props.onCloseMenu,
 			LayoutOrder = 3,
-			testId = `{props.testId}--menu`
-		}, {
-			Trigger = React.createElement(IconButton, {
-				icon = Foundation.Enums.IconName.ThreeDotsHorizontal,
-				variant = ButtonVariant.Utility,
-				size = InputSize.Small,
-				onActivated = props.onToggleMenu,
-				testId = `{props.testId}--overflow`
-			})
+			testId = props.testId
 		})
 	end
 

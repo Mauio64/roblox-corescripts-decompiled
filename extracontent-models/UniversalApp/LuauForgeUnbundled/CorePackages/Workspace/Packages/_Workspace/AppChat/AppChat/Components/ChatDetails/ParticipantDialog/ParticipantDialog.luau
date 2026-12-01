@@ -59,7 +59,7 @@ local v5 = {
 	end
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hDI_ParticipantDialog(p2)
+function LUAUFORGE_MODULE_GLOBALS_hOf_ParticipantDialog(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 	local v6 = useTelemetry(ChatLandingTelemetryLayer.Context)
 	local ref = React.useRef(nil)
@@ -310,4 +310,4 @@ function LUAUFORGE_MODULE_GLOBALS_hDI_ParticipantDialog(p2)
 	end
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hDI_ParticipantDialog)
+return memo(LUAUFORGE_MODULE_GLOBALS_hOf_ParticipantDialog)

@@ -33,11 +33,11 @@ local telemetry = SocialLuaAnalytics.Telemetry.new({
 	}
 })
 
-function LUAUFORGE_MODULE_GLOBALS_cnj_areEqual(p2, p3): boolean
+function LUAUFORGE_MODULE_GLOBALS_csO_areEqual(p2, p3): boolean
 	return p2.userPresenceType == p3.userPresenceType and p2.placeId == p3.placeId
 end
 
-function LUAUFORGE_MODULE_GLOBALS_cnj_usePresenceImpressionEvents(items)
+function LUAUFORGE_MODULE_GLOBALS_csO_usePresenceImpressionEvents(items)
 	local state, setState = React.useState({})
 
 	React.useEffect(function()
@@ -61,7 +61,7 @@ function LUAUFORGE_MODULE_GLOBALS_cnj_usePresenceImpressionEvents(items)
 				flag = true
 			elseif
 				state[k] == nil
-				or not LUAUFORGE_MODULE_GLOBALS_cnj_areEqual(state[k], presencesById[k])
+				or not LUAUFORGE_MODULE_GLOBALS_csO_areEqual(state[k], presencesById[k])
 			then
 				local v6 = {
 					observedUserId = v5.id,
@@ -84,4 +84,4 @@ function LUAUFORGE_MODULE_GLOBALS_cnj_usePresenceImpressionEvents(items)
 	end, { items })
 end
 
-return LUAUFORGE_MODULE_GLOBALS_cnj_usePresenceImpressionEvents
+return LUAUFORGE_MODULE_GLOBALS_csO_usePresenceImpressionEvents

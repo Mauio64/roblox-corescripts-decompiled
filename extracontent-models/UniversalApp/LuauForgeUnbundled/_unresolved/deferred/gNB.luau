@@ -1,1 +1,1 @@
-return (require("@luauforge/deferred/gNC"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Loggers/Loggers"))

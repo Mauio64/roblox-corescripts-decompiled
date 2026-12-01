@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags"))
+return { Avatar = 8, Screenshot = 0, Video = 9 }

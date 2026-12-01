@@ -62,11 +62,20 @@ local function CarouselContainer(p)
 		onTileContentChanged = nil
 	end
 
-	return createElement(Carousel, {
+	local v5 = {
 		onActivateHeader = onActivateHeader,
 		onTileContentChanged = onTileContentChanged,
-		appCompositionEnabled = p.appCompositionEnabled
-	})
+		appCompositionEnabled = p.appCompositionEnabled,
+		carouselFrameRef = 0
+	}
+	local carouselFrameRef
+
+	if FFlagShowRequestsInCarouselForAllUsers then
+		carouselFrameRef = p.carouselFrameRef
+	end
+
+	v5.carouselFrameRef = carouselFrameRef
+	return createElement(Carousel, v5)
 end
 
 return CarouselContainer

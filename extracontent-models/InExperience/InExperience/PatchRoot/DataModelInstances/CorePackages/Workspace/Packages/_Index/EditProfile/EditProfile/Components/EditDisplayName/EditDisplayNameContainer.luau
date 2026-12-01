@@ -1,6 +1,7 @@
 local EditProfile = script:FindFirstAncestor("EditProfile")
 local parent = EditProfile.Parent
 local React = require(parent.React)
+local Promise = require(parent.Promise)
 local EditDisplayName = require(script.Parent.EditDisplayName)
 
 local RobloxAppHooks = require(parent.RobloxAppHooks)
@@ -12,6 +13,8 @@ local useSignalState = SignalsReact.useSignalState
 local updateUserDisplayName = require(EditProfile.Stores.Requests.updateUserDisplayName)
 local validateUserDisplayName = require(EditProfile.Stores.Requests.validateUserDisplayName)
 local AnalyticsServiceV2 = require(EditProfile.Analytics.AnalyticsServiceV2)
+
+local FFlagEditProfileSkipUnchangedDisplayNameSave = require(EditProfile.Flags.FFlagEditProfileSkipUnchangedDisplayNameSave)
 
 return function(props)
 	local v2 = useLocalUserId()
@@ -36,8 +39,13 @@ return function(props)
 		AnalyticsServiceV2.sendDisplayNameModalLoaded()
 	end, {})
 
-	React.useEffect(function()
+	local useEffect = React.useEffect
+	local function fn()
 		props.registerSaveHandler(function()
+			if FFlagEditProfileSkipUnchangedDisplayNameSave and state == initialDisplayName then
+				return Promise.resolve()
+			end
+
 			return updateUserDisplayName(tostring(v2), state):andThen(function(p)
 				AnalyticsServiceV2.sendDisplayNameSaved(state)
 
@@ -50,7 +58,16 @@ return function(props)
 				end
 			end)
 		end)
-	end, { props.registerSaveHandler, v2, state, v3 })
+	end
+
+	local registerSaveHandler = props.registerSaveHandler
+	local v4
+
+	if FFlagEditProfileSkipUnchangedDisplayNameSave then
+		v4 = initialDisplayName
+	end
+
+	useEffect(fn, { registerSaveHandler, v2, state, v3, v4 })
 
 	local function validateDisplayName(p: string)
 		return validateUserDisplayName(tostring(v2), p)

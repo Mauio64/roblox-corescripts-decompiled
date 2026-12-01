@@ -14,9 +14,7 @@ local getChartsSortDetailPostUrl = require("@game/CorePackages/Workspace/Package
 local getChartsSortDetailPageKey = require("@game/CorePackages/Workspace/Packages/_Index/Charts/Charts/ChartsSortDetailPage/getChartsSortDetailPageKey")
 local buildChartsSortDetailRequest = require("@game/CorePackages/Workspace/Packages/_Index/Charts/Charts/ChartsSortDetailPage/buildChartsSortDetailRequest")
 
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Charts/SharedFlags")
-local fFlagSduiChartsSortDetailGenreFilter = SharedFlags.FFlagSduiChartsSortDetailGenreFilter
-local fFlagSduiAdvertiseRuntimeSupportSets = SharedFlags.FFlagSduiAdvertiseRuntimeSupportSets
+local fFlagSduiChartsSortDetailGenreFilter = require("@game/CorePackages/Workspace/Packages/_Workspace/Charts/SharedFlags").FFlagSduiChartsSortDetailGenreFilter
 
 local function getInheritedFilterSelections()
 	return getSduiClientPageScope(ChartsConstants.ConfigKey).get(ChartsPageScopeFields.FilterSelections)
@@ -94,22 +92,12 @@ local function fetchChartsSortDetail(p2, p3)
 
 	local refreshUrl = getChartsSortDetailPostUrl()
 
-	local ServiceContractsProto = require("@game/CorePackages/Workspace/Packages/_Workspace/Charts/ServiceContractsProto")
-	local charts_page = ServiceContractsProto.apppageplatform.charts.charts_page
+	local charts_page = require("@game/CorePackages/Workspace/Packages/_Workspace/Charts/ServiceContractsProto").apppageplatform.charts.charts_page
 
-	local clientCapabilities = ServiceContractsProto.apppageplatform.shared.client_capabilities.ClientCapabilities
-	local v6
-
-	if fFlagSduiAdvertiseRuntimeSupportSets then
-		v6 = sduiCapabilities.buildClientCapabilities()
-	else
-		v6 = clientCapabilities.new({
-			enabled_capabilities = sduiCapabilities.getEnabledCapabilityNumbers({ "CAPABILITY_SUPPORTS_HYDRATION_CLIENT_HINTS" })
-		})
-	end
+	local clientCapabilities = sduiCapabilities.buildClientCapabilities()
 
 	local function buildBody(p4)
-		local v9 = {
+		local v8 = {
 			sortId = p2,
 			contentPageToken = p4,
 			sessionId = ChartsPageSession:Get(),
@@ -117,13 +105,13 @@ local function fetchChartsSortDetail(p2, p3)
 			cachedRobloxComponentToTemplateId = 0,
 			clientCapabilities = 0
 		}
-		local v10 = if fFlagSduiChartsSortDetailGenreFilter then getFilterSelectionsWithGenre(chartsSortDetail) else getSduiClientPageScope(ChartsConstants.ConfigKey).get(ChartsPageScopeFields.FilterSelections)
-		v9.filterSelections = v10
+		local v9 = if fFlagSduiChartsSortDetailGenreFilter then getFilterSelectionsWithGenre(chartsSortDetail) else getSduiClientPageScope(ChartsConstants.ConfigKey).get(ChartsPageScopeFields.FilterSelections)
+		v8.filterSelections = v9
 
-		v9.cachedRobloxComponentToTemplateId = getSduiTemplateStore().getCachedRobloxComponentToTemplateId("ChartsSortDetail")
+		v8.cachedRobloxComponentToTemplateId = getSduiTemplateStore().getCachedRobloxComponentToTemplateId("ChartsSortDetail")
 
-		v9.clientCapabilities = v6
-		return buildChartsSortDetailRequest(charts_page, v9)
+		v8.clientCapabilities = clientCapabilities
+		return buildChartsSortDetailRequest(charts_page, v8)
 	end
 
 	getSduiApiStore().fetchIfNeeded({

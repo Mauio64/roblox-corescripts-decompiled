@@ -1,7 +1,7 @@
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags")
 local getFFlagEnableAppChatInExperience = SharedFlags.GetFFlagEnableAppChatInExperience
 
-local module2 = require("@luauforge/bundled/fNh")
+local useAppPolicy = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useAppPolicy")
 local useIsChatEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useIsChatEnabled")
 local useIsInExperience = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useIsInExperience")
 local getFFlagHideNotificationIconForVR = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/getFFlagHideNotificationIconForVR")
@@ -13,15 +13,15 @@ local function useChatLandingVisibility()
 	local v5 = useIsInExperience()
 	local v6 = useIsChatEnabled()
 
-	local v7 = module2(function(p2)
+	local v7 = useAppPolicy(function(p2)
 		return p2.getChatHeaderSearch()
 	end)
 
-	local v8 = module2(function(p2)
+	local v8 = useAppPolicy(function(p2)
 		return p2.getChatHeaderCreateChatGroup()
 	end)
 
-	local v9 = module2(function(p2)
+	local v9 = useAppPolicy(function(p2)
 		return p2.getChatHeaderNotifications() and (not getFFlagHideNotificationIconForVR() or p2.getWebViewSupport())
 	end)
 

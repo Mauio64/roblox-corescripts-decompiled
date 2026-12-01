@@ -15,15 +15,11 @@ local GridTileTextFooter = require(GameTile.Footer.GridTileTextFooter)
 local ItemLayoutDataParsingUtils = require(GameTile.ItemLayoutDataParsingUtils)
 local HoverTileCoordinator = require(GameTile.HoverTileCoordinator)
 local getTileBadgeByPositionConfigFromEntry = require(GameTile.getTileBadgeByPositionConfigFromEntry)
-local GameTileVideoThumbnail = require(GameTile.GameTileVideoThumbnail)
-local GameVideoPlaybackDetector = require(GameTile.Video.GameVideoPlaybackDetector)
 
 local parent = GameTile.Parent
 local DiscoveryTypes = require(parent.DiscoveryTypes)
 local GameCollectionItemTypes = DiscoveryTypes.GameCollectionItemTypes
 local React = require(parent.React)
-local Responsive = require(parent.Responsive)
-local usePreferredInput = Responsive.usePreferredInput
 local RoactUtils = require(parent.RoactUtils)
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
@@ -48,30 +44,12 @@ local DiscoveryAnalytics = require(parent.DiscoveryAnalytics)
 local sponsoredGamesRecordClick = DiscoveryAnalytics.Requests.sponsoredGamesRecordClick
 local VideoUtils = require(parent.VideoUtils)
 local useTagAsViewportAutoplayCandidate = VideoUtils.useTagAsViewportAutoplayCandidate
-local VideoPlaybackCoordinator = VideoUtils.VideoPlaybackCoordinator
-local VideoEndReason = VideoUtils.AnalyticsEnums.VideoEndReason
 
 local GameTileThumbnailBadges = require(GameTile.Overlays.GameTileThumbnailBadges)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppTileVideoCandidateOnly = SharedFlags.FFlagLuaAppTileVideoCandidateOnly
 local SharedFlags2 = require(parent.SharedFlags)
-local FFlagLuaAppOneByTwoHoverIdleAutoplay = SharedFlags2.FFlagLuaAppOneByTwoHoverIdleAutoplay
-local SharedFlags3 = require(parent.SharedFlags)
-local FFlagLuaAppHomeThumbnailPrefetch = SharedFlags3.FFlagLuaAppHomeThumbnailPrefetch
-local SharedFlags4 = require(parent.SharedFlags)
-local FFlagLuaAppEdpMediaGalleryVideoPreview = SharedFlags4.FFlagLuaAppEdpMediaGalleryVideoPreview
-local SharedFlags5 = require(parent.SharedFlags)
-local FFlagLuaAppEmphasisGameTileVideo = SharedFlags5.FFlagLuaAppEmphasisGameTileVideo
-
-local SharedFlags6 = require(parent.SharedFlags)
-local FFlagLuaAppSuppressVideoDetectorDuringScroll = SharedFlags6.FFlagLuaAppSuppressVideoDetectorDuringScroll
-local SharedFlags7 = require(parent.SharedFlags)
-local FIntLuaAppGameTileVideoDwellTimeInSec = SharedFlags7.FIntLuaAppGameTileVideoDwellTimeInSec
-local SharedFlags8 = require(parent.SharedFlags)
-local FIntLuaAppGameTileVideoVisiblePercent = SharedFlags8.FIntLuaAppGameTileVideoVisiblePercent
-
-local SharedFlags9 = require(parent.SharedFlags)
-local FFlagLuaAppGameTileSelectionVideoPlayback = SharedFlags9.FFlagLuaAppGameTileSelectionVideoPlayback
+local FFlagLuaAppHomeThumbnailPrefetch = SharedFlags2.FFlagLuaAppHomeThumbnailPrefetch
 local resolveGameTileThumbnailUri
 
 if FFlagLuaAppHomeThumbnailPrefetch then
@@ -145,33 +123,16 @@ return function(props)
 
 	local title = gameTileLayoutData and gameTileLayoutData.title or v3 and v3.name or ""
 
-	local isHoverSupported = not IsVRAppBuild() and props.useHoverTile and props.impressionsTag ~= nil and true or false
+	local v9 = not IsVRAppBuild() and props.useHoverTile and props.impressionsTag ~= nil and true or false
 	local ref = React.useRef(nil)
-	local formatted = `{props.impressionsTag or ""}_{props.index}_{gameTileLayoutType}`
-	local isHovered = useIsHoveredTile(ref, formatted, isHoverSupported)
-	local videoPlaybackCoordinator
+	local isHovered = useIsHoveredTile(ref, `{props.impressionsTag or ""}_{props.index}_{gameTileLayoutType}`, v9)
 
-	if FFlagLuaAppEmphasisGameTileVideo then
-		if props.videoPlaybackContext and props.videoPlaybackContext.videoPlaybackCoordinator then
-			videoPlaybackCoordinator = props.videoPlaybackContext.videoPlaybackCoordinator
-		else
-			videoPlaybackCoordinator = VideoPlaybackCoordinator.default
-		end
-	else
-		videoPlaybackCoordinator = nil
-	end
-
-	local useCallback = React.useCallback
-	local function fn()
+	local v10 = React.useCallback(function()
 		if isHovered then
 			HoverTileCoordinator.default:reset()
 		end
 
-		if FFlagLuaAppEmphasisGameTileVideo then
-			videoPlaybackCoordinator:reset(VideoEndReason.TileClicked, nil, universeId, nil)
-		end
-
-		local v9 = {
+		local v10 = {
 			source = props.source,
 			index = props.index,
 			referralSource = props.referralSource,
@@ -182,50 +143,25 @@ return function(props)
 			}
 		}
 
-		props.navigateToGameDetails(universeId, v9)
+		props.navigateToGameDetails(universeId, v10)
 
 		props.reportGameDetailOpened(props.index, universeId)
 
 		if props.entry.isSponsored then
 			sponsoredGamesRecordClick(v6, props.entry.adId)
 		end
-	end
-
-	local source = props.source
-	local onPeekViewClosed = props.onPeekViewClosed
-	local isSponsored = props.entry.isSponsored
-	local adId = props.entry.adId
-	local tileType
-
-	if FFlagLuaAppEmphasisGameTileVideo then
-		tileType = props.entry.tileType
-	end
-
-	local reportGameDetailOpened = props.reportGameDetailOpened
-
-	local navigateToGameDetails = props.navigateToGameDetails
-	local referralSource = props.referralSource
-	local index = props.index
-	local v9
-
-	if FFlagLuaAppEmphasisGameTileVideo then
-		v9 = videoPlaybackCoordinator
-	end
-
-	local v10 = useCallback(fn, {
+	end, {
 		universeId,
-		source,
-		onPeekViewClosed,
-		isSponsored,
-		adId,
-		tileType,
-		reportGameDetailOpened,
+		props.source,
+		props.onPeekViewClosed,
+		props.entry.isSponsored,
+		props.entry.adId,
+		props.reportGameDetailOpened,
 		v6,
-		navigateToGameDetails,
-		referralSource,
-		index,
-		isHovered,
-		v9
+		props.navigateToGameDetails,
+		props.referralSource,
+		props.index,
+		isHovered
 	})
 
 	local showDescription = props.showDescription or false
@@ -291,8 +227,7 @@ return function(props)
 		numLinesForMetadata
 	).playButtonHeight
 
-	local useCallback2 = React.useCallback
-	local function fn2(...)
+	local reportExperienceLaunched = React.useCallback(function(...)
 		if isHovered then
 			HoverTileCoordinator.default:reset()
 		end
@@ -300,38 +235,14 @@ return function(props)
 		if props.reportExperienceLaunched then
 			props.reportExperienceLaunched(...)
 		end
-
-		if FFlagLuaAppEmphasisGameTileVideo then
-			videoPlaybackCoordinator:reset(VideoEndReason.ExperienceLaunched, nil, universeId, nil)
-		end
-	end
-
-	local reportExperienceLaunched = props.reportExperienceLaunched
-	local v12
-
-	if FFlagLuaAppEmphasisGameTileVideo then
-		v12 = universeId
-	end
-
-	local v13
-
-	if FFlagLuaAppEmphasisGameTileVideo then
-		v13 = videoPlaybackCoordinator
-	end
-
-	local reportExperienceLaunched2 = useCallback2(fn2, {
-		isHovered,
-		reportExperienceLaunched,
-		v12,
-		v13
-	})
+	end, { isHovered, props.reportExperienceLaunched })
 
 	local extraFooterContent = React.useMemo(function()
 		return React.createElement(AppExperienceActionRow, {
 			universeId = universeId,
 			referralSource = props.referralSource,
 			launchSource = "FeaturedSearchTile",
-			reportExperienceLaunched = reportExperienceLaunched2,
+			reportExperienceLaunched = reportExperienceLaunched,
 			openGameDetails = v10,
 			entry = props.entry,
 			launchExperienceEventContext = props.launchExperienceEventContext,
@@ -345,7 +256,7 @@ return function(props)
 	end, {
 		universeId,
 		props.referralSource,
-		reportExperienceLaunched2,
+		reportExperienceLaunched,
 		v10,
 		props.entry,
 		props.launchExperienceEventContext,
@@ -475,161 +386,7 @@ return function(props)
 		end
 	end, { props.impressionsTag, props.index })
 
-	local state2 = nil
-	local onPlaybackChange = nil
-	local v14 = nil
-	local state3 = nil
-	local v15 = nil
-	local onSelectionGained = nil
-	local onSelectionLost = nil
-
-	local v16 = nil
-	local v17, v18
-
-	if FFlagLuaAppEmphasisGameTileVideo then
-		v17 = props.videoPlaybackContext ~= nil and props.videoPlaybackContext.disablePlayback == true
-		v18 = FFlagLuaAppSuppressVideoDetectorDuringScroll
-
-		if v18 then
-			if props.videoPlaybackContext == nil then
-				v18 = false
-			else
-				v18 = props.videoPlaybackContext.disableDetectors == true
-			end
-		end
-
-		local setState2
-		state2, setState2 = React.useState(false)
-		onPlaybackChange = React.useCallback(function(flag: boolean)
-			setState2(flag)
-		end, {})
-
-		if props.entry.primaryWideVideoAssetId then
-			v14 = props.entry.primaryWideVideoAssetId
-		else
-			v14 = gameTileLayoutData
-				and gameTileLayoutData.primaryMediaAsset
-				and gameTileLayoutData.primaryMediaAsset.wideVideoAssetId
-		end
-
-		if FFlagLuaAppGameTileSelectionVideoPlayback then
-			local setState3
-			state3, setState3 = React.useState(false)
-			v15 = setState3
-
-			onSelectionGained = React.useCallback(function(...)
-				v15(true)
-
-				if props.onSelectionGained then
-					props.onSelectionGained(...)
-				end
-			end, { props.onSelectionGained })
-
-			onSelectionLost = React.useCallback(function(...)
-				v15(false)
-
-				if props.onSelectionLost then
-					props.onSelectionLost(...)
-				end
-			end, { props.onSelectionLost })
-		end
-
-		if not FFlagLuaAppGameTileSelectionVideoPlayback and FFlagLuaAppEdpMediaGalleryVideoPreview then
-			v16 = usePreferredInput()
-		end
-
-		React.useEffect(function()
-			if v17 then
-				setState2(false)
-			end
-		end, { v17 })
-	else
-		v17 = nil
-	end
-
-	local v19 = FFlagLuaAppEmphasisGameTileVideo and v14 ~= nil
-	local v20 = if FFlagLuaAppEmphasisGameTileVideo then ref else ref2
-	local videoPlaybackContext = props.videoPlaybackContext
-	local v21
-
-	if FFlagLuaAppTileVideoCandidateOnly then
-		v21 = if FFlagLuaAppEmphasisGameTileVideo then v19 else false
-	end
-
-	useTagAsViewportAutoplayCandidate(
-		v20,
-		videoPlaybackContext,
-		v21,
-		nil,
-		nil,
-		nil,
-		nil,
-		FFlagLuaAppOneByTwoHoverIdleAutoplay and v19 and {
-			videoKey = formatted,
-			isUserIntentModeAutoplayCandidate = false
-		} or nil
-	)
-	local thumbnailComponent, videoPlaybackDetector
-
-	if FFlagLuaAppEmphasisGameTileVideo then
-		if v19 then
-			thumbnailComponent = React.createElement(GameTileVideoThumbnail, {
-				video = `rbxassetid://{v14}`,
-				image = image,
-				playing = state2,
-				looped = true,
-				Size = UDim2.fromScale(1, 1),
-				isTileContained = isContained,
-				cornerRadius = v2.Radius.Medium,
-				ZIndex = -2,
-				itemIndex = props.index,
-				videoAnalytics = props.videoAnalytics,
-				universeId = universeId,
-				videoPlaybackCoordinator = videoPlaybackCoordinator
-			})
-		end
-
-		if v19 and not (v17 or FFlagLuaAppSuppressVideoDetectorDuringScroll and v18) then
-			local createElement = React.createElement
-			local v22 = {
-				videoKey = formatted,
-				itemIndex = props.index,
-				universeId = tostring(universeId),
-				tileRef = ref,
-				isHoverSupported = isHoverSupported,
-				isHovered = isHovered,
-				isSelected = 0,
-				autoplay = 0,
-				onPlaybackChange = 0,
-				videoAnalytics = 0,
-				videoDwellTimeInSec = 0,
-				videoVisiblePercent = 0,
-				pageContext = 0,
-				videoPlaybackContext = 0
-			}
-
-			if not FFlagLuaAppGameTileSelectionVideoPlayback then
-				state3 = nil
-			end
-
-			v22.isSelected = state3
-			local autoplay
-
-			if not (FFlagLuaAppGameTileSelectionVideoPlayback or not FFlagLuaAppEdpMediaGalleryVideoPreview) then
-				autoplay = v16 == Responsive.Input.Touch
-			end
-
-			v22.autoplay = autoplay
-
-			v22.onPlaybackChange = onPlaybackChange
-			v22.videoAnalytics = props.videoAnalytics
-			v22.videoDwellTimeInSec = FIntLuaAppGameTileVideoDwellTimeInSec
-			v22.videoVisiblePercent = FIntLuaAppGameTileVideoVisiblePercent
-			v22.pageContext = props.appPage
-			v22.videoPlaybackContext = props.videoPlaybackContext
-			videoPlaybackDetector = createElement(GameVideoPlaybackDetector, v22)
-		end
-	end
+	useTagAsViewportAutoplayCandidate(ref2, props.videoPlaybackContext, not FFlagLuaAppTileVideoCandidateOnly and nil)
 
 	local tileBadgeByPositionConfigFromEntry = getTileBadgeByPositionConfigFromEntry(props.entry)
 	local thumbnailOverlay
@@ -641,14 +398,14 @@ return function(props)
 	end
 
 	local createElement = React.createElement
-	local v22 = {
+	local v12 = {
 		BackgroundTransparency = 1,
 		LayoutOrder = props.layoutOrder,
 		ZIndex = -props.index
 	}
 
 	local createElement2 = React.createElement
-	local v23 = {
+	local v13 = {
 		AnchorPoint = Vector2.new(0, 0),
 		Position = UDim2.fromScale(0, 0),
 		Size = props.size,
@@ -660,23 +417,22 @@ return function(props)
 	}
 
 	local createElement3 = React.createElement
-	local v24 = {
+	local v14 = {
 		forwardRef = ref,
 		SelectionOrder = props.SelectionOrder,
 		isDisabled = props.isDisabled,
 		onActivated = v10,
-		onSelectionGained = 0,
-		onSelectionLost = 0,
-		image = 0,
-		thumbnailComponent = 0,
-		title = 0,
+		onSelectionGained = props.onSelectionGained,
+		onSelectionLost = props.onSelectionLost,
+		image = image,
+		title = title,
 		numLinesForTitle = 1,
-		numLinesForMetadata = 0,
-		isHovered = 0,
-		footerMetadata = 0,
+		numLinesForMetadata = numLinesForMetadata,
+		isHovered = isHovered,
+		footerMetadata = footerMetadata,
 		isUnifiedGameTile = true,
-		imageAspectRatio = 0,
-		isContained = 0,
+		imageAspectRatio = imageAspectRatio,
+		isContained = isContained,
 		extraFooterContent = 0,
 		extraFooterSpace = 0,
 		hidePlayButton = true,
@@ -684,59 +440,23 @@ return function(props)
 		thumbnailOverlay = 0
 	}
 
-	if not (FFlagLuaAppEmphasisGameTileVideo and FFlagLuaAppGameTileSelectionVideoPlayback) then
-		onSelectionGained = props.onSelectionGained
-	end
-
-	v24.onSelectionGained = onSelectionGained
-
-	if not (FFlagLuaAppEmphasisGameTileVideo and FFlagLuaAppGameTileSelectionVideoPlayback) then
-		onSelectionLost = props.onSelectionLost
-	end
-
-	v24.onSelectionLost = onSelectionLost
-
-	v24.image = image
-
-	if not FFlagLuaAppEmphasisGameTileVideo then
-		thumbnailComponent = nil
-	end
-
-	v24.thumbnailComponent = thumbnailComponent
-	v24.title = title
-
-	v24.numLinesForMetadata = numLinesForMetadata
-	v24.isHovered = isHovered
-	v24.footerMetadata = footerMetadata
-
-	v24.imageAspectRatio = imageAspectRatio
-	v24.isContained = isContained
-
 	if showDescription then
 		extraFooterContent = nil
 	end
 
-	v24.extraFooterContent = extraFooterContent
+	v14.extraFooterContent = extraFooterContent
 
 	if showDescription then
 		extraFooterSpace = nil
 	end
 
-	v24.extraFooterSpace = extraFooterSpace
+	v14.extraFooterSpace = extraFooterSpace
 
-	v24.reducedMotion = UserGameSettings.ReducedMotion
-	v24.thumbnailOverlay = thumbnailOverlay
-	local v25 = {
-		GameTileView = createElement3(GameTileView, v24),
-		VideoPlaybackDetector = 0
-	}
-
-	if not FFlagLuaAppEmphasisGameTileVideo then
-		videoPlaybackDetector = nil
-	end
-
-	v25.VideoPlaybackDetector = videoPlaybackDetector
-	return createElement("Frame", v22, {
-		EmphasisTileContainer = createElement2("Frame", v23, v25)
+	v14.reducedMotion = UserGameSettings.ReducedMotion
+	v14.thumbnailOverlay = thumbnailOverlay
+	return createElement("Frame", v12, {
+		EmphasisTileContainer = createElement2("Frame", v13, {
+			GameTileView = createElement3(GameTileView, v14)
+		})
 	})
 end

@@ -5,8 +5,6 @@ require("@game/CorePackages/Workspace/Packages/_Index/Moments/MomentsTypes")
 local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SignalsReact")
 
 local MomentContext = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/MomentContext")
-
-local fFlagMomentsEngagementMetricsFeature = MomentsCommon.Flags.FFlagMomentsEngagementMetricsFeature
 local fFlagMomentsServeEDPVideos = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsServeEDPVideos
 local fFlagMomentsRenderAvatarPostsInFeed = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsRenderAvatarPostsInFeed
 local CreatorAttribution = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/TopContent/VideoInfo/CreatorAttribution")
@@ -31,11 +29,7 @@ local function VideoInfo(p2)
 		v7 = not (p2.moment == nil) and p2.moment.entityType == "edpVideo"
 	end
 
-	local v8
-
-	if fFlagMomentsEngagementMetricsFeature then
-		v8 = useSignalState(getMomentsCapabilities(false).getIsEngagementMetricsEnabled)
-	end
+	local v8 = useSignalState(getMomentsCapabilities(false).getIsEngagementMetricsEnabled)
 
 	local children = {}
 
@@ -49,9 +43,7 @@ local function VideoInfo(p2)
 
 		children.Description = React.createElement(Description, { LayoutOrder = 2 })
 
-		local v11 = if v6 and (not fFlagMomentsEngagementMetricsFeature or v8) then React.createElement(Reactions, {
-			LayoutOrder = 3
-		}) else nil
+		local v11 = if v6 and v8 then React.createElement(Reactions, { LayoutOrder = 3 }) else nil
 		children.Reactions = v11
 
 		children.StatusChip = React.createElement(StatusChip, { LayoutOrder = 4 })

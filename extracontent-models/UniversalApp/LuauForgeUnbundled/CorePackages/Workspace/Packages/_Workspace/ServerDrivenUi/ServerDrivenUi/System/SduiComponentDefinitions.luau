@@ -49,14 +49,22 @@ local fFlagSduiIndividualFeedItemSpacing = require("@game/CorePackages/Workspace
 
 local fFlagLuaAppSduiSearchAutocompleteSuggestionComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiSearchAutocompleteSuggestionComponent
 local FFlagLuaAppHeroUnitSecondaryLabelText = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/FFlagLuaAppHeroUnitSecondaryLabelText")
+local fFlagLuaAppSduiFullBleedHero = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiFullBleedHero
+
+local fFlagLuaAppSduiPersonalizedRecommendationsEntryPoint = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint
 
 local v5 = {}
+
+local v6 = fFlagLuaAppSduiPersonalizedRecommendationsEntryPoint and {
+		onActivated = parseCallbackProp_
+	}
+	or nil
 
 local class = {}
 class.__index = class
 
 function class.new()
-	local v6 = {
+	local v7 = {
 		anchorPoint = parseVector2Prop_,
 		automaticSize = getEngineEnumParser(Enum.AutomaticSize),
 		backgroundColor3 = parseColor3Prop_,
@@ -74,9 +82,9 @@ function class.new()
 		textWrapped = parseBooleanProp_,
 		textXAlignment = getEngineEnumParser(Enum.TextXAlignment),
 		textYAlignment = getEngineEnumParser(Enum.TextYAlignment)
-	}, v6)
+	}, v7)
 
-	local v7 = {
+	local v8 = {
 		columnGap = parseNumberProp_,
 		sideMargin = parseNumberProp_,
 		numColumns = parseNumberProp_,
@@ -85,7 +93,7 @@ function class.new()
 		verticalGap = parseNumberProp_
 	}
 
-	local v9 = {
+	local v10 = {
 		[sduiComponentType.AttributionRow] = {
 			component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiSharedContent").SduiAttributionRow,
 			propParsers = {
@@ -143,7 +151,7 @@ function class.new()
 	}
 
 	local collectionCarousel = sduiComponentType.CollectionCarousel
-	v9[collectionCarousel] = {
+	v10[collectionCarousel] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/Collections/SduiCollectionCarousel"),
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -153,7 +161,7 @@ function class.new()
 			itemHeightFromWidth = parseUDimProp_,
 			headerComponent = parseUiComponentProp_,
 			itemHeightMode = getLuaTableEnumParser(ItemHeightMode, "string"),
-			layoutOverrides = v7,
+			layoutOverrides = v8,
 			numColumnsOverride = parseNumberProp_,
 			scrollingEnabledOverride = parseBooleanProp_,
 			maxItemsToShow = parseNumberProp_,
@@ -173,23 +181,23 @@ function class.new()
 		}
 	}
 
-	v9[sduiComponentType.VariableItemWidthCarousel] = {
+	v10[sduiComponentType.VariableItemWidthCarousel] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/Collections/SduiVariableItemWidthCarousel")
 	}
 
-	v9[sduiComponentType.CollectionCarouselPlaceholder] = {
+	v10[sduiComponentType.CollectionCarouselPlaceholder] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/Collections/SduiCollectionCarouselPlaceholder")
 	}
 
-	v9[sduiComponentType.PlaceholderTile] = fFlagSduiCollectionCarouselPlaceholderItem
+	v10[sduiComponentType.PlaceholderTile] = fFlagSduiCollectionCarouselPlaceholderItem
 		and { component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiSharedContent").SduiPlaceholderTile }
 		or nil
 
-	v9[sduiComponentType.OptionSelectorCollection] = fFlagSduiOptionSelectorCollection
+	v10[sduiComponentType.OptionSelectorCollection] = fFlagSduiOptionSelectorCollection
 		and { component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/Collections/SduiOptionSelectorCollection") }
 		or nil
 
-	v9[sduiComponentType.CollectionGrid] = {
+	v10[sduiComponentType.CollectionGrid] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/Collections/SduiCollectionGrid"),
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -203,7 +211,7 @@ function class.new()
 			headerComponent = parseUiComponentProp_,
 			itemHeightFromWidth = parseUDimProp_,
 			itemTemplateKey = parseStringProp_,
-			layoutOverrides = v7,
+			layoutOverrides = v8,
 			maxNumRows = parseNumberProp_,
 			shouldUseFrameBoundsForImpressions = parseBooleanProp_,
 			disableSelectionOrder = parseBooleanProp_,
@@ -216,11 +224,11 @@ function class.new()
 		propInterface = { itemHeightFromWidth = t.UDim }
 	}
 
-	v9[sduiComponentType.RevealRowsButtonWithDivider] = fFlagSduiCollectionGridRevealRows
+	v10[sduiComponentType.RevealRowsButtonWithDivider] = fFlagSduiCollectionGridRevealRows
 		and { component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/Collections/SduiRevealRowsButtonWithDivider") }
 		or nil
 
-	v9[sduiComponentType.Dialog] = {
+	v10[sduiComponentType.Dialog] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiDialog"),
 		propParsers = {
 			size = getLuaTableEnumParser(Foundation.Enums.DialogSize, "string"),
@@ -247,7 +255,7 @@ function class.new()
 		}
 	}
 
-	v9[sduiComponentType.Divider] = {
+	v10[sduiComponentType.Divider] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiDivider"),
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -257,15 +265,19 @@ function class.new()
 		}
 	}
 
-	v9[sduiComponentType.FocusNavActions] = {
+	v10[sduiComponentType.FocusNavActions] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/FocusNavigation/SduiFocusNavActions"),
 		propParsers = { focusNavActions = parseFocusNavActionsProp_ },
 		propInterface = { focusNavActions = t.table }
 	}
 
-	v9[sduiComponentType.Fragment] = { component = React.Fragment }
+	v10[sduiComponentType.Fragment] = { component = React.Fragment }
 
-	v9[sduiComponentType.GameTileActiveFriendsFooter] = {
+	v10[sduiComponentType.FullBleedHero] = fFlagLuaAppSduiFullBleedHero
+		and { component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiFullBleedHero") }
+		or nil
+
+	v10[sduiComponentType.GameTileActiveFriendsFooter] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiGameTileActiveFriendsFooter"),
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -285,7 +297,7 @@ function class.new()
 		}
 	}
 
-	v9[sduiComponentType.HeroUnit] = {
+	v10[sduiComponentType.HeroUnit] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiHeroUnit"),
 		propParsers = {
 			backgroundComponent = parseUiComponentProp_,
@@ -301,7 +313,7 @@ function class.new()
 		}
 	}
 
-	v9[sduiComponentType.HoldToPlay] = {
+	v10[sduiComponentType.HoldToPlay] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/FocusNavigation/SduiHoldToPlay"),
 		propParsers = { universeId = parseStringProp_, placeId = parseStringProp_ },
 		propInterface = {
@@ -309,7 +321,7 @@ function class.new()
 		}
 	}
 
-	v9[sduiComponentType.Image] = {
+	v10[sduiComponentType.Image] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiSharedContent").SduiImage,
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -335,7 +347,7 @@ function class.new()
 		}
 	}
 
-	v9[sduiComponentType.SingleItemCollection] = {
+	v10[sduiComponentType.SingleItemCollection] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiSingleItemCollection"),
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -348,7 +360,7 @@ function class.new()
 		}
 	}
 
-	v9[sduiComponentType.PlayButton] = {
+	v10[sduiComponentType.PlayButton] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiSharedContent").SduiPlayButton,
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -363,7 +375,8 @@ function class.new()
 		}
 	}
 
-	v9[sduiComponentType.SectionHeader] = {
+	local sectionHeader = sduiComponentType.SectionHeader
+	v10[sectionHeader] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiSectionHeader"),
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -373,6 +386,7 @@ function class.new()
 			size = parseUDim2Prop_,
 			zIndex = parseNumberProp_,
 			iconComponent = parseUiComponentProp_,
+			rightComponent = if fFlagLuaAppSduiPersonalizedRecommendationsEntryPoint then parseUiComponentProp_ else nil,
 			infoText = parseStringProp_,
 			onTitleActivated = parseCallbackProp_,
 			onSubtitleActivated = parseCallbackProp_,
@@ -396,7 +410,7 @@ function class.new()
 		}
 	}
 
-	v9[sduiComponentType.SearchAutocompleteSuggestion] = fFlagLuaAppSduiSearchAutocompleteSuggestionComponent
+	v10[sduiComponentType.SearchAutocompleteSuggestion] = fFlagLuaAppSduiSearchAutocompleteSuggestionComponent
 		and {
 			component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiSearchAutocompleteSuggestion"),
 			propInterface = {
@@ -406,7 +420,7 @@ function class.new()
 		}
 		or nil
 
-	v9[sduiComponentType.SeeAllTile] = {
+	v10[sduiComponentType.SeeAllTile] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/GameCollections").SeeAllTile,
 		propParsers = {
 			layoutOrder = parseNumberProp_,
@@ -417,7 +431,7 @@ function class.new()
 		}
 	}
 
-	v9[sduiComponentType.SlotOverlay] = {
+	v10[sduiComponentType.SlotOverlay] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiSlotOverlay"),
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -439,7 +453,7 @@ function class.new()
 		}
 	}
 
-	v9[sduiComponentType.Text] = {
+	v10[sduiComponentType.Text] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiSharedContent").SduiText,
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -475,7 +489,7 @@ function class.new()
 		}
 	}
 
-	v9[sduiComponentType.TextIconRow] = {
+	v10[sduiComponentType.TextIconRow] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiTextIconRow"),
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -495,14 +509,14 @@ function class.new()
 			iconWidth = parseNumberProp_,
 			iconColor = parseColor3Prop_,
 			textOverrides = union,
-			iconOverrides = v6,
+			iconOverrides = v7,
 			textFlexMode = getEngineEnumParser(Enum.UIFlexMode),
 			backgroundStyle = parseColorTokenProp_,
 			cornerRadius = parseUDimProp_
 		}
 	}
 
-	v9[sduiComponentType.TextPill] = {
+	v10[sduiComponentType.TextPill] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiTextPill"),
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -515,7 +529,7 @@ function class.new()
 	}
 
 	local tile = sduiComponentType.Tile
-	v9[tile] = {
+	v10[tile] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiTile"),
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -556,7 +570,7 @@ function class.new()
 		}
 	}
 
-	v9[sduiComponentType.TileFooter] = {
+	v10[sduiComponentType.TileFooter] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiTileFooter"),
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -584,7 +598,7 @@ function class.new()
 		}
 	}
 
-	v9[sduiComponentType.View] = {
+	v10[sduiComponentType.View] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiSharedContent").SduiView,
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -614,22 +628,22 @@ function class.new()
 			zIndex = parseNumberProp_
 		}
 	}
-	local v8 = { _registeredComponents = v9 }
+	local v9 = { _registeredComponents = v10 }
 
-	v8._registeredComponents[sduiComponentType.CountdownTextIconRow] = {
+	v9._registeredComponents[sduiComponentType.CountdownTextIconRow] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiCountdownTextIconRow"),
-		propParsers = Cryo.Dictionary.join(v8._registeredComponents[sduiComponentType.TextIconRow], {
+		propParsers = Cryo.Dictionary.join(v9._registeredComponents[sduiComponentType.TextIconRow], {
 			endTimestamp = parseNumberProp_,
 			formatStringHoursMinutes = parseStringProp_,
 			defaultString = parseStringProp_
 		})
 	}
 
-	local registeredComponents = v8._registeredComponents
+	local registeredComponents = v9._registeredComponents
 	local gameTile = sduiComponentType.GameTile
 	registeredComponents[gameTile] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiGameTile"),
-		propParsers = Cryo.Dictionary.join(v8._registeredComponents[sduiComponentType.Tile].propParsers, {
+		propParsers = Cryo.Dictionary.join(v9._registeredComponents[sduiComponentType.Tile].propParsers, {
 			universeId = parseStringProp_,
 			placeId = parseStringProp_,
 			collectionId = if fFlagLuaAppSduiGameTileFeedback then parseStringProp_ else nil,
@@ -647,13 +661,13 @@ function class.new()
 	}
 
 	if fFlagLuaAppSduiGameTileFeedback then
-		v8._registeredComponents[sduiComponentType.GameTileHiddenState] = {
+		v9._registeredComponents[sduiComponentType.GameTileHiddenState] = {
 			component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiGameTileHiddenState")
 		}
 	end
 
 	if fFlagSduiEnableHeroUnitBottomRow then
-		local registeredComponents2 = v8._registeredComponents
+		local registeredComponents2 = v9._registeredComponents
 		local heroUnitBottomRow = sduiComponentType.HeroUnitBottomRow
 		registeredComponents2[heroUnitBottomRow] = {
 			component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiHeroUnitBottomRow"),
@@ -669,7 +683,7 @@ function class.new()
 		}
 	end
 
-	v8._registeredComponents[sduiComponentType.Chip] = {
+	v9._registeredComponents[sduiComponentType.Chip] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiSharedContent").SduiChip,
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -694,7 +708,7 @@ function class.new()
 		} or nil
 	}
 
-	v8._registeredComponents[sduiComponentType.DualActionChip] = {
+	v9._registeredComponents[sduiComponentType.DualActionChip] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiSharedContent").SduiDualActionChip,
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -710,7 +724,7 @@ function class.new()
 		}
 	}
 
-	v8._registeredComponents[sduiComponentType.AssociatedItemsRow] = {
+	v9._registeredComponents[sduiComponentType.AssociatedItemsRow] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiAssociatedItemsRow"),
 		propParsers = {
 			layoutOrder = parseIntegerProp_,
@@ -719,7 +733,7 @@ function class.new()
 		}
 	}
 
-	v8._registeredComponents[sduiComponentType.ExperienceAssociatedItemsRow] = {
+	v9._registeredComponents[sduiComponentType.ExperienceAssociatedItemsRow] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/ExperienceDetails/ExperienceAssociatedItemsRow"),
 		propParsers = {
 			layoutOrder = parseIntegerProp_,
@@ -729,44 +743,44 @@ function class.new()
 		propInterface = { universeId = t.string }
 	}
 
-	v8._registeredComponents[sduiComponentType.ExperienceDetailsVoteChip] = {
+	v9._registeredComponents[sduiComponentType.ExperienceDetailsVoteChip] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/ExperienceDetails/ExperienceDetailsVoteChip"),
 		propParsers = { layoutOrder = parseIntegerProp_, universeId = parseStringProp_ },
 		propInterface = { universeId = t.string }
 	}
 
-	v8._registeredComponents[sduiComponentType.ExperienceDetailsFavoriteChip] = {
+	v9._registeredComponents[sduiComponentType.ExperienceDetailsFavoriteChip] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/ExperienceDetails/ExperienceDetailsFavoriteChip"),
 		propParsers = { layoutOrder = parseIntegerProp_, universeId = parseStringProp_ },
 		propInterface = { universeId = t.string }
 	}
 
-	v8._registeredComponents[sduiComponentType.ExperienceDetailsNotifyChip] = {
+	v9._registeredComponents[sduiComponentType.ExperienceDetailsNotifyChip] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/ExperienceDetails/ExperienceDetailsNotifyChip"),
 		propParsers = { layoutOrder = parseIntegerProp_, universeId = parseStringProp_ },
 		propInterface = { universeId = t.string }
 	}
 
-	v8._registeredComponents[sduiComponentType.ExperienceDetailsActiveChip] = {
+	v9._registeredComponents[sduiComponentType.ExperienceDetailsActiveChip] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/ExperienceDetails/ExperienceDetailsActiveChip"),
 		propParsers = { layoutOrder = parseIntegerProp_, universeId = parseStringProp_ },
 		propInterface = { universeId = t.string }
 	}
 
-	v8._registeredComponents[sduiComponentType.ExperienceDetailsShareChip] = {
+	v9._registeredComponents[sduiComponentType.ExperienceDetailsShareChip] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/ExperienceDetails/ExperienceDetailsShareChip"),
 		propParsers = { layoutOrder = parseIntegerProp_, universeId = parseStringProp_ },
 		propInterface = { universeId = t.string }
 	}
 
-	v8._registeredComponents[sduiComponentType.ExperienceDetailsReportChip] = {
+	v9._registeredComponents[sduiComponentType.ExperienceDetailsReportChip] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/ExperienceDetails/ExperienceDetailsReportChip"),
 		propParsers = { layoutOrder = parseIntegerProp_, universeId = parseStringProp_ },
 		propInterface = { universeId = t.string }
 	}
 
 	if fFlagSduiExperienceDetailsSocialProof then
-		v8._registeredComponents[sduiComponentType.ExperienceDetailsConnectionsPlayedChip] = {
+		v9._registeredComponents[sduiComponentType.ExperienceDetailsConnectionsPlayedChip] = {
 			component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/ExperienceDetails/ExperienceDetailsConnectionsPlayedChip"),
 			propParsers = {
 				layoutOrder = parseIntegerProp_,
@@ -775,7 +789,7 @@ function class.new()
 			propInterface = { universeId = t.string }
 		}
 
-		v8._registeredComponents[sduiComponentType.ExperienceDetailsConnectionsPlayedTextRow] = {
+		v9._registeredComponents[sduiComponentType.ExperienceDetailsConnectionsPlayedTextRow] = {
 			component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/ExperienceDetails/ExperienceDetailsConnectionsPlayedTextRow"),
 			propParsers = {
 				layoutOrder = parseIntegerProp_,
@@ -789,7 +803,7 @@ function class.new()
 		}
 	end
 
-	local registeredComponents2 = v8._registeredComponents
+	local registeredComponents2 = v9._registeredComponents
 	local verticalFeed = sduiComponentType.VerticalFeed
 	registeredComponents2[verticalFeed] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiSharedContent").SduiVerticalFeed,
@@ -812,15 +826,15 @@ function class.new()
 		}
 	}
 
-	v8._registeredComponents[sduiComponentType.BadgeTile] = {
+	v9._registeredComponents[sduiComponentType.BadgeTile] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiBadgeTile"),
-		propParsers = Cryo.Dictionary.join(v8._registeredComponents[sduiComponentType.Tile].propParsers, {
+		propParsers = Cryo.Dictionary.join(v9._registeredComponents[sduiComponentType.Tile].propParsers, {
 			imageCornerRadius = parseNumberProp_,
 			imagePadding = parseNumberProp_
 		})
 	}
 
-	v8._registeredComponents[sduiComponentType.Badge] = {
+	v9._registeredComponents[sduiComponentType.Badge] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiSharedContent").SduiBadge,
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
@@ -834,11 +848,11 @@ function class.new()
 		}
 	}
 
-	v8._registeredComponents[sduiComponentType.SongTile] = {
+	v9._registeredComponents[sduiComponentType.SongTile] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiSongTile")
 	}
 
-	v8._registeredComponents[sduiComponentType.InfoTable] = {
+	v9._registeredComponents[sduiComponentType.InfoTable] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiSharedContent").SduiInfoTable,
 		propParsers = {
 			layoutOrder = parseIntegerProp_,
@@ -850,7 +864,7 @@ function class.new()
 		propInterface = { items = t.array(t.table) }
 	}
 
-	v8._registeredComponents[sduiComponentType.InfoTableCell] = {
+	v9._registeredComponents[sduiComponentType.InfoTableCell] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/AppBlox").InfoTableCell,
 		propParsers = {
 			labelComponent = parseUiComponentProp_,
@@ -866,7 +880,7 @@ function class.new()
 		}
 	}
 
-	v8._registeredComponents[sduiComponentType.ExpandableText] = {
+	v9._registeredComponents[sduiComponentType.ExpandableText] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiSharedContent").SduiExpandableText,
 		propParsers = {
 			layoutOrder = parseIntegerProp_,
@@ -883,27 +897,38 @@ function class.new()
 		propInterface = { text = t.string }
 	}
 
-	v8._registeredComponents[sduiComponentType.OverflowMenu] = {
+	local registeredComponents3 = v9._registeredComponents
+	local overflowMenu = sduiComponentType.OverflowMenu
+	local v29 = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiSharedContent").SduiOverflowMenu,
-		propParsers = {
-			anchorPoint = parseVector2Prop_,
-			layoutOrder = parseIntegerProp_,
-			position = parseUDim2Prop_,
-			zIndex = parseNumberProp_,
-			buttonVariant = getLuaTableEnumParser(Foundation.Enums.ButtonVariant, "string"),
-			buttonSize = getLuaTableEnumParser(Foundation.Enums.InputSize, "string"),
-			buttonIcon = getLuaTableEnumParser(Foundation.Enums.IconName, "string"),
-			buttonIconBackgroundStyle = parseColorTokenProp_,
-			menuItemSize = getLuaTableEnumParser(Foundation.Enums.InputSize, "string"),
-			popoverAlign = getLuaTableEnumParser(Foundation.Enums.PopoverAlign, "string"),
-			popoverSide = getLuaTableEnumParser(Foundation.Enums.PopoverSide, "string"),
-			menuWidth = parseUDimProp_
-		},
-		propInterface = { items = t.table }
+		propParsers = 0,
+		propInterface = 0
+	}
+	local v30 = {
+		anchorPoint = parseVector2Prop_,
+		layoutOrder = parseIntegerProp_,
+		position = parseUDim2Prop_,
+		zIndex = parseNumberProp_,
+		buttonVariant = getLuaTableEnumParser(Foundation.Enums.ButtonVariant, "string"),
+		buttonSize = getLuaTableEnumParser(Foundation.Enums.InputSize, "string"),
+		buttonIcon = getLuaTableEnumParser(Foundation.Enums.IconName, "string"),
+		buttonIconBackgroundStyle = parseColorTokenProp_,
+		menuItemSize = getLuaTableEnumParser(Foundation.Enums.InputSize, "string"),
+		popoverAlign = getLuaTableEnumParser(Foundation.Enums.PopoverAlign, "string"),
+		popoverSide = getLuaTableEnumParser(Foundation.Enums.PopoverSide, "string"),
+		menuWidth = parseUDimProp_,
+		items = 0
 	}
 
+	local v31 = if fFlagLuaAppSduiPersonalizedRecommendationsEntryPoint then getArrayMetatableParser(v6) else nil
+	v30.items = v31
+	v29.propParsers = v30
+
+	v29.propInterface = { items = t.table }
+	registeredComponents3[overflowMenu] = v29
+
 	if fFlagLuaAppDismissUnlockUpsell then
-		v8._registeredComponents[sduiComponentType.AgeCheckUpsellRow] = {
+		v9._registeredComponents[sduiComponentType.AgeCheckUpsellRow] = {
 			component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiAgeCheckUpsellRow"),
 			propParsers = {
 				leading = parseUiComponentProp_,
@@ -922,8 +947,8 @@ function class.new()
 		}
 	end
 
-	setmetatable(v8, class)
-	return v8
+	setmetatable(v9, class)
+	return v9
 end
 
 function class:getComponentDefinition(p3)
@@ -950,14 +975,14 @@ function class:getPropInterface(p2)
 	return componentDefinition and componentDefinition.propInterface or nil
 end
 
-local v6 = {
+local v7 = {
 	[parseUiComponentProp_] = true,
 	[parseCallbackProp_] = true,
 	[parseFocusNavActionsProp_] = true
 }
 
 function class:doesParserRequireRenderContext(p3): boolean
-	if p3 and v6[p3] then
+	if p3 and v7[p3] then
 		return true
 	end
 

@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/AuthCommon").Components.DisclaimerLinks
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/AppBlox/AppBlox"))

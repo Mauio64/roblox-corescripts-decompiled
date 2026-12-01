@@ -1,1 +1,4 @@
-return (require("@luauforge/bundled/dwZ"))
+return {
+	ReportScreen = require("@luauforge/bundled/hUP"),
+	abuseReportingTokenMapper = require("@luauforge/bundled/hVw")
+}

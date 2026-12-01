@@ -13,7 +13,6 @@ local isNotificationEligible = require("@game/CorePackages/Workspace/Packages/_W
 local FeatureKey = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceOffers/InExperienceOffers/Enums/FeatureKey")
 local NotificationLocation = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceOffers/InExperienceOffers/Enums/NotificationLocation")
 local fFlagHideOfferNotificationsWhenShopEmpty = SharedFlags.FFlagHideOfferNotificationsWhenShopEmpty
-local FFlagOffersRespectExpiration = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceOffers/InExperienceOffers/Flags/FFlagOffersRespectExpiration")
 local FFlagOffersMergeStoreResults = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceOffers/InExperienceOffers/Flags/FFlagOffersMergeStoreResults")
 local FFlagUseMockUserOffers = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceOffers/InExperienceOffers/Flags/FFlagUseMockUserOffers")
 local FIntOfferExpirationRefetchBufferSeconds = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceOffers/InExperienceOffers/Flags/FIntOfferExpirationRefetchBufferSeconds")
@@ -251,20 +250,14 @@ local function createOffersStore()
 		end
 
 		v5(v13)
-
-		if FFlagOffersRespectExpiration then
-			scheduleExpirationRefetch(v13)
-		end
+		scheduleExpirationRefetch(v13)
 	end
 
 	local function commitMergedOffers(p2, p3)
 		local v13 = bucketResponse(p3)
 		local v14 = mergeRequestedKeys(sessionScopedSignal(false), v13, p2)
 		v5(v14)
-
-		if FFlagOffersRespectExpiration then
-			scheduleExpirationRefetch(v14)
-		end
+		scheduleExpirationRefetch(v14)
 	end
 
 	local function expireShopOffers()
@@ -301,32 +294,10 @@ local function createOffersStore()
 		local v13 = bucketResponse(p4)
 		local v14 = mergeRequestedKeys(sessionScopedSignal(false), v13, p3)
 		v5(v14)
-
-		if FFlagOffersRespectExpiration then
-			scheduleExpirationRefetch(v14)
-		end
+		scheduleExpirationRefetch(v14)
 	end
 
 	local function fetchOffers(p2)
-		if not FFlagOffersRespectExpiration then
-			v11(p2):andThen(function(p3)
-				if FFlagOffersMergeStoreResults then
-					local v14 = bucketResponse(p3)
-					local v15 = mergeRequestedKeys(sessionScopedSignal(false), v14, p2)
-					v5(v15)
-
-					if FFlagOffersRespectExpiration then
-						scheduleExpirationRefetch(v15)
-					end
-				else
-					commitOffers(p3)
-				end
-			end):catch(function(p3)
-				OffersDebugLogger.log("fetchOffers failed: " .. tostring(p3))
-			end)
-			return
-		end
-
 		v12 = p2
 
 		if thread ~= nil then
@@ -345,11 +316,12 @@ local function createOffersStore()
 				local v15 = bucketResponse(p3)
 				local v16 = mergeRequestedKeys(sessionScopedSignal(false), v15, p2)
 				v5(v16)
-
-				if FFlagOffersRespectExpiration then
-					scheduleExpirationRefetch(v16)
+				scheduleExpirationRefetch(v16)
+			else
+				if v13 ~= count2 then
+					return
 				end
-			elseif v13 == count2 then
+
 				commitOffers(p3)
 			end
 		end):catch(function(p3)
@@ -389,11 +361,12 @@ local function createOffersStore()
 					local v16 = bucketResponse(p4)
 					local v17 = mergeRequestedKeys(sessionScopedSignal(false), v16, p2)
 					v5(v17)
-
-					if FFlagOffersRespectExpiration then
-						scheduleExpirationRefetch(v17)
+					scheduleExpirationRefetch(v17)
+				else
+					if v14 ~= count2 then
+						return
 					end
-				elseif v14 == count2 then
+
 					commitOffers(p4)
 				end
 			end):catch(function(p4)
@@ -486,11 +459,12 @@ local function createOffersStore()
 						local v18 = bucketResponse(p2)
 						local v19 = mergeRequestedKeys(sessionScopedSignal(false), v18, v13)
 						v5(v19)
-
-						if FFlagOffersRespectExpiration then
-							scheduleExpirationRefetch(v19)
+						scheduleExpirationRefetch(v19)
+					else
+						if v16 ~= count2 then
+							return
 						end
-					elseif v16 == count2 then
+
 						commitOffers(p2)
 					end
 				end):catch(function(p2)

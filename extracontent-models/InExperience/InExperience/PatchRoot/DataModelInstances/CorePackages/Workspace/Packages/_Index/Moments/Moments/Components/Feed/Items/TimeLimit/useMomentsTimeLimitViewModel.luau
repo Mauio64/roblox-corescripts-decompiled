@@ -2,10 +2,12 @@ local Moments = script:FindFirstAncestor("Moments")
 local parent = Moments.Parent
 
 local Localization = require(parent.Localization)
+local React = require(parent.React)
 local RealtimeDelivery = require(parent.RealtimeDelivery)
 local SignalsReact = require(parent.SignalsReact)
 
 local GetMomentsUsageStore = require(Moments.Stores.GetMomentsUsageStore)
+local logMomentsTimeLimitShown = require(Moments.Analytics.logMomentsTimeLimitShown)
 require(script.Parent.MomentsTimeLimitView)
 
 local useLocalization = Localization.Hooks.useLocalization
@@ -32,15 +34,14 @@ end
 
 local function useMomentsTimeLimitViewModel()
 	local momentsUsageStore = GetMomentsUsageStore(false)
-	local v3
+	local v3 = SignalsReact.useSignalState(momentsUsageStore.getLimitSeconds)
+	local v4 = v3 == 0
+	local v5 = if v4 then v2 else v
+	local v6 = useLocalization(v5)
 
-	if SignalsReact.useSignalState(momentsUsageStore.getLimitSeconds) == 0 then
-		v3 = v2
-	else
-		v3 = v
-	end
-
-	local v4 = useLocalization(v3)
+	React.useEffect(function()
+		logMomentsTimeLimitShown(v3)
+	end, { v4 })
 
 	RealtimeDelivery.useRealtimeNamespace("UserSettingsChanged", function(p)
 		if isLimitChange(p) then -- inferred equivalent call
@@ -54,7 +55,7 @@ local function useMomentsTimeLimitViewModel()
 		end
 	end, { momentsUsageStore })
 
-	return { title = v4.title, description = v4.description }
+	return { title = v6.title, description = v6.description }
 end
 
 return useMomentsTimeLimitViewModel

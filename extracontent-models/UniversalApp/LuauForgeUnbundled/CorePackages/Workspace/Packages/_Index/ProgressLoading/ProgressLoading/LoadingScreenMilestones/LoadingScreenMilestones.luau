@@ -1,3 +1,15 @@
+local fFlagTTIEventStreamPlaySessionContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ProgressLoading/SharedFlags").FFlagTTIEventStreamPlaySessionContext
+local RbxAnalyticsService
+
+if
+	fFlagTTIEventStreamPlaySessionContext
+	and game:GetEngineFeature("RbxAnalyticsServiceExposePlaySessionId")
+then
+	RbxAnalyticsService = game:GetService("RbxAnalyticsService")
+else
+	RbxAnalyticsService = nil
+end
+
 local Constants = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/LoadingScreenMilestones/Constants")
 require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/LoadingScreenMilestones/Types")
 local LoadingMilestoneTelemetry = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/LoadingScreenMilestones/LoadingMilestoneTelemetry")
@@ -12,6 +24,30 @@ local v5 = nil
 
 local function getTreatmentSubcategory(data)
 	return (data.host == Constants.Host.DeferredJoin and "DeferredJoin_" or "") .. (data.reducedMotion and "ReducedMotion_" or "") .. (data.holdEnabled and "HoldOn" or "HoldOff")
+end
+
+local function readPlaySessionContext(data)
+	if data.host == Constants.Host.DeferredJoin then
+		local destinationUniverseId = data.destinationUniverseId
+
+		if not (destinationUniverseId and destinationUniverseId > 0) then
+			destinationUniverseId = nil
+		end
+
+		return { universeId = destinationUniverseId }
+	else
+		local playSessionId = nil
+
+		if RbxAnalyticsService then
+			tryMilestoneOperation(function()
+				playSessionId = RbxAnalyticsService:GetPlaySessionId()
+			end)
+		end
+
+		local v7 = if playSessionId ~= "" then playSessionId else nil
+		local v8 = if game.GameId > 0 then game.GameId else nil
+		return { playSessionId = v7, universeId = v8 }
+	end
 end
 
 return {
@@ -165,19 +201,21 @@ return {
 				local v12 = v6
 
 				if v12 then
+					local v13 = if fFlagTTIEventStreamPlaySessionContext then readPlaySessionContext(data) else nil
+
 					local completeMilestoneTracker = LoadingMilestoneTracker.completeMilestoneTracker
 
-					local v13 = not (v8 == nil) and set[milestone.DismissStarted] == true
-					local v14 = v8
-					local v15 = v9 == "HoldOn" and v8 == Constants.DismissSource.NormalReady
-					local v16, v17, v18 = completeMilestoneTracker(v12, v13, v14, v15)
+					local v14 = not (v8 == nil) and set[milestone.DismissStarted] == true
+					local v15 = v8
+					local v16 = v9 == "HoldOn" and v8 == Constants.DismissSource.NormalReady
+					local v17, v18, v19 = completeMilestoneTracker(v12, v14, v15, v16, v13)
 
-					if v16 and v17 ~= nil and v8 then
-						v16 = LoadingMilestoneTelemetry.reportAddedWait(v10, v17, v8)
+					if v17 and v18 ~= nil and v8 then
+						v17 = LoadingMilestoneTelemetry.reportAddedWait(v10, v18, v8)
 					end
 
-					if v16 and set[milestone.ScreenVisible] and set[milestone.DismissStarted] then
-						v16 = LoadingMilestoneTelemetry.reportContentVisibility(
+					if v17 and set[milestone.ScreenVisible] and set[milestone.DismissStarted] then
+						v17 = LoadingMilestoneTelemetry.reportContentVisibility(
 							v10,
 							set[milestone.ContentVisible .. "/" .. Constants.ContentId.Title] == true,
 							set[milestone.ContentVisible .. "/" .. Constants.ContentId.Creator] == true,
@@ -185,16 +223,16 @@ return {
 						)
 					end
 
-					if v16 and v18 ~= nil then
-						v16 = LoadingMilestoneTelemetry.reportHoldGateHit(v10, v18)
+					if v17 and v19 ~= nil then
+						v17 = LoadingMilestoneTelemetry.reportHoldGateHit(v10, v19)
 					end
 
-					if not v16 then
-						local v19 = v6
+					if not v17 then
+						local v20 = v6
 						v6 = nil
 
-						if v19 then
-							LoadingMilestoneTracker.discardMilestoneTracker(v19)
+						if v20 then
+							LoadingMilestoneTracker.discardMilestoneTracker(v20)
 						end
 
 						v11 = outcome.InstrumentationError

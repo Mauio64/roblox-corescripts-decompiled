@@ -34,5 +34,7 @@ return (createEnum("PurchaseError", {
 	"EconomicRestriction",
 	"PendingProductsLimitExceeded",
 	"UnsupportedInStudio",
-	"VIPServerUnavailable"
+	"VIPServerUnavailable",
+	"VIPServerTooManyFreeServersOnGame",
+	"VIPServerTooManyTotalActiveFreeServers"
 }))

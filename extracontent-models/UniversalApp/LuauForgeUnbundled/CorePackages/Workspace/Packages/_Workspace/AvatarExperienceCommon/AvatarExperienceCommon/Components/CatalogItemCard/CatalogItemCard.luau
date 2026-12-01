@@ -39,6 +39,7 @@ local fFlagAXFixBadgeStatusConfigOptions = AvatarExperienceFlags.FFlagAXFixBadge
 local fFlagAXRemoveDynamicHeadBadge = AvatarExperienceFlags.FFlagAXRemoveDynamicHeadBadge
 local fFlagAXMarketplaceItemCardIndicatorStack = AvatarExperienceFlags.FFlagAXMarketplaceItemCardIndicatorStack
 local fFlagAXMarketplaceLicensingItemCards = AvatarExperienceFlags.FFlagAXMarketplaceLicensingItemCards
+local fFlagAXEnableInventorySearch = AvatarExperienceFlags.FFlagAXEnableInventorySearch
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceModel")
 
@@ -433,6 +434,7 @@ return (React.forwardRef(function(props, p2)
 			creatorHasVerifiedBadge = 0,
 			priceLineContent = 0,
 			titleTextSize = 0,
+			titleMaxLines = 0,
 			LayoutOrder = 2
 		}
 		local v23 = if props.creator then props.creator.name else nil
@@ -441,6 +443,8 @@ return (React.forwardRef(function(props, p2)
 		v22.creatorHasVerifiedBadge = v24
 		v22.priceLineContent = props.priceLineContent
 		v22.titleTextSize = props.titleTextSize
+		local v25 = if fFlagAXEnableInventorySearch then props.titleMaxLines else nil
+		v22.titleMaxLines = v25
 		v20 = createElement3(itemCardFooter, v22)
 	end
 

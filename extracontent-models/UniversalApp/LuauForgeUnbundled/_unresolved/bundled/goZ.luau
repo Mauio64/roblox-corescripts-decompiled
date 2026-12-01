@@ -1,14 +1,20 @@
-local url = require("@luauforge/bundled/goa").Url
-require("@luauforge/bundled/goa")
+local HttpService = game:GetService("HttpService")
+local module = require("@luauforge/bundled/goR")
 
-function LUAUFORGE_MODULE_GLOBALS_goZ_getCurrentTwoStepMethodUrl(p2)
-	return string.format(
-		"%saccount-recovery-service/v1/get-current-two-step-method?recoverySessionId=%s",
-		url.APIS_URL,
-		p2
-	)
-end
+local module2 = require("@luauforge/bundled/gpa")
 
-return function(callback, p2)
-	return callback(LUAUFORGE_MODULE_GLOBALS_goZ_getCurrentTwoStepMethodUrl(p2), "GET")
+return function(p2)
+	return function()
+		return module2(p2):andThen(function(p3)
+			if p3 and p3.responseBody then
+				return p3.responseBody
+			end
+
+			return module.reject()
+		end, function(p3)
+			local v5 = not p3.Body and 0 or HttpService:JSONDecode(p3.Body).errors[1].code
+
+			return module.reject({ errorCode = v5 })
+		end)
+	end
 end

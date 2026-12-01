@@ -16,8 +16,6 @@ local radius = Foundation.Enums.Radius
 
 local FFlagSocialCarouselShowLoadingSkeleton = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Flags/FFlagSocialCarouselShowLoadingSkeleton")
 local FFlagSocialCarouselUnselectableSkeleton = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Flags/FFlagSocialCarouselUnselectableSkeleton")
-
-local FFlagSocialCarouselRemoveStrokeForAddFriends = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Flags/FFlagSocialCarouselRemoveStrokeForAddFriends")
 local FFlagSocialCarouselXSmallTileText = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Flags/FFlagSocialCarouselXSmallTileText")
 local FFlagSocialCarouselXXSmallTiles = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Flags/FFlagSocialCarouselXXSmallTiles")
 local useXSmallTileTypography = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Hooks/useXSmallTileTypography")
@@ -204,12 +202,6 @@ local function Tile(props)
 				["align-y-center"] = true,
 				row = true
 			},
-			stroke = not FFlagSocialCarouselRemoveStrokeForAddFriends and {
-				Color = v5.Color.Stroke.Emphasis.Color3,
-				Transparency = v5.Color.Stroke.Emphasis.Transparency,
-				Thickness = v5.Stroke.Thick,
-				BorderStrokePosition = Enum.BorderStrokePosition.Inner
-			} or nil,
 			LayoutOrder = 1,
 			onAbsoluteSizeChanged = 0
 		}

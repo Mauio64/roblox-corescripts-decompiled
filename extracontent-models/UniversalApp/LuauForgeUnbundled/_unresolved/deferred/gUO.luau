@@ -1,51 +1,64 @@
-local avatarScreen = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Enums.AvatarScreen
-local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags")
+local CorePackages = game:GetService("CorePackages")
+local LocalizationService = game:GetService("LocalizationService")
+local React = require(CorePackages.Packages.React)
 
-local module2 = require("@luauforge/bundled/dXb")
-local fFlagAXUseSignalsForLayeredClothingEntryPage = AvatarExperienceFlags.FFlagAXUseSignalsForLayeredClothingEntryPage
-local getLayeredClothingEntryPageStore
+local module = require("@luauforge/deferred/gUP")
+local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
+local module3 = require("@luauforge/deferred/gUQ")
+local module4 = require("@luauforge/deferred/gUV")
+require("@luauforge/deferred/gUU")
+local module5 = require("@luauforge/deferred/gVf")
 
-if fFlagAXUseSignalsForLayeredClothingEntryPage then
-	getLayeredClothingEntryPageStore = require("@luauforge/bundled/dPt").Stores.getLayeredClothingEntryPageStore
-else
-	getLayeredClothingEntryPageStore = nil
-end
+local getFFlagLuafiedReportFullFlow = SharedFlags.GetFFlagLuafiedReportFullFlow
+local getFFlagVRAbuseReportLocales = SharedFlags.GetFFlagVRAbuseReportLocales
 
-local module3 = require("@luauforge/bundled/dXd")
+local useNavigation = require("@game/CorePackages/Workspace/Packages/Navigation").useNavigation
+local module6 = require("@luauforge/deferred/gSt")
+local module7 = require("@luauforge/bundled/eeQ")
 
-local fFlagAXRemoveUnusedCharacterUpdatesLockedRoduxSlice = AvatarExperienceFlags.FFlagAXRemoveUnusedCharacterUpdatesLockedRoduxSlice
-local module4 = require("@luauforge/deferred/gKL")
-local navigateWithLock = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Thunks.NavigateWithLock
+return (module6(function()
+	local v5 = useNavigation()
 
-return function(p2, p3, p4, callback)
-	return function(object)
-		local state = object:getState()
+	local v6, v7 = React.useReducer(module5.reportAnalyticsReducer, module5.EMPTY_LOGGING_STATE)
 
-		if
-			state.AvatarExperience.AvatarScene.Character.WaitingOnLayeredClothingUpdates
-			or not state.AvatarExperience.AvatarEditor.Character.EquippedAssets
-		then
-			return
-		end
-
-		if fFlagAXUseSignalsForLayeredClothingEntryPage then
-			getLayeredClothingEntryPageStore(false).setEntryPage(p3.opaque.name)
-		else
-			object:dispatch(module2(p3.opaque.name))
-		end
-
-		object:dispatch(module4(p4.avatarRefineButtonTap))
-
-		if callback then
-			callback()
-		end
-
-		object:dispatch(navigateWithLock(function()
-			if not fFlagAXRemoveUnusedCharacterUpdatesLockedRoduxSlice then
-				object:dispatch(module3())
-			end
-
-			p2.navigate(avatarScreen.AvatarRefinement)
-		end))
+	local function onClose()
+		module7.closeOverlay(v5)
 	end
-end
+
+	local v8 = React.useCallback(function()
+		module5.sendEventData(v6, module4.ANALYTICS_EVENT_NAMES.ABANDONED)
+	end, { v7, v6 })
+
+	local v9 = React.useCallback(function()
+		v7({ type = module5.ActionTypes.SET_IS_SEEN_SUMMARY_PAGE })
+	end, { v7, v6 })
+
+	local param = v5.getParam("assetTypeName")
+	local param2 = v5.getParam("itemId")
+	local param3 = v5.getParam("itemCreatorName")
+	local param4 = v5.getParam("itemName")
+
+	local v10 = {
+		reportEntryPoint = module4.REPORT_ENTRYPOINT.Item,
+		assetTypeName = param,
+		itemId = param2,
+		itemName = param4,
+		itemCreatorName = param3
+	}
+
+	if getFFlagLuafiedReportFullFlow() then
+		return (React.createElement(module3, {
+			reportData = v10,
+			reportSurface = module4.BEDUI_SURFACES.VR,
+			locale = not getFFlagVRAbuseReportLocales() and "en_us" or LocalizationService.RobloxLocaleId,
+			submissionEntryPoint = module4.SAFETY_EVENT_SUBMISSION_ENTRY_POINT.VR,
+			analyticsState = v6,
+			analyticsDispatch = v7,
+			onClose = onClose,
+			onSummaryPageMounted = v9,
+			onLogAbandon = v8
+		}))
+	end
+
+	return (React.createElement(module, { onClose = onClose }))
+end))

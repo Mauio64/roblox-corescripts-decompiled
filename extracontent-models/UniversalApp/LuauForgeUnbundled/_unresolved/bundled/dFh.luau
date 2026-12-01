@@ -1,70 +1,86 @@
-local CorePackages = game:GetService("CorePackages")
+local module = require("@luauforge/bundled/dBZ")
+local useDispatch = require("@luauforge/bundled/dCw").Hooks.RoactRodux.useDispatch
+local module2 = require("@luauforge/bundled/dFi")
+local openAmpWizardContainer = module2.OpenAmpWizardContainer
+local accessResponseEnum = module2.AmpEnums.AccessResponseEnum
+local socialUpsellAnalytics = require("@luauforge/bundled/dFg").Analytics.SocialUpsellAnalytics
 
-local Result = require(CorePackages.Packages.Result)
+local defineFastFlag = game:DefineFastFlag("LuaAppAddCarouselAmpUpsellAccessResponses", false)
 
-local fFlagUserSearchUsePreviousUsernameMatch = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagUserSearchUsePreviousUsernameMatch
+local defineFastString = game:DefineFastString(
+	"LuaAppGameCarouselAmpUpsellActionAccessResponses",
+	"Granted"
+)
+local v5 = defineFastFlag and "," or nil
+local fn = defineFastFlag and function(value, p2)
+	if not value or value == "" then
+		return {}
+	end
 
-local v5 = {}
+	local v6 = string.split(value, p2)
+	local result = {}
 
-function v5.new()
-	return {}
+	for k, v7 in v6 do
+		if v7 ~= "" then
+			table.insert(result, v7)
+		end
+	end
+
+	return result
+end or nil
+
+return function(p2, p3, callback, p4, data)
+	local v6 = useDispatch()
+	local v7
+
+	if defineFastFlag then
+		v7 = module.useMemo(function()
+			return fn(defineFastString, v5)
+		end, {})
+	else
+		v7 = nil
+	end
+
+	local function fn2()
+		if not p2 or p2 == "" then
+			return nil
+		end
+
+		local function fn3(p5, p6)
+			if defineFastFlag then
+				if callback then
+					for k, v8 in v7 do
+						if p5 == v8 then
+							callback()
+							return
+						end
+					end
+				end
+			elseif callback and p5 == accessResponseEnum.Granted then
+				callback()
+			end
+		end
+		return function()
+			v6(openAmpWizardContainer(p2, fn3, nil, p4, nil, p3))
+
+			if data then
+				socialUpsellAnalytics.logUpsellEvent("socialUpsellButtonClick", {
+					upsellEntrySurface = data.upsellEntrySurface,
+					upsellComponent = data.upsellComponent,
+					upsellStage = data.upsellStage,
+					upsellPurpose = data.upsellPurpose
+				})
+			end
+		end
+	end
+
+	return module.useMemo(fn2, {
+		p2,
+		p3,
+		callback,
+		p4,
+		v6,
+		if defineFastFlag then v7 else nil,
+		data
+	})
 end
-
-function v5.fromOmniJsonData(data)
-	if type(data) ~= "table" then
-		return Result.error("UserSearchEntry.fromOmniJsonData expects userSearchEntryJson to be a table")
-	end
-
-	if
-		not fFlagUserSearchUsePreviousUsernameMatch
-		and data.previousUsernames
-		and type(data.previousUsernames) ~= "table"
-	then
-		return Result.error("UserSearchEntry.entries expects entry.previousUsernames to be a table or null")
-	end
-
-	if type(data.contentId) ~= "number" then
-		return Result.error("UserSearchEntry.entries expects entry.contentId to be a number")
-	end
-
-	if type(data.username) ~= "string" then
-		return Result.error("UserSearchEntry.entries expects entry.username to be a string")
-	end
-
-	if type(data.displayName) ~= "string" then
-		return Result.error("UserSearchEntry.entries expects entry.displayName to be a string")
-	end
-
-	if data.contentType ~= "User" then
-		return Result.error("UserSearchEntry.entries expects entry.contentType to be 'User'")
-	end
-
-	local v6 = v5.new()
-
-	v6.previousUsernames = not fFlagUserSearchUsePreviousUsernameMatch and (data.previousUsernames or {})
-		or nil
-
-	if fFlagUserSearchUsePreviousUsernameMatch and data.isPreviousUsernameMatch ~= nil then
-		v6.isPreviousUsernameMatch = data.isPreviousUsernameMatch
-	end
-
-	v6.id = tostring(data.contentId)
-	v6.name = data.username
-	v6.displayName = data.displayName
-
-	return Result.success(v6)
-end
-
-function v5.mock(value)
-	local v6 = v5.new()
-
-	v6.previousUsernames = not fFlagUserSearchUsePreviousUsernameMatch and { "tester001", "tester002" }
-		or nil
-	v6.id = value or "123456"
-	v6.name = "tester003"
-	v6.displayName = "tester003"
-
-	return v6
-end
-
-return v5

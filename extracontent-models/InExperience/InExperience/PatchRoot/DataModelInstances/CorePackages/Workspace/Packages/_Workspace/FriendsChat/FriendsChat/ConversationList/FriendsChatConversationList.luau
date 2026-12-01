@@ -228,13 +228,11 @@ local function FriendsChatConversationList(props)
 
 	local ref = React.useRef(nil)
 
-	local ref3, v15 = useFocusConversationList(getTransparencyStore)
-
 	local visible = props.visible ~= false
-	local v16 = useConversationList(visible)
-	local v17 = useConversationListPagination(visible, v16.listStatus)
-	local listStatus = v16.listStatus
-	local items = v16.items
+	local v15 = useConversationList(visible)
+	local v16 = useConversationListPagination(visible, v15.listStatus)
+	local listStatus = v15.listStatus
+	local items = v15.items
 	local items3 = React.useMemo(function()
 		if FFlagFriendsChatServerSideConversationSearch then
 			return items
@@ -244,10 +242,10 @@ local function FriendsChatConversationList(props)
 		local result = {}
 
 		for _, item in items do
-			local v18 = getConversationTitle(item) or item.title or item.titleForViewer
+			local v17 = getConversationTitle(item) or item.title or item.titleForViewer
 			local previewContent = item.previewContent
 
-			if not (searchText == "" or string.find(string.lower(v18 or ""), searchText, 1, true) ~= nil or searchText == "" or string.find(
+			if not (searchText == "" or string.find(string.lower(v17 or ""), searchText, 1, true) ~= nil or searchText == "" or string.find(
 				string.lower(previewContent or ""),
 				searchText,
 				1,
@@ -261,24 +259,24 @@ local function FriendsChatConversationList(props)
 
 		return result
 	end, { items, state })
-	local v18
+	local v17
 
 	if FFlagFriendsChatServerSideConversationSearch then
-		local v19
+		local v18
 
 		if FFlagAppChatSearchSendPlacement then
-			v19 = ChatPlacementContext.Enum.InExperienceFriendsTab
+			v18 = ChatPlacementContext.Enum.InExperienceFriendsTab
 		end
 
-		v18 = useConversationSearch(state, visible, v19)
+		v17 = useConversationSearch(state, visible, v18)
 
 		if FFlagAppChatSearchSessionTelemetry then
-			useChatSearchResultsTelemetry(v18)
+			useChatSearchResultsTelemetry(v17)
 		end
 	end
 
-	if v18 == nil or not v18.isActive then
-		v18 = nil
+	if v17 == nil or not v17.isActive then
+		v17 = nil
 	end
 
 	if FFlagFriendsChatServerSideConversationSearch then
@@ -293,38 +291,38 @@ local function FriendsChatConversationList(props)
 		hasFetchedInitialPage = listStatus.hasFetchedInitialPage == true,
 		isFetchingNextPage = listStatus.isFetchingNextPage == true,
 		oldestConversationIsFetched = listStatus.oldestConversationIsFetched == true or listStatus.isExhausted == true,
-		loadNext = v17.loadNext
-	}, v18)
+		loadNext = v16.loadNext
+	}, v17)
 
 	local items2 = listState.items
 	local shouldOfferRetry = listState.shouldOfferRetry
-	local v19 = state ~= ""
+	local v18 = state ~= ""
 	local isFiltered
 
 	if FFlagFriendsChatServerSideConversationSearch then
-		isFiltered = v18 ~= nil
+		isFiltered = v17 ~= nil
 	else
-		isFiltered = v19
+		isFiltered = v18
 	end
 
 	local emptyStateType
 
 	if FFlagFriendsChatLandingTelemetryFields then
-		emptyStateType = getLandingEmptyStateType(listState, v19)
+		emptyStateType = getLandingEmptyStateType(listState, v18)
 	end
 
 	if FFlagAppChatSearchSessionTelemetry then
 		useChatSearchSession(isFiltered and props.visible ~= false, FFlagFriendsChatServerSideConversationSearch)
 	end
 
-	local v20 = useFriendsChatLandingTelemetry({
+	local v19 = useFriendsChatLandingTelemetry({
 		conversations = items,
 		displayedConversations = items2,
 		isFiltered = isFiltered,
 		emptyStateType = emptyStateType
 	})
 
-	local v21 = {
+	local v20 = {
 		searchPlaceholder = v9.SearchPlaceholder,
 		loadingConversations = v9.Loading,
 		loadConversationsError = v9.SomethingWentWrong,
@@ -334,14 +332,14 @@ local function FriendsChatConversationList(props)
 	local text
 
 	if listState.isInitialLoading then
-		text = v21.loadingConversations
+		text = v20.loadingConversations
 	elseif listState.shouldShowBlockingError then
-		text = v21.loadConversationsError
+		text = v20.loadConversationsError
 	elseif listState.shouldShowEmptyState then
 		if listState.hasNoFriends then
-			text = v21.noFriends
+			text = v20.noFriends
 		else
-			text = v21.noLoadedConversationsFound
+			text = v20.noLoadedConversationsFound
 		end
 	end
 
@@ -357,15 +355,15 @@ local function FriendsChatConversationList(props)
 		props.onConversationActivated(p.id)
 	end, { props.onConversationActivated })
 
-	local v22 = useChatWindowReport(props.onAbsoluteSizeChanged)
-	local v23 = useChatWindowReport(props.onAbsolutePositionChanged)
+	local v21 = useChatWindowReport(props.onAbsoluteSizeChanged)
+	local v22 = useChatWindowReport(props.onAbsolutePositionChanged)
+
+	local v23 = React.useCallback(function()
+		v19.fireSearchActivatedEvent()
+		getTransparencyStore(false).setTextboxFocus()
+	end, { getTransparencyStore, v19.fireSearchActivatedEvent })
 
 	local v24 = React.useCallback(function()
-		v20.fireSearchActivatedEvent()
-		getTransparencyStore(false).setTextboxFocus()
-	end, { getTransparencyStore, v20.fireSearchActivatedEvent })
-
-	local v25 = React.useCallback(function()
 		getTransparencyStore(false).clearTextboxFocus()
 	end, { getTransparencyStore })
 
@@ -374,26 +372,26 @@ local function FriendsChatConversationList(props)
 			getTransparencyStore(false).clearTextboxFocus()
 		end
 	end, { getTransparencyStore })
-	local scrollBarImageTransparency, v26
+	local scrollBarImageTransparency, v25
 
 	if v then
 		local ref2 = React.useRef(nil)
-		local v27
-		scrollBarImageTransparency, v27 = ReactOtter.useAnimatedBinding(1)
+		local v26
+		scrollBarImageTransparency, v26 = ReactOtter.useAnimatedBinding(1)
 
-		v26 = React.useCallback(function()
+		v25 = React.useCallback(function()
 			if ref2.current ~= nil then
 				pcall(task.cancel, ref2.current)
 				ref2.current = nil
 			end
 
-			v27(ReactOtter.instant(0))
+			v26(ReactOtter.instant(0))
 
 			ref2.current = task.delay(v2, function()
 				ref2.current = nil
-				v27((ReactOtter.spring(1, v3)))
+				v26((ReactOtter.spring(1, v3)))
 			end)
-		end, { v27 })
+		end, { v26 })
 
 		React.useEffect(function()
 			return function()
@@ -404,25 +402,25 @@ local function FriendsChatConversationList(props)
 			end
 		end, {})
 	else
-		v26 = nil
+		v25 = nil
 	end
 
 	local useCallback = React.useCallback
 	local function fn(_)
 		if v then
-			v26()
+			v25()
 		end
 
 		getTransparencyStore(false).resetAllTransparency()
 	end
 
-	local v27
+	local v26
 
 	if v then
-		v27 = v26
+		v26 = v25
 	end
 
-	local v28 = useCallback(fn, { getTransparencyStore, v27 })
+	local v27 = useCallback(fn, { getTransparencyStore, v26 })
 	local id
 
 	if FFlagFriendsChatConversationListFocusNav and items2[1] ~= nil then
@@ -430,6 +428,8 @@ local function FriendsChatConversationList(props)
 	else
 		id = nil
 	end
+
+	local ref2, v28, handleRef = useFocusConversationList(getTransparencyStore, id)
 
 	local renderItem = React.useCallback(function(p)
 		local id2 = tostring(p.item.id)
@@ -439,28 +439,28 @@ local function FriendsChatConversationList(props)
 			entryHeight = conversationRowHeight,
 			isWideMode = false,
 			onActivated = onActivated,
-			fireClickEvent = v20.fireConversationClickedEvent,
-			fireImpressionEvent = v20.fireConversationImpressionEvent,
+			fireClickEvent = v19.fireConversationClickedEvent,
+			fireImpressionEvent = v19.fireConversationImpressionEvent,
 			showBackground = false,
 			localUserId = props.localUserId,
 			ref = 0
 		}
-		local ref2
+		local ref3
 
 		if FFlagFriendsChatConversationListFocusNav and id2 == id then
-			ref2 = v15
+			ref3 = v28
 		end
 
-		v29.ref = ref2
+		v29.ref = ref3
 		return createElement(ConversationRow, v29)
 	end, {
 		conversationRowHeight,
-		v20.fireConversationClickedEvent,
-		v20.fireConversationImpressionEvent,
+		v19.fireConversationClickedEvent,
+		v19.fireConversationImpressionEvent,
 		onActivated,
 		props.localUserId,
 		id,
-		v15
+		v28
 	})
 
 	local getItemLayout = React.useCallback(function(_, p: number)
@@ -518,15 +518,16 @@ local function FriendsChatConversationList(props)
 			isWideMode = false,
 			showScrollbarOnScroll = true,
 			scrollbarThickness = defineFastInt5,
-			onScrollUpdate = v28,
+			onScrollUpdate = v27,
 			rowProps = { showBackground = false, localUserId = props.localUserId },
 			localUserId = props.localUserId,
 			showHeaderEntries = false,
 			shouldLogHeaderEntryExposures = false,
 			shouldLogPerfExposure = false,
+			handleRef = handleRef,
 			onActivated = onActivated,
-			fireConversationClickedEvent = v20.fireConversationClickedEvent,
-			fireConversationImpressionEvent = v20.fireConversationImpressionEvent
+			fireConversationClickedEvent = v19.fireConversationClickedEvent,
+			fireConversationImpressionEvent = v19.fireConversationImpressionEvent
 		})
 	else
 		local createElement = React.createElement
@@ -571,7 +572,7 @@ local function FriendsChatConversationList(props)
 
 		v30.windowSize = defineFastInt6
 		v30.initialNumToRender = defineFastInt2
-		v30.onScroll = v28
+		v30.onScroll = v27
 		v30.onContentSizeChange = onContentSizeChange
 		v30.onEndReached = onEndReached
 		v30.onEndReachedThreshold = conversationRowHeight * defineFastInt3
@@ -598,9 +599,9 @@ local function FriendsChatConversationList(props)
 			LayoutConstants.PanelTopSpacerHeight + v14 + LayoutConstants.PanelBottomCornerRadius
 		),
 		Visible = visible,
-		ref = ref3,
-		[React.Change.AbsoluteSize] = v22,
-		[React.Change.AbsolutePosition] = v23,
+		ref = ref2,
+		[React.Change.AbsoluteSize] = v21,
+		[React.Change.AbsolutePosition] = v22,
 		[React.Event.MouseEnter] = props.onHovered,
 		[React.Event.MouseLeave] = props.onUnhovered
 	}
@@ -639,7 +640,7 @@ local function FriendsChatConversationList(props)
 	}
 
 	local createElement4 = React.createElement
-	local v58 = {
+	local v59 = {
 		Name = "SearchField",
 		tag = "row align-y-center items-center gap-small padding-x-medium radius-circle clip",
 		BackgroundTransparency = 1,
@@ -652,7 +653,7 @@ local function FriendsChatConversationList(props)
 		}
 	}
 
-	local v59 = {
+	local v60 = {
 		SearchIcon = React.createElement(Icon, {
 			LayoutOrder = 1,
 			name = IconName.MagnifyingGlass,
@@ -669,7 +670,7 @@ local function FriendsChatConversationList(props)
 			LineHeight = v5.Typography.BodySmall.LineHeight,
 			LayoutOrder = 2,
 			PlaceholderColor3 = v5.Color.Content.Muted.Color3,
-			PlaceholderText = v21.searchPlaceholder,
+			PlaceholderText = v20.searchPlaceholder,
 			Size = UDim2.new(0, 0, 1, 0),
 			Text = state,
 			TextColor3 = v5.Color.Content.Emphasis.Color3,
@@ -677,8 +678,8 @@ local function FriendsChatConversationList(props)
 			TextTransparency = textTransparency2,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextYAlignment = Enum.TextYAlignment.Center,
-			[React.Event.Focused] = v24,
-			[React.Event.FocusLost] = v25,
+			[React.Event.Focused] = v23,
+			[React.Event.FocusLost] = v24,
 			[React.Change.Text] = v29
 		}, {
 			Flex = React.createElement("UIFlexItem", { FlexMode = Enum.UIFlexMode.Fill })
@@ -687,7 +688,7 @@ local function FriendsChatConversationList(props)
 	}
 	local clearButton
 
-	if v19 then
+	if v18 then
 		clearButton = React.createElement(
 			View,
 			{
@@ -706,15 +707,15 @@ local function FriendsChatConversationList(props)
 		)
 	end
 
-	v59.ClearButton = clearButton
+	v60.ClearButton = clearButton
 	children.SearchContainer = createElement2(View, v31, {
 		SearchContent = createElement3("Frame", v32, {
-			SearchField = createElement4(View, v58, v59)
+			SearchField = createElement4(View, v59, v60)
 		})
 	})
 
 	local createElement5 = React.createElement
-	local v62 = {
+	local v63 = {
 		Name = "ListArea",
 		BorderSizePixel = 0,
 		LayoutOrder = 2,
@@ -722,14 +723,14 @@ local function FriendsChatConversationList(props)
 	}
 
 	local createElement6 = React.createElement
-	local v65 = {
+	local v66 = {
 		Name = "ListContent",
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		GroupTransparency = groupTransparency,
 		Size = UDim2.fromScale(1, 1)
 	}
-	local v66 = {
+	local v67 = {
 		ListWrapper = React.createElement("Frame", {
 			Name = "FriendsChatConversationListWrapper",
 			BackgroundTransparency = 1,
@@ -761,7 +762,7 @@ local function FriendsChatConversationList(props)
 					}),
 					Retry = shouldOfferRetry and React.createElement(IconButton, {
 						icon = IconName.ArrowSpinClockwise,
-						onActivated = v17.retryInitialFetch,
+						onActivated = v16.retryInitialFetch,
 						size = InputSize.Small,
 						variant = ButtonVariant.Standard
 					}) or nil
@@ -770,9 +771,9 @@ local function FriendsChatConversationList(props)
 			or nil
 	end
 
-	v66.Status = status
-	children.ListArea = createElement5(View, v62, {
-		ListContent = createElement6("CanvasGroup", v65, v66)
+	v67.Status = status
+	children.ListArea = createElement5(View, v63, {
+		ListContent = createElement6("CanvasGroup", v66, v67)
 	})
 	return (createElement("Frame", v30, children))
 end

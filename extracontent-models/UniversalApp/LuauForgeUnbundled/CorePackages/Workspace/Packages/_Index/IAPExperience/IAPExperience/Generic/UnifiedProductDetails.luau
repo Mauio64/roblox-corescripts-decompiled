@@ -28,7 +28,10 @@ local fFlagEnableUnifiedPurchaseFlowForDevSubs = require("@game/CorePackages/Wor
 local getFFlagDiscountInfoForSubscriptionPurchaseModalLua = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/SharedFlags").GetFFlagDiscountInfoForSubscriptionPurchaseModalLua
 
 local fFlagLuaAppsEnablePromptVIPServerPurchase = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/SharedFlags").FFlagLuaAppsEnablePromptVIPServerPurchase
-
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/SharedFlags").FFlagLuaAppAddTestIdsForArrow
+local v5 = fFlagLuaAppAddTestIdsForArrow and "--iap-product-details-name" or nil
+local v6 = fFlagLuaAppAddTestIdsForArrow and "--iap-product-details-price" or nil
+local v7 = fFlagLuaAppAddTestIdsForArrow and "--iap-product-details-icon" or nil
 local default = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/LoggingProtocol").default
 local virtualItemBadgeShownCounter = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Generic/Events/VirtualItemBadgeCounter").VirtualItemBadgeShownCounter
 
@@ -45,80 +48,81 @@ require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperienc
 return function(props)
 	local fFlagDiscountInfoForSubscriptionPurchaseModalLua = getFFlagDiscountInfoForSubscriptionPurchaseModalLua()
 	local itemPrice = props.itemPrice
-	local v5 = if itemPrice then itemPrice.priceInRobux else props.itemRobuxCost
+	local v8 = if itemPrice then itemPrice.priceInRobux else props.itemRobuxCost
 
-	local v6 = useLocalization({
+	local v9 = useLocalization({
 		Popular = "IAPExperience.RobuxUpsell.Text.PopularItem"
 	})
 
 	local priceSuffix = props.priceSuffix
 
-	local v7 = useTokens()
-	local v8 = props.isPortrait and 128 or 72
+	local v10 = useTokens()
+	local v11 = props.isPortrait and 128 or 72
 
-	local v9 = if fFlagUnifiedPurchaseFlowMarketplaceUIImprovements then useRobuxText(v5) else nil
+	local v12 = if fFlagUnifiedPurchaseFlowMarketplaceUIImprovements then useRobuxText(v8) else nil
 
-	local v11 = if itemPrice then itemPrice.basePriceInRobux else props.itemRobuxCost
-	local v12 = useRobuxText(v11)
-	local v13 = itemPrice and itemPrice.basePriceInRobux > itemPrice.priceInRobux
-	local v14
+	local v14 = if itemPrice then itemPrice.basePriceInRobux else props.itemRobuxCost
+	local v15 = useRobuxText(v14)
+	local v16 = itemPrice and itemPrice.basePriceInRobux > itemPrice.priceInRobux
+	local v17
 
 	if fFlagLuaAppsEnablePromptVIPServerPurchase and props.includePriceSuffixOnOriginal ~= nil then
-		v14 = props.includePriceSuffixOnOriginal
+		v17 = props.includePriceSuffixOnOriginal
 	else
-		v14 = fFlagDiscountInfoForSubscriptionPurchaseModalLua
+		v17 = fFlagDiscountInfoForSubscriptionPurchaseModalLua
 	end
 
 	if props.isCompact then
-		v8 *= 0.7
+		v11 *= 0.7
 	end
 
-	local v15
+	local v18
 
 	if props.model == nil then
 		if fFlagUnifiedPurchaseAddSkeleton and props.itemIcon == nil and props.isLoading then
-			v15 = React.createElement(skeleton, {
+			v18 = React.createElement(skeleton, {
 				LayoutOrder = 1,
-				Size = UDim2.fromOffset(v8, v8),
+				Size = UDim2.fromOffset(v11, v11),
 				radius = radius.Circle
 			})
 		else
 			local createElement = React.createElement
-			local v17 = {
+			local v20 = {
 				BackgroundTransparency = 1,
 				Position = UDim2.new(0, 5, 0, 5),
-				Size = UDim2.new(0, v8, 0, v8),
+				Size = UDim2.new(0, v11, 0, v11),
 				ScaleType = Enum.ScaleType.Stretch,
 				Image = not props.itemIcon and "icons/status/imageunavailable" or props.itemIcon,
+				testId = v7,
 				imageStyle = 0
 			}
 
-			local v19 = if not props.itemIcon then v7.Color.Content.Default.Transparency else nil
-			v17.imageStyle = { Transparency = v19 }
-			v15 = createElement(image, v17)
+			local v22 = if not props.itemIcon then v10.Color.Content.Default.Transparency else nil
+			v20.imageStyle = { Transparency = v22 }
+			v18 = createElement(image, v20)
 		end
 	else
-		v15 = React.createElement(ModelViewport, {
+		v18 = React.createElement(ModelViewport, {
 			model = props.model,
 			Position = UDim2.fromOffset(5, 5),
-			Size = UDim2.fromOffset(v8, v8)
+			Size = UDim2.fromOffset(v11, v11)
 		})
 	end
 
-	local v16
+	local v19
 
 	if props.badgeType and props.badgeType == VirtualItemBadgeType.Popular then
-		v16 = React.createElement(YellowBadge, {
+		v19 = React.createElement(YellowBadge, {
 			LayoutOrder = 3,
-			Text = v6.Popular,
+			Text = v9.Popular,
 			Icon = "icons/menu/fire_fill"
 		})
 	else
-		v16 = nil
+		v19 = nil
 	end
 
 	React.useEffect(function()
-		if not v16 then
+		if not v19 then
 			return
 		end
 
@@ -126,31 +130,31 @@ return function(props)
 			badgeType = props.badgeType
 		})
 	end, {})
-	local v17 = props.isCompact
+	local v20 = props.isCompact
 		and "auto-xy text-align-x-left text-wrap text-title-small content-emphasis"
 		or "auto-xy text-align-x-left text-wrap text-title-medium content-emphasis"
 
-	local v18 = props.isCompact
+	local v21 = props.isCompact
 		and "auto-xy text-align-x-left text-wrap text-title-small content-emphasis"
 		or "auto-xy text-align-x-left text-wrap text-title-medium content-emphasis"
 
 	local createElement = React.createElement
-	local v20 = {
+	local v23 = {
 		LayoutOrder = props.layoutOrder,
 		Size = UDim2.new(1, 0, 0, 0),
 		tag = "auto-y row gap-small align-y-center align-x-left"
 	}
 
 	local createElement2 = React.createElement
-	local v23 = {
+	local v26 = {
 		LayoutOrder = 2,
-		Size = UDim2.new(1, -v8 - 6, 0, 0),
+		Size = UDim2.new(1, -v11 - 6, 0, 0),
 		tag = "col auto-y gap-small"
 	}
-	local v25
+	local v28
 
 	if fFlagUnifiedPurchaseAddSkeleton and props.isLoading and props.itemName == nil then
-		v25 = React.createElement(skeleton, {
+		v28 = React.createElement(skeleton, {
 			LayoutOrder = 1,
 			Size = UDim2.fromScale(1, 0.3),
 			radius = radius.Circle,
@@ -158,81 +162,92 @@ return function(props)
 		})
 	else
 		local createElement3 = React.createElement
-		local v27 = { LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 0), Text = 0, tag = 0 }
-		local v28 = props.itemName
+		local v30 = {
+			LayoutOrder = 1,
+			Size = UDim2.new(1, 0, 0, 0),
+			Text = 0,
+			tag = 0,
+			testId = 0
+		}
+		local v31 = props.itemName
 
-		if #v28 > 50 then
-			v28 = v28:sub(1, 50) .. "..."
+		if #v31 > 50 then
+			v31 = v31:sub(1, 50) .. "..."
 		end
 
-		v27.Text = v28
-		v27.tag = v17
-		v25 = createElement3(text, v27)
+		v30.Text = v31
+		v30.tag = v20
+		v30.testId = v5
+		v28 = createElement3(text, v30)
 	end
 
-	local v24 = { ItemName = v25, ItemSubtitle = props.subtitleView, ItemDetails = 0 }
-	local v26
+	local v27 = { ItemName = v28, ItemSubtitle = props.subtitleView, ItemDetails = 0 }
+	local v29
 
-	if fFlagUnifiedPurchaseAddSkeleton and props.isLoading and v5 == nil then
-		v26 = React.createElement(skeleton, {
+	if fFlagUnifiedPurchaseAddSkeleton and props.isLoading and v8 == nil then
+		v29 = React.createElement(skeleton, {
 			LayoutOrder = props.subtitleView and 3 or 2,
 			Size = UDim2.fromScale(0.4, 0.3),
 			radius = radius.Circle
 		})
 	else
 		local createElement3 = React.createElement
-		local v28 = {
+		local v31 = {
 			LayoutOrder = props.subtitleView and 3 or 2,
-			tag = props.isPortrait and "auto-xy col gap-small align-y-center" or fFlagDiscountInfoForSubscriptionPurchaseModalLua and v13 and "row align-y-center gap-small auto-xy clip" or "auto-xy row gap-small align-y-center"
+			tag = props.isPortrait and "auto-xy col gap-small align-y-center" or fFlagDiscountInfoForSubscriptionPurchaseModalLua and v16 and "row align-y-center gap-small auto-xy clip" or "auto-xy row gap-small align-y-center"
 		}
-		local v30
+		local v33
 
 		if fFlagLuaAppsEnablePromptVIPServerPurchase and props.priceText then
-			v30 = React.createElement(text, {
+			v33 = React.createElement(text, {
 				LayoutOrder = 1,
 				Text = props.priceText,
-				tag = v18,
-				RichText = true
+				tag = v21,
+				RichText = true,
+				testId = v6
 			})
-		elseif v5 then
+		elseif v8 then
 			if fFlagUnifiedPurchaseFlowMarketplaceUIImprovements then
-				v30 = React.createElement(text, {
+				v33 = React.createElement(text, {
 					LayoutOrder = 1,
-					Text = v9 .. ((not priceSuffix or priceSuffix == "") and "" or "" .. priceSuffix),
-					tag = v18,
-					RichText = true
+					Text = v12 .. ((not priceSuffix or priceSuffix == "") and "" or "" .. priceSuffix),
+					tag = v21,
+					RichText = true,
+					testId = v6
 				})
 			else
-				v30 = React.createElement(text, {
+				v33 = React.createElement(text, {
 					LayoutOrder = 1,
-					Text = utf8.char(57346) .. " " .. formatNumber(LocalizationService.RobloxLocaleId, v5) .. ((not priceSuffix or priceSuffix == "") and "" or "" .. priceSuffix),
-					tag = "auto-xy text-align-x-left text-wrap text-title-medium content-emphasis"
+					Text = utf8.char(57346) .. " " .. formatNumber(LocalizationService.RobloxLocaleId, v8) .. ((not priceSuffix or priceSuffix == "") and "" or "" .. priceSuffix),
+					tag = "auto-xy text-align-x-left text-wrap text-title-medium content-emphasis",
+					testId = v6
 				})
 			end
 		elseif fFlagEnableUnifiedPurchaseFlowForDevSubs and props.itemDisplayPrice then
-			v30 = React.createElement(text, {
+			v33 = React.createElement(text, {
 				LayoutOrder = 1,
 				Text = props.itemDisplayPrice .. ((not priceSuffix or priceSuffix == "") and "" or "" .. priceSuffix),
-				tag = v18
+				tag = v21,
+				testId = v6
 			})
 		end
 
-		local v31 = if v13 and v12 then React.createElement(text, {
+		local v34 = if v16 and v15 then React.createElement(text, {
 			LayoutOrder = 2,
-			Text = "<s>" .. v12 .. ((not v14 or not priceSuffix or priceSuffix == "") and "" or priceSuffix) .. "</s>",
+			Text = "<s>" .. v15 .. ((not v17 or not priceSuffix or priceSuffix == "") and "" or priceSuffix) .. "</s>",
 			tag = "auto-xy text-align-x-left text-wrap text-body-small content-default",
 			RichText = true
 		}) else nil
-		v26 = createElement3(view, v28, {
-			ItemCost = v30,
-			OriginalPrice = v31,
-			ItemBadge = v16
+		v29 = createElement3(view, v31, {
+			ItemCost = v33,
+			OriginalPrice = v34,
+			ItemBadge = v19
 		})
 	end
 
-	v24.ItemDetails = v26
-	return createElement(view, v20, {
-		ItemIcon = v15,
-		ItemDetailsFrame = createElement2(view, v23, v24)
+	v27.ItemDetails = v29
+	return createElement(view, v23, {
+		ItemIcon = v18,
+		ItemDetailsFrame = createElement2(view, v26, v27)
 	})
 end

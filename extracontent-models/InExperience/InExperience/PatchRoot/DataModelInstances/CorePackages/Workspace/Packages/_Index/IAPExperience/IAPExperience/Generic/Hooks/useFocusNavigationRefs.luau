@@ -1,14 +1,19 @@
-local parent = script.Parent.Parent.Parent.Parent
+local parent = script.Parent.Parent.Parent
+local parent2 = parent.Parent
 
-local React = require(parent.React)
+local React = require(parent2.React)
 
-local FocusNavigationUtils = require(parent.FocusNavigationUtils)
-local InputHandlers = require(parent.InputHandlers)
+local FocusNavigationUtils = require(parent2.FocusNavigationUtils)
+local InputHandlers = require(parent2.InputHandlers)
 local useFocusRoot = FocusNavigationUtils.useFocusRoot
 local FocusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum
 local FocusNavigationEventNameEnum = FocusNavigationUtils.FocusNavigationEventNameEnum
-local ReactFocusNavigation = require(parent.ReactFocusNavigation)
+local ReactFocusNavigation = require(parent2.ReactFocusNavigation)
 local useDefaultFocusBehavior = ReactFocusNavigation.useDefaultFocusBehavior
+
+local FFlagPurchasePromptVLOPUpsellSettingsEntryPoint = require(parent.Flags.FFlagPurchasePromptVLOPUpsellSettingsEntryPoint)
+
+local FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint = require(parent.Flags.FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint)
 
 local function mergeRefs(callback, callback2) -- 2 equivalent calls inferred from this helper
 	return function(current)
@@ -26,22 +31,30 @@ local function mergeRefs(callback, callback2) -- 2 equivalent calls inferred fro
 	end
 end
 
-local function useFocusNavigationRefs(p, callback)
+local function useFocusNavigationRefs(p, callback, isFocusable: boolean?)
 	local v, v2 = useDefaultFocusBehavior()
-	local v3 = useFocusRoot({
+	local v3 = {
 		surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.CentralOverlay,
 		customEventHandlers = {
 			[FocusNavigationEventNameEnum.NavigateBack] = { handler = InputHandlers.onRelease(p) }
 		},
-		isAutoFocusRoot = true
-	})
+		isAutoFocusRoot = true,
+		isFocusable = 0
+	}
 
-	local v4 = React.useMemo(function()
-		return mergeRefs(v3, v2) -- inferred equivalent call
-	end, { v3, v2 })
+	if not (FFlagPurchasePromptVLOPUpsellSettingsEntryPoint or FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint) then
+		isFocusable = nil
+	end
+
+	v3.isFocusable = isFocusable
+	local v4 = useFocusRoot(v3)
+
+	local v5 = React.useMemo(function()
+		return mergeRefs(v4, v2) -- inferred equivalent call
+	end, { v4, v2 })
 
 	local ref = React.useRef(nil)
-	local v5 = React.useMemo(function()
+	local v6 = React.useMemo(function()
 		return mergeRefs(ref, v) -- inferred equivalent call
 	end, { v })
 
@@ -58,7 +71,7 @@ local function useFocusNavigationRefs(p, callback)
 		end
 	end, { ref.current, callback })
 
-	return v4, v5
+	return v5, v6
 end
 
 return useFocusNavigationRefs

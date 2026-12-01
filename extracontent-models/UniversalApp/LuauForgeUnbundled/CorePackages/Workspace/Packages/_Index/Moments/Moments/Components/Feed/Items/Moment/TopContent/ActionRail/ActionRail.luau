@@ -28,9 +28,7 @@ local FFlagMomentsRecommendationContentType = require("@game/CorePackages/Worksp
 local fFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticProfilePending
 local fFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local fFlagMomentsCommentsIxpEnabled = SharedFlags.FFlagMomentsCommentsIxpEnabled
-local fFlagMomentsReactFeatureGate = SharedFlags.FFlagMomentsReactFeatureGate
 local fFlagMomentsServeEDPVideos = SharedFlags.FFlagMomentsServeEDPVideos
-local fFlagMomentsEngagementMetricsFeature = MomentsCommon.Flags.FFlagMomentsEngagementMetricsFeature
 local useConfiguration = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Hooks/useConfiguration")
 local useShareMoment = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Share/useShareMoment")
 local useCommentActionImpression = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/TopContent/ActionRail/useCommentActionImpression")
@@ -45,14 +43,9 @@ local function ActionRail(props)
 	local store = v5.store
 	local data = store.getData(false)
 	local v6 = data.kind == "ad"
-	local v7
+	local v7 = useSignalState(getMomentsCapabilities(false).getIsEngagementMetricsEnabled)
 
-	if fFlagMomentsEngagementMetricsFeature then
-		v7 = useSignalState(getMomentsCapabilities(false).getIsEngagementMetricsEnabled)
-	end
-
-	local v8 = not fFlagMomentsReactFeatureGate
-		or useSignalState(getMomentsCapabilities(false).getCanReactToMoments)
+	local v8 = useSignalState(getMomentsCapabilities(false).getCanReactToMoments)
 
 	local v9 = useShareMoment(props.moment)
 
@@ -123,7 +116,7 @@ local function ActionRail(props)
 			testId = "moments-comment-button"
 		}
 
-		if fFlagMomentsEngagementMetricsFeature and not v7 then
+		if not v7 then
 			v11 = nil
 		end
 
@@ -151,7 +144,7 @@ local function ActionRail(props)
 			onActivated = 0
 		}
 
-		if fFlagMomentsEngagementMetricsFeature and not v7 then
+		if not v7 then
 			v10 = nil
 		end
 

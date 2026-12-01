@@ -1,28 +1,14 @@
-local CorePackages = game:GetService("CorePackages")
+local module = require("@luauforge/deferred/gOQ")
 
-local Roact = require(CorePackages.Packages.Roact)
-local RoactRodux = require(CorePackages.Packages.RoactRodux)
-
-local module = require("@luauforge/bundled/gOQ")
-
-local extended = Roact.Component:extend("RedirectToAvatarScreen")
-
-function extended.didMount(p2)
-	local navigation = p2.props.navigation
-	p2.props.navigateIntoAvatarExperience(navigation.state.routeName, navigation.state.params)
-	navigation.pop()
-end
-
-function extended.render(p2): nil
-	return nil
-end
-
-local function mapDispatchToProps(callback)
-	return {
-		navigateIntoAvatarExperience = function(p2, p3)
-			return callback(module(p2, p3, true))
-		end
-	}
-end
-
-return RoactRodux.connect(nil, mapDispatchToProps)(extended)
+return {
+	Dash = require("@luauforge/deferred/gOR"),
+	Roact = require("@luauforge/deferred/gOS"),
+	RoactNavigation = require("@luauforge/deferred/gOT"),
+	RoactRodux = require("@luauforge/deferred/gOU"),
+	Rodux = require("@luauforge/deferred/gOV"),
+	t = require("@luauforge/deferred/gOW"),
+	UIBlox = require("@luauforge/deferred/gOX"),
+	LocalizationProvider = require("@luauforge/deferred/gOY").LocalizationProvider,
+	withLocalization = require("@luauforge/deferred/gOY").withLocalization,
+	llama = module.llama
+}

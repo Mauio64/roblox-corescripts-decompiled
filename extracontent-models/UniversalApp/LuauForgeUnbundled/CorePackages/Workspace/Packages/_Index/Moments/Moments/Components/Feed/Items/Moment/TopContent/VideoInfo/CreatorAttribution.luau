@@ -42,6 +42,7 @@ local useTokens = Foundation.Hooks.useTokens
 local useUsername = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Hooks/useUsername")
 local useCreatorVerified = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Hooks/useCreatorVerified")
 local fFlagMomentsCreatorFollow = SharedFlags.FFlagMomentsCreatorFollow
+local fFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 local FFlagMomentsFlushDwellBeforeNavigation = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsFlushDwellBeforeNavigation")
 local NavigationDestinationType = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Enums/NavigationDestinationType")
 local FFlagMomentsNavigationEvent = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsNavigationEvent")
@@ -481,7 +482,7 @@ local function CreatorAttribution(p2)
 	local createElement = React.createElement
 	local v29 = {
 		LayoutOrder = p2.LayoutOrder,
-		testId = FFlagMomentsFlushDwellBeforeNavigation and "--moments-creator-attribution" or nil,
+		testId = (FFlagMomentsFlushDwellBeforeNavigation or fFlagLuaAppAddTestIdsForArrow) and "--moments-creator-attribution" or nil,
 		tag = "row align-x-left align-y-center gap-small auto-xy",
 		stateLayer = { affordance = stateLayerAffordance.None },
 		onActivated = 0,
@@ -520,6 +521,7 @@ local function CreatorAttribution(p2)
 			LayoutOrder = 2,
 			tag = "auto-xy text-title-large text-align-x-left text-align-y-center text-truncate-end content-emphasis",
 			Text = v22,
+			testId = fFlagLuaAppAddTestIdsForArrow and "--moments-creator-username" or nil,
 			textStyle = mapped:map(function(p3)
 				return getColorStyleWithTransparency(v9.Color.Content.Emphasis, p3)
 			end)

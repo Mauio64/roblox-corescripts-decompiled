@@ -1,7 +1,28 @@
-local ActionCreator = require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")
-local module2 = require("@luauforge/bundled/dzO")
+require("@luauforge/bundled/gsq")
+local module = require("@luauforge/bundled/gss")
+local createSessionScopedSignal = require("@luauforge/bundled/gst").createSessionScopedSignal
 
-return ActionCreator("SetMSDKLoginInProgress", function(p2)
-	module2.isType(p2, "boolean", "loginInProgress")
-	return { loginInProgress = p2 }
-end)
+return function()
+	local sessionScopedSignal, v5 = createSessionScopedSignal(nil)
+	local sessionScopedSignal2, v6 = createSessionScopedSignal(nil)
+
+	return {
+		getUserModerated = sessionScopedSignal,
+		getModerationDetail = sessionScopedSignal2,
+		setModerationStatus = function(p2)
+			module.batch(function()
+				v5(p2)
+				v6(nil)
+			end)
+		end,
+		setModerationDetail = function(p2)
+			v6(p2)
+		end,
+		reset = function()
+			module.batch(function()
+				v5(nil)
+				v6(nil)
+			end)
+		end
+	}
+end

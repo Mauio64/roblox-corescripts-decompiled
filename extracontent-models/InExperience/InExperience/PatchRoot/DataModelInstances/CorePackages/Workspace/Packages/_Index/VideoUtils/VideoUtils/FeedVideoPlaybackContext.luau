@@ -10,11 +10,13 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppVideoAutoplayFeedElection = SharedFlags.FFlagLuaAppVideoAutoplayFeedElection
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagLuaAppOneByTwoHoverIdleAutoplay = SharedFlags2.FFlagLuaAppOneByTwoHoverIdleAutoplay
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagLuaAppSduiSearchResultsVideoPreview = SharedFlags3.FFlagLuaAppSduiSearchResultsVideoPreview
 
 local FeedVideoPlaybackContext = {}
 FeedVideoPlaybackContext.__index = FeedVideoPlaybackContext
 
-function FeedVideoPlaybackContext.new(flag: boolean?, flag2: boolean?, flag3: boolean?, p)
+function FeedVideoPlaybackContext.new(flag: boolean?, flag2: boolean?, p, p2)
 	local videoPlaybackCoordinator = VideoPlaybackCoordinator.new()
 	local v = nil
 
@@ -38,11 +40,11 @@ function FeedVideoPlaybackContext.new(flag: boolean?, flag2: boolean?, flag3: bo
 
 		local v3
 
-		if FFlagLuaAppVideoAutoplayFeedElection then
-			v3 = flag3
+		if FFlagLuaAppSduiSearchResultsVideoPreview then
+			v3 = p2
 		end
 
-		viewportVideoAutoplayController = new(videoPlaybackCoordinator, v2, v3, v)
+		viewportVideoAutoplayController = new(videoPlaybackCoordinator, v2, v, v3)
 	end
 
 	if flag then
@@ -52,11 +54,11 @@ function FeedVideoPlaybackContext.new(flag: boolean?, flag2: boolean?, flag3: bo
 			flag2 = nil
 		end
 
-		if not FFlagLuaAppVideoAutoplayFeedElection then
-			flag3 = nil
+		if not FFlagLuaAppSduiSearchResultsVideoPreview then
+			p2 = nil
 		end
 
-		viewportVideoAutoplayController = new(videoPlaybackCoordinator, flag2, flag3)
+		viewportVideoAutoplayController = new(videoPlaybackCoordinator, flag2, nil, p2)
 	end
 
 	local v2 = {

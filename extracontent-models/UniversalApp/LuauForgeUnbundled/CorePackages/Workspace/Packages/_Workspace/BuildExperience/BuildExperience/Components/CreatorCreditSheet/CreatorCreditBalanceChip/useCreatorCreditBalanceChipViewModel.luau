@@ -8,7 +8,9 @@ local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/B
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/CreatorCreditSheet/CreatorCreditBalanceChip/CreatorCreditBalanceChipView")
 local useOpenBuyRobuxWebView = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/CreatorCreditSheet/useOpenBuyRobuxWebView")
 local FFlagBuildExperienceModelPicker = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceModelPicker")
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceAdsAndRobuxTelemetry")
 local GetBuildCreatorCreditRefreshStore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetBuildCreatorCreditRefreshStore")
+local sendBuildExperienceEvent = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/sendBuildExperienceEvent")
 
 local function formatBalance(p2)
 	return numberLocalization.localize(
@@ -30,17 +32,38 @@ local function useCreatorCreditBalanceChipViewModel()
 			creatorCreditStore.refreshQuotaSummary():catch(function() end)
 		end
 	end, { creatorCreditStore })))
-	local v10
+	local v9
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		v9 = React.useCallback(function()
+			sendBuildExperienceEvent("BUY_ROBUX_CLICK", {}, {
+				context = "creator_credit_balance_chip",
+				isInExperience = game.GameId == 0 and "false" or "true"
+			})
+
+			v8()
+		end, { v8 })
+	end
+
+	local v11
 
 	if v6 ~= nil then
 		local robuxBalance = v6.robuxBalance
-		v10 = numberLocalization.localize(
+		v11 = numberLocalization.localize(
 			string.format("%.0f", (math.floor(robuxBalance))),
 			LocalizationService.RobloxLocaleId
 		)
 	end
 
-	return { balanceText = v10, onActivated = v8 }
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		if v9 == nil then
+			v9 = v8
+		end
+	else
+		v9 = v8
+	end
+
+	return { balanceText = v11, onActivated = v9 }
 end
 
 return useCreatorCreditBalanceChipViewModel

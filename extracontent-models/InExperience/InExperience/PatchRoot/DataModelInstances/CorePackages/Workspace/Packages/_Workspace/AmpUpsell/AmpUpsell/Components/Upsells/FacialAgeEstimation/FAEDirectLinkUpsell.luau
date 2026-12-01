@@ -23,6 +23,59 @@ local useTokens = Foundation.Hooks.useTokens
 local AuthAnalytics = require(parent.AuthAnalytics)
 local authButtonClick = AuthAnalytics.Events.authButtonClick
 
+local SharedFlags = require(parent.SharedFlags)
+local FFlagAgeVerificationFocusNav = SharedFlags.FFlagAgeVerificationFocusNav
+
+local ReactFocusNavigation = require(parent.ReactFocusNavigation)
+local useDefaultFocusBehavior = ReactFocusNavigation.useDefaultFocusBehavior
+local FocusNavigationUtils
+
+if FFlagAgeVerificationFocusNav then
+	FocusNavigationUtils = require(parent.FocusNavigationUtils)
+end
+
+local InputHandlers
+
+if FFlagAgeVerificationFocusNav then
+	InputHandlers = require(parent.InputHandlers)
+else
+	InputHandlers = nil
+end
+
+local focusNavigableSurfaceIdentifierEnum
+
+if FFlagAgeVerificationFocusNav then
+	focusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum
+else
+	focusNavigableSurfaceIdentifierEnum = nil
+end
+
+local focusNavigationEventNameEnum
+
+if FFlagAgeVerificationFocusNav then
+	focusNavigationEventNameEnum = FocusNavigationUtils.FocusNavigationEventNameEnum
+else
+	focusNavigationEventNameEnum = nil
+end
+
+local useFocusRoot
+
+if FFlagAgeVerificationFocusNav then
+	useFocusRoot = FocusNavigationUtils.useFocusRoot
+else
+	useFocusRoot = nil
+end
+
+local navigateBacks
+
+if FFlagAgeVerificationFocusNav then
+	navigateBacks = {}
+	navigateBacks[Enum.KeyCode.ButtonB] = focusNavigationEventNameEnum.NavigateBack
+	navigateBacks[Enum.KeyCode.Escape] = focusNavigationEventNameEnum.NavigateBack
+else
+	navigateBacks = nil
+end
+
 local function FAEDirectLinkUpsell(props)
 	local webLink = props.webLink
 	local onCancel = props.onCancel
@@ -49,29 +102,64 @@ local function FAEDirectLinkUpsell(props)
 		authButtonClick(entryPointEventCtx, "cancelFaeNonNative", sessionId)
 		onCancel()
 	end, { onCancel, sessionId, entryPointEventCtx })
+	local buttonRef, ref
 
-	return React.createElement(PartialPageModal, {
+	if FFlagAgeVerificationFocusNav then
+		local eventHandlers = React.useMemo(function()
+			return {
+				[focusNavigationEventNameEnum.NavigateBack] = {
+					handler = InputHandlers.onRelease(function(object)
+						v4()
+						object:cancel()
+					end)
+				}
+			}
+		end, { v4 })
+
+		buttonRef, ref = useDefaultFocusBehavior((useFocusRoot({
+			surfaceIdentifier = focusNavigableSurfaceIdentifierEnum.PopUp,
+			shouldRestoreFocus = false,
+			eventMap = navigateBacks,
+			eventHandlers = eventHandlers
+		})))
+	end
+
+	local createElement = React.createElement
+	local v5 = {
 		title = v3.title,
 		screenSize = screenSize,
 		onCloseClicked = v4,
-		buttonStackProps = {
-			forcedFillDirection = Enum.FillDirection.Vertical,
-			buttons = {
-				{
-					buttonType = ButtonType.Secondary,
-					props = { onActivated = v4, text = v3.cancelBtn }
-				},
-				{
-					buttonType = ButtonType.PrimaryContextual,
-					props = {
-						icon = Images["icons/navigation/externallink_medium"],
-						onActivated = onActivated,
-						text = v3.startBtn
-					}
-				}
-			}
-		}
-	}, {
+		buttonStackProps = 0
+	}
+
+	local buttonStackProps = {
+		forcedFillDirection = Enum.FillDirection.Vertical,
+		disableGamepadRefs = FFlagAgeVerificationFocusNav and true or nil,
+		buttons = 0
+	}
+
+	local v6 = {
+		buttonType = ButtonType.Secondary,
+		props = { onActivated = v4, text = v3.cancelBtn }
+	}
+
+	local v7 = { buttonType = ButtonType.PrimaryContextual, props = 0 }
+	local props2 = {
+		icon = Images["icons/navigation/externallink_medium"],
+		onActivated = onActivated,
+		text = v3.startBtn,
+		buttonRef = 0
+	}
+
+	if not FFlagAgeVerificationFocusNav then
+		buttonRef = nil
+	end
+
+	props2.buttonRef = buttonRef
+	v7.props = props2
+	buttonStackProps.buttons = { v6, v7 }
+	v5.buttonStackProps = buttonStackProps
+	local element = createElement(PartialPageModal, v5, {
 		ViewFrame = React.createElement(
 			"Frame",
 			{
@@ -98,6 +186,21 @@ local function FAEDirectLinkUpsell(props)
 			}
 		)
 	})
+
+	if FFlagAgeVerificationFocusNav then
+		return React.createElement("Frame", {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			SelectionGroup = true,
+			SelectionBehaviorUp = Enum.SelectionBehavior.Stop,
+			SelectionBehaviorDown = Enum.SelectionBehavior.Stop,
+			SelectionBehaviorLeft = Enum.SelectionBehavior.Stop,
+			SelectionBehaviorRight = Enum.SelectionBehavior.Stop,
+			ref = ref
+		}, { Modal = element })
+	end
+
+	return element
 end
 
 return FAEDirectLinkUpsell

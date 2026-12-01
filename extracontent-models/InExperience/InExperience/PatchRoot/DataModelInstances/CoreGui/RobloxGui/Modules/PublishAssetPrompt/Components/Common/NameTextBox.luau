@@ -17,6 +17,8 @@ local CursorKind = UIBlox.App.SelectionImage.CursorKind
 local extended = Roact.PureComponent:extend("NameTextBox")
 local defineFastFlag = game:DefineFastFlag("RemoveNameRegex", false)
 
+local FFlagPublishAssetPromptHandleInvalidUtf8 = require(script.Parent.Parent.Parent.Flags.FFlagPublishAssetPromptHandleInvalidUtf8)
+
 extended.validateProps = t.strictInterface({
 	Size = t.optional(t.UDim2),
 	Position = t.optional(t.UDim2),
@@ -66,14 +68,16 @@ function extended:init()
 	function self.onTextChanged(p)
 		local text = p.Text
 
+		local v = not FFlagPublishAssetPromptHandleInvalidUtf8 or utf8.len(text) ~= nil
+
 		local maxLength = self.props.maxLength
 
-		if isNameTooLong(text, maxLength) then -- inferred equivalent call
+		if v and isNameTooLong(text, maxLength) then -- inferred equivalent call
 			text = string.sub(text, 1, utf8.offset(text, maxLength + 1) - 1)
 			p.Text = text
 		end
 
-		local isNameValid = self:checkIsNameValid(text)
+		local isNameValid = v and self:checkIsNameValid(text)
 
 		local lastValidName = self.state.lastValidName
 

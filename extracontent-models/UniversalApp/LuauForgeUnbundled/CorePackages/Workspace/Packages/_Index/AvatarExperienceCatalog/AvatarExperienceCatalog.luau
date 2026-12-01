@@ -34,6 +34,17 @@ local module24 = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExp
 
 require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/Stores")
 
+require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/Components/AnimationAutoplay/Types")
+
+local function loadAnimationAutoplay()
+	return {
+		AnimationAutoplayRules = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/Components/AnimationAutoplay/AnimationAutoplayRules"),
+		AnimationAutoplayTuning = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/Components/AnimationAutoplay/AnimationAutoplayTuning"),
+		AutoplayStage = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/Components/AnimationAutoplay/AutoplayStage"),
+		measureAnimationTiles = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/Components/AnimationAutoplay/measureAnimationTiles")
+	}
+end
+
 local v6 = {
 	getWidgetListInfo = module,
 	getWidgetListInfoSearch = module2,
@@ -91,7 +102,8 @@ return {
 			ItemReplacedOnAvatarPrompt = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/Components/Prompts/ItemReplacedOnAvatarPrompt"),
 			ItemsUnavailablePrompt = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/Components/Prompts/ItemsUnavailablePrompt"),
 			TimeoutStatusPrompt = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/Components/Prompts/TimeoutStatusPrompt")
-		}
+		},
+		loadAnimationAutoplay = loadAnimationAutoplay
 	},
 	Constants = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/Constants"),
 	WidgetConstants = module24,

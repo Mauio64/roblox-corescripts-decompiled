@@ -1,4 +1,5 @@
-local parent = script:FindFirstAncestor("UserList").Parent
+local UserList = script:FindFirstAncestor("UserList")
+local parent = UserList.Parent
 
 local React = require(parent.React)
 local Foundation = require(parent.Foundation)
@@ -11,6 +12,8 @@ local IconButton = Foundation.IconButton
 local IconName = Enums.IconName
 local IconSize = Enums.IconSize
 local IconVariant = Enums.IconVariant
+
+require(UserList.Common.Types)
 
 local function UserListHeader(props)
 	local createElement = React.createElement

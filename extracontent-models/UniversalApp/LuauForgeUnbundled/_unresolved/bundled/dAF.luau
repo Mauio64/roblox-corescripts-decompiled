@@ -1,1 +1,1 @@
-return require("@luauforge/bundled/ciE").Models.UserModel
+return { Button = "Button", Scroll = "Scroll" }

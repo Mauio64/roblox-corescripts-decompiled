@@ -10,6 +10,8 @@ local Signals = require(parent.Signals)
 local SignalsReact = require(parent.SignalsReact)
 local useSignalState = SignalsReact.useSignalState
 local FFlagGameInviteInExpJoinCta = require(GameInvite.Flags.FFlagGameInviteInExpJoinCta)
+local NotificationsCommon2 = require(parent.NotificationsCommon)
+local isGameInviteJoinForPioneerEnabled = NotificationsCommon2.isGameInviteJoinForPioneerEnabled
 local GameInviteConstants = require(GameInvite.GameInviteConstants)
 
 local SharedFlags = require(parent.SharedFlags)
@@ -75,7 +77,7 @@ local function GameInviteInviteButton(props)
 
 	local localizedStrings = getLocalizedStrings(v)
 
-	if FFlagGameInviteInExpJoinCta then
+	if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then
 		local content
 
 		if v3 == nil or v3 == InviteStatus.Failed then

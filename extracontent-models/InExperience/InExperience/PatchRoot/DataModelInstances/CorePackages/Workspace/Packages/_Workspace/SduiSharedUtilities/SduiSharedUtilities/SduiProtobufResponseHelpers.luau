@@ -9,13 +9,8 @@ require(SduiSharedUtilities.SduiIntegrationTypes)
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSduiHydrationDataCamelCasePropertyKeys = SharedFlags.FFlagSduiHydrationDataCamelCasePropertyKeys
-
 local SharedFlags2 = require(parent.SharedFlags)
-local FFlagEnableHomepagePromptsForModalsAndBanners = SharedFlags2.FFlagEnableHomepagePromptsForModalsAndBanners
-local SharedFlags3 = require(parent.SharedFlags)
-local FFlagPromptsHandlerEnabled = SharedFlags3.FFlagPromptsHandlerEnabled
-local SharedFlags4 = require(parent.SharedFlags)
-local FFlagSduiSandboxContentInputData = SharedFlags4.FFlagSduiSandboxContentInputData
+local FFlagSduiSandboxContentInputData = SharedFlags2.FFlagSduiSandboxContentInputData
 
 local function decodeProto(p, str)
 	if typeof(str) == "string" then
@@ -132,12 +127,7 @@ function SduiProtobufResponseHelpers.parsePageEntriesFromResponse(p)
 
 		local identifier = page_entry.page_entry.identifier
 		local title = page_entry.page_entry.title
-		local category
-
-		if FFlagEnableHomepagePromptsForModalsAndBanners or FFlagPromptsHandlerEnabled then
-			category = page_entry.page_entry.category
-		end
-
+		local category = page_entry.page_entry.category
 		local surfacing = parseSurfacing(page_entry.page_entry.surfacing)
 
 		if identifier == "" then

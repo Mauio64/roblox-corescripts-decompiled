@@ -5,16 +5,24 @@ local React = require(parent.React)
 local Foundation = require(parent.Foundation)
 local useTokens = Foundation.Hooks.useTokens
 local RoactNavigation = require(parent.RoactNavigation)
+local SignalsReact = require(parent.SignalsReact)
+local useSignalState = SignalsReact.useSignalState
 
 local WorkshopWindowContext = require(AvatarWorkshop.Contexts.WorkshopWindowContext)
 local WorkshopNavigator = require(AvatarWorkshop.Navigation.Navigators.WorkshopNavigator)
+local getAvatarStateStore = require(AvatarWorkshop.Stores.Getters.getAvatarStateStore)
 
 local appContainer = RoactNavigation.createAppContainer(WorkshopNavigator)
 
 local function AvatarWorkshopWindow(p)
 	local v = useTokens()
+	local v2 = useSignalState(getAvatarStateStore)
 
-	local v2 = React.useMemo(function()
+	React.useEffect(function()
+		v2.loadCurrentAvatar()
+	end, { v2 })
+
+	local v3 = React.useMemo(function()
 		return { verticalLayout = p.verticalLayout, onClose = p.onClose }
 	end, { p.verticalLayout, p.onClose })
 
@@ -30,7 +38,7 @@ local function AvatarWorkshopWindow(p)
 			Corner = React.createElement("UICorner", { CornerRadius = UDim.new(0, v.Radius.Medium) }),
 			Navigation = React.createElement(
 				WorkshopWindowContext.Provider,
-				{ value = v2 },
+				{ value = v3 },
 				React.createElement(appContainer)
 			)
 		}

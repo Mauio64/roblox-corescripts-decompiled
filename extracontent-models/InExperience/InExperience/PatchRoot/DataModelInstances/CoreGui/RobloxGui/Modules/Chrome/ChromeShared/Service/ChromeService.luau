@@ -12,6 +12,7 @@ local InExperienceLocales = require(CorePackages.Workspace.Packages.InExperience
 local Localization = InExperienceLocales.Localization
 
 local Chrome = require(CorePackages.Workspace.Packages.Chrome)
+local SideSheetOpenBehavior = Chrome.Enums.SideSheetOpenBehavior
 local SideSheetPlacement = Chrome.Enums.SideSheetPlacement
 
 local Signal = AppCommonLib.Signal
@@ -38,6 +39,8 @@ local FFlagIntegrationsChromeShortcutTelemetry = require(ChromeShared.Parent.Fla
 local defineFastFlag = game:DefineFastFlag("ChromeDeprecateMRUs", false)
 local isSideSheetEnabled = require(CorePackages.Workspace.Packages.InExperienceSideSheetUtils.isSideSheetEnabled)
 local FFlagEnableSideSheetWidgets = SharedFlags.FFlagEnableSideSheetWidgets
+local FFlagAllowGrayUnsupportedFeatures = SharedFlags.FFlagAllowGrayUnsupportedFeatures
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagSideSheetUnifiedMenuOrder = SharedFlags.FFlagSideSheetUnifiedMenuOrder
 local Flags = require(ChromeShared.Flags)
 local FFlagEnableChromeWindowsNotInMenu = Flags.FFlagEnableChromeWindowsNotInMenu
@@ -388,8 +391,14 @@ function ChromeService:register(state)
 	self._integrationsConnections[state.id] = {}
 	local connections = self._integrationsConnections[state.id]
 
-	if isSideSheetEnabled and state.sideSheetPlacement == nil then
-		state.sideSheetPlacement = SideSheetPlacement.BelowFold
+	if isSideSheetEnabled then
+		if state.sideSheetPlacement == nil then
+			state.sideSheetPlacement = SideSheetPlacement.BelowFold
+		end
+
+		if FFlagKeepSideSheetOpenBesideMenu and state.sideSheetOpenBehavior == nil then
+			state.sideSheetOpenBehavior = SideSheetOpenBehavior.CloseSheet
+		end
 	end
 
 	if state.initialAvailability == nil then
@@ -1031,39 +1040,49 @@ function ChromeService:activate(p, p2)
 	local v = nil
 
 	if self._integrations[p] then
-		local activated = self._integrations[p].activated
+		local integration = self._integrations[p]
 
-		if FFlagIntegrationsChromeShortcutTelemetry then
-			self._onIntegrationActivated:fire(p, p2)
+		if FFlagAllowGrayUnsupportedFeatures and integration.isDisabled then
+			if integration.disabledActivated then
+				integration.disabledActivated(integration)
+			end
+
+			return
 		else
-			self._onIntegrationActivated:fire(p)
-		end
+			local activated = self._integrations[p].activated
 
-		self:storeChromeInteracted()
+			if FFlagIntegrationsChromeShortcutTelemetry then
+				self._onIntegrationActivated:fire(p, p2)
+			else
+				self._onIntegrationActivated:fire(p)
+			end
 
-		if activated then
-			local success, result = pcall(function()
-				activated(self._integrations[p])
+			self:storeChromeInteracted()
 
-				if not FFlagEnableConsoleExpControls then
-					self:disableFocusNav()
+			if activated then
+				local success, result = pcall(function()
+					activated(self._integrations[p])
+
+					if not FFlagEnableConsoleExpControls then
+						self:disableFocusNav()
+					end
+				end)
+
+				if not success then
+					warn("ChromeService: activate error thrown for " .. p)
+					v = result
 				end
-			end)
+			else
+				if self._subMenuConfig[p] then
+					self:toggleSubMenu(p)
+				end
 
-			if not success then
-				warn("ChromeService: activate error thrown for " .. p)
-				v = result
-			end
-		else
-			if self._subMenuConfig[p] then
-				self:toggleSubMenu(p)
+				self:toggleWindow(p)
 			end
 
-			self:toggleWindow(p)
-		end
-
-		if self._currentSubMenu:get() ~= p then
-			self._currentSubMenu:set(nil)
+			if self._currentSubMenu:get() ~= p then
+				self._currentSubMenu:set(nil)
+			end
 		end
 	end
 

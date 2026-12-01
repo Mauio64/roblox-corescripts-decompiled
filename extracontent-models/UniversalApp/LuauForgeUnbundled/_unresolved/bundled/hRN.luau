@@ -1,7 +1,6 @@
-local CorePackages = game:GetService("CorePackages")
-local UrlBuilder = require(CorePackages.Packages.UrlBuilder)
-local urlBuilder = UrlBuilder.UrlBuilder
-
-return function(callback)
-	return callback(urlBuilder.static.email.getSetEmail(), "GET")
-end
+return {
+	BuyRobuxSduiPage = require("@luauforge/bundled/hRO"),
+	registerBuyRobuxSduiActions = require("@luauforge/bundled/hUl"),
+	registerBuyRobuxSduiTelemetryHandlers = require("@luauforge/bundled/hUG"),
+	registerBuyRobuxSduiImpressions = require("@luauforge/bundled/hUL")
+}

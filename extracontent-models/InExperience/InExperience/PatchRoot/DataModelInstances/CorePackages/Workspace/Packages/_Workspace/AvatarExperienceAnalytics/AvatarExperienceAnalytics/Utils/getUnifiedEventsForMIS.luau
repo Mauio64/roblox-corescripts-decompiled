@@ -3,6 +3,7 @@ local parent = AvatarExperienceAnalytics.Parent
 
 require(parent.AvatarExperienceCommon)
 local Cryo = require(parent.Cryo)
+require(parent.UnifiedEventEnums)
 
 local CartIdService = require(AvatarExperienceAnalytics.Lib.CartIdService)
 
@@ -12,12 +13,13 @@ local getMarketplaceUnifiedBundleType = require(AvatarExperienceAnalytics.Utils.
 local getWidgetAttributionFields = require(AvatarExperienceAnalytics.Utils.getWidgetAttributionFields)
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXUnifiedEventStrictPayloads = AvatarExperienceFlags.FFlagAXUnifiedEventStrictPayloads
+require(AvatarExperienceAnalytics.Generated.UnifiedEventTypes)
 
 local function appendMISPrefixToCartId(p: string) -- 3 equivalent calls inferred from this helper
 	return "MIS_" .. p
 end
 
-return function(items, items2, data, data2, action, surface: number?, p, p2)
+return function(items, items2, data, data2, action, surface, p, p2)
 	local itemIds = {}
 	local total = 0
 	local itemIds2 = {}

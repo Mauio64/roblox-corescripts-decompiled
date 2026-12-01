@@ -1,5 +1,6 @@
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/Foundation")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/React")
+require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/Signals")
 local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SignalsReact")
 local SocialCarousel = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SocialCarousel")
 local ViewRecyclerReact = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/ViewRecyclerReact")
@@ -7,13 +8,17 @@ local ViewRecyclerReact = require("@game/CorePackages/Workspace/Packages/_Worksp
 local ChatLandingModalContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ChatLandingModal/ChatLandingModalContainer")
 local ConversationGroupsEntryContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ConversationGroupsEntryContainer")
 local ConversationListItemKind = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ConversationListItemKind")
+require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ConversationListTrailingItems")
 local ConversationRow = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ConversationRow/ConversationRow")
 local ConversationRowBindingHost = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ConversationRow/ConversationRowBindingHost")
+local useMarkedRowRef = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ConversationRow/useMarkedRowRef")
 local PartyQuickStartContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/PartyQuickStartContainer")
+local useChatPagePadding = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Contexts/ChatPagePadding/useChatPagePadding")
 
 local FFlagAppChatUseBindingViewRecyclerConversationRow = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatUseBindingViewRecyclerConversationRow")
 
 local constants = SocialCarousel.Constants
+local text = Foundation.Text
 local view = Foundation.View
 local v5 = { readiness = ViewRecyclerReact.RecyclableViewReadiness.ReadyOnCommit }
 
@@ -56,9 +61,11 @@ end
 local function StatefulConversationItemView(p2)
 	local v6 = SignalsReact.useSignalState(p2.itemSignal)
 	local v7 = SignalsReact.useSignalState(v6.presentationSignal)
+	local v8 = useMarkedRowRef(p2.itemSignal)
 
 	local createElement = React.createElement
-	local v9 = {
+	local v10 = {
+		ref = v8,
 		conversationId = v6.id,
 		entryHeight = v7.entryHeight,
 		isSquadEnabled = v7.isSquadEnabled,
@@ -71,9 +78,9 @@ local function StatefulConversationItemView(p2)
 		localUserId = v7.localUserId,
 		debugCellValue = 0
 	}
-	local v10 = if v7.isDebugEnabled then v6.id else nil
-	v9.debugCellValue = v10
-	return createElement(ConversationRow, v9)
+	local v11 = if v7.isDebugEnabled then v6.id else nil
+	v10.debugCellValue = v11
+	return createElement(ConversationRow, v10)
 end
 
 local function BindingConversationItemView(p2)
@@ -109,9 +116,44 @@ local function SocialCarouselItemView(p2)
 	return createElement(entry, v7)
 end
 
+local function TrailingTextItemView(p2)
+	local v6 = SignalsReact.useSignalState(p2.itemSignal)
+	local v7 = v6.kind == ConversationListItemKind.SectionHeader
+	local v8 = useChatPagePadding()
+	return React.createElement(view, {
+		tag = "size-full-0 auto-y padding-y-small",
+		padding = { left = UDim.new(0, v8.left), right = UDim.new(0, v8.right) }
+	}, {
+		Text = React.createElement(text, {
+			tag = {
+				["size-full-0 auto-y text-wrap text-align-x-left"] = true,
+				["text-title-medium content-emphasis"] = v7,
+				["text-body-small content-default"] = not v7
+			},
+			Text = v6.text
+		})
+	})
+end
+
+local function SuggestedUserItemView(p2)
+	local v6 = SignalsReact.useSignalState(p2.itemSignal)
+	local renderSuggestedUser = SignalsReact.useSignalState(v6.presentationSignal).renderSuggestedUser
+	local v7 = useChatPagePadding()
+	local createElement = React.createElement
+	local v9 = {
+		tag = "size-full-0 auto-y",
+		padding = { left = UDim.new(0, v7.left), right = UDim.new(0, v7.right) }
+	}
+
+	local id = v6.id
+	local v11 = if renderSuggestedUser ~= nil then renderSuggestedUser(v6.suggestedUser) else nil
+	return createElement(view, v9, { [id] = v11 })
+end
+
 local recyclableView = ViewRecyclerReact.createRecyclableView(StatefulConversationItemView, v5)
 local v6 = ViewRecyclerReact.createRecyclableView(BindingConversationItemView)
 local recyclableView2 = ViewRecyclerReact.createRecyclableView(CanvasPaddingItemView)
+local recyclableView3 = ViewRecyclerReact.createRecyclableView(TrailingTextItemView, v5)
 
 local freeze = table.freeze
 local v7 = {
@@ -130,7 +172,11 @@ v7[conversation] = v6
 v7[ConversationListItemKind.GroupLink] = ViewRecyclerReact.createRecyclableView(GroupLinkItemView, v5)
 v7[ConversationListItemKind.QuickStartLink] = ViewRecyclerReact.createRecyclableView(QuickStartItemView, v5)
 
+v7[ConversationListItemKind.SectionHeader] = recyclableView3
 v7[ConversationListItemKind.SocialCarousel] = ViewRecyclerReact.createRecyclableView(SocialCarouselItemView, v5)
+
+v7[ConversationListItemKind.StatusText] = recyclableView3
+v7[ConversationListItemKind.SuggestedUser] = ViewRecyclerReact.createRecyclableView(SuggestedUserItemView, v5)
 local frozen = freeze(v7)
 
 return table.freeze({
@@ -189,6 +235,14 @@ return table.freeze({
 			customTileList = p2,
 			isInExperience = p3,
 			unifiedLogging = p4
+		}
+	end,
+	suggestedUser = function(p2, p3)
+		return {
+			id = p2.id,
+			kind = ConversationListItemKind.SuggestedUser,
+			suggestedUser = p2,
+			presentationSignal = p3
 		}
 	end
 })

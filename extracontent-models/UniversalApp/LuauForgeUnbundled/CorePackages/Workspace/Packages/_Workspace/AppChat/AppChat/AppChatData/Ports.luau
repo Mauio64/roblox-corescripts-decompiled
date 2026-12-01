@@ -1,4 +1,4 @@
-local module = require("@luauforge/deferred/ioT")
+local module = require("@luauforge/deferred/iAb")
 
 local createHttpPort = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/AppChatData/Ports/createHttpPort")
 local NotificationService = game:GetService("NotificationService")

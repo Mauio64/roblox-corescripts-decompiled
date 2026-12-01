@@ -12,6 +12,8 @@ local useDesignTokens = require("@game/CorePackages/Workspace/Packages/_Workspac
 local getLocalizedPrice = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceUIKit/AvatarExperienceUIKit/ItemCard/Utils/getLocalizedPrice")
 
 local fFlagAXDurablesFooter = AvatarExperienceFlags.FFlagAXDurablesFooter
+local fFlagAXItemCardComponentsMemo = AvatarExperienceFlags.FFlagAXItemCardComponentsMemo
+local fFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
 
 local function renderIconTextPair(props)
 	local children = {}
@@ -41,17 +43,16 @@ local function renderIconTextPair(props)
 end
 
 local function renderContentChildren(content, p2, textLayoutOrder, p3, resolvedColorStyle, tokens, designTokens)
-	local v5 = nil
-	local v6, v7, v8
+	local v5, v6, v7, v8
 
 	if content.type == "price" then
-		v6 = getLocalizedPrice(content.price)
-		v5 = "robux"
+		v5 = getLocalizedPrice(content.price)
+		v6 = "robux"
 		v7 = "RobuxIcon"
 		v8 = "Amount"
 	elseif content.type == "timedOption" then
-		v5 = content.icon
-		v6 = content.text
+		v6 = content.icon
+		v5 = content.text
 		v7 = "TimedOptionIcon"
 		v8 = "TimedOptionText"
 	else
@@ -59,14 +60,18 @@ local function renderContentChildren(content, p2, textLayoutOrder, p3, resolvedC
 			return {}
 		end
 
-		v6 = content.text
-		v7 = "Text"
+		if fFlagAXIaBPlusExclusiveUpsell then
+			v6 = content.icon
+		end
+
+		v5 = content.text
+		v7 = fFlagAXIaBPlusExclusiveUpsell and "TextIcon" or "Text"
 		v8 = "Text"
 	end
 
 	local v10 = {
-		iconName = v5,
-		text = v6,
+		iconName = v6,
+		text = v5,
 		iconKey = `{p2}{v7}`,
 		textKey = `{p2}{v8}`,
 		iconLayoutOrder = textLayoutOrder,
@@ -76,7 +81,7 @@ local function renderContentChildren(content, p2, textLayoutOrder, p3, resolvedC
 		designTokens = 0
 	}
 
-	if v5 then
+	if v6 then
 		textLayoutOrder = p3
 	end
 
@@ -199,6 +204,7 @@ local function ItemCardPriceLine(p2)
 				Padding = UDim.new(0, v5.Gap.XXSmall)
 			}),
 			ItemCardPriceLineRobuxIcon = 0,
+			ItemCardPriceLineTextIcon = 0,
 			ItemCardPriceLineAmount = 0
 		}
 
@@ -211,14 +217,23 @@ local function ItemCardPriceLine(p2)
 		}) else nil
 		v12.ItemCardPriceLineRobuxIcon = v13
 
+		local v14 = if fFlagAXIaBPlusExclusiveUpsell and p2.content.type == "text" and p2.content.icon then React.createElement(icon, {
+			name = p2.content.icon,
+			style = v7,
+			size = v8,
+			LayoutOrder = 1,
+			testId = "priceLineTextIcon"
+		}) else nil
+		v12.ItemCardPriceLineTextIcon = v14
+
 		local createElement2 = React.createElement
 
-		local v16 = if p2.content.type == "price" then getLocalizedPrice(p2.content.price) else p2.content.text
+		local v17 = if p2.content.type == "price" then getLocalizedPrice(p2.content.price) else p2.content.text
 		v12.ItemCardPriceLineAmount = createElement2(text, {
 			textStyle = v7,
 			fontStyle = v9,
 			LayoutOrder = 2,
-			Text = v16,
+			Text = v17,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextYAlignment = Enum.TextYAlignment.Center,
 			AutomaticSize = Enum.AutomaticSize.XY,
@@ -228,7 +243,7 @@ local function ItemCardPriceLine(p2)
 	end
 end
 
-if AvatarExperienceFlags.FFlagAXItemCardComponentsMemo then
+if fFlagAXItemCardComponentsMemo then
 	return (React.memo(ItemCardPriceLine))
 end
 

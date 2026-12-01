@@ -1,3 +1,1 @@
-require("@luauforge/bundled/gnX")
-
-return {}
+return (require("@game/CorePackages/Workspace/Packages/_Index/Charts/Charts"))

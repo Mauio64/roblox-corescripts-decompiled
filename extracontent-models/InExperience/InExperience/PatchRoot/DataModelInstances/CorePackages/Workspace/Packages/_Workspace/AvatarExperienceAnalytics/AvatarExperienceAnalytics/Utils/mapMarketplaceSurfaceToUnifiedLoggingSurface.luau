@@ -2,6 +2,7 @@ local AvatarExperienceAnalytics = script:FindFirstAncestor("AvatarExperienceAnal
 local parent = AvatarExperienceAnalytics.Parent
 
 local AvatarExperienceNavigation = require(parent.AvatarExperienceNavigation)
+local UnifiedEventEnums = require(parent.UnifiedEventEnums)
 local UnifiedLoggingSurface = AvatarExperienceNavigation.Enums.UnifiedLoggingSurface
 
 local ImpressionEnums = require(AvatarExperienceAnalytics.Enums.ImpressionEnums)
@@ -23,11 +24,11 @@ for _, v2 in MarketplaceSurfaceType do
 	set[v2] = true
 end
 
-local set2 = {}
+local marketplaceUnifiedSurfaceNumberSet = {}
 
-for _, v2 in UnifiedLoggingSurface do
-	if not set[v2] then
-		set2[v2] = true
+for _, marketplaceUnifiedSurfaceNumber in UnifiedEventEnums.MarketplaceUnifiedSurfaceNumbers do
+	if not set[marketplaceUnifiedSurfaceNumber] then
+		marketplaceUnifiedSurfaceNumberSet[marketplaceUnifiedSurfaceNumber] = true
 	end
 end
 
@@ -42,7 +43,11 @@ local function mapMarketplaceSurfaceToUnifiedLoggingSurface(p: number?)
 		return v2
 	end
 
-	return if set2[p] then p else nil
+	if marketplaceUnifiedSurfaceNumberSet[p] then
+		return UnifiedEventEnums.toMarketplaceUnifiedSurface(p)
+	end
+
+	return nil
 end
 
 return mapMarketplaceSurfaceToUnifiedLoggingSurface

@@ -35,7 +35,7 @@ local function signUpRequest(p, p2) -- 1 equivalent call inferred from this help
 	return SignUpRequests.signUpV2(p, p2, {})
 end
 
-return function(p, _, object, _, _, p2, p3, _, _)
+return function(p, _, object, _, _, p2, p3, _, _: string?)
 	return signUpRequest(p, p2):andThen(function(p4) -- inferred equivalent call
 		object:BroadcastNotification("", NotificationType.DID_SIGN_UP)
 

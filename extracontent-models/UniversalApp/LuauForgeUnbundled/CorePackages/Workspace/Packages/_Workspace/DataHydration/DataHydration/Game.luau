@@ -48,8 +48,14 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydr
 require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Game/GamePass/GamePassStoreTypes")
 require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Game/GameDeveloperProduct/GameDeveloperProductStoreTypes")
 require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Game/GameSubscription/GameSubscriptionStoreTypes")
+require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Game/GamePassVote/GamePassVoteStoreTypes")
 
 local fFlagLuaAppDataHydrationConnectionsPlayedStore = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagLuaAppDataHydrationConnectionsPlayedStore
+local fFlagSduiToggleGamePassVote = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagSduiToggleGamePassVote
+
+local v6 = if fFlagSduiToggleGamePassVote then require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Game/GamePassVote/createGamePassVoteStore") else nil
+
+local v7 = if fFlagSduiToggleGamePassVote then require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Game/GamePassVote/getGamePassVoteStore") else nil
 
 if not fFlagLuaAppDataHydrationConnectionsPlayedStore then
 	module21 = nil
@@ -62,6 +68,8 @@ end
 return {
 	createGamePassStore = createGamePassStore,
 	getGamePassStore = getGamePassStore,
+	createGamePassVoteStore = v6,
+	getGamePassVoteStore = v7,
 	createGameDeveloperProductStore = createGameDeveloperProductStore,
 	getGameDeveloperProductStore = getGameDeveloperProductStore,
 	createGameSubscriptionStore = createGameSubscriptionStore,

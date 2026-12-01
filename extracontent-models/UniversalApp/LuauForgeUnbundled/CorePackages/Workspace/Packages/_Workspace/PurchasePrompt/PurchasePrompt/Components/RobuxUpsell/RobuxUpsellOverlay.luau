@@ -1,5 +1,6 @@
 local Players = game:GetService("Players")
 local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
 
 local PurchasePromptDeps = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePromptDeps")
 local roact = PurchasePromptDeps.Roact
@@ -8,6 +9,11 @@ local iapExperience = PurchasePromptDeps.IAPExperience
 local robuxUpsellFlow = iapExperience.PurchaseFlow.RobuxUpsellFlow
 local robuxUpsellFlowState = iapExperience.PurchaseFlow.RobuxUpsellFlowState
 local u13ConfirmType = iapExperience.PurchaseFlow.U13ConfirmType
+local manageRecommendationsInputOwner = iapExperience.ManageRecommendationsInputOwner
+
+local fFlagPurchasePromptVLOPUpsellSettingsEntryPoint = iapExperience.Flags.FFlagPurchasePromptVLOPUpsellSettingsEntryPoint
+
+local fFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint = iapExperience.Flags.FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint
 local purchaseErrorType = iapExperience.PurchaseFlow.PurchaseErrorType
 require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Models/RobuxUpsell")
 
@@ -22,6 +28,7 @@ local GetFFlagDisablePurchasePromptFunctionForMaquettes = require("@game/CorePac
 local PaymentPlatform = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Enums/PaymentPlatform")
 local getPaymentPlatform = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Utils/getPaymentPlatform")
 local getUnifiedPurchaseModalType = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Utils/getUnifiedPurchaseModalType")
+local isAvatarItemPurchase = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Utils/isAvatarItemPurchase")
 local emitPerformanceMetrics = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Utils/emitPerformanceMetrics")
 local ExternalSettings = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Services/ExternalSettings")
 local UnifiedPurchaseTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Events/UnifiedPurchaseTelemetry")
@@ -174,14 +181,32 @@ end
 
 function extended.didMount(p2)
 	ContextActionService:BindCoreAction("ProductPurchaseConfirmButtonBind", function(p3, p4, p5)
+		if
+			(fFlagPurchasePromptVLOPUpsellSettingsEntryPoint or fFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint)
+			and manageRecommendationsInputOwner.ownsInput(GuiService.SelectedCoreObject)
+		then
+			return Enum.ContextActionResult.Pass
+		end
+
 		if p4 == Enum.UserInputState.Begin then
 			p2.confirmButtonPressed()
 		end
+
+		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.ButtonA)
 	ContextActionService:BindCoreAction("ProductPurchaseCancelButtonBind", function(p3, p4, p5)
+		if
+			(fFlagPurchasePromptVLOPUpsellSettingsEntryPoint or fFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint)
+			and manageRecommendationsInputOwner.isOpen()
+		then
+			return Enum.ContextActionResult.Pass
+		end
+
 		if p4 == Enum.UserInputState.Begin then
 			p2.cancelButtonPressed()
 		end
+
+		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.ButtonB)
 end
 
@@ -391,6 +416,9 @@ function extended:render()
 	local v8 = if fFlagUnifiedPurchaseFlowMarketplaceUIImprovements then props2.purchaseAnalyticsMetadata and props2.purchaseAnalyticsMetadata.surface == "Catalog" else nil
 	v7.hideUserRobuxBalance = v8
 
+	local v9 = if fFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint then isAvatarItemPurchase(props2.requestType) else nil
+	v7.isMarketplacePurchase = v9
+
 	v7.cartPricingResponse = props2.cartPricingResponse
 	v7.collectibleItemId = props2.collectibleItemId
 	v7.isCartPricingLoading = props2.isCartPricingLoading
@@ -399,8 +427,8 @@ function extended:render()
 	v7.setPostPurchaseActions = props2.setPostPurchaseActions
 	v7.onRobloxPlusButtonActivated = props2.onRobloxPlusButtonActivated
 	v7.robloxPlusDiscountPercentage = props2.robloxPlusDiscountPercentage
-	local v9 = if fFlagLuaAppsEnablePromptVIPServerPurchase then props2.isMonthlyPrice else nil
-	v7.isMonthlyPrice = v9
+	local v10 = if fFlagLuaAppsEnablePromptVIPServerPurchase then props2.isMonthlyPrice else nil
+	v7.isMonthlyPrice = v10
 
 	v7.purchaseState = self:getFlowState()
 	v7.errorType = self:getErrorType()

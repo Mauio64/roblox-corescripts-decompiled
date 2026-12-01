@@ -1,13 +1,7 @@
-local CorePackages = game:GetService("CorePackages")
+local module = require("@luauforge/bundled/dSq")
 
-local Rodux = require(CorePackages.Packages.Rodux)
-local module = require("@luauforge/bundled/dzP")
-local module2 = require("@luauforge/bundled/dSu")
-require("@luauforge/bundled/dPs")
+require("@luauforge/bundled/dSs")
 
-return Rodux.createReducer({}, {
-	[module2.name] = function(p2, p3)
-		module.isType(p3.uprankedItems, "table", "items data must be a table.")
-		return p3.uprankedItems
-	end
-})
+return module.makeActionCreator("SetAvailableHeadShapes", function(p2)
+	return { headShapes = p2 }
+end)

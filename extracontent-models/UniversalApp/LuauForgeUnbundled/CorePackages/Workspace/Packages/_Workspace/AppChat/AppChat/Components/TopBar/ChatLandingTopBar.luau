@@ -18,6 +18,7 @@ local useTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/A
 local ChatConversationTelemetryLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Telemetry/Layers/ChatConversationTelemetryLayer")
 local ChatLandingTelemetryEvents = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ChatLandingTelemetryEvents")
 local streamNotificationsBellIcon = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/StreamNotifications").StreamNotificationsBellIcon
+local useDisplayOrderAboveFriendsChat = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/App/useDisplayOrderAboveFriendsChat")
 
 local iconButton = UIBlox.App.Button.IconButton
 local images = UIBlox.App.ImageSet.Images
@@ -25,6 +26,7 @@ local DomLocators = require("@game/CorePackages/Workspace/Packages/_Workspace/Ap
 
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags")
 local getFFlagIsSquadEnabled = SharedFlags.GetFFlagIsSquadEnabled
+local fFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagAppChatFoundationSearchInput = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatFoundationSearchInput")
 local FFlagAppChatWideAlwaysVisibleSearchBox = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatWideAlwaysVisibleSearchBox")
 local fFlagEnableHeaderBarButtonsUpdate = SharedFlags.FFlagEnableHeaderBarButtonsUpdate
@@ -102,16 +104,18 @@ local function ChatLandingTopBar(p2)
 	local v7 = useChatLandingVisibility()
 	local v8 = useTelemetry(ChatConversationTelemetryLayer.Context)
 
+	local v9 = if fFlagKeepSideSheetOpenBesideMenu then useDisplayOrderAboveFriendsChat() else nil
+
 	local shouldRenderCenter = v6.shouldRenderCenter
 	local rightHidden = v6.rightHidden
 	local headerText = v6.headerText or { raw = "", shouldLocalize = false }
 
-	local v11 = if headerText.shouldLocalize then headerText.raw or nil else nil
-	local v12 = useLocalization({ headerText = v11 })
+	local v12 = if headerText.shouldLocalize then headerText.raw or nil else nil
+	local v13 = useLocalization({ headerText = v12 })
 
-	local headerText2 = headerText.shouldLocalize and v12.headerText or headerText.raw or ""
+	local headerText2 = headerText.shouldLocalize and v13.headerText or headerText.raw or ""
 
-	local v13 = React.useCallback(function()
+	local v14 = React.useCallback(function()
 		return React.createElement(ChatLandingSearchRow, {
 			exitVariant = screenProps2 and "Cancel" or "Chevron"
 		})
@@ -119,13 +123,13 @@ local function ChatLandingTopBar(p2)
 
 	if shouldRenderCenter then
 		if not FFlagAppChatFoundationSearchInput then
-			v13 = fn
+			v14 = fn
 		end
 	else
-		v13 = nil
+		v14 = nil
 	end
 
-	local v14 = React.useCallback(function()
+	local v15 = React.useCallback(function()
 		setScreenTopBar(EnumScreens.ChatLanding, {
 			shouldRenderCenter = true,
 			shouldAutoFocusCenter = true,
@@ -135,16 +139,16 @@ local function ChatLandingTopBar(p2)
 		v8.emit(ChatLandingTelemetryEvents.ChatLandingSearchBtnClicked, {})
 	end, { v8, setScreenTopBar })
 
-	local v15 = React.useCallback(function()
+	local v16 = React.useCallback(function()
 		navigation.navigate(EnumScreens.CreateNewChat)
 		v8.emit(ChatLandingTelemetryEvents.ChatLandingComposeBtnClicked, {})
 	end, { v8, navigation })
 
-	local v16 = React.useCallback(function()
+	local v17 = React.useCallback(function()
 		v8.emit(ChatLandingTelemetryEvents.ChatLandingNotifBtnClicked, {})
 	end, { v8 })
 
-	local v17 = React.useCallback(function()
+	local v18 = React.useCallback(function()
 		return React.createElement(flyoutLeftHeader, {
 			titleText = headerText2,
 			isFlyoutEntrypointEnabled = flyoutSidePanelIXP.isFlyoutSidePanelEnabled(),
@@ -152,10 +156,10 @@ local function ChatLandingTopBar(p2)
 		})
 	end, { headerText2 })
 
-	local v18 = v7.topBarShowSearch
+	local v19 = v7.topBarShowSearch
 
 	if FFlagAppChatWideAlwaysVisibleSearchBox and screenProps2 then
-		v18 = false
+		v19 = false
 	end
 
 	local topBarShowCreateChatGroup = v7.topBarShowCreateChatGroup
@@ -171,12 +175,12 @@ local function ChatLandingTopBar(p2)
 		if fFlagEnableHeaderBarButtonsUpdate then
 			local createElement = React.createElement
 			local view = Foundation.View
-			local v21
+			local v22
 
-			if v18 then
+			if v19 then
 				local createElement2 = React.createElement
 				local iconButton2 = Foundation.IconButton
-				local v22 = {
+				local v23 = {
 					size = Foundation.Enums.InputSize.Medium,
 					isCircular = true,
 					icon = Foundation.Enums.IconName.MagnifyingGlass,
@@ -185,28 +189,7 @@ local function ChatLandingTopBar(p2)
 					onActivated = 0
 				}
 
-				local v23 = if FFlagDebugAppChatEnableDomLocators then DomLocators.chatLandingTopBarIconButton("search") else nil
-				v22.testId = v23
-
-				v22.onActivated = v14
-				v21 = createElement2(iconButton2, v22)
-			end
-
-			local v22
-
-			if topBarShowCreateChatGroup then
-				local createElement2 = React.createElement
-				local iconButton2 = Foundation.IconButton
-				local v23 = {
-					size = Foundation.Enums.InputSize.Medium,
-					isCircular = true,
-					icon = Foundation.Enums.IconName.PencilSquare,
-					testId = 0,
-					LayoutOrder = 2,
-					onActivated = 0
-				}
-
-				local v24 = if FFlagDebugAppChatEnableDomLocators then DomLocators.chatLandingTopBarIconButton("createChat") else nil
+				local v24 = if FFlagDebugAppChatEnableDomLocators then DomLocators.chatLandingTopBarIconButton("search") else nil
 				v23.testId = v24
 
 				v23.onActivated = v15
@@ -215,164 +198,194 @@ local function ChatLandingTopBar(p2)
 
 			local v23
 
+			if topBarShowCreateChatGroup then
+				local createElement2 = React.createElement
+				local iconButton2 = Foundation.IconButton
+				local v24 = {
+					size = Foundation.Enums.InputSize.Medium,
+					isCircular = true,
+					icon = Foundation.Enums.IconName.PencilSquare,
+					testId = 0,
+					LayoutOrder = 2,
+					onActivated = 0
+				}
+
+				local v25 = if FFlagDebugAppChatEnableDomLocators then DomLocators.chatLandingTopBarIconButton("createChat") else nil
+				v24.testId = v25
+
+				v24.onActivated = v16
+				v23 = createElement2(iconButton2, v24)
+			end
+
+			local v24
+
 			if topBarShowNotifications then
 				local createElement2 = React.createElement
-				local v25 = {
+				local v26 = {
 					notificationCount = notificationCount,
 					layoutOrder = 3,
 					entryPoint = 0,
 					onActivated = 0,
-					testId = 0
+					testId = 0,
+					displayOrder = 0
 				}
 
-				local v26 = if fFlagStreamNotificationBellEntryPoint then appPage.Chat else nil
-				v25.entryPoint = v26
-				v25.onActivated = if FFlagAppChatLandingNotifBtnTelemetry then v16 else nil
+				local v27 = if fFlagStreamNotificationBellEntryPoint then appPage.Chat else nil
+				v26.entryPoint = v27
+				v26.onActivated = if FFlagAppChatLandingNotifBtnTelemetry then v17 else nil
 
-				local v28 = if FFlagDebugAppChatEnableDomLocators then DomLocators.chatLandingTopBarIconButton("notifications") else nil
-				v25.testId = v28
-				v23 = createElement2(streamNotificationsBellIcon, v25)
+				local v29 = if FFlagDebugAppChatEnableDomLocators then DomLocators.chatLandingTopBarIconButton("notifications") else nil
+				v26.testId = v29
+
+				v26.displayOrder = v9
+				v24 = createElement2(streamNotificationsBellIcon, v26)
 			end
 
-			local v24 = if topBarShowSnoozeNotifications then React.createElement(SnoozeToastNotificationsButton, {
+			local v25 = if topBarShowSnoozeNotifications then React.createElement(SnoozeToastNotificationsButton, {
 				layoutOrder = 4,
 				size = UDim2.new(0, iconButtonWidth, 1, 0)
 			}) else nil
 			return createElement(view, {
 				tag = "row align-x-right align-y-center gap-xsmall auto-xy"
 			}, {
-				filter = v21,
-				createNewChat = v22,
-				notifications = v23,
-				snoozeChatNotifications = v24
+				filter = v22,
+				createNewChat = v23,
+				notifications = v24,
+				snoozeChatNotifications = v25
 			})
 		else
 			local createElement = React.createElement
 			local fragment = React.Fragment
-			local v21 = v18
-
-			if v21 then
-				if FFlagDebugAppChatEnableDomLocators then
-					v21 = React.createElement(Foundation.IconButton, {
-						size = Foundation.Enums.InputSize.Medium,
-						isCircular = true,
-						icon = Foundation.Enums.IconName.MagnifyingGlass,
-						testId = DomLocators.chatLandingTopBarIconButton("search"),
-						LayoutOrder = 1,
-						onActivated = v14
-					})
-				else
-					v21 = React.createElement(iconButton, {
-						size = UDim2.new(0, iconButtonWidth, 1, 0),
-						icon = images["icons/common/search"],
-						layoutOrder = 1,
-						onActivated = v14
-					})
-				end
-			end
-
-			local v22 = topBarShowCreateChatGroup
+			local v22 = v19
 
 			if v22 then
 				if FFlagDebugAppChatEnableDomLocators then
 					v22 = React.createElement(Foundation.IconButton, {
 						size = Foundation.Enums.InputSize.Medium,
 						isCircular = true,
-						icon = Foundation.Enums.IconName.PlusLarge,
-						testId = DomLocators.chatLandingTopBarIconButton("createChat"),
-						LayoutOrder = 2,
+						icon = Foundation.Enums.IconName.MagnifyingGlass,
+						testId = DomLocators.chatLandingTopBarIconButton("search"),
+						LayoutOrder = 1,
 						onActivated = v15
 					})
 				else
+					v22 = React.createElement(iconButton, {
+						size = UDim2.new(0, iconButtonWidth, 1, 0),
+						icon = images["icons/common/search"],
+						layoutOrder = 1,
+						onActivated = v15
+					})
+				end
+			end
+
+			local v23 = topBarShowCreateChatGroup
+
+			if v23 then
+				if FFlagDebugAppChatEnableDomLocators then
+					v23 = React.createElement(Foundation.IconButton, {
+						size = Foundation.Enums.InputSize.Medium,
+						isCircular = true,
+						icon = Foundation.Enums.IconName.PlusLarge,
+						testId = DomLocators.chatLandingTopBarIconButton("createChat"),
+						LayoutOrder = 2,
+						onActivated = v16
+					})
+				else
 					local createElement2 = React.createElement
-					local v24 = {
+					local v25 = {
 						size = UDim2.new(0, iconButtonWidth, 1, 0),
 						icon = 0,
 						layoutOrder = 2,
 						onActivated = 0
 					}
-					local v25 = if getFFlagIsSquadEnabled() then images["icons/common/plus"] else images["icons/actions/compose"]
-					v24.icon = v25
+					local v26 = if getFFlagIsSquadEnabled() then images["icons/common/plus"] else images["icons/actions/compose"]
+					v25.icon = v26
 
-					v24.onActivated = v15
-					v22 = createElement2(iconButton, v24)
+					v25.onActivated = v16
+					v23 = createElement2(iconButton, v25)
 				end
 			end
 
-			local v23 = topBarShowNotifications
+			local v24 = topBarShowNotifications
 
-			if v23 then
+			if v24 then
 				if FFlagDebugAppChatEnableDomLocators then
 					local createElement2 = React.createElement
 					local view = Foundation.View
-					local v24 = {
+					local v25 = {
 						Size = UDim2.new(0, iconButtonWidth, 0, iconButtonWidth),
 						tag = "row align-x-center align-y-center radius-circle",
 						testId = DomLocators.chatLandingTopBarIconButton("notifications")
 					}
 
 					local createElement3 = React.createElement
-					local v27 = {
+					local v28 = {
 						notificationCount = notificationCount,
 						compactWidth = not screenProps2,
 						entryPoint = 0,
-						onActivated = 0
+						onActivated = 0,
+						displayOrder = 0
 					}
 
-					local v28 = if fFlagStreamNotificationBellEntryPoint then appPage.Chat else nil
-					v27.entryPoint = v28
-					v27.onActivated = if FFlagAppChatLandingNotifBtnTelemetry then v16 else nil
-					v23 = createElement2(view, v24, {
-						BellIcon = createElement3(streamNotificationsBellIcon, v27)
+					local v29 = if fFlagStreamNotificationBellEntryPoint then appPage.Chat else nil
+					v28.entryPoint = v29
+					v28.onActivated = if FFlagAppChatLandingNotifBtnTelemetry then v17 else nil
+
+					v28.displayOrder = v9
+					v24 = createElement2(view, v25, {
+						BellIcon = createElement3(streamNotificationsBellIcon, v28)
 					})
 				else
 					local createElement2 = React.createElement
-					local v25 = {
+					local v26 = {
 						notificationCount = notificationCount,
 						compactWidth = not screenProps2,
 						layoutOrder = 3,
 						entryPoint = 0,
-						onActivated = 0
+						onActivated = 0,
+						displayOrder = 0
 					}
 
-					local v26 = if fFlagStreamNotificationBellEntryPoint then appPage.Chat else nil
-					v25.entryPoint = v26
-					v25.onActivated = if FFlagAppChatLandingNotifBtnTelemetry then v16 else nil
-					v23 = createElement2(streamNotificationsBellIcon, v25)
+					local v27 = if fFlagStreamNotificationBellEntryPoint then appPage.Chat else nil
+					v26.entryPoint = v27
+					v26.onActivated = if FFlagAppChatLandingNotifBtnTelemetry then v17 else nil
+					v26.displayOrder = v9
+					v24 = createElement2(streamNotificationsBellIcon, v26)
 				end
 			end
 
-			local v24 = if topBarShowSnoozeNotifications then React.createElement(SnoozeToastNotificationsButton, {
+			local v25 = if topBarShowSnoozeNotifications then React.createElement(SnoozeToastNotificationsButton, {
 				layoutOrder = 4,
 				size = UDim2.new(0, iconButtonWidth, 1, 0)
 			}) else nil
 			return createElement(fragment, nil, {
-				filter = v21,
-				createNewChat = v22,
-				notifications = v23,
-				snoozeChatNotifications = v24
+				filter = v22,
+				createNewChat = v23,
+				notifications = v24,
+				snoozeChatNotifications = v25
 			})
 		end
 	end
 
-	local v21 = React.useCallback(fn2, {
+	local v22 = React.useCallback(fn2, {
 		iconButtonWidth,
 		notificationCount,
+		v16,
 		v15,
-		v14,
-		if FFlagAppChatLandingNotifBtnTelemetry then v16 else false,
+		if FFlagAppChatLandingNotifBtnTelemetry then v17 else false,
 		rightHidden,
 		topBarShowCreateChatGroup,
 		topBarShowNotifications,
-		v18,
+		v19,
 		topBarShowSnoozeNotifications,
-		screenProps2
+		screenProps2,
+		v9
 	})
 
-	local v22 = flyoutSidePanelIXP.isFlyoutSidePanelEnabled() and not screenProps
+	local v23 = flyoutSidePanelIXP.isFlyoutSidePanelEnabled() and not screenProps
 
 	local createElement = React.createElement
-	local v24 = {
+	local v25 = {
 		screenName = screenName,
 		navigation = navigation,
 		renderRight = nil,
@@ -382,19 +395,19 @@ local function ChatLandingTopBar(p2)
 	}
 
 	if shouldRenderCenter then
-		v21 = nil
+		v22 = nil
 	end
 
-	v24.renderRight = v21
-	v24.renderCenter = v13
+	v25.renderRight = v22
+	v25.renderCenter = v14
 
-	if not v22 then
-		v17 = nil
+	if not v23 then
+		v18 = nil
 	end
 
-	v24.renderLeft = v17
-	v24.hideTitle = v22
-	return createElement(ChatTopBarBase, v24)
+	v25.renderLeft = v18
+	v25.hideTitle = v23
+	return createElement(ChatTopBarBase, v25)
 end
 
 return ChatLandingTopBar

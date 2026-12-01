@@ -27,6 +27,7 @@ local getOtherDisplayNameInWhisperChannel = require(ExpChat.getOtherDisplayNameI
 local getUnreadIndicatorLayout = require(script.Parent.getUnreadIndicatorLayout)
 local useTabImpression = require(script.Parent.useTabImpression)
 local FFlagExpChatGlobalTabDefault = require(ExpChat.Flags.FFlagExpChatGlobalTabDefault)
+local FFlagExpChatMemoizeChannelBar = require(ExpChat.Flags.FFlagExpChatMemoizeChannelBar)
 local unreachable = ExpChatShared.TabTypes.unreachable
 local v = FFlagExpChatChannelTabSizingUpdate and 12 or 20
 local color = Color3.fromRGB(255, 255, 255)
@@ -205,17 +206,41 @@ local function ChannelTab(p)
 		end
 	end
 
+	local v7
+
+	if FFlagExpChatMemoizeChannelBar then
+		v7 = React.useCallback(function()
+			if joined.onTabSelected then
+				joined.onTabSelected(joined.channelName)
+			end
+		end, { joined.onTabSelected, joined.channelName })
+	else
+		v7 = joined.onTabSelected
+	end
+
+	local ref
+
+	if FFlagExpChatMemoizeChannelBar then
+		ref = React.useCallback(function(p2)
+			if joined.tabRef then
+				joined.tabRef(p2, joined.channelName)
+			end
+		end, { joined.tabRef, joined.channelName })
+	else
+		ref = joined.tabRef
+	end
+
 	local createElement = React.createElement
-	local v7 = {
+	local v8 = {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = joined.isTabCollapsed and joined.setTransparency(joined.channelTabsSettings.BackgroundTransparency) or 1,
 		BackgroundColor3 = joined.isTabCollapsed and state or joined.channelTabsSettings.BackgroundColor3,
 		BorderSizePixel = 0,
-		ref = joined.tabRef,
+		ref = ref,
 		SelectionImageObject = selectionImageObject,
-		onStateChanged = function() end,
+		onStateChanged = not FFlagExpChatMemoizeChannelBar and function() end or nil,
 		[React.Change.AbsoluteSize] = fn,
-		[React.Event.Activated] = joined.onTabSelected,
+		[React.Event.Activated] = v7,
 		[React.Event.MouseEnter] = function()
 			if joined.isTabCollapsed then
 				setState(joined.channelTabsSettings.HoverBackgroundColor3)
@@ -229,7 +254,7 @@ local function ChannelTab(p)
 	}
 
 	local createElement2 = React.createElement
-	local v8 = {
+	local v9 = {
 		Size = v6 or UDim2.fromScale(1, 1),
 		Position = position,
 		BackgroundTransparency = 1,
@@ -255,10 +280,10 @@ local function ChannelTab(p)
 		textXAlignment = Enum.TextXAlignment.Center
 	end
 
-	v8.TextXAlignment = textXAlignment
+	v9.TextXAlignment = textXAlignment
 
-	v8.TextYAlignment = Enum.TextYAlignment.Center
-	v8.TextTruncate = Enum.TextTruncate.AtEnd
+	v9.TextYAlignment = Enum.TextYAlignment.Center
+	v9.TextTruncate = Enum.TextTruncate.AtEnd
 	local uiPadding
 
 	if not v5 then
@@ -268,8 +293,8 @@ local function ChannelTab(p)
 		})
 	end
 
-	return createElement(Interactable, v7, {
-		TextLabel = createElement2("TextLabel", v8, {
+	return createElement(Interactable, v8, {
+		TextLabel = createElement2("TextLabel", v9, {
 			UIPadding = uiPadding,
 			UnreadDot = v5 and createUnreadDot(UDim2.new(0, -8, 0.5, 0), joined.setTransparency(0))
 		}),
@@ -293,6 +318,10 @@ local function ChannelTab(p)
 			BorderSizePixel = 0
 		})
 	})
+end
+
+if FFlagExpChatMemoizeChannelBar then
+	return (React.memo(ChannelTab))
 end
 
 return ChannelTab

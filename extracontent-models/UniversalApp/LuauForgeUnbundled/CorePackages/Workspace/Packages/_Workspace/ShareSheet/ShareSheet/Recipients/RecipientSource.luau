@@ -1,4 +1,8 @@
-local v5 = { ChatInbox = "chatInbox", OneToOneFriends = "oneToOneFriends" }
+local v5 = {
+	ChatInbox = "chatInbox",
+	OneToOneFriends = "oneToOneFriends",
+	SchoolInviteCandidates = "schoolInviteCandidates"
+}
 
 local set = {}
 

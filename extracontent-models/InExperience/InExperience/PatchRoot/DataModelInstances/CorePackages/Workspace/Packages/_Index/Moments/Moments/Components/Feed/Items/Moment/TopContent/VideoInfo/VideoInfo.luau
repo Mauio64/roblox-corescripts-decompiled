@@ -8,8 +8,6 @@ require(parent.MomentsTypes)
 local SignalsReact = require(parent.SignalsReact)
 
 local MomentContext = require(script.Parent.Parent.Parent.MomentContext)
-
-local FFlagMomentsEngagementMetricsFeature = MomentsCommon.Flags.FFlagMomentsEngagementMetricsFeature
 local SharedFlags = require(parent.SharedFlags)
 local FFlagMomentsServeEDPVideos = SharedFlags.FFlagMomentsServeEDPVideos
 local SharedFlags2 = require(parent.SharedFlags)
@@ -41,11 +39,7 @@ local function VideoInfo(p)
 		end
 	end
 
-	local v3
-
-	if FFlagMomentsEngagementMetricsFeature then
-		v3 = useSignalState(GetMomentsCapabilities(false).getIsEngagementMetricsEnabled)
-	end
+	local v3 = useSignalState(GetMomentsCapabilities(false).getIsEngagementMetricsEnabled)
 
 	local children = {}
 
@@ -62,7 +56,7 @@ local function VideoInfo(p)
 		children.Description = React.createElement(Description, { LayoutOrder = 2 })
 		local reactions
 
-		if v and (not FFlagMomentsEngagementMetricsFeature or v3) then
+		if v and v3 then
 			reactions = React.createElement(Reactions, { LayoutOrder = 3 })
 		end
 

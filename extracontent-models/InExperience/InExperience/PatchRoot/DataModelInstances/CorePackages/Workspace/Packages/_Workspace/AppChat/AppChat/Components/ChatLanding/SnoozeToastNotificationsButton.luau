@@ -25,6 +25,9 @@ local ChatLandingTelemetryLayer = require(AppChat.Telemetry.Layers.ChatLandingTe
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagAppChatToastChatTerminologyFixEnabled = SharedFlags.FFlagAppChatToastChatTerminologyFixEnabled
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags2.FFlagKeepSideSheetOpenBesideMenu
+local useDisplayOrderAboveFriendsChat = require(AppChat.App.useDisplayOrderAboveFriendsChat)
 
 local function SnoozeToastNotificationsButton(p)
 	local v = useLocalization({
@@ -49,6 +52,13 @@ local function SnoozeToastNotificationsButton(p)
 	end, {})
 
 	local v2 = useTelemetry(ChatLandingTelemetryLayer.Context)
+	local displayOrder
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		displayOrder = useDisplayOrderAboveFriendsChat()
+	else
+		displayOrder = nil
+	end
 
 	local createElement = React.createElement
 	local v3 = { size = p.size, icon = 0, layoutOrder = 0, onActivated = 0 }
@@ -69,14 +79,16 @@ local function SnoozeToastNotificationsButton(p)
 			default:unmuteNotification({
 				notificationType = NotificationGroups.ChatLandingNotificationsGroup,
 				modalMessage = modalMessage,
-				context = "ChatLandingSnoozeToastNotificationsButton"
+				context = "ChatLandingSnoozeToastNotificationsButton",
+				displayOrder = displayOrder
 			})
 		else
 			ShowNotificationSnoozeMenuSignal:fire({
 				context = "ChatLandingSnoozeToastNotificationsButton",
 				notificationType = NotificationGroups.ChatLandingNotificationsGroup,
 				title = v.snoozeTitle,
-				description = v.snoozeDescription
+				description = v.snoozeDescription,
+				displayOrder = displayOrder
 			})
 		end
 

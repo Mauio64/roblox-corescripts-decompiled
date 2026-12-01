@@ -19,8 +19,6 @@ local Radius = Foundation.Enums.Radius
 
 local FFlagSocialCarouselShowLoadingSkeleton = require(SocialCarousel.Flags.FFlagSocialCarouselShowLoadingSkeleton)
 local FFlagSocialCarouselUnselectableSkeleton = require(SocialCarousel.Flags.FFlagSocialCarouselUnselectableSkeleton)
-
-local FFlagSocialCarouselRemoveStrokeForAddFriends = require(SocialCarousel.Flags.FFlagSocialCarouselRemoveStrokeForAddFriends)
 local FFlagSocialCarouselXSmallTileText = require(SocialCarousel.Flags.FFlagSocialCarouselXSmallTileText)
 local FFlagSocialCarouselXXSmallTiles = require(SocialCarousel.Flags.FFlagSocialCarouselXXSmallTiles)
 local useXSmallTileTypography = require(SocialCarousel.Hooks.useXSmallTileTypography)
@@ -260,12 +258,6 @@ local function Tile(props)
 				["align-y-center"] = true,
 				row = true
 			},
-			stroke = not FFlagSocialCarouselRemoveStrokeForAddFriends and {
-				Color = v.Color.Stroke.Emphasis.Color3,
-				Transparency = v.Color.Stroke.Emphasis.Transparency,
-				Thickness = v.Stroke.Thick,
-				BorderStrokePosition = Enum.BorderStrokePosition.Inner
-			} or nil,
 			LayoutOrder = 1,
 			onAbsoluteSizeChanged = 0
 		}

@@ -7,6 +7,7 @@ local assertUniqueSourceIds = require(script.Parent.assertUniqueSourceIds)
 local textBoxRange = require(script.Parent.textBoxRange)
 local useAutocompleteKeyboardNavigation = require(script.Parent.useAutocompleteKeyboardNavigation)
 local FFlagExpChatAutocompleteRematchOnCursorMove = require(ChatUIPrimitives.Flags.FFlagExpChatAutocompleteRematchOnCursorMove)
+local FFlagExpChatComposerReportFocusAfterPick = require(ChatUIPrimitives.Flags.FFlagExpChatComposerReportFocusAfterPick)
 
 local v = {
 	activated = false,
@@ -67,7 +68,7 @@ local function capResults(list, p: number) -- 1 equivalent call inferred from th
 	return result
 end
 
-local function useAutocompleteSources(p, current, p2)
+local function useAutocompleteSources(p, current, p2, current2)
 	local state, setState = React.useState(v)
 	local ref = React.useRef(state)
 	ref.current = state
@@ -80,12 +81,22 @@ local function useAutocompleteSources(p, current, p2)
 	local ref7 = React.useRef(false)
 	local ref8 = React.useRef(0)
 	local ref9 = React.useRef(0)
+	local ref10 = React.useRef(current2)
+	ref10.current = current2
+
+	local function reportRefocus(current3) -- 2 equivalent calls inferred from this helper
+		local current4 = ref10.current
+
+		if current4 ~= nil and current3:IsFocused() then
+			current4()
+		end
+	end
 
 	local function readCursor() -- 4 equivalent calls inferred from this helper
-		local current2 = p.current
+		local current3 = p.current
 
-		if current2 ~= nil then
-			local cursor = textBoxRange.readCursor(current2)
+		if current3 ~= nil then
+			local cursor = textBoxRange.readCursor(current3)
 
 			if cursor ~= nil then
 				return cursor
@@ -103,31 +114,35 @@ local function useAutocompleteSources(p, current, p2)
 				ref8.current = 0
 			end
 
-			local current2 = p.current
+			local current3 = p.current
 
-			if current2 == nil then
+			if current3 == nil then
 				return
 			end
 
-			current2:CaptureFocus()
+			current3:CaptureFocus()
 
 			if p3 ~= nil then
-				textBoxRange.placeCursor(current2, p3)
+				textBoxRange.placeCursor(current3, p3)
+			end
+
+			if FFlagExpChatComposerReportFocusAfterPick then
+				reportRefocus(current3) -- inferred equivalent call
 			end
 		end)
 	end
 
 	local function commitRow(p3: number): boolean
-		local current2 = ref.current
-		local row = current2.rows[p3]
-		local current3 = p.current
+		local current3 = ref.current
+		local row = current3.rows[p3]
+		local current4 = p.current
 
-		if row == nil or current3 == nil then
+		if row == nil or current4 == nil then
 			ref7.current = true
 			restoreFocus(nil) -- inferred equivalent call
 			return false
 		else
-			local section = current2.sections[row.sectionIndex]
+			local section = current3.sections[row.sectionIndex]
 			local v2 = ref3.current[row.sourceId]
 
 			if section == nil or v2 == nil then
@@ -144,7 +159,7 @@ local function useAutocompleteSources(p, current, p2)
 					ref7.current = true
 
 					local splice, v4 = textBoxRange.splice(
-						current3,
+						current4,
 						section.replaceStart,
 						section.replaceFinish,
 						v3.text
@@ -158,16 +173,16 @@ local function useAutocompleteSources(p, current, p2)
 					return splice == true
 				else
 					if v3.kind == "sendDraft" then
-						local current4 = ref2.current
+						local current5 = ref2.current
 						local onAction
 
-						if current4 ~= nil then
-							onAction = current4.onAction
+						if current5 ~= nil then
+							onAction = current5.onAction
 						end
 
 						if onAction ~= nil and onAction(v3) then
 							ref7.current = true
-							current3.Text = ""
+							current4.Text = ""
 							setState(v)
 							restoreFocus(1) -- inferred equivalent call
 							return true
@@ -186,9 +201,9 @@ local function useAutocompleteSources(p, current, p2)
 			return
 		end
 
-		local current2 = ref2.current
+		local current3 = ref2.current
 
-		if current2 == nil then
+		if current3 == nil then
 			return
 		end
 
@@ -198,10 +213,10 @@ local function useAutocompleteSources(p, current, p2)
 			end
 		else
 			local cursor = readCursor() -- inferred equivalent call
-			local current3 = p.current
+			local current4 = p.current
 
-			if current3 ~= nil then
-				for _, source in current2.sources do
+			if current4 ~= nil then
+				for _, source in current3.sources do
 					if source.matchCompletion == nil then
 						continue
 					end
@@ -214,7 +229,7 @@ local function useAutocompleteSources(p, current, p2)
 
 					ref7.current = true
 					local splice, v2 = textBoxRange.splice(
-						current3,
+						current4,
 						matchCompletion.replaceStart,
 						matchCompletion.replaceFinish,
 						matchCompletion.replacement
@@ -236,7 +251,7 @@ local function useAutocompleteSources(p, current, p2)
 			local sections = {}
 			local rows = {}
 
-			for _, source in current2.sources do
+			for _, source in current3.sources do
 				local matchTrigger = source.matchTrigger(p3, cursor)
 
 				if matchTrigger == nil then
@@ -284,14 +299,14 @@ local function useAutocompleteSources(p, current, p2)
 	end, {})
 
 	React.useEffect(function()
-		local current2 = p.current
+		local current3 = p.current
 
-		if current2 == nil or current == nil then
+		if current3 == nil or current == nil then
 			return
 		end
 
-		local cursorPositionChangedConnection = current2:GetPropertyChangedSignal("CursorPosition"):Connect(function()
-			local cursor = textBoxRange.readCursor(current2)
+		local cursorPositionChangedConnection = current3:GetPropertyChangedSignal("CursorPosition"):Connect(function()
+			local cursor = textBoxRange.readCursor(current3)
 
 			if cursor ~= nil then
 				ref5.current = cursor
@@ -299,8 +314,8 @@ local function useAutocompleteSources(p, current, p2)
 				if FFlagExpChatAutocompleteRematchOnCursorMove and os.clock() <= ref8.current then
 					ref8.current = 0
 
-					if current2:IsFocused() and current2.Text == ref6.current and cursor ~= ref9.current then
-						v2(current2.Text)
+					if current3:IsFocused() and current3.Text == ref6.current and cursor ~= ref9.current then
+						v2(current3.Text)
 					end
 				end
 			end
@@ -311,9 +326,9 @@ local function useAutocompleteSources(p, current, p2)
 	end, { p.current, current })
 
 	local v3 = React.useCallback(function(p3)
-		local current2 = ref.current
+		local current3 = ref.current
 
-		if not current2.activated or #current2.rows == 0 then
+		if not current3.activated or #current3.rows == 0 then
 			return
 		end
 
@@ -324,16 +339,20 @@ local function useAutocompleteSources(p, current, p2)
 				ref8.current = 0
 			end
 
-			local current3 = p.current
-			local current4 = ref5.current
+			local current4 = p.current
+			local current5 = ref5.current
 			task.defer(function()
-				if current3 then
-					current3:CaptureFocus()
-					textBoxRange.placeCursor(current3, current4)
+				if current4 then
+					current4:CaptureFocus()
+					textBoxRange.placeCursor(current4, current5)
+
+					if FFlagExpChatComposerReportFocusAfterPick then
+						reportRefocus(current4) -- inferred equivalent call
+					end
 				end
 			end)
 		else
-			if nextIndex(p3, current2.selectedIndex, #current2.rows) == nil then -- inferred equivalent call
+			if nextIndex(p3, current3.selectedIndex, #current3.rows) == nil then -- inferred equivalent call
 				return
 			end
 
@@ -364,16 +383,16 @@ local function useAutocompleteSources(p, current, p2)
 	useAutocompleteKeyboardNavigation(v4, v3, p2)
 
 	React.useEffect(function()
-		local current2 = ref2.current
+		local current3 = ref2.current
 
-		if current2 == nil then
+		if current3 == nil then
 			return
 		end
 
 		local flag = false
 		local v5 = {}
 
-		for _, source in current2.sources do
+		for _, source in current3.sources do
 			if source.subscribe ~= nil then
 				table.insert(v5, (source.subscribe(function()
 					if flag then
@@ -385,17 +404,17 @@ local function useAutocompleteSources(p, current, p2)
 			end
 		end
 
-		local current3 = p.current
-		local current4
+		local current4 = p.current
+		local current5
 
-		if current3 == nil then
-			current4 = ref6.current
+		if current4 == nil then
+			current5 = ref6.current
 		else
-			current4 = current3.Text
+			current5 = current4.Text
 		end
 
-		ref6.current = current4
-		v2(current4)
+		ref6.current = current5
+		v2(current5)
 		return function()
 			flag = true
 
@@ -407,15 +426,15 @@ local function useAutocompleteSources(p, current, p2)
 		end
 	end, { current, v2 })
 
-	local onTextChanged = React.useCallback(function(current2: string)
-		ref6.current = current2
+	local onTextChanged = React.useCallback(function(current3: string)
+		ref6.current = current3
 
 		if FFlagExpChatAutocompleteRematchOnCursorMove and not ref7.current then
 			ref8.current = os.clock() + 0.5
 			ref9.current = readCursor() -- inferred equivalent call
 		end
 
-		v2(current2)
+		v2(current3)
 	end, { v2 })
 
 	local commitSelection = React.useCallback(function(p3: number)
@@ -427,10 +446,10 @@ local function useAutocompleteSources(p, current, p2)
 			return false
 		end
 
-		local current2 = ref.current
+		local current3 = ref.current
 
-		if current2.activated and #current2.rows ~= 0 and not (current2.selectedIndex < 1) then
-			return commitRow(current2.selectedIndex)
+		if current3.activated and #current3.rows ~= 0 and not (current3.selectedIndex < 1) then
+			return commitRow(current3.selectedIndex)
 		end
 
 		return false
@@ -461,7 +480,7 @@ local function useAutocompleteSources(p, current, p2)
 
 		return v5.renderEntry(p3.item, flag)
 	end, {})
-	local current2 = indexSources(current) -- inferred equivalent call
+	local current3 = indexSources(current) -- inferred equivalent call
 
 	if ref4.current ~= current then
 		ref4.current = current
@@ -472,7 +491,7 @@ local function useAutocompleteSources(p, current, p2)
 	end
 
 	ref2.current = current
-	ref3.current = current2
+	ref3.current = current3
 
 	return {
 		isOpen = state.activated and #state.rows > 0,

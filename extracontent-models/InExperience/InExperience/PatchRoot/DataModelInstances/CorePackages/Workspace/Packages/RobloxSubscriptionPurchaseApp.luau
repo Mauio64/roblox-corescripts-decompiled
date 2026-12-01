@@ -1,0 +1,5 @@
+local Workspace = script.Parent._Workspace
+
+local RobloxSubscriptionPurchaseApp = require(Workspace.RobloxSubscriptionPurchaseApp.RobloxSubscriptionPurchaseApp)
+
+return RobloxSubscriptionPurchaseApp

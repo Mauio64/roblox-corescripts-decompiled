@@ -34,8 +34,11 @@ require(PurchasePrompt.Flags.GetFFlagEnableLuobuInGameUpsell)
 local SetIsUserEligibleForUnifiedPurchaseFlow = require(PurchasePrompt.Actions.SetIsUserEligibleForUnifiedPurchaseFlow)
 local SetPurchaseAnalyticsMetadata = require(PurchasePrompt.Actions.SetPurchaseAnalyticsMetadata)
 
+local AppContext = require(PurchasePrompt.Utils.AppContext)
 local getProductTypeFromRequestType = require(PurchasePrompt.Utils.getProductTypeFromRequestType)
 local meetsBundlePrerequisites = require(PurchasePrompt.Utils.meetsBundlePrerequisites)
+
+local FFlagEnableRestrictedBundleSaleLocationPurchasePrompt = require(PurchasePrompt.Flags.FFlagEnableRestrictedBundleSaleLocationPurchasePrompt)
 local SetPostPurchaseActions = require(PurchasePrompt.Actions.SetPostPurchaseActions)
 local SharedFlags = require(PurchasePrompt.Parent.SharedFlags)
 local FFlagUpdatePriceTelemetry = SharedFlags.FFlagUpdatePriceTelemetry
@@ -128,7 +131,16 @@ local function resolveBundlePromptState(_, p, p2, p3, p4, p5, p6, p7)
 		local v2 = selectCartPricingOverride(object:getState())
 		local v3 = if v2 == nil then p4 else v2.priceInRobux
 
-		local v4, v5 = meetsBundlePrerequisites(p, p3, v3, p5)
+		local v4, v5 = meetsBundlePrerequisites(
+			p,
+			p3,
+			v3,
+			p5,
+			FFlagEnableRestrictedBundleSaleLocationPurchasePrompt and AppContext.get() == AppContext.Enum.IN_EXPERIENCE and {
+				universeId = game.GameId
+			} or nil
+		)
+
 		local v6 = p4
 		local platform = UserInputService:GetPlatform()
 		local v7 = v5 == PurchaseError.NotEnoughRobux

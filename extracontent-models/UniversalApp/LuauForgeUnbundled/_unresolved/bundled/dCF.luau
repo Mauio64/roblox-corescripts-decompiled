@@ -1,13 +1,15 @@
-local module = require("@luauforge/bundled/dzz")
-local module2 = require("@luauforge/bundled/dCG")
+local HttpService = game:GetService("HttpService")
+return {
+	_sessionId = "",
+	Get = function(p2)
+		if p2._sessionId == "" then
+			p2._sessionId = HttpService:GenerateGUID(false)
+		end
 
-return function(options, data)
-	local v5 = options or {}
-	assert(v5, "")
-
-	if data.type == module2.name then
-		v5 = module.Set(v5, data.universeId, data.entries)
+		return p2._sessionId
+	end,
+	Refresh = function(self)
+		self._sessionId = HttpService:GenerateGUID(false)
+		return self._sessionId
 	end
-
-	return v5
-end
+}

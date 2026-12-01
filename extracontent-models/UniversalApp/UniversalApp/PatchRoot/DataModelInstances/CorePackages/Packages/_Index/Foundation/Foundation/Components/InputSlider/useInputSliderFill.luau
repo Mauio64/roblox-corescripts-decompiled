@@ -6,7 +6,6 @@ local ReactIs = require(parent.ReactIs)
 local ReactOtter = require(parent.ReactOtter)
 
 require(Foundation.Components.Types)
-local getDisabledStyle = require(Foundation.Utility.getDisabledStyle)
 local mapBindable = require(Foundation.Utility.mapBindable)
 local usePreferences = require(Foundation.Providers.Preferences.usePreferences)
 local useTokens = require(Foundation.Providers.Style.useTokens)
@@ -33,7 +32,7 @@ local function getGradientOffset(p: number)
 	return Vector2.new(p - 0.5, 0)
 end
 
-local function useInputSliderFill(p, range: NumberRange, flag: boolean, p2)
+local function useInputSliderFill(p, range: NumberRange, p2, p3, p4)
 	local v = useTokens()
 	local v2 = usePreferences()
 
@@ -57,7 +56,7 @@ local function useInputSliderFill(p, range: NumberRange, flag: boolean, p2)
 
 		local fraction = getFraction(v3, range) -- inferred equivalent call
 
-		if p2.current and not v2.reducedMotion then
+		if p4.current and not v2.reducedMotion then
 			v6(ReactOtter.ease(fraction, {
 				easingStyle = v.Ease.StandardOut,
 				duration = v.Time.Time_300
@@ -66,7 +65,7 @@ local function useInputSliderFill(p, range: NumberRange, flag: boolean, p2)
 			v6((ReactOtter.instant(fraction)))
 		end
 
-		p2.current = false
+		p4.current = false
 	end, { v3, range, v2.reducedMotion, v })
 
 	local offset = React.useMemo(function()
@@ -84,23 +83,21 @@ local function useInputSliderFill(p, range: NumberRange, flag: boolean, p2)
 	end, { binding, p, range, v5 })
 
 	local v7 = React.useMemo(function()
-		local disabledStyle = getDisabledStyle(v.Color.Shift.Shift_300, flag)
-		local disabledStyle2 = getDisabledStyle(v.Color.Shift.Shift_200, flag)
 		return {
 			color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, disabledStyle.Color3),
-				ColorSequenceKeypoint.new(0.499, disabledStyle.Color3),
-				ColorSequenceKeypoint.new(0.5, disabledStyle2.Color3),
-				ColorSequenceKeypoint.new(1, disabledStyle2.Color3)
+				ColorSequenceKeypoint.new(0, p2.Color3),
+				ColorSequenceKeypoint.new(0.499, p2.Color3),
+				ColorSequenceKeypoint.new(0.5, p3.Color3),
+				ColorSequenceKeypoint.new(1, p3.Color3)
 			}),
 			transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, disabledStyle.Transparency or 0),
-				NumberSequenceKeypoint.new(0.499, disabledStyle.Transparency or 0),
-				NumberSequenceKeypoint.new(0.5, disabledStyle2.Transparency or 0),
-				NumberSequenceKeypoint.new(1, disabledStyle2.Transparency or 0)
+				NumberSequenceKeypoint.new(0, p2.Transparency or 0),
+				NumberSequenceKeypoint.new(0.499, p2.Transparency or 0),
+				NumberSequenceKeypoint.new(0.5, p3.Transparency or 0),
+				NumberSequenceKeypoint.new(1, p3.Transparency or 0)
 			})
 		}
-	end, { v, flag })
+	end, { p2, p3 })
 
 	return { color = v7.color, transparency = v7.transparency, offset = offset }
 end

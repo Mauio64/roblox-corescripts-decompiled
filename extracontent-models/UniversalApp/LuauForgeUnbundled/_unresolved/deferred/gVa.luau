@@ -1,34 +1,86 @@
-local url = require("@luauforge/deferred/gVb").Url
-local module = require("@luauforge/deferred/gVc")
-require("@luauforge/deferred/gVd")
+local CorePackages = game:GetService("CorePackages")
+local React = require(CorePackages.Packages.React)
+local Foundation = require(CorePackages.Packages.Foundation)
+local normalizeFontFace = Foundation.Utility.normalizeFontFace
 
-local v5 = nil
+local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
 
-return function(callback, p2)
-	assert(type(p2) == "boolean", "GetCameraOptIn request expects invalidateCache to be a boolean")
+local useDesignTokens = require("@game/CorePackages/Workspace/Packages/Style").useDesignTokens
 
-	local v6 = string.format("%s/v1/settings/avatar", url.VOICE_URL)
-	local v7 = if v5 ~= nil then v5:getStatus() else nil
+return function(data)
+	local v5 = useDesignTokens()
 
-	if p2 then
-		if v7 == module.Status.Started then
-			return v5
+	return withLocalization({
+		statusPrimaryText = data.statusPrimaryText,
+		statusSecondaryText = data.statusSecondaryText
+	})(function(p2)
+		local createElement = React.createElement
+		local v7 = {
+			Size = UDim2.new(1, 0, 1, 0),
+			AutomaticSize = Enum.AutomaticSize.XY,
+			BackgroundTransparency = 1
+		}
+		local v9
+
+		if data.submitError then
+			v9 = React.createElement("TextLabel", {
+				Position = UDim2.new(0, 0, 1, -v5.Typography.TitleLarge.FontSize - v5.Size.Size_300),
+				Text = p2.statusPrimaryText,
+				FontFace = normalizeFontFace(v5.Typography.BodyLarge.Font),
+				TextColor3 = data.color,
+				TextSize = v5.Typography.BodyLarge.FontSize,
+				Size = UDim2.new(1, 0, 0, v5.Typography.TitleLarge.FontSize),
+				BackgroundTransparency = 1,
+				TextXAlignment = Enum.TextXAlignment.Left
+			})
+		elseif data.BEDUIError then
+			v9 = React.createElement(
+				"Frame",
+				{
+					Size = UDim2.new(1, 0, 0.9, 0),
+					AutomaticSize = Enum.AutomaticSize.XY,
+					BackgroundTransparency = 1
+				},
+				{
+					Layout = React.createElement("UIListLayout", {
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						SortOrder = Enum.SortOrder.LayoutOrder
+					}),
+					PrimaryText = React.createElement("TextLabel", {
+						AutomaticSize = Enum.AutomaticSize.XY,
+						Text = data.statusPrimaryText,
+						FontFace = normalizeFontFace(v5.Typography.HeadingLarge.Font),
+						LayoutOrder = 1,
+						TextColor3 = v5.Color.Content.Emphasis.Color3,
+						TextTransparency = v5.Color.Content.Emphasis.Transparency,
+						TextSize = v5.Typography.HeadingLarge.FontSize,
+						TextWrapped = true,
+						TextXAlignment = Enum.TextXAlignment.Center,
+						Size = UDim2.new(1, 0, 0, v5.Typography.HeadingLarge.FontSize),
+						BackgroundTransparency = 1
+					}, {
+						Padding = React.createElement("UIPadding", {
+							PaddingBottom = UDim.new(0, v5.Size.Size_400)
+						})
+					}),
+					SecondaryText = React.createElement("TextLabel", {
+						AutomaticSize = Enum.AutomaticSize.XY,
+						Text = data.statusSecondaryText,
+						FontFace = normalizeFontFace(v5.Typography.HeadingSmall.Font),
+						LayoutOrder = 2,
+						TextColor3 = v5.Color.Content.Default.Color3,
+						TextTransparency = v5.Color.Content.Emphasis.Transparency,
+						TextSize = v5.Typography.HeadingSmall.FontSize,
+						TextWrapped = true,
+						TextXAlignment = Enum.TextXAlignment.Center,
+						Size = UDim2.new(1, 0, 0, v5.Typography.HeadingSmall.FontSize),
+						BackgroundTransparency = 1
+					})
+				}
+			)
 		end
-	elseif v5 and v7 ~= module.Status.Cancelled then
-		return v5
-	end
 
-	v5 = callback(v6, "GET"):andThen(function(p3)
-		local responseBody = p3.responseBody
-
-		if responseBody then
-			return module.resolve(responseBody.isAvatarVideoOptIn)
-		end
-
-		return module.reject("Unexpected response fetching cameraOptIn settings")
-	end, function(p3)
-		return module.reject(p3)
+		return createElement("Frame", v7, { FetchStatus = v9 })
 	end)
-
-	return v5
 end

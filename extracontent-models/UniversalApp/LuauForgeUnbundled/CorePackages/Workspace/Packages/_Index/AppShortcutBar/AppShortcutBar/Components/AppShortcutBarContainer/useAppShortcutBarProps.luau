@@ -693,11 +693,11 @@ local function useShortcutBarItems()
 	return getGamepadItems(v37, v39, v38, v45, v46, v44)
 end
 
-function LUAUFORGE_MODULE_GLOBALS_bSG_useAppShortcutBarProps()
+function LUAUFORGE_MODULE_GLOBALS_cad_useAppShortcutBarProps()
 	local v37 = useShortcutBarFrameProps()
 	local v38 = useShortcutBarItems()
 
 	return Cryo.Dictionary.union(v37, { items = v38 })
 end
 
-return LUAUFORGE_MODULE_GLOBALS_bSG_useAppShortcutBarProps
+return LUAUFORGE_MODULE_GLOBALS_cad_useAppShortcutBarProps

@@ -1,5 +1,5 @@
-local index = script.Parent.Parent.Parent._Index
+local Workspace = script.Parent.Parent.Parent._Workspace
 
-local RobloxSubscriptionPurchaseApp = require(index.RobloxSubscriptionPurchaseApp.RobloxSubscriptionPurchaseApp)
+local RobloxSubscriptionPurchaseApp = require(Workspace.RobloxSubscriptionPurchaseApp.RobloxSubscriptionPurchaseApp)
 
 return RobloxSubscriptionPurchaseApp

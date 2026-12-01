@@ -74,7 +74,29 @@ local function useChatInputBarDictation(data, p, onSubmit, flag: boolean, flag2:
 
 	local v6 = SignalsReact.useSignalState(getDictationState)
 
-	return v, v5, v and (v6 == DictationState.Recording or v6 == DictationState.Transcribing)
+	local v7 = v and (v6 == DictationState.Recording or v6 == DictationState.Transcribing)
+
+	local v8 = v and v6 ~= DictationState.Idle
+	local onActiveChanged
+
+	if data then
+		onActiveChanged = data.onActiveChanged
+	else
+		onActiveChanged = nil
+	end
+
+	React.useEffect(function()
+		if onActiveChanged == nil or not v8 then
+			return nil
+		end
+
+		onActiveChanged(true)
+		return function()
+			onActiveChanged(false)
+		end
+	end, { v8, onActiveChanged })
+
+	return v, v5, v7
 end
 
 return useChatInputBarDictation

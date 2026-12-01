@@ -9,6 +9,8 @@ local values = Cryo.Dictionary.values(colorMode)
 local CrossPlayCapabilities = require("@game/CorePackages/Workspace/Packages/_Workspace/UniversalAppPolicy/UniversalAppPolicy/Enum/CrossPlayCapabilities")
 
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/UniversalAppPolicy/SharedFlags")
+local fFlagSduiConditionalPropsAppPolicyCondition = SharedFlags.FFlagSduiConditionalPropsAppPolicyCondition
+local fFlagAXPersonalizedRecommendationsMenu = SharedFlags.FFlagAXPersonalizedRecommendationsMenu
 local isSubjectToDesktopPolicies = SharedFlags.isSubjectToDesktopPolicies
 local isRunningInStudio = require("@game/CorePackages/Workspace/Packages/_Workspace/UniversalAppPolicy/AppCommonLib").isRunningInStudio
 local getFFlagDisableCDLQrCodeForMaquettes = SharedFlags.GetFFlagDisableCDLQrCodeForMaquettes
@@ -1003,6 +1005,9 @@ local function AppFeaturePolicies(rawPolicy)
 		getShowAppIconSetting = function()
 			return rawPolicy.ShowAppIconSetting or false
 		end,
+		getAppThemesAccess = function()
+			return rawPolicy.AppThemesAccess
+		end,
 		getCanAccessTrustedContacts = function()
 			return rawPolicy.canAccessTrustedContacts or false
 		end,
@@ -1148,6 +1153,34 @@ local function AppFeaturePolicies(rawPolicy)
 		getShowInContextPersonalizedRecommendationsMomentsFeed = function()
 			return rawPolicy.showInContextPersonalizedRecommendationsMomentsFeed or false
 		end,
+		getShowInContextPersonalizedRecommendationsSearchOmnisearchExperiences = fFlagSduiConditionalPropsAppPolicyCondition and function()
+			return rawPolicy.showInContextPersonalizedRecommendationsSearchOmnisearchExperiences or false
+		end or nil,
+		getShowInContextPersonalizedRecommendationsSearchPowerSearch = fFlagSduiConditionalPropsAppPolicyCondition and function()
+			return rawPolicy.showInContextPersonalizedRecommendationsSearchPowerSearch or false
+		end or nil,
+		getShowInContextPersonalizedRecommendationsSearchMarketplace = (fFlagSduiConditionalPropsAppPolicyCondition or fFlagAXPersonalizedRecommendationsMenu) and function()
+			return rawPolicy.showInContextPersonalizedRecommendationsSearchMarketplace or false
+		end or nil,
+		getShowInContextPersonalizedRecommendationsSearchOmnisearchGameItems = fFlagSduiConditionalPropsAppPolicyCondition and function()
+			return rawPolicy.showInContextPersonalizedRecommendationsSearchOmnisearchGameItems or false
+		end or nil,
+		getShowInContextPersonalizedRecommendationsHomeRecommendedForYou = fFlagSduiConditionalPropsAppPolicyCondition and function()
+			return rawPolicy.showInContextPersonalizedRecommendationsHomeRecommendedForYou or false
+		end or nil,
+		getShowInContextPersonalizedRecommendationsSettings = function()
+			return rawPolicy.showInContextPersonalizedRecommendationsSettings or false
+		end,
+		getShowInContextPersonalizedRecommendationsFriendsAddFriendsPeopleYouMayKnow = function()
+			return rawPolicy.showInContextPersonalizedRecommendationsFriendsAddFriendsPeopleYouMayKnow
+				or false
+		end,
+		getShowInContextPersonalizedRecommendationsFriendsAddFriendsSearch = function()
+			return rawPolicy.showInContextPersonalizedRecommendationsFriendsAddFriendsSearch or false
+		end,
+		getShowInContextPersonalizedRecommendationsSearchOmnisearchPeople = function()
+			return rawPolicy.showInContextPersonalizedRecommendationsSearchOmnisearchPeople or false
+		end,
 		getSupportCenterEnabled = getFFlagEnableSupportCenter() and function()
 			return rawPolicy.SupportCenterEnabled or false
 		end or nil,
@@ -1201,6 +1234,9 @@ local function AppFeaturePolicies(rawPolicy)
 		getCanUseBuild = fFlagAppNavMyStatsTab and function()
 			return rawPolicy.CanUseBuild or false
 		end or nil,
+		getCanViewBuildComingSoon = function()
+			return rawPolicy.CanViewBuildComingSoon or false
+		end,
 		getShouldFullscreenElementsIgnoreSafeArea = function()
 			return rawPolicy.ShouldFullscreenElementsIgnoreSafeArea or false
 		end,
@@ -1216,7 +1252,26 @@ local function AppFeaturePolicies(rawPolicy)
 			end
 
 			return true
-		end
+		end,
+		getShowInContextPersonalizedRecommendationsInExperienceShop = function()
+			return rawPolicy.showInContextPersonalizedRecommendationsInExperienceShopRecommendedItems
+				or false
+		end,
+		getShowInContextPersonalizedRecommendationsInExperienceBuyRobux = function()
+			return rawPolicy.showInContextPersonalizedRecommendationsInExperienceBuyRobux or false
+		end,
+		getShowInContextPersonalizedRecommendationsExperienceDetailsBuyRobux = function()
+			return rawPolicy.showInContextPersonalizedRecommendationsExperienceDetailsBuyRobux or false
+		end,
+		getShowInContextPersonalizedRecommendationsMarketplaceBuyRobux = function()
+			return rawPolicy.showInContextPersonalizedRecommendationsMarketplaceBuyRobux or false
+		end,
+		getShowInContextPersonalizedRecommendationsMarketplaceHome = fFlagAXPersonalizedRecommendationsMenu and function()
+			return rawPolicy.showInContextPersonalizedRecommendationsMarketplaceHome or false
+		end or nil,
+		getShowInContextPersonalizedRecommendationsAvatarCustomize = fFlagAXPersonalizedRecommendationsMenu and function()
+			return rawPolicy.showInContextPersonalizedRecommendationsAvatarCustomize or false
+		end or nil
 	}
 end
 

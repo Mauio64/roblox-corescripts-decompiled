@@ -28,10 +28,11 @@ local fFlagSduiBuyRobuxHydration = SharedFlags.FFlagSduiBuyRobuxHydration
 
 local module23 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/UserProfile")
 local module24 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Community")
-local module25 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/CommunityUserMembership")
-local module26 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/NotificationBadge")
-local module27 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/LeaderboardStats")
-local module28 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/BuyRobux")
+local module25 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Group")
+local module26 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/CommunityUserMembership")
+local module27 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/NotificationBadge")
+local module28 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/LeaderboardStats")
+local module29 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/BuyRobux")
 
 local v5 = {
 	createDataResolver = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/createDataResolver"),
@@ -61,27 +62,28 @@ local v5 = {
 	UserSettings = module20,
 	UserProfile = module23,
 	Community = module24,
-	CommunityUserMembership = module25,
+	Group = module25,
+	CommunityUserMembership = module26,
 	NotificationBadge = 0,
 	LeaderboardStats = 0,
 	BuyRobux = 0
 }
 
 if not fFlagSduiNotificationBadgeHydration then
-	module26 = nil
-end
-
-v5.NotificationBadge = module26
-
-if not fFlagSduiLeaderboardComponent then
 	module27 = nil
 end
 
-v5.LeaderboardStats = module27
+v5.NotificationBadge = module27
 
-if not fFlagSduiBuyRobuxHydration then
+if not fFlagSduiLeaderboardComponent then
 	module28 = nil
 end
 
-v5.BuyRobux = module28
+v5.LeaderboardStats = module28
+
+if not fFlagSduiBuyRobuxHydration then
+	module29 = nil
+end
+
+v5.BuyRobux = module29
 return v5

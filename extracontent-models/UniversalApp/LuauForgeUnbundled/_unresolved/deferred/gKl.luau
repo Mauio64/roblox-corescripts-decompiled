@@ -1,158 +1,85 @@
-local CorePackages = game:GetService("CorePackages")
-local isTenFootInterface = require("@game/CorePackages/Workspace/Packages/AppCommonLib").isTenFootInterface
+local module = require("@luauforge/deferred/gKm")
+local module2 = require("@luauforge/deferred/gIK")
+local module3 = require("@luauforge/deferred/gIz")
 
-local Roact = require(CorePackages.Packages.Roact)
-local RoactRodux = require(CorePackages.Packages.RoactRodux)
-local AvatarExperienceDeps = require(CorePackages.Packages.AvatarExperienceDeps)
+require("@luauforge/deferred/gIC")
 
-local roactFitComponents = AvatarExperienceDeps.RoactFitComponents
-local fitFrameVertical = roactFitComponents.FitFrameVertical
-local fitTextLabel = roactFitComponents.FitTextLabel
+local EVENT_TYPES = require("@luauforge/deferred/gIA").Constants.EVENT_TYPES
 
-local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
-local module = require("@luauforge/bundled/egx")
-local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
-local module2 = require("@luauforge/deferred/gKm")
-local module3 = require("@luauforge/deferred/gJI")
+local module4 = require("@luauforge/deferred/gIF")
+local useState = module4.useState
+local useEffect = module4.useEffect
+local useCallback = module4.useCallback
+local useSelector = require("@luauforge/deferred/gJp").Hooks.RoactRodux.useSelector
+local useLocalization = require("@luauforge/deferred/gJa").Hooks.useLocalization
 
-local module4 = require("@luauforge/deferred/gKp")
+local module5 = require("@luauforge/deferred/gIG")
+local view = module5.View
+local text = module5.Text
 
-local UIBlox = require(CorePackages.Packages.UIBlox)
-local withStyle = UIBlox.Style.withStyle
-local interactiveAlert = UIBlox.App.Dialog.Alert.InteractiveAlert
-local buttonType = UIBlox.App.Button.Enum.ButtonType
-local module5 = require("@luauforge/bundled/dXh")
-local module6 = require("@luauforge/deferred/fCQ")
-local getTTIEventName = module6.getTTIEventName
+local partialPageModal = require("@luauforge/deferred/gJe").App.Dialog.Modal.PartialPageModal
 
-local timeToInteractiveTracker = require("@luauforge/bundled/fCP").TimeToInteractiveTracker
-local productPurchaseSurface = module6.Enums.ProductPurchaseSurface
-local module7 = require("@luauforge/bundled/fAF")
+local UserInputService = game:GetService("UserInputService")
 
-local fFlagAddPerformanceMetricsToUnifiedPurchaseModal = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagAddPerformanceMetricsToUnifiedPurchaseModal
+local function AccountReactivationPrompt(p2)
+	local state, setState = useState(false)
 
-local fIntTTIUnifiedPurchaseSamplingRate = require("@game/CorePackages/Workspace/Packages/SharedFlags").FIntTTIUnifiedPurchaseSamplingRate
+	local y = UserInputService.StatusBarSize.Y
+	local v5 = useSelector(function(p3)
+		return p3.ScreenSize
+	end)
 
-local tenFootInterface = isTenFootInterface()
+	local v6 = useLocalization({
+		modalTitle = "Feature.AccountReactivation.Heading.AccountDeactivated",
+		messageToUser = "Feature.AccountReactivation.Content.AccountDeactivatedMessage",
+		errorMessage = "Feature.AccountReactivation.Label.DefaultError"
+	})
 
-local extended = Roact.PureComponent:extend("InsufficientRobuxPrompt")
-
-function extended:init()
-	function self.closePrompt()
-		module5.closeOverlay(self.props.navigation)
-	end
-
-	function self.buyRobux()
-		self.closePrompt()
-
-		if tenFootInterface then
-			self.props.openXboxUpsell(self.props.networking)
-		else
-			self.props.openPurchaseRobuxPage(nil, self.props.networking)
-		end
-	end
-end
-
-function extended.didMount(p2)
-	if fFlagAddPerformanceMetricsToUnifiedPurchaseModal then
-		local ttiEventName = getTTIEventName(productPurchaseSurface.Catalog)
-		timeToInteractiveTracker.trackEnd(ttiEventName, {
-			samplingRateOverride = fIntTTIUnifiedPurchaseSamplingRate
+	useEffect(function()
+		local moderationDetail = p2.moderationDetail
+		module2({
+			eventType = EVENT_TYPES.AccountReactivationPageRendered,
+			interventionId = moderationDetail.interventionId,
+			verificationCategory = moderationDetail.verificationCategory,
+			isReactivationEligible = tostring(module3(
+				moderationDetail.punishmentTypeDescription,
+				moderationDetail.endDate,
+				moderationDetail.verificationCategory
+			)),
+			punishedUserId = moderationDetail.punishedUserId
 		})
-	end
-end
+	end, {})
 
-function extended:renderMiddle(p3)
-	local userRobux = self.props.userRobux
+	local v7 = useCallback(function()
+		return module4.createElement(module, {
+			moderationDetail = p2.moderationDetail,
+			setErrorState = setState,
+			LogoutThunk = p2.LogoutThunk
+		})
+	end, { p2.moderationDetail, p2.LogoutThunk })
 
-	return withStyle(function(p4)
-		local font = p4.Font
-		local theme = p4.Theme
-		local v5 = font.BaseSize * font.Body.RelativeSize
-
-		return Roact.createElement(fitFrameVertical, {
-			BackgroundTransparency = 1,
-			margin = roactFitComponents.Rect.quad(10, 0, 10, 0),
-			contentPadding = UDim.new(0, 30),
-			width = UDim.new(1, 0),
-			FillDirection = Enum.FillDirection.Horizontal,
-			HorizontalAlignment = Enum.HorizontalAlignment.Center,
-			VerticalAlignment = Enum.VerticalAlignment.Center
+	return module4.createElement(partialPageModal, {
+		title = v6.modalTitle,
+		screenSize = v5,
+		distanceFromTop = y,
+		marginSize = 0,
+		footerContent = v7
+	}, {
+		Content = module4.createElement(view, {
+			tag = "auto-xy col padding-xxlarge gap-medium"
 		}, {
-			CurrentBalanceLabel = Roact.createElement(fitTextLabel, {
-				width = fitTextLabel.Width.FitToText,
-				BackgroundTransparency = 1,
-				Font = font.Body.Font,
-				Text = p3.currentBalanceLabel,
-				TextColor3 = theme.TextDefault.Color,
-				TextTransparency = theme.TextDefault.Transparency,
-				TextSize = v5,
-				LayoutOrder = 0
+			MessageToUser = module4.createElement(text, {
+				Text = v6.messageToUser,
+				tag = "auto-xy text-wrap",
+				LayoutOrder = 1
 			}),
-			RobuxContainer = Roact.createElement(module4, {
-				robuxAmountText = tostring(userRobux),
-				iconSize = v5,
-				textSize = v5,
-				padding = 10
+			ErrorMessage = state and module4.createElement(text, {
+				Text = v6.errorMessage,
+				tag = "auto-xy text-wrap",
+				LayoutOrder = 2
 			})
 		})
-	end)
-end
-
-function extended:renderAlertLocalized(props2)
-	return Roact.createElement(interactiveAlert, {
-		title = props2.titleText,
-		bodyText = props2.messageText,
-		buttonStackInfo = {
-			buttons = {
-				{
-					props = {
-						onActivated = self.closePrompt,
-						text = props2.cancelButtonText
-					},
-					isDefaultChild = true
-				},
-				{
-					buttonType = buttonType.PrimarySystem,
-					props = {
-						onActivated = self.buyRobux,
-						text = props2.confirmButtonText
-					}
-				}
-			}
-		},
-		middleContent = function()
-			return self:renderMiddle(props2)
-		end,
-		screenSize = self.props.screenSize,
-		defaultChildRef = self.props.defaultChildRef
 	})
 end
 
-function extended:render()
-	return withLocalization({
-		titleText = "Feature.Catalog.Heading.InsufficientFunds",
-		currentBalanceLabel = "Feature.Catalog.Label.CurrentBalance",
-		messageText = "Feature.Catalog.Label.InsufficientFunds",
-		confirmButtonText = "Feature.GameDetails.Action.BuyRobux",
-		cancelButtonText = "Feature.Catalog.Action.Cancel"
-	})(function(p2)
-		return self:renderAlertLocalized(p2)
-	end)
-end
-
-local v5 = RoactRodux.connect(function(data, p2)
-	local localUserId = data.LocalUserId
-	return { userRobux = data.UserRobux[localUserId], screenSize = data.ScreenSize }
-end, function(callback, p2)
-	return {
-		openPurchaseRobuxPage = function()
-			return callback(module7(nil, p2))
-		end,
-		openXboxUpsell = function(p3)
-			callback(module2(p3))
-		end
-	}
-end)(extended)
-
-return (module3((roactServices.connect({ networking = module })(v5))))
+return module4.memo(AccountReactivationPrompt)

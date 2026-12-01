@@ -1,3 +1,5 @@
+local fFlagSplitPaneAvatarInitialSnapshot = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceSave/SharedFlags").FFlagSplitPaneAvatarInitialSnapshot
+
 local tutils = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceSave/tutils")
 local AvatarExperienceCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceSave/AvatarExperienceCommon")
 local AvatarExperienceModel = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceSave/AvatarExperienceModel")
@@ -12,6 +14,15 @@ local constants = AvatarExperienceCommon.Constants
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceSave/AvatarExperienceRodux")
 
 local function shouldInsertNewHistoryEntry(p2, p3): boolean
+	if
+		fFlagSplitPaneAvatarInitialSnapshot
+		and p2.lastEquippedOutfitId ~= nil
+		and p3.lastEquippedOutfitId ~= nil
+		and p2.lastEquippedOutfitId ~= p3.lastEquippedOutfitId
+	then
+		return true
+	end
+
 	local v5 = getSubstateToTrackForChanges(p2, true)
 	local v6 = getSubstateToTrackForChanges(p3, true)
 

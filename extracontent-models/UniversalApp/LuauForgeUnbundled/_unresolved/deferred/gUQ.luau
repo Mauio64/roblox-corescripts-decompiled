@@ -1,326 +1,245 @@
 local CorePackages = game:GetService("CorePackages")
 
-local Roact = require(CorePackages.Packages.Roact)
-local RoactRodux = require(CorePackages.Packages.RoactRodux)
+local React = require(CorePackages.Packages.React)
+local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
+local module2 = require("@luauforge/bundled/dMr")
+local tutils = require(CorePackages.Packages.tutils)
+local module3 = require("@luauforge/deferred/gUR")
 
-local UIBlox = require(CorePackages.Packages.UIBlox)
-local t = require(CorePackages.Packages.t)
+local module4 = require("@luauforge/deferred/gUS")
+local module5 = require("@luauforge/deferred/gVd")
+require("@luauforge/deferred/gUU")
+local module6 = require("@luauforge/deferred/gUV")
+local module7 = require("@luauforge/deferred/gVf")
+local useDispatch = require("@game/CorePackages/Workspace/Packages/RoactUtils").Hooks.RoactRodux.useDispatch
+local uiConfiguration = require("@luauforge/deferred/gVg").UIConfiguration
+local module8 = require("@luauforge/bundled/dMl")
 
-local images = UIBlox.App.ImageSet.Images
-local imageSetButton = UIBlox.Core.ImageSet.ImageSetButton
-local withStyle = UIBlox.Style.withStyle
-local iconSize = UIBlox.App.Constant.IconSize
-local module = require("@luauforge/bundled/dPN")
-local module2 = require("@luauforge/bundled/fCe")
-local module3 = require("@luauforge/bundled/dzE")
-local module4 = require("@luauforge/bundled/gUR")
-local avatarScreen = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Enums.AvatarScreen
-local module5 = require("@luauforge/bundled/dFm")
-local setCameraButtonStatus = require("@luauforge/bundled/dKU").Actions.SetCameraButtonStatus
-local module6 = require("@luauforge/bundled/gTh")
-local withSelectionCursorProvider = UIBlox.App.SelectionImage.withSelectionCursorProvider
-local module7 = require("@luauforge/bundled/dFs")
+local isShowEUDSAIllegalContentReportingLink = module3.isShowEUDSAIllegalContentReportingLink
+local isInDSAFeaturesOverrideList = module3.isInDSAFeaturesOverrideList
 
-local module8 = require("@luauforge/bundled/gUW")
-local deviceOrientationMode = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/RobloxAppEnums").DeviceOrientationMode
-local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
+local getFFlagLuafiedReportErrorStates = SharedFlags.GetFFlagLuafiedReportErrorStates
+local getFFlagDSALuaGeoGateBEDUIDevMode = SharedFlags.GetFFlagDSALuaGeoGateBEDUIDevMode
 
-local avatarExperienceAnalyticsService = require("@game/CorePackages/Workspace/Packages/AvatarExperienceAnalytics").AvatarExperienceAnalyticsService
-local RoactNavigation = require(CorePackages.Packages.RoactNavigation)
-local withNavigationFocus = RoactNavigation.withNavigationFocus
-local module9 = require("@luauforge/bundled/egx")
-local getCameraOptIn = require("@luauforge/deferred/gUY").getCameraOptIn
-local getCameraDevicePermission = require("@luauforge/deferred/gUY").getCameraDevicePermission
-
-require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon")
-
-local iconscontrolsvideoOff = images["icons/controls/videoOff"]
-local iconscontrolsvideo = images["icons/controls/video"]
-local vector2 = Vector2.new(1, 0)
-local udim = UDim2.new(1, -4, 0, 3)
-local udim2 = UDim2.fromOffset(5, 5)
-local color = Color3.new(0, 1, 0)
-
-local extended = Roact.PureComponent:extend("UniversalAppCameraToggle")
+local actionTypes = module7.ActionTypes
 
 local v5 = {
-	toastMessage = "Feature.Avatar.Message.ClassicHeadAndR6CameraWarning",
-	isLocalized = false,
-	toastType = module3.InformationMessage
+	BEDUI_LOADING = "BEDUI_LOADING",
+	BEDUI_ERROR = "BEDUI_ERROR",
+	SUBMIT_LOADING = "SUBMIT_LOADING",
+	SUBMIT_ERROR = "SUBMIT_ERROR",
+	SUCCESS = "SUCCESS"
 }
 
-local v6 = {
-	toastMessage = "Feature.Avatar.Message.CameraFacialAnimationPaused",
-	isLocalized = false,
-	toastType = module3.InformationMessage
-}
+local function fn(reportEntryPoint)
+	if
+		reportEntryPoint == module6.REPORT_ENTRYPOINT.Profile
+		or reportEntryPoint == module6.REPORT_ENTRYPOINT.Chat
+	then
+		return module6.BEDUI_FETCH_CONTEXT.Profile
+	end
 
-local v7 = {
-	toastMessage = "Feature.FaceChat.Subtitle.UnableToAccessCamera",
-	isLocalized = false,
-	toastType = module3.InformationMessage
-}
+	if reportEntryPoint == module6.REPORT_ENTRYPOINT.ExperienceDetails then
+		return module6.BEDUI_FETCH_CONTEXT.Experience
+	end
 
-local v8 = {
-	toastMessage = "Feature.FaceChat.Subtitle.FeatureDisabled",
-	isLocalized = false,
-	toastType = module3.InformationMessage
-}
+	if reportEntryPoint == module6.REPORT_ENTRYPOINT.Item then
+		return module6.BEDUI_FETCH_CONTEXT.Item
+	end
 
-extended.validateProps = t.strictInterface({
-	isUIFullView = t.optional(t.boolean),
-	isSceneFullView = t.optional(t.boolean),
-	layoutOrder = t.optional(t.number),
-	isDebug = t.optional(t.boolean),
-	hasEmoteTryOn = t.boolean,
-	ableToAnimateHead = t.boolean,
-	receivedOutfitInfo = t.boolean,
-	canPlayAnimation = t.boolean,
-	pageCanAnimateCameraBasedMood = t.boolean,
-	isPortrait = t.boolean,
-	topBarHeight = t.number,
-	buttonEnabled = t.boolean,
-	errorOccurred = t.boolean,
-	analytics = t.table,
-	networking = t.callback,
-	avatarRoute = t.table,
-	navigation = t.table,
-	isFocused = t.boolean,
-	setCurrentToastMessage = t.callback,
-	setCameraButtonStatus = t.callback
+	if reportEntryPoint == module6.REPORT_ENTRYPOINT.Notification then
+		return module6.BEDUI_FETCH_CONTEXT.Notification
+	end
+
+	return ""
+end
+
+local v6 = uiConfiguration.new({
+	enableLogging = false,
+	maxRetryCount = 2,
+	roduxKeyPath = "AbuseReporting"
 })
 
-function extended:setCameraButtonStatusWithAnalytics(p3)
-	self.props.setCameraButtonStatus(p3)
+local v7 = {
+	BEDUILoading = false,
+	BEDUIError = false,
+	submitLoading = false,
+	submitError = false,
+	statusPrimaryText = "",
+	statusSecondaryText = ""
+}
 
-	self.props.analytics.toggleCameraInEditorAndShop(p3, self.props.avatarRoute.opaque.name)
-end
+local function fn2(p2, p3)
+	if not getFFlagLuafiedReportErrorStates() then
+		return p2
+	end
 
-function extended:init()
-	self.isMounted = false
-	self:setState({ isCameraOptIn = false, hasDeviceCameraPermissions = false })
+	local clone = table.clone(v7)
 
-	function self.toggleCamera()
-		if not self.props.ableToAnimateHead and self.props.receivedOutfitInfo then
-			self.props.setCurrentToastMessage(v5)
-			return
+	if p3.type == "BEDUI_LOADING" then
+		clone.BEDUILoading = true
+		return clone
+	end
+
+	if p3.type == "BEDUI_ERROR" then
+		clone.BEDUIError = true
+		clone.statusPrimaryText = module6.BEDUI_FETCH_FAILURE_PRIMARY
+		clone.statusSecondaryText = module6.BEDUI_FETCH_FAILURE_SECONDARY
+	else
+		if p3.type == "SUBMIT_LOADING" then
+			clone.submitLoading = true
+			return clone
 		end
 
-		local buttonEnabled = self.props.buttonEnabled
-
-		if self.props.errorOccurred then
-			self.props.setCameraButtonStatus(false)
-			self.props.setCurrentToastMessage(v8)
+		if p3.type == "SUBMIT_ERROR" then
+			clone.submitError = true
+			clone.statusPrimaryText = module6.REPORT_SUBMIT_FAILURE
 		else
-			if not self.state.hasDeviceCameraPermissions then
-				getCameraDevicePermission():andThen(function(p2)
-					if not p2 then
-						self.props.setCurrentToastMessage(v7)
-
-						return
-					end
-
-					if self.isMounted then
-						self:setState({ hasDeviceCameraPermissions = true })
-					end
-
-					self:setCameraButtonStatusWithAnalytics(true)
-				end):catch(function(p2)
-					module7(string.format("Universal App Camera Hardware Check error: %s", (tostring(p2))))
-
-					self.props.setCameraButtonStatus(false)
-				end)
-
-				return
+			if p3.type == "SUCCESS" then
+				return clone
 			end
 
-			if not (buttonEnabled or self.props.pageCanAnimateCameraBasedMood) then
-				self.props.setCurrentToastMessage(v6)
-			end
-
-			self:setCameraButtonStatusWithAnalytics(not buttonEnabled)
+			error("Unknown Action: " .. p3.type)
 		end
 	end
+
+	return clone
 end
 
-function extended:render()
-	return withStyle(function(p2)
-		return withSelectionCursorProvider(function(p3)
-			return self:renderWithProviders(p2, p3)
-		end)
-	end)
-end
+return function(props)
+	local v8 = useDispatch()
+	local state, setState = React.useState(nil)
+	local state2, setState2 = React.useState(nil)
+	local state3, setState3 = React.useState({})
+	local state4, setState4 = React.useState({})
 
-function extended:isVisible()
-	if self.props.isDebug then
-		return true
-	end
+	local v9, v10 = React.useReducer(fn2, table.clone(v7))
 
-	local isCameraOptIn = module2.isUserCameraEligible() and self.state.isCameraOptIn
-	local avatarSceneButtonsVisible = module2.isAvatarSceneButtonsVisible(
-		self.props.avatarRoute,
-		self.props.isFocused,
-		self.props.isUIFullView,
-		self.props.isSceneFullView,
-		self.props.navigation
-	)
+	local reportEntryPoint = props.reportData.reportEntryPoint
+	React.useEffect(function()
+		v10({ type = "BEDUI_LOADING" })
 
-	return isCameraOptIn and avatarSceneButtonsVisible
-end
-
-function extended.getIcon(p2)
-	if p2.props.buttonEnabled then
-		return iconscontrolsvideo
-	end
-
-	return iconscontrolsvideoOff
-end
-
-function extended:setCameraOptIn()
-	getCameraOptIn(self.props.networking, false):andThen(function(p2)
-		if not self.isMounted then
-			return
-		end
-
-		if p2 ~= self.state.isCameraOptIn then
-			self:setState({ isCameraOptIn = p2 })
-		end
-	end)
-end
-
-function extended:didMount()
-	self.isMounted = true
-	self:setCameraOptIn()
-end
-
-function extended:willUnmount()
-	self.isMounted = false
-end
-
-function extended:didUpdate(p2)
-	local name = self.props.avatarRoute.opaque.name
-
-	self:setCameraOptIn()
-
-	if
-		self.props.buttonEnabled
-		and name ~= avatarScreen.CatalogSearch
-		and name ~= avatarScreen.Catalog
-		and name ~= avatarScreen.AvatarEditor
-	then
-		self.props.setCameraButtonStatus(false)
-		return
-	end
-
-	if not self:isVisible() then
-		return
-	end
-
-	if self.props.buttonEnabled and not self.props.ableToAnimateHead and self.props.receivedOutfitInfo then
-		self.props.setCameraButtonStatus(false)
-	end
-
-	local pageCanAnimateCameraBasedMood = p2.pageCanAnimateCameraBasedMood
-	local pageCanAnimateCameraBasedMood2 = self.props.pageCanAnimateCameraBasedMood
-
-	local hasEmoteTryOn = not p2.hasEmoteTryOn and self.props.hasEmoteTryOn
-
-	if
-		self.props.buttonEnabled
-		and (pageCanAnimateCameraBasedMood and not pageCanAnimateCameraBasedMood2 or hasEmoteTryOn)
-	then
-		self.props.setCurrentToastMessage(v6)
-	end
-end
-
-function extended:renderWithProviders(p2)
-	local theme = p2.Theme
-	local sceneButtonSize = module.SceneButtonSize
-
-	local v9 = not self.props.canPlayAnimation
-
-	return Roact.createElement("Frame", {
-		Size = UDim2.fromOffset(sceneButtonSize, sceneButtonSize),
-		Visible = self:isVisible(),
-		BackgroundColor3 = theme.BackgroundMuted.Color,
-		BackgroundTransparency = theme.BackgroundMuted.Transparency,
-		LayoutOrder = self.props.layoutOrder
-	}, {
-		Corner = Roact.createElement("UICorner", {
-			CornerRadius = module.SceneButtonCornerRadius
-		}),
-		Roact.createElement(imageSetButton, {
-			Position = UDim2.fromScale(0.5, 0.5),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Size = UDim2.fromOffset(iconSize.Regular, iconSize.Regular),
-			BackgroundTransparency = 1,
-			Image = self:getIcon(),
-			ImageColor3 = theme.IconEmphasis.Color,
-			ImageTransparency = v9 and not self.props.buttonEnabled and 0.5 or 0,
-			ZIndex = 2,
-			[Roact.Event.Activated] = self.toggleCamera
-		}, {
-			Dot = Roact.createElement("Frame", {
-				AnchorPoint = vector2,
-				Position = udim,
-				BackgroundColor3 = color,
-				Size = udim2,
-				BorderSizePixel = 0,
-				ZIndex = 2,
-				Visible = not v9 and self.props.buttonEnabled,
-				LayoutOrder = 2
-			}, {
-				Corner = Roact.createElement("UICorner", {
-					CornerRadius = UDim.new(1, 0)
-				})
-			})
+		props.analyticsDispatch({
+			type = actionTypes.SET_BASIC_INFO,
+			dialogEntryPoint = reportEntryPoint,
+			platform = props.reportSurface
 		})
+
+		local v11 = fn(reportEntryPoint)
+
+		if v11 ~= "" then
+			local v12 = module6.BEDUI_VERSIONS.V1
+
+			if getFFlagDSALuaGeoGateBEDUIDevMode() then
+				if isShowEUDSAIllegalContentReportingLink() then
+					v12 = module6.BEDUI_VERSIONS.DEV
+				end
+			elseif isInDSAFeaturesOverrideList() then
+				v12 = module6.BEDUI_VERSIONS.DEV
+			end
+
+			v8(v6:fetch(module6.BEDUI_BASE_URL, {
+				version = v12,
+				surface = props.reportSurface,
+				context = v11,
+				locale = props.locale
+			})):andThen(function(p2)
+				local responseBody = p2.responseBody
+
+				if responseBody then
+					setState(responseBody.components)
+					setState2(responseBody.components.listSelection)
+				end
+
+				v10({ type = "SUCCESS" })
+			end):catch(function(p2)
+				module2("(Abuse Reporting [VR]) BEDUI fetch failed: " .. tutils.toString(p2))
+				v10({ type = "BEDUI_ERROR" })
+			end)
+		end
+	end, { reportEntryPoint, props.reportSurface, props.locale, v8 })
+
+	local function onSelect(p2, p3, p4, p5)
+		setState4(function(p6)
+			local clone = table.clone(p6)
+			table.insert(clone, state2)
+			return clone
+		end)
+
+		setState3(function(p6)
+			local clone = table.clone(p6)
+			table.insert(clone, { tagValues = p2, heading = p3, humanReadableText = p4 })
+
+			return clone
+		end)
+
+		setState2(p5)
+
+		props.analyticsDispatch({ type = actionTypes.INCREMENT_SELECTION_ITEM })
+	end
+
+	local function onBack()
+		if #state4 > 0 then
+			setState2(state4[#state4])
+
+			setState4(function(p2)
+				local clone = table.clone(p2)
+				table.remove(clone)
+				return clone
+			end)
+
+			table.remove(state3)
+			setState3(state3)
+
+			props.analyticsDispatch({ type = actionTypes.INCREMENT_BACK_BUTTON_CLICK })
+			v10({ type = "SUCCESS" })
+		end
+	end
+
+	local function onSubmitReport()
+		v10({ type = "SUBMIT_LOADING" })
+
+		local url = state.submission.url
+
+		if #state3 > 0 and url then
+			v8(module5(state3, url, props.reportData, props.submissionEntryPoint)):andThen(function()
+				if getFFlagLuafiedReportErrorStates() then
+					v10({ type = "SUCCESS" })
+					v8(module8(module6.SUCCESS_TOAST_DATA))
+					module7.sendEventData(props.analyticsState, module6.ANALYTICS_EVENT_NAMES.SUBMITTED)
+					props.onClose()
+				end
+			end):catch(function(p2)
+				module2("(Abuse Reporting [VR]) Report submission failed" .. tutils.toString(p2))
+				v10({ type = "SUBMIT_ERROR" })
+			end):finally(function()
+				if props.reportData and props.reportData.onSubmitReportCallback then
+					props.reportData.onSubmitReportCallback()
+				end
+			end)
+
+			if not getFFlagLuafiedReportErrorStates() then
+				v8(module8(module6.SUCCESS_TOAST_DATA))
+				module7.sendEventData(props.analyticsState, module6.ANALYTICS_EVENT_NAMES.SUBMITTED)
+				props.onClose()
+			end
+		end
+	end
+
+	return React.createElement(module4, {
+		currentList = state2,
+		selectionData = state3,
+		BEDUIComponents = state,
+		reportData = props.reportData,
+		reportSurface = props.reportSurface,
+		prevListNodes = state4,
+		analyticsDispatch = props.analyticsDispatch,
+		onSelect = onSelect,
+		onSubmitReport = onSubmitReport,
+		onSummaryPageMounted = props.onSummaryPageMounted,
+		onLogAbandon = props.onLogAbandon,
+		onBack = onBack,
+		onClose = props.onClose,
+		loadingState = v9
 	})
 end
-
-local function mapDispatchToProps(callback)
-	return {
-		setCurrentToastMessage = function(p2)
-			callback(module5(p2))
-		end,
-		setCameraButtonStatus = function(p2)
-			callback(setCameraButtonStatus(p2))
-		end
-	}
-end
-
-local v9 = withNavigationFocus((module6((RoactRodux.connect(function(data, p2)
-	local topBarHeight = data.TopBar.topBarHeight
-
-	local canAnimateCameraBasedMood = module2.getCategoryInfoFromState(data, p2.avatarRoute).CanAnimateCameraBasedMood == true
-
-	local allowsTryingEmotesOrAnimations, v10 = module4.getAllowsTryingEmotesOrAnimations(
-		data,
-		p2.avatarRoute
-	)
-	local canPlayCameraBasedMoodAnimation = module4.canPlayCameraBasedMoodAnimation(
-		data,
-		canAnimateCameraBasedMood,
-		allowsTryingEmotesOrAnimations
-	)
-
-	local v11 = module8(data) ~= nil
-
-	local ableToAnimateHead, v12 = module4.ableToAnimateHead(data)
-
-	return {
-		hasEmoteTryOn = v11,
-		pageCanAnimateCameraBasedMood = canAnimateCameraBasedMood,
-		ableToAnimateHead = ableToAnimateHead,
-		receivedOutfitInfo = v12,
-		canPlayAnimation = canPlayCameraBasedMoodAnimation,
-		isPortrait = data.DeviceOrientation == deviceOrientationMode.Portrait,
-		topBarHeight = topBarHeight,
-		buttonEnabled = data.AvatarExperience.CameraButton.enabled,
-		errorOccurred = data.AvatarExperience.CameraButton.errorOccurred
-	}
-end, mapDispatchToProps)(extended)))))
-return (roactServices.connect({
-	analytics = avatarExperienceAnalyticsService,
-	networking = module9
-})(v9))

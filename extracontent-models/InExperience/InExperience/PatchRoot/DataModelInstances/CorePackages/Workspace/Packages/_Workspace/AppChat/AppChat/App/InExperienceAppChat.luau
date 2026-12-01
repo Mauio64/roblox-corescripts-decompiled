@@ -24,6 +24,7 @@ local FFlagAppChatUseSignalsForAppLoaded = require(AppChat.Flags.FFlagAppChatUse
 local EnteredChatFromEntryPoint = require(AppChat.Actions.EnteredChatFromEntryPoint)
 
 local InExperienceAppChatContainer = require(AppChat.App.InExperienceAppChatContainer)
+local useIsChatBesideSideSheet = require(AppChat.App.useIsChatBesideSideSheet)
 local getAllFriendsAsync = require(AppChat.Conversations.Thunks.getAllFriendsAsync)
 local getLocalUserFriendsCount = require(AppChat.Conversations.Thunks.getLocalUserFriendsCount)
 local GetLocalUser = UserLib.Thunks.GetLocalUser
@@ -54,20 +55,22 @@ local defineFastInt = game:DefineFastInt("AppChatInExperienceDisplayOrder", 5)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagAppChatReactiveFeatureRestrictions = SharedFlags.FFlagAppChatReactiveFeatureRestrictions
 local SharedFlags2 = require(parent.SharedFlags)
-local GetFFlagIsSquadEnabled = SharedFlags2.GetFFlagIsSquadEnabled
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags2.FFlagKeepSideSheetOpenBesideMenu
+local SharedFlags3 = require(parent.SharedFlags)
+local GetFFlagIsSquadEnabled = SharedFlags3.GetFFlagIsSquadEnabled
 local FFlagAppChatGateInExpSquadEventReceiver = require(AppChat.Flags.FFlagAppChatGateInExpSquadEventReceiver)
 
-local SharedFlags3 = require(parent.SharedFlags)
-local GetFFlagAppChatInExpToastSnoozeMenuDismissFix = SharedFlags3.GetFFlagAppChatInExpToastSnoozeMenuDismissFix
+local SharedFlags4 = require(parent.SharedFlags)
+local GetFFlagAppChatInExpToastSnoozeMenuDismissFix = SharedFlags4.GetFFlagAppChatInExpToastSnoozeMenuDismissFix
 local SocialExperiments = require(parent.SocialExperiments)
 local PartyPageCarouselExperimentation = SocialExperiments.PartyPageCarouselExperimentation
-local SharedFlags4 = require(parent.SharedFlags)
-local FFlagEnableAppChatSnoozeMenuFocus = SharedFlags4.FFlagEnableAppChatSnoozeMenuFocus
-local isSideSheetEnabled = require(parent.InExperienceSideSheetUtils.isSideSheetEnabled)
 local SharedFlags5 = require(parent.SharedFlags)
-local FFlagSideSheetFocusNav = SharedFlags5.FFlagSideSheetFocusNav
+local FFlagEnableAppChatSnoozeMenuFocus = SharedFlags5.FFlagEnableAppChatSnoozeMenuFocus
+local isSideSheetEnabled = require(parent.InExperienceSideSheetUtils.isSideSheetEnabled)
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagEnableDrawerAnimatingHook = SharedFlags6.FFlagEnableDrawerAnimatingHook
+local FFlagSideSheetFocusNav = SharedFlags6.FFlagSideSheetFocusNav
+local SharedFlags7 = require(parent.SharedFlags)
+local FFlagEnableDrawerAnimatingHook = SharedFlags7.FFlagEnableDrawerAnimatingHook
 
 local FocusNavigationUtils = require(parent.FocusNavigationUtils)
 local FocusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum
@@ -116,14 +119,22 @@ function InExperienceAppChat()
 	local state, setState = React.useState("")
 	local state2, setState2 = React.useState(getRequestedRoute())
 	local state3, setState3 = React.useState(true)
-	local v4, v5
+	local v4
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		v4 = useIsChatBesideSideSheet()
+	else
+		v4 = false
+	end
+
+	local v5, v6
 
 	if isSideSheetEnabled and FFlagSideSheetFocusNav and FFlagEnableDrawerAnimatingHook then
-		v4 = useDrawerVisible()
-		v5 = useDrawerAnimating()
+		v5 = useDrawerVisible()
+		v6 = useDrawerAnimating()
 	else
-		v4 = nil
 		v5 = nil
+		v6 = nil
 	end
 
 	useParentContainerVisibilitySignal()
@@ -176,7 +187,7 @@ function InExperienceAppChat()
 	end, { requestedRouteSignal })
 
 	if GetFFlagIsSquadEnabled() then
-		local v6 = useSelector(function(p)
+		local v7 = useSelector(function(p)
 			local currentSquad = p.Squad and p.Squad.Squad and p.Squad.Squad.currentSquad
 
 			if currentSquad and currentSquad.squadId then
@@ -187,35 +198,35 @@ function InExperienceAppChat()
 		end)
 
 		React.useEffect(function()
-			updateCurrentSquadId(v6)
-		end, { v6, updateCurrentSquadId })
+			updateCurrentSquadId(v7)
+		end, { v7, updateCurrentSquadId })
 	end
 
-	local v6
+	local v7
 
 	if GetFFlagIsSquadEnabled() then
-		v6 = useSelector(function(p)
+		v7 = useSelector(function(p)
 			return p.Squad.SquadPrompt.arguments
 		end)
 	end
 
-	local v7 = React.useMemo(function()
-		local v7 = {}
-		v7[FocusNavigationEventNameEnum.NavigateBack] = {
+	local v8 = React.useMemo(function()
+		local v8 = {}
+		v8[FocusNavigationEventNameEnum.NavigateBack] = {
 			handler = InputHandlers.onRelease(function(object)
 				hideParentContainer()
 				object:cancel()
 			end)
 		}
 
-		return v7
+		return v8
 	end, { hideParentContainer })
 
-	local v8 = useAppPolicy(function(p)
+	local v9 = useAppPolicy(function(p)
 		return p.getCanAccessParty()
 	end)
 
-	local promptType = GetFFlagIsSquadEnabled() and v6 and v6.promptType
+	local promptType = GetFFlagIsSquadEnabled() and v7 and v7.promptType
 
 	if FFlagEnableAppChatSnoozeMenuFocus then
 		React.useEffect(function()
@@ -245,17 +256,27 @@ function InExperienceAppChat()
 
 	if isSideSheetEnabled and FFlagSideSheetFocusNav and FFlagEnableDrawerAnimatingHook then
 		React.useEffect(function()
-			setState3(not (v4 or v5))
-		end, { v4, v5 })
+			setState3(not (v5 or v6))
+		end, { v5, v6 })
 	end
 
 	if FFlagAppChatGateInExpSquadEventReceiver then
-		v8 = GetFFlagIsSquadEnabled() and v8
+		v9 = GetFFlagIsSquadEnabled() and v9
+	end
+
+	local displayOrder = defineFastInt
+	local screenInsets = Enum.ScreenInsets.CoreUISafeInsets
+
+	if v2 and v4 then
+		local Constants2 = require(parent.InExperienceSideSheetStore.Constants)
+		displayOrder = Constants2.FriendsChatDisplayOrder
+
+		screenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	end
 
 	local squadEventReceiver
 
-	if v8 then
+	if v9 then
 		squadEventReceiver = React.createElement(SquadEventReceiver)
 	end
 
@@ -288,7 +309,7 @@ function InExperienceAppChat()
 	})
 
 	local createElement2 = React.createElement
-	local v9 = {
+	local v10 = {
 		style = { themeName = ColorMode.Dark, fontName = Constants.FontName.Gotham }
 	}
 
@@ -298,11 +319,11 @@ function InExperienceAppChat()
 	if v2 or promptType then
 		local createElement4 = React.createElement
 
-		local v10 = {
+		local v11 = {
 			ResetOnSpawn = false,
 			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-			ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets,
-			DisplayOrder = defineFastInt,
+			ScreenInsets = screenInsets,
+			DisplayOrder = displayOrder,
 			ref = ref
 		}
 
@@ -335,12 +356,12 @@ function InExperienceAppChat()
 
 		appChatScreenGui = createElement4(
 			"ScreenGui",
-			v10,
-			wrapWithFocusRoot({ SquadOverlay = squadOverlay, AppChat = appChat }, v7, state3)
+			v11,
+			wrapWithFocusRoot({ SquadOverlay = squadOverlay, AppChat = appChat }, v8, state3)
 		)
 	end
 
-	children.AppChatContainer = createElement2(UiModeStyleProvider, v9, {
+	children.AppChatContainer = createElement2(UiModeStyleProvider, v10, {
 		createElement3(DesignTokenProvider, { tokenMappers = {} }, {
 			AppChatScreenGui = appChatScreenGui
 		})

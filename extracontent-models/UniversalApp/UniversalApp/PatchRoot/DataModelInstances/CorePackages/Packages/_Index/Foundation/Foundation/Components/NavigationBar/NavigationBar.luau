@@ -7,20 +7,20 @@ local React = require(parent.React)
 local Breakpoint = require(Foundation.Enums.Breakpoint)
 local BreakpointConfig = require(Foundation.Utility.Responsive.BreakpointConfig)
 local Divider = require(Foundation.Components.Divider)
+local NavigationBarActiveIndicator = require(script.Parent.NavigationBarActiveIndicator)
 local NavigationBarTab = require(script.Parent.NavigationBarTab)
 local StateLayerAffordance = require(Foundation.Enums.StateLayerAffordance)
 require(Foundation.Components.Types)
 local View = require(Foundation.Components.View)
-local useAnimatedHighlight = require(Foundation.Utility.useAnimatedHighlight)
 local useTokens = require(Foundation.Providers.Style.useTokens)
 local withCommonProps = require(Foundation.Utility.withCommonProps)
 local withDefaults = require(Foundation.Utility.withDefaults)
 
 local width = BreakpointConfig.widths[Breakpoint.Small]
 
-local v = { testId = "--foundation-navigation-bar" }
+local v = { isDocked = true, hasLabels = true, testId = "--foundation-navigation-bar" }
 
-local function NavigationBar(p, p2)
+local function NavigationBar(p, ref4)
 	local v2 = withDefaults(p, v)
 
 	local state, setState = React.useState(v2.defaultActiveItemId or Dash.get(v2.items, { 1, "id" }))
@@ -29,19 +29,21 @@ local function NavigationBar(p, p2)
 		state = v2.activeItemId
 	end
 
-	local onActivated = React.useCallback(function(p3)
-		setState(p3)
+	local onActivated = React.useCallback(function(p2)
+		setState(p2)
 
 		if v2.onActivated then
-			v2.onActivated(p3)
+			v2.onActivated(p2)
 		end
 	end, { v2.onActivated })
 
 	local v3 = useTokens()
+	local isCapsule = not v2.isDocked
 	local ref = React.useRef(nil)
-	local ref2 = React.useRef({})
-	local v4 = React.useMemo(function()
-		local current = ref2.current
+	local ref2 = React.useRef(nil)
+	local ref3 = React.useRef({})
+	local tabRefs = React.useMemo(function()
+		local current = ref3.current
 
 		for _, item in v2.items do
 			if not current[item.id] then
@@ -52,11 +54,71 @@ local function NavigationBar(p, p2)
 		return current
 	end, { v2.items })
 
-	local some = Dash.some(v2.items, function(p3): boolean
-		return p3.id == state
+	local some = Dash.some(v2.items, function(p2): boolean
+		return p2.id == state
+	end)
+	local containerRef
+
+	if isCapsule then
+		containerRef = ref2
+	else
+		containerRef = ref4 or ref
+	end
+
+	local element = React.createElement(NavigationBarActiveIndicator, {
+		activeItemId = state,
+		isVisible = some,
+		isCapsule = isCapsule,
+		containerRef = containerRef,
+		tabRefs = tabRefs,
+		items = v2.items,
+		hasLabels = v2.hasLabels,
+		testId = `{v2.testId}--active-indicator`
+	})
+
+	local mapped = Dash.map(v2.items, function(p2, layoutOrder)
+		return React.createElement(NavigationBarTab, {
+			key = tostring(p2.id),
+			item = p2,
+			isActive = p2.id == state,
+			hasLabel = v2.hasLabels,
+			isCapsule = isCapsule,
+			onActivated = onActivated,
+			LayoutOrder = layoutOrder,
+			ref = tabRefs[p2.id],
+			testId = `{v2.testId}--item-{p2.id}`
+		})
 	end)
 
-	local v5 = useAnimatedHighlight(state, p2 or ref, v4, v2.items)
+	if isCapsule then
+		return React.createElement(
+			View,
+			withCommonProps(v2, { tag = "size-full-0 auto-y margin-x-small", ref = ref4 }),
+			{
+				Capsule = React.createElement(View, {
+					tag = "position-top-center anchor-top-center size-full-0 auto-y padding-x-medium padding-y-xsmall stroke-standard stroke-default radius-circle bg-over-media-100",
+					sizeConstraint = { MaxSize = Vector2.new(width, 1e999) },
+					onActivated = Dash.noop,
+					stateLayer = { affordance = StateLayerAffordance.None },
+					selection = { Selectable = false },
+					testId = `{v2.testId}--capsule`
+				}, {
+					ActiveIndicator = element,
+					Tabs = React.createElement(View, {
+						tag = "size-full-0 auto-y",
+						layout = {
+							FillDirection = Enum.FillDirection.Horizontal,
+							Padding = UDim.new(0, v3.Size.Size_150),
+							SortOrder = Enum.SortOrder.LayoutOrder
+						},
+						ref = ref2,
+						ZIndex = 2,
+						testId = `{v2.testId}--tabs`
+					}, mapped)
+				})
+			}
+		)
+	end
 
 	return React.createElement(View, withCommonProps(v2, {
 		tag = "size-full-0 auto-y",
@@ -64,39 +126,16 @@ local function NavigationBar(p, p2)
 		onActivated = Dash.noop,
 		stateLayer = { affordance = StateLayerAffordance.None },
 		selection = { Selectable = false },
-		ref = p2 or ref
+		ref = ref4 or ref
 	}), {
-		ActiveIndicator = React.createElement(View, {
-			tag = "radius-circle bg-system-contrast",
-			Size = v5.highlightWidth:map(function(p3: number)
-				return UDim2.fromOffset(p3, v3.Size.Size_50)
-			end),
-			Position = v5.highlightPosition:map(function(p3: number)
-				return UDim2.fromOffset(p3, 0)
-			end),
-			Visible = some,
-			ZIndex = 3,
-			testId = `{v2.testId}--active-indicator`
-		}),
+		ActiveIndicator = element,
 		Divider = React.createElement(Divider, { testId = `{v2.testId}--divider` }),
 		Tabs = React.createElement(View, {
-			tag = "row gap-small size-full-0 auto-y margin-x-small",
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.fromScale(0.5, 0),
+			tag = "row gap-small position-top-center anchor-top-center size-full-0 auto-y margin-x-small",
 			sizeConstraint = { MaxSize = Vector2.new(width, 1e999) },
 			ZIndex = 2,
 			testId = `{v2.testId}--tabs`
-		}, Dash.map(v2.items, function(p3, layoutOrder)
-			return React.createElement(NavigationBarTab, {
-				key = tostring(p3.id),
-				item = p3,
-				isActive = p3.id == state,
-				onActivated = onActivated,
-				LayoutOrder = layoutOrder,
-				ref = v4[p3.id],
-				testId = `{v2.testId}--item-{p3.id}`
-			})
-		end))
+		}, mapped)
 	})
 end
 

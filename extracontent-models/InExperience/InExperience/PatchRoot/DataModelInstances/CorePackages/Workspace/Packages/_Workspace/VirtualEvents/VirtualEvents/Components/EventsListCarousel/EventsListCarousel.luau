@@ -31,9 +31,6 @@ local useEffect = React.useEffect
 local SharedFlags = require(VirtualEvents.Parent.SharedFlags)
 local FFlagLuaAppSduiEventDetailsEnabled = SharedFlags.FFlagLuaAppSduiEventDetailsEnabled
 
-local SharedFlags2 = require(VirtualEvents.Parent.SharedFlags)
-local FFlagLuaAppGameViewTileBackgroundColorOverride = SharedFlags2.FFlagLuaAppGameViewTileBackgroundColorOverride
-
 return function(props)
 	local v = useTextSizeOffset()
 	local v2 = useDesignTokens()
@@ -44,7 +41,7 @@ return function(props)
 	end, { props.universeId })
 	local surface_200
 
-	if FFlagLuaAppGameViewTileBackgroundColorOverride and props.peekViewFormat then
+	if props.peekViewFormat then
 		surface_200 = v2.Color.Surface.Surface_200
 	else
 		surface_200 = nil
@@ -79,16 +76,10 @@ return function(props)
 	local onJoinEvent = props.onJoinEvent
 	local onRsvpChanged = props.onRsvpChanged
 	local onTileActivated = props.onTileActivated
-	local suppressRsvpReminderToastBecauseEventDetailsFocused
-
-	if FFlagLuaAppSduiEventDetailsEnabled then
-		suppressRsvpReminderToastBecauseEventDetailsFocused = props.suppressRsvpReminderToastBecauseEventDetailsFocused
-	end
-
 	local v3
 
-	if FFlagLuaAppGameViewTileBackgroundColorOverride then
-		v3 = surface_200
+	if FFlagLuaAppSduiEventDetailsEnabled then
+		v3 = props.suppressRsvpReminderToastBecauseEventDetailsFocused
 	end
 
 	local renderItem = useCallback(fn, {
@@ -96,10 +87,10 @@ return function(props)
 		onJoinEvent,
 		onRsvpChanged,
 		onTileActivated,
-		suppressRsvpReminderToastBecauseEventDetailsFocused,
+		v3,
 		impressionsTag,
 		disableButtons,
-		v3
+		surface_200
 	})
 
 	local getItemHeight = useGetGameTileHeight(

@@ -2,8 +2,9 @@ local ShareLinkClassification = require("@game/CorePackages/Workspace/Packages/_
 
 local FFlagAppChatPlusReferralAssetCard = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatPlusReferralAssetCard")
 local FFlagAppChatMomentAssetCard = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatMomentAssetCard")
+local FFlagAppChatGenericShareLinkCard = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatGenericShareLinkCard")
 
-local function isAssetCardClassification(p2): boolean
+local function isAssetCardClassification(p2)
 	if p2 == nil then
 		return false
 	end
@@ -12,7 +13,7 @@ local function isAssetCardClassification(p2): boolean
 		return true
 	end
 
-	return false
+	return FFlagAppChatGenericShareLinkCard and (p2.type == ShareLinkClassification.Unhandled or p2.type == ShareLinkClassification.Invalid)
 end
 
 return isAssetCardClassification

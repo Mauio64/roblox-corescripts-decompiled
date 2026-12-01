@@ -38,7 +38,7 @@ local function RestyleTimerView(props)
 	local v6 = {
 		Label = React.createElement(Text, {
 			tag = "auto-xy text-label-small content-emphasis",
-			Text = "Restyle",
+			Text = props.text.restyle,
 			LayoutOrder = 1
 		}),
 		TimeLeft = 0
@@ -85,7 +85,7 @@ local function RestyleTimerView(props)
 	local v9 = {
 		Description = React.createElement(Text, {
 			tag = "size-full-0 auto-y text-caption-small text-wrap text-align-x-left content-muted",
-			Text = "Restyle is an early preview. Things may look different from the original game.",
+			Text = props.text.description,
 			LayoutOrder = 1
 		}),
 		TimeLeft = 0,
@@ -103,7 +103,7 @@ local function RestyleTimerView(props)
 			{
 				Label = React.createElement(Text, {
 					tag = "auto-xy text-label-small content-default",
-					Text = "Time left",
+					Text = props.text.timeLeft,
 					LayoutOrder = 1
 				}),
 				Value = React.createElement(Text, {
@@ -126,7 +126,7 @@ local function RestyleTimerView(props)
 		{
 			Label = React.createElement(Text, {
 				tag = "auto-xy text-label-small content-default",
-				Text = "Restyle",
+				Text = props.text.restyle,
 				LayoutOrder = 1
 			}),
 			Toggle = React.createElement(Toggle, {

@@ -1,1 +1,1 @@
-return { InvalidEmail = "InvalidEmail" }
+return { Checks = require("@luauforge/bundled/gqM") }

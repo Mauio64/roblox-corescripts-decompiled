@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Signals/Signals"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/InputHandlers/InputHandlers"))

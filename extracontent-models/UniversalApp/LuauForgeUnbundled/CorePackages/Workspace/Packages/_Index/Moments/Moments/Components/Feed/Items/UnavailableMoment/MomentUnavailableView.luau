@@ -14,6 +14,9 @@ local stateLayerAffordance = Foundation.Enums.StateLayerAffordance
 local useLocalization = Localization.Hooks.useLocalization
 local useTokens = Foundation.Hooks.useTokens
 
+local MomentOverlayInsetContext = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/MomentOverlayInsetContext")
+local FFlagMomentsHideNavBarOnScroll = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsHideNavBarOnScroll")
+
 local v5 = {
 	title = "Feature.Moments.Label.MomentRemovedTitle",
 	body = "Feature.Moments.Label.MomentRemovedBody"
@@ -62,63 +65,70 @@ local function MomentUnavailableView(props)
 		return UDim2.fromScale(0.5, 0.5 + p2 * v15)
 	end)
 
-	return React.createElement(
-		view,
-		{
-			LayoutOrder = props.LayoutOrder,
-			tag = "size-full bg-surface-0",
-			testId = "moments-unavailable-moment"
-		},
-		{
-			Content = React.createElement(
-				view,
-				{
-					tag = "col align-x-center align-y-center size-full padding-x-xlarge",
-					ZIndex = 1
-				},
-				{
-					TextBlock = React.createElement(view, {
-						tag = "col align-x-center gap-small size-full-0 auto-y",
-						sizeConstraint = { MaxSize = Vector2.new(420, 1e999) }
-					}, {
-						Title = React.createElement(text, {
-							LayoutOrder = 1,
-							Text = v11.title,
-							tag = "size-full-0 auto-y text-heading-small text-wrap text-align-x-center content-emphasis"
-						}),
-						Body = React.createElement(text, {
-							LayoutOrder = 2,
-							Text = v11.body,
-							tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-center content-default"
-						})
-					})
-				}
-			),
-			NextAffordance = React.createElement(view, {
-				tag = "position-bottom-center anchor-bottom-center auto-xy",
-				padding = {
-					bottom = UDim.new(0, (props.bottomInset or 0) + v8.Padding.Small)
-				},
-				ZIndex = 2
-			}, {
-				NextButton = React.createElement(view, {
-					tag = "size-1200 radius-circle",
-					onActivated = props.onNext,
-					stateLayer = { affordance = stateLayerAffordance.None },
-					testId = "moments-unavailable-next"
+	local createElement = React.createElement
+	local v17 = {
+		LayoutOrder = props.LayoutOrder,
+		tag = "size-full bg-surface-0",
+		testId = "moments-unavailable-moment"
+	}
+
+	local v18 = {
+		Content = React.createElement(
+			view,
+			{
+				tag = "col align-x-center align-y-center size-full padding-x-xlarge",
+				ZIndex = 1
+			},
+			{
+				TextBlock = React.createElement(view, {
+					tag = "col align-x-center gap-small size-full-0 auto-y",
+					sizeConstraint = { MaxSize = Vector2.new(420, 1e999) }
 				}, {
-					Arrow = React.createElement(icon, {
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						Position = mapped,
-						name = BuilderIcons.Icon.DoubleChevronLargeDown,
-						size = iconSize.Large,
-						style = v8.Color.Content.Emphasis,
-						testId = "moments-unavailable-next-arrow"
+					Title = React.createElement(text, {
+						LayoutOrder = 1,
+						Text = v11.title,
+						tag = "size-full-0 auto-y text-heading-small text-wrap text-align-x-center content-emphasis"
+					}),
+					Body = React.createElement(text, {
+						LayoutOrder = 2,
+						Text = v11.body,
+						tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-center content-default"
 					})
 				})
+			}
+		),
+		NextAffordance = 0
+	}
+
+	local createElement2 = React.createElement
+
+	local v22 = if FFlagMomentsHideNavBarOnScroll and props.bottomInsetRatio ~= nil then MomentOverlayInsetContext.mapSlidingInsetPadding(
+		props.bottomInsetRatio,
+		props.bottomInset or 0,
+		v8.Padding.Small
+	) else UDim.new(0, (props.bottomInset or 0) + v8.Padding.Small)
+	v18.NextAffordance = createElement2(view, {
+		tag = "position-bottom-center anchor-bottom-center auto-xy",
+		padding = { bottom = v22 },
+		ZIndex = 2
+	}, {
+		NextButton = React.createElement(view, {
+			tag = "size-1200 radius-circle",
+			onActivated = props.onNext,
+			stateLayer = { affordance = stateLayerAffordance.None },
+			testId = "moments-unavailable-next"
+		}, {
+			Arrow = React.createElement(icon, {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = mapped,
+				name = BuilderIcons.Icon.DoubleChevronLargeDown,
+				size = iconSize.Large,
+				style = v8.Color.Content.Emphasis,
+				testId = "moments-unavailable-next-arrow"
 			})
-		}
-	)
+		})
+	})
+	return createElement(view, v17, v18)
 end
 
 return MomentUnavailableView

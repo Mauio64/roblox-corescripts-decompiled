@@ -17,9 +17,11 @@ local Http = require(CorePackages.Workspace.Packages.Http)
 local Url = Http.Url
 
 local Chrome2 = require(CorePackages.Workspace.Packages.Chrome)
+local SideSheetOpenBehavior = Chrome2.Enums.SideSheetOpenBehavior
 local SideSheetPlacement = Chrome2.Enums.SideSheetPlacement
 
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagChromeWindowSignalConstraintsToggle = SharedFlags.FFlagChromeWindowSignalConstraintsToggle
 local FFlagRemoveAvatarSwitcherIfUnsupported = SharedFlags.FFlagRemoveAvatarSwitcherIfUnsupported
 local FFlagAvatarWorkshopReplacesAvatarSwitcher = SharedFlags.FFlagAvatarWorkshopReplacesAvatarSwitcher
@@ -54,37 +56,51 @@ local function getInitialAvailability() -- 1 equivalent call inferred from this 
 	return Service.AvailabilitySignal.Unavailable
 end
 
-local v4 = Service:register({
+local v4 = {
 	initialAvailability = getInitialAvailability(), -- inferred equivalent call
 	id = Constants.AVATAR_SWITCHER_ID,
 	label = FFlagAvatarWorkshopReplacesAvatarSwitcher and "CommonUI.Features.Label.Avatar" or "Feature.AvatarSwitcher.Heading.SwitchAvatar",
 	sideSheetPlacement = SideSheetPlacement.AboveFold,
-	activated = function(_)
-		Service:toggleWindow(Constants.AVATAR_SWITCHER_ID)
-	end,
-	isActivated = v,
+	sideSheetOpenBehavior = 0,
+	activated = 0,
+	isActivated = 0,
 	cachePosition = true,
 	draggable = true,
-	windowSize = windowSize,
-	components = {
-		Icon = function()
-			return React.createElement(AvatarSwitcherIcon, { isActive = v })
-		end,
-		Window = function()
-			return React.createElement(AvatarSwitcherChromeWrapper, {
-				windowSize = windowSize,
-				maxWindowWidth = 844,
-				maxWindowHeight = 754
-			})
-		end
-	}
-})
+	windowSize = 0,
+	components = 0
+}
+local sideSheetOpenBehavior
 
-local v5 = not FFlagRemoveAvatarSwitcherIfUnsupported
+if FFlagKeepSideSheetOpenBesideMenu then
+	sideSheetOpenBehavior = SideSheetOpenBehavior.WindowBesideSheet
+end
+
+v4.sideSheetOpenBehavior = sideSheetOpenBehavior
+function v4.activated(_)
+	Service:toggleWindow(Constants.AVATAR_SWITCHER_ID)
+end
+v4.isActivated = v
+
+v4.windowSize = windowSize
+v4.components = {
+	Icon = function()
+		return React.createElement(AvatarSwitcherIcon, { isActive = v })
+	end,
+	Window = function()
+		return React.createElement(AvatarSwitcherChromeWrapper, {
+			windowSize = windowSize,
+			maxWindowWidth = 844,
+			maxWindowHeight = 754
+		})
+	end
+}
+local v5 = Service:register(v4)
+
+local v6 = not FFlagRemoveAvatarSwitcherIfUnsupported
 
 local function updateAvatarSwitcherAvailability() -- 2 equivalent calls inferred from this helper
-	if v3 and v5 then
-		v4.availability:available()
+	if v3 and v6 then
+		v5.availability:available()
 		return
 	end
 
@@ -92,10 +108,10 @@ local function updateAvatarSwitcherAvailability() -- 2 equivalent calls inferred
 		Service:toggleWindow(Constants.AVATAR_SWITCHER_ID)
 	end
 
-	v4.availability:unavailable()
+	v5.availability:unavailable()
 end
 
-ChromeUtils.setCoreGuiAvailability(v4, Enum.CoreGuiType.AvatarSwitcher, function(p)
+ChromeUtils.setCoreGuiAvailability(v5, Enum.CoreGuiType.AvatarSwitcher, function(p)
 	v3 = p
 	updateAvatarSwitcherAvailability() -- inferred equivalent call
 end)
@@ -111,10 +127,10 @@ if FFlagRemoveAvatarSwitcherIfUnsupported then
 		end)
 
 		if success and result and result.experienceAvatarSupportType ~= 0 then
-			v5 = true
+			v6 = true
 			updateAvatarSwitcherAvailability() -- inferred equivalent call
 		end
 	end)
 end
 
-return v4
+return v5

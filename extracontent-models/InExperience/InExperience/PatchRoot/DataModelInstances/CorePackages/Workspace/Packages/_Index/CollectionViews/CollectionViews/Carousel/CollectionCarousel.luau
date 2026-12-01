@@ -33,7 +33,11 @@ local useCollectionLayout = require(CollectionViews.CollectionLayoutStore.useCol
 local AppComposition = require(parent.AppComposition)
 local CompositionTags = AppComposition.CompositionTags
 
-local strictInterface = t.strictInterface({
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint = SharedFlags2.FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint
+
+local strictInterface = t.strictInterface
+local v = {
 	testId = t.optional(t.string),
 	Position = t.optional(t.UDim2),
 	LayoutOrder = t.optional(t.number),
@@ -70,13 +74,21 @@ local strictInterface = t.strictInterface({
 	onScrollButtonEnter = t.optional(t.callback),
 	onScrollButtonLeave = t.optional(t.callback),
 	AutomaticSize = t.optional(t.enum(Enum.AutomaticSize)),
-	headerComponent = t.optional(t.table),
-	collectionItemSize = t.optional(t.string),
-	enableHoverOverflow = t.optional(t.boolean),
-	hideSubtitleChevron = t.optional(t.boolean)
-})
+	headerComponent = t.optional(t.table)
+}
+local headerMenuItems
 
-local v = { numColumns = 0, fractionalItemAmount = 0, columnGap = 0, sideMargin = 0 }
+if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then
+	headerMenuItems = t.optional(t.table)
+end
+
+v.headerMenuItems = headerMenuItems
+v.collectionItemSize = t.optional(t.string)
+v.enableHoverOverflow = t.optional(t.boolean)
+v.hideSubtitleChevron = t.optional(t.boolean)
+local v2 = strictInterface(v)
+
+local v3 = { numColumns = 0, fractionalItemAmount = 0, columnGap = 0, sideMargin = 0 }
 
 local function isScrollingEnabled(scrollingEnabledOverride: boolean?, _: boolean?) -- 1 equivalent call inferred from this helper
 	return scrollingEnabledOverride == nil or scrollingEnabledOverride
@@ -95,14 +107,14 @@ local function areScrollButtonsEnabled(p: string, _: string, scrollingEnabled: b
 end
 
 local function CollectionCarousel(props)
-	validateProps(strictInterface, props)
-	local joined = Cryo.Dictionary.join(v, props)
+	validateProps(v2, props)
+	local joined = Cryo.Dictionary.join(v3, props)
 
 	local sideMargin = joined.sideMargin
-	local v2 = useCollectionLayout(props.collectionItemSize)
-	local numColumns = props.numColumns or v2.itemsPerRow
-	local columnGap = props.columnGap or v2.gutter
-	local carouselPeek = props.collectionItemSize and (v2.carouselPeek or 0) or nil
+	local v4 = useCollectionLayout(props.collectionItemSize)
+	local numColumns = props.numColumns or v4.itemsPerRow
+	local columnGap = props.columnGap or v4.gutter
+	local carouselPeek = props.collectionItemSize and (v4.carouselPeek or 0) or nil
 
 	ArgCheck.assert(numColumns >= 1)
 	ArgCheck.assert(sideMargin >= 0)
@@ -123,11 +135,11 @@ local function CollectionCarousel(props)
 		end
 	end, { joined.onScrollingFrameRefCallback, joined.scrollingFrameRef })
 
-	local v3 = useLastInput()
-	local v4 = usePreferredInput()
-	local v5 = useIsSpatial()
+	local v5 = useLastInput()
+	local v6 = usePreferredInput()
+	local v7 = useIsSpatial()
 
-	local hideHeaderButton = joined.hideHeaderButton or v4 == Responsive.Input.Directional
+	local hideHeaderButton = joined.hideHeaderButton or v6 == Responsive.Input.Directional
 
 	local scrollingEnabled = isScrollingEnabled(joined.scrollingEnabledOverride) -- inferred equivalent call
 
@@ -139,7 +151,7 @@ local function CollectionCarousel(props)
 
 	ArgCheck.assert(totalItemsOnCanvas >= 0)
 
-	local itemSizeBinding, containerSizeBinding, v6, ref2 = useCollectionSizeBindings(
+	local itemSizeBinding, containerSizeBinding, v8, ref2 = useCollectionSizeBindings(
 		numColumns,
 		columnGap,
 		sideMargin,
@@ -149,54 +161,54 @@ local function CollectionCarousel(props)
 		carouselPeek
 	)
 
-	local v7 = areScrollButtonsEnabled(v3, nil, scrollingEnabled, joined.shouldShowScrollButtonsOverride, v5) -- inferred equivalent call
+	local v9 = areScrollButtonsEnabled(v5, nil, scrollingEnabled, joined.shouldShowScrollButtonsOverride, v7) -- inferred equivalent call
 
 	local handleScrollLeft, handleScrollRight, leftScrollingEnabled, rightScrollingEnabled = useScrollButtonHandlers(
 		ref,
 		totalItemsOnCanvas,
-		v7,
+		v9,
 		numColumns,
 		itemSizeBinding,
 		columnGap,
 		nil
 	)
 
-	local v8 = useCarouselScrollingBinding(ref, joined.enableHoverOverflow == true)
-	local v9 = columnGap * 0.5
+	local v10 = useCarouselScrollingBinding(ref, joined.enableHoverOverflow == true)
+	local v11 = columnGap * 0.5
 	local size = React.useMemo(function()
 		if joined.enableHoverOverflow then
-			return React.joinBindings({ itemSizeBinding, v8 }):map(function(list)
+			return React.joinBindings({ itemSizeBinding, v10 }):map(function(list)
 				local item = list[1]
 				local item2 = list[2]
-				return UDim2.new(1, item2 and 0 or -v9 * 2, 0, item.Y)
+				return UDim2.new(1, item2 and 0 or -v11 * 2, 0, item.Y)
 			end)
 		end
 
 		return nil
-	end, { itemSizeBinding, v8, v9, joined.enableHoverOverflow })
+	end, { itemSizeBinding, v10, v11, joined.enableHoverOverflow })
 	local position = React.useMemo(function()
 		if joined.enableHoverOverflow then
-			return v8:map(function(p)
-				return UDim2.new(0, p and 0 or v9, 0, 500)
+			return v10:map(function(p)
+				return UDim2.new(0, p and 0 or v11, 0, 500)
 			end)
 		end
 
 		return nil
-	end, { v8, v9, joined.enableHoverOverflow })
-	local v10
+	end, { v10, v11, joined.enableHoverOverflow })
+	local v12
 
 	if FFlagSduiComponentsUseFoundationTokens then
-		v10 = useTokens()
+		v12 = useTokens()
 	else
-		v10 = useDesignTokens()
+		v12 = useDesignTokens()
 	end
 
-	local size_400 = v10.Size.Size_400
-	local size_500 = v10.Size.Size_500
+	local size_400 = v12.Size.Size_400
+	local size_500 = v12.Size.Size_500
 
-	local white_100 = v10.Color.Extended.White.White_100
-	local v11 = joined.backgroundMuralUrl ~= nil
-	local v12 = joined.title and joined.title ~= ""
+	local white_100 = v12.Color.Extended.White.White_100
+	local v13 = joined.backgroundMuralUrl ~= nil
+	local v14 = joined.title and joined.title ~= ""
 	local element = React.createElement(ScrollingRowOfCollectionItems, {
 		Position = position,
 		Size = size,
@@ -218,7 +230,7 @@ local function CollectionCarousel(props)
 	})
 
 	local createElement = React.createElement
-	local v13 = {
+	local v15 = {
 		["ref"] = joined.containerRef,
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
@@ -228,13 +240,13 @@ local function CollectionCarousel(props)
 		LayoutOrder = joined.LayoutOrder
 	}
 	local tag = React.Tag
-	local v14
+	local v16
 
 	if joined.testId then
-		v14 = `data-testid={joined.testId}`
+		v16 = `data-testid={joined.testId}`
 	end
 
-	v13[tag] = v14
+	v15[tag] = v16
 	local backgroundMural
 
 	if joined.backgroundMuralUrl then
@@ -247,12 +259,12 @@ local function CollectionCarousel(props)
 	end
 
 	local createElement2 = React.createElement
-	local v15 = {
+	local v17 = {
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Size = UDim2.new(1, 0, 0, 0),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		[React.Change.AbsoluteSize] = v6,
+		[React.Change.AbsoluteSize] = v8,
 		ref = ref2
 	}
 
@@ -285,7 +297,7 @@ local function CollectionCarousel(props)
 			FillDirection = Enum.FillDirection.Vertical,
 			HorizontalAlignment = Enum.HorizontalAlignment.Center,
 			SortOrder = Enum.SortOrder.LayoutOrder,
-			Padding = UDim.new(0, not (v12 or joined.headerComponent) and 0 or size_400)
+			Padding = UDim.new(0, not (v14 or joined.headerComponent) and 0 or size_400)
 		}),
 		CollectionHeader = 0,
 		Items = 0
@@ -296,7 +308,7 @@ local function CollectionCarousel(props)
 		collectionHeader = joined.headerComponent
 	else
 		local createElement4 = React.createElement
-		local v16 = {
+		local v18 = {
 			LayoutOrder = 1,
 			title = joined.title,
 			subtitle = joined.subtitle,
@@ -304,29 +316,37 @@ local function CollectionCarousel(props)
 			onActivateInfoIcon = joined.onActivateInfoIcon,
 			tooltipSupportsVR = joined.tooltipSupportsVR,
 			tooltipSupportsTenFootUi = joined.tooltipSupportsTenFootUi,
-			hideButton = #joined.items < 1 or (hideHeaderButton or not v12),
+			hideButton = #joined.items < 1 or (hideHeaderButton or not v14),
 			onActivate = joined.onActivateHeader,
 			onActivateSubtitle = joined.onActivateSubtitle,
 			buttonText = joined.headerButtonText,
 			titleColor = 0,
 			subtitleColor = 0,
-			hideSubtitleChevron = 0
+			hideSubtitleChevron = 0,
+			menuItems = 0
 		}
 		local titleColor
 
-		if v11 then
+		if v13 then
 			titleColor = white_100
 		end
 
-		v16.titleColor = titleColor
+		v18.titleColor = titleColor
 
-		if not v11 then
+		if not v13 then
 			white_100 = nil
 		end
 
-		v16.subtitleColor = white_100
-		v16.hideSubtitleChevron = joined.hideSubtitleChevron
-		collectionHeader = maybeForceDarkTheme(createElement4(CollectionHeader, v16), v11)
+		v18.subtitleColor = white_100
+		v18.hideSubtitleChevron = joined.hideSubtitleChevron
+		local menuItems
+
+		if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then
+			menuItems = joined.headerMenuItems
+		end
+
+		v18.menuItems = menuItems
+		collectionHeader = maybeForceDarkTheme(createElement4(CollectionHeader, v18), v13)
 	end
 
 	children.CollectionHeader = collectionHeader
@@ -349,43 +369,43 @@ local function CollectionCarousel(props)
 	end
 
 	local tag2 = React.Tag
-	local v16
+	local v18
 
 	if joined.collectionItemSize and not joined.enableHoverOverflow then
-		v16 = CompositionTags.Utility.ClipAtMaxWidth
+		v18 = CompositionTags.Utility.ClipAtMaxWidth
 	end
 
-	local v17 = {
+	local v19 = {
 		Size = size2,
 		AutomaticSize = automaticSize,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		LayoutOrder = 2,
-		[tag2] = v16
+		[tag2] = v18
 	}
 	local carouselClip
 
 	if joined.enableHoverOverflow then
 		local createElement5 = React.createElement
-		local v18 = {
-			["Size"] = v8:map(function(p)
-				return UDim2.new(1, p and 0 or v9 * 2, 1, 1000)
+		local v20 = {
+			["Size"] = v10:map(function(p)
+				return UDim2.new(1, p and 0 or v11 * 2, 1, 1000)
 			end),
-			Position = v8:map(function(p)
-				return UDim2.new(0, p and 0 or -v9, 0, -500)
+			Position = v10:map(function(p)
+				return UDim2.new(0, p and 0 or -v11, 0, -500)
 			end),
 			BackgroundTransparency = 1
 		}
 
 		local tag3 = React.Tag
-		local v19
+		local v21
 
 		if joined.collectionItemSize then
-			v19 = CompositionTags.Utility.ClipAtMaxWidth
+			v21 = CompositionTags.Utility.ClipAtMaxWidth
 		end
 
-		v18[tag3] = v19
-		carouselClip = createElement5("Frame", v18, { ScrollingItems = element })
+		v20[tag3] = v21
+		carouselClip = createElement5("Frame", v20, { ScrollingItems = element })
 	end
 
 	if joined.enableHoverOverflow then
@@ -394,7 +414,7 @@ local function CollectionCarousel(props)
 
 	local scrollButtons
 
-	if v7 then
+	if v9 then
 		scrollButtons = React.createElement(CarouselScrollButtons, {
 			handleScrollLeft = handleScrollLeft,
 			handleScrollRight = handleScrollRight,
@@ -404,20 +424,20 @@ local function CollectionCarousel(props)
 			Size = UDim2.new(1, 2 * sideMargin, 1, 0),
 			Position = UDim2.new(0.5, 0, 0, 0),
 			AnchorPoint = Vector2.new(0.5, 0),
-			buttonOffsetFromEdge = v10.Size.Size_200,
+			buttonOffsetFromEdge = v12.Size.Size_200,
 			onScrollButtonEnter = joined.onScrollButtonEnter,
 			onScrollButtonLeave = joined.onScrollButtonLeave
 		})
 	end
 
-	children.Items = createElement4("Frame", v17, {
+	children.Items = createElement4("Frame", v19, {
 		CarouselClip = carouselClip,
 		ScrollingItems = element,
 		ScrollButtons = scrollButtons
 	})
-	return createElement("Frame", v13, {
+	return createElement("Frame", v15, {
 		BackgroundMural = backgroundMural,
-		CollectionContent = createElement2("Frame", v15, children)
+		CollectionContent = createElement2("Frame", v17, children)
 	})
 end
 

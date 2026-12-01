@@ -1,1 +1,1 @@
-return table.freeze({ LoginV2 = "LoginV2" })
+return { Text = "Text", Image = "Image", Web = "Web" }

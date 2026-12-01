@@ -1,1 +1,18 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation"))
+local HttpService = game:GetService("HttpService")
+
+local module = require("@luauforge/bundled/eoF")
+local module2 = require("@luauforge/bundled/fFF")
+local module3 = require("@luauforge/deferred/fFI")
+
+return function(props)
+	local isVisible = props.isVisible
+	local displayOrder = props.DisplayOrder
+	local jsonEncode = HttpService:JSONEncode(props.data)
+
+	return module.createElement(module3, {
+		isVisible = isVisible,
+		DisplayOrder = displayOrder,
+		notificationData = jsonEncode,
+		notificationType = module2.NATIVE_SHARE
+	})
+end

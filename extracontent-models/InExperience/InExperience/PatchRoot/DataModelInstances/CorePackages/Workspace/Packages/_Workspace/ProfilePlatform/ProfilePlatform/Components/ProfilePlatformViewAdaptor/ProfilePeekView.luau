@@ -17,7 +17,9 @@ local FFlagProfilePlatformNewProfileHeader = SharedFlags.FFlagProfilePlatformNew
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagProfilePlatformPeekDraggerContrast = SharedFlags2.FFlagProfilePlatformPeekDraggerContrast
 local SharedFlags3 = require(parent.SharedFlags)
-local FFlagSduiMarkdownTextComponentEnabled = SharedFlags3.FFlagSduiMarkdownTextComponentEnabled
+local FFlagProfilePlatformSeededPymk = SharedFlags3.FFlagProfilePlatformSeededPymk
+local SharedFlags4 = require(parent.SharedFlags)
+local FFlagSduiMarkdownTextComponentEnabled = SharedFlags4.FFlagSduiMarkdownTextComponentEnabled
 
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 local v = FFlagProfilePlatformNewProfileHeader and 0 or 25
@@ -113,6 +115,7 @@ local function ProfilePeekView(props)
 		mountAsFullView = 0,
 		mountAnimation = 0,
 		viewStateChanged = 0,
+		peekViewState = 0,
 		briefToFullTransitionPercent = 0,
 		hasSolidDragger = 0,
 		draggerImageStyle = 0
@@ -133,6 +136,13 @@ local function ProfilePeekView(props)
 	v6.mountAsFullView = props.mountAsFullView
 	v6.mountAnimation = props.mountAnimation
 	v6.viewStateChanged = viewStateChanged
+	local peekViewState
+
+	if FFlagProfilePlatformSeededPymk then
+		peekViewState = props.peekViewState
+	end
+
+	v6.peekViewState = peekViewState
 	v6.briefToFullTransitionPercent = fn
 	v6.hasSolidDragger = (not FFlagProfilePlatformNewProfileHeader or props.profileType ~= Enums.ProfileTypes.User)
 		and nil

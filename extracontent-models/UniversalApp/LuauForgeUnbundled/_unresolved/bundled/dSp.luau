@@ -1,11 +1,23 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
-local Cryo = require(CorePackages.Packages.Cryo)
-
 local module = require("@luauforge/bundled/dSq")
+local module2 = require("@luauforge/bundled/dSr")
 
-return Rodux.createReducer({}, {
-	[module.name] = function(p2, p3)
-		return Cryo.Dictionary.join(p2, { [p3.assetTypeId] = p3.isFinished })
+local headShape = require("@luauforge/bundled/dSs").Enums.HeadShape
+
+local module3 = require("@luauforge/bundled/dSt")
+local module4 = require("@luauforge/bundled/dSu")
+
+local function getDefaultState()
+	return { availableHeadShapes = {}, lastSelectedHeadShape = headShape.Default }
+end
+
+return module.createReducer({
+	availableHeadShapes = {},
+	lastSelectedHeadShape = headShape.Default
+}, {
+	[module3.name] = function(p2, p3)
+		return module2.Dictionary.join(p2, { availableHeadShapes = p3.headShapes })
+	end,
+	[module4.name] = function(p2, p3)
+		return module2.Dictionary.join(p2, { lastSelectedHeadShape = p3.headShape })
 	end
 })

@@ -17,6 +17,7 @@ local module8 = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExpe
 
 local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceUIKit/AvatarExperienceFlags")
 local fFlagAXCategoryMenuVisualFixes = AvatarExperienceFlags.FFlagAXCategoryMenuVisualFixes
+local fFlagAXCategoryTabFullRowTapArea = AvatarExperienceFlags.FFlagAXCategoryTabFullRowTapArea
 local fFlagAXFixScrollingFrameGradientOverlap = AvatarExperienceFlags.FFlagAXFixScrollingFrameGradientOverlap
 local fFlagAXTabGroupScrollOnlyWhenClipped = AvatarExperienceFlags.FFlagAXTabGroupScrollOnlyWhenClipped
 
@@ -97,201 +98,202 @@ local function ScrollingFrameWithIndicators(props, ref)
 	local backgroundColor3 = props.BackgroundColor3 or v8.Color.Common.NavigationBar.Color3
 
 	local v9 = if fFlagAXCategoryMenuVisualFixes then v8.Size.Size_150 else v8.Size.Size_100
-	local v10 = if fFlagAXCategoryMenuVisualFixes then v9 * 2 else v9
+	local v10 = fFlagAXCategoryTabFullRowTapArea and 0 or v9
+	local v11 = if fFlagAXCategoryMenuVisualFixes then v10 * 2 else v10
 
-	local v11 = v8.Size.Size_300 * 2
+	local v12 = v8.Size.Size_300 * 2
 
-	local v12, v13 = useAnimatedBinding(0)
-	local v14, v15 = useAnimatedBinding(0)
-	local v16, v17 = React.useBinding(0)
-	local v18, v19 = useAnimatedBinding(0)
+	local v13, v14 = useAnimatedBinding(0)
+	local v15, v16 = useAnimatedBinding(0)
+	local v17, v18 = React.useBinding(0)
+	local v19, v20 = useAnimatedBinding(0)
 	local state, setState = React.useState(false)
 
-	local v20 = if fFlagAXCategoryMenuVisualFixes then shouldShowScrollArrowsForInputType((Responsive.useLastInput())) else nil
-	local v21, v22
+	local v21 = if fFlagAXCategoryMenuVisualFixes then shouldShowScrollArrowsForInputType((Responsive.useLastInput())) else nil
+	local v22, v23
 
 	if fFlagAXTabGroupScrollOnlyWhenClipped then
 		local ref2 = React.useRef(nil)
 
-		v21 = React.useCallback(function()
+		v22 = React.useCallback(function()
 			ref2.current = nil
 		end, {})
-		v22 = ref2
+		v23 = ref2
 	else
-		v22 = nil
+		v23 = nil
 	end
 
-	local v23, v24 = useAnimatedBinding(0, v21)
+	local v24, v25 = useAnimatedBinding(0, v22)
 	local ref2 = React.useRef(nil)
 
-	local v25 = React.useMemo(function()
-		return v23:map(getCanvasPosition)
+	local v26 = React.useMemo(function()
+		return v24:map(getCanvasPosition)
 	end, {})
 
-	local v26 = React.useMemo(function()
-		local v27 = v11
-		local v28 = backgroundTransparency
-		return React.joinBindings({ v12, v14, v16 }):map(function(p2)
+	local v27 = React.useMemo(function()
+		local v28 = v12
+		local v29 = backgroundTransparency
+		return React.joinBindings({ v13, v15, v17 }):map(function(p2)
 			if fFlagAXFixScrollingFrameGradientOverlap then
-				return module8.fittedGradientTransparency(p2, v27, v28)
+				return module8.fittedGradientTransparency(p2, v28, v29)
 			end
 
-			return gradientTransparency(p2, v27, v28)
+			return gradientTransparency(p2, v28, v29)
 		end)
-	end, fFlagAXTabGroupScrollOnlyWhenClipped and { v11, backgroundTransparency } or {
+	end, fFlagAXTabGroupScrollOnlyWhenClipped and { v12, backgroundTransparency } or {
 		v8,
 		backgroundTransparency
 	})
 
-	local v27 = React.useMemo(function()
-		return React.joinBindings({ v14, v18 }):map(makeButtonTransparency)
-	end, {})
-
 	local v28 = React.useMemo(function()
-		return React.joinBindings({ v12, v18 }):map(makeButtonTransparency)
+		return React.joinBindings({ v15, v19 }):map(makeButtonTransparency)
 	end, {})
 
 	local v29 = React.useMemo(function()
-		return v28:map(isVisibleFromTransparency)
+		return React.joinBindings({ v13, v19 }):map(makeButtonTransparency)
 	end, {})
 
 	local v30 = React.useMemo(function()
-		return v27:map(isVisibleFromTransparency)
+		return v29:map(isVisibleFromTransparency)
 	end, {})
 
-	local v31 = React.useCallback(function()
-		local current = ref2.current
-
-		if current then
-			v24(ReactOtter.instant(current.CanvasPosition.X))
-			v24(makeOtterSpringValue(current.AbsoluteCanvasSize.X - current.AbsoluteSize.X, v5))
-
-			if fFlagAXTabGroupScrollOnlyWhenClipped and v22 then
-				v22.current = current.AbsoluteCanvasSize.X - current.AbsoluteSize.X
-			end
-		end
+	local v31 = React.useMemo(function()
+		return v28:map(isVisibleFromTransparency)
 	end, {})
 
 	local v32 = React.useCallback(function()
 		local current = ref2.current
 
 		if current then
-			v24(ReactOtter.instant(current.CanvasPosition.X))
-			v24(makeOtterSpringValue(0, v5))
+			v25(ReactOtter.instant(current.CanvasPosition.X))
+			v25(makeOtterSpringValue(current.AbsoluteCanvasSize.X - current.AbsoluteSize.X, v5))
 
-			if fFlagAXTabGroupScrollOnlyWhenClipped and v22 then
-				v22.current = 0
+			if fFlagAXTabGroupScrollOnlyWhenClipped and v23 then
+				v23.current = current.AbsoluteCanvasSize.X - current.AbsoluteSize.X
+			end
+		end
+	end, {})
+
+	local v33 = React.useCallback(function()
+		local current = ref2.current
+
+		if current then
+			v25(ReactOtter.instant(current.CanvasPosition.X))
+			v25(makeOtterSpringValue(0, v5))
+
+			if fFlagAXTabGroupScrollOnlyWhenClipped and v23 then
+				v23.current = 0
 			end
 		end
 	end, {})
 
 	local function onMouseEnter()
-		if fFlagAXCategoryMenuVisualFixes and not v20 then
+		if fFlagAXCategoryMenuVisualFixes and not v21 then
 			return
 		end
 
-		v19(makeOtterSpringValue(1, v5))
+		v20(makeOtterSpringValue(1, v5))
 		setState(true)
 	end
 
 	local function onMouseLeave()
-		if fFlagAXCategoryMenuVisualFixes and not v20 then
+		if fFlagAXCategoryMenuVisualFixes and not v21 then
 			return
 		end
 
-		v19(makeOtterSpringValue(0, v5))
+		v20(makeOtterSpringValue(0, v5))
 		setState(false)
 	end
 
 	if fFlagAXCategoryMenuVisualFixes then
 		React.useEffect(function()
-			if not v20 then
-				v19(ReactOtter.instant(0))
+			if not v21 then
+				v20(ReactOtter.instant(0))
 				setState(false)
 			end
-		end, { v20 })
+		end, { v21 })
 	end
 
 	local function onCanvasChanged(data)
-		v13(makeOtterSpringValue(data.CanvasPosition.X > 0 and 1 or 0, v5))
-		v15(makeOtterSpringValue(data.AbsoluteCanvasSize.X - data.CanvasPosition.X > data.AbsoluteSize.X and 1 or 0, v5))
+		v14(makeOtterSpringValue(data.CanvasPosition.X > 0 and 1 or 0, v5))
+		v16(makeOtterSpringValue(data.AbsoluteCanvasSize.X - data.CanvasPosition.X > data.AbsoluteSize.X and 1 or 0, v5))
 	end
 
 	local function onSizeChanged(p2)
-		v17(p2.AbsoluteSize.X)
+		v18(p2.AbsoluteSize.X)
 	end
 
 	React.useEffect(function()
 		local current = ref2.current
 
 		if current then
-			local v33 = current.CanvasPosition.X > 0 and 1 or 0
+			local v34 = current.CanvasPosition.X > 0 and 1 or 0
 
-			v13(ReactOtter.instant(v33))
-			local v34 = current.AbsoluteCanvasSize.X - current.CanvasPosition.X > current.AbsoluteSize.X
+			v14(ReactOtter.instant(v34))
+			local v35 = current.AbsoluteCanvasSize.X - current.CanvasPosition.X > current.AbsoluteSize.X
 				and 1
 				or 0
 
-			v15(ReactOtter.instant(v34))
+			v16(ReactOtter.instant(v35))
 		end
 	end, {})
 
 	if fFlagAXCategoryMenuVisualFixes then
-		local v33 = React.useCallback(function(current)
+		local v34 = React.useCallback(function(current)
 			local current2 = ref2.current
 
 			if current2 then
-				v24(ReactOtter.instant(current2.CanvasPosition.X))
-				v24(makeOtterSpringValue(current, v5))
+				v25(ReactOtter.instant(current2.CanvasPosition.X))
+				v25(makeOtterSpringValue(current, v5))
 
-				if fFlagAXTabGroupScrollOnlyWhenClipped and v22 then
-					v22.current = current
+				if fFlagAXTabGroupScrollOnlyWhenClipped and v23 then
+					v23.current = current
 				end
 			end
 		end, {})
 
-		local v34 = React.useCallback(function(p2)
+		local v35 = React.useCallback(function(p2)
 			if ref2.current then
-				v24(ReactOtter.instant(p2))
+				v25(ReactOtter.instant(p2))
 
-				if fFlagAXTabGroupScrollOnlyWhenClipped and v22 then
-					v22.current = nil
+				if fFlagAXTabGroupScrollOnlyWhenClipped and v23 then
+					v23.current = nil
 				end
 			end
 		end, {})
 
 		React.useImperativeHandle(props.controllerRef, function()
 			return {
-				scrollToOffset = v33,
-				setOffset = v34,
+				scrollToOffset = v34,
+				setOffset = v35,
 				getScrollingFrame = function()
 					return ref2.current
 				end,
 				getScrollTarget = function()
-					if v22 then
-						return v22.current
+					if v23 then
+						return v23.current
 					end
 
 					return nil
 				end,
 				getObscuredEdgeInset = function()
-					return v11 * 2
+					return v12 * 2
 				end
 			}
-		end, fFlagAXTabGroupScrollOnlyWhenClipped and { v33, v34, v11 } or { v33, v34 })
+		end, fFlagAXTabGroupScrollOnlyWhenClipped and { v34, v35, v12 } or { v34, v35 })
 	end
 
 	local size_1000 = v8.Size.Size_1000
-	local v33 = getFixedTabHeight(v8)
+	local v34 = getFixedTabHeight(v8)
 
-	local v34 = v9 + v33 + v10
+	local v35 = v10 + v34 + v11
 
 	local createElement = React.createElement
-	local v37 = if fFlagAXCategoryMenuVisualFixes then UDim2.new(1, 0, 0, size_1000) else UDim2.fromScale(1, 0)
-	local v38 = if fFlagAXCategoryMenuVisualFixes then Enum.AutomaticSize.None else Enum.AutomaticSize.Y
-	local v36 = {
-		Size = v37,
-		AutomaticSize = v38,
+	local v38 = if fFlagAXCategoryMenuVisualFixes then UDim2.new(1, 0, 0, size_1000) else UDim2.fromScale(1, 0)
+	local v39 = if fFlagAXCategoryMenuVisualFixes then Enum.AutomaticSize.None else Enum.AutomaticSize.Y
+	local v37 = {
+		Size = v38,
+		AutomaticSize = v39,
 		ClipsDescendants = if fFlagAXCategoryMenuVisualFixes then false else nil,
 		BackgroundTransparency = backgroundTransparency,
 		BackgroundColor3 = backgroundColor3,
@@ -304,12 +306,12 @@ local function ScrollingFrameWithIndicators(props, ref)
 
 	local createElement2 = React.createElement
 
-	local v42 = if fFlagAXCategoryMenuVisualFixes then UDim2.new(1, 0, 0, v34) else UDim2.fromScale(1, 0)
+	local v43 = if fFlagAXCategoryMenuVisualFixes then UDim2.new(1, 0, 0, v35) else UDim2.fromScale(1, 0)
 
-	local v43 = if fFlagAXCategoryMenuVisualFixes then UDim2.fromOffset(0, -v9) else nil
+	local v44 = if fFlagAXCategoryMenuVisualFixes then UDim2.fromOffset(0, -v10) else nil
 
-	local v44 = if fFlagAXCategoryMenuVisualFixes then Enum.AutomaticSize.None else Enum.AutomaticSize.Y
-	local v41 = {
+	local v45 = if fFlagAXCategoryMenuVisualFixes then Enum.AutomaticSize.None else Enum.AutomaticSize.Y
+	local v42 = {
 		["ClipsDescendants"] = nil,
 		["ClipsDescendants"] = nil,
 		["ClipsDescendants"] = nil,
@@ -318,9 +320,9 @@ local function ScrollingFrameWithIndicators(props, ref)
 		["ClipsDescendants"] = nil,
 		["ClipsDescendants"] = nil,
 		ClipsDescendants = true,
-		Size = v42,
-		Position = v43,
-		AutomaticSize = v44,
+		Size = v43,
+		Position = v44,
+		AutomaticSize = v45,
 		Selectable = false,
 		CanvasSize = UDim2.fromScale(1, 0),
 		AutomaticCanvasSize = Enum.AutomaticSize.XY,
@@ -329,42 +331,42 @@ local function ScrollingFrameWithIndicators(props, ref)
 		BorderSizePixel = 0
 	}
 
-	local v45 = if fFlagAXCategoryMenuVisualFixes then Enum.ElasticBehavior.Never else Enum.ElasticBehavior.Always
-	v41.ElasticBehavior = v45
+	local v46 = if fFlagAXCategoryMenuVisualFixes then Enum.ElasticBehavior.Never else Enum.ElasticBehavior.Always
+	v42.ElasticBehavior = v46
 
-	v41.ScrollingDirection = Enum.ScrollingDirection.X
-	v41.CanvasPosition = v25
+	v42.ScrollingDirection = Enum.ScrollingDirection.X
+	v42.CanvasPosition = v26
 
-	v41[React.Change.AbsoluteSize] = onSizeChanged
-	v41[React.Change.CanvasSize] = onCanvasChanged
-	v41[React.Change.AbsoluteCanvasSize] = onCanvasChanged
-	v41[React.Change.CanvasPosition] = onCanvasChanged
-	v41[React.Event.MouseEnter] = onMouseEnter
-	v41[React.Event.MouseLeave] = onMouseLeave
-	v41.ref = ref2
-	local v46
+	v42[React.Change.AbsoluteSize] = onSizeChanged
+	v42[React.Change.CanvasSize] = onCanvasChanged
+	v42[React.Change.AbsoluteCanvasSize] = onCanvasChanged
+	v42[React.Change.CanvasPosition] = onCanvasChanged
+	v42[React.Event.MouseEnter] = onMouseEnter
+	v42[React.Event.MouseLeave] = onMouseLeave
+	v42.ref = ref2
+	local v47
 
 	if fFlagAXCategoryMenuVisualFixes then
-		v46 = {
+		v47 = {
 			FocusCursorInset = React.createElement("UIPadding", {
-				PaddingTop = UDim.new(0, v9),
-				PaddingBottom = UDim.new(0, v10),
-				PaddingLeft = UDim.new(0, v9),
-				PaddingRight = UDim.new(0, v9)
+				PaddingTop = UDim.new(0, v10),
+				PaddingBottom = UDim.new(0, v11),
+				PaddingLeft = UDim.new(0, v10),
+				PaddingRight = UDim.new(0, v10)
 			}),
 			Content = React.createElement(React.Fragment, nil, props.children)
 		}
 	else
-		v46 = React.createElement(React.Fragment, nil, props.children)
+		v47 = React.createElement(React.Fragment, nil, props.children)
 	end
 
 	local children = {
-		ScrollingFrame = createElement2("ScrollingFrame", v41, v46),
+		ScrollingFrame = createElement2("ScrollingFrame", v42, v47),
 		OverlayFrame = 0
 	}
 
 	local createElement3 = React.createElement
-	local v48 = {
+	local v49 = {
 		Size = UDim2.fromScale(1, 1),
 		ZIndex = 2,
 		BorderSizePixel = 0,
@@ -372,46 +374,46 @@ local function ScrollingFrameWithIndicators(props, ref)
 	}
 
 	local children2 = {
-		Gradient = React.createElement("UIGradient", { Transparency = v26 }),
+		Gradient = React.createElement("UIGradient", { Transparency = v27 }),
 		LeftButton = 0,
 		RightButton = 0
 	}
 
 	local createElement4 = React.createElement
 
-	local v51 = if fFlagAXCategoryMenuVisualFixes then UDim2.new(0, 0, 0, v33 / 2) else UDim2.fromScale(0, 0.5)
+	local v52 = if fFlagAXCategoryMenuVisualFixes then UDim2.new(0, 0, 0, v34 / 2) else UDim2.fromScale(0, 0.5)
 	children2.LeftButton = createElement4(view, {
-		Position = v51,
+		Position = v52,
 		AnchorPoint = Vector2.new(0, 0.5),
 		AutomaticSize = Enum.AutomaticSize.XY,
 		BackgroundTransparency = 1,
-		GroupTransparency = v28,
-		Visible = v29
-	}, React.createElement(iconButton, {
-		isDisabled = not state,
-		size = inputSize.Small,
-		icon = v6,
-		onActivated = v32
-	}))
-
-	local createElement5 = React.createElement
-
-	local v54 = if fFlagAXCategoryMenuVisualFixes then UDim2.new(1, 0, 0, v33 / 2) else UDim2.fromScale(1, 0.5)
-	children2.RightButton = createElement5(view, {
-		Position = v54,
-		AnchorPoint = Vector2.new(1, 0.5),
-		AutomaticSize = Enum.AutomaticSize.XY,
-		BackgroundTransparency = 1,
-		GroupTransparency = v27,
+		GroupTransparency = v29,
 		Visible = v30
 	}, React.createElement(iconButton, {
 		isDisabled = not state,
 		size = inputSize.Small,
-		icon = v7,
-		onActivated = v31
+		icon = v6,
+		onActivated = v33
 	}))
-	children.OverlayFrame = createElement3("Frame", v48, children2)
-	return createElement("Frame", v36, children)
+
+	local createElement5 = React.createElement
+
+	local v55 = if fFlagAXCategoryMenuVisualFixes then UDim2.new(1, 0, 0, v34 / 2) else UDim2.fromScale(1, 0.5)
+	children2.RightButton = createElement5(view, {
+		Position = v55,
+		AnchorPoint = Vector2.new(1, 0.5),
+		AutomaticSize = Enum.AutomaticSize.XY,
+		BackgroundTransparency = 1,
+		GroupTransparency = v28,
+		Visible = v31
+	}, React.createElement(iconButton, {
+		isDisabled = not state,
+		size = inputSize.Small,
+		icon = v7,
+		onActivated = v32
+	}))
+	children.OverlayFrame = createElement3("Frame", v49, children2)
+	return createElement("Frame", v37, children)
 end
 
 return React.forwardRef(ScrollingFrameWithIndicators)

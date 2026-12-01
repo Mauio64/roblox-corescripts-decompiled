@@ -26,6 +26,7 @@ local useAnalytics = require(parent.Analytics.useAnalytics)
 local useCarouselController = require(parent.Hooks.useCarouselController)
 
 local FFlagUseRbxstorageInGallery = require(parent.Flags.FFlagUseRbxstorageInGallery)
+local FFlagCapturesCarouselMomentsButton = require(parent.Flags.FFlagCapturesCarouselMomentsButton)
 
 local FFlagEnableCapturesGalleryRetrievalCoreScript = require(parent.Flags.FFlagEnableCapturesGalleryRetrievalCoreScript)
 
@@ -147,6 +148,13 @@ return function(props)
 			v.fireEvent(EventNames.CapturesCarouselVideoExpanded)
 		end
 	end, { state })
+	local isPlaybackPaused
+
+	if FFlagCapturesCarouselMomentsButton then
+		isPlaybackPaused = props.isPlaybackPaused == true
+	else
+		isPlaybackPaused = nil
+	end
 
 	local v18 = React.useCallback(function(capture, itemIndex: number)
 		if state3 + 3 < itemIndex or itemIndex < state3 - 3 then
@@ -184,6 +192,7 @@ return function(props)
 			transitionBinding = transitionBinding,
 			imagePadding = imagePadding,
 			isDisabled = 0,
+			isPlaybackPaused = 0,
 			isSelected = 0,
 			itemIndex = 0,
 			itemSize = 0,
@@ -199,6 +208,7 @@ return function(props)
 
 		v19.isDisabled = isDisabled
 
+		v19.isPlaybackPaused = isPlaybackPaused
 		v19.isSelected = v5 == itemIndex
 		v19.itemIndex = itemIndex
 		v19.itemSize = vector2
@@ -214,7 +224,8 @@ return function(props)
 		onMuteCallback,
 		postDeletionItemBinding,
 		v5,
-		selectedItemFadeOutBinding
+		selectedItemFadeOutBinding,
+		isPlaybackPaused
 	})
 
 	local v19 = React.useMemo(function()

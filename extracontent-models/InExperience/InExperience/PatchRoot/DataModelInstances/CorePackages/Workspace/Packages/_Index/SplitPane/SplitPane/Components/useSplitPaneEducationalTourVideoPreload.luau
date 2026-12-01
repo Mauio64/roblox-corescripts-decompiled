@@ -2,6 +2,11 @@ local parent = script:FindFirstAncestor("SplitPane").Parent
 
 local React = require(parent.React)
 local Responsive = require(parent.Responsive)
+local RoactUtils = require(parent.RoactUtils)
+local useIsTvRemoteDevice = RoactUtils.Hooks.useIsTvRemoteDevice
+
+local SharedFlags = require(parent.SharedFlags)
+local FFlagSplitPaneMicroGamepadPointerControls = SharedFlags.FFlagSplitPaneMicroGamepadPointerControls
 
 local SplitPaneEducationalTourSteps = require(script.Parent.SplitPaneEducationalTourSteps)
 local getSplitPaneEducationalTourVideoAssetId = require(script.Parent.getSplitPaneEducationalTourVideoAssetId)
@@ -28,7 +33,21 @@ local function getPreloadAssetIds(flag: boolean)
 end
 
 local function useSplitPaneEducationalTourVideoPreload(flag: boolean, p)
-	local v = Responsive.usePreferredInput() == Responsive.Input.Directional
+	local v
+
+	if FFlagSplitPaneMicroGamepadPointerControls then
+		v = useIsTvRemoteDevice()
+	else
+		v = false
+	end
+
+	local v2
+
+	if Responsive.usePreferredInput() == Responsive.Input.Directional then
+		v2 = not v
+	else
+		v2 = false
+	end
 
 	local ref = React.useRef(false)
 
@@ -39,14 +58,14 @@ local function useSplitPaneEducationalTourVideoPreload(flag: boolean, p)
 
 		ref.current = true
 
-		local v2 = p or game:GetService("ContentProvider")
-		local preloadAssetIds = getPreloadAssetIds(v)
+		local v3 = p or game:GetService("ContentProvider")
+		local preloadAssetIds = getPreloadAssetIds(v2)
 		task.spawn(function()
 			pcall(function()
-				v2:PreloadAsync(preloadAssetIds)
+				v3:PreloadAsync(preloadAssetIds)
 			end)
 		end)
-	end, { flag, v, p })
+	end, { flag, v2, p })
 end
 
 return useSplitPaneEducationalTourVideoPreload

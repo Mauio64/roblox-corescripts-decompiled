@@ -30,7 +30,10 @@ function class.new(data)
 		config_key = (data == nil or data.config_key == nil) and "" or data.config_key,
 		surface_key = (data == nil or data.surface_key == nil) and "" or data.surface_key,
 		cached_roblox_component_to_template_id = (data == nil or data.cached_roblox_component_to_template_id == nil) and {} or data.cached_roblox_component_to_template_id,
-		client_capabilities = 0
+		client_capabilities = 0,
+		subcategory = 0,
+		owner_user_id = 0,
+		include_navigation = 0
 	}
 	local client_capabilities2
 
@@ -39,6 +42,27 @@ function class.new(data)
 	end
 
 	v2.client_capabilities = client_capabilities2
+	local subcategory
+
+	if not (data == nil or data.subcategory == nil) then
+		subcategory = data.subcategory
+	end
+
+	v2.subcategory = subcategory
+	local owner_user_id
+
+	if not (data == nil or data.owner_user_id == nil) then
+		owner_user_id = data.owner_user_id
+	end
+
+	v2.owner_user_id = owner_user_id
+	local include_navigation
+
+	if not (data == nil or data.include_navigation == nil) then
+		include_navigation = data.include_navigation
+	end
+
+	v2.include_navigation = include_navigation
 	return (setmetatable(v2, class))
 end
 
@@ -93,6 +117,21 @@ function class:encode()
 		v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 	end
 
+	if self.subcategory ~= nil then
+		local v4, v5 = proto.writeTag(v2, v3, 8, proto.wireTypes.lengthDelimited)
+		v2, v3 = proto.writeString(v4, v5, self.subcategory)
+	end
+
+	if self.owner_user_id ~= nil then
+		local v4, v5 = proto.writeTag(v2, v3, 9, proto.wireTypes.varint)
+		v2, v3 = proto.writeVarInt(v4, v5, self.owner_user_id)
+	end
+
+	if self.include_navigation ~= nil then
+		local v4, v5 = proto.writeTag(v2, v3, 10, proto.wireTypes.varint)
+		v2, v3 = proto.writeVarInt(v4, v5, self.include_navigation and 1 or 0)
+	end
+
 	local buf = buffer.create(v3)
 	buffer.copy(buf, 0, v2, 0, v3)
 	return buf
@@ -115,6 +154,14 @@ function class.decode(buf: buffer)
 				local page_size
 				page_size, v2 = proto.readVarIntI32(buf, v2)
 				result.page_size = page_size
+			elseif v3 == 9 then
+				local owner_user_id
+				owner_user_id, v2 = proto.readVarIntI64(buf, v2)
+				result.owner_user_id = owner_user_id
+			elseif v3 == 10 then
+				local v5
+				v5, v2 = proto.readVarInt(buf, v2)
+				result.include_navigation = v5 ~= 0
 			else
 				local _
 				_, v2 = proto.readVarInt(buf, v2)
@@ -143,6 +190,10 @@ function class.decode(buf: buffer)
 				local v5
 				v5, v2 = proto.readBuffer(buf, v2)
 				result.client_capabilities = client_capabilities.ClientCapabilities.decode(v5)
+			elseif v3 == 8 then
+				local v5
+				v5, v2 = proto.readBuffer(buf, v2)
+				result.subcategory = buffer.tostring(v5)
 			else
 				local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -208,6 +259,18 @@ function class:jsonEncode()
 
 	if self.client_capabilities ~= nil then
 		v2.clientCapabilities = self.client_capabilities:jsonEncode()
+	end
+
+	if self.subcategory ~= nil then
+		v2.subcategory = self.subcategory
+	end
+
+	if self.owner_user_id ~= nil then
+		v2.ownerUserId = self.owner_user_id
+	end
+
+	if self.include_navigation ~= nil then
+		v2.includeNavigation = self.include_navigation
 	end
 
 	return v2
@@ -282,6 +345,26 @@ function class.jsonDecode(data)
 
 	if data.clientCapabilities ~= nil then
 		v2.client_capabilities = client_capabilities.ClientCapabilities.jsonDecode(data.clientCapabilities)
+	end
+
+	if data.subcategory ~= nil then
+		v2.subcategory = data.subcategory
+	end
+
+	if data.owner_user_id ~= nil then
+		v2.owner_user_id = data.owner_user_id
+	end
+
+	if data.ownerUserId ~= nil then
+		v2.owner_user_id = data.ownerUserId
+	end
+
+	if data.include_navigation ~= nil then
+		v2.include_navigation = data.include_navigation
+	end
+
+	if data.includeNavigation ~= nil then
+		v2.include_navigation = data.includeNavigation
 	end
 
 	return v2

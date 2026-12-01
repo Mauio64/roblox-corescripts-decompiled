@@ -9,6 +9,8 @@ local useCursor = Foundation.Hooks.useCursor
 
 local FFlagAXResetAvatarButton = AvatarExperienceFlags.FFlagAXResetAvatarButton
 
+local FFlagAXRobuxBalanceAndPhotoboothButtonOverMedia = AvatarExperienceFlags.FFlagAXRobuxBalanceAndPhotoboothButtonOverMedia
+
 return (React.forwardRef(function(props, ref)
 	local v = Foundation.Hooks.useTokens()
 
@@ -23,26 +25,50 @@ return (React.forwardRef(function(props, ref)
 		end
 	end, {})
 
-	return React.createElement(Foundation.View, {
+	local createElement = React.createElement
+	local view = Foundation.View
+	local v4 = {
 		tag = FFlagAXResetAvatarButton and "row auto-xy align-y-center radius-circle padding-x-large gap-xsmall size-0-1000" or "row auto-xy align-y-center radius-circle padding-x-large gap-xsmall size-0-1100",
 		testId = "RobuxBalance",
 		ref = ref,
 		onActivated = props.onActivated,
-		onStateChanged = onStateChanged,
+		onStateChanged = 0,
+		backgroundStyle = 0,
+		stateLayer = 0,
+		selection = 0
+	}
+
+	if FFlagAXRobuxBalanceAndPhotoboothButtonOverMedia then
+		onStateChanged = nil
+	end
+
+	v4.onStateChanged = onStateChanged
+	local backgroundStyle
+
+	if FFlagAXRobuxBalanceAndPhotoboothButtonOverMedia then
+		backgroundStyle = v.Color.OverMedia.OverMedia_0
+	else
 		backgroundStyle = v2:map(function(p)
 			if p then
 				return v.Color.Shift.Shift_200
 			end
 
 			return v.Color.Surface.Surface_0
-		end),
-		stateLayer = { affordance = Foundation.Enums.StateLayerAffordance.None },
-		selection = {
-			Selectable = true,
-			SelectionImageObject = selectionImageObject,
-			NextSelectionLeft = props.NextSelectionLeft
-		}
-	}, {
+		end)
+	end
+
+	v4.backgroundStyle = backgroundStyle
+
+	v4.stateLayer = not FFlagAXRobuxBalanceAndPhotoboothButtonOverMedia
+		and { affordance = Foundation.Enums.StateLayerAffordance.None }
+		or nil
+
+	v4.selection = {
+		Selectable = true,
+		SelectionImageObject = selectionImageObject,
+		NextSelectionLeft = props.NextSelectionLeft
+	}
+	return createElement(view, v4, {
 		RobuxBalanceIcon = React.createElement(Foundation.Icon, {
 			name = "robux",
 			style = v.Color.ActionStandard.Foreground,

@@ -4,8 +4,6 @@ local parent = script:FindFirstAncestor("ServerTriggeredModalImpressions").Paren
 
 local LoggingProtocol = require(parent.LoggingProtocol)
 
-local defineFastFlag = game:DefineFastFlag("ModalImpressionEventAddSessionInfo", false)
-
 local v = {
 	eventName = "ModalImpression",
 	backends = { LoggingProtocol.TelemetryBackends.EventIngest },
@@ -17,7 +15,7 @@ local v = {
 
 return function(modalId: string, modalType: string)
 	TelemetryService:LogEvent(v, {
-		standardizedFields = defineFastFlag and { "addSessionInfo" } or nil,
+		standardizedFields = { "addSessionInfo" },
 		customFields = { modalId = modalId, modalType = modalType }
 	})
 end

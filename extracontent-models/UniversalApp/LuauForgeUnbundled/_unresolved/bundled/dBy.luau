@@ -1,15 +1,24 @@
-local CorePackages = game:GetService("CorePackages")
-local Cryo = require(CorePackages.Packages.Cryo)
-local module = require("@luauforge/bundled/dBz")
+local omniRecommendationsContentType = require("@luauforge/bundled/dAo").OmniRecommendationsContentType
+local gameInfosReducer = require("@luauforge/bundled/dAn").GameInfosReducer
 
-return function(options, data)
-	local v5 = options or {}
+return {
+	storeForContentType = function(data, p2)
+		if p2 == omniRecommendationsContentType.Game then
+			return data.Personalization[gameInfosReducer.key]
+		end
 
-	if data.type ~= module.name then
-		return v5
+		if p2 == omniRecommendationsContentType.GameCoPlay then
+			return data.GameCoPlay
+		end
+
+		if p2 == omniRecommendationsContentType.CatalogAsset then
+			return data.CatalogAssets
+		end
+
+		if p2 == omniRecommendationsContentType.CatalogBundle then
+			return data.CatalogBundles
+		end
+
+		return nil
 	end
-
-	v5 = Cryo.Dictionary.join(v5, { [data.universeId] = data.subscriptionProducts })
-
-	return v5
-end
+}

@@ -1,4 +1,5 @@
 local fFlagSduiErrorPaths = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SharedFlags").FFlagSduiErrorPaths
+local fFlagSduiSignalStateNoStaleRead = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SharedFlags").FFlagSduiSignalStateNoStaleRead
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/React")
 local Signals = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/Signals")
 local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SignalsReact")
@@ -11,6 +12,7 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCor
 require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/SduiComponentType")
 local getSduiComponentRegistry = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/getSduiComponentRegistry")
 local validateInterface = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/validateInterface")
+local useCurrentSignalState = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/useCurrentSignalState")
 local createSduiErrorLogger = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/createSduiErrorLogger")
 
 local function SduiErrorComponent(p2)
@@ -206,7 +208,7 @@ local function createSduiClientBindingWrappers(p2)
 				data.componentConfig.componentType
 			})
 
-			local v8 = SignalsReact.useSignalState(v7)
+			local v8 = if fFlagSduiSignalStateNoStaleRead then useCurrentSignalState(v7) else SignalsReact.useSignalState(v7)
 
 			if v8.__isComponentFiltered == true then
 				return nil

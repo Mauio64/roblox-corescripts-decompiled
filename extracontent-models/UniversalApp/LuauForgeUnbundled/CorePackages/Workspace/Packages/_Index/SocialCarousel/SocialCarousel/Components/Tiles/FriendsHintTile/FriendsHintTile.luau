@@ -4,6 +4,8 @@ local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspac
 local Constants = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Common/Constants")
 local useXSmallTileTypography = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Hooks/useXSmallTileTypography")
 local FFlagSocialCarouselXSmallTileText = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Flags/FFlagSocialCarouselXSmallTileText")
+
+local FFlagSocialCarouselFixFriendsHintClipping = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Flags/FFlagSocialCarouselFixFriendsHintClipping")
 local useTokens = Foundation.Hooks.useTokens
 local useSocialCarouselContext = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Contexts/useSocialCarouselContext")
 local text = Foundation.Text
@@ -54,7 +56,14 @@ local function FriendsHintTile(p2)
 	local createElement = React.createElement
 	local newUDim2 = UDim2.new
 	local scale = p2.itemSize.X.Scale
-	local v14 = p2.itemSize.X.Offset + Constants.TILE_TEXT_WIDTH
+	local v14
+
+	if fFlagSocialCarouselShareQREnabled and FFlagSocialCarouselFixFriendsHintClipping then
+		v14 = p2.itemSize.X.Offset
+	else
+		v14 = p2.itemSize.X.Offset + Constants.TILE_TEXT_WIDTH
+	end
+
 	local scale2 = p2.itemSize.Y.Scale
 	local v15
 
@@ -80,7 +89,7 @@ local function FriendsHintTile(p2)
 				Text = `<b>{v11.friendsHintBold}</b> {v11.friendsHintPlain}`,
 				RichText = true,
 				fontStyle = v8,
-				tag = "text-body-small text-align-x-left auto-xy text-wrap"
+				tag = FFlagSocialCarouselFixFriendsHintClipping and "size-full-0 auto-y text-body-small text-wrap text-align-x-left" or "text-body-small text-align-x-left auto-xy text-wrap"
 			})
 		}
 	else
@@ -104,7 +113,8 @@ local function FriendsHintTile(p2)
 		Content = createElement2(view, {
 			BackgroundTransparency = 1,
 			tag = {
-				["auto-xy"] = fFlagSocialCarouselShareQREnabled,
+				["size-full-0 auto-y"] = fFlagSocialCarouselShareQREnabled and FFlagSocialCarouselFixFriendsHintClipping,
+				["auto-xy"] = fFlagSocialCarouselShareQREnabled and not FFlagSocialCarouselFixFriendsHintClipping,
 				["col gap-xxsmall auto-xy"] = not fFlagSocialCarouselShareQREnabled
 			}
 		}, v19)

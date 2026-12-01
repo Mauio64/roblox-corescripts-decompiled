@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/PromptsServerDrivenUi/PromptsServerDrivenUi"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Rodux/Rodux"))

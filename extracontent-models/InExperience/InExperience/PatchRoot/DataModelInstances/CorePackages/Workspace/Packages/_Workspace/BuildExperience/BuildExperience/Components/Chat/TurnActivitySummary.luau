@@ -3,7 +3,6 @@ local parent = BuildExperience.Parent
 
 local Foundation = require(parent.Foundation)
 local React = require(parent.React)
-local SignalsReact = require(parent.SignalsReact)
 local Localization = require(parent.Localization)
 local useLocalization = Localization.Hooks.useLocalization
 local Localization2 = require(parent.Localization)
@@ -13,13 +12,14 @@ local ChatScrollAnchorContext = require(BuildExperience.Chat.ChatScrollAnchorCon
 require(BuildExperience.Chat.chatTypes)
 local chatConstants = require(BuildExperience.Chat.chatConstants)
 local LocalizationStrings = require(BuildExperience.LocalizationStrings)
-
-local SharedFlags = require(parent.SharedFlags)
-local FFlagBuildExperienceManageMonetizationTool = SharedFlags.FFlagBuildExperienceManageMonetizationTool
+local activityLabelHelpers = require(script.Parent.activityLabelHelpers)
 
 local FFlagBuildExperienceChatAccordionScrollAnchor = require(BuildExperience.Flags.FFlagBuildExperienceChatAccordionScrollAnchor)
 local FFlagBuildExperiencePromptStallMessage = require(BuildExperience.Flags.FFlagBuildExperiencePromptStallMessage)
-local FFlagBuildExperienceToolDisplaySummary = require(BuildExperience.Flags.FFlagBuildExperienceToolDisplaySummary)
+
+local localizeActivityLabel = activityLabelHelpers.localizeActivityLabel
+local useReactiveValue = activityLabelHelpers.useReactiveValue
+local useStallState = activityLabelHelpers.useStallState
 
 local Icon = Foundation.Icon
 local ScrollView = Foundation.ScrollView
@@ -31,26 +31,6 @@ local IconSize = Foundation.Enums.IconSize
 local StateLayerAffordance = Foundation.Enums.StateLayerAffordance
 
 local v = {}
-
-local function constantSource(): number
-	return 0
-end
-
-local function useReactiveValue(callback)
-	local v2 = React.useCallback(function(callback2)
-		if typeof(callback) == "function" then
-			return (callback(callback2))
-		end
-
-		if typeof(callback2) == "function" then
-			callback2(constantSource)
-		end
-
-		return callback
-	end, { callback })
-
-	return (SignalsReact.useSignalState(v2))
-end
 
 local function createThinkingGradient(object, enabled: boolean)
 	return React.createElement("UIGradient", {
@@ -92,7 +72,7 @@ local function createActivitySummaryActionText(text, layoutOrder: number, clockB
 	)
 end
 
-local function getActivitySummaryActionText(p: string, flag: boolean, assistantLoading: string, assistantStillWorking: string, clockBinding, current, object, current2, p2: string?) -- 1 equivalent call inferred from this helper
+local function getActivitySummaryActionText(p: string, flag: boolean, assistantLoading: string, assistantStillWorking: string, clockBinding, current, object, p2, p3: string?) -- 1 equivalent call inferred from this helper
 	if flag then
 		return clockBinding:map(function(startedAt: number)
 			if not current.isThinking then
@@ -105,12 +85,12 @@ local function getActivitySummaryActionText(p: string, flag: boolean, assistantL
 
 			local v2 = math.max(0, startedAt - current.startedAt)
 
-			if FFlagBuildExperiencePromptStallMessage and current2 ~= nil and p2 ~= nil then
-				local lastProgressAt = current2.lastProgressAt or startedAt
-				current2.lastProgressAt = lastProgressAt
+			if FFlagBuildExperiencePromptStallMessage and p2 ~= nil and p3 ~= nil then
+				local lastProgressAt = p2.lastProgressAt or startedAt
+				p2.lastProgressAt = lastProgressAt
 
 				if startedAt - lastProgressAt >= chatConstants.PROMPT_STALL_SECONDS then
-					return p2
+					return p3
 				end
 			end
 
@@ -132,66 +112,6 @@ local function getActivitySummaryActionText(p: string, flag: boolean, assistantL
 	end
 
 	return p
-end
-
-local function localizeActivityLabel(p: string, data, p2, tool: string, object)
-	local v2 = p2[p]
-
-	if v2 ~= nil then
-		return v2
-	end
-
-	if data == nil or data.kind ~= "tool_call" then
-		return p
-	end
-
-	if
-		FFlagBuildExperienceToolDisplaySummary
-		and data.status ~= "failed"
-		and typeof(data.displaySummary) == "string"
-		and data.displaySummary ~= ""
-	then
-		return data.displaySummary
-	end
-
-	local title
-
-	if typeof(data.title) == "string" and data.title ~= "" then
-		title = data.title
-	else
-		title = LocalizationStrings.CHAT_TOOL
-	end
-
-	local chatToolActivityLocalizationKey = LocalizationStrings.getChatToolActivityLocalizationKey(
-		data.title,
-		data.status
-	)
-
-	if chatToolActivityLocalizationKey ~= nil then
-		if not FFlagBuildExperienceManageMonetizationTool then
-			return object:Format(chatToolActivityLocalizationKey)
-		end
-
-		local success, result = pcall(object.Format, object, chatToolActivityLocalizationKey)
-
-		if success then
-			return result
-		end
-	end
-
-	if title == LocalizationStrings.CHAT_TOOL then
-		title = tool
-	end
-
-	if data.status == "completed" then
-		return object:Format(LocalizationStrings.CHAT_TOOL_FINISHED, { TITLE = title })
-	end
-
-	if data.status == "failed" then
-		return object:Format(LocalizationStrings.CHAT_TOOL_FAILED, { TITLE = title })
-	end
-
-	return object:Format(LocalizationStrings.CHAT_TOOL_RUNNING, { title = title })
 end
 
 local function TurnActivitySummary(props)
@@ -228,13 +148,13 @@ local function TurnActivitySummary(props)
 	local v3 = useLocalization(v2)
 
 	local v4 = React.useContext(LocalizationRoactContext)
-	local label = useReactiveValue(segment.label or "")
+	local v5 = useReactiveValue(segment.label or "")
 
-	local v5 = useReactiveValue(segment.activityItems or v)
+	local v6 = useReactiveValue(segment.activityItems or v)
 
 	local assistantLoading = v3.assistantLoading
 	local assistantStillWorking = v3.assistantStillWorking
-	local v6 = {
+	local v7 = {
 		[LocalizationStrings.CHAT_ASSIGNING_TASKS] = v3.assigningTasks,
 		[LocalizationStrings.CHAT_ASSISTANT_LOADING] = assistantLoading,
 		[LocalizationStrings.CHAT_QUESTION_COMPOSER_ANSWER] = v3.questionComposerAnswer,
@@ -244,7 +164,7 @@ local function TurnActivitySummary(props)
 	local text
 
 	if actionCount == nil or not (actionCount > 1) or segment.summaryToolActivity ~= nil then
-		text = localizeActivityLabel(label, segment.summaryToolActivity, v6, v3.tool, v4)
+		text = localizeActivityLabel(v5, segment.summaryToolActivity, v7, v3.tool, v4)
 	else
 		text = v3.taskCount
 	end
@@ -254,28 +174,28 @@ local function TurnActivitySummary(props)
 			return nil
 		end
 
-		return createActivityText(localizeActivityLabel(LocalizationStrings.CHAT_TOOL, p, v6, v3.tool, v4), k)
+		return createActivityText(localizeActivityLabel(LocalizationStrings.CHAT_TOOL, p, v7, v3.tool, v4), k)
 	end
 
-	local v7 = useReactiveValue(segment.isLoading or false)
+	local v8 = useReactiveValue(segment.isLoading or false)
 	local state, setState = React.useState(false)
-	local v8, v9 = React.useBinding(0)
+	local v9, v10 = React.useBinding(0)
 	local ref = React.useRef(nil)
-	local ref2, v10
+	local ref2, v11
 
 	if FFlagBuildExperienceChatAccordionScrollAnchor then
 		ref2 = React.useRef(nil)
-		v10 = React.useContext(ChatScrollAnchorContext)
+		v11 = React.useContext(ChatScrollAnchorContext)
 	else
-		v10 = nil
+		v11 = nil
 		ref2 = nil
 	end
 
 	local ref3 = React.useRef({ isThinking = false, startedAt = nil })
 
-	local v11 = Foundation.Hooks.useTokens()
+	local v12 = Foundation.Hooks.useTokens()
 
-	local isThinking = label == chatConstants.ASSISTANT_LOADING_TEXT
+	local isThinking = v5 == chatConstants.ASSISTANT_LOADING_TEXT
 	local current = ref3.current
 
 	if current.isThinking ~= isThinking then
@@ -283,36 +203,23 @@ local function TurnActivitySummary(props)
 		current.startedAt = nil
 	end
 
-	local current2
+	local v13
 
 	if FFlagBuildExperiencePromptStallMessage then
-		current2 = React.useRef({
-			segment = nil,
-			label = "",
-			activityCount = 0,
-			lastProgressAt = nil
-		}).current
-		local count = #v5
-
-		if current2.segment ~= segment or current2.label ~= label or current2.activityCount ~= count then
-			current2.segment = segment
-			current2.label = label
-			current2.activityCount = count
-			current2.lastProgressAt = nil
-		end
+		v13 = useStallState(segment, v5, #v6)
 	end
 
 	local onActivated = React.useCallback(function()
-		if FFlagBuildExperienceChatAccordionScrollAnchor and v10 ~= nil and ref2 ~= nil then
-			v10(ref2.current)
+		if FFlagBuildExperienceChatAccordionScrollAnchor and v11 ~= nil and ref2 ~= nil then
+			v11(ref2.current)
 		end
 
 		setState(function(flag: boolean): boolean
 			return not flag
 		end)
-	end, { v10 })
+	end, { v11 })
 
-	local v12 = React.useCallback(function(state2)
+	local v14 = React.useCallback(function(state2)
 		if state2 == nil then
 			return
 		end
@@ -322,59 +229,59 @@ local function TurnActivitySummary(props)
 				return
 			end
 
-			local v12 = math.max(0, state2.AbsoluteCanvasSize.Y - state2.AbsoluteWindowSize.Y)
-			state2.CanvasPosition = Vector2.new(0, v12)
+			local v14 = math.max(0, state2.AbsoluteCanvasSize.Y - state2.AbsoluteWindowSize.Y)
+			state2.CanvasPosition = Vector2.new(0, v14)
 		end)
 	end, {})
 
-	local scrollingFrameRef = React.useCallback(function(current3)
-		ref.current = current3
+	local scrollingFrameRef = React.useCallback(function(current2)
+		ref.current = current2
 
-		if current3 then
-			v12(current3)
+		if current2 then
+			v14(current2)
 		end
-	end, { v12 })
+	end, { v14 })
 
 	local onAbsoluteCanvasSizeChanged = React.useCallback(function(p)
-		v9(p.AbsoluteCanvasSize.Y)
-		v12(p)
-	end, { v9, v12 })
+		v10(p.AbsoluteCanvasSize.Y)
+		v14(p)
+	end, { v10, v14 })
 
 	local onAbsoluteWindowSizeChanged = React.useCallback(function(p)
-		v12(p)
-	end, { v12 })
+		v14(p)
+	end, { v14 })
 
 	React.useEffect(function()
-		v12(ref.current)
+		v14(ref.current)
 		return function() end
-	end, { v12, v5 })
+	end, { v14, v6 })
 
-	local v13 = {}
+	local v15 = {}
 	local count = 0
 
-	for k, v14 in v5 do
-		local v15 = fn(v14, k)
+	for k, v16 in v6 do
+		local v17 = fn(v16, k)
 
-		if v15 == nil then
+		if v17 == nil then
 			continue
 		end
 
-		v13[`Tool{k}`] = v15
+		v15[`Tool{k}`] = v17
 		count += 1
 	end
 
-	local v14 = next(v13) ~= nil
-	local v15 = count > 1
-	local label2
+	local v16 = next(v15) ~= nil
+	local v17 = count > 1
+	local label
 
-	if v7 then
+	if v8 then
 		local createElement = React.createElement
 
 		local clockBinding = props.clockBinding
-		local v16
+		local v18
 
 		if FFlagBuildExperiencePromptStallMessage and segment.isWaitingForLocalTool ~= true then
-			v16 = v3.assistantTakingLonger
+			v18 = v3.assistantTakingLonger
 		end
 
 		text = getActivitySummaryActionText( -- inferred equivalent call
@@ -385,10 +292,10 @@ local function TurnActivitySummary(props)
 			clockBinding,
 			current,
 			v4,
-			current2,
-			v16
+			v13,
+			v18
 		)
-		label2 = createElement(View, { LayoutOrder = 2, tag = "col fill gap-xxsmall auto-y" }, {
+		label = createElement(View, { LayoutOrder = 2, tag = "col fill gap-xxsmall auto-y" }, {
 			CurrentAction = createActivitySummaryActionText(
 				text,
 				1,
@@ -397,7 +304,7 @@ local function TurnActivitySummary(props)
 			)
 		})
 	else
-		label2 = React.createElement(Text, {
+		label = React.createElement(Text, {
 			LayoutOrder = 2,
 			Text = text,
 			tag = "fill text-body-medium text-wrap text-align-x-left content-muted"
@@ -405,14 +312,14 @@ local function TurnActivitySummary(props)
 	end
 
 	local createElement = React.createElement
-	local v16 = {
+	local v18 = {
 		LayoutOrder = props.LayoutOrder,
 		tag = "col gap-xsmall size-full-0 auto-y",
 		testId = "TurnActivitySummary"
 	}
 
 	local createElement2 = React.createElement
-	local v17 = {
+	local v19 = {
 		LayoutOrder = 1,
 		ref = ref2,
 		onActivated = nil,
@@ -421,15 +328,15 @@ local function TurnActivitySummary(props)
 		testId = "TurnActivitySummary.Summary"
 	}
 
-	if not v15 then
+	if not v17 then
 		onActivated = nil
 	end
 
-	v17.onActivated = onActivated
-	v17.stateLayer = { affordance = StateLayerAffordance.None }
+	v19.onActivated = onActivated
+	v19.stateLayer = { affordance = StateLayerAffordance.None }
 	local chevron
 
-	if v15 then
+	if v17 then
 		local createElement3 = React.createElement
 		local name
 
@@ -443,21 +350,21 @@ local function TurnActivitySummary(props)
 			LayoutOrder = 1,
 			name = name,
 			size = IconSize.XSmall,
-			style = v11.Color.Content.Muted,
+			style = v12.Color.Content.Muted,
 			testId = "TurnActivitySummary.Chevron"
 		})
 	end
 
-	local v18 = {
-		ActivitySummary = createElement2(View, v17, { Chevron = chevron, Label = label2 }),
+	local v20 = {
+		ActivitySummary = createElement2(View, v19, { Chevron = chevron, Label = label }),
 		ActivityHistory = 0
 	}
 	local activityHistory
 
-	if state and v14 and v15 then
+	if state and v16 and v17 then
 		activityHistory = React.createElement(ScrollView, {
 			LayoutOrder = 2,
-			Size = v8:map(function(value: number)
+			Size = v9:map(function(value: number)
 				return UDim2.new(1, 0, 0, (math.clamp(value, 24, 220)))
 			end),
 			scrollingFrameRef = scrollingFrameRef,
@@ -474,13 +381,13 @@ local function TurnActivitySummary(props)
 			ActivityColumn = React.createElement(
 				View,
 				{ tag = "col gap-xsmall size-full-0 auto-y padding-left-large" },
-				v13
+				v15
 			)
 		})
 	end
 
-	v18.ActivityHistory = activityHistory
-	return createElement(View, v16, v18)
+	v20.ActivityHistory = activityHistory
+	return createElement(View, v18, v20)
 end
 
 return TurnActivitySummary

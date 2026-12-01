@@ -7,9 +7,6 @@ local SduiErrorType = SduiCoreSystem.SduiErrors.SduiErrorType
 local getActionTelemetryFieldValue = SduiCoreSystem.getActionTelemetryFieldValue
 local gameDetailsSubpage = DiscoveryAnalytics.Events.gameDetailsSubpage
 
-local SharedFlags = require(parent.SharedFlags)
-local FFlagLuaAppAddUniverseIdToGameDetailsEvents = SharedFlags.FFlagLuaAppAddUniverseIdToGameDetailsEvents
-
 return function(p, p2, p3)
 	local actionTelemetryFieldValue = getActionTelemetryFieldValue(p, p2, "subpage")
 	local actionTelemetryFieldValue2 = getActionTelemetryFieldValue(p, p2, "universeId")
@@ -47,29 +44,26 @@ return function(p, p2, p3)
 		return
 	end
 
-	if FFlagLuaAppAddUniverseIdToGameDetailsEvents then
-		local typeName2 = typeof(actionTelemetryFieldValue2)
+	local typeName2 = typeof(actionTelemetryFieldValue2)
 
-		if typeName2 ~= "string" and typeName2 ~= "number" or actionTelemetryFieldValue2 == "" then
-			p3.dependencies.logger.reportError(
-				SduiErrorType.InvalidActionParams,
-				{
-					name = "SduiGameDetailsSubpageTelemetryHandler",
-					message = `Invalid universeId (expected string or number, got {typeName2})`,
-					propName = "universeId"
-				},
-				p3.appPage
-			)
-			return
-		end
+	if (typeName2 == "string" or typeName2 == "number") and actionTelemetryFieldValue2 ~= "" then
+		gameDetailsSubpage({
+			uid = tostring(not Players.LocalPlayer and "" or Players.LocalPlayer.UserId),
+			placeId = tostring(actionTelemetryFieldValue3),
+			subpage = actionTelemetryFieldValue,
+			universeId = tostring(actionTelemetryFieldValue2),
+			action = actionTelemetryFieldValue4,
+			ctx = ctx
+		}, v)
+	else
+		p3.dependencies.logger.reportError(
+			SduiErrorType.InvalidActionParams,
+			{
+				name = "SduiGameDetailsSubpageTelemetryHandler",
+				message = `Invalid universeId (expected string or number, got {typeName2})`,
+				propName = "universeId"
+			},
+			p3.appPage
+		)
 	end
-
-	gameDetailsSubpage({
-		uid = tostring(not Players.LocalPlayer and "" or Players.LocalPlayer.UserId),
-		placeId = tostring(actionTelemetryFieldValue3),
-		subpage = actionTelemetryFieldValue,
-		universeId = not FFlagLuaAppAddUniverseIdToGameDetailsEvents and "" or tostring(actionTelemetryFieldValue2),
-		action = actionTelemetryFieldValue4,
-		ctx = ctx
-	}, v)
 end

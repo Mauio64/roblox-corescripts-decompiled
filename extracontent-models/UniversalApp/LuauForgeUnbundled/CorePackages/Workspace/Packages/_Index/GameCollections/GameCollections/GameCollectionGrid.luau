@@ -10,6 +10,7 @@ local useGameSortImpressionsParams = require("@game/CorePackages/Workspace/Packa
 local useGameSortTooltipParams = require("@game/CorePackages/Workspace/Packages/_Index/GameCollections/GameCollections/useGameSortTooltipParams")
 local WaitForPropWrapper = require("@game/CorePackages/Workspace/Packages/_Index/GameCollections/GameCollections/Impressions/WaitForPropWrapper")
 local useSizeAdjustedEntries = require("@game/CorePackages/Workspace/Packages/_Index/GameCollections/GameCollections/useSizeAdjustedEntries")
+local usePersonalizedRecommendationsMenuItems = require("@game/CorePackages/Workspace/Packages/_Index/GameCollections/GameCollections/usePersonalizedRecommendationsMenuItems")
 
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/React")
 local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SignalsReact")
@@ -27,6 +28,7 @@ local Responsive = require("@game/CorePackages/Workspace/Packages/_Workspace/Gam
 local usePreferredInput = Responsive.usePreferredInput
 local useBreakpointXOrSmaller = Responsive.useBreakpointXOrSmaller
 local useAppPolicy = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/UniversalAppPolicy").useAppPolicy
+require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/Foundation")
 local collectionGrid = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/CollectionViews").CollectionGrid
 local useCollectionLayout = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/CollectionViews").useCollectionLayout
 local appPage = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/RobloxAppEnums").AppPage
@@ -45,6 +47,8 @@ local fFlagLuaAppNarrowTileHidePlayerCount = require("@game/CorePackages/Workspa
 local fFlagLuaAppRfyRevealRows = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppRfyRevealRows
 local fFlagLuaAppSortHeaderAnchorTag = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppSortHeaderAnchorTag
 
+local fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint
+
 local defineFastInt = game:DefineFastInt("LuaAppGameGridBufferRowsBelowScreen", 2)
 local defineFastInt2 = game:DefineFastInt("LuaAppGameGridBufferRowsAboveScreen", 1)
 
@@ -55,12 +59,16 @@ v5.title = t.optional(t.string)
 v5.headerComponent = t.optional(t.table)
 local v6 = if fFlagLuaAppSortHeaderAnchorTag then t.optional(t.string) else nil
 v5.headerTag = v6
+
+local v7 = if fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then t.optional(t.string) else nil
+v5.personalizedRecommendationsSurfaceKey = v7
+
 v5.verticalScrollingFrameRef = t.table
 v5.gridContainerRef = t.optional(t.union(t.table, t.callback))
-local v7 = if fFlagLuaAppRfyRevealRows then t.optional(t.number) else nil
-v5.LayoutOrder = v7
 local v8 = if fFlagLuaAppRfyRevealRows then t.optional(t.number) else nil
-v5.ZIndex = v8
+v5.LayoutOrder = v8
+local v9 = if fFlagLuaAppRfyRevealRows then t.optional(t.number) else nil
+v5.ZIndex = v9
 v5.maxNumRows = t.optional(t.number)
 v5.useGridTiles = t.optional(t.boolean)
 v5.gameSortId = t.string
@@ -80,8 +88,8 @@ v5.onItemsPerRowChanged = t.optional(t.callback)
 v5.startRow = t.optional(t.number)
 v5.playButtonStyle = t.optional(t.string)
 
-local v9 = if not fFlagLuaAppCompositionAlways then t.optional(t.number) else nil
-v5.sideMargin = v9
+local v10 = if not fFlagLuaAppCompositionAlways then t.optional(t.number) else nil
+v5.sideMargin = v10
 
 v5.shouldHideTileMetadata = t.optional(t.boolean)
 v5.shouldHideTileTitle = t.optional(t.boolean)
@@ -93,8 +101,8 @@ v5.enableExplicitFeedback = t.optional(t.boolean)
 v5.sponsoredUserCohort = t.optional(t.string)
 v5.enableSponsoredFeedback = t.optional(t.boolean)
 v5.enableReportAd = t.optional(t.boolean)
-local v10 = if fFlagLuaAppEnableReportExperience then t.optional(t.boolean) else nil
-v5.enableReportExperience = v10
+local v11 = if fFlagLuaAppEnableReportExperience then t.optional(t.boolean) else nil
+v5.enableReportExperience = v11
 
 v5.searchParams = t.optional(t.table)
 v5.layoutOverrides = t.optional(t.table)
@@ -103,53 +111,53 @@ v5.launchExperienceEventContextOverride = t.optional(t.string)
 v5.appCompositionEnabled = t.optional(t.boolean)
 
 v5.videoPlaybackContext = t.optional(t.table)
-local v11 = strictInterface(v5)
+local v12 = strictInterface(v5)
 
 local function GameCollectionGrid(props)
-	validateProps(v11, props)
+	validateProps(v12, props)
 
-	local v12 = useAppPolicy(function(p2)
+	local v13 = useAppPolicy(function(p2)
 		return p2.useGridPageLayout()
 	end)
 
-	local v13 = usePreferredInput()
+	local v14 = usePreferredInput()
 
-	local v16 = props.isHoverSupportEnabled and v12 and v13 == Responsive.Input.Pointer
+	local v17 = props.isHoverSupportEnabled and v13 and v14 == Responsive.Input.Pointer
 
 	local gameTileLayoutType = props.gameTileLayoutType or "Narrow"
-	local v17 = fFlagLuaAppCompositionAlways or props.appCompositionEnabled
+	local v18 = fFlagLuaAppCompositionAlways or props.appCompositionEnabled
 
-	local v18 = useBreakpointXOrSmaller(Responsive.Keys.Small)
+	local v19 = useBreakpointXOrSmaller(Responsive.Keys.Small)
 
-	if v17 then
+	if v18 then
 		if gameTileLayoutType ~= "Narrow" then
-			v18 = false
+			v19 = false
 		end
 	else
-		v18 = v17
+		v19 = v18
 	end
 
-	local v19 = if fFlagLuaAppNarrowTileHideRating then v18 else nil
-	local v20 = if fFlagLuaAppNarrowTileHidePlayerCount then v18 else nil
-	local v21 = if v17 then getGameTileCollectionItemSize(gameTileLayoutType) else nil
+	local v20 = if fFlagLuaAppNarrowTileHideRating then v19 else nil
+	local v21 = if fFlagLuaAppNarrowTileHidePlayerCount then v19 else nil
+	local v22 = if v18 then getGameTileCollectionItemSize(gameTileLayoutType) else nil
 
 	local state, setState = React.useState(nil)
 
 	local ref = React.useRef(state)
 	ref.current = state
 
-	local v22 = React.useMemo(function()
+	local v23 = React.useMemo(function()
 		return composeRefs(setState, props.gridContainerRef)
 	end, { props.gridContainerRef })
 
-	local v23 = useGameSortData(
+	local v24 = useGameSortData(
 		props.gameSortId,
 		props.pageContext,
 		props.searchParams and props.searchParams.searchUuid
 	)
 
-	local v25 = useGameCollectionLayoutParams(gameTileLayoutType, state, false, (React.useMemo(function()
-		local sideMargin = if not v12 then props.sideMargin else nil
+	local v26 = useGameCollectionLayoutParams(gameTileLayoutType, state, false, (React.useMemo(function()
+		local sideMargin = if not v13 then props.sideMargin else nil
 
 		if not (props.layoutOverrides or sideMargin) then
 			return nil
@@ -163,129 +171,136 @@ local function GameCollectionGrid(props)
 		end
 
 		return join(layoutOverrides, { sideMargin = sideMargin })
-	end, { props.layoutOverrides, v12, props.sideMargin })))
+	end, { props.layoutOverrides, v13, props.sideMargin })))
 
-	local v26 = useCollectionLayout(v21)
-	local itemsPerRow = v26.itemsPerRow
+	local v27 = useCollectionLayout(v22)
+	local itemsPerRow = v27.itemsPerRow
 
 	local entries = props.entries
-	local v28 = if v17 then v26.gutter else v25.columnGap
-	local v29 = if v17 then v26.verticalGap else v25.verticalPadding
-	local v30 = useSizeAdjustedEntries(entries, v28, v29)
+	local v29 = if v18 then v27.gutter else v26.columnGap
+	local v30 = if v18 then v27.verticalGap else v26.verticalPadding
+	local v31 = useSizeAdjustedEntries(entries, v29, v30)
 
-	local v31 = v17 and (itemsPerRow or 0) or v25.numColumns or 0
+	local v32 = v18 and (itemsPerRow or 0) or v26.numColumns or 0
 
-	local v32, v33 = useGameSortAnalytics(
-		v23.sort,
-		v23.isOmni,
+	local v33, v34 = useGameSortAnalytics(
+		v24.sort,
+		v24.isOmni,
 		props.sortIndex,
 		props.pageContext,
 		nil,
-		v30,
 		v31,
+		v32,
 		props.startRow
 	)
 
-	local v34 = GameTile.useVideoAnalytics(v23.sort, v23.isOmni, props.pageContext, props.sortIndex, v30)
+	local v35 = GameTile.useVideoAnalytics(v24.sort, v24.isOmni, props.pageContext, props.sortIndex, v31)
+	local v36, v37
 
-	local v35, v36 = useGameSortTooltipParams(v23.sort, v23.isOmni, props.infoText)
+	if fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then
+		v36 = usePersonalizedRecommendationsMenuItems(props.personalizedRecommendationsSurfaceKey)
 
-	local v37, v38, v39 = useGameSortImpressionsParams(
-		v23.sort,
-		v23.isOmni,
+		v37 = not (props.title == nil) and props.title ~= ""
+	end
+
+	local v38, v39 = useGameSortTooltipParams(v24.sort, v24.isOmni, props.infoText)
+
+	local v40, v41, v42 = useGameSortImpressionsParams(
+		v24.sort,
+		v24.isOmni,
 		props.sortIndex,
 		props.pageContext,
 		props.useGridTiles,
 		props.componentType,
-		v23.gamesApiSortPageId,
+		v24.gamesApiSortPageId,
 		props.gameSortId,
 		props.scrollViewPositionChangedSignal,
-		v31,
+		v32,
 		props.startRow,
-		v30,
+		v31,
 		props.searchParams
 	)
 
 	local searchUuid = if props.searchParams then props.searchParams.searchUuid else nil
-	local v40 = React.useMemo(function()
-		local v41 = `GameGrid_{props.pageContext}`
+	local v43 = React.useMemo(function()
+		local v44 = `GameGrid_{props.pageContext}`
 
 		if searchUuid then
-			v41 ..= `_{searchUuid}`
+			v44 ..= `_{searchUuid}`
 		end
 
-		return v41 .. `_{props.gameSortId}_{props.sortIndex}`
+		return v44 .. `_{props.gameSortId}_{props.sortIndex}`
 	end, { props.pageContext, searchUuid, props.gameSortId, props.sortIndex })
 
-	local v41 = useIsHoldToPlayEnabledForGames()
-	local v42 = useHoldToPlayStateAndCallbacks()
+	local v44 = useIsHoldToPlayEnabledForGames()
+	local v45 = useHoldToPlayStateAndCallbacks()
 
-	local v45 = if v41 then v42.holdToPlayEventHandler else nil
-	local v46 = useControllerBarFocusNavigationBindings(nil, v45)
+	local v48 = if v44 then v45.holdToPlayEventHandler else nil
+	local v49 = useControllerBarFocusNavigationBindings(nil, v48)
 
 	React.useEffect(function()
-		if v46 then
-			v46(state)
+		if v49 then
+			v49(state)
 		end
-	end, { v46, state })
+	end, { v49, state })
 
 	local shouldHideTileTitle = props.shouldHideTileTitle or false
 	local shouldHideTileMetadata = props.shouldHideTileMetadata or false
 	local containedTile = props.containedTile or false
 
-	local v47 = useTextSizeOffset()
+	local v50 = useTextSizeOffset()
 	local titleTextLines = gameTileConstants.TileTextLines[gameTileLayoutType]
 		and gameTileConstants.TileTextLines[gameTileLayoutType].titleTextLines
-	local v50
+	local v53
 
 	if fFlagLuaAppNarrowTileHideRating or fFlagLuaAppNarrowTileHidePlayerCount then
-		v50 = v19 or v20
+		v53 = v20 or v21
 	end
 
-	local v51 = useGetGameTileHeight(
-		v16,
+	local v54 = useGetGameTileHeight(
+		v17,
 		gameTileLayoutType,
 		containedTile,
 		shouldHideTileMetadata,
 		shouldHideTileTitle,
-		v47,
+		v50,
 		nil,
 		titleTextLines,
-		v50
+		v53
 	)
 
 	local gameTileHiddenStore = getGameTileHiddenStore(props.gameSortId)
-	local v52 = SignalsReact.useSignalState(gameTileHiddenStore.getHiddenGames)
+	local v55 = SignalsReact.useSignalState(gameTileHiddenStore.getHiddenGames)
 	local setGameHidden = gameTileHiddenStore.setGameHidden
-	local v53
+	local v56
 
 	if gameTileLayoutType == "Narrow" and not props.playerCountStyle then
-		v53 = gameTileConstants.PlayerCountStyleValues.Footer
+		v56 = gameTileConstants.PlayerCountStyleValues.Footer
 	else
-		v53 = props.playerCountStyle
+		v56 = props.playerCountStyle
 	end
 
 	local isSponsoredFooterAllowed = props.isSponsoredFooterAllowed
 
 	local friendFooterEnabled = props.friendFooterEnabled
-	local v55 = props.pageContext == appPage.Home
-	local v56
+	local v58 = props.pageContext == appPage.Home
+	local v59
 
 	if props.launchExperienceEventContextOverride then
-		v56 = props.launchExperienceEventContextOverride
+		v59 = props.launchExperienceEventContextOverride
 	else
-		v56 = DiscoveryAnalytics.Constants.Context.ExperienceTile
+		v59 = DiscoveryAnalytics.Constants.Context.ExperienceTile
 	end
 
-	local gameSortId = if v23.isOmni then props.gameSortId else nil
+	local gameSortId = if v24.isOmni then props.gameSortId else nil
 
 	local playButtonStyle = props.playButtonStyle
 
-	local onHoldableFocused = if v41 then v42.onHoldableFocused else nil
+	local onHoldableFocused = if v44 then v45.onHoldableFocused else nil
 
-	local onHoldableUnfocused = if v41 then v42.onHoldableUnfocused else nil
+	local onHoldableUnfocused = if v44 then v45.onHoldableUnfocused else nil
 
-	local shouldDisableHoldable = if v41 then v42.shouldDisableHoldable else nil
+	local shouldDisableHoldable = if v44 then v45.shouldDisableHoldable else nil
 
 	local selectionOrderBase = props.selectionOrderBase
 	local enableExplicitFeedback = props.enableExplicitFeedback
@@ -295,28 +310,28 @@ local function GameCollectionGrid(props)
 	local enableSponsoredFeedback = props.enableSponsoredFeedback
 	local enableReportAd = props.enableReportAd
 	local enableReportExperience = if fFlagLuaAppEnableReportExperience then props.enableReportExperience else nil
-	local v65 = #v30
+	local v68 = #v31
 	local isSponsoredRatingFooterAllowed = props.isSponsoredRatingFooterAllowed
 
 	if not fFlagLuaAppNarrowTileHideRating then
-		v19 = nil
-	end
-
-	if not fFlagLuaAppNarrowTileHidePlayerCount then
 		v20 = nil
 	end
 
-	local v69 = useRenderGameCollectionItem(
-		v53,
+	if not fFlagLuaAppNarrowTileHidePlayerCount then
+		v21 = nil
+	end
+
+	local v72 = useRenderGameCollectionItem(
+		v56,
 		isSponsoredFooterAllowed,
 		gameTileLayoutType,
 		friendFooterEnabled,
-		v55,
-		v40,
-		v16,
-		v32,
+		v58,
+		v43,
+		v17,
 		v33,
-		v56,
+		v34,
+		v59,
 		nil,
 		nil,
 		nil,
@@ -330,88 +345,89 @@ local function GameCollectionGrid(props)
 		onHoldableFocused,
 		onHoldableUnfocused,
 		shouldDisableHoldable,
-		v47,
+		v50,
 		titleTextLines,
 		nil,
 		nil,
-		v34,
+		v35,
 		nil,
 		selectionOrderBase,
 		enableExplicitFeedback,
-		v52,
+		v55,
 		setGameHidden,
 		pageContext,
 		sponsoredUserCohort,
 		enableSponsoredFeedback,
 		enableReportAd,
 		enableReportExperience,
-		v65,
+		v68,
 		isSponsoredRatingFooterAllowed,
 		nil,
 		nil,
 		nil,
-		v18,
 		v19,
 		v20,
+		v21,
 		props.videoPlaybackContext
 	)
 
 	if not fFlagLuaAppCompositionAlways then
 		local ref2 = React.useRef(0)
 		React.useEffect(function()
-			if not v17 and v25.numColumns ~= ref2.current then
-				ref2.current = v25.numColumns
+			if not v18 and v26.numColumns ~= ref2.current then
+				ref2.current = v26.numColumns
 
 				if props.onItemsPerRowChanged then
-					props.onItemsPerRowChanged(v25.numColumns)
+					props.onItemsPerRowChanged(v26.numColumns)
 				end
 			end
-		end, { v25.numColumns, props.onItemsPerRowChanged, ref2, v17 })
+		end, { v26.numColumns, props.onItemsPerRowChanged, ref2, v18 })
 	end
 
-	if not v23.gameSortDataFound then
+	if not v24.gameSortDataFound then
 		return nil
 	end
 
 	local createElement = React.createElement
-	local v71 = {
+	local v74 = {
 		parentRef = ref,
 		pageContext = props.pageContext,
-		impressionsTag = v40,
-		scrollViewPositionChangedSignal = v38,
-		sendGameImpressions = v37,
+		impressionsTag = v43,
+		scrollViewPositionChangedSignal = v41,
+		sendGameImpressions = v40,
 		dataUpdatedTimestamp = 0
 	}
 
-	local v72 = if v23.gameSortContents then v23.gameSortContents.updatedTimestamp or nil else nil
-	v71.dataUpdatedTimestamp = v72
-	local element = createElement(module6, v71)
+	local v75 = if v24.gameSortContents then v24.gameSortContents.updatedTimestamp or nil else nil
+	v74.dataUpdatedTimestamp = v75
+	local element = createElement(module6, v74)
 
 	local createElement2 = React.createElement
 	local fragment = React.Fragment
 	local createElement3 = React.createElement
 
-	if not v17 then
-		v21 = nil
+	if not v18 then
+		v22 = nil
 	end
 
-	local v76 = if fFlagLuaAppRfyRevealRows then props.LayoutOrder else nil
-	local v77 = if fFlagLuaAppRfyRevealRows then props.ZIndex else nil
-	local v75 = {
-		collectionItemSize = v21,
-		LayoutOrder = v76,
-		ZIndex = v77,
+	local v79 = if fFlagLuaAppRfyRevealRows then props.LayoutOrder else nil
+	local v80 = if fFlagLuaAppRfyRevealRows then props.ZIndex else nil
+	local v78 = {
+		collectionItemSize = v22,
+		LayoutOrder = v79,
+		ZIndex = v80,
 		title = props.title,
-		subtitle = v23.sort and v23.sort.subtitle or nil,
-		onViewableItemsChanged = v39,
-		containerRef = v22,
-		tooltipInfoText = v36,
+		headerMenuItems = 0,
+		subtitle = 0,
+		onViewableItemsChanged = 0,
+		containerRef = 0,
+		tooltipInfoText = 0,
 		hideHeaderButton = true,
-		items = v30,
-		onActivateInfoIcon = v35,
-		verticalScrollingFrameRef = props.verticalScrollingFrameRef,
-		renderItem = v69,
-		getItemHeight = v51,
+		items = 0,
+		onActivateInfoIcon = 0,
+		verticalScrollingFrameRef = 0,
+		renderItem = 0,
+		getItemHeight = 0,
 		numColumns = 0,
 		columnGap = 0,
 		sideMargin = 0,
@@ -424,24 +440,40 @@ local function GameCollectionGrid(props)
 		testId = 0
 	}
 
-	local v78 = if not v17 then v25.numColumns else nil
-	v75.numColumns = v78
-	local v79 = if not v17 then v25.columnGap else nil
-	v75.columnGap = v79
-	local v80 = if not v17 then v25.sideMargin else nil
-	v75.sideMargin = v80
-	local v81 = if not v17 then v25.verticalPadding else nil
-	v75.verticalPadding = v81
-	v75.maxNumRows = props.maxNumRows
-	v75.bufferRowsBelowScreen = defineFastInt
-	v75.bufferRowsAboveScreen = defineFastInt2
-	v75.headerComponent = props.headerComponent
-	local v82 = if fFlagLuaAppSortHeaderAnchorTag then props.headerTag else nil
-	v75.headerTag = v82
-	local v83 = if props.gameSortId then `--{props.gameSortId}-game-collection-grid` else nil
-	v75.testId = v83
+	if not (fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint and v37) then
+		v36 = nil
+	end
+
+	v78.headerMenuItems = v36
+
+	v78.subtitle = v24.sort and v24.sort.subtitle or nil
+	v78.onViewableItemsChanged = v42
+	v78.containerRef = v23
+	v78.tooltipInfoText = v39
+
+	v78.items = v31
+	v78.onActivateInfoIcon = v38
+	v78.verticalScrollingFrameRef = props.verticalScrollingFrameRef
+	v78.renderItem = v72
+	v78.getItemHeight = v54
+	local v81 = if not v18 then v26.numColumns else nil
+	v78.numColumns = v81
+	local v82 = if not v18 then v26.columnGap else nil
+	v78.columnGap = v82
+	local v83 = if not v18 then v26.sideMargin else nil
+	v78.sideMargin = v83
+	local v84 = if not v18 then v26.verticalPadding else nil
+	v78.verticalPadding = v84
+	v78.maxNumRows = props.maxNumRows
+	v78.bufferRowsBelowScreen = defineFastInt
+	v78.bufferRowsAboveScreen = defineFastInt2
+	v78.headerComponent = props.headerComponent
+	local v85 = if fFlagLuaAppSortHeaderAnchorTag then props.headerTag else nil
+	v78.headerTag = v85
+	local v86 = if props.gameSortId then `--{props.gameSortId}-game-collection-grid` else nil
+	v78.testId = v86
 	local children = {
-		GameGrid = createElement3(collectionGrid, v75),
+		GameGrid = createElement3(collectionGrid, v78),
 		GameSortImpressionsDetector = React.createElement(WaitForPropWrapper, {
 			waitForProp = props.startRow,
 			maxUpdatesToDelay = props.numUpdatesToDelayImpressions,
@@ -450,18 +482,18 @@ local function GameCollectionGrid(props)
 		HoldToPlayLauncher = 0
 	}
 
-	local v84 = if v41 and v42.shouldRenderHoldToPlayLauncher then React.createElement(holdToPlayLauncher, {
-		selectedIndex = v42.selectedIndex,
-		selectedEntry = v42.selectedEntry,
-		selectedNavigationUniverseId = v42.selectedNavigationUniverseId,
-		holdState = v42.holdState,
-		holdProgress = v42.holdProgress,
-		cancelHold = v42.cancelHold,
+	local v87 = if v44 and v45.shouldRenderHoldToPlayLauncher then React.createElement(holdToPlayLauncher, {
+		selectedIndex = v45.selectedIndex,
+		selectedEntry = v45.selectedEntry,
+		selectedNavigationUniverseId = v45.selectedNavigationUniverseId,
+		holdState = v45.holdState,
+		holdProgress = v45.holdProgress,
+		cancelHold = v45.cancelHold,
 		launchContext = DiscoveryAnalytics.Constants.Context.HoldToPlayLauncher,
 		referralSource = props.pageContext,
-		reportExperienceLaunched = v33
+		reportExperienceLaunched = v34
 	}) else nil
-	children.HoldToPlayLauncher = v84
+	children.HoldToPlayLauncher = v87
 	return createElement2(fragment, nil, children)
 end
 

@@ -1,11 +1,14 @@
-local module = require("@luauforge/bundled/dJi")
+local CorePackages = game:GetService("CorePackages")
 
-local module2 = require("@luauforge/bundled/dJL")
+local Cryo = require(CorePackages.Packages.Cryo)
+local module = require("@luauforge/bundled/dJL")
 
-local v5 = { Approve = 1, Deny = 2 }
+return function(p2, p3)
+	local joined = p2 or { focused = false }
 
-local v6 = module("ChallengeDialogAction", v5)
+	if p3.type == module.name then
+		joined = Cryo.Dictionary.join(joined, { focused = p3.focused })
+	end
 
-module2(v6, v5)
-
-return v6
+	return joined
+end

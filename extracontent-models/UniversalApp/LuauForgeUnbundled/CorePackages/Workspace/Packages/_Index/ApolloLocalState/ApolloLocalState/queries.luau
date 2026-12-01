@@ -8,11 +8,11 @@ return {
 	userProfilesAllNamesByUserIds = require("@game/CorePackages/Workspace/Packages/_Index/ApolloLocalState/ApolloLocalState/queries/userProfilesAllNamesByUserIds"),
 	userProfilesDisplayNameAndUsernameByUserIds = require("@game/CorePackages/Workspace/Packages/_Index/ApolloLocalState/ApolloLocalState/queries/userProfilesCombinedNameAndAliasByUserIds"),
 	userProfilesDisplayUserPlatformNamesByUserIds = require("@game/CorePackages/Workspace/Packages/_Index/ApolloLocalState/ApolloLocalState/queries/userProfilesCombinedNameAndUsernameByUserIds"),
-	userProfilesInExperienceNamesByUserIds = require("@luauforge/bundled/aUQ"),
-	userProfilesCombinedAndPlatformByUserIds = require("@luauforge/bundled/aUS"),
-	userProfilesPlatformNamesByUserIds = require("@luauforge/bundled/aUU"),
-	userProfilesPlatformProfileIdsByUserIds = require("@luauforge/bundled/aUW"),
-	allFriendsByUserId = require("@luauforge/bundled/aUY"),
-	onlineFriendsByUserId = require("@luauforge/bundled/aVa"),
-	userProfilesFriendsLandingQueryByUserIds = require("@luauforge/bundled/aVc")
+	userProfilesInExperienceNamesByUserIds = require("@luauforge/bundled/aXo"),
+	userProfilesCombinedAndPlatformByUserIds = require("@luauforge/bundled/aXq"),
+	userProfilesPlatformNamesByUserIds = require("@luauforge/bundled/aXs"),
+	userProfilesPlatformProfileIdsByUserIds = require("@luauforge/bundled/aXu"),
+	allFriendsByUserId = require("@luauforge/bundled/aXw"),
+	onlineFriendsByUserId = require("@luauforge/bundled/aXy"),
+	userProfilesFriendsLandingQueryByUserIds = require("@luauforge/bundled/aXA")
 }

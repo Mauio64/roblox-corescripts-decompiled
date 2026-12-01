@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/EnableCommunityProfilePageIXP")
+return require("@luauforge/bundled/fIg").Enum.PromptAssignmentAction

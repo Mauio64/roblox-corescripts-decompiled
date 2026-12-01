@@ -1,6 +1,36 @@
 local Players = game:GetService("Players")
 
+local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Misc/Constants")
 local PurchaseError = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Enums/PurchaseError")
+
+local saleLocationType = Constants.SaleLocationType
+
+local function isSoldInUniverse(saleLocation, universeId): boolean
+	if type(saleLocation) ~= "table" then
+		return true
+	end
+
+	local saleLocationType2 = saleLocation.saleLocationType
+
+	if saleLocationType2 == saleLocationType.ShopOnly then
+		return false
+	end
+
+	if
+		saleLocationType2 == saleLocationType.ExperiencesById
+		or saleLocationType2 == saleLocationType.ShopAndExperiencesById
+	then
+		local universeIds = saleLocation.universeIds
+		return type(universeIds) ~= "table" or table.find(universeIds, universeId) ~= nil
+	end
+
+	if saleLocationType2 ~= saleLocationType.ExperiencesDevApiOnly then
+		return true
+	end
+
+	local universeIds = saleLocation.universeIds
+	return type(universeIds) ~= "table" or #universeIds == 0 or table.find(universeIds, universeId) ~= nil
+end
 
 local function meetsBundlePrerequisites(data, p2, p3, p4, p5)
 	local collectibleItemDetail = data.collectibleItemDetail
@@ -44,16 +74,30 @@ local function meetsBundlePrerequisites(data, p2, p3, p4, p5)
 		v7 = data.product and data.product.isForSale
 	end
 
+	local v8
+
 	if v5 then
 		if collectibleItemDetail.lowestAvailableResaleProductId == nil then
-			v5 = false
+			v8 = false
 		else
-			v5 = collectibleItemDetail.lowestAvailableResaleProductId ~= ""
+			v8 = collectibleItemDetail.lowestAvailableResaleProductId ~= ""
 		end
+	else
+		v8 = v5
 	end
 
-	if not (v7 or v5) then
+	if not (v7 or v8) then
 		return false, PurchaseError.NotForSale
+	end
+
+	local universeId = if p5 then p5.universeId else nil
+
+	if
+		universeId ~= nil
+		and v5
+		and not (v8 or isSoldInUniverse(collectibleItemDetail.saleLocation, universeId))
+	then
+		return false, PurchaseError.NotForSaleHere
 	end
 
 	if p3 ~= nil and p2.robux ~= nil and p2.robux < p3 then

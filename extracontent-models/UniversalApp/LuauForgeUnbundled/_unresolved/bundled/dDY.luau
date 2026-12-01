@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/PageSessionRodux/PageSessionRodux"))
+return require("@game/CorePackages/Workspace/Packages/_Index/FriendsCarousel/FriendsCarousel/FriendsCarouselApi")

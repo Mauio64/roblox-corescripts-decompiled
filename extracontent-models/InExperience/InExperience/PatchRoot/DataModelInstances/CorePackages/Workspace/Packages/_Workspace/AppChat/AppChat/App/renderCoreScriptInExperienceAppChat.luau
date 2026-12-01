@@ -14,8 +14,6 @@ local Provider = FocusNavigationUtils.FocusNavigableSurfaceRegistry.Provider
 local AppChatReducer = require(AppChat.App.AppChatReducer)
 local InExperienceAppChat = require(AppChat.App.InExperienceAppChat)
 local InExperienceAppChatProviders = require(AppChat.App.InExperienceAppChatProviders)
-
-local FFlagAppChatSignalsMessageStore = require(AppChat.Flags.FFlagAppChatSignalsMessageStore)
 local FFlagAppChatConversationStore = require(AppChat.Flags.FFlagAppChatConversationStore)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagUseSignalsForSquadExperienceInvite = SharedFlags.FFlagUseSignalsForSquadExperienceInvite
@@ -43,9 +41,7 @@ return function(apolloClient, parentContainerContext, updateAppChatUnreadMessage
 	local root = ReactRoblox.createRoot(appChat)
 	local v = { Rodux.thunkMiddleware }
 
-	if FFlagAppChatSignalsMessageStore then
-		table.insert(v, SignalsMessageIngestionMiddleware)
-	end
+	table.insert(v, SignalsMessageIngestionMiddleware)
 
 	if FFlagAppChatConversationStore then
 		table.insert(v, SignalsConversationMiddleware)

@@ -2,7 +2,13 @@ local InExperienceSideSheet = script:FindFirstAncestor("InExperienceSideSheet")
 
 local GetSideSheetConfigStore = require(InExperienceSideSheet.Stores.GetSideSheetConfigStore)
 local getDidSideSheetOpenWithPeoplePage = require(InExperienceSideSheet.Utils.getDidSideSheetOpenWithPeoplePage)
+local getHasRoomForPeoplePage = require(InExperienceSideSheet.Utils.getHasRoomForPeoplePage)
+local getSideSheetVisibility = require(InExperienceSideSheet.Utils.getSideSheetVisibility)
+local doesMenuPageCloseSideSheet = require(InExperienceSideSheet.Utils.doesMenuPageCloseSideSheet)
 local toggleSideSheet = require(InExperienceSideSheet.Utils.toggleSideSheet)
+
+local Flags = require(InExperienceSideSheet.Flags)
+local FFlagKeepSideSheetOpenBesideMenu = Flags.FFlagKeepSideSheetOpenBesideMenu
 
 local v = { Players = true, peoplepage = true }
 
@@ -26,7 +32,22 @@ return function(object)
 	end
 
 	object.CurrentPageSignal:connect(function(value: string?)
-		if not isPeoplePage(value) and getDidSideSheetOpenWithPeoplePage() then -- inferred equivalent call
+		if isPeoplePage(value) or not getDidSideSheetOpenWithPeoplePage() then -- inferred equivalent call
+			if
+				FFlagKeepSideSheetOpenBesideMenu
+				and doesMenuPageCloseSideSheet(value)
+				and object:GetVisibility()
+				and getSideSheetVisibility()
+			then
+				toggleSideSheet(false)
+			end
+		elseif
+			FFlagKeepSideSheetOpenBesideMenu
+			and getHasRoomForPeoplePage()
+			and not doesMenuPageCloseSideSheet(value)
+		then
+			sideSheetConfigStore.setDidSideSheetOpenWithPeoplePage(false)
+		else
 			toggleSideSheet(false)
 		end
 

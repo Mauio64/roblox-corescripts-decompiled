@@ -32,9 +32,7 @@ local FFlagMomentsRecommendationContentType = require(Moments.Flags.FFlagMoments
 local FFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticProfilePending
 local FFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local FFlagMomentsCommentsIxpEnabled = SharedFlags.FFlagMomentsCommentsIxpEnabled
-local FFlagMomentsReactFeatureGate = SharedFlags.FFlagMomentsReactFeatureGate
 local FFlagMomentsServeEDPVideos = SharedFlags.FFlagMomentsServeEDPVideos
-local FFlagMomentsEngagementMetricsFeature = MomentsCommon.Flags.FFlagMomentsEngagementMetricsFeature
 local useConfiguration = require(Moments.Hooks.useConfiguration)
 local useShareMoment = require(Moments.Share.useShareMoment)
 local useCommentActionImpression = require(script.Parent.useCommentActionImpression)
@@ -49,13 +47,9 @@ local function ActionRail(props)
 	local store = v.store
 	local data = store.getData(false)
 	local v2 = data.kind == "ad"
-	local v3
+	local v3 = useSignalState(GetMomentsCapabilities(false).getIsEngagementMetricsEnabled)
 
-	if FFlagMomentsEngagementMetricsFeature then
-		v3 = useSignalState(GetMomentsCapabilities(false).getIsEngagementMetricsEnabled)
-	end
-
-	local v4 = not FFlagMomentsReactFeatureGate or useSignalState(GetMomentsCapabilities(false).getCanReactToMoments)
+	local v4 = useSignalState(GetMomentsCapabilities(false).getCanReactToMoments)
 
 	local v5 = useShareMoment(props.moment)
 
@@ -138,7 +132,7 @@ local function ActionRail(props)
 			testId = "moments-comment-button"
 		}
 
-		if FFlagMomentsEngagementMetricsFeature and not v3 then
+		if not v3 then
 			count2 = nil
 		end
 
@@ -166,7 +160,7 @@ local function ActionRail(props)
 			onActivated = 0
 		}
 
-		if FFlagMomentsEngagementMetricsFeature and not v3 then
+		if not v3 then
 			count = nil
 		end
 

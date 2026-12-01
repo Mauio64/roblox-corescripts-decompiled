@@ -1,6 +1,4 @@
 local InExperienceOffers = script:FindFirstAncestor("InExperienceOffers")
-
-local FFlagOffersRespectExpiration = require(InExperienceOffers.Flags.FFlagOffersRespectExpiration)
 local isOfferExpired = require(InExperienceOffers.Utils.isOfferExpired)
 
 require(InExperienceOffers.Types)
@@ -17,7 +15,7 @@ local function selectActiveOffer(items, p: string)
 			item.offerStatus == "AVAILABLE"
 			and presentationData ~= nil
 			and presentationData[p] ~= nil
-			and not (FFlagOffersRespectExpiration and isOfferExpired(item))
+			and not isOfferExpired(item)
 		then
 			return {
 				offerId = item.offerId,

@@ -1,8 +1,6 @@
 local CorePackages = game:GetService("CorePackages")
 local Rodux = require(CorePackages.Packages.Rodux)
 
-local function StartPPEEmoteLoading()
+return Rodux.makeActionCreator("StartedWaitingOnLCUpdate", function()
 	return {}
-end
-
-return Rodux.makeActionCreator("StartPPEEmoteLoading", StartPPEEmoteLoading)
+end)

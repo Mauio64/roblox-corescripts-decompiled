@@ -4,5 +4,6 @@ return require("@game/CorePackages/Workspace/Packages/_Workspace/SocialLuaAnalyt
 	Frequents = "frequents",
 	None = "none",
 	Contacts = "Contacts",
-	Classmates = "Classmates"
+	Classmates = "Classmates",
+	FriendOfSeed = "FriendOfSeed"
 })

@@ -1,4 +1,5 @@
 local Enums = require(script.Enums)
+local Experiments = require(script.Experiments)
 
 local AuthCommon = {
 	["jest.config"] = nil,
@@ -23,7 +24,7 @@ local Constants = require(script.Common.Constants)
 AuthCommon.RoduxKey = Constants.RODUX_KEY
 AuthCommon.Hooks = require(script.Hooks)
 AuthCommon.EventReceivers = require(script.EventReceivers)
-AuthCommon.Experiments = require(script.Experiments)
+AuthCommon.Experiments = Experiments
 AuthCommon.Stores = require(script.Stores)
 AuthCommon.DesignTokenMappers = require(script.DesignTokenMappers)
 AuthCommon.Flags = {

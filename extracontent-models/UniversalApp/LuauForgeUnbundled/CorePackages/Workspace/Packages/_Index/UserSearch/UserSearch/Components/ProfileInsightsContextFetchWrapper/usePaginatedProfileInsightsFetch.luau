@@ -1,6 +1,5 @@
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/React")
 local Dash = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/Dash")
-local useProfileInsightsFetch = require("@game/CorePackages/Workspace/Packages/_Index/UserSearch/UserSearch/Components/ProfileInsightsContextFetchWrapper/useProfileInsightsFetch")
 local useMatchSearchPagination = require("@game/CorePackages/Workspace/Packages/_Index/UserSearch/UserSearch/Utils/useMatchSearchPagination")
 
 local ProfileInsights = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/ProfileInsights")
@@ -8,8 +7,6 @@ local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/U
 
 require("@game/CorePackages/Workspace/Packages/_Index/UserSearch/UserSearch/Common/LocalTypes")
 require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/GraphQLServer")
-
-local getFFlagEnableProfileInsightsApolloMigration = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/SharedFlags").GetFFlagEnableProfileInsightsApolloMigration
 
 local fFlagPlayerSearchEnableOnlineFrequents = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/SharedFlags").FFlagPlayerSearchEnableOnlineFrequents
 local fFlagUserSearchClassmatesInsight = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/SharedFlags").FFlagUserSearchClassmatesInsight
@@ -30,37 +27,27 @@ return function(data)
 			return p2.id
 		end)
 	end, { v5 })
-	local v7
 
-	if getFFlagEnableProfileInsightsApolloMigration() then
-		local getProfileInsightsByPage = ProfileInsights.ProfileInsightsStore(false).getProfileInsightsByPage
-		local v8 = {
-			pageId = "PROFILE_INSIGHTS_SEARCH_PAGE_ID" .. ":" .. data.searchKeyword,
-			userIds = v6,
-			rankingStrategy = 0,
-			count = 0
-		}
+	local getProfileInsightsByPage = ProfileInsights.ProfileInsightsStore(false).getProfileInsightsByPage
+	local v7 = {
+		pageId = "PROFILE_INSIGHTS_SEARCH_PAGE_ID" .. ":" .. data.searchKeyword,
+		userIds = v6,
+		rankingStrategy = 0,
+		count = 0
+	}
 
-		local v9 = if fFlagPlayerSearchEnableOnlineFrequents then data.rankingStrategy else nil
-		v8.rankingStrategy = v9
-		v8.count = fFlagUserSearchClassmatesInsight
-			and fFlagPlayerSearchEnableOnlineFrequents
-			and data.rankingStrategy
-			and 3
-			or nil
-		local profileInsightsByPage = getProfileInsightsByPage(v8)
+	local v8 = if fFlagPlayerSearchEnableOnlineFrequents then data.rankingStrategy else nil
+	v7.rankingStrategy = v8
+	v7.count = fFlagUserSearchClassmatesInsight
+		and fFlagPlayerSearchEnableOnlineFrequents
+		and data.rankingStrategy
+		and 3
+		or nil
+	local profileInsightsByPage = getProfileInsightsByPage(v7)
 
-		v7 = SignalsReact.useSignalState(profileInsightsByPage(false).data.getProfileInsights)
-	else
-		local searchKeyword = data.searchKeyword
-		local v9 = if fFlagPlayerSearchEnableOnlineFrequents then data.rankingStrategy else nil
-		local v10 = useProfileInsightsFetch(v6, searchKeyword, v9)
-
-		v7 = not (v10.data and v10.data.profilesInsights) and {}
-			or v10.data.profilesInsights.profileInsights
-	end
+	local v9 = SignalsReact.useSignalState(profileInsightsByPage(false).data.getProfileInsights)
 
 	return (React.useMemo(function()
-		return fn(v7)
-	end, { v7 }))
+		return fn(v9)
+	end, { v9 }))
 end

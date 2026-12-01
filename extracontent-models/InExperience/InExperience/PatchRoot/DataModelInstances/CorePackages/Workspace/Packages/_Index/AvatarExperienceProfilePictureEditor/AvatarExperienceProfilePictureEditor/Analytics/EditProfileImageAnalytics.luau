@@ -4,7 +4,6 @@ local parent = script:FindFirstAncestor("AvatarExperienceProfilePictureEditor").
 
 local AvatarExperienceAnalytics = require(parent.AvatarExperienceAnalytics)
 local AvatarExperienceNavigation = require(parent.AvatarExperienceNavigation)
-local SharedFlags = require(parent.SharedFlags)
 
 local sendUnifiedEventLog = AvatarExperienceAnalytics.sendUnifiedEventLog
 local sendAXCounterV2 = AvatarExperienceAnalytics.sendAXCounterV2
@@ -15,7 +14,6 @@ local UnifiedLoggingSurface = AvatarExperienceNavigation.Enums.UnifiedLoggingSur
 local Constants = AvatarExperienceAnalytics.Constants
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 
-local FFlagEditProfileImageV2Telemetry = SharedFlags.FFlagEditProfileImageV2Telemetry
 local FFlagAXUnifiedEventStrictPayloads = AvatarExperienceFlags.FFlagAXUnifiedEventStrictPayloads
 
 local v = { confirm = "R15_UPGRADE_CONFIRM", cancel = "R15_UPGRADE_CANCEL" }
@@ -54,10 +52,6 @@ end
 local EditProfileImageAnalytics = {}
 
 function EditProfileImageAnalytics.logPageView(p)
-	if not FFlagEditProfileImageV2Telemetry then
-		return
-	end
-
 	local v2 = {
 		action = UnifiedEventLogEnums.MarketplaceUnifiedAction.PAGE_VIEW,
 		surface = UnifiedLoggingSurface.EDIT_PROFILE_IMAGE,
@@ -79,10 +73,6 @@ function EditProfileImageAnalytics.logPageView(p)
 end
 
 function EditProfileImageAnalytics.logSave(data)
-	if not FFlagEditProfileImageV2Telemetry then
-		return
-	end
-
 	sendAXCounterV2("EditProfileImageSave", {
 		mode = data.mode,
 		is_plus_subscriber = data.isPlusSubscriber and "true" or "false",
@@ -104,10 +94,6 @@ function EditProfileImageAnalytics.logSave(data)
 end
 
 function EditProfileImageAnalytics.logSubscribe(p)
-	if not FFlagEditProfileImageV2Telemetry then
-		return
-	end
-
 	sendUnifiedEventLog({
 		action = UnifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_CLICK,
 		surface = UnifiedLoggingSurface.EDIT_PROFILE_IMAGE,
@@ -119,10 +105,6 @@ function EditProfileImageAnalytics.logSubscribe(p)
 end
 
 function EditProfileImageAnalytics.logClose(p)
-	if not FFlagEditProfileImageV2Telemetry then
-		return
-	end
-
 	sendUnifiedEventLog({
 		action = UnifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_CLICK,
 		surface = UnifiedLoggingSurface.EDIT_PROFILE_IMAGE,
@@ -134,10 +116,6 @@ function EditProfileImageAnalytics.logClose(p)
 end
 
 function EditProfileImageAnalytics.logBack(data)
-	if not FFlagEditProfileImageV2Telemetry then
-		return
-	end
-
 	sendUnifiedEventLog({
 		action = UnifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_CLICK,
 		surface = UnifiedLoggingSurface.EDIT_PROFILE_IMAGE,
@@ -153,18 +131,10 @@ function EditProfileImageAnalytics.logBack(data)
 end
 
 function EditProfileImageAnalytics.logFetchFailure(p)
-	if not FFlagEditProfileImageV2Telemetry then
-		return
-	end
-
 	sendAXCounterV2("EditProfileImageFetchFailure", { asset_type = tostring(p.assetType) })
 end
 
 function EditProfileImageAnalytics.logRetry(p)
-	if not FFlagEditProfileImageV2Telemetry then
-		return
-	end
-
 	sendAXCounterV2("EditProfileImageRetry", { mode = p.mode, asset_type = tostring(p.assetType) })
 end
 

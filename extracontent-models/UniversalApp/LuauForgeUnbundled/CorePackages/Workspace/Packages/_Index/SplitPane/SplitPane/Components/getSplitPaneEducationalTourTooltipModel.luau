@@ -70,6 +70,6 @@ return function(data)
 	v8.text = v7
 	v8.side = v5.side
 	v8.align = v5.align
-	v8.videoAssetId = getSplitPaneEducationalTourVideoAssetId(step, data.isDirectionalInput, data.isCollapsedStepOne)
+	v8.videoAssetId = getSplitPaneEducationalTourVideoAssetId(step, data.isGamepadVideo, data.isCollapsedStepOne)
 	return v8
 end

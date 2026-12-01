@@ -52,6 +52,8 @@ local GetFFlagEnableGameInviteModalVRSupport = SharedFlags.GetFFlagEnableGameInv
 local SharedExperimentDefinition = require(parent.SharedExperimentDefinition)
 local isInExperienceUIVREnabled = SharedExperimentDefinition.isInExperienceUIVREnabled
 local FFlagEnableInExperienceUIPCVRFix = SharedFlags.FFlagEnableInExperienceUIPCVRFix
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
+local useInviteFriendsAreaBesideSideSheet = require(GameInvite.utils.useInviteFriendsAreaBesideSideSheet)
 local Responsive, useStyleSheet, uiManager, panelType
 
 if isInExperienceUIVREnabled then
@@ -94,10 +96,16 @@ return function(p)
 	local isCoreScript = p.renderLocation == GameInviteConstants.RenderLocation.CoreScripts
 	local disableSelectionParentManagement = p.renderLocation == GameInviteConstants.RenderLocation.UniversalApp
 	local v2 = useDispatch()
-	local v3, styleSheet
+	local v3
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		v3 = useInviteFriendsAreaBesideSideSheet()
+	end
+
+	local v4, styleSheet
 
 	if isInExperienceUIVREnabled then
-		v3 = Responsive.useIsSpatial()
+		v4 = Responsive.useIsSpatial()
 
 		if FFlagEnableInExperienceUIPCVRFix then
 			styleSheet = useStyleSheet()
@@ -134,7 +142,11 @@ return function(p)
 
 		local menuOpenedConnection = GuiService.MenuOpened:Connect(function()
 			if state then
-				GameInviteModalManager:closeModal()
+				if FFlagKeepSideSheetOpenBesideMenu then
+					GameInviteModalManager:closeModalKeepingSideSheet()
+				else
+					GameInviteModalManager:closeModal()
+				end
 			end
 		end)
 		return function()
@@ -164,6 +176,15 @@ return function(p)
 		return nil
 	end
 
+	local displayOrder
+
+	if v3 then
+		local Constants = require(parent.InExperienceSideSheetStore.Constants)
+		displayOrder = Constants.SideSheetDisplayOrder + 1
+	else
+		displayOrder = p.displayOrder
+	end
+
 	local modalWindowContainer = React.createElement(GameInviteModalWindow, {}, {
 		GameInviteModalContentWrapper = React.createElement(GameInviteContentWrapper, {
 			options = state3,
@@ -178,10 +199,10 @@ return function(p)
 
 	if GetFFlagEnableGameInviteModalVRSupport() and disableSelectionParentManagement then
 		local createElement = React.createElement
-		local v4 = {
+		local v5 = {
 			component = "ScreenGui",
 			props = {
-				DisplayOrder = p.displayOrder,
+				DisplayOrder = displayOrder,
 				ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 				IgnoreGuiInset = true,
 				Name = GameInviteConstants.ParentComponentName
@@ -207,14 +228,14 @@ return function(p)
 			}, { ModalWindowContainer = modalWindowContainer })
 		end
 
-		return createElement(VRReadyWrapper, v4, {
+		return createElement(VRReadyWrapper, v5, {
 			GameInviteModalLayoutProvider = createElement2(
 				GameInviteModalLayoutProvider,
 				{ isCoreScript = isCoreScript },
 				{ ModalWindowContainer = modalWindowContainer }
 			)
 		})
-	elseif isInExperienceUIVREnabled and v3 then
+	elseif isInExperienceUIVREnabled and v4 then
 		local panelObject = uiManager.getInstance():getPanelObject(panelType.MoreMenu)
 		local screenSizeOverride
 
@@ -230,17 +251,19 @@ return function(p)
 		end
 
 		local createElement = React.createElement
-		local v4 = { isCoreScript = isCoreScript, screenSizeOverride = nil }
+		local v5 = { isCoreScript = isCoreScript, screenSizeOverride = nil }
 
 		if not FFlagEnableInExperienceUIPCVRFix then
 			screenSizeOverride = nil
 		end
 
-		v4.screenSizeOverride = screenSizeOverride
+		v5.screenSizeOverride = screenSizeOverride
 		return createPortal({
 			FoundationStyleLink = foundationStyleLink,
-			GameInviteModalLayoutProvider = createElement(GameInviteModalLayoutProvider, v4, {
-				ModalWindowContainer = React.createElement(GameInviteModalWindow, {}, {
+			GameInviteModalLayoutProvider = createElement(GameInviteModalLayoutProvider, v5, {
+				ModalWindowContainer = React.createElement(GameInviteModalWindow, {
+					isSpatialPanel = FFlagKeepSideSheetOpenBesideMenu and true or nil
+				}, {
 					GameInviteModalContentWrapper = React.createElement(GameInviteContentWrapper, {
 						options = state3,
 						serverType = state5,
@@ -253,8 +276,8 @@ return function(p)
 		}, panelObject)
 	else
 		local createElement = React.createElement
-		local v4 = {
-			DisplayOrder = p.displayOrder,
+		local v5 = {
+			DisplayOrder = displayOrder,
 			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 			IgnoreGuiInset = true,
 			Name = GameInviteConstants.ParentComponentName
@@ -272,7 +295,7 @@ return function(p)
 			}, { ModalWindowContainer = modalWindowContainer })
 		end
 
-		return createElement("ScreenGui", v4, {
+		return createElement("ScreenGui", v5, {
 			GameInviteModalLayoutProvider = createElement2(
 				GameInviteModalLayoutProvider,
 				{ isCoreScript = isCoreScript },

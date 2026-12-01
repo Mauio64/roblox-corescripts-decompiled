@@ -36,6 +36,8 @@ local WidgetConstants = require(script.WidgetConstants)
 
 require(script.Stores)
 
+require(script.Components.AnimationAutoplay.Types)
+
 local api = {
 	getWidgetListInfo = getWidgetListInfo,
 	getWidgetListInfoSearch = getWidgetListInfoSearch,
@@ -93,7 +95,15 @@ return {
 			ItemReplacedOnAvatarPrompt = require(script.Components.Prompts.ItemReplacedOnAvatarPrompt),
 			ItemsUnavailablePrompt = require(script.Components.Prompts.ItemsUnavailablePrompt),
 			TimeoutStatusPrompt = require(script.Components.Prompts.TimeoutStatusPrompt)
-		}
+		},
+		loadAnimationAutoplay = function()
+			return {
+				AnimationAutoplayRules = require(script.Components.AnimationAutoplay.AnimationAutoplayRules),
+				AnimationAutoplayTuning = require(script.Components.AnimationAutoplay.AnimationAutoplayTuning),
+				AutoplayStage = require(script.Components.AnimationAutoplay.AutoplayStage),
+				measureAnimationTiles = require(script.Components.AnimationAutoplay.measureAnimationTiles)
+			}
+		end
 	},
 	Constants = require(script.Constants),
 	WidgetConstants = WidgetConstants,

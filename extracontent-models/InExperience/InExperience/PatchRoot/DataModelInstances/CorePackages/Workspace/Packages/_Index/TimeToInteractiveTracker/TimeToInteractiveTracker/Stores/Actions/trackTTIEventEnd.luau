@@ -12,35 +12,37 @@ local buildTTIStatArgs = require(TimeToInteractiveTracker.Utils.buildTTIStatArgs
 local Util = require(TimeToInteractiveTracker.Utils.Util)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppNavTTIMeasurementV2 = SharedFlags.FFlagLuaAppNavTTIMeasurementV2
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagTTIEventStreamPlaySessionContext = SharedFlags2.FFlagTTIEventStreamPlaySessionContext
 
 return function(callback, p)
-	local function endEvent(statName: string, p2, flag: boolean) -- 2 equivalent calls inferred from this helper
+	local function endEvent(statName: string, data, flag: boolean) -- 2 equivalent calls inferred from this helper
 		local v2 = nil
 		local v3 = nil
 		local v4 = false
-		local v5 = not p2 or p2.cleanupAfterSend == nil or p2.cleanupAfterSend
+		local v5 = not data or data.cleanupAfterSend == nil or data.cleanupAfterSend
 		local samplingRateOverride
 
-		if p2 then
-			samplingRateOverride = p2.samplingRateOverride
+		if data then
+			samplingRateOverride = data.samplingRateOverride
 		else
 			samplingRateOverride = nil
 		end
 
-		callback(function(p3)
-			local v6 = p3[statName]
+		callback(function(p2)
+			local v6 = p2[statName]
 
 			if v6 == nil then
 				if FFlagLuaAppNavTTIMeasurementV2 and p and p[statName] then
-					return p3
+					return p2
 				end
 
 				v:warning(`called before trackStart for eventName={statName}`)
-				return p3
+				return p2
 			else
 				if v6.startTime == nil then
 					v:warning(`called before trackStart for eventName={statName}`)
-					return p3
+					return p2
 				end
 
 				local endTime = now()
@@ -50,16 +52,33 @@ return function(callback, p)
 
 				if v4 then
 					v2 = endTime
-					v3 = {
+					local v7 = {
 						statName = statName,
 						startTime = v6.startTime,
 						metaData = v6.metadata,
 						milestones = v6.milestones,
-						samplingRateOverride = samplingRateOverride
+						samplingRateOverride = samplingRateOverride,
+						playSessionId = 0,
+						universeId = 0
 					}
+					local playSessionId
+
+					if FFlagTTIEventStreamPlaySessionContext and data then
+						playSessionId = data.playSessionId
+					end
+
+					v7.playSessionId = playSessionId
+					local universeId
+
+					if FFlagTTIEventStreamPlaySessionContext and data then
+						universeId = data.universeId
+					end
+
+					v7.universeId = universeId
+					v3 = v7
 				end
 
-				local clone = table.clone(p3)
+				local clone = table.clone(p2)
 
 				if v4 and v5 then
 					clone[statName] = nil
@@ -106,12 +125,12 @@ return function(callback, p)
 		sendTTIStatAtFirstFrame(v6, v7)
 	end
 
-	local function trackEnd(statName: string, p2)
-		endEvent(statName, p2, false) -- inferred equivalent call
+	local function trackEnd(statName: string, data)
+		endEvent(statName, data, false) -- inferred equivalent call
 	end
 
-	local function trackEndAtNextFrame(statName: string, p2)
-		endEvent(statName, p2, true) -- inferred equivalent call
+	local function trackEndAtNextFrame(statName: string, data)
+		endEvent(statName, data, true) -- inferred equivalent call
 	end
 
 	return trackEnd, trackEndAtNextFrame

@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/DeviceOrientationStore/DeviceOrientationStore"))
+return { Hidden = "Hidden", Problematic = "Problematic", Resolved = "Resolved" }

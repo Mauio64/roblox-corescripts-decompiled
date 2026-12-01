@@ -11,6 +11,8 @@ local HeaderBar = Foundation.HeaderBar
 local IconName = Foundation.Enums.IconName
 
 local FFlagAmpV2WizardFullPageHeaderAlign = require(AmpV2Wizard.FFlagAmpV2WizardFullPageHeaderAlign)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 
 local function FullPageChrome(props)
 	local onBack = props.onBack
@@ -38,6 +40,7 @@ local function FullPageChrome(props)
 
 		if not (title == nil or title == "") then
 			title2 = React.createElement(Text, {
+				testId = FFlagLuaAppAddTestIdsForArrow and "amp-v2-wizard-full-page-header-title" or nil,
 				Text = title,
 				tag = "auto-xy text-heading-medium content-emphasis",
 				LayoutOrder = 2

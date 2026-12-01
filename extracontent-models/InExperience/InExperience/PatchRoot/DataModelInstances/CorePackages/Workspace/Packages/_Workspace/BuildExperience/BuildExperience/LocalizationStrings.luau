@@ -10,6 +10,31 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableShareSheet = SharedFlags.FFlagEnableShareSheet
 local FFlagEnableTeamTestLua = SharedFlags.FFlagEnableTeamTestLua
 
+local function formatShareExperience(p: string)
+	return `Share {p}`
+end
+
+local function formatCampaignDate(p: number)
+	local robloxLocaleId = LocalizationService.RobloxLocaleId
+	local v = robloxLocaleId == "" and "en-us" or robloxLocaleId
+
+	return DateTime.fromUnixTimestampMillis(p):FormatLocalTime("MMM D", v)
+end
+
+local function formatAdCampaignSheetDate(p: number)
+	local robloxLocaleId = LocalizationService.RobloxLocaleId
+	local v = robloxLocaleId == "" and "en-us" or robloxLocaleId
+
+	return DateTime.fromUnixTimestampMillis(p):FormatUniversalTime("MMM D", v)
+end
+
+local function formatAdCampaignSheetLocalDate(p: number)
+	local robloxLocaleId = LocalizationService.RobloxLocaleId
+	local v = robloxLocaleId == "" and "en-us" or robloxLocaleId
+
+	return DateTime.fromUnixTimestampMillis(p):FormatLocalTime("MMM D", v)
+end
+
 local v = {
 	ask_for_logs = {
 		completed = "Feature.Build.Label.ToolLogsDone",
@@ -254,6 +279,8 @@ LocalizationStrings.ARCHIVE_GAME_CANCEL = "Feature.Build.Action.Cancel"
 LocalizationStrings.ARCHIVE_GAME_DESCRIPTION = "Feature.Build.Description.ArchiveRemoval"
 LocalizationStrings.ARCHIVE_GAME_TITLE = "Feature.Build.Title.ArchiveThisGame"
 LocalizationStrings.BUILD_ASSISTANT_FALLBACK_NAME = "Feature.Build.Action.Build"
+LocalizationStrings.BUILD_COMING_SOON_DESCRIPTION = "Feature.Build.Message.MakeGamesByChatting"
+LocalizationStrings.BUILD_COMING_SOON_TITLE = "Feature.Build.Title.BuildComingSoon"
 LocalizationStrings.BUILD_ELIGIBILITY_DIALOG_ACTION = "Feature.Build.Action.OK"
 LocalizationStrings.BUILD_ELIGIBILITY_ERROR_DESCRIPTION = "Feature.Build.Message.TryAgain"
 LocalizationStrings.BUILD_ELIGIBILITY_ERROR_TITLE = "Feature.Build.Title.GenericError"
@@ -264,6 +291,7 @@ LocalizationStrings.BUILD_GREETING_WITH_NAME = "Feature.Build.Message.HiDisplayN
 LocalizationStrings.BUILD_HEADER_TITLE = "Feature.Build.Action.Build"
 LocalizationStrings.BUILD_HOME_TAB_GAMES = "Feature.Build.Label.GamesTab"
 LocalizationStrings.BUILD_HOME_TAB_PREVIEWS = "Feature.Build.Label.PreviewsTab"
+LocalizationStrings.BUILD_HOME_TAB_INSPIRATION = "Feature.Build.Label.InspirationTab"
 LocalizationStrings.BUILD_SEARCH_PLACEHOLDER = "Feature.Build.Label.SearchGames"
 LocalizationStrings.BUILD_SUBLINE = "Feature.Build.Message.WhatToCreate"
 LocalizationStrings.BUILD_MENU_AUDIENCE = "Feature.Build.Title.Audience"
@@ -417,12 +445,15 @@ LocalizationStrings.CHAT_REVERT_TO_VERSION = "Feature.Build.Description.RevertTo
 LocalizationStrings.CHAT_REVERT_FAILURE = FFlagEnableTeamTestLua and "Feature.Build.Message.RevertVersionFail"
 	or "Feature.Build.Message.PublishNotReverted"
 LocalizationStrings.CHAT_SEND_UNCONFIRMED = "Feature.Build.Message.BuildSendUnconfirmed"
+LocalizationStrings.CHAT_STEP_FOR_MINUTES_SECONDS = "Feature.Build.Message.StepForMinutesSeconds"
+LocalizationStrings.CHAT_STEP_FOR_SECONDS = "Feature.Build.Message.StepForSeconds"
 LocalizationStrings.CHAT_STOP_CONFIRMATION_ACTION = "Feature.Build.Action.Stop"
 LocalizationStrings.CHAT_STOP_CONFIRMATION_CANCEL = "Feature.Build.Action.KeepBuilding"
 LocalizationStrings.CHAT_STOP_CONFIRMATION_DESCRIPTION = "Feature.Build.Description.StopBuild"
 LocalizationStrings.CHAT_STOP_CONFIRMATION_TITLE = "Feature.Build.Title.StopBuild"
 LocalizationStrings.CHAT_TOOL = "Feature.Build.Label.Tool"
 LocalizationStrings.CHAT_TOOL_FAILED = "Feature.Build.Message.FailedTitle"
+LocalizationStrings.CHAT_TOOL_FAILED_WITH_TITLE = "Feature.Build.Message.FailedWithTitle"
 LocalizationStrings.CHAT_TOOL_FINISHED = "Feature.Build.Message.FinishedTitle"
 LocalizationStrings.CHAT_TOOL_RUNNING = "Feature.Build.Message.RunningTitle"
 LocalizationStrings.CHAT_TASKS_COMPLETED = "Feature.Build.Message.TasksCompleted"
@@ -623,6 +654,9 @@ LocalizationStrings.AD_CAMPAIGN_SHEET_FORBIDDEN_ERROR = "Feature.Build.Error.AdF
 LocalizationStrings.AD_CAMPAIGN_SHEET_INSUFFICIENT_FUNDS_ERROR = "Feature.Build.Error.AdInsufficientFunds"
 LocalizationStrings.AD_CAMPAIGN_SHEET_INTERNAL_ERROR = "Feature.Build.Error.AdInternalError"
 LocalizationStrings.AD_CAMPAIGN_SHEET_MISSING_THUMBNAIL_ERROR = "Feature.Build.Error.AdMissingThumbnail"
+LocalizationStrings.AD_CAMPAIGN_SHEET_FUNDED_NOT_CREATED_TITLE = "Feature.Build.Title.AdNotCreated"
+LocalizationStrings.AD_CAMPAIGN_SHEET_FUNDED_NOT_CREATED_DESCRIPTION = "Feature.Build.Description.AdCreditsSavedForRetry"
+LocalizationStrings.AD_CAMPAIGN_SHEET_RETRY = "Feature.Build.Action.Retry"
 LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_TITLE = "Feature.Build.Title.CreateYourAd"
 LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_INTRODUCTION = "Feature.Build.Description.ChooseAdCampaignLength"
 LocalizationStrings.TWO_OPTIONS_AD_CAMPAIGN_SHEET_CAMPAIGN_PICKER_TITLE = "Feature.Build.Title.PickCampaign"
@@ -697,9 +731,7 @@ function LocalizationStrings.formatGameSharedWithTarget(p: string)
 	return `Game shared with {p}`
 end
 
-function LocalizationStrings.formatShareExperience(p: string)
-	return `Share {p}`
-end
+LocalizationStrings.formatShareExperience = formatShareExperience
 
 function LocalizationStrings.getChatToolActivityLocalizationKey(p: string?, p2: string?)
 	if p == nil then
@@ -721,25 +753,7 @@ function LocalizationStrings.getChatToolActivityLocalizationKey(p: string?, p2: 
 	return v2.running
 end
 
-function LocalizationStrings.formatAdCampaignSheetDate(p: number)
-	local robloxLocaleId = LocalizationService.RobloxLocaleId
-	local v = robloxLocaleId == "" and "en-us" or robloxLocaleId
-
-	return DateTime.fromUnixTimestampMillis(p):FormatUniversalTime("MMM D", v)
-end
-
-function LocalizationStrings.formatAdCampaignSheetLocalDate(p: number)
-	local robloxLocaleId = LocalizationService.RobloxLocaleId
-	local v = robloxLocaleId == "" and "en-us" or robloxLocaleId
-
-	return DateTime.fromUnixTimestampMillis(p):FormatLocalTime("MMM D", v)
-end
-
-function LocalizationStrings.formatCampaignDate(p: number)
-	local robloxLocaleId = LocalizationService.RobloxLocaleId
-	local v = robloxLocaleId == "" and "en-us" or robloxLocaleId
-
-	return DateTime.fromUnixTimestampMillis(p):FormatLocalTime("MMM D", v)
-end
-
+LocalizationStrings.formatAdCampaignSheetDate = formatAdCampaignSheetDate
+LocalizationStrings.formatAdCampaignSheetLocalDate = formatAdCampaignSheetLocalDate
+LocalizationStrings.formatCampaignDate = formatCampaignDate
 return LocalizationStrings

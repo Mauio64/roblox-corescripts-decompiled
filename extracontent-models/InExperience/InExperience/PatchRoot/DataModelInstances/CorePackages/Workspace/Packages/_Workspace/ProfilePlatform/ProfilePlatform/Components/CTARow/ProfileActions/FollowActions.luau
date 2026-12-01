@@ -17,6 +17,9 @@ local ButtonVariant = Foundation.Enums.ButtonVariant
 local ToastRodux = require(parent.ToastRodux)
 local SetCurrentToastMessage = ToastRodux.Actions.SetCurrentToastMessage
 local GroupsNetworking = require(ProfilePlatform.Networking.GroupsNetworking)
+local notifyCommunityMembershipChanged = require(ProfilePlatform.Utils.notifyCommunityMembershipChanged)
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagEnableGroupSidebarSdui = SharedFlags2.FFlagEnableGroupSidebarSdui
 local getProfilePlatform = require(ProfilePlatform.Networking.getProfilePlatform)
 local refreshProfilePlatformActionInfo = require(ProfilePlatform.Networking.refreshProfilePlatformActionInfo)
 local getAvailableCommunityComponents = require(ProfilePlatform.Hooks.getAvailableCommunityComponents)
@@ -90,6 +93,10 @@ return {
 							components = getAvailableCommunityComponents(),
 							includeComponentOrdering = true
 						}))
+
+						if FFlagEnableGroupSidebarSdui then
+							notifyCommunityMembershipChanged()
+						end
 					end)
 				end
 			}
@@ -129,6 +136,10 @@ return {
 							components = getAvailableCommunityComponents(),
 							includeComponentOrdering = true
 						}))
+
+						if FFlagEnableGroupSidebarSdui then
+							notifyCommunityMembershipChanged()
+						end
 					end)
 				end
 			}

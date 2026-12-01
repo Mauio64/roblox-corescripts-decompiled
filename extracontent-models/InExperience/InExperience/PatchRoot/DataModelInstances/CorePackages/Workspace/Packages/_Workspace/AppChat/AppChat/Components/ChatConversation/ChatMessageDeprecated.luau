@@ -26,6 +26,7 @@ local pruneConsecutiveNewLines = SocialLibraries.Utils.pruneConsecutiveNewLines
 local getModeratedMaskText = require(AppChat.Utils.getModeratedMaskText)
 local FFlagAppChatEnableAutotranslation = require(AppChat.Flags.FFlagAppChatEnableAutotranslation)
 local FFlagAppChatConsoleFocusFixes = require(AppChat.Flags.FFlagAppChatConsoleFocusFixes)
+local FFlagAppChatSkipUnsupportedReplyQuote = require(AppChat.Flags.FFlagAppChatSkipUnsupportedReplyQuote)
 local MessageModel = require(AppChat.Models.MessageModel)
 local ChatMessageContainerConstants = require(script.Parent.ChatMessageContainerConstants)
 
@@ -39,7 +40,7 @@ local v = {
 
 local v2 = { component = HiddenMessage, name = "Hidden", paddingOffset = 0 }
 
-local function getMessageComponent(p) -- 2 equivalent calls inferred from this helper
+local function getMessageComponent(p) -- 3 equivalent calls inferred from this helper
 	if p and p.visibility == MessageModel.VisibilityTypes.Hidden then
 		return v2
 	end
@@ -141,7 +142,11 @@ function extended.render(data)
 
 	text = data.props.moderated and data.getModeratedText(text) or text
 
-	local content = data.props.repliesTo and data.props.repliesTo.messageType and data.props.repliesTo.content
+	local v3 = data.props.repliesTo and data.props.repliesTo.messageType and data.props.repliesTo.content
+
+	if FFlagAppChatSkipUnsupportedReplyQuote and v3 and not getMessageComponent(data.props.repliesTo) then -- inferred equivalent call
+		v3 = false
+	end
 
 	return withStyle(function(p)
 		local body = p.Font.Body
@@ -159,14 +164,14 @@ function extended.render(data)
 			renderMessage = function(options, props)
 				local createElement = React.createElement
 
-				local v3 = Cryo.Dictionary.join({
+				local v4 = Cryo.Dictionary.join({
 					AutomaticSize = Enum.AutomaticSize.XY,
 					BackgroundTransparency = 1,
 					Selectable = not FFlagAppChatConsoleFocusFixes and nil
 				}, options or {})
 
 				local createElement2 = React.createElement
-				local v4 = {
+				local v5 = {
 					FillDirection = Enum.FillDirection.Vertical,
 					SortOrder = Enum.SortOrder.LayoutOrder,
 					VerticalAlignment = Enum.VerticalAlignment.Center,
@@ -181,14 +186,14 @@ function extended.render(data)
 					horizontalAlignment = Enum.HorizontalAlignment.Right
 				end
 
-				v4.HorizontalAlignment = horizontalAlignment
+				v5.HorizontalAlignment = horizontalAlignment
 
-				v4.Padding = UDim.new(0, 10)
+				v5.Padding = UDim.new(0, 10)
 				local children = {}
-				children.UIListLayout = createElement2("UIListLayout", v4)
+				children.UIListLayout = createElement2("UIListLayout", v5)
 				local repliesTo
 
-				if content then
+				if v3 then
 					repliesTo = Roact.createElement(getMessageComponent(data.props.repliesTo).component, { -- inferred equivalent call
 						additionalProps = data.props.additionalProps,
 						font = p.Tokens.Typography.BodyLarge.Font,
@@ -228,7 +233,7 @@ function extended.render(data)
 				end
 
 				messageSizeChangedsByAbsoluteSize.ref = ref
-				local v5 = {
+				local v6 = {
 					["UIListLayout"] = nil,
 					["UIListLayout"] = nil,
 					UIListLayout = React.createElement("UIListLayout", {
@@ -245,7 +250,7 @@ function extended.render(data)
 					icons = props.Icons
 				end
 
-				v5.Icons = icons
+				v6.Icons = icons
 				local name = messageComponent.name
 				local createElement4 = Roact.createElement
 				local component = messageComponent.component
@@ -311,9 +316,9 @@ function extended.render(data)
 				end
 
 				messageSizeChangedsByAbsoluteSize2.translatedText = translatedText
-				v5[name] = createElement4(component, messageSizeChangedsByAbsoluteSize2)
-				children.mainMessage = createElement3("Frame", messageSizeChangedsByAbsoluteSize, v5)
-				return createElement("ImageButton", v3, children)
+				v6[name] = createElement4(component, messageSizeChangedsByAbsoluteSize2)
+				children.mainMessage = createElement3("Frame", messageSizeChangedsByAbsoluteSize, v6)
+				return createElement("ImageButton", v4, children)
 			end
 		}))
 	end)

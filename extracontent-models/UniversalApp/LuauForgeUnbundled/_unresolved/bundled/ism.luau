@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/gnq"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/VirtualCursorModular/VirtualCursorModular"))

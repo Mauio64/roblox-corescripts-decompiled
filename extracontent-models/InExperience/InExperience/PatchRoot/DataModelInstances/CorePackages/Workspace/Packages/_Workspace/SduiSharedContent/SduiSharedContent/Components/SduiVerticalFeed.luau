@@ -56,9 +56,7 @@ local defineFastInt3 = game:DefineFastInt("SduiVerticalFeedScrollPreloadDistance
 local defineFastInt4 = game:DefineFastInt("SduiVerticalFeedScrollUnderfillDebounceMs", 50)
 local defineFastFlag = game:DefineFastFlag("SduiEnableBackToTop", false)
 local FFlagSduiPageCanvasCollectionLayout = SharedFlags.FFlagSduiPageCanvasCollectionLayout
-local FFlagLuaAppSduiVideoThumbnail = SharedFlags.FFlagLuaAppSduiVideoThumbnail
 local FFlagLuaAppMediaGalleryGamepadSupport = SharedFlags.FFlagLuaAppMediaGalleryGamepadSupport
-local FFlagLuaAppOneByTwoHoverIdleAutoplay = SharedFlags.FFlagLuaAppOneByTwoHoverIdleAutoplay
 local FFlagLuaAppSduiSuppressVideoDetectorDuringScroll = SharedFlags.FFlagLuaAppSduiSuppressVideoDetectorDuringScroll
 local FFlagAppPageShellScrollToTopFocus = SharedFlags.FFlagAppPageShellScrollToTopFocus
 local FFlagSduiVerticalFeedScrollTelemetry = SharedFlags.FFlagSduiVerticalFeedScrollTelemetry
@@ -157,12 +155,7 @@ end
 local function SduiVerticalFeed(props)
 	local analyticsContext = props.analyticsContext
 	local sduiContext = props.sduiContext
-	local videoPlaybackContext
-
-	if FFlagLuaAppSduiVideoThumbnail or FFlagLuaAppOneByTwoHoverIdleAutoplay then
-		videoPlaybackContext = sduiContext.videoPlaybackContext
-	end
-
+	local videoPlaybackContext = sduiContext.videoPlaybackContext
 	local feedItems = props.feedItems
 	local debugName = props.debugName
 	local contentTag = props.contentTag or props.defaultContentTag
@@ -420,42 +413,38 @@ local function SduiVerticalFeed(props)
 	local v13 = useLastInputMode() ~= "Cursor"
 
 	local thresholdFromEnd = props.thresholdFromEnd or 600
-	local viewportVideoAutoplayController, onScrollStart, onScrollSettled
+	local viewportVideoAutoplayController
 
-	if FFlagLuaAppSduiVideoThumbnail or FFlagLuaAppOneByTwoHoverIdleAutoplay then
-		if videoPlaybackContext then
-			viewportVideoAutoplayController = videoPlaybackContext.viewportVideoAutoplayController
-		else
-			viewportVideoAutoplayController = nil
-		end
-
-		onScrollStart = React.useCallback(function()
-			if viewportVideoAutoplayController then
-				viewportVideoAutoplayController:onScrollStart()
-
-				if
-					FFlagLuaAppSduiSuppressVideoDetectorDuringScroll
-					and viewportVideoAutoplayController.suppressDetectorsDuringScroll
-				then
-					viewportVideoAutoplayController.setDetectorsUnmounted(true)
-				end
-			end
-		end, { viewportVideoAutoplayController })
-		onScrollSettled = React.useCallback(function(p: number)
-			if viewportVideoAutoplayController then
-				if
-					FFlagLuaAppSduiSuppressVideoDetectorDuringScroll
-					and viewportVideoAutoplayController.suppressDetectorsDuringScroll
-				then
-					viewportVideoAutoplayController.setDetectorsUnmounted(false)
-				end
-
-				viewportVideoAutoplayController:onScrollSettled("Y", p)
-			end
-		end, { viewportVideoAutoplayController })
+	if videoPlaybackContext then
+		viewportVideoAutoplayController = videoPlaybackContext.viewportVideoAutoplayController
 	else
 		viewportVideoAutoplayController = nil
 	end
+
+	local onScrollStart = React.useCallback(function()
+		if viewportVideoAutoplayController then
+			viewportVideoAutoplayController:onScrollStart()
+
+			if
+				FFlagLuaAppSduiSuppressVideoDetectorDuringScroll
+				and viewportVideoAutoplayController.suppressDetectorsDuringScroll
+			then
+				viewportVideoAutoplayController.setDetectorsUnmounted(true)
+			end
+		end
+	end, { viewportVideoAutoplayController })
+	local onScrollSettled = React.useCallback(function(p: number)
+		if viewportVideoAutoplayController then
+			if
+				FFlagLuaAppSduiSuppressVideoDetectorDuringScroll
+				and viewportVideoAutoplayController.suppressDetectorsDuringScroll
+			then
+				viewportVideoAutoplayController.setDetectorsUnmounted(false)
+			end
+
+			viewportVideoAutoplayController:onScrollSettled("Y", p)
+		end
+	end, { viewportVideoAutoplayController })
 
 	local maxConfigs, v14 = useProgressiveRowCapWithScroll(
 		feedItems,
@@ -730,46 +719,44 @@ local function SduiVerticalFeed(props)
 		tag[contentTag] = true
 	end
 
-	local content = React.createElement(View, {
+	local element = React.createElement(View, {
 		tag = tag,
 		LayoutOrder = props.layoutOrder,
 		ref = setState
 	}, v20)
 
-	if FFlagLuaAppSduiVideoThumbnail or FFlagLuaAppOneByTwoHoverIdleAutoplay then
-		local createElement = React.createElement
-		local fragment = React.Fragment
-		local viewportVideoAutoplaySync
+	local createElement = React.createElement
+	local fragment = React.Fragment
+	local viewportVideoAutoplaySync
 
-		if viewportVideoAutoplayController then
-			viewportVideoAutoplaySync = React.createElement(ViewportVideoAutoplaySync, {
-				viewportAutoplayController = viewportVideoAutoplayController,
-				scrollingFrameRef = scrollingFrameRef
-			})
-		end
-
-		local scrollDetector
-
-		if viewportVideoAutoplayController then
-			scrollDetector = React.createElement(ScrollDetector, {
-				scrollingFrameRef = scrollingFrameRef,
-				onScrollStart = onScrollStart,
-				onScrollSettled = onScrollSettled
-			})
-		end
-
-		content = createElement(fragment, nil, {
-			Content = content,
-			ViewportVideoAutoplaySync = viewportVideoAutoplaySync,
-			ScrollDetector = scrollDetector
+	if viewportVideoAutoplayController then
+		viewportVideoAutoplaySync = React.createElement(ViewportVideoAutoplaySync, {
+			viewportAutoplayController = viewportVideoAutoplayController,
+			scrollingFrameRef = scrollingFrameRef
 		})
 	end
 
-	if props.scrollingFrameRef ~= nil then
-		return content
+	local scrollDetector
+
+	if viewportVideoAutoplayController then
+		scrollDetector = React.createElement(ScrollDetector, {
+			scrollingFrameRef = scrollingFrameRef,
+			onScrollStart = onScrollStart,
+			onScrollSettled = onScrollSettled
+		})
 	end
 
-	local createElement = React.createElement
+	local element2 = createElement(fragment, nil, {
+		Content = element,
+		ViewportVideoAutoplaySync = viewportVideoAutoplaySync,
+		ScrollDetector = scrollDetector
+	})
+
+	if props.scrollingFrameRef ~= nil then
+		return element2
+	end
+
+	local createElement2 = React.createElement
 	local v21 = {
 		["LayoutOrder"] = nil,
 		["LayoutOrder"] = nil,
@@ -807,12 +794,12 @@ local function SduiVerticalFeed(props)
 	v21.Selectable = false
 	v21.ScrollingEnabled = not v13
 	v21.ClipsDescendants = false
-	local element = createElement("ScrollingFrame", v21, {
+	local element3 = createElement2("ScrollingFrame", v21, {
 		FlexFill = React.createElement("UIFlexItem", { FlexMode = Enum.UIFlexMode.Fill }),
-		Content = content
+		Content = element2
 	})
 
-	local createElement2 = React.createElement
+	local createElement3 = React.createElement
 	local v22 = {
 		tag = "size-full",
 		LayoutOrder = props.layoutOrder,
@@ -844,13 +831,13 @@ local function SduiVerticalFeed(props)
 	local refreshSpinner
 
 	if v4 then
-		local createElement3 = React.createElement
+		local createElement4 = React.createElement
 
 		if not FFlagLuaAppSduiHomeFriendCarousel then
 			onRefresh = props.onRefresh
 		end
 
-		refreshSpinner = createElement3(PullToRefreshSpinner, {
+		refreshSpinner = createElement4(PullToRefreshSpinner, {
 			LayoutOrder = 2,
 			onRefresh = onRefresh,
 			scrollingFrameRef = ref,
@@ -858,10 +845,10 @@ local function SduiVerticalFeed(props)
 		})
 	end
 
-	return createElement2(View, v22, {
+	return createElement3(View, v22, {
 		Sticky = sticky,
 		RefreshSpinner = refreshSpinner,
-		Scroll = element
+		Scroll = element3
 	})
 end
 

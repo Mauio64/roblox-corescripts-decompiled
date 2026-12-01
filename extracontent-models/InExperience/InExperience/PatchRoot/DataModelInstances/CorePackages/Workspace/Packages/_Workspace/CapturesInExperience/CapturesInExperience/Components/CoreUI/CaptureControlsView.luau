@@ -52,6 +52,8 @@ local useTopbarInset = require(parent.Hooks.useTopbarInset)
 local defineFastFlag = game:DefineFastFlag("DebugOverrideCaptureControlsVideoGuacPolicy", false)
 local SharedFlags = require(parent2.SharedFlags)
 local FStringSocialCaptureIXPLayer = SharedFlags.FStringSocialCaptureIXPLayer
+local SharedFlags2 = require(parent2.SharedFlags)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags2.FFlagKeepSideSheetOpenBesideMenu
 local FFlagCapturesControlsUseBuilderIcons = require(parent.Flags.FFlagCapturesControlsUseBuilderIcons)
 local FFlagCapturesControlsGalleryButton = require(parent.Flags.FFlagCapturesControlsGalleryButton)
 
@@ -196,6 +198,7 @@ end)(function(p)
 	local v13 = {
 		Position = UDim2.fromOffset(0, -v8.Height),
 		Size = UDim2.new(1, 0, 1, v8.Height),
+		Visible = not (FFlagKeepSideSheetOpenBesideMenu and p.isHidden and not v10) and nil,
 		tag = "padding-x-large padding-y-medium",
 		ZIndex = Constants.ZIndex.Entrypoint
 	}

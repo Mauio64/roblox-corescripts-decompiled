@@ -11,6 +11,10 @@ local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 local ChatActionsRow = require(BuildExperience.Components.Chat.ChatActionsRow)
 local TextArea = require(BuildExperience.FoundationFork.TextArea)
 
+local FFlagBuildExperienceInExperienceEntryTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceInExperienceEntryTelemetry)
+local getInExperienceEventIds = require(BuildExperience.Telemetry.getInExperienceEventIds)
+local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
+
 local useHardwareInsets = require(script.Parent.useHardwareInsets)
 
 local View = Foundation.View
@@ -31,6 +35,18 @@ local function ChatSheetLauncher(props)
 	local v3 = useOverlay()
 	local bottom = useHardwareInsets(v3).bottom
 	local small = v2.Margin.Small
+	local v4
+
+	if FFlagBuildExperienceInExperienceEntryTelemetry then
+		v4 = React.useCallback(function()
+			sendBuildExperienceEvent("CHAT_OPEN", getInExperienceEventIds(), {
+				context = "chat_sheet_launcher",
+				isInExperience = "true"
+			})
+
+			props.onActivated()
+		end, { props.onActivated })
+	end
 
 	local element = React.createElement(
 		View,
@@ -87,7 +103,7 @@ local function ChatSheetLauncher(props)
 				Size = UDim2.fromScale(1, 1),
 				BackgroundTransparency = 1,
 				ZIndex = 2,
-				onActivated = props.onActivated,
+				onActivated = v4 or props.onActivated,
 				testId = props.testId or "chat-sheet-launcher",
 				selection = { Selectable = false },
 				stateLayer = { affordance = StateLayerAffordance.None }

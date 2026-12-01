@@ -1,5 +1,3 @@
-local UserInputService = game:GetService("UserInputService")
-
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/React")
 local Signals = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/Signals")
 local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SignalsReact")
@@ -9,6 +7,7 @@ require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components
 local snapMath = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/VerticalPager/snapMath")
 local usePagerController = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/VerticalPager/usePagerController")
 local usePagerInputNavigation = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/VerticalPager/usePagerInputNavigation")
+local useTouchScrollEnabled = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Hooks/useTouchScrollEnabled")
 local FFlagMomentsFeedSwipeSensitivityConfig = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsFeedSwipeSensitivityConfig")
 local FIntMomentsFeedSnapSensitivityMilli = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FIntMomentsFeedSnapSensitivityMilli")
 local FIntMomentsFeedAnimationSpeed = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FIntMomentsFeedAnimationSpeed")
@@ -53,43 +52,6 @@ local function PagerItemProviderInner(props)
 end
 
 local memo = React.memo(PagerItemProviderInner)
-
-local function useNativeScrollEnabled()
-	local function isNonTouch(p2): boolean
-		return p2 == Enum.UserInputType.MouseWheel
-			or p2 == Enum.UserInputType.MouseButton1
-			or p2 == Enum.UserInputType.MouseMovement
-			or p2 == Enum.UserInputType.Keyboard
-	end
-
-	local state, setState = React.useState(function(): boolean
-		local lastInputType = UserInputService:GetLastInputType()
-		return lastInputType ~= Enum.UserInputType.MouseWheel
-			and lastInputType ~= Enum.UserInputType.MouseButton1
-			and lastInputType ~= Enum.UserInputType.MouseMovement
-			and lastInputType ~= Enum.UserInputType.Keyboard
-	end)
-
-	React.useEffect(function()
-		local lastInputTypeChangedConnection = UserInputService.LastInputTypeChanged:Connect(function(p2)
-			if p2 == Enum.UserInputType.Touch then
-				setState(true)
-			elseif
-				p2 == Enum.UserInputType.MouseWheel
-				or p2 == Enum.UserInputType.MouseButton1
-				or p2 == Enum.UserInputType.MouseMovement
-				or p2 == Enum.UserInputType.Keyboard
-			then
-				setState(false)
-			end
-		end)
-		return function()
-			lastInputTypeChangedConnection:Disconnect()
-		end
-	end, {})
-
-	return state
-end
 
 local function VerticalPager(props)
 	local store = props.store
@@ -144,7 +106,7 @@ local function VerticalPager(props)
 		setState2(p2.AbsoluteSize.Y)
 	end, {})
 
-	local v10 = useNativeScrollEnabled()
+	local v10 = useTouchScrollEnabled()
 
 	local v11 = usePagerController({
 		scrollingFrame = state,

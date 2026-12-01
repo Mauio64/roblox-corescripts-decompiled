@@ -2,6 +2,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local isVRAppBuild = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/AppCommonLib").IsVRAppBuild
 local appPage = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/RobloxAppEnums").AppPage
+local fFlagAppIaHomeCampaignSubTab = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagAppIaHomeCampaignSubTab
 
 local v5 = "Other"
 pcall(function()
@@ -45,7 +46,12 @@ return function(p2, p3, p4, p5)
 			v7 = "Games"
 		end
 	else
-		v7 = p3 == "recommended" and "GameDetail" or p3 == appPage.SearchPage and "SearchPage" or v6
+		v7 = p3 == "recommended" and "GameDetail"
+			or p3 == appPage.SearchPage and "SearchPage"
+			or fFlagAppIaHomeCampaignSubTab
+			and p3 == appPage.Campaign
+			and (p5 == 1 and "GamesList" or "Campaign")
+			or v6
 	end
 
 	local v8 = v5

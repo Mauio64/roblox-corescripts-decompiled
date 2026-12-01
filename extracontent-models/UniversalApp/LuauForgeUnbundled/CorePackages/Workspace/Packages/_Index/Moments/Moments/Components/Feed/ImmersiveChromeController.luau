@@ -5,6 +5,8 @@ local MomentsCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/
 
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/FeedTypes")
 local useImmersiveChrome = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/useImmersiveChrome")
+local navBarChromeAdapter = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Utils/navBarChromeAdapter")
+local FFlagMomentsHideNavBarOnScroll = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsHideNavBarOnScroll")
 local usePreferredInput = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Hooks/usePreferredInput")
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/VerticalPager")
 
@@ -57,15 +59,53 @@ local function ImmersiveChromeController(data): nil
 		end
 	end, { data.controllerRef })
 
-	useImmersiveChrome({
+	local hideAppNavBarAfterSwipes = data.hideAppNavBarAfterSwipes
+	local v11, v12
+
+	if FFlagMomentsHideNavBarOnScroll then
+		v11 = React.useMemo(function()
+			return function(p2)
+				local current = data.controllerRef.current
+				local getDragTravel = if current ~= nil then current.getDragTravel else nil
+
+				if getDragTravel == nil then
+					return Vector2.zero
+				end
+
+				return getDragTravel(p2)
+			end
+		end, { data.controllerRef })
+
+		v12 = React.useMemo(function()
+			if hideAppNavBarAfterSwipes == nil then
+				return nil
+			end
+
+			return (navBarChromeAdapter())
+		end, { hideAppNavBarAfterSwipes ~= nil })
+	end
+
+	local v14 = {
 		pager = pager,
 		active = data.active,
 		getActiveIsPlaying = v9,
 		getIsScrolling = v10,
 		inputAllowed = v8,
 		reducedMotion = reducedMotion,
-		coveringOverlay = data.coveringOverlay
-	})
+		coveringOverlay = data.coveringOverlay,
+		navBarChrome = v12,
+		getDragTravel = 0,
+		hideAfterAdvances = 0
+	}
+
+	if v12 == nil then
+		v11 = nil
+	end
+
+	v14.getDragTravel = v11
+	local v15 = if v12 ~= nil and hideAppNavBarAfterSwipes ~= nil then not (hideAppNavBarAfterSwipes > 0) and 1e999 or hideAppNavBarAfterSwipes else nil
+	v14.hideAfterAdvances = v15
+	useImmersiveChrome(v14)
 
 	return nil
 end

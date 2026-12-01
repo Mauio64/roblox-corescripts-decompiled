@@ -1,12 +1,9 @@
-local CorePackages = game:GetService("CorePackages")
+local makeActionCreator = require("@luauforge/bundled/dAv").makeActionCreator
+require("@luauforge/bundled/dAo")
 
-local module = require("@luauforge/bundled/dAQ")
-local birthday = require("@game/CorePackages/Workspace/Packages/AuthCommon").Models.Birthday
-local Rodux = require(CorePackages.Packages.Rodux)
-
-return Rodux.createReducer(birthday.new(), {
-	[module.name] = function(p2, p3)
-		assert(birthday.is(p3.birthday), "SignUpBirthday must be a Birthday model")
-		return p3.birthday
-	end
-})
+return makeActionCreator("AddOmniRecommendations", function(p2, isAppend)
+	return {
+		recommendations = { [p2.pageType] = p2 },
+		isAppend = isAppend
+	}
+end)

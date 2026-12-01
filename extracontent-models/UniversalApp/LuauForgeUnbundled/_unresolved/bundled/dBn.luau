@@ -1,13 +1,24 @@
-return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("SetGameSocialLinks", function(value, p2)
-	assert(
-		type(value) == "string",
-		string.format("SetGameSocialLinks action expects universeId to be a string, was %s", (type(value)))
-	)
+local appPage = require("@luauforge/bundled/dBo").AppPage
+local omniFeedConstants = require("@luauforge/bundled/dAo").OmniFeedConstants
 
-	assert(
-		type(p2) == "table",
-		string.format("SetGameSocialLinks action expects socialLinks to be a table, was %s", (type(p2)))
-	)
+local module = require("@luauforge/bundled/dBp")
 
-	return { universeId = value, socialLinks = p2 }
-end)
+local function refreshOmniRecommendations(p2, p3, object, p4)
+	return object:dispatch(module(
+		p2,
+		p3,
+		appPage.Home,
+		nil,
+		nil,
+		omniFeedConstants.OmniRecommendationsRequestIntent.GameExit,
+		p4
+	)):catch(function(p5)
+		warn("We failed to refresh omni recommendations on game exit!", p5)
+	end)
+end
+
+return function(p2, p3, p4)
+	return function(p5)
+		return refreshOmniRecommendations(p2, p3, p5, p4)
+	end
+end

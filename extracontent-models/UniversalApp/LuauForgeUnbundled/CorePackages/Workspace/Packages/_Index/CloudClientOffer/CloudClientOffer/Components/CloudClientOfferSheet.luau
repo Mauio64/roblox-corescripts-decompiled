@@ -1,5 +1,6 @@
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/CloudClientOffer/Foundation")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/CloudClientOffer/React")
+local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspace/CloudClientOffer/Localization").Hooks.useLocalization
 
 local CloudClientOfferSheetText = require("@game/CorePackages/Workspace/Packages/_Index/CloudClientOffer/CloudClientOffer/Components/CloudClientOfferSheetText")
 require("@game/CorePackages/Workspace/Packages/_Index/CloudClientOffer/CloudClientOffer/createCloudClientOffer")
@@ -12,6 +13,18 @@ local view = Foundation.View
 
 local function CloudClientOfferSheet(props)
 	local v5 = CloudClientOfferSheetText[props.offerKind]
+	local features = {
+		title = v5.title,
+		body = v5.body,
+		accept = v5.accept,
+		decline = v5.decline
+	}
+
+	for k, feature in v5.features do
+		features[`feature{k}`] = feature
+	end
+
+	local v6 = useLocalization(features)
 
 	local ref = React.useRef(props.onUnmount)
 	ref.current = props.onUnmount
@@ -28,15 +41,15 @@ local function CloudClientOfferSheet(props)
 	local children = {
 		Body = React.createElement(text, {
 			LayoutOrder = 1,
-			Text = v5.body,
+			Text = v6.body,
 			tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-left content-default"
 		})
 	}
 
-	for k, feature in v5.features do
+	for k in v5.features do
 		children[`Feature{k}`] = React.createElement(text, {
 			LayoutOrder = 1 + k,
-			Text = feature,
+			Text = v6[`feature{k}`],
 			tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-left content-emphasis"
 		})
 	end
@@ -51,7 +64,7 @@ local function CloudClientOfferSheet(props)
 		{
 			Header = React.createElement(sheet.Header, { hasCloseAffordance = true }, {
 				Title = React.createElement(text, {
-					Text = v5.title,
+					Text = v6.title,
 					tag = "auto-xy text-heading-medium text-align-x-left content-emphasis"
 				})
 			}),
@@ -68,7 +81,7 @@ local function CloudClientOfferSheet(props)
 				}, {
 					Accept = React.createElement(button, {
 						LayoutOrder = 1,
-						text = v5.accept,
+						text = v6.accept,
 						variant = buttonVariant.Emphasis,
 						width = UDim.new(1, 0),
 						onActivated = props.onAccept,
@@ -76,7 +89,7 @@ local function CloudClientOfferSheet(props)
 					}),
 					Decline = React.createElement(button, {
 						LayoutOrder = 2,
-						text = v5.decline,
+						text = v6.decline,
 						variant = buttonVariant.Utility,
 						width = UDim.new(1, 0),
 						onActivated = props.onDecline,

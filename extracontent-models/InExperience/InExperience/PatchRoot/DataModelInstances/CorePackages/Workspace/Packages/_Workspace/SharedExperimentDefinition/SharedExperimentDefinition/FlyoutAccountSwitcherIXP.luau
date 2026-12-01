@@ -1,3 +1,8 @@
+local parent = script.Parent.Parent
+
+local SharedFlags = require(parent.SharedFlags)
+local FFlagFlyoutKeepSwitchAccountBottomButton = SharedFlags.FFlagFlyoutKeepSwitchAccountBottomButton
+
 local defineFastFlag = game:DefineFastFlag("EnableFlyoutUsernameAccountSwitcher", false)
 local defineFastFlag2 = game:DefineFastFlag("FlyoutEnableSwitchAccountTooltip", false)
 local defineFastInt = game:DefineFastInt("FlyoutUsernameAccountSwitcherVariant", 0)
@@ -23,6 +28,10 @@ end
 FlyoutAccountSwitcherIXP.isProfileIconButtonEnabled = isProfileIconButtonEnabled
 
 function FlyoutAccountSwitcherIXP.isBottomButtonEnabled(): boolean
+	if defineFastFlag and FFlagFlyoutKeepSwitchAccountBottomButton then
+		return true
+	end
+
 	return (not defineFastFlag or defineFastInt ~= 1) and not isProfileIconButtonEnabled() -- inferred equivalent call
 end
 

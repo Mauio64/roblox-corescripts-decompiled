@@ -8,8 +8,10 @@ local ColorInputs = require(Foundation.Components.ColorPicker.ColorInputs)
 local ColorSlider = require(Foundation.Components.ColorPicker.ColorSlider)
 local ColorSliderType = require(Foundation.Enums.ColorSliderType)
 local SVPicker = require(Foundation.Components.ColorPicker.SVPicker)
+local ColorSlider2 = require(Foundation.Components.ColorSlider)
 local View = require(Foundation.Components.View)
 
+local Flags = require(Foundation.Utility.Flags)
 local colorUtils = require(Foundation.Components.ColorPicker.colorUtils)
 local useTokens = require(Foundation.Providers.Style.useTokens)
 local withCommonProps = require(Foundation.Utility.withCommonProps)
@@ -197,33 +199,60 @@ local function ColorPicker(p)
 	local hueSlider
 
 	if state ~= ColorInputMode.Brick then
-		hueSlider = React.createElement(ColorSlider, {
-			sliderType = ColorSliderType.Hue,
-			value = hue,
-			onValueChanged = function(p2)
-				v15(p2, saturation:getValue(), v9:getValue())
-			end,
-			onDragStarted = v2.onDragStarted,
-			onDragEnded = v2.onDragEnded,
-			LayoutOrder = 3,
-			testId = `{v2.testId}--hue-slider`
-		})
+		if Flags.FoundationColorPickerSliderRebuild then
+			hueSlider = React.createElement(ColorSlider2, {
+				type = ColorSliderType.Hue,
+				value = hue,
+				onValueChanged = function(p2)
+					v15(p2, saturation:getValue(), v9:getValue())
+				end,
+				onDragStarted = v2.onDragStarted,
+				onDragEnded = v2.onDragEnded,
+				LayoutOrder = 3,
+				testId = `{v2.testId}--hue-slider`
+			})
+		else
+			hueSlider = React.createElement(ColorSlider, {
+				sliderType = ColorSliderType.Hue,
+				value = hue,
+				onValueChanged = function(p2)
+					v15(p2, saturation:getValue(), v9:getValue())
+				end,
+				onDragStarted = v2.onDragStarted,
+				onDragEnded = v2.onDragEnded,
+				LayoutOrder = 3,
+				testId = `{v2.testId}--hue-slider`
+			})
+		end
 	end
 
 	v17.HueSlider = hueSlider
 	local alphaSlider
 
 	if v13 then
-		alphaSlider = React.createElement(ColorSlider, {
-			sliderType = ColorSliderType.Alpha,
-			value = alpha,
-			baseColor = mapped,
-			onValueChanged = onValueChanged,
-			onDragStarted = v2.onDragStarted,
-			onDragEnded = v2.onDragEnded,
-			LayoutOrder = 4,
-			testId = `{v2.testId}--alpha-slider`
-		})
+		if Flags.FoundationColorPickerSliderRebuild then
+			alphaSlider = React.createElement(ColorSlider2, {
+				type = ColorSliderType.Alpha,
+				value = alpha,
+				baseColor = mapped,
+				onValueChanged = onValueChanged,
+				onDragStarted = v2.onDragStarted,
+				onDragEnded = v2.onDragEnded,
+				LayoutOrder = 4,
+				testId = `{v2.testId}--alpha-slider`
+			})
+		else
+			alphaSlider = React.createElement(ColorSlider, {
+				sliderType = ColorSliderType.Alpha,
+				value = alpha,
+				baseColor = mapped,
+				onValueChanged = onValueChanged,
+				onDragStarted = v2.onDragStarted,
+				onDragEnded = v2.onDragEnded,
+				LayoutOrder = 4,
+				testId = `{v2.testId}--alpha-slider`
+			})
+		end
 	end
 
 	v17.AlphaSlider = alphaSlider

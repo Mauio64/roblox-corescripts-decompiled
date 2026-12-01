@@ -10,33 +10,15 @@ local RobuxPackageTileContainer = require(InExperienceShop.Components.RobuxPacka
 require(InExperienceShop.Components.ItemRow)
 local computeShopRowTileWidths = require(InExperienceShop.Components.computeShopRowTileWidths)
 local computeRobuxPackageMediaHeightScale = computeShopRowTileWidths.computeRobuxPackageMediaHeightScale
-local FFlagEnableInExperienceShopUnifiedLogging = require(InExperienceShop.Flags.FFlagEnableInExperienceShopUnifiedLogging)
 local FFlagEnableCategoryLoggingInShop = require(InExperienceShop.Flags.FFlagEnableCategoryLoggingInShop)
 local FFlagEnableShopRobuxBuyTelemetry = require(InExperienceShop.Flags.FFlagEnableShopRobuxBuyTelemetry)
 local FFlagShopRobuxTermsDisclosure = require(InExperienceShop.Flags.FFlagShopRobuxTermsDisclosure)
 local Constants = require(InExperienceShop.Analytics.Constants)
 
-local SharedFlags = require(parent.SharedFlags)
-local FFlagPassShopPurchaseSurfaceToBuyModal = SharedFlags.FFlagPassShopPurchaseSurfaceToBuyModal
-
 require(InExperienceShop.Types)
 local findSection = require(InExperienceShop.Utils.findSection)
-local shopPageType
-
-if FFlagPassShopPurchaseSurfaceToBuyModal then
-	shopPageType = Constants.ShopPageType
-else
-	shopPageType = nil
-end
-
-local shopPageType2
-
-if FFlagEnableInExperienceShopUnifiedLogging then
-	shopPageType2 = Constants.ShopPageType
-else
-	shopPageType2 = nil
-end
-
+local ShopPageType = Constants.ShopPageType
+local shopPageType = Constants.ShopPageType
 require(script.Parent.CategoryPageView)
 
 local v = {}
@@ -303,13 +285,13 @@ local function useCategoryPageViewModel(data)
 				onItemActivated = onItemActivated,
 				shopPageType = 0
 			}
-			local shopPageType3
+			local shopPageType2
 
-			if shopPageType then
-				shopPageType3 = shopPageType.Category
+			if ShopPageType then
+				shopPageType2 = ShopPageType.Category
 			end
 
-			v9.shopPageType = shopPageType3
+			v9.shopPageType = shopPageType2
 			return createElement(View, v8, {
 				Tile = createElement2(ShopItemTile, v9)
 			})
@@ -355,13 +337,13 @@ local function useCategoryPageViewModel(data)
 			v9.categoryName = tileLoggingProps.categoryName
 			v9.gridPositionRow = tileLoggingProps.gridPositionRow
 			v9.gridPositionColumn = tileLoggingProps.gridPositionColumn
-			local shopPageType3
+			local shopPageType2
 
-			if shopPageType2 then
-				shopPageType3 = shopPageType2.Category
+			if shopPageType then
+				shopPageType2 = shopPageType.Category
 			end
 
-			v9.shopPageType = shopPageType3
+			v9.shopPageType = shopPageType2
 			return createElement(View, v8, {
 				Tile = createElement2(RobuxPackageTileContainer, v9)
 			})
@@ -399,27 +381,16 @@ local function useCategoryPageViewModel(data)
 		end
 	end, { v4, v5, featuredRobuxPackage })
 
-	local v7 = {
+	return {
 		items = items,
 		itemsPerRow = data.itemsPerRow,
 		sectionId = data.sectionId,
 		onItemActivated = onItemActivated,
-		renderTile = 0,
-		isFeaturedDoubleWidthRobux = 0,
-		showRobuxTermsDisclosure = 0,
-		LayoutOrder = 0
+		renderTile = renderTile,
+		isFeaturedDoubleWidthRobux = isFeaturedDoubleWidthRobux,
+		showRobuxTermsDisclosure = FFlagShopRobuxTermsDisclosure and v4,
+		LayoutOrder = data.LayoutOrder
 	}
-
-	if not FFlagEnableInExperienceShopUnifiedLogging and v6 == nil then
-		renderTile = nil
-	end
-
-	v7.renderTile = renderTile
-
-	v7.isFeaturedDoubleWidthRobux = isFeaturedDoubleWidthRobux
-	v7.showRobuxTermsDisclosure = FFlagShopRobuxTermsDisclosure and v4
-	v7.LayoutOrder = data.LayoutOrder
-	return v7
 end
 
 return useCategoryPageViewModel

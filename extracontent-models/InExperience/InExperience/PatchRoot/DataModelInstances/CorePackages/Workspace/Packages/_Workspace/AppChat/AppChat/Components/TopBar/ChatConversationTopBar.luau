@@ -6,12 +6,10 @@ local FFlagDebugAppChatEnableDomLocators = require(AppChat.Flags.FFlagDebugAppCh
 local DomLocators = require(AppChat.Utils.DomLocators)
 local ChatTopBarBase = require(script.Parent.ChatTopBarBase)
 local createBackFunc = require(script.Parent.createBackFunc)
-local useCallButtonEligibility = require(AppChat.Hooks.useCallButtonEligibility)
 local GetTopBarStore = require(AppChat.Stores.GetTopBarStore)
 local HeaderBarTitleLeftAligned = require(AppChat.Components.ChatConversation.HeaderBarTitleLeftAligned)
 local ChatPlacementContext = require(AppChat.Contexts.ChatPlacementContext)
 local useChatPlacementContext = ChatPlacementContext.useChatPlacementContext
-local ConversationChannels = require(AppChat.Models.ConversationChannels)
 
 local Foundation = require(parent.Foundation)
 local React = require(parent.React)
@@ -27,10 +25,30 @@ local SquadComponentAccessWrapper = require(parent.Squads.SquadComponentAccessWr
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
-local FFlagFriendsCallingServiceLuaMigration = SharedFlags.FFlagFriendsCallingServiceLuaMigration
+local useIsCallButtonEligible
+
+if FFlagFriendsCallingClientGate_DEV then
+	useIsCallButtonEligible = require(AppChat.Hooks.useIsCallButtonEligible)
+else
+	useIsCallButtonEligible = nil
+end
+
+local useIsCallButtonDisabled
+
+if FFlagFriendsCallingClientGate_DEV then
+	useIsCallButtonDisabled = require(parent.FriendsCalling.useIsCallButtonDisabled)
+else
+	useIsCallButtonDisabled = nil
+end
+
 local GetFFlagIsSquadEnabled = SharedFlags.GetFFlagIsSquadEnabled
-local Logger = require(AppChat.Logger)
-local v = Logger:new(script.Name)
+local startConversationCall
+
+if FFlagFriendsCallingClientGate_DEV then
+	startConversationCall = require(AppChat.Utils.startConversationCall)
+else
+	startConversationCall = nil
+end
 
 local useSignalState = SignalsReact.useSignalState
 
@@ -42,30 +60,38 @@ local function ChatConversationTopBar(p)
 	local screenName = p.screenName
 	local navigation = p.navigation
 
-	local v2 = useSignalState((GetTopBarStore(false).getScreenTopBar(screenName)))
+	local v = useSignalState((GetTopBarStore(false).getScreenTopBar(screenName)))
 
-	local headerText = v2.headerText or {}
-	local backButtonEnabled = v2.backButtonEnabled
-	local isRoot = v2.isRoot
-	local conversationId = v2.conversationId
-	local v3
+	local headerText = v.headerText or {}
+	local backButtonEnabled = v.backButtonEnabled
+	local isRoot = v.isRoot
+	local conversationId = v.conversationId
+	local v2
 
-	if FFlagFriendsCallingClientGate_DEV then
-		v3 = useCallButtonEligibility(conversationId)
+	if FFlagFriendsCallingClientGate_DEV and useIsCallButtonEligible then
+		v2 = useIsCallButtonEligible(conversationId)
 	else
-		v3 = nil
+		v2 = false
 	end
 
-	local navigateToChatDetails = v2.navigateToChatDetails
-	local rightPaddingOverride = v2.rightPaddingOverride
-	local v4 = useChatPlacementContext()
+	local isDisabled
+
+	if FFlagFriendsCallingClientGate_DEV then
+		isDisabled = useIsCallButtonDisabled()
+	else
+		isDisabled = false
+	end
+
+	local navigateToChatDetails = v.navigateToChatDetails
+	local rightPaddingOverride = v.rightPaddingOverride
+	local v3 = useChatPlacementContext()
 	local headerText3
 
 	if headerText.shouldLocalize then
 		headerText3 = headerText.raw or nil
 	end
 
-	local v5 = useLocalization({ headerText = headerText3 })
+	local v4 = useLocalization({ headerText = headerText3 })
 
 	local screenProps = navigation.getScreenProps("navigateToRootStack", nil)
 	local makeBackButton = AppHeaderBar.makeBackButton
@@ -83,57 +109,42 @@ local function ChatConversationTopBar(p)
 		renderLeft = nil
 	end
 
-	local onActivated = React.useCallback(function()
-		if not FFlagFriendsCallingClientGate_DEV or v3 ~= ConversationChannels.CallButtonEligibility.Eligible then
-			return
-		end
+	local onActivated
 
-		if conversationId then
-			if FFlagFriendsCallingServiceLuaMigration then
-				local FriendsCallingService = game:GetService("FriendsCallingService")
-				local success, result = pcall(function()
-					FriendsCallingService:StartCall({ conversationId = conversationId })
-				end)
-
-				if not success then
-					v:debug("FriendsCallingService:StartCall failed: {}", result)
-				end
-			else
-				local CallingService = game:GetService("CallingService")
-				task.spawn(function()
-					pcall(function()
-						CallingService:CreateCallAsync({}, conversationId)
-					end)
-				end)
+	if startConversationCall == nil then
+		onActivated = nil
+	else
+		onActivated = React.useCallback(function()
+			if conversationId == nil then
+				return
 			end
-		end
-	end, { conversationId or false, v3 or false })
 
-	local v6 = FFlagFriendsCallingClientGate_DEV
-
-	if v6 then
-		if conversationId == nil then
-			v6 = false
-		else
-			v6 = v3 == ConversationChannels.CallButtonEligibility.Eligible
-		end
+			startConversationCall(conversationId)
+		end, { conversationId })
 	end
 
-	local v7 = not FFlagFriendsCallingClientGate_DEV and GetFFlagIsSquadEnabled() and conversationId ~= nil
+	local v5 = FFlagFriendsCallingClientGate_DEV
+
+	if v5 then
+		v5 = not (conversationId == nil) and v2
+	end
+
+	local v6 = not FFlagFriendsCallingClientGate_DEV and GetFFlagIsSquadEnabled() and conversationId ~= nil
 	local fn
 
-	if v6 then
+	if v5 and onActivated then
 		fn = function()
 			local createElement = React.createElement
 			local view = Foundation.View
 
 			local createElement2 = React.createElement
 			local iconButton = Foundation.IconButton
-			local v8 = {
+			local v7 = {
 				icon = Foundation.Enums.IconName.Phone,
 				isCircular = true,
 				size = Foundation.Enums.InputSize.Medium,
 				onActivated = onActivated,
+				isDisabled = isDisabled,
 				testId = 0
 			}
 			local testId
@@ -142,13 +153,13 @@ local function ChatConversationTopBar(p)
 				testId = DomLocators.chatConversationTopBarButton("call")
 			end
 
-			v8.testId = testId
+			v7.testId = testId
 			return createElement(view, { tag = "row align-x-right align-y-center auto-xy" }, {
-				CallButton = createElement2(iconButton, v8)
+				CallButton = createElement2(iconButton, v7)
 			})
 		end
 	else
-		fn = v7 and function()
+		fn = v6 and function()
 			return React.createElement(Foundation.View, { tag = "row align-x-right auto-xy" }, {
 				GroupUpButton = React.createElement(
 					SquadComponentAccessWrapper,
@@ -166,7 +177,7 @@ local function ChatConversationTopBar(p)
 						shouldAnimate = true,
 						shouldShowSignifier = true,
 						squadButtonSource = SquadButtonSourceEnum.ChatConversationScreen,
-						squadLocation = v4.chatPlacement
+						squadLocation = v3.chatPlacement
 					})
 				)
 			})
@@ -174,7 +185,7 @@ local function ChatConversationTopBar(p)
 	end
 
 	local function fn2()
-		local headerText2 = headerText.shouldLocalize and v5.headerText or headerText.raw or ""
+		local headerText2 = headerText.shouldLocalize and v4.headerText or headerText.raw or ""
 		return React.createElement(HeaderBarTitleLeftAligned, {
 			renderLeft = renderLeft,
 			renderRight = fn,

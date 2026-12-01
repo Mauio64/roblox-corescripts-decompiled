@@ -14,11 +14,17 @@ local SignalsReact = require(parent.SignalsReact)
 local useSignalState = SignalsReact.useSignalState
 local RoactUtils = require(parent.RoactUtils)
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
+local RoactUtils2 = require(parent.RoactUtils)
+local useIsTvRemoteDevice = RoactUtils2.Hooks.useIsTvRemoteDevice
+
+local SharedFlags = require(parent.SharedFlags)
+local FFlagSplitPaneMicroGamepadPointerControls = SharedFlags.FFlagSplitPaneMicroGamepadPointerControls
 local LocalUserIdStore = require(parent.LocalUserIdStore)
 local localUserIdStore = LocalUserIdStore.LocalUserIdStore
 
 local SplitPaneEducationalTourSteps = require(script.Parent.SplitPaneEducationalTourSteps)
 local getSplitPaneEducationalTourPresentation = require(script.Parent.getSplitPaneEducationalTourPresentation)
+local getSplitPaneEducationalTourInputLayout = require(script.Parent.getSplitPaneEducationalTourInputLayout)
 local useTrackedRect = require(script.Parent.useTrackedRect)
 local getSplitPaneEducationalTourTooltipModel = require(script.Parent.getSplitPaneEducationalTourTooltipModel)
 local useSplitPaneEducationalTourLifecycle = require(script.Parent.useSplitPaneEducationalTourLifecycle)
@@ -188,15 +194,24 @@ local function SplitPaneEducationalTourBody(props)
 	end, { v5 })
 	local v6 = ReactFocusNavigation.useFocusGuiObject()
 	local v7 = usePreferredInput()
-	local isDirectionalInput = v7 == Input.Directional
+	local v8 = v7 == Input.Directional
+	local v9
+
+	if FFlagSplitPaneMicroGamepadPointerControls then
+		v9 = useIsTvRemoteDevice()
+	else
+		v9 = false
+	end
+
+	local splitPaneEducationalTourInputLayout = getSplitPaneEducationalTourInputLayout(v8, v9, stepIndex)
 	local ref = React.useRef(nil)
 	local state7, setState7 = React.useState(nil)
 	local state8, setState8 = React.useState(false)
-	local v8 = useFocusOnMount(v4)
+	local v10 = useFocusOnMount(v4)
 	local setPrimaryActionRef = React.useCallback(function(current)
 		ref.current = current
-		v8(current)
-	end, { v8 })
+		v10(current)
+	end, { v10 })
 	local setTooltipContentRef = React.useCallback(function(p)
 		setState7(p)
 		setFocusSurfaceRef(p)
@@ -245,7 +260,7 @@ local function SplitPaneEducationalTourBody(props)
 	local splitPaneEducationalTourPresentation = getSplitPaneEducationalTourPresentation({
 		stepIndex = stepIndex,
 		isSupportPaneCollapsed = isSupportPaneCollapsed,
-		isDirectionalInput = isDirectionalInput,
+		isDirectionalInput = splitPaneEducationalTourInputLayout.isGamepadPlacement,
 		collapsedExpandButtonRect = collapsedExpandButtonRect,
 		supportPaneRect = supportPaneRect,
 		anchors = {
@@ -260,7 +275,7 @@ local function SplitPaneEducationalTourBody(props)
 		collapsedSpotlightPadding = 4
 	})
 
-	local v9 = useSplitPaneEducationalTourLifecycle({
+	local v11 = useSplitPaneEducationalTourLifecycle({
 		isSupportSurfaceEligible = isSupportSurfaceEligible,
 		stepIndex = stepIndex,
 		totalSteps = count,
@@ -277,14 +292,14 @@ local function SplitPaneEducationalTourBody(props)
 			return
 		end
 
-		local v10 = false
+		local v12 = false
 		task.delay(v / 1000, function()
-			if not v10 then
+			if not v12 then
 				setState9(true)
 			end
 		end)
 		return function()
-			v10 = true
+			v12 = true
 		end
 	end, {})
 
@@ -293,9 +308,9 @@ local function SplitPaneEducationalTourBody(props)
 			return
 		end
 
-		local v10 = false
+		local v12 = false
 		task.delay(5, function()
-			if not v10 then
+			if not v12 then
 				if FFlagSplitPaneEducationalTourTelemetry then
 					SplitPaneEducationalTourTelemetry.logAbandoned(
 						SplitPaneEducationalTourTelemetry.EndReason.TooltipHiddenTimeout,
@@ -305,13 +320,13 @@ local function SplitPaneEducationalTourBody(props)
 					)
 				end
 
-				v9.endTour()
+				v11.endTour()
 			end
 		end)
 		return function()
-			v10 = true
+			v12 = true
 		end
-	end, { state8, state9, v9.endTour, tourStore, store })
+	end, { state8, state9, v11.endTour, tourStore, store })
 	React.useEffect(function()
 		if ref.current ~= nil and (v7 == Input.Directional or GuiService.SelectedCoreObject ~= nil) then
 			v6(ref.current)
@@ -326,7 +341,8 @@ local function SplitPaneEducationalTourBody(props)
 			totalSteps = count,
 			step = splitPaneEducationalTourStep,
 			isCollapsedStepOne = splitPaneEducationalTourPresentation.isCollapsedStepOne,
-			isDirectionalInput = isDirectionalInput,
+			isDirectionalInput = splitPaneEducationalTourInputLayout.isGamepadPlacement,
+			isGamepadVideo = splitPaneEducationalTourInputLayout.isGamepadVideo,
 			localized = localized
 		})
 	end
@@ -368,31 +384,31 @@ local function SplitPaneEducationalTourBody(props)
 			)
 		end
 
-		v9.handleNext()
-	end, { v9.handleNext, stepIndex, isSupportPaneCollapsed })
-	local v10
+		v11.handleNext()
+	end, { v11.handleNext, stepIndex, isSupportPaneCollapsed })
+	local v12
 
 	if tooltipModel == nil then
-		v10 = false
+		v12 = false
 	else
-		v10 = tooltipModel.isFinal
+		v12 = tooltipModel.isFinal
 	end
 
 	local onEnd = React.useCallback(function()
 		if FFlagSplitPaneEducationalTourTelemetry then
 			SplitPaneEducationalTourTelemetry.logUserEnded(
-				v10,
+				v12,
 				stepIndex,
 				count,
 				store.getSupportPaneMode(false) == SupportPaneMode.Collapsed
 			)
 		end
 
-		v9.endTour()
-	end, { v9.endTour, v10, stepIndex, store })
+		v11.endTour()
+	end, { v11.endTour, v12, stepIndex, store })
 
 	local createElement = React.createElement
-	local v11 = {
+	local v13 = {
 		isTooltipContentVisible = state8,
 		hasPresentedTooltip = state10,
 		holdsInputBeforeTooltip = holdsInputBeforeTooltip,
@@ -418,17 +434,17 @@ local function SplitPaneEducationalTourBody(props)
 	}
 
 	if not FFlagSplitPaneEducationalTourTelemetry then
-		onNext = v9.handleNext
+		onNext = v11.handleNext
 	end
 
-	v11.onNext = onNext
+	v13.onNext = onNext
 
 	if not FFlagSplitPaneEducationalTourTelemetry then
-		onEnd = v9.endTour
+		onEnd = v11.endTour
 	end
 
-	v11.onEnd = onEnd
-	return createElement(SplitPaneEducationalTourView, v11)
+	v13.onEnd = onEnd
+	return createElement(SplitPaneEducationalTourView, v13)
 end
 
 local v2 = {}

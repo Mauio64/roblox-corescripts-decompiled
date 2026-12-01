@@ -4,7 +4,6 @@ local parent = ProfilePlatform.Parent
 local Foundation = require(parent.Foundation)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
-local FFlagFriendsCallingServiceLuaMigration = SharedFlags.FFlagFriendsCallingServiceLuaMigration
 local Loggers = require(parent.Loggers)
 local v = Loggers.Logger:new(script.Name)
 
@@ -20,6 +19,7 @@ return {
 		return {
 			text = "Call",
 			variant = ButtonVariant.Standard,
+			isDisabled = data.isCallButtonDisabled,
 			onActivated = {
 				[ProfileTypes.User] = function()
 					if data.buttonSurface == Enums.ButtonSurface.ContextualMenu then
@@ -32,27 +32,15 @@ return {
 						})
 					end
 
-					if FFlagFriendsCallingServiceLuaMigration then
-						local friendsCallingService = data.friendsCallingService
-							or game:GetService("FriendsCallingService")
-						local success, result = pcall(function()
-							friendsCallingService:StartCall({
-								participantIds = { (tonumber(data.profileId)) }
-							})
-						end)
+					local friendsCallingService = data.friendsCallingService or game:GetService("FriendsCallingService")
+					local success, result = pcall(function()
+						friendsCallingService:StartCall({
+							participantIds = { (tonumber(data.profileId)) }
+						})
+					end)
 
-						if not success then
-							v:debug("FriendsCallingService:StartCall failed: {}", result)
-						end
-					else
-						task.spawn(function()
-							pcall(function()
-								(data.callingService or game:GetService("CallingService")):CreateCallAsync(
-									{ (tonumber(data.profileId)) },
-									""
-								)
-							end)
-						end)
+					if not success then
+						v:debug("FriendsCallingService:StartCall failed: {}", result)
 					end
 				end
 			}

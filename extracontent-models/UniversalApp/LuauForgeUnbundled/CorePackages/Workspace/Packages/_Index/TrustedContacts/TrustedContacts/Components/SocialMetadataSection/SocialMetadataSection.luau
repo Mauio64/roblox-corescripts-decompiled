@@ -4,9 +4,6 @@ local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspac
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/TrustedContacts/GraphQLServer")
 
-local ApolloProfileInsights = require("@game/CorePackages/Workspace/Packages/_Workspace/TrustedContacts/ApolloProfileInsights")
-local useProfileInsightsByUserIds = ApolloProfileInsights.Hooks.useProfileInsightsByUserIds
-local getProfileInsightsByUserIdFromData = ApolloProfileInsights.Selectors.getProfileInsightsByUserIdFromData
 local isCustomNil = require("@game/CorePackages/Workspace/Packages/_Index/TrustedContacts/TrustedContacts/Utils/isCustomNil")
 
 local Signals = require("@game/CorePackages/Workspace/Packages/_Workspace/TrustedContacts/Signals")
@@ -27,8 +24,6 @@ local ampApiProvider = AmpUpsell.AmpApiProvider
 local accessResponseEnum = AmpUpsell.AmpEnums.AccessResponseEnum
 local fFlagProfilePlatformAddTC = require("@game/CorePackages/Workspace/Packages/_Workspace/TrustedContacts/SharedFlags").FFlagProfilePlatformAddTC
 local fStringParentLinkAmpNameSpace = require("@game/CorePackages/Workspace/Packages/_Workspace/TrustedContacts/SharedFlags").FStringParentLinkAmpNameSpace
-
-local getFFlagEnableProfileInsightsApolloMigration = require("@game/CorePackages/Workspace/Packages/_Workspace/TrustedContacts/SharedFlags").GetFFlagEnableProfileInsightsApolloMigration
 local fFlagTFClassmatesProfileInsight = require("@game/CorePackages/Workspace/Packages/_Workspace/TrustedContacts/SharedFlags").FFlagTFClassmatesProfileInsight
 
 local v5 = UserProfiles.Stores.UserProfileStore.get()
@@ -50,28 +45,11 @@ return function(props)
 	local username = v7.username
 	local combinedName = v7.combinedName
 
-	local v8 = {}
-	local v9
-
-	if getFFlagEnableProfileInsightsApolloMigration() then
-		v8, v9 = useSignalProfileInsightsByUserId({
-			userId = props.userId,
-			rankingStrategy = "tc_info_boost",
-			forceFetch = true
-		})
-	else
-		local v10 = useProfileInsightsByUserIds({
-			userIds = { props.userId },
-			rankingStrategy = "tc_info_boost",
-			fetchPolicy = "network-only"
-		})
-
-		if v10 and v10.data and not v10.loading then
-			v8 = getProfileInsightsByUserIdFromData(v10.data, props.userId)
-		end
-
-		v9 = v10.loading
-	end
+	local v8, v9 = useSignalProfileInsightsByUserId({
+		userId = props.userId,
+		rankingStrategy = "tc_info_boost",
+		forceFetch = true
+	})
 
 	local v10 = if not isCustomNil(v8.userAgeVerifiedBracket) then v8.userAgeVerifiedBracket else nil
 

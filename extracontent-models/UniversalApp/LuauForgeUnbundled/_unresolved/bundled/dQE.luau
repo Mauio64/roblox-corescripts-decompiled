@@ -1,10 +1,128 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
-local module = require("@luauforge/bundled/dzP")
+local module = require("@luauforge/bundled/dQp")
+local module2 = require("@luauforge/bundled/dQq")
+local module3 = require("@luauforge/bundled/dQF")
+local module4 = require("@luauforge/bundled/dQr")
+local navigateBack = require("@luauforge/bundled/dQs").Thunks.NavigateBack
+local fFlagSignalsNavP3Dispatch = require("@luauforge/bundled/dQt").FFlagSignalsNavP3Dispatch
 
-return Rodux.makeActionCreator("SetCollectibleResaleData", function(p2, p3)
-	module.isType(p2, "string", "SetCollectibleResaleData expects collectibleItemId")
-	module.isType(p3, "table", "SetCollectibleResaleData expects resaleData")
+local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@luauforge/bundled/dQu").NavigationCommands else nil
 
-	return { collectibleItemId = p2, resaleData = p3 }
+local module5 = require("@luauforge/bundled/dQw")
+local module6 = require("@luauforge/bundled/dQG")
+local module7 = require("@luauforge/bundled/dQV")
+local module8 = require("@luauforge/bundled/dRj")
+local module9 = require("@luauforge/bundled/dRk")
+local module10 = require("@luauforge/bundled/dQy")
+
+local module11 = require("@luauforge/bundled/dRl")
+local module12 = require("@luauforge/bundled/dRf")
+local fFlagLuaAppDefaultHttpRetry = require("@luauforge/bundled/dQt").FFlagLuaAppDefaultHttpRetry
+
+local config = module4.config
+local v5 = {
+	requestFunction = module4.requestFunctions.RequestInternal,
+	maxRetryCount = 0
+}
+
+local v6 = if fFlagLuaAppDefaultHttpRetry then game:DefineFastInt(
+	"ChallengeDialogModalContainerHttpRetryCount",
+	4
+) else nil
+v5.maxRetryCount = v6
+local v7 = config(v5)
+
+local modules = {
+	[module5.ChallengeDialogApproval] = module7,
+	[module5.ChallengeDialogDenied] = module8,
+	[module5.ChallengeDialogExpired] = module9,
+	[module5.ChallengeDialogAlreadyCompleted] = module6
+}
+
+return module2.connect(function(p2, p3)
+	return {}
+end, function(callback)
+	return {
+		navigateBack = function()
+			if fFlagSignalsNavP3Dispatch then
+				return navigationCommands.back()
+			end
+
+			return callback(navigateBack())
+		end,
+		fetchDialog = function(p2)
+			return callback(module10(p2))
+		end
+	}
+end)(function(props)
+	local state, setState = module.useState(props)
+
+	module.useEffect(function()
+		if
+			state.modalState == module5.ChallengeDialogApproval
+			or state.modalState == module5.ChallengeDialogExpired
+		then
+			module12.sendDialogOpenedEvent(
+				props.dialogItem.type,
+				props.dialogItem.typeInternalId,
+				props.dialogItem.isExpired
+			)
+		end
+	end, { state })
+
+	module.useEffect(function()
+		local thread = task.spawn(function()
+			while
+				state.modalState == module5.ChallengeDialogApproval
+				or state.modalState == module5.ChallengeDialogExpired
+			do
+				props.fetchDialog(v7):andThen(function(p2)
+					local dialog = p2.dialogs[1]
+
+					if dialog == nil then
+						props.navigateBack()
+					elseif state.modalState == module5.ChallengeDialogApproval and dialog.isExpired then
+						setState({
+							modalState = module5.ChallengeDialogExpired,
+							dialogItem = dialog
+						})
+					end
+				end):catch(function(p2) end):await()
+				local v8 = module11()
+				task.wait(v8)
+			end
+		end)
+
+		return function()
+			task.cancel(thread)
+		end
+	end, { state.modalState })
+
+	local function fn()
+		props.fetchDialog(v7):andThen(function(p2)
+			local dialog = p2.dialogs[1]
+
+			if dialog == nil then
+				props.navigateBack()
+
+				return
+			end
+
+			local challengeDialogExpired = dialog.isExpired and module5.ChallengeDialogExpired
+				or module5.ChallengeDialogApproval
+			setState({ modalState = challengeDialogExpired, dialogItem = dialog })
+		end):catch(function(p2)
+			props.navigateBack()
+		end):await()
+	end
+
+	local v8 = modules[state.modalState]
+
+	return v8
+		and module.createElement(
+			v8,
+			module3.Dictionary.join(state, {
+				navigateToModalState = setState,
+				closeModal = fn
+			})
+		)
 end)

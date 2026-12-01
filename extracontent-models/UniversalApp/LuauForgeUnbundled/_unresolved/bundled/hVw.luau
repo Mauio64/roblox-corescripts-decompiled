@@ -1,82 +1,50 @@
-local module = require("@luauforge/bundled/hVu")
+require("@luauforge/bundled/hVx")
+require("@luauforge/bundled/hVj")
 
-require("@luauforge/bundled/hVt")
-
-local module2 = require("@luauforge/bundled/hVx")
-local module3 = require("@luauforge/bundled/hVz")
-local module4 = require("@luauforge/bundled/hVA")
-local module5 = require("@luauforge/bundled/hVB")
-
-local path = module.createPath("AppShellTabs")
-local path2 = module.createPath("AppShellStack")
-
-local function resolveRoutes(callback)
-	if callback == nil then
-		return {}
-	end
-
-	if typeof(callback) == "function" then
-		return (callback())
-	end
-
-	return callback
+return function(p2, data)
+	return {
+		ReportBackground = {
+			backgroundColor = data.Color.Extended.Black.Black_100,
+			gradientRotation = 90,
+			gradientTransparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.5),
+				NumberSequenceKeypoint.new(0.5, 0.5),
+				NumberSequenceKeypoint.new(1, 1)
+			})
+		},
+		ReportHeader = {
+			size = UDim2.new(0.9, 0, 0, 200),
+			verticalPadding = 36,
+			titleFontStyle = data.Typography.HeadingLarge,
+			subtitleFontStyle = data.Typography.HeadingSmall,
+			titleTextColor = data.Color.Content.Emphasis,
+			subtitleTextColor = data.Color.Content.Default,
+			dividerColor = data.Color.Stroke.Emphasis,
+			dividerHeight = 2,
+			dividerVerticalPadding = 36
+		},
+		ReportActionBar = {
+			size = UDim2.new(0.33, 0, 0, 200),
+			buttonListHorizontalPadding = data.Size.Size_200,
+			buttonHeight = data.Size.Size_900,
+			buttonWidth = 450
+		},
+		ReportStep = {
+			size = UDim2.new(0.75, 0, 0.7, 0),
+			headerFontStyle = data.Typography.HeadingSmall,
+			headerTextColor = data.Color.Content.Emphasis,
+			verticalPadding = UDim.new(0, 24)
+		},
+		ReportListSelection = { listEntrySize = UDim2.new(1, 0, 0, 64) },
+		ReportSubmission = {
+			entrySize = UDim2.new(0.6, 0, 0, 100),
+			entryTitleColor = data.Color.Content.Default,
+			entryTextColor = data.Color.Content.Emphasis,
+			entryFontStyle = data.Typography.TitleLarge,
+			entryInnerVerticalPadding = UDim.new(0, 5),
+			dividerColor = data.Color.Stroke.Emphasis,
+			dividerHeight = 2,
+			dividerVerticalPadding = 5
+		}
+	}
 end
-
-return table.freeze({
-	root = function(data)
-		local defineNavigator = module.defineNavigator("switch", {
-			layout = module4,
-			routes = data.tabs
-		})
-
-		local defineRoute = module.defineRoute(path, defineNavigator)
-		local defineNavigator2 = module.defineNavigator("stack", {
-			layout = module2,
-			routes = function()
-				local v5 = { defineRoute }
-				local v6 = data.pages
-
-				if v6 == nil then
-					v6 = {}
-				elseif typeof(v6) == "function" then
-					v6 = v6()
-				end
-
-				for k, v9 in v6 do
-					table.insert(v5, v9)
-				end
-
-				return table.freeze(v5)
-			end,
-			initial = path
-		})
-
-		local defineRoute2 = module.defineRoute(path2, defineNavigator2)
-		return module.defineNavigator("stack", {
-			layout = module5,
-			routes = function()
-				local v5 = { defineRoute2 }
-				local v6 = data.overlays
-
-				if v6 == nil then
-					v6 = {}
-				elseif typeof(v6) == "function" then
-					v6 = v6()
-				end
-
-				for k, v9 in v6 do
-					table.insert(v5, v9)
-				end
-
-				return table.freeze(v5)
-			end,
-			initial = path2
-		})
-	end,
-	stack = function(p2)
-		return module.defineNavigator("stack", { layout = module2, routes = p2 })
-	end,
-	switch = function(p2)
-		return module.defineNavigator("switch", { layout = module3, routes = p2 })
-	end
-})

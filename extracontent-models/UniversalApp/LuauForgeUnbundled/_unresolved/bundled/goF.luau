@@ -1,16 +1,12 @@
-local HttpService = game:GetService("HttpService")
-local url = require("@luauforge/bundled/goa").Url
-require("@luauforge/bundled/goa")
+local LoggingProtocol = require("@game/CorePackages/Workspace/Packages/_Workspace/CoreScriptsErrorBoundary/LoggingProtocol")
 
-require("@luauforge/bundled/gnE")
+game:DefineFastInt("LuaLogoutReasonsThrottleHundrethsPercent", 0)
 
-function LUAUFORGE_MODULE_GLOBALS_goF_getSendCodeUrl()
-	return string.format("%saccount-recovery-service/v1/send-code", url.APIS_URL)
-end
-
-return function(callback, p2)
-	local jsonEncode = HttpService:JSONEncode(p2)
-	return callback(LUAUFORGE_MODULE_GLOBALS_goF_getSendCodeUrl(), "POST", {
-		postBody = jsonEncode
-	})
-end
+return {
+	eventName = "LuaLogoutReasons",
+	backends = { LoggingProtocol.TelemetryBackends.Points },
+	throttlingPercentage = game:GetFastInt("LuaLogoutReasonsThrottleHundrethsPercent"),
+	lastUpdated = { 23, 2, 16 },
+	description = "Report Lua logout reasons to Points with document name \"lualogoutreasons\"",
+	links = "https://roblox.atlassian.net/wiki/spaces/AUTH/pages/1972602346/Logout+telemetry+for+Universal+App"
+}

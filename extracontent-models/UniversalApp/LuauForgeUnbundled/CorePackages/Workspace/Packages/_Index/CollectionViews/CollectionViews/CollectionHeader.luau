@@ -12,10 +12,13 @@ local Responsive = require("@game/CorePackages/Workspace/Packages/_Workspace/Col
 local usePreferredInput = Responsive.usePreferredInput
 local checkAndFormatPossibleLink = require("@game/CorePackages/Workspace/Packages/_Index/CollectionViews/CollectionViews/checkAndFormatPossibleLink")
 require("@game/CorePackages/Workspace/Packages/_Index/CollectionViews/CollectionViews/SeeAllButtonType_Legacy")
+local CollectionHeaderMenu = require("@game/CorePackages/Workspace/Packages/_Index/CollectionViews/CollectionViews/CollectionHeaderMenu")
 
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/CollectionViews/SharedFlags")
 local fFlagLuaAppSortHeaderAnchorTag = SharedFlags.FFlagLuaAppSortHeaderAnchorTag
 local fFlagSduiComponentsUseFoundationTokens = SharedFlags.FFlagSduiComponentsUseFoundationTokens
+
+local fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint = SharedFlags.FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint
 
 local iconsactionstruncationCollapse_small = images["icons/actions/truncationCollapse_small"]
 local iconsactionscycleRight = images["icons/actions/cycleRight"]
@@ -81,7 +84,7 @@ local function CollectionHeader(p2)
 	local v12 = joined.tooltipInfoText ~= nil
 	local v13 = not v11 and 0 or size_500
 	local v14 = not v12 and 0 or size_700 + size_300
-
+	local v15 = not v12 and 0 or v14
 	local v16 = not (joined.subtitle == nil) and joined.subtitle ~= ""
 	local v17, v18 = checkAndFormatPossibleLink(joined.subtitle)
 
@@ -92,8 +95,21 @@ local function CollectionHeader(p2)
 	local size_250 = v10.Size.Size_250
 	local v22 = not v21 and 0 or size_250
 	local v23 = v20 and v19 ~= nil
+	local menuItems, size_1000, v24
+
+	if fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then
+		if joined.menuItems and #joined.menuItems > 0 then
+			menuItems = joined.menuItems
+		end
+
+		size_1000 = v10.Size.Size_1000
+		v24 = if menuItems then size_1000 + size_300 else 0
+	else
+		v24 = nil
+	end
+
 	local createElement = React.createElement
-	local v25 = {
+	local v26 = {
 		["Position"] = nil,
 		["Position"] = nil,
 		Position = joined.Position,
@@ -105,25 +121,29 @@ local function CollectionHeader(p2)
 		ZIndex = joined.ZIndex
 	}
 	local tag = React.Tag
-	local v26 = if fFlagLuaAppSortHeaderAnchorTag then joined.headerTag else nil
-	v25[tag] = v26
-	v25[React.Change.AbsoluteSize] = v8
+	local v27 = if fFlagLuaAppSortHeaderAnchorTag then joined.headerTag else nil
+	v26[tag] = v27
+	v26[React.Change.AbsoluteSize] = v8
 
 	local createElement2 = React.createElement
-	local v29 = {}
-	v29.Text = v11 and "" or nil
-	v29.Size = UDim2.new(1, -(not v12 and 0 or v14), 0, 0)
-	v29.AutomaticSize = Enum.AutomaticSize.Y
-	v29.BackgroundTransparency = 1
-	v29.AnchorPoint = joined.AnchorPoint
-	v29.BorderSizePixel = 0
-	v29.AutoButtonColor = if v11 then false else nil
+	local v30 = {}
+	v30.Text = v11 and "" or nil
+	local newUDim2 = UDim2.new
+
+	local v32 = if fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then -v15 - v24 else -v15
+	v30.Size = newUDim2(1, v32, 0, 0)
+
+	v30.AutomaticSize = Enum.AutomaticSize.Y
+	v30.BackgroundTransparency = 1
+	v30.AnchorPoint = joined.AnchorPoint
+	v30.BorderSizePixel = 0
+	v30.AutoButtonColor = if v11 then false else nil
 	local activated = React.Event.Activated
-	local v31 = if v11 then joined.onActivate else nil
-	v29[activated] = v31
-	v29.Active = v11
-	v29.Selectable = v11
-	local v32 = {
+	local v34 = if v11 then joined.onActivate else nil
+	v30[activated] = v34
+	v30.Active = v11
+	v30.Selectable = v11
+	local v35 = {
 		UIListLayout = React.createElement("UIListLayout", {
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			FillDirection = Enum.FillDirection.Vertical,
@@ -136,7 +156,7 @@ local function CollectionHeader(p2)
 	}
 
 	local createElement3 = React.createElement
-	local v34 = {
+	local v37 = {
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Size = UDim2.new(1, 0, 0, 0),
 		LayoutOrder = 1,
@@ -144,7 +164,7 @@ local function CollectionHeader(p2)
 		BorderSizePixel = 0
 	}
 
-	local v35 = {
+	local v38 = {
 		UIListLayout = React.createElement("UIListLayout", {
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			FillDirection = Enum.FillDirection.Horizontal,
@@ -155,10 +175,10 @@ local function CollectionHeader(p2)
 		Title = 0,
 		SeeAllButton = 0
 	}
-	local v36
+	local v39
 
 	if typeof(joined.title) == "string" then
-		v36 = React.createElement("TextLabel", {
+		v39 = React.createElement("TextLabel", {
 			BackgroundTransparency = 1,
 			Text = joined.title,
 			AutomaticSize = Enum.AutomaticSize.XY,
@@ -174,10 +194,16 @@ local function CollectionHeader(p2)
 		}, {
 			UISizeConstraint = React.createElement("UISizeConstraint", {
 				MaxSize = v6:map(function(p3)
-					local v37 = p3 - v13 - v14
+					local v40
 
-					if v37 > 0 then
-						return Vector2.new(v37, 1e999)
+					if fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then
+						v40 = p3 - v13 - v14 - v24
+					else
+						v40 = p3 - v13 - v14
+					end
+
+					if v40 > 0 then
+						return Vector2.new(v40, 1e999)
 					end
 
 					return nil
@@ -185,41 +211,41 @@ local function CollectionHeader(p2)
 			})
 		})
 	elseif typeof(joined.title) == "function" then
-		v36 = joined.title()
+		v39 = joined.title()
 	end
 
-	v35.Title = v36
+	v38.Title = v39
 
-	v35.SeeAllButton = v11
+	v38.SeeAllButton = v11
 		and React.createElement(HeaderButton, {
 			LayoutOrder = 2,
 			Size = UDim2.fromOffset(size_500, size_500),
 			image = iconsactionscycleRight
 		})
 		or nil
-	v32.TitleContainer = createElement3("Frame", v34, v35)
-	local v37
+	v35.TitleContainer = createElement3("Frame", v37, v38)
+	local v40
 
 	if v16 then
 		local createElement4 = React.createElement
-		local v39 = {}
-		v39.LayoutOrder = 2
-		v39.Text = v23 and "" or nil
-		v39.Size = UDim2.new(1, 0, 0, 0)
-		v39.AutomaticSize = Enum.AutomaticSize.Y
-		v39.BackgroundTransparency = 1
-		v39.BorderSizePixel = 0
-		v39.AutoButtonColor = if v23 then false else nil
+		local v42 = {}
+		v42.LayoutOrder = 2
+		v42.Text = v23 and "" or nil
+		v42.Size = UDim2.new(1, 0, 0, 0)
+		v42.AutomaticSize = Enum.AutomaticSize.Y
+		v42.BackgroundTransparency = 1
+		v42.BorderSizePixel = 0
+		v42.AutoButtonColor = if v23 then false else nil
 		local activated2 = React.Event.Activated
 
 		if not v23 then
 			v19 = nil
 		end
 
-		v39[activated2] = v19
-		v39.Active = v23
-		v39.Selectable = v23
-		v37 = createElement4(v23 and "TextButton" or "Frame", v39, {
+		v42[activated2] = v19
+		v42.Active = v23
+		v42.Selectable = v23
+		v40 = createElement4(v23 and "TextButton" or "Frame", v42, {
 			UIListLayout = React.createElement("UIListLayout", {
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				FillDirection = Enum.FillDirection.Horizontal,
@@ -244,10 +270,16 @@ local function CollectionHeader(p2)
 			}, {
 				UISizeConstraint = React.createElement("UISizeConstraint", {
 					MaxSize = v6:map(function(p3)
-						local v41 = p3 - v22
+						local v44
 
-						if v41 > 0 then
-							return Vector2.new(v41, 1e999)
+						if fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then
+							v44 = p3 - v22 - v24
+						else
+							v44 = p3 - v22
+						end
+
+						if v44 > 0 then
+							return Vector2.new(v44, 1e999)
 						end
 
 						return nil
@@ -275,16 +307,17 @@ local function CollectionHeader(p2)
 		}) or nil
 	end
 
-	v32.SubtitleFrame = v37
-	local v27 = {
-		LeftContentFrame = createElement2(v11 and "TextButton" or "Frame", v29, v32),
-		IconWithTooltip = 0
+	v35.SubtitleFrame = v40
+	local v28 = {
+		LeftContentFrame = createElement2(v11 and "TextButton" or "Frame", v30, v35),
+		IconWithTooltip = 0,
+		HeaderMenu = 0
 	}
-	local v38
+	local v41
 
 	if v12 then
 		local createElement4 = React.createElement
-		local v40 = {
+		local v43 = {
 			tooltipOrientation = tooltipOrientation.Bottom,
 			hoverText = joined.tooltipInfoText,
 			triggerPointName = "IconWithTooltip",
@@ -295,15 +328,52 @@ local function CollectionHeader(p2)
 			position = 0,
 			anchorPoint = 0
 		}
-		local v41 = if v16 then UDim2.new(1, 0, 0, 0) else UDim2.new(1, 0, 0.5, 0)
-		v40.position = v41
-		local v42 = if v16 then Vector2.new(1, 0) else Vector2.new(1, 0.5)
-		v40.anchorPoint = v42
-		v38 = createElement4(iconWithTooltip, v40) or nil
+
+		local v44 = if v16 then UDim2.new(
+			1,
+			not fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint and 0 or -v24,
+			0,
+			0
+		) else UDim2.new(
+			1,
+			not fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint and 0 or -v24,
+			0.5,
+			0
+		)
+		v43.position = v44
+
+		local v45 = if v16 then Vector2.new(1, 0) else Vector2.new(1, 0.5)
+		v43.anchorPoint = v45
+		v41 = createElement4(iconWithTooltip, v43) or nil
 	end
 
-	v27.IconWithTooltip = v38
-	return createElement("Frame", v25, v27)
+	v28.IconWithTooltip = v41
+	local v42
+
+	if fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint and menuItems then
+		local createElement4 = React.createElement
+		local v44 = {
+			Size = UDim2.fromOffset(size_1000, 0),
+			BackgroundTransparency = 1,
+			Position = 0,
+			AnchorPoint = 0
+		}
+
+		local v45 = if v16 then UDim2.fromScale(1, 0) else UDim2.fromScale(1, 0.5)
+		v44.Position = v45
+		local v46 = if v16 then Vector2.new(1, 0) else Vector2.new(1, 0.5)
+		v44.AnchorPoint = v46
+
+		local createElement5 = React.createElement
+
+		local v50 = if v16 then Vector2.zero else Vector2.new(0, 0.5)
+		v42 = createElement4("Frame", v44, {
+			Menu = createElement5(CollectionHeaderMenu, { menuItems = menuItems, anchorPoint = v50 })
+		})
+	end
+
+	v28.HeaderMenu = v42
+	return createElement("Frame", v26, v28)
 end
 
 return React.memo(CollectionHeader)

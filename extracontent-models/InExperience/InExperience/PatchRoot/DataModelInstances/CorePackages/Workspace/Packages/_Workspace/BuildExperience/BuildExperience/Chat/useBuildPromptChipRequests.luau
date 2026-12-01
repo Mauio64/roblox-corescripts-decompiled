@@ -10,9 +10,10 @@ local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExpe
 
 local FIntBuildPromptChipEditDebounceMs = require(BuildExperience.Flags.FIntBuildPromptChipEditDebounceMs)
 
-local FFlagBuildExperienceFTUXChipExhaustedTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceFTUXChipExhaustedTelemetry)
-
 local FFlagBuildExperienceEventContextTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceEventContextTelemetry)
+
+local FFlagBuildExperienceFTUXChipExhaustedTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceFTUXChipExhaustedTelemetry)
+local FFlagBuildFTUXChipInfiniteScroll = require(BuildExperience.Flags.FFlagBuildFTUXChipInfiniteScroll)
 
 local PROMPT_CHIPS_STATUS = promptChipsStatus.PROMPT_CHIPS_STATUS
 local v = FIntBuildPromptChipEditDebounceMs / 1000
@@ -32,6 +33,22 @@ local function getChipClickParameters(data, value: string, p)
 	return chipClickParameters
 end
 
+local function createChipLoadCallback(telemetryGranularity, flag: boolean) -- 2 equivalent calls inferred from this helper
+	local lastTime = os.clock()
+	return function(p)
+		local v2 = math.max(0, (math.round((os.clock() - lastTime) * 1000)))
+		local v3 = { elapsedMs = tostring(v2), succeeded = tostring(p), isContinuation = 0 }
+		local isContinuation
+
+		if FFlagBuildFTUXChipInfiniteScroll then
+			isContinuation = tostring(flag)
+		end
+
+		v3.isContinuation = isContinuation
+		sendBuildExperienceEvent("CHIP_LOAD", telemetryGranularity, v3)
+	end
+end
+
 local function useBuildPromptChipRequests(data, data2)
 	local isActive = data2.isActive
 	local ref = React.useRef(nil)
@@ -42,17 +59,34 @@ local function useBuildPromptChipRequests(data, data2)
 	local telemetryGranularity = data2.telemetryGranularity
 
 	local v2 = React.useCallback(function(p, callback)
-		local lastTime = os.clock()
-		data.requestChips(p, callback, function(p2)
-			local v2 = math.max(0, (math.round((os.clock() - lastTime) * 1000)))
-			sendBuildExperienceEvent("CHIP_LOAD", telemetryGranularity, {
-				elapsedMs = tostring(v2),
-				succeeded = tostring(p2)
-			})
-		end)
+		if FFlagBuildFTUXChipInfiniteScroll then
+			data.requestChips(p, callback, createChipLoadCallback(telemetryGranularity, false)) -- inferred equivalent call
+		else
+			local lastTime = os.clock()
+			data.requestChips(p, callback, function(p2)
+				local v2 = math.max(0, (math.round((os.clock() - lastTime) * 1000)))
+				sendBuildExperienceEvent("CHIP_LOAD", telemetryGranularity, {
+					elapsedMs = tostring(v2),
+					succeeded = tostring(p2)
+				})
+			end)
+		end
 	end, { data, telemetryGranularity })
+	local v3
 
-	local v3 = React.useCallback(function()
+	if FFlagBuildFTUXChipInfiniteScroll then
+		v3 = React.useCallback(function(callback)
+			local chipLoadCallback = createChipLoadCallback(telemetryGranularity, true) -- inferred equivalent call
+			data.requestNextPage(function(p)
+				chipLoadCallback(p)
+				callback(p)
+			end)
+		end, { data, telemetryGranularity })
+	else
+		v3 = nil
+	end
+
+	local v4 = React.useCallback(function()
 		local current = ref.current
 
 		if current ~= nil then
@@ -67,7 +101,7 @@ local function useBuildPromptChipRequests(data, data2)
 			return
 		end
 
-		v3()
+		v4()
 		ref2.current = nil
 		ref3.current = nil
 		ref4.current = nil
@@ -76,7 +110,7 @@ local function useBuildPromptChipRequests(data, data2)
 			ref5.current = false
 			data.reset()
 		end
-	end, { data, isActive, v3 })
+	end, { data, isActive, v4 })
 
 	React.useEffect(function()
 		if not isActive then
@@ -84,7 +118,7 @@ local function useBuildPromptChipRequests(data, data2)
 		end
 
 		if ref4.current ~= nil and ref4.current ~= data2.sessionKey then
-			v3()
+			v4()
 			ref2.current = nil
 			ref3.current = nil
 			data.reset()
@@ -96,33 +130,33 @@ local function useBuildPromptChipRequests(data, data2)
 			return
 		end
 
-		v3()
+		v4()
 		ref3.current = data2.sessionKey
 		ref2.current = ""
 		v2({ prompt = "" })
-	end, { data, isActive, data2.sessionKey, data2.shouldRequestInitialChips, v3, v2 })
+	end, { data, isActive, data2.sessionKey, data2.shouldRequestInitialChips, v4, v2 })
 
 	React.useEffect(function()
 		return function()
-			v3()
+			v4()
 			ref2.current = nil
 			ref3.current = nil
 			ref4.current = nil
 			ref5.current = false
 			data.reset()
 		end
-	end, { data, v3 })
+	end, { data, v4 })
 
 	local requestChipsForEdit = React.useCallback(function(value: string)
 		if not isActive then
 			return
 		end
 
-		v3()
+		v4()
 
-		local v4 = string.match(value, "^%s*(.-)%s*$") or ""
+		local v5 = string.match(value, "^%s*(.-)%s*$") or ""
 
-		if v4 == ref2.current then
+		if v5 == ref2.current then
 			local status = data.getStatus()
 
 			if status ~= PROMPT_CHIPS_STATUS.Idle and status ~= PROMPT_CHIPS_STATUS.Failed then
@@ -132,12 +166,12 @@ local function useBuildPromptChipRequests(data, data2)
 
 		ref.current = task.delay(v, function()
 			ref.current = nil
-			ref2.current = v4
+			ref2.current = v5
 
 			sendBuildExperienceEvent("CHIP_PROMPT_EDIT", telemetryGranularity)
-			v2({ prompt = v4 })
+			v2({ prompt = v5 })
 		end)
-	end, { data, isActive, v3, v2, telemetryGranularity })
+	end, { data, isActive, v4, v2, telemetryGranularity })
 
 	local useCallback = React.useCallback
 	local function fn(prompt: string, selectedChip, callback)
@@ -145,34 +179,40 @@ local function useBuildPromptChipRequests(data, data2)
 			return
 		end
 
-		v3()
+		v4()
 		ref2.current = nil
-		local v4
+		local v5
 
 		if FFlagBuildExperienceEventContextTelemetry then
-			v4 = getChipClickParameters(data, prompt, selectedChip)
+			v5 = getChipClickParameters(data, prompt, selectedChip)
 		end
 
-		sendBuildExperienceEvent("CHIP_CLICK", telemetryGranularity, v4)
+		sendBuildExperienceEvent("CHIP_CLICK", telemetryGranularity, v5)
 
 		v2({ prompt = prompt, selectedChip = selectedChip }, callback)
 	end
 
-	local v4
+	local v5
 
 	if FFlagBuildExperienceEventContextTelemetry then
-		v4 = data
+		v5 = data
 	end
 
-	local requestChipsForSelection = useCallback(fn, { isActive, v3, v2, telemetryGranularity, v4 })
+	local requestChipsForSelection = useCallback(fn, { isActive, v4, v2, telemetryGranularity, v5 })
 	local onChipExhausted
 
-	if FFlagBuildExperienceFTUXChipExhaustedTelemetry then
-		onChipExhausted = React.useCallback(function()
+	if FFlagBuildExperienceFTUXChipExhaustedTelemetry or FFlagBuildFTUXChipInfiniteScroll then
+		onChipExhausted = React.useCallback(function(callback)
 			if isActive then
-				sendBuildExperienceEvent("CHIP_EXHAUSTED", telemetryGranularity)
+				if FFlagBuildExperienceFTUXChipExhaustedTelemetry then
+					sendBuildExperienceEvent("CHIP_EXHAUSTED", telemetryGranularity)
+				end
+
+				if FFlagBuildFTUXChipInfiniteScroll and v3 ~= nil then
+					v3(callback)
+				end
 			end
-		end, { isActive, telemetryGranularity })
+		end, { isActive, telemetryGranularity, v3 })
 	end
 
 	return {

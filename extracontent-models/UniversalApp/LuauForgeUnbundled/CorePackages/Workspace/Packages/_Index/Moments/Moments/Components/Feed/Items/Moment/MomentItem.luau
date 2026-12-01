@@ -33,6 +33,7 @@ local ReactionEffectsContext = require("@game/CorePackages/Workspace/Packages/_I
 local MomentGestureLayer = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/Reactions/MomentGestureLayer")
 local module22 = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/Reactions/ReactionExplosionLayer")
 local FFlagMomentsFeedAboveNavBar = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsFeedAboveNavBar")
+local FFlagMomentsHideNavBarOnScroll = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsHideNavBarOnScroll")
 local GetFFlagMomentsRenderPostAssets = require("@game/CorePackages/Workspace/Packages/_Index/Moments/MomentsCommon/GetFFlagMomentsRenderPostAssets")
 local fFlagMomentsAvatarLookTryOn = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsAvatarLookTryOn
 local fFlagMomentsRenderAvatarPostsInFeed = SharedFlags.FFlagMomentsRenderAvatarPostsInFeed
@@ -59,30 +60,39 @@ end
 local function OverlayInfoFrame(props)
 	local v8 = useTokens()
 	local v9 = MomentOverlayInsetContext.useMomentOverlayInset()
+
+	local v10 = if FFlagMomentsHideNavBarOnScroll then MomentOverlayInsetContext.useMomentOverlayInsetRatio() else nil
+
 	local horizontalPadding = props.horizontalPadding
 	local verticalPadding = props.verticalPadding
 	local safeAreaInsets = props.safeAreaInsets
-	local v10 = safeAreaInsets == nil and 0 or safeAreaInsets.left
-	local v11 = safeAreaInsets == nil and 0 or safeAreaInsets.right
-	local v12 = safeAreaInsets == nil and 0 or safeAreaInsets.bottom
-	local v13 = FFlagMomentsFeedAboveNavBar and 0 or v9
-	local v14 = math.max(verticalPadding, v12) + v13
+	local v11 = safeAreaInsets == nil and 0 or safeAreaInsets.left
+	local v12 = safeAreaInsets == nil and 0 or safeAreaInsets.right
+	local v13 = safeAreaInsets == nil and 0 or safeAreaInsets.bottom
+	local v14 = FFlagMomentsFeedAboveNavBar and 0 or v9
+	local v15 = math.max(verticalPadding, v13) + v14
 
 	if v9 > 0 then
-		v14 = v8.Padding.Medium + v13
+		v15 = v8.Padding.Medium + v14
 	end
 
-	local v15 = {
+	local v16 = UDim.new(0, v15)
+
+	if v10 ~= nil and v9 > 0 then
+		v16 = MomentOverlayInsetContext.mapSlidingInsetPadding(v10, v9, v8.Padding.Medium)
+	end
+
+	local v17 = {
 		top = UDim.new(0, verticalPadding),
-		left = UDim.new(0, (math.max(horizontalPadding, v10))),
-		right = UDim.new(0, (math.max(horizontalPadding, v11))),
-		bottom = UDim.new(0, v14)
+		left = UDim.new(0, (math.max(horizontalPadding, v11))),
+		right = UDim.new(0, (math.max(horizontalPadding, v12))),
+		bottom = v16
 	}
 
 	return React.createElement(view, {
 		tag = "col align-x-center align-y-bottom gap-large position-bottom-center anchor-bottom-center size-full-0 auto-y",
 		testId = "--moments-info-frame-overlay",
-		padding = v15,
+		padding = v17,
 		sizeConstraint = { MaxSize = props.maxSize },
 		onAbsoluteSizeChanged = props.onAbsoluteSizeChanged,
 		ZIndex = 2

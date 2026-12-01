@@ -1,6 +1,8 @@
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoPlayer/React")
 local ArgCheck = require("@game/CorePackages/Workspace/Packages/_Index/VideoPlayer/ArgCheck")
 
+local FFlagLuaAppInterstitialAdVideoUsage = require("@game/CorePackages/Workspace/Packages/_Index/VideoPlayer/VideoPlayer/Flags/FFlagLuaAppInterstitialAdVideoUsage")
+
 local function VideoPlayerWrapper(props)
 	local v5 = React.useMemo(function()
 		return Content.fromUri(props.video)
@@ -47,15 +49,18 @@ local function VideoPlayerWrapper(props)
 		end
 	end, { props.videoPlayerRef, props.videoDisplayRef })
 
-	return React.createElement("VideoPlayer", {
-		Name = "VideoPlayer",
-		VideoContent = v5,
-		Volume = props.muted and 0 or 1,
-		Looping = props.looped or false,
-		[React.Event.DidLoop] = v6,
-		[React.Event.DidEnd] = v7,
-		ref = props.videoPlayerRef
-	})
+	local createElement = React.createElement
+	local v9 = {}
+	v9.Name = "VideoPlayer"
+	v9.VideoContent = v5
+	v9.Volume = props.muted and 0 or 1
+	v9.Looping = props.looped or false
+	local v10 = if FFlagLuaAppInterstitialAdVideoUsage then props.internalVideoUsage else nil
+	v9.InternalVideoUsage = v10
+	v9[React.Event.DidLoop] = v6
+	v9[React.Event.DidEnd] = v7
+	v9.ref = props.videoPlayerRef
+	return createElement("VideoPlayer", v9)
 end
 
 return VideoPlayerWrapper

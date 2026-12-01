@@ -15,7 +15,7 @@ local fFlagSignalsNavP3Dispatch = require("@game/CorePackages/Workspace/Packages
 
 local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/RobloxAppNavigation").NavigationCommands else nil
 
-local module4 = require("@luauforge/bundled/fkm")
+local module4 = require("@luauforge/bundled/fue")
 local networkStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Networking/myRoduxNetworking").Enum.NetworkStatus
 
 local useProfileActions = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useProfileActions")

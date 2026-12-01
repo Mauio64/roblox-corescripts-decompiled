@@ -9,6 +9,8 @@ require(CloudClientOffer.CloudClientExperiment)
 require(CloudClientOffer.Stores.GetCloudClientSessionStore.createCloudClientSessionStore)
 local FFlagLuaAppCloudClientOfferDryRun = require(CloudClientOffer.Flags.FFlagLuaAppCloudClientOfferDryRun)
 
+local FFlagLuaAppCloudClientOfferSurvivesUnmount = require(CloudClientOffer.Flags.FFlagLuaAppCloudClientOfferSurvivesUnmount)
+
 local FFlagLuaAppCloudClientOfferDecisionTelemetry = require(CloudClientOffer.Flags.FFlagLuaAppCloudClientOfferDecisionTelemetry)
 
 local function getRefusalKey(kind: string, p: string) -- 1 equivalent call inferred from this helper
@@ -26,10 +28,11 @@ local function createCloudClientOffer(data)
 	local v3 = nil
 	local v4 = nil
 	local count = 0
-	local v5 = false
+	local v5 = nil
+	local v6 = false
 
 	local function decide(p) -- 7 equivalent calls inferred from this helper
-		local v6 = v3
+		local v7 = v3
 		v3 = nil
 		v4 = nil
 
@@ -38,22 +41,22 @@ local function createCloudClientOffer(data)
 			v(nil)
 		end
 
-		if v6 ~= nil then
-			v6(p)
+		if v7 ~= nil then
+			v7(p)
 		end
 	end
 
 	local function releaseHeldOffer() -- 3 equivalent calls inferred from this helper
-		local v6 = v2
+		local v7 = v2
 
-		if v6 ~= nil then
-			service.releaseReservation(v6.reservationToken)
+		if v7 ~= nil then
+			service.releaseReservation(v7.reservationToken)
 		end
 	end
 
 	local function tryCandidate(p: string, p2: number, count2: number)
 		local function isStale() -- 3 equivalent calls inferred from this helper
-			return v5 or count2 ~= count
+			return v6 or count2 ~= count
 		end
 
 		local candidate = candidates[p2]
@@ -62,12 +65,12 @@ local function createCloudClientOffer(data)
 			decide({ kind = "Local" }) -- inferred equivalent call
 		else
 			local function tryNextCandidate() -- 3 equivalent calls inferred from this helper
-				if not v5 and count2 == count then
+				if not v6 and count2 == count then
 					tryCandidate(p, p2 + 1, count2)
 				end
 			end
 			local refusalKey = getRefusalKey(candidate.kind, p) -- inferred equivalent call
-			local v6 = { kind = candidate.kind }
+			local v7 = { kind = candidate.kind }
 
 			if session.isPlaceRefused(refusalKey) then
 				tryNextCandidate() -- inferred equivalent call
@@ -78,14 +81,14 @@ local function createCloudClientOffer(data)
 						return
 					end
 
-					local v7 = { kind = candidate.kind, reservationToken = reservationToken }
+					local v8 = { kind = candidate.kind, reservationToken = reservationToken }
 
-					v2 = v7
-					v(v7)
-					local v8 = v4
+					v2 = v8
+					v(v8)
+					local v9 = v4
 
-					if v8 ~= nil then
-						v8(v7)
+					if v9 ~= nil then
+						v9(v8)
 					end
 				end
 
@@ -105,7 +108,7 @@ local function createCloudClientOffer(data)
 					end
 				end
 
-				service.checkEligibility(v6):andThen(function(flag: boolean)
+				service.checkEligibility(v7):andThen(function(flag: boolean)
 					if isStale() then -- inferred equivalent call
 						return
 					end
@@ -114,7 +117,7 @@ local function createCloudClientOffer(data)
 						experiment.logExposure()
 
 						if experiment.isTreatment() then
-							service.makeReservation(p, v6):andThen(onReserved, onReservationFailed)
+							service.makeReservation(p, v7):andThen(onReserved, onReservationFailed)
 							return
 						end
 
@@ -128,7 +131,13 @@ local function createCloudClientOffer(data)
 	end
 
 	local function request(p: string, callback, callback2)
-		if v5 or v3 ~= nil then
+		if FFlagLuaAppCloudClientOfferSurvivesUnmount then
+			if v6 or v2 ~= nil or v3 ~= nil and v5 == p then
+				return nil
+			end
+
+			v5 = p
+		elseif v6 or v3 ~= nil then
 			return nil
 		end
 
@@ -140,7 +149,17 @@ local function createCloudClientOffer(data)
 	end
 
 	local function cancel(p: number)
-		if v5 or p ~= count or v2 ~= nil or v3 == nil then
+		if v6 or p ~= count or v2 ~= nil or v3 == nil then
+			return
+		end
+
+		count += 1
+		v3 = nil
+		v4 = nil
+	end
+
+	local function cancelPending()
+		if v6 or v2 ~= nil or v3 == nil then
 			return
 		end
 
@@ -152,7 +171,7 @@ local function createCloudClientOffer(data)
 	local function accept()
 		local offer = v2
 
-		if v5 or offer == nil then
+		if v6 or offer == nil then
 			return
 		end
 
@@ -164,7 +183,7 @@ local function createCloudClientOffer(data)
 	end
 
 	local function decline()
-		if v5 or v2 == nil then
+		if v6 or v2 == nil then
 			return
 		end
 
@@ -177,7 +196,7 @@ local function createCloudClientOffer(data)
 	end
 
 	local function dismiss()
-		if v5 or v2 == nil then
+		if v6 or v2 == nil then
 			return
 		end
 
@@ -190,7 +209,7 @@ local function createCloudClientOffer(data)
 	end
 
 	local connection = service.onReservationExpired(function(p: string)
-		if v5 or v2 == nil or v2.reservationToken ~= p then
+		if v6 or v2 == nil or v2.reservationToken ~= p then
 			return
 		end
 
@@ -198,7 +217,7 @@ local function createCloudClientOffer(data)
 	end)
 
 	local function dispose()
-		v5 = true
+		v6 = true
 		v3 = nil
 		v4 = nil
 		releaseHeldOffer() -- inferred equivalent call
@@ -210,6 +229,7 @@ local function createCloudClientOffer(data)
 		getHeldOffer = signal,
 		request = request,
 		cancel = cancel,
+		cancelPending = cancelPending,
 		accept = accept,
 		decline = decline,
 		dismiss = dismiss,

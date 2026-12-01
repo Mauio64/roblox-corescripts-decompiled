@@ -24,6 +24,9 @@ local UserGameSettings = UserSettings():GetService("UserGameSettings")
 
 local FFlagRefactorMenuConfirmationButtons = require(RobloxGui.Modules.Settings.Flags.FFlagRefactorMenuConfirmationButtons)
 local defineFastFlag = game:DefineFastFlag("RepositionDropDownScrim", false)
+
+local FFlagEnablePioneerIGMAccountSection = require(RobloxGui.Modules.Settings.Flags.FFlagEnablePioneerIGMAccountSection)
+local FFlagAddFromUserToIndexChanged = require(RobloxGui.Modules.Settings.Flags.FFlagAddFromUserToIndexChanged)
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagUIScaleEngineOptions = SharedFlags.FFlagUIScaleEngineOptions
 local FFlagUIScaleSliderImprovements = require(RobloxGui.Modules.Settings.Flags.FFlagUIScaleSliderImprovements)
@@ -1191,6 +1194,8 @@ local function CreateSelector(p, p2)
 	local v7 = {}
 	local set2 = {}
 
+	local setSelection
+
 	local v8 = Create("ImageButton")({
 		Name = "AutoSelectButton",
 		BackgroundTransparency = 1,
@@ -1208,7 +1213,13 @@ local function CreateSelector(p, p2)
 		end
 
 		local v9 = selector.CurrentIndex + 1
-		selector:SetSelectionIndex(#selector.Selections < v9 and 1 or v9)
+		local v10 = #selector.Selections < v9 and 1 or v9
+
+		if FFlagAddFromUserToIndexChanged then
+			setSelection(v10, 1, true)
+		else
+			selector:SetSelectionIndex(v10)
+		end
 
 		if usesSelectedObject() then -- inferred equivalent call
 			GuiService.SelectedCoreObject = selector.SelectorFrame
@@ -1216,7 +1227,7 @@ local function CreateSelector(p, p2)
 	end)
 	set2[v8] = true
 
-	local function setSelection(p3, p4)
+	setSelection = function(p3: number, p4: number, flag: boolean?)
 		for k, selection in pairs(selector.Selections) do
 			local v9 = k == p3
 			local udim2 = UDim2.new(0, parent2.Size.X.Offset, 0, 0)
@@ -1243,7 +1254,12 @@ local function CreateSelector(p, p2)
 				end
 
 				selector.CurrentIndex = k
-				indexChanged:Fire(p3)
+
+				if FFlagAddFromUserToIndexChanged then
+					indexChanged:Fire(p3, flag == true)
+				else
+					indexChanged:Fire(p3)
+				end
 			elseif v7[selection] then
 				v7[selection] = false
 				PropertyTweener(selection, "TextTransparency", 0, 1, 0.165, EaseOutQuad)
@@ -1282,7 +1298,13 @@ local function CreateSelector(p, p2)
 
 		local v10 = selector.CurrentIndex < v9 and 1 or -1
 
-		setSelection(#selector.Selections < v9 and 1 or v9 < 1 and #selector.Selections or v9, v10)
+		local v11 = #selector.Selections < v9 and 1 or v9 < 1 and #selector.Selections or v9
+
+		if FFlagAddFromUserToIndexChanged then
+			setSelection(v11, v10, true)
+		else
+			setSelection(v11, v10)
+		end
 	end
 
 	local selectedCoreObjectChangedConnection = nil
@@ -1424,7 +1446,13 @@ local function CreateSelector(p, p2)
 
 			local v10 = selector.CurrentIndex < v9 and 1 or -1
 
-			setSelection(#selector.Selections < v9 and 1 or v9 < 1 and #selector.Selections or v9, v10)
+			local v11 = #selector.Selections < v9 and 1 or v9 < 1 and #selector.Selections or v9
+
+			if FFlagAddFromUserToIndexChanged then
+				setSelection(v11, v10, true)
+			else
+				setSelection(v11, v10)
+			end
 		end
 	end)
 	parent3.InputBegan:Connect(function(input)
@@ -1441,7 +1469,13 @@ local function CreateSelector(p, p2)
 
 			local v10 = selector.CurrentIndex < v9 and 1 or -1
 
-			setSelection(#selector.Selections < v9 and 1 or v9 < 1 and #selector.Selections or v9, v10)
+			local v11 = #selector.Selections < v9 and 1 or v9 < 1 and #selector.Selections or v9
+
+			if FFlagAddFromUserToIndexChanged then
+				setSelection(v11, v10, true)
+			else
+				setSelection(v11, v10)
+			end
 		end
 	end)
 
@@ -3077,7 +3111,7 @@ local function AddNewRow(object, text2, p, p2, p3, p4, text3, text4, text5, inte
 	return parent, parent2, v8
 end
 
-local function AddNewRowObject(object, text, state, p, p2)
+local function AddNewRowObject(object, text, state, p, p2, text2)
 	local v5 = not v4[object] and 0 or v4[object]
 
 	local v6 = Create("ImageButton")({
@@ -3109,29 +3143,89 @@ local function AddNewRowObject(object, text, state, p, p2)
 	end)
 
 	Create("UICorner")({ CornerRadius = Theme.DefaultCornerRadius, Parent = v6 })
+	local parent
 
-	local parent = Create("TextLabel")({
-		Name = text .. "Label",
-		Text = text,
-		Font = Theme.font(Enum.Font.SourceSansBold, "UtilityRow"),
-		TextSize = Theme.textSize(16, "UtilityRow"),
-		TextColor3 = Color3.fromRGB(255, 255, 255),
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextWrapped = true,
-		BackgroundTransparency = 1,
-		AutomaticSize = Enum.AutomaticSize.Y,
-		Size = UDim2.new(0.4, -20, 1, 0),
-		Position = UDim2.new(0, 10, 0, 0),
-		ZIndex = 2,
-		Parent = v6
-	})
+	if FFlagEnablePioneerIGMAccountSection and text2 then
+		local parent2 = Create("Frame")({
+			Name = text .. "RowLabelAndDescriptionFrame",
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 10, 0, 0),
+			Size = UDim2.new(0.4, -20, 0, 50),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			Parent = v6
+		})
 
-	Create("UIPadding")({
-		Name = text .. "UIPadding",
-		PaddingBottom = UDim.new(0, 10),
-		PaddingTop = UDim.new(0, 10),
-		Parent = parent
-	})
+		parent = Create("TextLabel")({
+			Name = text .. "Label",
+			Text = text,
+			Font = Theme.font(Enum.Font.SourceSansBold, "UtilityRow"),
+			TextSize = Theme.textSize(16, "UtilityRow"),
+			TextColor3 = Color3.fromRGB(255, 255, 255),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			BackgroundTransparency = 1,
+			Size = UDim2.fromScale(1, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			TextWrapped = true,
+			ZIndex = 2,
+			Parent = parent2,
+			LayoutOrder = 1
+		})
+
+		Create("TextLabel")({
+			Name = text .. "Description",
+			Text = text2,
+			Font = Theme.font(Enum.Font.SourceSans, "UtilityRow"),
+			TextSize = Theme.textSize(18, "UtilityRow"),
+			TextColor3 = Color3.fromRGB(255, 255, 255),
+			TextTransparency = 0.25,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextWrapped = true,
+			BackgroundTransparency = 1,
+			Size = UDim2.fromScale(1, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			ZIndex = 2,
+			Parent = parent2,
+			LayoutOrder = 2
+		})
+
+		Create("UIListLayout")({
+			Name = text .. "UIListLayout",
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = UDim.new(0, 8),
+			Parent = parent2
+		})
+
+		Create("UIPadding")({
+			Name = text .. "UIPadding",
+			PaddingBottom = UDim.new(0, 10),
+			PaddingTop = UDim.new(0, 10),
+			Parent = parent2
+		})
+	else
+		parent = Create("TextLabel")({
+			Name = text .. "Label",
+			Text = text,
+			Font = Theme.font(Enum.Font.SourceSansBold, "UtilityRow"),
+			TextSize = Theme.textSize(16, "UtilityRow"),
+			TextColor3 = Color3.fromRGB(255, 255, 255),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextWrapped = true,
+			BackgroundTransparency = 1,
+			AutomaticSize = Enum.AutomaticSize.Y,
+			Size = UDim2.new(0.4, -20, 1, 0),
+			Position = UDim2.new(0, 10, 0, 0),
+			ZIndex = 2,
+			Parent = v6
+		})
+
+		Create("UIPadding")({
+			Name = text .. "UIPadding",
+			PaddingBottom = UDim.new(0, 10),
+			PaddingTop = UDim.new(0, 10),
+			Parent = parent
+		})
+	end
 
 	local function onResized(_, p3)
 		if p2 then
@@ -3223,8 +3317,8 @@ function Utility.AddNewRow(_, p, text, p2, p3, p4, p5, text2, text3, text4, inte
 	return AddNewRow(p, text, p2, p3, p4, p5, text2, text3, text4, interactable)
 end
 
-function Utility.AddNewRowObject(_, p, text, p2, p3, p4)
-	return AddNewRowObject(p, text, p2, p3, p4)
+function Utility.AddNewRowObject(_, p, text, p2, p3, p4, text2)
+	return AddNewRowObject(p, text, p2, p3, p4, text2)
 end
 
 function Utility.ShowAlert(_, text, p, p2, p3, p4)

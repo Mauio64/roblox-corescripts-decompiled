@@ -11,6 +11,7 @@ local useGoalClickTelemetry = require("@game/CorePackages/Workspace/Packages/_Wo
 local useGoalsSectionTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Analytics/Goals/useGoalsSectionTelemetry")
 local useGoalsSectionViewModel = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Analytics/Goals/useGoalsSectionViewModel")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Analytics/Goals/GoalTypes")
+local FFlagBuildAnalyticsFunnelTrackingCTA = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildAnalyticsFunnelTrackingCTA")
 local MetricDetailSheet = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Analytics/MetricDetailSheet/MetricDetailSheet")
 
 local set = {}
@@ -71,7 +72,10 @@ local function GoalsSection(props)
 	local v15 = v8 and not v14
 	useGoalsSectionTelemetry(universeId, id, v15, v12)
 
-	local element = React.createElement(GoalsSectionView, {
+	local createElement = React.createElement
+	local v18 = if FFlagBuildAnalyticsFunnelTrackingCTA then props.onOpenFunnelChat else nil
+	local element = createElement(GoalsSectionView, {
+		onOpenChat = v18,
 		entries = not v15 and {} or v12,
 		universeId = props.universeId,
 		window = props.window,
@@ -82,15 +86,15 @@ local function GoalsSection(props)
 		testId = testId
 	})
 
-	local createElement = React.createElement
+	local createElement2 = React.createElement
 	local fragment = React.Fragment
-	local v17 = {
+	local v20 = {
 		Goals = element,
 		ActionOverlays = React.createElement(React.Fragment, nil, overlays),
 		Sheet = 0
 	}
 
-	local v18 = if state ~= nil then React.createElement(MetricDetailSheet, {
+	local v21 = if state ~= nil then React.createElement(MetricDetailSheet, {
 		metrics = state.charts,
 		titleKey = state.titleKey,
 		universeId = props.universeId,
@@ -101,8 +105,8 @@ local function GoalsSection(props)
 		onOpenChat = props.onOpenChat,
 		testId = `{testId}.Sheet`
 	}) else nil
-	v17.Sheet = v18
-	return createElement(fragment, nil, v17)
+	v20.Sheet = v21
+	return createElement2(fragment, nil, v20)
 end
 
 return GoalsSection

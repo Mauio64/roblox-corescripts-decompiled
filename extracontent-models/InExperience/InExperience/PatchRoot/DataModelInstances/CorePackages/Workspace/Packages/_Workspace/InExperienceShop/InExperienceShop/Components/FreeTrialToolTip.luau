@@ -8,6 +8,7 @@ local Localization = require(parent.Localization)
 local useLocalization = Localization.Hooks.useLocalization
 
 local FFlagEnableExperienceShopGlobalIcon = require(InExperienceShop.Flags.FFlagEnableExperienceShopGlobalIcon)
+local FFlagEnableNotificationsBuyModalSurface = require(InExperienceShop.Flags.FFlagEnableNotificationsBuyModalSurface)
 local FFlagFixFreeTrialTooltipLocalization = require(InExperienceShop.Flags.FFlagFixFreeTrialTooltipLocalization)
 local GetShopGlobalIconStore = require(InExperienceShop.Stores.GetShopGlobalIconStore)
 local submitFreeTrialTooltips = require(InExperienceShop.submitFreeTrialTooltips)
@@ -112,7 +113,14 @@ local function FreeTrialToolTip(props)
 		end
 
 		local initiateShopItemPurchase = require(InExperienceShop.initiateShopItemPurchase)
-		initiateShopItemPurchase(gamePassId, "GamePass")
+		local tooltip
+
+		if FFlagEnableNotificationsBuyModalSurface then
+			local PurchasePromptLite = require(parent.PurchasePromptLite)
+			tooltip = PurchasePromptLite.Enums.ProductPurchaseSurface.Tooltip
+		end
+
+		initiateShopItemPurchase(gamePassId, "GamePass", nil, nil, tooltip)
 	end, { dismiss, props.onOpenShop, action, gamePassId })
 	local v3, v4
 

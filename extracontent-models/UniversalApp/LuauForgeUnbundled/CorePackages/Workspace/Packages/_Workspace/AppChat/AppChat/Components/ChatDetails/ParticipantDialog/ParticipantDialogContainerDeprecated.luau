@@ -1,7 +1,7 @@
 local EnumScreens = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/EnumScreens")
 local NetworkingBlocking = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Http/NetworkingBlocking")
 require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/types")
-local module3 = require("@luauforge/bundled/fNh")
+local useAppPolicy = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useAppPolicy")
 local useIsExternalNavigationAvailable = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useIsExternalNavigationAvailable")
 local Conversation = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Models/Conversation")
 
@@ -45,9 +45,9 @@ local v5 = {
 
 local v6 = { skipFetch = true }
 
-function LUAUFORGE_MODULE_GLOBALS_hoR_ParticipantDialogContainerDeprecated(p2)
+function LUAUFORGE_MODULE_GLOBALS_hyF_ParticipantDialogContainerDeprecated(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
-	local v7 = module3(function(p3)
+	local v7 = useAppPolicy(function(p3)
 		return p3.getChatViewProfileOption()
 	end)
 
@@ -136,4 +136,4 @@ function LUAUFORGE_MODULE_GLOBALS_hoR_ParticipantDialogContainerDeprecated(p2)
 		}) })
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hoR_ParticipantDialogContainerDeprecated)
+return memo(LUAUFORGE_MODULE_GLOBALS_hyF_ParticipantDialogContainerDeprecated)

@@ -1,4 +1,5 @@
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/EditProfile/React")
+local Promise = require("@game/CorePackages/Workspace/Packages/_Workspace/EditProfile/Promise")
 local EditDisplayName = require("@game/CorePackages/Workspace/Packages/_Index/EditProfile/EditProfile/Components/EditDisplayName/EditDisplayName")
 
 local useLocalUserId = require("@game/CorePackages/Workspace/Packages/_Workspace/EditProfile/RobloxAppHooks").useLocalUserId
@@ -7,6 +8,8 @@ local useSignalState = require("@game/CorePackages/Workspace/Packages/_Workspace
 local updateUserDisplayName = require("@game/CorePackages/Workspace/Packages/_Index/EditProfile/EditProfile/Stores/Requests/updateUserDisplayName")
 local validateUserDisplayName = require("@game/CorePackages/Workspace/Packages/_Index/EditProfile/EditProfile/Stores/Requests/validateUserDisplayName")
 local AnalyticsServiceV2 = require("@game/CorePackages/Workspace/Packages/_Index/EditProfile/EditProfile/Analytics/AnalyticsServiceV2")
+
+local FFlagEditProfileSkipUnchangedDisplayNameSave = require("@game/CorePackages/Workspace/Packages/_Index/EditProfile/EditProfile/Flags/FFlagEditProfileSkipUnchangedDisplayNameSave")
 
 return function(props)
 	local v6 = useLocalUserId()
@@ -31,8 +34,12 @@ return function(props)
 		AnalyticsServiceV2.sendDisplayNameModalLoaded()
 	end, {})
 
-	React.useEffect(function()
+	local function fn()
 		props.registerSaveHandler(function()
+			if FFlagEditProfileSkipUnchangedDisplayNameSave and state == v9 then
+				return Promise.resolve()
+			end
+
 			return updateUserDisplayName(tostring(v6), state):andThen(function(p2)
 				AnalyticsServiceV2.sendDisplayNameSaved(state)
 
@@ -45,7 +52,15 @@ return function(props)
 				end
 			end)
 		end)
-	end, { props.registerSaveHandler, v6, state, v8 })
+	end
+
+	React.useEffect(fn, {
+		props.registerSaveHandler,
+		v6,
+		state,
+		v8,
+		if FFlagEditProfileSkipUnchangedDisplayNameSave then v9 else nil
+	})
 
 	local function validateDisplayName(p2)
 		return validateUserDisplayName(tostring(v6), p2)

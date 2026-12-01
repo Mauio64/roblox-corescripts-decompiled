@@ -4,6 +4,7 @@ local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Pur
 local view = Foundation.View
 local text = Foundation.Text
 local avatar = Foundation.Avatar
+local icon = Foundation.Icon
 local button = Foundation.Button
 local textInput = Foundation.TextInput
 local searchInput = Foundation.SearchInput
@@ -17,13 +18,16 @@ local avatarSize = Foundation.Enums.AvatarSize
 local buttonVariant = Foundation.Enums.ButtonVariant
 local fillBehavior = Foundation.Enums.FillBehavior
 local iconName = Foundation.Enums.IconName
+local iconSize = Foundation.Enums.IconSize
 local inputFocusBehavior = Foundation.Enums.InputFocusBehavior
 local inputSize = Foundation.Enums.InputSize
+
+local v5 = { 0.5, 0.9 }
 
 local function renderPlayerRow(p2, props, k)
 	local createElement = React.createElement
 
-	local v7 = {
+	local v8 = {
 		Avatar = React.createElement(avatar, {
 			userId = props.userId,
 			size = avatarSize.Small,
@@ -38,7 +42,7 @@ local function renderPlayerRow(p2, props, k)
 	}
 
 	local createElement2 = React.createElement
-	local v9 = {
+	local v10 = {
 		testId = `--purchase-prompt-button-add-player-{props.userId}`,
 		text = p2.locales.add,
 		icon = 0,
@@ -47,17 +51,17 @@ local function renderPlayerRow(p2, props, k)
 		onActivated = 0,
 		LayoutOrder = 3
 	}
-	local v10 = if props.isAdded then iconName.Check else iconName.PlusLarge
-	v9.icon = v10
-	local v11 = if props.isAdded then buttonVariant.SoftEmphasis else buttonVariant.Standard
-	v9.variant = v11
-	v9.size = inputSize.Small
-	v9.onActivated = props.onToggleAdded
-	v7.AddButton = createElement2(button, v9)
+	local v11 = if props.isAdded then iconName.Check else iconName.PlusLarge
+	v10.icon = v11
+	local v12 = if props.isAdded then buttonVariant.SoftEmphasis else buttonVariant.Standard
+	v10.variant = v12
+	v10.size = inputSize.Small
+	v10.onActivated = props.onToggleAdded
+	v8.AddButton = createElement2(button, v10)
 	return createElement(
 		view,
 		{ tag = "row align-y-center gap-medium size-full-0 auto-y", LayoutOrder = k },
-		v7
+		v8
 	)
 end
 
@@ -120,25 +124,25 @@ local function PeopleSearch(p2)
 
 	local searchResults = viewProps.searchResults
 
-	local v5 = React.useMemo(function()
+	local v6 = React.useMemo(function()
 		local result = {}
 
 		for k, searchResult in searchResults do
-			local v6 = {
+			local v7 = {
 				id = searchResult.userId,
 				text = searchResult.displayName,
 				leading = { type = "Avatar", userId = searchResult.userId },
 				ref = 0
 			}
-			local v7 = if k == 1 then setState2 else nil
-			v6.ref = v7
-			table.insert(result, v6)
+			local v8 = if k == 1 then setState2 else nil
+			v7.ref = v8
+			table.insert(result, v7)
 		end
 
 		return result
 	end, { searchResults })
 
-	local v6 = React.useCallback(function(p3)
+	local v7 = React.useCallback(function(p3)
 		for k, searchResult in searchResults do
 			if searchResult.userId == p3 then
 				searchResult.onSelected()
@@ -147,23 +151,23 @@ local function PeopleSearch(p2)
 		end
 	end, { searchResults })
 
-	local v7 = React.useCallback(function(p3)
+	local v8 = React.useCallback(function(p3)
 		setState(p3.AbsoluteSize.X)
 	end, {})
 
 	React.useEffect(function()
-		local v8 = if ref.current then getFirstFocusableDescendant(ref.current) else nil
-		local v9 = state2
+		local v9 = if ref.current then getFirstFocusableDescendant(ref.current) else nil
+		local v10 = state2
 
-		if v8 == nil or v9 == nil then
+		if v9 == nil or v10 == nil then
 			return nil
 		end
 
-		v8.NextSelectionDown = v9
-		v9.NextSelectionUp = v8
+		v9.NextSelectionDown = v10
+		v10.NextSelectionUp = v9
 		return function()
-			v8.NextSelectionDown = nil
-			v9.NextSelectionUp = nil
+			v9.NextSelectionDown = nil
+			v10.NextSelectionUp = nil
 		end
 	end, { state2 })
 
@@ -172,7 +176,7 @@ local function PeopleSearch(p2)
 		{
 			tag = "size-full-0 auto-y",
 			ref = ref,
-			onAbsoluteSizeChanged = v7,
+			onAbsoluteSizeChanged = v8,
 			LayoutOrder = p2.LayoutOrder
 		},
 		{
@@ -186,12 +190,12 @@ local function PeopleSearch(p2)
 			Results = React.createElement(menu, {
 				testId = "--purchase-prompt-menu-search-results",
 				isOpen = viewProps.isSearchMenuOpen,
-				items = v5,
+				items = v6,
 				anchorRef = ref,
 				width = UDim.new(0, state),
 				maxHeight = 240,
 				onPressedOutside = viewProps.onSearchMenuDismissed,
-				onActivated = v6
+				onActivated = v7
 			})
 		}
 	)
@@ -202,14 +206,14 @@ local function renderPrivateServerLink(props)
 
 	local createElement2 = React.createElement
 
-	local v9 = {
+	local v10 = {
 		Text = React.createElement(view, {
 			tag = "col fill gap-xsmall auto-y",
 			LayoutOrder = 1
 		}, {
 			Heading = React.createElement(text, {
 				Text = props.locales.privateServerLink,
-				tag = "auto-xy text-heading-small content-emphasis",
+				tag = "auto-xy text-title-large content-emphasis",
 				LayoutOrder = 1
 			}),
 			Description = React.createElement(text, {
@@ -221,7 +225,7 @@ local function renderPrivateServerLink(props)
 		Generate = 0
 	}
 
-	local v10 = if props.link == nil then React.createElement(button, {
+	local v11 = if props.link == nil then React.createElement(button, {
 		testId = "--purchase-prompt-button-generate-link",
 		text = props.locales.generate,
 		variant = buttonVariant.Standard,
@@ -230,7 +234,7 @@ local function renderPrivateServerLink(props)
 		onActivated = props.onGenerateLink,
 		LayoutOrder = 2
 	}) else nil
-	v9.Generate = v10
+	v10.Generate = v11
 	local children = {
 		Header = createElement2(
 			view,
@@ -238,13 +242,13 @@ local function renderPrivateServerLink(props)
 				tag = "row align-y-center gap-medium size-full-0 auto-y",
 				LayoutOrder = 1
 			},
-			v9
+			v10
 		),
 		Field = 0
 	}
 
 	local createElement3 = React.createElement
-	local v12 = {
+	local v13 = {
 		testId = "--purchase-prompt-textinput-link",
 		label = "",
 		text = props.linkText,
@@ -256,19 +260,19 @@ local function renderPrivateServerLink(props)
 		width = 0,
 		LayoutOrder = 2
 	}
-	local v13
+	local v14
 
 	if props.link then
-		v13 = { name = 0, onActivated = 0 }
-		local v14 = if props.isLinkCopied then iconName.Check else iconName.TwoStackedSquares
-		v13.name = v14
-		v13.onActivated = props.onCopyLink
+		v14 = { name = 0, onActivated = 0 }
+		local v15 = if props.isLinkCopied then iconName.Check else iconName.TwoStackedSquares
+		v14.name = v15
+		v14.onActivated = props.onCopyLink
 	end
 
-	v12.iconTrailing = v13
+	v13.iconTrailing = v14
 
-	v12.width = UDim.new(1, 0)
-	children.Field = createElement3(textInput, v12)
+	v13.width = UDim.new(1, 0)
+	children.Field = createElement3(textInput, v13)
 	return createElement(view, {
 		tag = "col gap-small size-full-0 auto-y",
 		LayoutOrder = 4
@@ -276,13 +280,15 @@ local function renderPrivateServerLink(props)
 end
 
 local function VIPServerConfigurationView(props)
-	local v5 = useTokens()
+	local v6 = useTokens()
 
 	local createElement = React.createElement
 	local root = sheet.Root
-	local v6 = {
+	local v7 = {
 		onClose = props.onDismiss,
 		preferCenterSheet = true,
+		snapPoints = v5,
+		defaultSnapPointIndex = #v5,
 		ref = props.focusRootRef,
 		testId = "VIPServerConfigurationView"
 	}
@@ -291,7 +297,7 @@ local function VIPServerConfigurationView(props)
 		Header = React.createElement(sheet.Header, {}, {
 			Title = React.createElement(text, {
 				Text = props.locales.title,
-				tag = "auto-xy text-heading-small text-align-x-left content-default"
+				tag = "auto-xy text-heading-small text-align-x-left content-emphasis"
 			})
 		}),
 		Content = 0,
@@ -303,7 +309,24 @@ local function VIPServerConfigurationView(props)
 
 	local createElement3 = React.createElement
 
-	local v11 = {
+	local v12 = {
+		Purchased = React.createElement(
+			view,
+			{ tag = "row align-y-center gap-small size-full-0 auto-y", LayoutOrder = 0 },
+			{
+				Icon = React.createElement(icon, {
+					name = iconName.CircleCheck,
+					size = iconSize.Small,
+					LayoutOrder = 1
+				}),
+				Text = React.createElement(text, {
+					testId = "--purchase-prompt-text-purchased",
+					Text = props.locales.purchased,
+					tag = "fill auto-y text-body-medium text-wrap text-align-x-left content-default",
+					LayoutOrder = 2
+				})
+			}
+		),
 		ServerName = React.createElement(textInput, {
 			testId = "--purchase-prompt-textinput-server-name",
 			label = props.locales.serverName,
@@ -318,7 +341,7 @@ local function VIPServerConfigurationView(props)
 			{
 				Heading = React.createElement(text, {
 					Text = props.locales.whoCanJoin,
-					tag = "auto-xy text-heading-small content-emphasis",
+					tag = "auto-xy text-title-large content-emphasis",
 					LayoutOrder = 1
 				}),
 				Search = React.createElement(PeopleSearch, {
@@ -336,7 +359,7 @@ local function VIPServerConfigurationView(props)
 					AutomaticSize = Enum.AutomaticSize.Y,
 					layout = {
 						FillDirection = Enum.FillDirection.Vertical,
-						Padding = UDim.new(0, v5.Gap.Small)
+						Padding = UDim.new(0, v6.Gap.Small)
 					},
 					scroll = {
 						ScrollingDirection = Enum.ScrollingDirection.Y,
@@ -383,15 +406,15 @@ local function VIPServerConfigurationView(props)
 		PrivateServerLink = renderPrivateServerLink(props),
 		Error = 0
 	}
-	local v12 = if props.hasError then React.createElement(text, {
+	local v13 = if props.hasError then React.createElement(text, {
 		testId = "--purchase-prompt-text-error",
 		Text = props.locales.somethingWentWrong,
 		tag = "auto-xy text-body-medium content-system-alert",
 		LayoutOrder = 5
 	}) else nil
-	v11.Error = v12
+	v12.Error = v13
 	children.Content = createElement2(content, { LayoutOrder = 2 }, {
-		Body = createElement3(view, { tag = "col gap-large size-full-0 auto-y" }, v11)
+		Body = createElement3(view, { tag = "col gap-large size-full-0 auto-y" }, v12)
 	})
 
 	children.Actions = React.createElement(sheet.Actions, { LayoutOrder = 3 }, {
@@ -404,7 +427,7 @@ local function VIPServerConfigurationView(props)
 			isLoading = props.isSaving
 		})
 	})
-	return createElement(root, v6, children)
+	return createElement(root, v7, children)
 end
 
 return VIPServerConfigurationView

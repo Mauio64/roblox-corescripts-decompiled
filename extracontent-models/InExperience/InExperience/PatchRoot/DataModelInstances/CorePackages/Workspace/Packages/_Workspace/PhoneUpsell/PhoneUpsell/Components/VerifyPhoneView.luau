@@ -14,13 +14,21 @@ local AuthCommon = require(parent.AuthCommon)
 local TextInputBoxWithBorder = AuthCommon.Components.TextInputBoxWithBorder
 local PartialPageModal = UIBlox.App.Dialog.Modal.PartialPageModal
 local getPartialPageModalMiddleContentWidth = UIBlox.App.Dialog.Modal.getPartialPageModalMiddleContentWidth
+local v = AuthCommon.Components.ScrollablePartialPageModal
+
+local SharedFlags = require(parent.SharedFlags)
+
+if not SharedFlags.FFlagScrollVerificationUpsellModalContent then
+	v = PartialPageModal
+end
+
 local LinkButton = UIBlox.App.Button.LinkButton
 
 local GetFFlagDisableVerifyPhoneViewOnSuccess = require(PhoneUpsell.Flags.GetFFlagDisableVerifyPhoneViewOnSuccess)
 
 local function VerifyPhoneView(props)
-	local v = useStyle()
-	local v2 = {
+	local v2 = useStyle()
+	local v3 = {
 		titleKey = "Feature.VerificationUpsell.Heading.VerifyYourPhone",
 		verificationCodeKey = "Feature.VerificationUpsell.Heading.VerificationCode",
 		placeholderKey = "Feature.VerificationUpsell.Label.SixDigitCode",
@@ -31,10 +39,10 @@ local function VerifyPhoneView(props)
 	}
 
 	if props.extraButtonKey and props.extraButtonKey ~= "" then
-		v2.extraButtonKey = props.extraButtonKey
+		v3.extraButtonKey = props.extraButtonKey
 	end
 
-	local v3 = useLocalization(v2)
+	local v4 = useLocalization(v3)
 	local state, setState = React.useState(false)
 	local state2, setState2 = React.useState(0)
 
@@ -45,10 +53,10 @@ local function VerifyPhoneView(props)
 			setState2(p)
 			local lastTime = tick()
 			local function countDown()
-				local v4 = p - (tick() - lastTime)
+				local v5 = p - (tick() - lastTime)
 
-				if v4 > 0 then
-					setState2((math.round(v4)))
+				if v5 > 0 then
+					setState2((math.round(v5)))
 					task.delay(1, countDown)
 				else
 					setState2(0)
@@ -102,15 +110,15 @@ local function VerifyPhoneView(props)
 	local partialPageModalMiddleContentWidth = getPartialPageModalMiddleContentWidth(props.screenSize.X)
 
 	local createElement = React.createElement
-	local v4 = {
-		title = v3.titleKey,
+	local v5 = {
+		title = v4.titleKey,
 		screenSize = props.screenSize,
 		buttonStackProps = getButtonStackProps(
-			v3.buttonKey,
-			v3.buttonDisabledKey,
+			v4.buttonKey,
+			v4.buttonDisabledKey,
 			10,
 			props.onResendPhoneCode,
-			v3.extraButtonKey,
+			v4.extraButtonKey,
 			props.onExtraButtonClick
 		),
 		onCloseClicked = props.onClose,
@@ -123,9 +131,9 @@ local function VerifyPhoneView(props)
 		position = UDim2.new(0.5, 0, 1, -props.keyboardHeight) or nil
 	end
 
-	v4.position = position
-	v4.anchorPoint = props.isKeyboardShowing and Vector2.new(0.5, 1) or nil
-	return createElement(PartialPageModal, v4, {
+	v5.position = position
+	v5.anchorPoint = props.isKeyboardShowing and Vector2.new(0.5, 1) or nil
+	return createElement(v, v5, {
 		Middle = React.createElement(
 			"Frame",
 			{
@@ -146,11 +154,11 @@ local function VerifyPhoneView(props)
 				BodyText = React.createElement("TextLabel", {
 					LayoutOrder = 1,
 					BackgroundTransparency = 1,
-					Text = getBodyText(v3.descriptionKey), -- inferred equivalent call
-					TextSize = v.Font.BaseSize,
-					TextColor3 = v.Theme.TextDefault.Color,
-					TextTransparency = v.Theme.TextDefault.Transparency,
-					FontFace = normalizeFontFace(v.Tokens.Typography.BodyLarge.Font),
+					Text = getBodyText(v4.descriptionKey), -- inferred equivalent call
+					TextSize = v2.Font.BaseSize,
+					TextColor3 = v2.Theme.TextDefault.Color,
+					TextTransparency = v2.Theme.TextDefault.Transparency,
+					FontFace = normalizeFontFace(v2.Tokens.Typography.BodyLarge.Font),
 					TextXAlignment = Enum.TextXAlignment.Left,
 					AutomaticSize = Enum.AutomaticSize.Y,
 					TextWrapped = true,
@@ -161,7 +169,7 @@ local function VerifyPhoneView(props)
 					textInputType = props.useOTPInputType and Enum.TextInputType.OneTimePassword or Enum.TextInputType.Number,
 					textInputHeight = 36,
 					layoutOrder = 2,
-					placeholderText = v3.placeholderKey,
+					placeholderText = v4.placeholderKey,
 					errorText = props.errorMessage,
 					onChangeTextCallback = props.onCodeTextChange,
 					Size = UDim2.new(1, 0, 0, 0),
@@ -169,7 +177,7 @@ local function VerifyPhoneView(props)
 					maxLength = 6
 				}),
 				ChangePhoneButton = React.createElement(LinkButton, {
-					text = v3.changePhoneNumberKey,
+					text = v4.changePhoneNumberKey,
 					onActivated = props.returnToAddPhone,
 					layoutOrder = 3,
 					fontStyle = "CaptionBody",

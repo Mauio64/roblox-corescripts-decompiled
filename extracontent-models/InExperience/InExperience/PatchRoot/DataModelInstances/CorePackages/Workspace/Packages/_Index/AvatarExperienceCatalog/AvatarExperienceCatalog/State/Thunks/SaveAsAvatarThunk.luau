@@ -14,12 +14,14 @@ local SetCurrentToastMessage = ToastRodux.Actions.SetCurrentToastMessage
 local Constants = AvatarExperienceAnalytics.Constants
 local AVATAR_EDITOR_SERVICE_COUNTER_STATUS = Constants.AVATAR_EDITOR_SERVICE_COUNTER_STATUS
 local getGearAssetIdFromState = AvatarExperienceCommon.Utils.getGearAssetIdFromState
+local setAvatarEffectDescriptions = AvatarExperienceCommon.Utils.setAvatarEffectDescriptions
 
 local reportAvatarEventCounterNoAnalyticsArgument = AvatarExperienceAnalytics.reportAvatarEventCounterNoAnalyticsArgument
 local reportAvatarEditorServiceCounter = AvatarExperienceAnalytics.reportAvatarEditorServiceCounter
 local reportAvatarEventCounterV1 = AvatarExperienceAnalytics.reportAvatarEventCounterV1
 
 local FIntAXLookOutfitCreationDelayMs = AvatarExperienceFlags.FIntAXLookOutfitCreationDelayMs
+local FFlagAXSpawnEffectReplacedByOutfit = AvatarExperienceFlags.FFlagAXSpawnEffectReplacedByOutfit
 local FFlagAXAvatarEditorServiceTelemetryV2 = AvatarExperienceFlags.FFlagAXAvatarEditorServiceTelemetryV2
 
 local FFlagAXDeprecateAvatarEditorServiceTelemetryV1 = AvatarExperienceFlags.FFlagAXDeprecateAvatarEditorServiceTelemetryV1
@@ -53,6 +55,10 @@ return function(p: string, callback, p2, callback2)
 			local gearAssetIdFromState = getGearAssetIdFromState(state.AvatarExperience)
 
 			local v5 = callback(state, p2)
+
+			if FFlagAXSpawnEffectReplacedByOutfit and typeof(v5) == "Instance" then
+				setAvatarEffectDescriptions(v5, state.AvatarExperience.AvatarEditor.Character.EquippedAssets)
+			end
 
 			task.spawn(function()
 				task.wait(FIntAXLookOutfitCreationDelayMs / 1000)

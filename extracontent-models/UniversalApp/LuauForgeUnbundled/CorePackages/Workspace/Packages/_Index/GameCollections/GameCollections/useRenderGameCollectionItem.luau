@@ -23,7 +23,6 @@ local fFlagLuaAppNarrowTileHidePlayerCount = require("@game/CorePackages/Workspa
 local fFlagLuaAppEnableNxMRoduxApportioning = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppEnableNxMRoduxApportioning
 
 local fFlagLuaAppUsePrevalidatedVideoGamePlayability = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppUsePrevalidatedVideoGamePlayability
-local fFlagLuaAppEmphasisGameTileVideo = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppEmphasisGameTileVideo
 
 local fFlagLuaAppSduiGameTileInteractionFeedback = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppSduiGameTileInteractionFeedback
 
@@ -80,8 +79,7 @@ local function useRenderGameCollectionItem(p2, p3, p4, p5, p6, p7, p8, p9, p10, 
 		local v22 = if p26 then p26 + p43 else nil
 
 		if p42.customRenderFunction then
-			local customRenderFunction = p42.customRenderFunction
-			local v23 = {
+			return p42.customRenderFunction({
 				item = p42,
 				index = p43,
 				itemSize = p44,
@@ -115,11 +113,9 @@ local function useRenderGameCollectionItem(p2, p3, p4, p5, p6, p7, p8, p9, p10, 
 				enableReportAd = p31,
 				enableReportExperience = if fFlagLuaAppEnableReportExperience then p32 else nil,
 				enableExplicitFeedback = enableExplicitFeedback,
-				videoPlaybackContext = videoPlaybackContext
-			}
-			local v25 = if fFlagLuaAppEmphasisGameTileVideo or fFlagLuaAppEnableNxMRoduxApportioning then p25 else nil
-			v23.videoAnalytics = v25
-			return customRenderFunction(v23)
+				videoPlaybackContext = videoPlaybackContext,
+				videoAnalytics = if fFlagLuaAppEnableNxMRoduxApportioning then p25 else nil
+			})
 		else
 			local tileBadgeByPositionConfigFromEntry = getTileBadgeByPositionConfigFromEntry(p42)
 

@@ -18,10 +18,6 @@ local getSduiDataBinder = SduiCoreSystem.getSduiDataBinder
 local fFlagSduiErrorPaths = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiErrorPaths
 local fFlagSduiAllowNoConfigsBuilt = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiAllowNoConfigsBuilt
 local fFlagSduiAlwaysCacheWithIdentifier = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiAlwaysCacheWithIdentifier
-local fFlagEnableSduiV2HomepagePrompts = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagEnableSduiV2HomepagePrompts
-
-local fFlagEnableHomepagePromptsForModalsAndBanners = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagEnableHomepagePromptsForModalsAndBanners
-local fFlagPromptsHandlerEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagPromptsHandlerEnabled
 local fFlagLuaAppEnableSduiHomePage = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagLuaAppEnableSduiHomePage
 
 local fFlagSduiStreamingRefreshReplacesInputData = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiStreamingRefreshReplacesInputData
@@ -326,10 +322,8 @@ local function handleSduiApiResponse(data)
 
 				if v18 then
 					local v19 = v18
-					local v20 = robloxComponentType
-					local v21 = identifier
 					local success2, result3 = pcall(function()
-						local v27 = createBuilderConfig({
+						local v25 = createBuilderConfig({
 							appPage = surfaceKey,
 							debugName = configCacheKey,
 							getTemplateForRobloxComponent = function(p2)
@@ -346,17 +340,17 @@ local function handleSduiApiResponse(data)
 						})
 
 						local buildConfigForComponent = getSduiClientBindingBuilder().buildConfigForComponent
-						local v29
+						local v27
 
 						if fFlagLuaAppSduiHomePageSupport and v11.componentInputDataGetter then
-							v29 = v11.componentInputDataGetter
+							v27 = v11.componentInputDataGetter
 						else
-							v29 = v13.get
+							v27 = v13.get
 						end
 
-						local v34 = if fFlagSduiErrorPaths then v20 else nil
-						local v35 = if fFlagSduiErrorPaths then v21 else nil
-						return (buildConfigForComponent(v19, v29, v27, nil, nil, nil, nil, v34, v35))
+						local v32 = if fFlagSduiErrorPaths then robloxComponentType else nil
+						local v33 = if fFlagSduiErrorPaths then identifier else nil
+						return (buildConfigForComponent(v19, v27, v25, nil, nil, nil, nil, v32, v33))
 					end)
 
 					if success2 then
@@ -367,64 +361,46 @@ local function handleSduiApiResponse(data)
 						end
 
 						if result2[v12] then
-							local v22 = {
+							local v20 = {
 								name = robloxComponentType,
 								message = `Existing config found for cacheKey {v12}. Need to specify identifer in page entry for multiple configs`
 							}
 
 							if fFlagSduiErrorPaths then
-								addSduiErrorContextFields(v22, result3 and result3.errorContext)
+								addSduiErrorContextFields(v20, result3 and result3.errorContext)
 							end
 
 							sduiLogger.reportError(
 								sduiErrors.SduiErrorType.DuplicateOrMissingIdentifier,
-								v22,
+								v20,
 								surfaceKey
 							)
 						end
 
-						local v22 = {
+						result2[v12] = {
 							config = result3,
 							dataUpdatedTimestamp = os.clock(),
-							identifier = 0,
-							robloxComponentType = 0,
-							category = 0,
-							surfacing = 0
+							identifier = identifier,
+							robloxComponentType = robloxComponentType,
+							category = v11.category,
+							surfacing = v11.surfacing
 						}
-
-						if not (fFlagEnableSduiV2HomepagePrompts or fFlagPromptsHandlerEnabled) then
-							identifier = nil
-						end
-
-						v22.identifier = identifier
-
-						if not (fFlagEnableSduiV2HomepagePrompts or fFlagPromptsHandlerEnabled) then
-							robloxComponentType = nil
-						end
-
-						v22.robloxComponentType = robloxComponentType
-
-						local v23 = if fFlagEnableHomepagePromptsForModalsAndBanners or fFlagPromptsHandlerEnabled then v11.category else nil
-						v22.category = v23
-
-						v22.surfacing = v11.surfacing
-						result2[v12] = v22
 					else
-						local v22 = {
+						local v20 = {
 							name = robloxComponentType,
 							message = `{result3}`
 						}
 
 						if fFlagSduiErrorPaths then
 							addSduiErrorContextFields(
-								v22,
+								v20,
 								createErrorContextForRCT(robloxComponentType, v11)
 							)
 						end
 
 						sduiLogger.reportError(
 							sduiErrors.SduiErrorType.FailedToBuildClientBindingConfig,
-							v22,
+							v20,
 							surfaceKey
 						)
 					end

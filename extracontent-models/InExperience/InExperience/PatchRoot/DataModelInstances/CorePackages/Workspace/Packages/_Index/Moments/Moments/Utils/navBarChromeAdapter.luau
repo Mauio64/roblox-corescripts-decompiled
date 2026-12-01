@@ -27,6 +27,13 @@ local function createNavBarChromeAdapter(options)
 			end
 
 			visibilityControl.show()
+		end,
+		followDrag = function(p: number)
+			local onTouchMoved = visibilityControl.onTouchMoved
+
+			if isEnabled and onTouchMoved ~= nil then
+				onTouchMoved(p)
+			end
 		end
 	}
 end

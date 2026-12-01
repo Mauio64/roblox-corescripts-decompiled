@@ -20,7 +20,6 @@ local useHomeStartupSnapshot = require("@game/CorePackages/Workspace/Packages/_I
 local HomeConstants = require("@game/CorePackages/Workspace/Packages/_Index/Home/Home/HomeConstants")
 local HomePageSession = require("@game/CorePackages/Workspace/Packages/_Index/Home/Home/HomePageSession")
 local fFlagLuaAppAddHomeExtraTopPadding = require("@game/CorePackages/Workspace/Packages/_Workspace/Home/SharedFlags").FFlagLuaAppAddHomeExtraTopPadding
-local fFlagLuaAppSduiVideoThumbnail = require("@game/CorePackages/Workspace/Packages/_Workspace/Home/SharedFlags").FFlagLuaAppSduiVideoThumbnail
 local fFlagLuaAppOneByTwoHoverIdleAutoplay = require("@game/CorePackages/Workspace/Packages/_Workspace/Home/SharedFlags").FFlagLuaAppOneByTwoHoverIdleAutoplay
 
 local fFlagLuaAppSduiSuppressVideoDetectorDuringScroll = require("@game/CorePackages/Workspace/Packages/_Workspace/Home/SharedFlags").FFlagLuaAppSduiSuppressVideoDetectorDuringScroll
@@ -88,8 +87,7 @@ local function HomeContentEntryPoint(props)
 	end, {})
 
 	useHomeCollectionLayoutSync()
-
-	local v9 = nil
+	local v9
 
 	if fFlagLuaAppOneByTwoHoverIdleAutoplay then
 		local v10 = Responsive.usePreferredInput()
@@ -97,8 +95,8 @@ local function HomeContentEntryPoint(props)
 
 		local playbackDetectionMethod = VideoUtils.getPlaybackDetectionMethod(v10, v11)
 
-		v9 = VideoUtils.useFeedVideoPlaybackContext(nil, nil, nil, nil, playbackDetectionMethod)
-	elseif fFlagLuaAppSduiVideoThumbnail then
+		v9 = VideoUtils.useFeedVideoPlaybackContext(nil, nil, playbackDetectionMethod)
+	else
 		local v10 = Responsive.usePreferredInput() == Responsive.Input.Touch
 
 		v9 = React.useMemo(function()
@@ -197,13 +195,7 @@ local function HomeContentEntryPoint(props)
 	v12.feedTopMargin = v5
 	v12.stickyTopPadding = props.feedTopMargin
 	v12.scrollAway = props.scrollAway
-
-	if not (fFlagLuaAppSduiVideoThumbnail or fFlagLuaAppOneByTwoHoverIdleAutoplay) then
-		v9 = nil
-	end
-
 	v12.videoPlaybackContext = v9
-
 	v12.handleBackButton = if fFlagAppPageShellScrollToTopFocus then false else nil
 	local v14 = if fFlagAppPageShellScrollToTopFocus then props.defaultFocusRef else nil
 	v12.defaultFocusRef = v14

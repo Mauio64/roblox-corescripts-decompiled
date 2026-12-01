@@ -20,6 +20,7 @@ require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/
 local fFlagLuaAppUserSeenCollectionUnifiedFields = SharedFlags.FFlagLuaAppUserSeenCollectionUnifiedFields
 local fFlagLuaAppEnableSduiHomePage = SharedFlags.FFlagLuaAppEnableSduiHomePage
 local fFlagPymkCarouselExtendProps = SharedFlags.FFlagPymkCarouselExtendProps
+local fFlagProfilePlatformSeededPymk = SharedFlags.FFlagProfilePlatformSeededPymk
 
 local function PYMKCarouselEntryPoint(props)
 	local v5 = useLocalUserId()
@@ -104,7 +105,8 @@ local function PYMKCarouselEntryPoint(props)
 		sortAnalyticsData = 0,
 		recommendations = 0,
 		onRecommendationsShown = 0,
-		analyticsSurface = 0
+		analyticsSurface = 0,
+		seedUserDisplayName = 0
 	}
 
 	local v13 = if fFlagLuaAppUserSeenCollectionUnifiedFields then props.sortAnalyticsData else nil
@@ -117,6 +119,8 @@ local function PYMKCarouselEntryPoint(props)
 	v12.onRecommendationsShown = v15
 	local v16 = if fFlagPymkCarouselExtendProps then props.analyticsSurface else nil
 	v12.analyticsSurface = v16
+	local v17 = if fFlagProfilePlatformSeededPymk then props.seedUserDisplayName else nil
+	v12.seedUserDisplayName = v17
 	return createElement(PYMKCollectionCarousel, v12)
 end
 

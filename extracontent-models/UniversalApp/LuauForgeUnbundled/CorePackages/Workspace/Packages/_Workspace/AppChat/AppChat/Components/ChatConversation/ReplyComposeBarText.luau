@@ -7,7 +7,7 @@ local text = Foundation.Text
 
 local v5 = { layoutOrder = 2, userText = "", contentText = "" }
 
-function LUAUFORGE_MODULE_GLOBALS_hzY_ReplyComposeBarText(p2)
+function LUAUFORGE_MODULE_GLOBALS_hKa_ReplyComposeBarText(p2)
 	local union = Cryo.Dictionary.union(v5, p2)
 
 	return React.createElement(
@@ -28,4 +28,4 @@ function LUAUFORGE_MODULE_GLOBALS_hzY_ReplyComposeBarText(p2)
 	)
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_hzY_ReplyComposeBarText)
+return React.memo(LUAUFORGE_MODULE_GLOBALS_hKa_ReplyComposeBarText)

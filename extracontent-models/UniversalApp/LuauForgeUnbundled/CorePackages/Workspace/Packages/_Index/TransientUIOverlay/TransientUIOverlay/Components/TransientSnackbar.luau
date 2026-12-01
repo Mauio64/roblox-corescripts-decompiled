@@ -2,7 +2,7 @@ local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Tra
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/TransientUIOverlay/React")
 
 local foundationProvider = Foundation.FoundationProvider
-local snackbar = Foundation.Snackbar
+local snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local view = Foundation.View
 local usePreferences = Foundation.Hooks.usePreferences
 local useTokens = Foundation.Hooks.useTokens
@@ -13,7 +13,7 @@ local function TransientSnackbar(props)
 	local v5 = useTokens()
 	local v6 = usePreferences()
 
-	local element = React.createElement(snackbar, {
+	local element = React.createElement(snackbar_DEPRECATED, {
 		title = props.title,
 		icon = props.icon,
 		action = props.actionText and {

@@ -13,8 +13,8 @@ local v5 = {
 	[RequestType.VIPServer] = productTypeEnum.VIPServer
 }
 
-function LUAUFORGE_MODULE_GLOBALS_bhl_getProductTypeFromRequestType(p2)
+function LUAUFORGE_MODULE_GLOBALS_bkB_getProductTypeFromRequestType(p2)
 	return v5[p2] or productTypeEnum.Unknown
 end
 
-return LUAUFORGE_MODULE_GLOBALS_bhl_getProductTypeFromRequestType
+return LUAUFORGE_MODULE_GLOBALS_bkB_getProductTypeFromRequestType

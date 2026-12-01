@@ -333,7 +333,7 @@ return React.memo(function(props, _)
 		local onSwitchAccountActivated
 
 		if FlyoutAccountSwitcherIXP.isUsernameAccountSwitcherEnabled() then
-			onSwitchAccountActivated = v14.onActivated
+			onSwitchAccountActivated = v14.onProfileActivated
 		end
 
 		v15.onSwitchAccountActivated = onSwitchAccountActivated
@@ -500,7 +500,7 @@ return React.memo(function(props, _)
 		local onSwitchAccountActivated
 
 		if FlyoutAccountSwitcherIXP.isUsernameAccountSwitcherEnabled() then
-			onSwitchAccountActivated = v14.onActivated
+			onSwitchAccountActivated = v14.onBottomButtonActivated
 		else
 			onSwitchAccountActivated = props.onSwitchAccountActivated
 		end

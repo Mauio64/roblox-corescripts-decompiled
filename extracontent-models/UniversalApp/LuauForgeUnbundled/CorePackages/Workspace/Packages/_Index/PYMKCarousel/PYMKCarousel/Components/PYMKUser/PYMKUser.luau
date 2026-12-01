@@ -16,6 +16,7 @@ require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/
 local FFlagPymkCarouselPresenceStoreMigration = require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/Flags/FFlagPymkCarouselPresenceStoreMigration")
 local fFlagLuaAppEnableSduiHomePage = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SharedFlags").FFlagLuaAppEnableSduiHomePage
 local fFlagPymkCarouselExtendProps = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SharedFlags").FFlagPymkCarouselExtendProps
+local fFlagProfilePlatformSeededPymk = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SharedFlags").FFlagProfilePlatformSeededPymk
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/UserList")
 
@@ -95,22 +96,27 @@ return function(data)
 	v10.recommendation = v11
 	local v12 = usePrimaryCta(v10)
 
-	local v13 = useContextualInfo({ recommendation = v7, hasIncomingFriendRequest = v6 })
+	local v15 = if fFlagProfilePlatformSeededPymk then data.seedUserDisplayName else nil
+	local v16 = useContextualInfo({
+		recommendation = v7,
+		hasIncomingFriendRequest = v6,
+		seedUserDisplayName = v15
+	})
 
-	local v14 = {
+	local v17 = {
 		subtitle = false,
 		contextualInfo = v7.contextType == nil
 	}
 
-	local v16 = { userId = id, entityType = 0, forceFetchUserPresence = 0 }
+	local v19 = { userId = id, entityType = 0, forceFetchUserPresence = 0 }
 
-	local v17 = if FFlagPymkCarouselPresenceStoreMigration then data.entity.type else nil
-	v16.entityType = v17
-	local v18 = if FFlagPymkCarouselPresenceStoreMigration then data.forceFetchUserPresence else nil
-	v16.forceFetchUserPresence = v18
-	local v19 = useUserPresence(v16)
+	local v20 = if FFlagPymkCarouselPresenceStoreMigration then data.entity.type else nil
+	v19.entityType = v20
+	local v21 = if FFlagPymkCarouselPresenceStoreMigration then data.forceFetchUserPresence else nil
+	v19.forceFetchUserPresence = v21
+	local v22 = useUserPresence(v19)
 
-	local v21 = {
+	local v24 = {
 		userId = id,
 		openProfilePeekView = data.openProfilePeekView,
 		absolutePosition = data.absolutePosition,
@@ -118,22 +124,22 @@ return function(data)
 		recommendationSessionId = data.recommendationSessionId,
 		fireAnalyticsEvent = data.fireAnalyticsEvent,
 		friendshipStatus = v8,
-		userPresenceType = v19,
+		userPresenceType = v22,
 		analyticsSurface = 0
 	}
 
-	local v22 = if fFlagPymkCarouselExtendProps then data.analyticsSurface else nil
-	v21.analyticsSurface = v22
-	local v23 = useOnActivatedTile(v21)
+	local v25 = if fFlagPymkCarouselExtendProps then data.analyticsSurface else nil
+	v24.analyticsSurface = v25
+	local v26 = useOnActivatedTile(v24)
 
 	local row = data.createRow({
 		primaryCta = v12,
 		secondaryCta = nil,
-		contextualInfo = v13,
-		loadingState = v14,
-		presence = v19,
+		contextualInfo = v16,
+		loadingState = v17,
+		presence = v22,
 		trailingContent = nil,
-		onRowActivated = v23
+		onRowActivated = v26
 	})
 
 	if row then

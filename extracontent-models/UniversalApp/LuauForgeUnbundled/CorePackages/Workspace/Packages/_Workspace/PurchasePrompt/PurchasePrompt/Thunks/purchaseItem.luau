@@ -57,7 +57,7 @@ local fFlagLuaAppsEnablePromptVIPServerPurchase = require("@game/CorePackages/Wo
 
 local v5 = { Network, Analytics, ExternalSettings }
 
-function LUAUFORGE_MODULE_GLOBALS_bia_isLuaPurchase(p2)
+function LUAUFORGE_MODULE_GLOBALS_blr_isLuaPurchase(p2)
 	if p2 == nil then
 		return false
 	end
@@ -159,7 +159,7 @@ local function purchaseItem()
 					v11 = collectibleItemId
 				end
 
-				if LUAUFORGE_MODULE_GLOBALS_bia_isLuaPurchase(state2.productPayload) then
+				if LUAUFORGE_MODULE_GLOBALS_blr_isLuaPurchase(state2.productPayload) then
 					if
 						FFlagMockDevSubPurchaseInStudio
 						and fFlagEnableUnifiedPurchaseFlowForDevSubs

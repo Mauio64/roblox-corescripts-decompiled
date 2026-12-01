@@ -24,14 +24,13 @@ local SetPurchaseAnalyticsMetadata = require("@game/CorePackages/Workspace/Packa
 
 local fFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow
 local fFlagEnablePurchasePayloadInExperienceShop = SharedFlags.FFlagEnablePurchasePayloadInExperienceShop
-local fFlagPassShopPurchaseSurfaceToBuyModal = SharedFlags.FFlagPassShopPurchaseSurfaceToBuyModal
 local FFlagSkipBuyDelayForExperienceShop = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Flags/FFlagSkipBuyDelayForExperienceShop")
 require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/types")
 
 local fFlagPurchasePromptSubtitleForTimedOptions = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagPurchasePromptSubtitleForTimedOptions
 local fFlagAXMISWithBlackbird = SharedFlags.FFlagAXMISWithBlackbird
 local fFlagEnableRobuxInExperienceShop = SharedFlags.FFlagEnableRobuxInExperienceShop
-local defineFastFlag = game:DefineFastFlag("PurchasePromptElevateDisplayOrder", false)
+local fFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 
 local WindowState = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Enums/WindowState")
 local PromptState = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Enums/PromptState")
@@ -115,8 +114,10 @@ local v7 = {
 
 		local v8 = { AutoLocalize = false, IgnoreGuiInset = true }
 
-		if defineFastFlag then
-			v8.DisplayOrder = 10
+		v8.DisplayOrder = 10
+
+		if fFlagKeepSideSheetOpenBesideMenu then
+			v8.DisplayOrder = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/InExperienceSideSheetStore/Constants").PurchasePromptDisplayOrder
 		end
 
 		local element = roact.createElement("ScreenGui", v8, {
@@ -144,7 +145,7 @@ local v7 = {
 			store:dispatch(SetProductPayload(p2))
 		end
 
-		if fFlagPassShopPurchaseSurfaceToBuyModal and p3 then
+		if p3 then
 			store:dispatch(SetPurchaseAnalyticsMetadata({
 				surface = p3.surface,
 				productUniverseId = p3.productUniverseId

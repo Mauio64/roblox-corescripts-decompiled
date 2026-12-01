@@ -8,7 +8,7 @@ local useAppPolicy = require("@game/CorePackages/Workspace/Packages/_Workspace/A
 
 local fFlagEnableStickyShortcutBarOnAllPlatforms = require("@game/CorePackages/Workspace/Packages/_Workspace/AppShortcutBar/SharedFlags").FFlagEnableStickyShortcutBarOnAllPlatforms
 
-function LUAUFORGE_MODULE_GLOBALS_bRW_AppShortcutBarContainer(p2)
+function LUAUFORGE_MODULE_GLOBALS_bZt_AppShortcutBarContainer(p2)
 	local joined = useAppShortcutBarProps()
 
 	if not (useAppPolicy(function(p3)
@@ -29,4 +29,4 @@ function LUAUFORGE_MODULE_GLOBALS_bRW_AppShortcutBarContainer(p2)
 	return createElement(AppStickyShortcutBar, joined)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_bRW_AppShortcutBarContainer
+return LUAUFORGE_MODULE_GLOBALS_bZt_AppShortcutBarContainer

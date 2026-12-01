@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/hYS"))
+return require("@game/CorePackages/Workspace/Packages/AuthCommon").Http.Requests.LoginRequests

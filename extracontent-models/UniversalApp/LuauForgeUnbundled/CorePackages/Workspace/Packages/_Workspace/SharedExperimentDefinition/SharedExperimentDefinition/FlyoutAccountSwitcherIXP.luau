@@ -1,3 +1,5 @@
+local fFlagFlyoutKeepSwitchAccountBottomButton = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedExperimentDefinition/SharedFlags").FFlagFlyoutKeepSwitchAccountBottomButton
+
 local defineFastFlag = game:DefineFastFlag("EnableFlyoutUsernameAccountSwitcher", false)
 local defineFastFlag2 = game:DefineFastFlag("FlyoutEnableSwitchAccountTooltip", false)
 local defineFastInt = game:DefineFastInt("FlyoutUsernameAccountSwitcherVariant", 0)
@@ -16,6 +18,10 @@ return {
 		return defineFastFlag and defineFastInt == 2
 	end,
 	isBottomButtonEnabled = function()
+		if defineFastFlag and fFlagFlyoutKeepSwitchAccountBottomButton then
+			return true
+		end
+
 		local v5 = not defineFastFlag or defineFastInt ~= 1
 
 		if v5 then

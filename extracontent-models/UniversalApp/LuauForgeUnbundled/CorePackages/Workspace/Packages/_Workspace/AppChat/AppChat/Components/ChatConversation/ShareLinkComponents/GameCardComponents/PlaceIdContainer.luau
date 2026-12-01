@@ -126,7 +126,7 @@ if FFlagAppChatUseDataHydrationForPlaceInfos then
 	useRoduxUniverseId = useDataHydrationUniverseId
 end
 
-function LUAUFORGE_MODULE_GLOBALS_hwi_PlaceIdContainer(p2)
+function LUAUFORGE_MODULE_GLOBALS_hGb_PlaceIdContainer(p2)
 	local joined = Cryo.Dictionary.join(v8, p2)
 
 	local v9, v10 = useRoduxUniverseId(joined.placeId, joined.networkImpl)
@@ -157,4 +157,4 @@ function LUAUFORGE_MODULE_GLOBALS_hwi_PlaceIdContainer(p2)
 	})
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hwi_PlaceIdContainer)
+return memo(LUAUFORGE_MODULE_GLOBALS_hGb_PlaceIdContainer)

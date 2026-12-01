@@ -1,5 +1,7 @@
-local function decodeBuildSuggestionsResponse(p2)
-	local chips = if typeof(p2) == "table" then p2.chips else nil
+local fFlagBuildFTUXChipInfiniteScroll = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagBuildFTUXChipInfiniteScroll
+
+local function decodeBuildSuggestionsResponse(data)
+	local chips = if typeof(data) == "table" then data.chips else nil
 	local options = if typeof(chips) == "table" then chips.options else nil
 
 	if typeof(options) ~= "table" then
@@ -16,10 +18,15 @@ local function decodeBuildSuggestionsResponse(p2)
 		table.insert(v5, { value = option.value })
 	end
 
-	return {
-		prompt = if typeof(p2.prompt) == "string" then p2.prompt else nil,
-		chips = v5
-	}
+	local prompt = if typeof(data.prompt) == "string" then data.prompt else nil
+	local seed
+
+	if fFlagBuildFTUXChipInfiniteScroll and typeof(data.seed) == "string" then
+		seed = data.seed
+	end
+
+	local v6 = if fFlagBuildFTUXChipInfiniteScroll and typeof(data.cursor) == "string" then data.cursor else nil
+	return { prompt = prompt, seed = seed, cursor = v6, chips = v5 }
 end
 
 return decodeBuildSuggestionsResponse

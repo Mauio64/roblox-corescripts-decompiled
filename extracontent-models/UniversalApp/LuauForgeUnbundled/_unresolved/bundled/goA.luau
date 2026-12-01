@@ -1,1 +1,1 @@
-return { useClearFocusOnUnmount = require("@luauforge/bundled/goB") }
+return require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/RobloxAppEnums").LoginStatus

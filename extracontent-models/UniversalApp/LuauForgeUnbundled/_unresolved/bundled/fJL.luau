@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/ServiceContractsProto/ServiceContractsProto"))
+return (require("@game/CorePackages/Workspace/Packages/_Index/SocialModalsCommon/SocialModalsCommon"))

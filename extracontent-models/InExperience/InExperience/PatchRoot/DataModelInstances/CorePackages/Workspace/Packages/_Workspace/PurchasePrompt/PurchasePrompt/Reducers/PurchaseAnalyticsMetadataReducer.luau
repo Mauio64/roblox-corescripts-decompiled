@@ -6,8 +6,6 @@ local Rodux = PurchasePromptDeps.Rodux
 
 local SetPurchaseAnalyticsMetadata = require(PurchasePrompt.Actions.SetPurchaseAnalyticsMetadata)
 local CompleteRequest = require(PurchasePrompt.Actions.CompleteRequest)
-local SharedFlags = require(parent.SharedFlags)
-local FFlagPassShopPurchaseSurfaceToBuyModal = SharedFlags.FFlagPassShopPurchaseSurfaceToBuyModal
 
 local v = {}
 
@@ -26,11 +24,7 @@ return (Rodux.createReducer(v, {
 			eventMetadata = p.purchaseAnalyticsMetadata.eventMetadata
 		}
 	end,
-	[CompleteRequest.name] = function(p, _)
-		if FFlagPassShopPurchaseSurfaceToBuyModal then
-			return v
-		end
-
-		return p
+	[CompleteRequest.name] = function(_, _)
+		return v
 	end
 }))

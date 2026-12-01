@@ -18,7 +18,7 @@ local v5 = {
 	style = nil
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hDV_LeaveGroupCell(p2)
+function LUAUFORGE_MODULE_GLOBALS_hOs_LeaveGroupCell(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 
 	local createElement = React.createElement
@@ -50,4 +50,4 @@ function LUAUFORGE_MODULE_GLOBALS_hDV_LeaveGroupCell(p2)
 	})
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hDV_LeaveGroupCell)
+return memo(LUAUFORGE_MODULE_GLOBALS_hOs_LeaveGroupCell)

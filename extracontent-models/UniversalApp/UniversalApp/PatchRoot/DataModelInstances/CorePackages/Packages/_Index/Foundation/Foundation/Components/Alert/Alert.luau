@@ -129,21 +129,13 @@ local function Alert(p, ref2)
 		v5 = false
 	end
 
-	local v6 = state.X * (Flags.FoundationAlertStackTrailingOnOverflow and 0.3 or 0.4)
+	local v6 = state.X * 0.3
 
-	if Flags.FoundationAlertStackTrailingOnOverflow then
-		if not v5 then
-			if v6 > 0 then
-				v5 = v6 < state2
-			else
-				v5 = false
-			end
-		end
-	elseif not v5 then
-		if v2.actions == nil or not (v6 > 0) then
-			v5 = false
-		else
+	if not v5 then
+		if v6 > 0 then
 			v5 = v6 < state2
+		else
+			v5 = false
 		end
 	end
 
@@ -279,7 +271,7 @@ local function Alert(p, ref2)
 		v10.testId = `{v2.testId}--link`
 		trailing = createElement2(View, v9, { Link = createElement3(Link, v10) })
 	elseif v2.link then
-		if v5 and Flags.FoundationAlertLinkWrap then
+		if v5 then
 			trailing = React.createElement(WrappingRichText, {
 				slot = v7.link,
 				text = `<u>{escapeRichText(v2.link.text)}</u>`,
@@ -290,33 +282,17 @@ local function Alert(p, ref2)
 				stateLayer = { affordance = StateLayerAffordance.None }
 			})
 		else
-			local createElement2 = React.createElement
-			local v9 = {
+			trailing = React.createElement(Text, {
 				Text = `<u>{escapeRichText(v2.link.text)}</u>`,
 				RichText = true,
 				tag = v7.link.tag,
 				padding = v7.link.padding,
-				sizeConstraint = 0,
-				stateLayer = 0,
-				onActivated = 0,
+				stateLayer = { affordance = StateLayerAffordance.None },
+				onActivated = v2.link.onActivated,
 				LayoutOrder = 3,
-				testId = 0,
-				onAbsoluteSizeChanged = 0
-			}
-			local sizeConstraint
-
-			if not Flags.FoundationAlertStackTrailingOnOverflow then
-				sizeConstraint = not v5 and v6 > 0 and { MaxSize = Vector2.new(v6, 1e999) } or nil
-			end
-
-			v9.sizeConstraint = sizeConstraint
-
-			v9.stateLayer = { affordance = StateLayerAffordance.None }
-			v9.onActivated = v2.link.onActivated
-
-			v9.testId = `{v2.testId}--link`
-			v9.onAbsoluteSizeChanged = onAbsoluteSizeChanged2
-			trailing = createElement2(Text, v9)
+				testId = `{v2.testId}--link`,
+				onAbsoluteSizeChanged = onAbsoluteSizeChanged2
+			})
 		end
 	elseif buttons then
 		trailing = React.createElement(ButtonGroup, {

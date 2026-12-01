@@ -16,6 +16,9 @@ local useOrientation = Responsive.useOrientation
 
 local ParentContainerContext = require(AppChat.Contexts.ParentContainer.ParentContainerContext)
 local getFFlagAppChatInExperienceTabBarAdjustment = require(AppChat.Flags.getFFlagAppChatInExperienceTabBarAdjustment)
+local toScreenGuiPosition = require(AppChat.Contexts.ParentContainer.toScreenGuiPosition)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 
 local function useParentContainerExtents()
 	local parentContainer = useContext(ParentContainerContext).getParentContainer()
@@ -57,6 +60,9 @@ local function useParentContainerExtents()
 			return function() end
 		end
 
+		local safeZoneOffsetsChangedConnection = nil
+		local ignoreGuiInsetChangedConnection = nil
+
 		local function fn(p, zero, p2) -- 2 equivalent calls inferred from this helper
 			return Vector2.new(math.clamp(p.X, zero.X, p2.X), (math.clamp(p.Y, zero.Y, p2.Y)))
 		end
@@ -66,6 +72,14 @@ local function useParentContainerExtents()
 			local absolutePosition = parentContainer.AbsolutePosition
 			local absoluteSize2 = v.absoluteSize
 			local v10 = Vector2.zero
+
+			if FFlagKeepSideSheetOpenBesideMenu then
+				local screenGui = parentContainer:FindFirstAncestorWhichIsA("ScreenGui")
+
+				if screenGui and screenGui.IgnoreGuiInset then
+					absolutePosition = toScreenGuiPosition(absolutePosition, (GuiService:GetGuiInset()))
+				end
+			end
 
 			if not getFFlagAppChatInExperienceTabBarAdjustment() and v9 then
 				v10 = Vector2.new(0, GuiService:GetSafeZoneOffsets().bottom)
@@ -84,11 +98,16 @@ local function useParentContainerExtents()
 		local absoluteSizeChangedConnection = parentContainer:GetPropertyChangedSignal("AbsoluteSize"):Connect(onSafeZoneOffsetsChanged)
 
 		local absolutePositionChangedConnection = parentContainer:GetPropertyChangedSignal("AbsolutePosition"):Connect(onSafeZoneOffsetsChanged)
-		local safeZoneOffsetsChangedConnection
 
-		if getFFlagAppChatInExperienceTabBarAdjustment() then
-			safeZoneOffsetsChangedConnection = nil
-		else
+		if FFlagKeepSideSheetOpenBesideMenu then
+			local screenGui = parentContainer:FindFirstAncestorWhichIsA("ScreenGui")
+
+			if screenGui then
+				ignoreGuiInsetChangedConnection = screenGui:GetPropertyChangedSignal("IgnoreGuiInset"):Connect(onSafeZoneOffsetsChanged)
+			end
+		end
+
+		if not getFFlagAppChatInExperienceTabBarAdjustment() then
 			safeZoneOffsetsChangedConnection = GuiService.SafeZoneOffsetsChanged:Connect(onSafeZoneOffsetsChanged)
 		end
 
@@ -101,6 +120,14 @@ local function useParentContainerExtents()
 
 			if absolutePositionChangedConnection and absolutePositionChangedConnection.Connected then
 				absolutePositionChangedConnection:Disconnect()
+			end
+
+			if
+				FFlagKeepSideSheetOpenBesideMenu
+				and ignoreGuiInsetChangedConnection
+				and ignoreGuiInsetChangedConnection.Connected
+			then
+				ignoreGuiInsetChangedConnection:Disconnect()
 			end
 
 			if

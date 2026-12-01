@@ -12,7 +12,8 @@ return function(callback, data)
 		password = 0,
 		birthday = 0,
 		email = 0,
-		gender = 0
+		gender = 0,
+		agreementIds = 0
 	}
 
 	local v8 = if data.password ~= "" then data.password else nil
@@ -25,6 +26,7 @@ return function(callback, data)
 	v7.email = v10
 
 	v7.gender = data.gender
+	v7.agreementIds = data.agreementIds
 	local jsonEncode = HttpService:JSONEncode(v7)
 
 	return callback(v5(), "POST", {

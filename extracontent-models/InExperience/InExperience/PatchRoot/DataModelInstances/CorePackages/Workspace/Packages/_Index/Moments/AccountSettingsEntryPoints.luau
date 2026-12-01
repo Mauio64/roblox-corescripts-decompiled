@@ -1,5 +1,5 @@
-local index = script.Parent.Parent.Parent._Index
+local Workspace = script.Parent.Parent.Parent._Workspace
 
-local AccountSettingsEntryPoints = require(index.AccountSettingsEntryPoints.AccountSettingsEntryPoints)
+local AccountSettingsEntryPoints = require(Workspace.AccountSettingsEntryPoints.AccountSettingsEntryPoints)
 
 return AccountSettingsEntryPoints

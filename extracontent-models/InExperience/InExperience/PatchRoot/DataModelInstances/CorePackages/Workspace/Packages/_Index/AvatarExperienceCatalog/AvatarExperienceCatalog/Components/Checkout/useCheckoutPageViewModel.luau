@@ -21,6 +21,7 @@ local RealtimeDelivery = require(parent.RealtimeDelivery)
 local RobloxEventReceiver = RealtimeDelivery.RobloxEventReceiver
 
 require(AvatarExperienceCatalog.Components.Checkout.CheckoutPage)
+local getDeselectedItemPosition = require(AvatarExperienceCatalog.Components.Checkout.getDeselectedItemPosition)
 
 local PurchaseItemsSuccessThunk = require(AvatarExperienceCatalog.State.Thunks.PurchaseItemsSuccessThunk)
 local SaveAsAvatarThunk = require(AvatarExperienceCatalog.State.Thunks.SaveAsAvatarThunk)
@@ -68,14 +69,13 @@ local Localization2 = require(parent.Localization)
 local LocalizationRoactContext = Localization2.LocalizationRoactContext
 
 local AvatarExperienceAnalytics = require(parent.AvatarExperienceAnalytics)
-local sendUnifiedEventForDeferredAction = AvatarExperienceAnalytics.sendUnifiedEventForDeferredAction
+local sendPartialUnifiedEventForDeferredAction = AvatarExperienceAnalytics.sendPartialUnifiedEventForDeferredAction
 local getUnifiedLoggingSurface = AvatarExperienceAnalytics.Utils.getUnifiedLoggingSurface
 local getMarketplaceUnifiedAssetType = AvatarExperienceAnalytics.Utils.getMarketplaceUnifiedAssetType
 local getMarketplaceUnifiedBundleType = AvatarExperienceAnalytics.Utils.getMarketplaceUnifiedBundleType
 local sendUnifiedEventsForMultiItemShopping = AvatarExperienceAnalytics.sendUnifiedEventsForMultiItemShopping
 local getUnifiedEventsForMIS = AvatarExperienceAnalytics.Utils.getUnifiedEventsForMIS
 local UnifiedEventLogEnums = AvatarExperienceAnalytics.UnifiedEventLogEnums
-local UnifiedEventLogConstants = AvatarExperienceAnalytics.UnifiedEventLogConstants
 local UnifiedSelectionListStore = AvatarExperienceAnalytics.Store.UnifiedSelectionListStore
 local CartIdService = AvatarExperienceAnalytics.Lib.CartIdService
 
@@ -566,40 +566,24 @@ local function useCheckoutPageViewModel(data)
 								itemType = UnifiedEventLogEnums.MarketplaceUnifiedItemType.BUNDLE
 							end
 
-							local v30 = nil
-							local v31 = nil
-							local elementSizeHeight = nil
-							local elementSizeWidth = nil
-							local screenSizeHeight = nil
-							local screenSizeWidth = nil
+							local gridPositionRow, gridPositionColumn, elementSizeHeight, elementSizeWidth, screenSizeHeight, screenSizeWidth
 
 							if FFlagAXUnifiedEventStrictPayloads then
-								local ATTRIBUTE_PREFIX = UnifiedEventLogConstants.ATTRIBUTE_PREFIX
-								local v32 = ATTRIBUTE_PREFIX .. UnifiedEventLogConstants.FIELD_ITEM_ID
-								local v46 = ATTRIBUTE_PREFIX .. UnifiedEventLogConstants.FIELD_ITEM_TYPE
+								local deselectedItemPosition = getDeselectedItemPosition(
+									UnifiedSelectionListStore.getSelectionList(),
+									v29.itemId,
+									itemType
+								)
 
-								for _, v48 in UnifiedSelectionListStore.getSelectionList() do
-									if
-										tostring(v48[v32]) == tostring(v29.itemId)
-										and tostring(v48[v46]) == tostring(itemType)
-									then
-										v30 = v48[ATTRIBUTE_PREFIX .. UnifiedEventLogConstants.FIELD_GRID_POSITION_ROW]
-
-										v31 = v48[ATTRIBUTE_PREFIX .. UnifiedEventLogConstants.FIELD_GRID_POSITION_COLUMN]
-
-										elementSizeHeight = v48[ATTRIBUTE_PREFIX .. UnifiedEventLogConstants.FIELD_ELEMENT_SIZE_HEIGHT]
-
-										elementSizeWidth = v48[ATTRIBUTE_PREFIX .. UnifiedEventLogConstants.FIELD_ELEMENT_SIZE_WIDTH]
-
-										screenSizeHeight = v48[ATTRIBUTE_PREFIX .. UnifiedEventLogConstants.FIELD_SCREEN_SIZE_HEIGHT]
-
-										screenSizeWidth = v48[ATTRIBUTE_PREFIX .. UnifiedEventLogConstants.FIELD_SCREEN_SIZE_WIDTH]
-										break
-									end
-								end
+								gridPositionRow = deselectedItemPosition.gridPositionRow
+								gridPositionColumn = deselectedItemPosition.gridPositionColumn
+								elementSizeHeight = deselectedItemPosition.elementSizeHeight
+								elementSizeWidth = deselectedItemPosition.elementSizeWidth
+								screenSizeHeight = deselectedItemPosition.screenSizeHeight
+								screenSizeWidth = deselectedItemPosition.screenSizeWidth
 							end
 
-							local v32 = {
+							local v30 = {
 								action = UnifiedEventLogEnums.MarketplaceUnifiedAction.ITEM_DESELECTED,
 								cartId = CartIdService.getCartId(),
 								itemId = v29.itemId,
@@ -622,7 +606,7 @@ local function useCheckoutPageViewModel(data)
 								end
 							end
 
-							v32.itemType = itemType
+							v30.itemType = itemType
 							local assetType
 
 							if v29.itemType == "Asset" then
@@ -633,7 +617,7 @@ local function useCheckoutPageViewModel(data)
 								end
 							end
 
-							v32.assetType = assetType
+							v30.assetType = assetType
 							local bundleType
 
 							if v29.itemType ~= "Asset" then
@@ -644,28 +628,29 @@ local function useCheckoutPageViewModel(data)
 								end
 							end
 
-							v32.bundleType = bundleType
-							local gridPositionRow
+							v30.bundleType = bundleType
+							local gridPositionRow2
 
 							if FFlagAXUnifiedEventStrictPayloads then
-								gridPositionRow = v30 or k
+								gridPositionRow2 = gridPositionRow or k
 							end
 
-							v32.gridPositionRow = gridPositionRow
+							v30.gridPositionRow = gridPositionRow2
 
-							v32.gridPositionColumn = FFlagAXUnifiedEventStrictPayloads and (v31 or 1) or nil
+							v30.gridPositionColumn = FFlagAXUnifiedEventStrictPayloads and (gridPositionColumn or 1)
+								or nil
 
 							if not FFlagAXUnifiedEventStrictPayloads then
 								elementSizeHeight = nil
 							end
 
-							v32.elementSizeHeight = elementSizeHeight
+							v30.elementSizeHeight = elementSizeHeight
 
 							if not FFlagAXUnifiedEventStrictPayloads then
 								elementSizeWidth = nil
 							end
 
-							v32.elementSizeWidth = elementSizeWidth
+							v30.elementSizeWidth = elementSizeWidth
 
 							if FFlagAXUnifiedEventStrictPayloads then
 								if not screenSizeHeight then
@@ -679,7 +664,7 @@ local function useCheckoutPageViewModel(data)
 								screenSizeHeight = nil
 							end
 
-							v32.screenSizeHeight = screenSizeHeight
+							v30.screenSizeHeight = screenSizeHeight
 
 							if FFlagAXUnifiedEventStrictPayloads then
 								if not screenSizeWidth then
@@ -693,10 +678,10 @@ local function useCheckoutPageViewModel(data)
 								screenSizeWidth = nil
 							end
 
-							v32.screenSizeWidth = screenSizeWidth
+							v30.screenSizeWidth = screenSizeWidth
 
-							sendUnifiedEventForDeferredAction(
-								v32,
+							sendPartialUnifiedEventForDeferredAction(
+								v30,
 								FFlagAXUnifiedEventStrictPayloads and {
 									surface = getUnifiedLoggingSurface(v2)
 								} or nil

@@ -1,8 +1,6 @@
 local Moments = script:FindFirstAncestor("Moments")
 local parent = Moments.Parent
 
-local UserInputService = game:GetService("UserInputService")
-
 local React = require(parent.React)
 local Signals = require(parent.Signals)
 local SignalsReact = require(parent.SignalsReact)
@@ -12,6 +10,7 @@ require(script.Parent.Types)
 local snapMath = require(script.Parent.snapMath)
 local usePagerController = require(script.Parent.usePagerController)
 local usePagerInputNavigation = require(script.Parent.usePagerInputNavigation)
+local useTouchScrollEnabled = require(Moments.Hooks.useTouchScrollEnabled)
 local FFlagMomentsFeedSwipeSensitivityConfig = require(Moments.Flags.FFlagMomentsFeedSwipeSensitivityConfig)
 local FIntMomentsFeedSnapSensitivityMilli = require(Moments.Flags.FIntMomentsFeedSnapSensitivityMilli)
 local FIntMomentsFeedAnimationSpeed = require(Moments.Flags.FIntMomentsFeedAnimationSpeed)
@@ -61,38 +60,6 @@ local function PagerItemProviderInner(props)
 end
 
 local memo = React.memo(PagerItemProviderInner)
-
-local function useNativeScrollEnabled()
-	local function isNonTouch(p): boolean -- 1 equivalent call inferred from this helper
-		return p == Enum.UserInputType.MouseWheel
-			or p == Enum.UserInputType.MouseButton1
-			or p == Enum.UserInputType.MouseMovement
-			or p == Enum.UserInputType.Keyboard
-	end
-
-	local state, setState = React.useState(function(): boolean
-		local lastInputType = UserInputService:GetLastInputType()
-		return lastInputType ~= Enum.UserInputType.MouseWheel
-			and lastInputType ~= Enum.UserInputType.MouseButton1
-			and lastInputType ~= Enum.UserInputType.MouseMovement
-			and lastInputType ~= Enum.UserInputType.Keyboard
-	end)
-
-	React.useEffect(function()
-		local lastInputTypeChangedConnection = UserInputService.LastInputTypeChanged:Connect(function(p)
-			if p == Enum.UserInputType.Touch then
-				setState(true)
-			elseif isNonTouch(p) then -- inferred equivalent call
-				setState(false)
-			end
-		end)
-		return function()
-			lastInputTypeChangedConnection:Disconnect()
-		end
-	end, {})
-
-	return state
-end
 
 local function VerticalPager(props)
 	local store = props.store
@@ -147,7 +114,7 @@ local function VerticalPager(props)
 		setState2(p.AbsoluteSize.Y)
 	end, {})
 
-	local v5 = useNativeScrollEnabled()
+	local v5 = useTouchScrollEnabled()
 
 	local v6 = usePagerController({
 		scrollingFrame = state,

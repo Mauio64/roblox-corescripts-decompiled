@@ -9,7 +9,6 @@ local useTokens = Foundation.Hooks.useTokens
 local normalizeFontFace = Foundation.Utility.normalizeFontFace
 local UIBlox = require(parent.UIBlox)
 local Cryo = require(parent.Cryo)
-local LoadableImage = UIBlox.App.Loading.LoadableImage
 local ImageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
 local TextSize = require(parent.TextSize)
 require(parent.SduiCoreSystem)
@@ -29,9 +28,7 @@ local FFlagLuaAppHomePageFirstImageLoadObserver = SharedFlags2.FFlagLuaAppHomePa
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagSduiTileThumbnailPadding = SharedFlags3.FFlagSduiTileThumbnailPadding
 local SharedFlags4 = require(parent.SharedFlags)
-local FFlagLuaAppSduiVideoThumbnail = SharedFlags4.FFlagLuaAppSduiVideoThumbnail
-local SharedFlags5 = require(parent.SharedFlags)
-local FFlagLuaAppSduiGameTileFeedback = SharedFlags5.FFlagLuaAppSduiGameTileFeedback
+local FFlagLuaAppSduiGameTileFeedback = SharedFlags4.FFlagLuaAppSduiGameTileFeedback
 
 local SduiTileInsetImage = require(script.Parent.SduiTileInsetImage)
 
@@ -422,49 +419,12 @@ local function SduiTile(props)
 		if props.imageComponent then
 			thumbnail = props.imageComponent
 		elseif props.image then
-			if FFlagLuaAppSduiVideoThumbnail then
-				thumbnail = React.createElement(SduiDefaultTileImage, {
-					image = props.image,
-					thumbnailBackgroundStyle = props.thumbnailBackgroundStyle,
-					isContained = isContained,
-					cardCornerRadius = cornerRadius
-				})
-			else
-				local createElement4 = React.createElement
-				local backgroundColor2
-
-				if props.thumbnailBackgroundStyle then
-					backgroundColor2 = props.thumbnailBackgroundStyle.Color3 or nil
-				end
-
-				local v20 = {
-					BackgroundColor3 = backgroundColor2,
-					BackgroundTransparency = props.thumbnailBackgroundStyle and props.thumbnailBackgroundStyle.Transparency or 1,
-					Image = props.image,
-					Size = UDim2.new(1, 0, 1, not isContained and 0 or cornerRadius),
-					cornerRadius = UDim.new(0, cornerRadius),
-					showFailedStateWhenLoadingFailed = true,
-					useShimmerAnimationWhileLoading = true,
-					ZIndex = -2,
-					ScaleType = 0,
-					TileSize = 0
-				}
-				local scaleType
-
-				if isContained then
-					scaleType = Enum.ScaleType.Tile
-				end
-
-				v20.ScaleType = scaleType
-				local tileSize
-
-				if isContained then
-					tileSize = UDim2.new(1, 0, 1, -cornerRadius)
-				end
-
-				v20.TileSize = tileSize
-				thumbnail = createElement4(LoadableImage, v20)
-			end
+			thumbnail = React.createElement(SduiDefaultTileImage, {
+				image = props.image,
+				thumbnailBackgroundStyle = props.thumbnailBackgroundStyle,
+				isContained = isContained,
+				cardCornerRadius = cornerRadius
+			})
 		else
 			thumbnail = nil
 		end

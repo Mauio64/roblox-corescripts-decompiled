@@ -1,239 +1,166 @@
 local CorePackages = game:GetService("CorePackages")
-local UserInputService = game:GetService("UserInputService")
 
 local Roact = require(CorePackages.Packages.Roact)
+local RoactNavigation = require(CorePackages.Packages.RoactNavigation)
 local RoactRodux = require(CorePackages.Packages.RoactRodux)
-local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
-local module = require("@luauforge/bundled/egx")
-local RoactGamepad = require(CorePackages.Packages.RoactGamepad)
-local focusable = RoactGamepad.Focusable
-local module2 = require("@luauforge/deferred/gQK")
 
-local logOnOverlayClosed = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Debug.logOnOverlayClosed
+local React = require(CorePackages.Packages.React)
+local Signals = require(CorePackages.Packages.Signals)
+local createComputed = Signals.createComputed
+local selectors = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppToastsRodux/NavigationRodux").Selectors
 
-local module3 = require("@luauforge/deferred/gSd")
+local module = require("@luauforge/deferred/fFA")
+local module2 = require("@luauforge/deferred/fFG")
+local memoize = require("@game/CorePackages/Workspace/Packages/AppCommonLib").memoize
+local t = require(CorePackages.Packages.t)
 
-local module4 = require("@luauforge/deferred/gSg")
-local module5 = require("@luauforge/bundled/dPU")
-local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
-local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
+local module3 = require("@luauforge/bundled/dGL")
+local module4 = require("@luauforge/bundled/dMt")
+local module5 = require("@luauforge/bundled/fIO")
+local module6 = require("@luauforge/bundled/gSd")
+local avatarScreen = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Enums.AvatarScreen
 
-local module6 = require("@luauforge/deferred/gRz")
+local module7 = require("@luauforge/bundled/gSe")
 
-local module7 = require("@luauforge/deferred/gJH")
-local module8 = require("@luauforge/bundled/fvR")
-local isGamepadInput = require("@game/CorePackages/Workspace/Packages/RoactUtils").isGamepadInput
-local compositionTags = require("@luauforge/bundled/gRW").CompositionTags
+local module8 = require("@luauforge/deferred/gSg")
+local fFlagUseNavigationSelectors = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagUseNavigationSelectors
 
-local module9 = require("@luauforge/deferred/fCG")
-local module10 = require("@luauforge/bundled/dAB")
-local externalEventConnection = require("@game/CorePackages/Workspace/Packages/RoactUtils").ExternalEventConnection
+local fFlagSignalsNavP3gAvatarExperience = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagSignalsNavP3gAvatarExperience
+local Cryo = require(CorePackages.Packages.Cryo)
+local SignalsReact = require(CorePackages.Packages.SignalsReact)
+local useSignalState = SignalsReact.useSignalState
+local getLegacyNavigationStore
 
-local UIBlox = require(CorePackages.Packages.UIBlox)
-local withStyle = UIBlox.Style.withStyle
-local verticalScrollViewWithMargin = UIBlox.App.Container.VerticalScrollViewWithMargin
-local loadingStateContainer = UIBlox.App.Container.LoadingStateContainer
-local retrievalStatus = UIBlox.App.Loading.Enum.RetrievalStatus
-local emptyState = UIBlox.App.Indicator.EmptyState
-local fFlagUpdateNoInternetConnectionText = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagUpdateNoInternetConnectionText
+if fFlagSignalsNavP3gAvatarExperience then
+	getLegacyNavigationStore = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppToastsRodux/NavigationRodux").GetLegacyNavigationStore
+else
+	getLegacyNavigationStore = nil
+end
 
-local extended = Roact.PureComponent:extend("SellPage")
+local extended = Roact.Component:extend("AvatarExperienceWrapper")
+
+extended.validateProps = t.strictInterface({
+	routeName = t.string,
+	params = t.interface({ detail = t.string }),
+	currentAppPageName = t.optional(t.string),
+	currentAppPageDetail = t.optional(t.string),
+	unlockNavigation = t.callback
+})
 
 function extended:init()
-	self.state = {
-		isWearAfterPurchaseChecked = false,
-		canvasSizeY = 0,
-		lastInputType = UserInputService:GetLastInputType()
-	}
+	local v5 = module8(self.props.routeName)
+	self.navigationAppContainer = RoactNavigation.createAppContainer(v5, nil)
 
-	function self.fetchSellPageData()
-		local networking = self.props.networking
-		local itemId = self.props.itemId
-		local localUserId = self.props.localUserId
-		return self.props.fetchSellPageData(networking, itemId, localUserId)
-	end
-
-	function self.onContentSizeChanged(p2)
-		self:setState({
-			canvasSizeY = p2.AbsoluteContentSize.Y + 48
-		})
-	end
-
-	self.currentlySellingListRef = Roact.createRef()
-	self.availableToSellListRef = Roact.createRef()
-	self.topBarRef = Roact.createRef()
-	self.emptyStateRef = Roact.createRef()
-
-	function self.onOverlayClosed()
-		logOnOverlayClosed("SellPage", (isGamepadInput(self.state.lastInputType)))
-	end
-end
-
-function extended.didMount(p2)
-	p2.fetchSellPageData()
-end
-
-function extended:renderOnLoaded(p2)
-	return Roact.createElement(module8.PageContent, { ZIndex = 2 }, {
-		ScrollingView = self:renderScrollingView()
-	})
-end
-
-function extended:renderScrollingView()
-	local itemId = self.props.itemId
-	local itemType = self.props.itemType
-
-	local createElement = Roact.createElement
-	local v6 = {
-		size = UDim2.fromScale(1, 1),
-		canvasSizeY = UDim.new(0, self.state.canvasSizeY)
-	}
-	local children = {
-		ListLayout = Roact.createElement("UIListLayout", {
-			FillDirection = Enum.FillDirection.Vertical,
-			HorizontalAlignment = Enum.HorizontalAlignment.Left,
-			Padding = UDim.new(0, 24),
-			SortOrder = Enum.SortOrder.LayoutOrder,
-			[Roact.Change.AbsoluteContentSize] = self.onContentSizeChanged
-		}),
-		PagePadding = Roact.createElement("UIPadding", {
-			PaddingTop = UDim.new(0, 24),
-			PaddingBottom = UDim.new(0, 24)
-		}),
-		CurrentlySellingList = 0,
-		AvailableToSellList = 0
-	}
-
-	local createElement3 = Roact.createElement
-	local currentlySellingListRefsByRef = {
-		["itemId"] = nil,
-		itemId = itemId,
-		LayoutOrder = 2,
-		[Roact.Ref] = self.currentlySellingListRef,
-		NextSelectionUp = self.topBarRef
-	}
-	local v8 = if self.props.availableItemsToSell ~= nil and #self.props.availableItemsToSell > 0 then self.availableToSellListRef else nil
-	currentlySellingListRefsByRef.NextSelectionDown = v8
-
-	currentlySellingListRefsByRef.onOverlayClosed = self.onOverlayClosed
-	children.CurrentlySellingList = createElement3(module4, currentlySellingListRefsByRef)
-
-	local createElement4 = Roact.createElement
-	local availableToSellListRefsByRef = {
-		["itemId"] = nil,
-		itemId = itemId,
-		itemType = itemType,
-		LayoutOrder = 3,
-		[Roact.Ref] = self.availableToSellListRef
-	}
-	local v10 = if self.props.currentlySellingListData == nil or not (#self.props.currentlySellingListData > 0) then self.topBarRef else self.currentlySellingListRef
-	availableToSellListRefsByRef.NextSelectionUp = v10
-
-	availableToSellListRefsByRef.onOverlayClosed = self.onOverlayClosed
-	children.AvailableToSellList = createElement4(module3, availableToSellListRefsByRef)
-	return createElement(verticalScrollViewWithMargin, v6, children)
-end
-
-function extended.renderOnFailed(props, p2)
-	return Roact.createElement(emptyState, {
-		onActivated = props.fetchSellPageData,
-		text = p2.failedMessage,
-		[Roact.Ref] = props.emptyStateRef,
-		NextSelectionUp = props.topBarRef
-	})
-end
-
-function extended:render()
-	return Roact.createElement(module2, {}, { Content = self:renderContents() })
-end
-
-function extended:renderContents()
-	local globalGuiInset = self.props.globalGuiInset
-	local fetchingStatus = self.props.fetchingStatus
-
-	return withStyle(function(p2)
-		return withLocalization({
-			title = "Feature.Catalog.Heading.SellItem",
-			failedMessage = fFlagUpdateNoInternetConnectionText and "Feature.DisplayName.ErrorMessage.SomethingWentWrong" or "Feature.EmptyStatePage.Message.NoInternet"
-		})(function(p3)
-			local theme = p2.Theme
-
-			local v5 = nil
-
-			if fetchingStatus == module10.Done then
-				if
-					self.props.currentlySellingListData == nil
-					or not (#self.props.currentlySellingListData > 0)
-				then
-					if
-						self.props.availableItemsToSell == nil
-						or not (#self.props.availableItemsToSell > 0)
-					then
-						if fetchingStatus == module10.Failed then
-							v5 = self.emptyStateRef
-						end
-					else
-						v5 = self.availableToSellListRef
-					end
-				else
-					v5 = self.currentlySellingListRef
-				end
-			end
-
-			return Roact.createElement(focusable.Frame, {
-				BackgroundColor3 = theme.BackgroundDefault.Color,
-				BackgroundTransparency = theme.BackgroundDefault.Transparency,
-				BorderSizePixel = 0,
-				Position = UDim2.new(0, globalGuiInset.left, 0, globalGuiInset.top),
-				Size = UDim2.fromScale(1, 1),
-				defaultChild = v5,
-				restorePreviousChildFocus = true
-			}, {
-				TopBar = Roact.createElement(module8.Container, {
-					ZIndex = 2,
-					tag = compositionTags.ContentRegion.Header,
-					sideMarginOverride = 0,
-					titleText = p3.title,
-					[Roact.Ref] = self.topBarRef,
-					NextSelectionDown = v5,
-					leftItem = module8.BackButton
-				}),
-				LoadingStateContainer = Roact.createElement(loadingStateContainer, {
-					dataStatus = retrievalStatus.fromRawValue(fetchingStatus),
-					renderOnLoaded = function()
-						return self:renderOnLoaded(p2)
-					end,
-					renderOnFailed = function()
-						return self:renderOnFailed(p3)
-					end
-				}),
-				LastInputChangedListener = Roact.createElement(externalEventConnection, {
-					event = UserInputService.LastInputTypeChanged,
-					callback = function(p4)
-						self:setState({ lastInputType = p4 })
-					end
-				})
-			})
-		end)
+	self.isAndroidBackButtonHandlerDisabled = memoize(function(p3, p4, p5): boolean
+		return p3 ~= module4.AvatarExperienceWrapper and p3 ~= module4.AvatarExperienceWrapperTransparent
+			or p4 ~= p5
 	end)
+
+	self.renderAndroidBackButtonNavigationHandler = memoize(function(p3)
+		return function(p4)
+			return Roact.createElement(module, {
+				canGoBackInRN = not module2(p4.state),
+				navigateBackInRN = p4.pop,
+				disabled = p3
+			})
+		end
+	end)
+
+	local v6 = module7("AvatarExperienceWrapper:" .. self.props.routeName)
+
+	function self.onNavigationStateChange(p3, p4, p5)
+		v6(p3, p4, p5)
+
+		if not p4.isTransitioning then
+			self.props.unlockNavigation()
+		end
+	end
 end
 
-local v5 = RoactRodux.connect(function(data, p2)
-	local localUserId = data.LocalUserId
-	local itemId = p2.itemId
+function extended.render(props)
+	local isAndroidBackButtonHandlerDisabled = props.isAndroidBackButtonHandlerDisabled
+	local currentAppPageName = props.props.currentAppPageName
+	local currentAppPageDetail = props.props.currentAppPageDetail
+	local v5 = if props.props.params then props.props.params.detail or nil else nil
+	local androidBackButtonHandlerDisabled = isAndroidBackButtonHandlerDisabled(
+		currentAppPageName,
+		currentAppPageDetail,
+		v5
+	)
+
+	return Roact.createElement(module5.Provider, {
+		value = avatarScreen.AvatarExperienceRoot
+	}, {
+		SwitchNavigatorVisibleProvider = Roact.createElement(module6.Provider, {
+			value = not androidBackButtonHandlerDisabled
+		}, {
+			NavigationAppContainer = Roact.createElement(props.navigationAppContainer, {
+				onNavigationStateChange = props.onNavigationStateChange,
+				renderAndroidBackButtonNavigationHandler = props.renderAndroidBackButtonNavigationHandler(androidBackButtonHandlerDisabled),
+				params = props.props.params
+			})
+		})
+	})
+end
+
+local function mapStateToProps(p2, p3)
+	local v5
+
+	if fFlagUseNavigationSelectors then
+		v5 = selectors.selectCurrentLegacyPage(p2)
+	else
+		local v6 = p2.Navigation.history[#p2.Navigation.history]
+		v5 = v6[#v6]
+	end
+
 	return {
-		fetchingStatus = performFetch.GetStatus(data, module5.GetSellPageDataKey .. tostring(itemId)),
-		globalGuiInset = data.GlobalGuiInset,
-		localUserId = localUserId,
-		currentlySellingListData = data.AvatarExperience.Catalog.Sell.CurrentlySellingAssets[itemId],
-		availableItemsToSell = data.AvatarExperience.Catalog.Sell.AvailableToSellAssets[itemId]
+		currentAppPageName = if v5 then v5.name or nil else nil,
+		currentAppPageDetail = v5 and v5.detail or nil
 	}
-end, function(callback)
+end
+
+local function mapDispatchToProps(callback)
 	return {
-		fetchSellPageData = function(p2, p3, p4)
-			callback(module9(p2, p3, p4))
+		unlockNavigation = function()
+			if not fFlagSignalsNavP3gAvatarExperience then
+				callback(module3(false))
+			end
 		end
 	}
-end)(extended)
+end
 
-return (module7((module6((roactServices.connect({ networking = module })(v5))))))
+local connect = RoactRodux.connect
+
+if fFlagSignalsNavP3gAvatarExperience then
+	mapStateToProps = nil
+end
+
+local v5 = connect(mapStateToProps, mapDispatchToProps)(extended)
+local v6
+
+if fFlagSignalsNavP3gAvatarExperience then
+	local function AvatarExperienceWrapperWithSignals(p2)
+		local legacyNavigationStore = getLegacyNavigationStore(false)
+		local v7 = useSignalState(legacyNavigationStore.getCurrentPageName)
+
+		local v9 = useSignalState((React.useMemo(function()
+			return createComputed(function(p3)
+				local currentPage = legacyNavigationStore.getCurrentPage(p3)
+				return currentPage and currentPage.detail or nil
+			end)
+		end, { legacyNavigationStore })))
+		return React.createElement(
+			v5,
+			Cryo.Dictionary.union(p2, {
+				currentAppPageName = v7,
+				currentAppPageDetail = v9
+			})
+		)
+	end
+
+	v6 = React.memo(AvatarExperienceWrapperWithSignals)
+else
+	v6 = v5
+end
+
+return v6

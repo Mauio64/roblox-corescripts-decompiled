@@ -31,16 +31,19 @@ local SharedFlags5 = require(parent.SharedFlags)
 local FFlagLuaAppGameImpressionsAddUnifiedFields = SharedFlags5.FFlagLuaAppGameImpressionsAddUnifiedFields
 local SharedFlags6 = require(parent.SharedFlags)
 local FFlagLuaAppSduiLandingPageEnabled = SharedFlags6.FFlagLuaAppSduiLandingPageEnabled
-
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagLuaAppAddAnalyticsDataToSeeAllImpressions = SharedFlags7.FFlagLuaAppAddAnalyticsDataToSeeAllImpressions
+local FFlagAppIaHomeCampaignSubTab = SharedFlags7.FFlagAppIaHomeCampaignSubTab
 local SharedFlags8 = require(parent.SharedFlags)
-local FFlagSduiSearchResultsPageEnabled = SharedFlags8.FFlagSduiSearchResultsPageEnabled
+local FFlagBuildInspirationTab = SharedFlags8.FFlagBuildInspirationTab
 
 local SharedFlags9 = require(parent.SharedFlags)
-local FFlagLuaAppSearchResultsPageGameTileVideo = SharedFlags9.FFlagLuaAppSearchResultsPageGameTileVideo
+local FFlagLuaAppAddAnalyticsDataToSeeAllImpressions = SharedFlags9.FFlagLuaAppAddAnalyticsDataToSeeAllImpressions
 local SharedFlags10 = require(parent.SharedFlags)
-local FFlagLuaAppDiscoveryMomentVideoTelemetry = SharedFlags10.FFlagLuaAppDiscoveryMomentVideoTelemetry
+local FFlagSduiSearchResultsPageEnabled = SharedFlags10.FFlagSduiSearchResultsPageEnabled
+local SharedFlags11 = require(parent.SharedFlags)
+local FFlagLuaAppSduiSearchResultsVideoPreview = SharedFlags11.FFlagLuaAppSduiSearchResultsVideoPreview
+local SharedFlags12 = require(parent.SharedFlags)
+local FFlagLuaAppDiscoveryMomentVideoTelemetry = SharedFlags12.FFlagLuaAppDiscoveryMomentVideoTelemetry
 
 local v = FFlagLuaAppMigrateGameEventsTelemetryService and {
 	eventName = "gameImpressions",
@@ -265,7 +268,7 @@ v6.thumbnailAssetIds = t.optional(t.string)
 v6.thumbnailListIds = t.optional(t.string)
 local videoThumbnailAssetIds
 
-if FFlagLuaAppSearchResultsPageGameTileVideo then
+if FFlagLuaAppSduiSearchResultsVideoPreview then
 	videoThumbnailAssetIds = t.optional(t.string)
 end
 
@@ -475,14 +478,30 @@ if FFlagTraversalHistoryDiscoveryTelemetry then
 end
 
 local v11 = { [AppPage.Home] = v4, [AppPage.Games] = v4 }
-local SduiLandingPage = AppPage.SduiLandingPage
+local Campaign = AppPage.Campaign
+local v12
 
-if not FFlagLuaAppSduiLandingPageEnabled then
+if FFlagAppIaHomeCampaignSubTab then
+	v12 = v4
+end
+
+v11[Campaign] = v12
+local SduiLandingPage = AppPage.SduiLandingPage
+local v13
+
+if FFlagLuaAppSduiLandingPageEnabled then
+	v13 = v4
+end
+
+v11[SduiLandingPage] = v13
+
+local Build = AppPage.Build
+
+if not FFlagBuildInspirationTab then
 	v4 = nil
 end
 
-v11[SduiLandingPage] = v4
-
+v11[Build] = v4
 v11[AppPage.SearchPage] = v7
 v11[AppPage.SearchLandingPage] = v10
 v11.recommended = recommended
@@ -490,19 +509,21 @@ v11.Deeplink = deeplink
 v11.InExpHistoryPage = inExpHistoryPage
 
 return function(object, eventContext, customFields)
-	local v12
+	local v14
 
 	if customFields.seeAllFlag and (eventContext == AppPage.Home or eventContext == AppPage.Games) then
-		v12 = deeplink
+		v14 = deeplink
+	elseif FFlagAppIaHomeCampaignSubTab and customFields.seeAllFlag and eventContext == AppPage.Campaign then
+		v14 = deeplink
 	else
-		v12 = v11[eventContext]
+		v14 = v11[eventContext]
 	end
 
-	if v12 then
-		local v13, v14 = v12(customFields)
+	if v14 then
+		local v15, v16 = v14(customFields)
 
-		if not v13 then
-			DiscoveryEventErrorLogger.reportError("GameImpressionsEventInvalidInterface", v14)
+		if not v15 then
+			DiscoveryEventErrorLogger.reportError("GameImpressionsEventInvalidInterface", v16)
 		end
 	else
 		DiscoveryEventErrorLogger.reportError(

@@ -159,7 +159,11 @@ funnelSteps[draftRecovery] = {
 return {
 	FunnelTypes = funnelTypes,
 	FunnelSteps = funnelSteps,
-	CreationIntentSource = { Captures = "Captures", TopBar = "TopBar" },
+	CreationIntentSource = {
+		Captures = "Captures",
+		CapturesCarousel = "CapturesCarousel",
+		TopBar = "TopBar"
+	},
 	AppNavigationSteps = appNavigationSteps,
 	CreationFlowSteps = creationFlowSteps,
 	MusicEnhancementSteps = musicEnhancementSteps,

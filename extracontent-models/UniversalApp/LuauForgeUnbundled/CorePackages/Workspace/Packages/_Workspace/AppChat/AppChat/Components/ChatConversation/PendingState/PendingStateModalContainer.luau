@@ -46,7 +46,7 @@ local v7 = {
 	pending_state_ineligible = "ConversationIneligibleModal"
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hCP_PendingStateModalContainer(p2)
+function LUAUFORGE_MODULE_GLOBALS_hNh_PendingStateModalContainer(p2)
 	local union = Cryo.Dictionary.union(v5, p2)
 	local v8 = useLocalUserId()
 	local v9 = useAnalytics()
@@ -187,4 +187,4 @@ function LUAUFORGE_MODULE_GLOBALS_hCP_PendingStateModalContainer(p2)
 	return nil
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hCP_PendingStateModalContainer)
+return memo(LUAUFORGE_MODULE_GLOBALS_hNh_PendingStateModalContainer)

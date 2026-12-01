@@ -3,7 +3,6 @@ local parent = Foundation.Parent
 
 local React = require(parent.React)
 
-local Flags = require(Foundation.Utility.Flags)
 local Wrappers = require(Foundation.Utility.Wrappers)
 local Connection = Wrappers.Connection
 local instance = Wrappers.Instance
@@ -33,44 +32,31 @@ local function useClippingRect(p)
 			parent2 = parent2.Parent
 		end
 
-		if Flags.FoundationUnifiedScrimScrolling then
-			setState(v3 ~= nil)
-		end
-
-		if not v3 then
-			if Flags.FoundationUnifiedScrimScrolling then
-				v3 = current
-			else
-				local layerCollector = current:FindFirstAncestorWhichIsA("LayerCollector")
-
-				if layerCollector and layerCollector:IsA("GuiBase2d") then
-					v3 = layerCollector
-				end
-			end
-		end
+		setState(v3 ~= nil)
+		local v4 = v3 or current
 
 		local function update() -- 1 equivalent call inferred from this helper
-			if v3 then
+			if v4 then
 				local absolutePosition = current.AbsolutePosition
 				v2(Rect.new(
-					v3.AbsolutePosition - absolutePosition,
-					v3.AbsolutePosition + v3.AbsoluteSize - absolutePosition
+					v4.AbsolutePosition - absolutePosition,
+					v4.AbsolutePosition + v4.AbsoluteSize - absolutePosition
 				))
 			end
 		end
 
-		local v4 = { Signal.Connect(instance.GetPropertyChangedSignal(current, "AbsolutePosition"), update) }
+		local v5 = { Signal.Connect(instance.GetPropertyChangedSignal(current, "AbsolutePosition"), update) }
 
-		if v3 then
-			table.insert(v4, Signal.Connect(instance.GetPropertyChangedSignal(v3, "AbsolutePosition"), update))
+		if v4 then
+			table.insert(v5, Signal.Connect(instance.GetPropertyChangedSignal(v4, "AbsolutePosition"), update))
 
-			table.insert(v4, Signal.Connect(instance.GetPropertyChangedSignal(v3, "AbsoluteSize"), update))
+			table.insert(v5, Signal.Connect(instance.GetPropertyChangedSignal(v4, "AbsoluteSize"), update))
 		end
 
 		update() -- inferred equivalent call
 		return function()
-			for _, v5 in v4 do
-				Connection.Disconnect(v5)
+			for _, v6 in v5 do
+				Connection.Disconnect(v6)
 			end
 		end
 	end, {})

@@ -19,8 +19,9 @@ require(InExperienceShop.Types)
 local getInExperienceShopStore = require(InExperienceShop.Stores.getInExperienceShopStore)
 local FFlagCloseShopOnTrialRedemption = require(InExperienceShop.Flags.FFlagCloseShopOnTrialRedemption)
 local FFlagShopRobuxPurchaseCompletionModal = require(InExperienceShop.Flags.FFlagShopRobuxPurchaseCompletionModal)
+
+local FFlagEnableContentPersonalizationForExperienceShop = require(InExperienceShop.Flags.FFlagEnableContentPersonalizationForExperienceShop)
 local formatPrice = require(InExperienceShop.Utils.formatPrice)
-local GetFixRobuxTileClickInShop = require(InExperienceShop.Flags.GetFixRobuxTileClickInShop)
 local shopItemSelection = require(InExperienceShop.Utils.shopItemSelection)
 local resolveItemForSelection = shopItemSelection.resolveItemForSelection
 local useShopOfferChip = require(InExperienceShop.Hooks.useShopOfferChip)
@@ -41,7 +42,6 @@ local fn
 local function useShopViewModel(p)
 	local v2 = useTokens()
 	local v3 = useLocalization(v)
-	local fixRobuxTileClickInShop = GetFixRobuxTileClickInShop()
 	local v4 = SignalsReact.useSignalState(getInExperienceShopStore)
 	local v5 = SignalsReact.useSignalState(v4.getCategories)
 	local v6 = SignalsReact.useSignalState(v4.getSections)
@@ -214,19 +214,19 @@ local function useShopViewModel(p)
 			return
 		end
 
-		if resolveItemForSelection(v9.sections, state2, state3, fixRobuxTileClickInShop) == nil then
+		if resolveItemForSelection(v9.sections, state2, state3) == nil then
 			setState2(nil)
 			setState3(nil)
 		end
-	end, { v9.sections, state2, state3, fixRobuxTileClickInShop })
+	end, { v9.sections, state2, state3 })
 
 	local selectedItem = React.useMemo(function()
-		return resolveItemForSelection(v9.sections, state2, state3, fixRobuxTileClickInShop)
-	end, { v9.sections, state2, state3, fixRobuxTileClickInShop })
+		return resolveItemForSelection(v9.sections, state2, state3)
+	end, { v9.sections, state2, state3 })
 
 	local selectedItemDisableBuy = React.useMemo(function()
-		return shopItemSelection.isRobuxBonusOnlySelection(v9.sections, state2, state3, fixRobuxTileClickInShop)
-	end, { v9.sections, state2, state3, fixRobuxTileClickInShop })
+		return shopItemSelection.isRobuxBonusOnlySelection(v9.sections, state2, state3)
+	end, { v9.sections, state2, state3 })
 
 	local onCategorySelected = React.useCallback(function(p2)
 		setState(p2)
@@ -268,13 +268,13 @@ local function useShopViewModel(p)
 	end, {})
 
 	local onItemActivated = React.useCallback(function(p2: string, p3)
-		if not (p3 ~= nil and resolveItemForSelection(v9.sections, p2, p3, fixRobuxTileClickInShop) ~= nil) then
+		if not (p3 ~= nil and resolveItemForSelection(v9.sections, p2, p3) ~= nil) then
 			return
 		end
 
 		setState2(p2)
 		setState3(p3)
-	end, { v9.sections, fixRobuxTileClickInShop })
+	end, { v9.sections })
 
 	local onDetailsClose = React.useCallback(function()
 		setState2(nil)
@@ -310,13 +310,28 @@ local function useShopViewModel(p)
 	end, { setItemsPerRow, setState7 })
 
 	local fFlagEnableReportingFlowForExperienceShop = SharedFlags.FFlagEnableReportingFlowForExperienceShop
+	local isContentPersonalizationEnabled
+
+	if FFlagEnableContentPersonalizationForExperienceShop then
+		local UniversalAppPolicy = require(parent.UniversalAppPolicy)
+		isContentPersonalizationEnabled = UniversalAppPolicy.getAppFeaturePolicies().getShowInContextPersonalizedRecommendationsInExperienceShop()
+	else
+		isContentPersonalizationEnabled = false
+	end
 
 	local buildReportSession = React.useCallback(function()
 		return { abuseVector = AbuseVector.InExperienceShop, targetId = tostring(game.PlaceId) }
 	end, {})
 
-	local v12 = useShopReportOverflow.useShopReportOverflow({
+	local useShopReportOverflow2 = useShopReportOverflow.useShopReportOverflow
+
+	if not FFlagEnableContentPersonalizationForExperienceShop then
+		isContentPersonalizationEnabled = nil
+	end
+
+	local v12 = useShopReportOverflow2({
 		isReportingEnabled = fFlagEnableReportingFlowForExperienceShop,
+		isContentPersonalizationEnabled = isContentPersonalizationEnabled,
 		buildReportSession = buildReportSession
 	})
 
@@ -347,6 +362,7 @@ local function useShopViewModel(p)
 		itemsPerRow = itemsPerRow,
 		onAbsoluteSizeChanged = onAbsoluteSizeChanged,
 		isReportingEnabled = v12.isReportingEnabled,
+		isContentPersonalizationEnabled = v12.isContentPersonalizationEnabled,
 		isOverflowMenuOpen = v12.isOverflowMenuOpen,
 		topBarReportSession = v12.reportSession,
 		onOverflowActivated = v12.onOverflowActivated,

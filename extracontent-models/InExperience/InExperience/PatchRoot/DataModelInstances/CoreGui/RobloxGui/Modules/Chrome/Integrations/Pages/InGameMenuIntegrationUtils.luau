@@ -13,6 +13,8 @@ local Signal = AppCommonLib.Signal
 
 local ChromeUtils = require(Chrome.ChromeShared.Service.ChromeUtils)
 local MappedSignal = ChromeUtils.MappedSignal
+local InExperienceSideSheet = require(CorePackages.Workspace.Packages.InExperienceSideSheet)
+local FFlagKeepSideSheetOpenBesideMenu = InExperienceSideSheet.Flags.FFlagKeepSideSheetOpenBesideMenu
 local InGameMenuIntegrationUtils = {}
 
 function InGameMenuIntegrationUtils.createPageOpenSignal(p: string)
@@ -38,10 +40,21 @@ function InGameMenuIntegrationUtils.toggleIGMPage(p: string, flag: boolean)
 	local SettingsHub = require(RobloxGui.Modules.Settings.SettingsHub)
 	local v = SettingsHub.Instance[p]
 
+	local v2 = FFlagKeepSideSheetOpenBesideMenu
+		and InExperienceSideSheet.getSideSheetVisibility(false)
+		and InExperienceSideSheet.getHasRoomForPeoplePage()
+		and not InExperienceSideSheet.doesMenuPageCloseSideSheet(v.Page.Name)
+
 	if not SettingsHub:GetVisibility() then
-		SettingsHub:SetVisibility(true, false, v)
+		SettingsHub:SetVisibility(true, v2, v)
 	elseif flag then
-		SettingsHub:SetVisibility(false)
+		if v2 then
+			InExperienceSideSheet.registerInGameMenuPeoplePageActions.closeMenuShownBesideSideSheet()
+		else
+			SettingsHub:SetVisibility(false)
+		end
+	elseif v2 then
+		SettingsHub:SwitchToPage(v, true, nil, true)
 	else
 		SettingsHub:SwitchToPage(v, true)
 	end

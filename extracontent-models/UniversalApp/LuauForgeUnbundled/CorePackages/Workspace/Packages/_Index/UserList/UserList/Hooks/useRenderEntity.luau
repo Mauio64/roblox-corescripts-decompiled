@@ -57,7 +57,13 @@ local function useRenderEntity(data)
 					shouldShowNewIndicator = 0,
 					trailingContent = 0,
 					configs = 0,
-					layoutMode = 0
+					layoutMode = 0,
+					primaryCtaEnum = 0,
+					secondaryCtaEnum = 0,
+					onCtaSuccess = 0,
+					contextualInfoSource = 0,
+					onCtaToast = 0,
+					friendshipOriginSourceType = 0
 				}
 
 				local v11 = if fFlagUserListCtaIntegrationEnabled then props.ctaLoading else nil
@@ -70,6 +76,12 @@ local function useRenderEntity(data)
 				v10.trailingContent = props.trailingContent
 				v10.configs = configs
 				v10.layoutMode = layoutMode
+				v10.primaryCtaEnum = props.primaryCtaEnum
+				v10.secondaryCtaEnum = props.secondaryCtaEnum
+				v10.onCtaSuccess = props.onCtaSuccess
+				v10.contextualInfoSource = props.contextualInfoSource
+				v10.onCtaToast = props.onCtaToast
+				v10.friendshipOriginSourceType = props.friendshipOriginSourceType
 				return createElement(view, v6, { createElement2(entityRow, v10) })
 			end, entity, p3)
 		end

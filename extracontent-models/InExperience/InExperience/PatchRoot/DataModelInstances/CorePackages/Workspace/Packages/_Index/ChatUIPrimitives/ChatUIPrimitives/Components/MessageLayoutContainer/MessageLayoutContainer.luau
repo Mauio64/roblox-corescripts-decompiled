@@ -13,6 +13,7 @@ local TextLineEntry = require(script.Parent.TextLineEntry)
 local BubbleEntry = require(script.Parent.BubbleEntry)
 require(ChatUIPrimitives.Types)
 local FFlagExpChatLatestUsernameWithoutRender = require(ChatUIPrimitives.Flags.FFlagExpChatLatestUsernameWithoutRender)
+local FFlagExpChatTCWMessageRowsSubscription = require(ChatUIPrimitives.Flags.FFlagExpChatTCWMessageRowsSubscription)
 
 local function createSlotElementFactory(p, getMessagesMap, fontFace, selectableRows: boolean?, selectionCursor, isTranslationSettingEnabled: boolean?, getLatestMessageId, onLatestUsernameChanged) -- 1 equivalent call inferred from this helper
 	return function(p2)
@@ -33,6 +34,22 @@ end
 local signal = Signals.createSignal({})
 
 local v = { left = UDim.new(0, 8), right = UDim.new(0, 8) }
+
+local function MessageRows(p)
+	local v2 = SignalsReact.useSignalState(p.getChildComponents)
+
+	local v3 = React.useMemo(function()
+		local clone = table.clone(v2)
+		clone["$layout"] = React.createElement("UIListLayout", {
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = UDim.new(0, 2)
+		})
+
+		return clone
+	end, { v2 })
+
+	return React.createElement(React.Fragment, nil, v3)
+end
 
 local function MessageLayoutContainer(props)
 	local messagesSignal = props.messagesSignal or signal
@@ -85,7 +102,7 @@ local function MessageLayoutContainer(props)
 		v3 = TextLineEntry
 	end
 
-	local v4 = useMessagePool({
+	local getChildComponents = useMessagePool({
 		messageIdsSignal = messageIdsSignal,
 		createSlotElement = React.useMemo(function()
 			return createSlotElementFactory( -- inferred equivalent call
@@ -110,17 +127,38 @@ local function MessageLayoutContainer(props)
 		})
 	})
 
-	local v5 = SignalsReact.useSignalState(v4)
+	if FFlagExpChatTCWMessageRowsSubscription then
+		local children = React.useMemo(function()
+			return {
+				rows = React.createElement(MessageRows, { getChildComponents = getChildComponents })
+			}
+		end, { getChildComponents })
+
+		return React.createElement(Foundation.View, {
+			tag = "fill padding-y-xsmall",
+			Size = props.Size or UDim2.fromScale(1, 1)
+		}, {
+			scrollView = React.createElement(BottomLockedScrollView, {
+				Size = UDim2.fromScale(1, 1),
+				contentPadding = props.contentPadding or v,
+				children = children,
+				onScroll = props.onScroll,
+				selectableRows = props.selectableRows
+			})
+		})
+	end
+
+	local v4 = SignalsReact.useSignalState(getChildComponents)
 
 	local children = React.useMemo(function()
-		local clone = table.clone(v5)
+		local clone = table.clone(v4)
 		clone["$layout"] = React.createElement("UIListLayout", {
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			Padding = UDim.new(0, 2)
 		})
 
 		return clone
-	end, { v5 })
+	end, { v4 })
 
 	return React.createElement(Foundation.View, {
 		tag = "fill padding-y-xsmall",

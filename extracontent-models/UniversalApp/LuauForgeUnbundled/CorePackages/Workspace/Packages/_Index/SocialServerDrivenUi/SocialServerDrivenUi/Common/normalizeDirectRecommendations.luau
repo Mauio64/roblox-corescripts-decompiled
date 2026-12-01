@@ -2,6 +2,7 @@ require("@game/CorePackages/Workspace/Packages/_Index/SocialServerDrivenUi/PYMKC
 local FriendsRecommendations = require("@game/CorePackages/Workspace/Packages/_Index/SocialServerDrivenUi/DataHydration/FriendsRecommendations")
 local contextType = FriendsRecommendations.Enums.ContextType
 local FFlagShowClassmatesOnPYMK = require("@game/CorePackages/Workspace/Packages/_Index/SocialServerDrivenUi/SharedFlags/FFlagShowClassmatesOnPYMK")
+local fFlagProfilePlatformSeededPymk = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialServerDrivenUi/SharedFlags").FFlagProfilePlatformSeededPymk
 
 local recommendationType = FriendsRecommendations.FriendRecommendations.RecommendationType
 
@@ -25,6 +26,8 @@ local function normalizeDirectRecommendations(items, p2)
 				v6 = contextType.Frequents
 			elseif FFlagShowClassmatesOnPYMK and v5.contextType == contextType.Classmates then
 				v6 = contextType.Classmates
+			elseif fFlagProfilePlatformSeededPymk and v5.contextType == contextType.FriendOfSeed then
+				v6 = contextType.FriendOfSeed
 			else
 				v6 = contextType.None
 			end

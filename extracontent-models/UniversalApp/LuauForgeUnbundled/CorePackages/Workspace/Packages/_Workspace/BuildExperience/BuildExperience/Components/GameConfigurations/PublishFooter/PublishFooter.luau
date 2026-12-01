@@ -29,7 +29,7 @@ local FFlagBuildCheckGamePermissions = require("@game/CorePackages/Workspace/Pac
 
 local button = Foundation.Button
 local popover = Foundation.Popover
-local snackbar = Foundation.Snackbar
+local snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local view = Foundation.View
 
 local buttonVariant = Foundation.Enums.ButtonVariant
@@ -606,7 +606,7 @@ local function PublishFooter(props)
 	})
 
 	local v35 = Responsive.usePreferredInput() == Responsive.Input.Directional
-	local element = React.createElement(snackbar, {
+	local element = React.createElement(snackbar_DEPRECATED, {
 		LayoutOrder = 1,
 		ref = v34,
 		title = state2,

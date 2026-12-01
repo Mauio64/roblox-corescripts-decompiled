@@ -1,3 +1,6 @@
+local parent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
+
+require(parent.UnifiedEventEnums)
 local UnifiedEventLogEnums = require(script.Parent.UnifiedEventLogEnums)
 
 return {

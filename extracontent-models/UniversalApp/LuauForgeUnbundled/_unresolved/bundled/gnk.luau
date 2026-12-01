@@ -1,3 +1,3 @@
-require("@luauforge/bundled/gnl")
-
-return { AuthFlowPage = require("@luauforge/bundled/gnm"), AuthFlowProvider = require("@luauforge/bundled/gnn") }
+return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("DecrementUnreadTencentNoticeCount", function()
+	return {}
+end)

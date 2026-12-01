@@ -39,13 +39,20 @@ local function TiltLoadingScreenContainer(props)
 
 	local onTopOfCoreBlur = props.deferredJoin ~= nil
 	local v = useExperienceLoadingLifecycle(not onTopOfCoreBlur, props.milestones, props.onDismissComplete)
+	local assetService
+
+	if props.deferredJoin then
+		assetService = props.deferredJoin.assetService
+	end
+
+	local onCancel = props.onCancel
 	local v2
 
 	if props.deferredJoin then
-		v2 = props.deferredJoin.assetService
+		v2 = props.deferredJoin.universeId
 	end
 
-	local milestones, current = useDeferredLoadingLifecycle(onTopOfCoreBlur, v2, props.onCancel)
+	local milestones, current = useDeferredLoadingLifecycle(onTopOfCoreBlur, assetService, onCancel, v2)
 
 	local reducedMotion = UserGameSettings.ReducedMotion
 	local ref = React.useRef(props.onCancel)
@@ -101,7 +108,7 @@ local function TiltLoadingScreenContainer(props)
 	local preferences = React.useMemo(function()
 		return { reducedMotion = reducedMotion }
 	end, { reducedMotion })
-	local onCancel = React.useCallback(function()
+	local onCancel2 = React.useCallback(function()
 		if ref.current then
 			ref.current(true)
 		end
@@ -178,7 +185,7 @@ local function TiltLoadingScreenContainer(props)
 	v7.isDirectionalInput = isDirectionalInput
 	v7.gamepadCancelIcon = gamepadCancelIcon
 	v7.chromeReveal = v.chromeReveal
-	v7.onCancel = onCancel
+	v7.onCancel = onCancel2
 	v7.safeAreaInsets = safeAreaInsets
 	return createElement("ScreenGui", v5, {
 		Foundation = createElement2(foundationProvider, v6, {

@@ -37,6 +37,7 @@ local ReactionEffectsContext = require(script.Parent.Reactions.ReactionEffectsCo
 local MomentGestureLayer = require(script.Parent.Reactions.MomentGestureLayer)
 local ReactionExplosionLayer = require(script.Parent.Reactions.ReactionExplosionLayer)
 local FFlagMomentsFeedAboveNavBar = require(Moments.Flags.FFlagMomentsFeedAboveNavBar)
+local FFlagMomentsHideNavBarOnScroll = require(Moments.Flags.FFlagMomentsHideNavBarOnScroll)
 local GetFFlagMomentsRenderPostAssets = require(parent.MomentsCommon.GetFFlagMomentsRenderPostAssets)
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagMomentsAvatarLookTryOn = SharedFlags2.FFlagMomentsAvatarLookTryOn
@@ -83,24 +84,36 @@ end
 local function OverlayInfoFrame(props)
 	local v = useTokens()
 	local v2 = MomentOverlayInsetContext.useMomentOverlayInset()
+	local v3
+
+	if FFlagMomentsHideNavBarOnScroll then
+		v3 = MomentOverlayInsetContext.useMomentOverlayInsetRatio()
+	end
+
 	local horizontalPadding = props.horizontalPadding
 	local verticalPadding = props.verticalPadding
 	local safeAreaInsets = props.safeAreaInsets
-	local v3 = safeAreaInsets == nil and 0 or safeAreaInsets.left
-	local v4 = safeAreaInsets == nil and 0 or safeAreaInsets.right
-	local v5 = safeAreaInsets == nil and 0 or safeAreaInsets.bottom
-	local v6 = FFlagMomentsFeedAboveNavBar and 0 or v2
-	local v7 = math.max(verticalPadding, v5) + v6
+	local v4 = safeAreaInsets == nil and 0 or safeAreaInsets.left
+	local v5 = safeAreaInsets == nil and 0 or safeAreaInsets.right
+	local v6 = safeAreaInsets == nil and 0 or safeAreaInsets.bottom
+	local v7 = FFlagMomentsFeedAboveNavBar and 0 or v2
+	local v8 = math.max(verticalPadding, v6) + v7
 
 	if v2 > 0 then
-		v7 = v.Padding.Medium + v6
+		v8 = v.Padding.Medium + v7
+	end
+
+	local bottom = UDim.new(0, v8)
+
+	if v3 ~= nil and v2 > 0 then
+		bottom = MomentOverlayInsetContext.mapSlidingInsetPadding(v3, v2, v.Padding.Medium)
 	end
 
 	local padding = {
 		top = UDim.new(0, verticalPadding),
-		left = UDim.new(0, (math.max(horizontalPadding, v3))),
-		right = UDim.new(0, (math.max(horizontalPadding, v4))),
-		bottom = UDim.new(0, v7)
+		left = UDim.new(0, (math.max(horizontalPadding, v4))),
+		right = UDim.new(0, (math.max(horizontalPadding, v5))),
+		bottom = bottom
 	}
 
 	return React.createElement(View, {

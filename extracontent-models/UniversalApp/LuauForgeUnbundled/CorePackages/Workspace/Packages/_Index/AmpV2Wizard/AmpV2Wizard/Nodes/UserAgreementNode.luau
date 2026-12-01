@@ -20,6 +20,7 @@ local linkBehavior = InlineRichText.Enums.LinkBehavior
 require("@game/CorePackages/Workspace/Packages/_Index/AmpV2Wizard/AmpV2Wizard/Types")
 local FullPageChrome = require("@game/CorePackages/Workspace/Packages/_Index/AmpV2Wizard/AmpV2Wizard/FullPageChrome")
 local OdpAnalytics = require("@game/CorePackages/Workspace/Packages/_Index/AmpV2Wizard/AmpV2Wizard/OdpAnalytics")
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/AmpV2Wizard/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 local prepareRichTextCopy = InlineRichText.prepareRichTextCopy
 
 local function canonicalLegalUrl(value)
@@ -71,21 +72,33 @@ local function renderBullet(p2, k)
 	local v7 = { Leading = renderBulletLeading(p2), Copy = 0 }
 	local createElement2 = React.createElement
 
+	local createElement3 = React.createElement
+
+	local v13 = if fFlagLuaAppAddTestIdsForArrow then `amp-v2-wizard-user-agreement-bullet-{k}-title` else nil
 	local v10 = {
-		Title = React.createElement(text, {
+		Title = createElement3(text, {
+			testId = v13,
 			Text = p2.title,
 			tag = "size-full-0 auto-y text-title-large text-wrap text-align-x-left content-emphasis",
 			LayoutOrder = 1
 		}),
 		Description = 0
 	}
+	local v14
 
-	local v11 = if p2.description ~= nil and p2.description ~= "" then React.createElement(text, {
-		Text = p2.description,
-		tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-left content-default",
-		LayoutOrder = 2
-	}) else nil
-	v10.Description = v11
+	if not (p2.description == nil or p2.description == "") then
+		local createElement4 = React.createElement
+
+		local v17 = if fFlagLuaAppAddTestIdsForArrow then `amp-v2-wizard-user-agreement-bullet-{k}-description` else nil
+		v14 = createElement4(text, {
+			testId = v17,
+			Text = p2.description,
+			tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-left content-default",
+			LayoutOrder = 2
+		})
+	end
+
+	v10.Description = v14
 	v7.Copy = createElement2(view, {
 		tag = "col fill gap-xsmall auto-y",
 		LayoutOrder = 2
@@ -188,6 +201,7 @@ local function UserAgreementNode(props)
 
 	local v27 = {
 		Title = React.createElement(text, {
+			testId = fFlagLuaAppAddTestIdsForArrow and "amp-v2-wizard-user-agreement-title" or nil,
 			Text = props2.title,
 			tag = "size-full-0 auto-y text-heading-medium text-wrap text-align-x-left content-emphasis",
 			LayoutOrder = 1
@@ -196,6 +210,7 @@ local function UserAgreementNode(props)
 	}
 
 	local v28 = if props2.description ~= nil and props2.description ~= "" then React.createElement(text, {
+		testId = fFlagLuaAppAddTestIdsForArrow and "amp-v2-wizard-user-agreement-description" or nil,
 		Text = props2.description,
 		tag = "size-full-0 auto-y text-body-large text-wrap text-align-x-left content-default",
 		LayoutOrder = 2

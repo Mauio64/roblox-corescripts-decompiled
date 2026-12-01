@@ -15,6 +15,8 @@ local isSpatial = AppCommonLib.isSpatial
 local ttiDebugLog = require(script.Parent.ttiDebugLog)
 local Util = require(script.Parent.Util)
 local FFlagTTITrackerMemoryTracking = require(script.Parent.FFlagTTITrackerMemoryTracking)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagTTIEventStreamPlaySessionContext = SharedFlags.FFlagTTIEventStreamPlaySessionContext
 require(script.Parent.Parent.Stores.types)
 
 local defineFastString = game:DefineFastString("TTIMetricsTableName", "marketplacePerformanceMetric")
@@ -140,7 +142,17 @@ local function sendTTIStat(data)
 		end
 	end
 
-	eventStreamReporter:sendTelemetryEvent(defineFastString, defineFastString, v4)
+	local v5
+
+	if FFlagTTIEventStreamPlaySessionContext and (data.playSessionId or data.universeId) then
+		v5 = table.clone(v4)
+		v5.play_session_id = data.playSessionId
+		v5.universe_id = data.universeId
+	else
+		v5 = v4
+	end
+
+	eventStreamReporter:sendTelemetryEvent(defineFastString, defineFastString, v5)
 
 	if
 		defineFastFlag2
@@ -150,8 +162,8 @@ local function sendTTIStat(data)
 		clone.milestones_json = nil
 
 		if data.milestones then
-			for k, v5 in Util.milestonesToPointsFields(data.milestones) do
-				clone[k] = v5
+			for k, v6 in Util.milestonesToPointsFields(data.milestones) do
+				clone[k] = v6
 			end
 		end
 

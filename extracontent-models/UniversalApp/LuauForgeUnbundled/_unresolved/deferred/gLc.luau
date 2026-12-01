@@ -2,477 +2,306 @@ local CorePackages = game:GetService("CorePackages")
 
 local Roact = require(CorePackages.Packages.Roact)
 local RoactRodux = require(CorePackages.Packages.RoactRodux)
+local module = require("@luauforge/bundled/epT")
+local fFlagSignalsNavP3Dispatch = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagSignalsNavP3Dispatch
+local navigationCommands
+
+if fFlagSignalsNavP3Dispatch then
+	navigationCommands = require("@luauforge/bundled/dMy").NavigationCommands
+else
+	navigationCommands = nil
+end
+
+local module2 = require("@luauforge/bundled/fKN")
+local module3 = require("@luauforge/bundled/dMt")
+local module4 = require("@luauforge/bundled/fIS")
 local t = require(CorePackages.Packages.t)
-local tutils = require(CorePackages.Packages.tutils)
-local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
-require("@luauforge/bundled/dKU")
+local module5 = require("@luauforge/bundled/gKS")
+local module6 = require("@luauforge/bundled/eoO")
+local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
 local Promise = require(CorePackages.Packages.Promise)
 
-local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
-local module = require("@luauforge/bundled/egx")
-local module2 = require("@luauforge/bundled/egY")
+local UIBlox = require(CorePackages.Packages.UIBlox)
+local itemTile = UIBlox.Tile.ItemTile
 
-local module3 = require("@luauforge/deferred/gJI")
+local module7 = require("@luauforge/bundled/gLd")
+local module8 = require("@luauforge/deferred/gLv")
+local constants = module8.Constants
 
-local module4 = require("@luauforge/deferred/gJH")
-local module5 = require("@luauforge/bundled/dXh")
-local roactAppPolicy = require("@game/CorePackages/Workspace/Packages/UniversalAppPolicy").RoactAppPolicy
-local module6 = require("@luauforge/deferred/gKt")
-local module7 = require("@luauforge/bundled/fDf")
-local module8 = require("@luauforge/bundled/dPN")
-local module9 = require("@luauforge/bundled/gJz")
-local itemData = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon").State.Selectors.ItemData
-local module10 = require("@luauforge/bundled/dVl")
-local module11 = require("@luauforge/deferred/gKT")
-local module12 = require("@luauforge/bundled/dFm")
-local module13 = require("@luauforge/bundled/dzE")
-local memoize = require("@game/CorePackages/Workspace/Packages/AppCommonLib").memoize
+local AvatarExperienceAnalytics = require("@game/CorePackages/Workspace/Packages/AvatarExperienceAnalytics")
+local unifiedEventLogEnums = AvatarExperienceAnalytics.UnifiedEventLogEnums
+local addUnifiedEventLogging = AvatarExperienceAnalytics.addUnifiedEventLogging
+local SessionService = game:GetService("SessionService")
+local module10 = require("@luauforge/deferred/gLw")
 
-local module14 = require("@luauforge/deferred/gKx")
-require("@luauforge/bundled/dPs")
+local module11 = require("@luauforge/deferred/fLV")
+local productPurchaseSurface = require("@luauforge/deferred/fLY").Enums.ProductPurchaseSurface
 
-local module15 = require("@luauforge/deferred/gKv")
-local economicRestrictionsCounter = module15.Counters.EconomicRestrictionsCounter
-local universalEconomicRestrictionsCounter = economicRestrictionsCounter.UniversalEconomicRestrictionsCounter
-local economicRestrictionsSurface = economicRestrictionsCounter.EconomicRestrictionsSurface
-local default = require("@game/CorePackages/Workspace/Packages/_Workspace/CoreScriptsErrorBoundary/LoggingProtocol").default
+local module12 = require("@luauforge/deferred/gLx")
+local module13 = require("@luauforge/bundled/eao")
 
-local module16 = require("@luauforge/deferred/gKA")
-local parseEconomicRestrictionsFailureReason = module15.Utility.parseEconomicRestrictionsFailureReason
+local fFlagLuaAppGamePassesDataHydrationMigrationEnabled = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppGamePassesDataHydrationMigrationEnabled
+local module14 = require("@luauforge/deferred/gLy")
 
-local parseEconomicRestrictionsExpirationTimeInMinutes = module15.Utility.parseEconomicRestrictionsExpirationTimeInMinutes
+local module15 = require("@luauforge/deferred/gLz")
+local extended = Roact.PureComponent:extend("PassTile")
 
-local extended = Roact.PureComponent:extend("PurchaseOutfitPrompt")
+local fFlagAddUnifiedPurchaseFlowTTIToEDP = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagAddUnifiedPurchaseFlowTTIToEDP
 
-extended.validateProps = t.strictInterface({
-	navigation = t.table,
-	itemsToPurchase = t.table,
-	ownedTryOnItems = t.table,
-	totalOutfitPrice = t.integer,
-	entryPoint = t.optional(t.string),
-	itemDataTable = t.table,
-	userAssets = t.table,
-	collectiblesItemInfo = t.table,
-	collectiblesResellersInstances = t.table,
-	collectiblesResellableInstances = t.table,
-	purchaseProduct = t.callback,
-	setCurrentToastMessage = t.callback,
-	wearAfterOutfitPurchase = t.callback,
-	economicRestrictionErrorHandler = t.callback,
-	networking = t.callback,
-	analytics = t.table,
-	aeAnalytics = t.table,
-	localization = t.table,
-	enablePurchasePromptIncludingWarning = t.boolean,
-	focusController = t.optional(t.table),
-	defaultChildRef = t.optional(t.table),
-	onOverlayClosed = t.optional(t.callback)
-})
+local fFlagUnifiedPurchasePassInProductInfoEDP = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagUnifiedPurchasePassInProductInfoEDP
 
-local function closePrompt(p2)
-	module5.closeOverlay(p2)
-end
+local fFlagUnifiedPurchaseAddSkeleton = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagUnifiedPurchaseAddSkeleton
+local v5 = game:DefineFastFlag("UnifiedPurchaseAddSkeletonLoadingForEDPGamepass", false)
+	and fFlagUnifiedPurchaseAddSkeleton
 
-local function purchaseResolveNav(p2)
-	module5.closeOverlay(p2)
+local fFlagIntegrateDiscountsWithEDP = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagIntegrateDiscountsWithEDP
 
-	module5.closeFocusedScreen(p2)
-end
+local fFlagEnableBlackbirdPageCloseCallback = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagEnableBlackbirdPageCloseCallback
 
-local v5 = memoize(function(p2, items)
-	local result = {}
+local getSubscriptionPurchaseCloseCallback = require("@luauforge/bundled/fQR").Utils.getSubscriptionPurchaseCloseCallback
 
-	for k, item in items do
-		result[k] = itemData(p2, k, item.itemType)
-	end
+local strictInterface = t.strictInterface
+local v6 = {
+	universeId = t.string,
+	pass = t.table,
+	passThumbnail = t.string,
+	locationType = 0,
+	gridPositionRow = 0,
+	gridPositionColumn = 0,
+	networking = 0,
+	userRobux = 0,
+	requestPurchasePassWithUnifiedPurchasePrompt = 0,
+	navigateDown = 0,
+	closeCentralOverlay = 0,
+	apiFetchGamePasses = 0,
+	fetchExperienceStoreProducts = 0
+}
+local v7 = if module14() then t.optional(t.string) else nil
+v6.locationType = v7
+local v8 = if module15() then t.optional(t.number) else nil
+v6.gridPositionRow = v8
+local v9 = if module15() then t.optional(t.number) else nil
+v6.gridPositionColumn = v9
 
-	return result
-end)
+v6.networking = t.optional(t.callback)
 
-local function fn(p2, itemsToPurchase)
-	return v5(p2.AvatarExperience.Common, itemsToPurchase)
-end
+v6.userRobux = t.optional(t.number)
 
-function extended:getToast(p3, p4, p5)
-	local localization = self.props.localization
-
-	local v6 = { numItems = p3 }
-
-	local formatted = localization:Format("Feature.Avatar.Label.OutfitPurchaseSuccess", v6)
-	local v7 = localization:Format("Feature.Avatar.Label.OutfitPurchaseFailure", v6)
-	local v8
-
-	if p4 then
-		v8 = module13.InformationMessage
-		v7 = formatted
-	else
-		v8 = module13.NetworkingError
-	end
-
-	return { toastMessage = v7, isLocalized = true, toastType = v8 }
-end
-
-local function getSuccessAndFailureCounts(items)
-	local count = 0
-	local count2 = 0
-
-	for k, item in items do
-		if item == true then
-			count2 += 1
-		else
-			count += 1
-		end
-	end
-
-	return count2, count
-end
-
-function extended:showToasts(items, p2)
-	local count = 0
-	local count2 = 0
-
-	for k, item in items do
-		if item == true then
-			count2 += 1
-		else
-			count += 1
-		end
-	end
-
-	if count2 > 0 then
-		self.props.setCurrentToastMessage(self:getToast(count2, true, p2))
-	end
-
-	if count > 0 then
-		self.props.setCurrentToastMessage(self:getToast(count, false, p2))
-	end
-end
-
-function extended:formatOwnedItemForWearAfterPurchase(assetId, data)
-	local v6 = data.itemType == module8.ItemType.Bundle
-
-	local v8 = if v6 then data.bundleInfo or nil else nil
-	local v7 = {
-		purchased = false,
-		owned = true,
-		assetIsWearable = not v6,
-		bundleId = v6 and assetId or nil,
-		tryOnBundleInfo = v8,
-		assetId = nil,
-		assetType = 0,
-		overrideOrder = 0,
-		itemSubType = 0
-	}
-
-	if v6 or not assetId then
-		assetId = nil
-	end
-
-	v7.assetId = assetId
-	v7.assetType = v6 and module8.ItemType.Bundle or nil
-	v7.overrideOrder = data.order
-	v7.itemSubType = data.itemSubType
-	return v7
-end
-
-function extended:handleWearAfterPurchase(items, p2)
-	if not self.state.isWearAfterPurchaseChecked then
-		return
-	end
-
-	local v6 = {}
-
-	for k, ownedTryOnItem in self.props.ownedTryOnItems do
-		table.insert(v6, self:formatOwnedItemForWearAfterPurchase(k, ownedTryOnItem))
-	end
-
-	for k, item in items do
-		if item == true and p2[k].purchased == true then
-			table.insert(v6, p2[k])
-		end
-	end
-
-	self.props.wearAfterOutfitPurchase(v6, self.props.navigation, self.props.aeAnalytics)
-end
+v6.requestPurchasePassWithUnifiedPurchasePrompt = t.optional(t.callback)
+v6.navigateDown = t.optional(t.callback)
+v6.closeCentralOverlay = t.optional(t.callback)
+v6.apiFetchGamePasses = t.optional(t.callback)
+v6.fetchExperienceStoreProducts = t.optional(t.callback)
+extended.validateProps = strictInterface(v6)
 
 function extended:init()
-	self.isMounted = false
-
-	self.state = { isWearAfterPurchaseChecked = true, isPurchasing = false }
-
-	function self.onCancel()
-		if self.state.isPurchasing then
-			return
-		end
-
-		local navigation = self.props.navigation
-		module5.closeOverlay(navigation)
+	if module10 then
+		self.ref = Roact.createRef()
 	end
 
-	function self.onConfirm(p2)
-		if self.state.isPurchasing then
-			return
+	function self.promptPurchase(data, p2)
+		local function onFlowComplete()
+			self.props.closeCentralOverlay()
 		end
-
-		local networking = self.props.networking
-		local analytics = self.props.analytics
-		local navigation = self.props.navigation
-
-		local entryPoint = self.props.entryPoint
-		local v6 = {}
-
-		for k, v7 in self.props.itemsToPurchase do
-			local itemType = v7.itemType
-			local itemSubType = v7.itemSubType
-			local v8 = v7.expectedPrice
-
-			local v9 = self.props.itemDataTable[k]
-
-			local id = v9.product.id
-			local v10 = v9.expectedSellerId
-			local resellerUserAssetIds = v9.resellerUserAssetIds
-			local isResellable = module10.IsResellable(v9)
-			local collectibleItemId = v9 and v9.collectibleItemId
-			local kind = v9 and v9.creator and v9.creator.type
-
-			local v11 = resellerUserAssetIds and resellerUserAssetIds[1]
-			local userAsset = self.props.userAssets[v11]
-			local userAssetId
-
-			if isResellable and userAsset then
-				userAssetId = userAsset.userAssetId
-				v10 = userAsset.userId
-			end
-
-			local collectibleInstanceId = nil
-
-			if collectibleItemId then
-				local collectiblesItemInfo = self.props.collectiblesItemInfo
-				local collectiblesResellersInstances = self.props.collectiblesResellersInstances
-				local collectiblesResellableInstances = self.props.collectiblesResellableInstances
-				local cheapestCollectiblePurchaseInfoV2 = module10.findCheapestCollectiblePurchaseInfoV2(
-					collectibleItemId,
-					isResellable,
-					collectiblesItemInfo,
-					collectiblesResellersInstances,
-					collectiblesResellableInstances
-				)
-
-				if cheapestCollectiblePurchaseInfoV2.price then
-					v8 = cheapestCollectiblePurchaseInfoV2.price
-				end
-
-				if cheapestCollectiblePurchaseInfoV2.collectibleInstanceId then
-					collectibleInstanceId = cheapestCollectiblePurchaseInfoV2.collectibleInstanceId
-					v10 = cheapestCollectiblePurchaseInfoV2.expectedSellerId
-				end
-			end
-
-			table.insert(
-				v6,
-				self.props.purchaseProduct(
-					networking,
-					id,
-					v8 or 0,
-					v10,
-					k,
-					itemType,
-					itemSubType,
-					false,
-					userAssetId,
-					analytics,
-					navigation,
-					false,
-					true,
-					entryPoint,
-					collectibleItemId,
-					collectibleInstanceId,
-					kind,
-					self.props.economicRestrictionErrorHandler
-				)
-			)
-		end
-
-		self:setState({ isPurchasing = true })
-
-		Promise.new(function(callback, p3)
-			local v7 = {}
-			local v8 = {}
-
-			for k, v9 in v6 do
-				local v10, v11 = v9:await()
-				table.insert(v7, v10)
-				table.insert(v8, v11)
-			end
-
-			callback(v7, v8)
-		end):andThen(function(p3, p4)
-			if self.isMounted then
-				self:setState({ isPurchasing = false })
-
-				self:showToasts(p3, p2)
-				self:handleWearAfterPurchase(p3, p4)
-
-				local navigation2 = self.props.navigation
-				module5.closeOverlay(navigation2)
-
-				module5.closeFocusedScreen(navigation2)
+		local function onPurchaseSuccess()
+			if fFlagLuaAppGamePassesDataHydrationMigrationEnabled then
+				module13.Game.getGamePassStore(false).fetchPassesForUniverse(p2)
 			else
-				self:showToasts(p3, p2)
-				self:handleWearAfterPurchase(p3, p4)
+				self.props.apiFetchGamePasses(self.props.networking, p2)
 			end
-		end)
-	end
-
-	function self.toggleWearAfterPurchase()
-		self:setState({
-			isWearAfterPurchaseChecked = not self.state.isWearAfterPurchaseChecked
-		})
-	end
-end
-
-function extended:renderAlertLocalized(props2)
-	local totalOutfitPrice = self.props.totalOutfitPrice
-	local fieldCount = tutils.fieldCount(self.props.itemsToPurchase)
-	local v6 = totalOutfitPrice == 0
-	local v7 = nil
-
-	local localization = self.props.localization
-
-	local v8 = { numItems = fieldCount }
-
-	local formatted = localization:Format("Feature.Avatar.Label.GetOutfitMultiple", v8)
-	local formatted2 = localization:Format("Feature.Avatar.Label.BuyOutfitMultiple", v8)
-	local formatted3 = localization:Format("Feature.Avatar.Label.BuyOutfitLuobuMultiple", v8)
-	local v9, v10
-
-	if v6 then
-		v9 = props2.getOutfit
-
-		if fieldCount > 1 then
-			v7 = formatted
-		elseif fieldCount == 1 then
-			v7 = props2.getOutfitOne
+		end
+		local function onRobloxSubscriptionUpsellSuccess()
+			self.props.fetchExperienceStoreProducts(self.props.networking, p2)
+		end
+		local function fetchProductInfo()
+			local resolve = Promise.resolve
+			local v10 = {
+				TargetId = data.id,
+				IsForSale = true,
+				Name = data.displayName,
+				Description = data.displayDescription,
+				PriceInRobux = data.price,
+				ImageUrl = self.props.passThumbnail,
+				ProductId = data.productId,
+				PriceDiscountDetails = 0,
+				BasePriceInRobux = 0
+			}
+			local v11 = if fFlagIntegrateDiscountsWithEDP then data.priceDiscountDetails else nil
+			v10.PriceDiscountDetails = v11
+			local v12 = if fFlagIntegrateDiscountsWithEDP then data.userBasePriceInRobux else nil
+			v10.BasePriceInRobux = v12
+			return resolve(v10)
 		end
 
-		v10 = props2.get
+		return function()
+			if module14() then
+				module8.EdpStoreAnalyticsLogger.logEvent(
+					constants.StoreEnums.ActionType.PurchaseAttemptClick,
+					constants.StoreEnums.ProductType.GamePasses,
+					self.props.locationType,
+					tonumber(self.props.universeId),
+					tonumber(data.id),
+					(tostring(data.id))
+				)
+			end
+
+			if not data.isOwned then
+				local requestPurchasePassWithUnifiedPurchasePrompt = self.props.requestPurchasePassWithUnifiedPurchasePrompt
+				local v14 = if fFlagUnifiedPurchasePassInProductInfoEDP then fetchProductInfo else nil
+				local userRobux = if fFlagUnifiedPurchasePassInProductInfoEDP then self.props.userRobux else nil
+				requestPurchasePassWithUnifiedPurchasePrompt(
+					data,
+					p2,
+					onFlowComplete,
+					onPurchaseSuccess,
+					v14,
+					userRobux,
+					if fFlagIntegrateDiscountsWithEDP then onRobloxSubscriptionUpsellSuccess else nil
+				)
+			end
+		end
+	end
+
+	local v10
+
+	if fFlagEnableBlackbirdPageCloseCallback and getSubscriptionPurchaseCloseCallback then
+		v10 = getSubscriptionPurchaseCloseCallback()
 	else
-		v9 = props2.buyOutfit
-
-		if self.props.enablePurchasePromptIncludingWarning then
-			if fieldCount > 1 then
-				v7 = formatted3
-			elseif fieldCount == 1 then
-				v7 = props2.buyOutfitLuobuSingle
-			end
-		elseif fieldCount > 1 then
-			v7 = formatted2
-		elseif fieldCount == 1 then
-			v7 = props2.buyOutfitSingle
-		end
-
-		v10 = props2.buyOutfit
+		v10 = nil
 	end
 
-	return Roact.createElement(module14, {
-		priceInRobux = totalOutfitPrice,
-		showWearAfterPurchase = true,
-		isWearAfterPurchaseChecked = self.state.isWearAfterPurchaseChecked,
-		toggleWearAfterPurchase = self.toggleWearAfterPurchase,
-		titleText = v9,
-		bodyText = v7,
-		confirmButtonText = v10,
-		onConfirm = function()
-			return self.onConfirm(props2)
-		end,
-		onCancel = self.onCancel,
-		isLoading = self.state.isPurchasing,
-		defaultChildRef = self.props.defaultChildRef
-	})
+	function self.viewPassDetails(data)
+		return function()
+			if self.isMounted then
+				if module14() then
+					module8.EdpStoreAnalyticsLogger.logEvent(
+						constants.StoreEnums.ActionType.ItemClick,
+						constants.StoreEnums.ProductType.GamePasses,
+						self.props.locationType,
+						tonumber(self.props.universeId),
+						tonumber(data.id),
+						(tostring(data.id))
+					)
+				end
+
+				self.props.navigateDown({
+					name = module3.GenericWebPage,
+					detail = module4.game.info.pass({ passId = data.id }),
+					extraProps = {
+						title = data.displayName,
+						transitionAnimation = module2.SlideInFromRight,
+						passOwned = data.isOwned,
+						onClose = if fFlagEnableBlackbirdPageCloseCallback then v10 else nil
+					}
+				})
+			end
+		end
+	end
 end
 
-function extended:render()
-	return withLocalization({
-		getOutfit = "Feature.Avatar.Title.GetOutfit",
-		buyOutfit = "Feature.Avatar.Title.BuyOutfit",
-		get = "Feature.Catalog.Label.Get",
-		getOutfitOne = "Feature.Avatar.Label.GetOutfitOne",
-		buyOutfitSingle = "Feature.Avatar.Label.BuyOutfitSingle",
-		buyOutfitLuobuSingle = "Feature.Avatar.Label.BuyOutfitLuobuSingle"
-	})(function(p2)
-		return self:renderAlertLocalized(p2)
-	end)
+function extended.render(props)
+	local pass = props.props.pass
+
+	local createElement = Roact.createElement
+	local ref = Roact.Ref
+	local v12 = if module10 then props.ref else nil
+	return createElement(itemTile, {
+		[ref] = v12,
+		name = pass.displayName,
+		titleTextLineCount = 1,
+		thumbnail = props.props.passThumbnail,
+		onActivated = props.viewPassDetails(pass),
+		footer = Roact.createElement(module12, {
+			price = pass.price,
+			userOwnsPass = pass.isOwned,
+			onActivated = props.promptPurchase(pass, props.props.universeId)
+		})
+	})
 end
 
 function extended:didMount()
 	self.isMounted = true
+
+	if module10 then
+		task.delay(0, function()
+			local v10 = {
+				universeId = tonumber(self.props.universeId),
+				itemId = self.props.pass.id,
+				itemType = unifiedEventLogEnums.MarketplaceUnifiedItemType.GAME_PASS
+			}
+
+			if module15() then
+				v10.gridPositionRow = self.props.gridPositionRow
+				v10.gridPositionColumn = self.props.gridPositionColumn
+			end
+
+			addUnifiedEventLogging(self.ref, v10, {
+				sessionTagName = SessionService:GetSessionTag("level2a")
+			})
+		end)
+	end
 end
 
 function extended:willUnmount()
 	self.isMounted = false
 end
 
-local v6 = roactAppPolicy.connect(function(p2, p3)
+local v10 = RoactRodux.connect(fFlagUnifiedPurchasePassInProductInfoEDP and function(p2, p3)
+	return { userRobux = p2.UserRobux[p2.LocalUserId] }
+end or nil, function(callback)
 	return {
-		enablePurchasePromptIncludingWarning = p2.getPurchasePromptIncludingWarning()
+		requestPurchasePassWithUnifiedPurchasePrompt = function(p2, p3, onFlowComplete, onPurchaseSuccess, fetchProductInfo, p4, onRobloxSubscriptionUpsellSuccess)
+			local v13 = {
+				productPayload = { id = p2.id, kind = "Gamepass" },
+				purchaseCallbacks = 0,
+				purchaseAnalyticsMetadata = 0,
+				purchaseOptions = 0
+			}
+
+			if not fFlagIntegrateDiscountsWithEDP then
+				onRobloxSubscriptionUpsellSuccess = nil
+			end
+
+			if not fFlagUnifiedPurchasePassInProductInfoEDP then
+				fetchProductInfo = nil
+			end
+
+			v13.purchaseCallbacks = {
+				onFlowComplete = onFlowComplete,
+				onPurchaseSuccess = onPurchaseSuccess,
+				onRobloxSubscriptionUpsellSuccess = onRobloxSubscriptionUpsellSuccess,
+				fetchProductInfo = fetchProductInfo
+			}
+
+			v13.purchaseAnalyticsMetadata = {
+				surface = productPurchaseSurface.EDP,
+				productUniverseId = p3
+			}
+
+			v13.purchaseOptions = fFlagUnifiedPurchasePassInProductInfoEDP and {
+				shouldSkipOwnershipCheck = not p2.isOwned,
+				providedRobuxBalance = p4,
+				enablePreloadedPurchaseUI = v5 and true or nil
+			} or nil
+			return callback(module11(v13, fFlagAddUnifiedPurchaseFlowTTIToEDP and true or nil))
+		end,
+		closeCentralOverlay = function()
+			return callback(require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/CentralOverlay").Thunks.CloseCentralOverlay())
+		end,
+		apiFetchGamePasses = not fFlagLuaAppGamePassesDataHydrationMigrationEnabled and function(p2, p3)
+			return callback(module5(p2, p3))
+		end or nil,
+		navigateDown = function(p2)
+			if fFlagSignalsNavP3Dispatch then
+				return navigationCommands.down(navigationCommands.fromLegacyPage(p2))
+			end
+
+			return callback(module(p2))
+		end,
+		fetchExperienceStoreProducts = fFlagIntegrateDiscountsWithEDP and function(p2, p3)
+			return callback(module7(p2, p3))
+		end or nil
 	}
 end)(extended)
 
-local v7 = RoactRodux.connect(function(p2, p3)
-	return {
-		itemDataTable = fn(p2, p3.itemsToPurchase),
-		userAssets = p2.AvatarExperience.Catalog.UserAssets,
-		collectiblesItemInfo = p2.AvatarExperience.Common.Collectibles.CollectiblesItemInfo,
-		collectiblesResellersInstances = p2.AvatarExperience.Common.Collectibles.CollectiblesResellersInstances,
-		collectiblesResellableInstances = p2.AvatarExperience.Common.Collectibles.CollectiblesResellableInstances
-	}
-end, function(callback)
-	return {
-		setCurrentToastMessage = function(p2)
-			callback(module12(p2))
-		end,
-		purchaseProduct = function(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20)
-			return callback(module6(
-				p2,
-				p3,
-				p4,
-				p5,
-				p6,
-				p7,
-				p8,
-				p9,
-				p10,
-				p11,
-				p12,
-				p13,
-				p14,
-				p15,
-				p16,
-				p17,
-				p18,
-				p19,
-				p20
-			))
-		end,
-		wearAfterOutfitPurchase = function(p2, p3, p4)
-			return callback(module11(p2, p3, p4))
-		end,
-		economicRestrictionErrorHandler = function(p2)
-			local v8 = parseEconomicRestrictionsFailureReason(p2)
-			local v9 = parseEconomicRestrictionsExpirationTimeInMinutes(p2)
-			default:logRobloxTelemetryCounter(universalEconomicRestrictionsCounter, 1, {
-				surface = economicRestrictionsSurface.AvatarExperience,
-				failureReason = v8
-			})
-
-			return callback(module16(v8, v9))
-		end
-	}
-end)(v6)
-
-return (module4((module3((roactServices.connect({
-	networking = module,
-	analytics = module7,
-	aeAnalytics = module9,
-	localization = module2
-})(v7))))))
+return (roactServices.connect({ networking = module6 })(v10))

@@ -5,7 +5,7 @@ local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 local useEffectOnMount = RoactUtils.Hooks.useEffectOnMount
 
-local getDeepValue = require("@luauforge/bundled/fbc").SocialLibraries.config({}).Dictionary.getDeepValue
+local getDeepValue = require("@luauforge/bundled/fhQ").SocialLibraries.config({}).Dictionary.getDeepValue
 
 local useProfileJsonComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useProfileJsonComponent")
 local useProfileWrapperContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Contexts/useProfileWrapperContext")
@@ -13,12 +13,14 @@ local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfileP
 
 local horizontalPageMargin = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/UIBlox").App.Container.HorizontalPageMargin
 
-local module6 = require("@luauforge/bundled/fkN")
+local module6 = require("@luauforge/bundled/fuE")
 
 local ContextualGeneric = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/UserProfileHeader/ContextualInformation/ContextualGeneric")
 local ContextualPresence = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/UserProfileHeader/ContextualInformation/ContextualPresence")
 local ContextualMutualFriends = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/UserProfileHeader/ContextualInformation/ContextualMutualFriends")
 local ContextualPlayedTogether = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/UserProfileHeader/ContextualInformation/ContextualPlayedTogether")
+
+local FFlagRemoveMutualFriendsContextualInfo = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagRemoveMutualFriendsContextualInfo")
 
 local function ContextualInformationContainer(p2)
 	local sourceInfo = useProfileWrapperContext().sourceInfo
@@ -56,21 +58,23 @@ local function ContextualInformationContainer(p2)
 
 	if context == Enums.ContextualTypes.Presence then
 		v8 = React.createElement(ContextualPresence)
-	elseif context == Enums.ContextualTypes.MutualFriends then
+	elseif FFlagRemoveMutualFriendsContextualInfo or context ~= Enums.ContextualTypes.MutualFriends then
+		if context == Enums.ContextualTypes.PlayedTogether then
+			v8 = React.createElement(ContextualPlayedTogether, { experienceName = v7 })
+		else
+			v8 = React.createElement(ContextualGeneric, {
+				contextualType = context,
+				experienceName = v7,
+				iconOverride = deepValue,
+				textOverride = deepValue2
+			})
+		end
+	else
 		local contextDetail = contextDetails[context]
 
 		v8 = React.createElement(ContextualMutualFriends, {
 			mutualFriends = contextDetail.mutualFriends,
 			mutualFriendsCount = contextDetail.mutualFriendsCount
-		})
-	elseif context == Enums.ContextualTypes.PlayedTogether then
-		v8 = React.createElement(ContextualPlayedTogether, { experienceName = v7 })
-	else
-		v8 = React.createElement(ContextualGeneric, {
-			contextualType = context,
-			experienceName = v7,
-			iconOverride = deepValue,
-			textOverride = deepValue2
 		})
 	end
 

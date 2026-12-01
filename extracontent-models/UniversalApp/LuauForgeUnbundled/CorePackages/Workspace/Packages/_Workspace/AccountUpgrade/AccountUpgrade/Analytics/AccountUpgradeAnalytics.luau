@@ -335,5 +335,16 @@ return {
 			surface = p3,
 			errorCode = v6
 		})
+	end,
+	reportAgreementIdsMissing = function(p2, p3)
+		if p2 ~= AccountUpgradeFlow.OAuth then
+			return
+		end
+
+		default:logRobloxTelemetryCounter(telemetryConfigs.AccountUpgradeAgreementIdsMissingConfig, 1, {
+			flow = p2,
+			surface = p3,
+			errorCode = nil
+		})
 	end
 }

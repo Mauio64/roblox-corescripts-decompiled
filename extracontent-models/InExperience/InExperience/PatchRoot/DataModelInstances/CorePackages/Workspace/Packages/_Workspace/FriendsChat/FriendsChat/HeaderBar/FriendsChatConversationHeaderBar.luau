@@ -3,6 +3,7 @@ local parent = script:FindFirstAncestor("FriendsChat").Parent
 local React = require(parent.React)
 local Foundation = require(parent.Foundation)
 local ExpChatShared = require(parent.ExpChatShared)
+local SharedFlags = require(parent.SharedFlags)
 
 local useInterpolatedClientSettings = require(parent.ExpChatIntegration.useInterpolatedClientSettings)
 local useChatWindowSettings = require(parent.ExpChatIntegration.useChatWindowSettings)
@@ -10,12 +11,38 @@ local FFlagFriendsChatAddTopBarDivider = require(script.Parent.Parent.Flags.FFla
 local FriendsChatFacePile = require(script.Parent.FriendsChatFacePile)
 local resolveFade = require(script.Parent.Parent.Utils.resolveFade)
 
+local FFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
+local useIsCallButtonEligible
+
+if FFlagFriendsCallingClientGate_DEV then
+	useIsCallButtonEligible = require(parent.AppChat.useIsCallButtonEligible)
+else
+	useIsCallButtonEligible = nil
+end
+
+local useIsCallButtonDisabled
+
+if FFlagFriendsCallingClientGate_DEV then
+	useIsCallButtonDisabled = require(parent.FriendsCalling.useIsCallButtonDisabled)
+else
+	useIsCallButtonDisabled = nil
+end
+
+local startConversationCall
+
+if FFlagFriendsCallingClientGate_DEV then
+	startConversationCall = require(parent.AppChat.startConversationCall)
+else
+	startConversationCall = nil
+end
+
 local View = Foundation.View
 local Divider = Foundation.Divider
 local IconButton = Foundation.IconButton
 local IconName = Foundation.Enums.IconName
 local ButtonVariant = Foundation.Enums.ButtonVariant
 local ButtonSize = Foundation.Enums.ButtonSize
+local InputSize = Foundation.Enums.InputSize
 local useTokens = Foundation.Hooks.useTokens
 
 local v = ExpChatShared.Logger:new(script.Name)
@@ -78,8 +105,37 @@ local function FriendsChatConversationHeaderBar(props)
 		end
 	end, { props.onAbsoluteSizeChanged })
 
+	local conversationId = props.conversationId
+	local v7
+
+	if FFlagFriendsCallingClientGate_DEV and useIsCallButtonEligible then
+		v7 = useIsCallButtonEligible(conversationId)
+	else
+		v7 = false
+	end
+
+	local isDisabled
+
+	if FFlagFriendsCallingClientGate_DEV then
+		isDisabled = useIsCallButtonDisabled()
+	else
+		isDisabled = false
+	end
+
+	local onActivated2
+
+	if startConversationCall ~= nil then
+		onActivated2 = React.useCallback(function()
+			if conversationId == nil then
+				return
+			end
+
+			startConversationCall(conversationId)
+		end, { conversationId })
+	end
+
 	local createElement = React.createElement
-	local v7 = {
+	local v8 = {
 		Name = "FriendsChatConversationHeaderBar",
 		BackgroundColor3 = v5.BackgroundColor3 or v2.Color.Surface.Surface_0.Color3,
 		BackgroundTransparency = props.suppressBackground and 1 or resolveFade(
@@ -99,7 +155,7 @@ local function FriendsChatConversationHeaderBar(props)
 	}
 
 	local createElement2 = React.createElement
-	local v8 = {
+	local v9 = {
 		Name = "FriendsChatConversationHeaderContent",
 		BackgroundTransparency = 1,
 		GroupTransparency = resolveFade(0, props.transparencyValue),
@@ -112,7 +168,7 @@ local function FriendsChatConversationHeaderBar(props)
 
 	local createElement3 = React.createElement
 
-	local v9 = {
+	local v10 = {
 		BackButton = React.createElement(IconButton, {
 			icon = IconName.ChevronLargeLeft,
 			variant = ButtonVariant.Utility,
@@ -122,13 +178,14 @@ local function FriendsChatConversationHeaderBar(props)
 			LayoutOrder = 1,
 			ref = props.backButtonRef
 		}),
-		FacePileContainer = 0
+		FacePileContainer = 0,
+		CallButton = 0
 	}
 
 	local createElement4 = React.createElement
 
 	local createElement5 = React.createElement
-	local v10 = {
+	local v11 = {
 		participantUserIds = props.participantUserIds,
 		localUserId = props.localUserId,
 		titleText = props.titleText,
@@ -142,19 +199,34 @@ local function FriendsChatConversationHeaderBar(props)
 		titleStyle = v6.title
 	end
 
-	v10.titleStyle = titleStyle
-	v10.onActivated = props.onActivated
-	v10.selectable = props.onActivated ~= nil or nil
-	v9.FacePileContainer = createElement4(View, { tag = "fill size-0-800", LayoutOrder = 2 }, {
-		FacePile = createElement5(FriendsChatFacePile, v10)
+	v11.titleStyle = titleStyle
+	v11.onActivated = props.onActivated
+	v11.selectable = props.onActivated ~= nil or nil
+	v10.FacePileContainer = createElement4(View, { tag = "fill size-0-800", LayoutOrder = 2 }, {
+		FacePile = createElement5(FriendsChatFacePile, v11)
 	})
-	local v11 = {
+	local callButton
+
+	if FFlagFriendsCallingClientGate_DEV and conversationId and v7 and onActivated2 then
+		callButton = React.createElement(IconButton, {
+			icon = IconName.Phone,
+			isCircular = true,
+			size = InputSize.Small,
+			onActivated = onActivated2,
+			isDisabled = isDisabled,
+			testId = "friends-chat-call-button",
+			LayoutOrder = 3
+		})
+	end
+
+	v10.CallButton = callButton
+	local v12 = {
 		Row = createElement3(
 			View,
 			{
 				tag = "row align-y-center gap-small size-full-0 auto-y padding-x-small padding-y-small"
 			},
-			v9
+			v10
 		),
 		BottomDivider = 0
 	}
@@ -168,9 +240,9 @@ local function FriendsChatConversationHeaderBar(props)
 		})
 	end
 
-	v11.BottomDivider = bottomDivider
-	return createElement("Frame", v7, {
-		Content = createElement2("CanvasGroup", v8, v11)
+	v12.BottomDivider = bottomDivider
+	return createElement("Frame", v8, {
+		Content = createElement2("CanvasGroup", v9, v12)
 	})
 end
 

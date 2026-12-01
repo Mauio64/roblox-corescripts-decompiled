@@ -29,8 +29,10 @@ local useProfileAnalyticsContext = require(ProfilePlatform.Contexts.useProfileAn
 local EventNames = require(ProfilePlatform.Analytics.EventNames)
 local TextKeys = require(ProfilePlatform.Common.TextKeys)
 local makeViewGroupPage = require(ProfilePlatform.Utils.makeViewGroupPage)
+local openViewGroupPage = require(ProfilePlatform.Utils.openViewGroupPage)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableGroupOverviewPane = SharedFlags.FFlagEnableGroupOverviewPane
+local FFlagEnableGroupSidebarSdui = SharedFlags.FFlagEnableGroupSidebarSdui
 local FFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
 local navigationCommands
 
@@ -108,7 +110,9 @@ function ViewFullProfile(p)
 				v8 = makeViewGroupPage(profileId)
 			end
 
-			if FFlagSignalsNavP3Dispatch then
+			if FFlagEnableGroupSidebarSdui then
+				openViewGroupPage(v8, v4)
+			elseif FFlagSignalsNavP3Dispatch then
 				navigationCommands.down(navigationCommands.fromLegacyPage(v8))
 			else
 				v4(NavigateDown(v8))

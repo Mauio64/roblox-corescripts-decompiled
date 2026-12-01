@@ -1,11 +1,16 @@
 local t = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/t")
 
+local fFlagSduiConditionalPropsAppPolicyCondition = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SharedFlags").FFlagSduiConditionalPropsAppPolicyCondition
+
 local union = t.union(
 	t.literal("Touch"),
 	t.literal("Pointer"),
 	t.literal("Directional")
 )
-local interface = t.interface({
+local interface = t.interface
+local v8 = if fFlagSduiConditionalPropsAppPolicyCondition then t.optional(t.array(t.string)) else nil
+local v9 = interface({
+	appPolicy = v8,
 	imageQualityLevel = t.optional(t.string),
 	isPortrait = t.optional(t.boolean),
 	isSpatial = t.optional(t.boolean),
@@ -17,6 +22,7 @@ local interface = t.interface({
 })
 return {
 	SduiConditionKey = {
+		appPolicy = "appPolicy",
 		friendInGame = "friendInGame",
 		imageQualityLevel = "imageQualityLevel",
 		isPortrait = "isPortrait",
@@ -39,6 +45,6 @@ return {
 	},
 	ConditionalPropsInterface = {
 		propOverrides = t.table,
-		conditions = t.optional(interface)
+		conditions = t.optional(v9)
 	}
 }

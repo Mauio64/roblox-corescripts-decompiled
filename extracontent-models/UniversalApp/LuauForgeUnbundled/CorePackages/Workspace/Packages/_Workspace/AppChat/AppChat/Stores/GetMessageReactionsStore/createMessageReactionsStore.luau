@@ -30,6 +30,26 @@ local function createMessageReactionsStore()
 
 			dataCache.replaceItems(v6)
 		end,
+		setPendingReaction = function(p2, pending)
+			local data = dataCache.getItem(p2).data(false)
+
+			if data == nil and pending == nil then
+				return
+			end
+
+			local replaceItem = dataCache.replaceItem
+			local v7 = if data then data.reactions else v5
+			replaceItem(p2, { reactions = v7, pending = pending })
+		end,
+		setConfirmedReactions = function(p2, p3)
+			local data = dataCache.getItem(p2).data(false)
+
+			if data == nil then
+				return
+			end
+
+			dataCache.replaceItem(p2, { reactions = p3, pending = data.pending })
+		end,
 		evictMessageReactions = function(items)
 			for k, item in items do
 				if dataCache.getItem(item).data(false) == nil then

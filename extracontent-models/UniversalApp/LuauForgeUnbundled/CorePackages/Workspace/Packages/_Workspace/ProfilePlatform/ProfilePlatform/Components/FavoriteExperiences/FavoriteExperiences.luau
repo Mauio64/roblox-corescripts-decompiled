@@ -11,9 +11,9 @@ local appPage = require("@game/CorePackages/Workspace/Packages/_Workspace/Profil
 local navigateDown = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/NavigationRodux").Thunks.NavigateDown
 local url = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Http").Url
 
-local module4 = require("@luauforge/bundled/fkN")
+local module4 = require("@luauforge/bundled/fuE")
 
-local getDeepValue = require("@luauforge/bundled/fbc").SocialLibraries.config({}).Dictionary.getDeepValue
+local getDeepValue = require("@luauforge/bundled/fhQ").SocialLibraries.config({}).Dictionary.getDeepValue
 
 local SquareCollectionGridView = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/BaseComponents/CollectionGridViews/SquareCollectionGridView")
 

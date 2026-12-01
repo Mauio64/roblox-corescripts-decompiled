@@ -82,7 +82,7 @@ local AbuseVector = require(parent.GenericAbuseReporting.AbuseVector)
 local OpenDynamicAbuseReport = require(parent.GenericAbuseReporting.OpenDynamicAbuseReport)
 
 local defineFastFlag = game:DefineFastFlag("LuaAppNewStreamNotificationsLogFix", false)
-local defineFastFlag2 = game:DefineFastFlag("StreamNotificationFixInitialPageFill", false)
+local FFlagStreamNotificationFixInitialPageFill = require(StreamNotifications.Flags.FFlagStreamNotificationFixInitialPageFill)
 local FFlagStreamNotificationsSduiContentPage = require(StreamNotifications.Flags.FFlagStreamNotificationsSduiContentPage)
 
 local SharedFlags2 = require(parent.SharedFlags)
@@ -249,7 +249,7 @@ return function(props)
 			end
 
 			if v13 and #v13 > 0 then
-				if defineFastFlag2 then
+				if FFlagStreamNotificationFixInitialPageFill then
 					for _, v14 in ipairs(v13) do
 						if v14.notificationSourceType ~= "Sendr" then
 							continue
@@ -307,7 +307,7 @@ return function(props)
 			local current = tonumber(ref2.current) or 0
 			ref2.current = current + constants.DefaultMaxRows
 
-			if defineFastFlag2 then
+			if FFlagStreamNotificationFixInitialPageFill then
 				if ref4.current < constants.DefaultMaxRows then
 					fn()
 				end
@@ -872,7 +872,7 @@ return function(props)
 				BackgroundTransparency = 1
 			},
 			{
-				UIFlexItem = React.createElement("UIFlexItem", { FlexMode = Enum.UIFlexMode.Fill }),
+				UIFlexItem = React.createElement("UIFlexItem", { FlexMode = Enum.UIFlexMode.Grow }),
 				Notifications = notifications
 			}
 		)

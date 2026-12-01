@@ -5,7 +5,7 @@ local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/C
 local LocalizationService = game:GetService("LocalizationService")
 
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/CurrencyTransfers/Foundation")
-local snackbar = Foundation.Snackbar
+local snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local enums = Foundation.Enums
 
 local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspace/CurrencyTransfers/Localization").Hooks.useLocalization
@@ -51,7 +51,7 @@ local function ReceiveRobuxSuccessToast(p2)
 		end
 	end, {})
 
-	return React.createElement(snackbar, {
+	return React.createElement(snackbar_DEPRECATED, {
 		title = v11,
 		icon = not v8 and {
 			name = enums.IconName.CircleCheck,

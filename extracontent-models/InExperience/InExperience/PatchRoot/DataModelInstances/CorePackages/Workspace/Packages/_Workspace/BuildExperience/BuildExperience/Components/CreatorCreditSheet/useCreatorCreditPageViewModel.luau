@@ -13,9 +13,58 @@ local getHoursUntilReset = require(script.Parent.getHoursUntilReset)
 local useOpenBuyRobuxWebView = require(script.Parent.useOpenBuyRobuxWebView)
 local useRefreshCreatorCreditOnUnhide = require(script.Parent.useRefreshCreatorCreditOnUnhide)
 local FFlagBuildExperienceModelPicker = require(BuildExperience.Flags.FFlagBuildExperienceModelPicker)
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceAdsAndRobuxTelemetry)
 local GetBuildCreatorCreditRefreshStore = require(BuildExperience.Stores.GetBuildCreatorCreditRefreshStore)
+local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 
 local DataStatus = DataHydration.DataStatus
+
+local function getIsInExperience(): string -- 4 equivalent calls inferred from this helper
+	return if game.GameId == 0 then "false" else "true"
+end
+
+local function getLimitParameters(value: number?, p)
+	local limitParameters = {
+		isInExperience = getIsInExperience(), -- inferred equivalent call
+		limitType = value == nil and "none" or "custom"
+	}
+
+	if value ~= nil then
+		limitParameters.dailyLimit = tostring(value)
+	end
+
+	if type(p) ~= "table" then
+		p = nil
+	end
+
+	local responseCode
+
+	if p ~= nil then
+		responseCode = tonumber(p.responseCode)
+	end
+
+	local response
+
+	if not (p == nil or type(p.response) ~= "table") then
+		response = p.response
+	end
+
+	local statusCode
+
+	if response ~= nil then
+		statusCode = tonumber(response.statusCode)
+	end
+
+	if responseCode ~= nil then
+		limitParameters.errorCode = tostring(responseCode)
+	end
+
+	if statusCode ~= nil then
+		limitParameters.httpStatus = tostring(statusCode)
+	end
+
+	return limitParameters
+end
 
 local function useCreatorCreditPageViewModel()
 	local creatorCreditStore = CreatorCredit.getCreatorCreditStore(false)
@@ -87,6 +136,13 @@ local function useCreatorCreditPageViewModel()
 			return
 		end
 
+		if FFlagBuildExperienceAdsAndRobuxTelemetry then
+			sendBuildExperienceEvent("CREATOR_CREDIT_ADDITIONAL_USAGE_TOGGLE", {}, {
+				isInExperience = getIsInExperience(), -- inferred equivalent call
+				enabled = additionalUsageEnabled and "true" or "false"
+			})
+		end
+
 		local v10 = v8()
 
 		creatorCreditStore.setDailyLimit({
@@ -117,11 +173,29 @@ local function useCreatorCreditPageViewModel()
 			dailyLimitSet = value ~= nil,
 			dailyLimit = value or 0
 		}):andThen(function()
+			if FFlagBuildExperienceAdsAndRobuxTelemetry then
+				local v11 = value
+				local v12 = {
+					isInExperience = getIsInExperience(), -- inferred equivalent call
+					limitType = v11 == nil and "none" or "custom"
+				}
+
+				if v11 ~= nil then
+					v12.dailyLimit = tostring(v11)
+				end
+
+				sendBuildExperienceEvent("CREATOR_CREDIT_LIMIT_SAVE_SUCCESS", {}, v12)
+			end
+
 			if ref.current == v10 then
 				v9(v10, false)
 				setState(false)
 			end
-		end):catch(function()
+		end):catch(function(p)
+			if FFlagBuildExperienceAdsAndRobuxTelemetry then
+				sendBuildExperienceEvent("CREATOR_CREDIT_LIMIT_SAVE_FAILURE", {}, getLimitParameters(value, p))
+			end
+
 			v9(v10, true)
 		end)
 	end, { v8, creatorCreditStore, v9, state2, v6, v7 })
@@ -135,7 +209,19 @@ local function useCreatorCreditPageViewModel()
 			creatorCreditStore.refreshQuotaSummary():catch(function() end)
 		end
 	end, { creatorCreditStore })
-	local onOpenBuyRobux = useOpenBuyRobuxWebView(v10)
+	local v11 = useOpenBuyRobuxWebView(v10)
+	local onOpenBuyRobux
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		onOpenBuyRobux = React.useCallback(function()
+			sendBuildExperienceEvent("BUY_ROBUX_CLICK", {}, {
+				context = "creator_credit_page",
+				isInExperience = getIsInExperience() -- inferred equivalent call
+			})
+
+			v11()
+		end, { v11 })
+	end
 
 	if FFlagBuildExperienceModelPicker then
 		React.useEffect(function()
@@ -187,6 +273,15 @@ local function useCreatorCreditPageViewModel()
 		and v3.robuxBalance < CreatorCreditConfig.FIntMinimumUsableRobuxBalance
 	pageProps.onToggleAdditional = onToggleAdditional
 	pageProps.onOpenLimitSheet = onOpenLimitSheet
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		if onOpenBuyRobux == nil then
+			onOpenBuyRobux = v11
+		end
+	else
+		onOpenBuyRobux = v11
+	end
+
 	pageProps.onOpenBuyRobux = onOpenBuyRobux
 	return {
 		pageProps = pageProps,

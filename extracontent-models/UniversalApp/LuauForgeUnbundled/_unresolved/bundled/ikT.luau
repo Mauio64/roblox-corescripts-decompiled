@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/LuaSocialLibrariesDeps/LuaSocialLibrariesDeps"))
+return (require("@luauforge/bundled/ikU"))

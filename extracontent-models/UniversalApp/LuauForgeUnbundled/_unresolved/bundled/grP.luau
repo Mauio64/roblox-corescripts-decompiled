@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/AuthCommon").Utils.GetDxBlob
+return (require("@luauforge/bundled/grQ"))

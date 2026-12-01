@@ -20,6 +20,7 @@ local PioneerUtils = require(parent.PioneerUtils)
 local isPioneerLaunch = PioneerUtils.isPioneerLaunch
 local SharedFlags = require(parent.SharedFlags)
 local FFlagPioneerLeaveLogsOut = SharedFlags.FFlagPioneerLeaveLogsOut
+local FFlagShowSwitchServerButton = SharedFlags.FFlagShowSwitchServerButton
 local getPioneerLeaveCopy = require(InExperienceSideSheet.Common.getPioneerLeaveCopy)
 
 local SwitchServer = require(parent.SwitchServer)
@@ -28,8 +29,8 @@ local GetSwitchServerStore = SwitchServer.GetSwitchServerStore
 local GetActionBindingsStore = require(InExperienceSideSheet.Stores.GetActionBindingsStore)
 local Flags = require(InExperienceSideSheet.Flags)
 local FFlagPioneerLogoutButtonLabel = Flags.FFlagPioneerLogoutButtonLabel
-local Flags2 = require(InExperienceSideSheet.Flags)
-local FFlagSideSheetEmphasizeLeave = Flags2.FFlagSideSheetEmphasizeLeave
+local FFlagPioneerSwitchServerNextToRespawn = Flags.FFlagPioneerSwitchServerNextToRespawn
+local FFlagSideSheetEmphasizeLeave = Flags.FFlagSideSheetEmphasizeLeave
 
 local ButtonWidth = Enums.ButtonWidth
 
@@ -47,7 +48,7 @@ local function getIsSwitchServerButtonHidden(p): boolean
 end
 
 local function createRespawnButtonConfig(sessionActionBindings, signal, setShortcutIcon)
-	return {
+	local respawnButtonConfig = {
 		name = "RespawnButton",
 		label = "CoreScripts.InGameMenu.QuickActions.Respawn",
 		keyboardIcon = IconName.SquareTextR,
@@ -56,9 +57,21 @@ local function createRespawnButtonConfig(sessionActionBindings, signal, setShort
 		setShortcutIcon = setShortcutIcon,
 		getOnActivated = sessionActionBindings[Enums.ActionBinding.Respawn].getOnActivated,
 		getIsEnabled = sessionActionBindings[Enums.ActionBinding.Respawn].getIsEnabled,
-		width = ButtonWidth.Full,
-		testId = FFlagSideSheetEmphasizeLeave and "--in-experience-side-sheet-button-respawn" or nil
+		width = 0,
+		testId = 0
 	}
+	local width
+
+	if FFlagShowSwitchServerButton or isPioneerLaunch() and FFlagPioneerSwitchServerNextToRespawn then
+		width = ButtonWidth.Half
+	else
+		width = ButtonWidth.Full
+	end
+
+	respawnButtonConfig.width = width
+
+	respawnButtonConfig.testId = FFlagSideSheetEmphasizeLeave and "--in-experience-side-sheet-button-respawn" or nil
+	return respawnButtonConfig
 end
 
 local function createLeaveButtonConfig(sessionActionBindings, signal, setShortcutIcon, pioneerLaunch: boolean, fFlagSideSheetEmphasizeLeave: boolean)
@@ -86,13 +99,14 @@ local function createLeaveButtonConfig(sessionActionBindings, signal, setShortcu
 	}
 	local width
 
-	if pioneerLaunch then
+	if pioneerLaunch and not (FFlagShowSwitchServerButton or FFlagPioneerSwitchServerNextToRespawn) then
 		width = ButtonWidth.Half
 	else
 		width = ButtonWidth.Full
 	end
 
 	leaveButtonConfig.width = width
+
 	leaveButtonConfig.isEmphasized = fFlagSideSheetEmphasizeLeave
 	leaveButtonConfig.testId = FFlagSideSheetEmphasizeLeave and "--in-experience-side-sheet-button-leave" or nil
 	return leaveButtonConfig
@@ -129,20 +143,33 @@ local function createSessionActionButtonsStore()
 
 	local sessionActionButtonConfigs = {}
 
-	if FFlagSideSheetEmphasizeLeave then
-		table.insert(sessionActionButtonConfigs, leaveButtonConfig)
-	else
-		table.insert(sessionActionButtonConfigs, respawnButtonConfig)
-	end
+	if FFlagShowSwitchServerButton or pioneerLaunch and FFlagPioneerSwitchServerNextToRespawn then
+		if FFlagSideSheetEmphasizeLeave then
+			table.insert(sessionActionButtonConfigs, leaveButtonConfig)
+		end
 
-	if pioneerLaunch then
 		table.insert(sessionActionButtonConfigs, createSwitchServerButtonConfig(sessionActionBindings))
-	end
-
-	if FFlagSideSheetEmphasizeLeave then
 		table.insert(sessionActionButtonConfigs, respawnButtonConfig)
+
+		if not FFlagSideSheetEmphasizeLeave then
+			table.insert(sessionActionButtonConfigs, leaveButtonConfig)
+		end
 	else
-		table.insert(sessionActionButtonConfigs, leaveButtonConfig)
+		if FFlagSideSheetEmphasizeLeave then
+			table.insert(sessionActionButtonConfigs, leaveButtonConfig)
+		else
+			table.insert(sessionActionButtonConfigs, respawnButtonConfig)
+		end
+
+		if pioneerLaunch then
+			table.insert(sessionActionButtonConfigs, createSwitchServerButtonConfig(sessionActionBindings))
+		end
+
+		if FFlagSideSheetEmphasizeLeave then
+			table.insert(sessionActionButtonConfigs, respawnButtonConfig)
+		else
+			table.insert(sessionActionButtonConfigs, leaveButtonConfig)
+		end
 	end
 
 	local gamepadConnectedConnection = nil

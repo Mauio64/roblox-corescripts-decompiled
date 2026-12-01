@@ -17,6 +17,7 @@ local FFlagAXMISEnableMultiShoppingUnifiedEvents = AvatarExperienceFlags.FFlagAX
 local FFlagAXSendUnifiedEventLogWithInstance = AvatarExperienceFlags.FFlagAXSendUnifiedEventLogWithInstance
 local FFlagAXUnifiedEventPageContext = AvatarExperienceFlags.FFlagAXUnifiedEventPageContext
 local FFlagAXUnifiedEventCounters = AvatarExperienceFlags.FFlagAXUnifiedEventCounters
+local FFlagAXUnifiedEventStrictPayloads = AvatarExperienceFlags.FFlagAXUnifiedEventStrictPayloads
 
 local FFlagAllowCustomUnifiedEventFilter = require(script.Parent.FFlagAllowCustomUnifiedEventFilter)
 
@@ -78,7 +79,18 @@ return function(instance, p, options)
 		instance = nil
 	end
 
-	sendUnifiedEventLog(joined, instance, FFlagAXUnifiedEventCounters and {
-		filterPassed = filterPassed
-	} or nil)
+	local v3
+
+	if FFlagAXUnifiedEventCounters then
+		v3 = { filterPassed = filterPassed, skipConformanceCheck = 0 }
+		local skipConformanceCheck
+
+		if FFlagAXUnifiedEventStrictPayloads then
+			skipConformanceCheck = v.skipConformanceCheck
+		end
+
+		v3.skipConformanceCheck = skipConformanceCheck
+	end
+
+	sendUnifiedEventLog(joined, instance, v3)
 end

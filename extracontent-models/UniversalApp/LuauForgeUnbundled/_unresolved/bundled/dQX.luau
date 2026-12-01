@@ -1,6 +1,24 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
+local HttpService = game:GetService("HttpService")
 
-return Rodux.makeActionCreator("ClearWidgetInfo", function(p2, p3)
-	return { query = p2, context = p3 }
-end)
+local module = require("@luauforge/bundled/dQY")
+
+local module2 = require("@luauforge/bundled/dQZ")
+local module3 = require("@luauforge/bundled/dRb")
+local module4 = require("@luauforge/bundled/dRc")
+
+return function(p2, p3, p4)
+	return function(p5)
+		return module4(p2, p3, module2.toRawValue(p4)):andThen(function(p6)
+			return p6.responseBody
+		end):catch(function(p6)
+			if not p6.Body then
+				return module.reject(module3.Unknown)
+			end
+
+			local code = HttpService:JSONDecode(p6.Body).errors[1].code
+			local v5 = module3.fromRawValue(code)
+
+			return module.reject(v5 or module3.Unknown)
+		end)
+	end
+end

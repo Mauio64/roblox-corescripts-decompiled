@@ -2,7 +2,7 @@ local llama = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsR
 local addUser = require("@game/CorePackages/Workspace/Packages/_Index/FriendsRodux/FriendsRodux/Reducers/Friends/utils/addUser")
 local removeUser = require("@game/CorePackages/Workspace/Packages/_Index/FriendsRodux/FriendsRodux/Reducers/Friends/utils/removeUser")
 
-function LUAUFORGE_MODULE_GLOBALS_cgZ_difference(items, items2)
+function LUAUFORGE_MODULE_GLOBALS_cmE_difference(items, items2)
 	local v5 = {}
 
 	for k, item in pairs(items) do
@@ -36,8 +36,8 @@ return function(items, p2)
 		return (tostring(p3.id))
 	end)
 
-	local v6 = LUAUFORGE_MODULE_GLOBALS_cgZ_difference(mapped, v5)
-	local v7 = LUAUFORGE_MODULE_GLOBALS_cgZ_difference(v5, mapped)
+	local v6 = LUAUFORGE_MODULE_GLOBALS_cmE_difference(mapped, v5)
+	local v7 = LUAUFORGE_MODULE_GLOBALS_cmE_difference(v5, mapped)
 
 	for k, v8 in pairs(v6) do
 		items = llama.Dictionary.join(items, {

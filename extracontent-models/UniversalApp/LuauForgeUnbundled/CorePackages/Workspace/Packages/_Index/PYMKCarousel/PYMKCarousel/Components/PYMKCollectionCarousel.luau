@@ -47,6 +47,7 @@ local fFlagLuaAppPYMKSendUserSeenCollection = require("@game/CorePackages/Worksp
 local fFlagLuaAppUserSeenCollectionUnifiedFields = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SharedFlags").FFlagLuaAppUserSeenCollectionUnifiedFields
 local fFlagLuaAppEnableSduiHomePage = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SharedFlags").FFlagLuaAppEnableSduiHomePage
 local fFlagPymkCarouselExtendProps = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SharedFlags").FFlagPymkCarouselExtendProps
+local fFlagProfilePlatformSeededPymk = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SharedFlags").FFlagProfilePlatformSeededPymk
 
 local HttpService = if fFlagPymkCarouselExtendProps then game:GetService("HttpService") else nil
 
@@ -318,7 +319,8 @@ local function PYMKCollectionCarousel(props)
 			impressionsTag = v5,
 			forceFetchUserPresence = if FFlagPymkCarouselPresenceStoreMigration then state2 else nil,
 			recommendation = 0,
-			analyticsSurface = 0
+			analyticsSurface = 0,
+			seedUserDisplayName = 0
 		}
 
 		local v29 = if (fFlagPymkCarouselExtendProps or fFlagLuaAppEnableSduiHomePage) and recommendationsById then recommendationsById[tostring(p3.id)] else nil
@@ -326,6 +328,8 @@ local function PYMKCollectionCarousel(props)
 
 		local v30 = if fFlagPymkCarouselExtendProps then props.analyticsSurface else nil
 		v27.analyticsSurface = v30
+		local v31 = if fFlagProfilePlatformSeededPymk then props.seedUserDisplayName else nil
+		v27.seedUserDisplayName = v31
 		return createElement(PYMKUser, v27)
 	end
 
@@ -341,6 +345,7 @@ local function PYMKCollectionCarousel(props)
 	end
 
 	local analyticsSurface = if fFlagPymkCarouselExtendProps then props.analyticsSurface else nil
+	local seedUserDisplayName = if fFlagProfilePlatformSeededPymk then props.seedUserDisplayName else nil
 	local v30 = useCallback2(fn2, {
 		showToast,
 		fireAnalyticsEvent,
@@ -349,6 +354,7 @@ local function PYMKCollectionCarousel(props)
 		v27,
 		v28,
 		analyticsSurface,
+		seedUserDisplayName,
 		if fFlagPymkCarouselExtendProps then v5 else nil
 	})
 
@@ -358,36 +364,45 @@ local function PYMKCollectionCarousel(props)
 
 	local createElement = React.createElement
 	local fragment = React.Fragment
-	local v32 = {
-		ContactsContextProvider = React.createElement(contactsContext.Provider, {
-			value = v25
-		}, {
-			PYMKCarousel = React.createElement(horizontalUserList, {
-				entities = v22,
-				renderRow = v30,
-				header = { title = props.carouselTitle, onTitleActivated = v12 },
-				collectionCarouselConfigs = {
-					onViewableItemsChanged = v7,
-					onChangeCanvasPosition = v7
-				},
-				listConfigs = { showSubtitle = false },
-				scrollingFrameRef = ref,
-				appCompositionEnabled = props.appCompositionEnabled
-			})
+	local createElement2 = React.createElement
+	local provider = contactsContext.Provider
+
+	local createElement3 = React.createElement
+	local v35 = {
+		entities = v22,
+		renderRow = v30,
+		header = { title = props.carouselTitle, onTitleActivated = v12 },
+		collectionCarouselConfigs = {
+			onViewableItemsChanged = v7,
+			onChangeCanvasPosition = v7
+		},
+		listConfigs = 0,
+		scrollingFrameRef = 0,
+		appCompositionEnabled = 0
+	}
+
+	local v37 = if fFlagProfilePlatformSeededPymk then Enum.TextTruncate.SplitWord else nil
+	v35.listConfigs = { showSubtitle = false, textTruncation = v37 }
+
+	v35.scrollingFrameRef = ref
+	v35.appCompositionEnabled = props.appCompositionEnabled
+	local children = {
+		ContactsContextProvider = createElement2(provider, { value = v25 }, {
+			PYMKCarousel = createElement3(horizontalUserList, v35)
 		}),
 		ScreenSizeImpressionsTracker = 0
 	}
 
-	local createElement2 = React.createElement
-	local v33
+	local createElement4 = React.createElement
+	local v38
 
 	if fFlagLuaAppUseFrameBoundsImpressions then
-		v33 = frameBoundsImpressionsTracker
+		v38 = frameBoundsImpressionsTracker
 	else
-		v33 = screenSizeImpressionsTracker
+		v38 = screenSizeImpressionsTracker
 	end
 
-	v32.ScreenSizeImpressionsTracker = createElement2(v33, {
+	children.ScreenSizeImpressionsTracker = createElement4(v38, {
 		pageContext = props.pageContext,
 		parentRef = ref,
 		impressionsTag = v5,
@@ -395,7 +410,7 @@ local function PYMKCollectionCarousel(props)
 		sendImpressions = v18,
 		dataUpdatedTimestamp = state
 	})
-	return createElement(fragment, nil, v32)
+	return createElement(fragment, nil, children)
 end
 
 return React.memo(PYMKCollectionCarousel)

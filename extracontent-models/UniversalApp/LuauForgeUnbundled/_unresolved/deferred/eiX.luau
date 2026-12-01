@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/SocialCommon"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags"))

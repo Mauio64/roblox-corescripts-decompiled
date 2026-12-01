@@ -17,6 +17,7 @@ local ChatUIPrimitives2 = require(parent.ChatUIPrimitives)
 local useDismissOnEscapeOrMenu = ChatUIPrimitives2.Hooks.useDismissOnEscapeOrMenu
 local ReportMenuFocusRoot = require(script.Parent.ReportMenuFocusRoot)
 local FFlagExpChatTextChannelWindowFocusNav = require(script.Parent.Flags.FFlagExpChatTextChannelWindowFocusNav)
+local FFlagExpChatTCWMemoizeTopBannerView = require(script.Parent.Flags.FFlagExpChatTCWMemoizeTopBannerView)
 
 local v = {
 	SelectionBehaviorUp = Enum.SelectionBehavior.Stop,
@@ -115,6 +116,14 @@ local function TopBannerView(props)
 	})
 end
 
+local v2
+
+if FFlagExpChatTCWMemoizeTopBannerView then
+	v2 = React.memo(TopBannerView)
+else
+	v2 = TopBannerView
+end
+
 local function TopBannerFocusNav(props)
 	local isOpen = props.isOpen
 	local onOpenChanged = props.onOpenChanged
@@ -125,7 +134,7 @@ local function TopBannerFocusNav(props)
 	end, { isOpen, onOpenChanged })
 
 	local render = React.useCallback(function(p)
-		return React.createElement(TopBannerView, {
+		return React.createElement(v2, {
 			ZIndex = props.ZIndex,
 			isOpen = props.isOpen,
 			items = props.items,
@@ -148,7 +157,7 @@ local function TopBannerFocusNav(props)
 end
 
 local function ChatWindowTopBanner(props)
-	local v2 = useInExperienceLocalization()
+	local v3 = useInExperienceLocalization()
 	local state, setState = React.useState(false)
 
 	useEventConnection(GuiService:GetPropertyChangedSignal("MenuIsOpen"), function()
@@ -157,7 +166,7 @@ local function ChatWindowTopBanner(props)
 		end
 	end)
 
-	local text = v2("Feature.ReportAbuse.Action.EnterChatLineReporting")
+	local text = v3("Feature.ReportAbuse.Action.EnterChatLineReporting")
 
 	local onTriggerActivated = React.useCallback(function()
 		setState(not state)
@@ -168,8 +177,8 @@ local function ChatWindowTopBanner(props)
 	end, {})
 
 	local onActivated = React.useCallback(function()
-		local v3 = not props.messagesSignal and {} or props.messagesSignal(false)
-		ChatLineReportRoot.initialize(mapMessagesForReport(v3, props.targetChannel))
+		local v4 = not props.messagesSignal and {} or props.messagesSignal(false)
+		ChatLineReportRoot.initialize(mapMessagesForReport(v4, props.targetChannel))
 		setState(false)
 	end, { props.messagesSignal, props.targetChannel })
 

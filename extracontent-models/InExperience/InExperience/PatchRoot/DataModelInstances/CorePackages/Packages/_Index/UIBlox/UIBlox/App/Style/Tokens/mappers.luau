@@ -45,12 +45,14 @@ local v = {
 }
 local Mappers = {}
 
-function Mappers.mapColorTokensToFoundation(state, data)
-	state.Semantic.Color = Cryo.Dictionary.join(state.Semantic.Color, data.Semantic.Color)
-	state.Global.Color = Cryo.Dictionary.join(state.Global.Color, data.Global.Color)
-	state.Component = Cryo.Dictionary.join(state.Component, data.Component)
+function Mappers.mapColorTokensToFoundation(p, p2)
+	local semantic = p2.Semantic
 
-	return state
+	if semantic then
+		p.Semantic.Color = Cryo.Dictionary.join(p.Semantic.Color, semantic.Color)
+	end
+
+	return p
 end
 
 function Mappers.mapThemeToFoundation(p, p2)

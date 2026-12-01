@@ -8,6 +8,7 @@ local Responsive = require("@game/CorePackages/Workspace/Packages/_Workspace/App
 local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/AppHeaderBar/SignalsReact")
 
 local fFlagSplitPaneFixClassicThemeHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/AppHeaderBar/SharedFlags").FFlagSplitPaneFixClassicThemeHeader
+local FFlagClassicThemeHeaderGradientFromTokens = require("@game/CorePackages/Workspace/Packages/_Workspace/AppHeaderBar/AppHeaderBar/Flags/FFlagClassicThemeHeaderGradientFromTokens")
 
 local v5 = if fFlagSplitPaneFixClassicThemeHeader then require("@game/CorePackages/Workspace/Packages/_Workspace/AppHeaderBar/SplitPane") else nil
 local splitPaneStore = if fFlagSplitPaneFixClassicThemeHeader then v5.SplitPaneStore else nil
@@ -135,19 +136,36 @@ local function AppHeaderBarClassicThemeBackground(p2)
 		end
 	end, { p2.containerRef, v20 })
 
-	return React.createElement(view, { tag = "size-0", ZIndex = -1 }, {
-		Background = React.createElement(view, {
-			tag = "clip",
-			Position = v13,
-			Size = v15,
-			backgroundStyle = v6.Color.Extended.White.White_100,
-			ref = v20
-		}, {
-			Gradient = React.createElement("UIGradient", {
+	local createElement = React.createElement
+
+	local createElement2 = React.createElement
+	local v25 = {
+		tag = "clip",
+		Position = v13,
+		Size = v15,
+		backgroundStyle = v6.Color.Extended.White.White_100,
+		ref = v20,
+		testId = "--app-header-bar-classic-theme-background"
+	}
+
+	local createElement3 = React.createElement
+
+	local newColorSequence = ColorSequence.new
+	local newColorSequenceKeypoint = ColorSequenceKeypoint.new
+
+	local v30 = if FFlagClassicThemeHeaderGradientFromTokens then v6.Color.Common.NavigationBar.Color3 else p2.config.gradientColor
+	local colorSequenceKeypoint = newColorSequenceKeypoint(0, v30)
+
+	local newColorSequenceKeypoint2 = ColorSequenceKeypoint.new
+
+	local v32 = if FFlagClassicThemeHeaderGradientFromTokens then v6.Color.Common.NavigationBar.Color3 else p2.config.gradientColor
+	return createElement(view, { tag = "size-0", ZIndex = -1 }, {
+		Background = createElement2(view, v25, {
+			Gradient = createElement3("UIGradient", {
 				Rotation = 90,
-				Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, p2.config.gradientColor),
-					ColorSequenceKeypoint.new(0.33, p2.config.gradientColor),
+				Color = newColorSequence({
+					colorSequenceKeypoint,
+					newColorSequenceKeypoint2(0.33, v32),
 					ColorSequenceKeypoint.new(1, v6.Color.Surface.Surface_0.Color3)
 				})
 			}),

@@ -1,19 +1,41 @@
-local url = require("@luauforge/bundled/dDl").Url
+local module = require("@luauforge/bundled/dAe")
 
-return function(callback, p2, p3)
-	if p2 == "" then
-		error("GetArtistSongs: songId cannot be an empty string")
+local module2 = require("@luauforge/bundled/dAP")
+
+return function(options, data)
+	local joined = options or {}
+
+	if data.type ~= module2.name then
+		return joined
 	end
 
-	local v5 = not (p3 and p3 >= 0 and p3 <= 100) and 20 or p3
+	if data.isAppend then
+		for k, recommendation in pairs(data.recommendations) do
+			local v5 = joined[k]
 
-	return callback(
-		string.format(
-			"%smusic-discovery/v1/songs-by-criteria?by_artist.reference_audio_asset_id=%s&limit=%s",
-			url.APIS_URL,
-			tostring(p2),
-			(tostring(v5))
-		),
-		"GET"
-	)
+			if not v5 then
+				continue
+			end
+
+			local joined2 = module.List.join(v5.sorts, recommendation.sorts)
+			local joined3 = module.Dictionary.join(v5, recommendation)
+			joined3.sorts = joined2
+
+			joined3.metadata = nil
+
+			joined = module.Dictionary.join(joined, { [k] = joined3 })
+		end
+
+		return joined
+	else
+		local clone = table.clone(data.recommendations)
+
+		for k, v5 in clone do
+			clone[k] = module.Dictionary.join(v5, { metadata = module.None })
+		end
+
+		joined = module.Dictionary.join(joined, clone)
+
+		return joined
+	end
 end

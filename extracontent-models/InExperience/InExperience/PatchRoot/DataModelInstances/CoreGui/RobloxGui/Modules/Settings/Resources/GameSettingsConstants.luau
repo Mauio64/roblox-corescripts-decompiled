@@ -199,6 +199,11 @@ v.UiToggleRowCustom = nextOrder()
 v.UiToggleRowBillboards = nextOrder()
 v.UiToggleRowNameplates = nextOrder()
 v.FreecamToggleRow = nextOrder()
+
+v.AccountDivider = nextOrder()
+v.AccountHeader = nextOrder()
+v.AccountManagementFrame = nextOrder()
+
 v.InformationFrame = nextOrder()
 
 if FFlagUIScaleEngineOptions then

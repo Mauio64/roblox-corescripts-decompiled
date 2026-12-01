@@ -19,6 +19,8 @@ local FFlagBuildAdUpsell = require(BuildExperience.Flags.FFlagBuildAdUpsell)
 local FFlagBuildAdUpsellPinned = require(BuildExperience.Flags.FFlagBuildAdUpsellPinned)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagBuildAdsNotificationRouting = SharedFlags.FFlagBuildAdsNotificationRouting
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagBuildAdsFundedNotCreatedError = SharedFlags2.FFlagBuildAdsFundedNotCreatedError
 local useAdsCampaignDeepLink = require(BuildExperience.Components.Ads.useAdsCampaignDeepLink)
 
 local engineFeature = game:GetEngineFeature("BuildAppStorageKey")
@@ -408,9 +410,13 @@ local function useAdUpsellChatViewModel(data)
 		end
 
 		if FFlagEnablePaidAds then
-			v4.clearCreateError()
+			if FFlagBuildAdsFundedNotCreatedError then
+				v4.dismissCreateError()
+			else
+				v4.clearCreateError()
+			end
 		end
-	end, { v4.clearCreateError, v10 })
+	end, { v4.clearCreateError, v4.dismissCreateError, v10 })
 
 	local onAdCampaignSheetCreate = React.useCallback(function(p)
 		local requestId
@@ -486,6 +492,7 @@ local function useAdUpsellChatViewModel(data)
 		isAdCampaignSheetOpen = state,
 		hasAdCampaignCreateError = v4.hasCreateError,
 		adCampaignCreateErrorKind = v4.createErrorKind,
+		adCampaignAttemptedOption = 0,
 		adCampaignDurationDays = 0,
 		adCampaignEstimatedPriceRobux = 0,
 		adCampaignOffers = 0,
@@ -499,6 +506,13 @@ local function useAdUpsellChatViewModel(data)
 		onAdCampaignSheetClose = 0,
 		onAdCampaignSheetCreate = 0
 	}
+	local adCampaignAttemptedOption
+
+	if FFlagBuildAdsFundedNotCreatedError then
+		adCampaignAttemptedOption = v4.attemptedOption
+	end
+
+	v17.adCampaignAttemptedOption = adCampaignAttemptedOption
 	local adCampaignDurationDays
 
 	if state2 ~= nil then

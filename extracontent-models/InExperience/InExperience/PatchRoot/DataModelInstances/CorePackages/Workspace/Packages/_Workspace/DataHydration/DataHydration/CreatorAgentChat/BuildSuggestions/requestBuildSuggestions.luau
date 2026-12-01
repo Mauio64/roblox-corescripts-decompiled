@@ -4,6 +4,8 @@ local parent = DataHydration.Parent
 local HttpClient = require(parent.HttpClient)
 local UrlBuilder = require(parent.UrlBuilder)
 local UrlBase = UrlBuilder.UrlBase
+local SharedFlags = require(parent.SharedFlags)
+local FFlagBuildFTUXChipInfiniteScroll = SharedFlags.FFlagBuildFTUXChipInfiniteScroll
 
 local decodeBuildSuggestionsResponse = require(script.Parent.decodeBuildSuggestionsResponse)
 local getDefaultAuthHeaders = require(script.Parent.Parent.Acp.getDefaultAuthHeaders)
@@ -28,11 +30,31 @@ local function requestBuildSuggestions(data)
 		method = "POST",
 		url = data.url or resolveBuildSuggestionsUrl(), -- inferred equivalent call
 		headers = getAuthHeaders(),
-		body = { prompt = data.prompt, selected_chip = selected_chip },
-		network = data.network or withCsrfRetry(HttpClient.createRequestInternalNetwork()),
+		body = 0,
+		network = 0,
 		analyticsKey = "cas.build-suggestions",
-		decode = decodeBuildSuggestionsResponse
+		decode = 0
 	}
+	local body = { prompt = data.prompt, selected_chip = selected_chip, seed = 0, cursor = 0 }
+	local seed
+
+	if FFlagBuildFTUXChipInfiniteScroll then
+		seed = data.seed
+	end
+
+	body.seed = seed
+	local cursor
+
+	if FFlagBuildFTUXChipInfiniteScroll then
+		cursor = data.cursor
+	end
+
+	body.cursor = cursor
+	v.body = body
+
+	v.network = data.network or withCsrfRetry(HttpClient.createRequestInternalNetwork())
+
+	v.decode = decodeBuildSuggestionsResponse
 
 	return HttpClient.fetch(v)
 end

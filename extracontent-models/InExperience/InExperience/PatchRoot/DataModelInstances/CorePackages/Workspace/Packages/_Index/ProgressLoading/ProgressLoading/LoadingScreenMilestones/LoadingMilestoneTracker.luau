@@ -1,6 +1,9 @@
 local ProgressLoading = script:FindFirstAncestor("ProgressLoading")
 local parent = ProgressLoading.Parent
 
+local SharedFlags = require(parent.SharedFlags)
+local FFlagTTIEventStreamPlaySessionContext = SharedFlags.FFlagTTIEventStreamPlaySessionContext
+
 require(script.Parent.Types)
 local Constants = require(script.Parent.Constants)
 local tryMilestoneOperation = require(script.Parent.tryMilestoneOperation)
@@ -77,7 +80,7 @@ function LoadingMilestoneTracker.recordMilestone(p, p2: string, id)
 	end)
 end
 
-function LoadingMilestoneTracker.completeMilestoneTracker(p, flag: boolean, dismissSource, flag2: boolean?)
+function LoadingMilestoneTracker.completeMilestoneTracker(p, flag: boolean, dismissSource, flag2: boolean?, p2)
 	local v = nil
 	local v2 = nil
 	return tryMilestoneOperation(function()
@@ -100,9 +103,14 @@ function LoadingMilestoneTracker.completeMilestoneTracker(p, flag: boolean, dism
 			p.updateMetadata(Constants.EVENT_NAME, { dismissSource = dismissSource })
 		end
 
-		p.trackEnd(Constants.EVENT_NAME, {
-			samplingRateOverride = FIntLoadingScreenMilestonesSampleRate
-		})
+		local v5 = { samplingRateOverride = FIntLoadingScreenMilestonesSampleRate }
+
+		if FFlagTTIEventStreamPlaySessionContext and p2 then
+			v5.playSessionId = p2.playSessionId
+			v5.universeId = p2.universeId
+		end
+
+		p.trackEnd(Constants.EVENT_NAME, v5)
 	end), v, v2
 end
 

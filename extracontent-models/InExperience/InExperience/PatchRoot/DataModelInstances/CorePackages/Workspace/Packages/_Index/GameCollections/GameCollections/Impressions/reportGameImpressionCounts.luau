@@ -4,6 +4,8 @@ local AppCommonLib = require(parent.AppCommonLib)
 local IsVRAppBuild = AppCommonLib.IsVRAppBuild
 local RobloxAppEnums = require(parent.RobloxAppEnums)
 local AppPage = RobloxAppEnums.AppPage
+local SharedFlags = require(parent.SharedFlags)
+local FFlagAppIaHomeCampaignSubTab = SharedFlags.FFlagAppIaHomeCampaignSubTab
 
 local v = "Other"
 pcall(function()
@@ -47,7 +49,10 @@ return function(p, p2: string, p3: number, p4: number?)
 			v3 = "Games"
 		end
 	else
-		v3 = p2 == "recommended" and "GameDetail" or p2 == AppPage.SearchPage and "SearchPage" or v2
+		v3 = p2 == "recommended" and "GameDetail"
+			or p2 == AppPage.SearchPage and "SearchPage"
+			or FFlagAppIaHomeCampaignSubTab and p2 == AppPage.Campaign and (p4 == 1 and "GamesList" or "Campaign")
+			or v2
 	end
 
 	local v4 = v

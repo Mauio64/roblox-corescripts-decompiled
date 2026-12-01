@@ -1,16 +1,21 @@
-local CorePackages = game:GetService("CorePackages")
+local module = require("@luauforge/bundled/efh")
+local fFlagUseSignalsRoduxStore = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagUseSignalsRoduxStore
 
-local Signals = require(CorePackages.Packages.Signals)
+local SetScreenSize = require("@game/CoreGui/RobloxGui/Modules/PlayerList/Actions/SetScreenSize")
 
-local signal, v5 = Signals.createSignal(nil)
+local defineFastFlag = game:DefineFastFlag("DebugScreenSizeUseDisplayStore", false)
 
-return {
-	getContentRegionRect = signal,
-	setFromInstance = function(p2)
-		local absolutePosition = p2.AbsolutePosition
-		v5(Rect.new(absolutePosition, absolutePosition + p2.AbsoluteSize))
-	end,
-	reset = function()
-		v5(nil)
+return function(p2, p3, p4)
+	if fFlagUseSignalsRoduxStore and defineFastFlag then
+		return module.GetDisplayStore(false).getViewportSize(p4)
 	end
-}
+
+	local v5 = p2 or Vector2.new(0, 0)
+	assert(v5, "")
+
+	if p3.type == SetScreenSize.name then
+		return p3.screenSize
+	end
+
+	return v5
+end

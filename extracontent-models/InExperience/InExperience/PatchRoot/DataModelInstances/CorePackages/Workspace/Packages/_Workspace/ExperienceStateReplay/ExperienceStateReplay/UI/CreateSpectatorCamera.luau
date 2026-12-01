@@ -2,8 +2,12 @@ local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+game:DefineFastString("ExperienceStateReplayCameraMode", "RECORDED_POV_VIEWMODEL")
+
 local parent = script.Parent
 local CreateTemporaryOverlay = require(parent.CreateTemporaryOverlay)
+
+local FFlagDmctVideoCapturePlaybackClientEnabled = require(parent.Parent.Flags.FFlagDmctVideoCapturePlaybackClientEnabled)
 
 local displayName = nil
 
@@ -19,8 +23,31 @@ local v3 = 50
 local v4 = Vector3.new(0, 0, 0)
 local v5 = nil
 
+local v6 = {}
+local v7 = {}
 return {
-	createSpectatorCamera = function(p)
+	createSpectatorCamera = function(self)
+		local v8 = {}
+		local function unbindRenderStep(p) -- 5 equivalent calls inferred from this helper
+			local v9 = v6[p]
+			RunService:UnbindFromRenderStep(p)
+			v6[p] = nil
+			local v10 = v7[v9]
+
+			if v9 ~= nil and v9 ~= v8 and v10 ~= nil then
+				v10()
+			end
+		end
+		local function bindRenderStep(p, value, StepFreecam) -- 1 equivalent call inferred from this helper
+			RunService:BindToRenderStep(p, value, StepFreecam)
+			v6[p] = v8
+		end
+		local function unbindOwnedRenderStep(p) -- 2 equivalent calls inferred from this helper
+			if v6[p] == v8 then
+				unbindRenderStep(p) -- inferred equivalent call
+			end
+		end
+
 		local inputFrame = Instance.new("Frame")
 		inputFrame.Name = "InputFrame"
 
@@ -31,7 +58,7 @@ return {
 		inputFrame.BackgroundTransparency = 0.4
 		inputFrame.BorderSizePixel = 0
 		inputFrame.Visible = false
-		inputFrame.Parent = p.screenGui
+		inputFrame.Parent = self.screenGui
 
 		local uiListLayout = Instance.new("UIListLayout")
 		uiListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
@@ -134,94 +161,94 @@ return {
 				return nil
 			end
 
-			for _, v6 in ipairs(humanoids) do
-				if v6.DisplayName == displayName2 then
-					return v6
+			for _, v9 in ipairs(humanoids) do
+				if v9.DisplayName == displayName2 then
+					return v9
 				end
 			end
 
 			return nil
 		end
 
-		local function StepFreecam(p2)
-			local v6 = v3
+		local function StepFreecam(p)
+			local v9 = v3
 
 			if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
-				v6 = v3 * 3
+				v9 = v3 * 3
 			end
 
-			local v7 = Vector3.new(0, 0, 0)
+			local v10 = Vector3.new(0, 0, 0)
 
 			if UserInputService:IsKeyDown(Enum.KeyCode.W) then
-				v7 += cframe3.LookVector
+				v10 += cframe3.LookVector
 			end
 
 			if UserInputService:IsKeyDown(Enum.KeyCode.S) then
-				v7 -= cframe3.LookVector
+				v10 -= cframe3.LookVector
 			end
 
 			if UserInputService:IsKeyDown(Enum.KeyCode.D) then
-				v7 += cframe3.RightVector
+				v10 += cframe3.RightVector
 			end
 
 			if UserInputService:IsKeyDown(Enum.KeyCode.A) then
-				v7 -= cframe3.RightVector
+				v10 -= cframe3.RightVector
 			end
 
 			if UserInputService:IsKeyDown(Enum.KeyCode.E) then
-				v7 += Vector3.new(0, 1, 0)
+				v10 += Vector3.new(0, 1, 0)
 			end
 
 			if UserInputService:IsKeyDown(Enum.KeyCode.Q) then
-				v7 -= Vector3.new(0, 1, 0)
+				v10 -= Vector3.new(0, 1, 0)
 			end
 
-			if v7.Magnitude > 0 then
-				v7 = v7.Unit
+			if v10.Magnitude > 0 then
+				v10 = v10.Unit
 			end
 
-			local v8 = v7 * v6
+			local v11 = v10 * v9
 
-			local v9 = 1 - math.exp(-10 * p2)
-			v4 = v4:Lerp(v8, v9)
+			local v12 = 1 - math.exp(-10 * p)
+			v4 = v4:Lerp(v11, v12)
 
-			if v8.Magnitude == 0 and v4.Magnitude < 0.1 then
+			if v11.Magnitude == 0 and v4.Magnitude < 0.1 then
 				v4 = Vector3.new(0, 0, 0)
 			end
 
-			cframe3 += v4 * p2
+			cframe3 += v4 * p
 
 			if UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
 				UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 
 				local mouseDelta = UserInputService:GetMouseDelta()
-				local v10
+				local v13
 
 				if v5 == nil then
-					v10 = mouseDelta.X > 700 or mouseDelta.Y > 300
+					v13 = mouseDelta.X > 700 or mouseDelta.Y > 300
 				else
-					v10 = false
+					v13 = false
 				end
 
-				local v11
+				local v14
 
 				if v5 == nil then
-					v11 = false
+					v14 = false
 				else
-					v11 = math.abs(mouseDelta.X - v5.X) > 300 or math.abs(mouseDelta.Y - v5.Y) > 150
+					v14 = math.abs(mouseDelta.X - v5.X) > 300 or math.abs(mouseDelta.Y - v5.Y) > 150
 				end
 
 				v5 = mouseDelta
 
-				if not (v10 or v11) then
+				if not (v13 or v14) then
 					local cframe = CFrame.Angles(0, math.rad(-mouseDelta.X * 0.4), 0)
 					local cframe2 = CFrame.Angles(math.rad(-mouseDelta.Y * 0.4), 0, 0)
 
 					local position = cframe3.Position
 
-					local v12 = cframe * cframe3.Rotation * cframe2
+					local v15 = cframe * cframe3.Rotation * cframe2
 
-					cframe3 = CFrame.new(position) * v12
+					cframe3 = CFrame.new(position) * v15
 				end
 			else
 				UserInputService.MouseBehavior = Enum.MouseBehavior.Default
@@ -230,8 +257,24 @@ return {
 			Workspace.CurrentCamera.CFrame = cframe3
 		end
 
-		local function setCameraMode(p2)
-			RunService:UnbindFromRenderStep("Freecam")
+		local v9
+
+		if FFlagDmctVideoCapturePlaybackClientEnabled then
+			local RecordedPlaybackCamera = require(parent.RecordedPlaybackCamera)
+			v9 = RecordedPlaybackCamera.create()
+			v7[v8] = v9.clear
+		else
+			v9 = nil
+		end
+
+		local function setCameraMode(p)
+			if FFlagDmctVideoCapturePlaybackClientEnabled then
+				unbindRenderStep("Freecam") -- inferred equivalent call
+				unbindRenderStep("ReplayCam") -- inferred equivalent call
+				v9.clear()
+			else
+				RunService:UnbindFromRenderStep("Freecam")
+			end
 
 			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 
@@ -239,13 +282,13 @@ return {
 
 			if displayName == nil then
 				if Workspace.CurrentCamera.CameraSubject == nil then
-					p2 = math.max(1, p2)
+					p = math.max(1, p)
 				else
 					displayName = Workspace.CurrentCamera.CameraSubject.DisplayName
 				end
 			end
 
-			if p2 == 0 then
+			if p == 0 then
 				Workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
 				local cameraSubject2
 				cameraSubject2 = getHumanoidWithName(displayName) -- inferred equivalent call
@@ -255,26 +298,30 @@ return {
 					setCameraMode(1)
 				else
 					Workspace.CurrentCamera.CameraSubject = cameraSubject2
-					CreateTemporaryOverlay.showOverlay("Default Camera", 2, p.screenGui)
+					CreateTemporaryOverlay.showOverlay("Default Camera", 2, self.screenGui)
 				end
-			elseif p2 == 1 then
+			elseif p == 1 then
 				Workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
 				Workspace.CurrentCamera.CameraSubject = nil
 				cframe3 = Workspace.CurrentCamera.CFrame
 
-				RunService:BindToRenderStep("Freecam", Enum.RenderPriority.Camera.Value, StepFreecam)
+				if FFlagDmctVideoCapturePlaybackClientEnabled then
+					bindRenderStep("Freecam", Enum.RenderPriority.Camera.Value, StepFreecam) -- inferred equivalent call
+				else
+					RunService:BindToRenderStep("Freecam", Enum.RenderPriority.Camera.Value, StepFreecam)
+				end
 
 				inputFrame.Visible = visible
 				speedTextBox.Text = tostring((math.floor(v3)))
 				speedLabel.Text = "Free Cam Speed (Current: " .. math.floor(v3) .. ") Between 10 And 20000"
-				CreateTemporaryOverlay.showOverlay("Free Camera", 2, p.screenGui)
-			elseif p2 == 2 then
+				CreateTemporaryOverlay.showOverlay("Free Camera", 2, self.screenGui)
+			elseif p == 2 then
 				cameraSubject = getCurrentHumanoid() -- inferred equivalent call
 
 				if cameraSubject then
 					Workspace.CurrentCamera.CameraType = Enum.CameraType.Follow
 					Workspace.CurrentCamera.CameraSubject = cameraSubject
-					CreateTemporaryOverlay.showOverlay("Follow " .. cameraSubject.DisplayName, 2, p.screenGui)
+					CreateTemporaryOverlay.showOverlay("Follow " .. cameraSubject.DisplayName, 2, self.screenGui)
 				else
 					v = 0
 					setCameraMode(0)
@@ -287,16 +334,16 @@ return {
 			setCameraMode(v)
 		end
 
-		local function onInputBegan(p2, p3)
-			if p3 then
+		local function onInputBegan(p, p2)
+			if p2 then
 				return
 			end
 
-			if p2.KeyCode == Enum.KeyCode.C then
+			if p.KeyCode == Enum.KeyCode.C then
 				cycleCameraMode() -- inferred equivalent call
 			end
 
-			if p2.KeyCode == Enum.KeyCode.N and v == 2 then
+			if p.KeyCode == Enum.KeyCode.N and v == 2 then
 				updateHumanoidList()
 
 				if #humanoids ~= 0 then
@@ -307,7 +354,7 @@ return {
 				setCameraMode(2)
 			end
 
-			if p2.KeyCode == Enum.KeyCode.V and v == 1 then
+			if p.KeyCode == Enum.KeyCode.V and v == 1 then
 				visible = not visible
 				inputFrame.Visible = visible
 
@@ -321,6 +368,38 @@ return {
 
 		updateHumanoidList()
 
-		UserInputService.InputBegan:Connect(onInputBegan)
+		if FFlagDmctVideoCapturePlaybackClientEnabled then
+			local inputBeganConnection = UserInputService.InputBegan:Connect(onInputBegan)
+
+			function self.activateFollowRecordedCamera(flag: boolean?)
+				unbindRenderStep("Freecam") -- inferred equivalent call
+				unbindRenderStep("ReplayCam") -- inferred equivalent call
+				UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+				inputFrame.Visible = false
+				v9.activate(game:GetFastString("ExperienceStateReplayCameraMode"), bindRenderStep, flag)
+			end
+			self.hasSyncedRecordedCamera = v9.hasSyncedRecordedCamera
+			self.noteSourceClockFrameApplied = v9.noteAppliedProjection
+
+			self.screenGui.Destroying:Connect(function()
+				inputBeganConnection:Disconnect()
+				self.activateFollowRecordedCamera = nil
+				self.hasSyncedRecordedCamera = nil
+				self.noteSourceClockFrameApplied = nil
+
+				local v10 = v6.Freecam == v8 or v6.ReplayCam == v8
+				local v11 = v7[v8]
+				unbindOwnedRenderStep("Freecam") -- inferred equivalent call
+				unbindOwnedRenderStep("ReplayCam") -- inferred equivalent call
+
+				if v10 and v11 ~= nil then
+					v11()
+				end
+
+				v7[v8] = nil
+			end)
+		else
+			UserInputService.InputBegan:Connect(onInputBegan)
+		end
 	end
 }

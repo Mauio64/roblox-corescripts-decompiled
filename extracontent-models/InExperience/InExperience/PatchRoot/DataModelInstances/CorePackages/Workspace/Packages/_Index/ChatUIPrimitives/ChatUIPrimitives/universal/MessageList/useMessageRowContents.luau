@@ -1,8 +1,10 @@
-local parent = script:FindFirstAncestor("ChatUIPrimitives").Parent
+local ChatUIPrimitives = script:FindFirstAncestor("ChatUIPrimitives")
+local parent = ChatUIPrimitives.Parent
 local React = require(parent.React)
 local Signals = require(parent.Signals)
 local SignalsReact = require(parent.SignalsReact)
 
+local FFlagExpChatIdentityDisplayColor = require(ChatUIPrimitives.Flags.FFlagExpChatIdentityDisplayColor)
 require(script.Parent.Parent.Types)
 local getReplyPreview = require(script.Parent.Reply.getReplyPreview)
 require(script.Parent.groupMessages)
@@ -31,12 +33,23 @@ local function useMessageRowContents(callback)
 				return nil
 			end
 
-			return {
+			local v = {
 				userId = author.userId,
 				displayName = author.displayName,
+				displayColor = 0,
 				isRobloxVerified = false,
-				avatarContent = `rbxthumb://type=AvatarHeadShot&id={author.userId}&w=150&h=150`
+				avatarContent = 0
 			}
+			local displayColor
+
+			if FFlagExpChatIdentityDisplayColor then
+				displayColor = author.displayColor
+			end
+
+			v.displayColor = displayColor
+
+			v.avatarContent = `rbxthumb://type=AvatarHeadShot&id={author.userId}&w=150&h=150`
+			return v
 		end
 	end, { callback })
 

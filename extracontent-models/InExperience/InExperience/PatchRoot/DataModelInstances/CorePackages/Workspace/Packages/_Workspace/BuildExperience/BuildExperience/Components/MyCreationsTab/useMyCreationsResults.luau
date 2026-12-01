@@ -9,6 +9,7 @@ local FIntMyCreationsSessionListPollingIntervalSeconds = require(BuildExperience
 local FFlagBuildExperienceMyCreationsFindSessionsByUniverse = require(BuildExperience.Flags.FFlagBuildExperienceMyCreationsFindSessionsByUniverse)
 local FFlagBuildWithGroups = require(BuildExperience.Flags.FFlagBuildWithGroups)
 local FFlagBuildExperienceCursorSearchPages = require(BuildExperience.Flags.FFlagBuildExperienceCursorSearchPages)
+local FFlagBuildUpdatedSearchUXForGA = require(BuildExperience.Flags.FFlagBuildUpdatedSearchUXForGA)
 
 local Localization = require(parent.Localization)
 local Promise = require(parent.Promise)
@@ -27,6 +28,7 @@ local UniverseSearch = require(parent.DataHydration.UniverseSearch)
 local PrivacyType = UniverseConfiguration.PrivacyType
 
 local thumbForUniverseId = require(BuildExperience.utils.thumbForUniverseId)
+local useActiveTabQuery = require(BuildExperience.utils.useActiveTabQuery)
 local useCursorSearchPages = require(BuildExperience.utils.useCursorSearchPages)
 
 local GetBuildExperienceRefreshStore = require(BuildExperience.Stores.GetBuildExperienceRefreshStore)
@@ -943,7 +945,14 @@ local function useMyCreationsResults(data)
 	local appLifecycleObserverService = data.appLifecycleObserverService or AppLifecycleObserverService
 	local isFocused = data.isFocused ~= false
 	local state, setState = React.useState(false)
-	local v10 = searchQueryStore.useDebouncedQuery()
+	local v10
+
+	if FFlagBuildUpdatedSearchUXForGA then
+		v10 = useActiveTabQuery(searchQueryStore, data.isActiveTab ~= false)
+	else
+		v10 = searchQueryStore.useDebouncedQuery()
+	end
+
 	local current = useSignalState(buildExperienceRefreshStore.getRefreshTick)
 	local ref
 

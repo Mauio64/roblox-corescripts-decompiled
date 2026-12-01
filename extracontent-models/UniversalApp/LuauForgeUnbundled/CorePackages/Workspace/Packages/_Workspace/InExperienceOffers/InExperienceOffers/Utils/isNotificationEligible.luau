@@ -1,6 +1,5 @@
 require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceOffers/InExperienceOffers/Types")
 
-local FFlagOffersRespectExpiration = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceOffers/InExperienceOffers/Flags/FFlagOffersRespectExpiration")
 local isOfferExpired = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceOffers/InExperienceOffers/Utils/isOfferExpired")
 
 local defineFastInt = game:DefineFastInt("InExperienceOffersNotificationMaxExposureCount", 3)
@@ -8,7 +7,7 @@ local defineFastInt = game:DefineFastInt("InExperienceOffersNotificationMaxExpos
 local defineFastInt2 = game:DefineFastInt("InExperienceOffersNotificationCooldownSeconds", 86400)
 
 local function isNotificationEligible(p2, p3): boolean
-	if p2.offerStatus ~= "AVAILABLE" or FFlagOffersRespectExpiration and isOfferExpired(p2) then
+	if p2.offerStatus ~= "AVAILABLE" or isOfferExpired(p2) then
 		return false
 	end
 

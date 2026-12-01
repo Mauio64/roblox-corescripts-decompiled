@@ -73,7 +73,7 @@ local function UniversalShareSheetHost()
 	local shareSendResultSnackbar
 
 	if state and v then
-		shareSendResultSnackbar = ReactRoblox.createPortal(React.createElement(Foundation.Snackbar, {
+		shareSendResultSnackbar = ReactRoblox.createPortal(React.createElement(Foundation.Snackbar_DEPRECATED, {
 			action = action2,
 			AnchorPoint = Vector2.new(0.5, 1),
 			Position = UDim2.new(0.5, 0, 1, -v2.Padding.XLarge),

@@ -10,6 +10,8 @@ require(script.Parent.Generated.UnifiedEventTypes)
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXUnifiedEventStrictPayloads = AvatarExperienceFlags.FFlagAXUnifiedEventStrictPayloads
 
+require(parent.UnifiedEventEnums)
+
 local function buildDiscoveryPurchaseAttempt(data)
 	local surface = data.surface
 
@@ -43,7 +45,8 @@ local function buildDiscoveryPurchaseAttempt(data)
 			organicItemPrice = 0,
 			assetType = 0,
 			bundleType = 0,
-			cartId = 0
+			cartId = 0,
+			category = 0
 		}
 		local itemId
 
@@ -66,6 +69,7 @@ local function buildDiscoveryPurchaseAttempt(data)
 		v.assetType = data.assetType
 		v.bundleType = data.bundleType
 		v.cartId = data.cartId
+		v.category = data.category
 		return v
 	end
 end

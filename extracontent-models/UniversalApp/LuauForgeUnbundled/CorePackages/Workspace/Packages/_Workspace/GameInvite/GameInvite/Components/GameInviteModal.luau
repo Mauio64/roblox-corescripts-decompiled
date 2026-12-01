@@ -43,6 +43,8 @@ end
 local getFFlagEnableGameInviteModalVRSupport = SharedFlags.GetFFlagEnableGameInviteModalVRSupport
 local isInExperienceUIVREnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/SharedExperimentDefinition").isInExperienceUIVREnabled
 local fFlagEnableInExperienceUIPCVRFix = SharedFlags.FFlagEnableInExperienceUIPCVRFix
+local fFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
+local useInviteFriendsAreaBesideSideSheet = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/utils/useInviteFriendsAreaBesideSideSheet")
 local v5, useStyleSheet, uiManager, panelType
 
 if isInExperienceUIVREnabled then
@@ -80,13 +82,14 @@ return function(p2)
 	local v8 = p2.renderLocation == GameInviteConstants.RenderLocation.CoreScripts
 	local v9 = p2.renderLocation == GameInviteConstants.RenderLocation.UniversalApp
 	local v10 = useDispatch()
-	local v11, v12
+	local v11 = if fFlagKeepSideSheetOpenBesideMenu then useInviteFriendsAreaBesideSideSheet() else nil
+	local v12, v13
 
 	if isInExperienceUIVREnabled then
-		v11 = v5.useIsSpatial()
+		v12 = v5.useIsSpatial()
 
 		if fFlagEnableInExperienceUIPCVRFix then
-			v12 = useStyleSheet()
+			v13 = useStyleSheet()
 		end
 	end
 
@@ -120,7 +123,11 @@ return function(p2)
 
 		local menuOpenedConnection = GuiService.MenuOpened:Connect(function()
 			if state then
-				GameInviteModalManager:closeModal()
+				if fFlagKeepSideSheetOpenBesideMenu then
+					GameInviteModalManager:closeModalKeepingSideSheet()
+				else
+					GameInviteModalManager:closeModal()
+				end
 			end
 		end)
 		return function()
@@ -150,7 +157,9 @@ return function(p2)
 		return nil
 	end
 
-	local v13 = React.createElement(GameInviteModalWindow, {}, {
+	local v14 = if v11 then require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/InExperienceSideSheetStore/Constants").SideSheetDisplayOrder + 1 else p2.displayOrder
+
+	local v15 = React.createElement(GameInviteModalWindow, {}, {
 		GameInviteModalContentWrapper = React.createElement(GameInviteContentWrapper, {
 			options = state3,
 			serverType = state5,
@@ -164,10 +173,10 @@ return function(p2)
 
 	if getFFlagEnableGameInviteModalVRSupport() and v9 then
 		local createElement = React.createElement
-		local v15 = {
+		local v17 = {
 			component = "ScreenGui",
 			props = {
-				DisplayOrder = p2.displayOrder,
+				DisplayOrder = v14,
 				ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 				IgnoreGuiInset = true,
 				Name = GameInviteConstants.ParentComponentName
@@ -184,48 +193,50 @@ return function(p2)
 		local createElement2 = React.createElement
 
 		if v9 then
-			v13 = React.createElement(focusNavigableSurfaceWrapper, {
+			v15 = React.createElement(focusNavigableSurfaceWrapper, {
 				surfaceIdentifier = focusNavigableSurfaceIdentifierEnum.PopUp,
 				isAutoFocusRoot = true,
 				isIsolated = true,
 				isFocusable = true,
 				customEventHandlers = v6
-			}, { ModalWindowContainer = v13 })
+			}, { ModalWindowContainer = v15 })
 		end
 
-		return createElement(vrReadyWrapper, v15, {
+		return createElement(vrReadyWrapper, v17, {
 			GameInviteModalLayoutProvider = createElement2(module8, {
 				isCoreScript = v8
 			}, {
-				ModalWindowContainer = v13
+				ModalWindowContainer = v15
 			})
 		})
-	elseif isInExperienceUIVREnabled and v11 then
+	elseif isInExperienceUIVREnabled and v12 then
 		local panelObject = uiManager.getInstance():getPanelObject(panelType.MoreMenu)
-		local v14
+		local v16
 
 		if fFlagEnableInExperienceUIPCVRFix then
-			v14 = uiManager.getInstance():getPanelSizeInPixel(panelType.MoreMenu)
+			v16 = uiManager.getInstance():getPanelSizeInPixel(panelType.MoreMenu)
 		end
 
 		local createPortal = ReactRoblox.createPortal
 
-		local v16 = if fFlagEnableInExperienceUIPCVRFix then React.createElement("StyleLink", {
-			StyleSheet = v12
+		local v18 = if fFlagEnableInExperienceUIPCVRFix then React.createElement("StyleLink", {
+			StyleSheet = v13
 		}) else nil
 
 		local createElement = React.createElement
-		local v18 = { isCoreScript = v8, screenSizeOverride = nil }
+		local v20 = { isCoreScript = v8, screenSizeOverride = nil }
 
 		if not fFlagEnableInExperienceUIPCVRFix then
-			v14 = nil
+			v16 = nil
 		end
 
-		v18.screenSizeOverride = v14
+		v20.screenSizeOverride = v16
 		return createPortal({
-			FoundationStyleLink = v16,
-			GameInviteModalLayoutProvider = createElement(module8, v18, {
-				ModalWindowContainer = React.createElement(GameInviteModalWindow, {}, {
+			FoundationStyleLink = v18,
+			GameInviteModalLayoutProvider = createElement(module8, v20, {
+				ModalWindowContainer = React.createElement(GameInviteModalWindow, {
+					isSpatialPanel = fFlagKeepSideSheetOpenBesideMenu and true or nil
+				}, {
 					GameInviteModalContentWrapper = React.createElement(GameInviteContentWrapper, {
 						options = state3,
 						serverType = state5,
@@ -238,8 +249,8 @@ return function(p2)
 		}, panelObject)
 	else
 		local createElement = React.createElement
-		local v15 = {
-			DisplayOrder = p2.displayOrder,
+		local v17 = {
+			DisplayOrder = v14,
 			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 			IgnoreGuiInset = true,
 			Name = GameInviteConstants.ParentComponentName
@@ -248,20 +259,20 @@ return function(p2)
 		local createElement2 = React.createElement
 
 		if v9 then
-			v13 = React.createElement(focusNavigableSurfaceWrapper, {
+			v15 = React.createElement(focusNavigableSurfaceWrapper, {
 				surfaceIdentifier = focusNavigableSurfaceIdentifierEnum.PopUp,
 				isAutoFocusRoot = true,
 				isFocusable = true,
 				isIsolated = true,
 				customEventHandlers = v6
-			}, { ModalWindowContainer = v13 })
+			}, { ModalWindowContainer = v15 })
 		end
 
-		return createElement("ScreenGui", v15, {
+		return createElement("ScreenGui", v17, {
 			GameInviteModalLayoutProvider = createElement2(module8, {
 				isCoreScript = v8
 			}, {
-				ModalWindowContainer = v13
+				ModalWindowContainer = v15
 			})
 		})
 	end

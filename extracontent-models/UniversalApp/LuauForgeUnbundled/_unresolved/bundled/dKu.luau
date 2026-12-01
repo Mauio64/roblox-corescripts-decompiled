@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/GameDetailTelemetry/GameDetailTelemetry"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/ArgCheck/ArgCheck"))

@@ -4,7 +4,9 @@ local useTokens = Foundation.Hooks.useTokens
 
 local getFixedTabHeight = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceUIKit/AvatarExperienceUIKit/Utils/getFixedTabHeight")
 
-local fFlagAXCategoryMenuVisualFixes = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceUIKit/AvatarExperienceFlags").FFlagAXCategoryMenuVisualFixes
+local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceUIKit/AvatarExperienceFlags")
+local fFlagAXCategoryMenuVisualFixes = AvatarExperienceFlags.FFlagAXCategoryMenuVisualFixes
+local fFlagAXCategoryTabFullRowTapArea = AvatarExperienceFlags.FFlagAXCategoryTabFullRowTapArea
 
 local text = Foundation.Text
 local view = Foundation.View
@@ -20,21 +22,23 @@ local v6 = {
 
 local v7 = { Transparency = 1 }
 
+local v8 = { offset = 0 }
+
 local function TabGroupTabComponent(props, p2)
-	local v8 = useTokens()
-	local v9
+	local v9 = useTokens()
+	local v10
 
 	if props.isActive then
-		v9 = props.activeTextStyle or v8.Color.Content.Emphasis
+		v10 = props.activeTextStyle or v9.Color.Content.Emphasis
 	else
-		v9 = props.textStyle or v8.Color.Content.Muted
+		v10 = props.textStyle or v9.Color.Content.Muted
 	end
 
-	local fontStyle = props.fontStyle or v8.Typography.TitleLarge
-	local v10 = props.padding or Vector2.new(v8.Padding.Small, v8.Padding.Medium)
+	local fontStyle = props.fontStyle or v9.Typography.TitleLarge
+	local v11 = props.padding or Vector2.new(v9.Padding.Small, v9.Padding.Medium)
 
 	local createElement = React.createElement
-	local v12 = {
+	local v13 = {
 		ref = p2,
 		onActivated = props.onActivated,
 		backgroundStyle = v5,
@@ -42,26 +46,29 @@ local function TabGroupTabComponent(props, p2)
 		Size = 0,
 		AutomaticSize = 0,
 		layout = 0,
+		cursor = 0,
 		LayoutOrder = 0
 	}
 
 	if fFlagAXCategoryMenuVisualFixes then
-		v10 = Vector2.new(v10.X, 0)
+		v11 = Vector2.new(v11.X, 0)
 	end
 
-	v12.padding = v10
+	v13.padding = v11
 
-	local v13 = if fFlagAXCategoryMenuVisualFixes then UDim2.fromOffset(0, getFixedTabHeight(v8)) else UDim2.fromScale(0, 0)
-	v12.Size = v13
+	local v14 = if fFlagAXCategoryMenuVisualFixes then UDim2.fromOffset(0, getFixedTabHeight(v9)) else UDim2.fromScale(0, 0)
+	v13.Size = v14
 
-	local v14 = if fFlagAXCategoryMenuVisualFixes then Enum.AutomaticSize.X else Enum.AutomaticSize.XY
-	v12.AutomaticSize = v14
-	v12.layout = if fFlagAXCategoryMenuVisualFixes then v6 else nil
-	v12.LayoutOrder = props.LayoutOrder
-	return createElement(view, v12, {
+	local v15 = if fFlagAXCategoryMenuVisualFixes then Enum.AutomaticSize.X else Enum.AutomaticSize.XY
+	v13.AutomaticSize = v15
+	v13.layout = if fFlagAXCategoryMenuVisualFixes then v6 else nil
+	local v17 = if fFlagAXCategoryMenuVisualFixes and fFlagAXCategoryTabFullRowTapArea then v8 else nil
+	v13.cursor = v17
+	v13.LayoutOrder = props.LayoutOrder
+	return createElement(view, v13, {
 		Text = React.createElement(text, {
 			Text = props.text,
-			textStyle = v9,
+			textStyle = v10,
 			fontStyle = fontStyle,
 			Size = UDim2.fromScale(0, 0),
 			AutomaticSize = Enum.AutomaticSize.XY,

@@ -1,5 +1,6 @@
 local Players = game:GetService("Players")
 local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
 
 local PurchasePrompt = script:FindFirstAncestor("PurchasePrompt")
 local parent = PurchasePrompt.Parent
@@ -10,6 +11,11 @@ local IAPExperience = PurchasePromptDeps.IAPExperience
 local RobuxUpsellFlow = IAPExperience.PurchaseFlow.RobuxUpsellFlow
 local RobuxUpsellFlowState = IAPExperience.PurchaseFlow.RobuxUpsellFlowState
 local U13ConfirmType = IAPExperience.PurchaseFlow.U13ConfirmType
+local ManageRecommendationsInputOwner = IAPExperience.ManageRecommendationsInputOwner
+
+local FFlagPurchasePromptVLOPUpsellSettingsEntryPoint = IAPExperience.Flags.FFlagPurchasePromptVLOPUpsellSettingsEntryPoint
+
+local FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint = IAPExperience.Flags.FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint
 local PurchaseErrorType = IAPExperience.PurchaseFlow.PurchaseErrorType
 require(PurchasePrompt.Models.RobuxUpsell)
 
@@ -24,6 +30,7 @@ local GetFFlagDisablePurchasePromptFunctionForMaquettes = require(PurchasePrompt
 local PaymentPlatform = require(PurchasePrompt.Enums.PaymentPlatform)
 local getPaymentPlatform = require(PurchasePrompt.Utils.getPaymentPlatform)
 local getUnifiedPurchaseModalType = require(PurchasePrompt.Utils.getUnifiedPurchaseModalType)
+local isAvatarItemPurchase = require(PurchasePrompt.Utils.isAvatarItemPurchase)
 local emitPerformanceMetrics = require(PurchasePrompt.Utils.emitPerformanceMetrics)
 local ExternalSettings = require(PurchasePrompt.Services.ExternalSettings)
 local UnifiedPurchaseTelemetry = require(PurchasePrompt.Events.UnifiedPurchaseTelemetry)
@@ -171,14 +178,32 @@ end
 
 function extended.didMount(p)
 	ContextActionService:BindCoreAction("ProductPurchaseConfirmButtonBind", function(_, p2, _)
+		if
+			(FFlagPurchasePromptVLOPUpsellSettingsEntryPoint or FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint)
+			and ManageRecommendationsInputOwner.ownsInput(GuiService.SelectedCoreObject)
+		then
+			return Enum.ContextActionResult.Pass
+		end
+
 		if p2 == Enum.UserInputState.Begin then
 			p.confirmButtonPressed()
 		end
+
+		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.ButtonA)
 	ContextActionService:BindCoreAction("ProductPurchaseCancelButtonBind", function(_, p2, _)
+		if
+			(FFlagPurchasePromptVLOPUpsellSettingsEntryPoint or FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint)
+			and ManageRecommendationsInputOwner.isOpen()
+		then
+			return Enum.ContextActionResult.Pass
+		end
+
 		if p2 == Enum.UserInputState.Begin then
 			p.cancelButtonPressed()
 		end
+
+		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.ButtonB)
 end
 
@@ -391,6 +416,13 @@ function extended:render()
 	end
 
 	v2.hideUserRobuxBalance = hideUserRobuxBalance
+	local isMarketplacePurchase
+
+	if FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint then
+		isMarketplacePurchase = isAvatarItemPurchase(props.requestType)
+	end
+
+	v2.isMarketplacePurchase = isMarketplacePurchase
 
 	v2.cartPricingResponse = props.cartPricingResponse
 	v2.collectibleItemId = props.collectibleItemId

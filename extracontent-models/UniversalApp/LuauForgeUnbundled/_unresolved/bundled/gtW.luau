@@ -1,1 +1,9 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/UIBlox/UIBlox"))
+return function(value): boolean
+	if not value or value == "" then
+		return false
+	end
+
+	assert(value, "")
+
+	return string.find(value, "^.+@.+%..+$") ~= nil
+end

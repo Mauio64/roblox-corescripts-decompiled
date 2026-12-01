@@ -35,8 +35,6 @@ local useCallback = React.useCallback
 local getFFlagIsSquadEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/VirtualEvents/SharedFlags").GetFFlagIsSquadEnabled
 local fFlagLuaAppSduiEventDetailsEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/VirtualEvents/SharedFlags").FFlagLuaAppSduiEventDetailsEnabled
 
-local fFlagLuaAppGameViewTileBackgroundColorOverride = require("@game/CorePackages/Workspace/Packages/_Workspace/VirtualEvents/SharedFlags").FFlagLuaAppGameViewTileBackgroundColorOverride
-
 local function fn() end
 
 return function(props)
@@ -197,13 +195,11 @@ return function(props)
 	}
 
 	local createElement2 = React.createElement
-
-	local v28 = if fFlagLuaAppGameViewTileBackgroundColorOverride then props.backgroundStyle else nil
-	local children = {
+	local v28 = {
 		forwardRef = ref3,
 		imageAspectRatio = 16 / 9,
 		image = state,
-		backgroundStyle = v28,
+		backgroundStyle = props.backgroundStyle,
 		isContained = true,
 		Size = UDim2.fromScale(1, 1),
 		title = event.displayTitle or "",
@@ -223,7 +219,7 @@ return function(props)
 	local createElement3 = React.createElement
 
 	local v34 = if v8 then v14.HappeningNow else formatDateLocalized(v14.DateAtTime, v7.startDate)
-	children.thumbnailOverlay = createElement3(gameTileThumbnailBadges, {
+	v28.thumbnailOverlay = createElement3(gameTileThumbnailBadges, {
 		tileBadgesByPosition = {
 			ImageTopLeft = {
 				{ tileBadgeType = "Text", text = v34 }
@@ -232,7 +228,7 @@ return function(props)
 	})
 
 	local v35 = if not props.disableButtons then v5.Size.Size_700 + v5.Size.Size_200 else nil
-	children.extraFooterSpace = v35
+	v28.extraFooterSpace = v35
 
 	local v36 = if not props.disableButtons then React.createElement(EventWideFooterButton, {
 		buttonStyle = v10,
@@ -240,11 +236,11 @@ return function(props)
 		onActivated = v15,
 		key = "WideFooterButton"
 	}) else nil
-	children.extraFooterContent = v36
+	v28.extraFooterContent = v36
 
-	children.textSizeOffset = v6
+	v28.textSizeOffset = v6
 	local v26 = {
-		GameTile = createElement2(gameTileView, children),
+		GameTile = createElement2(gameTileView, v28),
 		HoldDetector = 0
 	}
 

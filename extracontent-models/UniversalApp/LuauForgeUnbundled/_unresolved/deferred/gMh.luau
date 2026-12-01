@@ -1,223 +1,278 @@
-local CorePackages = game:GetService("CorePackages")
+local RunService = game:GetService("RunService")
 
-local UserInputService = game:GetService("UserInputService")
-local React = require(CorePackages.Packages.React)
+local promiseUtilities = require("@game/CorePackages/Workspace/Packages/AppCommonLib").Utils.PromiseUtilities
+local module = require("@luauforge/bundled/dJR")
+local setNextDataExpirationTime = module.SetNextDataExpirationTime
+local nextDataExpirationTimeReducer = module.NextDataExpirationTimeReducer
+local expirationTimeNamespace = module.ExpirationTimeNamespace
+local apiFetchVoiceChatOptInStatus = require("@luauforge/bundled/dIM").OptInStatus.ApiFetchVoiceChatOptInStatus
+local fetchGamePlayButtonData = require("@luauforge/bundled/fSo").FetchGamePlayButtonData
+
+local module2 = require("@luauforge/bundled/gLe")
+local module3 = require("@luauforge/bundled/gLo")
+local module4 = require("@luauforge/deferred/gMi")
+local module5 = require("@luauforge/deferred/gKv")
+local module6 = require("@luauforge/deferred/gKz")
+local LoggingProtocol = require("@game/CorePackages/Workspace/Packages/_Workspace/CoreScriptsErrorBoundary/LoggingProtocol")
+local module8 = require("@luauforge/deferred/gKA")
+
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
 
-local UIBlox = require(CorePackages.Packages.UIBlox)
-local fullPageModal = UIBlox.App.Dialog.Modal.FullPageModal
+local fVariable = tonumber(settings():GetFVariable("LuaAppGameDetailsRefreshIntervalInSeconds"))
 
-local buttonType = UIBlox.App.Button.Enum.ButtonType
-local module2 = require("@luauforge/deferred/gMi")
-local module3 = require("@luauforge/deferred/gMl")
-require("@luauforge/deferred/gMj")
-local module4 = require("@luauforge/deferred/gMm")
-local module5 = require("@luauforge/deferred/gMn")
-local module6 = require("@luauforge/deferred/gMp")
-local module7 = require("@luauforge/deferred/gMk")
-local useDesignTokens = require("@game/CorePackages/Workspace/Packages/Style").useDesignTokens
-local useSelector = require("@game/CorePackages/Workspace/Packages/RoactUtils").Hooks.RoactRodux.useSelector
-local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
-local useScreenSize = require("@game/CorePackages/Workspace/Packages/RobloxAppHooks").useScreenSize
+local fFlagLuaAppEdpBackendV2HydrateLegacyIxp = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppEdpBackendV2HydrateLegacyIxp
 
-local isSelectedDataDSAIllegalContent = require("@luauforge/deferred/gMg").isSelectedDataDSAIllegalContent
+local fFlagLuaAppEdpBackendV2SduiInterleaveDefault = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppEdpBackendV2SduiInterleaveDefault
 
-local module8 = require("@luauforge/deferred/gMq")
+local fFlagLuaAppEdpBackendV2SduiInterleaveIxp = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppEdpBackendV2SduiInterleaveIxp
+local fFlagLuaAppEdpFetchLatencyTracking = SharedFlags.FFlagLuaAppEdpFetchLatencyTracking
 
-local vrConstants = require("@luauforge/bundled/fFV").VRConstants
+local defineFastInt = game:DefineFastInt("EdpFetchLatencyTrackingThrottlingHundredthsPercent", 1000)
 
-local isShowEUDSAIllegalContentReportingLink = require("@luauforge/deferred/gMg").isShowEUDSAIllegalContentReportingLink
+local fFlagLuaAppEdpBackendV2LogFetchSuccessAndFailure = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppEdpBackendV2LogFetchSuccessAndFailure
 
-local getFFlagLuafiedReportThumbnail = SharedFlags.GetFFlagLuafiedReportThumbnail
-local getFFlagLuafiedReportErrorStates = SharedFlags.GetFFlagLuafiedReportErrorStates
-local getFFlagDSAIllegalContentReporting = SharedFlags.GetFFlagDSAIllegalContentReporting
-local getFFlagDSAVRSkipFrontendGeoCheck = SharedFlags.GetFFlagDSAVRSkipFrontendGeoCheck
+local fFlagLuaAppEdpBackendV2LogUniverseIdForEvents = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppEdpBackendV2LogUniverseIdForEvents
+local v5, v6
 
-local function getButtonsFromProps(data, backButtonText, closeButtonText, p2, p3, beduiError)
-	local buttons = {}
+if fFlagLuaAppEdpFetchLatencyTracking then
+	v5 = {
+		eventName = "experienceDetailsFetchLatency",
+		backends = { LoggingProtocol.TelemetryBackends.Points, LoggingProtocol.TelemetryBackends.EventIngest },
+		throttlingPercentage = defineFastInt,
+		description = "\"Latency measurement for EDP first class promise fetch batch\"",
+		lastUpdated = { 25, 8, 20 },
+		links = "https://roblox.atlassian.net/wiki/x/q4Ji4w"
+	}
 
-	if p2 then
-		table.insert(buttons, {
-			buttonType = buttonType.Secondary,
-			props = {
-				onActivated = function()
-					data.onBack()
-				end,
-				text = backButtonText
-			}
-		})
-	end
-
-	if beduiError then
-		table.insert(buttons, {
-			buttonType = buttonType.PrimarySystem,
-			props = {
-				onActivated = function()
-					data.onClose()
-				end,
-				text = closeButtonText
-			}
-		})
-	end
-
-	if p3 then
-		table.insert(buttons, {
-			buttonType = buttonType.PrimarySystem,
-			props = {
-				onActivated = function()
-					data.onSubmitReport()
-				end,
-				text = data.BEDUIComponents and data.BEDUIComponents.submission.buttonText or "",
-				isDisabled = data.loadingState.submitLoading
-			}
-		})
-	end
-
-	return buttons
+	v6 = {
+		eventName = "experienceDetailsFetchLatencyMissingStartTime",
+		backends = { LoggingProtocol.TelemetryBackends.Points, LoggingProtocol.TelemetryBackends.EventIngest },
+		throttlingPercentage = defineFastInt,
+		description = "\"Missing start time for EDP first class promise fetch batch\"",
+		lastUpdated = { 25, 8, 20 },
+		links = "https://roblox.atlassian.net/wiki/x/q4Ji4w"
+	}
+else
+	v5 = nil
+	v6 = nil
 end
 
-return function(data)
-	local v5 = useDesignTokens()
-	local v6 = useScreenSize()
-	local v7
-
-	if data.BEDUIComponents == nil or data.BEDUIComponents.submission.text == nil then
-		v7 = false
-	else
-		v7 = isSelectedDataDSAIllegalContent(data.selectionData)
+local function logMissingDataMetrics(state, p2)
+	if state.GameDetailsV2[p2] == nil then
+		module6.logFetchMissingData("gameDetails")
 	end
 
-	local v8
-
-	if getFFlagDSAVRSkipFrontendGeoCheck() then
-		v8 = v7 and getFFlagDSAIllegalContentReporting()
-	else
-		v8 = v7 and isShowEUDSAIllegalContentReportingLink()
+	if state.GameMedia[p2] == nil then
+		module6.logFetchMissingData("gameMedia")
 	end
 
-	local v9 = useSelector(module8({ reportData = data.reportData }))
-	local v10
-
-	if #data.prevListNodes > 0 then
-		local beduiError = getFFlagLuafiedReportErrorStates() and data.loadingState.BEDUIError
-		v10 = not beduiError
-	else
-		v10 = false
+	if state.AgeRecommendations[p2] == nil then
+		module6.logFetchMissingData("ageRecommendations")
 	end
 
-	local v11 = data.currentList == nil and #data.selectionData > 0 and not v8
-	local beduiError = getFFlagLuafiedReportErrorStates() and data.loadingState.BEDUIError
-	local color3
-
-	if data.loadingState.submitLoading or data.loadingState.BEDUILoading then
-		color3 = v5.Color.Content.Default.Color3
-	else
-		color3 = v5.Color.ActionAlert.Foreground.Color3
+	if state.GameVotes[p2] == nil then
+		module6.logFetchMissingData("gameVotes")
 	end
 
-	return withLocalization({
-		backButtonText = "CommonUI.Controls.Action.Back",
-		closeButtonText = "Feature.Friends.Action.Close"
-	})(function(p2)
-		local createElement = React.createElement
-		local v13 = {
-			distanceFromTop = not UserInputService.StatusBarSize and 0 or UserInputService.StatusBarSize.Y,
-			title = data.BEDUIComponents and data.BEDUIComponents.title.text or "",
-			screenSize = 0,
-			buttonStackProps = 0,
-			onCloseClicked = 0
-		}
-		local v14 = if data.reportSurface == module7.BEDUI_SURFACES.VR or not v6 then vrConstants.MainScreenResolution else v6
-		v13.screenSize = v14
+	if state.GameFavorites[p2] == nil then
+		module6.logFetchMissingData("gameFavorites")
+	end
 
-		v13.buttonStackProps = (v10 or v11 or beduiError)
-			and {
-				forcedFillDirection = Enum.FillDirection.Horizontal,
-				buttons = getButtonsFromProps(
-					data,
-					p2.backButtonText,
-					p2.closeButtonText,
-					v10,
-					v11,
-					beduiError
-				)
-			}
-			or nil
+	if state.GameFollowings[p2] == nil then
+		module6.logFetchMissingData("gameFollowings")
+	end
 
-		function v13.onCloseClicked()
-			data.onClose()
+	if state.AssetTextFilterSettings[p2] == nil then
+		module6.logFetchMissingData("assetTextFilterSettings")
+	end
 
-			data.onLogAbandon()
+	if state.GamePrivateServersEnabled[p2] == nil then
+		module6.logFetchMissingData("gamePrivateServersEnabled")
+	end
+end
+
+local function startFirstClassFetchPromises(p2, object, p3, p4, p5, p6, p7, p8)
+	local v7 = {}
+
+	if not fFlagLuaAppEdpBackendV2LogFetchSuccessAndFailure then
+		module6.logFetchRequest("initial")
+
+		if p5 then
+			module6.logFetchRequest("forceRefresh")
 		end
+	end
 
-		local createElement2 = React.createElement
-		local v17 = { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1 }
+	local state = object:getState()
+	local v8 = state.GameDetailsV2[p3] == nil
+		or state.GameMedia[p3] == nil
+		or state.AgeRecommendations[p3] == nil
+		or state.GameVotes[p3] == nil
+		or state.GameFavorites[p3] == nil
+		or state.GameFollowings[p3] == nil
+		or state.AssetTextFilterSettings[p3] == nil
+		or state.GamePrivateServersEnabled[p3] == nil
 
-		local v18 = {
-			Layout = React.createElement("UIListLayout", {
-				FillDirection = Enum.FillDirection.Vertical,
-				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				SortOrder = Enum.SortOrder.LayoutOrder
-			}),
-			ReportTarget = 0,
-			ReportContent = 0
-		}
-		local v19
+	if v8 and not p5 then
+		logMissingDataMetrics(state, p3)
+	end
 
-		if getFFlagLuafiedReportThumbnail() then
-			if not (getFFlagLuafiedReportErrorStates() and data.loadingState.BEDUIError) then
-				v19 = React.createElement(module5, {
-					primaryText = v9.primaryText,
-					secondaryText = v9.secondaryText,
-					thumbnailUrl = v9.thumbnailUrl
-				})
+	local v9
+
+	if fFlagLuaAppEdpBackendV2SduiInterleaveDefault or fFlagLuaAppEdpBackendV2SduiInterleaveIxp and p7 then
+		v9 = module8.checkEdpDataStaleness(p8, fVariable)
+
+		if v9 then
+			module6.logFetchRequest("sduiStale")
+		else
+			module6.logFetchRequest("sduiFresh")
+		end
+	end
+
+	if
+		p5
+		or v8
+		or (fFlagLuaAppEdpBackendV2SduiInterleaveDefault or fFlagLuaAppEdpBackendV2SduiInterleaveIxp and p7)
+		and v9
+	then
+		if fFlagLuaAppEdpBackendV2LogFetchSuccessAndFailure then
+			if p5 then
+				module6.logFetchRequest(
+					"forceRefresh",
+					if fFlagLuaAppEdpBackendV2LogUniverseIdForEvents then p3 else nil
+				)
+			else
+				module6.logFetchRequest(
+					"initial",
+					if fFlagLuaAppEdpBackendV2LogUniverseIdForEvents then p3 else nil
+				)
 			end
 		end
 
-		v18.ReportTarget = v19
+		local fetch = module5.Fetch
 
-		local createElement3 = React.createElement
-		local v21 = {
-			Size = UDim2.new(
-				1,
-				0,
-				1,
-				getFFlagLuafiedReportErrorStates() and data.loadingState.BEDUIError and 0 or -v5.Size.Size_2800
-			),
-			BackgroundTransparency = 1,
-			LayoutOrder = 2
-		}
-		local v24
-
-		if data.currentList then
-			v24 = React.createElement(module2, {
-				currentList = data.currentList,
-				onSelect = data.onSelect
-			})
-		elseif #data.selectionData > 0 then
-			v24 = React.createElement(module3, {
-				heading = data.BEDUIComponents and data.BEDUIComponents.submission.heading or "",
-				selectionData = data.selectionData,
-				dsaText = data.BEDUIComponents and data.BEDUIComponents.submission.text or "",
-				onSummaryPageMounted = data.onSummaryPageMounted
-			})
-		elseif getFFlagLuafiedReportErrorStates() and data.loadingState.BEDUILoading then
-			v24 = React.createElement(module4, {})
+		if not fFlagLuaAppEdpBackendV2HydrateLegacyIxp then
+			p6 = nil
 		end
 
-		local v25 = if getFFlagLuafiedReportErrorStates() then React.createElement(module6, {
-			statusPrimaryText = data.loadingState.statusPrimaryText,
-			statusSecondaryText = data.loadingState.statusSecondaryText,
-			BEDUIError = data.loadingState.BEDUIError,
-			submitError = data.loadingState.submitError,
-			color = color3
-		}) else nil
-		v18.ReportContent = createElement3("Frame", v21, {
-			ReportCategoryTable = v24,
-			ReportDataFetchStatusMessage = v25
-		})
-		return createElement(fullPageModal, v13, {
-			ViewFrame = createElement2("Frame", v17, v18)
-		})
-	end)
+		if not fFlagLuaAppEdpBackendV2SduiInterleaveIxp then
+			p7 = nil
+		end
+
+		table.insert(v7, object:dispatch(fetch(p2, p3, p6, p7)))
+	end
+
+	if p5 or object:getState().VoiceChatOptInStatus == nil then
+		object:dispatch(apiFetchVoiceChatOptInStatus.Fetch(p2))
+	end
+
+	return v7
+end
+
+local function startSecondClassFetchPromises(p2, object, p3, p4, p5)
+	if p4 or object:getState().GamePrivateServersEnabled[p3] == nil then
+		object:dispatch(module4(p2, p3))
+	end
+
+	if p4 or object:getState().GameSubscriptionProducts[p3] == nil then
+		object:dispatch(module3(p2, p3))
+	end
+
+	if p4 or object:getState().GameDeveloperProducts[p3] == nil then
+		local state = object:getState()
+		local v7 = state.GameDetailsV2[p3]
+
+		if v7 and v7.rootPlaceId and state.LocalUserId then
+			object:dispatch(module2(p2, p3, v7.rootPlaceId, state.LocalUserId))
+		end
+	end
+end
+
+return function(p2, value, p3, p4, p5, p6)
+	if type(value) ~= "string" then
+		error(string.format(
+			"FetchGameDetailsPageData thunk expects universeId to be a string. Got type: '%s', value: '%s'",
+			type(value),
+			(tostring(value))
+		))
+	end
+
+	return function(object)
+		local now = tick()
+
+		local v8 = object:getState().Personalization[nextDataExpirationTimeReducer.key][expirationTimeNamespace.GameDetailPage]
+
+		local v9 = if v8 then v8[value] else nil
+
+		local v10 = v9 == nil or v9 < now or false
+
+		object:dispatch(fetchGamePlayButtonData.Fetch(p2, value))
+		local v16 = if fFlagLuaAppEdpBackendV2HydrateLegacyIxp then p4 else nil
+		local v17 = if fFlagLuaAppEdpBackendV2SduiInterleaveIxp then p5 else nil
+		local v18
+
+		if
+			fFlagLuaAppEdpBackendV2SduiInterleaveDefault
+			or fFlagLuaAppEdpBackendV2SduiInterleaveIxp and p5
+		then
+			v18 = p6
+		end
+
+		local v19 = startFirstClassFetchPromises(p2, object, value, p3, v10, v16, v17, v18)
+
+		if #v19 > 0 then
+			local Warn = if _G.__TESTEZ_RUNNING_TEST__ or RunService:IsStudio() then warn else nil
+			local lastTime, v20
+
+			if fFlagLuaAppEdpFetchLatencyTracking then
+				lastTime = tick()
+				v20 = 2
+			else
+				lastTime = nil
+				v20 = nil
+			end
+
+			return promiseUtilities.Batch(v19, Warn):andThen(function(p7)
+				promiseUtilities.CountResults(p7)
+
+				if object:getState().GameDetailsV2[value] ~= nil then
+					now = tick()
+					v9 = math.floor(now + fVariable)
+					object:dispatch(setNextDataExpirationTime(
+						value,
+						v9,
+						expirationTimeNamespace.GameDetailPage
+					))
+				end
+
+				startSecondClassFetchPromises(
+					p2,
+					object,
+					value,
+					v10,
+					if fFlagLuaAppEdpBackendV2HydrateLegacyIxp then p4 else nil
+				)
+			end):finally(function()
+				if fFlagLuaAppEdpFetchLatencyTracking and v5 and lastTime then
+					local v21 = (tick() - lastTime) * 1000
+					LoggingProtocol.default:logRobloxTelemetryEvent(v5, nil, {
+						latencyMs = v21,
+						backendVersion = v20,
+						universeId = value
+					})
+				elseif fFlagLuaAppEdpFetchLatencyTracking and v6 then
+					LoggingProtocol.default:logRobloxTelemetryEvent(v6, nil, {
+						universeId = value
+					})
+				end
+			end)
+		end
+
+		startSecondClassFetchPromises(
+			p2,
+			object,
+			value,
+			v10,
+			if fFlagLuaAppEdpBackendV2HydrateLegacyIxp then p4 else nil
+		)
+	end
 end

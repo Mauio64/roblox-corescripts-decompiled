@@ -59,6 +59,9 @@ local SharedFlags11 = require(parent.SharedFlags)
 local FFlagLuaAppPlayButtonPrivatePTEnableDualButton = SharedFlags11.FFlagLuaAppPlayButtonPrivatePTEnableDualButton
 local defineFastFlag = game:DefineFastFlag("LuaAppPlaytestSingleBlocksPlayable", false)
 
+local SharedFlags12 = require(parent.SharedFlags)
+local FFlagLuaAppEnableFlexibleFeatureTileVariants = SharedFlags12.FFlagLuaAppEnableFlexibleFeatureTileVariants
+
 local function selectPlayButtonState(fetchingStatus, data, p, p2, flag: boolean?, p3, flag2: boolean?, flag3: boolean?)
 	local v
 
@@ -185,6 +188,10 @@ return function(p, current, duration: number?, flag: boolean?, flag2: boolean?, 
 	local v = useDispatch()
 
 	React.useEffect(function()
+		if FFlagLuaAppEnableFlexibleFeatureTileVariants and current == "" then
+			return
+		end
+
 		local thread = nil
 
 		if duration == nil or not (duration > 0) then

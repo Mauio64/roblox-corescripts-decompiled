@@ -1,7 +1,5 @@
 local Foundation = script:FindFirstAncestor("Foundation")
 
-local Flags = require(Foundation.Utility.Flags)
-
 local StatusIndicatorSize = require(Foundation.Enums.StatusIndicatorSize)
 
 local StatusIndicatorVariant = require(Foundation.Enums.StatusIndicatorVariant)
@@ -20,6 +18,7 @@ local VariantsContext = require(Foundation.Providers.Style.VariantsContext)
 local devAssert = require(Foundation.Utility.devAssert)
 
 local Constants = require(Foundation.Constants)
+local getStatusIndicatorMaskWidth = require(script.Parent.getStatusIndicatorMaskWidth)
 local getStatusIndicatorSize = require(script.Parent.getStatusIndicatorSize)
 
 local font = Font.new(Constants.BUILDER_SANS_FONT_ASSET, Enum.FontWeight.SemiBold, Enum.FontStyle.Normal)
@@ -31,7 +30,9 @@ function variantsFactory(data)
 			font = font,
 			typography = data.Typography.LabelSmall
 		},
-		stroke = Flags.FoundationStatusIndicatorDesignUpdate and { Thickness = data.Stroke.Thicker } or nil
+		stroke = {
+			Thickness = getStatusIndicatorMaskWidth(data)
+		}
 	}
 
 	local variants = {
@@ -68,14 +69,6 @@ function variantsFactory(data)
 		}
 	}
 
-	local hasValue = {
-		[true] = {
-			container = {
-				tag = Flags.FoundationStatusIndicatorDesignUpdate and "row align-x-center align-y-center auto-x padding-xsmall" or "row align-x-center align-y-center size-400-400 auto-x padding-xsmall"
-			}
-		}
-	}
-
 	local shape = {
 		[StatusIndicatorShape.Circle] = {
 			container = { tag = "radius-circle" },
@@ -92,22 +85,29 @@ function variantsFactory(data)
 		}
 	}
 
-	local function squareSize(p, flag: boolean, value: number?) -- 12 equivalent calls inferred from this helper
+	local function squareSize(p, flag: boolean, value: number?) -- 14 equivalent calls inferred from this helper
 		local v = getStatusIndicatorSize(data, p, flag) * (value or 1)
 		return UDim2.fromOffset(v, v)
 	end
 
 	local sizes = {
-		[StatusIndicatorSize.XSmall] = {
+		[StatusIndicatorSize.XXSmall] = {
 			container = {
-				size = squareSize(StatusIndicatorSize.XSmall, false) -- inferred equivalent call
+				size = squareSize(StatusIndicatorSize.XXSmall, false) -- inferred equivalent call
 			},
 			ring = {
-				size = squareSize(StatusIndicatorSize.XSmall, false, 0.5) -- inferred equivalent call
-			},
-			stroke = not Flags.FoundationStatusIndicatorDesignUpdate and {
-				Thickness = data.Stroke.Standard
-			} or nil
+				size = squareSize(StatusIndicatorSize.XXSmall, false, 0.5) -- inferred equivalent call
+			}
+		}
+	}
+
+	local xSmall = StatusIndicatorSize.XSmall
+	sizes[xSmall] = {
+		container = {
+			size = squareSize(StatusIndicatorSize.XSmall, false) -- inferred equivalent call
+		},
+		ring = {
+			size = squareSize(StatusIndicatorSize.XSmall, false, 0.5) -- inferred equivalent call
 		}
 	}
 
@@ -118,10 +118,7 @@ function variantsFactory(data)
 		},
 		ring = {
 			size = squareSize(StatusIndicatorSize.Small, false, 0.5) -- inferred equivalent call
-		},
-		stroke = not Flags.FoundationStatusIndicatorDesignUpdate and {
-			Thickness = data.Size.Size_50
-		} or nil
+		}
 	}
 
 	local medium = StatusIndicatorSize.Medium
@@ -131,10 +128,7 @@ function variantsFactory(data)
 		},
 		ring = {
 			size = squareSize(StatusIndicatorSize.Medium, false, 0.5) -- inferred equivalent call
-		},
-		stroke = not Flags.FoundationStatusIndicatorDesignUpdate and {
-			Thickness = data.Size.Size_50
-		} or nil
+		}
 	}
 
 	local large = StatusIndicatorSize.Large
@@ -144,8 +138,7 @@ function variantsFactory(data)
 		},
 		ring = {
 			size = squareSize(StatusIndicatorSize.Large, false, 0.5) -- inferred equivalent call
-		},
-		stroke = { Thickness = data.Stroke.Thicker }
+		}
 	}
 
 	local pictogram = StatusIndicatorSize.Pictogram
@@ -155,8 +148,7 @@ function variantsFactory(data)
 		},
 		ring = {
 			size = squareSize(StatusIndicatorSize.Pictogram, false, 0.5) -- inferred equivalent call
-		},
-		stroke = { Thickness = data.Stroke.Thicker }
+		}
 	}
 
 	local v = {
@@ -171,26 +163,24 @@ function variantsFactory(data)
 		},
 		content = { typography = data.Typography.LabelMedium }
 	}
-
-	local numericSizes = {
-		[StatusIndicatorSize.XSmall] = v,
-		[StatusIndicatorSize.Small] = v,
-		[StatusIndicatorSize.Medium] = v,
-		[StatusIndicatorSize.Large] = v2,
-		[StatusIndicatorSize.Pictogram] = v2
-	}
-
-	if not Flags.FoundationStatusIndicatorDesignUpdate then
-		numericSizes = nil
-	end
-
 	return {
 		common = common,
 		variants = variants,
-		hasValue = hasValue,
+		hasValue = {
+			[true] = {
+				container = { tag = "row align-x-center align-y-center auto-x padding-xsmall" }
+			}
+		},
 		shape = shape,
 		sizes = sizes,
-		numericSizes = numericSizes
+		numericSizes = {
+			[StatusIndicatorSize.XXSmall] = v,
+			[StatusIndicatorSize.XSmall] = v,
+			[StatusIndicatorSize.Small] = v,
+			[StatusIndicatorSize.Medium] = v,
+			[StatusIndicatorSize.Large] = v2,
+			[StatusIndicatorSize.Pictogram] = v2
+		}
 	}
 end
 
@@ -217,14 +207,10 @@ return function(p, p2, flag: boolean, p3, p4, p5)
 	local v4 = v2.shape[p3]
 	local v5
 
-	if Flags.FoundationStatusIndicatorDesignUpdate then
-		if flag then
-			v5 = v2.numericSizes[p4]
-		else
-			v5 = v2.sizes[p4]
-		end
+	if flag then
+		v5 = v2.numericSizes[p4]
 	else
-		v5 = flag and {} or v2.sizes[p4]
+		v5 = v2.sizes[p4]
 	end
 
 	return composeStyleVariant(common, variant, v3, v4, v5, v)

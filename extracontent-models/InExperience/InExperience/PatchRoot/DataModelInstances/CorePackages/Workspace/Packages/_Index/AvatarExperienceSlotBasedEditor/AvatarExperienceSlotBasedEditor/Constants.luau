@@ -170,7 +170,7 @@ end
 icons.Eyebrows = eyebrows
 
 icons.Backgrounds = { name = IconName.Image, variant = IconVariant.Filled }
-icons.SpawnEffects = { name = IconName.CursorStars, variant = IconVariant.Filled }
+icons.SpawnEffects = { name = IconName.SquareDashedPersonStanding, variant = IconVariant.Filled }
 
 local bodyAssetTypes = {
 	Enum.AssetType.LeftLeg,

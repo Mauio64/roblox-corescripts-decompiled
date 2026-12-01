@@ -242,7 +242,7 @@ return React.memo(function(props, p2)
 
 		v37.isRobloxSubscriber = v20
 		v37.onProfileActivated = v33
-		local v38 = if flyoutAccountSwitcherIXP.isUsernameAccountSwitcherEnabled() then v31.onActivated else nil
+		local v38 = if flyoutAccountSwitcherIXP.isUsernameAccountSwitcherEnabled() then v31.onProfileActivated else nil
 		v37.onSwitchAccountActivated = v38
 
 		local v39 = if flyoutAccountSwitcherIXP.isUsernameAccountSwitcherEnabled() then v31.anchorRef else nil
@@ -374,7 +374,7 @@ return React.memo(function(props, p2)
 			onSwitchAccountActivated = 0,
 			closeDrawer = 0
 		}
-		local v42 = if flyoutAccountSwitcherIXP.isUsernameAccountSwitcherEnabled() then v31.onActivated else props.onSwitchAccountActivated
+		local v42 = if flyoutAccountSwitcherIXP.isUsernameAccountSwitcherEnabled() then v31.onBottomButtonActivated else props.onSwitchAccountActivated
 		v41.onSwitchAccountActivated = v42
 
 		local v43 = if not flyoutAccountSwitcherIXP.isUsernameAccountSwitcherEnabled() then v30 else nil

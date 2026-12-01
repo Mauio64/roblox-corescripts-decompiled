@@ -19,7 +19,7 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Stores
 local getConversationSendEligibilityStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Utils/getConversationSendEligibilityStatus")
 local getUserSendEligibilityStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Utils/getUserSendEligibilityStatus")
 local navigateWithOsaGate = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Utils/navigateWithOsaGate")
-local module16 = require("@luauforge/bundled/fNh")
+local useAppPolicy = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useAppPolicy")
 local useIsChatEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useIsChatEnabled")
 local useIsChatUserMessagesEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useIsChatUserMessagesEnabled")
 local useChatSettingsRetrievalStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useChatSettingsRetrievalStatus")
@@ -50,11 +50,11 @@ end
 local function useExternalChatMessageSender(p2)
 	local v6 = useDispatch()
 	local v7 = GetChatModerationStatusDataHydration()
-	local v8 = module16(function(p3)
+	local v8 = useAppPolicy(function(p3)
 		return p3.getCanUsePlatformChat()
 	end)
 
-	local v9 = module16(function(p3)
+	local v9 = useAppPolicy(function(p3)
 		return p3.getCanSeeChatTerminology()
 	end)
 

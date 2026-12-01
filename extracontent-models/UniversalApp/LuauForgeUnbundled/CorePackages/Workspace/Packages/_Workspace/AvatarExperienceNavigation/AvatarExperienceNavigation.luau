@@ -18,6 +18,7 @@ return {
 		AvatarEditorNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceNavigation/AvatarExperienceNavigation/Enums/AvatarEditorNavigation"),
 		AvatarRootNavigationAction = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceNavigation/AvatarExperienceNavigation/Enums/AvatarRootNavigationAction"),
 		UnifiedLoggingSurface = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceNavigation/AvatarExperienceNavigation/Enums/UnifiedLoggingSurface"),
+		DiscoveryTabCategory = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceNavigation/AvatarExperienceNavigation/Enums/DiscoveryTabCategory"),
 		CustomGetStateForAction = module2
 	},
 	Actions = {

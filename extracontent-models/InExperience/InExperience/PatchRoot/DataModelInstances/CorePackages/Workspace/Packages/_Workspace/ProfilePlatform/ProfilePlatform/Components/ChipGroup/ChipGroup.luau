@@ -25,10 +25,6 @@ function ChipGroup(props)
 		end
 	end, { state, state2, props.scrollingEnabledOverride })
 
-	if #props.chips == 0 then
-		return nil
-	end
-
 	local v = React.useMemo(function()
 		local children = {}
 
@@ -47,7 +43,8 @@ function ChipGroup(props)
 				LayoutOrder = chip.layoutOrder or i,
 				size = chip.size or "Medium",
 				leading = chip.leading,
-				trailing = chip.trailing
+				trailing = chip.trailing,
+				testId = chip.testId
 			}
 
 			children[i] = React.createElement(Chip, v)
@@ -63,6 +60,10 @@ function ChipGroup(props)
 	local onAbsoluteSizeChanged = React.useCallback(function(p)
 		setState(p.AbsoluteSize.X)
 	end, {})
+
+	if #props.chips == 0 then
+		return nil
+	end
 
 	return React.createElement("Frame", {
 		BackgroundTransparency = 1,

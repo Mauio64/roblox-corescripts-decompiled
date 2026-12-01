@@ -3,9 +3,12 @@ local parent = BuildExperience.Parent
 
 require(BuildExperience.Components.ModelPicker.ModelPickerTypes)
 local FFlagBuildExperienceModelPicker = require(BuildExperience.Flags.FFlagBuildExperienceModelPicker)
+local FFlagBuildExperienceSingleLineComposer = require(BuildExperience.Flags.FFlagBuildExperienceSingleLineComposer)
 local FFlagBuildEnableFTUXChips = require(BuildExperience.Flags.FFlagBuildEnableFTUXChips)
+local FFlagBuildExperienceFTUXChipSendGuidance = require(BuildExperience.Flags.FFlagBuildExperienceFTUXChipSendGuidance)
 
 local FFlagBuildExperienceFTUXChipExhaustedTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceFTUXChipExhaustedTelemetry)
+local FFlagBuildFTUXChipInfiniteScroll = require(BuildExperience.Flags.FFlagBuildFTUXChipInfiniteScroll)
 local isImageAttachmentSupported = require(BuildExperience.utils.isImageAttachmentSupported)
 
 local Foundation = require(parent.Foundation)
@@ -21,6 +24,7 @@ local PromptChipGroup = require(script.Parent.PromptChipGroup)
 local ChatResourceAttachmentList = require(script.Parent.ChatResourceAttachmentList)
 
 local View = Foundation.View
+local Text = Foundation.Text
 
 local function ChatActions(props)
 	local images = props.images or {}
@@ -29,6 +33,8 @@ local function ChatActions(props)
 	local v = #images > 0
 	local v2 = #resourceAttachments > 0
 	local v3 = FFlagBuildEnableFTUXChips and (#promptChips > 0 or props.isPromptChipsLoading == true)
+
+	local v4 = FFlagBuildExperienceFTUXChipSendGuidance and v3 and props.ftuxGuidanceText ~= nil
 	local layoutOrder = v2 and (v and 3 or 2) or v and 2 or 1
 	local state, setState = React.useState("unmounted")
 	local ref = React.useRef(nil)
@@ -46,22 +52,22 @@ local function ChatActions(props)
 			return
 		end
 
-		local v4 = {}
+		local v5 = {}
 
 		for _, item in items do
-			local v5 = nil
+			local v6 = nil
 
 			for _, image in images do
 				if image.capture == item then
-					v5 = image
+					v6 = image
 					break
 				end
 			end
 
-			table.insert(v4, v5 or { capture = item })
+			table.insert(v5, v6 or { capture = item })
 		end
 
-		props.onImagesChanged(v4)
+		props.onImagesChanged(v5)
 	end
 
 	local function openCaptureGallery()
@@ -102,7 +108,7 @@ local function ChatActions(props)
 	end
 
 	local createElement = React.createElement
-	local v4 = { LayoutOrder = props.LayoutOrder, tag = "col gap-small size-full-0 auto-y" }
+	local v5 = { LayoutOrder = props.LayoutOrder, tag = "col gap-small size-full-0 auto-y" }
 	local resourceAttachments2
 
 	if v2 then
@@ -134,7 +140,7 @@ local function ChatActions(props)
 		modelPicker = props.modelPicker
 	end
 
-	local v5 = {
+	local v6 = {
 		LayoutOrder = layoutOrder,
 		modelPicker = modelPicker,
 		text = props.composerText,
@@ -148,38 +154,58 @@ local function ChatActions(props)
 		allowsTypingWhileResponding = props.allowsTypingWhileResponding,
 		images = images,
 		isSendBlocked = props.isSendBlocked,
-		isReadOnly = props.isReadOnly,
-		tracksExternalText = props.tracksExternalText,
-		isAttachmentSupported = isAttachmentSupported,
+		isFtuxSendGated = 0,
+		isReadOnly = 0,
+		tracksExternalText = 0,
+		isAttachmentSupported = 0,
 		onOpenCaptureGallery = 0,
 		onSend = 0,
 		onStop = 0,
 		maxLines = 0,
+		isSingleLine = 0,
 		composerDebug = 0
 	}
+	local isFtuxSendGated
+
+	if FFlagBuildExperienceFTUXChipSendGuidance then
+		isFtuxSendGated = props.isFtuxSendGated
+	end
+
+	v6.isFtuxSendGated = isFtuxSendGated
+	v6.isReadOnly = props.isReadOnly
+	v6.tracksExternalText = props.tracksExternalText
+	v6.isAttachmentSupported = isAttachmentSupported
 
 	if not isAttachmentSupported then
 		openCaptureGallery = nil
 	end
 
-	v5.onOpenCaptureGallery = openCaptureGallery
-	v5.onSend = props.onSend
-	v5.onStop = props.onStop
-	v5.maxLines = props.maxLines
-	v5.composerDebug = props.composerDebug
-	local v6 = {
+	v6.onOpenCaptureGallery = openCaptureGallery
+	v6.onSend = props.onSend
+	v6.onStop = props.onStop
+	v6.maxLines = props.maxLines
+	local isSingleLine
+
+	if FFlagBuildExperienceSingleLineComposer then
+		isSingleLine = props.isSingleLine
+	end
+
+	v6.isSingleLine = isSingleLine
+	v6.composerDebug = props.composerDebug
+	local v7 = {
 		ResourceAttachments = resourceAttachments2,
 		Images = images2,
-		Composer = createElement2(ChatComposer, v5),
+		Composer = createElement2(ChatComposer, v6),
 		PromptChips = 0,
+		FtuxGuidance = 0,
 		Gallery = 0
 	}
 	local promptChips2
 
 	if v3 then
 		local createElement3 = React.createElement
-		local v7 = {
-			LayoutOrder = layoutOrder + 1,
+		local v8 = {
+			LayoutOrder = layoutOrder + (v4 and 2 or 1),
 			promptChips = promptChips,
 			isLoading = props.isPromptChipsLoading,
 			onActivated = props.onPromptChipActivated,
@@ -187,18 +213,29 @@ local function ChatActions(props)
 		}
 		local onExhausted
 
-		if FFlagBuildExperienceFTUXChipExhaustedTelemetry then
+		if FFlagBuildExperienceFTUXChipExhaustedTelemetry or FFlagBuildFTUXChipInfiniteScroll then
 			onExhausted = props.onPromptChipExhausted
 		end
 
-		v7.onExhausted = onExhausted
-		promptChips2 = createElement3(PromptChipGroup, v7)
+		v8.onExhausted = onExhausted
+		promptChips2 = createElement3(PromptChipGroup, v8)
 	end
 
-	v6.PromptChips = promptChips2
+	v7.PromptChips = promptChips2
+	local ftuxGuidance
+
+	if v4 then
+		ftuxGuidance = React.createElement(Text, {
+			LayoutOrder = layoutOrder + 1,
+			Text = props.ftuxGuidanceText,
+			tag = "size-full-0 auto-y text-caption-medium text-align-x-left content-muted"
+		})
+	end
+
+	v7.FtuxGuidance = ftuxGuidance
 	local gallery
 
-	if not (state == "unmounted" or ref.current == nil) then
+	if not (state == "unmounted" or ref == nil or ref.current == nil) then
 		gallery = React.createElement(ChatCaptureGalleryContainer, {
 			captureSource = ref.current,
 			initialCaptures = captures,
@@ -210,8 +247,8 @@ local function ChatActions(props)
 		})
 	end
 
-	v6.Gallery = gallery
-	return createElement(View, v4, v6)
+	v7.Gallery = gallery
+	return createElement(View, v5, v7)
 end
 
 return ChatActions

@@ -1,1 +1,1 @@
-return { AuthenticationProtocol = require("@luauforge/bundled/gsa") }
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Http/Http"))

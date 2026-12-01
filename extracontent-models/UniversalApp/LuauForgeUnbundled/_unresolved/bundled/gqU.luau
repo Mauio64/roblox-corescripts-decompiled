@@ -1,1 +1,1 @@
-return { IdentifierUtils = require("@luauforge/bundled/goI") }
+return { Login = "Login", AddAuthMethodPage = "AddAuthMethodPage" }

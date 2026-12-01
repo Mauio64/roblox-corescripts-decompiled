@@ -1,4 +1,4 @@
-return {
-	SduiGroupsRegister = require("@luauforge/bundled/idb"),
-	registerGroupsUiComponents = require("@luauforge/bundled/idd")
-}
+local CorePackages = game:GetService("CorePackages")
+require(CorePackages.Packages.UIBlox)
+
+return {}

@@ -1,3 +1,1 @@
-return {
-	Components = { RemoteAvatarUpdateHandler = require("@luauforge/bundled/ipi") }
-}
+return (require("@game/CorePackages/Workspace/Packages/_Index/PlayWithRewardComponent/PlayWithRewardComponent"))

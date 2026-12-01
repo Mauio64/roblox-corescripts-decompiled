@@ -8,7 +8,7 @@ local v5 = {
 	ViewportFrame = true
 }
 
-function LUAUFORGE_MODULE_GLOBALS_dGe_isElementContentful(instance)
+function LUAUFORGE_MODULE_GLOBALS_dNd_isElementContentful(instance)
 	if instance.Visible and instance.BackgroundTransparency ~= 1 then
 		return v5[instance.ClassName]
 	end
@@ -16,4 +16,4 @@ function LUAUFORGE_MODULE_GLOBALS_dGe_isElementContentful(instance)
 	return false
 end
 
-return LUAUFORGE_MODULE_GLOBALS_dGe_isElementContentful
+return LUAUFORGE_MODULE_GLOBALS_dNd_isElementContentful

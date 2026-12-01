@@ -1,1 +1,19 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppHooks/RobloxAppHooks"))
+require("@luauforge/deferred/eiA")
+
+return function(items)
+	local experienceIdSet = {}
+	local experienceIds = {}
+
+	for k, item in pairs(items) do
+		local experienceId = tostring(item.experienceContext.experienceId)
+
+		if experienceIdSet[experienceId] then
+			continue
+		end
+
+		table.insert(experienceIds, experienceId)
+		experienceIdSet[experienceId] = true
+	end
+
+	return experienceIds
+end

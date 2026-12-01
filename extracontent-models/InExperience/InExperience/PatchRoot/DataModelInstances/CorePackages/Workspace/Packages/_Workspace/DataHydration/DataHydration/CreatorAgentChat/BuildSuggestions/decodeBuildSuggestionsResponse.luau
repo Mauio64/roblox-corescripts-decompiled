@@ -1,8 +1,13 @@
-local function decodeBuildSuggestionsResponse(p)
+local parent = script:FindFirstAncestor("DataHydration").Parent
+
+local SharedFlags = require(parent.SharedFlags)
+local FFlagBuildFTUXChipInfiniteScroll = SharedFlags.FFlagBuildFTUXChipInfiniteScroll
+
+local function decodeBuildSuggestionsResponse(data)
 	local chips
 
-	if typeof(p) == "table" then
-		chips = p.chips
+	if typeof(data) == "table" then
+		chips = data.chips
 	end
 
 	local options
@@ -27,11 +32,23 @@ local function decodeBuildSuggestionsResponse(p)
 
 	local prompt
 
-	if typeof(p.prompt) == "string" then
-		prompt = p.prompt
+	if typeof(data.prompt) == "string" then
+		prompt = data.prompt
 	end
 
-	return { prompt = prompt, chips = chips2 }
+	local seed
+
+	if FFlagBuildFTUXChipInfiniteScroll and typeof(data.seed) == "string" then
+		seed = data.seed
+	end
+
+	local cursor
+
+	if FFlagBuildFTUXChipInfiniteScroll and typeof(data.cursor) == "string" then
+		cursor = data.cursor
+	end
+
+	return { prompt = prompt, seed = seed, cursor = cursor, chips = chips2 }
 end
 
 return decodeBuildSuggestionsResponse

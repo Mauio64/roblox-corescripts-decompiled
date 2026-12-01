@@ -17,6 +17,7 @@ local fFlagAXMISWithOffers = AvatarExperienceFlags.FFlagAXMISWithOffers
 local fFlagAXDurables2Option = AvatarExperienceFlags.FFlagAXDurables2Option
 local fFlagAXGifting = AvatarExperienceFlags.FFlagAXGifting
 local fFlagAXMISOffersChip = AvatarExperienceFlags.FFlagAXMISOffersChip
+local fFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
 
 local icon = Foundation.Icon
 local iconSize = Foundation.Enums.IconSize
@@ -148,6 +149,8 @@ local function CatalogRowItemCardFooter(props)
 		v10 = props.priceLineContent and #props.priceLineContent > 0 and true or props.timedOptions
 	end
 
+	local actionButton = if fFlagAXIaBPlusExclusiveUpsell then props.actionButton else nil
+
 	local createElement = React.createElement
 	local view = Foundation.View
 	local v11 = {
@@ -166,7 +169,7 @@ local function CatalogRowItemCardFooter(props)
 
 	local v13
 
-	if onRemove then
+	if onRemove or actionButton then
 		local createElement2 = React.createElement
 		local view2 = Foundation.View
 
@@ -271,25 +274,37 @@ local function CatalogRowItemCardFooter(props)
 				},
 				v17
 			),
+			ActionButton = 0,
 			Right = 0
 		}
-		local v20
+
+		local v20 = if actionButton then React.createElement(
+			Foundation.View,
+			{
+				tag = "auto-xy",
+				LayoutOrder = 3,
+				testId = "catalogRowItemCardActionButton"
+			},
+			actionButton
+		) else nil
+		v15.ActionButton = v20
+		local v21
 
 		if props.onRemove or fFlagAXGifting and props.giftButton then
 			local createElement4 = React.createElement
 			local view4 = Foundation.View
-			local v21 = {
+			local v22 = {
 				tag = fFlagAXGifting and {
 					["auto-xy"] = true,
 					["row gap-small"] = props.giftButton ~= nil
 				} or "auto-xy",
 				LayoutOrder = 2
 			}
-			local v22
+			local v23
 
 			if fFlagAXGifting then
-				v22 = { GiftButton = 0, RemoveButton = 0 }
-				local v23 = if props.giftButton ~= nil then React.createElement(
+				v23 = { GiftButton = 0, RemoveButton = 0 }
+				local v24 = if props.giftButton ~= nil then React.createElement(
 					Foundation.View,
 					{
 						tag = "auto-xy",
@@ -298,9 +313,9 @@ local function CatalogRowItemCardFooter(props)
 					},
 					props.giftButton
 				) else nil
-				v22.GiftButton = v23
+				v23.GiftButton = v24
 
-				local v24 = if props.onRemove then React.createElement(Foundation.IconButton, {
+				local v25 = if props.onRemove then React.createElement(Foundation.IconButton, {
 					icon = "x",
 					isCircular = true,
 					variant = Foundation.Enums.ButtonVariant.Standard,
@@ -308,9 +323,9 @@ local function CatalogRowItemCardFooter(props)
 					testId = "catalogRowItemCardRemoveButton",
 					LayoutOrder = 2
 				}) else nil
-				v22.RemoveButton = v24
+				v23.RemoveButton = v25
 			elseif props.onRemove then
-				v22 = React.createElement(Foundation.IconButton, {
+				v23 = React.createElement(Foundation.IconButton, {
 					icon = "x",
 					isCircular = true,
 					variant = Foundation.Enums.ButtonVariant.Standard,
@@ -319,11 +334,13 @@ local function CatalogRowItemCardFooter(props)
 				})
 			end
 
-			v20 = createElement4(view4, v21, v22)
+			v21 = createElement4(view4, v22, v23)
 		end
 
-		v15.Right = v20
-		v13 = createElement2(view2, { tag = "row size-full-0 auto-y" }, v15)
+		v15.Right = v21
+		v13 = createElement2(view2, {
+			tag = actionButton and "row size-full-0 auto-y gap-small" or "row size-full-0 auto-y"
+		}, v15)
 	else
 		local createElement2 = React.createElement
 		local v15 = {

@@ -1,107 +1,91 @@
-local CorePackages = game:GetService("CorePackages")
+local avatarScreen = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Enums.AvatarScreen
+local ixpServiceWrapper = require("@luauforge/bundled/fGe").IXPServiceWrapper
+local module = require("@luauforge/bundled/dXd")
 
-local module = require("@luauforge/deferred/hkX")
+local v5 = { All = "All", Categories = "Categories", None = "None" }
+local v6 = {
+	tabs = require("@luauforge/deferred/hkX"),
+	selectedTileAutoplay = require("@luauforge/deferred/hkY"),
+	isExposureLoggingEnabled = require("@luauforge/deferred/hkZ"),
+	exposureLayer = require("@luauforge/deferred/hla"),
+	logExposure = function(p2)
+		ixpServiceWrapper:LogFlagLinkedUserLayerExposure(p2)
+	end
+}
 
-local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
+local v7 = v6
+local v8 = nil
+local v9 = false
 
-local appGuiService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppGuiService
-local appNotificationService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppNotificationService
-local appUserInputService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppUserInputService
-local module2 = require("@luauforge/deferred/hGf")
+local v10 = {}
 
-local module3 = require("@luauforge/bundled/ecq")
-local module4 = require("@luauforge/bundled/ecr")
-local useNavigation = require("@game/CorePackages/Workspace/Packages/Navigation").useNavigation
-local useEarlyIsFocused = require("@game/CorePackages/Workspace/Packages/Navigation").useEarlyIsFocused
-local useNavigationProps = require("@luauforge/bundled/dFz").useNavigationProps
-local useDesignTokens = require("@game/CorePackages/Workspace/Packages/Style").useDesignTokens
-local useUiModeInfo = require("@game/CorePackages/Workspace/Packages/RobloxAppHooks").useUiModeInfo
-local uiMode = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/RobloxAppEnums").UiMode
+function v10.read()
+	if v8 then
+		return v8
+	end
 
-local Roact = require(CorePackages.Packages.Roact)
-local React = require(CorePackages.Packages.React)
-local Cryo = require(CorePackages.Packages.Cryo)
-local RoactRodux = require(CorePackages.Packages.RoactRodux)
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
-local fFlagSignalsNavP3hMisc = SharedFlags.FFlagSignalsNavP3hMisc
-local fFlagSignalsNavP3Final = SharedFlags.FFlagSignalsNavP3Final
-local fFlagSocialTabWrapperStableNavigationProps = SharedFlags.FFlagSocialTabWrapperStableNavigationProps
-local LuaSocialLibrariesDeps = require(CorePackages.Packages.LuaSocialLibrariesDeps)
-local compose = LuaSocialLibrariesDeps.SocialLibraries.config({}).RoduxTools.compose
-
-local module6 = require("@luauforge/deferred/hGh")
-local module7 = require("@luauforge/deferred/hGj")
-local module8 = require("@luauforge/deferred/hGK")
-
-local SignalsReact = require(CorePackages.Packages.SignalsReact)
-local useSignalState = SignalsReact.useSignalState
-local getLegacyNavigationStore
-
-if fFlagSignalsNavP3hMisc then
-	getLegacyNavigationStore = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppToastsRodux/NavigationRodux").GetLegacyNavigationStore
-else
-	getLegacyNavigationStore = nil
-end
-
-local useTTINavigationTracking = require("@luauforge/bundled/fEs").useTTINavigationTracking
-local useThemeBackground = require("@luauforge/bundled/ehR").useThemeBackground
-
-local module9 = require("@luauforge/bundled/hGL")
-
-local function Container(p2)
-	useTTINavigationTracking("NavigateTo_Chat")
-
-	local v5 = useNavigation()
-	local v6 = {
-		isVisible = useEarlyIsFocused(),
-		parameters = useNavigationProps(function(p3)
-			if p3 then
-				return { conversationId = p3 }
-			end
-
-			return nil
-		end),
-		pageType = v5.state.routeName
+	local v11 = {
+		tabs = v5[v7.tabs] or "None",
+		selectedTileAutoplay = v7.selectedTileAutoplay
 	}
 
-	local v7 = useDesignTokens()
-	local v8 = useUiModeInfo().uiMode == uiMode.TenFoot
-
-	v6.BackgroundColor = v7.LuaApps.App.Page.BackgroundColor
-	v6.BackgroundTransparency = v7.LuaApps.App.Page.BackgroundTransparency
-	v6.useFullScalePage = v8
-
-	if module9 and useThemeBackground() then
-		v6.BackgroundTransparency = 1
-	end
-
-	if fFlagSignalsNavP3hMisc and not fFlagSignalsNavP3Final then
-		local legacyNavigationStore = getLegacyNavigationStore(false)
-		v6.currentAppPage = useSignalState(legacyNavigationStore.getCurrentPageName)
-		v6.canGoBack = useSignalState(legacyNavigationStore.getCanGoBack)
-	end
-
-	if fFlagSignalsNavP3Final then
-		v6.getAndroidBackButtonHandlerDisabled = React.useCallback(function()
-			return module8(getLegacyNavigationStore(false).getCurrentPageName(false))
-		end, {})
-	end
-
-	if fFlagSocialTabWrapperStableNavigationProps and not fFlagSignalsNavP3Final then
-		local v9 = if fFlagSignalsNavP3hMisc then v6.currentAppPage else p2.currentAppPage
-		v6.androidBackButtonHandlerDisabled = module8(v9)
-		v6.currentAppPage = Cryo.None
-		v6.canGoBack = Cryo.None
-	end
-
-	return Roact.createElement(module, Cryo.Dictionary.join(p2, v6))
+	v8 = v11
+	return v11
 end
 
-return (compose(RoactRodux.connect(module6, module7), roactServices.connect({
-	analytics = module2,
-	guiService = appGuiService,
-	notificationService = appNotificationService,
-	userInputService = appUserInputService,
-	roactAnalytics = module3,
-	eventIngestService = module4
-}))(Container))
+function v10.isSelectedTileAutoplayEnabled()
+	return v10.read().selectedTileAutoplay
+end
+
+function v10.getPageGroup(p2, p3): nil | string
+	if p2 == avatarScreen.CatalogSearch then
+		return "Search"
+	end
+
+	if p2 ~= avatarScreen.Catalog or p3 == nil then
+		return nil
+	end
+
+	if p3 == module.DefaultCatalogCategoryId then
+		return "All"
+	end
+
+	return "Category"
+end
+
+function v10.isAllowedOnPage(p2, p3): boolean
+	if p2 == "All" then
+		return p3 == "All"
+	elseif p2 == "Categories" then
+		return p3 == "Category" or p3 == "Search"
+	end
+
+	return false
+end
+
+function v10.isExposureLoggingPending()
+	local v11 = not v9 and v7.isExposureLoggingEnabled
+
+	if v11 then
+		v11 = not (v7.exposureLayer == "") and v5[v7.tabs] ~= nil
+	end
+
+	return v11
+end
+
+function v10.logExposureOnce()
+	if not v10.isExposureLoggingPending() then
+		return
+	end
+
+	v9 = true
+	v7.logExposure(v7.exposureLayer)
+end
+
+function v10.setDependenciesForTesting(p2)
+	v7 = p2 or v6
+	v8 = nil
+	v9 = false
+end
+
+return v10

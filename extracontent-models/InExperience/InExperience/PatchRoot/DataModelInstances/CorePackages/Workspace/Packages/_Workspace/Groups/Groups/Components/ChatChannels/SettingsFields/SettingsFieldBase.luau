@@ -2,10 +2,7 @@ local parent = script:FindFirstAncestor("Groups").Parent
 
 local React = require(parent.React)
 local Foundation = require(parent.Foundation)
-
-local function escapeRichText(description: string) -- 1 equivalent call inferred from this helper
-	return (description:gsub("[&<>]", { ["&"] = "&amp;", ["<"] = "&lt;", [">"] = "&gt;" }))
-end
+local escapeRichText = require(script.Parent.Parent.escapeRichText)
 
 local function SettingsFieldBase(props)
 	local createElement = React.createElement
@@ -21,7 +18,7 @@ local function SettingsFieldBase(props)
 	local description
 
 	if props.description then
-		description = escapeRichText(props.description) -- inferred equivalent call
+		description = escapeRichText(props.description)
 	end
 
 	v.description = description

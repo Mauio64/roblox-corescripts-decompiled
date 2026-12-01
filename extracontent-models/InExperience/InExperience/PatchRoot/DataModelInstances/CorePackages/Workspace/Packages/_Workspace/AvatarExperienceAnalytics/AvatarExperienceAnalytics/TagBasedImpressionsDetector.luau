@@ -15,6 +15,7 @@ local SeenImpressionsStore = require(script.Parent.Store.SeenImpressionsStore)
 
 local UnifiedImpressions = SeenImpressionsStore.Category.UnifiedImpressions
 local AvatarExperienceCommon = require(parent.AvatarExperienceCommon)
+require(parent.AvatarExperienceModel)
 local useSelectorSignal = AvatarExperienceCommon.Hooks.useSelectorSignal
 local selectSearchKeyword = AvatarExperienceCommon.State.Selectors.selectSearchKeyword
 

@@ -31,15 +31,13 @@ local useComponentConfig = require("@game/CorePackages/Workspace/Packages/_Works
 local useUiStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SduiSharedUtilities/hooks/useUiStatus")
 local useDataUpdatedTimestamp = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SduiSharedUtilities/hooks/useDataUpdatedTimestamp")
 local uiStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SduiSharedUtilities/SduiIntegrationTypes").UiStatus
-local snackbar = Foundation.Snackbar
+local snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local fFlagLuaAppSduiPageEntryPointSnackbar = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagLuaAppSduiPageEntryPointSnackbar
 local fFlagSduiPageEntryUseSharedHooks = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiPageEntryUseSharedHooks
 local fFlagLuaAppMediaGalleryGamepadSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagLuaAppMediaGalleryGamepadSupport
 local fFlagSduiPageEntryPointResolvedSlot = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiPageEntryPointResolvedSlot
 local fFlagAppThemeHalloween2026HomeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagAppThemeHalloween2026HomeBackground
 local fFlagSduiVerticalFeedScrollTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiVerticalFeedScrollTelemetry
-local fFlagLuaAppSduiVideoThumbnail = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagLuaAppSduiVideoThumbnail
-local fFlagLuaAppOneByTwoHoverIdleAutoplay = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagLuaAppOneByTwoHoverIdleAutoplay
 
 local function SduiPageEntryPoint(props, p2)
 	local appPage = props.appPage
@@ -132,16 +130,18 @@ local function SduiPageEntryPoint(props, p2)
 
 	local state2, setState2 = React.useState(nil)
 
-	local routeName = props.routeName
-	local scrollAway = props.scrollAway
-	local v24
-
-	if fFlagLuaAppSduiVideoThumbnail or fFlagLuaAppOneByTwoHoverIdleAutoplay then
-		v24 = props.videoPlaybackContext
-	end
-
-	local v25 = useCreateClientBindingSduiContext(appPage, state2, nil, v20, configKey, nil, routeName, scrollAway, v24)
-	local v26 = state == nil
+	local v21 = useCreateClientBindingSduiContext(
+		appPage,
+		state2,
+		nil,
+		v20,
+		configKey,
+		nil,
+		props.routeName,
+		props.scrollAway,
+		props.videoPlaybackContext
+	)
+	local v22 = state == nil
 	local useMemo = React.useMemo
 	local function fn()
 		if v7 == nil then
@@ -150,15 +150,15 @@ local function SduiPageEntryPoint(props, p2)
 
 		local sduiComponentWrapper = getSduiComponentWrapper(v7)
 		local createElement = React.createElement
-		local v27 = {
+		local v23 = {
 			debugName = formatted,
 			componentConfig = v7,
-			sduiContext = v25,
+			sduiContext = v21,
 			localAnalyticsData = v14,
 			extraLocalProps = 0
 		}
 
-		local v28 = {
+		local v24 = {
 			pageBottomPadding = props.pageBottomPadding,
 			feedTopMargin = props.feedTopMargin,
 			scrollingFrameRef = props.scrollingFrameRef,
@@ -170,20 +170,20 @@ local function SduiPageEntryPoint(props, p2)
 			backgroundStyle = 0
 		}
 
-		local v29 = if fFlagLuaAppMediaGalleryGamepadSupport then props.scrollToSelectionRevealOnly else nil
-		v28.scrollToSelectionRevealOnly = v29
+		local v25 = if fFlagLuaAppMediaGalleryGamepadSupport then props.scrollToSelectionRevealOnly else nil
+		v24.scrollToSelectionRevealOnly = v25
 
-		v28.onScrollDirectionChanged = props.onScrollDirectionChanged
-		v28.defaultContentTag = props.contentTag
-		v28.defaultStickyContentTag = props.stickyContentTag
+		v24.onScrollDirectionChanged = props.onScrollDirectionChanged
+		v24.defaultContentTag = props.contentTag
+		v24.defaultStickyContentTag = props.stickyContentTag
 
-		local v30 = if fFlagSduiVerticalFeedScrollTelemetry then props.scrollPerformanceIntervalName else nil
-		v28.scrollPerformanceIntervalName = v30
+		local v26 = if fFlagSduiVerticalFeedScrollTelemetry then props.scrollPerformanceIntervalName else nil
+		v24.scrollPerformanceIntervalName = v26
 
-		local v31 = if fFlagAppThemeHalloween2026HomeBackground then props.feedBackgroundStyle else nil
-		v28.backgroundStyle = v31
-		v27.extraLocalProps = v28
-		return createElement(sduiComponentWrapper, v27)
+		local v27 = if fFlagAppThemeHalloween2026HomeBackground then props.feedBackgroundStyle else nil
+		v24.backgroundStyle = v27
+		v23.extraLocalProps = v24
+		return createElement(sduiComponentWrapper, v23)
 	end
 
 	local contentTag = props.contentTag
@@ -194,11 +194,11 @@ local function SduiPageEntryPoint(props, p2)
 	local scrollToSelectionRevealOnly = if fFlagLuaAppMediaGalleryGamepadSupport then props.scrollToSelectionRevealOnly else nil
 	local onScrollDirectionChanged = props.onScrollDirectionChanged
 	local scrollPerformanceIntervalName = if fFlagSduiVerticalFeedScrollTelemetry then props.scrollPerformanceIntervalName else nil
-	local v29 = if fFlagAppThemeHalloween2026HomeBackground then props.feedBackgroundStyle else nil
-	local v30 = useMemo(fn, {
+	local v25 = if fFlagAppThemeHalloween2026HomeBackground then props.feedBackgroundStyle else nil
+	local v26 = useMemo(fn, {
 		v7,
 		formatted,
-		v25,
+		v21,
 		v14,
 		contentTag,
 		stickyContentTag,
@@ -208,28 +208,28 @@ local function SduiPageEntryPoint(props, p2)
 		scrollToSelectionRevealOnly,
 		onScrollDirectionChanged,
 		scrollPerformanceIntervalName,
-		v29
+		v25
 	})
 
-	local v31 = props.scrollingFrameRef ~= nil
+	local v27 = props.scrollingFrameRef ~= nil
 
 	local createElement = React.createElement
 	local layoutTagsByTag = {
 		[React.Tag] = props.layoutTag,
-		Size = UDim2.new(1, 0, v31 and 0 or 1, 0)
+		Size = UDim2.new(1, 0, v27 and 0 or 1, 0)
 	}
-	local v33 = if v31 then Enum.AutomaticSize.Y else nil
-	layoutTagsByTag.AutomaticSize = v33
+	local v29 = if v27 then Enum.AutomaticSize.Y else nil
+	layoutTagsByTag.AutomaticSize = v29
 	layoutTagsByTag.BorderSizePixel = 0
 	layoutTagsByTag.BackgroundTransparency = not props.backgroundStyle and 0
 		or props.backgroundStyle.Transparency
-	local v34 = if props.backgroundStyle then props.backgroundStyle.Color3 else v5.Color.Surface.Surface_0.Color3
-	layoutTagsByTag.BackgroundColor3 = v34
+	local v30 = if props.backgroundStyle then props.backgroundStyle.Color3 else v5.Color.Surface.Surface_0.Color3
+	layoutTagsByTag.BackgroundColor3 = v30
 
 	layoutTagsByTag.ref = v18
 	layoutTagsByTag.ClipsDescendants = props.clipsDescendantsOverride == nil
 		or props.clipsDescendantsOverride
-	local v35 = {
+	local v31 = {
 		UIListLayout = React.createElement("UIListLayout", {
 			FillDirection = Enum.FillDirection.Vertical,
 			SortOrder = Enum.SortOrder.LayoutOrder,
@@ -241,12 +241,12 @@ local function SduiPageEntryPoint(props, p2)
 		SnackbarPortal = 0
 	}
 
-	local v36 = if props.pageTopPadding and props.pageTopPadding > 0 then React.createElement("UIPadding", {
+	local v32 = if props.pageTopPadding and props.pageTopPadding > 0 then React.createElement("UIPadding", {
 		PaddingTop = UDim.new(0, props.pageTopPadding)
 	}) else nil
-	v35.PageTopPadding = v36
+	v31.PageTopPadding = v32
 
-	local v37 = if not (v26 or not props.includeNavigationHeaderBar) then React.createElement(SduiPageNavigationHeader, {
+	local v33 = if not (v22 or not props.includeNavigationHeaderBar) then React.createElement(SduiPageNavigationHeader, {
 		title = v9,
 		contentTag = props.headerContentTag or compositionTags.ContentRegion.Header,
 		layoutOrder = 1,
@@ -255,14 +255,14 @@ local function SduiPageEntryPoint(props, p2)
 		closeCallback = v15,
 		scrollAwayHeader = props.scrollAway ~= nil
 	}) else nil
-	v35.PageHeader = v37
-	local v38
+	v31.PageHeader = v33
+	local v34
 
 	if v11 then
 		if props.loadingSlot then
-			v38 = props.loadingSlot
+			v34 = props.loadingSlot
 		else
-			v38 = React.createElement(
+			v34 = React.createElement(
 				Foundation.View,
 				{ Size = UDim2.new(1, 0, 1, 0) },
 				React.createElement(loading, {
@@ -273,41 +273,41 @@ local function SduiPageEntryPoint(props, p2)
 		end
 	elseif v12 then
 		if props.errorSlot then
-			v38 = props.errorSlot
+			v34 = props.errorSlot
 		else
-			v38 = React.createElement(SduiPageErrorState, { refresh = props.refresh })
+			v34 = React.createElement(SduiPageErrorState, { refresh = props.refresh })
 		end
 	else
 		local createElement2 = React.createElement
-		local v40 = {
+		local v36 = {
 			BorderSizePixel = 0,
-			Size = UDim2.new(1, 0, v31 and 0 or 1, 0),
+			Size = UDim2.new(1, 0, v27 and 0 or 1, 0),
 			AutomaticSize = 0,
 			BackgroundTransparency = 1,
 			LayoutOrder = 2,
 			ref = 0
 		}
-		local v41 = if v31 then Enum.AutomaticSize.Y else nil
-		v40.AutomaticSize = v41
+		local v37 = if v27 then Enum.AutomaticSize.Y else nil
+		v36.AutomaticSize = v37
 
-		v40.ref = setState2
+		v36.ref = setState2
 
-		local v43 = if not v31 then React.createElement("UIFlexItem", {
+		local v39 = if not v27 then React.createElement("UIFlexItem", {
 			FlexMode = Enum.UIFlexMode.Fill
 		}) else nil
 
-		if v26 then
-			v30 = nil
+		if v22 then
+			v26 = nil
 		elseif fFlagSduiPageEntryPointResolvedSlot and props.resolvedSlot then
-			v30 = props.resolvedSlot
+			v26 = props.resolvedSlot
 		end
 
-		v38 = createElement2("Frame", v40, { UIFlexItem = v43, Content = v30 })
+		v34 = createElement2("Frame", v36, { UIFlexItem = v39, Content = v26 })
 	end
 
-	v35.PageBody = v38
+	v31.PageBody = v34
 
-	local v39 = if v19 and v19.snackbarConfig then ReactRoblox.createPortal({
+	local v35 = if v19 and v19.snackbarConfig then ReactRoblox.createPortal({
 		SduiSnackbarScreenGui = React.createElement(
 			"ScreenGui",
 			{
@@ -316,7 +316,7 @@ local function SduiPageEntryPoint(props, p2)
 				IgnoreGuiInset = true
 			},
 			{
-				Snackbar = React.createElement(snackbar, {
+				Snackbar = React.createElement(snackbar_DEPRECATED, {
 					title = v19.snackbarConfig.title,
 					icon = v19.snackbarConfig.icon,
 					Position = UDim2.new(0.5, 0, 1, -v5.Padding.XLarge),
@@ -327,8 +327,8 @@ local function SduiPageEntryPoint(props, p2)
 			}
 		)
 	}, CoreGui) else nil
-	v35.SnackbarPortal = v39
-	return createElement("Frame", layoutTagsByTag, v35)
+	v31.SnackbarPortal = v35
+	return createElement("Frame", layoutTagsByTag, v31)
 end
 
 if fFlagSduiPageEntryUseSharedHooks then

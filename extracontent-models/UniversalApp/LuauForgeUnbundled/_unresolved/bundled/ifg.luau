@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/DebugPanel/DebugPanel"))
+return require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/installReducer")

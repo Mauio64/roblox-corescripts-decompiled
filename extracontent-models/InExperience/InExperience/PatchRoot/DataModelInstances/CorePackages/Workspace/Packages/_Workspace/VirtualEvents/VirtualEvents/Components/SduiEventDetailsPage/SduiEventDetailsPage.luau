@@ -39,6 +39,9 @@ local FStringLuaAppSduiEventDetailsIxpLayer = SharedFlags4.FStringLuaAppSduiEven
 local SharedFlags5 = require(parent.SharedFlags)
 local FFlagSduiPageEntryUseSharedHooks = SharedFlags5.FFlagSduiPageEntryUseSharedHooks
 
+local SharedFlags6 = require(parent.SharedFlags)
+local FFlagLuaAppSduiEventDetailsSheetFocusNavigation = SharedFlags6.FFlagLuaAppSduiEventDetailsSheetFocusNavigation
+
 local function getFromPropsOrNavigationParams(p, p2: string) -- 4 equivalent calls inferred from this helper
 	local v = p.navigation and p.navigation.getParam("extraProps")
 	return p[p2] or v and v[p2]
@@ -59,19 +62,56 @@ local function SduiEventDetailsPage(p)
 
 	local v4 = useNavigation()
 	local v5 = useRouteName()
-	local isOpen = useNavigationFocus()
+	local v6 = useNavigationFocus()
 	local preferCenterSheet
 
 	if FFlagLuaAppSduiEventDetailsCenterSheet then
-		local v6 = useDeviceType()
-		preferCenterSheet = v6 == DeviceType.Desktop or v6 == DeviceType.Tablet
+		local v7 = useDeviceType()
+		preferCenterSheet = v7 == DeviceType.Desktop or v7 == DeviceType.Tablet
 	end
 
-	local onClose = React.useCallback(function()
-		if v5 == AppPage.EventDetails and isOpen then
+	local v7 = React.useCallback(function()
+		if v5 == AppPage.EventDetails and v6 then
 			v4.goBack()
 		end
-	end, { v4, v5, isOpen })
+	end, { v4, v5, v6 })
+	local state, onCloseActivated, onClose, ref2
+
+	if FFlagLuaAppSduiEventDetailsSheetFocusNavigation then
+		local setState
+		state, setState = React.useState(false)
+
+		onCloseActivated = React.useCallback(function()
+			setState(true)
+		end, {})
+
+		React.useEffect(function()
+			if not v6 then
+				setState(false)
+			end
+		end, { v6 })
+		onClose = React.useCallback(function()
+			setState(false)
+			v7()
+		end, { v7 })
+		local useEventDetailsSheetFocusNavigation = require(script.Parent.useEventDetailsSheetFocusNavigation)
+		local v8 = useEventDetailsSheetFocusNavigation(onCloseActivated, v6)
+		local ref = React.useRef(nil)
+		local v9 = React.useCallback(function(current)
+			if current and ref.current and current ~= ref.current then
+				setState(false)
+			end
+
+			if current then
+				ref.current = current
+			end
+		end, {})
+		local ReactUtils = require(parent.ReactUtils)
+		ref2 = ReactUtils.useComposedRef(v8, v9)
+	else
+		onClose = v7
+		state = false
+	end
 
 	React.useEffect(function()
 		if virtualEventId then
@@ -103,15 +143,25 @@ local function SduiEventDetailsPage(p)
 
 	local createElement = React.createElement
 	local root = Foundation.Sheet.Root
-	local v6 = {
+	local isOpen
+
+	if FFlagLuaAppSduiEventDetailsSheetFocusNavigation and v6 then
+		isOpen = not state
+	else
+		isOpen = v6
+	end
+
+	local v8 = {
 		isOpen = isOpen,
 		snapPoints = { 1 },
 		displaySize = Foundation.Enums.DialogSize.Large,
 		preferCenterSheet = preferCenterSheet,
 		centerSheetHeight = FFlagLuaAppSduiEventDetailsCenterSheet and 1 or nil,
-		onClose = onClose
+		onClose = onClose,
+		ref = ref2
 	}
-	local v7 = {
+
+	local v9 = {
 		FullBleed = React.createElement(Foundation.Sheet.FullBleed, {
 			aspectRatio = 16 / 9
 		}, {
@@ -125,24 +175,41 @@ local function SduiEventDetailsPage(p)
 				AutomaticSize = Enum.AutomaticSize.None
 			})
 		}),
-		Content = React.createElement(
-			Foundation.Sheet.Content,
-			{ scrollingFrameRef = ref },
-			React.createElement(SduiPageEntryPoint, {
-				appPage = AppPage.EventDetails,
-				configKey = eventDetailsPageKey,
-				identifier = FFlagSduiPageEntryUseSharedHooks and "event_details_feed" or eventDetailsPageKey .. "_event_details_feed",
-				pageTimer = pageTimer,
-				includeNavigationHeaderBar = false,
-				backgroundStyle = v.Color.None,
-				disableRootPadding = true,
-				scrollingFrameRef = ref,
-				snackbarPortalLayoutOrder = 2147483647,
-				loadingSlot = React.createElement(EventDetailsFeedSkeleton)
-			})
-		),
+		Content = 0,
 		Actions = 0
 	}
+
+	local createElement2 = React.createElement
+	local content = Foundation.Sheet.Content
+
+	local createElement3 = React.createElement
+	local v10 = {
+		appPage = AppPage.EventDetails,
+		configKey = eventDetailsPageKey,
+		identifier = FFlagSduiPageEntryUseSharedHooks and "event_details_feed" or eventDetailsPageKey .. "_event_details_feed",
+		onCloseActivated = 0,
+		pageTimer = 0,
+		includeNavigationHeaderBar = false,
+		backgroundStyle = 0,
+		disableRootPadding = true,
+		scrollingFrameRef = 0,
+		snackbarPortalLayoutOrder = 2147483647,
+		loadingSlot = 0
+	}
+
+	if not FFlagLuaAppSduiEventDetailsSheetFocusNavigation then
+		onCloseActivated = nil
+	end
+
+	v10.onCloseActivated = onCloseActivated
+	v10.pageTimer = pageTimer
+
+	v10.backgroundStyle = v.Color.None
+
+	v10.scrollingFrameRef = ref
+
+	v10.loadingSlot = React.createElement(EventDetailsFeedSkeleton)
+	v9.Content = createElement2(content, { scrollingFrameRef = ref }, createElement3(SduiPageEntryPoint, v10))
 	local actions
 
 	if not FFlagLuaAppSduiEventDetailsActionBarInFeed then
@@ -155,8 +222,8 @@ local function SduiEventDetailsPage(p)
 		}))
 	end
 
-	v7.Actions = actions
-	return createElement(root, v6, v7)
+	v9.Actions = actions
+	return createElement(root, v8, v9)
 end
 
 return React.memo(SduiEventDetailsPage)

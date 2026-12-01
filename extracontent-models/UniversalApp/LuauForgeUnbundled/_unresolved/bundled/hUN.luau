@@ -1,1 +1,1 @@
-return require("@luauforge/bundled/hUO")
+return (require("@luauforge/bundled/hUO"))

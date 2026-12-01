@@ -7,13 +7,9 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagMomentsAutoplayAmpPolicy = SharedFlags.FFlagMomentsAutoplayAmpPolicy
 local FFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local FFlagMomentsCommentsIxpEnabled = SharedFlags.FFlagMomentsCommentsIxpEnabled
-local FFlagMomentsReactFeatureGate = SharedFlags.FFlagMomentsReactFeatureGate
-local FFlagMomentsCreationFeatureGate = SharedFlags.FFlagMomentsCreationFeatureGate
 local FFlagAXAvatarMomentsCreation = SharedFlags.FFlagAXAvatarMomentsCreation
-local FFlagMomentsEngagementMetricsFeature = require(MomentsCommon.Flags.FFlagMomentsEngagementMetricsFeature)
 local FFlagDebugForceEnableMoments = require(MomentsCommon.Flags.FFlagDebugForceEnableMoments)
 local FFlagMomentsParentTimeLimit = require(MomentsCommon.Flags.FFlagMomentsParentTimeLimit)
-local GetFFlagMomentsNonInfiniteScroll = require(MomentsCommon.Flags.GetFFlagMomentsNonInfiniteScroll)
 local GetFIntMomentsNonInfiniteScrollLimit = require(MomentsCommon.Flags.GetFIntMomentsNonInfiniteScrollLimit)
 
 local createComputed = Signals.createComputed
@@ -22,8 +18,6 @@ local UniversalAppPolicy = require(parent.UniversalAppPolicy)
 local GetAppPolicyStore = UniversalAppPolicy.GetAppPolicyStore
 
 local function createMomentsCapabilities()
-	local fFlagMomentsNonInfiniteScroll = GetFFlagMomentsNonInfiniteScroll()
-
 	local v = math.max(1, GetFIntMomentsNonInfiniteScrollLimit())
 
 	local function policyCapability(p: string) -- 10 equivalent calls inferred from this helper
@@ -39,12 +33,7 @@ local function createMomentsCapabilities()
 
 	local getHasMomentsAccess = policyCapability("moments_access") -- inferred equivalent call
 	local getIsInfluencerContentEnabled = policyCapability("influencer_content") -- inferred equivalent call
-	local getCanCreateMoments
-
-	if FFlagMomentsCreationFeatureGate then
-		getCanCreateMoments = policyCapability("moments_creation") -- inferred equivalent call
-	end
-
+	local getCanCreateMoments = policyCapability("moments_creation") -- inferred equivalent call
 	local getCanCreateAvatarMoments
 
 	if FFlagAXAvatarMomentsCreation then
@@ -57,18 +46,8 @@ local function createMomentsCapabilities()
 		getIsAutoPlayEnabled = policyCapability("auto_play") -- inferred equivalent call
 	end
 
-	local getIsEngagementMetricsEnabled
-
-	if FFlagMomentsEngagementMetricsFeature then
-		getIsEngagementMetricsEnabled = policyCapability("engagement_metrics") -- inferred equivalent call
-	end
-
-	local getCanReactToMoments
-
-	if FFlagMomentsReactFeatureGate then
-		getCanReactToMoments = policyCapability("moments_react") -- inferred equivalent call
-	end
-
+	local getIsEngagementMetricsEnabled = policyCapability("engagement_metrics") -- inferred equivalent call
+	local getCanReactToMoments = policyCapability("moments_react") -- inferred equivalent call
 	local v2 = FFlagMomentsComments or FFlagMomentsCommentsIxpEnabled
 	local getCanReadComments
 
@@ -93,7 +72,7 @@ local function createMomentsCapabilities()
 	end)
 
 	local getIsInfiniteScrollEnabled = createComputed(function(p): boolean
-		if not fFlagMomentsNonInfiniteScroll or FFlagDebugForceEnableMoments then
+		if FFlagDebugForceEnableMoments then
 			return true
 		end
 

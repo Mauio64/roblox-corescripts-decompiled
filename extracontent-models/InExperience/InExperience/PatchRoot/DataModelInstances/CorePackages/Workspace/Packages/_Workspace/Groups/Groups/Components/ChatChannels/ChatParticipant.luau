@@ -1,0 +1,4 @@
+local ChatParticipantContainer = require(script.ChatParticipantContainer)
+require(script.useChatParticipantViewModel)
+
+return ChatParticipantContainer

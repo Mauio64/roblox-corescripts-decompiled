@@ -1,20 +1,22 @@
 local GuiService = game:GetService("GuiService")
 local Workspace = game:GetService("Workspace")
 
-local parent = script.Parent.Parent.Parent
+local parent = script.Parent.Parent
+local parent2 = parent.Parent
 
-local AppNavBar = require(parent.AppNavBar)
-local Foundation = require(parent.Foundation)
-local React = require(parent.React)
-local Responsive = require(parent.Responsive)
-local SignalsReact = require(parent.SignalsReact)
+local AppNavBar = require(parent2.AppNavBar)
+local Foundation = require(parent2.Foundation)
+local React = require(parent2.React)
+local Responsive = require(parent2.Responsive)
+local SignalsReact = require(parent2.SignalsReact)
 
-local SharedFlags = require(parent.SharedFlags)
+local SharedFlags = require(parent2.SharedFlags)
 local FFlagSplitPaneFixClassicThemeHeader = SharedFlags.FFlagSplitPaneFixClassicThemeHeader
+local FFlagClassicThemeHeaderGradientFromTokens = require(parent.Flags.FFlagClassicThemeHeaderGradientFromTokens)
 local SplitPane
 
 if FFlagSplitPaneFixClassicThemeHeader then
-	SplitPane = require(parent.SplitPane)
+	SplitPane = require(parent2.SplitPane)
 else
 	SplitPane = nil
 end
@@ -152,19 +154,43 @@ local function AppHeaderBarClassicThemeBackground(p)
 		end
 	end, { p.containerRef, ref2 })
 
-	return React.createElement(View, { tag = "size-0", ZIndex = -1 }, {
-		Background = React.createElement(View, {
-			tag = "clip",
-			Position = position,
-			Size = size,
-			backgroundStyle = v.Color.Extended.White.White_100,
-			ref = ref2
-		}, {
-			Gradient = React.createElement("UIGradient", {
+	local createElement = React.createElement
+
+	local createElement2 = React.createElement
+	local v12 = {
+		tag = "clip",
+		Position = position,
+		Size = size,
+		backgroundStyle = v.Color.Extended.White.White_100,
+		ref = ref2,
+		testId = "--app-header-bar-classic-theme-background"
+	}
+
+	local createElement3 = React.createElement
+	local v13
+
+	if FFlagClassicThemeHeaderGradientFromTokens then
+		v13 = v.Color.Common.NavigationBar.Color3
+	else
+		v13 = p.config.gradientColor
+	end
+
+	local colorSequenceKeypoint = ColorSequenceKeypoint.new(0, v13)
+	local v14
+
+	if FFlagClassicThemeHeaderGradientFromTokens then
+		v14 = v.Color.Common.NavigationBar.Color3
+	else
+		v14 = p.config.gradientColor
+	end
+
+	return createElement(View, { tag = "size-0", ZIndex = -1 }, {
+		Background = createElement2(View, v12, {
+			Gradient = createElement3("UIGradient", {
 				Rotation = 90,
 				Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, p.config.gradientColor),
-					ColorSequenceKeypoint.new(0.33, p.config.gradientColor),
+					colorSequenceKeypoint,
+					ColorSequenceKeypoint.new(0.33, v14),
 					ColorSequenceKeypoint.new(1, v.Color.Surface.Surface_0.Color3)
 				})
 			}),

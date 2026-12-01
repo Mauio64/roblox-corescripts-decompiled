@@ -1,1 +1,9 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Rodux/Rodux"))
+local getSearchViewportSize = require("@luauforge/bundled/dAK").getSearchViewportSize
+
+return function(p2, p3)
+	if p2 and (p3 or p2.viewportSize ~= nil) then
+		return p2.viewportSize
+	end
+
+	return getSearchViewportSize()
+end

@@ -1,1 +1,1 @@
-return game:DefineFastFlag("LuaAppBootcampIntroUABOOTCAMP-97", false)
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/LoggingProtocol/LoggingProtocol"))

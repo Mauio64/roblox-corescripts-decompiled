@@ -11,8 +11,11 @@ local VideoEndReason = Enums.VideoEndReason
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppOneByTwoHoverIdleAutoplay = SharedFlags.FFlagLuaAppOneByTwoHoverIdleAutoplay
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagLuaAppSduiSearchResultsVideoPreview = SharedFlags2.FFlagLuaAppSduiSearchResultsVideoPreview
 
-local defineFastInt = game:DefineFastInt("LuaAppVideoAutoplayWinnerLineOffsetFromTopBarPx", 240)
+local SharedFlags3 = require(parent.SharedFlags)
+local FIntLuaAppVideoAutoplayWinnerLineOffsetFromTopBarPx = SharedFlags3.FIntLuaAppVideoAutoplayWinnerLineOffsetFromTopBarPx
 
 local function ViewportVideoAutoplaySync(p): nil
 	local v = useViewportBounds(p.scrollingFrameRef)
@@ -24,7 +27,9 @@ local function ViewportVideoAutoplaySync(p): nil
 			return
 		end
 
-		viewportAutoplayController:setWinnerLineOffsetFromTopBarPx(defineFastInt)
+		if not FFlagLuaAppSduiSearchResultsVideoPreview then
+			viewportAutoplayController:setWinnerLineOffsetFromTopBarPx(FIntLuaAppVideoAutoplayWinnerLineOffsetFromTopBarPx)
+		end
 
 		viewportAutoplayController:setFeedScopeRef(p.scrollingFrameRef)
 		viewportAutoplayController:setViewPortBounds(v)

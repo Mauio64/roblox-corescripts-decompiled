@@ -12,6 +12,7 @@ local utilityActionIcon = UIBlox.App.Button.UtilityActionIcon
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AppHeaderBar/SharedFlags")
 
 local fFlagEnableConsoleRobloxLogo = SharedFlags.FFlagEnableConsoleRobloxLogo
+local fFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 local defineFastFlag = game:DefineFastFlag("AppHeaderBarUseSizeFull", false)
 local fFlagEnableClassicThemeHeaderBackground = SharedFlags.FFlagEnableClassicThemeHeaderBackground
 
@@ -53,8 +54,10 @@ local function BarTitle(props)
 		return UDim2.fromOffset(textSize.X + 2, textSize.Y + tokens.Size.Size_50 * 2)
 	end, { title, titleFont.FontSize, titleFont.Font, tokens })
 
-	return React.createElement("TextLabel", {
-		LayoutOrder = layoutOrder,
+	local createElement = React.createElement
+
+	local v12 = {
+		["LayoutOrder"] = layoutOrder,
 		Size = v10,
 		BackgroundTransparency = 1,
 		Text = title,
@@ -65,7 +68,12 @@ local function BarTitle(props)
 		TextTransparency = v9.Transparency,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextWrapped = true
-	}, Cryo.Dictionary.join(props.children or {}, {
+	}
+
+	local tag = React.Tag
+	local v13 = if fFlagLuaAppAddTestIdsForArrow and props.testId then `data-testid=--{props.testId}` else nil
+	v12[tag] = v13
+	return createElement("TextLabel", v12, Cryo.Dictionary.join(props.children or {}, {
 		Padding = React.createElement("UIPadding", {
 			PaddingTop = UDim.new(0, tokens.Size.Size_50),
 			PaddingBottom = UDim.new(0, tokens.Size.Size_50)
@@ -76,6 +84,7 @@ end
 local function useRenderLeft(joined)
 	local renderNavigation = joined.renderNavigation
 	local title = joined.title
+	local titleTestId = joined.titleTestId
 	local onMedia = joined.onMedia
 	local titleFontStyle = joined.titleFontStyle
 	local isTitleCentered = joined.isTitleCentered
@@ -112,16 +121,13 @@ local function useRenderLeft(joined)
 			local createElement2 = React.createElement
 
 			local v18 = if p2 then p2.children else nil
-			v15 = createElement2(
-				BarTitle,
-				{
-					layoutOrder = 2,
-					title = title,
-					titleFont = titleFontStyle,
-					onMedia = onMedia
-				},
-				v18
-			)
+			v15 = createElement2(BarTitle, {
+				layoutOrder = 2,
+				title = title,
+				titleFont = titleFontStyle,
+				onMedia = onMedia,
+				testId = titleTestId
+			}, v18)
 		end
 
 		v13.Title = v15
@@ -129,6 +135,7 @@ local function useRenderLeft(joined)
 	end, {
 		renderNavigation,
 		title,
+		titleTestId,
 		titleFontStyle,
 		groupTransparencyLeft,
 		onMedia,
@@ -139,6 +146,7 @@ end
 local function useRenderCenter(joined)
 	local renderCenter = joined.renderCenter
 	local title = joined.title
+	local titleTestId = joined.titleTestId
 	local onMedia = joined.onMedia
 	local titleFontStyle = joined.titleFontStyle
 	local isTitleCentered = joined.isTitleCentered
@@ -169,7 +177,8 @@ local function useRenderCenter(joined)
 			return React.createElement(BarTitle, {
 				title = title,
 				titleFont = titleFontStyle,
-				onMedia = onMedia
+				onMedia = onMedia,
+				testId = titleTestId
 			})
 		else
 			return nil
@@ -177,6 +186,7 @@ local function useRenderCenter(joined)
 	end, {
 		renderCenter,
 		title,
+		titleTestId,
 		titleFontStyle,
 		isTitleCentered,
 		onMedia,

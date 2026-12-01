@@ -39,9 +39,6 @@ local FFlagMomentsFixFeedForDeviceSafeInsets = require(Moments.Flags.FFlagMoment
 local Display = require(parent.Display)
 local shouldUseDeviceSafeInsets = Display.shouldUseDeviceSafeInsets
 
-local SharedFlags2 = require(parent.SharedFlags)
-local FFlagMomentsCreationFeatureGate = SharedFlags2.FFlagMomentsCreationFeatureGate
-
 local function renderFeedTypeChips(feedTypeChips)
 	local children = {}
 
@@ -201,7 +198,7 @@ local function MomentsHeaderView(props)
 		if props.showInteractiveButtons then
 			local createMomentButton
 
-			if props.showCreateButton or not FFlagMomentsCreationFeatureGate then
+			if props.showCreateButton then
 				local action
 
 				if FFlagMomentsCreateAvatarPosts then

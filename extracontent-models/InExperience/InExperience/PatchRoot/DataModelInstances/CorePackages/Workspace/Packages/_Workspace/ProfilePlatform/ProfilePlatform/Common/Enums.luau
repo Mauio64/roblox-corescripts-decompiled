@@ -81,7 +81,8 @@ return {
 		Friends = "Friends",
 		Moments = FFlagProfilePlatformEnableMoments and "UserMoments" or "",
 		Announcements = "Announcements",
-		GroupForumsDiscovery = "ForumsDiscovery"
+		GroupForumsDiscovery = "ForumsDiscovery",
+		SeededPymk = "DynamicPymk"
 	},
 	ProfileActions = not FFlagUseUserCtaCommonEnums and {
 		AcceptFriendRequest = "AcceptFriendRequest",

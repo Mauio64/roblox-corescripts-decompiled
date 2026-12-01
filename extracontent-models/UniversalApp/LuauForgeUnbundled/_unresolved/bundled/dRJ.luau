@@ -1,1 +1,1 @@
-return require("@luauforge/bundled/dRs")() and game:DefineFastFlag("AXTweakSlotsCameraPositioning", false)
+return (require("@game/CorePackages/Workspace/Packages/_Index/GameDetailTelemetry/GameDetailTelemetry"))

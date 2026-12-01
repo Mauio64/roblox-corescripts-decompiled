@@ -1,6 +1,7 @@
 local dependencies = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/dependencies")
 
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/React")
+local AppCommonLib = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/AppCommonLib")
 local Roact = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/Roact")
 local uiBlox = dependencies.UIBlox
 local useNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/Navigation").useNavigation
@@ -43,8 +44,9 @@ local useFocusOnMount = require("@game/CorePackages/Workspace/Packages/_Workspac
 local FilterByButton = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Components/FilterByButton")
 local FriendTile = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Components/FriendTile")
 local EmptyResultsView = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Components/EmptyResultsView")
-local module17 = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Components/NoFriendsView")
+local module18 = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Components/NoFriendsView")
 local isFromConnectionsHub = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Navigator/isFromConnectionsHub")
+local TrustedFriendCandidatesHost = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Components/TrustedFriendCandidatesHost")
 
 local ampApiProvider = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/AmpUpsell").AmpApiProvider
 local accessResponseEnum = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/AmpUpsell").AmpEnums.AccessResponseEnum
@@ -66,6 +68,7 @@ local FFlagFriendsPageUserListCtaEnabled = require("@game/CorePackages/Workspace
 local v5 = if FFlagFriendsPageUserListCtaEnabled then require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Common/FriendsLandingCtaConfig") else nil
 
 local fFlagConnectionManagementChips = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/SharedFlags").FFlagConnectionManagementChips
+local FFlagLogFriendsFilterPillType = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Flags/FFlagLogFriendsFilterPillType")
 local fFlagCreateConnectionsHub = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/SharedFlags").FFlagCreateConnectionsHub
 
 local fFlagAppThemeHalloween2026FriendsBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/SharedFlags").FFlagAppThemeHalloween2026FriendsBackground
@@ -76,7 +79,10 @@ local fFlagFriendsPageUserListEnabled = require("@game/CorePackages/Workspace/Pa
 local fFlagExtendScrollingFramesBySafeInsets = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/SharedFlags").FFlagExtendScrollingFramesBySafeInsets
 local fStringIsUserInTcEligibleCountryAmpFeature = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/SharedFlags").FStringIsUserInTcEligibleCountryAmpFeature
 local fStringCanAccessTrustedContactsAmpNameSpace = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/SharedFlags").FStringCanAccessTrustedContactsAmpNameSpace
-local defineFastFlag = game:DefineFastFlag("FixFriendsLandingRightMargin", false)
+local fFlagTrustedFriendCandidatesSection = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/SharedFlags").FFlagTrustedFriendCandidatesSection
+
+local FFlagTrustedFriendCandidatesSectionIxpEnabled = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Flags/FFlagTrustedFriendCandidatesSectionIxpEnabled")
+local fFlagFriendsLandingRefreshKeepsFilter = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/SharedFlags").FFlagFriendsLandingRefreshKeepsFilter
 
 local function FriendsLandingPage(props)
 	local v6 = useLocalization({
@@ -116,6 +122,7 @@ local function FriendsLandingPage(props)
 		state, setState = React.useState(false)
 	else
 		setState = nil
+		state = nil
 	end
 
 	React.useEffect(function()
@@ -213,14 +220,48 @@ local function FriendsLandingPage(props)
 
 	if fFlagConnectionManagementChips then
 		v26 = React.useCallback(function(p2)
-			v8:buttonClick(ButtonClickEvents.FriendFilterPill)
+			if FFlagLogFriendsFilterPillType then
+				v8:buttonClick(ButtonClickEvents.FriendFilterPill, { filter = p2 })
+			else
+				v8:buttonClick(ButtonClickEvents.FriendFilterPill)
+			end
+
 			v7.setFilterKeys(p2)
 		end, dependencyArray(v8, v7.setFilterKeys))
 	end
 
-	local v27 = React.useCallback(function()
+	local v27
+
+	if fFlagTrustedFriendCandidatesSection or FFlagTrustedFriendCandidatesSectionIxpEnabled then
+		v27 = React.useMemo(function(): boolean
+			return v7.filter == filterStates.Trusted and (props.totalFriendCount or 0) > 0 and state == true
+		end, { v7.filter, props.totalFriendCount, state })
+	end
+
+	if FFlagTrustedFriendCandidatesSectionIxpEnabled then
+		TrustedFriendCandidatesHost.useTrustedFriendCandidatesExposureLogging(v27)
+	end
+
+	local v28
+
+	if fFlagFriendsLandingRefreshKeepsFilter and fFlagTrustedFriendCandidatesSection then
+		v28 = React.useMemo(function()
+			return AppCommonLib.Signal.new()
+		end, {})
+	else
+		v28 = nil
+	end
+
+	local v29 = React.useCallback(function()
 		v8:pageLoaded()
-		v7.setFilterKeys(filterStates.All)
+
+		if fFlagFriendsLandingRefreshKeepsFilter then
+			if v28 then
+				v28:fire()
+			end
+		else
+			v7.setFilterKeys(filterStates.All)
+		end
 
 		return v7.refreshPage({
 			errorMessage = v6.pageError,
@@ -228,9 +269,9 @@ local function FriendsLandingPage(props)
 				v8:pageLoadedWithArgs()
 			end
 		})
-	end, dependencyArray(v7.refreshPage, v6, v8, v7.setFilterKeys))
+	end, dependencyArray(v7.refreshPage, v6, v8, v7.setFilterKeys, v28))
 
-	local v28 = React.useCallback(function()
+	local v30 = React.useCallback(function()
 		v8:buttonClick(ButtonClickEvents.AddFriendsNoFriendsEmptyView)
 		v8:navigate(EnumScreens.AddFriends)
 
@@ -241,72 +282,72 @@ local function FriendsLandingPage(props)
 		end
 	end, dependencyArray(v8, v9))
 
-	local v29 = props.friends and #props.friends or 0
+	local v31 = props.friends and #props.friends or 0
 	local totalFriendCount = props.totalFriendCount or 0
-	local v30 = totalFriendCount == 0
-	local v31 = v29 == 0 and totalFriendCount > 0
-	local v32 = props.fetchMoreFriends and not (v30 or v31) and (not v7.filter or v7.filter == filterStates.All)
+	local v32 = totalFriendCount == 0
+	local v33 = v31 == 0 and totalFriendCount > 0
+	local v34 = props.fetchMoreFriends and not (v32 or v33) and (not v7.filter or v7.filter == filterStates.All)
 
-	local v33 = React.useCallback(function()
+	local v35 = React.useCallback(function()
 		if props.fetchMoreFriends then
 			props.fetchMoreFriends()
 		end
 	end, { props.fetchMoreFriends })
 
 	local state2, setState2 = React.useState(100)
-	local v35, v36
+	local v37, v38
 
 	if v14 then
-		v35 = v10.LuaApps.FriendsLanding.FriendsLandingPage.GridViewItemMetrics
-		v36 = v10.LuaApps.FriendsLanding.FriendsLandingPage.GridHorizontalSpacing
+		v37 = v10.LuaApps.FriendsLanding.FriendsLandingPage.GridViewItemMetrics
+		v38 = v10.LuaApps.FriendsLanding.FriendsLandingPage.GridHorizontalSpacing
 	else
-		v35 = {
+		v37 = {
 			minimumItemsPerRow = 2,
 			minimumItemWidth = not FFlagFixScalingOnFriendsLanding and 176 or 176 * v12.Config.UI.Scale
 		}
-		v36 = 12
+		v38 = 12
 	end
 
-	local v37 = React.useMemo(function()
-		return gridMetrics.makeCustomMetricsGetter(v35)
-	end, { v35 })
-
-	local v38 = React.useMemo(function()
-		return v37(state2, v36)
+	local v39 = React.useMemo(function()
+		return gridMetrics.makeCustomMetricsGetter(v37)
 	end, { v37 })
 
-	local v39 = React.useCallback(function(p2)
+	local v40 = React.useMemo(function()
+		return v39(state2, v38)
+	end, { v39 })
+
+	local v41 = React.useCallback(function(p2)
 		setState2(p2.X)
 	end, {})
 
 	local ref = React.useRef({})
 	local scrollAnimationConfig = v10.LuaApps.App.Page.ScrollAnimationConfig
 
-	local v40, v41 = useAnimatedScrollToSelection(
+	local v42, v43 = useAnimatedScrollToSelection(
 		Enum.ScrollingDirection.Y,
 		0,
 		v10.Size.Size_2000,
 		scrollAnimationConfig
 	)
-	local v43
+	local v45
 
 	if fFlagExtendScrollingFramesBySafeInsets then
-		v43 = useSignalState(Display.GetDisplayStore().getDeviceSafePadding)
+		v45 = useSignalState(Display.GetDisplayStore().getDeviceSafePadding)
 	end
 
-	local v44 = (v14 and ((v30 or v31 or v15) and 8 or 1000) or 8) + (not fFlagExtendScrollingFramesBySafeInsets and 0 or v43.bottom)
+	local v46 = (v14 and ((v32 or v33 or v15) and 8 or 1000) or 8) + (not fFlagExtendScrollingFramesBySafeInsets and 0 or v45.bottom)
 
-	local v45 = fFlagCreateConnectionsHub and isFromConnectionsHub(v9)
+	local v47 = fFlagCreateConnectionsHub and isFromConnectionsHub(v9)
 
-	local v46 = if fFlagAppThemeHalloween2026FriendsBackground then useThemeBackground() ~= nil else false
+	local v48 = if fFlagAppThemeHalloween2026FriendsBackground then useThemeBackground() ~= nil else false
 
-	local v47 = -(FFlagFixFriendsListGapInConnectionsHub and 0 or Constants.TOP_BAR_HEIGHT) + (not fFlagExtendScrollingFramesBySafeInsets and 0 or v43.bottom)
+	local v49 = -(FFlagFixFriendsListGapInConnectionsHub and 0 or Constants.TOP_BAR_HEIGHT) + (not fFlagExtendScrollingFramesBySafeInsets and 0 or v45.bottom)
 
-	local v48 = useFocusOnMount()
-	local v49
+	local v50 = useFocusOnMount()
+	local v51
 
 	if fFlagFriendsPageUserListEnabled then
-		v49 = React.useCallback(function(p2, p3, p4)
+		v51 = React.useCallback(function(p2, p3, p4)
 			return React.createElement(FriendTile, {
 				user = p3,
 				createRow = p2,
@@ -318,45 +359,44 @@ local function FriendsLandingPage(props)
 	end
 
 	local createElement = React.createElement
-	local v51 = { [Roact.Ref] = v17, Size = UDim2.new(1, 0, 1, 0) }
-	local v52 = if not v45 then v10.LuaApps.App.Page.BackgroundColor else nil
-	v51.BackgroundColor3 = v52
-	v51.BackgroundTransparency = (v45 or v46) and 1 or v10.LuaApps.App.Page.BackgroundTransparency
+	local v53 = { [Roact.Ref] = v17, Size = UDim2.new(1, 0, 1, 0) }
+	local v54 = if not v47 then v10.LuaApps.App.Page.BackgroundColor else nil
+	v53.BackgroundColor3 = v54
+	v53.BackgroundTransparency = (v47 or v48) and 1 or v10.LuaApps.App.Page.BackgroundTransparency
 
 	local createElement2 = React.createElement
-	local v55 = { Size = UDim2.fromScale(1, 1), backgroundTransparency = 1 }
+	local v57 = { Size = UDim2.fromScale(1, 1), backgroundTransparency = 1 }
 
-	local createElement3 = React.createElement
-	local v57 = { PaddingLeft = UDim.new(0, pageMargin), PaddingRight = 0 }
-	local v58 = if defineFastFlag then UDim.new(0, pageMargin) else nil
-	v57.PaddingRight = v58
-	local children = {
-		Padding = createElement3("UIPadding", v57),
+	local v58 = {
+		Padding = React.createElement("UIPadding", {
+			PaddingLeft = UDim.new(0, pageMargin),
+			PaddingRight = UDim.new(0, pageMargin)
+		}),
 		scrollView = 0
 	}
 
-	local createElement4 = React.createElement
+	local createElement3 = React.createElement
 	local refsByRef = {
 		scrollingElementProps = {
-			Size = UDim2.new(1, 0, 1, v47),
+			Size = UDim2.new(1, 0, 1, v49),
 			BackgroundTransparency = 1,
 			ScrollingDirection = Enum.ScrollingDirection.Y,
 			ScrollBarThickness = 0,
 			CanvasSize = UDim2.new(1, 0, 0, 0),
 			AutomaticCanvasSize = Enum.AutomaticSize.XY,
-			CanvasPosition = v40,
-			[Roact.Event.SelectionChanged] = v41,
+			CanvasPosition = v42,
+			[Roact.Event.SelectionChanged] = v43,
 			Selectable = false
 		},
 		[Roact.Ref] = ref,
-		refresh = v27,
+		refresh = v29,
 		usesBuilderIcon = true
 	}
 
 	local v61 = if fFlagFriendsPageUserListEnabled then React.createElement("UISizeConstraint", {
 		MaxSize = Vector2.new(640, 1e999)
 	}) else nil
-	local children2 = {
+	local children = {
 		UISizeConstraint = v61,
 		layout = React.createElement("UIListLayout", {
 			SortOrder = Enum.SortOrder.LayoutOrder,
@@ -372,11 +412,12 @@ local function FriendsLandingPage(props)
 		NoFriendsView = 0,
 		UserListLayoutAdaptor = 0,
 		FriendsGridView = 0,
+		TrustedFriendCandidatesSection = 0,
 		showMoreFrame = 0,
 		additionalPadding = 0
 	}
 
-	local createElement5 = React.createElement
+	local createElement4 = React.createElement
 	local v63 = {
 		analytics = v8,
 		filter = v7.filter,
@@ -389,10 +430,10 @@ local function FriendsLandingPage(props)
 	}
 
 	if v7.filter == filterStates.All then
-		v29 = totalFriendCount
+		v31 = totalFriendCount
 	end
 
-	v63.friendCount = v29
+	v63.friendCount = v31
 	v63.isDisabled = totalFriendCount == 0
 
 	if not fFlagConnectionManagementChips then
@@ -402,56 +443,57 @@ local function FriendsLandingPage(props)
 	v63.onActivated = v26
 
 	v63.maxWidth = fFlagConnectionManagementChips and 640 or nil
+	v63.canAccessTrustedContacts = if fFlagConnectionManagementChips then state else nil
+	children.filterByButton = createElement4(FilterByButton, v63)
 
-	if not fFlagConnectionManagementChips then
-		state = nil
-	end
+	local v65 = if v33 then React.createElement(EmptyResultsView, { layoutOrder = 6 }) else nil
+	children.NoResultsView = v65
 
-	v63.canAccessTrustedContacts = state
-	children2.filterByButton = createElement5(FilterByButton, v63)
-
-	local v64 = if v31 then React.createElement(EmptyResultsView, { layoutOrder = 6 }) else nil
-	children2.NoResultsView = v64
-
-	local v65 = if v30 then React.createElement(module17, {
+	local v66 = if v32 then React.createElement(module18, {
 		layoutOrder = 6,
 		pageLoadingTimeReport = fn,
-		openAddFriendsPage = v28
+		openAddFriendsPage = v30
 	}) else nil
-	children2.NoFriendsView = v65
-	local v66
+	children.NoFriendsView = v66
+	local v67
 
-	if fFlagFriendsPageUserListEnabled and not (v31 or v30) then
-		v66 = React.createElement(userListLayoutAdaptor, {
+	if fFlagFriendsPageUserListEnabled and not (v33 or v32) then
+		v67 = React.createElement(userListLayoutAdaptor, {
 			layoutOrder = 6,
 			layoutMode = layoutMode.Vertical,
 			header = { title = v6.peopleYouMayKnow },
 			entities = props.friends,
 			isScrollEnabled = false,
-			renderRow = v49,
+			renderRow = v51,
 			ctaConfig = if FFlagFriendsPageUserListCtaEnabled then v5 else nil,
-			hasMore = v32,
-			onLoadMore = v33
+			hasMore = v34,
+			onLoadMore = v35
 		})
 	end
 
-	children2.UserListLayoutAdaptor = v66
+	children.UserListLayoutAdaptor = v67
 
-	local v67 = if not (fFlagFriendsPageUserListEnabled or v31 or v30) then React.createElement(collectionGrid, {
-		containerRef = v48,
+	local v68 = if not (fFlagFriendsPageUserListEnabled or v33 or v32) then React.createElement(collectionGrid, {
+		containerRef = v50,
 		LayoutOrder = 6,
 		items = props.friends,
 		verticalScrollingFrameRef = ref,
 		renderItem = v23,
 		getItemHeight = v24,
-		numColumns = v38.itemsPerRow,
-		columnGap = v36,
+		numColumns = v40.itemsPerRow,
+		columnGap = v38,
 		verticalPadding = v14 and 24 or 12,
-		onContainerSizeChanged = v39
+		onContainerSizeChanged = v41
 	}) else nil
-	children2.FriendsGridView = v67
+	children.FriendsGridView = v68
 
-	local v68 = if not (fFlagFriendsPageUserListEnabled or not v32) then React.createElement(
+	local v69 = if fFlagTrustedFriendCandidatesSection and v27 then React.createElement(
+		TrustedFriendCandidatesHost.TrustedFriendCandidatesHost,
+		{ layoutOrder = 7, refreshSignal = v28 }
+	) else nil
+	children.TrustedFriendCandidatesSection = v69
+
+	local v70 = if not (fFlagFriendsPageUserListEnabled or not v34) then React.createElement(
 		"Frame",
 		{
 			Size = UDim2.new(1, 0, 0, Constants.CTA_BUTTON_HEIGHT),
@@ -467,21 +509,21 @@ local function FriendsLandingPage(props)
 			showMoreButton = React.createElement(button, {
 				buttonType = buttonType.Secondary,
 				size = UDim2.new(1, 0, 1, 0),
-				onActivated = v33,
+				onActivated = v35,
 				text = v6.showMore
 			})
 		}
 	) else nil
-	children2.showMoreFrame = v68
+	children.showMoreFrame = v70
 
-	children2.additionalPadding = React.createElement("Frame", {
-		Size = UDim2.new(1, 0, 0, v44),
+	children.additionalPadding = React.createElement("Frame", {
+		Size = UDim2.new(1, 0, 0, v46),
 		BackgroundTransparency = 1,
 		LayoutOrder = 8
 	})
-	children.scrollView = createElement4(refreshScrollingFrame, refsByRef, children2)
-	return createElement("Frame", v51, {
-		HorizontalPageMargin = createElement2(horizontalPageMargin, v55, children)
+	v58.scrollView = createElement3(refreshScrollingFrame, refsByRef, children)
+	return createElement("Frame", v53, {
+		HorizontalPageMargin = createElement2(horizontalPageMargin, v57, v58)
 	})
 end
 

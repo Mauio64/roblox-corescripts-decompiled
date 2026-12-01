@@ -10,9 +10,49 @@ local getHoursUntilReset = require("@game/CorePackages/Workspace/Packages/_Works
 local useOpenBuyRobuxWebView = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/CreatorCreditSheet/useOpenBuyRobuxWebView")
 local useRefreshCreatorCreditOnUnhide = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/CreatorCreditSheet/useRefreshCreatorCreditOnUnhide")
 local FFlagBuildExperienceModelPicker = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceModelPicker")
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceAdsAndRobuxTelemetry")
 local GetBuildCreatorCreditRefreshStore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetBuildCreatorCreditRefreshStore")
+local sendBuildExperienceEvent = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/sendBuildExperienceEvent")
 
 local dataStatus = DataHydration.DataStatus
+
+local function getIsInExperience(): string
+	if game.GameId == 0 then
+		return "false"
+	end
+
+	return "true"
+end
+
+local function getLimitParameters(value, p2)
+	local limitParameters = {
+		isInExperience = game.GameId == 0 and "false" or "true",
+		limitType = value == nil and "none" or "custom"
+	}
+
+	if value ~= nil then
+		limitParameters.dailyLimit = tostring(value)
+	end
+
+	if type(p2) ~= "table" then
+		p2 = nil
+	end
+
+	local responseCode = if p2 ~= nil then tonumber(p2.responseCode) else nil
+	local response = if not (p2 == nil or type(p2.response) ~= "table") then p2.response else nil
+
+	local statusCode = if response ~= nil then tonumber(response.statusCode) else nil
+
+	if responseCode ~= nil then
+		limitParameters.errorCode = tostring(responseCode)
+	end
+
+	if statusCode ~= nil then
+		limitParameters.httpStatus = tostring(statusCode)
+	end
+
+	return limitParameters
+end
 
 local function useCreatorCreditPageViewModel()
 	local creatorCreditStore = CreatorCredit.getCreatorCreditStore(false)
@@ -59,6 +99,13 @@ local function useCreatorCreditPageViewModel()
 			return
 		end
 
+		if FFlagBuildExperienceAdsAndRobuxTelemetry then
+			sendBuildExperienceEvent("CREATOR_CREDIT_ADDITIONAL_USAGE_TOGGLE", {}, {
+				isInExperience = game.GameId == 0 and "false" or "true",
+				enabled = p2 and "true" or "false"
+			})
+		end
+
 		local v19 = v16()
 
 		creatorCreditStore.setDailyLimit({
@@ -89,11 +136,29 @@ local function useCreatorCreditPageViewModel()
 			dailyLimitSet = value ~= nil,
 			dailyLimit = value or 0
 		}):andThen(function()
+			if FFlagBuildExperienceAdsAndRobuxTelemetry then
+				local v25 = value
+				local v26 = {
+					isInExperience = game.GameId == 0 and "false" or "true",
+					limitType = v25 == nil and "none" or "custom"
+				}
+
+				if v25 ~= nil then
+					v26.dailyLimit = tostring(v25)
+				end
+
+				sendBuildExperienceEvent("CREATOR_CREDIT_LIMIT_SAVE_SUCCESS", {}, v26)
+			end
+
 			if ref.current == v21 then
 				v17(v21, false)
 				setState(false)
 			end
-		end):catch(function()
+		end):catch(function(p2)
+			if FFlagBuildExperienceAdsAndRobuxTelemetry then
+				sendBuildExperienceEvent("CREATOR_CREDIT_LIMIT_SAVE_FAILURE", {}, getLimitParameters(value, p2))
+			end
+
 			v17(v21, true)
 		end)
 	end, { v16, creatorCreditStore, v17, state2, v10, v15 })
@@ -108,6 +173,18 @@ local function useCreatorCreditPageViewModel()
 		end
 	end, { creatorCreditStore })
 	local v23 = useOpenBuyRobuxWebView(v22)
+	local v24
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		v24 = React.useCallback(function()
+			sendBuildExperienceEvent("BUY_ROBUX_CLICK", {}, {
+				context = "creator_credit_page",
+				isInExperience = game.GameId == 0 and "false" or "true"
+			})
+
+			v23()
+		end, { v23 })
+	end
 
 	if FFlagBuildExperienceModelPicker then
 		React.useEffect(function()
@@ -117,7 +194,7 @@ local function useCreatorCreditPageViewModel()
 		useRefreshCreatorCreditOnUnhide(v22)
 	end
 
-	local v25 = {
+	local v26 = {
 		dailyPctUsed = not v7 and 0 or v7.freeTrialPctUsed,
 		resetHours = 0,
 		resetPeriod = 0,
@@ -133,25 +210,34 @@ local function useCreatorCreditPageViewModel()
 		onOpenLimitSheet = 0,
 		onOpenBuyRobux = 0
 	}
-	local v26 = if v7 then getHoursUntilReset(v7.nextResetEligibleTime) else nil
-	v25.resetHours = v26
-	local v27 = if v7 then v7.freeTrialResetPeriod else nil
-	v25.resetPeriod = v27
-	v25.additionalEnabled = v13
-	v25.dailyLimit = dailyLimit
-	v25.hasLimitConfigured = v14
-	v25.additionalUsed = v12
-	v25.robuxAvailable = v11
-	v25.settingsDisabled = not v15 or state2
-	v25.settingsError = state3 or v9 == dataStatus.Failed
-	v25.showBuyRobux = v7 ~= nil
+	local v27 = if v7 then getHoursUntilReset(v7.nextResetEligibleTime) else nil
+	v26.resetHours = v27
+	local v28 = if v7 then v7.freeTrialResetPeriod else nil
+	v26.resetPeriod = v28
+	v26.additionalEnabled = v13
+	v26.dailyLimit = dailyLimit
+	v26.hasLimitConfigured = v14
+	v26.additionalUsed = v12
+	v26.robuxAvailable = v11
+	v26.settingsDisabled = not v15 or state2
+	v26.settingsError = state3 or v9 == dataStatus.Failed
+	v26.showBuyRobux = v7 ~= nil
 		and v7.freeTrialRemaining <= 0
 		and v7.robuxBalance < CreatorCreditConfig.FIntMinimumUsableRobuxBalance
-	v25.onToggleAdditional = v18
-	v25.onOpenLimitSheet = v19
-	v25.onOpenBuyRobux = v23
+	v26.onToggleAdditional = v18
+	v26.onOpenLimitSheet = v19
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		if v24 == nil then
+			v24 = v23
+		end
+	else
+		v24 = v23
+	end
+
+	v26.onOpenBuyRobux = v24
 	return {
-		pageProps = v25,
+		pageProps = v26,
 		limitSheetProps = {
 			isOpen = state,
 			initialValue = dailyLimit,

@@ -75,7 +75,13 @@ local function useRenderEntity(data)
 					shouldShowNewIndicator = 0,
 					trailingContent = 0,
 					configs = 0,
-					layoutMode = 0
+					layoutMode = 0,
+					primaryCtaEnum = 0,
+					secondaryCtaEnum = 0,
+					onCtaSuccess = 0,
+					contextualInfoSource = 0,
+					onCtaToast = 0,
+					friendshipOriginSourceType = 0
 				}
 				local ctaLoading
 
@@ -92,6 +98,12 @@ local function useRenderEntity(data)
 				v2.trailingContent = props.trailingContent
 				v2.configs = configs
 				v2.layoutMode = layoutMode
+				v2.primaryCtaEnum = props.primaryCtaEnum
+				v2.secondaryCtaEnum = props.secondaryCtaEnum
+				v2.onCtaSuccess = props.onCtaSuccess
+				v2.contextualInfoSource = props.contextualInfoSource
+				v2.onCtaToast = props.onCtaToast
+				v2.friendshipOriginSourceType = props.friendshipOriginSourceType
 				return createElement(View, v, { createElement2(EntityRow, v2) })
 			end, entity, layoutOrder))
 		end

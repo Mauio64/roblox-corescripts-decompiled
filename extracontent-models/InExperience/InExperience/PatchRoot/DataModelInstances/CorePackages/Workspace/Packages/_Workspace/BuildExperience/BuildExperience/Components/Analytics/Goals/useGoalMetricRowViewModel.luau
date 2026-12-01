@@ -12,6 +12,8 @@ require(BuildExperience.Analytics.AnalyticsWindow)
 require(BuildExperience.Analytics.Goals.GoalTypes)
 local useGoalMetricSummary = require(BuildExperience.Analytics.Goals.useGoalMetricSummary)
 local AnalyticsUnit = require(BuildExperience.Analytics.AnalyticsUnit)
+local AnalyticsKeys = require(BuildExperience.Analytics.AnalyticsKeys)
+local FFlagBuildAnalyticsFunnelTrackingCTA = require(BuildExperience.Flags.FFlagBuildAnalyticsFunnelTrackingCTA)
 local formatStatNumber = require(BuildExperience.Analytics.formatStatNumber)
 local FFlagBuildAnalyticsTwoDecimalPlaces = require(BuildExperience.Flags.FFlagBuildAnalyticsTwoDecimalPlaces)
 local metricValueRoundsToZero = require(BuildExperience.Analytics.metricValueRoundsToZero)
@@ -160,10 +162,17 @@ local function useGoalMetricRowViewModel(data)
 
 	local deltaText = v3 == nil and { type = "empty" } or getDeltaValueText(v3)
 
-	local v4 = useLocalization(buildLocalizationRequest({
+	local localizationRequest = buildLocalizationRequest({
 		valueText = valueText,
 		deltaText = deltaText
-	}))
+	})
+
+	if FFlagBuildAnalyticsFunnelTrackingCTA then
+		localizationRequest.addFunnelTracking = AnalyticsKeys.ANALYTICS_ADD_FUNNEL_TRACKING
+		localizationRequest.funnelTrackingPrompt = AnalyticsKeys.ANALYTICS_FUNNEL_TRACKING_PROMPT
+	end
+
+	local v4 = useLocalization(localizationRequest)
 	local valueText2
 
 	if valueText.type == "empty" then
@@ -182,7 +191,31 @@ local function useGoalMetricRowViewModel(data)
 		deltaText2 = v4.deltaText
 	end
 
+	local emptyStateAction = nil
+
+	if FFlagBuildAnalyticsFunnelTrackingCTA and summary.id == "TopDropOffStep" then
+		local onOpenChat = data.onOpenChat
+		local v5
+
+		if data.metadataStatus == DataStatus.Ready and (not v2 or v.status == DataStatus.Ready) then
+			v5 = value == nil
+		else
+			v5 = false
+		end
+
+		if v5 and onOpenChat ~= nil then
+			local funnelTrackingPrompt = v4.funnelTrackingPrompt
+			emptyStateAction = {
+				text = v4.addFunnelTracking,
+				onActivated = function()
+					onOpenChat(funnelTrackingPrompt)
+				end
+			}
+		end
+	end
+
 	local v5 = {
+		emptyStateAction = emptyStateAction,
 		title = data.title,
 		valueText = valueText2,
 		icon = 0,

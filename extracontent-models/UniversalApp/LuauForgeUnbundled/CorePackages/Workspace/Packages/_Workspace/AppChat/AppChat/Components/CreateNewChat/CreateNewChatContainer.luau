@@ -43,7 +43,7 @@ local v5 = {
 	setSystemButtonEnabled = function(p2) end
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hEe_CreateNewChatContainer(p2)
+function LUAUFORGE_MODULE_GLOBALS_hOB_CreateNewChatContainer(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 	local v6 = useRef({})
 	local v7 = useRef(false)
@@ -150,4 +150,4 @@ function LUAUFORGE_MODULE_GLOBALS_hEe_CreateNewChatContainer(p2)
 	})
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hEe_CreateNewChatContainer)
+return memo(LUAUFORGE_MODULE_GLOBALS_hOB_CreateNewChatContainer)

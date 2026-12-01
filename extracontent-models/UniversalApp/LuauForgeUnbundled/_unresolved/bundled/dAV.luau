@@ -1,19 +1,3 @@
-local module = require("@luauforge/bundled/dzP")
-return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("SetHumanoidDescriptionProperties", function(items)
-	module.isType(
-		items,
-		"table",
-		"tableOfHumanoidDescriptionProperties passed into SetHumanoidDescriptionProperties"
-	)
-
-	for k, item in pairs(items) do
-		module.isNonEmptyString(k, "tableOfHumanoidDescriptionProperties's key (outfitId)")
-		module.isType(
-			item,
-			"table",
-			"tableOfHumanoidDescriptionProperties's value (table of HumanoidDescription properties)"
-		)
-	end
-
-	return { tableOfHumanoidDescriptionProperties = items }
+return require("@luauforge/bundled/dAv").makeActionCreator("UpdateGameMedia", function(p2, p3)
+	return { universeId = p2, entries = p3 }
 end)

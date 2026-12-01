@@ -1,4 +1,4 @@
-local llama = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/dependencies").llama
+local llama = require("@game/CorePackages/Workspace/Packages/_Index/SocialReducerAdaptors/SocialReducerAdaptors/dependencies").llama
 
 return function(p2, p3, p4)
 	return function(p5, p6)

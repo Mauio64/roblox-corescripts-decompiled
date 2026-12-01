@@ -17,8 +17,6 @@ local GameTileViewConfig = require("@game/CorePackages/Workspace/Packages/_Index
 local fFlagLuaAppContinueSortInstantPlay = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppContinueSortInstantPlay
 local fFlagLuaAppMigrateGameTileHoverFixes = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppMigrateGameTileHoverFixes
 
-local fFlagLuaAppGameViewTileBackgroundColorOverride = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppGameViewTileBackgroundColorOverride
-
 local fFlagLuaAppHomePageFirstImageLoadObserver = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppHomePageFirstImageLoadObserver
 
 local function GameTileView(props)
@@ -129,7 +127,7 @@ local function GameTileView(props)
 		color3 = v5.Color.Surface.Surface_300.Color3
 	end
 
-	if fFlagLuaAppGameViewTileBackgroundColorOverride and props.backgroundStyle then
+	if props.backgroundStyle then
 		transparency = isHovered and props.backgroundStyle.Transparency or 1
 		color3 = props.backgroundStyle.Color3
 	end

@@ -1,13 +1,19 @@
-local parent = script:FindFirstAncestor("AppChat").Parent
+local AppChat = script:FindFirstAncestor("AppChat")
+local parent = AppChat.Parent
 
 local Foundation = require(parent.Foundation)
 local React = require(parent.React)
 local Reactions = require(parent.Reactions)
 
+local GetMessageReactionsSheetStore = require(AppChat.Stores.GetMessageReactionsSheetStore)
 local useMessageReactionCounts = require(script.Parent.useMessageReactionCounts)
 
 local function MessageReactionChip(props)
 	local reactionCounts = useMessageReactionCounts(props.messageId)
+
+	local onActivated = React.useCallback(function()
+		GetMessageReactionsSheetStore(false).openSheet(props.conversationId, props.messageId)
+	end, { props.conversationId, props.messageId })
 
 	if reactionCounts == nil then
 		return nil
@@ -24,7 +30,8 @@ local function MessageReactionChip(props)
 		testId = "MessageReactionChip"
 	}, {
 		ReactionChip = React.createElement(Reactions.ReactionChip, {
-			reactionCounts = reactionCounts
+			reactionCounts = reactionCounts,
+			onActivated = onActivated
 		})
 	})
 end

@@ -24,6 +24,8 @@ local ContextualPresence = require(script.Parent.ContextualPresence)
 local ContextualMutualFriends = require(script.Parent.ContextualMutualFriends)
 local ContextualPlayedTogether = require(script.Parent.ContextualPlayedTogether)
 
+local FFlagRemoveMutualFriendsContextualInfo = require(ProfilePlatform.Flags.FFlagRemoveMutualFriendsContextualInfo)
+
 local function ContextualInformationContainer(p)
 	local sourceInfo = useProfileWrapperContext().sourceInfo
 
@@ -57,23 +59,25 @@ local function ContextualInformationContainer(p)
 
 	if context == Enums.ContextualTypes.Presence then
 		contextualInformation2 = React.createElement(ContextualPresence)
-	elseif context == Enums.ContextualTypes.MutualFriends then
+	elseif FFlagRemoveMutualFriendsContextualInfo or context ~= Enums.ContextualTypes.MutualFriends then
+		if context == Enums.ContextualTypes.PlayedTogether then
+			contextualInformation2 = React.createElement(ContextualPlayedTogether, {
+				experienceName = experienceName
+			})
+		else
+			contextualInformation2 = React.createElement(ContextualGeneric, {
+				contextualType = context,
+				experienceName = experienceName,
+				iconOverride = deepValue,
+				textOverride = deepValue2
+			})
+		end
+	else
 		local contextDetail = contextDetails[context]
 
 		contextualInformation2 = React.createElement(ContextualMutualFriends, {
 			mutualFriends = contextDetail.mutualFriends,
 			mutualFriendsCount = contextDetail.mutualFriendsCount
-		})
-	elseif context == Enums.ContextualTypes.PlayedTogether then
-		contextualInformation2 = React.createElement(ContextualPlayedTogether, {
-			experienceName = experienceName
-		})
-	else
-		contextualInformation2 = React.createElement(ContextualGeneric, {
-			contextualType = context,
-			experienceName = experienceName,
-			iconOverride = deepValue,
-			textOverride = deepValue2
 		})
 	end
 

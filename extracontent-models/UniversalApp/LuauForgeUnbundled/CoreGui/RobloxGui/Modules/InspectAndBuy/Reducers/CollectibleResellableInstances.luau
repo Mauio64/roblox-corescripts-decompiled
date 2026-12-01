@@ -3,9 +3,9 @@ local CorePackages = game:GetService("CorePackages")
 local Rodux = require(CorePackages.Packages.Rodux)
 local Cryo = require(CorePackages.Packages.Cryo)
 
-local module = require("@luauforge/bundled/dQH")
+local module = require("@luauforge/bundled/dXX")
 
-local module2 = require("@luauforge/bundled/dQI")
+local module2 = require("@luauforge/bundled/dXY")
 local CollectibleInstance = require("@game/CoreGui/RobloxGui/Modules/InspectAndBuy/Models/CollectibleInstance")
 
 return Rodux.createReducer({}, {

@@ -1,5 +1,1 @@
-return {
-	SduiAdsRegister = require("@luauforge/bundled/idT"),
-	registerAdsActions = require("@luauforge/bundled/idV"),
-	registerAdsComponents = require("@luauforge/bundled/ieg")
-}
+return (require("@game/CorePackages/Workspace/Packages/_Index/StartupStore/StartupStore"))

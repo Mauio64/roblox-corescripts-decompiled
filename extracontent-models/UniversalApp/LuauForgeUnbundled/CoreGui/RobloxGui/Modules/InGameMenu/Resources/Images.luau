@@ -1,4 +1,4 @@
-local module = require("@luauforge/bundled/dzP")
+local module = require("@luauforge/bundled/dGO")
 
 local getImageSetData = require("@game/CorePackages/Workspace/Packages/RobloxAppAssets").GetImageSetData
 

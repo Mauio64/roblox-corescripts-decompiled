@@ -7,6 +7,10 @@ local focusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableS
 local focusNavigationEventNameEnum = FocusNavigationUtils.FocusNavigationEventNameEnum
 local useDefaultFocusBehavior = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/ReactFocusNavigation").useDefaultFocusBehavior
 
+local FFlagPurchasePromptVLOPUpsellSettingsEntryPoint = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Flags/FFlagPurchasePromptVLOPUpsellSettingsEntryPoint")
+
+local FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Flags/FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint")
+
 local function mergeRefs(callback, callback2)
 	return function(current)
 		if type(callback) == "function" then
@@ -23,17 +27,25 @@ local function mergeRefs(callback, callback2)
 	end
 end
 
-local function useFocusNavigationRefs(p2, callback)
+local function useFocusNavigationRefs(p2, callback, isFocusable)
 	local v5, v6 = useDefaultFocusBehavior()
-	local v10 = useFocusRoot({
+	local v8 = {
 		surfaceIdentifier = focusNavigableSurfaceIdentifierEnum.CentralOverlay,
 		customEventHandlers = {
 			[focusNavigationEventNameEnum.NavigateBack] = {
 				handler = InputHandlers.onRelease(p2)
 			}
 		},
-		isAutoFocusRoot = true
-	})
+		isAutoFocusRoot = true,
+		isFocusable = 0
+	}
+
+	if not (FFlagPurchasePromptVLOPUpsellSettingsEntryPoint or FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint) then
+		isFocusable = nil
+	end
+
+	v8.isFocusable = isFocusable
+	local v10 = useFocusRoot(v8)
 
 	local v11 = React.useMemo(function()
 		local v12 = v10

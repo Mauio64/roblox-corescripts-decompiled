@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/_Index/EditProfile/EditProfile/installReducer")
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/React/React"))

@@ -21,6 +21,7 @@ local useScaledValue = Foundation.Hooks.useScaledValue
 local useTextSizeOffset = Foundation.Hooks.useTextSizeOffset
 
 local Constants = require(AppChat.Constants)
+local FFlagAppChatGenericShareLinkPreview = require(AppChat.Flags.FFlagAppChatGenericShareLinkPreview)
 local getGroupCornerRadii = require(AppChat.Components.ChatConversation.Grouping.getGroupCornerRadii)
 local loadFoundationCloudAsset = require(AppChat.Utils.loadFoundationCloudAsset)
 local AssetCardTypes = require(script.Parent.AssetCardTypes)
@@ -68,10 +69,16 @@ end
 
 local function Media(props)
 	local v = useTokens()
-	local pictogramScale = props.isPictogram and (props.pictogramScale or 0.66) or 1
+	local v2
+
+	if props.isPictogram then
+		v2 = props.pictogramScale or 0.66
+	else
+		v2 = FFlagAppChatGenericShareLinkPreview and props.imageScale or 1
+	end
 
 	local createElement = React.createElement
-	local v2 = {
+	local v3 = {
 		tag = "bg-shift-200",
 		testId = "AssetCardMedia",
 		Size = UDim2.fromOffset(props.width, (math.round(props.width / props.aspectRatio))),
@@ -87,10 +94,10 @@ local function Media(props)
 
 	if props.image then
 		local createElement2 = React.createElement
-		local v3 = {
+		local v4 = {
 			tag = "position-center-center anchor-center-center",
 			testId = "AssetCardMediaImage",
-			Size = UDim2.fromScale(pictogramScale, pictogramScale),
+			Size = UDim2.fromScale(v2, v2),
 			ImageContent = props.image,
 			ScaleType = 0,
 			imageStyle = 0,
@@ -105,7 +112,7 @@ local function Media(props)
 			scaleType = Enum.ScaleType.Crop
 		end
 
-		v3.ScaleType = scaleType
+		v4.ScaleType = scaleType
 		local imageStyle
 
 		if props.isImageLoading then
@@ -114,10 +121,10 @@ local function Media(props)
 			imageStyle = v.Color.Content.Emphasis
 		end
 
-		v3.imageStyle = imageStyle
+		v4.imageStyle = imageStyle
 
-		v3.cornerRadius = props.cornerRadii
-		image = createElement2(Image, v3)
+		v4.cornerRadius = props.cornerRadii
+		image = createElement2(Image, v4)
 	end
 
 	local overlay
@@ -140,7 +147,7 @@ local function Media(props)
 		)
 	end
 
-	return createElement(View, v2, { Image = image, Overlay = overlay })
+	return createElement(View, v3, { Image = image, Overlay = overlay })
 end
 
 local function SkeletonRow(props)
@@ -381,16 +388,31 @@ local function AssetCardView(props)
 			aspectRatio = media.aspectRatio,
 			isPictogram = media.isPictogram == true,
 			pictogramScale = media.pictogramScale,
-			overlayIcon = media.overlayIcon,
-			onActivated = media.onActivated,
-			isDisabled = not v2,
-			isSelectable = isSelectable,
-			width = width,
-			cornerRadii = cornerRadii,
-			cursorRadius = udim,
+			imageScale = 0,
+			overlayIcon = 0,
+			onActivated = 0,
+			isDisabled = 0,
+			isSelectable = 0,
+			width = 0,
+			cornerRadii = 0,
+			cursorRadius = 0,
 			mediaRef = 0,
 			LayoutOrder = 1
 		}
+		local imageScale
+
+		if FFlagAppChatGenericShareLinkPreview then
+			imageScale = media.imageScale
+		end
+
+		v5.imageScale = imageScale
+		v5.overlayIcon = media.overlayIcon
+		v5.onActivated = media.onActivated
+		v5.isDisabled = not v2
+		v5.isSelectable = isSelectable
+		v5.width = width
+		v5.cornerRadii = cornerRadii
+		v5.cursorRadius = udim
 		local mediaRef
 
 		if isSelectable then

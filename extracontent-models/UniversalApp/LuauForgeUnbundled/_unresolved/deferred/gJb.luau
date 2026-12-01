@@ -1,97 +1,108 @@
-local CorePackages = game:GetService("CorePackages")
+require("@luauforge/deferred/gIC")
 
-local HttpService = game:GetService("HttpService")
+local module = require("@luauforge/deferred/gII")
 
-local module = require("@luauforge/bundled/dVn")
+local module2 = require("@luauforge/deferred/gIF")
+local useMemo = module2.useMemo
+local useContext = module2.useContext
 
-local Roact = require(CorePackages.Packages.Roact)
-local RoactNavigation = require(CorePackages.Packages.RoactNavigation)
-local module2 = require("@luauforge/deferred/gzG")
+local fFlagNAPUseRootLabelTranslationKey = require("@luauforge/deferred/gIQ").FFlagNAPUseRootLabelTranslationKey
 
-local module3 = require("@luauforge/deferred/fvP")
+local module3 = require("@luauforge/deferred/gJc")
+local initializeEmojis = require("@game/CorePackages/Workspace/Packages/_Workspace/ExpChat/ExpChat/Autocomplete/Initializations/initializeEmojis")
+local module5 = require("@luauforge/deferred/gIS")
+local module6 = require("@luauforge/deferred/gIW")
 
-local getFFlagPhoneVerificationWebviewShouldBeFullscreen = require("@game/CorePackages/Workspace/Packages/SharedFlags").GetFFlagPhoneVerificationWebviewShouldBeFullscreen
+local context = module2.createContext({})
 
-local extended = Roact.PureComponent:extend("PhoneVerificationNativeWrapper")
+return {
+	NotApprovedPageProvider = function(props)
+		local translations = props.translations
+		local badUtterances = props.moderationDetail.badUtterances
+		local violation = props.moderationDetail.violation
+		local commutationEligibility = props.commutationEligibility
+		local isKidsTreatment = props.isKidsTreatment or false
+		local labelTranslationKey = props.moderationDetail.labelTranslationKey
+		local messageToUser = props.moderationDetail.messageToUser
 
-extended.defaultProps = { BrowserWrapperComponent = module3, closeCallback = nil }
+		local v5 = useMemo(function()
+			local labelTranslationKeys = {}
 
-local function getFeatureStringFromHybridEvent(data)
-	if
-		data.moduleID == module2.Module.Navigation
-		and data.functionName == module2.Function.navigateToFeature
-		and data.params
-		and data.params.params
-	then
-		return data.params.params.feature
-	end
-
-	return nil
-end
-
-local function isCloseContactMethodUpsellWebviewEvent(data): boolean
-	return (if data.moduleID == module2.Module.Navigation and data.functionName == module2.Function.navigateToFeature and data.params and data.params.params then data.params.params.feature else nil) == module2.Feature.CloseContactMethodUpsellWebview
-end
-
-local function isCompletedContactMethodUpsellWebviewEvent(data): boolean
-	return (if data.moduleID == module2.Module.Navigation and data.functionName == module2.Function.navigateToFeature and data.params and data.params.params then data.params.params.feature else nil) == module2.Feature.CompletedContactMethodUpsellWebview
-end
-
-function extended:init()
-	self.isPhoneVerificationSuccessful = false
-end
-
-function extended:render()
-	return Roact.createElement(self.props.BrowserWrapperComponent, {
-		isVisible = true,
-		modal = not getFFlagPhoneVerificationWebviewShouldBeFullscreen(),
-		webViewVisible = true,
-		displayOrder = self.props.displayOrder,
-		url = module.BASE_URL .. "phone-verification",
-		isGenericWebview = true,
-		javaScriptCallback = function(json)
-			local jsonDecode = HttpService:JSONDecode(json)
-			local v5
-
-			if
-				jsonDecode.moduleID == module2.Module.Navigation
-				and jsonDecode.functionName == module2.Function.navigateToFeature
-				and jsonDecode.params
-				and jsonDecode.params.params
-			then
-				v5 = jsonDecode.params.params.feature
-			end
-
-			if v5 == module2.Feature.CompletedContactMethodUpsellWebview then
-				self.isPhoneVerificationSuccessful = true
-
-				if self.props.onSuccessCallback then
-					self.props.onSuccessCallback()
-				end
-			else
-				local v6
-
+			if violation and module6.isVisibleInView(violation) then
+				labelTranslationKeys = violation.abuseTypeTranslationKeys
+			elseif badUtterances then
 				if
-					jsonDecode.moduleID == module2.Module.Navigation
-					and jsonDecode.functionName == module2.Function.navigateToFeature
-					and jsonDecode.params
-					and jsonDecode.params.params
+					fFlagNAPUseRootLabelTranslationKey
+					and labelTranslationKey
+					and labelTranslationKey ~= ""
 				then
-					v6 = jsonDecode.params.params.feature
+					table.insert(labelTranslationKeys, labelTranslationKey)
 				end
 
-				if v6 == module2.Feature.CloseContactMethodUpsellWebview then
-					self.props.navigation.goBack()
+				for k, badUtterance in badUtterances do
+					table.insert(labelTranslationKeys, badUtterance.labelTranslationKey)
 				end
 			end
-		end
-	})
-end
 
-function extended.willUnmount(p2)
-	if p2.props.closeCallback then
-		p2.props.closeCallback(p2.isPhoneVerificationSuccessful)
+			local v6 = initializeEmojis(labelTranslationKeys, nil)
+			local v7
+
+			if isKidsTreatment then
+				v7 = module3(labelTranslationKeys, translations)
+			else
+				v7 = initializeEmojis(labelTranslationKeys, translations)
+			end
+
+			local v8
+
+			if messageToUser and messageToUser ~= "" then
+				v8 = messageToUser
+			else
+				v8 = translations.fallbackModeratorNote
+			end
+
+			if isKidsTreatment and labelTranslationKey then
+				local v9 = module5.CONTENT_BY_ABUSE_KEY[labelTranslationKey]
+				local v10 = if v9 then translations[v9.moderatorNote] else nil
+
+				if v10 and v10 ~= "" then
+					v8 = v10
+				end
+			end
+
+			return {
+				translations = translations,
+				violationReasons = { translatedReasons = v7, untranslatedReasons = v6 },
+				commutationEligibility = commutationEligibility,
+				isKidsTreatment = isKidsTreatment,
+				moderatorNote = v8
+			}
+		end, {
+			badUtterances,
+			violation,
+			translations,
+			commutationEligibility,
+			isKidsTreatment,
+			labelTranslationKey,
+			messageToUser
+		})
+
+		return module2.createElement(context.Provider, { value = v5 }, props.children)
+	end,
+	useNotApprovedPageContext = function()
+		local v5 = useContext(context)
+
+		module.assert(
+			v5 and v5.translations,
+			"useNotApprovedPageContext returned invalid context, usually this means the NotApprovedPageProvider is not present in the tree"
+		)
+
+		return {
+			translations = v5.translations,
+			violationReasons = v5.violationReasons,
+			commutationEligibility = v5.commutationEligibility,
+			isKidsTreatment = v5.isKidsTreatment,
+			moderatorNote = v5.moderatorNote
+		}
 	end
-end
-
-return (RoactNavigation.withNavigation(extended))
+}

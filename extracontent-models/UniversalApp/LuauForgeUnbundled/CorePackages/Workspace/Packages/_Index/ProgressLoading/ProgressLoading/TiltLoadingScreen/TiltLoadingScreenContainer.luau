@@ -32,8 +32,10 @@ local function TiltLoadingScreenContainer(props)
 	local v5 = props.deferredJoin ~= nil
 	local v6 = useExperienceLoadingLifecycle(not v5, props.milestones, props.onDismissComplete)
 
-	local v8 = if props.deferredJoin then props.deferredJoin.assetService else nil
-	local v9, v10 = useDeferredLoadingLifecycle(v5, v8, props.onCancel)
+	local assetService = if props.deferredJoin then props.deferredJoin.assetService else nil
+	local onCancel = props.onCancel
+	local v8 = if props.deferredJoin then props.deferredJoin.universeId else nil
+	local v9, v10 = useDeferredLoadingLifecycle(v5, assetService, onCancel, v8)
 
 	local reducedMotion = UserGameSettings.ReducedMotion
 	local ref = React.useRef(props.onCancel)

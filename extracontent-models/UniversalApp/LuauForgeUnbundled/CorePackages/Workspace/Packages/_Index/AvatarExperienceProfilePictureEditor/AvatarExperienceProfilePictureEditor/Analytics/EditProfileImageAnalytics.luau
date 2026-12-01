@@ -2,7 +2,6 @@ local HttpService = game:GetService("HttpService")
 
 local AvatarExperienceAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceProfilePictureEditor/AvatarExperienceAnalytics")
 local AvatarExperienceNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceProfilePictureEditor/AvatarExperienceNavigation")
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceProfilePictureEditor/SharedFlags")
 
 local sendUnifiedEventLog = AvatarExperienceAnalytics.sendUnifiedEventLog
 local sendAXCounterV2 = AvatarExperienceAnalytics.sendAXCounterV2
@@ -11,10 +10,7 @@ local unifiedEventLogEnums = AvatarExperienceAnalytics.UnifiedEventLogEnums
 local unifiedLoggingElementNameEnums = AvatarExperienceAnalytics.Enums.UnifiedLoggingElementNameEnums
 local unifiedLoggingSurface = AvatarExperienceNavigation.Enums.UnifiedLoggingSurface
 local constants = AvatarExperienceAnalytics.Constants
-local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceProfilePictureEditor/AvatarExperienceFlags")
-
-local fFlagEditProfileImageV2Telemetry = SharedFlags.FFlagEditProfileImageV2Telemetry
-local fFlagAXUnifiedEventStrictPayloads = AvatarExperienceFlags.FFlagAXUnifiedEventStrictPayloads
+local fFlagAXUnifiedEventStrictPayloads = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceProfilePictureEditor/AvatarExperienceFlags").FFlagAXUnifiedEventStrictPayloads
 
 local v6 = { confirm = "R15_UPGRADE_CONFIRM", cancel = "R15_UPGRADE_CANCEL" }
 
@@ -51,10 +47,6 @@ end
 
 return {
 	logPageView = function(p2)
-		if not fFlagEditProfileImageV2Telemetry then
-			return
-		end
-
 		local v8 = {
 			action = unifiedEventLogEnums.MarketplaceUnifiedAction.PAGE_VIEW,
 			surface = unifiedLoggingSurface.EDIT_PROFILE_IMAGE,
@@ -71,10 +63,6 @@ return {
 		sendAXCounterV2("EditProfileImagePageView", { mode = p2.mode })
 	end,
 	logSave = function(data)
-		if not fFlagEditProfileImageV2Telemetry then
-			return
-		end
-
 		sendAXCounterV2("EditProfileImageSave", {
 			mode = data.mode,
 			is_plus_subscriber = data.isPlusSubscriber and "true" or "false",
@@ -95,10 +83,6 @@ return {
 		reportAvatarEventCounterV1(constants.AVATAR_EVENT_COUNTER_NAME.AXUpdateProfilePicture)
 	end,
 	logSubscribe = function(p2)
-		if not fFlagEditProfileImageV2Telemetry then
-			return
-		end
-
 		sendUnifiedEventLog({
 			action = unifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_CLICK,
 			surface = unifiedLoggingSurface.EDIT_PROFILE_IMAGE,
@@ -112,10 +96,6 @@ return {
 		})
 	end,
 	logClose = function(p2)
-		if not fFlagEditProfileImageV2Telemetry then
-			return
-		end
-
 		sendUnifiedEventLog({
 			action = unifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_CLICK,
 			surface = unifiedLoggingSurface.EDIT_PROFILE_IMAGE,
@@ -129,10 +109,6 @@ return {
 		sendAXCounterV2("EditProfileImageClose", { mode = p2.mode })
 	end,
 	logBack = function(data)
-		if not fFlagEditProfileImageV2Telemetry then
-			return
-		end
-
 		sendUnifiedEventLog({
 			action = unifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_CLICK,
 			surface = unifiedLoggingSurface.EDIT_PROFILE_IMAGE,
@@ -150,19 +126,11 @@ return {
 		})
 	end,
 	logFetchFailure = function(p2)
-		if not fFlagEditProfileImageV2Telemetry then
-			return
-		end
-
 		sendAXCounterV2("EditProfileImageFetchFailure", {
 			asset_type = tostring(p2.assetType)
 		})
 	end,
 	logRetry = function(p2)
-		if not fFlagEditProfileImageV2Telemetry then
-			return
-		end
-
 		sendAXCounterV2("EditProfileImageRetry", {
 			mode = p2.mode,
 			asset_type = tostring(p2.assetType)

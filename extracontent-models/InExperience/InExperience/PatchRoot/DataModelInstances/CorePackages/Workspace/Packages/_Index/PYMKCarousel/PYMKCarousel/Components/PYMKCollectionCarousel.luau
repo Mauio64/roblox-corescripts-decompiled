@@ -60,6 +60,8 @@ local SharedFlags4 = require(parent.SharedFlags)
 local FFlagLuaAppEnableSduiHomePage = SharedFlags4.FFlagLuaAppEnableSduiHomePage
 local SharedFlags5 = require(parent.SharedFlags)
 local FFlagPymkCarouselExtendProps = SharedFlags5.FFlagPymkCarouselExtendProps
+local SharedFlags6 = require(parent.SharedFlags)
+local FFlagProfilePlatformSeededPymk = SharedFlags6.FFlagProfilePlatformSeededPymk
 local HttpService
 
 if FFlagPymkCarouselExtendProps then
@@ -372,7 +374,8 @@ local function PYMKCollectionCarousel(props)
 			impressionsTag = impressionsTag,
 			forceFetchUserPresence = 0,
 			recommendation = 0,
-			analyticsSurface = 0
+			analyticsSurface = 0,
+			seedUserDisplayName = 0
 		}
 		local forceFetchUserPresence
 
@@ -395,6 +398,13 @@ local function PYMKCollectionCarousel(props)
 		end
 
 		v14.analyticsSurface = analyticsSurface
+		local seedUserDisplayName
+
+		if FFlagProfilePlatformSeededPymk then
+			seedUserDisplayName = props.seedUserDisplayName
+		end
+
+		v14.seedUserDisplayName = seedUserDisplayName
 		return createElement(PYMKUser, v14)
 	end
 
@@ -420,6 +430,12 @@ local function PYMKCollectionCarousel(props)
 		analyticsSurface = props.analyticsSurface
 	end
 
+	local seedUserDisplayName
+
+	if FFlagProfilePlatformSeededPymk then
+		seedUserDisplayName = props.seedUserDisplayName
+	end
+
 	local v16
 
 	if FFlagPymkCarouselExtendProps then
@@ -434,6 +450,7 @@ local function PYMKCollectionCarousel(props)
 		v14,
 		v15,
 		analyticsSurface,
+		seedUserDisplayName,
 		v16
 	})
 
@@ -443,25 +460,37 @@ local function PYMKCollectionCarousel(props)
 
 	local createElement = React.createElement
 	local fragment = React.Fragment
+	local createElement2 = React.createElement
+	local provider = ContactsContext.Provider
+
+	local createElement3 = React.createElement
 	local v17 = {
-		ContactsContextProvider = React.createElement(ContactsContext.Provider, { value = v13 }, {
-			PYMKCarousel = React.createElement(HorizontalUserList, {
-				entities = entities,
-				renderRow = renderRow,
-				header = { title = props.carouselTitle, onTitleActivated = onTitleActivated },
-				collectionCarouselConfigs = {
-					onViewableItemsChanged = v,
-					onChangeCanvasPosition = v
-				},
-				listConfigs = { showSubtitle = false },
-				scrollingFrameRef = ref,
-				appCompositionEnabled = props.appCompositionEnabled
-			})
+		entities = entities,
+		renderRow = renderRow,
+		header = { title = props.carouselTitle, onTitleActivated = onTitleActivated },
+		collectionCarouselConfigs = { onViewableItemsChanged = v, onChangeCanvasPosition = v },
+		listConfigs = 0,
+		scrollingFrameRef = 0,
+		appCompositionEnabled = 0
+	}
+	local textTruncation
+
+	if FFlagProfilePlatformSeededPymk then
+		textTruncation = Enum.TextTruncate.SplitWord
+	end
+
+	v17.listConfigs = { showSubtitle = false, textTruncation = textTruncation }
+
+	v17.scrollingFrameRef = ref
+	v17.appCompositionEnabled = props.appCompositionEnabled
+	local children = {
+		ContactsContextProvider = createElement2(provider, { value = v13 }, {
+			PYMKCarousel = createElement3(HorizontalUserList, v17)
 		}),
 		ScreenSizeImpressionsTracker = 0
 	}
 
-	local createElement2 = React.createElement
+	local createElement4 = React.createElement
 	local v18
 
 	if FFlagLuaAppUseFrameBoundsImpressions then
@@ -470,7 +499,7 @@ local function PYMKCollectionCarousel(props)
 		v18 = ScreenSizeImpressionsTracker
 	end
 
-	v17.ScreenSizeImpressionsTracker = createElement2(v18, {
+	children.ScreenSizeImpressionsTracker = createElement4(v18, {
 		pageContext = props.pageContext,
 		parentRef = ref,
 		impressionsTag = impressionsTag,
@@ -478,7 +507,7 @@ local function PYMKCollectionCarousel(props)
 		sendImpressions = sendImpressions,
 		dataUpdatedTimestamp = state
 	})
-	return createElement(fragment, nil, v17)
+	return createElement(fragment, nil, children)
 end
 
 return React.memo(PYMKCollectionCarousel)

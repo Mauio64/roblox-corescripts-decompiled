@@ -16,6 +16,9 @@ local SentryReporterUtility = require("@game/CorePackages/Workspace/Packages/_Wo
 local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/ErrorReporters/ErrorReporters/Sentry/Constants")
 local FFlagLuaAppSentryStampOccurrenceTime = require("@game/CorePackages/Workspace/Packages/_Workspace/ErrorReporters/ErrorReporters/Sentry/Flags/FFlagLuaAppSentryStampOccurrenceTime")
 
+local FFlagLuaAppSentryReportIxpLayersAsFeatureFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/ErrorReporters/ErrorReporters/Sentry/Flags/FFlagLuaAppSentryReportIxpLayersAsFeatureFlags")
+local buildIxpFeatureFlagsContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ErrorReporters/ErrorReporters/Sentry/buildIxpFeatureFlagsContext")
+
 local iAttributes = ErrorReport.IAttributes
 local iAnnotations = ErrorReport.IAnnotations
 
@@ -89,7 +92,14 @@ local strictInterface = t.strictInterface({
 	sentryClientFailureCallback = t.optional(t.callback),
 	logAttachmentSuccessCallback = t.optional(t.callback),
 	logAttachmentFailureCallback = t.optional(t.callback),
-	disableDevelopmentLogging = t.optional(t.boolean)
+	disableDevelopmentLogging = t.optional(t.boolean),
+	ixpService = t.optional(t.some(
+		t.instanceOf("IXPService"),
+		t.interface({
+			GetRegisteredUserLayersToStatus = t.callback,
+			GetUserLayerVariables = t.callback
+		})
+	))
 })
 
 function class.new(data)
@@ -106,29 +116,53 @@ function class.new(data)
 	local v7 = {
 		_isEnabled = true,
 		_httpService = data.httpService,
+		_ixpService = 0,
 		_debugLevelQueue = nil,
 		_errorLevelQueue = nil,
-		_processErrorReportMethod = data.processErrorReportMethod,
-		_sharedAttributes = {},
-		_sharedAnnotations = {},
-		_generateLogMethod = data.generateLogMethod,
-		_logIntervalInSeconds = data.logIntervalInSeconds or 5,
+		_processErrorReportMethod = 0,
+		_sharedAttributes = 0,
+		_sharedAnnotations = 0,
+		_generateLogMethod = 0,
+		_logIntervalInSeconds = 0,
 		_lastLogTime = 0,
-		_dsn = data.dsn,
-		_environment = data.environment,
-		_release = data.release,
-		_sentryClient = client:new(
-			{ dsn = data.dsn, environment = data.environment, release = data.release },
-			data.httpService
-		),
-		_errorQueuedCallback = data.errorQueuedCallback or nil,
-		_errorFlushedCallback = data.errorFlushedCallback or nil,
-		_sentryClientSuccessCallback = data.sentryClientSuccessCallback or nil,
-		_sentryClientFailureCallback = data.sentryClientFailureCallback or nil,
-		_logAttachmentSuccessCallback = data.logAttachmentSuccessCallback or nil,
-		_logAttachmentFailureCallback = data.logAttachmentFailureCallback or nil,
-		_shouldLogDevelopmentInfo = isDevelopmentMode and data.disableDevelopmentLogging ~= true
+		_dsn = 0,
+		_environment = 0,
+		_release = 0,
+		_sentryClient = 0,
+		_errorQueuedCallback = 0,
+		_errorFlushedCallback = 0,
+		_sentryClientSuccessCallback = 0,
+		_sentryClientFailureCallback = 0,
+		_logAttachmentSuccessCallback = 0,
+		_logAttachmentFailureCallback = 0,
+		_shouldLogDevelopmentInfo = 0
 	}
+	local v8 = if FFlagLuaAppSentryReportIxpLayersAsFeatureFlags then data.ixpService else nil
+	v7._ixpService = v8
+
+	v7._processErrorReportMethod = data.processErrorReportMethod
+
+	v7._sharedAttributes = {}
+	v7._sharedAnnotations = {}
+	v7._generateLogMethod = data.generateLogMethod
+	v7._logIntervalInSeconds = data.logIntervalInSeconds or 5
+
+	v7._dsn = data.dsn
+	v7._environment = data.environment
+	v7._release = data.release
+	v7._sentryClient = client:new(
+		{ dsn = data.dsn, environment = data.environment, release = data.release },
+		data.httpService
+	)
+
+	v7._errorQueuedCallback = data.errorQueuedCallback or nil
+	v7._errorFlushedCallback = data.errorFlushedCallback or nil
+	v7._sentryClientSuccessCallback = data.sentryClientSuccessCallback or nil
+	v7._sentryClientFailureCallback = data.sentryClientFailureCallback or nil
+	v7._logAttachmentSuccessCallback = data.logAttachmentSuccessCallback or nil
+	v7._logAttachmentFailureCallback = data.logAttachmentFailureCallback or nil
+
+	v7._shouldLogDevelopmentInfo = isDevelopmentMode and data.disableDevelopmentLogging ~= true
 
 	setmetatable(v7, class)
 
@@ -138,19 +172,19 @@ function class.new(data)
 		end
 	end
 
-	local v8 = data.debugQueueOptions
+	local v9 = data.debugQueueOptions
 
 	if FFlagSentrySplitQueuesBySeverity then
-		v8 = Cryo.Dictionary.join({ queueTimeLimit = FIntSentryDebugLevelQueueTimeLimitSeconds }, data.debugQueueOptions or {})
+		v9 = Cryo.Dictionary.join({ queueTimeLimit = FIntSentryDebugLevelQueueTimeLimitSeconds }, data.debugQueueOptions or {})
 	end
 
-	local v9 = ErrorQueue.new(reportQueuedError, v8)
-	v7._debugLevelQueue = v9
+	local v10 = ErrorQueue.new(reportQueuedError, v9)
+	v7._debugLevelQueue = v10
 
-	v9:startTimer()
+	v10:startTimer()
 
 	if FFlagSentrySplitQueuesBySeverity then
-		local v10 = ErrorQueue.new(
+		local v11 = ErrorQueue.new(
 			reportQueuedError,
 			Cryo.Dictionary.join(
 				{ queueTimeLimit = FIntSentryErrorLevelQueueTimeLimitSeconds, flushImmediately = true },
@@ -158,9 +192,9 @@ function class.new(data)
 			)
 		)
 
-		v7._errorLevelQueue = v10
+		v7._errorLevelQueue = v11
 
-		v10:startTimer()
+		v11:startTimer()
 	end
 
 	return v7
@@ -273,6 +307,11 @@ function class:sendErrorReport(object2, p2): boolean
 
 	local errorToContext = SentryReporterUtility.parseErrorToContext(object2)
 	local threadsToSentry = SentryReporterUtility.parseThreadsToSentry(object2.threads)
+
+	if FFlagLuaAppSentryReportIxpLayersAsFeatureFlags then
+		local ixpService = self._ixpService or game:GetService("IXPService")
+		errorToContext.flags = buildIxpFeatureFlagsContext(ixpService)
+	end
 
 	local stacktrace = nil
 

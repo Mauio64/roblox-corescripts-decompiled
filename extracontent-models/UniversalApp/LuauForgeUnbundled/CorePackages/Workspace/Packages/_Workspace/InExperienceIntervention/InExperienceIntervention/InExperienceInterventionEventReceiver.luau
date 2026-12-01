@@ -8,7 +8,7 @@ local featureRestrictionDisplayDirectSignal = require("@game/CorePackages/Worksp
 local featureRestrictionDisplaySignal = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceIntervention/UniversalFeatureRestrictions/featureRestrictionDisplaySignal")
 local getModerationDetail = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceIntervention/InterventionShared").Http.GetModerationDetail
 local interventionAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceIntervention/InterventionShared").InterventionAnalytics
-local module5 = require("@luauforge/bundled/hZQ")
+local module5 = require("@luauforge/bundled/iku")
 local setCentralOverlay = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceIntervention/CentralOverlay").Actions.SetCentralOverlay
 local useIsUserInExperience = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceIntervention/RobloxAppHooks").useIsUserInExperience
 
@@ -20,7 +20,7 @@ local FFlagUFRAppealsAndModNoteFix = require("@game/CorePackages/Workspace/Packa
 
 local FFlagUFRRunUnlessFeatureRestricted = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceIntervention/UniversalFeatureRestrictions/FFlagUFRRunUnlessFeatureRestricted")
 
-function LUAUFORGE_MODULE_GLOBALS_hZJ_InAppInterventionEventReceiver(): nil
+function LUAUFORGE_MODULE_GLOBALS_ikn_InAppInterventionEventReceiver(): nil
 	local v5 = useDispatch()
 	local v6 = useIsUserInExperience()
 
@@ -151,4 +151,4 @@ function LUAUFORGE_MODULE_GLOBALS_hZJ_InAppInterventionEventReceiver(): nil
 	return nil
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hZJ_InAppInterventionEventReceiver
+return LUAUFORGE_MODULE_GLOBALS_ikn_InAppInterventionEventReceiver

@@ -18,6 +18,7 @@ local pruneConsecutiveNewLines = require("@game/CorePackages/Workspace/Packages/
 local getModeratedMaskText = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Utils/getModeratedMaskText")
 local FFlagAppChatEnableAutotranslation = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatEnableAutotranslation")
 local FFlagAppChatConsoleFocusFixes = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatConsoleFocusFixes")
+local FFlagAppChatSkipUnsupportedReplyQuote = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatSkipUnsupportedReplyQuote")
 local MessageModel = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Models/MessageModel")
 local ChatMessageContainerConstants = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/ChatMessageContainerConstants")
 
@@ -145,16 +146,29 @@ function extended.render(data)
 
 	v8 = data.props.moderated and data.getModeratedText(v8) or v8
 
-	local content2 = data.props.repliesTo
-		and data.props.repliesTo.messageType
-		and data.props.repliesTo.content
+	local v9 = data.props.repliesTo and data.props.repliesTo.messageType and data.props.repliesTo.content
+
+	if FFlagAppChatSkipUnsupportedReplyQuote and v9 then
+		local repliesTo = data.props.repliesTo
+		local v10
+
+		if repliesTo and repliesTo.visibility == MessageModel.VisibilityTypes.Hidden then
+			v10 = v6
+		else
+			v10 = v5[repliesTo.messageType]
+		end
+
+		if not v10 then
+			v9 = false
+		end
+	end
 
 	return withStyle(function(p2)
 		local body = p2.Font.Body
-		local v9 = p2.Font.BaseSize * body.RelativeSize
+		local v10 = p2.Font.BaseSize * body.RelativeSize
 
 		local bodySmall = p2.Font.BodySmall
-		local v10 = p2.Font.BaseSize * bodySmall.RelativeSize
+		local v11 = p2.Font.BaseSize * bodySmall.RelativeSize
 
 		return Roact.createElement(ChatMessageContainer, Cryo.Dictionary.join(data.props, {
 			messageMaxWidth = messageMaxWidth,
@@ -165,32 +179,32 @@ function extended.render(data)
 			renderMessage = function(options, props2)
 				local createElement = React.createElement
 
-				local v14 = Cryo.Dictionary.join({
+				local v15 = Cryo.Dictionary.join({
 					AutomaticSize = Enum.AutomaticSize.XY,
 					BackgroundTransparency = 1,
 					Selectable = if FFlagAppChatConsoleFocusFixes then false else nil
 				}, options or {})
 
 				local createElement2 = React.createElement
-				local v16 = {
+				local v17 = {
 					FillDirection = Enum.FillDirection.Vertical,
 					SortOrder = Enum.SortOrder.LayoutOrder,
 					VerticalAlignment = Enum.VerticalAlignment.Center,
 					HorizontalAlignment = 0,
 					Padding = 0
 				}
-				local v17 = if data.props.isIncoming then Enum.HorizontalAlignment.Left else Enum.HorizontalAlignment.Right
-				v16.HorizontalAlignment = v17
+				local v18 = if data.props.isIncoming then Enum.HorizontalAlignment.Left else Enum.HorizontalAlignment.Right
+				v17.HorizontalAlignment = v18
 
-				v16.Padding = UDim.new(0, 10)
+				v17.Padding = UDim.new(0, 10)
 				local children = {}
-				children.UIListLayout = createElement2("UIListLayout", v16)
-				local v18
+				children.UIListLayout = createElement2("UIListLayout", v17)
+				local v19
 
-				if content2 then
+				if v9 then
 					local createElement3 = Roact.createElement
 					local repliesTo = data.props.repliesTo
-					v18 = createElement3(
+					v19 = createElement3(
 						(if repliesTo and repliesTo.visibility == MessageModel.VisibilityTypes.Hidden then v6 else v5[repliesTo.messageType]).component,
 						{
 							additionalProps = data.props.additionalProps,
@@ -207,7 +221,7 @@ function extended.render(data)
 							messageModeratedNoticeText = data.props.messageModeratedNoticeText,
 							parentWidth = data.props.parentWidth,
 							text = data.props.repliesTo.content,
-							textSize = v10,
+							textSize = v11,
 							wideMode = data.props.wideMode,
 							[Roact.Change.AbsoluteSize] = data.messageSizeChanged,
 							LayoutOrder = 1
@@ -215,7 +229,7 @@ function extended.render(data)
 					)
 				end
 
-				children.repliesTo = v18
+				children.repliesTo = v19
 
 				local createElement3 = React.createElement
 				local messageSizeChangedsByAbsoluteSize = {
@@ -226,9 +240,9 @@ function extended.render(data)
 					LayoutOrder = 2
 				}
 
-				local v20 = if props2 then props2.ref else nil
-				messageSizeChangedsByAbsoluteSize.ref = v20
-				local v21 = {
+				local v21 = if props2 then props2.ref else nil
+				messageSizeChangedsByAbsoluteSize.ref = v21
+				local v22 = {
 					["UIListLayout"] = nil,
 					["UIListLayout"] = nil,
 					UIListLayout = React.createElement("UIListLayout", {
@@ -240,8 +254,8 @@ function extended.render(data)
 					})
 				}
 
-				local v22 = if props2 then props2.Icons else nil
-				v21.Icons = v22
+				local v23 = if props2 then props2.Icons else nil
+				v22.Icons = v23
 				local name = v7.name
 				local createElement4 = Roact.createElement
 				local component = v7.component
@@ -257,34 +271,34 @@ function extended.render(data)
 				messageSizeChangedsByAbsoluteSize2.isUnfiltered = data.props.isUnfiltered
 				messageSizeChangedsByAbsoluteSize2.isLastMessageInMessageGroup = data.props.isLastMessageInMessageGroup
 				messageSizeChangedsByAbsoluteSize2.isLastIncomingChatMessage = data.props.isLastIncomingChatMessage
-				local v23 = if props2 then props2.isPressed else nil
-				messageSizeChangedsByAbsoluteSize2.isPressed = v23
-				local v24 = if props2 then props2.bubbleRef else nil
-				messageSizeChangedsByAbsoluteSize2.bubbleRef = v24
+				local v24 = if props2 then props2.isPressed else nil
+				messageSizeChangedsByAbsoluteSize2.isPressed = v24
+				local v25 = if props2 then props2.bubbleRef else nil
+				messageSizeChangedsByAbsoluteSize2.bubbleRef = v25
 
-				local v25 = if FFlagAppChatEnableAutotranslation then data.getBubbleMaxWidth(
+				local v26 = if FFlagAppChatEnableAutotranslation then data.getBubbleMaxWidth(
 					messageMaxWidth,
 					v8,
-					v9,
+					v10,
 					p2.Tokens.Typography.BodyLarge.Font,
 					data.props.translatedText
-				) else data.getBubbleMaxWidth(messageMaxWidth, v8, v9, p2.Tokens.Typography.BodyLarge.Font)
-				messageSizeChangedsByAbsoluteSize2.maxWidth = v25
+				) else data.getBubbleMaxWidth(messageMaxWidth, v8, v10, p2.Tokens.Typography.BodyLarge.Font)
+				messageSizeChangedsByAbsoluteSize2.maxWidth = v26
 
 				messageSizeChangedsByAbsoluteSize2.messageDefaultNoticeText = data.props.messageDefaultNoticeText
 				messageSizeChangedsByAbsoluteSize2.messageModeratedNoticeText = data.props.messageModeratedNoticeText
 				messageSizeChangedsByAbsoluteSize2.parentWidth = data.props.parentWidth
 				messageSizeChangedsByAbsoluteSize2.text = v8
-				messageSizeChangedsByAbsoluteSize2.textSize = v9
+				messageSizeChangedsByAbsoluteSize2.textSize = v10
 				messageSizeChangedsByAbsoluteSize2.wideMode = data.props.wideMode
 				messageSizeChangedsByAbsoluteSize2[Roact.Change.AbsoluteSize] = data.messageSizeChanged
 				messageSizeChangedsByAbsoluteSize2.LayoutOrder = data.props.isIncoming and 1 or 2
 
-				local v26 = if FFlagAppChatEnableAutotranslation then data.props.translatedText else nil
-				messageSizeChangedsByAbsoluteSize2.translatedText = v26
-				v21[name] = createElement4(component, messageSizeChangedsByAbsoluteSize2)
-				children.mainMessage = createElement3("Frame", messageSizeChangedsByAbsoluteSize, v21)
-				return createElement("ImageButton", v14, children)
+				local v27 = if FFlagAppChatEnableAutotranslation then data.props.translatedText else nil
+				messageSizeChangedsByAbsoluteSize2.translatedText = v27
+				v22[name] = createElement4(component, messageSizeChangedsByAbsoluteSize2)
+				children.mainMessage = createElement3("Frame", messageSizeChangedsByAbsoluteSize, v22)
+				return createElement("ImageButton", v15, children)
 			end
 		}))
 	end)

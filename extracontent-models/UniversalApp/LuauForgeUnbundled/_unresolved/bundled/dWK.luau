@@ -1,12 +1,10 @@
 local CorePackages = game:GetService("CorePackages")
-
-local Cryo = require(CorePackages.Packages.Cryo)
-
-local module = require("@luauforge/bundled/dWL")
 local Rodux = require(CorePackages.Packages.Rodux)
+local module = require("@luauforge/bundled/dGO")
 
-return (Rodux.createReducer({}, {
-	[module.name] = function(p2, p3)
-		return (Cryo.Dictionary.join(p2, { [p3.prefix] = p3.autocompleteSuggestions }))
-	end
-}))
+return Rodux.makeActionCreator("SetLookFavorite", function(p2, p3)
+	module.isType(p2, "string", "SetLookFavorite expects lookId")
+	module.isType(p3, "boolean", "SetLookFavorite expects isFavorited")
+
+	return { lookId = p2, isFavorited = p3 }
+end)

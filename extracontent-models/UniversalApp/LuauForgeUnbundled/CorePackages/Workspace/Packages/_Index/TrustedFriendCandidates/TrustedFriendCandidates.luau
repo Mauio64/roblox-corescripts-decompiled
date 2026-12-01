@@ -1,0 +1,1 @@
+return { TrustedFriendCandidatesSection = require("@game/CorePackages/Workspace/Packages/_Index/TrustedFriendCandidates/TrustedFriendCandidates/Components/TrustedFriendCandidatesSection/TrustedFriendCandidatesSectionContainer") }

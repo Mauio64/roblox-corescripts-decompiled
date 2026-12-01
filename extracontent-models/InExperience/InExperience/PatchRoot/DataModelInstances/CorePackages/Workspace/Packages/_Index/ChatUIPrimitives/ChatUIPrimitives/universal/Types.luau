@@ -1,5 +1,7 @@
-local parent = script:FindFirstAncestor("ChatUIPrimitives").Parent
+local ChatUIPrimitives = script:FindFirstAncestor("ChatUIPrimitives")
+local parent = ChatUIPrimitives.Parent
 local t = require(parent.t)
+local FFlagExpChatIdentityDisplayColor = require(ChatUIPrimitives.Flags.FFlagExpChatIdentityDisplayColor)
 local PlainTextTypes = require(script.Parent.ContentKinds.PlainText.PlainTextTypes)
 local PresetTypes = require(script.Parent.ContentKinds.Preset.PresetTypes)
 local EmojiTypes = require(script.Parent.ContentKinds.Emoji.EmojiTypes)
@@ -36,18 +38,27 @@ local array2 = t.array(t.union(
 	t.strictInterface({ emoji = EmojiTypes.isValidDraft })
 ))
 
-local interface = t.interface({ userId = t.string, displayName = t.string })
+local interface = t.interface
+local v = { userId = t.string, displayName = t.string, displayColor = 0 }
+local displayColor
+
+if FFlagExpChatIdentityDisplayColor then
+	displayColor = t.optional(t.Color3)
+end
+
+v.displayColor = displayColor
+local v2 = interface(v)
 
 local interface2 = t.interface({ contents = array2, repliesToIds = t.optional(t.array(t.string)) })
 
 local interface3 = t.interface({
 	id = t.string,
 	sentAtUnixMilliseconds = t.number,
-	author = t.optional(interface),
+	author = t.optional(v2),
 	contents = isValidMessageContent,
 	repliesTo = t.optional(t.array(t.interface({
 		id = t.string,
-		preview = t.optional(t.interface({ author = t.optional(interface), fallbackText = t.string })),
+		preview = t.optional(t.interface({ author = t.optional(v2), fallbackText = t.string })),
 		label = t.optional(t.string)
 	})))
 })
@@ -67,7 +78,7 @@ local strictInterface2 = t.strictInterface({
 local strictInterface3 = t.strictInterface({
 	kind = t.literal("draft"),
 	draft = interface2,
-	author = t.optional(interface)
+	author = t.optional(v2)
 })
 
 local union = t.union(t.strictInterface({
@@ -99,10 +110,10 @@ return {
 	isValidMessageDraft = interface2,
 	isValidMessage = interface3,
 	isValidMessageEnvelope = function(data)
-		local v, v2 = union(data)
+		local v3, v4 = union(data)
 
-		if not v then
-			return false, v2
+		if not v3 then
+			return false, v4
 		end
 
 		if data.direction == "incoming" and data.stableId ~= data.payload.message.id then

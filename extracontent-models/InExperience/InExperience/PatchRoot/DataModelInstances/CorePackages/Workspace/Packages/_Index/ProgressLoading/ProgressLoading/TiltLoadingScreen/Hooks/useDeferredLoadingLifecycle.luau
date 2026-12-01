@@ -9,18 +9,20 @@ local Constants = require(ProgressLoading.LoadingScreenMilestones.Constants)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLoadingScreenMilestones = SharedFlags.FFlagLoadingScreenMilestones
 
-local function useDeferredLoadingLifecycle(flag: boolean, instance, current)
+local function useDeferredLoadingLifecycle(flag: boolean, instance, current, current2: number?)
 	local state, setState = React.useState(nil)
 	local ref = React.useRef(nil)
 	local ref2 = React.useRef(current)
 	ref2.current = current
-	local ref3 = React.useRef(false)
+	local ref3 = React.useRef(current2)
+	ref3.current = current2
+	local ref4 = React.useRef(false)
 	local v = React.useCallback(function(flag2: boolean?, flag3: boolean?)
-		if ref3.current then
+		if ref4.current then
 			return
 		end
 
-		ref3.current = true
+		ref4.current = true
 
 		if ref.current then
 			ref.current.abort(Constants.AbortReason.Cancelled)
@@ -40,26 +42,27 @@ local function useDeferredLoadingLifecycle(flag: boolean, instance, current)
 
 		local connections = {}
 		local onLoadingStateChanged
-		local current2
+		local current3
 
 		if FFlagLoadingScreenMilestones then
-			current2 = LoadingScreenMilestones.start({
+			current3 = LoadingScreenMilestones.start({
 				page = Constants.Page.TiltLoadingScreen,
 				host = Constants.Host.DeferredJoin,
+				destinationUniverseId = ref3.current,
 				holdEnabled = false,
 				reducedMotion = UserGameSettings.ReducedMotion
 			})
 
-			ref.current = current2
-			setState(current2)
+			ref.current = current3
+			setState(current3)
 
-			if current2 then
-				current2.record(Constants.Milestone.ScreenVisible)
+			if current3 then
+				current3.record(Constants.Milestone.ScreenVisible)
 			end
 
-			if current2 and instance then
+			if current3 and instance then
 				onLoadingStateChanged = function()
-					if ref3.current then
+					if ref4.current then
 						return
 					end
 
@@ -73,15 +76,15 @@ local function useDeferredLoadingLifecycle(flag: boolean, instance, current)
 					end
 
 					if prefetchDownloadStatus ~= Enum.PrefetchDownloadStatus.Completed then
-						current2.abort(Constants.AbortReason.Unmounted)
+						current3.abort(Constants.AbortReason.Unmounted)
 
 						return
 					end
 
-					current2.dismissRequested(Constants.DismissSource.NormalReady)
-					current2.record(Constants.Milestone.DismissStarted)
-					current2.record(Constants.Milestone.ScreenHidden)
-					current2.complete()
+					current3.dismissRequested(Constants.DismissSource.NormalReady)
+					current3.record(Constants.Milestone.DismissStarted)
+					current3.record(Constants.Milestone.ScreenHidden)
+					current3.complete()
 				end
 
 				table.insert(connections, instance.PrefetchDownloadStatusChanged:Connect(onLoadingStateChanged))
@@ -93,7 +96,7 @@ local function useDeferredLoadingLifecycle(flag: boolean, instance, current)
 				onLoadingStateChanged()
 			end
 		else
-			current2 = nil
+			current3 = nil
 		end
 
 		return function()
@@ -101,12 +104,12 @@ local function useDeferredLoadingLifecycle(flag: boolean, instance, current)
 				connection:Disconnect()
 			end
 
-			if current2 then
+			if current3 then
 				if onLoadingStateChanged then
 					onLoadingStateChanged()
 				end
 
-				current2.abort(Constants.AbortReason.Unmounted)
+				current3.abort(Constants.AbortReason.Unmounted)
 			end
 
 			RunService:SetRobloxGuiFocused(false)

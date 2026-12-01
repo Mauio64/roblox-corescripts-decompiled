@@ -1,7 +1,13 @@
 local CorePackages = game:GetService("CorePackages")
-
 local Rodux = require(CorePackages.Packages.Rodux)
 
-return Rodux.makeActionCreator("AddRemovedItem", function(p2, p3)
-	return { removedAssetId = p2, removedAssetTypeId = p3 }
+require("@luauforge/bundled/dWI")
+
+return Rodux.makeActionCreator("EquippedDeepLinkCatalogItem", function(data)
+	return {
+		wasItemEquipped = data.wasItemEquipped,
+		fetchItemFailed = data.fetchItemFailed,
+		itemId = data.itemId,
+		itemType = data.itemType
+	}
 end)

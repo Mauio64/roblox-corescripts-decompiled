@@ -26,6 +26,7 @@ local ProfileCompletion = require(ProfilePlatform.Components.ProfileCompletion)
 local CurrentlyPlaying = require(ProfilePlatform.Components.CurrentlyPlaying)
 local CTARow = require(ProfilePlatform.Components.CTARow)
 local Moments = require(ProfilePlatform.Components.Moments)
+local SeededPymkCarouselContainer = require(ProfilePlatform.Components.SeededPymkCarousel.SeededPymkCarouselContainer)
 
 local Constants = require(parent.ProfilePlatform.Common.Constants)
 local Enums = require(parent.ProfilePlatform.Common.Enums)
@@ -56,6 +57,8 @@ local FFlagGroupForumsDiscoverySdui = SharedFlags9.FFlagGroupForumsDiscoverySdui
 local FFlagProfilePlatformAddCurrentlyPlaying = require(ProfilePlatform.Flags.FFlagProfilePlatformAddCurrentlyPlaying)
 local FFlagAboutBeforeActionClient = require(ProfilePlatform.Flags.FFlagAboutBeforeActionClient)
 local FFlagProfilePlatformEnableMoments = require(ProfilePlatform.Flags.FFlagProfilePlatformEnableMoments)
+local SharedFlags10 = require(parent.SharedFlags)
+local FFlagProfilePlatformSeededPymk = SharedFlags10.FFlagProfilePlatformSeededPymk
 
 local function orderWithAboutBeforeActions(list)
 	if not FFlagAboutBeforeActionClient then
@@ -187,6 +190,13 @@ if not FFlagProfilePlatformEnableMoments then
 end
 
 v2[moments] = Moments
+local SeededPymk = Enums.Components.SeededPymk
+
+if not FFlagProfilePlatformSeededPymk then
+	SeededPymkCarouselContainer = nil
+end
+
+v2[SeededPymk] = SeededPymkCarouselContainer
 
 local v4 = {
 	[Enums.Components.CoverPhoto] = CoverPhoto,

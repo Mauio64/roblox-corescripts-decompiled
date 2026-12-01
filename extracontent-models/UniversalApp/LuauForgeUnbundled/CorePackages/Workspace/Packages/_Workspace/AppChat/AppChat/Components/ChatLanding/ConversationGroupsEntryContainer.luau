@@ -19,7 +19,7 @@ local CustomConversationListRow = require("@game/CorePackages/Workspace/Packages
 local FFlagAppChatUseFoundationCustomConversationListRow = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatUseFoundationCustomConversationListRow")
 local FFlagDebugAppChatEnableDomLocators = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagDebugAppChatEnableDomLocators")
 
-function LUAUFORGE_MODULE_GLOBALS_hrc_ConversationGroupsEntryContainer(p2)
+function LUAUFORGE_MODULE_GLOBALS_hAR_ConversationGroupsEntryContainer(p2)
 	local v5 = getAppChatCommunitiesVisualConfig()
 	local v6 = useLocalization({
 		groupsText = v5.label,
@@ -61,4 +61,4 @@ function LUAUFORGE_MODULE_GLOBALS_hrc_ConversationGroupsEntryContainer(p2)
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hrc_ConversationGroupsEntryContainer
+return LUAUFORGE_MODULE_GLOBALS_hAR_ConversationGroupsEntryContainer

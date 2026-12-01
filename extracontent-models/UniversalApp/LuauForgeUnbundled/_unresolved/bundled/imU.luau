@@ -1,1 +1,1 @@
-return { AppGamepadDisconnectHandler = require("@luauforge/bundled/imV") }
+return (require("@game/CorePackages/Workspace/Packages/_Index/CentralOverlay/CentralOverlay"))

@@ -10,7 +10,7 @@ local module7 = require("@game/CorePackages/Workspace/Packages/_Workspace/AppCha
 
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 
-function LUAUFORGE_MODULE_GLOBALS_ilH_AppChatToastManagerUA()
+function LUAUFORGE_MODULE_GLOBALS_iwS_AppChatToastManagerUA()
 	local v5 = useDispatch()
 
 	local v6 = React.useCallback(function(p2)
@@ -25,4 +25,4 @@ function LUAUFORGE_MODULE_GLOBALS_ilH_AppChatToastManagerUA()
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_ilH_AppChatToastManagerUA
+return LUAUFORGE_MODULE_GLOBALS_iwS_AppChatToastManagerUA

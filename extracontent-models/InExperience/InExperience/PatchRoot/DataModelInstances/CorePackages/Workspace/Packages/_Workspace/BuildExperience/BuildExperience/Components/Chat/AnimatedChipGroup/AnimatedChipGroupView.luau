@@ -56,12 +56,22 @@ local function AnimatedChipGroupView(props)
 		})
 	end
 
+	for i = #props.chips + 1, #props.chips + props.skeletonCount do
+		children[`Skeleton{i}`] = React.createElement(Skeleton, {
+			LayoutOrder = i,
+			radius = Radius.Circle,
+			Size = UDim2.fromOffset(props.tokens.Size.Size_2800, props.tokens.Size.Size_800),
+			testId = `PromptChipGroup.Skeleton{i}`
+		})
+	end
+
 	return React.createElement(
 		View,
 		{ tag = "size-full-0 auto-y", ref = props.chipGroupRef, testId = "PromptChipGroup.Chips" },
 		{
 			Scroll = React.createElement(ScrollView, {
 				tag = "size-full-0 auto-y",
+				testId = props.skeletonCount > 0 and "PromptChipGroup.Skeletons" or nil,
 				layout = {
 					FillDirection = Enum.FillDirection.Horizontal,
 					Padding = UDim.new(0, props.tokens.Padding.Small)

@@ -6,7 +6,7 @@ local Localization = require(parent.Localization)
 local Foundation = require(parent.Foundation)
 
 local View = Foundation.View
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local useTokens = Foundation.Hooks.useTokens
 
 local TextKeys = require(ProfileQRCode.Common.TextKeys)
@@ -53,7 +53,7 @@ local function FriendAcceptedSnackbar(props)
 	end
 
 	return createElement(View, { tag = "size-full", ZIndex = 101 }, {
-		Message = createElement2(Snackbar, {
+		Message = createElement2(Snackbar_DEPRECATED, {
 			title = title,
 			Position = UDim2.new(0.5, 0, 1, -v2.Size.Size_500),
 			AnchorPoint = Vector2.new(0.5, 1)

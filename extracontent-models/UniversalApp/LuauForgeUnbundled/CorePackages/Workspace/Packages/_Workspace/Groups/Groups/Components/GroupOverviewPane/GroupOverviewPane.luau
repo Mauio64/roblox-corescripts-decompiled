@@ -8,8 +8,8 @@ local SduiSharedUtilities = require("@game/CorePackages/Workspace/Packages/_Work
 local fFlagGroupSduiPublishContainerWidth = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/SharedFlags").FFlagGroupSduiPublishContainerWidth
 
 local useGroupsWrapperContext = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Contexts/useGroupsWrapperContext")
-local getGroupOverviewPaneConfig = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Common/getGroupOverviewPaneConfig")
-local fetchGroupOverviewPane = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Common/fetchGroupOverviewPane")
+local getGroupSduiPageConfig = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Common/getGroupSduiPageConfig")
+local fetchGroupSduiPage = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Common/fetchGroupSduiPage")
 
 local view = Foundation.View
 local sduiPageEntryPoint = SduiSharedUtilities.SduiPageEntryPoint
@@ -77,13 +77,13 @@ local function GroupOverviewPaneContent(props)
 	local v7 = state or v6
 
 	React.useEffect(function()
-		fetchGroupOverviewPane(config, v6)
+		fetchGroupSduiPage(config, v6)
 	end, { config, v6 })
 
 	local v8 = React.useCallback(function()
 		local pageTimer = createPageTimer(config, "refresh")
 		setState(pageTimer)
-		fetchGroupOverviewPane(config, pageTimer, true)
+		fetchGroupSduiPage(config, pageTimer, true)
 	end, { config })
 
 	useFinishPageTimerWhenEmpty(config.configKey, v7)
@@ -156,7 +156,7 @@ local function GroupOverviewPane(props)
 
 	local v7 = useGroupsWrapperContext()
 	local v8 = React.useMemo(function()
-		return getGroupOverviewPaneConfig(v7.userId, v5)
+		return getGroupSduiPageConfig.getGroupSduiPageConfig("overview", v7.userId, v5)
 	end, { v7.userId, v5 })
 
 	local createElement = React.createElement

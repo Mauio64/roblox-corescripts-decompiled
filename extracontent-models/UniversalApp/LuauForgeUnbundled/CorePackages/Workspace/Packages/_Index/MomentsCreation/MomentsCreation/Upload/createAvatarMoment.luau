@@ -8,6 +8,7 @@ local makeCreationEventFields = require("@game/CorePackages/Workspace/Packages/_
 local createAvatarMomentLook = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Requests/createAvatarMomentLook")
 local makePostMetadata = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Utils/makePostMetadata")
 require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Types/CreationFlowTypes")
+local FFlagMomentsAvatarPostEmoteName = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Flags/FFlagMomentsAvatarPostEmoteName")
 
 local function fireAvatarMomentFailure(p2, p3, p4)
 	local v5 = { status = "GenericFailure", error = `{p2}: {p3}` }
@@ -22,10 +23,15 @@ end
 local function postAvatarMoment(p2, outfitId, p3, p4, p5, p6, p7): boolean
 	local v5 = makePostMetadata({ description = p4, edits = p3, commentsEnabled = p6 }, nil, p5)
 
+	local v8 = {
+		outfitId = outfitId,
+		cameraData = p2.AvatarPost.cameraData,
+		emoteName = 0
+	}
+	local v9 = if FFlagMomentsAvatarPostEmoteName then p2.SceneSpec.args.emote else nil
+	v8.emoteName = v9
 	v5.media = {
-		{
-			avatar = { outfitId = outfitId, cameraData = p2.AvatarPost.cameraData }
-		}
+		{ avatar = v8 }
 	}
 
 	local success, result = pcall(function()

@@ -8,6 +8,8 @@ local UIManager = VrSpatialUi.UIManager
 local Theme = require(script.Parent.Theme)
 local AppCommonLib = require(CorePackages.Workspace.Packages.AppCommonLib)
 local Create = AppCommonLib.Create
+local CoreScriptsCommon = require(CorePackages.Workspace.Packages.CoreScriptsCommon)
+local InGameMenu = CoreScriptsCommon.Constants.InGameMenu
 require(CorePackages.Packages.UIBlox)
 local GetStyleTokens = require(RobloxGui.Modules.Chrome.ChromeShared.Utility.GetStyleTokens)
 
@@ -22,14 +24,14 @@ local InExperienceUIVRIXP = SharedExperimentDefinition.InExperienceUIVRIXP
 local FFlagSpatialUIFixMenuPanelChatExclusive = require(RobloxGui.Modules.Settings.Flags.FFlagSpatialUIFixMenuPanelChatExclusive)
 local defineFastFlag = game:DefineFastFlag("SpatialUIFixGameInviteChatExclusive", false)
 
-local _ = {
-	HUB_BAR_WIDTH = 800,
-	ASPECT_RATIO = 4 / 3
+local v = {
+	HUB_BAR_WIDTH = InGameMenu.HubBarWidth,
+	ASPECT_RATIO = InGameMenu.HubBarWidth / InGameMenu.PageMaxHeight
 }
 
 local _ = { BOTTOM_BUTTON_MAX_SIZE_IN_PIXEL = 233 }
 
-local v = nil
+local v2 = nil
 
 local function setFieldWithBackup(clippingShield, originalShieldConfig, p: string, p2) -- 3 equivalent calls inferred from this helper
 	if originalShieldConfig ~= nil then
@@ -48,7 +50,7 @@ local SettingsUIDelegate = {}
 SettingsUIDelegate.__index = SettingsUIDelegate
 
 function SettingsUIDelegate.new(settingsHub)
-	local v2 = {
+	local v3 = {
 		_settingsHub = settingsHub,
 		_originalShieldConfig = nil,
 		_backgroundUICorner = nil,
@@ -62,12 +64,12 @@ function SettingsUIDelegate.new(settingsHub)
 		_originalVersionTextSizes = {}
 	}
 
-	setmetatable(v2, SettingsUIDelegate)
-	return v2
+	setmetatable(v3, SettingsUIDelegate)
+	return v3
 end
 
 function SettingsUIDelegate:enableVR()
-	local v2 = {
+	local v3 = {
 		panelType = PanelType.MoreMenu,
 		screenGuiProps = {
 			Name = "MoreMenu",
@@ -77,7 +79,7 @@ function SettingsUIDelegate:enableVR()
 		}
 	}
 
-	local ui = UIManager.getInstance():createUI(v2)
+	local ui = UIManager.getInstance():createUI(v3)
 
 	if ui == nil then
 		return
@@ -175,7 +177,7 @@ end
 
 function SettingsUIDelegate:getAspectRatio()
 	if not self._vrEnabled then
-		return 4 / 3
+		return v.ASPECT_RATIO
 	end
 
 	local panelSizeInPixel = UIManager.getInstance():getPanelSizeInPixel(PanelType.MoreMenu)
@@ -184,7 +186,7 @@ end
 
 function SettingsUIDelegate:getHubBarSize()
 	if not self._vrEnabled then
-		return 800
+		return v.HUB_BAR_WIDTH
 	end
 
 	local hubPadding = Theme.HubPadding()
@@ -223,11 +225,11 @@ function SettingsUIDelegate:getFullScreenSize()
 end
 
 local function fn() -- 1 equivalent call inferred from this helper
-	if v == nil then
-		v = GetStyleTokens()
+	if v2 == nil then
+		v2 = GetStyleTokens()
 	end
 
-	return v
+	return v2
 end
 
 function SettingsUIDelegate:getDarkBackgroundTheme()
@@ -240,7 +242,7 @@ function SettingsUIDelegate:getDarkBackgroundTheme()
 
 	fn() -- inferred equivalent call
 	return {
-		Color = v.Color.OverMedia.OverMedia_100.Color3,
+		Color = v2.Color.OverMedia.OverMedia_100.Color3,
 		Transparency = math.min(math.max(defineFastInt, 0), 100) / 100
 	}
 end
@@ -333,7 +335,7 @@ function SettingsUIDelegate:connectWindowsVisibility(p)
 		self:updatePanelVisibility(p)
 	end
 
-	for _, v2 in {
+	for _, v3 in {
 		function(callback)
 			local settingsShowSignalConnection = self._settingsHub.SettingsShowSignal:connect(function(p2)
 				callback("SettingsHub", p2)
@@ -349,8 +351,8 @@ function SettingsUIDelegate:connectWindowsVisibility(p)
 		fn2,
 		fn3
 	} do
-		local v3 = v2(fn4)
-		table.insert(self._windowsDisconnectCallbacks, v3)
+		local v4 = v3(fn4)
+		table.insert(self._windowsDisconnectCallbacks, v4)
 	end
 end
 

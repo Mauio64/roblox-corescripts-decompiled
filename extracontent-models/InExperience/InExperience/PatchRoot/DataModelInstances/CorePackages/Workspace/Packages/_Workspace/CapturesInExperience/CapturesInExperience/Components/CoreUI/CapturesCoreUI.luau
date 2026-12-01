@@ -6,6 +6,10 @@ local CaptureService = game:GetService("CaptureService")
 
 local React = require(parent2.React)
 local RoactUtils = require(parent2.RoactUtils)
+local Signals = require(parent2.Signals)
+local SharedFlags = require(parent2.SharedFlags)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
+local getSideSheetVisibility = require(parent2.InExperienceSideSheetStore.getSideSheetVisibility)
 
 local CaptureControlsView = require(parent.Components.CoreUI.CaptureControlsView)
 local Constants = require(parent.Constants)
@@ -18,8 +22,24 @@ local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useEventConnection = ReactUtils.useEventConnection
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 
-return function(_)
+return function()
 	local v = useDispatch()
+	local state
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		local setState
+		state, setState = React.useState(function()
+			return getSideSheetVisibility(false)
+		end)
+
+		React.useEffect(function()
+			return Signals.createEffect(function(p)
+				setState(getSideSheetVisibility(p))
+			end)
+		end, {})
+	else
+		state = false
+	end
 
 	local v2 = useSelector(function(p)
 		return p[Constants.RoduxKey].Carousel.IsOpen
@@ -40,7 +60,10 @@ return function(_)
 	local captureControlsView
 
 	if v3 then
-		captureControlsView = React.createElement(CaptureControlsView)
+		captureControlsView = React.createElement(
+			CaptureControlsView,
+			FFlagKeepSideSheetOpenBesideMenu and { isHidden = state } or nil
+		)
 	end
 
 	local toastsFrame

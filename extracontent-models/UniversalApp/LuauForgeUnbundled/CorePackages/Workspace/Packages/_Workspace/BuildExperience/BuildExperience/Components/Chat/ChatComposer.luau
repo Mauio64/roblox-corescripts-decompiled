@@ -1,6 +1,8 @@
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/ModelPicker/ModelPickerTypes")
 local FFlagBuildExperienceModelPicker = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceModelPicker")
+local FFlagBuildExperienceSingleLineComposer = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceSingleLineComposer")
 local fFlagBuildExperienceLibrary = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagBuildExperienceLibrary
+local FFlagBuildExperienceFTUXChipSendGuidance = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceFTUXChipSendGuidance")
 
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Foundation")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/React")
@@ -15,6 +17,7 @@ local v6 = if require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExp
 local useReleaseFocusOnDownSwipe = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Chat/useReleaseFocusOnDownSwipe")
 
 local iconButton = Foundation.IconButton
+local educationalTooltip = Foundation.EducationalTooltip
 local view = Foundation.View
 
 local buttonVariant = Foundation.Enums.ButtonVariant
@@ -53,8 +56,25 @@ local function ChatComposer(props)
 	local v12 = props.composerErrorText ~= nil
 	local v13 = not (props.images == nil) and #props.images > 0
 	local v14 = props.isAttachmentSupported and props.onOpenCaptureGallery ~= nil
+	local state, v15
 
-	local v15 = React.useCallback(function(value)
+	if FFlagBuildExperienceFTUXChipSendGuidance then
+		local setState
+		state, setState = React.useState(false)
+		v15 = setState
+
+		React.useEffect(function()
+			if props.isFtuxSendGated ~= true then
+				v15(false)
+			end
+		end, { props.isFtuxSendGated })
+	else
+		v15 = function(p2) end
+
+		state = false
+	end
+
+	local v16 = React.useCallback(function(value)
 		v8.setIsComposerEmpty(string.gsub(value, "^%s*(.-)%s*$", "%1") == "")
 		props.onChanged(value)
 	end, { props.onChanged, v8 })
@@ -65,25 +85,60 @@ local function ChatComposer(props)
 			return
 		end
 
-		if props.onSend() then
-			local setIsComposerEmpty = v8.setIsComposerEmpty
-			local v16
-
-			if FFlagBuildExperienceModelPicker then
+		if FFlagBuildExperienceFTUXChipSendGuidance and props.isFtuxSendGated == true then
+			if not isReadOnly and (FFlagBuildExperienceModelPicker or not v12) and props.isSendBlocked ~= true then
 				local value = props.text:getValue()
-				v16 = string.gsub(value, "^%s*(.-)%s*$", "%1") == ""
-			else
-				v16 = true
+
+				if string.gsub(value, "^%s*(.-)%s*$", "%1") ~= "" or v13 then
+					v15(true)
+				end
+			end
+		else
+			if FFlagBuildExperienceFTUXChipSendGuidance then
+				v15(false)
 			end
 
-			setIsComposerEmpty(v16)
+			if props.onSend() then
+				local setIsComposerEmpty = v8.setIsComposerEmpty
+				local v17
+
+				if FFlagBuildExperienceModelPicker then
+					local value = props.text:getValue()
+					v17 = string.gsub(value, "^%s*(.-)%s*$", "%1") == ""
+				else
+					v17 = true
+				end
+
+				setIsComposerEmpty(v17)
+			end
 		end
 	end
-	local onSend = props.onSend
-	local v18 = if FFlagBuildExperienceModelPicker then props.text else nil
-	local v19 = useCallback(fn, { onSend, v8, v10, v18 })
 
-	local v20 = React.useCallback(function()
+	local v17
+
+	if FFlagBuildExperienceFTUXChipSendGuidance then
+		v17 = {
+			props.onSend,
+			v8,
+			v10,
+			isReadOnly,
+			v12,
+			props.isSendBlocked,
+			props.isFtuxSendGated,
+			v13,
+			props.text
+		}
+	else
+		v17 = { nil, nil, nil, nil }
+		local onSend = props.onSend
+
+		local v19 = if FFlagBuildExperienceModelPicker then props.text else nil
+		v17[1], v17[2], v17[3], v17[4] = onSend, v8, v10, v19
+	end
+
+	local v18 = useCallback(fn, v17)
+
+	local v19 = React.useCallback(function()
 		if props.textBoxRef ~= nil and props.textBoxRef.current ~= nil then
 			props.textBoxRef.current.releaseFocus()
 		end
@@ -123,44 +178,45 @@ local function ChatComposer(props)
 
 	useReleaseFocusOnDownSwipe(ref, props.textBoxRef)
 
-	local v21 = FFlagBuildExperienceModelPicker
-	local v22 = v7.Size.Size_100
-	local v23, v24, v25
+	local v20 = if FFlagBuildExperienceSingleLineComposer then FFlagBuildExperienceModelPicker and props.isSingleLine ~= true else FFlagBuildExperienceModelPicker
 
-	if v21 then
-		v22 = v7.Padding.Small - v7.Stroke.Standard
-		v23 = "row align-y-center gap-small auto-xy"
-		v24 = 1
-		v25 = 3
+	local v21 = v7.Size.Size_100
+	local v22, v23, v24
+
+	if v20 then
+		v21 = v7.Padding.Small - v7.Stroke.Standard
+		v22 = "row align-y-center gap-small auto-xy"
+		v23 = 1
+		v24 = 3
 	else
-		v23 = "auto-xy"
+		v22 = "auto-xy"
 	end
 
-	local v26
+	local v25
 
 	if v14 or modelPicker ~= nil then
 		local createElement = React.createElement
-		local v28 = {
+		local v27 = {
 			padding = {
 				top = UDim.new(0, v7.Size.Size_200),
 				bottom = UDim.new(0, v7.Size.Size_200 - 1),
-				left = UDim.new(0, v22)
+				left = UDim.new(0, v21)
 			},
-			tag = v23
+			tag = v22
 		}
 
-		local v30 = if v14 then React.createElement(iconButton, {
-			LayoutOrder = v24,
+		local v29 = if v14 then React.createElement(iconButton, {
+			LayoutOrder = v23,
 			icon = iconName.PlusSmall,
 			isCircular = true,
 			isDisabled = props.isAssistantResponding or isReadOnly,
-			onActivated = v20,
+			onActivated = v19,
 			size = inputSize.Small,
 			variant = buttonVariant.Standard,
 			testId = "ChatComposer.AttachImage"
 		}) else nil
 
-		local v31 = if modelPicker ~= nil then React.createElement(v5, {
+		local v30 = if modelPicker ~= nil then React.createElement(v5, {
 			LayoutOrder = 2,
 			internalTesting = modelPicker.internalTesting,
 			data = modelPicker.data,
@@ -168,57 +224,78 @@ local function ChatComposer(props)
 			onSelect = modelPicker.onSelect,
 			isDisabled = props.isAssistantResponding or isReadOnly or modelPicker.isDisabled == true
 		}) else nil
-		v26 = createElement(view, v28, { Attach = v30, Picker = v31 })
+		v25 = createElement(view, v27, { Attach = v29, Picker = v30 })
 	end
 
 	local createElement = React.createElement
-	local v28 = {
-		LayoutOrder = v25,
+	local v27 = {
+		LayoutOrder = v24,
 		padding = {
 			top = UDim.new(0, v7.Size.Size_200),
 			bottom = UDim.new(0, v7.Size.Size_200 - 1),
 			left = UDim.new(0, 0),
-			right = UDim.new(0, v22)
+			right = UDim.new(0, v21)
 		},
 		tag = { ["auto-xy"] = true }
 	}
 
 	local createElement2 = React.createElement
-	local v31 = {
+	local v30 = {
 		isAssistantResponding = props.isAssistantResponding,
 		canStopAssistantResponse = props.canStopAssistantResponse,
 		canSendWhileResponding = props.canSendWhileResponding,
 		getIsComposerEmpty = v8.getIsComposerEmpty,
 		hasAttachments = v13,
 		isSendDisabled = 0,
+		isFtuxSendGated = 0,
 		isStopDisabled = 0,
 		onSend = 0,
 		onStop = 0
 	}
 
-	local v32 = if FFlagBuildExperienceModelPicker or not v12 then props.isSendBlocked == true or isReadOnly else v12
-	v31.isSendDisabled = v32
+	local v31 = if FFlagBuildExperienceModelPicker or not v12 then props.isSendBlocked == true or isReadOnly else v12
+	v30.isSendDisabled = v31
 
-	v31.isStopDisabled = isReadOnly
-	v31.onSend = v19
-	v31.onStop = props.onStop
-	local element = createElement(view, v28, { Actions = createElement2(ChatActionsRow, v31) })
-	local v33
+	local v32 = if FFlagBuildExperienceFTUXChipSendGuidance then props.isFtuxSendGated else nil
+	v30.isFtuxSendGated = v32
+	v30.isStopDisabled = isReadOnly
+	v30.onSend = v18
+	v30.onStop = props.onStop
+	local v33 = createElement(view, v27, { Actions = createElement2(ChatActionsRow, v30) })
 
-	if v21 then
-		v33 = React.createElement(view, {
+	if FFlagBuildExperienceFTUXChipSendGuidance and props.isFtuxSendGated == true then
+		v33 = React.createElement(educationalTooltip, {
+			LayoutOrder = v24,
+			align = Foundation.Enums.PopoverAlign.End,
+			hasActions = false,
+			hasSecondaryButtons = false,
+			isOpen = state,
+			onPressedOutside = function()
+				v15(false)
+			end,
+			showSteps = false,
+			side = Foundation.Enums.PopoverSide.Top,
+			text = "Pick a chip, or edit the prompt yourself, to send",
+			title = ""
+		}, { Anchor = v33 })
+	end
+
+	local v34
+
+	if v20 then
+		v34 = React.createElement(view, {
 			tag = "row align-y-center size-full-0 auto-y"
 		}, {
-			Leading = v26,
+			Leading = v25,
 			Spacer = React.createElement(view, { LayoutOrder = 2, tag = "fill" }),
-			Trailing = element
+			Trailing = v33
 		})
 	end
 
 	local createElement3 = React.createElement
-	local v35 = {
+	local v36 = {
 		text = props.text,
-		onChanged = v15,
+		onChanged = v16,
 		label = "",
 		hint = props.composerErrorText,
 		hasError = v12,
@@ -227,7 +304,7 @@ local function ChatComposer(props)
 		size = inputSize.Large,
 		maxLines = props.maxLines or 5,
 		isDisabled = isReadOnly and true or v9,
-		onReturnPressed = v19,
+		onReturnPressed = v18,
 		textBoxRef = props.textBoxRef,
 		ref = ref,
 		composerDebug = props.composerDebug,
@@ -237,19 +314,19 @@ local function ChatComposer(props)
 		footerElement = 0
 	}
 
-	if v21 then
-		v26 = nil
+	if v20 then
+		v25 = nil
 	end
 
-	v35.leadingElement = v26
+	v36.leadingElement = v25
 
-	if v21 then
-		element = nil
+	if v20 then
+		v33 = nil
 	end
 
-	v35.trailingElement = element
-	v35.footerElement = v33
-	return createElement3(v6, v35)
+	v36.trailingElement = v33
+	v36.footerElement = v34
+	return createElement3(v6, v36)
 end
 
 return ChatComposer

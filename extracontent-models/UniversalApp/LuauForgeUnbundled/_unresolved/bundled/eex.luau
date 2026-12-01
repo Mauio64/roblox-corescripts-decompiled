@@ -1,4 +1,7 @@
-local React = require("@game/CorePackages/Workspace/Packages/_Workspace/PlayerContextualMenu/React")
-local Dash = require("@game/CorePackages/Workspace/Packages/_Index/PlayerContextualMenu/Dash")
+local CorePackages = game:GetService("CorePackages")
 
-return React.createContext({ fireEvent = Dash.noop })
+local Rodux = require(CorePackages.Packages.Rodux)
+
+return Rodux.makeActionCreator("SetAdjustmentType", function(p2)
+	return { adjustmentType = p2 }
+end)

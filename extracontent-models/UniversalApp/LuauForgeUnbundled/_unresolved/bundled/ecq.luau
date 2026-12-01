@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/RoactServiceTags").RoactAnalytics
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Style/Style"))

@@ -8,7 +8,6 @@ local fireAnalyticsEvent = require("@game/CorePackages/Workspace/Packages/_Index
 local makeCreationEventFields = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Analytics/makeCreationEventFields")
 local normalizeMomentMetadata = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Utils/normalizeMomentMetadata")
 local getFFlagMomentsUseUploadPostAsync = MomentsCommon.Flags.GetFFlagMomentsUseUploadPostAsync
-local getFFlagMomentsUseMomentsServiceForUpload = MomentsCommon.Flags.GetFFlagMomentsUseMomentsServiceForUpload
 local makePostMetadata = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Utils/makePostMetadata")
 local FFlagMomentsCreationSessionId = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Flags/FFlagMomentsCreationSessionId")
 
@@ -50,16 +49,10 @@ local function createMoment(p2, p3, p4, p5, p6): boolean
 	local success, result
 
 	if getFFlagMomentsUseUploadPostAsync() then
-		local v8 = if getFFlagMomentsUseMomentsServiceForUpload() then p2 else nil
-		local v9 = if FFlagMomentsCreationSessionId then p5 else nil
-		local v10 = makePostMetadata(p3, v8, v9)
-
+		local v8 = if FFlagMomentsCreationSessionId then p5 else nil
+		local v9 = makePostMetadata(p3, p2, v8)
 		success, result = pcall(function()
-			if getFFlagMomentsUseMomentsServiceForUpload() then
-				(p6 or game:GetService("MomentsService")):CreatePostAsync(v10)
-			else
-				CaptureService:UploadPostAsync(p2, v10)
-			end
+			(p6 or game:GetService("MomentsService")):CreatePostAsync(v9)
 		end)
 	else
 		success, result = pcall(function()

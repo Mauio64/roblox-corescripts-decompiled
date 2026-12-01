@@ -1,0 +1,6 @@
+local FFlagLuaAppEnableNxMRoduxApportioning = require(script.Parent.FFlagLuaAppEnableNxMRoduxApportioning)
+local FFlagLuaAppDropUnsupportedTwoByOneAdLinks = require(script.Parent.FFlagLuaAppDropUnsupportedTwoByOneAdLinks)
+
+return game:DefineFastFlag("LuaAppEnableFlexibleFeatureTileVariants", false)
+	and FFlagLuaAppEnableNxMRoduxApportioning
+	and FFlagLuaAppDropUnsupportedTwoByOneAdLinks

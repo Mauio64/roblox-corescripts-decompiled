@@ -23,7 +23,7 @@ function class.new()
 	return v5
 end
 
-function LUAUFORGE_MODULE_GLOBALS_cmJ_convertToSet(items)
+function LUAUFORGE_MODULE_GLOBALS_cso_convertToSet(items)
 	local result = {}
 
 	for k, item in items do
@@ -44,7 +44,7 @@ function class:getFields()
 end
 
 function class:makeDataLoader(p2, p3, p4)
-	self.fieldsSet = Cryo.Dictionary.join(self.fieldsSet, LUAUFORGE_MODULE_GLOBALS_cmJ_convertToSet(p3))
+	self.fieldsSet = Cryo.Dictionary.join(self.fieldsSet, LUAUFORGE_MODULE_GLOBALS_cso_convertToSet(p3))
 	local v5 = p4 or self.dataLoaderOptions
 	return dataLoader.new(function(p5)
 		local v7 = if fFlagUserProfilePlatformProfile then p3 else self:getFields()
@@ -87,7 +87,7 @@ function class:getLoader(p2, p3, p4)
 	else
 		self.fieldsSet = Cryo.Dictionary.join(
 			self.fieldsSet,
-			LUAUFORGE_MODULE_GLOBALS_cmJ_convertToSet(p3)
+			LUAUFORGE_MODULE_GLOBALS_cso_convertToSet(p3)
 		)
 		local now = os.clock()
 		local v5 = not getFFlagRemoveDataLoaderTimer() and defineFastInt < now - self.lastTime

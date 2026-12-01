@@ -8,7 +8,6 @@ local useTokens = Foundation.Hooks.useTokens
 local normalizeFontFace = Foundation.Utility.normalizeFontFace
 local UIBlox = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/UIBlox")
 local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/Cryo")
-local loadableImage = UIBlox.App.Loading.LoadableImage
 local imageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
 local module6 = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/TextSize")
 require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiCoreSystem")
@@ -22,7 +21,6 @@ local fFlagSduiGameTileEnableHoverInVR = require("@game/CorePackages/Workspace/P
 
 local fFlagLuaAppHomePageFirstImageLoadObserver = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppHomePageFirstImageLoadObserver
 local fFlagSduiTileThumbnailPadding = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiTileThumbnailPadding
-local fFlagLuaAppSduiVideoThumbnail = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiVideoThumbnail
 local fFlagLuaAppSduiGameTileFeedback = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiGameTileFeedback
 
 local SduiTileInsetImage = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/SduiTileInsetImage")
@@ -382,35 +380,12 @@ local function SduiTile(props)
 		if props.imageComponent then
 			v21 = props.imageComponent
 		elseif props.image then
-			if fFlagLuaAppSduiVideoThumbnail then
-				v21 = React.createElement(SduiDefaultTileImage, {
-					image = props.image,
-					thumbnailBackgroundStyle = props.thumbnailBackgroundStyle,
-					isContained = isContained,
-					cardCornerRadius = cornerRadius
-				})
-			else
-				local createElement4 = React.createElement
-				local v40 = if props.thumbnailBackgroundStyle then props.thumbnailBackgroundStyle.Color3 or nil else nil
-				local v39 = {
-					BackgroundColor3 = v40,
-					BackgroundTransparency = props.thumbnailBackgroundStyle and props.thumbnailBackgroundStyle.Transparency or 1,
-					Image = props.image,
-					Size = UDim2.new(1, 0, 1, not isContained and 0 or cornerRadius),
-					cornerRadius = UDim.new(0, cornerRadius),
-					showFailedStateWhenLoadingFailed = true,
-					useShimmerAnimationWhileLoading = true,
-					ZIndex = -2,
-					ScaleType = 0,
-					TileSize = 0
-				}
-
-				local v41 = if isContained then Enum.ScaleType.Tile else nil
-				v39.ScaleType = v41
-				local v42 = if isContained then UDim2.new(1, 0, 1, -cornerRadius) else nil
-				v39.TileSize = v42
-				v21 = createElement4(loadableImage, v39)
-			end
+			v21 = React.createElement(SduiDefaultTileImage, {
+				image = props.image,
+				thumbnailBackgroundStyle = props.thumbnailBackgroundStyle,
+				isContained = isContained,
+				cardCornerRadius = cornerRadius
+			})
 		else
 			v21 = nil
 		end

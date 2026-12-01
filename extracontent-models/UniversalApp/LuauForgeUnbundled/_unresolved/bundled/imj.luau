@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/_Index/DiscoveryAnalytics/DiscoveryAnalytics/CommonGameEvents")
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Localization/Localization"))

@@ -24,13 +24,9 @@ local fFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticP
 local fFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
 local fFlagProfileMomentsFeedRootRoute = SharedFlags.FFlagProfileMomentsFeedRootRoute
 local fFlagEnableArgus = SharedFlags.FFlagEnableArgus
-local fFlagEnableArgusImmersiveNav = SharedFlags.FFlagEnableArgusImmersiveNav
 local fFlagProfileRenderAvatarMoments = SharedFlags.FFlagProfileRenderAvatarMoments
 local FFlagProfileMomentsLoadFailureAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfileMomentsLoadFailureAnalytics")
-local v5 = fFlagProfileMomentsFeedRootRoute
-	and fFlagEnableArgus
-	and fFlagEnableArgusImmersiveNav
-	and fFlagProfileRenderAvatarMoments
+local v5 = fFlagProfileMomentsFeedRootRoute and fFlagEnableArgus and fFlagProfileRenderAvatarMoments
 local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/RobloxAppNavigation").NavigationCommands else nil
 
 local v6 = fFlagProfileMomentsFeedRootRoute or fFlagProfileRenderAvatarMoments

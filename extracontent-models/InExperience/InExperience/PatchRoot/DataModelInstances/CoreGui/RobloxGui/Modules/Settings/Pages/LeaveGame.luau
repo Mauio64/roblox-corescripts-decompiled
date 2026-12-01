@@ -67,6 +67,8 @@ local FFlagRefactorMenuConfirmationButtons = require(RobloxGui.Modules.Settings.
 
 local FFlagConfirmationButtonsUseGreyButtons = require(RobloxGui.Modules.Settings.Flags.FFlagConfirmationButtonsUseGreyButtons)
 
+local FFlagLeaveGameButtonKeepsFocusWhileLeaving = require(RobloxGui.Modules.Settings.Flags.FFlagLeaveGameButtonKeepsFocusWhileLeaving)
+
 local Constants2 = require(RobloxGui.Modules:WaitForChild("InGameMenu"):WaitForChild("Resources"):WaitForChild("Constants"))
 
 local InExperienceSideSheet = require(CorePackages.Workspace.Packages.InExperienceSideSheet)
@@ -88,6 +90,13 @@ local RobloxTranslator = require(CorePackages.Workspace.Packages.RobloxTranslato
 
 local function LeaveButtonsContainer(p)
 	local ref = React.useRef(nil)
+	local state, setState
+
+	if FFlagLeaveGameButtonKeepsFocusWhileLeaving then
+		state, setState = React.useState(false)
+	else
+		setState = nil
+	end
 
 	local v = useLastInput()
 	local v2 = useFocusGuiObject()
@@ -136,13 +145,48 @@ local function LeaveButtonsContainer(p)
 		end
 	end, { v, v2 })
 
+	if FFlagLeaveGameButtonKeepsFocusWhileLeaving then
+		local setShowLeaving = p.setShowLeaving
+		React.useEffect(function()
+			if not setShowLeaving then
+				return nil
+			end
+
+			setShowLeaving(function(flag: boolean)
+				setState(flag)
+
+				if flag then
+					v2(ref.current)
+				end
+			end)
+			return function()
+				setShowLeaving(nil)
+			end
+		end, { setShowLeaving, v2 })
+	end
+
 	local onActivated = React.useCallback(function()
+		if FFlagLeaveGameButtonKeepsFocusWhileLeaving then
+			setState(true)
+		end
+
 		if FFlagPioneerLeaveLogsOut and isPioneerLaunch() then
-			leaveGame(false, { leaveReason = PioneerLeaveReason.Logout, inhibitAppRating = true })
+			leaveGame(false, {
+				leaveReason = PioneerLeaveReason.Logout,
+				inhibitAppRating = true,
+				keepSelection = FFlagLeaveGameButtonKeepsFocusWhileLeaving and true or nil
+			})
 		elseif isPioneerLaunch() then
-			leaveGame(false, { shouldNativeExit = true })
+			leaveGame(false, {
+				shouldNativeExit = true,
+				keepSelection = FFlagLeaveGameButtonKeepsFocusWhileLeaving and true or nil
+			})
 		else
-			leaveGame(true)
+			leaveGame(true, FFlagLeaveGameButtonKeepsFocusWhileLeaving and { keepSelection = true } or nil)
+		end
+
+		if FFlagLeaveGameButtonKeepsFocusWhileLeaving and isPioneerLaunch() then
+			setState(false)
 		end
 	end, { leaveGame })
 
@@ -182,6 +226,7 @@ local function LeaveButtonsContainer(p)
 		LayoutOrder = 1,
 		ref = 0,
 		onActivated = 0,
+		isLoading = 0,
 		testId = 0
 	}
 	local variant
@@ -198,6 +243,12 @@ local function LeaveButtonsContainer(p)
 
 	v6.ref = ref
 	v6.onActivated = onActivated
+
+	if not FFlagLeaveGameButtonKeepsFocusWhileLeaving then
+		state = nil
+	end
+
+	v6.isLoading = state
 	v6.testId = FFlagPioneerLogoutButtonLabel and "--leave-game-page-button-leave" or nil
 	v5.LeaveButtonsContainer = createElement2(
 		View,
@@ -277,6 +328,11 @@ local function Initialize()
 		newPage.DontLeaveFunc(p)
 	end
 
+	newPage.ShowLeaving = nil
+	function newPage.SetShowLeaving(showLeaving)
+		newPage.ShowLeaving = showLeaving
+	end
+
 	newPage.TabHeader = nil
 
 	newPage.Page.Name = "LeaveGamePage"
@@ -286,9 +342,17 @@ local function Initialize()
 	if FFlagRefactorMenuConfirmationButtons then
 		function newPage.RenderPage()
 			newPage.PageRoot = ReactRoblox.createRoot(newPage.Page)
-			newPage.PageRoot:render(React.createElement(LeaveGameContainer, {
-				dontLeaveFromButton = newPage.DontLeaveFromButton
-			}))
+			local pageRoot = newPage.PageRoot
+			local createElement = React.createElement
+			local v = { dontLeaveFromButton = newPage.DontLeaveFromButton, setShowLeaving = 0 }
+			local setShowLeaving
+
+			if FFlagLeaveGameButtonKeepsFocusWhileLeaving then
+				setShowLeaving = newPage.SetShowLeaving
+			end
+
+			v.setShowLeaving = setShowLeaving
+			pageRoot:render(createElement(LeaveGameContainer, v))
 		end
 
 		function newPage.UnmountPage()

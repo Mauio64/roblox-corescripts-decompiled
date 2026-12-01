@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/BuildEventReceiver")
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/SharedExperimentDefinition/SharedExperimentDefinition"))

@@ -2,37 +2,43 @@ local InExperienceCloudPlay = script:FindFirstAncestor("InExperienceCloudPlay")
 local parent = InExperienceCloudPlay.Parent
 
 local Foundation = require(parent.Foundation)
+require(parent.InExperienceLocales)
 local TransientUIOverlay = require(parent.TransientUIOverlay)
+local CloudPlayTelemetry = require(InExperienceCloudPlay.CloudPlayTelemetry)
 local DefaultLoadingScreen = require(InExperienceCloudPlay.DefaultLoadingScreen)
 local UnsuccessfulJoin = require(InExperienceCloudPlay.UnsuccessfulJoin)
 
 local defineFastInt = game:DefineFastInt("CloudPlayUnsuccessfulJoinSnackbarSeconds", 7)
 
-local function showUnsuccessfulJoinSnackbar()
-	if not UnsuccessfulJoin.consumeUnsuccessfulJoin() then
+local function showUnsuccessfulJoinSnackbar(object)
+	local v, v2 = UnsuccessfulJoin.consumeUnsuccessfulJoin()
+
+	if not v then
 		return
 	end
 
-	local function show() -- 2 equivalent calls inferred from this helper
+	local function show()
 		TransientUIOverlay.displaySnackbar(
 			{
 				kind = "snackbar",
-				title = "Cloud Play isn't working. You're playing normally.",
+				title = object:Format("Feature.CloudClient.Label.CloudPlayJoinFailed"),
 				icon = Foundation.Enums.IconName.TriangleExclamation
 			},
 			defineFastInt
 		)
+
+		CloudPlayTelemetry.logUnsuccessfulJoinSnackbarShown(v2, "connection_failure")
 	end
 
 	if DefaultLoadingScreen.isRemoved() then
-		show() -- inferred equivalent call
+		show()
 		return
 	end
 
-	local v = nil
-	v = DefaultLoadingScreen.subscribeRemoved(function()
-		v()
-		show() -- inferred equivalent call
+	local v3 = nil
+	v3 = DefaultLoadingScreen.subscribeRemoved(function()
+		v3()
+		show()
 	end)
 end
 

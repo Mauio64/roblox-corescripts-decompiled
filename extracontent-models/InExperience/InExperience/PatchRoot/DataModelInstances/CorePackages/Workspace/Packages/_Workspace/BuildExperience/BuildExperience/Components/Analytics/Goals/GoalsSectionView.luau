@@ -8,6 +8,7 @@ local View = Foundation.View
 
 require(parent.DataHydration.CreatorAnalytics)
 require(BuildExperience.Analytics.AnalyticsWindow)
+local FFlagBuildAnalyticsFunnelTrackingCTA = require(BuildExperience.Flags.FFlagBuildAnalyticsFunnelTrackingCTA)
 local GoalCard = require(script.Parent.GoalCard)
 require(BuildExperience.Analytics.Goals.GoalTypes)
 require(script.Parent.useGoalsSectionViewModel)
@@ -19,7 +20,16 @@ local function GoalsSectionView(props)
 
 	for _, entry in props.entries do
 		local goal = entry.goal
-		children[goal.id] = React.createElement(GoalCard, {
+		local id = goal.id
+		local createElement = React.createElement
+		local onOpenChat
+
+		if FFlagBuildAnalyticsFunnelTrackingCTA then
+			onOpenChat = props.onOpenChat
+		end
+
+		children[id] = createElement(GoalCard, {
+			onOpenChat = onOpenChat,
 			onActivated = entry.onActivated,
 			goal = goal,
 			universeId = props.universeId,

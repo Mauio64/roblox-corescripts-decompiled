@@ -11,6 +11,7 @@ local Text = Foundation.Text
 
 require(parent.DataHydration.CreatorAnalytics)
 require(BuildExperience.Analytics.AnalyticsWindow)
+local FFlagBuildAnalyticsFunnelTrackingCTA = require(BuildExperience.Flags.FFlagBuildAnalyticsFunnelTrackingCTA)
 require(BuildExperience.Analytics.Goals.GoalTypes)
 local GoalLockedContent = require(script.Parent.GoalLockedContent)
 local GoalMetricRow = require(script.Parent.GoalMetricRow)
@@ -36,7 +37,16 @@ local function GoalCard(props)
 			latestAvailableTime = props.latestByMetric[metricSummary.source.query.metric]
 		end
 
-		children[metricSummary.id] = React.createElement(GoalMetricRow, {
+		local id = metricSummary.id
+		local createElement = React.createElement
+		local onOpenChat
+
+		if FFlagBuildAnalyticsFunnelTrackingCTA then
+			onOpenChat = props.onOpenChat
+		end
+
+		children[id] = createElement(GoalMetricRow, {
+			onOpenChat = onOpenChat,
 			title = v[metricSummary.id],
 			universeId = props.universeId,
 			summary = metricSummary,

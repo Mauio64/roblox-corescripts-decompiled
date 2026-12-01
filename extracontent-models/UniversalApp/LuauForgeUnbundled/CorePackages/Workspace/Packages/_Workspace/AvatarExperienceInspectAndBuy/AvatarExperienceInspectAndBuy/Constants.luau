@@ -1,6 +1,7 @@
 local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceFlags")
 local fFlagAXInspectAndBuyMakeupSupport = AvatarExperienceFlags.FFlagAXInspectAndBuyMakeupSupport
 local fFlagAXCatalogBackgroundsSupport = AvatarExperienceFlags.FFlagAXCatalogBackgroundsSupport
+local fFlagAXInspectAndBuySpawnEffects = AvatarExperienceFlags.FFlagAXInspectAndBuySpawnEffects
 
 local PriceStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceInspectAndBuy/Enums/PriceStatus")
 local v5 = {}
@@ -39,6 +40,10 @@ end
 
 if fFlagAXCatalogBackgroundsSupport then
 	v5.AssetLocalizationKeys[tostring(Enum.AssetType.AvatarBackground.Value)] = "Feature.Avatar.Label.Backgrounds"
+end
+
+if fFlagAXInspectAndBuySpawnEffects then
+	v5.AssetLocalizationKeys[tostring(97)] = "Feature.Avatar.Label.SpawnEffects"
 end
 
 v5.BundleLocalizationKeys = {

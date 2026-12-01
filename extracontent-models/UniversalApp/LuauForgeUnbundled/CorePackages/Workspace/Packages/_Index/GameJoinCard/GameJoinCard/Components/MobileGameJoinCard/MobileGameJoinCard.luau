@@ -33,6 +33,7 @@ local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Ga
 local fFlagMobileGameJoinCardGamepadSupport = SharedFlags.FFlagMobileGameJoinCardGamepadSupport
 local fFlagGameJoinCardOptionalActions = SharedFlags.FFlagGameJoinCardOptionalActions
 local fFlagGameJoinCardContent = SharedFlags.FFlagGameJoinCardContent
+local fFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 local useGameJoinCardGamepadNavigation, assignPrimaryFocusRef
 
 if fFlagMobileGameJoinCardGamepadSupport then
@@ -276,7 +277,8 @@ local function MobileGameJoinCard(props)
 				},
 				props.onClose,
 				function(props2, p2)
-					return React.createElement(button, {
+					local createElement = React.createElement
+					local v40 = {
 						ref = props2.focusRef,
 						text = props2.text,
 						onActivated = function()
@@ -287,8 +289,13 @@ local function MobileGameJoinCard(props)
 						isLoading = props2.isLoading,
 						isDisabled = props2.isDisabled,
 						width = props2.width,
-						LayoutOrder = p2
-					})
+						LayoutOrder = p2,
+						testId = 0
+					}
+
+					local v41 = if fFlagLuaAppAddTestIdsForArrow then `--game-join-card-action-{props2.id}` else nil
+					v40.testId = v41
+					return createElement(button, v40)
 				end
 			)
 		end
@@ -632,7 +639,8 @@ local function MobileGameJoinCard(props)
 					isLoading = props.isLoading,
 					isDisabled = not props.isInExperience,
 					width = UDim.new(1, 0),
-					LayoutOrder = 1
+					LayoutOrder = 1,
+					testId = fFlagLuaAppAddTestIdsForArrow and "--game-join-card-action-JoinExperience" or nil
 				})
 			end
 
@@ -661,7 +669,8 @@ local function MobileGameJoinCard(props)
 				variant = buttonVariant.Utility,
 				inputSize = inputSize.Medium,
 				width = UDim.new(1, 0),
-				LayoutOrder = 3
+				LayoutOrder = 3,
+				testId = fFlagLuaAppAddTestIdsForArrow and "--game-join-card-action-ViewProfile" or nil
 			}) else nil
 			v36.SecondaryButton = v75
 		end

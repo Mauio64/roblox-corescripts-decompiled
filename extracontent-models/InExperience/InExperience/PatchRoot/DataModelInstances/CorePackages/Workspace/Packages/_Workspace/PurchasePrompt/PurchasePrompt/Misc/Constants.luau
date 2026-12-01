@@ -35,6 +35,16 @@ return strict({
 		},
 		"Constants.ProductType"
 	),
+	SaleLocationType = strict({
+		Invalid = "Invalid",
+		ShopOnly = "ShopOnly",
+		MyExperiencesOnly = "MyExperiencesOnly",
+		ShopAndMyExperiences = "ShopAndMyExperiences",
+		ExperiencesById = "ExperiencesById",
+		ShopAndAllExperiences = "ShopAndAllExperiences",
+		ExperiencesDevApiOnly = "ExperiencesDevApiOnly",
+		ShopAndExperiencesById = "ShopAndExperiencesById"
+	}, "Constants.SaleLocationType"),
 	Currency = strict({ Robux = 1 }, "Constants.Currency"),
 	TermsOfUse = strict(
 		{

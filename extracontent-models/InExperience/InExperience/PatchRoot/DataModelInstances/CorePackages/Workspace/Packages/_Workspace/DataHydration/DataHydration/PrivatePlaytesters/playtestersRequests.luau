@@ -10,16 +10,16 @@ local withCsrfRetry = require(DataHydration.withCsrfRetry)
 local fetch = HttpClient.fetch
 local asPromise = HttpClient.asPromise
 
-local function playtestersUrl(p: string, p2: number) -- 3 equivalent calls inferred from this helper
+local function playtestersUrl(p: string, p2: number) -- 4 equivalent calls inferred from this helper
 	return ("%s/v1/universes/%d/configuration/playtesters"):format(p, p2)
 end
 
-local function resolveBase(options) -- 3 equivalent calls inferred from this helper
+local function resolveBase(options) -- 4 equivalent calls inferred from this helper
 	local v = options or {}
 	return v.network, v.baseUrl or UrlBase.new("develop")
 end
 
-local function resolveMutatingNetwork(options) -- 2 equivalent calls inferred from this helper
+local function resolveMutatingNetwork(options) -- 3 equivalent calls inferred from this helper
 	return (options or {}).network or withCsrfRetry(HttpClient.createRequestInternalNetwork())
 end
 
@@ -50,6 +50,34 @@ local function decodePlaytesterIds(p)
 	return result
 end
 
+local function decodeEligibleIds(p)
+	local playtesters
+
+	if type(p) == "table" then
+		playtesters = p.playtesters
+	end
+
+	if type(playtesters) ~= "table" then
+		error("playtesters eligibility response has no playtesters list")
+	end
+
+	local userIds = {}
+
+	for _, playtester in playtesters do
+		if type(playtester) ~= "table" then
+			continue
+		end
+
+		local userId = playtester.userId
+
+		if playtester.isEligible == true and type(userId) == "number" then
+			table.insert(userIds, userId)
+		end
+	end
+
+	return userIds
+end
+
 local PlaytestersRequests = {}
 
 function PlaytestersRequests.fetchPlaytesters(p: number, options)
@@ -74,6 +102,19 @@ function PlaytestersRequests.addPlaytester(p: number, playtesters, options)
 		analyticsKey = "private-playtesters.add",
 		legacy = true,
 		decode = decodePlaytesterIds
+	})))
+end
+
+function PlaytestersRequests.fetchEligiblePlaytesters(p: number, playtesters, options)
+	local _, v = resolveBase(options) -- inferred equivalent call
+	return asPromise((fetch({
+		network = resolveMutatingNetwork(options), -- inferred equivalent call
+		method = "POST",
+		url = playtestersUrl(v, p) .. "/eligibility", -- inferred equivalent call
+		body = { playtesters = playtesters },
+		analyticsKey = "private-playtesters.eligibility",
+		legacy = true,
+		decode = decodeEligibleIds
 	})))
 end
 

@@ -16,6 +16,21 @@ local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 local HttpService = game:GetService("HttpService")
 local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableAEGIS2CommsFAEUpsell = SharedFlags.FFlagEnableAEGIS2CommsFAEUpsell
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagAgeVerificationFocusNav = SharedFlags2.FFlagAgeVerificationFocusNav
+local FocusNavigationUtils
+
+if FFlagAgeVerificationFocusNav then
+	FocusNavigationUtils = require(parent.FocusNavigationUtils)
+end
+
+local InputHandlers
+
+if FFlagAgeVerificationFocusNav then
+	InputHandlers = require(parent.InputHandlers)
+else
+	InputHandlers = nil
+end
 
 local SocialUpsellAnalytics = require(SocialUpsell.Analytics.SocialUpsellAnalytics)
 require(SocialUpsell.Analytics.Enum.UpsellEntrySurfaceType)
@@ -28,6 +43,23 @@ local EventTypes = SocialLuaAnalytics.Analytics.Enums.EventTypes
 local FIntMaxDaysToShowCountDownLabel = require(SocialUpsell.Flag.FIntMaxDaysToShowCountDownLabel)
 local FIntMinDaysToShowCountdownLabel = require(SocialUpsell.Flag.FIntMinDaysToShowCountdownLabel)
 local useSocialUpsellOverlayController = require(SocialUpsell.Hooks.useSocialUpsellOverlayController)
+local focusNavigationEventNameEnum
+
+if FFlagAgeVerificationFocusNav then
+	focusNavigationEventNameEnum = FocusNavigationUtils.FocusNavigationEventNameEnum
+else
+	focusNavigationEventNameEnum = nil
+end
+
+local navigateBacks
+
+if FFlagAgeVerificationFocusNav then
+	navigateBacks = {}
+	navigateBacks[Enum.KeyCode.ButtonB] = focusNavigationEventNameEnum.NavigateBack
+	navigateBacks[Enum.KeyCode.Escape] = focusNavigationEventNameEnum.NavigateBack
+else
+	navigateBacks = nil
+end
 
 local minHeightFor = Responsive.BreakpointConfig.getMinHeightFor(Responsive.Keys.Medium)
 
@@ -74,9 +106,9 @@ return function(p)
 	local v3 = useSocialUpsellOverlayController(v2.isInExperience)
 	local ref = React.useRef(nil)
 	local vector2 = Vector2.new(useScaledValue(320), useScaledValue(180))
-	local ref3, v4 = ReactFocusNavigation.useDefaultFocusBehavior()
+	local ref3, ref4 = ReactFocusNavigation.useDefaultFocusBehavior()
 	local ref2 = React.useRef(nil)
-	local ref4 = ReactUtils.useComposedRef(v4, ref2)
+	local ref5 = ReactUtils.useComposedRef(ref4, ref2)
 
 	React.useEffect(function()
 		local scrollingFrame = ref2.current and ref2.current:FindFirstChildWhichIsA("ScrollingFrame", true)
@@ -86,7 +118,7 @@ return function(p)
 		end
 	end, {})
 
-	local v5 = React.useMemo(function()
+	local v4 = React.useMemo(function()
 		return v2.impressionId or HttpService:GenerateGUID(false)
 	end, { v2.impressionId, v2.upsellEntrySurface, v2.upsellPurpose, v2.upsellEntryComponent })
 
@@ -98,18 +130,18 @@ return function(p)
 		)
 	end, { v2.upsellEntrySurface, v2.upsellEntryComponent })
 
-	local v6 = useLocalization({
+	local v5 = useLocalization({
 		daysLeft = "Feature.FAE.Label.DaysLeft",
 		dayLeft = "Feature.FAE.Label.DayLeft"
 	})
 
-	local v7 = React.useMemo(function()
+	local v6 = React.useMemo(function()
 		if v2.countDownBadge then
-			return fn(v2.countDownBadge.deadlineUtcTimestamp, v6)
+			return fn(v2.countDownBadge.deadlineUtcTimestamp, v5)
 		end
 
 		return nil
-	end, { v2.countDownBadge, v6 })
+	end, { v2.countDownBadge, v5 })
 
 	local text = React.useMemo(function()
 		if not v2.countDownBadge then
@@ -120,89 +152,108 @@ return function(p)
 			return v2.countDownBadge.text
 		end
 
-		return v7
-	end, { v7, v2.countDownBadge })
-	local v8
+		return v6
+	end, { v6, v2.countDownBadge })
+	local v7
 
 	if FFlagEnableAEGIS2CommsFAEUpsell then
-		v8 = SignalsReact.useSignalState(getViewportSize)
+		v7 = SignalsReact.useSignalState(getViewportSize)
 	else
-		v8 = useSelector(function(p2)
+		v7 = useSelector(function(p2)
 			return p2.ScreenSize
 		end)
 	end
 
-	local v9 = minHeightFor <= v8.Y
+	local v8 = minHeightFor <= v7.Y
 
 	React.useEffect(function()
-		if v5 and ref.current ~= v5 then
+		if v4 and ref.current ~= v4 then
 			SocialUpsellAnalytics.logUpsellEvent(EventTypes.SocialUpsellShown, {
 				upsellPurpose = v2.upsellPurpose,
 				upsellEntrySurface = v2.upsellEntrySurface,
 				upsellStage = upsellStage,
-				upsellImpressionId = v5,
+				upsellImpressionId = v4,
 				upsellComponent = UpsellComponent.Modal,
 				upsellEntryComponent = v2.upsellEntryComponent
 			})
 
-			ref.current = v5
+			ref.current = v4
 		end
-	end, { v2.upsellEntrySurface, v2.upsellPurpose, v5, upsellStage, v2.upsellEntryComponent })
+	end, { v2.upsellEntrySurface, v2.upsellPurpose, v4, upsellStage, v2.upsellEntryComponent })
 
-	local v10 = React.useCallback(function(btn: string)
+	local v9 = React.useCallback(function(btn: string)
 		SocialUpsellAnalytics.logUpsellEvent(EventTypes.SocialUpsellButtonClick, {
 			upsellPurpose = v2.upsellPurpose,
 			upsellEntrySurface = v2.upsellEntrySurface,
 			upsellStage = upsellStage,
-			upsellImpressionId = v5,
+			upsellImpressionId = v4,
 			upsellComponent = UpsellComponent.Modal,
 			btn = btn,
 			upsellEntryComponent = v2.upsellEntryComponent
 		})
-	end, { v2.upsellEntrySurface, v2.upsellPurpose, v5, upsellStage, v2.upsellEntryComponent })
+	end, { v2.upsellEntrySurface, v2.upsellPurpose, v4, upsellStage, v2.upsellEntryComponent })
 
 	local onActivated = React.useCallback(function()
-		v10(Constants.UPSELL_OVERLAY_BUTTON_ACTION.Primary)
+		v9(Constants.UPSELL_OVERLAY_BUTTON_ACTION.Primary)
 		v2.primaryAction.onActivated()
-	end, { v2.primaryAction, v10 })
+	end, { v2.primaryAction, v9 })
 
 	local onClose = React.useCallback(function()
-		v10(Constants.UPSELL_OVERLAY_BUTTON_ACTION.Dismiss)
+		v9(Constants.UPSELL_OVERLAY_BUTTON_ACTION.Dismiss)
 		v3.closeSocialOverlay()
 
 		if v2.onClose then
 			v2.onClose()
 		end
-	end, { v10, v2.onClose, v3.closeSocialOverlay })
+	end, { v9, v2.onClose, v3.closeSocialOverlay })
+
+	if FFlagAgeVerificationFocusNav then
+		local v10 = React.useMemo(function()
+			return InputHandlers.onRelease(function(object)
+				onClose()
+				object:cancel()
+			end)
+		end, { onClose })
+		local v11 = ReactFocusNavigation.useEventMap(navigateBacks)
+		local v12 = ReactFocusNavigation.useEventHandler(focusNavigationEventNameEnum.NavigateBack, v10, nil, v11)
+
+		ref4 = ReactUtils.useComposedRef(ref4, v12)
+	end
 
 	local actions = React.useMemo(function()
-		local v11 = {}
-		table.insert(v11, {
+		local v10 = {}
+		table.insert(v10, {
 			text = v2.primaryAction.text,
 			variant = ButtonVariant.Emphasis,
 			onActivated = onActivated,
 			ref = ref3
 		})
 
-		return v11
+		return v10
 	end, { onActivated, v2.primaryAction, ref3 })
 
 	local createElement = React.createElement
 	local root = Dialog.Root
-	local v11 = {
+	local v10 = {
 		size = DialogSize.Medium,
 		hasBackdrop = true,
 		closeOnClickOutside = true,
 		onClose = onClose,
-		ref = ref4
+		ref = 0
 	}
+
+	if FFlagAgeVerificationFocusNav then
+		ref5 = ref2
+	end
+
+	v10.ref = ref5
 
 	local createElement2 = React.createElement
 	local content = Dialog.Content
 	local createElement3 = React.createElement
 	local image
 
-	if v2.imageId and v9 then
+	if v2.imageId and v8 then
 		image = React.createElement(Image, {
 			tag = "size-full-full self-center content-emphasis",
 			Image = v2.imageId,
@@ -248,7 +299,7 @@ return function(p)
 		})
 	end
 
-	return createElement(root, v11, {
+	local element = createElement(root, v10, {
 		DialogContent = createElement2(content, {}, {
 			Content = createElement3(
 				View,
@@ -272,4 +323,16 @@ return function(p)
 			actions = actions
 		})
 	})
+
+	if FFlagAgeVerificationFocusNav then
+		return React.createElement("Frame", {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			ref = ref4
+		}, {
+			Dialog = element
+		})
+	end
+
+	return element
 end

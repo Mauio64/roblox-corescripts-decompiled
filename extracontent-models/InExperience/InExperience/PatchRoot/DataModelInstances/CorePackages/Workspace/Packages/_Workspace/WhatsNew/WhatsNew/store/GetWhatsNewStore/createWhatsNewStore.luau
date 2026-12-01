@@ -5,6 +5,7 @@ local parent = WhatsNew.Parent
 
 local Enums = require(WhatsNew.Enums)
 local EntryStorage = require(WhatsNew.storage.EntryStorage)
+local FFlagWhatsNewCompleteOnOpenAction = require(WhatsNew.Flags.FFlagWhatsNewCompleteOnOpenAction)
 local Signals = require(parent.Signals)
 require(WhatsNew.Types)
 local WhatsNewTelemetry = require(WhatsNew.telemetry.WhatsNewTelemetry)
@@ -66,7 +67,7 @@ local function findFirstEligibleTipIndex(p) -- 4 equivalent calls inferred from 
 	return nil
 end
 
-local function findNextVisibleTipIndexFrom(p, p2: number) -- 2 equivalent calls inferred from this helper
+local function findNextVisibleTipIndexFrom(p, p2: number) -- 3 equivalent calls inferred from this helper
 	for i = p2, #p.tourTips do
 		if p.tourTips[i].toShow then
 			return i
@@ -144,7 +145,7 @@ local function popScopeStack(list) -- 1 equivalent call inferred from this helpe
 	return item, clone
 end
 
-local function markEntrySeen(id: string) -- 3 equivalent calls inferred from this helper
+local function markEntrySeen(id: string) -- 4 equivalent calls inferred from this helper
 	EntryStorage.markSeen(id, dateTime.now():ToIsoDate())
 end
 
@@ -622,19 +623,47 @@ local function createWhatsNewStore()
 		end
 
 		local currentEntry = v4.currentEntry
-		local gateway = currentEntry.gateway
 
-		if
-			gateway == nil
-			or gateway.openActionKey ~= openActionKey
-			or v4.currentScopeTour ~= nil and v4.currentScopeTour.id == gateway.scope.id
-			or findFirstEligibleTipIndex(gateway.scope) == nil -- inferred equivalent call
-		then
-			return
+		if FFlagWhatsNewCompleteOnOpenAction and currentEntry.completeOnOpenActionKey == openActionKey then
+			markEntrySeen(currentEntry.id) -- inferred equivalent call
+			local currentScopeTour = v4.currentScopeTour
+			local globalStepIndex
+
+			if v4.globalStepIndex ~= nil then
+				globalStepIndex = v4.globalStepIndex + 1
+			end
+
+			if currentScopeTour ~= nil and globalStepIndex ~= nil and globalStepIndex < v4.globalTotalSteps then
+				local nextVisibleTipIndexFrom = findNextVisibleTipIndexFrom(currentScopeTour, v4.currentTipIndex + 1) -- inferred equivalent call
+
+				if nextVisibleTipIndexFrom ~= nil then
+					showTipAt(
+						currentScopeTour,
+						nextVisibleTipIndexFrom,
+						currentScopeTour.tourTips[nextVisibleTipIndexFrom],
+						{ globalStepIndex = globalStepIndex }
+					)
+
+					return
+				end
+			end
+
+			completeTour()
+		else
+			local gateway = currentEntry.gateway
+
+			if
+				gateway == nil
+				or gateway.openActionKey ~= openActionKey
+				or v4.currentScopeTour ~= nil and v4.currentScopeTour.id == gateway.scope.id
+				or findFirstEligibleTipIndex(gateway.scope) == nil -- inferred equivalent call
+			then
+				return
+			end
+
+			markEntrySeen(currentEntry.id) -- inferred equivalent call
+			tryEnterNestedScope({ openActionKey = openActionKey })
 		end
-
-		markEntrySeen(currentEntry.id) -- inferred equivalent call
-		tryEnterNestedScope({ openActionKey = openActionKey })
 	end
 
 	local function notifyScopeClosed(p: string)

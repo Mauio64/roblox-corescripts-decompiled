@@ -22,6 +22,13 @@ local fFlagMomentsPostFeedback = SharedFlags.FFlagMomentsPostFeedback
 local v5 = if fFlagMomentsComments then require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Comments/Sheet") else nil
 local FFlagMomentsCreatorAnalytics = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsCreatorAnalytics")
 local v6 = if FFlagMomentsCreatorAnalytics then require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/PostInsights") else nil
+local FFlagMomentsEngagementToasts = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsEngagementToasts")
+
+local v7 = if FFlagMomentsEngagementToasts then require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Engagement/activitySubscription") else nil
+
+local v8 = if FFlagMomentsEngagementToasts then require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Engagement/GetNextToastCoordinator") else nil
+
+local v9 = if FFlagMomentsEngagementToasts then require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Engagement/EngagementToastPresenter") else nil
 
 local function closeSheets(p2)
 	getExperienceDetailsSheetStore(false).close()
@@ -42,19 +49,19 @@ end
 local function ignoreTopShellChange(p2) end
 
 local function MomentsHostShell(props)
-	local v7
+	local v10
 
 	if FFlagMomentsOverlaysInTopShellOnly or fFlagProfileRenderAvatarMoments then
-		local v9 = if FFlagMomentsOverlaysInTopShellOnly then closeSheets else ignoreTopShellChange
-		v7 = useIsTopMomentsShell(v9)
+		local v12 = if FFlagMomentsOverlaysInTopShellOnly then closeSheets else ignoreTopShellChange
+		v10 = useIsTopMomentsShell(v12)
 	else
-		v7 = true
+		v10 = true
 	end
 
 	local useMemo = React.useMemo
 	local function fn()
-		local v8 = {
-			isTopShell = if fFlagProfileRenderAvatarMoments then v7 else nil,
+		local v11 = {
+			isTopShell = if fFlagProfileRenderAvatarMoments then v10 else nil,
 			openProfile = props.openProfile,
 			openOwnMoments = props.openOwnMoments,
 			openAvatarMomentsCreation = 0,
@@ -64,41 +71,56 @@ local function MomentsHostShell(props)
 			openBlockUser = 0
 		}
 
-		local v10 = if fFlagMomentsCreateAvatarPosts then props.openAvatarMomentsCreation else nil
-		v8.openAvatarMomentsCreation = v10
+		local v13 = if fFlagMomentsCreateAvatarPosts then props.openAvatarMomentsCreation else nil
+		v11.openAvatarMomentsCreation = v13
 
-		v8.openMomentsFeedReport = props.openMomentsFeedReport
-		local v11 = if fFlagMomentsAvatarLookTryOn then props.openAvatarLookTryOn else nil
-		v8.openAvatarLookTryOn = v11
-		v8.openMomentCommentReport = props.openMomentCommentReport
-		v8.openBlockUser = props.openBlockUser
-		return v8
+		v11.openMomentsFeedReport = props.openMomentsFeedReport
+		local v14 = if fFlagMomentsAvatarLookTryOn then props.openAvatarLookTryOn else nil
+		v11.openAvatarLookTryOn = v14
+		v11.openMomentCommentReport = props.openMomentCommentReport
+		v11.openBlockUser = props.openBlockUser
+		return v11
 	end
 
-	local v9 = if fFlagProfileRenderAvatarMoments then v7 else nil
+	local v12 = if fFlagProfileRenderAvatarMoments then v10 else nil
 	local openProfile = props.openProfile
 	local openOwnMoments = props.openOwnMoments
 	local openAvatarMomentsCreation = if fFlagMomentsCreateAvatarPosts then props.openAvatarMomentsCreation else nil
 	local openMomentsFeedReport = props.openMomentsFeedReport
 	local openMomentCommentReport = props.openMomentCommentReport
 	local openBlockUser = props.openBlockUser
-	local v10 = if fFlagMomentsAvatarLookTryOn then props.openAvatarLookTryOn else nil
-	local v11 = useMemo(fn, {
-		v9,
+	local v13 = if fFlagMomentsAvatarLookTryOn then props.openAvatarLookTryOn else nil
+	local v14 = useMemo(fn, {
+		v12,
 		openProfile,
 		openOwnMoments,
 		openAvatarMomentsCreation,
 		openMomentsFeedReport,
 		openMomentCommentReport,
 		openBlockUser,
-		v10
+		v13
 	})
 
-	local v12 = not FFlagMomentsOverlaysInTopShellOnly or v7
+	if FFlagMomentsEngagementToasts and v7 ~= nil and v8 ~= nil then
+		local subscribe = v7.subscribe
+		local v15 = v8
+
+		React.useEffect(function()
+			local v16 = v15(false)
+			subscribe({
+				onActivityPing = v16.ping,
+				onReconnected = function()
+					v16.request("live")
+				end
+			})
+		end, {})
+	end
+
+	local v15 = not FFlagMomentsOverlaysInTopShellOnly or v10
 
 	local createElement = React.createElement
 	local provider = MomentsSessionContext.MomentsSessionContext.Provider
-	local v13 = { value = props.sessionStore }
+	local v16 = { value = props.sessionStore }
 
 	local createElement2 = React.createElement
 	local provider2 = MomentsHostContext.MomentsHostContext.Provider
@@ -107,29 +129,31 @@ local function MomentsHostShell(props)
 	local fragment = React.Fragment
 
 	local children = props.children
-	local v18 = if v12 then React.createElement(experienceDetailsSheet) else nil
-	local v19
+	local v21 = if v15 then React.createElement(experienceDetailsSheet) else nil
+	local v22
 
-	if fFlagMomentsComments and v5 ~= nil and v12 then
-		v19 = React.createElement(v5.CommentsSheetContainer)
+	if fFlagMomentsComments and v5 ~= nil and v15 then
+		v22 = React.createElement(v5.CommentsSheetContainer)
 	end
 
-	local v20
+	local v23
 
-	if FFlagMomentsCreatorAnalytics and v6 ~= nil and v12 then
-		v20 = React.createElement(v6.PostInsightsPageContainer)
+	if FFlagMomentsCreatorAnalytics and v6 ~= nil and v15 then
+		v23 = React.createElement(v6.PostInsightsPageContainer)
 	end
 
-	local v21
+	local v24
 
-	if fFlagMomentsPostFeedback and v12 then
-		v21 = React.createElement(getPostStatusCardContainer())
+	if fFlagMomentsPostFeedback and v15 then
+		v24 = React.createElement(getPostStatusCardContainer())
 	end
 
-	local v22 = if v12 then React.createElement(ToastOverlay) else nil
-	return createElement(provider, v13, {
-		Host = createElement2(provider2, { value = v11 }, {
-			Content = createElement3(fragment, nil, children, v18, v19, v20, v21, v22)
+	local v25 = if v15 then React.createElement(ToastOverlay) else nil
+
+	local v26 = if FFlagMomentsEngagementToasts and v9 ~= nil and v15 then React.createElement(v9) else nil
+	return createElement(provider, v16, {
+		Host = createElement2(provider2, { value = v14 }, {
+			Content = createElement3(fragment, nil, children, v21, v22, v23, v24, v25, v26)
 		})
 	})
 end

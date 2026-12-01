@@ -14,6 +14,7 @@ local GameCardGroupable = require(script.Parent.GameCardComponents.GameCardGroup
 local MomentShareCardContainer = require(script.Parent.MomentShareCard.MomentShareCardContainer)
 local MomentAssetCard = require(script.Parent.MomentShareCard.MomentAssetCard)
 local PlusReferralAssetCard = require(script.Parent.PlusReferralAssetCard.PlusReferralAssetCard)
+local GenericShareLinkAssetCard = require(script.Parent.GenericShareLinkAssetCard.GenericShareLinkAssetCard)
 local isAssetCardClassification = require(script.Parent.isAssetCardClassification)
 local MessageGroupShape = require(AppChat.Components.ChatConversation.Grouping.MessageGroupShape)
 local ShareLinkClassification = require(AppChat.Components.ChatConversation.Utils.RobloxUrlUtils.ShareLinkClassification)
@@ -35,6 +36,7 @@ local FFlagAppChatResolveShareLinkV2 = require(AppChat.Flags.FFlagAppChatResolve
 local FFlagAppChatMomentShareCard = require(AppChat.Flags.FFlagAppChatMomentShareCard)
 local FFlagAppChatIntrinsicAssetCardHeight = require(AppChat.Flags.FFlagAppChatIntrinsicAssetCardHeight)
 local FFlagAppChatShareLinkV2Fallbacks = require(AppChat.Flags.FFlagAppChatShareLinkV2Fallbacks)
+local FFlagAppChatGenericShareLinkCard = require(AppChat.Flags.FFlagAppChatGenericShareLinkCard)
 
 local frozen = table.freeze({
 	direction = MessageGroupShape.Direction.Incoming,
@@ -132,6 +134,40 @@ local function ShareLinkV2Container(props)
 				momentId = v3.momentId,
 				targetIdType = v3.targetIdType,
 				openMomentsDeepLink = props.openMomentsDeepLink,
+				groupShape = groupShape,
+				mediaRef = props.mediaRef
+			})
+		end
+
+		if
+			FFlagAppChatGenericShareLinkCard
+			and v3
+			and v3.type == ShareLinkClassification.Unhandled
+			and props.shareLink.url
+		then
+			return React.createElement(GenericShareLinkAssetCard, {
+				linkId = linkId,
+				url = props.shareLink.url,
+				linkType = v3.linkType,
+				preview = v3.preview,
+				isInvalid = false,
+				groupShape = groupShape,
+				mediaRef = props.mediaRef
+			})
+		end
+
+		if
+			FFlagAppChatGenericShareLinkCard
+			and v3
+			and v3.type == ShareLinkClassification.Invalid
+			and props.shareLink.url
+		then
+			return React.createElement(GenericShareLinkAssetCard, {
+				linkId = linkId,
+				url = props.shareLink.url,
+				linkType = v3.linkType,
+				isInvalid = true,
+				status = v3.status,
 				groupShape = groupShape,
 				mediaRef = props.mediaRef
 			})

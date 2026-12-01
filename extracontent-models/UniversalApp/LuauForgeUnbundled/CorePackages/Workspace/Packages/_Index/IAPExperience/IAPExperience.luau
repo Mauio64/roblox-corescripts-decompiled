@@ -26,6 +26,7 @@ return {
 	ProductPurchaseRobuxUpsell = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/ProductPurchaseRobuxUpsell/ProductPurchaseRobuxUpsell"),
 	LeaveRobloxAlert = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Generic/LeaveRobloxPrompt"),
 	PreparePaymentCheck = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Generic/PreparePaymentCheck"),
+	ManageRecommendationsInputOwner = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Generic/ManageRecommendationsMenu/ManageRecommendationsInputOwner"),
 	Api = {
 		PaymentsGateway = {
 			GetUpsellSuggestions = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Api/PaymentsGateway/GetUpsellSuggestions"),
@@ -37,7 +38,9 @@ return {
 		FFlagEnableRobuxUpsellPlusButtonExperiment = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Flags/FFlagEnableRobuxUpsellPlusButtonExperiment"),
 		GetFStringMobilePopularItemBadgingLayer = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Flags/GetFStringMobilePopularItemBadgingLayer"),
 		FFlagPopularFillIconEnabled = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Flags/FFlagPopularFillIconEnabled"),
-		GetFStringPopularFillIconLocation = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Flags/GetFStringPopularFillIconLocation")
+		GetFStringPopularFillIconLocation = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Flags/GetFStringPopularFillIconLocation"),
+		FFlagPurchasePromptVLOPUpsellSettingsEntryPoint = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Flags/FFlagPurchasePromptVLOPUpsellSettingsEntryPoint"),
+		FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Flags/FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint")
 	},
 	GetEnableConsolePreparePaymentCheck = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Flags/getEnableConsolePreparePaymentCheck"),
 	PurchaseFlow = {
@@ -45,8 +48,6 @@ return {
 		BuyRobuxFlowState = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/PurchaseFlow/BuyRobux/BuyRobuxFlowState"),
 		RobuxUpsellFlow = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/PurchaseFlow/RobuxUpsell/RobuxUpsellFlow"),
 		RobuxUpsellFlowState = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/PurchaseFlow/RobuxUpsell/RobuxUpsellFlowState"),
-		PremiumUpsellFlow = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/PurchaseFlow/PremiumUpsell/PremiumUpsellFlow"),
-		PremiumUpsellFlowState = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/PurchaseFlow/PremiumUpsell/PremiumUpsellFlowState"),
 		PurchaseErrorType = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Enums/PurchaseErrorType"),
 		U13ConfirmType = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Generic/U13ConfirmType"),
 		SubscriptionPurchaseFlow = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/PurchaseFlow/Subscription/SubscriptionPurchaseFlow"),

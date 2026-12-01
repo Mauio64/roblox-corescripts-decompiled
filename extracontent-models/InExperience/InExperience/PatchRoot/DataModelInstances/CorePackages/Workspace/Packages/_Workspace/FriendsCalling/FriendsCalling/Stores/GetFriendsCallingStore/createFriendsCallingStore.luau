@@ -54,78 +54,68 @@ end
 
 return function(instance)
 	local signal, v = Signals.createSignal({})
-	local signal2, v2 = Signals.createSignal(0)
-	local count = 0
-	local signal3, v3 = Signals.createSignal(0)
+	local signal2, v2 = Signals.createSignal(true)
 	local getCall = Signals.createComputed(function(p)
 		return signal(p)[1]
 	end)
 
 	local getCallId = Signals.createComputed(function(p)
-		local v4 = getCall(p)
-		return if v4 then v4.callId else nil
+		local v3 = getCall(p)
+		return if v3 then v3.callId else nil
 	end)
 
 	local getHasCall = Signals.createComputed(function(p): boolean
 		return getCall(p) ~= nil
 	end)
 
-	local getWindowView = Signals.createComputed(function(p)
-		return { hasCall = getHasCall(p), session = signal2(p) }
-	end)
-
-	local v4 = {}
-	local count2 = 0
-	local count3 = 0
-	local v5 = false
+	local v3 = {}
+	local count = 0
+	local v4 = false
 
 	local function publish()
-		local clone = table.clone(v4)
+		local clone = table.clone(v3)
 		table.sort(clone, function(a, b): boolean
 			return a.arrivalOrder < b.arrivalOrder
 		end)
 
-		local v6 = {}
+		local v5 = {}
 
-		for _, v7 in clone do
-			table.insert(v6, readCall(v7.instance))
+		for _, v6 in clone do
+			table.insert(v5, readCall(v6.instance))
 		end
 
-		local v7 = #v6 > 0
-		local v8 = v5 and not v7
-		v5 = v7
+		local v6 = #v5 > 0
+		local v7 = v4 and not v6
+		v4 = v6
+		v(v5)
 
-		v(v6)
-
-		if v8 then
-			count3 += 1
-			v2(count3)
+		if v7 then
+			v2(true)
 		end
 
-		local v9 = v6[1]
+		local v8 = v5[1]
 		Logger:debug(
-			"{} - published: hasCall={}, session={}, callId={}, phase={}, endReason={}, participants={}",
+			"{} - published: hasCall={}, callId={}, phase={}, endReason={}, participants={}",
 			script.Name,
-			tostring(v7),
-			count3,
-			v9 and v9.callId or "",
-			not v9 and "" or v9.phase.Name,
-			not v9 and "" or v9.endReason.Name,
-			v9 and #v9.participants or 0
+			tostring(v6),
+			v8 and v8.callId or "",
+			not v8 and "" or v8.phase.Name,
+			not v8 and "" or v8.endReason.Name,
+			v8 and #v8.participants or 0
 		)
 	end
 
 	local function unobserveCall(child)
-		for k, v6 in v4 do
-			if v6.instance == child then
+		for k, v5 in v3 do
+			if v5.instance == child then
 				Logger:debug(
 					"{} - unobserveCall: callId={}, phase={}",
 					script.Name,
 					child.CallId or "",
 					child.Phase.Name
 				)
-				disconnectObservedCall(v6)
-				table.remove(v4, k)
+				disconnectObservedCall(v5)
+				table.remove(v3, k)
 				publish()
 				break
 			end
@@ -133,26 +123,26 @@ return function(instance)
 	end
 
 	local function observeCall(child)
-		for _, v6 in v4 do
-			if v6.instance == child then
+		for _, v5 in v3 do
+			if v5.instance == child then
 				return
 			end
 		end
 
 		Logger:debug("{} - observeCall: callId={}, phase={}", script.Name, child.CallId or "", child.Phase.Name)
-		count2 += 1
-		local v6 = {
+		count += 1
+		local v5 = {
 			instance = child,
-			arrivalOrder = count2,
+			arrivalOrder = count,
 			connections = {},
 			participantConnections = {}
 		}
 
-		table.insert(v4, v6)
+		table.insert(v3, v5)
 
 		local function observeParticipant(child2) -- 2 equivalent calls inferred from this helper
-			if child2.ClassName == "FriendsCallingParticipant" and not v6.participantConnections[child2] then
-				v6.participantConnections[child2] = child2.Changed:Connect(function(p: string)
+			if child2.ClassName == "FriendsCallingParticipant" and not v5.participantConnections[child2] then
+				v5.participantConnections[child2] = child2.Changed:Connect(function(p: string)
 					Logger:debug(
 						"{} - child.Changed: property {}, userId={}, callId={}",
 						script.Name,
@@ -167,15 +157,15 @@ return function(instance)
 		end
 
 		local function unobserveParticipant(child2) -- 1 equivalent call inferred from this helper
-			local participantConnection = v6.participantConnections[child2]
+			local participantConnection = v5.participantConnections[child2]
 
 			if participantConnection then
 				participantConnection:Disconnect()
-				v6.participantConnections[child2] = nil
+				v5.participantConnections[child2] = nil
 			end
 		end
 
-		table.insert(v6.connections, child.Changed:Connect(function(p: string)
+		table.insert(v5.connections, child.Changed:Connect(function(p: string)
 			Logger:debug(
 				"{} - call.Changed: property {}, callId={}, phase={}",
 				script.Name,
@@ -187,7 +177,7 @@ return function(instance)
 			publish()
 		end))
 
-		table.insert(v6.connections, child.ChildAdded:Connect(function(child2)
+		table.insert(v5.connections, child.ChildAdded:Connect(function(child2)
 			if child2.ClassName == "FriendsCallingParticipant" then
 				Logger:debug(
 					"{} - call.ChildAdded: userId={}, callId={}",
@@ -201,7 +191,7 @@ return function(instance)
 			publish()
 		end))
 
-		table.insert(v6.connections, child.ChildRemoved:Connect(function(child2)
+		table.insert(v5.connections, child.ChildRemoved:Connect(function(child2)
 			if child2.ClassName == "FriendsCallingParticipant" then
 				Logger:debug(
 					"{} - call.ChildRemoved: userId={}, callId={}",
@@ -241,40 +231,35 @@ return function(instance)
 		end
 	end
 
-	local function cleanup()
-		Logger:debug("{} - store cleanup", script.Name)
-		childAddedConnection:Disconnect()
-		childRemovedConnection:Disconnect()
-
-		for _, v6 in v4 do
-			disconnectObservedCall(v6)
-		end
-
-		table.clear(v4)
-		local v6 = v5
-		v5 = false
-		v({})
-
-		if v6 then
-			count3 += 1
-			v2(count3)
-		end
-	end
-
-	local function expand()
-		count += 1
-		v3(count)
-	end
-
 	return {
 		getCalls = signal,
 		getCall = getCall,
 		getCallId = getCallId,
 		getHasCall = getHasCall,
-		getSession = signal2,
-		getWindowView = getWindowView,
-		getExpandCount = signal3,
-		expand = expand,
-		cleanup = cleanup
+		getIsExpanded = signal2,
+		expand = function()
+			v2(true)
+		end,
+		collapse = function()
+			v2(false)
+		end,
+		cleanup = function()
+			Logger:debug("{} - store cleanup", script.Name)
+			childAddedConnection:Disconnect()
+			childRemovedConnection:Disconnect()
+
+			for _, v5 in v3 do
+				disconnectObservedCall(v5)
+			end
+
+			table.clear(v3)
+			local v5 = v4
+			v4 = false
+			v({})
+
+			if v5 then
+				v2(true)
+			end
+		end
 	}
 end

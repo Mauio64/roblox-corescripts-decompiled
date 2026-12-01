@@ -4,7 +4,7 @@ local LuauPolyfill = require("@game/CorePackages/Workspace/Packages/_Workspace/I
 local setTimeout = LuauPolyfill.setTimeout
 local clearTimeout = LuauPolyfill.clearTimeout
 
-local snackbar = require("@game/CorePackages/Workspace/Packages/_Workspace/InterventionShared/Foundation").Snackbar
+local snackbar_DEPRECATED = require("@game/CorePackages/Workspace/Packages/_Workspace/InterventionShared/Foundation").Snackbar_DEPRECATED
 
 local defineFastInt = game:DefineFastInt("GenericInterventionSnackbarAutoDismissDelaySeconds", 4)
 
@@ -23,7 +23,7 @@ local function GenericInterventionSnackbar(props)
 		end
 	end, { props.onDismiss, props.autoDismissDelaySeconds })
 
-	return (React.createElement(snackbar, {
+	return (React.createElement(snackbar_DEPRECATED, {
 		title = props.titleText,
 		icon = props.iconName,
 		Position = UDim2.new(0.5, 0, 0, 0),

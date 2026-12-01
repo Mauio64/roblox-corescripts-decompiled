@@ -1,1 +1,1 @@
-return { AnalyticsEvents = require("@luauforge/bundled/gvM"), EventConstants = require("@luauforge/bundled/gvN") }
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Http/Http"))

@@ -233,14 +233,29 @@ local function normalizeCommentTranslationShown(p: string) -- 1 equivalent call 
 	return if p == "translated" or p == "original" then p else "unknown"
 end
 
+local function normalizeTimeLimitState(p: string) -- 1 equivalent call inferred from this helper
+	return if p == "time_up" or p == "moments_off" then p else "unknown"
+end
+
+local v14 = {
+	comments = "comments",
+	reactionMilestone = "reactionMilestone",
+	likes = "likes",
+	rollup = "rollup"
+}
+
+local function normalizeEngagementToastKind(kind: string) -- 1 equivalent call inferred from this helper
+	return v14[kind] or "unknown"
+end
+
 local function formatFeedOperationInfo(data, normalizeMediaFailureReason2) -- 1 equivalent call inferred from this helper
-	local v14 = { status = data.status, feedType = data.feedType }
+	local v15 = { status = data.status, feedType = data.feedType }
 
 	if data.status == "failed" then
-		v14.failureReason = normalizeMediaFailureReason2(data.failureReason)
+		v15.failureReason = normalizeMediaFailureReason2(data.failureReason)
 	end
 
-	return v14
+	return v15
 end
 
 return {
@@ -269,10 +284,10 @@ return {
 				type = SupportedTelemetryBackends.RobloxTelemetryCounter,
 				incrementValue = 1,
 				format = function(data)
-					local v14 = { status = data.status, feedType = data.feedType }
+					local v15 = { status = data.status, feedType = data.feedType }
 
 					if data.status ~= "failed" then
-						return v14
+						return v15
 					end
 
 					local failureReason = data.failureReason
@@ -287,9 +302,9 @@ return {
 							or failureReason
 					end
 
-					v14.failureReason = failureReason
+					v15.failureReason = failureReason
 
-					return v14
+					return v15
 				end
 			}
 		}
@@ -304,10 +319,10 @@ return {
 				type = SupportedTelemetryBackends.RobloxTelemetryCounter,
 				incrementValue = 1,
 				format = function(data)
-					local v14 = { status = data.status, feedType = data.feedType }
+					local v15 = { status = data.status, feedType = data.feedType }
 
 					if data.status ~= "failed" then
-						return v14
+						return v15
 					end
 
 					local failureReason = data.failureReason
@@ -322,9 +337,9 @@ return {
 							or failureReason
 					end
 
-					v14.failureReason = failureReason
+					v15.failureReason = failureReason
 
-					return v14
+					return v15
 				end
 			}
 		}
@@ -446,19 +461,19 @@ return {
 				type = SupportedTelemetryBackends.RobloxTelemetryCounter,
 				incrementValue = 1,
 				format = function(data)
-					local v14 = {
+					local v15 = {
 						step = normalizeCreationStep(data.step) -- inferred equivalent call
 					}
 
 					if data.status ~= nil then
-						v14.status = normalizeCreationStatus(data.status) -- inferred equivalent call
+						v15.status = normalizeCreationStatus(data.status) -- inferred equivalent call
 					end
 
 					if data.reason ~= nil then
-						v14.reason = normalizeUploadFailureReason(data.reason) -- inferred equivalent call
+						v15.reason = normalizeUploadFailureReason(data.reason) -- inferred equivalent call
 					end
 
-					return v14
+					return v15
 				end
 			}
 		}
@@ -603,17 +618,17 @@ return {
 				incrementValue = 1,
 				format = function(data)
 					local commentsListLoadStatus = normalizeCommentsListLoadStatus(data.status) -- inferred equivalent call
-					local v14 = {
+					local v15 = {
 						status = commentsListLoadStatus,
 						loadType = normalizeCommentsLoadType(data.loadType), -- inferred equivalent call
 						surface = normalizeCommentsSurface(data.surface) -- inferred equivalent call
 					}
 
 					if commentsListLoadStatus == "failed" then
-						v14.failureReason = normalizeCommentsFailureReason(data.failureReason) -- inferred equivalent call
+						v15.failureReason = normalizeCommentsFailureReason(data.failureReason) -- inferred equivalent call
 					end
 
-					return v14
+					return v15
 				end
 			}
 		}
@@ -629,16 +644,16 @@ return {
 				incrementValue = 1,
 				format = function(data)
 					local commentPostStatus = normalizeCommentPostStatus(data.status) -- inferred equivalent call
-					local v14 = {
+					local v15 = {
 						status = commentPostStatus,
 						surface = normalizeCommentsSurface(data.surface) -- inferred equivalent call
 					}
 
 					if v11[commentPostStatus] then
-						v14.failureReason = normalizeCommentsFailureReason(data.failureReason) -- inferred equivalent call
+						v15.failureReason = normalizeCommentsFailureReason(data.failureReason) -- inferred equivalent call
 					end
 
-					return v14
+					return v15
 				end
 			}
 		}
@@ -654,17 +669,17 @@ return {
 				incrementValue = 1,
 				format = function(data)
 					local commentRequestStatus = normalizeCommentRequestStatus(data.status) -- inferred equivalent call
-					local v14 = {
+					local v15 = {
 						status = commentRequestStatus,
 						action = normalizeCommentReactionAction(data.action), -- inferred equivalent call
 						surface = normalizeCommentsSurface(data.surface) -- inferred equivalent call
 					}
 
 					if commentRequestStatus == "failed" then
-						v14.failureReason = normalizeCommentsFailureReason(data.failureReason) -- inferred equivalent call
+						v15.failureReason = normalizeCommentsFailureReason(data.failureReason) -- inferred equivalent call
 					end
 
-					return v14
+					return v15
 				end
 			}
 		}
@@ -680,16 +695,16 @@ return {
 				incrementValue = 1,
 				format = function(data)
 					local commentDeleteStatus = normalizeCommentDeleteStatus(data.status) -- inferred equivalent call
-					local v14 = {
+					local v15 = {
 						status = commentDeleteStatus,
 						surface = normalizeCommentsSurface(data.surface) -- inferred equivalent call
 					}
 
 					if commentDeleteStatus == "failed" then
-						v14.failureReason = normalizeCommentsFailureReason(data.failureReason) -- inferred equivalent call
+						v15.failureReason = normalizeCommentsFailureReason(data.failureReason) -- inferred equivalent call
 					end
 
-					return v14
+					return v15
 				end
 			}
 		}
@@ -778,6 +793,40 @@ return {
 					return {
 						status = normalizeCommentTranslationShown(p.status), -- inferred equivalent call
 						surface = normalizeCommentsSurface(p.surface) -- inferred equivalent call
+					}
+				end
+			}
+		}
+	}),
+	[RealtimeEventNames.MomentsTimeLimitShown] = Telemetry.new({
+		name = RealtimeEventNames.MomentsTimeLimitShown,
+		description = "Counts the parent-managed daily limit's screens in real time by state: time_up (today's limit is used up) or moments_off (the limit is 0). Counted at the same point as the product time-limit-shown event.",
+		lastUpdated = { 2026, 11, 12 },
+		throttlingThousandths = 10000,
+		backendsList = {
+			{
+				type = SupportedTelemetryBackends.RobloxTelemetryCounter,
+				incrementValue = 1,
+				format = function(p)
+					return {
+						state = normalizeTimeLimitState(p.state) -- inferred equivalent call
+					}
+				end
+			}
+		}
+	}),
+	[RealtimeEventNames.MomentsEngagementToastShown] = Telemetry.new({
+		name = RealtimeEventNames.MomentsEngagementToastShown,
+		description = "Counts engagement toasts shown in Moments in real time by kind: comments, reactionMilestone, likes or rollup (a digest). Counted at the same point as the product engagement-toast-shown event.",
+		lastUpdated = { 2026, 11, 17 },
+		throttlingThousandths = 10000,
+		backendsList = {
+			{
+				type = SupportedTelemetryBackends.RobloxTelemetryCounter,
+				incrementValue = 1,
+				format = function(p)
+					return {
+						kind = normalizeEngagementToastKind(p.kind) -- inferred equivalent call
 					}
 				end
 			}

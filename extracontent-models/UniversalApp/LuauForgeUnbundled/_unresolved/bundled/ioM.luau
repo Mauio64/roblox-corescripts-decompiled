@@ -1,5 +1,1 @@
-local CorePackages = game:GetService("CorePackages")
-
-local React = require(CorePackages.Packages.React)
-
-return React.createContext({})
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppEnums/RobloxAppEnums"))

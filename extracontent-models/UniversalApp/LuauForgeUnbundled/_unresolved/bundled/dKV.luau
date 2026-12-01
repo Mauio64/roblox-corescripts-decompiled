@@ -1,30 +1,19 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
+local url = require("@luauforge/bundled/dKR").Url
 
-local module = require("@luauforge/bundled/dKW")
-local module2 = require("@luauforge/bundled/dPz")
-local module3 = require("@luauforge/bundled/dPK")
+return function(callback, p2, p3)
+	if p2 == "" then
+		error("GetExperienceSongs: universeId cannot be an empty string")
+	end
 
-local module4 = require("@luauforge/bundled/dKU")
-local analyticsMetadata = module4.Reducers.AnalyticsMetadata
-local module5 = require("@luauforge/bundled/dRc")
-local module6 = require("@luauforge/bundled/dSP")
-local module7 = require("@luauforge/bundled/dWu")
-local module8 = require("@luauforge/bundled/dWK")
-local module9 = require("@luauforge/bundled/dWM")
-local module10 = require("@luauforge/bundled/dWS")
-local cameraButton = module4.Reducers.CameraButton
+	local v5 = not (p3 and p3 >= 0 and p3 <= 100) and 20 or p3
 
-return Rodux.combineReducers({
-	AnalyticsMetadata = analyticsMetadata,
-	AvatarEditor = module5,
-	Catalog = module6,
-	ProfilePictureEditor = module7,
-	Common = module3,
-	AvatarScene = module,
-	ExternalNavigationRequest = module2,
-	AvatarAutocompleteSuggestions = module8,
-	AccessoryAdjustment = module9,
-	LayeredClothingSort = module10,
-	CameraButton = cameraButton
-})
+	return callback(
+		string.format(
+			"%smusic-discovery/v1/experience-songs?universe_id=%s&limit=%s",
+			url.APIS_URL,
+			tostring(p2),
+			(tostring(v5))
+		),
+		"GET"
+	)
+end

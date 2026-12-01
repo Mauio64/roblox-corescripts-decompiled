@@ -12,7 +12,10 @@ local kind = require(parent.type)
 local cryo = dependencies.Cryo
 local localStorage = dependencies.LocalStorage
 local notificationModalsManager = dependencies.NotificationModalsManager
-local images = dependencies.UIBlox.App.ImageSet.Images
+local uiBlox = dependencies.UIBlox
+local fFlagKeepSideSheetOpenBesideMenu = dependencies.SharedFlags.FFlagKeepSideSheetOpenBesideMenu
+
+local images = uiBlox.App.ImageSet.Images
 
 local localStorageKey = localStorage.Enums.LocalStorageKey
 
@@ -62,7 +65,14 @@ function ToastNotificationSnoozeManager:_batchNotificationAction(data, p: string
 	end
 
 	if data.modalMessage and data.modalMessage ~= "" then
-		self:_showNotificationsModal(data.modalMessage)
+		local modalMessage = data.modalMessage
+		local v2
+
+		if fFlagKeepSideSheetOpenBesideMenu then
+			v2 = data.displayOrder
+		end
+
+		self:_showNotificationsModal(modalMessage, v2)
 	end
 end
 
@@ -71,11 +81,15 @@ function ToastNotificationSnoozeManager._isExpiredSnooze(p): boolean
 		and (DateTime.now().UnixTimestampMillis - p.snoozedTimestampMs) / 1000 >= p.durationMinutes * 60
 end
 
-function ToastNotificationSnoozeManager:_showNotificationsModal(toastTitle: string)
-	notificationModalsManager.SetUIBloxToast({
-		iconImage = images["icons/common/notificationOn"],
-		toastTitle = toastTitle
-	})
+function ToastNotificationSnoozeManager:_showNotificationsModal(toastTitle: string, p: number?)
+	local setUIBloxToast = notificationModalsManager.SetUIBloxToast
+	local v = { iconImage = images["icons/common/notificationOn"], toastTitle = toastTitle }
+
+	if not fFlagKeepSideSheetOpenBesideMenu then
+		p = nil
+	end
+
+	setUIBloxToast(v, p)
 end
 
 function ToastNotificationSnoozeManager:_updateAppStorage()

@@ -1,12 +1,16 @@
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceCloudPlay/Foundation")
+require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceCloudPlay/InExperienceLocales")
 local TransientUIOverlay = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceCloudPlay/TransientUIOverlay")
+local CloudPlayTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceCloudPlay/InExperienceCloudPlay/CloudPlayTelemetry")
 local DefaultLoadingScreen = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceCloudPlay/InExperienceCloudPlay/DefaultLoadingScreen")
 local UnsuccessfulJoin = require("@game/CorePackages/Workspace/Packages/_Workspace/InExperienceCloudPlay/InExperienceCloudPlay/UnsuccessfulJoin")
 
 local defineFastInt = game:DefineFastInt("CloudPlayUnsuccessfulJoinSnackbarSeconds", 7)
 
-local function showUnsuccessfulJoinSnackbar()
-	if not UnsuccessfulJoin.consumeUnsuccessfulJoin() then
+local function showUnsuccessfulJoinSnackbar(object)
+	local v5, v6 = UnsuccessfulJoin.consumeUnsuccessfulJoin()
+
+	if not v5 then
 		return
 	end
 
@@ -14,36 +18,24 @@ local function showUnsuccessfulJoinSnackbar()
 		TransientUIOverlay.displaySnackbar(
 			{
 				kind = "snackbar",
-				title = "Cloud Play isn't working. You're playing normally.",
+				title = object:Format("Feature.CloudClient.Label.CloudPlayJoinFailed"),
 				icon = Foundation.Enums.IconName.TriangleExclamation
 			},
 			defineFastInt
 		)
+
+		CloudPlayTelemetry.logUnsuccessfulJoinSnackbarShown(v6, "connection_failure")
 	end
 
 	if DefaultLoadingScreen.isRemoved() then
-		TransientUIOverlay.displaySnackbar(
-			{
-				kind = "snackbar",
-				title = "Cloud Play isn't working. You're playing normally.",
-				icon = Foundation.Enums.IconName.TriangleExclamation
-			},
-			defineFastInt
-		)
+		show()
 		return
 	end
 
-	local v5 = nil
-	v5 = DefaultLoadingScreen.subscribeRemoved(function()
-		v5()
-		TransientUIOverlay.displaySnackbar(
-			{
-				kind = "snackbar",
-				title = "Cloud Play isn't working. You're playing normally.",
-				icon = Foundation.Enums.IconName.TriangleExclamation
-			},
-			defineFastInt
-		)
+	local v7 = nil
+	v7 = DefaultLoadingScreen.subscribeRemoved(function()
+		v7()
+		show()
 	end)
 end
 

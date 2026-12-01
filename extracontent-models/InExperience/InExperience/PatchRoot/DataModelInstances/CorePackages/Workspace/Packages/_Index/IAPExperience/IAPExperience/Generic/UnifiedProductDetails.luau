@@ -37,7 +37,11 @@ local GetFFlagDiscountInfoForSubscriptionPurchaseModalLua = SharedFlags4.GetFFla
 
 local SharedFlags5 = require(parent.Parent.SharedFlags)
 local FFlagLuaAppsEnablePromptVIPServerPurchase = SharedFlags5.FFlagLuaAppsEnablePromptVIPServerPurchase
-
+local SharedFlags6 = require(parent.Parent.SharedFlags)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags6.FFlagLuaAppAddTestIdsForArrow
+local testId = FFlagLuaAppAddTestIdsForArrow and "--iap-product-details-name" or nil
+local testId2 = FFlagLuaAppAddTestIdsForArrow and "--iap-product-details-price" or nil
+local testId3 = FFlagLuaAppAddTestIdsForArrow and "--iap-product-details-icon" or nil
 local LoggingProtocol = require(parent2.LoggingProtocol)
 local default = LoggingProtocol.default
 local VirtualItemBadgeCounter = require(parent.Generic.Events.VirtualItemBadgeCounter)
@@ -115,6 +119,7 @@ return function(props)
 				Size = UDim2.new(0, v4, 0, v4),
 				ScaleType = Enum.ScaleType.Stretch,
 				Image = not props.itemIcon and "icons/status/imageunavailable" or props.itemIcon,
+				testId = testId3,
 				imageStyle = 0
 			}
 			local transparency
@@ -188,7 +193,8 @@ return function(props)
 			LayoutOrder = 1,
 			Size = UDim2.new(1, 0, 0, 0),
 			Text = withMaxLength(props.itemName), -- inferred equivalent call
-			tag = tag
+			tag = tag,
+			testId = testId
 		})
 	end
 
@@ -214,7 +220,8 @@ return function(props)
 				LayoutOrder = 1,
 				Text = props.priceText,
 				tag = tag2,
-				RichText = true
+				RichText = true,
+				testId = testId2
 			})
 		elseif v then
 			if FFlagUnifiedPurchaseFlowMarketplaceUIImprovements then
@@ -222,20 +229,23 @@ return function(props)
 					LayoutOrder = 1,
 					Text = v5 .. ((not priceSuffix or priceSuffix == "") and "" or "" .. priceSuffix),
 					tag = tag2,
-					RichText = true
+					RichText = true,
+					testId = testId2
 				})
 			else
 				itemCost = React.createElement(Text, {
 					LayoutOrder = 1,
 					Text = utf8.char(57346) .. " " .. formatNumber(LocalizationService.RobloxLocaleId, v) .. ((not priceSuffix or priceSuffix == "") and "" or "" .. priceSuffix),
-					tag = "auto-xy text-align-x-left text-wrap text-title-medium content-emphasis"
+					tag = "auto-xy text-align-x-left text-wrap text-title-medium content-emphasis",
+					testId = testId2
 				})
 			end
 		elseif FFlagEnableUnifiedPurchaseFlowForDevSubs and props.itemDisplayPrice then
 			itemCost = React.createElement(Text, {
 				LayoutOrder = 1,
 				Text = props.itemDisplayPrice .. ((not priceSuffix or priceSuffix == "") and "" or "" .. priceSuffix),
-				tag = tag2
+				tag = tag2,
+				testId = testId2
 			})
 		end
 

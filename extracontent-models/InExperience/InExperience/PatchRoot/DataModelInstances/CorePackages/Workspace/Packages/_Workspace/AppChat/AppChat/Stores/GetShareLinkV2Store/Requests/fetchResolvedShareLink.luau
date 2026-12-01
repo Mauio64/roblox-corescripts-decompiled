@@ -4,12 +4,23 @@ local parent = AppChat.Parent
 local Http = require(parent.Http)
 local HttpClient = require(parent.HttpClient)
 require(parent.ShareLinksNetworking)
+local ShareLinkV2Enums = require(AppChat.Components.ChatConversation.Utils.RobloxUrlUtils.ShareLinkV2Enums)
 
 local FFlagAppChatPlusReferralAssetCard = require(AppChat.Flags.FFlagAppChatPlusReferralAssetCard)
+local FFlagAppChatGenericShareLinkCard = require(AppChat.Flags.FFlagAppChatGenericShareLinkCard)
 
 local url = Http.Url.APIS_URL .. "deeplinks/v2/resolve"
 
 local function decodeResolvedShareLink(state)
+	if
+		FFlagAppChatGenericShareLinkCard
+		and type(state) == "table"
+		and state.targetId == nil
+		and state.status ~= ShareLinkV2Enums.Status.Valid
+	then
+		state.targetId = ""
+	end
+
 	if
 		type(state) ~= "table"
 		or type(state.linkType) ~= "string"
@@ -19,7 +30,7 @@ local function decodeResolvedShareLink(state)
 		error("Malformed deeplinks/v2/resolve response")
 	end
 
-	if FFlagAppChatPlusReferralAssetCard then
+	if FFlagAppChatPlusReferralAssetCard or FFlagAppChatGenericShareLinkCard then
 		if state.customData ~= nil and type(state.customData) ~= "string" then
 			error("Malformed deeplinks/v2/resolve response")
 		end

@@ -1,10 +1,9 @@
-local parent = script:FindFirstAncestor("ExpChat").Parent
+local ExpChat = script:FindFirstAncestor("ExpChat")
 
-local SharedFlags = require(parent.SharedFlags)
-local FFlagExpChatStickyTabs = SharedFlags.FFlagExpChatStickyTabs
+local isStickyTabRestoreEnabled = require(ExpChat.isStickyTabRestoreEnabled)
 
 local function canReplaceUserSelectedTab(flag: boolean?): boolean
-	return not (FFlagExpChatStickyTabs and flag)
+	return not (isStickyTabRestoreEnabled() and flag)
 end
 
 return canReplaceUserSelectedTab

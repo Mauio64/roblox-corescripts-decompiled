@@ -9,7 +9,9 @@ local v6 = CFrame.new(0, 0, 0)
 local v7 = game:DefineFastInt("SpatialUIResolutionScale", 100) / 100
 local defineFastInt = game:DefineFastInt("SpatialUIPanelDragBarDistance", 10)
 local defineFastInt2 = game:DefineFastInt("SpatialUIPanelZOffset", 100)
-local fFlagEnableInExperienceUIPCVRFix = require("@game/CorePackages/Workspace/Packages/_Workspace/VrSpatialUi/SharedFlags").FFlagEnableInExperienceUIPCVRFix
+local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/VrSpatialUi/SharedFlags")
+local fFlagEnableInExperienceUIPCVRFix = SharedFlags.FFlagEnableInExperienceUIPCVRFix
+local fFlagSpatialUIRobloxGuiPanelTransparent = SharedFlags.FFlagSpatialUIRobloxGuiPanelTransparent
 
 local defineFastInt3 = game:DefineFastInt("SpatialUIChromeSubMenuHeight", 448)
 
@@ -232,7 +234,7 @@ v24[v9.RobloxGui] = {
 		faceCamera = true,
 		lerp = true,
 		partSize = v13,
-		transparency = 0.5
+		transparency = fFlagSpatialUIRobloxGuiPanelTransparent and 1 or 0.5
 	}
 }
 

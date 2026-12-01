@@ -83,6 +83,7 @@ local function ShopView(props)
 			onClose = props.onClose,
 			onSearchOpen = props.onSearchOpen,
 			isReportingEnabled = props.isReportingEnabled,
+			isContentPersonalizationEnabled = props.isContentPersonalizationEnabled,
 			isOverflowMenuOpen = props.isOverflowMenuOpen,
 			onOverflowActivated = props.onOverflowActivated,
 			onOverflowMenuClosed = props.onOverflowMenuClosed,

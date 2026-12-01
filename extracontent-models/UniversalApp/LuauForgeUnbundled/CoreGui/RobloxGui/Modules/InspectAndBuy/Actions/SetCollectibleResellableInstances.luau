@@ -1,6 +1,6 @@
 local CorePackages = game:GetService("CorePackages")
 local Rodux = require(CorePackages.Packages.Rodux)
-local module = require("@luauforge/bundled/dzP")
+local module = require("@luauforge/bundled/dGO")
 
 return Rodux.makeActionCreator("SetCollectibleResellersInstances", function(p2, p3)
 	module.isType(p2, "string", "SetCollectibleResellersInstances expects collectibleItemId")

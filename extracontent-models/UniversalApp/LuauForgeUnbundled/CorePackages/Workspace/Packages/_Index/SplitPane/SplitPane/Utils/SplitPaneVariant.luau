@@ -438,5 +438,31 @@ return {
 
 		return splitPaneSlot.Support
 	end,
+	getLeaderboardSeeAllSplitPaneEligibility = function()
+		if not fFlagSplitPaneExperimentVariants then
+			return splitPaneSlot.Support
+		end
+
+		if not flag then
+			local v9 = v5
+
+			if fFlagSplitPaneVariantCollapsedAutoOpen then
+				v9 = v8
+			elseif fFlagSplitPaneVariantAvatarOnHomeOnly then
+				v9 = v7
+			elseif fFlagSplitPaneVariantDefaultCollapsed then
+				v9 = v6
+			end
+
+			flag = true
+			variantConfig = v9
+		end
+
+		if not variantConfig.supportSlotEligible then
+			return nil
+		end
+
+		return splitPaneSlot.Support
+	end,
 	variantConfigs = { v5, v6, v7, v8 }
 }

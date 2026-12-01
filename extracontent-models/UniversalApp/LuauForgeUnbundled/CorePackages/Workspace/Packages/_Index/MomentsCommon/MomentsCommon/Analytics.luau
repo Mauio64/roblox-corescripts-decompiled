@@ -42,6 +42,8 @@ return {
 	reportMomentsGenerateText = reportMomentsRealtimeEvent.reportMomentsGenerateText,
 	reportMomentsPostInsightsRequest = reportMomentsRealtimeEvent.reportMomentsPostInsightsRequest,
 	reportMomentsPostInsightsRequestLatency = reportMomentsRealtimeEvent.reportMomentsPostInsightsRequestLatency,
+	reportMomentsTimeLimitShown = reportMomentsRealtimeEvent.reportMomentsTimeLimitShown,
+	reportMomentsEngagementToastShown = reportMomentsRealtimeEvent.reportMomentsEngagementToastShown,
 	reportMomentsComments = reportMomentsCommentsRealtime.reportMomentsComments,
 	reportMomentsCommentAction = reportMomentsCommentsRealtime.reportMomentsCommentAction
 }

@@ -15,8 +15,11 @@ local GoalLockedActionId = require(BuildExperience.Analytics.Goals.GoalLockedAct
 require(BuildExperience.Analytics.Goals.GoalTypes)
 require(BuildExperience.Chat.chatTypes)
 local FFlagBuildAdsManagerUniverseUrl = require(BuildExperience.Flags.FFlagBuildAdsManagerUniverseUrl)
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceAdsAndRobuxTelemetry)
 local FFlagBuildExperienceMonetizationNativeUI = require(BuildExperience.Flags.FFlagBuildExperienceMonetizationNativeUI)
 local FFlagEnablePaidAds = require(BuildExperience.Flags.FFlagEnablePaidAds)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagBuildAdsFundedNotCreatedError = SharedFlags.FFlagBuildAdsFundedNotCreatedError
 local adCampaignEligibilityUtils = require(BuildExperience.Components.Ads.adCampaignEligibilityUtils)
 local adCampaignScheduleUtils = require(BuildExperience.Components.Ads.adCampaignScheduleUtils)
 local AdCampaignCreatedToast = require(BuildExperience.Components.Ads.AdCampaignCreatedToast)
@@ -50,6 +53,7 @@ local function useCreateAdAction(p: number)
 	local current2, v5 = useGetAdCampaignEligibility(v4)
 	local v6 = useCreateAdCampaign(p)
 	local clearCreateError = v6.clearCreateError
+	local dismissCreateError = v6.dismissCreateError
 	local createCampaign = v6.createCampaign
 	local isCreatePending = v6.isCreatePending
 	local hasCreateError = v6.hasCreateError
@@ -101,8 +105,13 @@ local function useCreateAdAction(p: number)
 
 	local onClose = React.useCallback(function()
 		setState(false)
-		clearCreateError()
-	end, { clearCreateError })
+
+		if FFlagBuildAdsFundedNotCreatedError then
+			dismissCreateError()
+		else
+			clearCreateError()
+		end
+	end, { clearCreateError, dismissCreateError })
 
 	local onCreate = React.useCallback(function(p2)
 		ref.current = current2
@@ -165,7 +174,7 @@ local function useCreateAdAction(p: number)
 		local createElement2 = React.createElement
 		local universeId
 
-		if FFlagBuildAdsManagerUniverseUrl then
+		if FFlagBuildAdsManagerUniverseUrl or FFlagBuildExperienceAdsAndRobuxTelemetry then
 			universeId = p
 		end
 

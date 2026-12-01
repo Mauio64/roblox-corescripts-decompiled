@@ -1,4 +1,4 @@
-function LUAUFORGE_MODULE_GLOBALS_xQ_FindFirstAncestorWithTag(instance, tag)
+function LUAUFORGE_MODULE_GLOBALS_yF_FindFirstAncestorWithTag(instance, tag)
 	if instance == nil then
 		return nil
 	end
@@ -7,7 +7,7 @@ function LUAUFORGE_MODULE_GLOBALS_xQ_FindFirstAncestorWithTag(instance, tag)
 		return instance
 	end
 
-	return LUAUFORGE_MODULE_GLOBALS_xQ_FindFirstAncestorWithTag(instance.Parent, tag)
+	return LUAUFORGE_MODULE_GLOBALS_yF_FindFirstAncestorWithTag(instance.Parent, tag)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_xQ_FindFirstAncestorWithTag
+return LUAUFORGE_MODULE_GLOBALS_yF_FindFirstAncestorWithTag

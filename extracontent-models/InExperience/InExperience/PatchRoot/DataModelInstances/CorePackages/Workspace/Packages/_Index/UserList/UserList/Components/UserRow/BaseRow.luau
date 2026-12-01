@@ -22,6 +22,8 @@ local SharedFlags4 = require(parent.SharedFlags)
 local FFlagUserListSurfaceExtensions = SharedFlags4.FFlagUserListSurfaceExtensions
 local SharedFlags5 = require(parent.SharedFlags)
 local FFlagUserListInviteCta = SharedFlags5.FFlagUserListInviteCta
+local SharedFlags6 = require(parent.SharedFlags)
+local FFlagProfilePlatformSeededPymk = SharedFlags6.FFlagProfilePlatformSeededPymk
 
 local View = Foundation.View
 local Button = Foundation.Button
@@ -123,7 +125,8 @@ local function BaseRow(props)
 		isContextualInfoLoading = 0,
 		avatarSize = 0,
 		trustedConnectionIndicatorEnabled = 0,
-		isRobloxSubscriber = 0
+		isRobloxSubscriber = 0,
+		customTextTruncation = 0
 	}
 	local onActivated
 
@@ -154,6 +157,13 @@ local function BaseRow(props)
 	end
 
 	v11.isRobloxSubscriber = isRobloxSubscriber
+	local customTextTruncation
+
+	if FFlagProfilePlatformSeededPymk then
+		customTextTruncation = props.textTruncation
+	end
+
+	v11.customTextTruncation = customTextTruncation
 	local children = {
 		UserTileContainer = createElement2(View, v10, { UserTile = createElement3(userTile, v11) }),
 		TrailingSection = 0

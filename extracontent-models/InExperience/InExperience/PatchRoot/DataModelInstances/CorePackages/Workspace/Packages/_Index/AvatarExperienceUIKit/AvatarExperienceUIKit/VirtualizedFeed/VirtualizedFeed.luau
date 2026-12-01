@@ -24,9 +24,7 @@ local FlatList = VirtualizedList.FlatList
 local ScrollView = VirtualizedList.ScrollView
 local isFeedContentScrollable = require(script.Parent.isFeedContentScrollable)
 local SharedFlags2 = require(parent.SharedFlags)
-local FFlagVirtualizedFeedFooterWrapperProp = SharedFlags2.FFlagVirtualizedFeedFooterWrapperProp
-local SharedFlags3 = require(parent.SharedFlags)
-local FFlagAXScrollTelemetryIntegration2 = SharedFlags3.FFlagAXScrollTelemetryIntegration2
+local FFlagAXScrollTelemetryIntegration2 = SharedFlags2.FFlagAXScrollTelemetryIntegration2
 local useFlatListScrollPerformanceTracker = require(script.Parent.useFlatListScrollPerformanceTracker)
 
 local contentContainerStyle = { BackgroundTransparency = 1, BorderSizePixel = 0 }
@@ -95,7 +93,7 @@ end
 local function VirtualizedFeed(props, ref)
 	local horizontalPadding = props.horizontalPadding or 0
 	local verticalPadding = FFlagAXVirtualizedFeedVerticalPadding and props.verticalPadding or 0
-	local shouldWrap = not FFlagVirtualizedFeedFooterWrapperProp or props.shouldWrapFooter ~= false
+	local shouldWrapFooter = props.shouldWrapFooter ~= false
 	local ref2 = React.useRef(nil)
 
 	local ref5 = React.useCallback(function(current)
@@ -232,14 +230,10 @@ local function VirtualizedFeed(props, ref)
 			local footerContent2
 
 			if footerContent then
-				if FFlagVirtualizedFeedFooterWrapperProp then
-					footerContent2 = createFooterComponent({ -- inferred equivalent call
-						footerContent = footerContent,
-						shouldWrap = shouldWrap
-					})
-				else
-					footerContent2 = React.createElement(VirtualizedFeedFooterLayout, {}, footerContent)
-				end
+				footerContent2 = createFooterComponent({ -- inferred equivalent call
+					footerContent = footerContent,
+					shouldWrap = shouldWrapFooter
+				})
 			end
 
 			listFooterComponent = createElement(View, {
@@ -249,14 +243,10 @@ local function VirtualizedFeed(props, ref)
 				FooterContent = footerContent2
 			})
 		elseif footerContent then
-			if FFlagVirtualizedFeedFooterWrapperProp then
-				listFooterComponent = createFooterComponent({ -- inferred equivalent call
-					footerContent = footerContent,
-					shouldWrap = shouldWrap
-				})
-			else
-				listFooterComponent = React.createElement(VirtualizedFeedFooterLayout, {}, footerContent)
-			end
+			listFooterComponent = createFooterComponent({ -- inferred equivalent call
+				footerContent = footerContent,
+				shouldWrap = shouldWrapFooter
+			})
 		end
 	else
 		local footerContent
@@ -273,14 +263,10 @@ local function VirtualizedFeed(props, ref)
 		end
 
 		if footerContent then
-			if FFlagVirtualizedFeedFooterWrapperProp then
-				listFooterComponent = createFooterComponent({ -- inferred equivalent call
-					footerContent = footerContent,
-					shouldWrap = shouldWrap
-				})
-			else
-				listFooterComponent = React.createElement(VirtualizedFeedFooterLayout, {}, footerContent)
-			end
+			listFooterComponent = createFooterComponent({ -- inferred equivalent call
+				footerContent = footerContent,
+				shouldWrap = shouldWrapFooter
+			})
 		end
 	end
 

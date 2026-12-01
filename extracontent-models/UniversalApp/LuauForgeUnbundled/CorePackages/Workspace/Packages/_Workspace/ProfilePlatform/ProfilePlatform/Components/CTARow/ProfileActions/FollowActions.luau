@@ -7,6 +7,8 @@ local buttonVariant = Foundation.Enums.ButtonVariant
 
 local setCurrentToastMessage = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ToastRodux").Actions.SetCurrentToastMessage
 local NetworkingFriends = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Networking/NetworkingFriends")
+local notifyCommunityMembershipChanged = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Utils/notifyCommunityMembershipChanged")
+local fFlagEnableGroupSidebarSdui = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableGroupSidebarSdui
 local getProfilePlatform = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Networking/getProfilePlatform")
 local refreshProfilePlatformActionInfo = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Networking/refreshProfilePlatformActionInfo")
 local getAvailableCommunityComponents = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/getAvailableCommunityComponents")
@@ -74,6 +76,10 @@ return {
 							components = getAvailableCommunityComponents(),
 							includeComponentOrdering = true
 						}))
+
+						if fFlagEnableGroupSidebarSdui then
+							notifyCommunityMembershipChanged()
+						end
 					end)
 				end
 			}
@@ -113,6 +119,10 @@ return {
 							components = getAvailableCommunityComponents(),
 							includeComponentOrdering = true
 						}))
+
+						if fFlagEnableGroupSidebarSdui then
+							notifyCommunityMembershipChanged()
+						end
 					end)
 				end
 			}

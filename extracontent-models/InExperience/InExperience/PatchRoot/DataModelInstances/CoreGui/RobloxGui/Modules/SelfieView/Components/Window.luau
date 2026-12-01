@@ -52,6 +52,10 @@ local UnibarStyle = Chrome3.UnibarStyle
 local Flags = require(Chrome.ChromeShared.Flags)
 local FFlagTokenizeUnibarConstantsWithStyleProvider = Flags.FFlagTokenizeUnibarConstantsWithStyleProvider
 
+local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagAlignSideSheetWindowCloseRight = SharedFlags.FFlagAlignSideSheetWindowCloseRight
+local getWindowCloseButtonLayout = require(script.Parent.Parent.getWindowCloseButtonLayout)
+
 local CoreGuiCommon = require(CorePackages.Workspace.Packages.CoreGuiCommon)
 local FFlagTopBarSignalizeScreenSize = CoreGuiCommon.Flags.FFlagTopBarSignalizeScreenSize
 local defineFastFlag = game:DefineFastFlag("ReactDevtoolsFixTopbar", true)
@@ -70,6 +74,12 @@ local function Window(p)
 
 	local theme = v2.Theme
 	local font = v2.Font
+	local v3
+
+	if FFlagAlignSideSheetWindowCloseRight then
+		v3 = getWindowCloseButtonLayout()
+	end
+
 	local CLOSE_BUTTON_FRAME
 
 	if FFlagTokenizeUnibarConstantsWithStyleProvider then
@@ -78,7 +88,7 @@ local function Window(p)
 		CLOSE_BUTTON_FRAME = Constants.CLOSE_BUTTON_FRAME
 	end
 
-	local v3 = useLocalization({
+	local v4 = useLocalization({
 		robloxPermissionErrorHeader = "CoreScripts.TopBar.RobloxPermissionErrorHeader",
 		robloxPermissionErrorBody = useAppPolicy(function(p2)
 			return p2.getShowUpdatedCameraPath()
@@ -87,33 +97,33 @@ local function Window(p)
 		dynamicAvatarMissingErrorBody = "CoreScripts.TopBar.DynamicAvatarMissingErrorBody"
 	})
 
-	local v4 = useCameraOn()
-	local v5 = useTrackerMessage()
+	local v5 = useCameraOn()
+	local v6 = useTrackerMessage()
 
-	local v6 = useWindowSizeIsLarge(p.windowSize)
+	local v7 = useWindowSizeIsLarge(p.windowSize)
 
-	local v7 = useScreenSize()
-	local v8
+	local v8 = useScreenSize()
+	local v9
 
 	if FFlagTopBarSignalizeScreenSize then
-		v8 = SizingUtils.getSize(v7, v6)
+		v9 = SizingUtils.getSize(v8, v7)
 	else
-		v8 = useSelector(function(p2)
-			return SizingUtils.getSize(p2.displayOptions.screenSize, v6)
+		v9 = useSelector(function(p2)
+			return SizingUtils.getSize(p2.displayOptions.screenSize, v7)
 		end)
 	end
 
 	React.useEffect(function()
-		p.windowSize:requestSize(v8.X, v8.Y)
-	end, { v8 })
+		p.windowSize:requestSize(v9.X, v9.Y)
+	end, { v9 })
 
-	local v9 = useLocalPlayer()
+	local v10 = useLocalPlayer()
 
-	local v10 = React.useMemo(function()
+	local v11 = React.useMemo(function()
 		return FaceChatUtils.getPermissions().userCamEligible and FaceChatUtils.getPermissions().placeCamEnabled
 	end)
 
-	local headerText, bodyText, active, v11 = useTooltipDismissal(2000)
+	local headerText, bodyText, active, v12 = useTooltipDismissal(2000)
 
 	local state, setState = React.useState(true)
 	local state2, setState2 = React.useState(false)
@@ -143,23 +153,23 @@ local function Window(p)
 		fn() -- inferred equivalent call
 
 		if not (FaceChatUtils.getPermissions().userCamEnabled or p2) then
-			v11(v3.robloxPermissionErrorHeader, v3.robloxPermissionErrorBody)
+			v12(v4.robloxPermissionErrorHeader, v4.robloxPermissionErrorBody)
 			return
 		end
 
-		if v9.Character and not (ModelUtils.hasDynamicHead(v9.Character) or FaceChatUtils.isCameraOn() or p2) then
-			v11(v3.dynamicAvatarMissingErrorHeader, v3.dynamicAvatarMissingErrorBody)
+		if v10.Character and not (ModelUtils.hasDynamicHead(v10.Character) or FaceChatUtils.isCameraOn() or p2) then
+			v12(v4.dynamicAvatarMissingErrorHeader, v4.dynamicAvatarMissingErrorBody)
 		end
 
 		v:setLastCtx("SelfView")
 		FaceChatUtils.toggleVideoAnimation()
 	end
 
-	local v12 = React.useCallback(function()
-		fn2(false)
-	end, { FaceChatUtils, ModelUtils, v3, v9 })
-
 	local v13 = React.useCallback(function()
+		fn2(false)
+	end, { FaceChatUtils, ModelUtils, v4, v10 })
+
+	local v14 = React.useCallback(function()
 		fn() -- inferred equivalent call
 	end, { fn, state, p.windowSize })
 
@@ -169,14 +179,14 @@ local function Window(p)
 			return
 		end
 
-		local faceClone = FaceClone(v9, ref2.current)
+		local faceClone = FaceClone(v10, ref2.current)
 
 		return function()
 			if faceClone then
 				faceClone()
 			end
 		end
-	end, { v9, ref2 })
+	end, { v10, ref2 })
 
 	local onStateChanged = React.useCallback(function(_, p2)
 		setState3(p2 == ControlState.Hover)
@@ -190,9 +200,9 @@ local function Window(p)
 		setState4(p2 == ControlState.Hover)
 	end, { setState4 })
 
-	local v14 = React.useCallback(function(p2)
+	local v15 = React.useCallback(function(p2)
 		local createElement = React.createElement
-		local v14 = {
+		local v15 = {
 			["Size"] = nil,
 			["Size"] = nil,
 			["Size"] = nil,
@@ -211,26 +221,26 @@ local function Window(p)
 			backgroundColor = v2.Theme.BackgroundUIContrast.Color
 		end
 
-		v14.BackgroundColor3 = backgroundColor
+		v15.BackgroundColor3 = backgroundColor
 
-		v14.BackgroundTransparency = v2.Theme.Overlay.Transparency
-		v14.onStateChanged = onStateChanged
-		v14.Position = UDim2.fromScale(0.5, 0.5)
-		v14.AnchorPoint = Vector2.new(0.5, 0.5)
-		v14[React.Change.AbsoluteSize] = p2
-		v14[React.Change.AbsolutePosition] = p2
-		v14[React.Event.Activated] = v12
-		return createElement(Interactable, v14, {
+		v15.BackgroundTransparency = v2.Theme.Overlay.Transparency
+		v15.onStateChanged = onStateChanged
+		v15.Position = UDim2.fromScale(0.5, 0.5)
+		v15.AnchorPoint = Vector2.new(0.5, 0.5)
+		v15[React.Change.AbsoluteSize] = p2
+		v15[React.Change.AbsolutePosition] = p2
+		v15[React.Event.Activated] = v13
+		return createElement(Interactable, v15, {
 			Corner = React.createElement("UICorner", { CornerRadius = UDim.new(1, 0) }),
 			CameraStatusIcon = React.createElement(CameraStatusIcon, {
 				iconSize = UDim2.fromOffset(28, 28),
 				transparency = FaceChatUtils.getPermissions().userCamEnabled and 0 or 0.5
 			})
 		})
-	end, { onStateChanged, v12 })
+	end, { onStateChanged, v13 })
 
 	local createElement = React.createElement
-	local v15 = {
+	local v16 = {
 		Name = "SelfieViewFrame",
 		Active = true,
 		Size = UDim2.fromScale(1, 1),
@@ -244,8 +254,19 @@ local function Window(p)
 
 	if state then
 		local createElement2 = React.createElement
+		local anchorPoint
 
-		local v16 = {
+		if v3 then
+			anchorPoint = v3.close.anchorPoint
+		end
+
+		local position
+
+		if v3 then
+			position = v3.close.position
+		end
+
+		local v17 = {
 			CloseButtonLayout = React.createElement("UIListLayout", {
 				FillDirection = Enum.FillDirection.Horizontal,
 				SortOrder = Enum.SortOrder.LayoutOrder,
@@ -256,7 +277,7 @@ local function Window(p)
 		}
 
 		local createElement3 = React.createElement
-		local v17 = {
+		local v18 = {
 			["Size"] = nil,
 			["Size"] = nil,
 			["Size"] = nil,
@@ -271,14 +292,14 @@ local function Window(p)
 			backgroundColor = v2.Theme.BackgroundUIContrast.Color
 		end
 
-		v17.BackgroundColor3 = backgroundColor
+		v18.BackgroundColor3 = backgroundColor
 
-		v17.BackgroundTransparency = 0.8
-		v17.onStateChanged = onStateChanged2
-		v17[React.Event.Activated] = Service and function()
+		v18.BackgroundTransparency = 0.8
+		v18.onStateChanged = onStateChanged2
+		v18[React.Event.Activated] = Service and function()
 			Service:toggleWindow(id)
 		end or nil
-		v16.CloseButtonInteractable = createElement3(Interactable, v17, {
+		v17.CloseButtonInteractable = createElement3(Interactable, v18, {
 			Corner = React.createElement("UICorner", { CornerRadius = UDim.new(1, 0) }),
 			Fragment = React.createElement(React.Fragment, nil, {
 				React.createElement("Frame", {
@@ -307,11 +328,13 @@ local function Window(p)
 				}))
 			})
 		})
-		closeButtonWrapper = createElement2(
-			"Frame",
-			{ ZIndex = 2, BackgroundTransparency = 1, Size = CLOSE_BUTTON_FRAME },
-			v16
-		)
+		closeButtonWrapper = createElement2("Frame", {
+			ZIndex = 2,
+			BackgroundTransparency = 1,
+			Size = CLOSE_BUTTON_FRAME,
+			AnchorPoint = anchorPoint,
+			Position = position
+		}, v17)
 	else
 		closeButtonWrapper = state
 	end
@@ -320,13 +343,22 @@ local function Window(p)
 
 	if state then
 		local createElement2 = React.createElement
-		local v16 = {
-			ZIndex = 2,
-			BackgroundTransparency = 1,
-			Size = CLOSE_BUTTON_FRAME,
-			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.new(1, 0, 0, 0)
-		}
+		local anchorPoint
+
+		if v3 then
+			anchorPoint = v3.expand.anchorPoint
+		else
+			anchorPoint = Vector2.new(1, 0)
+		end
+
+		local position
+
+		if v3 then
+			position = v3.expand.position
+		else
+			position = UDim2.new(1, 0, 0, 0)
+		end
+
 		local v17 = {
 			ExpandButtonLayout = React.createElement("UIListLayout", {
 				FillDirection = Enum.FillDirection.Horizontal,
@@ -384,7 +416,7 @@ local function Window(p)
 		}
 		local image
 
-		if v6 then
+		if v7 then
 			image = iconsactionspreviewShrink
 		else
 			image = iconsactionspreviewExpand
@@ -395,7 +427,13 @@ local function Window(p)
 		v20.ImageTransparency = theme.TextEmphasis.Transparency
 		v19.ExpandImage = createElement4(ImageSetLabel, v20)
 		v17.ExpandButtonInteractable = createElement3(Interactable, v18, v19)
-		expandButtonWrapper = createElement2("Frame", v16, v17)
+		expandButtonWrapper = createElement2("Frame", {
+			ZIndex = 2,
+			BackgroundTransparency = 1,
+			Size = CLOSE_BUTTON_FRAME,
+			AnchorPoint = anchorPoint,
+			Position = position
+		}, v17)
 	end
 
 	local children = {
@@ -409,7 +447,7 @@ local function Window(p)
 			AutomaticSize = Enum.AutomaticSize.XY,
 			ZIndex = 2,
 			BorderSizePixel = 0,
-			Visible = v5.visible
+			Visible = v6.visible
 		}, {
 			Corners = React.createElement("UICorner", {}),
 			UIPadding = React.createElement("UIPadding", {
@@ -422,7 +460,7 @@ local function Window(p)
 				FillDirection = Enum.FillDirection.Vertical
 			}),
 			Line1 = React.createElement(StyledTextLabel, {
-				text = v5.text,
+				text = v6.text,
 				fontStyle = font.Footer,
 				colorStyle = theme.TextDefault,
 				textXAlignment = Enum.TextXAlignment.Center,
@@ -432,7 +470,7 @@ local function Window(p)
 				textWrapped = defineFastFlag and true or nil
 			}),
 			Line2 = React.createElement(StyledTextLabel, {
-				text = v5.status,
+				text = v6.status,
 				fontStyle = font.Footer,
 				colorStyle = theme.ContextualPrimaryContent,
 				textXAlignment = Enum.TextXAlignment.Center,
@@ -441,7 +479,7 @@ local function Window(p)
 				automaticSize = Enum.AutomaticSize.Y
 			})
 		}),
-		IconFrame = state and v10 and React.createElement("Frame", {
+		IconFrame = state and v11 and React.createElement("Frame", {
 			BackgroundTransparency = 1,
 			Size = CLOSE_BUTTON_FRAME,
 			Position = UDim2.fromScale(0.5, 1),
@@ -460,7 +498,7 @@ local function Window(p)
 					DisplayOrder = 101,
 					preferredOrientation = TooltipOrientation.Bottom
 				},
-				v14
+				v15
 			),
 			Hover = React.createElement("Frame", {
 				Size = UDim2.fromOffset(32, 32),
@@ -477,7 +515,7 @@ local function Window(p)
 	}
 	local cameraStatusDot
 
-	if v4 then
+	if v5 then
 		cameraStatusDot = React.createElement(CameraStatusDot, {
 			Position = UDim2.new(1, -12, 1, -12),
 			ZIndex = 2,
@@ -490,9 +528,9 @@ local function Window(p)
 	children.Interactable = React.createElement(Interactable, {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		[React.Event.Activated] = v13
+		[React.Event.Activated] = v14
 	})
-	return createElement("Frame", v15, {}, children)
+	return createElement("Frame", v16, {}, children)
 end
 
 return Window

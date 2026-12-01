@@ -8,6 +8,8 @@ local useLocalization = Localization.Hooks.useLocalization
 local Constants = require(SocialCarousel.Common.Constants)
 local useXSmallTileTypography = require(SocialCarousel.Hooks.useXSmallTileTypography)
 local FFlagSocialCarouselXSmallTileText = require(SocialCarousel.Flags.FFlagSocialCarouselXSmallTileText)
+
+local FFlagSocialCarouselFixFriendsHintClipping = require(SocialCarousel.Flags.FFlagSocialCarouselFixFriendsHintClipping)
 local useTokens = Foundation.Hooks.useTokens
 local useSocialCarouselContext = require(SocialCarousel.Contexts.useSocialCarouselContext)
 local Text = Foundation.Text
@@ -69,7 +71,14 @@ local function FriendsHintTile(p)
 	local createElement = React.createElement
 
 	local scale = p.itemSize.X.Scale
-	local v6 = p.itemSize.X.Offset + Constants.TILE_TEXT_WIDTH
+	local v6
+
+	if FFlagSocialCarouselShareQREnabled and FFlagSocialCarouselFixFriendsHintClipping then
+		v6 = p.itemSize.X.Offset
+	else
+		v6 = p.itemSize.X.Offset + Constants.TILE_TEXT_WIDTH
+	end
+
 	local scale2 = p.itemSize.Y.Scale
 	local v7
 
@@ -95,7 +104,7 @@ local function FriendsHintTile(p)
 				Text = `<b>{v5.friendsHintBold}</b> {v5.friendsHintPlain}`,
 				RichText = true,
 				fontStyle = fontStyle,
-				tag = "text-body-small text-align-x-left auto-xy text-wrap"
+				tag = FFlagSocialCarouselFixFriendsHintClipping and "size-full-0 auto-y text-body-small text-wrap text-align-x-left" or "text-body-small text-align-x-left auto-xy text-wrap"
 			})
 		}
 	else
@@ -119,7 +128,8 @@ local function FriendsHintTile(p)
 		Content = createElement2(View, {
 			BackgroundTransparency = 1,
 			tag = {
-				["auto-xy"] = FFlagSocialCarouselShareQREnabled,
+				["size-full-0 auto-y"] = FFlagSocialCarouselShareQREnabled and FFlagSocialCarouselFixFriendsHintClipping,
+				["auto-xy"] = FFlagSocialCarouselShareQREnabled and not FFlagSocialCarouselFixFriendsHintClipping,
 				["col gap-xxsmall auto-xy"] = not FFlagSocialCarouselShareQREnabled
 			}
 		}, v9)

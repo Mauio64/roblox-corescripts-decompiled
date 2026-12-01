@@ -3,7 +3,6 @@ local parent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
 local CoreGui = game:GetService("CoreGui")
 local Dash = require(parent.Dash)
 local UnifiedEventLogConstants = require(script.Parent.Parent.UnifiedEventLogConstants)
-
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXMISEnableMultiShoppingUnifiedEvents = AvatarExperienceFlags.FFlagAXMISEnableMultiShoppingUnifiedEvents
 local SharedFlags = require(parent.SharedFlags)
@@ -23,16 +22,16 @@ local function getParentScrollingFrames(scrollingFrame, scrollingFrames)
 	return getParentScrollingFrames(scrollingFrame2, scrollingFrames2)
 end
 
-function UnifiedEventLoggingUtils.getUnifiedLoggingFieldName(value)
+function UnifiedEventLoggingUtils.getUnifiedLoggingFieldName(value: string)
 	local ATTRIBUTE_PREFIX = UnifiedEventLogConstants.ATTRIBUTE_PREFIX
 	return value.sub(value, string.len(ATTRIBUTE_PREFIX) + 1, (string.len(value)))
 end
 
-function UnifiedEventLoggingUtils.isUnifiedLoggingAttribute(p)
+function UnifiedEventLoggingUtils.isUnifiedLoggingAttribute(p: string)
 	return Dash.startsWith(p, UnifiedEventLogConstants.ATTRIBUTE_PREFIX)
 end
 
-function UnifiedEventLoggingUtils.formatLookTypeAttribute(p)
+function UnifiedEventLoggingUtils.formatLookTypeAttribute(p: string)
 	return string.upper("LOOK_TYPE_" .. p)
 end
 

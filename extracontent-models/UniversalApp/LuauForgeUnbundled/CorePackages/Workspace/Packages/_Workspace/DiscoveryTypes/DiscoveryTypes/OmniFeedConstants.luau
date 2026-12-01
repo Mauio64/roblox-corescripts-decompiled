@@ -8,6 +8,8 @@ local fFlagLuaAppSortHeaderAnchorTag = require("@game/CorePackages/Workspace/Pac
 local fFlagLuaAppContinueSortInstantPlay = require("@game/CorePackages/Workspace/Packages/_Workspace/DiscoveryTypes/SharedFlags").FFlagLuaAppContinueSortInstantPlay
 local fFlagLuaAppSupportHomeBackToTop = require("@game/CorePackages/Workspace/Packages/_Workspace/DiscoveryTypes/SharedFlags").FFlagLuaAppSupportHomeBackToTop
 
+local fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint = require("@game/CorePackages/Workspace/Packages/_Workspace/DiscoveryTypes/SharedFlags").FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint
+
 require("@game/CorePackages/Workspace/Packages/_Workspace/DiscoveryTypes/DiscoveryTypes/RoduxTypes")
 
 return {
@@ -18,6 +20,7 @@ return {
 		ShowBackToTop = fFlagLuaAppSupportHomeBackToTop and "showBackToTop" or nil
 	},
 	TopicLayoutDataKeys = {
+		PersonalizedRecommendationsSurfaceKey = fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint and "personalizedRecommendationsSurfaceKey" or nil,
 		PYMKFindFriendsEnabled = "PYMKFindFriendsEnabled",
 		PYMKSeeAllEnabled = "PYMKSeeAllEnabled",
 		JYFFindFriendsEnabled = "JYFFindFriendsEnabled",

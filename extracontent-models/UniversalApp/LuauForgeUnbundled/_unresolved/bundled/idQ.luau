@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/SocialServerDrivenUi/SocialServerDrivenUi"))
+return (require("@game/CorePackages/Workspace/Packages/_Index/AuthenticationStatus/AuthenticationStatus"))

@@ -19,5 +19,6 @@ return {
 	removeStackedNavigationTabIconLabelSpacing = module.FFlagUIBloxRemoveStackedNavigationTabIconLabelSpacing,
 	useFoundationToastButtonSizing = module.FFlagUIBloxToastFoundationButtonSizing,
 	addFoundationNavigationTabIcon = module.FFlagUIBloxAddFoundationNavigationTabIcon,
-	addNavigationTabTooltipAndTruncation = module.FFlagUIBloxAddNavigationTabTooltipAndTruncation
+	addNavigationTabTooltipAndTruncation = module.FFlagUIBloxAddNavigationTabTooltipAndTruncation,
+	shareDerivedStyleTokens = module.FFlagUIBloxShareDerivedStyleTokens
 }

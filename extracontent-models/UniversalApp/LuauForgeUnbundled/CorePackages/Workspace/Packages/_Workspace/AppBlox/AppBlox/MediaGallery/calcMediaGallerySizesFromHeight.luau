@@ -6,7 +6,7 @@ local calcMediaGallerySizesFromWidth = require("@game/CorePackages/Workspace/Pac
 
 local iconSize2 = getIconSize(iconSize.Medium)
 
-function LUAUFORGE_MODULE_GLOBALS_aoY_calcMediaGallerySizesFromHeight(p2, p3, p4)
+function LUAUFORGE_MODULE_GLOBALS_aqP_calcMediaGallerySizesFromHeight(p2, p3, p4)
 	return calcMediaGallerySizesFromWidth(
 		math.floor((math.floor((p2 - 24) * (16 / 9) * p3) + 12 * (p3 - 1) + iconSize2 * 2 + iconSize2 * 2 * p3) / (p3 + 1)),
 		p3,
@@ -14,4 +14,4 @@ function LUAUFORGE_MODULE_GLOBALS_aoY_calcMediaGallerySizesFromHeight(p2, p3, p4
 	)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_aoY_calcMediaGallerySizesFromHeight
+return LUAUFORGE_MODULE_GLOBALS_aqP_calcMediaGallerySizesFromHeight

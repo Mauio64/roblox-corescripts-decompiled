@@ -50,8 +50,6 @@ local FFlagMomentsTTSDraftRestore = require("@game/CorePackages/Workspace/Packag
 
 local GetFFlagMomentsCreationCloseButtonZIndexFix = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Flags/GetFFlagMomentsCreationCloseButtonZIndexFix")
 local FFlagMomentsCreationToolsIxpEnabled = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Flags/FFlagMomentsCreationToolsIxpEnabled")
-
-local FFlagMomentsCreationMusicChipRemoveButton = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Flags/FFlagMomentsCreationMusicChipRemoveButton")
 local FFlagMomentsCreationMusicEditorRedesign = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Flags/FFlagMomentsCreationMusicEditorRedesign")
 local FFlagMomentsTextOverlayTopNav = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Flags/FFlagMomentsTextOverlayTopNav")
 
@@ -73,26 +71,26 @@ local DialogType = require("@game/CorePackages/Workspace/Packages/_Index/Moments
 local DockedEditorContext = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Contexts/DockedEditorContext")
 require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Types/CreationFlowTypes")
 
-local module35 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/CaptureView")
+local module34 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/CaptureView")
 local CreationMediaProvider = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/CreationMediaProvider")
-local module37 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/DescriptionView")
-local module38 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/EditCTABar")
-local module39 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/GalleryView")
-local module40 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/PlaybackControls")
-local module41 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/PreviewView")
+local module36 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/DescriptionView")
+local module37 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/EditCTABar")
+local module38 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/GalleryView")
+local module39 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/PlaybackControls")
+local module40 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/PreviewView")
 local ExitConfirmationDialog = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/Dialogs/ExitConfirmationDialog")
 local TextFilteredDialog = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/Dialogs/TextFilteredDialog")
 local GenerateTextOptionsDialog = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/Dialogs/GenerateTextOptionsDialog")
 local VoiceoverErrorDialog = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/Dialogs/VoiceoverErrorDialog")
 local VoiceoverDeleteConfirmDialog = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/Dialogs/VoiceoverDeleteConfirmDialog")
 local VoiceSelectorDialog = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/Dialogs/VoiceSelectorDialog")
-local module48 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/Voice/VoiceBackControls")
+local module47 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/Voice/VoiceBackControls")
 
 local sampleCaptures = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Capture/sampleCaptures")
 local publishMoment = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Upload/publishMoment")
-local module51 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Moderation/isTextFiltered")
+local module50 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Moderation/isTextFiltered")
 
-local module52 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/MusicChip")
+local module51 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/MusicChip")
 
 local v5 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCommon/isStudio")()
 local v6 = not v5 and {} or sampleCaptures
@@ -104,7 +102,7 @@ local function GallerySourceView(props)
 	local captureSource = props.captureSource
 	local v8 = useSignalState(captureSource.getCaptures)
 	local v9 = useSignalState(captureSource.getIsFinished)
-	return React.createElement(module39, {
+	return React.createElement(module38, {
 		captures = v8,
 		layoutOrder = props.layoutOrder,
 		onCaptureSelected = props.onCaptureSelected,
@@ -430,7 +428,7 @@ local function CreationFlowContent(props)
 	v56.onActivated = noopActivated
 	v56.stateLayer = v7
 
-	local v60 = if GetFFlagMomentsTTSAudioOverlay and v15 == CreationFlowState.Voice then React.createElement(module48) else nil
+	local v60 = if GetFFlagMomentsTTSAudioOverlay and v15 == CreationFlowState.Voice then React.createElement(module47) else nil
 
 	local v61 = if (not GetFFlagMomentsTTSAudioOverlay or v15 ~= CreationFlowState.Voice) and not (state > 0) and not (FFlagMomentsTextOverlayDragToDeleteRefinement and v46) and (not FFlagMomentsTextOverlayTopNav or v15 ~= CreationFlowState.TextOverlay) then React.createElement(view, {
 		padding = {
@@ -497,7 +495,7 @@ local function CreationFlowContent(props)
 		EditCTABar = 0
 	}
 
-	local v71 = if v17 == nil then React.createElement(module35, {
+	local v71 = if v17 == nil then React.createElement(module34, {
 		preview = v8.preview,
 		scaleType = v51,
 		onAbsoluteSizeChanged = v48,
@@ -535,26 +533,18 @@ local function CreationFlowContent(props)
 		tag = "size-full-0 auto-y",
 		LayoutOrder = 1
 	}
-	local v80
 
-	if music and (v15 == CreationFlowState.Preview or v15 == CreationFlowState.Description) and not (FFlagMomentsTextOverlayDragToDeleteRefinement and v46) then
-		local createElement8 = React.createElement
-
-		local createElement9 = React.createElement
-		local v85 = { musicAssetId = music.assetId, onActivated = v32, onRemove = 0 }
-
-		if not FFlagMomentsCreationMusicChipRemoveButton then
-			v33 = nil
-		end
-
-		v85.onRemove = v33
-		v80 = createElement8(view, {
-			tag = "position-bottom-left anchor-bottom-left auto-xy"
-		}, {
-			MusicChip = createElement9(module52, v85)
-		})
-	end
-
+	local v80 = if music and (v15 == CreationFlowState.Preview or v15 == CreationFlowState.Description) and not (FFlagMomentsTextOverlayDragToDeleteRefinement and v46) then React.createElement(
+		view,
+		{ tag = "position-bottom-left anchor-bottom-left auto-xy" },
+		{
+			MusicChip = React.createElement(module51, {
+				musicAssetId = music.assetId,
+				onActivated = v32,
+				onRemove = v33
+			})
+		}
+	) else nil
 	local v76 = {
 		OtherControls = createElement7(view, v78, { MusicIndicator = v80 }),
 		PlaybackControls = 0
@@ -568,7 +558,7 @@ local function CreationFlowContent(props)
 		and (v13 or GetFFlagMomentsTTSAudioOverlay and v15 == CreationFlowState.Voice)
 		and not v46
 	then
-		v81 = React.createElement(module40, {
+		v81 = React.createElement(module39, {
 			layoutOrder = 2,
 			preview = v8.preview,
 			toggleFitMode = v12.toggle,
@@ -624,7 +614,7 @@ local function CreationFlowContent(props)
 
 		local v85 = if GetFFlagMomentsTTSAudioOverlay and GetFFlagMomentsTTSCoachmark() then require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/CreationFlowScreen/makeVoiceCoachmarkConfig")(GetFFlagMomentsTTSAudioOverlay, GetFFlagMomentsTTSCoachmark()) else nil
 		v84.coachmark = v85
-		v82 = createElement8(module38, v84)
+		v82 = createElement8(module37, v84)
 	end
 
 	v70.EditCTABar = v82
@@ -639,7 +629,7 @@ local function CreationFlowContent(props)
 
 	if v15 == CreationFlowState.Gallery then
 		if captureSource == nil then
-			v83 = React.createElement(module39, {
+			v83 = React.createElement(module38, {
 				captures = v6,
 				layoutOrder = 2,
 				onCaptureSelected = v27,
@@ -669,7 +659,7 @@ local function CreationFlowContent(props)
 			v34 = nil
 		end
 
-		v84 = createElement8(module41, {
+		v84 = createElement8(module40, {
 			layoutOrder = 2,
 			onContinueCallback = v29,
 			onReturnToGalleryCallback = v34
@@ -688,7 +678,7 @@ local function CreationFlowContent(props)
 			v23 = nil
 		end
 
-		v85 = createElement8(module37, {
+		v85 = createElement8(module36, {
 			layoutOrder = 2,
 			isPublishing = v23,
 			onPublish = v35,
@@ -755,7 +745,7 @@ local function CreationFlowScreen(props)
 				end
 			end or nil,
 			captureSource = captureSource,
-			isTextFiltered = module51,
+			isTextFiltered = module50,
 			createMoment = v5 and function(p2, p3, p4)
 				print(`[moments-creation] dev publish (not uploaded): "{p4}"`)
 			end or publishMoment

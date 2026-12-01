@@ -1,7 +1,6 @@
 local CoreGui = game:GetService("CoreGui")
 local Dash = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/Dash")
 local UnifiedEventLogConstants = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/UnifiedEventLogConstants")
-
 local fFlagAXMISEnableMultiShoppingUnifiedEvents = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceFlags").FFlagAXMISEnableMultiShoppingUnifiedEvents
 local fFlagCleanupTenFootUiPaddingAndAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/SharedFlags").FFlagCleanupTenFootUiPaddingAndAnalytics
 

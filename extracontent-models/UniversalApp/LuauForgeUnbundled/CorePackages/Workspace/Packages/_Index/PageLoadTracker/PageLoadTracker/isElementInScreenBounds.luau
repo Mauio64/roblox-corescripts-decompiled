@@ -1,6 +1,6 @@
 local PageLoadConfig = require("@game/CorePackages/Workspace/Packages/_Index/PageLoadTracker/PageLoadTracker/PageLoadConfig")
 
-function LUAUFORGE_MODULE_GLOBALS_dGk_isElementInScreenBounds(p2, p3, p4)
+function LUAUFORGE_MODULE_GLOBALS_dNj_isElementInScreenBounds(p2, p3, p4)
 	local absolutePosition = p2.AbsolutePosition
 	local absoluteSize = p2.AbsoluteSize
 
@@ -30,4 +30,4 @@ function LUAUFORGE_MODULE_GLOBALS_dGk_isElementInScreenBounds(p2, p3, p4)
 	return v11 and v12
 end
 
-return LUAUFORGE_MODULE_GLOBALS_dGk_isElementInScreenBounds
+return LUAUFORGE_MODULE_GLOBALS_dNj_isElementInScreenBounds

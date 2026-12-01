@@ -2,6 +2,9 @@ local AvatarExperienceSave = script:FindFirstAncestor("AvatarExperienceSave")
 local parent = AvatarExperienceSave.Parent
 
 require(AvatarExperienceSave.Context.AvatarSaveContext)
+local AvatarExperienceCommon = require(parent.AvatarExperienceCommon)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagSplitPaneAvatarInitialSnapshot = SharedFlags.FFlagSplitPaneAvatarInitialSnapshot
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 
 local FFlagAXBackgroundsPersistence = AvatarExperienceFlags.FFlagAXBackgroundsPersistence
@@ -13,7 +16,8 @@ local function selectCharacterData(p)
 			OutfitTryOn = p.AvatarExperience.AvatarScene.OutfitTryOn,
 			LastSavedTriedOnOutfit = p.AvatarExperience.AvatarScene.LastSavedTriedOnOutfit
 		},
-		equipped = 0
+		equipped = 0,
+		lastEquippedOutfitId = 0
 	}
 
 	local equipped = {
@@ -33,6 +37,13 @@ local function selectCharacterData(p)
 
 	equipped.BackgroundAssetId = backgroundAssetId
 	characterData.equipped = equipped
+	local lastEquippedOutfitId
+
+	if FFlagSplitPaneAvatarInitialSnapshot then
+		lastEquippedOutfitId = AvatarExperienceCommon.Stores.getEquippedAvatarOutfitIdStore(false).getLastEquippedAvatarOutfitId(false)
+	end
+
+	characterData.lastEquippedOutfitId = lastEquippedOutfitId
 	return characterData
 end
 

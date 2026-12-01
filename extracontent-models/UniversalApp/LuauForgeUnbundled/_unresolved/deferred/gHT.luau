@@ -1,17 +1,22 @@
-return function(callback, p2)
-	return function(object)
-		local state = object:getState()
+local CorePackages = game:GetService("CorePackages")
+local appBtidLayers = require("@luauforge/bundled/dXg").AppBtidLayers
+local RoactAppExperiment = require(CorePackages.Packages.RoactAppExperiment)
+local useBrowserTrackerExperiment = RoactAppExperiment.useBrowserTrackerExperiment
 
-		if state.ChatAppReducer.ConversationsAsync.oldestConversationIsFetched then
-			return
-		end
-
-		local count = 0
-
-		for k, conversation in pairs(state.ChatAppReducer.Conversations) do
-			count += 1
-		end
-
-		callback(math.floor(count / p2) + 1)
-	end
+local function useIosAuthServiceExperiment()
+	return (useBrowserTrackerExperiment({ appBtidLayers.IosPasswordSavingLayer }, function(p2)
+		return {
+			enableNewIosPasswordSaving = (p2[appBtidLayers.IosPasswordSavingLayer] or {}).enableNewIosPasswordSaving or false
+		}
+	end))
 end
+
+return {
+	useIsIosAuthServiceEnabled = function()
+		return useBrowserTrackerExperiment({ appBtidLayers.IosPasswordSavingLayer }, function(p2)
+			return {
+				enableNewIosPasswordSaving = (p2[appBtidLayers.IosPasswordSavingLayer] or {}).enableNewIosPasswordSaving or false
+			}
+		end).enableNewIosPasswordSaving
+	end
+}

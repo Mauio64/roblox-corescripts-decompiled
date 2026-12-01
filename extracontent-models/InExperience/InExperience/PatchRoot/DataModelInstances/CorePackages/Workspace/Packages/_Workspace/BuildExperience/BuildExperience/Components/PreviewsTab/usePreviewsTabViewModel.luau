@@ -9,6 +9,7 @@ local RoactUtils = require(parent.RoactUtils)
 local useStore = RoactUtils.Hooks.RoactRodux.useStore
 
 local descriptionWithGroupIcon = require(BuildExperience.utils.descriptionWithGroupIcon)
+local FFlagBuildUpdatedSearchUXForGA = require(BuildExperience.Flags.FFlagBuildUpdatedSearchUXForGA)
 local getGameDetailsNavigation = require(BuildExperience.utils.getGameDetailsNavigation)
 local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 require(script.Parent.PreviewsTabView)
@@ -23,15 +24,24 @@ local useNavigation = Navigation.useNavigation
 local function usePreviewsTabViewModel(p)
 	local v = useNavigation()
 	local v2 = useStore()
-	local v3 = useLocalization({
+	local v3 = {
 		loadError = LocalizationStrings.MY_CREATIONS_LOAD_ERROR,
-		noGames = LocalizationStrings.MY_CREATIONS_NO_GAMES
-	})
+		noGames = LocalizationStrings.MY_CREATIONS_NO_GAMES,
+		noSearchResults = 0
+	}
+	local noSearchResults
+
+	if FFlagBuildUpdatedSearchUXForGA then
+		noSearchResults = LocalizationStrings.LIBRARY_SEARCH_EMPTY
+	end
+
+	v3.noSearchResults = noSearchResults
+	local v4 = useLocalization(v3)
 
 	local results = p.results
 	local loadMore = results.loadMore
 
-	local v4 = React.useCallback(function(universeId: number)
+	local v5 = React.useCallback(function(universeId: number)
 		sendBuildExperienceEvent("PREVIEW_CLICK", { universeId = universeId }, {
 			context = "BuildPreviews"
 		})
@@ -45,7 +55,7 @@ local function usePreviewsTabViewModel(p)
 		local result = table.create(#results.items)
 
 		for _, item in results.items do
-			local v5 = {
+			local v6 = {
 				universeId = item.universeId,
 				title = item.experienceName,
 				description = 0,
@@ -60,18 +70,18 @@ local function usePreviewsTabViewModel(p)
 				description = item.creatorName
 			end
 
-			v5.description = description
+			v6.description = description
 
-			v5.gameIcon = item.gameIcon
-			function v5.onActivated()
-				v4(item.universeId)
+			v6.gameIcon = item.gameIcon
+			function v6.onActivated()
+				v5(item.universeId)
 			end
 
-			table.insert(result, v5)
+			table.insert(result, v6)
 		end
 
 		return result
-	end, { v4, results.items })
+	end, { v5, results.items })
 
 	local loadMoreIfNeeded = React.useCallback(function(data)
 		local y = data.AbsoluteCanvasSize.Y
@@ -85,17 +95,27 @@ local function usePreviewsTabViewModel(p)
 		end
 	end, { loadMore })
 
-	return {
+	local v6 = {
 		rows = rows,
 		listStatus = results.status,
-		loadError = v3.loadError,
+		loadError = v4.loadError,
 		isLoadingMore = results.isLoadingMore,
 		failedLoadMore = results.failedLoadMore,
 		refresh = results.refresh,
 		loadMoreIfNeeded = loadMoreIfNeeded,
 		retryLoadMore = loadMore,
-		emptyText = v3.noGames
+		emptyText = 0
 	}
+	local emptyText
+
+	if FFlagBuildUpdatedSearchUXForGA and results.query ~= "" then
+		emptyText = v4.noSearchResults
+	else
+		emptyText = v4.noGames
+	end
+
+	v6.emptyText = emptyText
+	return v6
 end
 
 return usePreviewsTabViewModel

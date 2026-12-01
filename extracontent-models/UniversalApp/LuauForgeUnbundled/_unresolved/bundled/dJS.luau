@@ -1,8 +1,1 @@
-return {
-	interactionEventName = "challengeDialogInteractionEvent",
-	context = {
-		dialogOpened = "dialogOpened",
-		dialogActionSelected = "dialogActionSelected",
-		dialogAbandoned = "dialogAbandoned"
-	}
-}
+return (require("@game/CorePackages/Workspace/Packages/_Index/GameFilters/GameFilters"))

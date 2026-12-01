@@ -1,6 +1,6 @@
 local constants = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCatalog/AvatarExperienceCommon").Constants
 
-function LUAUFORGE_MODULE_GLOBALS_bXZ_getTryOnItemsContainsOnlyMakeupTypes(list): boolean
+function LUAUFORGE_MODULE_GLOBALS_cfD_getTryOnItemsContainsOnlyMakeupTypes(list): boolean
 	if #list == 0 then
 		return false
 	end
@@ -14,4 +14,4 @@ function LUAUFORGE_MODULE_GLOBALS_bXZ_getTryOnItemsContainsOnlyMakeupTypes(list)
 	return true
 end
 
-return LUAUFORGE_MODULE_GLOBALS_bXZ_getTryOnItemsContainsOnlyMakeupTypes
+return LUAUFORGE_MODULE_GLOBALS_cfD_getTryOnItemsContainsOnlyMakeupTypes

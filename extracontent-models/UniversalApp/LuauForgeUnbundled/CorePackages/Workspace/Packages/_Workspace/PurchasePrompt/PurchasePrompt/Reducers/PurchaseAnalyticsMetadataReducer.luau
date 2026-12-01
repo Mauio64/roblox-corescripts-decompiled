@@ -2,7 +2,6 @@ local rodux = require("@game/CorePackages/Workspace/Packages/_Workspace/Purchase
 
 local SetPurchaseAnalyticsMetadata = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Actions/SetPurchaseAnalyticsMetadata")
 local CompleteRequest = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Actions/CompleteRequest")
-local fFlagPassShopPurchaseSurfaceToBuyModal = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagPassShopPurchaseSurfaceToBuyModal
 
 local v5 = {}
 
@@ -22,10 +21,6 @@ return (rodux.createReducer(v5, {
 		}
 	end,
 	[CompleteRequest.name] = function(p2, p3)
-		if fFlagPassShopPurchaseSurfaceToBuyModal then
-			return v5
-		end
-
-		return p2
+		return v5
 	end
 }))

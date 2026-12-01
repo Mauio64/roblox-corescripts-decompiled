@@ -1,5 +1,5 @@
-local url = require("@luauforge/bundled/hSP").Url
-local module = require("@luauforge/bundled/hSQ")
+local url = require("@luauforge/bundled/ids").Url
+local module = require("@luauforge/bundled/idt")
 
 return function(p2)
 	return p2.roduxNetworking.POST("createUpdateUserSettingsPlatform", function(callback, p3, p4, p5, p6)

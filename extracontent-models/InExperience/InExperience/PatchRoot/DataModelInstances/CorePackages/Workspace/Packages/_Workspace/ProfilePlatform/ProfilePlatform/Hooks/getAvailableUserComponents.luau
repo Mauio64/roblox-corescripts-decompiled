@@ -27,6 +27,8 @@ local FFlagEnableProfileCompletion = SharedFlags5.FFlagEnableProfileCompletion
 
 local FFlagProfilePlatformRefreshActionsRespectPolicies = require(ProfilePlatform.Flags.FFlagProfilePlatformRefreshActionsRespectPolicies)
 local FFlagProfilePlatformGracefulVisibility = require(ProfilePlatform.Flags.FFlagProfilePlatformGracefulVisibility)
+local SharedFlags6 = require(parent.SharedFlags)
+local FFlagProfilePlatformSeededPymk = SharedFlags6.FFlagProfilePlatformSeededPymk
 
 local v = {
 	[SocialCommon.Enums.ContextualInfoTypes.MutualFriends] = Enums.ContextualTypes.MutualFriends,
@@ -175,6 +177,10 @@ return function(p, data)
 
 	if FFlagProfilePlatformEnableMoments then
 		table.insert(v2, { component = Enums.Components.Moments })
+	end
+
+	if FFlagProfilePlatformSeededPymk then
+		table.insert(v2, { component = Enums.Components.SeededPymk })
 	end
 
 	return v2

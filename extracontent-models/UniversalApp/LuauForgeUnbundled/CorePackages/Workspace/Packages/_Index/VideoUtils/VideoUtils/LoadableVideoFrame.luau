@@ -20,7 +20,6 @@ local fFlagLuaAppEdpConsoleMediaGalleryVideo = require("@game/CorePackages/Works
 local fFlagLuaAppEnableNxMRoduxApportioning = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppEnableNxMRoduxApportioning
 
 local fFlagLuaAppHomePageFirstImageLoadObserver = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppHomePageFirstImageLoadObserver
-local fFlagLuaAppSduiVideoThumbnail = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppSduiVideoThumbnail
 local fFlagLuaAppHomeMomentVideoFallback = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppHomeMomentVideoFallback
 local fFlagLuaAppVideoLoadFailureFallback = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppVideoLoadFailureFallback
 local fFlagLuaAppVideoPlayerTrimAndMusic = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppVideoPlayerTrimAndMusic
@@ -286,7 +285,7 @@ local function LoadableVideoFrame(props, p2)
 	}
 	local v21
 
-	if fFlagLuaAppSduiVideoThumbnail and props.thumbnailComponentOverride then
+	if props.thumbnailComponentOverride then
 		v21 = React.createElement(
 			"Frame",
 			{

@@ -81,6 +81,7 @@ local function AnalyticsOverviewView(props)
 	if FFlagBuildAnalyticsGoals then
 		goals = React.createElement(GoalsSection, {
 			onOpenChat = props.onOpenChat,
+			onOpenFunnelChat = props.onOpenFunnelChat,
 			universeId = props.universeId,
 			window = props.window,
 			layoutOrder = 4,

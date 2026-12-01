@@ -4,9 +4,11 @@ local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/B
 local FFlagBuildExperienceModelPicker = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceModelPicker")
 
 local FFlagBuildExperienceGateSendDuringResponse = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceGateSendDuringResponse")
+local FFlagBuildExperienceFTUXChipSendGuidance = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceFTUXChipSendGuidance")
 local StopAssistantResponseDialog = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Chat/StopAssistantResponseDialog")
 
 local iconButton = Foundation.IconButton
+local view = Foundation.View
 
 local buttonVariant = Foundation.Enums.ButtonVariant
 local iconName = Foundation.Enums.IconName
@@ -45,7 +47,7 @@ local function ChatActionsRow(props)
 	local v9 = props.isAssistantResponding ~= true or props.canSendWhileResponding == true
 
 	local v10 = not v8
-		and (FFlagBuildExperienceGateSendDuringResponse and not v9 or v6 and props.hasAttachments ~= true and true or props.isSendDisabled == true)
+		and (FFlagBuildExperienceGateSendDuringResponse and not v9 or (v6 and props.hasAttachments ~= true or props.isSendDisabled == true) and true or FFlagBuildExperienceFTUXChipSendGuidance and props.isFtuxSendGated == true)
 
 	local state, setState = React.useState(false)
 	local v11 = React.useCallback(function()
@@ -79,6 +81,8 @@ local function ChatActionsRow(props)
 
 	if v8 then
 		v16 = buttonVariant.Standard
+	elseif FFlagBuildExperienceFTUXChipSendGuidance and props.isFtuxSendGated == true then
+		v16 = buttonVariant.Standard
 	elseif v6 and props.hasAttachments ~= true then
 		v16 = buttonVariant.Standard
 	else
@@ -96,16 +100,25 @@ local function ChatActionsRow(props)
 		end
 	end
 
-	local element = createElement(iconButton, v14)
+	local v17 = createElement(iconButton, v14)
+
+	if FFlagBuildExperienceFTUXChipSendGuidance and props.isFtuxSendGated == true and not v8 then
+		v17 = React.createElement(view, {
+			onActivated = props.onSend,
+			selection = { Selectable = true },
+			tag = "auto-xy radius-circle",
+			testId = "ChatActionsRow.FtuxSend"
+		}, { Button = v17 })
+	end
 
 	local createElement2 = React.createElement
 	local fragment = React.Fragment
 
-	local v19 = if state and v8 then React.createElement(StopAssistantResponseDialog, {
+	local v20 = if state and v8 then React.createElement(StopAssistantResponseDialog, {
 		onCancel = v11,
 		onConfirm = v12
 	}) else nil
-	return createElement2(fragment, nil, { Action = element, StopDialog = v19 })
+	return createElement2(fragment, nil, { Action = v17, StopDialog = v20 })
 end
 
 return ChatActionsRow

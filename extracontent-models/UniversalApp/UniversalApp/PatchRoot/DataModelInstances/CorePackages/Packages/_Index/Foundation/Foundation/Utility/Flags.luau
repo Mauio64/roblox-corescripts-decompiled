@@ -2,13 +2,14 @@ local parent = script:FindFirstAncestor("Foundation").Parent
 local SafeFlags = require(parent.SafeFlags)
 
 local foundationFixColorOnScrubbableNumberInput = SafeFlags.createGetFFlag("FoundationFixColorOnScrubbableNumberInput")()
-local v = SafeFlags.createGetFFlag("FoundationAlertLinkWrap")()
-
-local v2 = v and SafeFlags.createGetFFlag("FoundationAlertStackTrailingOnOverflow")()
 local foundationEducationalTooltipRefresh = SafeFlags.createGetFFlag("FoundationEducationalTooltipRefresh3")()
 
 local foundationEducationalTooltipMinMediaWidth = SafeFlags.createGetFFlag("FoundationEducationalTooltipMinMediaWidth3")()
-local foundationSliderCapture = SafeFlags.createGetFFlag("FoundationSliderCapture")()
+local v = SafeFlags.createGetFFlag("FoundationSliderRebuild2")()
+
+local foundationSliderAutoSizeFix = v and SafeFlags.createGetFFlag("FoundationSliderAutoSizeFix")()
+local foundationSliderCapture = SafeFlags.createGetFFlag("FoundationSliderCapture")() or foundationSliderAutoSizeFix
+local foundationSliderRebuild = foundationSliderCapture and v
 local foundationNumberInputScrubCallbackProps = SafeFlags.createGetFFlag("FoundationNumberInputScrubCallbackProps2")()
 
 return {
@@ -33,22 +34,14 @@ return {
 	FoundationFixColorOnScrubbableNumberInput = foundationFixColorOnScrubbableNumberInput,
 	FoundationPluginShadowSize = SafeFlags.createGetFFlag("FoundationPluginShadowSize")(),
 	FoundationNumberInputScrubbingUsesOffset = foundationFixColorOnScrubbableNumberInput and SafeFlags.createGetFFlag("FoundationNumberInputScrubbingUsesOffset")(),
-	FoundationSliderCapture = foundationSliderCapture,
-	FoundationAlertLinkWrap = SafeFlags.createGetFFlag("FoundationAlertLinkWrap")(),
-	FoundationAlertStackTrailingOnOverflow = v and SafeFlags.createGetFFlag("FoundationAlertStackTrailingOnOverflow")(),
 	FoundationEducationalTooltipMinMediaWidth = foundationEducationalTooltipMinMediaWidth,
-	FoundationStudioFontFaceMigration = SafeFlags.createGetFFlag("FoundationStudioFontFaceMigration")(),
-	FoundationSheetReversedContent = SafeFlags.createGetFFlag("FoundationSheetReversedContent")(),
-	FoundationStatusIndicatorDesignUpdate = SafeFlags.createGetFFlag("FoundationStatusIndicatorDesignUpdate")(),
-	FoundationUnifiedScrimScrolling = SafeFlags.createGetFFlag("FoundationUnifiedScrimScrolling2")(),
 	FoundationFixChipAccessoryLayout = SafeFlags.createGetFFlag("FoundationFixChipAccessoryLayout")(),
 	FoundationRemoveDeprecatedSemanticTokens = SafeFlags.createGetFFlag("FoundationRemoveDeprecatedSemanticTokens")(),
 	FoundationBottomSheetOverlayShadow = SafeFlags.createGetFFlag("FoundationBottomSheetOverlayShadow")(),
-	FoundationCenterSheetOverlayShadow = SafeFlags.createGetFFlag("FoundationCenterSheetOverlayShadow")(),
-	FoundationDialogOverlayShadow = SafeFlags.createGetFFlag("FoundationDialogOverlayShadow")(),
 	FoundationPopoverOverlayShadow = SafeFlags.createGetFFlag("FoundationPopoverOverlayShadow")(),
 	FoundationFixTabsFitGap = SafeFlags.createGetFFlag("FoundationFixTabsFitGap")(),
-	FoundationAlertUseLink = v2 and SafeFlags.createGetFFlag("FoundationAlertUseLink")(),
+	FoundationSliderRebuild = foundationSliderRebuild,
+	FoundationAlertUseLink = SafeFlags.createGetFFlag("FoundationAlertUseLink")(),
 	FoundationBadgeBetaUpdate = SafeFlags.createGetFFlag("FoundationBadgeBetaUpdate4")(),
 	FoundationBadgeOverMediaAdaptive = SafeFlags.createGetFFlag("FoundationBadgeOverMediaAdaptive")(),
 	FoundationBaseMenuAccessorySizing = SafeFlags.createGetFFlag("FoundationBaseMenuAccessorySizing")(),
@@ -64,7 +57,6 @@ return {
 	FoundationLightweightGuiControlState = SafeFlags.createGetFFlag("FoundationLightweightGuiControlState")(),
 	FoundationNumberInputScrubEndedAlone = foundationNumberInputScrubCallbackProps and SafeFlags.createGetFFlag("FoundationNumberInputScrubEndedAlone")(),
 	FoundationSideSheetInternalDrawer = SafeFlags.createGetFFlag("FoundationSideSheetInternalDrawer")(),
-	FoundationSliderRebuild = foundationSliderCapture and SafeFlags.createGetFFlag("FoundationSliderRebuild2")(),
 	FoundationTabsAccessory = SafeFlags.createGetFFlag("FoundationTabsAccessory")(),
 	FoundationBottomSheetClearsActionsHeight = SafeFlags.createGetFFlag("FoundationBottomSheetClearsActionsHeight")(),
 	FoundationBottomSheetKeepsSnapPoint = SafeFlags.createGetFFlag("FoundationBottomSheetKeepsSnapPoint")(),
@@ -73,5 +65,17 @@ return {
 	FoundationMetadataTruncateFallback = SafeFlags.createGetFFlag("FoundationMetadataTruncateFallback")(),
 	FoundationPopoverPluginPoolReclaim = SafeFlags.createGetFFlag("FoundationPopoverPluginPoolReclaim")(),
 	FoundationScreenRegionProvider = SafeFlags.createGetFFlag("FoundationScreenRegionProvider")(),
-	FoundationSharedViewportBreakpoint = SafeFlags.createGetFFlag("FoundationSharedViewportBreakpoint")()
+	FoundationSharedViewportBreakpoint = SafeFlags.createGetFFlag("FoundationSharedViewportBreakpoint")(),
+	FoundationColorPickerSliderRebuild = SafeFlags.createGetFFlag("FoundationColorPickerSliderRebuild")(),
+	FoundationPopoverClampOffscreenAnchor = SafeFlags.createGetFFlag("FoundationPopoverClampOffscreenAnchor")(),
+	FoundationSliderSharedPieces = foundationSliderRebuild and SafeFlags.createGetFFlag("FoundationSliderSharedPieces")(),
+	FoundationNumberInputBetterFormatting = SafeFlags.createGetFFlag("FoundationNumberInputBetterFormatting")(),
+	FoundationPopoverPluginSettleRenders = SafeFlags.createGetFFlag("FoundationPopoverPluginSettleRenders")(),
+	FoundationScrimLayerPixelSnap = SafeFlags.createGetFFlag("FoundationScrimLayerPixelSnap")(),
+	FoundationCenterSheetOverlayShadow = SafeFlags.createGetFFlag("FoundationCenterSheetOverlayShadow2")(),
+	FoundationDialogOverlayShadow = SafeFlags.createGetFFlag("FoundationDialogOverlayShadow2")(),
+	FoundationInputSliderTypedValueSteps = SafeFlags.createGetFFlag("FoundationInputSliderTypedValueSteps")(),
+	FoundationShareTokenSets = SafeFlags.createGetFFlag("FoundationShareTokenSets")(),
+	FoundationSliderAutoSizeFix = foundationSliderAutoSizeFix,
+	FoundationSliderCapture = foundationSliderCapture
 }

@@ -20,6 +20,7 @@ local momentLayout = require("@game/CorePackages/Workspace/Packages/_Index/Momen
 local MomentOverlayInsetContext = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/MomentOverlayInsetContext")
 local MomentPushedFeedSafeAreaContext = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/MomentPushedFeedSafeAreaContext")
 local FFlagMomentsFeedAboveNavBar = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsFeedAboveNavBar")
+local FFlagMomentsHideNavBarOnScroll = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsHideNavBarOnScroll")
 
 local function MomentItemSkeleton(p2)
 	local v5 = useTokens()
@@ -42,23 +43,31 @@ local function MomentItemSkeleton(p2)
 	end
 
 	local v15 = MomentOverlayInsetContext.useMomentOverlayInset()
-	local v16 = v15 > 0
-	local v17
+
+	local v16 = if FFlagMomentsHideNavBarOnScroll then MomentOverlayInsetContext.useMomentOverlayInsetRatio() else nil
+	local v17 = v15 > 0
+	local v18
 
 	if FFlagMomentsFeedAboveNavBar then
-		v17 = 0
-		v16 = v15 > 0
+		v18 = 0
+		v17 = v15 > 0
 	else
-		v17 = v15
+		v18 = v15
 	end
 
-	local v18 = v14 == nil and 0 or v14.bottom
+	local v19 = v14 == nil and 0 or v14.bottom
 
-	local v19 = math.max(v5.Padding.XLarge, v18)
+	local v20 = math.max(v5.Padding.XLarge, v19)
 
-	local v20 = if v16 then v5.Padding.Medium + v17 else v19 + v17
+	local v21 = if v17 then v5.Padding.Medium + v18 else v20 + v18
 
-	local v21 = {
+	local v22 = UDim.new(0, v21)
+
+	if v16 ~= nil and v15 > 0 then
+		v22 = MomentOverlayInsetContext.mapSlidingInsetPadding(v16, v15, v5.Padding.Medium)
+	end
+
+	local v23 = {
 		CreatorRow = React.createElement(
 			view,
 			{
@@ -91,38 +100,38 @@ local function MomentItemSkeleton(p2)
 	}
 
 	local BOTTOM_UI_MAX_SIZE = momentLayout.BOTTOM_UI_MAX_SIZE
-	local v22
+	local v24
 
 	if v14 == nil then
-		v22 = React.createElement(view, {
+		v24 = React.createElement(view, {
 			tag = "col align-x-left align-y-bottom gap-medium position-bottom-center anchor-bottom-center size-full-0 auto-y",
 			padding = {
 				top = UDim.new(0, v5.Padding.XLarge),
 				left = UDim.new(0, margin),
 				right = UDim.new(0, margin),
-				bottom = UDim.new(0, v20)
+				bottom = v22
 			},
 			testId = "--moments-moment-item-skeleton-info-frame",
 			sizeConstraint = { MaxSize = BOTTOM_UI_MAX_SIZE },
 			onAbsoluteSizeChanged = v13,
 			ZIndex = 2
-		}, v21)
+		}, v23)
 	else
-		local v23 = {
+		local v25 = {
 			top = UDim.new(0, v5.Padding.XLarge),
 			left = UDim.new(0, (math.max(margin, v14.left))),
 			right = UDim.new(0, (math.max(margin, v14.right))),
-			bottom = UDim.new(0, v20)
+			bottom = v22
 		}
 
-		v22 = React.createElement(view, {
+		v24 = React.createElement(view, {
 			tag = "col align-x-left align-y-bottom gap-medium position-bottom-center anchor-bottom-center size-full-0 auto-y",
-			padding = v23,
+			padding = v25,
 			testId = "--moments-moment-item-skeleton-info-frame",
 			sizeConstraint = { MaxSize = BOTTOM_UI_MAX_SIZE },
 			onAbsoluteSizeChanged = v13,
 			ZIndex = 2
-		}, v21)
+		}, v23)
 	end
 
 	return React.createElement(
@@ -146,7 +155,7 @@ local function MomentItemSkeleton(p2)
 						rotation = 270,
 						size = v10
 					}),
-					InfoFrame = v22
+					InfoFrame = v24
 				}
 			)
 		}

@@ -1,64 +1,33 @@
-local tryOnLooksOutfit = require("@luauforge/bundled/dKU").Actions.TryOnLooksOutfit
-local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags")
-local fFlagAXTryOnWithoutEquippedBody = AvatarExperienceFlags.FFlagAXTryOnWithoutEquippedBody
+local CorePackages = game:GetService("CorePackages")
 
-local fFlagAXPhotoboothMomentsTryOnAccessoryAdjustments = AvatarExperienceFlags.FFlagAXPhotoboothMomentsTryOnAccessoryAdjustments
+local React = require(CorePackages.Packages.React)
+require(CorePackages.Packages.Foundation)
+local itemCardAnimationStateIndicator = require("@luauforge/deferred/gXV").ItemCardComponents.ItemCardAnimationStateIndicator
 
-local module2 = require("@luauforge/bundled/dPN")
-local module3 = require("@luauforge/bundled/fCI")
+require("@luauforge/bundled/dWI")
 
-local function toTryOnAssets(items)
-	local tryOnAssets = {}
+local module = require("@luauforge/deferred/hkN")
+local module2 = require("@luauforge/deferred/hkP")
 
-	for k, item in items do
-		for k2, v5 in item do
-			local v6 = {
-				itemType = "Asset",
-				itemSubType = k,
-				itemId = k2,
-				order = v5.order,
-				tryOnItemOrder = #tryOnAssets + 1,
-				headShape = 0,
-				staticFacialAnimation = 0,
-				position = 0,
-				rotation = 0,
-				scale = 0
-			}
-			local v7 = if fFlagAXTryOnWithoutEquippedBody then v5.headShape else nil
-			v6.headShape = v7
-			local v8 = if fFlagAXTryOnWithoutEquippedBody then v5.staticFacialAnimation else nil
-			v6.staticFacialAnimation = v8
-			local v9 = if fFlagAXPhotoboothMomentsTryOnAccessoryAdjustments then v5.position else nil
-			v6.position = v9
-			local v10 = if fFlagAXPhotoboothMomentsTryOnAccessoryAdjustments then v5.rotation else nil
-			v6.rotation = v10
-			local v11 = if fFlagAXPhotoboothMomentsTryOnAccessoryAdjustments then v5.scale else nil
-			v6.scale = v11
-			table.insert(tryOnAssets, v6)
-		end
-	end
+local function CatalogItemCardAnimationIndicatorContainer(props)
+	local v5 = module(
+		props.bundleInfo,
+		module2 and {
+			previewOnAvatar = props.previewOnAvatar,
+			onAnimationChanged = props.onAnimationChanged,
+			onCycleFinished = props.onCycleFinished,
+			isRunning = props.isRunning
+		} or nil
+	)
 
-	return tryOnAssets
+	return React.createElement(itemCardAnimationStateIndicator, {
+		states = v5.states,
+		ZIndex = props.ZIndex,
+		paddingTop = props.paddingTop,
+		paddingBottom = props.paddingBottom,
+		paddingLeft = props.paddingLeft,
+		paddingRight = props.paddingRight
+	})
 end
 
-return function(p2)
-	return function(object): boolean
-		local outfitInfo = object:getState().AvatarExperience.AvatarEditor.OutfitInfos[p2]
-
-		if outfitInfo and outfitInfo.assets then
-			object:dispatch(tryOnLooksOutfit({
-				assetItemIdTypeAndSubtype = toTryOnAssets(module3.removeEmoteAnimationAsset(outfitInfo.assets)),
-				outfitId = p2,
-				lookType = module2.LookType.Avatar,
-				bodyColor3s = outfitInfo.bodyColor3s,
-				scale = outfitInfo.scales,
-				avatarType = outfitInfo.avatarType,
-				shouldTryOnWithoutEquippedBody = fFlagAXTryOnWithoutEquippedBody and true or nil
-			}))
-
-			return true
-		end
-
-		return false
-	end
-end
+return React.memo(CatalogItemCardAnimationIndicatorContainer)

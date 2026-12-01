@@ -13,16 +13,8 @@ require(InExperienceShop.Components.ItemRow)
 local Constants = require(InExperienceShop.Constants)
 local computeShopRowTileWidths = require(InExperienceShop.Components.computeShopRowTileWidths)
 local computeRobuxPackageMediaHeightScale = computeShopRowTileWidths.computeRobuxPackageMediaHeightScale
-local FFlagEnableInExperienceShopUnifiedLogging = require(InExperienceShop.Flags.FFlagEnableInExperienceShopUnifiedLogging)
 local FFlagEnableCategoryLoggingInShop = require(InExperienceShop.Flags.FFlagEnableCategoryLoggingInShop)
-local SharedFlags = require(parent.SharedFlags)
-local FFlagPassShopPurchaseSurfaceToBuyModal = SharedFlags.FFlagPassShopPurchaseSurfaceToBuyModal
-local Analytics
-
-if FFlagEnableInExperienceShopUnifiedLogging then
-	Analytics = require(InExperienceShop.Analytics)
-end
-
+local Analytics = require(InExperienceShop.Analytics)
 local shopPageType
 
 if Analytics then
@@ -31,15 +23,8 @@ else
 	shopPageType = nil
 end
 
-local shopPageType2
-
-if FFlagPassShopPurchaseSurfaceToBuyModal then
-	local Constants2 = require(InExperienceShop.Analytics.Constants)
-	shopPageType2 = Constants2.ShopPageType
-else
-	shopPageType2 = nil
-end
-
+local Constants2 = require(InExperienceShop.Analytics.Constants)
+local ShopPageType = Constants2.ShopPageType
 local useShopImpressionsDetector = require(InExperienceShop.Hooks.useShopImpressionsDetector)
 
 require(InExperienceShop.Types)
@@ -263,13 +248,13 @@ local function CategorySection(props)
 				onItemActivated = onItemActivated,
 				shopPageType = 0
 			}
-			local shopPageType3
+			local shopPageType2
 
-			if shopPageType2 then
-				shopPageType3 = shopPageType2.Home
+			if ShopPageType then
+				shopPageType2 = ShopPageType.Home
 			end
 
-			v8.shopPageType = shopPageType3
+			v8.shopPageType = shopPageType2
 			return createElement(View, v7, {
 				Tile = createElement2(ShopItemTile, v8)
 			})
@@ -301,13 +286,13 @@ local function CategorySection(props)
 				gridPositionColumn = tileLoggingProps.gridPositionColumn,
 				shopPageType = 0
 			}
-			local shopPageType3
+			local shopPageType2
 
 			if shopPageType then
-				shopPageType3 = shopPageType.Home
+				shopPageType2 = shopPageType.Home
 			end
 
-			v8.shopPageType = shopPageType3
+			v8.shopPageType = shopPageType2
 			return createElement(View, v7, {
 				Tile = createElement2(RobuxPackageTileContainer, v8)
 			})
@@ -364,55 +349,21 @@ local function CategorySection(props)
 	end
 
 	v6.onActivated = onActivated
-	local children = {
+	return createElement(View, v5, {
 		Title = createElement2(SectionTitle, v6),
-		Grid = 0,
-		ImpressionsDetector = 0
-	}
-
-	local createElement3 = React.createElement
-	local v7 = {
-		items = items,
-		itemsPerRow = props.itemsPerRow,
-		sectionId = props.sectionId,
-		onItemActivated = onItemActivated,
-		renderTile = 0,
-		isFeaturedDoubleWidthRobux = 0,
-		gridRef = 0,
-		onGridLayoutChange = 0,
-		LayoutOrder = 2
-	}
-
-	if not FFlagEnableInExperienceShopUnifiedLogging and v4 == nil then
-		renderTile = nil
-	end
-
-	v7.renderTile = renderTile
-
-	v7.isFeaturedDoubleWidthRobux = isFeaturedDoubleWidthRobux
-	local gridRef
-
-	if FFlagEnableInExperienceShopUnifiedLogging then
-		gridRef = v3.gridRef
-	end
-
-	v7.gridRef = gridRef
-	local onGridLayoutChange
-
-	if FFlagEnableInExperienceShopUnifiedLogging then
-		onGridLayoutChange = v3.onLayoutChange
-	end
-
-	v7.onGridLayoutChange = onGridLayoutChange
-	children.Grid = createElement3(ItemGrid, v7)
-	local impressionsDetector
-
-	if FFlagEnableInExperienceShopUnifiedLogging then
-		impressionsDetector = v3.impressionsDetector
-	end
-
-	children.ImpressionsDetector = impressionsDetector
-	return createElement(View, v5, children)
+		Grid = React.createElement(ItemGrid, {
+			items = items,
+			itemsPerRow = props.itemsPerRow,
+			sectionId = props.sectionId,
+			onItemActivated = onItemActivated,
+			renderTile = renderTile,
+			isFeaturedDoubleWidthRobux = isFeaturedDoubleWidthRobux,
+			gridRef = v3.gridRef,
+			onGridLayoutChange = v3.onLayoutChange,
+			LayoutOrder = 2
+		}),
+		ImpressionsDetector = v3.impressionsDetector
+	})
 end
 
 return React.memo(CategorySection)

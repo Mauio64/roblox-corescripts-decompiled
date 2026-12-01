@@ -45,6 +45,7 @@ local useAnalytics = require(parent.Analytics.useAnalytics)
 
 local SharedFlags = require(parent2.SharedFlags)
 local FFlagUseMediaPlayerInCarousel = SharedFlags.FFlagUseMediaPlayerInCarousel
+local FFlagCapturesCarouselMomentsButton = require(parent.Flags.FFlagCapturesCarouselMomentsButton)
 local SharedFlags2 = require(parent2.SharedFlags)
 local FStringSocialCaptureTakenIXPLayer = SharedFlags2.FStringSocialCaptureTakenIXPLayer
 
@@ -84,6 +85,15 @@ return function(_)
 	local v7 = useSelector(function(p)
 		return p[Constants.RoduxKey].Carousel.IsDeleteWarningModalOpen
 	end)
+	local isPlaybackPaused
+
+	if FFlagCapturesCarouselMomentsButton then
+		isPlaybackPaused = useSelector(function(p)
+			return p[Constants.RoduxKey].MomentsCreationFlow.IsOpen
+		end)
+	else
+		isPlaybackPaused = false
+	end
 
 	local v8 = useRef(Signal.new())
 	local state, setState = useState(false)
@@ -129,10 +139,21 @@ return function(_)
 
 		v8.current:fire(fn)
 	end, { v4, v6 })
+	local v12
+
+	if FFlagCapturesCarouselMomentsButton then
+		v12 = isPlaybackPaused
+	else
+		v12 = nil
+	end
 
 	useEffect(function()
 		if v5 and not v7 then
 			ContextActionService:BindCoreAction("CapturesCarouselCloseShortcutAction", function(_, p)
+				if v12 then
+					return
+				end
+
 				if p == Enum.UserInputState.End then
 					v11()
 				end
@@ -142,7 +163,7 @@ return function(_)
 				ContextActionService:UnbindCoreAction("CapturesCarouselCloseShortcutAction")
 			end
 		end
-	end, { v5, v7, v11 })
+	end, { v5, v7, v11, v12 })
 
 	if not v5 then
 		return nil
@@ -152,101 +173,129 @@ return function(_)
 
 	local title = getTitle(v4[v6])
 
-	return React.createElement("Frame", {
+	local createElement = React.createElement
+	local v13 = {
 		Active = true,
 		BackgroundColor3 = v3.Theme.BackgroundContrast.Color,
 		BackgroundTransparency = v3.Theme.BackgroundContrast.Transparency,
 		BorderSizePixel = 0,
 		Position = UDim2.fromOffset(0, 0),
 		Size = UDim2.fromScale(1, 1)
-	}, {
-		CarouselContainer = React.createElement("Frame", {
+	}
+
+	local createElement2 = React.createElement
+	local v14 = { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }
+	local children = {
+		UIListLayout = React.createElement("UIListLayout", {
+			FillDirection = Enum.FillDirection.Vertical,
+			HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			Padding = UDim.new(0, 8),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			VerticalAlignment = Enum.VerticalAlignment.Center
+		}),
+		Padding = React.createElement("UIPadding", {
+			PaddingBottom = UDim.new(0, 16),
+			PaddingTop = UDim.new(0, 8)
+		}),
+		TitleFrame = React.createElement("Frame", {
 			BackgroundTransparency = 1,
-			Size = UDim2.fromScale(1, 1)
+			LayoutOrder = 1,
+			Size = UDim2.new(1, 0, 0, 32),
+			ZIndex = FFlagUseMediaPlayerInCarousel and 1 or 2
 		}, {
-			UIListLayout = React.createElement("UIListLayout", {
-				FillDirection = Enum.FillDirection.Vertical,
-				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				Padding = UDim.new(0, 8),
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				VerticalAlignment = Enum.VerticalAlignment.Center
-			}),
-			Padding = React.createElement("UIPadding", {
-				PaddingBottom = UDim.new(0, 16),
-				PaddingTop = UDim.new(0, 8)
-			}),
-			TitleFrame = React.createElement("Frame", {
+			CloseButton = React.createElement(ImageSetButton, {
+				AnchorPoint = Vector2.new(0, 0.5),
 				BackgroundTransparency = 1,
+				Image = Images["icons/navigation/close"],
+				ImageColor3 = v3.Theme.IconEmphasis.Color,
+				ImageTransparency = v3.Theme.IconEmphasis.Transparency,
+				Position = UDim2.new(0, 42, 0.5, 0),
+				Size = udim,
+				[React.Event.Activated] = v10
+			}),
+			DropShadow = React.createElement("TextLabel", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundTransparency = 1,
+				FontFace = normalizeFontFace(v3.Tokens.Typography.TitleLarge.Font),
 				LayoutOrder = 1,
-				Size = UDim2.new(1, 0, 0, 32),
-				ZIndex = FFlagUseMediaPlayerInCarousel and 1 or 2
+				Position = UDim2.new(0.5, 0, 0.5, 2),
+				Size = UDim2.fromScale(0, 1),
+				Text = title,
+				TextColor3 = v3.Theme.DropShadow.Color,
+				TextSize = v3.Font.BaseSize * v3.Font.Header2.RelativeSize,
+				TextTransparency = v3.Theme.DropShadow.Transparency,
+				TextXAlignment = Enum.TextXAlignment.Center,
+				TextYAlignment = Enum.TextYAlignment.Center,
+				ZIndex = 1
 			}, {
-				CloseButton = React.createElement(ImageSetButton, {
-					AnchorPoint = Vector2.new(0, 0.5),
-					BackgroundTransparency = 1,
-					Image = Images["icons/navigation/close"],
-					ImageColor3 = v3.Theme.IconEmphasis.Color,
-					ImageTransparency = v3.Theme.IconEmphasis.Transparency,
-					Position = UDim2.new(0, 42, 0.5, 0),
-					Size = udim,
-					[React.Event.Activated] = v10
-				}),
-				DropShadow = React.createElement("TextLabel", {
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					AutomaticSize = Enum.AutomaticSize.X,
-					BackgroundTransparency = 1,
-					FontFace = normalizeFontFace(v3.Tokens.Typography.TitleLarge.Font),
-					LayoutOrder = 1,
-					Position = UDim2.new(0.5, 0, 0.5, 2),
-					Size = UDim2.fromScale(0, 1),
-					Text = title,
-					TextColor3 = v3.Theme.DropShadow.Color,
-					TextSize = v3.Font.BaseSize * v3.Font.Header2.RelativeSize,
-					TextTransparency = v3.Theme.DropShadow.Transparency,
-					TextXAlignment = Enum.TextXAlignment.Center,
-					TextYAlignment = Enum.TextYAlignment.Center,
-					ZIndex = 1
-				}, {
-					UIStroke = React.createElement("UIStroke", {
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
-						Color = v3.Theme.DropShadow.Color,
-						LineJoinMode = Enum.LineJoinMode.Round,
-						Thickness = 1,
-						Transparency = v3.Theme.DropShadow.Transparency
-					})
-				}),
-				Title = React.createElement("TextLabel", {
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					AutomaticSize = Enum.AutomaticSize.X,
-					BackgroundTransparency = 1,
-					FontFace = normalizeFontFace(v3.Tokens.Typography.TitleLarge.Font),
-					LayoutOrder = 1,
-					Position = UDim2.fromScale(0.5, 0.5),
-					Size = UDim2.fromScale(0, 1),
-					Text = title,
-					TextColor3 = v3.Theme.TextEmphasis.Color,
-					TextSize = v3.Font.BaseSize * v3.Font.Header2.RelativeSize,
-					TextXAlignment = Enum.TextXAlignment.Center,
-					TextYAlignment = Enum.TextYAlignment.Center,
-					ZIndex = 2
+				UIStroke = React.createElement("UIStroke", {
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
+					Color = v3.Theme.DropShadow.Color,
+					LineJoinMode = Enum.LineJoinMode.Round,
+					Thickness = 1,
+					Transparency = v3.Theme.DropShadow.Transparency
 				})
 			}),
-			CapturesCarousel = React.createElement(CapturesCarousel, {
-				deleteItemSignal = v8.current,
-				isDisabled = state,
-				LayoutOrder = 2,
-				maxHeight = maxHeight,
-				ZIndex = FFlagUseMediaPlayerInCarousel and 2 or 1
-			}),
-			CTAContainer = React.createElement(CarouselCTAContainer, {
-				deleteItem = deleteItem,
-				height = 40,
-				isDisabled = state or v7,
-				LayoutOrder = 3,
-				openPermissionModal = openPermissionModal,
-				ZIndex = FFlagUseMediaPlayerInCarousel and 1 or 2
+			Title = React.createElement("TextLabel", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundTransparency = 1,
+				FontFace = normalizeFontFace(v3.Tokens.Typography.TitleLarge.Font),
+				LayoutOrder = 1,
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(0, 1),
+				Text = title,
+				TextColor3 = v3.Theme.TextEmphasis.Color,
+				TextSize = v3.Font.BaseSize * v3.Font.Header2.RelativeSize,
+				TextXAlignment = Enum.TextXAlignment.Center,
+				TextYAlignment = Enum.TextYAlignment.Center,
+				ZIndex = 2
 			})
 		}),
+		CapturesCarousel = 0,
+		CTAContainer = 0
+	}
+
+	local createElement3 = React.createElement
+	local v15 = {
+		deleteItemSignal = v8.current,
+		isDisabled = 0,
+		isPlaybackPaused = 0,
+		LayoutOrder = 2,
+		maxHeight = 0,
+		ZIndex = 0
+	}
+	local isDisabled
+
+	if FFlagCapturesCarouselMomentsButton then
+		isDisabled = state or isPlaybackPaused
+	else
+		isDisabled = state
+	end
+
+	v15.isDisabled = isDisabled
+
+	if not FFlagCapturesCarouselMomentsButton then
+		isPlaybackPaused = nil
+	end
+
+	v15.isPlaybackPaused = isPlaybackPaused
+
+	v15.maxHeight = maxHeight
+	v15.ZIndex = FFlagUseMediaPlayerInCarousel and 2 or 1
+	children.CapturesCarousel = createElement3(CapturesCarousel, v15)
+
+	children.CTAContainer = React.createElement(CarouselCTAContainer, {
+		deleteItem = deleteItem,
+		height = 40,
+		isDisabled = state or v7,
+		LayoutOrder = 3,
+		openPermissionModal = openPermissionModal,
+		ZIndex = FFlagUseMediaPlayerInCarousel and 1 or 2
+	})
+	return createElement("Frame", v13, {
+		CarouselContainer = createElement2("Frame", v14, children),
 		DeleteWarningModal = React.createElement(DeleteWarningModal, {
 			deleteItem = deleteItem,
 			zIndex = 3

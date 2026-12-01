@@ -81,7 +81,7 @@ local defineFastString = game:DefineFastString(
 local InlineRichText = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/InlineRichText")
 local renderer = InlineRichText.Renderer
 local linkBehavior = InlineRichText.Enums.LinkBehavior
-local module25 = require("@luauforge/bundled/fNh")
+local useAppPolicy = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useAppPolicy")
 
 local v6 = game.PlaceId > 0
 
@@ -122,7 +122,7 @@ local function GroupOSADialog(p2)
 	local v12 = useLocalUserId()
 	local v13 = useTokens()
 
-	local v14 = module25(function(p3)
+	local v14 = useAppPolicy(function(p3)
 		return p3.getWebViewSupport()
 	end)
 

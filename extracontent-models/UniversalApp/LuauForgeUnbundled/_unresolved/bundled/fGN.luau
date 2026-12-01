@@ -1,1 +1,1 @@
-return { Enum = require("@luauforge/bundled/fGO"), Utils = require("@luauforge/bundled/fGR") }
+return { Recent = "Recent", Autocomplete = "Autocomplete" }

@@ -46,7 +46,6 @@ local SharedFlags5 = require(parent.SharedFlags)
 local FFlagEnableRecordLogin = SharedFlags5.FFlagEnableRecordLogin
 
 local defineFastFlag2 = game:DefineFastFlag("EnableIllegalChildAccountLinkingErrorMessageOnLoginByUsername", false)
-local defineFastFlag3 = game:DefineFastFlag("EnableLoginNetworkingErrorToast", false)
 local RobloxAppToastsRodux = require(parent.RobloxAppToastsRodux)
 local SetNetworkingErrorToast = RobloxAppToastsRodux.Thunks.SetNetworkingErrorToast
 
@@ -91,7 +90,7 @@ local function loginByUsername(p, cvalue, p2, captchaCallback, p3, securityQuest
 
 			return v
 		end, function(p5)
-			if defineFastFlag3 and p5.Body == nil and p5.HttpError ~= nil and p5.HttpError ~= Enum.HttpError.OK then
+			if p5.Body == nil and p5.HttpError ~= nil and p5.HttpError ~= Enum.HttpError.OK then
 				object:dispatch(SetNetworkingErrorToast(p5))
 				return Promise.reject({ errorKey = nil, errorCode = nil })
 			end

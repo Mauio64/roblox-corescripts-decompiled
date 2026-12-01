@@ -40,8 +40,6 @@ local fFlagRegisterQRCodeKeyInEngine = require("@game/CorePackages/Workspace/Pac
 
 local fFlagAddFriendsPageHighlightUnseenTrustedRequests = require("@game/CorePackages/Workspace/Packages/_Workspace/ContactImporter/SharedFlags").FFlagAddFriendsPageHighlightUnseenTrustedRequests
 
-local fFlagSocialCarouselMigrateRecommendations = require("@game/CorePackages/Workspace/Packages/_Workspace/ContactImporter/SharedFlags").FFlagSocialCarouselMigrateRecommendations
-
 local fFlagFriendSortedByPresenceSignalsImplementation = require("@game/CorePackages/Workspace/Packages/_Workspace/ContactImporter/SharedFlags").FFlagFriendSortedByPresenceSignalsImplementation
 
 local useSignalState = require("@game/CorePackages/Workspace/Packages/_Workspace/ContactImporter/SignalsReact").useSignalState
@@ -140,13 +138,11 @@ local function Container(p2): nil
 		end, { v9, friends })
 	end
 
-	if fFlagSocialCarouselMigrateRecommendations then
-		React.useEffect(function()
-			if getAppFeaturePolicies().getSocialGraphSyncEnabled() then
-				friendsRecommendationsStore.get().getFriendsRecommendations(dataSource.HomepageFriendsCarousel)
-			end
-		end, { v9 })
-	end
+	React.useEffect(function()
+		if getAppFeaturePolicies().getSocialGraphSyncEnabled() then
+			friendsRecommendationsStore.get().getFriendsRecommendations(dataSource.HomepageFriendsCarousel)
+		end
+	end, { v9 })
 
 	useAutoSyncContacts(isContactImporterPolicyEnabled)
 

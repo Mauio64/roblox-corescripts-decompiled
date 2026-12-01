@@ -75,6 +75,23 @@ local function PopoverContentPlugin(p, p2)
 	local relativeIndex = elevation.getRelativeIndex(owner)
 
 	local state, setState = React.useState(nil)
+	local ref
+
+	if Flags.FoundationPopoverPluginSettleRenders then
+		ref = React.useRef(nil)
+	else
+		ref = nil
+	end
+
+	local ref3
+
+	if Flags.FoundationPopoverPluginSettleRenders then
+		ref3 = React.useCallback(function(current)
+			ref.current = current
+			setState(current)
+		end, {})
+	end
+
 	React.useImperativeHandle(p2, function()
 		return state
 	end, { state })
@@ -111,46 +128,78 @@ local function PopoverContentPlugin(p, p2)
 		v13 = PopoverSide.Bottom
 	end
 
-	local v14 = if v4.align then v4.align else PopoverAlign.Center
-	local v15 = type(v13) ~= "table" and 0 or v13.offset
-	local v16 = type(v14) ~= "table" and 0 or v14.offset
-	local v17
+	local position
+
+	if v4.align then
+		position = v4.align
+	else
+		position = PopoverAlign.Center
+	end
+
+	local offset = type(v13) ~= "table" and 0 or v13.offset
+	local offset2 = type(position) ~= "table" and 0 or position.offset
+	local position2
 
 	if type(v13) == "table" then
-		v17 = v13.position
+		position2 = v13.position
 	else
-		v17 = v13
+		position2 = v13
 	end
 
-	if type(v14) == "table" then
-		v14 = v14.position
+	if type(position) == "table" then
+		position = position.position
 	end
 
-	local v18 = v14 == PopoverAlign.Center and 0.5 or v14 == PopoverAlign.End and 1 or 0
+	local v14 = position == PopoverAlign.Center and 0.5 or position == PopoverAlign.End and 1 or 0
 
 	local anchorUri = v7.anchorUri
-	local v19 = usePluginAnchor(v7.anchor, anchorUri)
-	local v20
+	local v15 = usePluginAnchor(v7.anchor, anchorUri)
+	local v16
 
-	if v19.isVirtual then
-		v20 = false
+	if v15.isVirtual then
+		v16 = false
 	else
-		v20 = v4.hasArrow
+		v16 = v4.hasArrow
 	end
 
-	local ready = v7.isOpen and v19.isReady and v6.ready
-	local v21 = ready and parent2 ~= nil
-	local v22 = v21 and state2 == nil
+	local ready = v7.isOpen and v15.isReady and v6.ready
+	local v17 = ready and parent2 ~= nil
+	local v18 = v17 and state2 == nil
+	local v19
 
-	React.useEffect(function()
-		if not ready then
-			setState2(nil)
+	if Flags.FoundationPopoverPluginSettleRenders then
+		local state3, setState3 = React.useState(false)
+
+		if v4.keepMounted and v17 and not state3 then
+			setState3(true)
 		end
-	end, { ready })
+
+		if v4.keepMounted == true then
+			v19 = state3 and not v17
+		else
+			v19 = false
+		end
+	else
+		v19 = false
+	end
+
+	if Flags.FoundationPopoverPluginSettleRenders then
+		React.useLayoutEffect(function()
+			if not ready then
+				setState2(nil)
+			end
+		end, { ready })
+	else
+		React.useEffect(function()
+			if not ready then
+				setState2(nil)
+			end
+		end, { ready })
+	end
 
 	local useCallback = React.useCallback
 	local function fn(p3)
-		if not (Flags.FoundationPopoverRecomputeContentSize or v22) then
+		if not (Flags.FoundationPopoverRecomputeContentSize or v18) then
 			return
 		end
 
@@ -161,17 +210,30 @@ local function PopoverContentPlugin(p, p2)
 		end
 	end
 
-	local v23
+	local v20
 
 	if not Flags.FoundationPopoverRecomputeContentSize then
-		v23 = v22
+		v20 = v18
 	end
 
-	local onAbsoluteSizeChanged = useCallback(fn, { v23 })
+	local onAbsoluteSizeChanged = useCallback(fn, { v20 })
+	local position3
 
-	local position = React.useMemo(function()
-		return getPanelPosition(v13, v4.align or PopoverAlign.Start, nil, v, not v20 and 0 or v12)
-	end, { v13, v4.align, v20, v12 })
+	if Flags.FoundationPopoverPluginSettleRenders then
+		position3 = React.useMemo(function()
+			return getPanelPosition(
+				{ position = position2, offset = offset },
+				{ position = position, offset = offset2 },
+				nil,
+				v,
+				not v16 and 0 or v12
+			)
+		end, { position2, offset, position, offset2, v16, v12 })
+	else
+		position3 = React.useMemo(function()
+			return getPanelPosition(v13, v4.align or PopoverAlign.Start, nil, v, not v16 and 0 or v12)
+		end, { v13, v4.align, v16, v12 })
+	end
 
 	local registerPanelAsync = React.useCallback(
 		function(p3, p4, callback, p5: number?, p6: string?, flag: boolean?, vector2: Vector2?)
@@ -190,10 +252,10 @@ local function PopoverContentPlugin(p, p2)
 		{ v5.registerPopoverAsync }
 	)
 
-	local ref = React.useRef(false)
+	local ref2 = React.useRef(false)
 	React.useEffect(function()
-		if not (v4.onPressedOutside or ref.current) then
-			ref.current = true
+		if not (v4.onPressedOutside or ref2.current) then
+			ref2.current = true
 			Logger:warning("PopoverContent rendered in a plugin context without onPressedOutside. In Studio, the QWidget popup will close on focus loss, but the parent's isOpen state will not update. Provide onPressedOutside to stay in sync.")
 		end
 	end, { v4.onPressedOutside })
@@ -213,28 +275,28 @@ local function PopoverContentPlugin(p, p2)
 	end, { v4.onPressedOutside, v7.anchor })
 
 	local depth = relativeIndex == nil and 0 or relativeIndex
-	local v24
+	local v21
 
 	if Flags.FoundationPopoverPluginPoolReclaim and state2 then
-		v24 = positioning.calculatePopoverBounds(v17, v15, v16, not v20 and 0 or v12, state2) + Vector2.new(v * 2, v * 2)
+		v21 = positioning.calculatePopoverBounds(position2, offset, offset2, not v16 and 0 or v12, state2) + Vector2.new(v * 2, v * 2)
 	else
-		v24 = nil
+		v21 = nil
 	end
 
 	local isOpen
 
-	if Flags.FoundationPopoverPluginPoolReclaim then
-		isOpen = ready and v24 ~= nil
+	if Flags.FoundationPopoverPluginPoolReclaim and ready then
+		isOpen = v21 ~= nil
 	else
 		isOpen = ready
 	end
 
-	local v25 = {
+	local v22 = {
 		isOpen = isOpen,
 		onClose = onClose,
-		anchorUri = v19.uri,
+		anchorUri = v15.uri,
 		registerPanelAsync = registerPanelAsync,
-		position = position,
+		position = position3,
 		depth = depth,
 		parentPopoverId = id,
 		isFocusable = 0,
@@ -246,23 +308,23 @@ local function PopoverContentPlugin(p, p2)
 		isFocusable = v4.isFocusable
 	end
 
-	v25.isFocusable = isFocusable
+	v22.isFocusable = isFocusable
 	local initialSize
 
 	if Flags.FoundationPopoverPluginPoolReclaim then
-		initialSize = v24
+		initialSize = v21
 	end
 
-	v25.initialSize = initialSize
-	local v26 = usePanel(v25)
+	v22.initialSize = initialSize
+	local v23 = usePanel(v22)
 
 	React.useEffect(function()
 		if not Flags.FoundationPopoverClickOutsideInGuiShadow then
 			return
 		end
 
-		if v26 and v26.container and v4.onPressedOutside then
-			local inputBeganConnection = v26.container.InputBegan:Connect(function(input)
+		if v23 and v23.container and v4.onPressedOutside then
+			local inputBeganConnection = v23.container.InputBegan:Connect(function(input)
 				if not (input.UserInputType == Enum.UserInputType.MouseButton1 and state) then
 					return
 				end
@@ -275,178 +337,209 @@ local function PopoverContentPlugin(p, p2)
 				inputBeganConnection:Disconnect()
 			end
 		end
-	end, { v26, state, v4.onPressedOutside })
-	React.useLayoutEffect(function()
-		if not v22 or state == nil then
-			return
-		end
+	end, { v23, state, v4.onPressedOutside })
 
-		local absoluteSize = state.AbsoluteSize
+	if not Flags.FoundationPopoverPluginSettleRenders then
+		React.useLayoutEffect(function()
+			if not v18 or state == nil then
+				return
+			end
 
-		if absoluteSize.X > 0 and absoluteSize.Y > 0 then
-			setState2(absoluteSize)
-		end
-	end, { v22, state })
-	local v27
+			local absoluteSize = state.AbsoluteSize
+
+			if absoluteSize.X > 0 and absoluteSize.Y > 0 then
+				setState2(absoluteSize)
+			end
+		end, { v18, state })
+	end
+
+	local v24
 
 	if Flags.FoundationPopoverPluginPoolReclaim then
-		v27 = nil
+		v24 = nil
 	else
-		v27 = React.useMemo(function()
+		v24 = React.useMemo(function()
 			if state2 then
-				return positioning.calculatePopoverBounds(v17, v15, v16, not v20 and 0 or v12, state2) + Vector2.new(v * 2, v * 2)
+				return positioning.calculatePopoverBounds(position2, offset, offset2, not v16 and 0 or v12, state2) + Vector2.new(v * 2, v * 2)
 			end
 
 			return nil
-		end, { state2, v17, v15, v16, v20, v12 })
+		end, { state2, position2, offset, offset2, v16, v12 })
 	end
 
 	local useLayoutEffect = React.useLayoutEffect
 	local function fn2()
-		local v28
+		local v25
 
 		if Flags.FoundationPopoverPluginPoolReclaim then
-			v28 = v24
+			v25 = v21
 		else
-			v28 = v27
+			v25 = v24
 		end
 
-		if state2 == nil or v28 == nil then
+		if state2 == nil or v25 == nil then
 			v11(UDim2.new())
 			v10(UDim2.new())
 		else
 			v11(UDim2.fromOffset(state2.X, state2.Y))
-			v10(UDim2.fromOffset(v28.X, v28.Y))
+			v10(UDim2.fromOffset(v25.X, v25.Y))
 
-			if v26 then
-				v26.setSizeAsync(v28)
+			if v23 then
+				v23.setSizeAsync(v25)
 			end
 		end
 	end
 
-	local v28
+	local v25
 
 	if Flags.FoundationPopoverPluginPoolReclaim then
-		v28 = v24
+		v25 = v21
 	else
-		v28 = v27
+		v25 = v24
 	end
 
-	useLayoutEffect(fn2, { state2, v28, v26 })
+	useLayoutEffect(fn2, { state2, v25, v23 })
 
 	local useLayoutEffect2 = React.useLayoutEffect
 	local function fn3()
-		if not v21 then
-			v9.Parent = nil
-			return
-		end
-
-		local v29
-
-		if Flags.FoundationPopoverPluginPoolReclaim then
-			v29 = v24
-		else
-			v29 = v27
-		end
-
-		if v26 and v29 then
-			v9.AutomaticSize = Enum.AutomaticSize.None
-			v9.Size = UDim2.fromOffset(v29.X, v29.Y)
-			v9.Position = UDim2.new()
-			v9.Parent = v26.container
-		else
-			v9.AutomaticSize = Enum.AutomaticSize.XY
-			v9.Size = UDim2.new()
+		if v19 and parent2 then
+			v9.Visible = false
 			v9.Position = UDim2.fromOffset(-10000, -10000)
 			v9.Parent = parent2
+		else
+			if not v17 then
+				v9.Parent = nil
+				return
+			end
+
+			if Flags.FoundationPopoverPluginSettleRenders then
+				v9.Visible = true
+			end
+
+			local v26
+
+			if Flags.FoundationPopoverPluginPoolReclaim then
+				v26 = v21
+			else
+				v26 = v24
+			end
+
+			if v23 and v26 then
+				v9.AutomaticSize = Enum.AutomaticSize.None
+				v9.Size = UDim2.fromOffset(v26.X, v26.Y)
+				v9.Position = UDim2.new()
+				v9.Parent = v23.container
+			else
+				v9.AutomaticSize = Enum.AutomaticSize.XY
+				v9.Size = UDim2.new()
+				v9.Position = UDim2.fromOffset(-10000, -10000)
+				v9.Parent = parent2
+			end
 		end
 	end
 
-	local v29
+	local v26
 
 	if Flags.FoundationPopoverPluginPoolReclaim then
-		v29 = v24
+		v26 = v21
 	else
-		v29 = v27
+		v26 = v24
 	end
 
-	useLayoutEffect2(fn3, { v21, parent2, v26, v29, v9 })
-	local anchor
+	useLayoutEffect2(fn3, { v17, parent2, v23, v26, v9, v19, v4.keepMounted })
 
-	if not (v19.isVirtual or typeof(v7.anchor) ~= "Instance") then
-		anchor = v7.anchor
+	if Flags.FoundationPopoverPluginSettleRenders then
+		React.useLayoutEffect(function()
+			local current = ref.current
+
+			if not v18 or current == nil then
+				return
+			end
+
+			local absoluteSize = current.AbsoluteSize
+
+			if absoluteSize.X > 0 and absoluteSize.Y > 0 then
+				setState2(absoluteSize)
+			end
+		end, { v18, state })
 	end
 
-	local position2 = useArrowPosition(contentSize, v17, v4.radius, v18, v12, anchor)
+	local v27
+
+	if not (v15.isVirtual or typeof(v7.anchor) ~= "Instance") then
+		v27 = v7.anchor
+	end
+
+	local position4 = useArrowPosition(contentSize, position2, v4.radius, v14, v12, v27)
 	local ready2
 
-	if v26 == nil then
+	if v23 == nil then
 		ready2 = false
 	else
-		local v30
+		local v28
 
 		if Flags.FoundationPopoverPluginPoolReclaim then
-			v30 = v24
+			v28 = v21
 		else
-			v30 = v27
+			v28 = v24
 		end
 
-		ready2 = v30 ~= nil
+		ready2 = v28 ~= nil
 	end
 
-	local v30 = React.useMemo(function()
+	local v28 = React.useMemo(function()
 		local id2
 
-		if v26 then
-			id2 = v26.popoverId
+		if v23 then
+			id2 = v23.popoverId
 		end
 
 		return { id = id2, ready = ready2 }
-	end, { v26, ready2 })
+	end, { v23, ready2 })
 	local panel
 
-	if v21 and v9 then
+	if (v17 or v19) and v9 then
 		local createPortal = ReactRoblox.createPortal
 		local createElement = React.createElement
 		local fragment = React.Fragment
-		local v31 = {
+		local v29 = {
 			StyleLink = React.createElement("StyleLink", { StyleSheet = styleSheet }),
 			Container = 0
 		}
 
 		local createElement2 = React.createElement
-		local v32
+		local v30
 
 		if Flags.FoundationPopoverPluginPoolReclaim then
-			v32 = v24
+			v30 = v21
 		else
-			v32 = v27
+			v30 = v24
 		end
 
 		local automaticSize
 
-		if v32 == nil then
+		if v30 == nil then
 			automaticSize = Enum.AutomaticSize.XY
 		end
 
-		local v60
+		local v31
 
 		if Flags.FoundationPopoverPluginPoolReclaim then
-			v60 = v24
+			v31 = v21
 		else
-			v60 = v27
+			v31 = v24
 		end
 
-		if v60 == nil then
+		if v31 == nil then
 			size = nil
 		end
 
-		local v57 = {
+		local v32 = {
 			AutomaticSize = automaticSize,
 			Size = size,
 			testId = `{v7.testId}--container`
 		}
-		local v61 = {
+		local v60 = {
 			Shadow = React.createElement(PopoverShadow, {
 				contentSize = contentSize,
 				position = UDim2.fromOffset(v / 2, v / 2 + (Flags.FoundationPluginShadowSize and 0 or 2)),
@@ -459,34 +552,56 @@ local function PopoverContentPlugin(p, p2)
 		}
 		local arrow
 
-		if v20 then
+		if v16 then
 			arrow = React.createElement(PopoverArrow, {
 				size = size_200,
-				position = position2,
+				position = position4,
 				ZIndex = 2,
 				backgroundStyle = backgroundStyle,
 				testId = `{v7.testId}--arrow`
 			})
 		end
 
-		v61.Arrow = arrow
+		v60.Arrow = arrow
 
-		v61.Content = React.createElement(View, {
+		local createElement3 = React.createElement
+
+		local v62 = {
 			tag = `auto-xy {v3[v4.radius]}`,
 			Position = UDim2.fromOffset(v, v),
-			ref = setState,
-			onAbsoluteSizeChanged = onAbsoluteSizeChanged,
-			backgroundStyle = backgroundStyle,
+			ref = 0,
+			onAbsoluteSizeChanged = 0,
+			backgroundStyle = 0,
 			ZIndex = 3,
-			testId = `{v7.testId}--content`
-		}, React.createElement(PluginPopoverParentContext.Provider, { value = v30 }, {
-			Nested = React.createElement(ElevationOwnerScope, { owner = owner }, v4.children)
-		}))
-		v31.Container = createElement2(View, v57, v61)
-		panel = createPortal(createElement(fragment, nil, v31), v9)
+			testId = 0
+		}
+
+		if not Flags.FoundationPopoverPluginSettleRenders then
+			ref3 = setState
+		end
+
+		v62.ref = ref3
+
+		if v19 then
+			onAbsoluteSizeChanged = nil
+		end
+
+		v62.onAbsoluteSizeChanged = onAbsoluteSizeChanged
+		v62.backgroundStyle = backgroundStyle
+
+		v62.testId = `{v7.testId}--content`
+		v60.Content = createElement3(
+			View,
+			v62,
+			React.createElement(PluginPopoverParentContext.Provider, { value = v28 }, {
+				Nested = React.createElement(ElevationOwnerScope, { owner = owner }, v4.children)
+			})
+		)
+		v29.Container = createElement2(View, v32, v60)
+		panel = createPortal(createElement(fragment, nil, v29), v9)
 	end
 
-	return React.createElement(React.Fragment, nil, { Anchor = v19.element, Panel = panel })
+	return React.createElement(React.Fragment, nil, { Anchor = v15.element, Panel = panel })
 end
 
 return React.forwardRef(PopoverContentPlugin)

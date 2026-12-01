@@ -1,1 +1,13 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/RoactUtils/RoactUtils"))
+local module = require("@luauforge/bundled/dAf")
+local setNetworkingErrorToast = require("@luauforge/bundled/dDP").Thunks.SetNetworkingErrorToast
+
+return function(p2)
+	return function(object)
+		return object:dispatch(p2):andThen(function(p3)
+			return module.resolve(p3)
+		end, function(p3)
+			object:dispatch(setNetworkingErrorToast(p3))
+			return module.reject(p3)
+		end)
+	end
+end

@@ -2,6 +2,7 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExp
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Foundation")
 local InlineLayout = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/InlineLayout")
 
+local alert = Foundation.Alert
 local button = Foundation.Button
 local chip = Foundation.Chip
 local icon = Foundation.Icon
@@ -15,8 +16,12 @@ local linkElement = InlineLayout.Components.InlineLayoutElements.LinkElement
 local textElement = InlineLayout.Components.InlineLayoutElements.TextElement
 
 local CreateAdCampaignSheetConfig = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Ads/CreateAdCampaignSheet/CreateAdCampaignSheetConfig")
+local FundedErrorDialogContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Ads/CreateAdCampaignSheet/FundedErrorDialog/FundedErrorDialogContainer")
 local FFlagBuildAdsUiPolish = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildAdsUiPolish")
+local fFlagBuildAdsFundedNotCreatedError = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagBuildAdsFundedNotCreatedError
 
+local alertSeverity = Foundation.Enums.AlertSeverity
+local alertVariant = Foundation.Enums.AlertVariant
 local buttonVariant = Foundation.Enums.ButtonVariant
 local chipSize = Foundation.Enums.ChipSize
 local chipVariant = Foundation.Enums.ChipVariant
@@ -266,6 +271,11 @@ end
 local function CreateAdCampaignSheetView(props)
 	local v7 = useTokens()
 	local v8 = props.variant == "twoOptions"
+	local selectedOption
+
+	if fFlagBuildAdsFundedNotCreatedError and v8 and props.isOptionLocked then
+		selectedOption = props.selectedOption
+	end
 
 	local v9 = math.ceil(v7.Typography.CaptionSmall.FontSize * v7.Typography.CaptionSmall.LineHeight * 2)
 
@@ -434,7 +444,13 @@ local function CreateAdCampaignSheetView(props)
 			local v35 = if props.selectedOption == props.feedbackOption.value then props.defaultOptionRef else nil
 			v34.optionRef = v35
 
-			v34.isInteractionDisabled = props.isCreatePending
+			local v36 = props.isCreatePending
+
+			if not v36 then
+				v36 = not (selectedOption == nil) and selectedOption ~= props.feedbackOption.value
+			end
+
+			v34.isInteractionDisabled = v36
 			v32 = createElement8(CampaignOptionItem, v34)
 		end
 
@@ -452,7 +468,13 @@ local function CreateAdCampaignSheetView(props)
 			local v36 = if props.selectedOption == props.playsOption.value then props.defaultOptionRef else nil
 			v35.optionRef = v36
 
-			v35.isInteractionDisabled = props.isCreatePending
+			local v37 = props.isCreatePending
+
+			if not v37 then
+				v37 = not (selectedOption == nil) and selectedOption ~= props.playsOption.value
+			end
+
+			v35.isInteractionDisabled = v37
 			v33 = createElement8(CampaignOptionItem, v35)
 		end
 
@@ -575,7 +597,15 @@ local function CreateAdCampaignSheetView(props)
 	local createElement7 = React.createElement
 	local v33
 
-	if props.hasCreateError then
+	if props.hasCreateError and fFlagBuildAdsFundedNotCreatedError then
+		v33 = React.createElement(alert, {
+			LayoutOrder = 0,
+			variant = alertVariant.Feedback,
+			severity = alertSeverity.Error,
+			text = props.createErrorText,
+			testId = `{v11}-create-error`
+		})
+	elseif props.hasCreateError then
 		local createElement8 = React.createElement
 		local v35 = {
 			LayoutOrder = 0,
@@ -670,7 +700,17 @@ local function CreateAdCampaignSheetView(props)
 			})
 		})
 	})
-	return createElement(root, v12, children)
+	local element = createElement(root, v12, children)
+
+	if not fFlagBuildAdsFundedNotCreatedError then
+		return element
+	end
+
+	local createElement9 = React.createElement
+	local fragment = React.Fragment
+
+	local v40 = if v8 and props.fundedErrorDialog ~= nil then React.createElement(FundedErrorDialogContainer, props.fundedErrorDialog) else nil
+	return createElement9(fragment, nil, { Sheet = element, FundedErrorDialog = v40 })
 end
 
 return CreateAdCampaignSheetView

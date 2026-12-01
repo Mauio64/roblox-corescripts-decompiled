@@ -3,17 +3,13 @@ local parent = script:FindFirstAncestor("GameCollections").Parent
 local DiscoveryTypes = require(parent.DiscoveryTypes)
 local GameCollectionItemTypes = DiscoveryTypes.GameCollectionItemTypes
 
-local SharedFlags = require(parent.SharedFlags)
-local FFlagLuaAppEmphasisGameTileVideo = SharedFlags.FFlagLuaAppEmphasisGameTileVideo
-
 local React = require(parent.React)
 local GameTile = require(parent.GameTile)
 local EmphasisGameTile = GameTile.EmphasisGameTile
 require(parent.VideoUtils)
 
 local memo = React.memo(function(props)
-	local createElement = React.createElement
-	local v = {
+	return React.createElement(EmphasisGameTile, {
 		size = props.item.sizeOverride,
 		index = props.index,
 		layoutOrder = props.index,
@@ -39,25 +35,8 @@ local memo = React.memo(function(props)
 		textSizeOffset = props.textSizeOffset,
 		showDescription = props.item.showDescription,
 		zIndex = props.zIndex,
-		videoPlaybackContext = props.videoPlaybackContext,
-		appPage = 0,
-		videoAnalytics = 0
-	}
-	local appPage
-
-	if FFlagLuaAppEmphasisGameTileVideo then
-		appPage = props.appPage
-	end
-
-	v.appPage = appPage
-	local videoAnalytics
-
-	if FFlagLuaAppEmphasisGameTileVideo then
-		videoAnalytics = props.videoAnalytics
-	end
-
-	v.videoAnalytics = videoAnalytics
-	return createElement(EmphasisGameTile, v)
+		videoPlaybackContext = props.videoPlaybackContext
+	})
 end)
 
 return function(p)

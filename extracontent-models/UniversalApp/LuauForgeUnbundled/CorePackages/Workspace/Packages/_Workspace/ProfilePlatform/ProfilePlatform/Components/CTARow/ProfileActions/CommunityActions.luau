@@ -26,6 +26,9 @@ local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfileP
 require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/CTARow/Types")
 local EventNames = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Analytics/EventNames")
 local makeViewGroupPage = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Utils/makeViewGroupPage")
+local openViewGroupPage = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Utils/openViewGroupPage")
+local notifyCommunityMembershipChanged = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Utils/notifyCommunityMembershipChanged")
+local fFlagEnableGroupSidebarSdui = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableGroupSidebarSdui
 local profileTypes = Enums.ProfileTypes
 
 local formatted = `{url.BASE_URL}share/g/%s`
@@ -72,6 +75,10 @@ return {
 							components = getAvailableCommunityComponents(),
 							includeComponentOrdering = true
 						}))
+
+						if fFlagEnableGroupSidebarSdui then
+							notifyCommunityMembershipChanged()
+						end
 					end)
 				end
 			}
@@ -122,7 +129,9 @@ return {
 						}))
 					end)
 
-					if fFlagSignalsNavP3Dispatch then
+					if fFlagEnableGroupSidebarSdui then
+						openViewGroupPage(v8, data.dispatch)
+					elseif fFlagSignalsNavP3Dispatch then
 						navigationCommands.down(navigationCommands.fromLegacyPage(v8))
 					else
 						data.dispatch(navigateDown(v8))
@@ -194,6 +203,10 @@ return {
 							components = getAvailableCommunityComponents(),
 							includeComponentOrdering = true
 						}))
+
+						if fFlagEnableGroupSidebarSdui then
+							notifyCommunityMembershipChanged()
+						end
 					end)
 				end
 			}
@@ -217,6 +230,10 @@ return {
 							profileId = data.profileId,
 							components = { Enums.Components.Actions }
 						}))
+
+						if fFlagEnableGroupSidebarSdui then
+							notifyCommunityMembershipChanged()
+						end
 					end)
 				end
 			}
@@ -238,6 +255,10 @@ return {
 							profileId = data.profileId,
 							components = { Enums.Components.Actions }
 						}))
+
+						if fFlagEnableGroupSidebarSdui then
+							notifyCommunityMembershipChanged()
+						end
 					end)
 				end
 			}

@@ -4,8 +4,9 @@ local ShareLinkClassification = require(AppChat.Components.ChatConversation.Util
 
 local FFlagAppChatPlusReferralAssetCard = require(AppChat.Flags.FFlagAppChatPlusReferralAssetCard)
 local FFlagAppChatMomentAssetCard = require(AppChat.Flags.FFlagAppChatMomentAssetCard)
+local FFlagAppChatGenericShareLinkCard = require(AppChat.Flags.FFlagAppChatGenericShareLinkCard)
 
-local function isAssetCardClassification(p): boolean
+local function isAssetCardClassification(p)
 	if p == nil then
 		return false
 	end
@@ -17,7 +18,8 @@ local function isAssetCardClassification(p): boolean
 		return true
 	end
 
-	return false
+	return FFlagAppChatGenericShareLinkCard
+		and (p.type == ShareLinkClassification.Unhandled or p.type == ShareLinkClassification.Invalid)
 end
 
 return isAssetCardClassification

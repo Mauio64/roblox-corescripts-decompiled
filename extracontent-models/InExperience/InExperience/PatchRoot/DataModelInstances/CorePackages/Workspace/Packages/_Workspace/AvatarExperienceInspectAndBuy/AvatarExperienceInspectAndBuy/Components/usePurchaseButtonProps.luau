@@ -13,11 +13,21 @@ local isCollectible = itemDetailsUtils.isCollectible
 local calculatePurchaseStatusForItem = itemDetailsUtils.calculatePurchaseStatusForItem
 local getPriceInRobux = itemDetailsUtils.getPriceInRobux
 local formatNumber = require(AvatarExperienceInspectAndBuy.Utils.formatNumber)
+local useRobloxPlusUpsell = require(AvatarExperienceInspectAndBuy.Hooks.useRobloxPlusUpsell)
+local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
+local FFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
 
 local function usePurchaseButtonProps(data)
 	local v = useConvertedItemData(data.selectedItem)
 	local priceStatus = getPriceStatus(v)
 	local v2 = useItemStatusLocalization(v)
+	local v3
+
+	if FFlagAXIaBPlusExclusiveUpsell then
+		v3 = useRobloxPlusUpsell(v)
+	else
+		v3 = nil
+	end
 
 	local purchaseButtonProps = React.useMemo(function()
 		return {
@@ -30,44 +40,55 @@ local function usePurchaseButtonProps(data)
 	end, { data })
 
 	local purchaseButtonProps2 = React.useMemo(function()
-		local v3 = priceStatus == PriceStatus.Free
+		if v3 then
+			return {
+				purchaseButtonText = v3.text,
+				isDisabled = false,
+				variant = Foundation.Enums.ButtonVariant.Emphasis,
+				onPurchase = v3.onActivated,
+				fitText = true,
+				testId = "--economy-avatar-experience-button-item-details-get-roblox-plus"
+			}
+		end
+
+		local v4 = priceStatus == PriceStatus.Free
 			or priceStatus == PriceStatus.PurchaseFromRoblox
 			or priceStatus == PriceStatus.PurchaseFromResale
 
-		local v4 = {
+		local v5 = {
 			purchaseButtonText = v2[priceStatus],
-			isDisabled = not v3,
+			isDisabled = not v4,
 			variant = 0,
 			onPurchase = 0
 		}
 		local variant
 
-		if v3 then
+		if v4 then
 			variant = Foundation.Enums.ButtonVariant.Emphasis
 		else
 			variant = Foundation.Enums.ButtonVariant.Standard
 		end
 
-		v4.variant = variant
+		v5.variant = variant
 
-		function v4.onPurchase()
+		function v5.onPurchase()
 			if v then
 				local collectible = isCollectible(v)
-				local v5 = calculatePurchaseStatusForItem(v, priceStatus)
+				local v6 = calculatePurchaseStatusForItem(v, priceStatus)
 				data.onPromptPurchase(
 					v.id,
 					v.itemType,
-					v5.collectibleItemId,
-					v5.collectibleLowestAvailableResaleProductId,
-					v5.collectibleLowestAvailableResaleItemInstanceId,
-					v5.collectibleLowestResalePrice,
+					v6.collectibleItemId,
+					v6.collectibleLowestAvailableResaleProductId,
+					v6.collectibleLowestAvailableResaleItemInstanceId,
+					v6.collectibleLowestResalePrice,
 					collectible
 				)
 			end
 		end
 
-		return v4
-	end, { data, priceStatus, v })
+		return v5
+	end, { data, priceStatus, v, v3 })
 
 	if data.selectedItem then
 		return {

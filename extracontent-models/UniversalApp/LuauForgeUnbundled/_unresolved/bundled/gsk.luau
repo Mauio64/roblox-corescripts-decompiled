@@ -1,5 +1,5 @@
-local CorePackages = game:GetService("CorePackages")
-
-local Roact = require(CorePackages.Packages.Roact)
-
-return (Roact.createContext(nil))
+return {
+	Constants = require("@luauforge/bundled/gsl"),
+	SetModerationStatus = require("@luauforge/bundled/gsm"),
+	GetModerationStore = require("@luauforge/bundled/gsp")
+}

@@ -34,7 +34,7 @@ local useIsChatEnabled = require("@game/CorePackages/Workspace/Packages/_Workspa
 local useIsGroupChatEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useIsGroupChatEnabled")
 local useIsInExperience = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useIsInExperience")
 
-local module20 = require("@luauforge/bundled/hmf")
+local module20 = require("@luauforge/bundled/hvT")
 local EnumScreens = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/EnumScreens")
 local getNewMessages = module20.Thunks.getNewMessages
 local FFlagAppChatPerfTracking = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatPerfTracking")
@@ -77,7 +77,7 @@ end
 
 local v6 = { handlesAppShellNotifications = true }
 
-function LUAUFORGE_MODULE_GLOBALS_hma_ChatEventReceiver(p2)
+function LUAUFORGE_MODULE_GLOBALS_hvO_ChatEventReceiver(p2)
 	useEffect(function()
 		v5:info("ChatEventReceiver mounted")
 		return function()
@@ -715,4 +715,4 @@ function LUAUFORGE_MODULE_GLOBALS_hma_ChatEventReceiver(p2)
 	return {}
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hma_ChatEventReceiver
+return LUAUFORGE_MODULE_GLOBALS_hvO_ChatEventReceiver

@@ -1,7 +1,7 @@
 local React = require("@game/CorePackages/Workspace/Packages/React")
-require("@luauforge/bundled/dFH")
+require("@luauforge/bundled/dMG")
 
-local module2 = require("@luauforge/bundled/dFS")
+local module2 = require("@luauforge/bundled/dMR")
 
 local function AppSwitchView(props)
 	local descriptors = props.descriptors

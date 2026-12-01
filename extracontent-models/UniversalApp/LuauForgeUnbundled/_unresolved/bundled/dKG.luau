@@ -1,1 +1,4 @@
-return require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperiencePlaytestLaunch/BuildExperiencePlaytestLaunch/canViewBuild")
+return {
+	ExperienceSongsReducer = require("@luauforge/bundled/dKH"),
+	useExperienceSongs = require("@luauforge/bundled/dKL")
+}

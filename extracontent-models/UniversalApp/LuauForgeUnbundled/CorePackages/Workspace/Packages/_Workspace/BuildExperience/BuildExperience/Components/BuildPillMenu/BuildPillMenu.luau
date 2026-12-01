@@ -13,6 +13,10 @@ local PublishStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/
 local leaveExperience = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/leaveExperience")
 local FFlagBuildExperienceMenuImprovements = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceMenuImprovements")
 
+local FFlagBuildExperienceInExperienceEntryTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceInExperienceEntryTelemetry")
+local getInExperienceEventIds = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/getInExperienceEventIds")
+local sendBuildExperienceEvent = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/sendBuildExperienceEvent")
+
 local function BuildPillMenu(props)
 	local store = props.store or GetBuildOverflowMenuStore()
 	local v5 = PublishStatus.usePublishStatus(props.target)
@@ -56,6 +60,14 @@ local function BuildPillMenu(props)
 		v12 = React.createElement(StopPlaytestButton, {
 			layoutOrder = 0,
 			onActivated = function()
+				if FFlagBuildExperienceInExperienceEntryTelemetry then
+					sendBuildExperienceEvent("PLAYTEST_STOP_CLICK", {
+						universeId = props.target.universeId,
+						placeId = props.target.placeId,
+						conversationId = props.target.sessionId or getInExperienceEventIds().conversationId
+					}, { context = "in_experience_pill" })
+				end
+
 				leaveExperience()
 			end
 		})

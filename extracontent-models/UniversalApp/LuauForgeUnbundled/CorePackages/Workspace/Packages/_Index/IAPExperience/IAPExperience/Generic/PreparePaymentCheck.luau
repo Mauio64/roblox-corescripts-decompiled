@@ -12,7 +12,7 @@ local PreparePaymentCheckCounter = require("@game/CorePackages/Workspace/Package
 
 local defineFastFlag = game:DefineFastFlag("UsePlaystationPaymentsProtocolCommonFunctions", false)
 
-function LUAUFORGE_MODULE_GLOBALS_baW_GetPaymentMethod(p2): string
+function LUAUFORGE_MODULE_GLOBALS_beq_GetPaymentMethod(p2): string
 	if p2 == Enum.Platform.PS4 then
 		return "PlaystationStore"
 	end
@@ -28,7 +28,7 @@ function LUAUFORGE_MODULE_GLOBALS_baW_GetPaymentMethod(p2): string
 	return ""
 end
 
-function LUAUFORGE_MODULE_GLOBALS_baW_IsPreparePaymentSuccessful(p2, p3): boolean
+function LUAUFORGE_MODULE_GLOBALS_beq_IsPreparePaymentSuccessful(p2, p3): boolean
 	local jsonEncode = HttpService:JSONEncode({
 		paymentMethod = p2,
 		providerProductId = p3
@@ -67,9 +67,9 @@ function LUAUFORGE_MODULE_GLOBALS_baW_IsPreparePaymentSuccessful(p2, p3): boolea
 	return false
 end
 
-function LUAUFORGE_MODULE_GLOBALS_baW_ConsolePreparePaymentCheck(p2)
+function LUAUFORGE_MODULE_GLOBALS_beq_ConsolePreparePaymentCheck(p2)
 	local platform = UserInputService:GetPlatform()
-	local v5 = LUAUFORGE_MODULE_GLOBALS_baW_GetPaymentMethod(platform)
+	local v5 = LUAUFORGE_MODULE_GLOBALS_beq_GetPaymentMethod(platform)
 
 	if
 		defineFastFlag and (platform == Enum.Platform.PS4 or platform == Enum.Platform.PS5)
@@ -78,12 +78,12 @@ function LUAUFORGE_MODULE_GLOBALS_baW_ConsolePreparePaymentCheck(p2)
 		return true
 	end
 
-	return LUAUFORGE_MODULE_GLOBALS_baW_IsPreparePaymentSuccessful(v5, p2)
+	return LUAUFORGE_MODULE_GLOBALS_beq_IsPreparePaymentSuccessful(v5, p2)
 end
 
 return function(p2)
 	if isVRAppBuild() or isTenFootInterface() then
-		local v5 = LUAUFORGE_MODULE_GLOBALS_baW_ConsolePreparePaymentCheck(p2)
+		local v5 = LUAUFORGE_MODULE_GLOBALS_beq_ConsolePreparePaymentCheck(p2)
 		return not getBlockingConsolePreparePaymentCheck() or v5
 	end
 

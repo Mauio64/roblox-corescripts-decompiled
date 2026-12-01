@@ -16,6 +16,10 @@ local PublishStatus = require(BuildExperience.Chat.PublishStatus)
 local leaveExperience = require(BuildExperience.utils.leaveExperience)
 local FFlagBuildExperienceMenuImprovements = require(BuildExperience.Flags.FFlagBuildExperienceMenuImprovements)
 
+local FFlagBuildExperienceInExperienceEntryTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceInExperienceEntryTelemetry)
+local getInExperienceEventIds = require(BuildExperience.Telemetry.getInExperienceEventIds)
+local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
+
 local function BuildPillMenu(props)
 	local store = props.store or GetBuildOverflowMenuStore()
 	local v = PublishStatus.usePublishStatus(props.target)
@@ -59,6 +63,14 @@ local function BuildPillMenu(props)
 		stopPlaytest = React.createElement(StopPlaytestButton, {
 			layoutOrder = 0,
 			onActivated = function()
+				if FFlagBuildExperienceInExperienceEntryTelemetry then
+					sendBuildExperienceEvent("PLAYTEST_STOP_CLICK", {
+						universeId = props.target.universeId,
+						placeId = props.target.placeId,
+						conversationId = props.target.sessionId or getInExperienceEventIds().conversationId
+					}, { context = "in_experience_pill" })
+				end
+
 				leaveExperience()
 			end
 		})

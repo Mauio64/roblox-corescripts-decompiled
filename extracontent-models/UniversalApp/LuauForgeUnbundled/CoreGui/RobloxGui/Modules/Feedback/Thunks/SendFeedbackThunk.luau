@@ -2,10 +2,10 @@ local CorePackages = game:GetService("CorePackages")
 
 local Promise = require(CorePackages.Packages.Promise)
 local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
-local module = require("@luauforge/bundled/gCG")
-local module2 = require("@luauforge/bundled/dBD")
+local module = require("@luauforge/bundled/gLs")
+local module2 = require("@luauforge/bundled/dIC")
 
-local module3 = require("@luauforge/bundled/dBE")
+local module3 = require("@luauforge/bundled/dID")
 
 return function(p2, items, p3)
 	return performFetch.Single("ApiFetchSubscriptionsStatus" .. p3, function(object)

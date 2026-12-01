@@ -8,9 +8,6 @@ local useLocalization = Localization.Hooks.useLocalization
 
 require(parent.GraphQLServer)
 
-local ApolloProfileInsights = require(parent.ApolloProfileInsights)
-local useProfileInsightsByUserIds = ApolloProfileInsights.Hooks.useProfileInsightsByUserIds
-local getProfileInsightsByUserIdFromData = ApolloProfileInsights.Selectors.getProfileInsightsByUserIdFromData
 local isCustomNil = require(TrustedContacts.Utils.isCustomNil)
 
 local Signals = require(parent.Signals)
@@ -36,11 +33,8 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagProfilePlatformAddTC = SharedFlags.FFlagProfilePlatformAddTC
 local SharedFlags2 = require(parent.SharedFlags)
 local FStringParentLinkAmpNameSpace = SharedFlags2.FStringParentLinkAmpNameSpace
-
 local SharedFlags3 = require(parent.SharedFlags)
-local GetFFlagEnableProfileInsightsApolloMigration = SharedFlags3.GetFFlagEnableProfileInsightsApolloMigration
-local SharedFlags4 = require(parent.SharedFlags)
-local FFlagTFClassmatesProfileInsight = SharedFlags4.FFlagTFClassmatesProfileInsight
+local FFlagTFClassmatesProfileInsight = SharedFlags3.FFlagTFClassmatesProfileInsight
 
 local v = UserProfiles.Stores.UserProfileStore.get()
 
@@ -61,29 +55,11 @@ return function(props)
 	local username = v3.username
 	local combinedName = v3.combinedName
 
-	local v4 = {}
-	local v5
-
-	if GetFFlagEnableProfileInsightsApolloMigration() then
-		v4, v5 = useSignalProfileInsightsByUserId({
-			userId = props.userId,
-			rankingStrategy = "tc_info_boost",
-			forceFetch = true
-		})
-	else
-		local v6 = useProfileInsightsByUserIds({
-			userIds = { props.userId },
-			rankingStrategy = "tc_info_boost",
-			fetchPolicy = "network-only"
-		})
-
-		if v6 and v6.data and not v6.loading then
-			v4 = getProfileInsightsByUserIdFromData(v6.data, props.userId)
-		end
-
-		v5 = v6.loading
-	end
-
+	local v4, v5 = useSignalProfileInsightsByUserId({
+		userId = props.userId,
+		rankingStrategy = "tc_info_boost",
+		forceFetch = true
+	})
 	local userAgeVerifiedBracket
 
 	if not isCustomNil(v4.userAgeVerifiedBracket) then

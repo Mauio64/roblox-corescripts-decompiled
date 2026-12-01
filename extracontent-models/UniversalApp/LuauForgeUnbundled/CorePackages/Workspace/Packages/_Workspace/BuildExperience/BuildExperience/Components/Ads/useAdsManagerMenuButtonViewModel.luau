@@ -9,8 +9,10 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildE
 local LocalizationStrings = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/LocalizationStrings")
 local useOpenWebViewWithResumeRefresh = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/useOpenWebViewWithResumeRefresh")
 local useRefreshAdsData = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Ads/useRefreshAdsData")
+local sendBuildExperienceEvent = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/sendBuildExperienceEvent")
 
 local FFlagBuildAdsManagerUniverseUrl = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildAdsManagerUniverseUrl")
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceAdsAndRobuxTelemetry")
 
 local iconName = Foundation.Enums.IconName
 local inputSize = Foundation.Enums.InputSize
@@ -35,28 +37,37 @@ local function useAdsManagerMenuButtonViewModel(data)
 		v7 = useOpenWebViewWithResumeRefresh(getAdsManagerUrl.getDefaultAdsManagerUrl(), adsManager, v6, data.appLifecycleObserverService)
 	end
 
-	local v8 = React.useCallback(function()
+	local function fn()
 		setState(false)
-		v7()
-	end, { v7 })
 
-	local v9 = React.useCallback(function(p2)
-		if p2 == "ads-manager" then
-			v8()
+		if FFlagBuildExperienceAdsAndRobuxTelemetry then
+			sendBuildExperienceEvent("ADS_MANAGER_OPEN_CLICK", { universeId = universeId }, {
+				context = "get_users_menu"
+			})
 		end
-	end, { v8 })
 
-	local v10 = React.useCallback(function()
+		v7()
+	end
+
+	local v11 = React.useCallback(fn, { v7, if FFlagBuildExperienceAdsAndRobuxTelemetry then universeId else nil })
+
+	local v12 = React.useCallback(function(p2)
+		if p2 == "ads-manager" then
+			v11()
+		end
+	end, { v11 })
+
+	local v13 = React.useCallback(function()
 		setState(function(p2): boolean
 			return not p2
 		end)
 	end, {})
 
-	local v11 = React.useCallback(function()
+	local v14 = React.useCallback(function()
 		setState(false)
 	end, {})
 
-	local v12 = React.useMemo(function()
+	local v15 = React.useMemo(function()
 		return {
 			{
 				id = "ads-manager",
@@ -73,10 +84,10 @@ local function useAdsManagerMenuButtonViewModel(data)
 		isMenuOpen = state,
 		menuSize = inputSize.Large,
 		menuWidth = v5,
-		menuItems = v12,
-		onToggleMenu = v10,
-		onCloseMenu = v11,
-		onItemActivated = v9
+		menuItems = v15,
+		onToggleMenu = v13,
+		onCloseMenu = v14,
+		onItemActivated = v12
 	}
 end
 

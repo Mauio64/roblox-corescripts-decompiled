@@ -27,26 +27,24 @@ local HomePageSession = require(Home.HomePageSession)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppAddHomeExtraTopPadding = SharedFlags.FFlagLuaAppAddHomeExtraTopPadding
 local SharedFlags2 = require(parent.SharedFlags)
-local FFlagLuaAppSduiVideoThumbnail = SharedFlags2.FFlagLuaAppSduiVideoThumbnail
+local FFlagLuaAppOneByTwoHoverIdleAutoplay = SharedFlags2.FFlagLuaAppOneByTwoHoverIdleAutoplay
+
 local SharedFlags3 = require(parent.SharedFlags)
-local FFlagLuaAppOneByTwoHoverIdleAutoplay = SharedFlags3.FFlagLuaAppOneByTwoHoverIdleAutoplay
-
+local FFlagLuaAppSduiSuppressVideoDetectorDuringScroll = SharedFlags3.FFlagLuaAppSduiSuppressVideoDetectorDuringScroll
 local SharedFlags4 = require(parent.SharedFlags)
-local FFlagLuaAppSduiSuppressVideoDetectorDuringScroll = SharedFlags4.FFlagLuaAppSduiSuppressVideoDetectorDuringScroll
+local FFlagSduiDismissPromptPageScope = SharedFlags4.FFlagSduiDismissPromptPageScope
 local SharedFlags5 = require(parent.SharedFlags)
-local FFlagSduiDismissPromptPageScope = SharedFlags5.FFlagSduiDismissPromptPageScope
+local FFlagAppPageShellScrollToTopFocus = SharedFlags5.FFlagAppPageShellScrollToTopFocus
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagAppPageShellScrollToTopFocus = SharedFlags6.FFlagAppPageShellScrollToTopFocus
-local SharedFlags7 = require(parent.SharedFlags)
-local FFlagAppPageShellScrollTelemetry = SharedFlags7.FFlagAppPageShellScrollTelemetry
+local FFlagAppPageShellScrollTelemetry = SharedFlags6.FFlagAppPageShellScrollTelemetry
 
-local SharedFlags8 = require(parent.SharedFlags)
-local FFlagHomePageRefetchOnDataHydrationAccountReset = SharedFlags8.FFlagHomePageRefetchOnDataHydrationAccountReset
+local SharedFlags7 = require(parent.SharedFlags)
+local FFlagHomePageRefetchOnDataHydrationAccountReset = SharedFlags7.FFlagHomePageRefetchOnDataHydrationAccountReset
 local FFlagLuaAppSduiHomeSponsoredAdViewability = require(Home.Flags.FFlagLuaAppSduiHomeSponsoredAdViewability)
+local SharedFlags8 = require(parent.SharedFlags)
+local FFlagAppThemeHalloween2026HomeBackground = SharedFlags8.FFlagAppThemeHalloween2026HomeBackground
 local SharedFlags9 = require(parent.SharedFlags)
-local FFlagAppThemeHalloween2026HomeBackground = SharedFlags9.FFlagAppThemeHalloween2026HomeBackground
-local SharedFlags10 = require(parent.SharedFlags)
-local FFlagSduiHomeStartupSnapshot = SharedFlags10.FFlagSduiHomeStartupSnapshot
+local FFlagSduiHomeStartupSnapshot = SharedFlags9.FFlagSduiHomeStartupSnapshot
 
 local function getFromPropsOrNavigationParams(props, p: string) -- 1 equivalent call inferred from this helper
 	return props[p] or props.navigation and props.navigation.getParam(p)
@@ -98,8 +96,7 @@ local function HomeContentEntryPoint(props)
 	end, {})
 
 	useHomeCollectionLayoutSync()
-
-	local videoPlaybackContext = nil
+	local videoPlaybackContext
 
 	if FFlagLuaAppOneByTwoHoverIdleAutoplay then
 		local v3 = Responsive.usePreferredInput()
@@ -107,8 +104,8 @@ local function HomeContentEntryPoint(props)
 
 		local playbackDetectionMethod = VideoUtils.getPlaybackDetectionMethod(v3, v4)
 
-		videoPlaybackContext = VideoUtils.useFeedVideoPlaybackContext(nil, nil, nil, nil, playbackDetectionMethod)
-	elseif FFlagLuaAppSduiVideoThumbnail then
+		videoPlaybackContext = VideoUtils.useFeedVideoPlaybackContext(nil, nil, playbackDetectionMethod)
+	else
 		local v3 = Responsive.usePreferredInput() == Responsive.Input.Touch
 
 		videoPlaybackContext = React.useMemo(function()
@@ -216,13 +213,7 @@ local function HomeContentEntryPoint(props)
 	v3.feedTopMargin = feedTopMargin
 	v3.stickyTopPadding = props.feedTopMargin
 	v3.scrollAway = props.scrollAway
-
-	if not (FFlagLuaAppSduiVideoThumbnail or FFlagLuaAppOneByTwoHoverIdleAutoplay) then
-		videoPlaybackContext = nil
-	end
-
 	v3.videoPlaybackContext = videoPlaybackContext
-
 	v3.handleBackButton = not FFlagAppPageShellScrollToTopFocus and nil
 	local defaultFocusRef
 

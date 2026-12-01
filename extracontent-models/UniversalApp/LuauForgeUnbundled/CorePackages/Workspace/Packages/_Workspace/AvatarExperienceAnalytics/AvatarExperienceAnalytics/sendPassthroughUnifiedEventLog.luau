@@ -1,9 +1,12 @@
+local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/Cryo")
 local mutedError = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/Loggers").mutedError
 local unifiedLoggingSurface = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceNavigation").Enums.UnifiedLoggingSurface
 local FFlagAXInExperienceNotificationsPassthrough = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/FFlagAXInExperienceNotificationsPassthrough")
 local UnifiedEventTypes = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/Generated/UnifiedEventTypes")
 local sendUnifiedEventLog = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/sendUnifiedEventLog")
 local sendUnifiedEventLogForInstance = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/sendUnifiedEventLogForInstance")
+
+local fFlagAXUnifiedEventStrictPayloads = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceFlags").FFlagAXUnifiedEventStrictPayloads
 
 local function toUnifiedEventFields(p2)
 	return p2
@@ -26,12 +29,24 @@ local function reportIfNotPassthrough(p2, p3)
 end
 
 return {
-	send = function(p2, p3, p4)
-		sendUnifiedEventLog(p2, p3, p4)
+	send = function(p2, p3, options)
+		if fFlagAXUnifiedEventStrictPayloads then
+			options = Cryo.Dictionary.join(options or {}, {
+				skipConformanceCheck = true
+			})
+		end
+
+		sendUnifiedEventLog(p2, p3, options)
 		reportIfNotPassthrough("sendPassthroughUnifiedEventLog", p2)
 	end,
-	sendForInstance = function(p2, p3, p4)
-		sendUnifiedEventLogForInstance(p2, p3, p4)
+	sendForInstance = function(p2, p3, options)
+		if fFlagAXUnifiedEventStrictPayloads then
+			options = Cryo.Dictionary.join(options or {}, {
+				skipConformanceCheck = true
+			})
+		end
+
+		sendUnifiedEventLogForInstance(p2, p3, options)
 		reportIfNotPassthrough("sendPassthroughUnifiedEventLogForInstance", p3)
 	end
 }

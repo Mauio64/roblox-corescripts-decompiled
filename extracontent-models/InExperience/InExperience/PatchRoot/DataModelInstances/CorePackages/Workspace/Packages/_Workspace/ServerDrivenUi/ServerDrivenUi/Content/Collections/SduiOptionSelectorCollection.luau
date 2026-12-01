@@ -21,10 +21,12 @@ local FFlagSduiOptionSelectorHeaderComponent = SharedFlags2.FFlagSduiOptionSelec
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagSduiChartsSortDetailGenreFilter = SharedFlags3.FFlagSduiChartsSortDetailGenreFilter
 local SharedFlags4 = require(parent.SharedFlags)
-local FFlagSduiOptionSelectorAnchorTag = SharedFlags4.FFlagSduiOptionSelectorAnchorTag
-
+local FFlagSduiSearchGuidedPills = SharedFlags4.FFlagSduiSearchGuidedPills
 local SharedFlags5 = require(parent.SharedFlags)
-local FFlagSduiOptionSelectorSkipSelectedRefresh = SharedFlags5.FFlagSduiOptionSelectorSkipSelectedRefresh
+local FFlagSduiOptionSelectorAnchorTag = SharedFlags5.FFlagSduiOptionSelectorAnchorTag
+
+local SharedFlags6 = require(parent.SharedFlags)
+local FFlagSduiOptionSelectorSkipSelectedRefresh = SharedFlags6.FFlagSduiOptionSelectorSkipSelectedRefresh
 
 local function SduiOptionSelectorCollection(props)
 	local sduiContext = props.sduiContext
@@ -71,7 +73,7 @@ local function SduiOptionSelectorCollection(props)
 
 		local current
 
-		if FFlagSduiChartsSortDetailGenreFilter then
+		if FFlagSduiChartsSortDetailGenreFilter or FFlagSduiSearchGuidedPills then
 			current = nil
 		else
 			setState(selectedOption)
@@ -82,7 +84,7 @@ local function SduiOptionSelectorCollection(props)
 
 		local v4 = props.onOptionActivated(nil, nil, { selectedOption = selectedOption })
 
-		if FFlagSduiChartsSortDetailGenreFilter then
+		if FFlagSduiChartsSortDetailGenreFilter or FFlagSduiSearchGuidedPills then
 			if v4 == nil then
 				return
 			end

@@ -2,6 +2,7 @@ local parent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
 
 require(parent.AvatarExperienceModel)
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
+require(parent.UnifiedEventEnums)
 
 local FFlagAXDeferWidgetLoadedUntilMarketplaceEntered = AvatarExperienceFlags.FFlagAXDeferWidgetLoadedUntilMarketplaceEntered
 local FFlagAXLimitWidgetLoadedItemCount = AvatarExperienceFlags.FFlagAXLimitWidgetLoadedItemCount

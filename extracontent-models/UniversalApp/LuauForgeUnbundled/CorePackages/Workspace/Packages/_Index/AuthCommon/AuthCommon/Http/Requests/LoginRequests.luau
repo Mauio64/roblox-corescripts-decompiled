@@ -16,7 +16,7 @@ local isPioneerLaunch = require("@game/CorePackages/Workspace/Packages/_Workspac
 
 local v5 = {}
 
-function LUAUFORGE_MODULE_GLOBALS_bzV_getLoginUrl()
+function LUAUFORGE_MODULE_GLOBALS_bEm_getLoginUrl()
 	return string.format("%sv2/login", url.AUTH_URL)
 end
 
@@ -45,7 +45,7 @@ function v5.logByPasskey(callback, p2, p3)
 	v7.accountBlob = fFlagEnableLuaAccountSwitch and AppStorageUtilities.getAccountBlob() or nil
 	local jsonEncode = HttpService:JSONEncode(v7)
 
-	return callback(LUAUFORGE_MODULE_GLOBALS_bzV_getLoginUrl(), "POST", {
+	return callback(LUAUFORGE_MODULE_GLOBALS_bEm_getLoginUrl(), "POST", {
 		postBody = jsonEncode,
 		maxRetryCount = 0
 	})
@@ -81,7 +81,7 @@ function v5.logByUsername(callback, p2, p3, data, p4)
 	v7.accountBlob = fFlagEnableLuaAccountSwitch and AppStorageUtilities.getAccountBlob() or nil
 	local jsonEncode = HttpService:JSONEncode(v7)
 
-	return callback(LUAUFORGE_MODULE_GLOBALS_bzV_getLoginUrl(), "POST", {
+	return callback(LUAUFORGE_MODULE_GLOBALS_bEm_getLoginUrl(), "POST", {
 		postBody = jsonEncode,
 		maxRetryCount = 0
 	})
@@ -120,7 +120,7 @@ function v5.logByEmail(callback, p2, p3, data, p4, p5)
 	v7.accountBlob = fFlagEnableLuaAccountSwitch and AppStorageUtilities.getAccountBlob() or nil
 	local jsonEncode = HttpService:JSONEncode(v7)
 
-	return callback(LUAUFORGE_MODULE_GLOBALS_bzV_getLoginUrl(), "POST", {
+	return callback(LUAUFORGE_MODULE_GLOBALS_bEm_getLoginUrl(), "POST", {
 		postBody = jsonEncode,
 		maxRetryCount = 0
 	})
@@ -159,7 +159,7 @@ function v5.logByPhone(callback, p2, p3, data, p4, p5)
 	v7.accountBlob = fFlagEnableLuaAccountSwitch and AppStorageUtilities.getAccountBlob() or nil
 	local jsonEncode = HttpService:JSONEncode(v7)
 
-	return callback(LUAUFORGE_MODULE_GLOBALS_bzV_getLoginUrl(), "POST", {
+	return callback(LUAUFORGE_MODULE_GLOBALS_bEm_getLoginUrl(), "POST", {
 		postBody = jsonEncode,
 		maxRetryCount = 0
 	})
@@ -195,7 +195,7 @@ function v5.loginWithCode(callback, p2, p3, data, p4)
 	v7.accountBlob = fFlagEnableLuaAccountSwitch and AppStorageUtilities.getAccountBlob() or nil
 	local jsonEncode = HttpService:JSONEncode(v7)
 
-	return callback(LUAUFORGE_MODULE_GLOBALS_bzV_getLoginUrl(), "POST", {
+	return callback(LUAUFORGE_MODULE_GLOBALS_bEm_getLoginUrl(), "POST", {
 		postBody = jsonEncode,
 		maxRetryCount = 0
 	})
@@ -221,7 +221,7 @@ function v5.logByOtp(callback, p2, p3, p4, p5)
 	v7.accountBlob = fFlagEnableLuaAccountSwitch and AppStorageUtilities.getAccountBlob() or nil
 	local jsonEncode = HttpService:JSONEncode(v7)
 
-	return callback(LUAUFORGE_MODULE_GLOBALS_bzV_getLoginUrl(), "POST", {
+	return callback(LUAUFORGE_MODULE_GLOBALS_bEm_getLoginUrl(), "POST", {
 		postBody = jsonEncode,
 		maxRetryCount = 0
 	})

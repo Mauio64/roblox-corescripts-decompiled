@@ -14,8 +14,8 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagGroupSduiPublishContainerWidth = SharedFlags.FFlagGroupSduiPublishContainerWidth
 
 local useGroupsWrapperContext = require(Groups.Contexts.useGroupsWrapperContext)
-local getGroupOverviewPaneConfig = require(Groups.Common.getGroupOverviewPaneConfig)
-local fetchGroupOverviewPane = require(Groups.Common.fetchGroupOverviewPane)
+local getGroupSduiPageConfig = require(Groups.Common.getGroupSduiPageConfig)
+local fetchGroupSduiPage = require(Groups.Common.fetchGroupSduiPage)
 
 local View = Foundation.View
 local SduiPageEntryPoint = SduiSharedUtilities.SduiPageEntryPoint
@@ -84,13 +84,13 @@ local function GroupOverviewPaneContent(props)
 	local pageTimer2 = state or v
 
 	React.useEffect(function()
-		fetchGroupOverviewPane(config, v)
+		fetchGroupSduiPage(config, v)
 	end, { config, v })
 
 	local refresh = React.useCallback(function()
 		local pageTimer = createPageTimer(config, "refresh")
 		setState(pageTimer)
-		fetchGroupOverviewPane(config, pageTimer, true)
+		fetchGroupSduiPage(config, pageTimer, true)
 	end, { config })
 
 	useFinishPageTimerWhenEmpty(config.configKey, pageTimer2)
@@ -170,7 +170,7 @@ local function GroupOverviewPane(props)
 
 	local v2 = useGroupsWrapperContext()
 	local config = React.useMemo(function()
-		return getGroupOverviewPaneConfig(v2.userId, v)
+		return getGroupSduiPageConfig.getGroupSduiPageConfig("overview", v2.userId, v)
 	end, { v2.userId, v })
 
 	local createElement = React.createElement

@@ -1,15 +1,13 @@
-local CorePackages = game:GetService("CorePackages")
+local module = require("@luauforge/bundled/dQR")
 
-local Rodux = require(CorePackages.Packages.Rodux)
+local screenSizeSelector = require("@luauforge/bundled/dQS").screenSizeSelector
+local getMiddleContentWidth = require("@luauforge/bundled/dQS").getMiddleContentWidth
 
-local module = require("@luauforge/bundled/dQV")
-local module2 = require("@luauforge/bundled/dQZ")
-local module3 = require("@luauforge/bundled/dRa")
-local module4 = require("@luauforge/bundled/dRb")
+local useSelector = module.Hooks.RoactRodux.useSelector
 
-return Rodux.combineReducers({
-	WidgetInfo = module,
-	SearchPageWidgetInfo = module3,
-	ContextWidgetInfo = module4,
-	HydratedWidgetData = module2
-})
+return function(callback)
+	local middleContentWidth = getMiddleContentWidth(useSelector(screenSizeSelector).X)
+	return function()
+		return callback(middleContentWidth)
+	end
+end

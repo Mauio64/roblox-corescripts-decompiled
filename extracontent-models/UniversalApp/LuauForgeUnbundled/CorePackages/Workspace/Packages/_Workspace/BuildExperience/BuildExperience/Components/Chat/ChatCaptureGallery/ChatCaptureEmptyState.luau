@@ -2,6 +2,7 @@ local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Bui
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/React")
 
 local ChatCaptureToolbarIllustration = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Chat/ChatCaptureGallery/ChatCaptureToolbarIllustration")
+local FFlagBuildExperienceChatCaptureStepRichText = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceChatCaptureStepRichText")
 
 local text = Foundation.Text
 local view = Foundation.View
@@ -30,6 +31,7 @@ local function renderStep(k, howToStep)
 			),
 			Text = React.createElement(text, {
 				LayoutOrder = 2,
+				RichText = FFlagBuildExperienceChatCaptureStepRichText and true or nil,
 				Text = howToStep,
 				tag = "fill auto-y text-body-medium text-wrap text-align-x-left content-default"
 			})

@@ -1,6 +1,2 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
-
-return Rodux.makeActionCreator("UnlockCharacterUpdates", function()
-	return {}
-end)
+return game:DefineFastFlag("UseUpdatedBackgroundSceneSettingsOnMobile1", false)
+	and game:GetEngineFeature("EnabledAXUpdatedBackgroundSceneSettings")

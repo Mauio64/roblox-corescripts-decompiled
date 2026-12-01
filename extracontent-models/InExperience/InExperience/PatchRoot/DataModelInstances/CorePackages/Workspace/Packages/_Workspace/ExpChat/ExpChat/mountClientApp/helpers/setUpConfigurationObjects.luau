@@ -43,7 +43,7 @@ local parent = ExpChat.Parent
 local ExpChatShared2 = require(parent.ExpChatShared)
 local GetFFlagTextChatEnableUniverseChatTabs = ExpChatShared2.Flags.GetFFlagTextChatEnableUniverseChatTabs
 local SharedFlags = require(parent.SharedFlags)
-local FFlagExpChatStickyTabs = SharedFlags.FFlagExpChatStickyTabs
+local isStickyTabRestoreEnabled = require(ExpChat.isStickyTabRestoreEnabled)
 local FFlagExpChatUseChannelTabsStore = SharedFlags.FFlagExpChatUseChannelTabsStore
 local FFlagExpChatUseChatConfigStore = SharedFlags.FFlagExpChatUseChatConfigStore
 local FFlagExpChatTabShortcutNav = SharedFlags.FFlagExpChatTabShortcutNav
@@ -177,7 +177,7 @@ return function(object, p)
 
 			local v5
 
-			if FFlagExpChatStickyTabs then
+			if isStickyTabRestoreEnabled() then
 				v5 = v2
 			else
 				v5 = FFlagExpChatGlobalTabDefault and v2 and isGlobalTabFirst()
@@ -207,14 +207,14 @@ return function(object, p)
 
 				local v7
 
-				if FFlagExpChatStickyTabs then
+				if isStickyTabRestoreEnabled() then
 					v7 = v6 or FFlagExpChatGlobalTabDefault and isGlobalTabFirst() and selectedTabName == "RBXGlobal"
 				else
 					v7 = not v6 and selectedTabName == "RBXGlobal"
 				end
 
 				if v7 then
-					if not FFlagExpChatStickyTabs then
+					if not isStickyTabRestoreEnabled() then
 						return
 					end
 
@@ -245,7 +245,7 @@ return function(object, p)
 				local rbxGeneral = TextChatService:FindFirstChild("RBXGeneral", true)
 
 				if rbxGeneral and rbxGeneral:IsA("TextChannel") then
-					if FFlagExpChatStickyTabs then
+					if isStickyTabRestoreEnabled() then
 						v2 = chatInputBarConfiguration.TargetTextChannel ~= rbxGeneral
 					elseif FFlagExpChatGlobalTabDefault then
 						v2 = true

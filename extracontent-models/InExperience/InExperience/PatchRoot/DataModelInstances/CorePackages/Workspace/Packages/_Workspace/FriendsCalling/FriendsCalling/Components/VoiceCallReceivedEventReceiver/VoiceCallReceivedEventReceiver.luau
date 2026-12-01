@@ -11,7 +11,6 @@ local ToastNotification = require(parent.ToastNotification)
 local ToastNotificationsProtocol = require(parent.ToastNotificationsProtocol)
 
 local CallingStatus = require(FriendsCalling.Enums.CallingStatus)
-local FFlagFriendsCallingServiceLuaMigration = require(parent.SharedFlags.FFlagFriendsCallingServiceLuaMigration)
 
 local LifecycleEvents = ToastNotification.LifecycleEvents
 local NotificationTypeEnum = ToastNotification.ToastNotificationTypeModule.NotificationTypeEnum
@@ -20,13 +19,7 @@ local default = ToastNotificationsProtocol.ToastNotificationProtocol.default
 
 local function VoiceCallReceivedEventReceiver(p): nil
 	local callingService = p.callingService or game:GetService("CallingService")
-	local friendsCallingService
-
-	if FFlagFriendsCallingServiceLuaMigration then
-		friendsCallingService = p.friendsCallingService or game:GetService("FriendsCallingService")
-	else
-		friendsCallingService = nil
-	end
+	local friendsCallingService = p.friendsCallingService or game:GetService("FriendsCallingService")
 
 	local ref = React.useRef({})
 
@@ -58,12 +51,7 @@ local function VoiceCallReceivedEventReceiver(p): nil
 
 			if status == nil then
 				ref.current[callId] = data.notificationId
-
-				if FFlagFriendsCallingServiceLuaMigration then
-					friendsCallingService:ReceiveCall(callData)
-				else
-					callingService:ReceiveIncomingCall(callData)
-				end
+				friendsCallingService:ReceiveCall(callData)
 			elseif status == CallingStatus.Ringing then
 				ref.current[callId] = data.notificationId
 			elseif status == CallingStatus.Missed then
@@ -119,34 +107,20 @@ local function VoiceCallReceivedEventReceiver(p): nil
 				local callId = HttpService:JSONDecode(HttpService:JSONDecode(visualItem.actionEventParams).callData).callId
 
 				if visualItem.visualItemName == "AnswerCall" then
-					if FFlagFriendsCallingServiceLuaMigration then
-						for _, child in friendsCallingService:GetChildren() do
-							if
-								child.ClassName == "FriendsCallingInstance"
-								and child.CallId ~= ""
-								and child.CallId ~= callId
-							then
-								v:warning("Answering {} while {} is still up", callId, child.CallId)
-								break
-							end
+					for _, child in friendsCallingService:GetChildren() do
+						if
+							child.ClassName == "FriendsCallingInstance"
+							and child.CallId ~= ""
+							and child.CallId ~= callId
+						then
+							v:warning("Answering {} while {} is still up", callId, child.CallId)
+							break
 						end
-
-						friendsCallingService:AnswerCall(callId)
-					else
-						local callingState = callingService:GetCallingState()
-
-						if callingState.callId ~= nil and callingState.callId ~= callId then
-							v:warning("Answering {} while {} is still up", callId, callingState.callId)
-						end
-
-						callingService:AnswerIncomingCall(callId)
 					end
+
+					friendsCallingService:AnswerCall(callId)
 				elseif visualItem.visualItemName == "DeclineCall" then
-					if FFlagFriendsCallingServiceLuaMigration then
-						friendsCallingService:EndCall(callId, "ToastEndAction")
-					else
-						callingService:EndCall(callId, "ToastEndAction")
-					end
+					friendsCallingService:EndCall(callId, "ToastEndAction")
 				end
 			end
 		)

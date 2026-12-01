@@ -1,32 +1,39 @@
-local module = require("@luauforge/bundled/gtJ")
-local react = module.React
-local uiBlox = module.UIBlox
-local dash = module.Dash
-local scrollingListTable = uiBlox.App.Table.ScrollingListTable
-local listTable = uiBlox.App.Table.ListTable
-local module2 = require("@luauforge/bundled/gui")
+local promise = require("@luauforge/bundled/gtD").Promise
+local module = require("@luauforge/bundled/gui")
+require("@luauforge/bundled/gtU")
+local module2 = require("@luauforge/bundled/guf")
+local module3 = require("@luauforge/bundled/gug")
 
-local defineFastFlag = game:DefineFastFlag("DisableAccountSelectionListScrollingRelease2", false)
+local defineFastFlag = game:DefineFastFlag("ResendCodeCheckBodyForOtpErrors", false)
 
-return function(props)
-	local function createAccountSelectionCell(p2)
-		return react.createElement(module2, {
-			user = p2,
-			onAccountSelection = props.onAccountSelection,
-			isDisabled = props.isDisabled
-		})
+return function(p2, p3)
+	return function()
+		return module(p2, p3):andThen(function(p4)
+			return promise.resolve(p4.responseBody)
+		end):catch(function(data)
+			if data.data then
+				return promise.reject(data.data.errorCode)
+			end
+
+			local v5 = module2() and module3(data.Body)
+
+			if v5 then
+				return promise.reject(v5)
+			end
+
+			if
+				defineFastFlag
+				and data.Body
+				and (type(data.Body) == "number" or tonumber(data.Body) ~= nil)
+			then
+				return promise.reject(data.Body)
+			end
+
+			if data.StatusCode then
+				return promise.reject(data.StatusCode)
+			end
+
+			return promise.reject()
+		end)
 	end
-
-	if defineFastFlag and not props.isScrollable then
-		return react.createElement(listTable, {
-			size = UDim2.new(1, 0, 0, props.height),
-			showDividers = false,
-			cells = dash.map(props.users, createAccountSelectionCell)
-		})
-	end
-
-	return react.createElement(scrollingListTable, {
-		size = UDim2.new(1, 0, 0, props.height),
-		cells = dash.map(props.users, createAccountSelectionCell)
-	})
 end

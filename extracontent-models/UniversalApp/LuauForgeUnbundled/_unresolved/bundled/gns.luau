@@ -1,12 +1,20 @@
-local module = require("@luauforge/bundled/geZ")
+local module = require("@luauforge/bundled/gnt")
 
-local CorePackages = game:GetService("CorePackages")
-local React = require(CorePackages.Packages.React)
+return function(p2)
+	return module(p2):andThen(function(list)
+		local item = list[1]
+		local locale, locale2, locale3
 
-local accountRecoveryContainer = require("@luauforge/bundled/gnt").Components.AccountRecoveryContainer
+		if item then
+			locale = item.generalExperience and item.generalExperience.locale
+			locale2 = item.signupAndLogin.locale
+			locale3 = item.ugc.locale
+		end
 
-return function()
-	return React.createElement(accountRecoveryContainer, {
-		monoDeps = { LaunchApp = module }
-	})
+		return {
+			signupAndLoginLocale = locale2,
+			generalExperienceLocale = locale,
+			ugcLocale = locale3
+		}
+	end)
 end

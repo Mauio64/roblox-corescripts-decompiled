@@ -8,6 +8,7 @@ local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspac
 local LocalizationStrings = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/LocalizationStrings")
 local fFlagEnableHomeRobloxLogo = SharedFlags.FFlagEnableHomeRobloxLogo
 local FFlagAppThemeHalloween2026BuildBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagAppThemeHalloween2026BuildBackground")
+local FFlagBuildUpdatedSearchUXForGA = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildUpdatedSearchUXForGA")
 local useThemeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/ThemeBackground").useThemeBackground
 
 local headerBar = UIBlox.App.Bar.HeaderBar
@@ -23,7 +24,8 @@ local useTokens = Foundation.Hooks.useTokens
 
 local flyoutSidePanelIXP = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedExperimentDefinition").FlyoutSidePanelIXP
 local flyoutLeftHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/FlyoutSidePanel").Components.FlyoutLeftHeader
-local module9 = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/SearchBar/SearchBarContainer")
+local module10 = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/SearchBar/SearchBarContainer")
+local useBuildPageHeaderSearch = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/BuildPageHeader/useBuildPageHeaderSearch")
 local GetSearchQueryStore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetSearchQueryStore")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetSearchQueryStore/createSearchQueryStore")
 
@@ -56,11 +58,13 @@ local function HeaderSearch(p2)
 		cancelText = "Feature.Build.Action.Cancel"
 	})
 
-	React.useEffect(function()
-		return function()
-			searchQueryStore.setIsSearchActive(false)
-		end
-	end, { searchQueryStore })
+	if not FFlagBuildUpdatedSearchUXForGA then
+		React.useEffect(function()
+			return function()
+				searchQueryStore.setIsSearchActive(false)
+			end
+		end, { searchQueryStore })
+	end
 
 	local createElement = React.createElement
 
@@ -77,7 +81,7 @@ local function HeaderSearch(p2)
 				tag = "row align-y-center shrink"
 			},
 			{
-				SearchBar = React.createElement(module9, {
+				SearchBar = React.createElement(module10, {
 					clear = searchQueryStore.clear,
 					onDismiss = searchQueryStore.endSearch,
 					onFocusGained = searchQueryStore.beginSearch,
@@ -128,31 +132,70 @@ local function HeaderCenter(p2)
 	})
 end
 
+local function CompactHeaderSearch(p2)
+	local searchQueryStore = p2.searchQueryStore
+	local v5 = SignalsReact.useSignalBinding(searchQueryStore.getDraftQuery)
+	local v6 = useLocalization({
+		searchbarPlaceholder = LocalizationStrings.BUILD_SEARCH_PLACEHOLDER
+	})
+
+	return React.createElement(React.Fragment, nil, {
+		Back = React.createElement(iconButton, {
+			LayoutOrder = 1,
+			icon = iconName.ChevronLargeLeft,
+			isCircular = true,
+			onActivated = searchQueryStore.endSearch,
+			size = inputSize.Medium,
+			testId = "BuildPageHeader.SearchBackButton",
+			variant = buttonVariant.Utility
+		}),
+		SearchBarContainer = React.createElement(view, {
+			LayoutOrder = 2,
+			tag = "fill auto-y"
+		}, {
+			SearchBar = React.createElement(module10, {
+				clear = searchQueryStore.clear,
+				onFocusGained = searchQueryStore.beginSearch,
+				placeholder = v6.searchbarPlaceholder,
+				query = v5,
+				setQuery = searchQueryStore.setQuery,
+				shouldFocus = p2.shouldFocus
+			})
+		})
+	})
+end
+
 local function BuildPageHeader(props)
 	local title = useLocalization({ title = LocalizationStrings.BUILD_HEADER_TITLE }).title
 
 	local v5 = if FFlagAppThemeHalloween2026BuildBackground then useThemeBackground() ~= nil else false
 
 	local flyoutSidePanelEnabled = flyoutSidePanelIXP.isFlyoutSidePanelEnabled()
-
-	local displayStore = Display.GetDisplayStore(false)
-	local v6 = SignalsReact.useSignalState(displayStore.getDisplaySize)
 	local searchQueryStore = props.searchQueryStore or GetSearchQueryStore()
-	local v7 = v6 ~= Enum.DisplaySize.Small
-	local v9 = v6 == Enum.DisplaySize.Small and props.onOpenSearch ~= nil
+	local displayStore = Display.GetDisplayStore(false)
+	local v6 = SignalsReact.useSignalState(displayStore.getDisplaySize) == Enum.DisplaySize.Small
 
-	local fn = v7 and function()
+	local v8 = v6 and props.onOpenSearch ~= nil
+
+	local v9 = FFlagBuildUpdatedSearchUXForGA and v6
+	local v10
+
+	if FFlagBuildUpdatedSearchUXForGA then
+		v10 = useBuildPageHeaderSearch({ searchQueryStore = searchQueryStore, isCompact = v6 })
+	end
+
+	local fn = not v6 and function()
 		return React.createElement(HeaderCenter, {
 			searchQueryStore = searchQueryStore
 		})
 	end or nil
-	local v10
+	local v11
 
-	if v9 then
-		v10 = function()
+	if v8 then
+		v11 = function()
 			local createElement = React.createElement
 
-			local v14 = if v9 then React.createElement(iconButton, {
+			local v15 = if v8 then React.createElement(iconButton, {
 				LayoutOrder = 1,
 				icon = iconName.MagnifyingGlass,
 				isCircular = true,
@@ -167,34 +210,74 @@ local function BuildPageHeader(props)
 					tag = "row align-y-center gap-medium auto-xy",
 					testId = "BuildPageHeader.RightActions"
 				},
-				{ Search = v14 }
+				{ Search = v15 }
 			)
 		end
 	else
-		v10 = renderEmptyRight
+		v11 = renderEmptyRight
 	end
 
-	return React.createElement(view, {
+	local element = React.createElement(headerBar, {
+		barHeight = props.height,
+		isTitleCentered = false,
+		paddingLeft = UDim.new(0, 0),
+		paddingRight = UDim.new(0, 0),
+		renderLeft = flyoutSidePanelEnabled and function()
+			return renderFlyoutLeftHeader(title)
+		end or nil,
+		title = if not flyoutSidePanelEnabled then title else nil,
+		renderCenter = fn,
+		renderRight = v11,
+		backgroundTransparency = (v9 or v5) and 1 or nil
+	})
+
+	local createElement2 = React.createElement
+
+	local v16 = {
 		LayoutOrder = props.LayoutOrder,
 		ZIndex = 3,
-		tag = "composition-content-header size-full-0 auto-y",
-		Size = UDim2.new(1, 0, 0, props.height),
+		ref = 0,
+		tag = 0,
+		Size = 0,
 		testId = "BuildPageHeader"
-	}, {
-		HeaderBar = React.createElement(headerBar, {
-			barHeight = props.height,
-			isTitleCentered = false,
-			paddingLeft = UDim.new(0, 0),
-			paddingRight = UDim.new(0, 0),
-			renderLeft = flyoutSidePanelEnabled and function()
-				return renderFlyoutLeftHeader(title)
-			end or nil,
-			title = if not flyoutSidePanelEnabled then title else nil,
-			renderCenter = fn,
-			renderRight = v10,
-			backgroundTransparency = v5 and 1 or nil
+	}
+
+	local v17 = if FFlagBuildUpdatedSearchUXForGA then v10.headerRef else nil
+	v16.ref = v17
+
+	v16.tag = FFlagBuildUpdatedSearchUXForGA and {
+		["size-full-0 auto-y"] = true,
+		["composition-content-header"] = not v9,
+		["bg-surface-0"] = v9 and not v5
+	} or "composition-content-header size-full-0 auto-y"
+
+	v16.Size = UDim2.new(1, 0, 0, props.height)
+	return createElement2(view, v16, v9 and {
+		DefaultBar = React.createElement(view, {
+			GroupTransparency = v10.fadeProgress,
+			Visible = v10.fadeProgress:map(function(p2): boolean
+				return p2 < 1
+			end),
+			tag = "composition-content-header size-full",
+			testId = "BuildPageHeader.DefaultBar"
+		}, { HeaderBar = element }),
+		CompactSearch = React.createElement(view, {
+			GroupTransparency = v10.fadeProgress:map(function(p2)
+				return 1 - p2
+			end),
+			Visible = v10.isCompactSearchOpen and true or v10.fadeProgress:map(function(p2): boolean
+				return p2 > 0
+			end),
+			ZIndex = 2,
+			tag = "composition-content-header row align-y-center gap-small size-full",
+			testId = "BuildPageHeader.CompactSearchContainer"
+		}, {
+			Content = React.createElement(CompactHeaderSearch, {
+				searchQueryStore = searchQueryStore,
+				shouldFocus = v10.isCompactSearchOpen and props.isFocused
+			})
 		})
-	})
+	} or { HeaderBar = element })
 end
 
 return BuildPageHeader

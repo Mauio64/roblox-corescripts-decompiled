@@ -1,9 +1,11 @@
 local Foundation = script:FindFirstAncestor("Foundation")
 local parent = Foundation.Parent
 
+local Flags = require(Foundation.Utility.Flags)
 require(Foundation.Enums.PopoverAlign)
 require(Foundation.Enums.PopoverSide)
 local React = require(parent.React)
+local getHardwareSafeAreaInsets = require(Foundation.Components.Sheet.getHardwareSafeAreaInsets)
 local positioning = require(script.Parent.positioning)
 
 require(Foundation.Components.Types)
@@ -42,6 +44,34 @@ local function useConnectSignals(instance, items, ref)
 	end, { instance, ref })
 end
 
+local function getAnchorVisibilityBounds(screenGui, rect: Rect)
+	if not screenGui:IsA("ScreenGui") then
+		screenGui = screenGui:FindFirstAncestorWhichIsA("ScreenGui")
+	end
+
+	if not screenGui or screenGui.ScreenInsets ~= Enum.ScreenInsets.DeviceSafeInsets then
+		return rect
+	end
+
+	local absolutePosition = screenGui.AbsolutePosition
+	local v = absolutePosition + screenGui.AbsoluteSize
+	local function getEdgeMargin(p: number, p2: number, p3: number) -- 4 equivalent calls inferred from this helper
+		return if math.abs(p - p2) < 1 then p3 else 0
+	end
+
+	local hardwareSafeAreaInsets = getHardwareSafeAreaInsets()
+	return Rect.new(
+		rect.Min - Vector2.new(
+			getEdgeMargin(rect.Min.X, absolutePosition.X, hardwareSafeAreaInsets.left), -- inferred equivalent call
+			getEdgeMargin(rect.Min.Y, absolutePosition.Y, hardwareSafeAreaInsets.top) -- inferred equivalent call
+		),
+		rect.Max + Vector2.new(
+			getEdgeMargin(rect.Max.X, v.X, hardwareSafeAreaInsets.right), -- inferred equivalent call
+			getEdgeMargin(rect.Max.Y, v.Y, hardwareSafeAreaInsets.bottom) -- inferred equivalent call
+		)
+	)
+end
+
 local function useFloating(flag: boolean, guiObject, p, p2, p3, p4, value: number?)
 	local v, v2 = React.useBinding(Vector2.new())
 	local v3, v4 = React.useBinding(true)
@@ -69,7 +99,12 @@ local function useFloating(flag: boolean, guiObject, p, p2, p3, p4, value: numbe
 		local rect = Rect.new(absolutePosition, absolutePosition + absoluteSize)
 		local rect2 = Rect.new(absolutePosition2, absolutePosition2 + absoluteSize3)
 
-		if not positioning.isOnScreen(rect, rect2) then
+		if Flags.FoundationPopoverClampOffscreenAnchor then
+			if not positioning.isOnScreen(rect, getAnchorVisibilityBounds(p2, rect2)) then
+				v4(false)
+				return
+			end
+		elseif not positioning.isOnScreen(rect, rect2) then
 			v4(false)
 			return
 		end
@@ -92,6 +127,10 @@ local function useFloating(flag: boolean, guiObject, p, p2, p3, p4, value: numbe
 		if v13 and not positioning.isOnScreen(rect, v13) then
 			v4(false)
 			return
+		end
+
+		if Flags.FoundationPopoverClampOffscreenAnchor and not positioning.isOnScreen(rect, rect2) then
+			rect = positioning.clampRectToScreen(rect, rect2)
 		end
 
 		local v14 = if type(p3) == "table" then p3.position else p3

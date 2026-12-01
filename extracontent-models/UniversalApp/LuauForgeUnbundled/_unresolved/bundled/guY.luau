@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/ArgCheck/ArgCheck"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Otter/Otter"))

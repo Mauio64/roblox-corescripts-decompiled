@@ -1,55 +1,27 @@
-local module = require("@luauforge/deferred/hcT")
-local module2 = require("@luauforge/deferred/hcS")
+local module = require("@luauforge/deferred/hdE")
+require("@luauforge/deferred/hdF")
+local default = require("@luauforge/deferred/hdH").PermissionsProtocol.default
 
-local fFlagAXBackgroundGenerationAnalytics = require("@luauforge/deferred/hcQ").FFlagAXBackgroundGenerationAnalytics
+local v5 = nil
 
-local module3 = require("@luauforge/deferred/hdH")
+return function()
+	local v6 = if v5 ~= nil then v5:getStatus() else nil
 
-local function BackgroundsPlusSectionHeader(props)
-	local v5 = not (props.actionText == nil) and props.onActionActivated ~= nil
+	if v5 and v6 ~= module.Status.Cancelled then
+		return v5
+	end
 
-	local createElement = module2.createElement
-	local view = module.View
-	local v6 = {
-		tag = "row align-y-center gap-small size-full-0 auto-y",
-		LayoutOrder = props.LayoutOrder,
-		testId = "BackgroundsPlusSectionHeader",
-		ref = 0
-	}
+	v5 = default:hasPermissions({ default.Permissions.CAMERA_ACCESS }):andThen(function(p2)
+		if p2.status == default.Status.AUTHORIZED then
+			return module.resolve(true)
+		end
 
-	local v7 = if fFlagAXBackgroundGenerationAnalytics then props.impressionRef else nil
-	v6.ref = v7
-	local v8 = {
-		PlusIcon = module2.createElement(module.Icon, {
-			name = module.Enums.IconName.RobloxPlus,
-			variant = module.Enums.IconVariant.Regular,
-			size = module.Enums.IconSize.Medium,
-			LayoutOrder = 1,
-			testId = "BackgroundsPlusSectionHeaderPlusIcon"
-		}),
-		Title = module2.createElement(module.Text, {
-			Text = props.title,
-			tag = "shrink auto-xy text-heading-small text-no-wrap text-align-x-left text-truncate-end content-emphasis",
-			LayoutOrder = 2
-		}),
-		Spacer = 0,
-		Action = 0
-	}
+		return default:requestPermissions({ default.Permissions.CAMERA_ACCESS }):andThen(function(p3)
+			return module.resolve(p3.status == default.Status.AUTHORIZED)
+		end, function(p3)
+			return module.reject(p3)
+		end)
+	end)
 
-	local v9 = if v5 then module2.createElement(module.View, {
-		tag = "fill auto-y",
-		LayoutOrder = 4
-	}) else nil
-	v8.Spacer = v9
-
-	local v10 = if v5 then module2.createElement(module3, {
-		text = props.actionText,
-		onActivated = props.onActionActivated,
-		LayoutOrder = 5,
-		testId = "BackgroundsPlusSectionHeaderAction"
-	}) else nil
-	v8.Action = v10
-	return createElement(view, v6, v8)
+	return v5
 end
-
-return module2.memo(BackgroundsPlusSectionHeader)

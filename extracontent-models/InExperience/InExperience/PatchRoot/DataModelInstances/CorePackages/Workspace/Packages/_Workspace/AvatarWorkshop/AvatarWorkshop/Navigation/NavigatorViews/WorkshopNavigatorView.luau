@@ -13,6 +13,8 @@ local TopBar = require(AvatarWorkshop.Components.TopBar)
 local AvatarPreview = require(AvatarWorkshop.Components.AvatarPreview.AvatarPreview)
 local ScreenTitles = require(AvatarWorkshop.Constants.ScreenTitles)
 local getActiveRoute = require(AvatarWorkshop.Navigation.getActiveRoute)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagAlignSideSheetWindowCloseRight = SharedFlags.FFlagAlignSideSheetWindowCloseRight
 
 local function WorkshopNavigatorView(p)
 	local v = React.useContext(WorkshopWindowContext)
@@ -22,13 +24,25 @@ local function WorkshopNavigatorView(p)
 	local routeName = activeRoute.routeName
 	local routeName2 = navigation.state.routes[1].routeName
 
-	local element = React.createElement(TopBar, {
+	local v2 = FFlagAlignSideSheetWindowCloseRight and not v.verticalLayout and routeName == routeName2
+
+	local createElement = React.createElement
+	local v3 = {
 		titleKey = ScreenTitles[routeName],
 		onClose = v.onClose,
 		onBack = routeName ~= routeName2 and function()
 			navigation.navigate(routeName2)
-		end or nil
-	})
+		end or nil,
+		hideClose = 0
+	}
+	local hideClose
+
+	if FFlagAlignSideSheetWindowCloseRight then
+		hideClose = v2
+	end
+
+	v3.hideClose = hideClose
+	local element = createElement(TopBar, v3)
 
 	local element2 = React.createElement(RoactNavigation.RobloxSwitchView, p)
 	local descriptor = p.descriptors[activeRoute.key]
@@ -51,8 +65,8 @@ local function WorkshopNavigatorView(p)
 	end
 
 	if v.verticalLayout then
-		local createElement = React.createElement
-		local v2 = {
+		local createElement2 = React.createElement
+		local v4 = {
 			headerSlot = element,
 			topItemSlot = React.createElement(AvatarPreview),
 			bottomItemSlot = React.createElement(Foundation.View, {
@@ -74,22 +88,29 @@ local function WorkshopNavigatorView(p)
 			)
 		end
 
-		v2.footerSlot = footerSlot
-		return createElement(VerticalLayout, v2)
+		v4.footerSlot = footerSlot
+		return createElement2(VerticalLayout, v4)
 	else
-		local createElement = React.createElement
-		local v2 = {
+		local createElement2 = React.createElement
+		local onClose
+
+		if v2 then
+			onClose = v.onClose
+		end
+
+		local children = {
 			headerSlot = element,
+			onClose = onClose,
 			leftItemSlot = React.createElement(Foundation.View, { tag = "size-full-full" }, {
 				Content = element2
 			}),
 			rightItemSlot = 0
 		}
 
-		local createElement2 = React.createElement
+		local createElement3 = React.createElement
 		local view = Foundation.View
 
-		local v3 = {
+		local v4 = {
 			Preview = React.createElement(Foundation.View, {
 				tag = "fill size-full-0",
 				LayoutOrder = 1
@@ -108,9 +129,9 @@ local function WorkshopNavigatorView(p)
 			)
 		end
 
-		v3.ActionBar = actionBar3
-		v2.rightItemSlot = createElement2(view, { tag = "col size-full-full" }, v3)
-		return createElement(HorizontalLayout, v2)
+		v4.ActionBar = actionBar3
+		children.rightItemSlot = createElement3(view, { tag = "col size-full-full" }, v4)
+		return createElement2(HorizontalLayout, children)
 	end
 end
 

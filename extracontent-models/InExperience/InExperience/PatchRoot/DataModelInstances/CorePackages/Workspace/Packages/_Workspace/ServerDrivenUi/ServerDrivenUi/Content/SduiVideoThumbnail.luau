@@ -13,6 +13,8 @@ local FFlagLuaAppOneByTwoHoverIdleAutoplay = SharedFlags.FFlagLuaAppOneByTwoHove
 
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagLuaAppSduiSuppressVideoDetectorDuringScroll = SharedFlags2.FFlagLuaAppSduiSuppressVideoDetectorDuringScroll
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagLuaAppSduiFullBleedHero = SharedFlags3.FFlagLuaAppSduiFullBleedHero
 
 local useTokens = Foundation.Hooks.useTokens
 
@@ -47,22 +49,29 @@ local function SduiVideoThumbnail(props)
 	end
 
 	if FFlagLuaAppOneByTwoHoverIdleAutoplay then
-		local v2
+		local videoPlaybackContext
 
 		if props.videoPlayer then
-			v2 = props.videoPlaybackContext
+			videoPlaybackContext = props.videoPlaybackContext
 		end
 
-		useTagAsViewportAutoplayCandidate(
-			playbackCandidateRef,
-			v2,
-			props.videoPlayer ~= nil,
-			nil,
-			nil,
-			nil,
-			nil,
-			props.videoPlayer and { videoKey = videoKey, isUserIntentModeAutoplayCandidate = false } or nil
-		)
+		local v2 = props.videoPlayer ~= nil
+		local v3
+
+		if props.videoPlayer then
+			v3 = { videoKey = videoKey, isUserIntentModeAutoplayCandidate = 0 }
+			local isUserIntentModeAutoplayCandidate
+
+			if FFlagLuaAppSduiFullBleedHero then
+				isUserIntentModeAutoplayCandidate = props.isUserIntentModeAutoplayCandidate == true
+			else
+				isUserIntentModeAutoplayCandidate = false
+			end
+
+			v3.isUserIntentModeAutoplayCandidate = isUserIntentModeAutoplayCandidate
+		end
+
+		useTagAsViewportAutoplayCandidate(playbackCandidateRef, videoPlaybackContext, v2, nil, nil, nil, nil, v3)
 	end
 
 	local v2 = Responsive.usePreferredInput()

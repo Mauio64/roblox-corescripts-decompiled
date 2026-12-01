@@ -18,6 +18,7 @@ local useScaledValue = Foundation.Hooks.useScaledValue
 local useTextSizeOffset = Foundation.Hooks.useTextSizeOffset
 
 local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Constants")
+local FFlagAppChatGenericShareLinkPreview = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatGenericShareLinkPreview")
 local getGroupCornerRadii = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/Grouping/getGroupCornerRadii")
 local loadFoundationCloudAsset = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Utils/loadFoundationCloudAsset")
 local status = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/AssetCardView/AssetCardTypes").Status
@@ -59,10 +60,16 @@ end
 
 local function Media(props)
 	local v5 = useTokens()
-	local pictogramScale = props.isPictogram and (props.pictogramScale or 0.66) or 1
+	local v6
+
+	if props.isPictogram then
+		v6 = props.pictogramScale or 0.66
+	else
+		v6 = FFlagAppChatGenericShareLinkPreview and props.imageScale or 1
+	end
 
 	local createElement = React.createElement
-	local v7 = {
+	local v8 = {
 		tag = "bg-shift-200",
 		testId = "AssetCardMedia",
 		Size = UDim2.fromOffset(props.width, (math.round(props.width / props.aspectRatio))),
@@ -74,37 +81,37 @@ local function Media(props)
 		ref = props.mediaRef,
 		LayoutOrder = props.LayoutOrder
 	}
-	local v9
+	local v10
 
 	if props.image then
 		local createElement2 = React.createElement
-		local v11 = {
+		local v12 = {
 			tag = "position-center-center anchor-center-center",
 			testId = "AssetCardMediaImage",
-			Size = UDim2.fromScale(pictogramScale, pictogramScale),
+			Size = UDim2.fromScale(v6, v6),
 			ImageContent = props.image,
 			ScaleType = 0,
 			imageStyle = 0,
 			cornerRadius = 0,
 			ZIndex = 1
 		}
-		local v12 = if props.isPictogram then Enum.ScaleType.Fit else Enum.ScaleType.Crop
-		v11.ScaleType = v12
-		local v13
+		local v13 = if props.isPictogram then Enum.ScaleType.Fit else Enum.ScaleType.Crop
+		v12.ScaleType = v13
+		local v14
 
 		if props.isImageLoading then
-			v13 = frozen
+			v14 = frozen
 		elseif props.isPictogram then
-			v13 = v5.Color.Content.Emphasis
+			v14 = v5.Color.Content.Emphasis
 		end
 
-		v11.imageStyle = v13
+		v12.imageStyle = v14
 
-		v11.cornerRadius = props.cornerRadii
-		v9 = createElement2(image, v11)
+		v12.cornerRadius = props.cornerRadii
+		v10 = createElement2(image, v12)
 	end
 
-	local v10 = if props.overlayIcon then React.createElement(
+	local v11 = if props.overlayIcon then React.createElement(
 		view,
 		{
 			tag = "row align-x-center align-y-center position-center-center anchor-center-center size-1200-1200 radius-circle bg-over-media-0",
@@ -119,7 +126,7 @@ local function Media(props)
 			})
 		}
 	) else nil
-	return createElement(view, v7, { Image = v9, Overlay = v10 })
+	return createElement(view, v8, { Image = v10, Overlay = v11 })
 end
 
 local function SkeletonRow(props)
@@ -342,19 +349,29 @@ local function AssetCardView(props)
 			aspectRatio = media.aspectRatio,
 			isPictogram = media.isPictogram == true,
 			pictogramScale = media.pictogramScale,
-			overlayIcon = media.overlayIcon,
-			onActivated = media.onActivated,
-			isDisabled = not v7,
-			isSelectable = isSelectable,
-			width = v6,
-			cornerRadii = v10,
-			cursorRadius = udim,
+			imageScale = 0,
+			overlayIcon = 0,
+			onActivated = 0,
+			isDisabled = 0,
+			isSelectable = 0,
+			width = 0,
+			cornerRadii = 0,
+			cursorRadius = 0,
 			mediaRef = 0,
 			LayoutOrder = 1
 		}
+		local v19 = if FFlagAppChatGenericShareLinkPreview then media.imageScale else nil
+		v17.imageScale = v19
+		v17.overlayIcon = media.overlayIcon
+		v17.onActivated = media.onActivated
+		v17.isDisabled = not v7
+		v17.isSelectable = isSelectable
+		v17.width = v6
+		v17.cornerRadii = v10
+		v17.cursorRadius = udim
 
-		local v19 = if isSelectable then props.mediaRef else nil
-		v17.mediaRef = v19
+		local v20 = if isSelectable then props.mediaRef else nil
+		v17.mediaRef = v20
 		v15 = createElement2(Media, v17)
 	end
 

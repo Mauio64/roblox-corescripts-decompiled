@@ -1,5 +1,5 @@
 return {
-	Components = require("@luauforge/deferred/ekl"),
-	Hooks = require("@luauforge/deferred/ekR"),
-	Stores = require("@luauforge/deferred/elq")
+	Components = require("@luauforge/deferred/esD"),
+	Hooks = require("@luauforge/deferred/eto"),
+	Stores = require("@luauforge/deferred/etM")
 }

@@ -32,13 +32,17 @@ local View = Foundation.View
 local FocusRoot = FocusNavigationUtils.FocusRoot
 local useLastInputMode = FocusNavigationUtils.useLastInputMode
 
+local AnalyticsConstants = require(InExperienceSideSheet.Analytics.AnalyticsConstants)
 local SidesheetAnalytics = require(InExperienceSideSheet.Analytics.SidesheetAnalytics)
 
 local useDrawerShouldMount = Drawer.Hooks.useDrawerShouldMount
 local useScaledValue = Foundation.Hooks.useScaledValue
 local useStyleSheet = Foundation.Hooks.useStyleSheet
+local useTokens = Foundation.Hooks.useTokens
 local useBackgroundStyle = require(InExperienceSideSheet.Hooks.useBackgroundStyle)
 local useSideSheetFocusNavScrollViewAnimation = require(InExperienceSideSheet.Hooks.useSideSheetFocusNavScrollViewAnimation)
+
+local Constants = require(InExperienceSideSheet.Common.Constants)
 
 local GetIntegrationsStore = require(InExperienceSideSheet.Stores.GetIntegrationsStore)
 local GetSideSheetConfigStore = require(InExperienceSideSheet.Stores.GetSideSheetConfigStore)
@@ -46,7 +50,9 @@ local GetSwitchServerStore = SwitchServer.GetSwitchServerStore
 
 local wrapWithProviders = require(InExperienceSideSheet.Utils.wrapWithProviders)
 local closePeoplePageOpenedWithSideSheet = require(InExperienceSideSheet.Utils.closePeoplePageOpenedWithSideSheet)
+local registerInGameMenuPeoplePageActions = require(InExperienceSideSheet.Utils.registerInGameMenuPeoplePageActions)
 local getDidSideSheetOpenWithPeoplePage = require(InExperienceSideSheet.Utils.getDidSideSheetOpenWithPeoplePage)
+local getHasRoomForPeoplePage = require(InExperienceSideSheet.Utils.getHasRoomForPeoplePage)
 local getIsPeoplePageOpen = require(InExperienceSideSheet.Utils.getIsPeoplePageOpen)
 local getSideSheetVisibility = require(InExperienceSideSheet.Utils.getSideSheetVisibility)
 local AppCommonLib = require(parent.AppCommonLib)
@@ -55,9 +61,11 @@ local toggleSideSheet = require(InExperienceSideSheet.Utils.toggleSideSheet)
 
 local Flags = require(InExperienceSideSheet.Flags)
 local SharedFlags = require(parent.SharedFlags)
+local FFlagKeepSideSheetOpenBesideMenu = Flags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagMountUnmountSideSheet = Flags.FFlagMountUnmountSideSheet
 local FFlagSideSheetOpenPeoplePage = Flags.FFlagSideSheetOpenPeoplePage
 local FFlagSideSheetOpenPeoplePageRestoreChat = Flags.FFlagSideSheetOpenPeoplePageRestoreChat
+local FFlagSideSheetFullWidthScrollView = Flags.FFlagSideSheetFullWidthScrollView
 local FFlagSideSheetUnifiedMenuOrder = SharedFlags.FFlagSideSheetUnifiedMenuOrder
 local FFlagEnableSideSheetWidgets = SharedFlags.FFlagEnableSideSheetWidgets
 local FFlagSideSheetFocusNav = SharedFlags.FFlagSideSheetFocusNav
@@ -109,6 +117,14 @@ local function getDeviceSafePadding(p)
 	return Display.GetDisplayStore(p).getDeviceSafePadding(p)
 end
 
+local function getIsMenuShownBesideSideSheet(p)
+	return GetSideSheetConfigStore(false).getIsMenuShownBesideSideSheet(p)
+end
+
+local function getIsWindowShownBesideSideSheet(p): boolean
+	return GetSideSheetConfigStore(false).getWindowShownBesideSideSheet(p) ~= nil
+end
+
 local function getAboveFoldIntegrations(p)
 	return GetIntegrationsStore(p).getAboveFoldIntegrations(p)
 end
@@ -138,21 +154,19 @@ local sideSheet = nil
 local function SideSheetContent(p)
 	local menuWidth = useScaledValue(320)
 	local styleSheet = useStyleSheet()
-	local backgroundStyle = useBackgroundStyle()
-	local v4 = SignalsReact.useSignalState(getDeviceSafePadding)
-	local v5 = not FFlagMountUnmountSideSheet or useDrawerShouldMount()
-	local v6
+	local v4
 
-	if FFlagSideSheetOpenPeoplePage then
-		v6 = SignalsReact.useSignalState(getSideSheetVisibility)
-	else
-		v6 = false
+	if FFlagSideSheetFullWidthScrollView then
+		v4 = useTokens()
 	end
 
+	local backgroundStyle = useBackgroundStyle()
+	local v5 = SignalsReact.useSignalState(getDeviceSafePadding)
+	local v6 = not FFlagMountUnmountSideSheet or useDrawerShouldMount()
 	local v7
 
-	if FFlagSideSheetOpenPeoplePage then
-		v7 = SignalsReact.useSignalState(getIsPeoplePageOpen)
+	if FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu then
+		v7 = SignalsReact.useSignalState(getSideSheetVisibility)
 	else
 		v7 = false
 	end
@@ -160,34 +174,75 @@ local function SideSheetContent(p)
 	local v8
 
 	if FFlagSideSheetOpenPeoplePage then
-		v8 = SignalsReact.useSignalState(getDidSideSheetOpenWithPeoplePage)
+		v8 = SignalsReact.useSignalState(getIsPeoplePageOpen)
 	else
 		v8 = false
 	end
 
-	local allowRightFocusEscape = v8 and v6 and v7
-	local v9 = SignalsReact.useSignalState(getScrollableContentTopWidgetIntegrations)
-	local v10 = v and #v9 > 0
+	local v9
+
+	if FFlagSideSheetOpenPeoplePage then
+		v9 = SignalsReact.useSignalState(getDidSideSheetOpenWithPeoplePage)
+	else
+		v9 = false
+	end
+
+	local v10 = v9 and v7 and v8
+	local v11
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		v11 = SignalsReact.useSignalState(getHasRoomForPeoplePage)
+	else
+		v11 = false
+	end
+
+	local v12
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		v12 = SignalsReact.useSignalState(getIsMenuShownBesideSideSheet)
+	else
+		v12 = false
+	end
+
+	local v13
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		v13 = SignalsReact.useSignalState(getIsWindowShownBesideSideSheet)
+	else
+		v13 = false
+	end
+
+	local allowRightFocusEscape
+
+	if FFlagKeepSideSheetOpenBesideMenu then
+		allowRightFocusEscape = v10 or v7 and (v12 or v13)
+		v10 = allowRightFocusEscape or v7 and v11
+	else
+		allowRightFocusEscape = v10
+	end
+
+	local v14 = SignalsReact.useSignalState(getScrollableContentTopWidgetIntegrations)
+	local v15 = v and #v14 > 0
 
 	local onDrawerClosedAnalytics = React.useCallback(function(p2)
 		SidesheetAnalytics.logSidesheetClosed(p2.source)
 	end, {})
 
 	local ref = nil
-	local v11 = nil
-	local v12 = nil
+	local v16 = nil
+	local v17 = nil
 	local firstIntegrationToFocusCallback
 
 	if FFlagSideSheetFocusNav then
 		ref = React.useRef(nil)
-		v11 = useFocusGuiObject()
-		v12 = useLastInputMode()
+		v16 = useFocusGuiObject()
+		v17 = useLastInputMode()
 		firstIntegrationToFocusCallback = React.useCallback(function(p2)
-			if v12 == "Focus" and ref and ref.current == false then
+			if v17 == "Focus" and ref and ref.current == false then
 				ref.current = true
-				v11(p2)
+				v16(p2)
 			end
-		end, { v11, v12 })
+		end, { v16, v17 })
 	end
 
 	local ref2 = React.useRef(false)
@@ -216,7 +271,7 @@ local function SideSheetContent(p)
 	end
 
 	local ref6 = React.useRef(false)
-	local v13 = usePreferredInput()
+	local v18 = usePreferredInput()
 
 	local ref7 = React.useRef(false)
 
@@ -311,13 +366,13 @@ local function SideSheetContent(p)
 		end
 	end
 
-	local v14
+	local v19
 
 	if FFlagSideSheetOpenPeoplePageRestoreChat then
-		v14 = p.ChatSelector
+		v19 = p.ChatSelector
 	end
 
-	useEffect(fn, { v14 })
+	useEffect(fn, { v19 })
 
 	React.useEffect(function()
 		local effect = Signals.createEffect(function(p2)
@@ -333,7 +388,7 @@ local function SideSheetContent(p)
 				end
 			end
 
-			if v13 == Responsive.Input.Pointer then
+			if v18 == Responsive.Input.Pointer then
 				if sideSheetVisibility and not ref6.current then
 					MouseIconOverrideService.push("InExperienceSideSheet", Enum.OverrideMouseIconBehavior.ForceShow)
 					ref6.current = true
@@ -380,7 +435,7 @@ local function SideSheetContent(p)
 				visibilityStateChangedConnection:disconnect()
 			end
 		end
-	end, { p.ChatSelector, v13 })
+	end, { p.ChatSelector, v18 })
 
 	if FFlagSideSheetFocusNav then
 		React.useEffect(function()
@@ -401,7 +456,11 @@ local function SideSheetContent(p)
 			end, false, Enum.KeyCode.ButtonR2)
 
 			ContextActionService:BindCoreAction("SideSheetCloseAction", function(_, p2, _)
-				if FFlagSideSheetOpenPeoplePage and p2 ~= Enum.UserInputState.Begin or not getSideSheetVisibility() then
+				if
+					(FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu)
+					and p2 ~= Enum.UserInputState.Begin
+					or not getSideSheetVisibility()
+				then
 					return Enum.ContextActionResult.Pass
 				end
 
@@ -423,25 +482,62 @@ local function SideSheetContent(p)
 		scrollingFrameRef = useSideSheetFocusNavScrollViewAnimation()
 	end
 
-	local left = v4.left
+	local leftOffset
 
-	if FFlagSideSheetOpenPeoplePage then
+	if FFlagKeepSideSheetOpenBesideMenu then
+		leftOffset = math.max(0, v5.left - Constants.MenuScreenMargin)
+	else
+		leftOffset = v5.left
+	end
+
+	local top = v5.top
+	local bottom = v5.bottom
+
+	if FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu then
 		React.useEffect(function()
 			GetSideSheetConfigStore(false).setSideSheetDrawerWidth(menuWidth)
 		end, { menuWidth })
+	end
 
+	if FFlagSideSheetOpenPeoplePage then
 		React.useEffect(function()
-			if v6 then
+			if v7 then
 				return function()
 					closePeoplePageOpenedWithSideSheet()
 				end
 			end
 
 			return nil
-		end, { v6 })
+		end, { v7 })
 	end
 
-	if not v5 then
+	if FFlagKeepSideSheetOpenBesideMenu then
+		React.useEffect(function()
+			local publishClaimedWindowArea = require(InExperienceSideSheet.Utils.publishClaimedWindowArea)
+			return publishClaimedWindowArea()
+		end, {})
+
+		React.useEffect(function()
+			if v7 then
+				return function()
+					registerInGameMenuPeoplePageActions.closeMenuShownBesideSideSheet()
+					registerInGameMenuPeoplePageActions.closeWindowShownBesideSideSheet()
+				end
+			end
+
+			return nil
+		end, { v7 })
+
+		React.useEffect(function()
+			if v7 and v13 and not v11 then
+				GetSideSheetConfigStore(false).setWindowShownBesideSideSheet(nil)
+				toggleSideSheet(false)
+				SidesheetAnalytics.logSidesheetClosed(AnalyticsConstants.Source.NoRoom)
+			end
+		end, { v11, v7, v13 })
+	end
+
+	if not v6 then
 		return nil
 	end
 
@@ -454,9 +550,18 @@ local function SideSheetContent(p)
 	end
 
 	local fFlagSideSheetUnifiedMenuOrder = FFlagSideSheetUnifiedMenuOrder
+	local padding
+
+	if FFlagSideSheetFullWidthScrollView then
+		padding = React.createElement("UIPadding", {
+			PaddingLeft = UDim.new(0, v4.Padding.XLarge),
+			PaddingRight = UDim.new(0, v4.Padding.XLarge)
+		})
+	end
+
 	local headerDivider
 
-	if not v10 then
+	if not v15 then
 		headerDivider = React.createElement(View, {
 			tag = "size-full-0 auto-y",
 			LayoutOrder = v3.HeaderDivider
@@ -469,7 +574,7 @@ local function SideSheetContent(p)
 
 	if v then
 		local createElement = React.createElement
-		local v15 = {
+		local v20 = {
 			integrationsGetter = getScrollableContentTopWidgetIntegrations,
 			layoutOrder = v3.TopWidgets,
 			placement = Chrome.Enums.SideSheetPlacement.ScrollableContentTop,
@@ -477,16 +582,16 @@ local function SideSheetContent(p)
 		}
 		local firstIntegrationToFocusCallback2
 
-		if FFlagSideSheetFocusNav and v10 then
+		if FFlagSideSheetFocusNav and v15 then
 			firstIntegrationToFocusCallback2 = firstIntegrationToFocusCallback
 		end
 
-		v15.firstIntegrationToFocusCallback = firstIntegrationToFocusCallback2
-		topWidgets = createElement(SideSheetWidgetList, v15)
+		v20.firstIntegrationToFocusCallback = firstIntegrationToFocusCallback2
+		topWidgets = createElement(SideSheetWidgetList, v20)
 	end
 
 	local createElement = React.createElement
-	local v15 = {
+	local v20 = {
 		layoutOrder = v3.PrimaryList,
 		integrationsGetter = getAboveFoldIntegrations,
 		firstIntegrationToFocusCallback = 0,
@@ -494,18 +599,19 @@ local function SideSheetContent(p)
 	}
 	local firstIntegrationToFocusCallback2
 
-	if FFlagSideSheetFocusNav and not (v10 or fFlagSideSheetUnifiedMenuOrder) then
+	if FFlagSideSheetFocusNav and not (v15 or fFlagSideSheetUnifiedMenuOrder) then
 		firstIntegrationToFocusCallback2 = firstIntegrationToFocusCallback
 	end
 
-	v15.firstIntegrationToFocusCallback = firstIntegrationToFocusCallback2
+	v20.firstIntegrationToFocusCallback = firstIntegrationToFocusCallback2
 
-	v15.allowRightFocusEscape = allowRightFocusEscape
+	v20.allowRightFocusEscape = allowRightFocusEscape
 	local children = {
+		Padding = padding,
 		HeaderRow = headerRow,
 		HeaderDivider = headerDivider,
 		TopWidgets = topWidgets,
-		AboveFoldList = createElement(VerticalList, v15),
+		AboveFoldList = createElement(VerticalList, v20),
 		FoldDivider = 0,
 		BelowFoldList = 0,
 		BottomWidgets = 0
@@ -523,21 +629,21 @@ local function SideSheetContent(p)
 	children.FoldDivider = foldDivider
 
 	local createElement2 = React.createElement
-	local v16 = {
+	local v21 = {
 		layoutOrder = v3.SecondaryList,
 		integrationsGetter = getBelowFoldIntegrations,
 		firstIntegrationToFocusCallback = 0,
 		allowRightFocusEscape = 0
 	}
 
-	if not fFlagSideSheetUnifiedMenuOrder or not FFlagSideSheetFocusNav or v10 then
+	if not fFlagSideSheetUnifiedMenuOrder or not FFlagSideSheetFocusNav or v15 then
 		firstIntegrationToFocusCallback = nil
 	end
 
-	v16.firstIntegrationToFocusCallback = firstIntegrationToFocusCallback
+	v21.firstIntegrationToFocusCallback = firstIntegrationToFocusCallback
 
-	v16.allowRightFocusEscape = allowRightFocusEscape
-	children.BelowFoldList = createElement2(VerticalList, v16)
+	v21.allowRightFocusEscape = allowRightFocusEscape
+	children.BelowFoldList = createElement2(VerticalList, v21)
 	local bottomWidgets
 
 	if v then
@@ -553,8 +659,11 @@ local function SideSheetContent(p)
 	local createElement3 = React.createElement
 
 	local createElement4 = React.createElement
-	local v17 = {
-		tag = "fill size-full-0 padding-x-xlarge",
+	local v22 = {
+		tag = {
+			["fill size-full-0"] = true,
+			["padding-x-xlarge"] = not FFlagSideSheetFullWidthScrollView
+		},
 		scroll = {
 			ScrollingDirection = Enum.ScrollingDirection.Y,
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -573,25 +682,25 @@ local function SideSheetContent(p)
 		scrollingFrameRef = nil
 	end
 
-	v17.scrollingFrameRef = scrollingFrameRef
-	local v18 = createElement3(View, { tag = "col size-full" }, {
-		ScrollableContent = createElement4(ScrollView, v17, children),
+	v22.scrollingFrameRef = scrollingFrameRef
+	local v23 = createElement3(View, { tag = "col size-full" }, {
+		ScrollableContent = createElement4(ScrollView, v22, children),
 		Footer = React.createElement(Footer, { layoutOrder = 2 })
 	})
 
 	if FFlagEnableWhatsNew then
-		v18 = React.createElement(whatsNewAnchor, { anchorId = "sideSheet", tag = "size-full" }, {
-			SideSheetPanel = v18
+		v23 = React.createElement(whatsNewAnchor, { anchorId = "sideSheet", tag = "size-full" }, {
+			SideSheetPanel = v23
 		})
 	end
 
 	local createElement5 = React.createElement
-	local v19 = {
-		displayOrder = 12,
+	local v24 = {
+		displayOrder = Constants.SideSheetDisplayOrder,
 		menuWidth = menuWidth,
-		leftOffset = left,
-		topOffset = v4.top,
-		bottomOffset = v4.bottom,
+		leftOffset = leftOffset,
+		topOffset = top,
+		bottomOffset = bottom,
 		backgroundStyle = backgroundStyle,
 		onDrawerClosedAnalytics = onDrawerClosedAnalytics,
 		allowOutsideInteraction = 0,
@@ -599,29 +708,31 @@ local function SideSheetContent(p)
 	}
 	local allowOutsideInteraction
 
-	if FFlagSideSheetOpenPeoplePage then
-		allowOutsideInteraction = allowRightFocusEscape
+	if FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu then
+		allowOutsideInteraction = v10
 	end
 
-	v19.allowOutsideInteraction = allowOutsideInteraction
-	v19.scrimIsModal = not FFlagSideSheetOpenPeoplePage or not allowRightFocusEscape
-	local v20 = {
+	v24.allowOutsideInteraction = allowOutsideInteraction
+
+	v24.scrimIsModal = not (FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu) or not v10
+
+	local v25 = {
 		nil,
 		FoundationStyleLink = React.createElement("StyleLink", { StyleSheet = styleSheet })
 	}
 
 	if FFlagSideSheetFocusNav then
-		v18 = React.createElement(FocusRoot, {
+		v23 = React.createElement(FocusRoot, {
 			surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.PopUp,
 			isIsolated = true,
 			frameProps = allowRightFocusEscape and {
 				SelectionBehaviorRight = Enum.SelectionBehavior.Escape
 			} or nil
-		}, { Content = v18 })
+		}, { Content = v23 })
 	end
 
-	v20[1] = v18
-	return createElement5(DrawerContainer, v19, v20)
+	v25[1] = v23
+	return createElement5(DrawerContainer, v24, v25)
 end
 
 function SideSheet.createSideSheet(p, p2, p3)

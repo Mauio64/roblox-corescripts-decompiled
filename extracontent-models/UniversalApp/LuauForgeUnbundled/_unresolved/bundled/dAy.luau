@@ -1,3 +1,3 @@
-return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("RequestAllFriends", function()
-	return {}
+return require("@luauforge/bundled/dAv").makeActionCreator("AppendSearchInGames", function(p2, p3)
+	return { searchUuid = p2, searchInGames = p3 }
 end)

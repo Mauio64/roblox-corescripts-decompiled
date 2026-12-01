@@ -11,7 +11,7 @@ local view = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/
 local Responsive = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/Responsive")
 local useBreakpointXOrLarger = Responsive.useBreakpointXOrLarger
 
-function LUAUFORGE_MODULE_GLOBALS_bNC_GridTileSponsoredFooter(props)
+function LUAUFORGE_MODULE_GLOBALS_bVa_GridTileSponsoredFooter(props)
 	local v5 = useLocalization({
 		sponsoredText = "Feature.GamePage.Label.Sponsored",
 		adText = "Feature.GamePage.Label.Ad"
@@ -80,4 +80,4 @@ function LUAUFORGE_MODULE_GLOBALS_bNC_GridTileSponsoredFooter(props)
 	return element
 end
 
-return LUAUFORGE_MODULE_GLOBALS_bNC_GridTileSponsoredFooter
+return LUAUFORGE_MODULE_GLOBALS_bVa_GridTileSponsoredFooter

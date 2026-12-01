@@ -7,9 +7,11 @@ local SignalsReact = require(parent.SignalsReact)
 local FFlagBuildExperienceModelPicker = require(BuildExperience.Flags.FFlagBuildExperienceModelPicker)
 
 local FFlagBuildExperienceGateSendDuringResponse = require(BuildExperience.Flags.FFlagBuildExperienceGateSendDuringResponse)
+local FFlagBuildExperienceFTUXChipSendGuidance = require(BuildExperience.Flags.FFlagBuildExperienceFTUXChipSendGuidance)
 local StopAssistantResponseDialog = require(script.Parent.StopAssistantResponseDialog)
 
 local IconButton = Foundation.IconButton
+local View = Foundation.View
 
 local ButtonVariant = Foundation.Enums.ButtonVariant
 local IconName = Foundation.Enums.IconName
@@ -55,7 +57,7 @@ local function ChatActionsRow(props)
 	local v5 = props.isAssistantResponding ~= true or props.canSendWhileResponding == true
 
 	local v6 = not v4
-		and (FFlagBuildExperienceGateSendDuringResponse and not v5 or v2 and props.hasAttachments ~= true and true or props.isSendDisabled == true)
+		and (FFlagBuildExperienceGateSendDuringResponse and not v5 or (v2 and props.hasAttachments ~= true or props.isSendDisabled == true) and true or FFlagBuildExperienceFTUXChipSendGuidance and props.isFtuxSendGated == true)
 
 	local state, setState = React.useState(false)
 	local onCancel = React.useCallback(function()
@@ -96,6 +98,8 @@ local function ChatActionsRow(props)
 
 	if v4 then
 		variant = ButtonVariant.Standard
+	elseif FFlagBuildExperienceFTUXChipSendGuidance and props.isFtuxSendGated == true then
+		variant = ButtonVariant.Standard
 	elseif v2 and props.hasAttachments ~= true then
 		variant = ButtonVariant.Standard
 	else
@@ -113,7 +117,16 @@ local function ChatActionsRow(props)
 		end
 	end
 
-	local element = createElement(IconButton, v7)
+	local v8 = createElement(IconButton, v7)
+
+	if FFlagBuildExperienceFTUXChipSendGuidance and props.isFtuxSendGated == true and not v4 then
+		v8 = React.createElement(View, {
+			onActivated = props.onSend,
+			selection = { Selectable = true },
+			tag = "auto-xy radius-circle",
+			testId = "ChatActionsRow.FtuxSend"
+		}, { Button = v8 })
+	end
 
 	local createElement2 = React.createElement
 	local fragment = React.Fragment
@@ -126,7 +139,7 @@ local function ChatActionsRow(props)
 		})
 	end
 
-	return createElement2(fragment, nil, { Action = element, StopDialog = stopDialog })
+	return createElement2(fragment, nil, { Action = v8, StopDialog = stopDialog })
 end
 
 return ChatActionsRow

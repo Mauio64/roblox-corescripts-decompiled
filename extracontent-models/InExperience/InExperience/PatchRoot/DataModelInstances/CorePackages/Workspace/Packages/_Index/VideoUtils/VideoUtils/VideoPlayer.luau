@@ -35,13 +35,11 @@ local FFlagLuaAppMediaGalleryGamepadSupport = SharedFlags6.FFlagLuaAppMediaGalle
 local SharedFlags7 = require(parent.SharedFlags)
 local FFlagLuaAppEnableNxMRoduxApportioning = SharedFlags7.FFlagLuaAppEnableNxMRoduxApportioning
 local SharedFlags8 = require(parent.SharedFlags)
-local FFlagLuaAppSduiVideoThumbnail = SharedFlags8.FFlagLuaAppSduiVideoThumbnail
+local FFlagLuaAppHomeMomentVideoFallback = SharedFlags8.FFlagLuaAppHomeMomentVideoFallback
 local SharedFlags9 = require(parent.SharedFlags)
-local FFlagLuaAppHomeMomentVideoFallback = SharedFlags9.FFlagLuaAppHomeMomentVideoFallback
+local FFlagLuaAppVideoLoadFailureFallback = SharedFlags9.FFlagLuaAppVideoLoadFailureFallback
 local SharedFlags10 = require(parent.SharedFlags)
-local FFlagLuaAppVideoLoadFailureFallback = SharedFlags10.FFlagLuaAppVideoLoadFailureFallback
-local SharedFlags11 = require(parent.SharedFlags)
-local FFlagLuaAppVideoPlayerTrimAndMusic = SharedFlags11.FFlagLuaAppVideoPlayerTrimAndMusic
+local FFlagLuaAppVideoPlayerTrimAndMusic = SharedFlags10.FFlagLuaAppVideoPlayerTrimAndMusic
 
 local v = game:DefineFastInt("VideoPlayerPlaybackEndThresholdInMs", 100) / 1000
 
@@ -580,14 +578,7 @@ local function VideoPlayer(props)
 
 	v11.edits = edits
 	v11.thumbnail = props.thumbnail
-	local thumbnailComponentOverride
-
-	if FFlagLuaAppSduiVideoThumbnail then
-		thumbnailComponentOverride = props.thumbnailComponentOverride
-	end
-
-	v11.thumbnailComponentOverride = thumbnailComponentOverride
-
+	v11.thumbnailComponentOverride = props.thumbnailComponentOverride
 	v11.shouldStartPlayback = props.shouldStartPlayback and (not FFlagLuaAppVideoPlayerTrimAndMusic or v3)
 
 	v11.muted = state2

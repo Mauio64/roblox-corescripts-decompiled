@@ -14,6 +14,7 @@ local FFlagHomepagePromptsHalloween2026Theme = require(ServerTriggeredModals.Fla
 local FFlagAppThemeHalloween2026 = require(parent.SharedFlags.FFlagAppThemeHalloween2026)
 local FFlagAppThemeHalloween2026ForAll = require(parent.SharedFlags.FFlagAppThemeHalloween2026ForAll)
 
+local FFlagUIScaleDiscoveryEducation = SharedFlags.FFlagUIScaleDiscoveryEducation
 local Promise = require(parent.Promise)
 local NotificationsUpsell = require(parent.NotificationsUpsell)
 local React = require(parent.React)
@@ -52,6 +53,23 @@ local function readStoredNumber(p: string)
 	return false, -1
 end
 
+local function getUIScaleSavedHundredths()
+	local AppCommonLib = require(parent.AppCommonLib)
+
+	if not (AppCommonLib.isTenFootInterface() and SharedFlags.FFlagUnifyConsoleSettingsPage and SharedFlags.FFlagUIScaleEngineOptions) then
+		return nil
+	end
+
+	local Responsive = require(parent.Responsive)
+	local v2 = Responsive.UIScaleOptions.get(game:GetService("GuiService"))
+
+	if v2 == nil then
+		return nil
+	end
+
+	return (tostring(v2.savedHundredths))
+end
+
 local function getExistingHomepageClientAttributes()
 	local existingHomepageClientAttributes = {}
 
@@ -69,6 +87,14 @@ local function getExistingHomepageClientAttributes()
 		and not getAppFeaturePolicies().getDisableBlackbirdEntrypoints()
 	then
 		existingHomepageClientAttributes.isPlusUpsellSheetPromptSupported = "true"
+	end
+
+	if FFlagUIScaleDiscoveryEducation then
+		local uiScaleSavedHundredths = getUIScaleSavedHundredths()
+
+		if uiScaleSavedHundredths ~= nil then
+			existingHomepageClientAttributes.uiScaleSavedHundredths = uiScaleSavedHundredths
+		end
 	end
 
 	local success, item = pcall(AppStorageService.GetItem, AppStorageService, "KidsAccountHasResetToDefaultTheme")

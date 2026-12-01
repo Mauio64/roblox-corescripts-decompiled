@@ -19,7 +19,7 @@ local function AgentRollbackSnackbar(p2)
 		return nil
 	end
 
-	return ReactRoblox.createPortal(React.createElement(Foundation.Snackbar, {
+	return ReactRoblox.createPortal(React.createElement(Foundation.Snackbar_DEPRECATED, {
 		AnchorPoint = Vector2.new(0.5, 1),
 		onClose = p2.onClose,
 		Position = UDim2.new(0.5, 0, 1, -v6.Padding.XLarge),

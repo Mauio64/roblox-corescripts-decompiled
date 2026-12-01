@@ -59,18 +59,16 @@ end
 
 return function(instance)
 	local signal, v5 = Signals.createSignal({})
-	local signal2, v6 = Signals.createSignal(0)
-	local count = 0
-	local signal3, v7 = Signals.createSignal(0)
+	local signal2, v6 = Signals.createSignal(true)
 	local computed = Signals.createComputed(function(p2)
 		return signal(p2)[1]
 	end)
 
 	local computed2 = Signals.createComputed(function(p2)
-		local v8 = computed(p2)
+		local v7 = computed(p2)
 
-		if v8 then
-			return v8.callId
+		if v7 then
+			return v7.callId
 		end
 
 		return nil
@@ -80,62 +78,54 @@ return function(instance)
 		return computed(p2) ~= nil
 	end)
 
-	local computed4 = Signals.createComputed(function(p2)
-		return { hasCall = computed3(p2), session = signal2(p2) }
-	end)
-
-	local v8 = {}
-	local count2 = 0
-	local count3 = 0
-	local v9 = false
+	local v7 = {}
+	local count = 0
+	local v8 = false
 
 	local function publish()
-		local clone = table.clone(v8)
+		local clone = table.clone(v7)
 		table.sort(clone, function(a, b): boolean
 			return a.arrivalOrder < b.arrivalOrder
 		end)
 
-		local v10 = {}
+		local v9 = {}
 
-		for k, v11 in clone do
-			table.insert(v10, readCall(v11.instance))
+		for k, v10 in clone do
+			table.insert(v9, readCall(v10.instance))
 		end
 
-		local v11 = #v10 > 0
-		local v12 = v9 and not v11
-		v9 = v11
+		local v10 = #v9 > 0
+		local v11 = v8 and not v10
+		v8 = v10
+		v5(v9)
 
-		v5(v10)
-
-		if v12 then
-			count3 += 1
-			v6(count3)
+		if v11 then
+			v6(true)
 		end
 
-		local v13 = v10[1]
+		local v12 = v9[1]
 		Logger:debug(
-			"{} - published: hasCall={}, session={}, callId={}, phase={}, endReason={}, participants={}",
+			"{} - published: hasCall={}, callId={}, phase={}, endReason={}, participants={}",
 			"createFriendsCallingStore",
-			tostring(v11),
-			count3,
-			v13 and v13.callId or "",
-			not v13 and "" or v13.phase.Name,
-			not v13 and "" or v13.endReason.Name,
-			v13 and #v13.participants or 0
+			tostring(v10),
+			v12 and v12.callId or "",
+			not v12 and "" or v12.phase.Name,
+			not v12 and "" or v12.endReason.Name,
+			v12 and #v12.participants or 0
 		)
 	end
 
 	local function unobserveCall(child)
-		for k, v10 in v8 do
-			if v10.instance == child then
+		for k, v9 in v7 do
+			if v9.instance == child then
 				Logger:debug(
 					"{} - unobserveCall: callId={}, phase={}",
 					"createFriendsCallingStore",
 					child.CallId or "",
 					child.Phase.Name
 				)
-				disconnectObservedCall(v10)
-				table.remove(v8, k)
+				disconnectObservedCall(v9)
+				table.remove(v7, k)
 				publish()
 				break
 			end
@@ -143,8 +133,8 @@ return function(instance)
 	end
 
 	local function observeCall(child)
-		for k, v10 in v8 do
-			if v10.instance == child then
+		for k, v9 in v7 do
+			if v9.instance == child then
 				return
 			end
 		end
@@ -155,22 +145,22 @@ return function(instance)
 			child.CallId or "",
 			child.Phase.Name
 		)
-		count2 += 1
-		local v10 = {
+		count += 1
+		local v9 = {
 			instance = child,
-			arrivalOrder = count2,
+			arrivalOrder = count,
 			connections = {},
 			participantConnections = {}
 		}
 
-		table.insert(v8, v10)
+		table.insert(v7, v9)
 
 		local function observeParticipant(instance2)
 			if
 				instance2.ClassName == "FriendsCallingParticipant"
-				and not v10.participantConnections[instance2]
+				and not v9.participantConnections[instance2]
 			then
-				v10.participantConnections[instance2] = instance2.Changed:Connect(function(p2)
+				v9.participantConnections[instance2] = instance2.Changed:Connect(function(p2)
 					Logger:debug(
 						"{} - child.Changed: property {}, userId={}, callId={}",
 						"createFriendsCallingStore",
@@ -185,15 +175,15 @@ return function(instance)
 		end
 
 		local function unobserveParticipant(p2)
-			local participantConnection = v10.participantConnections[p2]
+			local participantConnection = v9.participantConnections[p2]
 
 			if participantConnection then
 				participantConnection:Disconnect()
-				v10.participantConnections[p2] = nil
+				v9.participantConnections[p2] = nil
 			end
 		end
 
-		table.insert(v10.connections, child.Changed:Connect(function(p2)
+		table.insert(v9.connections, child.Changed:Connect(function(p2)
 			Logger:debug(
 				"{} - call.Changed: property {}, callId={}, phase={}",
 				"createFriendsCallingStore",
@@ -205,7 +195,7 @@ return function(instance)
 			publish()
 		end))
 
-		table.insert(v10.connections, child.ChildAdded:Connect(function(child2)
+		table.insert(v9.connections, child.ChildAdded:Connect(function(child2)
 			if child2.ClassName == "FriendsCallingParticipant" then
 				Logger:debug(
 					"{} - call.ChildAdded: userId={}, callId={}",
@@ -217,9 +207,9 @@ return function(instance)
 
 			if
 				child2.ClassName == "FriendsCallingParticipant"
-				and not v10.participantConnections[child2]
+				and not v9.participantConnections[child2]
 			then
-				v10.participantConnections[child2] = child2.Changed:Connect(function(p2)
+				v9.participantConnections[child2] = child2.Changed:Connect(function(p2)
 					Logger:debug(
 						"{} - child.Changed: property {}, userId={}, callId={}",
 						"createFriendsCallingStore",
@@ -235,7 +225,7 @@ return function(instance)
 			publish()
 		end))
 
-		table.insert(v10.connections, child.ChildRemoved:Connect(function(child2)
+		table.insert(v9.connections, child.ChildRemoved:Connect(function(child2)
 			if child2.ClassName == "FriendsCallingParticipant" then
 				Logger:debug(
 					"{} - call.ChildRemoved: userId={}, callId={}",
@@ -245,22 +235,22 @@ return function(instance)
 				)
 			end
 
-			local participantConnection = v10.participantConnections[child2]
+			local participantConnection = v9.participantConnections[child2]
 
 			if participantConnection then
 				participantConnection:Disconnect()
-				v10.participantConnections[child2] = nil
+				v9.participantConnections[child2] = nil
 			end
 
 			publish()
 		end))
 
 		for i, child2 in child:GetChildren() do
-			if child2.ClassName ~= "FriendsCallingParticipant" or v10.participantConnections[child2] then
+			if child2.ClassName ~= "FriendsCallingParticipant" or v9.participantConnections[child2] then
 				continue
 			end
 
-			v10.participantConnections[child2] = child2.Changed:Connect(function(p2)
+			v9.participantConnections[child2] = child2.Changed:Connect(function(p2)
 				Logger:debug(
 					"{} - child.Changed: property {}, userId={}, callId={}",
 					"createFriendsCallingStore",
@@ -299,40 +289,35 @@ return function(instance)
 		end
 	end
 
-	local function cleanup()
-		Logger:debug("{} - store cleanup", "createFriendsCallingStore")
-		childAddedConnection:Disconnect()
-		childRemovedConnection:Disconnect()
-
-		for k, v10 in v8 do
-			disconnectObservedCall(v10)
-		end
-
-		table.clear(v8)
-		local v10 = v9
-		v9 = false
-		v5({})
-
-		if v10 then
-			count3 += 1
-			v6(count3)
-		end
-	end
-
-	local function expand()
-		count += 1
-		v7(count)
-	end
-
 	return {
 		getCalls = signal,
 		getCall = computed,
 		getCallId = computed2,
 		getHasCall = computed3,
-		getSession = signal2,
-		getWindowView = computed4,
-		getExpandCount = signal3,
-		expand = expand,
-		cleanup = cleanup
+		getIsExpanded = signal2,
+		expand = function()
+			v6(true)
+		end,
+		collapse = function()
+			v6(false)
+		end,
+		cleanup = function()
+			Logger:debug("{} - store cleanup", "createFriendsCallingStore")
+			childAddedConnection:Disconnect()
+			childRemovedConnection:Disconnect()
+
+			for k, v9 in v7 do
+				disconnectObservedCall(v9)
+			end
+
+			table.clear(v7)
+			local v9 = v8
+			v8 = false
+			v5({})
+
+			if v9 then
+				v6(true)
+			end
+		end
 	}
 end

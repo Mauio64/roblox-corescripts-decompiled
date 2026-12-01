@@ -1,34 +1,60 @@
-local CorePackages = game:GetService("CorePackages")
+local module = require("@luauforge/bundled/ioK")
+local module2 = require("@luauforge/bundled/ioL")
+local module3 = require("@luauforge/bundled/ioM")
+local module4 = require("@luauforge/bundled/ioH")
+local linkingProtocol = require("@luauforge/bundled/ioN").LinkingProtocol
+local getAppFeaturePolicies = require("@luauforge/bundled/ioO").getAppFeaturePolicies
 
-local React = require(CorePackages.Packages.React)
+local closeCentralOverlay = module.Thunks.CloseCentralOverlay
+local setCentralOverlay = module.Actions.SetCentralOverlay
+local navigateDown = module2.Thunks.NavigateDown
+local appPage = module3.AppPage
+local centralOverlayType = module3.CentralOverlayType
 
-local module = require("@luauforge/bundled/ioH")
+local fFlagPhoneUpsellLegalLinkPolicy = module4.FFlagPhoneUpsellLegalLinkPolicy
+local fFlagSignalsNavP3Dispatch = module4.FFlagSignalsNavP3Dispatch
 
-local module2 = require("@luauforge/bundled/haM")
-local module3 = require("@luauforge/bundled/ioK")
+local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@luauforge/bundled/ioP").NavigationCommands else nil
 
-local v5 = { "setBodyColors", "setAvatarScales" }
-
-return function(p2)
-	local state, setState = React.useState({})
-	local state2, setState2 = React.useState({})
-
-	React.useEffect(function()
-		local v6, v7, v8 = module(v5)
-		setState(v6)
-		setState2(v7)
-		return function()
-			for k, v9 in v8 do
-				v9()
-			end
+return function(p2, p3)
+	return function(object)
+		function p2.closeUpsell()
+			return object:dispatch(closeCentralOverlay())
 		end
-	end, {})
 
-	return React.createElement(module2.Provider, { value = state2 }, {
-		BodyDataEventsContextProvider = React.createElement(
-			module3.Provider,
-			{ value = state },
-			p2.children
-		)
-	})
+		function p2.showWebpage(p4)
+			if fFlagPhoneUpsellLegalLinkPolicy then
+				local appFeaturePolicies = getAppFeaturePolicies()
+
+				if
+					appFeaturePolicies.shouldUseExternalBrowserForDisclaimerLinks()
+					or not appFeaturePolicies.getWebViewSupport()
+				then
+					linkingProtocol.default:openURL(p4)
+					return
+				end
+			end
+
+			local v5 = {
+				name = appPage.GenericWebPage,
+				detail = p4,
+				extraProps = { title = "", transitionAnimation = "SlideInFromBottom" }
+			}
+
+			if fFlagSignalsNavP3Dispatch then
+				return navigationCommands.down(navigationCommands.fromLegacyPage(v5))
+			end
+
+			return object:dispatch(navigateDown(v5))
+		end
+
+		if p3 then
+			object:dispatch(setCentralOverlay(
+				centralOverlayType.VoicePhoneVerificationUpsellOverlayWrapper,
+				p2
+			))
+		else
+			object:dispatch(setCentralOverlay(centralOverlayType.PhoneVerificationUpsellOverlayWrapper, p2))
+		end
+	end
 end

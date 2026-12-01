@@ -25,6 +25,7 @@ local Constants = InterventionShared.Utils.Constants
 
 local FFlagFriendsChatEnforceInputCharacterLimit = require(FriendsChat.Flags.FFlagFriendsChatEnforceInputCharacterLimit)
 local FFlagFriendsChatMessageComposer = require(FriendsChat.Flags.FFlagFriendsChatMessageComposer)
+local FFlagFriendsChatDictationFadeHold = require(FriendsChat.Flags.FFlagFriendsChatDictationFadeHold)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagAppChatReactiveFeatureRestrictions = SharedFlags.FFlagAppChatReactiveFeatureRestrictions
 local SharedFlags2 = require(parent.SharedFlags)
@@ -52,6 +53,8 @@ local ChatInputBarView = ChatUIPrimitives.ChatInputBarView
 local MessageComposer = require(parent.ChatUIPrimitives.MessageComposer)
 local useChatInputBarSettings = require(parent.ExpChatIntegration.useChatInputBarSettings)
 local useChatInputBarOnFocus = require(parent.ExpChatIntegration.useChatInputBarOnFocus)
+
+local useChatInputBarOnDictationActiveChanged = require(parent.ExpChatIntegration.useChatInputBarOnDictationActiveChanged)
 local useChatWindowSettings = require(parent.ExpChatIntegration.useChatWindowSettings)
 local useInterpolatedClientSettings = require(parent.ExpChatIntegration.useInterpolatedClientSettings)
 
@@ -299,6 +302,12 @@ local function FriendsChatInputBarHost(props)
 	local inputBar
 
 	if FFlagFriendsChatMessageComposer then
+		local onDictationActiveChanged
+
+		if FFlagFriendsChatDictationFadeHold then
+			onDictationActiveChanged = useChatInputBarOnDictationActiveChanged()
+		end
+
 		local v17 = {
 			canLocalUserChat = canLocalUserChat,
 			timeoutOverlay = v16,
@@ -309,7 +318,8 @@ local function FriendsChatInputBarHost(props)
 			maximumCharacterLimit = nil,
 			textBoxRef = nil,
 			navigationTargetRef = nil,
-			transparency = 0
+			transparency = 0,
+			onDictationActiveChanged = 0
 		}
 		local maximumCharacterLimit
 
@@ -321,6 +331,7 @@ local function FriendsChatInputBarHost(props)
 		v17.textBoxRef = ref3
 		v17.navigationTargetRef = ref2
 		v17.transparency = props.transparencyValue
+		v17.onDictationActiveChanged = onDictationActiveChanged
 		local v18 = useFriendsChatComposerViewModel(v17)
 
 		inputBar = React.createElement(MessageComposer, v18)

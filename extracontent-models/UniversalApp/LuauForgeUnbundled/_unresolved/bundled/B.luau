@@ -5,10 +5,10 @@ local Players = game:GetService("Players")
 local Rodux = require(CorePackages.Packages.Rodux)
 
 local logger = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChatNetworking/Loggers").Logger
-local module = require("@luauforge/bundled/vN")
+local module = require("@luauforge/bundled/wk")
 local toString = require("@game/CorePackages/Packages/_Index/tutils/tutils/toString")
 
-local module3 = require("@luauforge/bundled/vP")
+local module3 = require("@luauforge/bundled/wm")
 
 local defineFastFlag = game:DefineFastFlag("LuaAppEnableLumberyakLogBound", false)
 local defineFastInt = game:DefineFastInt("LuaAppLumberyakLogBound", 10000)

@@ -1,3 +1,1 @@
-require("@luauforge/bundled/gMy")
-
-return {}
+return (require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils"))

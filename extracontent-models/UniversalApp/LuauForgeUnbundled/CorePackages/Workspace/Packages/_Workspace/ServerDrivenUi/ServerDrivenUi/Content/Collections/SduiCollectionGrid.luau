@@ -30,6 +30,9 @@ local getSduiComponentWrapper = SduiCoreSystem.getSduiComponentWrapper
 
 local SduiCollectionItem = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/Collections/SduiCollectionItem")
 local SduiCollectionGridRevealRows = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/Collections/SduiCollectionGridRevealRows")
+local getViewportAutoplayAnchorTileTag = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/VideoUtils").getViewportAutoplayAnchorTileTag
+local viewportAutoplayGridCellTag = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/VideoUtils").ViewportAutoplayGridCellTag
+local combineReactTags = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/RoactUtils").combineReactTags
 local useCollectionAnalyticsContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiSharedContent").useCollectionAnalyticsContext
 local createGameDwellObserver = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/DiscoveryAnalytics").Dwell.createGameDwellObserver
 
@@ -38,6 +41,8 @@ local fFlagLuaAppCompositionAlways = require("@game/CorePackages/Workspace/Packa
 local fFlagSduiFixSearchTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiFixSearchTelemetry
 local fFlagSduiPreferredTextSizeLineBudgets = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiPreferredTextSizeLineBudgets
 local fFlagSduiCollectionGridRevealRows = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiCollectionGridRevealRows
+local fFlagLuaAppSduiSearchResultsVideoPreview = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiSearchResultsVideoPreview
+local fFlagLuaAppSduiFullBleedHero = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiFullBleedHero
 local fFlagLuaAppSduiGameDwell = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiGameDwell
 
 local function cellSizeFromSpan(p2, p3, p4)
@@ -278,140 +283,210 @@ local function SduiCollectionGrid(props)
 		v21 = nil
 	end
 
+	local useCallback = React.useCallback
 	local function fn(p2)
-		return p2 * props.itemHeightFromWidth.Scale + props.itemHeightFromWidth.Offset * scale + (v21 or 0)
+		local v22 = p2 * props.itemHeightFromWidth.Scale + props.itemHeightFromWidth.Offset * scale + (v21 or 0)
+
+		if fFlagLuaAppSduiFullBleedHero and props.maxItemHeight then
+			return (math.min(v22, props.maxItemHeight * scale))
+		end
+
+		return v22
 	end
 
-	local v24 = React.useCallback(fn, {
-		props.itemHeightFromWidth,
-		scale,
-		if fFlagSduiPreferredTextSizeLineBudgets then v21 else nil
-	})
+	local itemHeightFromWidth = props.itemHeightFromWidth
+	local v23 = if fFlagSduiPreferredTextSizeLineBudgets then v21 else nil
+	local v24 = if fFlagLuaAppSduiFullBleedHero then props.maxItemHeight else nil
+	local v25 = useCallback(fn, { itemHeightFromWidth, scale, v23, v24 })
 
-	local v25 = React.useCallback(function(props2, p2, p3, p4)
+	local useCallback2 = React.useCallback
+	local function fn2(props2, p2, p3, p4)
+		local v26
+
+		if fFlagLuaAppSduiSearchResultsVideoPreview and sduiContext.videoPlaybackContext then
+			v26 = getViewportAutoplayAnchorTileTag(p2)
+		end
+
 		if props2 and props2.isBlank then
-			return React.createElement("Frame", {
-				BackgroundTransparency = 1,
-				LayoutOrder = p2
-			}), "blank"
-		end
+			local createElement = React.createElement
 
-		if not props2 then
-			sduiContext.dependencies.logger.reportError(
-				sduiErrors.SduiErrorType.NilItem,
-				{
-					componentType = "CollectionGrid",
-					name = impressionsTag,
-					message = `Nil item in SduiCollectionGrid.renderItem at index {p2}`
-				},
-				sduiContext.appPage
+			local tag = React.Tag
+
+			if not fFlagLuaAppSduiSearchResultsVideoPreview then
+				v26 = nil
+			end
+
+			return
+				createElement("Frame", {
+					BackgroundTransparency = 1,
+					LayoutOrder = p2,
+					[tag] = v26
+				}),
+				"blank"
+		else
+			if not props2 then
+				sduiContext.dependencies.logger.reportError(
+					sduiErrors.SduiErrorType.NilItem,
+					{
+						componentType = "CollectionGrid",
+						name = impressionsTag,
+						message = `Nil item in SduiCollectionGrid.renderItem at index {p2}`
+					},
+					sduiContext.appPage
+				)
+				return React.createElement(React.Fragment), "nil"
+			end
+
+			local v27 = findAnalyticsField("componentType", props2.analyticsData or v5)
+				or sduiBuilder.getComponentType(props2, sduiContext)
+
+			if not v27 then
+				sduiContext.dependencies.logger.reportError(
+					sduiErrors.SduiErrorType.NilComponentType,
+					{
+						componentType = "CollectionGrid",
+						name = impressionsTag,
+						message = `Nil componentType in CollectionGrid.renderItem at index {p2}`
+					},
+					sduiContext.appPage
+				)
+				return React.createElement(React.Fragment), "nil"
+			end
+
+			local v28 = {
+				itemPosition = p2,
+				itemComponentType = v27,
+				componentType = v27,
+				topicContentsIndex = props2.realIndex,
+				topicDataPosition = 0
+			}
+			local v29 = if fFlagSduiFixSearchTelemetry then props2.realIndex else nil
+			v28.topicDataPosition = v29
+
+			local current = ref2.current
+			local buildAndValidateItemAnalyticsData = sduiCollectionAnalyticsBuilder.buildAndValidateItemAnalyticsData
+
+			local analyticsData = props2.analyticsData
+
+			local v33 = if fFlagSduiErrorPaths then props2.errorContext else nil
+			current[p2] = buildAndValidateItemAnalyticsData(
+				sduiContext,
+				analyticsData,
+				nil,
+				v28,
+				v27,
+				nil,
+				v33
 			)
-			return React.createElement(React.Fragment), "nil"
+			local v34
+
+			if fFlagLuaAppSduiSearchResultsVideoPreview and sduiContext.videoPlaybackContext then
+				v34 = viewportAutoplayGridCellTag
+			end
+
+			local colSpan
+
+			if
+				fFlagLuaAppSduiSearchResultsVideoPreview
+				and v34
+				and props2.spanOverride
+				and (props2.spanOverride.colSpan or 1) > 1
+			then
+				colSpan = props2.spanOverride.colSpan
+			end
+
+			local sduiComponentWrapper = getSduiComponentWrapper(props2)
+			local createElement = React.createElement
+			local v35 = {
+				componentConfig = props2,
+				sduiContext = sduiContext,
+				parentAnalyticsContext = 0,
+				extraLocalProps = 0,
+				debugName = 0,
+				localAnalyticsData = 0
+			}
+
+			local v36 = if not props2.__isClientBinding then v14 else nil
+			v35.parentAnalyticsContext = v36
+			local v37 = {
+				scrollViewPositionChangedSignal = props.scrollViewPositionChangedSignal,
+				verticalScrollingFrameRef = props.verticalScrollingFrameRef,
+				index = p2,
+				selectionOrder = 0,
+				alignmentType = 0,
+				cellVerticalPadding = 0
+			}
+
+			local v38 = if not (props.disableSelectionOrder or not props.selectionOrderBase) then props.selectionOrderBase + p2 else nil
+			v37.selectionOrder = v38
+
+			local v39 = if props2.spanOverride ~= nil then props2.spanOverride.alignmentType else nil
+			v37.alignmentType = v39
+			local v40 = if props2.spanOverride ~= nil then v12 else nil
+			v37.cellVerticalPadding = v40
+			v35.extraLocalProps = v37
+
+			v35.debugName = `{v27}_{p2}`
+			v35.localAnalyticsData = v28
+			local element = createElement(sduiComponentWrapper, v35)
+
+			local createElement2 = React.createElement
+			local v42 = {
+				index = p2,
+				impressionsTag = impressionsTag,
+				size = p3,
+				zIndex = -p2,
+				innerWrapperSize = 0,
+				tag = 0,
+				autoplayColSpan = 0,
+				autoplayCellHorizontalPadding = 0
+			}
+			local udim
+
+			if props2.spanOverride ~= nil then
+				local spanOverride = props2.spanOverride
+				local colSpan2 = spanOverride.colSpan or 1
+				local rowSpan = spanOverride.rowSpan or 1
+				udim = UDim2.new(colSpan2, v11 * (colSpan2 - 1), rowSpan, v12 * (rowSpan - 1))
+			end
+
+			v42.innerWrapperSize = udim
+
+			local v43 = if fFlagLuaAppSduiSearchResultsVideoPreview then combineReactTags(v26, v34) else nil
+			v42.tag = v43
+
+			v42.autoplayColSpan = if fFlagLuaAppSduiSearchResultsVideoPreview then colSpan else nil
+			local v45 = if fFlagLuaAppSduiSearchResultsVideoPreview and colSpan then v11 else nil
+			v42.autoplayCellHorizontalPadding = v45
+			return createElement2(SduiCollectionItem, v42, { Item = element }), v27 or "unknown"
 		end
+	end
 
-		local v26 = findAnalyticsField("componentType", props2.analyticsData or v5)
-			or sduiBuilder.getComponentType(props2, sduiContext)
+	local analyticsContext = props.analyticsContext
+	local scrollViewPositionChangedSignal = props.scrollViewPositionChangedSignal
+	local verticalScrollingFrameRef = props.verticalScrollingFrameRef
 
-		if not v26 then
-			sduiContext.dependencies.logger.reportError(
-				sduiErrors.SduiErrorType.NilComponentType,
-				{
-					componentType = "CollectionGrid",
-					name = impressionsTag,
-					message = `Nil componentType in CollectionGrid.renderItem at index {p2}`
-				},
-				sduiContext.appPage
-			)
-			return React.createElement(React.Fragment), "nil"
-		end
+	local index = props.index
+	local disableSelectionOrder = props.disableSelectionOrder
+	local selectionOrderBase = props.selectionOrderBase
 
-		local v27 = {
-			itemPosition = p2,
-			itemComponentType = v26,
-			componentType = v26,
-			topicContentsIndex = props2.realIndex,
-			topicDataPosition = 0
-		}
-		local v28 = if fFlagSduiFixSearchTelemetry then props2.realIndex else nil
-		v27.topicDataPosition = v28
-
-		local current = ref2.current
-		local buildAndValidateItemAnalyticsData = sduiCollectionAnalyticsBuilder.buildAndValidateItemAnalyticsData
-
-		local analyticsData = props2.analyticsData
-
-		local v32 = if fFlagSduiErrorPaths then props2.errorContext else nil
-		current[p2] = buildAndValidateItemAnalyticsData(sduiContext, analyticsData, nil, v27, v26, nil, v32)
-
-		local sduiComponentWrapper = getSduiComponentWrapper(props2)
-		local createElement = React.createElement
-		local v33 = {
-			componentConfig = props2,
-			sduiContext = sduiContext,
-			parentAnalyticsContext = 0,
-			extraLocalProps = 0,
-			debugName = 0,
-			localAnalyticsData = 0
-		}
-
-		local v34 = if not props2.__isClientBinding then v14 else nil
-		v33.parentAnalyticsContext = v34
-		local v35 = {
-			scrollViewPositionChangedSignal = props.scrollViewPositionChangedSignal,
-			verticalScrollingFrameRef = props.verticalScrollingFrameRef,
-			index = p2,
-			selectionOrder = 0,
-			alignmentType = 0,
-			cellVerticalPadding = 0
-		}
-
-		local v36 = if not (props.disableSelectionOrder or not props.selectionOrderBase) then props.selectionOrderBase + p2 else nil
-		v35.selectionOrder = v36
-
-		local v37 = if props2.spanOverride ~= nil then props2.spanOverride.alignmentType else nil
-		v35.alignmentType = v37
-		local v38 = if props2.spanOverride ~= nil then v12 else nil
-		v35.cellVerticalPadding = v38
-		v33.extraLocalProps = v35
-
-		v33.debugName = `{v26}_{p2}`
-		v33.localAnalyticsData = v27
-		local element = createElement(sduiComponentWrapper, v33)
-
-		local createElement2 = React.createElement
-		local v40 = {
-			index = p2,
-			impressionsTag = impressionsTag,
-			size = p3,
-			zIndex = -p2,
-			innerWrapperSize = 0
-		}
-		local udim
-
-		if props2.spanOverride ~= nil then
-			local spanOverride = props2.spanOverride
-			local colSpan = spanOverride.colSpan or 1
-			local rowSpan = spanOverride.rowSpan or 1
-			udim = UDim2.new(colSpan, v11 * (colSpan - 1), rowSpan, v12 * (rowSpan - 1))
-		end
-
-		v40.innerWrapperSize = udim
-		return createElement2(SduiCollectionItem, v40, { Item = element }), v26 or "unknown"
-	end, {
+	local v27 = if fFlagLuaAppSduiSearchResultsVideoPreview then sduiContext.videoPlaybackContext else nil
+	local v28 = useCallback2(fn2, {
 		sduiContext,
-		props.analyticsContext,
-		props.scrollViewPositionChangedSignal,
-		props.verticalScrollingFrameRef,
+		analyticsContext,
+		scrollViewPositionChangedSignal,
+		verticalScrollingFrameRef,
 		v14,
 		impressionsTag,
-		props.index,
-		props.disableSelectionOrder,
-		props.selectionOrderBase,
+		index,
+		disableSelectionOrder,
+		selectionOrderBase,
 		v11,
-		v12
+		v12,
+		v27
 	})
 
-	local v26 = React.useMemo(function()
+	local v29 = React.useMemo(function()
 		local result
 
 		if props.children then
@@ -425,7 +500,7 @@ local function SduiCollectionGrid(props)
 		return result
 	end, { v14, props.children })
 
-	local v27 = React.useMemo(function()
+	local v30 = React.useMemo(function()
 		if props.headerComponent then
 			return React.cloneElement(props.headerComponent, {
 				parentAnalyticsContext = v14
@@ -435,7 +510,7 @@ local function SduiCollectionGrid(props)
 		return nil
 	end, { v14, props.headerComponent })
 
-	local v28 = React.useMemo(function()
+	local v31 = React.useMemo(function()
 		if props.focusNavActionsComponent then
 			return React.cloneElement(props.focusNavActionsComponent, {
 				parentAnalyticsContext = v14,
@@ -446,14 +521,14 @@ local function SduiCollectionGrid(props)
 		return nil
 	end, { v14, props.focusNavActionsComponent, state })
 
-	local v30 = if v6 then props.collectionItemSize else nil
-	local v29 = {
-		collectionItemSize = v30,
+	local v33 = if v6 then props.collectionItemSize else nil
+	local v32 = {
+		collectionItemSize = v33,
 		verticalScrollingFrameRef = props.verticalScrollingFrameRef,
 		containerRef = setState,
-		getItemHeight = v24,
+		getItemHeight = v25,
 		items = v7,
-		renderItem = v25,
+		renderItem = v28,
 		numColumns = 0,
 		columnGap = 0,
 		sideMargin = 0,
@@ -468,28 +543,28 @@ local function SduiCollectionGrid(props)
 		maxNumRows = 0
 	}
 
-	local v31 = if not v6 then v8.numColumns else nil
-	v29.numColumns = v31
-	local v32 = if not v6 then v8.columnGap else nil
-	v29.columnGap = v32
-	local v33 = if not v6 then v8.sideMargin else nil
-	v29.sideMargin = v33
-	v29.onViewableItemsChanged = v18
-	v29.LayoutOrder = layoutOrder
-	local v34 = if not v6 then v8.verticalPadding else nil
-	v29.verticalPadding = v34
+	local v34 = if not v6 then v8.numColumns else nil
+	v32.numColumns = v34
+	local v35 = if not v6 then v8.columnGap else nil
+	v32.columnGap = v35
+	local v36 = if not v6 then v8.sideMargin else nil
+	v32.sideMargin = v36
+	v32.onViewableItemsChanged = v18
+	v32.LayoutOrder = layoutOrder
+	local v37 = if not v6 then v8.verticalPadding else nil
+	v32.verticalPadding = v37
 
-	v29.headerComponent = v27
-	v29.testId = not props.testId and "--sdui-collection-grid" or props.testId
-	v29.onReachedThresholdFromEnd = props.onReachedThresholdFromEnd
-	v29.thresholdRowsFromBottom = props.thresholdRowsFromBottom
-	v29.maxNumRows = props.maxNumRows
+	v32.headerComponent = v30
+	v32.testId = not props.testId and "--sdui-collection-grid" or props.testId
+	v32.onReachedThresholdFromEnd = props.onReachedThresholdFromEnd
+	v32.thresholdRowsFromBottom = props.thresholdRowsFromBottom
+	v32.maxNumRows = props.maxNumRows
 
 	local createElement = React.createElement
 	local fragment = React.Fragment
 
 	local join = Cryo.Dictionary.join
-	local v38
+	local v41
 
 	if
 		fFlagSduiCollectionGridRevealRows
@@ -497,8 +572,8 @@ local function SduiCollectionGrid(props)
 		and props.setDisplayedRowCount ~= nil
 		and props.revealRowsComponent ~= nil
 	then
-		v38 = React.createElement(SduiCollectionGridRevealRows, {
-			gridProps = v29,
+		v41 = React.createElement(SduiCollectionGridRevealRows, {
+			gridProps = v32,
 			sduiContext = props.sduiContext,
 			analyticsContext = props.analyticsContext,
 			itemCount = #v7,
@@ -513,23 +588,23 @@ local function SduiCollectionGrid(props)
 			setContainerFrame = setState
 		})
 	else
-		v38 = React.createElement(collectionGrid, v29)
+		v41 = React.createElement(collectionGrid, v32)
 	end
 
-	local v39
+	local v42
 
 	if not props.disableImpressionsDetector then
 		local createElement2 = React.createElement
-		local v41 = {
+		local v44 = {
 			waitForProp = props.startRow,
 			maxUpdatesToDelay = props.numUpdatesToDelayImpressions,
 			wrappedComponent = 0
 		}
-		local v42
+		local v45
 
 		if props.shouldUseFrameBoundsForImpressions then
 			local createElement3 = React.createElement
-			local v44 = {
+			local v47 = {
 				parentRef = ref,
 				pageContext = sduiContext.routeName or sduiContext.appPage,
 				impressionsTag = impressionsTag,
@@ -543,11 +618,11 @@ local function SduiCollectionGrid(props)
 				v19 = nil
 			end
 
-			v44.visibilityObserver = v19
-			v42 = createElement3(frameBoundsImpressionsTracker, v44)
+			v47.visibilityObserver = v19
+			v45 = createElement3(frameBoundsImpressionsTracker, v47)
 		else
 			local createElement3 = React.createElement
-			local v44 = {
+			local v47 = {
 				parentRef = ref,
 				pageContext = sduiContext.routeName or sduiContext.appPage,
 				impressionsTag = impressionsTag,
@@ -561,21 +636,21 @@ local function SduiCollectionGrid(props)
 				v19 = nil
 			end
 
-			v44.visibilityObserver = v19
-			v42 = createElement3(screenSizeImpressionsTracker, v44)
+			v47.visibilityObserver = v19
+			v45 = createElement3(screenSizeImpressionsTracker, v47)
 		end
 
-		v41.wrappedComponent = v42
-		v39 = createElement2(waitForPropWrapper, v41)
+		v44.wrappedComponent = v45
+		v42 = createElement2(waitForPropWrapper, v44)
 	end
 
 	return createElement(
 		fragment,
 		nil,
-		join(v26 or v5, {
-			CollectionGrid = v38,
-			ImpressionDetector = v39,
-			FocusNavActions = v28
+		join(v29 or v5, {
+			CollectionGrid = v41,
+			ImpressionDetector = v42,
+			FocusNavActions = v31
 		})
 	)
 end

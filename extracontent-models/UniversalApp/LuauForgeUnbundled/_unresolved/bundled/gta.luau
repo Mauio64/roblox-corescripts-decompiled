@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Roact/Roact"))
+return require("@luauforge/bundled/gtb")

@@ -16,7 +16,8 @@ local module15 = require("@game/CorePackages/Workspace/Packages/_Workspace/Avata
 local module16 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/UnifiedEventLogConstants")
 local module17 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/UnifiedEventLogEnums")
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/Generated/UnifiedEventTypes")
-local module18 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/TagBasedImpressionsDetector")
+local module18 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/UnifiedEventEnums")
+local module19 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/TagBasedImpressionsDetector")
 
 return {
 	AnalyticsService = module,
@@ -31,16 +32,24 @@ return {
 	logWidgetLoaded = module9,
 	flushDeferredWidgetLoaded = module10,
 	sendUnifiedEventForDeferredAction = module11,
+	sendPartialUnifiedEventForDeferredAction = module11,
 	normalizeDiscoveryPurchaseEntity = module12,
 	buildDiscoveryPurchaseAttempt = module13,
 	sendUnifiedClickItemDetailsEvent = module14,
 	sendUnifiedEventsForMultiItemShopping = module15,
+	getSduiMarketplaceItemImpressionsHandler = function()
+		return require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/Sdui/SduiMarketplaceItemImpressionsHandler")
+	end,
+	getSduiOpenMarketplaceTryOnAction = function()
+		return require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/Sdui/SduiOpenMarketplaceTryOnAction")
+	end,
 	UnifiedEventLogConstants = module16,
 	UnifiedEventLogEnums = module17,
+	UnifiedEventEnums = module18,
 	useUnifiedEventImpressionsReporter = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/useUnifiedEventImpressionsReporter"),
 	useRequestImpressionsOnTagAdded = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/useRequestImpressionsOnTagAdded"),
 	useUnifiedEventTagging = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/useUnifiedEventTagging"),
-	TagBasedImpressionsDetector = module18,
+	TagBasedImpressionsDetector = module19,
 	AvatarExperienceImpressionsDetector = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/AvatarExperienceImpressionsDetector"),
 	AvatarExperienceScreenSizeImpressionsDetector = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/AvatarExperienceScreenSizeImpressionsDetector"),
 	sendAXStat = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/sendAXStat"),

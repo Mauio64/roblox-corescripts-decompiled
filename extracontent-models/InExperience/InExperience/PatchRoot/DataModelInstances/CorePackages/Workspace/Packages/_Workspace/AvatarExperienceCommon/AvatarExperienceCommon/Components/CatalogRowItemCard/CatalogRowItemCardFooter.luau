@@ -19,6 +19,7 @@ local FFlagAXMISWithOffers = AvatarExperienceFlags.FFlagAXMISWithOffers
 local FFlagAXDurables2Option = AvatarExperienceFlags.FFlagAXDurables2Option
 local FFlagAXGifting = AvatarExperienceFlags.FFlagAXGifting
 local FFlagAXMISOffersChip = AvatarExperienceFlags.FFlagAXMISOffersChip
+local FFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
 
 local Icon = Foundation.Icon
 local IconSize = Foundation.Enums.IconSize
@@ -144,6 +145,12 @@ local function CatalogRowItemCardFooter(props)
 		v5 = props.priceLineContent and #props.priceLineContent > 0 and true or props.timedOptions
 	end
 
+	local actionButton
+
+	if FFlagAXIaBPlusExclusiveUpsell then
+		actionButton = props.actionButton
+	end
+
 	local createElement = React.createElement
 	local view = Foundation.View
 	local v6 = {
@@ -162,7 +169,7 @@ local function CatalogRowItemCardFooter(props)
 
 	local topSection
 
-	if onRemove then
+	if onRemove or actionButton then
 		local createElement2 = React.createElement
 		local view2 = Foundation.View
 
@@ -285,8 +292,20 @@ local function CatalogRowItemCardFooter(props)
 				{ tag = "col align-x-left fill gap-xsmall size-full-0 auto-y", LayoutOrder = 1 },
 				v7
 			),
+			ActionButton = 0,
 			Right = 0
 		}
+		local actionButton2
+
+		if actionButton then
+			actionButton2 = React.createElement(
+				Foundation.View,
+				{ tag = "auto-xy", LayoutOrder = 3, testId = "catalogRowItemCardActionButton" },
+				actionButton
+			)
+		end
+
+		v8.ActionButton = actionButton2
 		local right
 
 		if props.onRemove or FFlagAXGifting and props.giftButton then
@@ -346,7 +365,9 @@ local function CatalogRowItemCardFooter(props)
 		end
 
 		v8.Right = right
-		topSection = createElement2(view2, { tag = "row size-full-0 auto-y" }, v8)
+		topSection = createElement2(view2, {
+			tag = actionButton and "row size-full-0 auto-y gap-small" or "row size-full-0 auto-y"
+		}, v8)
 	else
 		local createElement2 = React.createElement
 		local v7 = {

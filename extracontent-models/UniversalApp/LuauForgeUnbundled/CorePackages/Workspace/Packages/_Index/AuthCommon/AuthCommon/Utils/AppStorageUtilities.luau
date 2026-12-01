@@ -308,7 +308,7 @@ function v6.setIncompleteSignupUsername(incompleteSignupUsername)
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_bzX_getMultiPageSignupKey(p2)
+function LUAUFORGE_MODULE_GLOBALS_bEo_getMultiPageSignupKey(p2)
 	local multipageSignupMetadataMap = v6.getMultipageSignupMetadataMap()
 
 	if multipageSignupMetadataMap == nil or multipageSignupMetadataMap == "" then
@@ -330,7 +330,7 @@ function LUAUFORGE_MODULE_GLOBALS_bzX_getMultiPageSignupKey(p2)
 	return jsonDecode[p2]
 end
 
-function LUAUFORGE_MODULE_GLOBALS_bzX_setMultiPageSignupKey(p2, p3)
+function LUAUFORGE_MODULE_GLOBALS_bEo_setMultiPageSignupKey(p2, p3)
 	if game:GetEngineFeature("MultipageSignupMetadataMapKeyAvailable") then
 		local multipageSignupMetadataMap = v6.getMultipageSignupMetadataMap()
 		local v7
@@ -347,11 +347,11 @@ function LUAUFORGE_MODULE_GLOBALS_bzX_setMultiPageSignupKey(p2, p3)
 end
 
 function v6.getPasskeySignupUsername()
-	return LUAUFORGE_MODULE_GLOBALS_bzX_getMultiPageSignupKey("PasskeySignupName")
+	return LUAUFORGE_MODULE_GLOBALS_bEo_getMultiPageSignupKey("PasskeySignupName")
 end
 
 function v6.setPasskeySignupUsername(p2)
-	LUAUFORGE_MODULE_GLOBALS_bzX_setMultiPageSignupKey("PasskeySignupName", p2)
+	LUAUFORGE_MODULE_GLOBALS_bEo_setMultiPageSignupKey("PasskeySignupName", p2)
 end
 
 function v6.getPreviousAccountsList()

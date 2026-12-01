@@ -30,13 +30,11 @@ local FFlagLuaAppEnableNxMRoduxApportioning = SharedFlags4.FFlagLuaAppEnableNxMR
 local SharedFlags5 = require(parent.SharedFlags)
 local FFlagLuaAppHomePageFirstImageLoadObserver = SharedFlags5.FFlagLuaAppHomePageFirstImageLoadObserver
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagLuaAppSduiVideoThumbnail = SharedFlags6.FFlagLuaAppSduiVideoThumbnail
+local FFlagLuaAppHomeMomentVideoFallback = SharedFlags6.FFlagLuaAppHomeMomentVideoFallback
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagLuaAppHomeMomentVideoFallback = SharedFlags7.FFlagLuaAppHomeMomentVideoFallback
+local FFlagLuaAppVideoLoadFailureFallback = SharedFlags7.FFlagLuaAppVideoLoadFailureFallback
 local SharedFlags8 = require(parent.SharedFlags)
-local FFlagLuaAppVideoLoadFailureFallback = SharedFlags8.FFlagLuaAppVideoLoadFailureFallback
-local SharedFlags9 = require(parent.SharedFlags)
-local FFlagLuaAppVideoPlayerTrimAndMusic = SharedFlags9.FFlagLuaAppVideoPlayerTrimAndMusic
+local FFlagLuaAppVideoPlayerTrimAndMusic = SharedFlags8.FFlagLuaAppVideoPlayerTrimAndMusic
 
 local function LoadableVideoFrame(props, p)
 	local state, setState = React.useState(false)
@@ -325,7 +323,7 @@ local function LoadableVideoFrame(props, p)
 	local v8 = { VideoFrame = createElement2(v6, v7), VideoThumbnail = 0, Skeleton = 0 }
 	local videoThumbnail
 
-	if FFlagLuaAppSduiVideoThumbnail and props.thumbnailComponentOverride then
+	if props.thumbnailComponentOverride then
 		videoThumbnail = React.createElement(
 			"Frame",
 			{

@@ -1,6 +1,24 @@
-local module = require("@luauforge/bundled/dEQ")
-local module2 = require("@luauforge/bundled/dEV")
+local experimentCacheManager = require("@luauforge/bundled/dEV").ExperimentCacheManager
+local appUserLayers = require("@luauforge/bundled/dBV").AppUserLayers
+
+game:DefineFastFlag("EnablePerfRegressionTest", false)
 
 return function()
-	return module.combineReducers({ ExperienceCommunityLinks = module2 })
+	local fastFlag = game:GetFastFlag("EnablePerfRegressionTest")
+
+	if not fastFlag then
+		return fastFlag, 0
+	end
+
+	local layerVariables = experimentCacheManager.default:getLayerVariables(appUserLayers.PerfRegressionTestLayer)
+
+	if
+		layerVariables
+		and layerVariables.homePageSleepTimeSeconds
+		and typeof(layerVariables.homePageSleepTimeSeconds) == "number"
+	then
+		return fastFlag, layerVariables.homePageSleepTimeSeconds
+	end
+
+	return fastFlag, 0
 end

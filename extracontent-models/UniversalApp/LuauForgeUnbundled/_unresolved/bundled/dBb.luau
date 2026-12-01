@@ -1,4 +1,1 @@
-local module = require("@luauforge/bundled/dBc")
-local module2 = require("@luauforge/bundled/dBd")
-
-return module.createComputed(module2)
+return (require("@game/CorePackages/Workspace/Packages/_Index/RobloxAppSessionization/RobloxAppSessionization"))

@@ -1,54 +1,36 @@
-local CoreGui = game:GetService("CoreGui")
 local CorePackages = game:GetService("CorePackages")
-
-local React = require(CorePackages.Packages.React)
-local ReactRoblox = require(CorePackages.Packages.ReactRoblox)
-
-local Style = require("@game/CorePackages/Workspace/Packages/Style")
-local uiModeStyleProvider = Style.UiModeStyleProvider
-
-local Foundation = require(CorePackages.Packages.Foundation)
 
 local Cryo = require(CorePackages.Packages.Cryo)
 
-local themeName = Foundation.Enums.ThemeName
+local module = require("@luauforge/bundled/dMq")
+local module2 = require("@luauforge/bundled/ifp")
+local module3 = require("@luauforge/bundled/fJc")
 
-local module2 = require("@luauforge/bundled/fHL")
+return module.createReducer({
+	isGeneric = nil,
+	promptType = nil,
+	metadata = nil,
+	lastUpdatedPromptTypeAt = nil,
+	accountPinUnlockedUntil = nil
+}, {
+	[module2.name] = function(p2, p3)
+		return Cryo.Dictionary.join(p2, {
+			accountPinUnlockedUntil = p3.accountPinUnlockedUntil or Cryo.None
+		})
+	end,
+	[module3.name] = function(p2, data)
+		local joined = Cryo.Dictionary.join(p2, {
+			isGeneric = data.isGeneric or Cryo.None,
+			promptType = data.promptType or Cryo.None,
+			metadata = data.metadata or Cryo.None
+		})
 
-local module3 = require("@luauforge/bundled/ifp")
+		if p2.promptType ~= data.promptType then
+			joined = Cryo.Dictionary.join(joined, {
+				lastUpdatedPromptTypeAt = data.lastUpdatedPromptTypeAt
+			})
+		end
 
-local module4 = require("@luauforge/bundled/iaJ")
-
-local fFlagSubscriptionPurchaseFollowsAppTheme = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagSubscriptionPurchaseFollowsAppTheme
-
-return function(p2)
-	module3()
-
-	local v5 = module2()
-
-	if fFlagSubscriptionPurchaseFollowsAppTheme then
-		React.useEffect(function()
-			Style.AppFoundationThemeName.setAppFoundationThemeName(v5)
-			return function()
-				Style.AppFoundationThemeName.setAppFoundationThemeName(nil)
-			end
-		end, { v5 })
+		return joined
 	end
-
-	local v6 = v5 == themeName.Classic and "Classic" or p2.style.fontName
-	local v7 = {
-		foundationThemeName = v5 or Cryo.None,
-		style = Cryo.Dictionary.join(p2.style, { fontName = v6 })
-	}
-	local v8
-
-	if module4 then
-		v8 = React.useMemo(function()
-			return React.createElement(uiModeStyleProvider, Cryo.Dictionary.join(p2, v7))
-		end, { p2, v5, v6 })
-	else
-		v8 = React.createElement(uiModeStyleProvider, Cryo.Dictionary.join(p2, v7))
-	end
-
-	return ReactRoblox.createPortal({ v8 }, CoreGui)
-end
+})

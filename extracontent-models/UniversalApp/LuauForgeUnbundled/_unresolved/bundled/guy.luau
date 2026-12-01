@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/glH"))
+return (require("@game/CorePackages/Workspace/Packages/_Index/CredentialsProtocol/CredentialsProtocol"))

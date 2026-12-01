@@ -21,6 +21,8 @@ local SharedFlags = require(parent2.SharedFlags)
 local FFlagLuaAppEnableSduiHomePage = SharedFlags.FFlagLuaAppEnableSduiHomePage
 local SharedFlags2 = require(parent2.SharedFlags)
 local FFlagPymkCarouselExtendProps = SharedFlags2.FFlagPymkCarouselExtendProps
+local SharedFlags3 = require(parent2.SharedFlags)
+local FFlagProfilePlatformSeededPymk = SharedFlags3.FFlagProfilePlatformSeededPymk
 
 require(parent2.UserList)
 
@@ -101,10 +103,16 @@ return function(data)
 
 	v2.recommendation = recommendation2
 	local primaryCta = usePrimaryCta(v2)
+	local seedUserDisplayName
+
+	if FFlagProfilePlatformSeededPymk then
+		seedUserDisplayName = data.seedUserDisplayName
+	end
 
 	local contextualInfo = useContextualInfo({
 		recommendation = recommendation,
-		hasIncomingFriendRequest = hasIncomingFriendRequest
+		hasIncomingFriendRequest = hasIncomingFriendRequest,
+		seedUserDisplayName = seedUserDisplayName
 	})
 
 	local loadingState = {

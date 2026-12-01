@@ -26,6 +26,7 @@ local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXDurablesForMIS = AvatarExperienceFlags.FFlagAXDurablesForMIS
 local FFlagAXDurables2Option = AvatarExperienceFlags.FFlagAXDurables2Option
 local FFlagAXMISOffersChip = AvatarExperienceFlags.FFlagAXMISOffersChip
+local FFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
 local FFlagAXMarketplaceItemCardIndicatorStack = AvatarExperienceFlags.FFlagAXMarketplaceItemCardIndicatorStack
 local FFlagAXMarketplaceLicensingItemCards = AvatarExperienceFlags.FFlagAXMarketplaceLicensingItemCards
 local FFlagAXGifting = AvatarExperienceFlags.FFlagAXGifting
@@ -234,6 +235,7 @@ return (React.forwardRef(function(props, ref)
 		wearTimeSelectedOptionInList = 0,
 		onRemove = 0,
 		giftButton = 0,
+		actionButton = 0,
 		hideTimedOptionSelections = 0,
 		LayoutOrder = 2,
 		Size = 0,
@@ -336,6 +338,13 @@ return (React.forwardRef(function(props, ref)
 	end
 
 	v7.giftButton = giftButton
+	local actionButton
+
+	if FFlagAXIaBPlusExclusiveUpsell then
+		actionButton = props.actionButton
+	end
+
+	v7.actionButton = actionButton
 	local hideTimedOptionSelections
 
 	if FFlagAXDurables2Option then

@@ -3,7 +3,7 @@ local Localization = require("@game/CorePackages/Workspace/Packages/_Workspace/P
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfileQRCode/Foundation")
 
 local view = Foundation.View
-local snackbar = Foundation.Snackbar
+local snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local useTokens = Foundation.Hooks.useTokens
 
 local TextKeys = require("@game/CorePackages/Workspace/Packages/_Index/ProfileQRCode/ProfileQRCode/Common/TextKeys")
@@ -40,7 +40,7 @@ local function FriendAcceptedSnackbar(props)
 	local createElement2 = React.createElement
 	local v14 = if props.newFriendIsTrusted then v8.nowTrusted else v8.friendAdded
 	return createElement(view, { tag = "size-full", ZIndex = 101 }, {
-		Message = createElement2(snackbar, {
+		Message = createElement2(snackbar_DEPRECATED, {
 			title = v14,
 			Position = UDim2.new(0.5, 0, 1, -v6.Size.Size_500),
 			AnchorPoint = Vector2.new(0.5, 1)

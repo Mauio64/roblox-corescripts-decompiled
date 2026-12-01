@@ -1,6 +1,9 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
-
-return Rodux.makeActionCreator("SetIsLocalUserSoothsayer", function(p2)
-	return { isSoothsayer = p2 }
+return require("@luauforge/bundled/dAv").makeActionCreator("AddSearchResultsOmniFeed", function(p2, p3, p4, p5, p6)
+	return {
+		searchUuid = p2,
+		topicId = p3,
+		treatmentType = p4,
+		sortIndex = p5,
+		topicLayoutData = p6
+	}
 end)

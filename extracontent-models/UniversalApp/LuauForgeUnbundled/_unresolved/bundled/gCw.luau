@@ -1,11 +1,9 @@
-local url = require("@game/CorePackages/Workspace/Packages/Http").Url
-
-return function(callback, list, p2)
-	local queryString = url:makeQueryString({
-		assetIds = table.concat(list, ","),
-		format = "png",
-		size = p2
-	})
-
-	return callback(string.format("%sv1/assets?%s", url.THUMBNAILS_URL, queryString), "GET")
-end
+return {
+	AccountSelectorOverlay = require("@luauforge/bundled/gCx"),
+	AccountSwitchingAddAccountPeekView = require("@luauforge/bundled/gDb"),
+	AccountSelectorPeekView = require("@luauforge/bundled/gDd"),
+	AccountSwitchingSelectAccount = require("@luauforge/bundled/gDe"),
+	AddAccountRow = require("@luauforge/bundled/gDg"),
+	MaxAccountsReachedText = require("@luauforge/bundled/gDh"),
+	dependencies = require("@luauforge/bundled/gCy")
+}

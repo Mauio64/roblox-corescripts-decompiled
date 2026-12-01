@@ -12,7 +12,6 @@ local Logger = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCrea
 local fFlagMomentsTextOverlayV2Redesign = require("@game/CorePackages/Workspace/Packages/_Workspace/MomentsCreation/MomentsCommon").Flags.FFlagMomentsTextOverlayV2Redesign
 local getFFlagMomentsUseUploadPostAsync = MomentsCommon.Flags.GetFFlagMomentsUseUploadPostAsync
 local defineFastFlag = game:DefineFastFlag("MomentsPostUploadFailureReasons", false)
-local getFFlagMomentsUseMomentsServiceForUpload = MomentsCommon.Flags.GetFFlagMomentsUseMomentsServiceForUpload
 local makePostMetadata = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Utils/makePostMetadata")
 local FFlagMomentsCreationSessionId = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Flags/FFlagMomentsCreationSessionId")
 
@@ -111,8 +110,7 @@ local function uploadMoment(data, p2, p3, data2, p4, p5, p6, p7, creationSession
 				(string.gsub(v27, "\n", "\\n"))
 			)
 			local v29 = if fFlagMomentsTextOverlayV2Redesign then p2 else v6
-			local v30 = if getFFlagMomentsUseMomentsServiceForUpload() then data else nil
-			local v31 = makePostMetadata(v29, v30, creationSessionId)
+			local v30 = makePostMetadata(v29, data, creationSessionId)
 
 			local editingFlowMomentPublished = eventNames.EditingFlowMomentPublished
 			local captureDescriptorFields = makeCreationEventFields.makeCaptureDescriptorFields(data)
@@ -121,23 +119,19 @@ local function uploadMoment(data, p2, p3, data2, p4, p5, p6, p7, creationSession
 			fireAnalyticsEvent(editingFlowMomentPublished, captureDescriptorFields)
 
 			local success, result = pcall(function()
-				if getFFlagMomentsUseMomentsServiceForUpload() then
-					return (p9 or game:GetService("MomentsService")):CreatePostAsync(v31)
-				end
-
-				return v5:UploadPostAsync(data, v31)
+				return (p9 or game:GetService("MomentsService")):CreatePostAsync(v30)
 			end)
 
 			if success then
-				local v34 = enumName(data.LocalId) or "nil"
-				local v35 = string.gsub(v34, "\r", "\\r")
-				local v36 = string.gsub(v35, "\n", "\\n")
-				local v37 = enumName(result.assetId) or "nil"
-				local v38 = string.gsub(v37, "\r", "\\r")
+				local v33 = enumName(data.LocalId) or "nil"
+				local v34 = string.gsub(v33, "\r", "\\r")
+				local v35 = string.gsub(v34, "\n", "\\n")
+				local v36 = enumName(result.assetId) or "nil"
+				local v37 = string.gsub(v36, "\r", "\\r")
 				Logger:debug(
 					"event=post_upload_success localId={} assetId={}",
-					v36,
-					(string.gsub(v38, "\n", "\\n"))
+					v35,
+					(string.gsub(v37, "\n", "\\n"))
 				)
 
 				completeMomentUpload(result.assetId, {
@@ -147,48 +141,48 @@ local function uploadMoment(data, p2, p3, data2, p4, p5, p6, p7, creationSession
 					myCreationsStore = p7,
 					localizations = data2,
 					onPostedToFeed = function()
-						local v39 = {
+						local v38 = {
 							assetId = tostring(result.assetId),
 							localId = tostring(data.LocalId),
 							captureType = enumName(data.CaptureType)
 						}
 
 						if FFlagMomentsCreationSessionId and result.operationId ~= nil and result.operationId ~= "" then
-							v39.correlationId = result.operationId
+							v38.correlationId = result.operationId
 						end
 
 						local editingFlowMomentPostedToFeed = eventNames.EditingFlowMomentPostedToFeed
-						v39.creationSessionId = creationSessionId
+						v38.creationSessionId = creationSessionId
 
-						fireAnalyticsEvent(editingFlowMomentPostedToFeed, v39)
+						fireAnalyticsEvent(editingFlowMomentPostedToFeed, v38)
 					end
 				})
 			else
-				local v34 = enumName(data.LocalId) or "nil"
-				local v35 = string.gsub(v34, "\r", "\\r")
-				local v36 = string.gsub(v35, "\n", "\\n")
-				local v37 = enumName(result) or "nil"
-				local v38 = string.gsub(v37, "\r", "\\r")
+				local v33 = enumName(data.LocalId) or "nil"
+				local v34 = string.gsub(v33, "\r", "\\r")
+				local v35 = string.gsub(v34, "\n", "\\n")
+				local v36 = enumName(result) or "nil"
+				local v37 = string.gsub(v36, "\r", "\\r")
 				Logger:debug(
 					"event=post_upload_failed localId={} error={}",
-					v36,
-					(string.gsub(v38, "\n", "\\n"))
+					v35,
+					(string.gsub(v37, "\n", "\\n"))
 				)
 
 				p4.setFailed("GenericFailure")
 				p5.triggerToast({ title = data2.failedTitle, text = data2.failedBody })
 
-				local v39 = {
+				local v38 = {
 					status = "GenericFailure",
 					error = tostring(result),
 					captureType = enumName(data.CaptureType)
 				}
 
-				local v40 = not defineFastFlag and "GenericFailure" or require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Upload/classifyPostUploadError")(result)
-				MomentsCommon.Analytics.reportMomentsCreationStep("upload", "failed", v40)
-				v39.localId = tostring(data.LocalId)
-				v39.creationSessionId = creationSessionId
-				fireAnalyticsEvent(eventNames.UploadCaptureFailed, v39)
+				local v39 = not defineFastFlag and "GenericFailure" or require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Upload/classifyPostUploadError")(result)
+				MomentsCommon.Analytics.reportMomentsCreationStep("upload", "failed", v39)
+				v38.localId = tostring(data.LocalId)
+				v38.creationSessionId = creationSessionId
+				fireAnalyticsEvent(eventNames.UploadCaptureFailed, v38)
 			end
 		elseif engineFeature2 then
 			local v26 = enumName(data.LocalId) or "nil"

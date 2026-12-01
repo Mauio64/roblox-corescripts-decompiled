@@ -1,7 +1,7 @@
-local SocialLuaAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/UserRelationshipModals/SocialLuaAnalytics")
-local supportedTelemetryBackends = SocialLuaAnalytics.Analytics.Enums.SupportedTelemetryBackends
-local eventTypes = SocialLuaAnalytics.Analytics.Enums.EventTypes
-local contexts = SocialLuaAnalytics.Analytics.Enums.Contexts
+local module = require("@luauforge/deferred/evo")
+local supportedTelemetryBackends = module.Analytics.Enums.SupportedTelemetryBackends
+local eventTypes = module.Analytics.Enums.EventTypes
+local contexts = module.Analytics.Enums.Contexts
 
 local EventNames = require("@game/CorePackages/Workspace/Packages/_Workspace/UserRelationshipModals/UserRelationshipModals/Analytics/EventNames")
 

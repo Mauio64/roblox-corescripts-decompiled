@@ -14,9 +14,9 @@ local useDefaultFocusBehavior = ReactFocusNavigation.useDefaultFocusBehavior
 
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AppBlox/SharedFlags")
 local fFlagLuaAppPlayButtonPrivatePT = SharedFlags.FFlagLuaAppPlayButtonPrivatePT
-local fFlagAppBloxConfirmationDialogFocusNav = SharedFlags.FFlagAppBloxConfirmationDialogFocusNav
 local fFlagAppBloxConfirmationDialogBackCloses = SharedFlags.FFlagAppBloxConfirmationDialogBackCloses
 local fFlagSplitPaneUnsavedDialogAlertStyle = SharedFlags.FFlagSplitPaneUnsavedDialogAlertStyle
+local fFlagAppBloxConfirmationDialogConfirmVariant = SharedFlags.FFlagAppBloxConfirmationDialogConfirmVariant
 
 local navigateBacks = {
 	[Enum.KeyCode.ButtonB] = focusNavigationEventNameEnum.NavigateBack,
@@ -30,84 +30,80 @@ return function(props)
 		confirmButtonText = "CommonUI.Controls.Action.Confirm",
 		cancelButtonText = "CommonUI.Controls.Action.Cancel"
 	})
-	local v6, v7
+	local v6
 
-	if fFlagAppBloxConfirmationDialogFocusNav then
-		local v8
-
-		if fFlagAppBloxConfirmationDialogBackCloses then
-			v8 = props.onClose or props.onCancel
-		else
-			v8 = props.onCancel
-		end
-
-		local v9 = React.useMemo(function()
-			return {
-				[focusNavigationEventNameEnum.NavigateBack] = {
-					handler = InputHandlers.onRelease(function(object)
-						v8()
-						object:cancel()
-					end)
-				}
-			}
-		end, { v8 })
-
-		v6, v7 = useDefaultFocusBehavior((useFocusRoot({
-			surfaceIdentifier = focusNavigableSurfaceIdentifierEnum.PopUp,
-			isAutoFocusRoot = true,
-			shouldRestoreFocus = false,
-			eventMap = navigateBacks,
-			eventHandlers = v9
-		})))
+	if fFlagAppBloxConfirmationDialogBackCloses then
+		v6 = props.onClose or props.onCancel
+	else
+		v6 = props.onCancel
 	end
 
-	local v8
+	local v7 = React.useMemo(function()
+		return {
+			[focusNavigationEventNameEnum.NavigateBack] = {
+				handler = InputHandlers.onRelease(function(object)
+					v6()
+					object:cancel()
+				end)
+			}
+		}
+	end, { v6 })
+
+	local v9, v10 = useDefaultFocusBehavior((useFocusRoot({
+		surfaceIdentifier = focusNavigableSurfaceIdentifierEnum.PopUp,
+		isAutoFocusRoot = true,
+		shouldRestoreFocus = false,
+		eventMap = navigateBacks,
+		eventHandlers = v7
+	})))
+	local v11
 
 	if fFlagLuaAppPlayButtonPrivatePT then
-		local v9 = {
-			variant = buttonVariant.Emphasis,
+		local v13 = if fFlagAppBloxConfirmationDialogConfirmVariant and props.confirmButtonVariant then props.confirmButtonVariant else buttonVariant.Emphasis
+		local v12 = {
+			variant = v13,
 			text = props.confirmButtonText or v5.confirmButtonText,
 			onActivated = props.onConfirm,
-			ref = v6
+			ref = v9
 		}
 
-		local v11 = if fFlagSplitPaneUnsavedDialogAlertStyle and props.cancelButtonVariant then props.cancelButtonVariant else buttonVariant.Standard
-		local v10 = {
-			variant = v11,
+		local v15 = if fFlagSplitPaneUnsavedDialogAlertStyle and props.cancelButtonVariant then props.cancelButtonVariant else buttonVariant.Standard
+		local v14 = {
+			variant = v15,
 			text = props.cancelButtonText or v5.cancelButtonText,
 			onActivated = props.onCancel,
 			ref = 0
 		}
 
-		local v12 = if props.hideConfirmButton then v6 else nil
-		v10.ref = v12
+		local v16 = if props.hideConfirmButton then v9 else nil
+		v14.ref = v16
 
-		v8 = props.hideConfirmButton and { v10 } or { v9, v10 }
+		v11 = props.hideConfirmButton and { v14 } or { v12, v14 }
 	end
 
 	local createElement = React.createElement
 	local root = dialog.Root
-	local v9 = {
+	local v12 = {
 		hasBackdrop = not fFlagEnableSplitPane or props.hasBackdrop == nil or props.hasBackdrop,
 		disablePortal = props.disablePortal,
 		size = 0,
 		ref = 0,
 		onClose = 0
 	}
-	local v10 = if fFlagLuaAppPlayButtonPrivatePT then props.size else nil
-	v9.size = v10
-	v9.ref = v7
-	local v11
+	local v13 = if fFlagLuaAppPlayButtonPrivatePT then props.size else nil
+	v12.size = v13
+	v12.ref = v10
+	local v14
 
 	if (fFlagEnableSplitPane or fFlagAppBloxConfirmationDialogBackCloses) and props.onClose ~= nil then
-		v11 = props.onClose
+		v14 = props.onClose
 	elseif props.showCloseButton then
-		v11 = props.onCancel
+		v14 = props.onCancel
 	end
 
-	v9.onClose = v11
+	v12.onClose = v14
 
-	local v12 = {
+	local v15 = {
 		DialogTitle = React.createElement(dialog.Title, { text = props.title }),
 		DialogContent = React.createElement(dialog.Content, nil, {
 			DialogText = React.createElement(dialog.Text, { Text = props.body })
@@ -117,27 +113,29 @@ return function(props)
 
 	local createElement2 = React.createElement
 	local actions = dialog.Actions
-	local v14 = if fFlagLuaAppPlayButtonPrivatePT and props.orientButtonsVertically then orientation.Vertical else nil
-	local v13 = { orientation = v14, actions = 0 }
+	local v17 = if fFlagLuaAppPlayButtonPrivatePT and props.orientButtonsVertically then orientation.Vertical else nil
+	local v16 = { orientation = v17, actions = 0 }
 
 	if not fFlagLuaAppPlayButtonPrivatePT then
-		v8 = { nil, nil }
-		local v15 = {
-			variant = buttonVariant.Emphasis,
+		v11 = { nil, nil }
+
+		local v19 = if fFlagAppBloxConfirmationDialogConfirmVariant and props.confirmButtonVariant then props.confirmButtonVariant else buttonVariant.Emphasis
+		local v18 = {
+			variant = v19,
 			text = props.confirmButtonText or v5.confirmButtonText,
 			onActivated = props.onConfirm,
-			ref = v6
+			ref = v9
 		}
 
-		local v17 = if fFlagSplitPaneUnsavedDialogAlertStyle and props.cancelButtonVariant then props.cancelButtonVariant else buttonVariant.Standard
-		v8[1], v8[2] = v15, {
-	variant = v17,
+		local v21 = if fFlagSplitPaneUnsavedDialogAlertStyle and props.cancelButtonVariant then props.cancelButtonVariant else buttonVariant.Standard
+		v11[1], v11[2] = v18, {
+	variant = v21,
 	text = props.cancelButtonText or v5.cancelButtonText,
 	onActivated = props.onCancel
 }
 	end
 
-	v13.actions = v8
-	v12.DialogActions = createElement2(actions, v13)
-	return createElement(root, v9, v12)
+	v16.actions = v11
+	v15.DialogActions = createElement2(actions, v16)
+	return createElement(root, v12, v15)
 end

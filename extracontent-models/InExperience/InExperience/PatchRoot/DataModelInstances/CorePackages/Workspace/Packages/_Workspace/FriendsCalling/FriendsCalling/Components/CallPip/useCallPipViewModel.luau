@@ -1,165 +1,136 @@
 local FriendsCalling = script:FindFirstAncestor("FriendsCalling")
 local parent = FriendsCalling.Parent
 
-local Players = game:GetService("Players")
+local Cryo = require(parent.Cryo)
 local React = require(parent.React)
+local Signals = require(parent.Signals)
 local SignalsReact = require(parent.SignalsReact)
+local Stores = require(parent.UserProfiles.Stores)
+local UserProfileStore = Stores.UserProfileStore
 
 require(FriendsCalling.Components.CallParticipant.CallParticipantCard)
 local GetFriendsCallingStore = require(FriendsCalling.Stores.GetFriendsCallingStore)
 local Logger = require(FriendsCalling.Logger)
+local getLocalUserId = require(FriendsCalling.Utils.getLocalUserId)
 
 local FriendsCallingParticipantStatus = Enum.FriendsCallingParticipantStatus
 local FriendsCallingPhase = Enum.FriendsCallingPhase
 
 local useSignalState = SignalsReact.useSignalState
 
-local v = {
-	userId = 0,
-	name = "",
-	statusText = nil,
-	isMuted = false,
-	isSpeaking = false,
-	isDimmed = true,
-	showStatusAnimation = false
-}
-
 local function isBeingRung(participant): boolean -- 1 equivalent call inferred from this helper
 	return participant.status == FriendsCallingParticipantStatus.Ringing
 end
 
-local function getSelfUserId() -- 2 equivalent calls inferred from this helper
-	local localPlayer = Players.LocalPlayer
-	return if localPlayer then localPlayer.UserId else 0
+local function toCard(p, participant, p2)
+	local v = participant.status == FriendsCallingParticipantStatus.Invited
+	local showStatusAnimation = p.phase == FriendsCallingPhase.Ringing
+	return {
+		userId = participant.userId,
+		name = p2[tostring(participant.userId)] or "",
+		statusText = showStatusAnimation and "Ringing" or nil,
+		isMuted = participant.status == FriendsCallingParticipantStatus.Muted,
+		isSpeaking = participant.isSpeaking,
+		isDimmed = showStatusAnimation or v,
+		showStatusAnimation = showStatusAnimation
+	}
 end
 
-local function isRingingForSomeoneElse(p): boolean -- 1 equivalent call inferred from this helper
-	local initiatorUserId = p.initiatorUserId
-	return p.phase == FriendsCallingPhase.Ringing and initiatorUserId ~= 0 and initiatorUserId ~= getSelfUserId() -- inferred equivalent call
-end
+local function toCards(data, p)
+	local localUserId = getLocalUserId()
+	local cards = {}
+	local v = {}
 
-local function getOtherParticipant(p)
-	local selfUserId = getSelfUserId() -- inferred equivalent call
-	local otherParticipant = nil
-
-	for _, participant in p.participants do
-		if participant.userId == selfUserId then
+	for _, participant in data.participants do
+		if participant.userId == localUserId then
 			continue
 		end
 
+		local v2 = toCard(data, participant, p)
+
 		if isBeingRung(participant) then -- inferred equivalent call
-			otherParticipant = participant
-			break
+			table.insert(cards, v2)
+		else
+			table.insert(v, v2)
 		end
-
-		otherParticipant = participant
 	end
 
-	return otherParticipant
-end
-
-local function toCard(p)
-	local otherParticipant = getOtherParticipant(p)
-
-	if otherParticipant == nil then
-		if p.phase == FriendsCallingPhase.Ringing then
-			return {
-				userId = 0,
-				name = "",
-				statusText = "Ringing",
-				isMuted = false,
-				isSpeaking = false,
-				isDimmed = true,
-				showStatusAnimation = true
-			}
-		end
-
-		return v
-	else
-		local v2 = p.phase == FriendsCallingPhase.Ended
-		local v3 = otherParticipant.status == FriendsCallingParticipantStatus.Invited
-		local showStatusAnimation = p.phase == FriendsCallingPhase.Ringing
-		return {
-			userId = otherParticipant.userId,
-			name = tostring(otherParticipant.userId),
-			statusText = showStatusAnimation and "Ringing" or nil,
-			isMuted = otherParticipant.isLocalMuted,
-			isSpeaking = otherParticipant.isSpeaking,
-			isDimmed = showStatusAnimation or v2 or v3,
-			showStatusAnimation = showStatusAnimation
-		}
+	for _, v2 in v do
+		table.insert(cards, v2)
 	end
+
+	return cards
 end
 
-local function useCallPipViewModel()
+local function getSelfParticipant(data) -- 1 equivalent call inferred from this helper
+	local localUserId = getLocalUserId()
+
+	for _, participant in data.participants do
+		if participant.userId == localUserId then
+			return participant
+		end
+	end
+
+	return nil
+end
+
+local function useCallPipViewModel(data)
 	local friendsCallingStore = GetFriendsCallingStore(false)
-	local v2 = useSignalState(friendsCallingStore.getWindowView)
-	local v3 = useSignalState(friendsCallingStore.getCall)
-	local expandCount = useSignalState(friendsCallingStore.getExpandCount)
-	local ref = React.useRef(nil)
-	local at
+	local isExpanded = useSignalState(friendsCallingStore.getIsExpanded)
+	local mapped = Cryo.List.map(data.participants, function(p)
+		return (tostring(p.userId))
+	end)
 
-	if v3 and v3.phase == FriendsCallingPhase.Active then
-		local current = ref.current
-		local current2 = (current == nil or current.callId ~= v3.callId) and {
-				callId = v3.callId,
-				at = os.clock()
-			}
-			or current
+	local v = { (table.concat(mapped, ",")) }
+	local v2 = useSignalState((React.useMemo(function()
+		local namesByUserIds = UserProfileStore.get().fetchNamesByUserIds(mapped)
+		return Signals.createComputed(function(p)
+			local result = {}
 
-		if current ~= current2 then
-			ref.current = current2
+			for _, v2 in namesByUserIds(p).data do
+				result[v2.userId] = v2.names.getCombinedName(p)
+			end
+
+			return result
+		end)
+	end, v)))
+	local v3 = data.phase == FriendsCallingPhase.Active
+	local state, setState = React.useState(function()
+		if v3 then
+			return (os.clock())
 		end
 
-		at = current2.at
-	else
-		at = nil
+		return nil
+	end)
+
+	if v3 and state == nil then
+		setState(os.clock())
 	end
 
-	local participant
-
-	if v3 then
-		participant = toCard(v3)
-	else
-		participant = v
+	if not v3 then
+		state = nil
 	end
 
-	local enabled = v2.hasCall
-
-	if enabled then
-		enabled = v3 == nil or not isRingingForSomeoneElse(v3) -- inferred equivalent call
-	end
-
-	local callId = v3 and v3.callId or ""
-	local v4 = not v3 and "" or v3.phase.Name
+	local callId = data.callId
+	local name = data.phase.Name
 	React.useEffect(function()
 		Logger:debug(
-			"{} - pip applied: enabled={}, session={}, callId={}, phase={}, connectedAt={}",
+			"{} - pip applied: callId={}, phase={}, connectedAt={}",
 			script.Name,
-			tostring(enabled),
-			v2.session,
 			callId,
-			v4,
-			(tostring(at))
+			name,
+			(tostring(state))
 		)
-	end, { callId, at, enabled, v4, v2.session })
-	local v5 = {
-		enabled = enabled,
-		session = v2.session,
-		expandCount = expandCount,
-		connectedAt = at,
-		callId = 0,
-		participant = 0
+	end, { callId, state, name })
+	return {
+		isExpanded = isExpanded,
+		onExpand = friendsCallingStore.expand,
+		onCollapse = friendsCallingStore.collapse,
+		connectedAt = state,
+		isRinging = data.phase == FriendsCallingPhase.Ringing,
+		participants = toCards(data, v2),
+		selfParticipant = getSelfParticipant(data) -- inferred equivalent call
 	}
-	local callId2
-
-	if v3 then
-		callId2 = v3.callId
-	end
-
-	v5.callId = callId2
-	v5.participant = participant
-	return v5
 end
 
 return useCallPipViewModel

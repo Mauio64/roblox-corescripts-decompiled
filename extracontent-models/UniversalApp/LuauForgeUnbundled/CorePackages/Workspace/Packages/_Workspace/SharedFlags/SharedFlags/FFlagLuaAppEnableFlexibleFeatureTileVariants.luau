@@ -1,0 +1,4 @@
+local FFlagLuaAppEnableNxMRoduxApportioning = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppEnableNxMRoduxApportioning")
+local FFlagLuaAppDropUnsupportedTwoByOneAdLinks = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppDropUnsupportedTwoByOneAdLinks")
+
+return game:DefineFastFlag("LuaAppEnableFlexibleFeatureTileVariants", false) and FFlagLuaAppEnableNxMRoduxApportioning and FFlagLuaAppDropUnsupportedTwoByOneAdLinks

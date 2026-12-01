@@ -2,10 +2,14 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthComm
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/Foundation")
 
 local DividerWithText = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Components/DividerWithText")
+local fFlagLandingPageConsoleButtonVariants = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/SharedFlags").FFlagLandingPageConsoleButtonVariants
 local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/Localization").Hooks.useLocalization
 local ThirdPartyUserService = game:GetService("ThirdPartyUserService")
 
 local view = Foundation.View
+local button = Foundation.Button
+local buttonVariant = Foundation.Enums.ButtonVariant
+local inputSize = Foundation.Enums.InputSize
 local text = Foundation.Text
 local image = Foundation.Image
 local useTokens = Foundation.Hooks.useTokens
@@ -80,14 +84,40 @@ return function(props)
 			})
 		})
 	else
-		local v9, v10
+		local v9
+
+		if fFlagLandingPageConsoleButtonVariants and props.useFoundationButton then
+			v9 = React.createElement(
+				view,
+				{
+					LayoutOrder = 2,
+					tag = "size-full-0 auto-y radius-medium bg-surface-0"
+				},
+				{
+					Button = React.createElement(button, {
+						testId = "--auth-platform-account-switch-button",
+						variant = buttonVariant.Standard,
+						size = inputSize.Large,
+						width = UDim.new(1, 0),
+						icon = "xbox",
+						text = props.thirdPartyUserName,
+						isDisabled = props.isDisabled,
+						NextSelectionUp = props.nextSelectionUp,
+						onActivated = v6,
+						ref = props.buttonRef
+					})
+				}
+			)
+		end
+
+		local v10, v11
 
 		if props.isDisabled then
-			v9 = "stroke-muted"
-			v10 = "content-inverse-default"
+			v10 = "stroke-muted"
+			v11 = "content-inverse-default"
 		else
-			v9 = "stroke-action-subtle"
-			v10 = "content-default"
+			v10 = "stroke-action-subtle"
+			v11 = "content-default"
 		end
 
 		return React.createElement(
@@ -110,10 +140,10 @@ return function(props)
 					text = not v7 and "" or v7.dividerText,
 					padding = v5.Size.Size_800
 				}),
-				SwitchAccountButton = React.createElement(view, {
+				SwitchAccountButton = v9 or React.createElement(view, {
 					LayoutOrder = 2,
 					Size = UDim2.new(1, 0, 0, v5.Size.Size_1200),
-					tag = "row gap-medium align-y-center align-x-center radius-medium " .. v9,
+					tag = "row gap-medium align-y-center align-x-center radius-medium " .. v10,
 					ref = props.buttonRef,
 					testId = "--auth-platform-account-switch-button",
 					selection = v8,
@@ -124,12 +154,12 @@ return function(props)
 						LayoutOrder = 0,
 						Image = "rbxasset://textures/ui/Shell/Icons/PlatformLogo.png",
 						Size = UDim2.fromOffset(v5.Size.Size_400, v5.Size.Size_400),
-						tag = "align-x-center align-x-left align-y-center " .. v10
+						tag = "align-x-center align-x-left align-y-center " .. v11
 					}),
 					Text = React.createElement(text, {
 						LayoutOrder = 1,
 						Text = props.thirdPartyUserName,
-						tag = "auto-xy " .. v10
+						tag = "auto-xy " .. v11
 					})
 				})
 			}

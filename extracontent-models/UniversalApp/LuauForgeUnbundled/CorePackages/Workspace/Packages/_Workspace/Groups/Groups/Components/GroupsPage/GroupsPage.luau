@@ -2,7 +2,10 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/R
 local useEffectOnce = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/RoactUtils").Hooks.useEffectOnce
 
 local fFlagEnableGroupOverviewPane = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/SharedFlags").FFlagEnableGroupOverviewPane
-local v5 = if fFlagEnableGroupOverviewPane then require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Hooks/useIsCompactTouch") else nil
+local fFlagEnableGroupSidebarSdui = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/SharedFlags").FFlagEnableGroupSidebarSdui
+
+local v5 = nil
+local v6 = if fFlagEnableGroupOverviewPane then require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Hooks/useIsCompactTouch") else nil
 
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Foundation")
 local view = Foundation.View
@@ -10,7 +13,7 @@ local useTokens = Foundation.Hooks.useTokens
 
 local fullscreenPageWithSafeArea = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/AppBlox").FullscreenPageWithSafeArea
 
-local v6 = if fFlagEnableGroupOverviewPane then require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Components/GroupOverviewPane") else nil
+local v7 = if fFlagEnableGroupOverviewPane then require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Components/GroupOverviewPane") else nil
 
 local module3 = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Components/GroupsList")
 local useGroupsWrapperContext = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Contexts/useGroupsWrapperContext")
@@ -20,28 +23,33 @@ local useGroupsAnalytics = require("@game/CorePackages/Workspace/Packages/_Works
 local EventNames = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Analytics/EventNames")
 
 local function GroupsPage(p2)
-	local v7 = useGroupsWrapperContext()
-	local v8 = useTokens()
-	local v9 = useGroupsListData(v7.userId)
-	local v10 = useGroupsAnalytics()
+	if fFlagEnableGroupSidebarSdui then
+		v5 = v5 or require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Components/GroupSidebarPage")
+		return React.createElement(v5)
+	end
 
-	local v11 = if fFlagEnableGroupOverviewPane then v5() else false
+	local v8 = useGroupsWrapperContext()
+	local v9 = useTokens()
+	local v10 = useGroupsListData(v8.userId)
+	local v11 = useGroupsAnalytics()
+
+	local v12 = if fFlagEnableGroupOverviewPane then v6() else false
 
 	useEffectOnce(function()
-		v10.fireAnalyticsEvent(EventNames.GroupsListPageExposure)
-	end, not (v9.isLoading or v9.loadFailure))
+		v11.fireAnalyticsEvent(EventNames.GroupsListPageExposure)
+	end, not (v10.isLoading or v10.loadFailure))
 
 	local element = React.createElement(module3, {
 		layoutOrder = 1,
-		groupsList = v9.groupsList,
-		canCreateGroup = v9.canCreateGroup,
-		isLoading = v9.isLoading,
-		loadFailure = v9.loadFailure
+		groupsList = v10.groupsList,
+		canCreateGroup = v10.canCreateGroup,
+		isLoading = v10.isLoading,
+		loadFailure = v10.loadFailure
 	})
-	local v12
+	local v13
 
-	if fFlagEnableGroupOverviewPane and not v11 then
-		v12 = React.createElement(
+	if fFlagEnableGroupOverviewPane and not v12 then
+		v13 = React.createElement(
 			view,
 			{ testId = "GroupsPage.DesktopLayout", tag = "row size-full-full" },
 			{
@@ -58,7 +66,7 @@ local function GroupsPage(p2)
 				Divider = React.createElement(view, {
 					LayoutOrder = 2,
 					Size = UDim2.new(0, 1, 1, 0),
-					backgroundStyle = v8.Color.Surface.Surface_300,
+					backgroundStyle = v9.Color.Surface.Surface_300,
 					testId = "GroupsPage.Divider"
 				}),
 				MainPage = React.createElement(
@@ -69,16 +77,16 @@ local function GroupsPage(p2)
 						testId = "GroupsPage.Overview"
 					},
 					{
-						GroupOverviewPane = React.createElement(v6, {
-							groupId = v7.groupId,
-							source = v7.groupOverviewPaneSource
+						GroupOverviewPane = React.createElement(v7, {
+							groupId = v8.groupId,
+							source = v8.groupOverviewPaneSource
 						})
 					}
 				)
 			}
 		)
 	else
-		v12 = React.createElement(
+		v13 = React.createElement(
 			view,
 			{
 				tag = "col size-full-full padding-x-xlarge padding-y-xxlarge",
@@ -92,10 +100,10 @@ local function GroupsPage(p2)
 		fullscreenPageWithSafeArea,
 		{
 			includeStatusBar = true,
-			BackgroundColor3 = v8.Color.Surface.Surface_0.Color3,
-			BackgroundTransparency = v8.Color.Surface.Surface_0.Transparency
+			BackgroundColor3 = v9.Color.Surface.Surface_0.Color3,
+			BackgroundTransparency = v9.Color.Surface.Surface_0.Transparency
 		},
-		{ GroupsPageContent = v12 }
+		{ GroupsPageContent = v13 }
 	)
 end
 

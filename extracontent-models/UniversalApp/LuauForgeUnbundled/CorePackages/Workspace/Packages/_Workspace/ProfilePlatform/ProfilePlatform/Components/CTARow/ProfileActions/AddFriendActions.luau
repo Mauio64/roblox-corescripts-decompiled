@@ -3,6 +3,8 @@ local HttpService = game:GetService("HttpService")
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Foundation")
 local UIBlox = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/UIBlox")
 local SocialCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SocialCommon")
+local Promise = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Promise")
+local appPage = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/RobloxAppEnums").AppPage
 
 local images = UIBlox.App.ImageSet.Images
 local buttonVariant = Foundation.Enums.ButtonVariant
@@ -11,6 +13,7 @@ local setCurrentToastMessage = require("@game/CorePackages/Workspace/Packages/_W
 local GroupsNetworking = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Networking/GroupsNetworking")
 local refreshProfilePlatformActionInfo = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Networking/refreshProfilePlatformActionInfo")
 local refreshProfilePlatform = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Networking/refreshProfilePlatform")
+local SeededPymk = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Networking/SeededPymk")
 local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Constants")
 local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Enums")
 require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/CTARow/Types")
@@ -21,10 +24,21 @@ local fFlagMigrateFriendshipStatusesRemainingActions = require("@game/CorePackag
 local friendsStoreChallengeNetwork = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Networking/friendsStoreChallengeNetwork")
 
 local fFlagEnableFriendsStoreChallengeInterceptor = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableFriendsStoreChallengeInterceptor
+local fFlagProfilePlatformSeededPymk = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfilePlatformSeededPymk
 local v5 = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/DataHydration").Friends.FriendsStore.get()
 
 local USER_FRIENDING_ERRORS = Constants.USER_FRIENDING_ERRORS
 local STATUS_CODES = Constants.STATUS_CODES
+
+local function loadSeededPymkRow(data)
+	local profileSessionId = data.profileWrapperContext.profileSessionId
+
+	if data.buttonSurface ~= Enums.ButtonSurface.Actions or profileSessionId == nil then
+		return
+	end
+
+	Promise.try(SeededPymk.fetchSeededPymkPage, profileSessionId, data.profileId, appPage.ProfilePlatform):catch(function() end)
+end
 
 local function setErrorToast(data, p2, p3)
 	local function getErrorToastMessage(statusCode, p4)
@@ -122,6 +136,10 @@ return {
 					end
 
 					return v9:andThen(function()
+						if fFlagProfilePlatformSeededPymk then
+							loadSeededPymkRow(data)
+						end
+
 						return data.dispatch(refreshProfilePlatformActionInfo(data.profileId, data.actionsComponentRequest))
 					end):catch(function(p2)
 						setErrorToast(data, Enums.ProfileActions.AddFriend, p2)

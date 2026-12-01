@@ -46,7 +46,7 @@ local useUiStatus = require(SduiSharedUtilities.hooks.useUiStatus)
 local useDataUpdatedTimestamp = require(SduiSharedUtilities.hooks.useDataUpdatedTimestamp)
 local SduiIntegrationTypes2 = require(SduiSharedUtilities.SduiIntegrationTypes)
 local UiStatus = SduiIntegrationTypes2.UiStatus
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagLuaAppSduiPageEntryPointSnackbar = SharedFlags2.FFlagLuaAppSduiPageEntryPointSnackbar
 local SharedFlags3 = require(parent.SharedFlags)
@@ -59,10 +59,6 @@ local SharedFlags6 = require(parent.SharedFlags)
 local FFlagAppThemeHalloween2026HomeBackground = SharedFlags6.FFlagAppThemeHalloween2026HomeBackground
 local SharedFlags7 = require(parent.SharedFlags)
 local FFlagSduiVerticalFeedScrollTelemetry = SharedFlags7.FFlagSduiVerticalFeedScrollTelemetry
-local SharedFlags8 = require(parent.SharedFlags)
-local FFlagLuaAppSduiVideoThumbnail = SharedFlags8.FFlagLuaAppSduiVideoThumbnail
-local SharedFlags9 = require(parent.SharedFlags)
-local FFlagLuaAppOneByTwoHoverIdleAutoplay = SharedFlags9.FFlagLuaAppOneByTwoHoverIdleAutoplay
 
 local function SduiPageEntryPoint(props, p)
 	local appPage = props.appPage
@@ -172,14 +168,6 @@ local function SduiPageEntryPoint(props, p)
 
 	local state2, setState2 = React.useState(nil)
 
-	local routeName = props.routeName
-	local scrollAway = props.scrollAway
-	local v11
-
-	if FFlagLuaAppSduiVideoThumbnail or FFlagLuaAppOneByTwoHoverIdleAutoplay then
-		v11 = props.videoPlaybackContext
-	end
-
 	local sduiContext = useCreateClientBindingSduiContext(
 		appPage,
 		state2,
@@ -187,11 +175,11 @@ local function SduiPageEntryPoint(props, p)
 		v10,
 		configKey,
 		nil,
-		routeName,
-		scrollAway,
-		v11
+		props.routeName,
+		props.scrollAway,
+		props.videoPlaybackContext
 	)
-	local v12 = state == nil
+	local v11 = state == nil
 	local useMemo = React.useMemo
 	local function fn()
 		if componentConfig == nil then
@@ -200,7 +188,7 @@ local function SduiPageEntryPoint(props, p)
 
 		local sduiComponentWrapper = getSduiComponentWrapper(componentConfig)
 		local createElement = React.createElement
-		local v13 = {
+		local v12 = {
 			debugName = formatted,
 			componentConfig = componentConfig,
 			sduiContext = sduiContext,
@@ -244,8 +232,8 @@ local function SduiPageEntryPoint(props, p)
 		end
 
 		extraLocalProps.backgroundStyle = backgroundStyle
-		v13.extraLocalProps = extraLocalProps
-		return createElement(sduiComponentWrapper, v13)
+		v12.extraLocalProps = extraLocalProps
+		return createElement(sduiComponentWrapper, v12)
 	end
 
 	local contentTag = props.contentTag
@@ -266,10 +254,10 @@ local function SduiPageEntryPoint(props, p)
 		scrollPerformanceIntervalName = props.scrollPerformanceIntervalName
 	end
 
-	local v13
+	local v12
 
 	if FFlagAppThemeHalloween2026HomeBackground then
-		v13 = props.feedBackgroundStyle
+		v12 = props.feedBackgroundStyle
 	end
 
 	local content = useMemo(fn, {
@@ -285,19 +273,19 @@ local function SduiPageEntryPoint(props, p)
 		scrollToSelectionRevealOnly,
 		onScrollDirectionChanged,
 		scrollPerformanceIntervalName,
-		v13
+		v12
 	})
 
-	local v14 = props.scrollingFrameRef ~= nil
+	local v13 = props.scrollingFrameRef ~= nil
 
 	local createElement = React.createElement
 	local layoutTagsByTag = {
 		[React.Tag] = props.layoutTag,
-		Size = UDim2.new(1, 0, v14 and 0 or 1, 0)
+		Size = UDim2.new(1, 0, v13 and 0 or 1, 0)
 	}
 	local automaticSize
 
-	if v14 then
+	if v13 then
 		automaticSize = Enum.AutomaticSize.Y
 	end
 
@@ -316,7 +304,7 @@ local function SduiPageEntryPoint(props, p)
 
 	layoutTagsByTag.ref = ref
 	layoutTagsByTag.ClipsDescendants = props.clipsDescendantsOverride == nil or props.clipsDescendantsOverride
-	local v15 = {
+	local v14 = {
 		UIListLayout = React.createElement("UIListLayout", {
 			FillDirection = Enum.FillDirection.Vertical,
 			SortOrder = Enum.SortOrder.LayoutOrder,
@@ -335,10 +323,10 @@ local function SduiPageEntryPoint(props, p)
 		})
 	end
 
-	v15.PageTopPadding = pageTopPadding
+	v14.PageTopPadding = pageTopPadding
 	local pageHeader
 
-	if not (v12 or not props.includeNavigationHeaderBar) then
+	if not (v11 or not props.includeNavigationHeaderBar) then
 		pageHeader = React.createElement(SduiPageNavigationHeader, {
 			title = title,
 			contentTag = props.headerContentTag or CompositionTags.ContentRegion.Header,
@@ -350,7 +338,7 @@ local function SduiPageEntryPoint(props, p)
 		})
 	end
 
-	v15.PageHeader = pageHeader
+	v14.PageHeader = pageHeader
 	local pageBody
 
 	if v5 then
@@ -374,9 +362,9 @@ local function SduiPageEntryPoint(props, p)
 		end
 	else
 		local createElement2 = React.createElement
-		local v16 = {
+		local v15 = {
 			BorderSizePixel = 0,
-			Size = UDim2.new(1, 0, v14 and 0 or 1, 0),
+			Size = UDim2.new(1, 0, v13 and 0 or 1, 0),
 			AutomaticSize = 0,
 			BackgroundTransparency = 1,
 			LayoutOrder = 2,
@@ -384,29 +372,29 @@ local function SduiPageEntryPoint(props, p)
 		}
 		local automaticSize2
 
-		if v14 then
+		if v13 then
 			automaticSize2 = Enum.AutomaticSize.Y
 		end
 
-		v16.AutomaticSize = automaticSize2
+		v15.AutomaticSize = automaticSize2
 
-		v16.ref = setState2
+		v15.ref = setState2
 		local uiFlexItem
 
-		if not v14 then
+		if not v13 then
 			uiFlexItem = React.createElement("UIFlexItem", { FlexMode = Enum.UIFlexMode.Fill })
 		end
 
-		if v12 then
+		if v11 then
 			content = nil
 		elseif FFlagSduiPageEntryPointResolvedSlot and props.resolvedSlot then
 			content = props.resolvedSlot
 		end
 
-		pageBody = createElement2("Frame", v16, { UIFlexItem = uiFlexItem, Content = content })
+		pageBody = createElement2("Frame", v15, { UIFlexItem = uiFlexItem, Content = content })
 	end
 
-	v15.PageBody = pageBody
+	v14.PageBody = pageBody
 	local snackbarPortal
 
 	if v9 and v9.snackbarConfig then
@@ -419,7 +407,7 @@ local function SduiPageEntryPoint(props, p)
 					IgnoreGuiInset = true
 				},
 				{
-					Snackbar = React.createElement(Snackbar, {
+					Snackbar = React.createElement(Snackbar_DEPRECATED, {
 						title = v9.snackbarConfig.title,
 						icon = v9.snackbarConfig.icon,
 						Position = UDim2.new(0.5, 0, 1, -v.Padding.XLarge),
@@ -432,8 +420,8 @@ local function SduiPageEntryPoint(props, p)
 		}, CoreGui)
 	end
 
-	v15.SnackbarPortal = snackbarPortal
-	return createElement("Frame", layoutTagsByTag, v15)
+	v14.SnackbarPortal = snackbarPortal
+	return createElement("Frame", layoutTagsByTag, v14)
 end
 
 if FFlagSduiPageEntryUseSharedHooks then

@@ -1,7 +1,31 @@
 local SduiPolicyFieldKey = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/ClientBinding/SduiPolicyFieldKey")
 require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/UniversalAppPolicy")
 
+local fFlagSduiConditionalPropsAppPolicyCondition = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SharedFlags").FFlagSduiConditionalPropsAppPolicyCondition
+
 local function resolveSduiPolicyField(data, p2)
+	if fFlagSduiConditionalPropsAppPolicyCondition then
+		if p2 == SduiPolicyFieldKey.showInContextPersonalizedRecommendationsSearchOmnisearchExperiences then
+			return true, data.getShowInContextPersonalizedRecommendationsSearchOmnisearchExperiences()
+		end
+
+		if p2 == SduiPolicyFieldKey.showInContextPersonalizedRecommendationsSearchPowerSearch then
+			return true, data.getShowInContextPersonalizedRecommendationsSearchPowerSearch()
+		end
+
+		if p2 == SduiPolicyFieldKey.showInContextPersonalizedRecommendationsSearchMarketplace then
+			return true, data.getShowInContextPersonalizedRecommendationsSearchMarketplace()
+		end
+
+		if p2 == SduiPolicyFieldKey.showInContextPersonalizedRecommendationsSearchOmnisearchGameItems then
+			return true, data.getShowInContextPersonalizedRecommendationsSearchOmnisearchGameItems()
+		end
+
+		if p2 == SduiPolicyFieldKey.showInContextPersonalizedRecommendationsSettings then
+			return true, data.getShowInContextPersonalizedRecommendationsSettings()
+		end
+	end
+
 	if p2 == SduiPolicyFieldKey.SearchBar then
 		return true, data.getSearchBar()
 	end

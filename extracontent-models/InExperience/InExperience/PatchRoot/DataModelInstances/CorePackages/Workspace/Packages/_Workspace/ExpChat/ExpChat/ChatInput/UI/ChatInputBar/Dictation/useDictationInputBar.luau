@@ -9,6 +9,8 @@ local useAsync = ReactUtils.useAsync
 local SignalsReact = require(parent.SignalsReact)
 local NotificationModalsManager = require(parent.NotificationModalsManager)
 local SetUIBloxToast = NotificationModalsManager.SetUIBloxToast
+local IxpServiceWrapper = require(parent.IxpServiceWrapper)
+local IXPServiceWrapper = IxpServiceWrapper.IXPServiceWrapper
 
 local LinkingProtocol = require(parent.LinkingProtocol)
 local default = LinkingProtocol.LinkingProtocol.default
@@ -33,6 +35,13 @@ local FFlagExpChatDictationU13PolicyToast = require(ExpChat.Flags.FFlagExpChatDi
 local FFlagExpChatDictationMicToastFix = require(ExpChat.Flags.FFlagExpChatDictationMicToastFix)
 local FFlagExpChatDictationStopOnRateLimit = require(ExpChat.Flags.FFlagExpChatDictationStopOnRateLimit)
 local defineFastFlag = game:DefineFastFlag("ExpChatDictationMicToastAnalytics", false)
+
+local FFlagExpChatContinuousDictationIxpExposure = require(ExpChat.Flags.FFlagExpChatContinuousDictationIxpExposure)
+
+local defineFastString = game:DefineFastString(
+	"ExpChatContinuousDictationIxpLayer",
+	"UniverseChat.Dictation-Continuous-Follow-Ups"
+)
 
 local v = {
 	"CoreScripts.TextChat.ChatWindow.TranscriptionNoMicAccessToastBody",
@@ -450,7 +459,19 @@ local function useDictationInputBar(data)
 	local isTranscribing = state == dictationState.Transcribing
 	local isListening = state == dictationState.Listening
 
-	local startDictation = dictation.startDictation
+	local v13 = dictation.startDictation
+
+	if FFlagExpChatContinuousDictationIxpExposure then
+		local v14 = v13
+		v13 = React.useCallback(function(p)
+			if p == DictationMode.Continuous then
+				IXPServiceWrapper:LogFlagLinkedUserLayerExposure(defineFastString)
+			end
+
+			v14(p)
+		end, { v14 })
+	end
+
 	local stopDictation = dictation.stopDictation
 
 	if FFlagExpChatDictationStopOnSafetyIntervention then
@@ -494,27 +515,27 @@ local function useDictationInputBar(data)
 		continuous = DictationMode.Continuous
 	end
 
-	local v13
+	local v14
 
 	if
 		FFlagExpChatDictationFTUX
 		and FFlagExpChatLongPressContinuousDictation
 		and not FFlagExpChatDictationVoiceTypingModeSetting
 	then
-		v13 = useDictationFTUX({
+		v14 = useDictationFTUX({
 			isEligible = v4,
 			isComposing = data.inputText ~= "",
 			isActive = state ~= dictationState.Idle
 		})
 	else
-		v13 = nil
+		v14 = nil
 	end
 
 	if ref3 then
-		ref3.current = v13
+		ref3.current = v14
 	end
 
-	local v14 = React.useCallback(function()
+	local v15 = React.useCallback(function()
 		if dictation.getDictationState(false) == dictationState.Recording then
 			ref.current = true
 			stopDictation()
@@ -522,19 +543,19 @@ local function useDictationInputBar(data)
 			ref.current = false
 			v3.logMicClick(tapDictationMode, DictationAnalytics.EntryPoints.Tap)
 
-			if FFlagExpChatDictationFTUX and v13 and v13.shouldShow then
-				v13.dismiss()
+			if FFlagExpChatDictationFTUX and v14 and v14.shouldShow then
+				v14.dismiss()
 			elseif ref4 then
 				ref4.current = true
 			end
 
-			startDictation(tapDictationMode)
+			v13(tapDictationMode)
 		end
 	end, {
 		tapDictationMode,
-		startDictation,
-		stopDictation,
 		v13,
+		stopDictation,
+		v14,
 		dictation.getDictationState,
 		ref4,
 		v3.logMicClick
@@ -544,13 +565,13 @@ local function useDictationInputBar(data)
 		if dictation.getDictationState(false) == dictationState.Idle then
 			v3.logMicClick(DictationMode.Continuous, DictationAnalytics.EntryPoints.LongPress)
 
-			if FFlagExpChatDictationFTUX and v13 and v13.shouldShow then
-				v13.dismiss()
+			if FFlagExpChatDictationFTUX and v14 and v14.shouldShow then
+				v14.dismiss()
 			end
 
-			startDictation(DictationMode.Continuous)
+			v13(DictationMode.Continuous)
 		end
-	end, { dictation.getDictationState, startDictation, v13, v3.logMicClick })
+	end, { dictation.getDictationState, v13, v14, v3.logMicClick })
 
 	if continuous ~= DictationMode.Continuous then
 		onLongPress = nil
@@ -563,10 +584,10 @@ local function useDictationInputBar(data)
 		isListening = isListening,
 		isDictationEligible = v4,
 		dictation = dictation,
-		onMicTap = v14,
-		micGestureHandlers = useLongPress({ onLongPress = onLongPress, onTap = v14 }),
+		onMicTap = v15,
+		micGestureHandlers = useLongPress({ onLongPress = onLongPress, onTap = v15 }),
 		micCursor = micCursor,
-		ftux = v13,
+		ftux = v14,
 		micButtonSlotRef = ref2,
 		onWaveformSample = onWaveformSample,
 		transcribedSamplesBinding = v12.binding,

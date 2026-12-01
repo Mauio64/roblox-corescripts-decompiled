@@ -26,6 +26,7 @@ local SocialLibraries = require(AppChat.SocialLibraries)
 local pruneConsecutiveNewLines = SocialLibraries.Utils.pruneConsecutiveNewLines
 local getModeratedMaskText = require(AppChat.Utils.getModeratedMaskText)
 local FFlagAppChatEnableAutotranslation = require(AppChat.Flags.FFlagAppChatEnableAutotranslation)
+local FFlagAppChatSkipUnsupportedReplyQuote = require(AppChat.Flags.FFlagAppChatSkipUnsupportedReplyQuote)
 local MessageModel = require(AppChat.Models.MessageModel)
 
 local Foundation = require(parent.Foundation)
@@ -44,7 +45,7 @@ local v = {
 
 local v2 = { component = HiddenMessage, name = "Hidden", paddingOffset = 0 }
 
-local function getMessageComponent(p) -- 2 equivalent calls inferred from this helper
+local function getMessageComponent(p) -- 3 equivalent calls inferred from this helper
 	if p and p.visibility == MessageModel.VisibilityTypes.Hidden then
 		return v2
 	end
@@ -145,7 +146,11 @@ return function(p)
 
 	text = union.moderated and getModeratedText(text) or text -- inferred equivalent call
 
-	local content = union.repliesTo and union.repliesTo.messageType and union.repliesTo.content
+	local v7 = union.repliesTo and union.repliesTo.messageType and union.repliesTo.content
+
+	if FFlagAppChatSkipUnsupportedReplyQuote and v7 and not getMessageComponent(union.repliesTo) then -- inferred equivalent call
+		v7 = false
+	end
 
 	local bodyLarge = v4.Typography.BodyLarge
 	local fontSize = bodyLarge.FontSize
@@ -175,7 +180,7 @@ return function(p)
 				}, options or {})
 				local repliesTo
 
-				if content then
+				if v7 then
 					repliesTo = React.createElement(getMessageComponent(union.repliesTo).component, { -- inferred equivalent call
 						additionalProps = union.additionalProps,
 						font = bodyLarge.Font,
@@ -213,7 +218,7 @@ return function(p)
 				local name = messageComponent.name
 				local createElement3 = React.createElement
 				local component = messageComponent.component
-				local v7 = {
+				local v8 = {
 					additionalProps = union.additionalProps,
 					font = bodyLarge.Font,
 					hasTail = union.isNewSender == true,
@@ -241,14 +246,14 @@ return function(p)
 					isPressed = props.isPressed
 				end
 
-				v7.isPressed = isPressed
+				v8.isPressed = isPressed
 				local bubbleRef
 
 				if props then
 					bubbleRef = props.bubbleRef
 				end
 
-				v7.bubbleRef = bubbleRef
+				v8.bubbleRef = bubbleRef
 				local maxWidth
 
 				if FFlagAppChatEnableAutotranslation then
@@ -257,22 +262,22 @@ return function(p)
 					maxWidth = v5(v6, text, fontSize, bodyLarge.Font)
 				end
 
-				v7.maxWidth = maxWidth
+				v8.maxWidth = maxWidth
 
-				v7.messageDefaultNoticeText = union.messageDefaultNoticeText
-				v7.messageModeratedNoticeText = union.messageModeratedNoticeText
-				v7.parentWidth = union.parentWidth
-				v7.text = text
-				v7.textSize = fontSize
-				v7.wideMode = union.wideMode
-				v7.LayoutOrder = union.isIncoming and 1 or 2
+				v8.messageDefaultNoticeText = union.messageDefaultNoticeText
+				v8.messageModeratedNoticeText = union.messageModeratedNoticeText
+				v8.parentWidth = union.parentWidth
+				v8.text = text
+				v8.textSize = fontSize
+				v8.wideMode = union.wideMode
+				v8.LayoutOrder = union.isIncoming and 1 or 2
 				local translatedText
 
 				if FFlagAppChatEnableAutotranslation then
 					translatedText = union.translatedText
 				end
 
-				v7.translatedText = translatedText
+				v8.translatedText = translatedText
 				return createElement(Image, union2, {
 					repliesTo = repliesTo,
 					mainMessage = createElement2(
@@ -282,7 +287,7 @@ return function(p)
 							LayoutOrder = 2,
 							ref = ref
 						},
-						{ Icons = icons, [name] = createElement3(component, v7) }
+						{ Icons = icons, [name] = createElement3(component, v8) }
 					)
 				})
 			end

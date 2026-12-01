@@ -8,6 +8,7 @@ local AvatarExperienceAnalytics = require(parent.AvatarExperienceAnalytics)
 local MarketplaceUnifiedItemType = AvatarExperienceAnalytics.UnifiedEventLogEnums.MarketplaceUnifiedItemType
 
 local getInExperienceShopStore = require(InExperienceShop.Stores.getInExperienceShopStore)
+local FFlagEnableNotificationsBuyModalSurface = require(InExperienceShop.Flags.FFlagEnableNotificationsBuyModalSurface)
 local FFlagFreeTrialChipBuyAnimation = require(InExperienceShop.Flags.FFlagFreeTrialChipBuyAnimation)
 local FFlagTrialNotificationTopBarChipOnStudio = require(InExperienceShop.Flags.FFlagTrialNotificationTopBarChipOnStudio)
 local FIntFreeTrialUpsellTimerSecs = require(InExperienceShop.Flags.FIntFreeTrialUpsellTimerSecs)
@@ -265,7 +266,14 @@ local function promptPurchase()
 	end
 
 	local initiateShopItemPurchase = require(InExperienceShop.initiateShopItemPurchase)
-	initiateShopItemPurchase(v11, "GamePass")
+	local topBarChip
+
+	if FFlagEnableNotificationsBuyModalSurface then
+		local PurchasePromptLite = require(parent.PurchasePromptLite)
+		topBarChip = PurchasePromptLite.Enums.ProductPurchaseSurface.TopBarChip
+	end
+
+	initiateShopItemPurchase(v11, "GamePass", nil, nil, topBarChip)
 end
 
 local function scheduleUpsellTimer(p: string, p2) -- 1 equivalent call inferred from this helper

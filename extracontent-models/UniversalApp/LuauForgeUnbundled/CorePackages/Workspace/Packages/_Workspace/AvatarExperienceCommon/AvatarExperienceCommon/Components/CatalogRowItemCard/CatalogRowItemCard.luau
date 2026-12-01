@@ -23,6 +23,7 @@ local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/_Wo
 local fFlagAXDurablesForMIS = AvatarExperienceFlags.FFlagAXDurablesForMIS
 local fFlagAXDurables2Option = AvatarExperienceFlags.FFlagAXDurables2Option
 local fFlagAXMISOffersChip = AvatarExperienceFlags.FFlagAXMISOffersChip
+local fFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
 local fFlagAXMarketplaceItemCardIndicatorStack = AvatarExperienceFlags.FFlagAXMarketplaceItemCardIndicatorStack
 local fFlagAXMarketplaceLicensingItemCards = AvatarExperienceFlags.FFlagAXMarketplaceLicensingItemCards
 local fFlagAXGifting = AvatarExperienceFlags.FFlagAXGifting
@@ -206,6 +207,7 @@ return (React.forwardRef(function(props, ref)
 		wearTimeSelectedOptionInList = 0,
 		onRemove = 0,
 		giftButton = 0,
+		actionButton = 0,
 		hideTimedOptionSelections = 0,
 		LayoutOrder = 2,
 		Size = 0,
@@ -252,18 +254,20 @@ return (React.forwardRef(function(props, ref)
 	v19.onRemove = v31
 	local v32 = if fFlagAXGifting then props.giftButton else nil
 	v19.giftButton = v32
-	local v33 = if fFlagAXDurables2Option then props.hideTimedOptionSelections else nil
-	v19.hideTimedOptionSelections = v33
+	local v33 = if fFlagAXIaBPlusExclusiveUpsell then props.actionButton else nil
+	v19.actionButton = v33
+	local v34 = if fFlagAXDurables2Option then props.hideTimedOptionSelections else nil
+	v19.hideTimedOptionSelections = v34
 
 	v19.Size = props.footerSize
-	local v34 = if props.footerAutomaticSize then props.footerAutomaticSize else Enum.AutomaticSize.Y
-	v19.AutomaticSize = v34
-	local v35 = if fFlagAXMISOffersChip then props.offersLocalized else nil
-	v19.offersLocalized = v35
-	local v36 = if fFlagAXMISOffersChip then props.offerApplied else nil
-	v19.offerApplied = v36
-	local v37 = if fFlagAXDurables2Option then props.showOfferPillTooltip else nil
-	v19.showOfferPillTooltip = v37
+	local v35 = if props.footerAutomaticSize then props.footerAutomaticSize else Enum.AutomaticSize.Y
+	v19.AutomaticSize = v35
+	local v36 = if fFlagAXMISOffersChip then props.offersLocalized else nil
+	v19.offersLocalized = v36
+	local v37 = if fFlagAXMISOffersChip then props.offerApplied else nil
+	v19.offerApplied = v37
+	local v38 = if fFlagAXDurables2Option then props.showOfferPillTooltip else nil
+	v19.showOfferPillTooltip = v38
 	children.Footer = createElement3(CatalogRowItemCardFooter, v19)
 	return createElement("TextButton", v13, children)
 end))

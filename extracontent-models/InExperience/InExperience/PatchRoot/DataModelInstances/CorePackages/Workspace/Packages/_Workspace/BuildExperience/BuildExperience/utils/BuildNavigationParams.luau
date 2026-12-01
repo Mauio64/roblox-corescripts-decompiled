@@ -4,6 +4,7 @@ local parent = BuildExperience.Parent
 require(parent.DataHydration.CreatorAgentChat)
 require(BuildExperience.Chat.chatTypes)
 local BuildNavigationParams = {}
+BuildNavigationParams.BUILD_HOME_SCREEN = "BuildHome"
 BuildNavigationParams.BUILD_CHAT_SCREEN = "BuildChat"
 
 function BuildNavigationParams.getTarget(p)

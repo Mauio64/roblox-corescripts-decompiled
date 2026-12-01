@@ -30,8 +30,6 @@ local FFlagMomentsFtuxTooltipCreateCopy = require("@game/CorePackages/Workspace/
 local FFlagMomentsFixFeedForDeviceSafeInsets = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsFixFeedForDeviceSafeInsets")
 local shouldUseDeviceSafeInsets = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/Display").shouldUseDeviceSafeInsets
 
-local fFlagMomentsCreationFeatureGate = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsCreationFeatureGate
-
 local function renderFeedTypeChips(feedTypeChips)
 	local children = {}
 
@@ -190,7 +188,7 @@ local function MomentsHeaderView(props)
 		if props.showInteractiveButtons then
 			local v7
 
-			if props.showCreateButton or not fFlagMomentsCreationFeatureGate then
+			if props.showCreateButton then
 				local v8
 
 				if fFlagMomentsCreateAvatarPosts then

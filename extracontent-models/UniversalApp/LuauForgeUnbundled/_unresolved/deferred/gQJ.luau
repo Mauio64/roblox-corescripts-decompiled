@@ -1,52 +1,154 @@
-local CorePackages = game:GetService("CorePackages")
+local BrowserService = game:GetService("BrowserService")
+local HttpService = game:GetService("HttpService")
 
-local Roact = require(CorePackages.Packages.Roact)
-local React = require(CorePackages.Packages.React)
+local module = require("@luauforge/bundled/dGC")
+local module2 = require("@luauforge/bundled/eoF")
+local useSheetNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/FoundationFork/Sheet/useSheetNavigation")
+local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
+local module4 = require("@luauforge/bundled/eoO")
+local module5 = require("@luauforge/bundled/ejX")
+local module6 = require("@luauforge/bundled/epq")
+local module7 = require("@luauforge/bundled/epb")
 
-local module = require("@luauforge/deferred/gQK")
-local useAXAnimateScrollFrame = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon").Components.AnimatedScrollingFrame.useAXAnimateScrollFrame
+local roactAppPolicy = require("@game/CorePackages/Workspace/Packages/UniversalAppPolicy").RoactAppPolicy
+local module8 = require("@luauforge/bundled/epr")
 
-local module2 = require("@luauforge/deferred/gPP")
+local module9 = require("@luauforge/bundled/gQK")
+local module10 = require("@luauforge/deferred/gQL")
+local module11 = require("@luauforge/deferred/gQM")
+local module12 = require("@luauforge/bundled/gnq")
+local module13 = require("@luauforge/bundled/gnY")
+local module14 = require("@luauforge/bundled/gAY")
 
-local fFlagAXItemDetailsSdui = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXItemDetailsSdui
+local module15 = require("@luauforge/bundled/eps")
 
-local function fn(): nil
-	return nil
+local extended = module2.PureComponent:extend("WeChatLoginWrapper")
+
+function extended:init()
+	self.state = { showingBrowser = true, hasAuthenticated = false }
+
+	function self.openWWWLogin()
+		BrowserService:OpenWeChatAuthWindow()
+		self:setState({ showingBrowser = true })
+	end
+	function self.onBrowserWindowClosed()
+		self:setState({ showingBrowser = false })
+	end
+	function self.onAuthTokenUpdated()
+		local appPolicy = self.props.appPolicy
+		self.props.launchApp(
+			self.props.networking,
+			self.props.omniRecommendationsRequest,
+			self.props.analytics,
+			appPolicy
+		)
+	end
+	function self.onJavascriptCallback(json)
+		local jsonDecode = HttpService:JSONDecode(json)
+
+		if not (jsonDecode.moduleID == "Navigation" and jsonDecode.functionName == "navigateToFeature") then
+			return
+		end
+
+		local feature = jsonDecode.params.params.feature
+
+		if feature == "login" or feature == "signUp" then
+			BrowserService:CopyAuthCookieFromBrowserToEngine()
+			BrowserService:CloseBrowserWindow()
+			spawn(function()
+				self:setState({ hasAuthenticated = true })
+			end)
+		end
+	end
 end
 
-return function(props)
-	local renderContent = props.renderContent
-	local renderTopBar = props.renderTopBar or fn
-	local renderBottomBar = props.renderBottomBar or fn
-	local topBarHeight = props.topBarHeight or 0
-	local bottomBarHeight = props.bottomBarHeight or 0
-	local v5 = React.useRef(nil)
+function extended.didMount(p2)
+	BrowserService:OpenWeChatAuthWindow()
+end
 
-	local v7 = if fFlagAXItemDetailsSdui then props.scrollingFrameRef or v5 else v5
-	useAXAnimateScrollFrame(v7)
+function extended.render(props)
+	local appTheme = props.props.appTheme
+	local localization = props.props.localization
 
-	local createElement = Roact.createElement
-	local v10 = { TopBar = renderTopBar(), ScrollingContent = 0, BottomBar = 0 }
-	local createElement2 = Roact.createElement
-	v5 = fFlagAXItemDetailsSdui and props.scrollingFrameRef or v5
-	local v12 = {
-		ref = v5,
-		ScrollingDirection = Enum.ScrollingDirection.Y,
-		BackgroundTransparency = 1,
-		Size = UDim2.new(1, 0, 1, -(topBarHeight + bottomBarHeight)),
-		Position = UDim2.new(0, 0, 0, topBarHeight),
-		ScrollBarThickness = 0,
-		CanvasSize = UDim2.new(1, 0, 0, 0),
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ScrollingEnabled = 0,
-		Selectable = false
+	local children = {
+		BrowserWindowClosedConnection = module2.createElement(module7, {
+			event = BrowserService.BrowserWindowClosed,
+			callback = props.onBrowserWindowClosed
+		}),
+		AuthCookieCopiedToEngineConnection = module2.createElement(module7, {
+			event = BrowserService.AuthCookieCopiedToEngine,
+			callback = props.onAuthTokenUpdated
+		}),
+		JavaScriptCallbackConnection = module2.createElement(module7, {
+			event = BrowserService.JavaScriptCallback,
+			callback = props.onJavascriptCallback
+		})
 	}
-	local v13 = if module2() then props.scrollingEnabled else nil
-	v12.ScrollingEnabled = v13
-	v10.ScrollingContent = createElement2("ScrollingFrame", v12, {
-		Content = renderContent(props.bottomPadding)
-	})
 
-	v10.BottomBar = renderBottomBar()
-	return createElement(module, {}, v10)
+	local function fn(p2)
+		if props.state.showingBrowser or props.state.hasAuthenticated then
+			children.LoadingBar = module2.createElement(module9)
+		else
+			children.LoginButton = module2.createElement(module10, {
+				backgroundColor = appTheme.Authentication.WeChatButton.Background.Color,
+				backgroundImage = "LuaApp/buttons/buttonFill",
+				sliceCenter = Rect.new(8, 8, 9, 9),
+				maxWidth = 200,
+				minWidth = 50,
+				anchorPoint = Vector2.new(0.5, 0.5),
+				position = UDim2.new(0.5, 0, 0.5, 0),
+				horizontalPadding = 30,
+				verticalPadding = 9,
+				iconRightPadding = 5,
+				text = p2.loginText,
+				textColor = appTheme.Authentication.WeChatButton.Text.Color,
+				textFont = appTheme.Authentication.WeChatButton.Text.Font,
+				textSize = appTheme.Authentication.WeChatButton.Text.Size,
+				onActivated = props.openWWWLogin
+			})
+		end
+
+		return module2.createElement(
+			"Frame",
+			{
+				Size = UDim2.new(1, 0, 1, 0),
+				BackgroundColor3 = module.Color.GRAY4,
+				ZIndex = 1
+			},
+			children
+		)
+	end
+
+	if module15() then
+		return module8({ loginText = "Authentication.Login.Action.WeChatLogin" })(fn)
+	end
+
+	return fn({
+		loginText = localization:Format("Authentication.Login.Action.WeChatLogin")
+	})
 end
+
+local v5 = module14(extended)
+
+local v6 = useSheetNavigation.connect(function(p2, p3)
+	return {}
+end, function(callback)
+	return {
+		fetchAccountSettings = function(p2, p3, p4)
+			callback(module11(p2, p3, p4))
+		end,
+		launchApp = function(p2, p3, p4, p5)
+			callback(module12(p2, p3, p4, p5, module13.Login))
+		end
+	}
+end)(v5)
+
+local v7 = roactServices.connect({
+	networking = module4,
+	analytics = module5,
+	localization = module6
+})(v6)
+
+return (roactAppPolicy.connect(function(p2, p3)
+	return { appPolicy = p2 }
+end)(v7))

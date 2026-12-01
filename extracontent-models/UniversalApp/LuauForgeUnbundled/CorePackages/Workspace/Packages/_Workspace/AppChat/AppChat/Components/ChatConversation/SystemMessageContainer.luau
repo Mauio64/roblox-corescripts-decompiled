@@ -47,7 +47,7 @@ local function getCardComponentTypes(cards)
 	return types
 end
 
-function LUAUFORGE_MODULE_GLOBALS_hyA_SystemMessageContainer(p2)
+function LUAUFORGE_MODULE_GLOBALS_hIC_SystemMessageContainer(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 	local v6 = useStyle()
 
@@ -159,4 +159,4 @@ function LUAUFORGE_MODULE_GLOBALS_hyA_SystemMessageContainer(p2)
 	end
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hyA_SystemMessageContainer)
+return memo(LUAUFORGE_MODULE_GLOBALS_hIC_SystemMessageContainer)

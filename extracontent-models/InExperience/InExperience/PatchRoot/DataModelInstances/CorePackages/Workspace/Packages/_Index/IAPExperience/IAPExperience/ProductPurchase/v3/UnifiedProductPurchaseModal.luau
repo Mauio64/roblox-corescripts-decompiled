@@ -45,9 +45,11 @@ local SharedFlags2 = require(parent.Parent.SharedFlags)
 local FFlagUnifiedPurchaseFlowMarketplaceUIImprovements = SharedFlags2.FFlagUnifiedPurchaseFlowMarketplaceUIImprovements
 local SharedFlags3 = require(parent.Parent.SharedFlags)
 local FFlagOffersOnlyAffordableLock = SharedFlags3.FFlagOffersOnlyAffordableLock
-
 local SharedFlags4 = require(parent.Parent.SharedFlags)
-local FFlagLuaAppsEnablePromptVIPServerPurchase = SharedFlags4.FFlagLuaAppsEnablePromptVIPServerPurchase
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags4.FFlagLuaAppAddTestIdsForArrow
+
+local SharedFlags5 = require(parent.Parent.SharedFlags)
+local FFlagLuaAppsEnablePromptVIPServerPurchase = SharedFlags5.FFlagLuaAppsEnablePromptVIPServerPurchase
 
 require(parent.ProductPurchase.PricingTypes)
 
@@ -292,7 +294,8 @@ local function UnifiedProductPurchaseModal(props)
 	local v10 = {
 		titleText = state2,
 		robuxBalanceAmount = props.robuxBalanceAmount,
-		hideUserRobuxBalance = 0
+		hideUserRobuxBalance = 0,
+		titleTestId = 0
 	}
 	local hideUserRobuxBalance
 
@@ -301,6 +304,8 @@ local function UnifiedProductPurchaseModal(props)
 	end
 
 	v10.hideUserRobuxBalance = hideUserRobuxBalance
+
+	v10.titleTestId = FFlagLuaAppAddTestIdsForArrow and "--iap-product-purchase--title" or nil
 	local children = {
 		Header = createElement3(header, { hasCloseAffordance = hasCloseAffordance }, {
 			ModalHeader = createElement4(UnifiedPurchaseModalHeader, v10)

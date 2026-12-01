@@ -1,5 +1,5 @@
-local module = require("@luauforge/bundled/fAO")
-local module2 = require("@luauforge/bundled/fAP")
+local module = require("@luauforge/bundled/fJW")
+local module2 = require("@luauforge/bundled/fJX")
 
 local fFlagEnableMicrosoftStorePaymentsPlatform = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagEnableMicrosoftStorePaymentsPlatform
 

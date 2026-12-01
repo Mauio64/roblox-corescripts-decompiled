@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/fIY"))
+return require("@luauforge/bundled/fIg").Thunks.UpdatePromptAssignment

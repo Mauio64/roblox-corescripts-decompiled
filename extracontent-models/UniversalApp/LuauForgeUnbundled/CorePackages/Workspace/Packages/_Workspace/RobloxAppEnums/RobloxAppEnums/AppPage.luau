@@ -169,6 +169,7 @@ return {
 	BadgesSeeAll = "BadgesSeeAll",
 	BadgeDetails = "BadgeDetails",
 	DevStoreSeeAll = "DevStoreSeeAll",
+	GameItemDetails = "GameItemDetails",
 	ExperienceLeaderboardSeeAll = "ExperienceLeaderboardSeeAll",
 	UserLibrary = "UserLibrary",
 	UserLibraryCollection = "UserLibraryCollection",
@@ -182,5 +183,6 @@ return {
 	SocialTabsFriends = "SocialTabsFriends",
 	FriendsActivityFeed = "FriendsActivityFeed",
 	Schools = "Schools",
-	PlusReferralDashboard = "PlusReferralDashboard"
+	PlusReferralDashboard = "PlusReferralDashboard",
+	TimespentAuditPage = "TimespentAuditPage"
 }

@@ -18,7 +18,7 @@ local v5 = {
 	paddingBottom = 12
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hDO_GroupNameEntryCell(p2)
+function LUAUFORGE_MODULE_GLOBALS_hOl_GroupNameEntryCell(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 
 	local v6 = not joined.isDisabled and 0 or joined.style.Tokens.Size.Size_300
@@ -59,4 +59,4 @@ function LUAUFORGE_MODULE_GLOBALS_hDO_GroupNameEntryCell(p2)
 	})
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hDO_GroupNameEntryCell)
+return memo(LUAUFORGE_MODULE_GLOBALS_hOl_GroupNameEntryCell)

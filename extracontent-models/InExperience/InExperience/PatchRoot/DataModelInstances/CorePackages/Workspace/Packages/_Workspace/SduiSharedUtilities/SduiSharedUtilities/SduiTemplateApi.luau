@@ -17,10 +17,7 @@ local SduiLogger = SduiCoreSystem.SduiLogger
 local displayLocation = ServiceContractsProto.apppageplatform.shared.display_location.DisplayLocation
 local template_api_messages = ServiceContractsProto.apppageplatform.templates.template_api_messages
 
-local SharedFlags = require(parent.SharedFlags)
-local FFlagSduiAdvertiseRuntimeSupportSets = SharedFlags.FFlagSduiAdvertiseRuntimeSupportSets
-
-local function getTemplatesUrl() -- 2 equivalent calls inferred from this helper
+local function getTemplatesUrl() -- 1 equivalent call inferred from this helper
 	return `{UrlBuilder.UrlBase.APIS}/landing-page-api/v1/templates`
 end
 
@@ -99,7 +96,7 @@ local function resolveSurfaceKeys(surfaceKeys)
 	return nil
 end
 
-local function getDisplayLocationValues(displayLocationNumbers) -- 2 equivalent calls inferred from this helper
+local function getDisplayLocationValues(displayLocationNumbers) -- 1 equivalent call inferred from this helper
 	local displayLocationValues = table.create(#displayLocationNumbers)
 
 	for _, item in displayLocationNumbers do
@@ -134,29 +131,6 @@ local function buildCachedComponentMappings(displayLocationNumbers, surfaceKeysB
 	end
 
 	return displayLocationTemplateMappings
-end
-
-local function buildPostConfig(surfaceKeys, locale: string, capabilities)
-	local clientCapabilities = ServiceContractsProto.apppageplatform.shared.client_capabilities.ClientCapabilities
-	local platform = ServiceContractsProto.apppageplatform.shared.client_capabilities.Platform
-	local getTemplatesRequest = template_api_messages.GetTemplatesRequest.new({
-		display_locations = surfaceKeys.displayLocationNumbers,
-		client_capabilities = clientCapabilities.new({
-			enabled_capabilities = SduiCapabilities.getEnabledCapabilityNumbers(capabilities),
-			platform = platform.toNumber("PLATFORM_APP")
-		}),
-		cached_component_mappings = buildCachedComponentMappings(
-			surfaceKeys.displayLocationNumbers,
-			surfaceKeys.surfaceKeysByDisplayLocation
-		),
-		locale = locale
-	})
-
-	return {
-		contentType = SduiApiStorePostConfig.SduiApiStorePostConfigContentType.Proto,
-		protoMessage = template_api_messages.GetTemplatesRequest,
-		body = getTemplatesRequest
-	}
 end
 
 local function buildPostConfigWithRuntimeSupport(surfaceKeys, locale: string, clientCapabilities)
@@ -202,38 +176,24 @@ end
 
 local SduiTemplateApi = {}
 
-function SduiTemplateApi.createRequest(data)
-	local surfaceKeys = resolveSurfaceKeys(data.surfaceKeys)
+function SduiTemplateApi.createRequest(p)
+	local surfaceKeys = resolveSurfaceKeys(p.surfaceKeys)
 
 	if surfaceKeys == nil then
 		return nil
 	end
 
-	local locale = data.locale or LocalizationService.RobloxLocaleId
-	local capabilities = data.capabilities or SduiCapabilities.getEnabledCapabilities()
-
-	if FFlagSduiAdvertiseRuntimeSupportSets then
-		local clone = table.clone(SduiCapabilities.getEnabledCapabilities())
-		table.sort(clone)
-		local clientCapabilities = SduiCapabilities.buildClientCapabilities()
-		return {
-			url = getTemplatesUrl(), -- inferred equivalent call
-			cacheKey = `sdui-template-api:{table.concat(getDisplayLocationValues(surfaceKeys.displayLocationNumbers), ",")}:{locale}:{table.concat(clone, ",")}`,
-			postConfig = buildPostConfigWithRuntimeSupport(surfaceKeys, locale, clientCapabilities),
-			responseProto = template_api_messages.GetTemplatesResponse,
-			surfaceKeysByDisplayLocation = surfaceKeys.surfaceKeysByDisplayLocation
-		}
-	else
-		local clone = table.clone(capabilities)
-		table.sort(clone)
-		return {
-			url = getTemplatesUrl(), -- inferred equivalent call
-			cacheKey = `sdui-template-api:{table.concat(getDisplayLocationValues(surfaceKeys.displayLocationNumbers), ",")}:{locale}:{table.concat(clone, ",")}`,
-			postConfig = buildPostConfig(surfaceKeys, locale, capabilities),
-			responseProto = template_api_messages.GetTemplatesResponse,
-			surfaceKeysByDisplayLocation = surfaceKeys.surfaceKeysByDisplayLocation
-		}
-	end
+	local locale = p.locale or LocalizationService.RobloxLocaleId
+	local clone = table.clone(SduiCapabilities.getEnabledCapabilities())
+	table.sort(clone)
+	local clientCapabilities = SduiCapabilities.buildClientCapabilities()
+	return {
+		url = getTemplatesUrl(), -- inferred equivalent call
+		cacheKey = `sdui-template-api:{table.concat(getDisplayLocationValues(surfaceKeys.displayLocationNumbers), ",")}:{locale}:{table.concat(clone, ",")}`,
+		postConfig = buildPostConfigWithRuntimeSupport(surfaceKeys, locale, clientCapabilities),
+		responseProto = template_api_messages.GetTemplatesResponse,
+		surfaceKeysByDisplayLocation = surfaceKeys.surfaceKeysByDisplayLocation
+	}
 end
 
 function SduiTemplateApi.parseResponseForSurface(p, p2: string)

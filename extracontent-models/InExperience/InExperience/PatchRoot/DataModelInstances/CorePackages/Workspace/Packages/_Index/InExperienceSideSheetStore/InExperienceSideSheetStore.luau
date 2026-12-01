@@ -1,0 +1,18 @@
+require(script.Types)
+local windowShownBesideSideSheet = require(script.windowShownBesideSideSheet)
+
+local InExperienceSideSheetStore = {}
+InExperienceSideSheetStore.Analytics = require(script.Analytics.AnalyticsConstants)
+InExperienceSideSheetStore.Constants = require(script.Constants)
+InExperienceSideSheetStore.GetSideSheetStore = require(script.Stores.GetSideSheetStore)
+
+InExperienceSideSheetStore.getClaimedWindowAreaBesideSideSheet = require(script.getClaimedWindowAreaBesideSideSheet)
+InExperienceSideSheetStore.getSideSheetVisibility = require(script.getSideSheetVisibility)
+InExperienceSideSheetStore.getWindowShownBesideSideSheet = windowShownBesideSideSheet.getWindowShownBesideSideSheet
+local SidesheetAnalytics = require(script.Analytics.SidesheetAnalytics)
+InExperienceSideSheetStore.logSidesheetClosed = SidesheetAnalytics.logSidesheetClosed
+InExperienceSideSheetStore.releaseWindowBesideSideSheet = require(script.releaseWindowBesideSideSheet)
+InExperienceSideSheetStore.setWindowShownBesideSideSheet = windowShownBesideSideSheet.setWindowShownBesideSideSheet
+
+InExperienceSideSheetStore["jest.config"] = script["jest.config"]
+return InExperienceSideSheetStore

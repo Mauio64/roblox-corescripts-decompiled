@@ -2,7 +2,6 @@ local Foundation = script:FindFirstAncestor("Foundation")
 
 local composeStyleVariant = require(Foundation.Utility.composeStyleVariant)
 
-local Flags = require(Foundation.Utility.Flags)
 require(Foundation.Providers.Style.Tokens)
 
 local VariantsContext = require(Foundation.Providers.Style.VariantsContext)
@@ -48,19 +47,10 @@ local function variantsFactory(data)
 		},
 		[AvatarSize.XLarge] = {
 			statusIndicator = { size = StatusIndicatorSize.Medium }
+		},
+		[AvatarSize.Pictogram] = {
+			statusIndicator = { size = StatusIndicatorSize.Large }
 		}
-	}
-	local pictogram = AvatarSize.Pictogram
-	local size
-
-	if Flags.FoundationStatusIndicatorDesignUpdate then
-		size = StatusIndicatorSize.Large
-	else
-		size = StatusIndicatorSize.Pictogram
-	end
-
-	sizes[pictogram] = {
-		statusIndicator = { size = size }
 	}
 
 	local presence = {

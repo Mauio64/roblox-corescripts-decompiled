@@ -7,10 +7,10 @@ local sduiErrors = SduiCoreSystem.SduiErrors
 local sduiLogger = SduiCoreSystem.SduiLogger
 local findAnalyticsFieldInAncestors = SduiCoreSystem.findAnalyticsFieldInAncestors
 
-local SduiMarketplaceItemImpressionsHandler = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Impressions/SduiMarketplaceItemImpressionsHandler")
+local sduiMarketplaceItemImpressionsHandler = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/AvatarExperienceAnalytics").getSduiMarketplaceItemImpressionsHandler()
 
 local function SduiEdpStoreImpressionsHandler(p2, items, p3, p4, value, p5)
-	if SduiMarketplaceItemImpressionsHandler(p2, items, p3, p4, value, p5) == 0 then
+	if sduiMarketplaceItemImpressionsHandler(p2, items, p3, p4, value, p5) == 0 then
 		return
 	end
 

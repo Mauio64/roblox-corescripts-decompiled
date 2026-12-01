@@ -50,7 +50,8 @@ local function TopBarRestyleTimer(props)
 		layoutOrder = props.layoutOrder,
 		onAreaChanged = props.onAreaChanged,
 		onAreaRemoved = props.onAreaRemoved,
-		isHidden = 0
+		isHidden = 0,
+		isTopBarVisible = 0
 	}
 
 	if FFlagTopBarRefactor then
@@ -62,6 +63,13 @@ local function TopBarRestyleTimer(props)
 	end
 
 	v4.isHidden = isHidden
+	local isTopBarVisible
+
+	if FFlagTopBarRefactor then
+		isTopBarVisible = v3 ~= false
+	end
+
+	v4.isTopBarVisible = isTopBarVisible
 	return createElement(RestyleTimer, v4)
 end
 

@@ -1,35 +1,65 @@
-local module = require("@luauforge/bundled/fzK")
+local module = require("@luauforge/bundled/gvd")
 
-local logging = require("@game/CorePackages/Workspace/Packages/AppCommonLib").Logging
-local module2 = require("@luauforge/bundled/gif")
-local userAgreementsCounterNames = require("@luauforge/bundled/gsy").UserAgreementsCounterNames
+local module2 = require("@luauforge/bundled/gvo")
+local fitChildren = module2.Components.FitChildren
+local alignment = module2.Enums.Alignment
+local module3 = require("@luauforge/bundled/gve")
 
-game:DefineFastInt("LuaFetchUpdatedUserAgreementsErrorsThrottling", 10000)
+local useDesignTokens = require("@luauforge/bundled/gvQ").useDesignTokens
+local backgroundFill = module2.Components.BackgroundFill
 
-return function(callback, p2)
-	local v5 = module.fromString("apis:user-agreements/v1/agreements-resolution-signup/Web")
-	return callback(v5(), "GET"):andThen(function(p3)
-		if p3.responseCode == 200 then
-			return p3.responseBody
-		end
-	end, function(data)
-		local httpError = tostring(data.HttpError)
-		local isJSONValid = tostring(data.isJSONValid)
-		logging.warn(string.format("Url: %s, Status: %s, isJSONValid: %s", v5, httpError, isJSONValid))
-		module2(userAgreementsCounterNames.FetchAgreementsHttpRequestFailure, 1)
+return (module.forwardRef(function(props, p2)
+	local authConsoleLayout = useDesignTokens().LuaApps.AuthConsoleLayout
 
-		if p2 ~= nil then
-			local v6 = {
-				url = v5,
-				statusCode = data.StatusCode,
-				errorMessage = data.Body
-			}
+	local children = props.children
+	local contentAlign = props.ContentAlign or alignment.Top
+	local footerElement = props.FooterElement
 
-			p2.InfluxDb:reportSeries(
-				"FetchSignupUserAgreements",
-				v6,
-				game:GetFastInt("LuaFetchUpdatedUserAgreementsErrorsThrottling")
-			)
-		end
-	end)
-end
+	local v5 = {
+		[alignment.Top] = {
+			Position = UDim2.new(0.5, 0, 0, 0),
+			AnchorPoint = Vector2.new(0.5, 0)
+		},
+		[alignment.Bottom] = {
+			Position = UDim2.new(0.5, 0, 1, 0),
+			AnchorPoint = Vector2.new(0.5, 1)
+		}
+	}
+
+	return {
+		Logo = module.createElement("ImageLabel", {
+			Position = authConsoleLayout.robloxLogoTextImagePosition,
+			Size = authConsoleLayout.robloxLogoTextImageSize,
+			Image = authConsoleLayout.robloxLogoTextImageUrl,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundTransparency = 1
+		}),
+		AlignmentContainer = module.createElement("Frame", {
+			Position = authConsoleLayout.buttonContainerPosition,
+			Size = UDim2.new(0, authConsoleLayout.containerWidth, 0, authConsoleLayout.containerHeight),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundTransparency = 1,
+			ZIndex = 2,
+			ref = p2
+		}, {
+			Content = module.createElement(fitChildren.FitFrame, {
+				Position = v5[contentAlign].Position,
+				Size = UDim2.new(1, 0, 1, 0),
+				fitAxis = fitChildren.FitAxis.Height,
+				AnchorPoint = v5[contentAlign].AnchorPoint,
+				BackgroundTransparency = 1
+			}, { children })
+		}),
+		Footer = footerElement and module.createElement(module3.View, {
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			Position = UDim2.new(0.5, 0, 1, -40),
+			AnchorPoint = Vector2.new(0.5, 1),
+			ZIndex = 3,
+			tag = "col align-x-center"
+		}, { Content = footerElement }),
+		Background = module.createElement(backgroundFill, {
+			Image = "rbxasset://textures/ui/LuaApp/graphic/Auth/GridBackground_05202026.jpg"
+		})
+	}
+end))

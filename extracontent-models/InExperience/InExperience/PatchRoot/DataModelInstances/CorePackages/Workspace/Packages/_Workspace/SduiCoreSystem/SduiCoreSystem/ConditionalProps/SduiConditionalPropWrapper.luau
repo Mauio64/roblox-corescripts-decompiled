@@ -13,6 +13,11 @@ local SduiPresenceDetector = require(SduiCoreSystem.ConditionalProps.SduiPresenc
 local Display = require(parent.Display)
 local GetDisplayStore = Display.GetDisplayStore
 
+local UniversalAppPolicy = require(parent.UniversalAppPolicy)
+
+local SharedFlags = require(parent.SharedFlags)
+local FFlagSduiConditionalPropsAppPolicyCondition = SharedFlags.FFlagSduiConditionalPropsAppPolicyCondition
+local checkAppPolicyCondition = require(SduiCoreSystem.ConditionalProps.checkAppPolicyCondition)
 local checkPresenceConditions = require(SduiCoreSystem.ConditionalProps.checkPresenceConditions)
 local SduiResponsiveHelpers = require(SduiCoreSystem.SduiResponsiveHelpers)
 local checkResponsiveConditions = SduiResponsiveHelpers.checkResponsiveConditions
@@ -115,9 +120,27 @@ local function SduiConditionalPropWrapper(props)
 			return true
 		end
 
+		local v3
+
+		if FFlagSduiConditionalPropsAppPolicyCondition then
+			v3 = p2.conditions[SduiConditionKey.appPolicy]
+		end
+
+		if v3 ~= nil and not checkAppPolicyCondition(UniversalAppPolicy.getAppFeaturePolicies(), v3) then
+			return false
+		end
+
 		for k, condition in p2.conditions do
-			if SduiResponsiveKey[k] == nil and k ~= SduiConditionKey.friendInGame then
+			if not (SduiResponsiveKey[k] == nil and k ~= SduiConditionKey.friendInGame) then
+				continue
+			end
+
+			if not FFlagSduiConditionalPropsAppPolicyCondition or v3 == nil then
 				return state and state[k] == condition and true or false
+			end
+
+			if k ~= SduiConditionKey.appPolicy and (not state or state[k] ~= condition) then
+				return false
 			end
 		end
 

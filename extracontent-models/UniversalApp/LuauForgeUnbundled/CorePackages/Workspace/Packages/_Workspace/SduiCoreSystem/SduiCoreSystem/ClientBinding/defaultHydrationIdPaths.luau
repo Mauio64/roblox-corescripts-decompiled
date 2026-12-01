@@ -3,10 +3,10 @@ local SduiDataBindingContentType = require("@game/CorePackages/Workspace/Package
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SharedFlags")
 local fFlagSduiMarketplaceCatalogCategorySupport = SharedFlags.FFlagSduiMarketplaceCatalogCategorySupport
 local fFlagSduiMarketplaceCatalogSortSupport = SharedFlags.FFlagSduiMarketplaceCatalogSortSupport
-local fFlagSduiDevStoreSeeAllSupport = SharedFlags.FFlagSduiDevStoreSeeAllSupport
 local fFlagSduiAddCollectibleItemDataHydration = SharedFlags.FFlagSduiAddCollectibleItemDataHydration
 local fFlagSduiLeaderboardComponent = SharedFlags.FFlagSduiLeaderboardComponent
 local fFlagSduiBuyRobuxHydration = SharedFlags.FFlagSduiBuyRobuxHydration
+local fFlagSduiToggleGamePassVote = SharedFlags.FFlagSduiToggleGamePassVote
 
 return {
 	[SduiDataBindingContentType.badge] = { "badge_id" },
@@ -18,8 +18,9 @@ return {
 	[SduiDataBindingContentType.song] = { "song_id" },
 	[SduiDataBindingContentType.marketplaceCatalogSort] = fFlagSduiMarketplaceCatalogSortSupport and { "catalog_sort_id" } or nil,
 	[SduiDataBindingContentType.gamePass] = { "game_pass_id" },
-	[SduiDataBindingContentType.gameDeveloperProduct] = fFlagSduiDevStoreSeeAllSupport and { "developer_product_id" } or nil,
-	[SduiDataBindingContentType.gameSubscription] = fFlagSduiDevStoreSeeAllSupport and { "subscription_id" } or nil,
+	[SduiDataBindingContentType.gamePassVote] = fFlagSduiToggleGamePassVote and { "game_pass_id" } or nil,
+	[SduiDataBindingContentType.gameDeveloperProduct] = { "developer_product_id" },
+	[SduiDataBindingContentType.gameSubscription] = { "subscription_id" },
 	[SduiDataBindingContentType.playability] = { "universe_id" },
 	[SduiDataBindingContentType.universeUserVoteFeedbackMetadata] = { "root_place_id" },
 	[SduiDataBindingContentType.userProfile] = { "user_id" },

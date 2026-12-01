@@ -29,7 +29,7 @@ local function createImmersiveChromeMachine(data, p)
 		p.setChromeVisible(true, p2)
 	end
 
-	local function applyHide(value: string?) -- 2 equivalent calls inferred from this helper
+	local function applyHide(value: string?) -- 1 equivalent call inferred from this helper
 		if not flag then
 			return
 		end
@@ -39,16 +39,18 @@ local function createImmersiveChromeMachine(data, p)
 		p.setChromeVisible(false, value or "advance")
 	end
 
-	local function tryHide()
-		if v5 or not flag or count < data.hideAfterAdvances or v4 and not v3 then
-			return
+	local function canHideAfter(p2: number): boolean -- 2 equivalent calls inferred from this helper
+		if v5 or not flag or p2 < data.hideAfterAdvances then
+			return false
 		end
 
-		if now() - v7 < data.shownDwellMs then
-			return
-		end
+		return not (v4 and not (v3 or data.hideAwayFromPausedItem)) and now() - v7 >= data.shownDwellMs
+	end
 
-		applyHide() -- inferred equivalent call
+	local function tryHide() -- 1 equivalent call inferred from this helper
+		if canHideAfter(count) then -- inferred equivalent call
+			applyHide() -- inferred equivalent call
+		end
 	end
 
 	return {
@@ -94,16 +96,7 @@ local function createImmersiveChromeMachine(data, p)
 						applyShow("endOfFeed") -- inferred equivalent call
 					elseif v10 == 1 then
 						count += 1
-
-						if
-							not v5
-							and flag
-							and not (count < data.hideAfterAdvances)
-							and (not v4 or v3)
-							and not (now() - v7 < data.shownDwellMs)
-						then
-							applyHide() -- inferred equivalent call
-						end
+						tryHide() -- inferred equivalent call
 					elseif v10 < 0 then
 						applyShow("reverse") -- inferred equivalent call
 					else
@@ -149,6 +142,15 @@ local function createImmersiveChromeMachine(data, p)
 		end,
 		reveal = function()
 			applyShow("reveal") -- inferred equivalent call
+		end,
+		willHideOnNextAdvance = function()
+			local v9 = (v or 1) + 1
+
+			if v2 > 0 and v2 <= v9 then
+				return false
+			end
+
+			return canHideAfter(count + 1) -- inferred equivalent call
 		end,
 		isVisible = function()
 			return flag

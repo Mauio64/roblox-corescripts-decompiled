@@ -1,7 +1,7 @@
 local parent = script:FindFirstAncestor("EditProfile").Parent
 local React = require(parent.React)
 local Foundation = require(parent.Foundation)
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local Enums = Foundation.Enums
 
 local function EditProfileToast(p)
@@ -26,7 +26,7 @@ local function EditProfileToast(p)
 	end, {})
 
 	if state then
-		return React.createElement(Snackbar, {
+		return React.createElement(Snackbar_DEPRECATED, {
 			title = p.text,
 			icon = { name = Enums.IconName.CircleCheck, variant = Enums.IconVariant.Filled },
 			Position = UDim2.new(0.5, 0, 0, 50),

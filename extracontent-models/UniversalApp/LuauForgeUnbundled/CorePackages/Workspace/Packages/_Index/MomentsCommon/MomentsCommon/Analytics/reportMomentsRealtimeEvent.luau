@@ -91,5 +91,13 @@ return {
 	reportMomentsPostInsightsRequestLatency = function(p2, p3, p4, p5)
 		local v5 = RealtimeTelemetryActionList[RealtimeEventNames.MomentsPostInsightsRequestLatency];
 		(p5 or telemetryEmitter.emit)(v5, { query = p2, status = p3, statValue = p4 })
+	end,
+	reportMomentsTimeLimitShown = function(p2, p3)
+		local v5 = RealtimeTelemetryActionList[RealtimeEventNames.MomentsTimeLimitShown];
+		(p3 or telemetryEmitter.emit)(v5, { state = p2 })
+	end,
+	reportMomentsEngagementToastShown = function(p2, p3)
+		local v5 = RealtimeTelemetryActionList[RealtimeEventNames.MomentsEngagementToastShown];
+		(p3 or telemetryEmitter.emit)(v5, { kind = p2 })
 	end
 }

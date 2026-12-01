@@ -1,6 +1,6 @@
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/EditProfile/React")
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/EditProfile/Foundation")
-local snackbar = Foundation.Snackbar
+local snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local enums = Foundation.Enums
 
 local function EditProfileToast(p2)
@@ -25,7 +25,7 @@ local function EditProfileToast(p2)
 	end, {})
 
 	if state then
-		return React.createElement(snackbar, {
+		return React.createElement(snackbar_DEPRECATED, {
 			title = p2.text,
 			icon = {
 				name = enums.IconName.CircleCheck,

@@ -14,18 +14,20 @@ local defineFastFlag = game:DefineFastFlag(
 
 local RobloxTranslator = require("@game/CorePackages/Workspace/Packages/_Workspace/NotificationsCommon/RobloxTranslator")
 local fFlagGameInviteInExpJoinCta3 = require("@game/CorePackages/Workspace/Packages/_Workspace/NotificationsCommon/SharedFlags").FFlagGameInviteInExpJoinCta3
+local isGameInviteJoinForPioneerEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/NotificationsCommon/NotificationsCommon/utils/isGameInviteJoinForPioneerEnabled")
 
 return function(props)
 	local state, setState = React.useState(Vector2.new(800, 600))
 
-	local formatByKey = RobloxTranslator:FormatByKey(fFlagGameInviteInExpJoinCta3 and props.titleKey or "Notifications.ToastNotifications.Title.LeavingExperience")
+	local v5 = fFlagGameInviteInExpJoinCta3 or isGameInviteJoinForPioneerEnabled()
+	local formatByKey = RobloxTranslator:FormatByKey(v5 and props.titleKey or "Notifications.ToastNotifications.Title.LeavingExperience")
 
-	local formatByKey2 = RobloxTranslator:FormatByKey(fFlagGameInviteInExpJoinCta3 and props.bodyKey or "Notifications.ToastNotifications.Label.LeaveExperienceConfirmation")
+	local formatByKey2 = RobloxTranslator:FormatByKey(v5 and props.bodyKey or "Notifications.ToastNotifications.Label.LeaveExperienceConfirmation")
 
 	local formatByKey3 = RobloxTranslator:FormatByKey("InGame.InspectMenu.Action.Cancel")
 	local formatByKey4 = RobloxTranslator:FormatByKey("InGame.InspectMenu.Action.Confirm")
 	local createElement = React.createElement
-	local v6 = {
+	local v7 = {
 		Active = true,
 		BackgroundTransparency = not props.backgroundTransparency and 0.5 or props.backgroundTransparency,
 		BackgroundColor3 = Color3.new(0, 0, 0),
@@ -35,9 +37,9 @@ return function(props)
 		end
 	}
 
-	local v7 = if defineFastFlag then UDim2.fromOffset(0, -GuiService.TopbarInset.Height) else nil
-	v6.Position = v7
-	return createElement("Frame", v6, {
+	local v8 = if defineFastFlag then UDim2.fromOffset(0, -GuiService.TopbarInset.Height) else nil
+	v7.Position = v8
+	return createElement("Frame", v7, {
 		Alert = React.createElement(interactiveAlert, {
 			screenSize = state,
 			title = formatByKey,

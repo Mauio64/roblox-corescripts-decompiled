@@ -3,7 +3,32 @@ local parent = SduiCoreSystem.Parent
 local SduiPolicyFieldKey = require(SduiCoreSystem.ClientBinding.SduiPolicyFieldKey)
 require(parent.UniversalAppPolicy)
 
+local SharedFlags = require(parent.SharedFlags)
+local FFlagSduiConditionalPropsAppPolicyCondition = SharedFlags.FFlagSduiConditionalPropsAppPolicyCondition
+
 local function resolveSduiPolicyField(data, p: string)
+	if FFlagSduiConditionalPropsAppPolicyCondition then
+		if p == SduiPolicyFieldKey.showInContextPersonalizedRecommendationsSearchOmnisearchExperiences then
+			return true, data.getShowInContextPersonalizedRecommendationsSearchOmnisearchExperiences()
+		end
+
+		if p == SduiPolicyFieldKey.showInContextPersonalizedRecommendationsSearchPowerSearch then
+			return true, data.getShowInContextPersonalizedRecommendationsSearchPowerSearch()
+		end
+
+		if p == SduiPolicyFieldKey.showInContextPersonalizedRecommendationsSearchMarketplace then
+			return true, data.getShowInContextPersonalizedRecommendationsSearchMarketplace()
+		end
+
+		if p == SduiPolicyFieldKey.showInContextPersonalizedRecommendationsSearchOmnisearchGameItems then
+			return true, data.getShowInContextPersonalizedRecommendationsSearchOmnisearchGameItems()
+		end
+
+		if p == SduiPolicyFieldKey.showInContextPersonalizedRecommendationsSettings then
+			return true, data.getShowInContextPersonalizedRecommendationsSettings()
+		end
+	end
+
 	if p == SduiPolicyFieldKey.SearchBar then
 		return true, data.getSearchBar()
 	end

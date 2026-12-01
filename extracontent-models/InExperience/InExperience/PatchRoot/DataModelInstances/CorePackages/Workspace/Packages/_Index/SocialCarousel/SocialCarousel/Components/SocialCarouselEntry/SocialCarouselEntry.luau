@@ -15,6 +15,7 @@ require(SocialCarousel.Common.Enums)
 
 local SocialCarouselContext = require(SocialCarousel.Contexts.SocialCarouselContext)
 local useSocialCarouselList = require(SocialCarousel.Hooks.useSocialCarouselList)
+local useFriendRequestPresencePolling = require(SocialCarousel.Hooks.useFriendRequestPresencePolling)
 local useSocialCarouselUnifiedLogging = require(SocialCarousel.Analytics.useSocialCarouselUnifiedLogging)
 local useSocialCarouselAnalytics = require(SocialCarousel.Analytics.useSocialCarouselAnalytics)
 local useSocialCarouselLoadTimer = require(SocialCarousel.Analytics.useSocialCarouselLoadTimer)
@@ -30,6 +31,8 @@ local SharedFlags3 = require(parent.SharedFlags)
 local FFlagSocialCarouselBuildPresence = SharedFlags3.FFlagSocialCarouselBuildPresence
 local SharedFlags4 = require(parent.SharedFlags)
 local FFlagSocialCarouselInGameTitleMarquee = SharedFlags4.FFlagSocialCarouselInGameTitleMarquee
+local SharedFlags5 = require(parent.SharedFlags)
+local FFlagShowRequestsInCarouselForAllUsers = SharedFlags5.FFlagShowRequestsInCarouselForAllUsers
 
 local Carousel = require(SocialCarousel.Components.Carousel)
 
@@ -39,6 +42,23 @@ return function(props)
 	local v = useSocialCarouselLoadTimer(useSocialCarouselAnalytics().reportLoadingEvent)
 	local ref = React.useRef(os.clock())
 	local v2 = useSocialCarouselList(props.roduxKey, props.customTileList)
+	local ref2
+
+	if FFlagShowRequestsInCarouselForAllUsers then
+		ref2 = React.useRef(nil)
+	end
+
+	if FFlagShowRequestsInCarouselForAllUsers then
+		local friendRequests = v2.friendRequests or {}
+		local refreshSignal = props.refreshSignal
+		local v3
+
+		if props.unifiedLogging then
+			v3 = props.unifiedLogging.scrollViewPositionChangedSignal
+		end
+
+		useFriendRequestPresencePolling(friendRequests, refreshSignal, v3, ref2)
+	end
 
 	local state, setState = React.useState(nil)
 	local state2, setState2
@@ -47,19 +67,19 @@ return function(props)
 		state2, setState2 = React.useState(nil)
 	end
 
-	local ref2 = React.useRef(nil)
-	local ref3
+	local ref3 = React.useRef(nil)
+	local ref4
 
 	if FFlagSocialCarouselInGameTitleMarquee then
-		ref3 = React.useRef(nil)
+		ref4 = React.useRef(nil)
 	end
 
 	local setOpenGameJoinCardUserId = React.useCallback(function(current)
 		if typeof(current) == "function" then
-			current = current(ref2.current)
+			current = current(ref3.current)
 		end
 
-		ref2.current = current
+		ref3.current = current
 		setState(current)
 	end, { setState })
 	local unifiedLogging = useSocialCarouselUnifiedLogging(appAnalytics, eventIngest, props.unifiedLogging, v2, ref)
@@ -105,16 +125,16 @@ return function(props)
 	local joinPopoverUserIdRef
 
 	if FFlagSocialCarouselInGameTitleMarquee then
-		joinPopoverUserIdRef = ref2
+		joinPopoverUserIdRef = ref3
 	end
 
 	v4.joinPopoverUserIdRef = joinPopoverUserIdRef
 
 	if not FFlagSocialCarouselInGameTitleMarquee then
-		ref3 = nil
+		ref4 = nil
 	end
 
-	v4.joinSheetUserIdRef = ref3
+	v4.joinSheetUserIdRef = ref4
 
 	if not FFlagSocialCarouselInGameTitleMarquee then
 		setOpenGameJoinCardUserId = setState
@@ -164,9 +184,14 @@ return function(props)
 	end
 
 	v4.videoPlaybackContext = videoPlaybackContext
-	return createElement(provider, { value = v4 }, {
-		Carousel = React.createElement(Carousel, {
-			appCompositionEnabled = props.appCompositionEnabled
-		})
-	})
+
+	local createElement2 = React.createElement
+	local v5 = { appCompositionEnabled = props.appCompositionEnabled, carouselFrameRef = 0 }
+
+	if not FFlagShowRequestsInCarouselForAllUsers then
+		ref2 = nil
+	end
+
+	v5.carouselFrameRef = ref2
+	return createElement(provider, { value = v4 }, { Carousel = createElement2(Carousel, v5) })
 end

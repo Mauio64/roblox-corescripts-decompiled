@@ -1,5 +1,6 @@
 local SessionService = game:GetService("SessionService")
-local useTokens = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/Foundation").Hooks.useTokens
+local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/Foundation")
+local useTokens = Foundation.Hooks.useTokens
 local Localization = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/Localization")
 local AvatarExperienceCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceCommon")
 local itemTypeEnum = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceModel").Enums.ItemTypeEnum
@@ -8,6 +9,8 @@ local wearTimeSelectedOptionInList = require("@game/CorePackages/Workspace/Packa
 local useLocalization = Localization.Hooks.useLocalization
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/React")
 local useConvertedItemData = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceInspectAndBuy/Hooks/useConvertedItemData")
+local useRobloxPlusUpsell = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceInspectAndBuy/Hooks/useRobloxPlusUpsell")
+local getAppFeaturePolicies = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/UniversalAppPolicy").getAppFeaturePolicies
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceInspectAndBuy/Types")
 local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceInspectAndBuy/Constants")
 local assetLocalizationKeys = Constants.AssetLocalizationKeys
@@ -30,6 +33,7 @@ local useSignalState = require("@game/CorePackages/Workspace/Packages/_Workspace
 local useItemSelectionStore = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceInspectAndBuy/Contexts/ItemSelectionStoreContext").useItemSelectionStore
 
 local fFlagAXMarketplaceLicensingItemCards = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceFlags").FFlagAXMarketplaceLicensingItemCards
+local fFlagAXIaBPlusExclusiveUpsell = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceFlags").FFlagAXIaBPlusExclusiveUpsell
 
 local catalogItemCardStatusIconTypeEnum = AvatarExperienceCommon.Components.CatalogItemCard.CatalogItemCardStatusIconTypeEnum
 
@@ -44,12 +48,20 @@ return function(p2, layoutOrder, p3, callback, p4)
 		v8 = assetLocalizationKeys
 	end
 
-	local v9 = useLocalization((Cryo.Dictionary.join(v8, priceStatusLocalizationKeys)))
+	local v9 = useLocalization((Cryo.Dictionary.join(
+		v8,
+		priceStatusLocalizationKeys,
+		fFlagAXIaBPlusExclusiveUpsell and {
+			exclusiveWithPlus = "Feature.Avatar.BackgroundGeneration.Label.ExclusiveWithPlus"
+		} or {}
+	)))
 
-	local v10 = useItemSelectionStore()
-	local v11 = useSignalState(v10.getItemData(p2.id))
+	local v10 = if fFlagAXIaBPlusExclusiveUpsell then useRobloxPlusUpsell(v6) else nil
 
-	local v12 = React.useMemo(function(): boolean
+	local v11 = useItemSelectionStore()
+	local v12 = useSignalState(v11.getItemData(p2.id))
+
+	local v13 = React.useMemo(function(): boolean
 		return getPriceStatus(v6) == PriceStatus.Owned
 	end, { v6 })
 
@@ -58,35 +70,35 @@ return function(p2, layoutOrder, p3, callback, p4)
 			return
 		end
 
-		local v13 = getPriceInRobux(v6, getPriceStatus(v6)) or 0
+		local v14 = getPriceInRobux(v6, getPriceStatus(v6)) or 0
 		local clone = table.clone(v6.timedOptions)
-		table.insert(clone, { days = 0, price = v13, selected = true })
+		table.insert(clone, { days = 0, price = v14, selected = true })
 
-		v10.setItemData(p2.id, { timedOptions = clone })
-	end, { v6, p2.id, v10 })
+		v11.setItemData(p2.id, { timedOptions = clone })
+	end, { v6, p2.id, v11 })
 
-	local v13 = React.useCallback(function(p5, p6)
-		if not (v11 and v11.timedOptions) then
+	local v14 = React.useCallback(function(p5, p6)
+		if not (v12 and v12.timedOptions) then
 			return
 		end
 
-		local v14 = {}
+		local v15 = {}
 
-		for k, timedOption in v11.timedOptions do
-			local v15 = {
+		for k, timedOption in v12.timedOptions do
+			local v16 = {
 				days = timedOption.days,
 				price = timedOption.price,
 				selected = timedOption.price == p5 and (p6 == nil or timedOption.days == p6)
 			}
-			table.insert(v14, v15)
+			table.insert(v15, v16)
 		end
 
-		v10.setItemData(p2.id, { timedOptions = v14 })
-	end, { p2.id, v11, v10 })
+		v11.setItemData(p2.id, { timedOptions = v15 })
+	end, { p2.id, v12, v11 })
 
-	local timedOptions = v11 and v11.timedOptions or nil
+	local timedOptions = v12 and v12.timedOptions or nil
 
-	local v14 = React.useMemo(function()
+	local v15 = React.useMemo(function()
 		if not timedOptions then
 			return nil
 		end
@@ -104,17 +116,45 @@ return function(p2, layoutOrder, p3, callback, p4)
 		return {}
 	end
 
-	local v15 = getItemThumbnailUrl(p2)
-	local v16 = v9[v6.itemSubType]
-	local v17 = getCatalogCardItemType(v6.itemRestrictions)
-	local v18 = v6.timedOptions
-		and not v12
+	local v16 = getItemThumbnailUrl(p2)
+	local v17 = v9[v6.itemSubType]
+	local v18 = getCatalogCardItemType(v6.itemRestrictions)
+	local v19 = v6.timedOptions
+		and not v13
 		and { type = "icon", iconType = catalogItemCardStatusIconTypeEnum.Durable }
 		or nil
+	local v20
 
-	local v19 = if v7 == retrievalStatus.Done then getPriceLineContent(v6, v5, v9) else nil
+	if
+		fFlagAXIaBPlusExclusiveUpsell
+		and v7 == retrievalStatus.Done
+		and v6.isPlusExclusive
+		and not (v13 or getAppFeaturePolicies().getDisableBlackbirdEntrypoints())
+	then
+		v20 = {
+			{
+				type = "text",
+				text = v9.exclusiveWithPlus,
+				icon = Foundation.Enums.IconName.RobloxPlus
+			}
+		}
+	elseif v7 == retrievalStatus.Done then
+		v20 = getPriceLineContent(v6, v5, v9)
+	end
 
-	local v20 = v6.creator and {
+	local v21
+
+	if v10 then
+		v21 = React.createElement(Foundation.Button, {
+			testId = `--economy-avatar-experience-button-item-row-get-roblox-plus-{p3}-{p2.itemType}-{p2.id}`,
+			text = v10.text,
+			size = Foundation.Enums.InputSize.Small,
+			variant = Foundation.Enums.ButtonVariant.Standard,
+			onActivated = v10.onActivated
+		})
+	end
+
+	local v22 = v6.creator and {
 		name = v6.creator.creatorName or "",
 		verified = v6.creator.creatorHasVerifiedBadge
 	} or nil
@@ -130,16 +170,16 @@ return function(p2, layoutOrder, p3, callback, p4)
 		})
 	end, { p2.id })
 
-	local v21 = React.useCallback(function()
+	local v23 = React.useCallback(function()
 		callback(p2)
 	end, { callback, p2 })
 
-	local v22 = {
+	local v24 = {
 		title = v6.name,
-		presentationSlot = React.createElement(itemCardThumbnail, { url = v15 }),
-		itemSubType = v16,
-		itemType = v17,
-		creator = v20,
+		presentationSlot = React.createElement(itemCardThumbnail, { url = v16 }),
+		itemSubType = v17,
+		itemType = v18,
+		creator = v22,
 		itemLicensingInfo = 0,
 		priceLineContent = 0,
 		LayoutOrder = 0,
@@ -154,24 +194,26 @@ return function(p2, layoutOrder, p3, callback, p4)
 		timedOptions = 0,
 		onTimedOptionPriceChanged = 0,
 		selectedTimedOptionPrice = 0,
-		wearTimeSelectedOptionInList = 0
+		wearTimeSelectedOptionInList = 0,
+		actionButton = 0
 	}
 
-	local v23 = if fFlagAXMarketplaceLicensingItemCards then v6.itemLicensingInfo else nil
-	v22.itemLicensingInfo = v23
-	v22.priceLineContent = v19
-	v22.LayoutOrder = layoutOrder
-	v22.Size = UDim2.fromOffset(p4, 0)
-	v22.headerSize = UDim2.fromOffset(p4, p4)
-	v22.footerAutomaticSize = Enum.AutomaticSize.XY
-	v22.AutomaticSize = Enum.AutomaticSize.XY
-	v22.onActivated = v21
-	v22.ref = ref
-	v22.itemStatus = v18
-	v22.isOwned = v12
-	v22.timedOptions = timedOptions
-	v22.onTimedOptionPriceChanged = v13
-	v22.selectedTimedOptionPrice = v14
-	v22.wearTimeSelectedOptionInList = wearTimeSelectedOptionInList
-	return v22
+	local v25 = if fFlagAXMarketplaceLicensingItemCards then v6.itemLicensingInfo else nil
+	v24.itemLicensingInfo = v25
+	v24.priceLineContent = v20
+	v24.LayoutOrder = layoutOrder
+	v24.Size = UDim2.fromOffset(p4, 0)
+	v24.headerSize = UDim2.fromOffset(p4, p4)
+	v24.footerAutomaticSize = Enum.AutomaticSize.XY
+	v24.AutomaticSize = Enum.AutomaticSize.XY
+	v24.onActivated = v23
+	v24.ref = ref
+	v24.itemStatus = v19
+	v24.isOwned = v13
+	v24.timedOptions = timedOptions
+	v24.onTimedOptionPriceChanged = v14
+	v24.selectedTimedOptionPrice = v15
+	v24.wearTimeSelectedOptionInList = wearTimeSelectedOptionInList
+	v24.actionButton = v21
+	return v24
 end

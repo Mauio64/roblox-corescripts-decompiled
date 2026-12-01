@@ -27,7 +27,6 @@ local SetPurchaseAnalyticsMetadata = require(script2.Actions.SetPurchaseAnalytic
 local SharedFlags2 = require(script2.Parent.SharedFlags)
 local FFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow = SharedFlags2.FFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow
 local FFlagEnablePurchasePayloadInExperienceShop = SharedFlags.FFlagEnablePurchasePayloadInExperienceShop
-local FFlagPassShopPurchaseSurfaceToBuyModal = SharedFlags.FFlagPassShopPurchaseSurfaceToBuyModal
 local FFlagSkipBuyDelayForExperienceShop = require(script2.Flags.FFlagSkipBuyDelayForExperienceShop)
 require(script2.types)
 
@@ -35,7 +34,7 @@ local SharedFlags3 = require(script2.Parent.SharedFlags)
 local FFlagPurchasePromptSubtitleForTimedOptions = SharedFlags3.FFlagPurchasePromptSubtitleForTimedOptions
 local FFlagAXMISWithBlackbird = SharedFlags.FFlagAXMISWithBlackbird
 local FFlagEnableRobuxInExperienceShop = SharedFlags.FFlagEnableRobuxInExperienceShop
-local defineFastFlag = game:DefineFastFlag("PurchasePromptElevateDisplayOrder", false)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 
 local WindowState = require(script2.Enums.WindowState)
 local PromptState = require(script2.Enums.PromptState)
@@ -131,8 +130,11 @@ local PurchasePrompt = {
 
 		local v2 = { AutoLocalize = false, IgnoreGuiInset = true }
 
-		if defineFastFlag then
-			v2.DisplayOrder = 10
+		v2.DisplayOrder = 10
+
+		if FFlagKeepSideSheetOpenBesideMenu then
+			local Constants = require(parent.InExperienceSideSheetStore.Constants)
+			v2.DisplayOrder = Constants.PurchasePromptDisplayOrder
 		end
 
 		local element = Roact.createElement("ScreenGui", v2, {
@@ -160,7 +162,7 @@ local PurchasePrompt = {
 			store:dispatch(SetProductPayload(p))
 		end
 
-		if FFlagPassShopPurchaseSurfaceToBuyModal and p2 then
+		if p2 then
 			store:dispatch(SetPurchaseAnalyticsMetadata({
 				surface = p2.surface,
 				productUniverseId = p2.productUniverseId

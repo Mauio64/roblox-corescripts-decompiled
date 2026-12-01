@@ -1,17 +1,13 @@
-return function(items)
-	local v5 = {}
+local module = require("@luauforge/bundled/dGy")
+local module2 = require("@luauforge/bundled/dJB")
 
-	for k, item in pairs(items) do
-		table.insert(v5, {
-			buttonType = item.type,
-			props = {
-				isDisabled = item.isDisabled,
-				isLoading = item.isLoading,
-				onActivated = item.onActivated or function() end,
-				text = item.text
-			}
-		})
+return function(options, data)
+	local v5 = options or {}
+	assert(v5, "")
+
+	if data.type == module2.name then
+		v5 = module.Set(v5, data.universeId, data.isFavorited)
 	end
 
-	return { buttonHeight = 48, buttons = v5 }
+	return v5
 end

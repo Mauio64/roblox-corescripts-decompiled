@@ -6,6 +6,8 @@ local ItemCardCreatorName = require("@game/CorePackages/Workspace/Packages/_Inde
 local ItemCardTitle = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceUIKit/AvatarExperienceUIKit/ItemCard/ItemCardTitle")
 
 local fFlagAXAddTextXAlignmentProp = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceUIKit/AvatarExperienceFlags").FFlagAXAddTextXAlignmentProp
+local fFlagAXItemCardComponentsMemo = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceUIKit/AvatarExperienceFlags").FFlagAXItemCardComponentsMemo
+local fFlagAXItemCardTitleMaxLines = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceUIKit/AvatarExperienceFlags").FFlagAXItemCardTitleMaxLines
 
 local function ItemCardFooter(props)
 	local v5 = useTokens()
@@ -58,12 +60,15 @@ local function ItemCardFooter(props)
 			local v15 = {
 				title = props.title,
 				titleTextSize = props.titleTextSize,
+				maxLines = 0,
 				LayoutOrder = 1,
 				TextXAlignment = 0
 			}
+			local v16 = if fFlagAXItemCardTitleMaxLines then props.titleMaxLines else nil
+			v15.maxLines = v16
 
-			local v16 = if fFlagAXAddTextXAlignmentProp then props.TextXAlignment else nil
-			v15.TextXAlignment = v16
+			local v17 = if fFlagAXAddTextXAlignmentProp then props.TextXAlignment else nil
+			v15.TextXAlignment = v17
 			v13 = createElement3(ItemCardTitle, v15)
 		end
 
@@ -98,7 +103,7 @@ local function ItemCardFooter(props)
 	return createElement("Frame", v7, v8)
 end
 
-if require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceUIKit/AvatarExperienceFlags").FFlagAXItemCardComponentsMemo then
+if fFlagAXItemCardComponentsMemo then
 	return (React.memo(ItemCardFooter))
 end
 

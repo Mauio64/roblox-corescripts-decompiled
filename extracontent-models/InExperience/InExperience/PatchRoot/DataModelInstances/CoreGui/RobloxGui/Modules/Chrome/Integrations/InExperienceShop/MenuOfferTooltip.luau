@@ -27,6 +27,7 @@ else
 end
 
 local Service = require(Chrome.Service)
+local FFlagLogFreeTrialDotAndMenuItemClick = require(Chrome.Flags.FFlagLogFreeTrialDotAndMenuItemClick)
 local Constants = require(Chrome.ChromeShared.Unibar.Constants)
 local TooltipContext = require(Chrome.ChromeShared.Unibar.Tooltips.TooltipContext)
 local useIsTooltipTurn = require(Chrome.ChromeShared.Unibar.Tooltips.useIsTooltipTurn)
@@ -91,7 +92,17 @@ local function MenuOfferTooltipContent(p)
 		end
 
 		if Service:isIntegrationValid(IN_EXPERIENCE_SHOP_ID) then
+			if FFlagLogFreeTrialDotAndMenuItemClick then
+				local trialIndicatorShopOpen = require(Chrome.Integrations.InExperienceShop.trialIndicatorShopOpen)
+				trialIndicatorShopOpen.beginOutsideTrialIndicator()
+			end
+
 			Service:activate(IN_EXPERIENCE_SHOP_ID)
+
+			if FFlagLogFreeTrialDotAndMenuItemClick then
+				local trialIndicatorShopOpen = require(Chrome.Integrations.InExperienceShop.trialIndicatorShopOpen)
+				trialIndicatorShopOpen.finishOutsideTrialIndicator()
+			end
 		elseif
 			toggleInExperienceShopWindow
 			and getOffersStore(false).getIsInExperienceShopGlobalIconAvailable(false)

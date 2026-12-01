@@ -2,6 +2,10 @@ local fFlagBuildExperienceInGameShell = require("@game/CorePackages/Workspace/Pa
 local v5 = if not fFlagBuildExperienceInGameShell then require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Display") else nil
 local Signals = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Signals")
 
+local FFlagBuildExperienceInExperienceEntryTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceInExperienceEntryTelemetry")
+local getInExperienceEventIds = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/getInExperienceEventIds")
+local sendBuildExperienceEvent = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/sendBuildExperienceEvent")
+
 local function createAssistantBuildStore()
 	local v6
 
@@ -19,6 +23,7 @@ local function createAssistantBuildStore()
 
 	local signal, v7 = Signals.createSignal(false)
 	local signal2, v8 = Signals.createSignal(true)
+
 	local function activate()
 		if v6(false) then
 			v7(not signal(false))
@@ -27,6 +32,12 @@ local function createAssistantBuildStore()
 
 		v7(false)
 		v8(not signal2(false))
+
+		if FFlagBuildExperienceInExperienceEntryTelemetry then
+			sendBuildExperienceEvent("BUILD_OVERLAY_TOGGLE_CLICK", getInExperienceEventIds(), {
+				state = signal2(false) and "open" or "close"
+			})
+		end
 	end
 
 	return {

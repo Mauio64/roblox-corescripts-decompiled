@@ -3,6 +3,7 @@ local view = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExpe
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/DataHydration/CreatorAnalytics")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Analytics/AnalyticsWindow")
+local FFlagBuildAnalyticsFunnelTrackingCTA = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildAnalyticsFunnelTrackingCTA")
 local GoalCard = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Analytics/Goals/GoalCard")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Analytics/Goals/GoalTypes")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Analytics/Goals/useGoalsSectionViewModel")
@@ -14,7 +15,11 @@ local function GoalsSectionView(props)
 
 	for k, entry in props.entries do
 		local goal = entry.goal
-		children[goal.id] = React.createElement(GoalCard, {
+		local id = goal.id
+		local createElement = React.createElement
+		local v7 = if FFlagBuildAnalyticsFunnelTrackingCTA then props.onOpenChat else nil
+		children[id] = createElement(GoalCard, {
+			onOpenChat = v7,
 			onActivated = entry.onActivated,
 			goal = goal,
 			universeId = props.universeId,

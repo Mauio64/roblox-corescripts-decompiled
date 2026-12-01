@@ -23,6 +23,7 @@ local momentLayout = require(script.Parent.momentLayout)
 local MomentOverlayInsetContext = require(script.Parent.MomentOverlayInsetContext)
 local MomentPushedFeedSafeAreaContext = require(script.Parent.MomentPushedFeedSafeAreaContext)
 local FFlagMomentsFeedAboveNavBar = require(Moments.Flags.FFlagMomentsFeedAboveNavBar)
+local FFlagMomentsHideNavBarOnScroll = require(Moments.Flags.FFlagMomentsHideNavBarOnScroll)
 
 local function MomentItemSkeleton(p)
 	local v = useTokens()
@@ -45,28 +46,40 @@ local function MomentItemSkeleton(p)
 	end
 
 	local v9 = MomentOverlayInsetContext.useMomentOverlayInset()
-	local v10 = v9 > 0
-	local v11
+	local v10
+
+	if FFlagMomentsHideNavBarOnScroll then
+		v10 = MomentOverlayInsetContext.useMomentOverlayInsetRatio()
+	end
+
+	local v11 = v9 > 0
+	local v12
 
 	if FFlagMomentsFeedAboveNavBar then
-		v11 = 0
-		v10 = v9 > 0
+		v12 = 0
+		v11 = v9 > 0
 	else
-		v11 = v9
+		v12 = v9
 	end
 
-	local v12 = v8 == nil and 0 or v8.bottom
+	local v13 = v8 == nil and 0 or v8.bottom
 
-	local v13 = math.max(v.Padding.XLarge, v12)
-	local v14
+	local v14 = math.max(v.Padding.XLarge, v13)
+	local v15
 
-	if v10 then
-		v14 = v.Padding.Medium + v11
+	if v11 then
+		v15 = v.Padding.Medium + v12
 	else
-		v14 = v13 + v11
+		v15 = v14 + v12
 	end
 
-	local v15 = {
+	local bottom = UDim.new(0, v15)
+
+	if v10 ~= nil and v9 > 0 then
+		bottom = MomentOverlayInsetContext.mapSlidingInsetPadding(v10, v9, v.Padding.Medium)
+	end
+
+	local v16 = {
 		CreatorRow = React.createElement(
 			View,
 			{ LayoutOrder = 1, tag = "row align-x-left align-y-center gap-small auto-xy" },
@@ -105,19 +118,19 @@ local function MomentItemSkeleton(p)
 				top = UDim.new(0, v.Padding.XLarge),
 				left = UDim.new(0, margin),
 				right = UDim.new(0, margin),
-				bottom = UDim.new(0, v14)
+				bottom = bottom
 			},
 			testId = "--moments-moment-item-skeleton-info-frame",
 			sizeConstraint = { MaxSize = BOTTOM_UI_MAX_SIZE },
 			onAbsoluteSizeChanged = onAbsoluteSizeChanged,
 			ZIndex = 2
-		}, v15)
+		}, v16)
 	else
 		local padding = {
 			top = UDim.new(0, v.Padding.XLarge),
 			left = UDim.new(0, (math.max(margin, v8.left))),
 			right = UDim.new(0, (math.max(margin, v8.right))),
-			bottom = UDim.new(0, v14)
+			bottom = bottom
 		}
 
 		infoFrame = React.createElement(View, {
@@ -127,7 +140,7 @@ local function MomentItemSkeleton(p)
 			sizeConstraint = { MaxSize = BOTTOM_UI_MAX_SIZE },
 			onAbsoluteSizeChanged = onAbsoluteSizeChanged,
 			ZIndex = 2
-		}, v15)
+		}, v16)
 	end
 
 	return React.createElement(View, {

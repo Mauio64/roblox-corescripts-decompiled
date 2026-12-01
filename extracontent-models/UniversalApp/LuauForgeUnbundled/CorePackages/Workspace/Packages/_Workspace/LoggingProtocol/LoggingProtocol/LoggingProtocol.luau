@@ -10,7 +10,7 @@ local signal = AppCommonLib.Signal
 
 game:DefineFastFlag("EnableTelemetryProtocol", false)
 
-function LUAUFORGE_MODULE_GLOBALS_zQ_getDomainName(): string
+function LUAUFORGE_MODULE_GLOBALS_AC_getDomainName(): string
 	if game:GetFastFlag("EnableTelemetryProtocol") then
 		return "Telemetry"
 	end
@@ -43,15 +43,15 @@ local v6 = {
 		addOsInfo = "addOSInfo"
 	},
 	LOG_EVENT_WITH_TIMESTAMP_DESCRIPTOR = {
-		fid = messageBus.getMessageId(LUAUFORGE_MODULE_GLOBALS_zQ_getDomainName(), "logEventWithTimestamp"),
+		fid = messageBus.getMessageId(LUAUFORGE_MODULE_GLOBALS_AC_getDomainName(), "logEventWithTimestamp"),
 		validateParams = strictInterface
 	},
 	GET_TIMESTAMP_DESCRIPTOR = {
-		fid = messageBus.getMessageId(LUAUFORGE_MODULE_GLOBALS_zQ_getDomainName(), "getTimestamp"),
+		fid = messageBus.getMessageId(LUAUFORGE_MODULE_GLOBALS_AC_getDomainName(), "getTimestamp"),
 		validateParams = t.table
 	},
 	LOG_EVENT_FROM_LUA_DESCRIPTOR = {
-		fid = messageBus.getMessageId(LUAUFORGE_MODULE_GLOBALS_zQ_getDomainName(), "logEventFromLua"),
+		fid = messageBus.getMessageId(LUAUFORGE_MODULE_GLOBALS_AC_getDomainName(), "logEventFromLua"),
 		validateParams = t.interface({
 			eventType = t.string,
 			config = t.optional(t.strictInterface({

@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/CredentialsProtocol/CredentialsProtocol"))
+return (require("@game/CorePackages/Workspace/Packages/_Index/CentralOverlay/CentralOverlay"))

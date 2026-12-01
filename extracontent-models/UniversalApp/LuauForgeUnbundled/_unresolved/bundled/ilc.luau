@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/FriendsHydrationReact/FriendsHydrationReact"))
+return (require("@game/CorePackages/Workspace/Packages/_Index/FlyoutSidePanel/FlyoutSidePanel"))

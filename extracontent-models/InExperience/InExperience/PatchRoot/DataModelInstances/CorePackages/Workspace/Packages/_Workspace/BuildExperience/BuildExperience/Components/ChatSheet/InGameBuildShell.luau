@@ -13,6 +13,10 @@ local PublishSheetController = require(BuildExperience.Components.PublishSheet.P
 local getCurrentExperienceProject = require(BuildExperience.utils.getCurrentExperienceProject)
 local useHardwareInsets = require(script.Parent.useHardwareInsets)
 local FFlagBuildCheckGamePermissions = require(BuildExperience.Flags.FFlagBuildCheckGamePermissions)
+
+local FFlagBuildExperienceInExperienceEntryTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceInExperienceEntryTelemetry)
+local getInExperienceEventIds = require(BuildExperience.Telemetry.getInExperienceEventIds)
+local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 local useGamePermissions = require(BuildExperience.useGamePermissions)
 
 local Image = Foundation.Image
@@ -61,15 +65,37 @@ local function createToolbarButtons(props, onActivated, p: string, p2)
 		v.Confirm = confirm
 		return v
 	else
+		local createElement = React.createElement
 		local v = {
-			Chat = React.createElement(IconButton, {
-				LayoutOrder = 1,
-				icon = IconName.Nebula,
-				onActivated = props.onActivated,
-				size = InputSize.Medium,
-				testId = `{p}-chat`,
-				variant = ButtonVariant.Utility
-			}),
+			LayoutOrder = 1,
+			icon = IconName.Nebula,
+			onActivated = 0,
+			size = 0,
+			testId = 0,
+			variant = 0
+		}
+		local onActivated2
+
+		if FFlagBuildExperienceInExperienceEntryTelemetry then
+			onActivated2 = function()
+				sendBuildExperienceEvent("CHAT_OPEN", getInExperienceEventIds(), {
+					context = "in_game_toolbar",
+					isInExperience = "true"
+				})
+
+				props.onActivated()
+			end
+		else
+			onActivated2 = props.onActivated
+		end
+
+		v.onActivated = onActivated2
+
+		v.size = InputSize.Medium
+		v.testId = `{p}-chat`
+		v.variant = ButtonVariant.Utility
+		local children = {
+			Chat = createElement(IconButton, v),
 			Select = React.createElement(IconButton, {
 				LayoutOrder = 2,
 				icon = IconName.CursorStars,
@@ -100,11 +126,11 @@ local function createToolbarButtons(props, onActivated, p: string, p2)
 		}
 
 		if props.isLibraryMode then
-			v.Select = nil
-			v.Capture = nil
+			children.Select = nil
+			children.Capture = nil
 		end
 
-		return v
+		return children
 	end
 end
 
@@ -123,6 +149,13 @@ local function InGameBuildShell(props)
 
 		if currentExperienceProject.universeId == nil then
 			return
+		end
+
+		if FFlagBuildExperienceInExperienceEntryTelemetry then
+			sendBuildExperienceEvent("PUBLISH_CLICK", getInExperienceEventIds(), {
+				context = "in_game_toolbar",
+				isInExperience = "true"
+			})
 		end
 
 		setState3({

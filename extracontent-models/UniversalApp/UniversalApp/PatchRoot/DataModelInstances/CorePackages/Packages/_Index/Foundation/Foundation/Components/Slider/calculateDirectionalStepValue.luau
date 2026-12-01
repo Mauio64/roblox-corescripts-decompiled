@@ -1,6 +1,8 @@
-local SliderStepDirection = require(script.Parent.SliderStepDirection)
+local Foundation = script:FindFirstAncestor("Foundation")
 
-local SliderStepSize = require(script.Parent.SliderStepSize)
+local SliderStepDirection = require(Foundation.Components.InternalSlider.SliderStepDirection)
+
+local SliderStepSize = require(Foundation.Components.InternalSlider.SliderStepSize)
 
 local function calculateDirectionalStepValue(p: number, p2, range: NumberRange, value: number?, p3)
 	local v = range.Max - range.Min

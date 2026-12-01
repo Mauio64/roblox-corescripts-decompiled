@@ -8,6 +8,10 @@ local SduiResponsiveDetector = require("@game/CorePackages/Workspace/Packages/_W
 local SduiPresenceDetector = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/ConditionalProps/SduiPresenceDetector")
 local getDisplayStore = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/Display").GetDisplayStore
 
+local UniversalAppPolicy = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/UniversalAppPolicy")
+
+local fFlagSduiConditionalPropsAppPolicyCondition = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SharedFlags").FFlagSduiConditionalPropsAppPolicyCondition
+local checkAppPolicyCondition = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/ConditionalProps/checkAppPolicyCondition")
 local checkPresenceConditions = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/ConditionalProps/checkPresenceConditions")
 local checkResponsiveConditions = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/SduiResponsiveHelpers").checkResponsiveConditions
 local SduiConditionalPropTypes = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/ConditionalProps/SduiConditionalPropTypes")
@@ -109,9 +113,27 @@ local function SduiConditionalPropWrapper(props)
 			return true
 		end
 
+		local v9
+
+		if fFlagSduiConditionalPropsAppPolicyCondition then
+			v9 = p3.conditions[sduiConditionKey.appPolicy]
+		end
+
+		if v9 ~= nil and not checkAppPolicyCondition(UniversalAppPolicy.getAppFeaturePolicies(), v9) then
+			return false
+		end
+
 		for k, condition in p3.conditions do
-			if sduiResponsiveKey[k] == nil and k ~= sduiConditionKey.friendInGame then
+			if not (sduiResponsiveKey[k] == nil and k ~= sduiConditionKey.friendInGame) then
+				continue
+			end
+
+			if not fFlagSduiConditionalPropsAppPolicyCondition or v9 == nil then
 				return state and state[k] == condition and true or false
+			end
+
+			if k ~= sduiConditionKey.appPolicy and (not state or state[k] ~= condition) then
+				return false
 			end
 		end
 

@@ -134,7 +134,7 @@ local function getGamePlayabilityStatus(p2, p3)
 	return p2.PlayabilityStatus[p3] or {}
 end
 
-function LUAUFORGE_MODULE_GLOBALS_hwu_GameCardContainer(p2)
+function LUAUFORGE_MODULE_GLOBALS_hGn_GameCardContainer(p2)
 	local joined = Cryo.Dictionary.join(v9, p2)
 
 	if not joined.universeId then
@@ -337,4 +337,4 @@ return roactServices.connect({
 	game = appGame,
 	sessionService = appSessionService,
 	analytics = roactAnalyticsCommonGameEvents
-})(memo(LUAUFORGE_MODULE_GLOBALS_hwu_GameCardContainer))
+})(memo(LUAUFORGE_MODULE_GLOBALS_hGn_GameCardContainer))

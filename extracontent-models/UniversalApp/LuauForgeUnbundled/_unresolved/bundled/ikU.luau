@@ -1,1 +1,4 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/LoggingProtocol/LoggingProtocol"))
+return {
+	BumperHint = require("@luauforge/bundled/ikV"),
+	useGamepadBumperNavigationBindings = require("@luauforge/bundled/ila")
+}

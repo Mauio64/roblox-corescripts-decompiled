@@ -1,21 +1,27 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
-local Cryo = require(CorePackages.Packages.Cryo)
-local omniRecommendationsContentType = require("@luauforge/bundled/cBc").OmniRecommendationsContentType
+local module = require("@luauforge/bundled/dAf")
 
-local addContentMetadata = require("@luauforge/bundled/dtb").Modules.LuaApp.Actions.Games.AddContentMetadata
+local module2 = require("@luauforge/bundled/dDD")
+local module3 = require("@luauforge/bundled/dCD")
 
-return Rodux.createReducer({}, {
-	[addContentMetadata.name] = function(options, p2)
-		local joined = options or {}
+return function(p2, list, p3, p4)
+	assert(type(list) == "table", "sortCategories should be a table")
+	assert(#list >= 1, "Need more than 1 sortCategories")
 
-		if p2.contentMetadata[omniRecommendationsContentType.CatalogBundle] then
-			joined = Cryo.Dictionary.join(
-				joined,
-				p2.contentMetadata[omniRecommendationsContentType.CatalogBundle]
-			)
+	return function(object)
+		local v5 = {}
+
+		for i, item in ipairs(list) do
+			table.insert(v5, object:dispatch(module3(p2, item, nil)))
 		end
 
-		return joined
+		return module.all(v5):andThen(function()
+			local v6 = {}
+
+			for i, item in ipairs(list) do
+				table.insert(v6, object:dispatch(module2(p2, item, p3, p4, nil)))
+			end
+
+			return module.all(v6)
+		end)
 	end
-})
+end

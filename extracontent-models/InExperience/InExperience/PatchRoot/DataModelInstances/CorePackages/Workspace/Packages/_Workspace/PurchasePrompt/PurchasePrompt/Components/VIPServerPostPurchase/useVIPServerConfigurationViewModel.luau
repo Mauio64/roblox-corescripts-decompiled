@@ -34,6 +34,10 @@ end
 local function useVIPServerConfigurationViewModel(data)
 	local locales = useLocalization({
 		title = "Feature.PrivateServers.Heading.ConfigurePrivateServer",
+		purchased = {
+			"IAPExperience.PurchasePrompt.Body.PurchaseCompleted",
+			ITEM_NAME = data.gameName
+		},
 		serverName = "Feature.PrivateServers.Label.ServerName",
 		whoCanJoin = "Feature.PrivateServers.Label.WhoCanJoin",
 		searchPeople = "Feature.PrivateServers.Label.SearchPeople",

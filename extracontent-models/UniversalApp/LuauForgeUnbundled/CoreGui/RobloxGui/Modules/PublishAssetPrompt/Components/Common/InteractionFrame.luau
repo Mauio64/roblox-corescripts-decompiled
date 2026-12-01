@@ -10,16 +10,16 @@ local t = require(CorePackages.Packages.t)
 local avatarScreen = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Enums.AvatarScreen
 
 local avatarExperienceAnalyticsService = require("@game/CorePackages/Workspace/Packages/AvatarExperienceAnalytics").AvatarExperienceAnalyticsService
-local module = require("@luauforge/bundled/gSD")
+local module = require("@luauforge/bundled/hbf")
 local fullView = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon").Enums.FullView
 
 local avatarScreenProperties = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").AvatarRoute.AvatarScreenProperties
-local module2 = require("@luauforge/bundled/gSI")
-local module3 = require("@luauforge/bundled/gTh")
+local module2 = require("@luauforge/bundled/hbk")
+local module3 = require("@luauforge/bundled/hbJ")
 
 local logger = require("@game/CorePackages/Workspace/Packages/AppDebug").LogTree.logger("ax.scene")
 
-local module4 = require("@luauforge/bundled/dRs")
+local module4 = require("@luauforge/bundled/dYI")
 
 local function splitInputType(p2)
 	local v5 = p2.UserInputType == Enum.UserInputType.Touch

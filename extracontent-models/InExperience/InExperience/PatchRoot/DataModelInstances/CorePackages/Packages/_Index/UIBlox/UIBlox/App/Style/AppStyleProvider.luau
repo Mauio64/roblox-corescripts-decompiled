@@ -3,9 +3,9 @@ local parent2 = parent.Parent.Parent
 local getTextSizeOffset = require(parent2.Utility.getTextSizeOffset)
 
 local parent3 = parent2.Parent
-local Cryo = require(parent3.Cryo)
 local React = require(parent3.React)
 local Roact = require(parent3.Roact)
+local Cryo = require(parent3.Cryo)
 
 local Foundation = require(parent3.Foundation)
 local FoundationProvider = Foundation.FoundationProvider
@@ -21,6 +21,7 @@ require(script.Parent.StyleTypes)
 local Tokens = require(script.Parent.Tokens)
 local StyleContext = require(parent2.Core.Style.StyleContext)
 local Logger = require(parent2.Logger)
+local UIBloxConfig = require(parent2.UIBloxConfig)
 
 local getTokens = Tokens.getTokens
 local getFoundationTokens = Tokens.getFoundationTokens
@@ -36,49 +37,94 @@ local v2 = {
 	settings = Constants.DefaultSettings
 }
 
-local function AppStyleProvider(p)
-	local v3 = Object.assign({}, v2, p.style)
-	local state, setState = React.useState(v3.themeName)
-	local scale = v3.settings and v3.settings.scale
-	local tokens = getTokens(v3.deviceType, state, scale)
-	local state2, setState2 = React.useState(0)
-	local themeFromName = getThemeFromName(state)
-	local v4 = useTokens()
-	local v5 = v4.Config ~= nil
+local function deriveStyle(p, p2, p3: number?, p4)
+	local v3 = p4.Config ~= nil
+	local tokens = getTokens(p, p2, p3)
+	local foundationTokens = getFoundationTokens(p, p2)
+	local v4
 
-	local foundationTokens = getFoundationTokens(v3.deviceType, state)
-	local v6
-
-	if v5 then
-		v6 = Cryo.Dictionary.join(foundationTokens, v4)
+	if v3 then
+		v4 = Cryo.Dictionary.join(foundationTokens, p4)
 	else
-		v6 = foundationTokens
+		v4 = foundationTokens
 	end
 
-	local mapColorTokensToFoundation = Mappers.mapColorTokensToFoundation(tokens, v6)
+	local mapColorTokensToFoundation = Mappers.mapColorTokensToFoundation(tokens, v4)
 
 	local mapThemeToFoundation = Mappers.mapThemeToFoundation
-	local v7 = if v5 then v4 else foundationTokens
-	local theme = mapThemeToFoundation(themeFromName, v7)
+	local themeFromName = getThemeFromName(p2)
+	local v5 = if v3 then p4 else foundationTokens
+	local theme = mapThemeToFoundation(themeFromName, v5)
 
 	local addFoundationFlatKeys = Mappers.addFoundationFlatKeys
-	local v8 = if v5 then v4 else foundationTokens
-	local tokens2 = addFoundationFlatKeys(mapColorTokensToFoundation, v8)
+
+	if not v3 then
+		p4 = foundationTokens
+	end
+
+	return {
+		tokens = addFoundationFlatKeys(mapColorTokensToFoundation, p4),
+		theme = theme,
+		foundationTokens = foundationTokens
+	}
+end
+
+local object = setmetatable({}, { __mode = "k" })
+local v3 = {}
+
+local function getSharedDerivedStyle(deviceType, state, scale: number?, p)
+	local v4 = if p.Config == nil then v3 else p
+	local sharedDerivedStyles = object[v4]
+
+	if sharedDerivedStyles == nil then
+		sharedDerivedStyles = {}
+		object[v4] = sharedDerivedStyles
+	end
+
+	local formatted = `{state}|{deviceType}|{scale}`
+	local sharedDerivedStyle = sharedDerivedStyles[formatted]
+
+	if sharedDerivedStyle == nil then
+		sharedDerivedStyle = deriveStyle(deviceType, state, scale, p)
+		sharedDerivedStyles[formatted] = sharedDerivedStyle
+	end
+
+	return sharedDerivedStyle
+end
+
+local function AppStyleProvider(p)
+	local v4 = Object.assign({}, v2, p.style)
+	local state, setState = React.useState(v4.themeName)
+	local scale = v4.settings and v4.settings.scale
+	local state2, setState2 = React.useState(0)
+	local v5 = useTokens()
+	local v6 = v5.Config ~= nil
+	local v7
+
+	if UIBloxConfig.shareDerivedStyleTokens then
+		v7 = getSharedDerivedStyle(v4.deviceType, state, scale, v5)
+	else
+		v7 = deriveStyle(v4.deviceType, state, scale, v5)
+	end
+
+	local foundationTokens = v7.foundationTokens
+	local theme = v7.theme
+	local tokens = v7.tokens
 
 	local style = {
-		Font = getFontFromName(v3.fontName, tokens2),
+		Font = getFontFromName(v4.fontName, tokens),
 		Theme = theme,
-		Tokens = tokens2,
+		Tokens = tokens,
 		Settings = 0
 	}
 	local settings
 
-	if v3.settings then
+	if v4.settings then
 		settings = {
-			PreferredTransparency = v3.settings.preferredTransparency,
-			ReducedMotion = v3.settings.reducedMotion,
-			PreferredTextSize = v3.settings.preferredTextSize,
-			Scale = v3.settings.scale
+			PreferredTransparency = v4.settings.preferredTransparency,
+			ReducedMotion = v4.settings.reducedMotion,
+			PreferredTextSize = v4.settings.preferredTextSize,
+			Scale = v4.settings.scale
 		}
 	else
 		settings = Constants.DefaultSettings
@@ -89,19 +135,19 @@ local function AppStyleProvider(p)
 	local ref = React.useRef(false)
 	React.useEffect(function()
 		ref.current = true
-		setState(v3.themeName)
+		setState(v4.themeName)
 		return function()
 			ref.current = false
 		end
-	end, { ref, v3.themeName, setState })
+	end, { ref, v4.themeName, setState })
 
 	React.useEffect(function()
-		local textSizeOffset, v9 = getTextSizeOffset(tokens2.Typography.BodyLarge.Font)
+		local textSizeOffset, v8 = getTextSizeOffset(tokens.Typography.BodyLarge.Font)
 
 		if textSizeOffset then
-			setState2(v9)
+			setState2(v8)
 		end
-	end, { v3.settings.preferredTextSize })
+	end, { v4.settings.preferredTextSize })
 
 	local updateTheme = React.useCallback(function(_, p2)
 		if ref.current then
@@ -125,8 +171,8 @@ local function AppStyleProvider(p)
 	local provider = StyleContext.Provider
 	local hasSurfaceOverrides
 
-	if v5 then
-		hasSurfaceOverrides = foundationSurfaceTokensDiffer(foundationTokens, v4)
+	if v6 then
+		hasSurfaceOverrides = foundationSurfaceTokensDiffer(foundationTokens, v5)
 	else
 		hasSurfaceOverrides = false
 	end
@@ -140,29 +186,29 @@ local function AppStyleProvider(p)
 		}
 	}, Roact.oneChild(p.children))
 
-	if v5 then
+	if v6 then
 		return element
 	end
 
 	if _G.ENVIRONMENT ~= "PRODUCTION" and (_G.ENVIRONMENT == "DEVELOPMENT" or _G.__DEV__) then
 		local parent4 = script.Parent.Parent.Parent
 		local packages = parent4:FindFirstAncestor("Packages") or parent4:FindFirstAncestor("CorePackages")
-		local v9
+		local v8
 
 		if packages and packages:FindFirstChild("Dev") and packages.Dev:FindFirstChild("JestGlobals") then
-			v9 = pcall(require, packages.Dev.JestGlobals)
+			v8 = pcall(require, packages.Dev.JestGlobals)
 		else
-			v9 = false
+			v8 = false
 		end
 
-		if not v9 then
+		if not v8 then
 			Logger:warning(debug.traceback("FoundationProvider not found. Please ensure that the FoundationProvider is present in the component tree."))
 		end
 	end
 
 	return React.createElement(
 		FoundationProvider,
-		{ theme = v[state:lower()], device = v3.deviceType, preferences = v3.settings },
+		{ theme = v[state:lower()], device = v4.deviceType, preferences = v4.settings },
 		element
 	)
 end

@@ -1,4 +1,1 @@
-require("@game/CorePackages/Packages/_Index/MomentsCommon/MomentsCommon/Enums/LoadingState")
-require("@luauforge/deferred/gNF")
-
-return {}
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppEnums/RobloxAppEnums"))

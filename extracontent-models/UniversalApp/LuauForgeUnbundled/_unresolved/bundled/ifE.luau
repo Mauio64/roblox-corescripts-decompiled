@@ -1,10 +1,28 @@
-local LoggingProtocol = require("@game/CorePackages/Workspace/Packages/_Workspace/CoreScriptsErrorBoundary/LoggingProtocol")
+local module = require("@luauforge/bundled/ifD")
+local module2 = require("@luauforge/bundled/ifF")
 
-return {
-	eventName = settings():GetFVariable("LuaErrorsInfluxSeries"),
-	backends = { LoggingProtocol.TelemetryBackends.Points },
-	throttlingPercentage = tonumber(settings():GetFVariable("LuaErrorsInfluxThrottling")),
-	lastUpdated = { 22, 7, 29 },
-	description = "Report Lua errors to Points with document name \"luashellerrors\"",
-	links = "https://grafana.simulprod.com/d/grdIrDiVz/lua-apps-error-metrics?orgId=1"
-}
+require("@luauforge/bundled/ifA")
+
+local context = module.createContext(nil)
+
+return table.freeze({
+	useRoute = function()
+		local v5 = module.useContext(context)
+
+		if v5 == nil then
+			error("useRoute must be used within a RouteContext")
+		end
+
+		return v5
+	end,
+	useFocused = function()
+		local v5 = module.useContext(context)
+
+		if v5 == nil then
+			error("useRoute must be used within a RouteContext")
+		end
+
+		return module2.useSignalState(v5.focused)
+	end,
+	RouteContext = context
+})

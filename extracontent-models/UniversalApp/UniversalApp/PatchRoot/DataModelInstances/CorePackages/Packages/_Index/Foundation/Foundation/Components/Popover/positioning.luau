@@ -16,6 +16,14 @@ function Positioning.isOnScreen(rect: Rect, rect2: Rect): boolean
 	return not (rect.Min.X > rect2.Max.X or rect.Max.X < rect2.Min.X or rect.Min.Y > rect2.Max.Y or rect.Max.Y < rect2.Min.Y)
 end
 
+function Positioning.clampRectToScreen(rect: Rect, rect2: Rect)
+	local v = rect.Max - rect.Min
+	local v2 = math.max(rect2.Min.X, (math.min(rect.Min.X, rect2.Max.X - v.X)))
+	local v3 = math.max(rect2.Min.Y, (math.min(rect.Min.Y, rect2.Max.Y - v.Y)))
+	local vector2 = Vector2.new(v2, v3)
+	return Rect.new(vector2, vector2 + v)
+end
+
 function Positioning.calculateSide(p, rect: Rect, rect2: Rect, vector2: Vector2)
 	if p == PopoverSide.Top then
 		if rect.Min.Y - vector2.Y < rect2.Min.Y and rect.Max.Y + vector2.Y < rect2.Max.Y then

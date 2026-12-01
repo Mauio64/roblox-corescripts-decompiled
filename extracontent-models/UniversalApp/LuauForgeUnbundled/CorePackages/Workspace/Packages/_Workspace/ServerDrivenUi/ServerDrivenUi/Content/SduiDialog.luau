@@ -4,8 +4,6 @@ local buttonVariant = Foundation.Enums.ButtonVariant
 local dialog = Foundation.Dialog
 local orientation = Foundation.Enums.Orientation
 
-local defineFastFlag = game:DefineFastFlag("SduiDialogHeroMediaProps2", false)
-
 local function SduiDialog(props)
 	local bodyText = props.bodyText or props.bodyComponent
 
@@ -80,15 +78,12 @@ local function SduiDialog(props)
 			scaleType = 0
 		}
 
-		local v13 = if defineFastFlag and props.imageHeight ~= nil then props.imageAspectRatio else props.imageAspectRatio or 16 / 9
+		local v13 = if props.imageHeight == nil then props.imageAspectRatio or 16 / 9 else props.imageAspectRatio
 		v12.aspectRatio = v13
 
-		local v14 = if defineFastFlag then props.imageStyle else nil
-		v12.mediaStyle = v14
-		local v15 = if defineFastFlag then props.imageHeight else nil
-		v12.height = v15
-		local v16 = if defineFastFlag then props.imageScaleType else nil
-		v12.scaleType = v16
+		v12.mediaStyle = props.imageStyle
+		v12.height = props.imageHeight
+		v12.scaleType = props.imageScaleType
 		v11 = createElement2(heroMedia, v12) or nil
 	end
 

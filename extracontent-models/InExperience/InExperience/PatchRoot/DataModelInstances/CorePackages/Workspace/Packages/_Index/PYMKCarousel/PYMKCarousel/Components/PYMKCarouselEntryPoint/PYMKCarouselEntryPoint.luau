@@ -26,6 +26,7 @@ require(PYMKCarousel.Common.DirectRecommendationTypes)
 local FFlagLuaAppUserSeenCollectionUnifiedFields = SharedFlags.FFlagLuaAppUserSeenCollectionUnifiedFields
 local FFlagLuaAppEnableSduiHomePage = SharedFlags.FFlagLuaAppEnableSduiHomePage
 local FFlagPymkCarouselExtendProps = SharedFlags.FFlagPymkCarouselExtendProps
+local FFlagProfilePlatformSeededPymk = SharedFlags.FFlagProfilePlatformSeededPymk
 
 local function PYMKCarouselEntryPoint(props)
 	local uid = useLocalUserId()
@@ -116,7 +117,8 @@ local function PYMKCarouselEntryPoint(props)
 		sortAnalyticsData = 0,
 		recommendations = 0,
 		onRecommendationsShown = 0,
-		analyticsSurface = 0
+		analyticsSurface = 0,
+		seedUserDisplayName = 0
 	}
 	local sortAnalyticsData2
 
@@ -146,6 +148,13 @@ local function PYMKCarouselEntryPoint(props)
 	end
 
 	v2.analyticsSurface = analyticsSurface
+	local seedUserDisplayName
+
+	if FFlagProfilePlatformSeededPymk then
+		seedUserDisplayName = props.seedUserDisplayName
+	end
+
+	v2.seedUserDisplayName = seedUserDisplayName
 	return createElement(PYMKCollectionCarousel, v2)
 end
 

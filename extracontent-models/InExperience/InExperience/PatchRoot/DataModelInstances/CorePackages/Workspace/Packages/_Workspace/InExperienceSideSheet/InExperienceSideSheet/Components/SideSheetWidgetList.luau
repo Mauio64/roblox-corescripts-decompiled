@@ -1,4 +1,5 @@
-local parent = script:FindFirstAncestor("InExperienceSideSheet").Parent
+local InExperienceSideSheet = script:FindFirstAncestor("InExperienceSideSheet")
+local parent = InExperienceSideSheet.Parent
 
 require(parent.Chrome)
 local Foundation = require(parent.Foundation)
@@ -10,6 +11,8 @@ local View = Foundation.View
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSideSheetFocusNav = SharedFlags.FFlagSideSheetFocusNav
+local Flags = require(InExperienceSideSheet.Flags)
+local FFlagKeepSideSheetOpenBesideMenu = Flags.FFlagKeepSideSheetOpenBesideMenu
 
 local function SideSheetWidgetList(props)
 	local v = SignalsReact.useSignalState(props.integrationsGetter)
@@ -27,8 +30,16 @@ local function SideSheetWidgetList(props)
 		local v3 = {
 			layoutOrder = k,
 			placement = props.placement,
+			sideSheetOpenBehavior = 0,
 			firstIntegrationToFocusCallback = 0
 		}
+		local sideSheetOpenBehavior
+
+		if FFlagKeepSideSheetOpenBesideMenu then
+			sideSheetOpenBehavior = v2.integration.sideSheetOpenBehavior
+		end
+
+		v3.sideSheetOpenBehavior = sideSheetOpenBehavior
 		local firstIntegrationToFocusCallback
 
 		if FFlagSideSheetFocusNav and k == 1 then

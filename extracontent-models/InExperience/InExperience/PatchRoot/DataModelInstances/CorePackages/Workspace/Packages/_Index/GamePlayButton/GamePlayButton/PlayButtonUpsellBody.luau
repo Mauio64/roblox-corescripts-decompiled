@@ -7,6 +7,9 @@ local normalizeFontFace = Foundation.Utility.normalizeFontFace
 
 local RoactUtils = require(parent.RoactUtils)
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
+local getTestId = RoactUtils.getTestId
+local SharedFlags = require(parent.SharedFlags)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 
 local RobloxAppHooks = require(parent.RobloxAppHooks)
 local useRoactService = RobloxAppHooks.useRoactService
@@ -76,6 +79,14 @@ local function PlayButtonUpsellBody(p)
 	end
 
 	v6[activated] = v5
+	local tag = React.Tag
+	local v7
+
+	if FFlagLuaAppAddTestIdsForArrow then
+		v7 = getTestId("play-button-upsell-dialog-body")
+	end
+
+	v6[tag] = v7
 	return createElement("TextButton", v6)
 end
 

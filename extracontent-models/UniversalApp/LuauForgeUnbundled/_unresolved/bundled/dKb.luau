@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/_Index/EditProfile/EditProfile/Flags")
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/DiscoveryTypes/DiscoveryTypes"))

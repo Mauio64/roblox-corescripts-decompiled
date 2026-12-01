@@ -14,6 +14,12 @@ local FFlagLuaAppEnableNxMRoduxApportioning = SharedFlags.FFlagLuaAppEnableNxMRo
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagLuaAppEnableOneByTwoTileFunnelTelemetry = SharedFlags2.FFlagLuaAppEnableOneByTwoTileFunnelTelemetry
 
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagLuaAppEnableFlexibleFeatureTileVariants = SharedFlags3.FFlagLuaAppEnableFlexibleFeatureTileVariants
+
+local SharedFlags4 = require(parent.SharedFlags)
+local FFlagLuaAppDropUnsupportedTwoByOneAdLinks = SharedFlags4.FFlagLuaAppDropUnsupportedTwoByOneAdLinks
+
 local TopicContentsModel = {}
 
 function TopicContentsModel.new()
@@ -98,6 +104,19 @@ function TopicContentsModel.fromContentList(list, callback, callback2, updatedTi
 					DiscoveryEventErrorLogger.reportError(
 						"TopicContentsModel_AdLinkMissingClickoutUrl",
 						"AdLink entry dropped: missing clickoutUrl"
+					)
+
+					return
+				end
+
+				if
+					FFlagLuaAppDropUnsupportedTwoByOneAdLinks
+					and not FFlagLuaAppEnableFlexibleFeatureTileVariants
+					and data.componentType == GameCollectionItemType.TwoByOneTile
+				then
+					DiscoveryEventErrorLogger.reportError(
+						"TopicContentsModel_TwoByOneAdLinkUnsupported",
+						"AdLink entry dropped: this client can't render 2x1 AdLinks"
 					)
 
 					return

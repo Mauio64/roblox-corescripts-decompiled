@@ -7,6 +7,8 @@ local ItemTypeEnum = AvatarExperienceModel.Enums.ItemTypeEnum
 
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXMarketplaceLicensingItemCards = AvatarExperienceFlags.FFlagAXMarketplaceLicensingItemCards
+local AvatarExperienceFlags2 = require(parent.AvatarExperienceFlags)
+local FFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags2.FFlagAXIaBPlusExclusiveUpsell
 
 return function(data, p)
 	local v = not p and 0 or tutils.fieldCount(p)
@@ -35,7 +37,8 @@ return function(data, p)
 		creatingUniverseId = 0,
 		collectibleItemDetails = 0,
 		favoritesDetails = 0,
-		timedOptions = 0
+		timedOptions = 0,
+		isPlusExclusive = 0
 	}
 	local itemLicensingInfo
 
@@ -68,5 +71,12 @@ return function(data, p)
 	v2.favoritesDetails = { numFavorites = data.numFavorites, isFavorited = data.isFavorited }
 
 	v2.timedOptions = data.timedOptions
+	local isPlusExclusive
+
+	if FFlagAXIaBPlusExclusiveUpsell then
+		isPlusExclusive = data.isPlusExclusive
+	end
+
+	v2.isPlusExclusive = isPlusExclusive
 	return v2
 end

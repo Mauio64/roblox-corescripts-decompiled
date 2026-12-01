@@ -1,6 +1,7 @@
 local parent = script:FindFirstAncestor("AuthSignup").Parent
 
 local Roact = require(parent.Roact)
+require(parent.React)
 
 local Otter = require(parent.Otter)
 local UIBlox = require(parent.UIBlox)
@@ -61,6 +62,7 @@ end
 extended.defaultProps = { prerequisiteMet = true, captureFocusOnTapStart = true }
 
 function extended:init()
+	local props = self.props
 	self.state = {
 		inputTextToValidate = "",
 		validatedInputText = "",
@@ -77,7 +79,7 @@ function extended:init()
 
 	if self:isUsingFoundationTextInput() then
 		self.foundationTextBoxRef = Roact.createRef()
-		self.foundationProxyText = self.props.prefilledText or ""
+		self.foundationProxyText = props.prefilledText or ""
 		self.foundationTextBoxProxy = nil
 	end
 
@@ -103,12 +105,14 @@ function extended:init()
 	self.updateIssueTrackerHeight = updateIssueTrackerHeight
 
 	function self.getContentGap()
-		if FFlagAuthValidatorStyleOverrides and self.props.contentGapOverride then
-			return self.props.contentGapOverride
+		local props2 = self.props
+
+		if FFlagAuthValidatorStyleOverrides and props2.contentGapOverride then
+			return props2.contentGapOverride
 		end
 
-		if GetFFlagLuaAppEnable10ftSignUpView() and self.props.tokens then
-			return self.props.tokens.boxPadding
+		if GetFFlagLuaAppEnable10ftSignUpView() and props2.tokens then
+			return props2.tokens.boxPadding
 		end
 
 		return 5
@@ -142,9 +146,11 @@ function extended:init()
 
 	function self.textInputChangedCallback(p)
 		spawn(function()
+			local props2 = self.props
+
 			if self.isMounted then
 				local text = p.Text
-				local onInputTextChanged = self.props.onInputTextChanged
+				local onInputTextChanged = props2.onInputTextChanged
 
 				if onInputTextChanged then
 					onInputTextChanged(text, InputValidity.Unvalidated)
@@ -197,6 +203,9 @@ function extended:init()
 			end
 		}
 
+		self.foundationTextBoxProxy = v
+		textBoxRef.current = v
+
 		setmetatable(v, {
 			__index = function(_, p)
 				if p == "Text" then
@@ -217,15 +226,14 @@ function extended:init()
 				self.foundationTextInputChangedCallback(foundationProxyText)
 			end
 		})
-
-		self.foundationTextBoxProxy = v
-		textBoxRef.current = v
 	end
 
 	function self.onTextValidated(validatedInputText, isInputTextValid, p)
 		spawn(function()
+			local props2 = self.props
+
 			if self.isMounted and self.state.inputTextToValidate == validatedInputText then
-				local onInputTextValidated = self.props.onInputTextValidated
+				local onInputTextValidated = props2.onInputTextValidated
 
 				if onInputTextValidated then
 					if FFlagSignUpTrackFailedRequest then
@@ -245,11 +253,13 @@ function extended:init()
 
 	function self.onTextInputBoxFocused()
 		spawn(function()
+			local props2 = self.props
+
 			if self.isMounted then
 				local frameRef = self.getFrameRef()
 
-				if self.props.textBoxFocusedCallback and frameRef.current then
-					self.props.textBoxFocusedCallback(frameRef.current.AbsolutePosition)
+				if props2.textBoxFocusedCallback and frameRef.current then
+					props2.textBoxFocusedCallback(frameRef.current.AbsolutePosition)
 				end
 
 				self:setState({ textBoxFocused = true })
@@ -271,9 +281,11 @@ function extended:init()
 
 	function self.onTextInputBoxFocusLost()
 		spawn(function()
+			local props2 = self.props
+
 			if self.isMounted then
-				if self.props.textBoxFocusLostCallback then
-					self.props.textBoxFocusLostCallback()
+				if props2.textBoxFocusLostCallback then
+					props2.textBoxFocusLostCallback()
 				end
 
 				self:setState({ textBoxFocused = false })
@@ -283,27 +295,30 @@ function extended:init()
 
 	function self.onPositionChanged()
 		spawn(function()
+			local props2 = self.props
+
 			if self.isMounted and self.state.textBoxFocused then
 				local frameRef = self.getFrameRef()
 
-				if self.props.focusedTextBoxPositionChangedCallback and frameRef.current then
-					self.props.focusedTextBoxPositionChangedCallback(frameRef.current.AbsolutePosition)
+				if props2.focusedTextBoxPositionChangedCallback and frameRef.current then
+					props2.focusedTextBoxPositionChangedCallback(frameRef.current.AbsolutePosition)
 				end
 			end
 		end)
 	end
 
 	function self.isInErrorState()
-		local props = self.props
+		local props2 = self.props
+
 		local state = self.state
 
-		if FFlagSignUpTrackFailedRequest and props.hasFieldFailed then
+		if FFlagSignUpTrackFailedRequest and props2.hasFieldFailed then
 			return true
 		end
 
 		local v
 
-		if props.prerequisiteMet then
+		if props2.prerequisiteMet then
 			if state.inputTextToValidate == "" then
 				return false
 			end
@@ -332,7 +347,8 @@ function extended:init()
 
 	function self.textInputBoxWithBorder()
 		return withStyle(function(p)
-			local tokens = self.props.tokens
+			local props2 = self.props
+			local tokens = props2.tokens
 			local font = p.Font.Body.Font
 			local textSize = p.Font.BaseSize * p.Font.Body.RelativeSize
 
@@ -346,11 +362,11 @@ function extended:init()
 			local transparency2 = p.Theme.BackgroundUIContrast.Transparency
 			local color3 = p.Theme.TextDefault.Color
 
-			local placeholderText = self.props.placeholderText
-			local textInputType = self.props.textInputType
-			local returnKeyType = self.props.returnKeyType
+			local placeholderText = props2.placeholderText
+			local textInputType = props2.textInputType
+			local returnKeyType = props2.returnKeyType
 
-			local prefilledText = self.props.prefilledText or ""
+			local prefilledText = props2.prefilledText or ""
 
 			if
 				textInputType == Enum.TextInputType.Password
@@ -370,19 +386,19 @@ function extended:init()
 					PlaceholderColor = color3,
 					ReturnKeyType = returnKeyType,
 					ManualFocusRelease = false,
-					CaptureFocusOnTapStart = self.props.captureFocusOnTapStart,
-					Disabled = self.props.disabled,
+					CaptureFocusOnTapStart = props2.captureFocusOnTapStart,
+					Disabled = props2.disabled,
 					onChangeText = self.textInputChangedCallback,
 					onFocused = self.onTextInputBoxFocused,
 					onFocusLost = self.onTextInputBoxFocusLost,
 					onMouseEnter = self.onMouseEnter,
 					onMouseLeave = self.onMouseLeave,
-					onReturnPressedFromOnScreenKeyboard = self.props.onReturnPressedFromOnScreenKeyboard,
-					IsKeyboardOverlayUsed = self.props.IsKeyboardOverlayUsed,
-					TextBoxRef = self.props.textBoxRef,
-					CentralOverlayBlocksInput = self.props.centralOverlayBlocksInput,
-					hidePassword = self.props.hidePassword,
-					onToggleCallback = self.props.onToggleCallback,
+					onReturnPressedFromOnScreenKeyboard = props2.onReturnPressedFromOnScreenKeyboard,
+					IsKeyboardOverlayUsed = props2.IsKeyboardOverlayUsed,
+					TextBoxRef = props2.textBoxRef,
+					CentralOverlayBlocksInput = props2.centralOverlayBlocksInput,
+					hidePassword = props2.hidePassword,
+					onToggleCallback = props2.onToggleCallback,
 					IsNewPassword = engineFeature and (textInputType == Enum.TextInputType.NewPassword or textInputType == Enum.TextInputType.NewPasswordShown)
 				})
 			end
@@ -432,19 +448,20 @@ function extended:init()
 			v.onFocusLost = self.onTextInputBoxFocusLost
 			v.onMouseEnter = self.onMouseEnter
 			v.onMouseLeave = self.onMouseLeave
-			v.onReturnPressedFromOnScreenKeyboard = self.props.onReturnPressedFromOnScreenKeyboard
-			v.NextSelectionDown = self.props.NextSelectionDown
-			v.TextBoxRef = self.props.textBoxRef
+			v.onReturnPressedFromOnScreenKeyboard = props2.onReturnPressedFromOnScreenKeyboard
+			v.NextSelectionDown = props2.NextSelectionDown
+			v.TextBoxRef = props2.textBoxRef
 			return createElement(GenericTextBox, v)
 		end)
 	end
 
 	function self.textInputBoxFoundation()
+		local props2 = self.props
 		local foundationInputSize, foundationIconTrailing
 
 		if FFlagAuthValidatorStyleOverrides then
-			foundationInputSize = self.props.foundationInputSize
-			foundationIconTrailing = self.props.foundationIconTrailing
+			foundationInputSize = props2.foundationInputSize
+			foundationIconTrailing = props2.foundationIconTrailing
 		end
 
 		return Roact.createElement(TextInput, {
@@ -454,30 +471,33 @@ function extended:init()
 			iconTrailing = foundationIconTrailing,
 			label = "",
 			text = self.foundationProxyText or "",
-			placeholder = self.props.placeholderText,
-			textInputType = self.props.textInputType,
+			placeholder = props2.placeholderText,
+			textInputType = props2.textInputType,
 			hasError = self.isInErrorState(),
-			isDisabled = self.props.disabled,
+			isDisabled = props2.disabled,
 			onChanged = self.foundationTextInputChangedCallback,
 			onFocusGained = self.onTextInputBoxFocused,
 			onFocusLost = self.onTextInputBoxFocusLost,
-			onReturnPressed = self.props.onReturnPressedFromOnScreenKeyboard,
+			onReturnPressed = props2.onReturnPressedFromOnScreenKeyboard,
 			textBoxRef = self.foundationTextBoxRef,
-			inputRef = self.props.foundationInputRef,
-			NextSelectionDown = self.props.NextSelectionDown
+			inputRef = props2.foundationInputRef,
+			NextSelectionDown = props2.NextSelectionDown
 		})
 	end
 end
 
 function extended:isUsingFoundationTextInput()
+	local props = self.props
+
 	if FFlagAuthValidatorStyleOverrides then
-		return self.props.useFoundationTextInput
+		return props.useFoundationTextInput
 	end
 
-	return self.props.useFoundationTextInput and GetFFlagAuthCollapsingValidatorFoundationInput()
+	return props.useFoundationTextInput and GetFFlagAuthCollapsingValidatorFoundationInput()
 end
 
 function extended:didMount()
+	local props = self.props
 	self.isMounted = true
 
 	if self:isUsingFoundationTextInput() then
@@ -499,14 +519,16 @@ function extended:didMount()
 	end)
 
 	self.motor:onComplete(function()
-		if self.props.onAnimationStateChangeCallback then
-			self.props.onAnimationStateChangeCallback(self.props.textInputType, false)
+		local props2 = self.props
+
+		if props2.onAnimationStateChangeCallback then
+			props2.onAnimationStateChangeCallback(props2.textInputType, false)
 		end
 	end)
 
 	self.motor:start()
 
-	local prefilledText = self.props.prefilledText
+	local prefilledText = props.prefilledText
 
 	if prefilledText and prefilledText ~= "" then
 		self:setState({
@@ -518,11 +540,13 @@ function extended:didMount()
 end
 
 function extended:didUpdate(data, data2)
-	if self:isUsingFoundationTextInput() and data.prefilledText ~= self.props.prefilledText then
-		self.foundationTextInputChangedCallback(self.props.prefilledText or "")
+	local props = self.props
+
+	if self:isUsingFoundationTextInput() and data.prefilledText ~= props.prefilledText then
+		self.foundationTextInputChangedCallback(props.prefilledText or "")
 	end
 
-	if FFlagAuthValidatorRebindTextBoxRef and data.useFoundationTextInput ~= self.props.useFoundationTextInput then
+	if FFlagAuthValidatorRebindTextBoxRef and data.useFoundationTextInput ~= props.useFoundationTextInput then
 		if self:isUsingFoundationTextInput() then
 			self.bindFoundationTextBoxProxy()
 		else
@@ -534,14 +558,13 @@ function extended:didUpdate(data, data2)
 	local textBoxFocused = self.state.textBoxFocused
 	local v = self.state.issueSummaryHeight
 	local issueFullListHeight = self.state.issueFullListHeight
-	local showDetailedError = self.props.showDetailedError
+	local showDetailedError = props.showDetailedError
 
 	local v2 = data2.validatedInputText ~= ""
 
-	local v3 = not (textBoxFocused and self.props.prerequisiteMet)
+	local v3 = not (textBoxFocused and props.prerequisiteMet)
 	local v4 = self.state.validatedInputText ~= ""
 
-	local props = self.props
 	local state = self.state
 	local v5
 
@@ -579,19 +602,17 @@ function extended:didUpdate(data, data2)
 	local v7
 
 	if textBoxFocused or showDetailedError and v5 then
-		if self.props.prerequisiteMet then
-			v7 = issueFullListHeight
-		else
-			v7 = v
-		end
+		v7 = if props.prerequisiteMet then issueFullListHeight else v
 	else
 		v7 = not v5 and 0 or v
 	end
 
 	local flag
 
-	if self.props.pillClicked then
-		self.props.resetPillClicked()
+	if props.pillClicked then
+		local resetPillClicked = props.resetPillClicked
+		assert(resetPillClicked, "pillClicked requires resetPillClicked")
+		resetPillClicked()
 		v7 = 0
 		v = 0
 		flag = true
@@ -609,8 +630,8 @@ function extended:didUpdate(data, data2)
 				self.motor:setGoal({ issueTrackerHeight = Otter.instant(v7) })
 			end
 
-			if self.props.onAnimationStateChangeCallback then
-				self.props.onAnimationStateChangeCallback(self.props.textInputType, true)
+			if props.onAnimationStateChangeCallback then
+				props.onAnimationStateChangeCallback(props.textInputType, true)
 			end
 		end
 	else
@@ -621,36 +642,38 @@ function extended:didUpdate(data, data2)
 			issueTrackerHeight = Otter.spring(v7, self.springOptions)
 		})
 
-		if self.props.onAnimationStateChangeCallback then
-			self.props.onAnimationStateChangeCallback(self.props.textInputType, true)
+		if props.onAnimationStateChangeCallback then
+			props.onAnimationStateChangeCallback(props.textInputType, true)
 		end
 	end
 end
 
 function extended:willUnmount()
+	local props = self.props
 	self.isMounted = false
 	self.motor:destroy()
 
 	if
 		self.foundationTextBoxProxy ~= nil
-		and self.props.textBoxRef ~= nil
-		and self.props.textBoxRef.current == self.foundationTextBoxProxy
+		and props.textBoxRef ~= nil
+		and props.textBoxRef.current == self.foundationTextBoxProxy
 	then
-		self.props.textBoxRef.current = nil
+		props.textBoxRef.current = nil
 		self.foundationTextBoxProxy = nil
 	end
 end
 
 function extended:render()
-	local layoutOrder = self.props.layoutOrder
-	local titleTextKey = self.props.titleTextKey
-	local summaryErrorTextKey = self.props.summaryErrorTextKey
-	local validator = self.props.validator
-	local validatorAdditionalProps = self.props.validatorAdditionalProps
+	local props = self.props
+	local layoutOrder = props.layoutOrder
+	local titleTextKey = props.titleTextKey
+	local summaryErrorTextKey = props.summaryErrorTextKey
+	local validator = props.validator
+	local validatorAdditionalProps = props.validatorAdditionalProps
 	local inputTextToValidate = self.state.inputTextToValidate
-	local tokens = self.props.tokens
+	local tokens = props.tokens
 
-	local textToValidate = not self.props.prerequisiteMet and "" or inputTextToValidate
+	local textToValidate = not props.prerequisiteMet and "" or inputTextToValidate
 
 	local borderState = AuthStatefulRoundCornerBorder.BorderState.Default
 
@@ -671,13 +694,13 @@ function extended:render()
 	local paddingTopOverride, useTrailingPadding, colorContentOverride, useFoundationTitle, foundationTitleSize, foundationTitleIsRequired, flag
 
 	if FFlagAuthValidatorStyleOverrides then
-		paddingTopOverride = self.props.paddingTopOverride
-		useTrailingPadding = self.props.useTrailingPadding
-		colorContentOverride = self.props.colorContentOverride
-		useFoundationTitle = self.props.useFoundationTitle
-		foundationTitleSize = self.props.foundationTitleSize
-		foundationTitleIsRequired = self.props.foundationTitleIsRequired
-		flag = self.props.foundationTitleIsBold == true
+		paddingTopOverride = props.paddingTopOverride
+		useTrailingPadding = props.useTrailingPadding
+		colorContentOverride = props.colorContentOverride
+		useFoundationTitle = props.useFoundationTitle
+		foundationTitleSize = props.foundationTitleSize
+		foundationTitleIsRequired = props.foundationTitleIsRequired
+		flag = props.foundationTitleIsBold == true
 	else
 		paddingTopOverride = nil
 		useTrailingPadding = nil
@@ -730,10 +753,7 @@ function extended:render()
 			if useTrailingPadding then
 				paddingBottom = self.issueTrailingPadding
 			else
-				paddingBottom = UDim.new(
-					0,
-					not self.props.paddingBottomOverride and 5 or self.props.paddingBottomOverride
-				)
+				paddingBottom = UDim.new(0, not props.paddingBottomOverride and 5 or props.paddingBottomOverride)
 			end
 
 			v2.PaddingBottom = paddingBottom
@@ -797,7 +817,7 @@ function extended:render()
 				}
 				local loadingSpinner
 
-				if self.props.shouldShowLoadingIcon then
+				if props.shouldShowLoadingIcon then
 					loadingSpinner = Roact.createElement(Loading, {
 						size = IconSize.Small,
 						Position = UDim2.new(1, -22, 0.5, 0),
@@ -814,7 +834,7 @@ function extended:render()
 
 			if
 				GetFFlagEnableAuditForSinglePageSignUp()
-				and self.props.enableAuditContentCapture
+				and props.enableAuditContentCapture
 				and RegisterAuditContent
 			then
 				registerTitleAuditContent = Roact.createElement(RegisterAuditContent, {
@@ -887,14 +907,14 @@ function extended:render()
 				onTextValidated = self.onTextValidated,
 				contentTransparency = self.issueFullListTextTransparency,
 				checkmarkTransparency = self.issueCheckmarkTransparency,
-				updateIssueCondition = self.props.updateIssueCondition,
+				updateIssueCondition = props.updateIssueCondition,
 				debounceTime = 0,
 				colorContentOverride = 0
 			}
 			local debounceTime
 
 			if FFlagSignUpTrackFailedRequest then
-				debounceTime = self.props.debounceTime
+				debounceTime = props.debounceTime
 			end
 
 			v5.debounceTime = debounceTime

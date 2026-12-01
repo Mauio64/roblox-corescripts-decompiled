@@ -2,7 +2,7 @@ local Players = game:GetService("Players")
 
 game:DefineFastString("DSAReportingAndTransparencyOverrideUserIds", "")
 
-function LUAUFORGE_MODULE_GLOBALS_dak_isInDSAFeaturesOverrideList(p2): boolean
+function LUAUFORGE_MODULE_GLOBALS_dfw_isInDSAFeaturesOverrideList(p2): boolean
 	local v5 = 0
 
 	if p2 == nil then
@@ -29,4 +29,4 @@ function LUAUFORGE_MODULE_GLOBALS_dak_isInDSAFeaturesOverrideList(p2): boolean
 	return false
 end
 
-return LUAUFORGE_MODULE_GLOBALS_dak_isInDSAFeaturesOverrideList
+return LUAUFORGE_MODULE_GLOBALS_dfw_isInDSAFeaturesOverrideList

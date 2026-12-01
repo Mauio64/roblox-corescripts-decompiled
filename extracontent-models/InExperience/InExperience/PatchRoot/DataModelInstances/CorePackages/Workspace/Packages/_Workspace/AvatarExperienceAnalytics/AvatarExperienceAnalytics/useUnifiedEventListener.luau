@@ -7,6 +7,7 @@ local Cryo = require(parent.Cryo)
 local sendUnifiedEventLogForInstance = require(script.Parent.sendUnifiedEventLogForInstance)
 local UnifiedEventLogConstants = require(script.Parent.UnifiedEventLogConstants)
 local UnifiedEventLogEnums = require(script.Parent.UnifiedEventLogEnums)
+require(script.Parent.Generated.UnifiedEventTypes)
 local resolveClickSurface = require(script.Parent.resolveClickSurface)
 local applyClickStampFieldOverrides = require(script.Parent.applyClickStampFieldOverrides)
 local UnifiedEventLoggingUtils = require(AvatarExperienceAnalytics.Utils.UnifiedEventLoggingUtils)
@@ -18,7 +19,11 @@ local AvatarExperienceCommon = require(parent.AvatarExperienceCommon)
 local useSelectorSignal = AvatarExperienceCommon.Hooks.useSelectorSignal
 local selectSearchKeyword = AvatarExperienceCommon.State.Selectors.selectSearchKeyword
 local AvatarExperienceNavigation = require(parent.AvatarExperienceNavigation)
+require(parent.AvatarExperienceModel)
+require(parent.Signals)
+require(parent.UnifiedEventEnums)
 local useAvatarRoute = AvatarExperienceNavigation.AvatarRoute.Hooks.useAvatarRoute
+
 local AvatarScreenProperties = AvatarExperienceNavigation.AvatarRoute.AvatarScreenProperties
 local UnifiedLoggingSurface = AvatarExperienceNavigation.Enums.UnifiedLoggingSurface
 

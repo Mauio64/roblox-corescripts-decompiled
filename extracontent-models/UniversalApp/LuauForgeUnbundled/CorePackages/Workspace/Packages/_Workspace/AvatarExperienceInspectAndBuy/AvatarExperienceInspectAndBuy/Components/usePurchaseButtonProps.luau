@@ -11,13 +11,17 @@ local isCollectible = itemDetailsUtils.isCollectible
 local calculatePurchaseStatusForItem = itemDetailsUtils.calculatePurchaseStatusForItem
 local getPriceInRobux = itemDetailsUtils.getPriceInRobux
 local formatNumber = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceInspectAndBuy/Utils/formatNumber")
+local useRobloxPlusUpsell = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceInspectAndBuy/Hooks/useRobloxPlusUpsell")
+local fFlagAXIaBPlusExclusiveUpsell = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceInspectAndBuy/AvatarExperienceFlags").FFlagAXIaBPlusExclusiveUpsell
 
 local function usePurchaseButtonProps(data)
 	local v5 = useConvertedItemData(data.selectedItem)
 	local v6 = getPriceStatus(v5)
 	local v7 = useItemStatusLocalization(v5)
 
-	local v8 = React.useMemo(function()
+	local v8 = if fFlagAXIaBPlusExclusiveUpsell then useRobloxPlusUpsell(v5) else nil
+
+	local v9 = React.useMemo(function()
 		return {
 			purchaseButtonText = data.purchaseButtonText,
 			onPurchase = data.onBulkPurchase,
@@ -27,43 +31,54 @@ local function usePurchaseButtonProps(data)
 		}
 	end, { data })
 
-	local v9 = React.useMemo(function()
-		local v10 = v6 == PriceStatus.Free
+	local v10 = React.useMemo(function()
+		if v8 then
+			return {
+				purchaseButtonText = v8.text,
+				isDisabled = false,
+				variant = Foundation.Enums.ButtonVariant.Emphasis,
+				onPurchase = v8.onActivated,
+				fitText = true,
+				testId = "--economy-avatar-experience-button-item-details-get-roblox-plus"
+			}
+		end
+
+		local v11 = v6 == PriceStatus.Free
 			or v6 == PriceStatus.PurchaseFromRoblox
 			or v6 == PriceStatus.PurchaseFromResale
 
-		local v11 = {
+		local v12 = {
 			purchaseButtonText = v7[v6],
-			isDisabled = not v10,
+			isDisabled = not v11,
 			variant = 0,
 			onPurchase = 0
 		}
 
-		local v12 = if v10 then Foundation.Enums.ButtonVariant.Emphasis else Foundation.Enums.ButtonVariant.Standard
-		v11.variant = v12
+		local v13 = if v11 then Foundation.Enums.ButtonVariant.Emphasis else Foundation.Enums.ButtonVariant.Standard
+		v12.variant = v13
 
-		function v11.onPurchase()
+		function v12.onPurchase()
 			if v5 then
 				local collectible = isCollectible(v5)
-				local v13 = calculatePurchaseStatusForItem(v5, v6)
+				local v14 = calculatePurchaseStatusForItem(v5, v6)
 				data.onPromptPurchase(
 					v5.id,
 					v5.itemType,
-					v13.collectibleItemId,
-					v13.collectibleLowestAvailableResaleProductId,
-					v13.collectibleLowestAvailableResaleItemInstanceId,
-					v13.collectibleLowestResalePrice,
+					v14.collectibleItemId,
+					v14.collectibleLowestAvailableResaleProductId,
+					v14.collectibleLowestAvailableResaleItemInstanceId,
+					v14.collectibleLowestResalePrice,
 					collectible
 				)
 			end
 		end
 
-		return v11
-	end, { data, v6, v5 })
+		return v12
+	end, { data, v6, v5, v8 })
 
 	if data.selectedItem then
 		return {
-			purchaseButtonProps = v9,
+			purchaseButtonProps = v10,
 			priceLabel = {
 				leftLabel = data.localizedStrings.total or "",
 				priceInRobux = formatNumber(getPriceInRobux(v5, v6))
@@ -73,7 +88,7 @@ local function usePurchaseButtonProps(data)
 	end
 
 	return {
-		purchaseButtonProps = v8,
+		purchaseButtonProps = v9,
 		priceLabel = {
 			leftLabel = data.localizedStrings.totalItems or "",
 			priceInRobux = data.formattedTotalPrice

@@ -5,6 +5,7 @@ local AvatarScreen = require(AvatarExperienceNavigation.Enums.AvatarScreen)
 local UnifiedLoggingSurface = require(AvatarExperienceNavigation.Enums.UnifiedLoggingSurface)
 local Cryo = require(parent.Cryo)
 require(parent.Dash)
+require(parent.UnifiedEventEnums)
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXEditorSubcategoryFilters = AvatarExperienceFlags.FFlagAXEditorSubcategoryFilters
 local FFlagAXEnableExpiredUserLookCheckout = AvatarExperienceFlags.FFlagAXEnableExpiredUserLookCheckout

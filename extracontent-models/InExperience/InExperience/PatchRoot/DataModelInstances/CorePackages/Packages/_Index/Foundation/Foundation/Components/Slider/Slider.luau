@@ -16,12 +16,12 @@ local useLastInputMode = require(Foundation.Utility.Input.useLastInputMode)
 local withCommonProps = require(Foundation.Utility.withCommonProps)
 local withDefaults = require(Foundation.Utility.withDefaults)
 
-local calculateSliderFraction = require(script.Parent.calculateSliderFraction)
-local calculateSliderStepValue = require(script.Parent.calculateSliderStepValue)
-local calculateSliderValueFraction = require(script.Parent.calculateSliderValueFraction)
-local getGuiInputPosition = require(script.Parent.getGuiInputPosition)
-local getSelectionEntryDirection = require(script.Parent.getSelectionEntryDirection)
-local useSliderCaptureKeys = require(script.Parent.useSliderCaptureKeys)
+local calculateSliderFraction = require(Foundation.Components.InternalSlider.calculateSliderFraction)
+local calculateSliderStepValue = require(Foundation.Components.InternalSlider.calculateSliderStepValue)
+local calculateSliderValueFraction = require(Foundation.Components.InternalSlider.calculateSliderValueFraction)
+local getGuiInputPosition = require(Foundation.Components.InternalSlider.getGuiInputPosition)
+local getSelectionEntryDirection = require(Foundation.Components.InternalSlider.getSelectionEntryDirection)
+local useSliderCaptureKeys = require(Foundation.Components.InternalSlider.useSliderCaptureKeys)
 local useSliderDirectionalInput = require(script.Parent.useSliderDirectionalInput)
 
 local InputSize = require(Foundation.Enums.InputSize)
@@ -38,8 +38,12 @@ local ColorNamespace = require(Foundation.Enums.ColorNamespace)
 local ControlState = require(Foundation.Enums.ControlState)
 local CursorType = require(Foundation.Enums.CursorType)
 local InternalSlider = require(Foundation.Components.InternalSlider)
-local SliderThumb = require(script.Parent.SliderThumb)
+local SizeAnchor = require(Foundation.Components.InternalSlider.SizeAnchor)
+local SliderKnob = require(Foundation.Components.InternalSlider.SliderKnob)
+local SliderThumb = require(Foundation.Components.InternalSlider.SliderThumb)
+local SliderTrack = require(Foundation.Components.InternalSlider.SliderTrack)
 local StateLayerAffordance = require(Foundation.Enums.StateLayerAffordance)
+local useSliderValue = require(Foundation.Components.InternalSlider.useSliderValue)
 
 local CursorComponent = require(Foundation.Providers.Cursor.CursorComponent)
 local Flags = require(Foundation.Utility.Flags)
@@ -48,7 +52,7 @@ local PresentationContext = require(Foundation.Providers.Style.PresentationConte
 local blendTransparencies = require(Foundation.Utility.blendTransparencies)
 local getKnobSize = require(Foundation.Components.Knob.getKnobSize)
 local usePresentationContext = PresentationContext.usePresentationContext
-local useSliderVariants = require(Foundation.Components.Slider.useSliderVariants)
+local useSliderVariants = require(Foundation.Components.InternalSlider.useSliderVariants)
 local useTokens = require(Foundation.Providers.Style.useTokens)
 
 local v = {
@@ -89,225 +93,313 @@ local selectionGroup = {
 local function Slider(props, ref9)
 	if Flags.FoundationSliderRebuild then
 		local v5 = withDefaults(props, v)
-		local v6 = v5.orientation == Orientation.Vertical
-		local v7 = props.type == SliderType.Range
-		local v8 = useSliderVariants(useTokens(), v5.size, v5.variant, v6)
+		local isVertical = v5.orientation == Orientation.Vertical
+		local isRange = props.type == SliderType.Range
+		local v6 = useSliderVariants(useTokens(), v5.size, v5.variant, isVertical)
 
-		local v9 = useBindable(props.type == SliderType.Range and 0 or props.value)
-		local v10
+		if Flags.FoundationSliderSharedPieces then
+			local v7 = useSliderValue(props, v5.range, v5.testId)
 
-		if props.type == SliderType.Range then
-			v10 = props.value
+			local renderThumb = React.useCallback(function(p: number, p2)
+				if v5.knob then
+					if isRange then
+						return v5.knob
+					end
+
+					return React.createElement(
+						View,
+						{
+							tag = "size-0-0 auto-xy",
+							Visible = p2.isVisible,
+							testId = `{v5.testId}--custom-knob`
+						},
+						v5.knob
+					)
+				else
+					local createElement = React.createElement
+					local v8 = {
+						size = v5.size,
+						variant = v6.knob,
+						isVisible = p2.isVisible,
+						isDragging = p2.isDragging,
+						testId = 0
+					}
+					local testId
+
+					if isRange then
+						testId = `{v7.thumbs[p].testId}--knob`
+					else
+						testId = `{v5.testId}--knob`
+					end
+
+					v8.testId = testId
+					return createElement(SliderKnob, v8)
+				end
+			end, { v5.knob, v5.size, v5.testId, isRange, v6, v7.thumbs })
+
+			local renderTrack = React.useCallback(function(thumbSpan)
+				return React.createElement(SliderTrack, {
+					bar = v6.bar,
+					fill = v6.fill,
+					isRange = isRange,
+					thumbSpan = thumbSpan,
+					singleValue = v7.singleValue,
+					range = v5.range,
+					isVertical = isVertical,
+					testId = v5.testId
+				})
+			end, { v5.range, v5.testId, isRange, isVertical, v7.singleValue, v6 })
+
+			return React.createElement(InternalSlider, withCommonProps(v5, {
+				thumbs = v7.thumbs,
+				onValueChanged = v7.onValueChanged,
+				renderThumb = renderThumb,
+				renderTrack = renderTrack,
+				range = v5.range,
+				step = v5.step,
+				size = v5.size,
+				width = v5.width,
+				orientation = v5.orientation,
+				isDisabled = v5.isDisabled,
+				isContained = v5.isContained,
+				knobVisibility = v5.knobVisibility,
+				onDragStarted = v5.onDragStarted,
+				onDragEnded = v5.onDragEnded,
+				ref = ref9
+			}))
 		else
-			v10 = NumberRange.new(0)
-		end
+			local v7 = useBindable(props.type == SliderType.Range and 0 or props.value)
+			local v8
 
-		local v11 = useBindable(v10)
+			if props.type == SliderType.Range then
+				v8 = props.value
+			else
+				v8 = NumberRange.new(0)
+			end
 
-		local thumbs = React.useMemo(function()
-			if v7 then
+			local v9 = useBindable(v8)
+
+			local thumbs = React.useMemo(function()
+				if isRange then
+					return {
+						{
+							value = v9:map(function(range: NumberRange)
+								return range.Min
+							end),
+							testId = `{v5.testId}--min`
+						},
+						{
+							value = v9:map(function(range: NumberRange)
+								return range.Max
+							end),
+							testId = `{v5.testId}--max`
+						}
+					}
+				end
+
 				return {
 					{
-						value = v11:map(function(range: NumberRange)
-							return range.Min
+						value = v7:map(function(value: number)
+							return (math.clamp(value, v5.range.Min, v5.range.Max))
 						end),
-						testId = `{v5.testId}--min`
-					},
-					{
-						value = v11:map(function(range: NumberRange)
-							return range.Max
-						end),
-						testId = `{v5.testId}--max`
+						testId = `{v5.testId}--thumb`
 					}
 				}
-			end
+			end, { isRange, v9, v7, v5.range.Min, v5.range.Max, v5.testId })
 
-			return {
-				{
-					value = v9:map(function(value: number)
-						return (math.clamp(value, v5.range.Min, v5.range.Max))
-					end),
-					testId = `{v5.testId}--thumb`
-				}
-			}
-		end, { v7, v11, v9, v5.range.Min, v5.range.Max, v5.testId })
+			local onValueChanged = React.useCallback(function(p: number, p2: number)
+				if props.type == SliderType.Range then
+					if props.onValueChanged then
+						local value = v9:getValue()
+						local onValueChanged = props.onValueChanged
+						local v10
 
-		local onValueChanged = React.useCallback(function(p: number, p2: number)
-			if props.type == SliderType.Range then
-				if props.onValueChanged then
-					local value = v11:getValue()
-					local onValueChanged = props.onValueChanged
-					local v12
+						if p == 1 then
+							v10 = NumberRange.new(p2, value.Max)
+						else
+							v10 = NumberRange.new(value.Min, p2)
+						end
 
-					if p == 1 then
-						v12 = NumberRange.new(p2, value.Max)
-					else
-						v12 = NumberRange.new(value.Min, p2)
+						onValueChanged(v10)
+					end
+				elseif props.onValueChanged then
+					props.onValueChanged(p2)
+				end
+			end, { props.type, props.onValueChanged, v9 })
+
+			local renderThumb = React.useCallback(function(p: number, p2)
+				if v5.knob then
+					if isRange then
+						return v5.knob
 					end
 
-					onValueChanged(v12)
-				end
-			elseif props.onValueChanged then
-				props.onValueChanged(p2)
-			end
-		end, { props.type, props.onValueChanged, v11 })
-
-		local renderThumb = React.useCallback(function(p: number, p2)
-			if v5.knob then
-				if v7 then
-					return v5.knob
-				end
-
-				return React.createElement(
-					View,
-					{
-						tag = "size-0-0 auto-xy",
-						Visible = p2.isVisible,
-						testId = `{v5.testId}--custom-knob`
-					},
-					v5.knob
-				)
-			else
-				local createElement = React.createElement
-				local provider = PresentationContext.Provider
-				local createElement2 = React.createElement
-				local v12 = {
-					size = v5.size,
-					style = 0,
-					stroke = 0,
-					hasShadow = 0,
-					testId = 0
-				}
-				local style
-
-				if p2.isVisible then
-					if p2.isDragging then
-						style = v8.knob.dragStyle
-					else
-						style = v8.knob.style
-					end
+					return React.createElement(
+						View,
+						{
+							tag = "size-0-0 auto-xy",
+							Visible = p2.isVisible,
+							testId = `{v5.testId}--custom-knob`
+						},
+						v5.knob
+					)
 				else
-					style = { Color3 = v8.knob.style.Color3, Transparency = 1 }
-				end
-
-				v12.style = style
-				local stroke
-
-				if v8.knob.stroke then
-					stroke = {
-						Color = v8.knob.stroke.Color,
-						Thickness = v8.knob.stroke.Thickness,
-						Transparency = 0
+					local createElement = React.createElement
+					local provider = PresentationContext.Provider
+					local createElement2 = React.createElement
+					local v10 = {
+						size = v5.size,
+						style = 0,
+						stroke = 0,
+						hasShadow = 0,
+						testId = 0
 					}
-					local v13
+					local style
 
-					if typeof(v8.knob.stroke.Transparency) == "number" then
-						v13 = v8.knob.stroke.Transparency
+					if p2.isVisible then
+						if p2.isDragging then
+							style = v6.knob.dragStyle
+						else
+							style = v6.knob.style
+						end
+					else
+						style = { Color3 = v6.knob.style.Color3, Transparency = 1 }
 					end
 
-					stroke.Transparency = blendTransparencies(v13, p2.isVisible and 0 or 1)
+					v10.style = style
+					local stroke
+
+					if v6.knob.stroke then
+						stroke = {
+							Color = v6.knob.stroke.Color,
+							Thickness = v6.knob.stroke.Thickness,
+							Transparency = 0
+						}
+						local v11
+
+						if typeof(v6.knob.stroke.Transparency) == "number" then
+							v11 = v6.knob.stroke.Transparency
+						end
+
+						stroke.Transparency = blendTransparencies(v11, p2.isVisible and 0 or 1)
+					end
+
+					v10.stroke = stroke
+
+					v10.hasShadow = v6.knob.hasShadow
+					local testId
+
+					if isRange then
+						testId = `{thumbs[p].testId}--knob`
+					else
+						testId = `{v5.testId}--knob`
+					end
+
+					v10.testId = testId
+					return createElement(provider, { value = v2 }, {
+						Knob = createElement2(Knob, v10)
+					})
 				end
+			end, { v5.knob, v5.size, v5.testId, isRange, v6, thumbs })
 
-				v12.stroke = stroke
+			local renderTrack = React.useCallback(function(object)
+				local fill
 
-				v12.hasShadow = v8.knob.hasShadow
-				local testId
+				if isRange then
+					local createElement = React.createElement
+					local v10 = {
+						tag = v6.fill.tag,
+						Position = object:map(function(p)
+							return p.Position
+						end),
+						Size = object:map(function(p)
+							return p.Size
+						end),
+						testId = `{v5.testId}--fill`
+					}
+					local sizeAnchor
 
-				if v7 then
-					testId = `{thumbs[p].testId}--knob`
+					if Flags.FoundationSliderAutoSizeFix then
+						sizeAnchor = React.createElement(SizeAnchor)
+					end
+
+					fill = createElement(View, v10, { SizeAnchor = sizeAnchor })
 				else
-					testId = `{v5.testId}--knob`
-				end
+					local createElement = React.createElement
+					local v10 = {
+						tag = v6.fill.tag,
+						AnchorPoint = 0,
+						Position = 0,
+						Size = 0,
+						testId = 0
+					}
+					local anchorPoint
 
-				v12.testId = testId
-				return createElement(provider, { value = v2 }, { Knob = createElement2(Knob, v12) })
-			end
-		end, { v5.knob, v5.size, v5.testId, v7, v8, thumbs })
-
-		local renderTrack = React.useCallback(function(object)
-			local fill
-
-			if v7 then
-				fill = React.createElement(View, {
-					tag = v8.fill.tag,
-					Position = object:map(function(p)
-						return p.Position
-					end),
-					Size = object:map(function(p)
-						return p.Size
-					end),
-					testId = `{v5.testId}--fill`
-				})
-			else
-				local createElement = React.createElement
-				local v12 = {
-					tag = v8.fill.tag,
-					AnchorPoint = 0,
-					Position = 0,
-					Size = 0,
-					testId = 0
-				}
-				local anchorPoint
-
-				if v6 then
-					anchorPoint = Vector2.new(0, 1)
-				end
-
-				v12.AnchorPoint = anchorPoint
-				local position
-
-				if v6 then
-					position = UDim2.fromScale(0, 1)
-				end
-
-				v12.Position = position
-				v12.Size = v9:map(function(p: number)
-					local v13 = calculateSliderValueFraction(p, v5.range)
-
-					if v6 then
-						return (UDim2.fromScale(1, v13))
+					if isVertical then
+						anchorPoint = Vector2.new(0, 1)
 					end
 
-					return (UDim2.fromScale(v13, 1))
-				end)
+					v10.AnchorPoint = anchorPoint
+					local position
 
-				v12.testId = `{v5.testId}--fill`
-				fill = createElement(View, v12)
-			end
+					if isVertical then
+						position = UDim2.fromScale(0, 1)
+					end
 
-			local createElement = React.createElement
-			local v12 = { tag = v8.bar.tag, Size = 0, testId = 0 }
-			local size
+					v10.Position = position
+					v10.Size = v7:map(function(p: number)
+						local v11 = calculateSliderValueFraction(p, v5.range)
 
-			if v6 then
-				size = UDim2.new(0, v8.bar.height, 1, 0)
-			else
-				size = UDim2.new(1, 0, 0, v8.bar.height)
-			end
+						if isVertical then
+							return (UDim2.fromScale(1, v11))
+						end
 
-			v12.Size = size
+						return (UDim2.fromScale(v11, 1))
+					end)
 
-			v12.testId = `{v5.testId}--bar`
-			return createElement(View, v12, { Fill = fill })
-		end, { v5.range, v5.testId, v7, v6, v9, v8 })
+					v10.testId = `{v5.testId}--fill`
+					local sizeAnchor
 
-		return React.createElement(InternalSlider, withCommonProps(v5, {
-			thumbs = thumbs,
-			onValueChanged = onValueChanged,
-			renderThumb = renderThumb,
-			renderTrack = renderTrack,
-			range = v5.range,
-			step = v5.step,
-			size = v5.size,
-			width = v5.width,
-			orientation = v5.orientation,
-			isDisabled = v5.isDisabled,
-			isContained = v5.isContained,
-			knobVisibility = v5.knobVisibility,
-			onDragStarted = v5.onDragStarted,
-			onDragEnded = v5.onDragEnded,
-			ref = ref9
-		}))
+					if Flags.FoundationSliderAutoSizeFix then
+						sizeAnchor = React.createElement(SizeAnchor)
+					end
+
+					fill = createElement(View, v10, { SizeAnchor = sizeAnchor })
+				end
+
+				local createElement = React.createElement
+				local v10 = { tag = v6.bar.tag, Size = 0, testId = 0 }
+				local size
+
+				if isVertical then
+					size = UDim2.new(0, v6.bar.height, 1, 0)
+				else
+					size = UDim2.new(1, 0, 0, v6.bar.height)
+				end
+
+				v10.Size = size
+
+				v10.testId = `{v5.testId}--bar`
+				return createElement(View, v10, { Fill = fill })
+			end, { v5.range, v5.testId, isRange, isVertical, v7, v6 })
+
+			return React.createElement(InternalSlider, withCommonProps(v5, {
+				thumbs = thumbs,
+				onValueChanged = onValueChanged,
+				renderThumb = renderThumb,
+				renderTrack = renderTrack,
+				range = v5.range,
+				step = v5.step,
+				size = v5.size,
+				width = v5.width,
+				orientation = v5.orientation,
+				isDisabled = v5.isDisabled,
+				isContained = v5.isContained,
+				knobVisibility = v5.knobVisibility,
+				onDragStarted = v5.onDragStarted,
+				onDragEnded = v5.onDragEnded,
+				ref = ref9
+			}))
+		end
 	else
 		local v5 = withDefaults(props, v)
 		local isVertical = v5.orientation == Orientation.Vertical

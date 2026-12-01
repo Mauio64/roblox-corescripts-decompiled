@@ -36,8 +36,6 @@ local FFlagProfilePlatformEnableClickToCopyUsername = require("@game/CorePackage
 
 local fFlagEnableFontStylisticAlternativesOnSocialScreens = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableFontStylisticAlternativesOnSocialScreens
 local getFFlagLuaAppEnableOpenTypeSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").GetFFlagLuaAppEnableOpenTypeSupport
-
-local FFlagProfilePlatformEnableRobloxAdminBadge = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformEnableRobloxAdminBadge")
 local fFlagEnableBlackbirdCheck = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableBlackbirdCheck
 local fFlagHidePremiumIconography = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagHidePremiumIconography
 local fFlagAddPlatformNameToProfileHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagAddPlatformNameToProfileHeader
@@ -175,18 +173,10 @@ local function SocialIdentity(props)
 				fontStyle = v5.Typography.HeadingSmall,
 				LayoutOrder = 2
 			}),
-			AdminTiltIcon = 0,
 			SubscriptionBadge = 0
 		}
 
-		local v32 = if FFlagProfilePlatformEnableRobloxAdminBadge and props.isRobloxAdmin then React.createElement(Foundation.Icon, {
-			name = Foundation.Enums.IconName.Tilt,
-			size = Foundation.Enums.IconSize.Large,
-			LayoutOrder = 3
-		}) else nil
-		v30.AdminTiltIcon = v32
-
-		local v33 = if fFlagEnableBlackbirdCheck and props.isRobloxSubscriber == true then React.createElement(
+		local v32 = if fFlagEnableBlackbirdCheck and props.isRobloxSubscriber == true then React.createElement(
 			view,
 			{ tag = "auto-xy padding-top-xxsmall", LayoutOrder = 4 },
 			{
@@ -196,7 +186,7 @@ local function SocialIdentity(props)
 				})
 			}
 		) else nil
-		v30.SubscriptionBadge = v33
+		v30.SubscriptionBadge = v32
 		v24 = createElement2(view, {
 			tag = "row align-y-center auto-y size-full-0",
 			LayoutOrder = 1
@@ -230,29 +220,22 @@ local function SocialIdentity(props)
 			Selectable = false
 		}
 
-		local createElement4 = React.createElement
-		local v31 = {
-			FillDirection = Enum.FillDirection.Horizontal,
-			HorizontalAlignment = Enum.HorizontalAlignment.Left,
-			VerticalAlignment = 0,
-			SortOrder = 0
-		}
-		local v32 = if FFlagProfilePlatformEnableRobloxAdminBadge and props.isRobloxAdmin then Enum.VerticalAlignment.Center else Enum.VerticalAlignment.Bottom
-		v31.VerticalAlignment = v32
-
-		v31.SortOrder = Enum.SortOrder.LayoutOrder
-		local children = {
-			UIListLayout = createElement4("UIListLayout", v31),
+		local v30 = {
+			UIListLayout = React.createElement("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Left,
+				VerticalAlignment = Enum.VerticalAlignment.Bottom,
+				SortOrder = Enum.SortOrder.LayoutOrder
+			}),
 			EditNameButton = 0,
 			PrimaryName = 0,
-			AdminTiltIcon = 0,
 			SubscriptionBadge = 0
 		}
-		local v33
+		local v31
 
 		if props.openEditName then
-			local createElement5 = React.createElement
-			local v35 = {
+			local createElement4 = React.createElement
+			local v33 = {
 				icon = v7,
 				iconSize = iconSize.Small,
 				size = UDim2.fromOffset(26, 26),
@@ -260,7 +243,7 @@ local function SocialIdentity(props)
 				onActivated = v20
 			}
 
-			local v37 = if props.isTooltipActive then React.createElement(tooltip, {
+			local v35 = if props.isTooltipActive then React.createElement(tooltip, {
 				triggerPosition = Vector2.new(16, 0),
 				triggerSize = Vector2.new(0, 0),
 				headerText = v17.tooltipTitle,
@@ -269,39 +252,19 @@ local function SocialIdentity(props)
 				forceClickTriggerPoint = true,
 				isDirectChild = true
 			}) else nil
-			v33 = createElement5(iconButton, v35, { tooltip = v37 })
+			v31 = createElement4(iconButton, v33, { tooltip = v35 })
 		end
 
-		children.EditNameButton = v33
+		v30.EditNameButton = v31
 
-		children.PrimaryName = React.createElement(text, {
+		v30.PrimaryName = React.createElement(text, {
 			Text = v11,
 			tag = "auto-xy text-align-x-left text-align-y-bottom content-emphasis",
 			fontStyle = v5.Typography.HeadingSmall,
 			LayoutOrder = 2
 		})
 
-		local v34 = if FFlagProfilePlatformEnableRobloxAdminBadge and props.isRobloxAdmin then React.createElement(
-			"Frame",
-			{
-				AutomaticSize = Enum.AutomaticSize.XY,
-				BackgroundTransparency = 1,
-				LayoutOrder = 3
-			},
-			{
-				UIPadding = React.createElement("UIPadding", {
-					PaddingLeft = UDim.new(0, v5.Gap.XXSmall),
-					PaddingBottom = UDim.new(0, v5.Gap.XXSmall)
-				}),
-				Icon = React.createElement(Foundation.Icon, {
-					name = Foundation.Enums.IconName.Tilt,
-					size = Foundation.Enums.IconSize.Large
-				})
-			}
-		) else nil
-		children.AdminTiltIcon = v34
-
-		local v35 = if fFlagEnableBlackbirdCheck and props.isRobloxSubscriber == true then React.createElement(
+		local v32 = if fFlagEnableBlackbirdCheck and props.isRobloxSubscriber == true then React.createElement(
 			"Frame",
 			{
 				AutomaticSize = Enum.AutomaticSize.XY,
@@ -319,9 +282,9 @@ local function SocialIdentity(props)
 				})
 			}
 		) else nil
-		children.SubscriptionBadge = v35
+		v30.SubscriptionBadge = v32
 		v24 = createElement2("Frame", v26, {
-			PrimaryNameFrameTouchable = createElement3("TextButton", v29, children)
+			PrimaryNameFrameTouchable = createElement3("TextButton", v29, v30)
 		})
 	end
 

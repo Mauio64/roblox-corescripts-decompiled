@@ -37,16 +37,13 @@ local fFlagMomentsPostFeedback = require("@game/CorePackages/Workspace/Packages/
 local defineFastFlag = game:DefineFastFlag("MomentsFixExperienceHandleVerifiedSpacing", false)
 
 local FFlagMomentsFixRecommendationImpressionLifecycle = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsFixRecommendationImpressionLifecycle")
-local FFlagMomentsUpdateExperienceActionLabelText = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsUpdateExperienceActionLabelText")
 local FFlagMomentsJoinImpression = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsJoinImpression")
 local FFlagMomentsFollowingFeed = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsFollowingFeed")
 local FFlagMomentsRecommendationFeedType = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsRecommendationFeedType")
 
 local v5 = if defineFastFlag then require("@game/CorePackages/Workspace/Packages/_Index/Moments/VerifiedBadges/VerifiedBadge") else nil
 
-local v6 = {
-	join = FFlagMomentsUpdateExperienceActionLabelText and "Feature.Moments.Action.Play" or "Feature.Moments.Action.Join"
-}
+local v6 = { join = "Feature.Moments.Action.Play" }
 
 local v7 = utf8.char(57344)
 

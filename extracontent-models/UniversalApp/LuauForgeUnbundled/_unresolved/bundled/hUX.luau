@@ -1,3 +1,1 @@
-require("@luauforge/bundled/hUY")
-
-return table.freeze({})
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/FocusNavigationUtils/FocusNavigationUtils"))

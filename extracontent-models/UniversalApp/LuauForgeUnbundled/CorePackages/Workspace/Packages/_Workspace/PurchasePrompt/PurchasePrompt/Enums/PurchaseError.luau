@@ -32,5 +32,7 @@ return (require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt
 	"EconomicRestriction",
 	"PendingProductsLimitExceeded",
 	"UnsupportedInStudio",
-	"VIPServerUnavailable"
+	"VIPServerUnavailable",
+	"VIPServerTooManyFreeServersOnGame",
+	"VIPServerTooManyTotalActiveFreeServers"
 }))

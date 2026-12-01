@@ -19,7 +19,7 @@ local useChatWideModeFocus = require("@game/CorePackages/Workspace/Packages/_Wor
 
 local v5 = { configureTopBar = configureTopBarWithNavigationOptions, createNewNavigator = conversationStackNavigator }
 
-function LUAUFORGE_MODULE_GLOBALS_hFz_ConversationStackNavigatorConnector(p2)
+function LUAUFORGE_MODULE_GLOBALS_hQa_ConversationStackNavigatorConnector(p2)
 	local union = Cryo.Dictionary.union(v5, p2)
 
 	local v6 = useStyle()
@@ -145,7 +145,7 @@ end
 
 function extended.render(p2)
 	return React.createElement(
-		LUAUFORGE_MODULE_GLOBALS_hFz_ConversationStackNavigatorConnector,
+		LUAUFORGE_MODULE_GLOBALS_hQa_ConversationStackNavigatorConnector,
 		Cryo.Dictionary.join(p2.props, { setRouter = p2.setRouter })
 	)
 end

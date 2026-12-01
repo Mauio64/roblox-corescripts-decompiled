@@ -11,9 +11,6 @@ local reportPromptImpression = require(ServerTriggeredModals.reportPromptImpress
 local ServerTriggeredModalImpressions = require(parent.ServerTriggeredModalImpressions)
 local sendModalImpressionEvent = ServerTriggeredModalImpressions.sendModalImpressionEvent
 
-local SharedFlags = require(parent.SharedFlags)
-local FFlagEnableHomepagePromptsForModalsAndBanners = SharedFlags.FFlagEnableHomepagePromptsForModalsAndBanners
-local FFlagPromptsHandlerEnabled = SharedFlags.FFlagPromptsHandlerEnabled
 local FFlagPromptsActionEventLogging = require(ServerTriggeredModals.Flags.FFlagPromptsActionEventLogging)
 
 local function PromptsContainer(props)
@@ -29,28 +26,16 @@ local function PromptsContainer(props)
 		end
 	end, { modalId, modalType })
 
-	local createElement = React.createElement
-	local v = {
+	return React.createElement(SduiFeatureEntryPoint, {
 		configKey = props.configKey,
-		identifier = 0,
-		appPage = 0,
-		additionalAnalyticsData = 0,
+		identifier = props.modalId,
+		appPage = props.appPage,
+		additionalAnalyticsData = FFlagPromptsActionEventLogging and {
+			promptInstanceId = modalId or nil
+		} or nil,
 		shouldDisplayLoading = false,
 		shouldDisplayError = false
-	}
-	local identifier
-
-	if FFlagEnableHomepagePromptsForModalsAndBanners or FFlagPromptsHandlerEnabled then
-		identifier = props.modalId
-	end
-
-	v.identifier = identifier
-
-	v.appPage = props.appPage
-	v.additionalAnalyticsData = FFlagPromptsActionEventLogging and {
-		promptInstanceId = modalId or nil
-	} or nil
-	return createElement(SduiFeatureEntryPoint, v)
+	})
 end
 
 return React.memo(PromptsContainer)

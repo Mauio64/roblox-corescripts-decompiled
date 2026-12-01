@@ -2,7 +2,6 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfileP
 local RobloxAppHooks = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/RobloxAppHooks")
 require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Types")
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Foundation")
-local ApolloProfileInsights = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ApolloProfileInsights")
 
 local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Enums")
 local useProfileAnalyticsContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Contexts/useProfileAnalyticsContext")
@@ -11,11 +10,7 @@ local useAreWebViewsSupported = require("@game/CorePackages/Workspace/Packages/_
 local chipGroup = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/ChipGroup").ChipGroup
 
 local useLocalUserId = RobloxAppHooks.useLocalUserId
-local useProfileInsightsByUserIds = ApolloProfileInsights.Hooks.useProfileInsightsByUserIds
-local getProfileInsightsByUserIdFromData = ApolloProfileInsights.Selectors.getProfileInsightsByUserIdFromData
 local useSignalProfileInsightsByUserId = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfileInsights").useSignalProfileInsightsByUserId
-
-local getFFlagEnableProfileInsightsApolloMigration = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").GetFFlagEnableProfileInsightsApolloMigration
 
 local useSocialCountsData = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/UserProfileHeader/SocialChipCountsRow/hooks/useSocialCountsData")
 local useSocialCountsActions = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/UserProfileHeader/SocialChipCountsRow/hooks/useSocialCountsActions")
@@ -30,6 +25,7 @@ local fFlagEnableSocialTabsPage = SharedFlags.FFlagEnableSocialTabsPage
 local fFlagProfilePlatformEnableSchoolChip = SharedFlags.FFlagProfilePlatformEnableSchoolChip
 local FFlagProfilePlatformGracefulVisibility = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformGracefulVisibility")
 local FFlagSocialTabsPageIxpEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagSocialTabsPageIxpEnabled")
+local fFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 
 local function SocialCountsChipRowContainer(props)
 	local v5 = useProfileWrapperContext()
@@ -42,22 +38,10 @@ local function SocialCountsChipRowContainer(props)
 	local source = if fFlagAddIEMProfilePage then v5.sourceInfo.source else nil
 	local v11 = profileId == tostring(v8)
 
-	local v12 = nil
-
-	if getFFlagEnableProfileInsightsApolloMigration() then
-		v12 = useSignalProfileInsightsByUserId({
-			userId = profileId,
-			rankingStrategy = "tc_info_boost"
-		})
-	else
-		local v13 = useProfileInsightsByUserIds({
-			userIds = { profileId }
-		})
-
-		if v13 and v13.data and not v13.loading then
-			v12 = getProfileInsightsByUserIdFromData(v13.data, profileId)
-		end
-	end
+	local v12 = useSignalProfileInsightsByUserId({
+		userId = profileId,
+		rankingStrategy = "tc_info_boost"
+	})
 
 	local v13 = not (v12 and v12.mutualFriends) and {} or v12.mutualFriends
 
@@ -106,7 +90,8 @@ local function SocialCountsChipRowContainer(props)
 				onActivated = 0,
 				isDisabled = 0,
 				size = 0,
-				leading = 0
+				leading = 0,
+				testId = 0
 			}
 
 			local v23 = if not v21 and (not fFlagAddIEMProfilePage or source ~= Enums.Sources.InExperienceProfile) then v16[v20.fieldName] else nil
@@ -115,6 +100,9 @@ local function SocialCountsChipRowContainer(props)
 			v22.isDisabled = v20.isDisabled
 			v22.size = chipSize.Medium
 			v22.leading = v20.leading
+
+			local v24 = if fFlagLuaAppAddTestIdsForArrow then `--profile-social-count-{v20.fieldName}` else nil
+			v22.testId = v24
 			table.insert(result, v22)
 		end
 

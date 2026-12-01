@@ -10,6 +10,7 @@ local useStyle = require("@game/CorePackages/Workspace/Packages/_Workspace/Profi
 local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Enums")
 local fFlagProfilePlatformNewProfileHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfilePlatformNewProfileHeader
 local fFlagProfilePlatformPeekDraggerContrast = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfilePlatformPeekDraggerContrast
+local fFlagProfilePlatformSeededPymk = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfilePlatformSeededPymk
 local fFlagSduiMarkdownTextComponentEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagSduiMarkdownTextComponentEnabled
 
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
@@ -100,6 +101,7 @@ local function ProfilePeekView(props)
 		mountAsFullView = 0,
 		mountAnimation = 0,
 		viewStateChanged = 0,
+		peekViewState = 0,
 		briefToFullTransitionPercent = 0,
 		hasSolidDragger = 0,
 		draggerImageStyle = 0
@@ -113,13 +115,15 @@ local function ProfilePeekView(props)
 	v18.mountAsFullView = props.mountAsFullView
 	v18.mountAnimation = props.mountAnimation
 	v18.viewStateChanged = v7
+	local v20 = if fFlagProfilePlatformSeededPymk then props.peekViewState else nil
+	v18.peekViewState = v20
 	v18.briefToFullTransitionPercent = fn
 
-	local v20 = if fFlagProfilePlatformNewProfileHeader and props.profileType == Enums.ProfileTypes.User then false else nil
-	v18.hasSolidDragger = v20
+	local v21 = if fFlagProfilePlatformNewProfileHeader and props.profileType == Enums.ProfileTypes.User then false else nil
+	v18.hasSolidDragger = v21
 
 	v18.draggerImageStyle = contrast
-	local v21 = {
+	local v22 = {
 		UIListLayout = React.createElement("UIListLayout", {
 			Padding = UDim.new(0, 0),
 			SortOrder = Enum.SortOrder.LayoutOrder,
@@ -129,22 +133,22 @@ local function ProfilePeekView(props)
 		Content = 0
 	}
 
-	local v22 = if fFlagSduiMarkdownTextComponentEnabled then React.createElement(SheetBackground, nil, {
+	local v23 = if fFlagSduiMarkdownTextComponentEnabled then React.createElement(SheetBackground, nil, {
 		Content = props.contentSlot
 	}) else props.contentSlot
-	v21.Content = v22
+	v22.Content = v23
 	local v12 = {
 		StatusBarSpace = v13,
 		ProfileContent = createElement2(view, { Size = udim, Position = udim2 }, {
-			PeekView = createElement3(peekView, v18, v21)
+			PeekView = createElement3(peekView, v18, v22)
 		}),
 		PeekViewTopBar = 0,
 		TransparentTopBarOverlay = 0
 	}
-	local v23
+	local v24
 
 	if fFlagProfilePlatformNewProfileHeader then
-		v23 = React.createElement("CanvasGroup", {
+		v24 = React.createElement("CanvasGroup", {
 			Position = UDim2.new(0, 0, 0, 0),
 			Size = UDim2.new(1, 0, 0, statusBarHeight + 56),
 			BackgroundTransparency = 1,
@@ -174,11 +178,11 @@ local function ProfilePeekView(props)
 		})
 	end
 
-	v12.PeekViewTopBar = v23
-	local v24
+	v12.PeekViewTopBar = v24
+	local v25
 
 	if not fFlagProfilePlatformNewProfileHeader then
-		v24 = React.createElement("CanvasGroup", {
+		v25 = React.createElement("CanvasGroup", {
 			Size = UDim2.new(1, 0, 0, 56),
 			Position = UDim2.new(0, 0, 0, statusBarHeight),
 			BackgroundTransparency = 1,
@@ -189,7 +193,7 @@ local function ProfilePeekView(props)
 		}, { TopBar = props.topBarSlot })
 	end
 
-	v12.TransparentTopBarOverlay = v24
+	v12.TransparentTopBarOverlay = v25
 	return createElement(view, v11, v12)
 end
 

@@ -14,6 +14,7 @@ local normalizeDirectRecommendations = require("@game/CorePackages/Workspace/Pac
 local fFlagCreateConnectionsHub = SharedFlags.FFlagCreateConnectionsHub
 local fFlagLuaAppEnableSduiHomePage = SharedFlags.FFlagLuaAppEnableSduiHomePage
 local fFlagPymkCarouselExtendProps = SharedFlags.FFlagPymkCarouselExtendProps
+local fFlagProfilePlatformSeededPymk = SharedFlags.FFlagProfilePlatformSeededPymk
 
 local v5 = {}
 
@@ -94,7 +95,8 @@ local function SduiPymkCarousel(props)
 		eventIngestService = 0,
 		appCompositionEnabled = 0,
 		onRecommendationsShown = 0,
-		analyticsSurface = 0
+		analyticsSurface = 0,
+		seedUserDisplayName = 0
 	}
 
 	if
@@ -121,6 +123,8 @@ local function SduiPymkCarousel(props)
 	v14.onRecommendationsShown = v15
 	local v16 = if fFlagPymkCarouselExtendProps then props.analyticsSurface else nil
 	v14.analyticsSurface = v16
+	local v17 = if fFlagProfilePlatformSeededPymk then props.seedUserDisplayName else nil
+	v14.seedUserDisplayName = v17
 	return createElement(pymkCarouselEntryPoint, v14)
 end
 

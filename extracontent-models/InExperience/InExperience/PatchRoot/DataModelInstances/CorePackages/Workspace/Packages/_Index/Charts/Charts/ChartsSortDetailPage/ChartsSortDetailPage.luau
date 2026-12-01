@@ -11,6 +11,7 @@ local CompositionTags = AppComposition.CompositionTags
 local AppPage = RobloxAppEnums.AppPage
 local SharedFlags = require(parent.SharedFlags)
 local FFlagAppThemeHalloween2026HomeBackground = SharedFlags.FFlagAppThemeHalloween2026HomeBackground
+local FFlagSduiChartsSeeAllLogExposure = require(Charts.Flags.FFlagSduiChartsSeeAllLogExposure)
 
 local SduiPageEntryPoint = SduiSharedUtilities.SduiPageEntryPoint
 local SduiSurfaceLoadTimeTracker = SduiSharedUtilities.SduiSurfaceLoadTimeTracker
@@ -22,6 +23,13 @@ local ChartsSortDetailConstants = require(Charts.ChartsSortDetailPage.ChartsSort
 local ChartsSortDetailScopeFields = require(Charts.ChartsSortDetailPage.ChartsSortDetailScopeFields)
 local fetchChartsSortDetail = require(Charts.ChartsSortDetailPage.fetchChartsSortDetail)
 local getChartsSortDetailPageKey = require(Charts.ChartsSortDetailPage.getChartsSortDetailPageKey)
+local logChartsSeeAllExposure
+
+if FFlagSduiChartsSeeAllLogExposure then
+	logChartsSeeAllExposure = require(Charts.ChartsSortDetailPage.logChartsSeeAllExposure)
+else
+	logChartsSeeAllExposure = nil
+end
 
 local function getFromPropsOrNavigationParams(props, p: string) -- 2 equivalent calls inferred from this helper
 	return props[p] or props.navigation and props.navigation.getParam(p)
@@ -56,6 +64,14 @@ local function ChartsSortDetailPage(props)
 			fetchChartsSortDetail(v, pageTimer)
 		end
 	end, { v, pageTimer })
+
+	if FFlagSduiChartsSeeAllLogExposure then
+		React.useEffect(function()
+			if v then
+				logChartsSeeAllExposure()
+			end
+		end, {})
+	end
 
 	local refresh = React.useCallback(function()
 		if v then

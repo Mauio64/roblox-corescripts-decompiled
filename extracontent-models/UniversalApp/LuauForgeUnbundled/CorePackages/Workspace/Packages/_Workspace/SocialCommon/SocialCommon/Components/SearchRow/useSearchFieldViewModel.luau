@@ -2,7 +2,10 @@ local UserInputService = game:GetService("UserInputService")
 
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/React")
 require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/Foundation")
+local isTenFootInterface = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/AppCommonLib").isTenFootInterface
 local fFlagLuaAppAllowNilHookDepsCleanup = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/SharedFlags").FFlagLuaAppAllowNilHookDepsCleanup
+
+local FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/SocialCommon/Flags/FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard")
 
 local InputHandlers = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/InputHandlers")
 local ReactFocusNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/ReactFocusNavigation")
@@ -115,11 +118,14 @@ local function useSearchFieldViewModel(data)
 
 	local v14 = React.useCallback(function(p2)
 		if p2 == "" then
-			ref3.current = true
 			v13()
 
-			if ref.current then
-				ref.current.focus()
+			if not (FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard and isTenFootInterface()) then
+				ref3.current = true
+
+				if ref.current then
+					ref.current.focus()
+				end
 			end
 		end
 
@@ -134,6 +140,29 @@ local function useSearchFieldViewModel(data)
 			onFocusGained()
 		end
 	end, { onFocusGained })
+
+	if FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard and isTenFootInterface() then
+		React.useEffect(function()
+			local current = ref4.current
+
+			if current == nil then
+				return
+			end
+
+			local textBox = current:FindFirstChildWhichIsA("TextBox", true)
+
+			if textBox == nil then
+				return
+			end
+
+			local returnPressedFromOnScreenKeyboardConnection = textBox.ReturnPressedFromOnScreenKeyboard:Connect(function()
+				textBox:ReleaseFocus()
+			end)
+			return function()
+				returnPressedFromOnScreenKeyboardConnection:Disconnect()
+			end
+		end, {})
+	end
 
 	local shouldAutoFocus = data.shouldAutoFocus or false
 	React.useEffect(function()

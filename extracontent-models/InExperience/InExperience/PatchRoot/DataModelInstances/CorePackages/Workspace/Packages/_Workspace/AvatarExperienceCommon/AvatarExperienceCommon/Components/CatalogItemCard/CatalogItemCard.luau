@@ -42,6 +42,7 @@ local FFlagAXFixBadgeStatusConfigOptions = AvatarExperienceFlags.FFlagAXFixBadge
 local FFlagAXRemoveDynamicHeadBadge = AvatarExperienceFlags.FFlagAXRemoveDynamicHeadBadge
 local FFlagAXMarketplaceItemCardIndicatorStack = AvatarExperienceFlags.FFlagAXMarketplaceItemCardIndicatorStack
 local FFlagAXMarketplaceLicensingItemCards = AvatarExperienceFlags.FFlagAXMarketplaceLicensingItemCards
+local FFlagAXEnableInventorySearch = AvatarExperienceFlags.FFlagAXEnableInventorySearch
 
 require(parent.AvatarExperienceModel)
 
@@ -494,6 +495,7 @@ return (React.forwardRef(function(props, p)
 			creatorHasVerifiedBadge = 0,
 			priceLineContent = 0,
 			titleTextSize = 0,
+			titleMaxLines = 0,
 			LayoutOrder = 2
 		}
 		local creatorName
@@ -512,6 +514,13 @@ return (React.forwardRef(function(props, p)
 		v7.creatorHasVerifiedBadge = creatorHasVerifiedBadge
 		v7.priceLineContent = props.priceLineContent
 		v7.titleTextSize = props.titleTextSize
+		local titleMaxLines
+
+		if FFlagAXEnableInventorySearch then
+			titleMaxLines = props.titleMaxLines
+		end
+
+		v7.titleMaxLines = titleMaxLines
 		footerSlot = createElement3(ItemCardFooter, v7)
 	end
 

@@ -1,9 +1,7 @@
-local receivedCanShowUserAlias = require("@luauforge/deferred/hnP").Actions.ReceivedCanShowUserAlias
+local CorePackages = game:GetService("CorePackages")
 
-return function(callback)
-	return {
-		receivedCanShowUserAlias = function(p2)
-			callback(receivedCanShowUserAlias(p2))
-		end
-	}
-end
+require(CorePackages.Packages.React)
+require("@luauforge/deferred/gXV")
+require("@luauforge/bundled/fLv")
+
+return {}

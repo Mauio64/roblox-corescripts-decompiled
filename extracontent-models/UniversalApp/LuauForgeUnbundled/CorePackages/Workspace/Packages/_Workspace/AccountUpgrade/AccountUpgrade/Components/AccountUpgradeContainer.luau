@@ -2,7 +2,7 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/AccountU
 
 local AccountUpgradeView = require("@game/CorePackages/Workspace/Packages/_Workspace/AccountUpgrade/AccountUpgrade/Components/AccountUpgradeView")
 local useAccountUpgradeViewModel = require("@game/CorePackages/Workspace/Packages/_Workspace/AccountUpgrade/AccountUpgrade/Components/useAccountUpgradeViewModel")
-local module4 = require("@luauforge/bundled/gwG")
+local module4 = require("@luauforge/bundled/gFk")
 
 local function AccountUpgradeContainer(p2)
 	local v5 = useAccountUpgradeViewModel(p2)

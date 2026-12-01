@@ -2,6 +2,7 @@ local parent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
 
 local UnifiedEventLogConstants = require(script.Parent.UnifiedEventLogConstants)
 local AvatarExperienceNavigation = require(parent.AvatarExperienceNavigation)
+require(parent.UnifiedEventEnums)
 local AvatarScreenProperties = AvatarExperienceNavigation.AvatarRoute.AvatarScreenProperties
 
 local function resolveClickSurface(instance, p)

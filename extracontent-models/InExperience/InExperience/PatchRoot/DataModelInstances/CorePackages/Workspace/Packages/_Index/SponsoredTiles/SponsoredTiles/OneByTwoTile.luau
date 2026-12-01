@@ -37,6 +37,7 @@ local OneByTwoTileTelemetry = SponsoredTilesTelemetry.OneByTwoTileTelemetry
 local DiscoveryUtils = require(parent.DiscoveryUtils)
 local DiscoveryEventErrorLogger = DiscoveryUtils.DiscoveryEventErrorLogger
 require(SponsoredTiles.types)
+local SponsoredFootnoteLabel = require(SponsoredTiles.SponsoredFootnoteLabel)
 local openAdClickoutUrl = require(SponsoredTiles.openAdClickoutUrl)
 
 local VideoPlayer = require(parent.VideoPlayer)
@@ -89,6 +90,8 @@ local FFlagLuaAppOneByTwoHoverIdleAutoplay = SharedFlags.FFlagLuaAppOneByTwoHove
 local FFlagLuaAppVideoAutoplayOneByTwoConcurrentPlayback = SharedFlags.FFlagLuaAppVideoAutoplayOneByTwoConcurrentPlayback
 local FFlagLuaAppEnableReportExperience = SharedFlags.FFlagLuaAppEnableReportExperience
 local FFlagLuaAppEnableOneByTwoTileFunnelTelemetry = SharedFlags.FFlagLuaAppEnableOneByTwoTileFunnelTelemetry
+local FFlagLuaAppAllowNoCtaGameOneByTwoTiles = SharedFlags.FFlagLuaAppAllowNoCtaGameOneByTwoTiles
+local FFlagLuaAppSponsoredTileFootnoteText = SharedFlags.FFlagLuaAppSponsoredTileFootnoteText
 
 local FFlagLuaAppSponsoredTileBadgeContentPadding = require(SponsoredTiles.Flags.FFlagLuaAppSponsoredTileBadgeContentPadding)
 local FFlagLuaAppAdClickoutEvent = require(SponsoredTiles.Flags.FFlagLuaAppAdClickoutEvent)
@@ -593,7 +596,7 @@ local function OneByTwoTile(props)
 	local v48 = useLocalization({ joinButtonText = "Common.VisitGame.Label.Play" })
 	local v49
 
-	if v10 then
+	if FFlagLuaAppAllowNoCtaGameOneByTwoTiles or v10 then
 		v49 = props.ctaText
 	elseif props.ctaText == "" then
 		v49 = v48.joinButtonText
@@ -884,6 +887,16 @@ local function OneByTwoTile(props)
 		v72 = v7.Typography.TitleMedium
 	end
 
+	local v73 = FFlagLuaAppSponsoredTileFootnoteText
+
+	if v73 then
+		if props.footnoteText == nil then
+			v73 = false
+		else
+			v73 = props.footnoteText ~= ""
+		end
+	end
+
 	local createElement = React.createElement
 	local size
 
@@ -891,7 +904,7 @@ local function OneByTwoTile(props)
 		size = props.rootSize
 	end
 
-	local v74 = {
+	local v75 = {
 		Size = size,
 		LayoutOrder = props.index,
 		ZIndex = props.zIndex,
@@ -901,7 +914,7 @@ local function OneByTwoTile(props)
 	}
 
 	local createElement2 = React.createElement
-	local v78 = {
+	local v79 = {
 		ref = ref,
 		Size = props.size or UDim2.fromScale(1, 1),
 		BackgroundColor3 = v7.Color.Surface.Surface_100.Color3,
@@ -927,7 +940,7 @@ local function OneByTwoTile(props)
 	}
 
 	local createElement3 = React.createElement
-	local v79 = {
+	local v80 = {
 		video = `rbxassetid://{props.primaryVideoAssetId}`,
 		thumbnail = `rbxassetid://{props.primaryImageAssetId}`,
 		shouldStartPlayback = state4,
@@ -950,17 +963,17 @@ local function OneByTwoTile(props)
 		onVideoEnded = nil
 	end
 
-	v79.onVideoEnded = onVideoEnded
+	v80.onVideoEnded = onVideoEnded
 
-	v79.onVideoLooped = onVideoLooped
-	v79.onVideoProgressChanged = onVideoProgressChanged
+	v80.onVideoLooped = onVideoLooped
+	v80.onVideoProgressChanged = onVideoProgressChanged
 
 	if not isSponsored then
 		ref4 = nil
 	end
 
-	v79.videoPlaybackStateRef = ref4
-	children.Video = createElement3(VideoDisplay, v79)
+	v80.videoPlaybackStateRef = ref4
+	children.Video = createElement3(VideoDisplay, v80)
 
 	children.GradientOverlayBottom = React.createElement("Frame", {
 		AnchorPoint = Vector2.new(0, 1),
@@ -985,7 +998,7 @@ local function OneByTwoTile(props)
 
 	if tileBadgesByPosition then
 		local createElement4 = React.createElement
-		local v82 = { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 2 }
+		local v83 = { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 2 }
 
 		local createElement5 = React.createElement
 		local padding
@@ -994,7 +1007,7 @@ local function OneByTwoTile(props)
 			padding = v65
 		end
 
-		tileBadge = createElement4("Frame", v82, {
+		tileBadge = createElement4("Frame", v83, {
 			Badge = createElement5(GameTileThumbnailBadges, {
 				tileBadgesByPosition = tileBadgesByPosition,
 				padding = padding
@@ -1028,7 +1041,7 @@ local function OneByTwoTile(props)
 		})
 	else
 		local createElement4 = React.createElement
-		local v83 = {
+		local v84 = {
 			hoverKey = hoverKey,
 			parentRef = ref,
 			zIndex = 4,
@@ -1054,18 +1067,18 @@ local function OneByTwoTile(props)
 			setGameHidden = props.setGameHidden
 		end
 
-		v83.setGameHidden = setGameHidden
+		v84.setGameHidden = setGameHidden
 
-		v83.isHovered = isHovered
-		v83.isSelected = state
-		v83.availableMenuItems = availableMenuItems
-		overflowMenu = createElement4(SpanTileOverflowMenu, v83)
+		v84.isHovered = isHovered
+		v84.isSelected = state
+		v84.availableMenuItems = availableMenuItems
+		overflowMenu = createElement4(SpanTileOverflowMenu, v84)
 	end
 
 	children.OverflowMenu = overflowMenu
 
 	local createElement4 = React.createElement
-	local v84 = {
+	local v85 = {
 		Size = UDim2.new(1, -2 * v65, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Position = UDim2.new(0, v65, 1, -v65),
@@ -1075,27 +1088,40 @@ local function OneByTwoTile(props)
 		ZIndex = 2
 	}
 
-	local v85 = {
-		UIListLayout = React.createElement("UIListLayout", {
-			FillDirection = Enum.FillDirection.Vertical,
-			SortOrder = Enum.SortOrder.LayoutOrder,
-			HorizontalAlignment = Enum.HorizontalAlignment.Left,
-			Padding = UDim.new(0, v65)
-		}),
-		TextStack = 0,
-		CtaButton = 0
-	}
-
 	local createElement5 = React.createElement
 	local v87 = {
+		FillDirection = Enum.FillDirection.Vertical,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		HorizontalAlignment = Enum.HorizontalAlignment.Left,
+		Padding = 0
+	}
+	local v89 = if v73 then v7.Gap.Medium else v65
+	v87.Padding = UDim.new(0, v89)
+	local children2 = {
+		UIListLayout = createElement5("UIListLayout", v87),
+		TextStack = 0,
+		CtaButton = 0,
+		FootnoteLabel = 0
+	}
+
+	local createElement6 = React.createElement
+	local v91 = {
 		LayoutOrder = 1,
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0
 	}
+	local uiPadding
 
-	local v88 = {
+	if v73 then
+		uiPadding = React.createElement("UIPadding", {
+			PaddingBottom = UDim.new(0, v65 - v7.Gap.Medium)
+		})
+	end
+
+	local v92 = {
+		UIPadding = uiPadding,
 		UIListLayout = React.createElement("UIListLayout", {
 			FillDirection = Enum.FillDirection.Vertical,
 			SortOrder = Enum.SortOrder.LayoutOrder,
@@ -1124,7 +1150,7 @@ local function OneByTwoTile(props)
 		})
 	end
 
-	v88.Headline = headline2
+	v92.Headline = headline2
 	local subtitle2
 
 	if subtitle then
@@ -1144,8 +1170,8 @@ local function OneByTwoTile(props)
 		})
 	end
 
-	v88.Subtitle = subtitle2
-	v85.TextStack = createElement5("Frame", v87, v88)
+	v92.Subtitle = subtitle2
+	children2.TextStack = createElement6("Frame", v91, v92)
 	local ctaButton
 
 	if v10 then
@@ -1172,9 +1198,9 @@ local function OneByTwoTile(props)
 				})
 			})
 		end
-	elseif props.universeId then
-		local createElement6 = React.createElement
-		local v92 = {
+	elseif not (FFlagLuaAppAllowNoCtaGameOneByTwoTiles and v49 == "" or not props.universeId) then
+		local createElement7 = React.createElement
+		local v97 = {
 			LayoutOrder = 2,
 			universeId = props.universeId,
 			placeId = 0,
@@ -1197,47 +1223,59 @@ local function OneByTwoTile(props)
 			placeId2 = props.placeId
 		end
 
-		v92.placeId = placeId2
-		v92.referralSource = props.referralSource
-		v92.eventContext = launchExperienceEventContext
+		v97.placeId = placeId2
+		v97.referralSource = props.referralSource
+		v97.eventContext = launchExperienceEventContext
 
-		v92.playableText = v49
+		v97.playableText = v49
 
-		v92.buttonSize = buttonSize
+		v97.buttonSize = buttonSize
 
-		v92.onActivated = onActivated
-		v92.reportExperienceLaunched = reportExperienceLaunched2
-		v92.experienceJoinData = {
+		v97.onActivated = onActivated
+		v97.reportExperienceLaunched = reportExperienceLaunched2
+		v97.experienceJoinData = {
 			launchData = props.launchDataOverride,
 			tileType = GameCollectionItemTypes.GameCollectionItemType.OneByTwoTile,
 			nativeAdData = props.adId
 		}
-		ctaButton = createElement6(PlayButton, v92)
+		ctaButton = createElement7(PlayButton, v97)
 	end
 
-	v85.CtaButton = ctaButton
-	children.BottomStack = createElement4("Frame", v84, v85)
-	local element = createElement("Frame", v74, {
-		Container = createElement2("TextButton", v78, children)
+	children2.CtaButton = ctaButton
+	local footnoteLabel
+
+	if v73 then
+		footnoteLabel = React.createElement(SponsoredFootnoteLabel, {
+			text = props.footnoteText,
+			layoutOrder = 3,
+			textXAlignment = Enum.TextXAlignment.Left,
+			textColor = v7.DarkMode.Content.Default.Color3
+		})
+	end
+
+	children2.FootnoteLabel = footnoteLabel
+	children.BottomStack = createElement4("Frame", v85, children2)
+	local element = createElement("Frame", v75, {
+		Container = createElement2("TextButton", v79, children)
 	})
-	local v92
+	local v98
 
 	if FFlagLuaAppOneByTwoHoverIdleAutoplay or FFlagLuaAppGameTileSelectionVideoPlayback then
-		v92 = getPlaybackDetectionMethod(v9, isHoverSupported)
+		v98 = getPlaybackDetectionMethod(v9, isHoverSupported)
 	end
 
-	local createElement6 = React.createElement
+	local createElement7 = React.createElement
 	local fragment = React.Fragment
 	local videoPlaybackDetector
 
 	if not (v27 or FFlagLuaAppSuppressVideoDetectorDuringScroll and v28) then
-		local createElement7 = React.createElement
+		local createElement8 = React.createElement
 
 		if not FFlagLuaAppOneByTwoHoverIdleAutoplay then
 			videoKey = hoverKey
 		end
 
-		local v96 = {
+		local v102 = {
 			videoKey = videoKey,
 			itemIndex = props.index,
 			itemFrameRef = ref,
@@ -1258,31 +1296,31 @@ local function OneByTwoTile(props)
 		local playbackDetectionMethod
 
 		if FFlagLuaAppGameTileSelectionVideoPlayback or FFlagLuaAppOneByTwoHoverIdleAutoplay then
-			playbackDetectionMethod = v92
+			playbackDetectionMethod = v98
 		end
 
-		v96.playbackDetectionMethod = playbackDetectionMethod
+		v102.playbackDetectionMethod = playbackDetectionMethod
 
 		if FFlagLuaAppGameTileSelectionVideoPlayback then
 			isHoverSupported = nil
 		end
 
-		v96.isHoverSupported = isHoverSupported
-		v96.autoplay = not FFlagLuaAppGameTileSelectionVideoPlayback or nil
-		v96.isHovered = isHovered
+		v102.isHoverSupported = isHoverSupported
+		v102.autoplay = not FFlagLuaAppGameTileSelectionVideoPlayback or nil
+		v102.isHovered = isHovered
 		local hasVideoPlaybackUserIntent
 
-		if FFlagLuaAppOneByTwoHoverIdleAutoplay and v92 == VideoPlaybackDetectionMethod.Hover then
+		if FFlagLuaAppOneByTwoHoverIdleAutoplay and v98 == VideoPlaybackDetectionMethod.Hover then
 			hasVideoPlaybackUserIntent = isHovered
 		end
 
-		v96.hasVideoPlaybackUserIntent = hasVideoPlaybackUserIntent
+		v102.hasVideoPlaybackUserIntent = hasVideoPlaybackUserIntent
 
-		v96.onPlaybackChange = setState4
-		v96.videoAnalytics = props.videoAnalytics
-		v96.videoDwellTimeInSec = FIntLuaAppGameTileVideoDwellTimeInSec
-		v96.videoVisiblePercent = FIntLuaAppGameTileVideoVisiblePercent
-		v96.videoPlaybackCoordinator = videoPlaybackCoordinator
+		v102.onPlaybackChange = setState4
+		v102.videoAnalytics = props.videoAnalytics
+		v102.videoDwellTimeInSec = FIntLuaAppGameTileVideoDwellTimeInSec
+		v102.videoVisiblePercent = FIntLuaAppGameTileVideoVisiblePercent
+		v102.videoPlaybackCoordinator = videoPlaybackCoordinator
 		local viewportVideoAutoplayController2
 
 		if FFlagLuaAppVideoAutoplayOneByTwoConcurrentPlayback then
@@ -1291,14 +1329,14 @@ local function OneByTwoTile(props)
 			viewportVideoAutoplayController2 = props.videoPlaybackContext.viewportVideoAutoplayController
 		end
 
-		v96.viewportVideoAutoplayController = viewportVideoAutoplayController2
+		v102.viewportVideoAutoplayController = viewportVideoAutoplayController2
 
-		v96.isVideoEligible = state5
-		v96.onPlaybackCandidate = onPlaybackCandidate
-		videoPlaybackDetector = createElement7(VideoPlaybackDetector, v96)
+		v102.isVideoEligible = state5
+		v102.onPlaybackCandidate = onPlaybackCandidate
+		videoPlaybackDetector = createElement8(VideoPlaybackDetector, v102)
 	end
 
-	return createElement6(fragment, nil, {
+	return createElement7(fragment, nil, {
 		Tile = element,
 		VideoPlaybackDetector = videoPlaybackDetector
 	})

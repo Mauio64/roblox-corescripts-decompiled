@@ -6,7 +6,6 @@ local FFlagLuaAppsServerTriggeredModals = SharedFlags.FFlagLuaAppsServerTriggere
 local FFlagEnableProfileCompletion = SharedFlags.FFlagEnableProfileCompletion
 local FFlagEnableSduiV2HomepagePrompts = SharedFlags.FFlagEnableSduiV2HomepagePrompts
 local FFlagEnableHomepagePromptsForModalsAndBanners = SharedFlags.FFlagEnableHomepagePromptsForModalsAndBanners
-local FFlagPromptsHandlerEnabled = SharedFlags.FFlagPromptsHandlerEnabled
 local FFlagEdpGameLeavePromptsHandlerEnabled = SharedFlags.FFlagEdpGameLeavePromptsHandlerEnabled
 local FFlagEdpOpenPromptsHandlerEnabled = SharedFlags.FFlagEdpOpenPromptsHandlerEnabled
 local FFlagChatPushUpsellPromptsEnabled = SharedFlags.FFlagChatPushUpsellPromptsEnabled
@@ -45,13 +44,7 @@ if FFlagLuaAppsServerTriggeredModals then
 end
 
 ServerTriggeredModals.SduiModal = sduiModal
-local promptsContainer
-
-if FFlagEnableSduiV2HomepagePrompts or FFlagPromptsHandlerEnabled then
-	promptsContainer = require(script.PromptsContainer)
-end
-
-ServerTriggeredModals.PromptsContainer = promptsContainer
+ServerTriggeredModals.PromptsContainer = require(script.PromptsContainer)
 local checkForPrompts
 
 if FFlagEnableSduiV2HomepagePrompts then
@@ -60,27 +53,9 @@ end
 
 ServerTriggeredModals.CheckForPrompts = checkForPrompts
 ServerTriggeredModals.PromptsConstants = require(script.PromptsConstants)
-local fetchPrompts
-
-if FFlagEnableProfileCompletion or FFlagPromptsHandlerEnabled then
-	fetchPrompts = SduiV2.fetchPrompts
-end
-
-ServerTriggeredModals.fetchPrompts = fetchPrompts
-local promptsEntryPoint
-
-if FFlagEnableProfileCompletion or FFlagPromptsHandlerEnabled then
-	promptsEntryPoint = SduiV2.PromptsEntryPoint
-end
-
-ServerTriggeredModals.PromptsEntryPoint = promptsEntryPoint
-local promptStyle
-
-if FFlagEnableHomepagePromptsForModalsAndBanners or FFlagPromptsHandlerEnabled then
-	promptStyle = SduiV2.PromptStyle
-end
-
-ServerTriggeredModals.PromptStyle = promptStyle
+ServerTriggeredModals.fetchPrompts = SduiV2.fetchPrompts
+ServerTriggeredModals.PromptsEntryPoint = SduiV2.PromptsEntryPoint
+ServerTriggeredModals.PromptStyle = SduiV2.PromptStyle
 local usePromptEntries
 
 if FFlagEnableHomepagePromptsForModalsAndBanners then
@@ -102,13 +77,8 @@ if FFlagEnableProfileCompletion then
 end
 
 ServerTriggeredModals.reportPromptImpression = reportPromptImpression
-local promptsHandler
 
-if FFlagPromptsHandlerEnabled then
-	promptsHandler = PromptsHandler.PromptsHandler
-end
-
-ServerTriggeredModals.PromptsHandler = promptsHandler
+ServerTriggeredModals.PromptsHandler = PromptsHandler.PromptsHandler
 local edpGameLeavePromptsHandler
 
 if FFlagEdpGameLeavePromptsHandlerEnabled then

@@ -4,6 +4,7 @@ local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Gam
 local FriendsMenu = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/FriendsMenu")
 local UserList = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/UserList")
 local FFlagGameInviteInExpJoinCta = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/Flags/FFlagGameInviteInExpJoinCta")
+local isGameInviteJoinForPioneerEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/NotificationsCommon").isGameInviteJoinForPioneerEnabled
 local fFlagUserListFixedRowHeightConfig = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/SharedFlags").FFlagUserListFixedRowHeightConfig
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/Components/GameInviteFriendsList/useGameInviteJoinCard")
@@ -64,7 +65,7 @@ local function GameInviteFriendsListView(props)
 		ctaConfig = 0
 	}
 
-	local v13 = if FFlagGameInviteInExpJoinCta then props.ctaConfig else nil
+	local v13 = if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then props.ctaConfig else nil
 	v12.ctaConfig = v13
 	local v7 = {
 		ShareGameInviteLink = v8,
@@ -82,7 +83,7 @@ local function GameInviteFriendsListView(props)
 		JoinCard = 0
 	}
 
-	local v14 = if FFlagGameInviteInExpJoinCta and props.joinCard and props.joinCard.userId then React.createElement(GameInviteJoinCardPortal, {
+	local v14 = if (FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled()) and props.joinCard and props.joinCard.userId then React.createElement(GameInviteJoinCardPortal, {
 		joinCard = props.joinCard
 	}) else nil
 	v7.JoinCard = v14

@@ -1,5 +1,19 @@
-local module = require("@luauforge/bundled/gnx")
+local module = require("@luauforge/bundled/fIS")
+local module2 = require("@luauforge/bundled/fGn")
+local fStringApisCdnUrl = require("@game/CorePackages/Workspace/Packages/SharedFlags").FStringApisCdnUrl
 
-require("@luauforge/bundled/gnD")
+local v5 = { ["zh-cn"] = "zh-hans", ["zh-tw"] = "zh-hant" }
 
-return module.createContext({ state = {}, dispatch = nil, parentNavigation = nil })
+local v6 = module.new({
+	base = fStringApisCdnUrl,
+	path = "/games-autocomplete/v1/request-local-cache/{variationId}",
+	query = "{cursor}&{language}"
+})
+
+return function(callback, p2, value, value2)
+	return callback(v6({
+		variationId = value2 or 0,
+		cursor = p2,
+		language = v5[value] or module2.getBaseLanguage(value or "") or ""
+	}), "GET", { maxRetryCount = 0 })
+end

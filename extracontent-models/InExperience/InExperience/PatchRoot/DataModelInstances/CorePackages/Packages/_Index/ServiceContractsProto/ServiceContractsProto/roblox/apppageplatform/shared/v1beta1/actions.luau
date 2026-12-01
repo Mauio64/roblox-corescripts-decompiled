@@ -2506,11 +2506,21 @@ do
 					v5 = data.collection_position
 				end
 
-				return (setmetatable({
-					collection_id = v3,
-					game_set_target_id = v4,
-					collection_position = v5
-				}, class16))
+				local v6
+
+				if not (data == nil or data.collection_name == nil) then
+					v6 = data.collection_name
+				end
+
+				return (setmetatable(
+					{
+						collection_id = v3,
+						game_set_target_id = v4,
+						collection_position = v5,
+						collection_name = v6
+					},
+					class16
+				))
 			end
 
 			function class16:encode()
@@ -2532,6 +2542,12 @@ do
 				if self.collection_position ~= nil then
 					local encoded = self.collection_position:encode()
 					local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+					v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+				end
+
+				if self.collection_name ~= nil then
+					local encoded = self.collection_name:encode()
+					local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 					v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 				end
 
@@ -2564,6 +2580,10 @@ do
 							local v5
 							v5, v2 = proto.readBuffer(buf, v2)
 							result.collection_position = prop_types.StringProp.decode(v5)
+						elseif v3 == 4 then
+							local v5
+							v5, v2 = proto.readBuffer(buf, v2)
+							result.collection_name = prop_types.StringProp.decode(v5)
 						else
 							local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -2598,6 +2618,10 @@ do
 					v2.collectionPosition = self.collection_position:jsonEncode()
 				end
 
+				if self.collection_name ~= nil then
+					v2.collectionName = self.collection_name:jsonEncode()
+				end
+
 				return v2
 			end
 
@@ -2626,6 +2650,14 @@ do
 
 				if data.collectionPosition ~= nil then
 					v2.collection_position = prop_types.StringProp.jsonDecode(data.collectionPosition)
+				end
+
+				if data.collection_name ~= nil then
+					v2.collection_name = prop_types.StringProp.jsonDecode(data.collection_name)
+				end
+
+				if data.collectionName ~= nil then
+					v2.collection_name = prop_types.StringProp.jsonDecode(data.collectionName)
 				end
 
 				return v2
@@ -17589,7 +17621,13 @@ do
 				v3 = p.selected_option
 			end
 
-			return (setmetatable({ selected_option = v3 }, class115))
+			local v4
+
+			if not (p == nil or p.suggestions == nil) then
+				v4 = p.suggestions
+			end
+
+			return (setmetatable({ selected_option = v3, suggestions = v4 }, class115))
 		end
 
 		function class115:encode()
@@ -17599,6 +17637,12 @@ do
 			if self.selected_option ~= nil then
 				local encoded = self.selected_option:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.suggestions ~= nil then
+				local encoded = self.suggestions:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -17623,6 +17667,10 @@ do
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
 						result.selected_option = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.suggestions = prop_types.ArrayOfStructProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -17649,18 +17697,26 @@ do
 				v2.selectedOption = self.selected_option:jsonEncode()
 			end
 
+			if self.suggestions ~= nil then
+				v2.suggestions = self.suggestions:jsonEncode()
+			end
+
 			return v2
 		end
 
-		function class115.jsonDecode(p)
+		function class115.jsonDecode(data)
 			local v2 = class115.new()
 
-			if p.selected_option ~= nil then
-				v2.selected_option = prop_types.StringProp.jsonDecode(p.selected_option)
+			if data.selected_option ~= nil then
+				v2.selected_option = prop_types.StringProp.jsonDecode(data.selected_option)
 			end
 
-			if p.selectedOption ~= nil then
-				v2.selected_option = prop_types.StringProp.jsonDecode(p.selectedOption)
+			if data.selectedOption ~= nil then
+				v2.selected_option = prop_types.StringProp.jsonDecode(data.selectedOption)
+			end
+
+			if data.suggestions ~= nil then
+				v2.suggestions = prop_types.ArrayOfStructProp.jsonDecode(data.suggestions)
 			end
 
 			return v2
@@ -18592,7 +18648,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.ToggleGamePassVoteAction_Params.decode(v5)
+						result.action_params = v.OpenGameItemDetailsAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -18665,25 +18721,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.ToggleGamePassVoteAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenGameItemDetailsAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.ToggleGamePassVoteAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenGameItemDetailsAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class122.descriptor = {
-			name = "ToggleGamePassVoteAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.ToggleGamePassVoteAction"
+			name = "OpenGameItemDetailsAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenGameItemDetailsAction"
 		}
 
-		v.ToggleGamePassVoteAction = class122
+		v.OpenGameItemDetailsAction = class122
 	end
 
-	typeRegistry.default:register(v.ToggleGamePassVoteAction)
+	typeRegistry.default:register(v.OpenGameItemDetailsAction)
 
 	do
 		local class123 = {}
@@ -18692,43 +18748,43 @@ do
 		function class123.new(data)
 			local v3
 
-			if not (data == nil or data.game_pass_id == nil) then
-				v3 = data.game_pass_id
+			if not (data == nil or data.item_id == nil) then
+				v3 = data.item_id
 			end
 
 			local v4
 
-			if not (data == nil or data.vote_direction == nil) then
-				v4 = data.vote_direction
+			if not (data == nil or data.item_type == nil) then
+				v4 = data.item_type
 			end
 
 			local v5
 
-			if not (data == nil or data.ctx == nil) then
-				v5 = data.ctx
+			if not (data == nil or data.universe_id == nil) then
+				v5 = data.universe_id
 			end
 
-			return (setmetatable({ game_pass_id = v3, vote_direction = v4, ctx = v5 }, class123))
+			return (setmetatable({ item_id = v3, item_type = v4, universe_id = v5 }, class123))
 		end
 
 		function class123:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.game_pass_id ~= nil then
-				local encoded = self.game_pass_id:encode()
+			if self.item_id ~= nil then
+				local encoded = self.item_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.vote_direction ~= nil then
-				local encoded = self.vote_direction:encode()
+			if self.item_type ~= nil then
+				local encoded = self.item_type:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.ctx ~= nil then
-				local encoded = self.ctx:encode()
+			if self.universe_id ~= nil then
+				local encoded = self.universe_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
@@ -18753,15 +18809,15 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.game_pass_id = prop_types.StringProp.decode(v5)
+						result.item_id = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.vote_direction = prop_types.BoolProp.decode(v5)
+						result.item_type = prop_types.StringProp.decode(v5)
 					elseif v3 == 3 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.ctx = prop_types.StringProp.decode(v5)
+						result.universe_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -18784,16 +18840,16 @@ do
 		function class123:jsonEncode()
 			local v2 = {}
 
-			if self.game_pass_id ~= nil then
-				v2.gamePassId = self.game_pass_id:jsonEncode()
+			if self.item_id ~= nil then
+				v2.itemId = self.item_id:jsonEncode()
 			end
 
-			if self.vote_direction ~= nil then
-				v2.voteDirection = self.vote_direction:jsonEncode()
+			if self.item_type ~= nil then
+				v2.itemType = self.item_type:jsonEncode()
 			end
 
-			if self.ctx ~= nil then
-				v2.ctx = self.ctx:jsonEncode()
+			if self.universe_id ~= nil then
+				v2.universeId = self.universe_id:jsonEncode()
 			end
 
 			return v2
@@ -18802,38 +18858,42 @@ do
 		function class123.jsonDecode(data)
 			local v2 = class123.new()
 
-			if data.game_pass_id ~= nil then
-				v2.game_pass_id = prop_types.StringProp.jsonDecode(data.game_pass_id)
+			if data.item_id ~= nil then
+				v2.item_id = prop_types.StringProp.jsonDecode(data.item_id)
 			end
 
-			if data.gamePassId ~= nil then
-				v2.game_pass_id = prop_types.StringProp.jsonDecode(data.gamePassId)
+			if data.itemId ~= nil then
+				v2.item_id = prop_types.StringProp.jsonDecode(data.itemId)
 			end
 
-			if data.vote_direction ~= nil then
-				v2.vote_direction = prop_types.BoolProp.jsonDecode(data.vote_direction)
+			if data.item_type ~= nil then
+				v2.item_type = prop_types.StringProp.jsonDecode(data.item_type)
 			end
 
-			if data.voteDirection ~= nil then
-				v2.vote_direction = prop_types.BoolProp.jsonDecode(data.voteDirection)
+			if data.itemType ~= nil then
+				v2.item_type = prop_types.StringProp.jsonDecode(data.itemType)
 			end
 
-			if data.ctx ~= nil then
-				v2.ctx = prop_types.StringProp.jsonDecode(data.ctx)
+			if data.universe_id ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
+			end
+
+			if data.universeId ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
 			end
 
 			return v2
 		end
 
 		class123.descriptor = {
-			name = "ToggleGamePassVoteAction_Params",
+			name = "OpenGameItemDetailsAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.ToggleGamePassVoteAction_Params = class123
+		v.OpenGameItemDetailsAction_Params = class123
 	end
 
-	typeRegistry.default:register(v.ToggleGamePassVoteAction_Params)
+	typeRegistry.default:register(v.OpenGameItemDetailsAction_Params)
 
 	do
 		local class124 = {}
@@ -18901,7 +18961,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.RemoveGamePassFromInventoryAction_Params.decode(v5)
+						result.action_params = v.ToggleGamePassVoteAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -18974,44 +19034,50 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.RemoveGamePassFromInventoryAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.ToggleGamePassVoteAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.RemoveGamePassFromInventoryAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.ToggleGamePassVoteAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class124.descriptor = {
-			name = "RemoveGamePassFromInventoryAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.RemoveGamePassFromInventoryAction"
+			name = "ToggleGamePassVoteAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.ToggleGamePassVoteAction"
 		}
 
-		v.RemoveGamePassFromInventoryAction = class124
+		v.ToggleGamePassVoteAction = class124
 	end
 
-	typeRegistry.default:register(v.RemoveGamePassFromInventoryAction)
+	typeRegistry.default:register(v.ToggleGamePassVoteAction)
 
 	do
 		local class125 = {}
 		class125.__index = class125
 
-		function class125.new(p)
+		function class125.new(data)
 			local v3
 
-			if not (p == nil or p.game_pass_id == nil) then
-				v3 = p.game_pass_id
+			if not (data == nil or data.game_pass_id == nil) then
+				v3 = data.game_pass_id
 			end
 
 			local v4
 
-			if not (p == nil or p.universe_id == nil) then
-				v4 = p.universe_id
+			if not (data == nil or data.vote_direction == nil) then
+				v4 = data.vote_direction
 			end
 
-			return (setmetatable({ game_pass_id = v3, universe_id = v4 }, class125))
+			local v5
+
+			if not (data == nil or data.ctx == nil) then
+				v5 = data.ctx
+			end
+
+			return (setmetatable({ game_pass_id = v3, vote_direction = v4, ctx = v5 }, class125))
 		end
 
 		function class125:encode()
@@ -19024,9 +19090,15 @@ do
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.universe_id ~= nil then
-				local encoded = self.universe_id:encode()
+			if self.vote_direction ~= nil then
+				local encoded = self.vote_direction:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.ctx ~= nil then
+				local encoded = self.ctx:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -19054,7 +19126,11 @@ do
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.universe_id = prop_types.StringProp.decode(v5)
+						result.vote_direction = prop_types.BoolProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.ctx = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -19081,8 +19157,12 @@ do
 				v2.gamePassId = self.game_pass_id:jsonEncode()
 			end
 
-			if self.universe_id ~= nil then
-				v2.universeId = self.universe_id:jsonEncode()
+			if self.vote_direction ~= nil then
+				v2.voteDirection = self.vote_direction:jsonEncode()
+			end
+
+			if self.ctx ~= nil then
+				v2.ctx = self.ctx:jsonEncode()
 			end
 
 			return v2
@@ -19099,26 +19179,30 @@ do
 				v2.game_pass_id = prop_types.StringProp.jsonDecode(data.gamePassId)
 			end
 
-			if data.universe_id ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
+			if data.vote_direction ~= nil then
+				v2.vote_direction = prop_types.BoolProp.jsonDecode(data.vote_direction)
 			end
 
-			if data.universeId ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
+			if data.voteDirection ~= nil then
+				v2.vote_direction = prop_types.BoolProp.jsonDecode(data.voteDirection)
+			end
+
+			if data.ctx ~= nil then
+				v2.ctx = prop_types.StringProp.jsonDecode(data.ctx)
 			end
 
 			return v2
 		end
 
 		class125.descriptor = {
-			name = "RemoveGamePassFromInventoryAction_Params",
+			name = "ToggleGamePassVoteAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.RemoveGamePassFromInventoryAction_Params = class125
+		v.ToggleGamePassVoteAction_Params = class125
 	end
 
-	typeRegistry.default:register(v.RemoveGamePassFromInventoryAction_Params)
+	typeRegistry.default:register(v.ToggleGamePassVoteAction_Params)
 
 	do
 		local class126 = {}
@@ -19186,7 +19270,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.AnalyticsEventAction_Params.decode(v5)
+						result.action_params = v.RemoveGamePassFromInventoryAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -19259,25 +19343,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.AnalyticsEventAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.RemoveGamePassFromInventoryAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.AnalyticsEventAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.RemoveGamePassFromInventoryAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class126.descriptor = {
-			name = "AnalyticsEventAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.AnalyticsEventAction"
+			name = "RemoveGamePassFromInventoryAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.RemoveGamePassFromInventoryAction"
 		}
 
-		v.AnalyticsEventAction = class126
+		v.RemoveGamePassFromInventoryAction = class126
 	end
 
-	typeRegistry.default:register(v.AnalyticsEventAction)
+	typeRegistry.default:register(v.RemoveGamePassFromInventoryAction)
 
 	do
 		local class127 = {}
@@ -19286,31 +19370,31 @@ do
 		function class127.new(p)
 			local v3
 
-			if not (p == nil or p.event_name == nil) then
-				v3 = p.event_name
+			if not (p == nil or p.game_pass_id == nil) then
+				v3 = p.game_pass_id
 			end
 
 			local v4
 
-			if not (p == nil or p.event_fields == nil) then
-				v4 = p.event_fields
+			if not (p == nil or p.universe_id == nil) then
+				v4 = p.universe_id
 			end
 
-			return (setmetatable({ event_name = v3, event_fields = v4 }, class127))
+			return (setmetatable({ game_pass_id = v3, universe_id = v4 }, class127))
 		end
 
 		function class127:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.event_name ~= nil then
-				local encoded = self.event_name:encode()
+			if self.game_pass_id ~= nil then
+				local encoded = self.game_pass_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.event_fields ~= nil then
-				local encoded = self.event_fields:encode()
+			if self.universe_id ~= nil then
+				local encoded = self.universe_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
@@ -19335,11 +19419,11 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.event_name = prop_types.StringProp.decode(v5)
+						result.game_pass_id = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.event_fields = prop_types.StructProp.decode(v5)
+						result.universe_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -19362,12 +19446,12 @@ do
 		function class127:jsonEncode()
 			local v2 = {}
 
-			if self.event_name ~= nil then
-				v2.eventName = self.event_name:jsonEncode()
+			if self.game_pass_id ~= nil then
+				v2.gamePassId = self.game_pass_id:jsonEncode()
 			end
 
-			if self.event_fields ~= nil then
-				v2.eventFields = self.event_fields:jsonEncode()
+			if self.universe_id ~= nil then
+				v2.universeId = self.universe_id:jsonEncode()
 			end
 
 			return v2
@@ -19376,34 +19460,34 @@ do
 		function class127.jsonDecode(data)
 			local v2 = class127.new()
 
-			if data.event_name ~= nil then
-				v2.event_name = prop_types.StringProp.jsonDecode(data.event_name)
+			if data.game_pass_id ~= nil then
+				v2.game_pass_id = prop_types.StringProp.jsonDecode(data.game_pass_id)
 			end
 
-			if data.eventName ~= nil then
-				v2.event_name = prop_types.StringProp.jsonDecode(data.eventName)
+			if data.gamePassId ~= nil then
+				v2.game_pass_id = prop_types.StringProp.jsonDecode(data.gamePassId)
 			end
 
-			if data.event_fields ~= nil then
-				v2.event_fields = prop_types.StructProp.jsonDecode(data.event_fields)
+			if data.universe_id ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
 			end
 
-			if data.eventFields ~= nil then
-				v2.event_fields = prop_types.StructProp.jsonDecode(data.eventFields)
+			if data.universeId ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
 			end
 
 			return v2
 		end
 
 		class127.descriptor = {
-			name = "AnalyticsEventAction_Params",
+			name = "RemoveGamePassFromInventoryAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.AnalyticsEventAction_Params = class127
+		v.RemoveGamePassFromInventoryAction_Params = class127
 	end
 
-	typeRegistry.default:register(v.AnalyticsEventAction_Params)
+	typeRegistry.default:register(v.RemoveGamePassFromInventoryAction_Params)
 
 	do
 		local class128 = {}
@@ -19471,7 +19555,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.CustomAnalyticsEventAction_Params.decode(v5)
+						result.action_params = v.AnalyticsEventAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -19544,25 +19628,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.CustomAnalyticsEventAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.AnalyticsEventAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.CustomAnalyticsEventAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.AnalyticsEventAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class128.descriptor = {
-			name = "CustomAnalyticsEventAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.CustomAnalyticsEventAction"
+			name = "AnalyticsEventAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.AnalyticsEventAction"
 		}
 
-		v.CustomAnalyticsEventAction = class128
+		v.AnalyticsEventAction = class128
 	end
 
-	typeRegistry.default:register(v.CustomAnalyticsEventAction)
+	typeRegistry.default:register(v.AnalyticsEventAction)
 
 	do
 		local class129 = {}
@@ -19681,14 +19765,14 @@ do
 		end
 
 		class129.descriptor = {
-			name = "CustomAnalyticsEventAction_Params",
+			name = "AnalyticsEventAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.CustomAnalyticsEventAction_Params = class129
+		v.AnalyticsEventAction_Params = class129
 	end
 
-	typeRegistry.default:register(v.CustomAnalyticsEventAction_Params)
+	typeRegistry.default:register(v.AnalyticsEventAction_Params)
 
 	do
 		local class130 = {}
@@ -19756,7 +19840,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenGameInviteAction_Params.decode(v5)
+						result.action_params = v.CustomAnalyticsEventAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -19829,88 +19913,59 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenGameInviteAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.CustomAnalyticsEventAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenGameInviteAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.CustomAnalyticsEventAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class130.descriptor = {
-			name = "OpenGameInviteAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenGameInviteAction"
+			name = "CustomAnalyticsEventAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.CustomAnalyticsEventAction"
 		}
 
-		v.OpenGameInviteAction = class130
+		v.CustomAnalyticsEventAction = class130
 	end
 
-	typeRegistry.default:register(v.OpenGameInviteAction)
+	typeRegistry.default:register(v.CustomAnalyticsEventAction)
 
 	do
 		local class131 = {}
 		class131.__index = class131
 
-		function class131.new(data)
+		function class131.new(p)
 			local v3
 
-			if not (data == nil or data.universe_id == nil) then
-				v3 = data.universe_id
+			if not (p == nil or p.event_name == nil) then
+				v3 = p.event_name
 			end
 
 			local v4
 
-			if not (data == nil or data.root_place_id == nil) then
-				v4 = data.root_place_id
+			if not (p == nil or p.event_fields == nil) then
+				v4 = p.event_fields
 			end
 
-			local v5
-
-			if not (data == nil or data.trigger == nil) then
-				v5 = data.trigger
-			end
-
-			local v6
-
-			if not (data == nil or data.button_name == nil) then
-				v6 = data.button_name
-			end
-
-			return (setmetatable({
-				universe_id = v3,
-				root_place_id = v4,
-				trigger = v5,
-				button_name = v6
-			}, class131))
+			return (setmetatable({ event_name = v3, event_fields = v4 }, class131))
 		end
 
 		function class131:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.universe_id ~= nil then
-				local encoded = self.universe_id:encode()
+			if self.event_name ~= nil then
+				local encoded = self.event_name:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.root_place_id ~= nil then
-				local encoded = self.root_place_id:encode()
+			if self.event_fields ~= nil then
+				local encoded = self.event_fields:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.trigger ~= nil then
-				local encoded = self.trigger:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.button_name ~= nil then
-				local encoded = self.button_name:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -19934,19 +19989,11 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.universe_id = prop_types.StringProp.decode(v5)
+						result.event_name = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.root_place_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.trigger = prop_types.StringProp.decode(v5)
-					elseif v3 == 4 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.button_name = prop_types.StringProp.decode(v5)
+						result.event_fields = prop_types.StructProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -19969,20 +20016,12 @@ do
 		function class131:jsonEncode()
 			local v2 = {}
 
-			if self.universe_id ~= nil then
-				v2.universeId = self.universe_id:jsonEncode()
+			if self.event_name ~= nil then
+				v2.eventName = self.event_name:jsonEncode()
 			end
 
-			if self.root_place_id ~= nil then
-				v2.rootPlaceId = self.root_place_id:jsonEncode()
-			end
-
-			if self.trigger ~= nil then
-				v2.trigger = self.trigger:jsonEncode()
-			end
-
-			if self.button_name ~= nil then
-				v2.buttonName = self.button_name:jsonEncode()
+			if self.event_fields ~= nil then
+				v2.eventFields = self.event_fields:jsonEncode()
 			end
 
 			return v2
@@ -19991,46 +20030,34 @@ do
 		function class131.jsonDecode(data)
 			local v2 = class131.new()
 
-			if data.universe_id ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
+			if data.event_name ~= nil then
+				v2.event_name = prop_types.StringProp.jsonDecode(data.event_name)
 			end
 
-			if data.universeId ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
+			if data.eventName ~= nil then
+				v2.event_name = prop_types.StringProp.jsonDecode(data.eventName)
 			end
 
-			if data.root_place_id ~= nil then
-				v2.root_place_id = prop_types.StringProp.jsonDecode(data.root_place_id)
+			if data.event_fields ~= nil then
+				v2.event_fields = prop_types.StructProp.jsonDecode(data.event_fields)
 			end
 
-			if data.rootPlaceId ~= nil then
-				v2.root_place_id = prop_types.StringProp.jsonDecode(data.rootPlaceId)
-			end
-
-			if data.trigger ~= nil then
-				v2.trigger = prop_types.StringProp.jsonDecode(data.trigger)
-			end
-
-			if data.button_name ~= nil then
-				v2.button_name = prop_types.StringProp.jsonDecode(data.button_name)
-			end
-
-			if data.buttonName ~= nil then
-				v2.button_name = prop_types.StringProp.jsonDecode(data.buttonName)
+			if data.eventFields ~= nil then
+				v2.event_fields = prop_types.StructProp.jsonDecode(data.eventFields)
 			end
 
 			return v2
 		end
 
 		class131.descriptor = {
-			name = "OpenGameInviteAction_Params",
+			name = "CustomAnalyticsEventAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenGameInviteAction_Params = class131
+		v.CustomAnalyticsEventAction_Params = class131
 	end
 
-	typeRegistry.default:register(v.OpenGameInviteAction_Params)
+	typeRegistry.default:register(v.CustomAnalyticsEventAction_Params)
 
 	do
 		local class132 = {}
@@ -20098,7 +20125,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.LaunchExperienceAction_Params.decode(v5)
+						result.action_params = v.OpenGameInviteAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -20171,6 +20198,348 @@ do
 			end
 
 			if data.action_params ~= nil then
+				v2.action_params = v.OpenGameInviteAction_Params.jsonDecode(data.action_params)
+			end
+
+			if data.actionParams ~= nil then
+				v2.action_params = v.OpenGameInviteAction_Params.jsonDecode(data.actionParams)
+			end
+
+			return v2
+		end
+
+		class132.descriptor = {
+			name = "OpenGameInviteAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenGameInviteAction"
+		}
+
+		v.OpenGameInviteAction = class132
+	end
+
+	typeRegistry.default:register(v.OpenGameInviteAction)
+
+	do
+		local class133 = {}
+		class133.__index = class133
+
+		function class133.new(data)
+			local v3
+
+			if not (data == nil or data.universe_id == nil) then
+				v3 = data.universe_id
+			end
+
+			local v4
+
+			if not (data == nil or data.root_place_id == nil) then
+				v4 = data.root_place_id
+			end
+
+			local v5
+
+			if not (data == nil or data.trigger == nil) then
+				v5 = data.trigger
+			end
+
+			local v6
+
+			if not (data == nil or data.button_name == nil) then
+				v6 = data.button_name
+			end
+
+			return (setmetatable({
+				universe_id = v3,
+				root_place_id = v4,
+				trigger = v5,
+				button_name = v6
+			}, class133))
+		end
+
+		function class133:encode()
+			local v2 = buffer.create(0)
+			local v3 = 0
+
+			if self.universe_id ~= nil then
+				local encoded = self.universe_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.root_place_id ~= nil then
+				local encoded = self.root_place_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.trigger ~= nil then
+				local encoded = self.trigger:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.button_name ~= nil then
+				local encoded = self.button_name:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
+		end
+
+		function class133.decode(buf: buffer)
+			local result = class133.new()
+			local v2 = 0
+
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
+
+				if v4 == proto.wireTypes.varint then
+					local v5
+					v5, v2 = proto.readVarInt(buf, v2)
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.universe_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.root_place_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.trigger = prop_types.StringProp.decode(v5)
+					elseif v3 == 4 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.button_name = prop_types.StringProp.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
+
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
+				else
+					error("Unsupported wire type: " .. v4)
+				end
+			end
+
+			return result
+		end
+
+		function class133:jsonEncode()
+			local v2 = {}
+
+			if self.universe_id ~= nil then
+				v2.universeId = self.universe_id:jsonEncode()
+			end
+
+			if self.root_place_id ~= nil then
+				v2.rootPlaceId = self.root_place_id:jsonEncode()
+			end
+
+			if self.trigger ~= nil then
+				v2.trigger = self.trigger:jsonEncode()
+			end
+
+			if self.button_name ~= nil then
+				v2.buttonName = self.button_name:jsonEncode()
+			end
+
+			return v2
+		end
+
+		function class133.jsonDecode(data)
+			local v2 = class133.new()
+
+			if data.universe_id ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
+			end
+
+			if data.universeId ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
+			end
+
+			if data.root_place_id ~= nil then
+				v2.root_place_id = prop_types.StringProp.jsonDecode(data.root_place_id)
+			end
+
+			if data.rootPlaceId ~= nil then
+				v2.root_place_id = prop_types.StringProp.jsonDecode(data.rootPlaceId)
+			end
+
+			if data.trigger ~= nil then
+				v2.trigger = prop_types.StringProp.jsonDecode(data.trigger)
+			end
+
+			if data.button_name ~= nil then
+				v2.button_name = prop_types.StringProp.jsonDecode(data.button_name)
+			end
+
+			if data.buttonName ~= nil then
+				v2.button_name = prop_types.StringProp.jsonDecode(data.buttonName)
+			end
+
+			return v2
+		end
+
+		class133.descriptor = {
+			name = "OpenGameInviteAction_Params",
+			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
+		}
+
+		v.OpenGameInviteAction_Params = class133
+	end
+
+	typeRegistry.default:register(v.OpenGameInviteAction_Params)
+
+	do
+		local class134 = {}
+		class134.__index = class134
+
+		function class134.new(p)
+			local v3
+
+			if p == nil or p.action_type == nil then
+				v3 = assert(v.ActionType.fromNumber(0), "Enum has no 0 default")
+			else
+				v3 = p.action_type
+			end
+
+			local v4
+
+			if not (p == nil or p.action_params == nil) then
+				v4 = p.action_params
+			end
+
+			return (setmetatable({ action_type = v3, action_params = v4 }, class134))
+		end
+
+		function class134:encode()
+			local v2 = buffer.create(0)
+			local v3 = 0
+
+			if
+				self.action_type ~= nil
+				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
+			then
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.varint)
+				v2, v3 = proto.writeVarInt(v4, v5, v.ActionType.toNumber(self.action_type))
+			end
+
+			if self.action_params ~= nil then
+				local encoded = self.action_params:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
+		end
+
+		function class134.decode(buf: buffer)
+			local result = class134.new()
+			local v2 = 0
+
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
+
+				if v4 == proto.wireTypes.varint then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readVarIntI32(buf, v2)
+						result.action_type = v.ActionType.fromNumber(v5) or v5
+					else
+						local v5
+						v5, v2 = proto.readVarInt(buf, v2)
+					end
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.action_params = v.LaunchExperienceAction_Params.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
+
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
+				else
+					error("Unsupported wire type: " .. v4)
+				end
+			end
+
+			return result
+		end
+
+		function class134:jsonEncode()
+			local v2 = {}
+
+			if
+				self.action_type ~= nil
+				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
+			then
+				local v3
+
+				if typeof(self.action_type) == "number" then
+					v3 = self.action_type
+				else
+					v3 = v.ActionType.toNumber(self.action_type)
+				end
+
+				v2.actionType = v3
+			end
+
+			if self.action_params ~= nil then
+				v2.actionParams = self.action_params:jsonEncode()
+			end
+
+			return v2
+		end
+
+		function class134.jsonDecode(data)
+			local v2 = class134.new()
+
+			if data.action_type ~= nil then
+				local v3
+
+				if typeof(data.action_type) == "number" then
+					v3 = v.ActionType.fromNumber(data.action_type) or data.action_type
+				else
+					v3 = v.ActionType.fromName(data.action_type) or data.action_type
+				end
+
+				v2.action_type = v3
+			end
+
+			if data.actionType ~= nil then
+				local v3
+
+				if typeof(data.actionType) == "number" then
+					v3 = v.ActionType.fromNumber(data.actionType) or data.actionType
+				else
+					v3 = v.ActionType.fromName(data.actionType) or data.actionType
+				end
+
+				v2.action_type = v3
+			end
+
+			if data.action_params ~= nil then
 				v2.action_params = v.LaunchExperienceAction_Params.jsonDecode(data.action_params)
 			end
 
@@ -20181,31 +20550,31 @@ do
 			return v2
 		end
 
-		class132.descriptor = {
+		class134.descriptor = {
 			name = "LaunchExperienceAction",
 			fullName = "roblox.apppageplatform.shared.v1beta1.LaunchExperienceAction"
 		}
 
-		v.LaunchExperienceAction = class132
+		v.LaunchExperienceAction = class134
 	end
 
 	typeRegistry.default:register(v.LaunchExperienceAction)
 
 	do
-		local class133 = {}
-		class133.__index = class133
+		local class135 = {}
+		class135.__index = class135
 
-		function class133.new(p)
+		function class135.new(p)
 			local v3
 
 			if not (p == nil or p.kind == nil) then
 				v3 = p.kind
 			end
 
-			return (setmetatable({ kind = v3 }, class133))
+			return (setmetatable({ kind = v3 }, class135))
 		end
 
-		function class133:encode()
+		function class135:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -20225,8 +20594,8 @@ do
 			return buf
 		end
 
-		function class133.decode(buf: buffer)
-			local result = class133.new()
+		function class135.decode(buf: buffer)
+			local result = class135.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -20267,7 +20636,7 @@ do
 			return result
 		end
 
-		function class133:jsonEncode()
+		function class135:jsonEncode()
 			local v2 = {}
 
 			if self.kind == nil then
@@ -20286,8 +20655,8 @@ do
 			return v2
 		end
 
-		function class133.jsonDecode(data)
-			local v2 = class133.new()
+		function class135.jsonDecode(data)
+			local v2 = class135.new()
 
 			if data.literal ~= nil then
 				v2.kind = {
@@ -20307,21 +20676,21 @@ do
 			return v2
 		end
 
-		class133.descriptor = {
+		class135.descriptor = {
 			name = "LaunchExperienceAction_ExperienceJoinData",
 			fullName = "roblox.apppageplatform.shared.v1beta1.ExperienceJoinData"
 		}
 
-		v.LaunchExperienceAction_ExperienceJoinData = class133
+		v.LaunchExperienceAction_ExperienceJoinData = class135
 	end
 
 	typeRegistry.default:register(v.LaunchExperienceAction_ExperienceJoinData)
 
 	do
-		local class134 = {}
-		class134.__index = class134
+		local class136 = {}
+		class136.__index = class136
 
-		function class134.new(p)
+		function class136.new(p)
 			local v3
 
 			if not (p == nil or p.launch_data == nil) then
@@ -20334,10 +20703,10 @@ do
 				v4 = p.event_id
 			end
 
-			return (setmetatable({ launch_data = v3, event_id = v4 }, class134))
+			return (setmetatable({ launch_data = v3, event_id = v4 }, class136))
 		end
 
-		function class134:encode()
+		function class136:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -20358,8 +20727,8 @@ do
 			return buf
 		end
 
-		function class134.decode(buf: buffer)
-			local result = class134.new()
+		function class136.decode(buf: buffer)
+			local result = class136.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -20397,7 +20766,7 @@ do
 			return result
 		end
 
-		function class134:jsonEncode()
+		function class136:jsonEncode()
 			local v2 = {}
 
 			if self.launch_data ~= nil then
@@ -20411,8 +20780,8 @@ do
 			return v2
 		end
 
-		function class134.jsonDecode(data)
-			local v2 = class134.new()
+		function class136.jsonDecode(data)
+			local v2 = class136.new()
 
 			if data.launch_data ~= nil then
 				v2.launch_data = prop_types.StringProp.jsonDecode(data.launch_data)
@@ -20433,21 +20802,21 @@ do
 			return v2
 		end
 
-		class134.descriptor = {
+		class136.descriptor = {
 			name = "LaunchExperienceAction_ExperienceJoinData_ExperienceJoinDataLiteral",
 			fullName = "roblox.apppageplatform.shared.v1beta1.ExperienceJoinDataLiteral"
 		}
 
-		v.LaunchExperienceAction_ExperienceJoinData_ExperienceJoinDataLiteral = class134
+		v.LaunchExperienceAction_ExperienceJoinData_ExperienceJoinDataLiteral = class136
 	end
 
 	typeRegistry.default:register(v.LaunchExperienceAction_ExperienceJoinData_ExperienceJoinDataLiteral)
 
 	do
-		local class135 = {}
-		class135.__index = class135
+		local class137 = {}
+		class137.__index = class137
 
-		function class135.new(data)
+		function class137.new(data)
 			local v3
 
 			if not (data == nil or data.place_id == nil) then
@@ -20484,10 +20853,10 @@ do
 				launch_source = v5,
 				experience_join_data = v6,
 				check_playability_before_launch = v7
-			}, class135))
+			}, class137))
 		end
 
-		function class135:encode()
+		function class137:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -20526,8 +20895,8 @@ do
 			return buf
 		end
 
-		function class135.decode(buf: buffer)
-			local result = class135.new()
+		function class137.decode(buf: buffer)
+			local result = class137.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -20577,7 +20946,7 @@ do
 			return result
 		end
 
-		function class135:jsonEncode()
+		function class137:jsonEncode()
 			local v2 = {}
 
 			if self.place_id ~= nil then
@@ -20603,8 +20972,8 @@ do
 			return v2
 		end
 
-		function class135.jsonDecode(data)
-			local v2 = class135.new()
+		function class137.jsonDecode(data)
+			local v2 = class137.new()
 
 			if data.place_id ~= nil then
 				v2.place_id = prop_types.StringProp.jsonDecode(data.place_id)
@@ -20649,324 +21018,15 @@ do
 			return v2
 		end
 
-		class135.descriptor = {
+		class137.descriptor = {
 			name = "LaunchExperienceAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.LaunchExperienceAction_Params = class135
+		v.LaunchExperienceAction_Params = class137
 	end
 
 	typeRegistry.default:register(v.LaunchExperienceAction_Params)
-
-	do
-		local class136 = {}
-		class136.__index = class136
-
-		function class136.new(p)
-			local v3
-
-			if p == nil or p.action_type == nil then
-				v3 = assert(v.ActionType.fromNumber(0), "Enum has no 0 default")
-			else
-				v3 = p.action_type
-			end
-
-			local v4
-
-			if not (p == nil or p.action_params == nil) then
-				v4 = p.action_params
-			end
-
-			return (setmetatable({ action_type = v3, action_params = v4 }, class136))
-		end
-
-		function class136:encode()
-			local v2 = buffer.create(0)
-			local v3 = 0
-
-			if
-				self.action_type ~= nil
-				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
-			then
-				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.varint)
-				v2, v3 = proto.writeVarInt(v4, v5, v.ActionType.toNumber(self.action_type))
-			end
-
-			if self.action_params ~= nil then
-				local encoded = self.action_params:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			local buf = buffer.create(v3)
-			buffer.copy(buf, 0, v2, 0, v3)
-			return buf
-		end
-
-		function class136.decode(buf: buffer)
-			local result = class136.new()
-			local v2 = 0
-
-			while v2 < buffer.len(buf) do
-				local v3, v4
-				v3, v4, v2 = proto.readTag(buf, v2)
-
-				if v4 == proto.wireTypes.varint then
-					if v3 == 1 then
-						local v5
-						v5, v2 = proto.readVarIntI32(buf, v2)
-						result.action_type = v.ActionType.fromNumber(v5) or v5
-					else
-						local v5
-						v5, v2 = proto.readVarInt(buf, v2)
-					end
-				elseif v4 == proto.wireTypes.lengthDelimited then
-					if v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.ToggleExperienceFavoriteAction_Params.decode(v5)
-					else
-						local varInt, v5 = proto.readVarInt(buf, v2)
-
-						v2 = v5 + varInt
-					end
-				elseif v4 == proto.wireTypes.i32 then
-					local v5
-					v5, v2 = proto.readFixed32(buf, v2)
-				elseif v4 == proto.wireTypes.i64 then
-					local v5
-					v5, v2 = proto.readFixed64(buf, v2)
-				else
-					error("Unsupported wire type: " .. v4)
-				end
-			end
-
-			return result
-		end
-
-		function class136:jsonEncode()
-			local v2 = {}
-
-			if
-				self.action_type ~= nil
-				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
-			then
-				local v3
-
-				if typeof(self.action_type) == "number" then
-					v3 = self.action_type
-				else
-					v3 = v.ActionType.toNumber(self.action_type)
-				end
-
-				v2.actionType = v3
-			end
-
-			if self.action_params ~= nil then
-				v2.actionParams = self.action_params:jsonEncode()
-			end
-
-			return v2
-		end
-
-		function class136.jsonDecode(data)
-			local v2 = class136.new()
-
-			if data.action_type ~= nil then
-				local v3
-
-				if typeof(data.action_type) == "number" then
-					v3 = v.ActionType.fromNumber(data.action_type) or data.action_type
-				else
-					v3 = v.ActionType.fromName(data.action_type) or data.action_type
-				end
-
-				v2.action_type = v3
-			end
-
-			if data.actionType ~= nil then
-				local v3
-
-				if typeof(data.actionType) == "number" then
-					v3 = v.ActionType.fromNumber(data.actionType) or data.actionType
-				else
-					v3 = v.ActionType.fromName(data.actionType) or data.actionType
-				end
-
-				v2.action_type = v3
-			end
-
-			if data.action_params ~= nil then
-				v2.action_params = v.ToggleExperienceFavoriteAction_Params.jsonDecode(data.action_params)
-			end
-
-			if data.actionParams ~= nil then
-				v2.action_params = v.ToggleExperienceFavoriteAction_Params.jsonDecode(data.actionParams)
-			end
-
-			return v2
-		end
-
-		class136.descriptor = {
-			name = "ToggleExperienceFavoriteAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.ToggleExperienceFavoriteAction"
-		}
-
-		v.ToggleExperienceFavoriteAction = class136
-	end
-
-	typeRegistry.default:register(v.ToggleExperienceFavoriteAction)
-
-	do
-		local class137 = {}
-		class137.__index = class137
-
-		function class137.new(data)
-			local v3
-
-			if not (data == nil or data.universe_id == nil) then
-				v3 = data.universe_id
-			end
-
-			local v4
-
-			if not (data == nil or data.place_id == nil) then
-				v4 = data.place_id
-			end
-
-			local v5
-
-			if not (data == nil or data.ctx == nil) then
-				v5 = data.ctx
-			end
-
-			return (setmetatable({ universe_id = v3, place_id = v4, ctx = v5 }, class137))
-		end
-
-		function class137:encode()
-			local v2 = buffer.create(0)
-			local v3 = 0
-
-			if self.universe_id ~= nil then
-				local encoded = self.universe_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.place_id ~= nil then
-				local encoded = self.place_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.ctx ~= nil then
-				local encoded = self.ctx:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			local buf = buffer.create(v3)
-			buffer.copy(buf, 0, v2, 0, v3)
-			return buf
-		end
-
-		function class137.decode(buf: buffer)
-			local result = class137.new()
-			local v2 = 0
-
-			while v2 < buffer.len(buf) do
-				local v3, v4
-				v3, v4, v2 = proto.readTag(buf, v2)
-
-				if v4 == proto.wireTypes.varint then
-					local v5
-					v5, v2 = proto.readVarInt(buf, v2)
-				elseif v4 == proto.wireTypes.lengthDelimited then
-					if v3 == 1 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.universe_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.place_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.ctx = prop_types.StringProp.decode(v5)
-					else
-						local varInt, v5 = proto.readVarInt(buf, v2)
-
-						v2 = v5 + varInt
-					end
-				elseif v4 == proto.wireTypes.i32 then
-					local v5
-					v5, v2 = proto.readFixed32(buf, v2)
-				elseif v4 == proto.wireTypes.i64 then
-					local v5
-					v5, v2 = proto.readFixed64(buf, v2)
-				else
-					error("Unsupported wire type: " .. v4)
-				end
-			end
-
-			return result
-		end
-
-		function class137:jsonEncode()
-			local v2 = {}
-
-			if self.universe_id ~= nil then
-				v2.universeId = self.universe_id:jsonEncode()
-			end
-
-			if self.place_id ~= nil then
-				v2.placeId = self.place_id:jsonEncode()
-			end
-
-			if self.ctx ~= nil then
-				v2.ctx = self.ctx:jsonEncode()
-			end
-
-			return v2
-		end
-
-		function class137.jsonDecode(data)
-			local v2 = class137.new()
-
-			if data.universe_id ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
-			end
-
-			if data.universeId ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
-			end
-
-			if data.place_id ~= nil then
-				v2.place_id = prop_types.StringProp.jsonDecode(data.place_id)
-			end
-
-			if data.placeId ~= nil then
-				v2.place_id = prop_types.StringProp.jsonDecode(data.placeId)
-			end
-
-			if data.ctx ~= nil then
-				v2.ctx = prop_types.StringProp.jsonDecode(data.ctx)
-			end
-
-			return v2
-		end
-
-		class137.descriptor = {
-			name = "ToggleExperienceFavoriteAction_Params",
-			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
-		}
-
-		v.ToggleExperienceFavoriteAction_Params = class137
-	end
-
-	typeRegistry.default:register(v.ToggleExperienceFavoriteAction_Params)
 
 	do
 		local class138 = {}
@@ -21034,7 +21094,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.ToggleExperienceFollowAction_Params.decode(v5)
+						result.action_params = v.ToggleExperienceFavoriteAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -21107,25 +21167,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.ToggleExperienceFollowAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.ToggleExperienceFavoriteAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.ToggleExperienceFollowAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.ToggleExperienceFavoriteAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class138.descriptor = {
-			name = "ToggleExperienceFollowAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.ToggleExperienceFollowAction"
+			name = "ToggleExperienceFavoriteAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.ToggleExperienceFavoriteAction"
 		}
 
-		v.ToggleExperienceFollowAction = class138
+		v.ToggleExperienceFavoriteAction = class138
 	end
 
-	typeRegistry.default:register(v.ToggleExperienceFollowAction)
+	typeRegistry.default:register(v.ToggleExperienceFavoriteAction)
 
 	do
 		local class139 = {}
@@ -21140,8 +21200,8 @@ do
 
 			local v4
 
-			if not (data == nil or data.game_name == nil) then
-				v4 = data.game_name
+			if not (data == nil or data.place_id == nil) then
+				v4 = data.place_id
 			end
 
 			local v5
@@ -21150,7 +21210,7 @@ do
 				v5 = data.ctx
 			end
 
-			return (setmetatable({ universe_id = v3, game_name = v4, ctx = v5 }, class139))
+			return (setmetatable({ universe_id = v3, place_id = v4, ctx = v5 }, class139))
 		end
 
 		function class139:encode()
@@ -21163,8 +21223,8 @@ do
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.game_name ~= nil then
-				local encoded = self.game_name:encode()
+			if self.place_id ~= nil then
+				local encoded = self.place_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
@@ -21199,7 +21259,7 @@ do
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.game_name = prop_types.StringProp.decode(v5)
+						result.place_id = prop_types.StringProp.decode(v5)
 					elseif v3 == 3 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
@@ -21230,8 +21290,8 @@ do
 				v2.universeId = self.universe_id:jsonEncode()
 			end
 
-			if self.game_name ~= nil then
-				v2.gameName = self.game_name:jsonEncode()
+			if self.place_id ~= nil then
+				v2.placeId = self.place_id:jsonEncode()
 			end
 
 			if self.ctx ~= nil then
@@ -21252,12 +21312,12 @@ do
 				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
 			end
 
-			if data.game_name ~= nil then
-				v2.game_name = prop_types.StringProp.jsonDecode(data.game_name)
+			if data.place_id ~= nil then
+				v2.place_id = prop_types.StringProp.jsonDecode(data.place_id)
 			end
 
-			if data.gameName ~= nil then
-				v2.game_name = prop_types.StringProp.jsonDecode(data.gameName)
+			if data.placeId ~= nil then
+				v2.place_id = prop_types.StringProp.jsonDecode(data.placeId)
 			end
 
 			if data.ctx ~= nil then
@@ -21268,14 +21328,14 @@ do
 		end
 
 		class139.descriptor = {
-			name = "ToggleExperienceFollowAction_Params",
+			name = "ToggleExperienceFavoriteAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.ToggleExperienceFollowAction_Params = class139
+		v.ToggleExperienceFavoriteAction_Params = class139
 	end
 
-	typeRegistry.default:register(v.ToggleExperienceFollowAction_Params)
+	typeRegistry.default:register(v.ToggleExperienceFavoriteAction_Params)
 
 	do
 		local class140 = {}
@@ -21343,7 +21403,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.ToggleExperienceVoteAction_Params.decode(v5)
+						result.action_params = v.ToggleExperienceFollowAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -21416,25 +21476,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.ToggleExperienceVoteAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.ToggleExperienceFollowAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.ToggleExperienceVoteAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.ToggleExperienceFollowAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class140.descriptor = {
-			name = "ToggleExperienceVoteAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.ToggleExperienceVoteAction"
+			name = "ToggleExperienceFollowAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.ToggleExperienceFollowAction"
 		}
 
-		v.ToggleExperienceVoteAction = class140
+		v.ToggleExperienceFollowAction = class140
 	end
 
-	typeRegistry.default:register(v.ToggleExperienceVoteAction)
+	typeRegistry.default:register(v.ToggleExperienceFollowAction)
 
 	do
 		local class141 = {}
@@ -21449,23 +21509,17 @@ do
 
 			local v4
 
-			if not (data == nil or data.vote_direction == nil) then
-				v4 = data.vote_direction
+			if not (data == nil or data.game_name == nil) then
+				v4 = data.game_name
 			end
 
 			local v5
 
-			if not (data == nil or data.place_id == nil) then
-				v5 = data.place_id
-			end
-
-			local v6
-
 			if not (data == nil or data.ctx == nil) then
-				v6 = data.ctx
+				v5 = data.ctx
 			end
 
-			return (setmetatable({ universe_id = v3, vote_direction = v4, place_id = v5, ctx = v6 }, class141))
+			return (setmetatable({ universe_id = v3, game_name = v4, ctx = v5 }, class141))
 		end
 
 		function class141:encode()
@@ -21478,21 +21532,15 @@ do
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.vote_direction ~= nil then
-				local encoded = self.vote_direction:encode()
+			if self.game_name ~= nil then
+				local encoded = self.game_name:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.place_id ~= nil then
-				local encoded = self.place_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
 			if self.ctx ~= nil then
 				local encoded = self.ctx:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -21520,12 +21568,8 @@ do
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.vote_direction = prop_types.BoolProp.decode(v5)
+						result.game_name = prop_types.StringProp.decode(v5)
 					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.place_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 4 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
 						result.ctx = prop_types.StringProp.decode(v5)
@@ -21555,12 +21599,8 @@ do
 				v2.universeId = self.universe_id:jsonEncode()
 			end
 
-			if self.vote_direction ~= nil then
-				v2.voteDirection = self.vote_direction:jsonEncode()
-			end
-
-			if self.place_id ~= nil then
-				v2.placeId = self.place_id:jsonEncode()
+			if self.game_name ~= nil then
+				v2.gameName = self.game_name:jsonEncode()
 			end
 
 			if self.ctx ~= nil then
@@ -21581,20 +21621,12 @@ do
 				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
 			end
 
-			if data.vote_direction ~= nil then
-				v2.vote_direction = prop_types.BoolProp.jsonDecode(data.vote_direction)
+			if data.game_name ~= nil then
+				v2.game_name = prop_types.StringProp.jsonDecode(data.game_name)
 			end
 
-			if data.voteDirection ~= nil then
-				v2.vote_direction = prop_types.BoolProp.jsonDecode(data.voteDirection)
-			end
-
-			if data.place_id ~= nil then
-				v2.place_id = prop_types.StringProp.jsonDecode(data.place_id)
-			end
-
-			if data.placeId ~= nil then
-				v2.place_id = prop_types.StringProp.jsonDecode(data.placeId)
+			if data.gameName ~= nil then
+				v2.game_name = prop_types.StringProp.jsonDecode(data.gameName)
 			end
 
 			if data.ctx ~= nil then
@@ -21605,14 +21637,14 @@ do
 		end
 
 		class141.descriptor = {
-			name = "ToggleExperienceVoteAction_Params",
+			name = "ToggleExperienceFollowAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.ToggleExperienceVoteAction_Params = class141
+		v.ToggleExperienceFollowAction_Params = class141
 	end
 
-	typeRegistry.default:register(v.ToggleExperienceVoteAction_Params)
+	typeRegistry.default:register(v.ToggleExperienceFollowAction_Params)
 
 	do
 		local class142 = {}
@@ -21680,7 +21712,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenPurchasePromptAction_Params.decode(v5)
+						result.action_params = v.ToggleExperienceVoteAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -21753,6 +21785,343 @@ do
 			end
 
 			if data.action_params ~= nil then
+				v2.action_params = v.ToggleExperienceVoteAction_Params.jsonDecode(data.action_params)
+			end
+
+			if data.actionParams ~= nil then
+				v2.action_params = v.ToggleExperienceVoteAction_Params.jsonDecode(data.actionParams)
+			end
+
+			return v2
+		end
+
+		class142.descriptor = {
+			name = "ToggleExperienceVoteAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.ToggleExperienceVoteAction"
+		}
+
+		v.ToggleExperienceVoteAction = class142
+	end
+
+	typeRegistry.default:register(v.ToggleExperienceVoteAction)
+
+	do
+		local class143 = {}
+		class143.__index = class143
+
+		function class143.new(data)
+			local v3
+
+			if not (data == nil or data.universe_id == nil) then
+				v3 = data.universe_id
+			end
+
+			local v4
+
+			if not (data == nil or data.vote_direction == nil) then
+				v4 = data.vote_direction
+			end
+
+			local v5
+
+			if not (data == nil or data.place_id == nil) then
+				v5 = data.place_id
+			end
+
+			local v6
+
+			if not (data == nil or data.ctx == nil) then
+				v6 = data.ctx
+			end
+
+			return (setmetatable({ universe_id = v3, vote_direction = v4, place_id = v5, ctx = v6 }, class143))
+		end
+
+		function class143:encode()
+			local v2 = buffer.create(0)
+			local v3 = 0
+
+			if self.universe_id ~= nil then
+				local encoded = self.universe_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.vote_direction ~= nil then
+				local encoded = self.vote_direction:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.place_id ~= nil then
+				local encoded = self.place_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.ctx ~= nil then
+				local encoded = self.ctx:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
+		end
+
+		function class143.decode(buf: buffer)
+			local result = class143.new()
+			local v2 = 0
+
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
+
+				if v4 == proto.wireTypes.varint then
+					local v5
+					v5, v2 = proto.readVarInt(buf, v2)
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.universe_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.vote_direction = prop_types.BoolProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.place_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 4 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.ctx = prop_types.StringProp.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
+
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
+				else
+					error("Unsupported wire type: " .. v4)
+				end
+			end
+
+			return result
+		end
+
+		function class143:jsonEncode()
+			local v2 = {}
+
+			if self.universe_id ~= nil then
+				v2.universeId = self.universe_id:jsonEncode()
+			end
+
+			if self.vote_direction ~= nil then
+				v2.voteDirection = self.vote_direction:jsonEncode()
+			end
+
+			if self.place_id ~= nil then
+				v2.placeId = self.place_id:jsonEncode()
+			end
+
+			if self.ctx ~= nil then
+				v2.ctx = self.ctx:jsonEncode()
+			end
+
+			return v2
+		end
+
+		function class143.jsonDecode(data)
+			local v2 = class143.new()
+
+			if data.universe_id ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
+			end
+
+			if data.universeId ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
+			end
+
+			if data.vote_direction ~= nil then
+				v2.vote_direction = prop_types.BoolProp.jsonDecode(data.vote_direction)
+			end
+
+			if data.voteDirection ~= nil then
+				v2.vote_direction = prop_types.BoolProp.jsonDecode(data.voteDirection)
+			end
+
+			if data.place_id ~= nil then
+				v2.place_id = prop_types.StringProp.jsonDecode(data.place_id)
+			end
+
+			if data.placeId ~= nil then
+				v2.place_id = prop_types.StringProp.jsonDecode(data.placeId)
+			end
+
+			if data.ctx ~= nil then
+				v2.ctx = prop_types.StringProp.jsonDecode(data.ctx)
+			end
+
+			return v2
+		end
+
+		class143.descriptor = {
+			name = "ToggleExperienceVoteAction_Params",
+			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
+		}
+
+		v.ToggleExperienceVoteAction_Params = class143
+	end
+
+	typeRegistry.default:register(v.ToggleExperienceVoteAction_Params)
+
+	do
+		local class144 = {}
+		class144.__index = class144
+
+		function class144.new(p)
+			local v3
+
+			if p == nil or p.action_type == nil then
+				v3 = assert(v.ActionType.fromNumber(0), "Enum has no 0 default")
+			else
+				v3 = p.action_type
+			end
+
+			local v4
+
+			if not (p == nil or p.action_params == nil) then
+				v4 = p.action_params
+			end
+
+			return (setmetatable({ action_type = v3, action_params = v4 }, class144))
+		end
+
+		function class144:encode()
+			local v2 = buffer.create(0)
+			local v3 = 0
+
+			if
+				self.action_type ~= nil
+				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
+			then
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.varint)
+				v2, v3 = proto.writeVarInt(v4, v5, v.ActionType.toNumber(self.action_type))
+			end
+
+			if self.action_params ~= nil then
+				local encoded = self.action_params:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
+		end
+
+		function class144.decode(buf: buffer)
+			local result = class144.new()
+			local v2 = 0
+
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
+
+				if v4 == proto.wireTypes.varint then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readVarIntI32(buf, v2)
+						result.action_type = v.ActionType.fromNumber(v5) or v5
+					else
+						local v5
+						v5, v2 = proto.readVarInt(buf, v2)
+					end
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.action_params = v.OpenPurchasePromptAction_Params.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
+
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
+				else
+					error("Unsupported wire type: " .. v4)
+				end
+			end
+
+			return result
+		end
+
+		function class144:jsonEncode()
+			local v2 = {}
+
+			if
+				self.action_type ~= nil
+				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
+			then
+				local v3
+
+				if typeof(self.action_type) == "number" then
+					v3 = self.action_type
+				else
+					v3 = v.ActionType.toNumber(self.action_type)
+				end
+
+				v2.actionType = v3
+			end
+
+			if self.action_params ~= nil then
+				v2.actionParams = self.action_params:jsonEncode()
+			end
+
+			return v2
+		end
+
+		function class144.jsonDecode(data)
+			local v2 = class144.new()
+
+			if data.action_type ~= nil then
+				local v3
+
+				if typeof(data.action_type) == "number" then
+					v3 = v.ActionType.fromNumber(data.action_type) or data.action_type
+				else
+					v3 = v.ActionType.fromName(data.action_type) or data.action_type
+				end
+
+				v2.action_type = v3
+			end
+
+			if data.actionType ~= nil then
+				local v3
+
+				if typeof(data.actionType) == "number" then
+					v3 = v.ActionType.fromNumber(data.actionType) or data.actionType
+				else
+					v3 = v.ActionType.fromName(data.actionType) or data.actionType
+				end
+
+				v2.action_type = v3
+			end
+
+			if data.action_params ~= nil then
 				v2.action_params = v.OpenPurchasePromptAction_Params.jsonDecode(data.action_params)
 			end
 
@@ -21763,31 +22132,31 @@ do
 			return v2
 		end
 
-		class142.descriptor = {
+		class144.descriptor = {
 			name = "OpenPurchasePromptAction",
 			fullName = "roblox.apppageplatform.shared.v1beta1.OpenPurchasePromptAction"
 		}
 
-		v.OpenPurchasePromptAction = class142
+		v.OpenPurchasePromptAction = class144
 	end
 
 	typeRegistry.default:register(v.OpenPurchasePromptAction)
 
 	do
-		local class143 = {}
-		class143.__index = class143
+		local class145 = {}
+		class145.__index = class145
 
-		function class143.new(p)
+		function class145.new(p)
 			local v3
 
 			if not (p == nil or p.kind == nil) then
 				v3 = p.kind
 			end
 
-			return (setmetatable({ kind = v3 }, class143))
+			return (setmetatable({ kind = v3 }, class145))
 		end
 
-		function class143:encode()
+		function class145:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -21807,8 +22176,8 @@ do
 			return buf
 		end
 
-		function class143.decode(buf: buffer)
-			local result = class143.new()
+		function class145.decode(buf: buffer)
+			local result = class145.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -21849,7 +22218,7 @@ do
 			return result
 		end
 
-		function class143:jsonEncode()
+		function class145:jsonEncode()
 			local v2 = {}
 
 			if self.kind == nil then
@@ -21868,8 +22237,8 @@ do
 			return v2
 		end
 
-		function class143.jsonDecode(data)
-			local v2 = class143.new()
+		function class145.jsonDecode(data)
+			local v2 = class145.new()
 
 			if data.literal ~= nil then
 				v2.kind = {
@@ -21889,21 +22258,21 @@ do
 			return v2
 		end
 
-		class143.descriptor = {
+		class145.descriptor = {
 			name = "OpenPurchasePromptAction_ProductPayload",
 			fullName = "roblox.apppageplatform.shared.v1beta1.ProductPayload"
 		}
 
-		v.OpenPurchasePromptAction_ProductPayload = class143
+		v.OpenPurchasePromptAction_ProductPayload = class145
 	end
 
 	typeRegistry.default:register(v.OpenPurchasePromptAction_ProductPayload)
 
 	do
-		local class144 = {}
-		class144.__index = class144
+		local class146 = {}
+		class146.__index = class146
 
-		function class144.new(data)
+		function class146.new(data)
 			local v3
 
 			if not (data == nil or data.kind == nil) then
@@ -21975,10 +22344,10 @@ do
 				icon_image_asset_id = v10,
 				is_subscription_in_robux = v11,
 				display_price = v12
-			}, class144))
+			}, class146))
 		end
 
-		function class144:encode()
+		function class146:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -22047,8 +22416,8 @@ do
 			return buf
 		end
 
-		function class144.decode(buf: buffer)
-			local result = class144.new()
+		function class146.decode(buf: buffer)
+			local result = class146.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -22118,7 +22487,7 @@ do
 			return result
 		end
 
-		function class144:jsonEncode()
+		function class146:jsonEncode()
 			local v2 = {}
 
 			if self.kind ~= nil then
@@ -22164,8 +22533,8 @@ do
 			return v2
 		end
 
-		function class144.jsonDecode(data)
-			local v2 = class144.new()
+		function class146.jsonDecode(data)
+			local v2 = class146.new()
 
 			if data.kind ~= nil then
 				v2.kind = prop_types.StringProp.jsonDecode(data.kind)
@@ -22238,31 +22607,31 @@ do
 			return v2
 		end
 
-		class144.descriptor = {
+		class146.descriptor = {
 			name = "OpenPurchasePromptAction_ProductPayload_ProductPayloadLiteral",
 			fullName = "roblox.apppageplatform.shared.v1beta1.ProductPayloadLiteral"
 		}
 
-		v.OpenPurchasePromptAction_ProductPayload_ProductPayloadLiteral = class144
+		v.OpenPurchasePromptAction_ProductPayload_ProductPayloadLiteral = class146
 	end
 
 	typeRegistry.default:register(v.OpenPurchasePromptAction_ProductPayload_ProductPayloadLiteral)
 
 	do
-		local class145 = {}
-		class145.__index = class145
+		local class147 = {}
+		class147.__index = class147
 
-		function class145.new(p)
+		function class147.new(p)
 			local v3
 
 			if not (p == nil or p.kind == nil) then
 				v3 = p.kind
 			end
 
-			return (setmetatable({ kind = v3 }, class145))
+			return (setmetatable({ kind = v3 }, class147))
 		end
 
-		function class145:encode()
+		function class147:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -22282,8 +22651,8 @@ do
 			return buf
 		end
 
-		function class145.decode(buf: buffer)
-			local result = class145.new()
+		function class147.decode(buf: buffer)
+			local result = class147.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -22324,7 +22693,7 @@ do
 			return result
 		end
 
-		function class145:jsonEncode()
+		function class147:jsonEncode()
 			local v2 = {}
 
 			if self.kind == nil then
@@ -22343,8 +22712,8 @@ do
 			return v2
 		end
 
-		function class145.jsonDecode(data)
-			local v2 = class145.new()
+		function class147.jsonDecode(data)
+			local v2 = class147.new()
 
 			if data.literal ~= nil then
 				v2.kind = {
@@ -22364,21 +22733,21 @@ do
 			return v2
 		end
 
-		class145.descriptor = {
+		class147.descriptor = {
 			name = "OpenPurchasePromptAction_DisplayInfo",
 			fullName = "roblox.apppageplatform.shared.v1beta1.DisplayInfo"
 		}
 
-		v.OpenPurchasePromptAction_DisplayInfo = class145
+		v.OpenPurchasePromptAction_DisplayInfo = class147
 	end
 
 	typeRegistry.default:register(v.OpenPurchasePromptAction_DisplayInfo)
 
 	do
-		local class146 = {}
-		class146.__index = class146
+		local class148 = {}
+		class148.__index = class148
 
-		function class146.new(data)
+		function class148.new(data)
 			local v3
 
 			if not (data == nil or data.product_name == nil) then
@@ -22464,10 +22833,10 @@ do
 				product_type = v12,
 				base_price_in_robux = v13,
 				price_discount_details = v14
-			}, class146))
+			}, class148))
 		end
 
-		function class146:encode()
+		function class148:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -22548,8 +22917,8 @@ do
 			return buf
 		end
 
-		function class146.decode(buf: buffer)
-			local result = class146.new()
+		function class148.decode(buf: buffer)
+			local result = class148.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -22627,7 +22996,7 @@ do
 			return result
 		end
 
-		function class146:jsonEncode()
+		function class148:jsonEncode()
 			local v2 = {}
 
 			if self.product_name ~= nil then
@@ -22681,8 +23050,8 @@ do
 			return v2
 		end
 
-		function class146.jsonDecode(data)
-			local v2 = class146.new()
+		function class148.jsonDecode(data)
+			local v2 = class148.new()
 
 			if data.product_name ~= nil then
 				v2.product_name = prop_types.StringProp.jsonDecode(data.product_name)
@@ -22779,31 +23148,31 @@ do
 			return v2
 		end
 
-		class146.descriptor = {
+		class148.descriptor = {
 			name = "OpenPurchasePromptAction_DisplayInfo_DisplayInfoLiteral",
 			fullName = "roblox.apppageplatform.shared.v1beta1.DisplayInfoLiteral"
 		}
 
-		v.OpenPurchasePromptAction_DisplayInfo_DisplayInfoLiteral = class146
+		v.OpenPurchasePromptAction_DisplayInfo_DisplayInfoLiteral = class148
 	end
 
 	typeRegistry.default:register(v.OpenPurchasePromptAction_DisplayInfo_DisplayInfoLiteral)
 
 	do
-		local class147 = {}
-		class147.__index = class147
+		local class149 = {}
+		class149.__index = class149
 
-		function class147.new(p)
+		function class149.new(p)
 			local v3
 
 			if not (p == nil or p.kind == nil) then
 				v3 = p.kind
 			end
 
-			return (setmetatable({ kind = v3 }, class147))
+			return (setmetatable({ kind = v3 }, class149))
 		end
 
-		function class147:encode()
+		function class149:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -22823,8 +23192,8 @@ do
 			return buf
 		end
 
-		function class147.decode(buf: buffer)
-			local result = class147.new()
+		function class149.decode(buf: buffer)
+			local result = class149.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -22865,7 +23234,7 @@ do
 			return result
 		end
 
-		function class147:jsonEncode()
+		function class149:jsonEncode()
 			local v2 = {}
 
 			if self.kind == nil then
@@ -22884,8 +23253,8 @@ do
 			return v2
 		end
 
-		function class147.jsonDecode(data)
-			local v2 = class147.new()
+		function class149.jsonDecode(data)
+			local v2 = class149.new()
 
 			if data.literal ~= nil then
 				v2.kind = {
@@ -22905,21 +23274,21 @@ do
 			return v2
 		end
 
-		class147.descriptor = {
+		class149.descriptor = {
 			name = "OpenPurchasePromptAction_PurchaseOptions",
 			fullName = "roblox.apppageplatform.shared.v1beta1.PurchaseOptions"
 		}
 
-		v.OpenPurchasePromptAction_PurchaseOptions = class147
+		v.OpenPurchasePromptAction_PurchaseOptions = class149
 	end
 
 	typeRegistry.default:register(v.OpenPurchasePromptAction_PurchaseOptions)
 
 	do
-		local class148 = {}
-		class148.__index = class148
+		local class150 = {}
+		class150.__index = class150
 
-		function class148.new(data)
+		function class150.new(data)
 			local v3
 
 			if not (data == nil or data.should_skip_ownership_check == nil) then
@@ -22970,10 +23339,10 @@ do
 				prevent_double_confirm = v7,
 				provided_robux_balance = v8,
 				launch_after_purchase_root_place_id = v9
-			}, class148))
+			}, class150))
 		end
 
-		function class148:encode()
+		function class150:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -23024,8 +23393,8 @@ do
 			return buf
 		end
 
-		function class148.decode(buf: buffer)
-			local result = class148.new()
+		function class150.decode(buf: buffer)
+			local result = class150.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -23083,7 +23452,7 @@ do
 			return result
 		end
 
-		function class148:jsonEncode()
+		function class150:jsonEncode()
 			local v2 = {}
 
 			if self.should_skip_ownership_check ~= nil then
@@ -23117,8 +23486,8 @@ do
 			return v2
 		end
 
-		function class148.jsonDecode(data)
-			local v2 = class148.new()
+		function class150.jsonDecode(data)
+			local v2 = class150.new()
 
 			if data.should_skip_ownership_check ~= nil then
 				v2.should_skip_ownership_check = prop_types.BoolProp.jsonDecode(data.should_skip_ownership_check)
@@ -23179,31 +23548,31 @@ do
 			return v2
 		end
 
-		class148.descriptor = {
+		class150.descriptor = {
 			name = "OpenPurchasePromptAction_PurchaseOptions_PurchaseOptionsLiteral",
 			fullName = "roblox.apppageplatform.shared.v1beta1.PurchaseOptionsLiteral"
 		}
 
-		v.OpenPurchasePromptAction_PurchaseOptions_PurchaseOptionsLiteral = class148
+		v.OpenPurchasePromptAction_PurchaseOptions_PurchaseOptionsLiteral = class150
 	end
 
 	typeRegistry.default:register(v.OpenPurchasePromptAction_PurchaseOptions_PurchaseOptionsLiteral)
 
 	do
-		local class149 = {}
-		class149.__index = class149
+		local class151 = {}
+		class151.__index = class151
 
-		function class149.new(p)
+		function class151.new(p)
 			local v3
 
 			if not (p == nil or p.kind == nil) then
 				v3 = p.kind
 			end
 
-			return (setmetatable({ kind = v3 }, class149))
+			return (setmetatable({ kind = v3 }, class151))
 		end
 
-		function class149:encode()
+		function class151:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -23223,8 +23592,8 @@ do
 			return buf
 		end
 
-		function class149.decode(buf: buffer)
-			local result = class149.new()
+		function class151.decode(buf: buffer)
+			local result = class151.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -23265,7 +23634,7 @@ do
 			return result
 		end
 
-		function class149:jsonEncode()
+		function class151:jsonEncode()
 			local v2 = {}
 
 			if self.kind == nil then
@@ -23284,8 +23653,8 @@ do
 			return v2
 		end
 
-		function class149.jsonDecode(data)
-			local v2 = class149.new()
+		function class151.jsonDecode(data)
+			local v2 = class151.new()
 
 			if data.literal ~= nil then
 				v2.kind = {
@@ -23305,21 +23674,21 @@ do
 			return v2
 		end
 
-		class149.descriptor = {
+		class151.descriptor = {
 			name = "OpenPurchasePromptAction_PurchaseAnalyticsMetadata",
 			fullName = "roblox.apppageplatform.shared.v1beta1.PurchaseAnalyticsMetadata"
 		}
 
-		v.OpenPurchasePromptAction_PurchaseAnalyticsMetadata = class149
+		v.OpenPurchasePromptAction_PurchaseAnalyticsMetadata = class151
 	end
 
 	typeRegistry.default:register(v.OpenPurchasePromptAction_PurchaseAnalyticsMetadata)
 
 	do
-		local class150 = {}
-		class150.__index = class150
+		local class152 = {}
+		class152.__index = class152
 
-		function class150.new(p)
+		function class152.new(p)
 			local v3
 
 			if not (p == nil or p.surface == nil) then
@@ -23332,10 +23701,10 @@ do
 				v4 = p.product_universe_id
 			end
 
-			return (setmetatable({ surface = v3, product_universe_id = v4 }, class150))
+			return (setmetatable({ surface = v3, product_universe_id = v4 }, class152))
 		end
 
-		function class150:encode()
+		function class152:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -23356,8 +23725,8 @@ do
 			return buf
 		end
 
-		function class150.decode(buf: buffer)
-			local result = class150.new()
+		function class152.decode(buf: buffer)
+			local result = class152.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -23395,7 +23764,7 @@ do
 			return result
 		end
 
-		function class150:jsonEncode()
+		function class152:jsonEncode()
 			local v2 = {}
 
 			if self.surface ~= nil then
@@ -23409,8 +23778,8 @@ do
 			return v2
 		end
 
-		function class150.jsonDecode(data)
-			local v2 = class150.new()
+		function class152.jsonDecode(data)
+			local v2 = class152.new()
 
 			if data.surface ~= nil then
 				v2.surface = prop_types.StringProp.jsonDecode(data.surface)
@@ -23427,21 +23796,21 @@ do
 			return v2
 		end
 
-		class150.descriptor = {
+		class152.descriptor = {
 			name = "OpenPurchasePromptAction_PurchaseAnalyticsMetadata_PurchaseAnalyticsMetadataLiteral",
 			fullName = "roblox.apppageplatform.shared.v1beta1.PurchaseAnalyticsMetadataLiteral"
 		}
 
-		v.OpenPurchasePromptAction_PurchaseAnalyticsMetadata_PurchaseAnalyticsMetadataLiteral = class150
+		v.OpenPurchasePromptAction_PurchaseAnalyticsMetadata_PurchaseAnalyticsMetadataLiteral = class152
 	end
 
 	typeRegistry.default:register(v.OpenPurchasePromptAction_PurchaseAnalyticsMetadata_PurchaseAnalyticsMetadataLiteral)
 
 	do
-		local class151 = {}
-		class151.__index = class151
+		local class153 = {}
+		class153.__index = class153
 
-		function class151.new(data)
+		function class153.new(data)
 			local v3
 
 			if not (data == nil or data.product_payload == nil) then
@@ -23478,10 +23847,10 @@ do
 				purchase_options = v5,
 				purchase_analytics_metadata = v6,
 				root_place_id = v7
-			}, class151))
+			}, class153))
 		end
 
-		function class151:encode()
+		function class153:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -23520,8 +23889,8 @@ do
 			return buf
 		end
 
-		function class151.decode(buf: buffer)
-			local result = class151.new()
+		function class153.decode(buf: buffer)
+			local result = class153.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -23571,7 +23940,7 @@ do
 			return result
 		end
 
-		function class151:jsonEncode()
+		function class153:jsonEncode()
 			local v2 = {}
 
 			if self.product_payload ~= nil then
@@ -23597,8 +23966,8 @@ do
 			return v2
 		end
 
-		function class151.jsonDecode(data)
-			local v2 = class151.new()
+		function class153.jsonDecode(data)
+			local v2 = class153.new()
 
 			if data.product_payload ~= nil then
 				v2.product_payload = v.OpenPurchasePromptAction_ProductPayload.jsonDecode(data.product_payload)
@@ -23643,292 +24012,15 @@ do
 			return v2
 		end
 
-		class151.descriptor = {
+		class153.descriptor = {
 			name = "OpenPurchasePromptAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenPurchasePromptAction_Params = class151
+		v.OpenPurchasePromptAction_Params = class153
 	end
 
 	typeRegistry.default:register(v.OpenPurchasePromptAction_Params)
-
-	do
-		local class152 = {}
-		class152.__index = class152
-
-		function class152.new(p)
-			local v3
-
-			if p == nil or p.action_type == nil then
-				v3 = assert(v.ActionType.fromNumber(0), "Enum has no 0 default")
-			else
-				v3 = p.action_type
-			end
-
-			local v4
-
-			if not (p == nil or p.action_params == nil) then
-				v4 = p.action_params
-			end
-
-			return (setmetatable({ action_type = v3, action_params = v4 }, class152))
-		end
-
-		function class152:encode()
-			local v2 = buffer.create(0)
-			local v3 = 0
-
-			if
-				self.action_type ~= nil
-				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
-			then
-				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.varint)
-				v2, v3 = proto.writeVarInt(v4, v5, v.ActionType.toNumber(self.action_type))
-			end
-
-			if self.action_params ~= nil then
-				local encoded = self.action_params:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			local buf = buffer.create(v3)
-			buffer.copy(buf, 0, v2, 0, v3)
-			return buf
-		end
-
-		function class152.decode(buf: buffer)
-			local result = class152.new()
-			local v2 = 0
-
-			while v2 < buffer.len(buf) do
-				local v3, v4
-				v3, v4, v2 = proto.readTag(buf, v2)
-
-				if v4 == proto.wireTypes.varint then
-					if v3 == 1 then
-						local v5
-						v5, v2 = proto.readVarIntI32(buf, v2)
-						result.action_type = v.ActionType.fromNumber(v5) or v5
-					else
-						local v5
-						v5, v2 = proto.readVarInt(buf, v2)
-					end
-				elseif v4 == proto.wireTypes.lengthDelimited then
-					if v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.ReportSurfaceLoadTimeMilestoneAction_Params.decode(v5)
-					else
-						local varInt, v5 = proto.readVarInt(buf, v2)
-
-						v2 = v5 + varInt
-					end
-				elseif v4 == proto.wireTypes.i32 then
-					local v5
-					v5, v2 = proto.readFixed32(buf, v2)
-				elseif v4 == proto.wireTypes.i64 then
-					local v5
-					v5, v2 = proto.readFixed64(buf, v2)
-				else
-					error("Unsupported wire type: " .. v4)
-				end
-			end
-
-			return result
-		end
-
-		function class152:jsonEncode()
-			local v2 = {}
-
-			if
-				self.action_type ~= nil
-				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
-			then
-				local v3
-
-				if typeof(self.action_type) == "number" then
-					v3 = self.action_type
-				else
-					v3 = v.ActionType.toNumber(self.action_type)
-				end
-
-				v2.actionType = v3
-			end
-
-			if self.action_params ~= nil then
-				v2.actionParams = self.action_params:jsonEncode()
-			end
-
-			return v2
-		end
-
-		function class152.jsonDecode(data)
-			local v2 = class152.new()
-
-			if data.action_type ~= nil then
-				local v3
-
-				if typeof(data.action_type) == "number" then
-					v3 = v.ActionType.fromNumber(data.action_type) or data.action_type
-				else
-					v3 = v.ActionType.fromName(data.action_type) or data.action_type
-				end
-
-				v2.action_type = v3
-			end
-
-			if data.actionType ~= nil then
-				local v3
-
-				if typeof(data.actionType) == "number" then
-					v3 = v.ActionType.fromNumber(data.actionType) or data.actionType
-				else
-					v3 = v.ActionType.fromName(data.actionType) or data.actionType
-				end
-
-				v2.action_type = v3
-			end
-
-			if data.action_params ~= nil then
-				v2.action_params = v.ReportSurfaceLoadTimeMilestoneAction_Params.jsonDecode(data.action_params)
-			end
-
-			if data.actionParams ~= nil then
-				v2.action_params = v.ReportSurfaceLoadTimeMilestoneAction_Params.jsonDecode(data.actionParams)
-			end
-
-			return v2
-		end
-
-		class152.descriptor = {
-			name = "ReportSurfaceLoadTimeMilestoneAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.ReportSurfaceLoadTimeMilestoneAction"
-		}
-
-		v.ReportSurfaceLoadTimeMilestoneAction = class152
-	end
-
-	typeRegistry.default:register(v.ReportSurfaceLoadTimeMilestoneAction)
-
-	do
-		local class153 = {}
-		class153.__index = class153
-
-		function class153.new(p)
-			local v3
-
-			if not (p == nil or p.milestone == nil) then
-				v3 = p.milestone
-			end
-
-			local v4
-
-			if not (p == nil or p.metadata == nil) then
-				v4 = p.metadata
-			end
-
-			return (setmetatable({ milestone = v3, metadata = v4 }, class153))
-		end
-
-		function class153:encode()
-			local v2 = buffer.create(0)
-			local v3 = 0
-
-			if self.milestone ~= nil then
-				local encoded = self.milestone:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.metadata ~= nil then
-				local encoded = self.metadata:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			local buf = buffer.create(v3)
-			buffer.copy(buf, 0, v2, 0, v3)
-			return buf
-		end
-
-		function class153.decode(buf: buffer)
-			local result = class153.new()
-			local v2 = 0
-
-			while v2 < buffer.len(buf) do
-				local v3, v4
-				v3, v4, v2 = proto.readTag(buf, v2)
-
-				if v4 == proto.wireTypes.varint then
-					local v5
-					v5, v2 = proto.readVarInt(buf, v2)
-				elseif v4 == proto.wireTypes.lengthDelimited then
-					if v3 == 1 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.milestone = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.metadata = prop_types.StructProp.decode(v5)
-					else
-						local varInt, v5 = proto.readVarInt(buf, v2)
-
-						v2 = v5 + varInt
-					end
-				elseif v4 == proto.wireTypes.i32 then
-					local v5
-					v5, v2 = proto.readFixed32(buf, v2)
-				elseif v4 == proto.wireTypes.i64 then
-					local v5
-					v5, v2 = proto.readFixed64(buf, v2)
-				else
-					error("Unsupported wire type: " .. v4)
-				end
-			end
-
-			return result
-		end
-
-		function class153:jsonEncode()
-			local v2 = {}
-
-			if self.milestone ~= nil then
-				v2.milestone = self.milestone:jsonEncode()
-			end
-
-			if self.metadata ~= nil then
-				v2.metadata = self.metadata:jsonEncode()
-			end
-
-			return v2
-		end
-
-		function class153.jsonDecode(p)
-			local v2 = class153.new()
-
-			if p.milestone ~= nil then
-				v2.milestone = prop_types.StringProp.jsonDecode(p.milestone)
-			end
-
-			if p.metadata ~= nil then
-				v2.metadata = prop_types.StructProp.jsonDecode(p.metadata)
-			end
-
-			return v2
-		end
-
-		class153.descriptor = {
-			name = "ReportSurfaceLoadTimeMilestoneAction_Params",
-			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
-		}
-
-		v.ReportSurfaceLoadTimeMilestoneAction_Params = class153
-	end
-
-	typeRegistry.default:register(v.ReportSurfaceLoadTimeMilestoneAction_Params)
 
 	do
 		local class154 = {}
@@ -23996,7 +24088,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.DismissGameFeedbackAction_Params.decode(v5)
+						result.action_params = v.ReportSurfaceLoadTimeMilestoneAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -24069,25 +24161,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.DismissGameFeedbackAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.ReportSurfaceLoadTimeMilestoneAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.DismissGameFeedbackAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.ReportSurfaceLoadTimeMilestoneAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class154.descriptor = {
-			name = "DismissGameFeedbackAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.DismissGameFeedbackAction"
+			name = "ReportSurfaceLoadTimeMilestoneAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.ReportSurfaceLoadTimeMilestoneAction"
 		}
 
-		v.DismissGameFeedbackAction = class154
+		v.ReportSurfaceLoadTimeMilestoneAction = class154
 	end
 
-	typeRegistry.default:register(v.DismissGameFeedbackAction)
+	typeRegistry.default:register(v.ReportSurfaceLoadTimeMilestoneAction)
 
 	do
 		local class155 = {}
@@ -24096,20 +24188,32 @@ do
 		function class155.new(p)
 			local v3
 
-			if not (p == nil or p.root_place_id == nil) then
-				v3 = p.root_place_id
+			if not (p == nil or p.milestone == nil) then
+				v3 = p.milestone
 			end
 
-			return (setmetatable({ root_place_id = v3 }, class155))
+			local v4
+
+			if not (p == nil or p.metadata == nil) then
+				v4 = p.metadata
+			end
+
+			return (setmetatable({ milestone = v3, metadata = v4 }, class155))
 		end
 
 		function class155:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.root_place_id ~= nil then
-				local encoded = self.root_place_id:encode()
+			if self.milestone ~= nil then
+				local encoded = self.milestone:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.metadata ~= nil then
+				local encoded = self.metadata:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -24133,7 +24237,11 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.root_place_id = prop_types.StringProp.decode(v5)
+						result.milestone = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.metadata = prop_types.StructProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -24156,8 +24264,12 @@ do
 		function class155:jsonEncode()
 			local v2 = {}
 
-			if self.root_place_id ~= nil then
-				v2.rootPlaceId = self.root_place_id:jsonEncode()
+			if self.milestone ~= nil then
+				v2.milestone = self.milestone:jsonEncode()
+			end
+
+			if self.metadata ~= nil then
+				v2.metadata = self.metadata:jsonEncode()
 			end
 
 			return v2
@@ -24166,26 +24278,26 @@ do
 		function class155.jsonDecode(p)
 			local v2 = class155.new()
 
-			if p.root_place_id ~= nil then
-				v2.root_place_id = prop_types.StringProp.jsonDecode(p.root_place_id)
+			if p.milestone ~= nil then
+				v2.milestone = prop_types.StringProp.jsonDecode(p.milestone)
 			end
 
-			if p.rootPlaceId ~= nil then
-				v2.root_place_id = prop_types.StringProp.jsonDecode(p.rootPlaceId)
+			if p.metadata ~= nil then
+				v2.metadata = prop_types.StructProp.jsonDecode(p.metadata)
 			end
 
 			return v2
 		end
 
 		class155.descriptor = {
-			name = "DismissGameFeedbackAction_Params",
+			name = "ReportSurfaceLoadTimeMilestoneAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.DismissGameFeedbackAction_Params = class155
+		v.ReportSurfaceLoadTimeMilestoneAction_Params = class155
 	end
 
-	typeRegistry.default:register(v.DismissGameFeedbackAction_Params)
+	typeRegistry.default:register(v.ReportSurfaceLoadTimeMilestoneAction_Params)
 
 	do
 		local class156 = {}
@@ -24253,7 +24365,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenGameFeedbackFormAction_Params.decode(v5)
+						result.action_params = v.DismissGameFeedbackAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -24326,25 +24438,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenGameFeedbackFormAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.DismissGameFeedbackAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenGameFeedbackFormAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.DismissGameFeedbackAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class156.descriptor = {
-			name = "OpenGameFeedbackFormAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenGameFeedbackFormAction"
+			name = "DismissGameFeedbackAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.DismissGameFeedbackAction"
 		}
 
-		v.OpenGameFeedbackFormAction = class156
+		v.DismissGameFeedbackAction = class156
 	end
 
-	typeRegistry.default:register(v.OpenGameFeedbackFormAction)
+	typeRegistry.default:register(v.DismissGameFeedbackAction)
 
 	do
 		local class157 = {}
@@ -24353,32 +24465,20 @@ do
 		function class157.new(p)
 			local v3
 
-			if not (p == nil or p.universe_id == nil) then
-				v3 = p.universe_id
-			end
-
-			local v4
-
 			if not (p == nil or p.root_place_id == nil) then
-				v4 = p.root_place_id
+				v3 = p.root_place_id
 			end
 
-			return (setmetatable({ universe_id = v3, root_place_id = v4 }, class157))
+			return (setmetatable({ root_place_id = v3 }, class157))
 		end
 
 		function class157:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.universe_id ~= nil then
-				local encoded = self.universe_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
 			if self.root_place_id ~= nil then
 				local encoded = self.root_place_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -24400,10 +24500,6 @@ do
 					v5, v2 = proto.readVarInt(buf, v2)
 				elseif v4 == proto.wireTypes.lengthDelimited then
 					if v3 == 1 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.universe_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
 						result.root_place_id = prop_types.StringProp.decode(v5)
@@ -24429,10 +24525,6 @@ do
 		function class157:jsonEncode()
 			local v2 = {}
 
-			if self.universe_id ~= nil then
-				v2.universeId = self.universe_id:jsonEncode()
-			end
-
 			if self.root_place_id ~= nil then
 				v2.rootPlaceId = self.root_place_id:jsonEncode()
 			end
@@ -24440,37 +24532,29 @@ do
 			return v2
 		end
 
-		function class157.jsonDecode(data)
+		function class157.jsonDecode(p)
 			local v2 = class157.new()
 
-			if data.universe_id ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
+			if p.root_place_id ~= nil then
+				v2.root_place_id = prop_types.StringProp.jsonDecode(p.root_place_id)
 			end
 
-			if data.universeId ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
-			end
-
-			if data.root_place_id ~= nil then
-				v2.root_place_id = prop_types.StringProp.jsonDecode(data.root_place_id)
-			end
-
-			if data.rootPlaceId ~= nil then
-				v2.root_place_id = prop_types.StringProp.jsonDecode(data.rootPlaceId)
+			if p.rootPlaceId ~= nil then
+				v2.root_place_id = prop_types.StringProp.jsonDecode(p.rootPlaceId)
 			end
 
 			return v2
 		end
 
 		class157.descriptor = {
-			name = "OpenGameFeedbackFormAction_Params",
+			name = "DismissGameFeedbackAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenGameFeedbackFormAction_Params = class157
+		v.DismissGameFeedbackAction_Params = class157
 	end
 
-	typeRegistry.default:register(v.OpenGameFeedbackFormAction_Params)
+	typeRegistry.default:register(v.DismissGameFeedbackAction_Params)
 
 	do
 		local class158 = {}
@@ -24538,7 +24622,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.AiOverviewFeedbackAction_Params.decode(v5)
+						result.action_params = v.OpenGameFeedbackFormAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -24611,86 +24695,59 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.AiOverviewFeedbackAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenGameFeedbackFormAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.AiOverviewFeedbackAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenGameFeedbackFormAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class158.descriptor = {
-			name = "AiOverviewFeedbackAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.AiOverviewFeedbackAction"
+			name = "OpenGameFeedbackFormAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenGameFeedbackFormAction"
 		}
 
-		v.AiOverviewFeedbackAction = class158
+		v.OpenGameFeedbackFormAction = class158
 	end
 
-	typeRegistry.default:register(v.AiOverviewFeedbackAction)
+	typeRegistry.default:register(v.OpenGameFeedbackFormAction)
 
 	do
 		local class159 = {}
 		class159.__index = class159
 
-		function class159.new(data)
+		function class159.new(p)
 			local v3
 
-			if not (data == nil or data.sentiment == nil) then
-				v3 = data.sentiment
+			if not (p == nil or p.universe_id == nil) then
+				v3 = p.universe_id
 			end
 
 			local v4
 
-			if not (data == nil or data.dialog_title == nil) then
-				v4 = data.dialog_title
+			if not (p == nil or p.root_place_id == nil) then
+				v4 = p.root_place_id
 			end
 
-			local v5
-
-			if not (data == nil or data.dialog_text == nil) then
-				v5 = data.dialog_text
-			end
-
-			local v6
-
-			if not (data == nil or data.placeholder_text == nil) then
-				v6 = data.placeholder_text
-			end
-
-			return (setmetatable(
-				{ sentiment = v3, dialog_title = v4, dialog_text = v5, placeholder_text = v6 },
-				class159
-			))
+			return (setmetatable({ universe_id = v3, root_place_id = v4 }, class159))
 		end
 
 		function class159:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.sentiment ~= nil then
-				local encoded = self.sentiment:encode()
+			if self.universe_id ~= nil then
+				local encoded = self.universe_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.dialog_title ~= nil then
-				local encoded = self.dialog_title:encode()
+			if self.root_place_id ~= nil then
+				local encoded = self.root_place_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.dialog_text ~= nil then
-				local encoded = self.dialog_text:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.placeholder_text ~= nil then
-				local encoded = self.placeholder_text:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -24714,19 +24771,11 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.sentiment = prop_types.StringProp.decode(v5)
+						result.universe_id = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.dialog_title = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.dialog_text = prop_types.StringProp.decode(v5)
-					elseif v3 == 4 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.placeholder_text = prop_types.StringProp.decode(v5)
+						result.root_place_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -24749,20 +24798,12 @@ do
 		function class159:jsonEncode()
 			local v2 = {}
 
-			if self.sentiment ~= nil then
-				v2.sentiment = self.sentiment:jsonEncode()
+			if self.universe_id ~= nil then
+				v2.universeId = self.universe_id:jsonEncode()
 			end
 
-			if self.dialog_title ~= nil then
-				v2.dialogTitle = self.dialog_title:jsonEncode()
-			end
-
-			if self.dialog_text ~= nil then
-				v2.dialogText = self.dialog_text:jsonEncode()
-			end
-
-			if self.placeholder_text ~= nil then
-				v2.placeholderText = self.placeholder_text:jsonEncode()
+			if self.root_place_id ~= nil then
+				v2.rootPlaceId = self.root_place_id:jsonEncode()
 			end
 
 			return v2
@@ -24771,46 +24812,34 @@ do
 		function class159.jsonDecode(data)
 			local v2 = class159.new()
 
-			if data.sentiment ~= nil then
-				v2.sentiment = prop_types.StringProp.jsonDecode(data.sentiment)
+			if data.universe_id ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
 			end
 
-			if data.dialog_title ~= nil then
-				v2.dialog_title = prop_types.StringProp.jsonDecode(data.dialog_title)
+			if data.universeId ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
 			end
 
-			if data.dialogTitle ~= nil then
-				v2.dialog_title = prop_types.StringProp.jsonDecode(data.dialogTitle)
+			if data.root_place_id ~= nil then
+				v2.root_place_id = prop_types.StringProp.jsonDecode(data.root_place_id)
 			end
 
-			if data.dialog_text ~= nil then
-				v2.dialog_text = prop_types.StringProp.jsonDecode(data.dialog_text)
-			end
-
-			if data.dialogText ~= nil then
-				v2.dialog_text = prop_types.StringProp.jsonDecode(data.dialogText)
-			end
-
-			if data.placeholder_text ~= nil then
-				v2.placeholder_text = prop_types.StringProp.jsonDecode(data.placeholder_text)
-			end
-
-			if data.placeholderText ~= nil then
-				v2.placeholder_text = prop_types.StringProp.jsonDecode(data.placeholderText)
+			if data.rootPlaceId ~= nil then
+				v2.root_place_id = prop_types.StringProp.jsonDecode(data.rootPlaceId)
 			end
 
 			return v2
 		end
 
 		class159.descriptor = {
-			name = "AiOverviewFeedbackAction_Params",
+			name = "OpenGameFeedbackFormAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.AiOverviewFeedbackAction_Params = class159
+		v.OpenGameFeedbackFormAction_Params = class159
 	end
 
-	typeRegistry.default:register(v.AiOverviewFeedbackAction_Params)
+	typeRegistry.default:register(v.OpenGameFeedbackFormAction_Params)
 
 	do
 		local class160 = {}
@@ -24878,7 +24907,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.EnableEventNotificationsAction_Params.decode(v5)
+						result.action_params = v.AiOverviewFeedbackAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -24951,25 +24980,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.EnableEventNotificationsAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.AiOverviewFeedbackAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.EnableEventNotificationsAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.AiOverviewFeedbackAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class160.descriptor = {
-			name = "EnableEventNotificationsAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.EnableEventNotificationsAction"
+			name = "AiOverviewFeedbackAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.AiOverviewFeedbackAction"
 		}
 
-		v.EnableEventNotificationsAction = class160
+		v.AiOverviewFeedbackAction = class160
 	end
 
-	typeRegistry.default:register(v.EnableEventNotificationsAction)
+	typeRegistry.default:register(v.AiOverviewFeedbackAction)
 
 	do
 		local class161 = {}
@@ -24978,44 +25007,59 @@ do
 		function class161.new(data)
 			local v3
 
-			if not (data == nil or data.event_id == nil) then
-				v3 = data.event_id
+			if not (data == nil or data.sentiment == nil) then
+				v3 = data.sentiment
 			end
 
 			local v4
 
-			if not (data == nil or data.universe_id == nil) then
-				v4 = data.universe_id
+			if not (data == nil or data.dialog_title == nil) then
+				v4 = data.dialog_title
 			end
 
 			local v5
 
-			if not (data == nil or data.channel == nil) then
-				v5 = data.channel
+			if not (data == nil or data.dialog_text == nil) then
+				v5 = data.dialog_text
 			end
 
-			return (setmetatable({ event_id = v3, universe_id = v4, channel = v5 }, class161))
+			local v6
+
+			if not (data == nil or data.placeholder_text == nil) then
+				v6 = data.placeholder_text
+			end
+
+			return (setmetatable(
+				{ sentiment = v3, dialog_title = v4, dialog_text = v5, placeholder_text = v6 },
+				class161
+			))
 		end
 
 		function class161:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.event_id ~= nil then
-				local encoded = self.event_id:encode()
+			if self.sentiment ~= nil then
+				local encoded = self.sentiment:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.universe_id ~= nil then
-				local encoded = self.universe_id:encode()
+			if self.dialog_title ~= nil then
+				local encoded = self.dialog_title:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.channel ~= nil then
-				local encoded = self.channel:encode()
+			if self.dialog_text ~= nil then
+				local encoded = self.dialog_text:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.placeholder_text ~= nil then
+				local encoded = self.placeholder_text:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -25039,15 +25083,19 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.event_id = prop_types.StringProp.decode(v5)
+						result.sentiment = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.universe_id = prop_types.StringProp.decode(v5)
+						result.dialog_title = prop_types.StringProp.decode(v5)
 					elseif v3 == 3 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.channel = prop_types.StringProp.decode(v5)
+						result.dialog_text = prop_types.StringProp.decode(v5)
+					elseif v3 == 4 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.placeholder_text = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -25070,16 +25118,20 @@ do
 		function class161:jsonEncode()
 			local v2 = {}
 
-			if self.event_id ~= nil then
-				v2.eventId = self.event_id:jsonEncode()
+			if self.sentiment ~= nil then
+				v2.sentiment = self.sentiment:jsonEncode()
 			end
 
-			if self.universe_id ~= nil then
-				v2.universeId = self.universe_id:jsonEncode()
+			if self.dialog_title ~= nil then
+				v2.dialogTitle = self.dialog_title:jsonEncode()
 			end
 
-			if self.channel ~= nil then
-				v2.channel = self.channel:jsonEncode()
+			if self.dialog_text ~= nil then
+				v2.dialogText = self.dialog_text:jsonEncode()
+			end
+
+			if self.placeholder_text ~= nil then
+				v2.placeholderText = self.placeholder_text:jsonEncode()
 			end
 
 			return v2
@@ -25088,38 +25140,46 @@ do
 		function class161.jsonDecode(data)
 			local v2 = class161.new()
 
-			if data.event_id ~= nil then
-				v2.event_id = prop_types.StringProp.jsonDecode(data.event_id)
+			if data.sentiment ~= nil then
+				v2.sentiment = prop_types.StringProp.jsonDecode(data.sentiment)
 			end
 
-			if data.eventId ~= nil then
-				v2.event_id = prop_types.StringProp.jsonDecode(data.eventId)
+			if data.dialog_title ~= nil then
+				v2.dialog_title = prop_types.StringProp.jsonDecode(data.dialog_title)
 			end
 
-			if data.universe_id ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
+			if data.dialogTitle ~= nil then
+				v2.dialog_title = prop_types.StringProp.jsonDecode(data.dialogTitle)
 			end
 
-			if data.universeId ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
+			if data.dialog_text ~= nil then
+				v2.dialog_text = prop_types.StringProp.jsonDecode(data.dialog_text)
 			end
 
-			if data.channel ~= nil then
-				v2.channel = prop_types.StringProp.jsonDecode(data.channel)
+			if data.dialogText ~= nil then
+				v2.dialog_text = prop_types.StringProp.jsonDecode(data.dialogText)
+			end
+
+			if data.placeholder_text ~= nil then
+				v2.placeholder_text = prop_types.StringProp.jsonDecode(data.placeholder_text)
+			end
+
+			if data.placeholderText ~= nil then
+				v2.placeholder_text = prop_types.StringProp.jsonDecode(data.placeholderText)
 			end
 
 			return v2
 		end
 
 		class161.descriptor = {
-			name = "EnableEventNotificationsAction_Params",
+			name = "AiOverviewFeedbackAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.EnableEventNotificationsAction_Params = class161
+		v.AiOverviewFeedbackAction_Params = class161
 	end
 
-	typeRegistry.default:register(v.EnableEventNotificationsAction_Params)
+	typeRegistry.default:register(v.AiOverviewFeedbackAction_Params)
 
 	do
 		local class162 = {}
@@ -25187,7 +25247,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.DismissEventNotificationsModalAction_Params.decode(v5)
+						result.action_params = v.EnableEventNotificationsAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -25260,38 +25320,50 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.DismissEventNotificationsModalAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.EnableEventNotificationsAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.DismissEventNotificationsModalAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.EnableEventNotificationsAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class162.descriptor = {
-			name = "DismissEventNotificationsModalAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.DismissEventNotificationsModalAction"
+			name = "EnableEventNotificationsAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.EnableEventNotificationsAction"
 		}
 
-		v.DismissEventNotificationsModalAction = class162
+		v.EnableEventNotificationsAction = class162
 	end
 
-	typeRegistry.default:register(v.DismissEventNotificationsModalAction)
+	typeRegistry.default:register(v.EnableEventNotificationsAction)
 
 	do
 		local class163 = {}
 		class163.__index = class163
 
-		function class163.new(p)
+		function class163.new(data)
 			local v3
 
-			if not (p == nil or p.event_id == nil) then
-				v3 = p.event_id
+			if not (data == nil or data.event_id == nil) then
+				v3 = data.event_id
 			end
 
-			return (setmetatable({ event_id = v3 }, class163))
+			local v4
+
+			if not (data == nil or data.universe_id == nil) then
+				v4 = data.universe_id
+			end
+
+			local v5
+
+			if not (data == nil or data.channel == nil) then
+				v5 = data.channel
+			end
+
+			return (setmetatable({ event_id = v3, universe_id = v4, channel = v5 }, class163))
 		end
 
 		function class163:encode()
@@ -25301,6 +25373,18 @@ do
 			if self.event_id ~= nil then
 				local encoded = self.event_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.universe_id ~= nil then
+				local encoded = self.universe_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.channel ~= nil then
+				local encoded = self.channel:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -25325,6 +25409,14 @@ do
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
 						result.event_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.universe_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.channel = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -25351,32 +25443,52 @@ do
 				v2.eventId = self.event_id:jsonEncode()
 			end
 
+			if self.universe_id ~= nil then
+				v2.universeId = self.universe_id:jsonEncode()
+			end
+
+			if self.channel ~= nil then
+				v2.channel = self.channel:jsonEncode()
+			end
+
 			return v2
 		end
 
-		function class163.jsonDecode(p)
+		function class163.jsonDecode(data)
 			local v2 = class163.new()
 
-			if p.event_id ~= nil then
-				v2.event_id = prop_types.StringProp.jsonDecode(p.event_id)
+			if data.event_id ~= nil then
+				v2.event_id = prop_types.StringProp.jsonDecode(data.event_id)
 			end
 
-			if p.eventId ~= nil then
-				v2.event_id = prop_types.StringProp.jsonDecode(p.eventId)
+			if data.eventId ~= nil then
+				v2.event_id = prop_types.StringProp.jsonDecode(data.eventId)
+			end
+
+			if data.universe_id ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
+			end
+
+			if data.universeId ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
+			end
+
+			if data.channel ~= nil then
+				v2.channel = prop_types.StringProp.jsonDecode(data.channel)
 			end
 
 			return v2
 		end
 
 		class163.descriptor = {
-			name = "DismissEventNotificationsModalAction_Params",
+			name = "EnableEventNotificationsAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.DismissEventNotificationsModalAction_Params = class163
+		v.EnableEventNotificationsAction_Params = class163
 	end
 
-	typeRegistry.default:register(v.DismissEventNotificationsModalAction_Params)
+	typeRegistry.default:register(v.EnableEventNotificationsAction_Params)
 
 	do
 		local class164 = {}
@@ -25444,7 +25556,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenAmpWizardAction_Params.decode(v5)
+						result.action_params = v.DismissEventNotificationsModalAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -25517,114 +25629,47 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenAmpWizardAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.DismissEventNotificationsModalAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenAmpWizardAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.DismissEventNotificationsModalAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class164.descriptor = {
-			name = "OpenAmpWizardAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenAmpWizardAction"
+			name = "DismissEventNotificationsModalAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.DismissEventNotificationsModalAction"
 		}
 
-		v.OpenAmpWizardAction = class164
+		v.DismissEventNotificationsModalAction = class164
 	end
 
-	typeRegistry.default:register(v.OpenAmpWizardAction)
+	typeRegistry.default:register(v.DismissEventNotificationsModalAction)
 
 	do
 		local class165 = {}
 		class165.__index = class165
 
-		function class165.new(data)
+		function class165.new(p)
 			local v3
 
-			if not (data == nil or data.feature_name == nil) then
-				v3 = data.feature_name
+			if not (p == nil or p.event_id == nil) then
+				v3 = p.event_id
 			end
 
-			local v4
-
-			if not (data == nil or data.name_space == nil) then
-				v4 = data.name_space
-			end
-
-			local v5
-
-			if not (data == nil or data.entry_point_event_ctx == nil) then
-				v5 = data.entry_point_event_ctx
-			end
-
-			local v6
-
-			if not (data == nil or data.skip_facial_age_estimation_web_link_modal == nil) then
-				v6 = data.skip_facial_age_estimation_web_link_modal
-			end
-
-			local v7
-
-			if not (data == nil or data.on_open == nil) then
-				v7 = data.on_open
-			end
-
-			local v8
-
-			if not (data == nil or data.on_success == nil) then
-				v8 = data.on_success
-			end
-
-			return (setmetatable({
-				feature_name = v3,
-				name_space = v4,
-				entry_point_event_ctx = v5,
-				skip_facial_age_estimation_web_link_modal = v6,
-				on_open = v7,
-				on_success = v8
-			}, class165))
+			return (setmetatable({ event_id = v3 }, class165))
 		end
 
 		function class165:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.feature_name ~= nil then
-				local encoded = self.feature_name:encode()
+			if self.event_id ~= nil then
+				local encoded = self.event_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.name_space ~= nil then
-				local encoded = self.name_space:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.entry_point_event_ctx ~= nil then
-				local encoded = self.entry_point_event_ctx:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.skip_facial_age_estimation_web_link_modal ~= nil then
-				local encoded = self.skip_facial_age_estimation_web_link_modal:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.on_open ~= nil then
-				local encoded = self.on_open:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 5, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.on_success ~= nil then
-				local encoded = self.on_success:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 6, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -25648,27 +25693,7 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.feature_name = prop_types.StringProp.decode(v5)
-					elseif v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.name_space = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.entry_point_event_ctx = prop_types.StringProp.decode(v5)
-					elseif v3 == 4 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.skip_facial_age_estimation_web_link_modal = prop_types.BoolProp.decode(v5)
-					elseif v3 == 5 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.on_open = v.ActionProp.decode(v5)
-					elseif v3 == 6 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.on_success = v.ActionProp.decode(v5)
+						result.event_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -25691,96 +25716,36 @@ do
 		function class165:jsonEncode()
 			local v2 = {}
 
-			if self.feature_name ~= nil then
-				v2.featureName = self.feature_name:jsonEncode()
-			end
-
-			if self.name_space ~= nil then
-				v2.nameSpace = self.name_space:jsonEncode()
-			end
-
-			if self.entry_point_event_ctx ~= nil then
-				v2.entryPointEventCtx = self.entry_point_event_ctx:jsonEncode()
-			end
-
-			if self.skip_facial_age_estimation_web_link_modal ~= nil then
-				v2.skipFacialAgeEstimationWebLinkModal = self.skip_facial_age_estimation_web_link_modal:jsonEncode()
-			end
-
-			if self.on_open ~= nil then
-				v2.onOpen = self.on_open:jsonEncode()
-			end
-
-			if self.on_success ~= nil then
-				v2.onSuccess = self.on_success:jsonEncode()
+			if self.event_id ~= nil then
+				v2.eventId = self.event_id:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class165.jsonDecode(data)
+		function class165.jsonDecode(p)
 			local v2 = class165.new()
 
-			if data.feature_name ~= nil then
-				v2.feature_name = prop_types.StringProp.jsonDecode(data.feature_name)
+			if p.event_id ~= nil then
+				v2.event_id = prop_types.StringProp.jsonDecode(p.event_id)
 			end
 
-			if data.featureName ~= nil then
-				v2.feature_name = prop_types.StringProp.jsonDecode(data.featureName)
-			end
-
-			if data.name_space ~= nil then
-				v2.name_space = prop_types.StringProp.jsonDecode(data.name_space)
-			end
-
-			if data.nameSpace ~= nil then
-				v2.name_space = prop_types.StringProp.jsonDecode(data.nameSpace)
-			end
-
-			if data.entry_point_event_ctx ~= nil then
-				v2.entry_point_event_ctx = prop_types.StringProp.jsonDecode(data.entry_point_event_ctx)
-			end
-
-			if data.entryPointEventCtx ~= nil then
-				v2.entry_point_event_ctx = prop_types.StringProp.jsonDecode(data.entryPointEventCtx)
-			end
-
-			if data.skip_facial_age_estimation_web_link_modal ~= nil then
-				v2.skip_facial_age_estimation_web_link_modal = prop_types.BoolProp.jsonDecode(data.skip_facial_age_estimation_web_link_modal)
-			end
-
-			if data.skipFacialAgeEstimationWebLinkModal ~= nil then
-				v2.skip_facial_age_estimation_web_link_modal = prop_types.BoolProp.jsonDecode(data.skipFacialAgeEstimationWebLinkModal)
-			end
-
-			if data.on_open ~= nil then
-				v2.on_open = v.ActionProp.jsonDecode(data.on_open)
-			end
-
-			if data.onOpen ~= nil then
-				v2.on_open = v.ActionProp.jsonDecode(data.onOpen)
-			end
-
-			if data.on_success ~= nil then
-				v2.on_success = v.ActionProp.jsonDecode(data.on_success)
-			end
-
-			if data.onSuccess ~= nil then
-				v2.on_success = v.ActionProp.jsonDecode(data.onSuccess)
+			if p.eventId ~= nil then
+				v2.event_id = prop_types.StringProp.jsonDecode(p.eventId)
 			end
 
 			return v2
 		end
 
 		class165.descriptor = {
-			name = "OpenAmpWizardAction_Params",
+			name = "DismissEventNotificationsModalAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenAmpWizardAction_Params = class165
+		v.DismissEventNotificationsModalAction_Params = class165
 	end
 
-	typeRegistry.default:register(v.OpenAmpWizardAction_Params)
+	typeRegistry.default:register(v.DismissEventNotificationsModalAction_Params)
 
 	do
 		local class166 = {}
@@ -25848,7 +25813,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenSocialProofUserListSheetAction_Params.decode(v5)
+						result.action_params = v.OpenAmpWizardAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -25921,25 +25886,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenSocialProofUserListSheetAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenAmpWizardAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenSocialProofUserListSheetAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenAmpWizardAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class166.descriptor = {
-			name = "OpenSocialProofUserListSheetAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenSocialProofUserListSheetAction"
+			name = "OpenAmpWizardAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenAmpWizardAction"
 		}
 
-		v.OpenSocialProofUserListSheetAction = class166
+		v.OpenAmpWizardAction = class166
 	end
 
-	typeRegistry.default:register(v.OpenSocialProofUserListSheetAction)
+	typeRegistry.default:register(v.OpenAmpWizardAction)
 
 	do
 		local class167 = {}
@@ -25948,40 +25913,47 @@ do
 		function class167.new(data)
 			local v3
 
-			if not (data == nil or data.universe_id == nil) then
-				v3 = data.universe_id
+			if not (data == nil or data.feature_name == nil) then
+				v3 = data.feature_name
 			end
 
 			local v4
 
-			if not (data == nil or data.place_id == nil) then
-				v4 = data.place_id
+			if not (data == nil or data.name_space == nil) then
+				v4 = data.name_space
 			end
 
 			local v5
 
-			if not (data == nil or data.total_connections == nil) then
-				v5 = data.total_connections
+			if not (data == nil or data.entry_point_event_ctx == nil) then
+				v5 = data.entry_point_event_ctx
 			end
 
 			local v6
 
-			if not (data == nil or data.user_ids == nil) then
-				v6 = data.user_ids
+			if not (data == nil or data.skip_facial_age_estimation_web_link_modal == nil) then
+				v6 = data.skip_facial_age_estimation_web_link_modal
 			end
 
 			local v7
 
-			if not (data == nil or data.sheet_title == nil) then
-				v7 = data.sheet_title
+			if not (data == nil or data.on_open == nil) then
+				v7 = data.on_open
+			end
+
+			local v8
+
+			if not (data == nil or data.on_success == nil) then
+				v8 = data.on_success
 			end
 
 			return (setmetatable({
-				universe_id = v3,
-				place_id = v4,
-				total_connections = v5,
-				user_ids = v6,
-				sheet_title = v7
+				feature_name = v3,
+				name_space = v4,
+				entry_point_event_ctx = v5,
+				skip_facial_age_estimation_web_link_modal = v6,
+				on_open = v7,
+				on_success = v8
 			}, class167))
 		end
 
@@ -25989,33 +25961,39 @@ do
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.universe_id ~= nil then
-				local encoded = self.universe_id:encode()
+			if self.feature_name ~= nil then
+				local encoded = self.feature_name:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.place_id ~= nil then
-				local encoded = self.place_id:encode()
+			if self.name_space ~= nil then
+				local encoded = self.name_space:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.total_connections ~= nil then
-				local encoded = self.total_connections:encode()
+			if self.entry_point_event_ctx ~= nil then
+				local encoded = self.entry_point_event_ctx:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.user_ids ~= nil then
-				local encoded = self.user_ids:encode()
+			if self.skip_facial_age_estimation_web_link_modal ~= nil then
+				local encoded = self.skip_facial_age_estimation_web_link_modal:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.sheet_title ~= nil then
-				local encoded = self.sheet_title:encode()
+			if self.on_open ~= nil then
+				local encoded = self.on_open:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 5, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.on_success ~= nil then
+				local encoded = self.on_success:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 6, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -26039,23 +26017,27 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.universe_id = prop_types.StringProp.decode(v5)
+						result.feature_name = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.place_id = prop_types.StringProp.decode(v5)
+						result.name_space = prop_types.StringProp.decode(v5)
 					elseif v3 == 3 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.total_connections = prop_types.Int32Prop.decode(v5)
+						result.entry_point_event_ctx = prop_types.StringProp.decode(v5)
 					elseif v3 == 4 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.user_ids = prop_types.ArrayOfAvatarProp.decode(v5)
+						result.skip_facial_age_estimation_web_link_modal = prop_types.BoolProp.decode(v5)
 					elseif v3 == 5 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.sheet_title = prop_types.StringProp.decode(v5)
+						result.on_open = v.ActionProp.decode(v5)
+					elseif v3 == 6 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.on_success = v.ActionProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -26078,24 +26060,28 @@ do
 		function class167:jsonEncode()
 			local v2 = {}
 
-			if self.universe_id ~= nil then
-				v2.universeId = self.universe_id:jsonEncode()
+			if self.feature_name ~= nil then
+				v2.featureName = self.feature_name:jsonEncode()
 			end
 
-			if self.place_id ~= nil then
-				v2.placeId = self.place_id:jsonEncode()
+			if self.name_space ~= nil then
+				v2.nameSpace = self.name_space:jsonEncode()
 			end
 
-			if self.total_connections ~= nil then
-				v2.totalConnections = self.total_connections:jsonEncode()
+			if self.entry_point_event_ctx ~= nil then
+				v2.entryPointEventCtx = self.entry_point_event_ctx:jsonEncode()
 			end
 
-			if self.user_ids ~= nil then
-				v2.userIds = self.user_ids:jsonEncode()
+			if self.skip_facial_age_estimation_web_link_modal ~= nil then
+				v2.skipFacialAgeEstimationWebLinkModal = self.skip_facial_age_estimation_web_link_modal:jsonEncode()
 			end
 
-			if self.sheet_title ~= nil then
-				v2.sheetTitle = self.sheet_title:jsonEncode()
+			if self.on_open ~= nil then
+				v2.onOpen = self.on_open:jsonEncode()
+			end
+
+			if self.on_success ~= nil then
+				v2.onSuccess = self.on_success:jsonEncode()
 			end
 
 			return v2
@@ -26104,58 +26090,66 @@ do
 		function class167.jsonDecode(data)
 			local v2 = class167.new()
 
-			if data.universe_id ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
+			if data.feature_name ~= nil then
+				v2.feature_name = prop_types.StringProp.jsonDecode(data.feature_name)
 			end
 
-			if data.universeId ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
+			if data.featureName ~= nil then
+				v2.feature_name = prop_types.StringProp.jsonDecode(data.featureName)
 			end
 
-			if data.place_id ~= nil then
-				v2.place_id = prop_types.StringProp.jsonDecode(data.place_id)
+			if data.name_space ~= nil then
+				v2.name_space = prop_types.StringProp.jsonDecode(data.name_space)
 			end
 
-			if data.placeId ~= nil then
-				v2.place_id = prop_types.StringProp.jsonDecode(data.placeId)
+			if data.nameSpace ~= nil then
+				v2.name_space = prop_types.StringProp.jsonDecode(data.nameSpace)
 			end
 
-			if data.total_connections ~= nil then
-				v2.total_connections = prop_types.Int32Prop.jsonDecode(data.total_connections)
+			if data.entry_point_event_ctx ~= nil then
+				v2.entry_point_event_ctx = prop_types.StringProp.jsonDecode(data.entry_point_event_ctx)
 			end
 
-			if data.totalConnections ~= nil then
-				v2.total_connections = prop_types.Int32Prop.jsonDecode(data.totalConnections)
+			if data.entryPointEventCtx ~= nil then
+				v2.entry_point_event_ctx = prop_types.StringProp.jsonDecode(data.entryPointEventCtx)
 			end
 
-			if data.user_ids ~= nil then
-				v2.user_ids = prop_types.ArrayOfAvatarProp.jsonDecode(data.user_ids)
+			if data.skip_facial_age_estimation_web_link_modal ~= nil then
+				v2.skip_facial_age_estimation_web_link_modal = prop_types.BoolProp.jsonDecode(data.skip_facial_age_estimation_web_link_modal)
 			end
 
-			if data.userIds ~= nil then
-				v2.user_ids = prop_types.ArrayOfAvatarProp.jsonDecode(data.userIds)
+			if data.skipFacialAgeEstimationWebLinkModal ~= nil then
+				v2.skip_facial_age_estimation_web_link_modal = prop_types.BoolProp.jsonDecode(data.skipFacialAgeEstimationWebLinkModal)
 			end
 
-			if data.sheet_title ~= nil then
-				v2.sheet_title = prop_types.StringProp.jsonDecode(data.sheet_title)
+			if data.on_open ~= nil then
+				v2.on_open = v.ActionProp.jsonDecode(data.on_open)
 			end
 
-			if data.sheetTitle ~= nil then
-				v2.sheet_title = prop_types.StringProp.jsonDecode(data.sheetTitle)
+			if data.onOpen ~= nil then
+				v2.on_open = v.ActionProp.jsonDecode(data.onOpen)
+			end
+
+			if data.on_success ~= nil then
+				v2.on_success = v.ActionProp.jsonDecode(data.on_success)
+			end
+
+			if data.onSuccess ~= nil then
+				v2.on_success = v.ActionProp.jsonDecode(data.onSuccess)
 			end
 
 			return v2
 		end
 
 		class167.descriptor = {
-			name = "OpenSocialProofUserListSheetAction_Params",
+			name = "OpenAmpWizardAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenSocialProofUserListSheetAction_Params = class167
+		v.OpenAmpWizardAction_Params = class167
 	end
 
-	typeRegistry.default:register(v.OpenSocialProofUserListSheetAction_Params)
+	typeRegistry.default:register(v.OpenAmpWizardAction_Params)
 
 	do
 		local class168 = {}
@@ -26223,7 +26217,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenSearchResultsTabAction_Params.decode(v5)
+						result.action_params = v.OpenSocialProofUserListSheetAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -26296,47 +26290,101 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenSearchResultsTabAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenSocialProofUserListSheetAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenSearchResultsTabAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenSocialProofUserListSheetAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class168.descriptor = {
-			name = "OpenSearchResultsTabAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenSearchResultsTabAction"
+			name = "OpenSocialProofUserListSheetAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenSocialProofUserListSheetAction"
 		}
 
-		v.OpenSearchResultsTabAction = class168
+		v.OpenSocialProofUserListSheetAction = class168
 	end
 
-	typeRegistry.default:register(v.OpenSearchResultsTabAction)
+	typeRegistry.default:register(v.OpenSocialProofUserListSheetAction)
 
 	do
 		local class169 = {}
 		class169.__index = class169
 
-		function class169.new(p)
+		function class169.new(data)
 			local v3
 
-			if not (p == nil or p.search_type == nil) then
-				v3 = p.search_type
+			if not (data == nil or data.universe_id == nil) then
+				v3 = data.universe_id
 			end
 
-			return (setmetatable({ search_type = v3 }, class169))
+			local v4
+
+			if not (data == nil or data.place_id == nil) then
+				v4 = data.place_id
+			end
+
+			local v5
+
+			if not (data == nil or data.total_connections == nil) then
+				v5 = data.total_connections
+			end
+
+			local v6
+
+			if not (data == nil or data.user_ids == nil) then
+				v6 = data.user_ids
+			end
+
+			local v7
+
+			if not (data == nil or data.sheet_title == nil) then
+				v7 = data.sheet_title
+			end
+
+			return (setmetatable({
+				universe_id = v3,
+				place_id = v4,
+				total_connections = v5,
+				user_ids = v6,
+				sheet_title = v7
+			}, class169))
 		end
 
 		function class169:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.search_type ~= nil then
-				local encoded = self.search_type:encode()
+			if self.universe_id ~= nil then
+				local encoded = self.universe_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.place_id ~= nil then
+				local encoded = self.place_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.total_connections ~= nil then
+				local encoded = self.total_connections:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.user_ids ~= nil then
+				local encoded = self.user_ids:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.sheet_title ~= nil then
+				local encoded = self.sheet_title:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 5, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -26360,7 +26408,23 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.search_type = prop_types.StringProp.decode(v5)
+						result.universe_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.place_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.total_connections = prop_types.Int32Prop.decode(v5)
+					elseif v3 == 4 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.user_ids = prop_types.ArrayOfAvatarProp.decode(v5)
+					elseif v3 == 5 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.sheet_title = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -26383,36 +26447,84 @@ do
 		function class169:jsonEncode()
 			local v2 = {}
 
-			if self.search_type ~= nil then
-				v2.searchType = self.search_type:jsonEncode()
+			if self.universe_id ~= nil then
+				v2.universeId = self.universe_id:jsonEncode()
+			end
+
+			if self.place_id ~= nil then
+				v2.placeId = self.place_id:jsonEncode()
+			end
+
+			if self.total_connections ~= nil then
+				v2.totalConnections = self.total_connections:jsonEncode()
+			end
+
+			if self.user_ids ~= nil then
+				v2.userIds = self.user_ids:jsonEncode()
+			end
+
+			if self.sheet_title ~= nil then
+				v2.sheetTitle = self.sheet_title:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class169.jsonDecode(p)
+		function class169.jsonDecode(data)
 			local v2 = class169.new()
 
-			if p.search_type ~= nil then
-				v2.search_type = prop_types.StringProp.jsonDecode(p.search_type)
+			if data.universe_id ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
 			end
 
-			if p.searchType ~= nil then
-				v2.search_type = prop_types.StringProp.jsonDecode(p.searchType)
+			if data.universeId ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
+			end
+
+			if data.place_id ~= nil then
+				v2.place_id = prop_types.StringProp.jsonDecode(data.place_id)
+			end
+
+			if data.placeId ~= nil then
+				v2.place_id = prop_types.StringProp.jsonDecode(data.placeId)
+			end
+
+			if data.total_connections ~= nil then
+				v2.total_connections = prop_types.Int32Prop.jsonDecode(data.total_connections)
+			end
+
+			if data.totalConnections ~= nil then
+				v2.total_connections = prop_types.Int32Prop.jsonDecode(data.totalConnections)
+			end
+
+			if data.user_ids ~= nil then
+				v2.user_ids = prop_types.ArrayOfAvatarProp.jsonDecode(data.user_ids)
+			end
+
+			if data.userIds ~= nil then
+				v2.user_ids = prop_types.ArrayOfAvatarProp.jsonDecode(data.userIds)
+			end
+
+			if data.sheet_title ~= nil then
+				v2.sheet_title = prop_types.StringProp.jsonDecode(data.sheet_title)
+			end
+
+			if data.sheetTitle ~= nil then
+				v2.sheet_title = prop_types.StringProp.jsonDecode(data.sheetTitle)
 			end
 
 			return v2
 		end
 
 		class169.descriptor = {
-			name = "OpenSearchResultsTabAction_Params",
+			name = "OpenSocialProofUserListSheetAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenSearchResultsTabAction_Params = class169
+		v.OpenSocialProofUserListSheetAction_Params = class169
 	end
 
-	typeRegistry.default:register(v.OpenSearchResultsTabAction_Params)
+	typeRegistry.default:register(v.OpenSocialProofUserListSheetAction_Params)
 
 	do
 		local class170 = {}
@@ -26480,7 +26592,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.DismissPromptAction_Params.decode(v5)
+						result.action_params = v.OpenSearchResultsTabAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -26553,88 +26665,47 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.DismissPromptAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenSearchResultsTabAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.DismissPromptAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenSearchResultsTabAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class170.descriptor = {
-			name = "DismissPromptAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.DismissPromptAction"
+			name = "OpenSearchResultsTabAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenSearchResultsTabAction"
 		}
 
-		v.DismissPromptAction = class170
+		v.OpenSearchResultsTabAction = class170
 	end
 
-	typeRegistry.default:register(v.DismissPromptAction)
+	typeRegistry.default:register(v.OpenSearchResultsTabAction)
 
 	do
 		local class171 = {}
 		class171.__index = class171
 
-		function class171.new(data)
+		function class171.new(p)
 			local v3
 
-			if not (data == nil or data.prompt_type == nil) then
-				v3 = data.prompt_type
+			if not (p == nil or p.search_type == nil) then
+				v3 = p.search_type
 			end
 
-			local v4
-
-			if not (data == nil or data.prompt_id == nil) then
-				v4 = data.prompt_id
-			end
-
-			local v5
-
-			if not (data == nil or data.entity_type == nil) then
-				v5 = data.entity_type
-			end
-
-			local v6
-
-			if not (data == nil or data.entity_id == nil) then
-				v6 = data.entity_id
-			end
-
-			return (setmetatable({
-				prompt_type = v3,
-				prompt_id = v4,
-				entity_type = v5,
-				entity_id = v6
-			}, class171))
+			return (setmetatable({ search_type = v3 }, class171))
 		end
 
 		function class171:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.prompt_type ~= nil then
-				local encoded = self.prompt_type:encode()
+			if self.search_type ~= nil then
+				local encoded = self.search_type:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.prompt_id ~= nil then
-				local encoded = self.prompt_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.entity_type ~= nil then
-				local encoded = self.entity_type:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.entity_id ~= nil then
-				local encoded = self.entity_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -26658,19 +26729,7 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.prompt_type = prop_types.StringProp.decode(v5)
-					elseif v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.prompt_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.entity_type = prop_types.StringProp.decode(v5)
-					elseif v3 == 4 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.entity_id = prop_types.StringProp.decode(v5)
+						result.search_type = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -26693,72 +26752,36 @@ do
 		function class171:jsonEncode()
 			local v2 = {}
 
-			if self.prompt_type ~= nil then
-				v2.promptType = self.prompt_type:jsonEncode()
-			end
-
-			if self.prompt_id ~= nil then
-				v2.promptId = self.prompt_id:jsonEncode()
-			end
-
-			if self.entity_type ~= nil then
-				v2.entityType = self.entity_type:jsonEncode()
-			end
-
-			if self.entity_id ~= nil then
-				v2.entityId = self.entity_id:jsonEncode()
+			if self.search_type ~= nil then
+				v2.searchType = self.search_type:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class171.jsonDecode(data)
+		function class171.jsonDecode(p)
 			local v2 = class171.new()
 
-			if data.prompt_type ~= nil then
-				v2.prompt_type = prop_types.StringProp.jsonDecode(data.prompt_type)
+			if p.search_type ~= nil then
+				v2.search_type = prop_types.StringProp.jsonDecode(p.search_type)
 			end
 
-			if data.promptType ~= nil then
-				v2.prompt_type = prop_types.StringProp.jsonDecode(data.promptType)
-			end
-
-			if data.prompt_id ~= nil then
-				v2.prompt_id = prop_types.StringProp.jsonDecode(data.prompt_id)
-			end
-
-			if data.promptId ~= nil then
-				v2.prompt_id = prop_types.StringProp.jsonDecode(data.promptId)
-			end
-
-			if data.entity_type ~= nil then
-				v2.entity_type = prop_types.StringProp.jsonDecode(data.entity_type)
-			end
-
-			if data.entityType ~= nil then
-				v2.entity_type = prop_types.StringProp.jsonDecode(data.entityType)
-			end
-
-			if data.entity_id ~= nil then
-				v2.entity_id = prop_types.StringProp.jsonDecode(data.entity_id)
-			end
-
-			if data.entityId ~= nil then
-				v2.entity_id = prop_types.StringProp.jsonDecode(data.entityId)
+			if p.searchType ~= nil then
+				v2.search_type = prop_types.StringProp.jsonDecode(p.searchType)
 			end
 
 			return v2
 		end
 
 		class171.descriptor = {
-			name = "DismissPromptAction_Params",
+			name = "OpenSearchResultsTabAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.DismissPromptAction_Params = class171
+		v.OpenSearchResultsTabAction_Params = class171
 	end
 
-	typeRegistry.default:register(v.DismissPromptAction_Params)
+	typeRegistry.default:register(v.OpenSearchResultsTabAction_Params)
 
 	do
 		local class172 = {}
@@ -26826,7 +26849,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.RecordPartyChatConversationUpsellAcknowledgementAction_Params.decode(v5)
+						result.action_params = v.DismissPromptAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -26899,25 +26922,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.RecordPartyChatConversationUpsellAcknowledgementAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.DismissPromptAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.RecordPartyChatConversationUpsellAcknowledgementAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.DismissPromptAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class172.descriptor = {
-			name = "RecordPartyChatConversationUpsellAcknowledgementAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.RecordPartyChatConversationUpsellAcknowledgementAction"
+			name = "DismissPromptAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.DismissPromptAction"
 		}
 
-		v.RecordPartyChatConversationUpsellAcknowledgementAction = class172
+		v.DismissPromptAction = class172
 	end
 
-	typeRegistry.default:register(v.RecordPartyChatConversationUpsellAcknowledgementAction)
+	typeRegistry.default:register(v.DismissPromptAction)
 
 	do
 		local class173 = {}
@@ -26926,40 +26949,33 @@ do
 		function class173.new(data)
 			local v3
 
-			if not (data == nil or data.modal_action == nil) then
-				v3 = data.modal_action
+			if not (data == nil or data.prompt_type == nil) then
+				v3 = data.prompt_type
 			end
 
 			local v4
 
-			if not (data == nil or data.modal_variant == nil) then
-				v4 = data.modal_variant
+			if not (data == nil or data.prompt_id == nil) then
+				v4 = data.prompt_id
 			end
 
 			local v5
 
-			if not (data == nil or data.modal_sequence == nil) then
-				v5 = data.modal_sequence
+			if not (data == nil or data.entity_type == nil) then
+				v5 = data.entity_type
 			end
 
 			local v6
 
-			if not (data == nil or data.conversation_id == nil) then
-				v6 = data.conversation_id
-			end
-
-			local v7
-
-			if not (data == nil or data.friend_id == nil) then
-				v7 = data.friend_id
+			if not (data == nil or data.entity_id == nil) then
+				v6 = data.entity_id
 			end
 
 			return (setmetatable({
-				modal_action = v3,
-				modal_variant = v4,
-				modal_sequence = v5,
-				conversation_id = v6,
-				friend_id = v7
+				prompt_type = v3,
+				prompt_id = v4,
+				entity_type = v5,
+				entity_id = v6
 			}, class173))
 		end
 
@@ -26967,33 +26983,27 @@ do
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.modal_action ~= nil then
-				local encoded = self.modal_action:encode()
+			if self.prompt_type ~= nil then
+				local encoded = self.prompt_type:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.modal_variant ~= nil then
-				local encoded = self.modal_variant:encode()
+			if self.prompt_id ~= nil then
+				local encoded = self.prompt_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.modal_sequence ~= nil then
-				local encoded = self.modal_sequence:encode()
+			if self.entity_type ~= nil then
+				local encoded = self.entity_type:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.conversation_id ~= nil then
-				local encoded = self.conversation_id:encode()
+			if self.entity_id ~= nil then
+				local encoded = self.entity_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.friend_id ~= nil then
-				local encoded = self.friend_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 5, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -27017,23 +27027,19 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.modal_action = prop_types.StringProp.decode(v5)
+						result.prompt_type = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.modal_variant = prop_types.StringProp.decode(v5)
+						result.prompt_id = prop_types.StringProp.decode(v5)
 					elseif v3 == 3 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.modal_sequence = prop_types.StringProp.decode(v5)
+						result.entity_type = prop_types.StringProp.decode(v5)
 					elseif v3 == 4 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.conversation_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 5 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.friend_id = prop_types.StringProp.decode(v5)
+						result.entity_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -27056,24 +27062,20 @@ do
 		function class173:jsonEncode()
 			local v2 = {}
 
-			if self.modal_action ~= nil then
-				v2.modalAction = self.modal_action:jsonEncode()
+			if self.prompt_type ~= nil then
+				v2.promptType = self.prompt_type:jsonEncode()
 			end
 
-			if self.modal_variant ~= nil then
-				v2.modalVariant = self.modal_variant:jsonEncode()
+			if self.prompt_id ~= nil then
+				v2.promptId = self.prompt_id:jsonEncode()
 			end
 
-			if self.modal_sequence ~= nil then
-				v2.modalSequence = self.modal_sequence:jsonEncode()
+			if self.entity_type ~= nil then
+				v2.entityType = self.entity_type:jsonEncode()
 			end
 
-			if self.conversation_id ~= nil then
-				v2.conversationId = self.conversation_id:jsonEncode()
-			end
-
-			if self.friend_id ~= nil then
-				v2.friendId = self.friend_id:jsonEncode()
+			if self.entity_id ~= nil then
+				v2.entityId = self.entity_id:jsonEncode()
 			end
 
 			return v2
@@ -27082,58 +27084,50 @@ do
 		function class173.jsonDecode(data)
 			local v2 = class173.new()
 
-			if data.modal_action ~= nil then
-				v2.modal_action = prop_types.StringProp.jsonDecode(data.modal_action)
+			if data.prompt_type ~= nil then
+				v2.prompt_type = prop_types.StringProp.jsonDecode(data.prompt_type)
 			end
 
-			if data.modalAction ~= nil then
-				v2.modal_action = prop_types.StringProp.jsonDecode(data.modalAction)
+			if data.promptType ~= nil then
+				v2.prompt_type = prop_types.StringProp.jsonDecode(data.promptType)
 			end
 
-			if data.modal_variant ~= nil then
-				v2.modal_variant = prop_types.StringProp.jsonDecode(data.modal_variant)
+			if data.prompt_id ~= nil then
+				v2.prompt_id = prop_types.StringProp.jsonDecode(data.prompt_id)
 			end
 
-			if data.modalVariant ~= nil then
-				v2.modal_variant = prop_types.StringProp.jsonDecode(data.modalVariant)
+			if data.promptId ~= nil then
+				v2.prompt_id = prop_types.StringProp.jsonDecode(data.promptId)
 			end
 
-			if data.modal_sequence ~= nil then
-				v2.modal_sequence = prop_types.StringProp.jsonDecode(data.modal_sequence)
+			if data.entity_type ~= nil then
+				v2.entity_type = prop_types.StringProp.jsonDecode(data.entity_type)
 			end
 
-			if data.modalSequence ~= nil then
-				v2.modal_sequence = prop_types.StringProp.jsonDecode(data.modalSequence)
+			if data.entityType ~= nil then
+				v2.entity_type = prop_types.StringProp.jsonDecode(data.entityType)
 			end
 
-			if data.conversation_id ~= nil then
-				v2.conversation_id = prop_types.StringProp.jsonDecode(data.conversation_id)
+			if data.entity_id ~= nil then
+				v2.entity_id = prop_types.StringProp.jsonDecode(data.entity_id)
 			end
 
-			if data.conversationId ~= nil then
-				v2.conversation_id = prop_types.StringProp.jsonDecode(data.conversationId)
-			end
-
-			if data.friend_id ~= nil then
-				v2.friend_id = prop_types.StringProp.jsonDecode(data.friend_id)
-			end
-
-			if data.friendId ~= nil then
-				v2.friend_id = prop_types.StringProp.jsonDecode(data.friendId)
+			if data.entityId ~= nil then
+				v2.entity_id = prop_types.StringProp.jsonDecode(data.entityId)
 			end
 
 			return v2
 		end
 
 		class173.descriptor = {
-			name = "RecordPartyChatConversationUpsellAcknowledgementAction_Params",
+			name = "DismissPromptAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.RecordPartyChatConversationUpsellAcknowledgementAction_Params = class173
+		v.DismissPromptAction_Params = class173
 	end
 
-	typeRegistry.default:register(v.RecordPartyChatConversationUpsellAcknowledgementAction_Params)
+	typeRegistry.default:register(v.DismissPromptAction_Params)
 
 	do
 		local class174 = {}
@@ -27201,7 +27195,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.RequestFriendshipAction_Params.decode(v5)
+						result.action_params = v.RecordPartyChatConversationUpsellAcknowledgementAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -27274,59 +27268,101 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.RequestFriendshipAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.RecordPartyChatConversationUpsellAcknowledgementAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.RequestFriendshipAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.RecordPartyChatConversationUpsellAcknowledgementAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class174.descriptor = {
-			name = "RequestFriendshipAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.RequestFriendshipAction"
+			name = "RecordPartyChatConversationUpsellAcknowledgementAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.RecordPartyChatConversationUpsellAcknowledgementAction"
 		}
 
-		v.RequestFriendshipAction = class174
+		v.RecordPartyChatConversationUpsellAcknowledgementAction = class174
 	end
 
-	typeRegistry.default:register(v.RequestFriendshipAction)
+	typeRegistry.default:register(v.RecordPartyChatConversationUpsellAcknowledgementAction)
 
 	do
 		local class175 = {}
 		class175.__index = class175
 
-		function class175.new(p)
+		function class175.new(data)
 			local v3
 
-			if not (p == nil or p.target_user_id == nil) then
-				v3 = p.target_user_id
+			if not (data == nil or data.modal_action == nil) then
+				v3 = data.modal_action
 			end
 
 			local v4
 
-			if not (p == nil or p.source == nil) then
-				v4 = p.source
+			if not (data == nil or data.modal_variant == nil) then
+				v4 = data.modal_variant
 			end
 
-			return (setmetatable({ target_user_id = v3, source = v4 }, class175))
+			local v5
+
+			if not (data == nil or data.modal_sequence == nil) then
+				v5 = data.modal_sequence
+			end
+
+			local v6
+
+			if not (data == nil or data.conversation_id == nil) then
+				v6 = data.conversation_id
+			end
+
+			local v7
+
+			if not (data == nil or data.friend_id == nil) then
+				v7 = data.friend_id
+			end
+
+			return (setmetatable({
+				modal_action = v3,
+				modal_variant = v4,
+				modal_sequence = v5,
+				conversation_id = v6,
+				friend_id = v7
+			}, class175))
 		end
 
 		function class175:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.target_user_id ~= nil then
-				local encoded = self.target_user_id:encode()
+			if self.modal_action ~= nil then
+				local encoded = self.modal_action:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.source ~= nil then
-				local encoded = self.source:encode()
+			if self.modal_variant ~= nil then
+				local encoded = self.modal_variant:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.modal_sequence ~= nil then
+				local encoded = self.modal_sequence:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.conversation_id ~= nil then
+				local encoded = self.conversation_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.friend_id ~= nil then
+				local encoded = self.friend_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 5, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -27350,11 +27386,23 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.target_user_id = prop_types.StringProp.decode(v5)
+						result.modal_action = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.source = prop_types.StringProp.decode(v5)
+						result.modal_variant = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.modal_sequence = prop_types.StringProp.decode(v5)
+					elseif v3 == 4 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.conversation_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 5 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.friend_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -27377,12 +27425,24 @@ do
 		function class175:jsonEncode()
 			local v2 = {}
 
-			if self.target_user_id ~= nil then
-				v2.targetUserId = self.target_user_id:jsonEncode()
+			if self.modal_action ~= nil then
+				v2.modalAction = self.modal_action:jsonEncode()
 			end
 
-			if self.source ~= nil then
-				v2.source = self.source:jsonEncode()
+			if self.modal_variant ~= nil then
+				v2.modalVariant = self.modal_variant:jsonEncode()
+			end
+
+			if self.modal_sequence ~= nil then
+				v2.modalSequence = self.modal_sequence:jsonEncode()
+			end
+
+			if self.conversation_id ~= nil then
+				v2.conversationId = self.conversation_id:jsonEncode()
+			end
+
+			if self.friend_id ~= nil then
+				v2.friendId = self.friend_id:jsonEncode()
 			end
 
 			return v2
@@ -27391,30 +27451,58 @@ do
 		function class175.jsonDecode(data)
 			local v2 = class175.new()
 
-			if data.target_user_id ~= nil then
-				v2.target_user_id = prop_types.StringProp.jsonDecode(data.target_user_id)
+			if data.modal_action ~= nil then
+				v2.modal_action = prop_types.StringProp.jsonDecode(data.modal_action)
 			end
 
-			if data.targetUserId ~= nil then
-				v2.target_user_id = prop_types.StringProp.jsonDecode(data.targetUserId)
+			if data.modalAction ~= nil then
+				v2.modal_action = prop_types.StringProp.jsonDecode(data.modalAction)
 			end
 
-			if data.source ~= nil then
-				v2.source = prop_types.StringProp.jsonDecode(data.source)
+			if data.modal_variant ~= nil then
+				v2.modal_variant = prop_types.StringProp.jsonDecode(data.modal_variant)
+			end
+
+			if data.modalVariant ~= nil then
+				v2.modal_variant = prop_types.StringProp.jsonDecode(data.modalVariant)
+			end
+
+			if data.modal_sequence ~= nil then
+				v2.modal_sequence = prop_types.StringProp.jsonDecode(data.modal_sequence)
+			end
+
+			if data.modalSequence ~= nil then
+				v2.modal_sequence = prop_types.StringProp.jsonDecode(data.modalSequence)
+			end
+
+			if data.conversation_id ~= nil then
+				v2.conversation_id = prop_types.StringProp.jsonDecode(data.conversation_id)
+			end
+
+			if data.conversationId ~= nil then
+				v2.conversation_id = prop_types.StringProp.jsonDecode(data.conversationId)
+			end
+
+			if data.friend_id ~= nil then
+				v2.friend_id = prop_types.StringProp.jsonDecode(data.friend_id)
+			end
+
+			if data.friendId ~= nil then
+				v2.friend_id = prop_types.StringProp.jsonDecode(data.friendId)
 			end
 
 			return v2
 		end
 
 		class175.descriptor = {
-			name = "RequestFriendshipAction_Params",
+			name = "RecordPartyChatConversationUpsellAcknowledgementAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.RequestFriendshipAction_Params = class175
+		v.RecordPartyChatConversationUpsellAcknowledgementAction_Params = class175
 	end
 
-	typeRegistry.default:register(v.RequestFriendshipAction_Params)
+	typeRegistry.default:register(v.RecordPartyChatConversationUpsellAcknowledgementAction_Params)
 
 	do
 		local class176 = {}
@@ -27482,7 +27570,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenTrustedFriendsUpsellModalAction_Params.decode(v5)
+						result.action_params = v.RequestFriendshipAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -27555,25 +27643,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenTrustedFriendsUpsellModalAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.RequestFriendshipAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenTrustedFriendsUpsellModalAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.RequestFriendshipAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class176.descriptor = {
-			name = "OpenTrustedFriendsUpsellModalAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenTrustedFriendsUpsellModalAction"
+			name = "RequestFriendshipAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.RequestFriendshipAction"
 		}
 
-		v.OpenTrustedFriendsUpsellModalAction = class176
+		v.RequestFriendshipAction = class176
 	end
 
-	typeRegistry.default:register(v.OpenTrustedFriendsUpsellModalAction)
+	typeRegistry.default:register(v.RequestFriendshipAction)
 
 	do
 		local class177 = {}
@@ -27586,7 +27674,13 @@ do
 				v3 = p.target_user_id
 			end
 
-			return (setmetatable({ target_user_id = v3 }, class177))
+			local v4
+
+			if not (p == nil or p.source == nil) then
+				v4 = p.source
+			end
+
+			return (setmetatable({ target_user_id = v3, source = v4 }, class177))
 		end
 
 		function class177:encode()
@@ -27596,6 +27690,12 @@ do
 			if self.target_user_id ~= nil then
 				local encoded = self.target_user_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.source ~= nil then
+				local encoded = self.source:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -27620,6 +27720,10 @@ do
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
 						result.target_user_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.source = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -27646,32 +27750,40 @@ do
 				v2.targetUserId = self.target_user_id:jsonEncode()
 			end
 
+			if self.source ~= nil then
+				v2.source = self.source:jsonEncode()
+			end
+
 			return v2
 		end
 
-		function class177.jsonDecode(p)
+		function class177.jsonDecode(data)
 			local v2 = class177.new()
 
-			if p.target_user_id ~= nil then
-				v2.target_user_id = prop_types.StringProp.jsonDecode(p.target_user_id)
+			if data.target_user_id ~= nil then
+				v2.target_user_id = prop_types.StringProp.jsonDecode(data.target_user_id)
 			end
 
-			if p.targetUserId ~= nil then
-				v2.target_user_id = prop_types.StringProp.jsonDecode(p.targetUserId)
+			if data.targetUserId ~= nil then
+				v2.target_user_id = prop_types.StringProp.jsonDecode(data.targetUserId)
+			end
+
+			if data.source ~= nil then
+				v2.source = prop_types.StringProp.jsonDecode(data.source)
 			end
 
 			return v2
 		end
 
 		class177.descriptor = {
-			name = "OpenTrustedFriendsUpsellModalAction_Params",
+			name = "RequestFriendshipAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenTrustedFriendsUpsellModalAction_Params = class177
+		v.RequestFriendshipAction_Params = class177
 	end
 
-	typeRegistry.default:register(v.OpenTrustedFriendsUpsellModalAction_Params)
+	typeRegistry.default:register(v.RequestFriendshipAction_Params)
 
 	do
 		local class178 = {}
@@ -27739,7 +27851,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenSearchResultsWithQueryAction_Params.decode(v5)
+						result.action_params = v.OpenTrustedFriendsUpsellModalAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -27812,91 +27924,47 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenSearchResultsWithQueryAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenTrustedFriendsUpsellModalAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenSearchResultsWithQueryAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenTrustedFriendsUpsellModalAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class178.descriptor = {
-			name = "OpenSearchResultsWithQueryAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenSearchResultsWithQueryAction"
+			name = "OpenTrustedFriendsUpsellModalAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenTrustedFriendsUpsellModalAction"
 		}
 
-		v.OpenSearchResultsWithQueryAction = class178
+		v.OpenTrustedFriendsUpsellModalAction = class178
 	end
 
-	typeRegistry.default:register(v.OpenSearchResultsWithQueryAction)
+	typeRegistry.default:register(v.OpenTrustedFriendsUpsellModalAction)
 
 	do
 		local class179 = {}
 		class179.__index = class179
 
-		function class179.new(data)
+		function class179.new(p)
 			local v3
 
-			if not (data == nil or data.search_query == nil) then
-				v3 = data.search_query
+			if not (p == nil or p.target_user_id == nil) then
+				v3 = p.target_user_id
 			end
 
-			local v4
-
-			if not (data == nil or data.search_type == nil) then
-				v4 = data.search_type
-			end
-
-			local v5
-
-			if not (data == nil or data.is_autocomplete_suggestion == nil) then
-				v5 = data.is_autocomplete_suggestion
-			end
-
-			local v6
-
-			if not (data == nil or data.selected_option == nil) then
-				v6 = data.selected_option
-			end
-
-			return (setmetatable(
-				{
-					search_query = v3,
-					search_type = v4,
-					is_autocomplete_suggestion = v5,
-					selected_option = v6
-				},
-				class179
-			))
+			return (setmetatable({ target_user_id = v3 }, class179))
 		end
 
 		function class179:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.search_query ~= nil then
-				local encoded = self.search_query:encode()
+			if self.target_user_id ~= nil then
+				local encoded = self.target_user_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.search_type ~= nil then
-				local encoded = self.search_type:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.is_autocomplete_suggestion ~= nil then
-				local encoded = self.is_autocomplete_suggestion:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.selected_option ~= nil then
-				local encoded = self.selected_option:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -27920,19 +27988,7 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.search_query = prop_types.StringProp.decode(v5)
-					elseif v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.search_type = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.is_autocomplete_suggestion = prop_types.BoolProp.decode(v5)
-					elseif v3 == 4 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.selected_option = prop_types.StringProp.decode(v5)
+						result.target_user_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -27955,72 +28011,36 @@ do
 		function class179:jsonEncode()
 			local v2 = {}
 
-			if self.search_query ~= nil then
-				v2.searchQuery = self.search_query:jsonEncode()
-			end
-
-			if self.search_type ~= nil then
-				v2.searchType = self.search_type:jsonEncode()
-			end
-
-			if self.is_autocomplete_suggestion ~= nil then
-				v2.isAutocompleteSuggestion = self.is_autocomplete_suggestion:jsonEncode()
-			end
-
-			if self.selected_option ~= nil then
-				v2.selectedOption = self.selected_option:jsonEncode()
+			if self.target_user_id ~= nil then
+				v2.targetUserId = self.target_user_id:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class179.jsonDecode(data)
+		function class179.jsonDecode(p)
 			local v2 = class179.new()
 
-			if data.search_query ~= nil then
-				v2.search_query = prop_types.StringProp.jsonDecode(data.search_query)
+			if p.target_user_id ~= nil then
+				v2.target_user_id = prop_types.StringProp.jsonDecode(p.target_user_id)
 			end
 
-			if data.searchQuery ~= nil then
-				v2.search_query = prop_types.StringProp.jsonDecode(data.searchQuery)
-			end
-
-			if data.search_type ~= nil then
-				v2.search_type = prop_types.StringProp.jsonDecode(data.search_type)
-			end
-
-			if data.searchType ~= nil then
-				v2.search_type = prop_types.StringProp.jsonDecode(data.searchType)
-			end
-
-			if data.is_autocomplete_suggestion ~= nil then
-				v2.is_autocomplete_suggestion = prop_types.BoolProp.jsonDecode(data.is_autocomplete_suggestion)
-			end
-
-			if data.isAutocompleteSuggestion ~= nil then
-				v2.is_autocomplete_suggestion = prop_types.BoolProp.jsonDecode(data.isAutocompleteSuggestion)
-			end
-
-			if data.selected_option ~= nil then
-				v2.selected_option = prop_types.StringProp.jsonDecode(data.selected_option)
-			end
-
-			if data.selectedOption ~= nil then
-				v2.selected_option = prop_types.StringProp.jsonDecode(data.selectedOption)
+			if p.targetUserId ~= nil then
+				v2.target_user_id = prop_types.StringProp.jsonDecode(p.targetUserId)
 			end
 
 			return v2
 		end
 
 		class179.descriptor = {
-			name = "OpenSearchResultsWithQueryAction_Params",
+			name = "OpenTrustedFriendsUpsellModalAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenSearchResultsWithQueryAction_Params = class179
+		v.OpenTrustedFriendsUpsellModalAction_Params = class179
 	end
 
-	typeRegistry.default:register(v.OpenSearchResultsWithQueryAction_Params)
+	typeRegistry.default:register(v.OpenTrustedFriendsUpsellModalAction_Params)
 
 	do
 		local class180 = {}
@@ -28088,7 +28108,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.SelectMarketplaceFavoritesCategory_Params.decode(v5)
+						result.action_params = v.OpenSearchResultsWithQueryAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -28161,47 +28181,91 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.SelectMarketplaceFavoritesCategory_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenSearchResultsWithQueryAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.SelectMarketplaceFavoritesCategory_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenSearchResultsWithQueryAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class180.descriptor = {
-			name = "SelectMarketplaceFavoritesCategory",
-			fullName = "roblox.apppageplatform.shared.v1beta1.SelectMarketplaceFavoritesCategory"
+			name = "OpenSearchResultsWithQueryAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenSearchResultsWithQueryAction"
 		}
 
-		v.SelectMarketplaceFavoritesCategory = class180
+		v.OpenSearchResultsWithQueryAction = class180
 	end
 
-	typeRegistry.default:register(v.SelectMarketplaceFavoritesCategory)
+	typeRegistry.default:register(v.OpenSearchResultsWithQueryAction)
 
 	do
 		local class181 = {}
 		class181.__index = class181
 
-		function class181.new(p)
+		function class181.new(data)
 			local v3
 
-			if not (p == nil or p.category_id == nil) then
-				v3 = p.category_id
+			if not (data == nil or data.search_query == nil) then
+				v3 = data.search_query
 			end
 
-			return (setmetatable({ category_id = v3 }, class181))
+			local v4
+
+			if not (data == nil or data.search_type == nil) then
+				v4 = data.search_type
+			end
+
+			local v5
+
+			if not (data == nil or data.is_autocomplete_suggestion == nil) then
+				v5 = data.is_autocomplete_suggestion
+			end
+
+			local v6
+
+			if not (data == nil or data.selected_option == nil) then
+				v6 = data.selected_option
+			end
+
+			return (setmetatable(
+				{
+					search_query = v3,
+					search_type = v4,
+					is_autocomplete_suggestion = v5,
+					selected_option = v6
+				},
+				class181
+			))
 		end
 
 		function class181:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.category_id ~= nil then
-				local encoded = self.category_id:encode()
+			if self.search_query ~= nil then
+				local encoded = self.search_query:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.search_type ~= nil then
+				local encoded = self.search_type:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.is_autocomplete_suggestion ~= nil then
+				local encoded = self.is_autocomplete_suggestion:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.selected_option ~= nil then
+				local encoded = self.selected_option:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -28225,7 +28289,19 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.category_id = prop_types.StringProp.decode(v5)
+						result.search_query = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.search_type = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.is_autocomplete_suggestion = prop_types.BoolProp.decode(v5)
+					elseif v3 == 4 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.selected_option = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -28248,36 +28324,72 @@ do
 		function class181:jsonEncode()
 			local v2 = {}
 
-			if self.category_id ~= nil then
-				v2.categoryId = self.category_id:jsonEncode()
+			if self.search_query ~= nil then
+				v2.searchQuery = self.search_query:jsonEncode()
+			end
+
+			if self.search_type ~= nil then
+				v2.searchType = self.search_type:jsonEncode()
+			end
+
+			if self.is_autocomplete_suggestion ~= nil then
+				v2.isAutocompleteSuggestion = self.is_autocomplete_suggestion:jsonEncode()
+			end
+
+			if self.selected_option ~= nil then
+				v2.selectedOption = self.selected_option:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class181.jsonDecode(p)
+		function class181.jsonDecode(data)
 			local v2 = class181.new()
 
-			if p.category_id ~= nil then
-				v2.category_id = prop_types.StringProp.jsonDecode(p.category_id)
+			if data.search_query ~= nil then
+				v2.search_query = prop_types.StringProp.jsonDecode(data.search_query)
 			end
 
-			if p.categoryId ~= nil then
-				v2.category_id = prop_types.StringProp.jsonDecode(p.categoryId)
+			if data.searchQuery ~= nil then
+				v2.search_query = prop_types.StringProp.jsonDecode(data.searchQuery)
+			end
+
+			if data.search_type ~= nil then
+				v2.search_type = prop_types.StringProp.jsonDecode(data.search_type)
+			end
+
+			if data.searchType ~= nil then
+				v2.search_type = prop_types.StringProp.jsonDecode(data.searchType)
+			end
+
+			if data.is_autocomplete_suggestion ~= nil then
+				v2.is_autocomplete_suggestion = prop_types.BoolProp.jsonDecode(data.is_autocomplete_suggestion)
+			end
+
+			if data.isAutocompleteSuggestion ~= nil then
+				v2.is_autocomplete_suggestion = prop_types.BoolProp.jsonDecode(data.isAutocompleteSuggestion)
+			end
+
+			if data.selected_option ~= nil then
+				v2.selected_option = prop_types.StringProp.jsonDecode(data.selected_option)
+			end
+
+			if data.selectedOption ~= nil then
+				v2.selected_option = prop_types.StringProp.jsonDecode(data.selectedOption)
 			end
 
 			return v2
 		end
 
 		class181.descriptor = {
-			name = "SelectMarketplaceFavoritesCategory_Params",
+			name = "OpenSearchResultsWithQueryAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.SelectMarketplaceFavoritesCategory_Params = class181
+		v.OpenSearchResultsWithQueryAction_Params = class181
 	end
 
-	typeRegistry.default:register(v.SelectMarketplaceFavoritesCategory_Params)
+	typeRegistry.default:register(v.OpenSearchResultsWithQueryAction_Params)
 
 	do
 		local class182 = {}
@@ -28345,7 +28457,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.SelectMarketplaceFavoritesSubcategory_Params.decode(v5)
+						result.action_params = v.SelectMarketplaceFavoritesCategory_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -28418,25 +28530,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.SelectMarketplaceFavoritesSubcategory_Params.jsonDecode(data.action_params)
+				v2.action_params = v.SelectMarketplaceFavoritesCategory_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.SelectMarketplaceFavoritesSubcategory_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.SelectMarketplaceFavoritesCategory_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class182.descriptor = {
-			name = "SelectMarketplaceFavoritesSubcategory",
-			fullName = "roblox.apppageplatform.shared.v1beta1.SelectMarketplaceFavoritesSubcategory"
+			name = "SelectMarketplaceFavoritesCategory",
+			fullName = "roblox.apppageplatform.shared.v1beta1.SelectMarketplaceFavoritesCategory"
 		}
 
-		v.SelectMarketplaceFavoritesSubcategory = class182
+		v.SelectMarketplaceFavoritesCategory = class182
 	end
 
-	typeRegistry.default:register(v.SelectMarketplaceFavoritesSubcategory)
+	typeRegistry.default:register(v.SelectMarketplaceFavoritesCategory)
 
 	do
 		local class183 = {}
@@ -28445,19 +28557,19 @@ do
 		function class183.new(p)
 			local v3
 
-			if not (p == nil or p.subcategory_id == nil) then
-				v3 = p.subcategory_id
+			if not (p == nil or p.category_id == nil) then
+				v3 = p.category_id
 			end
 
-			return (setmetatable({ subcategory_id = v3 }, class183))
+			return (setmetatable({ category_id = v3 }, class183))
 		end
 
 		function class183:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.subcategory_id ~= nil then
-				local encoded = self.subcategory_id:encode()
+			if self.category_id ~= nil then
+				local encoded = self.category_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
@@ -28482,7 +28594,7 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.subcategory_id = prop_types.StringProp.decode(v5)
+						result.category_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -28505,8 +28617,8 @@ do
 		function class183:jsonEncode()
 			local v2 = {}
 
-			if self.subcategory_id ~= nil then
-				v2.subcategoryId = self.subcategory_id:jsonEncode()
+			if self.category_id ~= nil then
+				v2.categoryId = self.category_id:jsonEncode()
 			end
 
 			return v2
@@ -28515,26 +28627,26 @@ do
 		function class183.jsonDecode(p)
 			local v2 = class183.new()
 
-			if p.subcategory_id ~= nil then
-				v2.subcategory_id = prop_types.StringProp.jsonDecode(p.subcategory_id)
+			if p.category_id ~= nil then
+				v2.category_id = prop_types.StringProp.jsonDecode(p.category_id)
 			end
 
-			if p.subcategoryId ~= nil then
-				v2.subcategory_id = prop_types.StringProp.jsonDecode(p.subcategoryId)
+			if p.categoryId ~= nil then
+				v2.category_id = prop_types.StringProp.jsonDecode(p.categoryId)
 			end
 
 			return v2
 		end
 
 		class183.descriptor = {
-			name = "SelectMarketplaceFavoritesSubcategory_Params",
+			name = "SelectMarketplaceFavoritesCategory_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.SelectMarketplaceFavoritesSubcategory_Params = class183
+		v.SelectMarketplaceFavoritesCategory_Params = class183
 	end
 
-	typeRegistry.default:register(v.SelectMarketplaceFavoritesSubcategory_Params)
+	typeRegistry.default:register(v.SelectMarketplaceFavoritesCategory_Params)
 
 	do
 		local class184 = {}
@@ -28602,7 +28714,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.PinExperienceShortcutAction_Params.decode(v5)
+						result.action_params = v.SelectMarketplaceFavoritesSubcategory_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -28675,71 +28787,47 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.PinExperienceShortcutAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.SelectMarketplaceFavoritesSubcategory_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.PinExperienceShortcutAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.SelectMarketplaceFavoritesSubcategory_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class184.descriptor = {
-			name = "PinExperienceShortcutAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.PinExperienceShortcutAction"
+			name = "SelectMarketplaceFavoritesSubcategory",
+			fullName = "roblox.apppageplatform.shared.v1beta1.SelectMarketplaceFavoritesSubcategory"
 		}
 
-		v.PinExperienceShortcutAction = class184
+		v.SelectMarketplaceFavoritesSubcategory = class184
 	end
 
-	typeRegistry.default:register(v.PinExperienceShortcutAction)
+	typeRegistry.default:register(v.SelectMarketplaceFavoritesSubcategory)
 
 	do
 		local class185 = {}
 		class185.__index = class185
 
-		function class185.new(data)
+		function class185.new(p)
 			local v3
 
-			if not (data == nil or data.place_id == nil) then
-				v3 = data.place_id
+			if not (p == nil or p.subcategory_id == nil) then
+				v3 = p.subcategory_id
 			end
 
-			local v4
-
-			if not (data == nil or data.universe_id == nil) then
-				v4 = data.universe_id
-			end
-
-			local v5
-
-			if not (data == nil or data.game_name == nil) then
-				v5 = data.game_name
-			end
-
-			return (setmetatable({ place_id = v3, universe_id = v4, game_name = v5 }, class185))
+			return (setmetatable({ subcategory_id = v3 }, class185))
 		end
 
 		function class185:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.place_id ~= nil then
-				local encoded = self.place_id:encode()
+			if self.subcategory_id ~= nil then
+				local encoded = self.subcategory_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.universe_id ~= nil then
-				local encoded = self.universe_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.game_name ~= nil then
-				local encoded = self.game_name:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -28763,15 +28851,7 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.place_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.universe_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.game_name = prop_types.StringProp.decode(v5)
+						result.subcategory_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -28794,60 +28874,36 @@ do
 		function class185:jsonEncode()
 			local v2 = {}
 
-			if self.place_id ~= nil then
-				v2.placeId = self.place_id:jsonEncode()
-			end
-
-			if self.universe_id ~= nil then
-				v2.universeId = self.universe_id:jsonEncode()
-			end
-
-			if self.game_name ~= nil then
-				v2.gameName = self.game_name:jsonEncode()
+			if self.subcategory_id ~= nil then
+				v2.subcategoryId = self.subcategory_id:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class185.jsonDecode(data)
+		function class185.jsonDecode(p)
 			local v2 = class185.new()
 
-			if data.place_id ~= nil then
-				v2.place_id = prop_types.StringProp.jsonDecode(data.place_id)
+			if p.subcategory_id ~= nil then
+				v2.subcategory_id = prop_types.StringProp.jsonDecode(p.subcategory_id)
 			end
 
-			if data.placeId ~= nil then
-				v2.place_id = prop_types.StringProp.jsonDecode(data.placeId)
-			end
-
-			if data.universe_id ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
-			end
-
-			if data.universeId ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
-			end
-
-			if data.game_name ~= nil then
-				v2.game_name = prop_types.StringProp.jsonDecode(data.game_name)
-			end
-
-			if data.gameName ~= nil then
-				v2.game_name = prop_types.StringProp.jsonDecode(data.gameName)
+			if p.subcategoryId ~= nil then
+				v2.subcategory_id = prop_types.StringProp.jsonDecode(p.subcategoryId)
 			end
 
 			return v2
 		end
 
 		class185.descriptor = {
-			name = "PinExperienceShortcutAction_Params",
+			name = "SelectMarketplaceFavoritesSubcategory_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.PinExperienceShortcutAction_Params = class185
+		v.SelectMarketplaceFavoritesSubcategory_Params = class185
 	end
 
-	typeRegistry.default:register(v.PinExperienceShortcutAction_Params)
+	typeRegistry.default:register(v.SelectMarketplaceFavoritesSubcategory_Params)
 
 	do
 		local class186 = {}
@@ -28915,7 +28971,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.NavigateAction_Params.decode(v5)
+						result.action_params = v.PinExperienceShortcutAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -28988,59 +29044,71 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.NavigateAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.PinExperienceShortcutAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.NavigateAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.PinExperienceShortcutAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class186.descriptor = {
-			name = "NavigateAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.NavigateAction"
+			name = "PinExperienceShortcutAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.PinExperienceShortcutAction"
 		}
 
-		v.NavigateAction = class186
+		v.PinExperienceShortcutAction = class186
 	end
 
-	typeRegistry.default:register(v.NavigateAction)
+	typeRegistry.default:register(v.PinExperienceShortcutAction)
 
 	do
 		local class187 = {}
 		class187.__index = class187
 
-		function class187.new(p)
+		function class187.new(data)
 			local v3
 
-			if not (p == nil or p.destination == nil) then
-				v3 = p.destination
+			if not (data == nil or data.place_id == nil) then
+				v3 = data.place_id
 			end
 
 			local v4
 
-			if not (p == nil or p.source == nil) then
-				v4 = p.source
+			if not (data == nil or data.universe_id == nil) then
+				v4 = data.universe_id
 			end
 
-			return (setmetatable({ destination = v3, source = v4 }, class187))
+			local v5
+
+			if not (data == nil or data.game_name == nil) then
+				v5 = data.game_name
+			end
+
+			return (setmetatable({ place_id = v3, universe_id = v4, game_name = v5 }, class187))
 		end
 
 		function class187:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.destination ~= nil then
-				local encoded = self.destination:encode()
+			if self.place_id ~= nil then
+				local encoded = self.place_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.source ~= nil then
-				local encoded = self.source:encode()
+			if self.universe_id ~= nil then
+				local encoded = self.universe_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.game_name ~= nil then
+				local encoded = self.game_name:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -29064,11 +29132,15 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.destination = prop_types.StringProp.decode(v5)
+						result.place_id = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.source = prop_types.StringProp.decode(v5)
+						result.universe_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.game_name = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -29091,40 +29163,60 @@ do
 		function class187:jsonEncode()
 			local v2 = {}
 
-			if self.destination ~= nil then
-				v2.destination = self.destination:jsonEncode()
+			if self.place_id ~= nil then
+				v2.placeId = self.place_id:jsonEncode()
 			end
 
-			if self.source ~= nil then
-				v2.source = self.source:jsonEncode()
+			if self.universe_id ~= nil then
+				v2.universeId = self.universe_id:jsonEncode()
+			end
+
+			if self.game_name ~= nil then
+				v2.gameName = self.game_name:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class187.jsonDecode(p)
+		function class187.jsonDecode(data)
 			local v2 = class187.new()
 
-			if p.destination ~= nil then
-				v2.destination = prop_types.StringProp.jsonDecode(p.destination)
+			if data.place_id ~= nil then
+				v2.place_id = prop_types.StringProp.jsonDecode(data.place_id)
 			end
 
-			if p.source ~= nil then
-				v2.source = prop_types.StringProp.jsonDecode(p.source)
+			if data.placeId ~= nil then
+				v2.place_id = prop_types.StringProp.jsonDecode(data.placeId)
+			end
+
+			if data.universe_id ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
+			end
+
+			if data.universeId ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
+			end
+
+			if data.game_name ~= nil then
+				v2.game_name = prop_types.StringProp.jsonDecode(data.game_name)
+			end
+
+			if data.gameName ~= nil then
+				v2.game_name = prop_types.StringProp.jsonDecode(data.gameName)
 			end
 
 			return v2
 		end
 
 		class187.descriptor = {
-			name = "NavigateAction_Params",
+			name = "PinExperienceShortcutAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.NavigateAction_Params = class187
+		v.PinExperienceShortcutAction_Params = class187
 	end
 
-	typeRegistry.default:register(v.NavigateAction_Params)
+	typeRegistry.default:register(v.PinExperienceShortcutAction_Params)
 
 	do
 		local class188 = {}
@@ -29192,7 +29284,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.DownloadAppAction_Params.decode(v5)
+						result.action_params = v.NavigateAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -29265,25 +29357,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.DownloadAppAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.NavigateAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.DownloadAppAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.NavigateAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class188.descriptor = {
-			name = "DownloadAppAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.DownloadAppAction"
+			name = "NavigateAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.NavigateAction"
 		}
 
-		v.DownloadAppAction = class188
+		v.NavigateAction = class188
 	end
 
-	typeRegistry.default:register(v.DownloadAppAction)
+	typeRegistry.default:register(v.NavigateAction)
 
 	do
 		local class189 = {}
@@ -29292,31 +29384,31 @@ do
 		function class189.new(p)
 			local v3
 
-			if not (p == nil or p.source == nil) then
-				v3 = p.source
+			if not (p == nil or p.destination == nil) then
+				v3 = p.destination
 			end
 
 			local v4
 
-			if not (p == nil or p.download_type == nil) then
-				v4 = p.download_type
+			if not (p == nil or p.source == nil) then
+				v4 = p.source
 			end
 
-			return (setmetatable({ source = v3, download_type = v4 }, class189))
+			return (setmetatable({ destination = v3, source = v4 }, class189))
 		end
 
 		function class189:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.source ~= nil then
-				local encoded = self.source:encode()
+			if self.destination ~= nil then
+				local encoded = self.destination:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.download_type ~= nil then
-				local encoded = self.download_type:encode()
+			if self.source ~= nil then
+				local encoded = self.source:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
@@ -29341,11 +29433,11 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.source = prop_types.StringProp.decode(v5)
+						result.destination = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.download_type = prop_types.StringProp.decode(v5)
+						result.source = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -29368,44 +29460,40 @@ do
 		function class189:jsonEncode()
 			local v2 = {}
 
-			if self.source ~= nil then
-				v2.source = self.source:jsonEncode()
+			if self.destination ~= nil then
+				v2.destination = self.destination:jsonEncode()
 			end
 
-			if self.download_type ~= nil then
-				v2.downloadType = self.download_type:jsonEncode()
+			if self.source ~= nil then
+				v2.source = self.source:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class189.jsonDecode(data)
+		function class189.jsonDecode(p)
 			local v2 = class189.new()
 
-			if data.source ~= nil then
-				v2.source = prop_types.StringProp.jsonDecode(data.source)
+			if p.destination ~= nil then
+				v2.destination = prop_types.StringProp.jsonDecode(p.destination)
 			end
 
-			if data.download_type ~= nil then
-				v2.download_type = prop_types.StringProp.jsonDecode(data.download_type)
-			end
-
-			if data.downloadType ~= nil then
-				v2.download_type = prop_types.StringProp.jsonDecode(data.downloadType)
+			if p.source ~= nil then
+				v2.source = prop_types.StringProp.jsonDecode(p.source)
 			end
 
 			return v2
 		end
 
 		class189.descriptor = {
-			name = "DownloadAppAction_Params",
+			name = "NavigateAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.DownloadAppAction_Params = class189
+		v.NavigateAction_Params = class189
 	end
 
-	typeRegistry.default:register(v.DownloadAppAction_Params)
+	typeRegistry.default:register(v.NavigateAction_Params)
 
 	do
 		local class190 = {}
@@ -29473,7 +29561,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.ActionSequenceAction_Params.decode(v5)
+						result.action_params = v.DownloadAppAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -29546,46 +29634,60 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.ActionSequenceAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.DownloadAppAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.ActionSequenceAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.DownloadAppAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class190.descriptor = {
-			name = "ActionSequenceAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.ActionSequenceAction"
+			name = "DownloadAppAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.DownloadAppAction"
 		}
 
-		v.ActionSequenceAction = class190
+		v.DownloadAppAction = class190
 	end
 
-	typeRegistry.default:register(v.ActionSequenceAction)
+	typeRegistry.default:register(v.DownloadAppAction)
 
 	do
 		local class191 = {}
 		class191.__index = class191
 
 		function class191.new(p)
-			return (setmetatable({
-				actions = (p == nil or p.actions == nil) and {} or p.actions
-			}, class191))
+			local v3
+
+			if not (p == nil or p.source == nil) then
+				v3 = p.source
+			end
+
+			local v4
+
+			if not (p == nil or p.download_type == nil) then
+				v4 = p.download_type
+			end
+
+			return (setmetatable({ source = v3, download_type = v4 }, class191))
 		end
 
 		function class191:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.actions ~= nil and #self.actions > 0 then
-				for _, action in self.actions do
-					local encoded = action:encode()
-					local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-					v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-				end
+			if self.source ~= nil then
+				local encoded = self.source:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.download_type ~= nil then
+				local encoded = self.download_type:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
 			local buf = buffer.create(v3)
@@ -29594,85 +29696,85 @@ do
 		end
 
 		function class191.decode(buf: buffer)
-			local v2 = class191.new()
-			local v3 = 0
+			local result = class191.new()
+			local v2 = 0
 
-			while v3 < buffer.len(buf) do
-				local v4, v5
-				v4, v5, v3 = proto.readTag(buf, v3)
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
 
-				if v5 == proto.wireTypes.varint then
-					local v6
-					v6, v3 = proto.readVarInt(buf, v3)
-				elseif v5 == proto.wireTypes.lengthDelimited then
-					if v4 == 1 then
-						local v6
-						v6, v3 = proto.readBuffer(buf, v3)
-						table.insert(v2.actions, v.ActionProp.decode(v6))
+				if v4 == proto.wireTypes.varint then
+					local v5
+					v5, v2 = proto.readVarInt(buf, v2)
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.source = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.download_type = prop_types.StringProp.decode(v5)
 					else
-						local varInt, v6 = proto.readVarInt(buf, v3)
+						local varInt, v5 = proto.readVarInt(buf, v2)
 
-						v3 = v6 + varInt
+						v2 = v5 + varInt
 					end
-				elseif v5 == proto.wireTypes.i32 then
-					local v6
-					v6, v3 = proto.readFixed32(buf, v3)
-				elseif v5 == proto.wireTypes.i64 then
-					local v6
-					v6, v3 = proto.readFixed64(buf, v3)
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
 				else
-					error("Unsupported wire type: " .. v5)
+					error("Unsupported wire type: " .. v4)
 				end
 			end
 
-			return v2
+			return result
 		end
 
 		function class191:jsonEncode()
 			local v2 = {}
 
-			if self.actions == nil or not (#self.actions > 0) then
-				return v2
+			if self.source ~= nil then
+				v2.source = self.source:jsonEncode()
 			end
 
-			local v3 = {}
-
-			for _, action in self.actions do
-				table.insert(v3, action:jsonEncode())
+			if self.download_type ~= nil then
+				v2.downloadType = self.download_type:jsonEncode()
 			end
-
-			v2.actions = v3
 
 			return v2
 		end
 
-		function class191.jsonDecode(p)
+		function class191.jsonDecode(data)
 			local v2 = class191.new()
 
-			if p.actions == nil then
-				return v2
+			if data.source ~= nil then
+				v2.source = prop_types.StringProp.jsonDecode(data.source)
 			end
 
-			local v3 = {}
-
-			for _, action in p.actions do
-				table.insert(v3, v.ActionProp.jsonDecode(action))
+			if data.download_type ~= nil then
+				v2.download_type = prop_types.StringProp.jsonDecode(data.download_type)
 			end
 
-			v2.actions = v3
+			if data.downloadType ~= nil then
+				v2.download_type = prop_types.StringProp.jsonDecode(data.downloadType)
+			end
 
 			return v2
 		end
 
 		class191.descriptor = {
-			name = "ActionSequenceAction_Params",
+			name = "DownloadAppAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.ActionSequenceAction_Params = class191
+		v.DownloadAppAction_Params = class191
 	end
 
-	typeRegistry.default:register(v.ActionSequenceAction_Params)
+	typeRegistry.default:register(v.DownloadAppAction_Params)
 
 	do
 		local class192 = {}
@@ -29740,7 +29842,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.RefreshFeedEntryFromApiAction_Params.decode(v5)
+						result.action_params = v.ActionSequenceAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -29813,75 +29915,46 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.RefreshFeedEntryFromApiAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.ActionSequenceAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.RefreshFeedEntryFromApiAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.ActionSequenceAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class192.descriptor = {
-			name = "RefreshFeedEntryFromApiAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.RefreshFeedEntryFromApiAction"
+			name = "ActionSequenceAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.ActionSequenceAction"
 		}
 
-		v.RefreshFeedEntryFromApiAction = class192
+		v.ActionSequenceAction = class192
 	end
 
-	typeRegistry.default:register(v.RefreshFeedEntryFromApiAction)
+	typeRegistry.default:register(v.ActionSequenceAction)
 
 	do
 		local class193 = {}
 		class193.__index = class193
 
-		function class193.new(data)
-			local v3
-
-			if not (data == nil or data.page_entry_identifier == nil) then
-				v3 = data.page_entry_identifier
-			end
-
-			local v4
-
-			if not (data == nil or data.feed_entry_identifier == nil) then
-				v4 = data.feed_entry_identifier
-			end
-
-			local v5
-
-			if not (data == nil or data.selected_option_ids == nil) then
-				v5 = data.selected_option_ids
-			end
-
-			return (setmetatable(
-				{ page_entry_identifier = v3, feed_entry_identifier = v4, selected_option_ids = v5 },
-				class193
-			))
+		function class193.new(p)
+			return (setmetatable({
+				actions = (p == nil or p.actions == nil) and {} or p.actions
+			}, class193))
 		end
 
 		function class193:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.page_entry_identifier ~= nil then
-				local encoded = self.page_entry_identifier:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.feed_entry_identifier ~= nil then
-				local encoded = self.feed_entry_identifier:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.selected_option_ids ~= nil then
-				local encoded = self.selected_option_ids:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			if self.actions ~= nil and #self.actions > 0 then
+				for _, action in self.actions do
+					local encoded = action:encode()
+					local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+					v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+				end
 			end
 
 			local buf = buffer.create(v3)
@@ -29890,105 +29963,85 @@ do
 		end
 
 		function class193.decode(buf: buffer)
-			local result = class193.new()
-			local v2 = 0
+			local v2 = class193.new()
+			local v3 = 0
 
-			while v2 < buffer.len(buf) do
-				local v3, v4
-				v3, v4, v2 = proto.readTag(buf, v2)
+			while v3 < buffer.len(buf) do
+				local v4, v5
+				v4, v5, v3 = proto.readTag(buf, v3)
 
-				if v4 == proto.wireTypes.varint then
-					local v5
-					v5, v2 = proto.readVarInt(buf, v2)
-				elseif v4 == proto.wireTypes.lengthDelimited then
-					if v3 == 1 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.page_entry_identifier = prop_types.StringProp.decode(v5)
-					elseif v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.feed_entry_identifier = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.selected_option_ids = prop_types.StringArrayProp.decode(v5)
+				if v5 == proto.wireTypes.varint then
+					local v6
+					v6, v3 = proto.readVarInt(buf, v3)
+				elseif v5 == proto.wireTypes.lengthDelimited then
+					if v4 == 1 then
+						local v6
+						v6, v3 = proto.readBuffer(buf, v3)
+						table.insert(v2.actions, v.ActionProp.decode(v6))
 					else
-						local varInt, v5 = proto.readVarInt(buf, v2)
+						local varInt, v6 = proto.readVarInt(buf, v3)
 
-						v2 = v5 + varInt
+						v3 = v6 + varInt
 					end
-				elseif v4 == proto.wireTypes.i32 then
-					local v5
-					v5, v2 = proto.readFixed32(buf, v2)
-				elseif v4 == proto.wireTypes.i64 then
-					local v5
-					v5, v2 = proto.readFixed64(buf, v2)
+				elseif v5 == proto.wireTypes.i32 then
+					local v6
+					v6, v3 = proto.readFixed32(buf, v3)
+				elseif v5 == proto.wireTypes.i64 then
+					local v6
+					v6, v3 = proto.readFixed64(buf, v3)
 				else
-					error("Unsupported wire type: " .. v4)
+					error("Unsupported wire type: " .. v5)
 				end
 			end
 
-			return result
+			return v2
 		end
 
 		function class193:jsonEncode()
 			local v2 = {}
 
-			if self.page_entry_identifier ~= nil then
-				v2.pageEntryIdentifier = self.page_entry_identifier:jsonEncode()
+			if self.actions == nil or not (#self.actions > 0) then
+				return v2
 			end
 
-			if self.feed_entry_identifier ~= nil then
-				v2.feedEntryIdentifier = self.feed_entry_identifier:jsonEncode()
+			local v3 = {}
+
+			for _, action in self.actions do
+				table.insert(v3, action:jsonEncode())
 			end
 
-			if self.selected_option_ids ~= nil then
-				v2.selectedOptionIds = self.selected_option_ids:jsonEncode()
-			end
+			v2.actions = v3
 
 			return v2
 		end
 
-		function class193.jsonDecode(data)
+		function class193.jsonDecode(p)
 			local v2 = class193.new()
 
-			if data.page_entry_identifier ~= nil then
-				v2.page_entry_identifier = prop_types.StringProp.jsonDecode(data.page_entry_identifier)
+			if p.actions == nil then
+				return v2
 			end
 
-			if data.pageEntryIdentifier ~= nil then
-				v2.page_entry_identifier = prop_types.StringProp.jsonDecode(data.pageEntryIdentifier)
+			local v3 = {}
+
+			for _, action in p.actions do
+				table.insert(v3, v.ActionProp.jsonDecode(action))
 			end
 
-			if data.feed_entry_identifier ~= nil then
-				v2.feed_entry_identifier = prop_types.StringProp.jsonDecode(data.feed_entry_identifier)
-			end
-
-			if data.feedEntryIdentifier ~= nil then
-				v2.feed_entry_identifier = prop_types.StringProp.jsonDecode(data.feedEntryIdentifier)
-			end
-
-			if data.selected_option_ids ~= nil then
-				v2.selected_option_ids = prop_types.StringArrayProp.jsonDecode(data.selected_option_ids)
-			end
-
-			if data.selectedOptionIds ~= nil then
-				v2.selected_option_ids = prop_types.StringArrayProp.jsonDecode(data.selectedOptionIds)
-			end
+			v2.actions = v3
 
 			return v2
 		end
 
 		class193.descriptor = {
-			name = "RefreshFeedEntryFromApiAction_Params",
+			name = "ActionSequenceAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.RefreshFeedEntryFromApiAction_Params = class193
+		v.ActionSequenceAction_Params = class193
 	end
 
-	typeRegistry.default:register(v.RefreshFeedEntryFromApiAction_Params)
+	typeRegistry.default:register(v.ActionSequenceAction_Params)
 
 	do
 		local class194 = {}
@@ -30056,7 +30109,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenProfileFramesEditorAction_Params.decode(v5)
+						result.action_params = v.RefreshFeedEntryFromApiAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -30129,25 +30182,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenProfileFramesEditorAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.RefreshFeedEntryFromApiAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenProfileFramesEditorAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.RefreshFeedEntryFromApiAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class194.descriptor = {
-			name = "OpenProfileFramesEditorAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenProfileFramesEditorAction"
+			name = "RefreshFeedEntryFromApiAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.RefreshFeedEntryFromApiAction"
 		}
 
-		v.OpenProfileFramesEditorAction = class194
+		v.RefreshFeedEntryFromApiAction = class194
 	end
 
-	typeRegistry.default:register(v.OpenProfileFramesEditorAction)
+	typeRegistry.default:register(v.RefreshFeedEntryFromApiAction)
 
 	do
 		local class195 = {}
@@ -30156,30 +30209,24 @@ do
 		function class195.new(data)
 			local v3
 
-			if not (data == nil or data.prompt_id == nil) then
-				v3 = data.prompt_id
+			if not (data == nil or data.page_entry_identifier == nil) then
+				v3 = data.page_entry_identifier
 			end
 
 			local v4
 
-			if not (data == nil or data.prompt_type == nil) then
-				v4 = data.prompt_type
+			if not (data == nil or data.feed_entry_identifier == nil) then
+				v4 = data.feed_entry_identifier
 			end
 
 			local v5
 
-			if not (data == nil or data.source == nil) then
-				v5 = data.source
-			end
-
-			local v6
-
-			if not (data == nil or data.skip_prompt_impression == nil) then
-				v6 = data.skip_prompt_impression
+			if not (data == nil or data.selected_option_ids == nil) then
+				v5 = data.selected_option_ids
 			end
 
 			return (setmetatable(
-				{ prompt_id = v3, prompt_type = v4, source = v5, skip_prompt_impression = v6 },
+				{ page_entry_identifier = v3, feed_entry_identifier = v4, selected_option_ids = v5 },
 				class195
 			))
 		end
@@ -30188,27 +30235,21 @@ do
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.prompt_id ~= nil then
-				local encoded = self.prompt_id:encode()
+			if self.page_entry_identifier ~= nil then
+				local encoded = self.page_entry_identifier:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.prompt_type ~= nil then
-				local encoded = self.prompt_type:encode()
+			if self.feed_entry_identifier ~= nil then
+				local encoded = self.feed_entry_identifier:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.source ~= nil then
-				local encoded = self.source:encode()
+			if self.selected_option_ids ~= nil then
+				local encoded = self.selected_option_ids:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.skip_prompt_impression ~= nil then
-				local encoded = self.skip_prompt_impression:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -30232,19 +30273,15 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.prompt_id = prop_types.StringProp.decode(v5)
+						result.page_entry_identifier = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.prompt_type = prop_types.StringProp.decode(v5)
+						result.feed_entry_identifier = prop_types.StringProp.decode(v5)
 					elseif v3 == 3 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.source = prop_types.StringProp.decode(v5)
-					elseif v3 == 4 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.skip_prompt_impression = prop_types.BoolProp.decode(v5)
+						result.selected_option_ids = prop_types.StringArrayProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -30267,20 +30304,16 @@ do
 		function class195:jsonEncode()
 			local v2 = {}
 
-			if self.prompt_id ~= nil then
-				v2.promptId = self.prompt_id:jsonEncode()
+			if self.page_entry_identifier ~= nil then
+				v2.pageEntryIdentifier = self.page_entry_identifier:jsonEncode()
 			end
 
-			if self.prompt_type ~= nil then
-				v2.promptType = self.prompt_type:jsonEncode()
+			if self.feed_entry_identifier ~= nil then
+				v2.feedEntryIdentifier = self.feed_entry_identifier:jsonEncode()
 			end
 
-			if self.source ~= nil then
-				v2.source = self.source:jsonEncode()
-			end
-
-			if self.skip_prompt_impression ~= nil then
-				v2.skipPromptImpression = self.skip_prompt_impression:jsonEncode()
+			if self.selected_option_ids ~= nil then
+				v2.selectedOptionIds = self.selected_option_ids:jsonEncode()
 			end
 
 			return v2
@@ -30289,46 +30322,42 @@ do
 		function class195.jsonDecode(data)
 			local v2 = class195.new()
 
-			if data.prompt_id ~= nil then
-				v2.prompt_id = prop_types.StringProp.jsonDecode(data.prompt_id)
+			if data.page_entry_identifier ~= nil then
+				v2.page_entry_identifier = prop_types.StringProp.jsonDecode(data.page_entry_identifier)
 			end
 
-			if data.promptId ~= nil then
-				v2.prompt_id = prop_types.StringProp.jsonDecode(data.promptId)
+			if data.pageEntryIdentifier ~= nil then
+				v2.page_entry_identifier = prop_types.StringProp.jsonDecode(data.pageEntryIdentifier)
 			end
 
-			if data.prompt_type ~= nil then
-				v2.prompt_type = prop_types.StringProp.jsonDecode(data.prompt_type)
+			if data.feed_entry_identifier ~= nil then
+				v2.feed_entry_identifier = prop_types.StringProp.jsonDecode(data.feed_entry_identifier)
 			end
 
-			if data.promptType ~= nil then
-				v2.prompt_type = prop_types.StringProp.jsonDecode(data.promptType)
+			if data.feedEntryIdentifier ~= nil then
+				v2.feed_entry_identifier = prop_types.StringProp.jsonDecode(data.feedEntryIdentifier)
 			end
 
-			if data.source ~= nil then
-				v2.source = prop_types.StringProp.jsonDecode(data.source)
+			if data.selected_option_ids ~= nil then
+				v2.selected_option_ids = prop_types.StringArrayProp.jsonDecode(data.selected_option_ids)
 			end
 
-			if data.skip_prompt_impression ~= nil then
-				v2.skip_prompt_impression = prop_types.BoolProp.jsonDecode(data.skip_prompt_impression)
-			end
-
-			if data.skipPromptImpression ~= nil then
-				v2.skip_prompt_impression = prop_types.BoolProp.jsonDecode(data.skipPromptImpression)
+			if data.selectedOptionIds ~= nil then
+				v2.selected_option_ids = prop_types.StringArrayProp.jsonDecode(data.selectedOptionIds)
 			end
 
 			return v2
 		end
 
 		class195.descriptor = {
-			name = "OpenProfileFramesEditorAction_Params",
+			name = "RefreshFeedEntryFromApiAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenProfileFramesEditorAction_Params = class195
+		v.RefreshFeedEntryFromApiAction_Params = class195
 	end
 
-	typeRegistry.default:register(v.OpenProfileFramesEditorAction_Params)
+	typeRegistry.default:register(v.RefreshFeedEntryFromApiAction_Params)
 
 	do
 		local class196 = {}
@@ -30396,7 +30425,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.ApplyDevStoreSeeAllCategoryFilterAction_Params.decode(v5)
+						result.action_params = v.OpenProfileFramesEditorAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -30469,47 +30498,86 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.ApplyDevStoreSeeAllCategoryFilterAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenProfileFramesEditorAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.ApplyDevStoreSeeAllCategoryFilterAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenProfileFramesEditorAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class196.descriptor = {
-			name = "ApplyDevStoreSeeAllCategoryFilterAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.ApplyDevStoreSeeAllCategoryFilterAction"
+			name = "OpenProfileFramesEditorAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenProfileFramesEditorAction"
 		}
 
-		v.ApplyDevStoreSeeAllCategoryFilterAction = class196
+		v.OpenProfileFramesEditorAction = class196
 	end
 
-	typeRegistry.default:register(v.ApplyDevStoreSeeAllCategoryFilterAction)
+	typeRegistry.default:register(v.OpenProfileFramesEditorAction)
 
 	do
 		local class197 = {}
 		class197.__index = class197
 
-		function class197.new(p)
+		function class197.new(data)
 			local v3
 
-			if not (p == nil or p.selected_category_id == nil) then
-				v3 = p.selected_category_id
+			if not (data == nil or data.prompt_id == nil) then
+				v3 = data.prompt_id
 			end
 
-			return (setmetatable({ selected_category_id = v3 }, class197))
+			local v4
+
+			if not (data == nil or data.prompt_type == nil) then
+				v4 = data.prompt_type
+			end
+
+			local v5
+
+			if not (data == nil or data.source == nil) then
+				v5 = data.source
+			end
+
+			local v6
+
+			if not (data == nil or data.skip_prompt_impression == nil) then
+				v6 = data.skip_prompt_impression
+			end
+
+			return (setmetatable(
+				{ prompt_id = v3, prompt_type = v4, source = v5, skip_prompt_impression = v6 },
+				class197
+			))
 		end
 
 		function class197:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.selected_category_id ~= nil then
-				local encoded = self.selected_category_id:encode()
+			if self.prompt_id ~= nil then
+				local encoded = self.prompt_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.prompt_type ~= nil then
+				local encoded = self.prompt_type:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.source ~= nil then
+				local encoded = self.source:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.skip_prompt_impression ~= nil then
+				local encoded = self.skip_prompt_impression:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -30533,7 +30601,19 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.selected_category_id = prop_types.StringProp.decode(v5)
+						result.prompt_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.prompt_type = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.source = prop_types.StringProp.decode(v5)
+					elseif v3 == 4 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.skip_prompt_impression = prop_types.BoolProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -30556,36 +30636,68 @@ do
 		function class197:jsonEncode()
 			local v2 = {}
 
-			if self.selected_category_id ~= nil then
-				v2.selectedCategoryId = self.selected_category_id:jsonEncode()
+			if self.prompt_id ~= nil then
+				v2.promptId = self.prompt_id:jsonEncode()
+			end
+
+			if self.prompt_type ~= nil then
+				v2.promptType = self.prompt_type:jsonEncode()
+			end
+
+			if self.source ~= nil then
+				v2.source = self.source:jsonEncode()
+			end
+
+			if self.skip_prompt_impression ~= nil then
+				v2.skipPromptImpression = self.skip_prompt_impression:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class197.jsonDecode(p)
+		function class197.jsonDecode(data)
 			local v2 = class197.new()
 
-			if p.selected_category_id ~= nil then
-				v2.selected_category_id = prop_types.StringProp.jsonDecode(p.selected_category_id)
+			if data.prompt_id ~= nil then
+				v2.prompt_id = prop_types.StringProp.jsonDecode(data.prompt_id)
 			end
 
-			if p.selectedCategoryId ~= nil then
-				v2.selected_category_id = prop_types.StringProp.jsonDecode(p.selectedCategoryId)
+			if data.promptId ~= nil then
+				v2.prompt_id = prop_types.StringProp.jsonDecode(data.promptId)
+			end
+
+			if data.prompt_type ~= nil then
+				v2.prompt_type = prop_types.StringProp.jsonDecode(data.prompt_type)
+			end
+
+			if data.promptType ~= nil then
+				v2.prompt_type = prop_types.StringProp.jsonDecode(data.promptType)
+			end
+
+			if data.source ~= nil then
+				v2.source = prop_types.StringProp.jsonDecode(data.source)
+			end
+
+			if data.skip_prompt_impression ~= nil then
+				v2.skip_prompt_impression = prop_types.BoolProp.jsonDecode(data.skip_prompt_impression)
+			end
+
+			if data.skipPromptImpression ~= nil then
+				v2.skip_prompt_impression = prop_types.BoolProp.jsonDecode(data.skipPromptImpression)
 			end
 
 			return v2
 		end
 
 		class197.descriptor = {
-			name = "ApplyDevStoreSeeAllCategoryFilterAction_Params",
+			name = "OpenProfileFramesEditorAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.ApplyDevStoreSeeAllCategoryFilterAction_Params = class197
+		v.OpenProfileFramesEditorAction_Params = class197
 	end
 
-	typeRegistry.default:register(v.ApplyDevStoreSeeAllCategoryFilterAction_Params)
+	typeRegistry.default:register(v.OpenProfileFramesEditorAction_Params)
 
 	do
 		local class198 = {}
@@ -30653,7 +30765,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.SetPageScopeFieldAction_Params.decode(v5)
+						result.action_params = v.ApplyDevStoreSeeAllCategoryFilterAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -30726,71 +30838,47 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.SetPageScopeFieldAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.ApplyDevStoreSeeAllCategoryFilterAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.SetPageScopeFieldAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.ApplyDevStoreSeeAllCategoryFilterAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class198.descriptor = {
-			name = "SetPageScopeFieldAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.SetPageScopeFieldAction"
+			name = "ApplyDevStoreSeeAllCategoryFilterAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.ApplyDevStoreSeeAllCategoryFilterAction"
 		}
 
-		v.SetPageScopeFieldAction = class198
+		v.ApplyDevStoreSeeAllCategoryFilterAction = class198
 	end
 
-	typeRegistry.default:register(v.SetPageScopeFieldAction)
+	typeRegistry.default:register(v.ApplyDevStoreSeeAllCategoryFilterAction)
 
 	do
 		local class199 = {}
 		class199.__index = class199
 
-		function class199.new(data)
+		function class199.new(p)
 			local v3
 
-			if not (data == nil or data.field_name == nil) then
-				v3 = data.field_name
+			if not (p == nil or p.selected_category_id == nil) then
+				v3 = p.selected_category_id
 			end
 
-			local v4
-
-			if not (data == nil or data.value == nil) then
-				v4 = data.value
-			end
-
-			local v5
-
-			if not (data == nil or data.set_if_unset == nil) then
-				v5 = data.set_if_unset
-			end
-
-			return (setmetatable({ field_name = v3, value = v4, set_if_unset = v5 }, class199))
+			return (setmetatable({ selected_category_id = v3 }, class199))
 		end
 
 		function class199:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.field_name ~= nil then
-				local encoded = self.field_name:encode()
+			if self.selected_category_id ~= nil then
+				local encoded = self.selected_category_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.value ~= nil then
-				local encoded = self.value:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.set_if_unset ~= nil then
-				local encoded = self.set_if_unset:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -30814,15 +30902,7 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.field_name = prop_types.StringProp.decode(v5)
-					elseif v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.value = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.set_if_unset = prop_types.BoolProp.decode(v5)
+						result.selected_category_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -30845,56 +30925,36 @@ do
 		function class199:jsonEncode()
 			local v2 = {}
 
-			if self.field_name ~= nil then
-				v2.fieldName = self.field_name:jsonEncode()
-			end
-
-			if self.value ~= nil then
-				v2.value = self.value:jsonEncode()
-			end
-
-			if self.set_if_unset ~= nil then
-				v2.setIfUnset = self.set_if_unset:jsonEncode()
+			if self.selected_category_id ~= nil then
+				v2.selectedCategoryId = self.selected_category_id:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class199.jsonDecode(data)
+		function class199.jsonDecode(p)
 			local v2 = class199.new()
 
-			if data.field_name ~= nil then
-				v2.field_name = prop_types.StringProp.jsonDecode(data.field_name)
+			if p.selected_category_id ~= nil then
+				v2.selected_category_id = prop_types.StringProp.jsonDecode(p.selected_category_id)
 			end
 
-			if data.fieldName ~= nil then
-				v2.field_name = prop_types.StringProp.jsonDecode(data.fieldName)
-			end
-
-			if data.value ~= nil then
-				v2.value = prop_types.StringProp.jsonDecode(data.value)
-			end
-
-			if data.set_if_unset ~= nil then
-				v2.set_if_unset = prop_types.BoolProp.jsonDecode(data.set_if_unset)
-			end
-
-			if data.setIfUnset ~= nil then
-				v2.set_if_unset = prop_types.BoolProp.jsonDecode(data.setIfUnset)
+			if p.selectedCategoryId ~= nil then
+				v2.selected_category_id = prop_types.StringProp.jsonDecode(p.selectedCategoryId)
 			end
 
 			return v2
 		end
 
 		class199.descriptor = {
-			name = "SetPageScopeFieldAction_Params",
+			name = "ApplyDevStoreSeeAllCategoryFilterAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.SetPageScopeFieldAction_Params = class199
+		v.ApplyDevStoreSeeAllCategoryFilterAction_Params = class199
 	end
 
-	typeRegistry.default:register(v.SetPageScopeFieldAction_Params)
+	typeRegistry.default:register(v.ApplyDevStoreSeeAllCategoryFilterAction_Params)
 
 	do
 		local class200 = {}
@@ -30962,7 +31022,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.SetGameTileNotInterestedAction_Params.decode(v5)
+						result.action_params = v.SetPageScopeFieldAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -31035,25 +31095,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.SetGameTileNotInterestedAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.SetPageScopeFieldAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.SetGameTileNotInterestedAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.SetPageScopeFieldAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class200.descriptor = {
-			name = "SetGameTileNotInterestedAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.SetGameTileNotInterestedAction"
+			name = "SetPageScopeFieldAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.SetPageScopeFieldAction"
 		}
 
-		v.SetGameTileNotInterestedAction = class200
+		v.SetPageScopeFieldAction = class200
 	end
 
-	typeRegistry.default:register(v.SetGameTileNotInterestedAction)
+	typeRegistry.default:register(v.SetPageScopeFieldAction)
 
 	do
 		local class201 = {}
@@ -31062,61 +31122,44 @@ do
 		function class201.new(data)
 			local v3
 
-			if not (data == nil or data.universe_id == nil) then
-				v3 = data.universe_id
+			if not (data == nil or data.field_name == nil) then
+				v3 = data.field_name
 			end
 
 			local v4
 
-			if not (data == nil or data.place_id == nil) then
-				v4 = data.place_id
+			if not (data == nil or data.value == nil) then
+				v4 = data.value
 			end
 
 			local v5
 
-			if not (data == nil or data.collection_id == nil) then
-				v5 = data.collection_id
+			if not (data == nil or data.set_if_unset == nil) then
+				v5 = data.set_if_unset
 			end
 
-			local v6
-
-			if not (data == nil or data.is_sponsored == nil) then
-				v6 = data.is_sponsored
-			end
-
-			return (setmetatable({
-				universe_id = v3,
-				place_id = v4,
-				collection_id = v5,
-				is_sponsored = v6
-			}, class201))
+			return (setmetatable({ field_name = v3, value = v4, set_if_unset = v5 }, class201))
 		end
 
 		function class201:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.universe_id ~= nil then
-				local encoded = self.universe_id:encode()
+			if self.field_name ~= nil then
+				local encoded = self.field_name:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.place_id ~= nil then
-				local encoded = self.place_id:encode()
+			if self.value ~= nil then
+				local encoded = self.value:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.collection_id ~= nil then
-				local encoded = self.collection_id:encode()
+			if self.set_if_unset ~= nil then
+				local encoded = self.set_if_unset:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.is_sponsored ~= nil then
-				local encoded = self.is_sponsored:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -31140,19 +31183,15 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.universe_id = prop_types.StringProp.decode(v5)
+						result.field_name = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.place_id = prop_types.StringProp.decode(v5)
+						result.value = prop_types.StringProp.decode(v5)
 					elseif v3 == 3 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.collection_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 4 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.is_sponsored = prop_types.BoolProp.decode(v5)
+						result.set_if_unset = prop_types.BoolProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -31175,20 +31214,16 @@ do
 		function class201:jsonEncode()
 			local v2 = {}
 
-			if self.universe_id ~= nil then
-				v2.universeId = self.universe_id:jsonEncode()
+			if self.field_name ~= nil then
+				v2.fieldName = self.field_name:jsonEncode()
 			end
 
-			if self.place_id ~= nil then
-				v2.placeId = self.place_id:jsonEncode()
+			if self.value ~= nil then
+				v2.value = self.value:jsonEncode()
 			end
 
-			if self.collection_id ~= nil then
-				v2.collectionId = self.collection_id:jsonEncode()
-			end
-
-			if self.is_sponsored ~= nil then
-				v2.isSponsored = self.is_sponsored:jsonEncode()
+			if self.set_if_unset ~= nil then
+				v2.setIfUnset = self.set_if_unset:jsonEncode()
 			end
 
 			return v2
@@ -31197,50 +31232,38 @@ do
 		function class201.jsonDecode(data)
 			local v2 = class201.new()
 
-			if data.universe_id ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
+			if data.field_name ~= nil then
+				v2.field_name = prop_types.StringProp.jsonDecode(data.field_name)
 			end
 
-			if data.universeId ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
+			if data.fieldName ~= nil then
+				v2.field_name = prop_types.StringProp.jsonDecode(data.fieldName)
 			end
 
-			if data.place_id ~= nil then
-				v2.place_id = prop_types.StringProp.jsonDecode(data.place_id)
+			if data.value ~= nil then
+				v2.value = prop_types.StringProp.jsonDecode(data.value)
 			end
 
-			if data.placeId ~= nil then
-				v2.place_id = prop_types.StringProp.jsonDecode(data.placeId)
+			if data.set_if_unset ~= nil then
+				v2.set_if_unset = prop_types.BoolProp.jsonDecode(data.set_if_unset)
 			end
 
-			if data.collection_id ~= nil then
-				v2.collection_id = prop_types.StringProp.jsonDecode(data.collection_id)
-			end
-
-			if data.collectionId ~= nil then
-				v2.collection_id = prop_types.StringProp.jsonDecode(data.collectionId)
-			end
-
-			if data.is_sponsored ~= nil then
-				v2.is_sponsored = prop_types.BoolProp.jsonDecode(data.is_sponsored)
-			end
-
-			if data.isSponsored ~= nil then
-				v2.is_sponsored = prop_types.BoolProp.jsonDecode(data.isSponsored)
+			if data.setIfUnset ~= nil then
+				v2.set_if_unset = prop_types.BoolProp.jsonDecode(data.setIfUnset)
 			end
 
 			return v2
 		end
 
 		class201.descriptor = {
-			name = "SetGameTileNotInterestedAction_Params",
+			name = "SetPageScopeFieldAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.SetGameTileNotInterestedAction_Params = class201
+		v.SetPageScopeFieldAction_Params = class201
 	end
 
-	typeRegistry.default:register(v.SetGameTileNotInterestedAction_Params)
+	typeRegistry.default:register(v.SetPageScopeFieldAction_Params)
 
 	do
 		local class202 = {}
@@ -31308,7 +31331,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.UndoGameTileNotInterestedAction_Params.decode(v5)
+						result.action_params = v.SetGameTileNotInterestedAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -31381,44 +31404,61 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.UndoGameTileNotInterestedAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.SetGameTileNotInterestedAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.UndoGameTileNotInterestedAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.SetGameTileNotInterestedAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class202.descriptor = {
-			name = "UndoGameTileNotInterestedAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.UndoGameTileNotInterestedAction"
+			name = "SetGameTileNotInterestedAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.SetGameTileNotInterestedAction"
 		}
 
-		v.UndoGameTileNotInterestedAction = class202
+		v.SetGameTileNotInterestedAction = class202
 	end
 
-	typeRegistry.default:register(v.UndoGameTileNotInterestedAction)
+	typeRegistry.default:register(v.SetGameTileNotInterestedAction)
 
 	do
 		local class203 = {}
 		class203.__index = class203
 
-		function class203.new(p)
+		function class203.new(data)
 			local v3
 
-			if not (p == nil or p.universe_id == nil) then
-				v3 = p.universe_id
+			if not (data == nil or data.universe_id == nil) then
+				v3 = data.universe_id
 			end
 
 			local v4
 
-			if not (p == nil or p.collection_id == nil) then
-				v4 = p.collection_id
+			if not (data == nil or data.place_id == nil) then
+				v4 = data.place_id
 			end
 
-			return (setmetatable({ universe_id = v3, collection_id = v4 }, class203))
+			local v5
+
+			if not (data == nil or data.collection_id == nil) then
+				v5 = data.collection_id
+			end
+
+			local v6
+
+			if not (data == nil or data.is_sponsored == nil) then
+				v6 = data.is_sponsored
+			end
+
+			return (setmetatable({
+				universe_id = v3,
+				place_id = v4,
+				collection_id = v5,
+				is_sponsored = v6
+			}, class203))
 		end
 
 		function class203:encode()
@@ -31431,9 +31471,21 @@ do
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
+			if self.place_id ~= nil then
+				local encoded = self.place_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
 			if self.collection_id ~= nil then
 				local encoded = self.collection_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.is_sponsored ~= nil then
+				local encoded = self.is_sponsored:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -31461,7 +31513,15 @@ do
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
+						result.place_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
 						result.collection_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 4 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.is_sponsored = prop_types.BoolProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -31488,8 +31548,16 @@ do
 				v2.universeId = self.universe_id:jsonEncode()
 			end
 
+			if self.place_id ~= nil then
+				v2.placeId = self.place_id:jsonEncode()
+			end
+
 			if self.collection_id ~= nil then
 				v2.collectionId = self.collection_id:jsonEncode()
+			end
+
+			if self.is_sponsored ~= nil then
+				v2.isSponsored = self.is_sponsored:jsonEncode()
 			end
 
 			return v2
@@ -31506,6 +31574,14 @@ do
 				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
 			end
 
+			if data.place_id ~= nil then
+				v2.place_id = prop_types.StringProp.jsonDecode(data.place_id)
+			end
+
+			if data.placeId ~= nil then
+				v2.place_id = prop_types.StringProp.jsonDecode(data.placeId)
+			end
+
 			if data.collection_id ~= nil then
 				v2.collection_id = prop_types.StringProp.jsonDecode(data.collection_id)
 			end
@@ -31514,18 +31590,26 @@ do
 				v2.collection_id = prop_types.StringProp.jsonDecode(data.collectionId)
 			end
 
+			if data.is_sponsored ~= nil then
+				v2.is_sponsored = prop_types.BoolProp.jsonDecode(data.is_sponsored)
+			end
+
+			if data.isSponsored ~= nil then
+				v2.is_sponsored = prop_types.BoolProp.jsonDecode(data.isSponsored)
+			end
+
 			return v2
 		end
 
 		class203.descriptor = {
-			name = "UndoGameTileNotInterestedAction_Params",
+			name = "SetGameTileNotInterestedAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.UndoGameTileNotInterestedAction_Params = class203
+		v.SetGameTileNotInterestedAction_Params = class203
 	end
 
-	typeRegistry.default:register(v.UndoGameTileNotInterestedAction_Params)
+	typeRegistry.default:register(v.SetGameTileNotInterestedAction_Params)
 
 	do
 		local class204 = {}
@@ -31593,7 +31677,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenWhyThisAdAction_Params.decode(v5)
+						result.action_params = v.UndoGameTileNotInterestedAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -31666,59 +31750,44 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenWhyThisAdAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.UndoGameTileNotInterestedAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenWhyThisAdAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.UndoGameTileNotInterestedAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class204.descriptor = {
-			name = "OpenWhyThisAdAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenWhyThisAdAction"
+			name = "UndoGameTileNotInterestedAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.UndoGameTileNotInterestedAction"
 		}
 
-		v.OpenWhyThisAdAction = class204
+		v.UndoGameTileNotInterestedAction = class204
 	end
 
-	typeRegistry.default:register(v.OpenWhyThisAdAction)
+	typeRegistry.default:register(v.UndoGameTileNotInterestedAction)
 
 	do
 		local class205 = {}
 		class205.__index = class205
 
-		function class205.new(data)
+		function class205.new(p)
 			local v3
 
-			if not (data == nil or data.universe_id == nil) then
-				v3 = data.universe_id
+			if not (p == nil or p.universe_id == nil) then
+				v3 = p.universe_id
 			end
 
 			local v4
 
-			if not (data == nil or data.payer_name == nil) then
-				v4 = data.payer_name
+			if not (p == nil or p.collection_id == nil) then
+				v4 = p.collection_id
 			end
 
-			local v5
-
-			if not (data == nil or data.sponsored_user_cohort == nil) then
-				v5 = data.sponsored_user_cohort
-			end
-
-			local v6
-
-			if not (data == nil or data.content_type == nil) then
-				v6 = data.content_type
-			end
-
-			return (setmetatable(
-				{ universe_id = v3, payer_name = v4, sponsored_user_cohort = v5, content_type = v6 },
-				class205
-			))
+			return (setmetatable({ universe_id = v3, collection_id = v4 }, class205))
 		end
 
 		function class205:encode()
@@ -31731,21 +31800,9 @@ do
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.payer_name ~= nil then
-				local encoded = self.payer_name:encode()
+			if self.collection_id ~= nil then
+				local encoded = self.collection_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.sponsored_user_cohort ~= nil then
-				local encoded = self.sponsored_user_cohort:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.content_type ~= nil then
-				local encoded = self.content_type:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -31773,15 +31830,7 @@ do
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.payer_name = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.sponsored_user_cohort = prop_types.StringProp.decode(v5)
-					elseif v3 == 4 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.content_type = prop_types.StringProp.decode(v5)
+						result.collection_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -31808,16 +31857,8 @@ do
 				v2.universeId = self.universe_id:jsonEncode()
 			end
 
-			if self.payer_name ~= nil then
-				v2.payerName = self.payer_name:jsonEncode()
-			end
-
-			if self.sponsored_user_cohort ~= nil then
-				v2.sponsoredUserCohort = self.sponsored_user_cohort:jsonEncode()
-			end
-
-			if self.content_type ~= nil then
-				v2.contentType = self.content_type:jsonEncode()
+			if self.collection_id ~= nil then
+				v2.collectionId = self.collection_id:jsonEncode()
 			end
 
 			return v2
@@ -31834,42 +31875,26 @@ do
 				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
 			end
 
-			if data.payer_name ~= nil then
-				v2.payer_name = prop_types.StringProp.jsonDecode(data.payer_name)
+			if data.collection_id ~= nil then
+				v2.collection_id = prop_types.StringProp.jsonDecode(data.collection_id)
 			end
 
-			if data.payerName ~= nil then
-				v2.payer_name = prop_types.StringProp.jsonDecode(data.payerName)
-			end
-
-			if data.sponsored_user_cohort ~= nil then
-				v2.sponsored_user_cohort = prop_types.StringProp.jsonDecode(data.sponsored_user_cohort)
-			end
-
-			if data.sponsoredUserCohort ~= nil then
-				v2.sponsored_user_cohort = prop_types.StringProp.jsonDecode(data.sponsoredUserCohort)
-			end
-
-			if data.content_type ~= nil then
-				v2.content_type = prop_types.StringProp.jsonDecode(data.content_type)
-			end
-
-			if data.contentType ~= nil then
-				v2.content_type = prop_types.StringProp.jsonDecode(data.contentType)
+			if data.collectionId ~= nil then
+				v2.collection_id = prop_types.StringProp.jsonDecode(data.collectionId)
 			end
 
 			return v2
 		end
 
 		class205.descriptor = {
-			name = "OpenWhyThisAdAction_Params",
+			name = "UndoGameTileNotInterestedAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenWhyThisAdAction_Params = class205
+		v.UndoGameTileNotInterestedAction_Params = class205
 	end
 
-	typeRegistry.default:register(v.OpenWhyThisAdAction_Params)
+	typeRegistry.default:register(v.UndoGameTileNotInterestedAction_Params)
 
 	do
 		local class206 = {}
@@ -31937,7 +31962,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.RequestPushNotificationPermissionAction_Params.decode(v5)
+						result.action_params = v.OpenGameNotInterestedFeedbackAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -32010,25 +32035,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.RequestPushNotificationPermissionAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenGameNotInterestedFeedbackAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.RequestPushNotificationPermissionAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenGameNotInterestedFeedbackAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class206.descriptor = {
-			name = "RequestPushNotificationPermissionAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.RequestPushNotificationPermissionAction"
+			name = "OpenGameNotInterestedFeedbackAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenGameNotInterestedFeedbackAction"
 		}
 
-		v.RequestPushNotificationPermissionAction = class206
+		v.OpenGameNotInterestedFeedbackAction = class206
 	end
 
-	typeRegistry.default:register(v.RequestPushNotificationPermissionAction)
+	typeRegistry.default:register(v.OpenGameNotInterestedFeedbackAction)
 
 	do
 		local class207 = {}
@@ -32037,20 +32062,32 @@ do
 		function class207.new(p)
 			local v3
 
-			if not (p == nil or p.source == nil) then
-				v3 = p.source
+			if not (p == nil or p.universe_id == nil) then
+				v3 = p.universe_id
 			end
 
-			return (setmetatable({ source = v3 }, class207))
+			local v4
+
+			if not (p == nil or p.collection_id == nil) then
+				v4 = p.collection_id
+			end
+
+			return (setmetatable({ universe_id = v3, collection_id = v4 }, class207))
 		end
 
 		function class207:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.source ~= nil then
-				local encoded = self.source:encode()
+			if self.universe_id ~= nil then
+				local encoded = self.universe_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.collection_id ~= nil then
+				local encoded = self.collection_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -32074,7 +32111,11 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.source = prop_types.StringProp.decode(v5)
+						result.universe_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.collection_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -32097,32 +32138,48 @@ do
 		function class207:jsonEncode()
 			local v2 = {}
 
-			if self.source ~= nil then
-				v2.source = self.source:jsonEncode()
+			if self.universe_id ~= nil then
+				v2.universeId = self.universe_id:jsonEncode()
+			end
+
+			if self.collection_id ~= nil then
+				v2.collectionId = self.collection_id:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class207.jsonDecode(p)
+		function class207.jsonDecode(data)
 			local v2 = class207.new()
 
-			if p.source ~= nil then
-				v2.source = prop_types.StringProp.jsonDecode(p.source)
+			if data.universe_id ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
+			end
+
+			if data.universeId ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
+			end
+
+			if data.collection_id ~= nil then
+				v2.collection_id = prop_types.StringProp.jsonDecode(data.collection_id)
+			end
+
+			if data.collectionId ~= nil then
+				v2.collection_id = prop_types.StringProp.jsonDecode(data.collectionId)
 			end
 
 			return v2
 		end
 
 		class207.descriptor = {
-			name = "RequestPushNotificationPermissionAction_Params",
+			name = "OpenGameNotInterestedFeedbackAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.RequestPushNotificationPermissionAction_Params = class207
+		v.OpenGameNotInterestedFeedbackAction_Params = class207
 	end
 
-	typeRegistry.default:register(v.RequestPushNotificationPermissionAction_Params)
+	typeRegistry.default:register(v.OpenGameNotInterestedFeedbackAction_Params)
 
 	do
 		local class208 = {}
@@ -32190,7 +32247,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenBuildCreationChatAction_Params.decode(v5)
+						result.action_params = v.OpenWhyThisAdAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -32263,25 +32320,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenBuildCreationChatAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenWhyThisAdAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenBuildCreationChatAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenWhyThisAdAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class208.descriptor = {
-			name = "OpenBuildCreationChatAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenBuildCreationChatAction"
+			name = "OpenWhyThisAdAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenWhyThisAdAction"
 		}
 
-		v.OpenBuildCreationChatAction = class208
+		v.OpenWhyThisAdAction = class208
 	end
 
-	typeRegistry.default:register(v.OpenBuildCreationChatAction)
+	typeRegistry.default:register(v.OpenWhyThisAdAction)
 
 	do
 		local class209 = {}
@@ -32290,74 +32347,59 @@ do
 		function class209.new(data)
 			local v3
 
-			if not (data == nil or data.experience_name == nil) then
-				v3 = data.experience_name
+			if not (data == nil or data.universe_id == nil) then
+				v3 = data.universe_id
 			end
 
 			local v4
 
-			if not (data == nil or data.universe_id == nil) then
-				v4 = data.universe_id
+			if not (data == nil or data.payer_name == nil) then
+				v4 = data.payer_name
 			end
 
 			local v5
 
-			if not (data == nil or data.session_id == nil) then
-				v5 = data.session_id
+			if not (data == nil or data.sponsored_user_cohort == nil) then
+				v5 = data.sponsored_user_cohort
 			end
 
 			local v6
 
-			if not (data == nil or data.place_id == nil) then
-				v6 = data.place_id
+			if not (data == nil or data.content_type == nil) then
+				v6 = data.content_type
 			end
 
-			local v7
-
-			if not (data == nil or data.creator_name == nil) then
-				v7 = data.creator_name
-			end
-
-			return (setmetatable({
-				experience_name = v3,
-				universe_id = v4,
-				session_id = v5,
-				place_id = v6,
-				creator_name = v7
-			}, class209))
+			return (setmetatable(
+				{ universe_id = v3, payer_name = v4, sponsored_user_cohort = v5, content_type = v6 },
+				class209
+			))
 		end
 
 		function class209:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.experience_name ~= nil then
-				local encoded = self.experience_name:encode()
+			if self.universe_id ~= nil then
+				local encoded = self.universe_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.universe_id ~= nil then
-				local encoded = self.universe_id:encode()
+			if self.payer_name ~= nil then
+				local encoded = self.payer_name:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.session_id ~= nil then
-				local encoded = self.session_id:encode()
+			if self.sponsored_user_cohort ~= nil then
+				local encoded = self.sponsored_user_cohort:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.place_id ~= nil then
-				local encoded = self.place_id:encode()
+			if self.content_type ~= nil then
+				local encoded = self.content_type:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.creator_name ~= nil then
-				local encoded = self.creator_name:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 5, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -32381,23 +32423,19 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.experience_name = prop_types.StringProp.decode(v5)
+						result.universe_id = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.universe_id = prop_types.StringProp.decode(v5)
+						result.payer_name = prop_types.StringProp.decode(v5)
 					elseif v3 == 3 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.session_id = prop_types.StringProp.decode(v5)
+						result.sponsored_user_cohort = prop_types.StringProp.decode(v5)
 					elseif v3 == 4 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.place_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 5 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.creator_name = prop_types.StringProp.decode(v5)
+						result.content_type = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -32420,24 +32458,20 @@ do
 		function class209:jsonEncode()
 			local v2 = {}
 
-			if self.experience_name ~= nil then
-				v2.experienceName = self.experience_name:jsonEncode()
-			end
-
 			if self.universe_id ~= nil then
 				v2.universeId = self.universe_id:jsonEncode()
 			end
 
-			if self.session_id ~= nil then
-				v2.sessionId = self.session_id:jsonEncode()
+			if self.payer_name ~= nil then
+				v2.payerName = self.payer_name:jsonEncode()
 			end
 
-			if self.place_id ~= nil then
-				v2.placeId = self.place_id:jsonEncode()
+			if self.sponsored_user_cohort ~= nil then
+				v2.sponsoredUserCohort = self.sponsored_user_cohort:jsonEncode()
 			end
 
-			if self.creator_name ~= nil then
-				v2.creatorName = self.creator_name:jsonEncode()
+			if self.content_type ~= nil then
+				v2.contentType = self.content_type:jsonEncode()
 			end
 
 			return v2
@@ -32445,14 +32479,6 @@ do
 
 		function class209.jsonDecode(data)
 			local v2 = class209.new()
-
-			if data.experience_name ~= nil then
-				v2.experience_name = prop_types.StringProp.jsonDecode(data.experience_name)
-			end
-
-			if data.experienceName ~= nil then
-				v2.experience_name = prop_types.StringProp.jsonDecode(data.experienceName)
-			end
 
 			if data.universe_id ~= nil then
 				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
@@ -32462,42 +32488,42 @@ do
 				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
 			end
 
-			if data.session_id ~= nil then
-				v2.session_id = prop_types.StringProp.jsonDecode(data.session_id)
+			if data.payer_name ~= nil then
+				v2.payer_name = prop_types.StringProp.jsonDecode(data.payer_name)
 			end
 
-			if data.sessionId ~= nil then
-				v2.session_id = prop_types.StringProp.jsonDecode(data.sessionId)
+			if data.payerName ~= nil then
+				v2.payer_name = prop_types.StringProp.jsonDecode(data.payerName)
 			end
 
-			if data.place_id ~= nil then
-				v2.place_id = prop_types.StringProp.jsonDecode(data.place_id)
+			if data.sponsored_user_cohort ~= nil then
+				v2.sponsored_user_cohort = prop_types.StringProp.jsonDecode(data.sponsored_user_cohort)
 			end
 
-			if data.placeId ~= nil then
-				v2.place_id = prop_types.StringProp.jsonDecode(data.placeId)
+			if data.sponsoredUserCohort ~= nil then
+				v2.sponsored_user_cohort = prop_types.StringProp.jsonDecode(data.sponsoredUserCohort)
 			end
 
-			if data.creator_name ~= nil then
-				v2.creator_name = prop_types.StringProp.jsonDecode(data.creator_name)
+			if data.content_type ~= nil then
+				v2.content_type = prop_types.StringProp.jsonDecode(data.content_type)
 			end
 
-			if data.creatorName ~= nil then
-				v2.creator_name = prop_types.StringProp.jsonDecode(data.creatorName)
+			if data.contentType ~= nil then
+				v2.content_type = prop_types.StringProp.jsonDecode(data.contentType)
 			end
 
 			return v2
 		end
 
 		class209.descriptor = {
-			name = "OpenBuildCreationChatAction_Params",
+			name = "OpenWhyThisAdAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenBuildCreationChatAction_Params = class209
+		v.OpenWhyThisAdAction_Params = class209
 	end
 
-	typeRegistry.default:register(v.OpenBuildCreationChatAction_Params)
+	typeRegistry.default:register(v.OpenWhyThisAdAction_Params)
 
 	do
 		local class210 = {}
@@ -32565,7 +32591,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenCatalogItemDetailsAction_Params.decode(v5)
+						result.action_params = v.RequestPushNotificationPermissionAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -32638,71 +32664,47 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenCatalogItemDetailsAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.RequestPushNotificationPermissionAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenCatalogItemDetailsAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.RequestPushNotificationPermissionAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class210.descriptor = {
-			name = "OpenCatalogItemDetailsAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenCatalogItemDetailsAction"
+			name = "RequestPushNotificationPermissionAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.RequestPushNotificationPermissionAction"
 		}
 
-		v.OpenCatalogItemDetailsAction = class210
+		v.RequestPushNotificationPermissionAction = class210
 	end
 
-	typeRegistry.default:register(v.OpenCatalogItemDetailsAction)
+	typeRegistry.default:register(v.RequestPushNotificationPermissionAction)
 
 	do
 		local class211 = {}
 		class211.__index = class211
 
-		function class211.new(data)
+		function class211.new(p)
 			local v3
 
-			if not (data == nil or data.item_id == nil) then
-				v3 = data.item_id
+			if not (p == nil or p.source == nil) then
+				v3 = p.source
 			end
 
-			local v4
-
-			if not (data == nil or data.item_type == nil) then
-				v4 = data.item_type
-			end
-
-			local v5
-
-			if not (data == nil or data.item_sub_type == nil) then
-				v5 = data.item_sub_type
-			end
-
-			return (setmetatable({ item_id = v3, item_type = v4, item_sub_type = v5 }, class211))
+			return (setmetatable({ source = v3 }, class211))
 		end
 
 		function class211:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.item_id ~= nil then
-				local encoded = self.item_id:encode()
+			if self.source ~= nil then
+				local encoded = self.source:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.item_type ~= nil then
-				local encoded = self.item_type:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.item_sub_type ~= nil then
-				local encoded = self.item_sub_type:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -32726,15 +32728,7 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.item_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.item_type = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.item_sub_type = prop_types.StringProp.decode(v5)
+						result.source = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -32757,60 +32751,32 @@ do
 		function class211:jsonEncode()
 			local v2 = {}
 
-			if self.item_id ~= nil then
-				v2.itemId = self.item_id:jsonEncode()
-			end
-
-			if self.item_type ~= nil then
-				v2.itemType = self.item_type:jsonEncode()
-			end
-
-			if self.item_sub_type ~= nil then
-				v2.itemSubType = self.item_sub_type:jsonEncode()
+			if self.source ~= nil then
+				v2.source = self.source:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class211.jsonDecode(data)
+		function class211.jsonDecode(p)
 			local v2 = class211.new()
 
-			if data.item_id ~= nil then
-				v2.item_id = prop_types.StringProp.jsonDecode(data.item_id)
-			end
-
-			if data.itemId ~= nil then
-				v2.item_id = prop_types.StringProp.jsonDecode(data.itemId)
-			end
-
-			if data.item_type ~= nil then
-				v2.item_type = prop_types.StringProp.jsonDecode(data.item_type)
-			end
-
-			if data.itemType ~= nil then
-				v2.item_type = prop_types.StringProp.jsonDecode(data.itemType)
-			end
-
-			if data.item_sub_type ~= nil then
-				v2.item_sub_type = prop_types.StringProp.jsonDecode(data.item_sub_type)
-			end
-
-			if data.itemSubType ~= nil then
-				v2.item_sub_type = prop_types.StringProp.jsonDecode(data.itemSubType)
+			if p.source ~= nil then
+				v2.source = prop_types.StringProp.jsonDecode(p.source)
 			end
 
 			return v2
 		end
 
 		class211.descriptor = {
-			name = "OpenCatalogItemDetailsAction_Params",
+			name = "RequestPushNotificationPermissionAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenCatalogItemDetailsAction_Params = class211
+		v.RequestPushNotificationPermissionAction_Params = class211
 	end
 
-	typeRegistry.default:register(v.OpenCatalogItemDetailsAction_Params)
+	typeRegistry.default:register(v.RequestPushNotificationPermissionAction_Params)
 
 	do
 		local class212 = {}
@@ -32878,7 +32844,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenItemInfoRowPromptAction_Params.decode(v5)
+						result.action_params = v.OpenBuildCreationChatAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -32951,25 +32917,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenItemInfoRowPromptAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenBuildCreationChatAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenItemInfoRowPromptAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenBuildCreationChatAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class212.descriptor = {
-			name = "OpenItemInfoRowPromptAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenItemInfoRowPromptAction"
+			name = "OpenBuildCreationChatAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenBuildCreationChatAction"
 		}
 
-		v.OpenItemInfoRowPromptAction = class212
+		v.OpenBuildCreationChatAction = class212
 	end
 
-	typeRegistry.default:register(v.OpenItemInfoRowPromptAction)
+	typeRegistry.default:register(v.OpenBuildCreationChatAction)
 
 	do
 		local class213 = {}
@@ -32978,44 +32944,74 @@ do
 		function class213.new(data)
 			local v3
 
-			if not (data == nil or data.title == nil) then
-				v3 = data.title
+			if not (data == nil or data.experience_name == nil) then
+				v3 = data.experience_name
 			end
 
 			local v4
 
-			if not (data == nil or data.message == nil) then
-				v4 = data.message
+			if not (data == nil or data.universe_id == nil) then
+				v4 = data.universe_id
 			end
 
 			local v5
 
-			if not (data == nil or data.sections == nil) then
-				v5 = data.sections
+			if not (data == nil or data.session_id == nil) then
+				v5 = data.session_id
 			end
 
-			return (setmetatable({ title = v3, message = v4, sections = v5 }, class213))
+			local v6
+
+			if not (data == nil or data.place_id == nil) then
+				v6 = data.place_id
+			end
+
+			local v7
+
+			if not (data == nil or data.creator_name == nil) then
+				v7 = data.creator_name
+			end
+
+			return (setmetatable({
+				experience_name = v3,
+				universe_id = v4,
+				session_id = v5,
+				place_id = v6,
+				creator_name = v7
+			}, class213))
 		end
 
 		function class213:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.title ~= nil then
-				local encoded = self.title:encode()
+			if self.experience_name ~= nil then
+				local encoded = self.experience_name:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.message ~= nil then
-				local encoded = self.message:encode()
+			if self.universe_id ~= nil then
+				local encoded = self.universe_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.sections ~= nil then
-				local encoded = self.sections:encode()
+			if self.session_id ~= nil then
+				local encoded = self.session_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.place_id ~= nil then
+				local encoded = self.place_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.creator_name ~= nil then
+				local encoded = self.creator_name:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 5, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -33039,15 +33035,23 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.title = prop_types.StringProp.decode(v5)
+						result.experience_name = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.message = prop_types.StringProp.decode(v5)
+						result.universe_id = prop_types.StringProp.decode(v5)
 					elseif v3 == 3 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.sections = prop_types.ArrayOfStructProp.decode(v5)
+						result.session_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 4 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.place_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 5 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.creator_name = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -33070,16 +33074,24 @@ do
 		function class213:jsonEncode()
 			local v2 = {}
 
-			if self.title ~= nil then
-				v2.title = self.title:jsonEncode()
+			if self.experience_name ~= nil then
+				v2.experienceName = self.experience_name:jsonEncode()
 			end
 
-			if self.message ~= nil then
-				v2.message = self.message:jsonEncode()
+			if self.universe_id ~= nil then
+				v2.universeId = self.universe_id:jsonEncode()
 			end
 
-			if self.sections ~= nil then
-				v2.sections = self.sections:jsonEncode()
+			if self.session_id ~= nil then
+				v2.sessionId = self.session_id:jsonEncode()
+			end
+
+			if self.place_id ~= nil then
+				v2.placeId = self.place_id:jsonEncode()
+			end
+
+			if self.creator_name ~= nil then
+				v2.creatorName = self.creator_name:jsonEncode()
 			end
 
 			return v2
@@ -33088,30 +33100,58 @@ do
 		function class213.jsonDecode(data)
 			local v2 = class213.new()
 
-			if data.title ~= nil then
-				v2.title = prop_types.StringProp.jsonDecode(data.title)
+			if data.experience_name ~= nil then
+				v2.experience_name = prop_types.StringProp.jsonDecode(data.experience_name)
 			end
 
-			if data.message ~= nil then
-				v2.message = prop_types.StringProp.jsonDecode(data.message)
+			if data.experienceName ~= nil then
+				v2.experience_name = prop_types.StringProp.jsonDecode(data.experienceName)
 			end
 
-			if data.sections ~= nil then
-				v2.sections = prop_types.ArrayOfStructProp.jsonDecode(data.sections)
+			if data.universe_id ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
+			end
+
+			if data.universeId ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
+			end
+
+			if data.session_id ~= nil then
+				v2.session_id = prop_types.StringProp.jsonDecode(data.session_id)
+			end
+
+			if data.sessionId ~= nil then
+				v2.session_id = prop_types.StringProp.jsonDecode(data.sessionId)
+			end
+
+			if data.place_id ~= nil then
+				v2.place_id = prop_types.StringProp.jsonDecode(data.place_id)
+			end
+
+			if data.placeId ~= nil then
+				v2.place_id = prop_types.StringProp.jsonDecode(data.placeId)
+			end
+
+			if data.creator_name ~= nil then
+				v2.creator_name = prop_types.StringProp.jsonDecode(data.creator_name)
+			end
+
+			if data.creatorName ~= nil then
+				v2.creator_name = prop_types.StringProp.jsonDecode(data.creatorName)
 			end
 
 			return v2
 		end
 
 		class213.descriptor = {
-			name = "OpenItemInfoRowPromptAction_Params",
+			name = "OpenBuildCreationChatAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenItemInfoRowPromptAction_Params = class213
+		v.OpenBuildCreationChatAction_Params = class213
 	end
 
-	typeRegistry.default:register(v.OpenItemInfoRowPromptAction_Params)
+	typeRegistry.default:register(v.OpenBuildCreationChatAction_Params)
 
 	do
 		local class214 = {}
@@ -33179,7 +33219,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.ToggleCatalogItemFavoriteAction_Params.decode(v5)
+						result.action_params = v.OpenCatalogItemDetailsAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -33252,44 +33292,50 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.ToggleCatalogItemFavoriteAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenCatalogItemDetailsAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.ToggleCatalogItemFavoriteAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenCatalogItemDetailsAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class214.descriptor = {
-			name = "ToggleCatalogItemFavoriteAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.ToggleCatalogItemFavoriteAction"
+			name = "OpenCatalogItemDetailsAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenCatalogItemDetailsAction"
 		}
 
-		v.ToggleCatalogItemFavoriteAction = class214
+		v.OpenCatalogItemDetailsAction = class214
 	end
 
-	typeRegistry.default:register(v.ToggleCatalogItemFavoriteAction)
+	typeRegistry.default:register(v.OpenCatalogItemDetailsAction)
 
 	do
 		local class215 = {}
 		class215.__index = class215
 
-		function class215.new(p)
+		function class215.new(data)
 			local v3
 
-			if not (p == nil or p.item_id == nil) then
-				v3 = p.item_id
+			if not (data == nil or data.item_id == nil) then
+				v3 = data.item_id
 			end
 
 			local v4
 
-			if not (p == nil or p.item_type == nil) then
-				v4 = p.item_type
+			if not (data == nil or data.item_type == nil) then
+				v4 = data.item_type
 			end
 
-			return (setmetatable({ item_id = v3, item_type = v4 }, class215))
+			local v5
+
+			if not (data == nil or data.item_sub_type == nil) then
+				v5 = data.item_sub_type
+			end
+
+			return (setmetatable({ item_id = v3, item_type = v4, item_sub_type = v5 }, class215))
 		end
 
 		function class215:encode()
@@ -33305,6 +33351,12 @@ do
 			if self.item_type ~= nil then
 				local encoded = self.item_type:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.item_sub_type ~= nil then
+				local encoded = self.item_sub_type:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -33333,6 +33385,10 @@ do
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
 						result.item_type = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.item_sub_type = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -33363,6 +33419,10 @@ do
 				v2.itemType = self.item_type:jsonEncode()
 			end
 
+			if self.item_sub_type ~= nil then
+				v2.itemSubType = self.item_sub_type:jsonEncode()
+			end
+
 			return v2
 		end
 
@@ -33385,18 +33445,26 @@ do
 				v2.item_type = prop_types.StringProp.jsonDecode(data.itemType)
 			end
 
+			if data.item_sub_type ~= nil then
+				v2.item_sub_type = prop_types.StringProp.jsonDecode(data.item_sub_type)
+			end
+
+			if data.itemSubType ~= nil then
+				v2.item_sub_type = prop_types.StringProp.jsonDecode(data.itemSubType)
+			end
+
 			return v2
 		end
 
 		class215.descriptor = {
-			name = "ToggleCatalogItemFavoriteAction_Params",
+			name = "OpenCatalogItemDetailsAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.ToggleCatalogItemFavoriteAction_Params = class215
+		v.OpenCatalogItemDetailsAction_Params = class215
 	end
 
-	typeRegistry.default:register(v.ToggleCatalogItemFavoriteAction_Params)
+	typeRegistry.default:register(v.OpenCatalogItemDetailsAction_Params)
 
 	do
 		local class216 = {}
@@ -33464,7 +33532,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenCatalogItemExperiencesAction_Params.decode(v5)
+						result.action_params = v.OpenItemInfoRowPromptAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -33537,25 +33605,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenCatalogItemExperiencesAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenItemInfoRowPromptAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenCatalogItemExperiencesAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenItemInfoRowPromptAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class216.descriptor = {
-			name = "OpenCatalogItemExperiencesAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenCatalogItemExperiencesAction"
+			name = "OpenItemInfoRowPromptAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenItemInfoRowPromptAction"
 		}
 
-		v.OpenCatalogItemExperiencesAction = class216
+		v.OpenItemInfoRowPromptAction = class216
 	end
 
-	typeRegistry.default:register(v.OpenCatalogItemExperiencesAction)
+	typeRegistry.default:register(v.OpenItemInfoRowPromptAction)
 
 	do
 		local class217 = {}
@@ -33564,61 +33632,44 @@ do
 		function class217.new(data)
 			local v3
 
-			if not (data == nil or data.item_id == nil) then
-				v3 = data.item_id
+			if not (data == nil or data.title == nil) then
+				v3 = data.title
 			end
 
 			local v4
 
-			if not (data == nil or data.item_type == nil) then
-				v4 = data.item_type
+			if not (data == nil or data.message == nil) then
+				v4 = data.message
 			end
 
 			local v5
 
-			if not (data == nil or data.collectible_item_id == nil) then
-				v5 = data.collectible_item_id
+			if not (data == nil or data.sections == nil) then
+				v5 = data.sections
 			end
 
-			local v6
-
-			if not (data == nil or data.is_limited == nil) then
-				v6 = data.is_limited
-			end
-
-			return (setmetatable({
-				item_id = v3,
-				item_type = v4,
-				collectible_item_id = v5,
-				is_limited = v6
-			}, class217))
+			return (setmetatable({ title = v3, message = v4, sections = v5 }, class217))
 		end
 
 		function class217:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.item_id ~= nil then
-				local encoded = self.item_id:encode()
+			if self.title ~= nil then
+				local encoded = self.title:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.item_type ~= nil then
-				local encoded = self.item_type:encode()
+			if self.message ~= nil then
+				local encoded = self.message:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.collectible_item_id ~= nil then
-				local encoded = self.collectible_item_id:encode()
+			if self.sections ~= nil then
+				local encoded = self.sections:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.is_limited ~= nil then
-				local encoded = self.is_limited:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -33642,19 +33693,15 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.item_id = prop_types.StringProp.decode(v5)
+						result.title = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.item_type = prop_types.StringProp.decode(v5)
+						result.message = prop_types.StringProp.decode(v5)
 					elseif v3 == 3 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.collectible_item_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 4 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.is_limited = prop_types.BoolProp.decode(v5)
+						result.sections = prop_types.ArrayOfStructProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -33677,20 +33724,16 @@ do
 		function class217:jsonEncode()
 			local v2 = {}
 
-			if self.item_id ~= nil then
-				v2.itemId = self.item_id:jsonEncode()
+			if self.title ~= nil then
+				v2.title = self.title:jsonEncode()
 			end
 
-			if self.item_type ~= nil then
-				v2.itemType = self.item_type:jsonEncode()
+			if self.message ~= nil then
+				v2.message = self.message:jsonEncode()
 			end
 
-			if self.collectible_item_id ~= nil then
-				v2.collectibleItemId = self.collectible_item_id:jsonEncode()
-			end
-
-			if self.is_limited ~= nil then
-				v2.isLimited = self.is_limited:jsonEncode()
+			if self.sections ~= nil then
+				v2.sections = self.sections:jsonEncode()
 			end
 
 			return v2
@@ -33699,50 +33742,30 @@ do
 		function class217.jsonDecode(data)
 			local v2 = class217.new()
 
-			if data.item_id ~= nil then
-				v2.item_id = prop_types.StringProp.jsonDecode(data.item_id)
+			if data.title ~= nil then
+				v2.title = prop_types.StringProp.jsonDecode(data.title)
 			end
 
-			if data.itemId ~= nil then
-				v2.item_id = prop_types.StringProp.jsonDecode(data.itemId)
+			if data.message ~= nil then
+				v2.message = prop_types.StringProp.jsonDecode(data.message)
 			end
 
-			if data.item_type ~= nil then
-				v2.item_type = prop_types.StringProp.jsonDecode(data.item_type)
-			end
-
-			if data.itemType ~= nil then
-				v2.item_type = prop_types.StringProp.jsonDecode(data.itemType)
-			end
-
-			if data.collectible_item_id ~= nil then
-				v2.collectible_item_id = prop_types.StringProp.jsonDecode(data.collectible_item_id)
-			end
-
-			if data.collectibleItemId ~= nil then
-				v2.collectible_item_id = prop_types.StringProp.jsonDecode(data.collectibleItemId)
-			end
-
-			if data.is_limited ~= nil then
-				v2.is_limited = prop_types.BoolProp.jsonDecode(data.is_limited)
-			end
-
-			if data.isLimited ~= nil then
-				v2.is_limited = prop_types.BoolProp.jsonDecode(data.isLimited)
+			if data.sections ~= nil then
+				v2.sections = prop_types.ArrayOfStructProp.jsonDecode(data.sections)
 			end
 
 			return v2
 		end
 
 		class217.descriptor = {
-			name = "OpenCatalogItemExperiencesAction_Params",
+			name = "OpenItemInfoRowPromptAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenCatalogItemExperiencesAction_Params = class217
+		v.OpenItemInfoRowPromptAction_Params = class217
 	end
 
-	typeRegistry.default:register(v.OpenCatalogItemExperiencesAction_Params)
+	typeRegistry.default:register(v.OpenItemInfoRowPromptAction_Params)
 
 	do
 		local class218 = {}
@@ -33810,7 +33833,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenCatalogItemCreatorProfileAction_Params.decode(v5)
+						result.action_params = v.ToggleCatalogItemFavoriteAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -33883,25 +33906,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenCatalogItemCreatorProfileAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.ToggleCatalogItemFavoriteAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenCatalogItemCreatorProfileAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.ToggleCatalogItemFavoriteAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class218.descriptor = {
-			name = "OpenCatalogItemCreatorProfileAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenCatalogItemCreatorProfileAction"
+			name = "ToggleCatalogItemFavoriteAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.ToggleCatalogItemFavoriteAction"
 		}
 
-		v.OpenCatalogItemCreatorProfileAction = class218
+		v.ToggleCatalogItemFavoriteAction = class218
 	end
 
-	typeRegistry.default:register(v.OpenCatalogItemCreatorProfileAction)
+	typeRegistry.default:register(v.ToggleCatalogItemFavoriteAction)
 
 	do
 		local class219 = {}
@@ -33910,31 +33933,31 @@ do
 		function class219.new(p)
 			local v3
 
-			if not (p == nil or p.creator_id == nil) then
-				v3 = p.creator_id
+			if not (p == nil or p.item_id == nil) then
+				v3 = p.item_id
 			end
 
 			local v4
 
-			if not (p == nil or p.creator_type == nil) then
-				v4 = p.creator_type
+			if not (p == nil or p.item_type == nil) then
+				v4 = p.item_type
 			end
 
-			return (setmetatable({ creator_id = v3, creator_type = v4 }, class219))
+			return (setmetatable({ item_id = v3, item_type = v4 }, class219))
 		end
 
 		function class219:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.creator_id ~= nil then
-				local encoded = self.creator_id:encode()
+			if self.item_id ~= nil then
+				local encoded = self.item_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.creator_type ~= nil then
-				local encoded = self.creator_type:encode()
+			if self.item_type ~= nil then
+				local encoded = self.item_type:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
@@ -33959,11 +33982,11 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.creator_id = prop_types.StringProp.decode(v5)
+						result.item_id = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.creator_type = prop_types.StringProp.decode(v5)
+						result.item_type = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -33986,12 +34009,12 @@ do
 		function class219:jsonEncode()
 			local v2 = {}
 
-			if self.creator_id ~= nil then
-				v2.creatorId = self.creator_id:jsonEncode()
+			if self.item_id ~= nil then
+				v2.itemId = self.item_id:jsonEncode()
 			end
 
-			if self.creator_type ~= nil then
-				v2.creatorType = self.creator_type:jsonEncode()
+			if self.item_type ~= nil then
+				v2.itemType = self.item_type:jsonEncode()
 			end
 
 			return v2
@@ -34000,34 +34023,34 @@ do
 		function class219.jsonDecode(data)
 			local v2 = class219.new()
 
-			if data.creator_id ~= nil then
-				v2.creator_id = prop_types.StringProp.jsonDecode(data.creator_id)
+			if data.item_id ~= nil then
+				v2.item_id = prop_types.StringProp.jsonDecode(data.item_id)
 			end
 
-			if data.creatorId ~= nil then
-				v2.creator_id = prop_types.StringProp.jsonDecode(data.creatorId)
+			if data.itemId ~= nil then
+				v2.item_id = prop_types.StringProp.jsonDecode(data.itemId)
 			end
 
-			if data.creator_type ~= nil then
-				v2.creator_type = prop_types.StringProp.jsonDecode(data.creator_type)
+			if data.item_type ~= nil then
+				v2.item_type = prop_types.StringProp.jsonDecode(data.item_type)
 			end
 
-			if data.creatorType ~= nil then
-				v2.creator_type = prop_types.StringProp.jsonDecode(data.creatorType)
+			if data.itemType ~= nil then
+				v2.item_type = prop_types.StringProp.jsonDecode(data.itemType)
 			end
 
 			return v2
 		end
 
 		class219.descriptor = {
-			name = "OpenCatalogItemCreatorProfileAction_Params",
+			name = "ToggleCatalogItemFavoriteAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenCatalogItemCreatorProfileAction_Params = class219
+		v.ToggleCatalogItemFavoriteAction_Params = class219
 	end
 
-	typeRegistry.default:register(v.OpenCatalogItemCreatorProfileAction_Params)
+	typeRegistry.default:register(v.ToggleCatalogItemFavoriteAction_Params)
 
 	do
 		local class220 = {}
@@ -34095,7 +34118,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.PlayCatalogItemAttributionExperienceAction_Params.decode(v5)
+						result.action_params = v.OpenCatalogItemExperiencesAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -34168,47 +34191,88 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.PlayCatalogItemAttributionExperienceAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenCatalogItemExperiencesAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.PlayCatalogItemAttributionExperienceAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenCatalogItemExperiencesAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class220.descriptor = {
-			name = "PlayCatalogItemAttributionExperienceAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.PlayCatalogItemAttributionExperienceAction"
+			name = "OpenCatalogItemExperiencesAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenCatalogItemExperiencesAction"
 		}
 
-		v.PlayCatalogItemAttributionExperienceAction = class220
+		v.OpenCatalogItemExperiencesAction = class220
 	end
 
-	typeRegistry.default:register(v.PlayCatalogItemAttributionExperienceAction)
+	typeRegistry.default:register(v.OpenCatalogItemExperiencesAction)
 
 	do
 		local class221 = {}
 		class221.__index = class221
 
-		function class221.new(p)
+		function class221.new(data)
 			local v3
 
-			if not (p == nil or p.universe_id == nil) then
-				v3 = p.universe_id
+			if not (data == nil or data.item_id == nil) then
+				v3 = data.item_id
 			end
 
-			return (setmetatable({ universe_id = v3 }, class221))
+			local v4
+
+			if not (data == nil or data.item_type == nil) then
+				v4 = data.item_type
+			end
+
+			local v5
+
+			if not (data == nil or data.collectible_item_id == nil) then
+				v5 = data.collectible_item_id
+			end
+
+			local v6
+
+			if not (data == nil or data.is_limited == nil) then
+				v6 = data.is_limited
+			end
+
+			return (setmetatable({
+				item_id = v3,
+				item_type = v4,
+				collectible_item_id = v5,
+				is_limited = v6
+			}, class221))
 		end
 
 		function class221:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.universe_id ~= nil then
-				local encoded = self.universe_id:encode()
+			if self.item_id ~= nil then
+				local encoded = self.item_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.item_type ~= nil then
+				local encoded = self.item_type:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.collectible_item_id ~= nil then
+				local encoded = self.collectible_item_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.is_limited ~= nil then
+				local encoded = self.is_limited:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -34232,7 +34296,19 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.universe_id = prop_types.StringProp.decode(v5)
+						result.item_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.item_type = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.collectible_item_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 4 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.is_limited = prop_types.BoolProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -34255,36 +34331,72 @@ do
 		function class221:jsonEncode()
 			local v2 = {}
 
-			if self.universe_id ~= nil then
-				v2.universeId = self.universe_id:jsonEncode()
+			if self.item_id ~= nil then
+				v2.itemId = self.item_id:jsonEncode()
+			end
+
+			if self.item_type ~= nil then
+				v2.itemType = self.item_type:jsonEncode()
+			end
+
+			if self.collectible_item_id ~= nil then
+				v2.collectibleItemId = self.collectible_item_id:jsonEncode()
+			end
+
+			if self.is_limited ~= nil then
+				v2.isLimited = self.is_limited:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class221.jsonDecode(p)
+		function class221.jsonDecode(data)
 			local v2 = class221.new()
 
-			if p.universe_id ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(p.universe_id)
+			if data.item_id ~= nil then
+				v2.item_id = prop_types.StringProp.jsonDecode(data.item_id)
 			end
 
-			if p.universeId ~= nil then
-				v2.universe_id = prop_types.StringProp.jsonDecode(p.universeId)
+			if data.itemId ~= nil then
+				v2.item_id = prop_types.StringProp.jsonDecode(data.itemId)
+			end
+
+			if data.item_type ~= nil then
+				v2.item_type = prop_types.StringProp.jsonDecode(data.item_type)
+			end
+
+			if data.itemType ~= nil then
+				v2.item_type = prop_types.StringProp.jsonDecode(data.itemType)
+			end
+
+			if data.collectible_item_id ~= nil then
+				v2.collectible_item_id = prop_types.StringProp.jsonDecode(data.collectible_item_id)
+			end
+
+			if data.collectibleItemId ~= nil then
+				v2.collectible_item_id = prop_types.StringProp.jsonDecode(data.collectibleItemId)
+			end
+
+			if data.is_limited ~= nil then
+				v2.is_limited = prop_types.BoolProp.jsonDecode(data.is_limited)
+			end
+
+			if data.isLimited ~= nil then
+				v2.is_limited = prop_types.BoolProp.jsonDecode(data.isLimited)
 			end
 
 			return v2
 		end
 
 		class221.descriptor = {
-			name = "PlayCatalogItemAttributionExperienceAction_Params",
+			name = "OpenCatalogItemExperiencesAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.PlayCatalogItemAttributionExperienceAction_Params = class221
+		v.OpenCatalogItemExperiencesAction_Params = class221
 	end
 
-	typeRegistry.default:register(v.PlayCatalogItemAttributionExperienceAction_Params)
+	typeRegistry.default:register(v.OpenCatalogItemExperiencesAction_Params)
 
 	do
 		local class222 = {}
@@ -34352,7 +34464,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenCatalogItemResellersAction_Params.decode(v5)
+						result.action_params = v.OpenCatalogItemCreatorProfileAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -34425,71 +34537,59 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenCatalogItemResellersAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenCatalogItemCreatorProfileAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenCatalogItemResellersAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenCatalogItemCreatorProfileAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class222.descriptor = {
-			name = "OpenCatalogItemResellersAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenCatalogItemResellersAction"
+			name = "OpenCatalogItemCreatorProfileAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenCatalogItemCreatorProfileAction"
 		}
 
-		v.OpenCatalogItemResellersAction = class222
+		v.OpenCatalogItemCreatorProfileAction = class222
 	end
 
-	typeRegistry.default:register(v.OpenCatalogItemResellersAction)
+	typeRegistry.default:register(v.OpenCatalogItemCreatorProfileAction)
 
 	do
 		local class223 = {}
 		class223.__index = class223
 
-		function class223.new(data)
+		function class223.new(p)
 			local v3
 
-			if not (data == nil or data.item_id == nil) then
-				v3 = data.item_id
+			if not (p == nil or p.creator_id == nil) then
+				v3 = p.creator_id
 			end
 
 			local v4
 
-			if not (data == nil or data.item_type == nil) then
-				v4 = data.item_type
+			if not (p == nil or p.creator_type == nil) then
+				v4 = p.creator_type
 			end
 
-			local v5
-
-			if not (data == nil or data.collectible_item_id == nil) then
-				v5 = data.collectible_item_id
-			end
-
-			return (setmetatable({ item_id = v3, item_type = v4, collectible_item_id = v5 }, class223))
+			return (setmetatable({ creator_id = v3, creator_type = v4 }, class223))
 		end
 
 		function class223:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.item_id ~= nil then
-				local encoded = self.item_id:encode()
+			if self.creator_id ~= nil then
+				local encoded = self.creator_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.item_type ~= nil then
-				local encoded = self.item_type:encode()
+			if self.creator_type ~= nil then
+				local encoded = self.creator_type:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.collectible_item_id ~= nil then
-				local encoded = self.collectible_item_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -34513,15 +34613,11 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.item_id = prop_types.StringProp.decode(v5)
+						result.creator_id = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.item_type = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.collectible_item_id = prop_types.StringProp.decode(v5)
+						result.creator_type = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -34544,16 +34640,12 @@ do
 		function class223:jsonEncode()
 			local v2 = {}
 
-			if self.item_id ~= nil then
-				v2.itemId = self.item_id:jsonEncode()
+			if self.creator_id ~= nil then
+				v2.creatorId = self.creator_id:jsonEncode()
 			end
 
-			if self.item_type ~= nil then
-				v2.itemType = self.item_type:jsonEncode()
-			end
-
-			if self.collectible_item_id ~= nil then
-				v2.collectibleItemId = self.collectible_item_id:jsonEncode()
+			if self.creator_type ~= nil then
+				v2.creatorType = self.creator_type:jsonEncode()
 			end
 
 			return v2
@@ -34562,42 +34654,34 @@ do
 		function class223.jsonDecode(data)
 			local v2 = class223.new()
 
-			if data.item_id ~= nil then
-				v2.item_id = prop_types.StringProp.jsonDecode(data.item_id)
+			if data.creator_id ~= nil then
+				v2.creator_id = prop_types.StringProp.jsonDecode(data.creator_id)
 			end
 
-			if data.itemId ~= nil then
-				v2.item_id = prop_types.StringProp.jsonDecode(data.itemId)
+			if data.creatorId ~= nil then
+				v2.creator_id = prop_types.StringProp.jsonDecode(data.creatorId)
 			end
 
-			if data.item_type ~= nil then
-				v2.item_type = prop_types.StringProp.jsonDecode(data.item_type)
+			if data.creator_type ~= nil then
+				v2.creator_type = prop_types.StringProp.jsonDecode(data.creator_type)
 			end
 
-			if data.itemType ~= nil then
-				v2.item_type = prop_types.StringProp.jsonDecode(data.itemType)
-			end
-
-			if data.collectible_item_id ~= nil then
-				v2.collectible_item_id = prop_types.StringProp.jsonDecode(data.collectible_item_id)
-			end
-
-			if data.collectibleItemId ~= nil then
-				v2.collectible_item_id = prop_types.StringProp.jsonDecode(data.collectibleItemId)
+			if data.creatorType ~= nil then
+				v2.creator_type = prop_types.StringProp.jsonDecode(data.creatorType)
 			end
 
 			return v2
 		end
 
 		class223.descriptor = {
-			name = "OpenCatalogItemResellersAction_Params",
+			name = "OpenCatalogItemCreatorProfileAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenCatalogItemResellersAction_Params = class223
+		v.OpenCatalogItemCreatorProfileAction_Params = class223
 	end
 
-	typeRegistry.default:register(v.OpenCatalogItemResellersAction_Params)
+	typeRegistry.default:register(v.OpenCatalogItemCreatorProfileAction_Params)
 
 	do
 		local class224 = {}
@@ -34665,7 +34749,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.PurchaseCatalogItemFromStockAction_Params.decode(v5)
+						result.action_params = v.PlayCatalogItemAttributionExperienceAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -34738,101 +34822,47 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.PurchaseCatalogItemFromStockAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.PlayCatalogItemAttributionExperienceAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.PurchaseCatalogItemFromStockAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.PlayCatalogItemAttributionExperienceAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class224.descriptor = {
-			name = "PurchaseCatalogItemFromStockAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.PurchaseCatalogItemFromStockAction"
+			name = "PlayCatalogItemAttributionExperienceAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.PlayCatalogItemAttributionExperienceAction"
 		}
 
-		v.PurchaseCatalogItemFromStockAction = class224
+		v.PlayCatalogItemAttributionExperienceAction = class224
 	end
 
-	typeRegistry.default:register(v.PurchaseCatalogItemFromStockAction)
+	typeRegistry.default:register(v.PlayCatalogItemAttributionExperienceAction)
 
 	do
 		local class225 = {}
 		class225.__index = class225
 
-		function class225.new(data)
+		function class225.new(p)
 			local v3
 
-			if not (data == nil or data.item_id == nil) then
-				v3 = data.item_id
+			if not (p == nil or p.universe_id == nil) then
+				v3 = p.universe_id
 			end
 
-			local v4
-
-			if not (data == nil or data.item_type == nil) then
-				v4 = data.item_type
-			end
-
-			local v5
-
-			if not (data == nil or data.price == nil) then
-				v5 = data.price
-			end
-
-			local v6
-
-			if not (data == nil or data.seller_id == nil) then
-				v6 = data.seller_id
-			end
-
-			local v7
-
-			if not (data == nil or data.seller_name == nil) then
-				v7 = data.seller_name
-			end
-
-			return (setmetatable({
-				item_id = v3,
-				item_type = v4,
-				price = v5,
-				seller_id = v6,
-				seller_name = v7
-			}, class225))
+			return (setmetatable({ universe_id = v3 }, class225))
 		end
 
 		function class225:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.item_id ~= nil then
-				local encoded = self.item_id:encode()
+			if self.universe_id ~= nil then
+				local encoded = self.universe_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.item_type ~= nil then
-				local encoded = self.item_type:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.price ~= nil then
-				local encoded = self.price:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.seller_id ~= nil then
-				local encoded = self.seller_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.seller_name ~= nil then
-				local encoded = self.seller_name:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 5, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -34856,23 +34886,7 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.item_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.item_type = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.price = prop_types.Int64Prop.decode(v5)
-					elseif v3 == 4 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.seller_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 5 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.seller_name = prop_types.StringProp.decode(v5)
+						result.universe_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -34895,80 +34909,36 @@ do
 		function class225:jsonEncode()
 			local v2 = {}
 
-			if self.item_id ~= nil then
-				v2.itemId = self.item_id:jsonEncode()
-			end
-
-			if self.item_type ~= nil then
-				v2.itemType = self.item_type:jsonEncode()
-			end
-
-			if self.price ~= nil then
-				v2.price = self.price:jsonEncode()
-			end
-
-			if self.seller_id ~= nil then
-				v2.sellerId = self.seller_id:jsonEncode()
-			end
-
-			if self.seller_name ~= nil then
-				v2.sellerName = self.seller_name:jsonEncode()
+			if self.universe_id ~= nil then
+				v2.universeId = self.universe_id:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class225.jsonDecode(data)
+		function class225.jsonDecode(p)
 			local v2 = class225.new()
 
-			if data.item_id ~= nil then
-				v2.item_id = prop_types.StringProp.jsonDecode(data.item_id)
+			if p.universe_id ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(p.universe_id)
 			end
 
-			if data.itemId ~= nil then
-				v2.item_id = prop_types.StringProp.jsonDecode(data.itemId)
-			end
-
-			if data.item_type ~= nil then
-				v2.item_type = prop_types.StringProp.jsonDecode(data.item_type)
-			end
-
-			if data.itemType ~= nil then
-				v2.item_type = prop_types.StringProp.jsonDecode(data.itemType)
-			end
-
-			if data.price ~= nil then
-				v2.price = prop_types.Int64Prop.jsonDecode(data.price)
-			end
-
-			if data.seller_id ~= nil then
-				v2.seller_id = prop_types.StringProp.jsonDecode(data.seller_id)
-			end
-
-			if data.sellerId ~= nil then
-				v2.seller_id = prop_types.StringProp.jsonDecode(data.sellerId)
-			end
-
-			if data.seller_name ~= nil then
-				v2.seller_name = prop_types.StringProp.jsonDecode(data.seller_name)
-			end
-
-			if data.sellerName ~= nil then
-				v2.seller_name = prop_types.StringProp.jsonDecode(data.sellerName)
+			if p.universeId ~= nil then
+				v2.universe_id = prop_types.StringProp.jsonDecode(p.universeId)
 			end
 
 			return v2
 		end
 
 		class225.descriptor = {
-			name = "PurchaseCatalogItemFromStockAction_Params",
+			name = "PlayCatalogItemAttributionExperienceAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.PurchaseCatalogItemFromStockAction_Params = class225
+		v.PlayCatalogItemAttributionExperienceAction_Params = class225
 	end
 
-	typeRegistry.default:register(v.PurchaseCatalogItemFromStockAction_Params)
+	typeRegistry.default:register(v.PlayCatalogItemAttributionExperienceAction_Params)
 
 	do
 		local class226 = {}
@@ -35036,7 +35006,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenCatalogItemOwnershipAction_Params.decode(v5)
+						result.action_params = v.OpenCatalogItemResellersAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -35109,25 +35079,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenCatalogItemOwnershipAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenCatalogItemResellersAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenCatalogItemOwnershipAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenCatalogItemResellersAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class226.descriptor = {
-			name = "OpenCatalogItemOwnershipAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenCatalogItemOwnershipAction"
+			name = "OpenCatalogItemResellersAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenCatalogItemResellersAction"
 		}
 
-		v.OpenCatalogItemOwnershipAction = class226
+		v.OpenCatalogItemResellersAction = class226
 	end
 
-	typeRegistry.default:register(v.OpenCatalogItemOwnershipAction)
+	typeRegistry.default:register(v.OpenCatalogItemResellersAction)
 
 	do
 		local class227 = {}
@@ -35274,14 +35244,14 @@ do
 		end
 
 		class227.descriptor = {
-			name = "OpenCatalogItemOwnershipAction_Params",
+			name = "OpenCatalogItemResellersAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenCatalogItemOwnershipAction_Params = class227
+		v.OpenCatalogItemResellersAction_Params = class227
 	end
 
-	typeRegistry.default:register(v.OpenCatalogItemOwnershipAction_Params)
+	typeRegistry.default:register(v.OpenCatalogItemResellersAction_Params)
 
 	do
 		local class228 = {}
@@ -35349,7 +35319,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.TryOnCatalogItemAction_Params.decode(v5)
+						result.action_params = v.PurchaseCatalogItemFromStockAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -35422,25 +35392,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.TryOnCatalogItemAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.PurchaseCatalogItemFromStockAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.TryOnCatalogItemAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.PurchaseCatalogItemFromStockAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class228.descriptor = {
-			name = "TryOnCatalogItemAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.TryOnCatalogItemAction"
+			name = "PurchaseCatalogItemFromStockAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.PurchaseCatalogItemFromStockAction"
 		}
 
-		v.TryOnCatalogItemAction = class228
+		v.PurchaseCatalogItemFromStockAction = class228
 	end
 
-	typeRegistry.default:register(v.TryOnCatalogItemAction)
+	typeRegistry.default:register(v.PurchaseCatalogItemFromStockAction)
 
 	do
 		local class229 = {}
@@ -35461,14 +35431,698 @@ do
 
 			local v5
 
+			if not (data == nil or data.price == nil) then
+				v5 = data.price
+			end
+
+			local v6
+
+			if not (data == nil or data.seller_id == nil) then
+				v6 = data.seller_id
+			end
+
+			local v7
+
+			if not (data == nil or data.seller_name == nil) then
+				v7 = data.seller_name
+			end
+
+			return (setmetatable({
+				item_id = v3,
+				item_type = v4,
+				price = v5,
+				seller_id = v6,
+				seller_name = v7
+			}, class229))
+		end
+
+		function class229:encode()
+			local v2 = buffer.create(0)
+			local v3 = 0
+
+			if self.item_id ~= nil then
+				local encoded = self.item_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.item_type ~= nil then
+				local encoded = self.item_type:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.price ~= nil then
+				local encoded = self.price:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.seller_id ~= nil then
+				local encoded = self.seller_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.seller_name ~= nil then
+				local encoded = self.seller_name:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 5, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
+		end
+
+		function class229.decode(buf: buffer)
+			local result = class229.new()
+			local v2 = 0
+
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
+
+				if v4 == proto.wireTypes.varint then
+					local v5
+					v5, v2 = proto.readVarInt(buf, v2)
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.item_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.item_type = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.price = prop_types.Int64Prop.decode(v5)
+					elseif v3 == 4 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.seller_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 5 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.seller_name = prop_types.StringProp.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
+
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
+				else
+					error("Unsupported wire type: " .. v4)
+				end
+			end
+
+			return result
+		end
+
+		function class229:jsonEncode()
+			local v2 = {}
+
+			if self.item_id ~= nil then
+				v2.itemId = self.item_id:jsonEncode()
+			end
+
+			if self.item_type ~= nil then
+				v2.itemType = self.item_type:jsonEncode()
+			end
+
+			if self.price ~= nil then
+				v2.price = self.price:jsonEncode()
+			end
+
+			if self.seller_id ~= nil then
+				v2.sellerId = self.seller_id:jsonEncode()
+			end
+
+			if self.seller_name ~= nil then
+				v2.sellerName = self.seller_name:jsonEncode()
+			end
+
+			return v2
+		end
+
+		function class229.jsonDecode(data)
+			local v2 = class229.new()
+
+			if data.item_id ~= nil then
+				v2.item_id = prop_types.StringProp.jsonDecode(data.item_id)
+			end
+
+			if data.itemId ~= nil then
+				v2.item_id = prop_types.StringProp.jsonDecode(data.itemId)
+			end
+
+			if data.item_type ~= nil then
+				v2.item_type = prop_types.StringProp.jsonDecode(data.item_type)
+			end
+
+			if data.itemType ~= nil then
+				v2.item_type = prop_types.StringProp.jsonDecode(data.itemType)
+			end
+
+			if data.price ~= nil then
+				v2.price = prop_types.Int64Prop.jsonDecode(data.price)
+			end
+
+			if data.seller_id ~= nil then
+				v2.seller_id = prop_types.StringProp.jsonDecode(data.seller_id)
+			end
+
+			if data.sellerId ~= nil then
+				v2.seller_id = prop_types.StringProp.jsonDecode(data.sellerId)
+			end
+
+			if data.seller_name ~= nil then
+				v2.seller_name = prop_types.StringProp.jsonDecode(data.seller_name)
+			end
+
+			if data.sellerName ~= nil then
+				v2.seller_name = prop_types.StringProp.jsonDecode(data.sellerName)
+			end
+
+			return v2
+		end
+
+		class229.descriptor = {
+			name = "PurchaseCatalogItemFromStockAction_Params",
+			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
+		}
+
+		v.PurchaseCatalogItemFromStockAction_Params = class229
+	end
+
+	typeRegistry.default:register(v.PurchaseCatalogItemFromStockAction_Params)
+
+	do
+		local class230 = {}
+		class230.__index = class230
+
+		function class230.new(p)
+			local v3
+
+			if p == nil or p.action_type == nil then
+				v3 = assert(v.ActionType.fromNumber(0), "Enum has no 0 default")
+			else
+				v3 = p.action_type
+			end
+
+			local v4
+
+			if not (p == nil or p.action_params == nil) then
+				v4 = p.action_params
+			end
+
+			return (setmetatable({ action_type = v3, action_params = v4 }, class230))
+		end
+
+		function class230:encode()
+			local v2 = buffer.create(0)
+			local v3 = 0
+
+			if
+				self.action_type ~= nil
+				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
+			then
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.varint)
+				v2, v3 = proto.writeVarInt(v4, v5, v.ActionType.toNumber(self.action_type))
+			end
+
+			if self.action_params ~= nil then
+				local encoded = self.action_params:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
+		end
+
+		function class230.decode(buf: buffer)
+			local result = class230.new()
+			local v2 = 0
+
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
+
+				if v4 == proto.wireTypes.varint then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readVarIntI32(buf, v2)
+						result.action_type = v.ActionType.fromNumber(v5) or v5
+					else
+						local v5
+						v5, v2 = proto.readVarInt(buf, v2)
+					end
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.action_params = v.OpenCatalogItemOwnershipAction_Params.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
+
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
+				else
+					error("Unsupported wire type: " .. v4)
+				end
+			end
+
+			return result
+		end
+
+		function class230:jsonEncode()
+			local v2 = {}
+
+			if
+				self.action_type ~= nil
+				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
+			then
+				local v3
+
+				if typeof(self.action_type) == "number" then
+					v3 = self.action_type
+				else
+					v3 = v.ActionType.toNumber(self.action_type)
+				end
+
+				v2.actionType = v3
+			end
+
+			if self.action_params ~= nil then
+				v2.actionParams = self.action_params:jsonEncode()
+			end
+
+			return v2
+		end
+
+		function class230.jsonDecode(data)
+			local v2 = class230.new()
+
+			if data.action_type ~= nil then
+				local v3
+
+				if typeof(data.action_type) == "number" then
+					v3 = v.ActionType.fromNumber(data.action_type) or data.action_type
+				else
+					v3 = v.ActionType.fromName(data.action_type) or data.action_type
+				end
+
+				v2.action_type = v3
+			end
+
+			if data.actionType ~= nil then
+				local v3
+
+				if typeof(data.actionType) == "number" then
+					v3 = v.ActionType.fromNumber(data.actionType) or data.actionType
+				else
+					v3 = v.ActionType.fromName(data.actionType) or data.actionType
+				end
+
+				v2.action_type = v3
+			end
+
+			if data.action_params ~= nil then
+				v2.action_params = v.OpenCatalogItemOwnershipAction_Params.jsonDecode(data.action_params)
+			end
+
+			if data.actionParams ~= nil then
+				v2.action_params = v.OpenCatalogItemOwnershipAction_Params.jsonDecode(data.actionParams)
+			end
+
+			return v2
+		end
+
+		class230.descriptor = {
+			name = "OpenCatalogItemOwnershipAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenCatalogItemOwnershipAction"
+		}
+
+		v.OpenCatalogItemOwnershipAction = class230
+	end
+
+	typeRegistry.default:register(v.OpenCatalogItemOwnershipAction)
+
+	do
+		local class231 = {}
+		class231.__index = class231
+
+		function class231.new(data)
+			local v3
+
+			if not (data == nil or data.item_id == nil) then
+				v3 = data.item_id
+			end
+
+			local v4
+
+			if not (data == nil or data.item_type == nil) then
+				v4 = data.item_type
+			end
+
+			local v5
+
+			if not (data == nil or data.collectible_item_id == nil) then
+				v5 = data.collectible_item_id
+			end
+
+			return (setmetatable({ item_id = v3, item_type = v4, collectible_item_id = v5 }, class231))
+		end
+
+		function class231:encode()
+			local v2 = buffer.create(0)
+			local v3 = 0
+
+			if self.item_id ~= nil then
+				local encoded = self.item_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.item_type ~= nil then
+				local encoded = self.item_type:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.collectible_item_id ~= nil then
+				local encoded = self.collectible_item_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
+		end
+
+		function class231.decode(buf: buffer)
+			local result = class231.new()
+			local v2 = 0
+
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
+
+				if v4 == proto.wireTypes.varint then
+					local v5
+					v5, v2 = proto.readVarInt(buf, v2)
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.item_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.item_type = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.collectible_item_id = prop_types.StringProp.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
+
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
+				else
+					error("Unsupported wire type: " .. v4)
+				end
+			end
+
+			return result
+		end
+
+		function class231:jsonEncode()
+			local v2 = {}
+
+			if self.item_id ~= nil then
+				v2.itemId = self.item_id:jsonEncode()
+			end
+
+			if self.item_type ~= nil then
+				v2.itemType = self.item_type:jsonEncode()
+			end
+
+			if self.collectible_item_id ~= nil then
+				v2.collectibleItemId = self.collectible_item_id:jsonEncode()
+			end
+
+			return v2
+		end
+
+		function class231.jsonDecode(data)
+			local v2 = class231.new()
+
+			if data.item_id ~= nil then
+				v2.item_id = prop_types.StringProp.jsonDecode(data.item_id)
+			end
+
+			if data.itemId ~= nil then
+				v2.item_id = prop_types.StringProp.jsonDecode(data.itemId)
+			end
+
+			if data.item_type ~= nil then
+				v2.item_type = prop_types.StringProp.jsonDecode(data.item_type)
+			end
+
+			if data.itemType ~= nil then
+				v2.item_type = prop_types.StringProp.jsonDecode(data.itemType)
+			end
+
+			if data.collectible_item_id ~= nil then
+				v2.collectible_item_id = prop_types.StringProp.jsonDecode(data.collectible_item_id)
+			end
+
+			if data.collectibleItemId ~= nil then
+				v2.collectible_item_id = prop_types.StringProp.jsonDecode(data.collectibleItemId)
+			end
+
+			return v2
+		end
+
+		class231.descriptor = {
+			name = "OpenCatalogItemOwnershipAction_Params",
+			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
+		}
+
+		v.OpenCatalogItemOwnershipAction_Params = class231
+	end
+
+	typeRegistry.default:register(v.OpenCatalogItemOwnershipAction_Params)
+
+	do
+		local class232 = {}
+		class232.__index = class232
+
+		function class232.new(p)
+			local v3
+
+			if p == nil or p.action_type == nil then
+				v3 = assert(v.ActionType.fromNumber(0), "Enum has no 0 default")
+			else
+				v3 = p.action_type
+			end
+
+			local v4
+
+			if not (p == nil or p.action_params == nil) then
+				v4 = p.action_params
+			end
+
+			return (setmetatable({ action_type = v3, action_params = v4 }, class232))
+		end
+
+		function class232:encode()
+			local v2 = buffer.create(0)
+			local v3 = 0
+
+			if
+				self.action_type ~= nil
+				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
+			then
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.varint)
+				v2, v3 = proto.writeVarInt(v4, v5, v.ActionType.toNumber(self.action_type))
+			end
+
+			if self.action_params ~= nil then
+				local encoded = self.action_params:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
+		end
+
+		function class232.decode(buf: buffer)
+			local result = class232.new()
+			local v2 = 0
+
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
+
+				if v4 == proto.wireTypes.varint then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readVarIntI32(buf, v2)
+						result.action_type = v.ActionType.fromNumber(v5) or v5
+					else
+						local v5
+						v5, v2 = proto.readVarInt(buf, v2)
+					end
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.action_params = v.TryOnCatalogItemAction_Params.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
+
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
+				else
+					error("Unsupported wire type: " .. v4)
+				end
+			end
+
+			return result
+		end
+
+		function class232:jsonEncode()
+			local v2 = {}
+
+			if
+				self.action_type ~= nil
+				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
+			then
+				local v3
+
+				if typeof(self.action_type) == "number" then
+					v3 = self.action_type
+				else
+					v3 = v.ActionType.toNumber(self.action_type)
+				end
+
+				v2.actionType = v3
+			end
+
+			if self.action_params ~= nil then
+				v2.actionParams = self.action_params:jsonEncode()
+			end
+
+			return v2
+		end
+
+		function class232.jsonDecode(data)
+			local v2 = class232.new()
+
+			if data.action_type ~= nil then
+				local v3
+
+				if typeof(data.action_type) == "number" then
+					v3 = v.ActionType.fromNumber(data.action_type) or data.action_type
+				else
+					v3 = v.ActionType.fromName(data.action_type) or data.action_type
+				end
+
+				v2.action_type = v3
+			end
+
+			if data.actionType ~= nil then
+				local v3
+
+				if typeof(data.actionType) == "number" then
+					v3 = v.ActionType.fromNumber(data.actionType) or data.actionType
+				else
+					v3 = v.ActionType.fromName(data.actionType) or data.actionType
+				end
+
+				v2.action_type = v3
+			end
+
+			if data.action_params ~= nil then
+				v2.action_params = v.TryOnCatalogItemAction_Params.jsonDecode(data.action_params)
+			end
+
+			if data.actionParams ~= nil then
+				v2.action_params = v.TryOnCatalogItemAction_Params.jsonDecode(data.actionParams)
+			end
+
+			return v2
+		end
+
+		class232.descriptor = {
+			name = "TryOnCatalogItemAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.TryOnCatalogItemAction"
+		}
+
+		v.TryOnCatalogItemAction = class232
+	end
+
+	typeRegistry.default:register(v.TryOnCatalogItemAction)
+
+	do
+		local class233 = {}
+		class233.__index = class233
+
+		function class233.new(data)
+			local v3
+
+			if not (data == nil or data.item_id == nil) then
+				v3 = data.item_id
+			end
+
+			local v4
+
+			if not (data == nil or data.item_type == nil) then
+				v4 = data.item_type
+			end
+
+			local v5
+
 			if not (data == nil or data.item_sub_type == nil) then
 				v5 = data.item_sub_type
 			end
 
-			return (setmetatable({ item_id = v3, item_type = v4, item_sub_type = v5 }, class229))
+			return (setmetatable({ item_id = v3, item_type = v4, item_sub_type = v5 }, class233))
 		end
 
-		function class229:encode()
+		function class233:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -35495,8 +36149,8 @@ do
 			return buf
 		end
 
-		function class229.decode(buf: buffer)
-			local result = class229.new()
+		function class233.decode(buf: buffer)
+			local result = class233.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -35538,7 +36192,7 @@ do
 			return result
 		end
 
-		function class229:jsonEncode()
+		function class233:jsonEncode()
 			local v2 = {}
 
 			if self.item_id ~= nil then
@@ -35556,8 +36210,8 @@ do
 			return v2
 		end
 
-		function class229.jsonDecode(data)
-			local v2 = class229.new()
+		function class233.jsonDecode(data)
+			local v2 = class233.new()
 
 			if data.item_id ~= nil then
 				v2.item_id = prop_types.StringProp.jsonDecode(data.item_id)
@@ -35586,31 +36240,31 @@ do
 			return v2
 		end
 
-		class229.descriptor = {
+		class233.descriptor = {
 			name = "TryOnCatalogItemAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.TryOnCatalogItemAction_Params = class229
+		v.TryOnCatalogItemAction_Params = class233
 	end
 
 	typeRegistry.default:register(v.TryOnCatalogItemAction_Params)
 
 	do
-		local class230 = {}
-		class230.__index = class230
+		local class234 = {}
+		class234.__index = class234
 
-		function class230.new(p)
+		function class234.new(p)
 			local v3
 
 			if not (p == nil or p.oneof_prop == nil) then
 				v3 = p.oneof_prop
 			end
 
-			return (setmetatable({ oneof_prop = v3 }, class230))
+			return (setmetatable({ oneof_prop = v3 }, class234))
 		end
 
-		function class230:encode()
+		function class234:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -35631,8 +36285,8 @@ do
 			return buf
 		end
 
-		function class230.decode(buf: buffer)
-			local result = class230.new()
+		function class234.decode(buf: buffer)
+			local result = class234.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -35673,7 +36327,7 @@ do
 			return result
 		end
 
-		function class230:jsonEncode()
+		function class234:jsonEncode()
 			local v2 = {}
 
 			if self.oneof_prop == nil then
@@ -35692,8 +36346,8 @@ do
 			return v2
 		end
 
-		function class230.jsonDecode(p)
-			local v2 = class230.new()
+		function class234.jsonDecode(p)
+			local v2 = class234.new()
 
 			if p.value ~= nil then
 				v2.oneof_prop = {
@@ -35712,21 +36366,21 @@ do
 			return v2
 		end
 
-		class230.descriptor = {
+		class234.descriptor = {
 			name = "ExperimentalActionProp",
 			fullName = "roblox.apppageplatform.shared.v1beta1.ExperimentalActionProp"
 		}
 
-		v.ExperimentalActionProp = class230
+		v.ExperimentalActionProp = class234
 	end
 
 	typeRegistry.default:register(v.ExperimentalActionProp)
 
 	do
-		local class231 = {}
-		class231.__index = class231
+		local class235 = {}
+		class235.__index = class235
 
-		function class231.new(data)
+		function class235.new(data)
 			local v3
 
 			if data == nil or data.action_type == nil then
@@ -35740,10 +36394,10 @@ do
 				action_params = (data == nil or data.action_params == nil) and {} or data.action_params,
 				experimental_type = (data == nil or data.experimental_type == nil) and "" or data.experimental_type
 			}
-			return (setmetatable(v2, class231))
+			return (setmetatable(v2, class235))
 		end
 
-		function class231:encode()
+		function class235:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -35779,8 +36433,8 @@ do
 			return buf
 		end
 
-		function class231.decode(buf: buffer)
-			local result = class231.new()
+		function class235.decode(buf: buffer)
+			local result = class235.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -35829,7 +36483,7 @@ do
 			return result
 		end
 
-		function class231:jsonEncode()
+		function class235:jsonEncode()
 			local v2 = {}
 
 			if
@@ -35864,8 +36518,8 @@ do
 			return v2
 		end
 
-		function class231.jsonDecode(data)
-			local v2 = class231.new()
+		function class235.jsonDecode(data)
+			local v2 = class235.new()
 
 			if data.action_type ~= nil then
 				local v3
@@ -35922,21 +36576,21 @@ do
 			return v2
 		end
 
-		class231.descriptor = {
+		class235.descriptor = {
 			name = "ExperimentalAction",
 			fullName = "roblox.apppageplatform.shared.v1beta1.ExperimentalAction"
 		}
 
-		v.ExperimentalAction = class231
+		v.ExperimentalAction = class235
 	end
 
 	typeRegistry.default:register(v.ExperimentalAction)
 
 	do
-		local class232 = {}
-		class232.__index = class232
+		local class236 = {}
+		class236.__index = class236
 
-		function class232.new(p)
+		function class236.new(p)
 			local v2 = {
 				key = (p == nil or p.key == nil) and "" or p.key,
 				value = 0
@@ -35948,10 +36602,10 @@ do
 			end
 
 			v2.value = v3
-			return (setmetatable(v2, class232))
+			return (setmetatable(v2, class236))
 		end
 
-		function class232:encode()
+		function class236:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -35971,8 +36625,8 @@ do
 			return buf
 		end
 
-		function class232.decode(buf: buffer)
-			local result = class232.new()
+		function class236.decode(buf: buffer)
+			local result = class236.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -36010,7 +36664,7 @@ do
 			return result
 		end
 
-		function class232:jsonEncode()
+		function class236:jsonEncode()
 			local v2 = {}
 
 			if self.key ~= nil and self.key ~= "" then
@@ -36024,8 +36678,8 @@ do
 			return v2
 		end
 
-		function class232.jsonDecode(p)
-			local v2 = class232.new()
+		function class236.jsonDecode(p)
+			local v2 = class236.new()
 
 			if p.key ~= nil then
 				v2.key = p.key
@@ -36038,665 +36692,15 @@ do
 			return v2
 		end
 
-		class232.descriptor = {
+		class236.descriptor = {
 			name = "ExperimentalAction_ActionParamsEntry",
 			fullName = "roblox.apppageplatform.shared.v1beta1.ActionParamsEntry"
 		}
 
-		v.ExperimentalAction_ActionParamsEntry = class232
+		v.ExperimentalAction_ActionParamsEntry = class236
 	end
 
 	typeRegistry.default:register(v.ExperimentalAction_ActionParamsEntry)
-
-	do
-		local class233 = {}
-		class233.__index = class233
-
-		function class233.new(p)
-			local v3
-
-			if p == nil or p.action_type == nil then
-				v3 = assert(v.ActionType.fromNumber(0), "Enum has no 0 default")
-			else
-				v3 = p.action_type
-			end
-
-			local v4
-
-			if not (p == nil or p.action_params == nil) then
-				v4 = p.action_params
-			end
-
-			return (setmetatable({ action_type = v3, action_params = v4 }, class233))
-		end
-
-		function class233:encode()
-			local v2 = buffer.create(0)
-			local v3 = 0
-
-			if
-				self.action_type ~= nil
-				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
-			then
-				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.varint)
-				v2, v3 = proto.writeVarInt(v4, v5, v.ActionType.toNumber(self.action_type))
-			end
-
-			if self.action_params ~= nil then
-				local encoded = self.action_params:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			local buf = buffer.create(v3)
-			buffer.copy(buf, 0, v2, 0, v3)
-			return buf
-		end
-
-		function class233.decode(buf: buffer)
-			local result = class233.new()
-			local v2 = 0
-
-			while v2 < buffer.len(buf) do
-				local v3, v4
-				v3, v4, v2 = proto.readTag(buf, v2)
-
-				if v4 == proto.wireTypes.varint then
-					if v3 == 1 then
-						local v5
-						v5, v2 = proto.readVarIntI32(buf, v2)
-						result.action_type = v.ActionType.fromNumber(v5) or v5
-					else
-						local v5
-						v5, v2 = proto.readVarInt(buf, v2)
-					end
-				elseif v4 == proto.wireTypes.lengthDelimited then
-					if v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.SubmitCustomFormResponseAction_Params.decode(v5)
-					else
-						local varInt, v5 = proto.readVarInt(buf, v2)
-
-						v2 = v5 + varInt
-					end
-				elseif v4 == proto.wireTypes.i32 then
-					local v5
-					v5, v2 = proto.readFixed32(buf, v2)
-				elseif v4 == proto.wireTypes.i64 then
-					local v5
-					v5, v2 = proto.readFixed64(buf, v2)
-				else
-					error("Unsupported wire type: " .. v4)
-				end
-			end
-
-			return result
-		end
-
-		function class233:jsonEncode()
-			local v2 = {}
-
-			if
-				self.action_type ~= nil
-				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
-			then
-				local v3
-
-				if typeof(self.action_type) == "number" then
-					v3 = self.action_type
-				else
-					v3 = v.ActionType.toNumber(self.action_type)
-				end
-
-				v2.actionType = v3
-			end
-
-			if self.action_params ~= nil then
-				v2.actionParams = self.action_params:jsonEncode()
-			end
-
-			return v2
-		end
-
-		function class233.jsonDecode(data)
-			local v2 = class233.new()
-
-			if data.action_type ~= nil then
-				local v3
-
-				if typeof(data.action_type) == "number" then
-					v3 = v.ActionType.fromNumber(data.action_type) or data.action_type
-				else
-					v3 = v.ActionType.fromName(data.action_type) or data.action_type
-				end
-
-				v2.action_type = v3
-			end
-
-			if data.actionType ~= nil then
-				local v3
-
-				if typeof(data.actionType) == "number" then
-					v3 = v.ActionType.fromNumber(data.actionType) or data.actionType
-				else
-					v3 = v.ActionType.fromName(data.actionType) or data.actionType
-				end
-
-				v2.action_type = v3
-			end
-
-			if data.action_params ~= nil then
-				v2.action_params = v.SubmitCustomFormResponseAction_Params.jsonDecode(data.action_params)
-			end
-
-			if data.actionParams ~= nil then
-				v2.action_params = v.SubmitCustomFormResponseAction_Params.jsonDecode(data.actionParams)
-			end
-
-			return v2
-		end
-
-		class233.descriptor = {
-			name = "SubmitCustomFormResponseAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.SubmitCustomFormResponseAction"
-		}
-
-		v.SubmitCustomFormResponseAction = class233
-	end
-
-	typeRegistry.default:register(v.SubmitCustomFormResponseAction)
-
-	do
-		local class234 = {}
-		class234.__index = class234
-
-		function class234.new(data)
-			local v3
-
-			if not (data == nil or data.entity_id == nil) then
-				v3 = data.entity_id
-			end
-
-			local v4
-
-			if not (data == nil or data.form_id == nil) then
-				v4 = data.form_id
-			end
-
-			local v5
-
-			if not (data == nil or data.cf_vertical == nil) then
-				v5 = data.cf_vertical
-			end
-
-			local v6
-
-			if not (data == nil or data.response == nil) then
-				v6 = data.response
-			end
-
-			return (setmetatable({ entity_id = v3, form_id = v4, cf_vertical = v5, response = v6 }, class234))
-		end
-
-		function class234:encode()
-			local v2 = buffer.create(0)
-			local v3 = 0
-
-			if self.entity_id ~= nil then
-				local encoded = self.entity_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.form_id ~= nil then
-				local encoded = self.form_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.cf_vertical ~= nil then
-				local encoded = self.cf_vertical:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.response ~= nil then
-				local encoded = self.response:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			local buf = buffer.create(v3)
-			buffer.copy(buf, 0, v2, 0, v3)
-			return buf
-		end
-
-		function class234.decode(buf: buffer)
-			local result = class234.new()
-			local v2 = 0
-
-			while v2 < buffer.len(buf) do
-				local v3, v4
-				v3, v4, v2 = proto.readTag(buf, v2)
-
-				if v4 == proto.wireTypes.varint then
-					local v5
-					v5, v2 = proto.readVarInt(buf, v2)
-				elseif v4 == proto.wireTypes.lengthDelimited then
-					if v3 == 1 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.entity_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.form_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.cf_vertical = prop_types.StringProp.decode(v5)
-					elseif v3 == 4 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.response = prop_types.StructProp.decode(v5)
-					else
-						local varInt, v5 = proto.readVarInt(buf, v2)
-
-						v2 = v5 + varInt
-					end
-				elseif v4 == proto.wireTypes.i32 then
-					local v5
-					v5, v2 = proto.readFixed32(buf, v2)
-				elseif v4 == proto.wireTypes.i64 then
-					local v5
-					v5, v2 = proto.readFixed64(buf, v2)
-				else
-					error("Unsupported wire type: " .. v4)
-				end
-			end
-
-			return result
-		end
-
-		function class234:jsonEncode()
-			local v2 = {}
-
-			if self.entity_id ~= nil then
-				v2.entityId = self.entity_id:jsonEncode()
-			end
-
-			if self.form_id ~= nil then
-				v2.formId = self.form_id:jsonEncode()
-			end
-
-			if self.cf_vertical ~= nil then
-				v2.cfVertical = self.cf_vertical:jsonEncode()
-			end
-
-			if self.response ~= nil then
-				v2.response = self.response:jsonEncode()
-			end
-
-			return v2
-		end
-
-		function class234.jsonDecode(data)
-			local v2 = class234.new()
-
-			if data.entity_id ~= nil then
-				v2.entity_id = prop_types.StringProp.jsonDecode(data.entity_id)
-			end
-
-			if data.entityId ~= nil then
-				v2.entity_id = prop_types.StringProp.jsonDecode(data.entityId)
-			end
-
-			if data.form_id ~= nil then
-				v2.form_id = prop_types.StringProp.jsonDecode(data.form_id)
-			end
-
-			if data.formId ~= nil then
-				v2.form_id = prop_types.StringProp.jsonDecode(data.formId)
-			end
-
-			if data.cf_vertical ~= nil then
-				v2.cf_vertical = prop_types.StringProp.jsonDecode(data.cf_vertical)
-			end
-
-			if data.cfVertical ~= nil then
-				v2.cf_vertical = prop_types.StringProp.jsonDecode(data.cfVertical)
-			end
-
-			if data.response ~= nil then
-				v2.response = prop_types.StructProp.jsonDecode(data.response)
-			end
-
-			return v2
-		end
-
-		class234.descriptor = {
-			name = "SubmitCustomFormResponseAction_Params",
-			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
-		}
-
-		v.SubmitCustomFormResponseAction_Params = class234
-	end
-
-	typeRegistry.default:register(v.SubmitCustomFormResponseAction_Params)
-
-	do
-		local class235 = {}
-		class235.__index = class235
-
-		function class235.new(p)
-			local v3
-
-			if p == nil or p.action_type == nil then
-				v3 = assert(v.ActionType.fromNumber(0), "Enum has no 0 default")
-			else
-				v3 = p.action_type
-			end
-
-			local v4
-
-			if not (p == nil or p.action_params == nil) then
-				v4 = p.action_params
-			end
-
-			return (setmetatable({ action_type = v3, action_params = v4 }, class235))
-		end
-
-		function class235:encode()
-			local v2 = buffer.create(0)
-			local v3 = 0
-
-			if
-				self.action_type ~= nil
-				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
-			then
-				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.varint)
-				v2, v3 = proto.writeVarInt(v4, v5, v.ActionType.toNumber(self.action_type))
-			end
-
-			if self.action_params ~= nil then
-				local encoded = self.action_params:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			local buf = buffer.create(v3)
-			buffer.copy(buf, 0, v2, 0, v3)
-			return buf
-		end
-
-		function class235.decode(buf: buffer)
-			local result = class235.new()
-			local v2 = 0
-
-			while v2 < buffer.len(buf) do
-				local v3, v4
-				v3, v4, v2 = proto.readTag(buf, v2)
-
-				if v4 == proto.wireTypes.varint then
-					if v3 == 1 then
-						local v5
-						v5, v2 = proto.readVarIntI32(buf, v2)
-						result.action_type = v.ActionType.fromNumber(v5) or v5
-					else
-						local v5
-						v5, v2 = proto.readVarInt(buf, v2)
-					end
-				elseif v4 == proto.wireTypes.lengthDelimited then
-					if v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.RefreshCustomFormResultsAction_Params.decode(v5)
-					else
-						local varInt, v5 = proto.readVarInt(buf, v2)
-
-						v2 = v5 + varInt
-					end
-				elseif v4 == proto.wireTypes.i32 then
-					local v5
-					v5, v2 = proto.readFixed32(buf, v2)
-				elseif v4 == proto.wireTypes.i64 then
-					local v5
-					v5, v2 = proto.readFixed64(buf, v2)
-				else
-					error("Unsupported wire type: " .. v4)
-				end
-			end
-
-			return result
-		end
-
-		function class235:jsonEncode()
-			local v2 = {}
-
-			if
-				self.action_type ~= nil
-				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
-			then
-				local v3
-
-				if typeof(self.action_type) == "number" then
-					v3 = self.action_type
-				else
-					v3 = v.ActionType.toNumber(self.action_type)
-				end
-
-				v2.actionType = v3
-			end
-
-			if self.action_params ~= nil then
-				v2.actionParams = self.action_params:jsonEncode()
-			end
-
-			return v2
-		end
-
-		function class235.jsonDecode(data)
-			local v2 = class235.new()
-
-			if data.action_type ~= nil then
-				local v3
-
-				if typeof(data.action_type) == "number" then
-					v3 = v.ActionType.fromNumber(data.action_type) or data.action_type
-				else
-					v3 = v.ActionType.fromName(data.action_type) or data.action_type
-				end
-
-				v2.action_type = v3
-			end
-
-			if data.actionType ~= nil then
-				local v3
-
-				if typeof(data.actionType) == "number" then
-					v3 = v.ActionType.fromNumber(data.actionType) or data.actionType
-				else
-					v3 = v.ActionType.fromName(data.actionType) or data.actionType
-				end
-
-				v2.action_type = v3
-			end
-
-			if data.action_params ~= nil then
-				v2.action_params = v.RefreshCustomFormResultsAction_Params.jsonDecode(data.action_params)
-			end
-
-			if data.actionParams ~= nil then
-				v2.action_params = v.RefreshCustomFormResultsAction_Params.jsonDecode(data.actionParams)
-			end
-
-			return v2
-		end
-
-		class235.descriptor = {
-			name = "RefreshCustomFormResultsAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.RefreshCustomFormResultsAction"
-		}
-
-		v.RefreshCustomFormResultsAction = class235
-	end
-
-	typeRegistry.default:register(v.RefreshCustomFormResultsAction)
-
-	do
-		local class236 = {}
-		class236.__index = class236
-
-		function class236.new(data)
-			local v3
-
-			if not (data == nil or data.entity_id == nil) then
-				v3 = data.entity_id
-			end
-
-			local v4
-
-			if not (data == nil or data.form_id == nil) then
-				v4 = data.form_id
-			end
-
-			local v5
-
-			if not (data == nil or data.cf_vertical == nil) then
-				v5 = data.cf_vertical
-			end
-
-			return (setmetatable({ entity_id = v3, form_id = v4, cf_vertical = v5 }, class236))
-		end
-
-		function class236:encode()
-			local v2 = buffer.create(0)
-			local v3 = 0
-
-			if self.entity_id ~= nil then
-				local encoded = self.entity_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.form_id ~= nil then
-				local encoded = self.form_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.cf_vertical ~= nil then
-				local encoded = self.cf_vertical:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			local buf = buffer.create(v3)
-			buffer.copy(buf, 0, v2, 0, v3)
-			return buf
-		end
-
-		function class236.decode(buf: buffer)
-			local result = class236.new()
-			local v2 = 0
-
-			while v2 < buffer.len(buf) do
-				local v3, v4
-				v3, v4, v2 = proto.readTag(buf, v2)
-
-				if v4 == proto.wireTypes.varint then
-					local v5
-					v5, v2 = proto.readVarInt(buf, v2)
-				elseif v4 == proto.wireTypes.lengthDelimited then
-					if v3 == 1 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.entity_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.form_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.cf_vertical = prop_types.StringProp.decode(v5)
-					else
-						local varInt, v5 = proto.readVarInt(buf, v2)
-
-						v2 = v5 + varInt
-					end
-				elseif v4 == proto.wireTypes.i32 then
-					local v5
-					v5, v2 = proto.readFixed32(buf, v2)
-				elseif v4 == proto.wireTypes.i64 then
-					local v5
-					v5, v2 = proto.readFixed64(buf, v2)
-				else
-					error("Unsupported wire type: " .. v4)
-				end
-			end
-
-			return result
-		end
-
-		function class236:jsonEncode()
-			local v2 = {}
-
-			if self.entity_id ~= nil then
-				v2.entityId = self.entity_id:jsonEncode()
-			end
-
-			if self.form_id ~= nil then
-				v2.formId = self.form_id:jsonEncode()
-			end
-
-			if self.cf_vertical ~= nil then
-				v2.cfVertical = self.cf_vertical:jsonEncode()
-			end
-
-			return v2
-		end
-
-		function class236.jsonDecode(data)
-			local v2 = class236.new()
-
-			if data.entity_id ~= nil then
-				v2.entity_id = prop_types.StringProp.jsonDecode(data.entity_id)
-			end
-
-			if data.entityId ~= nil then
-				v2.entity_id = prop_types.StringProp.jsonDecode(data.entityId)
-			end
-
-			if data.form_id ~= nil then
-				v2.form_id = prop_types.StringProp.jsonDecode(data.form_id)
-			end
-
-			if data.formId ~= nil then
-				v2.form_id = prop_types.StringProp.jsonDecode(data.formId)
-			end
-
-			if data.cf_vertical ~= nil then
-				v2.cf_vertical = prop_types.StringProp.jsonDecode(data.cf_vertical)
-			end
-
-			if data.cfVertical ~= nil then
-				v2.cf_vertical = prop_types.StringProp.jsonDecode(data.cfVertical)
-			end
-
-			return v2
-		end
-
-		class236.descriptor = {
-			name = "RefreshCustomFormResultsAction_Params",
-			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
-		}
-
-		v.RefreshCustomFormResultsAction_Params = class236
-	end
-
-	typeRegistry.default:register(v.RefreshCustomFormResultsAction_Params)
 
 	do
 		local class237 = {}
@@ -36764,7 +36768,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenUserLibraryCollectionAction_Params.decode(v5)
+						result.action_params = v.SubmitCustomFormResponseAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -36837,47 +36841,83 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenUserLibraryCollectionAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.SubmitCustomFormResponseAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenUserLibraryCollectionAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.SubmitCustomFormResponseAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class237.descriptor = {
-			name = "OpenUserLibraryCollectionAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenUserLibraryCollectionAction"
+			name = "SubmitCustomFormResponseAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.SubmitCustomFormResponseAction"
 		}
 
-		v.OpenUserLibraryCollectionAction = class237
+		v.SubmitCustomFormResponseAction = class237
 	end
 
-	typeRegistry.default:register(v.OpenUserLibraryCollectionAction)
+	typeRegistry.default:register(v.SubmitCustomFormResponseAction)
 
 	do
 		local class238 = {}
 		class238.__index = class238
 
-		function class238.new(p)
+		function class238.new(data)
 			local v3
 
-			if not (p == nil or p.collection_id == nil) then
-				v3 = p.collection_id
+			if not (data == nil or data.entity_id == nil) then
+				v3 = data.entity_id
 			end
 
-			return (setmetatable({ collection_id = v3 }, class238))
+			local v4
+
+			if not (data == nil or data.form_id == nil) then
+				v4 = data.form_id
+			end
+
+			local v5
+
+			if not (data == nil or data.cf_vertical == nil) then
+				v5 = data.cf_vertical
+			end
+
+			local v6
+
+			if not (data == nil or data.response == nil) then
+				v6 = data.response
+			end
+
+			return (setmetatable({ entity_id = v3, form_id = v4, cf_vertical = v5, response = v6 }, class238))
 		end
 
 		function class238:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.collection_id ~= nil then
-				local encoded = self.collection_id:encode()
+			if self.entity_id ~= nil then
+				local encoded = self.entity_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.form_id ~= nil then
+				local encoded = self.form_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.cf_vertical ~= nil then
+				local encoded = self.cf_vertical:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.response ~= nil then
+				local encoded = self.response:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -36901,7 +36941,19 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.collection_id = prop_types.StringProp.decode(v5)
+						result.entity_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.form_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.cf_vertical = prop_types.StringProp.decode(v5)
+					elseif v3 == 4 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.response = prop_types.StructProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -36924,36 +36976,68 @@ do
 		function class238:jsonEncode()
 			local v2 = {}
 
-			if self.collection_id ~= nil then
-				v2.collectionId = self.collection_id:jsonEncode()
+			if self.entity_id ~= nil then
+				v2.entityId = self.entity_id:jsonEncode()
+			end
+
+			if self.form_id ~= nil then
+				v2.formId = self.form_id:jsonEncode()
+			end
+
+			if self.cf_vertical ~= nil then
+				v2.cfVertical = self.cf_vertical:jsonEncode()
+			end
+
+			if self.response ~= nil then
+				v2.response = self.response:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class238.jsonDecode(p)
+		function class238.jsonDecode(data)
 			local v2 = class238.new()
 
-			if p.collection_id ~= nil then
-				v2.collection_id = prop_types.StringProp.jsonDecode(p.collection_id)
+			if data.entity_id ~= nil then
+				v2.entity_id = prop_types.StringProp.jsonDecode(data.entity_id)
 			end
 
-			if p.collectionId ~= nil then
-				v2.collection_id = prop_types.StringProp.jsonDecode(p.collectionId)
+			if data.entityId ~= nil then
+				v2.entity_id = prop_types.StringProp.jsonDecode(data.entityId)
+			end
+
+			if data.form_id ~= nil then
+				v2.form_id = prop_types.StringProp.jsonDecode(data.form_id)
+			end
+
+			if data.formId ~= nil then
+				v2.form_id = prop_types.StringProp.jsonDecode(data.formId)
+			end
+
+			if data.cf_vertical ~= nil then
+				v2.cf_vertical = prop_types.StringProp.jsonDecode(data.cf_vertical)
+			end
+
+			if data.cfVertical ~= nil then
+				v2.cf_vertical = prop_types.StringProp.jsonDecode(data.cfVertical)
+			end
+
+			if data.response ~= nil then
+				v2.response = prop_types.StructProp.jsonDecode(data.response)
 			end
 
 			return v2
 		end
 
 		class238.descriptor = {
-			name = "OpenUserLibraryCollectionAction_Params",
+			name = "SubmitCustomFormResponseAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenUserLibraryCollectionAction_Params = class238
+		v.SubmitCustomFormResponseAction_Params = class238
 	end
 
-	typeRegistry.default:register(v.OpenUserLibraryCollectionAction_Params)
+	typeRegistry.default:register(v.SubmitCustomFormResponseAction_Params)
 
 	do
 		local class239 = {}
@@ -37021,7 +37105,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.RemoveFromUserLibraryCollectionAction_Params.decode(v5)
+						result.action_params = v.RefreshCustomFormResultsAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -37094,59 +37178,71 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.RemoveFromUserLibraryCollectionAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.RefreshCustomFormResultsAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.RemoveFromUserLibraryCollectionAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.RefreshCustomFormResultsAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class239.descriptor = {
-			name = "RemoveFromUserLibraryCollectionAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.RemoveFromUserLibraryCollectionAction"
+			name = "RefreshCustomFormResultsAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.RefreshCustomFormResultsAction"
 		}
 
-		v.RemoveFromUserLibraryCollectionAction = class239
+		v.RefreshCustomFormResultsAction = class239
 	end
 
-	typeRegistry.default:register(v.RemoveFromUserLibraryCollectionAction)
+	typeRegistry.default:register(v.RefreshCustomFormResultsAction)
 
 	do
 		local class240 = {}
 		class240.__index = class240
 
-		function class240.new(p)
+		function class240.new(data)
 			local v3
 
-			if not (p == nil or p.collection_id == nil) then
-				v3 = p.collection_id
+			if not (data == nil or data.entity_id == nil) then
+				v3 = data.entity_id
 			end
 
 			local v4
 
-			if not (p == nil or p.saved_id == nil) then
-				v4 = p.saved_id
+			if not (data == nil or data.form_id == nil) then
+				v4 = data.form_id
 			end
 
-			return (setmetatable({ collection_id = v3, saved_id = v4 }, class240))
+			local v5
+
+			if not (data == nil or data.cf_vertical == nil) then
+				v5 = data.cf_vertical
+			end
+
+			return (setmetatable({ entity_id = v3, form_id = v4, cf_vertical = v5 }, class240))
 		end
 
 		function class240:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.collection_id ~= nil then
-				local encoded = self.collection_id:encode()
+			if self.entity_id ~= nil then
+				local encoded = self.entity_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.saved_id ~= nil then
-				local encoded = self.saved_id:encode()
+			if self.form_id ~= nil then
+				local encoded = self.form_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.cf_vertical ~= nil then
+				local encoded = self.cf_vertical:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -37170,11 +37266,15 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.collection_id = prop_types.StringProp.decode(v5)
+						result.entity_id = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.saved_id = prop_types.StringProp.decode(v5)
+						result.form_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.cf_vertical = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -37197,12 +37297,16 @@ do
 		function class240:jsonEncode()
 			local v2 = {}
 
-			if self.collection_id ~= nil then
-				v2.collectionId = self.collection_id:jsonEncode()
+			if self.entity_id ~= nil then
+				v2.entityId = self.entity_id:jsonEncode()
 			end
 
-			if self.saved_id ~= nil then
-				v2.savedId = self.saved_id:jsonEncode()
+			if self.form_id ~= nil then
+				v2.formId = self.form_id:jsonEncode()
+			end
+
+			if self.cf_vertical ~= nil then
+				v2.cfVertical = self.cf_vertical:jsonEncode()
 			end
 
 			return v2
@@ -37211,34 +37315,42 @@ do
 		function class240.jsonDecode(data)
 			local v2 = class240.new()
 
-			if data.collection_id ~= nil then
-				v2.collection_id = prop_types.StringProp.jsonDecode(data.collection_id)
+			if data.entity_id ~= nil then
+				v2.entity_id = prop_types.StringProp.jsonDecode(data.entity_id)
 			end
 
-			if data.collectionId ~= nil then
-				v2.collection_id = prop_types.StringProp.jsonDecode(data.collectionId)
+			if data.entityId ~= nil then
+				v2.entity_id = prop_types.StringProp.jsonDecode(data.entityId)
 			end
 
-			if data.saved_id ~= nil then
-				v2.saved_id = prop_types.StringProp.jsonDecode(data.saved_id)
+			if data.form_id ~= nil then
+				v2.form_id = prop_types.StringProp.jsonDecode(data.form_id)
 			end
 
-			if data.savedId ~= nil then
-				v2.saved_id = prop_types.StringProp.jsonDecode(data.savedId)
+			if data.formId ~= nil then
+				v2.form_id = prop_types.StringProp.jsonDecode(data.formId)
+			end
+
+			if data.cf_vertical ~= nil then
+				v2.cf_vertical = prop_types.StringProp.jsonDecode(data.cf_vertical)
+			end
+
+			if data.cfVertical ~= nil then
+				v2.cf_vertical = prop_types.StringProp.jsonDecode(data.cfVertical)
 			end
 
 			return v2
 		end
 
 		class240.descriptor = {
-			name = "RemoveFromUserLibraryCollectionAction_Params",
+			name = "RefreshCustomFormResultsAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.RemoveFromUserLibraryCollectionAction_Params = class240
+		v.RefreshCustomFormResultsAction_Params = class240
 	end
 
-	typeRegistry.default:register(v.RemoveFromUserLibraryCollectionAction_Params)
+	typeRegistry.default:register(v.RefreshCustomFormResultsAction_Params)
 
 	do
 		local class241 = {}
@@ -37306,7 +37418,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.UnsaveUserLibraryItemAction_Params.decode(v5)
+						result.action_params = v.OpenUserLibraryCollectionAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -37379,25 +37491,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.UnsaveUserLibraryItemAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenUserLibraryCollectionAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.UnsaveUserLibraryItemAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenUserLibraryCollectionAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class241.descriptor = {
-			name = "UnsaveUserLibraryItemAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.UnsaveUserLibraryItemAction"
+			name = "OpenUserLibraryCollectionAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenUserLibraryCollectionAction"
 		}
 
-		v.UnsaveUserLibraryItemAction = class241
+		v.OpenUserLibraryCollectionAction = class241
 	end
 
-	typeRegistry.default:register(v.UnsaveUserLibraryItemAction)
+	typeRegistry.default:register(v.OpenUserLibraryCollectionAction)
 
 	do
 		local class242 = {}
@@ -37406,19 +37518,19 @@ do
 		function class242.new(p)
 			local v3
 
-			if not (p == nil or p.saved_id == nil) then
-				v3 = p.saved_id
+			if not (p == nil or p.collection_id == nil) then
+				v3 = p.collection_id
 			end
 
-			return (setmetatable({ saved_id = v3 }, class242))
+			return (setmetatable({ collection_id = v3 }, class242))
 		end
 
 		function class242:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.saved_id ~= nil then
-				local encoded = self.saved_id:encode()
+			if self.collection_id ~= nil then
+				local encoded = self.collection_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
@@ -37443,7 +37555,7 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.saved_id = prop_types.StringProp.decode(v5)
+						result.collection_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -37466,8 +37578,8 @@ do
 		function class242:jsonEncode()
 			local v2 = {}
 
-			if self.saved_id ~= nil then
-				v2.savedId = self.saved_id:jsonEncode()
+			if self.collection_id ~= nil then
+				v2.collectionId = self.collection_id:jsonEncode()
 			end
 
 			return v2
@@ -37476,26 +37588,26 @@ do
 		function class242.jsonDecode(p)
 			local v2 = class242.new()
 
-			if p.saved_id ~= nil then
-				v2.saved_id = prop_types.StringProp.jsonDecode(p.saved_id)
+			if p.collection_id ~= nil then
+				v2.collection_id = prop_types.StringProp.jsonDecode(p.collection_id)
 			end
 
-			if p.savedId ~= nil then
-				v2.saved_id = prop_types.StringProp.jsonDecode(p.savedId)
+			if p.collectionId ~= nil then
+				v2.collection_id = prop_types.StringProp.jsonDecode(p.collectionId)
 			end
 
 			return v2
 		end
 
 		class242.descriptor = {
-			name = "UnsaveUserLibraryItemAction_Params",
+			name = "OpenUserLibraryCollectionAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.UnsaveUserLibraryItemAction_Params = class242
+		v.OpenUserLibraryCollectionAction_Params = class242
 	end
 
-	typeRegistry.default:register(v.UnsaveUserLibraryItemAction_Params)
+	typeRegistry.default:register(v.OpenUserLibraryCollectionAction_Params)
 
 	do
 		local class243 = {}
@@ -37563,7 +37675,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.AddToUserLibraryCollectionAction_Params.decode(v5)
+						result.action_params = v.RemoveFromUserLibraryCollectionAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -37636,25 +37748,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.AddToUserLibraryCollectionAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.RemoveFromUserLibraryCollectionAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.AddToUserLibraryCollectionAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.RemoveFromUserLibraryCollectionAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class243.descriptor = {
-			name = "AddToUserLibraryCollectionAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.AddToUserLibraryCollectionAction"
+			name = "RemoveFromUserLibraryCollectionAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.RemoveFromUserLibraryCollectionAction"
 		}
 
-		v.AddToUserLibraryCollectionAction = class243
+		v.RemoveFromUserLibraryCollectionAction = class243
 	end
 
-	typeRegistry.default:register(v.AddToUserLibraryCollectionAction)
+	typeRegistry.default:register(v.RemoveFromUserLibraryCollectionAction)
 
 	do
 		local class244 = {}
@@ -37663,20 +37775,32 @@ do
 		function class244.new(p)
 			local v3
 
-			if not (p == nil or p.saved_id == nil) then
-				v3 = p.saved_id
+			if not (p == nil or p.collection_id == nil) then
+				v3 = p.collection_id
 			end
 
-			return (setmetatable({ saved_id = v3 }, class244))
+			local v4
+
+			if not (p == nil or p.saved_id == nil) then
+				v4 = p.saved_id
+			end
+
+			return (setmetatable({ collection_id = v3, saved_id = v4 }, class244))
 		end
 
 		function class244:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
+			if self.collection_id ~= nil then
+				local encoded = self.collection_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
 			if self.saved_id ~= nil then
 				local encoded = self.saved_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -37698,6 +37822,10 @@ do
 					v5, v2 = proto.readVarInt(buf, v2)
 				elseif v4 == proto.wireTypes.lengthDelimited then
 					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.collection_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
 						result.saved_id = prop_types.StringProp.decode(v5)
@@ -37723,6 +37851,10 @@ do
 		function class244:jsonEncode()
 			local v2 = {}
 
+			if self.collection_id ~= nil then
+				v2.collectionId = self.collection_id:jsonEncode()
+			end
+
 			if self.saved_id ~= nil then
 				v2.savedId = self.saved_id:jsonEncode()
 			end
@@ -37730,29 +37862,37 @@ do
 			return v2
 		end
 
-		function class244.jsonDecode(p)
+		function class244.jsonDecode(data)
 			local v2 = class244.new()
 
-			if p.saved_id ~= nil then
-				v2.saved_id = prop_types.StringProp.jsonDecode(p.saved_id)
+			if data.collection_id ~= nil then
+				v2.collection_id = prop_types.StringProp.jsonDecode(data.collection_id)
 			end
 
-			if p.savedId ~= nil then
-				v2.saved_id = prop_types.StringProp.jsonDecode(p.savedId)
+			if data.collectionId ~= nil then
+				v2.collection_id = prop_types.StringProp.jsonDecode(data.collectionId)
+			end
+
+			if data.saved_id ~= nil then
+				v2.saved_id = prop_types.StringProp.jsonDecode(data.saved_id)
+			end
+
+			if data.savedId ~= nil then
+				v2.saved_id = prop_types.StringProp.jsonDecode(data.savedId)
 			end
 
 			return v2
 		end
 
 		class244.descriptor = {
-			name = "AddToUserLibraryCollectionAction_Params",
+			name = "RemoveFromUserLibraryCollectionAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.AddToUserLibraryCollectionAction_Params = class244
+		v.RemoveFromUserLibraryCollectionAction_Params = class244
 	end
 
-	typeRegistry.default:register(v.AddToUserLibraryCollectionAction_Params)
+	typeRegistry.default:register(v.RemoveFromUserLibraryCollectionAction_Params)
 
 	do
 		local class245 = {}
@@ -37820,7 +37960,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.ReportUserLibraryItemAction_Params.decode(v5)
+						result.action_params = v.UnsaveUserLibraryItemAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -37893,25 +38033,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.ReportUserLibraryItemAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.UnsaveUserLibraryItemAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.ReportUserLibraryItemAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.UnsaveUserLibraryItemAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class245.descriptor = {
-			name = "ReportUserLibraryItemAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.ReportUserLibraryItemAction"
+			name = "UnsaveUserLibraryItemAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.UnsaveUserLibraryItemAction"
 		}
 
-		v.ReportUserLibraryItemAction = class245
+		v.UnsaveUserLibraryItemAction = class245
 	end
 
-	typeRegistry.default:register(v.ReportUserLibraryItemAction)
+	typeRegistry.default:register(v.UnsaveUserLibraryItemAction)
 
 	do
 		local class246 = {}
@@ -37920,74 +38060,44 @@ do
 		function class246.new(data)
 			local v3
 
-			if not (data == nil or data.target_type == nil) then
-				v3 = data.target_type
+			if not (data == nil or data.saved_id == nil) then
+				v3 = data.saved_id
 			end
 
 			local v4
 
-			if not (data == nil or data.target_id == nil) then
-				v4 = data.target_id
+			if not (data == nil or data.target_type == nil) then
+				v4 = data.target_type
 			end
 
 			local v5
 
-			if not (data == nil or data.abuse_vector == nil) then
-				v5 = data.abuse_vector
+			if not (data == nil or data.target_id == nil) then
+				v5 = data.target_id
 			end
 
-			local v6
-
-			if not (data == nil or data.look_asset_ids == nil) then
-				v6 = data.look_asset_ids
-			end
-
-			local v7
-
-			if not (data == nil or data.album_art_asset_id == nil) then
-				v7 = data.album_art_asset_id
-			end
-
-			return (setmetatable({
-				target_type = v3,
-				target_id = v4,
-				abuse_vector = v5,
-				look_asset_ids = v6,
-				album_art_asset_id = v7
-			}, class246))
+			return (setmetatable({ saved_id = v3, target_type = v4, target_id = v5 }, class246))
 		end
 
 		function class246:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
+			if self.saved_id ~= nil then
+				local encoded = self.saved_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
 			if self.target_type ~= nil then
 				local encoded = self.target_type:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
 			if self.target_id ~= nil then
 				local encoded = self.target_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.abuse_vector ~= nil then
-				local encoded = self.abuse_vector:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.look_asset_ids ~= nil then
-				local encoded = self.look_asset_ids:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.album_art_asset_id ~= nil then
-				local encoded = self.album_art_asset_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 5, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -38011,23 +38121,15 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.target_type = prop_types.StringProp.decode(v5)
+						result.saved_id = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.target_id = prop_types.StringProp.decode(v5)
+						result.target_type = prop_types.StringProp.decode(v5)
 					elseif v3 == 3 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.abuse_vector = prop_types.StringProp.decode(v5)
-					elseif v3 == 4 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.look_asset_ids = prop_types.StringArrayProp.decode(v5)
-					elseif v3 == 5 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.album_art_asset_id = prop_types.StringProp.decode(v5)
+						result.target_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -38050,6 +38152,10 @@ do
 		function class246:jsonEncode()
 			local v2 = {}
 
+			if self.saved_id ~= nil then
+				v2.savedId = self.saved_id:jsonEncode()
+			end
+
 			if self.target_type ~= nil then
 				v2.targetType = self.target_type:jsonEncode()
 			end
@@ -38058,23 +38164,19 @@ do
 				v2.targetId = self.target_id:jsonEncode()
 			end
 
-			if self.abuse_vector ~= nil then
-				v2.abuseVector = self.abuse_vector:jsonEncode()
-			end
-
-			if self.look_asset_ids ~= nil then
-				v2.lookAssetIds = self.look_asset_ids:jsonEncode()
-			end
-
-			if self.album_art_asset_id ~= nil then
-				v2.albumArtAssetId = self.album_art_asset_id:jsonEncode()
-			end
-
 			return v2
 		end
 
 		function class246.jsonDecode(data)
 			local v2 = class246.new()
+
+			if data.saved_id ~= nil then
+				v2.saved_id = prop_types.StringProp.jsonDecode(data.saved_id)
+			end
+
+			if data.savedId ~= nil then
+				v2.saved_id = prop_types.StringProp.jsonDecode(data.savedId)
+			end
 
 			if data.target_type ~= nil then
 				v2.target_type = prop_types.StringProp.jsonDecode(data.target_type)
@@ -38092,42 +38194,18 @@ do
 				v2.target_id = prop_types.StringProp.jsonDecode(data.targetId)
 			end
 
-			if data.abuse_vector ~= nil then
-				v2.abuse_vector = prop_types.StringProp.jsonDecode(data.abuse_vector)
-			end
-
-			if data.abuseVector ~= nil then
-				v2.abuse_vector = prop_types.StringProp.jsonDecode(data.abuseVector)
-			end
-
-			if data.look_asset_ids ~= nil then
-				v2.look_asset_ids = prop_types.StringArrayProp.jsonDecode(data.look_asset_ids)
-			end
-
-			if data.lookAssetIds ~= nil then
-				v2.look_asset_ids = prop_types.StringArrayProp.jsonDecode(data.lookAssetIds)
-			end
-
-			if data.album_art_asset_id ~= nil then
-				v2.album_art_asset_id = prop_types.StringProp.jsonDecode(data.album_art_asset_id)
-			end
-
-			if data.albumArtAssetId ~= nil then
-				v2.album_art_asset_id = prop_types.StringProp.jsonDecode(data.albumArtAssetId)
-			end
-
 			return v2
 		end
 
 		class246.descriptor = {
-			name = "ReportUserLibraryItemAction_Params",
+			name = "UnsaveUserLibraryItemAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.ReportUserLibraryItemAction_Params = class246
+		v.UnsaveUserLibraryItemAction_Params = class246
 	end
 
-	typeRegistry.default:register(v.ReportUserLibraryItemAction_Params)
+	typeRegistry.default:register(v.UnsaveUserLibraryItemAction_Params)
 
 	do
 		local class247 = {}
@@ -38195,7 +38273,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.CreateUserLibraryCollectionAction_Params.decode(v5)
+						result.action_params = v.AddToUserLibraryCollectionAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -38268,88 +38346,123 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.CreateUserLibraryCollectionAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.AddToUserLibraryCollectionAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.CreateUserLibraryCollectionAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.AddToUserLibraryCollectionAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class247.descriptor = {
-			name = "CreateUserLibraryCollectionAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.CreateUserLibraryCollectionAction"
+			name = "AddToUserLibraryCollectionAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.AddToUserLibraryCollectionAction"
 		}
 
-		v.CreateUserLibraryCollectionAction = class247
+		v.AddToUserLibraryCollectionAction = class247
 	end
 
-	typeRegistry.default:register(v.CreateUserLibraryCollectionAction)
+	typeRegistry.default:register(v.AddToUserLibraryCollectionAction)
 
 	do
 		local class248 = {}
 		class248.__index = class248
 
-		function class248.new(_)
-			return (setmetatable({}, class248))
+		function class248.new(p)
+			local v3
+
+			if not (p == nil or p.saved_id == nil) then
+				v3 = p.saved_id
+			end
+
+			return (setmetatable({ saved_id = v3 }, class248))
 		end
 
 		function class248:encode()
-			local buf = buffer.create(0)
+			local v2 = buffer.create(0)
+			local v3 = 0
 
-			local buf2 = buffer.create(0)
-			buffer.copy(buf2, 0, buf, 0, 0)
-			return buf2
+			if self.saved_id ~= nil then
+				local encoded = self.saved_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
 		end
 
 		function class248.decode(buf: buffer)
-			local v2 = class248.new()
-			local v3 = 0
+			local result = class248.new()
+			local v2 = 0
 
-			while v3 < buffer.len(buf) do
-				local v4, v5
-				v4, v5, v3 = proto.readTag(buf, v3)
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
 
-				if v5 == proto.wireTypes.varint then
-					local v6
-					v6, v3 = proto.readVarInt(buf, v3)
-				elseif v5 == proto.wireTypes.lengthDelimited then
-					local varInt, v6 = proto.readVarInt(buf, v3)
+				if v4 == proto.wireTypes.varint then
+					local v5
+					v5, v2 = proto.readVarInt(buf, v2)
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.saved_id = prop_types.StringProp.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
 
-					v3 = v6 + varInt
-				elseif v5 == proto.wireTypes.i32 then
-					local v6
-					v6, v3 = proto.readFixed32(buf, v3)
-				elseif v5 == proto.wireTypes.i64 then
-					local v6
-					v6, v3 = proto.readFixed64(buf, v3)
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
 				else
-					error("Unsupported wire type: " .. v5)
+					error("Unsupported wire type: " .. v4)
 				end
+			end
+
+			return result
+		end
+
+		function class248:jsonEncode()
+			local v2 = {}
+
+			if self.saved_id ~= nil then
+				v2.savedId = self.saved_id:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class248:jsonEncode()
-			return {}
-		end
+		function class248.jsonDecode(p)
+			local v2 = class248.new()
 
-		function class248.jsonDecode(_)
-			return (class248.new())
+			if p.saved_id ~= nil then
+				v2.saved_id = prop_types.StringProp.jsonDecode(p.saved_id)
+			end
+
+			if p.savedId ~= nil then
+				v2.saved_id = prop_types.StringProp.jsonDecode(p.savedId)
+			end
+
+			return v2
 		end
 
 		class248.descriptor = {
-			name = "CreateUserLibraryCollectionAction_Params",
+			name = "AddToUserLibraryCollectionAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.CreateUserLibraryCollectionAction_Params = class248
+		v.AddToUserLibraryCollectionAction_Params = class248
 	end
 
-	typeRegistry.default:register(v.CreateUserLibraryCollectionAction_Params)
+	typeRegistry.default:register(v.AddToUserLibraryCollectionAction_Params)
 
 	do
 		local class249 = {}
@@ -38417,7 +38530,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenUserLibraryCollectionOptionsAction_Params.decode(v5)
+						result.action_params = v.ReportUserLibraryItemAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -38490,47 +38603,101 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenUserLibraryCollectionOptionsAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.ReportUserLibraryItemAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenUserLibraryCollectionOptionsAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.ReportUserLibraryItemAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class249.descriptor = {
-			name = "OpenUserLibraryCollectionOptionsAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenUserLibraryCollectionOptionsAction"
+			name = "ReportUserLibraryItemAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.ReportUserLibraryItemAction"
 		}
 
-		v.OpenUserLibraryCollectionOptionsAction = class249
+		v.ReportUserLibraryItemAction = class249
 	end
 
-	typeRegistry.default:register(v.OpenUserLibraryCollectionOptionsAction)
+	typeRegistry.default:register(v.ReportUserLibraryItemAction)
 
 	do
 		local class250 = {}
 		class250.__index = class250
 
-		function class250.new(p)
+		function class250.new(data)
 			local v3
 
-			if not (p == nil or p.collection_id == nil) then
-				v3 = p.collection_id
+			if not (data == nil or data.target_type == nil) then
+				v3 = data.target_type
 			end
 
-			return (setmetatable({ collection_id = v3 }, class250))
+			local v4
+
+			if not (data == nil or data.target_id == nil) then
+				v4 = data.target_id
+			end
+
+			local v5
+
+			if not (data == nil or data.abuse_vector == nil) then
+				v5 = data.abuse_vector
+			end
+
+			local v6
+
+			if not (data == nil or data.look_asset_ids == nil) then
+				v6 = data.look_asset_ids
+			end
+
+			local v7
+
+			if not (data == nil or data.album_art_asset_id == nil) then
+				v7 = data.album_art_asset_id
+			end
+
+			return (setmetatable({
+				target_type = v3,
+				target_id = v4,
+				abuse_vector = v5,
+				look_asset_ids = v6,
+				album_art_asset_id = v7
+			}, class250))
 		end
 
 		function class250:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.collection_id ~= nil then
-				local encoded = self.collection_id:encode()
+			if self.target_type ~= nil then
+				local encoded = self.target_type:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.target_id ~= nil then
+				local encoded = self.target_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.abuse_vector ~= nil then
+				local encoded = self.abuse_vector:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.look_asset_ids ~= nil then
+				local encoded = self.look_asset_ids:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.album_art_asset_id ~= nil then
+				local encoded = self.album_art_asset_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 5, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -38554,7 +38721,23 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.collection_id = prop_types.StringProp.decode(v5)
+						result.target_type = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.target_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.abuse_vector = prop_types.StringProp.decode(v5)
+					elseif v3 == 4 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.look_asset_ids = prop_types.StringArrayProp.decode(v5)
+					elseif v3 == 5 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.album_art_asset_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -38577,36 +38760,84 @@ do
 		function class250:jsonEncode()
 			local v2 = {}
 
-			if self.collection_id ~= nil then
-				v2.collectionId = self.collection_id:jsonEncode()
+			if self.target_type ~= nil then
+				v2.targetType = self.target_type:jsonEncode()
+			end
+
+			if self.target_id ~= nil then
+				v2.targetId = self.target_id:jsonEncode()
+			end
+
+			if self.abuse_vector ~= nil then
+				v2.abuseVector = self.abuse_vector:jsonEncode()
+			end
+
+			if self.look_asset_ids ~= nil then
+				v2.lookAssetIds = self.look_asset_ids:jsonEncode()
+			end
+
+			if self.album_art_asset_id ~= nil then
+				v2.albumArtAssetId = self.album_art_asset_id:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class250.jsonDecode(p)
+		function class250.jsonDecode(data)
 			local v2 = class250.new()
 
-			if p.collection_id ~= nil then
-				v2.collection_id = prop_types.StringProp.jsonDecode(p.collection_id)
+			if data.target_type ~= nil then
+				v2.target_type = prop_types.StringProp.jsonDecode(data.target_type)
 			end
 
-			if p.collectionId ~= nil then
-				v2.collection_id = prop_types.StringProp.jsonDecode(p.collectionId)
+			if data.targetType ~= nil then
+				v2.target_type = prop_types.StringProp.jsonDecode(data.targetType)
+			end
+
+			if data.target_id ~= nil then
+				v2.target_id = prop_types.StringProp.jsonDecode(data.target_id)
+			end
+
+			if data.targetId ~= nil then
+				v2.target_id = prop_types.StringProp.jsonDecode(data.targetId)
+			end
+
+			if data.abuse_vector ~= nil then
+				v2.abuse_vector = prop_types.StringProp.jsonDecode(data.abuse_vector)
+			end
+
+			if data.abuseVector ~= nil then
+				v2.abuse_vector = prop_types.StringProp.jsonDecode(data.abuseVector)
+			end
+
+			if data.look_asset_ids ~= nil then
+				v2.look_asset_ids = prop_types.StringArrayProp.jsonDecode(data.look_asset_ids)
+			end
+
+			if data.lookAssetIds ~= nil then
+				v2.look_asset_ids = prop_types.StringArrayProp.jsonDecode(data.lookAssetIds)
+			end
+
+			if data.album_art_asset_id ~= nil then
+				v2.album_art_asset_id = prop_types.StringProp.jsonDecode(data.album_art_asset_id)
+			end
+
+			if data.albumArtAssetId ~= nil then
+				v2.album_art_asset_id = prop_types.StringProp.jsonDecode(data.albumArtAssetId)
 			end
 
 			return v2
 		end
 
 		class250.descriptor = {
-			name = "OpenUserLibraryCollectionOptionsAction_Params",
+			name = "ReportUserLibraryItemAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenUserLibraryCollectionOptionsAction_Params = class250
+		v.ReportUserLibraryItemAction_Params = class250
 	end
 
-	typeRegistry.default:register(v.OpenUserLibraryCollectionOptionsAction_Params)
+	typeRegistry.default:register(v.ReportUserLibraryItemAction_Params)
 
 	do
 		local class251 = {}
@@ -38674,7 +38905,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.EditUserLibraryCollectionAction_Params.decode(v5)
+						result.action_params = v.CreateUserLibraryCollectionAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -38747,123 +38978,88 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.EditUserLibraryCollectionAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.CreateUserLibraryCollectionAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.EditUserLibraryCollectionAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.CreateUserLibraryCollectionAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class251.descriptor = {
-			name = "EditUserLibraryCollectionAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.EditUserLibraryCollectionAction"
+			name = "CreateUserLibraryCollectionAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.CreateUserLibraryCollectionAction"
 		}
 
-		v.EditUserLibraryCollectionAction = class251
+		v.CreateUserLibraryCollectionAction = class251
 	end
 
-	typeRegistry.default:register(v.EditUserLibraryCollectionAction)
+	typeRegistry.default:register(v.CreateUserLibraryCollectionAction)
 
 	do
 		local class252 = {}
 		class252.__index = class252
 
-		function class252.new(p)
-			local v3
-
-			if not (p == nil or p.collection_id == nil) then
-				v3 = p.collection_id
-			end
-
-			return (setmetatable({ collection_id = v3 }, class252))
+		function class252.new(_)
+			return (setmetatable({}, class252))
 		end
 
 		function class252:encode()
-			local v2 = buffer.create(0)
-			local v3 = 0
+			local buf = buffer.create(0)
 
-			if self.collection_id ~= nil then
-				local encoded = self.collection_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			local buf = buffer.create(v3)
-			buffer.copy(buf, 0, v2, 0, v3)
-			return buf
+			local buf2 = buffer.create(0)
+			buffer.copy(buf2, 0, buf, 0, 0)
+			return buf2
 		end
 
 		function class252.decode(buf: buffer)
-			local result = class252.new()
-			local v2 = 0
+			local v2 = class252.new()
+			local v3 = 0
 
-			while v2 < buffer.len(buf) do
-				local v3, v4
-				v3, v4, v2 = proto.readTag(buf, v2)
+			while v3 < buffer.len(buf) do
+				local v4, v5
+				v4, v5, v3 = proto.readTag(buf, v3)
 
-				if v4 == proto.wireTypes.varint then
-					local v5
-					v5, v2 = proto.readVarInt(buf, v2)
-				elseif v4 == proto.wireTypes.lengthDelimited then
-					if v3 == 1 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.collection_id = prop_types.StringProp.decode(v5)
-					else
-						local varInt, v5 = proto.readVarInt(buf, v2)
+				if v5 == proto.wireTypes.varint then
+					local v6
+					v6, v3 = proto.readVarInt(buf, v3)
+				elseif v5 == proto.wireTypes.lengthDelimited then
+					local varInt, v6 = proto.readVarInt(buf, v3)
 
-						v2 = v5 + varInt
-					end
-				elseif v4 == proto.wireTypes.i32 then
-					local v5
-					v5, v2 = proto.readFixed32(buf, v2)
-				elseif v4 == proto.wireTypes.i64 then
-					local v5
-					v5, v2 = proto.readFixed64(buf, v2)
+					v3 = v6 + varInt
+				elseif v5 == proto.wireTypes.i32 then
+					local v6
+					v6, v3 = proto.readFixed32(buf, v3)
+				elseif v5 == proto.wireTypes.i64 then
+					local v6
+					v6, v3 = proto.readFixed64(buf, v3)
 				else
-					error("Unsupported wire type: " .. v4)
+					error("Unsupported wire type: " .. v5)
 				end
 			end
 
-			return result
+			return v2
 		end
 
 		function class252:jsonEncode()
-			local v2 = {}
-
-			if self.collection_id ~= nil then
-				v2.collectionId = self.collection_id:jsonEncode()
-			end
-
-			return v2
+			return {}
 		end
 
-		function class252.jsonDecode(p)
-			local v2 = class252.new()
-
-			if p.collection_id ~= nil then
-				v2.collection_id = prop_types.StringProp.jsonDecode(p.collection_id)
-			end
-
-			if p.collectionId ~= nil then
-				v2.collection_id = prop_types.StringProp.jsonDecode(p.collectionId)
-			end
-
-			return v2
+		function class252.jsonDecode(_)
+			return (class252.new())
 		end
 
 		class252.descriptor = {
-			name = "EditUserLibraryCollectionAction_Params",
+			name = "CreateUserLibraryCollectionAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.EditUserLibraryCollectionAction_Params = class252
+		v.CreateUserLibraryCollectionAction_Params = class252
 	end
 
-	typeRegistry.default:register(v.EditUserLibraryCollectionAction_Params)
+	typeRegistry.default:register(v.CreateUserLibraryCollectionAction_Params)
 
 	do
 		local class253 = {}
@@ -38931,7 +39127,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.DeleteUserLibraryCollectionAction_Params.decode(v5)
+						result.action_params = v.OpenUserLibraryCollectionOptionsAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -39004,25 +39200,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.DeleteUserLibraryCollectionAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenUserLibraryCollectionOptionsAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.DeleteUserLibraryCollectionAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenUserLibraryCollectionOptionsAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class253.descriptor = {
-			name = "DeleteUserLibraryCollectionAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.DeleteUserLibraryCollectionAction"
+			name = "OpenUserLibraryCollectionOptionsAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenUserLibraryCollectionOptionsAction"
 		}
 
-		v.DeleteUserLibraryCollectionAction = class253
+		v.OpenUserLibraryCollectionOptionsAction = class253
 	end
 
-	typeRegistry.default:register(v.DeleteUserLibraryCollectionAction)
+	typeRegistry.default:register(v.OpenUserLibraryCollectionOptionsAction)
 
 	do
 		local class254 = {}
@@ -39113,14 +39309,14 @@ do
 		end
 
 		class254.descriptor = {
-			name = "DeleteUserLibraryCollectionAction_Params",
+			name = "OpenUserLibraryCollectionOptionsAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.DeleteUserLibraryCollectionAction_Params = class254
+		v.OpenUserLibraryCollectionOptionsAction_Params = class254
 	end
 
-	typeRegistry.default:register(v.DeleteUserLibraryCollectionAction_Params)
+	typeRegistry.default:register(v.OpenUserLibraryCollectionOptionsAction_Params)
 
 	do
 		local class255 = {}
@@ -39188,7 +39384,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.IncrementMilestoneCountAction_Params.decode(v5)
+						result.action_params = v.EditUserLibraryCollectionAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -39261,25 +39457,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.IncrementMilestoneCountAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.EditUserLibraryCollectionAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.IncrementMilestoneCountAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.EditUserLibraryCollectionAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class255.descriptor = {
-			name = "IncrementMilestoneCountAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.IncrementMilestoneCountAction"
+			name = "EditUserLibraryCollectionAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.EditUserLibraryCollectionAction"
 		}
 
-		v.IncrementMilestoneCountAction = class255
+		v.EditUserLibraryCollectionAction = class255
 	end
 
-	typeRegistry.default:register(v.IncrementMilestoneCountAction)
+	typeRegistry.default:register(v.EditUserLibraryCollectionAction)
 
 	do
 		local class256 = {}
@@ -39288,19 +39484,19 @@ do
 		function class256.new(p)
 			local v3
 
-			if not (p == nil or p.milestone_id == nil) then
-				v3 = p.milestone_id
+			if not (p == nil or p.collection_id == nil) then
+				v3 = p.collection_id
 			end
 
-			return (setmetatable({ milestone_id = v3 }, class256))
+			return (setmetatable({ collection_id = v3 }, class256))
 		end
 
 		function class256:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.milestone_id ~= nil then
-				local encoded = self.milestone_id:encode()
+			if self.collection_id ~= nil then
+				local encoded = self.collection_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
@@ -39325,7 +39521,7 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.milestone_id = prop_types.StringProp.decode(v5)
+						result.collection_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -39348,8 +39544,8 @@ do
 		function class256:jsonEncode()
 			local v2 = {}
 
-			if self.milestone_id ~= nil then
-				v2.milestoneId = self.milestone_id:jsonEncode()
+			if self.collection_id ~= nil then
+				v2.collectionId = self.collection_id:jsonEncode()
 			end
 
 			return v2
@@ -39358,26 +39554,26 @@ do
 		function class256.jsonDecode(p)
 			local v2 = class256.new()
 
-			if p.milestone_id ~= nil then
-				v2.milestone_id = prop_types.StringProp.jsonDecode(p.milestone_id)
+			if p.collection_id ~= nil then
+				v2.collection_id = prop_types.StringProp.jsonDecode(p.collection_id)
 			end
 
-			if p.milestoneId ~= nil then
-				v2.milestone_id = prop_types.StringProp.jsonDecode(p.milestoneId)
+			if p.collectionId ~= nil then
+				v2.collection_id = prop_types.StringProp.jsonDecode(p.collectionId)
 			end
 
 			return v2
 		end
 
 		class256.descriptor = {
-			name = "IncrementMilestoneCountAction_Params",
+			name = "EditUserLibraryCollectionAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.IncrementMilestoneCountAction_Params = class256
+		v.EditUserLibraryCollectionAction_Params = class256
 	end
 
-	typeRegistry.default:register(v.IncrementMilestoneCountAction_Params)
+	typeRegistry.default:register(v.EditUserLibraryCollectionAction_Params)
 
 	do
 		local class257 = {}
@@ -39445,7 +39641,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.SetMilestoneCountAction_Params.decode(v5)
+						result.action_params = v.DeleteUserLibraryCollectionAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -39518,25 +39714,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.SetMilestoneCountAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.DeleteUserLibraryCollectionAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.SetMilestoneCountAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.DeleteUserLibraryCollectionAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class257.descriptor = {
-			name = "SetMilestoneCountAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.SetMilestoneCountAction"
+			name = "DeleteUserLibraryCollectionAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.DeleteUserLibraryCollectionAction"
 		}
 
-		v.SetMilestoneCountAction = class257
+		v.DeleteUserLibraryCollectionAction = class257
 	end
 
-	typeRegistry.default:register(v.SetMilestoneCountAction)
+	typeRegistry.default:register(v.DeleteUserLibraryCollectionAction)
 
 	do
 		local class258 = {}
@@ -39545,32 +39741,20 @@ do
 		function class258.new(p)
 			local v3
 
-			if not (p == nil or p.milestone_id == nil) then
-				v3 = p.milestone_id
+			if not (p == nil or p.collection_id == nil) then
+				v3 = p.collection_id
 			end
 
-			local v4
-
-			if not (p == nil or p.count == nil) then
-				v4 = p.count
-			end
-
-			return (setmetatable({ milestone_id = v3, count = v4 }, class258))
+			return (setmetatable({ collection_id = v3 }, class258))
 		end
 
 		function class258:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.milestone_id ~= nil then
-				local encoded = self.milestone_id:encode()
+			if self.collection_id ~= nil then
+				local encoded = self.collection_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.count ~= nil then
-				local encoded = self.count:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -39594,11 +39778,7 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.milestone_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.count = prop_types.Int32Prop.decode(v5)
+						result.collection_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -39621,44 +39801,36 @@ do
 		function class258:jsonEncode()
 			local v2 = {}
 
-			if self.milestone_id ~= nil then
-				v2.milestoneId = self.milestone_id:jsonEncode()
-			end
-
-			if self.count ~= nil then
-				v2.count = self.count:jsonEncode()
+			if self.collection_id ~= nil then
+				v2.collectionId = self.collection_id:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class258.jsonDecode(data)
+		function class258.jsonDecode(p)
 			local v2 = class258.new()
 
-			if data.milestone_id ~= nil then
-				v2.milestone_id = prop_types.StringProp.jsonDecode(data.milestone_id)
+			if p.collection_id ~= nil then
+				v2.collection_id = prop_types.StringProp.jsonDecode(p.collection_id)
 			end
 
-			if data.milestoneId ~= nil then
-				v2.milestone_id = prop_types.StringProp.jsonDecode(data.milestoneId)
-			end
-
-			if data.count ~= nil then
-				v2.count = prop_types.Int32Prop.jsonDecode(data.count)
+			if p.collectionId ~= nil then
+				v2.collection_id = prop_types.StringProp.jsonDecode(p.collectionId)
 			end
 
 			return v2
 		end
 
 		class258.descriptor = {
-			name = "SetMilestoneCountAction_Params",
+			name = "DeleteUserLibraryCollectionAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.SetMilestoneCountAction_Params = class258
+		v.DeleteUserLibraryCollectionAction_Params = class258
 	end
 
-	typeRegistry.default:register(v.SetMilestoneCountAction_Params)
+	typeRegistry.default:register(v.DeleteUserLibraryCollectionAction_Params)
 
 	do
 		local class259 = {}
@@ -39726,7 +39898,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.ToggleContentReactionAction_Params.decode(v5)
+						result.action_params = v.IncrementMilestoneCountAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -39799,83 +39971,47 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.ToggleContentReactionAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.IncrementMilestoneCountAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.ToggleContentReactionAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.IncrementMilestoneCountAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class259.descriptor = {
-			name = "ToggleContentReactionAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.ToggleContentReactionAction"
+			name = "IncrementMilestoneCountAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.IncrementMilestoneCountAction"
 		}
 
-		v.ToggleContentReactionAction = class259
+		v.IncrementMilestoneCountAction = class259
 	end
 
-	typeRegistry.default:register(v.ToggleContentReactionAction)
+	typeRegistry.default:register(v.IncrementMilestoneCountAction)
 
 	do
 		local class260 = {}
 		class260.__index = class260
 
-		function class260.new(data)
+		function class260.new(p)
 			local v3
 
-			if not (data == nil or data.entity_id == nil) then
-				v3 = data.entity_id
+			if not (p == nil or p.milestone_id == nil) then
+				v3 = p.milestone_id
 			end
 
-			local v4
-
-			if not (data == nil or data.vertical == nil) then
-				v4 = data.vertical
-			end
-
-			local v5
-
-			if not (data == nil or data.emote_id == nil) then
-				v5 = data.emote_id
-			end
-
-			local v6
-
-			if not (data == nil or data.should_add == nil) then
-				v6 = data.should_add
-			end
-
-			return (setmetatable({ entity_id = v3, vertical = v4, emote_id = v5, should_add = v6 }, class260))
+			return (setmetatable({ milestone_id = v3 }, class260))
 		end
 
 		function class260:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.entity_id ~= nil then
-				local encoded = self.entity_id:encode()
+			if self.milestone_id ~= nil then
+				local encoded = self.milestone_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.vertical ~= nil then
-				local encoded = self.vertical:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.emote_id ~= nil then
-				local encoded = self.emote_id:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			if self.should_add ~= nil then
-				local encoded = self.should_add:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -39899,19 +40035,7 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.entity_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 2 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.vertical = prop_types.StringProp.decode(v5)
-					elseif v3 == 3 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.emote_id = prop_types.StringProp.decode(v5)
-					elseif v3 == 4 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.should_add = prop_types.BoolProp.decode(v5)
+						result.milestone_id = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -39934,68 +40058,36 @@ do
 		function class260:jsonEncode()
 			local v2 = {}
 
-			if self.entity_id ~= nil then
-				v2.entityId = self.entity_id:jsonEncode()
-			end
-
-			if self.vertical ~= nil then
-				v2.vertical = self.vertical:jsonEncode()
-			end
-
-			if self.emote_id ~= nil then
-				v2.emoteId = self.emote_id:jsonEncode()
-			end
-
-			if self.should_add ~= nil then
-				v2.shouldAdd = self.should_add:jsonEncode()
+			if self.milestone_id ~= nil then
+				v2.milestoneId = self.milestone_id:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class260.jsonDecode(data)
+		function class260.jsonDecode(p)
 			local v2 = class260.new()
 
-			if data.entity_id ~= nil then
-				v2.entity_id = prop_types.StringProp.jsonDecode(data.entity_id)
+			if p.milestone_id ~= nil then
+				v2.milestone_id = prop_types.StringProp.jsonDecode(p.milestone_id)
 			end
 
-			if data.entityId ~= nil then
-				v2.entity_id = prop_types.StringProp.jsonDecode(data.entityId)
-			end
-
-			if data.vertical ~= nil then
-				v2.vertical = prop_types.StringProp.jsonDecode(data.vertical)
-			end
-
-			if data.emote_id ~= nil then
-				v2.emote_id = prop_types.StringProp.jsonDecode(data.emote_id)
-			end
-
-			if data.emoteId ~= nil then
-				v2.emote_id = prop_types.StringProp.jsonDecode(data.emoteId)
-			end
-
-			if data.should_add ~= nil then
-				v2.should_add = prop_types.BoolProp.jsonDecode(data.should_add)
-			end
-
-			if data.shouldAdd ~= nil then
-				v2.should_add = prop_types.BoolProp.jsonDecode(data.shouldAdd)
+			if p.milestoneId ~= nil then
+				v2.milestone_id = prop_types.StringProp.jsonDecode(p.milestoneId)
 			end
 
 			return v2
 		end
 
 		class260.descriptor = {
-			name = "ToggleContentReactionAction_Params",
+			name = "IncrementMilestoneCountAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.ToggleContentReactionAction_Params = class260
+		v.IncrementMilestoneCountAction_Params = class260
 	end
 
-	typeRegistry.default:register(v.ToggleContentReactionAction_Params)
+	typeRegistry.default:register(v.IncrementMilestoneCountAction_Params)
 
 	do
 		local class261 = {}
@@ -40063,7 +40155,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenSignUpModalAction_Params.decode(v5)
+						result.action_params = v.SetMilestoneCountAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -40136,88 +40228,147 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenSignUpModalAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.SetMilestoneCountAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenSignUpModalAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.SetMilestoneCountAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class261.descriptor = {
-			name = "OpenSignUpModalAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenSignUpModalAction"
+			name = "SetMilestoneCountAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.SetMilestoneCountAction"
 		}
 
-		v.OpenSignUpModalAction = class261
+		v.SetMilestoneCountAction = class261
 	end
 
-	typeRegistry.default:register(v.OpenSignUpModalAction)
+	typeRegistry.default:register(v.SetMilestoneCountAction)
 
 	do
 		local class262 = {}
 		class262.__index = class262
 
-		function class262.new(_)
-			return (setmetatable({}, class262))
+		function class262.new(p)
+			local v3
+
+			if not (p == nil or p.milestone_id == nil) then
+				v3 = p.milestone_id
+			end
+
+			local v4
+
+			if not (p == nil or p.count == nil) then
+				v4 = p.count
+			end
+
+			return (setmetatable({ milestone_id = v3, count = v4 }, class262))
 		end
 
 		function class262:encode()
-			local buf = buffer.create(0)
+			local v2 = buffer.create(0)
+			local v3 = 0
 
-			local buf2 = buffer.create(0)
-			buffer.copy(buf2, 0, buf, 0, 0)
-			return buf2
+			if self.milestone_id ~= nil then
+				local encoded = self.milestone_id:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.count ~= nil then
+				local encoded = self.count:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
 		end
 
 		function class262.decode(buf: buffer)
-			local v2 = class262.new()
-			local v3 = 0
+			local result = class262.new()
+			local v2 = 0
 
-			while v3 < buffer.len(buf) do
-				local v4, v5
-				v4, v5, v3 = proto.readTag(buf, v3)
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
 
-				if v5 == proto.wireTypes.varint then
-					local v6
-					v6, v3 = proto.readVarInt(buf, v3)
-				elseif v5 == proto.wireTypes.lengthDelimited then
-					local varInt, v6 = proto.readVarInt(buf, v3)
+				if v4 == proto.wireTypes.varint then
+					local v5
+					v5, v2 = proto.readVarInt(buf, v2)
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.milestone_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.count = prop_types.Int32Prop.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
 
-					v3 = v6 + varInt
-				elseif v5 == proto.wireTypes.i32 then
-					local v6
-					v6, v3 = proto.readFixed32(buf, v3)
-				elseif v5 == proto.wireTypes.i64 then
-					local v6
-					v6, v3 = proto.readFixed64(buf, v3)
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
 				else
-					error("Unsupported wire type: " .. v5)
+					error("Unsupported wire type: " .. v4)
 				end
+			end
+
+			return result
+		end
+
+		function class262:jsonEncode()
+			local v2 = {}
+
+			if self.milestone_id ~= nil then
+				v2.milestoneId = self.milestone_id:jsonEncode()
+			end
+
+			if self.count ~= nil then
+				v2.count = self.count:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class262:jsonEncode()
-			return {}
-		end
+		function class262.jsonDecode(data)
+			local v2 = class262.new()
 
-		function class262.jsonDecode(_)
-			return (class262.new())
+			if data.milestone_id ~= nil then
+				v2.milestone_id = prop_types.StringProp.jsonDecode(data.milestone_id)
+			end
+
+			if data.milestoneId ~= nil then
+				v2.milestone_id = prop_types.StringProp.jsonDecode(data.milestoneId)
+			end
+
+			if data.count ~= nil then
+				v2.count = prop_types.Int32Prop.jsonDecode(data.count)
+			end
+
+			return v2
 		end
 
 		class262.descriptor = {
-			name = "OpenSignUpModalAction_Params",
+			name = "SetMilestoneCountAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenSignUpModalAction_Params = class262
+		v.SetMilestoneCountAction_Params = class262
 	end
 
-	typeRegistry.default:register(v.OpenSignUpModalAction_Params)
+	typeRegistry.default:register(v.SetMilestoneCountAction_Params)
 
 	do
 		local class263 = {}
@@ -40285,7 +40436,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.RunStreamNotificationItemAction_Params.decode(v5)
+						result.action_params = v.ToggleContentReactionAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -40358,25 +40509,25 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.RunStreamNotificationItemAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.ToggleContentReactionAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.RunStreamNotificationItemAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.ToggleContentReactionAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class263.descriptor = {
-			name = "RunStreamNotificationItemAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.RunStreamNotificationItemAction"
+			name = "ToggleContentReactionAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.ToggleContentReactionAction"
 		}
 
-		v.RunStreamNotificationItemAction = class263
+		v.ToggleContentReactionAction = class263
 	end
 
-	typeRegistry.default:register(v.RunStreamNotificationItemAction)
+	typeRegistry.default:register(v.ToggleContentReactionAction)
 
 	do
 		local class264 = {}
@@ -40385,48 +40536,56 @@ do
 		function class264.new(data)
 			local v3
 
-			if not (data == nil or data.notification_id == nil) then
-				v3 = data.notification_id
+			if not (data == nil or data.entity_id == nil) then
+				v3 = data.entity_id
 			end
 
 			local v4
 
-			if not (data == nil or data.visual_item_name == nil) then
-				v4 = data.visual_item_name
+			if not (data == nil or data.vertical == nil) then
+				v4 = data.vertical
 			end
 
 			local v5
 
-			if not (data == nil or data.page_entry_identifier == nil) then
-				v5 = data.page_entry_identifier
+			if not (data == nil or data.emote_id == nil) then
+				v5 = data.emote_id
 			end
 
-			return (setmetatable({
-				notification_id = v3,
-				visual_item_name = v4,
-				page_entry_identifier = v5
-			}, class264))
+			local v6
+
+			if not (data == nil or data.should_add == nil) then
+				v6 = data.should_add
+			end
+
+			return (setmetatable({ entity_id = v3, vertical = v4, emote_id = v5, should_add = v6 }, class264))
 		end
 
 		function class264:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.notification_id ~= nil then
-				local encoded = self.notification_id:encode()
+			if self.entity_id ~= nil then
+				local encoded = self.entity_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.visual_item_name ~= nil then
-				local encoded = self.visual_item_name:encode()
+			if self.vertical ~= nil then
+				local encoded = self.vertical:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
-			if self.page_entry_identifier ~= nil then
-				local encoded = self.page_entry_identifier:encode()
+			if self.emote_id ~= nil then
+				local encoded = self.emote_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.should_add ~= nil then
+				local encoded = self.should_add:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -40450,15 +40609,19 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.notification_id = prop_types.StringProp.decode(v5)
+						result.entity_id = prop_types.StringProp.decode(v5)
 					elseif v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.visual_item_name = prop_types.StringProp.decode(v5)
+						result.vertical = prop_types.StringProp.decode(v5)
 					elseif v3 == 3 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.page_entry_identifier = prop_types.StringProp.decode(v5)
+						result.emote_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 4 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.should_add = prop_types.BoolProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -40481,16 +40644,20 @@ do
 		function class264:jsonEncode()
 			local v2 = {}
 
-			if self.notification_id ~= nil then
-				v2.notificationId = self.notification_id:jsonEncode()
+			if self.entity_id ~= nil then
+				v2.entityId = self.entity_id:jsonEncode()
 			end
 
-			if self.visual_item_name ~= nil then
-				v2.visualItemName = self.visual_item_name:jsonEncode()
+			if self.vertical ~= nil then
+				v2.vertical = self.vertical:jsonEncode()
 			end
 
-			if self.page_entry_identifier ~= nil then
-				v2.pageEntryIdentifier = self.page_entry_identifier:jsonEncode()
+			if self.emote_id ~= nil then
+				v2.emoteId = self.emote_id:jsonEncode()
+			end
+
+			if self.should_add ~= nil then
+				v2.shouldAdd = self.should_add:jsonEncode()
 			end
 
 			return v2
@@ -40499,42 +40666,46 @@ do
 		function class264.jsonDecode(data)
 			local v2 = class264.new()
 
-			if data.notification_id ~= nil then
-				v2.notification_id = prop_types.StringProp.jsonDecode(data.notification_id)
+			if data.entity_id ~= nil then
+				v2.entity_id = prop_types.StringProp.jsonDecode(data.entity_id)
 			end
 
-			if data.notificationId ~= nil then
-				v2.notification_id = prop_types.StringProp.jsonDecode(data.notificationId)
+			if data.entityId ~= nil then
+				v2.entity_id = prop_types.StringProp.jsonDecode(data.entityId)
 			end
 
-			if data.visual_item_name ~= nil then
-				v2.visual_item_name = prop_types.StringProp.jsonDecode(data.visual_item_name)
+			if data.vertical ~= nil then
+				v2.vertical = prop_types.StringProp.jsonDecode(data.vertical)
 			end
 
-			if data.visualItemName ~= nil then
-				v2.visual_item_name = prop_types.StringProp.jsonDecode(data.visualItemName)
+			if data.emote_id ~= nil then
+				v2.emote_id = prop_types.StringProp.jsonDecode(data.emote_id)
 			end
 
-			if data.page_entry_identifier ~= nil then
-				v2.page_entry_identifier = prop_types.StringProp.jsonDecode(data.page_entry_identifier)
+			if data.emoteId ~= nil then
+				v2.emote_id = prop_types.StringProp.jsonDecode(data.emoteId)
 			end
 
-			if data.pageEntryIdentifier ~= nil then
-				v2.page_entry_identifier = prop_types.StringProp.jsonDecode(data.pageEntryIdentifier)
+			if data.should_add ~= nil then
+				v2.should_add = prop_types.BoolProp.jsonDecode(data.should_add)
+			end
+
+			if data.shouldAdd ~= nil then
+				v2.should_add = prop_types.BoolProp.jsonDecode(data.shouldAdd)
 			end
 
 			return v2
 		end
 
 		class264.descriptor = {
-			name = "RunStreamNotificationItemAction_Params",
+			name = "ToggleContentReactionAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.RunStreamNotificationItemAction_Params = class264
+		v.ToggleContentReactionAction_Params = class264
 	end
 
-	typeRegistry.default:register(v.RunStreamNotificationItemAction_Params)
+	typeRegistry.default:register(v.ToggleContentReactionAction_Params)
 
 	do
 		local class265 = {}
@@ -40602,7 +40773,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.ToggleStreamNotificationBundleAction_Params.decode(v5)
+						result.action_params = v.OpenSignUpModalAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -40675,123 +40846,88 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.ToggleStreamNotificationBundleAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.OpenSignUpModalAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.ToggleStreamNotificationBundleAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.OpenSignUpModalAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class265.descriptor = {
-			name = "ToggleStreamNotificationBundleAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.ToggleStreamNotificationBundleAction"
+			name = "OpenSignUpModalAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenSignUpModalAction"
 		}
 
-		v.ToggleStreamNotificationBundleAction = class265
+		v.OpenSignUpModalAction = class265
 	end
 
-	typeRegistry.default:register(v.ToggleStreamNotificationBundleAction)
+	typeRegistry.default:register(v.OpenSignUpModalAction)
 
 	do
 		local class266 = {}
 		class266.__index = class266
 
-		function class266.new(p)
-			local v3
-
-			if not (p == nil or p.bundle_key == nil) then
-				v3 = p.bundle_key
-			end
-
-			return (setmetatable({ bundle_key = v3 }, class266))
+		function class266.new(_)
+			return (setmetatable({}, class266))
 		end
 
 		function class266:encode()
-			local v2 = buffer.create(0)
-			local v3 = 0
+			local buf = buffer.create(0)
 
-			if self.bundle_key ~= nil then
-				local encoded = self.bundle_key:encode()
-				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
-				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
-			end
-
-			local buf = buffer.create(v3)
-			buffer.copy(buf, 0, v2, 0, v3)
-			return buf
+			local buf2 = buffer.create(0)
+			buffer.copy(buf2, 0, buf, 0, 0)
+			return buf2
 		end
 
 		function class266.decode(buf: buffer)
-			local result = class266.new()
-			local v2 = 0
+			local v2 = class266.new()
+			local v3 = 0
 
-			while v2 < buffer.len(buf) do
-				local v3, v4
-				v3, v4, v2 = proto.readTag(buf, v2)
+			while v3 < buffer.len(buf) do
+				local v4, v5
+				v4, v5, v3 = proto.readTag(buf, v3)
 
-				if v4 == proto.wireTypes.varint then
-					local v5
-					v5, v2 = proto.readVarInt(buf, v2)
-				elseif v4 == proto.wireTypes.lengthDelimited then
-					if v3 == 1 then
-						local v5
-						v5, v2 = proto.readBuffer(buf, v2)
-						result.bundle_key = prop_types.StringProp.decode(v5)
-					else
-						local varInt, v5 = proto.readVarInt(buf, v2)
+				if v5 == proto.wireTypes.varint then
+					local v6
+					v6, v3 = proto.readVarInt(buf, v3)
+				elseif v5 == proto.wireTypes.lengthDelimited then
+					local varInt, v6 = proto.readVarInt(buf, v3)
 
-						v2 = v5 + varInt
-					end
-				elseif v4 == proto.wireTypes.i32 then
-					local v5
-					v5, v2 = proto.readFixed32(buf, v2)
-				elseif v4 == proto.wireTypes.i64 then
-					local v5
-					v5, v2 = proto.readFixed64(buf, v2)
+					v3 = v6 + varInt
+				elseif v5 == proto.wireTypes.i32 then
+					local v6
+					v6, v3 = proto.readFixed32(buf, v3)
+				elseif v5 == proto.wireTypes.i64 then
+					local v6
+					v6, v3 = proto.readFixed64(buf, v3)
 				else
-					error("Unsupported wire type: " .. v4)
+					error("Unsupported wire type: " .. v5)
 				end
 			end
 
-			return result
+			return v2
 		end
 
 		function class266:jsonEncode()
-			local v2 = {}
-
-			if self.bundle_key ~= nil then
-				v2.bundleKey = self.bundle_key:jsonEncode()
-			end
-
-			return v2
+			return {}
 		end
 
-		function class266.jsonDecode(p)
-			local v2 = class266.new()
-
-			if p.bundle_key ~= nil then
-				v2.bundle_key = prop_types.StringProp.jsonDecode(p.bundle_key)
-			end
-
-			if p.bundleKey ~= nil then
-				v2.bundle_key = prop_types.StringProp.jsonDecode(p.bundleKey)
-			end
-
-			return v2
+		function class266.jsonDecode(_)
+			return (class266.new())
 		end
 
 		class266.descriptor = {
-			name = "ToggleStreamNotificationBundleAction_Params",
+			name = "OpenSignUpModalAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.ToggleStreamNotificationBundleAction_Params = class266
+		v.OpenSignUpModalAction_Params = class266
 	end
 
-	typeRegistry.default:register(v.ToggleStreamNotificationBundleAction_Params)
+	typeRegistry.default:register(v.OpenSignUpModalAction_Params)
 
 	do
 		local class267 = {}
@@ -40859,7 +40995,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.OpenAccountSettingsAction_Params.decode(v5)
+						result.action_params = v.RunStreamNotificationItemAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -40932,47 +41068,75 @@ do
 			end
 
 			if data.action_params ~= nil then
-				v2.action_params = v.OpenAccountSettingsAction_Params.jsonDecode(data.action_params)
+				v2.action_params = v.RunStreamNotificationItemAction_Params.jsonDecode(data.action_params)
 			end
 
 			if data.actionParams ~= nil then
-				v2.action_params = v.OpenAccountSettingsAction_Params.jsonDecode(data.actionParams)
+				v2.action_params = v.RunStreamNotificationItemAction_Params.jsonDecode(data.actionParams)
 			end
 
 			return v2
 		end
 
 		class267.descriptor = {
-			name = "OpenAccountSettingsAction",
-			fullName = "roblox.apppageplatform.shared.v1beta1.OpenAccountSettingsAction"
+			name = "RunStreamNotificationItemAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.RunStreamNotificationItemAction"
 		}
 
-		v.OpenAccountSettingsAction = class267
+		v.RunStreamNotificationItemAction = class267
 	end
 
-	typeRegistry.default:register(v.OpenAccountSettingsAction)
+	typeRegistry.default:register(v.RunStreamNotificationItemAction)
 
 	do
 		local class268 = {}
 		class268.__index = class268
 
-		function class268.new(p)
+		function class268.new(data)
 			local v3
 
-			if not (p == nil or p.surface_key == nil) then
-				v3 = p.surface_key
+			if not (data == nil or data.notification_id == nil) then
+				v3 = data.notification_id
 			end
 
-			return (setmetatable({ surface_key = v3 }, class268))
+			local v4
+
+			if not (data == nil or data.visual_item_name == nil) then
+				v4 = data.visual_item_name
+			end
+
+			local v5
+
+			if not (data == nil or data.page_entry_identifier == nil) then
+				v5 = data.page_entry_identifier
+			end
+
+			return (setmetatable({
+				notification_id = v3,
+				visual_item_name = v4,
+				page_entry_identifier = v5
+			}, class268))
 		end
 
 		function class268:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
-			if self.surface_key ~= nil then
-				local encoded = self.surface_key:encode()
+			if self.notification_id ~= nil then
+				local encoded = self.notification_id:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.visual_item_name ~= nil then
+				local encoded = self.visual_item_name:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.page_entry_identifier ~= nil then
+				local encoded = self.page_entry_identifier:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -40996,7 +41160,15 @@ do
 					if v3 == 1 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.surface_key = prop_types.StringProp.decode(v5)
+						result.notification_id = prop_types.StringProp.decode(v5)
+					elseif v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.visual_item_name = prop_types.StringProp.decode(v5)
+					elseif v3 == 3 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.page_entry_identifier = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -41019,36 +41191,60 @@ do
 		function class268:jsonEncode()
 			local v2 = {}
 
-			if self.surface_key ~= nil then
-				v2.surfaceKey = self.surface_key:jsonEncode()
+			if self.notification_id ~= nil then
+				v2.notificationId = self.notification_id:jsonEncode()
+			end
+
+			if self.visual_item_name ~= nil then
+				v2.visualItemName = self.visual_item_name:jsonEncode()
+			end
+
+			if self.page_entry_identifier ~= nil then
+				v2.pageEntryIdentifier = self.page_entry_identifier:jsonEncode()
 			end
 
 			return v2
 		end
 
-		function class268.jsonDecode(p)
+		function class268.jsonDecode(data)
 			local v2 = class268.new()
 
-			if p.surface_key ~= nil then
-				v2.surface_key = prop_types.StringProp.jsonDecode(p.surface_key)
+			if data.notification_id ~= nil then
+				v2.notification_id = prop_types.StringProp.jsonDecode(data.notification_id)
 			end
 
-			if p.surfaceKey ~= nil then
-				v2.surface_key = prop_types.StringProp.jsonDecode(p.surfaceKey)
+			if data.notificationId ~= nil then
+				v2.notification_id = prop_types.StringProp.jsonDecode(data.notificationId)
+			end
+
+			if data.visual_item_name ~= nil then
+				v2.visual_item_name = prop_types.StringProp.jsonDecode(data.visual_item_name)
+			end
+
+			if data.visualItemName ~= nil then
+				v2.visual_item_name = prop_types.StringProp.jsonDecode(data.visualItemName)
+			end
+
+			if data.page_entry_identifier ~= nil then
+				v2.page_entry_identifier = prop_types.StringProp.jsonDecode(data.page_entry_identifier)
+			end
+
+			if data.pageEntryIdentifier ~= nil then
+				v2.page_entry_identifier = prop_types.StringProp.jsonDecode(data.pageEntryIdentifier)
 			end
 
 			return v2
 		end
 
 		class268.descriptor = {
-			name = "OpenAccountSettingsAction_Params",
+			name = "RunStreamNotificationItemAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.OpenAccountSettingsAction_Params = class268
+		v.RunStreamNotificationItemAction_Params = class268
 	end
 
-	typeRegistry.default:register(v.OpenAccountSettingsAction_Params)
+	typeRegistry.default:register(v.RunStreamNotificationItemAction_Params)
 
 	do
 		local class269 = {}
@@ -41116,7 +41312,7 @@ do
 					if v3 == 2 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
-						result.action_params = v.ClaimEventItemAction_Params.decode(v5)
+						result.action_params = v.ToggleStreamNotificationBundleAction_Params.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -41189,6 +41385,520 @@ do
 			end
 
 			if data.action_params ~= nil then
+				v2.action_params = v.ToggleStreamNotificationBundleAction_Params.jsonDecode(data.action_params)
+			end
+
+			if data.actionParams ~= nil then
+				v2.action_params = v.ToggleStreamNotificationBundleAction_Params.jsonDecode(data.actionParams)
+			end
+
+			return v2
+		end
+
+		class269.descriptor = {
+			name = "ToggleStreamNotificationBundleAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.ToggleStreamNotificationBundleAction"
+		}
+
+		v.ToggleStreamNotificationBundleAction = class269
+	end
+
+	typeRegistry.default:register(v.ToggleStreamNotificationBundleAction)
+
+	do
+		local class270 = {}
+		class270.__index = class270
+
+		function class270.new(p)
+			local v3
+
+			if not (p == nil or p.bundle_key == nil) then
+				v3 = p.bundle_key
+			end
+
+			return (setmetatable({ bundle_key = v3 }, class270))
+		end
+
+		function class270:encode()
+			local v2 = buffer.create(0)
+			local v3 = 0
+
+			if self.bundle_key ~= nil then
+				local encoded = self.bundle_key:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
+		end
+
+		function class270.decode(buf: buffer)
+			local result = class270.new()
+			local v2 = 0
+
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
+
+				if v4 == proto.wireTypes.varint then
+					local v5
+					v5, v2 = proto.readVarInt(buf, v2)
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.bundle_key = prop_types.StringProp.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
+
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
+				else
+					error("Unsupported wire type: " .. v4)
+				end
+			end
+
+			return result
+		end
+
+		function class270:jsonEncode()
+			local v2 = {}
+
+			if self.bundle_key ~= nil then
+				v2.bundleKey = self.bundle_key:jsonEncode()
+			end
+
+			return v2
+		end
+
+		function class270.jsonDecode(p)
+			local v2 = class270.new()
+
+			if p.bundle_key ~= nil then
+				v2.bundle_key = prop_types.StringProp.jsonDecode(p.bundle_key)
+			end
+
+			if p.bundleKey ~= nil then
+				v2.bundle_key = prop_types.StringProp.jsonDecode(p.bundleKey)
+			end
+
+			return v2
+		end
+
+		class270.descriptor = {
+			name = "ToggleStreamNotificationBundleAction_Params",
+			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
+		}
+
+		v.ToggleStreamNotificationBundleAction_Params = class270
+	end
+
+	typeRegistry.default:register(v.ToggleStreamNotificationBundleAction_Params)
+
+	do
+		local class271 = {}
+		class271.__index = class271
+
+		function class271.new(p)
+			local v3
+
+			if p == nil or p.action_type == nil then
+				v3 = assert(v.ActionType.fromNumber(0), "Enum has no 0 default")
+			else
+				v3 = p.action_type
+			end
+
+			local v4
+
+			if not (p == nil or p.action_params == nil) then
+				v4 = p.action_params
+			end
+
+			return (setmetatable({ action_type = v3, action_params = v4 }, class271))
+		end
+
+		function class271:encode()
+			local v2 = buffer.create(0)
+			local v3 = 0
+
+			if
+				self.action_type ~= nil
+				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
+			then
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.varint)
+				v2, v3 = proto.writeVarInt(v4, v5, v.ActionType.toNumber(self.action_type))
+			end
+
+			if self.action_params ~= nil then
+				local encoded = self.action_params:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
+		end
+
+		function class271.decode(buf: buffer)
+			local result = class271.new()
+			local v2 = 0
+
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
+
+				if v4 == proto.wireTypes.varint then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readVarIntI32(buf, v2)
+						result.action_type = v.ActionType.fromNumber(v5) or v5
+					else
+						local v5
+						v5, v2 = proto.readVarInt(buf, v2)
+					end
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.action_params = v.OpenAccountSettingsAction_Params.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
+
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
+				else
+					error("Unsupported wire type: " .. v4)
+				end
+			end
+
+			return result
+		end
+
+		function class271:jsonEncode()
+			local v2 = {}
+
+			if
+				self.action_type ~= nil
+				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
+			then
+				local v3
+
+				if typeof(self.action_type) == "number" then
+					v3 = self.action_type
+				else
+					v3 = v.ActionType.toNumber(self.action_type)
+				end
+
+				v2.actionType = v3
+			end
+
+			if self.action_params ~= nil then
+				v2.actionParams = self.action_params:jsonEncode()
+			end
+
+			return v2
+		end
+
+		function class271.jsonDecode(data)
+			local v2 = class271.new()
+
+			if data.action_type ~= nil then
+				local v3
+
+				if typeof(data.action_type) == "number" then
+					v3 = v.ActionType.fromNumber(data.action_type) or data.action_type
+				else
+					v3 = v.ActionType.fromName(data.action_type) or data.action_type
+				end
+
+				v2.action_type = v3
+			end
+
+			if data.actionType ~= nil then
+				local v3
+
+				if typeof(data.actionType) == "number" then
+					v3 = v.ActionType.fromNumber(data.actionType) or data.actionType
+				else
+					v3 = v.ActionType.fromName(data.actionType) or data.actionType
+				end
+
+				v2.action_type = v3
+			end
+
+			if data.action_params ~= nil then
+				v2.action_params = v.OpenAccountSettingsAction_Params.jsonDecode(data.action_params)
+			end
+
+			if data.actionParams ~= nil then
+				v2.action_params = v.OpenAccountSettingsAction_Params.jsonDecode(data.actionParams)
+			end
+
+			return v2
+		end
+
+		class271.descriptor = {
+			name = "OpenAccountSettingsAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenAccountSettingsAction"
+		}
+
+		v.OpenAccountSettingsAction = class271
+	end
+
+	typeRegistry.default:register(v.OpenAccountSettingsAction)
+
+	do
+		local class272 = {}
+		class272.__index = class272
+
+		function class272.new(p)
+			local v3
+
+			if not (p == nil or p.surface_key == nil) then
+				v3 = p.surface_key
+			end
+
+			return (setmetatable({ surface_key = v3 }, class272))
+		end
+
+		function class272:encode()
+			local v2 = buffer.create(0)
+			local v3 = 0
+
+			if self.surface_key ~= nil then
+				local encoded = self.surface_key:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
+		end
+
+		function class272.decode(buf: buffer)
+			local result = class272.new()
+			local v2 = 0
+
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
+
+				if v4 == proto.wireTypes.varint then
+					local v5
+					v5, v2 = proto.readVarInt(buf, v2)
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.surface_key = prop_types.StringProp.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
+
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
+				else
+					error("Unsupported wire type: " .. v4)
+				end
+			end
+
+			return result
+		end
+
+		function class272:jsonEncode()
+			local v2 = {}
+
+			if self.surface_key ~= nil then
+				v2.surfaceKey = self.surface_key:jsonEncode()
+			end
+
+			return v2
+		end
+
+		function class272.jsonDecode(p)
+			local v2 = class272.new()
+
+			if p.surface_key ~= nil then
+				v2.surface_key = prop_types.StringProp.jsonDecode(p.surface_key)
+			end
+
+			if p.surfaceKey ~= nil then
+				v2.surface_key = prop_types.StringProp.jsonDecode(p.surfaceKey)
+			end
+
+			return v2
+		end
+
+		class272.descriptor = {
+			name = "OpenAccountSettingsAction_Params",
+			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
+		}
+
+		v.OpenAccountSettingsAction_Params = class272
+	end
+
+	typeRegistry.default:register(v.OpenAccountSettingsAction_Params)
+
+	do
+		local class273 = {}
+		class273.__index = class273
+
+		function class273.new(p)
+			local v3
+
+			if p == nil or p.action_type == nil then
+				v3 = assert(v.ActionType.fromNumber(0), "Enum has no 0 default")
+			else
+				v3 = p.action_type
+			end
+
+			local v4
+
+			if not (p == nil or p.action_params == nil) then
+				v4 = p.action_params
+			end
+
+			return (setmetatable({ action_type = v3, action_params = v4 }, class273))
+		end
+
+		function class273:encode()
+			local v2 = buffer.create(0)
+			local v3 = 0
+
+			if
+				self.action_type ~= nil
+				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
+			then
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.varint)
+				v2, v3 = proto.writeVarInt(v4, v5, v.ActionType.toNumber(self.action_type))
+			end
+
+			if self.action_params ~= nil then
+				local encoded = self.action_params:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
+		end
+
+		function class273.decode(buf: buffer)
+			local result = class273.new()
+			local v2 = 0
+
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
+
+				if v4 == proto.wireTypes.varint then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readVarIntI32(buf, v2)
+						result.action_type = v.ActionType.fromNumber(v5) or v5
+					else
+						local v5
+						v5, v2 = proto.readVarInt(buf, v2)
+					end
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.action_params = v.ClaimEventItemAction_Params.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
+
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
+				else
+					error("Unsupported wire type: " .. v4)
+				end
+			end
+
+			return result
+		end
+
+		function class273:jsonEncode()
+			local v2 = {}
+
+			if
+				self.action_type ~= nil
+				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
+			then
+				local v3
+
+				if typeof(self.action_type) == "number" then
+					v3 = self.action_type
+				else
+					v3 = v.ActionType.toNumber(self.action_type)
+				end
+
+				v2.actionType = v3
+			end
+
+			if self.action_params ~= nil then
+				v2.actionParams = self.action_params:jsonEncode()
+			end
+
+			return v2
+		end
+
+		function class273.jsonDecode(data)
+			local v2 = class273.new()
+
+			if data.action_type ~= nil then
+				local v3
+
+				if typeof(data.action_type) == "number" then
+					v3 = v.ActionType.fromNumber(data.action_type) or data.action_type
+				else
+					v3 = v.ActionType.fromName(data.action_type) or data.action_type
+				end
+
+				v2.action_type = v3
+			end
+
+			if data.actionType ~= nil then
+				local v3
+
+				if typeof(data.actionType) == "number" then
+					v3 = v.ActionType.fromNumber(data.actionType) or data.actionType
+				else
+					v3 = v.ActionType.fromName(data.actionType) or data.actionType
+				end
+
+				v2.action_type = v3
+			end
+
+			if data.action_params ~= nil then
 				v2.action_params = v.ClaimEventItemAction_Params.jsonDecode(data.action_params)
 			end
 
@@ -41199,21 +41909,21 @@ do
 			return v2
 		end
 
-		class269.descriptor = {
+		class273.descriptor = {
 			name = "ClaimEventItemAction",
 			fullName = "roblox.apppageplatform.shared.v1beta1.ClaimEventItemAction"
 		}
 
-		v.ClaimEventItemAction = class269
+		v.ClaimEventItemAction = class273
 	end
 
 	typeRegistry.default:register(v.ClaimEventItemAction)
 
 	do
-		local class270 = {}
-		class270.__index = class270
+		local class274 = {}
+		class274.__index = class274
 
-		function class270.new(data)
+		function class274.new(data)
 			local v3
 
 			if not (data == nil or data.event_type == nil) then
@@ -41271,10 +41981,10 @@ do
 				on_not_subscribed = v8,
 				on_failure = v9,
 				loading_page_scope_field = v10
-			}, class270))
+			}, class274))
 		end
 
-		function class270:encode()
+		function class274:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -41331,8 +42041,8 @@ do
 			return buf
 		end
 
-		function class270.decode(buf: buffer)
-			local result = class270.new()
+		function class274.decode(buf: buffer)
+			local result = class274.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -41394,7 +42104,7 @@ do
 			return result
 		end
 
-		function class270:jsonEncode()
+		function class274:jsonEncode()
 			local v2 = {}
 
 			if self.event_type ~= nil then
@@ -41432,8 +42142,8 @@ do
 			return v2
 		end
 
-		function class270.jsonDecode(data)
-			local v2 = class270.new()
+		function class274.jsonDecode(data)
+			local v2 = class274.new()
 
 			if data.event_type ~= nil then
 				v2.event_type = prop_types.StringProp.jsonDecode(data.event_type)
@@ -41502,21 +42212,527 @@ do
 			return v2
 		end
 
-		class270.descriptor = {
+		class274.descriptor = {
 			name = "ClaimEventItemAction_Params",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
 		}
 
-		v.ClaimEventItemAction_Params = class270
+		v.ClaimEventItemAction_Params = class274
 	end
 
 	typeRegistry.default:register(v.ClaimEventItemAction_Params)
 
 	do
-		local class271 = {}
-		class271.__index = class271
+		local class275 = {}
+		class275.__index = class275
 
-		function class271.new(data)
+		function class275.new(p)
+			local v3
+
+			if p == nil or p.action_type == nil then
+				v3 = assert(v.ActionType.fromNumber(0), "Enum has no 0 default")
+			else
+				v3 = p.action_type
+			end
+
+			local v4
+
+			if not (p == nil or p.action_params == nil) then
+				v4 = p.action_params
+			end
+
+			return (setmetatable({ action_type = v3, action_params = v4 }, class275))
+		end
+
+		function class275:encode()
+			local v2 = buffer.create(0)
+			local v3 = 0
+
+			if
+				self.action_type ~= nil
+				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
+			then
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.varint)
+				v2, v3 = proto.writeVarInt(v4, v5, v.ActionType.toNumber(self.action_type))
+			end
+
+			if self.action_params ~= nil then
+				local encoded = self.action_params:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
+		end
+
+		function class275.decode(buf: buffer)
+			local result = class275.new()
+			local v2 = 0
+
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
+
+				if v4 == proto.wireTypes.varint then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readVarIntI32(buf, v2)
+						result.action_type = v.ActionType.fromNumber(v5) or v5
+					else
+						local v5
+						v5, v2 = proto.readVarInt(buf, v2)
+					end
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.action_params = v.OpenBuildChatWithPromptAction_Params.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
+
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
+				else
+					error("Unsupported wire type: " .. v4)
+				end
+			end
+
+			return result
+		end
+
+		function class275:jsonEncode()
+			local v2 = {}
+
+			if
+				self.action_type ~= nil
+				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
+			then
+				local v3
+
+				if typeof(self.action_type) == "number" then
+					v3 = self.action_type
+				else
+					v3 = v.ActionType.toNumber(self.action_type)
+				end
+
+				v2.actionType = v3
+			end
+
+			if self.action_params ~= nil then
+				v2.actionParams = self.action_params:jsonEncode()
+			end
+
+			return v2
+		end
+
+		function class275.jsonDecode(data)
+			local v2 = class275.new()
+
+			if data.action_type ~= nil then
+				local v3
+
+				if typeof(data.action_type) == "number" then
+					v3 = v.ActionType.fromNumber(data.action_type) or data.action_type
+				else
+					v3 = v.ActionType.fromName(data.action_type) or data.action_type
+				end
+
+				v2.action_type = v3
+			end
+
+			if data.actionType ~= nil then
+				local v3
+
+				if typeof(data.actionType) == "number" then
+					v3 = v.ActionType.fromNumber(data.actionType) or data.actionType
+				else
+					v3 = v.ActionType.fromName(data.actionType) or data.actionType
+				end
+
+				v2.action_type = v3
+			end
+
+			if data.action_params ~= nil then
+				v2.action_params = v.OpenBuildChatWithPromptAction_Params.jsonDecode(data.action_params)
+			end
+
+			if data.actionParams ~= nil then
+				v2.action_params = v.OpenBuildChatWithPromptAction_Params.jsonDecode(data.actionParams)
+			end
+
+			return v2
+		end
+
+		class275.descriptor = {
+			name = "OpenBuildChatWithPromptAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenBuildChatWithPromptAction"
+		}
+
+		v.OpenBuildChatWithPromptAction = class275
+	end
+
+	typeRegistry.default:register(v.OpenBuildChatWithPromptAction)
+
+	do
+		local class276 = {}
+		class276.__index = class276
+
+		function class276.new(p)
+			local v3
+
+			if not (p == nil or p.prompt == nil) then
+				v3 = p.prompt
+			end
+
+			return (setmetatable({ prompt = v3 }, class276))
+		end
+
+		function class276:encode()
+			local v2 = buffer.create(0)
+			local v3 = 0
+
+			if self.prompt ~= nil then
+				local encoded = self.prompt:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
+		end
+
+		function class276.decode(buf: buffer)
+			local result = class276.new()
+			local v2 = 0
+
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
+
+				if v4 == proto.wireTypes.varint then
+					local v5
+					v5, v2 = proto.readVarInt(buf, v2)
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.prompt = prop_types.StringProp.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
+
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
+				else
+					error("Unsupported wire type: " .. v4)
+				end
+			end
+
+			return result
+		end
+
+		function class276:jsonEncode()
+			local v2 = {}
+
+			if self.prompt ~= nil then
+				v2.prompt = self.prompt:jsonEncode()
+			end
+
+			return v2
+		end
+
+		function class276.jsonDecode(p)
+			local v2 = class276.new()
+
+			if p.prompt ~= nil then
+				v2.prompt = prop_types.StringProp.jsonDecode(p.prompt)
+			end
+
+			return v2
+		end
+
+		class276.descriptor = {
+			name = "OpenBuildChatWithPromptAction_Params",
+			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
+		}
+
+		v.OpenBuildChatWithPromptAction_Params = class276
+	end
+
+	typeRegistry.default:register(v.OpenBuildChatWithPromptAction_Params)
+
+	do
+		local class277 = {}
+		class277.__index = class277
+
+		function class277.new(p)
+			local v3
+
+			if p == nil or p.action_type == nil then
+				v3 = assert(v.ActionType.fromNumber(0), "Enum has no 0 default")
+			else
+				v3 = p.action_type
+			end
+
+			local v4
+
+			if not (p == nil or p.action_params == nil) then
+				v4 = p.action_params
+			end
+
+			return (setmetatable({ action_type = v3, action_params = v4 }, class277))
+		end
+
+		function class277:encode()
+			local v2 = buffer.create(0)
+			local v3 = 0
+
+			if
+				self.action_type ~= nil
+				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
+			then
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.varint)
+				v2, v3 = proto.writeVarInt(v4, v5, v.ActionType.toNumber(self.action_type))
+			end
+
+			if self.action_params ~= nil then
+				local encoded = self.action_params:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
+		end
+
+		function class277.decode(buf: buffer)
+			local result = class277.new()
+			local v2 = 0
+
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
+
+				if v4 == proto.wireTypes.varint then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readVarIntI32(buf, v2)
+						result.action_type = v.ActionType.fromNumber(v5) or v5
+					else
+						local v5
+						v5, v2 = proto.readVarInt(buf, v2)
+					end
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 2 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.action_params = v.OpenBuildInspirationSeeMoreAction_Params.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
+
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
+				else
+					error("Unsupported wire type: " .. v4)
+				end
+			end
+
+			return result
+		end
+
+		function class277:jsonEncode()
+			local v2 = {}
+
+			if
+				self.action_type ~= nil
+				and (self.action_type ~= nil and self.action_type ~= 0 or self.action_type ~= v.ActionType.fromNumber(0))
+			then
+				local v3
+
+				if typeof(self.action_type) == "number" then
+					v3 = self.action_type
+				else
+					v3 = v.ActionType.toNumber(self.action_type)
+				end
+
+				v2.actionType = v3
+			end
+
+			if self.action_params ~= nil then
+				v2.actionParams = self.action_params:jsonEncode()
+			end
+
+			return v2
+		end
+
+		function class277.jsonDecode(data)
+			local v2 = class277.new()
+
+			if data.action_type ~= nil then
+				local v3
+
+				if typeof(data.action_type) == "number" then
+					v3 = v.ActionType.fromNumber(data.action_type) or data.action_type
+				else
+					v3 = v.ActionType.fromName(data.action_type) or data.action_type
+				end
+
+				v2.action_type = v3
+			end
+
+			if data.actionType ~= nil then
+				local v3
+
+				if typeof(data.actionType) == "number" then
+					v3 = v.ActionType.fromNumber(data.actionType) or data.actionType
+				else
+					v3 = v.ActionType.fromName(data.actionType) or data.actionType
+				end
+
+				v2.action_type = v3
+			end
+
+			if data.action_params ~= nil then
+				v2.action_params = v.OpenBuildInspirationSeeMoreAction_Params.jsonDecode(data.action_params)
+			end
+
+			if data.actionParams ~= nil then
+				v2.action_params = v.OpenBuildInspirationSeeMoreAction_Params.jsonDecode(data.actionParams)
+			end
+
+			return v2
+		end
+
+		class277.descriptor = {
+			name = "OpenBuildInspirationSeeMoreAction",
+			fullName = "roblox.apppageplatform.shared.v1beta1.OpenBuildInspirationSeeMoreAction"
+		}
+
+		v.OpenBuildInspirationSeeMoreAction = class277
+	end
+
+	typeRegistry.default:register(v.OpenBuildInspirationSeeMoreAction)
+
+	do
+		local class278 = {}
+		class278.__index = class278
+
+		function class278.new(p)
+			local v3
+
+			if not (p == nil or p.sort == nil) then
+				v3 = p.sort
+			end
+
+			return (setmetatable({ sort = v3 }, class278))
+		end
+
+		function class278:encode()
+			local v2 = buffer.create(0)
+			local v3 = 0
+
+			if self.sort ~= nil then
+				local encoded = self.sort:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			local buf = buffer.create(v3)
+			buffer.copy(buf, 0, v2, 0, v3)
+			return buf
+		end
+
+		function class278.decode(buf: buffer)
+			local result = class278.new()
+			local v2 = 0
+
+			while v2 < buffer.len(buf) do
+				local v3, v4
+				v3, v4, v2 = proto.readTag(buf, v2)
+
+				if v4 == proto.wireTypes.varint then
+					local v5
+					v5, v2 = proto.readVarInt(buf, v2)
+				elseif v4 == proto.wireTypes.lengthDelimited then
+					if v3 == 1 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.sort = prop_types.StringProp.decode(v5)
+					else
+						local varInt, v5 = proto.readVarInt(buf, v2)
+
+						v2 = v5 + varInt
+					end
+				elseif v4 == proto.wireTypes.i32 then
+					local v5
+					v5, v2 = proto.readFixed32(buf, v2)
+				elseif v4 == proto.wireTypes.i64 then
+					local v5
+					v5, v2 = proto.readFixed64(buf, v2)
+				else
+					error("Unsupported wire type: " .. v4)
+				end
+			end
+
+			return result
+		end
+
+		function class278:jsonEncode()
+			local v2 = {}
+
+			if self.sort ~= nil then
+				v2.sort = self.sort:jsonEncode()
+			end
+
+			return v2
+		end
+
+		function class278.jsonDecode(p)
+			local v2 = class278.new()
+
+			if p.sort ~= nil then
+				v2.sort = prop_types.StringProp.jsonDecode(p.sort)
+			end
+
+			return v2
+		end
+
+		class278.descriptor = {
+			name = "OpenBuildInspirationSeeMoreAction_Params",
+			fullName = "roblox.apppageplatform.shared.v1beta1.Params"
+		}
+
+		v.OpenBuildInspirationSeeMoreAction_Params = class278
+	end
+
+	typeRegistry.default:register(v.OpenBuildInspirationSeeMoreAction_Params)
+
+	do
+		local class279 = {}
+		class279.__index = class279
+
+		function class279.new(data)
 			local v3
 
 			if not (data == nil or data.kind == nil) then
@@ -41553,10 +42769,10 @@ do
 				accessibility_label = v5,
 				skip_unified_logging = v6,
 				action_event_name = v7
-			}, class271))
+			}, class279))
 		end
 
-		function class271:encode()
+		function class279:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -42073,9 +43289,25 @@ do
 					local encoded = self.kind.value:encode()
 					local v4, v5 = proto.writeTag(v2, v3, 128, proto.wireTypes.lengthDelimited)
 					v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+				elseif self.kind.type == "open_game_not_interested_feedback_action" then
+					local encoded = self.kind.value:encode()
+					local v4, v5 = proto.writeTag(v2, v3, 129, proto.wireTypes.lengthDelimited)
+					v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 				elseif self.kind.type == "claim_event_item_action" then
 					local encoded = self.kind.value:encode()
 					local v4, v5 = proto.writeTag(v2, v3, 130, proto.wireTypes.lengthDelimited)
+					v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+				elseif self.kind.type == "open_build_chat_with_prompt_action" then
+					local encoded = self.kind.value:encode()
+					local v4, v5 = proto.writeTag(v2, v3, 131, proto.wireTypes.lengthDelimited)
+					v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+				elseif self.kind.type == "open_build_inspiration_see_more_action" then
+					local encoded = self.kind.value:encode()
+					local v4, v5 = proto.writeTag(v2, v3, 132, proto.wireTypes.lengthDelimited)
+					v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+				elseif self.kind.type == "open_game_item_details_action" then
+					local encoded = self.kind.value:encode()
+					local v4, v5 = proto.writeTag(v2, v3, 133, proto.wireTypes.lengthDelimited)
 					v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 				end
 			end
@@ -42109,8 +43341,8 @@ do
 			return buf
 		end
 
-		function class271.decode(buf: buffer)
-			local result = class271.new()
+		function class279.decode(buf: buffer)
+			local result = class279.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -43011,12 +44243,40 @@ do
 							type = "refresh_search_results_guided_pill_action",
 							value = v.RefreshSearchResultsGuidedPillAction.decode(v5)
 						}
+					elseif v3 == 129 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.kind = {
+							type = "open_game_not_interested_feedback_action",
+							value = v.OpenGameNotInterestedFeedbackAction.decode(v5)
+						}
 					elseif v3 == 130 then
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
 						result.kind = {
 							type = "claim_event_item_action",
 							value = v.ClaimEventItemAction.decode(v5)
+						}
+					elseif v3 == 131 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.kind = {
+							type = "open_build_chat_with_prompt_action",
+							value = v.OpenBuildChatWithPromptAction.decode(v5)
+						}
+					elseif v3 == 132 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.kind = {
+							type = "open_build_inspiration_see_more_action",
+							value = v.OpenBuildInspirationSeeMoreAction.decode(v5)
+						}
+					elseif v3 == 133 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.kind = {
+							type = "open_game_item_details_action",
+							value = v.OpenGameItemDetailsAction.decode(v5)
 						}
 					elseif v3 == 1000 then
 						local v5
@@ -43053,7 +44313,7 @@ do
 			return result
 		end
 
-		function class271:jsonEncode()
+		function class279:jsonEncode()
 			local v2 = {}
 
 			if self.kind ~= nil then
@@ -43313,8 +44573,16 @@ do
 					v2.openAccountSettingsAction = self.kind.value:jsonEncode()
 				elseif self.kind.type == "refresh_search_results_guided_pill_action" then
 					v2.refreshSearchResultsGuidedPillAction = self.kind.value:jsonEncode()
+				elseif self.kind.type == "open_game_not_interested_feedback_action" then
+					v2.openGameNotInterestedFeedbackAction = self.kind.value:jsonEncode()
 				elseif self.kind.type == "claim_event_item_action" then
 					v2.claimEventItemAction = self.kind.value:jsonEncode()
+				elseif self.kind.type == "open_build_chat_with_prompt_action" then
+					v2.openBuildChatWithPromptAction = self.kind.value:jsonEncode()
+				elseif self.kind.type == "open_build_inspiration_see_more_action" then
+					v2.openBuildInspirationSeeMoreAction = self.kind.value:jsonEncode()
+				elseif self.kind.type == "open_game_item_details_action" then
+					v2.openGameItemDetailsAction = self.kind.value:jsonEncode()
 				end
 			end
 
@@ -43337,8 +44605,8 @@ do
 			return v2
 		end
 
-		function class271.jsonDecode(data)
-			local v2 = class271.new()
+		function class279.jsonDecode(data)
+			local v2 = class279.new()
 
 			if data.dismiss_dialog_action ~= nil then
 				v2.kind = {
@@ -45132,6 +46400,20 @@ do
 				}
 			end
 
+			if data.open_game_not_interested_feedback_action ~= nil then
+				v2.kind = {
+					type = "open_game_not_interested_feedback_action",
+					value = v.OpenGameNotInterestedFeedbackAction.jsonDecode(data.open_game_not_interested_feedback_action)
+				}
+			end
+
+			if data.openGameNotInterestedFeedbackAction ~= nil then
+				v2.kind = {
+					type = "open_game_not_interested_feedback_action",
+					value = v.OpenGameNotInterestedFeedbackAction.jsonDecode(data.openGameNotInterestedFeedbackAction)
+				}
+			end
+
 			if data.claim_event_item_action ~= nil then
 				v2.kind = {
 					type = "claim_event_item_action",
@@ -45143,6 +46425,48 @@ do
 				v2.kind = {
 					type = "claim_event_item_action",
 					value = v.ClaimEventItemAction.jsonDecode(data.claimEventItemAction)
+				}
+			end
+
+			if data.open_build_chat_with_prompt_action ~= nil then
+				v2.kind = {
+					type = "open_build_chat_with_prompt_action",
+					value = v.OpenBuildChatWithPromptAction.jsonDecode(data.open_build_chat_with_prompt_action)
+				}
+			end
+
+			if data.openBuildChatWithPromptAction ~= nil then
+				v2.kind = {
+					type = "open_build_chat_with_prompt_action",
+					value = v.OpenBuildChatWithPromptAction.jsonDecode(data.openBuildChatWithPromptAction)
+				}
+			end
+
+			if data.open_build_inspiration_see_more_action ~= nil then
+				v2.kind = {
+					type = "open_build_inspiration_see_more_action",
+					value = v.OpenBuildInspirationSeeMoreAction.jsonDecode(data.open_build_inspiration_see_more_action)
+				}
+			end
+
+			if data.openBuildInspirationSeeMoreAction ~= nil then
+				v2.kind = {
+					type = "open_build_inspiration_see_more_action",
+					value = v.OpenBuildInspirationSeeMoreAction.jsonDecode(data.openBuildInspirationSeeMoreAction)
+				}
+			end
+
+			if data.open_game_item_details_action ~= nil then
+				v2.kind = {
+					type = "open_game_item_details_action",
+					value = v.OpenGameItemDetailsAction.jsonDecode(data.open_game_item_details_action)
+				}
+			end
+
+			if data.openGameItemDetailsAction ~= nil then
+				v2.kind = {
+					type = "open_game_item_details_action",
+					value = v.OpenGameItemDetailsAction.jsonDecode(data.openGameItemDetailsAction)
 				}
 			end
 
@@ -45181,31 +46505,31 @@ do
 			return v2
 		end
 
-		class271.descriptor = {
+		class279.descriptor = {
 			name = "Action",
 			fullName = "roblox.apppageplatform.shared.v1beta1.Action"
 		}
 
-		v.Action = class271
+		v.Action = class279
 	end
 
 	typeRegistry.default:register(v.Action)
 
 	do
-		local class272 = {}
-		class272.__index = class272
+		local class280 = {}
+		class280.__index = class280
 
-		function class272.new(p)
+		function class280.new(p)
 			local v3
 
 			if not (p == nil or p.kind == nil) then
 				v3 = p.kind
 			end
 
-			return (setmetatable({ kind = v3 }, class272))
+			return (setmetatable({ kind = v3 }, class280))
 		end
 
-		function class272:encode()
+		function class280:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -45226,8 +46550,8 @@ do
 			return buf
 		end
 
-		function class272.decode(buf: buffer)
-			local result = class272.new()
+		function class280.decode(buf: buffer)
+			local result = class280.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -45268,7 +46592,7 @@ do
 			return result
 		end
 
-		function class272:jsonEncode()
+		function class280:jsonEncode()
 			local v2 = {}
 
 			if self.kind == nil then
@@ -45287,8 +46611,8 @@ do
 			return v2
 		end
 
-		function class272.jsonDecode(p)
-			local v2 = class272.new()
+		function class280.jsonDecode(p)
+			local v2 = class280.new()
 
 			if p.value ~= nil then
 				v2.kind = { type = "value", value = v.Action.jsonDecode(p.value) }
@@ -45304,21 +46628,21 @@ do
 			return v2
 		end
 
-		class272.descriptor = {
+		class280.descriptor = {
 			name = "ActionProp",
 			fullName = "roblox.apppageplatform.shared.v1beta1.ActionProp"
 		}
 
-		v.ActionProp = class272
+		v.ActionProp = class280
 	end
 
 	typeRegistry.default:register(v.ActionProp)
 
 	do
-		local class273 = {}
-		class273.__index = class273
+		local class281 = {}
+		class281.__index = class281
 
-		function class273.new(p)
+		function class281.new(p)
 			local v3
 
 			if not (p == nil or p.condition == nil) then
@@ -45331,10 +46655,10 @@ do
 				v4 = p.kind
 			end
 
-			return (setmetatable({ condition = v3, kind = v4 }, class273))
+			return (setmetatable({ condition = v3, kind = v4 }, class281))
 		end
 
-		function class273:encode()
+		function class281:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -45355,8 +46679,8 @@ do
 			return buf
 		end
 
-		function class273.decode(buf: buffer)
-			local result = class273.new()
+		function class281.decode(buf: buffer)
+			local result = class281.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -45394,7 +46718,7 @@ do
 			return result
 		end
 
-		function class273:jsonEncode()
+		function class281:jsonEncode()
 			local v2 = {}
 
 			if self.condition ~= nil then
@@ -45408,8 +46732,8 @@ do
 			return v2
 		end
 
-		function class273.jsonDecode(p)
-			local v2 = class273.new()
+		function class281.jsonDecode(p)
+			local v2 = class281.new()
 
 			if p.condition ~= nil then
 				v2.condition = prop_condition.PropCondition.jsonDecode(p.condition)
@@ -45422,27 +46746,27 @@ do
 			return v2
 		end
 
-		class273.descriptor = {
+		class281.descriptor = {
 			name = "ActionProp_ConditionalOption",
 			fullName = "roblox.apppageplatform.shared.v1beta1.ConditionalOption"
 		}
 
-		v.ActionProp_ConditionalOption = class273
+		v.ActionProp_ConditionalOption = class281
 	end
 
 	typeRegistry.default:register(v.ActionProp_ConditionalOption)
 
 	do
-		local class274 = {}
-		class274.__index = class274
+		local class282 = {}
+		class282.__index = class282
 
-		function class274.new(p)
+		function class282.new(p)
 			return (setmetatable({
 				options = (p == nil or p.options == nil) and {} or p.options
-			}, class274))
+			}, class282))
 		end
 
-		function class274:encode()
+		function class282:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -45459,8 +46783,8 @@ do
 			return buf
 		end
 
-		function class274.decode(buf: buffer)
-			local v2 = class274.new()
+		function class282.decode(buf: buffer)
+			local v2 = class282.new()
 			local v3 = 0
 
 			while v3 < buffer.len(buf) do
@@ -45494,7 +46818,7 @@ do
 			return v2
 		end
 
-		function class274:jsonEncode()
+		function class282:jsonEncode()
 			local v2 = {}
 
 			if self.options == nil or not (#self.options > 0) then
@@ -45512,8 +46836,8 @@ do
 			return v2
 		end
 
-		function class274.jsonDecode(p)
-			local v2 = class274.new()
+		function class282.jsonDecode(p)
+			local v2 = class282.new()
 
 			if p.options == nil then
 				return v2
@@ -45530,31 +46854,31 @@ do
 			return v2
 		end
 
-		class274.descriptor = {
+		class282.descriptor = {
 			name = "ActionProp_ConditionalOptions",
 			fullName = "roblox.apppageplatform.shared.v1beta1.ConditionalOptions"
 		}
 
-		v.ActionProp_ConditionalOptions = class274
+		v.ActionProp_ConditionalOptions = class282
 	end
 
 	typeRegistry.default:register(v.ActionProp_ConditionalOptions)
 
 	do
-		local class275 = {}
-		class275.__index = class275
+		local class283 = {}
+		class283.__index = class283
 
-		function class275.new(p)
+		function class283.new(p)
 			local v3
 
 			if not (p == nil or p.kind == nil) then
 				v3 = p.kind
 			end
 
-			return (setmetatable({ kind = v3 }, class275))
+			return (setmetatable({ kind = v3 }, class283))
 		end
 
-		function class275:encode()
+		function class283:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -45578,8 +46902,8 @@ do
 			return buf
 		end
 
-		function class275.decode(buf: buffer)
-			local result = class275.new()
+		function class283.decode(buf: buffer)
+			local result = class283.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -45627,7 +46951,7 @@ do
 			return result
 		end
 
-		function class275:jsonEncode()
+		function class283:jsonEncode()
 			local v2 = {}
 
 			if self.kind == nil then
@@ -45651,8 +46975,8 @@ do
 			return v2
 		end
 
-		function class275.jsonDecode(data)
-			local v2 = class275.new()
+		function class283.jsonDecode(data)
+			local v2 = class283.new()
 
 			if data.literal ~= nil then
 				v2.kind = {
@@ -45679,21 +47003,21 @@ do
 			return v2
 		end
 
-		class275.descriptor = {
+		class283.descriptor = {
 			name = "FocusNavActionsProp",
 			fullName = "roblox.apppageplatform.shared.v1beta1.FocusNavActionsProp"
 		}
 
-		v.FocusNavActionsProp = class275
+		v.FocusNavActionsProp = class283
 	end
 
 	typeRegistry.default:register(v.FocusNavActionsProp)
 
 	do
-		local class276 = {}
-		class276.__index = class276
+		local class284 = {}
+		class284.__index = class284
 
-		function class276.new(p)
+		function class284.new(p)
 			local v3
 
 			if not (p == nil or p.condition == nil) then
@@ -45706,10 +47030,10 @@ do
 				v4 = p.kind
 			end
 
-			return (setmetatable({ condition = v3, kind = v4 }, class276))
+			return (setmetatable({ condition = v3, kind = v4 }, class284))
 		end
 
-		function class276:encode()
+		function class284:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -45735,8 +47059,8 @@ do
 			return buf
 		end
 
-		function class276.decode(buf: buffer)
-			local result = class276.new()
+		function class284.decode(buf: buffer)
+			local result = class284.new()
 			local v2 = 0
 
 			while v2 < buffer.len(buf) do
@@ -45781,7 +47105,7 @@ do
 			return result
 		end
 
-		function class276:jsonEncode()
+		function class284:jsonEncode()
 			local v2 = {}
 
 			if self.condition ~= nil then
@@ -45802,8 +47126,8 @@ do
 			return v2
 		end
 
-		function class276.jsonDecode(data)
-			local v2 = class276.new()
+		function class284.jsonDecode(data)
+			local v2 = class284.new()
 
 			if data.condition ~= nil then
 				v2.condition = prop_condition.PropCondition.jsonDecode(data.condition)
@@ -45827,27 +47151,27 @@ do
 			return v2
 		end
 
-		class276.descriptor = {
+		class284.descriptor = {
 			name = "FocusNavActionsProp_ConditionalOption",
 			fullName = "roblox.apppageplatform.shared.v1beta1.ConditionalOption"
 		}
 
-		v.FocusNavActionsProp_ConditionalOption = class276
+		v.FocusNavActionsProp_ConditionalOption = class284
 	end
 
 	typeRegistry.default:register(v.FocusNavActionsProp_ConditionalOption)
 
 	do
-		local class277 = {}
-		class277.__index = class277
+		local class285 = {}
+		class285.__index = class285
 
-		function class277.new(p)
+		function class285.new(p)
 			return (setmetatable({
 				options = (p == nil or p.options == nil) and {} or p.options
-			}, class277))
+			}, class285))
 		end
 
-		function class277:encode()
+		function class285:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -45864,8 +47188,8 @@ do
 			return buf
 		end
 
-		function class277.decode(buf: buffer)
-			local v2 = class277.new()
+		function class285.decode(buf: buffer)
+			local v2 = class285.new()
 			local v3 = 0
 
 			while v3 < buffer.len(buf) do
@@ -45899,7 +47223,7 @@ do
 			return v2
 		end
 
-		function class277:jsonEncode()
+		function class285:jsonEncode()
 			local v2 = {}
 
 			if self.options == nil or not (#self.options > 0) then
@@ -45917,8 +47241,8 @@ do
 			return v2
 		end
 
-		function class277.jsonDecode(p)
-			local v2 = class277.new()
+		function class285.jsonDecode(p)
+			local v2 = class285.new()
 
 			if p.options == nil then
 				return v2
@@ -45935,28 +47259,28 @@ do
 			return v2
 		end
 
-		class277.descriptor = {
+		class285.descriptor = {
 			name = "FocusNavActionsProp_ConditionalOptions",
 			fullName = "roblox.apppageplatform.shared.v1beta1.ConditionalOptions"
 		}
 
-		v.FocusNavActionsProp_ConditionalOptions = class277
+		v.FocusNavActionsProp_ConditionalOptions = class285
 	end
 
 	typeRegistry.default:register(v.FocusNavActionsProp_ConditionalOptions)
 
 	do
-		local class278 = {}
-		class278.__index = class278
+		local class286 = {}
+		class286.__index = class286
 
-		function class278.new(p)
+		function class286.new(p)
 			return (setmetatable({
 				keys = (p == nil or p.keys == nil) and {} or p.keys,
 				events = (p == nil or p.events == nil) and {} or p.events
-			}, class278))
+			}, class286))
 		end
 
-		function class278:encode()
+		function class286:encode()
 			local v2 = buffer.create(0)
 			local v3 = 0
 
@@ -45993,8 +47317,8 @@ do
 			return buf
 		end
 
-		function class278.decode(buf: buffer)
-			local v2 = class278.new()
+		function class286.decode(buf: buffer)
+			local v2 = class286.new()
 			local v3 = 0
 
 			while v3 < buffer.len(buf) do
@@ -46042,7 +47366,7 @@ do
 			return v2
 		end
 
-		function class278:jsonEncode()
+		function class286:jsonEncode()
 			local v2 = {}
 
 			if self.keys ~= nil and next(self.keys) ~= nil then
@@ -46070,8 +47394,8 @@ do
 			return v2
 		end
 
-		function class278.jsonDecode(p)
-			local v2 = class278.new()
+		function class286.jsonDecode(p)
+			local v2 = class286.new()
 
 			if p.keys ~= nil then
 				local v3 = {}
@@ -46098,20 +47422,20 @@ do
 			return v2
 		end
 
-		class278.descriptor = {
+		class286.descriptor = {
 			name = "FocusNavActionsProp_FocusNavData",
 			fullName = "roblox.apppageplatform.shared.v1beta1.FocusNavData"
 		}
 
-		v.FocusNavActionsProp_FocusNavData = class278
+		v.FocusNavActionsProp_FocusNavData = class286
 	end
 
 	typeRegistry.default:register(v.FocusNavActionsProp_FocusNavData)
 
-	local class279 = {}
-	class279.__index = class279
+	local class287 = {}
+	class287.__index = class287
 
-	function class279.new(p)
+	function class287.new(p)
 		local v2 = {
 			key = (p == nil or p.key == nil) and "" or p.key,
 			value = 0
@@ -46123,10 +47447,10 @@ do
 		end
 
 		v2.value = v3
-		return (setmetatable(v2, class279))
+		return (setmetatable(v2, class287))
 	end
 
-	function class279:encode()
+	function class287:encode()
 		local v2 = buffer.create(0)
 		local v3 = 0
 
@@ -46146,8 +47470,8 @@ do
 		return buf
 	end
 
-	function class279.decode(buf: buffer)
-		local result = class279.new()
+	function class287.decode(buf: buffer)
+		local result = class287.new()
 		local v2 = 0
 
 		while v2 < buffer.len(buf) do
@@ -46185,7 +47509,7 @@ do
 		return result
 	end
 
-	function class279:jsonEncode()
+	function class287:jsonEncode()
 		local v2 = {}
 
 		if self.key ~= nil and self.key ~= "" then
@@ -46199,8 +47523,8 @@ do
 		return v2
 	end
 
-	function class279.jsonDecode(p)
-		local v2 = class279.new()
+	function class287.jsonDecode(p)
+		local v2 = class287.new()
 
 		if p.key ~= nil then
 			v2.key = p.key
@@ -46213,21 +47537,21 @@ do
 		return v2
 	end
 
-	class279.descriptor = {
+	class287.descriptor = {
 		name = "FocusNavActionsProp_FocusNavData_KeysEntry",
 		fullName = "roblox.apppageplatform.shared.v1beta1.KeysEntry"
 	}
 
-	v.FocusNavActionsProp_FocusNavData_KeysEntry = class279
+	v.FocusNavActionsProp_FocusNavData_KeysEntry = class287
 end
 
 typeRegistry.default:register(v.FocusNavActionsProp_FocusNavData_KeysEntry)
 
 do
-	local class280 = {}
-	class280.__index = class280
+	local class288 = {}
+	class288.__index = class288
 
-	function class280.new(p)
+	function class288.new(p)
 		local v2 = {
 			key = (p == nil or p.key == nil) and "" or p.key,
 			value = 0
@@ -46239,10 +47563,10 @@ do
 		end
 
 		v2.value = v3
-		return (setmetatable(v2, class280))
+		return (setmetatable(v2, class288))
 	end
 
-	function class280:encode()
+	function class288:encode()
 		local v2 = buffer.create(0)
 		local v3 = 0
 
@@ -46262,8 +47586,8 @@ do
 		return buf
 	end
 
-	function class280.decode(buf: buffer)
-		local result = class280.new()
+	function class288.decode(buf: buffer)
+		local result = class288.new()
 		local v2 = 0
 
 		while v2 < buffer.len(buf) do
@@ -46301,7 +47625,7 @@ do
 		return result
 	end
 
-	function class280:jsonEncode()
+	function class288:jsonEncode()
 		local v2 = {}
 
 		if self.key ~= nil and self.key ~= "" then
@@ -46315,8 +47639,8 @@ do
 		return v2
 	end
 
-	function class280.jsonDecode(p)
-		local v2 = class280.new()
+	function class288.jsonDecode(p)
+		local v2 = class288.new()
 
 		if p.key ~= nil then
 			v2.key = p.key
@@ -46329,12 +47653,12 @@ do
 		return v2
 	end
 
-	class280.descriptor = {
+	class288.descriptor = {
 		name = "FocusNavActionsProp_FocusNavData_EventsEntry",
 		fullName = "roblox.apppageplatform.shared.v1beta1.EventsEntry"
 	}
 
-	v.FocusNavActionsProp_FocusNavData_EventsEntry = class280
+	v.FocusNavActionsProp_FocusNavData_EventsEntry = class288
 end
 
 typeRegistry.default:register(v.FocusNavActionsProp_FocusNavData_EventsEntry)
@@ -46599,8 +47923,16 @@ v.ActionType = {
 			return "ACTION_TYPE_OPEN_ACCOUNT_SETTINGS"
 		elseif p == 128 then
 			return "ACTION_TYPE_REFRESH_SEARCH_RESULTS_GUIDED_PILL"
+		elseif p == 129 then
+			return "ACTION_TYPE_OPEN_GAME_NOT_INTERESTED_FEEDBACK"
 		elseif p == 130 then
 			return "ACTION_TYPE_CLAIM_EVENT_ITEM"
+		elseif p == 131 then
+			return "ACTION_TYPE_OPEN_BUILD_CHAT_WITH_PROMPT"
+		elseif p == 132 then
+			return "ACTION_TYPE_OPEN_BUILD_INSPIRATION_SEE_MORE"
+		elseif p == 133 then
+			return "ACTION_TYPE_OPEN_GAME_ITEM_DETAILS"
 		end
 
 		return nil
@@ -46864,8 +48196,16 @@ v.ActionType = {
 			return 127
 		elseif p == "ACTION_TYPE_REFRESH_SEARCH_RESULTS_GUIDED_PILL" then
 			return 128
+		elseif p == "ACTION_TYPE_OPEN_GAME_NOT_INTERESTED_FEEDBACK" then
+			return 129
 		elseif p == "ACTION_TYPE_CLAIM_EVENT_ITEM" then
 			return 130
+		elseif p == "ACTION_TYPE_OPEN_BUILD_CHAT_WITH_PROMPT" then
+			return 131
+		elseif p == "ACTION_TYPE_OPEN_BUILD_INSPIRATION_SEE_MORE" then
+			return 132
+		elseif p == "ACTION_TYPE_OPEN_GAME_ITEM_DETAILS" then
+			return 133
 		end
 
 		return p
@@ -47129,8 +48469,16 @@ v.ActionType = {
 			return "ACTION_TYPE_OPEN_ACCOUNT_SETTINGS"
 		elseif p == "ACTION_TYPE_REFRESH_SEARCH_RESULTS_GUIDED_PILL" then
 			return "ACTION_TYPE_REFRESH_SEARCH_RESULTS_GUIDED_PILL"
+		elseif p == "ACTION_TYPE_OPEN_GAME_NOT_INTERESTED_FEEDBACK" then
+			return "ACTION_TYPE_OPEN_GAME_NOT_INTERESTED_FEEDBACK"
 		elseif p == "ACTION_TYPE_CLAIM_EVENT_ITEM" then
 			return "ACTION_TYPE_CLAIM_EVENT_ITEM"
+		elseif p == "ACTION_TYPE_OPEN_BUILD_CHAT_WITH_PROMPT" then
+			return "ACTION_TYPE_OPEN_BUILD_CHAT_WITH_PROMPT"
+		elseif p == "ACTION_TYPE_OPEN_BUILD_INSPIRATION_SEE_MORE" then
+			return "ACTION_TYPE_OPEN_BUILD_INSPIRATION_SEE_MORE"
+		elseif p == "ACTION_TYPE_OPEN_GAME_ITEM_DETAILS" then
+			return "ACTION_TYPE_OPEN_GAME_ITEM_DETAILS"
 		end
 
 		return nil
@@ -47259,6 +48607,8 @@ return {
 	ViewCommunityAction_Params = v.ViewCommunityAction_Params,
 	OpenGroupPaneAction = v.OpenGroupPaneAction,
 	OpenGroupPaneAction_Params = v.OpenGroupPaneAction_Params,
+	OpenGameItemDetailsAction = v.OpenGameItemDetailsAction,
+	OpenGameItemDetailsAction_Params = v.OpenGameItemDetailsAction_Params,
 	ToggleGamePassVoteAction = v.ToggleGamePassVoteAction,
 	ToggleGamePassVoteAction_Params = v.ToggleGamePassVoteAction_Params,
 	RemoveGamePassFromInventoryAction = v.RemoveGamePassFromInventoryAction,
@@ -47341,6 +48691,8 @@ return {
 	SetGameTileNotInterestedAction_Params = v.SetGameTileNotInterestedAction_Params,
 	UndoGameTileNotInterestedAction = v.UndoGameTileNotInterestedAction,
 	UndoGameTileNotInterestedAction_Params = v.UndoGameTileNotInterestedAction_Params,
+	OpenGameNotInterestedFeedbackAction = v.OpenGameNotInterestedFeedbackAction,
+	OpenGameNotInterestedFeedbackAction_Params = v.OpenGameNotInterestedFeedbackAction_Params,
 	OpenWhyThisAdAction = v.OpenWhyThisAdAction,
 	OpenWhyThisAdAction_Params = v.OpenWhyThisAdAction_Params,
 	RequestPushNotificationPermissionAction = v.RequestPushNotificationPermissionAction,
@@ -47407,6 +48759,10 @@ return {
 	OpenAccountSettingsAction_Params = v.OpenAccountSettingsAction_Params,
 	ClaimEventItemAction = v.ClaimEventItemAction,
 	ClaimEventItemAction_Params = v.ClaimEventItemAction_Params,
+	OpenBuildChatWithPromptAction = v.OpenBuildChatWithPromptAction,
+	OpenBuildChatWithPromptAction_Params = v.OpenBuildChatWithPromptAction_Params,
+	OpenBuildInspirationSeeMoreAction = v.OpenBuildInspirationSeeMoreAction,
+	OpenBuildInspirationSeeMoreAction_Params = v.OpenBuildInspirationSeeMoreAction_Params,
 	Action = v.Action,
 	ActionProp = v.ActionProp,
 	ActionProp_ConditionalOption = v.ActionProp_ConditionalOption,

@@ -34,7 +34,7 @@ else
 	useLastActiveParticipant = nil
 end
 
-function LUAUFORGE_MODULE_GLOBALS_huc_SquadTopBanner(props)
+function LUAUFORGE_MODULE_GLOBALS_hDR_SquadTopBanner(props)
 	react.useEffect(function()
 		squadCoordinationUIChangesExperimentation.logExposure()
 	end, {})
@@ -233,4 +233,4 @@ function LUAUFORGE_MODULE_GLOBALS_huc_SquadTopBanner(props)
 	return createElement(view2, v21, v23)
 end
 
-return react.memo(LUAUFORGE_MODULE_GLOBALS_huc_SquadTopBanner)
+return react.memo(LUAUFORGE_MODULE_GLOBALS_hDR_SquadTopBanner)

@@ -34,7 +34,7 @@ local defineFastFlag = game:DefineFastFlag("EnableDisconnectPartyVoiceIfNeeded",
 local defineFastFlag2 = game:DefineFastFlag("EnablePartyVoiceRestrictionStatus", false)
 local defineFastInt = game:DefineFastInt("PartyVoiceRestrictionStatusMaxAttempts", 10)
 
-function LUAUFORGE_MODULE_GLOBALS_hlK_useCrossExperienceVoiceConnector()
+function LUAUFORGE_MODULE_GLOBALS_hvy_useCrossExperienceVoiceConnector()
 	local userId = Players and Players.LocalPlayer and Players.LocalPlayer.UserId or 0
 	local v5 = useCurrentSquadId() or ""
 	local v6 = useCurrentSquadMember(userId)
@@ -245,4 +245,4 @@ function LUAUFORGE_MODULE_GLOBALS_hlK_useCrossExperienceVoiceConnector()
 	return v19
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hlK_useCrossExperienceVoiceConnector
+return LUAUFORGE_MODULE_GLOBALS_hvy_useCrossExperienceVoiceConnector

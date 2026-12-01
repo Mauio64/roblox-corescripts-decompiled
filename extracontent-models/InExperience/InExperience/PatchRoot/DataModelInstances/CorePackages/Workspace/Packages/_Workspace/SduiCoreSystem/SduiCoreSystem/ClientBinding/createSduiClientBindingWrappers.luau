@@ -2,6 +2,8 @@ local SduiCoreSystem = script:FindFirstAncestor("SduiCoreSystem")
 local parent = SduiCoreSystem.Parent
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSduiErrorPaths = SharedFlags.FFlagSduiErrorPaths
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagSduiSignalStateNoStaleRead = SharedFlags2.FFlagSduiSignalStateNoStaleRead
 local React = require(parent.React)
 local Signals = require(parent.Signals)
 local SignalsReact = require(parent.SignalsReact)
@@ -15,6 +17,7 @@ require(SduiCoreSystem.SduiConfigTypes)
 require(SduiCoreSystem.SduiComponentType)
 local getSduiComponentRegistry = require(SduiCoreSystem.getSduiComponentRegistry)
 local validateInterface = require(SduiCoreSystem.validateInterface)
+local useCurrentSignalState = require(SduiCoreSystem.useCurrentSignalState)
 local createSduiErrorLogger = require(SduiCoreSystem.createSduiErrorLogger)
 
 local function SduiErrorComponent(_)
@@ -213,8 +216,13 @@ local function createSduiClientBindingWrappers(callback)
 				extraLocalPropSignals,
 				data.componentConfig.componentType
 			})
+			local v4
 
-			local v4 = SignalsReact.useSignalState(v3)
+			if FFlagSduiSignalStateNoStaleRead then
+				v4 = useCurrentSignalState(v3)
+			else
+				v4 = SignalsReact.useSignalState(v3)
+			end
 
 			if v4.__isComponentFiltered == true then
 				return nil

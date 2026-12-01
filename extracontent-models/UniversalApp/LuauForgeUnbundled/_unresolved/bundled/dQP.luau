@@ -1,11 +1,17 @@
-local CorePackages = game:GetService("CorePackages")
+return function(items)
+	local v5 = {}
 
-local Rodux = require(CorePackages.Packages.Rodux)
-
-local module = require("@luauforge/bundled/dQQ")
-
-return Rodux.createReducer(false, {
-	[module.name] = function(p2, p3)
-		return p3.itemDetailsExpanded
+	for k, item in pairs(items) do
+		table.insert(v5, {
+			buttonType = item.type,
+			props = {
+				isDisabled = item.isDisabled,
+				isLoading = item.isLoading,
+				onActivated = item.onActivated or function() end,
+				text = item.text
+			}
+		})
 	end
-})
+
+	return { buttonHeight = 48, buttons = v5 }
+end

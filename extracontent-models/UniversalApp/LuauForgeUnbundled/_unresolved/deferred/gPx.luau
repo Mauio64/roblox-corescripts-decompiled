@@ -1,67 +1,49 @@
-local module = require("@luauforge/bundled/dPN")
-local itemData = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon").State.Selectors.ItemData
-local avatarScreen = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Enums.AvatarScreen
+local HttpService = game:GetService("HttpService")
 
-local fFlagAXItemDetailsSduiActions = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXItemDetailsSduiActions
-local module2 = require("@luauforge/bundled/fCE")
+local module = require("@luauforge/bundled/eoF")
+local module2 = require("@luauforge/deferred/fFI")
+local module3 = require("@luauforge/bundled/fKN")
+local module4 = require("@luauforge/deferred/fKM")
+local module5 = require("@luauforge/bundled/epr")
 
-return function(p2, p3, p4, onOverlayClosed, onOverlayClosedPostClose, p5, p6)
-	return function(object): boolean
-		local state = object:getState()
+return function(props)
+	local isVisible = props.isVisible
+	local displayOrder = props.DisplayOrder
+	local transitionAnimation = props.transitionAnimation
+	local titleTextLocalizationKey = props.titleTextLocalizationKey
 
-		if state.AvatarExperience.AvatarEditor.Character.AvatarType ~= module.AvatarType.R6 then
-			return false
-		end
+	local v5 = module4(transitionAnimation or "")
+	assert(
+		transitionAnimation == nil or transitionAnimation == module3.None or v5 ~= nil,
+		string.format("Unhandled transition animation: %q", (tostring(transitionAnimation)))
+	)
 
-		local v5 = false
-		local v6 = nil
+	local v6 = transitionAnimation ~= module3.None
 
-		local animations = module.BundleTypeIdStrings.Animations
-		local v7 = itemData(state.AvatarExperience.Common, p3, p4)
-		local v8 = nil
-		local v9 = nil
-
-		if v7 and p4 == module.ItemType.Bundle then
-			v9 = v7.bundleType
-		elseif v7 and p4 == module.ItemType.Asset then
-			v8 = v7.assetType
-		end
-
-		if fFlagAXItemDetailsSduiActions and p6 ~= nil then
-			if p4 == module.ItemType.Bundle and v9 == nil then
-				v9 = p6
-			elseif p4 == module.ItemType.Asset and v8 == nil then
-				v8 = p6
-			end
-		end
-
-		if v9 and v9 == animations then
-			v5 = true
-			v6 = "Feature.Avatar.Message.R15AnimationsPrompt"
-		elseif v8 and v8 == module.AssetTypeIdStrings.EmoteAnimation then
-			v5 = true
-
-			if p2.state.routeName == avatarScreen.ProfilePictureEditorEmotes then
-				v6 = "Feature.Avatar.Label.PPEEmoteR15Warning"
-			else
-				v6 = "Feature.Avatar.Message.R15EmotesPrompt"
-			end
-		end
-
-		if not v5 then
-			return false
-		end
-
-		if p5 then
-			object:dispatch(module2(p2))
-		end
-
-		p2.navigate(avatarScreen.R15UpgradePrompt, {
-			onOverlayClosed = onOverlayClosed,
-			onOverlayClosedPostClose = onOverlayClosedPostClose,
-			bodyTextKey = v6
-		})
-
-		return true
+	if game:GetEngineFeature("SetWebViewTitle") then
+		return module5({ titleText = titleTextLocalizationKey })(function(p2)
+			return module.createElement(module2, {
+				titleText = p2.titleText,
+				animated = v6,
+				transitionAnimation = v5,
+				isVisible = isVisible,
+				DisplayOrder = displayOrder,
+				notificationType = props.notificationType,
+				onClose = props.onClose
+			})
+		end)
 	end
+
+	local jsonEncode = HttpService:JSONEncode({
+		animated = v6,
+		transitionAnimation = v5
+	})
+
+	return module.createElement(module2, {
+		isVisible = isVisible,
+		DisplayOrder = displayOrder,
+		notificationData = jsonEncode,
+		notificationType = props.notificationType,
+		onClose = props.onClose
+	})
 end

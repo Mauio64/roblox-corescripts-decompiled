@@ -9,6 +9,8 @@ local useContactsData = require(UserList.Hooks.useContactsData)
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagUserListSurfaceExtensions = SharedFlags.FFlagUserListSurfaceExtensions
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagProfilePlatformSeededPymk = SharedFlags2.FFlagProfilePlatformSeededPymk
 
 local function ContactRow(props)
 	local v = useContactsData(props.entityId)
@@ -40,7 +42,8 @@ local function ContactRow(props)
 		secondaryCta = props.secondaryCta,
 		trailingContent = props.trailingContent,
 		layoutOrder = props.layoutOrder,
-		disableRowActivation = 0
+		disableRowActivation = 0,
+		textTruncation = 0
 	}
 	local disableRowActivation
 
@@ -49,6 +52,13 @@ local function ContactRow(props)
 	end
 
 	v2.disableRowActivation = disableRowActivation
+	local textTruncation
+
+	if FFlagProfilePlatformSeededPymk and props.configs then
+		textTruncation = props.configs.textTruncation
+	end
+
+	v2.textTruncation = textTruncation
 	return createElement(BaseRow, v2)
 end
 

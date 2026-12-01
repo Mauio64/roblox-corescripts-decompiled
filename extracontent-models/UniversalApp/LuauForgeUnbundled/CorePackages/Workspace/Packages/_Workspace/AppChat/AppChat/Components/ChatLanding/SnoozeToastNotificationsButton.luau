@@ -19,6 +19,8 @@ local ChatLandingTelemetryEvents = require("@game/CorePackages/Workspace/Package
 local ChatConversationTelemetryLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Telemetry/Layers/ChatConversationTelemetryLayer")
 
 local fFlagAppChatToastChatTerminologyFixEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagAppChatToastChatTerminologyFixEnabled
+local fFlagKeepSideSheetOpenBesideMenu = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagKeepSideSheetOpenBesideMenu
+local useDisplayOrderAboveFriendsChat = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/App/useDisplayOrderAboveFriendsChat")
 
 local function SnoozeToastNotificationsButton(p2)
 	local v5 = useLocalization({
@@ -44,27 +46,31 @@ local function SnoozeToastNotificationsButton(p2)
 
 	local v6 = useTelemetry(ChatConversationTelemetryLayer.Context)
 
+	local v7 = if fFlagKeepSideSheetOpenBesideMenu then useDisplayOrderAboveFriendsChat() else nil
+
 	local createElement = React.createElement
-	local v8 = { size = p2.size, icon = 0, layoutOrder = 0, onActivated = 0 }
+	local v9 = { size = p2.size, icon = 0, layoutOrder = 0, onActivated = 0 }
 
-	local v9 = if state then images["icons/common/snoozeNotificationsOn"] else images["icons/common/snoozeNotificationsOff"]
-	v8.icon = v9
+	local v10 = if state then images["icons/common/snoozeNotificationsOn"] else images["icons/common/snoozeNotificationsOff"]
+	v9.icon = v10
 
-	v8.layoutOrder = p2.layoutOrder
-	function v8.onActivated()
+	v9.layoutOrder = p2.layoutOrder
+	function v9.onActivated()
 		if state then
-			local v10 = v5.unmuteFeedback:gsub("{title}", v5.chat)
+			local v11 = v5.unmuteFeedback:gsub("{title}", v5.chat)
 			default:unmuteNotification({
 				notificationType = notificationGroups.ChatLandingNotificationsGroup,
-				modalMessage = v10,
-				context = "ChatLandingSnoozeToastNotificationsButton"
+				modalMessage = v11,
+				context = "ChatLandingSnoozeToastNotificationsButton",
+				displayOrder = v7
 			})
 		else
 			showNotificationSnoozeMenuSignal:fire({
 				context = "ChatLandingSnoozeToastNotificationsButton",
 				notificationType = notificationGroups.ChatLandingNotificationsGroup,
 				title = v5.snoozeTitle,
-				description = v5.snoozeDescription
+				description = v5.snoozeDescription,
+				displayOrder = v7
 			})
 		end
 
@@ -73,7 +79,7 @@ local function SnoozeToastNotificationsButton(p2)
 		})
 	end
 
-	return createElement(iconButton, v8)
+	return createElement(iconButton, v9)
 end
 
 return SnoozeToastNotificationsButton

@@ -29,47 +29,74 @@ local ChatEntryPointNames = SocialCommon.Enums.ChatEntryPointNames
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagAppChatDistinctUnibarEntryPoint = SharedFlags.FFlagAppChatDistinctUnibarEntryPoint
 
+local SharedFlags2 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags2.FFlagKeepSideSheetOpenBesideMenu
+
+local SideSheetOpenBehavior = Chrome3.Enums.SideSheetOpenBehavior
 local SideSheetPlacement = Chrome3.Enums.SideSheetPlacement
+
+local FFlagShowPartyEntrypointInSideSheet = require(Chrome.Flags.FFlagShowPartyEntrypointInSideSheet)
 
 local isActivated = MappedSignal.new(InExperienceAppChatModal.default.visibilitySignal.Event, function()
 	return InExperienceAppChatModal:getVisible()
 end)
 
 return function(p: string, initialAvailability: number)
-	local v = Service:register({
+	local v = {
 		id = p,
-		sideSheetPlacement = SideSheetPlacement.None,
+		sideSheetPlacement = 0,
+		sideSheetOpenBehavior = 0,
 		label = "Feature.Squads.Label.Party",
-		activated = function()
-			if InExperienceAppChatModal:getVisible() then
-				InExperienceAppChatModal.default:setVisible(false)
-			else
-				ChromeIntegrationUtils.dismissRobloxMenuAndRun(function()
-					if Responsive.GetInputModeStore(false).getLastInputType(false) == Responsive.Input.Directional then
-						FocusUtils.FocusOffChrome()
-					end
+		activated = 0,
+		isActivated = 0,
+		components = 0,
+		initialAvailability = 0
+	}
+	local sideSheetPlacement
 
-					if FFlagAppChatDistinctUnibarEntryPoint then
-						InExperienceAppChatModal.default:setVisible(true, ChatEntryPointNames.ChromeUnibar)
-					else
-						InExperienceAppChatModal.default:setVisible(true)
-					end
-				end)
-			end
+	if FFlagShowPartyEntrypointInSideSheet then
+		sideSheetPlacement = SideSheetPlacement.Unibar
+	else
+		sideSheetPlacement = SideSheetPlacement.None
+	end
 
-			LocalStore.storeForLocalPlayer(GetFStringConnectTooltipLocalStorageKey(), true)
-		end,
-		isActivated = isActivated,
-		components = {
-			Icon = function(p2)
-				return React.createElement(PartyIcon, {
-					integrationId = p,
-					isIconVisible = p2.visible
-				})
-			end
-		},
-		initialAvailability = initialAvailability
-	})
+	v.sideSheetPlacement = sideSheetPlacement
+	local sideSheetOpenBehavior
+
+	if FFlagShowPartyEntrypointInSideSheet and FFlagKeepSideSheetOpenBesideMenu then
+		sideSheetOpenBehavior = SideSheetOpenBehavior.WindowBesideSheet
+	end
+
+	v.sideSheetOpenBehavior = sideSheetOpenBehavior
+
+	function v.activated()
+		if InExperienceAppChatModal:getVisible() then
+			InExperienceAppChatModal.default:setVisible(false)
+		else
+			ChromeIntegrationUtils.dismissRobloxMenuAndRun(function()
+				if Responsive.GetInputModeStore(false).getLastInputType(false) == Responsive.Input.Directional then
+					FocusUtils.FocusOffChrome()
+				end
+
+				if FFlagAppChatDistinctUnibarEntryPoint then
+					InExperienceAppChatModal.default:setVisible(true, ChatEntryPointNames.ChromeUnibar)
+				else
+					InExperienceAppChatModal.default:setVisible(true)
+				end
+			end)
+		end
+
+		LocalStore.storeForLocalPlayer(GetFStringConnectTooltipLocalStorageKey(), true)
+	end
+	v.isActivated = isActivated
+	v.components = {
+		Icon = function(p2)
+			return React.createElement(PartyIcon, { integrationId = p, isIconVisible = p2.visible })
+		end
+	}
+
+	v.initialAvailability = initialAvailability
+	local v2 = Service:register(v)
 
 	local named = Symbol.named("InExperienceRobloxParty")
 	InExperienceAppChatModal.default.visibilitySignal.Event:Connect(function(p2)
@@ -80,5 +107,5 @@ return function(p: string, initialAvailability: number)
 		end
 	end)
 
-	return v
+	return v2
 end

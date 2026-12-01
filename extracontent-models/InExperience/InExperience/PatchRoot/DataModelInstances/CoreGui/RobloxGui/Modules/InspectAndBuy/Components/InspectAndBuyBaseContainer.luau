@@ -25,6 +25,7 @@ local CreateFavoriteForBundle = require(parent.Thunks.CreateFavoriteForBundle)
 local DeleteFavoriteForBundle = require(parent.Thunks.DeleteFavoriteForBundle)
 local PromptPurchase = require(parent.Thunks.PromptPurchase)
 local GetItemDetails = require(parent.Thunks.GetItemDetails)
+local GetPlusExclusiveItemDetails = require(parent.Thunks.GetPlusExclusiveItemDetails)
 local RoactUtils = require(CorePackages.Workspace.Packages.RoactUtils)
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
@@ -56,6 +57,8 @@ local defineFastInt = game:DefineFastInt("AXViewportCameraFieldOfView", 68)
 local FFlagAXEnableBatchItemDetailsFetchV2 = AvatarExperienceFlags.FFlagAXEnableBatchItemDetailsFetchV2
 local FFlagAXEnableInspectAndBuyFocusNavigation = AvatarExperienceFlags.FFlagAXEnableInspectAndBuyFocusNavigation
 local FFlagAXInspectAndBuyAvatarBackground = AvatarExperienceFlags.FFlagAXInspectAndBuyAvatarBackground
+local FFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
+local RobloxSubscriptionPurchaseApp = require(CorePackages.Workspace.Packages.RobloxSubscriptionPurchaseApp)
 local ItemSelectionStoreContext = AvatarExperienceInspectAndBuy.Contexts.ItemSelectionStoreContext
 local Provider = ItemSelectionStoreContext.Provider
 local useItemSelectionStore = ItemSelectionStoreContext.useItemSelectionStore
@@ -95,6 +98,32 @@ local function useAvatarBackgroundImageUrl(playerId: number?)
 	end, { playerId })))
 end
 
+local function useRefetchPlusExclusiveItemsOnSubscriptionChange(items, callback)
+	local current = useSignalState(RobloxSubscriptionPurchaseApp.RobloxSubscriptionSignals.get().getHasRobloxSubscription)
+
+	local ref = React.useRef(current)
+
+	React.useEffect(function()
+		if ref.current == current or items == nil then
+			return
+		end
+
+		local v = {}
+
+		for k, item in items do
+			if item.isPlusExclusive then
+				table.insert(v, k)
+			end
+		end
+
+		ref.current = current
+
+		if #v > 0 then
+			callback(GetPlusExclusiveItemDetails(v))
+		end
+	end, { current, items, callback })
+end
+
 local function InspectAndBuyBaseContainer(props)
 	local v = useViewBreakpoints(Constants.TopBarHeight)
 	local v2 = useTokens()
@@ -109,6 +138,10 @@ local function InspectAndBuyBaseContainer(props)
 
 	if FFlagAXInspectAndBuyAvatarBackground then
 		avatarBackgroundImageUrl = useAvatarBackgroundImageUrl(props.playerId)
+	end
+
+	if FFlagAXIaBPlusExclusiveUpsell then
+		useRefetchPlusExclusiveItemsOnSubscriptionChange(assetsMap, v3)
 	end
 
 	local function onPromptPurchase(p, p2, p3, p4, p5, p6, p7)

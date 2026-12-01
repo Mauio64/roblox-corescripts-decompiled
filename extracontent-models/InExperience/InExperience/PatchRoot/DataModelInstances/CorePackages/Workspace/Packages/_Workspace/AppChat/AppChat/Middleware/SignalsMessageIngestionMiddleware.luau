@@ -30,7 +30,6 @@ local GetMessageReactionsStore = require(AppChat.Stores.GetMessageReactionsStore
 local GetMessageReactionsViewModelStore = require(AppChat.Stores.GetMessageReactionsViewModelStore)
 
 local FFlagAppChatIncrementalPaginationProjection = require(AppChat.Flags.FFlagAppChatIncrementalPaginationProjection)
-local FFlagAppChatSignalsMessageStore = require(AppChat.Flags.FFlagAppChatSignalsMessageStore)
 local FFlagAppChatEnableReactions = SharedFlags.FFlagAppChatEnableReactions
 
 local function determineStatus(isSending: boolean?, failed: boolean?, moderated: boolean?, visibility: string?) -- 1 equivalent call inferred from this helper
@@ -351,10 +350,6 @@ local v = {
 local function SignalsMessageIngestionMiddleware(callback, _)
 	return function(p)
 		local v2 = callback(p)
-
-		if not FFlagAppChatSignalsMessageStore then
-			return v2
-		end
 
 		local v3 = v[p.type]
 

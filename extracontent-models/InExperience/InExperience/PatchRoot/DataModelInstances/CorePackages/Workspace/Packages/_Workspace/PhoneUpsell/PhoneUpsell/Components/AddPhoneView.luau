@@ -21,14 +21,22 @@ local getPartialPageModalMiddleContentWidth = UIBlox.App.Dialog.Modal.getPartial
 local AuthCommon = require(parent.AuthCommon)
 local TextBoxStateWrapper = AuthCommon.Components.TextBoxStateWrapper
 local PhoneNumberTextBox = AuthCommon.Components.PhoneNumberTextBox
+local v = AuthCommon.Components.ScrollablePartialPageModal
+
+local SharedFlags = require(parent.SharedFlags)
+
+if not SharedFlags.FFlagScrollVerificationUpsellModalContent then
+	v = PartialPageModal
+end
+
 local LinkButton = UIBlox.App.Button.LinkButton
 local mergeProps = require(PhoneUpsell.Utils.mergeProps)
 
-local SharedFlags = require(parent.SharedFlags)
-local FFlagHomePhoneVerificationUpsellNewCopy = SharedFlags.FFlagHomePhoneVerificationUpsellNewCopy
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagHomePhoneVerificationUpsellNewCopy = SharedFlags2.FFlagHomePhoneVerificationUpsellNewCopy
 local FFlagPhoneUpsellFocusNavigation = require(PhoneUpsell.Flags.FFlagPhoneUpsellFocusNavigation)
 
-local v = {
+local v2 = {
 	alwaysShowLegalText = false,
 	requireLegalTextCheckbox = false,
 	buttonKey = "Feature.VerificationUpsell.Action.Continue",
@@ -66,7 +74,7 @@ local function getButtonStackProps(buttonKey: string, onActivated, isDisabled: b
 end
 
 local function AddPhoneView(p)
-	local v2 = mergeProps(v, p)
+	local v3 = mergeProps(v2, p)
 
 	local function noOp() end
 
@@ -74,62 +82,62 @@ local function AddPhoneView(p)
 
 	local ref = React.useRef(nil)
 
-	local partialPageModalMiddleContentWidth = getPartialPageModalMiddleContentWidth(v2.screenSize.X)
+	local partialPageModalMiddleContentWidth = getPartialPageModalMiddleContentWidth(v3.screenSize.X)
 
-	local v3 = {
+	local v4 = {
 		phoneNumberKey = "Feature.VerificationUpsell.Label.PhoneNumber",
 		phonePrivacyDisclaimerKey = "Feature.VerificationUpsell.Description.PhoneNumberNeverPublic",
 		termsOfUseKey = "Feature.VerificationUpsell.Action.TermsOfUse",
 		privacyPolicyKey = "Feature.VerificationUpsell.Action.PrivacyPolicy",
-		titleKey = v2.titleKey,
-		descriptionKey = v2.descriptionKey,
-		buttonKey = v2.buttonKey,
-		legalTextKey = v2.legalTextKey,
+		titleKey = v3.titleKey,
+		descriptionKey = v3.descriptionKey,
+		buttonKey = v3.buttonKey,
+		legalTextKey = v3.legalTextKey,
 		verificationKey = FFlagHomePhoneVerificationUpsellNewCopy and "Feature.VerificationUpsell.Description.AddPhoneBody" or nil
 	}
 
-	if v2.extraButtonKey and v2.extraButtonKey ~= "" then
-		v3.extraButtonKey = v2.extraButtonKey
+	if v3.extraButtonKey and v3.extraButtonKey ~= "" then
+		v4.extraButtonKey = v3.extraButtonKey
 	end
 
 	return withStyle(function(data)
-		return withLocalization(v3)(function(props)
+		return withLocalization(v4)(function(props)
 			local baseSize = data.Font.BaseSize
 			local relativeSize = data.Font.Body.RelativeSize
 			local relativeSize2 = data.Font.CaptionHeader.RelativeSize
-			local isDisabled = v2.isDisabled or v2.requireLegalTextCheckbox and not state
-			local v4
+			local isDisabled = v3.isDisabled or v3.requireLegalTextCheckbox and not state
+			local v5
 
-			if v2.countryCode.prefix == "1" then
-				v4 = not v2.disableLegalText
+			if v3.countryCode.prefix == "1" then
+				v5 = not v3.disableLegalText
 			else
-				v4 = false
+				v5 = false
 			end
 
 			local createElement = React.createElement
-			local v5 = {
+			local v6 = {
 				title = props.titleKey,
-				screenSize = v2.screenSize,
+				screenSize = v3.screenSize,
 				buttonStackProps = getButtonStackProps(
 					props.buttonKey,
-					v2.onSetPhoneNumber,
+					v3.onSetPhoneNumber,
 					isDisabled,
 					props.extraButtonKey,
-					v2.onExtraButtonClick,
-					FFlagPhoneUpsellFocusNavigation and v4 and { NextSelectionUp = ref } or nil
+					v3.onExtraButtonClick,
+					FFlagPhoneUpsellFocusNavigation and v5 and { NextSelectionUp = ref } or nil
 				),
-				onCloseClicked = v2.onClose,
-				position = v2.isKeyboardShowing and UDim2.new(0.5, 0, 1, -v2.keyboardHeight) or nil,
-				anchorPoint = v2.isKeyboardShowing and Vector2.new(0.5, 1) or nil
+				onCloseClicked = v3.onClose,
+				position = v3.isKeyboardShowing and UDim2.new(0.5, 0, 1, -v3.keyboardHeight) or nil,
+				anchorPoint = v3.isKeyboardShowing and Vector2.new(0.5, 1) or nil
 			}
 
 			local createElement2 = React.createElement
-			local v6 = {
+			local v7 = {
 				BackgroundTransparency = 1,
 				AutomaticSize = Enum.AutomaticSize.Y,
 				Size = UDim2.new(1, 0, 0, 0)
 			}
-			local v7 = {
+			local v8 = {
 				ContentPadding = React.createElement("UIPadding", {
 					PaddingTop = UDim.new(0, 12),
 					PaddingBottom = UDim.new(0, 24)
@@ -154,14 +162,14 @@ local function AddPhoneView(p)
 				}),
 				PhoneInput = React.createElement(TextBoxStateWrapper, {
 					ChildClass = PhoneNumberTextBox,
-					ErrorState = v2.errorMessage ~= "",
-					ErrorText = v2.errorMessage,
+					ErrorState = v3.errorMessage ~= "",
+					ErrorText = v3.errorMessage,
 					Size = UDim2.new(1, 0, 0, 36),
 					LayoutOrder = 1,
 					ChildProps = {
-						CountryCode = v2.countryCode,
-						SetCountryCode = v2.setCountryCode,
-						Text = v2.phoneNumber,
+						CountryCode = v3.countryCode,
+						SetCountryCode = v3.setCountryCode,
+						Text = v3.phoneNumber,
 						PlaceholderText = props.phoneNumberKey,
 						Font = data.Font.Body.Font,
 						TextSize = baseSize * relativeSize,
@@ -173,11 +181,11 @@ local function AddPhoneView(p)
 						TextTransparency = data.Theme.TextDefault.Transparency,
 						ClearTextOnFocus = false,
 						PaddingX = 12,
-						TextInputTypeOverride = v2.usePhoneNumberTextType and Enum.TextInputType.Phone or Enum.TextInputType.Number,
-						onChangeText = v2.onPhoneNumberTextChange,
-						onFocused = v2.onPhoneInputFocus,
+						TextInputTypeOverride = v3.usePhoneNumberTextType and Enum.TextInputType.Phone or Enum.TextInputType.Number,
+						onChangeText = v3.onPhoneNumberTextChange,
+						onFocused = v3.onPhoneInputFocus,
 						onFocusLost = noOp,
-						phoneCountryCodeSelectorCallback = v2.onCountryCodeSelectorClick
+						phoneCountryCodeSelectorCallback = v3.onCountryCodeSelectorClick
 					}
 				}),
 				PrivacyText = React.createElement("TextLabel", {
@@ -198,7 +206,7 @@ local function AddPhoneView(p)
 			}
 			local verificationText
 
-			if FFlagHomePhoneVerificationUpsellNewCopy and v2.shouldShowVerificationText then
+			if FFlagHomePhoneVerificationUpsellNewCopy and v3.shouldShowVerificationText then
 				verificationText = React.createElement(Text, {
 					tag = "auto-y size-full-0 text-wrap text-body-small text-align-x-left",
 					Text = props.verificationKey,
@@ -206,12 +214,12 @@ local function AddPhoneView(p)
 				})
 			end
 
-			v7.VerificationText = verificationText
+			v8.VerificationText = verificationText
 
-			local legalTextContainer = not v2.disableLegalText
+			local legalTextContainer = not v3.disableLegalText
 
 			if legalTextContainer then
-				if v2.requireLegalTextCheckbox then
+				if v3.requireLegalTextCheckbox then
 					legalTextContainer = React.createElement(
 						"Frame",
 						{
@@ -246,7 +254,7 @@ local function AddPhoneView(p)
 							})
 						}
 					)
-				elseif v2.alwaysShowLegalText or v2.countryCode.prefix == "1" then
+				elseif v3.alwaysShowLegalText or v3.countryCode.prefix == "1" then
 					legalTextContainer = React.createElement("TextLabel", {
 						LayoutOrder = 3,
 						BackgroundTransparency = 1,
@@ -265,15 +273,15 @@ local function AddPhoneView(p)
 				end
 			end
 
-			v7.LegalTextContainer = legalTextContainer
+			v8.LegalTextContainer = legalTextContainer
 			local legalButtonsContainer
 
-			if v2.countryCode.prefix == "1" then
-				legalButtonsContainer = not v2.disableLegalText
+			if v3.countryCode.prefix == "1" then
+				legalButtonsContainer = not v3.disableLegalText
 
 				if legalButtonsContainer then
 					local createElement3 = React.createElement
-					local v8 = {
+					local v9 = {
 						LayoutOrder = 4,
 						BackgroundTransparency = 1,
 						Size = UDim2.new(1, 0, 0, 0),
@@ -293,9 +301,9 @@ local function AddPhoneView(p)
 					}
 
 					local createElement4 = React.createElement
-					local v9 = {
+					local v10 = {
 						text = props.termsOfUseKey,
-						onActivated = v2.onTermsOfUseClick,
+						onActivated = v3.onTermsOfUseClick,
 						layoutOrder = 5,
 						fontStyle = "CaptionBody",
 						size = UDim2.fromScale(0.2, 0.2),
@@ -307,8 +315,8 @@ local function AddPhoneView(p)
 						buttonRef = ref
 					end
 
-					v9.buttonRef = buttonRef
-					children.TermsOfUseButton = createElement4(LinkButton, v9)
+					v10.buttonRef = buttonRef
+					children.TermsOfUseButton = createElement4(LinkButton, v10)
 
 					children.TextButtonDivider = React.createElement("TextLabel", {
 						LayoutOrder = 6,
@@ -325,19 +333,19 @@ local function AddPhoneView(p)
 
 					children.PrivacyPolicyButton = React.createElement(LinkButton, {
 						text = props.privacyPolicyKey,
-						onActivated = v2.onPrivacyPolicyClick,
+						onActivated = v3.onPrivacyPolicyClick,
 						layoutOrder = 7,
 						fontStyle = "CaptionBody"
 					})
-					legalButtonsContainer = createElement3("Frame", v8, children)
+					legalButtonsContainer = createElement3("Frame", v9, children)
 				end
 			else
 				legalButtonsContainer = false
 			end
 
-			v7.LegalButtonsContainer = legalButtonsContainer
-			return createElement(PartialPageModal, v5, {
-				Middle = createElement2("Frame", v6, v7)
+			v8.LegalButtonsContainer = legalButtonsContainer
+			return createElement(v, v6, {
+				Middle = createElement2("Frame", v7, v8)
 			})
 		end)
 	end)

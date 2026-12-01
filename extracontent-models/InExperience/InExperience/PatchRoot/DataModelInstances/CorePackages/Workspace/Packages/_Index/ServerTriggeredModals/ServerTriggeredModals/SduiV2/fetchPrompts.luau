@@ -23,22 +23,12 @@ local parsePageEntriesFromResponse = SduiSharedUtilities.SduiProtobufResponseHel
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSduiAllowNoConfigsBuilt = SharedFlags.FFlagSduiAllowNoConfigsBuilt
 local SharedFlags2 = require(parent.SharedFlags)
-local FFlagEdpGameLeavePromptsHandlerEnabled = SharedFlags2.FFlagEdpGameLeavePromptsHandlerEnabled
+local FFlagSduiExtendedCapabilitiesPrompts = SharedFlags2.FFlagSduiExtendedCapabilitiesPrompts
+
 local SharedFlags3 = require(parent.SharedFlags)
-local FFlagEdpOpenPromptsHandlerEnabled = SharedFlags3.FFlagEdpOpenPromptsHandlerEnabled
-
+local FFlagPushNotificationsUpsellHomePromptsExperiment = SharedFlags3.FFlagPushNotificationsUpsellHomePromptsExperiment
 local SharedFlags4 = require(parent.SharedFlags)
-local FFlagNotificationStreamPromptsHandlerEnabled = SharedFlags4.FFlagNotificationStreamPromptsHandlerEnabled
-
-local SharedFlags5 = require(parent.SharedFlags)
-local FFlagHomepagePromptsHandlerPassClientAttributes = SharedFlags5.FFlagHomepagePromptsHandlerPassClientAttributes
-local SharedFlags6 = require(parent.SharedFlags)
-local FFlagSduiExtendedCapabilitiesPrompts = SharedFlags6.FFlagSduiExtendedCapabilitiesPrompts
-
-local SharedFlags7 = require(parent.SharedFlags)
-local FFlagPushNotificationsUpsellHomePromptsExperiment = SharedFlags7.FFlagPushNotificationsUpsellHomePromptsExperiment
-local SharedFlags8 = require(parent.SharedFlags)
-local FFlagSplitPaneEducationalTour = SharedFlags8.FFlagSplitPaneEducationalTour
+local FFlagSplitPaneEducationalTour = SharedFlags4.FFlagSplitPaneEducationalTour
 local SplitPaneTourPrompt
 
 if FFlagSplitPaneEducationalTour then
@@ -56,12 +46,12 @@ else
 	PlusUpsellSheetPrompt = nil
 end
 
-local SharedFlags9 = require(parent.SharedFlags)
-local FFlagPromptsEdpOpenReplaceOnFetch = SharedFlags9.FFlagPromptsEdpOpenReplaceOnFetch
-local SharedFlags10 = require(parent.SharedFlags)
-local FFlagChatPushUpsellPromptsEnabled = SharedFlags10.FFlagChatPushUpsellPromptsEnabled
+local SharedFlags5 = require(parent.SharedFlags)
+local FFlagPromptsEdpOpenReplaceOnFetch = SharedFlags5.FFlagPromptsEdpOpenReplaceOnFetch
+local SharedFlags6 = require(parent.SharedFlags)
+local FFlagChatPushUpsellPromptsEnabled = SharedFlags6.FFlagChatPushUpsellPromptsEnabled
 
-local function getPromptsUrl(entryPoint, p, promptStyles)
+local function getPromptsUrl(entryPoint, clientAttributes, promptStyles)
 	local query = { entryPoint = entryPoint }
 
 	if promptStyles ~= nil then
@@ -70,14 +60,14 @@ local function getPromptsUrl(entryPoint, p, promptStyles)
 
 	local v = urlBuilder.new({ base = UrlBase.APIS, path = "modals-api/v1/prompts", query = query })()
 
-	if p == nil then
+	if clientAttributes == nil then
 		return v
 	end
 
-	return `{v}&clientAttributes={HttpService:UrlEncode(HttpService:JSONEncode(p))}`
+	return `{v}&clientAttributes={HttpService:UrlEncode(HttpService:JSONEncode(clientAttributes))}`
 end
 
-local function isChatLandingRequest(p) -- 2 equivalent calls inferred from this helper
+local function isChatLandingRequest(p) -- 1 equivalent call inferred from this helper
 	return FFlagChatPushUpsellPromptsEnabled and p.entryPoint == PromptsEntryPoint.ChatLandingOpen
 end
 
@@ -151,16 +141,8 @@ local function fetchPrompts(data, flag: boolean?)
 
 	if FFlagSduiExtendedCapabilitiesPrompts then
 		url = urlBuilder.new({ base = UrlBase.APIS, path = "modals-api/v1/prompts" })()
-	elseif
-		FFlagEdpGameLeavePromptsHandlerEnabled
-		or FFlagEdpOpenPromptsHandlerEnabled
-		or FFlagHomepagePromptsHandlerPassClientAttributes
-		or isChatLandingRequest(data) -- inferred equivalent call
-		or FFlagNotificationStreamPromptsHandlerEnabled and data.entryPoint == PromptsEntryPoint.NotificationStreamOpen
-	then
-		url = getPromptsUrl(data.entryPoint, data.clientAttributes, data.promptStyles)
 	else
-		url = getPromptsUrl(data.entryPoint, nil, data.promptStyles)
+		url = getPromptsUrl(data.entryPoint, data.clientAttributes, data.promptStyles)
 	end
 
 	v2.url = url

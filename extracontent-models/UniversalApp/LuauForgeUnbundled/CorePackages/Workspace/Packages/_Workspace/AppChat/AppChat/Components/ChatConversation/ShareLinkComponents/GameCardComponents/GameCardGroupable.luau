@@ -25,7 +25,7 @@ local v5 = {
 	isPending = false
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hwp_GameCardGroupable(p2)
+function LUAUFORGE_MODULE_GLOBALS_hGi_GameCardGroupable(p2)
 	local union = Cryo.Dictionary.union(v5, p2)
 	local v6 = useTokens()
 	local v7 = useAbbreviatedNumberLocalization(union.gamePlayerCount)
@@ -185,4 +185,4 @@ function LUAUFORGE_MODULE_GLOBALS_hwp_GameCardGroupable(p2)
 	return createElement(view, v10, v11)
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_hwp_GameCardGroupable)
+return React.memo(LUAUFORGE_MODULE_GLOBALS_hGi_GameCardGroupable)

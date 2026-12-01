@@ -62,6 +62,7 @@ local useScrollPerformanceTracker = require(script.Parent.Telemetry.useScrollPer
 
 local snapPoints = { 0.5, 1 }
 local FFlagBuildAdUpsell = require(script.Parent.Flags.FFlagBuildAdUpsell)
+local FFlagBuildInspirationTab = require(script.Parent.Flags.FFlagBuildInspirationTab)
 local FFlagEnableBuildAdPromotion = require(script.Parent.Flags.FFlagEnableBuildAdPromotion)
 
 require(script.Parent.Stores.GetBuildOverflowMenuStore.createBuildOverflowMenuStore)
@@ -79,6 +80,15 @@ local FFlagBuildExperienceEventContextTelemetry = require(script.Parent.Flags.FF
 
 local FFlagBuildExperienceMyCreationsLongPressMenu = require(script.Parent.Flags.FFlagBuildExperienceMyCreationsLongPressMenu)
 local FFlagBuildExperiencePreviewsTab = require(script.Parent.Flags.FFlagBuildExperiencePreviewsTab)
+local FFlagBuildUpdatedSearchUXForGA = require(script.Parent.Flags.FFlagBuildUpdatedSearchUXForGA)
+local GetBuildHomeTabStore
+
+if FFlagBuildExperiencePreviewsTab then
+	GetBuildHomeTabStore = require(script.Parent.Stores.GetBuildHomeTabStore)
+else
+	GetBuildHomeTabStore = nil
+end
+
 local FFlagAppThemeHalloween2026BuildBackground = require(script.Parent.Flags.FFlagAppThemeHalloween2026BuildBackground)
 local ThemeBackground = require(parent.ThemeBackground)
 local useThemeBackground = ThemeBackground.useThemeBackground
@@ -89,6 +99,37 @@ if FFlagBuildExperiencePreviewsTab then
 	BuildHomeTabsContainer = require(script.Parent.Components.BuildHomeTabs.BuildHomeTabsContainer)
 else
 	BuildHomeTabsContainer = nil
+end
+
+local BUILD_HOME_TAB
+
+if FFlagBuildInspirationTab then
+	local createBuildHomeTabStore = require(script.Parent.Stores.GetBuildHomeTabStore.createBuildHomeTabStore)
+	BUILD_HOME_TAB = createBuildHomeTabStore.BUILD_HOME_TAB
+else
+	BUILD_HOME_TAB = nil
+end
+
+local BuildInspirationConstants
+
+if FFlagBuildInspirationTab then
+	BuildInspirationConstants = require(script.Parent.Inspiration.BuildInspirationConstants)
+end
+
+local BuildInspirationSeeMorePage
+
+if FFlagBuildInspirationTab then
+	BuildInspirationSeeMorePage = require(script.Parent.Inspiration.BuildInspirationSeeMorePage)
+else
+	BuildInspirationSeeMorePage = nil
+end
+
+local registerBuildSduiActions
+
+if FFlagBuildInspirationTab then
+	registerBuildSduiActions = require(script.Parent.registerBuildSduiActions)
+else
+	registerBuildSduiActions = nil
 end
 
 local FFlagEnableBuildTabOverride = SharedFlags.FFlagEnableBuildTabOverride
@@ -105,6 +146,9 @@ local v = FFlagBuildAdUpsell or FFlagBuildExperienceMonetizationNativeUI
 local v2 = not FFlagEnableBuildTabOverride
 local BuildEligibilityDialog = require(script.Parent.Components.BuildEligibilityDialog)
 local useBuildPageEligibility = require(script.Parent.useBuildPageEligibility)
+local BuildComingSoonView = require(script.Parent.Components.BuildComingSoon.BuildComingSoonView)
+local UniversalAppPolicy = require(parent.UniversalAppPolicy)
+local FFlagBuildComingSoon = require(script.Parent.Flags.FFlagBuildComingSoon)
 local PublishSheetController
 
 if FFlagBuildPublishNavigationSheet then
@@ -117,14 +161,22 @@ local TTINavigationTracking = require(parent.TTINavigationTracking)
 local useTTINavigationTracking = TTINavigationTracking.useTTINavigationTracking
 
 local v3 = {
-	BuildHome = "BuildHome",
+	BuildHome = BuildNavigationParams.BUILD_HOME_SCREEN,
 	BuildChat = BuildNavigationParams.BUILD_CHAT_SCREEN,
 	BuildSearch = "BuildSearch",
 	BuildAgents = "BuildAgents",
 	BuildAgentDetails = "BuildAgentDetails",
 	BuildCreatorCredit = "BuildCreatorCredit",
-	BuildGetUsers = "BuildGetUsers"
+	BuildGetUsers = "BuildGetUsers",
+	BuildInspirationSeeMore = 0
 }
+local buildInspirationSeeMore
+
+if FFlagBuildInspirationTab then
+	buildInspirationSeeMore = BuildInspirationConstants.SeeMoreScreen
+end
+
+v3.BuildInspirationSeeMore = buildInspirationSeeMore
 
 local function shouldShowSearchEmptyState(p: string, p2)
 	return p == "" or (p ~= p2.query or p2.isSettledNoResults)
@@ -399,6 +451,11 @@ local function BuildHomeScreen(p)
 	})
 
 	local searchQueryStore = screenProps.searchQueryStore or GetSearchQueryStore()
+	local isActiveTab
+
+	if FFlagBuildUpdatedSearchUXForGA and FFlagBuildExperiencePreviewsTab then
+		isActiveTab = GetBuildHomeTabStore().useTab() == "Games"
+	end
 
 	local onOpenSearch = React.useCallback(function()
 		local searchQueryStore2 = searchQueryStore
@@ -409,8 +466,21 @@ local function BuildHomeScreen(p)
 
 		searchQueryStore2.beginSearch()
 
-		navigation.navigate(v3.BuildSearch, { searchQueryStore = searchQueryStore2 })
+		if not FFlagBuildUpdatedSearchUXForGA then
+			navigation.navigate(v3.BuildSearch, { searchQueryStore = searchQueryStore2 })
+		end
 	end, { navigation, searchQueryStore })
+	local autoOpenNewGame, onOpenInspirationSeeMore
+
+	if FFlagBuildInspirationTab then
+		autoOpenNewGame = GetBuildHomeTabStore().useTab() == BUILD_HOME_TAB.Games
+
+		onOpenInspirationSeeMore = React.useCallback(function(sort: string)
+			navigation.navigate(v3.BuildInspirationSeeMore, { sort = sort })
+		end, { navigation })
+	else
+		autoOpenNewGame = true
+	end
 
 	local createElement = React.createElement
 	local v8 = {
@@ -419,11 +489,31 @@ local function BuildHomeScreen(p)
 		configurationStore = screenProps.configurationStore,
 		searchStore = screenProps.searchStore,
 		searchQueryStore = screenProps.searchQueryStore,
-		isFocused = isFocused,
-		autoOpenNewGame = screenProps.universeId == nil and screenProps.sessionId == nil,
-		onOpenChat = onOpenChat,
+		isActiveTab = 0,
+		isFocused = 0,
+		autoOpenNewGame = 0,
+		onOpenChat = 0,
 		onOpenConfigurationPage = 0
 	}
+
+	if not (FFlagBuildUpdatedSearchUXForGA and FFlagBuildExperiencePreviewsTab) then
+		isActiveTab = nil
+	end
+
+	v8.isActiveTab = isActiveTab
+
+	v8.isFocused = isFocused
+
+	if screenProps.universeId == nil then
+		if screenProps.sessionId ~= nil then
+			autoOpenNewGame = false
+		end
+	else
+		autoOpenNewGame = false
+	end
+
+	v8.autoOpenNewGame = autoOpenNewGame
+	v8.onOpenChat = onOpenChat
 	local onOpenConfigurationPage
 
 	if v5 ~= nil then
@@ -443,29 +533,53 @@ local function BuildHomeScreen(p)
 
 	local createElement3 = React.createElement
 
+	local createElement4 = React.createElement
 	local v11 = {
-		Header = React.createElement(BuildPageHeader, {
-			LayoutOrder = 1,
-			height = v4.topBarHeight,
-			searchQueryStore = searchQueryStore,
-			onOpenSearch = onOpenSearch
-		}),
+		LayoutOrder = 1,
+		height = v4.topBarHeight,
+		isFocused = 0,
+		searchQueryStore = 0,
+		onOpenSearch = 0
+	}
+	local isFocused2
+
+	if FFlagBuildUpdatedSearchUXForGA then
+		isFocused2 = isFocused
+	end
+
+	v11.isFocused = isFocused2
+	v11.searchQueryStore = searchQueryStore
+	v11.onOpenSearch = onOpenSearch
+	local children = {
+		Header = createElement4(BuildPageHeader, v11),
 		Content = 0
 	}
 
-	local createElement4 = React.createElement
+	local createElement5 = React.createElement
 
 	if FFlagBuildExperiencePreviewsTab then
-		v9 = React.createElement(BuildHomeTabsContainer, {
+		local createElement6 = React.createElement
+		local v12 = {
 			LayoutOrder = 3,
 			gamesContent = v9,
 			isFocused = isFocused,
 			searchStore = screenProps.searchStore,
-			searchQueryStore = searchQueryStore
-		})
+			searchQueryStore = searchQueryStore,
+			onOpenChat = 0,
+			onOpenInspirationSeeMore = 0
+		}
+		local onOpenChat2
+
+		if FFlagBuildInspirationTab then
+			onOpenChat2 = onOpenChat
+		end
+
+		v12.onOpenChat = onOpenChat2
+		v12.onOpenInspirationSeeMore = onOpenInspirationSeeMore
+		v9 = createElement6(BuildHomeTabsContainer, v12)
 	end
 
-	v11.Content = createElement4(
+	children.Content = createElement5(
 		View,
 		{ LayoutOrder = 2, ZIndex = 4, tag = "col align-x-center fill gap-small size-full-0" },
 		{ SearchBarContainer = nil, MyCreations = v9 }
@@ -476,7 +590,7 @@ local function BuildHomeScreen(p)
 				["col align-x-center size-full"] = true,
 				["bg-surface-0"] = not v6
 			} or "col align-x-center size-full bg-surface-0"
-		}, v11),
+		}, children),
 		PublishSheet = 0
 	}
 	local publishSheet
@@ -497,6 +611,16 @@ local function BuildHomeScreen(p)
 
 	v12.PublishSheet = publishSheet
 	return createElement2(FullscreenPageWithSafeArea, v10, v12)
+end
+
+local function BuildHomeOrComingSoonScreen(p)
+	if UniversalAppPolicy.useAppPolicy(function(p2)
+		return p2.getCanViewBuildComingSoon()
+	end) then
+		return React.createElement(BuildComingSoonView)
+	end
+
+	return React.createElement(BuildHomeScreen, p)
 end
 
 local function BuildSearchResults(props)
@@ -689,7 +813,6 @@ local function BuildChatScreen(p)
 			GetMyCreationsFilterStore().setFilter({ games = "MyGames" })
 
 			if FFlagBuildExperiencePreviewsTab then
-				local GetBuildHomeTabStore = require(script.Parent.Stores.GetBuildHomeTabStore)
 				GetBuildHomeTabStore().setTab("Games")
 			end
 		end
@@ -843,6 +966,32 @@ local function BuildChatScreen(p)
 
 	v6.PublishSheet = publishSheet
 	return createElement(fragment, nil, v6)
+end
+
+local function BuildInspirationSeeMoreScreen(p)
+	local navigation = p.navigation
+	local v4 = useBuildPageLayout()
+	local onOpenChat = useOpenBuildChat(navigation)
+	local onClose = React.useCallback(function()
+		navigation.goBack()
+	end, { navigation })
+
+	return React.createElement(
+		FullscreenPageWithSafeArea,
+		{
+			BackgroundColor3 = v4.tokens.Color.Surface.Surface_0.Color3,
+			BackgroundTransparency = v4.tokens.Color.Surface.Surface_0.Transparency,
+			includeBottomBar = v4.shouldIncludeBottomBar,
+			includeStatusBar = true
+		},
+		{
+			Page = React.createElement(BuildInspirationSeeMorePage, {
+				sort = navigation.getParam("sort"),
+				onClose = onClose,
+				onOpenChat = onOpenChat
+			})
+		}
+	)
 end
 
 local function BuildAgentsScreen(p)
@@ -1088,9 +1237,15 @@ local function BuildGetUsersScreen(p)
 	return createElement(FullscreenPageWithSafeArea, v6, v7)
 end
 
+local buildHome = v3.BuildHome
+
+if not FFlagBuildComingSoon then
+	BuildHomeOrComingSoonScreen = BuildHomeScreen
+end
+
 local v4 = {
 	{
-		[v3.BuildHome] = { screen = BuildHomeScreen }
+		[buildHome] = { screen = BuildHomeOrComingSoonScreen }
 	},
 	{
 		[v3.BuildChat] = { screen = BuildChatScreen }
@@ -1164,6 +1319,13 @@ if FFlagEnableBuildAdPromotion then
 	table.insert(v4, v5)
 end
 
+if FFlagBuildInspirationTab then
+	local v5 = {
+		[v3.BuildInspirationSeeMore] = { screen = BuildInspirationSeeMoreScreen }
+	}
+	table.insert(v4, v5)
+end
+
 local v5 = {
 	[v3.BuildSearch] = { screen = BuildSearchScreen }
 }
@@ -1175,6 +1337,12 @@ local robloxStackNavigator = RoactNavigation.createRobloxStackNavigator(v4, {
 
 local function BuildPage(p)
 	useTTINavigationTracking("NavigateTo_" .. p.navigation.state.routeName)
+
+	if FFlagBuildInspirationTab then
+		React.useEffect(function()
+			registerBuildSduiActions()
+		end, {})
+	end
 
 	local param = p.navigation.getParam("extraProps", {})
 	local v6 = useBuildPageEligibility.useBuildPageEligibility(v2)

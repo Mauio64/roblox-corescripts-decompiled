@@ -48,6 +48,10 @@ local defineFastFlag = game:DefineFastFlag("StringKeyFixForParticipantsTable", f
 local defineFastFlag2 = game:DefineFastFlag("ConsoleVoiceIXPEnabled", false)
 local SharedFlags2 = require(parent2.SharedFlags)
 local FFlagExpChatDictation = SharedFlags2.FFlagExpChatDictation
+local SharedFlags3 = require(parent2.SharedFlags)
+local FFlagMicIndicatorRequiresVoiceDevice = SharedFlags3.FFlagMicIndicatorRequiresVoiceDevice
+local SharedFlags4 = require(parent2.SharedFlags)
+local FFlagFaeEnablesVoiceDevice = SharedFlags4.FFlagFaeEnablesVoiceDevice
 
 local defineFastString = game:DefineFastString("ConsoleVoiceIXPLayerName", "User.Communication.ConsoleVoice")
 
@@ -57,28 +61,28 @@ local defineFastFlag3 = game:DefineFastFlag("SendVoiceCapturedDuringVideoCapture
 
 game:DefineFastInt("VoiceRewarmReArmCount", 0)
 
-local SharedFlags3 = require(parent2.SharedFlags)
-local GetFFlagFixSeamlessVoiceIntegrationWithPrivateVoice = SharedFlags3.GetFFlagFixSeamlessVoiceIntegrationWithPrivateVoice
+local SharedFlags5 = require(parent2.SharedFlags)
+local GetFFlagFixSeamlessVoiceIntegrationWithPrivateVoice = SharedFlags5.GetFFlagFixSeamlessVoiceIntegrationWithPrivateVoice
 local GetFFlagLuaConsumePlayerModerated = require(Flags.GetFFlagLuaConsumePlayerModerated)
-local SharedFlags4 = require(parent2.SharedFlags)
-local GetFFlagLocalMutedNilFix = SharedFlags4.GetFFlagLocalMutedNilFix
+local SharedFlags6 = require(parent2.SharedFlags)
+local GetFFlagLocalMutedNilFix = SharedFlags6.GetFFlagLocalMutedNilFix
 local GetFFlagEnableVoiceReverseNudge = require(Flags.GetFFlagEnableVoiceReverseNudge)
 local GetFFlagClearUserFromRecentVoiceDataOnLeave = require(Flags.GetFFlagClearUserFromRecentVoiceDataOnLeave)
 local GetFIntVoiceUsersInteractionExpiryTimeSeconds = require(Flags.GetFIntVoiceUsersInteractionExpiryTimeSeconds)
-local SharedFlags5 = require(parent2.SharedFlags)
-local GetFFlagAvatarChatServiceEnabled = SharedFlags5.GetFFlagAvatarChatServiceEnabled
+local SharedFlags7 = require(parent2.SharedFlags)
+local GetFFlagAvatarChatServiceEnabled = SharedFlags7.GetFFlagAvatarChatServiceEnabled
 local GetFFlagVoiceChatServiceManagerUseAvatarChat = require(Flags.GetFFlagVoiceChatServiceManagerUseAvatarChat)
-local SharedFlags6 = require(parent2.SharedFlags)
-local GetFFlagJoinWithoutMicPermissions = SharedFlags6.GetFFlagJoinWithoutMicPermissions
+local SharedFlags8 = require(parent2.SharedFlags)
+local GetFFlagJoinWithoutMicPermissions = SharedFlags8.GetFFlagJoinWithoutMicPermissions
 local GetFFlagBatchVoiceParticipantsUpdates = require(Flags.GetFFlagBatchVoiceParticipantsUpdates)
 local GetFIntThrottleParticipantsUpdateMs = require(Flags.GetFIntThrottleParticipantsUpdateMs)
-local SharedFlags7 = require(parent2.SharedFlags)
-local GetFFlagSeamlessVoiceFTUX = SharedFlags7.GetFFlagSeamlessVoiceFTUX
+local SharedFlags9 = require(parent2.SharedFlags)
+local GetFFlagSeamlessVoiceFTUX = SharedFlags9.GetFFlagSeamlessVoiceFTUX
 local GetFFlagEnableFtuxExitOnMuteToggle = require(Flags.GetFFlagEnableFtuxExitOnMuteToggle)
 local GetFFlagEnableSeamlessVoiceFeature = require(Flags.GetFFlagEnableSeamlessVoiceFeature)
 local GetFFlagFixGetPlayerByUserIdStringCast = require(Flags.GetFFlagFixGetPlayerByUserIdStringCast)
-local SharedFlags8 = require(parent2.SharedFlags)
-local fFlagDebugShowAudioDeviceInputDebugger = SharedFlags8.GetFFlagDebugShowAudioDeviceInputDebugger()
+local SharedFlags10 = require(parent2.SharedFlags)
+local fFlagDebugShowAudioDeviceInputDebugger = SharedFlags10.GetFFlagDebugShowAudioDeviceInputDebugger()
 
 local defineFastString3 = game:DefineFastString("VoicePerformanceThrottlingIXPLayerName", "Voice.Performance")
 
@@ -100,26 +104,26 @@ local defineFastFlag6 = game:DefineFastFlag("VoiceChatMuteAllSyncMutedPlayers", 
 
 local engineFeature3 = game:GetEngineFeature("RbxAnalyticsServiceExposePlaySessionId")
 
-local SharedFlags9 = require(parent2.SharedFlags)
-local GetFFlagEnableVoiceChatMuteForVideoCaptures = SharedFlags9.GetFFlagEnableVoiceChatMuteForVideoCaptures
+local SharedFlags11 = require(parent2.SharedFlags)
+local GetFFlagEnableVoiceChatMuteForVideoCaptures = SharedFlags11.GetFFlagEnableVoiceChatMuteForVideoCaptures
 
 local v = defineFastFlag3 and GetFFlagEnableVoiceChatMuteForVideoCaptures()
 local GetFFlagDebugVoiceChatMicPermissionCliBypass = require(Flags.GetFFlagDebugVoiceChatMicPermissionCliBypass)
 
-local SharedFlags10 = require(parent2.SharedFlags)
-local GetFFlagEnableVoiceSignal = SharedFlags10.GetFFlagEnableVoiceSignal
-
-local SharedFlags11 = require(parent2.SharedFlags)
-local GetFFlagEnableInExpPhoneVoiceUpsellEntrypoints = SharedFlags11.GetFFlagEnableInExpPhoneVoiceUpsellEntrypoints
 local SharedFlags12 = require(parent2.SharedFlags)
-local GetFFlagVoiceChatClientRewriteMasterLua = SharedFlags12.GetFFlagVoiceChatClientRewriteMasterLua
+local GetFFlagEnableVoiceSignal = SharedFlags12.GetFFlagEnableVoiceSignal
 
 local SharedFlags13 = require(parent2.SharedFlags)
-local GetFFlagCheckUniversePlaceBeforeSuspending = SharedFlags13.GetFFlagCheckUniversePlaceBeforeSuspending
+local GetFFlagEnableInExpPhoneVoiceUpsellEntrypoints = SharedFlags13.GetFFlagEnableInExpPhoneVoiceUpsellEntrypoints
 local SharedFlags14 = require(parent2.SharedFlags)
-local FFlagEnablePartyVoiceChangersInLua = SharedFlags14.FFlagEnablePartyVoiceChangersInLua
+local GetFFlagVoiceChatClientRewriteMasterLua = SharedFlags14.GetFFlagVoiceChatClientRewriteMasterLua
+
 local SharedFlags15 = require(parent2.SharedFlags)
-local FFlagReactiveVoiceRestrictionsUFR = SharedFlags15.FFlagReactiveVoiceRestrictionsUFR
+local GetFFlagCheckUniversePlaceBeforeSuspending = SharedFlags15.GetFFlagCheckUniversePlaceBeforeSuspending
+local SharedFlags16 = require(parent2.SharedFlags)
+local FFlagEnablePartyVoiceChangersInLua = SharedFlags16.FFlagEnablePartyVoiceChangersInLua
+local SharedFlags17 = require(parent2.SharedFlags)
+local FFlagReactiveVoiceRestrictionsUFR = SharedFlags17.FFlagReactiveVoiceRestrictionsUFR
 local FFlagSkipVoiceInTeamCreateViewer = require(Flags.FFlagSkipVoiceInTeamCreateViewer)
 local GetFFlagCoreMicManagerRefactor = require(Flags.GetFFlagCoreMicManagerRefactor)
 local GetFFlagMicConsumerRegistry = require(Flags.GetFFlagMicConsumerRegistry)
@@ -300,6 +304,9 @@ CoreVoiceManager.voiceCapturedDuringVideoCapture = false
 CoreVoiceManager._voiceJoinTimestampMs = nil
 CoreVoiceManager._voiceVolumeSliderEligibleAtJoin = false
 CoreVoiceManager._gameSettingsOpenedTimestampMs = nil
+CoreVoiceManager._userAudioEnabledConnection = nil
+CoreVoiceManager._voiceConsumerAwaitingDevice = false
+CoreVoiceManager._voiceConsumerDevice = nil
 
 local v3 = { localMuted = true, isTalking = true, permissionState = true }
 
@@ -341,6 +348,7 @@ function CoreVoiceManager.new(blockStatusChanged, permissionsService, httpRbxApi
 		SequenceNumbers = {},
 		SignalREventTable = {},
 		audioDevices = {},
+		_localAudioDevices = {},
 		BlockStatusChanged = blockStatusChanged,
 		AppStorageService = p2 or AppStorageService,
 		ThirdPartyUserService = thirdPartyUserService,
@@ -1027,11 +1035,62 @@ function CoreVoiceManager:SetupFAECompleteListener()
 
 				if self:IsSeamlessVoice() then
 					log:debug("Opting-in user to voice")
-					self.AvatarChatService:EnableVoice()
-					self.attemptVoiceRejoin:Fire()
+
+					if FFlagFaeEnablesVoiceDevice then
+						self:_enableVoiceThenRejoinWhenUserAudioEnabled()
+					else
+						self.AvatarChatService:EnableVoice()
+						self.attemptVoiceRejoin:Fire()
+					end
 				end
 			end
 		end)
+	end
+end
+
+function CoreVoiceManager:_enableVoiceThenRejoinWhenUserAudioEnabled()
+	local avatarChatService = self.AvatarChatService
+	local function isUserAudioEnabled() -- 2 equivalent calls inferred from this helper
+		return avatarChatService:IsEnabled(avatarChatService.ClientFeatures, Enum.AvatarChatServiceFeature.UserAudio)
+	end
+
+	if self._userAudioEnabledConnection then
+		self._userAudioEnabledConnection:Disconnect()
+		self._userAudioEnabledConnection = nil
+	end
+
+	local flag = false
+	local function rejoin() -- 2 equivalent calls inferred from this helper
+		if flag then
+			return
+		end
+
+		flag = true
+
+		if self._userAudioEnabledConnection then
+			self._userAudioEnabledConnection:Disconnect()
+			self._userAudioEnabledConnection = nil
+		end
+
+		log:debug("UserAudio enabled, attempting voice rejoin")
+		self.attemptVoiceRejoin:Fire()
+	end
+
+	self._userAudioEnabledConnection = avatarChatService:GetPropertyChangedSignal("ClientFeatures"):Connect(function()
+		local userAudioEnabled = isUserAudioEnabled() -- inferred equivalent call
+		log:debug("ClientFeatures changed while waiting for UserAudio. UserAudio enabled: {}", userAudioEnabled)
+
+		if userAudioEnabled then
+			rejoin() -- inferred equivalent call
+		end
+	end)
+
+	avatarChatService:EnableVoice()
+
+	if isUserAudioEnabled() then -- inferred equivalent call
+		rejoin() -- inferred equivalent call
+	else
+		log:debug("Waiting for UserAudio before voice rejoin")
 	end
 end
 
@@ -1808,6 +1867,10 @@ function CoreVoiceManager:SetupParticipantListeners()
 					self.micManager:UnregisterConsumer("voice_chat")
 				end
 
+				if FFlagMicIndicatorRequiresVoiceDevice then
+					self:_clearVoiceConsumerDevice()
+				end
+
 				if defineFastFlag5 then
 					self._voiceVolumeEligibilityReported = false
 				end
@@ -1912,7 +1975,9 @@ function CoreVoiceManager:SetupParticipantListeners()
 		if GetFFlagCoreMicManagerRefactor() then
 			self.micManager:SetupMicActivityListener(self.service)
 
-			if GetFFlagMicConsumerRegistry() then
+			if GetFFlagMicConsumerRegistry() and FFlagMicIndicatorRequiresVoiceDevice then
+				self:_registerVoiceConsumerWhenDeviceReady()
+			elseif GetFFlagMicConsumerRegistry() then
 				local localPlayer = Players.LocalPlayer
 				local device
 
@@ -2074,8 +2139,82 @@ function CoreVoiceManager:_onAudioDeviceInputAdded(instance)
 
 	log:debug("Found new audio device instance for {}", instance.Player and instance.Player.Name)
 	self.audioDevices[instance] = self:CreateAudioDeviceData(instance)
+
+	if FFlagMicIndicatorRequiresVoiceDevice then
+		self:_setLocalAudioDevice(instance, instance.Player == Players.LocalPlayer)
+	end
+
 	self:emit("OnAudioDeviceInputAdded")
 	self:StartAnalysis(instance)
+end
+
+function CoreVoiceManager:_registerVoiceConsumerWhenDeviceReady()
+	local localPlayer = Players.LocalPlayer
+	local audioDeviceInput
+
+	if localPlayer then
+		audioDeviceInput = localPlayer:FindFirstChildOfClass("AudioDeviceInput")
+	end
+
+	if audioDeviceInput or not VoiceChatService.UseNewAudioApi then
+		self:_registerVoiceConsumer(audioDeviceInput)
+		return
+	end
+
+	log:debug("No local AudioDeviceInput yet, registering voice consumer once it's added")
+	self._voiceConsumerAwaitingDevice = true
+end
+
+function CoreVoiceManager:_registerVoiceConsumerForLocalDevice(p)
+	self._voiceConsumerAwaitingDevice = false
+	log:debug("Local AudioDeviceInput added, registering voice consumer")
+	self:_registerVoiceConsumer(p)
+end
+
+function CoreVoiceManager:_registerVoiceConsumer(voiceConsumerDevice)
+	local consumer = self.micManager:RegisterConsumer({
+		id = "voice_chat",
+		consumerType = "VoiceChat",
+		device = voiceConsumerDevice
+	})
+
+	if FFlagMicIndicatorRequiresVoiceDevice and consumer then
+		self._voiceConsumerDevice = voiceConsumerDevice
+	end
+end
+
+function CoreVoiceManager:_clearVoiceConsumerDevice()
+	self._voiceConsumerAwaitingDevice = false
+	self._voiceConsumerDevice = nil
+end
+
+function CoreVoiceManager:_setLocalAudioDevice(p, flag: boolean)
+	if flag == (self._localAudioDevices[p] ~= nil) then
+		return
+	end
+
+	if flag then
+		self._localAudioDevices[p] = true
+
+		if self._voiceConsumerAwaitingDevice then
+			self:_registerVoiceConsumerForLocalDevice(p)
+		end
+	else
+		self._localAudioDevices[p] = nil
+
+		if self._voiceConsumerDevice == p then
+			log:debug("Voice consumer's AudioDeviceInput removed, registering voice consumer once a new one is added")
+			self.micManager:UnregisterConsumer("voice_chat", true)
+			self._voiceConsumerDevice = nil
+			self._voiceConsumerAwaitingDevice = true
+		end
+	end
+
+	self:emit("OnLocalAudioDeviceChanged")
+end
+
+function CoreVoiceManager:HasLocalVoiceDevice(): boolean
+	return not VoiceChatService.UseNewAudioApi or next(self._localAudioDevices) ~= nil
 end
 
 function CoreVoiceManager:onInstanceAdded(audioDeviceInput)
@@ -2354,6 +2493,10 @@ function CoreVoiceManager:CreateAudioDeviceData(instance)
 			end
 		end
 
+		if FFlagMicIndicatorRequiresVoiceDevice then
+			self:_setLocalAudioDevice(instance, v5)
+		end
+
 		self:emit("OnDevicePlayerChanged")
 		self:StartAnalysis(instance)
 	end)
@@ -2435,6 +2578,11 @@ function CoreVoiceManager:onInstanceRemove(audioDeviceInput)
 		end
 
 		self.audioDevices[audioDeviceInput] = nil
+
+		if FFlagMicIndicatorRequiresVoiceDevice then
+			self:_setLocalAudioDevice(audioDeviceInput, false)
+		end
+
 		self:emit("OnAudioDeviceInputRemoved")
 
 		if fFlagUseAudioAnalyzerForLocalMetering2 and audioDeviceInput.Player then
@@ -2802,6 +2950,11 @@ function CoreVoiceManager:_registerVoiceChatConsumerOnJoined(p)
 		return
 	end
 
+	if FFlagMicIndicatorRequiresVoiceDevice then
+		self:_registerVoiceConsumerWhenDeviceReady()
+		return
+	end
+
 	local localPlayer = Players.LocalPlayer
 	local micManager = self.micManager
 	local device
@@ -3108,6 +3261,15 @@ function CoreVoiceManager:GetChannelId()
 end
 
 function CoreVoiceManager:Disconnect()
+	if FFlagFaeEnablesVoiceDevice and self._userAudioEnabledConnection then
+		self._userAudioEnabledConnection:Disconnect()
+		self._userAudioEnabledConnection = nil
+	end
+
+	if FFlagMicIndicatorRequiresVoiceDevice then
+		self:_clearVoiceConsumerDevice()
+	end
+
 	if GetFFlagCoreMicManagerRefactor() then
 		if GetFFlagMicConsumerRegistry() then
 			self.micManager:UnregisterConsumer("voice_chat")

@@ -5,7 +5,7 @@ local JestConfigs = require(parent.Dev.JestConfigs)
 return {
 	displayName = "SduiFoundation",
 	setupFilesAfterEnv = {
-		JestConfigs.setupFiles.LogHandler,
+		JestConfigs.setupFiles.ErrorLogHandler,
 		JestConfigs.setupFiles.UIBloxInitializer,
 		JestConfigs.setupFiles.createPromiseRejectionHandler(),
 		JestConfigs.setupFiles.RetryTimes

@@ -46,7 +46,8 @@ local function registerDiscoveryImpressions()
 		},
 		[SduiImpressionEventType.marketplaceItemImpressions] = {
 			lazyHandler = function()
-				return require(ServerDrivenUi.Impressions.SduiMarketplaceItemImpressionsHandler)
+				local AvatarExperienceAnalytics = require(parent.AvatarExperienceAnalytics)
+				return AvatarExperienceAnalytics.getSduiMarketplaceItemImpressionsHandler()
 			end,
 			skipItemImpressionsLog = false
 		},

@@ -1,4 +1,10 @@
 local parent = script.Parent
+local SharedFlags = require(parent.SharedFlags)
+local AppearanceSnapshotStore
+
+if SharedFlags.FFlagSplitPaneAvatarInitialSnapshot then
+	AppearanceSnapshotStore = require(script.Stores.AppearanceSnapshotStore)
+end
 
 local CatalogItemCard = require(script.Components.CatalogItemCard.CatalogItemCard)
 local CatalogRowItemCard = require(script.Components.CatalogRowItemCard.CatalogRowItemCard)
@@ -207,6 +213,7 @@ AvatarExperienceCommon.State = {
 }
 
 AvatarExperienceCommon.Stores = {
+	getAppearanceSnapshotStore = AppearanceSnapshotStore,
 	AnimatedVisibilityStore = {
 		createAnimatedVisibilityStore = require(script.Stores.AnimatedVisibilityStore.createAnimatedVisibilityStore),
 		AnimatedVisibilityContext = require(script.Stores.AnimatedVisibilityStore.AnimatedVisibilityContext),
@@ -226,6 +233,7 @@ AvatarExperienceCommon.Stores = {
 
 AvatarExperienceCommon.Utils = {
 	createSelectorSignal = require(script.Utils.createSelectorSignal),
+	createAssetIdListGetter = require(script.Utils.createAssetIdListGetter),
 	buildHumanoidDescription = require(script.Utils.Humanoid.buildHumanoidDescription),
 	getAssetIdToAssetTypeIdFromHumanoidDescription = require(script.Utils.Humanoid.getAssetIdToAssetTypeIdFromHumanoidDescription),
 	getHumanoidDescriptionFromState = require(script.Utils.Humanoid.getHumanoidDescriptionFromState),

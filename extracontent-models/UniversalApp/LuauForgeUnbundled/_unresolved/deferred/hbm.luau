@@ -1,72 +1,145 @@
 local CorePackages = game:GetService("CorePackages")
+local GuiService = game:GetService("GuiService")
 
 local React = require(CorePackages.Packages.React)
-local Foundation = require(CorePackages.Packages.Foundation)
+local RoactGamepad = require(CorePackages.Packages.RoactGamepad)
+local Cryo = require(CorePackages.Packages.Cryo)
+local UIBlox = require(CorePackages.Packages.UIBlox)
+local ReactFocusNavigation = require(CorePackages.Packages.ReactFocusNavigation)
+local useFocusGuiObject = ReactFocusNavigation.useFocusGuiObject
 
-local itemCardFooter = require("@luauforge/deferred/gPt").ItemCardComponents.ItemCardFooter
-local useSelector = require("@game/CorePackages/Workspace/Packages/RoactUtils").Hooks.RoactRodux.useSelector
-local Responsive = require("@game/CorePackages/Workspace/Packages/Responsive")
+local module = require("@luauforge/bundled/eqd")
+local InputHandlers = require(CorePackages.Packages.InputHandlers)
+local focusNavigationEventNameEnum = module.FocusNavigationEventNameEnum
 
-local useTokens = Foundation.Hooks.useTokens
-require("@luauforge/deferred/hbn")
-local useLocalization = require("@game/CorePackages/Workspace/Packages/Localization").Hooks.useLocalization
+local findValueKeyInRefCache = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon").Utils.RoactGamepadMigration.findValueKeyInRefCache
+local useTableWrappedCallbackRef = require("@game/CorePackages/Workspace/Packages/RoactUtils").Hooks.useTableWrappedCallbackRef
 
-local module2 = require("@luauforge/bundled/dPN")
+local useStyle = UIBlox.Core.Style.useStyle
 
-local function selectDeviceOrientation(p2)
-	return p2.DeviceOrientation
+local module2 = require("@luauforge/deferred/hbn")
+require("@luauforge/bundled/dSj")
+
+local v5 = {
+	[Enum.KeyCode.ButtonB] = focusNavigationEventNameEnum.NavigateBack,
+	[Enum.KeyCode.ButtonL1] = focusNavigationEventNameEnum.TabBackward,
+	[Enum.KeyCode.ButtonR1] = focusNavigationEventNameEnum.TabForward
+}
+
+local function useFocusNavigationBindings(p2, p3, p4, p5)
+	local v6 = ReactFocusNavigation.useEventMap(v5, p2)
+	local v7 = React.useMemo(function()
+		return {
+			[focusNavigationEventNameEnum.NavigateBack] = {
+				handler = InputHandlers.onRelease(p3)
+			},
+			[focusNavigationEventNameEnum.TabBackward] = {
+				handler = InputHandlers.onRelease(p4)
+			},
+			[focusNavigationEventNameEnum.TabForward] = {
+				handler = InputHandlers.onRelease(p5)
+			}
+		}
+	end, { p3, p5, p4 })
+	return ReactFocusNavigation.useEventHandlerMap(v7, v6)
 end
 
-local function AvatarSwitcherSettingsTile(props, p2)
-	local v5 = useTokens()
-	local v6 = useSelector(selectDeviceOrientation) == Responsive.Keys.Portrait
+return function(props)
+	local v6 = RoactGamepad.useRefCache()
+	local state, setState = React.useState({})
 
-	local v7 = useLocalization({ label = "Feature.Avatar.Label.AddEdit" })
+	local v7 = React.useCallback(function(p2)
+		if not state[p2] then
+			setState(Cryo.Dictionary.join(state, { [p2] = React.createRef() }))
+		end
 
-	local createElement = React.createElement
-	local view = Foundation.View
+		return state[p2]
+	end, { state })
 
-	local v9 = if props.squareAspectRatio then UDim2.fromOffset(props.itemWidth, props.itemWidth) else UDim2.fromOffset(props.itemWidth, props.itemWidth * 2)
+	local layoutOrder = props.layoutOrder
+	local navHeight = props.navHeight
+	local zIndex = props.zIndex
+	local selectedTabIndex = props.selectedTabIndex
 
-	local createElement2 = React.createElement
-	local v12 = if props.squareAspectRatio then module2.ItemTileSquareAspectRatio else module2.ItemTileTallAspectRatio
-	local children = {
-		AspectRatio = createElement2("UIAspectRatioConstraint", {
-			AspectRatio = v12,
-			AspectType = Enum.AspectType.FitWithinMaxSize,
-			DominantAxis = Enum.DominantAxis.Width
-		}),
-		ItemCardFooterLayout = React.createElement("UIListLayout", {
-			SortOrder = Enum.SortOrder.LayoutOrder,
-			FillDirection = Enum.FillDirection.Vertical,
-			HorizontalAlignment = Enum.HorizontalAlignment.Left,
-			Padding = UDim.new(0, v5.Gap.Small)
-		}),
-		SettingsTileContent = React.createElement(Foundation.View, {
-			tag = "clip auto-xy size-full-full",
-			Size = UDim2.fromOffset(props.itemWidth, props.itemWidth),
-			cornerRadius = UDim.new(0, v5.Radius.Medium),
-			onActivated = props.onActivated,
-			backgroundStyle = v5.Color.Common.Shimmer,
-			ref = p2,
-			LayoutOrder = 1
-		}, {
-			SettingsTileIcon = React.createElement(Foundation.Icon, {
-				name = "icons/common/plus",
-				style = v5.Color.Content.Muted,
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5)
+	local theme = useStyle().Theme
+
+	local mainNavigationRef = props.mainNavigationRef
+	local v8 = useFocusGuiObject()
+
+	local v13 = useTableWrappedCallbackRef((useFocusNavigationBindings(nil, React.useCallback(function(p2)
+		p2.cancelled = true
+
+		if v8 and props.NextSelectionUp and props.NextSelectionUp.current then
+			v8(props.NextSelectionUp.current)
+		end
+	end, { v8, props.NextSelectionUp }), React.useCallback(function(p2)
+		p2.cancelled = true
+		local valueKeyInRefCache = findValueKeyInRefCache(GuiService.SelectedCoreObject, v6)
+
+		if valueKeyInRefCache and valueKeyInRefCache > 1 and v8 then
+			v8(v6[valueKeyInRefCache - 1].current)
+		end
+	end, { v8, v6 }), React.useCallback(function(p2)
+		p2.cancelled = true
+		local valueKeyInRefCache = findValueKeyInRefCache(GuiService.SelectedCoreObject, v6)
+
+		if valueKeyInRefCache and valueKeyInRefCache < #v6 and v8 then
+			v8(v6[valueKeyInRefCache + 1].current)
+		end
+	end, { v8, v6 }))))
+
+	local v14 = React.useCallback(function(p2, p3)
+		local v15 = selectedTabIndex == p2
+		local selectTab = props.selectTab
+		local tabs = props.tabs
+
+		return React.createElement(module2, {
+			tabIndex = p2,
+			tabsLength = #tabs,
+			tabTitle = p3.Title,
+			layoutOrder = p2,
+			isSelected = v15,
+			frameRef = v7(p2),
+			onActivate = function()
+				selectTab(p2)
+			end,
+			ref = v6[p2]
+		})
+	end, { selectedTabIndex, props.selectTab, props.tabs, v6, v7 })
+
+	local v15 = React.useCallback(function()
+		local tabs = props.tabs
+
+		local result = {
+			UIListLayout = React.createElement("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Left,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				VerticalAlignment = Enum.VerticalAlignment.Top
 			})
-		}),
-		FooterSlot = 0
-	}
+		}
 
-	local createElement3 = React.createElement
-	local v14 = { title = v7.label, titleTextSize = 0, LayoutOrder = 2 }
-	local v15 = if v6 then v5.Typography.BodySmall else nil
-	v14.titleTextSize = v15
-	children.FooterSlot = createElement3(itemCardFooter, v14)
-	return createElement(view, { tag = "auto-xy clip", Size = v9 }, children)
+		for k, tab in tabs do
+			result[tab.Name] = v14(k, tab)
+		end
+
+		return result
+	end, { props.tabs, v14 })
+
+	return React.createElement("Frame", {
+		ClipsDescendants = true,
+		BackgroundColor3 = theme.BackgroundDefault.Color,
+		BackgroundTransparency = theme.BackgroundDefault.Transparency,
+		BorderSizePixel = 0,
+		LayoutOrder = layoutOrder,
+		Size = UDim2.new(1, 0, 0, navHeight),
+		ZIndex = zIndex,
+		ref = mainNavigationRef
+	}, {
+		NavFrame = React.createElement(
+			"Frame",
+			{ BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ref = v13 },
+			v15()
+		)
+	})
 end
-
-return React.forwardRef(AvatarSwitcherSettingsTile)

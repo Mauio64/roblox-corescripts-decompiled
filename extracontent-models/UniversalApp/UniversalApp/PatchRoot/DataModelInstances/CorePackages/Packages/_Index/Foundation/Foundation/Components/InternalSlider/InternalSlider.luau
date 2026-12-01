@@ -4,6 +4,7 @@ local parent = Foundation.Parent
 local React = require(parent.React)
 
 local Constants = require(Foundation.Constants)
+local Flags = require(Foundation.Utility.Flags)
 
 local InputMode = require(Foundation.Utility.Input.InputMode)
 
@@ -28,7 +29,8 @@ local PresentationContext = require(Foundation.Providers.Style.PresentationConte
 local getKnobSize = require(Foundation.Components.Knob.getKnobSize)
 local useTokens = require(Foundation.Providers.Style.useTokens)
 
-local SliderThumb = require(Foundation.Components.Slider.SliderThumb)
+local SizeAnchor = require(script.Parent.SizeAnchor)
+local SliderThumb = require(script.Parent.SliderThumb)
 local getKnobVisibility = require(script.Parent.getKnobVisibility)
 local useSliderCapture = require(script.Parent.useSliderCapture)
 local useSliderPointerDrag = require(script.Parent.useSliderPointerDrag)
@@ -200,8 +202,17 @@ local function InternalSlider(p, p2)
 		})
 	end
 
+	local sizeAnchor
+
+	if Flags.FoundationSliderAutoSizeFix then
+		sizeAnchor = React.createElement(SizeAnchor)
+	end
+
 	local children = {
-		FocusTarget = createElement(View, v12, { DragDetector = dragDetector }),
+		FocusTarget = createElement(View, v12, {
+			DragDetector = dragDetector,
+			SizeAnchor = sizeAnchor
+		}),
 		Track = 0,
 		SelectionCursor = 0
 	}

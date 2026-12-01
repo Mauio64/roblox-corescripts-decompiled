@@ -1,6 +1,10 @@
 require(script.Common.Types)
 
 return {
+	useVpcLauncher = function()
+		local useVpcLauncher = require(script.useVpcLauncher)
+		return useVpcLauncher()
+	end,
 	AccountSettingsUpsell = require(script.Components.Upsells.AccountSettingsUpsell),
 	VPCUpsellContainer = require(script.Components.Upsells.ParentalRequest.VPCUpsellContainer),
 	VPCPrologue = require(script.Components.Prologues.VPCPrologue),

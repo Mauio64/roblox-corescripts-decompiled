@@ -25,6 +25,9 @@ local useAppPolicy = require("@game/CorePackages/Workspace/Packages/_Workspace/S
 local localUserIdStore = require("@game/CorePackages/Workspace/Packages/_Workspace/SplitPane/LocalUserIdStore").LocalUserIdStore
 local getStandardSizeAvatarHeadShotRbxthumb = UserLib.Utils.getStandardSizeAvatarHeadShotRbxthumb
 local useAssetFetchStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/SplitPane/RoactUtils").Hooks.useAssetFetchStatus
+local useIsTvRemoteDevice = require("@game/CorePackages/Workspace/Packages/_Workspace/SplitPane/RoactUtils").Hooks.useIsTvRemoteDevice
+
+local fFlagSplitPaneMicroGamepadPointerControls = require("@game/CorePackages/Workspace/Packages/_Workspace/SplitPane/SharedFlags").FFlagSplitPaneMicroGamepadPointerControls
 local module6 = require("@game/CorePackages/Workspace/Packages/_Index/SplitPane/VerifiedBadges/VerifiedBadge")
 
 local function noOp() end
@@ -183,25 +186,27 @@ local function TourOwnedSupportPaneChrome(props)
 	local v7 = usePreferences()
 	local v8 = useDeviceInsets()
 	local v9 = usePreferredInput() == Responsive.Input.Directional
-	local v10 = useLocalization({
+	local v10 = if fFlagSplitPaneMicroGamepadPointerControls then useIsTvRemoteDevice() else false
+	local v11 = v9 and not v10
+	local v12 = useLocalization({
 		editAvatarButtonText = "Feature.SplitPane.EditAvatarButtonText"
 	})
 
-	local v11 = useSignalState(localUserIdStore.getCurrentUserId)
+	local v13 = useSignalState(localUserIdStore.getCurrentUserId)
 	local localPlayer = Players.LocalPlayer
-	local v12 = not (localPlayer == nil) and v11 ~= ""
-	local v13
+	local v14 = not (localPlayer == nil) and v13 ~= ""
+	local v15
 
 	if localPlayer == nil then
-		v13 = false
+		v15 = false
 	else
 		local success, result = pcall(function(): boolean
 			return localPlayer.HasRobloxSubscription == true
 		end)
-		v13 = success and result
+		v15 = success and result
 	end
 
-	local v14 = useAppPolicy(function(p2)
+	local v16 = useAppPolicy(function(p2)
 		return p2.getShowDisplayName()
 	end)
 
@@ -210,7 +215,7 @@ local function TourOwnedSupportPaneChrome(props)
 	end
 
 	local createElement = React.createElement
-	local v16 = {
+	local v18 = {
 		Name = "TourOwnedSupportPaneChrome",
 		Position = UDim2.fromOffset(props.supportPaneRect.Min.X, props.supportPaneRect.Min.Y),
 		Size = UDim2.fromOffset(
@@ -283,7 +288,7 @@ local function TourOwnedSupportPaneChrome(props)
 
 	local createElement3 = React.createElement
 
-	local v19 = {
+	local v21 = {
 		BottomPaneTooltipAnchor = React.createElement("Frame", {
 			ref = props.onBottomPaneTooltipAnchorInstanceChanged,
 			Position = UDim2.new(0, 0, 1, v5.Padding.Small),
@@ -299,7 +304,7 @@ local function TourOwnedSupportPaneChrome(props)
 		BottomAreaScope = 0
 	}
 
-	local v20 = if v9 then React.createElement("Frame", {
+	local v22 = if v11 then React.createElement("Frame", {
 		Name = "GamepadStepTwoTooltipAnchor",
 		ref = props.onGamepadStepTwoTooltipAnchorInstanceChanged,
 		Position = UDim2.new(0.5, 0, 1, -16),
@@ -308,9 +313,9 @@ local function TourOwnedSupportPaneChrome(props)
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0
 	}) else nil
-	v19.GamepadStepTwoTooltipAnchor = v20
+	v21.GamepadStepTwoTooltipAnchor = v22
 
-	local v21 = if v9 then React.createElement("Frame", {
+	local v23 = if v9 then React.createElement("Frame", {
 		Name = "GamepadFinalTooltipAnchor",
 		ref = props.onGamepadFinalTooltipAnchorInstanceChanged,
 		Position = UDim2.new(0.5, 0, 150 / 217, 0),
@@ -319,43 +324,43 @@ local function TourOwnedSupportPaneChrome(props)
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0
 	}) else nil
-	v19.GamepadFinalTooltipAnchor = v21
+	v21.GamepadFinalTooltipAnchor = v23
 
 	local createElement4 = React.createElement
-	local v23 = { Size = UDim2.fromScale(1, 1) }
+	local v25 = { Size = UDim2.fromScale(1, 1) }
 
 	local createElement5 = React.createElement
-	local v26 = { colorMode = colorMode.Light, device = v6, preferences = v7 }
+	local v28 = { colorMode = colorMode.Light, device = v6, preferences = v7 }
 	local createElement6 = React.createElement
-	local v29 = {
+	local v31 = {
 		tag = "row align-y-center anchor-top-center size-full-1200",
 		Position = UDim2.new(0.5, 0, 0, props.topInset),
-		padding = not v9 and {
+		padding = not v11 and {
 			right = UDim.new(0, -v5.Padding.Small)
 		} or nil
 	}
 
 	local createElement7 = React.createElement
 
-	local v32 = if v12 then getStandardSizeAvatarHeadShotRbxthumb(v11) else nil
+	local v34 = if v14 then getStandardSizeAvatarHeadShotRbxthumb(v13) else nil
 
-	local v33 = if localPlayer then (if v14 then localPlayer.DisplayName else localPlayer.Name) else nil
+	local v35 = if localPlayer then (if v16 then localPlayer.DisplayName else localPlayer.Name) else nil
 
-	local v34 = if localPlayer then localPlayer.HasVerifiedBadge else nil
+	local v36 = if localPlayer then localPlayer.HasVerifiedBadge else nil
 	local children2 = {
 		ProfileChip = createElement7(TourProfileChip, {
-			isUserLoaded = v12,
-			thumbnail = v32,
-			name = v33,
-			isVerified = v34,
-			showSubscriberBadge = v13,
+			isUserLoaded = v14,
+			thumbnail = v34,
+			name = v35,
+			isVerified = v36,
+			showSubscriberBadge = v15,
 			layoutOrder = 1
 		}),
 		Spacer = React.createElement(view, { tag = "grow auto-y", LayoutOrder = 2 }),
 		CollapseButton = 0,
 		TopEditAvatarButton = 0
 	}
-	local v35 = if not v9 then React.createElement(
+	local v37 = if not v11 then React.createElement(
 		view,
 		{ AutomaticSize = Enum.AutomaticSize.XY, LayoutOrder = 3 },
 		{
@@ -373,21 +378,21 @@ local function TourOwnedSupportPaneChrome(props)
 			)
 		}
 	) else nil
-	children2.CollapseButton = v35
+	children2.CollapseButton = v37
 
-	local v36 = if v9 then React.createElement(forwardRef2, {
+	local v38 = if v11 then React.createElement(forwardRef2, {
 		ref = props.onTopRightControlInstanceChanged,
 		testId = "split-pane-educational-tour--top-edit-avatar",
-		text = v10.editAvatarButtonText,
+		text = v12.editAvatarButtonText,
 		LayoutOrder = 3
 	}) else nil
-	children2.TopEditAvatarButton = v36
-	v19.OverMediaScope = createElement4(view, v23, {
-		OverMediaProvider = createElement5(foundationProvider, v26, {
-			TopArea = createElement6(view, v29, children2)
+	children2.TopEditAvatarButton = v38
+	v21.OverMediaScope = createElement4(view, v25, {
+		OverMediaProvider = createElement5(foundationProvider, v28, {
+			TopArea = createElement6(view, v31, children2)
 		})
 	})
-	local v37 = if not v9 then React.createElement(view, {
+	local v39 = if not v11 then React.createElement(view, {
 		Size = UDim2.fromScale(1, 1)
 	}, {
 		LightScope = React.createElement(
@@ -416,8 +421,8 @@ local function TourOwnedSupportPaneChrome(props)
 			}
 		)
 	}) else nil
-	v19.MiddleAreaScope = v37
-	local v38 = if not v9 then React.createElement(view, {
+	v21.MiddleAreaScope = v39
+	local v40 = if not v11 then React.createElement(view, {
 		Size = UDim2.fromScale(1, 1)
 	}, {
 		LightScope = React.createElement(
@@ -432,20 +437,20 @@ local function TourOwnedSupportPaneChrome(props)
 					{
 						EditAvatarButton = React.createElement(forwardRef2, {
 							testId = "split-pane-educational-tour--edit-avatar",
-							text = v10.editAvatarButtonText
+							text = v12.editAvatarButtonText
 						})
 					}
 				)
 			}
 		)
 	}) else nil
-	v19.BottomAreaScope = v38
+	v21.BottomAreaScope = v40
 	children.Content = createElement3(
 		view,
 		{ tag = "size-full-full margin-x-medium padding-y-small", ZIndex = 4 },
-		v19
+		v21
 	)
-	return createElement("Frame", v16, children)
+	return createElement("Frame", v18, children)
 end
 
 return TourOwnedSupportPaneChrome

@@ -17,6 +17,7 @@ local defineFastInt = game:DefineFastInt("SpatialUIPanelDragBarDistance", 10)
 local defineFastInt2 = game:DefineFastInt("SpatialUIPanelZOffset", 100)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableInExperienceUIPCVRFix = SharedFlags.FFlagEnableInExperienceUIPCVRFix
+local FFlagSpatialUIRobloxGuiPanelTransparent = SharedFlags.FFlagSpatialUIRobloxGuiPanelTransparent
 
 local defineFastInt3 = game:DefineFastInt("SpatialUIChromeSubMenuHeight", 448)
 
@@ -251,7 +252,7 @@ v7[panelType.RobloxGui] = {
 		faceCamera = true,
 		lerp = true,
 		partSize = partSize,
-		transparency = 0.5
+		transparency = FFlagSpatialUIRobloxGuiPanelTransparent and 1 or 0.5
 	}
 }
 

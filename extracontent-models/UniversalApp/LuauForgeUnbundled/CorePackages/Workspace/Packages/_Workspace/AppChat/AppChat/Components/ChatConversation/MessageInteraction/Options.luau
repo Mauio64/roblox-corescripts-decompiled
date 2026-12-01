@@ -14,7 +14,7 @@ local v5 = {
 	emitImpressionTelemetryEvent = function() end
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hxO_Options(p2)
+function LUAUFORGE_MODULE_GLOBALS_hHN_Options(p2)
 	local union = Cryo.Dictionary.union(v5, p2)
 	local v6 = Foundation.Hooks.useTokens()
 
@@ -86,4 +86,4 @@ function LUAUFORGE_MODULE_GLOBALS_hxO_Options(p2)
 	)
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_hxO_Options)
+return React.memo(LUAUFORGE_MODULE_GLOBALS_hHN_Options)

@@ -35,13 +35,13 @@ function v5:dump(p2, p3)
 	return v6
 end
 
-function LUAUFORGE_MODULE_GLOBALS_ifB_findSid(p2, p3)
+function LUAUFORGE_MODULE_GLOBALS_iqL_findSid(p2, p3)
 	if p2.sid == p3 then
 		return p2
 	end
 
 	for k, child in p2.children do
-		local v6 = LUAUFORGE_MODULE_GLOBALS_ifB_findSid(child, p3)
+		local v6 = LUAUFORGE_MODULE_GLOBALS_iqL_findSid(child, p3)
 
 		if v6 ~= nil then
 			return v6
@@ -71,7 +71,7 @@ function v6:_resetMockData()
 end
 
 function v6._findSid(p2, p3)
-	return LUAUFORGE_MODULE_GLOBALS_ifB_findSid(p2.mockRootNode, p3)
+	return LUAUFORGE_MODULE_GLOBALS_iqL_findSid(p2.mockRootNode, p3)
 end
 
 function v6._dumpSessionTree(p2)
@@ -87,11 +87,11 @@ function v6:GetRootSID()
 end
 
 function v6:SetSession(p3, p4, p5)
-	(LUAUFORGE_MODULE_GLOBALS_ifB_findSid(self.mockRootNode, p3) or self.mockRootNode):addChild(p4, p5)
+	(LUAUFORGE_MODULE_GLOBALS_iqL_findSid(self.mockRootNode, p3) or self.mockRootNode):addChild(p4, p5)
 end
 
 function v6:ReplaceSession(p3, p4)
-	local v7 = LUAUFORGE_MODULE_GLOBALS_ifB_findSid(self.mockRootNode, p3)
+	local v7 = LUAUFORGE_MODULE_GLOBALS_iqL_findSid(self.mockRootNode, p3)
 
 	if v7 ~= nil and v7.parent ~= nil then
 		v7.parent.children[p3] = nil
@@ -100,7 +100,7 @@ function v6:ReplaceSession(p3, p4)
 end
 
 function v6:RemoveSession(p3)
-	local v7 = LUAUFORGE_MODULE_GLOBALS_ifB_findSid(self.mockRootNode, p3)
+	local v7 = LUAUFORGE_MODULE_GLOBALS_iqL_findSid(self.mockRootNode, p3)
 
 	if v7 ~= nil then
 		local parent = v7.parent
@@ -112,7 +112,7 @@ function v6:RemoveSession(p3)
 end
 
 function v6.GetMetadata(p2, p3, p4)
-	local v7 = LUAUFORGE_MODULE_GLOBALS_ifB_findSid(p2.mockRootNode, p3)
+	local v7 = LUAUFORGE_MODULE_GLOBALS_iqL_findSid(p2.mockRootNode, p3)
 
 	if v7 == nil then
 		return nil
@@ -122,7 +122,7 @@ function v6.GetMetadata(p2, p3, p4)
 end
 
 function v6:SetMetadata(p3, p4, p5)
-	local v7 = LUAUFORGE_MODULE_GLOBALS_ifB_findSid(self.mockRootNode, p3)
+	local v7 = LUAUFORGE_MODULE_GLOBALS_iqL_findSid(self.mockRootNode, p3)
 
 	if v7 ~= nil then
 		v7.metadata[p4] = p5
@@ -130,7 +130,7 @@ function v6:SetMetadata(p3, p4, p5)
 end
 
 function v6:SessionExists(p3): boolean
-	return LUAUFORGE_MODULE_GLOBALS_ifB_findSid(self.mockRootNode, p3) ~= nil
+	return LUAUFORGE_MODULE_GLOBALS_iqL_findSid(self.mockRootNode, p3) ~= nil
 end
 
 function v6:RemoveSessionsWithMetadataKey(p2)
@@ -171,7 +171,7 @@ function v6:generateSessionInfoString(p3, p4, p5, p6): string
 end
 
 function v6:GetSessionTag(p3)
-	local v7 = LUAUFORGE_MODULE_GLOBALS_ifB_findSid(self.mockRootNode, p3)
+	local v7 = LUAUFORGE_MODULE_GLOBALS_iqL_findSid(self.mockRootNode, p3)
 
 	if v7 == nil then
 		return ""

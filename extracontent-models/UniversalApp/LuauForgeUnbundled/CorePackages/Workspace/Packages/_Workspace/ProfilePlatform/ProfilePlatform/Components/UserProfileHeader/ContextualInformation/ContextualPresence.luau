@@ -19,7 +19,7 @@ local playerContext = UIBlox.App.Indicator.PlayerContext
 
 local Presence = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Rodux/Presence")
 local presenceType = Presence.Enums.PresenceType
-local module5 = require("@luauforge/bundled/fkm")
+local module5 = require("@luauforge/bundled/fue")
 
 local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Localization").Hooks.useLocalization
 local TextKeys = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/TextKeys")

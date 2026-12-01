@@ -14,6 +14,7 @@ local useGoalClickTelemetry = require(script.Parent.useGoalClickTelemetry)
 local useGoalsSectionTelemetry = require(script.Parent.useGoalsSectionTelemetry)
 local useGoalsSectionViewModel = require(script.Parent.useGoalsSectionViewModel)
 require(BuildExperience.Analytics.Goals.GoalTypes)
+local FFlagBuildAnalyticsFunnelTrackingCTA = require(BuildExperience.Flags.FFlagBuildAnalyticsFunnelTrackingCTA)
 local MetricDetailSheet = require(BuildExperience.Components.Analytics.MetricDetailSheet.MetricDetailSheet)
 
 local set = {}
@@ -78,7 +79,15 @@ local function GoalsSection(props)
 	local v8 = v3 and not v7
 	useGoalsSectionTelemetry(universeId, id, v8, v5)
 
-	local element = React.createElement(GoalsSectionView, {
+	local createElement = React.createElement
+	local onOpenChat
+
+	if FFlagBuildAnalyticsFunnelTrackingCTA then
+		onOpenChat = props.onOpenFunnelChat
+	end
+
+	local element = createElement(GoalsSectionView, {
+		onOpenChat = onOpenChat,
 		entries = not v8 and {} or v5,
 		universeId = props.universeId,
 		window = props.window,
@@ -89,7 +98,7 @@ local function GoalsSection(props)
 		testId = testId
 	})
 
-	local createElement = React.createElement
+	local createElement2 = React.createElement
 	local fragment = React.Fragment
 	local v9 = {
 		Goals = element,
@@ -113,7 +122,7 @@ local function GoalsSection(props)
 	end
 
 	v9.Sheet = sheet
-	return createElement(fragment, nil, v9)
+	return createElement2(fragment, nil, v9)
 end
 
 return GoalsSection

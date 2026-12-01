@@ -1,15 +1,27 @@
-local url = require("@game/CorePackages/Workspace/Packages/Http").Url
-
-return function(callback, p2, p3)
-	local queryString = url:makeQueryString({
-		playerId = p2,
-		placeId = p3,
-		status = "pending",
-		locationType = "ExperienceDetailPage"
-	})
-
-	return callback(
-		string.format("%s%s?%s", url.APIS_URL, "game-transactions/v1/receipts", queryString),
-		"GET"
-	)
-end
+return {
+	AccountSwitching = require("@luauforge/bundled/gCz"),
+	Analytics = require("@luauforge/bundled/gCA"),
+	AuthCommon = require("@luauforge/bundled/gCz").dependencies.AuthCommon,
+	getAuthAnalytics = require("@luauforge/bundled/gCz").dependencies.getAuthAnalytics,
+	CentralOverlay = require("@luauforge/bundled/gCB"),
+	Cryo = require("@luauforge/bundled/gCC"),
+	Dash = require("@luauforge/bundled/gCD"),
+	Foundation = require("@luauforge/bundled/gCE"),
+	LandingPage = require("@luauforge/bundled/gCF"),
+	Localization = require("@luauforge/bundled/gCG"),
+	React = require("@luauforge/bundled/gCH"),
+	RoactAppExperiment = require("@luauforge/bundled/gCI"),
+	RoactNavigation = require("@luauforge/bundled/gCJ"),
+	Style = require("@luauforge/bundled/gCK"),
+	UIBlox = require("@luauforge/bundled/gCL"),
+	UserLib = require("@luauforge/bundled/gCM"),
+	PeekView = require("@luauforge/bundled/gCN"),
+	Hooks = { useNavigation = require("@luauforge/bundled/gCO").useNavigation },
+	RoactRodux = require("@luauforge/bundled/gCP"),
+	RoactUtils = require("@luauforge/bundled/gCQ"),
+	RobloxAppEnums = require("@luauforge/bundled/gCR"),
+	SharedFlags = require("@luauforge/bundled/gCS"),
+	UniversalAppPolicy = require("@luauforge/bundled/gCT"),
+	ExperimentLayers = require("@luauforge/bundled/gCU"),
+	NavigationRodux = require("@luauforge/bundled/gCV")
+}

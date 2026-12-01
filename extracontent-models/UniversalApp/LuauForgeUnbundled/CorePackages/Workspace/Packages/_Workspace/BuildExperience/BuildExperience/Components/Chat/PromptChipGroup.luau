@@ -9,6 +9,7 @@ local FFlagBuildExperienceFTUXChipExhaustedTelemetry = require("@game/CorePackag
 local FIntBuildExperienceFTUXChipExhaustedThresholdPx = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FIntBuildExperienceFTUXChipExhaustedThresholdPx")
 
 local FFlagBuildExperienceFTUXChipLoadInAnimation = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceFTUXChipLoadInAnimation")
+local FFlagBuildFTUXChipInfiniteScroll = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildFTUXChipInfiniteScroll")
 
 local chipGroup = Foundation.ChipGroup
 local chipGroupVariant = Foundation.Enums.ChipGroupVariant
@@ -34,13 +35,22 @@ end
 local function useChipExhaustionListener(props)
 	local ref = React.useRef(nil)
 	local ref2 = React.useRef(false)
+	local ref3 = React.useRef(false)
+	local ref4 = React.useRef(props.promptChips)
 
 	React.useEffect(function()
-		ref2.current = false
+		if ref4.current ~= props.promptChips then
+			ref2.current = false
+			ref3.current = false
+		end
+
+		ref4.current = props.promptChips
 	end, { props.promptChips })
 
 	React.useEffect(function()
-		if props.onExhausted == nil then
+		local onExhausted = props.onExhausted
+
+		if onExhausted == nil then
 			return
 		end
 
@@ -56,20 +66,96 @@ local function useChipExhaustionListener(props)
 			return
 		end
 
-		local canvasPositionChangedConnection = scrollingFrame:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+		local function checkExhaustion()
+			if FFlagBuildFTUXChipInfiniteScroll and (props.isLoading or #props.promptChips == 0 or ref3.current) then
+				return
+			end
+
 			local v5 = scrollingFrame.AbsoluteCanvasSize.X - scrollingFrame.AbsoluteWindowSize.X
+			local promptChips
 
 			if v5 > 0 then
 				local x = scrollingFrame.CanvasPosition.X
 
-				if v5 - FIntBuildExperienceFTUXChipExhaustedThresholdPx <= x and not ref2.current then
+				if v5 - FIntBuildExperienceFTUXChipExhaustedThresholdPx <= x then
+					if not ref2.current then
+						ref2.current = true
+						promptChips = props.promptChips
+						onExhausted(function(p2)
+							if FFlagBuildFTUXChipInfiniteScroll and not p2 and ref4.current == promptChips then
+								ref2.current = false
+								ref3.current = true
+							end
+						end)
+					end
+				elseif
+					FFlagBuildFTUXChipInfiniteScroll
+					and scrollingFrame.AbsoluteWindowSize.X > 0
+					and v5 <= 0
+					and not ref2.current
+				then
 					ref2.current = true
-					props.onExhausted()
+					promptChips = props.promptChips
+					onExhausted(function(p2)
+						if FFlagBuildFTUXChipInfiniteScroll and not p2 and ref4.current == promptChips then
+							ref2.current = false
+							ref3.current = true
+						end
+					end)
 				end
+			elseif FFlagBuildFTUXChipInfiniteScroll and scrollingFrame.AbsoluteWindowSize.X > 0 and v5 <= 0 and not ref2.current then
+				ref2.current = true
+				promptChips = props.promptChips
+				onExhausted(function(p2)
+					if FFlagBuildFTUXChipInfiniteScroll and not p2 and ref4.current == promptChips then
+						ref2.current = false
+						ref3.current = true
+					end
+				end)
+			end
+		end
+		local canvasPositionChangedConnection = scrollingFrame:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+			if not ref3.current then
+				checkExhaustion()
+				return
+			end
+
+			local v5 = scrollingFrame.AbsoluteCanvasSize.X - scrollingFrame.AbsoluteWindowSize.X
+
+			if v5 > 0 and scrollingFrame.CanvasPosition.X < v5 - FIntBuildExperienceFTUXChipExhaustedThresholdPx then
+				ref3.current = false
 			end
 		end)
+		local absoluteCanvasSizeChangedConnection
+
+		if FFlagBuildFTUXChipInfiniteScroll then
+			absoluteCanvasSizeChangedConnection = scrollingFrame:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(checkExhaustion)
+		else
+			absoluteCanvasSizeChangedConnection = nil
+		end
+
+		local absoluteWindowSizeChangedConnection
+
+		if FFlagBuildFTUXChipInfiniteScroll then
+			absoluteWindowSizeChangedConnection = scrollingFrame:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(checkExhaustion)
+		else
+			absoluteWindowSizeChangedConnection = nil
+		end
+
+		if FFlagBuildFTUXChipInfiniteScroll then
+			checkExhaustion()
+		end
+
 		return function()
 			canvasPositionChangedConnection:Disconnect()
+
+			if absoluteCanvasSizeChangedConnection then
+				absoluteCanvasSizeChangedConnection:Disconnect()
+			end
+
+			if absoluteWindowSizeChangedConnection then
+				absoluteWindowSizeChangedConnection:Disconnect()
+			end
 		end
 	end, { props.onExhausted, props.promptChips, props.isLoading })
 
@@ -79,7 +165,7 @@ end
 local function PromptChipGroup(props)
 	local v5 = useTokens()
 
-	local v6 = if FFlagBuildExperienceFTUXChipExhaustedTelemetry then useChipExhaustionListener(props) else nil
+	local v6 = if FFlagBuildExperienceFTUXChipExhaustedTelemetry or FFlagBuildFTUXChipInfiniteScroll then useChipExhaustionListener(props) else nil
 
 	local v7 = {}
 
@@ -103,13 +189,15 @@ local function PromptChipGroup(props)
 
 	local children = {}
 
-	for i = 1, 3 do
-		children[`Skeleton{i}`] = React.createElement(skeleton, {
-			LayoutOrder = i,
-			radius = radius.Circle,
-			Size = UDim2.fromOffset(v5.Size.Size_2800, v5.Size.Size_800),
-			testId = `PromptChipGroup.Skeleton{i}`
-		})
+	if props.isLoading and not FFlagBuildFTUXChipInfiniteScroll then
+		for i = 1, 3 do
+			children[`Skeleton{i}`] = React.createElement(skeleton, {
+				LayoutOrder = i,
+				radius = radius.Circle,
+				Size = UDim2.fromOffset(v5.Size.Size_2800, v5.Size.Size_800),
+				testId = `PromptChipGroup.Skeleton{i}`
+			})
+		end
 	end
 
 	local createElement = React.createElement
@@ -120,7 +208,7 @@ local function PromptChipGroup(props)
 	}
 	local v11
 
-	if props.isLoading then
+	if props.isLoading and not FFlagBuildFTUXChipInfiniteScroll then
 		v11 = React.createElement(
 			view,
 			{
@@ -129,8 +217,13 @@ local function PromptChipGroup(props)
 			},
 			children
 		)
-	elseif FFlagBuildExperienceFTUXChipLoadInAnimation and #v7 > 0 then
-		v11 = React.createElement(AnimatedChipGroupContainer, { chips = v7, chipGroupRef = v6 })
+	elseif (FFlagBuildExperienceFTUXChipLoadInAnimation or FFlagBuildFTUXChipInfiniteScroll) and (#v7 > 0 or props.isLoading) then
+		v11 = React.createElement(AnimatedChipGroupContainer, {
+			chips = v7,
+			chipGroupRef = v6,
+			animateChips = FFlagBuildExperienceFTUXChipLoadInAnimation,
+			skeletonCount = props.isLoading and (FFlagBuildFTUXChipInfiniteScroll and #v7 > 0 and 1 or 3) or 0
+		})
 	else
 		local createElement2 = React.createElement
 		local v13 = {
@@ -141,7 +234,7 @@ local function PromptChipGroup(props)
 			testId = "PromptChipGroup.Chips"
 		}
 
-		if not FFlagBuildExperienceFTUXChipExhaustedTelemetry then
+		if not (FFlagBuildExperienceFTUXChipExhaustedTelemetry or FFlagBuildFTUXChipInfiniteScroll) then
 			v6 = nil
 		end
 

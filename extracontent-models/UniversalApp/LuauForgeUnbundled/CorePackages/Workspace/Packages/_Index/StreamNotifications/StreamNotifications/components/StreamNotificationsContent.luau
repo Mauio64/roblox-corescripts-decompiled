@@ -72,7 +72,7 @@ local AbuseVector = require("@game/CorePackages/Workspace/Packages/_Index/Stream
 local OpenDynamicAbuseReport = require("@game/CorePackages/Workspace/Packages/_Index/StreamNotifications/GenericAbuseReporting/OpenDynamicAbuseReport")
 
 local defineFastFlag = game:DefineFastFlag("LuaAppNewStreamNotificationsLogFix", false)
-local defineFastFlag2 = game:DefineFastFlag("StreamNotificationFixInitialPageFill", false)
+local FFlagStreamNotificationFixInitialPageFill = require("@game/CorePackages/Workspace/Packages/_Index/StreamNotifications/StreamNotifications/Flags/FFlagStreamNotificationFixInitialPageFill")
 local FFlagStreamNotificationsSduiContentPage = require("@game/CorePackages/Workspace/Packages/_Index/StreamNotifications/StreamNotifications/Flags/FFlagStreamNotificationsSduiContentPage")
 
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/StreamNotifications/SharedFlags")
@@ -226,7 +226,7 @@ return function(props)
 			end
 
 			if v19 and #v19 > 0 then
-				if defineFastFlag2 then
+				if FFlagStreamNotificationFixInitialPageFill then
 					for i, v20 in ipairs(v19) do
 						if v20.notificationSourceType ~= "Sendr" then
 							continue
@@ -284,7 +284,7 @@ return function(props)
 			local current = tonumber(ref2.current) or 0
 			ref2.current = current + constants.DefaultMaxRows
 
-			if defineFastFlag2 then
+			if FFlagStreamNotificationFixInitialPageFill then
 				if ref4.current < constants.DefaultMaxRows then
 					fn()
 				end
@@ -785,7 +785,7 @@ return function(props)
 			},
 			{
 				UIFlexItem = React.createElement("UIFlexItem", {
-					FlexMode = Enum.UIFlexMode.Fill
+					FlexMode = Enum.UIFlexMode.Grow
 				}),
 				Notifications = v22
 			}

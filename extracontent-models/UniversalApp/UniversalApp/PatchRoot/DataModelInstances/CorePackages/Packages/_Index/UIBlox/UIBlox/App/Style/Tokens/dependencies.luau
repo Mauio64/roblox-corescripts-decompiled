@@ -1,7 +1,18 @@
 local parent = script.Parent.Parent
 local parent2 = parent.Parent.Parent.Parent
+local Foundation = require(parent2.Foundation)
 local RbxDesignFoundationsV1 = require(parent2.RbxDesignFoundationsV1)
 local Constants = require(parent.Constants)
+
+local ColorMode = Foundation.Enums.ColorMode
+local Device = Foundation.Enums.Device
+
+local function createFoundationTokens(p) -- 2 equivalent calls inferred from this helper
+	return function(p2: number)
+		return Foundation.Utility.getTokens(p, Device.Desktop, p2)
+	end
+end
+
 local Dependencies = {}
 
 function Dependencies.GetTokenGenerators(value)
@@ -19,19 +30,17 @@ function Dependencies.GetTokenGenerators(value)
 end
 
 function Dependencies.GetFoundationTokens(value)
-	local RbxDesignFoundationsV4 = require(parent2.RbxDesignFoundationsV4)
-	local v = RbxDesignFoundationsV4.themes[RbxDesignFoundationsV4.Theme.Default]()
 	local lower = value:lower()
 
 	if lower == Constants.ThemeName.Dark:lower() then
-		return v.Dark
+		return createFoundationTokens(ColorMode.Dark) -- inferred equivalent call
 	end
 
-	if lower == Constants.ThemeName.Light:lower() then
-		return v.Light
+	if lower ~= Constants.ThemeName.Light:lower() then
+		return nil
 	end
 
-	return nil
+	return createFoundationTokens(ColorMode.Light) -- inferred equivalent call
 end
 
 return Dependencies

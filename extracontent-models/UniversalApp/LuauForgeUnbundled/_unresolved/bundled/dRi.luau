@@ -1,6 +1,11 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
+local RbxAnalyticsService = game:GetService("RbxAnalyticsService")
 
-return Rodux.makeActionCreator("SetAvatarScales", function(p2)
-	return { scales = p2 }
-end)
+local analytics = require("@luauforge/bundled/dRg").Analytics.new(RbxAnalyticsService)
+
+local defineFastString = game:DefineFastString("LoginInfoOverflowedCounter", "LoginInfoOverflowed")
+
+return {
+	loginInfoOverflowed = function()
+		analytics.Diag:reportCounter(defineFastString, 1)
+	end
+}

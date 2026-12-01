@@ -16,8 +16,8 @@ HelpPageTelemetry.telemetryConfigs = {
 			eventName = "ingame_menu_action",
 			backends = { "EventIngest" },
 			throttlingPercentage = defineFastInt,
-			lastUpdated = { 2025, 8, 25 },
-			description = "[[Event to track input type and screen orientation for the help page.]]"
+			lastUpdated = { 2026, 11, 17 },
+			description = "[[Event to track help-page input, orientation, and displayed ability slots.]]"
 		},
 		standardizedFields = {
 			StandardFieldEnum.addUniverseId,

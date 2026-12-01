@@ -10,6 +10,10 @@ local PublishSheetController = require("@game/CorePackages/Workspace/Packages/_W
 local getCurrentExperienceProject = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/getCurrentExperienceProject")
 local useHardwareInsets = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/ChatSheet/useHardwareInsets")
 local FFlagBuildCheckGamePermissions = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildCheckGamePermissions")
+
+local FFlagBuildExperienceInExperienceEntryTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceInExperienceEntryTelemetry")
+local getInExperienceEventIds = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/getInExperienceEventIds")
+local sendBuildExperienceEvent = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/sendBuildExperienceEvent")
 local useGamePermissions = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/useGamePermissions")
 
 local image = Foundation.Image
@@ -54,15 +58,37 @@ local function createToolbarButtons(props, onActivated, p2, p3)
 		v6.Confirm = v7
 		return v6
 	else
-		local v6 = {
-			Chat = React.createElement(iconButton, {
-				LayoutOrder = 1,
-				icon = iconName.Nebula,
-				onActivated = props.onActivated,
-				size = inputSize.Medium,
-				testId = `{p2}-chat`,
-				variant = buttonVariant.Utility
-			}),
+		local createElement = React.createElement
+		local v7 = {
+			LayoutOrder = 1,
+			icon = iconName.Nebula,
+			onActivated = 0,
+			size = 0,
+			testId = 0,
+			variant = 0
+		}
+		local v8
+
+		if FFlagBuildExperienceInExperienceEntryTelemetry then
+			v8 = function()
+				sendBuildExperienceEvent("CHAT_OPEN", getInExperienceEventIds(), {
+					context = "in_game_toolbar",
+					isInExperience = "true"
+				})
+
+				props.onActivated()
+			end
+		else
+			v8 = props.onActivated
+		end
+
+		v7.onActivated = v8
+
+		v7.size = inputSize.Medium
+		v7.testId = `{p2}-chat`
+		v7.variant = buttonVariant.Utility
+		local children = {
+			Chat = createElement(iconButton, v7),
 			Select = React.createElement(iconButton, {
 				LayoutOrder = 2,
 				icon = iconName.CursorStars,
@@ -93,11 +119,11 @@ local function createToolbarButtons(props, onActivated, p2, p3)
 		}
 
 		if props.isLibraryMode then
-			v6.Select = nil
-			v6.Capture = nil
+			children.Select = nil
+			children.Capture = nil
 		end
 
-		return v6
+		return children
 	end
 end
 
@@ -116,6 +142,13 @@ local function InGameBuildShell(props)
 
 		if v7.universeId == nil then
 			return
+		end
+
+		if FFlagBuildExperienceInExperienceEntryTelemetry then
+			sendBuildExperienceEvent("PUBLISH_CLICK", getInExperienceEventIds(), {
+				context = "in_game_toolbar",
+				isInExperience = "true"
+			})
 		end
 
 		setState3({

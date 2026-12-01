@@ -39,18 +39,42 @@ local function createImmersiveChromeMachine(data, p2)
 		p2.setChromeVisible(false, value or "advance")
 	end
 
+	local function canHideAfter(p3): boolean
+		if
+			v9
+			or not flag
+			or p3 < data.hideAfterAdvances
+			or v8 and not (v7 or data.hideAwayFromPausedItem)
+		then
+			return false
+		end
+
+		return now() - v11 >= data.shownDwellMs
+	end
+
 	local function tryHide()
-		if v9 or not flag or count < data.hideAfterAdvances or v8 and not v7 then
-			return
+		local v14
+
+		if
+			v9
+			or not flag
+			or count < data.hideAfterAdvances
+			or v8 and not (v7 or data.hideAwayFromPausedItem)
+		then
+			v14 = false
+		else
+			v14 = now() - v11 >= data.shownDwellMs
 		end
 
-		if now() - v11 < data.shownDwellMs or not flag then
-			return
-		end
+		if v14 then
+			if not flag then
+				return
+			end
 
-		flag = false
-		v12 = now()
-		p2.setChromeVisible(false, "advance")
+			flag = false
+			v12 = now()
+			p2.setChromeVisible(false, "advance")
+		end
 	end
 
 	return {
@@ -112,15 +136,20 @@ local function createImmersiveChromeMachine(data, p2)
 						end
 					elseif v14 == 1 then
 						count += 1
+						local v16
 
 						if
-							not v9
-							and flag
-							and not (count < data.hideAfterAdvances)
-							and (not v8 or v7)
-							and not (now() - v11 < data.shownDwellMs)
-							and flag
+							v9
+							or not flag
+							or count < data.hideAfterAdvances
+							or v8 and not (v7 or data.hideAwayFromPausedItem)
 						then
+							v16 = false
+						else
+							v16 = now() - v11 >= data.shownDwellMs
+						end
+
+						if v16 and flag then
 							flag = false
 							v12 = now()
 							p2.setChromeVisible(false, "advance")
@@ -214,6 +243,26 @@ local function createImmersiveChromeMachine(data, p2)
 
 			flag = true
 			p2.setChromeVisible(true, "reveal")
+		end,
+		willHideOnNextAdvance = function(): boolean
+			local v13 = (v5 or 1) + 1
+
+			if v6 > 0 and v6 <= v13 then
+				return false
+			end
+
+			local v14 = count + 1
+
+			if
+				v9
+				or not flag
+				or v14 < data.hideAfterAdvances
+				or v8 and not (v7 or data.hideAwayFromPausedItem)
+			then
+				return false
+			end
+
+			return now() - v11 >= data.shownDwellMs
 		end,
 		isVisible = function()
 			return flag

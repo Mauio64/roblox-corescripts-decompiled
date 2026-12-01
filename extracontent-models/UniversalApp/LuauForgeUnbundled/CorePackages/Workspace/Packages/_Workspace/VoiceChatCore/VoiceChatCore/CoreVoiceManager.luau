@@ -37,6 +37,8 @@ local v5 = require("@game/CorePackages/Workspace/Packages/_Workspace/VoiceChatCo
 local defineFastFlag = game:DefineFastFlag("StringKeyFixForParticipantsTable", false)
 local defineFastFlag2 = game:DefineFastFlag("ConsoleVoiceIXPEnabled", false)
 local fFlagExpChatDictation = require("@game/CorePackages/Workspace/Packages/_Workspace/VoiceChatCore/SharedFlags").FFlagExpChatDictation
+local fFlagMicIndicatorRequiresVoiceDevice = require("@game/CorePackages/Workspace/Packages/_Workspace/VoiceChatCore/SharedFlags").FFlagMicIndicatorRequiresVoiceDevice
+local fFlagFaeEnablesVoiceDevice = require("@game/CorePackages/Workspace/Packages/_Workspace/VoiceChatCore/SharedFlags").FFlagFaeEnablesVoiceDevice
 
 local defineFastString = game:DefineFastString(
 	"ConsoleVoiceIXPLayerName",
@@ -268,6 +270,9 @@ v11.voiceCapturedDuringVideoCapture = false
 v11._voiceJoinTimestampMs = nil
 v11._voiceVolumeSliderEligibleAtJoin = false
 v11._gameSettingsOpenedTimestampMs = nil
+v11._userAudioEnabledConnection = nil
+v11._voiceConsumerAwaitingDevice = false
+v11._voiceConsumerDevice = nil
 
 local v13 = { localMuted = true, isTalking = true, permissionState = true }
 
@@ -309,6 +314,7 @@ function v11.new(p2, p3, p4, object, p5, p6, p7, p8, p9, p10, p11)
 		SequenceNumbers = {},
 		SignalREventTable = {},
 		audioDevices = {},
+		_localAudioDevices = {},
 		BlockStatusChanged = p2,
 		AppStorageService = p8 or AppStorageService,
 		ThirdPartyUserService = p9,
@@ -995,11 +1001,94 @@ function v11:SetupFAECompleteListener()
 
 				if self:IsSeamlessVoice() then
 					v5:debug("Opting-in user to voice")
-					self.AvatarChatService:EnableVoice()
-					self.attemptVoiceRejoin:Fire()
+
+					if fFlagFaeEnablesVoiceDevice then
+						self:_enableVoiceThenRejoinWhenUserAudioEnabled()
+					else
+						self.AvatarChatService:EnableVoice()
+						self.attemptVoiceRejoin:Fire()
+					end
 				end
 			end
 		end)
+	end
+end
+
+function v11:_enableVoiceThenRejoinWhenUserAudioEnabled()
+	local avatarChatService = self.AvatarChatService
+	local function isUserAudioEnabled()
+		return avatarChatService:IsEnabled(
+			avatarChatService.ClientFeatures,
+			Enum.AvatarChatServiceFeature.UserAudio
+		)
+	end
+
+	if self._userAudioEnabledConnection then
+		self._userAudioEnabledConnection:Disconnect()
+		self._userAudioEnabledConnection = nil
+	end
+
+	local flag = false
+	local function rejoin()
+		if flag then
+			return
+		end
+
+		flag = true
+
+		if self._userAudioEnabledConnection then
+			self._userAudioEnabledConnection:Disconnect()
+			self._userAudioEnabledConnection = nil
+		end
+
+		v5:debug("UserAudio enabled, attempting voice rejoin")
+		self.attemptVoiceRejoin:Fire()
+	end
+
+	self._userAudioEnabledConnection = avatarChatService:GetPropertyChangedSignal("ClientFeatures"):Connect(function()
+		local isEnabled = avatarChatService:IsEnabled(
+			avatarChatService.ClientFeatures,
+			Enum.AvatarChatServiceFeature.UserAudio
+		)
+
+		v5:debug("ClientFeatures changed while waiting for UserAudio. UserAudio enabled: {}", isEnabled)
+
+		if isEnabled then
+			if flag then
+				return
+			end
+
+			flag = true
+
+			if self._userAudioEnabledConnection then
+				self._userAudioEnabledConnection:Disconnect()
+				self._userAudioEnabledConnection = nil
+			end
+
+			v5:debug("UserAudio enabled, attempting voice rejoin")
+			self.attemptVoiceRejoin:Fire()
+		end
+	end)
+
+	avatarChatService:EnableVoice()
+
+	if avatarChatService:IsEnabled(
+		avatarChatService.ClientFeatures,
+		Enum.AvatarChatServiceFeature.UserAudio
+	) then
+		if not flag then
+			flag = true
+
+			if self._userAudioEnabledConnection then
+				self._userAudioEnabledConnection:Disconnect()
+				self._userAudioEnabledConnection = nil
+			end
+
+			v5:debug("UserAudio enabled, attempting voice rejoin")
+			self.attemptVoiceRejoin:Fire()
+		end
+	else
+		v5:debug("Waiting for UserAudio before voice rejoin")
 	end
 end
 
@@ -1729,6 +1818,10 @@ function v11:SetupParticipantListeners()
 					self.micManager:UnregisterConsumer("voice_chat")
 				end
 
+				if fFlagMicIndicatorRequiresVoiceDevice then
+					self:_clearVoiceConsumerDevice()
+				end
+
 				if defineFastFlag5 then
 					self._voiceVolumeEligibilityReported = false
 				end
@@ -1832,7 +1925,9 @@ function v11:SetupParticipantListeners()
 		if GetFFlagCoreMicManagerRefactor() then
 			self.micManager:SetupMicActivityListener(self.service)
 
-			if GetFFlagMicConsumerRegistry() then
+			if GetFFlagMicConsumerRegistry() and fFlagMicIndicatorRequiresVoiceDevice then
+				self:_registerVoiceConsumerWhenDeviceReady()
+			elseif GetFFlagMicConsumerRegistry() then
 				local localPlayer = Players.LocalPlayer
 				local v15 = if localPlayer then localPlayer:FindFirstChildOfClass("AudioDeviceInput") else nil
 				self.micManager:RegisterConsumer({
@@ -1992,8 +2087,82 @@ function v11:_onAudioDeviceInputAdded(instance)
 
 	v5:debug("Found new audio device instance for {}", instance.Player and instance.Player.Name)
 	self.audioDevices[instance] = self:CreateAudioDeviceData(instance)
+
+	if fFlagMicIndicatorRequiresVoiceDevice then
+		self:_setLocalAudioDevice(instance, instance.Player == Players.LocalPlayer)
+	end
+
 	self:emit("OnAudioDeviceInputAdded")
 	self:StartAnalysis(instance)
+end
+
+function v11:_registerVoiceConsumerWhenDeviceReady()
+	local localPlayer = Players.LocalPlayer
+	local audioDeviceInput = if localPlayer then localPlayer:FindFirstChildOfClass("AudioDeviceInput") else nil
+
+	if audioDeviceInput or not VoiceChatService.UseNewAudioApi then
+		self:_registerVoiceConsumer(audioDeviceInput)
+		return
+	end
+
+	v5:debug("No local AudioDeviceInput yet, registering voice consumer once it's added")
+	self._voiceConsumerAwaitingDevice = true
+end
+
+function v11:_registerVoiceConsumerForLocalDevice(p2)
+	self._voiceConsumerAwaitingDevice = false
+	v5:debug("Local AudioDeviceInput added, registering voice consumer")
+	self:_registerVoiceConsumer(p2)
+end
+
+function v11:_registerVoiceConsumer(voiceConsumerDevice)
+	local consumer = self.micManager:RegisterConsumer({
+		id = "voice_chat",
+		consumerType = "VoiceChat",
+		device = voiceConsumerDevice
+	})
+
+	if fFlagMicIndicatorRequiresVoiceDevice and consumer then
+		self._voiceConsumerDevice = voiceConsumerDevice
+	end
+end
+
+function v11:_clearVoiceConsumerDevice()
+	self._voiceConsumerAwaitingDevice = false
+	self._voiceConsumerDevice = nil
+end
+
+function v11:_setLocalAudioDevice(p2, p3)
+	if p3 == (self._localAudioDevices[p2] ~= nil) then
+		return
+	end
+
+	if p3 then
+		self._localAudioDevices[p2] = true
+
+		if self._voiceConsumerAwaitingDevice then
+			self:_registerVoiceConsumerForLocalDevice(p2)
+		end
+	else
+		self._localAudioDevices[p2] = nil
+
+		if self._voiceConsumerDevice == p2 then
+			v5:debug("Voice consumer's AudioDeviceInput removed, registering voice consumer once a new one is added")
+			self.micManager:UnregisterConsumer("voice_chat", true)
+			self._voiceConsumerDevice = nil
+			self._voiceConsumerAwaitingDevice = true
+		end
+	end
+
+	self:emit("OnLocalAudioDeviceChanged")
+end
+
+function v11:HasLocalVoiceDevice(): boolean
+	if VoiceChatService.UseNewAudioApi then
+		return next(self._localAudioDevices) ~= nil
+	end
+
+	return true
 end
 
 function v11:onInstanceAdded(audioDeviceInput)
@@ -2287,6 +2456,10 @@ function v11:CreateAudioDeviceData(instance)
 			end
 		end
 
+		if fFlagMicIndicatorRequiresVoiceDevice then
+			self:_setLocalAudioDevice(instance, v15)
+		end
+
 		self:emit("OnDevicePlayerChanged")
 		self:StartAnalysis(instance)
 	end)
@@ -2368,6 +2541,11 @@ function v11:onInstanceRemove(audioDeviceInput)
 		end
 
 		self.audioDevices[audioDeviceInput] = nil
+
+		if fFlagMicIndicatorRequiresVoiceDevice then
+			self:_setLocalAudioDevice(audioDeviceInput, false)
+		end
+
 		self:emit("OnAudioDeviceInputRemoved")
 
 		if v6 and audioDeviceInput.Player then
@@ -2723,8 +2901,13 @@ function v11:_reportJoinFailed(p2, p3)
 	self:emit("OnReportJoinFailed", p2)
 end
 
-function v11:_registerVoiceChatConsumerOnJoined(p3)
-	if not GetFFlagMicConsumerRegistry() or not GetFFlagCoreMicManagerRefactor() or p3 ~= Enum.VoiceChatState.Joined then
+function v11:_registerVoiceChatConsumerOnJoined(p2)
+	if not GetFFlagMicConsumerRegistry() or not GetFFlagCoreMicManagerRefactor() or p2 ~= Enum.VoiceChatState.Joined then
+		return
+	end
+
+	if fFlagMicIndicatorRequiresVoiceDevice then
+		self:_registerVoiceConsumerWhenDeviceReady()
 		return
 	end
 
@@ -3046,6 +3229,15 @@ function v11:GetChannelId()
 end
 
 function v11:Disconnect()
+	if fFlagFaeEnablesVoiceDevice and self._userAudioEnabledConnection then
+		self._userAudioEnabledConnection:Disconnect()
+		self._userAudioEnabledConnection = nil
+	end
+
+	if fFlagMicIndicatorRequiresVoiceDevice then
+		self:_clearVoiceConsumerDevice()
+	end
+
 	if GetFFlagCoreMicManagerRefactor() then
 		if GetFFlagMicConsumerRegistry() then
 			self.micManager:UnregisterConsumer("voice_chat")

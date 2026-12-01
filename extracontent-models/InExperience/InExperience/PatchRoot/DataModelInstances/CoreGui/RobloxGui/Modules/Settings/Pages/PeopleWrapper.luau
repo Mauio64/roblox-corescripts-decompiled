@@ -37,6 +37,7 @@ local BlockingModalScreen = require(Modules.Settings.Components.Blocking.Blockin
 local uiblox = BuilderIcons.Migration.uiblox
 local PeopleService = require(CorePackages.Workspace.Packages.PeopleService)
 local InExperienceSideSheet = require(CorePackages.Workspace.Packages.InExperienceSideSheet)
+local FFlagKeepSideSheetOpenBesideMenu = InExperienceSideSheet.Flags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagSideSheetOpenPeoplePage = InExperienceSideSheet.Flags.FFlagSideSheetOpenPeoplePage
 
 local FocusNavigationUtils = require(CorePackages.Workspace.Packages.FocusNavigationUtils)
@@ -130,7 +131,7 @@ local function createPeoplePage()
 			local v4 = SignalsReact.useSignalState(signal)
 			local v5
 
-			if FFlagSideSheetOpenPeoplePage then
+			if FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu then
 				v5 = SignalsReact.useSignalState(InExperienceSideSheet.getSideSheetVisibility)
 			else
 				v5 = false
@@ -144,6 +145,15 @@ local function createPeoplePage()
 				v6 = false
 			end
 
+			local v7
+
+			if FFlagKeepSideSheetOpenBesideMenu then
+				v7 = SignalsReact.useSignalState(InExperienceSideSheet.getIsMenuShownBesideSideSheet)
+			else
+				v7 = false
+			end
+
+			local v8 = v5 and (v6 or v7)
 			local people
 
 			if v4 then
@@ -152,7 +162,7 @@ local function createPeoplePage()
 
 				local createElement3 = React.createElement
 				local createElement4 = React.createElement
-				local v7 = {
+				local v9 = {
 					blockingModalScreen = BlockingModalScreen,
 					blockingFlags = {},
 					scrollingFrame = 0,
@@ -174,45 +184,46 @@ local function createPeoplePage()
 					scrollingFrame2 = scrollingFrame
 				end
 
-				v7.scrollingFrame = scrollingFrame2
+				v9.scrollingFrame = scrollingFrame2
 
-				v7.chromeEnabled = enabled
+				v9.chromeEnabled = enabled
 				local getUniversesExposedTo
 
 				if getFFlagAddPeoplePageCardLayout() and LocalStore then
 					getUniversesExposedTo = LocalStore.getUniversesExposedTo
 				end
 
-				v7.getUniversesExposedTo = getUniversesExposedTo
+				v9.getUniversesExposedTo = getUniversesExposedTo
 				local addUniverseToExposureList
 
 				if getFFlagAddPeoplePageCardLayout() and LocalStore then
 					addUniverseToExposureList = LocalStore.addUniverseToExposureList
 				end
 
-				v7.addUniverseToExposureList = addUniverseToExposureList
+				v9.addUniverseToExposureList = addUniverseToExposureList
 				local minimumCardWidth
 
-				if FFlagSideSheetOpenPeoplePage and v5 and v6 then
+				if (FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu) and v8 then
 					minimumCardWidth = constants.PEOPLEPAGE.PEOPLE_CARDS.SIDE_SHEET_MINIMUM_CARD_WIDTH
 				end
 
-				v7.minimumCardWidth = minimumCardWidth
+				v9.minimumCardWidth = minimumCardWidth
 				people = createElement(CoreScriptsRootProvider, {}, {
 					LocalizationProvider = createElement2(LocalizationProvider, {
 						localization = localization
 					}, {
 						FocusRoot = createElement3(PeopleFocusRoot, {}, {
-							PeopleReactView = createElement4(peopleReactView, v7)
+							PeopleReactView = createElement4(peopleReactView, v9)
 						})
 					})
 				})
 			end
 
-			if FFlagSideSheetOpenPeoplePage then
-				return people and React.createElement(sideSheetFocusContext.Provider, {
-					value = v5 and v6
-				}, { People = people })
+			if FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu then
+				return people
+					and React.createElement(sideSheetFocusContext.Provider, { value = v8 }, {
+						People = people
+					})
 			end
 
 			return people

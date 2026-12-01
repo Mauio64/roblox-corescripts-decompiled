@@ -1,4 +1,5 @@
-local parent = script:FindFirstAncestor("FriendsChat").Parent
+local FriendsChat = script:FindFirstAncestor("FriendsChat")
+local parent = FriendsChat.Parent
 
 local React = require(parent.React)
 local ChatUIPrimitives = require(parent.ChatUIPrimitives)
@@ -9,39 +10,56 @@ local useContainerFocusBehavior = ReactFocusNavigation.useContainerFocusBehavior
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagFriendsChatConversationListFocusNav = SharedFlags.FFlagFriendsChatConversationListFocusNav
-local useConsumeFocusConversationListRequest = require(script.Parent.useConsumeFocusConversationListRequest)
 
-local function useFocusConversationList(callback)
-	local v, v2
+local FFlagFriendsChatUseViewRecyclerConversationList = require(FriendsChat.Flags.FFlagFriendsChatUseViewRecyclerConversationList)
+local useConsumeFocusConversationListRequest = require(script.Parent.useConsumeFocusConversationListRequest)
+local useFocusRecycledConversationList = require(script.Parent.useFocusRecycledConversationList)
+
+local function useFocusConversationList(callback, p: string?)
+	local v = nil
+	local v2, v3
 
 	if not FFlagFriendsChatConversationListFocusNav then
-		return v2, v
+		return v3, v2, v
 	end
 
-	local v3 = useFocusGuiObject()
-	local v4
-	v4, v = useStableSignal(nil)
+	local v4 = useFocusGuiObject()
+	local v5
+	v5, v2 = useStableSignal(nil)
 
-	useConsumeFocusConversationListRequest(v4, (React.useCallback(function(p)
+	local v6 = React.useCallback(function(p2)
 		callback(false).resetAllTransparency()
-		v3(p)
-	end, { callback, v3 })))
+		v4(p2)
+	end, { callback, v4 })
 
-	v2 = useContainerFocusBehavior(React.useMemo(function()
+	useConsumeFocusConversationListRequest(v5, v6)
+	local v7
+
+	if FFlagFriendsChatUseViewRecyclerConversationList then
+		v, v7 = useFocusRecycledConversationList(p, v6)
+	else
+		v7 = nil
+	end
+
+	v3 = useContainerFocusBehavior(React.useMemo(function()
 		return {
 			getTargets = function()
-				local v5 = v4(false)
+				if v7 ~= nil then
+					return v7()
+				end
 
-				if v5 == nil then
+				local v8 = v5(false)
+
+				if v8 == nil then
 					return {}
 				end
 
-				return { v5 }
+				return { v8 }
 			end
 		}
-	end, { v4 }), nil)
+	end, { v5, v7 }), nil)
 
-	return v2, v
+	return v3, v2, v
 end
 
 return useFocusConversationList

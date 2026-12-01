@@ -21,7 +21,6 @@ local useAddFriendsTileSeenImpression = require("@game/CorePackages/Workspace/Pa
 local useTokens = Foundation.Hooks.useTokens
 local useTilesSeenCollection = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Analytics/useTilesSeenCollection")
 local FFlagSocialCarouselShowLoadingSkeleton = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Flags/FFlagSocialCarouselShowLoadingSkeleton")
-local FFlagSocialCarouselFixColdStartJitter = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Flags/FFlagSocialCarouselFixColdStartJitter")
 local defineFastFlag = game:DefineFastFlag("FixCarouselTileSizeScaling", false)
 local FFlagFlyoutHideFriendsHeader = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Flags/FFlagFlyoutHideFriendsHeader")
 local flyoutSidePanelIXP = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedExperimentDefinition").FlyoutSidePanelIXP
@@ -138,22 +137,16 @@ local function Carousel(props)
 
 	local v18 = if FFlagSocialCarouselXXSmallTiles and v16 then v17.itemsPerRow + 1 else v17.itemsPerRow
 	local v19 = if v7 then v18 else v15.numColumns
-	local v20, v21
 
-	if FFlagSocialCarouselFixColdStartJitter then
-		local state2, setState2 = React.useState(Vector2.zero)
-		v20 = useColdStartLayoutReady(RobloxAppHooks.useDeviceOrientation() ~= nil, RobloxAppHooks.useScreenSize(), state2.X, v19)
-		v21 = React.useCallback(function(p2)
-			setState2(p2)
-		end, {})
-	else
-		v20 = false
-	end
-
-	local ref6, setState2
+	local state2, setState2 = React.useState(Vector2.zero)
+	local v22 = useColdStartLayoutReady(RobloxAppHooks.useDeviceOrientation() ~= nil, RobloxAppHooks.useScreenSize(), state2.X, v19)
+	local v23 = React.useCallback(function(p2)
+		setState2(p2)
+	end, {})
+	local ref6, setState3
 
 	if FFlagSocialCarouselLogNewFriendRequestsBadge then
-		local v22 = React.useMemo(function()
+		local v24 = React.useMemo(function()
 			local tiles = v9.tiles
 
 			if tiles == nil then
@@ -169,16 +162,16 @@ local function Carousel(props)
 			return nil
 		end, { v9.tiles })
 		ref6 = React.useRef(nil)
-		local state2
-		state2, setState2 = React.useState(nil)
+		local state3
+		state3, setState3 = React.useState(nil)
 
-		if state2 == nil or v22 == nil or not (state2.startIndex <= v22 and v22 <= state2.endIndex) then
-			v22 = nil
+		if state3 == nil or v24 == nil or not (state3.startIndex <= v24 and v24 <= state3.endIndex) then
+			v24 = nil
 		end
 
-		useAddFriendsTileSeenImpression(v22)
+		useAddFriendsTileSeenImpression(v24)
 	else
-		setState2 = nil
+		setState3 = nil
 		ref6 = nil
 	end
 
@@ -206,38 +199,38 @@ local function Carousel(props)
 		end
 	end, {})
 
-	local v22 = if FFlagSocialCarouselXSmallTileText and v16 then Constants.XSMALL_TILE_TEXT_HEIGHT else Constants.TILE_TEXT_HEIGHT
+	local v24 = if FFlagSocialCarouselXSmallTileText and v16 then Constants.XSMALL_TILE_TEXT_HEIGHT else Constants.TILE_TEXT_HEIGHT
 	local useCallback = React.useCallback
 	local function fn(p2)
-		local v23 = if defineFastFlag then v22 * v8.Config.UI.Scale else v22
-		return p2 + v23
+		local v25 = if defineFastFlag then v24 * v8.Config.UI.Scale else v24
+		return p2 + v25
 	end
 
-	local v24 = if FFlagSocialCarouselXSmallTileText then v22 else nil
-	local v25 = if FFlagSocialCarouselXSmallTileText and v8 then v8.Config.UI.Scale else nil
-	local v26 = useCallback(fn, { v24, v25 })
+	local v26 = if FFlagSocialCarouselXSmallTileText then v24 else nil
+	local v27 = if FFlagSocialCarouselXSmallTileText and v8 then v8.Config.UI.Scale else nil
+	local v28 = useCallback(fn, { v26, v27 })
 
 	local selectionOrderBase = v9.selectionOrderBase
 	local isLoading = FFlagSocialCarouselShowLoadingSkeleton and v9.isLoading
-	local activeByIndex, v27, onMarqueeFinished, onManualMarqueeStart, onManualMarqueeEnd, marqueeRunId, v28, v29, v30, v31, scrollContext
+	local activeByIndex, v29, onMarqueeFinished, onManualMarqueeStart, onManualMarqueeEnd, marqueeRunId, v30, v31, v32, v33, scrollContext
 
 	if fFlagSocialCarouselInGameTitleMarquee then
-		local v32 = v9.source == Constants.ANALYTICS.SRC.HOMEPAGE_FRIENDS_CAROUSEL
+		local v34 = v9.source == Constants.ANALYTICS.SRC.HOMEPAGE_FRIENDS_CAROUSEL
 
 		local tiles = v9.tiles
-		local v34
+		local v36
 
 		if fFlagSocialCarouselBuildPresence then
-			v34 = v9.openGameJoinCardUserId or v9.openBuildCardUserId
+			v36 = v9.openGameJoinCardUserId or v9.openBuildCardUserId
 		else
-			v34 = v9.openGameJoinCardUserId
+			v36 = v9.openGameJoinCardUserId
 		end
 
-		local v35 = useCarouselMarquee(ref, tiles, v34, {
+		local v37 = useCarouselMarquee(ref, tiles, v36, {
 			appCompositionEnabled = v7,
 			itemsPerRow = v19,
 			showSkeleton = isLoading,
-			isColdStartLayoutReady = v20,
+			isColdStartLayoutReady = v22,
 			defaultSkeletonCount = 5,
 			containerFrame = state,
 			gutter = v17.gutter,
@@ -246,78 +239,78 @@ local function Carousel(props)
 			sideMargin = v15.sideMargin,
 			fractionalItemAmount = v15.fractionalItemAmount,
 			maxTilesToShow = v15.maxTilesToShow
-		}, v9.joinPopoverUserIdRef, v9.joinSheetUserIdRef, v9.source, v32)
+		}, v9.joinPopoverUserIdRef, v9.joinSheetUserIdRef, v9.source, v34)
 
-		activeByIndex = v35.activeByIndex
-		v27 = v35.isPaused
-		onMarqueeFinished = v35.onMarqueeFinished
-		onManualMarqueeStart = v35.onManualMarqueeStart
-		onManualMarqueeEnd = v35.onManualMarqueeEnd
-		marqueeRunId = v35.marqueeRunId
-		v28 = v35.handsOff
-		v29 = v35.desktopEnabled
-		v30 = v35.consoleEnabled
-		v31 = v35.marqueeShortTitlesEnabled == true
-		scrollContext = v35.scrollContext
+		activeByIndex = v37.activeByIndex
+		v29 = v37.isPaused
+		onMarqueeFinished = v37.onMarqueeFinished
+		onManualMarqueeStart = v37.onManualMarqueeStart
+		onManualMarqueeEnd = v37.onManualMarqueeEnd
+		marqueeRunId = v37.marqueeRunId
+		v30 = v37.handsOff
+		v31 = v37.desktopEnabled
+		v32 = v37.consoleEnabled
+		v33 = v37.marqueeShortTitlesEnabled == true
+		scrollContext = v37.scrollContext
 	else
 		activeByIndex = nil
-		v27 = false
+		v29 = false
 		marqueeRunId = nil
 		onMarqueeFinished = nil
 		onManualMarqueeStart = nil
 		onManualMarqueeEnd = nil
-		v28 = false
-		v29 = false
 		v30 = false
 		v31 = false
+		v32 = false
+		v33 = false
 	end
 
-	local v32 = if FFlagSocialCarouselXXSmallTiles then v16 and v7 == true else nil
+	local v34 = if FFlagSocialCarouselXXSmallTiles then v16 and v7 == true else nil
 	local useCallback2 = React.useCallback
 	local function fn2(p2, p3, p4)
-		local v33 = if selectionOrderBase then selectionOrderBase + p3 else nil
-		local v34, v35, v36, v37, v38, v39, v40
+		local v35 = if selectionOrderBase then selectionOrderBase + p3 else nil
+		local v36, v37, v38, v39, v40, v41, v42
 
 		if fFlagSocialCarouselInGameTitleMarquee then
-			local v41 = activeByIndex
-			local v42 = v27
-			v34 = marqueeRunId
-			v35 = onMarqueeFinished
-			v36 = onManualMarqueeStart
-			v37 = onManualMarqueeEnd
-			local v43 = v28
+			local v43 = activeByIndex
 			local v44 = v29
+			v36 = marqueeRunId
+			v37 = onMarqueeFinished
+			v38 = onManualMarqueeStart
+			v39 = onManualMarqueeEnd
 			local v45 = v30
-			v38 = v31
+			local v46 = v31
+			local v47 = v32
+			v40 = v33
 
-			if p2.tileType == tile.Friend and v41 ~= nil then
-				v39 = v41[p3] == true and (v42 and "Paused" or "Playing") or "Idle"
+			if p2.tileType == tile.Friend and v43 ~= nil then
+				v41 = v43[p3] == true and (v44 and "Paused" or "Playing") or "Idle"
 
-				if not v43 then
-					v35 = nil
-				end
-
-				local v46 = v44 or v45
-
-				if not v46 then
-					v36 = nil
-				end
-
-				if not v46 then
+				if not v45 then
 					v37 = nil
 				end
 
-				v40 = v45 and true or nil
+				local v48 = v46 or v47
+
+				if not v48 then
+					v38 = nil
+				end
+
+				if not v48 then
+					v39 = nil
+				end
+
+				v42 = v47 and true or nil
 			else
-				v35 = nil
-				v34 = nil
-				v36 = nil
 				v37 = nil
+				v36 = nil
 				v38 = nil
+				v39 = nil
+				v40 = nil
 			end
 		end
 
-		local v41 = TileComponents[p2.tileType](p2, p3, p4, v33, function(p5, p6, p7)
+		local v43 = TileComponents[p2.tileType](p2, p3, p4, v35, function(p5, p6, p7)
 			if fFlagShowRequestsInCarouselForAllUsers and p7 then
 				local current = ref2.current
 
@@ -329,45 +322,43 @@ local function Carousel(props)
 			if props.onTileContentChanged then
 				props.onTileContentChanged(p5, p6, fFlagShowRequestsInCarouselForAllUsers and p7 or p2)
 			end
-		end, v32, v39, v35, v34, v36, v37, v40, v38)
+		end, v34, v41, v37, v36, v38, v39, v42, v40)
 
-		local v42 = v6[p2.tileType]
+		local v44 = v6[p2.tileType]
 
-		if not v42 then
-			return v41, p2.tileType
+		if not v44 then
+			return v43, p2.tileType
 		end
 
 		local sortAnalyticsData = v9.sortAnalyticsData
 		local source = v9.source or "carousel"
-		local v43 = not sortAnalyticsData and 1 or sortAnalyticsData.sortIndex
-		v41 = React.cloneElement(v41, {
-			testId = `--social-social-carousel-view-{v42}-{source}-{v43}-{p3}`
+		local v45 = not sortAnalyticsData and 1 or sortAnalyticsData.sortIndex
+		v43 = React.cloneElement(v43, {
+			testId = `--social-social-carousel-view-{v44}-{source}-{v45}-{p3}`
 		})
 
-		return v41, p2.tileType
+		return v43, p2.tileType
 	end
 
 	local onTileContentChanged = props.onTileContentChanged
 	local source = v9.source
 	local sortAnalyticsData = v9.sortAnalyticsData
-	local v34 = if fFlagShowRequestsInCarouselForAllUsers then v10 else nil
-	local v35 = if fFlagSocialCarouselInGameTitleMarquee then activeByIndex else nil
-	local v36 = if fFlagSocialCarouselInGameTitleMarquee then v27 else nil
-	local v37 = if fFlagSocialCarouselInGameTitleMarquee then onMarqueeFinished else nil
-	local v38 = if fFlagSocialCarouselInGameTitleMarquee then marqueeRunId else nil
-	local v39 = if fFlagSocialCarouselInGameTitleMarquee then onManualMarqueeStart else nil
-	local v40 = if fFlagSocialCarouselInGameTitleMarquee then onManualMarqueeEnd else nil
-	local v41 = if fFlagSocialCarouselInGameTitleMarquee then v28 else nil
-	local v42 = if fFlagSocialCarouselInGameTitleMarquee then v29 else nil
+	local v36 = if fFlagShowRequestsInCarouselForAllUsers then v10 else nil
+	local v37 = if fFlagSocialCarouselInGameTitleMarquee then activeByIndex else nil
+	local v38 = if fFlagSocialCarouselInGameTitleMarquee then v29 else nil
+	local v39 = if fFlagSocialCarouselInGameTitleMarquee then onMarqueeFinished else nil
+	local v40 = if fFlagSocialCarouselInGameTitleMarquee then marqueeRunId else nil
+	local v41 = if fFlagSocialCarouselInGameTitleMarquee then onManualMarqueeStart else nil
+	local v42 = if fFlagSocialCarouselInGameTitleMarquee then onManualMarqueeEnd else nil
 	local v43 = if fFlagSocialCarouselInGameTitleMarquee then v30 else nil
-	local v45 = useCallback2(fn2, {
+	local v44 = if fFlagSocialCarouselInGameTitleMarquee then v31 else nil
+	local v45 = if fFlagSocialCarouselInGameTitleMarquee then v32 else nil
+	local v47 = useCallback2(fn2, {
 		selectionOrderBase,
-		v32,
+		v34,
 		onTileContentChanged,
 		source,
 		sortAnalyticsData,
-		v34,
-		v35,
 		v36,
 		v37,
 		v38,
@@ -376,18 +367,20 @@ local function Carousel(props)
 		v41,
 		v42,
 		v43,
-		if fFlagSocialCarouselInGameTitleMarquee then v31 else nil
+		v44,
+		v45,
+		if fFlagSocialCarouselInGameTitleMarquee then v33 else nil
 	})
 
-	local v46 = React.useCallback(function(p2, p3)
-		if FFlagSocialCarouselLogNewFriendRequestsBadge and setState2 ~= nil and ref6 ~= nil then
+	local v48 = React.useCallback(function(p2, p3)
+		if FFlagSocialCarouselLogNewFriendRequestsBadge and setState3 ~= nil and ref6 ~= nil then
 			local current = ref6.current
 
 			if current == nil or current.startIndex ~= p2 or current.endIndex ~= p3 then
-				local v47 = { startIndex = p2, endIndex = p3 }
+				local v49 = { startIndex = p2, endIndex = p3 }
 
-				ref6.current = v47
-				setState2(v47)
+				ref6.current = v49
+				setState3(v49)
 			end
 		end
 
@@ -399,17 +392,17 @@ local function Carousel(props)
 			local current = ref.current
 			local absoluteSize = state.AbsoluteSize
 			local canvasPosition = current.CanvasPosition
-			local v47 = absoluteSize.X / v19
+			local v49 = absoluteSize.X / v19
 			local x = canvasPosition.X
 			local x2 = absoluteSize.X
 
-			local v48 = math.max(1, math.floor(x / v47) + 1)
+			local v50 = math.max(1, math.floor(x / v49) + 1)
 
-			local v49 = math.min(#v9.tiles, (math.ceil((x + x2) / v47)))
+			local v51 = math.min(#v9.tiles, (math.ceil((x + x2) / v49)))
 
-			ref2.current = { startIndex = v48, endIndex = v49 }
+			ref2.current = { startIndex = v50, endIndex = v51 }
 
-			for i = v48, v49 do
+			for i = v50, v51 do
 				local tile2 = v9.tiles[i]
 
 				if tile2 and tile2.id then
@@ -425,11 +418,11 @@ local function Carousel(props)
 		ref,
 		v19,
 		v10,
-		setState2,
+		setState3,
 		ref6
 	})
 
-	local v47 = React.useMemo(function()
+	local v49 = React.useMemo(function()
 		local result = {}
 
 		if not FFlagSocialCarouselShowLoadingSkeleton then
@@ -447,17 +440,19 @@ local function Carousel(props)
 	end, { v19 })
 
 	if not isLoading then
-		v47 = v9.tiles
+		v49 = v9.tiles
 	end
 
-	if FFlagSocialCarouselFixColdStartJitter and not v20 then
-		v47 = v5
+	if not v22 then
+		v49 = v5
 	end
 
 	local createElement = React.createElement
-	local v49 = { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1 }
+	local v51 = { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, ref = 0 }
 
-	local v50 = {
+	local v52 = if fFlagShowRequestsInCarouselForAllUsers then props.carouselFrameRef else nil
+	v51.ref = v52
+	local v53 = {
 		UIPadding = React.createElement("UIPadding", {
 			PaddingLeft = UDim.new(0, 0),
 			PaddingRight = UDim.new(0, 0)
@@ -467,15 +462,15 @@ local function Carousel(props)
 	}
 
 	local createElement2 = React.createElement
-	local v52 = {
+	local v55 = {
 		containerRef = setState,
 		scrollingFrameRef = ref,
-		onContainerSizeChanged = nil,
+		onContainerSizeChanged = v23,
 		LayoutOrder = 1,
-		title = 0,
-		items = 0,
-		renderItem = 0,
-		getItemHeight = 0,
+		title = v13.friendsLabel,
+		items = v49,
+		renderItem = v47,
+		getItemHeight = v28,
 		collectionItemSize = 0,
 		numColumns = 0,
 		fractionalItemAmount = 0,
@@ -489,18 +484,8 @@ local function Carousel(props)
 		headerComponent = 0
 	}
 
-	if not FFlagSocialCarouselFixColdStartJitter then
-		v21 = nil
-	end
-
-	v52.onContainerSizeChanged = v21
-
-	v52.title = v13.friendsLabel
-	v52.items = v47
-	v52.renderItem = v45
-	v52.getItemHeight = v26
-	local v53 = if v7 then collectionItemSize.XSmall else nil
-	v52.collectionItemSize = v53
+	local v56 = if v7 then collectionItemSize.XSmall else nil
+	v55.collectionItemSize = v56
 
 	if v7 then
 		if not (FFlagSocialCarouselXXSmallTiles and v16) then
@@ -510,55 +495,54 @@ local function Carousel(props)
 		v18 = v15.numColumns
 	end
 
-	v52.numColumns = v18
+	v55.numColumns = v18
 
-	local v54 = if not v7 then v15.fractionalItemAmount else nil
-	v52.fractionalItemAmount = v54
-	local v55 = if not v7 then v15.columnGap else nil
-	v52.columnGap = v55
-	local v56 = if not v7 then v15.sideMargin else nil
-	v52.sideMargin = v56
-	v52.maxItemsToShow = v15.maxTilesToShow
-	v52.thresholdFromEnd = v15.loadMoreThreshold
+	local v57 = if not v7 then v15.fractionalItemAmount else nil
+	v55.fractionalItemAmount = v57
+	local v58 = if not v7 then v15.columnGap else nil
+	v55.columnGap = v58
+	local v59 = if not v7 then v15.sideMargin else nil
+	v55.sideMargin = v59
+	v55.maxItemsToShow = v15.maxTilesToShow
+	v55.thresholdFromEnd = v15.loadMoreThreshold
 
-	if isLoading or FFlagSocialCarouselFixColdStartJitter and not v20 then
-		v46 = nil
+	if isLoading or not v22 then
+		v48 = nil
 	end
 
-	v52.onViewableItemsChanged = v46
+	v55.onViewableItemsChanged = v48
+	local v60 = if v9.unifiedLogging and not isLoading and v22 then v9.unifiedLogging.onCollectionViewabilityChanged else nil
+	v55.onChangeCanvasPosition = v60
 
-	local v57 = if v9.unifiedLogging and not isLoading and (not FFlagSocialCarouselFixColdStartJitter or v20) then v9.unifiedLogging.onCollectionViewabilityChanged else nil
-	v52.onChangeCanvasPosition = v57
-
-	v52.onActivateHeader = props.onActivateHeader
-	local v58
+	v55.onActivateHeader = props.onActivateHeader
+	local v61
 
 	if fFlagLuaAppFriendsSortHeaderByPosition then
 		if v9.hideCarouselHeader then
-			v58 = React.createElement(React.Fragment, nil, {})
+			v61 = React.createElement(React.Fragment, nil, {})
 		end
 	elseif v9.hideCarouselHeader then
-		v58 = React.createElement(React.Fragment, nil, {})
+		v61 = React.createElement(React.Fragment, nil, {})
 	elseif FFlagFlyoutHideFriendsHeader then
-		local v59
+		local v62
 
 		if fFlagEnableFlyoutFriendsHeaderFix then
-			v59 = flyoutSidePanelIXP.isFriendsSortHeaderHiddenInFlyoutIxp()
+			v62 = flyoutSidePanelIXP.isFriendsSortHeaderHiddenInFlyoutIxp()
 		else
-			v59 = flyoutSidePanelIXP.isFlyoutSidePanelEnabled()
+			v62 = flyoutSidePanelIXP.isFlyoutSidePanelEnabled()
 		end
 
-		if v59 then
-			v58 = React.createElement(React.Fragment, nil, {})
+		if v62 then
+			v61 = React.createElement(React.Fragment, nil, {})
 		end
 	end
 
-	v52.headerComponent = v58
-	v50.CollectionCarousel = createElement2(collectionCarousel, v52)
+	v55.headerComponent = v61
+	v53.CollectionCarousel = createElement2(collectionCarousel, v55)
 
-	local v59 = if v9.unifiedLogging and (not FFlagSocialCarouselFixColdStartJitter or v20) then v9.unifiedLogging.renderImpressionsTrackerComponent(ref) else nil
-	v50.ScreenSizeImpressionsTracker = v59
-	local element = createElement("Frame", v49, v50)
+	local v62 = if v9.unifiedLogging and v22 then v9.unifiedLogging.renderImpressionsTrackerComponent(ref) else nil
+	v53.ScreenSizeImpressionsTracker = v62
+	local element = createElement("Frame", v51, v53)
 
 	if scrollContext == nil then
 		return element

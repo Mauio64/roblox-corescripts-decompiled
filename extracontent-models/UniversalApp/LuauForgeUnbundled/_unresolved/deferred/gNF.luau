@@ -1,6 +1,1 @@
-return {
-	Duplicate = "Duplicate",
-	NameNotAllowed = "NameNotAllowed",
-	FolderLimit = "FolderLimit",
-	Generic = "Generic"
-}
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Songbird/Songbird"))

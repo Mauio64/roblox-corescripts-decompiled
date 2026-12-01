@@ -1,10 +1,15 @@
 local UserInputService = game:GetService("UserInputService")
 
-local parent = script:FindFirstAncestor("SocialCommon").Parent
+local SocialCommon = script:FindFirstAncestor("SocialCommon")
+local parent = SocialCommon.Parent
 local React = require(parent.React)
 require(parent.Foundation)
+local AppCommonLib = require(parent.AppCommonLib)
+local isTenFootInterface = AppCommonLib.isTenFootInterface
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppAllowNilHookDepsCleanup = SharedFlags.FFlagLuaAppAllowNilHookDepsCleanup
+
+local FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard = require(SocialCommon.Flags.FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard)
 
 local InputHandlers = require(parent.InputHandlers)
 local ReactFocusNavigation = require(parent.ReactFocusNavigation)
@@ -125,11 +130,14 @@ local function useSearchFieldViewModel(data)
 
 	local onChanged2 = React.useCallback(function(p: string)
 		if p == "" then
-			ref3.current = true
 			v6()
 
-			if ref.current then
-				ref.current.focus()
+			if not (FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard and isTenFootInterface()) then
+				ref3.current = true
+
+				if ref.current then
+					ref.current.focus()
+				end
 			end
 		end
 
@@ -144,6 +152,29 @@ local function useSearchFieldViewModel(data)
 			onFocusGained()
 		end
 	end, { onFocusGained })
+
+	if FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard and isTenFootInterface() then
+		React.useEffect(function()
+			local current = ref4.current
+
+			if current == nil then
+				return
+			end
+
+			local textBox = current:FindFirstChildWhichIsA("TextBox", true)
+
+			if textBox == nil then
+				return
+			end
+
+			local returnPressedFromOnScreenKeyboardConnection = textBox.ReturnPressedFromOnScreenKeyboard:Connect(function()
+				textBox:ReleaseFocus()
+			end)
+			return function()
+				returnPressedFromOnScreenKeyboardConnection:Disconnect()
+			end
+		end, {})
+	end
 
 	local shouldAutoFocus = data.shouldAutoFocus or false
 	React.useEffect(function()

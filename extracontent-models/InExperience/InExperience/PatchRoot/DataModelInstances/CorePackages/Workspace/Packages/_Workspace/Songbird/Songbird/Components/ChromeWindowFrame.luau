@@ -16,6 +16,8 @@ local getFFlagSongbirdPopoverSubmenu = require(Songbird.Flags.getFFlagSongbirdPo
 
 local SharedFlags = require(Songbird.Parent.SharedFlags)
 local GetFFlagChromeMusicWindowTopbarReappearsOnGamepad = SharedFlags.GetFFlagChromeMusicWindowTopbarReappearsOnGamepad
+local SharedFlags2 = require(Songbird.Parent.SharedFlags)
+local FFlagAlignSideSheetWindowCloseRight = SharedFlags2.FFlagAlignSideSheetWindowCloseRight
 
 local createNextOrder = ReactUtils.createNextOrder
 local usePrevious = ReactUtils.usePrevious
@@ -197,11 +199,58 @@ local function ChromeWindowFrame(p)
 	local createElement2 = React.createElement
 	local view2 = Foundation.View
 
+	local createElement3 = React.createElement
+
 	local v8 = {
-		CollapsibleTitleBar = React.createElement(CollapsibleFrame, {
-			isCollapsed = not state,
-			LayoutOrder = nextOrder()
-		}, {
+		isCollapsed = not state,
+		LayoutOrder = nextOrder()
+	}
+	local v9
+
+	if FFlagAlignSideSheetWindowCloseRight then
+		local layoutOrder = nextOrder()
+		local layoutOrder2 = nextOrder()
+		local layoutOrder3 = nextOrder()
+
+		v9 = {
+			TitleBar = React.createElement(
+				Foundation.View,
+				{ tag = "size-full-0 auto-y row flex-between items-center" },
+				{
+					Actions = React.createElement(
+						Foundation.View,
+						{
+							tag = "auto-xy row",
+							LayoutOrder = layoutOrder3,
+							onAbsoluteSizeChanged = onAbsoluteSizeChanged
+						},
+						{
+							CloseButton = React.createElement(Foundation.IconButton, {
+								icon = Foundation.Enums.IconName.X,
+								layoutOrder = layoutOrder2,
+								size = Foundation.Enums.IconSize.Medium,
+								onActivated = onActivated,
+								ref = ref
+							})
+						}
+					),
+					CenterAlignedTitle = React.createElement(
+						Foundation.View,
+						{ tag = "size-full-0 shrink auto-y", LayoutOrder = layoutOrder },
+						{
+							Title = React.createElement(Foundation.Text, {
+								tag = "size-full-0 text-title-medium content-emphasis",
+								Text = joined.title,
+								fontStyle = v2.Typography.TitleMedium,
+								Position = UDim2.new(0, state2.X / 2, 0, 0)
+							})
+						}
+					)
+				}
+			)
+		}
+	else
+		v9 = {
 			TitleBar = React.createElement(
 				Foundation.View,
 				{ tag = "size-full-0 auto-y row flex-between items-center" },
@@ -237,7 +286,11 @@ local function ChromeWindowFrame(p)
 					)
 				}
 			)
-		}),
+		}
+	end
+
+	local children = {
+		CollapsibleTitleBar = createElement3(CollapsibleFrame, v8, v9),
 		Divider = 0,
 		Content = 0
 	}
@@ -251,15 +304,15 @@ local function ChromeWindowFrame(p)
 		})
 	end
 
-	v8.Divider = divider
+	children.Divider = divider
 
-	local createElement3 = React.createElement
+	local createElement4 = React.createElement
 	local view3 = Foundation.View
-	local v9 = {
+	local v10 = {
 		tag = "size-full-0 auto-y row flex-between items-center padding-left-small padding-y-small",
 		LayoutOrder = nextOrder()
 	}
-	local v10 = {
+	local v11 = {
 		Body = React.createElement(
 			Foundation.View,
 			{ tag = "size-full-0 auto-y shrink clip", LayoutOrder = nextOrder() },
@@ -268,9 +321,9 @@ local function ChromeWindowFrame(p)
 		Actions = 0
 	}
 
-	local createElement4 = React.createElement
+	local createElement5 = React.createElement
 	local view4 = Foundation.View
-	local v11 = { tag = "auto-xy row flex-between items-center", LayoutOrder = nextOrder() }
+	local v12 = { tag = "auto-xy row flex-between items-center", LayoutOrder = nextOrder() }
 	local customActions
 
 	if joined.actions then
@@ -302,18 +355,18 @@ local function ChromeWindowFrame(p)
 		})
 	end
 
-	v10.Actions = createElement4(view4, v11, {
+	v11.Actions = createElement5(view4, v12, {
 		CustomActions = customActions,
 		OverflowButton = overflowButton
 	})
-	v8.Content = createElement3(view3, v9, v10)
-	local v12 = {
+	children.Content = createElement4(view3, v10, v11)
+	local v13 = {
 		WindowFrame = createElement2(
 			view2,
 			{
 				tag = "size-full-0 auto-y bg-over-media-100 radius-medium col gap-xxsmall stroke-emphasis"
 			},
-			v8
+			children
 		),
 		SubMenu = 0,
 		OverflowMenu = 0
@@ -321,7 +374,7 @@ local function ChromeWindowFrame(p)
 	local subMenu
 
 	if not (getFFlagSongbirdPopoverSubmenu() or not (joined.submenu and joined.isSubMenuOpen)) then
-		local createElement5 = React.createElement
+		local createElement6 = React.createElement
 		local view5 = Foundation.View
 		local position
 
@@ -331,14 +384,14 @@ local function ChromeWindowFrame(p)
 			position = UDim2.new(1, -constants.SUBMENU_WIDTH - constants.ICON_BUTTON_WIDTH / 2, 1, 0) + UDim2.fromOffset(v2.Gap.Small / 2, v2.Gap.Small)
 		end
 
-		subMenu = createElement5(
+		subMenu = createElement6(
 			view5,
 			{ tag = "auto-xy bg-over-media-200 radius-medium padding-small", Position = position },
 			joined.submenu
 		)
 	end
 
-	v12.SubMenu = subMenu
+	v13.SubMenu = subMenu
 	local overflowMenu
 
 	if getFFlagSongbirdPopoverSubmenu() and joined.menuItems then
@@ -352,8 +405,8 @@ local function ChromeWindowFrame(p)
 		})
 	end
 
-	v12.OverflowMenu = overflowMenu
-	return createElement(view, v7, v12)
+	v13.OverflowMenu = overflowMenu
+	return createElement(view, v7, v13)
 end
 
 return ChromeWindowFrame

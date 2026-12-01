@@ -1,71 +1,55 @@
-local SessionService = game:GetService("SessionService")
+require("@luauforge/bundled/ilJ")
 
-if game:DefineFastFlag("UseSessionServiceWrapperModule", false) then
-	return require("@luauforge/bundled/ifx").SessionServiceWrapper
+local v5 = {}
+
+function v5.shouldShowLeftChevron(p2): boolean
+	return p2 - 1 >= 1
 end
 
-local v5 = {
-	SessionChangedSignal = require("@game/CorePackages/Workspace/Packages/AppCommonLib").Signal.new()
-}
-
-function v5:GetRootSID()
-	return SessionService:GetRootSID()
+function v5.hasPreviousOutfit(p2, p3): boolean
+	return p2 - 1 >= 1 and p2 - 1 <= p3
 end
 
-function v5:SetSession(p3, p4, p5)
-	local sessionTag = SessionService:GetSessionTag(p4)
+function v5.hasNextOutfit(p2, p3): boolean
+	return p2 + 1 <= p3
+end
 
-	SessionService:SetSession(p3, p4, p5)
-
-	local sessionTag2 = SessionService:GetSessionTag(p4)
-
-	if sessionTag2 ~= sessionTag then
-		self.SessionChangedSignal:fire(p4, sessionTag2)
+function v5.isRightChevronDisabled(p2, p3, p4): boolean
+	if p2 then
+		return true
 	end
+
+	return not (p3 or p4)
 end
 
-function v5:ReplaceSession(p3, p4)
-	local sessionTag = SessionService:GetSessionTag(p3)
+function v5.shouldShowRightChevron(p2, p3): boolean
+	return p2 < p3
+end
 
-	SessionService:ReplaceSession(p3, p4)
+function v5.getOutfitInfoAtIndex(p2, p3, p4)
+	local v6 = p2[p4]
 
-	local sessionTag2 = SessionService:GetSessionTag(p3)
-
-	if sessionTag2 ~= sessionTag then
-		self.SessionChangedSignal:fire(p3, sessionTag2)
+	if v6 == nil then
+		return nil, nil
 	end
+
+	local v7 = tostring(v6)
+	return p3[v7], v7
 end
 
-function v5:RemoveSession(p3)
-	SessionService:RemoveSession(p3)
+v5.EDIT_AVATAR_HIDDEN_TRANSPARENCY = 1
+v5.EDIT_AVATAR_SHOWN_TRANSPARENCY = 0
+
+function v5.getEditAvatarTransparency(p2, p3)
+	if p2 or not p3 then
+		return v5.EDIT_AVATAR_SHOWN_TRANSPARENCY
+	end
+
+	return v5.EDIT_AVATAR_HIDDEN_TRANSPARENCY
 end
 
-function v5:RemoveSessionsWithMetadataKey(p3)
-	SessionService:RemoveSessionsWithMetadataKey(p3)
-end
-
-function v5.GetMetadata(p2, p3, p4)
-	return SessionService:GetMetadata(p3, p4)
-end
-
-function v5:SetMetadata(p3, p4, p5)
-	SessionService:SetMetadata(p3, p4, p5)
-end
-
-function v5:RemoveMetadata(p3, p4)
-	SessionService:RemoveMetadata(p3, p4)
-end
-
-function v5:SessionExists(p3)
-	return SessionService:SessionExists(p3)
-end
-
-function v5:GetSessionTag(p3)
-	return SessionService:GetSessionTag(p3)
-end
-
-function v5:generateSessionInfoString(p3, p4, p5, p6)
-	return SessionService:GenerateSessionInfoString(p3, p4, p5, p6)
+function v5.isEditAvatarVisible(p2): boolean
+	return p2 < v5.EDIT_AVATAR_HIDDEN_TRANSPARENCY
 end
 
 return v5

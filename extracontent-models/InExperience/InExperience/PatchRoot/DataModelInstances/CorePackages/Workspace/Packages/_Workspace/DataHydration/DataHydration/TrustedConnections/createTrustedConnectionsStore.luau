@@ -431,13 +431,13 @@ local function createTrustedConnectionsStore()
 		v7 = nil
 	end
 
-	local function fetchTrustedFriendCandidatesPage(nextPageCursor: string?, p: number)
-		return Requests.GetTrustedFriendCandidates(nextPageCursor, defineFastInt2):andThen(function(p2)
-			local v8 = not (p2 and p2.data) and {} or p2.data
-			local nextPageCursor2
+	local function fetchTrustedFriendCandidatesPage(nextCursor: string?, p: number)
+		return Requests.GetTrustedFriendCandidates(nextCursor, defineFastInt2):andThen(function(p2)
+			local v8 = not (p2 and p2.PageItems) and {} or p2.PageItems
+			local nextCursor2
 
 			if p2 then
-				nextPageCursor2 = p2.nextPageCursor
+				nextCursor2 = p2.NextCursor
 			end
 
 			local candidates = {}
@@ -449,15 +449,11 @@ local function createTrustedConnectionsStore()
 				statuses[userId] = v[v9.state]
 			end
 
-			if #candidates == 0 and nextPageCursor2 ~= nil and p > 1 then
-				return fetchTrustedFriendCandidatesPage(nextPageCursor2, p - 1)
+			if #candidates == 0 and nextCursor2 ~= nil and p > 1 then
+				return fetchTrustedFriendCandidatesPage(nextCursor2, p - 1)
 			end
 
-			return {
-				candidates = candidates,
-				statuses = statuses,
-				nextPageCursor = nextPageCursor2
-			}
+			return { candidates = candidates, statuses = statuses, nextPageCursor = nextCursor2 }
 		end)
 	end
 
@@ -500,11 +496,11 @@ local function createTrustedConnectionsStore()
 
 				local v11 = defineFastInt3
 				return Requests.GetTrustedFriendCandidates(nextPageCursor, defineFastInt2):andThen(function(p2)
-					local v12 = not (p2 and p2.data) and {} or p2.data
-					local nextPageCursor2
+					local v12 = not (p2 and p2.PageItems) and {} or p2.PageItems
+					local nextCursor
 
 					if p2 then
-						nextPageCursor2 = p2.nextPageCursor
+						nextCursor = p2.NextCursor
 					end
 
 					local candidates = {}
@@ -516,14 +512,14 @@ local function createTrustedConnectionsStore()
 						statuses[userId] = v[v13.state]
 					end
 
-					if #candidates == 0 and nextPageCursor2 ~= nil and v11 > 1 then
-						return fetchTrustedFriendCandidatesPage(nextPageCursor2, v11 - 1)
+					if #candidates == 0 and nextCursor ~= nil and v11 > 1 then
+						return fetchTrustedFriendCandidatesPage(nextCursor, v11 - 1)
 					end
 
 					return {
 						candidates = candidates,
 						statuses = statuses,
-						nextPageCursor = nextPageCursor2
+						nextPageCursor = nextCursor
 					}
 				end):andThen(function(p2)
 					local v12

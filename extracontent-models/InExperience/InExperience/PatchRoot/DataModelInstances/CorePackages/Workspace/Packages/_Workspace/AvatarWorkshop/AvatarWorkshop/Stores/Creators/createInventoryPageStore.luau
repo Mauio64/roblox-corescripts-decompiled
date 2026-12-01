@@ -48,39 +48,44 @@ local function createInventoryPageStore(p, p2)
 		end
 	end
 
-	local function fetchNextPage()
-		if signal4(false) or signal3(false) then
-			return
-		end
-
-		if not query then
-			warn("createInventoryPageStore: pageData must specify assetTypes or outfitInventoryType")
-			return
-		end
-
-		v5(true)
-		v6(false)
-
-		v.fetchPage(query, nextPageToken):andThen(applyPage):catch(function(p3)
-			if typeof(p3) == "table" then
-				p3 = p3.errorMessage
-			end
-
-			warn("createInventoryPageStore: avatar-inventory fetch failed:", p3)
-			v6(true)
-		end):finally(function()
-			v3(true)
-			v5(false)
-		end)
-	end
-
 	return {
 		getEntries = signal,
 		getDidInitialFetch = signal2,
 		getLastPageReached = signal3,
 		getIsFetching = signal4,
 		getHasFetchError = signal5,
-		fetchNextPage = fetchNextPage
+		fetchNextPage = function()
+			if signal4(false) or signal3(false) then
+				return
+			end
+
+			if not query then
+				warn("createInventoryPageStore: pageData must specify assetTypes or outfitInventoryType")
+				return
+			end
+
+			v5(true)
+			v6(false)
+
+			v.fetchPage(query, nextPageToken):andThen(applyPage):catch(function(p3)
+				if typeof(p3) == "table" then
+					p3 = p3.errorMessage
+				end
+
+				warn("createInventoryPageStore: avatar-inventory fetch failed:", p3)
+				v6(true)
+			end):finally(function()
+				v3(true)
+				v5(false)
+			end)
+		end,
+		getItem = function(p3)
+			if p3.itemType == "Outfit" then
+				return v.getOutfit(p3.itemId).data(false)
+			end
+
+			return v.getAsset(p3.itemId).data(false)
+		end
 	}
 end
 

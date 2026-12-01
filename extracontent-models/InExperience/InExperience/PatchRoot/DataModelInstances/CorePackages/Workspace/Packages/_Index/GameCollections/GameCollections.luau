@@ -26,6 +26,7 @@ local useTriggerGameTileFeedbackCallbacks = require(script.useTriggerGameTileFee
 
 return {
 	GameCollectionGrid = require(script.GameCollectionGrid),
+	usePersonalizedRecommendationsMenuItems = require(script.usePersonalizedRecommendationsMenuItems),
 	isSeeAllTileEnabled = isSeeAllTileEnabled,
 	useCountdownSubtitleTextBinding = useCountdownSubtitleTextBinding,
 	useGameCollectionLayoutParams = useGameCollectionLayoutParams,

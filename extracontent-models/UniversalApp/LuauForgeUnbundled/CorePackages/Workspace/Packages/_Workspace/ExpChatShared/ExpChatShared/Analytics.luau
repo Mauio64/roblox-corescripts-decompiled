@@ -138,4 +138,13 @@ v6.ExpChatPresetActionConfig = {
 	links = "https://roblox.atlassian.net/browse/EXPCHAT-1243"
 }
 
+v6.ExpChatTabStabilizedConfig = {
+	eventName = "ExpChatTabStabilized",
+	backends = { "EventIngest" },
+	throttlingPercentage = game:DefineFastInt("ExpChatTabStabilizedThrottlePerMyriad", 10000),
+	lastUpdated = { 26, 11, 13 },
+	description = "Once per play session, when the selected chat tab stabilizes after join or the sticky tab time limit runs out. Logs the intended tab and the stabilized tab.",
+	links = "https://docs.google.com/document/d/1cme2Fmmf7CM1A8MuOnsnsErn_MSlWCuGy8-1RgZYmds/edit?tab=t.ctakky1uch8n#heading=h.lkwbj74uj15v"
+}
+
 return v6

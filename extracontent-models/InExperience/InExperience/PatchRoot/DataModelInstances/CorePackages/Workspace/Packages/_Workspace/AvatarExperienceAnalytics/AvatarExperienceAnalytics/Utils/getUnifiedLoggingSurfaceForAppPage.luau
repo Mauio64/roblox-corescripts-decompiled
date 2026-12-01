@@ -1,9 +1,11 @@
 local parent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
 
 local AvatarExperienceNavigation = require(parent.AvatarExperienceNavigation)
+require(parent.RobloxAppEnums)
+require(parent.UnifiedEventEnums)
 local AvatarScreenProperties = AvatarExperienceNavigation.AvatarRoute.AvatarScreenProperties
 
-local function getUnifiedLoggingSurfaceForAppPage(value: string?)
+local function getUnifiedLoggingSurfaceForAppPage(value)
 	if typeof(value) ~= "string" or value == "" then
 		return nil
 	end

@@ -5,10 +5,10 @@ local React = require(parent.React)
 
 local Services = require(Foundation.Utility.Wrappers.Services)
 
-local SliderStepDirection = require(Foundation.Components.Slider.SliderStepDirection)
+local SliderStepDirection = require(script.Parent.SliderStepDirection)
 
-local calculateAdjacentStepValue = require(Foundation.Components.Slider.calculateAdjacentStepValue)
-local constants = require(Foundation.Components.Slider.constants)
+local calculateAdjacentStepValue = require(script.Parent.calculateAdjacentStepValue)
+local constants = require(script.Parent.constants)
 
 local function getStepSignForKeyCode(keyCode, flag: boolean): nil | number -- 1 equivalent call inferred from this helper
 	local v = flag and "vertical" or "horizontal"

@@ -13,8 +13,6 @@ local CollectionItemSize = CollectionViews2.CollectionViewTypes.CollectionItemSi
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppCompositionAlways = SharedFlags.FFlagLuaAppCompositionAlways
-local FFlagLuaAppSduiVideoThumbnail = SharedFlags.FFlagLuaAppSduiVideoThumbnail
-local FFlagLuaAppOneByTwoHoverIdleAutoplay = SharedFlags.FFlagLuaAppOneByTwoHoverIdleAutoplay
 
 local v = {
 	numColumns = 3,
@@ -24,7 +22,7 @@ local v = {
 	verticalPadding = 16
 }
 
-local function useCreateClientBindingSduiContext(appPage: string, p, p2: number?, dataUpdatedTimestamp: number?, configKey: string?, flag: boolean?, p3: string?, scrollAway, p4)
+local function useCreateClientBindingSduiContext(appPage: string, p, p2: number?, dataUpdatedTimestamp: number?, configKey: string?, flag: boolean?, p3: string?, scrollAway, videoPlaybackContext)
 	local routeName = p3 or appPage
 	local v2 = nil
 	local getPageLayoutConfig
@@ -33,14 +31,14 @@ local function useCreateClientBindingSduiContext(appPage: string, p, p2: number?
 		getPageLayoutConfig = nil
 	else
 		v2 = useCollectionLayoutConfig(p, p2)
-		getPageLayoutConfig = React.useCallback(function(p5)
-			return Signals.createComputed(function(p6)
+		getPageLayoutConfig = React.useCallback(function(p4)
+			return Signals.createComputed(function(p5)
 				if flag ~= false then
 					return v
 				end
 
 				if v2 then
-					return (v2[p5] or v2[CollectionItemSize.Small])(p6)
+					return (v2[p4] or v2[CollectionItemSize.Small])(p5)
 				end
 
 				SduiLogger.reportError(
@@ -56,9 +54,8 @@ local function useCreateClientBindingSduiContext(appPage: string, p, p2: number?
 		end, { v2, appPage, flag })
 	end
 
-	local useMemo = React.useMemo
-	local function fn()
-		local v3 = {
+	return (React.useMemo(function()
+		return {
 			dependencies = getSduiServiceDependenciesStore().getDependencies(appPage),
 			appPage = appPage,
 			routeName = routeName,
@@ -67,25 +64,9 @@ local function useCreateClientBindingSduiContext(appPage: string, p, p2: number?
 			dataUpdatedTimestamp = dataUpdatedTimestamp,
 			configKey = configKey,
 			scrollAway = scrollAway,
-			videoPlaybackContext = 0
+			videoPlaybackContext = videoPlaybackContext
 		}
-		local videoPlaybackContext
-
-		if FFlagLuaAppSduiVideoThumbnail or FFlagLuaAppOneByTwoHoverIdleAutoplay then
-			videoPlaybackContext = p4
-		end
-
-		v3.videoPlaybackContext = videoPlaybackContext
-		return v3
-	end
-
-	local v3
-
-	if FFlagLuaAppSduiVideoThumbnail or FFlagLuaAppOneByTwoHoverIdleAutoplay then
-		v3 = p4
-	end
-
-	return (useMemo(fn, {
+	end, {
 		appPage,
 		routeName,
 		getPageLayoutConfig,
@@ -93,7 +74,7 @@ local function useCreateClientBindingSduiContext(appPage: string, p, p2: number?
 		configKey,
 		flag,
 		scrollAway,
-		v3
+		videoPlaybackContext
 	}))
 end
 

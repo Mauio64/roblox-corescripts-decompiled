@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/SharedFlags").GetFFlagEnableUnifiedWebViews
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/UserLib/UserLib"))

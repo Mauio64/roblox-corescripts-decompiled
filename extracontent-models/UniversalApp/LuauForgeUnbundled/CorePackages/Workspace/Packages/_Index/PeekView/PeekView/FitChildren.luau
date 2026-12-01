@@ -1,11 +1,11 @@
 local CorePackages = game:GetService("CorePackages")
 
 local Cryo = require(CorePackages.Packages.Cryo)
-local module = require("@luauforge/bundled/ego")
-local module2 = require("@luauforge/bundled/dzz")
-local module3 = require("@luauforge/bundled/egL")
-local module4 = require("@luauforge/bundled/egF")
-local module5 = require("@luauforge/bundled/egM")
+local module = require("@luauforge/bundled/eoF")
+local module2 = require("@luauforge/bundled/dGy")
+local module3 = require("@luauforge/bundled/epd")
+local module4 = require("@luauforge/bundled/eoX")
+local module5 = require("@luauforge/bundled/epe")
 
 local v5 = {}
 
