@@ -1,1 +1,1 @@
-return require("@luauforge/deferred/hwr").Logger
+return require("@luauforge/deferred/hES").Logger

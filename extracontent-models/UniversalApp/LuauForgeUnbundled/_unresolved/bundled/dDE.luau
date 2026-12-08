@@ -1,62 +1,87 @@
-local module = require("@luauforge/bundled/dAf")
-local retrievalStatus = require("@luauforge/bundled/dBr").Enum.RetrievalStatus
-local module2 = require("@luauforge/bundled/dAo")
-local gameSortGroups = module2.GameSortGroups
-local module3 = require("@luauforge/bundled/dBt")
-local fetchStatusReducer = module3.FetchStatusReducer
-local fetchStatusNamespace = module3.FetchStatusNamespace
-local setFetchStatus = module3.SetFetchStatus
-local gameFiltersReducer = require("@luauforge/bundled/dCE").DataStore.GameFiltersReducer
-local getSelectedGameFilterOptions = require("@luauforge/bundled/dCE").DataStore.getSelectedGameFilterOptions
+local module = require("@luauforge/bundled/dDF")
 
-local module4 = require("@luauforge/bundled/dDF")
-local module5 = require("@luauforge/bundled/dCG")
-local module6 = require("@luauforge/bundled/dCF")
+local module2 = require("@luauforge/bundled/dDG")
 
-local function fn(name, p2)
-	return setFetchStatus(fetchStatusNamespace.GameSorts, name, p2)
+local v5 = {}
+
+function v5.new()
+	return {}
 end
 
-return function(p2, p3, p4, options)
-	return function(object)
-		if p3 == nil or p3.name == nil then
-			return module.resolve("Invalid sort request")
-		end
+function v5.mock(value, value2)
+	local v6 = v5.new()
+	v6.name = "test name"
+	v6.universeId = value or "149757"
+	v6.placeId = value2 or "384314"
+	v6.isSponsored = false
+	v6.isShowSponsoredLabel = v6.isSponsored
+	v6.adId = nil
+	v6.playerCount = 150
+	v6.creatorName = "test name"
+	v6.creatorHasVerifiedBadge = false
+	v6.topicId = "test_topic"
+	v6.placeIdOverride = "123"
+	v6.launchDataOverride = "test"
+	v6.badgePosition = nil
+	v6.badgeAnalyticsId = nil
+	v6.badgeType = nil
+	v6.badgeText = nil
+	v6.badgeIcon = nil
+	v6.badgeComponentType = nil
+	return v6
+end
 
-		assert(p3, "sort should always exist; assert for linter")
-
-		if p3.dataSource ~= module2.DataSourceType.ExploreApi then
-			return module.resolve(`Could not fetch games for {p3.name}; expected an ExploreApi sort but the sort is from {p3.dataSource}`)
-		end
-
-		if object:getState().Personalization[fetchStatusReducer.key][fetchStatusNamespace.GameSorts][p3.name] == retrievalStatus.Fetching then
-			return module.resolve("Request for sort " .. p3.name .. " has been debounced")
-		end
-
-		local selectedGameFilterOptions = options or {}
-		selectedGameFilterOptions.sortId = p3.name
-		selectedGameFilterOptions.sessionId = module6:Get()
-
-		local v5 = object:getState().Personalization[gameFiltersReducer.key][gameSortGroups.Games]
-
-		local selectedGameFilterOptions2 = getSelectedGameFilterOptions(not v5 and {} or v5.allFilters)
-
-		for k, selectedGameFilterOption in selectedGameFilterOptions2 do
-			if selectedGameFilterOptions[k] then
-				warn(`URL parameter {k} already exists`)
-			else
-				selectedGameFilterOptions[k] = selectedGameFilterOption
-			end
-		end
-
-		object:dispatch(fn(p3.name, retrievalStatus.Fetching))
-
-		return module4(p2, selectedGameFilterOptions):andThen(function(p5)
-			module5(p2, object, p5.responseBody, p4)
-			object:dispatch(fn(p3.name, retrievalStatus.Done))
-		end, function(p5)
-			object:dispatch(fn(p3.name, retrievalStatus.Failed))
-			return module.reject(p5)
-		end)
+function v5.fromJsonData(data, p2)
+	if p2 and type(data.universeId) ~= "number" and type(data.universeId) ~= "string" then
+		return module.error("GameSearchEntry.fromJsonData expects universeId to be a number or a string for game contents")
 	end
+
+	if p2 and type(data.placeId) ~= "number" and type(data.placeId) ~= "string" then
+		return module.error("GameSearchEntry.fromJsonData expects placeId to be a number or a string for game contents")
+	end
+
+	local v6 = v5.new()
+
+	v6.name = data.name
+	v6.topicId = data.topicId
+
+	if p2 then
+		v6.universeId = tostring(data.universeId)
+		v6.placeId = tostring(data.placeId)
+		v6.isSponsored = data.isSponsored
+		v6.isShowSponsoredLabel = nil
+
+		if data.isShowSponsoredLabel == nil then
+			v6.isShowSponsoredLabel = true
+		else
+			v6.isShowSponsoredLabel = data.isShowSponsoredLabel
+		end
+
+		v6.adId = data.nativeAdData
+		v6.playerCount = data.playerCount
+
+		if module2() then
+			v6.creatorName = data.creatorName
+			v6.creatorHasVerifiedBadge = data.creatorHasVerifiedBadge
+		end
+
+		local contentMetadata = data.contentMetadata
+
+		if contentMetadata then
+			local v7 = if contentMetadata.PlaceIdOverride then tostring(contentMetadata.PlaceIdOverride) else nil
+			v6.placeIdOverride = v7
+
+			v6.launchDataOverride = contentMetadata.LaunchDataOverride
+			v6.badgePosition = contentMetadata.badgePosition
+			v6.badgeAnalyticsId = contentMetadata.badgeAnalyticsId
+			v6.badgeType = contentMetadata.badgeType
+			v6.badgeText = contentMetadata.badgeText
+			v6.badgeIcon = contentMetadata.badgeIcon
+			v6.badgeComponentType = contentMetadata.badgeComponentType
+		end
+	end
+
+	return module.success(v6)
 end
+
+return v5

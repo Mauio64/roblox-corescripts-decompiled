@@ -20,7 +20,9 @@ local analyticsConstants = require("@game/CorePackages/Workspace/Packages/_Index
 local StreamNotificationDropdownExperimentation = require("@game/CorePackages/Workspace/Packages/_Index/StreamNotifications/StreamNotifications/StreamNotificationDropdownExperimentation")
 local StreamNotificationSettingsExperimentation = require("@game/CorePackages/Workspace/Packages/_Index/StreamNotifications/StreamNotifications/StreamNotificationSettingsExperimentation")
 local StreamNotificationSettingsActivation = require("@game/CorePackages/Workspace/Packages/_Index/StreamNotifications/StreamNotifications/StreamNotificationSettingsActivation")
-local fFlagStreamNotificationUXSettingsHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/StreamNotifications/SharedFlags").FFlagStreamNotificationUXSettingsHeader
+local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/StreamNotifications/SharedFlags")
+local fFlagStreamNotificationUXSettingsHeader = SharedFlags.FFlagStreamNotificationUXSettingsHeader
+local fFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 
 local function getSettingsButtonSize(p2, p3)
 	return p2 - p3 * 2
@@ -69,12 +71,13 @@ return function(p2)
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextYAlignment = Enum.TextYAlignment.Center,
 				Size = UDim2.new(1, -(not v9 and 0 or v10), 1, 0),
-				BackgroundTransparency = 1
+				BackgroundTransparency = 1,
+				[React.Tag] = fFlagLuaAppAddTestIdsForArrow and "data-testid=--stream-notifications-header-title" or nil
 			}),
 			SettingsButton = 0
 		}
 
-		local v14 = if fFlagStreamNotificationUXSettingsHeader and v9 then React.createElement(iconButton, {
+		local v15 = if fFlagStreamNotificationUXSettingsHeader and v9 then React.createElement(iconButton, {
 			anchorPoint = Vector2.new(1, 0.5),
 			iconSize = iconSize.Medium,
 			icon = constants.Modal.SettingsIcon,
@@ -82,7 +85,7 @@ return function(p2)
 			size = UDim2.fromOffset(v10, v10),
 			onActivated = onActivated
 		}) else nil
-		v13.SettingsButton = v14
+		v13.SettingsButton = v15
 		return createElement("Frame", v12, v13)
 	else
 		local createElement = React.createElement
@@ -139,11 +142,12 @@ return function(p2)
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.new(0.5, 0, 0.5, 0),
 				Size = UDim2.new(1, 0, 0, constants.Modal.HeaderHeight),
-				BackgroundTransparency = 1
+				BackgroundTransparency = 1,
+				[React.Tag] = fFlagLuaAppAddTestIdsForArrow and "data-testid=--stream-notifications-header-title" or nil
 			}),
 			SettingsButton = 0
 		}
-		local v18 = if fFlagStreamNotificationUXSettingsHeader and v9 then React.createElement(iconButton, {
+		local v19 = if fFlagStreamNotificationUXSettingsHeader and v9 then React.createElement(iconButton, {
 			anchorPoint = Vector2.new(1, 0),
 			iconSize = iconSize.Medium,
 			icon = constants.Modal.SettingsIcon,
@@ -154,7 +158,7 @@ return function(p2)
 			),
 			onActivated = onActivated
 		}) else nil
-		children.SettingsButton = v18
+		children.SettingsButton = v19
 		return createElement("Frame", v11, {
 			HeaderFrame = createElement2("Frame", v14, children)
 		})

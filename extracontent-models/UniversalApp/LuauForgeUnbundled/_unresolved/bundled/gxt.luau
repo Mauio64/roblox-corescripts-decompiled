@@ -1,30 +1,19 @@
-local HttpService = game:GetService("HttpService")
+local module = require("@luauforge/bundled/gxu")
 
-require("@luauforge/bundled/gwP")
-
-local module = require("@luauforge/bundled/gwV")
-local module2 = require("@luauforge/bundled/gxu")
-require("@luauforge/bundled/gwt")
-local module3 = require("@luauforge/bundled/gwR")
+game:DefineFastFlag("FixFetchThemePromiseRejection", false)
 
 return function(p2, p3)
-	return function()
-		return module2(p2, p3):andThen(function(p4)
-			if p4 and p4.responseBody and p4.responseBody ~= "" then
-				return { isError = false, data = p4.responseBody }
-			end
+	return module(p2, p3):andThen(function(list)
+		local item = list[1]
 
-			return { isError = true, errorCode = 0, errorKey = module3.UnknownErrorKey }
-		end, function(p4)
-			local v5 = (not p4.Body or p4.Body == "") and 0
-				or HttpService:JSONDecode(p4.Body).errors[1].code
+		if not game:GetFastFlag("FixFetchThemePromiseRejection") then
+			return (string.lower(item.themeType))
+		end
 
-			local unknownErrorKey = module3.UnknownErrorKey
-			return {
-				isError = true,
-				errorCode = v5,
-				errorKey = v5 == module.IdentifierInvalid and "Authentication.AccountRecovery.Message.Error.AccountNotFound" or v5 == module.TooManyRequests and "Authentication.AccountRecovery.Message.Error.TooManyRequests" or v5 == module.TryADifferentContactMethod and "Authentication.AccountRecovery.Message.Error.TryADifferentOne" or unknownErrorKey
-			}
-		end)
-	end
+		if item then
+			return string.lower(item.themeType)
+		end
+
+		return string.lower("light")
+	end)
 end

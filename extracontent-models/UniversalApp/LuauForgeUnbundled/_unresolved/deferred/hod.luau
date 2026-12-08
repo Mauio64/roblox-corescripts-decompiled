@@ -1,105 +1,72 @@
-local module = require("@luauforge/bundled/fLv")
-local module2 = require("@luauforge/bundled/dWJ")
-local inventoryItemType = module.Enums.InventoryItemType
-local avatarEditorCategories = module2.Enums.AvatarEditorCategories
-local avatarEditorSubcategories = module2.Enums.AvatarEditorSubcategories
-local itemTypeEnum = module2.Enums.ItemTypeEnum
-local module3 = require("@luauforge/deferred/hbQ")
-local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags")
-local fFlagAXBackgroundGeneration = AvatarExperienceFlags.FFlagAXBackgroundGeneration
-local fFlagAXSpawnEffects = AvatarExperienceFlags.FFlagAXSpawnEffects
+local module = require("@luauforge/deferred/hoe")
+local useState = module.useState
+local useMemo = module.useMemo
+local useContext = module.useContext
+local useCallback = module.useCallback
 
-local BACKGROUNDS_CREATE_TILE_ID = require("@luauforge/deferred/hmq").BACKGROUNDS_CREATE_TILE_ID
-require("@luauforge/deferred/hnO")
+local module2 = require("@luauforge/deferred/hoc")
+require("@luauforge/deferred/hof")
+local module3 = require("@luauforge/deferred/hog")
 
-local frozen = table.freeze({})
+local context = module.createContext({})
 
-local function createDetailsFetchItem(p2)
-	return {
-		id = p2,
-		itemType = itemTypeEnum.Asset,
-		quantityOwned = 0,
-		isPurchasable = false
-	}
-end
+local function AccountLockProvider(p2)
+	local state, setState = useState({
+		status = module2.AccountLockStatusEnum.Locked,
+		timeUntilRetry = nil
+	})
 
-local function getPlusExclusiveBackgroundsNeedingDetails(items, p2)
-	local plusExclusiveBackgroundsNeedingDetails = {}
+	local v5 = nil
+	v5 = useCallback(function(p3)
+		local unixTimestamp = DateTime.now().UnixTimestamp
+		local v6 = p3.UnixTimestamp - unixTimestamp
 
-	for k, item in items do
-		local itemId = item.itemId
+		if v6 > 0 then
+			setState({
+				status = module2.AccountLockStatusEnum.RateLimited,
+				timeUntilRetry = v6
+			})
 
-		if not (itemId and itemId ~= BACKGROUNDS_CREATE_TILE_ID and item.inventoryItemType == inventoryItemType.Asset and item.isPlusExclusive) then
-			continue
-		end
-
-		local v5 = p2 and p2[itemId]
-
-		if not (v5 and v5.name) then
-			table.insert(plusExclusiveBackgroundsNeedingDetails, {
-				id = itemId,
-				itemType = itemTypeEnum.Asset,
-				quantityOwned = 0,
-				isPurchasable = false
+			task.spawn(function()
+				task.wait(module3())
+				v5(p3)
+			end)
+		else
+			setState({
+				status = module2.AccountLockStatusEnum.Locked,
+				timeUntilRetry = nil
 			})
 		end
-	end
+	end, { setState })
 
-	return plusExclusiveBackgroundsNeedingDetails
-end
+	local v6 = useCallback(function(p3)
+		local dateTime = p3.retryTime and DateTime.fromIsoDate(p3.retryTime)
 
-local function getPlusExclusiveBackgroundsDetailsFetchKey(p2, p3)
-	local plusExclusiveBackgroundsNeedingDetails = getPlusExclusiveBackgroundsNeedingDetails(p2, p3)
+		if p3.status == module2.AccountLockStatusEnum.RateLimited and dateTime then
+			v5(dateTime)
+		elseif p3.status == module2.AccountLockStatusEnum.RateLimited then
+			setState({
+				status = module2.AccountLockStatusEnum.Error,
+				timeUntilRetry = nil
+			})
+		else
+			setState({ status = p3.status, timeUntilRetry = nil })
+		end
+	end, { state, setState })
 
-	if #plusExclusiveBackgroundsNeedingDetails == 0 then
-		return ""
-	end
+	local v7 = useMemo(function()
+		return { state = state, reducer = v6 }
+	end, { state, v6 })
 
-	local ids = table.create(#plusExclusiveBackgroundsNeedingDetails)
-
-	for k, plusExclusiveBackgroundsNeedingDetail in plusExclusiveBackgroundsNeedingDetails do
-		ids[k] = plusExclusiveBackgroundsNeedingDetail.id
-	end
-
-	table.sort(ids)
-	return table.concat(ids, ",")
-end
-
-local function getPlusExclusiveBackgroundsFromDetailsFetchKey(value)
-	if value == "" then
-		return frozen
-	end
-
-	local result = {}
-
-	for k, v5 in string.split(value, ",") do
-		table.insert(result, {
-			id = v5,
-			itemType = itemTypeEnum.Asset,
-			quantityOwned = 0,
-			isPurchasable = false
-		})
-	end
-
-	return result
+	return module.createElement(context.Provider, { value = v7 }, p2.children)
 end
 
 return {
-	getItemsNeedingDetails = getPlusExclusiveBackgroundsNeedingDetails,
-	getDetailsFetchKey = getPlusExclusiveBackgroundsDetailsFetchKey,
-	getItemsFromDetailsFetchKey = getPlusExclusiveBackgroundsFromDetailsFetchKey,
-	getDetailsFetchKeyForCategory = function(p2, p3, p4)
-		local v5 = fFlagAXSpawnEffects and p2 == avatarEditorSubcategories.SpawnEffects
+	Context = context,
+	Provider = AccountLockProvider,
+	useAccountLockContext = function()
+		local v5 = useContext(context)
 
-		if fFlagAXBackgroundGeneration and p2 == avatarEditorCategories.Backgrounds or v5 then
-			return getPlusExclusiveBackgroundsDetailsFetchKey(p3, p4)
-		end
-
-		return ""
-	end,
-	dispatchDetailsFetchIfNeeded = function(callback, p2, list)
-		if #list > 0 then
-			callback(module3(p2, nil, list))
-		end
+		return { state = v5.state, reducer = v5.reducer }
 	end
 }

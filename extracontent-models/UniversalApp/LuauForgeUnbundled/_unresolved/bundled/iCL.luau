@@ -1,13 +1,35 @@
-return {
-	PunctuationPauseDuration = 3,
-	TTSModelCharacterLimit = 300,
-	ReadAloudLoadCooldown = 0.2,
-	PreloadNextDelay = 1,
-	NumPreloadedAudioChunks = 1,
-	MAX_PRELOAD_COROUTINES = 10000,
-	ValidTextTerminators = "[.,;:!%?%-\n]",
-	DefaultVolume = 1,
-	DefaultVoiceId = 1,
-	DefaultPitch = 0,
-	DefaultSpeed = 1
-}
+local logging = require("@game/CorePackages/Workspace/Packages/AppCommonLib").Logging
+local module = require("@luauforge/bundled/eyT")
+local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
+local module2 = require("@luauforge/bundled/iCM")
+local module3 = require("@luauforge/bundled/dLj")
+
+local module4 = require("@luauforge/bundled/dLm")
+
+local module5 = require("@luauforge/bundled/dLn")
+
+return function(p2, value)
+	if type(value) ~= "string" then
+		error("ApiFetchGameFollowingStatus thunk expects universeId to be a string")
+	end
+
+	return performFetch.Single("ApiFetchGameFollowingStatus" .. value, function(object)
+		return module2(p2, object:getState().LocalUserId, value):andThen(function(p3)
+			local responseBody = p3.responseBody
+
+			if responseBody == nil or responseBody.CanFollow == nil or responseBody.IsFollowing == nil then
+				logging.warn("Response from FollowingsGetStatus is malformed!")
+				return module.reject({ HttpError = Enum.HttpError.OK })
+			end
+
+			object:dispatch(module3(value, responseBody.CanFollow, responseBody.IsFollowing))
+			local v5 = responseBody.FollowingCountByType == nil and 0
+				or tonumber(responseBody.FollowingCountByType)
+			local v6 = responseBody.FollowingLimitByType == nil and 0
+				or tonumber(responseBody.FollowingLimitByType)
+			object:dispatch(module4(v5))
+			object:dispatch(module5(v6))
+			return module.resolve(p3)
+		end)
+	end)
+end

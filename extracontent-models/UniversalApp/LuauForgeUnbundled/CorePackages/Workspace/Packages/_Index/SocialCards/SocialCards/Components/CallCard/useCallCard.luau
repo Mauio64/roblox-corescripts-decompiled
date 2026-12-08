@@ -8,7 +8,12 @@ local getCallCard = require("@game/CorePackages/Workspace/Packages/_Index/Social
 require("@game/CorePackages/Workspace/Packages/_Index/SocialCards/SocialCards/Components/CallCard/mapCallCard")
 local parseCallCard = require("@game/CorePackages/Workspace/Packages/_Index/SocialCards/SocialCards/Components/CallCard/parseCallCard")
 
+local FFlagFriendsCallingDebugTraceLua = require("@game/CorePackages/Workspace/Packages/_Index/SocialCards/FriendsCalling/FFlagFriendsCallingDebugTraceLua")
 local GetFriendsCallingStore = require("@game/CorePackages/Workspace/Packages/_Index/SocialCards/FriendsCalling/GetFriendsCallingStore")
+local logFriendsCallingTelemetry = require("@game/CorePackages/Workspace/Packages/_Index/SocialCards/FriendsCalling/logFriendsCallingTelemetry")
+local FriendsCallingTelemetryEvent = require("@game/CorePackages/Workspace/Packages/_Index/SocialCards/FriendsCalling/FriendsCallingTelemetryEvent")
+local FriendsCallingTelemetryEventType = require("@game/CorePackages/Workspace/Packages/_Index/SocialCards/FriendsCalling/FriendsCallingTelemetryEventType")
+local FriendsCallingTelemetrySurface = require("@game/CorePackages/Workspace/Packages/_Index/SocialCards/FriendsCalling/FriendsCallingTelemetrySurface")
 
 local useSignalState = SignalsReact.useSignalState
 
@@ -44,64 +49,69 @@ local function useCallCard(p2)
 	local ref = React.useRef(0)
 	local ref2 = React.useRef(nil)
 
-	if state == nil or state.callId ~= callId then
-		state = p2
-	end
+	local v6 = if state == nil or state.callId ~= callId then p2 else state
+	local ref3 = React.useRef(v6)
+	ref3.current = v6
 
-	local ref3 = React.useRef(state)
-	ref3.current = state
-
-	local v6 = React.useMemo(function()
+	local v7 = React.useMemo(function()
 		return Signals.createComputed(function(p3)
 			local callId2 = nil
-			local v7 = nil
+			local v8 = nil
 
-			for k, v8 in GetFriendsCallingStore(p3).getCalls(p3) do
-				if v8.callId == callId then
-					v7 = v8
-				elseif v8.callId ~= "" and callId2 == nil then
-					callId2 = v8.callId
+			for k, v9 in GetFriendsCallingStore(p3).getCalls(p3) do
+				if v9.callId == callId then
+					v8 = v9
+				elseif v9.callId ~= "" and callId2 == nil then
+					callId2 = v9.callId
 				end
 			end
 
-			local v8 = {
+			local v9 = {
 				callId = callId,
 				status = 0,
 				otherCallId = 0,
 				initiatorUserId = 0
 			}
 
-			local v9 = if v7 ~= nil then v5[v7.phase] else nil
-			v8.status = v9
-			v8.otherCallId = callId2
-			local v10 = if v7 ~= nil then v7.initiatorUserId else nil
-			v8.initiatorUserId = v10
-			return v8
+			local v10 = if v8 ~= nil then v5[v8.phase] else nil
+			v9.status = v10
+			v9.otherCallId = callId2
+			local v11 = if v8 ~= nil then v8.initiatorUserId else nil
+			v9.initiatorUserId = v11
+			return v9
 		end, sameSnapshot)
 	end, { callId })
-	local v7 = useSignalState(v6)
+	local v8 = useSignalState(v7)
 
-	if v7.callId ~= callId then
-		v7 = nil
+	if v8.callId ~= callId then
+		v8 = nil
 	end
 
-	local status = if v7 ~= nil then v7.status else nil
+	local status = if v8 ~= nil then v8.status else nil
 
-	local v8 = React.useCallback(function()
-		if v6(false).status ~= nil or set[ref3.current.status] then
+	local v9 = React.useCallback(function()
+		if v7(false).status ~= nil or set[ref3.current.status] then
 			return
 		end
 
 		ref.current += 1
 		local current = ref.current
 		getCallCard(callId, function(p3)
-			if current ~= ref.current then
-				return
-			end
+			if current == ref.current then
+				local v11 = parseCallCard.applyCallCardRefresh(p2, p3)
 
-			setState(parseCallCard.applyCallCardRefresh(p2, p3))
+				if FFlagFriendsCallingDebugTraceLua then
+					logFriendsCallingTelemetry(FriendsCallingTelemetrySurface.CallCard, FriendsCallingTelemetryEvent.CallCardRefreshed, FriendsCallingTelemetryEventType.CheckPoint, callId, {
+						status = v11.status
+					})
+				end
+
+				setState(v11)
+			elseif FFlagFriendsCallingDebugTraceLua then
+				logFriendsCallingTelemetry(FriendsCallingTelemetrySurface.CallCard, FriendsCallingTelemetryEvent.CallCardRefreshStale, FriendsCallingTelemetryEventType.CheckPoint, callId)
+			end
 		end)
-	end, { callId, v6, p2 })
+	end, { callId, v7, p2 })
 
 	React.useEffect(function()
 		return function()
@@ -110,50 +120,77 @@ local function useCallCard(p2)
 	end, {})
 
 	React.useEffect(function()
-		local v9 = if status ~= nil then callId else nil
+		local v10 = if status ~= nil then callId else nil
 
-		if ref2.current == callId and v9 == nil then
-			v8()
+		if ref2.current == callId and v10 == nil then
+			v9()
 		end
 
-		ref2.current = v9
-	end, { callId, status, v8 })
+		ref2.current = v10
+	end, { callId, status, v9 })
 
-	RealtimeDelivery.useRealtimeNamespace("CallV2", function(p3)
-		if p3.type == "CallCardUpdated" and p3.callId == callId then
-			v8()
+	RealtimeDelivery.useRealtimeNamespace("CallV2", function(list)
+		if typeof(list) ~= "table" then
+			return
 		end
-	end, { callId, v8 })
+
+		for i, item in ipairs(list) do
+			if typeof(item) == "table" and item.type == "CallCardUpdated" and item.callId == callId then
+				v9()
+				break
+			end
+		end
+	end, { callId, v9 })
 
 	RealtimeDelivery.useRealtimeConnectionStateChanged("CallV2", function(p3, p4)
 		if p3 == Enum.ConnectionState.Connected and p4 then
-			v8()
+			v9()
 		end
-	end, { v8 })
+	end, { v9 })
 
-	local otherCallId = if v7 ~= nil then v7.otherCallId else nil
-	local initiatorUserId = if v7 ~= nil then v7.initiatorUserId else nil
+	local otherCallId = if v8 ~= nil then v8.otherCallId else nil
+	local initiatorUserId = if v8 ~= nil then v8.initiatorUserId else nil
 	local Players = game:GetService("Players")
 	local localPlayer = Players.LocalPlayer
-	local v9
+	local v10
 
 	if initiatorUserId == nil or initiatorUserId == 0 or localPlayer == nil then
-		v9 = state.isInitiator
+		v10 = v6.isInitiator
 	else
-		v9 = localPlayer.UserId == initiatorUserId
+		v10 = localPlayer.UserId == initiatorUserId
 	end
 
 	if status == nil then
-		return state, otherCallId, false
-	end
+		local v11 = false
+		local v12 = nil
 
-	return {
-		callId = state.callId,
-		isInitiator = v9,
-		status = status,
-		durationSeconds = nil,
-		enableJoin = state.enableJoin
-	}, otherCallId, true
+		if not FFlagFriendsCallingDebugTraceLua then
+			return v6, otherCallId, false, v12, nil
+		end
+
+		if state == nil or state.callId ~= callId then
+			return v6, otherCallId, v11, v12, "message"
+		end
+
+		return v6, otherCallId, v11, v12, "refresh"
+	else
+		local v11 = {
+			callId = v6.callId,
+			isInitiator = v10,
+			status = status,
+			durationSeconds = nil,
+			enableJoin = v6.enableJoin
+		}
+
+		local v12 = true
+		local v13 = if FFlagFriendsCallingDebugTraceLua then status else nil
+
+		if FFlagFriendsCallingDebugTraceLua then
+			return v11, otherCallId, true, v13, "live"
+		end
+
+		return v11, otherCallId, v12, v13, nil
+	end
 end
 
 return useCallCard

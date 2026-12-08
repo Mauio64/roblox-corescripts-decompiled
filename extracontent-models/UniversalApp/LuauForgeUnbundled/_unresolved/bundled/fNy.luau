@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/TTINavigationTracking/TTINavigationTracking"))
+return { GetSearchBarStore = require("@luauforge/bundled/fNz") }

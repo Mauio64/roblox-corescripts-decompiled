@@ -17,6 +17,16 @@ local FFlagEnableBlackbirdCheck = SharedFlags.FFlagEnableBlackbirdCheck
 local FFlagEnableRMOnMorePageGUAC = SharedFlags.FFlagEnableRMOnMorePageGUAC
 local FFlagEnableRMOnMorePageForAll = SharedFlags.FFlagEnableRMOnMorePageForAll
 local FFlagLuaAppFixNotificationBadgeCountsSync = SharedFlags.FFlagLuaAppFixNotificationBadgeCountsSync
+
+local FFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore = SharedFlags.FFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore
+local useFriendRequestsBadgeCount
+
+if FFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore then
+	useFriendRequestsBadgeCount = require(script.Parent.useFriendRequestsBadgeCount)
+else
+	useFriendRequestsBadgeCount = nil
+end
+
 local FFlagFlyoutRemoveMomentsForArgoEnabled = SharedFlags.FFlagFlyoutRemoveMomentsForArgoEnabled
 local FFlagEnableArgus = SharedFlags.FFlagEnableArgus
 local FFlagArgoEnableMoments = SharedFlags.FFlagArgoEnableMoments
@@ -33,13 +43,15 @@ local canRenderNativeMoments = MomentsCommon.canRenderNativeMoments
 
 local FlyoutContentSettings = require(script.Parent.Parent.Config.FlyoutContentSettings)
 
-local function updateNotifications(clone, data, p, p2)
+local function updateNotifications(clone, data, p, p2, value: number?)
 	local notificationCount = 0
 
 	if clone.itemType == FlyoutContentSettings.ItemType.Settings then
 		notificationCount = data.MorePageSettings
 	elseif clone.itemType == FlyoutContentSettings.ItemType.Connections then
-		if FFlagLuaAppFixNotificationBadgeCountsSync then
+		if FFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore then
+			notificationCount = value or 0
+		elseif FFlagLuaAppFixNotificationBadgeCountsSync then
 			notificationCount = p
 		else
 			notificationCount = data.MorePageFriends
@@ -127,43 +139,51 @@ local function useFlyoutNavigationItems()
 
 		return 0
 	end)
+	local v4
+
+	if FFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore then
+		v4 = useFriendRequestsBadgeCount(not FFlagLuaAppFixNotificationBadgeCountsSync and (v.MorePageFriends or 0) or v2)
+	else
+		v4 = nil
+	end
+
 	local hasContinueData, hasFavoritesData
 
 	if FFlagLuaAppEnableSduiHomePage then
-		local v4 = useHomeSortDropDownOptions()
+		local v5 = useHomeSortDropDownOptions()
 		hasContinueData, hasFavoritesData = React.useMemo(function()
-			local v5 = nil
 			local v6 = nil
+			local v7 = nil
 
-			for _, v7 in v4 do
-				if v7.topicId == Constants.SORT_ID_CONTINUE_PLAYING then
-					v5 = true
-				elseif v7.topicId == Constants.SORT_ID_FAVORITES then
+			for _, v8 in v5 do
+				if v8.topicId == Constants.SORT_ID_CONTINUE_PLAYING then
 					v6 = true
+				elseif v8.topicId == Constants.SORT_ID_FAVORITES then
+					v7 = true
 				end
 			end
 
-			return v5, v6
-		end, { v4 })
+			return v6, v7
+		end, { v5 })
 	else
-		local v4 = useSelector(function(p)
+		local v5 = useSelector(function(p)
 			return p.OmniRecommendations and p.OmniRecommendations.Home
 		end)
 
-		local sorts = v4 and v4.sorts or {}
+		local sorts = v5 and v5.sorts or {}
 		hasContinueData, hasFavoritesData = React.useMemo(function()
-			local v5 = nil
 			local v6 = nil
+			local v7 = nil
 
 			for _, sort in pairs(sorts) do
 				if sort.topicId == Constants.SORT_ID_CONTINUE_PLAYING then
-					v5 = true
-				elseif sort.topicId == Constants.SORT_ID_FAVORITES then
 					v6 = true
+				elseif sort.topicId == Constants.SORT_ID_FAVORITES then
+					v7 = true
 				end
 			end
 
-			return v5, v6
+			return v6, v7
 		end, { sorts })
 	end
 
@@ -175,7 +195,7 @@ local function useFlyoutNavigationItems()
 		return p.getDisableBlackbirdEntrypoints() or false
 	end)
 
-	local v4 = useAppPolicy(function(p)
+	local v5 = useAppPolicy(function(p)
 		return p.getGiftCardSourceRefOverride()
 	end)
 
@@ -183,7 +203,7 @@ local function useFlyoutNavigationItems()
 		return p.getRedeemTileEnabled()
 	end)
 
-	local v5 = not FFlagFlyoutGateLearnPlace or useAppPolicy(function(p)
+	local v6 = not FFlagFlyoutGateLearnPlace or useAppPolicy(function(p)
 		return p.getLearnPlaceEnabled()
 	end)
 	local supportsOverscan
@@ -219,21 +239,21 @@ local function useFlyoutNavigationItems()
 				return false
 			end
 
-			local v6 = user.membership == Enum.MembershipType.Premium
-			local v7 = FFlagEnableBlackbirdCheck and user.hasRobloxSubscription == true
-			return v6 or v7
+			local v7 = user.membership == Enum.MembershipType.Premium
+			local v8 = FFlagEnableBlackbirdCheck and user.hasRobloxSubscription == true
+			return v7 or v8
 		end)
 	else
 		hasPaidTradingAccess = false
 	end
 
-	local v6 = useMomentsGating()
-	local isAmpPolicyEnabled = v6.isAmpPolicyEnabled
-	local v7 = not FFlagEnableRMOnMorePageGUAC or isAmpPolicyEnabled
-	local hideGiftCards = not v4 or v4 == ""
+	local v7 = useMomentsGating()
+	local isAmpPolicyEnabled = v7.isAmpPolicyEnabled
+	local v8 = not FFlagEnableRMOnMorePageGUAC or isAmpPolicyEnabled
+	local hideGiftCards = not v5 or v5 == ""
 	local useMemo = React.useMemo
 	local function fn()
-		local v8 = {
+		local v9 = {
 			hasFavoritesData = hasFavoritesData,
 			hasContinueData = hasContinueData,
 			disablePremiumEntrypoint = disablePremiumEntrypoint,
@@ -248,54 +268,54 @@ local function useFlyoutNavigationItems()
 		local clones = {}
 		local clones2 = {}
 
-		for _, v9 in FLYOUT_DEFAULT_POLICY.MyLibrary do
-			local v10 = FlyoutContentSettings.ItemInfo[v9]
+		for _, v10 in FLYOUT_DEFAULT_POLICY.MyLibrary do
+			local v11 = FlyoutContentSettings.ItemInfo[v10]
 
-			if shouldSkipLibraryItem(v9, v10, v8) then
+			if shouldSkipLibraryItem(v10, v11, v9) then
 				continue
 			end
 
-			local clone = table.clone(v10)
-			updateNotifications(clone, v, v2, v3)
+			local clone = table.clone(v11)
+			updateNotifications(clone, v, v2, v3, v4)
 
 			table.insert(clones, clone)
 		end
 
-		for _, v9 in FLYOUT_DEFAULT_POLICY.AdditionalNavigation do
-			local v10 = FlyoutContentSettings.ItemInfo[v9]
+		for _, v10 in FLYOUT_DEFAULT_POLICY.AdditionalNavigation do
+			local v11 = FlyoutContentSettings.ItemInfo[v10]
 
-			if v10 == nil then
+			if v11 == nil then
 				continue
 			end
 
-			if v9 == FlyoutContentSettings.ItemType.Events then
+			if v10 == FlyoutContentSettings.ItemType.Events then
 				if not GetFFlagPlatformEventEnabled() or GetFStringPlatformEventUrl() == "" then
 					continue
 				end
-			elseif v9 == FlyoutContentSettings.ItemType.Learn and FFlagFlyoutGateLearnPlace then
-				if not v5 then
+			elseif v10 == FlyoutContentSettings.ItemType.Learn and FFlagFlyoutGateLearnPlace then
+				if not v6 then
 					continue
 				end
 			elseif
-				v9 == FlyoutContentSettings.ItemType.Moments
-				and (FFlagFlyoutRemoveMomentsForArgoEnabled and FFlagEnableArgus and FFlagArgoEnableMoments or FFlagFlyoutRemoveMomentsForArgoEnabled and v6 ~= nil and not v6.isSupportedOnPlatform or (v6 == nil or not v6.isFlyoutEntryEnabled) and not (FFlagEnableRMOnMorePageForAll or v7))
+				v10 == FlyoutContentSettings.ItemType.Moments
+				and (FFlagFlyoutRemoveMomentsForArgoEnabled and FFlagEnableArgus and FFlagArgoEnableMoments or FFlagFlyoutRemoveMomentsForArgoEnabled and v7 ~= nil and not v7.isSupportedOnPlatform or (v7 == nil or not v7.isFlyoutEntryEnabled) and not (FFlagEnableRMOnMorePageForAll or v8))
 			then
 				continue
 			end
 
 			if not (not FFlagFlyoutFilterWebViewsAndBrowserLinks or webViewSupported or not FlyoutContentSettings.itemRequiresWebView(
-				v10,
+				v11,
 				externalBrowserAllowed
 			)) then
 				continue
 			end
 
-			local clone = table.clone(v10)
+			local clone = table.clone(v11)
 
-			if v9 == FlyoutContentSettings.ItemType.Moments and v6 ~= nil then
+			if v10 == FlyoutContentSettings.ItemType.Moments and v7 ~= nil then
 				local context
 
-				if canRenderNativeMoments(v6) then
+				if canRenderNativeMoments(v7) then
 					context = {
 						appPage = AppPage.Moments,
 						destinationType = FlyoutContentSettings.DestinationType.AppPage
@@ -316,49 +336,49 @@ local function useFlyoutNavigationItems()
 		return { myLibraryItems = clones, additionalNavigationItems = clones2 }
 	end
 
-	local v8
-
-	if FFlagFlyoutFilterWebViewsAndBrowserLinks then
-		v8 = webViewSupported
-	end
-
 	local v9
 
 	if FFlagFlyoutFilterWebViewsAndBrowserLinks then
-		v9 = externalBrowserAllowed
+		v9 = webViewSupported
 	end
 
 	local v10
 
-	if FFlagFlyoutSidePanelTradesEntry then
-		v10 = hasPaidTradingAccess
+	if FFlagFlyoutFilterWebViewsAndBrowserLinks then
+		v10 = externalBrowserAllowed
 	end
 
 	local v11
 
-	if FFlagFlyoutGateLearnPlace then
-		v11 = v5
+	if FFlagFlyoutSidePanelTradesEntry then
+		v11 = hasPaidTradingAccess
 	end
 
 	local v12
 
-	if FFlagFlyoutAddAdjustScreen then
-		v12 = supportsOverscan
+	if FFlagFlyoutGateLearnPlace then
+		v12 = v6
 	end
 
 	local v13
 
-	if FFlagLuaAppFixNotificationBadgeCountsSync then
-		v13 = v2
+	if FFlagFlyoutAddAdjustScreen then
+		v13 = supportsOverscan
 	end
 
 	local v14
 
 	if FFlagLuaAppFixNotificationBadgeCountsSync then
-		v14 = v3
+		v14 = v2
 	end
 
-	return useMemo(fn, {
+	local v15
+
+	if FFlagLuaAppFixNotificationBadgeCountsSync then
+		v15 = v3
+	end
+
+	local v16 = {
 		hasFavoritesData,
 		hasContinueData,
 		FLYOUT_DEFAULT_POLICY,
@@ -366,16 +386,25 @@ local function useFlyoutNavigationItems()
 		disablePremiumEntrypoint,
 		disableBlackbirdEntrypoints,
 		hideGiftCards,
-		v8,
 		v9,
 		v10,
-		v7,
 		v11,
+		v8,
 		v12,
-		v6,
 		v13,
-		v14
-	})
+		v7,
+		v14,
+		v15,
+		nil
+	}
+	local v17
+
+	if FFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore then
+		v17 = v4
+	end
+
+	v16[17] = v17
+	return useMemo(fn, v16)
 end
 
 return useFlyoutNavigationItems

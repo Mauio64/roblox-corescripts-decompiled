@@ -32,17 +32,9 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagUserSearchAddFocusActionsSupport = SharedFlags.FFlagUserSearchAddFocusActionsSupport
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagSduiUserSearchTile = SharedFlags2.FFlagSduiUserSearchTile
-
-local FFlagUserSearchHideFriendActionsForBlockedUsers = require(UserSearch.Flags.FFlagUserSearchHideFriendActionsForBlockedUsers)
 local FFlagMigrateFriendshipStatusesUserSearch = require(UserSearch.Flags.FFlagMigrateFriendshipStatusesUserSearch)
 local FFlagUserSearchJoinPassStorePresence = require(UserSearch.Flags.FFlagUserSearchJoinPassStorePresence)
-local useIsUserBlocked
-
-if FFlagUserSearchHideFriendActionsForBlockedUsers then
-	useIsUserBlocked = require(script.Parent.useIsUserBlocked)
-else
-	useIsUserBlocked = nil
-end
+local useIsUserBlocked = require(script.Parent.useIsUserBlocked)
 
 local friendsStoreChallengeNetwork = require(UserSearch.Networking.friendsStoreChallengeNetwork)
 
@@ -60,14 +52,7 @@ return function(data, callback)
 	local v3 = useDispatch()
 	local v4 = useRelationshipSelector(data.userId)
 	local v5 = useStyle()
-	local v6
-
-	if FFlagUserSearchHideFriendActionsForBlockedUsers then
-		v6 = useIsUserBlocked(data.userId)
-	else
-		v6 = false
-	end
-
+	local v6 = useIsUserBlocked(data.userId)
 	local userId = data.userId
 	local v7 = {
 		analyticProps = { context = Contexts.PlayerSearch, subpage = data.subpage },
@@ -99,7 +84,7 @@ return function(data, callback)
 
 	local iconscommonplay = Images["icons/common/play"]
 
-	if FFlagUserSearchHideFriendActionsForBlockedUsers and v6 then
+	if v6 then
 		return nil
 	end
 

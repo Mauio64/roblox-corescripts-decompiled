@@ -1,3 +1,3 @@
 return {
-	GetUserV2FromUserId = require("@luauforge/deferred/hwr").NetworkingUsers.GetUserV2FromUserId
+	GetUserV2FromUserId = require("@luauforge/deferred/hES").NetworkingUsers.GetUserV2FromUserId
 }

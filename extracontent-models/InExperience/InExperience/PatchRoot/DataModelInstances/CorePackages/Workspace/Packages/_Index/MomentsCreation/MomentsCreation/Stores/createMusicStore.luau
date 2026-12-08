@@ -44,7 +44,7 @@ local function createMusicStore(p)
 		return result
 	end)
 
-	local function mergeInfo(result) -- 5 equivalent calls inferred from this helper
+	local function mergeInfo(result) -- 6 equivalent calls inferred from this helper
 		if #result == 0 then
 			return
 		end
@@ -120,94 +120,100 @@ local function createMusicStore(p)
 		end)
 	end
 
-	local function fetchInfo(p2: number)
-		if signal(false)[p2] ~= nil then
-			return
-		end
-
-		if not GetFFlagMomentsCreationMusicSearchStateFix() then
-			task.spawn(function()
-				local success, result = pcall(v.getMetadata, { p2 })
-
-				if success then
-					mergeInfo(result) -- inferred equivalent call
-				end
-			end)
-			return
-		end
-
-		if v7[p2] then
-			return
-		end
-
-		v7[p2] = true
-		task.spawn(function()
-			local success, result = pcall(v.getMetadata, { p2 })
-			v7[p2] = nil
-
-			if success then
-				mergeInfo(result) -- inferred equivalent call
-			end
-		end)
-	end
-
-	local function retry()
-		search(v8, v9)
-	end
-
-	local function loadMore()
-		local v11 = v10
-
-		if v11 == nil or not signal4(false) or signal5(false) then
-			return
-		end
-
-		v6(true)
-		task.spawn(function()
-			local success, result = pcall(v11.nextPage)
-
-			if v10 ~= v11 then
-				return
-			end
-
-			if success then
-				mergeInfo(result) -- inferred equivalent call
-				local clone = table.clone(signal2(false))
-				local set = {}
-
-				for _, v12 in clone do
-					set[v12] = true
-				end
-
-				for _, v12 in result do
-					if set[v12.AssetId] then
-						continue
-					end
-
-					set[v12.AssetId] = true
-					table.insert(clone, v12.AssetId)
-				end
-
-				v3(clone)
-				setCursor(v11) -- inferred equivalent call
-			else
-				v10 = nil
-				v5(false)
-				v6(false)
-			end
-		end)
-	end
-
 	return {
 		getInfoMap = signal,
 		getResults = getResults,
 		getSearchStatus = signal3,
 		search = search,
-		retry = retry,
+		retry = function()
+			search(v8, v9)
+		end,
 		getHasMore = signal4,
 		getIsLoadingMore = signal5,
-		loadMore = loadMore,
-		fetchInfo = fetchInfo
+		loadMore = function()
+			local v11 = v10
+
+			if v11 == nil or not signal4(false) or signal5(false) then
+				return
+			end
+
+			v6(true)
+			task.spawn(function()
+				local success, result = pcall(v11.nextPage)
+
+				if v10 ~= v11 then
+					return
+				end
+
+				if success then
+					mergeInfo(result) -- inferred equivalent call
+					local clone = table.clone(signal2(false))
+					local set = {}
+
+					for _, v12 in clone do
+						set[v12] = true
+					end
+
+					for _, v12 in result do
+						if set[v12.AssetId] then
+							continue
+						end
+
+						set[v12.AssetId] = true
+						table.insert(clone, v12.AssetId)
+					end
+
+					v3(clone)
+					setCursor(v11) -- inferred equivalent call
+				else
+					v10 = nil
+					v5(false)
+					v6(false)
+				end
+			end)
+		end,
+		fetchInfo = function(p2: number)
+			if signal(false)[p2] ~= nil then
+				return
+			end
+
+			if not GetFFlagMomentsCreationMusicSearchStateFix() then
+				task.spawn(function()
+					local success, result = pcall(v.getMetadata, { p2 })
+
+					if success then
+						mergeInfo(result) -- inferred equivalent call
+					end
+				end)
+				return
+			end
+
+			if v7[p2] then
+				return
+			end
+
+			v7[p2] = true
+			task.spawn(function()
+				local success, result = pcall(v.getMetadata, { p2 })
+				v7[p2] = nil
+
+				if success then
+					mergeInfo(result) -- inferred equivalent call
+				end
+			end)
+		end,
+		fetchLandingMusic = function(p2: number)
+			local success, result = pcall(function()
+				return (v.searchMusic("", p2))
+			end)
+
+			if not success then
+				return {}
+			end
+
+			mergeInfo(result) -- inferred equivalent call
+			return result
+		end
 	}
 end
 

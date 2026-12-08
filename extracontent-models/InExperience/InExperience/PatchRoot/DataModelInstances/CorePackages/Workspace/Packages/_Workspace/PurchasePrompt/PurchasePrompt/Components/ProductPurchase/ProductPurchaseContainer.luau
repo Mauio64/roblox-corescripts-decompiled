@@ -80,16 +80,9 @@ local UnifiedPurchaseEventNameEnum = require(PurchasePrompt.Enums.UnifiedPurchas
 local Constants = require(PurchasePrompt.Misc.Constants)
 
 local FFlagEnablePurchaseFlowUUIDMigration = require(PurchasePrompt.Flags.FFlagEnablePurchaseFlowUUIDMigration)
-local SharedFlags2 = require(parent.SharedFlags)
-local FFlagEnableLaunchAfterPurchase = SharedFlags2.FFlagEnableLaunchAfterPurchase
-local experienceService
 
-if FFlagEnableLaunchAfterPurchase then
-	local ExperienceService = require(parent.ExperienceService)
-	experienceService = ExperienceService.ExperienceService
-else
-	experienceService = nil
-end
+local ExperienceService = require(parent.ExperienceService)
+local experienceService = ExperienceService.ExperienceService
 
 local LoggingProtocol = require(parent.LoggingProtocol)
 
@@ -116,40 +109,41 @@ local extended = Roact.Component:extend(script.Name)
 local ProductPurchasePrompt = require(script.Parent.ProductPurchasePrompt)
 local VIPServerPostPurchaseContainer = require(PurchasePrompt.Components.VIPServerPostPurchase.VIPServerPostPurchaseContainer)
 
-local SharedFlags3 = require(parent.SharedFlags)
-local GetFFlagOpenVngTosForVngRobuxUpsell = SharedFlags3.GetFFlagOpenVngTosForVngRobuxUpsell
+local SharedFlags2 = require(parent.SharedFlags)
+local GetFFlagOpenVngTosForVngRobuxUpsell = SharedFlags2.GetFFlagOpenVngTosForVngRobuxUpsell
 local UniversalAppPolicy = require(parent.UniversalAppPolicy)
 local getAppFeaturePolicies = UniversalAppPolicy.getAppFeaturePolicies
 local UnifiedPurchaseModalTypeEnum = IAPExperience.Enums.UnifiedPurchaseModalTypeEnum
 
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagUnifiedPurchaseFlowMarketplaceUIImprovements = SharedFlags3.FFlagUnifiedPurchaseFlowMarketplaceUIImprovements
+
 local SharedFlags4 = require(parent.SharedFlags)
-local FFlagUnifiedPurchaseFlowMarketplaceUIImprovements = SharedFlags4.FFlagUnifiedPurchaseFlowMarketplaceUIImprovements
-
+local FFlagAddPerformanceMetricsToUnifiedPurchaseModal = SharedFlags4.FFlagAddPerformanceMetricsToUnifiedPurchaseModal
 local SharedFlags5 = require(parent.SharedFlags)
-local FFlagAddPerformanceMetricsToUnifiedPurchaseModal = SharedFlags5.FFlagAddPerformanceMetricsToUnifiedPurchaseModal
+local FFlagEnableUnifiedPurchaseFlowForDevSubs = SharedFlags5.FFlagEnableUnifiedPurchaseFlowForDevSubs
+
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagEnableUnifiedPurchaseFlowForDevSubs = SharedFlags6.FFlagEnableUnifiedPurchaseFlowForDevSubs
-
+local FFlagAddCenterDialogForUnifiedPurchaseModal = SharedFlags6.FFlagAddCenterDialogForUnifiedPurchaseModal
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagAddCenterDialogForUnifiedPurchaseModal = SharedFlags7.FFlagAddCenterDialogForUnifiedPurchaseModal
-local SharedFlags8 = require(parent.SharedFlags)
-local FFlagUnifiedPurchaseAddSkeleton = SharedFlags8.FFlagUnifiedPurchaseAddSkeleton
+local FFlagUnifiedPurchaseAddSkeleton = SharedFlags7.FFlagUnifiedPurchaseAddSkeleton
 
-local SharedFlags9 = require(parent.SharedFlags)
-local FFlagEnableSubscriptionUpsellUnifiedPurchaseEventTelemetry = SharedFlags9.FFlagEnableSubscriptionUpsellUnifiedPurchaseEventTelemetry
+local SharedFlags8 = require(parent.SharedFlags)
+local FFlagEnableSubscriptionUpsellUnifiedPurchaseEventTelemetry = SharedFlags8.FFlagEnableSubscriptionUpsellUnifiedPurchaseEventTelemetry
 
 local defineFastFlag = game:DefineFastFlag("RemoveDelayedInputForUnifiedPurchaseModal", true)
+local defineFastFlag2 = game:DefineFastFlag("PurchasePromptFixDidMountSetShown", false)
 
+local SharedFlags9 = require(parent.SharedFlags)
+local FFlagPurchasePromptSubtitleForTimedOptions = SharedFlags9.FFlagPurchasePromptSubtitleForTimedOptions
 local SharedFlags10 = require(parent.SharedFlags)
-local FFlagPurchasePromptSubtitleForTimedOptions = SharedFlags10.FFlagPurchasePromptSubtitleForTimedOptions
+local FFlagPurchaseModalTimedOptionExtension = SharedFlags10.FFlagPurchaseModalTimedOptionExtension
+
 local SharedFlags11 = require(parent.SharedFlags)
-local FFlagPurchaseModalTimedOptionExtension = SharedFlags11.FFlagPurchaseModalTimedOptionExtension
+local FFlagAddOnRobloxSubscriptionUpsellSuccessCallbackToUnifiedPurchaseModal = SharedFlags11.FFlagAddOnRobloxSubscriptionUpsellSuccessCallbackToUnifiedPurchaseModal
 
 local SharedFlags12 = require(parent.SharedFlags)
-local FFlagAddOnRobloxSubscriptionUpsellSuccessCallbackToUnifiedPurchaseModal = SharedFlags12.FFlagAddOnRobloxSubscriptionUpsellSuccessCallbackToUnifiedPurchaseModal
-
-local SharedFlags13 = require(parent.SharedFlags)
-local FFlagEnableBlackbirdUpsellImpressionGating = SharedFlags13.FFlagEnableBlackbirdUpsellImpressionGating
+local FFlagEnableBlackbirdUpsellImpressionGating = SharedFlags12.FFlagEnableBlackbirdUpsellImpressionGating
 local BlackbirdUpsellImpressionTracker = require(PurchasePrompt.Utils.BlackbirdUpsellImpressionTracker)
 local FFlagBlackbirdUpsellGateResaleAndTimedOption = require(PurchasePrompt.Flags.FFlagBlackbirdUpsellGateResaleAndTimedOption)
 local FFlagSetMenuOnPurchasePrompt = require(PurchasePrompt.Flags.FFlagSetMenuOnPurchasePrompt)
@@ -157,8 +151,8 @@ local FFlagSkipBuyDelayForExperienceShop = require(PurchasePrompt.Flags.FFlagSki
 
 local FFlagPurchasePromptIgnoreConfirmWhilePurchaseInProgress = require(PurchasePrompt.Flags.FFlagPurchasePromptIgnoreConfirmWhilePurchaseInProgress)
 
-local SharedFlags14 = require(parent.SharedFlags)
-local FFlagLuaAppsEnablePromptVIPServerPurchase = SharedFlags14.FFlagLuaAppsEnablePromptVIPServerPurchase
+local SharedFlags13 = require(parent.SharedFlags)
+local FFlagLuaAppsEnablePromptVIPServerPurchase = SharedFlags13.FFlagLuaAppsEnablePromptVIPServerPurchase
 
 local function isRelevantRequestType(p, p2, p3)
 	if
@@ -440,19 +434,14 @@ function extended:init()
 	function self.launchAfterPurchaseButtonPressed()
 		self.emitUnifiedProductPurchaseFlowEvent(UnifiedPurchaseEventNameEnum.LaunchAfterPurchaseButtonClicked)
 		local launchAfterPurchaseRootPlaceId = self.props.launchAfterPurchaseRootPlaceId
-		local onLaunchAfterPurchase
 
-		if FFlagEnableLaunchAfterPurchase then
-			onLaunchAfterPurchase = self.props.purchaseCallbacks and self.props.purchaseCallbacks.onLaunchAfterPurchase
-		else
-			onLaunchAfterPurchase = nil
-		end
-
+		local onLaunchAfterPurchase = self.props.purchaseCallbacks
+			and self.props.purchaseCallbacks.onLaunchAfterPurchase
 		self.confirmButtonPressed()
 		task.defer(function()
 			local placeId = tonumber(launchAfterPurchaseRootPlaceId)
 
-			if placeId == nil or experienceService == nil then
+			if placeId == nil then
 				return
 			end
 
@@ -563,7 +552,11 @@ function extended.didMount(object)
 
 		object.configContextActionService(object.props.windowState)
 
-		GuiService.SetPurchasePromptIsShown(true)
+		if defineFastFlag2 then
+			GuiService:SetPurchasePromptIsShown(true)
+		else
+			GuiService.SetPurchasePromptIsShown(true)
+		end
 	end
 end
 
@@ -1299,14 +1292,12 @@ function extended:determinePrompt()
 				})
 			end
 
-			local v2 = FFlagEnableLaunchAfterPurchase
+			local v2
 
-			if v2 then
-				if promptState == PromptState.PurchaseComplete then
-					v2 = self.props.launchAfterPurchaseRootPlaceId ~= nil
-				else
-					v2 = false
-				end
+			if promptState == PromptState.PurchaseComplete then
+				v2 = self.props.launchAfterPurchaseRootPlaceId ~= nil
+			else
+				v2 = false
 			end
 
 			local createElement = React.createElement
@@ -1518,8 +1509,7 @@ local function mapStateToProps(data)
 	local launchAfterPurchaseRootPlaceId
 
 	if
-		FFlagEnableLaunchAfterPurchase
-		and data.purchaseOptions
+		data.purchaseOptions
 		and data.purchaseOptions.launchAfterPurchaseRootPlaceId ~= nil
 		and data.purchaseOptions.launchAfterPurchaseRootPlaceId ~= ""
 	then

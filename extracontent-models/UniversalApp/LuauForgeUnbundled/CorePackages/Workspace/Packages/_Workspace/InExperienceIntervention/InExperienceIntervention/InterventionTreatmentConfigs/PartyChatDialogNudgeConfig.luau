@@ -22,7 +22,7 @@ end
 return {
 	configName = "PartyChatDialogNudge",
 	shouldTriggerVisualTreatment = function(data, p2): boolean
-		return data.type == constants.NotificationDialogType.ChatNudge
+		return data.type == constants.NotificationDialogType.Nudge
 			and data.modalType == constants.NotificationModalType.Dialog
 			and data.abuseVector == constants.AbuseVectorType.PartyChat
 			and not p2.isUserInExperience
@@ -32,7 +32,7 @@ return {
 
 		if v5 then
 			if
-				data.type == constants.NotificationDialogType.ChatNudge
+				data.type == constants.NotificationDialogType.Nudge
 				and data.modalType == constants.NotificationModalType.Dialog
 				and data.abuseVector == constants.AbuseVectorType.PartyChat
 			then
@@ -45,7 +45,7 @@ return {
 		return v5
 	end,
 	shouldTriggerEventReceived = function(data, p2): boolean
-		return data.type == constants.NotificationDialogType.ChatNudge
+		return data.type == constants.NotificationDialogType.Nudge
 			and data.modalType == constants.NotificationModalType.Dialog
 			and data.abuseVector == constants.AbuseVectorType.PartyChat
 			and not p2.isUserInExperience

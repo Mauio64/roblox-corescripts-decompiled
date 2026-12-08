@@ -1,5 +1,7 @@
 local Players = game:GetService("Players")
 
+local FFlagMomentsSearchInterface = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsSearchInterface")
+
 local AppComposition = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/AppComposition")
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/Foundation")
 local Localization = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/Localization")
@@ -169,6 +171,7 @@ local function useMomentsHeaderViewModel(data, p2, showHamburger)
 		onBack = 0,
 		onClose = 0,
 		onNavigateToTrending = 0,
+		onSearch = 0,
 		onNavigateToMyMoments = 0,
 		title = 0,
 		showTopScrim = 0,
@@ -193,6 +196,8 @@ local function useMomentsHeaderViewModel(data, p2, showHamburger)
 	v24.onBack = data.onBack or noop
 	v24.onClose = data.onClose or noop
 	v24.onNavigateToTrending = data.onNavigateToTrending or noop
+	local v27 = if FFlagMomentsSearchInterface then data.onSearch else nil
+	v24.onSearch = v27
 	v24.onNavigateToMyMoments = data.onNavigateToMyMoments or noop
 	v24.title = data.title or ""
 	v24.showTopScrim = data.showTopScrim == true

@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/fOr"))
+return require("@game/CorePackages/Workspace/Packages/SharedFlags").GetFStringVNGDownloadNowUrl

@@ -5,6 +5,7 @@ local BuilderIcons = require(parent.BuilderIcons)
 local Foundation = require(parent.Foundation)
 local MomentsCommon = require(parent.MomentsCommon)
 local React = require(parent.React)
+local SharedFlags = require(parent.SharedFlags)
 
 local Button = Foundation.Button
 local FoundationProvider = Foundation.FoundationProvider
@@ -39,6 +40,7 @@ local function renderMedia(media, small: number)
 		)
 	else
 		local v = media.kind == "momentsIcon"
+		local v2 = SharedFlags.FFlagMomentsPostFeedbackM2 and media.kind == "moderated"
 		local createElement = React.createElement
 
 		local createElement2 = React.createElement
@@ -46,6 +48,8 @@ local function renderMedia(media, small: number)
 
 		if v then
 			name = BuilderIcons.Icon.Moments
+		elseif v2 then
+			name = BuilderIcons.Icon.TriangleExclamation
 		else
 			name = BuilderIcons.Icon.ArrowSpinClockwiseDashed
 		end
@@ -53,7 +57,7 @@ local function renderMedia(media, small: number)
 		return createElement(View, {
 			LayoutOrder = 1,
 			tag = "row align-x-center align-y-center size-1200-1200 radius-small bg-shift-200",
-			testId = v and "moments-post-status-card-moments-icon" or "moments-post-status-card-unavailable"
+			testId = v and "moments-post-status-card-moments-icon" or v2 and "moments-post-status-card-moderated" or "moments-post-status-card-unavailable"
 		}, {
 			Icon = createElement2(Icon, { name = name, size = IconSize.Large })
 		})

@@ -1,1 +1,10 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/ReactOtter/ReactOtter"))
+local CorePackages = game:GetService("CorePackages")
+local Cryo = require(CorePackages.Packages.Cryo)
+local Rodux = require(CorePackages.Packages.Rodux)
+local module = require("@luauforge/bundled/iow")
+
+return Rodux.createReducer({}, {
+	[module.name] = function(p2, p3)
+		return Cryo.Dictionary.join(p2, { tencentAuthInfo = p3.tencentAuthInfo })
+	end
+})

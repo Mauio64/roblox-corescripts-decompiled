@@ -13,7 +13,7 @@ return function(p, conversation_id: string, message_id: string, emote_id: string
 		current_emote_id = current_emote_id
 	})
 
-	return (p or default)(`{CHAT_PLATFORM_BASE_URL}/v1/set-messages-reactions`, "POST", {
+	return (p or default)(`{CHAT_PLATFORM_BASE_URL}/v1/set-message-reaction`, "POST", {
 		postBody = jsonEncode
 	})
 end

@@ -11,6 +11,7 @@ local UIBlox = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments
 local UserProfile = require("@game/CorePackages/Workspace/Packages/_Index/Moments/DataHydration/UserProfile")
 
 local MomentsGetMomentsCommentsStore = require("@game/CorePackages/Workspace/Packages/_Index/Moments/DataHydration/MomentsGetMomentsCommentsStore")
+local FFlagMomentsEngagementToasts = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsEngagementToasts")
 local GetCommentReactionsStore = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetCommentReactionsStore")
 local useMomentGestures = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/Reactions/useMomentGestures")
 local usePreferredInput = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Hooks/usePreferredInput")
@@ -336,6 +337,7 @@ local function useCommentRowViewModel(data)
 		actionsMenu = 0,
 		deleteConfirmation = 0,
 		translationToggle = 0,
+		isPinned = 0,
 		isLongPressCharging = 0,
 		isGestureSurfaceActive = 0,
 		onContentStateChanged = 0
@@ -365,6 +367,8 @@ local function useCommentRowViewModel(data)
 		isShowingTranslation = translationState == "Translated",
 		onToggle = onToggleTranslation
 	} or nil
+	local v52 = if FFlagMomentsEngagementToasts then data.isPinned else nil
+	v49.isPinned = v52
 
 	if state ~= data.commentId then
 		v37 = false

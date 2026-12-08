@@ -16,7 +16,6 @@ local fFlagAXMISSmallUIChanges = AvatarExperienceFlags.FFlagAXMISSmallUIChanges
 local fFlagAXMISWithOffers = AvatarExperienceFlags.FFlagAXMISWithOffers
 local fFlagAXDurables2Option = AvatarExperienceFlags.FFlagAXDurables2Option
 local fFlagAXGifting = AvatarExperienceFlags.FFlagAXGifting
-local fFlagAXMISOffersChip = AvatarExperienceFlags.FFlagAXMISOffersChip
 local fFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
 
 local icon = Foundation.Icon
@@ -486,41 +485,38 @@ local function CatalogRowItemCardFooter(props)
 		local view2 = Foundation.View
 		local v16 = {
 			tag = fFlagAXDurables2Option and props.hideTimedOptionSelections and "auto-x row gap-xsmall align-y-center position-bottom-left anchor-bottom-left" or "auto-xy row gap-xsmall align-y-center position-bottom-left anchor-bottom-left",
-			Size = 0
+			Size = UDim2.fromOffset(0, v5.Size.Size_800)
 		}
-
-		local v17 = if fFlagAXMISOffersChip then UDim2.fromOffset(0, v5.Size.Size_800) else nil
-		v16.Size = v17
 
 		local join = Cryo.Dictionary.join
 
-		local v18 = fFlagAXDurables2Option
+		local v17 = fFlagAXDurables2Option
 			and props.hideTimedOptionSelections
 			and props.timedOptions
 			and (not props.isOwned or props.expirationTime)
 			and props.itemStatusInCheckout == nil
 			and {}
 			or v9
-		local v20
+		local v19
 
 		if not (fFlagAXDurables2Option and props.hideTimedOptionSelections or not props.timedOptions or props.isOwned and not props.expirationTime) then
 			local createElement3 = React.createElement
 			local view3 = Foundation.View
-			local v23
+			local v22
 
 			if props.wearTimeSelectedOptionInList then
 				local createElement4 = React.createElement
 				local wearTimeSelectedOptionInList = props.wearTimeSelectedOptionInList
-				local v24 = {
+				local v23 = {
 					options = props.timedOptions,
 					selectedTimedOptionIndexInReducer = 0,
 					onOptionActivated = 0
 				}
 
-				local v25 = if fFlagAXDurablesForMIS then props.selectedTimedOptionIndexInReducer else nil
-				v24.selectedTimedOptionIndexInReducer = v25
+				local v24 = if fFlagAXDurablesForMIS then props.selectedTimedOptionIndexInReducer else nil
+				v23.selectedTimedOptionIndexInReducer = v24
 
-				function v24.onOptionActivated(p2)
+				function v23.onOptionActivated(p2)
 					local timedOption = props.timedOptions[p2]
 
 					if timedOption then
@@ -529,24 +525,24 @@ local function CatalogRowItemCardFooter(props)
 						end
 
 						if props.onTimedOptionPriceChanged then
-							local v26 = if timedOption.days ~= 0 then timedOption.days else nil
-							props.onTimedOptionPriceChanged(timedOption.price, v26)
+							local v25 = if timedOption.days ~= 0 then timedOption.days else nil
+							props.onTimedOptionPriceChanged(timedOption.price, v25)
 						end
 					end
 				end
 
-				v23 = createElement4(wearTimeSelectedOptionInList, v24)
+				v22 = createElement4(wearTimeSelectedOptionInList, v23)
 			end
 
-			v20 = createElement3(view3, {
+			v19 = createElement3(view3, {
 				tag = "auto-xy padding-left-small",
 				LayoutOrder = 100
 			}, {
-				WearTimeSelectedOptionInList = v23
+				WearTimeSelectedOptionInList = v22
 			})
 		end
 
-		local v21 = if fFlagAXDurables2Option and props.offerApplied then React.createElement(Foundation.Popover.Root, {
+		local v20 = if fFlagAXDurables2Option and props.offerApplied then React.createElement(Foundation.Popover.Root, {
 			isOpen = props.showOfferPillTooltip or false
 		}, {
 			Anchor = React.createElement(Foundation.Popover.Anchor, { LayoutOrder = 101 }, {
@@ -586,7 +582,7 @@ local function CatalogRowItemCardFooter(props)
 			)
 		}) else nil
 
-		local v22 = if fFlagAXMISOffersChip and not fFlagAXDurables2Option and props.offerApplied and (not props.timedOptions or props.isOwned and not props.expirationTime) then React.createElement(Foundation.Badge, {
+		local v21 = if not (fFlagAXDurables2Option or not props.offerApplied or props.timedOptions and (not props.isOwned or props.expirationTime)) then React.createElement(Foundation.Badge, {
 			icon = {
 				name = Foundation.Enums.IconName.TagSparkle,
 				position = Foundation.Enums.IconPosition.Left
@@ -600,7 +596,7 @@ local function CatalogRowItemCardFooter(props)
 		v15 = createElement2(
 			view2,
 			v16,
-			join(v18, { WearTimeOptions = v20, Badge = v21, OfferAppliedBadge = v22 })
+			join(v17, { WearTimeOptions = v19, Badge = v20, OfferAppliedBadge = v21 })
 		)
 	end
 

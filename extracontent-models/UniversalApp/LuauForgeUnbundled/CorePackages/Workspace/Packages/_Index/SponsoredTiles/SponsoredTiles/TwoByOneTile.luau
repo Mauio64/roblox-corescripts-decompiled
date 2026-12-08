@@ -66,7 +66,6 @@ local defineFastInt6 = game:DefineFastInt("LuaAppTwoByOneTileGradientWidthPercen
 local fFlagLuaAppHomePageFirstImageLoadObserver = SharedFlags.FFlagLuaAppHomePageFirstImageLoadObserver
 local fFlagLuaAppFeatureTileHapticsFix = SharedFlags.FFlagLuaAppFeatureTileHapticsFix
 local fFlagLuaAppTileVideoCandidateOnly = SharedFlags.FFlagLuaAppTileVideoCandidateOnly
-local fFlagLuaAppDemoModePlayButtonTelemetry = SharedFlags.FFlagLuaAppDemoModePlayButtonTelemetry
 local fFlagLuaAppHomeThumbnailPrefetch = SharedFlags.FFlagLuaAppHomeThumbnailPrefetch
 local fFlagLuaAppSduiSponsoredTwoByOneTile = SharedFlags.FFlagLuaAppSduiSponsoredTwoByOneTile
 local fFlagLuaAppEnableReportExperience = SharedFlags.FFlagLuaAppEnableReportExperience
@@ -398,18 +397,14 @@ return function(props)
 				launchDataOverride = props.launchDataOverride
 			}
 
-			local reportExperienceLaunched = props.reportExperienceLaunched
-
-			local appPage3 = props.appPage
-			local twoByOneTile = gameCollectionItemTypes.GameCollectionItemType.TwoByOneTile
-			local twoByOneTile2 = gameCollectionItemTypes.GameCollectionItemType.TwoByOneTile
-			local index2 = props.index
-
-			if not fFlagLuaAppDemoModePlayButtonTelemetry then
-				p2 = nil
-			end
-
-			reportExperienceLaunched(v58, appPage3, twoByOneTile, twoByOneTile2, index2, p2)
+			props.reportExperienceLaunched(
+				v58,
+				props.appPage,
+				gameCollectionItemTypes.GameCollectionItemType.TwoByOneTile,
+				gameCollectionItemTypes.GameCollectionItemType.TwoByOneTile,
+				props.index,
+				p2
+			)
 		end
 	end, {
 		v16,

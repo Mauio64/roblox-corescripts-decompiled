@@ -3,6 +3,7 @@ local parent = BuildExperience.Parent
 
 require(parent.DataHydration.CreatorAgentChat)
 require(BuildExperience.Chat.chatTypes)
+require(BuildExperience.Telemetry.getCreatorCreditUsageImpressionParameters)
 local BuildNavigationParams = {}
 BuildNavigationParams.BUILD_HOME_SCREEN = "BuildHome"
 BuildNavigationParams.BUILD_CHAT_SCREEN = "BuildChat"
@@ -25,6 +26,10 @@ end
 
 function BuildNavigationParams.getShouldDismissOnBack(p): boolean
 	return p.getParam("dismissOnBack") == true
+end
+
+function BuildNavigationParams.getUsageEntryContext(p)
+	return (p.getParam("entryContext"))
 end
 
 return BuildNavigationParams

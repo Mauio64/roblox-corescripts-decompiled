@@ -33,18 +33,15 @@ local PartyChatDialogTimeoutConfig = {}
 PartyChatDialogTimeoutConfig.configName = "PartyChatDialogNudge"
 
 function PartyChatDialogTimeoutConfig.shouldTriggerVisualTreatment(p): boolean
-	return p.type == Constants.NotificationDialogType.ChatTimeout
-		and p.abuseVector == Constants.AbuseVectorType.PartyChat
+	return p.type == Constants.NotificationDialogType.Timeout and p.abuseVector == Constants.AbuseVectorType.PartyChat
 end
 
 function PartyChatDialogTimeoutConfig.shouldTriggerBehavioralTreatment(p): boolean
-	return p.type == Constants.NotificationDialogType.ChatTimeout
-		and p.abuseVector == Constants.AbuseVectorType.PartyChat
+	return p.type == Constants.NotificationDialogType.Timeout and p.abuseVector == Constants.AbuseVectorType.PartyChat
 end
 
 function PartyChatDialogTimeoutConfig.shouldTriggerEventReceived(p): boolean
-	return p.type == Constants.NotificationDialogType.ChatTimeout
-		and p.abuseVector == Constants.AbuseVectorType.PartyChat
+	return p.type == Constants.NotificationDialogType.Timeout and p.abuseVector == Constants.AbuseVectorType.PartyChat
 end
 
 function PartyChatDialogTimeoutConfig.onTriggerVisualTreatment(callback, detail)

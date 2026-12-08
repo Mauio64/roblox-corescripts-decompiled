@@ -6,6 +6,9 @@ local FocusNavigationUtils = require(parent.FocusNavigationUtils)
 local InputHandlers = require(parent.InputHandlers)
 require(parent.ReactFocusNavigation)
 
+local SharedFlags = require(parent.SharedFlags)
+local FFlagPromptsVideoSheetSupport = SharedFlags.FFlagPromptsVideoSheetSupport
+
 local Sheet = Foundation.Sheet
 local FocusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum
 local FocusNavigationEventNameEnum = FocusNavigationUtils.FocusNavigationEventNameEnum
@@ -89,7 +92,7 @@ local function SduiSheet(props)
 	}
 	local header
 
-	if props.headerComponent then
+	if props.headerComponent or FFlagPromptsVideoSheetSupport and props.headerHasCloseAffordance then
 		header = React.createElement(Sheet.Header, {
 			hasCloseAffordance = props.headerHasCloseAffordance == true
 		}, { Content = props.headerComponent })

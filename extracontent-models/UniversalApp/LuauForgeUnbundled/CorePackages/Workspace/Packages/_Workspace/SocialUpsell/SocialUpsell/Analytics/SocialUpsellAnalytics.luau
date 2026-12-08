@@ -16,7 +16,7 @@ local v5 = {
 	description = "Upsell Banner Analytics Event"
 }
 
-function LUAUFORGE_MODULE_GLOBALS_cWW_evaluateUpsellStage(p2, p3, p4)
+function LUAUWEAVE_MODULE_GLOBALS_cZd_evaluateUpsellStage(p2, p3, p4)
 	if
 		p3 ~= UpsellComponent.Modal
 		or p4 == UpsellComponent.Modal
@@ -36,7 +36,7 @@ local function generateUpsellIdentifier(p2, p3, p4)
 	return nil
 end
 
-function LUAUFORGE_MODULE_GLOBALS_cWW_logUpsellEvent(p2, data)
+function LUAUWEAVE_MODULE_GLOBALS_cZd_logUpsellEvent(p2, data)
 	local joined = Cryo.Dictionary.join(v5, { eventName = p2 })
 	local playSessionId = RbxAnalyticsService:GetPlaySessionId()
 
@@ -77,6 +77,6 @@ function LUAUFORGE_MODULE_GLOBALS_cWW_logUpsellEvent(p2, data)
 end
 
 return {
-	evaluateUpsellStage = LUAUFORGE_MODULE_GLOBALS_cWW_evaluateUpsellStage,
-	logUpsellEvent = LUAUFORGE_MODULE_GLOBALS_cWW_logUpsellEvent
+	evaluateUpsellStage = LUAUWEAVE_MODULE_GLOBALS_cZd_evaluateUpsellStage,
+	logUpsellEvent = LUAUWEAVE_MODULE_GLOBALS_cZd_logUpsellEvent
 }

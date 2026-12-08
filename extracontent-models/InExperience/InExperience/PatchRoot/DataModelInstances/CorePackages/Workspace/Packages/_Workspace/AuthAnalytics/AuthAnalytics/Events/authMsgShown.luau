@@ -1,7 +1,8 @@
 local parent = script.Parent.Parent
 local checkAndSendEvent = require(parent.Utils.checkAndSendEvent)
+local FFlagLuaAppSsoLinkCandidate = require(parent.Flags.FFlagLuaAppSsoLinkCandidate)
 
-return function(p: string, state: string, field: string, errorCode: string?, associatedText: string?)
+return function(p: string, state: string, field: string, errorCode: string?, associatedText: string?, origin: string?)
 	local v = {}
 
 	if state then
@@ -18,6 +19,10 @@ return function(p: string, state: string, field: string, errorCode: string?, ass
 
 	if associatedText then
 		v.associatedText = associatedText
+	end
+
+	if FFlagLuaAppSsoLinkCandidate and origin then
+		v.origin = origin
 	end
 
 	checkAndSendEvent(p, "authMsgShown", v)

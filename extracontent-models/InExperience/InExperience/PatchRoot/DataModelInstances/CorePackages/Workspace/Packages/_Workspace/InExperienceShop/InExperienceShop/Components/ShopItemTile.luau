@@ -31,6 +31,7 @@ local FFlagCategoryLoggingInShopPurchase = require(InExperienceShop.Flags.FFlagC
 local FFlagEnableDiscountOnInShopTile = require(InExperienceShop.Flags.FFlagEnableDiscountOnInShopTile)
 local FFlagLuaAppEnableGamePassFreeTrials = require(InExperienceShop.Flags.FFlagLuaAppEnableGamePassFreeTrials)
 local FFlagUseOverMediaOnAllFreeTrialBadges = require(InExperienceShop.Flags.FFlagUseOverMediaOnAllFreeTrialBadges)
+local FoundationBadgeOverMediaAdaptive = Foundation.Utility.Flags.FoundationBadgeOverMediaAdaptive
 local FFlagEnableFreeTrialTopBarChip = require(InExperienceShop.Flags.FFlagEnableFreeTrialTopBarChip)
 local FFlagEnableGamePassTrialUnifiedLogging = require(InExperienceShop.Flags.FFlagEnableGamePassTrialUnifiedLogging)
 local getIconRichText = Foundation.Utility.getIconRichText
@@ -69,7 +70,11 @@ local function TrialBadge(p)
 	local variant
 
 	if FFlagUseOverMediaOnAllFreeTrialBadges or p.freeTrialStatus ~= "active" then
-		variant = Enums.BadgeVariant.OverMedia
+		if FoundationBadgeOverMediaAdaptive then
+			variant = Enums.BadgeVariant.OverMediaWhite
+		else
+			variant = Enums.BadgeVariant.OverMedia
+		end
 	else
 		variant = Enums.BadgeVariant.Emphasis
 	end

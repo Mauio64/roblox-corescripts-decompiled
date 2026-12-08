@@ -150,22 +150,20 @@ local FFlagLuaAppContinueSortInstantPlay = SharedFlags21.FFlagLuaAppContinueSort
 
 local SharedFlags22 = require(parent.SharedFlags)
 local FFlagLuaAppGameTileExtractGameDetailsCallback = SharedFlags22.FFlagLuaAppGameTileExtractGameDetailsCallback
-local SharedFlags23 = require(parent.SharedFlags)
-local FFlagLuaAppDemoModePlayButtonTelemetry = SharedFlags23.FFlagLuaAppDemoModePlayButtonTelemetry
 local InstantPlayLauncher = require(GameTile.InstantPlayLauncher)
 local InstantPlayButton = require(GameTile.InstantPlayButton)
+local SharedFlags23 = require(parent.SharedFlags)
+local FFlagLuaAppGenreRatingFooter = SharedFlags23.FFlagLuaAppGenreRatingFooter
+
 local SharedFlags24 = require(parent.SharedFlags)
-local FFlagLuaAppGenreRatingFooter = SharedFlags24.FFlagLuaAppGenreRatingFooter
+local FFlagLuaAppGameTileSelectionVideoPlayback = SharedFlags24.FFlagLuaAppGameTileSelectionVideoPlayback
 
 local SharedFlags25 = require(parent.SharedFlags)
-local FFlagLuaAppGameTileSelectionVideoPlayback = SharedFlags25.FFlagLuaAppGameTileSelectionVideoPlayback
-
+local FFlagLuaAppSuppressVideoDetectorDuringScroll = SharedFlags25.FFlagLuaAppSuppressVideoDetectorDuringScroll
 local SharedFlags26 = require(parent.SharedFlags)
-local FFlagLuaAppSuppressVideoDetectorDuringScroll = SharedFlags26.FFlagLuaAppSuppressVideoDetectorDuringScroll
+local FFlagLuaAppHomeThumbnailPrefetch = SharedFlags26.FFlagLuaAppHomeThumbnailPrefetch
 local SharedFlags27 = require(parent.SharedFlags)
-local FFlagLuaAppHomeThumbnailPrefetch = SharedFlags27.FFlagLuaAppHomeThumbnailPrefetch
-local SharedFlags28 = require(parent.SharedFlags)
-local FFlagLuaAppHomeMomentVideoFallback = SharedFlags28.FFlagLuaAppHomeMomentVideoFallback
+local FFlagLuaAppHomeMomentVideoFallback = SharedFlags27.FFlagLuaAppHomeMomentVideoFallback
 local resolveGameTileThumbnailUri
 
 if FFlagLuaAppHomeThumbnailPrefetch then
@@ -538,18 +536,14 @@ function extended:init()
 	end or nil
 
 	self.reportExperienceLaunchedFromInstantPlay = FFlagLuaAppContinueSortInstantPlay and function(p: string?)
-		local reportExperienceLaunched = self.reportExperienceLaunched
-		local entry = self.props.entry
-		local referralSource = self.props.referralSource
-
-		local instantPlay = DiscoveryAnalytics.Constants.Context.InstantPlay
-		local index = self.props.index
-
-		if not FFlagLuaAppDemoModePlayButtonTelemetry then
-			p = nil
-		end
-
-		reportExperienceLaunched(entry, referralSource, "ExperienceTile", instantPlay, index, p)
+		self.reportExperienceLaunched(
+			self.props.entry,
+			self.props.referralSource,
+			"ExperienceTile",
+			DiscoveryAnalytics.Constants.Context.InstantPlay,
+			self.props.index,
+			p
+		)
 	end or nil
 	local reportExperienceLaunchedFromActionBar
 

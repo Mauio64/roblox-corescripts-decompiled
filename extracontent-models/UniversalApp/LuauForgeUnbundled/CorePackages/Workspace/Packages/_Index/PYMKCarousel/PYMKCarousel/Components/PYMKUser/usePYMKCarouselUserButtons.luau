@@ -23,6 +23,7 @@ require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/
 
 local getFFlagPYMKDisableButtonsOnFetch = require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/Flags/getFFlagPYMKDisableButtonsOnFetch")
 local FFlagMigrateFriendshipStatusesPYMK = require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/Flags/FFlagMigrateFriendshipStatusesPYMK")
+local FFlagPYMKViewProfileAfterAccept = require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/Flags/FFlagPYMKViewProfileAfterAccept")
 local fFlagLuaAppEnableSduiHomePage = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SharedFlags").FFlagLuaAppEnableSduiHomePage
 local fFlagPymkCarouselExtendProps = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SharedFlags").FFlagPymkCarouselExtendProps
 local useGetFriendshipStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/FriendsHydrationReact").useGetFriendshipStatus
@@ -116,7 +117,8 @@ local function usePYMKCarouselUserButtons(data)
 		v13 = nil
 	end
 
-	local v14 = react.useMemo(function()
+	local useMemo = react.useMemo
+	local function fn()
 		if v10 == Enum.FriendStatus.FriendRequestSent then
 			return {
 				{
@@ -131,8 +133,26 @@ local function usePYMKCarouselUserButtons(data)
 			}
 		end
 
+		if FFlagPYMKViewProfileAfterAccept and v10 == Enum.FriendStatus.Friend then
+			return {
+				{
+					icon = images["icons/menu/profile"],
+					isSecondary = false,
+					isDisabled = false,
+					onActivated = function()
+						if data.onViewProfile then
+							data.onViewProfile()
+						end
+					end,
+					isLoading = false,
+					buttonType = "View",
+					focusEvent = nil
+				}
+			}
+		end
+
 		if v12 or FFlagMigrateFriendshipStatusesPYMK and v10 == Enum.FriendStatus.FriendRequestReceived then
-			local v16 = {
+			local v15 = {
 				icon = images["icons/actions/friends/friendAdd"],
 				isSecondary = false,
 				isDisabled = 0,
@@ -142,10 +162,10 @@ local function usePYMKCarouselUserButtons(data)
 				focusEvent = 0
 			}
 
-			local v17 = if getFFlagPYMKDisableButtonsOnFetch() and v13 then v13.AcceptFriendRequestFromUserId else false
-			v16.isDisabled = v17
+			local v16 = if getFFlagPYMKDisableButtonsOnFetch() and v13 then v13.AcceptFriendRequestFromUserId else false
+			v15.isDisabled = v16
 
-			function v16.onActivated()
+			function v15.onActivated()
 				data.fireAnalyticsEvent(eventNames.AcceptFriendship, {
 					recommendationContextType = v11.contextType,
 					requestedId = userId,
@@ -153,34 +173,34 @@ local function usePYMKCarouselUserButtons(data)
 					absolutePosition = data.absolutePosition,
 					presence = data.userPresenceType
 				})
-				local v18
+				local v17
 
 				if FFlagMigrateFriendshipStatusesPYMK then
-					v18 = v5.AcceptFriendRequest(userId)
+					v17 = v5.AcceptFriendRequest(userId)
 				else
-					v18 = v8(networkingFriends.AcceptFriendRequestFromUserId.API({
+					v17 = v8(networkingFriends.AcceptFriendRequestFromUserId.API({
 						currentUserId = v9,
 						targetUserId = userId
 					}))
 				end
 
-				v18:andThen(function()
+				v17:andThen(function()
 					data.showToast(TextKeys.ConnectionAddedToast)
 				end):catch(function()
 					data.showToast(TextKeys.SomethingIsWrongToast)
 				end)
 			end
-			local v18 = if v13 then v13.AcceptFriendRequestFromUserId else false
-			v16.isLoading = v18
+			local v17 = if v13 then v13.AcceptFriendRequestFromUserId else false
+			v15.isLoading = v17
 
-			v16.focusEvent = focusNavigationEventNameEnum.HoldToAcceptFriendRequest
-			return { v16 }
+			v15.focusEvent = focusNavigationEventNameEnum.HoldToAcceptFriendRequest
+			return { v15 }
 		else
 			if v10 and v10 ~= Enum.FriendStatus.NotFriend then
 				return {}
 			end
 
-			local v16 = {
+			local v15 = {
 				icon = images["icons/actions/friends/friendAdd"],
 				isSecondary = false,
 				isDisabled = 0,
@@ -190,10 +210,10 @@ local function usePYMKCarouselUserButtons(data)
 				focusEvent = 0
 			}
 
-			local v17 = if getFFlagPYMKDisableButtonsOnFetch() and v13 then v13.RequestFriendshipFromUserId else false
-			v16.isDisabled = v17
+			local v16 = if getFFlagPYMKDisableButtonsOnFetch() and v13 then v13.RequestFriendshipFromUserId else false
+			v15.isDisabled = v16
 
-			function v16.onActivated()
+			function v15.onActivated()
 				data.fireAnalyticsEvent(eventNames.RequestFriendship, {
 					recommendationContextType = v11.contextType,
 					requestedId = userId,
@@ -204,11 +224,11 @@ local function usePYMKCarouselUserButtons(data)
 					presence = data.userPresenceType,
 					interactionUuid = HttpService:GenerateGUID(false)
 				})
-				local v18
+				local v17
 
 				if not FFlagMigrateFriendshipStatusesPYMK then
 					if data.contactId then
-						v18 = networkingFriends.RequestFriendshipFromContactId.API({
+						v17 = networkingFriends.RequestFriendshipFromContactId.API({
 							currentUserId = v9,
 							targetUserId = userId,
 							contactId = data.contactId,
@@ -216,7 +236,7 @@ local function usePYMKCarouselUserButtons(data)
 							friendshipOriginSourceType = friendshipOriginSourceType.FriendRecommendations.rawValue()
 						})
 					else
-						v18 = networkingFriends.RequestFriendshipFromUserId.API({
+						v17 = networkingFriends.RequestFriendshipFromUserId.API({
 							currentUserId = v9,
 							targetUserId = userId,
 							friendshipOriginSourceType = friendshipOriginSourceType.FriendRecommendations.rawValue()
@@ -224,43 +244,47 @@ local function usePYMKCarouselUserButtons(data)
 					end
 				end
 
-				local v19
+				local v18
 
 				if FFlagMigrateFriendshipStatusesPYMK then
 					if data.contactId then
 						local requestFriendship = v5.RequestFriendship
 						local contactId = data.contactId
 						local rawValue = friendshipOriginSourceType.FriendRecommendations.rawValue()
-						local v21 = if fFlagEnableFriendsStoreChallengeInterceptor then friendsStoreChallengeNetwork else nil
-						v19 = requestFriendship(contactId, rawValue, v7, v21)
+						local v20 = if fFlagEnableFriendsStoreChallengeInterceptor then friendsStoreChallengeNetwork else nil
+						v18 = requestFriendship(contactId, rawValue, v7, v20)
 					else
 						local requestFriendship = v5.RequestFriendship
 
 						local rawValue = friendshipOriginSourceType.FriendRecommendations.rawValue()
-						local v22 = if fFlagEnableFriendsStoreChallengeInterceptor then friendsStoreChallengeNetwork else nil
-						v19 = requestFriendship(userId, rawValue, nil, v22)
+						local v21 = if fFlagEnableFriendsStoreChallengeInterceptor then friendsStoreChallengeNetwork else nil
+						v18 = requestFriendship(userId, rawValue, nil, v21)
 					end
 				else
-					v19 = v8(v18)
+					v18 = v8(v17)
 				end
 
-				v19:andThen(function()
+				v18:andThen(function()
 					data.showToast(TextKeys.ConnectionRequestSentToast)
 				end):catch(function()
 					data.showToast(TextKeys.SomethingIsWrongToast)
 				end)
 			end
-			local v18 = if v13 then v13.RequestFriendshipFromUserId else false
-			v16.isLoading = v18
+			local v17 = if v13 then v13.RequestFriendshipFromUserId else false
+			v15.isLoading = v17
 
-			v16.focusEvent = focusNavigationEventNameEnum.HoldToAddFriend
-			return { v16 }
+			v15.focusEvent = focusNavigationEventNameEnum.HoldToAddFriend
+			return { v15 }
 		end
-	end, { v10, userId, v12, v11, v9, v8, data.userPresenceType })
+	end
+
+	local userPresenceType = data.userPresenceType
+	local v18 = if FFlagPYMKViewProfileAfterAccept then data.onViewProfile else nil
+	local v19 = useMemo(fn, { v10, userId, v12, v11, v9, v8, userPresenceType, v18 })
 
 	return react.useCallback(function()
-		return v14
-	end, { v14 })
+		return v19
+	end, { v19 })
 end
 
 return usePYMKCarouselUserButtons

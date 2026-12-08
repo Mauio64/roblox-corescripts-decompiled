@@ -5,6 +5,8 @@ local FFlagSduiTextEmptyFallback = SharedFlags.FFlagSduiTextEmptyFallback
 local React = require(parent.React)
 local Foundation = require(parent.Foundation)
 require(parent.SduiCompat)
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagSduiImageShare = SharedFlags2.FFlagSduiImageShare
 
 local function SduiText(props)
 	local createElement = React.createElement
@@ -19,6 +21,7 @@ local function SduiText(props)
 		Size = props.size,
 		SizeConstraint = props.sizeConstraint,
 		Text = 0,
+		TextScaled = 0,
 		TextTruncate = 0,
 		TextWrapped = 0,
 		TextXAlignment = 0,
@@ -49,6 +52,13 @@ local function SduiText(props)
 	end
 
 	v.Text = text2
+	local textScaled
+
+	if FFlagSduiImageShare then
+		textScaled = props.textScaled
+	end
+
+	v.TextScaled = textScaled
 	v.TextTruncate = props.textTruncate
 	v.TextWrapped = props.textWrapped
 	v.TextXAlignment = props.textXAlignment

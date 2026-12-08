@@ -19,6 +19,8 @@ end
 local FFlagCoreScriptSentrySetUser = require(script.Parent.Parent.Flags.FFlagCoreScriptSentrySetUser)
 local FFlagCoreScriptSentryReportTags = require(script.Parent.Parent.Flags.FFlagCoreScriptSentryReportTags)
 
+local FFlagCoreScriptSentryReportCountryCode = require(script.Parent.Parent.Flags.FFlagCoreScriptSentryReportCountryCode)
+
 local function getDeviceAttributes(runService)
 	local deviceAttributes = {}
 
@@ -63,6 +65,18 @@ local function getSentryUserId(appStorageService) -- 1 equivalent call inferred 
 	return HttpService:GenerateGUID(false)
 end
 
+local function getCountryCode(appStorageService) -- 1 equivalent call inferred from this helper
+	local success, result = pcall(function()
+		return appStorageService:GetItem("CountryCode")
+	end)
+
+	if success and result ~= nil and result ~= "" then
+		return result
+	end
+
+	return "Unknown"
+end
+
 local v = {
 	client_platform = "Platform",
 	place_id = "PlaceId",
@@ -95,6 +109,12 @@ local function createCoreScriptSentryReporter(data)
 
 		if FFlagCoreScriptSentryReportTags then
 			v3.tags = getTags(v3.attributes)
+		end
+
+		if FFlagCoreScriptSentryReportCountryCode then
+			v3.tags = v3.tags or {}
+			local tags = v3.tags
+			tags.country_code = getCountryCode(appStorageService) -- inferred equivalent call
 		end
 
 		if FFlagCoreScriptSentryReportDeviceContext then

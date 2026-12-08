@@ -1,9 +1,17 @@
-local ActionCreator = require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")
-local module2 = require("@luauforge/bundled/dGN")
+local makeActionCreator = require("@luauforge/bundled/dDA").makeActionCreator
+local fFlagLuaAppEnableOneByTwoTileFunnelTelemetry = require("@luauforge/bundled/dDQ").FFlagLuaAppEnableOneByTwoTileFunnelTelemetry
 
-return ActionCreator("SetGamePasses", function(p2, p3)
-	module2.isType(p2, "string", "universeId")
-	module2.isType(p3, "table", "passes")
+return makeActionCreator("SetGameGridFlexFeedItemInput", function(p2, p3, p4, p5, p6, isLastGameGrid)
+	if not fFlagLuaAppEnableOneByTwoTileFunnelTelemetry then
+		isLastGameGrid = nil
+	end
 
-	return { universeId = p2, passes = p3 }
+	return {
+		topicId = p2,
+		sortIndex = p3,
+		numberOfRows = p4,
+		itemsPerRow = p5,
+		entries = p6,
+		isLastGameGrid = isLastGameGrid
+	}
 end)

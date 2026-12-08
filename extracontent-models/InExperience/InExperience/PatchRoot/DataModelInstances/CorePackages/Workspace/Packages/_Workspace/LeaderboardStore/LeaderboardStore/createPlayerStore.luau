@@ -10,9 +10,6 @@ local isValidStat = require(script.Parent.isValidStat)
 local getScoreValue = require(script.Parent.getScoreValue)
 require(script.Parent.LeaderboardStoreTypes)
 
-local SharedFlags = require(parent.SharedFlags)
-local FFlagPlayerListFixLeaderstatsStacking = SharedFlags.FFlagPlayerListFixLeaderstatsStacking
-
 local _ = {
 	PlayerChildAdded = "PlayerChildAdded",
 	PlayerChildRemoved = "PlayerChildRemoved",
@@ -168,9 +165,7 @@ local function createPlayerStore(instance, callback, callback2, callback3, callb
 				end
 			end
 
-			if FFlagPlayerListFixLeaderstatsStacking then
-				callback5()
-			end
+			callback5()
 		end
 
 		callback4(team)

@@ -1,4 +1,7 @@
 local CorePackages = game:GetService("CorePackages")
+local PublishAssetPrompt = script:FindFirstAncestor("PublishAssetPrompt")
+local FFlagUseSignalsForPublishAssetPrompt = require(PublishAssetPrompt.Flags.FFlagUseSignalsForPublishAssetPrompt)
+local connectIECPromptWrapper = require(PublishAssetPrompt.connectIECPromptWrapper)
 local UserInputService = game:GetService("UserInputService")
 
 local UIBlox = require(CorePackages.Packages.UIBlox)
@@ -100,4 +103,12 @@ local function mapDispatchToProps(callback)
 	}
 end
 
-return RoactRodux.connect(mapStateToProps, mapDispatchToProps)(extended)
+local function mapSignalsToProps(p, p2)
+	return { resultModalType = p.getResultModalType(p2), closeResultModal = p.closeResultModal }
+end
+
+if FFlagUseSignalsForPublishAssetPrompt then
+	return (connectIECPromptWrapper(mapSignalsToProps)(extended))
+end
+
+return (RoactRodux.connect(mapStateToProps, mapDispatchToProps)(extended))

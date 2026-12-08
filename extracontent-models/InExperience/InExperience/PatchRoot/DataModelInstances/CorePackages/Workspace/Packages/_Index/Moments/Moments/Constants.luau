@@ -51,8 +51,12 @@ return {
 		Play = 6,
 		Purchase = 7,
 		CommentDelete = 8,
-		CommentSectionOpen = 9
+		CommentSectionOpen = 9,
+		AvatarOutfitTryOn = 10,
+		AvatarOutfitBuyScreenOpen = 11
 	},
+	RecommendationPreferenceTargetType = { User = 1, Universe = 2, CustomTag = 3 },
+	RecommendationPreferenceType = { AddFollow = 1, RemoveFollow = 2, AddMute = 3, RemoveMute = 4 },
 	CapturesAssetId = "rbxassetid://117011861606730",
 	HowToCaptureModalSteps = {
 		image1 = "rbxassetid://91055014485206",
@@ -61,5 +65,6 @@ return {
 	},
 	NonRootPlaceErrorMessages = "The Source Place and the Destination Place are not in the same Universe.",
 	UserCannotJoin = "A specified Member cannot join the Destination Place",
-	PostStatusToastNotificationType = "MomentPostStatus"
+	PostStatusToastNotificationType = "MomentPostStatus",
+	PostOutcomeToastNotificationType = "MomentPostOutcome"
 }

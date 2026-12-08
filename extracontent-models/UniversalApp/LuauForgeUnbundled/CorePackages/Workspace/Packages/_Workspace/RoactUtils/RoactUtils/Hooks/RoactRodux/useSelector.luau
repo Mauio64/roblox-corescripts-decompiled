@@ -8,7 +8,7 @@ local function fn(p2, p3): boolean
 	return p2 == p3
 end
 
-function LUAUFORGE_MODULE_GLOBALS_yb_useSelectorWithStore(current, callback, object)
+function LUAUWEAVE_MODULE_GLOBALS_yn_useSelectorWithStore(current, callback, object)
 	local v5, v6 = React.useReducer(function(p2)
 		return p2 + 1
 	end, 0)
@@ -119,14 +119,14 @@ function LUAUFORGE_MODULE_GLOBALS_yb_useSelectorWithStore(current, callback, obj
 	return v7
 end
 
-function LUAUFORGE_MODULE_GLOBALS_yb_useSelector(p2, p3)
+function LUAUWEAVE_MODULE_GLOBALS_yn_useSelector(p2, p3)
 	ArgCheck.isNotNil(p2, "selector")
 	ArgCheck.assert(Dash.isCallable(p2), "useSelector expects 'selector' to be callable")
 	ArgCheck.isTypeOrNil(p3, "function", "equalityFn")
 
 	local v6 = useStore()
 
-	return (LUAUFORGE_MODULE_GLOBALS_yb_useSelectorWithStore(p2, p3 or fn, v6))
+	return (LUAUWEAVE_MODULE_GLOBALS_yn_useSelectorWithStore(p2, p3 or fn, v6))
 end
 
-return LUAUFORGE_MODULE_GLOBALS_yb_useSelector
+return LUAUWEAVE_MODULE_GLOBALS_yn_useSelector

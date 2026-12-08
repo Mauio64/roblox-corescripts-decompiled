@@ -1,5 +1,1 @@
-return {
-	cleanText = require("@luauforge/bundled/iCI"),
-	retrieveDescendantText = require("@luauforge/bundled/iCJ"),
-	splitTextToReadableChunks = require("@luauforge/bundled/iCK")
-}
+return require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPresenceRefetchTelemetryRequestId")

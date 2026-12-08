@@ -8,6 +8,8 @@ local BannerButton = require(Components.BannerButton)
 local Constants = require(script.Parent.Parent.Parent.Constants)
 local MainRowPadding = Constants.GeneralFormatting.MainRowPadding
 
+local BorderGray = Constants.Color.BorderGray
+
 local extended = Roact.PureComponent:extend("CollapsibleSection")
 
 function extended:init()
@@ -26,6 +28,7 @@ end
 
 function extended.render(props)
 	local title = props.props.title
+	local headerNote = props.props.headerNote
 	local layoutOrder = props.props.layoutOrder
 	local expanded = props.state.expanded
 	local hideLines = props.props.hideLines
@@ -56,7 +59,19 @@ function extended.render(props)
 				bold = true,
 				size = UDim2.new(1, -20, 1, 0),
 				pos = UDim2.new(0, 20, 0, 0)
-			})
+			}),
+			Note = headerNote and Roact.createElement("TextLabel", {
+				Text = headerNote,
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, -8, 0.5, 0),
+				Size = UDim2.new(0, 0, 1, 0),
+				AutomaticSize = Enum.AutomaticSize.X,
+				Font = Constants.Font.MainWindow,
+				TextSize = Constants.DefaultFontSize.MainWindow - 2,
+				TextColor3 = BorderGray,
+				TextXAlignment = Enum.TextXAlignment.Right,
+				BackgroundTransparency = 1
+			}) or nil
 		}),
 		Content = 0
 	}

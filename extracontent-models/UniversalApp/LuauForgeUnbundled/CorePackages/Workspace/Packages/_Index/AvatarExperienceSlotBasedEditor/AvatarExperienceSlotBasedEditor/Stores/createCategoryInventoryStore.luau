@@ -10,6 +10,7 @@ require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedE
 local fFlagAXInventoryDurablesSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceSlotBasedEditor/AvatarExperienceFlags").FFlagAXInventoryDurablesSupport
 local fFlagAXBackgroundGeneration = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceSlotBasedEditor/AvatarExperienceFlags").FFlagAXBackgroundGeneration
 local fFlagAXRefetchInventoryOnUpdate = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceSlotBasedEditor/AvatarExperienceFlags").FFlagAXRefetchInventoryOnUpdate
+local fFlagAXEnableInventorySearch = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceSlotBasedEditor/AvatarExperienceFlags").FFlagAXEnableInventorySearch
 
 local function createCategoryInventoryStore()
 	local categoryInventoryStore = nil
@@ -75,7 +76,10 @@ local function createCategoryInventoryStore()
 			v5(v10)
 		end,
 		addResultsPage = function(p2, p3)
-			if fFlagAXRefetchInventoryOnUpdate and p3 ~= nil and p3 ~= signal3(false) then
+			if
+				fFlagAXRefetchInventoryOnUpdate and p3 ~= nil and p3 ~= signal3(false)
+				or fFlagAXEnableInventorySearch and p3 ~= nil and p3 ~= signal3(false)
+			then
 				return
 			end
 

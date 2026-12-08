@@ -8,15 +8,11 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfileP
 local RoactUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/RoactUtils")
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useEffectOnce = RoactUtils.Hooks.useEffectOnce
-local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 
 local navigateDown = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/NavigationRodux").Thunks.NavigateDown
 local fFlagSignalsNavP3Dispatch = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagSignalsNavP3Dispatch
 
 local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/RobloxAppNavigation").NavigationCommands else nil
-
-local module4 = require("@luauforge/bundled/fue")
-local networkStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Networking/myRoduxNetworking").Enum.NetworkStatus
 
 local useProfileActions = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useProfileActions")
 local useProfileJsonComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useProfileJsonComponent")
@@ -30,11 +26,9 @@ local FFlagPortEnableCommunityVerificationModal = require("@game/CorePackages/Wo
 
 local FFlagEnableProfilePlatformDisabledReasonText = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagEnableProfilePlatformDisabledReasonText")
 local FFlagProfilePlatformAddCurrentlyPlaying = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformAddCurrentlyPlaying")
-
-local FFlagProfilePlatformPresenceStoreMigration = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformPresenceStoreMigration")
 local fFlagJoinabilityCTARefactor = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagJoinabilityCTARefactor
 
-local v5 = if FFlagProfilePlatformPresenceStoreMigration then require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/DataHydration").Presence.PresenceStore.get() else nil
+local v5 = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/DataHydration").Presence.PresenceStore.get()
 
 local useProfileAnalyticsContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Contexts/useProfileAnalyticsContext")
 local EventNames = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Analytics/EventNames")
@@ -104,107 +98,89 @@ local function useMapJsonToButtonList(p2)
 	local v8 = useProfileActions(Enums.ButtonSurface.Actions)
 	local profileType = useProfileWrapperContext().profileType
 	local v9 = useProfileAnalyticsContext()
-	local v10
-
-	if not FFlagProfilePlatformPresenceStoreMigration then
-		v10 = useSelector(function(p3): boolean
-			return module4.GetPresencesFromUserIds.getStatus(p3, p2) == networkStatus.NotStarted
-		end)
-	end
 
 	if FFlagProfilePlatformAddCurrentlyPlaying then
 		React.useEffect(function()
 			if v7.buttons and hasJoinExperience(v7.buttons) then
-				if FFlagProfilePlatformPresenceStoreMigration then
-					v5.RefreshPresenceByUserId(p2)
-				else
-					v6(module4.GetPresencesFromUserIds.API({ p2 }))
-				end
+				v5.RefreshPresenceByUserId(p2)
 			end
 		end, { v7.buttons, v6, p2 })
 	else
 		local function fn()
-			if FFlagProfilePlatformPresenceStoreMigration then
-				v5.RefreshPresenceByUserId(p2)
-			else
-				v6(module4.GetPresencesFromUserIds.API({ p2 }))
-			end
+			v5.RefreshPresenceByUserId(p2)
 		end
 
-		useEffectOnce(
-			fn,
-			v7.buttons ~= nil and hasJoinExperience(v7.buttons) and (FFlagProfilePlatformPresenceStoreMigration and true or v10)
-		)
+		useEffectOnce(fn, v7.buttons ~= nil and hasJoinExperience(v7.buttons) and true)
 	end
 
 	return (React.useMemo(function()
 		local result = {}
 
-		for i, v11 in ipairs(v7.buttons or {}) do
-			local v12 = v8[v11.type]
+		for i, v10 in ipairs(v7.buttons or {}) do
+			local v11 = v8[v10.type]
 
-			if v12 then
-				local clone = table.clone(v12)
-				local v13 = contextualMenuItemsFromJsonActions(v11.subActions, v8, profileType)
+			if v11 then
+				local clone = table.clone(v11)
+				local v12 = contextualMenuItemsFromJsonActions(v10.subActions, v8, profileType)
 
-				if fFlagEnableProfilePlatformDisabledActions and v11.disabledReason then
+				if fFlagEnableProfilePlatformDisabledActions and v10.disabledReason then
 					if
 						FFlagEnableCommunityVerificationModal
-						and v11.type == Enums.ProfileActions.JoinCommunity
-						and (v11.disabledReason == Enums.DisabledReasons.InsufficientVerificationLevelLow or v11.disabledReason == Enums.DisabledReasons.InsufficientVerificationLevelMedium or v11.disabledReason == Enums.DisabledReasons.InsufficientVerificationLevelHigh)
+						and v10.type == Enums.ProfileActions.JoinCommunity
+						and (v10.disabledReason == Enums.DisabledReasons.InsufficientVerificationLevelLow or v10.disabledReason == Enums.DisabledReasons.InsufficientVerificationLevelMedium or v10.disabledReason == Enums.DisabledReasons.InsufficientVerificationLevelHigh)
 					then
-						local v14 = if FFlagEnableCommunityVerificationModal and FFlagPortEnableCommunityVerificationModal then iconName.LockClosed else nil
-						clone.icon = v14
+						local v13 = if FFlagEnableCommunityVerificationModal and FFlagPortEnableCommunityVerificationModal then iconName.LockClosed else nil
+						clone.icon = v13
 
 						clone.onActivated = {
 							[profileType] = function()
-								local v15 = {
+								local v14 = {
 									name = Enums.Screens.CommunityVerificationModal,
-									extraProps = { disabledReason = v11.disabledReason }
+									extraProps = { disabledReason = v10.disabledReason }
 								}
 
 								if fFlagSignalsNavP3Dispatch then
-									return navigationCommands.down(navigationCommands.fromLegacyPage(v15))
+									return navigationCommands.down(navigationCommands.fromLegacyPage(v14))
 								end
 
-								return v6(navigateDown(v15))
+								return v6(navigateDown(v14))
 							end
 						}
 					else
 						clone.isDisabled = true
 
-						local v14 = if FFlagEnableProfilePlatformDisabledReasonText then v11.disabledReason else nil
-						clone.disabledReason = v14
+						local v13 = if FFlagEnableProfilePlatformDisabledReasonText then v10.disabledReason else nil
+						clone.disabledReason = v13
 					end
 				end
 
-				local v14
+				local v13
 
 				if #result == 0 and not clone.isDisabled then
-					v14 = clone.variant or buttonVariant.Emphasis
+					v13 = clone.variant or buttonVariant.Emphasis
 				else
-					v14 = buttonVariant.Standard
+					v13 = buttonVariant.Standard
 				end
 
-				local v15 = profileMenuItemFromResolvedAction(v11.type, clone, profileType)
+				local v14 = profileMenuItemFromResolvedAction(v10.type, clone, profileType)
 
-				if v15 then
+				if v14 then
 					table.insert(result, {
-						contextualMenuItems = v13,
-						menuItem = v15,
-						buttonStyle = v14,
+						contextualMenuItems = v12,
+						menuItem = v14,
+						buttonStyle = v13,
 						isLoading = clone.isLoading,
 						disabledReason = clone.disabledReason
 					})
 				end
 			else
-				warn("useMapJsonToButtonList: unrecognized action type", v11.type)
+				warn("useMapJsonToButtonList: unrecognized action type", v10.type)
 			end
 		end
 
-		local v11 = contextualMenuItemsFromJsonActions(v7.contextual, v8, profileType)
+		local v10 = contextualMenuItemsFromJsonActions(v7.contextual, v8, profileType)
 
-		if #v11 > 0 then
+		if #v10 > 0 then
 			table.insert(result, {
 				menuItem = {
 					id = Enums.ProfileActions.ContextualOverflow,
@@ -213,7 +189,7 @@ local function useMapJsonToButtonList(p2)
 						v9.fireAnalyticsEvent(EventNames.ContextualMenuButton)
 					end
 				},
-				contextualMenuItems = v11,
+				contextualMenuItems = v10,
 				buttonStyle = buttonVariant.Standard
 			})
 		end

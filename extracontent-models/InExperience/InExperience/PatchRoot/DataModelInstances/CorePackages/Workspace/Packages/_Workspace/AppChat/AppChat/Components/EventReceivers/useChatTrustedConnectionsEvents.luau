@@ -23,9 +23,6 @@ local Cryo = require(parent.Cryo)
 local Logger = require(AppChat.Logger)
 local v = Logger:new(script.Name)
 
-local SharedFlags = require(parent.SharedFlags)
-local FFlagAppChatConversationTrustedFriendUpsellBanner = SharedFlags.FFlagAppChatConversationTrustedFriendUpsellBanner
-
 local function useChatTrustedConnectionsEvents(p)
 	local v2 = useDispatch()
 	local v3 = useSelector(function(p2)
@@ -101,14 +98,12 @@ local function useChatTrustedConnectionsEvents(p)
 			end
 
 			v9(v10)
-		elseif eventType == TrustedConnections.EventTypes.TrustedConnectionRequestSent then
-			if v10 ~= v6 then
-				v7(v10)
-			elseif FFlagAppChatConversationTrustedFriendUpsellBanner then
-				v7(target)
-			end
-		else
+		elseif eventType ~= TrustedConnections.EventTypes.TrustedConnectionRequestSent then
 			v:debug("EventType: " .. tostring(eventType) .. " is not suppoprted.")
+		elseif v10 == v6 then
+			v7(target)
+		else
+			v7(v10)
 		end
 	end, { v6, v7, v8, v9 })
 end

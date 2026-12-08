@@ -4,20 +4,28 @@ local parent = Moments.Parent
 local Players = game:GetService("Players")
 
 local BuilderIcons = require(parent.BuilderIcons)
+local FocusNavigationUtils = require(parent.FocusNavigationUtils)
 local Foundation = require(parent.Foundation)
+local InputHandlers = require(parent.InputHandlers)
 local Localization = require(parent.Localization)
 local MomentsCommon = require(parent.MomentsCommon)
 require(parent.MomentsTypes)
 local React = require(parent.React)
+local ReactFocusNavigation = require(parent.ReactFocusNavigation)
+local ReactUtils = require(parent.ReactUtils)
 local SharedFlags = require(parent.SharedFlags)
 local SignalsReact = require(parent.SignalsReact)
 local Speaker = BuilderIcons.Icon.Speaker
 local SpeakerSlash = BuilderIcons.Icon.SpeakerSlash
 local ThreeDotsVertical = BuilderIcons.Icon.ThreeDotsVertical
 
+local FocusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum
+local FocusNavigationEventNameEnum = FocusNavigationUtils.FocusNavigationEventNameEnum
 local IconButton = Foundation.IconButton
 local Menu = Foundation.Menu
 local View = Foundation.View
+local useFocusOnMount = FocusNavigationUtils.useFocusOnMount
+local useFocusRoot = FocusNavigationUtils.useFocusRoot
 
 local useLocalization = Localization.Hooks.useLocalization
 local useToggleState = MomentsCommon.Hooks.useToggleState
@@ -50,6 +58,7 @@ local FFlagMomentsRenderAvatarPostsInFeed = SharedFlags.FFlagMomentsRenderAvatar
 local FFlagMomentsServeEDPVideos = SharedFlags.FFlagMomentsServeEDPVideos
 local defineFastFlag = game:DefineFastFlag("MomentsUseSmallOverflowMenu", false)
 local defineFastFlag2 = game:DefineFastFlag("MomentsReportButtonAnalytics", false)
+local FFlagMomentsContextualMenuFocusNavigation = require(Moments.Flags.FFlagMomentsContextualMenuFocusNavigation)
 
 local FFlagMomentsPersonalizedRecommendationsEntryPoint = require(Moments.Flags.FFlagMomentsPersonalizedRecommendationsEntryPoint)
 local FFlagMomentsCreatorAnalytics = require(Moments.Flags.FFlagMomentsCreatorAnalytics)
@@ -95,6 +104,90 @@ local frozen = table.freeze({
 	label = "Feature.AccountSettings.Heading.Tab.PersonalizedRecommendations"
 })
 
+local navigateBacks = {
+	[Enum.KeyCode.ButtonB] = FocusNavigationEventNameEnum.NavigateBack,
+	[Enum.KeyCode.Escape] = FocusNavigationEventNameEnum.NavigateBack
+}
+
+local function useContextualMenuFocusNavigation(enabled: boolean, isDisabled: boolean, disable)
+	local GuiService = game:GetService("GuiService")
+	local v2 = ReactFocusNavigation.useFocusGuiObject()
+	local v3 = FocusNavigationUtils.FocusNavigableSurfaceRegistry.useRegistryEntry(FocusNavigableSurfaceIdentifierEnum.ModerationOverlay)
+
+	local v4 = FocusNavigationUtils.FocusNavigableSurfaceRegistry.useRegistryEntry(FocusNavigableSurfaceIdentifierEnum.CentralOverlay)
+
+	local ref = React.useRef(nil)
+	local ref2 = React.useRef(nil)
+	local v5
+
+	if v4 == nil then
+		v5 = false
+	else
+		v5 = ref.current == nil or not ref.current:IsDescendantOf(v4)
+	end
+
+	local closeMenu = React.useCallback(function()
+		local selectedCoreObject = GuiService.SelectedCoreObject
+		local current = ref2.current
+		local v6
+
+		if current == nil or selectedCoreObject == nil then
+			v6 = false
+		else
+			v6 = selectedCoreObject == current or selectedCoreObject:IsDescendantOf(current)
+		end
+
+		disable()
+
+		if v6 and ref.current ~= nil and not isDisabled then
+			v2(ref.current, false)
+		end
+	end, { GuiService, disable, v2, isDisabled })
+
+	local eventHandlers = React.useMemo(function()
+		return {
+			[FocusNavigationEventNameEnum.NavigateBack] = {
+				handler = InputHandlers.onRelease(function(object)
+					closeMenu()
+					object:cancel()
+				end)
+			}
+		}
+	end, { closeMenu })
+
+	local v6 = {
+		surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.ContextualMenu,
+		isFocusable = enabled,
+		isAutoFocusRoot = 0,
+		shouldRestoreFocus = false,
+		eventMap = 0,
+		eventHandlers = 0
+	}
+
+	if enabled then
+		if v3 == nil then
+			enabled = not v5
+		else
+			enabled = false
+		end
+	end
+
+	v6.isAutoFocusRoot = enabled
+
+	v6.eventMap = navigateBacks
+	v6.eventHandlers = eventHandlers
+	local v7 = useFocusRoot(v6)
+
+	local v8, v9 = ReactFocusNavigation.useDefaultFocusBehavior(v7)
+	local defaultFocusRef = useFocusOnMount(v8)
+	return {
+		menuRef = ReactUtils.useComposedRef(v9, ref2),
+		defaultFocusRef = defaultFocusRef,
+		triggerRef = ref,
+		closeMenu = closeMenu
+	}
+end
+
 return function(props)
 	local v2 = useLocalization(v)
 
@@ -125,26 +218,40 @@ return function(props)
 
 	local openMomentsFeedReport = useMomentsHost().openMomentsFeedReport
 	local v7 = useToggleState()
+
+	local v8 = v7.disable
+	local menuRef, defaultFocusRef, triggerRef
+
+	if FFlagMomentsContextualMenuFocusNavigation then
+		local v9 = useContextualMenuFocusNavigation(v7.enabled, props.isDisabled, v7.disable)
+		menuRef = v9.menuRef
+		defaultFocusRef = v9.defaultFocusRef
+		triggerRef = v9.triggerRef
+		v8 = v9.closeMenu
+	else
+		defaultFocusRef = nil
+	end
+
 	local state, setState = React.useState(false)
 	local state2 = nil
-	local v8 = nil
-	local v9, onCancel, onContinue
+	local v9 = nil
+	local v10, onCancel, onContinue
 
 	if FFlagMomentsServeEDPVideos then
 		local setState2
 		state2, setState2 = React.useState(false)
-		v8 = setState2
+		v9 = setState2
 
 		local ref = React.useRef(nil)
 
-		v9 = React.useCallback(function(current)
+		v10 = React.useCallback(function(current)
 			ref.current = current
-			v8(true)
+			v9(true)
 		end, {})
 
 		onCancel = React.useCallback(function()
 			ref.current = nil
-			v8(false)
+			v9(false)
 		end, {})
 
 		onContinue = React.useCallback(function()
@@ -156,7 +263,7 @@ return function(props)
 			end
 		end, { onCancel })
 	else
-		v9 = nil
+		v10 = nil
 		onCancel = nil
 	end
 
@@ -166,7 +273,7 @@ return function(props)
 	local useCallback = React.useCallback
 	local function fn()
 		if v7.enabled then
-			v7.disable()
+			v8()
 			return
 		end
 
@@ -182,13 +289,13 @@ return function(props)
 				feedItemId = recommendationMetadata.feedItemId
 			end
 
-			local v10
+			local v11
 
 			if recommendationMetadata ~= nil then
-				v10 = recommendationMetadata.tracingId
+				v11 = recommendationMetadata.tracingId
 			end
 
-			local feedActionFields = makeFeedActionFields(momentId, feedItemId, v10, "overflow")
+			local feedActionFields = makeFeedActionFields(momentId, feedItemId, v11, "overflow")
 
 			if feedActionFields ~= nil then
 				feedActionFields.isOwnMoment = tostring(isOwnMoment(props.moment)) -- inferred equivalent call
@@ -199,73 +306,72 @@ return function(props)
 
 	local enabled = v7.enabled
 	local enable = v7.enable
-	local disable = v7.disable
-	local v10
+	local v11
 
 	if FFlagMomentsOverflowButtonAnalytics then
-		v10 = props.moment
+		v11 = props.moment
 	else
-		v10 = false
+		v11 = false
 	end
 
-	local onActivated = useCallback(fn, { enabled, enable, disable, v10 })
+	local onActivated = useCallback(fn, { enabled, enable, v8, v11 })
 
-	local v11 = useMomentsSession()
+	local v12 = useMomentsSession()
 	local momentsPreferencesStore = GetMomentsPreferencesStore(false)
 	local moderatedItemsStore = GetModeratedItemsStore(false)
 	local toastStore = GetToastStore(false)
 
-	local v12 = SignalsReact.useSignalState(v11.getHideDetails)
-	local v13 = SignalsReact.useSignalState(momentsPreferencesStore.getMinimized)
+	local v13 = SignalsReact.useSignalState(v12.getHideDetails)
+	local v14 = SignalsReact.useSignalState(momentsPreferencesStore.getMinimized)
 
 	local onActivated2 = React.useCallback(function()
-		v7.disable()
-		v11.toggleFeedDetailVisibility()
+		v8()
+		v12.toggleFeedDetailVisibility()
 		fireAnalyticsEvent(EventNames.FeedHideDetailsButtonPressed, {
 			momentId = props.moment.momentId
 		})
-	end, { props.moment, v7.disable, v11.toggleFeedDetailVisibility })
+	end, { props.moment, v8, v12.toggleFeedDetailVisibility })
 
 	local onActivated3 = React.useCallback(function()
-		v7.disable()
+		v8()
 		momentsPreferencesStore.toggleFeedScaleType()
 		fireAnalyticsEvent(EventNames.FeedMinimizeButtonPressed, {
 			momentId = props.moment.momentId
 		})
-	end, { props.moment, v7.disable, momentsPreferencesStore.toggleFeedScaleType })
+	end, { props.moment, v8, momentsPreferencesStore.toggleFeedScaleType })
 
 	local onActivated4 = React.useCallback(function()
 		if checkDebugAccess() then
 			momentsPreferencesStore.toggleFeedDebugMode()
 		end
 
-		v7.disable()
-	end, { v7.disable, momentsPreferencesStore.toggleFeedDebugMode })
+		v8()
+	end, { v8, momentsPreferencesStore.toggleFeedDebugMode })
 
 	local onSubmitReport = React.useCallback(function(p: string?, flag: boolean?, flag2: boolean?)
 		if not props.moment then
 			return nil
 		end
 
-		local success, result, v14
+		local success, result, v15
 
 		if flag2 then
 			success = true
 			result = true
 		else
-			success, result, v14 = pcall(function()
+			success, result, v15 = pcall(function()
 				return reportMoment(props.moment.recommendationMetadata.feedItemId, p):await()
 			end)
 		end
 
 		local recommendationMetadata = props.moment.recommendationMetadata
-		local v15
+		local v16
 
 		if FFlagMomentsRecommendationContentType then
-			v15 = props.contentType
+			v16 = props.contentType
 		end
 
-		local recommendationAttribution = makeRecommendationAttribution(recommendationMetadata, nil, v15)
+		local recommendationAttribution = makeRecommendationAttribution(recommendationMetadata, nil, v16)
 
 		if recommendationAttribution then
 			local success2, result2 = pcall(function()
@@ -298,8 +404,8 @@ return function(props)
 			})
 		end
 
-		if success and result and type(v14) == "table" then
-			return v14.reportCode
+		if success and result and type(v15) == "table" then
+			return v15.reportCode
 		end
 
 		return nil
@@ -314,7 +420,7 @@ return function(props)
 
 	local useCallback2 = React.useCallback
 	local function fn2()
-		v7.disable()
+		v8()
 
 		if defineFastFlag2 then
 			reportMomentsEngagement("report_click")
@@ -328,7 +434,7 @@ return function(props)
 
 		if feedItemId and openMomentsFeedReport then
 			reportModalCovering.setCovering(true)
-			local v14 = {
+			local v15 = {
 				feedItemId = feedItemId,
 				momentId = props.moment.momentId,
 				universeId = FFlagMomentsServeEDPVideos and (props.moment.metadata.universeId or 0) or nil,
@@ -352,15 +458,15 @@ return function(props)
 				isEdpVideo = v6
 			end
 
-			v14.isEdpVideo = isEdpVideo
+			v15.isEdpVideo = isEdpVideo
 			local onEdpVideoIpReport
 
 			if FFlagMomentsServeEDPVideos then
-				onEdpVideoIpReport = v9
+				onEdpVideoIpReport = v10
 			end
 
-			v14.onEdpVideoIpReport = onEdpVideoIpReport
-			openMomentsFeedReport(v14)
+			v15.onEdpVideoIpReport = onEdpVideoIpReport
+			openMomentsFeedReport(v15)
 		else
 			if FFlagMomentsServeEDPVideos and v6 then
 				return
@@ -370,22 +476,21 @@ return function(props)
 		end
 	end
 
-	local disable2 = v7.disable
-	local v14
+	local v15
 
 	if FFlagMomentsServeEDPVideos then
-		v14 = v9
+		v15 = v10
 	end
 
 	local moment = props.moment
-	local v15 = if FFlagMomentsServeEDPVideos then v6 else false
+	local v16 = if FFlagMomentsServeEDPVideos then v6 else false
 	local onActivated5 = useCallback2(fn2, {
-		disable2,
+		v8,
 		onSubmitReport,
 		openMomentsFeedReport,
-		v14,
+		v15,
 		moment,
-		v15
+		v16
 	})
 
 	local onClose = React.useCallback(function()
@@ -399,66 +504,25 @@ return function(props)
 	end, {})
 
 	local onActivated6 = React.useCallback(function()
-		v7.disable()
+		v8()
 
-		local requestDeletion = v11.requestDeletion
+		local requestDeletion = v12.requestDeletion
 		local momentId = props.moment.momentId
 		local feedItemId = props.moment.recommendationMetadata and props.moment.recommendationMetadata.feedItemId
-		local v16
+		local v17
 
 		if props.moment.recommendationMetadata then
-			v16 = props.moment.recommendationMetadata.tracingId
+			v17 = props.moment.recommendationMetadata.tracingId
 		end
 
-		requestDeletion(momentId, feedItemId, v16)
-	end, { props.moment, v7.disable, v11.requestDeletion })
+		requestDeletion(momentId, feedItemId, v17)
+	end, { props.moment, v8, v12.requestDeletion })
 	local onActivated7
 
 	if FFlagMomentsCreatorAnalytics then
 		onActivated7 = React.useCallback(function()
-			v7.disable()
+			v8()
 
-			local recommendationMetadata = props.moment.recommendationMetadata
-
-			local momentId = props.moment.momentId
-			local feedItemId
-
-			if recommendationMetadata ~= nil then
-				feedItemId = recommendationMetadata.feedItemId
-			end
-
-			local v16
-
-			if recommendationMetadata ~= nil then
-				v16 = recommendationMetadata.tracingId
-			end
-
-			local feedActionFields = makeFeedActionFields(momentId, feedItemId, v16, "analytics")
-
-			if feedActionFields ~= nil then
-				fireAnalyticsEvent(EventNames.FeedAnalyticsButtonPressed, feedActionFields)
-			end
-
-			if GetFFlagMomentsCoachmarkPersistence() then
-				dismissPostInsightsCoachmark()
-			end
-
-			if props.momentStore ~= nil then
-				getPostInsightsPageStore(false).open({
-					moment = props.moment,
-					momentStore = props.momentStore
-				})
-			end
-		end, { props.moment, props.momentStore or false, v7.disable })
-	else
-		onActivated7 = nil
-	end
-
-	local v16
-
-	if FFlagMomentsPersonalizedRecommendationsEntryPoint then
-		v16 = React.useCallback(function()
-			v7.disable()
 			local recommendationMetadata = props.moment.recommendationMetadata
 
 			local momentId = props.moment.momentId
@@ -474,7 +538,48 @@ return function(props)
 				v17 = recommendationMetadata.tracingId
 			end
 
-			local feedActionFields = makeFeedActionFields(momentId, feedItemId, v17, "personalized_recommendations")
+			local feedActionFields = makeFeedActionFields(momentId, feedItemId, v17, "analytics")
+
+			if feedActionFields ~= nil then
+				fireAnalyticsEvent(EventNames.FeedAnalyticsButtonPressed, feedActionFields)
+			end
+
+			if GetFFlagMomentsCoachmarkPersistence() then
+				dismissPostInsightsCoachmark()
+			end
+
+			if props.momentStore ~= nil then
+				getPostInsightsPageStore(false).open({
+					moment = props.moment,
+					momentStore = props.momentStore
+				})
+			end
+		end, { props.moment, props.momentStore or false, v8 })
+	else
+		onActivated7 = nil
+	end
+
+	local v17
+
+	if FFlagMomentsPersonalizedRecommendationsEntryPoint then
+		v17 = React.useCallback(function()
+			v8()
+			local recommendationMetadata = props.moment.recommendationMetadata
+
+			local momentId = props.moment.momentId
+			local feedItemId
+
+			if recommendationMetadata ~= nil then
+				feedItemId = recommendationMetadata.feedItemId
+			end
+
+			local v18
+
+			if recommendationMetadata ~= nil then
+				v18 = recommendationMetadata.tracingId
+			end
+
+			local feedActionFields = makeFeedActionFields(momentId, feedItemId, v18, "personalized_recommendations")
 
 			if feedActionFields ~= nil then
 				fireAnalyticsEvent(EventNames.FeedPersonalizedRecommendationsButtonPressed, feedActionFields)
@@ -492,9 +597,9 @@ return function(props)
 			)
 
 			accountSettingsCovering.setCovering(true)
-		end, { props.moment, v7.disable })
+		end, { props.moment, v8 })
 	else
-		v16 = nil
+		v17 = nil
 	end
 
 	local onActivated8 = React.useCallback(function()
@@ -505,66 +610,67 @@ return function(props)
 		props.playbackVolume.toggle()
 	end, { props.isDisabled, props.playbackVolume })
 
-	local v17 = React.useCallback(function()
+	local v18 = React.useCallback(function()
 		if props.isDisabled then
 			return
 		end
 
-		local v17
+		local v18
 
 		if props.playbackVolume.isMuted then
-			v17 = EventNames.FeedUnmuteButtonPressed
+			v18 = EventNames.FeedUnmuteButtonPressed
 		else
-			v17 = EventNames.FeedMuteButtonPressed
+			v18 = EventNames.FeedMuteButtonPressed
 		end
 
-		fireAnalyticsEvent(v17, { momentId = props.moment.momentId })
+		fireAnalyticsEvent(v18, { momentId = props.moment.momentId })
 
 		props.playbackVolume.toggle()
 	end, { props.isDisabled, props.playbackVolume, props.moment })
 
 	if props.isFeedMuteButtonAnalyticsEnabled then
-		onActivated8 = v17
+		onActivated8 = v18
 	end
 
-	local v18 = FFlagMomentsPersonalizedRecommendationsEntryPoint
+	local v19 = FFlagMomentsPersonalizedRecommendationsEntryPoint
 		and v4
 		and v3.recommendationSource == RecommendationSource.Trending
 
 	local useMemo = React.useMemo
 	local function fn3()
-		local v19 = {
+		local v20 = {
 			id = "details",
-			icon = v12 and "icons/actions/viewOn" or "icons/actions/viewOff",
+			icon = v13 and "icons/actions/viewOn" or "icons/actions/viewOff",
+			ref = defaultFocusRef,
 			text = 0,
 			onActivated = 0
 		}
 
-		local text3 = if v12 then v2.showDetails else v2.hideDetails
-		v19.text = text3
-		v19.onActivated = onActivated2
-		local items = { v19 }
+		local text3 = if v13 then v2.showDetails else v2.hideDetails
+		v20.text = text3
+		v20.onActivated = onActivated2
+		local items = { v20 }
 
 		if not v5 then
-			local v20 = {
+			local v21 = {
 				id = "minimize",
-				icon = v13 and "icons/actions/previewExpand" or "icons/actions/previewShrink",
+				icon = v14 and "icons/actions/previewExpand" or "icons/actions/previewShrink",
 				text = 0,
 				onActivated = 0
 			}
 
-			local text4 = if v13 then v2.expand else v2.minimize
-			v20.text = text4
-			v20.onActivated = onActivated3
-			table.insert(items, v20)
+			local text4 = if v14 then v2.expand else v2.minimize
+			v21.text = text4
+			v21.onActivated = onActivated3
+			table.insert(items, v21)
 		end
 
-		local v20
+		local v21
 
 		if props.moment.recommendationMetadata == nil or props.moment.recommendationMetadata.feedItemId == nil then
-			v20 = false
+			v21 = false
 		else
-			v20 = props.moment.recommendationMetadata.feedItemId ~= ""
+			v21 = props.moment.recommendationMetadata.feedItemId ~= ""
 		end
 
 		if FFlagMomentsServeEDPVideos and v6 then
@@ -576,14 +682,14 @@ return function(props)
 			})
 		else
 			local creatorId = props.moment.creatorId
-			local v21
+			local v22
 
 			if LocalPlayer then
-				v21 = LocalPlayer.UserId
+				v22 = LocalPlayer.UserId
 			end
 
-			if creatorId == v21 or not v20 then
-				if v20 and (not FFlagMomentsOptimisticProfilePending or props.moment.status ~= "Pending") then
+			if creatorId == v22 or not v21 then
+				if v21 and (not FFlagMomentsOptimisticProfilePending or props.moment.status ~= "Pending") then
 					table.insert(items, {
 						id = "delete",
 						icon = "icons/actions/delete",
@@ -624,9 +730,9 @@ return function(props)
 			})
 		end
 
-		local onActivated9 = v16
+		local onActivated9 = v17
 
-		if v18 and onActivated9 ~= nil then
+		if v19 and onActivated9 ~= nil then
 			return {
 				{ items = items },
 				{
@@ -646,28 +752,28 @@ return function(props)
 	end
 
 	local moment2 = props.moment
-	local v19 = if FFlagMomentsServeEDPVideos then v6 else false
-	local v20
-
-	if FFlagMomentsCreatorAnalytics then
-		v20 = props.momentStore or false
-	else
-		v20 = false
-	end
-
+	local v20 = if FFlagMomentsServeEDPVideos then v6 else false
 	local v21
 
 	if FFlagMomentsCreatorAnalytics then
-		v21 = onActivated7 or false
+		v21 = props.momentStore or false
 	else
 		v21 = false
 	end
 
-	local v22 = if FFlagMomentsCreatorAnalytics then text else false
-	local items = useMemo(fn3, {
+	local v22
+
+	if FFlagMomentsCreatorAnalytics then
+		v22 = onActivated7 or false
+	else
+		v22 = false
+	end
+
+	local v23 = if FFlagMomentsCreatorAnalytics then text else false
+	local v24 = {
 		moment2,
-		v12,
 		v13,
+		v14,
 		v5,
 		v2,
 		onActivated4,
@@ -675,21 +781,33 @@ return function(props)
 		onActivated3,
 		onActivated5,
 		onActivated6,
-		v19,
 		v20,
 		v21,
 		v22,
-		v18,
-		v16 or false,
-		text2
-	})
+		v23,
+		v19,
+		v17 or false,
+		nil,
+		nil
+	}
+	local v25
+
+	if FFlagMomentsContextualMenuFocusNavigation then
+		v25 = defaultFocusRef or false
+	else
+		v25 = false
+	end
+
+	v24[17], v24[18] = text2, v25
+	local items = useMemo(fn3, v24)
 
 	local createElement = React.createElement
-	local v23 = {
+	local v26 = {
 		align = Foundation.Enums.PopoverAlign.End,
 		isOpen = v7.enabled,
 		items = items,
 		onPressedOutside = v7.disable,
+		ref = menuRef,
 		side = Foundation.Enums.PopoverSide.Left,
 		size = 0
 	}
@@ -699,12 +817,13 @@ return function(props)
 		size = Foundation.Enums.InputSize.Small
 	end
 
-	v23.size = size
-	local element = createElement(Menu, v23, {
+	v26.size = size
+	local element = createElement(Menu, v26, {
 		ContextualMenuButton = React.createElement(IconButton, {
 			icon = ThreeDotsVertical,
 			isDisabled = props.isDisabled,
 			onActivated = onActivated,
+			ref = triggerRef,
 			size = Foundation.Enums.InputSize.Large,
 			testId = "FeedContextualMenuButton"
 		})
@@ -712,13 +831,13 @@ return function(props)
 
 	if FFlagMomentsCreatorAnalytics and GetFFlagMomentsCoachmarkPersistence() and props.momentStore ~= nil then
 		local creatorId = props.moment.creatorId
-		local v24
+		local v27
 
 		if LocalPlayer then
-			v24 = LocalPlayer.UserId
+			v27 = LocalPlayer.UserId
 		end
 
-		if creatorId == v24 then
+		if creatorId == v27 then
 			element = React.createElement(
 				PostInsightsCoachmark,
 				{
@@ -759,7 +878,7 @@ return function(props)
 
 	if props.isFeedMuteEnabled then
 		local createElement2 = React.createElement
-		local v24 = { LayoutOrder = props.layoutOrder, tag = "col align-x-right auto-xy" }
+		local v27 = { LayoutOrder = props.layoutOrder, tag = "col align-x-right auto-xy" }
 
 		local createElement3 = React.createElement
 
@@ -772,7 +891,7 @@ return function(props)
 			icon = Speaker
 		end
 
-		local v25 = {
+		local v28 = {
 			MuteAndMenuRow = createElement3(
 				View,
 				{ LayoutOrder = 1, tag = "row align-x-right align-y-center gap-xsmall auto-xy" },
@@ -796,17 +915,17 @@ return function(props)
 			edpVideoIpReportDialog = nil
 		end
 
-		v25.EdpVideoIpReportDialog = edpVideoIpReportDialog
-		return createElement2(View, v24, v25)
+		v28.EdpVideoIpReportDialog = edpVideoIpReportDialog
+		return createElement2(View, v27, v28)
 	else
 		local createElement2 = React.createElement
-		local v24 = { LayoutOrder = props.layoutOrder, tag = "col align-x-center auto-xy" }
+		local v27 = { LayoutOrder = props.layoutOrder, tag = "col align-x-center auto-xy" }
 
 		if not FFlagMomentsServeEDPVideos then
 			edpVideoIpReportDialog = nil
 		end
 
-		return createElement2(View, v24, {
+		return createElement2(View, v27, {
 			ContextMenuPopover = element,
 			ReportDialog = element2,
 			IpConfirmationDialog = ipConfirmationDialog,

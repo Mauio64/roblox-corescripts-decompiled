@@ -7,10 +7,16 @@ local mergeListsWithoutDuplicates = require("@game/CorePackages/Workspace/Packag
 require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/Signals")
 local localUserIdStore = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/LocalUserIdStore").LocalUserIdStore
 local fFlagShowRequestsInCarouselForAllUsers = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagShowRequestsInCarouselForAllUsers
+local fFlagFriendsStoresRealtimeListener = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagFriendsStoresRealtimeListener
+
+local fFlagAddFriendsPageUpdateOnNewFriendshipRequest = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagAddFriendsPageUpdateOnNewFriendshipRequest
+local fFlagAddFriendsPageKeepAcceptedRequest = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagAddFriendsPageKeepAcceptedRequest
 
 local Requests = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/FriendsRequests/Requests")
 require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/FriendsRequests/FriendsRequestsStoreTypes")
 local FriendsStore = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Friends/FriendsStore")
+local FriendshipNotifications = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Friends/FriendshipNotifications")
+local eventType = FriendshipNotifications.EventType
 
 local defineFastInt = game:DefineFastInt("FriendsRequestsPageSize", 25)
 
@@ -180,7 +186,13 @@ local function createFriendsRequestsStore()
 
 				updateFriendshipStatusesForPage(getFriendRequestsResponse)
 
-				return mergeFriendsRequestsPage(v11, getFriendRequestsResponse, nextPageCursor)
+				local v12 = v11
+
+				if fFlagFriendsStoresRealtimeListener and v11 then
+					v12 = p3.data(false) or v11
+				end
+
+				return mergeFriendsRequestsPage(v12, getFriendRequestsResponse, nextPageCursor)
 			end):catch(function(message)
 				error(message)
 			end)
@@ -217,103 +229,256 @@ local function createFriendsRequestsStore()
 		end
 	})
 
-	return {
-		getFriendsRequests = function(data)
-			local v13 = localUserIdStore.getCurrentUserId(false)
+	local function fetchMoreFriendsRequests(p2)
+		local v13 = localUserIdStore.getCurrentUserId(false)
 
-			if v13 == "" then
+		if v13 == "" then
+			local localPlayerUserId = getLocalPlayerUserId()
+			v13 = not localPlayerUserId and "" or tostring(localPlayerUserId)
+		end
+
+		local cachedItem = v10.getCachedItem(v13)
+		local data = cachedItem.data(false)
+
+		if
+			data == nil
+			or not data.hasMore
+			or data.nextPageCursor == nil
+			or cachedItem.status(false) == dataStatus.NotReady
+		then
+			return
+		end
+
+		if v10.isRequestInQueueOrInFlight(v13) then
+			return
+		end
+
+		if p2 == "" then
+			p2 = nil
+		end
+
+		v9 = p2
+
+		v10.fetchItem(v13)
+	end
+
+	local function refetchFriendRequests(p2)
+		local v13 = localUserIdStore.getCurrentUserId(false)
+
+		if v13 == "" then
+			local localPlayerUserId = getLocalPlayerUserId()
+			v13 = not localPlayerUserId and "" or tostring(localPlayerUserId)
+		end
+
+		if v10.isRequestInQueueOrInFlight(v13) then
+			return
+		end
+
+		if p2 == "" then
+			p2 = nil
+		end
+
+		v9 = p2
+
+		flag = true
+		v10.fetchItem(v13)
+	end
+
+	local function getFriendsRequests(data)
+		local v13 = localUserIdStore.getCurrentUserId(false)
+
+		if v13 == "" then
+			local localPlayerUserId = getLocalPlayerUserId()
+			v13 = not localPlayerUserId and "" or tostring(localPlayerUserId)
+		end
+
+		if data and data.skipFetch then
+			return v10.getCachedItem(v13)
+		end
+
+		if data and data.forceFetch then
+			local sessionId = if data then data.sessionId else nil
+			local v14 = localUserIdStore.getCurrentUserId(false)
+
+			if v14 == "" then
 				local localPlayerUserId = getLocalPlayerUserId()
-				v13 = not localPlayerUserId and "" or tostring(localPlayerUserId)
+				v14 = not localPlayerUserId and "" or tostring(localPlayerUserId)
 			end
 
-			if data and data.skipFetch then
-				return v10.getCachedItem(v13)
-			end
-
-			if data and data.forceFetch then
-				local sessionId = if data then data.sessionId else nil
-				local v14 = localUserIdStore.getCurrentUserId(false)
-
-				if v14 == "" then
-					local localPlayerUserId = getLocalPlayerUserId()
-					v14 = not localPlayerUserId and "" or tostring(localPlayerUserId)
+			if not v10.isRequestInQueueOrInFlight(v14) then
+				if sessionId == "" then
+					sessionId = nil
 				end
 
-				if not v10.isRequestInQueueOrInFlight(v14) then
-					if sessionId == "" then
-						sessionId = nil
-					end
+				v9 = sessionId
 
-					v9 = sessionId
+				flag = true
+				v10.fetchItem(v14)
+			end
+		end
+
+		local sessionId = if data then data.sessionId else nil
+
+		if sessionId == "" then
+			sessionId = nil
+		end
+
+		v9 = sessionId
+
+		return v10.getAndFetchItem(v13)
+	end
+
+	local function removeFriendRequestByUserId(otherUserId)
+		local v13 = localUserIdStore.getCurrentUserId(false)
+
+		if v13 == "" then
+			local localPlayerUserId = getLocalPlayerUserId()
+			v13 = not localPlayerUserId and "" or tostring(localPlayerUserId)
+		end
+
+		local data = v10.getCachedItem(v13).data(false)
+
+		if data == nil then
+			return
+		end
+
+		local requests = {}
+		local v14 = false
+
+		for k, request in data.requests do
+			if request.id == otherUserId then
+				v14 = true
+			else
+				table.insert(requests, request)
+			end
+		end
+
+		if not v14 then
+			return
+		end
+
+		v6.replaceItem(v13, {
+			requests = requests,
+			nextPageCursor = data.nextPageCursor,
+			hasMore = data.hasMore
+		})
+	end
+
+	local function appendNewUserId(otherUserId)
+		local v13 = if otherUserId ~= nil then tostring(otherUserId) else nil
+
+		if not v13 then
+			return
+		end
+
+		local v14 = localUserIdStore.getCurrentUserId(false)
+
+		if v14 == "" then
+			local localPlayerUserId = getLocalPlayerUserId()
+			v14 = not localPlayerUserId and "" or tostring(localPlayerUserId)
+		end
+
+		local data = v10.getCachedItem(v14).data(false)
+
+		local v15 = { id = v13, isUnseen = true }
+
+		if data == nil then
+			if fFlagShowRequestsInCarouselForAllUsers then
+				local v16 = localUserIdStore.getCurrentUserId(false)
+
+				if v16 == "" then
+					local localPlayerUserId = getLocalPlayerUserId()
+					v16 = not localPlayerUserId and "" or tostring(localPlayerUserId)
+				end
+
+				if not v10.isRequestInQueueOrInFlight(v16) then
+					v9 = nil
 
 					flag = true
-					v10.fetchItem(v14)
+					v10.fetchItem(v16)
+				end
+			else
+				v6.replaceItem(v14, {
+					requests = { v15 },
+					nextPageCursor = nil,
+					hasMore = false
+				})
+			end
+		else
+			local requests = { v15 }
+
+			for k, request in data.requests do
+				if request.id ~= v13 then
+					table.insert(requests, request)
 				end
 			end
 
-			local sessionId = if data then data.sessionId else nil
+			v6.replaceItem(v14, {
+				requests = requests,
+				nextPageCursor = data.nextPageCursor,
+				hasMore = data.hasMore
+			})
+		end
 
-			if sessionId == "" then
-				sessionId = nil
+		FriendsStore.get().UpdateFriendshipStatus(v13, Enum.FriendStatus.FriendRequestReceived)
+	end
+
+	local function handleFriendshipNotification(data)
+		local eventType2 = data.eventType
+		local v13 = eventType2 == eventType.Requested and not data.isLocalUserSender
+
+		if not v13 and eventType2 ~= eventType.Declined and eventType2 ~= eventType.Created then
+			return
+		end
+
+		local v14 = localUserIdStore.getCurrentUserId(false)
+
+		if v14 == "" then
+			local localPlayerUserId = getLocalPlayerUserId()
+			v14 = not localPlayerUserId and "" or tostring(localPlayerUserId)
+		end
+
+		if v13 then
+			local v15 = v10.getCachedItem(v14).data(false) ~= nil
+
+			if fFlagAddFriendsPageUpdateOnNewFriendshipRequest and v15 then
+				appendNewUserId(data.otherUserId)
+			end
+		elseif eventType2 == eventType.Declined or not fFlagAddFriendsPageKeepAcceptedRequest then
+			removeFriendRequestByUserId(data.otherUserId)
+		end
+
+		if v11.isRequestInQueueOrInFlight(v14) or v11.getCachedItem(v14).data(false) ~= nil then
+			v11.refetchItem(v14)
+		end
+	end
+
+	local v13
+
+	if fFlagFriendsStoresRealtimeListener then
+		v13 = FriendshipNotifications.observe(function()
+			local currentUserId = localUserIdStore.getCurrentUserId(false)
+
+			if currentUserId ~= "" then
+				return currentUserId
 			end
 
-			v9 = sessionId
+			local localPlayerUserId = getLocalPlayerUserId()
 
-			return v10.getAndFetchItem(v13)
-		end,
-		fetchMoreFriendsRequests = function(p2)
-			local v13 = localUserIdStore.getCurrentUserId(false)
-
-			if v13 == "" then
-				local localPlayerUserId = getLocalPlayerUserId()
-				v13 = not localPlayerUserId and "" or tostring(localPlayerUserId)
+			if localPlayerUserId then
+				return (tostring(localPlayerUserId))
 			end
 
-			local cachedItem = v10.getCachedItem(v13)
-			local data = cachedItem.data(false)
+			return ""
+		end, handleFriendshipNotification)
+	else
+		v13 = nil
+	end
 
-			if
-				data == nil
-				or not data.hasMore
-				or data.nextPageCursor == nil
-				or cachedItem.status(false) == dataStatus.NotReady
-			then
-				return
-			end
-
-			if v10.isRequestInQueueOrInFlight(v13) then
-				return
-			end
-
-			if p2 == "" then
-				p2 = nil
-			end
-
-			v9 = p2
-
-			v10.fetchItem(v13)
-		end,
-		refetchFriendRequests = function(p2)
-			local v13 = localUserIdStore.getCurrentUserId(false)
-
-			if v13 == "" then
-				local localPlayerUserId = getLocalPlayerUserId()
-				v13 = not localPlayerUserId and "" or tostring(localPlayerUserId)
-			end
-
-			if v10.isRequestInQueueOrInFlight(v13) then
-				return
-			end
-
-			if p2 == "" then
-				p2 = nil
-			end
-
-			v9 = p2
-
-			flag = true
-			v10.fetchItem(v13)
-		end,
+	return {
+		getFriendsRequests = getFriendsRequests,
+		fetchMoreFriendsRequests = fetchMoreFriendsRequests,
+		refetchFriendRequests = refetchFriendRequests,
 		declineAllFriendRequests = function()
 			return Requests.DeclineAllFriendRequests():andThen(function(p2)
 				local v13 = localUserIdStore.getCurrentUserId(false)
@@ -334,99 +499,8 @@ local function createFriendsRequestsStore()
 				return p2
 			end)
 		end,
-		removeFriendRequestByUserId = function(p2)
-			local v13 = localUserIdStore.getCurrentUserId(false)
-
-			if v13 == "" then
-				local localPlayerUserId = getLocalPlayerUserId()
-				v13 = not localPlayerUserId and "" or tostring(localPlayerUserId)
-			end
-
-			local data = v10.getCachedItem(v13).data(false)
-
-			if data == nil then
-				return
-			end
-
-			local requests = {}
-			local v14 = false
-
-			for k, request in data.requests do
-				if request.id == p2 then
-					v14 = true
-				else
-					table.insert(requests, request)
-				end
-			end
-
-			if not v14 then
-				return
-			end
-
-			v6.replaceItem(v13, {
-				requests = requests,
-				nextPageCursor = data.nextPageCursor,
-				hasMore = data.hasMore
-			})
-		end,
-		appendNewUserId = function(p2)
-			local v13 = if p2 ~= nil then tostring(p2) else nil
-
-			if not v13 then
-				return
-			end
-
-			local v14 = localUserIdStore.getCurrentUserId(false)
-
-			if v14 == "" then
-				local localPlayerUserId = getLocalPlayerUserId()
-				v14 = not localPlayerUserId and "" or tostring(localPlayerUserId)
-			end
-
-			local data = v10.getCachedItem(v14).data(false)
-
-			local v15 = { id = v13, isUnseen = true }
-
-			if data == nil then
-				if fFlagShowRequestsInCarouselForAllUsers then
-					local v16 = localUserIdStore.getCurrentUserId(false)
-
-					if v16 == "" then
-						local localPlayerUserId = getLocalPlayerUserId()
-						v16 = not localPlayerUserId and "" or tostring(localPlayerUserId)
-					end
-
-					if not v10.isRequestInQueueOrInFlight(v16) then
-						v9 = nil
-
-						flag = true
-						v10.fetchItem(v16)
-					end
-				else
-					v6.replaceItem(v14, {
-						requests = { v15 },
-						nextPageCursor = nil,
-						hasMore = false
-					})
-				end
-			else
-				local requests = { v15 }
-
-				for k, request in data.requests do
-					if request.id ~= v13 then
-						table.insert(requests, request)
-					end
-				end
-
-				v6.replaceItem(v14, {
-					requests = requests,
-					nextPageCursor = data.nextPageCursor,
-					hasMore = data.hasMore
-				})
-			end
-
-			FriendsStore.get().UpdateFriendshipStatus(v13, Enum.FriendStatus.FriendRequestReceived)
-		end,
+		removeFriendRequestByUserId = removeFriendRequestByUserId,
+		appendNewUserId = appendNewUserId,
 		getFriendsRequestCount = function(p2)
 			local v13 = localUserIdStore.getCurrentUserId(false)
 
@@ -522,6 +596,10 @@ local function createFriendsRequestsStore()
 			v10.dispose()
 			v11.dispose()
 			v12.dispose()
+
+			if v13 then
+				v13()
+			end
 		end
 	}
 end

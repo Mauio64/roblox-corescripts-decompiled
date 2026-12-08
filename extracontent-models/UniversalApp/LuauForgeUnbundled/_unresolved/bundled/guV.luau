@@ -1,1 +1,1 @@
-return { LandingPageConstants = require("@luauforge/bundled/guW") }
+return (require("@game/CorePackages/Workspace/Packages/_Index/StartupStore/StartupStore"))

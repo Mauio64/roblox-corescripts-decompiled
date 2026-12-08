@@ -2,6 +2,8 @@ local Http = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Ht
 local urlBuilder = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/UrlBuilder").UrlBuilder
 
 local fFlagEnableGroupSidebarSdui = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/SharedFlags").FFlagEnableGroupSidebarSdui
+local fFlagEnableGroupHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/SharedFlags").FFlagEnableGroupHeader
+local fFlagSduiAlwaysCacheWithIdentifier = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/SharedFlags").FFlagSduiAlwaysCacheWithIdentifier
 
 local function groupsApi(p2)
 	return urlBuilder.new({ base = Http.Url.GROUPS_URL, path = p2 })
@@ -18,7 +20,10 @@ local frozen = table.freeze({
 		protoModule = "group_overview_page",
 		protoMessage = "GroupOverviewPage",
 		requestContentType = not fFlagEnableGroupSidebarSdui and "Proto" or nil,
-		allowNoConfigsBuilt = true
+		allowNoConfigsBuilt = true,
+		keepsSavedPage = true,
+		clearsSavedPageWhenEmpty = fFlagEnableGroupHeader and not fFlagSduiAlwaysCacheWithIdentifier and true or nil,
+		pagesExperiences = true
 	}),
 	sidebar = table.freeze({
 		surfaceKey = "GroupSidebar",
@@ -45,6 +50,18 @@ local frozen = table.freeze({
 		requiresGroupId = true,
 		protoModule = "group_sidebar_section_page",
 		protoMessage = "GroupSidebarSectionPage",
+		keepsSavedPage = true
+	}),
+	header = table.freeze({
+		surfaceKey = "GroupHeader",
+		buildUrl = urlBuilder.new({
+			base = Http.Url.GROUPS_URL,
+			path = "v1/groups/{groupId}/pages/header"
+		}),
+		configKey = "Groups-GroupHeader-{viewer}-{groupId}",
+		requiresGroupId = true,
+		protoModule = "group_header_page",
+		protoMessage = "GroupHeaderPage",
 		keepsSavedPage = true
 	})
 })

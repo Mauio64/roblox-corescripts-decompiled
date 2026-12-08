@@ -1,10 +1,1 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
-local makeActionCreator = Rodux.makeActionCreator
-local module = require("@luauforge/bundled/dGN")
-
-return makeActionCreator("SetDeveloperProductStatuses", function(p2, p3)
-	module.isType(p2, "string", "universeId")
-	module.isType(p3, "table", "developerProductStatusesTable")
-	return { universeId = p2, developerProductStatuses = p3 }
-end)
+return (require("@game/CorePackages/Workspace/Packages/_Index/SearchResults/SearchResults"))

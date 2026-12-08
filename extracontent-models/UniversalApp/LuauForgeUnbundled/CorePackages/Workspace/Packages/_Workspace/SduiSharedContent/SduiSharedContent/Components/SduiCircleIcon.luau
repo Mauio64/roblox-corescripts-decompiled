@@ -3,7 +3,7 @@ local useTokens = require("@game/CorePackages/Workspace/Packages/_Workspace/Sdui
 require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiCompat")
 
 local SduiView = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiView")
-local SduiIcon = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiIcon")
+local sduiIcon = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiFoundation").SduiIcon
 
 local function SduiCircleIcon(props)
 	local v5 = useTokens()
@@ -23,7 +23,7 @@ local function SduiCircleIcon(props)
 		local v11 = { name = props.iconName, size = props.iconSize, testId = 0 }
 		local v12 = if props.testId then props.testId .. "-icon" else nil
 		v11.testId = v12
-		v9 = createElement2(SduiIcon, v11)
+		v9 = createElement2(sduiIcon, v11)
 	end
 
 	return createElement(SduiView, v7, { Icon = v9 })

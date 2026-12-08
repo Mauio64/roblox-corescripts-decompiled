@@ -12,6 +12,7 @@ local RecommendationSource = MomentsCommon.Analytics.RecommendationSource
 local MomentsGetMomentsFollowingStore = require(parent.DataHydration.MomentsGetMomentsFollowingStore)
 local MomentsGetPostAssetStore = require(parent.DataHydration.MomentsGetPostAssetStore)
 require(parent.DataHydration.MomentsStoreTypes)
+local deferAvatarMomentFeedItems = require(script.Parent.deferAvatarMomentFeedItems)
 local hydrateAvatarMomentFeedItems = require(script.Parent.hydrateAvatarMomentFeedItems)
 local shouldShowMomentInFeed = require(script.Parent.shouldShowMomentInFeed)
 local reportUnavailableFeedItem = require(script.Parent.reportUnavailableFeedItem)
@@ -19,6 +20,7 @@ local GetReactionsStore = require(Moments.Stores.GetReactionsStore)
 local GetShareCountsStore = require(Moments.Stores.GetShareCountsStore)
 local FFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local FFlagMomentsRenderAvatarPostsInFeed = SharedFlags.FFlagMomentsRenderAvatarPostsInFeed
+local FFlagMomentsDeferAvatarPostsHydration = SharedFlags.FFlagMomentsDeferAvatarPostsHydration
 local MomentsGetMomentsCommentsStore
 
 if FFlagMomentsComments then
@@ -84,7 +86,11 @@ local function createFollowingFeedSource(options)
 			end
 
 			if FFlagMomentsRenderAvatarPostsInFeed then
-				items = hydrateAvatarMomentFeedItems(items, v.postAssetStore or MomentsGetPostAssetStore(false))
+				if FFlagMomentsDeferAvatarPostsHydration then
+					deferAvatarMomentFeedItems(items, v.postAssetStore or MomentsGetPostAssetStore(false))
+				else
+					items = hydrateAvatarMomentFeedItems(items, v.postAssetStore or MomentsGetPostAssetStore(false))
+				end
 			end
 
 			local commentsByFeedItemId = v6.commentsByFeedItemId

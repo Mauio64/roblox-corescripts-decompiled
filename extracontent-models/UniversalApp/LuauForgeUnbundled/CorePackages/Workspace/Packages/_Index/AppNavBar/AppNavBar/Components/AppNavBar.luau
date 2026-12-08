@@ -26,7 +26,6 @@ local AppNavTelemetry = require("@game/CorePackages/Workspace/Packages/_Index/Ap
 local engineFeature = game:GetEngineFeature("WebViewRedesignEnabled")
 local fFlagAddGamepadBumperNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/AppNavBar/SharedFlags").FFlagAddGamepadBumperNavigation
 local fFlagShrinkAppNavBar = require("@game/CorePackages/Workspace/Packages/_Workspace/AppNavBar/SharedFlags").FFlagShrinkAppNavBar
-local fFlagEnableFlyoutOnNavRail = require("@game/CorePackages/Workspace/Packages/_Workspace/AppNavBar/SharedFlags").FFlagEnableFlyoutOnNavRail
 local fFlagEnableNavRailTooltipAndTruncation = require("@game/CorePackages/Workspace/Packages/_Workspace/AppNavBar/SharedFlags").FFlagEnableNavRailTooltipAndTruncation
 local defineFastFlag = game:DefineFastFlag("AppNavBarGateFooterVisibleOnPlacement", false)
 
@@ -62,41 +61,22 @@ local function AppNavBar(p2)
 
 		v9:openURL((joined.buildCreatorWebNavUrl({ utm_content = "side_bar_blue_icon" })))
 	end, { v8, v9, joined.buildCreatorWebNavUrl })
-	local v14, v15
 
-	if fFlagEnableFlyoutOnNavRail then
-		local menuItems = {}
-		local v16 = {}
+	local menuItems = {}
+	local v14 = {}
 
-		if joined.menuItem ~= nil then
-			table.insert(menuItems, joined.menuItem)
-		end
-
-		if v7 then
-			table.insert(v16, {
-				isSecondary = true,
-				renderIcon = v12,
-				onActivated = v13
-			})
-		end
-
-		local items = joined.items
-		local selectedIndex = joined.selectedIndex
-		v14 = Cryo.List.join(menuItems, items, v16)
-		v15 = selectedIndex + #menuItems
-	else
-		v14 = joined.items
-		v15 = joined.selectedIndex
-
-		if v7 then
-			v14 = Cryo.List.join(v14)
-			table.insert(v14, {
-				isSecondary = true,
-				renderIcon = v12,
-				onActivated = v13
-			})
-		end
+	if joined.menuItem ~= nil then
+		table.insert(menuItems, joined.menuItem)
 	end
+
+	if v7 then
+		table.insert(v14, { isSecondary = true, renderIcon = v12, onActivated = v13 })
+	end
+
+	local items = joined.items
+	local selectedIndex = joined.selectedIndex
+	local joined2 = Cryo.List.join(menuItems, items, v14)
+	local v15 = selectedIndex + #menuItems
 
 	local v16 = nil
 	local v17 = React.useCallback(function(p3, p4)
@@ -148,17 +128,13 @@ local function AppNavBar(p2)
 		useEffect(fn2, { isVisible, v21 })
 	end
 
-	local useEffect = React.useEffect
-	local function fn2()
-		local v20 = if fFlagEnableFlyoutOnNavRail then v14[v15] else joined.items[joined.selectedIndex]
+	React.useEffect(function()
+		local v20 = joined2[v15]
 
 		if v20 ~= nil and v20.page ~= nil then
 			AppNavTelemetry.logSwitchTabEnd(v20.page)
 		end
-	end
-
-	local v20 = if fFlagEnableFlyoutOnNavRail then { v14, v15 } else { joined.items, joined.selectedIndex }
-	useEffect(fn2, v20)
+	end, { joined2, v15 })
 
 	React.useEffect(function()
 		AppNavTelemetry.logVisibilityEnd(joined.isVisible)
@@ -169,9 +145,9 @@ local function AppNavBar(p2)
 
 	if joined.placement == Placement.Bottom then
 		local createElement = React.createElement
-		local v22 = {
+		local v21 = {
 			alignment = navigationBarAlignment.EvenlyDistributed,
-			items = v14,
+			items = joined2,
 			isVisible = joined.isVisible,
 			size = joined.size,
 			renderItem = v17,
@@ -184,14 +160,18 @@ local function AppNavBar(p2)
 			spacing = 0
 		}
 
-		local v23 = if fFlagEnableNavRailTooltipAndTruncation then UDim.new(0, v6.Gap.Small) else nil
-		v22.spacing = v23
-		v16 = createElement(navigationBar, v22)
-	elseif joined.placement == Placement.Left then
+		local v22 = if fFlagEnableNavRailTooltipAndTruncation then UDim.new(0, v6.Gap.Small) else nil
+		v21.spacing = v22
+		return (createElement(navigationBar, v21))
+	else
+		if joined.placement ~= Placement.Left then
+			return v16
+		end
+
 		local createElement = React.createElement
-		local v22 = {
+		local v21 = {
 			alignment = navigationRailAlignment.Justified,
-			items = v14,
+			items = joined2,
 			renderItem = v18,
 			size = joined.size,
 			animated = true,
@@ -203,16 +183,16 @@ local function AppNavBar(p2)
 			trailingComponent = 0,
 			spacing = 0
 		}
-		local v23 = if fFlagAddGamepadBumperNavigation then joined.leadingComponent else nil
-		v22.leadingComponent = v23
-		local v24 = if fFlagAddGamepadBumperNavigation then joined.trailingComponent else nil
-		v22.trailingComponent = v24
-		local v25 = if fFlagEnableNavRailTooltipAndTruncation then UDim.new(0, v6.Gap.Small) else nil
-		v22.spacing = v25
-		v16 = createElement(navigationRailV2, v22)
-	end
+		local v22 = if fFlagAddGamepadBumperNavigation then joined.leadingComponent else nil
+		v21.leadingComponent = v22
+		local v23 = if fFlagAddGamepadBumperNavigation then joined.trailingComponent else nil
+		v21.trailingComponent = v23
+		local v24 = if fFlagEnableNavRailTooltipAndTruncation then UDim.new(0, v6.Gap.Small) else nil
+		v21.spacing = v24
+		v16 = createElement(navigationRailV2, v21)
 
-	return v16
+		return v16
+	end
 end
 
 return React.memo(AppNavBar)

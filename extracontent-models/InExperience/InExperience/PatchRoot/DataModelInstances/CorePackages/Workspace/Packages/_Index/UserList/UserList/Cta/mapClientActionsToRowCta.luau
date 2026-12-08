@@ -1,19 +1,6 @@
 local UserList = script:FindFirstAncestor("UserList")
-local parent = UserList.Parent
-
-local Foundation = require(parent.Foundation)
-local Enums = require(UserList.Common.Enums)
 require(UserList.Common.Types)
-
-local ButtonVariant = Foundation.Enums.ButtonVariant
-local ButtonTypes = Enums.ButtonTypes
-local handlerEntriesByViewProfile = {
-	[Enums.ClientCtaActions.ViewProfile] = {
-		buttonType = ButtonTypes.View,
-		handlerKey = ButtonTypes.View,
-		variant = ButtonVariant.Standard
-	}
-}
+local ClientCtaRegistry = require(script.Parent.ClientCtaRegistry)
 
 local function mapClientActionsToRowCta(p, p2: string, flag: boolean, data, p3: number?)
 	local clientActions
@@ -27,21 +14,21 @@ local function mapClientActionsToRowCta(p, p2: string, flag: boolean, data, p3: 
 	end
 
 	for _, clientAction in clientActions do
-		local v = handlerEntriesByViewProfile[clientAction]
-		local v2
+		local clientCta = ClientCtaRegistry[clientAction]
+		local v
 
-		if v then
-			v2 = p[v.handlerKey]
+		if clientCta and clientCta.handlerKey then
+			v = p[clientCta.handlerKey]
 		end
 
-		if v and v2 then
-			local v3 = v2
+		if clientCta and v then
+			local v2 = v
 			local primaryCta = {
-				type = v.buttonType,
+				type = clientCta.buttonType,
 				onActivated = function()
-					v3(p2, p3)
+					v2(p2, p3)
 				end,
-				variant = v.variant,
+				variant = clientCta.variant,
 				minWidth = 0,
 				maxWidth = 0
 			}

@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/Moments/MomentsFeedPage")
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/IxpServiceWrapper/IxpServiceWrapper"))

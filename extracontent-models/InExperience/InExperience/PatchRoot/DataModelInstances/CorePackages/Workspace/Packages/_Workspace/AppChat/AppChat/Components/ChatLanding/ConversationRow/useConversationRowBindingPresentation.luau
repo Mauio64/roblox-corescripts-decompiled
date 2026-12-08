@@ -14,7 +14,6 @@ local useChatPagePadding = require(AppChat.Contexts.ChatPagePadding.useChatPageP
 local ChatPlacementContext = require(AppChat.Contexts.ChatPlacementContext)
 local ThemeBackground = require(parent.ThemeBackground)
 local useThemeBackground = ThemeBackground.useThemeBackground
-local FFlagAppThemeHalloween2026ChatBackground = require(AppChat.Flags.FFlagAppThemeHalloween2026ChatBackground)
 local useTelemetry = require(AppChat.Telemetry.useTelemetry)
 local ChatLandingTelemetryLayer = require(AppChat.Telemetry.Layers.ChatLandingTelemetryLayer)
 local GetConversationStore = require(AppChat.Stores.GetConversationStore)
@@ -204,14 +203,7 @@ local function useConversationRowBindingPresentation(p)
 
 	local v8 = useChatPagePadding()
 	local v9 = ChatPlacementContext.useChatPlacementContext()
-	local v10
-
-	if FFlagAppThemeHalloween2026ChatBackground then
-		v10 = useThemeBackground() ~= nil
-	else
-		v10 = false
-	end
-
+	local v10 = useThemeBackground() ~= nil
 	local telemetry = useTelemetry(ChatLandingTelemetryLayer.Context)
 	local getCurrentOptions = React.useCallback(function()
 		local itemSignal = p.itemSignal(false)

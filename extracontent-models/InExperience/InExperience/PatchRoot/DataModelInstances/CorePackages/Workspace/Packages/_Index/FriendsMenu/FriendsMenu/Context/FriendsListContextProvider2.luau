@@ -35,6 +35,8 @@ local FFlagFilterOutDeletedAccountsGameInvites = require(parent2.Flags.FFlagFilt
 
 local SharedFlags = require(parent3.SharedFlags)
 local FFlagGameInviteOpenModalWithoutBlockingOnCanPrompt = SharedFlags.FFlagGameInviteOpenModalWithoutBlockingOnCanPrompt
+local SharedFlags2 = require(parent3.SharedFlags)
+local FFlagGameInviteHidePresenceOnLegacyList = SharedFlags2.FFlagGameInviteHidePresenceOnLegacyList
 
 local UserModel = UserLib.Models.UserModel
 local v = {
@@ -96,6 +98,7 @@ return function(props)
 
 				local presence = UserModel.PresenceType.OFFLINE
 				local lastLocation = nil
+				local universeId2 = nil
 
 				for _, onlineFriend in v6.onlineFriends do
 					if item == onlineFriend.id then
@@ -114,6 +117,17 @@ return function(props)
 						end
 
 						lastLocation = onlineFriend.presence.lastLocation
+
+						if FFlagGameInviteHidePresenceOnLegacyList then
+							local universeId = onlineFriend.presence.universeId
+
+							if universeId == nil then
+								universeId2 = nil
+							else
+								universeId2 = tostring(universeId)
+							end
+						end
+
 						break
 					end
 				end
@@ -127,6 +141,7 @@ return function(props)
 							id = item,
 							presence = presence,
 							lastLocation = lastLocation,
+							universeId = universeId2,
 							displayName = userProfile.names.combinedName,
 							name = userProfile.names.username,
 							friendRank = 0

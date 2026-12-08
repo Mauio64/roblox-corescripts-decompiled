@@ -15,7 +15,7 @@ local TeamEntryContainer = require(parent.Components.Container.TeamEntryContaine
 
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagReplacePlayerIconRoduxWithSignal = SharedFlags.FFlagReplacePlayerIconRoduxWithSignal
-local FFlagPlayerListUseFocusNavHook = PlayerList.Flags.FFlagPlayerListUseFocusNavHook
+local FFlagAddNewPlayerListMobileFocusNav = PlayerList.Flags.FFlagAddNewPlayerListMobileFocusNav
 
 local PlayerIconInfoStore = require(CorePackages.Workspace.Packages.PlayerIconInfoStore)
 local playerIconInfoStore = PlayerIconInfoStore.PlayerIconInfoStore
@@ -94,7 +94,6 @@ local function TeamListView(props)
 				playerIconInfo = playerIconInfo,
 				playerRelationship = playerRelationship,
 				setDropDownPlayerDimensionY = props.setDropDownPlayerDimensionY,
-				firstPlayerRef = props.firstPlayerRef,
 				prevFocusedEntry = props.prevFocusedEntry,
 				destroyedFocusedPlayerId = props.destroyedFocusedPlayerId,
 				registerPlayerInstance = 0,
@@ -103,21 +102,21 @@ local function TeamListView(props)
 			}
 			local registerPlayerInstance
 
-			if FFlagPlayerListUseFocusNavHook then
+			if FFlagAddNewPlayerListMobileFocusNav then
 				registerPlayerInstance = props.registerPlayerInstance
 			end
 
 			v5.registerPlayerInstance = registerPlayerInstance
 			local unregisterPlayerInstance
 
-			if FFlagPlayerListUseFocusNavHook then
+			if FFlagAddNewPlayerListMobileFocusNav then
 				unregisterPlayerInstance = props.unregisterPlayerInstance
 			end
 
 			v5.unregisterPlayerInstance = unregisterPlayerInstance
 			local setSelectedPlayerId
 
-			if FFlagPlayerListUseFocusNavHook then
+			if FFlagAddNewPlayerListMobileFocusNav then
 				setSelectedPlayerId = props.setSelectedPlayerId
 			end
 

@@ -1,1 +1,1 @@
-return { Unknown = 1 }
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/SignalsExperimental/SignalsExperimental"))

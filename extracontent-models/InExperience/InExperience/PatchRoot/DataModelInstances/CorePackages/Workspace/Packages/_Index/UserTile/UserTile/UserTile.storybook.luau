@@ -70,24 +70,25 @@ return {
 	mapStory = function(callback)
 		return function(p)
 			local colorMode = v[p.theme]
+
 			return React.createElement(LocalizationProvider, { localization = localization }, {
-				StyleProvider = React.createElement(
-					StyleProviderWithDefaultTheme,
-					{ withDarkTheme = true, withUiModeSupport = false },
-					{ React.createElement(RoactRodux.StoreProvider, { store = createStore(nil) }, {
-							navigationProvider = mockNavigation(React.createElement(
-								FoundationProvider,
-								{ colorMode = colorMode },
-								{
-									designTokenProvider = React.createElement(
-										DesignTokenProvider,
-										{ tokenMappers = {} },
-										{ Child = callback(p) }
-									)
-								}
-							))
-						}) }
-				)
+				FoundationProvider = React.createElement(FoundationProvider, {
+					colorMode = colorMode
+				}, {
+					StyleProvider = React.createElement(
+						StyleProviderWithDefaultTheme,
+						{ withDarkTheme = true, withUiModeSupport = false },
+						{ React.createElement(RoactRodux.StoreProvider, {
+								store = createStore(nil)
+							}, {
+								navigationProvider = mockNavigation(React.createElement(
+									DesignTokenProvider,
+									{ tokenMappers = {} },
+									{ Child = callback(p) }
+								))
+							}) }
+					)
+				})
 			})
 		end
 	end

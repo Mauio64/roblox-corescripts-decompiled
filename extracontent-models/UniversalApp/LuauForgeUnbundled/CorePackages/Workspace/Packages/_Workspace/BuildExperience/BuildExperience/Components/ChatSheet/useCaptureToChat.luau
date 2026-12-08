@@ -2,6 +2,7 @@ local Localization = require("@game/CorePackages/Workspace/Packages/_Workspace/B
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/React")
 
 local LocalizationStrings = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/LocalizationStrings")
+local fFlagBuildExperienceInGameShellComposer = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagBuildExperienceInGameShellComposer
 
 local useLocalization = Localization.Hooks.useLocalization
 
@@ -28,7 +29,29 @@ local function useCaptureToChat(callback, callback2)
 		v6 = nil
 	end
 
-	return { captureToAttach = state, onCaptureActivated = v6, onCaptureAttached = v7 }
+	local v8 = {
+		captureToAttach = state,
+		onCaptureActivated = v6,
+		onCaptureAttached = v7
+	}
+
+	if fFlagBuildExperienceInGameShellComposer then
+		local v9 = React.useCallback(function()
+			callback2({
+				toastAction = {
+					text = v5.addImages,
+					onActivated = setState,
+					autoActivate = true
+				}
+			})
+		end, { callback2, v5.addImages })
+
+		if callback2 ~= nil then
+			v8.onAutoAttachCaptureActivated = v9
+		end
+	end
+
+	return v8
 end
 
 return useCaptureToChat

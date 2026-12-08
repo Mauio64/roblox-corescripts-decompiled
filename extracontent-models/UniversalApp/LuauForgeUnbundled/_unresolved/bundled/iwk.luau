@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Cryo/Cryo"))
+return require("@luauforge/bundled/ivW").FFlagSplitPaneAvatarInitialSnapshot

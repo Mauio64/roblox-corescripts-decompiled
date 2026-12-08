@@ -5,7 +5,7 @@ local UserProfiles = require("@game/CorePackages/Workspace/Packages/_Workspace/A
 local useLocalUserId = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/RobloxAppHooks").useLocalUserId
 local useFriendsListOrderedByPresence = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/FriendsCommon").Hooks.useFriendsListOrderedByPresence
 
-function LUAUFORGE_MODULE_GLOBALS_hOG_useFetchPaginatedFriendIds()
+function LUAUWEAVE_MODULE_GLOBALS_hXQ_useFetchPaginatedFriendIds()
 	local v5 = useLocalUserId()
 	local ref = React.useRef({})
 
@@ -30,4 +30,4 @@ function LUAUFORGE_MODULE_GLOBALS_hOG_useFetchPaginatedFriendIds()
 	return ref.current, v6.fetchMoreFriends, v6.isEndOfList, v6
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hOG_useFetchPaginatedFriendIds
+return LUAUWEAVE_MODULE_GLOBALS_hXQ_useFetchPaginatedFriendIds

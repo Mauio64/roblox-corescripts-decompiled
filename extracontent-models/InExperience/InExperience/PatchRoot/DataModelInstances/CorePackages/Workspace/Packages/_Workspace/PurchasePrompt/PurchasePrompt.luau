@@ -26,14 +26,14 @@ local SetPurchaseAnalyticsMetadata = require(script2.Actions.SetPurchaseAnalytic
 
 local SharedFlags2 = require(script2.Parent.SharedFlags)
 local FFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow = SharedFlags2.FFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow
-local FFlagEnablePurchasePayloadInExperienceShop = SharedFlags.FFlagEnablePurchasePayloadInExperienceShop
+local EngineFeatureEnablePurchasePayload = SharedFlags.EngineFeatureEnablePurchasePayload
 local FFlagSkipBuyDelayForExperienceShop = require(script2.Flags.FFlagSkipBuyDelayForExperienceShop)
 require(script2.types)
 
 local SharedFlags3 = require(script2.Parent.SharedFlags)
 local FFlagPurchasePromptSubtitleForTimedOptions = SharedFlags3.FFlagPurchasePromptSubtitleForTimedOptions
 local FFlagAXMISWithBlackbird = SharedFlags.FFlagAXMISWithBlackbird
-local FFlagEnableRobuxInExperienceShop = SharedFlags.FFlagEnableRobuxInExperienceShop
+local FFlagEnableInExperienceShop = SharedFlags.FFlagEnableInExperienceShop
 local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 
 local WindowState = require(script2.Enums.WindowState)
@@ -158,7 +158,7 @@ local PurchasePrompt = {
 			return
 		end
 
-		if FFlagEnablePurchasePayloadInExperienceShop or FFlagSkipBuyDelayForExperienceShop then
+		if EngineFeatureEnablePurchasePayload or FFlagSkipBuyDelayForExperienceShop then
 			store:dispatch(SetProductPayload(p))
 		end
 
@@ -191,7 +191,7 @@ PurchasePrompt.PublishAssetAnalytics = PublishAssetAnalytics
 PurchasePrompt.UnifiedPurchasePromptContainer = UnifiedPurchasePromptContainer
 local launchRobuxPackagePurchase
 
-if FFlagEnableRobuxInExperienceShop then
+if FFlagEnableInExperienceShop then
 	launchRobuxPackagePurchase = require(script2.launchRobuxPackagePurchase)
 end
 

@@ -1,303 +1,392 @@
-local module = require("@luauforge/bundled/dBg")
-local module2 = require("@luauforge/bundled/dBh")
-local module3 = require("@luauforge/bundled/dBk")
-require("@luauforge/bundled/dBm")
-local module4 = require("@luauforge/bundled/dAo")
-local gameSortGroups = module4.GameSortGroups
-local omniFeedConstants = module4.OmniFeedConstants
-local formFactor = require("@luauforge/bundled/dCp").Enums.FormFactor
-local appPage = require("@luauforge/bundled/dBo").AppPage
-local mutedError = require("@luauforge/bundled/dBv").mutedError
-local parseBooleanString = require("@luauforge/bundled/dAK").parseBooleanString
+local module = require("@luauforge/bundled/dEj")
+local gridMetrics = module.App.Grid.GridMetrics
+local useStyle = module.Core.Style.useStyle
+local useTextSizeOffset = module.Core.Style.useTextSizeOffset
+local getExperienceTileRelativeHeight = module.App.Tile.getExperienceTileRelativeHeight
+local aspectRatioModeEnum = module.App.Tile.AspectRatioModeEnum
+local module2 = require("@luauforge/bundled/dEl")
+local module3 = require("@luauforge/bundled/dDj")
+local module4 = require("@luauforge/bundled/dEr")
+local gameTileTypes = module4.GameTileTypes
+local appGameTile = module4.AppGameTile
+local getTileBadgeByPositionConfigFromEntry = module4.getTileBadgeByPositionConfigFromEntry
+local gameTileViewConfig = module4.GameTileViewConfig
+local symbol = require("@luauforge/bundled/dEe").Symbol
+local module5 = require("@luauforge/bundled/dEm")
+local formFactor = require("@luauforge/bundled/dFu").Enums.FormFactor
+local openGameDetails = require("@luauforge/bundled/dFi").OpenGameDetails
+local withNavigation = require("@luauforge/bundled/dFf").withNavigation
+local useDesignTokens = require("@luauforge/bundled/dFp").useDesignTokens
+local useTokens = require("@luauforge/bundled/dFm").Hooks.useTokens
+local useUiModeInfo = require("@luauforge/bundled/dFv").useUiModeInfo
+local useRoactService = require("@luauforge/bundled/dFv").useRoactService
+local roactNetworking = require("@luauforge/bundled/dEq").RoactNetworking
+local uiMode = require("@luauforge/bundled/dEt").UiMode
+local module6 = require("@luauforge/bundled/dDt")
+local gameTileConstants = module4.GameTileConstants
+local module7 = require("@luauforge/bundled/dFw")
+local useBreakpointXOrSmaller = module7.useBreakpointXOrSmaller
+local useCollectionLayout = require("@luauforge/bundled/dFx").useCollectionLayout
 
-local module5 = require("@luauforge/bundled/dFc")
-local module6 = require("@luauforge/bundled/dFu")
+local module8 = require("@luauforge/bundled/dDQ")
 
-local fFlagLuaAppHeaderButtonText = require("@luauforge/bundled/dAL").FFlagLuaAppHeaderButtonText
-local fIntLuaAppDelayImpressionsMaxUpdates = require("@luauforge/bundled/dAL").FIntLuaAppDelayImpressionsMaxUpdates
+local fFlagLuaAppCompositionAlways = module8.FFlagLuaAppCompositionAlways
+local fFlagLuaAppSduiEdpEnabled = module8.FFlagLuaAppSduiEdpEnabled
 
-local defineFastFlag = game:DefineFastFlag("LuaAppForceLowResMural", false)
-local module7 = require("@luauforge/bundled/dFv")
+local module9 = require("@luauforge/bundled/dFd")
+local module10 = require("@luauforge/bundled/dFy")
 
-local fFlagLuaAppCompositionAlways = require("@luauforge/bundled/dAL").FFlagLuaAppCompositionAlways
+local module11 = require("@luauforge/bundled/dFz")
 
-local fFlagLuaAppUsePrevalidatedVideoGamePlayability = require("@luauforge/bundled/dAL").FFlagLuaAppUsePrevalidatedVideoGamePlayability
-local fFlagLuaAppContinueSortInstantPlay = require("@luauforge/bundled/dAL").FFlagLuaAppContinueSortInstantPlay
+local extended = module2.PureComponent:extend("GameGrid")
 
-local fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint = require("@luauforge/bundled/dAL").FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint
+local GAME_GRID_CHILD_PADDING = module6.Constants.GAME_GRID_CHILD_PADDING
+local GAME_GRID_TILE_FOOTER_HEIGHT = module6.Constants.GAME_GRID_TILE_FOOTER_HEIGHT
 
-local GAME_CAROUSEL_SIDE_COMPACT_PADDING = module4.Constants.GAME_CAROUSEL_SIDE_COMPACT_PADDING
-local GAME_CAROUSEL_SIDE_WIDE_PADDING = module4.Constants.GAME_CAROUSEL_SIDE_WIDE_PADDING
+local named = symbol.named("TilePlaceHolder")
 
-local extended = module.PureComponent:extend("GameCarouselFeedItem")
+local square = aspectRatioModeEnum.Square
 
-extended.validateProps = module3.strictInterface({
-	[module6.key] = module6.interface,
-	sortIndex = module3.number,
-	isOmni = module3.boolean,
-	topicLayoutData = module3.optional(module3.table),
-	formFactor = module3.string,
-	sortName = module3.string
-})
+extended.defaultProps = {
+	friendFooterEnabled = false,
+	useGridTiles = false,
+	getItemMetrics = gridMetrics.getSmallMetrics,
+	horizontalAlignment = Enum.HorizontalAlignment.Center,
+	searchResultGrid = false,
+	gameEmphasis = false,
+	source = nil,
+	showFriendActivity = false,
+	gameTileLayoutType = gameTileTypes.GameTileLayoutType.Narrow
+}
 
-function extended.render(p2)
-	local sortIndex = p2.props.sortIndex
-	local sortName = p2.props.sortName
+function extended:init()
+	function self.navigateToGameDetails(p3, p4)
+		local openGameDetails2 = self.props.openGameDetails
 
-	local formFactor2 = p2.props.formFactor
-	local scrollViewPositionChangedSignal = p2.props[module6.key].scrollViewPositionChangedSignal
-	local appPage2 = p2.props[module6.key].appPage
-	local feedItemStartRow = p2.props[module6.key].feedItemStartRow
-
-	local v5 = nil
-
-	local v6 = "Narrow"
-	local v7 = nil
-	local v8, v9, v10, v11, v12, v13, v14
-
-	if p2.props.topicLayoutData then
-		v8 = p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.ComponentType]
-
-		if v8 then
-			v6 = v8 == omniFeedConstants.ComponentTypeDataKeys.EventTile and "Event"
-				or v8 == omniFeedConstants.ComponentTypeDataKeys.GridTile and "Wide"
-				or v6
-
-			v5 = v6 == "Wide" or v6 == "Event"
-		end
-
-		v9 = p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.LinkPath]
-		v10 = p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.SubtitleLinkPath]
-		v11 = p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.AmpUpsellFeatureName]
-		v12 = p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.AmpUpsellNamespace]
-		v13 = p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.PlayerCountStyle]
-		v14 = p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.PlayButtonStyle]
-
-		if fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint and p2.props.topicLayoutData then
-			local v15 = p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.PersonalizedRecommendationsSurfaceKey]
-
-			if typeof(v15) == "string" and v15 ~= "" then
-				v7 = v15
-			end
-		end
+		local navigation = self.props.navigation
+		local v5 = if fFlagLuaAppSduiEdpEnabled then self.props.networking else nil
+		openGameDetails2(p3, p4, navigation, v5)
 	end
-
-	local v15
-
-	if p2.props.topicLayoutData then
-		local v16 = p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.IsSponsoredFooterAllowed]
-		v15 = not (v16 == nil) and v16 == "true"
-	end
-
-	local v16
-
-	if p2.props.topicLayoutData then
-		local v17 = p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.HideSeeAll]
-		v16 = not (v17 == nil) and v17 == "true"
-	end
-
-	local v17
-
-	if p2.props.topicLayoutData then
-		v17 = p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.InfoText]
-	end
-
-	local v18 = nil
-
-	if p2.props.topicLayoutData then
-		local v19 = p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.EndTimestamp]
-
-		if v19 then
-			v18 = tonumber(v19)
-
-			if v18 == nil then
-				mutedError(string.format("Unable to convert `endTimestamp` to number with value: %s", v19))
-			end
-		end
-	end
-
-	local v19
-
-	if p2.props.topicLayoutData then
-		v19 = p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.CountdownString]
-
-		if v19 ~= nil and v19 ~= "" and not (v19:find("{hours}") and v19:find("{minutes}")) then
-			mutedError(string.format(
-				"Invalid `countdownString` missing placeholder strings {hours} or {minutes}: %s",
-				v19
-			))
-			v19 = nil
-		end
-	end
-
-	local v20 = nil
-
-	if p2.props.topicLayoutData then
-		local v21 = p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.BackgroundImageAssetId]
-
-		if v21 and v21 ~= "" then
-			if defineFastFlag then
-				v20 = `rbxthumb://type=Asset&id={v21}&w=384&h=216`
-			else
-				v20 = `rbxthumb://type=Asset&id={v21}&w=768&h=432`
-			end
-		end
-	end
-
-	local v21
-
-	if fFlagLuaAppHeaderButtonText and p2.props.topicLayoutData then
-		v21 = p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.HeaderButtonText]
-	end
-
-	local v22 = nil
-	local v23 = nil
-	local v24 = nil
-	local v25, v26, v27
-
-	if p2.props.topicLayoutData then
-		v25 = parseBooleanString(p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.HideTileMetadata])
-
-		v26 = parseBooleanString(p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.HideTileTitle])
-
-		v27 = parseBooleanString(p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.ContainedTile])
-
-		if fFlagLuaAppUsePrevalidatedVideoGamePlayability then
-			v22 = parseBooleanString(p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.HasPrevalidatedVideoGamePlayability])
-		end
-
-		if fFlagLuaAppContinueSortInstantPlay then
-			v23 = parseBooleanString(p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.EnableInstantPlay])
-
-			v24 = p2.props.topicLayoutData[omniFeedConstants.TopicLayoutDataKeys.InstantPlayTreatment]
-		end
-	end
-
-	local v28 = fFlagLuaAppCompositionAlways and true or p2.props[module6.key].appCompositionEnabled
-
-	local v29 = appPage2 == appPage.Games or appPage2 == appPage.Home
-	local v30
-
-	if formFactor2 == formFactor.COMPACT then
-		v30 = GAME_CAROUSEL_SIDE_COMPACT_PADDING
-	else
-		v30 = GAME_CAROUSEL_SIDE_WIDE_PADDING
-	end
-
-	local createElement = module.createElement
-
-	if not fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then
-		v7 = nil
-	end
-
-	local v33 = if v29 then v29 else appPage2 == appPage.Games and v5
-	local v32 = {}
-	v32.gameSortId = sortName
-	v32.personalizedRecommendationsSurfaceKey = v7
-	v32.sortIndex = sortIndex
-	v32.pageContext = appPage2
-	v32.scrollViewPositionChangedSignal = scrollViewPositionChangedSignal
-	v32.friendFooterEnabled = true
-	v32.isHoverSupportEnabled = v33
-	v32.gridSupportAllowed = v29
-	v32.useGridTiles = v5
-	v32.playerCountStyle = v13
-	v32.isSponsoredFooterAllowed = v15
-	v32.componentType = v8
-	v32.linkPath = v9
-	v32.subtitleLinkPath = v10
-	v32.ampUpsellFeatureName = v11
-	v32.ampUpsellNamespace = v12
-	v32.refreshFeed = p2.props[module6.key].refreshFeed
-	v32.hideSeeAll = v16
-	v32.gameTileLayoutType = v6
-	v32.infoText = v17
-	v32.endTimestamp = v18
-	v32.countdownString = v19
-	v32.startRow = feedItemStartRow
-	v32.playButtonStyle = v14
-
-	if v28 then
-		v30 = nil
-	end
-
-	v32.sideMargin = v30
-	v32.appCompositionEnabled = v28
-	v32.backgroundMuralUrl = v20
-
-	if not fFlagLuaAppHeaderButtonText then
-		v21 = nil
-	end
-
-	v32.headerButtonText = v21
-	v32.shouldHideTileMetadata = v25
-	v32.shouldHideTileTitle = v26
-	v32.containedTile = v27
-	v32.shouldUseFrameBoundsForImpressions = appPage2 == appPage.SearchLandingPage
-	local v34
-
-	if not (v28 or appPage2 ~= appPage.SearchLandingPage) then
-		v34 = { sideMargin = 0 }
-		local v35 = if formFactor2 == formFactor.COMPACT then GAME_CAROUSEL_SIDE_COMPACT_PADDING else module7
-		v34.sideMargin = v35
-	end
-
-	v32.layoutOverrides = v34
-
-	v32.numUpdatesToDelayImpressions = fIntLuaAppDelayImpressionsMaxUpdates
-	v32.selectionOrderBase = p2.props[module6.key].selectionOrderBase
-	v32.defaultContainerSize = p2.props[module6.key].defaultContainerSize
-
-	if not fFlagLuaAppUsePrevalidatedVideoGamePlayability then
-		v22 = nil
-	end
-
-	v32.hasPrevalidatedVideoGamePlayability = v22
-
-	v32.videoPlaybackContext = p2.props[module6.key].videoPlaybackContext
-
-	if not fFlagLuaAppContinueSortInstantPlay then
-		v23 = nil
-	end
-
-	v32.enableInstantPlay = v23
-
-	if not fFlagLuaAppContinueSortInstantPlay then
-		v24 = nil
-	end
-
-	v32.instantPlayTreatment = v24
-	return createElement(module5, v32)
+	local v5 = {
+		numLinesForTitle = gameTileConstants.TileTextLines[self.props.gameTileLayoutType].titleTextLines,
+		numLinesForMetadata = 0
+	}
+	local v6 = if self.props.metadataCompact then gameTileConstants.TileTextLines[self.props.gameTileLayoutType].largeMetadataTextLines else gameTileConstants.TileTextLines[self.props.gameTileLayoutType].metadataTextLines
+	v5.numLinesForMetadata = v6
+	self.state = v5
 end
 
-return (module2.connect(function(data, p2)
-	local appPage2 = p2[module6.key].appPage
+function extended.didUpdate(object, p2, p3)
+	if p2.metadataCompact ~= object.props.metadataCompact then
+		local v6 = if object.props.metadataCompact then gameTileConstants.TileTextLines[object.props.gameTileLayoutType].largeMetadataTextLines else gameTileConstants.TileTextLines[object.props.gameTileLayoutType].metadataTextLines
+		object:setState({ numLinesForMetadata = v6 })
+	end
+end
 
-	local v5 = nil
+function extended.renderItem(props, value, p2, p3, p4)
+	local reportGameDetailOpened = props.props.reportGameDetailOpened
+	local reportExperienceLaunched = props.props.reportExperienceLaunched
+	local source = props.props.source
+	local hideGameStats = props.props.hideGameStats
 
-	if p2.isOmni then
-		assert(appPage2 == appPage.Home, "Omni only on Home Page")
-		local omniRecommendation = data.OmniRecommendations[appPage2]
-		local v6 = (omniRecommendation and omniRecommendation.sorts or {})[p2.sortIndex]
-
-		if v6 and v6.topicId then
-			v5 = tostring(v6.topicId)
-		end
-	else
-		local v6 = nil
-
-		if appPage2 == appPage.Home then
-			v6 = gameSortGroups.HomeGames
-		elseif appPage2 == appPage.Games then
-			v6 = gameSortGroups.Games
-		elseif appPage2 == appPage.SearchLandingPage then
-			v6 = gameSortGroups.SearchLandingPage
-		else
-			mutedError("Unsupported page for GameCarouselFeedItem data: " .. tostring(appPage2))
-		end
-
-		v5 = data.GameSortGroups[v6].sorts[p2.sortIndex]
+	if type(value) == "table" and value.featured then
+		return module2.createElement(module9, {
+			layoutOrder = p3,
+			entry = value,
+			size = p2,
+			index = value.realGameEntryIndex or p3,
+			source = source,
+			reportGameDetailOpened = reportGameDetailOpened,
+			reportExperienceLaunched = reportExperienceLaunched,
+			impressionsTag = props.props.impressionsTag,
+			launchExperienceEventContext = props.props.launchExperienceEventContext
+		})
 	end
 
-	return { sortName = v5, formFactor = data.FormFactor }
-end)(extended))
+	if type(value) == "userdata" and value == named then
+		return module2.createElement("Frame", {
+			LayoutOrder = p3,
+			Size = UDim2.new(0, p2.X, 0, p2.Y),
+			BackgroundTransparency = 1
+		})
+	end
+
+	local v5 = props.props.uiModeInfo and props.props.uiModeInfo.uiMode == uiMode.TenFoot
+
+	local createElement = module2.createElement
+	local v7 = {
+		layoutOrder = p3,
+		entry = value,
+		Size = UDim2.new(0, p2.X, 0, p2.Y),
+		index = value.realGameEntryIndex or p3,
+		source = source,
+		reportGameDetailOpened = reportGameDetailOpened,
+		reportExperienceLaunched = reportExperienceLaunched,
+		hideGameStats = hideGameStats,
+		referralSource = props.props.referralSource,
+		rowNum = p4,
+		showFriendActivity = props.props.showFriendActivity,
+		impressionsTag = props.props.impressionsTag,
+		friendFooterEnabled = 0,
+		useGridTile = 0,
+		launchExperienceEventContext = 0,
+		playerCountStyle = 0,
+		isSponsoredFooterAllowed = 0,
+		topicId = 0,
+		gameTileLayoutType = 0,
+		navigateToGameDetails = 0,
+		playButtonStyle = 0,
+		isContained = 0,
+		textSizeOffset = 0,
+		contentTextLineCount = 0,
+		metadataTextLineCount = 0,
+		isNarrowScreenXSmall = 0,
+		badgeOverride = 0
+	}
+	local v8 = if props.props.useGridTiles then props.props.friendFooterEnabled else nil
+	v7.friendFooterEnabled = v8
+	v7.useGridTile = props.props.useGridTiles
+	v7.launchExperienceEventContext = props.props.launchExperienceEventContext
+	v7.playerCountStyle = props.props.playerCountStyle
+	v7.isSponsoredFooterAllowed = props.props.isSponsoredFooterAllowed
+	v7.topicId = props.props.topicId
+	v7.gameTileLayoutType = props.props.gameTileLayoutType
+	v7.navigateToGameDetails = props.navigateToGameDetails
+	v7.playButtonStyle = props.props.playButtonStyle
+	v7.isContained = v5 and true or nil
+	v7.textSizeOffset = props.props.textSizeOffset
+	v7.contentTextLineCount = props.state.numLinesForTitle
+	v7.metadataTextLineCount = props.state.numLinesForMetadata
+	v7.isNarrowScreenXSmall = props.props.isNarrowScreenXSmall
+	v7.badgeOverride = getTileBadgeByPositionConfigFromEntry(value)
+	return createElement(appGameTile, v7)
+end
+
+function extended:render()
+	local entries = self.props.entries
+	local layoutOrder = self.props.LayoutOrder
+	local numberOfRowsToShow = self.props.numberOfRowsToShow
+	local windowSize = self.props.windowSize
+	local screenSize = self.props.screenSize
+	local horizontalAlignment = self.props.horizontalAlignment
+	local searchResultGrid = self.props.searchResultGrid
+
+	local values = nil
+
+	local getMediumMetrics = searchResultGrid and gridMetrics.getMediumMetrics or self.props.getItemMetrics
+	local itemWidth, v5, vector2
+
+	if self.props.useGridTiles then
+		local v6, v7, v8
+
+		if self.props.appCompositionActive then
+			local collectionLayout = self.props.collectionLayout
+			v6 = collectionLayout.itemsPerRow
+			v7 = collectionLayout.gutter
+			v8 = collectionLayout.verticalGap
+		elseif self.props.uiModeInfo.uiMode == uiMode.TenFoot then
+			v7 = self.props.designTokens.Size.Size_600
+			v6 = 5
+			v8 = 51
+		else
+			if self.props.formFactor == formFactor.WIDE then
+				v7 = 8
+				v6 = 4
+			else
+				v7 = 8
+				v6 = 2
+			end
+
+			v8 = 28
+		end
+
+		itemWidth = gridMetrics.getMetricsForFixedColumns(windowSize.X, v7, v6).itemWidth
+		v5 = gameTileViewConfig.getTileHeight(
+			self.props.designTokens,
+			itemWidth,
+			self.props.gameTileLayoutType,
+			false,
+			false,
+			false,
+			self.props.textSizeOffset,
+			nil,
+			self.state.numLinesForTitle,
+			self.state.numLinesForMetadata
+		)
+
+		vector2 = Vector2.new(v7, v8)
+	else
+		local v6 = GAME_GRID_TILE_FOOTER_HEIGHT
+		vector2 = Vector2.new(GAME_GRID_CHILD_PADDING, GAME_GRID_CHILD_PADDING * 2)
+
+		if self.props.appCompositionActive then
+			local collectionLayout = self.props.collectionLayout
+			vector2 = Vector2.new(collectionLayout.gutter, collectionLayout.verticalGap)
+			itemWidth = gridMetrics.getMetricsForFixedColumns(
+				windowSize.X,
+				collectionLayout.gutter,
+				collectionLayout.itemsPerRow
+			).itemWidth
+			v6 = gameTileViewConfig.getFooterHeight(
+				self.props.designTokens,
+				false,
+				false,
+				false,
+				self.props.textSizeOffset,
+				0,
+				self.state.numLinesForTitle,
+				self.props.foundationTokens,
+				true,
+				self.state.numLinesForMetadata
+			)
+		elseif self.props.uiModeInfo.uiMode == uiMode.TenFoot then
+			vector2 = Vector2.new(self.props.cellSpacingHorizontal, self.props.cellSpacingVertical)
+			itemWidth = gridMetrics.getMetricsForFixedColumns(windowSize.X, vector2.X, 8).itemWidth
+		else
+			itemWidth = getMediumMetrics(windowSize.X, GAME_GRID_CHILD_PADDING).itemWidth
+
+			v6 = gameTileViewConfig.getFooterHeight(
+				self.props.designTokens,
+				false,
+				false,
+				false,
+				self.props.textSizeOffset,
+				0,
+				self.state.numLinesForTitle,
+				self.props.foundationTokens,
+				true,
+				self.state.numLinesForMetadata
+			)
+		end
+
+		if module11() then
+			v6 = getExperienceTileRelativeHeight(self.props.style, square, 2).Offset
+		end
+
+		v5 = math.floor(itemWidth + v6)
+	end
+
+	local vector2_2 = Vector2.new(itemWidth, v5)
+
+	if searchResultGrid and #entries > 0 and self.props.gameEmphasis then
+		values = {}
+
+		table.insert(values, named)
+
+		table.insert(values, named)
+
+		local v6 = math.floor((windowSize.X + vector2.X) / (vector2_2.X + vector2.X)) - 2
+		local v7 = 2
+
+		while v7 < v6 + 2 do
+			if v7 <= #entries then
+				table.insert(values, module3.Dictionary.join(entries[v7], {
+					realGameEntryIndex = v7
+				}))
+			else
+				table.insert(values, named)
+			end
+
+			v7 += 1
+		end
+
+		table.insert(
+			values,
+			module3.Dictionary.join(entries[1], {
+				featured = true,
+				realGameEntryIndex = 1
+			})
+		)
+
+		table.insert(values, named)
+
+		for i = v7, #entries do
+			table.insert(values, module3.Dictionary.join(entries[i], {
+				realGameEntryIndex = i
+			}))
+		end
+	end
+
+	return module2.createElement(module10, {
+		layoutOrder = layoutOrder,
+		items = values or entries,
+		renderItem = function(...)
+			return self:renderItem(...)
+		end,
+		windowAbsoluteSize = windowSize,
+		screenSize = screenSize,
+		itemAbsoluteSize = vector2_2,
+		cellPaddingOffset = vector2,
+		numberOfRowsToShow = numberOfRowsToShow,
+		horizontalAlignment = horizontalAlignment,
+		onItemsPerRowChanged = self.props.onItemsPerRowChanged
+	})
+end
+
+local v5 = withNavigation((module5.connect(function(p2, p3)
+	return { formFactor = p2.FormFactor }
+end, function(p2)
+	return {
+		openGameDetails = function(p3, p4, p5, p6)
+			if not fFlagLuaAppSduiEdpEnabled then
+				p6 = nil
+			end
+
+			p2(openGameDetails(p3, p5, p4, p6))
+		end
+	}
+end)(extended)))
+
+local function fn(p2)
+	local v6 = useDesignTokens()
+	local v7 = useTokens()
+	local v8 = useUiModeInfo()
+
+	local v9 = if fFlagLuaAppSduiEdpEnabled then useRoactService(roactNetworking) else nil
+
+	local v10 = useTextSizeOffset()
+	local v11 = useBreakpointXOrSmaller(module7.Keys.Small)
+
+	if p2.gameTileLayoutType then
+		if v11 then
+			v11 = p2.gameTileLayoutType == gameTileTypes.GameTileLayoutType.Narrow and v10 > 0
+		end
+	else
+		v11 = v11 and v10 > 0
+	end
+
+	local v12 = useBreakpointXOrSmaller(module7.Keys.XSmall)
+
+	local v13 = fFlagLuaAppCompositionAlways or p2.appCompositionEnabled
+	local v14 = useCollectionLayout(module4.getGameTileCollectionItemSize(p2.gameTileLayoutType or gameTileTypes.GameTileLayoutType.Narrow))
+
+	local join = module3.Dictionary.join
+
+	if not fFlagLuaAppSduiEdpEnabled then
+		v9 = nil
+	end
+
+	local v16 = join(p2, {
+		uiModeInfo = v8,
+		networking = v9,
+		cellSpacingHorizontal = v6.Size.Size_600,
+		cellSpacingVertical = v6.Size.Size_800,
+		designTokens = v6,
+		textSizeOffset = v10,
+		foundationTokens = v7,
+		metadataCompact = v11,
+		isNarrowScreenXSmall = v12,
+		appCompositionActive = v13,
+		collectionLayout = v14
+	})
+
+	return module2.createElement(v5, v16)
+end
+
+return module11() and function(p2)
+	local v6 = useStyle()
+	local v7 = useTextSizeOffset()
+	local joined = module3.Dictionary.join(p2, { style = v6, textSizeOffset = v7 })
+
+	return module2.createElement(fn, joined)
+end or fn

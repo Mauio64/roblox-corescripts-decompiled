@@ -13,8 +13,9 @@ local function ItemSlotCardBase(props)
 		{
 			Card = React.createElement(Foundation.View, {
 				tag = {
-					["size-1500-1500 stroke-default radius-medium"] = true,
-					["stroke-contrast"] = props.selected
+					["size-1500-1500 radius-medium"] = true,
+					["stroke-contrast"] = props.selected,
+					["stroke-default"] = not props.selected
 				},
 				LayoutOrder = 1,
 				backgroundStyle = {

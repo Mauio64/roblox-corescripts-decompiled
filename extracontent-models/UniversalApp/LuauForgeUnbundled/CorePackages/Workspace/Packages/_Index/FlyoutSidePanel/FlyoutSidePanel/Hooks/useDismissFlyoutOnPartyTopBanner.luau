@@ -3,8 +3,13 @@ local useSelector = require("@game/CorePackages/Workspace/Packages/_Workspace/Fl
 local useSetDrawerVisible = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/Drawer").Hooks.useSetDrawerVisible
 local getDrawerVisibleStore = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/Drawer").Stores.GetDrawerVisibleStore
 local fFlagUseSignalsForAppTopBanner = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SharedFlags").FFlagUseSignalsForAppTopBanner
+local useSignalState
 
-local useSignalState = if fFlagUseSignalsForAppTopBanner then require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SignalsReact").useSignalState else nil
+if fFlagUseSignalsForAppTopBanner then
+	useSignalState = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SignalsReact").useSignalState
+else
+	useSignalState = nil
+end
 
 local getAppTopBannerStore = if fFlagUseSignalsForAppTopBanner then require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/AppTopBanner").GetAppTopBannerStore else nil
 

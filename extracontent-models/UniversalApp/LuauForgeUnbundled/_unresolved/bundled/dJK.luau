@@ -1,14 +1,1 @@
-local CorePackages = game:GetService("CorePackages")
-
-local Cryo = require(CorePackages.Packages.Cryo)
-local module = require("@luauforge/bundled/dJL")
-
-return function(p2, p3)
-	local joined = p2 or { focused = false }
-
-	if p3.type == module.name then
-		joined = Cryo.Dictionary.join(joined, { focused = p3.focused })
-	end
-
-	return joined
-end
+return (require("@game/CorePackages/Workspace/Packages/_Index/DiscoveryAnalytics/DiscoveryAnalytics"))

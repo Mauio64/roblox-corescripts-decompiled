@@ -38,6 +38,7 @@ local FFlagEnableRequestLocationTypeForSduiPurchase = require("@game/CorePackage
 local FFlagSendIdempotencyKeyForEdpDevProductPurchase = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Flags/FFlagSendIdempotencyKeyForEdpDevProductPurchase")
 local fFlagEnableSearchGameItemOwnershipUpdate = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagEnableSearchGameItemOwnershipUpdate
 local fFlagEnableEdpPreviewPurchaseSurface = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagEnableEdpPreviewPurchaseSurface
+local FFlagEnableExperienceStoreRequestLocationType = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Flags/FFlagEnableExperienceStoreRequestLocationType")
 
 local fFlagEnableCampaignGameItemPurchaseLocation = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagEnableCampaignGameItemPurchaseLocation
 local fFlagAppIaHomeCampaignSubTab = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagAppIaHomeCampaignSubTab
@@ -51,6 +52,7 @@ local productPurchaseSurface = require("@game/CorePackages/Workspace/Packages/_W
 local v5 = {
 	[productPurchaseSurface.EDP] = "ExperienceDetailPage",
 	[productPurchaseSurface.EDPPreview] = fFlagEnableEdpPreviewPurchaseSurface and "ExperienceDetailPagePreview" or nil,
+	[productPurchaseSurface.ExperienceStore] = FFlagEnableExperienceStoreRequestLocationType and "ExperienceStore" or "ExperienceDetailPage",
 	[productPurchaseSurface.HomePageGameItemShop] = "HomePageGameItemShop",
 	[productPurchaseSurface.SearchPageGameItemShop] = fFlagEnableSearchGameItemOwnershipUpdate and "SearchPageGameItemShop" or nil,
 	[productPurchaseSurface.CampaignPageGameItemShop] = fFlagEnableCampaignGameItemPurchaseLocation and "CampaignPageGameItemShop" or fFlagAppIaHomeCampaignSubTab and "HomePageGameItemShop" or nil,

@@ -1,4 +1,1 @@
-require("@luauforge/bundled/gwt")
-require("@luauforge/bundled/gwz")
-
-return {}
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/MessageBus/MessageBus"))

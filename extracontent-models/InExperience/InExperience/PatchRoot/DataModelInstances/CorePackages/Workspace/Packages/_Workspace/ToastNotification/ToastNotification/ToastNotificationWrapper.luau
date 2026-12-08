@@ -78,6 +78,41 @@ end
 
 local GetFFlagFilterSecurityAlertsVRToastEnabled = SharedFlags.GetFFlagFilterSecurityAlertsVRToastEnabled
 
+local FFlagPioneerHideOtherGameInvites = SharedFlags.FFlagPioneerHideOtherGameInvites
+
+local function getPioneerInviteFilter() -- 2 equivalent calls inferred from this helper
+	return require(parent2.PioneerInviteFilter)
+end
+
+local function findShareLink(current)
+	local content = current.content
+	local v = content.states and content.states[content.currentState]
+
+	if not v then
+		return nil
+	end
+
+	for _, visualItem in ipairs(v.visualItems) do
+		for _, v2 in pairs(visualItem) do
+			if not (type(v2) == "table" and v2.actions) then
+				continue
+			end
+
+			for _, action in ipairs(v2.actions) do
+				if
+					action.actionType == kind.ActionTypeEnum.Deeplink
+					and action.path
+					and string.find(action.path, "navigation/share_links", 1, true)
+				then
+					return action.path
+				end
+			end
+		end
+	end
+
+	return nil
+end
+
 local defineFastFlag3 = game:DefineFastFlag("EnableDisplayLoggingForToastsFix", false)
 
 local IXPServiceWrapper = require(parent2.IXPServiceWrapper)
@@ -168,6 +203,30 @@ return function(p)
 	local state13, setState13 = React.useState(false)
 	local state14, setState14 = React.useState(false)
 	local ref = React.useRef(false)
+	local ref2
+
+	if FFlagPioneerHideOtherGameInvites then
+		ref2 = React.useRef({})
+	else
+		ref2 = nil
+	end
+
+	local ref3
+
+	if FFlagPioneerHideOtherGameInvites then
+		ref3 = React.useRef({})
+	else
+		ref3 = nil
+	end
+
+	local ref4
+
+	if FFlagPioneerHideOtherGameInvites then
+		ref4 = React.useRef(nil)
+	else
+		ref4 = nil
+	end
+
 	local state15, setState15 = React.useState(false)
 	local state16, setState16 = React.useState(false)
 	local state17, setState17 = React.useState(false)
@@ -463,7 +522,7 @@ return function(p)
 		end
 	end, { v14 })
 
-	local function fn10(p2: string) -- 6 equivalent calls inferred from this helper
+	local function fn10(p2: string) -- 7 equivalent calls inferred from this helper
 		default2:dismissNotification(p2)
 	end
 
@@ -629,12 +688,24 @@ return function(p)
 		end
 	end
 
-	local v17 = React.useCallback(function(p2)
+	local function fn12(current)
+		if not current or not current.content or current.content.id == nil then
+			setState7(nil)
+
+			return
+		end
+
+		local v17 = marshalNotificationData(current)
+		setState7(v17)
+		LifecycleEvents:DispatchEvent(LifecycleEvents.ToastEvents.AttemptDisplay, v17.notificationType, v17)
+	end
+
+	local v17 = React.useCallback(function(current)
 		if
 			isTenFootInterface()
-			and p2
-			and p2.notificationType ~= nil
-			and p2.notificationType ~= kind.NotificationTypeEnum.ClientNotification
+			and current
+			and current.notificationType ~= nil
+			and current.notificationType ~= kind.NotificationTypeEnum.ClientNotification
 		then
 			return
 		end
@@ -642,35 +713,82 @@ return function(p)
 		if
 			GetFFlagFilterSecurityAlertsVRToastEnabled()
 			and v5
-			and p2
-			and p2.notificationType ~= nil
-			and p2.notificationType == kind.NotificationTypeEnum.SecurityAlert
+			and current
+			and current.notificationType ~= nil
+			and current.notificationType == kind.NotificationTypeEnum.SecurityAlert
 		then
 			return
 		end
 
 		if
-			p2
-			and p2.notificationType == kind.NotificationTypeEnum.ChatNewMessage
+			current
+			and current.notificationType == kind.NotificationTypeEnum.ChatNewMessage
 			and not GetFFlagEnableChatNewMessage()
-			and p2.content
-			and p2.content.id
+			and current.content
+			and current.content.id
 		then
-			fn10(p2.content.id) -- inferred equivalent call
+			fn10(current.content.id) -- inferred equivalent call
+		elseif FFlagPioneerHideOtherGameInvites then
+			ref4.current = current
+
+			if
+				current
+				and current.notificationType == kind.NotificationTypeEnum.ExperienceInvitation
+				and current.content
+				and current.content.id ~= nil
+				and not ref2.current[current.content.id]
+				and getPioneerInviteFilter().isActive() -- inferred equivalent call
+			then
+				local id = current.content.id
+
+				if ref3.current[id] then
+					return
+				end
+
+				ref3.current[id] = true
+				local shareLink = findShareLink(current)
+				task.spawn(function()
+					local v17 = shareLink and getPioneerInviteFilter().isShareLinkForCurrentGame(shareLink) -- inferred equivalent call
+					ref3.current[id] = nil
+
+					if not v17 then
+						fn10(id) -- inferred equivalent call
+						return
+					end
+
+					local current2 = ref4.current
+
+					if current2 and current2.content and current2.content.id == id then
+						ref2.current[id] = true
+						fn12(current2)
+					end
+				end)
+				return
+			end
+
+			fn12(current)
 		else
-			if not p2 or not p2.content or p2.content.id == nil then
+			if not current or not current.content or current.content.id == nil then
 				setState7(nil)
 
 				return
 			end
 
-			local v17 = marshalNotificationData(p2)
+			local v17 = marshalNotificationData(current)
 			setState7(v17)
 			LifecycleEvents:DispatchEvent(LifecycleEvents.ToastEvents.AttemptDisplay, v17.notificationType, v17)
 		end
 	end, {})
 
-	local function fn12(state21, duration: number) -- 1 equivalent call inferred from this helper
+	if FFlagPioneerHideOtherGameInvites then
+		React.useEffect(function()
+			return function()
+				ref4.current = nil
+			end
+		end, {})
+	end
+
+	local function fn13(state21, duration: number) -- 1 equivalent call inferred from this helper
 		if state10 then
 			task.cancel(state10)
 		end
@@ -693,7 +811,7 @@ return function(p)
 					v18 = not state6 and 0 or 1 / springOptions.frequency
 				end
 
-				fn12(state7, v18) -- inferred equivalent call
+				fn13(state7, v18) -- inferred equivalent call
 			end
 		end
 	end, { state7 })
@@ -737,7 +855,7 @@ return function(p)
 	end, { state5, v18 })
 
 	local useEffect = React.useEffect
-	local function fn13()
+	local function fn14()
 		local v19
 
 		if FFlagFriendshipNotifsUseSendrExperiment then
@@ -773,9 +891,9 @@ return function(p)
 		v21 = state4
 	end
 
-	useEffect(fn13, { state3, state5, state, v19, v20, v21 })
+	useEffect(fn14, { state3, state5, state, v19, v20, v21 })
 
-	local function fn14() -- 2 equivalent calls inferred from this helper
+	local function fn15() -- 2 equivalent calls inferred from this helper
 		local viewportSize = fn() -- inferred equivalent call
 		local deviceOrientation = getDeviceOrientation(viewportSize)
 		setState2((getNotificationSize(v2, viewportSize.X)))
@@ -784,9 +902,9 @@ return function(p)
 	end
 
 	React.useEffect(function()
-		fn14() -- inferred equivalent call
+		fn15() -- inferred equivalent call
 		local viewportSizeChangedConnection = workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-			fn14() -- inferred equivalent call
+			fn15() -- inferred equivalent call
 
 			if FFlagFriendshipNotifsUseSendrExperiment then
 				setState4(fn()) -- inferred equivalent call

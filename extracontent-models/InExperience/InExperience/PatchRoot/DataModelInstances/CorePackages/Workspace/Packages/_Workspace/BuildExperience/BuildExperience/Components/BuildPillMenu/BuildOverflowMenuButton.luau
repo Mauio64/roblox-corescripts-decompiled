@@ -36,6 +36,7 @@ local FFlagBuildCheckGamePermissions = require(BuildExperience.Flags.FFlagBuildC
 local FFlagBuildExperiencePageImpressions = require(BuildExperience.Flags.FFlagBuildExperiencePageImpressions)
 local useBuildPageImpression = require(BuildExperience.Telemetry.useBuildPageImpression)
 local FFlagBuildExperienceOverflowMenuTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceOverflowMenuTelemetry)
+local FFlagBuildPublishSheetReturnOnBack = require(BuildExperience.Flags.FFlagBuildPublishSheetReturnOnBack)
 local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 local useGamePermissions = require(BuildExperience.useGamePermissions)
 local useGetAdCampaignEligibility = require(BuildExperience.Components.Ads.useGetAdCampaignEligibility)
@@ -436,6 +437,23 @@ local function BuildOverflowMenuButton(props)
 	local v17 = React.useCallback(function()
 		setState2(false)
 	end, {})
+	local onOpenPublish
+
+	if FFlagBuildPublishSheetReturnOnBack then
+		onOpenPublish = React.useCallback(function()
+			setState2(false)
+
+			if props.onAction then
+				props.onAction({
+					type = "openPage",
+					page = "publish",
+					onReturn = function()
+						setState2(true)
+					end
+				})
+			end
+		end, { props.onAction })
+	end
 
 	local onShare2 = React.useCallback(function()
 		local v18 = state3
@@ -452,14 +470,24 @@ local function BuildOverflowMenuButton(props)
 	local versionHistory
 
 	if state2 and props.target.placeId ~= nil then
-		versionHistory = React.createElement(VersionHistoryContainer, {
+		local createElement = React.createElement
+		local v18 = {
 			universeId = props.target.universeId,
 			placeId = props.target.placeId,
+			sessionId = props.target.sessionId,
 			isOpen = true,
 			onClose = v17,
 			onAgentRollbackStarted = v17,
+			onOpenPublish = 0,
 			testId = "build-version-history"
-		})
+		}
+
+		if not FFlagBuildPublishSheetReturnOnBack or props.onAction == nil then
+			onOpenPublish = nil
+		end
+
+		v18.onOpenPublish = onOpenPublish
+		versionHistory = createElement(VersionHistoryContainer, v18)
 	end
 
 	local createElement = React.createElement

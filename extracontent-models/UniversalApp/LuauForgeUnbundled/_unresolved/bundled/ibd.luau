@@ -1,56 +1,54 @@
-local CorePackages = game:GetService("CorePackages")
-local React = require(CorePackages.Packages.React)
+local module = require("@luauforge/bundled/ibe")
+local module2 = require("@luauforge/bundled/ibf")
+local fFlagEnableBuyRobuxSdui = require("@luauforge/bundled/ibg").FFlagEnableBuyRobuxSdui
 
-local useRouteName = require("@game/CorePackages/Workspace/Packages/Navigation").useRouteName
-local useSelector = require("@game/CorePackages/Workspace/Packages/RoactUtils").Hooks.RoactRodux.useSelector
+return {
+	BuyRobuxUniversalApp = function(props)
+		local ref = module.useRef(nil)
+		local ref2 = module.useRef(false)
 
-local fFlagEnableOnScreenAPIIntegration = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagEnableOnScreenAPIIntegration
-
-local useIsRouteOnScreen = if fFlagEnableOnScreenAPIIntegration then require("@luauforge/bundled/dMy").useIsRouteOnScreen else nil
-
-return function(data): nil
-	local ref = React.useRef(false)
-	local ref2 = React.useRef(nil)
-	local v5 = useRouteName()
-	local v6 = if fFlagEnableOnScreenAPIIntegration then useIsRouteOnScreen() else nil
-	local v7 = useSelector(function(p2)
-		return p2.Personalization.PageSessionTimestamp[data.appPage]
-	end)
-
-	local function fn()
-		if v5 ~= data.appPage or fFlagEnableOnScreenAPIIntegration and not v6 or v7 == nil then
-			return
+		if ref.current == nil then
+			ref.current = module2.resolveDestination({
+				productId = props.productId,
+				analyticId = props.analyticId
+			})
 		end
 
-		if ref2.current == nil then
-			ref2.current = v7
-		end
+		module.useEffect(function()
+			module2.logBuyRobuxRoutingCallsite(props.callsite)
+		end, { props.callsite })
 
-		if not ref.current or v7 ~= nil and v7 > ref2.current then
-			ref.current = true
+		module.useEffect(function()
+			local current = ref.current
 
-			if data.setPageSession then
-				data.setPageSession()
+			if props.isVisible and current ~= nil and current.shouldExpose and not ref2.current then
+				ref2.current = true
+
+				task.defer(function()
+					module2.logExposure(current)
+				end)
 			end
+		end, { props.isVisible })
 
-			ref2.current = v7
+		local current = ref.current
+
+		if fFlagEnableBuyRobuxSdui and current.kind == "native" then
+			local module3 = require("@luauforge/bundled/ibh")
+			return module.createElement(module3.BuyRobuxSduiPage, {
+				analyticId = props.analyticId
+			})
 		end
 
-		return function()
-			if data.clearPageSession then
-				data.clearPageSession()
-			end
-		end
+		local v5 = if current.kind == "web" then current.url else module2.fallbackWebUrl({
+			productId = props.productId,
+			analyticId = props.analyticId
+		})
+
+		return module.createElement(props.pageWrapper, {
+			url = v5,
+			isVisible = props.isVisible,
+			DisplayOrder = props.displayOrder,
+			transitionAnimation = props.transitionAnimation
+		})
 	end
-
-	React.useEffect(fn, {
-		v5,
-		data.appPage,
-		v7,
-		data.setPageSession,
-		data.clearPageSession,
-		if fFlagEnableOnScreenAPIIntegration then v6 else nil
-	})
-
-	return nil
-end
+}

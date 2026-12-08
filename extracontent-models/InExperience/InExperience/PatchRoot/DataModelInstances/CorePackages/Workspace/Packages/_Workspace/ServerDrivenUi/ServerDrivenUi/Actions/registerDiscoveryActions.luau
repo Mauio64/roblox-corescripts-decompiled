@@ -18,19 +18,20 @@ local getSduiActionHandlerRegistry = SduiCoreSystem.getSduiActionHandlerRegistry
 local SharedFlags5 = require(parent.SharedFlags)
 local FFlagSduiActionsUpdateFiresOwnTelemetry = SharedFlags5.FFlagSduiActionsUpdateFiresOwnTelemetry
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagSduiCommunitySectionSupport = SharedFlags6.FFlagSduiCommunitySectionSupport
+local FFlagSduiChartsSortDetailGenreFilter = SharedFlags6.FFlagSduiChartsSortDetailGenreFilter
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagSduiChartsSortDetailGenreFilter = SharedFlags7.FFlagSduiChartsSortDetailGenreFilter
+local FFlagSduiSearchGuidedPills = SharedFlags7.FFlagSduiSearchGuidedPills
 local SharedFlags8 = require(parent.SharedFlags)
-local FFlagSduiSearchGuidedPills = SharedFlags8.FFlagSduiSearchGuidedPills
+local FFlagSduiAiOverviewEnabled = SharedFlags8.FFlagSduiAiOverviewEnabled
 local SharedFlags9 = require(parent.SharedFlags)
-local FFlagSduiAiOverviewEnabled = SharedFlags9.FFlagSduiAiOverviewEnabled
+local FFlagSduiPinShortcutAction = SharedFlags9.FFlagSduiPinShortcutAction
 local SharedFlags10 = require(parent.SharedFlags)
-local FFlagSduiPinShortcutAction = SharedFlags10.FFlagSduiPinShortcutAction
+local FFlagLuaAppSduiHomePageSupport = SharedFlags10.FFlagLuaAppSduiHomePageSupport
 local SharedFlags11 = require(parent.SharedFlags)
-local FFlagLuaAppSduiHomePageSupport = SharedFlags11.FFlagLuaAppSduiHomePageSupport
+local FFlagLuaAppSduiGameTileFeedback = SharedFlags11.FFlagLuaAppSduiGameTileFeedback
+
 local SharedFlags12 = require(parent.SharedFlags)
-local FFlagLuaAppSduiGameTileFeedback = SharedFlags12.FFlagLuaAppSduiGameTileFeedback
+local FFlagLuaAppNotInterestedTileFeedbackButton = SharedFlags12.FFlagLuaAppNotInterestedTileFeedbackButton
 local SharedFlags13 = require(parent.SharedFlags)
 local FFlagAXOwnMarketplaceTryOnAction = SharedFlags13.FFlagAXOwnMarketplaceTryOnAction
 
@@ -197,6 +198,12 @@ local function registerDiscoveryActions()
 			end,
 			skipUnifiedLogging = true
 		} or nil,
+		[SduiActionType.OpenGameNotInterestedFeedback] = FFlagLuaAppSduiGameTileFeedback and FFlagLuaAppNotInterestedTileFeedbackButton and {
+			lazyHandler = function()
+				return require(ServerDrivenUi.Actions.SduiOpenGameNotInterestedFeedbackAction)
+			end,
+			skipUnifiedLogging = true
+		} or nil,
 		[SduiActionType.OpenMarketplaceTryOn] = not FFlagAXOwnMarketplaceTryOnAction and {
 			lazyHandler = function()
 				local AvatarExperienceAnalytics = require(parent.AvatarExperienceAnalytics)
@@ -336,12 +343,6 @@ local function registerDiscoveryActions()
 		[SduiActionType.PinExperienceShortcut] = FFlagSduiPinShortcutAction and {
 			lazyHandler = function()
 				return require(ServerDrivenUi.Actions.SduiPinShortcutAction)
-			end,
-			skipUnifiedLogging = false
-		} or nil,
-		[SduiActionType.JoinCommunity] = FFlagSduiCommunitySectionSupport and {
-			lazyHandler = function()
-				return require(ServerDrivenUi.Actions.SduiJoinCommunityAction)
 			end,
 			skipUnifiedLogging = false
 		} or nil

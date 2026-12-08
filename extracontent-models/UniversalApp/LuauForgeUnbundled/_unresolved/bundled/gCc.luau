@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/gCd"))
+return require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableCrossDeviceMagicSignIn")

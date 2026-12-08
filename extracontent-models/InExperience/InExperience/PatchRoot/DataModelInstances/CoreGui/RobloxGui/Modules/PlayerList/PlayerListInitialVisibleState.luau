@@ -15,7 +15,7 @@ local FFlagPlayerListPersistVisibility = require(parent.Flags.FFlagPlayerListPer
 local FStringPlayerListOverrideType = require(parent.Flags.FStringPlayerListOverrideType)
 local FFlagEnableMobilePlayerListOnConsole = PlayerList.Flags.FFlagEnableMobilePlayerListOnConsole
 local isReskinConsoleMobileRoute = PlayerList.Common.isReskinConsoleMobileRoute
-local FFlagPlayerListUseMobileOnSmallDisplay = PlayerList.Flags.FFlagPlayerListUseMobileOnSmallDisplay
+local FFlagAddNewPlayerListMobileFocusNav = PlayerList.Flags.FFlagAddNewPlayerListMobileFocusNav
 
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagLuaSupportMicroGamepadPreferredInput = SharedFlags.FFlagLuaSupportMicroGamepadPreferredInput
@@ -40,7 +40,7 @@ local function isSmallTouchScreen(preferredInput)
 
 	local v
 
-	if FFlagPlayerListUseMobileOnSmallDisplay then
+	if FFlagAddNewPlayerListMobileFocusNav then
 		v = GuiService.ViewportDisplaySize == Enum.DisplaySize.Small
 	else
 		v = false
@@ -56,7 +56,7 @@ local function isSmallTouchScreen(preferredInput)
 
 	local v3
 
-	if FFlagEnableMobilePlayerListOnConsole or FFlagPlayerListUseMobileOnSmallDisplay then
+	if FFlagEnableMobilePlayerListOnConsole or FFlagAddNewPlayerListMobileFocusNav then
 		v3 = isTouchOrGamepad(preferredInput) -- inferred equivalent call
 	else
 		v3 = false
@@ -65,10 +65,7 @@ local function isSmallTouchScreen(preferredInput)
 	local v4 = Utility:IsSmallTouchScreen()
 
 	if not v4 then
-		if
-			FFlagEnableMobilePlayerListOnConsole and v2 and v3
-			or FFlagPlayerListUseMobileOnSmallDisplay and v and v3
-		then
+		if FFlagEnableMobilePlayerListOnConsole and v2 and v3 or FFlagAddNewPlayerListMobileFocusNav and v and v3 then
 			return v3
 		end
 

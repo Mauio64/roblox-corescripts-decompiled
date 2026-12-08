@@ -120,6 +120,11 @@ end
 local function ListNode(props)
 	local v6 = useTokens()
 	local state, setState = React.useState(props.initialValue or nil)
+	React.useEffect(function()
+		if props.selectionResetKey ~= nil then
+			setState(props.initialValue)
+		end
+	end, { props.selectionResetKey, props.initialValue })
 	local translateIntoString = useArTranslation().translateIntoString
 	local sendEvent = useAbuseReportAnalytics().sendEvent
 	local ref = React.useRef(nil)
@@ -279,6 +284,7 @@ local function ListNode(props)
 	end, { data, props.onNext, state })
 
 	local title = v8.Title
+	local v16 = props.listControls ~= nil
 
 	if loading then
 		return React.createElement(ListNodeLoading, {
@@ -310,128 +316,145 @@ local function ListNode(props)
 	if data == nil or #data == 0 then
 		children = { Empty = 0 }
 		local createElement2 = React.createElement
-		local v19 = if props.emptyText then translateIntoString(props.emptyText) else nil
-		children.Empty = createElement2(empty, { text = v19 })
+		local v20 = if props.emptyText then translateIntoString(props.emptyText) else nil
+		children.Empty = createElement2(empty, { text = v20 })
 	else
 		children = {
 			Eyebrow = 0,
 			Title = 0,
 			Header = 0,
+			NodeHeader = 0,
 			ItemListContainer = 0,
 			Footer = 0
 		}
 
-		local v17 = if not FFlagAbuseReportListNodeFullBleed then React.createElement(module8, {
+		local v18 = if not FFlagAbuseReportListNodeFullBleed then React.createElement(module8, {
 			eyebrow = props.eyebrow,
 			layoutOrder = 0
 		}) else nil
-		children.Eyebrow = v17
+		children.Eyebrow = v18
 
-		local v18 = if not FFlagAbuseReportListNodeFullBleed then React.createElement(title, {
+		local v19 = if not FFlagAbuseReportListNodeFullBleed then React.createElement(title, {
 			input = props.title,
 			subtitle = props.subtitle,
 			layoutOrder = 1
 		}) else nil
-		children.Title = v18
+		children.Title = v19
+		local v20
 
-		local v19 = if FFlagAbuseReportListNodeFullBleed then React.createElement(contentInset, {
-			layoutOrder = 0
-		}, {
-			Eyebrow = props.eyebrow and React.createElement(module8, {
-				eyebrow = props.eyebrow,
-				layoutOrder = 0
-			}),
-			Title = React.createElement(title, {
-				input = props.title,
-				subtitle = props.subtitle,
-				layoutOrder = 1
-			})
-		}) else nil
-		children.Header = v19
+		if FFlagAbuseReportListNodeFullBleed then
+			local createElement2 = React.createElement
+			local v22 = {
+				Eyebrow = props.eyebrow and React.createElement(module8, {
+					eyebrow = props.eyebrow,
+					layoutOrder = 0
+				}),
+				Title = React.createElement(title, {
+					input = props.title,
+					subtitle = props.subtitle,
+					layoutOrder = 1
+				}),
+				NodeHeader = 0
+			}
 
-		children.ItemListContainer = React.createElement(
+			local v23 = if v16 then React.createElement(
+				view,
+				{ tag = "size-full-0 auto-y", LayoutOrder = 2 },
+				props.listControls
+			) else nil
+			v22.NodeHeader = v23
+			v20 = createElement2(contentInset, { layoutOrder = 0 }, v22)
+		end
+
+		children.Header = v20
+
+		local v21 = if v16 and not FFlagAbuseReportListNodeFullBleed then React.createElement(
 			view,
 			{ tag = "size-full-0 auto-y", LayoutOrder = 2 },
-			{
-				ItemList = React.createElement(list.Root, {
-					hasDivider = { hasDivider = true, isInset = false },
-					isContained = { isContained = false, hasMargin = true }
-				}, { Dash.map(data, function(props2, layoutOrder)
-						local v20
+			props.listControls
+		) else nil
+		children.NodeHeader = v21
 
-						if fFlagAbuseReportInExpPlayerListV3 and props.renderTrailingAccessory then
-							v20 = props.renderTrailingAccessory(props2)
-						end
+		children.ItemListContainer = React.createElement(view, {
+			tag = "size-full-0 auto-y",
+			LayoutOrder = v16 and 3 or 2
+		}, {
+			ItemList = React.createElement(list.Root, {
+				hasDivider = { hasDivider = true, isInset = false },
+				isContained = { isContained = false, hasMargin = true }
+			}, { Dash.map(data, function(props2, layoutOrder)
+					local v22
 
-						local createElement2 = React.createElement
-						local item = list.Item
-						local v22 = if type(props2.leading) == "string" then iconName[props2.leading] else props2.leading
-						local v21 = {
-							leading = v22,
-							title = translateIntoString(props2.label),
-							description = 0,
-							trailing = 0,
-							onActivated = 0,
-							LayoutOrder = 0,
-							ref = 0
-						}
-						local v23 = if props2.description then translateIntoString(props2.description) else nil
-						v21.description = v23
-						v21.trailing = v20
-						local v25
+					if fFlagAbuseReportInExpPlayerListV3 and props.renderTrailingAccessory then
+						v22 = props.renderTrailingAccessory(props2)
+					end
 
-						if v12 then
-							v25 = function()
-								v13(layoutOrder, props2.id)
+					local createElement2 = React.createElement
+					local item = list.Item
+					local v24 = if type(props2.leading) == "string" then iconName[props2.leading] else props2.leading
+					local v23 = {
+						leading = v24,
+						title = translateIntoString(props2.label),
+						description = 0,
+						trailing = 0,
+						onActivated = 0,
+						LayoutOrder = 0,
+						ref = 0
+					}
+					local v25 = if props2.description then translateIntoString(props2.description) else nil
+					v23.description = v25
+					v23.trailing = v22
+					local v27
 
-								if props.onNext then
-									props.onNext(props2.id, props2)
-								end
-							end
-						else
-							v25 = function()
-								v14(props2.id)
-							end
-						end
+					if v12 then
+						v27 = function()
+							v13(layoutOrder, props2.id)
 
-						v21.onActivated = {
-							onActivated = v25,
-							inputType = v5[variant],
-							isChecked = state == props2.id
-						}
-
-						v21.LayoutOrder = layoutOrder
-						function v21.ref(current)
-							ref5.current[props2.id] = current
-
-							if layoutOrder == 1 then
-								ref4.current = current
+							if props.onNext then
+								props.onNext(props2.id, props2)
 							end
 						end
+					else
+						v27 = function()
+							v14(props2.id)
+						end
+					end
 
-						return createElement2(item, v21)
-					end) })
-			}
-		)
+					v23.onActivated = {
+						onActivated = v27,
+						inputType = v5[variant],
+						isChecked = state == props2.id
+					}
 
-		local v20 = if FFlagAbuseReportListNodeFullBleed then props.footerItems and React.createElement(
-			contentInset,
-			{ layoutOrder = 3 },
-			React.createElement(module9, {
-				footerItems = props.footerItems,
-				additionalTag = "padding-top-medium"
-			})
-		) else props.footerItems and React.createElement(module9, {
+					v23.LayoutOrder = layoutOrder
+					function v23.ref(current)
+						ref5.current[props2.id] = current
+
+						if layoutOrder == 1 then
+							ref4.current = current
+						end
+					end
+
+					return createElement2(item, v23)
+				end) })
+		})
+
+		local v22 = if FFlagAbuseReportListNodeFullBleed then props.footerItems and React.createElement(contentInset, {
+			layoutOrder = v16 and 4 or 3
+		}, React.createElement(module9, {
+			footerItems = props.footerItems,
+			additionalTag = "padding-top-medium"
+		})) else props.footerItems and React.createElement(module9, {
 			footerItems = props.footerItems,
 			additionalTag = "padding-top-medium",
-			layoutOrder = 3
+			layoutOrder = v16 and 4 or 3
 		})
-		children.Footer = v20
+		children.Footer = v22
 	end
 
 	local element = createElement(fragment, nil, children)
 
-	local v17 = if props.onNext and not v12 and state ~= nil then React.createElement(button, {
+	local v18 = if props.onNext and not v12 and state ~= nil then React.createElement(button, {
 		text = translateIntoString(props.nextButtonText),
 		variant = buttonVariant.Emphasis,
 		fillBehavior = fillBehavior.Fill,
@@ -443,7 +466,7 @@ local function ListNode(props)
 	return React.createElement(layout, {
 		ref = ref,
 		body = element,
-		actions = v17,
+		actions = v18,
 		isContentFullBleed = FFlagAbuseReportListNodeFullBleed and v9
 	})
 end

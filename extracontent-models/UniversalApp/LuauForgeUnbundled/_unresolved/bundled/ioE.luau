@@ -1,1 +1,3 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/React/React"))
+return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("SetPreloading", function(p2)
+	return { isPreloading = p2 }
+end)

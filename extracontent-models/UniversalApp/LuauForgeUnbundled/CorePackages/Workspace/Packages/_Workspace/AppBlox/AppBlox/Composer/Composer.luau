@@ -11,6 +11,7 @@ require(foundation.Components.Types)
 local ComposerTextInput = require("@game/CorePackages/Workspace/Packages/_Workspace/AppBlox/AppBlox/Composer/ComposerTextInput")
 
 local fFlagComposerFooter = require("@game/CorePackages/Workspace/Packages/_Workspace/AppBlox/SharedFlags").FFlagComposerFooter
+local fFlagComposerHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/AppBlox/SharedFlags").FFlagComposerHeader
 local useTextInputVariants = require(components.TextInput.useTextInputVariants)
 local useTokens = require(foundation.Providers.Style.useTokens)
 local withCommonProps = require(foundation.Utility.withCommonProps)
@@ -32,7 +33,12 @@ local function Composer(p2, ref)
 	local v9
 
 	if fFlagComposerFooter then
-		if v6.leadingElement == nil and v6.trailingElement == nil and v6.footerElement == nil then
+		if
+			v6.leadingElement == nil
+			and v6.trailingElement == nil
+			and v6.footerElement == nil
+			and (not fFlagComposerHeader or v6.headerElement == nil)
+		then
 			v9 = v6.isDisabled
 		else
 			v9 = false
@@ -77,6 +83,7 @@ local function Composer(p2, ref)
 				leadingElement = 0,
 				trailingElement = 0,
 				footerElement = 0,
+				headerElement = 0,
 				LayoutOrder = 2,
 				ref = 0,
 				testId = 0
@@ -90,6 +97,8 @@ local function Composer(p2, ref)
 			v15.trailingElement = v6.trailingElement
 			local v19 = if fFlagComposerFooter then v6.footerElement else nil
 			v15.footerElement = v19
+			local v20 = if fFlagComposerHeader then v6.headerElement else nil
+			v15.headerElement = v20
 
 			v15.ref = ref2
 			v15.testId = `{v6.testId}--input`

@@ -77,6 +77,9 @@ local function showErrorToast(dispatch, localized, p)
 end
 
 local FriendingActions = {}
+FriendingActions.FRIEND_ADD_ICON = iconsactionsfriendsfriendAdd
+FriendingActions.refreshCTA = refreshCTA
+FriendingActions.getErrorToastMessage = getErrorToastMessage
 
 function FriendingActions.executeAddFriend(data)
 	local requestFriendshipFromUserId = Requests.RequestFriendshipFromUserId

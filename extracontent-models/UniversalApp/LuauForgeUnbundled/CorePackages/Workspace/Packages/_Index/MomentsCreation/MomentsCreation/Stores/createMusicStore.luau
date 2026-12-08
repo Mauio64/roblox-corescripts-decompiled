@@ -152,14 +152,103 @@ local function createMusicStore(p2)
 		end)
 	end
 
-	local function fetchInfo(p3)
-		if signal(false)[p3] ~= nil then
-			return
-		end
+	return {
+		getInfoMap = signal,
+		getResults = computed,
+		getSearchStatus = signal3,
+		search = search,
+		retry = function()
+			search(v12, v13)
+		end,
+		getHasMore = signal4,
+		getIsLoadingMore = signal5,
+		loadMore = function()
+			local v15 = v14
 
-		if not GetFFlagMomentsCreationMusicSearchStateFix() then
+			if v15 == nil or not signal4(false) or signal5(false) then
+				return
+			end
+
+			v10(true)
+			task.spawn(function()
+				local success, result = pcall(v15.nextPage)
+
+				if v14 ~= v15 then
+					return
+				end
+
+				if success then
+					if #result ~= 0 then
+						local clone = table.clone(signal(false))
+
+						for k, v16 in result do
+							clone[v16.AssetId] = v16
+						end
+
+						v6(clone)
+					end
+
+					local clone = table.clone(signal2(false))
+					local set = {}
+
+					for k, v16 in clone do
+						set[v16] = true
+					end
+
+					for k, v16 in result do
+						if set[v16.AssetId] then
+							continue
+						end
+
+						set[v16.AssetId] = true
+						table.insert(clone, v16.AssetId)
+					end
+
+					v7(clone)
+					v14 = v15
+					v9(v15 ~= nil and not v15.isFinished())
+					v10(false)
+				else
+					v14 = nil
+					v9(false)
+					v10(false)
+				end
+			end)
+		end,
+		fetchInfo = function(p3)
+			if signal(false)[p3] ~= nil then
+				return
+			end
+
+			if not GetFFlagMomentsCreationMusicSearchStateFix() then
+				task.spawn(function()
+					local success, result = pcall(v5.getMetadata, { p3 })
+
+					if success then
+						if #result == 0 then
+							return
+						end
+
+						local clone = table.clone(signal(false))
+
+						for k, v15 in result do
+							clone[v15.AssetId] = v15
+						end
+
+						v6(clone)
+					end
+				end)
+				return
+			end
+
+			if v11[p3] then
+				return
+			end
+
+			v11[p3] = true
 			task.spawn(function()
 				local success, result = pcall(v5.getMetadata, { p3 })
+				v11[p3] = nil
 
 				if success then
 					if #result == 0 then
@@ -175,102 +264,30 @@ local function createMusicStore(p2)
 					v6(clone)
 				end
 			end)
-			return
-		end
+		end,
+		fetchLandingMusic = function(p3)
+			local success, result = pcall(function()
+				return (v5.searchMusic("", p3))
+			end)
 
-		if v11[p3] then
-			return
-		end
-
-		v11[p3] = true
-		task.spawn(function()
-			local success, result = pcall(v5.getMetadata, { p3 })
-			v11[p3] = nil
-
-			if success then
-				if #result == 0 then
-					return
-				end
-
-				local clone = table.clone(signal(false))
-
-				for k, v15 in result do
-					clone[v15.AssetId] = v15
-				end
-
-				v6(clone)
-			end
-		end)
-	end
-
-	local function retry()
-		search(v12, v13)
-	end
-
-	local function loadMore()
-		local v15 = v14
-
-		if v15 == nil or not signal4(false) or signal5(false) then
-			return
-		end
-
-		v10(true)
-		task.spawn(function()
-			local success, result = pcall(v15.nextPage)
-
-			if v14 ~= v15 then
-				return
+			if not success then
+				return {}
 			end
 
-			if success then
-				if #result ~= 0 then
-					local clone = table.clone(signal(false))
-
-					for k, v16 in result do
-						clone[v16.AssetId] = v16
-					end
-
-					v6(clone)
-				end
-
-				local clone = table.clone(signal2(false))
-				local set = {}
-
-				for k, v16 in clone do
-					set[v16] = true
-				end
-
-				for k, v16 in result do
-					if set[v16.AssetId] then
-						continue
-					end
-
-					set[v16.AssetId] = true
-					table.insert(clone, v16.AssetId)
-				end
-
-				v7(clone)
-				v14 = v15
-				v9(v15 ~= nil and not v15.isFinished())
-				v10(false)
-			else
-				v14 = nil
-				v9(false)
-				v10(false)
+			if #result == 0 then
+				return result
 			end
-		end)
-	end
 
-	return {
-		getInfoMap = signal,
-		getResults = computed,
-		getSearchStatus = signal3,
-		search = search,
-		retry = retry,
-		getHasMore = signal4,
-		getIsLoadingMore = signal5,
-		loadMore = loadMore,
-		fetchInfo = fetchInfo
+			local clone = table.clone(signal(false))
+
+			for k, v15 in result do
+				clone[v15.AssetId] = v15
+			end
+
+			v6(clone)
+
+			return result
+		end
 	}
 end
 

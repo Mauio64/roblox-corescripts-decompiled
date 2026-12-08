@@ -28,7 +28,7 @@ local module22 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCo
 local module23 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCommon/MomentsCommon/Flags/FFlagMomentsFeedMediaLoadAttemptedEvent")
 local module24 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCommon/MomentsCommon/Flags/FFlagMomentsVideoPermissionContextFix")
 local module25 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCommon/MomentsCommon/Flags/FFlagMomentTextGenerationFilteredSignal")
-local module26 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCommon/MomentsCommon/Flags/FFlagMomentsCreationBackCta")
+local module26 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCommon/MomentsCommon/Flags/FFlagMomentsCreationGalleryExitAnalytics")
 local module27 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCommon/MomentsCommon/Flags/FFlagMomentsTextOverlayV2Redesign")
 local module28 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCommon/MomentsCommon/Flags/FFlagMomentsSmartVideoFill")
 local module29 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCommon/MomentsCommon/Flags/FFlagMomentsAudioSaveButton")
@@ -55,7 +55,7 @@ return {
 		FFlagMomentsFeedMediaLoadAttemptedEvent = module23,
 		FFlagMomentsVideoPermissionContextFix = module24,
 		FFlagMomentTextGenerationFilteredSignal = module25,
-		FFlagMomentsCreationBackCta = module26,
+		FFlagMomentsCreationGalleryExitAnalytics = module26,
 		FFlagMomentsTextOverlayV2Redesign = module27,
 		FFlagMomentsSmartVideoFill = module28,
 		FFlagMomentsAudioSaveButton = module29,

@@ -25,6 +25,7 @@ local fFlagLuaAppEnableNxMRoduxApportioning = require("@game/CorePackages/Worksp
 local fFlagLuaAppHomeMomentVideoFallback = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppHomeMomentVideoFallback
 local fFlagLuaAppVideoLoadFailureFallback = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppVideoLoadFailureFallback
 local fFlagLuaAppVideoPlayerTrimAndMusic = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppVideoPlayerTrimAndMusic
+local fFlagPromptsVideoSheetSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagPromptsVideoSheetSupport
 
 local v5 = game:DefineFastInt("VideoPlayerPlaybackEndThresholdInMs", 100) / 1000
 
@@ -510,6 +511,7 @@ local function VideoPlayer(props)
 		onVideoLoaded = 0,
 		onVideoLooped = 0,
 		onVideoEnded = 0,
+		onExclusiveVideoEnded = 0,
 		onVideoLoadFailed = 0,
 		ref = 0
 	}
@@ -528,24 +530,26 @@ local function VideoPlayer(props)
 	v25.onVideoLooped = props.onVideoLooped
 	local v28 = if fFlagLuaAppEdpMediaGalleryAutoAdvance then props.onVideoEnded else nil
 	v25.onVideoEnded = v28
+	local v29 = if fFlagPromptsVideoSheetSupport then props.onExclusiveVideoEnded else nil
+	v25.onExclusiveVideoEnded = v29
 
 	if not fFlagLuaAppVideoLoadFailureFallback then
 		v9 = nil
 	end
 
 	v25.onVideoLoadFailed = v9
-	local v29 = if fFlagLuaAppEdpMediaGalleryAutoAdvance or fFlagLuaAppEdpMediaGalleryFullScreen or fFlagLuaAppEdpConsoleMediaGalleryVideo or fFlagLuaAppEnableNxMRoduxApportioning then ref else nil
-	v25.ref = v29
+	local v30 = if fFlagLuaAppEdpMediaGalleryAutoAdvance or fFlagLuaAppEdpMediaGalleryFullScreen or fFlagLuaAppEdpConsoleMediaGalleryVideo or fFlagLuaAppEnableNxMRoduxApportioning then ref else nil
+	v25.ref = v30
 	local v22 = {
 		Corner = v23,
 		Video = createElement2(LoadableVideoFrame, v25),
 		PlayButton = 0,
 		BottomOverlay = 0
 	}
-	local v30
+	local v31
 
 	if not ((fFlagLuaAppVideoTileHideCenterPlayButton or fFlagLuaAppEnableNxMRoduxApportioning) and props.hideCenterPlayButton or not (fFlagLuaAppEdpMediaGalleryFullScreen or fFlagLuaAppMediaGalleryGamepadSupport) or not state or state3 or fFlagLuaAppMediaGalleryGamepadSupport and v14 == nil) then
-		v30 = React.createElement(RoundIconButton, {
+		v31 = React.createElement(RoundIconButton, {
 			icon = "play-large",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
@@ -555,12 +559,12 @@ local function VideoPlayer(props)
 		})
 	end
 
-	v22.PlayButton = v30
-	local v31
+	v22.PlayButton = v31
+	local v32
 
 	if showMuteButton then
 		local createElement3 = React.createElement
-		local v33 = {
+		local v34 = {
 			cornerRadius = props.cornerRadius,
 			ZIndex = 10,
 			videoLoaded = state,
@@ -573,17 +577,17 @@ local function VideoPlayer(props)
 			v17 = nil
 		end
 
-		v33.playButtonConfig = v17
+		v34.playButtonConfig = v17
 
 		if not fFlagLuaAppEdpMediaGalleryFullScreen then
 			v18 = nil
 		end
 
-		v33.progressBarConfig = v18
-		v31 = createElement3(VideoPlayerBottomOverlay, v33)
+		v34.progressBarConfig = v18
+		v32 = createElement3(VideoPlayerBottomOverlay, v34)
 	end
 
-	v22.BottomOverlay = v31
+	v22.BottomOverlay = v32
 	return createElement(v19, v20, v22)
 end
 

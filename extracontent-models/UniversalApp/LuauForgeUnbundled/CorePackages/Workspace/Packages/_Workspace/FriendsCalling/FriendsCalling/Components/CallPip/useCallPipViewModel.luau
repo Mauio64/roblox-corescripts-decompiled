@@ -5,7 +5,12 @@ local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/F
 local userProfileStore = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/UserProfiles/Stores").UserProfileStore
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Components/CallParticipant/CallParticipantCard")
+local FFlagFriendsCallingDebugTraceLua = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Flags/FFlagFriendsCallingDebugTraceLua")
 local GetFriendsCallingStore = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Stores/GetFriendsCallingStore")
+local logFriendsCallingTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Telemetry/logFriendsCallingTelemetry")
+local FriendsCallingTelemetryEvent = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Enums/FriendsCallingTelemetryEvent")
+local FriendsCallingTelemetryEventType = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Enums/FriendsCallingTelemetryEventType")
+local FriendsCallingTelemetrySurface = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Enums/FriendsCallingTelemetrySurface")
 local Logger = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Logger")
 local getLocalUserId = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Utils/getLocalUserId")
 
@@ -118,27 +123,57 @@ local function useCallPipViewModel(data)
 			(tostring(state))
 		)
 	end, { callId, state, name })
-	local v11 = {
+	local v11 = v5.expand
+	local v12 = v5.collapse
+
+	if FFlagFriendsCallingDebugTraceLua then
+		React.useEffect(function()
+			logFriendsCallingTelemetry(FriendsCallingTelemetrySurface.CallPip, FriendsCallingTelemetryEvent.PipExpandedChanged, FriendsCallingTelemetryEventType.CheckPoint, callId, {
+				isExpanded = v6
+			})
+		end, { callId, v6 })
+		React.useEffect(function()
+			if state == nil then
+				return
+			end
+
+			logFriendsCallingTelemetry(FriendsCallingTelemetrySurface.CallPip, FriendsCallingTelemetryEvent.PipConnected, FriendsCallingTelemetryEventType.CheckPoint, callId, {
+				connectedAt = state
+			})
+		end, { callId, state })
+		v11 = React.useCallback(function()
+			logFriendsCallingTelemetry(FriendsCallingTelemetrySurface.CallPip, FriendsCallingTelemetryEvent.UserExpandPip, FriendsCallingTelemetryEventType.UserAction, callId)
+
+			v5.expand()
+		end, { callId, v5.expand })
+		v12 = React.useCallback(function()
+			logFriendsCallingTelemetry(FriendsCallingTelemetrySurface.CallPip, FriendsCallingTelemetryEvent.UserCollapsePip, FriendsCallingTelemetryEventType.UserAction, callId)
+
+			v5.collapse()
+		end, { callId, v5.collapse })
+	end
+
+	local v13 = {
 		isExpanded = v6,
-		onExpand = v5.expand,
-		onCollapse = v5.collapse,
+		onExpand = v11,
+		onCollapse = v12,
 		connectedAt = state,
 		isRinging = data.phase == friendsCallingPhase.Ringing,
 		participants = toCards(data, v9),
 		selfParticipant = 0
 	}
-	local v12 = getLocalUserId()
-	local v13 = nil
+	local v14 = getLocalUserId()
+	local v15 = nil
 
 	for k, participant in data.participants do
-		if participant.userId == v12 then
-			v13 = participant
+		if participant.userId == v14 then
+			v15 = participant
 			break
 		end
 	end
 
-	v11.selfParticipant = v13
-	return v11
+	v13.selfParticipant = v15
+	return v13
 end
 
 return useCallPipViewModel

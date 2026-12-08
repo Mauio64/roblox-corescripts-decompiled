@@ -1,10 +1,5 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
-local module = require("@luauforge/bundled/dGO")
+local Signals = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceSearch/Signals")
 
-return Rodux.makeActionCreator("SetAvailableToSellAssetsFromFetchSellData", function(p2, p3)
-	module.isType(p2, "string", "assetId")
-	module.isType(p3, "table", "userAssetIdList")
+local createTrendingSearchQueriesStore = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSearch/AvatarExperienceSearch/Stores/GetTrendingSearchQueriesStore/createTrendingSearchQueriesStore")
 
-	return { assetId = p2, userAssetIdList = p3 }
-end)
+return Signals.createComputed(createTrendingSearchQueriesStore)

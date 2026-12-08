@@ -4,9 +4,11 @@ local parent2 = parent.Parent
 local MomentsCommon = require(parent2.MomentsCommon)
 local React = require(parent2.React)
 local RoactUtils = require(parent2.RoactUtils)
+local Signals = require(parent2.Signals)
 local SocialStopwatch = require(parent2.SocialStopwatch)
 local UIBlox = require(parent2.UIBlox)
 
+local GetMomentsCapabilities = MomentsCommon.Stores.GetMomentsCapabilities
 local IconButton = UIBlox.App.Button.IconButton
 local Images = UIBlox.App.ImageSet.Images
 local useStyle = UIBlox.Core.Style.useStyle
@@ -16,6 +18,7 @@ local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useRef = React.useRef
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 
+local canCreateMoments = require(parent.Utils.canCreateMoments)
 local CapturesPolicy = require(parent.App.CapturesPolicy)
 local CaptureType = require(parent.Enums.CaptureType)
 local CheckMomentsEligibility = require(parent.Thunks.CheckMomentsEligibility)
@@ -43,7 +46,9 @@ local udim3 = UDim.new(0, 8)
 
 local CapturesCarousel = MomentsCommon.Analytics.FunnelEventNames.CreationIntentSource.CapturesCarousel
 
-local function canCreateMomentFromCapture(p): boolean -- 1 equivalent call inferred from this helper
+local v = { 0, -1, 1 }
+
+local function canCreateMomentFromCapture(p): boolean -- 2 equivalent calls inferred from this helper
 	if p == nil then
 		return false
 	end
@@ -59,74 +64,107 @@ end
 return (CapturesPolicy.connect(function(p)
 	return { enableShareCaptureCTA = p.enableShareCaptureCTA() }
 end)(function(props)
-	local v = useAnalytics()
-	local v2 = useDispatch()
-	local v3 = useStyle()
+	local v2 = useAnalytics()
+	local v3 = useDispatch()
+	local v4 = useStyle()
 
-	local v4 = useRef(0)
+	local v5 = useRef(0)
 
-	local v5 = useSelector(function(p)
+	local v6 = useSelector(function(p)
 		local selectedCaptureIndex = p[Constants.RoduxKey].Carousel.SelectedCaptureIndex
 		return p[Constants.RoduxKey].Captures[selectedCaptureIndex]
 	end)
-	local v6 = FFlagCapturesCarouselMomentsButton and FFlagCreateMomentsToast
-	local v7
+	local v7 = FFlagCapturesCarouselMomentsButton and FFlagCreateMomentsToast
+	local v8
 
-	if v6 then
-		v7 = useSelector(function(p)
+	if v7 then
+		v8 = useSelector(function(p)
 			return p[Constants.RoduxKey].Captures
 		end)
 	else
-		v7 = nil
+		v8 = nil
 	end
 
-	if v6 then
+	local v9
+
+	if v7 then
+		v9 = useSelector(function(p)
+			return p[Constants.RoduxKey].Carousel.SelectedCaptureIndex
+		end)
+	else
+		v9 = nil
+	end
+
+	local state
+
+	if v7 then
+		local setState
+		state, setState = React.useState(function()
+			return canCreateMoments()
+		end)
+
 		React.useEffect(function()
-			if v7 == nil then
+			return Signals.createEffect(function(p)
+				GetMomentsCapabilities(p).getCanCreateMoments(p)
+				setState(canCreateMoments())
+			end)
+		end, {})
+	else
+		state = false
+	end
+
+	if v7 then
+		React.useEffect(function()
+			if v8 == nil or v9 == nil or not state or v8[v9] == nil then
 				return
 			end
 
 			local sourceUniverseIdSet = {}
 
-			for _, v8 in v7 do
-				local captureObject = getCaptureObject(v8)
+			for _, v10 in v do
+				local v11 = v8[v9 + v10]
+				local v12
 
-				if not captureObject or sourceUniverseIdSet[captureObject.SourceUniverseId] then
+				if v11 then
+					v12 = getCaptureObject(v11)
+				end
+
+				if not v12 or not canCreateMomentFromCapture(v12) or sourceUniverseIdSet[v12.SourceUniverseId] then -- inferred equivalent call
 					continue
 				end
 
-				sourceUniverseIdSet[captureObject.SourceUniverseId] = true
-				v2(CheckMomentsEligibility(captureObject.SourceUniverseId))
+				sourceUniverseIdSet[v12.SourceUniverseId] = true
+				v3(CheckMomentsEligibility(v12.SourceUniverseId))
 			end
-		end, { v7, v2 })
+		end, { v8, v9, state, v3 })
 	end
 
-	local v8
+	local v10
 
-	if v6 then
-		v8 = React.useMemo(function()
-			if v5 == nil then
+	if v7 then
+		v10 = React.useMemo(function()
+			if v6 == nil then
 				return nil
 			end
 
-			return getCaptureObject(v5)
-		end, { v5 })
+			return getCaptureObject(v6)
+		end, { v6 })
 	else
-		v8 = nil
+		v10 = nil
 	end
 
 	local sourceUniverseId
 
-	if v8 then
-		sourceUniverseId = v8.SourceUniverseId
+	if v10 then
+		sourceUniverseId = v10.SourceUniverseId
 	else
 		sourceUniverseId = nil
 	end
 
-	local v9
+	local v11
 
-	if v6 then
-		v9 = useSelector(function(p)
+	if v7 then
+		v11 = useSelector(function(p)
 			if sourceUniverseId == nil then
 				return false
 			end
@@ -134,145 +172,145 @@ end)(function(props)
 			return isEligibleForMoments(p[Constants.RoduxKey].MomentsEligibility, sourceUniverseId)
 		end)
 	else
-		v9 = false
+		v11 = false
 	end
 
-	if not v9 then
-		v8 = nil
+	if not v11 then
+		v10 = nil
 	end
 
-	local v10 = React.useCallback(function(): boolean
+	local v12 = React.useCallback(function(): boolean
 		if props.isDisabled then
 			return true
 		end
 
-		return DateTime.now().UnixTimestampMillis - v4.current < 500
+		return DateTime.now().UnixTimestampMillis - v5.current < 500
 	end, { props.isDisabled })
 
-	local v11 = React.useCallback(function()
-		v4.current = DateTime.now().UnixTimestampMillis
+	local v13 = React.useCallback(function()
+		v5.current = DateTime.now().UnixTimestampMillis
 	end, {})
 
 	local onActivated = React.useCallback(function()
-		if v10() then
+		if v12() then
 			return
 		end
 
-		local v12
+		local v14
 
 		if FFlagEnableCapturesGalleryRetrievalCoreScript then
-			v12 = { v5 }
+			v14 = { v6 }
 		else
-			v12 = v5
+			v14 = v6
 		end
 
-		getSaveToStoragePermission(v12, props.openPermissionModal, v2)
+		getSaveToStoragePermission(v14, props.openPermissionModal, v3)
 
-		v11()
-		local v13
+		v13()
+		local v15
 
 		if FFlagEnableCapturesGalleryRetrievalCoreScript then
-			v13 = v5.CaptureType == Enum.CaptureType.Video
+			v15 = v6.CaptureType == Enum.CaptureType.Video
 		else
-			v13 = v5.type == CaptureType.Video
+			v15 = v6.type == CaptureType.Video
 		end
 
-		if v13 then
-			v.fireEvent(EventNames.CapturesCarouselVideoSaveToExternalStorageActivated)
+		if v15 then
+			v2.fireEvent(EventNames.CapturesCarouselVideoSaveToExternalStorageActivated)
 		else
-			v.fireEvent(EventNames.CapturesCarouselSaveToExternalStorageActivated)
+			v2.fireEvent(EventNames.CapturesCarouselSaveToExternalStorageActivated)
 		end
-	end, { v5, v10, v11, props.openPermissionModal })
+	end, { v6, v12, v13, props.openPermissionModal })
 
 	local onActivated2 = React.useCallback(function()
-		if v10() then
+		if v12() then
 			return
 		end
 
-		v11()
-		local v12
+		v13()
+		local v14
 
 		if FFlagEnableCapturesGalleryRetrievalCoreScript then
-			v12 = v5.CaptureType == Enum.CaptureType.Video
+			v14 = v6.CaptureType == Enum.CaptureType.Video
 		else
-			v12 = v5.type == CaptureType.Video
+			v14 = v6.type == CaptureType.Video
 		end
 
-		if v12 then
-			v.fireEvent(EventNames.CapturesCarouselVideoShareActivated)
+		if v14 then
+			v2.fireEvent(EventNames.CapturesCarouselVideoShareActivated)
 		else
-			v.fireEvent(EventNames.CapturesCarouselShareActivated)
+			v2.fireEvent(EventNames.CapturesCarouselShareActivated)
 		end
 
 		if SocialStopwatch.Stopwatch.get(SocialStopwatch.Events.CaptureShared) == nil then
 			SocialStopwatch.Stopwatch.start(SocialStopwatch.Events.CaptureShared)
 		end
 
-		v2(ShareCapture(v5, ExternalShareSourceType.CapturesCarousel))
-	end, { v5, props.isDisabled, v10, v11 })
+		v3(ShareCapture(v6, ExternalShareSourceType.CapturesCarousel))
+	end, { v6, props.isDisabled, v12, v13 })
 	local onActivated3
 
-	if v6 then
+	if v7 then
 		onActivated3 = React.useCallback(function()
-			if v8 == nil or v10() then
+			if v10 == nil or v12() then
 				return
 			end
 
-			v11()
+			v13()
 
 			local HttpService = game:GetService("HttpService")
 			local guid = HttpService:GenerateGUID(false)
-			v2(StartMomentsCreationFlow(v8, guid, CapturesCarousel))
-			v.fireEvent(EventNames.XExpMomentCreationStarted, {
+			v3(StartMomentsCreationFlow(v10, guid, CapturesCarousel))
+			v2.fireEvent(EventNames.XExpMomentCreationStarted, {
 				creationSessionId = guid,
 				source = CapturesCarousel
 			})
 
-			v.fireEvent(EventNames.CapturesCarouselCreateMomentActivated)
-		end, { v8, v10, v11, v.fireEvent, v2 })
+			v2.fireEvent(EventNames.CapturesCarouselCreateMomentActivated)
+		end, { v10, v12, v13, v2.fireEvent, v3 })
 	end
 
 	local onActivated4 = React.useCallback(function()
-		if v10() then
+		if v12() then
 			return
 		end
 
-		v11()
-		local v12
+		v13()
+		local v14
 
 		if FFlagEnableCapturesGalleryRetrievalCoreScript then
-			v12 = v5.CaptureType == Enum.CaptureType.Video
+			v14 = v6.CaptureType == Enum.CaptureType.Video
 		else
-			v12 = v5.type == CaptureType.Video
+			v14 = v6.type == CaptureType.Video
 		end
 
-		if v12 then
-			v.fireEvent(EventNames.CapturesVideoDeleteActivatedInCarousel)
+		if v14 then
+			v2.fireEvent(EventNames.CapturesVideoDeleteActivatedInCarousel)
 		else
-			v.fireEvent(EventNames.CapturesDeleteActivatedInCarousel)
+			v2.fireEvent(EventNames.CapturesDeleteActivatedInCarousel)
 		end
 
 		if not getIsDeleteWarningModalOptedOut() then
-			v2(DeleteWarningModalOpened())
+			v3(DeleteWarningModalOpened())
 
 			return
 		end
 
 		assert(props.deleteItem ~= nil, "props.deleteItem should not be nil")
 		props.deleteItem()
-	end, { v5, props.deleteItem, props.isDisabled, v10, v11 })
+	end, { v6, props.deleteItem, props.isDisabled, v12, v13 })
 
 	local createElement = React.createElement
-	local v12 = {
+	local v14 = {
 		AutomaticSize = Enum.AutomaticSize.None,
-		BackgroundColor3 = v3.Theme.BackgroundContrast.Color,
-		BackgroundTransparency = v3.Theme.BackgroundContrast.Transparency,
+		BackgroundColor3 = v4.Theme.BackgroundContrast.Color,
+		BackgroundTransparency = v4.Theme.BackgroundContrast.Transparency,
 		BorderSizePixel = 0,
 		LayoutOrder = props.LayoutOrder,
 		Size = UDim2.new(1, 0, 0, props.height),
 		ZIndex = props.ZIndex
 	}
-	local v13 = {
+	local v15 = {
 		UICorner = React.createElement("UICorner", { CornerRadius = udim3 }),
 		UIPadding = React.createElement("UIPadding", {
 			PaddingLeft = UDim.new(0, 12),
@@ -292,9 +330,9 @@ end)(function(props)
 	}
 	local createMomentButton
 
-	if FFlagCapturesCarouselMomentsButton and onActivated3 and v8 and canCreateMomentFromCapture(v8) then -- inferred equivalent call
+	if FFlagCapturesCarouselMomentsButton and onActivated3 and v10 and canCreateMomentFromCapture(v10) then -- inferred equivalent call
 		createMomentButton = React.createElement(IconButton, {
-			backgroundColor = v3.Theme.BackgroundUIContrast,
+			backgroundColor = v4.Theme.BackgroundUIContrast,
 			icon = Images["icons/brands/moments"],
 			layoutOrder = 0,
 			onActivated = onActivated3,
@@ -303,13 +341,13 @@ end)(function(props)
 		})
 	end
 
-	v13.CreateMomentButton = createMomentButton
+	v15.CreateMomentButton = createMomentButton
 
 	if FFlagEnableCapturesGalleryRetrievalCoreScript then
 	end
 
-	v13.SaveButton = React.createElement(IconButton, {
-		backgroundColor = v3.Theme.BackgroundUIContrast,
+	v15.SaveButton = React.createElement(IconButton, {
+		backgroundColor = v4.Theme.BackgroundUIContrast,
 		icon = Images["icons/actions/download_medium"],
 		layoutOrder = 1,
 		onActivated = onActivated,
@@ -317,8 +355,8 @@ end)(function(props)
 		size = udim2
 	})
 
-	v13.ShareButton = props.enableShareCaptureCTA and React.createElement(IconButton, {
-		backgroundColor = v3.Theme.BackgroundUIContrast,
+	v15.ShareButton = props.enableShareCaptureCTA and React.createElement(IconButton, {
+		backgroundColor = v4.Theme.BackgroundUIContrast,
 		icon = Images["icons/actions/share"],
 		layoutOrder = 2,
 		onActivated = onActivated2,
@@ -326,12 +364,12 @@ end)(function(props)
 		size = udim2
 	})
 
-	v13.DeleteButton = React.createElement(IconButton, {
+	v15.DeleteButton = React.createElement(IconButton, {
 		icon = Images["icons/actions/edit/delete"],
 		layoutOrder = 4,
 		onActivated = onActivated4,
 		showBackground = false,
 		size = udim2
 	})
-	return createElement("Frame", v12, v13)
+	return createElement("Frame", v14, v15)
 end))

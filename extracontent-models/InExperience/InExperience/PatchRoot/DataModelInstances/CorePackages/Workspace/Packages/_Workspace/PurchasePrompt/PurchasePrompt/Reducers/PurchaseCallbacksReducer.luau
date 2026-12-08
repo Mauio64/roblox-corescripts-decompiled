@@ -8,8 +8,6 @@ local SetPurchaseCallbacks = require(PurchasePrompt.Actions.SetPurchaseCallbacks
 
 local SharedFlags = require(PurchasePrompt.Parent.SharedFlags)
 local FFlagAddOnRobloxSubscriptionUpsellSuccessCallbackToUnifiedPurchaseModal = SharedFlags.FFlagAddOnRobloxSubscriptionUpsellSuccessCallbackToUnifiedPurchaseModal
-local SharedFlags2 = require(PurchasePrompt.Parent.SharedFlags)
-local FFlagEnableLaunchAfterPurchase = SharedFlags2.FFlagEnableLaunchAfterPurchase
 
 return (Rodux.createReducer({}, {
 	[SetPurchaseCallbacks.name] = function(_, p)
@@ -31,13 +29,7 @@ return (Rodux.createReducer({}, {
 		v.onRobloxSubscriptionUpsellSuccess = onRobloxSubscriptionUpsellSuccess
 
 		v.fetchProductInfo = p.purchaseCallbacks.fetchProductInfo
-		local onLaunchAfterPurchase
-
-		if FFlagEnableLaunchAfterPurchase then
-			onLaunchAfterPurchase = p.purchaseCallbacks.onLaunchAfterPurchase
-		end
-
-		v.onLaunchAfterPurchase = onLaunchAfterPurchase
+		v.onLaunchAfterPurchase = p.purchaseCallbacks.onLaunchAfterPurchase
 		return v
 	end
 }))

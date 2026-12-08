@@ -9,6 +9,7 @@ local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Au
 local fFlagEnableLuaAccountSwitch = SharedFlags.FFlagEnableLuaAccountSwitch
 
 local fFlagLuaEnableLoginAndSignupDifferentiatedStatusValues = SharedFlags.FFlagLuaEnableLoginAndSignupDifferentiatedStatusValues
+local fFlagGameJoinRatingContextParams = SharedFlags.FFlagGameJoinRatingContextParams
 
 local AppStorageUtilities = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Utils/AppStorageUtilities")
 local User = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Thunks/User")
@@ -63,6 +64,11 @@ end
 return function(p2, p3, p4, callback, callback2)
 	return (RedeemAuthenticationTicket(p2, p3):andThen(function(p5)
 		local v5 = parsePlaceLauncherUrl(p4)
+
+		if fFlagGameJoinRatingContextParams or game:GetEngineFeature("ExperienceJoinLaunchContext") then
+			v5.showedMaturityRating = nil
+			v5.universeId = nil
+		end
 
 		local placeId = tonumber(v5.placeId)
 

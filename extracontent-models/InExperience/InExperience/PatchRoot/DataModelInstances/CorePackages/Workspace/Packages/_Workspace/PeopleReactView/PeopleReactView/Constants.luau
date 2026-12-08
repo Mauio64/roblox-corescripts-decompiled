@@ -3,10 +3,6 @@ local parent = script:FindFirstAncestor("PeopleReactView").Parent
 local Foundation = require(parent.Foundation)
 local IconName = Foundation.Enums.IconName
 
-local PeopleService = require(parent.PeopleService)
-
-local getFFlagFixPeoplePageCardTooltip = PeopleService.getService("Flags").GetFFlagFixPeoplePageCardTooltip
-
 local defineFastString = game:DefineFastString(
 	"UniversesExposedToPeopleCardsTooltipKey",
 	"UniversesExposedToCardTooltipKey2"
@@ -25,11 +21,13 @@ return {
 			MAX_CARD_COLUMNS = 5,
 			MIN_CARD_COLUMNS = 2,
 			MINIMUM_CARD_WIDTH = 136,
-			SIDE_SHEET_MINIMUM_CARD_WIDTH = 96
+			SIDE_SHEET_MINIMUM_CARD_WIDTH = 96,
+			PLACEHOLDER_CARD_ROW_COUNT = 2
 		},
 		STACKED_ROW_MAX_WINDOW_WIDTH = 800,
 		PERSON_ROW = {
-			PLATFORM_LOGO_IMAGE = "rbxasset://textures/ui/Shell/Icons/PlatformLogo@3x.png"
+			PLATFORM_LOGO_IMAGE = "rbxasset://textures/ui/Shell/Icons/PlatformLogo@3x.png",
+			PLACEHOLDER_ROW_COUNT = 6
 		},
 		CORE_BUTTONS = {
 			LOCALIZED_STRINGS = {
@@ -45,9 +43,6 @@ return {
 				MICROPHONE_MUTED = "microphone-slash",
 				HEADPHONE_NEW = "headphones",
 				HEADPHONE_MUTED_NEW = "headphones-slash",
-				HEADPHONE_LEGACY = "icons/controls/headphone",
-				HEADPHONE_MUTED_LEGACY = "icons/controls/headphoneDeafen",
-				INVITE_FRIENDS_LEGACY = "icons/actions/friends/friendInvite",
 				INVITE_FRIENDS_NEW = "person-arrow-from-bottom-right"
 			}
 		},
@@ -64,15 +59,10 @@ return {
 			},
 			ICON = {
 				ADD_FRIEND_NEW = "person-plus",
-				ADD_FRIEND_LEGACY = "icons/actions/friends/friendAdd",
 				BLOCK_NEW = "circle-slash",
-				BLOCK_LEGACY = "icons/actions/block",
-				FRIEND_LEGACY = "icons/menu/friends",
 				FRIEND_NEW = "two-people",
-				REPORT_PLAYER_LEGACY = "icons/actions/feedback",
 				REPORT_PLAYER_NEW = "speech-bubble-exclamation",
 				REPORT_PLAYER_FLAG = IconName.Flag,
-				INSPECT_LEGACY = "icons/actions/zoomIn",
 				INSPECT_NEW = "magnifying-glass-plus"
 			}
 		},
@@ -86,7 +76,7 @@ return {
 				SELECT_USERNAME_TO_VIEW_PROFILE = "Feature.SettingsHub.Description.SelectUsernameToViewProfile",
 				OK = "Feature.SettingsHub.Action.Ok"
 			},
-			UNIVERSES_EXPOSED_TO_CARD_TOOLTIP = not getFFlagFixPeoplePageCardTooltip() and "UniversesExposedToCardTooltipKey2" or defineFastString
+			UNIVERSES_EXPOSED_TO_CARD_TOOLTIP = defineFastString
 		},
 		BUTTON_ACTIVATED_TABLE_KEYS = { SWITCH_SERVER = "switchServer" }
 	}

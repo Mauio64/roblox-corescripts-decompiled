@@ -20,6 +20,8 @@ local PlayerRelationship = require(script.Parent.PlayerRelationship)
 local PlayerDropDown = require(script.Parent.PlayerDropDown)
 local PlayerKeys = require(script.Parent.PlayerKeys)
 
+local FFlagPlayerListDropDownGuardMissingRelationship = require(script.Parent.Parent.Flags.FFlagPlayerListDropDownGuardMissingRelationship)
+
 local combineReducers = Rodux.combineReducers({
 	displayOptions = DisplayOptions,
 	screenSize = ScreenSize,
@@ -40,6 +42,14 @@ return function(p, p2)
 	local v = combineReducers(p, p2)
 
 	v.playerKeys = PlayerKeys(p and p.playerKeys or nil, p2, v)
+
+	if FFlagPlayerListDropDownGuardMissingRelationship then
+		local selectedPlayer = v.playerDropDown.selectedPlayer
+
+		if selectedPlayer and v.playerRelationship[selectedPlayer.UserId] == nil then
+			v.playerDropDown = { isVisible = false, selectedPlayer = nil }
+		end
+	end
 
 	return v
 end

@@ -22,6 +22,8 @@ local SystemMessageContainer = require("@game/CorePackages/Workspace/Packages/_W
 local CustomMessageEntryContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/CustomMessageEntryContainer")
 
 local getFFlagEnableSocialCards = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").GetFFlagEnableSocialCards
+
+local fFlagChatTranslationReadsUserGameSettings = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagChatTranslationReadsUserGameSettings
 local FIntAppChatMessageInitialFetchMinMessages = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FIntAppChatMessageInitialFetchMinMessages")
 local FIntAppChatInitialMessageFetchLimit = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FIntAppChatInitialMessageFetchLimit")
 local FFlagAppChatGuardOsaScrollToIndex = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatGuardOsaScrollToIndex")
@@ -114,8 +116,12 @@ function extended:init()
 	local v6
 
 	if FFlagAppChatAutotranslationRespectsExperienceChatSetting then
-		local TextChatService = game:GetService("TextChatService")
-		v6 = TextChatService.ChatTranslationEnabled
+		if fFlagChatTranslationReadsUserGameSettings then
+			v6 = UserSettings().GameSettings.ChatTranslationEnabled
+		else
+			local TextChatService = game:GetService("TextChatService")
+			v6 = TextChatService.ChatTranslationEnabled
+		end
 	else
 		v6 = false
 	end

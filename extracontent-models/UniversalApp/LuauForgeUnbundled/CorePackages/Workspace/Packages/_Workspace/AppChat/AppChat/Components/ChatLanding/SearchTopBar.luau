@@ -234,7 +234,7 @@ function extended.render(data)
 	end)
 end
 
-function LUAUFORGE_MODULE_GLOBALS_hFn_FocusableSearchTopBar(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hNJ_FocusableSearchTopBar(p2)
 	local ref = React.useRef(nil)
 	local ref2 = React.useRef(nil)
 	local v6 = focusNavigationService.new(coreGui)
@@ -268,4 +268,4 @@ function LUAUFORGE_MODULE_GLOBALS_hFn_FocusableSearchTopBar(p2)
 	)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hFn_FocusableSearchTopBar
+return LUAUWEAVE_MODULE_GLOBALS_hNJ_FocusableSearchTopBar

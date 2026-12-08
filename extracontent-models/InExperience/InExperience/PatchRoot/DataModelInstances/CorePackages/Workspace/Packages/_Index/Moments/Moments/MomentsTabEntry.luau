@@ -26,6 +26,8 @@ local useMomentsTabIsVisible = require(Moments.Hooks.useMomentsTabIsVisible)
 local consumeEntrySource = require(Moments.Utils.consumeEntrySource)
 local logMomentsLayerExposure = MomentsCommon.Utils.logMomentsLayerExposure
 local InnerNavigator = require(Moments.Navigation.InnerNavigator)
+local MomentSearchProvider = require(Moments.Components.MomentSearch.MomentSearchProvider)
+local FFlagMomentsSearchInterface = require(Moments.Flags.FFlagMomentsSearchInterface)
 local MomentsHostShell = require(Moments.Components.MomentsHostShell)
 require(Moments.MomentsHostContext)
 
@@ -325,6 +327,33 @@ end
 
 local function seedDeepLinkedMoment(p, momentId: string, targetIdType: string?, p2) -- 2 equivalent calls inferred from this helper
 	p.setDeepLinkedMoment(momentId, targetIdType, p2)
+end
+
+local function SearchProviderLifecycle(p)
+	local createMomentSearchProvider = require(Moments.Components.MomentSearch.createMomentSearchProvider)
+	local MomentsSessionContext = require(Moments.Stores.GetMomentsStore.MomentsSessionContext)
+	local v2 = MomentsSessionContext.useMomentsSession()
+	local ref = React.useRef(nil)
+
+	if p.provider == nil and ref.current == nil then
+		ref.current = createMomentSearchProvider({
+			getSessionId = function()
+				return v2.getMomentsSessionId(false)
+			end
+		})
+	end
+
+	React.useEffect(function()
+		return function()
+			if ref.current ~= nil then
+				ref.current.dispose()
+				ref.current = nil
+			end
+		end
+	end, {})
+	return React.createElement(MomentSearchProvider.Provider, {
+		value = p.provider or ref.current
+	}, p.children)
 end
 
 local function MomentsTabEntry(props)
@@ -646,9 +675,17 @@ local function MomentsTabEntry(props)
 	v8.openAvatarLookTryOn = openAvatarLookTryOn
 	v8.openMomentCommentReport = v7.openMomentCommentReport
 	v8.openBlockUser = v7.openBlockUser
-	return createElement(MomentsHostShell, v8, React.createElement(InnerNavigator, {
-		navigation = props.navigation
-	}))
+	local v9
+
+	if FFlagMomentsSearchInterface then
+		v9 = React.createElement(SearchProviderLifecycle, { provider = props.searchProvider }, {
+			Navigator = React.createElement(InnerNavigator, { navigation = props.navigation })
+		})
+	else
+		v9 = React.createElement(InnerNavigator, { navigation = props.navigation })
+	end
+
+	return createElement(MomentsHostShell, v8, v9)
 end
 
 local extended = React.Component:extend("MomentsTabEntryScreen")

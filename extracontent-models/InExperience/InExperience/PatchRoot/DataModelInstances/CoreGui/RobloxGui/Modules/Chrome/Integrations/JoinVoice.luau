@@ -36,6 +36,9 @@ local GetFFlagFixSeamlessVoiceIntegrationWithPrivateVoice = SharedFlags3.GetFFla
 local SharedFlags4 = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagProactiveVoiceRestrictionsUFR = SharedFlags4.FFlagProactiveVoiceRestrictionsUFR
 
+local SharedFlags5 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagAgeCheckJoinIntentUnmutes = SharedFlags5.FFlagAgeCheckJoinIntentUnmutes
+
 local Flags = require(Chrome.ChromeShared.Flags)
 local FFlagTokenizeUnibarConstantsWithStyleProvider = Flags.FFlagTokenizeUnibarConstantsWithStyleProvider
 local defineFastFlag = game:DefineFastFlag("CheckShouldShowJoinVoiceInEvent", false)
@@ -198,6 +201,12 @@ observeCurrentContextId(function(p)
 		end
 	end
 end)
+
+if FFlagAgeCheckJoinIntentUnmutes then
+	default.ageCheckEndedWithoutVoice.Event:Connect(function()
+		setAvailability(Service.AvailabilitySignal.Unavailable)
+	end)
+end
 
 if not isVoiceChatSupported() then
 	return v5

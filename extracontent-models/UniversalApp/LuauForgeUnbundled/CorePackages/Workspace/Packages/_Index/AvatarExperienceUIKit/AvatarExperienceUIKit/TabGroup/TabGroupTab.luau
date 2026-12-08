@@ -7,6 +7,7 @@ local getFixedTabHeight = require("@game/CorePackages/Workspace/Packages/_Index/
 local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceUIKit/AvatarExperienceFlags")
 local fFlagAXCategoryMenuVisualFixes = AvatarExperienceFlags.FFlagAXCategoryMenuVisualFixes
 local fFlagAXCategoryTabFullRowTapArea = AvatarExperienceFlags.FFlagAXCategoryTabFullRowTapArea
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceUIKit/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
 local text = Foundation.Text
 local view = Foundation.View
@@ -47,7 +48,8 @@ local function TabGroupTabComponent(props, p2)
 		AutomaticSize = 0,
 		layout = 0,
 		cursor = 0,
-		LayoutOrder = 0
+		LayoutOrder = 0,
+		testId = 0
 	}
 
 	if fFlagAXCategoryMenuVisualFixes then
@@ -65,6 +67,8 @@ local function TabGroupTabComponent(props, p2)
 	local v17 = if fFlagAXCategoryMenuVisualFixes and fFlagAXCategoryTabFullRowTapArea then v8 else nil
 	v13.cursor = v17
 	v13.LayoutOrder = props.LayoutOrder
+	local v18 = if fFlagLuaAppAddTestIdsForArrow then props.testId else nil
+	v13.testId = v18
 	return createElement(view, v13, {
 		Text = React.createElement(text, {
 			Text = props.text,

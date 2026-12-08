@@ -12,32 +12,40 @@ local SetAliasModal = SetAlias.SetAliasModal
 local EditProfileScreenViewAdapter = require(parent.EditProfile.EditProfileScreenViewAdapter)
 local EditProfileToastScreen = require(parent.EditProfile.EditProfileToastScreen)
 local EditProfileBackgroundContainer = require(ProfilePlatform.Components.EditProfileBackgroundContainer)
-local CommunityVerificationModal = require(ProfilePlatform.Components.CommunityVerificationModal)
+local screen = require(ProfilePlatform.Components.CommunityVerificationModal)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagEnableGroupHeader = SharedFlags.FFlagEnableGroupHeader
+local CommunityVerificationModalRoute
+
+if FFlagEnableGroupHeader then
+	CommunityVerificationModalRoute = require(ProfilePlatform.Components.CommunityVerificationModal.CommunityVerificationModalRoute)
+end
+
 local InspectAvatarSheetContainer = require(ProfilePlatform.Components.InspectAvatar.InspectAvatarSheetContainer)
 local PurchaseConfirmationModal = require(ProfilePlatform.Components.InspectAvatar.PurchaseConfirmationModal)
 local InsufficientRobuxDialog = require(ProfilePlatform.Components.InspectAvatar.InsufficientRobuxDialog)
 local MomentsGridPage = require(ProfilePlatform.Components.Moments.MomentsGridPage)
 local MomentsFeedPage = require(ProfilePlatform.Components.Moments.MomentsFeedPage)
-local SharedFlags = require(parent.SharedFlags)
-local FFlagSocialEnableProfileInspectAndBuy = SharedFlags.FFlagSocialEnableProfileInspectAndBuy
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagSocialEnableProfileInspectAndBuy = SharedFlags2.FFlagSocialEnableProfileInspectAndBuy
 local FFlagProfilePlatformEnableMoments = require(ProfilePlatform.Flags.FFlagProfilePlatformEnableMoments)
 
 local React = require(parent.React)
 local RoactNavigation = require(parent.RoactNavigation)
 
-local SharedFlags2 = require(parent.SharedFlags)
-local FFlagEditProfileBackgroundEnabled = SharedFlags2.FFlagEditProfileBackgroundEnabled
-local FFlagEnableCommunityVerificationModal = require(ProfilePlatform.Flags.FFlagEnableCommunityVerificationModal)
 local SharedFlags3 = require(parent.SharedFlags)
-local FFlagEditProfileImageV2Enabled = SharedFlags3.FFlagEditProfileImageV2Enabled
+local FFlagEditProfileBackgroundEnabled = SharedFlags3.FFlagEditProfileBackgroundEnabled
+local FFlagEnableCommunityVerificationModal = require(ProfilePlatform.Flags.FFlagEnableCommunityVerificationModal)
 local SharedFlags4 = require(parent.SharedFlags)
-local FFlagAXEnableProfileTab = SharedFlags4.FFlagAXEnableProfileTab
+local FFlagEditProfileImageV2Enabled = SharedFlags4.FFlagEditProfileImageV2Enabled
 local SharedFlags5 = require(parent.SharedFlags)
-local FFlagAXHideBottomNavForEditProfileImage = SharedFlags5.FFlagAXHideBottomNavForEditProfileImage
+local FFlagAXEnableProfileTab = SharedFlags5.FFlagAXEnableProfileTab
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagEnableBottomNavOnMarketplace = SharedFlags6.FFlagEnableBottomNavOnMarketplace
+local FFlagAXHideBottomNavForEditProfileImage = SharedFlags6.FFlagAXHideBottomNavForEditProfileImage
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagAXSaveManagerOutsideAX = SharedFlags7.FFlagAXSaveManagerOutsideAX
+local FFlagEnableBottomNavOnMarketplace = SharedFlags7.FFlagEnableBottomNavOnMarketplace
+local SharedFlags8 = require(parent.SharedFlags)
+local FFlagAXSaveManagerOutsideAX = SharedFlags8.FFlagAXSaveManagerOutsideAX
 
 local navigationOptions = { overlayEnabled = true, overlayTransparency = 0.5, absorbInput = true }
 
@@ -100,11 +108,14 @@ local v2 = {
 }
 
 if FFlagEnableCommunityVerificationModal then
+	local communityVerificationModal = Enums.Screens.CommunityVerificationModal
+
+	if FFlagEnableGroupHeader then
+		screen = CommunityVerificationModalRoute
+	end
+
 	local v3 = {
-		[Enums.Screens.CommunityVerificationModal] = {
-			screen = CommunityVerificationModal,
-			navigationOptions = navigationOptions
-		}
+		[communityVerificationModal] = { screen = screen, navigationOptions = navigationOptions }
 	}
 	table.insert(v2, v3)
 end

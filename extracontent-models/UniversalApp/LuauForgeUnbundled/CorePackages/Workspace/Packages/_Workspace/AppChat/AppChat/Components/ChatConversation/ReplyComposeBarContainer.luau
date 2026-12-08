@@ -30,7 +30,7 @@ local v5 = {
 	replyingToOthersKey = "Feature.Chat.Label.ReplyingToOthers"
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hJY_getTargetMessageInfo(data)
+function LUAUWEAVE_MODULE_GLOBALS_hTe_getTargetMessageInfo(data)
 	if not data then
 		return {}
 	end
@@ -55,7 +55,7 @@ local function getTargetMessageInfoFromSignals(p2, p3, list)
 	}
 end
 
-function LUAUFORGE_MODULE_GLOBALS_hJY_ReplyComposeBarContainer(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hTe_ReplyComposeBarContainer(p2)
 	local union = Cryo.Dictionary.union(v5, p2)
 	local v6 = useLocalUserId()
 	local v7 = useTelemetry(ChatDetailsTelemetryLayer.Context)
@@ -169,7 +169,7 @@ function LUAUFORGE_MODULE_GLOBALS_hJY_ReplyComposeBarContainer(p2)
 		React.useEffect(function()
 			v7.emit(
 				ChatConversationTelemetryEvents.ConversationInputBarReplyComposeRendered,
-				LUAUFORGE_MODULE_GLOBALS_hJY_getTargetMessageInfo(union.message)
+				LUAUWEAVE_MODULE_GLOBALS_hTe_getTargetMessageInfo(union.message)
 			)
 
 			return function() end
@@ -242,7 +242,7 @@ function LUAUFORGE_MODULE_GLOBALS_hJY_ReplyComposeBarContainer(p2)
 		local v14 = React.useCallback(function()
 			v7.emit(
 				ChatConversationTelemetryEvents.ConversationInputBarReplyComposeCancelBtnActivated,
-				LUAUFORGE_MODULE_GLOBALS_hJY_getTargetMessageInfo(union.message)
+				LUAUWEAVE_MODULE_GLOBALS_hTe_getTargetMessageInfo(union.message)
 			)
 
 			union.close()
@@ -258,4 +258,4 @@ function LUAUFORGE_MODULE_GLOBALS_hJY_ReplyComposeBarContainer(p2)
 	end
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_hJY_ReplyComposeBarContainer)
+return React.memo(LUAUWEAVE_MODULE_GLOBALS_hTe_ReplyComposeBarContainer)

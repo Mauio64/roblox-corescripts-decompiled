@@ -197,34 +197,43 @@ local function ExpandedCallOverlay(props)
 	local createElement9 = React.createElement
 
 	local createElement10 = React.createElement
+	local message
 
-	local children3 = {
-		Message = React.createElement(IconButton, {
+	if props.onOpenChat then
+		message = React.createElement(IconButton, {
 			LayoutOrder = 1,
 			icon = IconName.SpeechBubbleAlignCenter,
 			isCircular = true,
 			onActivated = props.onOpenChat,
 			size = InputSize.Large,
 			testId = "friends-calling-pip-message"
+		})
+	end
+
+	local createElement11 = React.createElement
+	local icon
+
+	if v3 then
+		icon = IconName.HeadphonesSlash
+	else
+		icon = IconName.Headphones
+	end
+
+	local children3 = {
+		Message = message,
+		Speaker = createElement11(IconButton, {
+			LayoutOrder = 2,
+			icon = icon,
+			isCircular = true,
+			onActivated = function()
+				props.onToggleConversationAudio(not v3)
+			end,
+			size = InputSize.Large,
+			testId = "friends-calling-pip-speaker"
 		}),
-		Speaker = 0,
 		Microphone = 0,
 		EndCall = 0
 	}
-
-	local createElement11 = React.createElement
-
-	local icon = if v3 then IconName.SpeakerSlash else IconName.Speaker
-	children3.Speaker = createElement11(IconButton, {
-		LayoutOrder = 2,
-		icon = icon,
-		isCircular = true,
-		onActivated = function()
-			props.onToggleConversationAudio(not v3)
-		end,
-		size = InputSize.Large,
-		testId = "friends-calling-pip-speaker"
-	})
 
 	local createElement12 = React.createElement
 	local icon2

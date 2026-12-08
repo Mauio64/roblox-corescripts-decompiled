@@ -1,3 +1,1 @@
-return require("@luauforge/bundled/dJX").makeActionCreator("AddSongDetail", function(p2)
-	return { songDetail = p2 }
-end)
+return (require("@game/CorePackages/Workspace/Packages/_Index/AppTopBanner/AppTopBanner"))

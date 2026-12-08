@@ -21,11 +21,8 @@ local DiscoveryTypes = require(parent.DiscoveryTypes)
 local PlayableUxTreatmentEnum = DiscoveryTypes.PlayableUxTreatmentEnum
 local PlayabilityStatusEnum = DiscoveryTypes.PlayabilityStatusEnum
 require(parent.PlayabilityRodux)
-
 local SharedFlags = require(parent.SharedFlags)
-local FFlagLuaAppDemoModePlayButtonTelemetry = SharedFlags.FFlagLuaAppDemoModePlayButtonTelemetry
-local SharedFlags2 = require(parent.SharedFlags)
-local FFlagLuaAppCloudClientPlayButtonOffer = SharedFlags2.FFlagLuaAppCloudClientPlayButtonOffer
+local FFlagLuaAppCloudClientPlayButtonOffer = SharedFlags.FFlagLuaAppCloudClientPlayButtonOffer
 
 local function asReconfirmLaunchModalData(data) -- 1 equivalent call inferred from this helper
 	if not data then
@@ -77,21 +74,9 @@ return function(p, universeId, callback, pageName: string?)
 							v2(CloseCentralOverlay())
 
 							if FFlagLuaAppCloudClientPlayButtonOffer then
-								local v4
-
-								if FFlagLuaAppDemoModePlayButtonTelemetry then
-									v4 = p3
-								end
-
-								callback(p2, v4, { hasShownUpsell = true })
+								callback(p2, p3, { hasShownUpsell = true })
 							else
-								local v4
-
-								if FFlagLuaAppDemoModePlayButtonTelemetry then
-									v4 = p3
-								end
-
-								callback(p2, v4)
+								callback(p2, p3)
 							end
 						end,
 						function()
@@ -110,16 +95,8 @@ return function(p, universeId, callback, pageName: string?)
 					)
 
 					if FFlagLuaAppCloudClientPlayButtonOffer and p4 ~= nil then
-						if not FFlagLuaAppDemoModePlayButtonTelemetry then
-							p3 = nil
-						end
-
 						callback(p2, p3, p4)
 					else
-						if not FFlagLuaAppDemoModePlayButtonTelemetry then
-							p3 = nil
-						end
-
 						callback(p2, p3)
 					end
 
@@ -132,32 +109,16 @@ return function(p, universeId, callback, pageName: string?)
 				)
 
 				if FFlagLuaAppCloudClientPlayButtonOffer and p4 ~= nil then
-					if not FFlagLuaAppDemoModePlayButtonTelemetry then
-						p3 = nil
-					end
-
 					callback(p2, p3, p4)
 				else
-					if not FFlagLuaAppDemoModePlayButtonTelemetry then
-						p3 = nil
-					end
-
 					callback(p2, p3)
 				end
 
 				v3("GameLaunch")
 			end
 		elseif FFlagLuaAppCloudClientPlayButtonOffer and p4 ~= nil then
-			if not FFlagLuaAppDemoModePlayButtonTelemetry then
-				p3 = nil
-			end
-
 			callback(p2, p3, p4)
 		else
-			if not FFlagLuaAppDemoModePlayButtonTelemetry then
-				p3 = nil
-			end
-
 			callback(p2, p3)
 		end
 	end, { p, universeId, callback, v3, v2 })

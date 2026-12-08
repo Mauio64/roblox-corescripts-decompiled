@@ -69,6 +69,7 @@ local useBuildPageLayout = require("@game/CorePackages/Workspace/Packages/_Works
 local useManageBuildNavBarVisibility = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/useManageBuildNavBarVisibility")
 local useOnScreenKeyboardVisible = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/useOnScreenKeyboardVisible")
 local FFlagBuildPublishNavigationSheet = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildPublishNavigationSheet")
+local FFlagBuildPublishSheetReturnOnBack = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildPublishSheetReturnOnBack")
 local FFlagBuildExperiencePrivateInvites = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperiencePrivateInvites")
 local FFlagBuildExperienceEventContextTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceEventContextTelemetry")
 
@@ -78,7 +79,6 @@ local FFlagBuildUpdatedSearchUXForGA = require("@game/CorePackages/Workspace/Pac
 
 local v6 = if FFlagBuildExperiencePreviewsTab then require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetBuildHomeTabStore") else nil
 
-local FFlagAppThemeHalloween2026BuildBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagAppThemeHalloween2026BuildBackground")
 local useThemeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/ThemeBackground").useThemeBackground
 local FFlagBuildWithGroups = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildWithGroups")
 
@@ -100,6 +100,8 @@ local FFlagBuildExperienceChatOpenTelemetry = require("@game/CorePackages/Worksp
 local FFlagBuildExperienceChatOpenId = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceChatOpenId")
 local FFlagBuildExperiencePageImpressions = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperiencePageImpressions")
 local useBuildPageImpression = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/useBuildPageImpression")
+local getCreatorCreditUsageImpressionParameters = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/getCreatorCreditUsageImpressionParameters")
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceAdsAndRobuxTelemetry")
 local GetAdsCampaignDeepLinkStore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetAdsCampaignDeepLinkStore")
 local sendBuildExperienceEvent = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/sendBuildExperienceEvent")
 local v11 = FFlagBuildAdUpsell or FFlagBuildExperienceMonetizationNativeUI
@@ -300,8 +302,7 @@ local function BuildHomeScreen(p2)
 	local v19 = if FFlagBuildExperienceMyCreationsLongPressMenu then useHomeConfigurationPages(navigation) else nil
 
 	local publishSheetTarget = if v19 ~= nil then v19.publishSheetTarget else nil
-
-	local v20 = if FFlagAppThemeHalloween2026BuildBackground then useThemeBackground() ~= nil else false
+	local v20 = useThemeBackground() ~= nil
 
 	local useEffect = React.useEffect
 	local function fn()
@@ -475,20 +476,25 @@ local function BuildHomeScreen(p2)
 	)
 	local v33 = {
 		Page = createElement3(view, {
-			tag = FFlagAppThemeHalloween2026BuildBackground and {
+			tag = {
 				["col align-x-center size-full"] = true,
 				["bg-surface-0"] = not v20
-			} or "col align-x-center size-full bg-surface-0"
+			}
 		}, children),
 		PublishSheet = 0
 	}
+	local v42
 
-	local v42 = if FFlagBuildPublishNavigationSheet and v19 ~= nil and publishSheetTarget ~= nil and publishSheetTarget.universeId ~= nil then React.createElement(v13, {
-		isOpen = v19.isPublishSheetOpen,
-		target = publishSheetTarget,
-		onClose = v19.onClosePublishSheet,
-		navigateToSubPage = v19.navigateToPublishSubPage
-	}) else nil
+	if FFlagBuildPublishNavigationSheet and v19 ~= nil and publishSheetTarget ~= nil and publishSheetTarget.universeId ~= nil then
+		v42 = React.createElement(v13, {
+			isOpen = v19.isPublishSheetOpen,
+			target = publishSheetTarget,
+			onClose = v19.onClosePublishSheet,
+			navigateToSubPage = v19.navigateToPublishSubPage,
+			isCovered = if FFlagBuildPublishSheetReturnOnBack then not v17 else nil
+		})
+	end
+
 	v33.PublishSheet = v42
 	return createElement2(fullscreenPageWithSafeArea, v32, v33)
 end
@@ -529,6 +535,7 @@ local function BuildSearchResults(props)
 		retryLoadMore = results.retryLoadMore,
 		loadError = results.loadError,
 		onOpenChat = props.onOpenChat,
+		onRowOpened = results.acknowledgeGame,
 		testIdPrefix = "SearchPage"
 	})
 end
@@ -640,7 +647,8 @@ local function BuildChatScreen(p2)
 	local v17 = GetBuildExperienceRefreshStore()
 	local v18 = useBuildPageLayout()
 
-	local v19 = not v11 or useNavigationFocus()
+	local v19 = not (v11 or FFlagBuildExperienceAdsAndRobuxTelemetry or FFlagBuildPublishSheetReturnOnBack) or useNavigationFocus()
+
 	local v20 = useOnScreenKeyboardVisible()
 	local state, setState = React.useState(false)
 	local state2, setState2 = React.useState(false)
@@ -679,23 +687,36 @@ local function BuildChatScreen(p2)
 		navigation.goBack()
 	end, { navigation, target })
 
+	local ref = if FFlagBuildPublishSheetReturnOnBack then React.useRef(nil) else nil
 	local v22 = React.useCallback(function()
 		setState2(false)
+
+		if FFlagBuildPublishSheetReturnOnBack then
+			local current = ref.current
+			ref.current = nil
+
+			if current ~= nil then
+				current()
+			end
+		end
 	end, {})
 
-	local v23 = React.useCallback(function(p3)
+	local v23 = React.useCallback(function(p3, current)
 		if FFlagBuildPublishNavigationSheet and p3 == "publish" then
+			if FFlagBuildPublishSheetReturnOnBack then
+				ref.current = current
+			end
+
 			setState2(true)
-			return
+		else
+			local v24 = BuildOverflowMenuScreens.SCREEN_BY_PAGE[p3]
+
+			if v24 == nil then
+				return
+			end
+
+			navigation.navigate(v24, { target = target })
 		end
-
-		local v24 = BuildOverflowMenuScreens.SCREEN_BY_PAGE[p3]
-
-		if v24 == nil then
-			return
-		end
-
-		navigation.navigate(v24, { target = target })
 	end, { navigation, target })
 
 	local v24 = React.useCallback(function()
@@ -732,8 +753,11 @@ local function BuildChatScreen(p2)
 	local v29 = React.useCallback(function()
 		navigation.navigate(v14.BuildAgents, { target = target })
 	end, { navigation, target })
-	local v30 = React.useCallback(function()
-		navigation.navigate(v14.BuildCreatorCredit, { target = target })
+	local v30 = React.useCallback(function(value)
+		navigation.navigate(v14.BuildCreatorCredit, {
+			target = target,
+			entryContext = FFlagBuildExperienceAdsAndRobuxTelemetry and (value or "overflow_menu") or nil
+		})
 	end, { navigation, target })
 
 	local v31 = React.useCallback(function(p3, p4)
@@ -755,8 +779,7 @@ local function BuildChatScreen(p2)
 	local v34
 
 	if target ~= nil then
-		local createElement = React.createElement
-		local v36 = {
+		v34 = React.createElement(BuildChatPage, {
 			target = target,
 			onOpenLibrary = v27,
 			initialPrompt = v16,
@@ -768,15 +791,9 @@ local function BuildChatScreen(p2)
 			onOpenInvitePicker = v24,
 			onOpenInviteManagement = v26,
 			onNavigateToResolvedTarget = v33,
-			isFocused = nil
-		}
-
-		if not v11 then
-			v19 = nil
-		end
-
-		v36.isFocused = v19
-		v34 = createElement(BuildChatPage, v36)
+			isFocused = if v11 then v19 else nil,
+			isFocusedForCardTelemetry = if FFlagBuildExperienceAdsAndRobuxTelemetry then v19 else nil
+		})
 	end
 
 	local universeId = if target ~= nil then target.universeId else nil
@@ -800,13 +817,18 @@ local function BuildChatScreen(p2)
 		onInvitesSent = v28
 	}) else nil
 	v36.Picker = v37
+	local v38
 
-	local v38 = if FFlagBuildPublishNavigationSheet and target ~= nil and target.universeId ~= nil then React.createElement(v13, {
-		isOpen = state2,
-		target = target,
-		onClose = v22,
-		navigateToSubPage = v31
-	}) else nil
+	if FFlagBuildPublishNavigationSheet and target ~= nil and target.universeId ~= nil then
+		v38 = React.createElement(v13, {
+			isOpen = state2,
+			target = target,
+			onClose = v22,
+			navigateToSubPage = v31,
+			isCovered = if FFlagBuildPublishSheetReturnOnBack then not v19 else nil
+		})
+	end
+
 	v36.PublishSheet = v38
 	return createElement(fragment, nil, v36)
 end
@@ -935,7 +957,10 @@ local function BuildCreatorCreditScreen(p2)
 	local navigation = p2.navigation
 
 	if FFlagBuildExperiencePageImpressions then
-		useBuildPageImpression("creator-credit-ai-usage", BuildNavigationParams.getTarget(navigation))
+		local target = BuildNavigationParams.getTarget(navigation)
+
+		local v19 = if FFlagBuildExperienceAdsAndRobuxTelemetry then getCreatorCreditUsageImpressionParameters(BuildNavigationParams.getUsageEntryContext(navigation)) else nil
+		useBuildPageImpression("creator-credit-ai-usage", target, nil, v19)
 	end
 
 	local v16 = useBuildPageLayout()

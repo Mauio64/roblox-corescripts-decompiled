@@ -35,7 +35,6 @@ local TopStatConnector = require(connection.TopStatConnector)
 local LayoutValues = require(connection.LayoutValues)
 local WithLayoutValues = LayoutValues.WithLayoutValues
 
-local FFlagAddNewPlayerListFocusNav = PlayerList.Flags.FFlagAddNewPlayerListFocusNav
 local FFlagPlayerListFixPlatformLeaderboardSizing = PlayerList.Flags.FFlagPlayerListFixPlatformLeaderboardSizing
 local FFlagPlayerListTwoTabsOnLegacy = PlayerList.Flags.FFlagPlayerListTwoTabsOnLegacy
 local FFlagPlayerListRemoveTopStat = require(parent2.Flags.FFlagPlayerListRemoveTopStat)
@@ -204,16 +203,11 @@ function extended.render(props)
 				end
 			end
 
-			local createElement = Roact.createElement
-			local v8 = { screenSizeY = props.props.screenSizeY, entrySize = v5, isVisible = 0 }
-			local isVisible
-
-			if FFlagAddNewPlayerListFocusNav then
+			children.PlayerScrollList = Roact.createElement(PlayerListDisplayContainer, {
+				screenSizeY = props.props.screenSizeY,
+				entrySize = v5,
 				isVisible = props.state.visible
-			end
-
-			v8.isVisible = isVisible
-			children.PlayerScrollList = createElement(PlayerListDisplayContainer, v8)
+			})
 
 			children.EventConnections = Roact.createElement(EventConnections)
 			children.ContextActionsBindings = Roact.createElement(ContextActionsBinder)
@@ -253,15 +247,7 @@ function extended.render(props)
 		end)
 	end
 
-	local createFragment = Roact.createFragment
-	local element = Roact.createElement(ContextActionsBinder)
-	local v3
-
-	if FFlagAddNewPlayerListFocusNav then
-		v3 = Roact.createElement(EventConnections)
-	end
-
-	return createFragment({ element, v3 })
+	return Roact.createFragment({ Roact.createElement(ContextActionsBinder), Roact.createElement(EventConnections) })
 end
 
 function extended.didMount(object)

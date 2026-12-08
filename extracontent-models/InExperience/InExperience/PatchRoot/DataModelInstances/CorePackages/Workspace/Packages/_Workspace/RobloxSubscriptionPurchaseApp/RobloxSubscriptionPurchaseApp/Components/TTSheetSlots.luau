@@ -26,10 +26,13 @@ local ErrorReason = require(RobloxSubscriptionPurchaseApp.Enums.ErrorReason)
 local logRobloxSubscriptionUpsellCounter = require(RobloxSubscriptionPurchaseApp.Utils.logRobloxSubscriptionUpsellCounter)
 local RobloxSubscriptionUpsellTelemetry = require(RobloxSubscriptionPurchaseApp.Events.RobloxSubscriptionUpsellTelemetry)
 local FFlagClaimSheetWaitForCampaignStrings = require(RobloxSubscriptionPurchaseApp.Flags.FFlagClaimSheetWaitForCampaignStrings)
+local FFlagClaimSheetNoPaymentRequiredPill = require(RobloxSubscriptionPurchaseApp.Flags.FFlagClaimSheetNoPaymentRequiredPill)
 local FIntClaimSheetCopyWaitSeconds = require(RobloxSubscriptionPurchaseApp.Flags.FIntClaimSheetCopyWaitSeconds)
 local FFlagTTOnboardingSheet = require(RobloxSubscriptionPurchaseApp.Flags.FFlagTTOnboardingSheet)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagOnboardingSheetLayout = SharedFlags.FFlagOnboardingSheetLayout
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagOnboardingSheetCompactHero = SharedFlags2.FFlagOnboardingSheetCompactHero
 
 if FFlagTTOnboardingSheet then
 	FoundationCloudAssets.preloadAsset("pictograms/gift")
@@ -83,32 +86,40 @@ local v2 = {
 }
 
 local function useTTSheetSlots(props)
+	local v3 = 0
 	local padding
 
 	if FFlagOnboardingSheetLayout then
-		local v3 = useTokens()
-		local udim = UDim.new(0, v3.Padding.Medium - v3.Margin.Small)
+		local v4 = useTokens()
+		local v5 = v4.Padding.Medium
+
+		if FFlagOnboardingSheetCompactHero then
+			v3 = 180 * v4.Config.UI.Scale + v4.Padding.XLarge
+			v5 = v4.Padding.XLarge
+		end
+
+		local udim = UDim.new(0, v5 - v4.Margin.Small)
 		padding = {
-			top = UDim.new(0, v3.Padding.Medium - v3.Padding.Small - v3.Margin.Small),
+			top = UDim.new(0, v4.Padding.Medium - v4.Padding.Small - v4.Margin.Small),
 			bottom = udim,
 			left = udim,
 			right = udim
 		}
 	end
 
-	local v3 = SignalsReact.useSignalState(CampaignLocalizations.getCampaignLocalizations)
+	local v4 = SignalsReact.useSignalState(CampaignLocalizations.getCampaignLocalizations)
 	local purchaseUIOptions = props.purchaseUIOptions
-	local v4, v5, state, ref
+	local v5, v6, state, ref
 
 	if FFlagClaimSheetWaitForCampaignStrings then
-		local v6 = useCampaignStringsLoading(
-			v3,
+		local v7 = useCampaignStringsLoading(
+			v4,
 			getRequiredCampaignStrings(purchaseUIOptions),
 			FIntClaimSheetCopyWaitSeconds
 		)
 
-		v4 = v6.isLoading
-		v5 = v6.isMissing
+		v5 = v7.isLoading
+		v6 = v7.isMissing
 		local setState
 		state, setState = React.useState(false)
 		local onButtonMounted = props.onButtonMounted
@@ -117,46 +128,52 @@ local function useTTSheetSlots(props)
 			onButtonMounted(p)
 		end, { onButtonMounted })
 	else
-		v4 = false
 		v5 = false
+		v6 = false
 		state = false
 	end
 
-	local v6
+	local v7
 
 	if FFlagClaimSheetWaitForCampaignStrings then
-		v6 = getCampaignCopy(v3, v4)
+		v7 = getCampaignCopy(v4, v5)
 	else
-		v6 = usePlaceholderLocalization(v)
+		v7 = usePlaceholderLocalization(v)
 	end
 
-	local featureRobloxSubscriptionDisclosureTTClaimTerms = v3["Feature.RobloxSubscription.Disclosure.TTClaimTerms"]
-	local title = purchaseUIOptions.title or v6.title
-	local description = purchaseUIOptions.description or v6.description
+	local featureRobloxSubscriptionDisclosureTTClaimTerms = v4["Feature.RobloxSubscription.Disclosure.TTClaimTerms"]
+	local featureRobloxSubscriptionLabelNoPaymentRequired
 
-	local ctaText = purchaseUIOptions.ctaText or v6.ctaText
-	local v7 = FFlagClaimSheetWaitForCampaignStrings and ctaText == ""
+	if FFlagClaimSheetNoPaymentRequiredPill then
+		featureRobloxSubscriptionLabelNoPaymentRequired = v4["Feature.RobloxSubscription.Label.NoPaymentRequired"]
+	end
+
+	local title = purchaseUIOptions.title or v7.title
+	local description = purchaseUIOptions.description or v7.description
+
+	local ctaText = purchaseUIOptions.ctaText or v7.ctaText
+	local v8 = FFlagClaimSheetWaitForCampaignStrings and ctaText == ""
 
 	if FFlagClaimSheetWaitForCampaignStrings then
 		React.useEffect(function()
-			if v5 and state then
+			if v6 and state then
 				logRobloxSubscriptionUpsellCounter(RobloxSubscriptionUpsellTelemetry.RobloxSubscriptionTTSheetCopyMissingCounter)
 
-				if v7 then
+				if v8 then
 					transitionToError(ErrorReason.GenericError, "useTTSheetSlots")
 				end
 			end
-		end, { v5, state, v7 })
+		end, { v6, state, v8 })
 	end
 
 	local children = {}
 
-	for k, v8 in v2 do
-		if not FFlagClaimSheetWaitForCampaignStrings or v6[v8.stringName] ~= "" then
+	for k, v9 in v2 do
+		if not FFlagClaimSheetWaitForCampaignStrings or v7[v9.stringName] ~= "" then
 			children[`Benefit{k}`] = React.createElement(FeatureRow, {
 				layoutOrder = k,
-				iconName = v8.iconName,
-				text = v6[v8.stringName]
+				iconName = v9.iconName,
+				text = v7[v9.stringName]
 			})
 		end
 	end
@@ -172,14 +189,14 @@ local function useTTSheetSlots(props)
 		ref = props.onButtonMounted
 	end
 
-	local v8 = {
+	local v9 = {
 		Claim = createElement2(Button, {
 			LayoutOrder = 1,
 			ref = ref,
 			text = ctaText,
 			onActivated = props.onActivated,
-			isLoading = props.isLoading or FFlagClaimSheetWaitForCampaignStrings and v4,
-			isDisabled = FFlagClaimSheetWaitForCampaignStrings and v7 and not v4 and true or nil,
+			isLoading = props.isLoading or FFlagClaimSheetWaitForCampaignStrings and v5,
+			isDisabled = FFlagClaimSheetWaitForCampaignStrings and v8 and not v5 and true or nil,
 			fillBehavior = FillBehavior.Fill,
 			variant = ButtonVariant.Emphasis,
 			testId = "BlackbirdSheet--tt-claim"
@@ -191,7 +208,7 @@ local function useTTSheetSlots(props)
 	if
 		featureRobloxSubscriptionDisclosureTTClaimTerms
 		and featureRobloxSubscriptionDisclosureTTClaimTerms ~= ""
-		and not (FFlagClaimSheetWaitForCampaignStrings and v7)
+		and not (FFlagClaimSheetWaitForCampaignStrings and v8)
 	then
 		legalDisclosure = React.createElement(LegalDisclosure, {
 			layoutOrder = 2,
@@ -200,42 +217,50 @@ local function useTTSheetSlots(props)
 		})
 	end
 
-	v8.LegalDisclosure = legalDisclosure
+	v9.LegalDisclosure = legalDisclosure
 	local actionsContainer = createElement(View, {
 		LayoutOrder = 1,
 		tag = {
-			["row wrap align-x-center gap-small size-full-0 auto-xy"] = FFlagOnboardingSheetLayout,
-			["row wrap align-x-center gap-medium size-full-0 auto-xy"] = not FFlagOnboardingSheetLayout
+			["row wrap align-x-center gap-small size-full-0 auto-xy"] = FFlagOnboardingSheetLayout and not FFlagOnboardingSheetCompactHero,
+			["row wrap align-x-center gap-medium size-full-0 auto-xy"] = not FFlagOnboardingSheetLayout or FFlagOnboardingSheetCompactHero
 		}
-	}, v8)
+	}, v9)
 	local header
 
 	if not FFlagOnboardingSheetLayout then
 		header = React.createElement(Sheet.Header, { hasCloseAffordance = true })
 	end
 
-	local fullBleed
+	local fullBleed2
 
 	if FFlagOnboardingSheetLayout then
-		fullBleed = React.createElement(Sheet.FullBleed, {
+		local createElement3 = React.createElement
+		local fullBleed = Sheet.FullBleed
+		local height
+
+		if FFlagOnboardingSheetCompactHero then
+			height = UDim.new(0, v3)
+		end
+
+		fullBleed2 = createElement3(fullBleed, {
 			media = "",
-			aspectRatio = 16 / 9
+			height = height,
+			aspectRatio = not FFlagOnboardingSheetCompactHero and 16 / 9 or nil
 		}, {
-			Hero = React.createElement(
-				View,
-				{
-					tag = "row align-x-center align-y-center size-full radius-top-large bg-shift-100",
-					testId = "BlackbirdSheet--tt-hero"
+			Hero = React.createElement(View, {
+				tag = {
+					["row align-x-center align-y-bottom size-full radius-top-large bg-shift-100"] = FFlagOnboardingSheetCompactHero,
+					["row align-x-center align-y-center size-full radius-top-large bg-shift-100"] = not FFlagOnboardingSheetCompactHero
 				},
-				{
-					Pictogram = React.createElement(PlusHeroContent, {
-						layoutOrder = 1,
-						pictogram = pictogramsgift,
-						accentPictogram = pictogramsplus,
-						twoCardPictogramSize = Vector2.new(320, 180)
-					})
-				}
-			)
+				testId = "BlackbirdSheet--tt-hero"
+			}, {
+				Pictogram = React.createElement(PlusHeroContent, {
+					layoutOrder = 1,
+					pictogram = pictogramsgift,
+					accentPictogram = pictogramsplus,
+					twoCardPictogramSize = Vector2.new(320, 180)
+				})
+			})
 		})
 	end
 
@@ -262,21 +287,30 @@ local function useTTSheetSlots(props)
 		description = nil
 	end
 
+	local v10 = {
+		layoutOrder = 1,
+		pictogram = pictogramsgift,
+		accentPictogram = pictogramsplus,
+		title = title,
+		subtitle = description,
+		omitsMissingTitle = FFlagClaimSheetWaitForCampaignStrings and true or nil,
+		widensTitleGap = FFlagOnboardingSheetLayout and FFlagOnboardingSheetCompactHero and true or nil,
+		badgeText = nil
+	}
+
+	if v5 or featureRobloxSubscriptionLabelNoPaymentRequired == "" then
+		featureRobloxSubscriptionLabelNoPaymentRequired = nil
+	end
+
+	v10.badgeText = featureRobloxSubscriptionLabelNoPaymentRequired
 	local children3 = {
-		Hero = createElement5(PlusHeroContent, {
-			layoutOrder = 1,
-			pictogram = pictogramsgift,
-			accentPictogram = pictogramsplus,
-			title = title,
-			subtitle = description,
-			omitsMissingTitle = FFlagClaimSheetWaitForCampaignStrings and true or nil
-		}),
+		Hero = createElement5(PlusHeroContent, v10),
 		CopyLoading = 0,
 		Benefits = 0
 	}
 	local copyLoading
 
-	if FFlagClaimSheetWaitForCampaignStrings and v4 then
+	if FFlagClaimSheetWaitForCampaignStrings and v5 then
 		copyLoading = React.createElement(
 			View,
 			{
@@ -295,19 +329,20 @@ local function useTTSheetSlots(props)
 	children3.Benefits = React.createElement(View, {
 		LayoutOrder = 2,
 		tag = {
-			["col align-x-left gap-xsmall size-full-0 auto-y"] = FFlagOnboardingSheetLayout,
-			["col align-x-left gap-small size-full-0 auto-y"] = not FFlagOnboardingSheetLayout
+			["col align-x-left gap-xsmall size-full-0 auto-y"] = FFlagOnboardingSheetLayout and not FFlagOnboardingSheetCompactHero,
+			["col align-x-left gap-small size-full-0 auto-y"] = not FFlagOnboardingSheetLayout or FFlagOnboardingSheetCompactHero
 		}
 	}, children)
 	local children2 = {
 		Header = header,
-		FullBleed = fullBleed,
+		FullBleed = fullBleed2,
 		Content = createElement3(content, {
 			isContentFullBleed = FFlagOnboardingSheetLayout and true or nil
 		}, {
 			Body = createElement4(View, {
 				tag = {
-					["col gap-medium size-full-0 auto-y padding-x-medium"] = FFlagOnboardingSheetLayout,
+					["col gap-medium size-full-0 auto-y padding-x-xlarge"] = FFlagOnboardingSheetLayout and FFlagOnboardingSheetCompactHero,
+					["col gap-medium size-full-0 auto-y padding-x-medium"] = FFlagOnboardingSheetLayout and not FFlagOnboardingSheetCompactHero,
 					["col gap-large size-full-0 auto-y"] = not FFlagOnboardingSheetLayout
 				}
 			}, children3)

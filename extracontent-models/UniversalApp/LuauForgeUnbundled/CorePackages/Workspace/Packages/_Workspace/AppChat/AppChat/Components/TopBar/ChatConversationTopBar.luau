@@ -19,6 +19,8 @@ local SquadComponentAccessWrapper = require("@game/CorePackages/Workspace/Packag
 
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags")
 local fFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
+local FFlagFriendsCallingDebugTraceLua = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/FriendsCalling/FFlagFriendsCallingDebugTraceLua")
+local FriendsCallingTelemetrySurface = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/FriendsCalling/FriendsCallingTelemetrySurface")
 
 local v5 = if fFlagFriendsCallingClientGate_DEV then require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useIsCallButtonEligible") else nil
 
@@ -75,7 +77,8 @@ local function ChatConversationTopBar(p2)
 				return
 			end
 
-			v7(conversationId)
+			local v21 = if FFlagFriendsCallingDebugTraceLua then FriendsCallingTelemetrySurface.ChatConversationTopBar else nil
+			v7(conversationId, v21)
 		end, { conversationId })
 	end
 

@@ -43,8 +43,6 @@ local fFlagUserSearchAddFocusActionsSupport = require("@game/CorePackages/Worksp
 local fFlagLuaAppSearchPeopleUnifiedSchemaFields = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/SharedFlags").FFlagLuaAppSearchPeopleUnifiedSchemaFields
 local FFlagUserSearchPresenceStoreMigration = require("@game/CorePackages/Workspace/Packages/_Index/UserSearch/UserSearch/Flags/FFlagUserSearchPresenceStoreMigration")
 local FFlagUserSearchUseProfileFrameThumbnail = require("@game/CorePackages/Workspace/Packages/_Index/UserSearch/UserSearch/Flags/FFlagUserSearchUseProfileFrameThumbnail")
-
-local fFlagUserSearchCancelTileActivationOnHoldIntent = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/SharedFlags").FFlagUserSearchCancelTileActivationOnHoldIntent
 local fFlagSduiUserSearchTile = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/SharedFlags").FFlagSduiUserSearchTile
 
 local fFlagPlayerSearchEnableOnlineFrequentsForAll = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/SharedFlags").FFlagPlayerSearchEnableOnlineFrequentsForAll
@@ -58,18 +56,12 @@ local userTileEventHandlers = require("@game/CorePackages/Workspace/Packages/_Wo
 
 return function(props)
 	local ref = if fFlagUserSearchAddFocusActionsSupport then React.useRef(nil) else nil
-	local v5, v6
 
-	if fFlagUserSearchCancelTileActivationOnHoldIntent then
-		local ref2 = React.useRef(false)
-
-		v5 = React.useCallback(function(current)
-			ref2.current = current
-		end, {})
-		v6 = ref2
-	else
-		v6 = nil
-	end
+	local ref2 = React.useRef(false)
+	local v5 = ref2
+	local v6 = React.useCallback(function(current)
+		ref2.current = current
+	end, {})
 
 	local user = props.user
 	local v7 = useStyle()
@@ -161,8 +153,8 @@ return function(props)
 	end
 
 	local function onTileActivated()
-		if fFlagUserSearchCancelTileActivationOnHoldIntent and v6.current then
-			v6.current = false
+		if v5.current then
+			v5.current = false
 			return
 		end
 
@@ -283,24 +275,14 @@ return function(props)
 		Tile = createElement3(playerTile, v35),
 		UserTileEventHandlers = 0
 	}
-	local v43
 
-	if fFlagUserSearchAddFocusActionsSupport and v19 then
-		local createElement4 = React.createElement
-
-		if not fFlagUserSearchCancelTileActivationOnHoldIntent then
-			v5 = nil
-		end
-
-		v43 = createElement4(userTileEventHandlers, {
-			buttons = v23,
-			onTileActivated = onTileActivated,
-			tileRef = ref,
-			setDisabledForHold = v5,
-			disableRegularActionOnHoldIntent = fFlagUserSearchCancelTileActivationOnHoldIntent and true or nil
-		})
-	end
-
+	local v43 = if fFlagUserSearchAddFocusActionsSupport and v19 then React.createElement(userTileEventHandlers, {
+		buttons = v23,
+		onTileActivated = onTileActivated,
+		tileRef = ref,
+		setDisabledForHold = v6,
+		disableRegularActionOnHoldIntent = true
+	}) else nil
 	v33.UserTileEventHandlers = v43
 	local v29 = {
 		UserTile = createElement2("Frame", {

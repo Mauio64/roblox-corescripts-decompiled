@@ -1,7 +1,3 @@
-local BrowserService = game:GetService("BrowserService")
+local module = require("@luauforge/deferred/gRn")
 
-return {
-	Execute = function(p2, p3)
-		BrowserService:ExecuteJavaScript("(function() { CoreRobloxUtilities.hybridResponseService.injectNativeResponse(" .. p2 .. ", " .. p3 .. "); })();")
-	end
-}
+return game:DefineFastFlag("NapEvidenceImages", false) and module

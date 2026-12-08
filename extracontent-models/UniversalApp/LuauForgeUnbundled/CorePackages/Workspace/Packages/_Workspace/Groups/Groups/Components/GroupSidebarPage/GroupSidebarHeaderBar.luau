@@ -30,32 +30,51 @@ local function CompactHeaderBar(props)
 	return React.createElement(
 		Foundation.View,
 		{
-			tag = "row align-y-center gap-small size-full-1400 padding-x-medium",
+			tag = "col size-full-0 auto-y",
 			LayoutOrder = props.LayoutOrder,
 			testId = "GroupSidebar.Header"
 		},
 		{
-			Back = backButton(props, 1),
-			Label = React.createElement(
+			Bar = React.createElement(
 				Foundation.View,
-				{ tag = "row align-y-center fill size-0-full", LayoutOrder = 2 },
 				{
-					Title = React.createElement(Foundation.Text, {
-						Text = props.title,
-						tag = "size-full-0 auto-y text-heading-medium text-align-x-left text-truncate-end content-emphasis",
-						testId = "GroupSidebar.Title"
-					})
+					tag = "row align-y-center gap-small size-full-1400 padding-x-medium",
+					LayoutOrder = 1
+				},
+				{
+					Back = backButton(props, 1),
+					Label = React.createElement(
+						Foundation.View,
+						{ tag = "row align-y-center fill size-0-full", LayoutOrder = 2 },
+						{
+							Title = React.createElement(Foundation.Text, {
+								Text = props.title,
+								tag = "size-full-0 auto-y text-heading-medium text-align-x-left text-truncate-end content-emphasis",
+								testId = "GroupSidebar.Title"
+							})
+						}
+					),
+					Actions = createAction(props, React.createElement(Foundation.IconButton, {
+						icon = iconName.PlusSmall,
+						size = Foundation.Enums.InputSize.Medium,
+						variant = Foundation.Enums.ButtonVariant.Utility,
+						isCircular = true,
+						onActivated = props.onCreate,
+						isDisabled = not props.canCreate,
+						testId = "GroupSidebar.Create"
+					}))
 				}
 			),
-			Actions = createAction(props, React.createElement(Foundation.IconButton, {
-				icon = iconName.PlusSmall,
-				size = Foundation.Enums.InputSize.Medium,
-				variant = Foundation.Enums.ButtonVariant.Utility,
-				isCircular = true,
-				onActivated = props.onCreate,
-				isDisabled = not props.canCreate,
-				testId = "GroupSidebar.Create"
-			}))
+			Divider = React.createElement(
+				Foundation.View,
+				{
+					tag = "size-full-0 auto-y padding-x-large padding-top-xsmall",
+					LayoutOrder = 2
+				},
+				{
+					Line = React.createElement(Foundation.Divider, {})
+				}
+			)
 		}
 	)
 end
@@ -114,7 +133,8 @@ local function GroupSidebarHeaderBar(props)
 	}, {
 		Icon = React.createElement(Foundation.Icon, {
 			name = iconName.PlusSmall,
-			size = Foundation.Enums.IconSize.Large
+			size = Foundation.Enums.IconSize.Large,
+			style = v5.Color.Content.Emphasis
 		})
 	}))
 	return createElement(view, v6, {

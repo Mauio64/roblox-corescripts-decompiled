@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics/Flags/FFlagEnableTimeToLoginMetrics")
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation"))

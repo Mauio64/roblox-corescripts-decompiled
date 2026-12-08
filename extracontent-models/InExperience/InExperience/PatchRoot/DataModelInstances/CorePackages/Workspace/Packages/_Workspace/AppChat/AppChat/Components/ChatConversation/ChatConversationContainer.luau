@@ -111,21 +111,10 @@ local shouldShowU13ChatOptInForConversation = require(AppChat.Utils.shouldShowU1
 local Utils = require(AppChat.Utils)
 local navigateWithOsaGate = Utils.navigateWithOsaGate
 local FFlagAppChatConversationLoadingSkeleton = require(AppChat.Flags.FFlagAppChatConversationLoadingSkeleton)
-local FFlagAppChatBlueSentBubblesIxpEnabled = require(AppChat.Flags.FFlagAppChatBlueSentBubblesIxpEnabled)
 local FFlagAppChatUseDataHydrationForChatTimeouts = require(AppChat.Flags.FFlagAppChatUseDataHydrationForChatTimeouts)
-local FStringAppChatBlueSentBubblesIxpLayer = require(AppChat.Flags.FStringAppChatBlueSentBubblesIxpLayer)
 
 local isSyntheticSystemMessageId = require(script.Parent.Utils.isSyntheticSystemMessageId)
-
-local SharedFlags8 = require(parent.SharedFlags)
-local FFlagAppChatConversationTrustedFriendUpsellBanner = SharedFlags8.FFlagAppChatConversationTrustedFriendUpsellBanner
-local seedConversationTopModalFromRequest
-
-if FFlagAppChatConversationTrustedFriendUpsellBanner then
-	seedConversationTopModalFromRequest = require(AppChat.Sdui.seedConversationTopModalFromRequest)
-else
-	seedConversationTopModalFromRequest = nil
-end
+local seedConversationTopModalFromRequest = require(AppChat.Sdui.seedConversationTopModalFromRequest)
 
 local defineFastFlag = game:DefineFastFlag("AppChatConversationPageSyntheticSystemMessageIxpEnabled", false)
 
@@ -647,16 +636,13 @@ function ChatConversationContainer(p)
 		end
 
 		if not v23 then
-			local v26 = dispatch(v24({
-				modalSequence = AppChatNetworking.Constants.ModalSequence.ConversationTopModal,
-				isInExperience = isInExperience
-			}))
-
-			if FFlagAppChatConversationTrustedFriendUpsellBanner then
-				v26 = seedConversationTopModalFromRequest(v26, joined.conversationId)
-			end
-
-			v26:catch(function(p2)
+			seedConversationTopModalFromRequest(
+				dispatch(v24({
+					modalSequence = AppChatNetworking.Constants.ModalSequence.ConversationTopModal,
+					isInExperience = isInExperience
+				})),
+				joined.conversationId
+			):catch(function(p2)
 				Logger:warning(`GetModalSequence for ConversationTopModal error in ChatConversationContainer {tostring(p2)}`)
 			end)
 		end
@@ -792,23 +778,6 @@ function ChatConversationContainer(p)
 				IXPService:LogFlagLinkedUserLayerExposure(defineFastString)
 			end
 		end, { joined.conversationId, id })
-	end
-
-	if FFlagAppChatBlueSentBubblesIxpEnabled then
-		local v48 = React.useMemo(function(): boolean
-			for _, v49 in v11 do
-				if not v49.isIncoming and v49.messageType == EnumMessageTypes.PlainText then
-					return true
-				end
-			end
-
-			return false
-		end, { v11 })
-		useEffect(function()
-			if v48 then
-				IXPService:LogFlagLinkedUserLayerExposure(FStringAppChatBlueSentBubblesIxpLayer)
-			end
-		end, { joined.conversationId, v48 })
 	end
 
 	local onConversationUnmount = React.useCallback(function(conversationExitType: string)

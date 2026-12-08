@@ -10,7 +10,6 @@ local isValidAssetTypeForOutfitType = require("@game/CorePackages/Workspace/Pack
 local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Constants")
 
 local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceFlags")
-local fFlagParseHeadShapeFromAPIResponse = AvatarExperienceFlags.FFlagParseHeadShapeFromAPIResponse
 local fFlagHeadRefinementFacialAnimationToggle = AvatarExperienceFlags.FFlagHeadRefinementFacialAnimationToggle
 local fFlagAXSpawnEffectSaveRoundTrip = AvatarExperienceFlags.FFlagAXSpawnEffectSaveRoundTrip
 
@@ -50,7 +49,7 @@ return function(p2, p3)
 			local joined = table.concat(v7, ",")
 
 			if v8 then
-				if fFlagParseHeadShapeFromAPIResponse and Constants.BODY_PART_NAME_TO_ENUM[v8] then
+				if Constants.BODY_PART_NAME_TO_ENUM[v8] then
 					local bodyPartDescription = Instance.new("BodyPartDescription")
 					bodyPartDescription.AssetId = v7[1]
 					bodyPartDescription.Parent = humanoidDescription

@@ -11,6 +11,8 @@ local FFlagLuaAppFixLaunchGameSourceParam = SharedFlags2.FFlagLuaAppFixLaunchGam
 
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagSduiLaunchExperienceCheckPlayabilityBeforeLaunch = SharedFlags3.FFlagSduiLaunchExperienceCheckPlayabilityBeforeLaunch
+local SharedFlags4 = require(parent.SharedFlags)
+local FFlagSduiActionsInheritPageSource = SharedFlags4.FFlagSduiActionsInheritPageSource
 local sduiReportGamePlayIntent = SduiSharedContent.sduiReportGamePlayIntent
 local GamePlayButton = require(parent.GamePlayButton)
 local LaunchUnlessNotPlayable = GamePlayButton.LaunchUnlessNotPlayable
@@ -19,10 +21,11 @@ local SduiCoreSystem = require(parent.SduiCoreSystem)
 local SduiActionType = SduiCoreSystem.SduiActionType
 local SduiErrorType = SduiCoreSystem.SduiErrors.SduiErrorType
 local executeAction = SduiCoreSystem.executeAction
+local getActionTelemetryFieldValue = SduiCoreSystem.getActionTelemetryFieldValue
 
 local LaunchExperience = SduiActionType.LaunchExperience
 
-local function launchExperience(placeId: string, universeId: string?, launchSource: string?, p, analyticsContext, sduiContext)
+local function launchExperience(placeId: string, universeId: string?, p: string?, p2, analyticsContext, sduiContext)
 	sduiReportGamePlayIntent({
 		sduiContext = sduiContext,
 		analyticsContext = analyticsContext,
@@ -31,14 +34,20 @@ local function launchExperience(placeId: string, universeId: string?, launchSour
 	})
 
 	if FFlagLuaAppFixLaunchGameSourceParam then
-		LaunchGame(placeId, nil, p, nil, launchSource)
+		LaunchGame(placeId, nil, p2, nil, p)
 	else
-		LaunchGame(placeId, launchSource, p, nil)
+		LaunchGame(placeId, p, p2, nil)
 	end
 end
 
 return function(p, analyticsContext, sduiContext, _)
-	local actionParams = p and p.actionParams or nil
+	local actionParams
+
+	if p then
+		actionParams = p.actionParams or nil
+	else
+		actionParams = nil
+	end
 
 	if actionParams == nil then
 		sduiContext.dependencies.logger.reportError(
@@ -63,17 +72,32 @@ return function(p, analyticsContext, sduiContext, _)
 	end
 
 	local universeId = actionParams.universeId
-	local launchSource = actionParams.launchSource
-	local v = actionParams.experienceJoinData
+	local v = actionParams.launchSource
+
+	if FFlagSduiActionsInheritPageSource and (v == nil or v == "") then
+		local v2 = getActionTelemetryFieldValue(p, analyticsContext, "launchSource")
+
+		if v2 == nil or v2 == "" then
+			v2 = getActionTelemetryFieldValue(p, analyticsContext, "channel")
+		end
+
+		if v2 == nil or v2 == "" then
+			v = nil
+		else
+			v = tostring(v2)
+		end
+	end
+
+	local v2 = actionParams.experienceJoinData
 
 	if FFlagDeferInExperienceRbxmDownload then
-		v = Cryo.Dictionary.join(v or {}, { universeId = universeId })
+		v2 = Cryo.Dictionary.join(v2 or {}, { universeId = universeId })
 	end
 
 	if FFlagSduiLaunchExperienceCheckPlayabilityBeforeLaunch then
 		if actionParams.checkPlayabilityBeforeLaunch == true then
 			local function launch() -- 2 equivalent calls inferred from this helper
-				launchExperience(placeId, universeId, launchSource, v, analyticsContext, sduiContext)
+				launchExperience(placeId, universeId, v, v2, analyticsContext, sduiContext)
 			end
 
 			if universeId == nil then
@@ -121,7 +145,7 @@ return function(p, analyticsContext, sduiContext, _)
 				end
 			end
 		else
-			launchExperience(placeId, universeId, launchSource, v, analyticsContext, sduiContext)
+			launchExperience(placeId, universeId, v, v2, analyticsContext, sduiContext)
 		end
 	else
 		sduiReportGamePlayIntent({
@@ -132,9 +156,9 @@ return function(p, analyticsContext, sduiContext, _)
 		})
 
 		if FFlagLuaAppFixLaunchGameSourceParam then
-			LaunchGame(placeId, nil, v, nil, launchSource)
+			LaunchGame(placeId, nil, v2, nil, v)
 		else
-			LaunchGame(placeId, launchSource, v, nil)
+			LaunchGame(placeId, v, v2, nil)
 		end
 	end
 end

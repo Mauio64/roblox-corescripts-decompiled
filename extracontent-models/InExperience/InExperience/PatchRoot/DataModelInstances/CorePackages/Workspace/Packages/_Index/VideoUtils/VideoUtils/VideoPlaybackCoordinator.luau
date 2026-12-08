@@ -8,6 +8,8 @@ local ArgCheck = require(parent.ArgCheck)
 local Signal = AppCommonLib.Signal
 
 require(VideoUtils.Analytics.VideoAnalyticsTypes)
+local Enums = require(VideoUtils.Analytics.Enums)
+local VideoEndReason = Enums.VideoEndReason
 local getIsInstanceVisible = require(VideoUtils.getIsInstanceVisible)
 
 local SharedFlags = require(parent.SharedFlags)
@@ -17,6 +19,8 @@ local FFlagLuaAppOneByTwoHoverIdleAutoplay = SharedFlags2.FFlagLuaAppOneByTwoHov
 
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagLuaAppVideoAutoplayOneByTwoConcurrentPlayback = SharedFlags3.FFlagLuaAppVideoAutoplayOneByTwoConcurrentPlayback
+local SharedFlags4 = require(parent.SharedFlags)
+local FFlagPromptsVideoSheetSupport = SharedFlags4.FFlagPromptsVideoSheetSupport
 
 local VideoPlaybackCoordinator = {}
 VideoPlaybackCoordinator.__index = VideoPlaybackCoordinator
@@ -26,8 +30,20 @@ VideoPlaybackCoordinator.isSettingFramerateThrottleAllowedByPolicy = false
 
 local v = 0
 
+local v2 = {}
+local count = 0
+local v3 = {}
+local default = nil
+local exclusiveHoldChanged
+
+if FFlagPromptsVideoSheetSupport then
+	exclusiveHoldChanged = Signal.new()
+end
+
+VideoPlaybackCoordinator.exclusiveHoldChanged = exclusiveHoldChanged
+
 function VideoPlaybackCoordinator.new()
-	local v2 = {
+	local v4 = {
 		changed = Signal.new(),
 		playingVideoKey = nil,
 		currentPlaybackSessionId = nil,
@@ -37,9 +53,9 @@ function VideoPlaybackCoordinator.new()
 		videoDwellTaskHandles = {}
 	}
 
-	setmetatable(v2, VideoPlaybackCoordinator)
+	setmetatable(v4, VideoPlaybackCoordinator)
 
-	return v2
+	return v4
 end
 
 function VideoPlaybackCoordinator:__setRunServiceThrottleFramerateEnabled(flag: boolean)
@@ -72,7 +88,11 @@ function VideoPlaybackCoordinator:forcePlayback(p: string, p2: string, p3: numbe
 end
 
 function VideoPlaybackCoordinator:requestPlayback(p: string, flag: boolean, duration: number, p2: number?, p3)
-	if not (self.playingVideoKey ~= p and self.videoDwellTaskHandles[p] == nil) then
+	if
+		FFlagPromptsVideoSheetSupport and self == default and #v2 > 0
+		or self.playingVideoKey == p
+		or self.videoDwellTaskHandles[p] ~= nil
+	then
 		return
 	end
 
@@ -163,10 +183,10 @@ function VideoPlaybackCoordinator:__cancelCurrentPlayback(p: string, p2: number?
 		local now = tick()
 		ArgCheck.assert(currentPlaybackSessionStartTime and currentPlaybackSessionStartTime <= now)
 
-		local v2 = not (currentPlaybackSessionStartTime and currentPlaybackSessionStartTime <= now) and -1
+		local v4 = not (currentPlaybackSessionStartTime and currentPlaybackSessionStartTime <= now) and -1
 			or now - currentPlaybackSessionStartTime
 
-		p4.reportVideoEnd(p2, p, self.currentPlaybackSessionId, v2, p3)
+		p4.reportVideoEnd(p2, p, self.currentPlaybackSessionId, v4, p3)
 	end
 
 	if self.playingVideoKey ~= nil then
@@ -197,6 +217,118 @@ function VideoPlaybackCoordinator.isAnyPlaying(): boolean
 	return v > 0
 end
 
+local exclusiveCoordinator = nil
+
+local function getExclusiveCoordinator() -- 1 equivalent call inferred from this helper
+	if exclusiveCoordinator == nil then
+		exclusiveCoordinator = VideoPlaybackCoordinator.new()
+	end
+
+	return exclusiveCoordinator
+end
+
+local function notifyFeedPauseHandlers(flag: boolean)
+	local v4 = {}
+
+	for k in v3 do
+		table.insert(v4, k)
+	end
+
+	for _, v5 in v4 do
+		v5(flag)
+	end
+
+	VideoPlaybackCoordinator.exclusiveHoldChanged:fire(flag)
+end
+
+function VideoPlaybackCoordinator.isExclusiveHeld()
+	return FFlagPromptsVideoSheetSupport and #v2 > 0
+end
+
+function VideoPlaybackCoordinator.registerFeedPauseHandler(callback)
+	if not FFlagPromptsVideoSheetSupport then
+		return function() end
+	end
+
+	v3[callback] = true
+
+	if #v2 > 0 then
+		callback(true)
+	end
+
+	return function()
+		v3[callback] = nil
+	end
+end
+
+function VideoPlaybackCoordinator.acquireExclusivePlayback(p: string, onActiveChanged)
+	if not FFlagPromptsVideoSheetSupport then
+		return function() end
+	end
+
+	local exclusiveCoordinator2 = getExclusiveCoordinator() -- inferred equivalent call
+	local v4 = v2[#v2]
+
+	if v4 ~= nil and v4.isActive then
+		v4.isActive = false
+		exclusiveCoordinator2:cancelPlayback(v4.key, VideoEndReason.OverlayTakeover)
+		v4.onActiveChanged(false)
+	end
+
+	count += 1
+	local formatted = `{p}_{count}`
+	local v5 = { key = formatted, onActiveChanged = onActiveChanged, isActive = false }
+
+	table.insert(v2, v5)
+
+	if #v2 == 1 then
+		notifyFeedPauseHandlers(true)
+		VideoPlaybackCoordinator.default:reset(VideoEndReason.OverlayTakeover)
+	end
+
+	if v2[#v2] == v5 then
+		v5.isActive = true
+		exclusiveCoordinator2:requestPlayback(formatted, false, 0)
+		onActiveChanged(true)
+	end
+
+	local flag = false
+	return function()
+		if flag then
+			return
+		end
+
+		flag = true
+
+		local index = table.find(v2, v5)
+
+		if index == nil then
+			return
+		end
+
+		local v6 = index == #v2
+		table.remove(v2, index)
+
+		if v5.isActive then
+			v5.isActive = false
+			exclusiveCoordinator2:cancelPlayback(formatted, VideoEndReason.Unmounted)
+		end
+
+		if v6 then
+			local v7 = v2[#v2]
+
+			if v7 == nil then
+				notifyFeedPauseHandlers(false)
+			else
+				v7.isActive = true
+				exclusiveCoordinator2:requestPlayback(v7.key, false, 0)
+				v7.onActiveChanged(true)
+			end
+		end
+	end
+end
+
 VideoPlaybackCoordinator.default = VideoPlaybackCoordinator.new()
+default = VideoPlaybackCoordinator.default
 
 return VideoPlaybackCoordinator

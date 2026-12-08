@@ -1,4 +1,5 @@
 local Roact = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/Roact")
+require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/React")
 local RoactRodux = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/RoactRodux")
 local withLocalization = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/Localization").withLocalization
 
@@ -52,14 +53,15 @@ function extended:getCachedParameters(p3, items)
 end
 
 function extended:render()
-	local formFactor2 = self.props.formFactor
+	local props = self.props
+	local formFactor2 = props.formFactor
 
-	local layoutOrder = self.props.layoutOrder
-	local titleTextKey = self.props.titleTextKey
-	local paragraphTextKeys = self.props.paragraphTextKeys
+	local layoutOrder = props.layoutOrder
+	local titleTextKey = props.titleTextKey
+	local paragraphTextKeys = props.paragraphTextKeys
 
-	local width = self.props.width
-	local textXAlignment = self.props.textXAlignment
+	local width = props.width
+	local textXAlignment = props.textXAlignment
 
 	ArgCheck.isType(paragraphTextKeys, "table", "TitleAndParagraph expects paragraphTextKeys to be a table.")
 
@@ -74,7 +76,7 @@ function extended:render()
 	for i, paragraphTextKey in ipairs(paragraphTextKeys) do
 		v5["paragraphText" .. tostring(i)] = paragraphTextKey
 
-		if not (getFFlagEnableAuditForSso() and getFFlagEnableAuditForSinglePageSignUp() and self.props.enableAuditContentCapture and type(paragraphTextKey) == "table") then
+		if not (getFFlagEnableAuditForSso() and getFFlagEnableAuditForSinglePageSignUp() and props.enableAuditContentCapture and type(paragraphTextKey) == "table") then
 			continue
 		end
 
@@ -84,7 +86,7 @@ function extended:render()
 	if
 		not getFFlagEnableAuditForSso()
 		and getFFlagEnableAuditForSinglePageSignUp()
-		and self.props.enableAuditContentCapture
+		and props.enableAuditContentCapture
 	then
 		v5.verificationLinkingTextTemplate = "Authentication.SignUp.Description.VerificationLinkingText.VariableButtonName"
 	end
@@ -152,7 +154,7 @@ function extended:render()
 					TextWrapped = true
 				})
 
-				if not (getFFlagEnableAuditForSinglePageSignUp() and self.props.enableAuditContentCapture and RegisterAuditContent and v10) then
+				if not (getFFlagEnableAuditForSinglePageSignUp() and props.enableAuditContentCapture and RegisterAuditContent and v10) then
 					continue
 				end
 

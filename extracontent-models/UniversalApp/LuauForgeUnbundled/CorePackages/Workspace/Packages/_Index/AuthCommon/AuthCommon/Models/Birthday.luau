@@ -3,6 +3,7 @@ local dateTime = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthC
 
 local class = {}
 local v5 = {}
+
 class[v5] = true
 
 function class.new(data)

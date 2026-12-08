@@ -1,5 +1,5 @@
-local module = require("@luauforge/deferred/hgD")
-local module2 = require("@luauforge/deferred/hgE")
+local module = require("@luauforge/deferred/hoR")
+local module2 = require("@luauforge/deferred/hoS")
 local EventStreamConstants = require("@game/CorePackages/Workspace/Packages/_Workspace/PhoneUpsell/PhoneUpsell/DuplicateAnalytics/EventStreamConstants")
 local roactAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/PhoneUpsell/RoactServiceTags").RoactAnalytics
 

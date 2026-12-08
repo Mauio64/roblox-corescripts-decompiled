@@ -15,7 +15,7 @@ local ChatDialogNudgeConfig = {}
 ChatDialogNudgeConfig.configName = "ChatDialogNudge"
 
 function ChatDialogNudgeConfig.shouldTriggerVisualTreatment(data): boolean
-	return data.type == Constants.NotificationDialogType.ChatNudge
+	return data.type == Constants.NotificationDialogType.Nudge
 		and data.modalType == Constants.NotificationModalType.Dialog
 		and data.abuseVector == Constants.AbuseVectorType.ExperienceChat
 		and not data.acknowledgeable
@@ -26,7 +26,7 @@ function ChatDialogNudgeConfig.shouldTriggerBehavioralTreatment(_): boolean
 end
 
 function ChatDialogNudgeConfig.shouldTriggerEventReceived(data): boolean
-	return data.type == Constants.NotificationDialogType.ChatNudge
+	return data.type == Constants.NotificationDialogType.Nudge
 		and data.modalType == Constants.NotificationModalType.Dialog
 		and data.abuseVector == Constants.AbuseVectorType.ExperienceChat
 end

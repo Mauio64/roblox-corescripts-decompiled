@@ -4,15 +4,9 @@ local viewportVisibilityImpressionsDetector = require("@game/CorePackages/Worksp
 
 local systemBanner = Foundation.SystemBanner
 
-local fFlagAppChatConversationTrustedFriendUpsellBanner = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagAppChatConversationTrustedFriendUpsellBanner
-
 local function SduiSystemBanner(props)
-	local ref, flag
-
-	if fFlagAppChatConversationTrustedFriendUpsellBanner then
-		ref = React.useRef(nil)
-		flag = not (props.onView == nil)
-	end
+	local ref = React.useRef(nil)
+	local v5 = props.onView ~= nil
 
 	local element = React.createElement(systemBanner, {
 		severity = props.severity,
@@ -27,10 +21,10 @@ local function SduiSystemBanner(props)
 		Visible = props.visible,
 		ZIndex = props.zIndex,
 		testId = props.testId,
-		ref = if flag then ref else nil
+		ref = if v5 then ref else nil
 	})
 
-	if flag then
+	if v5 then
 		return React.createElement(React.Fragment, nil, {
 			Banner = element,
 			OnViewDetector = React.createElement(viewportVisibilityImpressionsDetector, {

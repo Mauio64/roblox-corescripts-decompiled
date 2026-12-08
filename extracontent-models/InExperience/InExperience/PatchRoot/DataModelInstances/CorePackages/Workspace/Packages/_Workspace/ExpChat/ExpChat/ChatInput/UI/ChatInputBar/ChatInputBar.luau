@@ -65,6 +65,8 @@ local FFlagExpChatPresetChatEnabled = ExpChatShared.Flags.FFlagExpChatPresetChat
 
 local FFlagExpChatPresetChatAutocompleteEnabled = require(ExpChat.Flags.FFlagExpChatPresetChatAutocompleteEnabled)
 
+local FFlagExpChatReleaseFocusClosesAutocomplete = require(ExpChat.Flags.FFlagExpChatReleaseFocusClosesAutocomplete)
+
 local FFlagExpChatPresetChatAutocompleteAnalyticsEnabled = require(ExpChat.Flags.FFlagExpChatPresetChatAutocompleteAnalyticsEnabled)
 local FFlagExpChatEmojiDropdownShowAnalytics = require(ExpChat.Flags.FFlagExpChatEmojiDropdownShowAnalytics)
 
@@ -1161,6 +1163,9 @@ local function ChatInputBar(props)
 							props.autocompleteDropdownActivated(false)
 						end
 					end
+				elseif FFlagExpChatReleaseFocusClosesAutocomplete then
+					props.autocompleteDropdownActivated(false)
+					setState4(false)
 				end
 			else
 				setState4(false)

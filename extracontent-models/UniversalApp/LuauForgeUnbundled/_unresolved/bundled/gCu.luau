@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/AuthCommon").Thunks.OpenAccountSelector
+return require("@luauforge/bundled/gAr").FFlagExternalIdentityEppPasskeyRequired

@@ -9,6 +9,7 @@ local ConfirmationNode = require("@game/CorePackages/Workspace/Packages/_Workspa
 local ListNodeV2 = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/BeduiV2/Components/Nodes/ListNodeV2")
 local ParagraphNode = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/BeduiV2/Components/Nodes/ParagraphNode")
 local ReviewNode = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/BeduiV2/Components/Nodes/ReviewNode")
+local TabListNode = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/BeduiV2/Components/Nodes/TabListNode")
 
 local telemetryEventType = analyticsService.TelemetryEventType
 local useAbuseReportAnalytics = AbuseReportAnalyticsContext.useAbuseReportAnalytics
@@ -16,6 +17,7 @@ local useAbuseReportAnalytics = AbuseReportAnalyticsContext.useAbuseReportAnalyt
 local fFlagSupportSubmissionOnAllReportNodes = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/SharedFlags").FFlagSupportSubmissionOnAllReportNodes
 local fFlagAbuseReportInExpPlayerListV3 = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/SharedFlags").FFlagAbuseReportInExpPlayerListV3
 local FFlagAbuseReportImproveErrorEvents = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/Flags/FFlagAbuseReportImproveErrorEvents")
+local FFlagAbuseReportListTabsV6 = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/Flags/FFlagAbuseReportListTabsV6")
 
 local function ContentNode(props)
 	local sendEvent = useAbuseReportAnalytics().sendEvent
@@ -24,6 +26,28 @@ local function ContentNode(props)
 		local v5 = if props.store then props.store[props.node.storeAs] else nil
 		local v6 = if type(v5) == "table" then v5.id else nil
 		return React.createElement(ListNodeV2, Dash.join(props.node, {
+			initialValue = v6,
+			isSubmitting = props.isSubmitting,
+			onNext = function(p2, p3)
+				if props.onNext then
+					local onNext = props.onNext
+					local v8
+
+					if props.node.storeAs then
+						v8 = {}
+						v8[props.node.storeAs] = p3
+					else
+						v8 = {}
+					end
+
+					onNext({ store = v8 })
+				end
+			end
+		}))
+	elseif FFlagAbuseReportListTabsV6 and props.node.type == "tabList" then
+		local v5 = if props.store then props.store[props.node.storeAs] else nil
+		local v6 = if type(v5) == "table" then v5.id else nil
+		return React.createElement(TabListNode, Dash.join(props.node, {
 			initialValue = v6,
 			isSubmitting = props.isSubmitting,
 			onNext = function(p2, p3)
@@ -100,10 +124,10 @@ local function ContentNode(props)
 			end or nil
 		}))
 	elseif props.node.type == "inExpChatSelection" then
-		local module11 = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/BeduiV2/Components/Nodes/InExpChatSelectionNode")
+		local module13 = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/BeduiV2/Components/Nodes/InExpChatSelectionNode")
 		local v5 = if props.store then props.store[props.node.storeAs] else nil
 		local v6 = if type(v5) == "table" then v5.id else nil
-		return React.createElement(module11, Dash.join(props.node, {
+		return React.createElement(module13, Dash.join(props.node, {
 			initialValue = v6,
 			isSubmitting = props.isSubmitting,
 			goBack = props.goBack,
@@ -125,8 +149,8 @@ local function ContentNode(props)
 		}))
 	else
 		if props.node.type == "inExpConfirmation" then
-			local module11 = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/BeduiV2/Components/Nodes/InExpConfirmationNode")
-			return React.createElement(module11, Dash.join(props.node, {
+			local module13 = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/BeduiV2/Components/Nodes/InExpConfirmationNode")
+			return React.createElement(module13, Dash.join(props.node, {
 				isSubmitting = props.isSubmitting,
 				onNext = props.onNext and function(p2)
 					local onNext = props.onNext
@@ -146,8 +170,8 @@ local function ContentNode(props)
 		end
 
 		if props.node.type == "inExpSceneSelection" then
-			local module11 = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/BeduiV2/Components/Nodes/InExpSceneSelectionNode")
-			return React.createElement(module11, Dash.join(props.node, {
+			local module13 = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/BeduiV2/Components/Nodes/InExpSceneSelectionNode")
+			return React.createElement(module13, Dash.join(props.node, {
 				onNext = props.onNext and function()
 					props.onNext({})
 				end or nil,
@@ -158,10 +182,10 @@ local function ContentNode(props)
 		end
 
 		if fFlagAbuseReportInExpPlayerListV3 and props.node.type == "inExpUserSelection" then
-			local module11 = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/BeduiV2/Components/Nodes/InExpUserSelectionNode")
+			local module13 = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/BeduiV2/Components/Nodes/InExpUserSelectionNode")
 			local v5 = if props.store then props.store[props.node.storeAs] else nil
 			local v6 = if type(v5) == "table" then v5.id else nil
-			return React.createElement(module11, Dash.join(props.node, {
+			return React.createElement(module13, Dash.join(props.node, {
 				initialValue = v6,
 				isSubmitting = props.isSubmitting,
 				onNext = props.onNext and function(p2, p3)

@@ -9,6 +9,7 @@ return {
 	useLocalUserId = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppHooks/RobloxAppHooks/useLocalUserId"),
 	useRoactService = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppHooks/RobloxAppHooks/useRoactService"),
 	useScreenSize = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppHooks/RobloxAppHooks/useScreenSize"),
+	useScrollToTargetOnce = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppHooks/RobloxAppHooks/useScrollToTargetOnce"),
 	useSignalsEffect = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppHooks/RobloxAppHooks/useSignalsEffect"),
 	useStatusBarHeight = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppHooks/RobloxAppHooks/useStatusBarHeight"),
 	useSystemInfo = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppHooks/RobloxAppHooks/useSystemInfo"),

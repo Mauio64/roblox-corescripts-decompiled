@@ -17,6 +17,8 @@ require(Enums.FriendMenuType)
 require(FriendsMenu.friendsMenuModalType)
 local VerticalScrollView = UIBlox.App.Container.VerticalScrollView
 local FFlagUpdateInvitesToUsePaginatedFriends = require(FriendsMenu.Flags.FFlagUpdateInvitesToUsePaginatedFriends)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagGameInviteLegacyListJoin = SharedFlags.FFlagGameInviteLegacyListJoin
 local FriendsMenuShareGameInviteLink = require(Components.FriendsMenuShareGameInviteLink)
 local defineFastFlag = game:DefineFastFlag("EnableFriendsMenuShareGameInviteLink3", false)
 local UniversalAppPolicy = require(parent.UniversalAppPolicy)
@@ -106,7 +108,9 @@ return function(props)
 		})
 
 		for i, friend in ipairs(friends) do
-			children["User-" .. tostring(friend.id)] = React.createElement(FriendRow, {
+			local v4 = "User-" .. tostring(friend.id)
+			local createElement = React.createElement
+			local v5 = {
 				friend = friend,
 				layoutOrder = i,
 				isFullRowActivatable = (UserInputService.GamepadEnabled or props.isFullRowActivatable) == true,
@@ -114,12 +118,21 @@ return function(props)
 				sidePadding = props.sidePadding,
 				backgroundTransparency = props.backgroundTransparency,
 				isFetchingFriends = isFetchingFriends,
-				isFetchingFriendsNames = isFetchingFriendsNames
-			})
+				isFetchingFriendsNames = isFetchingFriendsNames,
+				renderJoinButton = 0
+			}
+			local renderJoinButton
+
+			if FFlagGameInviteLegacyListJoin then
+				renderJoinButton = props.renderJoinButton
+			end
+
+			v5.renderJoinButton = renderJoinButton
+			children[v4] = createElement(FriendRow, v5)
 		end
 
 		return children
-	end, { friends })
+	end, FFlagGameInviteLegacyListJoin and { friends, props.renderJoinButton } or { friends })
 
 	if isFriendsListFetchFailed then
 		if v3 then

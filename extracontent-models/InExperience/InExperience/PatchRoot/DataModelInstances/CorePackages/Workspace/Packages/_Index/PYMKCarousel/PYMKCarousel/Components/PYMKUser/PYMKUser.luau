@@ -15,8 +15,7 @@ local useUserPresence = require(parent.Components.PYMKUser.useUserPresence)
 local useOnActivatedTile = require(parent.Components.PYMKUser.useOnActivatedTile)
 require(parent.Common.DirectRecommendationTypes)
 require(parent.Analytics.AnalyticsTypes)
-
-local FFlagPymkCarouselPresenceStoreMigration = require(parent.Flags.FFlagPymkCarouselPresenceStoreMigration)
+local FFlagPYMKViewProfileAfterAccept = require(parent.Flags.FFlagPYMKViewProfileAfterAccept)
 local SharedFlags = require(parent2.SharedFlags)
 local FFlagLuaAppEnableSduiHomePage = SharedFlags.FFlagLuaAppEnableSduiHomePage
 local SharedFlags2 = require(parent2.SharedFlags)
@@ -86,23 +85,6 @@ return function(data)
 	local friendshipStatus = useSelector(function(p)
 		return roduxFriends.Selectors.selectFriendshipStatusesByUserIds(p)({ userId = id })[id] or nil
 	end)
-
-	local v2 = {
-		entityId = id,
-		showToast = data.showToast,
-		fireAnalyticsEvent = data.fireAnalyticsEvent,
-		absolutePosition = data.absolutePosition,
-		entityType = data.entity.type,
-		recommendation = 0
-	}
-	local recommendation2
-
-	if FFlagPymkCarouselExtendProps or FFlagLuaAppEnableSduiHomePage then
-		recommendation2 = data.recommendation
-	end
-
-	v2.recommendation = recommendation2
-	local primaryCta = usePrimaryCta(v2)
 	local seedUserDisplayName
 
 	if FFlagProfilePlatformSeededPymk then
@@ -120,24 +102,13 @@ return function(data)
 		contextualInfo = recommendation.contextType == nil
 	}
 
-	local v3 = { userId = id, entityType = 0, forceFetchUserPresence = 0 }
-	local entityType
-
-	if FFlagPymkCarouselPresenceStoreMigration then
-		entityType = data.entity.type
-	end
-
-	v3.entityType = entityType
-	local forceFetchUserPresence
-
-	if FFlagPymkCarouselPresenceStoreMigration then
+	local v2 = useUserPresence({
+		userId = id,
+		entityType = data.entity.type,
 		forceFetchUserPresence = data.forceFetchUserPresence
-	end
+	})
 
-	v3.forceFetchUserPresence = forceFetchUserPresence
-	local v4 = useUserPresence(v3)
-
-	local v5 = {
+	local v3 = {
 		userId = id,
 		openProfilePeekView = data.openProfilePeekView,
 		absolutePosition = data.absolutePosition,
@@ -145,7 +116,7 @@ return function(data)
 		recommendationSessionId = data.recommendationSessionId,
 		fireAnalyticsEvent = data.fireAnalyticsEvent,
 		friendshipStatus = friendshipStatus,
-		userPresenceType = v4,
+		userPresenceType = v2,
 		analyticsSurface = 0
 	}
 	local analyticsSurface
@@ -154,15 +125,40 @@ return function(data)
 		analyticsSurface = data.analyticsSurface
 	end
 
-	v5.analyticsSurface = analyticsSurface
-	local onRowActivated = useOnActivatedTile(v5)
+	v3.analyticsSurface = analyticsSurface
+	local onRowActivated = useOnActivatedTile(v3)
+
+	local v4 = {
+		entityId = id,
+		showToast = data.showToast,
+		fireAnalyticsEvent = data.fireAnalyticsEvent,
+		absolutePosition = data.absolutePosition,
+		entityType = data.entity.type,
+		onViewProfile = 0,
+		recommendation = 0
+	}
+	local onViewProfile
+
+	if FFlagPYMKViewProfileAfterAccept then
+		onViewProfile = onRowActivated
+	end
+
+	v4.onViewProfile = onViewProfile
+	local recommendation2
+
+	if FFlagPymkCarouselExtendProps or FFlagLuaAppEnableSduiHomePage then
+		recommendation2 = data.recommendation
+	end
+
+	v4.recommendation = recommendation2
+	local primaryCta = usePrimaryCta(v4)
 
 	local row = data.createRow({
 		primaryCta = primaryCta,
 		secondaryCta = nil,
 		contextualInfo = contextualInfo,
 		loadingState = loadingState,
-		presence = v4,
+		presence = v2,
 		trailingContent = nil,
 		onRowActivated = onRowActivated
 	})

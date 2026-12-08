@@ -1,4 +1,4 @@
-local inspectRouteEntry = require("@luauforge/bundled/dMG").inspectRouteEntry
+local inspectRouteEntry = require("@luauforge/bundled/dPz").inspectRouteEntry
 local RoactNavigation = require("@game/CorePackages/Workspace/Packages/RoactNavigation")
 local createConfigGetter = RoactNavigation.createConfigGetter
 local getScreenForRouteName = RoactNavigation.getScreenForRouteName
@@ -9,7 +9,7 @@ local LuauPolyfill = require("@game/CorePackages/Workspace/Packages/LuauPolyfill
 local array = LuauPolyfill.Array
 local object = LuauPolyfill.Object
 
-local fFlagFixInactiveChildStateForwarding = require("@luauforge/bundled/dMD").FFlagFixInactiveChildStateForwarding
+local fFlagFixInactiveChildStateForwarding = require("@luauforge/bundled/dPw").FFlagFixInactiveChildStateForwarding
 
 local __DEV__ = _G.__DEV__
 

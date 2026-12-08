@@ -14,6 +14,7 @@ local AppHeaderBar = require("@game/CorePackages/Workspace/Packages/_Workspace/G
 local TextKeys = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Common/TextKeys")
 local useGroupsWrapperContext = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Contexts/useGroupsWrapperContext")
 local fFlagEnableGroupOverviewPane = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/SharedFlags").FFlagEnableGroupOverviewPane
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
 local function GroupsListHeader(p2)
 	local v5 = useGroupsWrapperContext()
@@ -71,6 +72,7 @@ local function GroupsListHeader(p2)
 				})
 			}),
 			SeeAllButton = React.createElement(button, {
+				testId = fFlagLuaAppAddTestIdsForArrow and "--communities-list-button-see-all" or nil,
 				text = v7.seeAll,
 				variant = buttonVariant.Text,
 				size = inputSize.Medium,

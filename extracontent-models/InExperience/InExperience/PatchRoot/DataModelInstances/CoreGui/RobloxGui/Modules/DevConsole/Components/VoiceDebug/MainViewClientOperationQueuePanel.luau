@@ -121,7 +121,7 @@ function extended.render(props)
 	if v and not opQueueCaptureEnabled then
 		captureNotice = Roact.createElement(InfoBanner, {
 				layoutOrder = 1,
-				text = "Operation capture is off (FFlag::VoiceMetricsDataEnabled). Enable it to see executed operations here."
+				text = "Operation capture is off. Executed operations appear here once it is on."
 			})
 			or nil
 	end

@@ -18,6 +18,9 @@ local TiltLoadingScreenStatusPanel = require("@game/CorePackages/Workspace/Packa
 local fFlagTiltLoadingScreenConsoleHints = require("@game/CorePackages/Workspace/Packages/_Workspace/ProgressLoading/SharedFlags").FFlagTiltLoadingScreenConsoleHints
 local fFlagTiltLoadingScreenNoRootCanvasGroup = require("@game/CorePackages/Workspace/Packages/_Workspace/ProgressLoading/SharedFlags").FFlagTiltLoadingScreenNoRootCanvasGroup
 
+local FFlagTiltLoadingScreenCompactLandscapeKeyart = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/Flags/FFlagTiltLoadingScreenCompactLandscapeKeyart")
+local FFlagTiltLoadingScreenDelayCancelButton = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/Flags/FFlagTiltLoadingScreenDelayCancelButton")
+
 require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/TiltLoadingScreen/Types")
 
 local function TiltLoadingScreenView(props)
@@ -100,7 +103,7 @@ local function TiltLoadingScreenView(props)
 
 		v16.Visible = v17
 
-		local v19 = if not (isPioneerLaunch() or props.isDirectionalInput) then React.createElement(
+		local v19 = if not (isPioneerLaunch() or props.isDirectionalInput or FFlagTiltLoadingScreenDelayCancelButton and not props.showCancelButton) then React.createElement(
 			view,
 			{
 				tag = "col align-x-left align-y-top size-full padding-xlarge",
@@ -155,22 +158,24 @@ local function TiltLoadingScreenView(props)
 		local v28 = if props.gameData then props.gameData.name else nil
 		local v29 = if props.gameData then props.gameData.creator else nil
 		local v30 = if props.gameData then props.gameData.verified else nil
-		local v25 = {
-			Lockup = createElement5(TiltLockup, {
-				LayoutOrder = 1,
-				gameName = v28,
-				creatorName = v29,
-				isCreatorVerified = v30,
-				thumbnailUrl = props.thumbnailUrl,
-				onThumbnailLoaded = props.onThumbnailLoaded,
-				animation = props.animation
-			}),
-			AutoTranslate = 0
+		local v27 = {
+			LayoutOrder = 1,
+			gameName = v28,
+			creatorName = v29,
+			isCreatorVerified = v30,
+			thumbnailUrl = props.thumbnailUrl,
+			onThumbnailLoaded = props.onThumbnailLoaded,
+			animation = props.animation,
+			compactKeyart = 0
 		}
-		local v31
+
+		local v31 = if FFlagTiltLoadingScreenCompactLandscapeKeyart then props.isCompactKeyart else nil
+		v27.compactKeyart = v31
+		local v25 = { Lockup = createElement5(TiltLockup, v27), AutoTranslate = 0 }
+		local v32
 
 		if props.isAutoTranslated then
-			v31 = React.createElement(view, {
+			v32 = React.createElement(view, {
 				LayoutOrder = 2,
 				tag = "auto-xy",
 				GroupTransparency = props.animation.creator.reveal:map(function(p2)
@@ -190,7 +195,7 @@ local function TiltLoadingScreenView(props)
 			})
 		end
 
-		v25.AutoTranslate = v31
+		v25.AutoTranslate = v32
 		local children = {
 			Content = createElement4(
 				view,
@@ -217,7 +222,7 @@ local function TiltLoadingScreenView(props)
 			ProgressBar = 0
 		}
 
-		local v32 = if props.statusPanel.queueTreatment == nil then React.createElement(view, {
+		local v33 = if props.statusPanel.queueTreatment == nil then React.createElement(view, {
 			LayoutOrder = 4,
 			testId = "tilt-loading-screen-progress-slot",
 			tag = {
@@ -230,7 +235,7 @@ local function TiltLoadingScreenView(props)
 				testId = "loading-screen-progress-bar"
 			})
 		}) else nil
-		children.ProgressBar = v32
+		children.ProgressBar = v33
 		v14 = createElement2(view, v16, {
 			CancelButton = v19,
 			GamepadCancelHint = v20,

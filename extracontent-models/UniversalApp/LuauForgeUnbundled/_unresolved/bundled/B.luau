@@ -5,24 +5,19 @@ local Players = game:GetService("Players")
 local Rodux = require(CorePackages.Packages.Rodux)
 
 local logger = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChatNetworking/Loggers").Logger
-local module = require("@luauforge/bundled/wk")
+local module = require("@luauforge/bundled/ww")
 local toString = require("@game/CorePackages/Packages/_Index/tutils/tutils/toString")
 
-local module3 = require("@luauforge/bundled/wm")
-
-local defineFastFlag = game:DefineFastFlag("LuaAppEnableLumberyakLogBound", false)
+local module3 = require("@luauforge/bundled/wy")
 local defineFastInt = game:DefineFastInt("LuaAppLumberyakLogBound", 10000)
 
-local v5 = {}
-v5._store = nil
-v5._lumberyakLog = ""
-
-if defineFastFlag then
-	v5._lumberyakBuffer = table.create(defineFastInt)
-	v5._currentBufferIndex = 1
-end
-
-v5.addLumberyakLog = nil
+local v5 = {
+	["_store"] = nil,
+	_lumberyakLog = "",
+	_lumberyakBuffer = table.create(defineFastInt),
+	_currentBufferIndex = 1,
+	addLumberyakLog = nil
+}
 
 local defineFastString = game:DefineFastString("LuaAppBacktraceLogLevel", "Info")
 logger:addSink({
@@ -40,15 +35,11 @@ end
 
 function v5:addLumberyakLog(value)
 	if type(value) == "string" then
-		if defineFastFlag then
-			self._lumberyakBuffer[self._currentBufferIndex] = value
-			self._currentBufferIndex += 1
+		self._lumberyakBuffer[self._currentBufferIndex] = value
+		self._currentBufferIndex += 1
 
-			if defineFastInt < self._currentBufferIndex then
-				self._currentBufferIndex = 1
-			end
-		else
-			self._lumberyakLog ..= value .. "\n"
+		if defineFastInt < self._currentBufferIndex then
+			self._currentBufferIndex = 1
 		end
 	end
 end
@@ -57,16 +48,12 @@ function v5:generateAppLog()
 	return (module(function()
 		local v6 = ""
 
-		if defineFastFlag then
-			if #self._lumberyakBuffer > 0 then
-				v6 = ((v6 .. "============ LumberYak Logs ============\n") .. table.concat(
-					self._lumberyakBuffer,
-					"\n",
-					self._currentBufferIndex
-				)) .. "\n" .. table.concat(self._lumberyakBuffer, "\n", 1, self._currentBufferIndex - 1)
-			end
-		elseif #self._lumberyakLog > 0 then
-			v6 = (v6 .. "============ LumberYak Logs ============\n") .. self._lumberyakLog
+		if #self._lumberyakBuffer > 0 then
+			v6 = ((v6 .. "============ LumberYak Logs ============\n") .. table.concat(
+				self._lumberyakBuffer,
+				"\n",
+				self._currentBufferIndex
+			)) .. "\n" .. table.concat(self._lumberyakBuffer, "\n", 1, self._currentBufferIndex - 1)
 		end
 
 		if self._store ~= nil then

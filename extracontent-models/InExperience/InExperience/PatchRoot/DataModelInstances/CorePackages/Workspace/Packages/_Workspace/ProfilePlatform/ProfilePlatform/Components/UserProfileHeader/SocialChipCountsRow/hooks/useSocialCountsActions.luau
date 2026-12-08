@@ -21,11 +21,9 @@ local Navigation = require(parent.Navigation)
 local useNavigation = Navigation.useNavigation
 
 local SharedFlags = require(parent.SharedFlags)
-local FFlagCreateConnectionsHub = SharedFlags.FFlagCreateConnectionsHub
+local FFlagEnableSocialTabsPage = SharedFlags.FFlagEnableSocialTabsPage
 local SharedFlags2 = require(parent.SharedFlags)
-local FFlagEnableSocialTabsPage = SharedFlags2.FFlagEnableSocialTabsPage
-local SharedFlags3 = require(parent.SharedFlags)
-local FFlagSignalsNavP3Dispatch = SharedFlags3.FFlagSignalsNavP3Dispatch
+local FFlagSignalsNavP3Dispatch = SharedFlags2.FFlagSignalsNavP3Dispatch
 local navigationCommands
 
 if FFlagSignalsNavP3Dispatch then
@@ -152,26 +150,7 @@ local function useSocialCountsActions(p: string, flag: boolean, p2, mutualFriend
 				end
 
 				if flag then
-					if FFlagCreateConnectionsHub then
-						v2.navigate(AppPage.CoHubMyConnections)
-						return
-					end
-
-					local v3 = {
-						name = AppPage.ViewFriends,
-						extraProps = {
-							navigateToFriendsLandingEventStart = {
-								startPage = AppPage.ProfilePlatform,
-								startTime = os.clock()
-							}
-						}
-					}
-
-					if FFlagSignalsNavP3Dispatch then
-						navigationCommands.down(navigationCommands.fromLegacyPage(v3))
-					else
-						v(NavigateDown(v3))
-					end
+					v2.navigate(AppPage.CoHubMyConnections)
 				elseif FFlagEnableSocialTabsPage then
 					local v3 = {
 						name = AppPage.SocialTabsPage,

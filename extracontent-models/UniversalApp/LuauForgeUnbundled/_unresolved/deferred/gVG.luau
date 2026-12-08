@@ -1,82 +1,59 @@
-local CorePackages = game:GetService("CorePackages")
-local React = require(CorePackages.Packages.React)
-local useCallback = React.useCallback
-local UIBlox = require(CorePackages.Packages.UIBlox)
-local useSelector = require("@game/CorePackages/Workspace/Packages/RoactUtils").Hooks.RoactRodux.useSelector
-local useNavigation = require("@game/CorePackages/Workspace/Packages/Navigation").useNavigation
-local useLocalization = require("@game/CorePackages/Workspace/Packages/Localization").Hooks.useLocalization
-local categories = require("@luauforge/bundled/fLv").Constants.Categories
-local module = require("@luauforge/bundled/eeQ")
-local buttonType = UIBlox.App.Button.Enum.ButtonType
-local interactiveAlert = UIBlox.App.Dialog.Alert.InteractiveAlert
-local module2 = require("@luauforge/deferred/gSt")
+local module = require("@luauforge/deferred/gVH")
+local module2 = require("@luauforge/deferred/gVI")
 
-local v5 = {
-	[categories.Animations] = {
-		title = "Feature.Avatar.Title.ClearAnimationsConfirmation",
-		message = "Feature.Avatar.Message.ClearAnimations"
-	},
-	[categories.Accessories] = {
-		title = "Feature.Avatar.Title.ClearAccessoriesConfirmation",
-		message = "Feature.Avatar.Message.ClearAccessories"
-	},
-	[categories.Body] = {
-		title = "Feature.Avatar.Title.ClearBodyConfirmation",
-		message = "Feature.Avatar.Message.ClearBody"
-	},
-	[categories.Clothing] = {
-		title = "Feature.Avatar.Title.ClearClothesConfirmation",
-		message = "Feature.Avatar.Message.ClearClothes"
-	},
-	[categories.Makeup] = {
-		title = "Feature.Avatar.Title.ClearMakeupConfirmation",
-		message = "Feature.Avatar.Message.ClearMakeupConfirmation"
-	}
-}
+local retrievalStatus = module2.App.Loading.Enum.RetrievalStatus
+local styledTextLabel = module2.App.Text.StyledTextLabel
+local useStyle = module2.Core.Style.useStyle
 
-local function selectScreenSize(p2)
-	return p2.ScreenSize
-end
+local useDesignTokens = require("@luauforge/deferred/gVJ").useDesignTokens
 
-local function SlotEditorClearAllConfirmationPrompt(p2)
-	local v6 = useNavigation()
-	local v7 = useSelector(selectScreenSize)
-	local param = v6.getParam("slotCategory")
-	local param2 = v6.getParam("clearAll")
+return module.memo(function(props)
+	local v5 = useStyle()
+	local v6 = useDesignTokens()
+	local bodyLarge = v6.Typography.BodyLarge or {}
+	local headingSmall = v6.Typography.HeadingSmall or {}
 
-	local v8 = useLocalization({
-		confirmationModalTitle = v5[param].title,
-		confirmationModalDescription = v5[param].message,
-		confirmationModalLeftButton = "Feature.Avatar.Action.Cancel",
-		confirmationModalRightButton = "Feature.Avatar.Action.Clear"
-	})
+	local v7 = props.dataStatus == retrievalStatus.Done
+	local v8 = props.descriptionText and #props.descriptionText > 0
 
-	local v9 = useCallback(function()
-		module.closeFocusedScreen(v6)
-	end, { v6 })
-
-	return React.createElement(interactiveAlert, {
-		title = v8.confirmationModalTitle,
-		bodyText = v8.confirmationModalDescription,
-		buttonStackInfo = {
-			buttons = {
-				{
-					props = { onActivated = v9, text = v8.confirmationModalLeftButton }
-				},
-				{
-					buttonType = buttonType.PrimaryContextual,
-					props = {
-						onActivated = function()
-							param2()
-							v9()
-						end,
-						text = v8.confirmationModalRightButton
-					}
-				}
+	if v7 and v8 then
+		return module.createElement(
+			"Frame",
+			{
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				LayoutOrder = props.LayoutOrder
+			},
+			{
+				UIListLayout = module.createElement("UIListLayout", {
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					FillDirection = Enum.FillDirection.Vertical,
+					Padding = UDim.new(0, props.listPadding or 16)
+				}),
+				Title = module.createElement(styledTextLabel, {
+					text = props.titleText,
+					size = UDim2.fromScale(1, 0),
+					fontStyle = headingSmall,
+					colorStyle = v5.Theme.TextEmphasis,
+					automaticSize = Enum.AutomaticSize.Y,
+					richText = false,
+					fluidSizing = false
+				}),
+				Description = module.createElement(styledTextLabel, {
+					text = props.descriptionText,
+					size = UDim2.new(1, 0, 0, 0),
+					textYAlignment = Enum.TextYAlignment.Top,
+					fontStyle = bodyLarge,
+					colorStyle = v5.Theme.TextDefault,
+					automaticSize = Enum.AutomaticSize.Y,
+					lineHeight = bodyLarge.LineHeight,
+					richText = false,
+					fluidSizing = false
+				})
 			}
-		},
-		screenSize = v7
-	})
-end
+		)
+	end
 
-return (module2(SlotEditorClearAllConfirmationPrompt))
+	return nil
+end)

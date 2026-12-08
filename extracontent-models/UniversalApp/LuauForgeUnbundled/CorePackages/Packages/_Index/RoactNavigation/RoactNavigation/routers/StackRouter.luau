@@ -1,4 +1,4 @@
-local inspectRouteEntry = require("@luauforge/bundled/dMG").inspectRouteEntry
+local inspectRouteEntry = require("@luauforge/bundled/dPz").inspectRouteEntry
 local RoactNavigation = require("@game/CorePackages/Workspace/Packages/RoactNavigation")
 local createConfigGetter = RoactNavigation.createConfigGetter
 local getScreenForRouteName = RoactNavigation.getScreenForRouteName
@@ -9,7 +9,7 @@ local object = LuauPolyfill.Object
 
 local StateUtils = require("@game/CorePackages/Packages/_Index/RoactNavigation/RoactNavigation/StateUtils")
 
-local module4 = require("@luauforge/bundled/dNv")
+local module4 = require("@luauforge/bundled/dQo")
 
 local __DEV__ = _G.__DEV__
 

@@ -1,17 +1,10 @@
-local CorePackages = game:GetService("CorePackages")
-
-local Rodux = require(CorePackages.Packages.Rodux)
-
 local module = require("@luauforge/bundled/dYH")
+local performFetch = require("@luauforge/bundled/dYI").PerformFetch
 
-return Rodux.makeActionCreator("GrantOutfit", function(p2, outfitType, isEditable)
-	if not module() then
-		outfitType = nil
-	end
-
-	if not module() then
-		isEditable = nil
-	end
-
-	return { outfitId = p2, outfitType = outfitType, isEditable = isEditable }
-end)
+return function(p2)
+	return performFetch.Single("FetchDialog", function(p3)
+		return module(p2):andThen(function(p4)
+			return p4.responseBody
+		end)
+	end)
+end

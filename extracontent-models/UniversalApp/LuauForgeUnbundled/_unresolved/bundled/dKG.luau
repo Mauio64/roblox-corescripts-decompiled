@@ -1,4 +1,9 @@
-return {
-	ExperienceSongsReducer = require("@luauforge/bundled/dKH"),
-	useExperienceSongs = require("@luauforge/bundled/dKL")
-}
+local module = require("@luauforge/bundled/dKH")
+
+return function(p2, p3)
+	if p3.type == module.name then
+		return p3.isSoothsayer
+	end
+
+	return p2 or false
+end

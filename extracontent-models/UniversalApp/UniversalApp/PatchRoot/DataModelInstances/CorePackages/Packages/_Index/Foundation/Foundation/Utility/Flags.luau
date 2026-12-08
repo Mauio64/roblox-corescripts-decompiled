@@ -76,6 +76,7 @@ return {
 	FoundationDialogOverlayShadow = SafeFlags.createGetFFlag("FoundationDialogOverlayShadow2")(),
 	FoundationInputSliderTypedValueSteps = SafeFlags.createGetFFlag("FoundationInputSliderTypedValueSteps")(),
 	FoundationShareTokenSets = SafeFlags.createGetFFlag("FoundationShareTokenSets")(),
+	FoundationInputSliderVariant = SafeFlags.createGetFFlag("FoundationInputSliderVariant")(),
 	FoundationSliderAutoSizeFix = foundationSliderAutoSizeFix,
 	FoundationSliderCapture = foundationSliderCapture
 }

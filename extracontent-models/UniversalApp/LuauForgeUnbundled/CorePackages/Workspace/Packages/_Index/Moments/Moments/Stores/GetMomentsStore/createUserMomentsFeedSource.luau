@@ -10,6 +10,7 @@ local MomentsGetMomentsUserStore = require("@game/CorePackages/Workspace/Package
 local MomentsGetPostAssetStore = require("@game/CorePackages/Workspace/Packages/_Index/Moments/DataHydration/MomentsGetPostAssetStore")
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/DataHydration/MomentsStoreTypes")
 local createPendingFeedGetter = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/createPendingFeedGetter")
+local deferAvatarMomentFeedItems = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/deferAvatarMomentFeedItems")
 local hydrateAvatarMomentFeedItems = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/hydrateAvatarMomentFeedItems")
 local shouldShowMomentInFeed = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/shouldShowMomentInFeed")
 local reportUnavailableFeedItem = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/reportUnavailableFeedItem")
@@ -20,6 +21,7 @@ local fFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticP
 local fFlagMomentsRemoveDeletedFromProfile = SharedFlags.FFlagMomentsRemoveDeletedFromProfile
 local fFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local fFlagProfileRenderAvatarMoments = SharedFlags.FFlagProfileRenderAvatarMoments
+local fFlagMomentsDeferAvatarPostsHydration = SharedFlags.FFlagMomentsDeferAvatarPostsHydration
 
 local v5 = if fFlagMomentsComments then require("@game/CorePackages/Workspace/Packages/_Index/Moments/DataHydration/MomentsGetMomentsCommentsStore") else nil
 
@@ -108,7 +110,11 @@ local function createUserMomentsFeedSource(p2, options)
 			end
 
 			if fFlagProfileRenderAvatarMoments and v15 ~= nil then
-				if postAssetStore ~= nil then
+				if fFlagMomentsDeferAvatarPostsHydration then
+					if postAssetStore ~= nil then
+						deferAvatarMomentFeedItems(v15, postAssetStore)
+					end
+				elseif postAssetStore ~= nil then
 					v15 = hydrateAvatarMomentFeedItems(v15, postAssetStore)
 				end
 

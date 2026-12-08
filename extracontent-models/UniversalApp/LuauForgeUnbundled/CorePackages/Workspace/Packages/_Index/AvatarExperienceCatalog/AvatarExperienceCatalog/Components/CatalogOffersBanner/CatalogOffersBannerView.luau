@@ -12,7 +12,6 @@ local inputSize = Foundation.Enums.InputSize
 local useTokens = Foundation.Hooks.useTokens
 
 local fFlagAXUpdateOffersEndsUIWithBadge = AvatarExperienceFlags.FFlagAXUpdateOffersEndsUIWithBadge
-local fFlagAXRemoveOfferBannerIcon = AvatarExperienceFlags.FFlagAXRemoveOfferBannerIcon
 
 local function CatalogOffersBannerView(props)
 	local v5 = if fFlagAXUpdateOffersEndsUIWithBadge then useTokens() else nil
@@ -53,7 +52,7 @@ local function CatalogOffersBannerView(props)
 		local view4 = Foundation.View
 		local v18
 
-		if not (fFlagAXRemoveOfferBannerIcon and not getFoundationIconName(props.iconName)) then
+		if getFoundationIconName(props.iconName) then
 			local createElement6 = React.createElement
 			local icon = Foundation.Icon
 			local v19 = {
@@ -111,7 +110,7 @@ local function CatalogOffersBannerView(props)
 		local view3 = Foundation.View
 		local v14
 
-		if not (fFlagAXRemoveOfferBannerIcon and not getFoundationIconName(props.iconName)) then
+		if getFoundationIconName(props.iconName) then
 			local createElement4 = React.createElement
 			local icon = Foundation.Icon
 			local v15 = {

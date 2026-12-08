@@ -11,7 +11,7 @@ local v5 = {
 	[tostring(Enum.AssetType.DressSkirtAccessory.Value)] = "LCBottoms"
 }
 
-function LUAUFORGE_MODULE_GLOBALS_aym_getTryOnItemComparisonData(data)
+function LUAUWEAVE_MODULE_GLOBALS_azk_getTryOnItemComparisonData(data)
 	local set = {}
 	local set2 = {}
 	local v6 = false
@@ -65,4 +65,4 @@ function LUAUFORGE_MODULE_GLOBALS_aym_getTryOnItemComparisonData(data)
 	}
 end
 
-return LUAUFORGE_MODULE_GLOBALS_aym_getTryOnItemComparisonData
+return LUAUWEAVE_MODULE_GLOBALS_azk_getTryOnItemComparisonData

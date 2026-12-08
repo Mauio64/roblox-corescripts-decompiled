@@ -41,7 +41,6 @@ local OfferDialogState = require(InExperienceShop.Components.OfferDialogs.OfferD
 require(InExperienceShop.Hooks.useShopOfferChip)
 
 local FFlagEnableCreatorEarlyAccessBannerInShop = require(InExperienceShop.Flags.FFlagEnableCreatorEarlyAccessBannerInShop)
-local FFlagRemoveBottomPaddingInExperienceShop = require(InExperienceShop.Flags.FFlagRemoveBottomPaddingInExperienceShop)
 local FFlagShopBlockClickPassThrough = require(InExperienceShop.Flags.FFlagShopBlockClickPassThrough)
 local FFlagShowLargerOfferBannerOnDesktop2 = require(InExperienceShop.Flags.FFlagShowLargerOfferBannerOnDesktop2)
 local FFlagLuaAppEnableGamePassFreeTrials = require(InExperienceShop.Flags.FFlagLuaAppEnableGamePassFreeTrials)
@@ -122,7 +121,6 @@ local function ShopView(props)
 		)
 	end
 
-	local fFlagRemoveBottomPaddingInExperienceShop = FFlagRemoveBottomPaddingInExperienceShop()
 	local fFlagShopBlockClickPassThrough = FFlagShopBlockClickPassThrough()
 	local v4
 
@@ -135,8 +133,7 @@ local function ShopView(props)
 		tag = {
 			["data-testid=ShopView"] = true,
 			["size-full"] = true,
-			["padding-x-large padding-top-medium"] = props.fullScreen and fFlagRemoveBottomPaddingInExperienceShop,
-			["padding-x-large padding-bottom-xlarge padding-top-medium"] = props.fullScreen and not fFlagRemoveBottomPaddingInExperienceShop
+			["padding-x-large padding-top-medium"] = props.fullScreen
 		}
 	}
 

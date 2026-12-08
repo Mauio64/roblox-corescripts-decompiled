@@ -17,7 +17,6 @@ local NavigationTab = UIBlox.App.Navigation.NavigationTab
 local NavigationTabLayout = UIBlox.App.Navigation.Enum.NavigationTabLayout
 local useLocalization = Localization.Hooks.useLocalization
 
-local FFlagAppNavLabelScaling = SharedFlags.FFlagAppNavLabelScaling
 local FFlagShrinkAppNavBar = SharedFlags.FFlagShrinkAppNavBar
 local FFlagEnableNavRailTooltipAndTruncation = SharedFlags.FFlagEnableNavRailTooltipAndTruncation
 
@@ -77,20 +76,12 @@ local function AppNavItem(props)
 
 	if not FFlagShrinkAppNavBar then
 		React.useEffect(function()
-			if FFlagAppNavLabelScaling then
-				props.systemBarLabelTextSizeBinding.default:setTextToMaxSize(
-					v.labelText or "",
-					captionSmall.Font,
-					Vector2.new(tokens.Size.Size_1200, tokens.Size.Size_1200),
-					tokens.FontSize.FontSize_300
-				)
-			else
-				props.systemBarLabelTextSizeBinding.default:getMinTextSize(
-					v.labelText or "",
-					captionSmall.Font,
-					Vector2.new(tokens.Size.Size_1200, tokens.Size.Size_1200)
-				)
-			end
+			props.systemBarLabelTextSizeBinding.default:setTextToMaxSize(
+				v.labelText or "",
+				captionSmall.Font,
+				Vector2.new(tokens.Size.Size_1200, tokens.Size.Size_1200),
+				tokens.FontSize.FontSize_300
+			)
 		end, { fontSize, v.labelText, tokens })
 	end
 

@@ -35,25 +35,7 @@ local function getRawInputContent(rawInput)
 	return content, title, nil
 end
 
-local function toolCallLooksLikeProposePlan(data)
-	if valueLooksLikeToolName(data.kind) then -- inferred equivalent call
-		return true
-	end
-
-	if valueLooksLikeToolName(data.title) then -- inferred equivalent call
-		return true
-	end
-
-	local rawInput = data.rawInput
-
-	if typeof(rawInput) ~= "table" then
-		return false
-	end
-
-	return valueLooksLikeToolName(rawInput.name) or valueLooksLikeToolName(rawInput.toolName) -- inferred equivalent call
-end
-
-local function extractPlanFromToolCall(toolCall) -- 2 equivalent calls inferred from this helper
+local function extractPlanFromToolCall(toolCall)
 	local v2 = valueLooksLikeToolName(toolCall.kind) -- inferred equivalent call
 	local v3
 
@@ -83,6 +65,7 @@ local function extractPlanFromToolCall(toolCall) -- 2 equivalent calls inferred 
 
 	return {
 		title = v4 or "Proposed Plan",
+		isDefaultTitle = v4 == nil or nil,
 		textContent = rawInputContent,
 		summary = summary
 	}
@@ -178,6 +161,7 @@ end
 
 local StudioProposePlanTool = {}
 StudioProposePlanTool.TOOL_NAME = "present_plan"
+StudioProposePlanTool.DEFAULT_PLAN_TITLE = "Proposed Plan"
 StudioProposePlanTool.LOCAL_TOOL_DEFINITION = {
 	name = "present_plan",
 	inputSchema = {
@@ -190,6 +174,25 @@ StudioProposePlanTool.LOCAL_TOOL_DEFINITION = {
 		}
 	}
 }
+
+function StudioProposePlanTool.toolCallLooksLikeProposePlan(data)
+	if valueLooksLikeToolName(data.kind) then -- inferred equivalent call
+		return true
+	end
+
+	if valueLooksLikeToolName(data.title) then -- inferred equivalent call
+		return true
+	end
+
+	local rawInput = data.rawInput
+
+	if typeof(rawInput) ~= "table" then
+		return false
+	end
+
+	return valueLooksLikeToolName(rawInput.name) or valueLooksLikeToolName(rawInput.toolName) -- inferred equivalent call
+end
+
 StudioProposePlanTool.extractPlanFromToolCall = extractPlanFromToolCall
 
 function StudioProposePlanTool.findPlanInTurnState(p, p2)
@@ -212,10 +215,10 @@ function StudioProposePlanTool.findPlanInTurnState(p, p2)
 			continue
 		end
 
-		local planFromToolCall = extractPlanFromToolCall(toolCall) -- inferred equivalent call
+		local v4 = extractPlanFromToolCall(toolCall)
 
-		if planFromToolCall ~= nil then
-			return planFromToolCall, v3, toolCall.rawInput, toolCall.turnId, toolCall.referenceId
+		if v4 ~= nil then
+			return v4, v3, toolCall.rawInput, toolCall.turnId, toolCall.referenceId
 		end
 	end
 
@@ -234,7 +237,7 @@ function StudioProposePlanTool.getCompletedPlansFromTurnState(p)
 
 	for _, toolCallId in v2 do
 		local toolCall = p.toolCalls[toolCallId]
-		local planFromToolCall = extractPlanFromToolCall(toolCall) -- inferred equivalent call
+		local v3 = extractPlanFromToolCall(toolCall)
 		local persistedToolResultText = getPersistedToolResultText(toolCall)
 		local result
 
@@ -251,11 +254,12 @@ function StudioProposePlanTool.getCompletedPlansFromTurnState(p)
 			end
 		end
 
-		if planFromToolCall ~= nil and result ~= nil then
+		if v3 ~= nil and result ~= nil then
 			table.insert(completedPlans, {
-				title = planFromToolCall.title,
-				textContent = planFromToolCall.textContent,
-				summary = planFromToolCall.summary,
+				title = v3.title,
+				isDefaultTitle = v3.isDefaultTitle,
+				textContent = v3.textContent,
+				summary = v3.summary,
 				toolCallId = toolCallId,
 				callOrder = getToolCallOrder(p, toolCallId),
 				isAccepted = result.accepted,

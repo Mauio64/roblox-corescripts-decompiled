@@ -28,112 +28,127 @@ end)
 
 local v5 = success and result or nil
 
-local module2 = require("@luauforge/bundled/wo")
+local module2 = require("@luauforge/bundled/wA")
 
 local Roact = require(CorePackages.Packages.Roact)
 local Rodux = require(CorePackages.Packages.Rodux)
 local RoactRodux = require(CorePackages.Packages.RoactRodux)
 local ReactFocusNavigation = require(CorePackages.Packages.ReactFocusNavigation)
-local v6 = if require("@luauforge/bundled/wA") then require("@luauforge/bundled/wC") else nil
+local module3 = require("@luauforge/bundled/wM")
+local v6, v7, v8, v9, chatEntryPointNames
 
-require("@luauforge/bundled/BF")
+if module3 then
+	v6 = require("@luauforge/bundled/wO")
+
+	v7 = require("@luauforge/bundled/EY")
+	v8 = require("@luauforge/bundled/EZ")
+	v9 = require("@luauforge/bundled/HY")
+	chatEntryPointNames = require("@luauforge/bundled/abd").Enums.ChatEntryPointNames
+else
+	v8 = nil
+	v9 = nil
+	chatEntryPointNames = nil
+	v7 = nil
+	v6 = nil
+end
+
+require("@luauforge/bundled/abe")
 local RoactNavigation = require(CorePackages.Packages.RoactNavigation)
 
-local systemInfoProtocol = require("@luauforge/bundled/cgH").SystemInfoProtocol
-local linkingProtocol = require("@luauforge/bundled/cgI").LinkingProtocol
+local systemInfoProtocol = require("@luauforge/bundled/ciG").SystemInfoProtocol
+local linkingProtocol = require("@luauforge/bundled/ciH").LinkingProtocol
 local LoggingProtocol = require("@game/CorePackages/Workspace/Packages/_Workspace/CoreScriptsErrorBoundary/LoggingProtocol")
-local gameProtocol = require("@luauforge/bundled/cgK").GameProtocol
-local permissionsProtocol = require("@luauforge/bundled/cgL").PermissionsProtocol
-local prefetchProtocol = require("@luauforge/bundled/cgM").PrefetchProtocol
+local gameProtocol = require("@luauforge/bundled/ciJ").GameProtocol
+local permissionsProtocol = require("@luauforge/bundled/ciK").PermissionsProtocol
+local prefetchProtocol = require("@luauforge/bundled/ciL").PrefetchProtocol
 local Responsive = require("@game/CorePackages/Workspace/Packages/Responsive")
 
-local externalContentSharingProtocol = require("@luauforge/bundled/cgT").ExternalContentSharingProtocol
+local externalContentSharingProtocol = require("@luauforge/bundled/ciS").ExternalContentSharingProtocol
 
 local selfViewVisibilityUpdatedSignal = require("@game/CoreGui/RobloxGui/Modules/SelfView/selfViewVisibilityUpdatedSignal")
-local module6 = require("@luauforge/bundled/cgW")
-local module7 = require("@luauforge/bundled/cgY")
-local useUserAgreements = require("@luauforge/bundled/gBn").useUserAgreements
-local isPioneerLaunch = require("@luauforge/bundled/gqu").isPioneerLaunch
+local module7 = require("@luauforge/bundled/ciV")
+local module8 = require("@luauforge/bundled/ciX")
+local useUserAgreements = require("@luauforge/bundled/gMM").useUserAgreements
+local isPioneerLaunch = require("@luauforge/bundled/gxv").isPioneerLaunch
 local fFlagEnablePioneerPostAuthGameJoin = SharedFlags.FFlagEnablePioneerPostAuthGameJoin
 local localization = require("@game/CorePackages/Workspace/Packages/RobloxAppLocales").Localization
-local module8 = require("@luauforge/bundled/ifx")
-local module9 = require("@luauforge/bundled/iqo")
-local module10 = require("@luauforge/bundled/iqt")
-local module11 = require("@luauforge/bundled/iqC")
+local module9 = require("@luauforge/bundled/ipd")
+local module10 = require("@luauforge/bundled/iyj")
+local module11 = require("@luauforge/bundled/iys")
 local RoactUtils = require("@game/CorePackages/Workspace/Packages/RoactUtils")
 local providerContainer = RoactUtils.Components.ProviderContainer
 local reactProfiler = RoactUtils.Profiling.ReactProfiler
 local reactProfilerContext = RoactUtils.Profiling.ReactProfilerContext
-local module13 = require("@luauforge/bundled/imJ")
-local module14 = require("@luauforge/bundled/iqD")
-local module15 = require("@luauforge/bundled/BG")
-local module16 = require("@luauforge/bundled/iqE")
-local module17 = require("@luauforge/bundled/irP")
-local module18 = require("@luauforge/bundled/irQ")
-local module19 = require("@luauforge/bundled/irS")
-local module20 = require("@luauforge/bundled/irW")
-local module21 = require("@luauforge/bundled/irX")
-local module22 = require("@luauforge/bundled/irY")
+local module13 = require("@luauforge/bundled/iwD")
+local module14 = require("@luauforge/bundled/iyt")
+local module15 = require("@luauforge/bundled/abf")
+local module16 = require("@luauforge/bundled/iyu")
+local module17 = require("@luauforge/bundled/izD")
+local module18 = require("@luauforge/bundled/izE")
+local module19 = require("@luauforge/bundled/izG")
+local module20 = require("@luauforge/bundled/izK")
+local module21 = require("@luauforge/bundled/izL")
+local module22 = require("@luauforge/bundled/izM")
 local module23 = require("@luauforge/bundled/B")
-local module24 = require("@luauforge/bundled/irZ")
-local module25 = require("@luauforge/bundled/isb")
-local module26 = require("@luauforge/bundled/isc")
+local module24 = require("@luauforge/bundled/izN")
+local module25 = require("@luauforge/bundled/izP")
+local module26 = require("@luauforge/bundled/izQ")
 local UIBlox = require(CorePackages.Packages.UIBlox)
-local module27 = require("@luauforge/bundled/dMr")
-local module28 = require("@luauforge/bundled/isg")
-local module29 = require("@luauforge/bundled/isl")
-local inAppAchievementManager = require("@luauforge/bundled/dIR").InAppAchievementManager
+local module27 = require("@luauforge/bundled/dPk")
+local module28 = require("@luauforge/bundled/izU")
+local module29 = require("@luauforge/bundled/izZ")
+local inAppAchievementManager = require("@luauforge/bundled/dLM").InAppAchievementManager
 
-local provider = require("@luauforge/bundled/eqd").FocusNavigableSurfaceRegistry.Provider
-local appReadyHandler = require("@luauforge/bundled/dMA").AppReadyHandler
-local rnBypassAdapter = require("@luauforge/bundled/dMA").RnBypassAdapter
-local resolveNavigationTarget = require("@luauforge/bundled/dMy").resolveNavigationTarget
+local provider = require("@luauforge/bundled/eAm").FocusNavigableSurfaceRegistry.Provider
+local appReadyHandler = require("@luauforge/bundled/dPt").AppReadyHandler
+local rnBypassAdapter = require("@luauforge/bundled/dPt").RnBypassAdapter
+local resolveNavigationTarget = require("@luauforge/bundled/dPr").resolveNavigationTarget
 local fFlagImportVirtualCursorToUA = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagImportVirtualCursorToUA
 
 local fFlagVirtualCursorModularization = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagVirtualCursorModularization
 
 if fFlagImportVirtualCursorToUA then
 	if fFlagVirtualCursorModularization then
-		require("@luauforge/bundled/ism")
+		require("@luauforge/bundled/iAa")
 	else
-		require("@luauforge/bundled/isK")
+		require("@luauforge/bundled/iAy")
 	end
 end
 
 local LocalizationProvider = require("@game/CoreGui/RobloxGui/Modules/InGameMenu/Localization/LocalizationProvider")
 local designTokenProvider = require("@game/CorePackages/Workspace/Packages/Style").DesignTokenProvider
-local module31 = require("@luauforge/bundled/isX")
-local module32 = require("@luauforge/bundled/itm")
+local module31 = require("@luauforge/bundled/iAL")
+local module32 = require("@luauforge/bundled/iBa")
 local selectionCursorProvider = UIBlox.App.SelectionImage.SelectionCursorProvider
 local cursorProvider = UIBlox.App.SelectionCursor.CursorProvider
 
-local module33 = require("@luauforge/bundled/ito")
-local module34 = require("@luauforge/bundled/icl")
+local module33 = require("@luauforge/bundled/iBc")
+local module34 = require("@luauforge/bundled/ilQ")
 
 local ApolloClient = require(CorePackages.Packages.ApolloClient)
 local apolloProvider = ApolloClient.ApolloProvider
 
-local squadExternalContractProvider = require("@luauforge/bundled/its").SquadExternalContractProvider
-local squadLocationEnum = require("@luauforge/bundled/cGB").SquadLocationEnum
-local module35 = require("@luauforge/bundled/itt")
+local squadExternalContractProvider = require("@luauforge/bundled/iBg").SquadExternalContractProvider
+local squadLocationEnum = require("@luauforge/bundled/cIu").SquadLocationEnum
+local module35 = require("@luauforge/bundled/iBh")
 
-local module36 = require("@luauforge/bundled/iwJ")
+local module36 = require("@luauforge/bundled/iEN")
 
-local module37 = require("@luauforge/bundled/iwK")
-local module38 = require("@luauforge/bundled/iwL")
-local module39 = require("@luauforge/bundled/iwR")
+local module37 = require("@luauforge/bundled/iEO")
+local module38 = require("@luauforge/bundled/iEP")
+local module39 = require("@luauforge/bundled/iEV")
 
-local module40 = require("@luauforge/bundled/iwX")
+local module40 = require("@luauforge/bundled/iFb")
 
-local module41 = require("@luauforge/bundled/iwZ")
+local module41 = require("@luauforge/bundled/iFd")
 local getFFlagEnableUnifiedWebViews = require("@game/CorePackages/Workspace/Packages/SharedFlags").GetFFlagEnableUnifiedWebViews
 local fFlagSignalsNavP2NavigationPrimitives = SharedFlags.FFlagSignalsNavP2NavigationPrimitives
 local fFlagUseSignalsForSquadExperienceInvite = SharedFlags.FFlagUseSignalsForSquadExperienceInvite
 
 local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
-local module42 = require("@luauforge/bundled/ejX")
-local module43 = require("@luauforge/bundled/epq")
-local module44 = require("@luauforge/bundled/eoO")
+local module42 = require("@luauforge/bundled/euf")
+local module43 = require("@luauforge/bundled/ezz")
+local module44 = require("@luauforge/bundled/eyY")
 local appBrowserService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppBrowserService
 local appNotificationService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppNotificationService
 local appGuiService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppGuiService
@@ -150,69 +165,64 @@ local appRunService = require("@game/CorePackages/Workspace/Packages/RoactServic
 local appContentProvider = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppContentProvider
 local appUserInputService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppUserInputService
 local appSessionService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppSessionService
-local module45 = require("@luauforge/bundled/ixa")
-local module46 = require("@luauforge/bundled/ejY")
-local module47 = require("@luauforge/bundled/ixb")
+local module45 = require("@luauforge/bundled/iFe")
+local module46 = require("@luauforge/bundled/eug")
+local module47 = require("@luauforge/bundled/iFf")
 local appUserGameSettings = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppUserGameSettings
 local appUpdateService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppUpdateService
-local eventIngest = require("@luauforge/bundled/cgX").AnalyticsReporters.EventIngest
-local module48 = require("@luauforge/bundled/fJk")
-local module49 = require("@luauforge/bundled/hic")
-local appUpdateServiceWrapper = require("@luauforge/bundled/iht").AppUpdateServiceWrapper
-local module50 = require("@luauforge/bundled/ixo")
+local eventIngest = require("@luauforge/bundled/ciW").AnalyticsReporters.EventIngest
+local module48 = require("@luauforge/bundled/fOT")
+local module49 = require("@luauforge/bundled/hqq")
+local appUpdateServiceWrapper = require("@luauforge/bundled/iqZ").AppUpdateServiceWrapper
+local module50 = require("@luauforge/bundled/iFs")
 local RoactAppExperiment = require(CorePackages.Packages.RoactAppExperiment)
 local requestInternalWrapper = require("@game/CorePackages/Workspace/Packages/Http").NetworkLayers.requestInternalWrapper
-local module51 = require("@luauforge/bundled/ixp")
-local module52 = require("@luauforge/bundled/ixq")
-local module53 = require("@luauforge/bundled/ixr")
-local module54 = require("@luauforge/bundled/ixs")
+local module51 = require("@luauforge/bundled/iFt")
+local module52 = require("@luauforge/bundled/iFu")
+local module53 = require("@luauforge/bundled/iFv")
+local module54 = require("@luauforge/bundled/iFw")
 
 local roactAnalyticsCommonGameEvents = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").RoactAnalyticsCommonGameEvents
-local module55 = require("@luauforge/bundled/ixt")
+local module55 = require("@luauforge/bundled/iFx")
 local appStartupSequenceTag = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppStartupSequenceTag
 local createPerformFetchMiddleware = require("@game/CorePackages/Workspace/Packages/Http").createPerformFetchMiddleware
 local appStartupMessageService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppStartupMessageService
 
 local roactAppPolicy = require("@game/CorePackages/Workspace/Packages/UniversalAppPolicy").RoactAppPolicy
 local appFeaturePolicies = require("@game/CorePackages/Workspace/Packages/UniversalAppPolicy").AppFeaturePolicies
-local chatPolicies = require("@luauforge/bundled/ixD").ChatPolicies
-local avatarPolicies = require("@luauforge/bundled/ixE").AvatarPolicies
-local sharePolicies = require("@luauforge/bundled/ixD").SharePolicies
-local shareTargetGamePolicies = require("@luauforge/bundled/ixD").ShareTargetGamePolicies
+local chatPolicies = require("@luauforge/bundled/iFH").ChatPolicies
+local avatarPolicies = require("@luauforge/bundled/iFI").AvatarPolicies
+local sharePolicies = require("@luauforge/bundled/iFH").SharePolicies
+local shareTargetGamePolicies = require("@luauforge/bundled/iFH").ShareTargetGamePolicies
 
 local fVariable = tonumber(settings():GetFVariable("LuaAnalyticsReleasePeriod"))
-local module56 = require("@luauforge/bundled/ixF")
+local module56 = require("@luauforge/bundled/iFJ")
 
-local module57 = require("@luauforge/bundled/ixG")
+local module57 = require("@luauforge/bundled/iFK")
 
-local module58 = require("@luauforge/bundled/dRM")
-local homePageLoadTracker = require("@luauforge/bundled/ibf").HomePageLoadTracker
-local module59 = require("@luauforge/bundled/dGM")
-local module60 = require("@luauforge/bundled/ixH")
+local module58 = require("@luauforge/bundled/dZU")
+local homePageLoadTracker = require("@luauforge/bundled/ikK").HomePageLoadTracker
+local module59 = require("@luauforge/bundled/dJR")
+local module60 = require("@luauforge/bundled/iFL")
 
 local getLegacyRouteFromRoactNavigationState = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppToastsRodux/NavigationRodux").Utils.getLegacyRouteFromRoactNavigationState
-local startupMessageContainer = require("@luauforge/bundled/cGF").StartupMessageContainer
-local socialGraphSyncManager = require("@luauforge/bundled/ixI").SocialGraphSyncManager
+local startupMessageContainer = require("@luauforge/bundled/cIy").StartupMessageContainer
+local socialGraphSyncManager = require("@luauforge/bundled/iFM").SocialGraphSyncManager
 
-local feedbackManagerInjectionContextProvider = require("@luauforge/bundled/gTd").FeedbackManagerInjectionContextProvider
+local feedbackManagerInjectionContextProvider = require("@luauforge/bundled/hbo").FeedbackManagerInjectionContextProvider
 
-local appInteractionFeedbackProvider = require("@luauforge/bundled/ixZ").AppInteractionFeedbackProvider
+local appInteractionFeedbackProvider = require("@luauforge/bundled/iGd").AppInteractionFeedbackProvider
 
-local discoveryAppLaunchTracker = require("@luauforge/bundled/iaz").DiscoveryAppLaunchTracker
-local bugReporterEventReceiver = require("@luauforge/bundled/ijv").BugReporterEventReceiver
+local discoveryAppLaunchTracker = require("@luauforge/bundled/ikd").DiscoveryAppLaunchTracker
+local bugReporterEventReceiver = require("@luauforge/bundled/ita").BugReporterEventReceiver
 
-local module61 = require("@luauforge/bundled/iya")
-local appGamepadDisconnectHandler
+local module61 = require("@luauforge/bundled/iGe")
 
-if SharedFlags.FFlagMoveGamepadDisconnectHandlerToUniversalApp then
-	appGamepadDisconnectHandler = require("@luauforge/bundled/iyc").AppGamepadDisconnectHandler
-else
-	appGamepadDisconnectHandler = nil
-end
+local appGamepadDisconnectHandler = require("@luauforge/bundled/iGg").AppGamepadDisconnectHandler
 
-if require("@luauforge/bundled/iym")() then
+if require("@luauforge/bundled/iGq")() then
 	local success2, result2 = pcall(function()
-		return require("@luauforge/bundled/iyn")
+		return require("@luauforge/bundled/iGr")
 	end)
 
 	if success2 then
@@ -222,12 +232,12 @@ if require("@luauforge/bundled/iym")() then
 	end
 end
 
-local v7 = {
+local v10 = {
 	FIntLuaAppBatchFetchingStatusDelayMs = require("@game/CorePackages/Workspace/Packages/SharedFlags").FIntLuaAppBatchFetchingStatusDelayMs,
-	GetFFlagInjectAnalyticsService = require("@luauforge/bundled/ibC"),
+	GetFFlagInjectAnalyticsService = require("@luauforge/bundled/ilh"),
 	GetFFlagIsSquadEnabled = require("@game/CorePackages/Workspace/Packages/SharedFlags").GetFFlagIsSquadEnabled,
-	FFlagUseSessionServiceWrapper = require("@luauforge/bundled/izH"),
-	FFlagLuaAppLaunchTrackThunks = require("@luauforge/bundled/iaz").Flags.FFlagLuaAppLaunchTrackThunks,
+	FFlagUseSessionServiceWrapper = require("@luauforge/bundled/iHM"),
+	FFlagLuaAppLaunchTrackThunks = require("@luauforge/bundled/ikd").Flags.FFlagLuaAppLaunchTrackThunks,
 	GetFFlagEnableAndroidWidgetsLuaIXP = require("@game/CorePackages/Workspace/Packages/SharedFlags").GetFFlagEnableAndroidWidgetsLuaIXP,
 	GetFFlagEnableIOSUIRefactorLuaIXP = require("@game/CorePackages/Workspace/Packages/SharedFlags").GetFFlagEnableIOSUIRefactorLuaIXP,
 	GetFFlagEnableInAppBugReporting = require("@game/CorePackages/Workspace/Packages/SharedFlags").GetFFlagEnableInAppBugReporting,
@@ -237,51 +247,50 @@ local v7 = {
 	GetFFlagEnableIosAuthServiceLuaIXP = require("@game/CorePackages/Workspace/Packages/SharedFlags").GetFFlagEnableIosAuthServiceLuaIXP,
 	FFlagLuaAppHomePageLoadTracker = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppHomePageLoadTracker,
 	FFlagLuaAppDesignFoundationsBridge = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppDesignFoundationsBridge,
-	FFlagAppChatConversationStore = require("@luauforge/bundled/izI"),
 	FFlagLuaAppReactTreeUnmountCounter = game:DefineFastFlag("LuaAppReactTreeUnmountCounter", false),
-	FFlagLuaAppRootUnmountQuitTiming = require("@luauforge/bundled/izJ"),
+	FFlagLuaAppRootUnmountQuitTiming = require("@luauforge/bundled/iHN"),
 	FFlagDebugEnablePopLatencyOverlayForAdmins = game:DefineFastFlag(
 		"DebugEnablePopLatencyOverlayForAdmins",
 		false
 	),
-	trackStart = require("@luauforge/bundled/fLX").TimeToInteractiveTracker.trackStart,
-	FFlagLuaAppEnableRoRumRouteTracker = require("@luauforge/bundled/izK"),
+	trackStart = require("@luauforge/bundled/fRF").TimeToInteractiveTracker.trackStart,
+	FFlagLuaAppEnableRoRumRouteTracker = require("@luauforge/bundled/iHO"),
 	FFlagFocusNavigationRefocusSuppression = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagFocusNavigationRefocusSuppression,
 	FFlagLuaAppNavTTIMeasurementV2 = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppNavTTIMeasurementV2,
-	markNavigationCommitted = require("@luauforge/bundled/izL").markCommitted
+	markNavigationCommitted = require("@luauforge/bundled/iHP").markCommitted
 }
-local v8, v9
+local v11, v12
 
-if v7.FFlagLuaAppUseAppHttpStore then
-	v8 = require("@luauforge/bundled/izM")
-	v9 = require("@luauforge/bundled/gox")
+if v10.FFlagLuaAppUseAppHttpStore then
+	v11 = require("@luauforge/bundled/iHQ")
+	v12 = require("@luauforge/bundled/gvx")
 else
-	v8 = nil
-	v9 = nil
+	v11 = nil
+	v12 = nil
 end
 
-local v10 = if v7.FFlagLuaAppReactTreeUnmountCounter then require("@game/CorePackages/Workspace/Packages/_Workspace/CoreScriptsErrorBoundary/CoreScriptsErrorBoundary/ReactTreeCrashedConfig") else nil
+local v13 = if v10.FFlagLuaAppReactTreeUnmountCounter then require("@game/CorePackages/Workspace/Packages/_Workspace/CoreScriptsErrorBoundary/CoreScriptsErrorBoundary/ReactTreeCrashedConfig") else nil
 
-local v11 = {
-	AvatarSceneInteractionProvider = require("@luauforge/bundled/izO"),
-	BodyDataProvider = require("@luauforge/bundled/izR"),
-	AdjustmentDataProvider = require("@luauforge/bundled/izT"),
-	AppliedDescriptionProvider = require("@luauforge/bundled/izV"),
-	AvatarSaveContextProvider = require("@luauforge/bundled/gTk").Context.AvatarSaveContextProvider
+local v14 = {
+	AvatarSceneInteractionProvider = require("@luauforge/bundled/iHS"),
+	BodyDataProvider = require("@luauforge/bundled/iHV"),
+	AdjustmentDataProvider = require("@luauforge/bundled/iHX"),
+	AppliedDescriptionProvider = require("@luauforge/bundled/iHZ"),
+	AvatarSaveContextProvider = require("@luauforge/bundled/hbv").Context.AvatarSaveContextProvider
 }
 
-local module62 = require("@luauforge/bundled/izX")
+local module62 = require("@luauforge/bundled/iIb")
 local module63 = require("@game/CoreGui/RobloxGui/Modules/ApolloClient/ApolloClient")
-local module64 = require("@luauforge/bundled/dMz")
-local module65 = require("@luauforge/bundled/iBu")
-local v12 = if SharedFlags.FFlagSignalsNavPendingLock then require("@luauforge/bundled/ier") else nil
+local module64 = require("@luauforge/bundled/dPs")
+local module65 = require("@luauforge/bundled/iJB")
+local v15 = if SharedFlags.FFlagSignalsNavPendingLock then require("@luauforge/bundled/inX") else nil
 
-local module66 = require("@luauforge/bundled/gSe")
-local module67 = require("@luauforge/bundled/iBv")
+local module66 = require("@luauforge/bundled/hap")
+local module67 = require("@luauforge/bundled/iJC")
 local Navigation = require("@game/CorePackages/Workspace/Packages/Navigation")
-local v13 = if SharedFlags.FFlagUseSignalsNavigation then require("@luauforge/bundled/dMx") else nil
+local v16 = if SharedFlags.FFlagUseSignalsNavigation then require("@luauforge/bundled/dPq") else nil
 
-local v14 = if SharedFlags.FFlagEnableSplitPaneSessionL3 then require("@luauforge/bundled/dQl") else nil
+local v17 = if SharedFlags.FFlagEnableSplitPaneSessionL3 then require("@luauforge/bundled/dYt") else nil
 
 local function createAppContainer(module69)
 	local extended = Roact.PureComponent:extend("NavigationAppContainer")
@@ -296,7 +305,7 @@ local function createAppContainer(module69)
 				self._disconnectActionEvents = self.props.connectActionEvents(self.props.navigation)
 			end
 
-			self._disconnectAppHide = v12.connect(game:GetService("AppLifecycleObserverService"))
+			self._disconnectAppHide = v15.connect(game:GetService("AppLifecycleObserverService"))
 		end
 		function extended:willUnmount()
 			if self._disconnectActionEvents then
@@ -317,25 +326,25 @@ local function UserAgreementsManager(): nil
 	return nil
 end
 
-local v15
+local v18
 
 if SharedFlags.FFlagUseSignalsRoduxStore then
-	v15 = require("@luauforge/bundled/dGj").createStore
+	v18 = require("@luauforge/bundled/dJo").createStore
 else
-	v15 = Rodux.Store.new
+	v18 = Rodux.Store.new
 end
 
 local extended = Roact.Component:extend("UniversalApp")
 
-if not v7.GetFFlagInjectAnalyticsService() then
+if not v10.GetFFlagInjectAnalyticsService() then
 	RbxAnalyticsService = nil
 end
 
-local v17 = if v7.GetFFlagInjectAnalyticsService() then IXPService else nil
+local v20 = if v10.GetFFlagInjectAnalyticsService() then IXPService else nil
 extended.defaultProps = {
 	httpService = HttpService,
 	rbxAnalyticsService = RbxAnalyticsService,
-	ixpService = v17
+	ixpService = v20
 }
 
 function extended:init()
@@ -343,23 +352,23 @@ function extended:init()
 
 	self._pageObjectManager = module15.new()
 
-	local v18 = {
+	local v21 = {
 		avatarEditorService = AvatarEditorService,
 		pageObjectManager = self._pageObjectManager
 	}
 
-	local v20 = { if v7.FFlagLuaAppLaunchTrackThunks and discoveryAppLaunchTracker.isEnabled() and discoveryAppLaunchTracker.default then discoveryAppLaunchTracker.default.roduxTracker:makeThunkMiddleware(v18) else Rodux.makeThunkMiddleware(v18) }
+	local v23 = { if v10.FFlagLuaAppLaunchTrackThunks and discoveryAppLaunchTracker.isEnabled() and discoveryAppLaunchTracker.default then discoveryAppLaunchTracker.default.roduxTracker:makeThunkMiddleware(v21) else Rodux.makeThunkMiddleware(v21) }
 
 	if not fFlagSignalsNavP2NavigationPrimitives then
 		self._rnBypassActionSignal = selfViewVisibilityUpdatedSignal.new()
-		table.insert(v20, (module58.middleware(function(p2)
+		table.insert(v23, (module58.middleware(function(p2)
 			local navigationTarget = resolveNavigationTarget(p2)
 
 			if navigationTarget then
-				v7.trackStart("NavigateTo_" .. navigationTarget, true)
+				v10.trackStart("NavigateTo_" .. navigationTarget, true)
 			end
 
-			if v7.FFlagLuaAppHomePageLoadTracker and navigationTarget == "Home" then
+			if v10.FFlagLuaAppHomePageLoadTracker and navigationTarget == "Home" then
 				homePageLoadTracker.beginVisit()
 			end
 
@@ -367,44 +376,52 @@ function extended:init()
 		end)))
 	end
 
-	table.insert(v20, createPerformFetchMiddleware(v7.FIntLuaAppBatchFetchingStatusDelayMs / 1000))
+	table.insert(v23, createPerformFetchMiddleware(v10.FIntLuaAppBatchFetchingStatusDelayMs / 1000))
 
-	table.insert(v20, module40)
-
-	if v7.FFlagAppChatConversationStore then
-		table.insert(v20, require("@luauforge/bundled/iBX"))
-	end
+	table.insert(v23, module40)
+	table.insert(v23, require("@luauforge/bundled/iKd"))
 
 	if module41 then
-		table.insert(v20, require("@luauforge/bundled/iCh"))
+		table.insert(v23, require("@luauforge/bundled/iKn"))
 	end
 
-	table.insert(v20, require("@luauforge/bundled/iCj"))
+	table.insert(v23, require("@luauforge/bundled/iKp"))
 
 	if fFlagUseSignalsForSquadExperienceInvite then
-		table.insert(v20, require("@luauforge/bundled/iCl").SignalsSquadMiddleware)
+		table.insert(v23, require("@luauforge/bundled/iKr").SignalsSquadMiddleware)
 	end
 
-	local module69 = require("@luauforge/bundled/iCo")
-	local module70 = require("@luauforge/bundled/iCp")
-	table.insert(v20, module69.createSignalsMiddleware(module70))
+	local module69 = require("@luauforge/bundled/iKu")
+	local module70 = require("@luauforge/bundled/iKv")
+	table.insert(v23, module69.createSignalsMiddleware(module70))
 
-	local v21 = module28(module27)
-	local v22
+	local v24 = module28(module27)
+	local v25
 
 	if discoveryAppLaunchTracker.isEnabled() and discoveryAppLaunchTracker.default then
-		v22 = _G.__RODUX_STORE_DEV_TOOLS__ or discoveryAppLaunchTracker.default.roduxTracker
+		v25 = _G.__RODUX_STORE_DEV_TOOLS__ or discoveryAppLaunchTracker.default.roduxTracker
 	else
-		v22 = _G.__RODUX_STORE_DEV_TOOLS__
+		v25 = _G.__RODUX_STORE_DEV_TOOLS__
 	end
 
-	self._store = v15(module7, nil, v20, v21, v22)
+	self._store = v18(module8, nil, v23, v24, v25)
 
-	local v23 = if not (SharedFlags.FFlagUseSignalsNavigation and not SharedFlags.FFlagSignalsNavProjected) then createAppContainer(module64) else nil
-	self._appContainer = v23
+	if module3 then
+		self._callChatContext = {
+			tryMuteExperienceVoice = function() end,
+			onOpenChat = function(p2)
+				self._store:dispatch(v8({ conversationId = p2 }, true))
 
-	local v24 = if v7.GetFFlagInjectAnalyticsService() then module6.new(self.props.rbxAnalyticsService) else module6.new()
-	self._analytics = v24
+				self._store:dispatch(v9(chatEntryPointNames.CallingPip))
+			end
+		}
+	end
+
+	local v26 = if not (SharedFlags.FFlagUseSignalsNavigation and not SharedFlags.FFlagSignalsNavProjected) then createAppContainer(module64) else nil
+	self._appContainer = v26
+
+	local v27 = if v10.GetFFlagInjectAnalyticsService() then module7.new(self.props.rbxAnalyticsService) else module7.new()
+	self._analytics = v27
 
 	self._systemInfo = systemInfoProtocol.default
 	self._linking = linkingProtocol.default
@@ -416,25 +433,25 @@ function extended:init()
 	self._localization = localization.new(LocalizationService.RobloxLocaleId)
 	self._guiService = GuiService
 
-	if v7.FFlagLuaAppUseAppHttpStore then
-		self._appHttpStore = v8(
+	if v10.FFlagLuaAppUseAppHttpStore then
+		self._appHttpStore = v11(
 			self._store,
 			requestInternalWrapper(self.props.httpService),
 			self._guiService
 		)
 	end
 
-	local v25 = if v7.FFlagUseSessionServiceWrapper then module45 else SessionService
-	self._sessionService = v25
+	local v28 = if v10.FFlagUseSessionServiceWrapper then module45 else SessionService
+	self._sessionService = v28
 	self._startupMessage = StartupMessageService
 	self._eventIngest = eventIngest.new(EventIngestService)
 	self._appUpdate = appUpdateServiceWrapper.new(AppUpdateService)
 	self._commonGameEvents = module55.get(SessionService, self._analytics, self._eventIngest)
-	self._appStartupSequence = require("@luauforge/bundled/cGF").AppStartupSequence.default
+	self._appStartupSequence = require("@luauforge/bundled/cIy").AppStartupSequence.default
 	self._focusNavigationService = ReactFocusNavigation.FocusNavigationService.new(
 		ReactFocusNavigation.EngineInterface.CoreGui,
 		{
-			shouldSuppressContainerRefocus = v7.FFlagFocusNavigationRefocusSuppression and function()
+			shouldSuppressContainerRefocus = v10.FFlagFocusNavigationRefocusSuppression and function()
 				return GamepadService.GamepadCursorEnabled
 			end or nil
 		}
@@ -455,24 +472,24 @@ function extended:init()
 		return self.routeSignal:connect(p2)
 	end
 
-	if v7.FFlagLuaAppNavTTIMeasurementV2 then
-		local v26 = module66("UniversalApp")
+	if v10.FFlagLuaAppNavTTIMeasurementV2 then
+		local v29 = module66("UniversalApp")
 		function self._onRoduxNavigationStateChange(p2, p3, p4)
-			v7.markNavigationCommitted(p4)
-			v26(p2, p3, p4)
+			v10.markNavigationCommitted(p4)
+			v29(p2, p3, p4)
 		end
 	end
 
 	if SharedFlags.FFlagSignalsNavProjected then
-		local v29 = if v7.FFlagLuaAppNavTTIMeasurementV2 then v7.markNavigationCommitted else nil
-		self._navigationProjection = module65(v13, {
-			onCommitted = v29,
+		local v32 = if v10.FFlagLuaAppNavTTIMeasurementV2 then v10.markNavigationCommitted else nil
+		self._navigationProjection = module65(v16, {
+			onCommitted = v32,
 			onStateChange = self._updateRoute
 		})
 	end
 
 	self._handleSessionsUpdated = SharedFlags.FFlagEnableSplitPaneSessionL3 and function()
-		v14.SplitL3SessionHelper.onSessionsUpdated()
+		v17.SplitL3SessionHelper.onSessionsUpdated()
 	end or nil
 
 	module23:connectToStore(self._store)
@@ -490,185 +507,185 @@ function extended:init()
 
 	module67()
 
-	if v7.FFlagEnableReadAloudInUA then
-		require("@luauforge/bundled/iCC").ConnectReadAloudToSettings()
+	if v10.FFlagEnableReadAloudInUA then
+		require("@luauforge/bundled/iKI").ConnectReadAloudToSettings()
 	end
 
 	LoggingProtocol.default:logEventOnce("universal_app_init_end")
 end
 
 function extended:appendRoactServiceProviders(list)
-	local v18 = { class = roactServices.ServiceProvider, props = 0 }
+	local v21 = { class = roactServices.ServiceProvider, props = 0 }
 
-	local v20 = {
+	local v23 = {
 		[module42] = self._analytics,
 		[module43] = self._localization,
 		[module44] = self._appRequestService
 	}
-	local v22 = if not getFFlagEnableUnifiedWebViews() then BrowserService else nil
-	v20[appBrowserService] = v22
-	v20[appNotificationService] = NotificationService
-	v20[appGuiService] = self._guiService
-	v20[appPinShortcutService] = v5
-	v20[appSystemInfo] = self._systemInfo
-	v20[appLinking] = self._linking
-	v20[appLogging] = self._logging
-	v20[appGame] = self._game
-	v20[appPermissions] = self._permissions
-	v20[appPrefetch] = self._prefetch
-	v20[appRunService] = RunService
-	v20[appContentProvider] = ContentProvider
-	v20[appUserInputService] = UserInputService
-	v20[appAppLifecycleObserverService] = self._appLifecycleObserverService
-	v20[appSessionService] = self._sessionService
-	v20[module46] = self._eventIngest
-	v20[appUserGameSettings] = UserGameSettings
-	v20[appUpdateService] = self._appUpdate
-	v20[roactAnalyticsCommonGameEvents] = self._commonGameEvents
-	v20[appStartupSequenceTag] = self._appStartupSequence
-	v20[appStartupMessageService] = self._startupMessage
-	v18.props = { services = v20 }
-	table.insert(list, v18)
+	local v25 = if not getFFlagEnableUnifiedWebViews() then BrowserService else nil
+	v23[appBrowserService] = v25
+	v23[appNotificationService] = NotificationService
+	v23[appGuiService] = self._guiService
+	v23[appPinShortcutService] = v5
+	v23[appSystemInfo] = self._systemInfo
+	v23[appLinking] = self._linking
+	v23[appLogging] = self._logging
+	v23[appGame] = self._game
+	v23[appPermissions] = self._permissions
+	v23[appPrefetch] = self._prefetch
+	v23[appRunService] = RunService
+	v23[appContentProvider] = ContentProvider
+	v23[appUserInputService] = UserInputService
+	v23[appAppLifecycleObserverService] = self._appLifecycleObserverService
+	v23[appSessionService] = self._sessionService
+	v23[module46] = self._eventIngest
+	v23[appUserGameSettings] = UserGameSettings
+	v23[appUpdateService] = self._appUpdate
+	v23[roactAnalyticsCommonGameEvents] = self._commonGameEvents
+	v23[appStartupSequenceTag] = self._appStartupSequence
+	v23[appStartupMessageService] = self._startupMessage
+	v21.props = { services = v23 }
+	table.insert(list, v21)
 end
 
 function extended:render()
 	local appName = self.props.appName
 
-	local v19 = {}
+	local v22 = {}
 
-	table.insert(v19, {
+	table.insert(v22, {
 		class = reactProfilerContext.Provider,
 		props = { value = self._profilerContext }
 	})
 
-	table.insert(v19, {
+	table.insert(v22, {
 		class = reactProfiler,
 		props = { id = "UniversalApp" }
 	})
 
 	if SharedFlags.FFlagSignalsNavProjected then
-		table.insert(v19, {
+		table.insert(v22, {
 			class = self._appContainer,
 			props = self._navigationProjection.containerProps
 		})
 	elseif SharedFlags.FFlagUseSignalsNavigation then
-		table.insert(v19, {
+		table.insert(v22, {
 			class = Navigation.SignalsNavigationContainer,
-			props = { navigation = v13 }
+			props = { navigation = v16 }
 		})
 	else
-		local v20 = { class = self._appContainer, props = 0 }
+		local v23 = { class = self._appContainer, props = 0 }
 
-		local v22 = if v7.FFlagLuaAppNavTTIMeasurementV2 then self._onRoduxNavigationStateChange else module66("UniversalApp")
-		v20.props = { onNavigationStateChange = v22 }
-		table.insert(v19, v20)
+		local v25 = if v10.FFlagLuaAppNavTTIMeasurementV2 then self._onRoduxNavigationStateChange else module66("UniversalApp")
+		v23.props = { onNavigationStateChange = v25 }
+		table.insert(v22, v23)
 	end
 
-	local v20 = { class = RoactAppExperiment.Provider, props = 0 }
+	local v23 = { class = RoactAppExperiment.Provider, props = 0 }
 
-	local v22 = if v7.GetFFlagInjectAnalyticsService() then self.props.ixpService else IXPService
-	v20.props = { value = v22 }
-	table.insert(v19, v20)
+	local v25 = if v10.GetFFlagInjectAnalyticsService() then self.props.ixpService else IXPService
+	v23.props = { value = v25 }
+	table.insert(v22, v23)
 
-	table.insert(v19, {
+	table.insert(v22, {
 		class = RoactRodux.StoreProvider,
 		props = { store = self._store }
 	})
 
-	local v23 = { class = roactAppPolicy.Provider, props = 0 }
+	local v26 = { class = roactAppPolicy.Provider, props = 0 }
 
-	local v30 = if not v7.FFlagShareTargetGameCleanup then shareTargetGamePolicies else nil
-	local v24 = {
+	local v33 = if not v10.FFlagShareTargetGameCleanup then shareTargetGamePolicies else nil
+	local v27 = {
 		policy = {
 			appFeaturePolicies,
 			chatPolicies,
 			avatarPolicies,
 			sharePolicies,
-			v30
+			v33
 		},
 		policyData = 0
 	}
 
-	local v31 = if v7.GetFFlagInjectAnalyticsService() then self.props.policyData else nil
-	v24.policyData = v31
-	v23.props = v24
-	table.insert(v19, v23)
+	local v34 = if v10.GetFFlagInjectAnalyticsService() then self.props.policyData else nil
+	v27.policyData = v34
+	v26.props = v27
+	table.insert(v22, v26)
 
-	self:appendRoactServiceProviders(v19)
+	self:appendRoactServiceProviders(v22)
 
-	table.insert(v19, {
+	table.insert(v22, {
 		class = module10,
 		props = {
 			style = { themeName = "dark", fontName = "gotham" }
 		}
 	})
 
-	if v7.FFlagLuaAppDesignFoundationsBridge then
-		table.insert(v19, { class = module11 })
+	if v10.FFlagLuaAppDesignFoundationsBridge then
+		table.insert(v22, { class = module11 })
 	end
 
-	table.insert(v19, {
+	table.insert(v22, {
 		class = designTokenProvider,
 		props = { tokenMappers = module31 }
 	})
 
-	table.insert(v19, { class = module32 })
+	table.insert(v22, { class = module32 })
 
-	table.insert(v19, {
+	table.insert(v22, {
 		class = module33,
 		props = { theme = module34, themeName = "dark" }
 	})
 
-	table.insert(v19, {
+	table.insert(v22, {
 		class = LocalizationProvider,
 		props = { localization = self._localization }
 	})
 
-	table.insert(v19, {
+	table.insert(v22, {
 		class = ReactFocusNavigation.FocusNavigationContext.Provider,
 		props = { value = self._focusNavigationService }
 	})
 
-	table.insert(v19, { class = provider })
+	table.insert(v22, { class = provider })
 
 	if SharedFlags.FFlagEnableSplitPane then
-		local v32 = { class = require("@luauforge/bundled/iCU"), props = 0 }
+		local v35 = { class = require("@luauforge/bundled/iLa"), props = 0 }
 
-		local v34 = if SharedFlags.FFlagEnableSplitPaneSessionL3 then self._connectRouteSignal else nil
-		v32.props = { connectRouteSignal = v34 }
-		table.insert(v19, v32)
+		local v37 = if SharedFlags.FFlagEnableSplitPaneSessionL3 then self._connectRouteSignal else nil
+		v35.props = { connectRouteSignal = v37 }
+		table.insert(v22, v35)
 	end
 
-	table.insert(v19, { class = v11.AvatarSceneInteractionProvider })
+	table.insert(v22, { class = v14.AvatarSceneInteractionProvider })
 
-	table.insert(v19, { class = v11.BodyDataProvider })
+	table.insert(v22, { class = v14.BodyDataProvider })
 
-	table.insert(v19, { class = v11.AdjustmentDataProvider })
+	table.insert(v22, { class = v14.AdjustmentDataProvider })
 
-	table.insert(v19, { class = v11.AppliedDescriptionProvider })
+	table.insert(v22, { class = v14.AppliedDescriptionProvider })
 
-	table.insert(v19, { class = v11.AvatarSaveContextProvider })
+	table.insert(v22, { class = v14.AvatarSaveContextProvider })
 
-	table.insert(v19, { class = module48.Provider })
+	table.insert(v22, { class = module48.Provider })
 
-	table.insert(v19, {
+	table.insert(v22, {
 		class = module49.Provider,
 		props = { pageObjectManager = self._pageObjectManager }
 	})
 
-	table.insert(v19, {
+	table.insert(v22, {
 		class = apolloProvider,
 		props = { client = module63 }
 	})
 
-	table.insert(v19, { class = appInteractionFeedbackProvider })
+	table.insert(v22, { class = appInteractionFeedbackProvider })
 
-	table.insert(v19, { class = feedbackManagerInjectionContextProvider })
+	table.insert(v22, { class = feedbackManagerInjectionContextProvider })
 
-	table.insert(v19, { class = Responsive.ResponsiveProvider })
+	table.insert(v22, { class = Responsive.ResponsiveProvider })
 
-	if v7.GetFFlagIsSquadEnabled() then
-		table.insert(v19, {
+	if v10.GetFFlagIsSquadEnabled() then
+		table.insert(v22, {
 			class = squadExternalContractProvider,
 			props = {
 				contract = module38,
@@ -677,7 +694,14 @@ function extended:render()
 		})
 	end
 
-	table.insert(v19, { class = module36 })
+	if module3 then
+		table.insert(v22, {
+			class = v7.Context.Provider,
+			props = { value = self._callChatContext }
+		})
+	end
+
+	table.insert(v22, { class = module36 })
 
 	local modules = {}
 
@@ -685,15 +709,15 @@ function extended:render()
 
 	table.insert(modules, module51)
 
-	if v7.GetFFlagEnableAndroidWidgetsLuaIXP() then
+	if v10.GetFFlagEnableAndroidWidgetsLuaIXP() then
 		table.insert(modules, module52)
 	end
 
-	if v7.GetFFlagEnableIOSUIRefactorLuaIXP() then
+	if v10.GetFFlagEnableIOSUIRefactorLuaIXP() then
 		table.insert(modules, module53)
 	end
 
-	if v7.GetFFlagEnableIosAuthServiceLuaIXP() then
+	if v10.GetFFlagEnableIosAuthServiceLuaIXP() then
 		table.insert(modules, module54)
 	end
 
@@ -724,7 +748,6 @@ function extended:render()
 		AppChatToastManagerUA = 0,
 		AppFriendsCallingCallPip = 0,
 		AppConfigurer = 0,
-		MonolithSduiRegister = 0,
 		StartupMessageContainer = 0,
 		BugReporterEventReceiver = 0,
 		SocialGraphSyncManager = 0,
@@ -734,69 +757,63 @@ function extended:render()
 		PopLatencyOverlay = 0
 	}
 	local createElement = Roact.createElement
-	local v33 = {
+	local v36 = {
 		connectRouteSignal = self._connectRouteSignal,
 		onSessionsUpdated = self._handleSessionsUpdated,
 		getL2Exclusions = 0
 	}
-	local v34 = if SharedFlags.FFlagEnableSplitPaneSessionL3 then v14.SplitL3SessionHelper.createGetL2Exclusions(module64.router) else nil
-	v33.getL2Exclusions = v34
-	children.SessionManager = createElement(module24, v33)
+	local v37 = if SharedFlags.FFlagEnableSplitPaneSessionL3 then v17.SplitL3SessionHelper.createGetL2Exclusions(module64.router) else nil
+	v36.getL2Exclusions = v37
+	children.SessionManager = createElement(module24, v36)
 
-	local v35 = if v7.FFlagLuaAppEnableRoRumRouteTracker then Roact.createElement(module25) else nil
-	children.RoRumRouteTracker = v35
+	local v38 = if v10.FFlagLuaAppEnableRoRumRouteTracker then Roact.createElement(module25) else nil
+	children.RoRumRouteTracker = v38
 
 	children.UserHeartbeatsManager = Roact.createElement(module26)
 	children.SiteAlertManager = Roact.createElement(module29)
-	local v36 = if module60() then Roact.createElement(module56) else nil
-	children.AppBackgroundSoundManager = v36
+	local v39 = if module60() then Roact.createElement(module56) else nil
+	children.AppBackgroundSoundManager = v39
 
 	children.AppUpdateManager = Roact.createElement(module50)
 
-	local v37 = if not (fFlagEnablePioneerPostAuthGameJoin and isPioneerLaunch()) then Roact.createElement(UserAgreementsManager) else nil
-	children.UserAgreementsManager = v37
+	local v40 = if not (fFlagEnablePioneerPostAuthGameJoin and isPioneerLaunch()) then Roact.createElement(UserAgreementsManager) else nil
+	children.UserAgreementsManager = v40
 
 	children.AppReadyHandler = Roact.createElement(appReadyHandler)
 
-	local v38 = if not fFlagSignalsNavP2NavigationPrimitives then Roact.createElement(rnBypassAdapter, {
+	local v41 = if not fFlagSignalsNavP2NavigationPrimitives then Roact.createElement(rnBypassAdapter, {
 		rnBypassActionSignal = self._rnBypassActionSignal,
 		ApplyRoactNavigationHistory = module59,
 		updateRoute = self._updateRoute
 	}) else nil
-	children.RnBypassAdapter = v38
+	children.RnBypassAdapter = v41
 
 	children.AppChatToastManagerUA = Roact.createElement(module39)
 
-	local v39 = if v6 then Roact.createElement(v6) else nil
-	children.AppFriendsCallingCallPip = v39
+	local v42 = if v6 then Roact.createElement(v6) else nil
+	children.AppFriendsCallingCallPip = v42
 
-	children.AppConfigurer = Roact.createElement(module8, { store = self._store })
-
-	local v40 = if not SharedFlags.FFlagInitializeSduiForApp then Roact.createElement(module9) else nil
-	children.MonolithSduiRegister = v40
+	children.AppConfigurer = Roact.createElement(module9, { store = self._store })
 
 	children.StartupMessageContainer = Roact.createElement(startupMessageContainer)
-	local v41 = if v7.GetFFlagEnableInAppBugReporting() then Roact.createElement(bugReporterEventReceiver) else nil
-	children.BugReporterEventReceiver = v41
+	local v43 = if v10.GetFFlagEnableInAppBugReporting() then Roact.createElement(bugReporterEventReceiver) else nil
+	children.BugReporterEventReceiver = v43
 
 	children.SocialGraphSyncManager = Roact.createElement(socialGraphSyncManager)
 	children.MouseCursorHandler = Roact.createElement(module61)
-
-	local v42 = if appGamepadDisconnectHandler then Roact.createElement(appGamepadDisconnectHandler) else nil
-	children.AppGamepadDisconnectHandler = v42
-
+	children.AppGamepadDisconnectHandler = Roact.createElement(appGamepadDisconnectHandler)
 	children.PostAppInteractiveLoader = Roact.createElement(module62)
-	local v43
+	local v44
 
 	if SharedFlags.FFlagEnablePopLatencyOverlay then
-		v43 = Roact.createElement(module2.default)
-	elseif v7.FFlagDebugEnablePopLatencyOverlayForAdmins then
-		v43 = Roact.createElement(module2.adminOnly)
+		v44 = Roact.createElement(module2.default)
+	elseif v10.FFlagDebugEnablePopLatencyOverlayForAdmins then
+		v44 = Roact.createElement(module2.adminOnly)
 	end
 
-	children.PopLatencyOverlay = v43
+	children.PopLatencyOverlay = v44
 
-	return Roact.createElement(providerContainer, { providers = v19 }, {
+	return Roact.createElement(providerContainer, { providers = v22 }, {
 		CursorProvider = Roact.createElement(selectionCursorProvider, {}, {
 			NewCursorProvider = Roact.createElement(cursorProvider, {}, children)
 		})
@@ -804,17 +821,17 @@ function extended:render()
 end
 
 function extended.didMount(p2)
-	if v7.FFlagLuaAppRootUnmountQuitTiming then
+	if v10.FFlagLuaAppRootUnmountQuitTiming then
 		pcall(function()
-			require("@luauforge/bundled/iCX").reportPreviousUnmount()
+			require("@luauforge/bundled/iLd").reportPreviousUnmount()
 		end)
 	end
 end
 
 function extended:willUnmount()
-	if v7.FFlagLuaAppRootUnmountQuitTiming then
+	if v10.FFlagLuaAppRootUnmountQuitTiming then
 		pcall(function()
-			require("@luauforge/bundled/iCX").recordUnmount()
+			require("@luauforge/bundled/iLd").recordUnmount()
 		end)
 	end
 
@@ -822,12 +839,12 @@ function extended:willUnmount()
 		self._navigationProjection.invalidate()
 	end
 
-	if v7.FFlagLuaAppReactTreeUnmountCounter then
-		LoggingProtocol.default:logRobloxTelemetryCounter(v10, 1)
+	if v10.FFlagLuaAppReactTreeUnmountCounter then
+		LoggingProtocol.default:logRobloxTelemetryCounter(v13, 1)
 	end
 
-	if v7.FFlagLuaAppUseAppHttpStore then
-		v9.Instance._dispose()
+	if v10.FFlagLuaAppUseAppHttpStore then
+		v12.Instance._dispose()
 	end
 end
 

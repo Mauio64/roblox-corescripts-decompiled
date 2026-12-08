@@ -9,16 +9,8 @@ if FFlagGameInviteEnableJoinForPioneer then
 	isPioneerLaunch = PioneerUtils.isPioneerLaunch
 end
 
-local v
-
 if FFlagGameInviteEnableJoinForPioneer then
-	v = isPioneerLaunch()
-else
-	v = false
+	return (isPioneerLaunch())
 end
 
-local function isGameInviteJoinForPioneerEnabled()
-	return v
-end
-
-return isGameInviteJoinForPioneerEnabled
+return false

@@ -12,7 +12,6 @@ local LoginByOtpSSOErrorsTelemetry = require("@game/CorePackages/Workspace/Packa
 
 local getFFlagLuaAppUsingSecurityQuestionsForLuaLogin = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/SharedFlags").GetFFlagLuaAppUsingSecurityQuestionsForLuaLogin
 local getFFlagEnableLoginAccountSelector = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/SharedFlags").GetFFlagEnableLoginAccountSelector
-local getFFlagEnableGenericTwoFAMessage = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/SharedFlags").GetFFlagEnableGenericTwoFAMessage
 local fFlagEnableLastLoginMethodTracking = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/SharedFlags").FFlagEnableLastLoginMethodTracking
 local LoggingProtocol = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/LoggingProtocol")
 local getAppFeaturePolicies = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/UniversalAppPolicy").getAppFeaturePolicies
@@ -62,7 +61,7 @@ local function loginByOtp(p2, p3, p4, p5, p6, p7)
 				then
 					return Promise.reject({
 						errorCode = LoginErrorCodes.ServiceUnavailable,
-						errorKey = getFFlagEnableGenericTwoFAMessage() and "Authentication.Login.Response.Require2FAGeneric" or "Authentication.Login.Response.Require2FA"
+						errorKey = "Authentication.Login.Response.Require2FAGeneric"
 					})
 				end
 			end

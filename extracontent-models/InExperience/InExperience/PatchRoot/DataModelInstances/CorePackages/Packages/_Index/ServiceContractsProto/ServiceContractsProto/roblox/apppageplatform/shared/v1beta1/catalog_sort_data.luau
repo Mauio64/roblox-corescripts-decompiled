@@ -384,7 +384,8 @@ function class4.new(data)
 		description = (data == nil or data.description == nil) and "" or data.description,
 		card_style = 0,
 		card_footers = 0,
-		tag_id = 0
+		tag_id = 0,
+		preview_columns_by_screen_size = 0
 	}
 	local card_style
 
@@ -395,6 +396,8 @@ function class4.new(data)
 	v2.card_style = card_style
 	v2.card_footers = (data == nil or data.card_footers == nil) and {} or data.card_footers
 	v2.tag_id = (data == nil or data.tag_id == nil) and "" or data.tag_id
+	v2.preview_columns_by_screen_size = (data == nil or data.preview_columns_by_screen_size == nil) and {}
+		or data.preview_columns_by_screen_size
 	return (setmetatable(v2, class4))
 end
 
@@ -464,6 +467,19 @@ function class4:encode()
 		v2, v3 = proto.writeString(v4, v5, self.tag_id)
 	end
 
+	if self.preview_columns_by_screen_size ~= nil and next(self.preview_columns_by_screen_size) ~= nil then
+		for k, v4 in self.preview_columns_by_screen_size do
+			local buf = buffer.create(0)
+
+			local v5, v6 = proto.writeTag(buf, 0, 1, proto.wireTypes.lengthDelimited)
+			local v7, v8 = proto.writeString(v5, v6, k)
+			local v9, v10 = proto.writeTag(v7, v8, 2, proto.wireTypes.varint)
+			local v11, v12 = proto.writeVarInt(v9, v10, v4)
+			local v13, v14 = proto.writeTag(v2, v3, 12, proto.wireTypes.lengthDelimited)
+			v2, v3 = proto.writeBuffer(v13, v14, v11, v12)
+		end
+	end
+
 	local buf = buffer.create(v3)
 	buffer.copy(buf, 0, v2, 0, v3)
 	return buf
@@ -527,6 +543,13 @@ function class4.decode(buf: buffer)
 				local v5
 				v5, v2 = proto.readBuffer(buf, v2)
 				result.tag_id = buffer.tostring(v5)
+			elseif v3 == 12 then
+				local v5
+				v5, v2 = proto.readBuffer(buf, v2)
+
+				local decoded = v.CatalogSortData_PreviewColumnsByScreenSizeEntry.decode(v5)
+
+				result.preview_columns_by_screen_size[decoded.key or ""] = decoded.value or 0
 			else
 				local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -604,6 +627,18 @@ function class4:jsonEncode()
 	if self.tag_id ~= nil and self.tag_id ~= "" then
 		v2.tagId = self.tag_id
 	end
+
+	if self.preview_columns_by_screen_size == nil or next(self.preview_columns_by_screen_size) == nil then
+		return v2
+	end
+
+	local previewColumnsByScreenSize = {}
+
+	for k, v3 in self.preview_columns_by_screen_size do
+		previewColumnsByScreenSize[k] = v3
+	end
+
+	v2.previewColumnsByScreenSize = previewColumnsByScreenSize
 
 	return v2
 end
@@ -697,6 +732,28 @@ function class4.jsonDecode(data)
 		v2.tag_id = data.tagId
 	end
 
+	if data.preview_columns_by_screen_size ~= nil then
+		local preview_columns_by_screen_size = {}
+
+		for k, v3 in data.preview_columns_by_screen_size do
+			preview_columns_by_screen_size[k] = v3
+		end
+
+		v2.preview_columns_by_screen_size = preview_columns_by_screen_size
+	end
+
+	if data.previewColumnsByScreenSize == nil then
+		return v2
+	end
+
+	local previewColumns = {}
+
+	for k, previewColumn in data.previewColumnsByScreenSize do
+		previewColumns[k] = previewColumn
+	end
+
+	v2.preview_columns_by_screen_size = previewColumns
+
 	return v2
 end
 
@@ -708,6 +765,113 @@ class4.descriptor = {
 v.CatalogSortData = class4
 
 typeRegistry.default:register(v.CatalogSortData)
+
+local class5 = {}
+class5.__index = class5
+
+function class5.new(p)
+	return (setmetatable({
+		key = (p == nil or p.key == nil) and "" or p.key,
+		value = (p == nil or p.value == nil) and 0 or p.value
+	}, class5))
+end
+
+function class5:encode()
+	local v2 = buffer.create(0)
+	local v3 = 0
+
+	if self.key ~= nil and self.key ~= "" then
+		local v4, v5 = proto.writeTag(v2, v3, 1, proto.wireTypes.lengthDelimited)
+		v2, v3 = proto.writeString(v4, v5, self.key)
+	end
+
+	if self.value ~= nil and self.value ~= 0 then
+		local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.varint)
+		v2, v3 = proto.writeVarInt(v4, v5, self.value)
+	end
+
+	local buf = buffer.create(v3)
+	buffer.copy(buf, 0, v2, 0, v3)
+	return buf
+end
+
+function class5.decode(buf: buffer)
+	local result = class5.new()
+	local v2 = 0
+
+	while v2 < buffer.len(buf) do
+		local v3, v4
+		v3, v4, v2 = proto.readTag(buf, v2)
+
+		if v4 == proto.wireTypes.varint then
+			if v3 == 2 then
+				local v5
+				v5, v2 = proto.readVarIntI32(buf, v2)
+				result.value = v5
+			else
+				local _
+				_, v2 = proto.readVarInt(buf, v2)
+			end
+		elseif v4 == proto.wireTypes.lengthDelimited then
+			if v3 == 1 then
+				local v5
+				v5, v2 = proto.readBuffer(buf, v2)
+				result.key = buffer.tostring(v5)
+			else
+				local varInt, v5 = proto.readVarInt(buf, v2)
+
+				v2 = v5 + varInt
+			end
+		elseif v4 == proto.wireTypes.i32 then
+			local _
+			_, v2 = proto.readFixed32(buf, v2)
+		elseif v4 == proto.wireTypes.i64 then
+			local _
+			_, v2 = proto.readFixed64(buf, v2)
+		else
+			error("Unsupported wire type: " .. v4)
+		end
+	end
+
+	return result
+end
+
+function class5:jsonEncode()
+	local v2 = {}
+
+	if self.key ~= nil and self.key ~= "" then
+		v2.key = self.key
+	end
+
+	if self.value ~= nil and self.value ~= 0 then
+		v2.value = self.value
+	end
+
+	return v2
+end
+
+function class5.jsonDecode(p)
+	local v2 = class5.new()
+
+	if p.key ~= nil then
+		v2.key = p.key
+	end
+
+	if p.value ~= nil then
+		v2.value = p.value
+	end
+
+	return v2
+end
+
+class5.descriptor = {
+	name = "CatalogSortData_PreviewColumnsByScreenSizeEntry",
+	fullName = "roblox.apppageplatform.shared.v1beta1.PreviewColumnsByScreenSizeEntry"
+}
+
+v.CatalogSortData_PreviewColumnsByScreenSizeEntry = class5
+
+typeRegistry.default:register(v.CatalogSortData_PreviewColumnsByScreenSizeEntry)
 
 return {
 	CatalogSortContentData = v.CatalogSortContentData,

@@ -8,7 +8,7 @@ local fullscreenPageWithSafeArea = require("@game/CorePackages/Workspace/Package
 local useNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialTabsPage/Navigation").useNavigation
 local Display = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialTabsPage/Display")
 local useSignalState = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialTabsPage/SignalsReact").useSignalState
-local FFlagSocialTabsPageDockedPanelSafeArea = require("@game/CorePackages/Workspace/Packages/_Index/SocialTabsPage/SocialTabsPage/Flags/FFlagSocialTabsPageDockedPanelSafeArea")
+local fFlagSocialTabsPageDockedPanelSafeArea = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialTabsPage/SharedFlags").FFlagSocialTabsPageDockedPanelSafeArea
 local fFlagSocialTabsPageSplitPaneLayout = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialTabsPage/SharedFlags").FFlagSocialTabsPageSplitPaneLayout
 
 local SocialTabsHeader = require("@game/CorePackages/Workspace/Packages/_Index/SocialTabsPage/SocialTabsPage/Components/SocialTabsHeader")
@@ -37,8 +37,11 @@ local function SocialTabsPageComponent(props)
 	local v6 = useLocalizedTabs(tabConfig)
 	local v7 = useTokens()
 	local v8 = useNavigation()
+	local v9
 
-	local v9 = if FFlagSocialTabsPageDockedPanelSafeArea then useSignalState(Display.GetDisplayStore().getDeviceSafePadding) else nil
+	if fFlagSocialTabsPageDockedPanelSafeArea then
+		v9 = useSignalState(Display.GetDisplayStore().getDeviceSafePadding)
+	end
 
 	local ref = React.useRef(false)
 
@@ -115,7 +118,7 @@ local function SocialTabsPageComponent(props)
 		local v24 = {
 			tag = {
 				["col anchor-top-right bg-surface-0"] = true,
-				["position-top-right padding-top-xxlarge"] = not FFlagSocialTabsPageDockedPanelSafeArea
+				["position-top-right padding-top-xxlarge"] = not fFlagSocialTabsPageDockedPanelSafeArea
 			},
 			Position = 0,
 			Size = 0,
@@ -124,13 +127,13 @@ local function SocialTabsPageComponent(props)
 			onActivated = 0
 		}
 
-		local v25 = if FFlagSocialTabsPageDockedPanelSafeArea then UDim2.new(1, v9.right, 0, -v9.top) else nil
+		local v25 = if fFlagSocialTabsPageDockedPanelSafeArea then UDim2.new(1, v9.right, 0, -v9.top) else nil
 		v24.Position = v25
 
-		local v26 = if FFlagSocialTabsPageDockedPanelSafeArea then UDim2.new(0, pageWidth, 1, v9.top + v9.bottom) else UDim2.new(0, pageWidth, 1, 0)
+		local v26 = if fFlagSocialTabsPageDockedPanelSafeArea then UDim2.new(0, pageWidth, 1, v9.top + v9.bottom) else UDim2.new(0, pageWidth, 1, 0)
 		v24.Size = v26
 
-		v24.padding = FFlagSocialTabsPageDockedPanelSafeArea and {
+		v24.padding = fFlagSocialTabsPageDockedPanelSafeArea and {
 			top = UDim.new(0, v9.top + v7.Padding.XXLarge),
 			right = UDim.new(0, v9.right),
 			bottom = UDim.new(0, v9.bottom)

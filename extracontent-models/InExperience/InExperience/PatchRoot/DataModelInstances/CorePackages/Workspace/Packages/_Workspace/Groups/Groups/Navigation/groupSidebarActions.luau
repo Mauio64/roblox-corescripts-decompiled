@@ -2,55 +2,57 @@ local v = {}
 
 local v2 = {}
 
-local function add(p, p2: string, p3) -- 2 equivalent calls inferred from this helper
-	local v3 = p[p2]
+local v3 = {}
 
-	if not v3 then
-		v3 = {}
-		p[p2] = v3
+local function add(p, p2: string, p3) -- 3 equivalent calls inferred from this helper
+	local v4 = p[p2]
+
+	if not v4 then
+		v4 = {}
+		p[p2] = v4
 	end
 
-	table.insert(v3, p3)
+	table.insert(v4, p3)
 	return function()
-		local index = table.find(v3, p3)
+		local index = table.find(v4, p3)
 
 		if index then
-			table.remove(v3, index)
+			table.remove(v4, index)
 		end
 
-		if #v3 == 0 and p[p2] == v3 then
+		if #v4 == 0 and p[p2] == v4 then
 			p[p2] = nil
 		end
 	end
 end
 
-local function latest(p, p2: string?) -- 3 equivalent calls inferred from this helper
-	local v3
+local function latest(p, p2: string?) -- 4 equivalent calls inferred from this helper
+	local v4
 
 	if p2 then
-		v3 = p[p2]
+		v4 = p[p2]
 	end
 
-	if v3 then
-		return v3[#v3]
+	if v4 then
+		return v4[#v4]
 	end
 
 	return nil
 end
 
 local function linkedHandler(p: string?)
-	local v3
+	local v4
 
 	if p then
-		v3 = v2[p]
+		v4 = v2[p]
 	end
 
-	if not v3 then
+	if not v4 then
 		return nil
 	end
 
-	for i = #v3, 1, -1 do
-		local selected = latest(v, v3[i]) -- inferred equivalent call
+	for i = #v4, 1, -1 do
+		local selected = latest(v, v4[i]) -- inferred equivalent call
 
 		if selected then
 			return selected
@@ -71,37 +73,48 @@ function GroupSidebarActions.link(p: string, p2: string)
 end
 
 function GroupSidebarActions.openGroup(p: string?, p2: string?, p3: string?, p4: string?, p5: string?)
-	local v3 = latest(v, p) -- inferred equivalent call
+	local v4 = latest(v, p) -- inferred equivalent call
 
-	if not v3 then
-		local v4
+	if not v4 then
+		local v5
 
 		if p then
-			v4 = v2[p]
+			v5 = v2[p]
 		end
 
-		if v4 then
+		if v5 then
 			local flag = true
 
-			for i = #v4, 1, -1 do
-				v3 = latest(v, v4[i]) -- inferred equivalent call
+			for i = #v5, 1, -1 do
+				v4 = latest(v, v5[i]) -- inferred equivalent call
 
-				if v3 then
+				if v4 then
 					flag = false
 					break
 				end
 			end
 
 			if flag then
-				v3 = nil
+				v4 = nil
 			end
 		else
-			v3 = nil
+			v4 = nil
 		end
 	end
 
-	if v3 then
-		v3(p2, p3, p4, p5)
+	if v4 then
+		v4(p2, p3, p4, p5)
+	end
+end
+function GroupSidebarActions.registerExplore(p: string, callback)
+	return add(v3, p, callback) -- inferred equivalent call
+end
+
+function GroupSidebarActions.exploreClicked(p: string?)
+	local v4 = latest(v3, p) -- inferred equivalent call
+
+	if v4 then
+		v4()
 	end
 end
 

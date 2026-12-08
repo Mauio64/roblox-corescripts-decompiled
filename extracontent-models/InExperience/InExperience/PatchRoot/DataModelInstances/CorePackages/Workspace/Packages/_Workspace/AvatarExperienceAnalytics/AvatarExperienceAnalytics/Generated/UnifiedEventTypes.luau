@@ -61,6 +61,7 @@ local payloadKeyChecks = {
 	targetId = { luauType = "number" },
 	taxonomyId = { luauType = "string" },
 	themeId = { luauType = "string" },
+	trialStatus = { luauType = "string" },
 	uiTreatmentType = { toEnum = UnifiedEventEnums.toWidgetUiTreatment },
 	universeId = { luauType = "number" },
 	widgetAbsPosition = { luauType = "number" },
@@ -178,7 +179,9 @@ local payloadShapes = {
 	{
 		actions = {
 			UnifiedEventEnums.MarketplaceUnifiedAction.PURCHASE_ATTEMPT,
-			UnifiedEventEnums.MarketplaceUnifiedAction.PURCHASE_SUCCESS
+			UnifiedEventEnums.MarketplaceUnifiedAction.PURCHASE_SUCCESS,
+			UnifiedEventEnums.MarketplaceUnifiedAction.SUCCESS,
+			UnifiedEventEnums.MarketplaceUnifiedAction.FAILURE
 		},
 		required = { "itemId", "itemType", "surface" },
 		forbidden = {
@@ -321,7 +324,9 @@ local payloadShapes = {
 	{
 		actions = {
 			UnifiedEventEnums.MarketplaceUnifiedAction.PURCHASE_ATTEMPT,
-			UnifiedEventEnums.MarketplaceUnifiedAction.PURCHASE_SUCCESS
+			UnifiedEventEnums.MarketplaceUnifiedAction.PURCHASE_SUCCESS,
+			UnifiedEventEnums.MarketplaceUnifiedAction.SUCCESS,
+			UnifiedEventEnums.MarketplaceUnifiedAction.FAILURE
 		},
 		required = {
 			"itemId",
@@ -465,7 +470,9 @@ local payloadShapes = {
 	{
 		actions = {
 			UnifiedEventEnums.MarketplaceUnifiedAction.PURCHASE_ATTEMPT,
-			UnifiedEventEnums.MarketplaceUnifiedAction.PURCHASE_SUCCESS
+			UnifiedEventEnums.MarketplaceUnifiedAction.PURCHASE_SUCCESS,
+			UnifiedEventEnums.MarketplaceUnifiedAction.SUCCESS,
+			UnifiedEventEnums.MarketplaceUnifiedAction.FAILURE
 		},
 		required = { "elementName", "itemId", "itemType", "surface" },
 		forbidden = {
@@ -554,7 +561,9 @@ local set = {
 	[UnifiedEventEnums.MarketplaceUnifiedSurface.SUPPORT_PANE_AVATAR_OVERLAY] = true,
 	[UnifiedEventEnums.MarketplaceUnifiedSurface.PHOTOBOOTH_MOMENTS] = true,
 	[UnifiedEventEnums.MarketplaceUnifiedSurface.SHOP_AVATAR_MOMENT] = true,
-	[UnifiedEventEnums.MarketplaceUnifiedSurface.IN_EXPERIENCE_NOTIFICATIONS] = true
+	[UnifiedEventEnums.MarketplaceUnifiedSurface.IN_EXPERIENCE_NOTIFICATIONS] = true,
+	[UnifiedEventEnums.MarketplaceUnifiedSurface.USER_LIBRARY] = true,
+	[UnifiedEventEnums.MarketplaceUnifiedSurface.INVENTORY_SEARCH_LANDING_PAGE] = true
 }
 
 table.freeze(set)

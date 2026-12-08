@@ -15,6 +15,7 @@ end
 local useIsTopMomentsShell = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Hooks/useIsTopMomentsShell")
 local fFlagMomentsCreateAvatarPosts = SharedFlags.FFlagMomentsCreateAvatarPosts
 local FFlagMomentsOverlaysInTopShellOnly = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsOverlaysInTopShellOnly")
+local FFlagMomentsToastOverlayAboveSheets = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsToastOverlayAboveSheets")
 local fFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local fFlagMomentsAvatarLookTryOn = SharedFlags.FFlagMomentsAvatarLookTryOn
 local fFlagProfileRenderAvatarMoments = SharedFlags.FFlagProfileRenderAvatarMoments
@@ -51,7 +52,7 @@ local function ignoreTopShellChange(p2) end
 local function MomentsHostShell(props)
 	local v10
 
-	if FFlagMomentsOverlaysInTopShellOnly or fFlagProfileRenderAvatarMoments then
+	if FFlagMomentsOverlaysInTopShellOnly or fFlagProfileRenderAvatarMoments or FFlagMomentsToastOverlayAboveSheets then
 		local v12 = if FFlagMomentsOverlaysInTopShellOnly then closeSheets else ignoreTopShellChange
 		v10 = useIsTopMomentsShell(v12)
 	else
@@ -148,7 +149,11 @@ local function MomentsHostShell(props)
 		v24 = React.createElement(getPostStatusCardContainer())
 	end
 
-	local v25 = if v15 then React.createElement(ToastOverlay) else nil
+	local v25
+
+	if v15 then
+		v25 = React.createElement(ToastOverlay, FFlagMomentsToastOverlayAboveSheets and { isTopShell = v10 } or nil)
+	end
 
 	local v26 = if FFlagMomentsEngagementToasts and v9 ~= nil and v15 then React.createElement(v9) else nil
 	return createElement(provider, v16, {

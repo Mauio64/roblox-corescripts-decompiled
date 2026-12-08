@@ -63,12 +63,15 @@ local SharedFlags6 = require(parent.SharedFlags)
 local FFlagSduiGameTileDirectAction = SharedFlags6.FFlagSduiGameTileDirectAction
 
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagSduiGameTileUseFooterComponentAsDefault = SharedFlags7.FFlagSduiGameTileUseFooterComponentAsDefault
+local FFlagLuaAppNotInterestedTileFeedbackButton = SharedFlags7.FFlagLuaAppNotInterestedTileFeedbackButton
 
 local SharedFlags8 = require(parent.SharedFlags)
-local FFlagLuaAppSduiGameTileFooterTrailingComponent = SharedFlags8.FFlagLuaAppSduiGameTileFooterTrailingComponent
+local FFlagSduiGameTileUseFooterComponentAsDefault = SharedFlags8.FFlagSduiGameTileUseFooterComponentAsDefault
+
 local SharedFlags9 = require(parent.SharedFlags)
-local FFlagSduiActiveFriendsFooterTreatment = SharedFlags9.FFlagSduiActiveFriendsFooterTreatment
+local FFlagLuaAppSduiGameTileFooterTrailingComponent = SharedFlags9.FFlagLuaAppSduiGameTileFooterTrailingComponent
+local SharedFlags10 = require(parent.SharedFlags)
+local FFlagSduiActiveFriendsFooterTreatment = SharedFlags10.FFlagSduiActiveFriendsFooterTreatment
 local v
 
 if FFlagLuaAppSduiGameTileFeedback then
@@ -98,6 +101,8 @@ local function SduiGameTile(props)
 			props.setGuiObject(current2)
 		end
 	end, { props.setGuiObject })
+
+	local canGiveFeedback = nil
 	local v4, v5, triggerFeedback
 
 	if FFlagLuaAppSduiGameTileFeedback then
@@ -118,6 +123,21 @@ local function SduiGameTile(props)
 		end, { v4, props.collectionId, universeId })
 
 		v5 = SignalsReact.useSignalState(v6)
+
+		if FFlagLuaAppNotInterestedTileFeedbackButton then
+			local v7 = React.useMemo(function()
+				if not v4 then
+					return v
+				end
+
+				local getFeedbackOpeners = getGameTileHiddenStore(props.collectionId).getFeedbackOpeners
+				return Signals.createComputed(function(p): boolean
+					return getFeedbackOpeners(p)[tostring(universeId)] ~= nil
+				end)
+			end, { v4, props.collectionId, universeId })
+
+			canGiveFeedback = SignalsReact.useSignalState(v7)
+		end
 
 		triggerFeedback = props.sduiContext.dependencies.triggerFeedback
 	else
@@ -687,12 +707,26 @@ local function SduiGameTile(props)
 	local tile
 
 	if FFlagLuaAppSduiGameTileFeedback and v5 and props.hiddenStateComponent then
-		local element = React.createElement(getSduiComponentWrapper(props.hiddenStateComponent), {
+		local createElement = React.createElement
+		local sduiComponentWrapper = getSduiComponentWrapper(props.hiddenStateComponent)
+		local v11 = {
 			componentConfig = props.hiddenStateComponent,
 			debugName = "SduiGameTile.HiddenState",
-			extraLocalProps = { parentRef = ref2 },
-			sduiContext = props.sduiContext
-		})
+			extraLocalProps = 0,
+			sduiContext = 0
+		}
+
+		local extraLocalProps = { parentRef = ref2, canGiveFeedback = nil }
+
+		if not FFlagLuaAppNotInterestedTileFeedbackButton then
+			canGiveFeedback = nil
+		end
+
+		extraLocalProps.canGiveFeedback = canGiveFeedback
+		v11.extraLocalProps = extraLocalProps
+
+		v11.sduiContext = props.sduiContext
+		local element = createElement(sduiComponentWrapper, v11)
 
 		tile = React.createElement(SduiTile, {
 			anchorPoint = props.anchorPoint,

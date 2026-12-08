@@ -13,6 +13,10 @@ local Logger = require(parent.Logger)
 
 local FFlagEnablePresenceOnlineInviteReceiver = require(parent.Flags.FFlagEnablePresenceOnlineInviteReceiver)
 
+local FFlagToastFriendRequestActionWithoutPlayer = require(parent.Flags.FFlagToastFriendRequestActionWithoutPlayer)
+local respondToFriendRequest = require(parent.Requests.respondToFriendRequest)
+local logFriendRequestToastAction = require(parent.analytics.logFriendRequestToastAction)
+
 local useProperty = GuiObjectUtils.useProperty
 
 local messageId = MessageBusService:GetMessageId("ToastNotifications", "PresenceOnlineToast")
@@ -37,8 +41,22 @@ local function InGameToastNotificationActionEventReceiver()
 
 					if senderUserId and v then
 						local playerByUserId = Players:GetPlayerByUserId((tonumber(senderUserId)))
+						local eventName = data.visualItem.eventName
 
-						if data.visualItem.eventName == "AcceptFriend" then
+						if
+							FFlagToastFriendRequestActionWithoutPlayer
+							and not playerByUserId
+							and (eventName == "AcceptFriend" or eventName == "IgnoreFriend")
+						then
+							local v3 = eventName == "AcceptFriend" and "accept" or "decline"
+
+							respondToFriendRequest(senderUserId, v3 == "accept"):andThen(function()
+								logFriendRequestToastAction(v3, "success")
+							end):catch(function(p)
+								Logger:warning(`Friend request toast {v3} failed: {tostring(p)}`)
+								logFriendRequestToastAction(v3, "failure")
+							end)
+						elseif data.visualItem.eventName == "AcceptFriend" then
 							v:RequestFriendship(playerByUserId)
 						elseif data.visualItem.eventName == "IgnoreFriend" then
 							v:RevokeFriendship(playerByUserId)

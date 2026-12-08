@@ -1,1 +1,3 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/MomentsCommon/MomentsCommon/Hooks/useMomentsGating"))
+return require("@luauforge/bundled/ind").makeActionCreator("CrossPlaySetValue", function(p2)
+	return { crossPlayValue = p2 }
+end)

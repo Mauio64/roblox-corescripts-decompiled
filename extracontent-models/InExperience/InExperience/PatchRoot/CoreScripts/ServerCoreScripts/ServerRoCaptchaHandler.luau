@@ -10,7 +10,9 @@ local RobloxGui = CoreGui:WaitForChild("RobloxGui")
 local CoreScriptsCommon = require(CorePackages.Workspace.Packages.CoreScriptsCommon)
 local Url = CoreScriptsCommon.Url
 local Promise = require(CorePackages.Packages.Promise)
+local RoCaptchaTrace = require(RobloxGui.Modules.Server.RoCaptcha.RoCaptchaTrace)
 local RoCaptchaUtils = require(RobloxGui.Modules.Server.RoCaptcha.RoCaptchaUtils)
+local FFlagRoCaptchaTrace = require(RobloxGui.Modules.Server.RoCaptcha.FFlagRoCaptchaTrace)
 local FStringRoCaptchaUniverseIds = require(RobloxGui.Modules.Common.Flags.FStringRoCaptchaUniverseIds)
 local defineFastFlag = game:DefineFastFlag("RoCaptchaExperienceValidate", false)
 
@@ -100,6 +102,41 @@ local function callGcsContinue(challengeId) -- 1 equivalent call inferred from t
 end
 
 local v4 = {}
+local v5
+
+if FFlagRoCaptchaTrace then
+	v5 = RoCaptchaTrace.mount({
+		ServerStorage = ServerStorage,
+		traceUrl = v2 .. "trace",
+		postTrace = function(p: string, p2: string)
+			local success, result = pcall(
+				HttpRbxApiService.PostAsyncFullUrl,
+				HttpRbxApiService,
+				p,
+				p2,
+				Enum.ThrottlingPriority.Default,
+				Enum.HttpContentType.ApplicationJson
+			)
+
+			if success then
+				return 200
+			end
+
+			return (tonumber(string.match(tostring(result), "HTTP (%d%d%d)")))
+		end,
+		getJobId = function()
+			return game.JobId
+		end,
+		getPlaceId = function()
+			return game.PlaceId
+		end,
+		bindToClose = function(callback)
+			game:BindToClose(callback)
+		end
+	})
+else
+	v5 = nil
+end
 
 local function createSession(object)
 	local joinData = object:GetJoinData()
@@ -129,7 +166,7 @@ local function kick(object, p: string) -- 3 equivalent calls inferred from this 
 	end
 end
 
-local v5 = {}
+local v6 = {}
 
 local function reject(p, reason: string, failureReason) -- 3 equivalent calls inferred from this helper
 	warn("[RoCaptcha] Rejecting player, reason:", reason, failureReason)
@@ -139,7 +176,7 @@ local function reject(p, reason: string, failureReason) -- 3 equivalent calls in
 		return
 	end
 
-	v5[p] = { reason = reason, detail = failureReason }
+	v6[p] = { reason = reason, detail = failureReason }
 end
 
 local function onPlayerAdded(object)
@@ -147,23 +184,31 @@ local function onPlayerAdded(object)
 
 	if session then
 		v4[object] = session
-		local v6, v7 = callValidate(session.challengeId, object.UserId) -- inferred equivalent call
+		local v7, v8 = callValidate(session.challengeId, object.UserId) -- inferred equivalent call
 
 		if v4[object] ~= session then
 			return
 		end
 
-		if v6 then
-			if v7.valid == true then
+		if v7 then
+			if v8.valid == true then
 				session.state = "Ready"
+
+				if FFlagRoCaptchaTrace and v5 then
+					v5.startSession(object, session.challengeId)
+				end
 			elseif v then
-				reject(object, "validate_failed", v7.failureReason) -- inferred equivalent call
+				reject(object, "validate_failed", v8.failureReason) -- inferred equivalent call
 			else
-				kick(object, "validate_failed:" .. tostring(v7.failureReason)) -- inferred equivalent call
+				kick(object, "validate_failed:" .. tostring(v8.failureReason)) -- inferred equivalent call
 			end
 		else
 			warn("[RoCaptcha] validate unavailable - deferring to verify")
 			session.state = "Ready"
+
+			if FFlagRoCaptchaTrace and v5 then
+				v5.startSession(object, session.challengeId)
+			end
 		end
 	elseif v then
 		reject(object, "invalid_launch_data") -- inferred equivalent call
@@ -172,43 +217,43 @@ local function onPlayerAdded(object)
 	end
 end
 
-local v6 = {}
+local v7 = {}
 
 local function startValidation(player) -- 1 equivalent call inferred from this helper
-	local v7 = v6[player]
+	local v8 = v7[player]
 
-	if not v7 then
-		v7 = Promise.new(function(callback)
+	if not v8 then
+		v8 = Promise.new(function(callback)
 			onPlayerAdded(player)
-			local v8 = v4[player]
-			local v9 = v5[player]
+			local v9 = v4[player]
+			local v10 = v6[player]
 
-			if v8 and v8.state == "Ready" then
+			if v9 and v9.state == "Ready" then
 				callback({ valid = true })
-			elseif v9 then
-				callback({ valid = false, reason = v9.reason, detail = v9.detail })
+			elseif v10 then
+				callback({ valid = false, reason = v10.reason, detail = v10.detail })
 			else
 				callback({ valid = false, reason = "no_session" })
 			end
 		end)
-		v6[player] = v7
+		v7[player] = v8
 	end
 
-	return v7
+	return v8
 end
 
 local function onPlayerJoined(p)
 	if defineFastFlag then
-		if not v6[p] then
-			v6[p] = Promise.new(function(callback)
+		if not v7[p] then
+			v7[p] = Promise.new(function(callback)
 				onPlayerAdded(p)
-				local v7 = v4[p]
-				local v8 = v5[p]
+				local v8 = v4[p]
+				local v9 = v6[p]
 
-				if v7 and v7.state == "Ready" then
+				if v8 and v8.state == "Ready" then
 					callback({ valid = true })
-				elseif v8 then
-					callback({ valid = false, reason = v8.reason, detail = v8.detail })
+				elseif v9 then
+					callback({ valid = false, reason = v9.reason, detail = v9.detail })
 				else
 					callback({ valid = false, reason = "no_session" })
 				end
@@ -221,14 +266,18 @@ end
 
 Players.PlayerAdded:Connect(onPlayerJoined)
 
-for _, v7 in Players:GetPlayers() do
-	task.spawn(onPlayerJoined, v7)
+for _, v8 in Players:GetPlayers() do
+	task.spawn(onPlayerJoined, v8)
 end
 
 Players.PlayerRemoving:Connect(function(player)
 	v4[player] = nil
+	v7[player] = nil
 	v6[player] = nil
-	v5[player] = nil
+
+	if FFlagRoCaptchaTrace and v5 then
+		v5.endSession(player)
+	end
 end)
 
 local function teleportBack(player, state)
@@ -271,38 +320,38 @@ TeleportService.TeleportInitFailed:Connect(function(player, p, p2: string)
 		return
 	end
 
-	local v7 = v4[player]
+	local v8 = v4[player]
 
-	if v7 and v7.state == "Done" and isTeleporting(v7) and not v7.retryPending then -- inferred equivalent call
+	if v8 and v8.state == "Done" and isTeleporting(v8) and not v8.retryPending then -- inferred equivalent call
 		warn("[RoCaptcha] TeleportInitFailed:", p, p2)
-		local v8
+		local v9
 
-		if v7.serverInstanceId == nil then
-			v8 = false
+		if v8.serverInstanceId == nil then
+			v9 = false
 		else
-			v8 = set2[p] == true
+			v9 = set2[p] == true
 		end
 
-		if v8 then
+		if v9 then
 			warn("[RoCaptcha] Target server unavailable - falling back to any server:", p)
-			v7.serverInstanceId = nil
+			v8.serverInstanceId = nil
 		end
 
-		if set[p] or v8 then
-			if v7.teleportInitRetries >= 3 then
-				giveUpTeleport(v7, "teleport_retries_exhausted:" .. tostring(p)) -- inferred equivalent call
+		if set[p] or v9 then
+			if v8.teleportInitRetries >= 3 then
+				giveUpTeleport(v8, "teleport_retries_exhausted:" .. tostring(p)) -- inferred equivalent call
 			else
-				v7.teleportInitRetries += 1
-				v7.retryPending = true
-				task.wait(2 ^ (v7.teleportInitRetries - 1) * 0.5)
-				v7.retryPending = false
+				v8.teleportInitRetries += 1
+				v8.retryPending = true
+				task.wait(2 ^ (v8.teleportInitRetries - 1) * 0.5)
+				v8.retryPending = false
 
-				if player.Parent and v4[player] == v7 then
-					teleportBack(player, v7)
+				if player.Parent and v4[player] == v8 then
+					teleportBack(player, v8)
 				end
 			end
 		else
-			giveUpTeleport(v7, "teleport_failed:" .. tostring(p)) -- inferred equivalent call
+			giveUpTeleport(v8, "teleport_failed:" .. tostring(p)) -- inferred equivalent call
 		end
 	end
 end)
@@ -315,49 +364,49 @@ function roCaptchaVerify.OnInvoke(player)
 		return { success = false, reason = "invalid_player" }
 	end
 
-	local v7 = v4[player]
+	local v8 = v4[player]
 
-	if not v7 then
+	if not v8 then
 		return { success = false, reason = "no_session" }
 	end
 
-	if v7.state == "Validating" then
+	if v8.state == "Validating" then
 		return { success = false, reason = "not_validated" }
 	end
 
-	if v7.state == "Done" then
-		if isTeleporting(v7) then -- inferred equivalent call
+	if v8.state == "Done" then
+		if isTeleporting(v8) then -- inferred equivalent call
 			return { success = false, reason = "teleport_in_progress" }
 		end
 
-		if teleportBack(player, v7) then
+		if teleportBack(player, v8) then
 			return { success = true }
 		end
 
 		return { success = false, reason = "teleport_error" }
 	else
-		if v7.state ~= "Ready" then
+		if v8.state ~= "Ready" then
 			return { success = false, reason = "already_in_progress" }
 		end
 
-		v7.state = "Verifying"
+		v8.state = "Verifying"
 
-		local challengeId = v7.challengeId
-		local v8, v9 = callVerify(challengeId, player.UserId) -- inferred equivalent call
+		local challengeId = v8.challengeId
+		local v9, v10 = callVerify(challengeId, player.UserId) -- inferred equivalent call
 
-		if not v8 then
-			v7.state = "Ready"
+		if not v9 then
+			v8.state = "Ready"
 			return { success = false, reason = "verify_error" }
 		end
 
-		if v9.verified == true then
+		if v10.verified == true then
 			if not callGcsContinue(challengeId) then -- inferred equivalent call
 				warn("[RoCaptcha] continue failed - teleporting anyway")
 			end
 
-			v7.state = "Done"
+			v8.state = "Done"
 
-			if not player.Parent or teleportBack(player, v7) then
+			if not player.Parent or teleportBack(player, v8) then
 				return { success = true }
 			end
 
@@ -365,12 +414,12 @@ function roCaptchaVerify.OnInvoke(player)
 		end
 
 		if v then
-			reject(player, "verify_failed", v9.failureReason) -- inferred equivalent call
+			reject(player, "verify_failed", v10.failureReason) -- inferred equivalent call
 		else
-			kick(player, "verify_failed:" .. tostring(v9.failureReason)) -- inferred equivalent call
+			kick(player, "verify_failed:" .. tostring(v10.failureReason)) -- inferred equivalent call
 		end
 
-		return { success = false, reason = "verify_failed", detail = v9.failureReason }
+		return { success = false, reason = "verify_failed", detail = v10.failureReason }
 	end
 end
 
@@ -389,10 +438,10 @@ if defineFastFlag then
 			return { valid = false, reason = "no_session" }
 		end
 
-		local v7, v8 = startValidation(player):await() -- inferred equivalent call
+		local v8, v9 = startValidation(player):await() -- inferred equivalent call
 
-		if v7 then
-			return v8
+		if v8 then
+			return v9
 		end
 
 		return { valid = false, reason = "no_session" }

@@ -25,6 +25,11 @@ local ButtonTypes = Enums.ButtonTypes
 local TextKeys = require(UserList.Common.TextKeys)
 require(UserList.Common.Types)
 local friendingActions = require(UserList.Cta.friendingActions)
+local useFriendingHandlers = require(UserList.Hooks.useFriendingHandlers)
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagUserListClientRowProps = SharedFlags2.FFlagUserListClientRowProps
+local ToastRodux = require(parent.ToastRodux)
+local SetCurrentToastMessage = ToastRodux.Actions.SetCurrentToastMessage
 
 local notificationTypeList = GuiService:GetNotificationTypeList()
 
@@ -88,6 +93,29 @@ local function useCtaActionHandlers(data)
 		v = nil
 	end
 
+	local v2
+
+	if FFlagUserListClientRowProps then
+		v2 = useFriendingHandlers({
+			showToast = React.useCallback(function(toastMessage: string, flag: boolean)
+				local toastIcon
+
+				if not flag then
+					toastIcon = friendingActions.FRIEND_ADD_ICON
+				end
+
+				dispatch(SetCurrentToastMessage({
+					toastMessage = toastMessage,
+					toastIcon = toastIcon,
+					isLocalized = true
+				}))
+			end, { dispatch }),
+			friendshipOriginSourceType = friendshipOriginSourceType
+		})
+	else
+		v2 = nil
+	end
+
 	return React.useMemo(function()
 		return {
 			[ButtonTypes.Chat] = function(userId: string, p: number?)
@@ -120,14 +148,22 @@ local function useCtaActionHandlers(data)
 					reportCtaActivated(analytics, ButtonTypes.Add, p, p2)
 				end
 
-				friendingActions.executeAddFriend({
-					dispatch = dispatch,
-					targetUserId = p,
-					friendshipOriginSourceType = friendshipOriginSourceType,
-					localized = localized
-				}):finally(function()
-					ref.current[p] = nil
-				end)
+				if FFlagUserListClientRowProps then
+					v2[ButtonTypes.Add](p, function()
+						friendingActions.refreshCTA(p)
+					end):finally(function()
+						ref.current[p] = nil
+					end)
+				else
+					friendingActions.executeAddFriend({
+						dispatch = dispatch,
+						targetUserId = p,
+						friendshipOriginSourceType = friendshipOriginSourceType,
+						localized = localized
+					}):finally(function()
+						ref.current[p] = nil
+					end)
+				end
 			end,
 			[ButtonTypes.Accept] = function(p: string, p2: number?)
 				if ref.current[p] then
@@ -144,13 +180,21 @@ local function useCtaActionHandlers(data)
 					reportCtaActivated(analytics, ButtonTypes.Accept, p, p2)
 				end
 
-				friendingActions.executeAcceptFriendRequest({
-					dispatch = dispatch,
-					targetUserId = p,
-					localized = localized
-				}):finally(function()
-					ref.current[p] = nil
-				end)
+				if FFlagUserListClientRowProps then
+					v2[ButtonTypes.Accept](p, function()
+						friendingActions.refreshCTA(p)
+					end):finally(function()
+						ref.current[p] = nil
+					end)
+				else
+					friendingActions.executeAcceptFriendRequest({
+						dispatch = dispatch,
+						targetUserId = p,
+						localized = localized
+					}):finally(function()
+						ref.current[p] = nil
+					end)
+				end
 			end,
 			[ButtonTypes.Dismiss] = function(p: string, p2: number?)
 				if ref.current[p] then
@@ -167,13 +211,21 @@ local function useCtaActionHandlers(data)
 					reportCtaActivated(analytics, ButtonTypes.Dismiss, p, p2)
 				end
 
-				friendingActions.executeDeclineFriendRequest({
-					dispatch = dispatch,
-					targetUserId = p,
-					localized = localized
-				}):finally(function()
-					ref.current[p] = nil
-				end)
+				if FFlagUserListClientRowProps then
+					v2[ButtonTypes.Dismiss](p, function()
+						friendingActions.refreshCTA(p)
+					end):finally(function()
+						ref.current[p] = nil
+					end)
+				else
+					friendingActions.executeDeclineFriendRequest({
+						dispatch = dispatch,
+						targetUserId = p,
+						localized = localized
+					}):finally(function()
+						ref.current[p] = nil
+					end)
+				end
 			end,
 			[ButtonTypes.View] = FFlagUserListRowViewCta and function(userId: string, p: number?)
 				if FFlagUserListCtaAnalyticsEnabled and onCtaActivated ~= nil then
@@ -194,7 +246,8 @@ local function useCtaActionHandlers(data)
 		onCtaActivated,
 		chatEntryPoint,
 		analytics,
-		v
+		v,
+		v2
 	})
 end
 

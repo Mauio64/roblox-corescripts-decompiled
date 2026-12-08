@@ -44,6 +44,9 @@ else
 	entityType = nil
 end
 
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagFriendsDeepLinkScrollToCandidates = SharedFlags2.FFlagFriendsDeepLinkScrollToCandidates
+
 local defineFastInt = game:DefineFastInt("FriendsLandingPageSize", 50)
 local v = { skipFetch = true }
 
@@ -79,12 +82,20 @@ function FriendsLandingContainer(_)
 	local v5 = React.useContext(FriendsLandingContext.Context)
 
 	local v6 = useFriendsListOrderedByPresence({ userId = v3, pageSize = defineFastInt })
-	local v7
+
+	local v7 = false
+	local v8
 
 	if FFlagConnectionManagementChips then
-		v7 = useDecoratedTrustedConnections(v6.onlineFriends)
+		if FFlagFriendsDeepLinkScrollToCandidates then
+			local v9 = useDecoratedTrustedConnections(v6.onlineFriends)
+			v8 = v9.friends
+			v7 = v9.isLoading
+		else
+			v8 = useDecoratedTrustedConnections(v6.onlineFriends)
+		end
 	else
-		v7 = nil
+		v8 = nil
 	end
 
 	local useMemo = React.useMemo
@@ -106,7 +117,7 @@ function FriendsLandingContainer(_)
 		end
 
 		if FFlagConnectionManagementChips and v5.filter == filterStates.Trusted then
-			return v7 or {}
+			return v8 or {}
 		end
 
 		local onlineFriends = v6.onlineFriends
@@ -115,18 +126,18 @@ function FriendsLandingContainer(_)
 		end))
 	end
 
-	local v8
+	local v9
 
 	if FFlagConnectionManagementChips then
-		v8 = { v5.filter, v6.onlineFriends, v6.offlineFriends, v7 }
+		v9 = { v5.filter, v6.onlineFriends, v6.offlineFriends, v8 }
 	else
-		v8 = { v5.filter, v6.onlineFriends, v6.offlineFriends }
+		v9 = { v5.filter, v6.onlineFriends, v6.offlineFriends }
 	end
 
-	local v9 = useMemo(fn, v8)
+	local v10 = useMemo(fn, v9)
 
-	local v10 = React.useMemo(function()
-		return Cryo.List.map(v9, function(p, _)
+	local v11 = React.useMemo(function()
+		return Cryo.List.map(v10, function(p, _)
 			local rbxthumbWithTypeSizeAndOptions = getRbxthumbWithTypeSizeAndOptions(
 				p.id,
 				userLibConstants.RbxthumbTypes.Avatar,
@@ -140,7 +151,7 @@ function FriendsLandingContainer(_)
 				userPresenceType = presenceType.Offline
 			end
 
-			local v10 = {
+			local v11 = {
 				id = p.id,
 				type = 0,
 				username = "",
@@ -149,39 +160,46 @@ function FriendsLandingContainer(_)
 				universeId = 0,
 				lastLocation = 0
 			}
-			local v11
+			local v12
 
 			if FFlagFriendsPageUserListCtaEnabled then
-				v11 = entityType.User
+				v12 = entityType.User
 			end
 
-			v10.type = v11
+			v11.type = v12
 
-			v10.thumbnail = rbxthumbWithTypeSizeAndOptions
+			v11.thumbnail = rbxthumbWithTypeSizeAndOptions
 
-			v10.userPresenceType = userPresenceType
+			v11.userPresenceType = userPresenceType
 			local universeId
 
 			if p.presence then
 				universeId = p.presence.universeId or nil
 			end
 
-			v10.universeId = universeId
+			v11.universeId = universeId
 			local lastLocation
 
 			if p.presence then
 				lastLocation = p.presence.lastLocation
 			end
 
-			v10.lastLocation = lastLocation
-			return v10
+			v11.lastLocation = lastLocation
+			return v11
 		end)
-	end, { v9 })
+	end, { v10 })
 
 	local createElement = React.createElement
-	local v11 = {
+	local initialFriendsLoading
+
+	if FFlagFriendsDeepLinkScrollToCandidates then
+		initialFriendsLoading = v6.isLoading or v7
+	end
+
+	local v12 = {
 		totalFriendCount = totalFriendCount,
-		friends = FFlagConnectionManagementChips and not v10 and {} or v10,
+		initialFriendsLoading = initialFriendsLoading,
+		friends = FFlagConnectionManagementChips and not v11 and {} or v11,
 		fetchMoreFriends = 0,
 		refreshFriends = 0,
 		enableDisplayNamePolicy = 0,
@@ -193,12 +211,12 @@ function FriendsLandingContainer(_)
 		fetchMoreFriends = v6.fetchMoreFriends
 	end
 
-	v11.fetchMoreFriends = fetchMoreFriends
-	v11.refreshFriends = v6.refreshFriendsData
+	v12.fetchMoreFriends = fetchMoreFriends
+	v12.refreshFriends = v6.refreshFriendsData
 
-	v11.enableDisplayNamePolicy = enableDisplayNamePolicy
-	v11.localUserId = v3
-	return createElement(FriendsLandingPage, v11)
+	v12.enableDisplayNamePolicy = enableDisplayNamePolicy
+	v12.localUserId = v3
+	return createElement(FriendsLandingPage, v12)
 end
 
 return FriendsLandingContainer

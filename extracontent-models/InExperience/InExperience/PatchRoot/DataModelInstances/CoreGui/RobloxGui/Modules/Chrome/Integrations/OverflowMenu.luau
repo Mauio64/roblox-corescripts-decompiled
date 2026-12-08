@@ -74,14 +74,12 @@ local GetFIntRobloxConnectFtuxDismissDelayMs = require(Chrome.Flags.GetFIntRoblo
 local SharedFlags3 = require(CorePackages.Workspace.Packages.SharedFlags)
 local GetFFlagEnableAppChatInExperience = SharedFlags3.GetFFlagEnableAppChatInExperience
 local GetShouldShowPlatformChatBasedOnPolicy = require(Chrome.Flags.GetShouldShowPlatformChatBasedOnPolicy)
-local defineFastFlag = game:DefineFastFlag("FixInventoryFilledIcon", false)
 
 local Flags = require(Chrome.ChromeShared.Flags)
 local FFlagTokenizeUnibarConstantsWithStyleProvider = Flags.FFlagTokenizeUnibarConstantsWithStyleProvider
 
 local SharedFlags4 = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagKeepSideSheetOpenBesideMenu = SharedFlags4.FFlagKeepSideSheetOpenBesideMenu
-local FFlagShowGameAgeRating = SharedFlags4.FFlagShowGameAgeRating
 
 local InExperienceTopBar = require(CorePackages.Workspace.Packages.InExperienceTopBar)
 local FFlagExperienceAgeRatingBadge = InExperienceTopBar.Flags.FFlagExperienceAgeRatingBadge
@@ -90,8 +88,8 @@ local isSideSheetEnabled = require(CorePackages.Workspace.Packages.InExperienceS
 local FFlagSideSheetFocusNav = SharedFlags4.FFlagSideSheetFocusNav
 local FFlagEnableConsoleExpControls = SharedFlags4.FFlagEnableConsoleExpControls
 
-local defineFastFlag2 = game:DefineFastFlag("AppChatEnabledChromeDropdownFtuxTooltip", false)
-local defineFastFlag3 = game:DefineFastFlag("AvatarSwitcherFtuxTooltip", false)
+local defineFastFlag = game:DefineFastFlag("AppChatEnabledChromeDropdownFtuxTooltip", false)
+local defineFastFlag2 = game:DefineFastFlag("AvatarSwitcherFtuxTooltip", false)
 local fFlagEnableInExperienceShop = game:DefineFastFlag("InExperienceShopFtuxTooltip", false)
 	and SharedFlags4.FFlagEnableInExperienceShop
 
@@ -157,7 +155,7 @@ local freeTrialToolTipChrome = FFlagEnableAnyFreeTrialToolTip and function(props
 	})
 end or nil
 
-local v = GetFFlagEnableAppChatInExperience() and defineFastFlag2 and GetShouldShowPlatformChatBasedOnPolicy()
+local v = GetFFlagEnableAppChatInExperience() and defineFastFlag and GetShouldShowPlatformChatBasedOnPolicy()
 
 local SharedExperimentDefinition = require(CorePackages.Workspace.Packages.SharedExperimentDefinition)
 local isInExperienceUIVREnabled = SharedExperimentDefinition.isInExperienceUIVREnabled
@@ -343,11 +341,7 @@ end
 v8.isActivated = isActivated3
 v8.components = {
 	Icon = function(_)
-		return CommonIcon(
-			"icons/menu/inventoryOff",
-			defineFastFlag and "icons/menu/inventoryOn" or "icons/menu/inventory",
-			v7
-		)
+		return CommonIcon("icons/menu/inventoryOff", "icons/menu/inventoryOn", v7)
 	end
 }
 local v9 = Service:register(v8)
@@ -459,18 +453,9 @@ function HamburgerButton(p)
 		})
 	end
 
-	local v15
-
-	if FFlagShowGameAgeRating then
-		v15 = useAppPolicy(function(p2)
-			return p2.getShowGameAgeRating()
-		end)
-	else
-		v15 = useAppPolicy(function(p2)
-			return p2.getShowBadgeOver12()
-		end)
-	end
-
+	local v15 = useAppPolicy(function(p2)
+		return p2.getShowGameAgeRating()
+	end)
 	local v16
 
 	if FFlagExperienceAgeRatingBadge then
@@ -564,7 +549,7 @@ function HamburgerButton(p)
 
 	local v22
 
-	if defineFastFlag3 then
+	if defineFastFlag2 then
 		v22 = React.createElement(AvatarSwitcherFtuxTooltip, { visible = p.visible })
 	end
 

@@ -25,7 +25,16 @@ local getFFlagChatTranslationShowFTUX = require(ExpChat.Flags.getFFlagChatTransl
 local FFlagExpChatPresetChatEnabled = ExpChatShared.Flags.FFlagExpChatPresetChatEnabled
 local FFlagExpChatNewInputBar = require(ExpChat.Flags.FFlagExpChatNewInputBar)
 local getFFlagExpChatAlwaysRunTCS = SharedFlags.getFFlagExpChatAlwaysRunTCS
+local FFlagChatTranslationReadsUserGameSettings = SharedFlags.FFlagChatTranslationReadsUserGameSettings
 local FFlagExpChatUseChannelTabsStore = SharedFlags.FFlagExpChatUseChannelTabsStore
+local v
+
+if FFlagChatTranslationReadsUserGameSettings then
+	v = UserSettings().GameSettings
+else
+	v = TextChatService
+end
+
 local GetChannelTabsStore
 
 if FFlagExpChatUseChannelTabsStore then
@@ -46,7 +55,7 @@ end
 
 function getChatTranslationEnabled()
 	local success, result = pcall(function()
-		return TextChatService.ChatTranslationEnabled
+		return v.ChatTranslationEnabled
 	end)
 
 	return success and result
@@ -54,7 +63,7 @@ end
 
 function getChatTranslationToggleEnabled()
 	local success, result = pcall(function()
-		return TextChatService.ChatTranslationToggleEnabled
+		return v.ChatTranslationToggleEnabled
 	end)
 
 	return success and result
@@ -66,13 +75,13 @@ function shouldShowChatTranslationFTUX(): boolean
 	end
 
 	local success, result = pcall(function()
-		return TextChatService.ChatTranslationFTUXShown
+		return v.ChatTranslationFTUXShown
 	end)
 
 	return not (success and result)
 end
 
-local v = shouldShowChatTranslationFTUX()
+local v2 = shouldShowChatTranslationFTUX()
 
 local ChatTranslationFTUX = require(script.Parent.Parent.ChatTranslationFTUX)
 
@@ -110,7 +119,7 @@ function extended:didMount()
 	local function onTextChatServicePropertyChanged(p)
 		if p == "ChatTranslationEnabled" then
 			local success, result = pcall(function()
-				return TextChatService.ChatTranslationEnabled
+				return v.ChatTranslationEnabled
 			end)
 
 			if success then
@@ -122,11 +131,11 @@ function extended:didMount()
 			end
 		elseif p == "ChatTranslationToggleEnabled" then
 			local success, _ = pcall(function()
-				return TextChatService.ChatTranslationToggleEnabled
+				return v.ChatTranslationToggleEnabled
 			end)
 
 			local success2, result = pcall(function()
-				return TextChatService.ChatTranslationEnabled
+				return v.ChatTranslationEnabled
 			end)
 
 			if success then
@@ -142,7 +151,7 @@ function extended:didMount()
 	end
 
 	if not changedConnection then
-		changedConnection = TextChatService.Changed:Connect(onTextChatServicePropertyChanged)
+		changedConnection = v.Changed:Connect(onTextChatServicePropertyChanged)
 	end
 
 	self:setState({
@@ -175,11 +184,11 @@ function extended.render(p)
 
 	local createElement = Roact.createElement
 	local provider = ClientSettings.Provider
-	local v2 = { value = p.props.clientSettings }
+	local v3 = { value = p.props.clientSettings }
 
 	local createFragment = Roact.createFragment
 	local createElement2 = Roact.createElement
-	local v3 = {
+	local v4 = {
 		isChatInputBarVisible = not isChatRegionLocked() and p.props.isChatInputBarVisible,
 		isChatWindowVisible = p.props.isChatWindowVisible,
 		isChannelBarVisible = p.props.isChannelBarVisible,
@@ -210,48 +219,48 @@ function extended.render(p)
 		targetTextChannel = p.props.targetTextChannel
 	end
 
-	v3.targetTextChannel = targetTextChannel
-	local v4 = {
-		appLayout = createElement2(AppLayout, v3),
+	v4.targetTextChannel = targetTextChannel
+	local v5 = {
+		appLayout = createElement2(AppLayout, v4),
 		bubbleChat = element,
 		ChatTranslationFTUX = 0
 	}
 	local chatTranslationFTUX
 
-	if getFFlagChatTranslationShowFTUX() and v and getChatTranslationEnabled() and getChatWindowEnabled() then
+	if getFFlagChatTranslationShowFTUX() and v2 and getChatTranslationEnabled() and getChatWindowEnabled() then
 		chatTranslationFTUX = Roact.createElement(ChatTranslationFTUX, {})
 	end
 
-	v4.ChatTranslationFTUX = chatTranslationFTUX
-	return createElement(provider, v2, { app = createFragment(v4) })
+	v5.ChatTranslationFTUX = chatTranslationFTUX
+	return createElement(provider, v3, { app = createFragment(v5) })
 end
 
-local v2 = RoactRodux.connect(mapStateToProps, mapDispatchToProps)(extended)
+local v3 = RoactRodux.connect(mapStateToProps, mapDispatchToProps)(extended)
 
 local function AppContainerWithSignals(p)
-	local v3 = React.useMemo(function()
+	local v4 = React.useMemo(function()
 		return Signals.createComputed(function(p2)
 			local channelTabsState = GetChannelTabsStore(false).getChannelTabsState(p2)
-			local v3
+			local v4
 
 			if channelTabsState.selectedTabName then
-				v3 = channelTabsState.allChannelTabs[channelTabsState.selectedTabName]
+				v4 = channelTabsState.allChannelTabs[channelTabsState.selectedTabName]
 			end
 
 			return {
 				isGlobalTabSelected = channelTabsState.selectedTabName == "RBXGlobal",
-				selectedTabType = v3 and v3.type or nil,
+				selectedTabType = v4 and v4.type or nil,
 				hasGlobalChannelTab = channelTabsState.allChannelTabs.RBXGlobal ~= nil,
 				hasFriendsChannelTab = channelTabsState.allChannelTabs[FriendsChatTabName] ~= nil
 			}
 		end, tutils.deepEqual)
 	end, {})
-	local v4 = SignalsReact.useSignalState(v3)
-	return React.createElement(v2, Cryo.Dictionary.union(p, v4))
+	local v5 = SignalsReact.useSignalState(v4)
+	return React.createElement(v3, Cryo.Dictionary.union(p, v5))
 end
 
 if FFlagExpChatUseChannelTabsStore then
 	return AppContainerWithSignals
 end
 
-return v2
+return v3

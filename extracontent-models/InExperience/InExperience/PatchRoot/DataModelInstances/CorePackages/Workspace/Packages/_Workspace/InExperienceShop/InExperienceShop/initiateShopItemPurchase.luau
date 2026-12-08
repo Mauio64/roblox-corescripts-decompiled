@@ -9,7 +9,7 @@ local getShopPurchasePayload = require(InExperienceShop.Utils.getShopPurchasePay
 local FFlagCategoryLoggingInShopPurchase = require(InExperienceShop.Flags.FFlagCategoryLoggingInShopPurchase)
 local FFlagEnableNotificationsBuyModalSurface = require(InExperienceShop.Flags.FFlagEnableNotificationsBuyModalSurface)
 
-local FFlagEnablePurchasePayloadInExperienceShop = SharedFlags.FFlagEnablePurchasePayloadInExperienceShop
+local EngineFeatureEnablePurchasePayload = SharedFlags.EngineFeatureEnablePurchasePayload
 local FFlagSkipBuyDelayForExperienceShop = SharedFlags.FFlagSkipBuyDelayForExperienceShop
 
 require(InExperienceShop.Types)
@@ -28,7 +28,7 @@ local function initiateShopItemPurchase(id: string, p, p2: string?, p3, p4)
 		or nil
 	local purchasePayload
 
-	if FFlagEnablePurchasePayloadInExperienceShop then
+	if EngineFeatureEnablePurchasePayload then
 		if not FFlagCategoryLoggingInShopPurchase then
 			p3 = nil
 		end

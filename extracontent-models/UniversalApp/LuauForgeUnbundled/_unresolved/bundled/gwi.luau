@@ -1,1 +1,11 @@
-return (require("@game/CorePackages/Packages/_Index/MarkdownCore/MarkdownCore"))
+return {
+	SetUserIdentifierAndType = "SetUserIdentifierAndType",
+	IncrementLoginAttempts = "IncrementLoginAttempts",
+	ResetLoginAttempts = "ResetLoginAttempts",
+	SetAvailableLoginMethods = "SetAvailableLoginMethods",
+	UpdateCredentialsProtocolStatus = "UpdateCredentialsProtocolStatus",
+	SetCredentialAutoPopupShown = "SetCredentialAutoPopupShown",
+	SetComponentState = "SetComponentState",
+	ForceLoginByUsername = "ForceLoginByUsername",
+	ClearForcedUsernameOverride = "ClearForcedUsernameOverride"
+}

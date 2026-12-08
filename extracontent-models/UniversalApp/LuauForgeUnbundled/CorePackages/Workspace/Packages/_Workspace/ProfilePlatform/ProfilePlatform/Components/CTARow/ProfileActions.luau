@@ -29,6 +29,7 @@ local SupportedProfileTypes = require("@game/CorePackages/Workspace/Packages/_Wo
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags")
 local fFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
 local fFlagJoinabilityCTARefactor = SharedFlags.FFlagJoinabilityCTARefactor
+local FFlagDisableProfilePlayExperienceAction = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagDisableProfilePlayExperienceAction")
 
 local result = {}
 
@@ -61,7 +62,7 @@ if fFlagFriendsCallingClientGate_DEV then
 	table.insert(modules, CallAction)
 end
 
-if fFlagJoinabilityCTARefactor then
+if fFlagJoinabilityCTARefactor and not FFlagDisableProfilePlayExperienceAction then
 	table.insert(modules, PlayExperienceAction)
 end
 

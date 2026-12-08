@@ -7,8 +7,8 @@ local RoactUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/Pro
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 
-local getDeepValue = require("@luauforge/bundled/fhQ").SocialLibraries.config({}).Dictionary.getDeepValue
-local module6 = require("@luauforge/bundled/fuE")
+local getDeepValue = require("@luauforge/bundled/dUQ").SocialLibraries.config({}).Dictionary.getDeepValue
+local module6 = require("@luauforge/bundled/fCz")
 
 local Experiences = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/Experiences/Experiences")
 local ExperiencesSkeleton = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/Experiences/ExperiencesSkeleton")

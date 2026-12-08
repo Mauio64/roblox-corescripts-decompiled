@@ -10,6 +10,7 @@ local defineFastInt = game:DefineFastInt("ProductPurchaseContainerFPSDuration", 
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags")
 local fIntTTIUnifiedPurchaseSamplingRate = SharedFlags.FIntTTIUnifiedPurchaseSamplingRate
 local fFlagEnableEdpPreviewPurchaseSurface = SharedFlags.FFlagEnableEdpPreviewPurchaseSurface
+local fFlagEnableExperienceStorePurchaseSurface = SharedFlags.FFlagEnableExperienceStorePurchaseSurface
 local FFlagEnableInExperiencePurchaseModalMetrics = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Flags/FFlagEnableInExperiencePurchaseModalMetrics")
 
 local set = {
@@ -25,14 +26,18 @@ if fFlagEnableEdpPreviewPurchaseSurface then
 	set[enums.ProductPurchaseSurface.EDPPreview] = true
 end
 
-function LUAUFORGE_MODULE_GLOBALS_bmB_emitPerformanceMetrics(p2, p3)
+if fFlagEnableExperienceStorePurchaseSurface then
+	set[enums.ProductPurchaseSurface.ExperienceStore] = true
+end
+
+function LUAUWEAVE_MODULE_GLOBALS_bob_emitPerformanceMetrics(p2, p3)
 	if p3 ~= nil and set[p3] then
-		LUAUFORGE_MODULE_GLOBALS_bmB_emitFPSMetrics(p2, p3)
-		LUAUFORGE_MODULE_GLOBALS_bmB_emitTTIMetrics(p3)
+		LUAUWEAVE_MODULE_GLOBALS_bob_emitFPSMetrics(p2, p3)
+		LUAUWEAVE_MODULE_GLOBALS_bob_emitTTIMetrics(p3)
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_bmB_emitFPSMetrics(p2, p3)
+function LUAUWEAVE_MODULE_GLOBALS_bob_emitFPSMetrics(p2, p3)
 	intervalPerformanceTracker:startTracking(
 		Constants.PerformanceMetrics.Prefix.UnifiedPurchaseModal .. "_" .. p2 .. "_" .. p3,
 		defineFastInt,
@@ -50,11 +55,11 @@ function LUAUFORGE_MODULE_GLOBALS_bmB_emitFPSMetrics(p2, p3)
 	)
 end
 
-function LUAUFORGE_MODULE_GLOBALS_bmB_emitTTIMetrics(p2)
+function LUAUWEAVE_MODULE_GLOBALS_bob_emitTTIMetrics(p2)
 	local ttiEventName = getTTIEventName(p2)
 	timeToInteractiveTracker.trackEnd(ttiEventName, {
 		samplingRateOverride = fIntTTIUnifiedPurchaseSamplingRate
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_bmB_emitPerformanceMetrics
+return LUAUWEAVE_MODULE_GLOBALS_bob_emitPerformanceMetrics

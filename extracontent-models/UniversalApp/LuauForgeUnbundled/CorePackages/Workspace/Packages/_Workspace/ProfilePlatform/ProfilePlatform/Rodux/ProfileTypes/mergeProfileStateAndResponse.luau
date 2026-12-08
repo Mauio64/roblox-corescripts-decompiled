@@ -2,7 +2,7 @@ local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePl
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Enums")
 require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Types")
-local module2 = require("@luauforge/bundled/foj")
+local module2 = require("@luauforge/bundled/fwt")
 
 local FFlagProfilePlatformEnableLazyLoadingComponents = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformEnableLazyLoadingComponents")
 

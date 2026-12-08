@@ -18,16 +18,14 @@ local FFlagTopBarSignalizeKeepOutAreas = CoreGuiCommon.Flags.FFlagTopBarSignaliz
 local InExperienceTopBar = require(CorePackages.Workspace.Packages.InExperienceTopBar)
 local ExperienceAgeRatingBadge = require(CorePackages.Workspace.Packages.InExperienceTopBar.ExperienceAgeRatingBadge)
 local FFlagExperienceAgeRatingBadge = InExperienceTopBar.Flags.FFlagExperienceAgeRatingBadge
-local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagShowGameAgeRating = SharedFlags.FFlagShowGameAgeRating
-local v = FFlagExperienceAgeRatingBadge and FFlagShowGameAgeRating
+
 local FFlagTopBarRefactor = InExperienceTopBar.Flags.FFlagTopBarRefactor
 
 local function MenuIconWrapper(p)
-	local v2
+	local v
 
 	if FFlagTopBarSignalizeKeepOutAreas then
-		v2 = CoreGuiCommon.Stores.GetKeepOutAreasStore(false)
+		v = CoreGuiCommon.Stores.GetKeepOutAreasStore(false)
 	end
 
 	local iconScale = useSelector(function(p2)
@@ -43,7 +41,7 @@ local function MenuIconWrapper(p)
 	end
 
 	local createElement = React.createElement
-	local v3 = {
+	local v2 = {
 		layout = p.layout,
 		iconScale = iconScale,
 		showBadgeOver12 = p.showBadgeOver12,
@@ -52,28 +50,28 @@ local function MenuIconWrapper(p)
 	local onAreaChanged
 
 	if FFlagTopBarSignalizeKeepOutAreas then
-		onAreaChanged = v2.setKeepOutArea
+		onAreaChanged = v.setKeepOutArea
 	end
 
-	v3.onAreaChanged = onAreaChanged
-	return (createElement(MenuIcon, v3))
+	v2.onAreaChanged = onAreaChanged
+	return (createElement(MenuIcon, v2))
 end
 
 local function VRBottomUnibar(p)
-	local v2 = v and p.showBadgeOver12 == true
+	local v = FFlagExperienceAgeRatingBadge and p.showBadgeOver12 == true
+	local v2 = nil
 	local v3 = nil
-	local v4 = nil
-	local v5
+	local v4
 
-	if FFlagExperienceAgeRatingBadge and FFlagShowGameAgeRating then
-		local v6
-		v3, v6 = React.useBinding(true)
-		v4 = v6
-		v5 = React.useCallback(function(p2)
-			v4(p2.GroupTransparency < 1)
-		end, { v4 })
+	if FFlagExperienceAgeRatingBadge then
+		local v5
+		v2, v5 = React.useBinding(true)
+		v3 = v5
+		v4 = React.useCallback(function(p2)
+			v3(p2.GroupTransparency < 1)
+		end, { v3 })
 	else
-		v5 = nil
+		v4 = nil
 	end
 
 	if not Panel3DInSpatialUI then
@@ -81,7 +79,7 @@ local function VRBottomUnibar(p)
 	end
 
 	local createElement = React.createElement
-	local v6 = {
+	local v5 = {
 		panelType = PanelType.BottomBar,
 		keepVisibleWhenTopBarHidden = 0,
 		controlsVisible = 0,
@@ -90,35 +88,35 @@ local function VRBottomUnibar(p)
 	}
 	local keepVisibleWhenTopBarHidden
 
-	if v then
-		keepVisibleWhenTopBarHidden = v2
+	if FFlagExperienceAgeRatingBadge then
+		keepVisibleWhenTopBarHidden = v
 	end
 
-	v6.keepVisibleWhenTopBarHidden = keepVisibleWhenTopBarHidden
+	v5.keepVisibleWhenTopBarHidden = keepVisibleWhenTopBarHidden
 	local controlsVisible
 
-	if v then
-		controlsVisible = v3
+	if FFlagExperienceAgeRatingBadge then
+		controlsVisible = v2
 	end
 
-	v6.controlsVisible = controlsVisible
-	function v6.renderFunction(vector2: Vector2)
+	v5.controlsVisible = controlsVisible
+	function v5.renderFunction(vector2: Vector2)
 		local createElement2 = React.createElement
-		local v7 = {}
-		v7.Name = v and "AnimatablePanelManagedContent" or nil
+		local v6 = {}
+		v6.Name = FFlagExperienceAgeRatingBadge and "AnimatablePanelManagedContent" or nil
 		local visible
 
-		if v then
-			visible = v3
+		if FFlagExperienceAgeRatingBadge then
+			visible = v2
 		end
 
-		v7.Visible = visible
-		v7[React.Change.GroupTransparency] = v5
-		v7.BackgroundTransparency = 1
-		v7.BorderSizePixel = 0
+		v6.Visible = visible
+		v6[React.Change.GroupTransparency] = v4
+		v6.BackgroundTransparency = 1
+		v6.BorderSizePixel = 0
 		local udim
 
-		if v then
+		if FFlagExperienceAgeRatingBadge then
 			udim = UDim2.fromOffset(0, vector2.Y)
 		elseif FFlagTopBarRefactor then
 			udim = UDim2.new(1, 0, 0, 0)
@@ -126,18 +124,18 @@ local function VRBottomUnibar(p)
 			udim = UDim2.new(1, 0, 1, 0)
 		end
 
-		v7.Size = udim
+		v6.Size = udim
 		local automaticSize
 
-		if v then
+		if FFlagExperienceAgeRatingBadge then
 			automaticSize = Enum.AutomaticSize.X
 		elseif FFlagTopBarRefactor then
 			automaticSize = Enum.AutomaticSize.Y
 		end
 
-		v7.AutomaticSize = automaticSize
+		v6.AutomaticSize = automaticSize
 
-		local v8 = {
+		local v7 = {
 			ListLayout = React.createElement("UIListLayout", {
 				FillDirection = Enum.FillDirection.Horizontal,
 				HorizontalAlignment = Enum.HorizontalAlignment.Center,
@@ -161,7 +159,7 @@ local function VRBottomUnibar(p)
 			}, {
 				MenuIcon = React.createElement(MenuIconWrapper, {
 					layout = 1,
-					showBadgeOver12 = p.showBadgeOver12 and not v2
+					showBadgeOver12 = p.showBadgeOver12 and not v
 				})
 			})
 		else
@@ -176,15 +174,15 @@ local function VRBottomUnibar(p)
 				{
 					MenuIcon = React.createElement(MenuIconWrapper, {
 						layout = 1,
-						showBadgeOver12 = p.showBadgeOver12 and not v2
+						showBadgeOver12 = p.showBadgeOver12 and not v
 					})
 				}
 			)
 		end
 
-		v8.MenuIconFrame = menuIconFrame
+		v7.MenuIconFrame = menuIconFrame
 
-		v8.UnibarFrame = React.createElement(
+		v7.UnibarFrame = React.createElement(
 			"Frame",
 			{
 				BackgroundTransparency = 1,
@@ -200,15 +198,15 @@ local function VRBottomUnibar(p)
 				})
 			}
 		)
-		local element = createElement2(v and "CanvasGroup" or "Frame", v7, v8)
+		local element = createElement2(FFlagExperienceAgeRatingBadge and "CanvasGroup" or "Frame", v6, v7)
 
-		if not v then
+		if not FFlagExperienceAgeRatingBadge then
 			return element
 		end
 
 		local createElement3 = React.createElement
-		local v9 = { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }
-		local v10 = {
+		local v8 = { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }
+		local v9 = {
 			Layout = React.createElement("UIListLayout", {
 				FillDirection = Enum.FillDirection.Horizontal,
 				HorizontalAlignment = Enum.HorizontalAlignment.Center,
@@ -221,19 +219,19 @@ local function VRBottomUnibar(p)
 		}
 		local ageRating
 
-		if v2 then
+		if v then
 			ageRating = React.createElement(ExperienceAgeRatingBadge, {
 				universeId = tostring(game.GameId),
 				layoutOrder = 1
 			})
 		end
 
-		v10.AgeRating = ageRating
-		return createElement3("Frame", v9, v10)
+		v9.AgeRating = ageRating
+		return createElement3("Frame", v8, v9)
 	end
 
-	v6.requireCanvasGroup = not v
-	return createElement(Panel3DInSpatialUI, v6)
+	v5.requireCanvasGroup = not FFlagExperienceAgeRatingBadge
+	return createElement(Panel3DInSpatialUI, v5)
 end
 
 return React.memo(VRBottomUnibar)

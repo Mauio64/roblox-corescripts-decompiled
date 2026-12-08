@@ -47,7 +47,7 @@ return {
 	end,
 	clickAction = MarketplaceUnifiedActionNumbers.UI_ELEMENT_CLICK,
 	impressionAction = MarketplaceUnifiedActionNumbers.UI_ELEMENT_IMPRESSION,
-	successAction = 12,
-	failureAction = 13,
+	successAction = MarketplaceUnifiedActionNumbers.SUCCESS,
+	failureAction = MarketplaceUnifiedActionNumbers.FAILURE,
 	trialElement = "GAME_PASS_TRIAL"
 }

@@ -10,7 +10,7 @@ local styledTextLabel = UIBlox.App.Text.StyledTextLabel
 local buttonType = UIBlox.App.Button.Enum.ButtonType
 local useStyle = UIBlox.Core.Style.useStyle
 
-function LUAUFORGE_MODULE_GLOBALS_bNp_AccountSettingsUpsell(props)
+function LUAUWEAVE_MODULE_GLOBALS_bPg_AccountSettingsUpsell(props)
 	local onCloseModal = props.onCloseModal
 	local onCloseModal2 = props.onCloseModal
 	local localizationStrings = props.localizationStrings
@@ -99,8 +99,8 @@ function LUAUFORGE_MODULE_GLOBALS_bNp_AccountSettingsUpsell(props)
 	})
 end
 
-LUAUFORGE_MODULE_GLOBALS_bNp_AccountSettingsUpsell = RoactRodux.connect(function(p2, p3)
+LUAUWEAVE_MODULE_GLOBALS_bPg_AccountSettingsUpsell = RoactRodux.connect(function(p2, p3)
 	return { screenSize = p2.ScreenSize }
-end)(LUAUFORGE_MODULE_GLOBALS_bNp_AccountSettingsUpsell)
+end)(LUAUWEAVE_MODULE_GLOBALS_bPg_AccountSettingsUpsell)
 
-return LUAUFORGE_MODULE_GLOBALS_bNp_AccountSettingsUpsell
+return LUAUWEAVE_MODULE_GLOBALS_bPg_AccountSettingsUpsell

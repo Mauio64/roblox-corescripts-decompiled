@@ -22,6 +22,8 @@ local useOverlay = Foundation.Hooks.useOverlay
 local BuildOverflowMenuScreens = require(script.Parent.BuildOverflowMenuScreens)
 local FFlagBuildExperiencePageImpressions = require(BuildExperience.Flags.FFlagBuildExperiencePageImpressions)
 local useBuildPageImpression = require(BuildExperience.Telemetry.useBuildPageImpression)
+local getCreatorCreditUsageImpressionParameters = require(BuildExperience.Telemetry.getCreatorCreditUsageImpressionParameters)
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceAdsAndRobuxTelemetry)
 local FFlagBuildExperienceMonetizationNativeUI = require(BuildExperience.Flags.FFlagBuildExperienceMonetizationNativeUI)
 local FFlagBuildExperienceModelPicker = require(BuildExperience.Flags.FFlagBuildExperienceModelPicker)
 local PrivateInvitesPickerContainer = require(BuildExperience.Components.PrivateInvitesPicker.PrivateInvitesPickerContainer)
@@ -147,7 +149,14 @@ local function BuildCreatorCreditScreen(p)
 	local screenProps = p.screenProps
 
 	if FFlagBuildExperiencePageImpressions then
-		useBuildPageImpression("creator-credit-ai-usage", screenProps.target)
+		local target = screenProps.target
+		local v2
+
+		if FFlagBuildExperienceAdsAndRobuxTelemetry then
+			v2 = getCreatorCreditUsageImpressionParameters(screenProps.usageEntryContext)
+		end
+
+		useBuildPageImpression("creator-credit-ai-usage", target, nil, v2)
 	end
 
 	local pageTitle = useLocalization({ pageTitle = LocalizationStrings.CREATOR_CREDIT_PAGE_TITLE }).pageTitle
@@ -293,6 +302,14 @@ local function getScreenTarget(activePage) -- 1 equivalent call inferred from th
 	return activePage.target
 end
 
+local function getUsageEntryContext(activePage) -- 1 equivalent call inferred from this helper
+	if activePage == nil or activePage.type ~= "creator-credit" then
+		return nil
+	end
+
+	return activePage.entryContext
+end
+
 local function BuildPillMenuPageHost(props)
 	local privateInvitesPageTitle = useLocalization({
 		privateInvitesPageTitle = LocalizationStrings.PRIVATE_INVITES_PAGE_TITLE
@@ -380,23 +397,35 @@ local function BuildPillMenuPageHost(props)
 			}
 		)
 	else
-		page = React.createElement(
+		local createElement = React.createElement
+
+		local createElement2 = React.createElement
+
+		local createElement3 = React.createElement
+		local screenProps = {
+			initialPage = initialPage,
+			initialScreen = initialScreen,
+			target = screenTarget or props.target,
+			subagentTaskState = subagentTaskState,
+			onClose = props.onClose,
+			onOpenChat = props.onOpenChat,
+			showPreviewButton = false,
+			isPillMenu = true,
+			usageEntryContext = 0
+		}
+		local usageEntryContext
+
+		if FFlagBuildExperienceAdsAndRobuxTelemetry then
+			usageEntryContext = getUsageEntryContext(props.activePage) -- inferred equivalent call
+		end
+
+		screenProps.usageEntryContext = usageEntryContext
+		page = createElement(
 			View,
 			{ ZIndex = 10, tag = "size-full bg-surface-0", testId = "build-pill-menu-page-view" },
 			{
-				Content = React.createElement(View, { tag = "size-full margin-top-large" }, {
-					Navigator = React.createElement(appContainer, {
-						screenProps = {
-							initialPage = initialPage,
-							initialScreen = initialScreen,
-							target = screenTarget or props.target,
-							subagentTaskState = subagentTaskState,
-							onClose = props.onClose,
-							onOpenChat = props.onOpenChat,
-							showPreviewButton = false,
-							isPillMenu = true
-						}
-					})
+				Content = createElement2(View, { tag = "size-full margin-top-large" }, {
+					Navigator = createElement3(appContainer, { screenProps = screenProps })
 				})
 			}
 		)

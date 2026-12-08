@@ -426,6 +426,7 @@ end
 
 local class = {}
 class.__index = class
+
 function class.new(p2, p3, p4, p5, p6, p7)
 	local v12 = {
 		_metricsData = {},

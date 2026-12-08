@@ -13,7 +13,7 @@ local GenericChallengeService = game:GetService("GenericChallengeService")
 local defineFastFlag = game:DefineFastFlag("FFlagEnableMutexOnGenericChallengeInterceptorMount", false)
 local v5 = false
 
-function LUAUFORGE_MODULE_GLOBALS_bJz_challengeRequiredEventHandler(p2, p3, p4)
+function LUAUWEAVE_MODULE_GLOBALS_bLq_challengeRequiredEventHandler(p2, p3, p4)
 	if FFlagEnableRenderNativeChallenge and RenderNativeChallenge.canRenderNativeChallenge(p3) then
 		RenderNativeChallenge.render({
 			challengeId = p2,
@@ -60,9 +60,9 @@ return function()
 	if defineFastFlag then
 		if not v5 then
 			v5 = true
-			GenericChallengeService.ChallengeRequiredEvent:Connect(LUAUFORGE_MODULE_GLOBALS_bJz_challengeRequiredEventHandler)
+			GenericChallengeService.ChallengeRequiredEvent:Connect(LUAUWEAVE_MODULE_GLOBALS_bLq_challengeRequiredEventHandler)
 		end
 	else
-		GenericChallengeService.ChallengeRequiredEvent:Connect(LUAUFORGE_MODULE_GLOBALS_bJz_challengeRequiredEventHandler)
+		GenericChallengeService.ChallengeRequiredEvent:Connect(LUAUWEAVE_MODULE_GLOBALS_bLq_challengeRequiredEventHandler)
 	end
 end

@@ -15,12 +15,15 @@ local useTokens = Foundation.Hooks.useTokens
 
 local v = { anchorPoint = Vector2.new(0, 0), layoutOrder = 1, position = UDim2.fromScale(0, 0) }
 
-local function renderCard(card, conversationId: string?, analyticsInfo, p)
+local function renderCard(card, conversationId: string?, otherParticipantIds, analyticsInfo, p)
 	local children = {}
 
 	for _, component in ipairs(card.components) do
 		if cardComponent[component.type] then
-			local joined = Cryo.Dictionary.join(component.data, { conversationId = conversationId })
+			local joined = Cryo.Dictionary.join(component.data, {
+				conversationId = conversationId,
+				otherParticipantIds = otherParticipantIds
+			})
 
 			if analyticsInfo then
 				joined = Cryo.Dictionary.join(joined, analyticsInfo)
@@ -51,7 +54,7 @@ local function Cards(p)
 	local v3 = {}
 
 	for _, card in pairs(union.cards) do
-		table.insert(v3, renderCard(card, union.conversationId, union.analyticsInfo, v2))
+		table.insert(v3, renderCard(card, union.conversationId, union.otherParticipantIds, union.analyticsInfo, v2))
 	end
 
 	return React.createElement(

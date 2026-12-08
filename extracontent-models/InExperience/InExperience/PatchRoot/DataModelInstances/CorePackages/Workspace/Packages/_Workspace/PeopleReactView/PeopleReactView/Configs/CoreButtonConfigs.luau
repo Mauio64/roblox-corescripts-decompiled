@@ -15,9 +15,7 @@ local useLocalization = Localization.Hooks.useLocalization
 local SharedFlags = require(parent.SharedFlags)
 local SwitchServer = require(parent.SwitchServer)
 
-local service = PeopleService.getService("Flags")
-local getFFlagNewPeoplePageIcons = service.GetFFlagNewPeoplePageIcons
-local fFlagEnablePeoplePageButtonOnMount = service.FFlagEnablePeoplePageButtonOnMount
+local fFlagEnablePeoplePageButtonOnMount = PeopleService.getService("Flags").FFlagEnablePeoplePageButtonOnMount
 local FFlagShowSwitchServerButton = SharedFlags.FFlagShowSwitchServerButton
 local FFlagHidePeoplePageInviteFriends = SharedFlags.FFlagHidePeoplePageInviteFriends
 local FFlagAddInviteFriendsIntegration = SharedFlags.FFlagAddInviteFriendsIntegration
@@ -107,15 +105,15 @@ local function useCoreButtonConfigs(flag: boolean, p)
 	v5.unmuteSelf = Constants.PEOPLEPAGE.CORE_BUTTONS.LOCALIZED_STRINGS.UNMUTE_SELF
 	local v6 = useLocalization(v5)
 
-	local service2 = PeopleService.getService("PeopleVoiceChatStore")
-	local service3 = PeopleService.getService("PeopleAnalyticsManager")
-	local service4 = PeopleService.getService("SettingsHubService")
+	local service = PeopleService.getService("PeopleVoiceChatStore")
+	local service2 = PeopleService.getService("PeopleAnalyticsManager")
+	local service3 = PeopleService.getService("SettingsHubService")
 
-	local voiceChatServiceConnected = service2.voiceChatServiceConnected
-	local v7 = useSignalState(service2.voiceUIVisible)
-	local allPlayersMuted = service2.allPlayersMuted
+	local voiceChatServiceConnected = service.voiceChatServiceConnected
+	local v7 = useSignalState(service.voiceUIVisible)
+	local allPlayersMuted = service.allPlayersMuted
 	local v8 = useSignalBinding(allPlayersMuted)
-	local localMuted = service2.localMuted
+	local localMuted = service.localMuted
 	local v9 = useSignalBinding(localMuted)
 
 	local mapped = v8:map(function(p2)
@@ -145,19 +143,11 @@ local function useCoreButtonConfigs(flag: boolean, p)
 				text = v6.inviteFriends
 			end
 
-			local onIcon
-
-			if getFFlagNewPeoplePageIcons() then
-				onIcon = Constants.PEOPLEPAGE.CORE_BUTTONS.ICON.INVITE_FRIENDS_NEW
-			else
-				onIcon = Constants.PEOPLEPAGE.CORE_BUTTONS.ICON.INVITE_FRIENDS_LEGACY
-			end
-
 			local v11 = {
 				id = "inviteFriends",
 				text = text,
-				onIcon = onIcon,
-				isNewIcon = getFFlagNewPeoplePageIcons(),
+				onIcon = Constants.PEOPLEPAGE.CORE_BUTTONS.ICON.INVITE_FRIENDS_NEW,
+				isNewIcon = true,
 				shouldShow = function()
 					local v11 = not RunService:IsStudio()
 
@@ -172,10 +162,10 @@ local function useCoreButtonConfigs(flag: boolean, p)
 					return v11
 				end,
 				onActivated = function()
-					local hubRef = service4.hubRef()
+					local hubRef = service3.hubRef()
 
 					if hubRef then
-						service3:trackGameInviteEntryPoint()
+						service2:trackGameInviteEntryPoint()
 
 						hubRef:InviteToGame()
 					end
@@ -185,49 +175,23 @@ local function useCoreButtonConfigs(flag: boolean, p)
 			table.insert(v10, v11)
 		end
 
-		local v11 = {
+		table.insert(v10, {
 			id = "muteAll",
 			text = mapped,
-			onIcon = 0,
-			offIcon = 0,
-			buttonState = 0,
-			isNewIcon = 0,
-			shouldShow = 0,
-			onActivated = 0,
+			onIcon = Constants.PEOPLEPAGE.CORE_BUTTONS.ICON.HEADPHONE_NEW,
+			offIcon = Constants.PEOPLEPAGE.CORE_BUTTONS.ICON.HEADPHONE_MUTED_NEW,
+			buttonState = allPlayersMuted,
+			isNewIcon = true,
+			shouldShow = function()
+				return v7
+			end,
+			onActivated = function()
+				service2:trackToggleMuteAll((v8:getValue()))
+
+				service.toggleMuteAll()
+			end,
 			layoutOrder = 2
-		}
-		local onIcon
-
-		if getFFlagNewPeoplePageIcons() then
-			onIcon = Constants.PEOPLEPAGE.CORE_BUTTONS.ICON.HEADPHONE_NEW
-		else
-			onIcon = Constants.PEOPLEPAGE.CORE_BUTTONS.ICON.HEADPHONE_LEGACY
-		end
-
-		v11.onIcon = onIcon
-		local offIcon
-
-		if getFFlagNewPeoplePageIcons() then
-			offIcon = Constants.PEOPLEPAGE.CORE_BUTTONS.ICON.HEADPHONE_MUTED_NEW
-		else
-			offIcon = Constants.PEOPLEPAGE.CORE_BUTTONS.ICON.HEADPHONE_MUTED_LEGACY
-		end
-
-		v11.offIcon = offIcon
-
-		v11.buttonState = allPlayersMuted
-		v11.isNewIcon = getFFlagNewPeoplePageIcons()
-		function v11.shouldShow()
-			return v7
-		end
-
-		function v11.onActivated()
-			service3:trackToggleMuteAll((v8:getValue()))
-
-			service2.toggleMuteAll()
-		end
-
-		table.insert(v10, v11)
+		})
 
 		if FFlagShowSwitchServerButton and not isSideSheetEnabled then
 			table.insert(v10, {
@@ -240,9 +204,9 @@ local function useCoreButtonConfigs(flag: boolean, p)
 						return v4
 					end
 
-					local v12 = game:GetEngineFeature("GameIdToExcludeAvailable")
+					local v11 = game:GetEngineFeature("GameIdToExcludeAvailable")
 
-					if v12 then
+					if v11 then
 						if v3 == STANDARD_SERVER then
 							return Players.MaxPlayers > 1
 						end
@@ -250,7 +214,7 @@ local function useCoreButtonConfigs(flag: boolean, p)
 						return false
 					end
 
-					return v12
+					return v11
 				end,
 				onActivated = p[Constants.PEOPLEPAGE.BUTTON_ACTIVATED_TABLE_KEYS.SWITCH_SERVER],
 				layoutOrder = 3,
@@ -270,16 +234,16 @@ local function useCoreButtonConfigs(flag: boolean, p)
 			text = mapped2,
 			onIcon = Constants.PEOPLEPAGE.CORE_BUTTONS.ICON.MICROPHONE,
 			offIcon = Constants.PEOPLEPAGE.CORE_BUTTONS.ICON.MICROPHONE_MUTED,
-			animatedIcon = service2.getMuteSelfIcon(),
+			animatedIcon = service.getMuteSelfIcon(),
 			buttonState = localMuted,
 			isNewIcon = false,
 			shouldShow = function()
 				return v7 and not flag
 			end,
 			onActivated = function()
-				service3:trackToggleMuteSelf(v9:getValue() or false)
+				service2:trackToggleMuteSelf(v9:getValue() or false)
 
-				service2.toggleMuteSelf()
+				service.toggleMuteSelf()
 			end,
 			layoutOrder = FFlagShowSwitchServerButton and 4 or 3
 		})

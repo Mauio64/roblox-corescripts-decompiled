@@ -2,14 +2,12 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/
 
 local ChatPlacementContext = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Contexts/ChatPlacementContext")
 local useThemeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/ThemeBackground").useThemeBackground
-local FFlagAppThemeHalloween2026ChatBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppThemeHalloween2026ChatBackground")
 local useChatPagePadding = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Contexts/ChatPagePadding/useChatPagePadding")
 
 local function useCustomConversationListRowPresentation(p2)
 	local v5 = useChatPagePadding()
 	local v6 = ChatPlacementContext.useChatPlacementContext()
-
-	local v7 = if FFlagAppThemeHalloween2026ChatBackground then useThemeBackground() ~= nil else false
+	local v7 = useThemeBackground() ~= nil
 
 	local onActivated = p2.onActivated
 	local v8 = React.useCallback(function()

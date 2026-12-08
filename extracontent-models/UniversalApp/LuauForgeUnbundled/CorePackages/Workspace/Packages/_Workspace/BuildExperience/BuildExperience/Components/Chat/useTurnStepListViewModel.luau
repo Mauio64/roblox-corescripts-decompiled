@@ -10,6 +10,9 @@ local function useTurnStepListViewModel(data)
 	local key = data.segment.key
 	local openRows = data.openRows
 	local onToggleRow = data.onToggleRow
+	local autoOpenRowId = data.autoOpenRowId
+	local loadingRowId = data.loadingRowId
+	local onNewestSummary = data.onNewestSummary
 	React.useLayoutEffect(function(): nil
 		if onRowCount ~= nil then
 			onRowCount(key, count)
@@ -17,36 +20,52 @@ local function useTurnStepListViewModel(data)
 
 		return nil
 	end, { onRowCount, key, count })
+	local key2 = nil
+
+	for i = count, 1, -1 do
+		if v5[i].body ~= nil then
+			key2 = v5[i].key
+			break
+		end
+	end
+
+	React.useLayoutEffect(function(): nil
+		if onNewestSummary ~= nil then
+			onNewestSummary(key, key2)
+		end
+
+		return nil
+	end, { onNewestSummary, key, key2 })
 
 	local startIndex = data.startIndex or 0
 	local v6 = {}
 
 	for k, v7 in v5 do
-		local isRunning = v7.isRunning == true
 		local formatted = `{key}:{v7.key}`
-		local v8 = {
+		local v8 = v7.isRunning == true or formatted == loadingRowId
+		local v9 = if openRows ~= nil then openRows[formatted] else nil
+
+		if v9 == nil then
+			v9 = formatted == autoOpenRowId
+		end
+
+		table.insert(v6, {
 			key = v7.key,
 			index = startIndex + k,
 			title = v7.title,
-			body = 0,
-			isRunning = 0,
-			isLast = 0,
-			isExpanded = 0,
-			onToggle = 0
-		}
-
-		local v9 = if not isRunning then v7.body else nil
-		v8.body = v9
-		v8.isRunning = isRunning
-		v8.isLast = data.isLastList and k == count
-		v8.isExpanded = openRows ~= nil and openRows[formatted] == true
-		function v8.onToggle()
-			if onToggleRow ~= nil then
-				onToggleRow(formatted)
+			body = v7.body,
+			markdown = v7.markdown,
+			answers = v7.answers,
+			isRunning = v8,
+			isFailed = v7.isFailed == true,
+			isLast = data.isLastList and k == count,
+			isExpanded = v9,
+			onToggle = function()
+				if onToggleRow ~= nil then
+					onToggleRow(formatted, not v9)
+				end
 			end
-		end
-
-		table.insert(v6, v8)
+		})
 	end
 
 	return { rows = v6 }

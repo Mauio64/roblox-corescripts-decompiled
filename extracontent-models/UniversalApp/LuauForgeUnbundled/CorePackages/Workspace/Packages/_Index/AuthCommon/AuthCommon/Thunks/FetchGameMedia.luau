@@ -2,7 +2,7 @@ local Promise = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCo
 
 local GetGameMedia = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Http/Requests/GetGameMedia")
 
-function LUAUFORGE_MODULE_GLOBALS_bET_FetchGameMedia(p2, value)
+function LUAUWEAVE_MODULE_GLOBALS_bGT_FetchGameMedia(p2, value)
 	assert(typeof(value) == "string", "universeId must be a string")
 	assert(#value > 0, "universeId must be a non-empty string")
 
@@ -31,4 +31,4 @@ function LUAUFORGE_MODULE_GLOBALS_bET_FetchGameMedia(p2, value)
 	end)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_bET_FetchGameMedia
+return LUAUWEAVE_MODULE_GLOBALS_bGT_FetchGameMedia

@@ -17,7 +17,7 @@ local v5 = {
 	style = nil
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hOn_AddFriendsEntry(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hXx_AddFriendsEntry(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 	local createElement = React.createElement
 	local v7 = {
@@ -38,4 +38,4 @@ function LUAUFORGE_MODULE_GLOBALS_hOn_AddFriendsEntry(p2)
 	return createElement(IconWithTextCell, v7)
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hOn_AddFriendsEntry)
+return memo(LUAUWEAVE_MODULE_GLOBALS_hXx_AddFriendsEntry)

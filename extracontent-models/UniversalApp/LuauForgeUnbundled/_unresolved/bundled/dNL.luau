@@ -1,31 +1,61 @@
-local UserInputService = game:GetService("UserInputService")
+local performFetch = require("@luauforge/bundled/dNM").PerformFetch
+local module = require("@luauforge/bundled/dNN")
 
-local formFactor = require("@luauforge/bundled/dNM").Enums.FormFactor
-local deviceOrientationMode = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/RobloxAppEnums").DeviceOrientationMode
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
-local module2 = require("@luauforge/bundled/dNJ")
+local addSongs = require("@luauforge/bundled/dNO").AddSongs
 
-local fFlagLuaAppEdpKeepFullPageOnPortraitRotation = SharedFlags.FFlagLuaAppEdpKeepFullPageOnPortraitRotation
+local module2 = require("@luauforge/bundled/dNP")
+local expirationTimeNamespace = module2.ExpirationTimeNamespace
+local nextDataExpirationTimeReducer = module2.NextDataExpirationTimeReducer
+local setNextDataExpirationTime = module2.SetNextDataExpirationTime
 
-return function(p2)
-	local v5 = Enum.Platform.None
-	pcall(function()
-		v5 = UserInputService:GetPlatform()
-	end)
+local module3 = require("@luauforge/bundled/dNE")
+local module4 = require("@luauforge/bundled/dNC")
+local module5 = require("@luauforge/bundled/dNQ")
 
-	if v5 ~= Enum.Platform.IOS and v5 ~= Enum.Platform.Android then
-		return module2.PolicyDependent
+local songInfoModel = require("@luauforge/bundled/dNR").SongInfoModel
+
+local fVariable = tonumber(settings():GetFVariable("LuaAppGameDetailsRefreshIntervalInSeconds")) or 0
+
+return {
+	KeyMapper = function(p2)
+		return `luaapp.musicdiscovery.experiencesongs.{p2}`
+	end,
+	Fetch = function(p2, p3)
+		return performFetch.Single(`luaapp.musicdiscovery.experiencesongs.{p3}`, function(object)
+			local state = object:getState()
+			local gameDetailPage = expirationTimeNamespace.GameDetailPage
+			local v5 = (state.Personalization[nextDataExpirationTimeReducer.key][gameDetailPage] or {})[p3]
+			local v6 = state.Personalization[module4.key][p3] or nil
+
+			if v6 == nil or v5 == nil or not (tick() < v5) then
+				return module5(p2, p3, 100):andThen(function(p4)
+					local assetIds = {}
+					local v7 = {}
+
+					for k, v8 in p4 and p4.responseBody and p4.responseBody.songs or {} do
+						songInfoModel.fromBaseJson(v8):match(function(p5)
+							table.insert(assetIds, p5.assetId)
+							v7[p5.assetId] = p5
+						end):matchError(function(p5)
+							warn(`ApiFetchExperienceSongs could not parse song: {p5}`)
+						end)
+					end
+
+					if next(v7) then
+						object:dispatch(addSongs(v7))
+					end
+
+					object:dispatch(module3({ [p3] = assetIds }))
+
+					object:dispatch(setNextDataExpirationTime(
+						p3,
+						math.floor(tick() + fVariable),
+						gameDetailPage
+					))
+				end, function(p4) end)
+			end
+
+			return module.resolve(v6)
+		end)
 	end
-
-	if fFlagLuaAppEdpKeepFullPageOnPortraitRotation then
-		if p2.deviceOrientation == deviceOrientationMode.Landscape then
-			return module2.Visible
-		end
-
-		return module2.Hidden
-	elseif p2.FormFactor == formFactor.WIDE then
-		return module2.Visible
-	end
-
-	return module2.PolicyDependent
-end
+}

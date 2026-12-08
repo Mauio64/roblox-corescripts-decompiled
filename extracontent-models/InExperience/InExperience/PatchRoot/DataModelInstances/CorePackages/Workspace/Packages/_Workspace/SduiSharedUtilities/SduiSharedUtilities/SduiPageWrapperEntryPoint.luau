@@ -52,7 +52,8 @@ local FFlagAppPageShellScrollToTopFocus = SharedFlags2.FFlagAppPageShellScrollTo
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagAppPageShellScrollTelemetry = SharedFlags3.FFlagAppPageShellScrollTelemetry
 local SharedFlags4 = require(parent.SharedFlags)
-local FFlagAppThemeHalloween2026HomeBackground = SharedFlags4.FFlagAppThemeHalloween2026HomeBackground
+local FFlagSduiImageShare = SharedFlags4.FFlagSduiImageShare
+local PageEntryImageShare = require(SduiSharedUtilities.ImageShare.PageEntryImageShare)
 
 local function SduiPageWrapperEntryPoint(props, p)
 	local appPage = props.appPage
@@ -269,27 +270,15 @@ local function SduiPageWrapperEntryPoint(props, p)
 		stickyHeaderSlot = stickyHeaderSlot,
 		composition = props.composition,
 		chrome = chrome,
-		stickyBackgroundStyle = 0,
-		onScrollToEnd = 0,
-		onScrollToEndThreshold = 0,
+		stickyBackgroundStyle = props.stickyBackgroundStyle or props.backgroundStyle,
+		onScrollToEnd = props.onScrollToEnd,
+		onScrollToEndThreshold = props.onScrollToEndThreshold,
 		onRefresh = 0,
 		appEventName = 0,
 		contentTopPadding = 0,
 		stickyTopPadding = 0,
 		scrollPerformanceIntervalName = 0
 	}
-	local stickyBackgroundStyle
-
-	if FFlagAppThemeHalloween2026HomeBackground then
-		stickyBackgroundStyle = props.stickyBackgroundStyle or props.backgroundStyle
-	else
-		stickyBackgroundStyle = props.backgroundStyle
-	end
-
-	v14.stickyBackgroundStyle = stickyBackgroundStyle
-
-	v14.onScrollToEnd = props.onScrollToEnd
-	v14.onScrollToEndThreshold = props.onScrollToEndThreshold
 
 	if not refresh then
 		onRefresh = nil
@@ -339,8 +328,19 @@ local function SduiPageWrapperEntryPoint(props, p)
 			HorizontalAlignment = Enum.HorizontalAlignment.Center
 		}),
 		PageBody = element,
+		PageEntryImageShare = 0,
 		SnackbarPortal = 0
 	}
+	local pageEntryImageShare
+
+	if FFlagSduiImageShare then
+		pageEntryImageShare = React.createElement(PageEntryImageShare, {
+			configKey = configKey,
+			appPage = appPage
+		})
+	end
+
+	v16.PageEntryImageShare = pageEntryImageShare
 	local snackbarPortal
 
 	if v9 and v9.snackbarConfig then

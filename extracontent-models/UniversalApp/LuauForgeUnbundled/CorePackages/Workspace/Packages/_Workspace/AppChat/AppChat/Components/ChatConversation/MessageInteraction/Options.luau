@@ -5,6 +5,7 @@ local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/C
 local OptionsEnum = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/MessageInteraction/OptionsEnum")
 
 local FFlagAppChatEnableMessageContextMenu = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatEnableMessageContextMenu")
+local fFlagAppChatEnableReactions = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagAppChatEnableReactions
 local SignalsMigrationConfig = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/SignalsMigrationConfig")
 
 local v5 = {
@@ -14,7 +15,7 @@ local v5 = {
 	emitImpressionTelemetryEvent = function() end
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hHN_Options(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hQk_Options(p2)
 	local union = Cryo.Dictionary.union(v5, p2)
 	local v6 = Foundation.Hooks.useTokens()
 
@@ -29,8 +30,15 @@ function LUAUFORGE_MODULE_GLOBALS_hHN_Options(p2)
 	local v8 = React.useCallback(function()
 		union.handleEvent(React.Event.Activated, nil, OptionsEnum.MessageContextMenu)
 	end, { union.handleEvent })
+	local v9
 
-	local v9 = {
+	if fFlagAppChatEnableReactions then
+		v9 = React.useCallback(function()
+			union.handleEvent(React.Event.Activated, nil, OptionsEnum.Reaction)
+		end, { union.handleEvent })
+	end
+
+	local v10 = {
 		Reply = React.createElement(Foundation.IconButton, {
 			onActivated = v7,
 			icon = BuilderIcons.Icon.ArrowThickToRight,
@@ -39,10 +47,21 @@ function LUAUFORGE_MODULE_GLOBALS_hHN_Options(p2)
 			isCircular = true,
 			LayoutOrder = union.isIncoming and 1 or -1
 		}),
+		Reaction = 0,
 		MessageContextMenu = 0
 	}
 
-	local v10 = if FFlagAppChatEnableMessageContextMenu then React.createElement(Foundation.IconButton, {
+	local v11 = if union.showReactionButton and v9 then React.createElement(Foundation.IconButton, {
+		onActivated = v9,
+		icon = BuilderIcons.Icon.CircleFaceEmoji,
+		variant = Foundation.Enums.ButtonVariant.Standard,
+		size = Foundation.Enums.InputSize.Medium,
+		isCircular = true,
+		LayoutOrder = union.isIncoming and 2 or -2
+	}) else nil
+	v10.Reaction = v11
+
+	local v12 = if FFlagAppChatEnableMessageContextMenu then React.createElement(Foundation.IconButton, {
 		onActivated = v8,
 		icon = BuilderIcons.Icon.ThreeDotsHorizontal,
 		variant = Foundation.Enums.ButtonVariant.Standard,
@@ -50,7 +69,7 @@ function LUAUFORGE_MODULE_GLOBALS_hHN_Options(p2)
 		isCircular = true,
 		LayoutOrder = union.isIncoming and 2 or -2
 	}) else nil
-	v9.MessageContextMenu = v10
+	v10.MessageContextMenu = v12
 
 	if SignalsMigrationConfig.shouldUseViewRecyclerMessageList then
 		return React.createElement(
@@ -68,7 +87,7 @@ function LUAUFORGE_MODULE_GLOBALS_hHN_Options(p2)
 					AnchorPoint = Vector2.new(0, 0.5),
 					Position = UDim2.fromScale(0, 0.5),
 					Size = UDim2.new()
-				}, Cryo.Dictionary.join(v9, {
+				}, Cryo.Dictionary.join(v10, {
 					Layout = React.createElement("UIListLayout", {
 						FillDirection = Enum.FillDirection.Horizontal,
 						SortOrder = Enum.SortOrder.LayoutOrder,
@@ -82,8 +101,8 @@ function LUAUFORGE_MODULE_GLOBALS_hHN_Options(p2)
 	return React.createElement(
 		Foundation.View,
 		{ tag = "row auto-xy gap-xxsmall", LayoutOrder = union.LayoutOrder },
-		v9
+		v10
 	)
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_hHN_Options)
+return React.memo(LUAUWEAVE_MODULE_GLOBALS_hQk_Options)

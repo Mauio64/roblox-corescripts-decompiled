@@ -22,6 +22,8 @@ local useMomentsTabIsVisible = require("@game/CorePackages/Workspace/Packages/_I
 local consumeEntrySource = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Utils/consumeEntrySource")
 local logMomentsLayerExposure = MomentsCommon.Utils.logMomentsLayerExposure
 local InnerNavigator = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Navigation/InnerNavigator")
+local MomentSearchProvider = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/MomentSearch/MomentSearchProvider")
+local FFlagMomentsSearchInterface = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsSearchInterface")
 local MomentsHostShell = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/MomentsHostShell")
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/MomentsHostContext")
 
@@ -384,6 +386,32 @@ local function seedDeepLinkedMoment(p2, p3, p4, p5)
 	p2.setDeepLinkedMoment(p3, p4, p5)
 end
 
+local function SearchProviderLifecycle(p2)
+	local createMomentSearchProvider = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/MomentSearch/createMomentSearchProvider")
+	local v6 = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/MomentsSessionContext").useMomentsSession()
+	local ref = React.useRef(nil)
+
+	if p2.provider == nil and ref.current == nil then
+		ref.current = createMomentSearchProvider({
+			getSessionId = function()
+				return v6.getMomentsSessionId(false)
+			end
+		})
+	end
+
+	React.useEffect(function()
+		return function()
+			if ref.current ~= nil then
+				ref.current.dispose()
+				ref.current = nil
+			end
+		end
+	end, {})
+	return React.createElement(MomentSearchProvider.Provider, {
+		value = p2.provider or ref.current
+	}, p2.children)
+end
+
 local function MomentsTabEntry(props)
 	local ref = React.useRef(props)
 	ref.current = props
@@ -641,9 +669,17 @@ local function MomentsTabEntry(props)
 	v15.openAvatarLookTryOn = v17
 	v15.openMomentCommentReport = v12.openMomentCommentReport
 	v15.openBlockUser = v12.openBlockUser
-	return createElement(MomentsHostShell, v15, React.createElement(InnerNavigator, {
-		navigation = props.navigation
-	}))
+
+	local v18 = if FFlagMomentsSearchInterface then React.createElement(
+		SearchProviderLifecycle,
+		{ provider = props.searchProvider },
+		{
+			Navigator = React.createElement(InnerNavigator, {
+				navigation = props.navigation
+			})
+		}
+	) else React.createElement(InnerNavigator, { navigation = props.navigation })
+	return createElement(MomentsHostShell, v15, v18)
 end
 
 local extended = React.Component:extend("MomentsTabEntryScreen")

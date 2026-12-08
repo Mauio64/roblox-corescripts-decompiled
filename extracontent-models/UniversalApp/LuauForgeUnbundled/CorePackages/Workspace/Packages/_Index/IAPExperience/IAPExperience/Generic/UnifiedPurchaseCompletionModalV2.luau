@@ -18,8 +18,6 @@ local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspac
 local formatTextWithParams = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Utility/formatTextWithParams")
 
 local useFocusNavigationRefs = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Generic/Hooks/useFocusNavigationRefs")
-
-local fFlagEnableLaunchAfterPurchase = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/SharedFlags").FFlagEnableLaunchAfterPurchase
 local v5
 
 if require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/SharedFlags").FFlagEnableLargerLaunchAfterPurchasePlayIcon then
@@ -42,18 +40,14 @@ local function UnifiedPurchaseCompletionModalV2(props)
 	local v9 = useTokens()
 	local state, setState = React.useState(Foundation.Enums.IconName.CircleCheck)
 
-	local v10 = fFlagEnableLaunchAfterPurchase
-
-	if v10 then
-		v10 = props.enableLaunchAfterPurchase == true and not props.isError
-	end
+	local v10 = props.enableLaunchAfterPurchase == true and not props.isError
 
 	local ref = React.useRef(props.buttons.onShown)
 	ref.current = props.buttons.onShown
 	React.useEffect(function()
 		LoggingProtocol.default:logRobloxTelemetryCounter(unifiedProductPurchaseCompletionModalShownCounter, 1, {})
 
-		if fFlagEnableLaunchAfterPurchase and ref.current then
+		if ref.current then
 			ref.current()
 		end
 	end, {})

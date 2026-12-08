@@ -10,6 +10,7 @@ local SharedFlags = require(parent2.SharedFlags)
 local FFlagLuaAppEnableSduiHomePage = SharedFlags.FFlagLuaAppEnableSduiHomePage
 local SharedFlags2 = require(parent2.SharedFlags)
 local FFlagPymkCarouselExtendProps = SharedFlags2.FFlagPymkCarouselExtendProps
+local FFlagPYMKViewProfileAfterAccept = require(parent.Flags.FFlagPYMKViewProfileAfterAccept)
 
 local UserList = require(parent2.UserList)
 
@@ -22,7 +23,8 @@ local function usePrimaryCta(data)
 		fireAnalyticsEvent = data.fireAnalyticsEvent,
 		absolutePosition = data.absolutePosition,
 		contactId = 0,
-		recommendation = 0
+		recommendation = 0,
+		onViewProfile = 0
 	}
 	local contactId
 
@@ -38,6 +40,13 @@ local function usePrimaryCta(data)
 	end
 
 	v.recommendation = recommendation
+	local onViewProfile
+
+	if FFlagPYMKViewProfileAfterAccept then
+		onViewProfile = data.onViewProfile
+	end
+
+	v.onViewProfile = onViewProfile
 	local v2 = usePYMKCarouselUserButtons(v)
 
 	return react.useMemo(function()

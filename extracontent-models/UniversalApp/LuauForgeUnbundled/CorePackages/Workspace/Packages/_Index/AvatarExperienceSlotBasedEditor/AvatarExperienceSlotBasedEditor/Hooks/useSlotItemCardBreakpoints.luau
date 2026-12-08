@@ -3,7 +3,9 @@ local Responsive = require("@game/CorePackages/Workspace/Packages/_Workspace/Ava
 local iconSize = Foundation.Enums.IconSize
 local useTokens = Foundation.Hooks.useTokens
 
-local fFlagAXMigrateBuilderIcons = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceSlotBasedEditor/AvatarExperienceFlags").FFlagAXMigrateBuilderIcons
+local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceSlotBasedEditor/AvatarExperienceFlags")
+local fFlagAXMigrateBuilderIcons = AvatarExperienceFlags.FFlagAXMigrateBuilderIcons
+local fFlagAXInventorySearchRestoreSelection = AvatarExperienceFlags.FFlagAXInventorySearchRestoreSelection
 
 local function getItemWidth(p2, p3, p4)
 	return (math.floor((p2 - (p3 - 1) * p4) / p3))
@@ -117,7 +119,7 @@ return function(p2)
 		navigationFrameHeight = v13,
 		slotItemCardThumbnailStyles = v15,
 		scrollingFramePadding = v17,
-		enableSnapToSelectedSlot = v7 == Responsive.BreakpointConfig.Enum.Landscape,
+		enableSnapToSelectedSlot = fFlagAXInventorySearchRestoreSelection and true or v7 == Responsive.BreakpointConfig.Enum.Landscape,
 		slotCardTotalHeight = v12
 	}
 end

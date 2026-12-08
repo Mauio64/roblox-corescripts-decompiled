@@ -18,7 +18,8 @@ function class.new(data)
 	local v2 = {
 		group_id = (data == nil or data.group_id == nil) and "" or data.group_id,
 		client_capabilities = 0,
-		cached_roblox_component_to_template_id = 0
+		cached_roblox_component_to_template_id = 0,
+		experiences_page_token = 0
 	}
 	local client_capabilities2
 
@@ -31,6 +32,8 @@ function class.new(data)
 	v2.cached_roblox_component_to_template_id = (data == nil or data.cached_roblox_component_to_template_id == nil)
 		and {}
 		or data.cached_roblox_component_to_template_id
+	v2.experiences_page_token = (data == nil or data.experiences_page_token == nil) and ""
+		or data.experiences_page_token
 	return (setmetatable(v2, class))
 end
 
@@ -65,6 +68,11 @@ function class:encode()
 		end
 	end
 
+	if self.experiences_page_token ~= nil and self.experiences_page_token ~= "" then
+		local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
+		v2, v3 = proto.writeString(v4, v5, self.experiences_page_token)
+	end
+
 	local buf = buffer.create(v3)
 	buffer.copy(buf, 0, v2, 0, v3)
 	return buf
@@ -97,6 +105,10 @@ function class.decode(buf: buffer)
 				local decoded = v.GroupOverviewPageRequest_CachedRobloxComponentToTemplateIdEntry.decode(v5)
 
 				result.cached_roblox_component_to_template_id[decoded.key or ""] = decoded.value or ""
+			elseif v3 == 4 then
+				local v5
+				v5, v2 = proto.readBuffer(buf, v2)
+				result.experiences_page_token = buffer.tostring(v5)
 			else
 				local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -128,19 +140,21 @@ function class:jsonEncode()
 	end
 
 	if
-		self.cached_roblox_component_to_template_id == nil
-		or next(self.cached_roblox_component_to_template_id) == nil
+		self.cached_roblox_component_to_template_id ~= nil
+		and next(self.cached_roblox_component_to_template_id) ~= nil
 	then
-		return v2
+		local cachedRobloxComponentToTemplateId = {}
+
+		for k, v3 in self.cached_roblox_component_to_template_id do
+			cachedRobloxComponentToTemplateId[k] = v3
+		end
+
+		v2.cachedRobloxComponentToTemplateId = cachedRobloxComponentToTemplateId
 	end
 
-	local cachedRobloxComponentToTemplateId = {}
-
-	for k, v3 in self.cached_roblox_component_to_template_id do
-		cachedRobloxComponentToTemplateId[k] = v3
+	if self.experiences_page_token ~= nil and self.experiences_page_token ~= "" then
+		v2.experiencesPageToken = self.experiences_page_token
 	end
-
-	v2.cachedRobloxComponentToTemplateId = cachedRobloxComponentToTemplateId
 
 	return v2
 end
@@ -174,17 +188,23 @@ function class.jsonDecode(data)
 		v2.cached_roblox_component_to_template_id = cached_roblox_component_to_template_id
 	end
 
-	if data.cachedRobloxComponentToTemplateId == nil then
-		return v2
+	if data.cachedRobloxComponentToTemplateId ~= nil then
+		local cached_roblox_component_to_template_id = {}
+
+		for k, v3 in data.cachedRobloxComponentToTemplateId do
+			cached_roblox_component_to_template_id[k] = v3
+		end
+
+		v2.cached_roblox_component_to_template_id = cached_roblox_component_to_template_id
 	end
 
-	local cached_roblox_component_to_template_id = {}
-
-	for k, v3 in data.cachedRobloxComponentToTemplateId do
-		cached_roblox_component_to_template_id[k] = v3
+	if data.experiences_page_token ~= nil then
+		v2.experiences_page_token = data.experiences_page_token
 	end
 
-	v2.cached_roblox_component_to_template_id = cached_roblox_component_to_template_id
+	if data.experiencesPageToken ~= nil then
+		v2.experiences_page_token = data.experiencesPageToken
+	end
 
 	return v2
 end

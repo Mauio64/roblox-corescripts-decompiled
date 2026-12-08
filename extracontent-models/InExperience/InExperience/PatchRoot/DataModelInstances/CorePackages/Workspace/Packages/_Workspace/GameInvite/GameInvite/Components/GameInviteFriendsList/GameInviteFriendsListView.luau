@@ -73,7 +73,7 @@ local function GameInviteFriendsListView(props)
 	}
 	local ctaConfig
 
-	if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then
+	if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled then
 		ctaConfig = props.ctaConfig
 	end
 
@@ -96,7 +96,7 @@ local function GameInviteFriendsListView(props)
 	local joinCard
 
 	if
-		(FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled())
+		(FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled)
 		and props.joinCard
 		and props.joinCard.userId
 	then

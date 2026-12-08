@@ -8,7 +8,6 @@ local RobloxAppEnums = require(parent.RobloxAppEnums)
 local Navigation = require(parent.Navigation)
 
 local AppPage = RobloxAppEnums.AppPage
-local NavigateDown = NavigationRodux.Thunks.NavigateDown
 local NavigateBack = NavigationRodux.Thunks.NavigateBack
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useNavigation = Navigation.useNavigation
@@ -20,9 +19,7 @@ local Constants = require(SocialCarousel.Common.Constants)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSocialCarouselShareQRBackToAddFriends = SharedFlags.FFlagSocialCarouselShareQRBackToAddFriends
 local SharedFlags2 = require(parent.SharedFlags)
-local FFlagCreateConnectionsHub = SharedFlags2.FFlagCreateConnectionsHub
-local SharedFlags3 = require(parent.SharedFlags)
-local FFlagSignalsNavP3Dispatch = SharedFlags3.FFlagSignalsNavP3Dispatch
+local FFlagSignalsNavP3Dispatch = SharedFlags2.FFlagSignalsNavP3Dispatch
 local navigationCommands
 
 if FFlagSignalsNavP3Dispatch then
@@ -48,15 +45,7 @@ local function ShareQRTileContainer(p)
 				v2(NavigateBack(true))
 			end
 
-			if FFlagCreateConnectionsHub then
-				v.navigate(AppPage.CoHubAddConnections)
-			elseif FFlagSignalsNavP3Dispatch then
-				navigationCommands.down(navigationCommands.fromLegacyPage({
-					name = AppPage.AddFriendsPage
-				}))
-			else
-				v2(NavigateDown({ name = AppPage.AddFriendsPage }))
-			end
+			v.navigate(AppPage.CoHubAddConnections)
 		end or nil
 
 		if v4.navigateToQRCodePage then

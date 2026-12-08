@@ -6,6 +6,7 @@ local fFlagPlayerSearchEnableOnlineFrequents = require("@game/CorePackages/Works
 local fFlagProfileInsightsParseClassmates = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfileInsights/SharedFlags").FFlagProfileInsightsParseClassmates
 local fFlagProfileInsightsKeyByRankingStrategy = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfileInsights/SharedFlags").FFlagProfileInsightsKeyByRankingStrategy
 local fFlagTrustedFriendCandidatesSection = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfileInsights/SharedFlags").FFlagTrustedFriendCandidatesSection
+local fFlagCoplayHistoryGameJoinCard = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfileInsights/SharedFlags").FFlagCoplayHistoryGameJoinCard
 
 local function hasNumberValue(p2): boolean
 	return p2 ~= nil and p2 ~= -1
@@ -128,6 +129,18 @@ local function createProfileInsight(targetUser, item)
 			local playedTogetherInsight = profileInsight2.playedTogetherInsight
 			profileInsight.isOfflineFrequents = profileInsight.isOfflineFrequents
 				or playedTogetherInsight.havePlayedTogether
+		end
+
+		if fFlagCoplayHistoryGameJoinCard then
+			local playedTogetherInsight = profileInsight2.playedTogetherInsight
+
+			if playedTogetherInsight and playedTogetherInsight.havePlayedTogether then
+				local mostFrequentUniverseId = tonumber(playedTogetherInsight.mostFrequentUniverseId)
+
+				if mostFrequentUniverseId ~= nil and mostFrequentUniverseId > 0 then
+					profileInsight.mostFrequentUniverseId = tostring(playedTogetherInsight.mostFrequentUniverseId)
+				end
+			end
 		end
 
 		if profileInsight2.friendshipAgeInsight then

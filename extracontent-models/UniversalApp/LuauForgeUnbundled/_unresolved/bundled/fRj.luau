@@ -1,82 +1,34 @@
-local module = require("@luauforge/bundled/fKY")
+local CorePackages = game:GetService("CorePackages")
 
-local v5 = { Dynamic = "Dynamic", Calm = "Calm", Special = "Special" }
+local Promise = require(CorePackages.Packages.Promise)
+local module = require("@luauforge/bundled/dJT")
+local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
 
-local v6 = {
-	{
-		id = v5.Dynamic,
-		themeKeys = {
-			module.CosmicDust,
-			module.PolarFreeze,
-			module.SuperCharge,
-			module.ElectricLime,
-			module.LavaGlow,
-			module.StarBurst,
-			module.PixelPop
-		}
-	},
-	{
-		id = v5.Calm,
-		themeKeys = {
-			module.NebulaDrift,
-			module.NitroFrost,
-			module.CircuitRush,
-			module.KineticEnergy,
-			module.InfernoBlast,
-			module.HyperPlum,
-			module.QuantumPulse
-		}
-	},
-	{
-		id = v5.Special,
-		themeKeys = { module.Classic, module.Halloween2026 }
-	}
-}
+local module2 = require("@luauforge/bundled/ehr")
+local GetExperienceSourceLanguage = require("@game/CoreGui/RobloxGui/Modules/Feedback/Network/GetExperienceSourceLanguage")
 
-return {
-	Category = v5,
-	Categories = v6,
-	buildCategories = function(items, p2)
-		local set = {}
+local module4 = require("@luauforge/bundled/eie")
 
-		for k, item in items do
-			set[item] = true
-		end
+local function keyMapper(p2)
+	return module2.FetchCollectibleResellableInstancesKey .. tostring(p2)
+end
 
-		local categories = {}
+return function(p2, p3, p4)
+	module.isType(p3, "string", "FetchCollectibleResellableInstances thunk expects collectibleItemId")
+	module.isType(p4, "string", "FetchCollectibleResellableInstances thunk expects userId")
+	return performFetch.Single(
+		module2.FetchCollectibleResellableInstancesKey .. tostring(p3),
+		function(object)
+			return GetExperienceSourceLanguage.FetchCollectibleResellableInstances(p2, p3, p4):andThen(function(p5)
+				local itemInstances = p5 and p5.responseBody and p5.responseBody.itemInstances
 
-		for k, v7 in v6 do
-			local themeKeys = {}
-
-			for k2, themeKey in v7.themeKeys do
-				if set[themeKey] then
-					table.insert(themeKeys, themeKey)
+				if not itemInstances then
+					return Promise.reject()
 				end
-			end
 
-			if #themeKeys > 0 then
-				table.insert(categories, {
-					label = p2[v7.id] or v7.id,
-					themeKeys = themeKeys
-				})
-			end
+				object:dispatch(module4(p3, itemInstances))
+				return Promise.resolve()
+			end)
 		end
-
-		return categories
-	end,
-	findCategoryIndex = function(items, p2)
-		if p2 == module.Default then
-			return nil
-		end
-
-		for k, item in items do
-			for k2, themeKey in item.themeKeys do
-				if themeKey == p2 then
-					return k
-				end
-			end
-		end
-
-		return nil
-	end
-}
+	)
+end

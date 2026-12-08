@@ -7,10 +7,10 @@ return function(p2, p3, p4, p5)
 	local jsonEncode = HttpService:JSONEncode({
 		conversation_id = p3,
 		message_id = p4,
-		emote_id = p5
+		current_emote_id = p5
 	})
 
-	return (p2 or default)(`{module}/v1/remove-messages-reactions`, "POST", {
+	return (p2 or default)(`{module}/v1/remove-message-reaction`, "POST", {
 		postBody = jsonEncode
 	})
 end

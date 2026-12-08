@@ -22,7 +22,6 @@ local Workspace = game:GetService("Workspace")
 local CorePackages = game:GetService("CorePackages")
 local UserGameSettings = UserSettings():GetService("UserGameSettings")
 
-local FFlagRefactorMenuConfirmationButtons = require(RobloxGui.Modules.Settings.Flags.FFlagRefactorMenuConfirmationButtons)
 local defineFastFlag = game:DefineFastFlag("RepositionDropDownScrim", false)
 
 local FFlagEnablePioneerIGMAccountSection = require(RobloxGui.Modules.Settings.Flags.FFlagEnablePioneerIGMAccountSection)
@@ -3333,14 +3332,12 @@ function Utility:IsPortrait()
 	return isPortrait() -- inferred equivalent call
 end
 
-if FFlagRefactorMenuConfirmationButtons then
-	local function isUsingGamepad() -- 1 equivalent call inferred from this helper
-		return set[UserInputService:GetLastInputType()] or false
-	end
+local function isUsingGamepad() -- 1 equivalent call inferred from this helper
+	return set[UserInputService:GetLastInputType()] or false
+end
 
-	function Utility.IsUsingGamepad(_)
-		return isUsingGamepad() -- inferred equivalent call
-	end
+function Utility.IsUsingGamepad(_)
+	return isUsingGamepad() -- inferred equivalent call
 end
 
 function Utility.MakeStyledButton(_, p, text, p2, p3, p4, p5)

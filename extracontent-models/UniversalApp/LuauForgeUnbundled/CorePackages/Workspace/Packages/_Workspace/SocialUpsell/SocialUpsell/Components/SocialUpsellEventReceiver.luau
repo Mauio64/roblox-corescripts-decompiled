@@ -4,7 +4,7 @@ local GetAgeVerifiedChangedSignal = require("@game/CorePackages/Workspace/Packag
 
 local fStringAEGIS2AppChatAgeVerifiedRealtimeNamespace = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialUpsell/SharedFlags").FStringAEGIS2AppChatAgeVerifiedRealtimeNamespace
 
-function LUAUFORGE_MODULE_GLOBALS_cXx_SocialUpsellEventReceiver(p2): nil
+function LUAUWEAVE_MODULE_GLOBALS_cZE_SocialUpsellEventReceiver(p2): nil
 	RealtimeDelivery.useRealtimeConnectionStateChanged(
 		fStringAEGIS2AppChatAgeVerifiedRealtimeNamespace,
 		function(p3, p4)
@@ -34,4 +34,4 @@ function LUAUFORGE_MODULE_GLOBALS_cXx_SocialUpsellEventReceiver(p2): nil
 	return nil
 end
 
-return LUAUFORGE_MODULE_GLOBALS_cXx_SocialUpsellEventReceiver
+return LUAUWEAVE_MODULE_GLOBALS_cZE_SocialUpsellEventReceiver

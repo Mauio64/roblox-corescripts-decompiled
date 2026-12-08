@@ -18,7 +18,9 @@ local FFlagProfileCTAHydratePresenceFromMetadata = require(DataHydration.Flags.F
 local SharedFlags = require(parent.SharedFlags)
 local FFlagJoinabilityCTARefactor = SharedFlags.FFlagJoinabilityCTARefactor
 local SharedFlags2 = require(parent.SharedFlags)
-local FFlagUserListActionsV2 = SharedFlags2.FFlagUserListActionsV2
+local FFlagGameJoinCardSupportedActions = SharedFlags2.FFlagGameJoinCardSupportedActions
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagUserListActionsV2 = SharedFlags3.FFlagUserListActionsV2
 
 game:DefineFastInt("ProfileCTAStoreProcessDelaySec", 1)
 
@@ -37,9 +39,14 @@ local v3 = {
 	}
 }
 
-local v4 = {
-	{ component = "JoinUserActions" }
-}
+local v4 = { nil }
+local supportedActions
+
+if FFlagGameJoinCardSupportedActions then
+	supportedActions = require(DataHydration.Profile.JoinUserActionsSupportedActions)
+end
+
+v4[1] = { component = "JoinUserActions", supportedActions = supportedActions }
 
 local function fn() -- 1 equivalent call inferred from this helper
 	return game:GetFastInt("ProfileCTAStoreProcessDelaySec")

@@ -1,1 +1,1 @@
-return require("@luauforge/deferred/esb")
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppHooks/RobloxAppHooks"))

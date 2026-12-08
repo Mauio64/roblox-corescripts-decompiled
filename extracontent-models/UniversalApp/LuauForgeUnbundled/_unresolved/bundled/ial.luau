@@ -1,2 +1,5 @@
-return game:DefineFastFlag("AppThemeHalloween2026GamesListBackground", false)
-	and require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagAppThemeHalloween2026HomeBackground
+return {
+	installReducer = require("@luauforge/bundled/iam"),
+	Requests = require("@luauforge/bundled/iaC"),
+	utils = require("@luauforge/bundled/iaD")
+}

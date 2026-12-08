@@ -5,6 +5,7 @@ local React = require(parent.React)
 local ItemSlotCardBase = require(script.Parent.ItemSlotCardBase)
 local AssetSlot = require(script.Parent.AssetSlot)
 local BodySlot = require(script.Parent.BodySlot)
+local SkinColorSlot = require(script.Parent.SkinColorSlot)
 
 local function ItemSlotCard(props)
 	local slotContent2 = nil
@@ -28,6 +29,9 @@ local function ItemSlotCard(props)
 			rightLeg = slotContent.rightLeg,
 			leftLeg = slotContent.leftLeg
 		})
+	elseif props.slotType == "SkinColor" then
+		local slotContent = props.slotContent
+		slotContent2 = React.createElement(SkinColorSlot, { skinColors = slotContent.skinColors })
 	end
 
 	return React.createElement(ItemSlotCardBase, {

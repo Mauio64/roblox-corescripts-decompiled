@@ -15,14 +15,8 @@ local useLocalUserId = require("@game/CorePackages/Workspace/Packages/_Workspace
 local DataHydration = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/DataHydration")
 local Signals = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/Signals")
 local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SignalsReact")
-local fFlagUserTileUnfilteredChatIndicator = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagUserTileUnfilteredChatIndicator
-local v5
 
-if fFlagUserTileUnfilteredChatIndicator then
-	v5 = DataHydration.TrustedConnections.TrustedConnectionsStore.get()
-else
-	v5 = nil
-end
+local v5 = DataHydration.TrustedConnections.TrustedConnectionsStore.get()
 
 return function(props)
 	local v6 = useTokens()
@@ -43,25 +37,21 @@ return function(props)
 	local v14 = if v13 then getOtherParticipants(v11, v12)[1] else nil
 
 	local v15 = useGetUsers(v14)
-	local v16
 
-	if fFlagUserTileUnfilteredChatIndicator then
-		local v17 = React.useMemo(function()
-			return Signals.createComputed(function(p2)
-				if v14 == nil or v14 == "" then
-					return nil
-				end
+	local v16 = React.useMemo(function()
+		return Signals.createComputed(function(p2)
+			if v14 == nil or v14 == "" then
+				return nil
+			end
 
-				return (v5.getIsTrustedConnection(v14).data(p2))
-			end)
-		end, { v14 })
-		v16 = SignalsReact.useSignalState(v17)
-	end
+			return (v5.getIsTrustedConnection(v14).data(p2))
+		end)
+	end, { v14 })
+	local v17 = SignalsReact.useSignalState(v16)
 
 	if v15 then
 		v10 = v11.title
-
-		v9 = if fFlagUserTileUnfilteredChatIndicator and v16 then "" else `@{v15.name}`
+		v9 = if v17 then "" else `@{v15.name}`
 	end
 
 	return React.createElement(Foundation.View, { Size = UDim2.new(1, 0, 1, 0) }, {
@@ -80,7 +70,7 @@ return function(props)
 					onActivated = v8,
 					subtitleText = v9,
 					trustedConnectionIndicatorEnabled = v13 and true or false,
-					shouldShowUnfilteredChatIndicator = fFlagUserTileUnfilteredChatIndicator and v11 ~= nil and v11.moderationType == ConversationChannels.ModerationType.TrustedComms and true or nil
+					shouldShowUnfilteredChatIndicator = v11 ~= nil and v11.moderationType == ConversationChannels.ModerationType.TrustedComms or nil
 				})
 			}
 		)

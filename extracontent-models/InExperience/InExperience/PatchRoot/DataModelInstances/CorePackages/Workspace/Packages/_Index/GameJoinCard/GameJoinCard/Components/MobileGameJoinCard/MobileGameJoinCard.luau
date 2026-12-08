@@ -38,6 +38,31 @@ local FFlagMobileGameJoinCardGamepadSupport = SharedFlags.FFlagMobileGameJoinCar
 local FFlagGameJoinCardOptionalActions = SharedFlags.FFlagGameJoinCardOptionalActions
 local FFlagGameJoinCardContent = SharedFlags.FFlagGameJoinCardContent
 local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
+local FFlagSocialPlayIarcRatingLogo_DEV = SharedFlags.FFlagSocialPlayIarcRatingLogo_DEV
+
+local FFlagExperienceGuidelinesRatingDisplayStore = require(parent.DataHydration.FFlagExperienceGuidelinesRatingDisplayStore)
+local useGetMinimizedRatingIcon
+
+if FFlagSocialPlayIarcRatingLogo_DEV and FFlagExperienceGuidelinesRatingDisplayStore then
+	local SocialCommon = require(parent.SocialCommon)
+	useGetMinimizedRatingIcon = SocialCommon.Hooks.useGetMinimizedRatingIcon
+else
+	useGetMinimizedRatingIcon = nil
+end
+
+local SocialCommon = require(parent.SocialCommon)
+local appendIarcRatingIcon = SocialCommon.Components.appendIarcRatingIcon
+
+local function readMinimizedRatingIcon(p: string?)
+	local v = useGetMinimizedRatingIcon
+
+	if v == nil then
+		return nil, nil
+	end
+
+	return v(p)
+end
+
 local useGameJoinCardGamepadNavigation, assignPrimaryFocusRef
 
 if FFlagMobileGameJoinCardGamepadSupport then
@@ -74,15 +99,28 @@ local FFlagMobileGameJoinCardVideo = SharedFlags2.FFlagMobileGameJoinCardVideo
 local defineFastFlag3 = game:DefineFastFlag("MobileGameCardDontShowChatWith", false)
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagJoinabilityCTARefactor = SharedFlags3.FFlagJoinabilityCTARefactor
+local FFlagCoplayHistoryGameJoinCard = SharedFlags.FFlagCoplayHistoryGameJoinCard
 local SharedFlags4 = require(parent.SharedFlags)
 local FFlagJoinabilityCTAContextCopy = SharedFlags4.FFlagJoinabilityCTAContextCopy
 require(GameJoinCard.Components.Actions.Types)
 local buildJoinCardActionsComponent = require(GameJoinCard.Components.Actions.buildJoinCardActionsComponent)
+local ContextCopyTextKeys = require(GameJoinCard.Components.Actions.ContextCopyTextKeys)
 local UserCtaCommon = require(parent.UserCtaCommon)
 local UserCtaAction = UserCtaCommon.Enums.UserCtaAction
 
 local function MobileGameJoinCard(props)
 	local v = useTokens()
+	local v2, v3
+
+	if FFlagSocialPlayIarcRatingLogo_DEV then
+		local universeId = props.universeId
+		local v4 = useGetMinimizedRatingIcon
+
+		if v4 ~= nil then
+			v2, v3 = v4(universeId)
+		end
+	end
+
 	local state, setState = React.useState(false)
 	local state2, setState2
 
@@ -94,9 +132,9 @@ local function MobileGameJoinCard(props)
 
 	local state3, setState3 = React.useState(nil)
 
-	local v2 = Foundation.Hooks.useOverlay()
-	local v3 = not v2 or v2.AbsoluteSize.X > v2.AbsoluteSize.Y
-	local v4 = GuiService.ViewportDisplaySize ~= Enum.DisplaySize.Small or not not v3
+	local v4 = Foundation.Hooks.useOverlay()
+	local v5 = not v4 or v4.AbsoluteSize.X > v4.AbsoluteSize.Y
+	local v6 = GuiService.ViewportDisplaySize ~= Enum.DisplaySize.Small or not not v5
 	local thumbnailImageUrl = props.thumbnailImageUrl
 	local content
 
@@ -106,22 +144,22 @@ local function MobileGameJoinCard(props)
 		content = nil
 	end
 
-	local v5
+	local v7
 
 	if FFlagMobileGameJoinCardGamepadSupport then
-		v5 = useGameJoinCardGamepadNavigation(props.onClose, props.isNavigationFocused ~= false)
+		v7 = useGameJoinCardGamepadNavigation(props.onClose, props.isNavigationFocused ~= false)
 	end
 
 	local rootRef
 
-	if v5 then
-		rootRef = v5.rootRef
+	if v7 then
+		rootRef = v7.rootRef
 	end
 
 	local primaryButtonFocusRef
 
-	if v5 then
-		primaryButtonFocusRef = v5.primaryButtonFocusRef
+	if v7 then
+		primaryButtonFocusRef = v7.primaryButtonFocusRef
 	end
 
 	local useCallback = React.useCallback
@@ -137,14 +175,14 @@ local function MobileGameJoinCard(props)
 		end
 	end
 
-	local v6 = content ~= nil
-	local v7
+	local v8 = content ~= nil
+	local v9
 
 	if FFlagGameJoinCardOptionalActions then
-		v7 = props.disableAppTelemetry
+		v9 = props.disableAppTelemetry
 	end
 
-	local onLoaded = useCallback(fn, { v6, v7 })
+	local onLoaded = useCallback(fn, { v8, v9 })
 	local onLoaded2
 
 	if FFlagMobileGameJoinCardThumbnail then
@@ -155,26 +193,30 @@ local function MobileGameJoinCard(props)
 		end, {})
 	end
 
-	local v8 = FFlagMobileGameJoinCardThumbnail
+	local v10 = FFlagMobileGameJoinCardThumbnail
 
-	if v8 then
+	if v10 then
 		if thumbnailImageUrl == nil then
-			v8 = false
+			v10 = false
 		else
-			v8 = not state
+			v10 = not state
 		end
 	end
 
-	local v9
+	local v11
 
 	if content == nil then
 		if FFlagMobileGameJoinCardThumbnail then
-			v9 = not (state or state2)
+			v11 = not (state or state2)
 		else
-			v9 = not state
+			v11 = not state
 		end
 	else
-		v9 = false
+		v11 = false
+	end
+
+	if content ~= nil or v11 then
+		v2 = nil
 	end
 
 	local useEffect = React.useEffect
@@ -186,14 +228,14 @@ local function MobileGameJoinCard(props)
 		GameJoinCardTTI.trackCardMounted()
 	end
 
-	local v10 = content ~= nil
-	local v11
+	local v12 = content ~= nil
+	local v13
 
 	if FFlagGameJoinCardOptionalActions then
-		v11 = props.disableAppTelemetry
+		v13 = props.disableAppTelemetry
 	end
 
-	useEffect(fn2, { v10, v11 })
+	useEffect(fn2, { v12, v13 })
 
 	local onActivated = React.useCallback(function()
 		if FFlagGameJoinCardOptionalActions and props.onViewProfile == nil then
@@ -234,35 +276,35 @@ local function MobileGameJoinCard(props)
 		end, { props.onViewExperienceDetails })
 	end
 
-	local v12 = v.Typography.TitleMedium.FontSize * v.Typography.TitleMedium.LineHeight
+	local v14 = v.Typography.TitleMedium.FontSize * v.Typography.TitleMedium.LineHeight
 
-	local v13 = v12 + v.Typography.BodyMedium.FontSize * v.Typography.BodyMedium.LineHeight + v.Padding.Small
-	local v14 = 88 + v13
+	local v15 = v14 + v.Typography.BodyMedium.FontSize * v.Typography.BodyMedium.LineHeight + v.Padding.Small
+	local v16 = 88 + v15
 
-	local v15 = false
+	local v17 = false
 
 	if FFlagJoinabilityCTARefactor then
 		for _, action in props.actions do
 			if action.id == UserCtaAction.UnlockExperience then
-				v15 = true
+				v17 = true
 				break
 			end
 		end
 	end
 
 	if not FFlagJoinabilityCTARefactor then
-		v15 = props.ageCheckRequired == true
+		v17 = props.ageCheckRequired == true
 	end
 
-	local v16 = {
+	local v18 = {
 		isLoading = props.isLoading or FFlagJoinabilityCTARefactor and props.areActionsLoading == true,
 		ctaType = 0,
 		wasCached = 0,
 		isDisabled = 0
 	}
-	local ctaType = if v15 then CtaType.AgeCheckUnlock else CtaType.Join
-	v16.ctaType = ctaType
-	v16.wasCached = props.wasPlayabilityCached
+	local ctaType = if v17 then CtaType.AgeCheckUnlock else CtaType.Join
+	v18.ctaType = ctaType
+	v18.wasCached = props.wasPlayabilityCached
 	local isDisabled
 
 	if content == nil then
@@ -273,10 +315,10 @@ local function MobileGameJoinCard(props)
 		isDisabled = true
 	end
 
-	v16.isDisabled = isDisabled
-	useJoinCardCtaLoadTime(v16)
+	v18.isDisabled = isDisabled
+	useJoinCardCtaLoadTime(v18)
 
-	local v17 = useLocalization({
+	local v19 = useLocalization({
 		playingExperience = {
 			"Feature.Profile.Label.PlayingExperience",
 			experienceName = props.experienceName
@@ -286,6 +328,15 @@ local function MobileGameJoinCard(props)
 			userName = props.playerName,
 			experienceName = props.experienceName
 		},
+		playedExperience = FFlagCoplayHistoryGameJoinCard and {
+			"Feature.GameJoin.Label.PlayedExperience",
+			experienceName = props.experienceName
+		} or nil,
+		userPlayedExperience = FFlagCoplayHistoryGameJoinCard and {
+			"Feature.GameJoin.Label.UserPlayedExperience",
+			userName = props.playerName,
+			experienceName = props.experienceName
+		} or nil,
 		join = "Feature.Profile.Action.JoinGame",
 		viewProfile = "Feature.Profile.Action.ViewProfile",
 		chat = "Feature.Profile.Action.Chat",
@@ -297,85 +348,98 @@ local function MobileGameJoinCard(props)
 		playTogetherSoon = "Feature.GameJoin.Label.PlayTogetherSoon",
 		differentServer = "Feature.GameJoin.Description.DifferentServer"
 	})
+	local v20
 
-	local v18 = {}
-	local v19 = nil
+	if FFlagCoplayHistoryGameJoinCard then
+		v20 = useLocalization(ContextCopyTextKeys)
+	end
+
+	local v21 = {}
+	local v22 = nil
 
 	if FFlagJoinabilityCTARefactor or content ~= nil then
 		if props.areActionsLoading then
-			v18.ActionsLoading = React.createElement(Skeleton, {
+			v21.ActionsLoading = React.createElement(Skeleton, {
 				Size = UDim2.new(1, 0, 0, v.Size.Size_600),
 				LayoutOrder = 1
 			})
 		else
-			local v20
+			local v23
 
 			if primaryButtonFocusRef then
-				v20 = assignPrimaryFocusRef(props.actions, primaryButtonFocusRef) or props.actions
+				v23 = assignPrimaryFocusRef(props.actions, primaryButtonFocusRef) or props.actions
 			else
-				v20 = props.actions
+				v23 = props.actions
 			end
 
-			v18, v19 = buildJoinCardActionsComponent(
-				v20,
-				{
-					playTogether = v17.playTogether,
-					playTogetherSoon = v17.playTogetherSoon,
-					differentServer = v17.differentServer
-				},
-				props.onClose,
-				function(props2, layoutOrder)
-					local createElement = React.createElement
-					local v21 = {
-						ref = props2.focusRef,
-						text = props2.text,
-						onActivated = function()
-							props2.onActivated()
-						end,
-						variant = props2.variant,
-						size = props2.inputSize,
-						isLoading = props2.isLoading,
-						isDisabled = props2.isDisabled,
-						width = props2.width,
-						LayoutOrder = layoutOrder,
-						testId = 0
-					}
-					local testId2
+			local v24 = not FFlagCoplayHistoryGameJoinCard
+				and {
+					playTogether = v19.playTogether,
+					playTogetherSoon = v19.playTogetherSoon,
+					differentServer = v19.differentServer
+				}
+				or v20
 
-					if FFlagLuaAppAddTestIdsForArrow then
-						testId2 = `--game-join-card-action-{props2.id}`
-					end
+			local onClose = props.onClose
+			local function fn3(props2, layoutOrder)
+				local createElement = React.createElement
+				local v25 = {
+					ref = props2.focusRef,
+					text = props2.text,
+					onActivated = function()
+						props2.onActivated()
+					end,
+					variant = props2.variant,
+					size = props2.inputSize,
+					isLoading = props2.isLoading,
+					isDisabled = props2.isDisabled,
+					width = props2.width,
+					LayoutOrder = layoutOrder,
+					testId = 0
+				}
+				local testId2
 
-					v21.testId = testId2
-					return createElement(Button, v21)
+				if FFlagLuaAppAddTestIdsForArrow then
+					testId2 = `--game-join-card-action-{props2.id}`
 				end
-			)
+
+				v25.testId = testId2
+				return createElement(Button, v25)
+			end
+
+			local v25
+
+			if FFlagCoplayHistoryGameJoinCard then
+				v25 = props.isCoplayInviteCard
+			end
+
+			v21, v22 = buildJoinCardActionsComponent(v23, v24, onClose, fn3, v25)
 		end
 	end
 
-	local fFlagJoinabilityCTAContextCopy = FFlagJoinabilityCTAContextCopy
+	local v23 = FFlagJoinabilityCTAContextCopy or FFlagCoplayHistoryGameJoinCard and props.isCoplayInviteCard == true
 
 	local createElement = React.createElement
-	local v20 = { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ref = setState3 }
+	local v24 = { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ref = setState3 }
 
 	if state3 then
 		local createElement2 = React.createElement
 
 		local createElement3 = React.createElement
 		local root = Sheet.Root
-		local v21 = { preferCenterSheet = true, onClose = props.onClose, ref = 0 }
+		local v25 = { preferCenterSheet = true, onClose = props.onClose, ref = 0 }
 
 		if not FFlagMobileGameJoinCardGamepadSupport then
 			rootRef = nil
 		end
 
-		v21.ref = rootRef
+		v25.ref = rootRef
 
 		local createElement4 = React.createElement
 		local content2 = Sheet.Content
 		local bottomPadding
 
-		if v4 then
+		if v6 then
 			bottomPadding = React.createElement("UIPadding", {
 				PaddingBottom = UDim.new(0, v.Padding.Medium)
 			})
@@ -393,20 +457,21 @@ local function MobileGameJoinCard(props)
 		end
 
 		local createElement7 = React.createElement
-		local v22 = {
+
+		local v26 = {
 			tag = "clip",
 			Position = UDim2.new(0, -v.Padding.XLarge, 0, -v.Padding.XLarge),
-			Size = UDim2.new(1, 40, 0, 187)
+			Size = UDim2.new(1, v.Padding.XLarge * 2, 0, 187)
 		}
 
 		local createElement8 = React.createElement
-		local v23 = {
+		local v27 = {
 			Size = UDim2.new(1, 0, 0, 202),
 			BackgroundTransparency = 1,
 			GroupTransparency = 0
 		}
 
-		local v24 = {
+		local v28 = {
 			Corner = React.createElement("UICorner", { CornerRadius = UDim.new(0, 15) }),
 			BannerImage = 0,
 			BannerThumbnail = 0,
@@ -415,7 +480,7 @@ local function MobileGameJoinCard(props)
 		}
 
 		local createElement9 = React.createElement
-		local v25 = {
+		local v29 = {
 			BackgroundTransparency = 1,
 			Image = props.bannerImageUrl,
 			Size = UDim2.fromScale(1, 1),
@@ -436,18 +501,18 @@ local function MobileGameJoinCard(props)
 			onActivated5 = onActivated3
 		end
 
-		v25.onActivated = onActivated5
+		v29.onActivated = onActivated5
 
-		v25.stateLayer = content == nil
+		v29.stateLayer = content == nil
 			and (not FFlagGameJoinCardOptionalActions or props.onViewExperienceDetails ~= nil)
 			and FFlagMobileGameJoinCardEDPFromThumbnail
 			and state
 			and { affordance = StateLayerAffordance.None }
 			or nil
-		v24.BannerImage = createElement9(Image, v25)
+		v28.BannerImage = createElement9(Image, v29)
 		local bannerThumbnail
 
-		if v8 then
+		if v10 then
 			bannerThumbnail = React.createElement(Image, {
 				BackgroundTransparency = 1,
 				Image = thumbnailImageUrl,
@@ -458,7 +523,7 @@ local function MobileGameJoinCard(props)
 			})
 		end
 
-		v24.BannerThumbnail = bannerThumbnail
+		v28.BannerThumbnail = bannerThumbnail
 		local media
 
 		if content then
@@ -467,26 +532,26 @@ local function MobileGameJoinCard(props)
 			})
 		end
 
-		v24.Media = media
+		v28.Media = media
 		local bannerSkeleton
 
-		if v9 then
+		if v11 then
 			bannerSkeleton = React.createElement(Skeleton, {
 				Size = UDim2.fromScale(1, 1),
 				ZIndex = 1
 			})
 		end
 
-		v24.BannerSkeleton = bannerSkeleton
-		local v26 = {
-			BannerImageCanvas = createElement8("CanvasGroup", v23, v24),
+		v28.BannerSkeleton = bannerSkeleton
+		local v30 = {
+			BannerImageCanvas = createElement8("CanvasGroup", v27, v28),
 			BannerVideo = 0
 		}
 		local bannerVideo
 
 		if FFlagMobileGameJoinCardVideo and props.bannerVideoId then
 			local createElement10 = React.createElement
-			local v27 = {
+			local v31 = {
 				videoId = props.bannerVideoId,
 				videoPlaybackContext = props.bannerVideoPlaybackContext,
 				universeId = props.universeId,
@@ -500,18 +565,26 @@ local function MobileGameJoinCard(props)
 				onActivated3 = nil
 			end
 
-			v27.onActivated = onActivated3
-			bannerVideo = createElement10(JoinCardBannerVideoContainer, v27)
+			v31.onActivated = onActivated3
+			bannerVideo = createElement10(JoinCardBannerVideoContainer, v31)
 		end
 
-		v26.BannerVideo = bannerVideo
+		v30.BannerVideo = bannerVideo
 		local children = {
 			BannerImageContainer = createElement6(View, {
 				tag = "size-full-0",
 				Size = size,
 				LayoutOrder = 1
 			}, {
-				BannerImageClipper = createElement7(View, v22, v26)
+				BannerImageClipper = createElement7(
+					View,
+					v26,
+					appendIarcRatingIcon(v30, v2, v3, v.Size.Size_1300, v2 ~= nil and {
+						AnchorPoint = Vector2.new(1, 1),
+						Position = UDim2.new(1, -v.Padding.Medium, 1, -v.Padding.Medium),
+						ZIndex = 5
+					} or nil)
+				)
 			}),
 			UserTileWrapper = 0,
 			CtaContext = 0,
@@ -525,21 +598,21 @@ local function MobileGameJoinCard(props)
 
 			if defineFastFlag2 or content ~= nil then
 				if content ~= nil then
-					v12 = v13
+					v14 = v15
 				end
 
-				udim = UDim2.new(1, 0, 0, v12)
-			elseif defineFastFlag then
-				udim = UDim2.new(1, 0, 0, v13)
-			else
 				udim = UDim2.new(1, 0, 0, v14)
+			elseif defineFastFlag then
+				udim = UDim2.new(1, 0, 0, v15)
+			else
+				udim = UDim2.new(1, 0, 0, v16)
 			end
 
 			local tile
 
 			if defineFastFlag2 or content ~= nil then
 				local createElement11 = React.createElement
-				local v27 = {
+				local v31 = {
 					tag = content == nil and "row align-x-center align-y-center size-full" or "col align-x-center align-y-center gap-small size-full",
 					onActivated = 0,
 					stateLayer = 0
@@ -556,16 +629,16 @@ local function MobileGameJoinCard(props)
 					onActivated4 = nil
 				end
 
-				v27.onActivated = onActivated4
+				v31.onActivated = onActivated4
 
-				v27.stateLayer = content == nil
+				v31.stateLayer = content == nil
 					and (not FFlagGameJoinCardOptionalActions or props.onViewExperienceDetails ~= nil)
 					and FFlagMobileGameJoinCardEDPFromTitle
 					and { affordance = StateLayerAffordance.None }
 					or nil
 
 				local createElement12 = React.createElement
-				local v28 = {
+				local v32 = {
 					tag = "shrink auto-xy text-align-x-center content-emphasis",
 					fontStyle = v.Typography.TitleMedium,
 					Text = 0,
@@ -581,10 +654,10 @@ local function MobileGameJoinCard(props)
 					text = props.experienceName
 				end
 
-				v28.Text = text
+				v32.Text = text
 
-				v28.TextTruncate = Enum.TextTruncate.AtEnd
-				local v29 = { ExperienceText = createElement12(Text, v28), Subtitle = 0 }
+				v32.TextTruncate = Enum.TextTruncate.AtEnd
+				local v67 = { ExperienceText = createElement12(Text, v32), Subtitle = 0 }
 				local subtitle
 
 				if content then
@@ -597,41 +670,65 @@ local function MobileGameJoinCard(props)
 					})
 				end
 
-				v29.Subtitle = subtitle
-				tile = createElement11(View, v27, v29)
+				v67.Subtitle = subtitle
+				tile = createElement11(View, v31, v67)
 			elseif defineFastFlag then
-				tile = React.createElement(View, {
-					tag = "col align-x-center align-y-center size-full"
-				}, {
-					CombinedText = React.createElement(Text, {
-						tag = "shrink auto-xy text-wrap text-align-x-center content-default",
-						fontStyle = v.Typography.BodyMedium,
-						Text = v17.userIsPlayingExperience,
-						LayoutOrder = 1,
-						RichText = true
-					})
+				local createElement11 = React.createElement
+
+				local createElement12 = React.createElement
+				local v31 = {
+					tag = "shrink auto-xy text-wrap text-align-x-center content-default",
+					fontStyle = v.Typography.BodyMedium,
+					Text = 0,
+					LayoutOrder = 1,
+					RichText = true
+				}
+				local text
+
+				if FFlagCoplayHistoryGameJoinCard and props.isCoplayInviteCard then
+					text = v19.userPlayedExperience
+				else
+					text = v19.userIsPlayingExperience
+				end
+
+				v31.Text = text
+				tile = createElement11(View, { tag = "col align-x-center align-y-center size-full" }, {
+					CombinedText = createElement12(Text, v31)
 				})
 			else
 				local createElement11 = React.createElement
-				local v27 = {
+				local v31 = {
 					userId = props.userId,
 					title = props.playerName,
-					subtitle = v17.playingExperience,
-					layoutMode = LayoutMode.compact,
-					avatarSize = UDim2.fromOffset(88, 88),
-					backplateStyle = v.Color.Surface.Surface_100,
+					subtitle = 0,
+					layoutMode = 0,
+					avatarSize = 0,
+					backplateStyle = 0,
 					onActivated = 0,
 					selectable = 0
 				}
+				local subtitle
+
+				if FFlagCoplayHistoryGameJoinCard and props.isCoplayInviteCard then
+					subtitle = v19.playedExperience
+				else
+					subtitle = v19.playingExperience
+				end
+
+				v31.subtitle = subtitle
+
+				v31.layoutMode = LayoutMode.compact
+				v31.avatarSize = UDim2.fromOffset(88, 88)
+				v31.backplateStyle = v.Color.Surface.Surface_100
 
 				if FFlagGameJoinCardOptionalActions and props.onViewProfile == nil then
 					onActivated = nil
 				end
 
-				v27.onActivated = onActivated
+				v31.onActivated = onActivated
 
-				v27.selectable = (not FFlagGameJoinCardOptionalActions or props.onViewProfile ~= nil) and nil
-				tile = createElement11(userTile, v27)
+				v31.selectable = (not FFlagGameJoinCardOptionalActions or props.onViewProfile ~= nil) and nil
+				tile = createElement11(userTile, v31)
 			end
 
 			userTileWrapper = createElement10(View, { Size = udim, ZIndex = 2, LayoutOrder = 2 }, {
@@ -642,12 +739,12 @@ local function MobileGameJoinCard(props)
 		children.UserTileWrapper = userTileWrapper
 		local ctaContext
 
-		if fFlagJoinabilityCTAContextCopy and v19 ~= nil then
+		if v23 and v22 ~= nil then
 			local createElement10 = React.createElement
 
-			local v27 = {
+			local v31 = {
 				CtaContextTitle = React.createElement(Text, {
-					Text = v19.title,
+					Text = v22.title,
 					tag = "auto-xy text-body-medium text-align-x-center content-emphasis",
 					LayoutOrder = 1
 				}),
@@ -655,22 +752,22 @@ local function MobileGameJoinCard(props)
 			}
 			local ctaContextSubtitle
 
-			if v19.subtitle ~= nil then
+			if v22.subtitle ~= nil then
 				ctaContextSubtitle = React.createElement(Text, {
-					Text = v19.subtitle,
+					Text = v22.subtitle,
 					tag = "auto-xy text-label-small text-align-x-center content-muted",
 					LayoutOrder = 2
 				})
 			end
 
-			v27.CtaContextSubtitle = ctaContextSubtitle
+			v31.CtaContextSubtitle = ctaContextSubtitle
 			ctaContext = createElement10(
 				View,
 				{
 					tag = "col align-x-center items-center gap-xxsmall size-full-0 auto-y",
 					LayoutOrder = 3
 				},
-				v27
+				v31
 			)
 		end
 
@@ -678,18 +775,18 @@ local function MobileGameJoinCard(props)
 
 		local createElement10 = React.createElement
 
-		local v27 = {
+		local v31 = {
 			tag = "col gap-small size-full-0 auto-y",
-			LayoutOrder = fFlagJoinabilityCTAContextCopy and v19 ~= nil and 4 or 3
+			LayoutOrder = v23 and v22 ~= nil and 4 or 3
 		}
 
 		if not FFlagJoinabilityCTARefactor and content == nil then
-			v18 = { PrimaryButton = 0, ChatButton = 0, SecondaryButton = 0 }
+			v21 = { PrimaryButton = 0, ChatButton = 0, SecondaryButton = 0 }
 			local primaryButton
 
-			if v15 then
+			if v17 then
 				local createElement11 = React.createElement
-				local v28 = {
+				local v32 = {
 					onUnlockPressed = props.onAgeCheckPressed or function() end,
 					LayoutOrder = 1,
 					focusRef = 0
@@ -699,8 +796,8 @@ local function MobileGameJoinCard(props)
 					primaryButtonFocusRef = nil
 				end
 
-				v28.focusRef = primaryButtonFocusRef
-				primaryButton = createElement11(AgeCheckUpsellCTA, v28)
+				v32.focusRef = primaryButtonFocusRef
+				primaryButton = createElement11(AgeCheckUpsellCTA, v32)
 			else
 				local createElement11 = React.createElement
 
@@ -710,7 +807,7 @@ local function MobileGameJoinCard(props)
 
 				primaryButton = createElement11(Button, {
 					ref = primaryButtonFocusRef,
-					text = v17.join,
+					text = v19.join,
 					onActivated = props.onJoin,
 					variant = ButtonVariant.Emphasis,
 					inputSize = InputSize.Medium,
@@ -722,7 +819,7 @@ local function MobileGameJoinCard(props)
 				})
 			end
 
-			v18.PrimaryButton = primaryButton
+			v21.PrimaryButton = primaryButton
 			local chatButton
 
 			if props.canUsePlatformChat then
@@ -730,9 +827,9 @@ local function MobileGameJoinCard(props)
 				local text
 
 				if defineFastFlag2 and not defineFastFlag3 then
-					text = v17.chatWithName
+					text = v19.chatWithName
 				else
-					text = v17.chat
+					text = v19.chat
 				end
 
 				chatButton = createElement11(Button, {
@@ -745,12 +842,12 @@ local function MobileGameJoinCard(props)
 				})
 			end
 
-			v18.ChatButton = chatButton
+			v21.ChatButton = chatButton
 			local secondaryButton
 
 			if not (FFlagGameJoinCardOptionalActions and props.onViewProfile == nil) then
 				secondaryButton = React.createElement(Button, {
-					text = v17.viewProfile,
+					text = v19.viewProfile,
 					onActivated = onActivated2,
 					variant = ButtonVariant.Utility,
 					inputSize = InputSize.Medium,
@@ -760,12 +857,12 @@ local function MobileGameJoinCard(props)
 				})
 			end
 
-			v18.SecondaryButton = secondaryButton
+			v21.SecondaryButton = secondaryButton
 		end
 
-		children.Buttons = createElement10(View, v27, v18)
+		children.Buttons = createElement10(View, v31, v21)
 		state3 = createElement2(OverlayProvider, { gui = state3 }, {
-			SheetRoot = createElement3(root, v21, {
+			SheetRoot = createElement3(root, v25, {
 				Content = createElement4(content2, nil, {
 					BottomPadding = bottomPadding,
 					Layout = createElement5(
@@ -782,7 +879,7 @@ local function MobileGameJoinCard(props)
 		})
 	end
 
-	return createElement("Frame", v20, { SheetProvider = state3 })
+	return createElement("Frame", v24, { SheetProvider = state3 })
 end
 
 return MobileGameJoinCard

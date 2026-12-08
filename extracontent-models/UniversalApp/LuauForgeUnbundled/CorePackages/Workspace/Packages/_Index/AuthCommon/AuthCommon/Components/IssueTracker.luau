@@ -1,4 +1,5 @@
 local Roact = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/Roact")
+require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/React")
 local RoactRodux = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/RoactRodux")
 local roactServices = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/RoactServices").RoactServices
 local roactNetworking = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/RoactServiceTags").RoactNetworking
@@ -67,11 +68,12 @@ function extended:init()
 	self.containerRef = Roact.createRef()
 
 	function self.validateText()
-		local networking = self.props.networking
+		local props = self.props
+		local networking = props.networking
 
-		local textToValidate = self.props.textToValidate
-		local validate = self.props.validate
-		local validatorAdditionalProps = self.props.validatorAdditionalProps
+		local textToValidate = props.textToValidate
+		local validate = props.validate
+		local validatorAdditionalProps = props.validatorAdditionalProps
 		local issueCondition = self.state.issueCondition
 
 		assert(interface(validator))
@@ -85,8 +87,9 @@ function extended:init()
 		):andThen(
 			function(data)
 				spawn(function()
-					local onTextValidated = self.props.onTextValidated
-					local textToValidate2 = self.props.textToValidate
+					local props2 = self.props
+					local onTextValidated = props2.onTextValidated
+					local textToValidate2 = props2.textToValidate
 					local v6 = InputValidity.Invalid
 
 					if self.isMounted and data.Input == textToValidate2 then
@@ -109,8 +112,10 @@ function extended:init()
 							inputValidity = v6
 						})
 
-						if self.props.updateIssueCondition then
-							self.props.updateIssueCondition(data.IssueCondition)
+						local updateIssueCondition = self.props.updateIssueCondition
+
+						if updateIssueCondition then
+							updateIssueCondition(data.IssueCondition)
 						end
 					end
 				end)
@@ -205,9 +210,10 @@ function extended:willUnmount()
 end
 
 function extended.didUpdate(data, data2, p2)
-	local validator = data.props.validator
-	local validatorAdditionalProps = data.props.validatorAdditionalProps
-	local textToValidate = data.props.textToValidate
+	local props = data.props
+	local validator = props.validator
+	local validatorAdditionalProps = props.validatorAdditionalProps
+	local textToValidate = props.textToValidate
 
 	if validator ~= data2.validator then
 		ArgCheck.assert(validator == data2.validator, "IssueTracker expects the validator to never change")
@@ -219,7 +225,8 @@ function extended.didUpdate(data, data2, p2)
 	then
 		spawn(function()
 			if fFlagSignUpTrackFailedRequest then
-				task.wait(not data.props.debounceTime and 0.3 or data.props.debounceTime)
+				local props2 = data.props
+				task.wait(not props2.debounceTime and 0.3 or props2.debounceTime)
 			else
 				wait(0.3)
 			end
@@ -234,7 +241,8 @@ function extended.didUpdate(data, data2, p2)
 end
 
 function extended:render()
-	local height = self.props.height
+	local props = self.props
+	local height = props.height
 
 	local issueMessageList = self.state.issueMessageList
 	local issueCondition = self.state.issueCondition
@@ -244,12 +252,12 @@ function extended:render()
 	return withStyle(function(p2)
 		local font = p2.Font.CaptionBody.Font
 		local v5 = p2.Font.BaseSize * p2.Font.CaptionBody.RelativeSize
-		local v6 = self.props.contentTransparency
-		local checkmarkTransparency = self.props.checkmarkTransparency or binding
+		local v6 = props.contentTransparency
+		local checkmarkTransparency = props.checkmarkTransparency or binding
 		local v7
 
-		if fFlagAuthValidatorStyleOverrides and self.props.colorContentOverride then
-			v7 = self.props.colorContentOverride
+		if fFlagAuthValidatorStyleOverrides and props.colorContentOverride then
+			v7 = props.colorContentOverride
 		else
 			v7 = p2.Theme.TextDefault.Color
 		end
@@ -276,7 +284,7 @@ function extended:render()
 			table.insert(v8, k)
 		end
 
-		if self.props.sortProblematicIssues then
+		if props.sortProblematicIssues then
 			table.sort(v8, function(a, b): boolean
 				return issueCondition[a] == IssueCondition.Problematic
 					and issueCondition[b] ~= IssueCondition.Problematic

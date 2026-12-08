@@ -21,12 +21,19 @@ local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@game/Core
 local FocusNavigationUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/AppStartup/FocusNavigationUtils")
 local focusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum
 local useAppFocusRoot = FocusNavigationUtils.useAppFocusRoot
+local StartupMessageLocalizationKeys = require("@game/CorePackages/Workspace/Packages/_Index/AppStartup/AppStartup/Components/StartupMessage/StartupMessageLocalizationKeys")
 
 local defineFastFlag = game:DefineFastFlag("ShowStartupMessageOnUnhide", false)
+local defineFastFlag2 = game:DefineFastFlag("StartupMessagePassOsVersionParams", false)
+local defineFastFlag3 = game:DefineFastFlag("StartupMessageValidateLocalizationKeys", false)
 local engineFeature = game:GetEngineFeature("StartupMessageActionButtonEnabled")
 
 local function selectScreenSize(p2)
 	return p2.ScreenSize
+end
+
+local function isKnownLocalizationKey(p2): boolean
+	return p2 ~= nil and StartupMessageLocalizationKeys[p2] == true
 end
 
 local function useStartupMessageProps()
@@ -71,46 +78,98 @@ local function useStartupMessageProps()
 	end
 
 	local startupMessage = v8:getStartupMessage()
-	local v13 = startupMessage and not state and true or false
-	local v14 = startupMessage or {}
-	local titleLocalizationKey = v14.titleLocalizationKey
-	local bodyLocalizationKey = v14.bodyLocalizationKey
 
-	local actionButtonLocalizationKey = if engineFeature then v14.actionButtonLocalizationKey else nil
+	local v13 = false
 
-	local loggingEventName = v14.loggingEventName
-	local links = v14.links or {}
+	if defineFastFlag3 and startupMessage then
+		local titleLocalizationKey = startupMessage.titleLocalizationKey
+		local v14 = not (titleLocalizationKey == nil) and StartupMessageLocalizationKeys[titleLocalizationKey] == true
 
-	local v15 = useLocalization(Dash.map(links, function(p2)
+		if v14 then
+			local bodyLocalizationKey = startupMessage.bodyLocalizationKey
+			local v15 = not (bodyLocalizationKey == nil) and StartupMessageLocalizationKeys[bodyLocalizationKey] == true
+
+			if not v15 then
+				startupMessage = nil
+				v13 = true
+			end
+		else
+			startupMessage = nil
+			v13 = true
+		end
+	end
+
+	local v14 = startupMessage and not state and true or false
+	local v15 = startupMessage or {}
+	local titleLocalizationKey = v15.titleLocalizationKey
+	local v16 = v15.bodyLocalizationKey
+
+	local actionButtonLocalizationKey = if engineFeature then v15.actionButtonLocalizationKey else nil
+
+	if defineFastFlag3 and actionButtonLocalizationKey then
+		local v17 = not (actionButtonLocalizationKey == nil)
+			and StartupMessageLocalizationKeys[actionButtonLocalizationKey] == true
+
+		if not v17 then
+			actionButtonLocalizationKey = nil
+			v13 = true
+		end
+	end
+
+	local loggingEventName = v15.loggingEventName
+	local v17 = v15.links or {}
+
+	if defineFastFlag3 then
+		local filtered = Dash.filter(v17, function(p2): boolean
+			local localizationKey = p2.localizationKey
+			return localizationKey ~= nil and StartupMessageLocalizationKeys[localizationKey] == true
+		end)
+
+		v13 = #filtered < #v17 or v13
+		v17 = filtered
+	end
+
+	local v18 = useLocalization(Dash.map(v17, function(p2)
 		return p2.localizationKey
 	end))
 
-	local reduced = Dash.reduce(links, function(p2, p3, p4)
+	local reduced = Dash.reduce(v17, function(p2, p3, p4)
 		return Dash.append(p2, {
-			{ label = v15[p4], url = p3.url }
+			{ label = v18[p4], url = p3.url }
 		})
 	end, {})
 
-	local v16 = v14.date
+	local v19 = v15.date
 
 	local robloxLocaleId = LocalizationService.RobloxLocaleId
-	local date = tonumber(v14.date)
+	local date = tonumber(v15.date)
 
 	if date then
-		v16 = DateTime.fromUnixTimestamp(date):FormatUniversalTime("LL", robloxLocaleId)
+		v19 = DateTime.fromUnixTimestamp(date):FormatUniversalTime("LL", robloxLocaleId)
 	end
 
-	local v17 = useLocalization({
+	if v16 then
+		v16 = {
+			[1] = nil,
+			[1] = nil,
+			v16,
+			date = v19
+		}
+
+		local v22 = if defineFastFlag2 then v15.currentOsVersion else nil
+		v16.currentOsVersion = v22
+		local v23 = if defineFastFlag2 then v15.minimumOsVersion else nil
+		v16.minimumOsVersion = v23
+	end
+
+	local v22 = useLocalization({
 		titleText = titleLocalizationKey,
-		bodyText = bodyLocalizationKey and {
-			bodyLocalizationKey,
-			date = v16
-		},
+		bodyText = v16,
 		buttonText = "CommonUI.Messages.Action.Dismiss",
 		actionButtonText = actionButtonLocalizationKey
 	})
 
-	local v18 = React.useCallback(function()
+	local v23 = React.useCallback(function()
 		setState(true)
 	end, {})
 
@@ -118,7 +177,7 @@ local function useStartupMessageProps()
 		v8:executeActionButton()
 	end
 
-	local v19 = React.useCallback(function(p2, p3)
+	local v24 = React.useCallback(function(p2, p3)
 		v5:isURLRegistered(p2):andThen(function(p4)
 			if p4 then
 				if not v5:isInternalDlicEnabled() then
@@ -128,29 +187,29 @@ local function useStartupMessageProps()
 
 				v5:detectDeeplinkIntent((v5:createInternalDlic(p2, v5.DeepLinkSource.LuaInternal)))
 			else
-				local v20 = {
+				local v25 = {
 					name = appPage.GenericWebPage,
 					detail = p2,
 					extraProps = { title = p3 }
 				}
 
 				if fFlagSignalsNavP3Dispatch then
-					navigationCommands.down(navigationCommands.fromLegacyPage(v20))
+					navigationCommands.down(navigationCommands.fromLegacyPage(v25))
 				else
-					v10(navigateDown(v20))
+					v10(navigateDown(v25))
 				end
 			end
 		end)
 	end, { v10, v5 })
 
-	local v20 = useAppFocusRoot({
+	local v25 = useAppFocusRoot({
 		surfaceIdentifier = focusNavigableSurfaceIdentifierEnum.CentralOverlay,
 		isAutoFocusRoot = true,
 		isFocusable = not state
 	})
 
 	React.useEffect(function()
-		if not state2 and v13 and loggingEventName then
+		if not state2 and v14 and loggingEventName then
 			v6:logEphemeralCounterEvent({
 				eventName = loggingEventName,
 				backends = { "EphemeralCounter" },
@@ -160,17 +219,28 @@ local function useStartupMessageProps()
 
 			setState2(true)
 		end
-	end, { state2, v13, loggingEventName })
+	end, { state2, v14, loggingEventName })
 
-	local v21 = {
-		displayStartupMessage = v13,
+	React.useEffect(function()
+		if v13 then
+			v6:logEphemeralCounterEvent({
+				eventName = "StartupMessageUnknownLocalizationKey",
+				backends = { "EphemeralCounter" },
+				lastUpdated = { 26, 12, 3 },
+				description = "Startup message, link or action button dropped for a key not in StartupMessageLocalizationKeys"
+			})
+		end
+	end, { v13 })
+
+	local v26 = {
+		displayStartupMessage = v14,
 		screenSize = v9,
-		message = v14,
-		localizedStrings = v17,
+		message = v15,
+		localizedStrings = v22,
 		localizedLinks = reduced,
 		overlayColor = v11,
-		onDismissed = v18,
-		onOpenUrl = v19,
+		onDismissed = v23,
+		onOpenUrl = v24,
 		onActionButtonActivated = nil,
 		focusNavRef = nil
 	}
@@ -179,10 +249,10 @@ local function useStartupMessageProps()
 		onActionButtonActivated = nil
 	end
 
-	v21.onActionButtonActivated = onActionButtonActivated
+	v26.onActionButtonActivated = onActionButtonActivated
 
-	v21.focusNavRef = v20
-	return v21
+	v26.focusNavRef = v25
+	return v26
 end
 
 return useStartupMessageProps

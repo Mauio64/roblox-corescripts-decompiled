@@ -17,7 +17,6 @@ local SetCurrentToastMessage = ToastRodux.Actions.SetCurrentToastMessage
 local PymkNavigationBridge = require(SocialServerDrivenUi.System.PymkNavigationBridge)
 local normalizeDirectRecommendations = require(SocialServerDrivenUi.Common.normalizeDirectRecommendations)
 
-local FFlagCreateConnectionsHub = SharedFlags.FFlagCreateConnectionsHub
 local FFlagLuaAppEnableSduiHomePage = SharedFlags.FFlagLuaAppEnableSduiHomePage
 local FFlagPymkCarouselExtendProps = SharedFlags.FFlagPymkCarouselExtendProps
 local FFlagProfilePlatformSeededPymk = SharedFlags.FFlagProfilePlatformSeededPymk
@@ -77,11 +76,7 @@ local function SduiPymkCarousel(props)
 	end, { dependencies.dispatch })
 
 	local goToAddFriendsPage = React.useCallback(function(_: boolean?)
-		if FFlagCreateConnectionsHub then
-			dependencies.getNavigation().navigate(AppPage.CoHubAddConnections)
-		else
-			PymkNavigationBridge.requestOpenAddFriends()
-		end
+		dependencies.getNavigation().navigate(AppPage.CoHubAddConnections)
 	end, { dependencies.getNavigation })
 
 	local createElement = React.createElement

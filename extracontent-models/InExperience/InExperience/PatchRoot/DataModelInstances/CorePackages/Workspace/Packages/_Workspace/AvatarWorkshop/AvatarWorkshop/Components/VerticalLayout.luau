@@ -14,23 +14,22 @@ local function VerticalLayout(props)
 		}, {
 			HeaderSlot = props.headerSlot
 		}),
-		Divider = React.createElement(Foundation.Divider, { LayoutOrder = 2, ZIndex = 2 }),
 		Content = React.createElement(Foundation.View, {
 			tag = "col fill size-full-0",
-			LayoutOrder = 3
+			LayoutOrder = 2
 		}, {
 			TopItemContainer = React.createElement(Foundation.View, {
-				Size = UDim2.fromScale(1, 0.5)
+				Size = UDim2.fromScale(1, 0.4)
 			}, {
 				TopItem = props.topItemSlot
 			}),
 			Divider = React.createElement(Foundation.Divider, {
-				Position = UDim2.fromScale(0, 0.5),
+				Position = UDim2.fromScale(0, 0.4),
 				ZIndex = 2
 			}),
 			BottomItemContainer = React.createElement(
 				Foundation.View,
-				{ tag = "position-bottom-left anchor-bottom-left", Size = UDim2.fromScale(1, 0.5) },
+				{ tag = "position-bottom-left anchor-bottom-left", Size = UDim2.fromScale(1, 0.6) },
 				{ BottomItem = props.bottomItemSlot }
 			)
 		}),
@@ -41,7 +40,7 @@ local function VerticalLayout(props)
 	if props.footerSlot then
 		footer = React.createElement(Foundation.View, {
 			tag = "size-full-0 auto-y",
-			LayoutOrder = 4
+			LayoutOrder = 3
 		}, {
 			FooterSlot = props.footerSlot
 		})

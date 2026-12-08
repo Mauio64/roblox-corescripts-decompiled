@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/eaW"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceModel/AvatarExperienceModel"))

@@ -13,7 +13,6 @@ local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useProfileFormFactor = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useProfileFormFactor")
 local useNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Navigation").useNavigation
 
-local fFlagCreateConnectionsHub = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagCreateConnectionsHub
 local fFlagEnableSocialTabsPage = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableSocialTabsPage
 local fFlagSignalsNavP3Dispatch = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagSignalsNavP3Dispatch
 
@@ -125,26 +124,7 @@ local function useSocialCountsActions(p2, p3, p4, list, value, p5)
 				end
 
 				if p3 then
-					if fFlagCreateConnectionsHub then
-						v6.navigate(appPage.CoHubMyConnections)
-						return
-					end
-
-					local v8 = {
-						name = appPage.ViewFriends,
-						extraProps = {
-							navigateToFriendsLandingEventStart = {
-								startPage = appPage.ProfilePlatform,
-								startTime = os.clock()
-							}
-						}
-					}
-
-					if fFlagSignalsNavP3Dispatch then
-						navigationCommands.down(navigationCommands.fromLegacyPage(v8))
-					else
-						v5(navigateDown(v8))
-					end
+					v6.navigate(appPage.CoHubMyConnections)
 				elseif fFlagEnableSocialTabsPage then
 					local v8 = {
 						name = appPage.SocialTabsPage,

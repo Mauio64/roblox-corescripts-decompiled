@@ -19,6 +19,7 @@ local RoactNavigation = require(parent.RoactNavigation)
 local MessageList = require(script.Parent.MessageList)
 local SignalsMigrationConfig = require(AppChat.Flags.SignalsMigrationConfig)
 local ReplyComposeBarContainer = require(script.Parent.ReplyComposeBarContainer)
+local MessageReactionPicker = require(script.Parent.MessageReactions.MessageReactionPicker)
 local MessageReactionsSheet = require(script.Parent.MessageReactions.MessageReactionsSheet)
 local FFlagAppChatNewChatInputBar = require(AppChat.Flags.FFlagAppChatNewChatInputBar)
 local v
@@ -139,6 +140,13 @@ function extended:init()
 	self.inputBarRef = Roact.createRef()
 	self.conversationViewRef = Roact.createRef()
 	self.messageListRef = Roact.createRef()
+	local ref
+
+	if FFlagAppChatEnableReactions then
+		ref = Roact.createRef()
+	end
+
+	self.messageAreaRef = ref
 
 	self.scrollToLatestRef = { current = nil }
 
@@ -773,6 +781,7 @@ function extended.render(props)
 						parentViewRef = props.conversationViewRef
 					}),
 					MessageReactionsSheet = 0,
+					MessageReactionPicker = 0,
 					Layout = 0,
 					ConversationTopModal = 0,
 					MessageListFrame = 0,
@@ -786,6 +795,15 @@ function extended.render(props)
 				end
 
 				children.MessageReactionsSheet = messageReactionsSheet
+				local messageReactionPicker
+
+				if FFlagAppChatEnableReactions then
+					messageReactionPicker = Roact.createElement(MessageReactionPicker, {
+						messageAreaRef = props.messageAreaRef
+					})
+				end
+
+				children.MessageReactionPicker = messageReactionPicker
 
 				local createElement2 = Roact.createElement
 				local horizontalAlignment
@@ -806,26 +824,35 @@ function extended.render(props)
 				})
 
 				local createElement3 = Roact.createElement
-				local onMessageListSizeChangesByAbsoluteSize = {
+				local v7 = {
+					["BackgroundTransparency"] = nil,
 					BackgroundTransparency = 1,
 					BorderSizePixel = 0,
 					LayoutOrder = 2,
-					[Roact.Change.AbsoluteSize] = props.onMessageListSizeChange,
-					Size = UDim2.new(
-						1,
-						0,
-						1,
-						-props.state.inputBarHeight - props.state.keyboardOffset - props.state.conversationBannerHeight - props.state.bottomModalHeight
-					)
+					[Roact.Change.AbsoluteSize] = props.onMessageListSizeChange
 				}
-
-				local v7 = {}
-				v7.MessageListV2 = messageListV
+				local ref = Roact.Ref
 				local v8
+
+				if FFlagAppChatEnableReactions then
+					v8 = props.messageAreaRef
+				end
+
+				v7[ref] = v8
+				v7.Size = UDim2.new(
+					1,
+					0,
+					1,
+					-props.state.inputBarHeight - props.state.keyboardOffset - props.state.conversationBannerHeight - props.state.bottomModalHeight
+				)
+
+				local v9 = {}
+				v9.MessageListV2 = messageListV
+				local v10
 
 				if messageListV == nil then
 					local createElement4 = Roact.createElement
-					local v9 = {
+					local v11 = {
 						Size = UDim2.new(1, 0, 1, 0),
 						bottomMargin = 28,
 						conversationId = props.props.conversationId,
@@ -860,40 +887,40 @@ function extended.render(props)
 						loadNext = props.loadNext(props.props.getOlderMessages, props.props.conversationId)
 					end
 
-					v9.loadNext = loadNext
+					v11.loadNext = loadNext
 
-					v9.localUserId = props.props.localUserId
-					v9.markAsRead = props.markAsRead(props.props.markConversationAsRead, props.props.conversationId)
+					v11.localUserId = props.props.localUserId
+					v11.markAsRead = props.markAsRead(props.props.markConversationAsRead, props.props.conversationId)
 
-					v9.messageListRef = props.messageListRef
-					v9.openViewProfile = props.props.openViewProfile
-					v9.onDetailsOpened = props.closeKeyboard
-					v9.closeKeyboard = props.closeKeyboard
-					v9.inputBoxRef = props.inputBoxRef
-					v9.wideMode = props.props.wideMode
-					v9.viewProfileOnAvatarPressed = props.props.viewProfileOnAvatarPressed
-					v9.readingMessagesIsEnabled = props.props.readingMessagesIsEnabled
+					v11.messageListRef = props.messageListRef
+					v11.openViewProfile = props.props.openViewProfile
+					v11.onDetailsOpened = props.closeKeyboard
+					v11.closeKeyboard = props.closeKeyboard
+					v11.inputBoxRef = props.inputBoxRef
+					v11.wideMode = props.props.wideMode
+					v11.viewProfileOnAvatarPressed = props.props.viewProfileOnAvatarPressed
+					v11.readingMessagesIsEnabled = props.props.readingMessagesIsEnabled
 
-					v9.invalidMessageTypeText = props.props.invalidMessageTypeText
-					v9.messageDefaultNoticeText = props.props.messageDefaultNoticeText
-					v9.messageModeratedNoticeText = props.props.messageModeratedNoticeText
-					v9.messageHiddenNoticeText = props.props.messageHiddenNoticeText
-					v9.unknownUserText = props.props.unknownUserText
-					v9.openGameDetailsPage = props.props.openGameDetailsPage
-					v9.openMomentsDeepLink = props.props.openMomentsDeepLink
-					v9.scrollToTopOnInitialOsaLoad = props.props.scrollToTopOnInitialOsaLoad
-					v9.isInitialMessageLoading = props.props.isInitialMessageLoading
-					v9.onScrolledAwayFromLatestChanged = onScrolledAwayFromLatestChanged
-					v9.scrollToLatestRef = scrollToLatestRef
-					v8 = createElement4(MessageList, v9)
+					v11.invalidMessageTypeText = props.props.invalidMessageTypeText
+					v11.messageDefaultNoticeText = props.props.messageDefaultNoticeText
+					v11.messageModeratedNoticeText = props.props.messageModeratedNoticeText
+					v11.messageHiddenNoticeText = props.props.messageHiddenNoticeText
+					v11.unknownUserText = props.props.unknownUserText
+					v11.openGameDetailsPage = props.props.openGameDetailsPage
+					v11.openMomentsDeepLink = props.props.openMomentsDeepLink
+					v11.scrollToTopOnInitialOsaLoad = props.props.scrollToTopOnInitialOsaLoad
+					v11.isInitialMessageLoading = props.props.isInitialMessageLoading
+					v11.onScrolledAwayFromLatestChanged = onScrolledAwayFromLatestChanged
+					v11.scrollToLatestRef = scrollToLatestRef
+					v10 = createElement4(MessageList, v11)
 				else
-					v8 = false
+					v10 = false
 				end
 
-				v7[v5] = v8
+				v9[v5] = v10
 
-				v7.ScrollToLatestButton = scrollToLatestButton
-				v7.UserTypingIndicator = v3 and Roact.createElement(UserTypingIndicator, {
+				v9.ScrollToLatestButton = scrollToLatestButton
+				v9.UserTypingIndicator = v3 and Roact.createElement(UserTypingIndicator, {
 					AnchorPoint = Vector2.new(0, 1),
 					Position = UDim2.new(0, 0, 1, 0),
 					ZIndex = 2,
@@ -903,7 +930,7 @@ function extended.render(props)
 					twoUsersTyping = props.props.twoUsersTyping,
 					severalUsersTyping = props.props.severalUsersTyping
 				})
-				children.MessageListFrame = createElement3("Frame", onMessageListSizeChangesByAbsoluteSize, v7)
+				children.MessageListFrame = createElement3("Frame", v7, v9)
 
 				local createElement4 = React.createElement
 				local view = Foundation.View
@@ -915,7 +942,7 @@ function extended.render(props)
 					bgsurface = props.props.replyingToMessage
 				end
 
-				local v9 = {
+				local v11 = {
 					LayoutOrder = 3,
 					tag = {
 						["col size-full-0 auto-y gap-medium padding-y-medium"] = true,
@@ -935,17 +962,17 @@ function extended.render(props)
 					})
 				end
 
-				local v10
+				local v12
 
 				if FFlagAppChatSignalsReplyStore then
-					v10 = props.props.replyingToMessageId
+					v12 = props.props.replyingToMessageId
 				else
-					v10 = props.props.replyingToMessage
+					v12 = props.props.replyingToMessage
 				end
 
 				local replyComposeBar
 
-				if v10 then
+				if v12 then
 					local createElement5 = Roact.createElement
 					local message
 
@@ -1062,7 +1089,7 @@ function extended.render(props)
 					})
 				end
 
-				children.ReplyAndInputContainer = createElement4(view, v9, {
+				children.ReplyAndInputContainer = createElement4(view, v11, {
 					SmartSuggestionsChipRow = smartSuggestionsChipRow,
 					ReplyComposeBar = replyComposeBar,
 					Divider = divider,

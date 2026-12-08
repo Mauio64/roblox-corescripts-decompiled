@@ -9,7 +9,8 @@ return {
 		"**/NativePurchaseFinishedConnector.test",
 		"**/NativePurchaseFinishedConnectorFlagOff.test",
 		"**/Network.getPlayerOwns.test",
-		"**/ProductPurchaseContainerGameplayPaused.test"
+		"**/ProductPurchaseContainerGameplayPaused.test",
+		"**/ProductPurchaseContainerDidMount.test"
 	},
 	mockDataModel = true,
 	setupFilesAfterEnv = {

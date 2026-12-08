@@ -12,11 +12,9 @@ local FIntOldestUAVersionToReportErrors = require(script.Parent.Parent.FIntOldes
 local FIntSentryErrorLevelQueueTimeLimitSeconds = require(script.Parent.Parent.FIntSentryErrorLevelQueueTimeLimitSeconds)
 
 local FIntSentryDebugLevelQueueTimeLimitSeconds = require(script.Parent.Parent.FIntSentryDebugLevelQueueTimeLimitSeconds)
-local FFlagSentrySplitQueuesBySeverity = require(script.Parent.Parent.FFlagSentrySplitQueuesBySeverity)
 local ErrorReport = require(script.Parent.ErrorReport)
 local SentryReporterUtility = require(script.Parent.SentryReporterUtility)
 local Constants = require(script.Parent.Constants)
-local FFlagLuaAppSentryStampOccurrenceTime = require(script.Parent.Flags.FFlagLuaAppSentryStampOccurrenceTime)
 
 local FFlagLuaAppSentryReportIxpLayersAsFeatureFlags = require(script.Parent.Flags.FFlagLuaAppSentryReportIxpLayersAsFeatureFlags)
 local buildIxpFeatureFlagsContext = require(script.Parent.buildIxpFeatureFlagsContext)
@@ -172,36 +170,26 @@ function SentryReporter.new(data)
 		end
 	end
 
-	local v4 = data.debugQueueOptions
+	local joined = Cryo.Dictionary.join(
+		{ queueTimeLimit = FIntSentryDebugLevelQueueTimeLimitSeconds },
+		data.debugQueueOptions or {}
+	)
 
-	if FFlagSentrySplitQueuesBySeverity then
-		v4 = Cryo.Dictionary.join(
-			{ queueTimeLimit = FIntSentryDebugLevelQueueTimeLimitSeconds },
-			data.debugQueueOptions or {}
-		)
-	end
-
-	local debugLevelQueue = ErrorQueue.new(reportQueuedError, v4)
+	local debugLevelQueue = ErrorQueue.new(reportQueuedError, joined)
 	v3._debugLevelQueue = debugLevelQueue
 
 	debugLevelQueue:startTimer()
-
-	if FFlagSentrySplitQueuesBySeverity then
-		local errorLevelQueue = ErrorQueue.new(
-			reportQueuedError,
-			Cryo.Dictionary.join(
-				{
-					queueTimeLimit = FIntSentryErrorLevelQueueTimeLimitSeconds,
-					flushImmediately = true
-				},
-				data.errorQueueOptions or {}
-			)
+	local errorLevelQueue = ErrorQueue.new(
+		reportQueuedError,
+		Cryo.Dictionary.join(
+			{ queueTimeLimit = FIntSentryErrorLevelQueueTimeLimitSeconds, flushImmediately = true },
+			data.errorQueueOptions or {}
 		)
+	)
 
-		v3._errorLevelQueue = errorLevelQueue
+	v3._errorLevelQueue = errorLevelQueue
 
-		errorLevelQueue:startTimer()
-	end
+	errorLevelQueue:startTimer()
 
 	return v3
 end
@@ -361,26 +349,16 @@ function SentryReporter:sendErrorReport(object, p: string?): boolean
 		print("[Sentry] Breadcrumbs:", v)
 	end
 
-	local sentryClient = self._sentryClient
-
-	local function fn(p2, p3, p4)
-		self:_handleSentryExceptionCallback(p2, p3, p4, p)
-	end
-
-	local v2
-
-	if FFlagLuaAppSentryStampOccurrenceTime then
-		v2 = object.timestamp
-	end
-
-	sentryClient:capture_exception(
+	self._sentryClient:capture_exception(
 		{ type = "LuaError", message = message, stacktrace = stacktrace },
 		level,
 		errorToContext,
 		threadsToSentry,
-		fn,
+		function(p2, p3, p4)
+			self:_handleSentryExceptionCallback(p2, p3, p4, p)
+		end,
 		v,
-		v2,
+		object.timestamp,
 		object.tags
 	)
 
@@ -430,9 +408,7 @@ function SentryReporter:_generateErrorReport(p: string, p2: string, stackDetails
 		end
 	end
 
-	if FFlagLuaAppSentryStampOccurrenceTime then
-		v.timestamp = os.time()
-	end
+	v.timestamp = os.time()
 
 	if p3 ~= nil then
 		v:addCustomMetadata(p3)

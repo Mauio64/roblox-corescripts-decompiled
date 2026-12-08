@@ -31,6 +31,7 @@ local SupportedProfileTypes = require(script.SupportedProfileTypes)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
 local FFlagJoinabilityCTARefactor = SharedFlags.FFlagJoinabilityCTARefactor
+local FFlagDisableProfilePlayExperienceAction = require(ProfilePlatform.Flags.FFlagDisableProfilePlayExperienceAction)
 
 local ProfileActions = {}
 
@@ -63,7 +64,7 @@ if FFlagFriendsCallingClientGate_DEV then
 	table.insert(v, CallAction)
 end
 
-if FFlagJoinabilityCTARefactor then
+if FFlagJoinabilityCTARefactor and not FFlagDisableProfilePlayExperienceAction then
 	table.insert(v, PlayExperienceAction)
 end
 

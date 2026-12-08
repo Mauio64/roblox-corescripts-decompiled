@@ -25,7 +25,7 @@ local closeCentralOverlay = require("@game/CorePackages/Workspace/Packages/_Inde
 local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/Localization").Hooks.useLocalization
 local useAppPolicy = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/UniversalAppPolicy").useAppPolicy
 local openAmpWizardContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/AmpUpsell").OpenAmpWizardContainer
-require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/AmpUpsell")
+local AmpUpsell = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/AmpUpsell")
 local authButtonClick = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/AuthAnalytics").Events.authButtonClick
 local LoggingProtocol = require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/LoggingProtocol")
 local playabilityStatusEnum = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/DiscoveryTypes").PlayabilityStatusEnum
@@ -54,6 +54,7 @@ local fFlagLuaAppParentApprovedExperiences = require("@game/CorePackages/Workspa
 local getFFlagEnableAmpWizardVPCNavigationFix = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/AmpUpsell").GetFFlagEnableAmpWizardVPCNavigationFix
 local FFlagEnablePlayButtonWizardVPCPrologue = require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/Flags/FFlagEnablePlayButtonWizardVPCPrologue")
 local FFlagLuaAppPlayButtonOdpEventUniverseId = require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/Flags/FFlagLuaAppPlayButtonOdpEventUniverseId")
+local FFlagLuaAppGameJoinVpcUseUfo = require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/Flags/FFlagLuaAppGameJoinVpcUseUfo")
 local fFlagLuaAppPlayButtonWizardCloseDelay = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppPlayButtonWizardCloseDelay
 local fIntLuaAppPlayButtonWizardCloseDelayMs = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FIntLuaAppPlayButtonWizardCloseDelayMs
 
@@ -107,8 +108,9 @@ return function(p2, callback, pageName)
 	local v7 = useRoactService(roactNetworking)
 	local v8 = useRoactService(appEventIngestService)
 	local v9 = useDispatch()
+	local v10 = if FFlagLuaAppGameJoinVpcUseUfo then AmpUpsell.useVpcLauncher() else nil
 
-	local v10 = useSelector(function(p3)
+	local v11 = useSelector(function(p3)
 		local ageRecommendation = p3.AgeRecommendations[p2]
 
 		if
@@ -123,12 +125,12 @@ return function(p2, callback, pageName)
 		return nil
 	end)
 
-	local v11 = GameHydrationReact.useGameInfo(p2)
-	local contentMaturity = v11 and v11.contentMaturity
+	local v12 = GameHydrationReact.useGameInfo(p2)
+	local contentMaturity = v12 and v12.contentMaturity
 
-	local v12 = v10 or contentMaturity
+	local v13 = v11 or contentMaturity
 
-	local v13 = useLocalization({
+	local v14 = useLocalization({
 		unplayableTitleText = "Feature.ExperienceDetails.RestrictedUnplayableModal.Label.Title",
 		unplayableBodyText = "Feature.ExperienceDetails.RestrictedUnplayableModal.Label.Body",
 		unplayableButtonText = "Feature.ExperienceDetails.RestrictedUnplayableModal.Action.Ok",
@@ -142,7 +144,7 @@ return function(p2, callback, pageName)
 		consoleSelfUpdateSettingButtonText = "Feature.ExperienceDetails.UpdateMaturitySettingModal.Console.Action.Ok"
 	})
 
-	local v14 = React.useCallback(function(p3, p4, p5, p6, p7, p8, p9, p10)
+	local v15 = React.useCallback(function(p3, p4, p5, p6, p7, p8, p9, p10)
 		if not fFlagLuaAppPlayButtonAmpAgeCheckFlow then
 			p7 = nil
 		end
@@ -155,17 +157,17 @@ return function(p2, callback, pageName)
 			p9 = nil
 		end
 
-		local v19 = FFlagEnablePlayButtonWizardVPCPrologue and p10 and true or nil
+		local v20 = FFlagEnablePlayButtonWizardVPCPrologue and p10 and true or nil
 
 		if not FFlagEnablePlayButtonWizardVPCPrologue then
 			p10 = nil
 		end
 
-		v9(openAmpWizardContainer(p3, p4, p5, p6, p7, p8, nil, nil, p9, v19, p10))
+		v9(openAmpWizardContainer(p3, p4, p5, p6, p7, p8, nil, nil, p9, v20, p10))
 	end, { v9 })
 
-	local v15 = React.useCallback(function(p3, p4, onCloseModal, onCancelled)
-		local v16 = {
+	local v16 = React.useCallback(function(p3, p4, onCloseModal, onCancelled)
+		local v17 = {
 			name = appPage.AccountSettingsUpsell,
 			extraProps = {
 				featureName = p3,
@@ -176,21 +178,21 @@ return function(p2, callback, pageName)
 		}
 
 		if fFlagSignalsNavP3Dispatch then
-			navigationCommands.down(navigationCommands.fromLegacyPage(v16), true)
+			navigationCommands.down(navigationCommands.fromLegacyPage(v17), true)
 		else
-			v9(navigateDown(v16, true))
+			v9(navigateDown(v17, true))
 		end
 	end, { v9 })
 
-	local v16 = React.useCallback(function(p3, p4, p5, p6, p7, p8, p9)
+	local v17 = React.useCallback(function(p3, p4, p5, p6, p7, p8, p9)
 		v9(openPlayButtonUpsellDialog(p3, p4, p5, p6, p7, p8, p9))
 	end, { v9 })
 
-	local v17 = React.useCallback(function(p3, p4, p5, p6, p7)
+	local v18 = React.useCallback(function(p3, p4, p5, p6, p7)
 		v9(openCloseOnlyInteractiveAlert(p3, p4, p5, p6, p7))
 	end, { v9 })
 
-	local v18 = React.useCallback(function()
+	local v19 = React.useCallback(function()
 		if fFlagSignalsNavP3Dispatch then
 			navigationCommands.back(true)
 		else
@@ -198,46 +200,54 @@ return function(p2, callback, pageName)
 		end
 	end, { v9 })
 
-	local v19 = React.useCallback(function()
+	local v20 = React.useCallback(function()
 		v9(closeCentralOverlay())
 	end, { v9 })
 
-	local v20 = React.useCallback(function()
+	local v21 = React.useCallback(function()
 		v9(FetchGamePlayButtonData.Fetch(v7, p2, true))
 	end, { v9, v7, p2 })
-
-	local v21 = React.useCallback(function()
-		v18()
-
-		v20()
-	end, { v18, v20 })
 
 	local v22 = React.useCallback(function()
 		v19()
 
+		v21()
+	end, { v19, v21 })
+
+	local v23 = React.useCallback(function()
+		v20()
+
 		authButtonClick("gameJoinContentMaturityLock", "cancelAskParent")
 
-		v20()
-	end, { v19, v20 })
-	local v23
+		v21()
+	end, { v20, v21 })
+	local v24
 
 	if FFlagEnablePlayButtonWizardVPCPrologue then
 		local function fn(p3)
+			local v26 = {
+				titleText = v14.askYourParentTitleText,
+				bodyText = 0,
+				bodyContent = 0,
+				confirmText = 0,
+				cancelText = 0,
+				cancelFirst = true,
+				dialogSize = "Medium",
+				hasBackdrop = true,
+				onCloseCancels = true
+			}
+			local v27 = if FFlagLuaAppGameJoinVpcUseUfo or fFlagLuaAppVpcUpsellNamespace then p3 else nil
+			v26.bodyText = v27
+
+			v26.bodyContent = React.createElement(PlayButtonUpsellBody, {
+				bodyText = p3,
+				onCloseModal = v23
+			})
+
+			v26.confirmText = v14.askYourParentActionButtonText
+			v26.cancelText = v14.askYourParentCancelButtonText
 			return {
-				config = {
-					titleText = v13.askYourParentTitleText,
-					bodyText = if fFlagLuaAppVpcUpsellNamespace then p3 else nil,
-					bodyContent = React.createElement(PlayButtonUpsellBody, {
-						bodyText = p3,
-						onCloseModal = v22
-					}),
-					confirmText = v13.askYourParentActionButtonText,
-					cancelText = v13.askYourParentCancelButtonText,
-					cancelFirst = true,
-					dialogSize = "Medium",
-					hasBackdrop = true,
-					onCloseCancels = true
-				},
+				config = v26,
 				onConfirm = function()
 					authButtonClick("gameJoinContentMaturityLock", "askParent")
 				end,
@@ -248,170 +258,173 @@ return function(p2, callback, pageName)
 			}
 		end
 
-		v23 = React.useCallback(fn, {
-			v13.askYourParentTitleText,
-			v13.askYourParentActionButtonText,
-			v13.askYourParentCancelButtonText,
-			v22,
+		v24 = React.useCallback(fn, {
+			v14.askYourParentTitleText,
+			v14.askYourParentActionButtonText,
+			v14.askYourParentCancelButtonText,
+			v23,
 			if FFlagLuaAppPlayButtonOdpEventUniverseId then p2 else nil
 		})
 	else
-		v23 = nil
+		v24 = nil
 	end
 
 	local useCallback = React.useCallback
 	local function fn(p3, p4)
-		v19()
+		v20()
 
 		if not FFlagEnablePlayButtonWizardVPCPrologue then
 			authButtonClick("gameJoinContentMaturityLock", "askParent")
 		end
 
-		if fFlagLuaAppParentApprovedExperiences then
-			local v26 = if getFFlagEnableAmpWizardVPCNavigationFix() then v20 else v18
-			local v30
+		local v25 = fFlagLuaAppParentApprovedExperiences
+		local v26 = v25 and "CanApproveExperience" or "CanChangeSetting"
+		local v27
 
-			if fFlagLuaAppVpcUpsellNamespace then
-				v30 = fStringLuaAppVpcAccountManagementAmpNameSpace
+		if fFlagLuaAppVpcUpsellNamespace then
+			if v25 then
+				v27 = fStringLuaAppVpcAccountManagementAmpNameSpace
+			else
+				v27 = fStringLuaAppVpcSettingsChangeAmpNameSpace
 			end
+		end
 
-			if not FFlagEnablePlayButtonWizardVPCPrologue then
-				p4 = nil
-			end
+		local v28 = v25 and {
+				universeId = p2,
+				experienceManagementAction = "Approve"
+			}
+			or { contentAgeRestriction = p3 }
+		local v29 = if getFFlagEnableAmpWizardVPCNavigationFix() then v21 else v19
 
-			v14(
-				"CanApproveExperience",
-				v26,
-				{ universeId = p2, experienceManagementAction = "Approve" },
-				"gameJoinContentMaturityLock",
-				nil,
-				v30,
-				nil,
-				p4
-			)
+		if not FFlagEnablePlayButtonWizardVPCPrologue then
+			p4 = nil
+		end
+
+		if v10 then
+			v10({
+				request = {
+					requestType = v25 and "ManageExperience" or "UpdateUserSetting",
+					requestDetails = v28
+				},
+				legacy = {
+					featureName = v26,
+					nameSpace = v27,
+					recourseData = v28,
+					entryPointEventCtx = "gameJoinContentMaturityLock",
+					completionCallback = v29,
+					usePrologue = p4 and true or nil,
+					prologueOptions = p4
+				},
+				onComplete = v21
+			})
 		else
-			local v26 = if getFFlagEnableAmpWizardVPCNavigationFix() then v20 else v18
-			local v30 = if fFlagLuaAppVpcUpsellNamespace then fStringLuaAppVpcSettingsChangeAmpNameSpace else nil
-
-			if not FFlagEnablePlayButtonWizardVPCPrologue then
-				p4 = nil
-			end
-
-			v14(
-				"CanChangeSetting",
-				v26,
-				{ contentAgeRestriction = p3 },
-				"gameJoinContentMaturityLock",
-				nil,
-				v30,
-				nil,
-				p4
-			)
+			v15(v26, v29, v28, "gameJoinContentMaturityLock", nil, v27, nil, p4)
 		end
 	end
 
-	local v25 = if getFFlagEnableAmpWizardVPCNavigationFix() then v20 else nil
-	local v26 = if not getFFlagEnableAmpWizardVPCNavigationFix() then v18 else nil
-	local v27 = if fFlagLuaAppParentApprovedExperiences or FFlagEnablePlayButtonWizardVPCPrologue and FFlagLuaAppPlayButtonOdpEventUniverseId then p2 else nil
-	local v28 = useCallback(fn, { v14, v25, v26, v19, v27 })
+	local v26 = if getFFlagEnableAmpWizardVPCNavigationFix() then v21 else nil
+	local v27 = if not getFFlagEnableAmpWizardVPCNavigationFix() then v19 else nil
+	local v28 = if FFlagLuaAppGameJoinVpcUseUfo then v21 else nil
+	local v29 = if fFlagLuaAppParentApprovedExperiences or FFlagEnablePlayButtonWizardVPCPrologue and FFlagLuaAppPlayButtonOdpEventUniverseId then p2 else nil
+	local v30 = useCallback(fn, { v15, v26, v27, v20, v10, v28, v29 })
 
-	local v29 = React.useCallback(function(p3, p4)
-		local v32 = {
+	local v31 = React.useCallback(function(p3, p4)
+		local v34 = {
 			universeId = p2,
 			upsellName = p3,
 			playabilityStatus = 0,
 			pageName = 0
 		}
 
-		local v33 = if fFlagLuaAppParentApprovedExperiences then p4 or playabilityStatusEnum.ContextualPlayabilityAgeRecommendationParentalControls else playabilityStatusEnum.ContextualPlayabilityAgeRecommendationParentalControls
-		v32.playabilityStatus = v33
+		local v35 = if fFlagLuaAppParentApprovedExperiences then p4 or playabilityStatusEnum.ContextualPlayabilityAgeRecommendationParentalControls else playabilityStatusEnum.ContextualPlayabilityAgeRecommendationParentalControls
+		v34.playabilityStatus = v35
 
-		v32.pageName = pageName
-		unlockPlayIntent(v8, v32)
+		v34.pageName = pageName
+		unlockPlayIntent(v8, v34)
 	end, { v8, p2, pageName })
-	local v30
+	local v32
 
 	if fFlagLuaAppParentUpsellPolicy then
-		v30 = useAppPolicy(function(p3)
+		v32 = useAppPolicy(function(p3)
 			return p3.getShouldShowVpcPlayButtonUpsells()
 		end)
 	else
-		v30 = nil
+		v32 = nil
 	end
 
-	local v31 = useAppPolicy(function(p3)
+	local v33 = useAppPolicy(function(p3)
 		return p3.getWebViewSupport()
 	end)
-	local v32
+	local v34
 
 	if fFlagLuaAppParentApprovedExperiences then
 		local function fn2(p3)
-			if fFlagLuaAppParentUpsellPolicy and not v30 then
+			if fFlagLuaAppParentUpsellPolicy and not v32 then
 				callback(p3)
 
-				v29("GameLaunch", playabilityStatusEnum.ContextualPlayabilityRequireParentApproval)
+				v31("GameLaunch", playabilityStatusEnum.ContextualPlayabilityRequireParentApproval)
 			else
 				if FFlagEnablePlayButtonWizardVPCPrologue then
-					v28(nil, v23(v13.askYourParentToAllowGameBodyText))
+					v30(nil, v24(v14.askYourParentToAllowGameBodyText))
 				else
-					v16(
-						v13.askYourParentTitleText,
-						v13.askYourParentToAllowGameBodyText,
-						v13.askYourParentActionButtonText,
-						v13.askYourParentCancelButtonText,
-						v28,
-						v22,
-						v22
+					v17(
+						v14.askYourParentTitleText,
+						v14.askYourParentToAllowGameBodyText,
+						v14.askYourParentActionButtonText,
+						v14.askYourParentCancelButtonText,
+						v30,
+						v23,
+						v23
 					)
 				end
 
-				v29(
+				v31(
 					"ParentApprovedExperience",
 					playabilityStatusEnum.ContextualPlayabilityRequireParentApproval
 				)
 			end
 		end
 
-		v32 = React.useCallback(fn2, {
-			v16,
-			v28,
-			v22,
-			v29,
-			callback,
+		v34 = React.useCallback(fn2, {
+			v17,
 			v30,
-			v13.askYourParentTitleText,
-			v13.askYourParentToAllowGameBodyText,
-			v13.askYourParentActionButtonText,
-			v13.askYourParentCancelButtonText,
-			if FFlagEnablePlayButtonWizardVPCPrologue then v23 else nil
+			v23,
+			v31,
+			callback,
+			v32,
+			v14.askYourParentTitleText,
+			v14.askYourParentToAllowGameBodyText,
+			v14.askYourParentActionButtonText,
+			v14.askYourParentCancelButtonText,
+			if FFlagEnablePlayButtonWizardVPCPrologue then v24 else nil
 		})
 	end
 
 	local function fn2(p3)
-		if fFlagLuaAppParentUpsellPolicy and not v30 then
+		if fFlagLuaAppParentUpsellPolicy and not v32 then
 			callback(p3)
 
-			v29("GameLaunch")
+			v31("GameLaunch")
 		else
 			fetchUserSettingsAndOptions(v7):andThen(function(p4)
 				local contentAgeRestriction = p4.contentAgeRestriction
 
-				if contentAgeRestriction and v12 then
-					assert(v12, "Content maturity rating must be present to show correct upsell")
+				if contentAgeRestriction and v13 then
+					assert(v13, "Content maturity rating must be present to show correct upsell")
 
-					if v6[v12] then
-						local v33 = v6[v12]
+					if v6[v13] then
+						local v35 = v6[v13]
 
-						local v34 = Dash.find(contentAgeRestriction.options, function(p5)
-							return p5 and p5.option and p5.option.optionValue == v33 and true or false
+						local v36 = Dash.find(contentAgeRestriction.options, function(p5)
+							return p5 and p5.option and p5.option.optionValue == v35 and true or false
 						end)
 
-						if v34 then
-							local requirement = v34.requirement
+						if v36 then
+							local requirement = v36.requirement
 
 							if requirement == "SelfUpdateSetting" then
-								if v31 then
-									v15(
+								if v33 then
+									v16(
 										"gameJoinContentMaturityLock",
 										{
 											title = "Feature.ExperienceDetails.UpdateMaturitySettingModal.Label.Title",
@@ -419,78 +432,78 @@ return function(p2, callback, pageName)
 											buttonCancel = "Feature.ExperienceDetails.UpdateMaturitySettingModal.Action.Cancel",
 											buttonSettings = "Feature.ExperienceDetails.UpdateMaturitySettingModal.Action.GoToSettings"
 										},
-										v21,
-										v21
+										v22,
+										v22
 									)
 								else
-									v17(
-										v13.consoleSelfUpdateSettingTitleText,
-										v13.consoleSelfUpdateSettingBodyText,
-										v19,
-										v13.consoleSelfUpdateSettingButtonText,
+									v18(
+										v14.consoleSelfUpdateSettingTitleText,
+										v14.consoleSelfUpdateSettingBodyText,
+										v20,
+										v14.consoleSelfUpdateSettingButtonText,
 										true
 									)
 								end
 							elseif requirement == "ParentalConsent" then
 								if FFlagEnablePlayButtonWizardVPCPrologue then
-									v28(v34.option.optionValue, v23(v13.askYourParentBodyText))
+									v30(v36.option.optionValue, v24(v14.askYourParentBodyText))
 								else
-									v16(
-										v13.askYourParentTitleText,
-										v13.askYourParentBodyText,
-										v13.askYourParentActionButtonText,
-										v13.askYourParentCancelButtonText,
+									v17(
+										v14.askYourParentTitleText,
+										v14.askYourParentBodyText,
+										v14.askYourParentActionButtonText,
+										v14.askYourParentCancelButtonText,
 										function()
-											v28(v34.option.optionValue)
+											v30(v36.option.optionValue)
 										end,
-										v22,
-										v22
+										v23,
+										v23
 									)
 								end
 							elseif requirement == "ContentAgeRestrictionVerification" then
-								local v39
-
-								if fFlagLuaAppPlayButtonAmpAgeCheckFlow then
-									v39 = not pageName and "gameJoinContentMaturityLock"
-										or `gameJoinContentMaturityLock-{pageName}`
-								end
-
 								local v41
 
 								if fFlagLuaAppPlayButtonAmpAgeCheckFlow then
-									v41 = fStringLuaAppPlayButtonAgeCheckAmpNameSpace
+									v41 = not pageName and "gameJoinContentMaturityLock"
+										or `gameJoinContentMaturityLock-{pageName}`
 								end
 
-								local v42 = if fFlagLuaAppPlayButtonWizardCloseDelay then delayedAmpWizardCompletionCallbackOverride(v20, fIntLuaAppPlayButtonWizardCloseDelayMs) else nil
-								v14(
+								local v43
+
+								if fFlagLuaAppPlayButtonAmpAgeCheckFlow then
+									v43 = fStringLuaAppPlayButtonAgeCheckAmpNameSpace
+								end
+
+								local v44 = if fFlagLuaAppPlayButtonWizardCloseDelay then delayedAmpWizardCompletionCallbackOverride(v21, fIntLuaAppPlayButtonWizardCloseDelayMs) else nil
+								v15(
 									not fFlagLuaAppPlayButtonAmpAgeCheckFlow and "ShouldNotPromptSeventeenPlusSettingVerifications" or fStringLuaAppPlayButtonAgeCheckAmpFeatureName,
-									v20,
-									nil,
-									v39,
+									v21,
 									nil,
 									v41,
-									v42
+									nil,
+									v43,
+									v44
 								)
 							else
 								flaggedMutedError(
 									"ExperienceParentalControlsUnknownUpsellRequirement",
-									`Unknown requirement {requirement} for ContentAgeRestriction option {v34} on play button click`
+									`Unknown requirement {requirement} for ContentAgeRestriction option {v36} on play button click`
 								)
 
 								callback(p3)
 							end
 
-							v29(requirement or "GameLaunch")
+							v31(requirement or "GameLaunch")
 						else
-							v17(
-								v13.unplayableTitleText,
-								v13.unplayableBodyText,
-								v19,
-								v13.unplayableButtonText,
+							v18(
+								v14.unplayableTitleText,
+								v14.unplayableBodyText,
+								v20,
+								v14.unplayableButtonText,
 								true
 							)
 
-							v29("RestrictedUnplayableOptionNotFound")
+							v31("RestrictedUnplayableOptionNotFound")
 						end
 					else
 						LoggingProtocol.default:logRobloxTelemetryEvent({
@@ -501,67 +514,67 @@ return function(p2, callback, pageName)
 							description = "Unexpected content maturity rating for Contextual Parental Controls upsell on play button click"
 						}, { LoggingProtocol.default.StandardizedFields.addOsInfo }, {
 							eventName = "ExperienceParentalControlsUpsellUnexpectedContentMaturityRating",
-							contentMaturityRating = v12,
+							contentMaturityRating = v13,
 							universeId = p2
 						})
 
 						callback(p3)
 
-						v29("GameLaunch")
+						v31("GameLaunch")
 					end
 				else
 					flaggedMutedError(
 						"ExperienceParentalControlsUpsellUnknownContentMaturityRating",
-						`Unknown content maturity rating {v12} or age restriction setting {contentAgeRestriction} for Contextual Parental Controls upsell on play button click`
+						`Unknown content maturity rating {v13} or age restriction setting {contentAgeRestriction} for Contextual Parental Controls upsell on play button click`
 					)
 
 					callback(p3)
 
-					v29("GameLaunch")
+					v31("GameLaunch")
 				end
 			end, function()
 				callback(p3)
 
-				v29("GameLaunch")
+				v31("GameLaunch")
 			end)
 		end
 	end
 
-	local v37 = React.useCallback(fn2, {
+	local v39 = React.useCallback(fn2, {
 		v7,
 		p2,
 		callback,
-		v12,
+		v13,
 		v9,
-		v15,
-		v14,
-		v17,
 		v16,
-		v28,
-		v21,
-		v22,
-		v19,
-		if fFlagLuaAppPlayButtonAmpAgeCheckFlow then v20 else nil,
-		v29,
-		v13.unplayableTitleText,
-		v13.unplayableBodyText,
-		v13.unplayableButtonText,
-		v13.askYourParentTitleText,
-		v13.askYourParentBodyText,
-		v13.askYourParentActionButtonText,
-		v13.askYourParentCancelButtonText,
-		v13.consoleSelfUpdateSettingTitleText,
-		v13.consoleSelfUpdateSettingBodyText,
-		v13.consoleSelfUpdateSettingButtonText,
+		v15,
+		v18,
+		v17,
 		v30,
+		v22,
+		v23,
+		v20,
+		if fFlagLuaAppPlayButtonAmpAgeCheckFlow then v21 else nil,
 		v31,
+		v14.unplayableTitleText,
+		v14.unplayableBodyText,
+		v14.unplayableButtonText,
+		v14.askYourParentTitleText,
+		v14.askYourParentBodyText,
+		v14.askYourParentActionButtonText,
+		v14.askYourParentCancelButtonText,
+		v14.consoleSelfUpdateSettingTitleText,
+		v14.consoleSelfUpdateSettingBodyText,
+		v14.consoleSelfUpdateSettingButtonText,
+		v32,
+		v33,
 		pageName,
-		if FFlagEnablePlayButtonWizardVPCPrologue then v23 else nil
+		if FFlagEnablePlayButtonWizardVPCPrologue then v24 else nil
 	})
 
 	if not fFlagLuaAppParentApprovedExperiences then
-		v32 = nil
+		v34 = nil
 	end
 
-	return v37, v32
+	return v39, v34
 end

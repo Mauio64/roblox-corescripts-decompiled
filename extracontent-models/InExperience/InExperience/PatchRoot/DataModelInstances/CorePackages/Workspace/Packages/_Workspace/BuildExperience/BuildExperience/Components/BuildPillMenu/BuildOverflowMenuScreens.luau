@@ -371,6 +371,7 @@ local function ConfigurationScreen(p, page: string, testId: string)
 		versionHistory = createElement2(VersionHistoryContainer, {
 			universeId = targetWithGameInfo.universeId,
 			placeId = targetWithGameInfo.placeId,
+			sessionId = targetWithGameInfo.sessionId,
 			isOpen = true,
 			onClose = onClose2,
 			onAgentRollbackStarted = onAgentRollbackStarted,

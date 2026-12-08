@@ -16,7 +16,7 @@ local fFlagEnableSearchGameItemOwnershipUpdate = SharedFlags.FFlagEnableSearchGa
 local fFlagAppIaHomeCampaignSubTab = SharedFlags.FFlagAppIaHomeCampaignSubTab
 local fFlagEnableCampaignGameItemPurchaseLocation = SharedFlags.FFlagEnableCampaignGameItemPurchaseLocation
 local fFlagEnableEdpPreviewPurchaseSurface = SharedFlags.FFlagEnableEdpPreviewPurchaseSurface
-local fFlagEnableLaunchAfterPurchase = SharedFlags.FFlagEnableLaunchAfterPurchase
+local fFlagEnableExperienceStorePurchaseSurface = SharedFlags.FFlagEnableExperienceStorePurchaseSurface
 local fFlagEnableGameItemDetailsSdui = SharedFlags.FFlagEnableGameItemDetailsSdui
 
 local ExperienceService = game:GetService("ExperienceService")
@@ -66,6 +66,10 @@ local function buildFetchProductInfo(data, p2)
 	end
 end
 
+local function isExperienceStoreSurface(p2): boolean
+	return p2 == productPurchaseSurface.EDP or p2 == productPurchaseSurface.ExperienceStore
+end
+
 local function buildOnPurchaseSuccess(surface, kind, id, rootPlaceId)
 	if not id then
 		return nil
@@ -73,7 +77,7 @@ local function buildOnPurchaseSuccess(surface, kind, id, rootPlaceId)
 
 	if
 		kind == productKind.Gamepass
-		and (surface == productPurchaseSurface.EDP or surface == productPurchaseSurface.HomePageGameItemShop or fFlagEnableSearchGameItemOwnershipUpdate and surface == productPurchaseSurface.SearchPageGameItemShop or fFlagAppIaHomeCampaignSubTab and surface == productPurchaseSurface.CampaignPageGameItemShop or fFlagEnableEdpPreviewPurchaseSurface and surface == productPurchaseSurface.EDPPreview or fFlagEnableGameItemDetailsSdui and surface == productPurchaseSurface.GameItemDetailsPage)
+		and (surface == productPurchaseSurface.EDP or surface == productPurchaseSurface.ExperienceStore or surface == productPurchaseSurface.HomePageGameItemShop or fFlagEnableSearchGameItemOwnershipUpdate and surface == productPurchaseSurface.SearchPageGameItemShop or fFlagAppIaHomeCampaignSubTab and surface == productPurchaseSurface.CampaignPageGameItemShop or fFlagEnableEdpPreviewPurchaseSurface and surface == productPurchaseSurface.EDPPreview or fFlagEnableGameItemDetailsSdui and surface == productPurchaseSurface.GameItemDetailsPage)
 	then
 		return function()
 			DataHydration.Game.getGamePassStore(false).updateGamePassInfo(id, {
@@ -84,7 +88,7 @@ local function buildOnPurchaseSuccess(surface, kind, id, rootPlaceId)
 
 	if
 		kind == productKind.DeveloperSubscription
-		and (surface == productPurchaseSurface.EDP or fFlagEnableGameItemDetailsSdui and surface == productPurchaseSurface.GameItemDetailsPage)
+		and (surface == productPurchaseSurface.EDP or surface == productPurchaseSurface.ExperienceStore or fFlagEnableGameItemDetailsSdui and surface == productPurchaseSurface.GameItemDetailsPage)
 	then
 		return function()
 			DataHydration.Game.getGameSubscriptionStore(false).updateGameSubscriptionInfo(id, {
@@ -96,7 +100,7 @@ local function buildOnPurchaseSuccess(surface, kind, id, rootPlaceId)
 	if
 		kind == productKind.Product
 		and rootPlaceId
-		and (surface == productPurchaseSurface.EDP or surface == productPurchaseSurface.HomePageGameItemShop or fFlagEnableSearchGameItemOwnershipUpdate and surface == productPurchaseSurface.SearchPageGameItemShop or fFlagAppIaHomeCampaignSubTab and surface == productPurchaseSurface.CampaignPageGameItemShop or fFlagEnableEdpPreviewPurchaseSurface and surface == productPurchaseSurface.EDPPreview or fFlagEnableGameItemDetailsSdui and surface == productPurchaseSurface.GameItemDetailsPage)
+		and (surface == productPurchaseSurface.EDP or surface == productPurchaseSurface.ExperienceStore or surface == productPurchaseSurface.HomePageGameItemShop or fFlagEnableSearchGameItemOwnershipUpdate and surface == productPurchaseSurface.SearchPageGameItemShop or fFlagAppIaHomeCampaignSubTab and surface == productPurchaseSurface.CampaignPageGameItemShop or fFlagEnableEdpPreviewPurchaseSurface and surface == productPurchaseSurface.EDPPreview or fFlagEnableGameItemDetailsSdui and surface == productPurchaseSurface.GameItemDetailsPage)
 	then
 		return function()
 			local localPlayer = Players.LocalPlayer
@@ -117,7 +121,11 @@ local function buildOnPurchaseSuccess(surface, kind, id, rootPlaceId)
 end
 
 local function buildOnPurchaseComplete(p2, p3, callback)
-	if defineFastFlag and p2 == productPurchaseSurface.EDP and p3 then
+	if
+		defineFastFlag
+		and (p2 == productPurchaseSurface.EDP or p2 == productPurchaseSurface.ExperienceStore)
+		and p3
+	then
 		return function()
 			ExperienceService:LaunchExperience({ placeId = tonumber(p3) })
 			callback(closeCentralOverlay())
@@ -203,6 +211,7 @@ local v5 = {
 	[productPurchaseSurface.HomePageGameItemShop] = "homePageGameItemShop",
 	[productPurchaseSurface.SearchPageGameItemShop] = fFlagEnableSearchGameItemOwnershipUpdate and "searchPageGameItemShop" or nil,
 	[productPurchaseSurface.EDPPreview] = fFlagEnableEdpPreviewPurchaseSurface and "experienceDetailPagePreview" or nil,
+	[productPurchaseSurface.ExperienceStore] = fFlagEnableExperienceStorePurchaseSurface and "experienceDetailPageStore" or nil,
 	[productPurchaseSurface.CampaignPageGameItemShop] = fFlagEnableCampaignGameItemPurchaseLocation and "campaignPageGameItemShop" or nil,
 	[productPurchaseSurface.GameItemDetailsPage] = fFlagEnableGameItemDetailsSdui and "gameItemDetailsPage" or nil
 }
@@ -303,11 +312,11 @@ return function(p2, p3, p4)
 			onFlowComplete = function()
 				dispatch(closeCentralOverlay())
 			end,
-			onPurchaseComplete = defineFastFlag and surface == productPurchaseSurface.EDP and rootPlaceId and function()
+			onPurchaseComplete = defineFastFlag and (surface == productPurchaseSurface.EDP or surface == productPurchaseSurface.ExperienceStore) and rootPlaceId and function()
 				ExperienceService:LaunchExperience({ placeId = tonumber(rootPlaceId) })
 				dispatch(closeCentralOverlay())
 			end or nil,
-			onLaunchAfterPurchase = fFlagEnableLaunchAfterPurchase and function()
+			onLaunchAfterPurchase = function()
 				local logger2 = p4.dependencies.logger
 
 				if rootPlaceId == nil then
@@ -343,7 +352,7 @@ return function(p2, p3, p4)
 						actionType = "PlayAfterPurchase"
 					})
 				end
-			end or nil
+			end
 		},
 		purchaseAnalyticsMetadata = purchaseAnalyticsMetadata,
 		purchaseOptions = purchaseOptions

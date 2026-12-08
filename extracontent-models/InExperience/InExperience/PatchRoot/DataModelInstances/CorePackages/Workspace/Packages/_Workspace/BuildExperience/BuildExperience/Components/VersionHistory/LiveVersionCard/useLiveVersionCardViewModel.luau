@@ -9,7 +9,7 @@ local React = require(parent.React)
 local SignalsReact = require(parent.SignalsReact)
 local Time = require(parent.Time)
 
-local FFlagBuildEventsUpdate1 = require(BuildExperience.Flags.FFlagBuildEventsUpdate1)
+local FFlagBuildExperienceClickEventIds = require(BuildExperience.Flags.FFlagBuildExperienceClickEventIds)
 local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 local launchExperience = require(parent.BuildExperiencePlaytestLaunch.launchExperience)
 local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
@@ -161,17 +161,21 @@ local function useLiveVersionCardViewModel(data)
 	local totalVisits = useAbbreviatedNumberLocalization(v12)
 
 	local onPlayActivated = React.useCallback(function()
-		sendBuildExperienceEvent(
-			FFlagBuildEventsUpdate1 and "PLAYTEST_CLICK" or "PLAY_CLICK",
-			{ universeId = data.universeId, placeId = data.placeId },
-			FFlagBuildEventsUpdate1 and { context = "LiveVersionCard" } or nil
-		)
+		local v13 = { universeId = data.universeId, placeId = data.placeId, conversationId = 0 }
+		local conversationId
+
+		if FFlagBuildExperienceClickEventIds then
+			conversationId = data.sessionId
+		end
+
+		v13.conversationId = conversationId
+		sendBuildExperienceEvent("PLAYTEST_CLICK", v13, { context = "LiveVersionCard" })
 		launchExperience(data.placeId, "LiveVersionCard")
 
 		if data.onPlayActivated then
 			data.onPlayActivated()
 		end
-	end, { data.placeId, data.universeId, data.onPlayActivated })
+	end, { data.placeId, data.universeId, data.sessionId, data.onPlayActivated })
 
 	if placeVersion == nil then
 		return nil

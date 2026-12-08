@@ -18,7 +18,7 @@ local module15 = require("@game/CorePackages/Workspace/Packages/_Workspace/Respo
 local module16 = require("@game/CorePackages/Workspace/Packages/_Workspace/Responsive/Responsive/getVirtualResolutionScale")
 local module17 = require("@game/CorePackages/Workspace/Packages/_Workspace/Responsive/Responsive/getIsCompactTouch")
 
-function LUAUFORGE_MODULE_GLOBALS_yz_breakpointCompare(p2, p3): boolean
+function LUAUWEAVE_MODULE_GLOBALS_Aa_breakpointCompare(p2, p3): boolean
 	local keyIndex = StandardBreakpoints.keyIndex
 
 	if p2 == Responsive.DefaultKey or p3 == Responsive.DefaultKey or keyIndex[p2] == nil or keyIndex[p3] == nil then
@@ -28,7 +28,7 @@ function LUAUFORGE_MODULE_GLOBALS_yz_breakpointCompare(p2, p3): boolean
 	return keyIndex[p2] >= keyIndex[p3]
 end
 
-function LUAUFORGE_MODULE_GLOBALS_yz_ResponsiveProvider(p2)
+function LUAUWEAVE_MODULE_GLOBALS_Aa_ResponsiveProvider(p2)
 	local ref = React.useRef(nil)
 	return React.createElement(module4.Provider, { value = ref }, p2.children)
 end
@@ -42,7 +42,7 @@ return {
 	BreakpointConfig = StandardBreakpoints,
 	DefaultKey = Responsive.DefaultKey,
 	ContainerRef = module4,
-	ResponsiveProvider = LUAUFORGE_MODULE_GLOBALS_yz_ResponsiveProvider,
+	ResponsiveProvider = LUAUWEAVE_MODULE_GLOBALS_Aa_ResponsiveProvider,
 	ResponsiveContainerFrame = function(p2)
 		local v5 = React.useContext(module4)
 		local createElement = React.createElement
@@ -63,12 +63,12 @@ return {
 	useBreakpointX = useResponsiveImpl,
 	useBreakpointXOrLarger = function(p2)
 		return useResponsiveImpl(function(p3)
-			return LUAUFORGE_MODULE_GLOBALS_yz_breakpointCompare(p3, p2)
+			return LUAUWEAVE_MODULE_GLOBALS_Aa_breakpointCompare(p3, p2)
 		end, nil)
 	end,
 	useBreakpointXOrSmaller = function(p2)
 		return useResponsiveImpl(function(p3)
-			return LUAUFORGE_MODULE_GLOBALS_yz_breakpointCompare(p2, p3)
+			return LUAUWEAVE_MODULE_GLOBALS_Aa_breakpointCompare(p2, p3)
 		end, nil)
 	end,
 	useBreakpointY = function()
@@ -76,12 +76,12 @@ return {
 	end,
 	useBreakpointYOrLarger = function(p2)
 		return useResponsiveImpl(function(p3)
-			return LUAUFORGE_MODULE_GLOBALS_yz_breakpointCompare(p3, p2)
+			return LUAUWEAVE_MODULE_GLOBALS_Aa_breakpointCompare(p3, p2)
 		end, nil, "Y")
 	end,
 	useBreakpointYOrSmaller = function(p2)
 		return useResponsiveImpl(function(p3)
-			return LUAUFORGE_MODULE_GLOBALS_yz_breakpointCompare(p2, p3)
+			return LUAUWEAVE_MODULE_GLOBALS_Aa_breakpointCompare(p2, p3)
 		end, nil, "Y")
 	end,
 	useOrientation = function()

@@ -1,11 +1,1 @@
-return {
-	ExperienceLink = "ExperienceLink",
-	SoldOut = "SoldOut",
-	CustomizeLink = "CustomizeLink",
-	PurchaseFromRoblox = "PurchaseFromRoblox",
-	Free = "Free",
-	PurchaseFromResale = "PurchaseFromResale",
-	Loading = "Loading",
-	Disabled = "Disabled",
-	UnlockableItem = "UnlockableItem"
-}
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Contexts/ProfileWrapperContext"))

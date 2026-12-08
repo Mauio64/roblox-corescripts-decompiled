@@ -27,7 +27,6 @@ local enums = SocialCarousel.Enums
 local squadQuickStartExperimentation = SocialExperiments.SquadQuickStartExperimentation
 
 local ChatLandingModalContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ChatLandingModal/ChatLandingModalContainer")
-local ConversationEntry = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ConversationEntry")
 local ConversationRow = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ConversationRow")
 local ConversationGroupsEntryContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ConversationGroupsEntryContainer")
 local PartyQuickStartContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/PartyQuickStartContainer")
@@ -40,6 +39,8 @@ local defineFastInt2 = game:DefineFastInt("AppChatChatLandingInitialFetchMinimum
 local FFlagAppChatRemoveConversationListDividerIxpEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatRemoveConversationListDividerIxpEnabled")
 
 local FStringAppChatRemoveConversationListDividerIxpLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FStringAppChatRemoveConversationListDividerIxpLayer")
+local FFlagAppChatReactionsIxpEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatReactionsIxpEnabled")
+local logReactionsIxpExposure = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Utils/logReactionsIxpExposure")
 local FFlagAppChatTimestampInSubtitleIxpEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatTimestampInSubtitleIxpEnabled")
 local FStringAppChatTimestampInSubtitleIxpLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FStringAppChatTimestampInSubtitleIxpLayer")
 
@@ -55,7 +56,6 @@ local partyPageCarouselExperimentation = require("@game/CorePackages/Workspace/P
 
 local v5 = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/Logger"):new("ConversationList")
 
-local shouldUseFoundationConversationRow = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/SignalsMigrationConfig").shouldUseFoundationConversationRow
 local FFlagAppChatConsoleFocusFixes = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatConsoleFocusFixes")
 
 local extended = Roact.PureComponent:extend("ConversationList")
@@ -203,23 +203,6 @@ function extended:init()
 				})
 			end
 
-			if not shouldUseFoundationConversationRow then
-				return Roact.createElement(ConversationEntry, {
-					boldTitle = false,
-					entryHeight = self.ENTRY_HEIGHT,
-					conversation = item,
-					onActivated = self.props.onActivated,
-					onSquadJoinButtonActivated = self.props.navigateToSquadLobby,
-					key = "ConversationEntry" .. tostring(item.id),
-					fireImpressionEvent = self.props.fireConversationImpressionEvent,
-					fireClickEvent = self.props.fireConversationClickedEvent
-				}, self.props.isDebugEnabled and {
-					debugCell = Roact.createElement("StringValue", {
-						Value = tostring(item.id)
-					})
-				})
-			end
-
 			local createElement = React.createElement
 			local v10 = {
 				entryHeight = self.ENTRY_HEIGHT,
@@ -265,6 +248,10 @@ function extended:init()
 
 	if FFlagAppChatRemoveConversationListDividerIxpEnabled then
 		IXPService:LogFlagLinkedUserLayerExposure(FStringAppChatRemoveConversationListDividerIxpLayer)
+	end
+
+	if FFlagAppChatReactionsIxpEnabled then
+		logReactionsIxpExposure()
 	end
 
 	if FFlagAppChatTimestampInSubtitleIxpEnabled and game:GetEngineFeature("EnableLogFlagLinkedUserLayerExposure") then

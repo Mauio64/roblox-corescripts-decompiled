@@ -10,11 +10,14 @@ local Constants = require(Moments.Constants)
 require(Moments.Enums.MomentsFeedType)
 local emitRecommendationImpression = require(Moments.Analytics.emitRecommendationImpression)
 local emitRecommendationAction = require(Moments.Analytics.emitRecommendationAction)
+local emitRecommendationPreference = require(Moments.Analytics.emitRecommendationPreference)
 
 require(Moments.SignalTracker)
 require(script.Parent.FeedTypes)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagMomentsComments = SharedFlags.FFlagMomentsComments
+local FFlagMomentsCreatorFollowPreference = require(Moments.Flags.FFlagMomentsCreatorFollowPreference)
+local FFlagMomentsAvatarRecommendationActions = SharedFlags.FFlagMomentsAvatarRecommendationActions
 
 local v = {
 	AddReaction = Constants.RecommendationActionType.AddReaction,
@@ -24,7 +27,10 @@ local v = {
 	Join = Constants.RecommendationActionType.Play,
 	Comment = 0,
 	CommentDelete = 0,
-	CommentSectionOpen = 0
+	CommentSectionOpen = 0,
+	AvatarOutfitTryOn = 0,
+	AvatarOutfitBuyScreenOpen = 0,
+	Purchase = 0
 }
 local comment
 
@@ -47,10 +53,36 @@ if FFlagMomentsComments then
 end
 
 v.CommentSectionOpen = commentSectionOpen
+local avatarOutfitTryOn
+
+if FFlagMomentsAvatarRecommendationActions then
+	avatarOutfitTryOn = Constants.RecommendationActionType.AvatarOutfitTryOn
+end
+
+v.AvatarOutfitTryOn = avatarOutfitTryOn
+local avatarOutfitBuyScreenOpen
+
+if FFlagMomentsAvatarRecommendationActions then
+	avatarOutfitBuyScreenOpen = Constants.RecommendationActionType.AvatarOutfitBuyScreenOpen
+end
+
+v.AvatarOutfitBuyScreenOpen = avatarOutfitBuyScreenOpen
+local purchase
+
+if FFlagMomentsAvatarRecommendationActions then
+	purchase = Constants.RecommendationActionType.Purchase
+end
+
+v.Purchase = purchase
 
 local v2 = { AddFollow = true, RemoveFollow = true }
 
 local v3 = {
+	AddFollow = Constants.RecommendationPreferenceType.AddFollow,
+	RemoveFollow = Constants.RecommendationPreferenceType.RemoveFollow
+}
+
+local v4 = {
 	AddReaction = "reaction_add",
 	RemoveReaction = "reaction_remove",
 	Share = "share",
@@ -101,13 +133,13 @@ local function createRecommendationTelemetry(data)
 
 				return nil
 			else
-				local v4 = v3[p]
+				local v5 = v4[p]
 
-				if v4 ~= nil then
-					Analytics.reportMomentsEngagement(v4)
+				if v5 ~= nil then
+					Analytics.reportMomentsEngagement(v5)
 				end
 
-				local v5 = {
+				local v6 = {
 					itemId = data2.itemId,
 					tracingId = data2.tracingId or "",
 					momentsSessionId = 0,
@@ -118,6 +150,9 @@ local function createRecommendationTelemetry(data)
 					actionWeight = 0,
 					contentType = 0,
 					commentSectionOpenDurationSeconds = 0,
+					avatarOutfitTryOnDurationSeconds = 0,
+					avatarOutfitBuyScreenOpenDurationSeconds = 0,
+					robuxSpent = 0,
 					feedType = 0
 				}
 				local momentsSessionId
@@ -128,24 +163,44 @@ local function createRecommendationTelemetry(data)
 					momentsSessionId = getMomentsSessionId(false)
 				end
 
-				v5.momentsSessionId = momentsSessionId
+				v6.momentsSessionId = momentsSessionId
 
-				v5.actionType = actionType
-				v5.reactionType = data3.reactionType
-				v5.destinationPlaceId = data3.destinationPlaceId
-				v5.commentText = data3.commentText
-				v5.actionWeight = data3.actionWeight
-				v5.contentType = data2.contentType
+				v6.actionType = actionType
+				v6.reactionType = data3.reactionType
+				v6.destinationPlaceId = data3.destinationPlaceId
+				v6.commentText = data3.commentText
+				v6.actionWeight = data3.actionWeight
+				v6.contentType = data2.contentType
 				local commentSectionOpenDurationSeconds
 
 				if FFlagMomentsComments then
 					commentSectionOpenDurationSeconds = data3.commentSectionOpenDurationSeconds
 				end
 
-				v5.commentSectionOpenDurationSeconds = commentSectionOpenDurationSeconds
+				v6.commentSectionOpenDurationSeconds = commentSectionOpenDurationSeconds
+				local avatarOutfitTryOnDurationSeconds
 
-				v5.feedType = feedType
-				local v6 = emitRecommendationAction(v5)
+				if FFlagMomentsAvatarRecommendationActions then
+					avatarOutfitTryOnDurationSeconds = data3.avatarOutfitTryOnDurationSeconds
+				end
+
+				v6.avatarOutfitTryOnDurationSeconds = avatarOutfitTryOnDurationSeconds
+				local avatarOutfitBuyScreenOpenDurationSeconds
+
+				if FFlagMomentsAvatarRecommendationActions then
+					avatarOutfitBuyScreenOpenDurationSeconds = data3.avatarOutfitBuyScreenOpenDurationSeconds
+				end
+
+				v6.avatarOutfitBuyScreenOpenDurationSeconds = avatarOutfitBuyScreenOpenDurationSeconds
+				local robuxSpent
+
+				if FFlagMomentsAvatarRecommendationActions then
+					robuxSpent = data3.robuxSpent
+				end
+
+				v6.robuxSpent = robuxSpent
+				v6.feedType = feedType
+				local v7 = emitRecommendationAction(v6)
 
 				if signalTracker then
 					signalTracker:recordSignal(
@@ -155,9 +210,22 @@ local function createRecommendationTelemetry(data)
 					)
 				end
 
-				return v6
+				return v7
 			end
-		end
+		end,
+		logPreference = FFlagMomentsCreatorFollowPreference and function(p, data2)
+			emitRecommendationPreference({
+				targetType = Constants.RecommendationPreferenceTargetType.User,
+				targetId = data2.targetId,
+				preferenceType = v3[p],
+				tracingId = data2.tracingId or "",
+				itemId = data2.itemId
+			})
+
+			if signalTracker and data2.itemId ~= nil and data2.itemId ~= "" then
+				signalTracker:recordSignal(data2.itemId, p)
+			end
+		end or nil
 	}
 end
 

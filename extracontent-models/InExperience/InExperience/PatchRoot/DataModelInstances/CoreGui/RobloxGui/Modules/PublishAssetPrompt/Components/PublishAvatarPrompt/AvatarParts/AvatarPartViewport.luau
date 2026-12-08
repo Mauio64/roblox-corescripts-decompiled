@@ -12,8 +12,6 @@ local MannequinUtility = Thumbnailing2.MannequinUtility
 local Constants = require(script.Parent.Parent.Parent.Parent.Constants)
 local MakeupPreviewUtils = require(script.Parent.Parent.Parent.Parent.MakeupPreviewUtils)
 
-local GetFFlagSingleUploadMakeupSupport = require(script.Parent.Parent.Parent.Parent.Flags.GetFFlagSingleUploadMakeupSupport)
-
 local extended = Roact.PureComponent:extend("AvatarPartViewport")
 
 extended.validateProps = t.strictInterface({
@@ -95,8 +93,8 @@ function extended:didMount()
 	elseif asset:IsA("MeshPart") then
 		self:addHeadModelToViewport()
 	elseif
-		GetFFlagSingleUploadMakeupSupport()
-		and (asset:IsA("Decal") or self.props.assetType and MakeupPreviewUtils.isMakeupAssetType(self.props.assetType))
+		asset:IsA("Decal")
+		or self.props.assetType and MakeupPreviewUtils.isMakeupAssetType(self.props.assetType)
 	then
 		self:addMakeupDecalToViewport()
 	else

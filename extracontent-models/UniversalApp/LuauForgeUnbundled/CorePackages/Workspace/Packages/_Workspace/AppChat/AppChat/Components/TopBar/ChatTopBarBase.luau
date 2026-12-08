@@ -23,7 +23,6 @@ local AppHeaderBar = require("@game/CorePackages/Workspace/Packages/_Workspace/A
 local GetTopBarStore = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Stores/GetTopBarStore")
 local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SignalsReact")
 local ThemeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/ThemeBackground")
-local FFlagAppThemeHalloween2026ChatBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppThemeHalloween2026ChatBackground")
 
 local useSignalState = SignalsReact.useSignalState
 
@@ -204,7 +203,7 @@ local function ChatTopBarBase(props)
 		headerText2 = nil
 	end
 
-	local v22 = if FFlagAppThemeHalloween2026ChatBackground then ThemeBackground.useThemeBackground() else nil
+	local v22 = ThemeBackground.useThemeBackground()
 
 	if FFlagAppChatFoundationHeaderBar then
 		local v23 = createFoundationTitle(headerText2, shouldBoldHeader, isTitleLeftAligned)

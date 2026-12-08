@@ -6,6 +6,8 @@ local React = require(parent2.React)
 local SignalsReact = require(parent2.SignalsReact)
 
 local Constants = require(TiltLoadingScreen.Constants)
+
+local FFlagTiltLoadingScreenCompactLandscapeKeyart = require(parent.Flags.FFlagTiltLoadingScreenCompactLandscapeKeyart)
 local createTiltLoadingScreenModel = require(TiltLoadingScreen.Models.createTiltLoadingScreenModel)
 local LoadingScreenTelemetry = require(parent.LoadingScreenTelemetry)
 
@@ -66,8 +68,11 @@ local function useTiltLoadingScreenViewModel(p: number, vector2: Vector2, p2: nu
 		return nil
 	end, { v2 })
 
+	local isMobile = math.min(vector2.X, vector2.Y) <= Constants.MOBILE_BREAKPOINT
+
 	return {
-		isMobile = math.min(vector2.X, vector2.Y) <= Constants.MOBILE_BREAKPOINT,
+		isMobile = isMobile,
+		isCompactKeyart = FFlagTiltLoadingScreenCompactLandscapeKeyart and isMobile and vector2.X > vector2.Y,
 		gameData = gameData,
 		thumbnailUrl = not (v3 > 0) and "" or string.format("rbxthumb://type=GameIcon&id=%d&w=256&h=256", v3),
 		isAutoTranslated = v4,

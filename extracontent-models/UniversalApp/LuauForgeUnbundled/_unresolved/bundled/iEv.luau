@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/inU"))
+return { BeforeLogin = "1", AfterLogin = "2" }

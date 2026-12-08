@@ -1,53 +1,161 @@
-local CorePackages = game:GetService("CorePackages")
+local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
 
-local fFlagAXUseSignalsForBodyColorPickerSettings = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXUseSignalsForBodyColorPickerSettings
+local logging = require("@game/CorePackages/Workspace/Packages/AppCommonLib").Logging
+local module = require("@luauforge/bundled/eit")
+local module2 = require("@luauforge/bundled/eiu")
+local searchUuid = require("@luauforge/bundled/eiX").SearchUuid
+local module3 = require("@luauforge/bundled/enb")
+local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags")
+local AvatarExperienceCatalog = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCatalog")
+local api = AvatarExperienceCatalog.Api
+local getAXMarketplaceWidgetStore = AvatarExperienceCatalog.Stores.getAXMarketplaceWidgetStore
+require("@luauforge/bundled/egQ")
+local AvatarExperienceAnalytics = require("@game/CorePackages/Workspace/Packages/AvatarExperienceAnalytics")
+local logWidgetLoaded = AvatarExperienceAnalytics.logWidgetLoaded
+local getUnifiedLoggingSurface = AvatarExperienceAnalytics.Utils.getUnifiedLoggingSurface
 
-local v5 = if fFlagAXUseSignalsForBodyColorPickerSettings then require("@luauforge/bundled/hiY") else nil
+local fFlagAXPassScreenSizeToWidgetApi = AvatarExperienceFlags.FFlagAXPassScreenSizeToWidgetApi
+local fFlagAXMoveAllTabToWidgetOnly = AvatarExperienceFlags.FFlagAXMoveAllTabToWidgetOnly
+local fFlagAXUnifiedEventCounters = AvatarExperienceFlags.FFlagAXUnifiedEventCounters
+local fFlagAXMarketplaceBreakpointEstimateFix = AvatarExperienceFlags.FFlagAXMarketplaceBreakpointEstimateFix
+local fFlagAXUnifiedEventStrictPayloads = AvatarExperienceFlags.FFlagAXUnifiedEventStrictPayloads
 
-local SignalsExperimental = require(CorePackages.Packages.SignalsExperimental)
-local module = require("@luauforge/bundled/fLQ")
-require("@luauforge/bundled/dWI")
-local module2 = require("@luauforge/bundled/dYA")
+return function(p2, p3, p4)
+	if fFlagAXMarketplaceBreakpointEstimateFix then
+		getAXMarketplaceWidgetStore(false).refreshEstimate()
+	end
 
-local module3 = require("@luauforge/bundled/dZU")
+	local fetchWidgetInfoFetchKey = module3.getFetchWidgetInfoFetchKey(p3, p4)
 
-return function(items)
-	return function(object)
-		local defaultBodyColorRanges = object:getState().AvatarExperience.AvatarEditor.DefaultBodyColorRanges
+	local v5 = searchUuid()
+	local v6 = fFlagAXPassScreenSizeToWidgetApi and not fFlagAXMoveAllTabToWidgetOnly
 
-		assert(defaultBodyColorRanges ~= nil, "defaultBodyColorRanges is nil")
+	if fFlagAXPassScreenSizeToWidgetApi and fFlagAXMoveAllTabToWidgetOnly then
+		local debouncedScreenSize = getAXMarketplaceWidgetStore(false).getDebouncedScreenSize(false)
 
-		local rangeAndSliderValueForColor3s = {}
-		local v6 = {}
+		local fetchWidgetInfoFetchKey2 = module3.getFetchWidgetInfoFetchKey(p3, p4, debouncedScreenSize)
 
-		for k, item in items do
-			local rangeAndSliderValueForColor3, v7 = module.findRangeAndSliderValueForColor3(
-				item,
-				defaultBodyColorRanges
-			)
-			rangeAndSliderValueForColor3s[k] = rangeAndSliderValueForColor3
-			v6[k] = v7
-		end
+		return performFetch.Single(fetchWidgetInfoFetchKey2, function(object)
+			object:dispatch(module2(p3, p4))
+			local v7
 
-		object:dispatch(module2(rangeAndSliderValueForColor3s))
-
-		if fFlagAXUseSignalsForBodyColorPickerSettings then
-			local v7 = v5(false)
-			SignalsExperimental.batch(function()
-				for k, v8 in v6 do
-					v7.setRangeIdToBodyPartsToSliderAndColor3Values(
-						rangeAndSliderValueForColor3s[k],
-						k,
-						v8,
-						items[k]
-					)
-				end
-			end)
-		else
-			for k, v7 in v6 do
-				local item = items[k]
-				object:dispatch(module3(rangeAndSliderValueForColor3s[k], k, v7, item))
+			if p3 then
+				local v8
+				v7, v8 = api.getWidgetListInfoSearch(p2, v5, p3)
+			else
+				local v8
+				v7, v8 = api.getWidgetListInfo(p2, v5, p4, debouncedScreenSize)
 			end
+
+			return v7:andThen(function(p5)
+				object:dispatch(module(
+					not (p5 and p5.widgets) and {} or p5.widgets,
+					v5,
+					p3,
+					p4,
+					not (p5 and p5.configuration) and {} or p5.configuration
+				))
+
+				if not (p5 and p5.widgets) then
+					return p5
+				end
+
+				local widgets = {}
+
+				if fFlagAXUnifiedEventStrictPayloads then
+					for k, widget in p5.widgets do
+						local v10 = tonumber(k)
+
+						if v10 then
+							widgets[v10] = widget
+						end
+					end
+				end
+
+				if not fFlagAXUnifiedEventStrictPayloads then
+					widgets = p5.widgets
+				end
+
+				logWidgetLoaded(widgets, v5, fFlagAXUnifiedEventCounters and function()
+					return getUnifiedLoggingSurface(object:getState().AvatarExperience.AvatarScene.AvatarRoute)
+				end or nil)
+
+				return p5
+			end):catch(function(p5)
+				logging.warn("WebApi failure in FetchWidgetInfo: " .. tostring(p5))
+			end)
+		end)
+	else
+		if not v6 then
+			return performFetch.Single(fetchWidgetInfoFetchKey, function(object)
+				object:dispatch(module2(p3, p4))
+				local v7
+
+				if p3 then
+					local v8
+					v7, v8 = api.getWidgetListInfoSearch(p2, v5, p3)
+				else
+					local v8
+					v7, v8 = api.getWidgetListInfo(p2, v5, p4)
+				end
+
+				return v7:andThen(function(p5)
+					object:dispatch(module(
+						not (p5 and p5.widgets) and {} or p5.widgets,
+						v5,
+						p3,
+						p4,
+						not (p5 and p5.configuration) and {} or p5.configuration
+					))
+				end):catch(function(p5)
+					logging.warn("WebApi failure in FetchWidgetInfo: " .. tostring(p5))
+				end)
+			end)
 		end
+
+		local debouncedScreenSize = getAXMarketplaceWidgetStore(false).getDebouncedScreenSize(false)
+
+		local fetchWidgetInfoFetchKey2 = module3.getFetchWidgetInfoFetchKey(p3, p4, nil)
+
+		return performFetch.Single(fetchWidgetInfoFetchKey2, function(object)
+			object:dispatch(module2(p3, p4))
+			local v7
+
+			if p3 then
+				local v8
+				v7, v8 = api.getWidgetListInfoSearch(p2, v5, p3)
+			else
+				local v8
+				v7, v8 = api.getWidgetListInfo(p2, v5, p4, nil)
+			end
+
+			local v8 = searchUuid()
+			local v9
+
+			if p3 then
+				local v10
+				v9, v10 = api.getWidgetListInfoSearch(p2, v8, p3)
+			else
+				local v10
+				v9, v10 = api.getWidgetListInfo(p2, v8, p4, debouncedScreenSize)
+			end
+
+			v9:catch(function(p5)
+				logging.warn("WebApi failure in FetchWidgetInfo (shadow traffic): " .. tostring(p5))
+			end)
+
+			return v7:andThen(function(p5)
+				object:dispatch(module(
+					not (p5 and p5.widgets) and {} or p5.widgets,
+					v5,
+					p3,
+					p4,
+					not (p5 and p5.configuration) and {} or p5.configuration
+				))
+				return p5
+			end):catch(function(p5)
+				logging.warn("WebApi failure in FetchWidgetInfo: " .. tostring(p5))
+			end)
+		end)
 	end
 end

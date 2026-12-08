@@ -65,7 +65,6 @@ local UiModeStyleProvider = Style.UiModeStyleProvider
 
 local CanPlayEmotes = require(utility.CanPlayEmotes)
 local Constants2 = require(parent.Constants)
-local FFlagFixEmotesMenuAvailability = require(parent.Flags.FFlagFixEmotesMenuAvailability)
 
 local EmotesMenu = require(components.EmotesMenu)
 local EmotesMenuReducer = require(reducers.EmotesMenuReducer)
@@ -233,12 +232,8 @@ function class:_onHumanoidDescriptionChanged(instance)
 
 		self:_onEmotesChanged(instance:GetEmotes())
 
-		self.numberEmotesLoadedChangedConn = instance:GetPropertyChangedSignal("NumberEmotesLoaded"):Connect(function(p)
-			if FFlagFixEmotesMenuAvailability then
-				self:_onNumberEmotesLoadedChanged(instance.NumberEmotesLoaded)
-			else
-				self:_onNumberEmotesLoadedChanged(p)
-			end
+		self.numberEmotesLoadedChangedConn = instance:GetPropertyChangedSignal("NumberEmotesLoaded"):Connect(function(_)
+			self:_onNumberEmotesLoadedChanged(instance.NumberEmotesLoaded)
 		end)
 		self:_onNumberEmotesLoadedChanged(instance.NumberEmotesLoaded)
 

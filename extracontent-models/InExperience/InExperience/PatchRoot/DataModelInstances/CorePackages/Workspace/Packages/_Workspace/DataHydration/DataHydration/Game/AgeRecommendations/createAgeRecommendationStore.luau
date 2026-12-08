@@ -11,9 +11,6 @@ require(DataHydration.DataHydrationTypes)
 local fetchAgeRecommendation = require(script.Parent.fetchAgeRecommendation)
 local AgeRecommendationStoreTypes = require(script.Parent.AgeRecommendationStoreTypes)
 
-local SharedFlags = require(parent.SharedFlags)
-local FFlagShowGameAgeRating = SharedFlags.FFlagShowGameAgeRating
-
 local function createAgeRecommendationStore()
 	local dataCache = createDataCache()
 
@@ -71,30 +68,19 @@ local function createAgeRecommendationStore()
 
 				local ageRecommendation = p.responseBody.ageRecommendationDetails.summary.ageRecommendation
 
-				if FFlagShowGameAgeRating and not ageRecommendation then
-					v[universeId] = {}
+				if ageRecommendation then
+					v[universeId] = {
+						displayName = ageRecommendation.displayName,
+						displayNameWithHeaderShort = ageRecommendation.displayNameWithHeaderShort,
+						minimumAgeDisplay = ageRecommendation.minimumAgeDisplay,
+						igrsRating = ageRecommendation.igrsRating,
+						igrsRatingDisplayMessage = ageRecommendation.igrsRatingDisplayMessage
+					}
+
 					return v
 				end
 
-				local v2 = {
-					displayName = ageRecommendation.displayName,
-					displayNameWithHeaderShort = ageRecommendation.displayNameWithHeaderShort,
-					minimumAgeDisplay = 0,
-					igrsRating = 0,
-					igrsRatingDisplayMessage = 0
-				}
-				local minimumAgeDisplay
-
-				if FFlagShowGameAgeRating then
-					minimumAgeDisplay = ageRecommendation.minimumAgeDisplay
-				end
-
-				v2.minimumAgeDisplay = minimumAgeDisplay
-
-				v2.igrsRating = ageRecommendation.igrsRating
-				v2.igrsRatingDisplayMessage = ageRecommendation.igrsRatingDisplayMessage
-				v[universeId] = v2
-
+				v[universeId] = {}
 				return v
 			end):catch(function(message)
 				error(message)

@@ -10,6 +10,7 @@ local SplitPaneContext = require(script.Parent.Parent.Context.SplitPaneContext)
 
 local SplitPaneStore = require(script.Parent.Parent.Stores.SplitPaneStore)
 local isSupportPaneScreen = require(script.Parent.Parent.Utils.isSupportPaneScreen)
+local stackScreenRules = require(script.Parent.Parent.Utils.stackScreenRules)
 local SplitPaneVariant = require(script.Parent.Parent.Utils.SplitPaneVariant)
 local SplitPaneTelemetry = require(script.Parent.Parent.Telemetry.SplitPaneTelemetry)
 local SharedFlags = require(parent.SharedFlags)
@@ -20,6 +21,8 @@ local SharedFlags3 = require(parent.SharedFlags)
 local FFlagFixSplitPaneGamepadLayoutJitter = SharedFlags3.FFlagFixSplitPaneGamepadLayoutJitter
 local SharedFlags4 = require(parent.SharedFlags)
 local FFlagSplitPaneAvatarOnlyAlwaysExpanded = SharedFlags4.FFlagSplitPaneAvatarOnlyAlwaysExpanded
+local SharedFlags5 = require(parent.SharedFlags)
+local FFlagSplitPaneEnableStackVisibilityRules = SharedFlags5.FFlagSplitPaneEnableStackVisibilityRules
 
 local supportPaneInputRules = require(script.Parent.Parent.Utils.supportPaneInputRules)
 
@@ -164,24 +167,34 @@ local function useSplitPaneRender(list, p, list2, flag: boolean)
 	if isBreakpointEnabled then
 		local v4 = 0
 
-		for k, item in list do
-			local options = item.descriptor.options
+		if FFlagSplitPaneEnableStackVisibilityRules then
+			v4 = stackScreenRules.getTopEligibleIndex(list)
+		else
+			for k, item in list do
+				local options = item.descriptor.options
 
-			if options ~= nil and options.splitPaneEligibility ~= nil then
-				v4 = k
+				if options ~= nil and options.splitPaneEligibility ~= nil then
+					v4 = k
+				end
 			end
 		end
 
 		for k, item in list do
-			local options = item.descriptor.options
+			if FFlagSplitPaneEnableStackVisibilityRules then
+				if not stackScreenRules.isLiftableOverlayScreen(item) then
+					continue
+				end
+			else
+				local options = item.descriptor.options
 
-			if
-				options == nil
-				or not options.transparent
-				or options.overlayEnabled
-				or options.splitPaneEligibility ~= nil
-			then
-				continue
+				if
+					options == nil
+					or not options.transparent
+					or options.overlayEnabled
+					or options.splitPaneEligibility ~= nil
+				then
+					continue
+				end
 			end
 
 			local key = item.descriptor.key

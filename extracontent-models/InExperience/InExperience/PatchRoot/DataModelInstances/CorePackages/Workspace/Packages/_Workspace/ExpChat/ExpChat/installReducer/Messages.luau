@@ -53,6 +53,7 @@ local SharedFlags = require(parent.SharedFlags)
 local getFFlagExpChatProtectedChatInternalAPIs = SharedFlags.getFFlagExpChatProtectedChatInternalAPIs
 local FFlagExpChatUseChatConfigStore = SharedFlags.FFlagExpChatUseChatConfigStore
 local FFlagExpChatDictation = SharedFlags.FFlagExpChatDictation
+local FFlagChatTranslationReadsUserGameSettings = SharedFlags.FFlagChatTranslationReadsUserGameSettings
 local GetChatConfigurationStore = require(ExpChat.Stores.GetChatConfigurationStore)
 local ChatUIPrimitives = require(parent.ChatUIPrimitives)
 local computeNameColor = ChatUIPrimitives.Utils.computeNameColor
@@ -70,6 +71,10 @@ local TextChatService = game:GetService("TextChatService")
 
 function getChatTranslationEnabled()
 	local success, result = pcall(function()
+		if FFlagChatTranslationReadsUserGameSettings then
+			return UserSettings().GameSettings.ChatTranslationEnabled
+		end
+
 		return TextChatService.ChatTranslationEnabled
 	end)
 

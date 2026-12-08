@@ -1,1 +1,3 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/React/React"))
+return require("@luauforge/bundled/ind").makeActionCreator("CrossPlayResetPrivileges", function()
+	return {}
+end)

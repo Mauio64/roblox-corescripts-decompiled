@@ -1,56 +1,21 @@
-local module = require("@luauforge/bundled/epD")
-local module2 = require("@luauforge/bundled/epE")
-local closeCentralOverlay = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/CentralOverlay").Thunks.CloseCentralOverlay
-local navigateDown = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppToastsRodux/NavigationRodux").Thunks.NavigateDown
-local appPage = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/RobloxAppEnums").AppPage
-local module3 = require("@luauforge/bundled/fKN")
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
-local linkingProtocol = require("@luauforge/bundled/cgI").LinkingProtocol
-local getAppFeaturePolicies = require("@game/CorePackages/Workspace/Packages/UniversalAppPolicy").getAppFeaturePolicies
-local fFlagPhoneUpsellLegalLinkPolicy = SharedFlags.FFlagPhoneUpsellLegalLinkPolicy
-local fFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
+local CorePackages = game:GetService("CorePackages")
 
-local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@luauforge/bundled/dMy").NavigationCommands else nil
+local RoactNavigation = require(CorePackages.Packages.RoactNavigation)
+local module = require("@luauforge/bundled/fMH")
+local RobloxAppToastsRodux = require("@game/CorePackages/Workspace/Packages/_Index/RobloxAppToastsRodux/RobloxAppToastsRodux")
+local module3 = require("@luauforge/bundled/eoY")
+local fFlagSignalsNavP3Dispatch = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagSignalsNavP3Dispatch
 
-return function(p2, p3)
+local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@luauforge/bundled/dPr").NavigationCommands else nil
+
+return function(p2)
 	return function(object)
-		function p2.closeUpsell()
-			return object:dispatch(closeCentralOverlay())
-		end
-
-		function p2.showWebpage(p4)
-			if fFlagPhoneUpsellLegalLinkPolicy then
-				local appFeaturePolicies = getAppFeaturePolicies()
-
-				if
-					appFeaturePolicies.shouldUseExternalBrowserForDisclaimerLinks()
-					or not appFeaturePolicies.getWebViewSupport()
-				then
-					linkingProtocol.default:openURL(p4)
-					return
-				end
-			end
-
-			local v5 = {
-				name = appPage.GenericWebPage,
-				detail = p4,
-				extraProps = {
-					title = "",
-					transitionAnimation = module3.SlideInFromBottom
-				}
-			}
-
-			if fFlagSignalsNavP3Dispatch then
-				return navigationCommands.down(navigationCommands.fromLegacyPage(v5))
-			end
-
-			return object:dispatch(navigateDown(v5))
-		end
-
-		if p3 then
-			object:dispatch(module2(module.VoicePhoneVerificationUpsellOverlayWrapper, p2))
+		if not module(module3.getRootNavigation(p2).state) then
+			p2.dispatch(RoactNavigation.Actions.back(nil))
+		elseif fFlagSignalsNavP3Dispatch then
+			navigationCommands.back(false)
 		else
-			object:dispatch(module2(module.PhoneVerificationUpsellOverlayWrapper, p2))
+			object:dispatch(RobloxAppToastsRodux(false))
 		end
 	end
 end

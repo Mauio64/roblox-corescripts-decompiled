@@ -1,4 +1,1 @@
-local CorePackages = game:GetService("CorePackages")
-require(CorePackages.Packages.UIBlox)
-
-return {}
+return (require("@game/CorePackages/Workspace/Packages/_Index/CentralOverlay/CentralOverlay"))

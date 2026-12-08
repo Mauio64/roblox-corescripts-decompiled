@@ -9,6 +9,7 @@ return {
 		PlayerContextualMenu = "PlayerContextualMenu",
 		HoldToPlayLauncher = "HoldToPlayLauncher",
 		InExpHistoryTile = "InExpHistoryTile",
-		InstantPlay = "InstantPlay"
+		InstantPlay = "InstantPlay",
+		ChatInviteCard = "ChatInviteCard"
 	}
 }

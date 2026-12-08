@@ -7,6 +7,8 @@ local LocalizationStrings = require("@game/CorePackages/Workspace/Packages/_Work
 local AgentCard = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/AgentCard/AgentCard")
 local AgentCardActions = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/AgentCard/AgentCardActions")
 local getMarkdownRendererProps = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/getMarkdownRendererProps")
+
+local FFlagBuildExperienceMarkdownCommonMarkProfile = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceMarkdownCommonMarkProfile")
 local ChatCardPriority = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Chat/ChatCardEmphasis/ChatCardPriority")
 local useChatCardEmphasis = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Chat/ChatCardEmphasis/useChatCardEmphasis")
 local FFlagBuildExperienceChatCardEmphasis = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceChatCardEmphasis")
@@ -64,7 +66,8 @@ local function AgentPlanSheet(props)
 							tag = "size-full-0 auto-y text-body-medium content-emphasis",
 							testId = `{props.testId}-text-content`
 						},
-						MarkdownRendererProps = v7
+						MarkdownRendererProps = v7,
+						ParserProfile = FFlagBuildExperienceMarkdownCommonMarkProfile and "CommonMark" or nil
 					})
 				}
 			)

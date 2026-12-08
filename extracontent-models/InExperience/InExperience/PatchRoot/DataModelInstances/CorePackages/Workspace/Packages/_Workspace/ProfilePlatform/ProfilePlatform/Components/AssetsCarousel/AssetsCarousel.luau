@@ -40,17 +40,12 @@ local SharedFlags2 = require(parent.SharedFlags)
 local FFlagAddIEMProfilePage = SharedFlags2.FFlagAddIEMProfilePage
 
 local FFlagProfilePlatformFixResaleLimitedPrice = require(ProfilePlatform.Flags.FFlagProfilePlatformFixResaleLimitedPrice)
-
 local SharedFlags3 = require(parent.SharedFlags)
-local FFlagProfilePlatformEnableBundlesInAssetsCarousel = SharedFlags3.FFlagProfilePlatformEnableBundlesInAssetsCarousel
+local FFlagAXEnableProfileTab = SharedFlags3.FFlagAXEnableProfileTab
 local SharedFlags4 = require(parent.SharedFlags)
-local FFlagAXEnableProfileTab = SharedFlags4.FFlagAXEnableProfileTab
-local SharedFlags5 = require(parent.SharedFlags)
-local FFlagSplitPaneProfileMaxWidth = SharedFlags5.FFlagSplitPaneProfileMaxWidth
+local FFlagSplitPaneProfileMaxWidth = SharedFlags4.FFlagSplitPaneProfileMaxWidth
 local defineFastFlag = game:DefineFastFlag("SeeMoreCurrentlyWearingCompact", false)
 local defineFastFlag2 = game:DefineFastFlag("SeeMoreCurrentlyWearingWide", false)
-
-local defineFastFlag3 = game:DefineFastFlag("ProfilePlatformUseNewLayoutForAssetsCarousel", false)
 
 local useTokens = Foundation.Hooks.useTokens
 
@@ -72,12 +67,7 @@ local function AssetsCarousel(props)
 		source = nil
 	end
 
-	local v4
-
-	if defineFastFlag3 then
-		v4 = useTokens()
-	end
-
+	local v4 = useTokens()
 	local v5
 
 	if FFlagProfilePlatformEnableVR then
@@ -166,8 +156,7 @@ local function AssetsCarousel(props)
 		v14.lowestResalePrice = lowestResalePrice
 
 		v14.assetId = props2.id
-		v14.itemType = not FFlagProfilePlatformEnableBundlesInAssetsCarousel and "Asset" or props2.itemType
-
+		v14.itemType = props2.itemType
 		function v14.onActivated()
 			if v7 then
 				return
@@ -268,8 +257,7 @@ local function AssetsCarousel(props)
 
 		v18.numColumns = numColumns2
 
-		v18.columnGap = FFlagAXEnableProfileTab and v2 and v3 and 12 or not defineFastFlag3 and 8 or v4.Gap.Medium
-
+		v18.columnGap = FFlagAXEnableProfileTab and v2 and v3 and 12 or v4.Gap.Medium
 		v18.sideMargin = sideMargin
 		v18.onActivateHeader = props.onActivateHeader
 		v17.CollectionCarousel = createElement3(CollectionCarousel, v18)
@@ -311,8 +299,7 @@ local function AssetsCarousel(props)
 
 		v16.numColumns = numColumns
 
-		v16.columnGap = FFlagAXEnableProfileTab and v2 and v3 and 12 or not defineFastFlag3 and 8 or v4.Gap.Medium
-
+		v16.columnGap = FFlagAXEnableProfileTab and v2 and v3 and 12 or v4.Gap.Medium
 		v16.sideMargin = sideMargin
 		v16.onActivateHeader = props.onActivateHeader
 		collectionCarousel = createElement2(CollectionCarousel, v16)

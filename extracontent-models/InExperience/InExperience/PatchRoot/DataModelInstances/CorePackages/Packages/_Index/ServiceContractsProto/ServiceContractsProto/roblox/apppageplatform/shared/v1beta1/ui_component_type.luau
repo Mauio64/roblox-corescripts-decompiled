@@ -23,6 +23,12 @@ v.UiComponentType = {
 			return "UI_COMPONENT_TYPE_OPTION_SELECTOR_COLLECTION"
 		elseif p == 17 then
 			return "UI_COMPONENT_TYPE_COLLECTION_SLOTS_LAYOUT"
+		elseif p == 18 then
+			return "UI_COMPONENT_TYPE_COLLECTION_GRID_PLACEHOLDER"
+		elseif p == 19 then
+			return "UI_COMPONENT_TYPE_OPTION_SELECTOR_FEED"
+		elseif p == 20 then
+			return "UI_COMPONENT_TYPE_OPTION_SELECTOR_ROW"
 		elseif p == 100 then
 			return "UI_COMPONENT_TYPE_TILE"
 		elseif p == 101 then
@@ -231,6 +237,10 @@ v.UiComponentType = {
 			return "UI_COMPONENT_TYPE_FULL_BLEED_HERO"
 		elseif p == 292 then
 			return "UI_COMPONENT_TYPE_AVATAR_ICON"
+		elseif p == 293 then
+			return "UI_COMPONENT_TYPE_LOADING"
+		elseif p == 294 then
+			return "UI_COMPONENT_TYPE_AVATAR"
 		elseif p == 300 then
 			return "UI_COMPONENT_TYPE_FOCUS_NAV_ACTIONS"
 		elseif p == 400 then
@@ -279,6 +289,10 @@ v.UiComponentType = {
 			return "UI_COMPONENT_TYPE_GROUP_SECTION"
 		elseif p == 903 then
 			return "UI_COMPONENT_TYPE_GROUP_HEADER"
+		elseif p == 904 then
+			return "UI_COMPONENT_TYPE_GROUP_MEMBERS_LIST"
+		elseif p == 1000 then
+			return "UI_COMPONENT_TYPE_PARENTAL_CONTROLS_BAR_CHART"
 		elseif p == 9999 then
 			return "UI_COMPONENT_TYPE_MOCK_COMPONENT"
 		end
@@ -304,6 +318,12 @@ v.UiComponentType = {
 			return 15
 		elseif p == "UI_COMPONENT_TYPE_COLLECTION_SLOTS_LAYOUT" then
 			return 17
+		elseif p == "UI_COMPONENT_TYPE_COLLECTION_GRID_PLACEHOLDER" then
+			return 18
+		elseif p == "UI_COMPONENT_TYPE_OPTION_SELECTOR_FEED" then
+			return 19
+		elseif p == "UI_COMPONENT_TYPE_OPTION_SELECTOR_ROW" then
+			return 20
 		elseif p == "UI_COMPONENT_TYPE_TILE" then
 			return 100
 		elseif p == "UI_COMPONENT_TYPE_GAME_TILE" then
@@ -512,6 +532,10 @@ v.UiComponentType = {
 			return 291
 		elseif p == "UI_COMPONENT_TYPE_AVATAR_ICON" then
 			return 292
+		elseif p == "UI_COMPONENT_TYPE_LOADING" then
+			return 293
+		elseif p == "UI_COMPONENT_TYPE_AVATAR" then
+			return 294
 		elseif p == "UI_COMPONENT_TYPE_FOCUS_NAV_ACTIONS" then
 			return 300
 		elseif p == "UI_COMPONENT_TYPE_FRAGMENT" then
@@ -560,6 +584,10 @@ v.UiComponentType = {
 			return 902
 		elseif p == "UI_COMPONENT_TYPE_GROUP_HEADER" then
 			return 903
+		elseif p == "UI_COMPONENT_TYPE_GROUP_MEMBERS_LIST" then
+			return 904
+		elseif p == "UI_COMPONENT_TYPE_PARENTAL_CONTROLS_BAR_CHART" then
+			return 1000
 		elseif p == "UI_COMPONENT_TYPE_MOCK_COMPONENT" then
 			return 9999
 		end
@@ -585,6 +613,12 @@ v.UiComponentType = {
 			return "UI_COMPONENT_TYPE_OPTION_SELECTOR_COLLECTION"
 		elseif p == "UI_COMPONENT_TYPE_COLLECTION_SLOTS_LAYOUT" then
 			return "UI_COMPONENT_TYPE_COLLECTION_SLOTS_LAYOUT"
+		elseif p == "UI_COMPONENT_TYPE_COLLECTION_GRID_PLACEHOLDER" then
+			return "UI_COMPONENT_TYPE_COLLECTION_GRID_PLACEHOLDER"
+		elseif p == "UI_COMPONENT_TYPE_OPTION_SELECTOR_FEED" then
+			return "UI_COMPONENT_TYPE_OPTION_SELECTOR_FEED"
+		elseif p == "UI_COMPONENT_TYPE_OPTION_SELECTOR_ROW" then
+			return "UI_COMPONENT_TYPE_OPTION_SELECTOR_ROW"
 		elseif p == "UI_COMPONENT_TYPE_TILE" then
 			return "UI_COMPONENT_TYPE_TILE"
 		elseif p == "UI_COMPONENT_TYPE_GAME_TILE" then
@@ -793,6 +827,10 @@ v.UiComponentType = {
 			return "UI_COMPONENT_TYPE_FULL_BLEED_HERO"
 		elseif p == "UI_COMPONENT_TYPE_AVATAR_ICON" then
 			return "UI_COMPONENT_TYPE_AVATAR_ICON"
+		elseif p == "UI_COMPONENT_TYPE_LOADING" then
+			return "UI_COMPONENT_TYPE_LOADING"
+		elseif p == "UI_COMPONENT_TYPE_AVATAR" then
+			return "UI_COMPONENT_TYPE_AVATAR"
 		elseif p == "UI_COMPONENT_TYPE_FOCUS_NAV_ACTIONS" then
 			return "UI_COMPONENT_TYPE_FOCUS_NAV_ACTIONS"
 		elseif p == "UI_COMPONENT_TYPE_FRAGMENT" then
@@ -841,6 +879,10 @@ v.UiComponentType = {
 			return "UI_COMPONENT_TYPE_GROUP_SECTION"
 		elseif p == "UI_COMPONENT_TYPE_GROUP_HEADER" then
 			return "UI_COMPONENT_TYPE_GROUP_HEADER"
+		elseif p == "UI_COMPONENT_TYPE_GROUP_MEMBERS_LIST" then
+			return "UI_COMPONENT_TYPE_GROUP_MEMBERS_LIST"
+		elseif p == "UI_COMPONENT_TYPE_PARENTAL_CONTROLS_BAR_CHART" then
+			return "UI_COMPONENT_TYPE_PARENTAL_CONTROLS_BAR_CHART"
 		elseif p == "UI_COMPONENT_TYPE_MOCK_COMPONENT" then
 			return "UI_COMPONENT_TYPE_MOCK_COMPONENT"
 		end

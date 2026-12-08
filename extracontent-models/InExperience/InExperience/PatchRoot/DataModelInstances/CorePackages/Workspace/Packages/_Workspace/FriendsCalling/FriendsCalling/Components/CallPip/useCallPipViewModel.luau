@@ -9,7 +9,12 @@ local Stores = require(parent.UserProfiles.Stores)
 local UserProfileStore = Stores.UserProfileStore
 
 require(FriendsCalling.Components.CallParticipant.CallParticipantCard)
+local FFlagFriendsCallingDebugTraceLua = require(FriendsCalling.Flags.FFlagFriendsCallingDebugTraceLua)
 local GetFriendsCallingStore = require(FriendsCalling.Stores.GetFriendsCallingStore)
+local logFriendsCallingTelemetry = require(FriendsCalling.Telemetry.logFriendsCallingTelemetry)
+local FriendsCallingTelemetryEvent = require(FriendsCalling.Enums.FriendsCallingTelemetryEvent)
+local FriendsCallingTelemetryEventType = require(FriendsCalling.Enums.FriendsCallingTelemetryEventType)
+local FriendsCallingTelemetrySurface = require(FriendsCalling.Enums.FriendsCallingTelemetrySurface)
 local Logger = require(FriendsCalling.Logger)
 local getLocalUserId = require(FriendsCalling.Utils.getLocalUserId)
 
@@ -122,10 +127,58 @@ local function useCallPipViewModel(data)
 			(tostring(state))
 		)
 	end, { callId, state, name })
+	local onExpand = friendsCallingStore.expand
+	local onCollapse = friendsCallingStore.collapse
+
+	if FFlagFriendsCallingDebugTraceLua then
+		React.useEffect(function()
+			logFriendsCallingTelemetry(
+				FriendsCallingTelemetrySurface.CallPip,
+				FriendsCallingTelemetryEvent.PipExpandedChanged,
+				FriendsCallingTelemetryEventType.CheckPoint,
+				callId,
+				{ isExpanded = isExpanded }
+			)
+		end, { callId, isExpanded })
+		React.useEffect(function()
+			if state == nil then
+				return
+			end
+
+			logFriendsCallingTelemetry(
+				FriendsCallingTelemetrySurface.CallPip,
+				FriendsCallingTelemetryEvent.PipConnected,
+				FriendsCallingTelemetryEventType.CheckPoint,
+				callId,
+				{ connectedAt = state }
+			)
+		end, { callId, state })
+		onExpand = React.useCallback(function()
+			logFriendsCallingTelemetry(
+				FriendsCallingTelemetrySurface.CallPip,
+				FriendsCallingTelemetryEvent.UserExpandPip,
+				FriendsCallingTelemetryEventType.UserAction,
+				callId
+			)
+
+			friendsCallingStore.expand()
+		end, { callId, friendsCallingStore.expand })
+		onCollapse = React.useCallback(function()
+			logFriendsCallingTelemetry(
+				FriendsCallingTelemetrySurface.CallPip,
+				FriendsCallingTelemetryEvent.UserCollapsePip,
+				FriendsCallingTelemetryEventType.UserAction,
+				callId
+			)
+
+			friendsCallingStore.collapse()
+		end, { callId, friendsCallingStore.collapse })
+	end
+
 	return {
 		isExpanded = isExpanded,
-		onExpand = friendsCallingStore.expand,
-		onCollapse = friendsCallingStore.collapse,
+		onExpand = onExpand,
+		onCollapse = onCollapse,
 		connectedAt = state,
 		isRinging = data.phase == FriendsCallingPhase.Ringing,
 		participants = toCards(data, v2),

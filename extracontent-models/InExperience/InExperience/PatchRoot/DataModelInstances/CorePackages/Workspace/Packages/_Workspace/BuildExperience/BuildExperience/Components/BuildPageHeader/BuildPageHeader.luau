@@ -11,7 +11,6 @@ local Localization = require(parent.Localization)
 local useLocalization = Localization.Hooks.useLocalization
 local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 local FFlagEnableHomeRobloxLogo = SharedFlags.FFlagEnableHomeRobloxLogo
-local FFlagAppThemeHalloween2026BuildBackground = require(BuildExperience.Flags.FFlagAppThemeHalloween2026BuildBackground)
 local FFlagBuildUpdatedSearchUXForGA = require(BuildExperience.Flags.FFlagBuildUpdatedSearchUXForGA)
 local ThemeBackground = require(parent.ThemeBackground)
 local useThemeBackground = ThemeBackground.useThemeBackground
@@ -173,14 +172,7 @@ end
 
 local function BuildPageHeader(props)
 	local title = useLocalization({ title = LocalizationStrings.BUILD_HEADER_TITLE }).title
-	local v
-
-	if FFlagAppThemeHalloween2026BuildBackground then
-		v = useThemeBackground() ~= nil
-	else
-		v = false
-	end
-
+	local v = useThemeBackground() ~= nil
 	local flyoutSidePanelEnabled = FlyoutSidePanelIXP.isFlyoutSidePanelEnabled()
 	local searchQueryStore = props.searchQueryStore or GetSearchQueryStore()
 	local displayStore = Display.GetDisplayStore(false)

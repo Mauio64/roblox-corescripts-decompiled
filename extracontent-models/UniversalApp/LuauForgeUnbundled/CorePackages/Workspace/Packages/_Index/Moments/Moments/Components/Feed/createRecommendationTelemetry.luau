@@ -6,10 +6,14 @@ local Constants = require("@game/CorePackages/Workspace/Packages/_Index/Moments/
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Enums/MomentsFeedType")
 local emitRecommendationImpression = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Analytics/emitRecommendationImpression")
 local emitRecommendationAction = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Analytics/emitRecommendationAction")
+local emitRecommendationPreference = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Analytics/emitRecommendationPreference")
 
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/SignalTracker")
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/FeedTypes")
-local fFlagMomentsComments = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsComments
+local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags")
+local fFlagMomentsComments = SharedFlags.FFlagMomentsComments
+local FFlagMomentsCreatorFollowPreference = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsCreatorFollowPreference")
+local fFlagMomentsAvatarRecommendationActions = SharedFlags.FFlagMomentsAvatarRecommendationActions
 
 local v5 = {
 	AddReaction = Constants.RecommendationActionType.AddReaction,
@@ -19,7 +23,10 @@ local v5 = {
 	Join = Constants.RecommendationActionType.Play,
 	Comment = 0,
 	CommentDelete = 0,
-	CommentSectionOpen = 0
+	CommentSectionOpen = 0,
+	AvatarOutfitTryOn = 0,
+	AvatarOutfitBuyScreenOpen = 0,
+	Purchase = 0
 }
 local v6 = if fFlagMomentsComments then Constants.RecommendationActionType.Comment else nil
 v5.Comment = v6
@@ -28,9 +35,23 @@ v5.CommentDelete = v7
 local v8 = if fFlagMomentsComments then Constants.RecommendationActionType.CommentSectionOpen else nil
 v5.CommentSectionOpen = v8
 
-local v9 = { AddFollow = true, RemoveFollow = true }
+local v9 = if fFlagMomentsAvatarRecommendationActions then Constants.RecommendationActionType.AvatarOutfitTryOn else nil
+v5.AvatarOutfitTryOn = v9
 
-local v10 = {
+local v10 = if fFlagMomentsAvatarRecommendationActions then Constants.RecommendationActionType.AvatarOutfitBuyScreenOpen else nil
+v5.AvatarOutfitBuyScreenOpen = v10
+
+local v11 = if fFlagMomentsAvatarRecommendationActions then Constants.RecommendationActionType.Purchase else nil
+v5.Purchase = v11
+
+local v12 = { AddFollow = true, RemoveFollow = true }
+
+local v13 = {
+	AddFollow = Constants.RecommendationPreferenceType.AddFollow,
+	RemoveFollow = Constants.RecommendationPreferenceType.RemoveFollow
+}
+
+local v14 = {
 	AddReaction = "reaction_add",
 	RemoveReaction = "reaction_remove",
 	Share = "share",
@@ -68,10 +89,10 @@ local function createRecommendationTelemetry(data)
 			end
 		end,
 		logAction = function(p2, data2, data3)
-			local v11 = v5[p2]
+			local v15 = v5[p2]
 
-			if v11 == nil then
-				if signalTracker and v9[p2] then
+			if v15 == nil then
+				if signalTracker and v12[p2] then
 					signalTracker:recordSignal(
 						data2.itemId,
 						p2,
@@ -81,13 +102,13 @@ local function createRecommendationTelemetry(data)
 
 				return nil
 			else
-				local v12 = v10[p2]
+				local v16 = v14[p2]
 
-				if v12 ~= nil then
-					analytics.reportMomentsEngagement(v12)
+				if v16 ~= nil then
+					analytics.reportMomentsEngagement(v16)
 				end
 
-				local v14 = {
+				local v18 = {
 					itemId = data2.itemId,
 					tracingId = data2.tracingId or "",
 					momentsSessionId = 0,
@@ -98,23 +119,34 @@ local function createRecommendationTelemetry(data)
 					actionWeight = 0,
 					contentType = 0,
 					commentSectionOpenDurationSeconds = 0,
+					avatarOutfitTryOnDurationSeconds = 0,
+					avatarOutfitBuyScreenOpenDurationSeconds = 0,
+					robuxSpent = 0,
 					feedType = 0
 				}
-				local v15 = if fFlagMomentsComments and data3.momentsSessionId ~= nil then data3.momentsSessionId else getMomentsSessionId(false)
-				v14.momentsSessionId = v15
+				local v19 = if fFlagMomentsComments and data3.momentsSessionId ~= nil then data3.momentsSessionId else getMomentsSessionId(false)
+				v18.momentsSessionId = v19
 
-				v14.actionType = v11
-				v14.reactionType = data3.reactionType
-				v14.destinationPlaceId = data3.destinationPlaceId
-				v14.commentText = data3.commentText
-				v14.actionWeight = data3.actionWeight
-				v14.contentType = data2.contentType
+				v18.actionType = v15
+				v18.reactionType = data3.reactionType
+				v18.destinationPlaceId = data3.destinationPlaceId
+				v18.commentText = data3.commentText
+				v18.actionWeight = data3.actionWeight
+				v18.contentType = data2.contentType
 
-				local v16 = if fFlagMomentsComments then data3.commentSectionOpenDurationSeconds else nil
-				v14.commentSectionOpenDurationSeconds = v16
+				local v20 = if fFlagMomentsComments then data3.commentSectionOpenDurationSeconds else nil
+				v18.commentSectionOpenDurationSeconds = v20
 
-				v14.feedType = feedType
-				local v17 = emitRecommendationAction(v14)
+				local v21 = if fFlagMomentsAvatarRecommendationActions then data3.avatarOutfitTryOnDurationSeconds else nil
+				v18.avatarOutfitTryOnDurationSeconds = v21
+
+				local v22 = if fFlagMomentsAvatarRecommendationActions then data3.avatarOutfitBuyScreenOpenDurationSeconds else nil
+				v18.avatarOutfitBuyScreenOpenDurationSeconds = v22
+
+				local v23 = if fFlagMomentsAvatarRecommendationActions then data3.robuxSpent else nil
+				v18.robuxSpent = v23
+				v18.feedType = feedType
+				local v24 = emitRecommendationAction(v18)
 
 				if signalTracker then
 					signalTracker:recordSignal(
@@ -124,9 +156,22 @@ local function createRecommendationTelemetry(data)
 					)
 				end
 
-				return v17
+				return v24
 			end
-		end
+		end,
+		logPreference = FFlagMomentsCreatorFollowPreference and function(p2, data2)
+			emitRecommendationPreference({
+				targetType = Constants.RecommendationPreferenceTargetType.User,
+				targetId = data2.targetId,
+				preferenceType = v13[p2],
+				tracingId = data2.tracingId or "",
+				itemId = data2.itemId
+			})
+
+			if signalTracker and data2.itemId ~= nil and data2.itemId ~= "" then
+				signalTracker:recordSignal(data2.itemId, p2)
+			end
+		end or nil
 	}
 end
 

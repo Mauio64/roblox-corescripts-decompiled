@@ -3,6 +3,7 @@ local MemStorageService = game:GetService("MemStorageService")
 local NotificationService = game:GetService("NotificationService")
 
 local fFlagBuildExperienceLibrary = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperiencePlaytestLaunch/SharedFlags").FFlagBuildExperienceLibrary
+local FFlagBuildModeLaunchKeepsWrittenPayload = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperiencePlaytestLaunch/BuildExperiencePlaytestLaunch/Flags/FFlagBuildModeLaunchKeepsWrittenPayload")
 
 local function normalizeSelectedTheme(value)
 	if type(value) == "string" then
@@ -16,20 +17,25 @@ local function normalizeSelectedTheme(value)
 	return nil
 end
 
+local function getGamePlaceId()
+	return game.PlaceId
+end
+
 local class = {}
 class.__index = class
 
-function class.new()
+function class.new(p2)
 	return (setmetatable({
 		cachedResult = nil,
 		cachedSelectedTheme = nil,
 		cachedChatSessionId = nil,
 		cachedChatPlaceId = nil,
-		cachedTeamTestPlaceId = nil
+		cachedTeamTestPlaceId = nil,
+		getCurrentPlaceId = p2 or getGamePlaceId
 	}, class))
 end
 
-function class:set(chatSessionId, p3, p4)
+function class:set(p2, p3, p4)
 	local v5 = { hasBuildMode = true }
 
 	if p4 then
@@ -50,11 +56,32 @@ function class:set(chatSessionId, p3, p4)
 
 		self.cachedSelectedTheme = v6 or self.cachedSelectedTheme
 		v5.selectedTheme = self.cachedSelectedTheme
-		v5.chatSessionId = chatSessionId
+		v5.chatSessionId = p2
 		v5.chatPlaceId = p3
 	end
 
-	self.cachedResult = nil
+	if FFlagBuildModeLaunchKeepsWrittenPayload then
+		v5.targetPlaceId = p3
+		self.cachedResult = true
+		self.cachedTeamTestPlaceId = v5.teamTestPlaceId
+
+		if fFlagBuildExperienceLibrary then
+			if p2 == "" or p3 == nil then
+				p2 = nil
+			end
+
+			self.cachedChatSessionId = p2
+
+			if self.cachedChatSessionId == nil then
+				p3 = nil
+			end
+
+			self.cachedChatPlaceId = p3
+		end
+	else
+		self.cachedResult = nil
+	end
+
 	MemStorageService:SetItem("BuildExperienceLaunchData", HttpService:JSONEncode(v5))
 end
 
@@ -91,6 +118,14 @@ function class:hasBuildMode()
 
 	MemStorageService:SetItem("BuildExperienceLaunchData", "")
 	self.cachedResult = result.hasBuildMode == true
+
+	if
+		FFlagBuildModeLaunchKeepsWrittenPayload
+		and type(result.targetPlaceId) == "number"
+		and result.targetPlaceId ~= self.getCurrentPlaceId()
+	then
+		self.cachedResult = false
+	end
 
 	if self.cachedResult and type(result.teamTestPlaceId) == "number" then
 		self.cachedTeamTestPlaceId = result.teamTestPlaceId

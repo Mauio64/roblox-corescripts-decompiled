@@ -27,7 +27,6 @@ local service2 = PeopleService.getService("Flags")
 local getFFlagNewPeopleButtonOrder = service2.GetFFlagNewPeopleButtonOrder
 
 local engineFeature = game:GetEngineFeature("RbxAnalyticsServiceExposePlaySessionId")
-local getFFlagNewPeoplePageIcons = service2.GetFFlagNewPeoplePageIcons
 local getFFlagAddPeoplePageCardLayout = service2.GetFFlagAddPeoplePageCardLayout
 local SharedFlags = require(parent.SharedFlags)
 local FFlagStandardizeSafetyIcon = SharedFlags.FFlagStandardizeSafetyIcon
@@ -161,7 +160,7 @@ local function usePersonButtonConfigs(p: number?, flag: boolean?)
 			onActivated = 0,
 			buttonVariant = 0,
 			layoutOrder = 0,
-			isBuilderIcon = 0
+			isBuilderIcon = true
 		}
 		local text
 
@@ -173,15 +172,10 @@ local function usePersonButtonConfigs(p: number?, flag: boolean?)
 		local onIcon
 
 		if not v10 then
-			if getFFlagNewPeoplePageIcons() then
-				onIcon = Constants.PEOPLEPAGE.PERSON_BUTTONS.ICON.BLOCK_NEW
-			else
-				onIcon = Constants.PEOPLEPAGE.PERSON_BUTTONS.ICON.BLOCK_LEGACY
-			end
+			onIcon = Constants.PEOPLEPAGE.PERSON_BUTTONS.ICON.BLOCK_NEW
 		end
 
 		v14.onIcon = onIcon
-
 		function v14.shouldShow()
 			return v11
 		end
@@ -216,7 +210,6 @@ local function usePersonButtonConfigs(p: number?, flag: boolean?)
 
 		v14.buttonVariant = buttonVariant
 		v14.layoutOrder = getFFlagNewPeopleButtonOrder() and 10 or 40
-		v14.isBuilderIcon = getFFlagNewPeoplePageIcons()
 
 		if getFFlagAddPeoplePageCardLayout() then
 			v12[service.PERSON_BUTTONS.BLOCK_PLAYER] = v14
@@ -236,7 +229,7 @@ local function usePersonButtonConfigs(p: number?, flag: boolean?)
 			layoutOrder = 60,
 			isDisabled = 0,
 			isGrayedOut = 0,
-			isBuilderIcon = 0
+			isBuilderIcon = true
 		}
 		local text2
 
@@ -248,26 +241,17 @@ local function usePersonButtonConfigs(p: number?, flag: boolean?)
 		local onIcon2
 
 		if v then
-			if getFFlagNewPeoplePageIcons() then
-				onIcon2 = Constants.PEOPLEPAGE.PERSON_BUTTONS.ICON.ADD_FRIEND_NEW
-			else
-				onIcon2 = Constants.PEOPLEPAGE.PERSON_BUTTONS.ICON.ADD_FRIEND_LEGACY
-			end
+			onIcon2 = Constants.PEOPLEPAGE.PERSON_BUTTONS.ICON.ADD_FRIEND_NEW
 		end
 
 		v15.onIcon = onIcon2
 		local offIcon
 
 		if v then
-			if getFFlagNewPeoplePageIcons() then
-				offIcon = Constants.PEOPLEPAGE.PERSON_BUTTONS.ICON.FRIEND_NEW
-			else
-				offIcon = Constants.PEOPLEPAGE.PERSON_BUTTONS.ICON.FRIEND_LEGACY
-			end
+			offIcon = Constants.PEOPLEPAGE.PERSON_BUTTONS.ICON.FRIEND_NEW
 		end
 
 		v15.offIcon = offIcon
-
 		v15.buttonState = buttonState
 		local buttonVariant2
 
@@ -292,7 +276,6 @@ local function usePersonButtonConfigs(p: number?, flag: boolean?)
 
 		v15.isDisabled = service7.getIsFriendButtonDisabled(p)
 		v15.isGrayedOut = service7.getIsFriendButtonGrayedOut(p)
-		v15.isBuilderIcon = getFFlagNewPeoplePageIcons()
 
 		if getFFlagAddPeoplePageCardLayout() then
 			v12[service.PERSON_BUTTONS.ADD_FRIEND] = v15
@@ -306,16 +289,14 @@ local function usePersonButtonConfigs(p: number?, flag: boolean?)
 			shouldShow = 0,
 			onActivated = 0,
 			layoutOrder = 0,
-			isBuilderIcon = 0
+			isBuilderIcon = true
 		}
 		local onIcon3
 
 		if FFlagStandardizeSafetyIcon then
 			onIcon3 = Constants.PEOPLEPAGE.PERSON_BUTTONS.ICON.REPORT_PLAYER_FLAG
-		elseif getFFlagNewPeoplePageIcons() then
-			onIcon3 = Constants.PEOPLEPAGE.PERSON_BUTTONS.ICON.REPORT_PLAYER_NEW
 		else
-			onIcon3 = Constants.PEOPLEPAGE.PERSON_BUTTONS.ICON.REPORT_PLAYER_LEGACY
+			onIcon3 = Constants.PEOPLEPAGE.PERSON_BUTTONS.ICON.REPORT_PLAYER_NEW
 		end
 
 		v16.onIcon = onIcon3
@@ -330,7 +311,6 @@ local function usePersonButtonConfigs(p: number?, flag: boolean?)
 			end
 		end
 		v16.layoutOrder = getFFlagNewPeopleButtonOrder() and 40 or 30
-		v16.isBuilderIcon = getFFlagNewPeoplePageIcons()
 
 		if getFFlagAddPeoplePageCardLayout() then
 			v12[service.PERSON_BUTTONS.REPORT_PLAYER] = v16
@@ -340,44 +320,29 @@ local function usePersonButtonConfigs(p: number?, flag: boolean?)
 
 		local v17 = {
 			id = service.PERSON_BUTTONS.INSPECT,
-			onIcon = 0,
-			shouldShow = 0,
-			onActivated = 0,
+			onIcon = Constants.PEOPLEPAGE.PERSON_BUTTONS.ICON.INSPECT_NEW,
+			shouldShow = function()
+				return GuiService:GetInspectMenuEnabled()
+			end,
+			onActivated = function(p2: string?)
+				if v4 then
+					if getFFlagAddPeoplePageCardLayout() then
+						service5:trackInspectButton(game.GameId, v5, p2)
+					else
+						service5:trackInspectButton(game.GameId, v5)
+					end
+
+					GuiService:InspectPlayerFromUserIdWithCtx(v4.UserId, "escapeMenu")
+					local hubRef = service6.hubRef()
+
+					if hubRef then
+						hubRef:SetVisibility(false)
+					end
+				end
+			end,
 			layoutOrder = 20,
-			isBuilderIcon = 0
+			isBuilderIcon = true
 		}
-		local onIcon4
-
-		if getFFlagNewPeoplePageIcons() then
-			onIcon4 = Constants.PEOPLEPAGE.PERSON_BUTTONS.ICON.INSPECT_NEW
-		else
-			onIcon4 = Constants.PEOPLEPAGE.PERSON_BUTTONS.ICON.INSPECT_LEGACY
-		end
-
-		v17.onIcon = onIcon4
-
-		function v17.shouldShow()
-			return GuiService:GetInspectMenuEnabled()
-		end
-
-		function v17.onActivated(p2: string?)
-			if v4 then
-				if getFFlagAddPeoplePageCardLayout() then
-					service5:trackInspectButton(game.GameId, v5, p2)
-				else
-					service5:trackInspectButton(game.GameId, v5)
-				end
-
-				GuiService:InspectPlayerFromUserIdWithCtx(v4.UserId, "escapeMenu")
-				local hubRef = service6.hubRef()
-
-				if hubRef then
-					hubRef:SetVisibility(false)
-				end
-			end
-		end
-
-		v17.isBuilderIcon = getFFlagNewPeoplePageIcons()
 
 		if getFFlagAddPeoplePageCardLayout() then
 			v12[service.PERSON_BUTTONS.INSPECT] = v17

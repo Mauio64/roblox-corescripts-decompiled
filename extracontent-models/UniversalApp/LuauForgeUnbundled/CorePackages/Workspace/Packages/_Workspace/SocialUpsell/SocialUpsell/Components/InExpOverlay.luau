@@ -33,7 +33,7 @@ local navigateBacks = {
 	[Enum.KeyCode.Escape] = focusNavigationEventNameEnum.NavigateBack
 }
 
-function LUAUFORGE_MODULE_GLOBALS_cXY_OverlayContent(p2)
+function LUAUWEAVE_MODULE_GLOBALS_daf_OverlayContent(p2)
 	local v6 = useOverlay()
 
 	local v7 = SignalsReact.useSignalState(getOverlayStore(false).getCurrentOverlay)
@@ -100,7 +100,7 @@ return function(p2)
 					{ value = v6 },
 					{
 						FocusNavigationRegistryProvider = React.createElement(provider, nil, {
-							Content = React.createElement(LUAUFORGE_MODULE_GLOBALS_cXY_OverlayContent)
+							Content = React.createElement(LUAUWEAVE_MODULE_GLOBALS_daf_OverlayContent)
 						})
 					}
 				)

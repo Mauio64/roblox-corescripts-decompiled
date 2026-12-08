@@ -12,14 +12,7 @@ local getSduiPolicyStore = SduiCoreSystem.getSduiPolicyStore
 
 local UniversalAppPolicy = require(parent.UniversalAppPolicy)
 local useAppPolicy = UniversalAppPolicy.useAppPolicy
-local SharedFlags = require(parent.SharedFlags)
-local FFlagInitializeSduiForApp = SharedFlags.FFlagInitializeSduiForApp
 
-local registerDiscoveryActions = require(ServerDrivenUi.Actions.registerDiscoveryActions)
-
-local registerDiscoveryActionTelemetryHandlers = require(ServerDrivenUi.Actions.TelemetryHandlers.registerDiscoveryActionTelemetryHandlers)
-local registerDiscoveryImpressions = require(ServerDrivenUi.Impressions.registerDiscoveryImpressions)
-local registerDiscoveryUiComponents = require(ServerDrivenUi.Content.registerDiscoveryUiComponents)
 local useSduiDependencies = require(ServerDrivenUi.System.useSduiDependencies)
 local useSduiSocialData = require(ServerDrivenUi.DataStore.useSduiSocialData)
 local SduiInGameFriendsData = require(ServerDrivenUi.DataStore.SduiInGameFriendsData)
@@ -44,15 +37,6 @@ local function SduiDiscoveryDependencyUpdater(): nil
 	React.useEffect(function()
 		getSduiPolicyStore().setAppPolicy(v3)
 	end, { v3 })
-
-	if not FFlagInitializeSduiForApp then
-		React.useEffect(function()
-			registerDiscoveryActions()
-			registerDiscoveryUiComponents()
-			registerDiscoveryImpressions()
-			registerDiscoveryActionTelemetryHandlers()
-		end, {})
-	end
 
 	local v4 = useSduiSocialData()
 	React.useEffect(function()

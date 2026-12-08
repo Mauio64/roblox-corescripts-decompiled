@@ -6,6 +6,7 @@ local React = require(parent.React)
 
 require(FriendsCalling.Components.CallParticipant.CallParticipantCard)
 local ParticipantAvatar = require(FriendsCalling.Components.CallParticipant.ParticipantAvatar)
+local RingingIndicator = require(FriendsCalling.Components.CallParticipant.RingingIndicator)
 require(FriendsCalling.Stores.GetFriendsCallingStore)
 local passInputThrough = require(FriendsCalling.Utils.passInputThrough)
 
@@ -49,11 +50,24 @@ local function CollapsedCallOverlay(props)
 	local content
 
 	if v then
-		content = React.createElement(Text, {
-			Text = participant == nil and "Ringing" or participant.statusText or "",
-			tag = "auto-xy text-body-medium text-align-x-center content-default",
-			testId = "friends-calling-pip-ringing"
-		})
+		content = React.createElement(
+			View,
+			{
+				tag = "row align-y-center gap-xsmall auto-xy position-center-center anchor-center-center"
+			},
+			{
+				Status = React.createElement(Text, {
+					LayoutOrder = 1,
+					Text = participant == nil and "Ringing" or participant.statusText or "",
+					tag = "auto-xy text-body-medium text-align-x-center content-default",
+					testId = "friends-calling-pip-ringing"
+				}),
+				Animation = React.createElement(RingingIndicator, {
+					LayoutOrder = 2,
+					testId = "friends-calling-participant-activity"
+				})
+			}
+		)
 	elseif participant ~= nil then
 		content = React.createElement(ParticipantAvatar, {
 			avatarSize = AvatarSize.XLarge,
@@ -77,9 +91,9 @@ local function CollapsedCallOverlay(props)
 		local icon
 
 		if v3 then
-			icon = IconName.SpeakerSlash
+			icon = IconName.HeadphonesSlash
 		else
-			icon = IconName.Speaker
+			icon = IconName.Headphones
 		end
 
 		local children = {

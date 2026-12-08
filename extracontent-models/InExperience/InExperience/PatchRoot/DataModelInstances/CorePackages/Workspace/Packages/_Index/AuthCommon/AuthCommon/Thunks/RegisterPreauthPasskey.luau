@@ -11,6 +11,7 @@ local CredentialsProtocol = require(parent.CredentialsProtocol)
 local default = CredentialsProtocol.CredentialsProtocol.default
 local Loggers = require(parent.Loggers)
 local Logger = Loggers.Logger
+local FFlagPasskeyRegistrationTimeoutGuard = require(AuthCommon.Flags.FFlagPasskeyRegistrationTimeoutGuard)
 
 local PasskeyConstants = require(AuthCommon.Common.PasskeyConstants)
 
@@ -18,7 +19,7 @@ local function getStartPreauthRegistrationUrl() -- 1 equivalent call inferred fr
 	return string.format("%sv1/passkey/start-preauth-registration", Url.AUTH_URL)
 end
 
-local function startPreauthPasskeyRegistration(callback, username)
+local function startPreauthPasskeyRegistration(callback, username: string?)
 	local jsonEncode = HttpService:JSONEncode({ username = username })
 
 	return callback(getStartPreauthRegistrationUrl(), "POST", { postBody = jsonEncode }):andThen(function(list) -- inferred equivalent call
@@ -38,7 +39,7 @@ local function startPreauthPasskeyRegistration(callback, username)
 	end)
 end
 
-local function attemptPreauthPasskeyRegistration(p, username)
+local function attemptPreauthPasskeyRegistration(p, username: string?)
 	return startPreauthPasskeyRegistration(p, username):andThen(function(p2)
 		local jsonDecode = HttpService:JSONDecode(p2.creationOptions)
 		local timeout = tonumber(jsonDecode.publicKey.timeout)
@@ -57,6 +58,14 @@ local function attemptPreauthPasskeyRegistration(p, username)
 			timeout / PasskeyConstants.PASSKEY_TIMEOUT_DURATION
 		):andThen(
 			function(json)
+				if FFlagPasskeyRegistrationTimeoutGuard and json == nil then
+					return Promise.reject({
+						body = "Null result",
+						name = PasskeyConstants.USER_OS_DIALOG_ERROR_NAME,
+						source = PasskeyConstants.CREDENTIALS_PROTOCOL_REGISTER_CREDENTIALS_EMPTY_RESPONSE
+					})
+				end
+
 				local jsonDecode2 = HttpService:JSONDecode(json)
 
 				if jsonDecode2 == nil or next(jsonDecode2) == nil then

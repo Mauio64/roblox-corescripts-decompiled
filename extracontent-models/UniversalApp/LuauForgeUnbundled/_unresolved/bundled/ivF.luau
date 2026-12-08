@@ -1,155 +1,249 @@
-local CoreGui = game:GetService("CoreGui")
+local module = require("@luauforge/bundled/ivC")
+local module2 = require("@luauforge/bundled/ivG")
+local module3 = require("@luauforge/bundled/ivH")
+local foundationProvider = module3.FoundationProvider
+local view = module3.View
+local button = module3.Button
+local iconButton = module3.IconButton
+local loading = module3.Loading
+local usePreferences = module3.Hooks.usePreferences
+local useTokens = module3.Hooks.useTokens
+local iconName = module3.Enums.IconName
+local iconSize = module3.Enums.IconSize
+local inputSize = module3.Enums.InputSize
+local buttonVariant = module3.Enums.ButtonVariant
+local colorMode = module3.Enums.ColorMode
 
-local CorePackages = game:GetService("CorePackages")
-local React = require(CorePackages.Packages.React)
-local ReactRoblox = require(CorePackages.Packages.ReactRoblox)
-local Roact = require(CorePackages.Packages.Roact)
-local RoactRodux = require(CorePackages.Packages.RoactRodux)
-local Cryo = require(CorePackages.Packages.Cryo)
+local useDeviceType = require("@luauforge/bundled/ivI").useDeviceType
+local useDeviceInsets = module2.useDeviceInsets
 
-local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
-local module = require("@luauforge/bundled/eoO")
-local appGuiService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppGuiService
+local module4 = require("@luauforge/bundled/ivJ")
+local module5 = require("@luauforge/bundled/ivL")
+local module6 = require("@luauforge/bundled/ivX")
 
-local module2 = require("@luauforge/bundled/eqd")
-local focusNavigableSurfaceRegistry = module2.FocusNavigableSurfaceRegistry
-local useRegisterFocusNavigableSurface = focusNavigableSurfaceRegistry.useRegisterFocusNavigableSurface
-local useDeRegisterFocusNavigableSurface = focusNavigableSurfaceRegistry.useDeRegisterFocusNavigableSurface
-local focusNavigableSurfaceIdentifierEnum = module2.FocusNavigableSurfaceIdentifierEnum
-local ReactFocusNavigation = require(CorePackages.Packages.ReactFocusNavigation)
-local focusNavigationEventNameEnum = module2.FocusNavigationEventNameEnum
-
-local useUiModeInfo = require("@game/CorePackages/Workspace/Packages/RobloxAppHooks").useUiModeInfo
-local useSelector = require("@game/CorePackages/Workspace/Packages/RoactUtils").Hooks.RoactRodux.useSelector
-
-local fFlagUseSignalsForUserAccess = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagUseSignalsForUserAccess
-local SignalsReact = require(CorePackages.Packages.SignalsReact)
-local useSignalState = SignalsReact.useSignalState
-
-local getUserAccessStore = if fFlagUseSignalsForUserAccess then require("@luauforge/bundled/gqE").GetUserAccessStore else nil
-
-local useIsRestrictedBySource = if fFlagUseSignalsForUserAccess then require("@luauforge/bundled/gqD").useIsRestrictedBySource else nil
-
-local module3 = require("@luauforge/bundled/ejY")
-
-local module4 = require("@luauforge/bundled/ivG")
-local module5 = require("@luauforge/bundled/gqv")
-
-local extended = Roact.PureComponent:extend("LocaleRestrictionEventReceiver")
-
-function extended.render(p2)
-	local union = Cryo.Dictionary.union(p2.props.globalGuiInset, {
-		top = p2.props.statusBarHeight
+local function EditAvatarButton(props)
+	return module.createElement(button, {
+		text = props.text,
+		variant = buttonVariant.OverMedia,
+		size = inputSize.Medium,
+		onActivated = props.onActivated,
+		LayoutOrder = props.layoutOrder
 	})
-
-	if p2.props.restrictionDetail and p2.props.restrictionDetail.source == module5.LocaleUnavailable then
-		return ReactRoblox.createPortal({
-			ModerationOverlayWrapper = React.createElement(
-				"Frame",
-				{
-					Size = UDim2.fromScale(1, 1),
-					BackgroundTransparency = 1,
-					ref = p2.props.forwardRef,
-					Selectable = false
-				},
-				{
-					ModerationOverlay = Roact.createElement(module4, {
-						screenSize = p2.props.screenSize,
-						globalGuiInset = union
-					})
-				}
-			)
-		}, CoreGui)
-	end
-
-	return nil
 end
 
-local v5 = RoactRodux.connect(function(data, p2)
-	local v6 = {
-		screenSize = data.ScreenSize,
-		restrictionDetail = 0,
-		globalGuiInset = 0,
-		statusBarHeight = 0
-	}
+local function SupportRegionAvatarOverlay(props)
+	local v5 = useTokens()
+	local v6 = useDeviceType()
+	local v7 = useDeviceInsets()
+	local v8 = usePreferences()
 
-	local v7 = if not (fFlagUseSignalsForUserAccess or not data.UserAccess) then data.UserAccess.restrictionDetail or nil else nil
-	v6.restrictionDetail = v7
+	local v9 = module.useMemo(function()
+		return {
+			preferredTextSize = v8.preferredTextSize,
+			preferredTransparency = v8.preferredTransparency,
+			reducedMotion = v8.reducedMotion
+		}
+	end, { v8 })
 
-	v6.globalGuiInset = data.GlobalGuiInset
-	v6.statusBarHeight = data.TopBar.statusBarHeight
-	return v6
-end)(extended)
+	local v10 = module.useMemo(function()
+		return {
+			right = UDim.new(0, -v5.Padding.Small)
+		}
+	end, { v5.Padding.Small })
 
-if fFlagUseSignalsForUserAccess then
-	local v6 = v5
-	local function LocaleRestrictionEventReceiverWithSignals(p2)
-		local v7 = useSignalState(getUserAccessStore(false).getUserAccessRestrictionDetail)
-		return React.createElement(v6, Cryo.Dictionary.union(p2, {
-			restrictionDetail = v7
-		}))
-	end
+	local ref = module.useRef(nil)
 
-	v5 = React.memo(LocaleRestrictionEventReceiverWithSignals)
-end
+	local setEntryTarget = props.setEntryTarget
 
-local v6 = roactServices.connect({
-	networking = module,
-	guiService = appGuiService,
-	eventIngestService = module3
-})(v5)
-
-local navigateBacks = {
-	[Enum.KeyCode.ButtonB] = focusNavigationEventNameEnum.NavigateBack,
-	[Enum.KeyCode.Escape] = focusNavigationEventNameEnum.NavigateBack
-}
-
-local function selectIsFocusable(p2)
-	return p2.UserAccess
-		and p2.UserAccess.restrictionDetail
-		and p2.UserAccess.restrictionDetail.source == module5.LocaleUnavailable
-end
-
-return function(p2)
-	local v7
-
-	if fFlagUseSignalsForUserAccess then
-		v7 = useIsRestrictedBySource(module5.LocaleUnavailable)
-	else
-		v7 = useSelector(selectIsFocusable)
-	end
-
-	local state, setState = React.useState(nil)
-	local v8 = useRegisterFocusNavigableSurface()
-	local v9 = useDeRegisterFocusNavigableSurface()
-	local v10 = state and v7
-
-	React.useEffect(function()
-		if v10 then
-			v8(focusNavigableSurfaceIdentifierEnum.ModerationOverlay, state)
+	module.useEffect(function()
+		if ref.current ~= nil then
+			setEntryTarget(ref.current)
 		end
 
 		return function()
-			v9(focusNavigableSurfaceIdentifierEnum.ModerationOverlay, state)
+			setEntryTarget(nil)
 		end
-	end, { v10, state, v8, v9 })
+	end, { setEntryTarget })
 
-	local v11 = React.useCallback(function(object)
-		object:cancel()
-	end, {})
+	local showSwitchOutfitControls = props.showSwitchOutfitControls
+	local showEditAvatar = props.showEditAvatar
+	local showCollapseButton = props.showCollapseButton
+	local showTopEditAvatar = props.showTopEditAvatar
 
-	local v12 = ReactFocusNavigation.useEventMap(navigateBacks, setState)
-	local v13 = ReactFocusNavigation.useEventHandler(
-		focusNavigationEventNameEnum.NavigateBack,
-		v11,
-		nil,
-		v12
+	local createElement = module.createElement
+	local v12 = {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = -99,
+		[module.Event.MouseEnter] = props.onOverlayMouseEnter,
+		[module.Event.MouseLeave] = props.onOverlayMouseLeave
+	}
+	local v13 = {
+		Vignette = module.createElement(view, {
+			Position = UDim2.fromOffset(0, -v7.top),
+			Size = UDim2.new(1, v7.right, 1, v7.top + v7.bottom),
+			ZIndex = -98
+		}, {
+			TopScrim = module.createElement("Frame", {
+				Position = UDim2.new(0, 0, 0, 0),
+				AnchorPoint = Vector2.new(0, 0),
+				Size = UDim2.new(1, 0, 0, 158),
+				BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+				BackgroundTransparency = 0.1
+			}, {
+				Gradient = module.createElement("UIGradient", {
+					Rotation = 90,
+					Transparency = NumberSequence.new({
+						NumberSequenceKeypoint.new(0, 0),
+						NumberSequenceKeypoint.new(1, 1)
+					})
+				})
+			}),
+			BottomScrim = module.createElement("Frame", {
+				Position = UDim2.new(0, 0, 1, 0),
+				AnchorPoint = Vector2.new(0, 1),
+				Size = UDim2.new(1, 0, 0, 158),
+				BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+				BackgroundTransparency = 0.3
+			}, {
+				Gradient = module.createElement("UIGradient", {
+					Rotation = 90,
+					Transparency = NumberSequence.new({
+						NumberSequenceKeypoint.new(0, 1),
+						NumberSequenceKeypoint.new(1, 0)
+					})
+				})
+			})
+		}),
+		Content = 0
+	}
+
+	local createElement2 = module.createElement
+
+	local createElement3 = module.createElement
+	local v18 = { Size = UDim2.fromScale(1, 1) }
+
+	local createElement4 = module.createElement
+	local v21 = { colorMode = colorMode.Light, device = v6, preferences = v9 }
+
+	local createElement5 = module.createElement
+	local v24 = {
+		tag = "row align-y-center anchor-top-center size-full-1200",
+		Position = UDim2.new(0.5, 0, 0, props.topInset),
+		padding = 0
+	}
+
+	if not showCollapseButton then
+		v10 = nil
+	end
+
+	v24.padding = v10
+	local v25 = {
+		ProfileChip = module.createElement(module5, { layoutOrder = 1, ref = ref }),
+		Spacer = module.createElement(view, { tag = "grow auto-y", LayoutOrder = 2 }),
+		CollapseButtonScope = 0,
+		EditAvatarButton = 0
+	}
+
+	local v26 = if showCollapseButton then module.createElement(
+		view,
+		{ AutomaticSize = Enum.AutomaticSize.XY, LayoutOrder = 3 },
+		{
+			DarkScope = module.createElement(
+				foundationProvider,
+				{ colorMode = colorMode.Dark, device = v6, preferences = v9 },
+				{
+					CollapseButton = module.createElement(iconButton, {
+						icon = iconName.RectangleRightPaneChevronRight,
+						variant = buttonVariant.Utility,
+						size = inputSize.Medium,
+						onActivated = props.onCollapseActivated
+					})
+				}
+			)
+		}
+	) else nil
+	v25.CollapseButtonScope = v26
+
+	local v27 = if showTopEditAvatar then module.createElement(EditAvatarButton, {
+		text = props.editAvatarButtonText,
+		layoutOrder = 3,
+		onActivated = props.onEditAvatarActivated
+	}) else nil
+	v25.EditAvatarButton = v27
+	local v22 = {
+		TopArea = createElement5(view, v24, v25),
+		MiddleArea = 0,
+		BottomArea = 0,
+		LoadingSpinner = 0,
+		ShortcutClusterContainer = 0
+	}
+
+	local v28 = if showSwitchOutfitControls then module.createElement(
+		view,
+		{ tag = "row position-center-center anchor-center-center size-full-1000" },
+		{
+			OutfitNavigationControls = module.createElement(module4, {
+				showLeftChevron = props.showLeftChevron,
+				showRightChevron = props.showRightChevron,
+				onLeftChevronActivated = props.onLeftChevronActivated,
+				onRightChevronActivated = props.onRightChevronActivated,
+				hasNextOutfit = props.hasNextOutfit,
+				hasNoAdditionalAvatars = props.hasNoAdditionalAvatars,
+				isSwitchingOutfit = props.isSwitchingOutfit
+			})
+		}
+	) else nil
+	v22.MiddleArea = v28
+
+	local v29 = if showEditAvatar then module.createElement(
+		view,
+		{
+			tag = "row align-x-center position-bottom-center anchor-bottom-center size-full-1200 padding-bottom-small",
+			GroupTransparency = props.editAvatarTransparency,
+			Visible = props.isEditAvatarVisible
+		},
+		{
+			EditAvatarButton = module.createElement(EditAvatarButton, {
+				text = props.editAvatarButtonText,
+				onActivated = props.onEditAvatarActivated
+			})
+		}
+	) else nil
+	v22.BottomArea = v29
+
+	local v30 = if props.isSwitchingOutfit then module.createElement(
+		view,
+		{ tag = "position-center-center anchor-center-center auto-xy" },
+		{
+			Spinner = module.createElement(loading, { size = iconSize.Large })
+		}
+	) else nil
+	v22.LoadingSpinner = v30
+
+	local v31 = if props.showShortcutCluster and props.shortcuts ~= nil then module.createElement(
+		view,
+		{
+			tag = "position-bottom-right anchor-bottom-right auto-xy padding-bottom-large"
+		},
+		{
+			ShortcutCluster = module.createElement(module6, {
+				shortcuts = props.shortcuts
+			})
+		}
+	) else nil
+	v22.ShortcutClusterContainer = v31
+	v13.Content = createElement2(
+		view,
+		{ tag = "size-full-full margin-x-medium padding-y-small", ZIndex = -97 },
+		{
+			OverMediaScope = createElement3(view, v18, {
+				OverMediaProvider = createElement4(foundationProvider, v21, v22)
+			})
+		}
 	)
-
-	local v14 = useUiModeInfo()
-
-	return React.createElement(v6, Cryo.Dictionary.join(p2, {
-		forwardRef = v13,
-		uiMode = v14.uiMode
-	}))
+	return createElement("Frame", v12, v13)
 end
+
+return module.memo(SupportRegionAvatarOverlay)

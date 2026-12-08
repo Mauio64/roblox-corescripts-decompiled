@@ -3,9 +3,6 @@ local parent = ProfilePlatform.Parent
 local Enums = require(ProfilePlatform.Common.Enums)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSocialEnableProfileInspectAndBuy = SharedFlags.FFlagSocialEnableProfileInspectAndBuy
-
-local SharedFlags2 = require(parent.SharedFlags)
-local FFlagProfilePlatformEnableBundlesInAssetsCarousel = SharedFlags2.FFlagProfilePlatformEnableBundlesInAssetsCarousel
 local FFlagProfileStoreShowLimitedResalePrice = require(ProfilePlatform.Flags.FFlagProfileStoreShowLimitedResalePrice)
 
 local count = 0
@@ -30,18 +27,7 @@ function AssetInfo.fromAsset(data)
 	local v = {}
 
 	v.id = tostring(data.id)
-
-	local v2 = data.assetType
-
-	if not v2 then
-		if FFlagProfilePlatformEnableBundlesInAssetsCarousel then
-			v2 = data.bundleType
-		else
-			v2 = nil
-		end
-	end
-
-	v.assetType = tostring(v2)
+	v.assetType = tostring(data.assetType or data.bundleType)
 	v.itemType = data.itemType
 	v.name = data.name
 	v.price = data.price

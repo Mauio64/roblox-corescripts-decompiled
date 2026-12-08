@@ -1,15 +1,3 @@
-local CorePackages = game:GetService("CorePackages")
-
-local Cryo = require(CorePackages.Packages.Cryo)
-local peekViewState = require("@luauforge/bundled/dJH").PeekViewState
-local module = require("@luauforge/bundled/dJI")
-
-return function(p2, p3)
-	local joined = p2 or { viewState = peekViewState.Closed }
-
-	if p3.type == module.name then
-		joined = Cryo.Dictionary.join(joined, { viewState = p3.viewState })
-	end
-
-	return joined
-end
+return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("SetStatusBarHeight", function(p2)
+	return { statusBarHeight = p2 }
+end)

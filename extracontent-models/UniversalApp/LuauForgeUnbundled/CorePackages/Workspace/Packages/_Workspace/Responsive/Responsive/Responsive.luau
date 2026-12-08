@@ -227,12 +227,12 @@ function class:resolve()
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_yA_is_array(list): boolean
+function LUAUWEAVE_MODULE_GLOBALS_Ab_is_array(list): boolean
 	return type(list) == "table" and list[1] ~= nil
 end
 
 function class:setConfig(p2)
-	local v5 = LUAUFORGE_MODULE_GLOBALS_yA_is_array(p2) and { default = p2 } or p2
+	local v5 = LUAUWEAVE_MODULE_GLOBALS_Ab_is_array(p2) and { default = p2 } or p2
 
 	local v6 = false
 	local v7 = false

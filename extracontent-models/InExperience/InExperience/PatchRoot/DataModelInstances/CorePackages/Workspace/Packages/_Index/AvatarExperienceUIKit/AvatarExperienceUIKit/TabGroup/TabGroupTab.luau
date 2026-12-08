@@ -9,6 +9,8 @@ local getFixedTabHeight = require(AvatarExperienceUIKit.Utils.getFixedTabHeight)
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXCategoryMenuVisualFixes = AvatarExperienceFlags.FFlagAXCategoryMenuVisualFixes
 local FFlagAXCategoryTabFullRowTapArea = AvatarExperienceFlags.FFlagAXCategoryTabFullRowTapArea
+local SharedFlags = require(parent.SharedFlags)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 
 local Text = Foundation.Text
 local View = Foundation.View
@@ -49,7 +51,8 @@ local function TabGroupTabComponent(props, ref)
 		AutomaticSize = 0,
 		layout = 0,
 		cursor = 0,
-		LayoutOrder = 0
+		LayoutOrder = 0,
+		testId = 0
 	}
 
 	if FFlagAXCategoryMenuVisualFixes then
@@ -90,6 +93,13 @@ local function TabGroupTabComponent(props, ref)
 
 	v4.cursor = cursor
 	v4.LayoutOrder = props.LayoutOrder
+	local testId
+
+	if FFlagLuaAppAddTestIdsForArrow then
+		testId = props.testId
+	end
+
+	v4.testId = testId
 	return createElement(View, v4, {
 		Text = React.createElement(Text, {
 			Text = props.text,

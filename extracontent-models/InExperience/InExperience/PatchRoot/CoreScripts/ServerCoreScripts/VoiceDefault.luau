@@ -11,6 +11,17 @@ local GetFFlagAvatarChatServiceEnabled = SharedFlags.GetFFlagAvatarChatServiceEn
 
 local defineFastFlag = game:DefineFastFlag("DebugLogVoiceDefault", false)
 
+local defineFastFlag2 = game:DefineFastFlag("VoiceDefaultTagsVoiceChatDevice", false)
+
+local v = game:DefineFastFlag("VoiceDefaultIgnoresDeveloperAudioDeviceInput", false) and defineFastFlag2
+local VoiceChatAudioDeviceInput
+
+if defineFastFlag2 then
+	VoiceChatAudioDeviceInput = require(CoreGui:WaitForChild("RobloxGui").Modules.Server.VoiceChatAudioDeviceInput)
+else
+	VoiceChatAudioDeviceInput = nil
+end
+
 local SharedFlags2 = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagUseAudioDeviceInputAddedSignal = SharedFlags2.FFlagUseAudioDeviceInputAddedSignal
 local engineFeature = game:GetEngineFeature("AudioInstanceAddedApiEnabled")
@@ -27,13 +38,13 @@ local function log(...)
 	end
 end
 
-local v = {}
+local v2 = {}
 
 for i = 7, 80, 2 do
-	v[i] = (i - 7 - 73) ^ 2 / 5329
+	v2[i] = (i - 7 - 73) ^ 2 / 5329
 end
 
-v[80] = 0
+v2[80] = 0
 
 if GetFFlagAvatarChatServiceEnabled() then
 	local success, serverFeaturesAsync = pcall(AvatarChatService.GetServerFeaturesAsync, AvatarChatService)
@@ -52,8 +63,8 @@ if GetFFlagAvatarChatServiceEnabled() then
 	end
 end
 
-local v2 = {}
 local v3 = {}
+local v4 = {}
 local connections = {}
 
 local function upsertDeviceList(p, p2)
@@ -74,37 +85,37 @@ local function addEmitterToHead(parent)
 	log("Adding emitter", audioEmitter, " to ", parent)
 
 	if VoiceChatService.DefaultDistanceAttenuation == Enum.VoiceChatDistanceAttenuationType.Legacy then
-		audioEmitter:SetDistanceAttenuation(v)
+		audioEmitter:SetDistanceAttenuation(v2)
 	end
 
 	return audioEmitter
 end
 
 local function hookupDeviceInputToEmitter(character, audioDeviceInput) -- 4 equivalent calls inferred from this helper
-	local v4 = addEmitterToHead(character)
-	log("Hooking input device to emitter", character, audioDeviceInput, v4)
+	local v5 = addEmitterToHead(character)
+	log("Hooking input device to emitter", character, audioDeviceInput, v5)
 	local wire = Instance.new("Wire")
-	wire.Parent = v4
+	wire.Parent = v5
 	wire.SourceInstance = audioDeviceInput
-	wire.TargetInstance = v4
+	wire.TargetInstance = v5
 end
 
 local function untrackDeviceForPlayer(instance, p) -- 2 equivalent calls inferred from this helper
-	local v4 = p and v2[p]
+	local v5 = p and v3[p]
 
-	if v4 then
-		v4[instance] = nil
+	if v5 then
+		v5[instance] = nil
 	end
 
-	local v5 = v3[instance]
+	local v6 = v4[instance]
 
-	if not v5 then
+	if not v6 then
 		log("Attempting to remove connections from untracked AudioDeviceInput")
 		return
 	end
 
-	v5.onPlayerChanged:Disconnect()
-	v3[instance] = nil
+	v6.onPlayerChanged:Disconnect()
+	v4[instance] = nil
 end
 
 local function isIgnoredAudioInput(instance) -- 3 equivalent calls inferred from this helper
@@ -119,22 +130,22 @@ local function trackDevice(instance)
 	local player = instance.Player
 
 	if player then
-		local v4 = v2[player]
+		local v5 = v3[player]
 
-		if v4 == nil then
-			v4 = {}
+		if v5 == nil then
+			v5 = {}
 		end
 
-		v4[instance] = true
+		v5[instance] = true
 
-		v2[player] = v4
+		v3[player] = v5
 	end
 
-	local v4 = player
-	v3[instance] = {
+	local v5 = player
+	v4[instance] = {
 		onPlayerChanged = instance:GetPropertyChangedSignal("Player"):Connect(function()
-			untrackDeviceForPlayer(instance, v4) -- inferred equivalent call
-			v4 = instance.Player
+			untrackDeviceForPlayer(instance, v5) -- inferred equivalent call
+			v5 = instance.Player
 			trackDevice(instance)
 		end)
 	}
@@ -158,6 +169,11 @@ local function createAudioDevice(player)
 
 	local audioDeviceInput = Instance.new("AudioDeviceInput")
 	audioDeviceInput.Player = player
+
+	if defineFastFlag2 and VoiceChatAudioDeviceInput then
+		VoiceChatAudioDeviceInput.tag(audioDeviceInput)
+	end
+
 	audioDeviceInput.Parent = player
 	audioDeviceInput.Active = false
 	trackDevice(audioDeviceInput)
@@ -181,6 +197,11 @@ local function createDefaultVoiceDevice(player)
 
 	local audioDeviceInput = Instance.new("AudioDeviceInput")
 	audioDeviceInput.Player = player
+
+	if defineFastFlag2 and VoiceChatAudioDeviceInput then
+		VoiceChatAudioDeviceInput.tag(audioDeviceInput)
+	end
+
 	audioDeviceInput.Parent = player
 	audioDeviceInput.Active = false
 	trackDevice(audioDeviceInput)
@@ -195,9 +216,14 @@ local function createDefaultVoiceDevice(player)
 	log("Creating device for ", player.Name)
 end
 
-local function playerHasDevice(p): boolean
-	local v4 = v2[p]
-	return v4 ~= nil and next(v4) ~= nil
+local function playerHasDevice(p)
+	local v5 = v3[p]
+
+	if v and VoiceChatAudioDeviceInput then
+		return VoiceChatAudioDeviceInput.hasVoiceChatAudioDeviceInput(v5)
+	end
+
+	return v5 ~= nil and next(v5) ~= nil
 end
 
 if VoiceChatService.UseNewAudioApi then
@@ -205,11 +231,11 @@ if VoiceChatService.UseNewAudioApi then
 
 	if VoiceChatService.EnableDefaultVoice then
 		local Players2 = game:GetService("Players")
-		local v4 = nil
+		local v5 = nil
 
 		if engineFeature2 then
 			local createDefaultVoiceDeviceRequester = require(CoreGui:WaitForChild("RobloxGui").Modules.Server.createDefaultVoiceDeviceRequester)
-			v4 = createDefaultVoiceDeviceRequester({
+			v5 = createDefaultVoiceDeviceRequester({
 				isVoiceEnabledAsync = function(p)
 					return VoiceChatService:IsVoiceEnabledForUserIdAsync(p.UserId)
 				end,
@@ -221,18 +247,18 @@ if VoiceChatService.UseNewAudioApi then
 				log = log
 			})
 
-			Players2.PlayerAdded:Connect(v4)
+			Players2.PlayerAdded:Connect(v5)
 		else
 			Players2.PlayerAdded:Connect(createAudioDevice)
 		end
 
 		Players2.PlayerRemoving:Connect(function(player)
-			local v5 = v2[player]
+			local v6 = v3[player]
 			local connection = connections[player]
-			log(player.Name, "removed. Deleting instance", v5)
+			log(player.Name, "removed. Deleting instance", v6)
 
-			if v5 then
-				v2[player] = nil
+			if v6 then
+				v3[player] = nil
 			end
 
 			if connection then
@@ -246,16 +272,16 @@ if VoiceChatService.UseNewAudioApi then
 				log("Client features resolved for", p.Name, "UserAudio enabled:", isEnabled)
 
 				if isEnabled then
-					v4(p)
+					v5(p)
 				end
 			end)
 		end
 
-		for _, v5 in Players2:GetPlayers() do
+		for _, v6 in Players2:GetPlayers() do
 			if engineFeature2 then
-				v4(v5)
+				v5(v6)
 			else
-				createAudioDevice(v5)
+				createAudioDevice(v6)
 			end
 		end
 	end
@@ -302,9 +328,9 @@ if VoiceChatService.UseNewAudioApi then
 	end
 
 	setUserActive.OnServerEvent:Connect(function(p, active)
-		local v4 = v2[p]
+		local v5 = v3[p]
 
-		if not v4 then
+		if not v5 then
 			log("Attempting to set Active property for user", p, "without saved AudioDeviceInput")
 
 			return
@@ -312,7 +338,7 @@ if VoiceChatService.UseNewAudioApi then
 
 		log("Setting", p, "to", active)
 
-		for k, _ in v4 do
+		for k, _ in v5 do
 			k.Active = active
 		end
 	end)

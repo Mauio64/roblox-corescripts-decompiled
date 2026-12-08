@@ -6,7 +6,12 @@ local FFlagBuildExperienceModelPicker = require(BuildExperience.Flags.FFlagBuild
 local FFlagBuildExperienceSingleLineComposer = require(BuildExperience.Flags.FFlagBuildExperienceSingleLineComposer)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagBuildExperienceLibrary = SharedFlags.FFlagBuildExperienceLibrary
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagBuildExperienceInGameShellComposer = SharedFlags2.FFlagBuildExperienceInGameShellComposer
 local FFlagBuildExperienceFTUXChipSendGuidance = require(BuildExperience.Flags.FFlagBuildExperienceFTUXChipSendGuidance)
+local FFlagBuildChatPasteAsAttachment = require(BuildExperience.Flags.FFlagBuildChatPasteAsAttachment)
+local FFlagBuildChatAttachmentMenu = require(BuildExperience.Flags.FFlagBuildChatAttachmentMenu)
+local FFlagBuildChatAttachmentsInComposer = require(BuildExperience.Flags.FFlagBuildChatAttachmentsInComposer)
 
 local Foundation = require(parent.Foundation)
 local React = require(parent.React)
@@ -22,6 +27,7 @@ else
 end
 
 local ChatActionsRow = require(script.Parent.ChatActionsRow)
+local ChatAttachmentMenuContainer = require(script.Parent.ChatAttachmentMenuContainer)
 local FFlagBuildExperienceUseCommonTextArea = require(BuildExperience.Flags.FFlagBuildExperienceUseCommonTextArea)
 local v
 
@@ -33,6 +39,7 @@ else
 end
 
 local useReleaseFocusOnDownSwipe = require(script.Parent.useReleaseFocusOnDownSwipe)
+local splitPastedText = require(script.Parent.splitPastedText)
 
 local IconButton = Foundation.IconButton
 local EducationalTooltip = Foundation.EducationalTooltip
@@ -43,8 +50,18 @@ local IconName = Foundation.Enums.IconName
 local InputSize = Foundation.Enums.InputSize
 local useTokens = Foundation.Hooks.useTokens
 
-local function trimMessage(value: string) -- 6 equivalent calls inferred from this helper
+local function trimMessage(value: string) -- 7 equivalent calls inferred from this helper
 	return string.gsub(value, "^%s*(.-)%s*$", "%1")
+end
+
+local function releaseFocusThen(textBoxRef, callback) -- 2 equivalent calls inferred from this helper
+	return function()
+		if textBoxRef ~= nil and textBoxRef.current ~= nil then
+			textBoxRef.current.releaseFocus()
+		end
+
+		callback()
+	end
 end
 
 local function ChatComposer(props)
@@ -75,15 +92,16 @@ local function ChatComposer(props)
 	local isReadOnly = props.isReadOnly == true
 
 	local hasError = props.composerErrorText ~= nil
-	local hasAttachments
+	local hasAttachments = props.images ~= nil and #props.images > 0
+		or FFlagBuildChatPasteAsAttachment and props.hasSendableAttachments
+	local v6
 
-	if props.images == nil then
-		hasAttachments = false
+	if FFlagBuildChatAttachmentMenu then
+		v6 = #props.attachmentMenuItems > 0
 	else
-		hasAttachments = #props.images > 0
+		v6 = props.isAttachmentSupported and props.onOpenCaptureGallery ~= nil
 	end
 
-	local v6 = props.isAttachmentSupported and props.onOpenCaptureGallery ~= nil
 	local state, v7
 
 	if FFlagBuildExperienceFTUXChipSendGuidance then
@@ -102,10 +120,38 @@ local function ChatComposer(props)
 		state = false
 	end
 
-	local onChanged = React.useCallback(function(value: string)
-		v3.setIsComposerEmpty(trimMessage(value) == "") -- inferred equivalent call
-		props.onChanged(value)
-	end, { props.onChanged, v3 })
+	local onChanged
+
+	if FFlagBuildChatPasteAsAttachment then
+		onChanged = React.useCallback(function(value: string)
+			if props.onTextPasted ~= nil and props.textBoxRef ~= nil and props.textBoxRef.current ~= nil then
+				local current = props.textBoxRef.current
+
+				local value2 = props.text:getValue()
+
+				local v8 = splitPastedText(value2, value, current.getCursorPosition() or -1)
+
+				if v8 ~= nil then
+					props.onTextPasted(v8.pastedText)
+
+					task.defer(function()
+						props.onChanged(value2)
+
+						current.setCursorPosition(v8.cursorPosition)
+					end)
+					return
+				end
+			end
+
+			v3.setIsComposerEmpty(trimMessage(value) == "") -- inferred equivalent call
+			props.onChanged(value)
+		end, { props.onChanged, v3, props.onTextPasted, props.text, props.textBoxRef })
+	else
+		onChanged = React.useCallback(function(value: string)
+			v3.setIsComposerEmpty(trimMessage(value) == "") -- inferred equivalent call
+			props.onChanged(value)
+		end, { props.onChanged, v3 })
+	end
 
 	local useCallback = React.useCallback
 	local function fn()
@@ -230,7 +276,16 @@ local function ChatComposer(props)
 		}
 		local attach
 
-		if v6 then
+		if FFlagBuildChatAttachmentMenu then
+			if v6 then
+				attach = React.createElement(ChatAttachmentMenuContainer, {
+					items = props.attachmentMenuItems,
+					isDisabled = props.isAssistantResponding or isReadOnly,
+					LayoutOrder = layoutOrder,
+					testId = "ChatComposer.AttachImage"
+				})
+			end
+		elseif v6 then
 			attach = React.createElement(IconButton, {
 				LayoutOrder = layoutOrder,
 				icon = IconName.PlusSmall,
@@ -259,6 +314,8 @@ local function ChatComposer(props)
 		v12 = createElement(View, v13, { Attach = attach, Picker = picker })
 	end
 
+	local rowalignycentergapxsmall = FFlagBuildExperienceInGameShellComposer
+		and (props.onSelectionActivated ~= nil or props.onCaptureActivated ~= nil)
 	local createElement = React.createElement
 	local v13 = {
 		LayoutOrder = layoutOrder2,
@@ -268,11 +325,41 @@ local function ChatComposer(props)
 			left = UDim.new(0, 0),
 			right = UDim.new(0, v11)
 		},
-		tag = { ["auto-xy"] = true }
+		tag = { ["auto-xy"] = true, ["row align-y-center gap-xsmall"] = rowalignycentergapxsmall }
 	}
+	local selection
+
+	if FFlagBuildExperienceInGameShellComposer and props.onSelectionActivated ~= nil then
+		selection = React.createElement(IconButton, {
+			LayoutOrder = 1,
+			icon = IconName.CursorStars,
+			isCircular = true,
+			isDisabled = props.isAssistantResponding or isReadOnly,
+			onActivated = releaseFocusThen(props.textBoxRef, props.onSelectionActivated), -- inferred equivalent call
+			size = InputSize.Small,
+			variant = ButtonVariant.Utility,
+			testId = "ChatComposer.Select"
+		})
+	end
+
+	local capture
+
+	if FFlagBuildExperienceInGameShellComposer and props.onCaptureActivated ~= nil then
+		capture = React.createElement(IconButton, {
+			LayoutOrder = 2,
+			icon = IconName.FrameCameraCenter,
+			isCircular = true,
+			isDisabled = props.isAssistantResponding or isReadOnly,
+			onActivated = releaseFocusThen(props.textBoxRef, props.onCaptureActivated), -- inferred equivalent call
+			size = InputSize.Small,
+			variant = ButtonVariant.Utility,
+			testId = "ChatComposer.Capture"
+		})
+	end
 
 	local createElement2 = React.createElement
 	local v14 = {
+		LayoutOrder = rowalignycentergapxsmall and 3 or nil,
 		isAssistantResponding = props.isAssistantResponding,
 		canStopAssistantResponse = props.canStopAssistantResponse,
 		canSendWhileResponding = props.canSendWhileResponding,
@@ -304,6 +391,8 @@ local function ChatComposer(props)
 	v14.onSend = v9
 	v14.onStop = props.onStop
 	local v15 = createElement(View, v13, {
+		Select = selection,
+		Capture = capture,
 		Actions = createElement2(ChatActionsRow, v14)
 	})
 
@@ -353,7 +442,8 @@ local function ChatComposer(props)
 		LayoutOrder = props.LayoutOrder,
 		leadingElement = 0,
 		trailingElement = 0,
-		footerElement = 0
+		footerElement = 0,
+		headerElement = 0
 	}
 
 	if v10 then
@@ -368,6 +458,13 @@ local function ChatComposer(props)
 
 	v16.trailingElement = v15
 	v16.footerElement = footerElement
+	local headerElement
+
+	if FFlagBuildChatAttachmentsInComposer then
+		headerElement = props.attachmentRow
+	end
+
+	v16.headerElement = headerElement
 	return createElement3(v, v16)
 end
 

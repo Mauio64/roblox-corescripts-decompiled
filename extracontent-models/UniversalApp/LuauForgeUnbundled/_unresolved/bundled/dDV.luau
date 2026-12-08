@@ -1,5 +1,3 @@
-local url = require("@luauforge/bundled/dBr").Url
-
-return function(callback)
-	return callback(string.format("%supsellcard/type", url.APIS_URL), "GET")
-end
+return require("@luauforge/bundled/dDA").makeActionCreator("AppendGameSortsInGroup", function(p2, p3, p4)
+	return { groupId = p2, sorts = p3, sortsTopicLayoutData = p4 }
+end)

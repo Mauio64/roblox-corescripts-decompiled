@@ -6,6 +6,7 @@ local Signals = require(parent.Signals)
 local SignalsExperimental = require(parent.SignalsExperimental)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticProfilePending
+local FFlagMomentsDeferAvatarPostsHydration = SharedFlags.FFlagMomentsDeferAvatarPostsHydration
 local createPendingFeedOverlay = require(script.Parent.createPendingFeedOverlay)
 local GetDeletedMomentsStore = require(Moments.Stores.GetDeletedMomentsStore)
 local FFlagMomentsParentTimeLimit = MomentsCommon.Flags.FFlagMomentsParentTimeLimit
@@ -143,7 +144,7 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 		v8(v22)
 	end
 
-	local function setStatus(p3) -- 1 equivalent call inferred from this helper
+	local function setStatus(p3) -- 2 equivalent calls inferred from this helper
 		v9 = p3
 		publishStatus() -- inferred equivalent call
 	end
@@ -1376,11 +1377,9 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 		end
 	end
 
-	local function retry()
-		if v4 == nil or signal3(false) == nil then
-			runFetch(pagerStore.getCount(false) == 0)
-		else
-			runFetch(true)
+	local function reconcileStatusAfterRemoval()
+		if pagerStore.getCount(false) == 0 and (v9 == "Loaded" or v9 == "LoadingMore") then
+			setStatus("Empty") -- inferred equivalent call
 		end
 	end
 
@@ -1456,7 +1455,7 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 		end)
 	end
 
-	return {
+	local feedStore = {
 		getInitialIndex = signal,
 		isInitialMoment = isInitialMoment,
 		observabilityFeedType = recommendationSource,
@@ -1471,10 +1470,29 @@ local function createFeedStore(data, callback, flag: boolean?, p: number?, p2)
 		loadMore = loadMore,
 		loadBeyondLimit = loadBeyondLimit,
 		prependItem = prependItem,
-		refresh = loadInitial,
-		retry = retry,
-		dispose = dispose
+		reconcileStatusAfterRemoval = nil,
+		refresh = nil,
+		retry = nil,
+		dispose = nil
 	}
+
+	if not FFlagMomentsDeferAvatarPostsHydration then
+		reconcileStatusAfterRemoval = nil
+	end
+
+	feedStore.reconcileStatusAfterRemoval = reconcileStatusAfterRemoval
+
+	feedStore.refresh = loadInitial
+
+	function feedStore.retry()
+		if v4 == nil or signal3(false) == nil then
+			runFetch(pagerStore.getCount(false) == 0)
+		else
+			runFetch(true)
+		end
+	end
+	feedStore.dispose = dispose
+	return feedStore
 end
 
 return createFeedStore

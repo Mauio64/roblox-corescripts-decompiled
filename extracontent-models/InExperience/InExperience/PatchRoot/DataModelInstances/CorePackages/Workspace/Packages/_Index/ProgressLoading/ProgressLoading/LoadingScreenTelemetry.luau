@@ -52,6 +52,19 @@ function LoadingScreenTelemetry.countAutoTranslateZeroUniverseId()
 	}, { standardizedFields = standardizedFields }, 1)
 end
 
+function LoadingScreenTelemetry.countRatingBadgeIconNotLoaded(outcome: string)
+	TelemetryService:LogCounter({
+		eventName = "RatingBadgeIconNotLoaded",
+		backends = { "RobloxTelemetryCounter" },
+		lastUpdated = { 2026, 12, 1 },
+		description = "Counter to track when the rating badge is shown without its icon: the fetch failed or timed out, or the rating has no icon.",
+		links = "https://grafana.rbx.com/goto/cfe9j31p1wge8a?orgId=1"
+	}, {
+		standardizedFields = standardizedFields,
+		customFields = { outcome = outcome }
+	}, 1)
+end
+
 function LoadingScreenTelemetry.logQueuedStateButtonClick(options)
 	if v then
 		TelemetryService:LogEvent(v2, {

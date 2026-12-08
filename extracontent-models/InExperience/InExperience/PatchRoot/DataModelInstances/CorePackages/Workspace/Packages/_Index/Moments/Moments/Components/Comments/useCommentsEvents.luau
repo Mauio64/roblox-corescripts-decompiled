@@ -18,6 +18,7 @@ local makeCommentCountFields = require(Moments.Analytics.makeCommentCountFields)
 require(Moments.Analytics.RecommendationContentType)
 local FFlagMomentsCommentsCountAnalytics = require(Moments.Flags.FFlagMomentsCommentsCountAnalytics)
 local FFlagMomentsRecommendationContentType = require(Moments.Flags.FFlagMomentsRecommendationContentType)
+local FFlagMomentsEndDwellWhenAppHidden = require(Moments.Flags.FFlagMomentsEndDwellWhenAppHidden)
 local getCommentsSheetStore = require(script.Parent.Sheet.getCommentsSheetStore)
 local createCommentsRecommendationSession = require(script.Parent.createCommentsRecommendationSession)
 local createCommentsAnalyticsSession = require(script.Parent.createCommentsAnalyticsSession)
@@ -68,10 +69,23 @@ local function useCommentsEvents(p, callback, p2)
 			onUnhideConnection:Disconnect()
 		end
 	end, { v2, v4 })
+	local getIsAway
+
+	if FFlagMomentsEndDwellWhenAppHidden then
+		local GetAppAttentionStore = require(parent.AppAttention.GetAppAttentionStore)
+		getIsAway = GetAppAttentionStore(false).getIsAway
+	else
+		getIsAway = nil
+	end
 
 	React.useEffect(function()
 		return Signals.createEffect(function(p3)
 			local v5 = v4.get(p3)
+
+			if FFlagMomentsEndDwellWhenAppHidden and getIsAway(p3) then
+				v5 = false
+			end
+
 			local isOpen = commentsSheetStore.getIsOpen(p3)
 			local openSessionId = commentsSheetStore.getOpenSessionId(p3)
 			local v6 = commentsSheetStore.getFeedItemId(false) or ""

@@ -35,12 +35,15 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Compon
 local ConversationRowLookup = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ConversationRowLookup")
 local defineFastInt = game:DefineFastInt("AppChatChatLandingInitialFetchLimit", 5)
 local fFlagAppIaScrollAway = SharedFlags.FFlagAppIaScrollAway
+local fFlagFriendsChatSuggestedUsers = SharedFlags.FFlagFriendsChatSuggestedUsers
 
 local defineFastInt2 = game:DefineFastInt("AppChatChatLandingInitialFetchMinimumConversations", 30)
 
 local FFlagAppChatRemoveConversationListDividerIxpEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatRemoveConversationListDividerIxpEnabled")
 
 local FStringAppChatRemoveConversationListDividerIxpLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FStringAppChatRemoveConversationListDividerIxpLayer")
+local FFlagAppChatReactionsIxpEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatReactionsIxpEnabled")
+local logReactionsIxpExposure = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Utils/logReactionsIxpExposure")
 
 local defineFastInt3 = game:DefineFastInt("AppChatPerfChatLandingPaginationOnStartReachedUnits", 1)
 
@@ -95,7 +98,7 @@ local function buildTrailingItems(trailingItems, p2)
 	local trailingItems2 = table.create(#trailingItems)
 
 	for k, item in trailingItems do
-		if item.kind == ConversationListItemKind.SuggestedUser then
+		if item.kind == ConversationListItemKind.SuggestedUser or item.kind == ConversationListItemKind.SuggestedUserPlaceholder then
 			item = ConversationListViewRecyclerItems.suggestedUser(item, p2)
 		end
 
@@ -103,6 +106,19 @@ local function buildTrailingItems(trailingItems, p2)
 	end
 
 	return trailingItems2
+end
+
+local function hideLastConversationDivider(list)
+	local count = #list
+
+	if count == 0 then
+		return list
+	end
+
+	local clone = table.clone(list)
+	local v9 = clone[count]
+	clone[count] = ConversationListViewRecyclerItems.conversation(v9.id, v9.presentationSignal, true)
+	return clone
 end
 
 local function concatItems(list, list2)
@@ -489,6 +505,10 @@ local function ConversationListViewRecycler(p2)
 			if FFlagAppChatRemoveConversationListDividerIxpEnabled then
 				IXPService:LogFlagLinkedUserLayerExposure(FStringAppChatRemoveConversationListDividerIxpLayer)
 			end
+
+			if FFlagAppChatReactionsIxpEnabled then
+				logReactionsIxpExposure()
+			end
 		end
 	end, {})
 
@@ -622,7 +642,20 @@ local function ConversationListViewRecycler(p2)
 			return v30
 		end
 
-		return concatItems(v30, v33)
+		if not fFlagFriendsChatSuggestedUsers then
+			return concatItems(v30, v33)
+		end
+
+		local clone = v30
+		local count = #clone
+
+		if count ~= 0 then
+			clone = table.clone(clone)
+			local v36 = clone[count]
+			clone[count] = ConversationListViewRecyclerItems.conversation(v36.id, v36.presentationSignal, true)
+		end
+
+		return concatItems(clone, v33)
 	end, { v30, v33 })
 	local v35
 
@@ -699,7 +732,8 @@ local function ConversationListViewRecycler(p2)
 	v42.onEndReached = v13
 	v42.startReachedThreshold = entryHeight * defineFastInt3
 	v42.endReachedThreshold = entryHeight * defineFastInt4
-	v42.autoScrollOnChange = ViewRecyclerReact.AutoScrollPolicy.WhenAtStart
+	local v43 = if not joined.holdScrollPositionOnChange then ViewRecyclerReact.AutoScrollPolicy.WhenAtStart else nil
+	v42.autoScrollOnChange = v43
 
 	local rctScrollView = {
 		Name = "RCTScrollView",
@@ -711,8 +745,8 @@ local function ConversationListViewRecycler(p2)
 		ScrollingEnabled = 0
 	}
 
-	local v43 = if FFlagAppChatConversationListViewRecyclerConsoleProps then joined.scrollEnabled ~= false else nil
-	rctScrollView.ScrollingEnabled = v43
+	local v44 = if FFlagAppChatConversationListViewRecyclerConsoleProps then joined.scrollEnabled ~= false else nil
+	rctScrollView.ScrollingEnabled = v44
 	v42.scrollingFrameProps = rctScrollView
 	return createElement(view, v40, {
 		List = createElement2(virtualList, v42)

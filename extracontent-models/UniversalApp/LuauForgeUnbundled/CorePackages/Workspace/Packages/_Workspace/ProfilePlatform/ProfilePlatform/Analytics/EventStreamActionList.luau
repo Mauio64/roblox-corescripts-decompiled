@@ -22,6 +22,8 @@ local FFlagProfilePlatformEnableEditAppearanceMenu = require("@game/CorePackages
 local FFlagProfilePlatformEditBackgroundMenuItem = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformEditBackgroundMenuItem")
 
 local fFlagSocialEnableProfileInspectAndBuyAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagSocialEnableProfileInspectAndBuyAnalytics
+local fFlagProfileInspectAvatarSpin = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfileInspectAvatarSpin
+local fFlagProfileInspectAvatarShopChip = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfileInspectAvatarShopChip
 
 local function fn(p2)
 	return p2
@@ -604,30 +606,99 @@ v5[EventNames.EditAppearanceMenuEditBackground] = FFlagProfilePlatformEnableEdit
 	formatRulesForAdditionalInfo = { buttonSurface = fn }
 } or nil
 
-v5[EventNames.InspectAvatarOpened] = fFlagSocialEnableProfileInspectAndBuyAnalytics and {
-	context = contexts.PlayerProfile,
-	eventType = eventTypes.ButtonClick,
-	additionalInfo = { btn = AnalyticsConstants.Btns.InspectAvatar },
-	formatRulesForAdditionalInfo = { profileSessionId = fn }
-} or nil
+local inspectAvatarOpened = EventNames.InspectAvatarOpened
+local v20
 
-v5[EventNames.InspectAvatarBuyClicked] = fFlagSocialEnableProfileInspectAndBuyAnalytics and {
-	context = contexts.PlayerProfile,
-	eventType = eventTypes.ButtonClick,
-	additionalInfo = { btn = AnalyticsConstants.Btns.InspectAvatarBuyItems },
-	formatRulesForAdditionalInfo = {
+if fFlagSocialEnableProfileInspectAndBuyAnalytics then
+	v20 = {
+		context = contexts.PlayerProfile,
+		eventType = eventTypes.ButtonClick,
+		additionalInfo = { btn = AnalyticsConstants.Btns.InspectAvatar },
+		formatRulesForAdditionalInfo = 0
+	}
+
+	v20.formatRulesForAdditionalInfo = {
+		profileSessionId = fn,
+		source = if fFlagProfileInspectAvatarShopChip then fn else nil
+	}
+end
+
+v5[inspectAvatarOpened] = v20
+
+local inspectAvatarBuyClicked = EventNames.InspectAvatarBuyClicked
+local v21
+
+if fFlagSocialEnableProfileInspectAndBuyAnalytics then
+	v21 = {
+		context = contexts.PlayerProfile,
+		eventType = eventTypes.ButtonClick,
+		additionalInfo = { btn = AnalyticsConstants.Btns.InspectAvatarBuyItems },
+		formatRulesForAdditionalInfo = 0
+	}
+
+	v21.formatRulesForAdditionalInfo = {
 		profileSessionId = fn,
 		itemIds = fn,
-		totalPrice = fn
+		totalPrice = fn,
+		source = if fFlagProfileInspectAvatarSpin then fn else nil
 	}
-} or nil
+end
 
-v5[EventNames.InspectAvatarPurchaseConfirmed] = fFlagSocialEnableProfileInspectAndBuyAnalytics and {
-	context = contexts.PlayerProfile,
-	eventType = eventTypes.ButtonClick,
-	additionalInfo = { btn = AnalyticsConstants.Btns.InspectAvatarConfirmBuy },
-	formatRulesForAdditionalInfo = { profileSessionId = fn }
-} or nil
+v5[inspectAvatarBuyClicked] = v21
+
+local inspectAvatarPurchaseConfirmed = EventNames.InspectAvatarPurchaseConfirmed
+local v22
+
+if fFlagSocialEnableProfileInspectAndBuyAnalytics then
+	v22 = {
+		context = contexts.PlayerProfile,
+		eventType = eventTypes.ButtonClick,
+		additionalInfo = { btn = AnalyticsConstants.Btns.InspectAvatarConfirmBuy },
+		formatRulesForAdditionalInfo = 0
+	}
+
+	v22.formatRulesForAdditionalInfo = {
+		profileSessionId = fn,
+		source = if fFlagProfileInspectAvatarSpin then fn else nil
+	}
+end
+
+v5[inspectAvatarPurchaseConfirmed] = v22
+
+v5[EventNames.InspectAvatarSpinStarted] = fFlagSocialEnableProfileInspectAndBuyAnalytics
+	and fFlagProfileInspectAvatarSpin
+	and {
+		context = contexts.PlayerProfile,
+		eventType = eventTypes.ButtonClick,
+		additionalInfo = { btn = AnalyticsConstants.Btns.InspectAvatarSpin },
+		formatRulesForAdditionalInfo = { profileSessionId = fn }
+	}
+	or nil
+
+v5[EventNames.InspectAvatarCalloutsShown] = fFlagSocialEnableProfileInspectAndBuyAnalytics
+	and fFlagProfileInspectAvatarSpin
+	and {
+		context = contexts.PlayerProfile,
+		eventType = eventTypes.UserSeen,
+		additionalInfo = { btn = AnalyticsConstants.Btns.InspectAvatarCallouts },
+		formatRulesForAdditionalInfo = {
+			profileSessionId = fn,
+			itemIds = fn,
+			prices = fn,
+			count = fn
+		}
+	}
+	or nil
+
+v5[EventNames.InspectAvatarShopChipShown] = fFlagSocialEnableProfileInspectAndBuyAnalytics
+	and fFlagProfileInspectAvatarShopChip
+	and {
+		context = contexts.PlayerProfile,
+		eventType = eventTypes.UserSeen,
+		additionalInfo = { btn = AnalyticsConstants.Btns.InspectAvatarShopChip },
+		formatRulesForAdditionalInfo = { profileSessionId = fn }
+	}
+	or nil
 
 v5[EventNames.MomentsSeeAll] = {
 	context = contexts.PlayerProfile,

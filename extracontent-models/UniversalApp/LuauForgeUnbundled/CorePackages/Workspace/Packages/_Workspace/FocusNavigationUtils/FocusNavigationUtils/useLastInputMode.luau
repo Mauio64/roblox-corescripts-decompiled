@@ -9,6 +9,7 @@ local GuiService = game:GetService("GuiService")
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/FocusNavigationUtils/SharedFlags")
 local fFlagFixSelectionWithWebViews = SharedFlags.FFlagFixSelectionWithWebViews
 local fFlagEnableFocusNavTelemetry = SharedFlags.FFlagEnableFocusNavTelemetry
+local fFlagUAFocusEntryArrowsOnly = SharedFlags.FFlagUAFocusEntryArrowsOnly
 
 local v5 = {
 	Keyboard = "Focus",
@@ -30,6 +31,13 @@ local set = {
 	[Enum.KeyCode.Escape] = true
 }
 
+local set2 = {
+	[Enum.KeyCode.Up] = true,
+	[Enum.KeyCode.Down] = true,
+	[Enum.KeyCode.Left] = true,
+	[Enum.KeyCode.Right] = true
+}
+
 return function()
 	local v6 = useLastInputMethod()
 
@@ -46,7 +54,13 @@ return function()
 		local inputBeganConnection = UserInputService.InputBegan:Connect(function(input)
 			local v9 = not fFlagFixSelectionWithWebViews or GuiService.CoreGuiNavigationEnabled
 
-			if not set[input.KeyCode] or v8 ~= nil or not v9 then
+			local v10 = set
+
+			if fFlagUAFocusEntryArrowsOnly and game.GameId == 0 then
+				v10 = set2
+			end
+
+			if not v10[input.KeyCode] or v8 ~= nil or not v9 then
 				setState2(false)
 
 				return

@@ -8,17 +8,15 @@ local parent = script.Parent.Parent
 
 local Constants = require(parent.Constants)
 local RobloxTranslator = require(CorePackages.Workspace.Packages.RobloxTranslator)
-local FFlagFixEmotesMenuAvailability = require(parent.Flags.FFlagFixEmotesMenuAvailability)
 
 local extended = Roact.PureComponent:extend("WheelText")
 
 function extended:getWheelText()
 	local currentEmotes = self.props.emotesPage.currentEmotes
 	local locale = self.props.locale
-	local numberEmotesLoaded = self.props.emotesPage.numberEmotesLoaded
 
 	if next(currentEmotes) == nil then
-		if StarterPlayer.UserEmotesEnabled and (FFlagFixEmotesMenuAvailability or numberEmotesLoaded == 0) then
+		if StarterPlayer.UserEmotesEnabled then
 			return RobloxTranslator:FormatByKeyForLocale(Constants.LocalizationKeys.NoEmotesEquipped, locale)
 		end
 

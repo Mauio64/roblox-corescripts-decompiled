@@ -22,7 +22,7 @@ local sendInviteLink = require("@game/CorePackages/Workspace/Packages/_Index/Con
 
 local v5 = { smsProtocol = smsProtocol.default }
 
-function LUAUFORGE_MODULE_GLOBALS_cBP_ContactsListInviteEntry(p2)
+function LUAUWEAVE_MODULE_GLOBALS_cDI_ContactsListInviteEntry(p2)
 	local joined = dash.join(v5, p2)
 
 	local v6 = useLocalization({ invite = TextKeys.INVITE_BUTTON_TEXT })
@@ -136,4 +136,4 @@ function LUAUFORGE_MODULE_GLOBALS_cBP_ContactsListInviteEntry(p2)
 	return createElement("Frame", v10, v11)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_cBP_ContactsListInviteEntry
+return LUAUWEAVE_MODULE_GLOBALS_cDI_ContactsListInviteEntry

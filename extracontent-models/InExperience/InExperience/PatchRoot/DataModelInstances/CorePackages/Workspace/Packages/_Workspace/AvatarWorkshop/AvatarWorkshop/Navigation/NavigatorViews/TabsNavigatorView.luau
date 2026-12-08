@@ -21,10 +21,7 @@ local function TabsNavigatorView(p)
 	local tabs = {}
 
 	for _, route in routes do
-		table.insert(tabs, {
-			id = route.key,
-			text = v[route.routeName] or route.routeName
-		})
+		table.insert(tabs, { id = route.key, text = v[route.routeName] })
 	end
 
 	local onTabActivated = React.useCallback(function(p2)

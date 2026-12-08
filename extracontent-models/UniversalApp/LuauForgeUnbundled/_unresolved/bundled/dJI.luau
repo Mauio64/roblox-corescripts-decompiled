@@ -1,1 +1,1 @@
-return require("@luauforge/bundled/dJJ").PeekView.SetGameDetailsPeekViewState
+return require("@luauforge/bundled/dJJ").Enums.ToastType

@@ -22,9 +22,7 @@ local useProfilePeekViewHeight = require(ProfilePlatform.Hooks.useProfilePeekVie
 local useShouldShowContextualInformation = require(ProfilePlatform.Hooks.useShouldShowContextualInformation)
 local Constants = require(ProfilePlatform.Common.Constants)
 local Presence = require(ProfilePlatform.Rodux.Presence)
-local NetworkingPresence = require(ProfilePlatform.Networking.NetworkingPresence)
 local convertPresenceEnum = require(ProfilePlatform.Utils.convertPresenceEnum)
-local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useEffectOnMount = RoactUtils.Hooks.useEffectOnMount
 local Enums = require(ProfilePlatform.Common.Enums)
 
@@ -44,30 +42,12 @@ local FFlagProfilePlatformSeededPymk = SharedFlags4.FFlagProfilePlatformSeededPy
 
 local SharedFlags5 = require(parent.SharedFlags)
 local FFlagSwitchProfileWidthHookToSocialCommon = SharedFlags5.FFlagSwitchProfileWidthHookToSocialCommon
+local FriendsCommon = require(parent.FriendsCommon)
+local useGetPresenceByUserId = FriendsCommon.Hooks.useGetPresenceByUserId
+local DataHydration = require(parent.DataHydration)
+local v = DataHydration.Presence.PresenceStore.get()
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagEnableMobileGameJoinCard = SharedFlags6.FFlagEnableMobileGameJoinCard
-
-local FFlagProfilePlatformPresenceStoreMigration = require(ProfilePlatform.Flags.FFlagProfilePlatformPresenceStoreMigration)
-local useGetPresenceByUserId
-
-if FFlagProfilePlatformPresenceStoreMigration then
-	local FriendsCommon = require(parent.FriendsCommon)
-	useGetPresenceByUserId = FriendsCommon.Hooks.useGetPresenceByUserId
-else
-	useGetPresenceByUserId = nil
-end
-
-local v
-
-if FFlagProfilePlatformPresenceStoreMigration then
-	local DataHydration = require(parent.DataHydration)
-	v = DataHydration.Presence.PresenceStore.get()
-else
-	v = nil
-end
-
-local SharedFlags7 = require(parent.SharedFlags)
-local FFlagEnableSplitPane = SharedFlags7.FFlagEnableSplitPane
+local FFlagEnableSplitPane = SharedFlags6.FFlagEnableSplitPane
 local SplitPane
 
 if FFlagEnableSplitPane then
@@ -88,13 +68,7 @@ return function(_)
 	local previousView = v3.navigateTo.previousView
 	local v5 = useScreenSize()
 	local topBarHeight = useTopBarHeight()
-	local mountAsFullView
-
-	if FFlagEnableMobileGameJoinCard then
-		mountAsFullView = v3.mountAsFullView or false
-	else
-		mountAsFullView = false
-	end
+	local mountAsFullView = v3.mountAsFullView or false
 
 	local navigateBack = React.useCallback(function()
 		previousView(false)
@@ -165,38 +139,23 @@ return function(_)
 
 	if FFlagProfilePlatformNewProfileHeader then
 		local profileId = v3.profileId
-		local v11
 
-		if FFlagProfilePlatformPresenceStoreMigration then
-			useEffectOnMount(function()
-				v.RefreshPresenceByUserId((tostring(profileId)))
-			end)
-			local v12 = useGetPresenceByUserId(profileId, v2)
+		useEffectOnMount(function()
+			v.RefreshPresenceByUserId((tostring(profileId)))
+		end)
+		local v11 = useGetPresenceByUserId(profileId, v2)
 
-			local userPresenceType = v12 and v12.userPresenceType or Presence.Enums.PresenceType.Offline
-			local v13
+		local userPresenceType = v11 and v11.userPresenceType or Presence.Enums.PresenceType.Offline
+		local v12
 
-			if v12 and v12.universeId ~= "" then
-				v13 = tonumber(v12.universeId) or nil
-			end
-
-			v11 = convertPresenceEnum(userPresenceType, v13)
-		else
-			local v12 = useDispatch()
-
-			useEffectOnMount(function()
-				v12(NetworkingPresence.GetPresencesFromUserIds.API({ profileId })):catch(function(_) end)
-			end)
-
-			local v13 = useSelector(function(p)
-				return Presence.Selectors.getUserPresenceByUserId(p, profileId)
-					or { userPresenceType = Presence.Enums.PresenceType.Offline, lastLocation = "" }
-			end)
-
-			v11 = convertPresenceEnum(v13.userPresenceType, v13.universeId)
+		if v11 and v11.universeId ~= "" then
+			v12 = tonumber(v11.universeId) or nil
 		end
 
-		v10 = useProfilePeekViewHeight(viewWidth, (useShouldShowContextualInformation(v11)))
+		v10 = useProfilePeekViewHeight(
+			viewWidth,
+			(useShouldShowContextualInformation((convertPresenceEnum(userPresenceType, v12))))
+		)
 	end
 
 	if not FFlagProfilePlatformNewProfileHeader or profileType ~= Enums.ProfileTypes.User then

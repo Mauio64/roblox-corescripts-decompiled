@@ -321,6 +321,7 @@ local function ConfigurationScreen(p2, p3, p4)
 	local v28 = if state2 and targetWithGameInfo ~= nil and targetWithGameInfo.placeId ~= nil then React.createElement(require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/VersionHistory/VersionHistoryContainer"), {
 		universeId = targetWithGameInfo.universeId,
 		placeId = targetWithGameInfo.placeId,
+		sessionId = targetWithGameInfo.sessionId,
 		isOpen = true,
 		onClose = v16,
 		onAgentRollbackStarted = v17,

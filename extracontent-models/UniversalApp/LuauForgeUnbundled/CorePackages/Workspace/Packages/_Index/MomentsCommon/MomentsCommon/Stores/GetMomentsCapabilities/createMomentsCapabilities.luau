@@ -1,7 +1,6 @@
 local Signals = require("@game/CorePackages/Workspace/Packages/_Workspace/MomentsCommon/Signals")
 
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/MomentsCommon/SharedFlags")
-local fFlagMomentsAutoplayAmpPolicy = SharedFlags.FFlagMomentsAutoplayAmpPolicy
 local fFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local fFlagMomentsCommentsIxpEnabled = SharedFlags.FFlagMomentsCommentsIxpEnabled
 local fFlagAXAvatarMomentsCreation = SharedFlags.FFlagAXAvatarMomentsCreation
@@ -67,22 +66,17 @@ local function createMomentsCapabilities()
 		end)
 	end
 
-	local v10
-
-	if fFlagMomentsAutoplayAmpPolicy then
-		local v11 = "auto_play"
-		v10 = createComputed(function(p2): boolean
-			if FFlagDebugForceEnableMoments then
-				return true
-			end
-
-			local appPolicy = getAppPolicyStore(false).getAppPolicy(p2)
-			return table.find(appPolicy.getMomentsFeatureList(), v11) ~= nil
-		end)
-	end
-
-	local v11 = "engagement_metrics"
+	local v10 = "auto_play"
 	local computed4 = createComputed(function(p2): boolean
+		if FFlagDebugForceEnableMoments then
+			return true
+		end
+
+		local appPolicy = getAppPolicyStore(false).getAppPolicy(p2)
+		return table.find(appPolicy.getMomentsFeatureList(), v10) ~= nil
+	end)
+	local v11 = "engagement_metrics"
+	local computed5 = createComputed(function(p2): boolean
 		if FFlagDebugForceEnableMoments then
 			return true
 		end
@@ -91,7 +85,7 @@ local function createMomentsCapabilities()
 		return table.find(appPolicy.getMomentsFeatureList(), v11) ~= nil
 	end)
 	local v12 = "moments_react"
-	local computed5 = createComputed(function(p2): boolean
+	local computed6 = createComputed(function(p2): boolean
 		if FFlagDebugForceEnableMoments then
 			return true
 		end
@@ -142,11 +136,11 @@ local function createMomentsCapabilities()
 		end)
 	end
 
-	local computed6 = createComputed(function(p2)
+	local computed7 = createComputed(function(p2)
 		return getAppPolicyStore(false).getAppPolicy(p2).getShowInContextPersonalizedRecommendationsMomentsFeed()
 	end)
 
-	local computed7 = createComputed(function(p2): boolean
+	local computed8 = createComputed(function(p2): boolean
 		if FFlagDebugForceEnableMoments then
 			return true
 		end
@@ -160,7 +154,7 @@ local function createMomentsCapabilities()
 		return table.find(momentsFeatureList, "infinite_scroll") ~= nil
 	end)
 
-	local computed8 = createComputed(function(p2)
+	local computed9 = createComputed(function(p2)
 		return v5
 	end)
 	local v17
@@ -181,15 +175,15 @@ local function createMomentsCapabilities()
 		getIsInfluencerContentEnabled = computed2,
 		getCanCreateMoments = computed3,
 		getCanCreateAvatarMoments = v9,
-		getIsAutoPlayEnabled = v10,
-		getIsEngagementMetricsEnabled = computed4,
-		getCanReactToMoments = computed5,
+		getIsAutoPlayEnabled = computed4,
+		getIsEngagementMetricsEnabled = computed5,
+		getCanReactToMoments = computed6,
 		getCanReadComments = v14,
 		getCanWriteComments = v15,
 		getCanReactToComments = v16,
-		getCanShowPersonalizedRecommendationsEntryPoint = computed6,
-		getIsInfiniteScrollEnabled = computed7,
-		getMaxMomentsBeforeEndState = computed8,
+		getCanShowPersonalizedRecommendationsEntryPoint = computed7,
+		getIsInfiniteScrollEnabled = computed8,
+		getMaxMomentsBeforeEndState = computed9,
 		getHasDailyLimit = v17
 	}
 end

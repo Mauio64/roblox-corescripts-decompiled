@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/VirtualEventsState/VirtualEventsState"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppHooks/RobloxAppHooks"))

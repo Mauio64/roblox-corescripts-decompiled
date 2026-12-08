@@ -19,6 +19,7 @@ local TextKeys = require("@game/CorePackages/Workspace/Packages/_Workspace/Group
 require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Common/Types")
 local useMembersFollowersLabel = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Hooks/useMembersFollowersLabel")
 local useGroupsWrapperContext = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Contexts/useGroupsWrapperContext")
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
 local function GroupListItem(props)
 	local v5 = useGroupsWrapperContext()
@@ -55,12 +56,17 @@ local function GroupListItem(props)
 			v5.navigateTo.groupDetails(id)
 		end
 	end, { v5.navigateTo.groupDetails, id })
+	local v13
+
+	if fFlagLuaAppAddTestIdsForArrow then
+		v13 = `--communities-list-{props.slot or "joined"}-item`
+	end
 
 	if not props.showMemberCount or group.memberCount == nil then
 		v9 = nil
 	end
 
-	local v13 = React.useMemo(function()
+	local v14 = React.useMemo(function()
 		if not props.showRank then
 			return nil
 		end
@@ -90,16 +96,21 @@ local function GroupListItem(props)
 	end, { props.showRank, group.isOwner, group.role, v10.owned })
 
 	local createElement = React.createElement
-	local v15 = {
+	local v16 = {
 		tag = "row size-full-0 auto-y gap-large align-y-center padding-small radius-medium",
-		Size = UDim2.new(1, 0, 0, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
 		LayoutOrder = props.layoutOrder,
-		onActivated = v12
+		onActivated = v12,
+		testId = 0
 	}
 
-	local v16 = {
-		Thumbnail = React.createElement(image, {
+	local v17 = if v13 then `{v13}-{id}` else nil
+	v16.testId = v17
+
+	local createElement2 = React.createElement
+	local v20 = if v13 then `{v13}-thumbnail-{id}` else nil
+	local children = {
+		Thumbnail = createElement2(image, {
+			testId = v20,
 			LayoutOrder = 1,
 			Image = v11,
 			Size = UDim2.fromOffset(38, 38),
@@ -109,11 +120,11 @@ local function GroupListItem(props)
 		RoleChip = 0
 	}
 
-	local createElement2 = React.createElement
-
 	local createElement3 = React.createElement
 
-	local v23 = if group.groupHasVerifiedBadge then React.createElement(
+	local createElement4 = React.createElement
+
+	local v27 = if group.groupHasVerifiedBadge then React.createElement(
 		emojiWrapper,
 		{ emoji = VerifiedBadges.emoji.verified, layoutOrder = 1 },
 		{
@@ -127,15 +138,15 @@ local function GroupListItem(props)
 		tag = "auto-xy text-align-x-left content-default text-title-medium text-no-wrap text-truncate-end",
 		LayoutOrder = 1
 	})
-	v16.Details = createElement2(view, {
+	children.Details = createElement3(view, {
 		LayoutOrder = 2,
 		tag = "col size-full-0 auto-y fill"
 	}, {
-		NameRow = createElement3(view, {
+		NameRow = createElement4(view, {
 			tag = "row auto-y size-full-0 align-y-center",
 			LayoutOrder = 1
 		}, {
-			Name = v23
+			Name = v27
 		}),
 		Meta = v9 and React.createElement(text, {
 			Text = v9,
@@ -144,8 +155,8 @@ local function GroupListItem(props)
 		}) or nil
 	})
 
-	v16.RoleChip = v13
-	return createElement(view, v15, v16)
+	children.RoleChip = v14
+	return createElement(view, v16, children)
 end
 
 return React.memo(GroupListItem)

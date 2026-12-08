@@ -5,7 +5,7 @@ local Promise = require(parent.Promise)
 local SharedFlags = require(parent.SharedFlags)
 local Constants = require(InExperienceShop.Constants)
 require(InExperienceShop.Types)
-local FFlagEnableRobuxInExperienceShop = SharedFlags.FFlagEnableRobuxInExperienceShop
+local FFlagEnableInExperienceShop = SharedFlags.FFlagEnableInExperienceShop
 local FFlagEnableBonusJwtInShop = SharedFlags.FFlagEnableBonusJwtInShop
 require(script.Parent.multiGetProductInfo)
 local parseGamePassTrialAvailabilities = require(script.Parent.parseGamePassTrialAvailabilities)
@@ -94,7 +94,7 @@ local function buildShopDataFromWidgets(data, callback)
 			v6.categoryGroup = metadata.categoryGroup
 		end
 
-		if FFlagEnableRobuxInExperienceShop and metadata ~= nil and metadata.paymentSessionId ~= nil then
+		if FFlagEnableInExperienceShop and metadata ~= nil and metadata.paymentSessionId ~= nil then
 			v6.paymentSessionId = metadata.paymentSessionId
 		end
 
@@ -114,7 +114,7 @@ local function buildShopDataFromWidgets(data, callback)
 			elseif kind == "GamePass" then
 				infoType = Enum.InfoType.GamePass
 			else
-				if kind ~= "Robux" or not FFlagEnableRobuxInExperienceShop then
+				if kind ~= "Robux" or not FFlagEnableInExperienceShop then
 					continue
 				end
 
@@ -208,7 +208,7 @@ local function buildShopDataFromWidgets(data, callback)
 	else
 		local count = #v4
 
-		if FFlagEnableRobuxInExperienceShop then
+		if FFlagEnableInExperienceShop then
 			appendBonusItemRequests(v4, v3)
 		end
 
@@ -250,7 +250,7 @@ local function buildShopDataFromWidgets(data, callback)
 
 			local v7 = v3
 
-			if FFlagEnableRobuxInExperienceShop then
+			if FFlagEnableInExperienceShop then
 				v7 = mergeBonusItemDetailsIntoSections(v3, list)
 			end
 

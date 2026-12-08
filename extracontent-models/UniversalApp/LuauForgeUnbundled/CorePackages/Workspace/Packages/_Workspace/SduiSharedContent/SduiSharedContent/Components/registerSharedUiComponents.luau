@@ -15,7 +15,6 @@ local parseUiComponentProp_ = sduiParsers.parseUiComponentProp_
 local parseVector2Prop_ = sduiParsers.parseVector2Prop_
 local getLuaTableEnumParser = sduiParsers.getLuaTableEnumParser
 local fFlagSduiCardComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiCardComponent
-local FFlagSduiContentRowStateLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Flags/FFlagSduiContentRowStateLayer")
 local FFlagSduiCollectionSlotsLayout = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Flags/FFlagSduiCollectionSlotsLayout")
 local FFlagSDUIContentRowSelectable = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Flags/FFlagSDUIContentRowSelectable")
 local fFlagSduiListComponents = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiListComponents
@@ -23,8 +22,6 @@ local fFlagSduiAccordionComponent = require("@game/CorePackages/Workspace/Packag
 local fFlagSduiBannerComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiBannerComponent
 local fFlagSduiSheetComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiSheetComponent
 local fFlagSduiSystemBannerComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiSystemBannerComponent
-local fFlagSduiBannerContextComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiBannerContextComponent
-local fFlagSduiViewportVisibilityComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiViewportVisibilityComponent
 local fFlagSduiInteractableTileWrapper = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiInteractableTileWrapper
 local fFlagSduiPlayWithReward = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiPlayWithReward
 local fFlagSduiPlayWithRewardRefactor = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiPlayWithRewardRefactor
@@ -40,6 +37,8 @@ local fFlagSduiCollectionCarouselPlaceholderItem = require("@game/CorePackages/W
 local fFlagEnableGameJoinEarlyAccess = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagEnableGameJoinEarlyAccess
 local fFlagSduiReactionsComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiReactionsComponent
 local fFlagSduiMuralSection = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiMuralSection
+local fFlagMigrateSduiIcon = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagMigrateSduiIcon
+local fFlagMigrateSduiSkeleton = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagMigrateSduiSkeleton
 
 local function registerSharedUiComponents()
 	local v5 = {
@@ -78,16 +77,16 @@ local function registerSharedUiComponents()
 				return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiSystemBanner")
 			end
 		} or nil,
-		[sduiComponentType.BannerContext] = fFlagSduiBannerContextComponent and {
+		[sduiComponentType.BannerContext] = {
 			getLazyComponent = function()
 				return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiBannerContext")
 			end
-		} or nil,
-		[sduiComponentType.ViewportVisibility] = fFlagSduiViewportVisibilityComponent and {
+		},
+		[sduiComponentType.ViewportVisibility] = {
 			getLazyComponent = function()
 				return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiViewportVisibility")
 			end
-		} or nil,
+		},
 		[sduiComponentType.InteractableTileWrapper] = fFlagSduiInteractableTileWrapper and {
 			getLazyComponent = function()
 				return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiInteractableTileWrapper")
@@ -98,9 +97,9 @@ local function registerSharedUiComponents()
 				return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiCircleIcon")
 			end
 		},
-		[sduiComponentType.Icon] = {
+		[sduiComponentType.Icon] = not fFlagMigrateSduiIcon and {
 			getLazyComponent = function()
-				return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiIcon")
+				return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiFoundation").SduiIcon
 			end,
 			propParsers = {
 				name = getLuaTableEnumParser(Foundation.Enums.IconName, "string"),
@@ -114,7 +113,7 @@ local function registerSharedUiComponents()
 				zIndex = parseNumberProp_,
 				testId = parseStringProp_
 			}
-		},
+		} or nil,
 		[sduiComponentType.IconButton] = {
 			getLazyComponent = function()
 				return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiIconButton")
@@ -191,44 +190,27 @@ local function registerSharedUiComponents()
 	v5[playWithReward] = v6
 
 	local contentRow = sduiComponentType.ContentRow
-	local v7 = {
+	v5[contentRow] = {
 		getLazyComponent = function()
 			return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiContentRow")
 		end,
-		propParsers = 0
+		propParsers = {
+			leading = parseUiComponentProp_,
+			content = parseUiComponentProp_,
+			trailing = parseUiComponentProp_,
+			onActivated = parseCallbackProp_,
+			stateLayerAffordance = getLuaTableEnumParser(Foundation.Enums.StateLayerAffordance, "string"),
+			selectable = if FFlagSDUIContentRowSelectable then parseBooleanProp_ else nil,
+			tag = parseStringProp_,
+			leadingTag = parseStringProp_,
+			contentTag = parseStringProp_,
+			trailingTag = parseStringProp_,
+			layoutOrder = parseIntegerProp_,
+			position = parseUDim2Prop_,
+			zIndex = parseNumberProp_,
+			testId = parseStringProp_
+		}
 	}
-
-	local v8 = {
-		leading = parseUiComponentProp_,
-		content = parseUiComponentProp_,
-		trailing = parseUiComponentProp_,
-		onActivated = parseCallbackProp_,
-		stateLayerAffordance = 0,
-		selectable = 0,
-		tag = 0,
-		leadingTag = 0,
-		contentTag = 0,
-		trailingTag = 0,
-		layoutOrder = 0,
-		position = 0,
-		zIndex = 0,
-		testId = 0
-	}
-
-	local v9 = if FFlagSduiContentRowStateLayer then getLuaTableEnumParser(Foundation.Enums.StateLayerAffordance, "string") else nil
-	v8.stateLayerAffordance = v9
-
-	v8.selectable = if FFlagSDUIContentRowSelectable then parseBooleanProp_ else nil
-	v8.tag = parseStringProp_
-	v8.leadingTag = parseStringProp_
-	v8.contentTag = parseStringProp_
-	v8.trailingTag = parseStringProp_
-	v8.layoutOrder = parseIntegerProp_
-	v8.position = parseUDim2Prop_
-	v8.zIndex = parseNumberProp_
-	v8.testId = parseStringProp_
-	v7.propParsers = v8
-	v5[contentRow] = v7
 
 	v5[sduiComponentType.ListRoot] = fFlagSduiListComponents and {
 		getLazyComponent = function()
@@ -290,11 +272,11 @@ local function registerSharedUiComponents()
 		end
 	}
 
-	v5[sduiComponentType.Skeleton] = {
+	v5[sduiComponentType.Skeleton] = not fFlagMigrateSduiSkeleton and {
 		getLazyComponent = function()
-			return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiSkeleton")
+			return require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiFoundation").SduiSkeleton
 		end
-	}
+	} or nil
 
 	v5[sduiComponentType.AiOverview] = fFlagSduiAiOverviewEnabled and {
 		getLazyComponent = function()

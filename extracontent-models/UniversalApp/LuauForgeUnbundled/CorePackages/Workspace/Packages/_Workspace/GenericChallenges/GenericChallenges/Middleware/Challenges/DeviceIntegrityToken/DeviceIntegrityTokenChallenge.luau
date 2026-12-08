@@ -17,7 +17,7 @@ local ChallengeEventConstants = require("@game/CorePackages/Workspace/Packages/_
 local useSelector = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericChallenges/RoactUtils").Hooks.RoactRodux.useSelector
 game:DefineFastInt("DeviceIntegrityNativeTimeoutMilliseconds", 450)
 
-function LUAUFORGE_MODULE_GLOBALS_bIC_constructAccountServiceParams(p2)
+function LUAUWEAVE_MODULE_GLOBALS_bKt_constructAccountServiceParams(p2)
 	return HttpService:JSONEncode({ requestHash = p2 })
 end
 
@@ -60,7 +60,7 @@ local function DeviceIntegrityTokenChallenge(props)
 
 				v6 = HttpService:JSONDecode(deviceIntegrityTokenYield)
 			else
-				v6 = HttpService:JSONDecode(accountService:GetDeviceIntegrityTokenYield(LUAUFORGE_MODULE_GLOBALS_bIC_constructAccountServiceParams(jsonDecode.requestHash)))
+				v6 = HttpService:JSONDecode(accountService:GetDeviceIntegrityTokenYield(LUAUWEAVE_MODULE_GLOBALS_bKt_constructAccountServiceParams(jsonDecode.requestHash)))
 			end
 
 			props.onChallengeCompleted(HttpService:JSONEncode({

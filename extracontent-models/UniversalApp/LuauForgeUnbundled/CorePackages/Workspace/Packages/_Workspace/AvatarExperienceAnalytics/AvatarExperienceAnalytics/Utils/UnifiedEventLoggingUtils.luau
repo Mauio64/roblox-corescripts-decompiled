@@ -2,7 +2,6 @@ local CoreGui = game:GetService("CoreGui")
 local Dash = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/Dash")
 local UnifiedEventLogConstants = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceAnalytics/UnifiedEventLogConstants")
 local fFlagAXMISEnableMultiShoppingUnifiedEvents = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceFlags").FFlagAXMISEnableMultiShoppingUnifiedEvents
-local fFlagCleanupTenFootUiPaddingAndAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/SharedFlags").FFlagCleanupTenFootUiPaddingAndAnalytics
 
 local v5 = {}
 local function getParentScrollingFrames(scrollingFrame, scrollingFrames)
@@ -92,17 +91,6 @@ function v5.getScreenSize(instance)
 
 		if mainAppScreen_SurfaceGui and mainAppScreen_SurfaceGui:IsA("SurfaceGui") then
 			v6 = mainAppScreen_SurfaceGui
-		elseif not fFlagCleanupTenFootUiPaddingAndAnalytics then
-			local tenFootUiSurfaceGuiFolder = CoreGui:FindFirstChild("TenFootUiSurfaceGuiFolder")
-			local rootViewSurface_SurfaceGui
-
-			if tenFootUiSurfaceGuiFolder then
-				rootViewSurface_SurfaceGui = tenFootUiSurfaceGuiFolder:FindFirstChild("RootViewSurface_SurfaceGui")
-			end
-
-			if rootViewSurface_SurfaceGui and rootViewSurface_SurfaceGui:IsA("SurfaceGui") then
-				v6 = rootViewSurface_SurfaceGui
-			end
 		end
 	end
 

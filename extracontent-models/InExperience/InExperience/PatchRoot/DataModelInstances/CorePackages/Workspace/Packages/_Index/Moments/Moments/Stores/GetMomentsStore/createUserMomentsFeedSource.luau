@@ -13,6 +13,7 @@ local MomentsGetMomentsUserStore = require(parent.DataHydration.MomentsGetMoment
 local MomentsGetPostAssetStore = require(parent.DataHydration.MomentsGetPostAssetStore)
 require(parent.DataHydration.MomentsStoreTypes)
 local createPendingFeedGetter = require(script.Parent.createPendingFeedGetter)
+local deferAvatarMomentFeedItems = require(script.Parent.deferAvatarMomentFeedItems)
 local hydrateAvatarMomentFeedItems = require(script.Parent.hydrateAvatarMomentFeedItems)
 local shouldShowMomentInFeed = require(script.Parent.shouldShowMomentInFeed)
 local reportUnavailableFeedItem = require(script.Parent.reportUnavailableFeedItem)
@@ -23,6 +24,7 @@ local FFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticP
 local FFlagMomentsRemoveDeletedFromProfile = SharedFlags.FFlagMomentsRemoveDeletedFromProfile
 local FFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local FFlagProfileRenderAvatarMoments = SharedFlags.FFlagProfileRenderAvatarMoments
+local FFlagMomentsDeferAvatarPostsHydration = SharedFlags.FFlagMomentsDeferAvatarPostsHydration
 local MomentsGetMomentsCommentsStore
 
 if FFlagMomentsComments then
@@ -151,7 +153,11 @@ local function createUserMomentsFeedSource(p: number, options)
 			end
 
 			if FFlagProfileRenderAvatarMoments and v7 ~= nil then
-				if postAssetStore ~= nil then
+				if FFlagMomentsDeferAvatarPostsHydration then
+					if postAssetStore ~= nil then
+						deferAvatarMomentFeedItems(v7, postAssetStore)
+					end
+				elseif postAssetStore ~= nil then
 					v7 = hydrateAvatarMomentFeedItems(v7, postAssetStore)
 				end
 

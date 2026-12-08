@@ -30,7 +30,6 @@ local Emoji = UIBlox.App.Emoji.Enum.Emoji
 local FFlagEnableMobilePlayerListOnConsole = PlayerList.Flags.FFlagEnableMobilePlayerListOnConsole
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagEnableVerifiedBadgeStore = SharedFlags.FFlagEnableVerifiedBadgeStore
-local FFlagPlayerListDropDownShowPlatformName = PlayerList.Flags.FFlagPlayerListDropDownShowPlatformName
 
 local _, result = pcall(function()
 	return game:GetService("PlatformFriendsService")
@@ -67,20 +66,20 @@ function extended.render(p)
 				v = UserLib.Utils.isPlayerVerified(player)
 			end
 
-			local v2
+			local platformName
 
-			if FFlagPlayerListDropDownShowPlatformName then
-				v2 = p.props.platformName and p.props.platformName ~= ""
+			if FFlagEnableMobilePlayerListOnConsole then
+				platformName = p.props.platformName and p.props.platformName ~= ""
 			end
 
 			local canShowPlatformProfile
 
-			if FFlagPlayerListDropDownShowPlatformName then
+			if FFlagEnableMobilePlayerListOnConsole then
 				canShowPlatformProfile = p.props.canShowPlatformProfile
 			end
 
 			local createElement = Roact.createElement
-			local v3 = {
+			local v2 = {
 				BackgroundTransparency = 1,
 				Text = "",
 				Size = UDim2.new(1, 0, 0, data.DropDownHeaderSizeY),
@@ -89,7 +88,7 @@ function extended.render(p)
 			}
 
 			local createElement2 = Roact.createElement
-			local v4 = {
+			local v3 = {
 				BackgroundTransparency = 1,
 				Image = "rbxasset://textures/ui/PlayerList/NewAvatarBackground.png",
 				ImageTransparency = p.props.transparency,
@@ -99,13 +98,13 @@ function extended.render(p)
 			}
 
 			local createElement3 = Roact.createElement
-			local v5 = {
+			local v4 = {
 				Visible = p.props.contentVisible,
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, -size_3000, 1, 0),
 				Position = UDim2.new(0, tokens.Size.Size_2700, 0, 0)
 			}
-			local v6 = {
+			local v5 = {
 				Layout = Roact.createElement("UIListLayout", {
 					SortOrder = Enum.SortOrder.LayoutOrder,
 					FillDirection = Enum.FillDirection.Vertical,
@@ -116,11 +115,11 @@ function extended.render(p)
 				PlayerName = 0,
 				PlatformName = 0
 			}
-			local displayName, createElement4, v7, v8, textSize, v9, sizeConstraint
+			local displayName, createElement4, v6, v7, textSize, v8, sizeConstraint
 
 			if v then
 				local createElement5 = Roact.createElement
-				local v10 = {
+				local v9 = {
 					fontStyle = Cryo.Dictionary.join(props.Font.Header2, {
 						Font = props.Tokens.Typography.TitleLarge.Font
 					}),
@@ -145,26 +144,26 @@ function extended.render(p)
 					textSize2 = props.Font.BaseSize * props.Font.Header2.RelativeSize
 				end
 
-				v10.TextSize = textSize2
+				v9.TextSize = textSize2
 				local automaticSize
 
 				if FFlagEnableMobilePlayerListOnConsole then
 					automaticSize = Enum.AutomaticSize.X
 				end
 
-				v10.AutomaticSize = automaticSize
+				v9.AutomaticSize = automaticSize
 
-				v10.Text = player.DisplayName
-				v10.TextXAlignment = Enum.TextXAlignment.Left
-				v10.TextTruncate = Enum.TextTruncate.AtEnd
+				v9.Text = player.DisplayName
+				v9.TextXAlignment = Enum.TextXAlignment.Left
+				v9.TextTruncate = Enum.TextTruncate.AtEnd
 
-				v10.TextScaled = not FFlagEnableMobilePlayerListOnConsole or nil
-				displayName = createElement5(EmojiTextLabel, v10)
+				v9.TextScaled = not FFlagEnableMobilePlayerListOnConsole or nil
+				displayName = createElement5(EmojiTextLabel, v9)
 
 				if not displayName then
 					createElement4 = Roact.createElement
-					v7 = "TextLabel"
-					v8 = {
+					v6 = "TextLabel"
+					v7 = {
 						LayoutOrder = 1,
 						Size = UDim2.new(1, 0, 0, size_500),
 						Text = player.DisplayName,
@@ -184,14 +183,14 @@ function extended.render(p)
 						textSize = props.Font.BaseSize * props.Font.Header2.RelativeSize
 					end
 
-					v8.TextSize = textSize
-					v8.TextColor3 = props.Theme.TextEmphasis.Color
-					v8.TextTransparency = props.Theme.TextEmphasis.Transparency
-					v8.TextXAlignment = Enum.TextXAlignment.Left
-					v8.TextTruncate = Enum.TextTruncate.AtEnd
+					v7.TextSize = textSize
+					v7.TextColor3 = props.Theme.TextEmphasis.Color
+					v7.TextTransparency = props.Theme.TextEmphasis.Transparency
+					v7.TextXAlignment = Enum.TextXAlignment.Left
+					v7.TextTruncate = Enum.TextTruncate.AtEnd
 
-					v8.TextScaled = not FFlagEnableMobilePlayerListOnConsole or nil
-					v9 = { SizeConstraint = 0 }
+					v7.TextScaled = not FFlagEnableMobilePlayerListOnConsole or nil
+					v8 = { SizeConstraint = 0 }
 
 					if not FFlagEnableMobilePlayerListOnConsole then
 						sizeConstraint = Roact.createElement("UITextSizeConstraint", {
@@ -200,13 +199,13 @@ function extended.render(p)
 						})
 					end
 
-					v9.SizeConstraint = sizeConstraint
-					displayName = createElement4(v7, v8, v9)
+					v8.SizeConstraint = sizeConstraint
+					displayName = createElement4(v6, v7, v8)
 				end
 			else
 				createElement4 = Roact.createElement
-				v7 = "TextLabel"
-				v8 = {
+				v6 = "TextLabel"
+				v7 = {
 					LayoutOrder = 1,
 					Size = UDim2.new(1, 0, 0, size_500),
 					Text = player.DisplayName,
@@ -226,14 +225,14 @@ function extended.render(p)
 					textSize = props.Font.BaseSize * props.Font.Header2.RelativeSize
 				end
 
-				v8.TextSize = textSize
-				v8.TextColor3 = props.Theme.TextEmphasis.Color
-				v8.TextTransparency = props.Theme.TextEmphasis.Transparency
-				v8.TextXAlignment = Enum.TextXAlignment.Left
-				v8.TextTruncate = Enum.TextTruncate.AtEnd
+				v7.TextSize = textSize
+				v7.TextColor3 = props.Theme.TextEmphasis.Color
+				v7.TextTransparency = props.Theme.TextEmphasis.Transparency
+				v7.TextXAlignment = Enum.TextXAlignment.Left
+				v7.TextTruncate = Enum.TextTruncate.AtEnd
 
-				v8.TextScaled = not FFlagEnableMobilePlayerListOnConsole or nil
-				v9 = { SizeConstraint = 0 }
+				v7.TextScaled = not FFlagEnableMobilePlayerListOnConsole or nil
+				v8 = { SizeConstraint = 0 }
 
 				if not FFlagEnableMobilePlayerListOnConsole then
 					sizeConstraint = Roact.createElement("UITextSizeConstraint", {
@@ -242,14 +241,14 @@ function extended.render(p)
 					})
 				end
 
-				v9.SizeConstraint = sizeConstraint
-				displayName = createElement4(v7, v8, v9)
+				v8.SizeConstraint = sizeConstraint
+				displayName = createElement4(v6, v7, v8)
 			end
 
-			v6.DisplayName = displayName
+			v5.DisplayName = displayName
 
 			local createElement5 = Roact.createElement
-			local v10 = {
+			local v9 = {
 				LayoutOrder = 2,
 				Size = UDim2.new(1, 0, 0, size_500),
 				Text = "@" .. player.Name,
@@ -270,13 +269,13 @@ function extended.render(p)
 				textSize2 = props.Font.BaseSize * props.Font.CaptionHeader.RelativeSize
 			end
 
-			v10.TextSize = textSize2
-			v10.TextColor3 = props.Theme.TextMuted.Color
-			v10.TextTransparency = props.Theme.TextMuted.Transparency
-			v10.TextXAlignment = Enum.TextXAlignment.Left
-			v10.TextTruncate = Enum.TextTruncate.AtEnd
+			v9.TextSize = textSize2
+			v9.TextColor3 = props.Theme.TextMuted.Color
+			v9.TextTransparency = props.Theme.TextMuted.Transparency
+			v9.TextXAlignment = Enum.TextXAlignment.Left
+			v9.TextTruncate = Enum.TextTruncate.AtEnd
 
-			v10.TextScaled = not FFlagEnableMobilePlayerListOnConsole or nil
+			v9.TextScaled = not FFlagEnableMobilePlayerListOnConsole or nil
 			local sizeConstraint2
 
 			if not FFlagEnableMobilePlayerListOnConsole then
@@ -286,73 +285,67 @@ function extended.render(p)
 				})
 			end
 
-			v6.PlayerName = createElement5("TextLabel", v10, { SizeConstraint = sizeConstraint2 })
-
-			local platformName = FFlagPlayerListDropDownShowPlatformName
+			v5.PlayerName = createElement5("TextLabel", v9, { SizeConstraint = sizeConstraint2 })
 
 			if platformName then
-				if v2 then
-					local createElement6 = Roact.createElement
-					local v11 = {
-						LayoutOrder = 3,
-						tag = "row align-y-center gap-xsmall radius-small",
-						Size = UDim2.new(1, 0, 0, size_500),
-						onActivated = canShowPlatformProfile and function()
-							local platformProfileId = p.props.platformProfileId
+				local createElement6 = Roact.createElement
+				local v10 = {
+					LayoutOrder = 3,
+					tag = "row align-y-center gap-xsmall radius-small",
+					Size = UDim2.new(1, 0, 0, size_500),
+					onActivated = canShowPlatformProfile and function()
+						local platformProfileId = p.props.platformProfileId
 
-							if result and platformProfileId and platformProfileId ~= "" then
-								result:ShowProfile(platformProfileId)
-							end
-						end or nil
-					}
+						if result and platformProfileId and platformProfileId ~= "" then
+							result:ShowProfile(platformProfileId)
+						end
+					end or nil
+				}
 
-					local v12 = {
-						PlatformIcon = Roact.createElement(Image, {
-							LayoutOrder = 1,
-							Image = "rbxasset://textures/ui/Shell/Icons/PlatformLogo@3x.png",
-							tag = "size-400",
-							imageStyle = {
-								Color3 = props.Theme.TextMuted.Color,
-								Transparency = canShowPlatformProfile and 0 or 0.4
-							}
-						}),
-						PlatformNameButton = 0
-					}
+				local v11 = {
+					PlatformIcon = Roact.createElement(Image, {
+						LayoutOrder = 1,
+						Image = "rbxasset://textures/ui/Shell/Icons/PlatformLogo@3x.png",
+						tag = "size-400",
+						imageStyle = {
+							Color3 = props.Theme.TextMuted.Color,
+							Transparency = canShowPlatformProfile and 0 or 0.4
+						}
+					}),
+					PlatformNameButton = 0
+				}
 
-					local createElement7 = Roact.createElement
-					local v13 = {
-						LayoutOrder = 2,
-						tag = "auto-y fill text-align-x-left text-truncate-end",
-						Text = p.props.platformName,
-						fontStyle = {
-							Font = props.Font.CaptionHeader.Font,
-							FontSize = data.DropDownHeaderPlayerNameTextSize
-						},
-						textStyle = 0
-					}
+				local createElement7 = Roact.createElement
+				local v12 = {
+					LayoutOrder = 2,
+					tag = "auto-y fill text-align-x-left text-truncate-end",
+					Text = p.props.platformName,
+					fontStyle = {
+						Font = props.Font.CaptionHeader.Font,
+						FontSize = data.DropDownHeaderPlayerNameTextSize
+					},
+					textStyle = 0
+				}
 
-					local textStyle = { Color3 = props.Theme.TextMuted.Color, Transparency = 0 }
-					local transparency
+				local textStyle = { Color3 = props.Theme.TextMuted.Color, Transparency = 0 }
+				local transparency
 
-					if canShowPlatformProfile then
-						transparency = props.Theme.TextMuted.Transparency
-					else
-						transparency = math.clamp(props.Theme.TextMuted.Transparency + 0.3, 0, 1)
-					end
-
-					textStyle.Transparency = transparency
-					v13.textStyle = textStyle
-					v12.PlatformNameButton = createElement7(Text, v13)
-					platformName = createElement6(View, v11, v12)
+				if canShowPlatformProfile then
+					transparency = props.Theme.TextMuted.Transparency
 				else
-					platformName = v2
+					transparency = math.clamp(props.Theme.TextMuted.Transparency + 0.3, 0, 1)
 				end
+
+				textStyle.Transparency = transparency
+				v12.textStyle = textStyle
+				v11.PlatformNameButton = createElement7(Text, v12)
+				platformName = createElement6(View, v10, v11)
 			end
 
-			v6.PlatformName = platformName
-			return createElement("TextButton", v3, {
-				Background = createElement2("ImageLabel", v4, {
-					TextContainerFrame = createElement3("Frame", v5, v6)
+			v5.PlatformName = platformName
+			return createElement("TextButton", v2, {
+				Background = createElement2("ImageLabel", v3, {
+					TextContainerFrame = createElement3("Frame", v4, v5)
 				}),
 				AvatarImage = Roact.createElement("ImageLabel", {
 					Position = UDim2.new(0, tokens.Size.Size_1400, 0, 0),
@@ -391,7 +384,7 @@ return function(p)
 	local platformProfileId = nil
 	local canShowPlatformProfile
 
-	if FFlagPlayerListDropDownShowPlatformName then
+	if FFlagEnableMobilePlayerListOnConsole then
 		local userId = tostring(p.player.UserId)
 		local v = UserProfiles.Hooks.useUserProfilesFetch({
 			userIds = { userId },
@@ -418,15 +411,15 @@ return function(p)
 		showVerifiedBadge = nil
 	end
 
-	if not FFlagPlayerListDropDownShowPlatformName then
+	if not FFlagEnableMobilePlayerListOnConsole then
 		platformName = nil
 	end
 
-	if not FFlagPlayerListDropDownShowPlatformName then
+	if not FFlagEnableMobilePlayerListOnConsole then
 		platformProfileId = nil
 	end
 
-	if not FFlagPlayerListDropDownShowPlatformName then
+	if not FFlagEnableMobilePlayerListOnConsole then
 		canShowPlatformProfile = nil
 	end
 

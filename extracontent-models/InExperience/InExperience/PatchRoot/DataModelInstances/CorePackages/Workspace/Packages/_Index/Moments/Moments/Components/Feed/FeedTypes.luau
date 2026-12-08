@@ -9,6 +9,7 @@ require(parent.MomentsTypes)
 require(Moments.Components.VerticalPager)
 require(Moments.Analytics.RecommendationContentType)
 require(Moments.Enums.SignalActionType)
+require(Moments.Enums.SignalPreferenceType)
 require(Moments.Enums.NavigationDestinationType)
 
 return {}

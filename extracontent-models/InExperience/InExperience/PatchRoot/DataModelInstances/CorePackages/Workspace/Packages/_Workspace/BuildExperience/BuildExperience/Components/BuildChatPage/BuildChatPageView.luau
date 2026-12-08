@@ -5,6 +5,9 @@ require(BuildExperience.Components.ModelPicker.ModelPickerTypes)
 local FFlagBuildExperienceModelPicker = require(BuildExperience.Flags.FFlagBuildExperienceModelPicker)
 local FFlagBuildExperienceFTUXChipSendGuidance = require(BuildExperience.Flags.FFlagBuildExperienceFTUXChipSendGuidance)
 
+local FFlagBuildExperienceFTUXChipComposerPlaceholder = require(BuildExperience.Flags.FFlagBuildExperienceFTUXChipComposerPlaceholder)
+local FFlagBuildEnableFTUXChips = require(BuildExperience.Flags.FFlagBuildEnableFTUXChips)
+
 local CreatorAgentChat = require(parent.DataHydration.CreatorAgentChat)
 local Foundation = require(parent.Foundation)
 local React = require(parent.React)
@@ -13,6 +16,7 @@ local useLocalization = Localization.Hooks.useLocalization
 local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 local FFlagBuildAdUpsell = require(BuildExperience.Flags.FFlagBuildAdUpsell)
 local FFlagBuildAdUpsellPinned = require(BuildExperience.Flags.FFlagBuildAdUpsellPinned)
+local FFlagBuildChatPasteAsAttachment = require(BuildExperience.Flags.FFlagBuildChatPasteAsAttachment)
 local FFlagBuildAdsManagerUniverseUrl = require(BuildExperience.Flags.FFlagBuildAdsManagerUniverseUrl)
 local FFlagBuildAgentAdCampaignCard = require(BuildExperience.Flags.FFlagBuildAgentAdCampaignCard)
 
@@ -238,12 +242,18 @@ local function BuildChatPageView(props)
 		setState = nil
 	end
 
-	local v2 = {
-		composerPlaceholder = LocalizationStrings.CHAT_COMPOSER_PLACEHOLDER,
-		adUpsellCongrats = 0,
-		adCampaignCreated = 0,
-		adCampaignCreatedView = 0
-	}
+	local composerPlaceholder
+
+	if
+		FFlagBuildExperienceFTUXChipComposerPlaceholder
+		and FFlagBuildEnableFTUXChips
+		and (#props.promptChips > 0 or props.isPromptChipsLoading)
+	then
+		composerPlaceholder = LocalizationStrings.CHAT_COMPOSER_PLACEHOLDER_ALT
+	else
+		composerPlaceholder = LocalizationStrings.CHAT_COMPOSER_PLACEHOLDER
+	end
+
 	local adUpsellCongrats
 
 	if FFlagBuildAdUpsell then
@@ -257,24 +267,26 @@ local function BuildChatPageView(props)
 		end
 	end
 
-	v2.adUpsellCongrats = adUpsellCongrats
 	local adCampaignCreated
 
 	if FFlagBuildAdUpsell then
 		adCampaignCreated = LocalizationStrings.ADS_STATS_CREATE_SUCCESS
 	end
 
-	v2.adCampaignCreated = adCampaignCreated
 	local adCampaignCreatedView
 
 	if FFlagBuildAdUpsell then
 		adCampaignCreatedView = LocalizationStrings.AD_CAMPAIGN_CARD_VIEW
 	end
 
-	v2.adCampaignCreatedView = adCampaignCreatedView
-	local v3 = useLocalization(v2)
+	local v2 = useLocalization({
+		composerPlaceholder = composerPlaceholder,
+		adUpsellCongrats = adUpsellCongrats,
+		adCampaignCreated = adCampaignCreated,
+		adCampaignCreatedView = adCampaignCreatedView
+	})
 
-	local v4 = useTokens()
+	local v3 = useTokens()
 	local ref = React.useRef(nil)
 	useScrollPerformanceTracker("LuaApp_Build_Chat_Scroll", ref)
 
@@ -283,7 +295,7 @@ local function BuildChatPageView(props)
 		props.scrollingFrameRef(current)
 	end, { props.scrollingFrameRef })
 
-	local v5 = {
+	local v4 = {
 		isPageVisible = props.isAdUpsellVisible,
 		scrollingFrameRef = ref,
 		isAgentAdCampaignCreateDisabled = props.isAgentAdCampaignCreateDisabled,
@@ -305,45 +317,45 @@ local function BuildChatPageView(props)
 		emptyState = React.createElement(BuildEmptyState)
 	end
 
-	v5.emptyState = emptyState
-	v5.isHistoryLoading = props.isHistoryLoading
-	v5.onPlaytest = props.onPlaytest
-	v5.onPublish = props.onPublish
-	v5.isPlaytestLoading = props.isPlaytestLoading
+	v4.emptyState = emptyState
+	v4.isHistoryLoading = props.isHistoryLoading
+	v4.onPlaytest = props.onPlaytest
+	v4.onPublish = props.onPublish
+	v4.isPlaytestLoading = props.isPlaytestLoading
 	local onAgentAdCampaignOfferSelected
 
 	if FFlagBuildAgentAdCampaignCard then
 		onAgentAdCampaignOfferSelected = props.onAgentAdCampaignOfferSelected
 	end
 
-	v5.onAgentAdCampaignOfferSelected = onAgentAdCampaignOfferSelected
+	v4.onAgentAdCampaignOfferSelected = onAgentAdCampaignOfferSelected
 	local getAgentAdCampaignCardState
 
 	if FFlagBuildAgentAdCampaignCard then
 		getAgentAdCampaignCardState = props.getAgentAdCampaignCardState
 	end
 
-	v5.getAgentAdCampaignCardState = getAgentAdCampaignCardState
+	v4.getAgentAdCampaignCardState = getAgentAdCampaignCardState
 	local onAgentAdCampaignActive
 
 	if FFlagBuildAgentAdCampaignCard then
 		onAgentAdCampaignActive = props.onAgentAdCampaignActive
 	end
 
-	v5.onAgentAdCampaignActive = onAgentAdCampaignActive
-	local chatMessageList = ChatMessageList(v5)
-	local v6 = false
+	v4.onAgentAdCampaignActive = onAgentAdCampaignActive
+	local chatMessageList = ChatMessageList(v4)
+	local v5 = false
 
 	for _, message in props.messages do
 		if message.kind == "user_message" then
-			v6 = true
+			v5 = true
 			break
 		end
 	end
 
 	local MESSAGE_LAYOUT_ORDER_STRIDE = chatConstants.MESSAGE_LAYOUT_ORDER_STRIDE
 
-	if props.showPushNotificationsUpsell and v6 and props.isAssistantResponding then
+	if props.showPushNotificationsUpsell and v5 and props.isAssistantResponding then
 		chatMessageList.PushNotificationsUpsell = React.createElement(PushNotificationsUpsellCard, {
 			LayoutOrder = (#props.messages + 1) * MESSAGE_LAYOUT_ORDER_STRIDE,
 			isRequestPending = props.isPushNotificationsRequestPending,
@@ -354,10 +366,10 @@ local function BuildChatPageView(props)
 		})
 	end
 
-	local v7, v8 = renderAdUpsells(props, chatMessageList, ref, v3.adUpsellCongrats)
+	local v6, v7 = renderAdUpsells(props, chatMessageList, ref, v2.adUpsellCongrats)
 
 	if v then
-		v7.AnswerForm = React.createElement(AnswerFormContainer, {
+		v6.AnswerForm = React.createElement(AnswerFormContainer, {
 			LayoutOrder = (#props.messages + 2) * chatConstants.MESSAGE_LAYOUT_ORDER_STRIDE,
 			state = props.answerForm,
 			actions = props.localToolActions,
@@ -368,22 +380,22 @@ local function BuildChatPageView(props)
 		})
 	end
 
-	local v9 = FFlagBuildExperienceChatAccordionScrollAnchor and {
+	local v8 = FFlagBuildExperienceChatAccordionScrollAnchor and {
 		ScrollAnchor = React.createElement(
 			ChatScrollAnchorContext.Provider,
 			{ value = props.anchorScrollToInstance },
-			v7
+			v6
 		)
-	} or v7
+	} or v6
 
-	local v10 = FFlagBuildCheckGamePermissions and {
+	local v9 = FFlagBuildCheckGamePermissions and {
 		Permissions = React.createElement(ChatPermissionsContext.Provider, {
 			value = props.chatPermissions
-		}, v9)
-	} or v9
+		}, v8)
+	} or v8
 
 	local createElement = React.createElement
-	local v11 = {
+	local v10 = {
 		tag = {
 			["composition-content-body size-full-0 auto-y"] = true,
 			["col gap-medium"] = props.showBuyMoreRobuxCard or FFlagBuildAdUpsellPinned and #props.adUpsellCards > 0
@@ -411,7 +423,7 @@ local function BuildChatPageView(props)
 			LayoutOrder = props.showBuyMoreRobuxCard and 2 or 1,
 			tag = "col gap-medium size-full-0 auto-y",
 			testId = "BuildChatPage.AdUpsells"
-		}, v8)
+		}, v7)
 	end
 
 	local footer
@@ -432,7 +444,7 @@ local function BuildChatPageView(props)
 			modelPicker = props.modelPicker
 		end
 
-		local v12 = {
+		local v11 = {
 			LayoutOrder = layoutOrder,
 			modelPicker = modelPicker,
 			composerText = props.composerText,
@@ -449,6 +461,7 @@ local function BuildChatPageView(props)
 			onRetryImage = 0,
 			isSendBlocked = 0,
 			resourceAttachments = 0,
+			onAddResourceAttachment = 0,
 			onRemoveResourceAttachment = 0,
 			placeholder = 0,
 			textBoxRef = 0,
@@ -465,43 +478,51 @@ local function BuildChatPageView(props)
 			ftuxGuidanceText = props.ftuxGuidanceText
 		end
 
-		v12.ftuxGuidanceText = ftuxGuidanceText
+		v11.ftuxGuidanceText = ftuxGuidanceText
 		local isFtuxSendGated
 
 		if FFlagBuildExperienceFTUXChipSendGuidance then
 			isFtuxSendGated = props.isFtuxSendGated
 		end
 
-		v12.isFtuxSendGated = isFtuxSendGated
-		v12.promptChips = props.promptChips
-		v12.isPromptChipsLoading = props.isPromptChipsLoading
-		v12.onPromptChipActivated = props.onPromptChipActivated
-		v12.onPromptChipExhausted = props.onPromptChipExhausted
-		v12.images = props.composerImages
-		v12.onImagesChanged = props.onComposerImagesChanged
-		v12.onRetryImage = props.onRetryComposerImage
-		v12.isSendBlocked = props.isComposerSendBlocked
-		v12.resourceAttachments = props.composerResourceAttachments
-		v12.onRemoveResourceAttachment = props.onRemoveComposerResourceAttachment
-		v12.placeholder = v3.composerPlaceholder
-		v12.textBoxRef = props.textBoxRef
-		v12.isAssistantResponding = props.isAssistantResponding
-		v12.canStopAssistantResponse = props.canStopAssistantResponse
-		v12.canSendWhileResponding = props.canSendWhileResponding
-		v12.isReadOnly = props.isChatReadOnly
-		v12.onSend = props.onSend
-		v12.onStop = props.onStop
-		footer = createElement2(ChatActions, v12)
+		v11.isFtuxSendGated = isFtuxSendGated
+		v11.promptChips = props.promptChips
+		v11.isPromptChipsLoading = props.isPromptChipsLoading
+		v11.onPromptChipActivated = props.onPromptChipActivated
+		v11.onPromptChipExhausted = props.onPromptChipExhausted
+		v11.images = props.composerImages
+		v11.onImagesChanged = props.onComposerImagesChanged
+		v11.onRetryImage = props.onRetryComposerImage
+		v11.isSendBlocked = props.isComposerSendBlocked
+		v11.resourceAttachments = props.composerResourceAttachments
+		local onAddResourceAttachment
+
+		if FFlagBuildChatPasteAsAttachment then
+			onAddResourceAttachment = props.onAddComposerResourceAttachment
+		end
+
+		v11.onAddResourceAttachment = onAddResourceAttachment
+
+		v11.onRemoveResourceAttachment = props.onRemoveComposerResourceAttachment
+		v11.placeholder = v2.composerPlaceholder
+		v11.textBoxRef = props.textBoxRef
+		v11.isAssistantResponding = props.isAssistantResponding
+		v11.canStopAssistantResponse = props.canStopAssistantResponse
+		v11.canSendWhileResponding = props.canSendWhileResponding
+		v11.isReadOnly = props.isChatReadOnly
+		v11.onSend = props.onSend
+		v11.onStop = props.onStop
+		footer = createElement2(ChatActions, v11)
 	end
 
-	local element = createElement(View, v11, {
+	local element = createElement(View, v10, {
 		BuyMoreRobux = buyMoreRobux,
 		AdUpsells = adUpsells,
 		Footer = footer
 	})
 
 	local createElement2 = React.createElement
-	local v12 = {
+	local v11 = {
 		onAbsolutePositionChanged = props.onPageMetricsChanged,
 		onAbsoluteSizeChanged = props.onPageMetricsChanged,
 		tag = "col align-x-center size-full bg-surface-0",
@@ -600,7 +621,7 @@ local function BuildChatPageView(props)
 	children2.AgentSpec = agentSpec
 
 	local createElement6 = React.createElement
-	local v13 = {
+	local v12 = {
 		layoutOrder = 6,
 		icon = IconName.ThreeDotsHorizontal,
 		isDisabled = false,
@@ -624,8 +645,8 @@ local function BuildChatPageView(props)
 		isUniversePublic = props.isUniversePublic
 	end
 
-	v13.isUniversePublic = isUniversePublic
-	children2.Overflow = createElement6(BuildOverflowMenuButton, v13)
+	v12.isUniversePublic = isUniversePublic
+	children2.Overflow = createElement6(BuildOverflowMenuButton, v12)
 	local children = {
 		Header = createElement3(View, {
 			LayoutOrder = 1,
@@ -661,7 +682,7 @@ local function BuildChatPageView(props)
 			MessageColumn = React.createElement(View, {
 				layout = {
 					FillDirection = Enum.FillDirection.Vertical,
-					Padding = UDim.new(0, v4.Size.Size_800)
+					Padding = UDim.new(0, v3.Size.Size_800)
 				},
 				tag = {
 					["composition-content-body"] = true,
@@ -669,7 +690,7 @@ local function BuildChatPageView(props)
 					["size-full-0 auto-y padding-y-large"] = not props.isChatEmpty or v
 				},
 				testId = "BuildChatPage.MessageBody"
-			}, v10)
+			}, v9)
 		}),
 		AgentSpecSheet = 0,
 		Actions = 0,
@@ -706,7 +727,7 @@ local function BuildChatPageView(props)
 			universeId = props.target.universeId
 		end
 
-		local v14 = {
+		local v13 = {
 			universeId = universeId,
 			isOpen = props.isAdCampaignSheetOpen,
 			onClose = props.onAdCampaignSheetClose,
@@ -729,13 +750,13 @@ local function BuildChatPageView(props)
 			attemptedOption = props.adCampaignAttemptedOption
 		end
 
-		v14.attemptedOption = attemptedOption
-		v14.campaignDurationDays = props.adCampaignDurationDays
-		v14.estimatedPriceRobux = props.adCampaignEstimatedPriceRobux
-		v14.campaignOffers = props.adCampaignOffers
-		v14.runStartTimeMs = props.adCampaignRunStartTimeMs
-		v14.runEndTimeMs = props.adCampaignRunEndTimeMs
-		adCampaignSheet = createElement7(CreateAdCampaignSheetContainer, v14)
+		v13.attemptedOption = attemptedOption
+		v13.campaignDurationDays = props.adCampaignDurationDays
+		v13.estimatedPriceRobux = props.adCampaignEstimatedPriceRobux
+		v13.campaignOffers = props.adCampaignOffers
+		v13.runStartTimeMs = props.adCampaignRunStartTimeMs
+		v13.runEndTimeMs = props.adCampaignRunEndTimeMs
+		adCampaignSheet = createElement7(CreateAdCampaignSheetContainer, v13)
 	end
 
 	children.AdCampaignSheet = adCampaignSheet
@@ -773,7 +794,7 @@ local function BuildChatPageView(props)
 		local actionText
 
 		if props.onOpenGetUsersPage ~= nil then
-			actionText = v3.adCampaignCreatedView
+			actionText = v2.adCampaignCreatedView
 		end
 
 		local onActionActivated
@@ -789,12 +810,12 @@ local function BuildChatPageView(props)
 			onActionActivated = onActionActivated,
 			onClose = props.onAdCampaignCreatedToastDismiss,
 			testId = "AdCampaignCreatedToast",
-			title = v3.adCampaignCreated
+			title = v2.adCampaignCreated
 		})
 	end
 
 	children.AdCampaignCreatedToast = adCampaignCreatedToast
-	return createElement2(View, v12, children)
+	return createElement2(View, v11, children)
 end
 
 return BuildChatPageView

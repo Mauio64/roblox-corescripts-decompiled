@@ -1,6 +1,8 @@
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 
+local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/VoiceChatCore/VoiceChatCore/Constants")
+
 local class = {}
 
 class.__index = class
@@ -108,6 +110,24 @@ return {
 				instance:Destroy()
 			end)
 		end
+	end,
+	canFindVoiceChatAudioDeviceInputByTag = function(p2): boolean
+		return p2.EnableDefaultVoice == true
+	end,
+	isVoiceChatAudioDeviceInput = function(instance)
+		return instance:HasTag(Constants.VOICE_CHAT_AUDIO_DEVICE_INPUT_TAG)
+	end,
+	findVoiceChatAudioDeviceInput = function(instance)
+		for i, audioDeviceInput in instance:GetChildren() do
+			if
+				audioDeviceInput:IsA("AudioDeviceInput")
+				and audioDeviceInput:HasTag(Constants.VOICE_CHAT_AUDIO_DEVICE_INPUT_TAG)
+			then
+				return audioDeviceInput
+			end
+		end
+
+		return nil
 	end,
 	bind = function(p2, p3)
 		return function(...)

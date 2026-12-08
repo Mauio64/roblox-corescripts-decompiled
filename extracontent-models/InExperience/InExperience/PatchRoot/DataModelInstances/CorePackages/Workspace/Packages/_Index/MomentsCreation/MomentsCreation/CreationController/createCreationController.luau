@@ -4,6 +4,7 @@ local parent = MomentsCreation.Parent
 local Cryo = require(parent.Cryo)
 local Signals = require(parent.Signals)
 
+local Constants = require(MomentsCreation.Constants)
 local CreationFlowState = require(MomentsCreation.Enums.CreationFlowState)
 local DialogType = require(MomentsCreation.Enums.DialogType)
 local MomentType = require(MomentsCreation.Enums.MomentType)
@@ -25,12 +26,18 @@ local GetFFlagMomentsTTSStartTimePositioning = require(MomentsCreation.Flags.Get
 local FFlagMomentsTTSVoiceSelector = require(MomentsCreation.Flags.FFlagMomentsTTSVoiceSelector)
 local FFlagMomentsTTSPublishMetadataEdits = require(MomentsCreation.Flags.FFlagMomentsTTSPublishMetadataEdits)
 local FFlagMomentsTTSDraftRestore = require(MomentsCreation.Flags.FFlagMomentsTTSDraftRestore)
+
+local FFlagMomentsCreationSkipPublishWithoutCapture = require(MomentsCreation.Flags.FFlagMomentsCreationSkipPublishWithoutCapture)
 local GetFFlagMomentsGenerateTextInTextOverlay = require(MomentsCreation.Flags.GetFFlagMomentsGenerateTextInTextOverlay)
 local FFlagMomentsTextOverlayOnPhotos = require(MomentsCreation.Flags.FFlagMomentsTextOverlayOnPhotos)
+local FFlagMomentsAvatarMomentAutoAddMusic = require(MomentsCreation.Flags.FFlagMomentsAvatarMomentAutoAddMusic)
+local FIntMomentsAvatarMomentAutoAddMusicTopN = require(MomentsCreation.Flags.FIntMomentsAvatarMomentAutoAddMusicTopN)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagMomentsCreateAvatarPosts = SharedFlags.FFlagMomentsCreateAvatarPosts
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagMomentsRenderCreatePostStatus = SharedFlags2.FFlagMomentsRenderCreatePostStatus
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagMomentsAvatarLookPublishErrors = SharedFlags3.FFlagMomentsAvatarLookPublishErrors
 local MomentsDraftStorage = require(MomentsCreation.Storage.MomentsDraftStorage)
 
 local makeCreationEventFields = require(MomentsCreation.Analytics.makeCreationEventFields)
@@ -43,6 +50,7 @@ local GetFFlagEnableMomentTextGeneration = MomentsCommon.Flags.GetFFlagEnableMom
 local GetFFlagMomentsCreationSaveDraft = MomentsCommon.Flags.GetFFlagMomentsCreationSaveDraft
 local FFlagMomentTextGenerationFilteredSignal = MomentsCommon.Flags.FFlagMomentTextGenerationFilteredSignal
 local FFlagMomentsTextOverlayV2Redesign = MomentsCommon.Flags.FFlagMomentsTextOverlayV2Redesign
+local FFlagMomentsCreationGalleryExitAnalytics = MomentsCommon.Flags.FFlagMomentsCreationGalleryExitAnalytics
 
 local createComputed = Signals.createComputed
 local createSignal = Signals.createSignal
@@ -74,6 +82,40 @@ local function createCreationController(data)
 		SessionManager.startSession(FunnelEventNames.FunnelTypes.CreationFlow)
 	end
 
+	local random = data.random or function(p: number)
+		return Random.new():NextInteger(1, p)
+	end
+
+	local function autoAddTrendingMusic(initialAvatarMoment)
+		store.setMusicAutoAdd({ status = "pending" })
+		local GetMusicStore = require(MomentsCreation.Stores.GetMusicStore)
+		task.spawn(function()
+			local landingMusic = GetMusicStore(false).fetchLandingMusic(Constants.ScreenshotMusicDuration)
+			local musicAutoAdd = store.getMusicAutoAdd(false)
+
+			if
+				musicAutoAdd == nil
+				or musicAutoAdd.status ~= "pending"
+				or store.getSelectedCapture(false) ~= initialAvatarMoment
+				or store.getEditsMap(false).music ~= nil
+			then
+				return
+			end
+
+			local v = math.min(FIntMomentsAvatarMomentAutoAddMusicTopN, #landingMusic)
+
+			if v < 1 then
+				store.setMusicAutoAdd(nil)
+				return
+			end
+
+			local rank = random(v)
+			local assetId = landingMusic[rank].AssetId
+			store.setCommittedEdit("music", { assetId = assetId, startTime = 0 })
+			store.setMusicAutoAdd({ status = "added", assetId = assetId, rank = rank })
+		end)
+	end
+
 	if
 		FFlagMomentsCreateAvatarPosts
 		and data.initialAvatarMoment ~= nil
@@ -81,6 +123,10 @@ local function createCreationController(data)
 	then
 		store.clearEdits(CreationFlowState.Preview)
 		store.onSelectedCaptureUpdated(data.initialAvatarMoment)
+
+		if FFlagMomentsAvatarMomentAutoAddMusic and FIntMomentsAvatarMomentAutoAddMusicTopN > 0 then
+			autoAddTrendingMusic(data.initialAvatarMoment)
+		end
 	end
 
 	local creationController = nil
@@ -120,6 +166,29 @@ local function createCreationController(data)
 
 		return result
 	end)
+
+	local function dropPendingMusicAutoAdd() -- 2 equivalent calls inferred from this helper
+		local musicAutoAdd = store.getMusicAutoAdd(false)
+
+		if musicAutoAdd ~= nil and musicAutoAdd.status == "pending" then
+			store.setMusicAutoAdd(nil)
+		end
+	end
+
+	local function makeMusicAutoAddPublishFields()
+		local musicAutoAdd = store.getMusicAutoAdd(false)
+
+		if musicAutoAdd == nil or musicAutoAdd.status ~= "added" then
+			return {}
+		end
+
+		local music = getComposedEdits(false).music
+		return {
+			musicAutoAddOutcome = music == nil and "removed" or music.assetId == musicAutoAdd.assetId and "kept" or "replaced",
+			musicAutoAddRank = tostring(musicAutoAdd.rank)
+		}
+	end
+
 	local getIsGenerating, v3
 
 	if GetFFlagEnableMomentTextGeneration() then
@@ -341,6 +410,10 @@ local function createCreationController(data)
 				return
 			end
 
+			if FFlagMomentsAvatarMomentAutoAddMusic and p == "music" then
+				dropPendingMusicAutoAdd() -- inferred equivalent call
+			end
+
 			local v10 = store.getEditsMap(false)[p]
 			v9.begin(v10)
 			setActiveSession(v9)
@@ -495,21 +568,45 @@ local function createCreationController(data)
 		end
 
 		v2(true)
-		local function finishPublish(flag: boolean) -- 2 equivalent calls inferred from this helper
+		local function finishPublish(flag: boolean, errorMessageKey: string?) -- 1 equivalent call inferred from this helper
 			v2(false)
 
 			if host.onPublishFinished ~= nil then
-				host.onPublishFinished(flag)
+				if FFlagMomentsAvatarLookPublishErrors and errorMessageKey ~= nil then
+					host.onPublishFinished(flag, errorMessageKey)
+				else
+					host.onPublishFinished(flag)
+				end
 			end
 
 			if flag then
 				dismiss()
 			end
 		end
-		object:andThen(function(p)
-			finishPublish(p == true) -- inferred equivalent call
+		object:andThen(function(flag)
+			if FFlagMomentsAvatarLookPublishErrors and type(flag) == "table" then
+				finishPublish(flag.didPublish == true, flag.errorMessageKey) -- inferred equivalent call
+			else
+				if type(flag) ~= "boolean" then
+					flag = false
+				end
+
+				v2(false)
+
+				if host.onPublishFinished ~= nil then
+					host.onPublishFinished(flag)
+				end
+
+				if flag then
+					dismiss()
+				end
+			end
 		end, function()
-			finishPublish(false) -- inferred equivalent call
+			v2(false)
+
+			if host.onPublishFinished ~= nil then
+				host.onPublishFinished(false)
+			end
 		end)
 	end
 
@@ -529,8 +626,15 @@ local function createCreationController(data)
 			return
 		end
 
-		if not acceptPublishTap() then -- inferred equivalent call
+		if
+			FFlagMomentsCreationSkipPublishWithoutCapture and store.getSelectedCapture(false) == nil
+			or not acceptPublishTap() -- inferred equivalent call
+		then
 			return
+		end
+
+		if FFlagMomentsAvatarMomentAutoAddMusic then
+			dropPendingMusicAutoAdd() -- inferred equivalent call
 		end
 
 		if FFlagMomentsTTSDraftRestore and store.getPendingRestoredVoice(false) ~= nil then
@@ -662,6 +766,10 @@ local function createCreationController(data)
 			)
 		end
 
+		if FFlagMomentsAvatarMomentAutoAddMusic then
+			joined = Cryo.Dictionary.join(joined, makeMusicAutoAddPublishFields())
+		end
+
 		fireAnalyticsEvent(EventNames.MomentsEditingFlowPublished, joined)
 		MomentsCommon.Analytics.reportMomentsCreationStep("published")
 
@@ -752,6 +860,14 @@ local function createCreationController(data)
 			end
 
 			store.onSelectedCaptureUpdated(p)
+
+			if FFlagMomentsCreationGalleryExitAnalytics then
+				local setGalleryPickedCapture = store.setGalleryPickedCapture
+
+				if setGalleryPickedCapture ~= nil then
+					setGalleryPickedCapture(p)
+				end
+			end
 
 			if p ~= nil then
 				fireAnalyticsEvent(
@@ -859,11 +975,23 @@ local function createCreationController(data)
 		getIsPublishing = getIsPublishing,
 		publish = publish,
 		exit = function()
-			fireAnalyticsEvent(
-				EventNames.MomentsEditingFlowExited,
-				withCreationSession(makeCreationEventFields.makeStepField(EventNames.MomentsEditingFlowExited))
-			)
+			local stepField = makeCreationEventFields.makeStepField(EventNames.MomentsEditingFlowExited)
 
+			if FFlagMomentsCreationGalleryExitAnalytics then
+				local selectedCapture = store.getSelectedCapture(false)
+				local getGalleryPickedCapture = store.getGalleryPickedCapture
+				local v9
+
+				if getGalleryPickedCapture ~= nil then
+					v9 = getGalleryPickedCapture(false)
+				end
+
+				stepField.endReason = selectedCapture == nil and "closed_before_select"
+					or selectedCapture == v9 and "discarded_after_select"
+					or "exited_preselected"
+			end
+
+			fireAnalyticsEvent(EventNames.MomentsEditingFlowExited, withCreationSession(stepField))
 			dismiss()
 		end,
 		generateText = function(p: string?)

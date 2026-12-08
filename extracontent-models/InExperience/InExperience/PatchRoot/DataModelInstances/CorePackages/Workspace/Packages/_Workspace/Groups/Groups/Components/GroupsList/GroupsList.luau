@@ -168,6 +168,7 @@ local function GroupsList(props)
 		local createElement3 = React.createElement
 		local v9 = {
 			layoutOrder = 1,
+			slot = "primary",
 			heading = v.primaryHeading,
 			groups = groups2,
 			showRank = true,
@@ -199,6 +200,7 @@ local function GroupsList(props)
 
 		children.OtherGroupsSection = createElement4(GroupsListSection, {
 			layoutOrder = 2,
+			slot = "joined",
 			heading = heading,
 			groups = groups,
 			showRank = true,

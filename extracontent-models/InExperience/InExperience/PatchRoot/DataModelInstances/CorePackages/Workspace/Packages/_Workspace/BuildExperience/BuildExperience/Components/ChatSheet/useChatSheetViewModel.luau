@@ -3,6 +3,7 @@ local parent = BuildExperience.Parent
 
 require(BuildExperience.Components.ModelPicker.ModelPickerTypes)
 local FFlagBuildExperienceModelPicker = require(BuildExperience.Flags.FFlagBuildExperienceModelPicker)
+local FFlagBuildChatPasteAsAttachment = require(BuildExperience.Flags.FFlagBuildChatPasteAsAttachment)
 local useBuildModelSelection = require(BuildExperience.Chat.useBuildModelSelection)
 
 local React = require(parent.React)
@@ -16,8 +17,6 @@ local FFlagBuildExperienceMonetizationNativeUI = require(BuildExperience.Flags.F
 
 local FFlagBuildExperienceDeveloperProductContext = require(BuildExperience.Flags.FFlagBuildExperienceDeveloperProductContext)
 local useChatSessionCore = require(BuildExperience.Chat.useChatSessionCore)
-
-local FFlagBuildExperienceChatSheetDesktopAutoFocus = require(BuildExperience.Flags.FFlagBuildExperienceChatSheetDesktopAutoFocus)
 local Responsive = require(parent.Responsive)
 require(BuildExperience.Components.BuildPillMenu.BuildPillMenuPortal)
 local GetAssistantBuildStore = require(BuildExperience.Stores.GetAssistantBuildStore)
@@ -31,7 +30,11 @@ local FFlagBuildExperienceInstanceSelection = SharedFlags.FFlagBuildExperienceIn
 
 local FFlagBuildExperienceInGameCaptureToChat = SharedFlags.FFlagBuildExperienceInGameCaptureToChat
 local FFlagBuildCheckGamePermissions = require(BuildExperience.Flags.FFlagBuildCheckGamePermissions)
+local FFlagBuildExperienceInGameShellComposer = SharedFlags.FFlagBuildExperienceInGameShellComposer
 local useGamePermissions = require(BuildExperience.useGamePermissions)
+
+local FFlagBuildChatSheetComposerOnlyBeforeFirstPrompt = require(BuildExperience.Flags.FFlagBuildChatSheetComposerOnlyBeforeFirstPrompt)
+local getIsBottomSheet = require(BuildExperience.utils.getIsBottomSheet)
 
 local useChatSheetFundingRecovery = require(BuildExperience.Components.ChatSheet.useChatSheetFundingRecovery)
 
@@ -42,37 +45,57 @@ local function useChatSheetViewModel(data)
 	local v = data.isOpen == nil or data.isOpen
 	local assistantBuildStore = GetAssistantBuildStore()
 	local v2 = SignalsReact.useSignalState(assistantBuildStore.getIsDisabled)
+	local v3
+
+	if FFlagBuildChatSheetComposerOnlyBeforeFirstPrompt then
+		v3 = SignalsReact.useSignalState(getIsBottomSheet)
+	end
+
+	local state, setState
+
+	if FFlagBuildChatSheetComposerOnlyBeforeFirstPrompt then
+		state, setState = React.useState({ isOpen = false, showsOnlyComposer = false })
+	end
+
 	local creatorAgentResumeStore = GetCreatorAgentResumeStore()
 	local currentExperienceProject = getCurrentExperienceProject()
 	local universeId = data.universeId or currentExperienceProject.universeId
 	local placeId = data.placeId or currentExperienceProject.placeId
-	local chatPermissions, v3, isChatReadOnly
+	local chatPermissions, v4, isChatReadOnly
 
 	if FFlagBuildCheckGamePermissions then
-		chatPermissions, v3 = useGamePermissions({ universeId = universeId })
+		chatPermissions, v4 = useGamePermissions({ universeId = universeId })
 
 		isChatReadOnly = not chatPermissions.canEditOnBuild
 	else
 		isChatReadOnly = false
-		v3 = false
+		v4 = false
 	end
 
 	local autoFocusComposer = data.autoFocusComposer == true
+	local v5 = Responsive.usePreferredInput() == Responsive.Input.Pointer
 
-	if FFlagBuildExperienceChatSheetDesktopAutoFocus then
-		local v4 = Responsive.usePreferredInput() == Responsive.Input.Pointer
-		autoFocusComposer = autoFocusComposer or v4
-	end
-
-	local v4 = useChatSessionCore({
+	local v6 = useChatSessionCore({
 		universeId = universeId,
 		placeId = placeId,
 		sessionId = data.sessionId,
-		autoFocusComposer = autoFocusComposer,
+		autoFocusComposer = autoFocusComposer or v5,
 		focusComposerWhen = v,
 		hydrateHistoryWhen = v,
-		sendMessageWhen = not isChatReadOnly
+		sendMessageWhen = not isChatReadOnly,
+		onComposerTextChanged = data.onComposerTextChanged
 	})
+
+	if FFlagBuildExperienceInGameShellComposer then
+		local v7 = #v6.composerImages + #v6.composerResourceAttachments
+		local onComposerAttachmentCountChanged = data.onComposerAttachmentCountChanged
+		React.useEffect(function()
+			if onComposerAttachmentCountChanged ~= nil then
+				onComposerAttachmentCountChanged(v7)
+			end
+		end, { v7, onComposerAttachmentCountChanged })
+	end
+
 	local modelPicker
 
 	if FFlagBuildExperienceModelPicker then
@@ -80,45 +103,45 @@ local function useChatSheetViewModel(data)
 			universeId,
 			data.modelSelectionDraftId,
 			data.modelPicker,
-			v4.modelSessionModels,
-			v4.hasPreparedModelSession,
-			v4.internalTesting
+			v6.modelSessionModels,
+			v6.hasPreparedModelSession,
+			v6.internalTesting
 		)
 	end
 
 	if FFlagBuildExperienceMonetizationNativeUI then
 		local sessionId = data.sessionId
-		local setPrefilledComposerText = v4.setPrefilledComposerText
-		local sendMessage = v4.sendMessage
-		local v5
+		local setPrefilledComposerText = v6.setPrefilledComposerText
+		local sendMessage = v6.sendMessage
+		local v7
 
 		if FFlagBuildExperienceDeveloperProductContext then
-			v5 = v4
+			v7 = v6
 		end
 
-		useBuildPromptDraft(universeId, sessionId, setPrefilledComposerText, sendMessage, v and not v2, v5)
+		useBuildPromptDraft(universeId, sessionId, setPrefilledComposerText, sendMessage, v and not v2, v7)
 	end
 
-	local v5 = useChatPlaytestFooter(v4, "ChatSheetPlaytestCta")
+	local v7 = useChatPlaytestFooter(v6, "ChatSheetPlaytestCta")
 
 	if FFlagBuildExperienceInstanceSelection then
 		local playButtonStore = GetPlayButtonStore()
 
-		local v6 = SignalsReact.useSignalState(playButtonStore.getPendingResourceAttachment)
+		local v8 = SignalsReact.useSignalState(playButtonStore.getPendingResourceAttachment)
 
 		React.useEffect(function()
-			if v6 == nil then
+			if v8 == nil then
 				return
 			end
 
-			local resourceAttachmentUri = chatTypes.getResourceAttachmentUri(v6)
+			local resourceAttachmentUri = chatTypes.getResourceAttachmentUri(v8)
 
-			if v4.findComposerResourceAttachmentIndexByUri(resourceAttachmentUri) == nil then
-				v4.addComposerResourceAttachment(v6)
+			if v6.findComposerResourceAttachmentIndexByUri(resourceAttachmentUri) == nil then
+				v6.addComposerResourceAttachment(v8)
 			end
 
 			playButtonStore.setPendingResourceAttachment(nil)
-		end, { v6, v4.addComposerResourceAttachment, v4.findComposerResourceAttachmentIndexByUri })
+		end, { v8, v6.addComposerResourceAttachment, v6.findComposerResourceAttachmentIndexByUri })
 	end
 
 	if FFlagBuildExperienceInGameCaptureToChat then
@@ -130,14 +153,14 @@ local function useChatSheetViewModel(data)
 			end
 
 			ref.current = data.captureToAttach
-			local clone = table.clone(v4.composerImages)
+			local clone = table.clone(v6.composerImages)
 
 			if #clone >= 2 then
 				table.remove(clone, 1)
 			end
 
 			table.insert(clone, { capture = data.captureToAttach })
-			v4.setComposerImages(clone)
+			v6.setComposerImages(clone)
 
 			if data.onCaptureAttached ~= nil then
 				data.onCaptureAttached()
@@ -145,32 +168,32 @@ local function useChatSheetViewModel(data)
 		end, {
 			data.captureToAttach,
 			data.onCaptureAttached,
-			v4.composerImages,
-			v4.setComposerImages
+			v6.composerImages,
+			v6.setComposerImages
 		})
 	end
 
 	local onOpenChat = noop
 
 	if FFlagBuildExperienceAnalytics then
-		local state, setState = React.useState(nil)
+		local state2, setState2 = React.useState(nil)
 
 		onOpenChat = React.useCallback(function(p: string)
-			v4.setComposerText(p)
-			setState(p)
-		end, { v4.setComposerText })
+			v6.setComposerText(p)
+			setState2(p)
+		end, { v6.setComposerText })
 
 		React.useEffect(function()
-			if state == nil then
+			if state2 == nil then
 				return
 			end
 
-			v4.setComposerText(state)
+			v6.setComposerText(state2)
 
-			if v4.sendMessage() then
-				setState(nil)
+			if v6.sendMessage() then
+				setState2(nil)
 			end
-		end, { state, v4.sendMessage, v4.setComposerText })
+		end, { state2, v6.sendMessage, v6.setComposerText })
 	end
 
 	React.useEffect(function()
@@ -193,61 +216,105 @@ local function useChatSheetViewModel(data)
 
 		creatorAgentResumeStore.setActiveTarget(nil)
 	end, { creatorAgentResumeStore, v, universeId, data.sessionId })
+	local showsOnlyComposer
+
+	if FFlagBuildChatSheetComposerOnlyBeforeFirstPrompt then
+		if v then
+			showsOnlyComposer = not state.isOpen or state.showsOnlyComposer
+
+			if showsOnlyComposer then
+				if v3 then
+					if #v6.messages == 0 then
+						showsOnlyComposer = not v6.canStopAssistantResponse
+					else
+						showsOnlyComposer = false
+					end
+				else
+					showsOnlyComposer = v3
+				end
+			end
+		else
+			showsOnlyComposer = state.showsOnlyComposer
+		end
+
+		if v ~= state.isOpen or showsOnlyComposer ~= state.showsOnlyComposer then
+			setState({ isOpen = v, showsOnlyComposer = showsOnlyComposer })
+		end
+	else
+		showsOnlyComposer = false
+	end
+
 	local creatorCreditRecovery
 
 	if FFlagBuildExperienceModelPicker then
-		creatorCreditRecovery = useChatSheetFundingRecovery(v4, modelPicker, universeId, placeId, data.sessionId)
+		creatorCreditRecovery = useChatSheetFundingRecovery(v6, modelPicker, universeId, placeId, data.sessionId, v)
 	end
 
-	local v6 = {}
-	v6.isOpen = v
-	v6.creatorCreditRecovery = creatorCreditRecovery
-	v6.onClose = onClose
-	v6.snapPoints = data.snapPoints
-	v6.defaultSnapPointIndex = data.defaultSnapPointIndex
-	v6.messages = v4.messages
-	v6.localToolActions = v4.localToolActions
+	local v8 = {}
+	v8.isOpen = v
+	v8.creatorCreditRecovery = creatorCreditRecovery
+	v8.onClose = onClose
+	v8.snapPoints = data.snapPoints
+	v8.defaultSnapPointIndex = data.defaultSnapPointIndex
+
+	if not FFlagBuildChatSheetComposerOnlyBeforeFirstPrompt then
+		showsOnlyComposer = nil
+	end
+
+	v8.showsOnlyComposer = showsOnlyComposer
+	v8.messages = v6.messages
+	v8.localToolActions = v6.localToolActions
 	local answerForm
 
 	if FFlagBuildExperienceAnswerForm then
-		answerForm = v4.answerForm
+		answerForm = v6.answerForm
 	end
 
-	v6.answerForm = answerForm
+	v8.answerForm = answerForm
 	local onSubmitAnswerText
 
 	if FFlagBuildExperienceAnswerForm then
-		onSubmitAnswerText = v4.submitAnswerText
+		onSubmitAnswerText = v6.submitAnswerText
 	end
 
-	v6.onSubmitAnswerText = onSubmitAnswerText
-	v6.clockBinding = v4.clockBinding
-	v6.onPlaytest = v5.onPlaytest
-	v6.isPlaytestLoading = v5.isPlaytestLoading
-	v6.isHistoryLoading = v4.isHistoryLoading or v3
-	v6.scrollingFrameRef = v4.setScrollingFrame
-	v6.anchorScrollToInstance = v4.anchorScrollToInstance
-	v6.modelPicker = modelPicker
-	v6.composerText = v4.composerText
-	v6.composerErrorText = v4.composerErrorText
-	v6.onComposerChanged = v4.setComposerText
-	v6.composerImages = v4.composerImages
-	v6.onComposerImagesChanged = v4.setComposerImages
-	v6.onRetryComposerImage = v4.retryComposerImage
-	v6.composerResourceAttachments = v4.composerResourceAttachments
-	v6.onRemoveComposerResourceAttachment = v4.removeComposerResourceAttachmentAtIndex
-	v6.isComposerSendBlocked = v4.isComposerSendBlocked
-	v6.textBoxRef = v4.textBoxRef
-	v6.isAssistantResponding = v4.isAssistantResponding
-	v6.canStopAssistantResponse = v4.canStopAssistantResponse
-	v6.canSendWhileResponding = v4.canSendWhileResponding
-	v6.isChatReadOnly = isChatReadOnly
-	v6.chatPermissions = chatPermissions
-	v6.onSend = v4.sendMessage
-	v6.onStop = v4.stopAssistantResponse
-	v6.onOpenChat = onOpenChat
-	v6.topBarPillMenuTarget = data.topBarPillMenuTarget
-	return v6
+	v8.onSubmitAnswerText = onSubmitAnswerText
+	v8.clockBinding = v6.clockBinding
+	v8.onPlaytest = v7.onPlaytest
+	v8.isPlaytestLoading = v7.isPlaytestLoading
+	v8.isHistoryLoading = v6.isHistoryLoading or v4
+	v8.scrollingFrameRef = v6.setScrollingFrame
+	v8.anchorScrollToInstance = v6.anchorScrollToInstance
+	v8.modelPicker = modelPicker
+	v8.composerText = v6.composerText
+	v8.composerErrorText = v6.composerErrorText
+	v8.onComposerChanged = v6.setComposerText
+	v8.composerImages = v6.composerImages
+	v8.onComposerImagesChanged = v6.setComposerImages
+	v8.onRetryComposerImage = v6.retryComposerImage
+	v8.composerResourceAttachments = v6.composerResourceAttachments
+	local onAddComposerResourceAttachment
+
+	if FFlagBuildChatPasteAsAttachment then
+		onAddComposerResourceAttachment = v6.addComposerResourceAttachment
+	end
+
+	v8.onAddComposerResourceAttachment = onAddComposerResourceAttachment
+
+	v8.onRemoveComposerResourceAttachment = v6.removeComposerResourceAttachmentAtIndex
+	v8.isComposerSendBlocked = v6.isComposerSendBlocked
+	v8.textBoxRef = v6.textBoxRef
+	v8.isAssistantResponding = v6.isAssistantResponding
+	v8.canStopAssistantResponse = v6.canStopAssistantResponse
+	v8.canSendWhileResponding = v6.canSendWhileResponding
+	v8.isChatReadOnly = isChatReadOnly
+	v8.chatPermissions = chatPermissions
+	v8.onSend = v6.sendMessage
+	v8.onStop = v6.stopAssistantResponse
+	v8.onOpenChat = onOpenChat
+	v8.topBarPillMenuTarget = data.topBarPillMenuTarget
+	v8.onComposerSelectionActivated = data.onComposerSelectionActivated
+	v8.onComposerCaptureActivated = data.onComposerCaptureActivated
+	return v8
 end
 
 return useChatSheetViewModel

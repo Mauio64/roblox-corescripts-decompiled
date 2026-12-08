@@ -13,6 +13,8 @@ local InterstitialAdPlayerContainer = require(InterstitialAdPlayer.Player.Inters
 local Providers = require(InterstitialAdPlayer.Providers)
 require(InterstitialAdPlayer.types)
 
+local FFlagLuaAppStudioPrerollAdSimulation = require(InterstitialAdPlayer.Flags.FFlagLuaAppStudioPrerollAdSimulation)
+
 local function screenGui(name: string, displayOrder: number, screenInsets) -- 2 equivalent calls inferred from this helper
 	local screenGui2 = Instance.new("ScreenGui")
 	screenGui2.Name = name
@@ -55,7 +57,7 @@ local function missingField(config): nil | string
 end
 
 return {
-	mount = function(props)
+	mount = function(props, p)
 		local v = missingField(props.config)
 
 		if v then
@@ -75,7 +77,7 @@ return {
 				Providers = React.createElement(Providers, nil, {
 					Player = React.createElement(InterstitialAdPlayerContainer, {
 						host = props,
-						environment = Environment.default()
+						environment = FFlagLuaAppStudioPrerollAdSimulation and p or Environment.default()
 					})
 				})
 			}))

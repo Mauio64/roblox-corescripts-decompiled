@@ -60,6 +60,8 @@ return {
 	NotificationTypeEnum = {
 		CallReceived = "CallReceived",
 		ChatNewMessage = "ChatNewMessage",
+		ChatMessageReaction = "ChatMessageReaction",
+		ExperienceInvitation = "ExperienceInvitation",
 		ScheduledSquadReminder = "ScheduledSquadReminder",
 		ScheduledSquadHappeningNow = "ScheduledSquadHappeningNow",
 		SquadInvitation = "SquadInvitation",

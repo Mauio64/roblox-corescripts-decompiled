@@ -5,6 +5,7 @@ local SduiSharedContent = require("@game/CorePackages/Workspace/Packages/_Worksp
 local fFlagLuaAppFixLaunchGameSourceParam = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppFixLaunchGameSourceParam
 
 local fFlagSduiLaunchExperienceCheckPlayabilityBeforeLaunch = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiLaunchExperienceCheckPlayabilityBeforeLaunch
+local fFlagSduiActionsInheritPageSource = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiActionsInheritPageSource
 local sduiReportGamePlayIntent = SduiSharedContent.sduiReportGamePlayIntent
 local launchUnlessNotPlayable = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/GamePlayButton").LaunchUnlessNotPlayable
 
@@ -12,26 +13,27 @@ local SduiCoreSystem = require("@game/CorePackages/Workspace/Packages/_Workspace
 local sduiActionType = SduiCoreSystem.SduiActionType
 local sduiErrorType = SduiCoreSystem.SduiErrors.SduiErrorType
 local executeAction = SduiCoreSystem.executeAction
+local getActionTelemetryFieldValue = SduiCoreSystem.getActionTelemetryFieldValue
 
 local launchExperience = sduiActionType.LaunchExperience
 
-local function launchExperience2(placeId, universeId, launchSource, p2, p3, p4)
+local function launchExperience2(placeId, universeId, p2, p3, p4, p5)
 	sduiReportGamePlayIntent({
-		sduiContext = p4,
-		analyticsContext = p3,
+		sduiContext = p5,
+		analyticsContext = p4,
 		universeId = tostring(universeId or ""),
 		placeId = placeId
 	})
 
 	if fFlagLuaAppFixLaunchGameSourceParam then
-		launchGame(placeId, nil, p2, nil, launchSource)
+		launchGame(placeId, nil, p3, nil, p2)
 	else
-		launchGame(placeId, launchSource, p2, nil)
+		launchGame(placeId, p2, p3, nil)
 	end
 end
 
 return function(p2, p3, p4, p5)
-	local actionParams = p2 and p2.actionParams or nil
+	local actionParams = if p2 then p2.actionParams or nil else nil
 
 	if actionParams == nil then
 		p4.dependencies.logger.reportError(
@@ -60,17 +62,28 @@ return function(p2, p3, p4, p5)
 	end
 
 	local universeId = actionParams.universeId
-	local launchSource = actionParams.launchSource
-	local v5 = actionParams.experienceJoinData
+	local v5 = actionParams.launchSource
+
+	if fFlagSduiActionsInheritPageSource and (v5 == nil or v5 == "") then
+		local v6 = getActionTelemetryFieldValue(p2, p3, "launchSource")
+
+		if v6 == nil or v6 == "" then
+			v6 = getActionTelemetryFieldValue(p2, p3, "channel")
+		end
+
+		v5 = if not (v6 == nil or v6 == "") then tostring(v6) else nil
+	end
+
+	local v6 = actionParams.experienceJoinData
 
 	if fFlagDeferInExperienceRbxmDownload then
-		v5 = Cryo.Dictionary.join(v5 or {}, { universeId = universeId })
+		v6 = Cryo.Dictionary.join(v6 or {}, { universeId = universeId })
 	end
 
 	if fFlagSduiLaunchExperienceCheckPlayabilityBeforeLaunch then
 		if actionParams.checkPlayabilityBeforeLaunch == true then
 			local function launch()
-				launchExperience2(placeId, universeId, launchSource, v5, p3, p4)
+				launchExperience2(placeId, universeId, v5, v6, p3, p4)
 			end
 
 			if universeId == nil then
@@ -83,7 +96,7 @@ return function(p2, p3, p4, p5)
 					},
 					p4.appPage
 				)
-				launchExperience2(placeId, universeId, launchSource, v5, p3, p4)
+				launchExperience2(placeId, universeId, v5, v6, p3, p4)
 			else
 				local dependencies = p4.dependencies
 
@@ -96,7 +109,7 @@ return function(p2, p3, p4, p5)
 						},
 						p4.appPage
 					)
-					launchExperience2(placeId, universeId, launchSource, v5, p3, p4)
+					launchExperience2(placeId, universeId, v5, v6, p3, p4)
 				else
 					local function openGameDetails()
 						executeAction(
@@ -118,7 +131,7 @@ return function(p2, p3, p4, p5)
 				end
 			end
 		else
-			launchExperience2(placeId, universeId, launchSource, v5, p3, p4)
+			launchExperience2(placeId, universeId, v5, v6, p3, p4)
 		end
 	else
 		sduiReportGamePlayIntent({
@@ -129,9 +142,9 @@ return function(p2, p3, p4, p5)
 		})
 
 		if fFlagLuaAppFixLaunchGameSourceParam then
-			launchGame(placeId, nil, v5, nil, launchSource)
+			launchGame(placeId, nil, v6, nil, v5)
 		else
-			launchGame(placeId, launchSource, v5, nil)
+			launchGame(placeId, v5, v6, nil)
 		end
 	end
 end

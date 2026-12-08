@@ -5,20 +5,20 @@ local t = require(CorePackages.Packages.t)
 
 local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags")
 
-local module2 = require("@luauforge/bundled/dXi")
+local module2 = require("@luauforge/bundled/ehp")
 
-local module3 = require("@luauforge/bundled/dGC")
+local module3 = require("@luauforge/bundled/dJH")
 local module4 = require("@game/CorePackages/Packages/_Index/UIBlox/UIBlox/App/Control/HorizontalNav/GradientFrame")
-local module5 = require("@luauforge/deferred/hoB")
-local module6 = require("@luauforge/bundled/fLm")
+local module5 = require("@luauforge/bundled/hwR")
+local module6 = require("@luauforge/bundled/fQU")
 local module7 = require("@game/CorePackages/Packages/_Index/UIBlox/UIBlox/App/Control/HorizontalNav/IntroScroll")
-local module8 = require("@luauforge/deferred/gZo")
+local module8 = require("@luauforge/bundled/hhz")
 
 local extended = Roact.PureComponent:extend("ScrollingListWithArrowsAndGradient")
 
-local module9 = require("@luauforge/deferred/hoA")
+local module9 = require("@luauforge/bundled/hwQ")
 
-local module10 = require("@luauforge/deferred/hot")
+local module10 = require("@luauforge/bundled/hwJ")
 
 local fFlagAXMoveCatalogFilterToL1Navigation = AvatarExperienceFlags.FFlagAXMoveCatalogFilterToL1Navigation
 

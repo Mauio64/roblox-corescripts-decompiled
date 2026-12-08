@@ -1,5 +1,4 @@
 local SocialCarousel = script:FindFirstAncestor("SocialCarousel")
-local ThirdPartyUserService = game:GetService("ThirdPartyUserService")
 local parent = SocialCarousel.Parent
 local FriendsCommon = require(parent.FriendsCommon)
 local GameJoinCard = require(parent.GameJoinCard)
@@ -33,10 +32,6 @@ local FFlagShowRequestsInCarouselForAllUsers = SharedFlags.FFlagShowRequestsInCa
 local FFlagSocialCarouselShareQREnabled = SharedFlags.FFlagSocialCarouselShareQREnabled
 local FIntFriendsCarouselInitialFetchSize = SharedFlags.FIntFriendsCarouselInitialFetchSize
 
-local SharedFlags2 = require(parent.SharedFlags)
-local FFlagEnableRecommendationsForPCGDK = SharedFlags2.FFlagEnableRecommendationsForPCGDK
-local SharedFlags3 = require(parent.SharedFlags)
-local FFlagFixIsConsoleCheckForSocialCarousel = SharedFlags3.FFlagFixIsConsoleCheckForSocialCarousel
 local defineFastFlag = game:DefineFastFlag("PrefetchFriendGameMedia", false)
 local FFlagSocialCarouselStableSelectors = require(SocialCarousel.Flags.FFlagSocialCarouselStableSelectors)
 
@@ -68,16 +63,7 @@ return function(p: string?, p2)
 		usePrefetchInGameFriendsMedia(v4.onlineFriends)
 	end
 
-	local v5
-
-	if FFlagFixIsConsoleCheckForSocialCarousel then
-		v5 = usePreferredInput() == Responsive.Input.Directional
-	elseif FFlagEnableRecommendationsForPCGDK and ThirdPartyUserService then
-		v5 = ThirdPartyUserService:HaveActiveUser()
-	else
-		v5 = usePreferredInput() == Responsive.Input.Directional
-	end
-
+	local v5 = usePreferredInput() == Responsive.Input.Directional
 	local v6
 
 	if FFlagSocialCarouselShareQREnabled then

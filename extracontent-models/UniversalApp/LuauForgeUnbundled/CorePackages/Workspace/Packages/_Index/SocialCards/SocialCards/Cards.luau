@@ -14,13 +14,14 @@ local v5 = {
 	position = UDim2.fromScale(0, 0)
 }
 
-local function renderCard(card, conversationId, analyticsInfo, p2)
+local function renderCard(card, conversationId, otherParticipantIds, analyticsInfo, p2)
 	local children = {}
 
 	for i, component in ipairs(card.components) do
 		if cardComponent[component.type] then
 			local joined = Cryo.Dictionary.join(component.data, {
-				conversationId = conversationId
+				conversationId = conversationId,
+				otherParticipantIds = otherParticipantIds
 			})
 
 			if analyticsInfo then
@@ -54,7 +55,10 @@ local function Cards(p2)
 	local v7 = {}
 
 	for k, card in pairs(union.cards) do
-		table.insert(v7, renderCard(card, union.conversationId, union.analyticsInfo, v6))
+		table.insert(
+			v7,
+			renderCard(card, union.conversationId, union.otherParticipantIds, union.analyticsInfo, v6)
+		)
 	end
 
 	return React.createElement(

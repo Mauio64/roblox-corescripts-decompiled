@@ -365,7 +365,7 @@ function extended.renderBackground(props, p2)
 				ImageTransparency = props.bindings.thumbnailTransparency
 			}),
 			renderStepped = not reducedMotion and Roact.createElement(externalEventConnection, {
-				event = RunService.renderStepped,
+				event = RunService.RenderStepped,
 				callback = props.renderBackgroundSteppedCallback
 			})
 		}) })
@@ -481,7 +481,7 @@ function extended:renderPlaceIcon(p2)
 		children2.Gradient = createElement3("UIGradient", v19)
 
 		children2.renderStepped = Roact.createElement(externalEventConnection, {
-			event = RunService.renderStepped,
+			event = RunService.RenderStepped,
 			callback = self.renderShimmerCallback
 		})
 		v15 = createElement2("Frame", v17, children2)

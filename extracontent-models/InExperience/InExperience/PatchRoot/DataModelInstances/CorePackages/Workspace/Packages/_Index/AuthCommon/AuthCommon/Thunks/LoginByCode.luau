@@ -126,7 +126,7 @@ local function loginByCode(p, cvalue, p2, captchaCallback, p3, securityQuestions
 				errorKey = GetLoginByUsernameErrorMessage(code)
 				local msgShown
 
-				if errorKey[1] then
+				if type(errorKey) == "table" then
 					msgShown = errorKey[1]
 				else
 					msgShown = errorKey

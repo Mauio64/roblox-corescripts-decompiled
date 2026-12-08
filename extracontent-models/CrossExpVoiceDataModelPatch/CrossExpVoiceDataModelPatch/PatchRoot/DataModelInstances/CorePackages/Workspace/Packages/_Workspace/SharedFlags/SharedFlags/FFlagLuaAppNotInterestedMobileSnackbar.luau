@@ -1,0 +1,3 @@
+local FFlagLuaAppNotInterestedTileFeedbackButton = require(script.Parent.FFlagLuaAppNotInterestedTileFeedbackButton)
+
+return game:DefineFastFlag("LuaAppNotInterestedMobileSnackbar", false) and FFlagLuaAppNotInterestedTileFeedbackButton

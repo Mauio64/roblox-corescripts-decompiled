@@ -10,6 +10,7 @@ local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Fl
 local fFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
 local fFlagEnableArgus = SharedFlags.FFlagEnableArgus
 local fFlagFlyoutFilterWebViewsAndBrowserLinks = SharedFlags.FFlagFlyoutFilterWebViewsAndBrowserLinks
+local fFlagEnableGroupSidebarSdui = SharedFlags.FFlagEnableGroupSidebarSdui
 local FFlagFlyoutResolveItemContextOnActivation = require("@game/CorePackages/Workspace/Packages/_Index/FlyoutSidePanel/FlyoutSidePanel/Flags/FFlagFlyoutResolveItemContextOnActivation")
 
 local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/RobloxAppNavigation").NavigationCommands else nil
@@ -19,7 +20,6 @@ local deepLinkSource = LinkingProtocol.Enums.DeepLinkSource
 local default = LinkingProtocol.LinkingProtocol.default
 local useRoactService = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/RobloxAppHooks").useRoactService
 local appEventIngestService = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/RoactServiceTags").AppEventIngestService
-local fFlagCreateConnectionsHub = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SharedFlags").FFlagCreateConnectionsHub
 
 local FlyoutContentSettings = require("@game/CorePackages/Workspace/Packages/_Index/FlyoutSidePanel/FlyoutSidePanel/Config/FlyoutContentSettings")
 local FlyoutAnalytics = require("@game/CorePackages/Workspace/Packages/_Index/FlyoutSidePanel/FlyoutSidePanel/Analytics/FlyoutAnalytics")
@@ -28,7 +28,7 @@ local defineFastString = game:DefineFastString("FlyoutGiftCardSourceParam", "fly
 
 local function useFlyoutItemNavigation(data, callback, p2)
 	local v5 = useDispatch()
-	local v6 = if fFlagCreateConnectionsHub or fFlagEnableArgus then useNavigation() else nil
+	local v6 = useNavigation()
 	local v7 = useSelector(function(p3)
 		return p3.LocalUserId
 	end)
@@ -42,8 +42,7 @@ local function useFlyoutItemNavigation(data, callback, p2)
 	end)
 
 	local v10 = useRoactService(appEventIngestService)
-	local useCallback = React.useCallback
-	local function fn()
+	return React.useCallback(function()
 		callback()
 		local v11 = nil
 		local v12 = if FFlagFlyoutResolveItemContextOnActivation and data.getContext then data.getContext() else data.context
@@ -54,7 +53,7 @@ local function useFlyoutItemNavigation(data, callback, p2)
 			elseif v12.appPage then
 				local appPage2 = v12.appPage
 
-				if fFlagCreateConnectionsHub and appPage2 == appPage.CoHubMyConnections then
+				if appPage2 == appPage.CoHubMyConnections then
 					v6.navigate(appPage2)
 				elseif fFlagEnableArgus and appPage2 == appPage.Moments then
 					local v13 = {
@@ -70,7 +69,8 @@ local function useFlyoutItemNavigation(data, callback, p2)
 				elseif appPage2 == appPage.Moments then
 					v6.navigate(appPage2, { source = "flyout_menu" })
 				else
-					local v13 = { name = appPage2 }
+					local v14 = if fFlagEnableGroupSidebarSdui then v12.extraProps else nil
+					local v13 = { name = appPage2, extraProps = v14 }
 
 					if fFlagSignalsNavP3Dispatch then
 						navigationCommands.down(navigationCommands.fromLegacyPage(v13))
@@ -141,10 +141,7 @@ local function useFlyoutItemNavigation(data, callback, p2)
 		end
 
 		FlyoutAnalytics.sendMoreLegacyAndFlyoutItemClickEvent(v10, data.itemType, v7, v11)
-	end
-
-	local v12 = if fFlagCreateConnectionsHub then v6.navigate else nil
-	return useCallback(fn, {
+	end, {
 		data,
 		callback,
 		v7,
@@ -153,7 +150,7 @@ local function useFlyoutItemNavigation(data, callback, p2)
 		p2,
 		v5,
 		v9,
-		v12
+		v6.navigate
 	})
 end
 

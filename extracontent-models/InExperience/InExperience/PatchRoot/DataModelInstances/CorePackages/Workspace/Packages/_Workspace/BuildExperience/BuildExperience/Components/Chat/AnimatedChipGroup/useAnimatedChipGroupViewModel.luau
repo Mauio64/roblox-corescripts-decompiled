@@ -1,10 +1,14 @@
-local parent = script:FindFirstAncestor("BuildExperience").Parent
+local BuildExperience = script:FindFirstAncestor("BuildExperience")
+local parent = BuildExperience.Parent
 
 local Foundation = require(parent.Foundation)
 local Motion = require(parent.Motion)
 local React = require(parent.React)
 
 require(script.Parent.AnimatedChipGroupView)
+local FFlagBuildFTUXChipInfiniteScroll = require(BuildExperience.Flags.FFlagBuildFTUXChipInfiniteScroll)
+
+local FFlagBuildExperienceKeepFTUXChipSkeletonUntilLoaded = require(BuildExperience.Flags.FFlagBuildExperienceKeepFTUXChipSkeletonUntilLoaded)
 local usePreferences = Foundation.Hooks.usePreferences
 local useTokens = Foundation.Hooks.useTokens
 
@@ -12,6 +16,20 @@ local function useAnimatedChipGroupViewModel(data)
 	local reducedMotion = usePreferences().reducedMotion
 	local tokens = useTokens()
 	local count = #data.chips
+	local skeletonCount = data.skeletonCount
+
+	if FFlagBuildFTUXChipInfiniteScroll and FFlagBuildExperienceKeepFTUXChipSkeletonUntilLoaded then
+		local state, setState = React.useState(0)
+		skeletonCount = math.max(data.skeletonCount, state)
+		React.useEffect(function()
+			local v = data.skeletonCount == 1 and count > 0 and 1 or 0
+
+			if state ~= v then
+				setState(v)
+			end
+		end, { data.skeletonCount, count, state })
+	end
+
 	local v = not (data.animateChips and count > 0) and 0 or (count - 1) * 0.15 + 0.25
 
 	local v2, v3 = Motion.useMotion({
@@ -83,7 +101,7 @@ local function useAnimatedChipGroupViewModel(data)
 		chips = data.chips,
 		chipGroupRef = data.chipGroupRef,
 		chipAnimationStates = chipAnimationStates,
-		skeletonCount = data.skeletonCount,
+		skeletonCount = skeletonCount,
 		tokens = tokens
 	}
 end

@@ -4,6 +4,7 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Analyt
 require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SocialLuaAnalytics")
 local DefaultTelemetryEvents = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Telemetry/DefaultTelemetryEvents")
 local FFlagAppChatEnableMessageContextMenu = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatEnableMessageContextMenu")
+require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/MessageReactions/ReactionTelemetryConstants")
 
 local namedCounterConfigurationNoEmittedInfo = DefaultTelemetryEvents.namedCounterConfigurationNoEmittedInfo
 local namedCounterConfigurationAndFormat = DefaultTelemetryEvents.namedCounterConfigurationAndFormat
@@ -156,6 +157,7 @@ local v5 = {
 	ConversationInputBarReplyComposeCancelBtnActivated = 0,
 	ConversationMessageFtuxTooltipImpression = 0,
 	ConversationMessageFtuxTooltipDismissed = 0,
+	FriendsChatReaction = 0,
 	GameCardThumbnailClicked = 0,
 	GameCardPlayButtonClicked = 0,
 	GameCardMetadataClicked = 0
@@ -222,6 +224,30 @@ v5.ConversationMessageFtuxTooltipDismissed = Telemetry.new({
 		),
 		DefaultTelemetryEvents.eventIngestWithFormatFunction(function(p2)
 			return { tooltipVariant = p2.tooltipVariant }
+		end)
+	}
+})
+
+v5.FriendsChatReaction = Telemetry.new({
+	name = "FriendsChatReaction",
+	description = "A reaction bar or who-reacted list showing, or a reaction being sent, removed or clicked.",
+	lastUpdated = { 2026, 11, 24 },
+	backendsList = {
+		namedCounterConfigurationAndFormat("AppChat.ChatConversation.Reaction", function(p2)
+			return { event_type = p2.event_type, component = p2.component }
+		end),
+		DefaultTelemetryEvents.eventIngestWithFormatFunction(function(data)
+			return {
+				event_id = data.event_id,
+				event_type = data.event_type,
+				component = data.component,
+				emoji_id = data.emoji_id,
+				message_id = data.message_id,
+				message_sender_user_id = data.message_sender_user_id,
+				is_locked = data.is_locked,
+				recipient_ids = data.recipient_ids,
+				extra_json = data.extra_json
+			}
 		end)
 	}
 })

@@ -1,4 +1,5 @@
-local parent = script:FindFirstAncestor("ExperienceStoreServerDrivenUi").Parent
+local ExperienceStoreServerDrivenUi = script:FindFirstAncestor("ExperienceStoreServerDrivenUi")
+local parent = ExperienceStoreServerDrivenUi.Parent
 
 local DataHydration = require(parent.DataHydration)
 local Foundation = require(parent.Foundation)
@@ -10,7 +11,15 @@ local SduiCoreSystem = require(parent.SduiCoreSystem)
 local SduiActionType = SduiCoreSystem.SduiActionType
 local SduiErrorType = SduiCoreSystem.SduiErrors.SduiErrorType
 
+local FFlagGameItemDetailsHideErrorSnackbarIcon = require(ExperienceStoreServerDrivenUi.Flags.FFlagGameItemDetailsHideErrorSnackbarIcon)
+
+local FFlagGameItemDetailsBuyGamePassVoteMessage = require(ExperienceStoreServerDrivenUi.Flags.FFlagGameItemDetailsBuyGamePassVoteMessage)
+
 local v = { FloodCheckThresholdMet = "Feature.Toast.VoteError.FloodCheckThresholdMet" }
+
+if FFlagGameItemDetailsBuyGamePassVoteMessage then
+	v.BuyGamePass = "Feature.VotingPanel.Label.BuyGamePassMessage"
+end
 
 local function showVoteErrorSnackbar(data, reasonForNotVoteable: string?)
 	local configKey = data.configKey
@@ -22,10 +31,19 @@ local function showVoteErrorSnackbar(data, reasonForNotVoteable: string?)
 	local v2 = reasonForNotVoteable and v[reasonForNotVoteable] or "Feature.Toast.VoteError.NotSaved"
 
 	local success, result = pcall(function()
-		getSduiPageEntrySnackbarStore().show(configKey, {
+		local show = getSduiPageEntrySnackbarStore().show
+		local v3 = {
 			title = data.dependencies.localization:Format(v2),
+			icon = 0
+		}
+		local icon
+
+		if not FFlagGameItemDetailsHideErrorSnackbarIcon then
 			icon = Foundation.Enums.IconName.X
-		})
+		end
+
+		v3.icon = icon
+		show(configKey, v3)
 	end)
 
 	if not success then

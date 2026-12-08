@@ -18,6 +18,8 @@ local GetFFlagMomentsUseUploadPostAsync = MomentsCommon.Flags.GetFFlagMomentsUse
 local defineFastFlag = game:DefineFastFlag("MomentsPostUploadFailureReasons", false)
 local makePostMetadata = require(MomentsCreation.Utils.makePostMetadata)
 local FFlagMomentsCreationSessionId = require(MomentsCreation.Flags.FFlagMomentsCreationSessionId)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagMomentsPostFeedbackM2 = SharedFlags.FFlagMomentsPostFeedbackM2
 
 local enumName = makeCreationEventFields.enumName
 
@@ -49,7 +51,7 @@ local function injectUniverseIdOverride(p)
 	return clone
 end
 
-local function uploadMoment(data, p, p2, data2, uploadStore, toastStore, feedStore, myCreationsStore, creationSessionId: string?, p3, p4)
+local function uploadMoment(data, p, p2, data2, data3, toastStore, feedStore, myCreationsStore, creationSessionId: string?, p3, p4)
 	local v = p3 or CaptureService
 
 	if engineFeature then
@@ -73,7 +75,7 @@ local function uploadMoment(data, p, p2, data2, uploadStore, toastStore, feedSto
 		logValue(data.SourceUniverseId) -- inferred equivalent call
 	)
 
-	uploadStore.setUploading()
+	data3.setUploading()
 
 	toastStore.triggerToast({ title = data2.publishingTitle, text = data2.publishingBody })
 
@@ -118,8 +120,16 @@ local function uploadMoment(data, p, p2, data2, uploadStore, toastStore, feedSto
 					logValue(result.assetId) -- inferred equivalent call
 				)
 
+				if FFlagMomentsPostFeedbackM2 and type(result.operationId) == "string" and result.operationId ~= "" then
+					local setCorrelationId = data3.setCorrelationId
+
+					if setCorrelationId ~= nil then
+						setCorrelationId(result.operationId)
+					end
+				end
+
 				completeMomentUpload(result.assetId, {
-					uploadStore = uploadStore,
+					uploadStore = data3,
 					toastStore = toastStore,
 					feedStore = feedStore,
 					myCreationsStore = myCreationsStore,
@@ -141,7 +151,7 @@ local function uploadMoment(data, p, p2, data2, uploadStore, toastStore, feedSto
 			else
 				Logger:debug("event=post_upload_failed localId={} error={}", logValue(data.LocalId), logValue(result)) -- inferred equivalent call
 
-				uploadStore.setFailed("GenericFailure")
+				data3.setFailed("GenericFailure")
 				toastStore.triggerToast({ title = data2.failedTitle, text = data2.failedBody })
 
 				local v3 = {
@@ -244,7 +254,7 @@ local function uploadMoment(data, p, p2, data2, uploadStore, toastStore, feedSto
 							if success3 then
 								if result3 == Enum.UploadCaptureResult.Success then
 									completeMomentUpload(v5, {
-										uploadStore = uploadStore,
+										uploadStore = data3,
 										toastStore = toastStore,
 										feedStore = feedStore,
 										myCreationsStore = myCreationsStore,
@@ -266,13 +276,13 @@ local function uploadMoment(data, p, p2, data2, uploadStore, toastStore, feedSto
 
 								if result3 ~= Enum.UploadCaptureResult.UploadPending then
 									if result3 == Enum.UploadCaptureResult.CaptureModerated then
-										uploadStore.setFailed("Moderated")
+										data3.setFailed("Moderated")
 										toastStore.triggerToast({
 											title = data2.removedTitle,
 											text = data2.removedBody
 										})
 									else
-										uploadStore.setFailed((tostring(result3)))
+										data3.setFailed((tostring(result3)))
 										toastStore.triggerToast({
 											title = data2.failedTitle,
 											text = data2.failedBody
@@ -289,7 +299,7 @@ local function uploadMoment(data, p, p2, data2, uploadStore, toastStore, feedSto
 									return
 								end
 							else
-								uploadStore.setFailed("PollError")
+								data3.setFailed("PollError")
 								toastStore.triggerToast({
 									title = data2.failedTitle,
 									text = data2.failedBody
@@ -314,7 +324,7 @@ local function uploadMoment(data, p, p2, data2, uploadStore, toastStore, feedSto
 							(tostring(fastInt2))
 						)
 
-						uploadStore.setFailed("Timeout")
+						data3.setFailed("Timeout")
 						toastStore.triggerToast({
 							title = data2.failedTitle,
 							text = data2.failedBody
@@ -324,7 +334,7 @@ local function uploadMoment(data, p, p2, data2, uploadStore, toastStore, feedSto
 							captureType = enumName(data.CaptureType)
 						}, "Timeout")
 					else
-						uploadStore.setFailed("RegistrationFailed")
+						data3.setFailed("RegistrationFailed")
 						toastStore.triggerToast({
 							title = data2.failedTitle,
 							text = data2.failedBody
@@ -356,14 +366,14 @@ local function uploadMoment(data, p, p2, data2, uploadStore, toastStore, feedSto
 						})
 					end
 
-					uploadStore.setFailed((tostring(result)))
+					data3.setFailed((tostring(result)))
 					fireUploadFailed( -- inferred equivalent call
 						{ status = enumName(result), captureType = enumName(data.CaptureType) },
 						enumName(result)
 					)
 				end
 			else
-				uploadStore.setFailed("StartUploadFailed")
+				data3.setFailed("StartUploadFailed")
 				toastStore.triggerToast({ title = data2.failedTitle, text = data2.failedBody })
 
 				local v3 = { status = enumName(result), captureType = enumName(data.CaptureType) }
@@ -392,7 +402,7 @@ local function uploadMoment(data, p, p2, data2, uploadStore, toastStore, feedSto
 				return
 			end
 
-			uploadStore.setFailed("GenericFailure")
+			data3.setFailed("GenericFailure")
 			toastStore.triggerToast({ title = data2.failedTitle, text = data2.failedBody })
 			local v2 = { error = tostring(result), captureType = enumName(data.CaptureType) }
 

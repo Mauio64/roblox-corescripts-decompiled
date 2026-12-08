@@ -1,18 +1,7 @@
-return {
-	ExperienceInviteLinkType = "ExperienceInvite",
-	Home = "Home",
-	NotificationExperienceInviteLinkType = "NotificationExperienceInvite",
-	OffNetworkFriendRequestLinkType = "FriendInvite",
-	Profile = "Profile",
-	ScreenshotInviteLinkType = "ScreenshotInvite",
-	PrivateServerLinkType = "Server",
-	LongPrivateServerLink = "LongPrivateServerLink",
-	ExperienceDetails = "ExperienceDetails",
-	AvatarItemDetails = "AvatarItemDetails",
-	AvatarItemAffiliate = "AvatarItemAffiliate",
-	ExperienceAffiliate = "ExperienceAffiliate",
-	ContentPost = "ContentPost",
-	ExperienceEvent = "ExperienceEvent",
-	Moments = "Moments",
-	Unknown = "Unknown"
-}
+local module = require("@luauforge/bundled/ehk")
+
+return function(object, p2)
+	object:sendTelemetryEvent(p2, "avatarToCatalogButton", {
+		feature = module.AnalyticsTag
+	})
+end

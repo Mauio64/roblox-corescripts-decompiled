@@ -24,14 +24,11 @@ local SharedFlags2 = require(parent.SharedFlags)
 local FFlagAddFriendsPageTrustedFriendRequestSection = SharedFlags2.FFlagAddFriendsPageTrustedFriendRequestSection
 
 local SharedFlags3 = require(parent.SharedFlags)
-local FFlagAddFriendsPageHighlightUnseenTrustedRequests = SharedFlags3.FFlagAddFriendsPageHighlightUnseenTrustedRequests
-
+local FIntTrustedFriendRequestsPageSize = SharedFlags3.FIntTrustedFriendRequestsPageSize
 local SharedFlags4 = require(parent.SharedFlags)
-local FIntTrustedFriendRequestsPageSize = SharedFlags4.FIntTrustedFriendRequestsPageSize
+local FFlagProfileTFCardUseQrScanContext = SharedFlags4.FFlagProfileTFCardUseQrScanContext
 local SharedFlags5 = require(parent.SharedFlags)
-local FFlagProfileTFCardUseQrScanContext = SharedFlags5.FFlagProfileTFCardUseQrScanContext
-local SharedFlags6 = require(parent.SharedFlags)
-local FFlagTrustedFriendCandidatesSection = SharedFlags6.FFlagTrustedFriendCandidatesSection
+local FFlagTrustedFriendCandidatesSection = SharedFlags5.FFlagTrustedFriendCandidatesSection
 
 local defineFastInt = game:DefineFastInt("TrustedConnectionsStoreDataTtlSec", 0)
 
@@ -110,40 +107,25 @@ local function createTrustedConnectionsStore()
 			return
 		end
 
-		if FFlagAddFriendsPageHighlightUnseenTrustedRequests then
-			local requests = data.requests
+		local requests = data.requests
 
-			if not requests then
-				return
-			end
-
-			local requests2 = mergeListsWithoutDuplicates({
-				{ id = id, isUnseen = true }
-			}, requests, "id")
-
-			if #requests2 == #requests then
-				return
-			end
-
-			cache2.replaceItem(v4, {
-				senderIds = nil,
-				requests = requests2,
-				nextPageCursor = data.nextPageCursor,
-				hasMore = data.hasMore
-			})
-		else
-			local senderIds = mergeListsWithoutDuplicates(data.senderIds, { id })
-
-			if #senderIds == #data.senderIds then
-				return
-			end
-
-			cache2.replaceItem(v4, {
-				senderIds = senderIds,
-				nextPageCursor = data.nextPageCursor,
-				hasMore = data.hasMore
-			})
+		if not requests then
+			return
 		end
+
+		local requests2 = mergeListsWithoutDuplicates({
+			{ id = id, isUnseen = true }
+		}, requests, "id")
+
+		if #requests2 == #requests then
+			return
+		end
+
+		cache2.replaceItem(v4, {
+			requests = requests2,
+			nextPageCursor = data.nextPageCursor,
+			hasMore = data.hasMore
+		})
 
 		local data2 = cache3.getItem(v4).data(false)
 
@@ -160,40 +142,25 @@ local function createTrustedConnectionsStore()
 			return
 		end
 
-		if FFlagAddFriendsPageHighlightUnseenTrustedRequests then
-			local requests = data.requests
+		local requests = data.requests
 
-			if not requests then
-				return
-			end
-
-			local filtered = Cryo.List.filter(requests, function(p2): boolean
-				return p2.id ~= p
-			end)
-
-			if #filtered == #requests then
-				return
-			end
-
-			cache2.replaceItem(v4, {
-				senderIds = nil,
-				requests = filtered,
-				nextPageCursor = data.nextPageCursor,
-				hasMore = data.hasMore
-			})
-		else
-			local senderIds = Cryo.List.removeValue(data.senderIds, p)
-
-			if #senderIds == #data.senderIds then
-				return
-			end
-
-			cache2.replaceItem(v4, {
-				senderIds = senderIds,
-				nextPageCursor = data.nextPageCursor,
-				hasMore = data.hasMore
-			})
+		if not requests then
+			return
 		end
+
+		local filtered = Cryo.List.filter(requests, function(p2): boolean
+			return p2.id ~= p
+		end)
+
+		if #filtered == #requests then
+			return
+		end
+
+		cache2.replaceItem(v4, {
+			requests = filtered,
+			nextPageCursor = data.nextPageCursor,
+			hasMore = data.hasMore
+		})
 
 		local data2 = cache3.getItem(v4).data(false)
 
@@ -350,62 +317,32 @@ local function createTrustedConnectionsStore()
 				end
 
 				return Requests.GetTrustedFriendRequests(v8, FIntTrustedFriendRequestsPageSize):andThen(function(p2)
-					if FFlagAddFriendsPageHighlightUnseenTrustedRequests then
-						local v9
+					local v9
 
-						if p2 then
-							v9 = p2.data
-						end
-
-						local mapped = Cryo.List.map(v9 or {}, function(p3)
-							return { id = tostring(p3.senderId), isUnseen = p3.isUnseen }
-						end)
-						local requests
-
-						if v7 then
-							requests = v7.requests
-						end
-
-						local nextPageCursor
-
-						if p2 then
-							nextPageCursor = p2.nextPageCursor
-						end
-
-						return {
-							senderIds = nil,
-							requests = mergeListsWithoutDuplicates(requests, mapped, "id"),
-							nextPageCursor = nextPageCursor,
-							hasMore = nextPageCursor ~= nil
-						}
-					else
-						local v9
-
-						if p2 then
-							v9 = p2.data
-						end
-
-						local mapped = Cryo.List.map(v9 or {}, function(p3)
-							return (tostring(p3.senderId))
-						end)
-						local senderIds
-
-						if v7 then
-							senderIds = v7.senderIds
-						end
-
-						local nextPageCursor
-
-						if p2 then
-							nextPageCursor = p2.nextPageCursor
-						end
-
-						return {
-							senderIds = mergeListsWithoutDuplicates(senderIds, mapped),
-							nextPageCursor = nextPageCursor,
-							hasMore = nextPageCursor ~= nil
-						}
+					if p2 then
+						v9 = p2.data
 					end
+
+					local mapped = Cryo.List.map(v9 or {}, function(p3)
+						return { id = tostring(p3.senderId), isUnseen = p3.isUnseen }
+					end)
+					local requests
+
+					if v7 then
+						requests = v7.requests
+					end
+
+					local nextPageCursor
+
+					if p2 then
+						nextPageCursor = p2.nextPageCursor
+					end
+
+					return {
+						requests = mergeListsWithoutDuplicates(requests, mapped, "id"),
+						nextPageCursor = nextPageCursor,
+						hasMore = nextPageCursor ~= nil
+					}
 				end)
 			end
 		})
@@ -547,7 +484,7 @@ local function createTrustedConnectionsStore()
 	end or nil
 
 	local fn8 = FFlagAddFriendsPageTrustedFriendRequestSection and function(p)
-		if FFlagAddFriendsPageHighlightUnseenTrustedRequests and p and p.forceFetch then
+		if p and p.forceFetch then
 			fn7()
 		end
 
@@ -574,7 +511,7 @@ local function createTrustedConnectionsStore()
 	end or nil
 
 	local fn11 = FFlagAddFriendsPageTrustedFriendRequestSection and function(p)
-		if FFlagAddFriendsPageHighlightUnseenTrustedRequests and p and p.forceFetch then
+		if p and p.forceFetch then
 			fn10()
 		end
 
@@ -655,17 +592,7 @@ local function createTrustedConnectionsStore()
 	local fn19 = FFlagAddFriendsPageTrustedFriendRequestSection and function()
 		return Requests.PostUserIgnoreAllTrustedFriendRequests():andThen(function()
 			local v9 = tostring(getLocalPlayerUserId())
-
-			if FFlagAddFriendsPageHighlightUnseenTrustedRequests then
-				cache2.replaceItem(v9, {
-					senderIds = nil,
-					requests = {},
-					nextPageCursor = nil,
-					hasMore = false
-				})
-			else
-				cache2.replaceItem(v9, { senderIds = {}, nextPageCursor = nil, hasMore = false })
-			end
+			cache2.replaceItem(v9, { requests = {}, nextPageCursor = nil, hasMore = false })
 
 			cache3.replaceItem(v9, 0)
 

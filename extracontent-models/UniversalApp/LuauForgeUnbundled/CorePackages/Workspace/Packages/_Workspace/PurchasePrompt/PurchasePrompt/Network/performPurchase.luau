@@ -9,7 +9,7 @@ local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Pu
 
 local fFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow = SharedFlags.FFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow
 
-local fFlagEnablePurchasePayloadInExperienceShop = SharedFlags.FFlagEnablePurchasePayloadInExperienceShop
+local engineFeatureEnablePurchasePayload = SharedFlags.EngineFeatureEnablePurchasePayload
 
 local FFlagEnablePriceChangedErrorHandling = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Flags/FFlagEnablePriceChangedErrorHandling")
 
@@ -20,7 +20,7 @@ local function performPurchase(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p1
 		p12 = nil
 	end
 
-	if not fFlagEnablePurchasePayloadInExperienceShop then
+	if not engineFeatureEnablePurchasePayload then
 		p13 = nil
 	end
 

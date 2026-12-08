@@ -12,12 +12,19 @@ local ClickoutTelemetry = require(parent.ClickoutTelemetry)
 local flaggedMutedError = Loggers.flaggedMutedError
 
 local defineFastFlag = game:DefineFastFlag("LuaAppIsClickoutEnabledUniverse", false)
+local defineFastFlag2 = game:DefineFastFlag("InExperienceClickoutAvoidInfiniteYield", false)
 local SharedFlags = require(parent2.SharedFlags)
 local GetFFlagEnableUnifiedWebViews = SharedFlags.GetFFlagEnableUnifiedWebViews
 
 local function starterScript()
 	if not defineFastFlag then
 		return
+	end
+
+	if defineFastFlag2 then
+		while not ReplicatedStorage:FindFirstChild("AdClickoutEvent") do
+			ReplicatedStorage.ChildAdded:Wait()
+		end
 	end
 
 	ReplicatedStorage:WaitForChild("AdClickoutEvent").Event:Connect(function(url: string)

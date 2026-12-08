@@ -16,7 +16,7 @@ local defineFastInt = game:DefineFastInt("SpatialUIRepositionDeviationAngle", 10
 local defineFastFlag = game:DefineFastFlag("SpatialUIEnableCameraCacheFix", false)
 local v5 = math.rad(defineFastInt)
 
-function LUAUFORGE_MODULE_GLOBALS_dtO_getUIGroupTypeForPanel(p2, p3)
+function LUAUWEAVE_MODULE_GLOBALS_dwT_getUIGroupTypeForPanel(p2, p3)
 	local v6 = if p3 then p2[p3] else nil
 
 	if v6 == nil then
@@ -32,7 +32,7 @@ function LUAUFORGE_MODULE_GLOBALS_dtO_getUIGroupTypeForPanel(p2, p3)
 	return nil
 end
 
-function LUAUFORGE_MODULE_GLOBALS_dtO_getDragBarSafely(p2)
+function LUAUWEAVE_MODULE_GLOBALS_dwT_getDragBarSafely(p2)
 	if p2 and p2.dragBar and p2.draggable then
 		return p2.dragBar
 	end
@@ -40,23 +40,23 @@ function LUAUFORGE_MODULE_GLOBALS_dtO_getDragBarSafely(p2)
 	return nil
 end
 
-function LUAUFORGE_MODULE_GLOBALS_dtO_isTempPanel(p2): boolean
+function LUAUWEAVE_MODULE_GLOBALS_dwT_isTempPanel(p2): boolean
 	return p2 == Constants.PanelType.ToolTipsContainer
 end
 
-function LUAUFORGE_MODULE_GLOBALS_dtO_visitAllPanels(items, callback)
+function LUAUWEAVE_MODULE_GLOBALS_dwT_visitAllPanels(items, callback)
 	for k, item in pairs(items) do
 		callback(k, item)
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_dtO_visitDraggablePanels(p2, p3, callback)
-	LUAUFORGE_MODULE_GLOBALS_dtO_visitAllPanels(p2, function(p4, p5)
+function LUAUWEAVE_MODULE_GLOBALS_dwT_visitDraggablePanels(p2, p3, callback)
+	LUAUWEAVE_MODULE_GLOBALS_dwT_visitAllPanels(p2, function(p4, p5)
 		local panelPositionProps = p5.panelPositionProps
 
 		if
 			panelPositionProps
-			and not LUAUFORGE_MODULE_GLOBALS_dtO_isTempPanel(p4)
+			and not LUAUWEAVE_MODULE_GLOBALS_dwT_isTempPanel(p4)
 			and panelPositionProps.cameraFixedPanelProp
 			and panelPositionProps.uiGroup == p3
 		then
@@ -65,18 +65,18 @@ function LUAUFORGE_MODULE_GLOBALS_dtO_visitDraggablePanels(p2, p3, callback)
 	end)
 end
 
-function LUAUFORGE_MODULE_GLOBALS_dtO_connect(object, p2)
+function LUAUWEAVE_MODULE_GLOBALS_dwT_connect(object, p2)
 	return { value = object, connection = object:connect(p2) }
 end
 
-function LUAUFORGE_MODULE_GLOBALS_dtO_disconnect(p2)
+function LUAUWEAVE_MODULE_GLOBALS_dwT_disconnect(p2)
 	if p2.connection then
 		p2.connection:disconnect()
 		p2.connection = nil
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_dtO_setPanelParent(p2, parent)
+function LUAUWEAVE_MODULE_GLOBALS_dwT_setPanelParent(p2, parent)
 	local v6 = parent ~= nil
 
 	if
@@ -96,7 +96,7 @@ function LUAUFORGE_MODULE_GLOBALS_dtO_setPanelParent(p2, parent)
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_dtO_setPanelEnabledWithoutReparent(p2, enabled)
+function LUAUWEAVE_MODULE_GLOBALS_dwT_setPanelEnabledWithoutReparent(p2, enabled)
 	if
 		p2.uiType == Constants.SpatialUIType.SpatialUI
 		or p2.uiType == Constants.SpatialUIType.SpatialUIRoact
@@ -111,15 +111,15 @@ function LUAUFORGE_MODULE_GLOBALS_dtO_setPanelEnabledWithoutReparent(p2, enabled
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_dtO_setPanelVisibleState(p2, p3, p4)
+function LUAUWEAVE_MODULE_GLOBALS_dwT_setPanelVisibleState(p2, p3, p4)
 	if FFlagEnableSpatialUIBottomBarFixPlaceFilter and p3 == Constants.PanelType.BottomBar then
-		LUAUFORGE_MODULE_GLOBALS_dtO_setPanelEnabledWithoutReparent(p2, p4)
+		LUAUWEAVE_MODULE_GLOBALS_dwT_setPanelEnabledWithoutReparent(p2, p4)
 		return
 	end
 
-	local LUAUFORGE_MODULE_GLOBALS_dtO_setPanelParent2 = LUAUFORGE_MODULE_GLOBALS_dtO_setPanelParent
+	local LUAUWEAVE_MODULE_GLOBALS_dwT_setPanelParent2 = LUAUWEAVE_MODULE_GLOBALS_dwT_setPanelParent
 	local v6 = if p4 then workspace else nil
-	LUAUFORGE_MODULE_GLOBALS_dtO_setPanelParent2(p2, v6)
+	LUAUWEAVE_MODULE_GLOBALS_dwT_setPanelParent2(p2, v6)
 end
 
 local class = {}
@@ -127,7 +127,7 @@ local class = {}
 class.__index = class
 
 function class:setTopBarVisible(p3, p4)
-	self.topBarVisibleValue = LUAUFORGE_MODULE_GLOBALS_dtO_connect(p3, p4)
+	self.topBarVisibleValue = LUAUWEAVE_MODULE_GLOBALS_dwT_connect(p3, p4)
 end
 
 function class:isTopBarVisible()
@@ -162,7 +162,7 @@ function class:animateBottomBarOnHeadMoveIfNeeded(p3, p4, p5)
 end
 
 function class:isGroupVisibleForPanel(p3, p4)
-	local v6 = LUAUFORGE_MODULE_GLOBALS_dtO_getUIGroupTypeForPanel(p4, p3)
+	local v6 = LUAUWEAVE_MODULE_GLOBALS_dwT_getUIGroupTypeForPanel(p4, p3)
 
 	local v7 = if v6 then self.uiGroupVisibilityMap[v6] else nil
 
@@ -182,12 +182,12 @@ function class:applyGroupPanelsEnabled(p2, p3, p4)
 		return
 	end
 
-	LUAUFORGE_MODULE_GLOBALS_dtO_visitAllPanels(p3, function(p5, p6)
+	LUAUWEAVE_MODULE_GLOBALS_dwT_visitAllPanels(p3, function(p5, p6)
 		if
-			not LUAUFORGE_MODULE_GLOBALS_dtO_isTempPanel(p5)
-			and LUAUFORGE_MODULE_GLOBALS_dtO_getUIGroupTypeForPanel(p3, p5) == p2
+			not LUAUWEAVE_MODULE_GLOBALS_dwT_isTempPanel(p5)
+			and LUAUWEAVE_MODULE_GLOBALS_dwT_getUIGroupTypeForPanel(p3, p5) == p2
 		then
-			LUAUFORGE_MODULE_GLOBALS_dtO_setPanelVisibleState(p6, p5, v7)
+			LUAUWEAVE_MODULE_GLOBALS_dwT_setPanelVisibleState(p6, p5, v7)
 		end
 	end)
 end
@@ -205,16 +205,16 @@ function class:updateAllElements(p2, p3)
 	end
 
 	self:updateAllDragBar(p2, p3)
-	LUAUFORGE_MODULE_GLOBALS_dtO_visitAllPanels(p2, function(p4, p5)
+	LUAUWEAVE_MODULE_GLOBALS_dwT_visitAllPanels(p2, function(p4, p5)
 		local v6 = p4 == Constants.PanelType.BottomBar
 
 		if topBarVisible then
 			if FFlagSpatialUIHiddenPanelRaycastFix and not self:isGroupVisibleForPanel(p4, p2) then
-				LUAUFORGE_MODULE_GLOBALS_dtO_setPanelVisibleState(p5, p4, false)
+				LUAUWEAVE_MODULE_GLOBALS_dwT_setPanelVisibleState(p5, p4, false)
 			elseif FFlagEnableSpatialUIBottomBarFixPlaceFilter and v6 then
-				LUAUFORGE_MODULE_GLOBALS_dtO_setPanelEnabledWithoutReparent(p5, true)
+				LUAUWEAVE_MODULE_GLOBALS_dwT_setPanelEnabledWithoutReparent(p5, true)
 			else
-				LUAUFORGE_MODULE_GLOBALS_dtO_setPanelParent(p5, workspace)
+				LUAUWEAVE_MODULE_GLOBALS_dwT_setPanelParent(p5, workspace)
 			end
 		elseif
 			v6
@@ -232,32 +232,32 @@ function class:updateAllElements(p2, p3)
 
 			if p5.keepVisibleWhenTopBarHidden then
 				if FFlagEnableSpatialUIBottomBarFixPlaceFilter then
-					LUAUFORGE_MODULE_GLOBALS_dtO_setPanelEnabledWithoutReparent(p5, true)
+					LUAUWEAVE_MODULE_GLOBALS_dwT_setPanelEnabledWithoutReparent(p5, true)
 				else
-					LUAUFORGE_MODULE_GLOBALS_dtO_setPanelParent(p5, workspace)
+					LUAUWEAVE_MODULE_GLOBALS_dwT_setPanelParent(p5, workspace)
 				end
 			end
 		elseif FFlagEnableSpatialUIBottomBarFixPlaceFilter and v6 then
-			LUAUFORGE_MODULE_GLOBALS_dtO_setPanelEnabledWithoutReparent(p5, false)
+			LUAUWEAVE_MODULE_GLOBALS_dwT_setPanelEnabledWithoutReparent(p5, false)
 		else
-			LUAUFORGE_MODULE_GLOBALS_dtO_setPanelParent(p5, nil)
+			LUAUWEAVE_MODULE_GLOBALS_dwT_setPanelParent(p5, nil)
 		end
 	end)
 end
 
 function class:connectPanelVisibility(p2, p3, p4, p5)
-	if LUAUFORGE_MODULE_GLOBALS_dtO_isTempPanel(p2) then
+	if LUAUWEAVE_MODULE_GLOBALS_dwT_isTempPanel(p2) then
 		return
 	end
 
 	self:disconnectPanelVisibility(p2, p4, p5)
-	local v6 = LUAUFORGE_MODULE_GLOBALS_dtO_getUIGroupTypeForPanel(p4, p2)
+	local v6 = LUAUWEAVE_MODULE_GLOBALS_dwT_getUIGroupTypeForPanel(p4, p2)
 
 	if not v6 then
 		return
 	end
 
-	self.uiGroupVisibilityMap[v6] = LUAUFORGE_MODULE_GLOBALS_dtO_connect(p3, function()
+	self.uiGroupVisibilityMap[v6] = LUAUWEAVE_MODULE_GLOBALS_dwT_connect(p3, function()
 		self:updateDragBar(p2, p4, p5)
 
 		if FFlagSpatialUIHiddenPanelRaycastFix then
@@ -272,26 +272,26 @@ function class:connectPanelVisibility(p2, p3, p4, p5)
 end
 
 function class:disconnectPanelVisibility(p2, p3, p4)
-	if LUAUFORGE_MODULE_GLOBALS_dtO_isTempPanel(p2) then
+	if LUAUWEAVE_MODULE_GLOBALS_dwT_isTempPanel(p2) then
 		return
 	end
 
-	local v6 = LUAUFORGE_MODULE_GLOBALS_dtO_getUIGroupTypeForPanel(p3, p2)
+	local v6 = LUAUWEAVE_MODULE_GLOBALS_dwT_getUIGroupTypeForPanel(p3, p2)
 
 	local v7 = if v6 then self.uiGroupVisibilityMap[v6] else nil
 
 	if v7 then
-		LUAUFORGE_MODULE_GLOBALS_dtO_disconnect(v7)
+		LUAUWEAVE_MODULE_GLOBALS_dwT_disconnect(v7)
 		self.uiGroupVisibilityMap[v6] = nil
 		self:updateDragBar(p2, p3, p4)
 	end
 end
 
 function class:updateDragBar(p2, p3, p4)
-	local v6 = LUAUFORGE_MODULE_GLOBALS_dtO_getUIGroupTypeForPanel(p3, p2)
+	local v6 = LUAUWEAVE_MODULE_GLOBALS_dwT_getUIGroupTypeForPanel(p3, p2)
 	local v7 = if v6 then p4[v6] else nil
 
-	if not v7 or not v7.dragBar or not v7.draggable or LUAUFORGE_MODULE_GLOBALS_dtO_isTempPanel(p2) then
+	if not v7 or not v7.dragBar or not v7.draggable or LUAUWEAVE_MODULE_GLOBALS_dwT_isTempPanel(p2) then
 		return
 	end
 
@@ -316,10 +316,10 @@ end
 function class:createUIGroup(object, p3, p4, p5, p6, p7)
 	local cframe = Constants.UIGROUP_INITITIAL_ROTATION_MAP[p3]
 	local uiGroup = self.uiGroups[p3]
-	local v6 = LUAUFORGE_MODULE_GLOBALS_dtO_getDragBarSafely(uiGroup)
+	local v6 = LUAUWEAVE_MODULE_GLOBALS_dwT_getDragBarSafely(uiGroup)
 
 	if p7 and cframe and v6 and v6:isEverDragged() then
-		LUAUFORGE_MODULE_GLOBALS_dtO_visitDraggablePanels(p6, p3, function(p8, p9)
+		LUAUWEAVE_MODULE_GLOBALS_dwT_visitDraggablePanels(p6, p3, function(p8, p9)
 			uiGroup.dragBarOffset *= cframe
 			p9.uiGroupElementOffset *= cframe
 		end)
@@ -336,7 +336,7 @@ function class:createUIGroup(object, p3, p4, p5, p6, p7)
 			if cframe and uiGroup2 and v7 and not v7:isEverDragged() then
 				v7:setCFrame(v7:getCFrame() * cframe:Inverse())
 				uiGroup2.dragBarOffset *= cframe:Inverse()
-				LUAUFORGE_MODULE_GLOBALS_dtO_visitDraggablePanels(p6, p3, function(p15, p16)
+				LUAUWEAVE_MODULE_GLOBALS_dwT_visitDraggablePanels(p6, p3, function(p15, p16)
 					p16.uiGroupElementOffset *= cframe:Inverse()
 				end)
 			end
@@ -364,8 +364,8 @@ function class:createUIGroup(object, p3, p4, p5, p6, p7)
 end
 
 function class:checkAndGetUIGroupTypeForTempPanel(p3, p4)
-	if LUAUFORGE_MODULE_GLOBALS_dtO_isTempPanel(p3) then
-		return (LUAUFORGE_MODULE_GLOBALS_dtO_getUIGroupTypeForPanel(p4, p3))
+	if LUAUWEAVE_MODULE_GLOBALS_dwT_isTempPanel(p3) then
+		return (LUAUWEAVE_MODULE_GLOBALS_dwT_getUIGroupTypeForPanel(p4, p3))
 	end
 
 	return nil
@@ -374,8 +374,8 @@ end
 function class:getGroupCameraCFrameIfPossible(p3, p4)
 	local groupCameraCFrameIfPossible = workspace.CurrentCamera.CFrame
 
-	if defineFastFlag and LUAUFORGE_MODULE_GLOBALS_dtO_isTempPanel(p3) then
-		local v6 = LUAUFORGE_MODULE_GLOBALS_dtO_getUIGroupTypeForPanel(p4, p3)
+	if defineFastFlag and LUAUWEAVE_MODULE_GLOBALS_dwT_isTempPanel(p3) then
+		local v6 = LUAUWEAVE_MODULE_GLOBALS_dwT_getUIGroupTypeForPanel(p4, p3)
 
 		if v6 ~= nil and self.uiGroups[v6].lastCameraCFrame then
 			groupCameraCFrameIfPossible = self.uiGroups[v6].lastCameraCFrame

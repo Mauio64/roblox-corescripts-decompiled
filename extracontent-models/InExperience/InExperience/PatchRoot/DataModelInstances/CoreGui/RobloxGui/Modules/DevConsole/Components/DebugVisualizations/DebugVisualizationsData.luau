@@ -5,8 +5,7 @@ local ChartHeaderNames = Constants.DebugVisualizationsFormatting.ChartHeaderName
 
 local DebugVisualizationsStaticContent = require(script.Parent.DebugVisualizationsStaticContent)
 local defineFastFlag = game:DefineFastFlag("SlimDevConsole2", false)
-local defineFastFlag2 = game:DefineFastFlag("SlimTintContextFilter", false)
-local defineFastFlag3 = game:DefineFastFlag("SlimTintModeTelemetry", false)
+local defineFastFlag2 = game:DefineFastFlag("SlimTintModeTelemetry", false)
 local DebugVisualizationsTelemetry = require(script.Parent.DebugVisualizationsTelemetry)
 
 local v = {
@@ -117,7 +116,7 @@ function DebugVisualizationsData:_toggleValue(p, p2)
 			service[v2.Setter](service, p2)
 			v2.Value = p2
 
-			if defineFastFlag3 and p == "SlimTintMode" then
+			if defineFastFlag2 and p == "SlimTintMode" then
 				DebugVisualizationsTelemetry.logSlimTintModeSelected(p2)
 			end
 
@@ -151,7 +150,7 @@ end
 
 function _constructInfo(p, data)
 	local v2 = nil
-	local dropDownList = nil
+	local availableTintModes = nil
 	local enumItems = nil
 
 	if defineFastFlag and data.kind == "Dropdown" then
@@ -161,23 +160,13 @@ function _constructInfo(p, data)
 
 		if success and result then
 			v2 = result[data.getter](result)
+			local availableTintModes2 = result:GetAvailableTintModes(Enum.SlimViewContext.Player, true)
+			enumItems = {}
+			availableTintModes = {}
 
-			if defineFastFlag2 then
-				local availableTintModes = result:GetAvailableTintModes(Enum.SlimViewContext.Player, true)
-				enumItems = {}
-				dropDownList = {}
-
-				for i, availableTintMode in ipairs(availableTintModes) do
-					enumItems[i] = Enum.SlimTintMode[availableTintMode]
-					dropDownList[i] = availableTintMode
-				end
-			else
-				enumItems = v2.EnumType:GetEnumItems()
-				dropDownList = {}
-
-				for i, v3 in ipairs(enumItems) do
-					dropDownList[i] = v3.Name
-				end
+			for i, availableTintMode in ipairs(availableTintModes2) do
+				enumItems[i] = Enum.SlimTintMode[availableTintMode]
+				availableTintModes[i] = availableTintMode
 			end
 		end
 	else
@@ -228,7 +217,7 @@ function _constructInfo(p, data)
 		return v3
 	end
 
-	v3.DropDownList = dropDownList
+	v3.DropDownList = availableTintModes
 	v3.EnumItems = enumItems
 	v3.Service = data.service
 	v3.Setter = data.setter

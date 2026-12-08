@@ -1,1 +1,13 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Http/Http"))
+local CorePackages = game:GetService("CorePackages")
+
+local Rodux = require(CorePackages.Packages.Rodux)
+local module = require("@luauforge/bundled/dJT")
+local module2 = require("@luauforge/bundled/dKS")
+
+return Rodux.createReducer("", {
+	[module2.name] = function(p2, p3)
+		local bundleId = p3.bundleId
+		module.isTypeOrNil(bundleId, "string", "action.bundleId from SetSignUpSelectedBundleId")
+		return bundleId
+	end
+})

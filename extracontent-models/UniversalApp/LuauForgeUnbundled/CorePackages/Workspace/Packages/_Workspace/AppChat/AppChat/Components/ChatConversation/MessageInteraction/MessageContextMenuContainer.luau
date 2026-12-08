@@ -9,7 +9,7 @@ local useGetConversationFromId = require("@game/CorePackages/Workspace/Packages/
 
 local v5 = { messageId = "", conversationId = "", inputBoxRef = nil }
 
-function LUAUFORGE_MODULE_GLOBALS_hzf_MessageContextMenuContainer(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hHE_MessageContextMenuContainer(p2)
 	local union = Cryo.Dictionary.union(v5, p2)
 
 	local v6 = useGetConversationFromId(union.conversationId)
@@ -30,4 +30,4 @@ function LUAUFORGE_MODULE_GLOBALS_hzf_MessageContextMenuContainer(p2)
 	)
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_hzf_MessageContextMenuContainer)
+return React.memo(LUAUWEAVE_MODULE_GLOBALS_hHE_MessageContextMenuContainer)

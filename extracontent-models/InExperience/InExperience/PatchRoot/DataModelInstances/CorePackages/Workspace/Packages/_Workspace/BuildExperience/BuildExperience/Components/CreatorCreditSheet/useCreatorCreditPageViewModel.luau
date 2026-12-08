@@ -1,3 +1,5 @@
+local HttpService = game:GetService("HttpService")
+
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
 local parent = BuildExperience.Parent
 
@@ -19,34 +21,25 @@ local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExpe
 
 local DataStatus = DataHydration.DataStatus
 
-local function getIsInExperience(): string -- 4 equivalent calls inferred from this helper
+local function getIsInExperience(): string -- 7 equivalent calls inferred from this helper
 	return if game.GameId == 0 then "false" else "true"
 end
 
-local function getLimitParameters(value: number?, p)
-	local limitParameters = {
-		isInExperience = getIsInExperience(), -- inferred equivalent call
-		limitType = value == nil and "none" or "custom"
-	}
-
-	if value ~= nil then
-		limitParameters.dailyLimit = tostring(value)
-	end
-
-	if type(p) ~= "table" then
-		p = nil
+local function addSaveFailureParameters(p, p2)
+	if type(p2) ~= "table" then
+		p2 = nil
 	end
 
 	local responseCode
 
-	if p ~= nil then
-		responseCode = tonumber(p.responseCode)
+	if p2 ~= nil then
+		responseCode = tonumber(p2.responseCode)
 	end
 
 	local response
 
-	if not (p == nil or type(p.response) ~= "table") then
-		response = p.response
+	if not (p2 == nil or type(p2.response) ~= "table") then
+		response = p2.response
 	end
 
 	local statusCode
@@ -56,14 +49,41 @@ local function getLimitParameters(value: number?, p)
 	end
 
 	if responseCode ~= nil then
-		limitParameters.errorCode = tostring(responseCode)
+		p.errorCode = tostring(responseCode)
 	end
 
 	if statusCode ~= nil then
-		limitParameters.httpStatus = tostring(statusCode)
+		p.httpStatus = tostring(statusCode)
+	end
+end
+
+local function getLimitParameters(value: number?, p, p2)
+	local limitParameters = {
+		isInExperience = getIsInExperience(), -- inferred equivalent call
+		limitType = value == nil and "none" or "custom",
+		previousLimitType = p.dailyLimitSet and "custom" or "none"
+	}
+
+	if value ~= nil then
+		limitParameters.dailyLimit = tostring(value)
 	end
 
+	if p.dailyLimitSet then
+		limitParameters.previousDailyLimit = tostring(p.dailyLimit)
+	end
+
+	addSaveFailureParameters(limitParameters, p2)
 	return limitParameters
+end
+
+local function getToggleParameters(flag: boolean, p) -- 1 equivalent call inferred from this helper
+	local toggleParameters = {
+		isInExperience = getIsInExperience(), -- inferred equivalent call
+		enabled = flag and "true" or "false"
+	}
+
+	addSaveFailureParameters(toggleParameters, p)
+	return toggleParameters
 end
 
 local function useCreatorCreditPageViewModel()
@@ -100,6 +120,8 @@ local function useCreatorCreditPageViewModel()
 
 	if v6 and v6.dailyLimitSet then
 		dailyLimit = v6.dailyLimit
+	else
+		dailyLimit = nil
 	end
 
 	local hasLimitConfigured = v6 ~= nil
@@ -150,23 +172,53 @@ local function useCreatorCreditPageViewModel()
 			dailyLimitSet = v6.dailyLimitSet,
 			dailyLimit = v6.dailyLimit
 		}):andThen(function()
+			if FFlagBuildExperienceAdsAndRobuxTelemetry then
+				sendBuildExperienceEvent("CREATOR_CREDIT_ADDITIONAL_USAGE_TOGGLE_SUCCESS", {}, {
+					isInExperience = getIsInExperience(), -- inferred equivalent call
+					enabled = additionalUsageEnabled and "true" or "false"
+				})
+			end
+
 			v9(v10, false)
-		end):catch(function()
+		end):catch(function(p)
+			if FFlagBuildExperienceAdsAndRobuxTelemetry then
+				local toggleParameters = getToggleParameters(additionalUsageEnabled, p) -- inferred equivalent call
+				sendBuildExperienceEvent("CREATOR_CREDIT_ADDITIONAL_USAGE_TOGGLE_FAILURE", {}, toggleParameters)
+			end
+
 			v9(v10, true)
 		end)
 	end, { v8, creatorCreditStore, v9, state2, v6, v7 })
-	local onOpenLimitSheet = React.useCallback(function()
+	local useCallback = React.useCallback
+	local function fn()
 		if v7 and not state2 then
+			if FFlagBuildExperienceAdsAndRobuxTelemetry then
+				sendBuildExperienceEvent("CREATOR_CREDIT_LIMIT_SHEET_OPEN", {}, {
+					isInExperience = getIsInExperience(), -- inferred equivalent call
+					mode = dailyLimit == nil and "set" or "manage"
+				})
+			end
+
 			setState3(false)
 			setState(true)
 		end
-	end, { state2, v7 })
+	end
+
+	local v10
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		v10 = dailyLimit
+	end
+
+	local onOpenLimitSheet = useCallback(fn, { state2, v7, v10 })
+
 	local onConfirm = React.useCallback(function(value: number?)
 		if not v7 or state2 or v6 == nil then
 			return
 		end
 
-		local v10 = v8()
+		local v11 = v6
+		local v12 = v8()
 
 		creatorCreditStore.setDailyLimit({
 			additionalUsageEnabled = v6.additionalUsageEnabled,
@@ -174,53 +226,60 @@ local function useCreatorCreditPageViewModel()
 			dailyLimit = value or 0
 		}):andThen(function()
 			if FFlagBuildExperienceAdsAndRobuxTelemetry then
-				local v11 = value
-				local v12 = {
-					isInExperience = getIsInExperience(), -- inferred equivalent call
-					limitType = v11 == nil and "none" or "custom"
-				}
-
-				if v11 ~= nil then
-					v12.dailyLimit = tostring(v11)
-				end
-
-				sendBuildExperienceEvent("CREATOR_CREDIT_LIMIT_SAVE_SUCCESS", {}, v12)
+				sendBuildExperienceEvent("CREATOR_CREDIT_LIMIT_SAVE_SUCCESS", {}, getLimitParameters(value, v11))
 			end
 
-			if ref.current == v10 then
-				v9(v10, false)
+			if ref.current == v12 then
+				v9(v12, false)
 				setState(false)
 			end
 		end):catch(function(p)
 			if FFlagBuildExperienceAdsAndRobuxTelemetry then
-				sendBuildExperienceEvent("CREATOR_CREDIT_LIMIT_SAVE_FAILURE", {}, getLimitParameters(value, p))
+				sendBuildExperienceEvent("CREATOR_CREDIT_LIMIT_SAVE_FAILURE", {}, getLimitParameters(value, v11, p))
 			end
 
-			v9(v10, true)
+			v9(v12, true)
 		end)
 	end, { v8, creatorCreditStore, v9, state2, v6, v7 })
-	local onCancel = React.useCallback(function()
+	local useCallback2 = React.useCallback
+	local function fn2()
+		if FFlagBuildExperienceAdsAndRobuxTelemetry and not state2 then
+			sendBuildExperienceEvent("CREATOR_CREDIT_LIMIT_SHEET_CANCEL", {}, {
+				isInExperience = getIsInExperience() -- inferred equivalent call
+			})
+		end
+
 		setState(false)
-	end, {})
-	local v10 = React.useCallback(function()
+	end
+
+	local v11
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		v11 = state2
+	end
+
+	local onCancel = useCallback2(fn2, { v11 })
+	local v12 = React.useCallback(function()
 		if FFlagBuildExperienceModelPicker then
 			GetBuildCreatorCreditRefreshStore(false).refresh()
 		else
 			creatorCreditStore.refreshQuotaSummary():catch(function() end)
 		end
 	end, { creatorCreditStore })
-	local v11 = useOpenBuyRobuxWebView(v10)
+	local v13 = useOpenBuyRobuxWebView(v12)
 	local onOpenBuyRobux
 
 	if FFlagBuildExperienceAdsAndRobuxTelemetry then
 		onOpenBuyRobux = React.useCallback(function()
+			local guid = HttpService:GenerateGUID(false)
 			sendBuildExperienceEvent("BUY_ROBUX_CLICK", {}, {
 				context = "creator_credit_page",
-				isInExperience = getIsInExperience() -- inferred equivalent call
+				isInExperience = getIsInExperience(), -- inferred equivalent call
+				buyRobuxAttemptId = guid
 			})
 
-			v11()
-		end, { v11 })
+			v13({ id = guid, context = "creator_credit_page" })
+		end, { v13 })
 	end
 
 	if FFlagBuildExperienceModelPicker then
@@ -228,7 +287,7 @@ local function useCreatorCreditPageViewModel()
 			return GetBuildCreatorCreditRefreshStore(false).acquire()
 		end, {})
 	else
-		useRefreshCreatorCreditOnUnhide(v10)
+		useRefreshCreatorCreditOnUnhide(v12)
 	end
 
 	local pageProps = {
@@ -276,10 +335,10 @@ local function useCreatorCreditPageViewModel()
 
 	if FFlagBuildExperienceAdsAndRobuxTelemetry then
 		if onOpenBuyRobux == nil then
-			onOpenBuyRobux = v11
+			onOpenBuyRobux = v13
 		end
 	else
-		onOpenBuyRobux = v11
+		onOpenBuyRobux = v13
 	end
 
 	pageProps.onOpenBuyRobux = onOpenBuyRobux

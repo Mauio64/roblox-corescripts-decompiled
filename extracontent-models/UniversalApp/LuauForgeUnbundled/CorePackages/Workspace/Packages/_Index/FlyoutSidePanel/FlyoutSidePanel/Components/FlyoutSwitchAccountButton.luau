@@ -4,10 +4,13 @@ local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Fly
 local button = Foundation.Button
 local buttonVariant = Foundation.Enums.ButtonVariant
 local buttonSize = Foundation.Enums.ButtonSize
+local inputSize = Foundation.Enums.InputSize
 
 local flyoutAccountSwitcherIXP = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SharedExperimentDefinition").FlyoutAccountSwitcherIXP
 
-local fFlagCTAChangeMorePageFlyoutButtonText = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SharedFlags").FFlagCTAChangeMorePageFlyoutButtonText
+local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SharedFlags")
+local fFlagCTAChangeMorePageFlyoutButtonText = SharedFlags.FFlagCTAChangeMorePageFlyoutButtonText
+local fFlagFlyoutMediumBottomActionButtons = SharedFlags.FFlagFlyoutMediumBottomActionButtons
 
 local function FlyoutSwitchAccountButton(props)
 	local useCallback = React.useCallback
@@ -29,16 +32,22 @@ local function FlyoutSwitchAccountButton(props)
 		title = fFlagCTAChangeMorePageFlyoutButtonText and "Authentication.AccountSwitch.Header.SwitchAccountSentenceCase" or "Authentication.AccountSwitch.Action.SwitchAccount"
 	})
 
-	return React.createElement(button, {
+	local createElement = React.createElement
+	local v10 = {
 		testId = "--core-ui-flyout-button-switch-account",
 		text = v8.title,
 		variant = buttonVariant.Standard,
 		LayoutOrder = props.layoutOrder,
 		onActivated = v7,
 		isDisabled = false,
-		size = buttonSize.Large,
-		width = UDim.new(1, 0)
-	})
+		size = 0,
+		width = 0
+	}
+
+	local v11 = if fFlagFlyoutMediumBottomActionButtons then inputSize.Medium else buttonSize.Large
+	v10.size = v11
+	v10.width = UDim.new(1, 0)
+	return createElement(button, v10)
 end
 
 return FlyoutSwitchAccountButton

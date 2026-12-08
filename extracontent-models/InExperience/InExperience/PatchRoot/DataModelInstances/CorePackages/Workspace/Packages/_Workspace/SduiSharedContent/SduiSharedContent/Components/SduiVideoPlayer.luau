@@ -9,6 +9,8 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppHomeMomentVideoFallback = SharedFlags.FFlagLuaAppHomeMomentVideoFallback
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagLuaAppVideoPlayerTrimAndMusic = SharedFlags2.FFlagLuaAppVideoPlayerTrimAndMusic
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagPromptsVideoSheetSupport = SharedFlags3.FFlagPromptsVideoSheetSupport
 
 local v = { PlayWhenReady = "PlayWhenReady" }
 
@@ -32,7 +34,7 @@ local function asString(p) -- 2 equivalent calls inferred from this helper
 	return (tostring(p))
 end
 
-local function normalizeAssetId(videoAssetId: string?) -- 1 equivalent call inferred from this helper
+local function normalizeAssetId(videoAssetId: string?) -- 2 equivalent calls inferred from this helper
 	if videoAssetId == nil or videoAssetId == "" then
 		return nil
 	end
@@ -58,14 +60,24 @@ local function SduiVideoPlayer(props)
 
 	if shouldStartPlayback == nil then
 		if (playbackBehavior or v.PlayWhenReady) == v.PlayWhenReady then
-			v3 = true
 			shouldStartPlayback = true
+			v3 = true
 		else
-			v3 = false
 			shouldStartPlayback = false
+			v3 = false
 		end
 	else
 		v3 = true
+	end
+
+	local v4
+
+	if FFlagPromptsVideoSheetSupport then
+		v4 = props
+	end
+
+	if FFlagPromptsVideoSheetSupport and v4 ~= nil and v4.exclusivePlaybackEnabled ~= nil then
+		shouldStartPlayback = v4.exclusivePlaybackEnabled
 	end
 
 	local source = asString(findAnalyticsFieldInAncestors("source", props.analyticsContext)) -- inferred equivalent call
@@ -141,7 +153,7 @@ local function SduiVideoPlayer(props)
 
 	local createElement = React.createElement
 	local videoPlayer = VideoUtils.VideoPlayer
-	local v4 = {
+	local v5 = {
 		video = assetId,
 		accessContext = 0,
 		trimStartTime = 0,
@@ -160,6 +172,8 @@ local function SduiVideoPlayer(props)
 		cornerRadius = 0,
 		onVideoLoaded = 0,
 		onVideoLooped = 0,
+		onExclusiveVideoEnded = 0,
+		onVideoLoadFailed = 0,
 		videoAnalyticsContext = 0
 	}
 	local accessContext
@@ -168,49 +182,108 @@ local function SduiVideoPlayer(props)
 		accessContext = props.accessContext
 	end
 
-	v4.accessContext = accessContext
+	v5.accessContext = accessContext
 	local trimStartTime
 
 	if FFlagLuaAppVideoPlayerTrimAndMusic then
 		trimStartTime = props.trimStartTime
 	end
 
-	v4.trimStartTime = trimStartTime
+	v5.trimStartTime = trimStartTime
 	local trimEndTime
 
 	if FFlagLuaAppVideoPlayerTrimAndMusic then
 		trimEndTime = props.trimEndTime
 	end
 
-	v4.trimEndTime = trimEndTime
+	v5.trimEndTime = trimEndTime
 	local musicAssetId
 
 	if FFlagLuaAppVideoPlayerTrimAndMusic then
 		musicAssetId = props.musicAssetId
 	end
 
-	v4.musicAssetId = musicAssetId
+	v5.musicAssetId = musicAssetId
 	local musicStartTime
 
 	if FFlagLuaAppVideoPlayerTrimAndMusic then
 		musicStartTime = props.musicStartTime
 	end
 
-	v4.musicStartTime = musicStartTime
-	v4.thumbnail = props.loadingImage
-	v4.thumbnailComponentOverride = defaultLoadingImageComponent
-	v4.shouldStartPlayback = shouldStartPlayback
-	v4.muted = muted
-	v4.looped = looped
-	v4.disableActivation = v2
-	v4.hideCenterPlayButton = v2
-	v4.Size = UDim2.fromScale(1, 1)
-	v4.ScaleType = scaleType
-	v4.cornerRadius = props.cornerRadius
-	v4.onVideoLoaded = props.onVideoLoaded
-	v4.onVideoLooped = props.onVideoLooped
-	v4.videoAnalyticsContext = videoAnalyticsContext
-	return createElement(videoPlayer, v4)
+	v5.musicStartTime = musicStartTime
+	v5.thumbnail = props.loadingImage
+	v5.thumbnailComponentOverride = defaultLoadingImageComponent
+	v5.shouldStartPlayback = shouldStartPlayback
+	v5.muted = muted
+	v5.looped = looped
+	v5.disableActivation = v2
+	v5.hideCenterPlayButton = v2
+	v5.Size = UDim2.fromScale(1, 1)
+	v5.ScaleType = scaleType
+	v5.cornerRadius = props.cornerRadius
+	v5.onVideoLoaded = props.onVideoLoaded
+	v5.onVideoLooped = props.onVideoLooped
+	local onExclusiveVideoEnded
+
+	if FFlagPromptsVideoSheetSupport and v4 ~= nil then
+		onExclusiveVideoEnded = v4.onExclusiveVideoEnded
+	end
+
+	v5.onExclusiveVideoEnded = onExclusiveVideoEnded
+	local onVideoLoadFailed
+
+	if FFlagPromptsVideoSheetSupport and v4 ~= nil then
+		onVideoLoadFailed = v4.onExclusiveVideoLoadFailed
+	end
+
+	v5.onVideoLoadFailed = onVideoLoadFailed
+
+	v5.videoAnalyticsContext = videoAnalyticsContext
+	return createElement(videoPlayer, v5)
+end
+
+local function StandaloneSduiVideoPlayer(props)
+	local assetId = normalizeAssetId(props.videoAssetId) -- inferred equivalent call
+	local v2 = props.disableControls == nil or props.disableControls
+	local playbackBehavior = props.playbackBehavior
+	local v3 = props.isPlaybackEnabledByClient
+
+	if v3 == nil then
+		v3 = (playbackBehavior or v.PlayWhenReady) == v.PlayWhenReady
+	end
+
+	local v4 = props.loadingImage ~= nil and props.loadingImage ~= "" or props.defaultLoadingImageComponent ~= nil
+	local exclusivePlaybackEnabled, onExclusiveVideoLoadFailed = VideoUtils.useExclusiveVideoPlayback(
+		v3 and assetId ~= nil,
+		props.sduiContext.appPage,
+		v4,
+		assetId
+	)
+
+	local clone = table.clone(props)
+	clone.exclusivePlaybackEnabled = exclusivePlaybackEnabled
+	local onExclusiveVideoEnded
+
+	if v2 then
+		onExclusiveVideoEnded = onExclusiveVideoLoadFailed
+	end
+
+	clone.onExclusiveVideoEnded = onExclusiveVideoEnded
+	clone.onExclusiveVideoLoadFailed = onExclusiveVideoLoadFailed
+
+	return React.createElement(SduiVideoPlayer, clone)
+end
+
+local function SduiVideoPlayerWithExclusivePlayback(p)
+	if p.isPlaybackEnabledByClient == nil then
+		return React.createElement(StandaloneSduiVideoPlayer, p)
+	end
+
+	return React.createElement(SduiVideoPlayer, p)
+end
+
+if FFlagPromptsVideoSheetSupport then
+	return SduiVideoPlayerWithExclusivePlayback
 end
 
 return SduiVideoPlayer

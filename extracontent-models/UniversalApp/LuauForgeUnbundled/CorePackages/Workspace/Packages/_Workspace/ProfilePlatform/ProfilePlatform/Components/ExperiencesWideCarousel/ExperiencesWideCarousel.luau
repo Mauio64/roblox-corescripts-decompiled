@@ -13,8 +13,8 @@ local TextKeys = require("@game/CorePackages/Workspace/Packages/_Workspace/Profi
 
 local useProfileWrapperContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Contexts/useProfileWrapperContext")
 local useProfileAnalyticsContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Contexts/useProfileAnalyticsContext")
-local module7 = require("@luauforge/bundled/foj")
-local module8 = require("@luauforge/bundled/fuE")
+local module7 = require("@luauforge/bundled/fwt")
+local module8 = require("@luauforge/bundled/fCz")
 local useSendItemImpressions = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useSendItemImpressions")
 local formatExperienceDetailsForImpressions = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/formatExperienceDetailsForImpressions")
 local useProfileJsonComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useProfileJsonComponent")

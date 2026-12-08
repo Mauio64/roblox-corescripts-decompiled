@@ -1,22 +1,6 @@
-local CorePackages = game:GetService("CorePackages")
-local Cryo = require(CorePackages.Packages.Cryo)
+local makeActionCreator = require("@luauforge/bundled/dDA").makeActionCreator
+require("@luauforge/bundled/dDt")
 
-local module = require("@luauforge/bundled/dIr")
-
-local module2 = require("@luauforge/bundled/dIs")
-
-return function(p2, data)
-	local joined = p2 or { count = 0, limit = 0 }
-
-	assert(joined, "")
-
-	if data.type == module.name then
-		return (Cryo.Dictionary.join(joined, { count = data.count }))
-	end
-
-	if data.type == module2.name then
-		joined = Cryo.Dictionary.join(joined, { limit = data.limit })
-	end
-
-	return joined
-end
+return makeActionCreator("ClearFeedItemRenderedRows", function(p2, p3, p4, p5)
+	return { appPage = p2, secondaryKey = p3, feedItemPosition = p4, feedItem = p5 }
+end)

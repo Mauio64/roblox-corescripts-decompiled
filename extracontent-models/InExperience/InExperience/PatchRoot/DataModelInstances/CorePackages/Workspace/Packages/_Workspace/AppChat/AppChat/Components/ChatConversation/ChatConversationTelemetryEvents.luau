@@ -6,6 +6,7 @@ require(AppChat.Analytics.Enums.ConversationActionType)
 require(parent.SocialLuaAnalytics)
 local DefaultTelemetryEvents = require(AppChat.Telemetry.DefaultTelemetryEvents)
 local FFlagAppChatEnableMessageContextMenu = require(AppChat.Flags.FFlagAppChatEnableMessageContextMenu)
+require(script.Parent.MessageReactions.ReactionTelemetryConstants)
 
 local namedCounterConfigurationNoEmittedInfo = DefaultTelemetryEvents.namedCounterConfigurationNoEmittedInfo
 local namedCounterConfigurationAndFormat = DefaultTelemetryEvents.namedCounterConfigurationAndFormat
@@ -158,6 +159,7 @@ local ChatConversationTelemetryEvents = {
 	ConversationInputBarReplyComposeCancelBtnActivated = 0,
 	ConversationMessageFtuxTooltipImpression = 0,
 	ConversationMessageFtuxTooltipDismissed = 0,
+	FriendsChatReaction = 0,
 	GameCardThumbnailClicked = 0,
 	GameCardPlayButtonClicked = 0,
 	GameCardMetadataClicked = 0
@@ -222,6 +224,30 @@ ChatConversationTelemetryEvents.ConversationMessageFtuxTooltipDismissed = Teleme
 		end),
 		DefaultTelemetryEvents.eventIngestWithFormatFunction(function(p)
 			return { tooltipVariant = p.tooltipVariant }
+		end)
+	}
+})
+
+ChatConversationTelemetryEvents.FriendsChatReaction = Telemetry.new({
+	name = "FriendsChatReaction",
+	description = "A reaction bar or who-reacted list showing, or a reaction being sent, removed or clicked.",
+	lastUpdated = { 2026, 11, 24 },
+	backendsList = {
+		namedCounterConfigurationAndFormat("AppChat.ChatConversation.Reaction", function(p)
+			return { event_type = p.event_type, component = p.component }
+		end),
+		DefaultTelemetryEvents.eventIngestWithFormatFunction(function(data)
+			return {
+				event_id = data.event_id,
+				event_type = data.event_type,
+				component = data.component,
+				emoji_id = data.emoji_id,
+				message_id = data.message_id,
+				message_sender_user_id = data.message_sender_user_id,
+				is_locked = data.is_locked,
+				recipient_ids = data.recipient_ids,
+				extra_json = data.extra_json
+			}
 		end)
 	}
 })

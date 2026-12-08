@@ -3,7 +3,7 @@ local function getSidebarWidth(p: number): number
 		return 216
 	end
 
-	return if p < 1140 then 256 else 288
+	return if p < 1140 then 256 else 327
 end
 
 return getSidebarWidth

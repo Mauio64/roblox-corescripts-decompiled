@@ -7,9 +7,7 @@ local Signals = require(parent.Signals)
 local SignalsReact = require(parent.SignalsReact)
 
 local Foundation = require(parent.Foundation)
-local Radius = Foundation.Enums.Radius
 local useTokens = Foundation.Hooks.useTokens
-local Skeleton = Foundation.Skeleton
 local View = Foundation.View
 
 local PeopleService = require(parent.PeopleService)
@@ -18,50 +16,15 @@ require(PeopleReactView.Stores.GetScrollingFrameStore)
 
 local PersonCard = require(PeopleReactView.Components.Card.PersonCard)
 local LazyScrollingComponent = require(PeopleReactView.Components.Common.LazyScrollingComponent)
+local getPersonCardHeight = require(PeopleReactView.Utils.getPersonCardHeight)
 
-local service = PeopleService.getService("Flags")
-local getFFlagPeoplePageEnablePersonSignalStore = service.GetFFlagPeoplePageEnablePersonSignalStore
-local fFlagPeoplePageRemoveSkeletons = service.FFlagPeoplePageRemoveSkeletons
-local fFlagPeoplePageRemoveUseMemoElements = service.FFlagPeoplePageRemoveUseMemoElements
+local getFFlagPeoplePageEnablePersonSignalStore = PeopleService.getService("Flags").GetFFlagPeoplePageEnablePersonSignalStore
+
+local SharedFlags = require(parent.SharedFlags)
+local FFlagDeferPeoplePageContentsBesideSideSheet = SharedFlags.FFlagDeferPeoplePageContentsBesideSideSheet
 
 local memo = React.memo(function(p)
-	local v = useTokens()
-
-	if fFlagPeoplePageRemoveSkeletons then
-		return React.createElement(View, { tag = "bg-surface-100 radius-medium", Size = p.size })
-	end
-
-	return React.createElement(View, { tag = "col bg-surface-100 radius-medium", Size = p.size }, {
-		ThumbnailContainer = React.createElement(
-			View,
-			{ tag = "size-full aspect-1-1 padding-small", LayoutOrder = 1 },
-			{
-				ThumbnailSkeleton = React.createElement(Skeleton, {
-					Size = UDim2.fromScale(1, 1),
-					radius = Radius.Small
-				})
-			}
-		),
-		Details = React.createElement(
-			View,
-			{
-				tag = "size-full-1400 col align-y-center gap-xsmall padding-x-small",
-				LayoutOrder = 2
-			},
-			{
-				NameSkeleton = React.createElement(Skeleton, {
-					Size = UDim2.new(0.9, 0, 0, v.Size.Size_350),
-					radius = Radius.Small,
-					LayoutOrder = 1
-				}),
-				HandleSkeleton = React.createElement(Skeleton, {
-					Size = UDim2.new(0.6, 0, 0, v.Size.Size_350),
-					radius = Radius.Small,
-					LayoutOrder = 2
-				})
-			}
-		)
-	})
+	return React.createElement(View, { tag = "bg-surface-100 radius-medium", Size = p.size })
 end)
 
 return React.memo(function(props)
@@ -82,98 +45,32 @@ return React.memo(function(props)
 
 	if ReactIs.isBinding(props.width) then
 		size = props.width:map(function(p: number)
-			return UDim2.new(0, p, 0, p + v.Size.Size_1400)
+			if FFlagDeferPeoplePageContentsBesideSideSheet then
+				return (UDim2.fromOffset(p, getPersonCardHeight(p, v)))
+			end
+
+			return (UDim2.new(0, p, 0, p + v.Size.Size_1400))
 		end)
+	elseif FFlagDeferPeoplePageContentsBesideSideSheet then
+		size = UDim2.fromOffset(props.width, getPersonCardHeight(props.width, v))
 	else
 		size = UDim2.new(0, props.width, 0, props.width + v.Size.Size_1400)
 	end
 
-	local personCard
+	local element = React.createElement(PersonCard, {
+		width = props.width,
+		person = props.person,
+		showTooltip = props.showTooltip,
+		onDismissTooltip = props.onDismissTooltip,
+		shouldShowMenu = props.shouldShowMenu,
+		layoutOrder = props.layoutOrder,
+		isCompactCardLayout = props.isCompactCardLayout
+	})
 
-	if fFlagPeoplePageRemoveUseMemoElements then
-		personCard = React.createElement(PersonCard, {
-			width = props.width,
-			person = props.person,
-			showTooltip = props.showTooltip,
-			onDismissTooltip = props.onDismissTooltip,
-			shouldShowMenu = props.shouldShowMenu,
-			layoutOrder = props.layoutOrder,
-			isCompactCardLayout = props.isCompactCardLayout
-		})
-	else
-		personCard = React.useMemo(function()
-			return React.createElement(PersonCard, {
-				width = props.width,
-				person = props.person,
-				showTooltip = props.showTooltip,
-				onDismissTooltip = props.onDismissTooltip,
-				shouldShowMenu = props.shouldShowMenu,
-				layoutOrder = props.layoutOrder,
-				isCompactCardLayout = props.isCompactCardLayout
-			})
-		end, {
-			props.width,
-			props.person,
-			props.showTooltip,
-			props.onDismissTooltip,
-			props.shouldShowMenu,
-			props.layoutOrder,
-			props.isCompactCardLayout
-		})
-	end
-
-	local placeholder
-
-	if fFlagPeoplePageRemoveUseMemoElements then
-		placeholder = React.createElement(memo, { size = size })
-	else
-		placeholder = React.useMemo(function()
-			if fFlagPeoplePageRemoveSkeletons then
-				return React.createElement(View, {
-					tag = "bg-surface-100 radius-medium",
-					Size = size
-				})
-			end
-
-			return React.createElement(View, {
-				tag = "col bg-surface-100 radius-medium",
-				Size = size
-			}, {
-				ThumbnailContainer = React.createElement(
-					View,
-					{ tag = "size-full aspect-1-1 padding-small", LayoutOrder = 1 },
-					{
-						ThumbnailSkeleton = React.createElement(Skeleton, {
-							Size = UDim2.fromScale(1, 1),
-							radius = Radius.Small
-						})
-					}
-				),
-				Details = React.createElement(
-					View,
-					{
-						tag = "size-full-1400 col align-y-center gap-xsmall padding-x-small",
-						LayoutOrder = 2
-					},
-					{
-						NameSkeleton = React.createElement(Skeleton, {
-							Size = UDim2.new(0.9, 0, 0, v.Size.Size_350),
-							radius = Radius.Small,
-							LayoutOrder = 1
-						}),
-						HandleSkeleton = React.createElement(Skeleton, {
-							Size = UDim2.new(0.6, 0, 0, v.Size.Size_350),
-							radius = Radius.Small,
-							LayoutOrder = 2
-						})
-					}
-				)
-			})
-		end, { size, v })
-	end
+	local element2 = React.createElement(memo, { size = size })
 
 	if not props.scrollingFrameStore then
-		return personCard
+		return element
 	end
 
 	local createElement = React.createElement
@@ -181,7 +78,7 @@ return React.memo(function(props)
 		scrollingFrameAbsolutePositionY = props.scrollingFrameStore.getAbsolutePositionY,
 		scrollingFrameAbsoluteSizeY = props.scrollingFrameStore.getAbsoluteSizeY,
 		scrollingFrameCanvasPositionY = props.scrollingFrameStore.getCanvasPositionY,
-		placeholder = placeholder,
+		placeholder = element2,
 		placeholderLayoutOrder = 0
 	}
 
@@ -190,5 +87,5 @@ return React.memo(function(props)
 	end
 
 	v2.placeholderLayoutOrder = placeholderLayoutOrder
-	return createElement(LazyScrollingComponent, v2, { PersonCard = personCard })
+	return createElement(LazyScrollingComponent, v2, { PersonCard = element })
 end)

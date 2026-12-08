@@ -4,9 +4,6 @@ local LinkingProtocol = require("@game/CorePackages/Workspace/Packages/_Workspac
 local linkingProtocol = LinkingProtocol.LinkingProtocol
 local adConsentAttributionAdapter = LinkingProtocol.AdConsentAttributionAdapter
 local readCachedAdConsentRegion = LinkingProtocol.readCachedAdConsentRegion
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/SettingsSdui/SharedFlags")
-local fFlagEnableAdConsentUserSettingsPublish = SharedFlags.FFlagEnableAdConsentUserSettingsPublish
-local fFlagAdConsentForwardCachedRegion = SharedFlags.FFlagAdConsentForwardCachedRegion
 
 local SduiCoreSystem = require("@game/CorePackages/Workspace/Packages/_Workspace/SettingsSdui/SduiCoreSystem")
 local sduiActionType = SduiCoreSystem.SduiActionType
@@ -58,27 +55,21 @@ return function(p2, p3, p4, p5)
 	end
 
 	local success, result = pcall(function()
-		local v5 = updateUserSettings(settings2, auditData)
+		updateUserSettings(settings2, auditData):andThen(function()
+			local allowSellShareData = settings2.allowSellShareData
 
-		if fFlagEnableAdConsentUserSettingsPublish then
-			v5 = v5:andThen(function()
-				local allowSellShareData = settings2.allowSellShareData
-
-				if allowSellShareData ~= nil then
-					local v6 = if fFlagAdConsentForwardCachedRegion then readCachedAdConsentRegion() else nil
-					adConsentAttributionAdapter.resolveAndPublish(
-						linkingProtocol.default,
-						"ConsentChanged",
-						function()
-							return allowSellShareData
-						end,
-						v6
-					)
-				end
-			end)
-		end
-
-		v5:catch(function(p6)
+			if allowSellShareData ~= nil then
+				local v5 = readCachedAdConsentRegion()
+				adConsentAttributionAdapter.resolveAndPublish(
+					linkingProtocol.default,
+					"ConsentChanged",
+					function()
+						return allowSellShareData
+					end,
+					v5
+				)
+			end
+		end):catch(function(p6)
 			p4.dependencies.logger.reportError(
 				sduiErrorType.FailedToExecuteAction,
 				{ name = sduiActionType.UpdateUserSettings, message = tostring(p6) },

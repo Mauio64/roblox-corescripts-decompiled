@@ -61,7 +61,6 @@ if not Players.LocalPlayer then
 	Players:GetPropertyChangedSignal("LocalPlayer"):Wait()
 end
 
-local FFlagAddNewPlayerListFocusNav = PlayerList.Flags.FFlagAddNewPlayerListFocusNav
 local FStringPlayerListOverrideType = require(parent.Flags.FStringPlayerListOverrideType)
 
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
@@ -76,7 +75,6 @@ local FFlagAddNewPlayerListMobileFocusNav = PlayerList.Flags.FFlagAddNewPlayerLi
 local FFlagEnableMobilePlayerListOnConsole = PlayerList.Flags.FFlagEnableMobilePlayerListOnConsole
 local FFlagEnableMobilePlayerListOnGamepad = PlayerList.Flags.FFlagEnableMobilePlayerListOnGamepad
 local isReskinConsoleMobileRoute = PlayerList.Common.isReskinConsoleMobileRoute
-local FFlagPlayerListUseMobileOnSmallDisplay = PlayerList.Flags.FFlagPlayerListUseMobileOnSmallDisplay
 local FFlagPlayerListIgnoreDevGamepadBindings = PlayerList.Flags.FFlagPlayerListIgnoreDevGamepadBindings
 
 local SharedFlags4 = require(CorePackages.Workspace.Packages.SharedFlags)
@@ -135,7 +133,7 @@ local function isLargeConsoleLayout(preferredInput) -- 6 equivalent calls inferr
 end
 
 local function isSmallTouchScreen(preferredInput) -- 1 equivalent call inferred from this helper
-	local v = FFlagPlayerListUseMobileOnSmallDisplay and GuiService.ViewportDisplaySize == Enum.DisplaySize.Small
+	local v = FFlagAddNewPlayerListMobileFocusNav and GuiService.ViewportDisplaySize == Enum.DisplaySize.Small
 	return Utility:IsSmallTouchScreen()
 		or isLargeConsoleLayout(preferredInput) -- inferred equivalent call
 		or v and isTouchOrGamepadInput(preferredInput) -- inferred equivalent call
@@ -190,7 +188,7 @@ function PlayerListController.new()
 	coroutine.wrap(function()
 		local store = object.store
 		local preferredInput = UserInputService.PreferredInput
-		local v = FFlagPlayerListUseMobileOnSmallDisplay and GuiService.ViewportDisplaySize == Enum.DisplaySize.Small
+		local v = FFlagAddNewPlayerListMobileFocusNav and GuiService.ViewportDisplaySize == Enum.DisplaySize.Small
 		store:dispatch(SetSmallTouchDevice(Utility:IsSmallTouchScreen() or isLargeConsoleLayout(preferredInput) or v and isTouchOrGamepadInput(preferredInput) or FStringPlayerListOverrideType == "mobile")) -- inferred equivalent call
 	end)()
 
@@ -270,10 +268,7 @@ function PlayerListController.new()
 	object:_updateMounted()
 
 	object.SetVisibleChangedEvent = Instance.new("BindableEvent")
-
-	if FFlagAddNewPlayerListFocusNav then
-		object.VisibilityChangedEvent = Instance.new("BindableEvent")
-	end
+	object.VisibilityChangedEvent = Instance.new("BindableEvent")
 
 	if FFlagTopBarSignalizeSetCores then
 		object.disposeEffect = Signals.createEffect(function(p)
@@ -290,7 +285,7 @@ function PlayerListController.new()
 			object.SetVisibleChangedEvent:Fire(p.displayOptions.setVisible)
 		end
 
-		if FFlagAddNewPlayerListFocusNav and p.displayOptions.isVisible ~= p2.displayOptions.isVisible then
+		if p.displayOptions.isVisible ~= p2.displayOptions.isVisible then
 			object.VisibilityChangedEvent:Fire(p.displayOptions.isVisible)
 		end
 	end)
@@ -423,7 +418,7 @@ function PlayerListController:_setupReskin()
 	local v = translate("InGame.PlayerList.Leaderboard", "Leaderboard") -- inferred equivalent call
 	local preferredInput = UserInputService.PreferredInput
 	local isTenFoot = resolveIsTenFoot(preferredInput) -- inferred equivalent call
-	local v2 = FFlagPlayerListUseMobileOnSmallDisplay and GuiService.ViewportDisplaySize == Enum.DisplaySize.Small
+	local v2 = FFlagAddNewPlayerListMobileFocusNav and GuiService.ViewportDisplaySize == Enum.DisplaySize.Small
 	local isSmallTouchDevice = Utility:IsSmallTouchScreen()
 		or isLargeConsoleLayout(preferredInput) -- inferred equivalent call
 		or v2 and isTouchOrGamepadInput(preferredInput) -- inferred equivalent call
@@ -782,8 +777,7 @@ function PlayerListController:_setupReskin()
 
 	if FFlagEnableMobilePlayerListOnGamepad then
 		local function onPreferredInputChanged(preferredInput2)
-			local v5 = FFlagPlayerListUseMobileOnSmallDisplay
-				and GuiService.ViewportDisplaySize == Enum.DisplaySize.Small
+			local v5 = FFlagAddNewPlayerListMobileFocusNav and GuiService.ViewportDisplaySize == Enum.DisplaySize.Small
 			local v6 = Utility:IsSmallTouchScreen()
 				or isLargeConsoleLayout(preferredInput2) -- inferred equivalent call
 				or v5 and isTouchOrGamepadInput(preferredInput2) -- inferred equivalent call
@@ -872,10 +866,8 @@ function PlayerListController:GetVisibility()
 	return self.store:getState().displayOptions.isVisible
 end
 
-if FFlagAddNewPlayerListFocusNav then
-	function PlayerListController.GetVisibilityChangedEvent(p)
-		return p.VisibilityChangedEvent
-	end
+function PlayerListController.GetVisibilityChangedEvent(p)
+	return p.VisibilityChangedEvent
 end
 
 function PlayerListController.GetSetVisible(p)

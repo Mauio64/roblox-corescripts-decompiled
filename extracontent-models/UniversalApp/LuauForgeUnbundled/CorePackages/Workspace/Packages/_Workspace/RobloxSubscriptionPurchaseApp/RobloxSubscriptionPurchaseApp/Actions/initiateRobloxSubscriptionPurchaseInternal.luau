@@ -35,7 +35,7 @@ local referralSelfReferralsByRecipientSelfReferral = {
 	[ReferralIneligibilityReason.RecipientSelfReferral] = ErrorReason.ReferralSelfReferral
 }
 
-function LUAUFORGE_MODULE_GLOBALS_aSF_initiateRobloxSubscriptionPurchaseInternal(p2)
+function LUAUWEAVE_MODULE_GLOBALS_aTR_initiateRobloxSubscriptionPurchaseInternal(p2)
 	logRobloxSubscriptionUpsellCounter(RobloxSubscriptionUpsellTelemetry.RobloxSubscriptionUpsellModalInitiatedCounter)
 
 	local v5 = RobloxSubscriptionStore.get()
@@ -151,4 +151,4 @@ function LUAUFORGE_MODULE_GLOBALS_aSF_initiateRobloxSubscriptionPurchaseInternal
 	end)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_aSF_initiateRobloxSubscriptionPurchaseInternal
+return LUAUWEAVE_MODULE_GLOBALS_aTR_initiateRobloxSubscriptionPurchaseInternal

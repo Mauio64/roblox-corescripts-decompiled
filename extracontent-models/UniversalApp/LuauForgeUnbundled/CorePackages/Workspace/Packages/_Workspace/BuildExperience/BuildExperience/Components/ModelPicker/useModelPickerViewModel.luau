@@ -49,8 +49,10 @@ local function useModelPickerViewModel(data)
 
 	local state, setState = React.useState(nil)
 	local v15 = not (internalTesting == nil) and internalTesting.isSelected
-	local v16 = state == "picker"
-	local v17 = state == "spec" and v15
+
+	local isDisabled = FFlagBuildExperienceModelPicker and data.isDisabled
+	local v16 = state == "picker" and not isDisabled
+	local v17 = state == "spec" and (v15 and not isDisabled)
 
 	if v6 then
 		React.useEffect(function()

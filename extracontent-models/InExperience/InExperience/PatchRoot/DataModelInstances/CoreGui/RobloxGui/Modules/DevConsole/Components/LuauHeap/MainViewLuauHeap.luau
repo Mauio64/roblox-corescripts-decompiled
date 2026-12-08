@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 
 local AppCommonLib = require(CorePackages.Workspace.Packages.AppCommonLib)
 local Roact = require(CorePackages.Packages.Roact)
+local React = require(CorePackages.Packages.React)
 local RoactRodux = require(CorePackages.Packages.RoactRodux)
 
 local memoize = AppCommonLib.memoize
@@ -16,6 +17,11 @@ local UtilAndTab = require(Components.UtilAndTab)
 local BoxButton = require(Components.BoxButton)
 local LuauHeapView = require(script.Parent.LuauHeapView)
 require(script.Parent.LuauHeapTypes)
+local getLuauHeapSnapshot = require(script.Parent.getLuauHeapSnapshot)
+local Foundation = require(CorePackages.Packages.Foundation)
+local ReactFocusNavigation = require(CorePackages.Packages.ReactFocusNavigation)
+local FocusNavigationUtils = require(CorePackages.Workspace.Packages.FocusNavigationUtils)
+local FFlagLuauHeapProfilerFoundationUI = require(script.Parent.FFlagLuauHeapProfilerFoundationUI)
 
 local Actions = script.Parent.Parent.Parent.Actions
 local SetLuauHeapState = require(Actions.SetLuauHeapState)
@@ -177,20 +183,47 @@ local function filterUniqueRefEntryPathList(paths, value: string?)
 	return result
 end
 
-local function filterUniqueRefEntry(root, value: string?)
+local function filterUniqueRefEntry(p, value: string?)
 	if value == nil then
-		return root
+		return p
 	end
 
-	local clone = table.clone(root)
+	if FFlagLuauHeapProfilerFoundationUI then
+		local v = string.lower(value)
 
-	local v = string.find(string.lower(clone.Name), string.lower(value), 1, true) ~= nil
+		if string.find(string.lower(p.Name), v, 1, true) ~= nil then
+			return p
+		end
 
-	local paths = filterUniqueRefEntryPathList(clone.Paths, value)
+		local paths = {}
 
-	clone.Paths = paths
+		for _, path in p.Paths do
+			for _, v2 in path do
+				if string.find(string.lower(v2), v, 1, true) ~= nil then
+					table.insert(paths, path)
+					break
+				end
+			end
+		end
 
-	return if #paths > 0 or v then clone else nil
+		if #paths == 0 then
+			return nil
+		end
+
+		local clone = table.clone(p)
+		clone.Paths = paths
+		return clone
+	else
+		local clone = table.clone(p)
+
+		local v = string.find(string.lower(clone.Name), string.lower(value), 1, true) ~= nil
+
+		local paths = filterUniqueRefEntryPathList(clone.Paths, value)
+
+		clone.Paths = paths
+
+		return if #paths > 0 or v then clone else nil
+	end
 end
 
 local function filterUniqueRefReport(refs, p: string?)
@@ -210,6 +243,21 @@ local function filterUniqueRefReport(refs, p: string?)
 	end
 
 	clone.Roots = roots
+
+	if FFlagLuauHeapProfilerFoundationUI and clone.UnparentedReferences then
+		local unparentedReferences = {}
+
+		for _, unparentedReference in clone.UnparentedReferences do
+			local v = filterUniqueRefEntry(unparentedReference, p)
+
+			if v then
+				table.insert(unparentedReferences, v)
+			end
+		end
+
+		clone.UnparentedReferences = unparentedReferences
+	end
+
 	return clone
 end
 
@@ -249,6 +297,56 @@ function extended:getActiveState()
 	return self.props.isClientView, self:getState(self.props.isClientView)
 end
 
+function extended:captureSnapshot()
+	local isClientView = self.props.isClientView
+	local v = isClientView and "Client" or "Server"
+	local v2 = isClientView and "clientCapture" or "serverCapture"
+
+	if self.captureRequests[v] then
+		return
+	end
+
+	local v3 = {}
+	self.captureRequests[v] = v3
+	self:setState({
+		[v2] = { isLoading = true }
+	})
+
+	task.defer(function()
+		if self.captureRequests[v] ~= v3 then
+			return
+		end
+
+		local success, result = pcall(getLuauHeapSnapshot, isClientView)
+
+		if self.captureRequests[v] ~= v3 then
+			return
+		end
+
+		self.captureRequests[v] = nil
+
+		if not success then
+			self:setState({
+				[v2] = {
+					isLoading = false,
+					error = `Could not capture the {v} snapshot: {tostring(result)}. Try again.`
+				}
+			})
+
+			return
+		end
+
+		local clone = table.clone(self:getState(isClientView))
+		clone.snapshots = table.clone(clone.snapshots)
+		table.insert(clone.snapshots, result)
+		clone.active = #clone.snapshots
+		self.dispatchSetLuauHeapState(isClientView, clone)
+		self:setState({
+			[v2] = { isLoading = false }
+		})
+	end)
+end
+
 function extended:init()
 	function self.onUtilTabHeightChanged(utilTabHeight)
 		self:setState({ utilTabHeight = utilTabHeight })
@@ -271,6 +369,11 @@ function extended:init()
 	self.filterSnapshots = memoize(filterSnapshots)
 
 	function self.onCreateSnapshot()
+		if FFlagLuauHeapProfilerFoundationUI then
+			self:captureSnapshot()
+			return
+		end
+
 		local activeState, v = self:getActiveState()
 		local success, result
 
@@ -307,7 +410,13 @@ function extended:init()
 
 		local clone = table.clone(v)
 
-		table.clear(clone.snapshots)
+		if FFlagLuauHeapProfilerFoundationUI then
+			clone.snapshots = {}
+			clone.compare = 0
+		else
+			table.clear(clone.snapshots)
+		end
+
 		clone.active = 0
 
 		self.dispatchSetLuauHeapState(activeState, clone)
@@ -316,6 +425,13 @@ function extended:init()
 	self.utilRef = Roact.createRef()
 
 	self.state = { searchTerm = nil, utilTabHeight = 0 }
+
+	if FFlagLuauHeapProfilerFoundationUI then
+		self.foundationRootRef = Roact.createRef()
+		self.captureRequests = {}
+		self.state.clientCapture = { isLoading = false }
+		self.state.serverCapture = { isLoading = false }
+	end
 
 	function self.onSearchTermChanged(searchTerm: string?)
 		if searchTerm == nil or searchTerm == "" then
@@ -326,11 +442,38 @@ function extended:init()
 	end
 end
 
-function extended.didMount(object)
-	object:setState({ utilTabHeight = object.utilRef.current.Size.Y.Offset })
+function extended:didMount()
+	if FFlagLuauHeapProfilerFoundationUI then
+		local screenGui = self.foundationRootRef.current:FindFirstAncestorWhichIsA("ScreenGui")
+
+		if screenGui then
+			self.screenGui = screenGui
+			self.previousZIndexBehavior = screenGui.ZIndexBehavior
+			screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+			self:setState({ overlayGui = screenGui })
+		end
+
+		self.utilSizeConnection = self.utilRef.current:GetPropertyChangedSignal("Size"):Connect(function()
+			self.onUtilTabHeightChanged(self.utilRef.current.Size.Y.Offset)
+		end)
+	end
+
+	self:setState({ utilTabHeight = self.utilRef.current.Size.Y.Offset })
 end
 
-function extended.willUnmount(_) end
+function extended.willUnmount(data)
+	if FFlagLuauHeapProfilerFoundationUI then
+		table.clear(data.captureRequests)
+
+		if data.screenGui then
+			data.screenGui.ZIndexBehavior = data.previousZIndexBehavior
+		end
+
+		if data.utilSizeConnection then
+			data.utilSizeConnection:Disconnect()
+		end
+	end
+end
 
 function extended.didUpdate(object)
 	local size = object.utilRef.current.Size
@@ -341,57 +484,120 @@ function extended.didUpdate(object)
 end
 
 function extended:render()
-	local size = self.props.size
-	local formFactor = self.props.formFactor
-	local tabList = self.props.tabList
+	if FFlagLuauHeapProfilerFoundationUI then
+		local activeState, v = self:getActiveState()
+		local v2
 
-	local utilTabHeight = self.state.utilTabHeight
+		if activeState then
+			v2 = self.state.clientCapture
+		else
+			v2 = self.state.serverCapture
+		end
 
-	local activeState, v = self:getActiveState()
+		local createElement = Roact.createElement
+		local overlayProvider = Foundation.OverlayProvider
+		local v3 = { gui = self.state.overlayGui }
+		local overlayStyle
 
-	return Roact.createElement(
-		"Frame",
-		{
-			Size = size,
-			BackgroundColor3 = Constants.Color.BaseGray,
-			BackgroundTransparency = 1,
-			LayoutOrder = 3
-		},
-		{
-			UIListLayout = Roact.createElement("UIListLayout", {
-				Padding = UDim.new(0, MainRowPadding),
-				SortOrder = Enum.SortOrder.LayoutOrder
-			}),
-			UtilAndTab = Roact.createElement(UtilAndTab, {
-				windowWidth = size.X.Offset,
-				formFactor = formFactor,
-				tabList = tabList,
-				layoutOrder = 1,
-				isClientView = activeState,
-				onClientButton = self.onClientButton,
-				onServerButton = self.onServerButton,
-				refForParent = self.utilRef,
-				onHeightChanged = self.onUtilTabHeightChanged,
-				onSearchTermChanged = self.onSearchTermChanged
-			}, {
-				Roact.createElement(BoxButton, {
-					text = "Create Snapshot",
-					onClicked = self.onCreateSnapshot
-				}),
-				Roact.createElement(BoxButton, {
-					text = "Clear Snapshots",
-					onClicked = self.onClearSnapshots
+		if self.state.overlayGui then
+			overlayStyle = Roact.createElement(Roact.Portal, { target = self.state.overlayGui }, {
+				Style = Roact.createElement("StyleLink", {
+					Name = "LuauHeapOverlayStyle",
+					StyleSheet = self.props.styleSheet
 				})
-			}),
-			LuauHeapView = Roact.createElement(LuauHeapView, {
-				size = UDim2.new(1, 0, 1, -utilTabHeight),
-				layoutOrder = 2,
-				data = self.filterSnapshots(v.snapshots, self.state.searchTerm, self.version),
-				activeSnapshot = v.active,
-				compareSnapshot = v.compare
 			})
-		}
-	)
+		end
+
+		return createElement(overlayProvider, v3, {
+			OverlayStyle = overlayStyle,
+			Content = Roact.createElement(Foundation.View, {
+				Size = self.props.size,
+				ref = self.foundationRootRef,
+				tag = "col gap-small padding-small bg-surface-100",
+				LayoutOrder = 3,
+				testId = "--luau-heap-profiler"
+			}, {
+				UtilAndTab = Roact.createElement(UtilAndTab, {
+					windowWidth = self.props.size.X.Offset - self.props.tokens.Gap.Small * 2,
+					formFactor = self.props.formFactor,
+					tabList = self.props.tabList,
+					layoutOrder = 1,
+					isClientView = activeState,
+					onClientButton = self.onClientButton,
+					onServerButton = self.onServerButton,
+					onSearchTermChanged = self.onSearchTermChanged,
+					searchTerm = self.state.searchTerm,
+					refForParent = self.utilRef,
+					onHeightChanged = self.onUtilTabHeightChanged
+				}),
+				LuauHeapView = Roact.createElement(LuauHeapView, {
+					size = UDim2.fromScale(1, 0),
+					layoutOrder = 2,
+					data = self.filterSnapshots(v.snapshots, self.state.searchTerm, self.version),
+					activeSnapshot = v.active,
+					compareSnapshot = v.compare,
+					onCreateSnapshot = self.onCreateSnapshot,
+					onClearSnapshots = self.onClearSnapshots,
+					captureTarget = v2.isLoading and (activeState and "Client" or "Server") or nil,
+					captureError = v2.error,
+					searchTerm = self.state.searchTerm,
+					tokens = self.props.tokens
+				})
+			})
+		})
+	else
+		local size = self.props.size
+		local formFactor = self.props.formFactor
+		local tabList = self.props.tabList
+
+		local utilTabHeight = self.state.utilTabHeight
+
+		local activeState, v = self:getActiveState()
+
+		return Roact.createElement(
+			"Frame",
+			{
+				Size = size,
+				BackgroundColor3 = Constants.Color.BaseGray,
+				BackgroundTransparency = 1,
+				LayoutOrder = 3
+			},
+			{
+				UIListLayout = Roact.createElement("UIListLayout", {
+					Padding = UDim.new(0, MainRowPadding),
+					SortOrder = Enum.SortOrder.LayoutOrder
+				}),
+				UtilAndTab = Roact.createElement(UtilAndTab, {
+					windowWidth = size.X.Offset,
+					formFactor = formFactor,
+					tabList = tabList,
+					layoutOrder = 1,
+					isClientView = activeState,
+					onClientButton = self.onClientButton,
+					onServerButton = self.onServerButton,
+					refForParent = self.utilRef,
+					onHeightChanged = self.onUtilTabHeightChanged,
+					onSearchTermChanged = self.onSearchTermChanged
+				}, {
+					Roact.createElement(BoxButton, {
+						text = "Create Snapshot",
+						onClicked = self.onCreateSnapshot
+					}),
+					Roact.createElement(BoxButton, {
+						text = "Clear Snapshots",
+						onClicked = self.onClearSnapshots
+					})
+				}),
+				LuauHeapView = Roact.createElement(LuauHeapView, {
+					size = UDim2.new(1, 0, 1, -utilTabHeight),
+					layoutOrder = 2,
+					data = self.filterSnapshots(v.snapshots, self.state.searchTerm, self.version),
+					activeSnapshot = v.active,
+					compareSnapshot = v.compare
+				})
+			}
+		)
+	end
 end
 
 local function mapStateToProps(p, _)
@@ -413,4 +619,50 @@ local function mapDispatchToProps(callback)
 	}
 end
 
-return RoactRodux.UNSTABLE_connect2(mapStateToProps, mapDispatchToProps)(DataConsumer(extended, "LuauHeapData"))
+local UNSTABLE_connect2 = RoactRodux.UNSTABLE_connect2(mapStateToProps, mapDispatchToProps)
+
+if not FFlagLuauHeapProfilerFoundationUI then
+	extended = DataConsumer(extended, "LuauHeapData")
+end
+
+local uNSTABLE_connect2 = UNSTABLE_connect2(extended)
+
+local function ThemedMainView(props)
+	local tokens = Foundation.Hooks.useTokens()
+	local styleSheet = Foundation.Hooks.useStyleSheet()
+	return Roact.createElement(uNSTABLE_connect2, {
+		size = props.size,
+		formFactor = props.formFactor,
+		tabList = props.tabList,
+		tokens = tokens,
+		styleSheet = styleSheet
+	})
+end
+
+local function FoundationMainView(p)
+	local state, setState = React.useState(nil)
+	React.useEffect(function()
+		local focusNavigationService = ReactFocusNavigation.FocusNavigationService.new(ReactFocusNavigation.EngineInterface.CoreGui)
+		setState(focusNavigationService)
+		return function()
+			focusNavigationService:teardown()
+		end
+	end, {})
+	return Roact.createElement(Foundation.FoundationProvider, {
+		colorMode = Foundation.Enums.ColorMode.Dark
+	}, {
+		FocusNavigation = Roact.createElement(ReactFocusNavigation.FocusNavigationContext.Provider, {
+			value = state
+		}, {
+			Registry = Roact.createElement(FocusNavigationUtils.FocusNavigableSurfaceRegistry.Provider, nil, {
+				View = Roact.createElement(ThemedMainView, p)
+			})
+		})
+	})
+end
+
+if FFlagLuauHeapProfilerFoundationUI then
+	return FoundationMainView
+end
+
+return uNSTABLE_connect2

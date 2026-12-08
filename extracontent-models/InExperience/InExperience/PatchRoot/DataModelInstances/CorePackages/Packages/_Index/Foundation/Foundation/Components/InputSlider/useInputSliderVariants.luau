@@ -2,9 +2,12 @@ local Foundation = script:FindFirstAncestor("Foundation")
 
 require(Foundation.Components.Types)
 
+local Flags = require(Foundation.Utility.Flags)
 local composeStyleVariant = require(Foundation.Utility.composeStyleVariant)
 
 local getDisabledStyle = require(Foundation.Utility.getDisabledStyle)
+
+local InputVariant = require(Foundation.Enums.InputVariant)
 
 require(Foundation.Providers.Style.Tokens)
 
@@ -36,6 +39,25 @@ local function variantsFactory(data)
 	}
 
 	local disabledStyle = getDisabledStyle(data.Color.Content.Default, true)
+
+	local v = {
+		field = { tag = "stroke-standard stroke-position-inner stroke-system-emphasis" }
+	}
+
+	local function getTrackFill(filledStyle, unfilledStyle)
+		return {
+			[true] = {
+				fill = {
+					filledStyle = getDisabledStyle(filledStyle, true),
+					unfilledStyle = getDisabledStyle(unfilledStyle, true)
+				}
+			},
+			[false] = {
+				fill = { filledStyle = filledStyle, unfilledStyle = unfilledStyle }
+			}
+		}
+	end
+
 	return {
 		common = common,
 		stroke = {
@@ -66,22 +88,46 @@ local function variantsFactory(data)
 				filledStyle = getDisabledStyle(common.fill.filledStyle, true),
 				unfilledStyle = getDisabledStyle(common.fill.unfilledStyle, true)
 			}
+		},
+		outline = {
+			[InputVariant.Standard] = {
+				[true] = v,
+				[false] = {
+					field = { tag = "stroke-standard stroke-position-inner stroke-emphasis" }
+				}
+			},
+			[InputVariant.Contrast] = { [true] = v, [false] = {} },
+			[InputVariant.Utility] = { [true] = {}, [false] = {} }
+		},
+		trackFill = {
+			[InputVariant.Standard] = getTrackFill(data.Color.Shift.Shift_300, data.Color.Shift.Shift_100),
+			[InputVariant.Contrast] = getTrackFill(data.Color.Shift.Shift_400, data.Color.Shift.Shift_200),
+			[InputVariant.Utility] = getTrackFill(data.Color.None, data.Color.None)
 		}
 	}
 end
 
-return function(p, flag: boolean, flag2: boolean)
+return function(p, flag: boolean, flag2: boolean, p2, flag3: boolean)
 	local v = VariantsContext.useVariants("InputSlider", variantsFactory, p)
-
-	local common = v.common
-	local v2 = v.stroke[flag]
-	local v3
+	local v2
 
 	if flag2 then
-		v3 = v.disabled
+		v2 = v.disabled
 	else
-		v3 = v.content[flag]
+		v2 = v.content[flag]
 	end
 
-	return composeStyleVariant(common, v2, v3)
+	if not Flags.FoundationInputSliderVariant then
+		return composeStyleVariant(v.common, v.stroke[flag], v2)
+	end
+
+	local v3
+
+	if p2 == InputVariant.Utility and flag3 then
+		v3 = InputVariant.Standard
+	else
+		v3 = p2
+	end
+
+	return composeStyleVariant(v.common, v.outline[p2][flag], v2, v.trackFill[v3][flag2])
 end

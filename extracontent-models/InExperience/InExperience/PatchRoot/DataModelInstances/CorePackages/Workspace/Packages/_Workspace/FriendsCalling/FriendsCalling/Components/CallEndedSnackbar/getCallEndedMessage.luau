@@ -1,0 +1,15 @@
+local v = {
+	LocalHangup = "You left the call",
+	RemoteHangup = "Call ended",
+	Missed = "Call missed",
+	Declined = "Call declined",
+	Failed = "Call failed",
+	Canceled = "Call canceled",
+	NoReason = "Call ended"
+}
+
+local function getCallEndedMessage(p)
+	return v[p.Name]
+end
+
+return getCallEndedMessage

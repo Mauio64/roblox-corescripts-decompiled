@@ -3,6 +3,17 @@ local fFlagBuildExperienceAdvancedPreviewSpecs = require("@game/CorePackages/Wor
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/DataHydration/CreatorCredit")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetBuildModelSelectionStore/createBuildModelSelectionStore")
 local chatConstants = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Chat/chatConstants")
+local FFlagBuildExperiencePaywallBlockTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperiencePaywallBlockTelemetry")
+
+local function withModelTier(blockDetails, tier)
+	if blockDetails ~= nil and blockDetails.modelTier ~= nil then
+		tier = blockDetails.modelTier
+	end
+
+	local v6 = if blockDetails ~= nil then blockDetails.requiredRobux else nil
+	local v7 = if blockDetails ~= nil then blockDetails.availableRobux else nil
+	return { modelTier = tier, requiredRobux = v6, availableRobux = v7 }
+end
 
 local function isAvailable(p2, p3): boolean
 	if p2 == nil then
@@ -147,7 +158,12 @@ local function beginBuildModelSend(data, p2, p3, p4)
 					kind = "setup",
 					errorCode = v19,
 					reason = v20,
-					setupError = v15
+					setupError = v15,
+					blockDetails = FFlagBuildExperiencePaywallBlockTelemetry and v15 ~= nil and v15.fundingReason ~= nil and v15.fundingDetails == nil and {
+						modelTier = v7.tier,
+						requiredRobux = nil,
+						availableRobux = nil
+					} or nil
 				}
 			else
 				v10 = data2
@@ -208,43 +224,46 @@ local function beginBuildModelSend(data, p2, p3, p4)
 					return nil, { kind = "quota" }
 				end
 
-				if not v19.allowed then
-					return
-						nil,
-						{
-							kind = "denied",
-							errorCode = CreatorAgentChat.ErrorCodes.OutOfCredits,
-							reason = v19.reason
-						}
-				end
+				if v19.allowed then
+					local models2 = data2.getModels(false)
+					local tier = frozen.tier
+					local v21
 
-				local models2 = data2.getModels(false)
-				local tier = frozen.tier
-				local v21
+					if models2 == nil then
+						v21 = tier == "default"
+					else
+						local flag = true
 
-				if models2 == nil then
-					v21 = tier == "default"
-				else
-					local flag = true
+						for k, v22 in models2.available do
+							if v22.id == tier then
+								v21 = true
+								flag = false
+								break
+							end
+						end
 
-					for k, v22 in models2.available do
-						if v22.id == tier then
-							v21 = true
-							flag = false
-							break
+						if flag then
+							v21 = false
 						end
 					end
 
-					if flag then
-						v21 = false
+					if v21 then
+						return frozen, nil
 					end
-				end
 
-				if v21 then
-					return frozen, nil
-				end
+					return nil, { kind = "unavailable" }
+				else
+					local v22 = {
+						kind = "denied",
+						errorCode = CreatorAgentChat.ErrorCodes.OutOfCredits,
+						reason = v19.reason,
+						blockDetails = 0
+					}
 
-				return nil, { kind = "unavailable" }
+					local v23 = if FFlagBuildExperiencePaywallBlockTelemetry then withModelTier(v19.blockDetails, frozen.tier) else nil
+					v22.blockDetails = v23
+					return nil, v22
+				end
 			end
 		end,
 		isCurrent = isCurrent,

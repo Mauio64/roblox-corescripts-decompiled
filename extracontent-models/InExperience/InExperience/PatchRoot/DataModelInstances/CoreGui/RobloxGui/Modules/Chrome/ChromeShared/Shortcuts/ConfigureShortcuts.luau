@@ -72,8 +72,8 @@ local v = {
 			if SettingsHub.Instance.Pages.CurrentPage == leaveGamePage then
 				local v = FFlagLeaveGameButtonKeepsFocusWhileLeaving and leaveGamePage.ShowLeaving ~= nil
 
-				if v then
-					leaveGamePage.ShowLeaving(true)
+				if v and not leaveGamePage.ShowLeaving(true) then
+					return
 				end
 
 				if FFlagPioneerLeaveLogsOut and PioneerUtils.isPioneerLaunch() then

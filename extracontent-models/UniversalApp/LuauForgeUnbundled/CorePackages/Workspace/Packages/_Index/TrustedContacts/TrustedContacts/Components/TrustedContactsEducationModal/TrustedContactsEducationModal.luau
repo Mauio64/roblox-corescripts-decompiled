@@ -28,9 +28,6 @@ local eventNames = Analytics.EventNames
 local fStringCanAccessTrustedContactsAmpNameSpace = require("@game/CorePackages/Workspace/Packages/_Workspace/TrustedContacts/SharedFlags").FStringCanAccessTrustedContactsAmpNameSpace
 local fStringIsVerified18PlusAmpFeature = require("@game/CorePackages/Workspace/Packages/_Workspace/TrustedContacts/SharedFlags").FStringIsVerified18PlusAmpFeature
 
-local fFlagCreateConnectionsHub = require("@game/CorePackages/Workspace/Packages/_Workspace/TrustedContacts/SharedFlags").FFlagCreateConnectionsHub
-local defineFastFlag = game:DefineFastFlag("ConsoleFriendsPageNavigation", false)
-
 local function TextWithIcon(props)
 	return React.createElement(
 		"Frame",
@@ -94,14 +91,7 @@ local function TrustedContactsEducationModal(p2)
 
 	local v10 = React.useCallback(function()
 		fireAnalyticsEvent(eventNames.TCEducationManageConnectionsClicked)
-
-		if fFlagCreateConnectionsHub then
-			v6.navigate(appPage.CoHubMyConnections)
-		elseif defineFastFlag then
-			v6.navigate(appPage.ViewFriends)
-		else
-			v6.replace(appPage.ViewFriends)
-		end
+		v6.navigate(appPage.CoHubMyConnections)
 	end, { v6 })
 
 	local v11 = useLocalization({

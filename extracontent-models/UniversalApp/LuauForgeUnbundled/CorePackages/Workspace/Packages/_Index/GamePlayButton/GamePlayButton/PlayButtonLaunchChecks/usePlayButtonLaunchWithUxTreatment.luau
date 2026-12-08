@@ -12,8 +12,6 @@ local DiscoveryTypes = require("@game/CorePackages/Workspace/Packages/_Workspace
 local playableUxTreatmentEnum = DiscoveryTypes.PlayableUxTreatmentEnum
 local playabilityStatusEnum = DiscoveryTypes.PlayabilityStatusEnum
 require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/PlayabilityRodux")
-
-local fFlagLuaAppDemoModePlayButtonTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppDemoModePlayButtonTelemetry
 local fFlagLuaAppCloudClientPlayButtonOffer = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppCloudClientPlayButtonOffer
 
 local function asReconfirmLaunchModalData(data)
@@ -33,20 +31,20 @@ local function asReconfirmLaunchModalData(data)
 	return nil
 end
 
-return function(p2, p3, p4, p5)
+return function(p2, p3, callback, p4)
 	local v5 = useRoactService(appEventIngestService)
 	local v6 = useDispatch()
 
-	local v7 = React.useCallback(function(p6)
+	local v7 = React.useCallback(function(p5)
 		unlockPlayIntent(v5, {
 			universeId = p3,
-			upsellName = p6,
+			upsellName = p5,
 			playabilityStatus = p2 and p2.playabilityStatus or nil,
-			pageName = p5
+			pageName = p4
 		})
-	end, { v5, p3, p2, p5 })
+	end, { v5, p3, p2, p4 })
 
-	return React.useCallback(function(p6, p7, p8)
+	return React.useCallback(function(p5, p6, p7)
 		if
 			p2
 			and p2.playableUxTreatment
@@ -79,11 +77,9 @@ return function(p2, p3, p4, p5)
 							v6(closeCentralOverlay())
 
 							if fFlagLuaAppCloudClientPlayButtonOffer then
-								p4(p6, if fFlagLuaAppDemoModePlayButtonTelemetry then p7 else nil, {
-									hasShownUpsell = true
-								})
+								callback(p5, p6, { hasShownUpsell = true })
 							else
-								p4(p6, if fFlagLuaAppDemoModePlayButtonTelemetry then p7 else nil)
+								callback(p5, p6)
 							end
 						end,
 						function()
@@ -101,18 +97,10 @@ return function(p2, p3, p4, p5)
 						`playableUxTreatment data is missing for treatment {playableUxTreatmentEnum.ReconfirmLaunchModal} on universeId {p3}`
 					)
 
-					if fFlagLuaAppCloudClientPlayButtonOffer and p8 ~= nil then
-						if not fFlagLuaAppDemoModePlayButtonTelemetry then
-							p7 = nil
-						end
-
-						p4(p6, p7, p8)
+					if fFlagLuaAppCloudClientPlayButtonOffer and p7 ~= nil then
+						callback(p5, p6, p7)
 					else
-						if not fFlagLuaAppDemoModePlayButtonTelemetry then
-							p7 = nil
-						end
-
-						p4(p6, p7)
+						callback(p5, p6)
 					end
 
 					v7("GameLaunch")
@@ -123,34 +111,18 @@ return function(p2, p3, p4, p5)
 					`playableUxTreatment treatment {p2.playableUxTreatment.treatment} is unsupported for universeId {p3}`
 				)
 
-				if fFlagLuaAppCloudClientPlayButtonOffer and p8 ~= nil then
-					if not fFlagLuaAppDemoModePlayButtonTelemetry then
-						p7 = nil
-					end
-
-					p4(p6, p7, p8)
+				if fFlagLuaAppCloudClientPlayButtonOffer and p7 ~= nil then
+					callback(p5, p6, p7)
 				else
-					if not fFlagLuaAppDemoModePlayButtonTelemetry then
-						p7 = nil
-					end
-
-					p4(p6, p7)
+					callback(p5, p6)
 				end
 
 				v7("GameLaunch")
 			end
-		elseif fFlagLuaAppCloudClientPlayButtonOffer and p8 ~= nil then
-			if not fFlagLuaAppDemoModePlayButtonTelemetry then
-				p7 = nil
-			end
-
-			p4(p6, p7, p8)
+		elseif fFlagLuaAppCloudClientPlayButtonOffer and p7 ~= nil then
+			callback(p5, p6, p7)
 		else
-			if not fFlagLuaAppDemoModePlayButtonTelemetry then
-				p7 = nil
-			end
-
-			p4(p6, p7)
+			callback(p5, p6)
 		end
-	end, { p2, p3, p4, v7, v6 })
+	end, { p2, p3, callback, v7, v6 })
 end

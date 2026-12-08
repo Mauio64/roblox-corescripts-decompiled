@@ -23,7 +23,7 @@ local FFlagMoveInExperienceModeToEditProfile = SharedFlags2.FFlagMoveInExperienc
 local defineFastFlag = game:DefineFastFlag("DisableStreamerModeToggle", false)
 local FFlagProfilePlatformNewProfileHeader = SharedFlags.FFlagProfilePlatformNewProfileHeader
 local FFlagSwitchProfileWidthHookToSocialCommon = SharedFlags.FFlagSwitchProfileWidthHookToSocialCommon
-local FFlagAddPlatformNameToProfileHeader = SharedFlags.FFlagAddPlatformNameToProfileHeader
+local FFlagTrustedFriendStarEnabled = SharedFlags.FFlagTrustedFriendStarEnabled
 local useProfileFormFactor = require(ProfilePlatform.Hooks.useProfileFormFactor)
 local useProfileCardWidth = require(ProfilePlatform.Hooks.useProfileCardWidth)
 local ProfilePlatformCommon = require(parent.ProfilePlatformCommon)
@@ -35,10 +35,7 @@ local FFlagProfilePlatformMeTabMobileProfileHero = SharedFlags.FFlagProfilePlatf
 local Presence = require(ProfilePlatform.Rodux.Presence)
 local convertPresenceEnum = require(ProfilePlatform.Utils.convertPresenceEnum)
 local RoactUtils = require(parent.RoactUtils)
-local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
-local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useEffectOnMount = RoactUtils.Hooks.useEffectOnMount
-local NetworkingPresence = require(ProfilePlatform.Networking.NetworkingPresence)
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagSocialEnableProfileInspectAndBuy = SharedFlags3.FFlagSocialEnableProfileInspectAndBuy
 local FFlagProfileInspectAvatarCWEntry = require(ProfilePlatform.Flags.FFlagProfileInspectAvatarCWEntry)
@@ -47,26 +44,10 @@ local SharedFlags4 = require(parent.SharedFlags)
 local FFlagSocialEnableProfileInspectAndBuyAnalytics = SharedFlags4.FFlagSocialEnableProfileInspectAndBuyAnalytics
 local SharedFlags5 = require(parent.SharedFlags)
 local FFlagEnableSocialTabsPage = SharedFlags5.FFlagEnableSocialTabsPage
-
-local FFlagProfilePlatformPresenceStoreMigration = require(ProfilePlatform.Flags.FFlagProfilePlatformPresenceStoreMigration)
-local useGetPresenceByUserId
-
-if FFlagProfilePlatformPresenceStoreMigration then
-	local FriendsCommon = require(parent.FriendsCommon)
-	useGetPresenceByUserId = FriendsCommon.Hooks.useGetPresenceByUserId
-else
-	useGetPresenceByUserId = nil
-end
-
-local v
-
-if FFlagProfilePlatformPresenceStoreMigration then
-	local DataHydration = require(parent.DataHydration)
-	v = DataHydration.Presence.PresenceStore.get()
-else
-	v = nil
-end
-
+local FriendsCommon = require(parent.FriendsCommon)
+local useGetPresenceByUserId = FriendsCommon.Hooks.useGetPresenceByUserId
+local DataHydration = require(parent.DataHydration)
+local v = DataHydration.Presence.PresenceStore.get()
 local Navigation = require(parent.Navigation)
 local useNavigation = Navigation.useNavigation
 local RobloxAppHooks = require(parent.RobloxAppHooks)
@@ -165,58 +146,42 @@ local function UserProfileHeader(props)
 		end
 
 		local profileId = useProfileWrapperContext().profileId
+		useEffectOnMount(function()
+			v.RefreshPresenceByUserId((tostring(profileId)))
+		end)
+		local v12 = useGetPresenceByUserId(profileId, v2)
+		local v13
 
-		if FFlagProfilePlatformPresenceStoreMigration then
-			useEffectOnMount(function()
-				v.RefreshPresenceByUserId((tostring(profileId)))
-			end)
-			local v12 = useGetPresenceByUserId(profileId, v2)
-			local v13
-
-			if v12 then
-				v13 = v12.userPresenceType
-			else
-				v13 = Presence.Enums.PresenceType.Offline
-			end
-
-			local v14
-
-			if v12 and v12.universeId ~= "" then
-				v14 = tonumber(v12.universeId)
-			end
-
-			userPresenceType = convertPresenceEnum(v13, v14)
+		if v12 then
+			v13 = v12.userPresenceType
 		else
-			local v12 = useDispatch()
-
-			useEffectOnMount(function()
-				v12(NetworkingPresence.GetPresencesFromUserIds.API({ profileId })):catch(function(_) end)
-			end)
-
-			local v13 = useSelector(function(p)
-				return Presence.Selectors.getUserPresenceByUserId(p, profileId)
-					or { userPresenceType = Presence.Enums.PresenceType.Offline, lastLocation = "" }
-			end)
-
-			userPresenceType = convertPresenceEnum(v13.userPresenceType, v13.universeId)
+			v13 = Presence.Enums.PresenceType.Offline
 		end
+
+		local v14
+
+		if v12 and v12.universeId ~= "" then
+			v14 = tonumber(v12.universeId)
+		end
+
+		userPresenceType = convertPresenceEnum(v13, v14)
 
 		v3 = useShouldShowContextualInformation(userPresenceType)
-		local v12
+		local v15
 
 		if FFlagProfilePlatformMeTabMobileProfileHero then
-			v12 = useShouldResizeAvatar()
+			v15 = useShouldResizeAvatar()
 		else
-			v12 = false
+			v15 = false
 		end
 
-		if FFlagProfilePlatformMeTabMobileProfileHero and v12 then
+		if FFlagProfilePlatformMeTabMobileProfileHero and v15 then
 			height = v11 * (Constants.ME_TAB_MOBILE_AVATAR_HEIGHT_ASPECT + Constants.ME_TAB_MOBILE_TOP_BACKGROUND_INSET_RATIO)
 		else
 			height = v11 * 0.75
 		end
 
-		if FFlagProfilePlatformMeTabMobileProfileHero and v12 then
+		if FFlagProfilePlatformMeTabMobileProfileHero and v15 then
 			meTabMobile = Enums.ProfileAvatarLayoutVariant.MeTabMobile
 		end
 	end
@@ -281,35 +246,25 @@ local function UserProfileHeader(props)
 			})
 		end
 
-		local createElement2 = React.createElement
-
-		local createElement3 = React.createElement
 		local v10 = {
-			layoutOrder = 1,
-			userId = tostring(props.userId),
-			primaryName = props.primaryName,
-			username = props.username,
-			userPresenceType = userPresenceType,
-			isPremium = props.isPremium,
-			isVerified = props.isVerified,
-			isRobloxAdmin = props.isRobloxAdmin,
-			platformName = 0
-		}
-		local platformName
-
-		if FFlagAddPlatformNameToProfileHeader then
-			platformName = props.platformName
-		end
-
-		v10.platformName = platformName
-		local v11 = {
 			UserProfileAvatar = userProfileAvatar,
-			AvatarHeadshotContainer = createElement2(View, {
+			AvatarHeadshotContainer = React.createElement(View, {
 				tag = { ["size-full-0 auto-y"] = true },
 				BackgroundTransparency = 1,
 				LayoutOrder = 2
 			}, {
-				AvatarHeadshotComponent = createElement3(AvatarHeadshotComponent, v10)
+				AvatarHeadshotComponent = React.createElement(AvatarHeadshotComponent, {
+					layoutOrder = 1,
+					userId = tostring(props.userId),
+					primaryName = props.primaryName,
+					username = props.username,
+					userPresenceType = userPresenceType,
+					isPremium = props.isPremium,
+					isVerified = props.isVerified,
+					isRobloxAdmin = props.isRobloxAdmin,
+					platformName = props.platformName,
+					showInsignia = FFlagTrustedFriendStarEnabled and true or nil
+				})
 			}),
 			ContextualInformation = 0,
 			SocialCountsRow = 0
@@ -323,24 +278,24 @@ local function UserProfileHeader(props)
 			})
 		end
 
-		v11.ContextualInformation = contextualInformation
+		v10.ContextualInformation = contextualInformation
 		local socialCountsRow
 
 		if props.shouldDisplayCounts then
-			local createElement4 = React.createElement
-			local v12 = { size = UDim2.fromScale(1, 0), layoutOrder = 4, title = 0 }
+			local createElement2 = React.createElement
+			local v11 = { size = UDim2.fromScale(1, 0), layoutOrder = 4, title = 0 }
 			local title
 
 			if FFlagEnableSocialTabsPage then
 				title = `@{props.username}`
 			end
 
-			v12.title = title
-			socialCountsRow = createElement4(SocialChipCountsRowContainer, v12)
+			v11.title = title
+			socialCountsRow = createElement2(SocialChipCountsRowContainer, v11)
 		end
 
-		v11.SocialCountsRow = socialCountsRow
-		return createElement(View, v9, v11)
+		v10.SocialCountsRow = socialCountsRow
+		return createElement(View, v9, v10)
 	else
 		local createElement = React.createElement
 		local v9 = {
@@ -402,38 +357,27 @@ local function UserProfileHeader(props)
 			ZIndex = 10
 		}
 
-		local children = {
+		local v11 = {
 			UIListLayoutOrder = React.createElement("UIListLayout", {
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				FillDirection = Enum.FillDirection.Vertical,
 				Padding = UDim.new(0, 8)
 			}),
-			SocialIdentity = 0,
+			SocialIdentity = React.createElement(SocialIdentityContainer, {
+				size = UDim2.fromScale(1, 0),
+				layoutOrder = 1,
+				primaryName = props.primaryName,
+				username = props.username,
+				isPremium = props.isPremium,
+				isVerified = props.isVerified,
+				isEdited = props.isEdited,
+				openEditName = props.openEditName,
+				platformName = props.platformName
+			}),
 			UserProfileSettingsToggle = 0,
 			ContextualInformation = 0,
 			SocialCountsRow = 0
 		}
-
-		local createElement3 = React.createElement
-		local v11 = {
-			size = UDim2.fromScale(1, 0),
-			layoutOrder = 1,
-			primaryName = props.primaryName,
-			username = props.username,
-			isPremium = props.isPremium,
-			isVerified = props.isVerified,
-			isEdited = props.isEdited,
-			openEditName = props.openEditName,
-			platformName = 0
-		}
-		local platformName
-
-		if FFlagAddPlatformNameToProfileHeader then
-			platformName = props.platformName
-		end
-
-		v11.platformName = platformName
-		children.SocialIdentity = createElement3(SocialIdentityContainer, v11)
 		local userProfileSettingsToggle
 
 		if not (FFlagMoveInExperienceModeToEditProfile or defineFastFlag or not props.shouldDisplayUserProfileSettings) then
@@ -444,16 +388,16 @@ local function UserProfileHeader(props)
 			})
 		end
 
-		children.UserProfileSettingsToggle = userProfileSettingsToggle
+		v11.UserProfileSettingsToggle = userProfileSettingsToggle
 
-		children.ContextualInformation = React.createElement(ContextualInformation, {
+		v11.ContextualInformation = React.createElement(ContextualInformation, {
 			size = UDim2.fromScale(1, 0),
 			layoutOrder = FFlagMoveInExperienceModeToEditProfile and 2 or 3
 		})
 		local socialCountsRow
 
 		if props.shouldDisplayCounts then
-			local createElement4 = React.createElement
+			local createElement3 = React.createElement
 			local v12 = {
 				size = UDim2.fromScale(1, 0),
 				layoutOrder = FFlagMoveInExperienceModeToEditProfile and 3 or 4,
@@ -466,13 +410,13 @@ local function UserProfileHeader(props)
 			end
 
 			v12.title = title
-			socialCountsRow = createElement4(SocialChipCountsRowContainer, v12)
+			socialCountsRow = createElement3(SocialChipCountsRowContainer, v12)
 		end
 
-		children.SocialCountsRow = socialCountsRow
+		v11.SocialCountsRow = socialCountsRow
 		return createElement("Frame", v9, {
 			UserProfileAvatar = userProfileAvatar,
-			ProfileTextFrame = createElement2("Frame", v10, children)
+			ProfileTextFrame = createElement2("Frame", v10, v11)
 		})
 	end
 end

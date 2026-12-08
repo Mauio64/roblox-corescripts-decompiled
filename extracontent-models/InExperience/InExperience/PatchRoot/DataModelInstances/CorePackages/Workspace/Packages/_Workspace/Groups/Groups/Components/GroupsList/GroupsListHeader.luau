@@ -20,6 +20,8 @@ local TextKeys = require(Groups.Common.TextKeys)
 local useGroupsWrapperContext = require(Groups.Contexts.useGroupsWrapperContext)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableGroupOverviewPane = SharedFlags.FFlagEnableGroupOverviewPane
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags2.FFlagLuaAppAddTestIdsForArrow
 
 local function GroupsListHeader(p)
 	local v = useGroupsWrapperContext()
@@ -73,6 +75,7 @@ local function GroupsListHeader(p)
 				})
 			}),
 			SeeAllButton = React.createElement(Button, {
+				testId = FFlagLuaAppAddTestIdsForArrow and "--communities-list-button-see-all" or nil,
 				text = v3.seeAll,
 				variant = ButtonVariant.Text,
 				size = InputSize.Medium,

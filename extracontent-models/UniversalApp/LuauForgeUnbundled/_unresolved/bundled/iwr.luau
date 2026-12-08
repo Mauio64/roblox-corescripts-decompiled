@@ -1,1 +1,1 @@
-return { BeforeLogin = "1", AfterLogin = "2" }
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Signals/Signals"))

@@ -16,6 +16,7 @@ local PartyQuickStartContainer = require("@game/CorePackages/Workspace/Packages/
 local useChatPagePadding = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Contexts/ChatPagePadding/useChatPagePadding")
 
 local FFlagAppChatUseBindingViewRecyclerConversationRow = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatUseBindingViewRecyclerConversationRow")
+local fFlagFriendsChatSuggestedUsers = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagFriendsChatSuggestedUsers
 
 local constants = SocialCarousel.Constants
 local text = Foundation.Text
@@ -76,10 +77,12 @@ local function StatefulConversationItemView(p2)
 		fireClickEvent = v7.fireClickEvent,
 		showBackground = v7.showBackground,
 		localUserId = v7.localUserId,
-		debugCellValue = 0
+		debugCellValue = 0,
+		hideDivider = 0
 	}
 	local v11 = if v7.isDebugEnabled then v6.id else nil
 	v10.debugCellValue = v11
+	v10.hideDivider = v6.hideDivider
 	return createElement(ConversationRow, v10)
 end
 
@@ -177,6 +180,10 @@ v7[ConversationListItemKind.SocialCarousel] = ViewRecyclerReact.createRecyclable
 
 v7[ConversationListItemKind.StatusText] = recyclableView3
 v7[ConversationListItemKind.SuggestedUser] = ViewRecyclerReact.createRecyclableView(SuggestedUserItemView, v5)
+
+local suggestedUserPlaceholder = ConversationListItemKind.SuggestedUserPlaceholder
+local v8 = if fFlagFriendsChatSuggestedUsers then ViewRecyclerReact.createRecyclableView(SuggestedUserItemView, v5) else nil
+v7[suggestedUserPlaceholder] = v8
 local frozen = freeze(v7)
 
 return table.freeze({
@@ -199,11 +206,12 @@ return table.freeze({
 	chatLandingModal = function()
 		return { id = "UnfilteredThreadsFtux", kind = ConversationListItemKind.ChatLandingModal }
 	end,
-	conversation = function(p2, p3)
+	conversation = function(p2, p3, p4)
 		return {
 			id = tostring(p2),
 			kind = ConversationListItemKind.Conversation,
-			presentationSignal = p3
+			presentationSignal = p3,
+			hideDivider = p4
 		}
 	end,
 	getItemKey = function(p2)
@@ -240,7 +248,7 @@ return table.freeze({
 	suggestedUser = function(p2, p3)
 		return {
 			id = p2.id,
-			kind = ConversationListItemKind.SuggestedUser,
+			kind = p2.kind,
 			suggestedUser = p2,
 			presentationSignal = p3
 		}

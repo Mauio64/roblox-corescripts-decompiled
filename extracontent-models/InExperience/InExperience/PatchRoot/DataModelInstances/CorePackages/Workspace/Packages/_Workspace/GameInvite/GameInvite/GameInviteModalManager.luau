@@ -201,7 +201,7 @@ function class:openModal(data, p)
 			if
 				FFlagGameInviteInExpUserListExposure
 				and isTriggerGameMenu(data.trigger)
-				and not isGameInviteJoinForPioneerEnabled()
+				and not isGameInviteJoinForPioneerEnabled
 			then
 				IXPServiceWrapper:LogFlagLinkedUserLayerExposure(FStringGameInviteInExpIxpLayer)
 			end

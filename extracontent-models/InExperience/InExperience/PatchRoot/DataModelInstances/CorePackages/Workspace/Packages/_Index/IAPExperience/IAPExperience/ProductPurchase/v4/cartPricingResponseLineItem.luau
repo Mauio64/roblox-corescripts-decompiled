@@ -1,7 +1,5 @@
 local IAPExperience = script:FindFirstAncestor("IAPExperience")
 local decodeLuauUnicodeEscapes = require(IAPExperience.Utility.decodeLuauUnicodeEscapes)
-local FFlagCartPricingSupportGameItemOffer = require(IAPExperience.Flags.FFlagCartPricingSupportGameItemOffer)
-
 local PricingTypes = require(script.Parent.Parent.PricingTypes)
 
 local DiscountType = PricingTypes.DiscountType
@@ -18,8 +16,8 @@ local function mapCartPricingDiscountType(p)
 	return DiscountType.Uncategorized
 end
 
-local function isOfferDiscountType(p)
-	return p == "MARKETPLACE_OFFER" or FFlagCartPricingSupportGameItemOffer and p == "OFFER"
+local function isOfferDiscountType(p): boolean
+	return p == "MARKETPLACE_OFFER" or p == "OFFER"
 end
 
 local function consolidateRobloxPlusDiscounts(items)
@@ -217,7 +215,7 @@ function CartPricingResponseLineItem.computePriceWithoutOffersDiscounts(items, t
 
 			local discountType = discount.discountType
 
-			if not (discountType == v.MarketplaceOffer or FFlagCartPricingSupportGameItemOffer and discountType == v.Offer) then
+			if not (discountType == v.MarketplaceOffer or discountType == v.Offer) then
 				continue
 			end
 

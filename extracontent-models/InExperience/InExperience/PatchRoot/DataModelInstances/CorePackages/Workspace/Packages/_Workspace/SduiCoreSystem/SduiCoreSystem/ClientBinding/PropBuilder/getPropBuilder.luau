@@ -29,13 +29,11 @@ local FFlagSduiSheetComponent = SharedFlags4.FFlagSduiSheetComponent
 local SharedFlags5 = require(parent.SharedFlags)
 local FFlagSduiSystemBannerComponent = SharedFlags5.FFlagSduiSystemBannerComponent
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagSduiBannerContextComponent = SharedFlags6.FFlagSduiBannerContextComponent
+local FFlagLuaAppSduiHomePageSupport = SharedFlags6.FFlagLuaAppSduiHomePageSupport
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagLuaAppSduiHomePageSupport = SharedFlags7.FFlagLuaAppSduiHomePageSupport
+local FFlagSduiExperimentalComponent = SharedFlags7.FFlagSduiExperimentalComponent
 local SharedFlags8 = require(parent.SharedFlags)
-local FFlagSduiExperimentalComponent = SharedFlags8.FFlagSduiExperimentalComponent
-local SharedFlags9 = require(parent.SharedFlags)
-local FFlagSduiListComponents = SharedFlags9.FFlagSduiListComponents
+local FFlagSduiListComponents = SharedFlags8.FFlagSduiListComponents
 
 local function applyParser(callback, callback2) -- 28 equivalent calls inferred from this helper
 	return function(p, p2, p3, p4, p5, p6)
@@ -105,6 +103,7 @@ v.GenericShareLinkData = buildTableProp
 v.ShareLinkFetchData = buildTableProp
 v.ExperienceShareLinkPayload = buildTableProp
 v.EventShareLinkPayload = buildTableProp
+v.LandingPageShareLinkPayload = buildTableProp
 v.MediaGallerySchema_MediaItemArrayProp = buildRepeatedProp
 local arrayOfSystemBannerActionsProp
 
@@ -120,20 +119,8 @@ if FFlagSduiSystemBannerComponent then
 end
 
 v.SystemBannerActionProp = systemBannerActionProp
-local foundationInternalNoticeLinkProp
-
-if FFlagSduiBannerContextComponent then
-	foundationInternalNoticeLinkProp = buildTableProp
-end
-
-v.FoundationInternalNoticeLinkProp = foundationInternalNoticeLinkProp
-local foundationInternalNoticeLink
-
-if FFlagSduiBannerContextComponent then
-	foundationInternalNoticeLink = buildTableProp
-end
-
-v.FoundationInternalNoticeLink = foundationInternalNoticeLink
+v.FoundationInternalNoticeLinkProp = buildTableProp
+v.FoundationInternalNoticeLink = buildTableProp
 v.FoundationIconConfigProp = buildTableProp
 v.HoldActionConfigProp = buildTableProp
 v.HoldActionConfig = buildTableProp

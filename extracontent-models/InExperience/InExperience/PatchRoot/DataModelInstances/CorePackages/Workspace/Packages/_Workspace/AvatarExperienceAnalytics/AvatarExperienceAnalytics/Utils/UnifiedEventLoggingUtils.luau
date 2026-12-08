@@ -5,8 +5,6 @@ local Dash = require(parent.Dash)
 local UnifiedEventLogConstants = require(script.Parent.Parent.UnifiedEventLogConstants)
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXMISEnableMultiShoppingUnifiedEvents = AvatarExperienceFlags.FFlagAXMISEnableMultiShoppingUnifiedEvents
-local SharedFlags = require(parent.SharedFlags)
-local FFlagCleanupTenFootUiPaddingAndAnalytics = SharedFlags.FFlagCleanupTenFootUiPaddingAndAnalytics
 
 local UnifiedEventLoggingUtils = {}
 local function getParentScrollingFrames(scrollingFrame, scrollingFrames)
@@ -96,17 +94,6 @@ function UnifiedEventLoggingUtils.getScreenSize(instance)
 
 		if mainAppScreen_SurfaceGui and mainAppScreen_SurfaceGui:IsA("SurfaceGui") then
 			v = mainAppScreen_SurfaceGui
-		elseif not FFlagCleanupTenFootUiPaddingAndAnalytics then
-			local tenFootUiSurfaceGuiFolder = CoreGui:FindFirstChild("TenFootUiSurfaceGuiFolder")
-			local rootViewSurface_SurfaceGui
-
-			if tenFootUiSurfaceGuiFolder then
-				rootViewSurface_SurfaceGui = tenFootUiSurfaceGuiFolder:FindFirstChild("RootViewSurface_SurfaceGui")
-			end
-
-			if rootViewSurface_SurfaceGui and rootViewSurface_SurfaceGui:IsA("SurfaceGui") then
-				v = rootViewSurface_SurfaceGui
-			end
 		end
 	end
 

@@ -40,7 +40,7 @@ local function getPaymentProviderForPlatform(p2): string
 	return "Unknown"
 end
 
-function LUAUFORGE_MODULE_GLOBALS_aVD_performRobloxSubscriptionPurchase()
+function LUAUWEAVE_MODULE_GLOBALS_aWQ_performRobloxSubscriptionPurchase()
 	local v5 = RobloxSubscriptionStore.get()
 	local robloxSubscriptionProductId = v5.getRobloxSubscriptionProductId()
 	local paymentSessionId = v5.getPaymentSessionId()
@@ -127,4 +127,4 @@ function LUAUFORGE_MODULE_GLOBALS_aVD_performRobloxSubscriptionPurchase()
 	end
 end
 
-return LUAUFORGE_MODULE_GLOBALS_aVD_performRobloxSubscriptionPurchase
+return LUAUWEAVE_MODULE_GLOBALS_aWQ_performRobloxSubscriptionPurchase

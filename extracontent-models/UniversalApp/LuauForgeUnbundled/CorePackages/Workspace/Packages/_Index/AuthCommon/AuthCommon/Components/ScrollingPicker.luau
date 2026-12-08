@@ -1,4 +1,5 @@
 local Roact = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/Roact")
+require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/React")
 
 local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/Cryo")
 local withStyle = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/UIBlox").Style.withStyle
@@ -8,6 +9,7 @@ local ScrollingPickerDirection = require("@game/CorePackages/Workspace/Packages/
 local Otter = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/Otter")
 
 local FitChildren = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Components/FitChildren")
+local FFlagScrollingPickerWheelFixes = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Flags/FFlagScrollingPickerWheelFixes")
 
 local v5 = { [ScrollingPickerDirection.Horizontal] = "X", [ScrollingPickerDirection.Vertical] = "Y" }
 
@@ -47,9 +49,10 @@ local object = setmetatable(set, {
 })
 
 function extended:init()
-	local parentSpecifiedTarget = self.props.parentSpecifiedTarget
-	local scrollDirection = self.props.scrollDirection
-	local shouldExpandTapTarget = self.props.shouldExpandTapTarget
+	local props = self.props
+	local parentSpecifiedTarget = props.parentSpecifiedTarget
+	local scrollDirection = props.scrollDirection
+	local shouldExpandTapTarget = props.shouldExpandTapTarget
 
 	self.state = {
 		scrollDirection = scrollDirection,
@@ -73,7 +76,7 @@ function extended:init()
 	self.inputPreviousPositionScrollingAxis = 0
 	self.scrollRef = Roact.createRef()
 	self.shouldExpandTapTarget = shouldExpandTapTarget
-	self.tapTargetExpansionSize = self.props.tapTargetExpansionSize
+	self.tapTargetExpansionSize = props.tapTargetExpansionSize
 
 	self.scrollDeltaAccumulator = 0
 
@@ -89,8 +92,9 @@ function extended:init()
 	end
 
 	function self.updateParent()
-		local onCurrentIndexChanged = self.props.onCurrentIndexChanged
-		local onSelectedIndexChanged = self.props.onSelectedIndexChanged
+		local props2 = self.props
+		local onCurrentIndexChanged = props2.onCurrentIndexChanged
+		local onSelectedIndexChanged = props2.onSelectedIndexChanged
 
 		if onCurrentIndexChanged then
 			onCurrentIndexChanged(self.currentIndex)
@@ -115,17 +119,18 @@ function extended:init()
 	end
 
 	function self.updateTargetIndex(data)
+		local props2 = self.props
 		local newTargetIndex = data.newTargetIndex
 		local isSetByUserInput = data.isSetByUserInput
 		local otterAnimationType = data.otterAnimationType
 
 		local v8 = otterAnimationType == nil and "spring" or otterAnimationType
 
-		local entries = self.props.entries
-		local entrySizeOnScrollingAxis = self.props.entrySizeOnScrollingAxis
+		local entries = props2.entries
+		local entrySizeOnScrollingAxis = props2.entrySizeOnScrollingAxis
 
 		self.targetIndex = #entries < 1 and 0
-			or math.clamp(newTargetIndex, math.max(1, self.props.minTargetIndex or 1), #entries)
+			or math.clamp(newTargetIndex, math.max(1, props2.minTargetIndex or 1), #entries)
 		self.isTargetIndexSetByUserInput = isSetByUserInput
 
 		self.motor:setGoal(Otter[v8](-(entrySizeOnScrollingAxis * (self.targetIndex - 1)), {
@@ -138,12 +143,14 @@ function extended:init()
 	end
 
 	function self.updateIndexByInputPosition(p2)
+		local props2 = self.props
+
 		if self.scrollRef.current then
 			local scrollingAxis = self.state.scrollingAxis
 
 			local absolutePosition = self.scrollRef.current.AbsolutePosition
 			local absoluteSize = self.scrollRef.current.AbsoluteSize
-			local entrySizeOnScrollingAxis = self.props.entrySizeOnScrollingAxis
+			local entrySizeOnScrollingAxis = props2.entrySizeOnScrollingAxis
 			local v8
 
 			if
@@ -204,16 +211,23 @@ function extended:init()
 		local v8 = p3 > 0 and 1 or -1
 		local v9 = math.min(math.abs(p3), defineFastInt2 * extended.MOUSE_WHEEL_STEP_THRESHOLD)
 
-		if v9 < extended.MOUSE_WHEEL_STEP_THRESHOLD then
-			return math.pow(v9 / extended.MOUSE_WHEEL_STEP_THRESHOLD, defineFastInt3) * extended.MOUSE_WHEEL_STEP_THRESHOLD
+		if not (v9 < extended.MOUSE_WHEEL_STEP_THRESHOLD) then
+			return v9 * v8
 		end
 
-		return v9 * v8
+		local v10 = math.pow(v9 / extended.MOUSE_WHEEL_STEP_THRESHOLD, defineFastInt3) * extended.MOUSE_WHEEL_STEP_THRESHOLD
+
+		if FFlagScrollingPickerWheelFixes then
+			return v10 * v8
+		end
+
+		return v10
 	end
 
 	function self.onInputChanged(p2, p3)
-		local entries = self.props.entries
-		local entrySizeOnScrollingAxis = self.props.entrySizeOnScrollingAxis
+		local props2 = self.props
+		local entries = props2.entries
+		local entrySizeOnScrollingAxis = props2.entrySizeOnScrollingAxis
 		local scrollingAxis = self.state.scrollingAxis
 
 		if p3.UserInputType == Enum.UserInputType.MouseWheel then
@@ -233,12 +247,22 @@ function extended:init()
 				self.updateTargetIndex({
 					newTargetIndex = self.targetIndex - v9,
 					isSetByUserInput = true,
-					OtterAnimationType = "spring"
+					otterAnimationType = "spring"
 				})
 
 				self.scrollDeltaAccumulator -= extended.MOUSE_WHEEL_STEP_THRESHOLD * v9
 
-				if v8 then
+				if not v8 then
+					continue
+				end
+
+				if FFlagScrollingPickerWheelFixes then
+					task.wait(defineFastInt / 1000)
+
+					if not self.isMounted then
+						return
+					end
+				else
 					task.wait(defineFastInt)
 				end
 			end
@@ -249,7 +273,7 @@ function extended:init()
 				local v9 = self.scrollRef.current.Position[scrollingAxis].Offset + v8
 				local v10 = math.max(
 					math.min(
-						-(entrySizeOnScrollingAxis * (math.max(1, self.props.minTargetIndex or 1) - 1)),
+						-(entrySizeOnScrollingAxis * (math.max(1, props2.minTargetIndex or 1) - 1)),
 						v9
 					),
 					-(entrySizeOnScrollingAxis * (#entries - 1))
@@ -323,8 +347,10 @@ function extended:didMount()
 	end)
 
 	self.motor:onComplete(function()
-		if self.props.onAnimationComplete then
-			self.props.onAnimationComplete()
+		local props = self.props
+
+		if props.onAnimationComplete then
+			props.onAnimationComplete()
 		end
 	end)
 
@@ -343,10 +369,11 @@ function extended:willUnmount()
 end
 
 function extended.didUpdate(data, p2)
-	local parentSpecifiedTarget = data.props.parentSpecifiedTarget
+	local props = data.props
+	local parentSpecifiedTarget = props.parentSpecifiedTarget
 	local v8
 
-	if data.props.entrySizeOnScrollingAxis == p2.entrySizeOnScrollingAxis then
+	if props.entrySizeOnScrollingAxis == p2.entrySizeOnScrollingAxis then
 		if parentSpecifiedTarget == data.targetIndex then
 			v8 = false
 		else
@@ -364,14 +391,15 @@ function extended.didUpdate(data, p2)
 end
 
 function extended.render(data)
+	local props = data.props
 	return withStyle(function(p2)
-		local layoutOrder = data.props.layoutOrder
-		local size = data.props.size
-		local entries = data.props.entries
-		local entrySizeOnScrollingAxis = data.props.entrySizeOnScrollingAxis
-		local clipsDescendants = data.props.clipsDescendants
+		local layoutOrder = props.layoutOrder
+		local size = props.size
+		local entries = props.entries
+		local entrySizeOnScrollingAxis = props.entrySizeOnScrollingAxis
+		local clipsDescendants = props.clipsDescendants
 		local scrollDirection = data.state.scrollDirection
-		local getEntryWrapperProps = data.props.getEntryWrapperProps
+		local getEntryWrapperProps = props.getEntryWrapperProps
 		local v8, v9, udim, udim2, udim3
 
 		if scrollDirection == ScrollingPickerDirection.Horizontal then
@@ -409,7 +437,7 @@ function extended.render(data)
 				data.onSelectionGained(i)
 			end
 			joined[Roact.Event.SelectionLost] = data.onSelectionLost
-			joined[Roact.Event.Activated] = data.props.onEntryActivated
+			joined[Roact.Event.Activated] = props.onEntryActivated
 
 			if getEntryWrapperProps then
 				joined = Cryo.Dictionary.join(joined, getEntryWrapperProps(entry))
@@ -422,7 +450,7 @@ function extended.render(data)
 
 			table.insert(
 				children,
-				Roact.createElement("TextButton", joined2, { data.props.renderEntry(entry) })
+				Roact.createElement("TextButton", joined2, { props.renderEntry(entry) })
 			)
 		end
 

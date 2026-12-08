@@ -5,12 +5,15 @@ local RoactUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/Pro
 local NavigationRodux = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/NavigationRodux")
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Foundation")
 local InputUi = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/InputUi")
+local FocusNavigationUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/FocusNavigationUtils")
+local InputHandlers = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/InputHandlers")
+require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ReactFocusNavigation")
 local useNavigationProps = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/RobloxAppNavigation").useNavigationProps
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags")
 local useProfileFormFactor = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useProfileFormFactor")
 local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Enums")
 local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Constants")
-local module12 = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useProfileCardWidth")
+local module14 = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useProfileCardWidth")
 local useProfileCardWidth = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatformCommon").Hooks.useProfileCardWidth
 local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Localization").Hooks.useLocalization
 local TextKeys = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/TextKeys")
@@ -28,6 +31,7 @@ local fFlagSwitchProfileWidthHookToSocialCommon = SharedFlags.FFlagSwitchProfile
 local fFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
 local fFlagProfileAboutDetailsUseSheet = SharedFlags.FFlagProfileAboutDetailsUseSheet
 local fFlagEnableSplitPane = SharedFlags.FFlagEnableSplitPane
+local fFlagEnableGroupHeader = SharedFlags.FFlagEnableGroupHeader
 local splitPaneStore = if fFlagEnableSplitPane then require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SplitPane").SplitPaneStore else nil
 local useSignalState = if fFlagEnableSplitPane then require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SignalsReact").useSignalState else nil
 
@@ -38,6 +42,14 @@ local view = Foundation.View
 local text = Foundation.Text
 local sheet = Foundation.Sheet
 local overlayProvider = Foundation.OverlayProvider
+local useFocusRoot = FocusNavigationUtils.useFocusRoot
+local focusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum
+local focusNavigationEventNameEnum = FocusNavigationUtils.FocusNavigationEventNameEnum
+
+local navigateBacks = {
+	[Enum.KeyCode.ButtonB] = focusNavigationEventNameEnum.NavigateBack,
+	[Enum.KeyCode.Escape] = focusNavigationEventNameEnum.NavigateBack
+}
 
 local v5 = { 0.55, 1 }
 
@@ -74,7 +86,7 @@ local function AboutDetailsSheetLegacy(p2)
 	local v15
 
 	if fFlagProfilePlatformNewProfileHeader then
-		v15 = if fFlagSwitchProfileWidthHookToSocialCommon then useProfileCardWidth() else module12(v10)
+		v15 = if fFlagSwitchProfileWidthHookToSocialCommon then useProfileCardWidth() else module14(v10)
 	else
 		v15 = math.min(safeAreaSize.X.Offset, Constants.MAXIMUM_CONTAINER_WIDTH)
 	end
@@ -182,51 +194,92 @@ local function AboutDetailsSheetFoundation(p2)
 			v7(navigateBack(true))
 		end
 	end, { v7 })
+	local v10
 
-	local v10 = useNavigationProps(function(p3, p4)
-		return { sections = p4.sections, profileName = p4.profileName }
+	if fFlagEnableGroupHeader then
+		v10 = React.useMemo(function()
+			local v11 = {}
+			v11[focusNavigationEventNameEnum.NavigateBack] = {
+				handler = InputHandlers.onRelease(function(object)
+					v9()
+					object:cancel()
+				end)
+			}
+
+			return v11
+		end, { v9 })
+	end
+
+	local v11
+
+	if fFlagEnableGroupHeader then
+		v11 = useFocusRoot({
+			surfaceIdentifier = focusNavigableSurfaceIdentifierEnum.PopUp,
+			eventMap = navigateBacks,
+			eventHandlers = v10,
+			isAutoFocusRoot = true,
+			shouldRestoreFocus = false
+		})
+	end
+
+	local v12 = useNavigationProps(function(p3, data)
+		local v13 = {
+			sections = data.sections,
+			profileName = data.profileName,
+			coversScreen = 0
+		}
+		local v14 = if fFlagEnableGroupHeader then data.coversScreen else nil
+		v13.coversScreen = v14
+		return v13
 	end)
 
-	local sections = v10.sections or {}
-	local profileName = v10.profileName
+	local sections = v12.sections or {}
+	local profileName = v12.profileName
 
 	local state, setState = React.useState(nil)
-	local v11 = useLocalization({
+	local v13 = useLocalization({
 		about = TextKeys.About,
 		aboutHeading = {
 			TextKeys.AboutDetailsHeading,
 			name = profileName or ""
 		}
 	})
-	local v12 = state ~= nil
+	local v14 = state ~= nil
 
 	if fFlagEnableSplitPane and v8 then
-		v12 = true
+		v14 = true
+		state = nil
+	elseif fFlagEnableGroupHeader and v12.coversScreen == true then
+		v14 = true
 		state = nil
 	end
 
 	local createElement = React.createElement
-	local v14 = { ref = setState, Size = UDim2.fromScale(1, 1) }
-	local v16
+	local v16 = { ref = setState, Size = UDim2.fromScale(1, 1) }
+	local v18
 
-	if v12 then
+	if v14 then
 		local createElement2 = React.createElement
 
 		local createElement3 = React.createElement
 		local root = sheet.Root
+
+		if not fFlagEnableGroupHeader or v12.coversScreen ~= true then
+			v11 = nil
+		end
 
 		local createElement4 = React.createElement
 		local header = sheet.Header
 
 		local createElement5 = React.createElement
 
-		local v25 = if profileName then v11.aboutHeading else v11.about
+		local v27 = if profileName then v13.aboutHeading else v13.about
 		local children = {
 			Header = createElement4(header, { hasCloseAffordance = true }, {
 				HeaderContent = createElement5(text, {
 					LayoutOrder = 1,
 					tag = "size-full-0 auto-y text-heading-small text-align-x-left",
-					Text = v25
+					Text = v27
 				})
 			}),
 			Content = React.createElement(sheet.Content, nil, {
@@ -243,8 +296,9 @@ local function AboutDetailsSheetFoundation(p2)
 				)
 			})
 		}
-		v16 = createElement2(overlayProvider, { gui = state }, {
+		v18 = createElement2(overlayProvider, { gui = state }, {
 			AboutSheet = createElement3(root, {
+				ref = v11,
 				onClose = v9,
 				isOpen = true,
 				preferCenterSheet = true,
@@ -254,7 +308,7 @@ local function AboutDetailsSheetFoundation(p2)
 		}) or nil
 	end
 
-	return createElement(view, v14, { Overlay = v16 })
+	return createElement(view, v16, { Overlay = v18 })
 end
 
 local function AboutDetailsSheet(p2)

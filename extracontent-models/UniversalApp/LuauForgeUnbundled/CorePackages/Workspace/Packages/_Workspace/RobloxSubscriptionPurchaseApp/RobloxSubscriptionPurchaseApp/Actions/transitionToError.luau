@@ -13,7 +13,7 @@ local logRobloxSubscriptionUpsellCounter = require("@game/CorePackages/Workspace
 local RobloxSubscriptionUpsellTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxSubscriptionPurchaseApp/RobloxSubscriptionPurchaseApp/Events/RobloxSubscriptionUpsellTelemetry")
 local RobloxSubscriptionLogger = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxSubscriptionPurchaseApp/RobloxSubscriptionPurchaseApp/Utils/RobloxSubscriptionLogger")
 
-function LUAUFORGE_MODULE_GLOBALS_aTb_transitionToError(p2, value)
+function LUAUWEAVE_MODULE_GLOBALS_aUn_transitionToError(p2, value)
 	local v5 = RobloxSubscriptionStore.get()
 	v5.setErrorReason(p2)
 	v5.setPromptState(PromptState.Error)
@@ -48,4 +48,4 @@ function LUAUFORGE_MODULE_GLOBALS_aTb_transitionToError(p2, value)
 	end
 end
 
-return LUAUFORGE_MODULE_GLOBALS_aTb_transitionToError
+return LUAUWEAVE_MODULE_GLOBALS_aUn_transitionToError

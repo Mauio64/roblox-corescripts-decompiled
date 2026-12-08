@@ -1,5 +1,6 @@
 local RunService = game:GetService("RunService")
 
+local fFlagBuildExperienceWorldJoystick = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagBuildExperienceWorldJoystick
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Foundation")
 local Motion = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Motion")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/React")
@@ -237,6 +238,12 @@ local function useLibraryWorldCutoutViewModel(current)
 	end, { progress, v5, v7 })
 
 	local transitioning = WorldCutoutTransition.isTransitioning(state)
+	local onTransitioningChanged = current.onTransitioningChanged
+	React.useEffect(function()
+		if fFlagBuildExperienceWorldJoystick and onTransitioningChanged ~= nil then
+			onTransitioningChanged(transitioning)
+		end
+	end, { transitioning, onTransitioningChanged })
 	return {
 		phase = state,
 		isMeasured = state2,

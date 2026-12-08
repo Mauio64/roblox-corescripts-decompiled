@@ -1,11 +1,11 @@
-_G.LUAUFORGE_SENTRY_DEBUG_IDS = _G.LUAUFORGE_SENTRY_DEBUG_IDS or {}
+_G.LUAUWEAVE_SENTRY_DEBUG_IDS = _G.LUAUWEAVE_SENTRY_DEBUG_IDS or {}
 local v = debug.info(1, "s")
 
 if v and type(v) == "string" then
-	_G.LUAUFORGE_SENTRY_DEBUG_IDS[v] = "7b0e8c3d-1bed-5787-ada9-f13f0435e64f"
+	_G.LUAUWEAVE_SENTRY_DEBUG_IDS[v] = "b26e25ed-57b9-5fee-a6aa-cb7ebe6081a3"
 end
 
-local LUAUFORGE_SENTRY_DEBUG_IDS = _G.LUAUFORGE_SENTRY_DEBUG_IDS
+local LUAUWEAVE_SENTRY_DEBUG_IDS = _G.LUAUWEAVE_SENTRY_DEBUG_IDS
 
 _G.ENVIRONMENT = "PRODUCTION"
 
@@ -305,7 +305,7 @@ if defineFastFlag then
 				}
 			})
 		end
-	})).resolveChunk("bundled").loadModule("LUAUFORGE_MAIN")
+	})).resolveChunk("bundled").loadModule("LUAUWEAVE_MAIN")
 else
 	local function createModuleLoader(p)
 		local v3 = {}
@@ -361,5 +361,5 @@ else
 		return require(`@game/CorePackages/LuauForgeChunks/{p}`)
 	end
 
-	createChunkLoader(requireChunk)("bundled").loadModule("LUAUFORGE_MAIN") -- inferred equivalent call
+	createChunkLoader(requireChunk)("bundled").loadModule("LUAUWEAVE_MAIN") -- inferred equivalent call
 end

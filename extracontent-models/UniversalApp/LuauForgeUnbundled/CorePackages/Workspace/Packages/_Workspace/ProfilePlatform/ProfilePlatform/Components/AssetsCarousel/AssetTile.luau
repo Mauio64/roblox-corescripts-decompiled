@@ -10,8 +10,6 @@ local UIBlox = require("@game/CorePackages/Workspace/Packages/_Workspace/Profile
 
 local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Enums")
 
-local fFlagProfilePlatformEnableBundlesInAssetsCarousel = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfilePlatformEnableBundlesInAssetsCarousel
-
 local FFlagProfilePlatformFixResaleLimitedPrice = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformFixResaleLimitedPrice")
 
 local itemTile = UIBlox.Tile.ItemTile
@@ -19,11 +17,7 @@ local itemTile = UIBlox.Tile.ItemTile
 local function AssetTile(props)
 	local v5
 
-	if
-		fFlagProfilePlatformEnableBundlesInAssetsCarousel
-		and props.itemType
-		and props.itemType == Enums.ItemTypes.Bundle
-	then
+	if props.itemType and props.itemType == Enums.ItemTypes.Bundle then
 		v5 = constants.RbxthumbTypes.BundleThumbnail
 	else
 		v5 = constants.RbxthumbTypes.Asset

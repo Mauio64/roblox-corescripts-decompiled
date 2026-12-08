@@ -3,12 +3,12 @@ local CorePackages = game:GetService("CorePackages")
 local React = require(CorePackages.Packages.React)
 local UIBlox = require(CorePackages.Packages.UIBlox)
 
-local module = require("@luauforge/bundled/gGu")
+local module = require("@luauforge/bundled/gOB")
 local useStyle = UIBlox.Core.Style.useStyle
 
-local module2 = require("@luauforge/bundled/eeQ")
-local module3 = require("@luauforge/deferred/gSt")
-local module4 = require("@luauforge/bundled/dMt")
+local module2 = require("@luauforge/bundled/eoY")
+local module3 = require("@luauforge/bundled/haE")
+local module4 = require("@luauforge/bundled/dPm")
 
 local useSelector = require("@game/CorePackages/Workspace/Packages/RoactUtils").Hooks.RoactRodux.useSelector
 local GameHydrationReact = require("@game/CorePackages/Workspace/Packages/GameHydrationReact")

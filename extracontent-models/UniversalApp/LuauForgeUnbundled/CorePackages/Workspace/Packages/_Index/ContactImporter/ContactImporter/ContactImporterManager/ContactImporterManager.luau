@@ -38,15 +38,11 @@ local fIntFriendsCarouselInitialFetchSize = require("@game/CorePackages/Workspac
 
 local fFlagRegisterQRCodeKeyInEngine = require("@game/CorePackages/Workspace/Packages/_Workspace/ContactImporter/SharedFlags").FFlagRegisterQRCodeKeyInEngine
 
-local fFlagAddFriendsPageHighlightUnseenTrustedRequests = require("@game/CorePackages/Workspace/Packages/_Workspace/ContactImporter/SharedFlags").FFlagAddFriendsPageHighlightUnseenTrustedRequests
-
 local fFlagFriendSortedByPresenceSignalsImplementation = require("@game/CorePackages/Workspace/Packages/_Workspace/ContactImporter/SharedFlags").FFlagFriendSortedByPresenceSignalsImplementation
 
 local useSignalState = require("@game/CorePackages/Workspace/Packages/_Workspace/ContactImporter/SignalsReact").useSignalState
 local v5 = require("@game/CorePackages/Workspace/Packages/_Workspace/ContactImporter/DataHydration").Friends.FriendsStore.get()
-local FriendsRequests = require("@game/CorePackages/Workspace/Packages/_Index/ContactImporter/DataHydration/FriendsRequests")
-local friendsRequestsStore = FriendsRequests.FriendsRequestsStore
-local unseenRequestsStore = FriendsRequests.UnseenRequestsStore
+local unseenRequestsStore = require("@game/CorePackages/Workspace/Packages/_Index/ContactImporter/DataHydration/FriendsRequests").UnseenRequestsStore
 
 local FriendsRecommendations = require("@game/CorePackages/Workspace/Packages/_Index/ContactImporter/DataHydration/FriendsRecommendations")
 local friendsRecommendationsStore = FriendsRecommendations.FriendsRecommendationsStore
@@ -157,18 +153,9 @@ local function Container(p2): nil
 			return function() end
 		end
 
-		if fFlagAddFriendsPageHighlightUnseenTrustedRequests then
-			unseenRequestsStore.get().getUnseenRequestCount()
-		else
-			friendsRequestsStore.get().getNewFriendsRequestCount()
-		end
-
+		unseenRequestsStore.get().getUnseenRequestCount()
 		local connection = MessageBusService:Subscribe(messageId, function()
-			if fFlagAddFriendsPageHighlightUnseenTrustedRequests then
-				unseenRequestsStore.get().refetchUnseenRequestCount()
-			else
-				friendsRequestsStore.get().refetchNewFriendRequestCount()
-			end
+			unseenRequestsStore.get().refetchUnseenRequestCount()
 		end, false, true)
 		return function()
 			connection:Disconnect()

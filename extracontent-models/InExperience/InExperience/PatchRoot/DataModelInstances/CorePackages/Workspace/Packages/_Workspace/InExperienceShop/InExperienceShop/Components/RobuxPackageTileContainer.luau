@@ -18,7 +18,6 @@ local FFlagSkipPaymentSessionForPlainRobux = require(InExperienceShop.Flags.FFla
 local FFlagHideBonusInShopWhenNotClaimable = require(InExperienceShop.Flags.FFlagHideBonusInShopWhenNotClaimable)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableBonusJwtInShop = SharedFlags.FFlagEnableBonusJwtInShop
-local FFlagShopListenNativePurchaseFinished = require(InExperienceShop.Flags.FFlagShopListenNativePurchaseFinished)
 local FFlagShopRobuxPurchaseCompletionModal = require(InExperienceShop.Flags.FFlagShopRobuxPurchaseCompletionModal)
 local FFlagRefetchRobuxWidgetAfterPurchase = require(InExperienceShop.Flags.FFlagRefetchRobuxWidgetAfterPurchase)
 local FFlagEnableShopRobuxBuyTelemetry = require(InExperienceShop.Flags.FFlagEnableShopRobuxBuyTelemetry)
@@ -265,37 +264,32 @@ local function RobuxPackageTileContainer(props)
 			v.refreshRobuxWidgetsAfterPurchase()
 		end
 	end, { bonusGamePassId, v })
-	local onNativePurchaseLaunched
 
-	if FFlagShopListenNativePurchaseFinished then
-		onNativePurchaseLaunched = React.useCallback(function()
-			if mobileProductId == nil or mobileProductId == "" then
-				ShopDebugLogger.log("onNativePurchaseLaunched: skip, no store SKU")
-				return
-			end
+	local onNativePurchaseLaunched = React.useCallback(function()
+		if mobileProductId == nil or mobileProductId == "" then
+			ShopDebugLogger.log("onNativePurchaseLaunched: skip, no store SKU")
+			return
+		end
 
-			if
-				not FFlagRefetchRobuxWidgetAfterPurchase
-				and not FFlagShopRobuxPurchaseCompletionModal
-				and bonusGamePassId == nil
-			then
-				ShopDebugLogger.log("onNativePurchaseLaunched: skip, no bonus game pass")
-				return
-			end
+		if
+			not FFlagRefetchRobuxWidgetAfterPurchase
+			and not FFlagShopRobuxPurchaseCompletionModal
+			and bonusGamePassId == nil
+		then
+			ShopDebugLogger.log("onNativePurchaseLaunched: skip, no bonus game pass")
+			return
+		end
 
-			ShopDebugLogger.logLazy(function()
-				return "onNativePurchaseLaunched: recording bonusGamePassId=" .. tostring(bonusGamePassId) .. " storeSku=" .. mobileProductId
-			end)
+		ShopDebugLogger.logLazy(function()
+			return "onNativePurchaseLaunched: recording bonusGamePassId=" .. tostring(bonusGamePassId) .. " storeSku=" .. mobileProductId
+		end)
 
-			if FFlagShopRobuxPurchaseCompletionModal then
-				v.bonusGamePassIdForNativePurchase(bonusGamePassId, mobileProductId, pkg.robuxAmount)
-			else
-				v.bonusGamePassIdForNativePurchase(bonusGamePassId, mobileProductId)
-			end
-		end, { bonusGamePassId, mobileProductId, pkg.robuxAmount, v })
-	else
-		onNativePurchaseLaunched = nil
-	end
+		if FFlagShopRobuxPurchaseCompletionModal then
+			v.bonusGamePassIdForNativePurchase(bonusGamePassId, mobileProductId, pkg.robuxAmount)
+		else
+			v.bonusGamePassIdForNativePurchase(bonusGamePassId, mobileProductId)
+		end
+	end, { bonusGamePassId, mobileProductId, pkg.robuxAmount, v })
 
 	local onBuyActivated = React.useCallback(function()
 		local launchRobuxPackagePurchase = PurchasePrompt.launchRobuxPackagePurchase
@@ -325,9 +319,7 @@ local function RobuxPackageTileContainer(props)
 			onWebViewClosed = onWebViewClosed
 		}
 
-		if FFlagShopListenNativePurchaseFinished then
-			v4.onNativePurchaseLaunched = onNativePurchaseLaunched
-		end
+		v4.onNativePurchaseLaunched = onNativePurchaseLaunched
 
 		if not FFlagEnableBonusJwtInShop then
 			launchRobuxPackagePurchase(v4)

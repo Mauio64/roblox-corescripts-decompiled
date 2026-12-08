@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/_Index/Squads/Squads/Components/AppSquadEventReceiver")
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/SharedExperimentDefinition/SharedExperimentDefinition"))

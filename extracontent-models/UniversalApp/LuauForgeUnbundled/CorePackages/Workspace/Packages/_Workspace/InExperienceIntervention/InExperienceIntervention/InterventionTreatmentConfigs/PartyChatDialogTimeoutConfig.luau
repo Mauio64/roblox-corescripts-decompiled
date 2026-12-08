@@ -22,16 +22,16 @@ end
 return {
 	configName = "PartyChatDialogNudge",
 	shouldTriggerVisualTreatment = function(p2, p3): boolean
-		return p2.type == constants.NotificationDialogType.ChatTimeout
+		return p2.type == constants.NotificationDialogType.Timeout
 			and p2.abuseVector == constants.AbuseVectorType.PartyChat
 			and not p3.isUserInExperience
 	end,
 	shouldTriggerBehavioralTreatment = function(p2): boolean
-		return p2.type == constants.NotificationDialogType.ChatTimeout
+		return p2.type == constants.NotificationDialogType.Timeout
 			and p2.abuseVector == constants.AbuseVectorType.PartyChat
 	end,
 	shouldTriggerEventReceived = function(p2, p3): boolean
-		return p2.type == constants.NotificationDialogType.ChatTimeout
+		return p2.type == constants.NotificationDialogType.Timeout
 			and p2.abuseVector == constants.AbuseVectorType.PartyChat
 			and not p3.isUserInExperience
 	end,

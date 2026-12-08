@@ -27,6 +27,7 @@ return {
 		return require(script.TiltLoadingScreen)
 	end),
 	useLoadingScreenAnimation = require(script.TiltLoadingScreen.Hooks.useLoadingScreenAnimation),
+	isTiltLoadingScreenEnabled = require(script.TiltLoadingScreen.isTiltLoadingScreenEnabled),
 	LoadingScreenView = createLazyComponent(function()
 		return require(script.LoadingScreenView)
 	end),

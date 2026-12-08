@@ -44,6 +44,7 @@ local FFlagBuildPublishNavigationSheet = require("@game/CorePackages/Workspace/P
 local FFlagBuildAdUpsell = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildAdUpsell")
 local FFlagBuildExperiencePlaytestCardPublishCta = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperiencePlaytestCardPublishCta")
 local FFlagBuildExperienceActionOutcomeTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceActionOutcomeTelemetry")
+local FFlagBuildExperienceClickEventIds = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceClickEventIds")
 local v5 = if FFlagBuildAdUpsell then require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetAdUpsellEventStore") else nil
 local useStore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/RoactUtils").Hooks.RoactRodux.useStore
 local getRootNavigation = Navigation.getRootNavigation
@@ -53,9 +54,9 @@ local openGameDetails = GameDetail.OpenGameDetails
 local Debug = CreatorAgentChat.debug
 local sendBuildExperienceEvent = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/sendBuildExperienceEvent")
 local ConfigurationActionTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/ConfigurationActionTelemetry")
-local module32 = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/sharePublishedExperience")
-local sharePublishedExperience = module32.sharePublishedExperience
-local useSharePublishedExperience = module32.useSharePublishedExperience
+local module33 = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/sharePublishedExperience")
+local sharePublishedExperience = module33.sharePublishedExperience
+local useSharePublishedExperience = module33.useSharePublishedExperience
 local action = ConfigurationActionTelemetry.Action
 local context = ConfigurationActionTelemetry.Context
 local failureReason = ConfigurationActionTelemetry.FailureReason
@@ -311,11 +312,15 @@ local function PublishFooter(props)
 			end
 		end
 
-		sendBuildExperienceEvent("PUBLISH_CLICK", {
-			universeId = props.target.universeId,
-			placeId = placeId,
-			conversationId = props.target.sessionId
-		})
+		sendBuildExperienceEvent(
+			"PUBLISH_CLICK",
+			{
+				universeId = props.target.universeId,
+				placeId = placeId,
+				conversationId = props.target.sessionId
+			},
+			FFlagBuildExperienceClickEventIds and { context = context.PublishFooter } or nil
+		)
 
 		setState(true)
 		v23()

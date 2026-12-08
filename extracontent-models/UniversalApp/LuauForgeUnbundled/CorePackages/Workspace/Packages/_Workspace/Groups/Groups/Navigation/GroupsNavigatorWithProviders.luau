@@ -94,13 +94,15 @@ local function GroupsWithContext(p2)
 			resetKey = `{v10.userId}:{v10.groupId or "primary"}:{v10.expandedBranch or ""}`,
 			initialGroupId = 0,
 			initialExpanded = 0,
-			revealGroupId = 0
+			revealGroupId = 0,
+			enterFrom = 0
 		}
 
 		local v17 = if not v10.expandedBranch then v10.groupId else nil
 		v16.initialGroupId = v17
 		v16.initialExpanded = v12
 		v16.revealGroupId = v10.groupId
+		v16.enterFrom = v10.enterFrom
 		v13 = createElement2(v15, v16, v13)
 	end
 

@@ -1,339 +1,355 @@
-local HttpService = game:GetService("HttpService")
+local module = require("@luauforge/bundled/gyk")
+local appBtidLayers = require("@luauforge/bundled/gyl").AppBtidLayers
 
-local module = require("@luauforge/bundled/gwm")
-local module2 = require("@luauforge/bundled/gwo")
-local module3 = require("@luauforge/bundled/gxl")
+local module2 = require("@luauforge/bundled/gym")
+local module3 = require("@luauforge/bundled/gyn")
+local useDispatch = module3.Hooks.RoactRodux.useDispatch
+local useSelector = module3.Hooks.RoactRodux.useSelector
+local useRoactService = require("@luauforge/bundled/gyo").useRoactService
+local roactNetworking = require("@luauforge/bundled/gyp").RoactNetworking
 
-local useDesignTokens = require("@luauforge/bundled/gxm").useDesignTokens
-local useLocalization = require("@luauforge/bundled/gxn").Hooks.useLocalization
-local useDispatch = require("@luauforge/bundled/gwr").Hooks.RoactRodux.useDispatch
-local useRoactService = require("@luauforge/bundled/gwE").useRoactService
+local module4 = require("@luauforge/bundled/gyq")
+local useStyle = module4.Core.Style.useStyle
+local images = module4.App.ImageSet.Images
 
-local roactNetworking = require("@luauforge/bundled/gwF").RoactNetworking
+local appPage = require("@luauforge/bundled/gyr").AppPage
+local withLocalization = require("@luauforge/bundled/gys").withLocalization
+local module5 = require("@luauforge/bundled/gxX")
 
-local fullscreenPageWithSafeArea = module3.FullscreenPageWithSafeArea
-local useStyle = module2.Core.Style.useStyle
+local module6 = require("@luauforge/bundled/gyt")
+local module7 = require("@luauforge/bundled/gyv")
+local module8 = require("@luauforge/bundled/gyw")
+local module9 = require("@luauforge/bundled/gyy")
+local module10 = require("@luauforge/bundled/gyx")
+local setCurrentToastMessage = require("@luauforge/bundled/gyz").Actions.SetCurrentToastMessage
+local view = module10.View
+local image = module10.Image
+local text = module10.Text
+local useTokens = module10.Hooks.useTokens
+local fullscreenPageWithSafeArea = require("@luauforge/bundled/gyA").FullscreenPageWithSafeArea
+local scrollView = module10.ScrollView
+local scrollBarVisibility = module10.Enums.ScrollBarVisibility
+local module11 = require("@luauforge/bundled/gyh")
+local module12 = require("@luauforge/bundled/gyu")
+local authModalShown = module12.Events.authModalShown
+local authPageload = module12.Events.authPageload
+local authButtonClick = module12.Events.authButtonClick
+local authMsgShown = module12.Events.authMsgShown
+local eventStreamConstants = module12.EventStreamConstants
+local module13 = require("@luauforge/bundled/gxV")
 
-local module4 = require("@luauforge/bundled/gxo")
-local text = module4.Text
-local useTokens = module4.Hooks.useTokens
-local scrollView = module4.ScrollView
-local visibility = module4.Enums.Visibility
-local loading = module4.Loading
-local iconSize = module4.Enums.IconSize
+local module14 = require("@luauforge/bundled/gyb")
 
-local getFFlagEnableContinueRecovery = require("@luauforge/bundled/gwS").GetFFlagEnableContinueRecovery
+local fFlagEnableAddAuthMethodPagePasskeyNudgeDirectionalExperiment = module14.FFlagEnableAddAuthMethodPagePasskeyNudgeDirectionalExperiment
+local fFlagEmitPasskeyRegistrationSourceOnFinish = module14.FFlagEmitPasskeyRegistrationSourceOnFinish
+local defineFastFlag = game:DefineFastFlag("DifferentiateAddAuthMethodPasskeyFlow", false)
 
-local logger = require("@luauforge/bundled/gwB").Logger
-
-local useClearFocusOnUnmount = require("@luauforge/bundled/gxp").useClearFocusOnUnmount
-
-local module5 = require("@luauforge/bundled/gwJ")
-local module6 = require("@luauforge/bundled/gyk")
-require("@luauforge/bundled/gwt")
-local module7 = require("@luauforge/bundled/gxw")
-local module8 = require("@luauforge/bundled/gym")
-local module9 = require("@luauforge/bundled/gxj")
-local module10 = require("@luauforge/bundled/gxe")
-local module11 = require("@luauforge/bundled/gwR")
-local module12 = require("@luauforge/bundled/gxz")
-
-return function(p2)
-	local v5 = module.useContext(module5)
-
+return function(data)
+	local v5 = useRoactService(roactNetworking)
 	local v6 = useStyle()
-	local v7 = useTokens()
-	local v8 = useDesignTokens()
-	local v9 = useDispatch()
-	local v10 = useRoactService(roactNetworking)
+	local v7 = useDispatch()
+	local v8 = useTokens()
+	local state, setState = module2.useState(false)
+	local state2, setState2 = module2.useState(false)
 
-	local state, setState = module.useState({})
-	local state2, setState2 = module.useState(false)
-	local state3, setState3 = module.useState(true)
-	local state4, setState4 = module.useState("")
-	local state5, setState5 = module.useState(false)
+	local v9 = useSelector(function(p2)
+		return p2.ScreenSize
+	end)
 
-	local state6, setState6 = module.useState(Vector2.new(0, 0))
+	local function determineScrollViewSize(p2)
+		if not p2 then
+			return UDim2.fromScale(1, 0.5)
+		end
 
-	local param = p2.navigation.getParam("userID")
-	local v11 = not (param == nil) and param ~= 0
+		local v10 = math.clamp(math.pow(v9.Y / 640, 3) * 100, 75, v9.Y)
+		return UDim2.new(1, 0, 0, v10)
+	end
 
-	useClearFocusOnUnmount()
+	local v10 = module.useBrowserTrackerExperiment({ appBtidLayers.LoginLayer }, function(p2)
+		local v11 = p2[appBtidLayers.LoginLayer] or {}
+		return {
+			shouldShowToastNotification = v11.shouldShowPasskeyUpsellToastNotification,
+			shouldShowSuccessScreen = v11.shouldShowPasskeyUpsellSuccessScreen,
+			shouldRenderGraphic = v11.shouldRenderPasskeyUpsellGraphic
+		}
+	end)
 
-	module.useEffect(function()
-		setState3(true)
-		v9(module6(v10, { recoverySessionId = v5.state.recoverySessionId })):andThen(function(p3)
-			if p3.isError then
-				logger:warning("Error getting recovery session metadata: {}", HttpService:JSONEncode(p3))
+	local source = data.source or module13.Login
+
+	authPageload(eventStreamConstants.Context.PasskeyUpsellScreen, nil, nil, source)
+
+	local function onCancelButtonPressed(p2, p3)
+		if
+			fFlagEnableAddAuthMethodPagePasskeyNudgeDirectionalExperiment
+			and source == module13.AddAuthMethodPage
+			and data.onDismiss
+		then
+			data.onDismiss()
+		else
+			v7(data.resetNavigationHistory({
+				{ name = appPage.Home }
+			}))
+			module11(v5, v7)
+		end
+
+		authButtonClick(p2, p3, nil, nil, nil, source)
+	end
+
+	local v11 = defineFastFlag
+		and source == module13.AddAuthMethodPage
+		and "addAuthMethodPagePasskeyNudge"
+		or nil
+
+	local function fn()
+		module5(v5, v11):andThen(function(p2)
+			if not p2 then
+				authModalShown(
+					eventStreamConstants.Context.PasskeyUpsellErrorModalShown,
+					eventStreamConstants.State.RegisterCredentialsError,
+					nil,
+					source
+				)
+
 				return
 			end
 
-			local function fn()
-				setState(p3.data.eligibleUserIDsToRecover)
-				setState3(false)
-				setState5(false)
+			authPageload(
+				eventStreamConstants.Context.PasskeyUpsellScreen,
+				eventStreamConstants.State.PasskeyRegistrationComplete,
+				nil,
+				source
+			)
+
+			if fFlagEmitPasskeyRegistrationSourceOnFinish then
+				authMsgShown(
+					eventStreamConstants.Context.PasskeyCreationSource,
+					eventStreamConstants.State.FinishRegistration,
+					source
+				)
 			end
-			setState2(p3.data.shouldAddContactMethod)
 
-			if v11 then
-				p2.navigation.replace(module9.ResetPasswordScreen, {
-					userID = param,
-					shouldAddContactMethod = p3.data.shouldAddContactMethod
-				})
-			elseif p3.data.eligibleUserIDsToRecover and #p3.data.eligibleUserIDsToRecover == 1 then
-				if not getFFlagEnableContinueRecovery() then
-					p2.navigation.replace(module9.ResetPasswordScreen, {
-						userID = p3.data.eligibleUserIDsToRecover[1],
-						shouldAddContactMethod = p3.data.shouldAddContactMethod
-					})
-					return
-				end
+			if
+				fFlagEnableAddAuthMethodPagePasskeyNudgeDirectionalExperiment
+				and source == module13.AddAuthMethodPage
+			then
+				data.resetNavigationHistory(nil)
+			elseif v10.shouldShowToastNotification then
+				v7(data.resetNavigationHistory({
+					{ name = appPage.Home }
+				}))
+				v7(setCurrentToastMessage({
+					toastMessage = "Authentication.Passkey.Label.UpsellToastTitle",
+					toastIconColorStyle = {
+						Color = v8.Color.Extended.Green.Green_500.Color3,
+						Transparency = 0
+					},
+					toastIcon = images["icons/common/check_contained_fill"],
+					slideIn = true
+				}))
 
-				local v12 = p3.data.eligibleUserIDsToRecover[1]
-				local function fn2()
-					p2.navigation.replace(module9.ResetPasswordScreen, {
-						userID = p3.data.eligibleUserIDsToRecover[1],
-						shouldAddContactMethod = p3.data.shouldAddContactMethod
-					})
-				end
-
-				setState5(true)
-				setState4("")
-				v5.utils.handleContinueRecovery(v5.state.recoverySessionId, v12, fn2, fn, fn, nil, nil, nil)
-			elseif p3.data.eligibleUserIDsToRecover then
-				setState(p3.data.eligibleUserIDsToRecover)
-				setState3(false)
-				setState5(false)
-			else
-				logger:warning("Eligible user IDs to recover is nil")
-				setState3(false)
+				authModalShown(
+					eventStreamConstants.Context.PasskeyUpsellToastShown,
+					eventStreamConstants.State.Success,
+					nil,
+					source
+				)
+			elseif v10.shouldShowSuccessScreen then
+				task.wait(0.2)
+				setState2(true)
 			end
-		end):await()
-	end, {})
+		end):catch(function()
+			authModalShown(
+				eventStreamConstants.Context.PasskeyUpsellErrorModalShown,
+				eventStreamConstants.State.Unknown,
+				nil,
+				source
+			)
 
-	local function fn(state7, onProfileActivated)
-		if state7 == nil or #state7 == 0 then
-			return nil
+			setState(true)
+		end)
+	end
+
+	local function IconAndText(p2, p3, p4)
+		local v12, v13
+
+		if p2 == "icons/common/eye_slash" then
+			v12 = " padding-left-xsmall"
+			v13 = 24
+		else
+			v12 = ""
+			v13 = 32
 		end
 
-		local children = {}
-
-		for i, item in ipairs(state7) do
-			children["Profile_" .. tostring(i)] = module.createElement(module8, {
-				index = i,
-				userId = item,
-				onProfileActivated = onProfileActivated
+		return module2.createElement(view, {
+			tag = "row gap-medium size-full-0 auto-y text-wrap padding-right-xxlarge" .. v12,
+			LayoutOrder = p4
+		}, {
+			Icon = module2.createElement(image, {
+				Size = UDim2.new(0, v13, 0, v13),
+				BackgroundTransparency = 1,
+				imageStyle = { Color3 = v8.Color.Content.Default.Color3 },
+				Image = p2,
+				LayoutOrder = 1
+			}),
+			RowText = module2.createElement(text, {
+				Text = p3,
+				tag = "text-body-large text-align-x-left text-wrap auto-xy padding-right-xxlarge" .. v12,
+				LayoutOrder = 2,
+				Size = UDim2.new(1, -v13, 0, v13)
 			})
-		end
-
-		return children
+		})
 	end
 
-	local function fn2(p3)
-		if state6 ~= p3.AbsoluteSize then
-			setState6(p3.AbsoluteSize)
-		end
-	end
+	return withLocalization({
+		upsellTitleText = "Authentication.Passkey.Label.UpsellTitle",
+		passkeyPurposeText = "Authentication.Passkey.Description.Purpose",
+		benefitsText = "Authentication.Passkey.Description.Benefits",
+		dataPolicyText = "Authentication.Passkey.Description.DataPolicy",
+		createPasskeyText = "Authentication.Passkey.Action.CreatePasskey",
+		keepUsingPasswordText = "Authentication.Passkey.Action.KeepUsingPassword",
+		skipText = "Authentication.SignUp.Label.Skip"
+	})(function(props)
+		local createElement = module2.createElement
+		local v13 = {
+			includeStatusBar = false,
+			BackgroundColor3 = v6.Theme.BackgroundDefault.Color
+		}
+		local v14 = { [1] = nil, nil }
+		local createElement2 = module2.createElement
 
-	local v14 = if state4 ~= "" then state4 else nil
-	local v15 = useLocalization({
-		resetPasswordHeadingText = "Authentication.AccountRecovery.Heading.ResetPassword",
-		chooseAccountText = "Authentication.AccountRecovery.Description.ChooseAccount",
-		requestErrorText = v14
-	})
+		local v17 = state2
+			and module2.createElement(module7, {
+				onCancelButtonPressed = onCancelButtonPressed,
+				shouldRenderGraphic = v10.shouldRenderGraphic
+			})
 
-	local createElement = module.createElement
-	local v17 = {
-		includeStatusBar = true,
-		BackgroundColor3 = v6.Theme.BackgroundDefault.Color
-	}
-	local v18 = {
-		UIPadding = module.createElement("UIPadding", {
-			PaddingTop = UDim.new(0, v8.Size.Size_200),
-			PaddingLeft = UDim.new(0, v8.Size.Size_300),
-			PaddingRight = UDim.new(0, v8.Size.Size_300),
-			PaddingBottom = UDim.new(0, v8.Size.Size_200)
-		}),
-		Wrapper = 0
-	}
+		if not v17 then
+			v17 = { [1] = nil, nil }
 
-	local createElement2 = module.createElement
-	local v20 = {
-		BackgroundTransparency = 1,
-		AutomaticSize = Enum.AutomaticSize.Y,
-		Size = UDim2.new(1, 0, 0, 0)
-	}
+			local createElement3 = module2.createElement
 
-	local createElement3 = module.createElement
-	local v22 = {
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		FillDirection = Enum.FillDirection.Vertical,
-		HorizontalAlignment = 0
-	}
-	local v23 = if module12() then Enum.HorizontalAlignment.Center else nil
-	v22.HorizontalAlignment = v23
-	local children = {
-		UIListLayout = createElement3("UIListLayout", v22),
-		Header = module.createElement(module7, {
-			LayoutOrder = 1,
-			onBackActivated = function()
-				p2.navigation.goBack()
-			end,
-			backButtonDisabled = state5 or state3,
-			recoveryHeadingText = v15.resetPasswordHeadingText,
-			currentComponent = "chooseAccount",
-			recoverySessionId = v5.state.recoverySessionId
-		}),
-		Loading = state3 and module.createElement(
-			"Frame",
-			{
-				LayoutOrder = 2,
-				BackgroundTransparency = 1,
-				Size = UDim2.new(1, 0, 1, 0)
-			},
-			{
-				UIListLayout = module.createElement("UIListLayout", {
-					SortOrder = Enum.SortOrder.LayoutOrder,
-					FillDirection = Enum.FillDirection.Vertical,
-					Padding = UDim.new(0, v8.Size.Size_50),
-					HorizontalAlignment = Enum.HorizontalAlignment.Center,
-					VerticalAlignment = Enum.VerticalAlignment.Center
-				}),
-				LoadingIcon = module.createElement(loading, { size = iconSize.Medium })
+			local createElement4 = module2.createElement
+
+			local v23 = if fFlagEnableAddAuthMethodPagePasskeyNudgeDirectionalExperiment and source == module13.AddAuthMethodPage then props.createPasskeyText else props.upsellTitleText
+			local v20 = {
+				nil,
+				PasskeyUpsellHeaderContainer = createElement4(module8, {
+					localizedTitleText = v23,
+					onCancelButtonPressed = function()
+						onCancelButtonPressed(
+							eventStreamConstants.Context.PasskeyUpsellScreen,
+							eventStreamConstants.Button.DismissCornerX
+						)
+					end,
+					LayoutOrder = 0,
+					isDisabled = state,
+					shouldRenderGraphic = v10.shouldRenderGraphic
+				})
 			}
-		),
-		Content = 0
-	}
 
-	local v24 = not state3
+			local createElement5 = module2.createElement
+			local udim
 
-	if v24 then
-		v24 = module.createElement(
-			"Frame",
-			{
-				LayoutOrder = 2,
-				BackgroundTransparency = 1,
-				AutomaticSize = Enum.AutomaticSize.Y,
-				Size = UDim2.new(1, 0, 0, 0)
-			},
-			{
-				UISizeConstraint = module12() and module.createElement("UISizeConstraint", {
-					MaxSize = Vector2.new(module11.ContentMaxWidth, 1e999)
-				}),
-				UIListLayout = module.createElement("UIListLayout", {
-					SortOrder = Enum.SortOrder.LayoutOrder,
-					FillDirection = Enum.FillDirection.Vertical
-				}),
-				PreScrollContent = module.createElement("Frame", {
+			if v10.shouldRenderGraphic then
+				local v26 = math.clamp(math.pow(v9.Y / 640, 3) * 100, 75, v9.Y)
+				udim = UDim2.new(1, 0, 0, v26)
+			else
+				udim = UDim2.fromScale(1, 0.5)
+			end
+
+			-- [TOVEK] unclear table creation
+			-- Inserting from loop instead
+			do
+				local _values = table.pack(createElement5(scrollView, {
 					LayoutOrder = 1,
-					BackgroundTransparency = 1,
-					AutomaticSize = Enum.AutomaticSize.Y,
-					Size = UDim2.new(1, 0, 0, 0),
-					[module.Change.AbsoluteSize] = fn2
-				}, {
-					UIPadding = module.createElement("UIPadding", {
-						PaddingLeft = UDim.new(0, v8.Size.Size_200),
-						PaddingRight = UDim.new(0, v8.Size.Size_200)
-					}),
-					UIListLayout = module.createElement("UIListLayout", {
-						SortOrder = Enum.SortOrder.LayoutOrder,
-						FillDirection = Enum.FillDirection.Vertical,
-						Padding = UDim.new(0, v8.Size.Size_50)
-					}),
-					HeaderSpacing = module.createElement("Frame", {
-						LayoutOrder = 1,
-						Size = UDim2.new(1, 0, 0, v7.Size.Size_400),
-						BackgroundTransparency = 1
-					}),
-					BodyText = module.createElement(text, {
-						LayoutOrder = 2,
-						Text = v15.chooseAccountText,
-						TextWrapped = true,
-						fontStyle = v7.Typography.BodyMedium,
-						textStyle = v7.Color.Content.Default,
-						Size = UDim2.new(1, 0, 0, 0),
-						AutomaticSize = Enum.AutomaticSize.Y,
-						TextXAlignment = Enum.TextXAlignment.Left,
-						TextYAlignment = Enum.TextYAlignment.Center
-					}),
-					BodyTextSpacing = module.createElement("Frame", {
-						LayoutOrder = 3,
-						Size = UDim2.new(1, 0, 0, v7.Size.Size_300),
-						BackgroundTransparency = 1
-					}),
-					RequestErrorTextLabel = state4 ~= "" and module.createElement(text, {
-						LayoutOrder = 4,
-						Text = v15.requestErrorText or "",
-						fontStyle = v7.Typography.CaptionSmall,
-						textStyle = v7.Color.System.Alert,
-						Size = UDim2.new(1, 0, 0, 0),
-						AutomaticSize = Enum.AutomaticSize.Y,
-						TextXAlignment = Enum.TextXAlignment.Left,
-						TextYAlignment = Enum.TextYAlignment.Center,
-						padding = { bottom = UDim.new(0, v7.Size.Size_300) }
-					})
-				}),
-				AccountListScrollView = module.createElement(scrollView, {
-					LayoutOrder = 2,
+					Size = udim,
 					scroll = {
 						AutomaticCanvasSize = Enum.AutomaticSize.Y,
-						CanvasSize = UDim2.new(1, 0, 0, 0),
+						CanvasSize = UDim2.fromScale(1, 0),
 						ScrollingDirection = Enum.ScrollingDirection.Y,
-						scrollBarVisibility = visibility.Always
+						scrollBarVisibility = scrollBarVisibility.Auto
 					},
-					Size = UDim2.new(1, 0, 1, -state6.Y)
-				}, {
-					UIListLayout = module.createElement("UIListLayout", {
-						SortOrder = Enum.SortOrder.LayoutOrder,
+					layout = {
 						FillDirection = Enum.FillDirection.Vertical,
-						Padding = UDim.new(0, v8.Size.Size_50)
-					}),
-					ProfilesList = module.createElement(module.Fragment, nil, fn(state, function(p3)
-						module10.sendUserSelectedEvent(v5.state.recoverySessionId)
-
-						if not getFFlagEnableContinueRecovery() then
-							p2.navigation.navigate(module9.ResetPasswordScreen, {
-								userID = p3,
-								shouldAddContactMethod = state2
-							})
-
-							return
-						end
-
-						local function fn3()
-							setState5(false)
-							p2.navigation.navigate(module9.ResetPasswordScreen, {
-								userID = p3,
-								shouldAddContactMethod = state2
-							})
-						end
-						local function fn4(p4)
-							setState4(p4 or module11.UnknownErrorKey)
-							setState5(false)
-						end
-						local function fn5()
-							setState5(false)
-						end
-
-						setState5(true)
-						setState4("")
-						v5.utils.handleContinueRecovery(
-							v5.state.recoverySessionId,
-							p3,
-							fn3,
-							fn4,
-							fn5,
-							nil,
-							nil,
-							nil
-						)
-					end))
-				})
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						VerticalAlignment = Enum.VerticalAlignment.Top,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, 24)
+					}
+				}, {
+					PasskeyPurposeRow = IconAndText("icons/menu/passkey", props.passkeyPurposeText, 1),
+					PasskeyBenefitsRow = IconAndText("icons/common/safety", props.benefitsText, 2),
+					DataPolicyRow = IconAndText("icons/common/eye_slash", props.dataPolicyText, 3)
+				}))
+				for _k = 1, _values.n do
+					v20[_k] = _values[_k]
+				end
+			end
+			v17[1] = (createElement3(view, { tag = "col gap-small size-full-0 auto-xy", LayoutOrder = 1 }, v20))
+			local createElement6 = module2.createElement
+			local v27 = {
+				localizedContinueText = props.createPasskeyText,
+				localizedCancelText = 0,
+				onContinueButtonPressed = 0,
+				onCancelButtonPressed = 0,
+				layoutOrder = 2,
+				isDisabled = 0
 			}
-		)
-	end
 
-	children.Content = v24
-	v18.Wrapper = createElement2("Frame", v20, children)
-	return createElement(fullscreenPageWithSafeArea, v17, v18)
+			local v28 = if fFlagEnableAddAuthMethodPagePasskeyNudgeDirectionalExperiment and source == module13.AddAuthMethodPage then props.skipText else props.keepUsingPasswordText
+			v27.localizedCancelText = v28
+
+			function v27.onContinueButtonPressed()
+				fn()
+				authButtonClick(
+					eventStreamConstants.Context.PasskeyUpsellScreen,
+					eventStreamConstants.Button.RegisterPasskey,
+					nil,
+					nil,
+					nil,
+					source
+				)
+			end
+			function v27.onCancelButtonPressed()
+				onCancelButtonPressed(
+					eventStreamConstants.Context.PasskeyUpsellScreen,
+					eventStreamConstants.Button.Close
+				)
+			end
+
+			v27.isDisabled = state
+			v17.PasskeyUpsellButtonContainer = createElement6(module9, v27)
+		end
+
+		v14[1] = (createElement2(
+	view,
+	{
+		tag = "size-full-full padding-right-xxlarge padding-left-xxlarge padding-bottom-xxlarge padding-top-xxlarge"
+	},
+	v17
+))
+		v14.ErrorToastContainer = state and module2.createElement(module6, {
+			onCancel = function()
+				setState(false)
+				onCancelButtonPressed(
+					eventStreamConstants.Context.PasskeyUpsellErrorModalShown,
+					eventStreamConstants.Button.GoHome
+				)
+			end,
+			onTryAgain = function()
+				setState(false)
+				authButtonClick(
+					eventStreamConstants.Context.PasskeyUpsellErrorModalShown,
+					eventStreamConstants.Button.TryAgain,
+					nil,
+					nil,
+					nil,
+					source
+				)
+
+				fn()
+			end
+		})
+		return createElement(fullscreenPageWithSafeArea, v13, v14)
+	end)
 end

@@ -1,15 +1,1 @@
-local CorePackages = game:GetService("CorePackages")
-
-local React = require(CorePackages.Packages.React)
-local module = require("@luauforge/bundled/ipC")
-local useDrawerShouldMount = require("@luauforge/bundled/ilo").Hooks.useDrawerShouldMount
-
-local function FlyoutSidePanelWrapper(p2)
-	if useDrawerShouldMount() then
-		return React.createElement(module, p2)
-	end
-
-	return nil
-end
-
-return React.memo(FlyoutSidePanelWrapper)
+return (require("@luauforge/bundled/ipC"))

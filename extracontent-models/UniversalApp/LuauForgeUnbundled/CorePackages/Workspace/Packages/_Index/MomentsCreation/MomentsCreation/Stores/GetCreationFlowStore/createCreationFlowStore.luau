@@ -8,6 +8,8 @@ local createSelectionStore = require("@game/CorePackages/Workspace/Packages/_Ind
 local createDescriptionStore = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Stores/createDescriptionStore")
 local createEditsStore = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Stores/createEditsStore")
 local FFlagMomentsTTSDraftRestore = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Flags/FFlagMomentsTTSDraftRestore")
+local FFlagMomentsAvatarMomentAutoAddMusic = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Flags/FFlagMomentsAvatarMomentAutoAddMusic")
+local fFlagMomentsCreationGalleryExitAnalytics = MomentsCommon.Flags.FFlagMomentsCreationGalleryExitAnalytics
 
 local createComputed = Signals.createComputed
 local createSignal = Signals.createSignal
@@ -32,6 +34,21 @@ local function createCreationFlowStore()
 
 	local signal6, v14 = createSignal(nil)
 	local signal7, v15 = createSignal(nil)
+	local v16, v17
+
+	if FFlagMomentsAvatarMomentAutoAddMusic then
+		v16, v17 = createSignal(nil)
+	else
+		v17 = nil
+	end
+
+	local v18, v19
+
+	if fFlagMomentsCreationGalleryExitAnalytics then
+		v18, v19 = createSignal(nil)
+	else
+		v19 = nil
+	end
 
 	local computed = createComputed(function(p2)
 		return v8.getMap(p2).trim
@@ -68,6 +85,8 @@ local function createCreationFlowStore()
 		getActiveGeneration = signal5,
 		getTTSAudio = signal6,
 		getPendingRestoredVoice = signal7,
+		getGalleryPickedCapture = v18,
+		getMusicAutoAdd = v16,
 		updateCurrentState = function(p2)
 			v5.reset(p2)
 		end,
@@ -109,6 +128,8 @@ local function createCreationFlowStore()
 		setPendingRestoredVoice = function(p2)
 			v15(p2)
 		end,
+		setGalleryPickedCapture = v19,
+		setMusicAutoAdd = v17,
 		onMusicSearchRetrieved = function(p2)
 			v10(p2)
 		end,
@@ -133,6 +154,14 @@ local function createCreationFlowStore()
 
 			if FFlagMomentsTTSDraftRestore then
 				v15(nil)
+			end
+
+			if fFlagMomentsCreationGalleryExitAnalytics and v19 ~= nil then
+				v19(nil)
+			end
+
+			if FFlagMomentsAvatarMomentAutoAddMusic and v17 ~= nil then
+				v17(nil)
 			end
 		end
 	}

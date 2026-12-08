@@ -11,6 +11,7 @@ local CommentsReadOnlyNoticeView = require("@game/CorePackages/Workspace/Package
 local PendingCommentRowView = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Comments/List/Rows/PendingCommentRowView")
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Comments/GetCommentCollectionStore/CommentCollectionTypes")
 local FFlagMomentsCommentsAttachSheetScroller = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsCommentsAttachSheetScroller")
+local FFlagMomentsEngagementToasts = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsEngagementToasts")
 
 local useCommentsListRow = CommentsListRowContext.useCommentsListRow
 local v5 = FFlagMomentsCommentsAttachSheetScroller and "size-full-0 auto-y padding-x-medium" or "size-full-0 auto-y padding-x-small"
@@ -21,33 +22,39 @@ local function CommentItemView(p2)
 	local v8 = SignalsReact.useSignalState(p2.itemSignal)
 	local v9 = useCommentsListRow()
 
-	if v8.type == "comment" then
-		return React.createElement(Foundation.View, { tag = v5 }, {
-			Row = React.createElement(CommentRowContainer, {
-				feedItemId = v9.feedItemId,
-				commentId = v8.commentId,
-				text = v8.text,
-				createdAt = v8.createdAt,
-				viewerUsername = v9.viewerUsername,
-				thumbsUpEmoteId = v9.thumbsUpEmoteId,
-				creatorEnabled = v9.creatorEnabled,
-				viewerCanWrite = v9.viewerCanWrite,
-				scrollingFrameRef = v9.scrollingFrameRef,
-				avatarBackgroundStyle = v9.avatarBackgroundStyle,
-				onToggleReaction = v9.onToggleReaction,
-				onAddReaction = v9.onAddReaction,
-				onReportComment = v9.onReportComment,
-				onBlockCommentAuthor = v9.onBlockCommentAuthor,
-				onDeleteComment = v9.onDeleteComment,
-				isExpanded = v8.isExpanded,
-				onToggleExpanded = v9.onToggleCommentExpanded,
-				translationState = v8.translationState,
-				onToggleTranslation = v9.onToggleCommentTranslation
-			})
-		})
+	if v8.type ~= "comment" then
+		return nil
 	end
 
-	return nil
+	local createElement = React.createElement
+	local view = Foundation.View
+
+	local createElement2 = React.createElement
+	local v13 = {
+		feedItemId = v9.feedItemId,
+		commentId = v8.commentId,
+		text = v8.text,
+		createdAt = v8.createdAt,
+		viewerUsername = v9.viewerUsername,
+		thumbsUpEmoteId = v9.thumbsUpEmoteId,
+		creatorEnabled = v9.creatorEnabled,
+		viewerCanWrite = v9.viewerCanWrite,
+		scrollingFrameRef = v9.scrollingFrameRef,
+		avatarBackgroundStyle = v9.avatarBackgroundStyle,
+		onToggleReaction = v9.onToggleReaction,
+		onAddReaction = v9.onAddReaction,
+		onReportComment = v9.onReportComment,
+		onBlockCommentAuthor = v9.onBlockCommentAuthor,
+		onDeleteComment = v9.onDeleteComment,
+		isExpanded = v8.isExpanded,
+		onToggleExpanded = v9.onToggleCommentExpanded,
+		translationState = v8.translationState,
+		onToggleTranslation = v9.onToggleCommentTranslation,
+		isPinned = 0
+	}
+	local v14 = if FFlagMomentsEngagementToasts then v8.isPinned else nil
+	v13.isPinned = v14
+	return createElement(view, { tag = v5 }, { Row = createElement2(CommentRowContainer, v13) })
 end
 
 local function PendingItemView(p2)

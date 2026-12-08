@@ -27,12 +27,9 @@ local formatTextWithParams = require(parent.Utility.formatTextWithParams)
 local useFocusNavigationRefs = require(parent.Generic.Hooks.useFocusNavigationRefs)
 
 local SharedFlags = require(parent2.SharedFlags)
-local FFlagEnableLaunchAfterPurchase = SharedFlags.FFlagEnableLaunchAfterPurchase
-
-local SharedFlags2 = require(parent2.SharedFlags)
 local icon
 
-if SharedFlags2.FFlagEnableLargerLaunchAfterPurchasePlayIcon then
+if SharedFlags.FFlagEnableLargerLaunchAfterPurchasePlayIcon then
 	icon = IconName.PlayXlarge
 else
 	icon = IconName.PlaySmall
@@ -51,15 +48,12 @@ local function UnifiedPurchaseCompletionModalV2(props)
 	local ref2, ref3 = useFocusNavigationRefs(props.buttons.onClose or props.buttons.onActivated, nil)
 	local v2 = useTokens()
 	local state, setState = React.useState(Foundation.Enums.IconName.CircleCheck)
+	local v3
 
-	local v3 = FFlagEnableLaunchAfterPurchase
-
-	if v3 then
-		if props.enableLaunchAfterPurchase == true then
-			v3 = not props.isError
-		else
-			v3 = false
-		end
+	if props.enableLaunchAfterPurchase == true then
+		v3 = not props.isError
+	else
+		v3 = false
 	end
 
 	local ref = React.useRef(props.buttons.onShown)
@@ -67,7 +61,7 @@ local function UnifiedPurchaseCompletionModalV2(props)
 	React.useEffect(function()
 		LoggingProtocol.default:logRobloxTelemetryCounter(UnifiedProductPurchaseCompletionModalShownCounter, 1, {})
 
-		if FFlagEnableLaunchAfterPurchase and ref.current then
+		if ref.current then
 			ref.current()
 		end
 	end, {})

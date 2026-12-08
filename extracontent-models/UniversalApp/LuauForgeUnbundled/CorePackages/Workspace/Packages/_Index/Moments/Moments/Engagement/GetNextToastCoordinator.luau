@@ -8,6 +8,7 @@ local getExperienceDetailsSheetStore = require("@game/CorePackages/Workspace/Pac
 local createNextToastCoordinator = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Engagement/GetNextToastCoordinator/createNextToastCoordinator")
 
 local FFlagMomentsCreatorAnalytics = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsCreatorAnalytics")
+local FFlagMomentsLinkCopiedOnce = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsLinkCopiedOnce")
 local v5 = if require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsPostFeedback then require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetPostStatusCardStore") else nil
 
 local v6 = if FFlagMomentsCreatorAnalytics then require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/PostInsights/getPostInsightsPageStore") else nil
@@ -27,8 +28,10 @@ local function createSessionCoordinator()
 		postNextToast = MomentsPostNextToast,
 		getHasOtherToast = function(p2)
 			local v15 = #v7.getToasts(p2) > 0
-			local v16 = v12 ~= nil and #v12.getCards(p2) > 0
-			return v15 or v16
+
+			local v16 = FFlagMomentsLinkCopiedOnce and v7.getHasPendingReplacement(p2)
+			local v17 = v12 ~= nil and #v12.getCards(p2) > 0
+			return v15 or v16 or v17
 		end,
 		getIsUploading = function(p2): boolean
 			return v8.getState(p2) == "Uploading"

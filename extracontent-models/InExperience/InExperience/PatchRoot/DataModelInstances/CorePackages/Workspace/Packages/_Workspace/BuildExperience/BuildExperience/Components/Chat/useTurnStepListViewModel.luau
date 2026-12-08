@@ -14,6 +14,9 @@ local function useTurnStepListViewModel(data)
 	local key = data.segment.key
 	local openRows = data.openRows
 	local onToggleRow = data.onToggleRow
+	local autoOpenRowId = data.autoOpenRowId
+	local loadingRowId = data.loadingRowId
+	local onNewestSummary = data.onNewestSummary
 	React.useLayoutEffect(function(): nil
 		if onRowCount ~= nil then
 			onRowCount(key, count)
@@ -21,40 +24,58 @@ local function useTurnStepListViewModel(data)
 
 		return nil
 	end, { onRowCount, key, count })
+	local key2 = nil
+
+	for i = count, 1, -1 do
+		if v[i].body ~= nil then
+			key2 = v[i].key
+			break
+		end
+	end
+
+	React.useLayoutEffect(function(): nil
+		if onNewestSummary ~= nil then
+			onNewestSummary(key, key2)
+		end
+
+		return nil
+	end, { onNewestSummary, key, key2 })
 
 	local startIndex = data.startIndex or 0
 	local rows = {}
 
 	for k, v2 in v do
-		local isRunning = v2.isRunning == true
 		local formatted = `{key}:{v2.key}`
-		local v3 = {
+		local isRunning = v2.isRunning == true or formatted == loadingRowId
+		local isExpanded
+
+		if openRows == nil then
+			isExpanded = nil
+		else
+			isExpanded = openRows[formatted]
+		end
+
+		if isExpanded == nil then
+			isExpanded = formatted == autoOpenRowId
+		end
+
+		table.insert(rows, {
 			key = v2.key,
 			index = startIndex + k,
 			title = v2.title,
-			body = 0,
-			isRunning = 0,
-			isLast = 0,
-			isExpanded = 0,
-			onToggle = 0
-		}
-		local body
-
-		if not isRunning then
-			body = v2.body
-		end
-
-		v3.body = body
-		v3.isRunning = isRunning
-		v3.isLast = data.isLastList and k == count
-		v3.isExpanded = openRows ~= nil and openRows[formatted] == true
-		function v3.onToggle()
-			if onToggleRow ~= nil then
-				onToggleRow(formatted)
+			body = v2.body,
+			markdown = v2.markdown,
+			answers = v2.answers,
+			isRunning = isRunning,
+			isFailed = v2.isFailed == true,
+			isLast = data.isLastList and k == count,
+			isExpanded = isExpanded,
+			onToggle = function()
+				if onToggleRow ~= nil then
+					onToggleRow(formatted, not isExpanded)
+				end
 			end
-		end
-
-		table.insert(rows, v3)
+		})
 	end
 
 	return { rows = rows }

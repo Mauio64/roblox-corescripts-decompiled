@@ -3,7 +3,10 @@ local AppCommonLib = require("@game/CorePackages/Workspace/Packages/_Workspace/A
 local isTenFootInterface = AppCommonLib.isTenFootInterface
 local isVRAppBuild = AppCommonLib.IsVRAppBuild
 
+local getFFlagAccountSettingsEntryPointsXRLeaveConfirmation = require("@game/CorePackages/Workspace/Packages/_Workspace/AccountSettingsEntryPoints/SharedFlags").GetFFlagAccountSettingsEntryPointsXRLeaveConfirmation
+
 local AccountSettingsPage = require("@game/CorePackages/Workspace/Packages/_Workspace/AccountSettingsEntryPoints/AccountSettingsEntryPoints/AccountSettingsPage")
+local LeaveRobloxConfirmation = require("@game/CorePackages/Workspace/Packages/_Workspace/AccountSettingsEntryPoints/AccountSettingsEntryPoints/LeaveRobloxConfirmation")
 local WebViewWindow = require("@game/CorePackages/Workspace/Packages/_Workspace/AccountSettingsEntryPoints/AccountSettingsEntryPoints/WebViewWindow")
 
 local function supportsWebViews()
@@ -55,9 +58,10 @@ local function openAccountSettings(p2, p3, data)
 
 	if presentation == "QrCode" then
 		(data and data.showQrCode or require("@game/CorePackages/Workspace/Packages/_Workspace/AccountSettingsEntryPoints/AccountSettingsEntryPoints/QrCodePresenter").show)(p2, onClosed)
-	elseif presentation == "ExternalBrowser" then
-		(data and data.openExternalUrl or openExternalUrl)(AccountSettingsPage.getUrl(p2))
-	else
+		return
+	end
+
+	if presentation ~= "ExternalBrowser" then
 		(data and data.webViewWindow or WebViewWindow.getDefault()).open(
 			AccountSettingsPage.getUrl(p2),
 			AccountSettingsPage.getTitle(p2),
@@ -66,6 +70,33 @@ local function openAccountSettings(p2, p3, data)
 				onClosed = onClosed
 			}
 		)
+
+		return
+	end
+
+	local openExternalUrl2 = data and data.openExternalUrl or openExternalUrl
+
+	local function close()
+		if onClosed then
+			onClosed()
+		end
+	end
+
+	if (data and data.isLeaveConfirmationEnabled or getFFlagAccountSettingsEntryPointsXRLeaveConfirmation)() then
+		(data and data.confirmLeave or LeaveRobloxConfirmation.confirm)(function()
+			openExternalUrl2(AccountSettingsPage.getUrl(p2))
+
+			if onClosed then
+				onClosed()
+			end
+		end, close)
+		return
+	end
+
+	openExternalUrl2(AccountSettingsPage.getUrl(p2))
+
+	if onClosed then
+		onClosed()
 	end
 end
 

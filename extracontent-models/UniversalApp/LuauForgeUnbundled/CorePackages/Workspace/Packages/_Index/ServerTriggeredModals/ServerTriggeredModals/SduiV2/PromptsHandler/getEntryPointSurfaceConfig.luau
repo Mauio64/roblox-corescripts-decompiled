@@ -8,6 +8,7 @@ local fFlagEdpOpenPromptsHandlerEnabled = SharedFlags.FFlagEdpOpenPromptsHandler
 local fFlagLuaAppEnableSduiHomePage = SharedFlags.FFlagLuaAppEnableSduiHomePage
 local fFlagChatPushUpsellPromptsEnabled = SharedFlags.FFlagChatPushUpsellPromptsEnabled
 local fFlagNotificationStreamPromptsHandlerEnabled = SharedFlags.FFlagNotificationStreamPromptsHandlerEnabled
+local fFlagEventRsvpPushUpsellEnabled = SharedFlags.FFlagEventRsvpPushUpsellEnabled
 
 local v5 = {}
 local homepageLaunch = PromptsEntryPoint.HomepageLaunch
@@ -52,6 +53,12 @@ v5[PromptsEntryPoint.NotificationStreamOpen] = fFlagNotificationStreamPromptsHan
 	appPage = appPage.Notifications,
 	surfaceKey = "NotificationStreamPrompts",
 	configKey = "Prompts" .. PromptsEntryPoint.NotificationStreamOpen
+} or nil
+
+v5[PromptsEntryPoint.AppEventRsvpGoing] = fFlagEventRsvpPushUpsellEnabled and {
+	appPage = appPage.ExperienceDetail,
+	surfaceKey = "EventRsvpGoingPrompts",
+	configKey = "Prompts" .. PromptsEntryPoint.AppEventRsvpGoing
 } or nil
 
 local function getEntryPointSurfaceConfig(p2, p3)

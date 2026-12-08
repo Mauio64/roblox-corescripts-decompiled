@@ -65,6 +65,41 @@ end
 
 local getFFlagFilterSecurityAlertsVRToastEnabled = SharedFlags.GetFFlagFilterSecurityAlertsVRToastEnabled
 
+local fFlagPioneerHideOtherGameInvites = SharedFlags.FFlagPioneerHideOtherGameInvites
+
+local function getPioneerInviteFilter()
+	return require("@game/CorePackages/Workspace/Packages/_Workspace/ToastNotification/PioneerInviteFilter")
+end
+
+local function findShareLink(current)
+	local content = current.content
+	local v5 = content.states and content.states[content.currentState]
+
+	if not v5 then
+		return nil
+	end
+
+	for i, visualItem in ipairs(v5.visualItems) do
+		for k, v6 in pairs(visualItem) do
+			if not (type(v6) == "table" and v6.actions) then
+				continue
+			end
+
+			for j, action in ipairs(v6.actions) do
+				if
+					action.actionType == module20.ActionTypeEnum.Deeplink
+					and action.path
+					and string.find(action.path, "navigation/share_links", 1, true)
+				then
+					return action.path
+				end
+			end
+		end
+	end
+
+	return nil
+end
+
 local defineFastFlag3 = game:DefineFastFlag("EnableDisplayLoggingForToastsFix", false)
 
 local ixpServiceWrapper = require("@game/CorePackages/Workspace/Packages/_Workspace/ToastNotification/IxpServiceWrapper").IXPServiceWrapper
@@ -146,6 +181,13 @@ return function(p2)
 	local state13, setState13 = React.useState(false)
 	local state14, setState14 = React.useState(false)
 	local ref = React.useRef(false)
+
+	local ref2 = if fFlagPioneerHideOtherGameInvites then React.useRef({}) else nil
+
+	local ref3 = if fFlagPioneerHideOtherGameInvites then React.useRef({}) else nil
+
+	local ref4 = if fFlagPioneerHideOtherGameInvites then React.useRef(nil) else nil
+
 	local state15, setState15 = React.useState(false)
 	local state16, setState16 = React.useState(false)
 	local state17, setState17 = React.useState(false)
@@ -606,12 +648,24 @@ return function(p2)
 		end
 	end
 
-	local v27 = React.useCallback(function(p3)
+	local function fn7(current)
+		if not current or not current.content or current.content.id == nil then
+			setState7(nil)
+
+			return
+		end
+
+		local v27 = marshalNotificationData(current)
+		setState7(v27)
+		LifecycleEvents:DispatchEvent(LifecycleEvents.ToastEvents.AttemptDisplay, v27.notificationType, v27)
+	end
+
+	local v27 = React.useCallback(function(current)
 		if
 			isTenFootInterface()
-			and p3
-			and p3.notificationType ~= nil
-			and p3.notificationType ~= module20.NotificationTypeEnum.ClientNotification
+			and current
+			and current.notificationType ~= nil
+			and current.notificationType ~= module20.NotificationTypeEnum.ClientNotification
 		then
 			return
 		end
@@ -619,33 +673,80 @@ return function(p2)
 		if
 			getFFlagFilterSecurityAlertsVRToastEnabled()
 			and v10
-			and p3
-			and p3.notificationType ~= nil
-			and p3.notificationType == module20.NotificationTypeEnum.SecurityAlert
+			and current
+			and current.notificationType ~= nil
+			and current.notificationType == module20.NotificationTypeEnum.SecurityAlert
 		then
 			return
 		end
 
 		if
-			p3
-			and p3.notificationType == module20.NotificationTypeEnum.ChatNewMessage
+			current
+			and current.notificationType == module20.NotificationTypeEnum.ChatNewMessage
 			and not getFFlagEnableChatNewMessage()
-			and p3.content
-			and p3.content.id
+			and current.content
+			and current.content.id
 		then
-			default2:dismissNotification(p3.content.id)
+			default2:dismissNotification(current.content.id)
+		elseif fFlagPioneerHideOtherGameInvites then
+			ref4.current = current
+
+			if
+				not current
+				or current.notificationType ~= module20.NotificationTypeEnum.ExperienceInvitation
+				or not current.content
+				or current.content.id == nil
+				or ref2.current[current.content.id]
+				or not require("@game/CorePackages/Workspace/Packages/_Workspace/ToastNotification/PioneerInviteFilter").isActive()
+			then
+				fn7(current)
+				return
+			end
+
+			local id = current.content.id
+
+			if ref3.current[id] then
+				return
+			end
+
+			ref3.current[id] = true
+			local shareLink = findShareLink(current)
+			task.spawn(function()
+				local v28 = shareLink and require("@game/CorePackages/Workspace/Packages/_Workspace/ToastNotification/PioneerInviteFilter").isShareLinkForCurrentGame(shareLink)
+				ref3.current[id] = nil
+
+				if not v28 then
+					default2:dismissNotification(id)
+					return
+				end
+
+				local current2 = ref4.current
+
+				if current2 and current2.content and current2.content.id == id then
+					ref2.current[id] = true
+					fn7(current2)
+				end
+			end)
 		else
-			if not p3 or not p3.content or p3.content.id == nil then
+			if not current or not current.content or current.content.id == nil then
 				setState7(nil)
 
 				return
 			end
 
-			local v28 = marshalNotificationData(p3)
+			local v28 = marshalNotificationData(current)
 			setState7(v28)
 			LifecycleEvents:DispatchEvent(LifecycleEvents.ToastEvents.AttemptDisplay, v28.notificationType, v28)
 		end
 	end, {})
+
+	if fFlagPioneerHideOtherGameInvites then
+		React.useEffect(function()
+			return function()
+				ref4.current = nil
+			end
+		end, {})
+	end
 
 	React.useEffect(function()
 		if state7 then
@@ -712,7 +813,7 @@ return function(p2)
 	end, { state5, v29 })
 
 	local useEffect = React.useEffect
-	local function fn7()
+	local function fn8()
 		local v30
 
 		if fFlagFriendshipNotifsUseSendrExperiment then
@@ -744,7 +845,7 @@ return function(p2)
 
 	local v31 = if fFlagFriendshipNotifsUseSendrExperiment then state6 else nil
 	local v32 = if fFlagFriendshipNotifsUseSendrExperiment then v8 else nil
-	useEffect(fn7, {
+	useEffect(fn8, {
 		state3,
 		state5,
 		state,

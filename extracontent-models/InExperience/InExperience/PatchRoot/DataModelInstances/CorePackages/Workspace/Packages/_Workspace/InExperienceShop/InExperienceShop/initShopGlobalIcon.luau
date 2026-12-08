@@ -1,5 +1,3 @@
-local StarterGui = game:GetService("StarterGui")
-
 local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
 local parent = InExperienceShop.Parent
 
@@ -7,7 +5,6 @@ local Signals = require(parent.Signals)
 local SharedFlags = require(parent.SharedFlags)
 local InExperienceOffers = require(parent.InExperienceOffers)
 local FFlagEnableExperienceShopGlobalIcon = require(InExperienceShop.Flags.FFlagEnableExperienceShopGlobalIcon)
-local FFlagExperienceShopGlobalIconSkipCoreGuiCheck = require(InExperienceShop.Flags.FFlagExperienceShopGlobalIconSkipCoreGuiCheck)
 local FFlagOfferNotifyOnGlobalIcon = SharedFlags.FFlagOfferNotifyOnGlobalIcon
 local FFlagEnableFreeTrialBlueDot = require(InExperienceShop.Flags.FFlagEnableFreeTrialBlueDot)
 local getInExperienceShopStore = require(InExperienceShop.Stores.getInExperienceShopStore)
@@ -20,72 +17,47 @@ local function initShopGlobalIcon()
 
 	local shopGlobalIconStore = GetShopGlobalIconStore(false)
 
-	local v = FFlagExperienceShopGlobalIconSkipCoreGuiCheck and true
-		or StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.All)
-		or StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.ExperienceShop)
+	local v = nil
+	v = Signals.createEffect(function(p)
+		local v2 = getInExperienceShopStore(false)
 
-	local v2 = false
-
-	local function updateEnabled() -- 2 equivalent calls inferred from this helper
-		local v3 = v and v2
-		shopGlobalIconStore.setEnabled(v3)
-
-		if FFlagOfferNotifyOnGlobalIcon then
-			InExperienceOffers.getOffersStore(false).setInExperienceShopGlobalIconAvailable(v3)
-		end
-	end
-
-	local coreGuiChangedSignalConnection
-
-	if FFlagExperienceShopGlobalIconSkipCoreGuiCheck then
-		coreGuiChangedSignalConnection = nil
-	else
-		coreGuiChangedSignalConnection = StarterGui.CoreGuiChangedSignal:Connect(function(p, p2)
-			if p == Enum.CoreGuiType.ExperienceShop or p == Enum.CoreGuiType.All then
-				v = p2
-				updateEnabled() -- inferred equivalent call
-			end
-		end)
-	end
-
-	local v3 = nil
-	v3 = Signals.createEffect(function(p)
-		local v4 = getInExperienceShopStore(false)
-
-		if v4.getLoading(p) or not v4.getGlobalIconBackendEnabled(p) then
+		if v2.getLoading(p) or not v2.getGlobalIconBackendEnabled(p) then
 			return
 		end
 
-		v2 = true
-		updateEnabled() -- inferred equivalent call
+		shopGlobalIconStore.setEnabled(true)
+
+		if FFlagOfferNotifyOnGlobalIcon then
+			InExperienceOffers.getOffersStore(false).setInExperienceShopGlobalIconAvailable(true)
+		end
 
 		if not FFlagOfferNotifyOnGlobalIcon then
-			shopGlobalIconStore.setStatusIndicatorEnabled(v4.getGlobalIconHasNewOffers(p))
+			shopGlobalIconStore.setStatusIndicatorEnabled(v2.getGlobalIconHasNewOffers(p))
 		end
 
 		task.defer(function()
-			if v3 then
-				v3()
-				v3 = nil
+			if v then
+				v()
+				v = nil
 			end
 		end)
 	end)
-	local v4
+	local v2
 
 	if FFlagOfferNotifyOnGlobalIcon then
-		v4 = Signals.createEffect(function(p)
+		v2 = Signals.createEffect(function(p)
 			local offerNotificationShownWithEnum = InExperienceOffers.getOffersStore(p).getOfferNotificationShownWithEnum(p)
 			shopGlobalIconStore.setStatusIndicatorEnabled(offerNotificationShownWithEnum == InExperienceOffers.NotificationLocation.GlobalIcon)
 		end)
 	else
-		v4 = nil
+		v2 = nil
 	end
 
-	local v5
+	local v3
 
 	if FFlagEnableFreeTrialBlueDot then
 		local submitFreeTrialBlueDot = require(InExperienceShop.submitFreeTrialBlueDot)
-		v5 = Signals.createEffect(function(p)
+		v3 = Signals.createEffect(function(p)
 			local shopIconBlueDotShowing = submitFreeTrialBlueDot.isShopIconBlueDotShowing(p)
 			shopGlobalIconStore.setFreeTrialStatusIndicatorEnabled(shopIconBlueDotShowing)
 
@@ -95,27 +67,23 @@ local function initShopGlobalIcon()
 			end
 		end)
 	else
-		v5 = nil
+		v3 = nil
 	end
 
 	return function()
-		if not FFlagExperienceShopGlobalIconSkipCoreGuiCheck and coreGuiChangedSignalConnection then
-			coreGuiChangedSignalConnection:Disconnect()
+		if v then
+			v()
+			v = nil
+		end
+
+		if v2 then
+			v2()
+			v2 = nil
 		end
 
 		if v3 then
 			v3()
 			v3 = nil
-		end
-
-		if v4 then
-			v4()
-			v4 = nil
-		end
-
-		if v5 then
-			v5()
-			v5 = nil
 			shopGlobalIconStore.setFreeTrialStatusIndicatorEnabled(false)
 		end
 

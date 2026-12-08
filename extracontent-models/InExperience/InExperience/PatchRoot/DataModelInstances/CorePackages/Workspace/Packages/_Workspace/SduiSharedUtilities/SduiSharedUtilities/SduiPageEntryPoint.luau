@@ -56,9 +56,10 @@ local FFlagLuaAppMediaGalleryGamepadSupport = SharedFlags4.FFlagLuaAppMediaGalle
 local SharedFlags5 = require(parent.SharedFlags)
 local FFlagSduiPageEntryPointResolvedSlot = SharedFlags5.FFlagSduiPageEntryPointResolvedSlot
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagAppThemeHalloween2026HomeBackground = SharedFlags6.FFlagAppThemeHalloween2026HomeBackground
+local FFlagSduiVerticalFeedScrollTelemetry = SharedFlags6.FFlagSduiVerticalFeedScrollTelemetry
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagSduiVerticalFeedScrollTelemetry = SharedFlags7.FFlagSduiVerticalFeedScrollTelemetry
+local FFlagSduiImageShare = SharedFlags7.FFlagSduiImageShare
+local PageEntryImageShare = require(SduiSharedUtilities.ImageShare.PageEntryImageShare)
 
 local function SduiPageEntryPoint(props, p)
 	local appPage = props.appPage
@@ -225,13 +226,8 @@ local function SduiPageEntryPoint(props, p)
 		end
 
 		extraLocalProps.scrollPerformanceIntervalName = scrollPerformanceIntervalName
-		local backgroundStyle
 
-		if FFlagAppThemeHalloween2026HomeBackground then
-			backgroundStyle = props.feedBackgroundStyle
-		end
-
-		extraLocalProps.backgroundStyle = backgroundStyle
+		extraLocalProps.backgroundStyle = props.feedBackgroundStyle
 		v12.extraLocalProps = extraLocalProps
 		return createElement(sduiComponentWrapper, v12)
 	end
@@ -248,16 +244,10 @@ local function SduiPageEntryPoint(props, p)
 	end
 
 	local onScrollDirectionChanged = props.onScrollDirectionChanged
-	local scrollPerformanceIntervalName
-
-	if FFlagSduiVerticalFeedScrollTelemetry then
-		scrollPerformanceIntervalName = props.scrollPerformanceIntervalName
-	end
-
 	local v12
 
-	if FFlagAppThemeHalloween2026HomeBackground then
-		v12 = props.feedBackgroundStyle
+	if FFlagSduiVerticalFeedScrollTelemetry then
+		v12 = props.scrollPerformanceIntervalName
 	end
 
 	local content = useMemo(fn, {
@@ -272,8 +262,8 @@ local function SduiPageEntryPoint(props, p)
 		scrollingFrameRef,
 		scrollToSelectionRevealOnly,
 		onScrollDirectionChanged,
-		scrollPerformanceIntervalName,
-		v12
+		v12,
+		props.feedBackgroundStyle
 	})
 
 	local v13 = props.scrollingFrameRef ~= nil
@@ -313,6 +303,7 @@ local function SduiPageEntryPoint(props, p)
 		PageTopPadding = 0,
 		PageHeader = 0,
 		PageBody = 0,
+		PageEntryImageShare = 0,
 		SnackbarPortal = 0
 	}
 	local pageTopPadding
@@ -395,6 +386,16 @@ local function SduiPageEntryPoint(props, p)
 	end
 
 	v14.PageBody = pageBody
+	local pageEntryImageShare
+
+	if FFlagSduiImageShare then
+		pageEntryImageShare = React.createElement(PageEntryImageShare, {
+			configKey = configKey,
+			appPage = appPage
+		})
+	end
+
+	v14.PageEntryImageShare = pageEntryImageShare
 	local snackbarPortal
 
 	if v9 and v9.snackbarConfig then

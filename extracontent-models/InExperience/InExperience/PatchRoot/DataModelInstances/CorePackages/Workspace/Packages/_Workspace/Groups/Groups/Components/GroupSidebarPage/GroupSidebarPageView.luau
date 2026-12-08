@@ -10,16 +10,26 @@ local SignalsReact = require(parent.SignalsReact)
 local SduiSharedUtilities = require(parent.SduiSharedUtilities)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSduiPageEntryUseSharedHooks = SharedFlags.FFlagSduiPageEntryUseSharedHooks
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagEnableGroupHeader = SharedFlags2.FFlagEnableGroupHeader
 local getSidebarEntryIdentifier = require(Groups.Common.getSidebarEntryIdentifier)
 local GroupOverviewPane = require(Groups.Components.GroupOverviewPane)
+local GroupPageFrame
+
+if FFlagEnableGroupHeader then
+	GroupPageFrame = require(Groups.Components.GroupPageFrame)
+else
+	GroupPageFrame = nil
+end
+
+local constants = require(Groups.Common.constants)
 local GroupSidebarSkeleton = require(script.Parent.GroupSidebarSkeleton)
 local GroupSidebarHeaderBar = require(script.Parent.GroupSidebarHeaderBar)
 
-local function pageEntry(props, p: string, identifier: string?, loadingSlot)
-	local v = p == "groupSidebar"
+local function sidebarEntry(props, identifier: string?, loadingSlot)
 	local createElement = React.createElement
 	local sduiPageEntryPoint = SduiSharedUtilities.SduiPageEntryPoint
-	local v2 = {
+	local v = {
 		appPage = AppPage.Groups,
 		routeName = props.routeName,
 		configKey = props.configKey,
@@ -35,30 +45,47 @@ local function pageEntry(props, p: string, identifier: string?, loadingSlot)
 		identifier = `{props.configKey}_{identifier}`
 	end
 
-	v2.identifier = identifier
-	local pageTimer
+	v.identifier = identifier
 
-	if v then
-		pageTimer = props.pageTimer
-	end
+	v.pageTimer = props.pageTimer
 
-	v2.pageTimer = pageTimer
+	v.refresh = props.refresh
 
-	v2.refresh = props.refresh
+	v.loadingSlot = loadingSlot
+	return createElement(sduiPageEntryPoint, v)
+end
 
-	v2.loadingSlot = loadingSlot
-	return createElement(sduiPageEntryPoint, v2)
+local function communityPage(props, selectedId: string)
+	local v = {
+		[selectedId] = React.createElement(
+			GroupPageFrame,
+			{
+				groupId = selectedId,
+				locationTab = constants.OVERVIEW_LOCATION_TAB,
+				enterFrom = props.enterFrom
+			},
+			{
+				Content = React.createElement(GroupOverviewPane, {
+					groupId = selectedId,
+					source = "communitySidebar"
+				})
+			}
+		)
+	}
+
+	return React.createElement(React.Fragment, nil, v)
 end
 
 local function GroupSidebarPageView(props)
+	local v = Foundation.Hooks.useTokens()
 	local showOverview = props.showOverview
 	local selectedId = props.selectedId
-	local v = React.useMemo(function()
+	local v2 = React.useMemo(function()
 		return Signals.createComputed(function(p)
 			return getSidebarEntryIdentifier(props.configKey, p)
 		end)
 	end, { props.configKey })
-	local v2 = SignalsReact.useSignalState(v)
+	local v3 = SignalsReact.useSignalState(v2)
 
 	local createElement = React.createElement
 	local view = Foundation.View
@@ -70,7 +97,7 @@ local function GroupSidebarPageView(props)
 		size = UDim2.fromScale(1, 1)
 	end
 
-	local v3 = createElement(
+	local v4 = createElement(
 		view,
 		{
 			testId = "GroupSidebarPage.Sidebar",
@@ -89,13 +116,10 @@ local function GroupSidebarPageView(props)
 				LayoutOrder = 1
 			}),
 			Content = React.createElement(Foundation.View, {
-				tag = {
-					["fill size-full-0"] = true,
-					["padding-top-medium"] = not props.isCompactTouch
-				},
+				tag = "fill size-full-0",
 				LayoutOrder = 2
 			}, {
-				Entry = pageEntry(props, "groupSidebar", v2, React.createElement(GroupSidebarSkeleton))
+				Entry = sidebarEntry(props, v3, React.createElement(GroupSidebarSkeleton))
 			})
 		}
 	)
@@ -107,8 +131,8 @@ local function GroupSidebarPageView(props)
 		local content
 
 		if selectedId and selectedId ~= "" then
-			if props.isOverviewEmbedded then
-				content = pageEntry(props, "overviewPane", "overviewPane")
+			if FFlagEnableGroupHeader then
+				content = communityPage(props, selectedId)
 			else
 				content = React.createElement(GroupOverviewPane, {
 					groupId = selectedId,
@@ -119,26 +143,39 @@ local function GroupSidebarPageView(props)
 
 		overview = createElement2(
 			view2,
-			{ LayoutOrder = 2, tag = "fill size-0-full clip", testId = "GroupSidebarPage.Overview" },
+			{ LayoutOrder = 3, tag = "fill size-0-full clip", testId = "GroupSidebarPage.Overview" },
 			{ Content = content }
 		)
 	end
 
 	if showOverview then
-		v3 = React.createElement(Foundation.View, { tag = "row size-full" }, {
-			Sidebar = v3,
+		v4 = React.createElement(Foundation.View, { tag = "row size-full" }, {
+			Sidebar = v4,
+			Divider = React.createElement(Foundation.Divider, {
+				orientation = Foundation.Enums.Orientation.Vertical,
+				LayoutOrder = 2,
+				testId = "GroupSidebarPage.Divider"
+			}),
 			Overview = overview
 		})
 	end
 
-	return React.createElement(AppBlox.FullscreenPageWithSafeArea, { includeStatusBar = true }, {
-		Layout = React.createElement(Foundation.View, {
-			tag = "size-full",
-			testId = "GroupSidebarPage"
-		}, {
-			Content = v3
-		})
-	})
+	return React.createElement(
+		AppBlox.FullscreenPageWithSafeArea,
+		{
+			includeStatusBar = true,
+			BackgroundColor3 = v.Color.Surface.Surface_0.Color3,
+			BackgroundTransparency = v.Color.Surface.Surface_0.Transparency
+		},
+		{
+			Layout = React.createElement(Foundation.View, {
+				tag = "size-full",
+				testId = "GroupSidebarPage"
+			}, {
+				Content = v4
+			})
+		}
+	)
 end
 
 return React.memo(GroupSidebarPageView)

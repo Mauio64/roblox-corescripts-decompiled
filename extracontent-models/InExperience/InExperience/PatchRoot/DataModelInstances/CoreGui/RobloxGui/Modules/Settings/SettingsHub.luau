@@ -1,5 +1,5 @@
 local RbxAnalyticsService = game:GetService("RbxAnalyticsService")
-local v = game:GetService("CoreGui")
+local CoreGui = game:GetService("CoreGui")
 local CorePackages = game:GetService("CorePackages")
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagEnableNewBackpack = SharedFlags.FFlagEnableNewBackpack
@@ -13,19 +13,18 @@ else
 end
 
 local AppCommonLib = require(CorePackages.Workspace.Packages.AppCommonLib)
-local v2 = AppCommonLib.Symbol
+local Symbol = AppCommonLib.Symbol
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local IXPService = game:GetService("IXPService")
-local LocalizationService = game:GetService("LocalizationService")
 local TelemetryService = game:GetService("TelemetryService")
 
-local robloxGui = v:WaitForChild("RobloxGui")
+local RobloxGui = CoreGui:WaitForChild("RobloxGui")
 local SharedFlags2 = require(CorePackages.Workspace.Packages.SharedFlags)
-local v3 = SharedFlags2.FFlagResponsiveUnitsDeprecateTenFoot
-local TenFootInterface = require(robloxGui.Modules.TenFootInterface)
+local FFlagResponsiveUnitsDeprecateTenFoot = SharedFlags2.FFlagResponsiveUnitsDeprecateTenFoot
+local TenFootInterface = require(RobloxGui.Modules.TenFootInterface)
 local isEnabled = TenFootInterface:IsEnabled()
-local v4 = isEnabled and not v3
+local v = isEnabled and not FFlagResponsiveUnitsDeprecateTenFoot
 local Roact = require(CorePackages.Packages.Roact)
 local Cryo = require(CorePackages.Packages.Cryo)
 local Otter = require(CorePackages.Packages.Otter)
@@ -36,31 +35,29 @@ local Foundation = require(CorePackages.Packages.Foundation)
 local FoundationProvider = Foundation.FoundationProvider
 
 local CoreScriptsRoactCommon = require(CorePackages.Workspace.Packages.CoreScriptsRoactCommon)
-v3 = CoreScriptsRoactCommon.Traversal
+local Traversal = CoreScriptsRoactCommon.Traversal
 
-local PortalWithFoundationStylelink = require(script.Parent.Components.PortalWithFoundationStylelink)
 local InExperienceMenuReact = require(script.Parent.InExperienceMenuReact)
 local InExperienceMenuReactPage = require(script.Parent.Pages.InExperienceMenuReactPage)
 local ReactPageSignal = require(script.Parent.ReactPageSignal)
 local isAppChatShownBesideSideSheet = require(script.Parent.isAppChatShownBesideSideSheet)
+local sideSheetSystemScrimPolicy = require(script.Parent.sideSheetSystemScrimPolicy)
 local Utils = require(script.Parent.Integrations.Utils)
-local Utility = require(robloxGui.Modules.Settings.Utility)
+local Utility = require(RobloxGui.Modules.Settings.Utility)
 local VrCommon = require(CorePackages.Workspace.Packages.VrCommon)
 local VRHub = VrCommon.VRHub
 local CachedPolicyService = require(CorePackages.Workspace.Packages.CachedPolicyService)
-local PerfUtils = require(robloxGui.Modules.Common.PerfUtils)
-local v5 = require(CorePackages.Workspace.Packages.CoreScriptsCommon)
-local mouseIconOverrideService = v5.MouseIconOverrideService
-local inGameMenu = v5.Constants.InGameMenu
+local PerfUtils = require(RobloxGui.Modules.Common.PerfUtils)
+local CoreScriptsCommon = require(CorePackages.Workspace.Packages.CoreScriptsCommon)
+local MouseIconOverrideService = CoreScriptsCommon.MouseIconOverrideService
+local InGameMenu = CoreScriptsCommon.Constants.InGameMenu
 local SharedFlags3 = require(CorePackages.Workspace.Packages.SharedFlags)
 local isSubjectToDesktopPolicies = SharedFlags3.isSubjectToDesktopPolicies
-local TabHeader = require(robloxGui.Modules.Settings.Components.TabHeader)
+local TabHeader = require(RobloxGui.Modules.Settings.Components.TabHeader)
 local SwitchTabHint = TabHeader.SwitchTabHint
-local Traversal = require(robloxGui.Modules.Settings.Components.Traversal)
-local TraversalHistoryMenu = Traversal.TraversalHistoryMenu
-local MenuBackButton = require(robloxGui.Modules.Settings.Components.MenuBackButton)
-local MenuFrontButton = require(robloxGui.Modules.Settings.Components.MenuFrontButton)
-local MenuButtonsContainer = require(robloxGui.Modules.Settings.Components.MenuButtons.MenuButtonsContainer)
+local MenuBackButton = require(RobloxGui.Modules.Settings.Components.MenuBackButton)
+local MenuFrontButton = require(RobloxGui.Modules.Settings.Components.MenuFrontButton)
+local MenuButtonsContainer = require(RobloxGui.Modules.Settings.Components.MenuButtons.MenuButtonsContainer)
 local RoactAppExperiment = require(CorePackages.Packages.RoactAppExperiment)
 local IxpServiceWrapper = require(CorePackages.Workspace.Packages.IxpServiceWrapper)
 local IXPServiceWrapper = IxpServiceWrapper.IXPServiceWrapper
@@ -70,7 +67,7 @@ local CapturesInExperience = require(CorePackages.Workspace.Packages.CapturesInE
 local CapturesPolicy = CapturesInExperience.CapturesPolicy
 local InExperienceCapabilities = require(CorePackages.Workspace.Packages.InExperienceCapabilities)
 local inExperienceCapabilities = InExperienceCapabilities.InExperienceCapabilities
-local getCamMicPermissions = require(v.RobloxGui.Modules.Settings.getCamMicPermissions)
+local getCamMicPermissions = require(CoreGui.RobloxGui.Modules.Settings.getCamMicPermissions)
 local AppCommonLib2 = require(CorePackages.Workspace.Packages.AppCommonLib)
 local Create = AppCommonLib2.Create
 local CoreGuiCommon = require(CorePackages.Workspace.Packages.CoreGuiCommon)
@@ -81,11 +78,11 @@ local UIBlox = require(CorePackages.Packages.UIBlox)
 local AppStyleProvider = UIBlox.App.Style.AppStyleProvider
 local Foundation2 = require(CorePackages.Packages.Foundation)
 local Dark = Foundation2.Enums.ColorMode.Dark
-v = require(CorePackages.Workspace.Packages.PlayerList)
+local PlayerList = require(CorePackages.Workspace.Packages.PlayerList)
 local AppCommonLib3 = require(CorePackages.Workspace.Packages.AppCommonLib)
 local isSpatial = AppCommonLib3.isSpatial
-v5 = require(CorePackages.Workspace.Packages.HelpPage)
-local leaveGame = require(robloxGui.Modules.Settings.leaveGame)
+local HelpPage = require(CorePackages.Workspace.Packages.HelpPage)
+local leaveGame = require(RobloxGui.Modules.Settings.leaveGame)
 
 local Theme = require(script.Parent.Theme)
 
@@ -94,92 +91,91 @@ local transparency = Theme.transparency("SETTINGS_SHIELD_TRANSPARENCY", 0.2)
 
 local SHIELD_INACTIVE_POSITION = Theme.SHIELD_INACTIVE_POSITION
 
-local named = v2.named("SettingsHubCursorOverride")
+local named = Symbol.named("SettingsHubCursorOverride")
 
-local v6 = v4 and 32 or Utility:IsSmallTouchScreen() and 24 or 26
+local v2 = v and 32 or Utility:IsSmallTouchScreen() and 24 or 26
 
 local defineFastInt = game:DefineFastInt("CheckLeaveGameUpsellCooldown", 300)
 local defineFastInt2 = game:DefineFastInt("GetServerChannelRetries", 10)
 
-v2 = require(CorePackages.Workspace.Packages.SharedFlags)
+local SharedFlags4 = require(CorePackages.Workspace.Packages.SharedFlags)
 local Flags = require(script.Parent.Flags)
 
-local v7 = {}
-v7.EngineFeatureRbxAnalyticsServiceExposePlaySessionId = game:GetEngineFeature("RbxAnalyticsServiceExposePlaySessionId")
-v7.EngineFeatureTeleportHistoryButtons = game:GetEngineFeature("TeleportHistoryButtons")
-v7.EngineFeaturePlayerScriptStatusProperty = game:GetEngineFeature("PlayerScriptStatusProperty")
-v7.FFlagPreventHiddenSwitchPage = game:DefineFastFlag("PreventHiddenSwitchPage", false)
-v7.FFlagFixDisableTopPaddingError = game:DefineFastFlag("FixDisableTopPaddingError", false)
-v7.FFlagWaitPlayerModuleStatus = game:DefineFastFlag("WaitPlayerModuleStatus", false)
+local v3 = {}
+v3.EngineFeatureRbxAnalyticsServiceExposePlaySessionId = game:GetEngineFeature("RbxAnalyticsServiceExposePlaySessionId")
+v3.EngineFeatureTeleportHistoryButtons = game:GetEngineFeature("TeleportHistoryButtons")
+v3.EngineFeaturePlayerScriptStatusProperty = game:GetEngineFeature("PlayerScriptStatusProperty")
+v3.FFlagPreventHiddenSwitchPage = game:DefineFastFlag("PreventHiddenSwitchPage", false)
+v3.FFlagFixDisableTopPaddingError = game:DefineFastFlag("FixDisableTopPaddingError", false)
+v3.FFlagWaitPlayerModuleStatus = game:DefineFastFlag("WaitPlayerModuleStatus", false)
 
-local GetFFlagEnableInGameMenuDurationLogger = require(robloxGui.Modules.Common.Flags.GetFFlagEnableInGameMenuDurationLogger)
-v7.FFlagEnableInGameMenuDurationLogger = GetFFlagEnableInGameMenuDurationLogger()
-v7.isNewInGameMenuEnabled = require(robloxGui.Modules.isNewInGameMenuEnabled)
+local GetFFlagEnableInGameMenuDurationLogger = require(RobloxGui.Modules.Common.Flags.GetFFlagEnableInGameMenuDurationLogger)
+v3.FFlagEnableInGameMenuDurationLogger = GetFFlagEnableInGameMenuDurationLogger()
+v3.isNewInGameMenuEnabled = require(RobloxGui.Modules.isNewInGameMenuEnabled)
 
-v7.GetFFlagRemoveAssetVersionEndpoint = require(robloxGui.Modules.Flags.GetFFlagRemoveAssetVersionEndpoint)
-v7.GetFFlagNewEventIngestPlayerScriptsDimensions = require(robloxGui.Modules.Flags.GetFFlagNewEventIngestPlayerScriptsDimensions)
+v3.GetFFlagRemoveAssetVersionEndpoint = require(RobloxGui.Modules.Flags.GetFFlagRemoveAssetVersionEndpoint)
+v3.GetFFlagNewEventIngestPlayerScriptsDimensions = require(RobloxGui.Modules.Flags.GetFFlagNewEventIngestPlayerScriptsDimensions)
 
-v7.GetFFlagReportAbuseMenuEntrypointAnalytics = require(robloxGui.Modules.Settings.Flags.GetFFlagReportAbuseMenuEntrypointAnalytics)
-v7.GetFFlagEnableLeaveGameUpsellEntrypoint = require(robloxGui.Modules.Settings.Flags.GetFFlagEnableLeaveGameUpsellEntrypoint)
-v7.GetFStringInExperienceMenuIXPLayer = require(robloxGui.Modules.Settings.Flags.GetFStringInExperienceMenuIXPLayer)
-v7.GetFStringExitModalIXPLayer = require(robloxGui.Modules.Settings.Flags.GetFStringExitModalIXPLayer)
-v7.GetFStringInExperienceMenuIXPVar = require(robloxGui.Modules.Settings.Flags.GetFStringInExperienceMenuIXPVar)
-v7.FFlagRelocateMobileMenuButtons = require(robloxGui.Modules.Settings.Flags.FFlagRelocateMobileMenuButtons)
-v7.FIntRelocateMobileMenuButtonsVariant = require(robloxGui.Modules.Settings.Flags.FIntRelocateMobileMenuButtonsVariant)
-v7.FFlagMenuButtonsMountWithIEM = require(robloxGui.Modules.Settings.Flags.FFlagMenuButtonsMountWithIEM)
-v7.FFlagSpatialUIFixMenuPanelChatExclusive = require(robloxGui.Modules.Settings.Flags.FFlagSpatialUIFixMenuPanelChatExclusive)
-v7.FFlagAppChatLeaveMenuHandoffToSideSheet = require(robloxGui.Modules.Settings.Flags.FFlagAppChatLeaveMenuHandoffToSideSheet)
-v7.FFlagRemoveLoadingTimeout = require(robloxGui.Modules.Flags.FFlagRemoveLoadingTimeout)
+v3.GetFFlagReportAbuseMenuEntrypointAnalytics = require(RobloxGui.Modules.Settings.Flags.GetFFlagReportAbuseMenuEntrypointAnalytics)
+v3.GetFFlagEnableLeaveGameUpsellEntrypoint = require(RobloxGui.Modules.Settings.Flags.GetFFlagEnableLeaveGameUpsellEntrypoint)
+v3.GetFStringInExperienceMenuIXPLayer = require(RobloxGui.Modules.Settings.Flags.GetFStringInExperienceMenuIXPLayer)
+v3.GetFStringExitModalIXPLayer = require(RobloxGui.Modules.Settings.Flags.GetFStringExitModalIXPLayer)
+v3.GetFStringInExperienceMenuIXPVar = require(RobloxGui.Modules.Settings.Flags.GetFStringInExperienceMenuIXPVar)
+v3.FFlagSpatialUIFixMenuPanelChatExclusive = require(RobloxGui.Modules.Settings.Flags.FFlagSpatialUIFixMenuPanelChatExclusive)
+v3.FFlagAppChatLeaveMenuHandoffToSideSheet = require(RobloxGui.Modules.Settings.Flags.FFlagAppChatLeaveMenuHandoffToSideSheet)
+v3.FFlagRemoveLoadingTimeout = require(RobloxGui.Modules.Flags.FFlagRemoveLoadingTimeout)
 
-v7.FFlagAddNewPlayerListMobileFocusNav = v.Flags.FFlagAddNewPlayerListMobileFocusNav
+v3.FFlagAddNewPlayerListMobileFocusNav = PlayerList.Flags.FFlagAddNewPlayerListMobileFocusNav
 
 local Chrome = require(CorePackages.Workspace.Packages.Chrome)
-v7.ChromeEnabled = Chrome.Enabled()
-v7.FFlagRespawnChromeShortcutTelemetry = require(robloxGui.Modules.Chrome.Flags.FFlagRespawnChromeShortcutTelemetry)
+v3.ChromeEnabled = Chrome.Enabled()
+v3.FFlagRespawnChromeShortcutTelemetry = require(RobloxGui.Modules.Chrome.Flags.FFlagRespawnChromeShortcutTelemetry)
 
-v7.FFlagLocalizeVersionLabels = settings():GetFFlag("LocalizeVersionLabels")
+v3.FFlagLocalizeVersionLabels = settings():GetFFlag("LocalizeVersionLabels")
 
 local SharedExperimentDefinition = require(CorePackages.Workspace.Packages.SharedExperimentDefinition)
-v7.isInExperienceUIVREnabled = SharedExperimentDefinition.isInExperienceUIVREnabled
+v3.isInExperienceUIVREnabled = SharedExperimentDefinition.isInExperienceUIVREnabled
 local SharedExperimentDefinition2 = require(CorePackages.Workspace.Packages.SharedExperimentDefinition)
-v7.InExperienceUIVRIXP = SharedExperimentDefinition2.InExperienceUIVRIXP
-v7.FFlagAddSwitchTabHintsToIEM = v2.FFlagAddSwitchTabHintsToIEM
-v7.GetFFlagEnableAppChatInExperience = v2.GetFFlagEnableAppChatInExperience
-v7.GetFFlagEnableInExpPhoneVoiceUpsellEntrypoints = v2.GetFFlagEnableInExpPhoneVoiceUpsellEntrypoints
-v7.GetFFlagDisplayServerChannel = v2.GetFFlagDisplayServerChannel
-v7.FFlagSettingsHubIndependentBackgroundVisibility = v2.getFFlagSettingsHubIndependentBackgroundVisibility()
-v7.GetFFlagPackagifySettingsShowSignal = v2.GetFFlagPackagifySettingsShowSignal
-v7.FFlagEnableConsoleExpControls = v2.FFlagEnableConsoleExpControls
-v7.FFlagIEMTabFocusNav = v2.FFlagIEMTabFocusNav
-v7.FFlagIEMFocusNavSupportNewButtons = Flags.FFlagIEMFocusNavSupportNewButtons
-v7.FFlagAddUILessMode = v2.FFlagAddUILessMode
-v7.FIntAddUILessModeVariant = v2.FIntAddUILessModeVariant
-v7.FFlagInExperienceReportClosingBugfix = v2.FFlagInExperienceReportClosingBugfix
-v7.FFlagEnableSettingsHubUIDelegateRollout = v2.FFlagEnableSettingsHubUIDelegateRollout
-v7.FFlagAddIEMProfilePage = v2.FFlagAddIEMProfilePage
-v7.FFlagFixSpatialUICaptures = v2.FFlagFixSpatialUICaptures
-v7.FFlagUseUIOverlayForCloudPlay = v2.FFlagUseUIOverlayForCloudPlay
-v7.FFlagVoiceRewarmTelemetry = v2.FFlagVoiceRewarmTelemetry
+v3.InExperienceUIVRIXP = SharedExperimentDefinition2.InExperienceUIVRIXP
+v3.FFlagAddSwitchTabHintsToIEM = SharedFlags4.FFlagAddSwitchTabHintsToIEM
+v3.GetFFlagEnableAppChatInExperience = SharedFlags4.GetFFlagEnableAppChatInExperience
+v3.GetFFlagEnableInExpPhoneVoiceUpsellEntrypoints = SharedFlags4.GetFFlagEnableInExpPhoneVoiceUpsellEntrypoints
+v3.GetFFlagDisplayServerChannel = SharedFlags4.GetFFlagDisplayServerChannel
+v3.FFlagSettingsHubIndependentBackgroundVisibility = SharedFlags4.getFFlagSettingsHubIndependentBackgroundVisibility()
+v3.GetFFlagPackagifySettingsShowSignal = SharedFlags4.GetFFlagPackagifySettingsShowSignal
+v3.FFlagEnableConsoleExpControls = SharedFlags4.FFlagEnableConsoleExpControls
+v3.FFlagIEMTabFocusNav = SharedFlags4.FFlagIEMTabFocusNav
+v3.FFlagIEMFocusNavSupportNewButtons = Flags.FFlagIEMFocusNavSupportNewButtons
+v3.FFlagAddUILessMode = SharedFlags4.FFlagAddUILessMode
+v3.FIntAddUILessModeVariant = SharedFlags4.FIntAddUILessModeVariant
+v3.FFlagInExperienceReportClosingBugfix = SharedFlags4.FFlagInExperienceReportClosingBugfix
+v3.FFlagEnableSettingsHubUIDelegateRollout = SharedFlags4.FFlagEnableSettingsHubUIDelegateRollout
+v3.FFlagAddIEMProfilePage = SharedFlags4.FFlagAddIEMProfilePage
+v3.FFlagFixSpatialUICaptures = SharedFlags4.FFlagFixSpatialUICaptures
+v3.FFlagUseUIOverlayForCloudPlay = SharedFlags4.FFlagUseUIOverlayForCloudPlay
+v3.FFlagVoiceRewarmTelemetry = SharedFlags4.FFlagVoiceRewarmTelemetry
 
-v7.FFlagAddTraversalBackButton = v3.Flags.FFlagAddTraversalBackButton
-v7.FFlagAddTraversalHistory = v3.Flags.FFlagAddTraversalHistory
-v7.FFlagEnableSystemScrimInSettingsHub = game:DefineFastFlag("EnableSystemScrimInSettingsHub", false)
+v3.FFlagAddTraversalBackButton = Traversal.Flags.FFlagAddTraversalBackButton
+v3.FFlagAddTraversalHistory = Traversal.Flags.FFlagAddTraversalHistory
+v3.FFlagEnableSystemScrimInSettingsHub = game:DefineFastFlag("EnableSystemScrimInSettingsHub", false)
+v3.FFlagSideSheetScrimCoversSafeZone = game:DefineFastFlag("SideSheetScrimCoversSafeZone", false)
 
-v7.FFlagHelpPageIXPExposure = v5.Flags.FFlagHelpPageIXPExposure
-v7.FStringHelpPageIXPLayer = v5.Flags.FStringHelpPageIXPLayer
+v3.FFlagHelpPageIXPExposure = HelpPage.Flags.FFlagHelpPageIXPExposure
+v3.FStringHelpPageIXPLayer = HelpPage.Flags.FStringHelpPageIXPLayer
 
-v7.FFlagFixDisabledScrollOnIos = game:DefineFastFlag("FixDisabledScrollOnIos", false)
+v3.FFlagFixDisabledScrollOnIos = game:DefineFastFlag("FixDisabledScrollOnIos", false)
 
-v7.FFlagSideSheetAndroidBack = game:DefineFastFlag("SideSheetAndroidBack", false)
-v7.FFlagAddInviteFriendsIntegration = v2.FFlagAddInviteFriendsIntegration
-v7.FFlagIntegrateTraversalHistoryInSideSheet = v2.FFlagIntegrateTraversalHistoryInSideSheet
-v7.FFlagShowSwitchServerButton = v2.FFlagShowSwitchServerButton
-v7.isExitModalRemoved = require(robloxGui.Modules.Settings.Flags.isExitModalRemoved)
-v7.FFlagEnableExitModalExposure = game:DefineFastFlag("EnableExitModalExposure", false)
-v7.FFlagRemoveLeaveGameToHomePage = game:DefineFastFlag("RemoveLeaveGameToHomePage", false)
+v3.FFlagSideSheetAndroidBack = game:DefineFastFlag("SideSheetAndroidBack", false)
+v3.FFlagAddInviteFriendsIntegration = SharedFlags4.FFlagAddInviteFriendsIntegration
+v3.FFlagIntegrateTraversalHistoryInSideSheet = SharedFlags4.FFlagIntegrateTraversalHistoryInSideSheet
+v3.FFlagMoveTraversalButtonToSideSheet = SharedFlags4.FFlagMoveTraversalButtonToSideSheet
+v3.FFlagShowSwitchServerButton = SharedFlags4.FFlagShowSwitchServerButton
+v3.isExitModalRemoved = require(RobloxGui.Modules.Settings.Flags.isExitModalRemoved)
+v3.FFlagEnableExitModalExposure = game:DefineFastFlag("EnableExitModalExposure", false)
+v3.FFlagRemoveLeaveGameToHomePage = game:DefineFastFlag("RemoveLeaveGameToHomePage", false)
 
 local RobloxReplicatedStorage = game:GetService("RobloxReplicatedStorage")
-v = game:GetService("ContentProvider")
+local ContentProvider = game:GetService("ContentProvider")
 local StarterGui = game:GetService("StarterGui")
 local StarterPlayer = game:GetService("StarterPlayer")
 local ContextActionService = game:GetService("ContextActionService")
@@ -193,16 +189,16 @@ local gameSettings = UserSettings().GameSettings
 local InExperienceSessionization = require(CorePackages.Workspace.Packages.InExperienceSessionization)
 local ExperienceMenuSessionManagerInstance = InExperienceSessionization.ExperienceMenuSessionManagerInstance
 
-local v8 = nil
+local v4 = nil
 pcall(function()
 	local PlatformService = game:GetService("PlatformService")
-	v8 = PlatformService
+	v4 = PlatformService
 end)
 
-local v9 = nil
+local v5 = nil
 pcall(function()
 	local PlatformFriendsService = game:GetService("PlatformFriendsService")
-	v9 = PlatformFriendsService
+	v5 = PlatformFriendsService
 end)
 
 local getServerVersion = nil
@@ -212,72 +208,70 @@ end)
 
 local getServerChannel = nil
 
-if v7.GetFFlagDisplayServerChannel() then
+if v3.GetFFlagDisplayServerChannel() then
 	spawn(function()
 		getServerChannel = RobloxReplicatedStorage:WaitForChild("GetServerChannel", 1e999)
 	end)
 end
 
-local v10 = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-robloxGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
-local platform = UserInputService:GetPlatform()
+RobloxGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
 
-local baseUrl = v.BaseUrl
-local visible2 = not string.find(baseUrl, "www.roblox.com")
-local DevConsoleMaster = require(robloxGui.Modules.DevConsoleMaster)
+local BaseUrl = ContentProvider.BaseUrl
+local visible2 = not string.find(BaseUrl, "www.roblox.com")
+local DevConsoleMaster = require(RobloxGui.Modules.DevConsoleMaster)
 
 local lastInputTypeChangedConnection = nil
-local v11 = false
+local v6 = false
 
 local serverVersionBlocking = nil
 local serverChannelBlocking = nil
 
-local SettingsFullScreenTitleBar = require(robloxGui.Modules.Settings.Components.SettingsFullScreenTitleBar)
+local SettingsFullScreenTitleBar = require(RobloxGui.Modules.Settings.Components.SettingsFullScreenTitleBar)
 
-local MenuLeaveGameTelemetryConfig = require(robloxGui.Modules.Settings.Analytics.MenuLeaveGameTelemetryConfig)
-local MenuResetCharacterTelemetryConfig = require(robloxGui.Modules.Settings.Analytics.MenuResetCharacterTelemetryConfig)
-local MenuResumeTelemetryConfig = require(robloxGui.Modules.Settings.Analytics.MenuResumeTelemetryConfig)
+local MenuLeaveGameTelemetryConfig = require(RobloxGui.Modules.Settings.Analytics.MenuLeaveGameTelemetryConfig)
+local MenuResetCharacterTelemetryConfig = require(RobloxGui.Modules.Settings.Analytics.MenuResetCharacterTelemetryConfig)
+local MenuResumeTelemetryConfig = require(RobloxGui.Modules.Settings.Analytics.MenuResumeTelemetryConfig)
 
-local ReactPageAnalytics = require(robloxGui.Modules.Settings.Analytics.ReactPageAnalytics)
+local ReactPageAnalytics = require(RobloxGui.Modules.Settings.Analytics.ReactPageAnalytics)
 
-v = require(CorePackages.Workspace.Packages.GameInvite)
-local gameInviteModalManager = v.GameInviteModalManager
-local gameInviteConstants = v.GameInviteConstants
+local GameInvite = require(CorePackages.Workspace.Packages.GameInvite)
+local GameInviteModalManager = GameInvite.GameInviteModalManager
+local GameInviteConstants = GameInvite.GameInviteConstants
 
-local CapturesApp = require(robloxGui.Modules.Captures.CapturesApp)
+local CapturesApp = require(RobloxGui.Modules.Captures.CapturesApp)
 local InExperienceCloudPlay = require(CorePackages.Workspace.Packages.InExperienceCloudPlay)
 local getCloudClientService = InExperienceCloudPlay.getCloudClientService
 
-local Constants = require(robloxGui.Modules:WaitForChild("InGameMenu"):WaitForChild("Resources"):WaitForChild("Constants"))
+local Constants = require(RobloxGui.Modules:WaitForChild("InGameMenu"):WaitForChild("Resources"):WaitForChild("Constants"))
 
-v = CachedPolicyService:IsSubjectToChinaPolicies()
+local isSubjectToChinaPolicies = CachedPolicyService:IsSubjectToChinaPolicies()
 
-local VoiceChatServiceManager = require(robloxGui.Modules.VoiceChat.VoiceChatServiceManager)
+local VoiceChatServiceManager = require(RobloxGui.Modules.VoiceChat.VoiceChatServiceManager)
 local default = VoiceChatServiceManager.default
-local Constants2 = require(robloxGui.Modules.VoiceChat.Constants)
+local Constants2 = require(RobloxGui.Modules.VoiceChat.Constants)
 local defineFastFlag = game:DefineFastFlag("SettingsHubRaceConditionFix", false)
 local defineFastFlag2 = game:DefineFastFlag("FixReportButtonCutOff", false)
 
 local InExperienceAppChatModal = require(CorePackages.Workspace.Packages.AppChat.InExperienceAppChatModal)
 local settingsShowSignal
 
-if v7.GetFFlagPackagifySettingsShowSignal() then
-	local CoreScriptsCommon = require(CorePackages.Workspace.Packages.CoreScriptsCommon)
-	settingsShowSignal = CoreScriptsCommon.SettingsShowSignal
+if v3.GetFFlagPackagifySettingsShowSignal() then
+	local CoreScriptsCommon2 = require(CorePackages.Workspace.Packages.CoreScriptsCommon)
+	settingsShowSignal = CoreScriptsCommon2.SettingsShowSignal
 else
 	settingsShowSignal = nil
 end
 
 local settingsUtility
 
-if v7.GetFFlagPackagifySettingsShowSignal() then
-	local CoreScriptsCommon = require(CorePackages.Workspace.Packages.CoreScriptsCommon)
-	settingsUtility = CoreScriptsCommon.SettingsUtility
+if v3.GetFFlagPackagifySettingsShowSignal() then
+	local CoreScriptsCommon2 = require(CorePackages.Workspace.Packages.CoreScriptsCommon)
+	settingsUtility = CoreScriptsCommon2.SettingsUtility
 else
 	settingsUtility = nil
 end
 
-local v12 = { frequency = 4, dampingRatio = 1 }
+local v7 = { frequency = 4, dampingRatio = 1 }
 
 local InExperienceSideSheet = require(CorePackages.Workspace.Packages.InExperienceSideSheet)
 local getDidSideSheetOpenWithPeoplePage = InExperienceSideSheet.getDidSideSheetOpenWithPeoplePage
@@ -293,10 +287,12 @@ local logSidesheetClosed = InExperienceSideSheet.logSidesheetClosed
 local shouldDismissPairedSideSheetAfterInvite = InExperienceSideSheet.shouldDismissPairedSideSheetAfterInvite
 local Source = InExperienceSideSheet.Analytics.Source
 local IntegrationIds = InExperienceSideSheet.Constants.IntegrationIds
+local NominalSideSheetWidth = InExperienceSideSheet.Constants.NominalSideSheetWidth
+local v8 = InExperienceSideSheet.Flags.FIntSideSheetLoadBehavior ~= InExperienceSideSheet.Constants.SideSheetLoadBehavior.Startup
 local getSideSheetVisibility = InExperienceSideSheet.getSideSheetVisibility
-v2 = InExperienceSideSheet.setupInGameMenuPeoplePageActions
-v3 = InExperienceSideSheet.setupMenuBesideSideSheet
-v5 = InExperienceSideSheet.setupPeoplePageOpenTracking
+local setupInGameMenuPeoplePageActions = InExperienceSideSheet.setupInGameMenuPeoplePageActions
+local setupMenuBesideSideSheet = InExperienceSideSheet.setupMenuBesideSideSheet
+local setupPeoplePageOpenTracking = InExperienceSideSheet.setupPeoplePageOpenTracking
 local doesMenuPageCloseSideSheet = InExperienceSideSheet.doesMenuPageCloseSideSheet
 local doesMenuStayOpenAloneOnSideSheetRelease = InExperienceSideSheet.doesMenuStayOpenAloneOnSideSheetRelease
 local getIsMenuShownBesideSideSheet = InExperienceSideSheet.getIsMenuShownBesideSideSheet
@@ -315,12 +311,9 @@ local GetSwitchServerStore = SwitchServer.GetSwitchServerStore
 local PioneerUtils = require(CorePackages.Workspace.Packages.PioneerUtils)
 local isPioneerLaunch = PioneerUtils.isPioneerLaunch
 
-require(robloxGui.Modules.Settings.ReactPageFactory)
+require(RobloxGui.Modules.Settings.ReactPageFactory)
 
-local InExperienceLocales = require(CorePackages.Workspace.Packages.InExperienceLocales)
-local Localization = InExperienceLocales.Localization
-
-local fFlagLocalizeVersionLabels = v7.FFlagLocalizeVersionLabels or v
+local fFlagLocalizeVersionLabels = v3.FFlagLocalizeVersionLabels or isSubjectToChinaPolicies
 local RobloxTranslator = require(CorePackages.Workspace.Packages.RobloxTranslator)
 
 local function tryTranslate(p, p2)
@@ -332,9 +325,8 @@ local function tryTranslate(p, p2)
 	return if success then result else p2
 end
 
-local ChatSelector = require(robloxGui.Modules.ChatSelector)
-local guiInset
-guiInset, v = GuiService:GetGuiInset()
+local ChatSelector = require(RobloxGui.Modules.ChatSelector)
+local guiInset, _ = GuiService:GetGuiInset()
 local udim = UDim2.new(0, 0, 0, -guiInset.Y)
 local udim2 = UDim2.new(1, 0, 1, guiInset.Y)
 
@@ -358,13 +350,13 @@ local function GetServerChannelBlocking()
 		return serverChannelBlocking
 	end
 
-	local v13 = defineFastInt2
+	local v9 = defineFastInt2
 
 	if not getServerChannel then
 		repeat
 			task.wait()
-			v13 -= 1
-		until getServerChannel or v13 == 0
+			v9 -= 1
+		until getServerChannel or v9 == 0
 	end
 
 	if getServerChannel then
@@ -378,7 +370,7 @@ local function GetServerChannelBlocking()
 end
 
 local function GetPlaceVersionText() -- 1 equivalent call inferred from this helper
-	if v7.GetFFlagRemoveAssetVersionEndpoint() then
+	if v3.GetFFlagRemoveAssetVersionEndpoint() then
 		return game.PlaceVersion
 	end
 
@@ -409,30 +401,29 @@ local function CreateSettingsHub()
 	children.Pages = { CurrentPage = nil, PageTable = {} }
 	children.MenuStack = {}
 	children.TabHeaders = {}
-	children.BottomBarButtons = {}
 	children.BottomBarButtonsComponents = {}
 	children.ResizedConnection = nil
 	children.BackBarVisibleConnection = nil
 
-	if v7.EngineFeatureTeleportHistoryButtons then
+	if v3.EngineFeatureTeleportHistoryButtons then
 		children.FrontBarVisibleConnection = nil
 	end
 
 	children.PreferredTransparencyChangedConnection = nil
 	children.TabConnection = nil
 
-	children.LeaveGamePage = require(robloxGui.Modules.Settings.Pages.LeaveGame)
+	children.LeaveGamePage = require(RobloxGui.Modules.Settings.Pages.LeaveGame)
 	local leaveGameUpsellPage
 
-	if v7.GetFFlagEnableLeaveGameUpsellEntrypoint() then
-		leaveGameUpsellPage = require(robloxGui.Modules.Settings.Pages.LeaveGameUpsell.LeaveGameUpsell)
+	if v3.GetFFlagEnableLeaveGameUpsellEntrypoint() then
+		leaveGameUpsellPage = require(RobloxGui.Modules.Settings.Pages.LeaveGameUpsell.LeaveGameUpsell)
 	end
 
 	children.LeaveGameUpsellPage = leaveGameUpsellPage
-	children.ResetCharacterPage = require(robloxGui.Modules.Settings.Pages.ResetCharacter)
+	children.ResetCharacterPage = require(RobloxGui.Modules.Settings.Pages.ResetCharacter)
 	local settingsShowSignal2
 
-	if v7.GetFFlagPackagifySettingsShowSignal() then
+	if v3.GetFFlagPackagifySettingsShowSignal() then
 		settingsShowSignal2 = settingsShowSignal
 	else
 		settingsShowSignal2 = Utility:CreateSignal()
@@ -441,31 +432,25 @@ local function CreateSettingsHub()
 	children.SettingsShowSignal = settingsShowSignal2
 	local currentPageSignal
 
-	if v7.GetFFlagPackagifySettingsShowSignal() then
+	if v3.GetFFlagPackagifySettingsShowSignal() then
 		currentPageSignal = settingsUtility.CreateSignal()
 	else
 		currentPageSignal = Utility:CreateSignal()
 	end
 
 	children.CurrentPageSignal = currentPageSignal
-	local signal, setShowBottomBarSignal = createSignal(false)
-	children.showBottomBarSignal = signal
-	children.setShowBottomBarSignal = setShowBottomBarSignal
 	children.OpenStateChangedCount = 0
 	children.BottomButtonFrame = nil
+	children.addMenuKeyBindings = nil
+	children.removeMenuKeyBindings = nil
 
-	if v7.FFlagRelocateMobileMenuButtons then
-		children.addMenuKeyBindings = nil
-		children.removeMenuKeyBindings = nil
-	end
-
-	if v7.FFlagIEMFocusNavSupportNewButtons then
+	if v3.FFlagIEMFocusNavSupportNewButtons then
 		children.ResumeMenuButton = nil
 	end
 
 	children.hasMicPermissions = false
 
-	if v7.GetFFlagEnableLeaveGameUpsellEntrypoint() then
+	if v3.GetFFlagEnableLeaveGameUpsellEntrypoint() then
 		children.checkedUpsell = false
 		children.leaveGameUpsellProp = Constants2.PHONE_UPSELL_VALUE_PROP.None
 		children.sessionStartTime = os.time()
@@ -473,7 +458,7 @@ local function CreateSettingsHub()
 
 	children.isFetchingMicPermissions = true
 
-	if v7.FFlagAddUILessMode and v7.FIntAddUILessModeVariant ~= 0 then
+	if v3.FFlagAddUILessMode and v3.FIntAddUILessModeVariant ~= 0 then
 		children.uiLessStore = Stores.GetUILessStore(false)
 	end
 
@@ -486,7 +471,7 @@ local function CreateSettingsHub()
 
 	children.playSessionId = ""
 
-	if v7.EngineFeatureRbxAnalyticsServiceExposePlaySessionId then
+	if v3.EngineFeatureRbxAnalyticsServiceExposePlaySessionId then
 		children.playSessionId = RbxAnalyticsService:GetPlaySessionId()
 	end
 
@@ -508,13 +493,13 @@ local function CreateSettingsHub()
 	end
 
 	local function shouldShowHubBar(p): boolean -- 4 equivalent calls inferred from this helper
-		local v13 = p or children.Pages.CurrentPage
+		local v9 = p or children.Pages.CurrentPage
 
 		if isSideSheetEnabled then
-			return v13.ShouldShowHubBar == true
+			return v9.ShouldShowHubBar == true
 		end
 
-		return v13.ShouldShowBottomBar == true
+		return v9.ShouldShowBottomBar == true
 	end
 
 	local function updatePageTitleHeader(currentPage) -- 2 equivalent calls inferred from this helper
@@ -526,7 +511,7 @@ local function CreateSettingsHub()
 	end
 
 	local function setTabHeaderSelection(object) -- 3 equivalent calls inferred from this helper
-		if not v7.FFlagIEMTabFocusNav then
+		if not v3.FFlagIEMTabFocusNav then
 			return
 		end
 
@@ -543,7 +528,7 @@ local function CreateSettingsHub()
 	end
 
 	local function updateTabHeaderWrapping() -- 2 equivalent calls inferred from this helper
-		if not v7.FFlagIEMTabFocusNav then
+		if not v3.FFlagIEMTabFocusNav then
 			return
 		end
 
@@ -563,35 +548,25 @@ local function CreateSettingsHub()
 	end
 
 	local function setBottomBarSelection(object)
-		if
-			not children.BottomButtonFrame
-			and not object
-			and (not v7.FFlagRelocateMobileMenuButtons or v7.FIntRelocateMobileMenuButtonsVariant == 0 or v7.FIntRelocateMobileMenuButtonsVariant == 2)
-		then
+		if not (children.BottomButtonFrame or object) then
 			return
 		end
 
-		if children.ResumeButton then
-			object.PageNextSelectionDown = children.ResumeButton
-		elseif
-			v7.FFlagIEMFocusNavSupportNewButtons
-			and v7.FIntRelocateMobileMenuButtonsVariant == 2
-			and children.ResumeMenuButton
-		then
+		if v3.FFlagIEMFocusNavSupportNewButtons and children.ResumeMenuButton then
 			object.PageNextSelectionDown = children.ResumeMenuButton
 		end
 
-		if v7.FFlagIEMTabFocusNav and children.BottomButtonFrame then
+		if v3.FFlagIEMTabFocusNav and children.BottomButtonFrame then
 			local tabHeader = object:GetTabHeader()
 
-			local resumeButton = children.ResumeButton or children.ResumeMenuButton
+			local resumeMenuButton = children.ResumeMenuButton
 
-			if resumeButton then
+			if resumeMenuButton then
 				for k, _ in pairs(children.Pages.PageTable) do
 					local tabHeader2 = k:GetTabHeader()
 
 					if tabHeader2 then
-						tabHeader2.NextSelectionUp = resumeButton
+						tabHeader2.NextSelectionUp = resumeMenuButton
 					end
 				end
 			end
@@ -608,13 +583,7 @@ local function CreateSettingsHub()
 			children.BottomButtonFrame.NextSelectionUp = lastSelectableObject
 			lastSelectableObject.NextSelectionDown = object.PageNextSelectionDown
 
-			local leaveGameButton = children.LeaveGameButton
-
-			if leaveGameButton then
-				leaveGameButton.NextSelectionUp = lastSelectableObject
-			end
-
-			if not (v7.FFlagIEMFocusNavSupportNewButtons and v7.FIntRelocateMobileMenuButtonsVariant == 2) then
+			if not v3.FFlagIEMFocusNavSupportNewButtons then
 				continue
 			end
 
@@ -628,13 +597,8 @@ local function CreateSettingsHub()
 		if #object.LastSelectableObjects < 1 then
 			children.BottomButtonFrame.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
 			children.BottomButtonFrame.NextSelectionUp = nil
-			local leaveGameButton = children.LeaveGameButton
 
-			if leaveGameButton then
-				leaveGameButton.NextSelectionUp = nil
-			end
-
-			if v7.FFlagIEMFocusNavSupportNewButtons and v7.FIntRelocateMobileMenuButtonsVariant == 2 then
+			if v3.FFlagIEMFocusNavSupportNewButtons then
 				for _, guiObject in children.BottomButtonFrame:GetDescendants() do
 					if not (guiObject:IsA("GuiObject") and guiObject.Selectable) then
 						continue
@@ -642,7 +606,7 @@ local function CreateSettingsHub()
 
 					local nextSelectionUp
 
-					if v7.FFlagIEMTabFocusNav then
+					if v3.FFlagIEMTabFocusNav then
 						nextSelectionUp = object:GetTabHeader()
 					end
 
@@ -653,40 +617,27 @@ local function CreateSettingsHub()
 	end
 
 	local function shouldShowBottomBar(p): boolean
-		local v13 = p or children.Pages.CurrentPage
+		local v9 = p or children.Pages.CurrentPage
 
-		if
-			(not v7.FFlagRelocateMobileMenuButtons or v7.FIntRelocateMobileMenuButtonsVariant == 0 or v7.FIntRelocateMobileMenuButtonsVariant == 2)
-			and (Utility:IsPortrait() or Utility:IsSmallTouchScreen())
-			and not Theme.AlwaysShowBottomBar()
-		then
+		if (Utility:IsPortrait() or Utility:IsSmallTouchScreen()) and not Theme.AlwaysShowBottomBar() then
 			return false
 		end
 
-		return v13 ~= nil and v13.ShouldShowBottomBar == true
+		return v9 ~= nil and v9.ShouldShowBottomBar == true
 	end
 
 	local function shouldDisableDefaultScroll(p): boolean -- 2 equivalent calls inferred from this helper
-		local v13 = p or children.Pages.CurrentPage
-		return v13 ~= nil and v13.ShouldDisableDefaultScroll == true
+		local v9 = p or children.Pages.CurrentPage
+		return v9 ~= nil and v9.ShouldDisableDefaultScroll == true
 	end
 
-	local function setBottomBarBindings()
+	local function setBottomBarBindings() -- 5 equivalent calls inferred from this helper
 		if not children.Visible then
 			return
 		end
 
-		if v7.FFlagRelocateMobileMenuButtons and v7.FIntRelocateMobileMenuButtonsVariant ~= 0 then
-			if children.addMenuKeyBindings then
-				children.addMenuKeyBindings()
-			end
-		else
-			for i = 1, #children.BottomBarButtons do
-				local bottomBarButton = children.BottomBarButtons[i]
-				local v13 = bottomBarButton[1]
-				local v14 = bottomBarButton[2]
-				ContextActionService:BindCoreAction(v13, v14[1], false, unpack(v14[2]))
-			end
+		if children.addMenuKeyBindings then
+			children.addMenuKeyBindings()
 		end
 
 		if children.BottomButtonFrame then
@@ -694,15 +645,9 @@ local function CreateSettingsHub()
 		end
 	end
 
-	local function removeBottomBarBindings(p)
-		if v7.FFlagRelocateMobileMenuButtons and v7.FIntRelocateMobileMenuButtonsVariant ~= 0 then
-			if children.removeMenuKeyBindings then
-				children.removeMenuKeyBindings()
-			end
-		else
-			for _, bottomBarButton in pairs(children.BottomBarButtons) do
-				ContextActionService:UnbindCoreAction(bottomBarButton[1])
-			end
+	local function removeBottomBarBindings(p) -- 1 equivalent call inferred from this helper
+		if children.removeMenuKeyBindings then
+			children.removeMenuKeyBindings()
 		end
 
 		local openStateChangedCount = children.OpenStateChangedCount
@@ -720,197 +665,21 @@ local function CreateSettingsHub()
 		fn() -- inferred equivalent call
 	end
 
-	local function updateButtonPosition(p, position, size)
-		if not v7.FFlagRelocateMobileMenuButtons or v7.FIntRelocateMobileMenuButtonsVariant == 0 then
-			local child = children.BottomButtonFrame:FindFirstChild(p .. "ButtonButton", true)
-
-			if not child then
-				return
-			end
-
-			child.Position = position
-			child.Size = size
-		end
-	end
-
-	local robloxLocaleId = LocalizationService.RobloxLocaleId
-	local v13 = Localization.new(robloxLocaleId)
-
-	local function hideVoiceUx()
+	local function hideVoiceUx() -- 1 equivalent call inferred from this helper
 		local muteButtonButton = children.MuteButtonButton
 
 		if muteButtonButton then
 			muteButtonButton.Visible = false
 			muteButtonButton:Destroy()
 		end
-
-		local udim3
-
-		if v4 then
-			udim3 = UDim2.new(0, 320, 0, 72)
-		else
-			udim3 = UDim2.new(0, 260, 0, Theme.LargeButtonHeight)
-		end
-
-		if not v7.FFlagRelocateMobileMenuButtons or v7.FIntRelocateMobileMenuButtonsVariant == 0 then
-			local udim4 = UDim2.new(0.5, v4 and -160 or -130, 0.5, -25)
-			local leaveGameButtonButton = (not v7.FFlagRelocateMobileMenuButtons or v7.FIntRelocateMobileMenuButtonsVariant == 0)
-				and children.BottomButtonFrame:FindFirstChild("LeaveGameButtonButton", true)
-
-			if leaveGameButtonButton then
-				leaveGameButtonButton.Position = udim4
-				leaveGameButtonButton.Size = udim3
-			end
-
-			local udim5 = UDim2.new(0.5, v4 and -550 or -400, 0.5, -25)
-			local resetCharacterButtonButton = (not v7.FFlagRelocateMobileMenuButtons or v7.FIntRelocateMobileMenuButtonsVariant == 0)
-				and children.BottomButtonFrame:FindFirstChild("ResetCharacterButtonButton", true)
-
-			if resetCharacterButtonButton then
-				resetCharacterButtonButton.Position = udim5
-				resetCharacterButtonButton.Size = udim3
-			end
-
-			local udim6 = UDim2.new(0.5, v4 and 200 or 140, 0.5, -25)
-
-			if not v7.FFlagRelocateMobileMenuButtons or v7.FIntRelocateMobileMenuButtonsVariant == 0 then
-				local resumeButtonButton = children.BottomButtonFrame:FindFirstChild("ResumeButtonButton", true)
-
-				if not resumeButtonButton then
-					return
-				end
-
-				resumeButtonButton.Position = udim6
-				resumeButtonButton.Size = udim3
-			end
-		end
 	end
 
-	local function addBottomBarButtonOld(p, p2, image, image2, position, fn, p3, fn2)
-		if not v7.FFlagRelocateMobileMenuButtons or v7.FIntRelocateMobileMenuButtonsVariant == 0 then
-			local v14 = p .. "Button"
-			local v15 = p .. "Text"
-
-			local udim3 = UDim2.new(0, 260, 0, Theme.LargeButtonHeight)
-
-			if v4 then
-				udim3 = UDim2.new(0, 320, 0, 72)
-			end
-
-			local styledButton, v16 = Utility:MakeStyledButton(p .. "Button", p2, udim3, fn, nil, children)
-			children[v14] = styledButton
-			children[v15] = v16
-			Create("UIListLayout")({
-				FillDirection = Enum.FillDirection.Horizontal,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				VerticalAlignment = Enum.VerticalAlignment.Center,
-				Parent = children[v14]
-			})
-
-			Create("UIPadding")({ PaddingLeft = UDim.new(0.025, 0), Parent = children[v14] })
-
-			children[v15].Size = UDim2.new(0, 0, 1, 0)
-
-			Create("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Grow, Parent = children[v15] })
-
-			children[v14].Position = position
-			children[v14].Parent = children.BottomButtonFrame
-
-			if v4 then
-				children[v14].ImageTransparency = 1
-			end
-
-			children[v15].FontSize = Enum.FontSize.Size24
-			local v17
-
-			if v10 then
-				v17 = nil
-			else
-				local name = p .. "Hint"
-				local image3
-
-				if
-					UserInputService:GetGamepadConnected(Enum.UserInputType.Gamepad1)
-					or platform == Enum.Platform.XBoxOne
-				then
-					image3 = image
-				else
-					image3 = image2
-				end
-
-				v17 = Create("ImageLabel")({
-					Name = name,
-					ZIndex = children.Shield.ZIndex + 2,
-					BackgroundTransparency = 1,
-					Image = image3,
-					LayoutOrder = -1,
-					Parent = children[v14]
-				})
-
-				if image3 == image2 then
-					v17.ImageColor3 = Theme.color("WhiteButtonText", Color3.new(1, 1, 1))
-					v17.ImageTransparency = Theme.transparency("WhiteButtonText", 1)
-				end
-
-				v17.Position = UDim2.new(0, 9, 0.5, 0)
-				v17.Size = UDim2.new(0, 33, 0, 33)
-				v17.AnchorPoint = Vector2.new(0, 0.5)
-			end
-
-			if v4 then
-				children[v15].FontSize = Enum.FontSize.Size36
-			end
-
-			UserInputService.InputBegan:connect(function(p4)
-				if
-					p4.UserInputType == Enum.UserInputType.Gamepad1
-					or p4.UserInputType == Enum.UserInputType.Gamepad2
-					or p4.UserInputType == Enum.UserInputType.Gamepad3
-					or p4.UserInputType == Enum.UserInputType.Gamepad4
-				then
-					if v17 then
-						v17.Image = image
-					end
-				elseif p4.UserInputType == Enum.UserInputType.Keyboard and v17 then
-					v17.Image = image2
-				end
-			end)
-
-			children.BottomBarButtons[#children.BottomBarButtons + 1] = {
-				v14,
-				{
-					function(_, p4, _)
-						if p4 == Enum.UserInputState.Begin then
-							fn2()
-						end
-					end,
-					p3
-				}
-			}
-		end
-	end
-
-	local v14 = v4 and "@2x" or ""
-	local v15, v16, v17
-
-	if v7.FFlagEnableConsoleExpControls then
-		v15 = UserInputService:GetImageForKeyCode(Enum.KeyCode.ButtonB)
-		v16 = UserInputService:GetImageForKeyCode(Enum.KeyCode.ButtonX)
-		v17 = UserInputService:GetImageForKeyCode(Enum.KeyCode.ButtonY)
-	else
-		v15 = "rbxasset://textures/ui/Controls/DesignSystem/ButtonB" .. v14 .. ".png"
-		v16 = "rbxasset://textures/ui/Controls/DesignSystem/ButtonX" .. v14 .. ".png"
-		v17 = "rbxasset://textures/ui/Controls/DesignSystem/ButtonY" .. v14 .. ".png"
-	end
-
-	local imageForKeyCode = UserInputService:GetImageForKeyCode(Enum.KeyCode.ButtonStart)
-
-	local v18 = false
+	local v9 = false
 	local eventConnection = nil
 
 	local function setupVoiceListeners()
-		if game:GetEngineFeature("VoiceChatSupported") and not v18 then
-			v18 = true
+		if game:GetEngineFeature("VoiceChatSupported") and not v9 then
+			v9 = true
 			local function showUI()
 				children.VoiceRecordingText.Visible = true
 				default:getService().StateChanged:Connect(function(_, p)
@@ -964,7 +733,7 @@ local function CreateSettingsHub()
 			end
 			local function hideUI()
 				children.VoiceRecordingText.Visible = false
-				hideVoiceUx()
+				hideVoiceUx() -- inferred equivalent call
 
 				if eventConnection then
 					eventConnection:Disconnect()
@@ -984,103 +753,53 @@ local function CreateSettingsHub()
 		setupVoiceListeners()
 	end
 
-	local v19 = true
-	local function setResetEnabled(p)
-		v19 = p
-
-		if children.ResetCharacterButton then
-			children.ResetCharacterButton.Selectable = p
-			children.ResetCharacterButton.Active = p
-			children.ResetCharacterButton.Enabled.Value = p
-			local resetCharacterHint = children.ResetCharacterButton:FindFirstChild("ResetCharacterHint")
-
-			if resetCharacterHint then
-				resetCharacterHint.ImageColor3 = p and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(100, 100, 100)
-			end
-
-			local resetCharacterButtonTextLabel = children.ResetCharacterButton:FindFirstChild("ResetCharacterButtonTextLabel")
-
-			if resetCharacterButtonTextLabel then
-				resetCharacterButtonTextLabel.TextColor3 = p and Color3.fromRGB(255, 255, 255)
-					or Color3.fromRGB(100, 100, 100)
-			end
-		end
-	end
-
-	local v20 = nil
 	function children:GetRespawnBehaviour()
-		if v7.FFlagRelocateMobileMenuButtons and v7.FIntRelocateMobileMenuButtonsVariant ~= 0 then
-			return
-				children:GetExperienceControlStore().getCanRespawn(false),
-				children:GetExperienceControlStore().getCustomRespawnCallback(false)
-		end
-
-		return v19, v20
+		return
+			children:GetExperienceControlStore().getCanRespawn(false),
+			children:GetExperienceControlStore().getCustomRespawnCallback(false)
 	end
 
 	children.RespawnBehaviourChangedEvent = Instance.new("BindableEvent")
 
 	StarterGui:RegisterSetCore("ResetButtonCallback", function(bindableEvent)
-		local v21
+		local v10
 
 		if typeof(bindableEvent) == "Instance" then
-			v21 = bindableEvent:IsA("BindableEvent")
+			v10 = bindableEvent:IsA("BindableEvent")
 		else
-			v21 = false
+			v10 = false
 		end
 
-		if v21 or type(bindableEvent) == "boolean" then
+		if v10 or type(bindableEvent) == "boolean" then
 			children.ResetCharacterPage:SetResetCallback(bindableEvent)
 		else
 			warn("ResetButtonCallback must be set to a BindableEvent or a boolean")
 		end
 
-		local v22
-
-		if v7.FFlagRelocateMobileMenuButtons and v7.FIntRelocateMobileMenuButtonsVariant ~= 0 then
-			v22 = children:GetExperienceControlStore().getCanRespawn(false)
-		else
-			v22 = v19
-		end
+		local canRespawn = children:GetExperienceControlStore().getCanRespawn(false)
 
 		if bindableEvent == false then
-			if v7.FFlagRelocateMobileMenuButtons and v7.FIntRelocateMobileMenuButtonsVariant ~= 0 then
-				children:GetExperienceControlStore().setCanRespawn(false)
-			else
-				setResetEnabled(false)
-			end
+			children:GetExperienceControlStore().setCanRespawn(false)
 
 			if isSideSheetEnabled then
 				InExperienceSideSheet.setIsRespawnEnabled(false)
 			end
-		elseif not v22 and (v21 or bindableEvent == true) then
-			if v7.FFlagRelocateMobileMenuButtons and v7.FIntRelocateMobileMenuButtonsVariant ~= 0 then
-				children:GetExperienceControlStore().setCanRespawn(true)
-			else
-				setResetEnabled(true)
-			end
+		elseif not canRespawn and (v10 or bindableEvent == true) then
+			children:GetExperienceControlStore().setCanRespawn(true)
 
 			if isSideSheetEnabled then
 				InExperienceSideSheet.setIsRespawnEnabled(true)
 			end
 		end
 
-		if v21 then
-			if v7.FFlagRelocateMobileMenuButtons and v7.FIntRelocateMobileMenuButtonsVariant ~= 0 then
-				children:GetExperienceControlStore().setCustomRespawnCallback(bindableEvent)
-			else
-				v20 = bindableEvent
-			end
+		if v10 then
+			children:GetExperienceControlStore().setCustomRespawnCallback(bindableEvent)
 		end
 
-		if v7.FFlagRelocateMobileMenuButtons and v7.FIntRelocateMobileMenuButtonsVariant ~= 0 then
-			children.RespawnBehaviourChangedEvent:Fire(
-				children:GetExperienceControlStore().getCanRespawn(false),
-				children:GetExperienceControlStore().getCustomRespawnCallback(false)
-			)
-		else
-			children.RespawnBehaviourChangedEvent:Fire(v19, v20)
-		end
+		children.RespawnBehaviourChangedEvent:Fire(
+			children:GetExperienceControlStore().getCanRespawn(false),
+			children:GetExperienceControlStore().getCustomRespawnCallback(false)
+		)
 	end)
 
 	StarterGui:RegisterGetCore("ResetButtonCallback", function()
@@ -1090,35 +809,14 @@ local function CreateSettingsHub()
 
 	local setVisibilityInternal
 
-	local signal2, v21 = createSignal(true)
-	local signal3, setCustomRespawnCallback = createSignal(nil)
+	local signal, setCanRespawn = createSignal(true)
+	local signal2, setCustomRespawnCallback = createSignal(nil)
 
 	function children:GetExperienceControlStore()
 		return {
-			getCanRespawn = signal2,
-			getCustomRespawnCallback = signal3,
-			setCanRespawn = function(flag: boolean)
-				v21(flag)
-
-				if children.ResetCharacterButton then
-					children.ResetCharacterButton.Selectable = flag
-					children.ResetCharacterButton.Active = flag
-					children.ResetCharacterButton.Enabled.Value = flag
-					local resetCharacterHint = children.ResetCharacterButton:FindFirstChild("ResetCharacterHint")
-
-					if resetCharacterHint then
-						resetCharacterHint.ImageColor3 = flag and Color3.fromRGB(255, 255, 255)
-							or Color3.fromRGB(100, 100, 100)
-					end
-
-					local resetCharacterButtonTextLabel = children.ResetCharacterButton:FindFirstChild("ResetCharacterButtonTextLabel")
-
-					if resetCharacterButtonTextLabel then
-						resetCharacterButtonTextLabel.TextColor3 = flag and Color3.fromRGB(255, 255, 255)
-							or Color3.fromRGB(100, 100, 100)
-					end
-				end
-			end,
+			getCanRespawn = signal,
+			getCustomRespawnCallback = signal2,
+			setCanRespawn = setCanRespawn,
 			setCustomRespawnCallback = setCustomRespawnCallback,
 			onLeaveGame = function(source: string)
 				if not children:GetVisibility() then
@@ -1129,7 +827,7 @@ local function CreateSettingsHub()
 				children.HubBar.Visible = false
 
 				if
-					v7.GetFFlagEnableLeaveGameUpsellEntrypoint()
+					v3.GetFFlagEnableLeaveGameUpsellEntrypoint()
 					and children.leaveGameUpsellProp ~= Constants2.PHONE_UPSELL_VALUE_PROP.None
 				then
 					children:SwitchToPage(children.LeaveGameUpsellPage, false)
@@ -1142,7 +840,7 @@ local function CreateSettingsHub()
 				})
 			end,
 			onRespawn = function(source: string)
-				if not signal2(false) then
+				if not signal(false) then
 					return
 				end
 
@@ -1155,15 +853,15 @@ local function CreateSettingsHub()
 				})
 			end,
 			onResume = function(source: string)
-				if v7.FFlagAddUILessMode then
+				if v3.FFlagAddUILessMode then
 					children:SetVisibility(false, nil, nil, nil, source)
 				else
 					children:SetVisibility(false)
 				end
 
 				if
-					v7.FFlagAddUILessMode
-					and v7.FIntAddUILessModeVariant ~= 0
+					v3.FFlagAddUILessMode
+					and v3.FIntAddUILessModeVariant ~= 0
 					and children.uiLessStore.getUILessModeEnabled(false)
 				then
 					children.uiLessStore.setUIVisible(false)
@@ -1187,7 +885,7 @@ local function CreateSettingsHub()
 		}
 	end
 
-	local fn = v7.FFlagRelocateMobileMenuButtons and v7.FIntRelocateMobileMenuButtonsVariant ~= 0 and function()
+	local function mountMenuButtons()
 		if children.BottomButtonFrameRoot then
 			return
 		end
@@ -1197,7 +895,7 @@ local function CreateSettingsHub()
 		children.BottomButtonFrameRoot = ReactRoblox.createRoot(children.BottomButtonFrame)
 		local bottomButtonFrameRoot = children.BottomButtonFrameRoot
 		local createElement = React.createElement
-		local v22 = {
+		local v10 = {
 			onLeaveGame = experienceControlStore.onLeaveGame,
 			onRespawn = experienceControlStore.onRespawn,
 			onResume = experienceControlStore.onResume,
@@ -1220,29 +918,29 @@ local function CreateSettingsHub()
 			currentPageChangeSignal = children.CurrentPageSignal
 		end
 
-		v22.currentPageChangeSignal = currentPageChangeSignal
-		v22.setResumeMenuButton = v7.FFlagIEMFocusNavSupportNewButtons and function(p)
+		v10.currentPageChangeSignal = currentPageChangeSignal
+		v10.setResumeMenuButton = v3.FFlagIEMFocusNavSupportNewButtons and function(p)
 			children.ResumeMenuButton = p
 
 			if
-				v7.FFlagIEMFocusNavSupportNewButtons
+				v3.FFlagIEMFocusNavSupportNewButtons
 				and not (GuiService.SelectedCoreObject and GuiService.SelectedCoreObject:IsDescendantOf(children.Shield))
 			then
 				GuiService.SelectedCoreObject = p
 			end
 		end or nil
-		bottomButtonFrameRoot:render(createElement(MenuButtonsContainer, v22))
-	end or nil
+		bottomButtonFrameRoot:render(createElement(MenuButtonsContainer, v10))
+	end
 
-	local fn2 = v7.FFlagRelocateMobileMenuButtons and v7.FIntRelocateMobileMenuButtonsVariant ~= 0 and function()
+	local function unmountMenuButtons() -- 3 equivalent calls inferred from this helper
 		if children.BottomButtonFrameRoot then
 			children.BottomButtonFrameRoot:unmount()
 			children.BottomButtonFrameRoot = nil
 		end
-	end or nil
+	end
 
 	local function createGui()
-		local v22 = Utility:IsSmallTouchScreen() and 5 or 0
+		local v10 = Utility:IsSmallTouchScreen() and 5 or 0
 
 		children.ClippingShield = Create("Frame")({
 			Name = "SettingsClippingShield",
@@ -1253,7 +951,7 @@ local function CreateSettingsHub()
 			BackgroundTransparency = 1,
 			Visible = true,
 			ZIndex = 2,
-			Parent = robloxGui
+			Parent = RobloxGui
 		})
 
 		children.CanvasGroup = Create("CanvasGroup")({
@@ -1295,11 +993,11 @@ local function CreateSettingsHub()
 			children.VersionContainer = Create("ScrollingFrame")({
 				Name = "VersionContainer",
 				Parent = children.Shield,
-				CanvasSize = UDim2.new(0, 0, 0, v6),
+				CanvasSize = UDim2.new(0, 0, 0, v2),
 				BackgroundColor3 = color,
 				BackgroundTransparency = transparency,
 				Position = UDim2.new(0, 0, 1, 0),
-				Size = UDim2.new(1, 0, 0, v6),
+				Size = UDim2.new(1, 0, 0, v2),
 				AnchorPoint = Vector2.new(0, 1),
 				BorderSizePixel = 0,
 				AutoLocalize = false,
@@ -1315,7 +1013,7 @@ local function CreateSettingsHub()
 				BackgroundColor3 = color,
 				BackgroundTransparency = transparency,
 				Position = UDim2.new(0, 0, 1, 0),
-				Size = UDim2.new(1, 0, 0, v6),
+				Size = UDim2.new(1, 0, 0, v2),
 				AnchorPoint = Vector2.new(0, 1),
 				BorderSizePixel = 0,
 				AutoLocalize = false,
@@ -1324,7 +1022,7 @@ local function CreateSettingsHub()
 			})
 		end
 
-		local v23 = Create("UIListLayout")({
+		local v11 = Create("UIListLayout")({
 			Name = "VersionContainer",
 			Parent = children.VersionContainer,
 			Padding = UDim.new(0, 6),
@@ -1336,18 +1034,18 @@ local function CreateSettingsHub()
 
 		local function addSizeToLabel(p) -- 8 equivalent calls inferred from this helper
 			local udim3 = UDim2.new(0.2, -6, 1, 0)
-			udim3 = engineFeature and UDim2.new(0, p.TextBounds.X + 6, 0, v6) or udim3
+			udim3 = engineFeature and UDim2.new(0, p.TextBounds.X + 6, 0, v2) or udim3
 			p.Size = udim3
 		end
 
-		if v7.GetFFlagDisplayServerChannel() then
+		if v3.GetFFlagDisplayServerChannel() then
 			children.ServerChannelLabel = Create("TextLabel")({
 				Name = "ServerChannelLabel",
 				Parent = children.VersionContainer,
 				LayoutOrder = 3,
 				BackgroundTransparency = 1,
 				TextColor3 = Color3.new(1, 1, 1),
-				TextSize = Theme.textSize(v4 and 28 or Utility:IsSmallTouchScreen() and 14 or 20),
+				TextSize = Theme.textSize(v and 28 or Utility:IsSmallTouchScreen() and 14 or 20),
 				Text = "Server Channel: ...",
 				Font = Theme.font(Enum.Font.SourceSans, "SettingsHub"),
 				TextXAlignment = Enum.TextXAlignment.Center,
@@ -1356,7 +1054,7 @@ local function CreateSettingsHub()
 			})
 
 			spawn(function()
-				local v24
+				local v12
 
 				if fFlagLocalizeVersionLabels and RobloxTranslator then
 					local success, result = pcall(
@@ -1364,12 +1062,12 @@ local function CreateSettingsHub()
 						RobloxTranslator,
 						"InGame.HelpMenu.Label.ServerChannel"
 					)
-					v24 = not success and "Server Channel: " or result
+					v12 = not success and "Server Channel: " or result
 				else
-					v24 = "Server Channel: "
+					v12 = "Server Channel: "
 				end
 
-				children.ServerChannelLabel.Text = v24 .. GetServerChannelBlocking()
+				children.ServerChannelLabel.Text = v12 .. GetServerChannelBlocking()
 				addSizeToLabel(children.ServerChannelLabel) -- inferred equivalent call
 				children.ServerChannelLabel.TextScaled = not (engineFeature or children.ServerChannelLabel.TextFits)
 			end)
@@ -1381,7 +1079,7 @@ local function CreateSettingsHub()
 			LayoutOrder = 2,
 			BackgroundTransparency = 1,
 			TextColor3 = Color3.new(1, 1, 1),
-			TextSize = Theme.textSize(v4 and 28 or Utility:IsSmallTouchScreen() and 14 or 20),
+			TextSize = Theme.textSize(v and 28 or Utility:IsSmallTouchScreen() and 14 or 20),
 			Text = "Server Version: ...",
 			Font = Theme.font(Enum.Font.SourceSans, "SettingsHub"),
 			TextXAlignment = Enum.TextXAlignment.Center,
@@ -1390,7 +1088,7 @@ local function CreateSettingsHub()
 		})
 
 		spawn(function()
-			local v24
+			local v12
 
 			if fFlagLocalizeVersionLabels and RobloxTranslator then
 				local success, result = pcall(
@@ -1398,17 +1096,17 @@ local function CreateSettingsHub()
 					RobloxTranslator,
 					"InGame.HelpMenu.Label.ServerVersion"
 				)
-				v24 = not success and "Server Version: " or result
+				v12 = not success and "Server Version: " or result
 			else
-				v24 = "Server Version: "
+				v12 = "Server Version: "
 			end
 
 			local serverVersionLabel = children.ServerVersionLabel
-			serverVersionLabel.Text = v24 .. GetServerVersionBlocking() -- inferred equivalent call
+			serverVersionLabel.Text = v12 .. GetServerVersionBlocking() -- inferred equivalent call
 			addSizeToLabel(children.ServerVersionLabel) -- inferred equivalent call
 			children.ServerVersionLabel.TextScaled = not (engineFeature or children.ServerVersionLabel.TextFits)
 		end)
-		local v24
+		local v12
 
 		if fFlagLocalizeVersionLabels and RobloxTranslator then
 			local success, result = pcall(
@@ -1416,9 +1114,9 @@ local function CreateSettingsHub()
 				RobloxTranslator,
 				"InGame.HelpMenu.Label.ClientVersion"
 			)
-			v24 = not success and "Client Version: " or result
+			v12 = not success and "Client Version: " or result
 		else
-			v24 = "Client Version: "
+			v12 = "Client Version: "
 		end
 
 		local robloxVersion = RunService:GetRobloxVersion()
@@ -1436,8 +1134,8 @@ local function CreateSettingsHub()
 			LayoutOrder = 1,
 			BackgroundTransparency = 1,
 			TextColor3 = Color3.new(1, 1, 1),
-			TextSize = Theme.textSize(v4 and 28 or Utility:IsSmallTouchScreen() and 14 or 20),
-			Text = v24 .. robloxVersion,
+			TextSize = Theme.textSize(v and 28 or Utility:IsSmallTouchScreen() and 14 or 20),
+			Text = v12 .. robloxVersion,
 			Font = Theme.font(Enum.Font.SourceSans, "SettingsHub"),
 			TextXAlignment = Enum.TextXAlignment.Center,
 			TextYAlignment = Enum.TextYAlignment.Center,
@@ -1453,7 +1151,7 @@ local function CreateSettingsHub()
 			BackgroundTransparency = 1,
 			LayoutOrder = 3,
 			TextColor3 = Color3.new(1, 1, 1),
-			TextSize = Theme.textSize(v4 and 28 or Utility:IsSmallTouchScreen() and 14 or 20),
+			TextSize = Theme.textSize(v and 28 or Utility:IsSmallTouchScreen() and 14 or 20),
 			Text = "Place Version: ...",
 			Font = Theme.font(Enum.Font.SourceSans, "SettingsHub"),
 			TextXAlignment = Enum.TextXAlignment.Center,
@@ -1462,7 +1160,7 @@ local function CreateSettingsHub()
 		})
 
 		local function setPlaceVersionText()
-			local v25
+			local v13
 
 			if fFlagLocalizeVersionLabels and RobloxTranslator then
 				local success2, result2 = pcall(
@@ -1470,13 +1168,13 @@ local function CreateSettingsHub()
 					RobloxTranslator,
 					"InGame.HelpMenu.Label.PlaceVersion"
 				)
-				v25 = not success2 and "Place Version: " or result2
+				v13 = not success2 and "Place Version: " or result2
 			else
-				v25 = "Place Version: "
+				v13 = "Place Version: "
 			end
 
 			local placeVersionLabel = children.PlaceVersionLabel
-			placeVersionLabel.Text = v25 .. GetPlaceVersionText() -- inferred equivalent call
+			placeVersionLabel.Text = v13 .. GetPlaceVersionText() -- inferred equivalent call
 			addSizeToLabel(children.PlaceVersionLabel) -- inferred equivalent call
 			children.PlaceVersionLabel.TextScaled = not (engineFeature or children.PlaceVersionLabel.TextFits)
 		end
@@ -1491,8 +1189,8 @@ local function CreateSettingsHub()
 				BackgroundTransparency = 1,
 				TextColor3 = Color3.new(1, 1, 1),
 				LayoutOrder = 4,
-				TextSize = Theme.textSize(v4 and 28 or Utility:IsSmallTouchScreen() and 14 or 20),
-				Text = baseUrl,
+				TextSize = Theme.textSize(v and 28 or Utility:IsSmallTouchScreen() and 14 or 20),
+				Text = BaseUrl,
 				Font = Theme.font(Enum.Font.SourceSans, "SettingsHub"),
 				TextXAlignment = Enum.TextXAlignment.Center,
 				TextYAlignment = Enum.TextYAlignment.Center,
@@ -1522,7 +1220,7 @@ local function CreateSettingsHub()
 					BackgroundTransparency = 1,
 					LayoutOrder = 5,
 					TextColor3 = Color3.new(1, 1, 1),
-					TextSize = Theme.textSize(v4 and 28 or Utility:IsSmallTouchScreen() and 14 or 20),
+					TextSize = Theme.textSize(v and 28 or Utility:IsSmallTouchScreen() and 14 or 20),
 					Text = text,
 					Font = Theme.font(Enum.Font.SourceSans, "SettingsHub"),
 					TextXAlignment = Enum.TextXAlignment.Center,
@@ -1536,7 +1234,7 @@ local function CreateSettingsHub()
 		end
 
 		local function getOverridesPlayerScripts()
-			if v7.EngineFeaturePlayerScriptStatusProperty then
+			if v3.EngineFeaturePlayerScriptStatusProperty then
 				return ({
 					[0] = "Unknown",
 					[1] = "v3 Custom",
@@ -1549,7 +1247,7 @@ local function CreateSettingsHub()
 
 			local starterPlayerScripts = StarterPlayer:WaitForChild(
 				"StarterPlayerScripts",
-				v7.FFlagRemoveLoadingTimeout and 1e999 or nil
+				v3.FFlagRemoveLoadingTimeout and 1e999 or nil
 			)
 			local playerScriptsLoader = starterPlayerScripts:FindFirstChild("PlayerScriptsLoader")
 			local playerModule = starterPlayerScripts:FindFirstChild("PlayerModule")
@@ -1620,7 +1318,7 @@ local function CreateSettingsHub()
 			BackgroundTransparency = 1,
 			TextColor3 = Color3.new(1, 1, 1),
 			LayoutOrder = 5,
-			TextSize = Theme.textSize(v4 and 28 or Utility:IsSmallTouchScreen() and 14 or 20),
+			TextSize = Theme.textSize(v and 28 or Utility:IsSmallTouchScreen() and 14 or 20),
 			Text = "PlayerScripts: ",
 			Font = Theme.font(Enum.Font.SourceSans, "SettingsHub"),
 			TextXAlignment = Enum.TextXAlignment.Center,
@@ -1630,17 +1328,17 @@ local function CreateSettingsHub()
 		})
 
 		spawn(function()
-			local PlayerPermissionsModule = require(robloxGui.Modules.PlayerPermissionsModule)
+			local PlayerPermissionsModule = require(RobloxGui.Modules.PlayerPermissionsModule)
 
 			if not Players.LocalPlayer then
 				Players:GetPropertyChangedSignal("LocalPlayer"):Wait()
 			end
 
-			if v7.FFlagWaitPlayerModuleStatus and StarterPlayer.PlayerModuleStatus == 0 then
+			if v3.FFlagWaitPlayerModuleStatus and StarterPlayer.PlayerModuleStatus == 0 then
 				StarterPlayer:GetPropertyChangedSignal("PlayerModuleStatus"):Wait()
 			end
 
-			local v25
+			local v13
 
 			if fFlagLocalizeVersionLabels and RobloxTranslator then
 				local success2, result2 = pcall(
@@ -1648,22 +1346,22 @@ local function CreateSettingsHub()
 					RobloxTranslator,
 					"InGame.HelpMenu.Label.PlayerScripts"
 				)
-				v25 = not success2 and "PlayerScripts: " or result2
+				v13 = not success2 and "PlayerScripts: " or result2
 			else
-				v25 = "PlayerScripts: "
+				v13 = "PlayerScripts: "
 			end
 
 			local overridesPlayerScripts = getOverridesPlayerScripts()
 			local defaultPlayerScripts
 
-			if v7.EngineFeaturePlayerScriptStatusProperty then
+			if v3.EngineFeaturePlayerScriptStatusProperty then
 				defaultPlayerScripts = overridesPlayerScripts == "v3 Default"
 			else
 				defaultPlayerScripts = overridesPlayerScripts == "Default"
 			end
 
 			local analyticsTargetName = Constants.AnalyticsTargetName
-			local v26 = {
+			local v14 = {
 				defaultPlayerScripts = defaultPlayerScripts,
 				placeID = tostring(game.PlaceId),
 				rawValue = 0,
@@ -1671,20 +1369,20 @@ local function CreateSettingsHub()
 			}
 			local rawValue
 
-			if v7.GetFFlagNewEventIngestPlayerScriptsDimensions() then
+			if v3.GetFFlagNewEventIngestPlayerScriptsDimensions() then
 				rawValue = overridesPlayerScripts
 			end
 
-			v26.rawValue = rawValue
-			v26.context = v7.GetFFlagNewEventIngestPlayerScriptsDimensions() and "IGMv1" or nil
+			v14.rawValue = rawValue
+			v14.context = v3.GetFFlagNewEventIngestPlayerScriptsDimensions() and "IGMv1" or nil
 			RbxAnalyticsService:setRBXEventStream(
 				analyticsTargetName,
 				"player_scripts_status",
 				"player_scripts_status_action",
-				v26
+				v14
 			)
 
-			children.OverridesPlayerScriptsLabel.Text = v25 .. overridesPlayerScripts
+			children.OverridesPlayerScriptsLabel.Text = v13 .. overridesPlayerScripts
 			children.OverridesPlayerScriptsLabel.Visible = visible2
 				or PlayerPermissionsModule.IsPlayerAdminAsync(Players.LocalPlayer)
 			addSizeToLabel(children.OverridesPlayerScriptsLabel) -- inferred equivalent call
@@ -1692,7 +1390,7 @@ local function CreateSettingsHub()
 		end)
 
 		if engineFeature then
-			local v25
+			local v13
 
 			if fFlagLocalizeVersionLabels and RobloxTranslator then
 				local success2, result2 = pcall(
@@ -1700,9 +1398,9 @@ local function CreateSettingsHub()
 					RobloxTranslator,
 					"InGame.HelpMenu.Label.ClientCoreScriptVersion"
 				)
-				v25 = not success2 and "Client CoreScript Version: " or result2
+				v13 = not success2 and "Client CoreScript Version: " or result2
 			else
-				v25 = "Client CoreScript Version: "
+				v13 = "Client CoreScript Version: "
 			end
 
 			children.CoreScriptVersionLabel = Create("TextLabel")({
@@ -1711,8 +1409,8 @@ local function CreateSettingsHub()
 				LayoutOrder = 6,
 				BackgroundTransparency = 1,
 				TextColor3 = Color3.new(1, 1, 1),
-				TextSize = Theme.textSize(v4 and 28 or Utility:IsSmallTouchScreen() and 14 or 20),
-				Text = v25 .. RunService:GetCoreScriptVersion(),
+				TextSize = Theme.textSize(v and 28 or Utility:IsSmallTouchScreen() and 14 or 20),
+				Text = v13 .. RunService:GetCoreScriptVersion(),
 				Font = Theme.font(Enum.Font.SourceSans, "SettingsHub"),
 				TextXAlignment = Enum.TextXAlignment.Center,
 				TextYAlignment = Enum.TextYAlignment.Center,
@@ -1722,8 +1420,8 @@ local function CreateSettingsHub()
 			addSizeToLabel(children.CoreScriptVersionLabel) -- inferred equivalent call
 
 			local versionContainer = children.VersionContainer
-			v23:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-				versionContainer.CanvasSize = UDim2.new(0, v23.AbsoluteContentSize.X, 0, v6)
+			v11:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+				versionContainer.CanvasSize = UDim2.new(0, v11.AbsoluteContentSize.X, 0, v2)
 			end)
 		end
 
@@ -1738,7 +1436,7 @@ local function CreateSettingsHub()
 			Selectable = false
 		})
 
-		if v7.FFlagSettingsHubIndependentBackgroundVisibility then
+		if v3.FFlagSettingsHubIndependentBackgroundVisibility then
 			local create = Create("ImageButton")
 			local darkenBackground = {
 				Name = "DarkenBackground",
@@ -1752,7 +1450,7 @@ local function CreateSettingsHub()
 			}
 			local backgroundColor
 
-			if v7.isInExperienceUIVREnabled then
+			if v3.isInExperienceUIVREnabled then
 				backgroundColor = children.SettingsUIDelegate:getDarkBackgroundTheme().Color
 			else
 				backgroundColor = Theme.color("DarkenBackground")
@@ -1805,7 +1503,7 @@ local function CreateSettingsHub()
 		local page = children.Page
 		children.MenuContainerPadding = Create("UIPadding")({ Parent = page })
 
-		if not v4 then
+		if not v then
 			local _ = GuiService:GetGuiInset().Y
 
 			children.MenuContainerPadding.PaddingTop = UDim.new(0, 0)
@@ -1831,14 +1529,14 @@ local function CreateSettingsHub()
 		children.SettingsShowSignal:connect(function(p)
 			if p then
 				if default:IsSeamlessVoice() and not default.voiceUIVisible then
-					if v7.FFlagVoiceRewarmTelemetry then
-						local connectDisconnectButtonAnalyticsData, v25, v26, v27 = default:GetConnectDisconnectButtonAnalyticsData(true)
+					if v3.FFlagVoiceRewarmTelemetry then
+						local connectDisconnectButtonAnalyticsData, v13, v14, v15 = default:GetConnectDisconnectButtonAnalyticsData(true)
 						default.Analytics:reportJoinVoiceButtonEventWithVoiceSessionId(
 							"shown",
 							connectDisconnectButtonAnalyticsData,
-							v25,
-							v26,
-							v27,
+							v13,
+							v14,
+							v15,
 							default.joinVoiceButtonContext
 						)
 					else
@@ -1935,40 +1633,51 @@ local function CreateSettingsHub()
 			Parent = children.HubBar
 		})
 
-		if not v7.FFlagAddTraversalBackButton then
-			if v7.EngineFeatureTeleportHistoryButtons then
+		local v13 = v3.FFlagMoveTraversalButtonToSideSheet and isSideSheetEnabled
+
+		if not v3.FFlagAddTraversalBackButton then
+			if v3.EngineFeatureTeleportHistoryButtons then
 				children.BackBarRef = Roact.createRef()
 				children.FrontBarRef = Roact.createRef()
-				children.BackBar = Roact.createElement(RoactAppExperiment.Provider, {
-					value = IXPService
-				}, {
-					AppStyleProvider = Roact.createElement(AppStyleProvider, {
+				local createElement = Roact.createElement
+				local provider = RoactAppExperiment.Provider
+
+				local createElement2 = Roact.createElement
+
+				local createElement3 = Roact.createElement
+				local v14 = {
+					BackgroundTransparency = 1,
+					LayoutOrder = -1,
+					AutomaticSize = Enum.AutomaticSize.Y,
+					Size = UDim2.new(1, 0, 0, 0)
+				}
+				local backButton
+
+				if not v13 then
+					backButton = Roact.createElement(MenuBackButton, {
+						BackBarRef = children.BackBarRef,
+						HubBar = children.HubBar,
+						LayoutOrder = 1
+					})
+				end
+
+				children.BackBar = createElement(provider, { value = IXPService }, {
+					AppStyleProvider = createElement2(AppStyleProvider, {
 						style = { themeName = Dark }
 					}, {
-						ButtonsFrame = Roact.createElement(
-							"Frame",
-							{
-								BackgroundTransparency = 1,
-								LayoutOrder = -1,
-								AutomaticSize = Enum.AutomaticSize.Y,
-								Size = UDim2.new(1, 0, 0, 0)
-							},
-							{
-								BackButton = Roact.createElement(MenuBackButton, {
-									BackBarRef = children.BackBarRef,
-									HubBar = children.HubBar,
-									LayoutOrder = 1
-								}),
-								FrontButton = Roact.createElement(MenuFrontButton, {
-									FrontBarRef = children.FrontBarRef,
-									HubBar = children.HubBar,
-									LayoutOrder = 2
-								})
-							}
-						)
+						ButtonsFrame = createElement3("Frame", v14, {
+							BackButton = backButton,
+							FrontButton = Roact.createElement(MenuFrontButton, {
+								FrontBarRef = children.FrontBarRef,
+								HubBar = children.HubBar,
+								LayoutOrder = 2
+							})
+						})
 					})
 				})
-			else
+
+				Roact.mount(children.BackBar, page, "BackBar")
+			elseif not v13 then
 				children.BackBarRef = Roact.createRef()
 				children.BackBar = Roact.createElement(RoactAppExperiment.Provider, {
 					value = IXPService
@@ -1982,19 +1691,19 @@ local function CreateSettingsHub()
 						})
 					})
 				})
-			end
 
-			Roact.mount(children.BackBar, page, "BackBar")
+				Roact.mount(children.BackBar, page, "BackBar")
+			end
 		end
 
 		if Utility:IsSmallTouchScreen() then
-			children.HubBar.Size = UDim2.new(0, robloxGui.AbsoluteSize.X - 100, 0, 50)
+			children.HubBar.Size = UDim2.new(0, RobloxGui.AbsoluteSize.X - 100, 0, 50)
 			children.HubBar.Position = UDim2.new(0.5, 0, 0, 6)
 		else
-			if v4 then
+			if v then
 				children.HubBar.Size = UDim2.new(0, 1200, 0, 100)
 			else
-				children.HubBar.Size = UDim2.new(0, inGameMenu.HubBarWidth, 0, inGameMenu.HubBarHeight)
+				children.HubBar.Size = UDim2.new(0, InGameMenu.HubBarWidth, 0, InGameMenu.HubBarHeight)
 			end
 
 			children.HubBar.Position = UDim2.new(0.5, 0, 0.1, 0)
@@ -2003,7 +1712,7 @@ local function CreateSettingsHub()
 		local create = Create("Frame")
 		local size
 
-		if v7.ChromeEnabled then
+		if v3.ChromeEnabled then
 			size = UDim2.new(1, 0, 0, 100)
 		else
 			size = UDim2.fromOffset(0, 100)
@@ -2034,16 +1743,16 @@ local function CreateSettingsHub()
 			children.VoiceRecordingText.Size = UDim2.fromScale(1, 1)
 			children.VoiceRecordingText.AnchorPoint = Vector2.new(0, 0)
 
-			if v7.ChromeEnabled then
+			if v3.ChromeEnabled then
 				children.VoiceRecordingText.TextXAlignment = Enum.TextXAlignment.Right
 				children.VoiceRecordingText.Position = UDim2.new(0, 0, 0, -60)
 			else
 				children.VoiceRecordingText.Position = UDim2.new(0, 60, 0, -60)
 			end
-		elseif v4 then
+		elseif v then
 			children.VoiceRecordingText.AnchorPoint = Vector2.new(0, 1)
 
-			if v7.ChromeEnabled then
+			if v3.ChromeEnabled then
 				children.VoiceRecordingText.TextXAlignment = Enum.TextXAlignment.Right
 				children.VoiceRecordingText.Size = UDim2.new(1, 0, 0, 100)
 				children.VoiceRecordingText.Position = UDim2.new(0, 0, 0.1, 0)
@@ -2054,12 +1763,12 @@ local function CreateSettingsHub()
 		else
 			children.VoiceRecordingText.AnchorPoint = Vector2.new(0, 1)
 
-			if v7.ChromeEnabled then
+			if v3.ChromeEnabled then
 				children.VoiceRecordingText.TextXAlignment = Enum.TextXAlignment.Right
 				children.VoiceRecordingText.Size = UDim2.new(1, 0, 0, 60)
 				children.VoiceRecordingText.Position = UDim2.new(0, 0, 0.1, 0)
 			else
-				children.VoiceRecordingText.Size = UDim2.new(0, inGameMenu.HubBarWidth, 0, inGameMenu.HubBarHeight)
+				children.VoiceRecordingText.Size = UDim2.new(0, InGameMenu.HubBarWidth, 0, InGameMenu.HubBarHeight)
 				children.VoiceRecordingText.Position = UDim2.new(0.5, 0, 0.1, 0)
 			end
 		end
@@ -2077,7 +1786,7 @@ local function CreateSettingsHub()
 					and tick() - children.lastVoiceRecordingIndicatorTextUpdated >= 5
 					and children.isMuted
 				then
-					children.voiceRecordingIndicatorTextMotor:setGoal(Otter.spring(1, v12))
+					children.voiceRecordingIndicatorTextMotor:setGoal(Otter.spring(1, v7))
 					children.voiceRecordingIndicatorTextMotor:start()
 				end
 			end)
@@ -2090,7 +1799,7 @@ local function CreateSettingsHub()
 				children.HubBar.Size.X.Scale,
 				children.HubBar.Size.X.Offset,
 				1,
-				-children.HubBar.Size.Y.Offset - children.HubBar.Position.Y.Offset - v22
+				-children.HubBar.Size.Y.Offset - children.HubBar.Position.Y.Offset - v10
 			),
 			Position = UDim2.new(
 				children.HubBar.Position.X.Scale,
@@ -2109,10 +1818,10 @@ local function CreateSettingsHub()
 			SelectionBehaviorUp = Enum.SelectionBehavior.Escape
 		})
 
-		if v7.FFlagEnableConsoleExpControls and v7.ChromeEnabled then
+		if v3.FFlagEnableConsoleExpControls and v3.ChromeEnabled then
 			children.PageViewPadding = Create("UIPadding")({ Parent = children.PageViewClipper })
 
-			local Service = require(robloxGui.Modules.Chrome.Service)
+			local Service = require(RobloxGui.Modules.Chrome.Service)
 			Service:onShortcutBarChanged():connect(function()
 				if Utility:IsSmallTouchScreen() and Service:getCurrentShortcutBar():get() ~= nil then
 					children.PageViewPadding.PaddingBottom = UDim.new(0, Theme.ExtraPageBottomPaddingMobile)
@@ -2200,20 +1909,16 @@ local function CreateSettingsHub()
 			SelectionBehaviorDown = Enum.SelectionBehavior.Stop
 		})
 
-		children.BottomButtonFrame:GetPropertyChangedSignal("Visible"):Connect(function()
-			children.setShowBottomBarSignal(children.BottomButtonFrame.Visible)
-		end)
-
-		local function fn3(source)
-			if v7.FFlagAddUILessMode then
-				setVisibilityInternal(false, nil, nil, nil, source)
+		local function fn(analyticsResumeXButtonSource)
+			if v3.FFlagAddUILessMode then
+				setVisibilityInternal(false, nil, nil, nil, analyticsResumeXButtonSource)
 			else
 				setVisibilityInternal(false)
 			end
 
 			if
-				v7.FFlagAddUILessMode
-				and v7.FIntAddUILessModeVariant ~= 0
+				v3.FFlagAddUILessMode
+				and v3.FIntAddUILessModeVariant ~= 0
 				and children.uiLessStore.getUILessModeEnabled(false)
 			then
 				children.uiLessStore.setUIVisible(false)
@@ -2224,7 +1929,7 @@ local function CreateSettingsHub()
 				Constants.AnalyticsResumeGameName,
 				Constants.AnalyticsMenuActionName,
 				{
-					source = source,
+					source = analyticsResumeXButtonSource,
 					playsessionid = children.playSessionId,
 					universeid = tostring(game.GameId)
 				}
@@ -2240,7 +1945,7 @@ local function CreateSettingsHub()
 				UDim2.new(0, 40, 0, 40),
 				UDim2.new(0, 16, 0, 16),
 				function()
-					fn3(Constants.AnalyticsResumeXButtonSource)
+					fn(Constants.AnalyticsResumeXButtonSource)
 				end,
 				nil,
 				children,
@@ -2259,19 +1964,7 @@ local function CreateSettingsHub()
 			children.PageTitleCloseButton.Parent = children.PageTitleHeader
 		end
 
-		if
-			not v7.FFlagMenuButtonsMountWithIEM
-			and v7.FFlagRelocateMobileMenuButtons
-			and (v7.FIntRelocateMobileMenuButtonsVariant == 1 or v7.FIntRelocateMobileMenuButtonsVariant == 3 or v7.FIntRelocateMobileMenuButtonsVariant == 2 and not Utility:IsSmallTouchScreen())
-		then
-			fn()
-		end
-
-		if
-			not v7.FFlagRelocateMobileMenuButtons
-			or v7.FIntRelocateMobileMenuButtonsVariant == 0
-			or v7.FIntRelocateMobileMenuButtonsVariant == 2 and Utility:IsSmallTouchScreen()
-		then
+		if Utility:IsSmallTouchScreen() then
 			children.BottomButtonFrame.Size = UDim2.new(1, 0, 0, 80)
 		end
 
@@ -2296,167 +1989,89 @@ local function CreateSettingsHub()
 			children._sideSheetCloseSource = Source.Shield
 		end
 
-		if v7.FFlagEnableSystemScrimInSettingsHub then
+		local function fn2() -- 2 equivalent calls inferred from this helper
+			return v3.FFlagSettingsHubIndependentBackgroundVisibility
+				and InExperienceAppChatModal:getVisible()
+				and children.DarkenBackground.Visible
+		end
+
+		if v3.FFlagEnableSystemScrimInSettingsHub then
 			local SystemScrim = require(CorePackages.Workspace.Packages.SystemScrim)
 			local systemScrimSignalStore = SystemScrim.SystemScrimSignalStore(false)
+
 			systemScrimSignalStore.backgroundScrimActivated.Event:Connect(function()
-				recordShieldCloseSourceBesideSideSheet() -- inferred equivalent call
+				if v3.FFlagSideSheetScrimCoversSafeZone then
+					local scrimTapAction = sideSheetSystemScrimPolicy.getScrimTapAction(
+						children.Visible,
+						children._isDarkenBackgroundHeldForSideSheet == true,
+						fn2() -- inferred equivalent call
+					)
 
-				if v7.FFlagRelocateMobileMenuButtons and v7.FIntRelocateMobileMenuButtonsVariant ~= 0 then
-					children:GetExperienceControlStore().onResume(Constants.AnalyticsResumeShieldSource)
-				else
-					fn3(Constants.AnalyticsResumeShieldSource)
+					if scrimTapAction == "CloseSideSheet" then
+						toggleSideSheet(false)
+						logSidesheetClosed(Source.Shield)
+						return
+					elseif scrimTapAction == "CloseStandaloneChat" then
+						InExperienceAppChatModal.default:setVisible(false)
+						return
+					elseif scrimTapAction == "Ignore" then
+						return
+					end
 				end
+
+				recordShieldCloseSourceBesideSideSheet() -- inferred equivalent call
+				children:GetExperienceControlStore().onResume(Constants.AnalyticsResumeShieldSource)
 			end)
 
-			children.Shield:GetPropertyChangedSignal("Visible"):Connect(function()
+			if v3.FFlagSideSheetScrimCoversSafeZone then
 				systemScrimSignalStore.setTransparency(1)
-				systemScrimSignalStore.setAutoDismiss(true)
-				systemScrimSignalStore.setVisibility(children.Shield.Visible)
-			end)
+				systemScrimSignalStore.setAutoDismiss(false)
+				function children._updateSystemScrimVisibility()
+					systemScrimSignalStore.setVisibility(sideSheetSystemScrimPolicy.shouldShowSystemScrim(
+						children.Shield.Visible,
+						children._isDarkenBackgroundHeldForSideSheet == true,
+						fn2() -- inferred equivalent call
+					))
+				end
+				children.Shield:GetPropertyChangedSignal("Visible"):Connect(children._updateSystemScrimVisibility)
+
+				children.DarkenBackground:GetPropertyChangedSignal("Visible"):Connect(children._updateSystemScrimVisibility)
+				InExperienceAppChatModal.default.visibilitySignal.Event:Connect(children._updateSystemScrimVisibility)
+				children._updateSystemScrimVisibility()
+			else
+				children.Shield:GetPropertyChangedSignal("Visible"):Connect(function()
+					systemScrimSignalStore.setTransparency(1)
+					systemScrimSignalStore.setAutoDismiss(true)
+					systemScrimSignalStore.setVisibility(children.Shield.Visible)
+				end)
+			end
 		end
 
 		children.Shield.Activated:Connect(function()
 			recordShieldCloseSourceBesideSideSheet() -- inferred equivalent call
-
-			if v7.FFlagRelocateMobileMenuButtons and v7.FIntRelocateMobileMenuButtonsVariant ~= 0 then
-				children:GetExperienceControlStore().onResume(Constants.AnalyticsResumeShieldSource)
-			else
-				fn3(Constants.AnalyticsResumeShieldSource)
-			end
+			children:GetExperienceControlStore().onResume(Constants.AnalyticsResumeShieldSource)
 		end)
 
-		if v7.FFlagSettingsHubIndependentBackgroundVisibility then
+		if v3.FFlagSettingsHubIndependentBackgroundVisibility then
 			children.DarkenBackground.Activated:Connect(function()
 				if FFlagKeepSideSheetOpenBesideMenu and children._isDarkenBackgroundHeldForSideSheet then
 					if children.Visible then
 						children._sideSheetCloseSource = Source.Shield
-
-						if v7.FFlagRelocateMobileMenuButtons and v7.FIntRelocateMobileMenuButtonsVariant ~= 0 then
-							children:GetExperienceControlStore().onResume(Constants.AnalyticsResumeShieldSource)
-						else
-							fn3(Constants.AnalyticsResumeShieldSource)
-						end
+						children:GetExperienceControlStore().onResume(Constants.AnalyticsResumeShieldSource)
 					else
 						toggleSideSheet(false)
 						logSidesheetClosed(Source.Shield)
 					end
 				else
-					if v7.FFlagRelocateMobileMenuButtons and v7.FIntRelocateMobileMenuButtonsVariant ~= 0 then
-						children:GetExperienceControlStore().onResume(Constants.AnalyticsResumeShieldSource)
-					else
-						fn3(Constants.AnalyticsResumeShieldSource)
-					end
-
+					children:GetExperienceControlStore().onResume(Constants.AnalyticsResumeShieldSource)
 					InExperienceAppChatModal.default:setVisible(false)
 				end
 			end)
 		end
 
-		if not v7.FFlagRelocateMobileMenuButtons or v7.FIntRelocateMobileMenuButtonsVariant == 0 then
-			local function fn4()
-				if v7.FFlagPreventHiddenSwitchPage and children:GetVisibility() == false then
-					return
-				end
-
-				children:AddToMenuStack(children.Pages.CurrentPage)
-				children.HubBar.Visible = false
-				removeBottomBarBindings()
-
-				if
-					v7.GetFFlagEnableLeaveGameUpsellEntrypoint()
-					and children.leaveGameUpsellProp ~= Constants2.PHONE_UPSELL_VALUE_PROP.None
-				then
-					children:SwitchToPage(children.LeaveGameUpsellPage, nil, 1, true)
-				else
-					children:SwitchToPage(children.LeaveGamePage, nil, 1, true)
-				end
-			end
-
-			if inExperienceCapabilities.canNavigateHome then
-				local udim3 = UDim2.new(0.5, v4 and -160 or -130, 0.5, -25)
-				local l = Enum.KeyCode.L
-				local v25
-
-				if not (v7.FFlagEnableConsoleExpControls and v7.ChromeEnabled) then
-					v25 = Enum.KeyCode.ButtonX
-				end
-
-				addBottomBarButtonOld(
-					"LeaveGame",
-					"Leave",
-					v16,
-					"rbxasset://textures/ui/Settings/Help/LeaveIcon.png",
-					udim3,
-					fn4,
-					{ l, v25 },
-					fn4
-				)
-			end
-
-			local function fn5()
-				if v19 then
-					children:AddToMenuStack(children.Pages.CurrentPage)
-					children.HubBar.Visible = false
-					removeBottomBarBindings()
-					children:SwitchToPage(children.ResetCharacterPage, nil, 1, true)
-				end
-			end
-
-			local formatted = v13:Format(Constants.RespawnLocalizedKey)
-
-			local udim3 = UDim2.new(0.5, v4 and -550 or -400, 0.5, -25)
-			local r = Enum.KeyCode.R
-			local v25
-
-			if not (v7.FFlagEnableConsoleExpControls and v7.ChromeEnabled) then
-				v25 = Enum.KeyCode.ButtonY
-			end
-
-			addBottomBarButtonOld(
-				"ResetCharacter",
-				formatted,
-				v17,
-				"rbxasset://textures/ui/Settings/Help/ResetIcon.png",
-				udim3,
-				fn5,
-				{ r, v25 },
-				fn5
-			)
-
-			local function fn6()
-				fn3(Constants.AnalyticsResumeButtonSource)
-			end
-			local function fn7()
-				fn3(Constants.AnalyticsResumeGamepadSource)
-			end
-
-			local v26
-
-			if v7.FFlagEnableConsoleExpControls then
-				v26 = imageForKeyCode
-			else
-				v26 = v15
-			end
-
-			addBottomBarButtonOld(
-				"Resume",
-				"Resume",
-				v26,
-				"rbxasset://textures/ui/Settings/Help/EscapeIcon.png",
-				UDim2.new(0.5, v4 and 200 or 140, 0.5, -25),
-				fn6,
-				v7.FFlagEnableConsoleExpControls and v7.ChromeEnabled and {} or {
-					Enum.KeyCode.ButtonB,
-					Enum.KeyCode.ButtonStart
-				},
-				fn7
-			)
-		end
-
-		if v7.FFlagAddSwitchTabHintsToIEM then
+		if v3.FFlagAddSwitchTabHintsToIEM then
 			local function MountSwitchTabHint(props)
-				local v25 = Create("Frame")({
+				local v14 = Create("Frame")({
 					Name = "SwitchTabHintContainer",
 					Size = UDim2.fromScale(0, 1),
 					BackgroundTransparency = 1,
@@ -2465,7 +2080,7 @@ local function CreateSettingsHub()
 					Parent = props.parent
 				})
 
-				ReactRoblox.createRoot(v25):render(React.createElement(
+				ReactRoblox.createRoot(v14):render(React.createElement(
 					React.Fragment,
 					nil,
 					React.createElement("UIListLayout", {
@@ -2535,32 +2150,32 @@ local function CreateSettingsHub()
 		}
 		local parent
 
-		if v7.FFlagAddSwitchTabHintsToIEM then
+		if v3.FFlagAddSwitchTabHintsToIEM then
 			parent = children.TabHeaderContainer
 		else
 			parent = children.HubBar
 		end
 
 		hubBarContainer.Parent = parent
-		hubBarContainer.Selectable = not v7.FFlagIEMTabFocusNav and nil
-		hubBarContainer.SelectionGroup = v7.FFlagIEMTabFocusNav and true or nil
+		hubBarContainer.Selectable = not v3.FFlagIEMTabFocusNav and nil
+		hubBarContainer.SelectionGroup = v3.FFlagIEMTabFocusNav and true or nil
 		local selectionBehaviorUp
 
-		if v7.FFlagIEMTabFocusNav then
+		if v3.FFlagIEMTabFocusNav then
 			selectionBehaviorUp = Enum.SelectionBehavior.Stop
 		end
 
 		hubBarContainer.SelectionBehaviorUp = selectionBehaviorUp
 		local selectionBehaviorLeft
 
-		if v7.FFlagIEMTabFocusNav then
+		if v3.FFlagIEMTabFocusNav then
 			selectionBehaviorLeft = Enum.SelectionBehavior.Stop
 		end
 
 		hubBarContainer.SelectionBehaviorLeft = selectionBehaviorLeft
 		local selectionBehaviorRight
 
-		if v7.FFlagIEMTabFocusNav then
+		if v3.FFlagIEMTabFocusNav then
 			selectionBehaviorRight = Enum.SelectionBehavior.Stop
 		end
 
@@ -2594,32 +2209,6 @@ local function CreateSettingsHub()
 
 		onWorkspaceChanged("CurrentCamera") -- inferred equivalent call
 		workspace.Changed:Connect(onWorkspaceChanged)
-	end
-
-	local function resizeBottomBarButtons()
-		local v22 = children.BottomButtonFrame.AbsoluteSize.X
-
-		local count = #children.BottomBarButtons
-
-		if count == 4 then
-			v22 = v22 - 48 - 12
-			count = 4 - 1
-		end
-
-		local v23 = (v22 - (count - 1) * 12 - 12) / count
-
-		if v7.isInExperienceUIVREnabled then
-			v23 = children.SettingsUIDelegate:getBottomButtonSize(v23)
-		end
-
-		for i = 1, #children.BottomBarButtons do
-			local bottomBarButton = children.BottomBarButtons[i]
-			local v24 = bottomBarButton[1]
-
-			if v24 ~= "MuteButtonButton" then
-				children[v24].Size = UDim2.fromOffset(v23, children[bottomBarButton[1]].Size.Y.Offset)
-			end
-		end
 	end
 
 	local function isSideSheetPairedWithPeoplePage() -- 8 equivalent calls inferred from this helper
@@ -2693,19 +2282,25 @@ local function CreateSettingsHub()
 	end
 
 	local function getSideSheetMenuInset() -- 5 equivalent calls inferred from this helper
-		local v22
+		local v10
 
 		if FFlagKeepSideSheetOpenBesideMenu then
-			v22 = shouldInsetMenuForSideSheet()
+			v10 = shouldInsetMenuForSideSheet()
 		else
-			v22 = shouldUseSideSheetPeoplePageLayout() -- inferred equivalent call
+			v10 = shouldUseSideSheetPeoplePageLayout() -- inferred equivalent call
 		end
 
-		if v22 then
-			return getSideSheetDrawerWidth()
+		if not v10 then
+			return 0
 		end
 
-		return 0
+		local sideSheetDrawerWidth = getSideSheetDrawerWidth()
+
+		if v8 and sideSheetDrawerWidth <= 0 then
+			return NominalSideSheetWidth
+		end
+
+		return sideSheetDrawerWidth
 	end
 
 	local function constrainMenuWidthForSideSheet(p: number) -- 4 equivalent calls inferred from this helper
@@ -2721,7 +2316,7 @@ local function CreateSettingsHub()
 			(math.min(
 				p,
 				(getSideSheetMenuPageWidth(
-					robloxGui.AbsoluteSize.X,
+					RobloxGui.AbsoluteSize.X,
 					sideSheetMenuInset,
 					hubPadding.PaddingLeft.Offset + hubPadding.PaddingRight.Offset
 				))
@@ -2747,36 +2342,36 @@ local function CreateSettingsHub()
 	end
 
 	local function applySharedMenuContainer(data)
-		local v22
+		local v10
 
 		if FFlagKeepSideSheetOpenBesideMenu and shouldInsetMenuForSideSheet() then
-			v22 = getBesideSideSheetWindowArea()
+			v10 = getBesideSideSheetWindowArea()
 		end
 
-		if v22 == nil then
+		if v10 == nil then
 			if FFlagKeepSideSheetOpenBesideMenu then
 				children.MenuContainer.AutomaticSize = data.AutomaticSize
 			end
 
-			local v23 = data.Position
-			local v24 = data.AnchorPoint
+			local v11 = data.Position
+			local v12 = data.AnchorPoint
 			local sideSheetMenuInset = getSideSheetMenuInset() -- inferred equivalent call
 
 			if not (sideSheetMenuInset <= 0) then
 				local halfSideSheetMenuInset = sideSheetMenuInset / 2
 
-				v23 = UDim2.new(v23.X.Scale, v23.X.Offset + halfSideSheetMenuInset, 0.5, 0)
-				v24 = Vector2.new(v24.X, 0.5)
+				v11 = UDim2.new(v11.X.Scale, v11.X.Offset + halfSideSheetMenuInset, 0.5, 0)
+				v12 = Vector2.new(v12.X, 0.5)
 			end
 
-			return v23, v24, data.Size
+			return v11, v12, data.Size
 		else
-			local v23 = children.ClippingShield.AbsolutePosition - GuiService:GetInsetArea(Enum.ScreenInsets.DeviceSafeInsets).Min
+			local v11 = children.ClippingShield.AbsolutePosition - GuiService:GetInsetArea(Enum.ScreenInsets.DeviceSafeInsets).Min
 			children.MenuContainer.AutomaticSize = Enum.AutomaticSize.None
 			return
-				UDim2.fromOffset(v22.position.X - v23.X, v22.position.Y - v23.Y),
+				UDim2.fromOffset(v10.position.X - v11.X, v10.position.Y - v11.Y),
 				Vector2.zero,
-				UDim2.fromOffset(v22.size.X, v22.size.Y)
+				UDim2.fromOffset(v10.size.X, v10.size.Y)
 		end
 	end
 
@@ -2784,7 +2379,7 @@ local function CreateSettingsHub()
 		if
 			FFlagClosePeoplePageWhenNoRoomBesideSideSheet
 			and shouldUseSideSheetPeoplePageLayout() -- inferred equivalent call
-			and closePeoplePageWhenNoRoomBesideSideSheet(robloxGui.AbsoluteSize.X)
+			and closePeoplePageWhenNoRoomBesideSideSheet(RobloxGui.AbsoluteSize.X)
 		then
 			return
 		end
@@ -2794,7 +2389,7 @@ local function CreateSettingsHub()
 			and flag
 			and getSideSheetVisibility()
 			and children.Visible
-			and not getHasRoomForPeoplePage(false, robloxGui.AbsoluteSize.X)
+			and not getHasRoomForPeoplePage(false, RobloxGui.AbsoluteSize.X)
 			and not (doesMenuPageCloseSideSheet(getCurrentPageName()) or shouldUseSideSheetPeoplePageLayout()) -- inferred equivalent call
 		then
 			setIsMenuShownBesideSideSheet(false)
@@ -2804,11 +2399,14 @@ local function CreateSettingsHub()
 		end
 
 		local function getBackBarVisible() -- 2 equivalent calls inferred from this helper
-			if children.BackBarRef:getValue() then
-				return children.BackBarRef:getValue().Visible
+			if
+				v3.FFlagMoveTraversalButtonToSideSheet and not children.BackBarRef
+				or not children.BackBarRef:getValue()
+			then
+				return false
 			end
 
-			return false
+			return children.BackBarRef:getValue().Visible
 		end
 
 		local function getFrontBarVisible() -- 2 equivalent calls inferred from this helper
@@ -2819,10 +2417,10 @@ local function CreateSettingsHub()
 			return false
 		end
 
-		if v7.FFlagRelocateMobileMenuButtons and v7.FIntRelocateMobileMenuButtonsVariant == 2 and children.Visible then
+		if children.Visible then
 			if (Utility:IsPortrait() or Utility:IsSmallTouchScreen()) and not Theme.AlwaysShowBottomBar() then
 				if children.BottomButtonFrameRoot then
-					fn2()
+					unmountMenuButtons() -- inferred equivalent call
 				end
 
 				if children.PlayersPage then
@@ -2830,7 +2428,7 @@ local function CreateSettingsHub()
 				end
 			else
 				if not children.BottomButtonFrameRoot then
-					fn()
+					mountMenuButtons()
 				end
 
 				if children.PlayersPage then
@@ -2840,25 +2438,25 @@ local function CreateSettingsHub()
 		end
 
 		local menuContainerPosition = Theme.MenuContainerPosition(children.SettingsUIDelegate)
-		local v22 = inGameMenu.PageMaxHeight
-		local v23
+		local v10 = InGameMenu.PageMaxHeight
+		local v11
 
-		if v7.isInExperienceUIVREnabled then
-			v23 = children.SettingsUIDelegate:getFullScreenSize()
+		if v3.isInExperienceUIVREnabled then
+			v11 = children.SettingsUIDelegate:getFullScreenSize()
 		else
-			v23 = robloxGui.AbsoluteSize.y
+			v11 = RobloxGui.AbsoluteSize.y
 		end
 
-		local v24 = 0.050000000000000044 * v23
+		local v12 = 0.050000000000000044 * v11
 		local isPortrait = Utility:IsPortrait()
 
-		if v4 then
-			v24 = 0.07 * v23
-			v22 = 800
+		if v then
+			v12 = 0.07 * v11
+			v10 = 800
 		elseif Utility:IsSmallTouchScreen() then
-			v24 = math.min(10, 0.010000000000000009 * v23)
-		elseif v7.isInExperienceUIVREnabled and VRService.VREnabled then
-			v24 = 0
+			v12 = math.min(10, 0.010000000000000009 * v11)
+		elseif v3.isInExperienceUIVREnabled and VRService.VREnabled then
+			v12 = 0
 		end
 
 		local position, anchorPoint, size
@@ -2885,30 +2483,30 @@ local function CreateSettingsHub()
 		children.MenuContainer.AnchorPoint = anchorPoint
 
 		local offset = children.HubBar.Size.Y.Offset
-		local _ = v24 * 2 + offset * 2
+		local _ = v12 * 2 + offset * 2
 
-		local v25 = 0
+		local v13 = 0
 
-		if not v7.FFlagAddTraversalBackButton then
+		if not v3.FFlagAddTraversalBackButton then
 			if getBackBarVisible() and children.BackBarRef:getValue() then -- inferred equivalent call
-				v25 = children.BackBarRef:getValue().Size.Y.Offset
+				v13 = children.BackBarRef:getValue().Size.Y.Offset
 			end
 
-			if v7.EngineFeatureTeleportHistoryButtons and getFrontBarVisible() and children.FrontBarRef:getValue() then -- inferred equivalent call
-				v25 += children.FrontBarRef:getValue().Size.Y.Offset
+			if v3.EngineFeatureTeleportHistoryButtons and getFrontBarVisible() and children.FrontBarRef:getValue() then -- inferred equivalent call
+				v13 += children.FrontBarRef:getValue().Size.Y.Offset
 			end
 		end
 
 		if isPortrait then
 			children.HubBar.Position = UDim2.new(0.5, 0, 0, 10)
 			local hubBar = children.HubBar
-			hubBar.Size = UDim2.new(0, constrainMenuWidthForSideSheet(robloxGui.AbsoluteSize.X - 40), 0, 54) -- inferred equivalent call
-		elseif v4 then
+			hubBar.Size = UDim2.new(0, constrainMenuWidthForSideSheet(RobloxGui.AbsoluteSize.X - 40), 0, 54) -- inferred equivalent call
+		elseif v then
 			children.HubBar.Size = UDim2.new(0, 1200, 0, 100)
 		elseif Utility:IsSmallTouchScreen() then
 			local hubBar = children.HubBar
-			hubBar.Size = UDim2.new(0, constrainMenuWidthForSideSheet(robloxGui.AbsoluteSize.X - 60), 0, 52) -- inferred equivalent call
-		elseif v7.isInExperienceUIVREnabled then
+			hubBar.Size = UDim2.new(0, constrainMenuWidthForSideSheet(RobloxGui.AbsoluteSize.X - 60), 0, 52) -- inferred equivalent call
+		elseif v3.isInExperienceUIVREnabled then
 			local hubBar = children.HubBar
 			hubBar.Size = UDim2.new(
 				0,
@@ -2920,109 +2518,108 @@ local function CreateSettingsHub()
 			local hubBar = children.HubBar
 			hubBar.Size = UDim2.new(
 				0,
-				constrainMenuWidthForSideSheet(inGameMenu.HubBarWidth), -- inferred equivalent call
+				constrainMenuWidthForSideSheet(InGameMenu.HubBarWidth), -- inferred equivalent call
 				0,
-				inGameMenu.HubBarHeight
+				InGameMenu.HubBarHeight
 			)
 		end
 
-		local v26
+		local v14
 
 		if isSideSheetEnabled or not Theme.AlwaysShowBottomBar() then
-			v26 = children.HubBar.Size.Y.Offset
+			v14 = children.HubBar.Size.Y.Offset
 		else
-			v26 = children.HubBar.Size.Y.Offset + children.BottomButtonFrame.Size.Y.Offset
+			v14 = children.HubBar.Size.Y.Offset + children.BottomButtonFrame.Size.Y.Offset
 		end
 
-		local v27 = v24 * 2
-		local v28
+		local v15 = v12 * 2
+		local v16
 
-		if v7.FFlagFixDisableTopPaddingError and children.Pages.CurrentPage == nil then
-			v28 = v26
+		if v3.FFlagFixDisableTopPaddingError and children.Pages.CurrentPage == nil then
+			v16 = v14
 		else
-			v28 = children.Pages.CurrentPage.DisableTopPadding and 0 or v26
+			v16 = children.Pages.CurrentPage.DisableTopPadding and 0 or v14
 		end
 
-		local v29 = v27 + v28
+		local v17 = v15 + v16
 
-		if not v7.FFlagAddTraversalBackButton then
-			v25 = not (getBackBarVisible() and children.BackBarRef:getValue()) and 0 -- inferred equivalent call
+		if not v3.FFlagAddTraversalBackButton then
+			v13 = not (getBackBarVisible() and children.BackBarRef:getValue()) and 0 -- inferred equivalent call
 				or children.BackBarRef:getValue().Size.Y.Offset
 
-			if v7.EngineFeatureTeleportHistoryButtons and getFrontBarVisible() and children.FrontBarRef:getValue() then -- inferred equivalent call
-				v25 += children.FrontBarRef:getValue().Size.Y.Offset
+			if v3.EngineFeatureTeleportHistoryButtons and getFrontBarVisible() and children.FrontBarRef:getValue() then -- inferred equivalent call
+				v13 += children.FrontBarRef:getValue().Size.Y.Offset
 			end
 		end
 
-		local v30
+		local v18
 
 		if FFlagKeepSideSheetOpenBesideMenu and shouldInsetMenuForSideSheet() then
-			v30 = getBesideSideSheetWindowArea()
+			v18 = getBesideSideSheetWindowArea()
 		end
 
-		if v30 then
+		if v18 then
 			local menuContainerPadding = children.MenuContainerPadding
 			children.HubBar.Size = UDim2.new(
 				0,
 				math.max(
 					0,
-					v30.size.X - menuContainerPadding.PaddingLeft.Offset - menuContainerPadding.PaddingRight.Offset
+					v18.size.X - menuContainerPadding.PaddingLeft.Offset - menuContainerPadding.PaddingRight.Offset
 				),
 				0,
 				children.HubBar.Size.Y.Offset
 			)
 
-			v26 = children.HubBar.Size.Y.Offset
+			v14 = children.HubBar.Size.Y.Offset
 		end
 
 		RunService.Heartbeat:wait()
+		local v19 = nil or children.Pages.CurrentPage
+		local v20
 
-		if shouldShowBottomBar() then
-			setBottomBarBindings()
+		if (Utility:IsPortrait() or Utility:IsSmallTouchScreen()) and not Theme.AlwaysShowBottomBar() or v19 == nil then
+			v20 = false
+		else
+			v20 = v19.ShouldShowBottomBar == true
+		end
+
+		if v20 then
+			setBottomBarBindings() -- inferred equivalent call
 			setBottomBarSelection(children.Pages.CurrentPage)
 		else
 			removeBottomBarBindings()
 		end
 
-		if v7.isInExperienceUIVREnabled then
-			v29 += children.SettingsUIDelegate:getMenuContainerExtraSpace()
+		if v3.isInExperienceUIVREnabled then
+			v17 += children.SettingsUIDelegate:getMenuContainerExtraSpace()
 		end
 
-		local v31 = v23 - v29 - v25
-
-		if
-			v7.FFlagRelocateMobileMenuButtons
-			and (v7.FIntRelocateMobileMenuButtonsVariant == 1 or v7.FIntRelocateMobileMenuButtonsVariant == 3)
-			and Utility:IsSmallTouchScreen()
-		then
-			v31 -= Theme.ExtraHubBottomPaddingMobile
-		end
-
-		local v32
+		local v21 = v11 - v17 - v13
+		local v22
 
 		if FFlagKeepSideSheetOpenBesideMenu then
-			v32 = shouldInsetMenuForSideSheet()
+			v22 = shouldInsetMenuForSideSheet()
 		else
-			v32 = shouldUseSideSheetPeoplePageLayout() -- inferred equivalent call
+			v22 = shouldUseSideSheetPeoplePageLayout() -- inferred equivalent call
 		end
 
-		if v32 then
-			v31 = getSideSheetMenuPageHeight(children.Shield.AbsoluteSize.Y, getSideSheetMenuReservedHeight(v26, v25)) -- inferred equivalent call
+		if v22 then
+			v21 = getSideSheetMenuPageHeight(children.Shield.AbsoluteSize.Y, getSideSheetMenuReservedHeight(v14, v13)) -- inferred equivalent call
 		end
 
 		if FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu then
-			local v42
+			local v23
 
 			if FFlagKeepSideSheetOpenBesideMenu then
-				v42 = shouldInsetMenuForSideSheet()
+				v23 = shouldInsetMenuForSideSheet()
 			else
-				v42 = shouldUseSideSheetPeoplePageLayout() -- inferred equivalent call
+				v23 = shouldUseSideSheetPeoplePageLayout() -- inferred equivalent call
 			end
 
 			local pageView = children.PageView
 			local verticalScrollBarInset
 
-			if v42 then
+			if v23 then
 				verticalScrollBarInset = Enum.ScrollBarInset.Always
 			else
 				verticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
@@ -3032,13 +2629,13 @@ local function CreateSettingsHub()
 		end
 
 		if isPortrait then
-			v22 = v31
-		elseif v22 < v31 then
+			v10 = v21
+		elseif v10 < v21 then
 			children.HubBar.Position = UDim2.new(
 				children.HubBar.Position.X.Scale,
 				children.HubBar.Position.X.Offset,
 				0.5,
-				-v22 / 2 - children.HubBar.Size.Y.Offset
+				-v10 / 2 - children.HubBar.Size.Y.Offset
 			)
 
 			if children.BottomButtonFrame then
@@ -3046,11 +2643,11 @@ local function CreateSettingsHub()
 					children.BottomButtonFrame.Position.X.Scale,
 					children.BottomButtonFrame.Position.X.Offset,
 					0.5,
-					v22 / 2
+					v10 / 2
 				)
 			end
-		elseif v31 < 150 then
-			v22 = 150
+		elseif v21 < 150 then
+			v10 = 150
 			children.HubBar.Position = UDim2.new(
 				children.HubBar.Position.X.Scale,
 				children.HubBar.Position.X.Offset,
@@ -3071,7 +2668,7 @@ local function CreateSettingsHub()
 				children.HubBar.Position.X.Scale,
 				children.HubBar.Position.X.Offset,
 				0,
-				v24
+				v12
 			)
 
 			if children.BottomButtonFrame then
@@ -3079,50 +2676,24 @@ local function CreateSettingsHub()
 					children.BottomButtonFrame.Position.X.Scale,
 					children.BottomButtonFrame.Position.X.Offset,
 					1,
-					-(v24 + v26)
+					-(v12 + v14)
 				)
 			end
 
-			v22 = v31
+			v10 = v21
 		end
 
-		if v30 then
+		if v18 then
 			local menuContainerPadding = children.MenuContainerPadding
-			v22 = math.max(
+			v10 = math.max(
 				150,
-				v30.size.Y - v26 - menuContainerPadding.PaddingTop.Offset - menuContainerPadding.PaddingBottom.Offset - v25
+				v18.size.Y - v14 - menuContainerPadding.PaddingTop.Offset - menuContainerPadding.PaddingBottom.Offset - v13
 			)
 		end
 
-		local udim3
+		local udim3 = UDim2.fromOffset(children.HubBar.AbsoluteSize.X, v10)
 
-		if v30 then
-			udim3 = UDim2.new(0, children.HubBar.AbsoluteSize.X, 0, v22)
-		elseif v4 then
-			udim3 = UDim2.new(0, children.HubBar.AbsoluteSize.X, 0, v22)
-		elseif Utility:IsSmallTouchScreen() then
-			if
-				v7.FFlagRelocateMobileMenuButtons
-				and (v7.FIntRelocateMobileMenuButtonsVariant == 1 or v7.FIntRelocateMobileMenuButtonsVariant == 3)
-			then
-				udim3 = UDim2.new(
-					0,
-					children.HubBar.AbsoluteSize.X,
-					0,
-					v22 + 0 + 0 - children.BottomButtonFrame.Size.Y.Offset
-				)
-			else
-				udim3 = UDim2.new(0, children.HubBar.AbsoluteSize.X, 0, v22 + 0 + 0)
-			end
-		else
-			udim3 = UDim2.new(0, children.HubBar.AbsoluteSize.X, 0, v22)
-		end
-
-		if
-			v7.FFlagRelocateMobileMenuButtons
-			and v7.FIntRelocateMobileMenuButtonsVariant ~= 0
-			and children.BottomButtonFrame
-		then
+		if children.BottomButtonFrame then
 			children.BottomButtonFrame.Size = UDim2.new(
 				0,
 				children.HubBar.Size.X.Offset,
@@ -3132,12 +2703,12 @@ local function CreateSettingsHub()
 		end
 
 		local hubPadding = Theme.HubPadding()
-		local v42 = hubPadding.PaddingLeft.Offset + hubPadding.PaddingRight.Offset
-		local v43 = hubPadding.PaddingTop.Offset + hubPadding.PaddingBottom.Offset
-		children.ReactPage.Size = UDim2.new(0, children.HubBar.AbsoluteSize.X + v42, 0, v22 + v26 + v43)
+		local v23 = hubPadding.PaddingLeft.Offset + hubPadding.PaddingRight.Offset
+		local v24 = hubPadding.PaddingTop.Offset + hubPadding.PaddingBottom.Offset
+		children.ReactPage.Size = UDim2.new(0, children.HubBar.AbsoluteSize.X + v23, 0, v10 + v14 + v24)
 
-		if v30 then
-			children.ReactPage.Size = UDim2.fromOffset(v30.size.X, v30.size.Y)
+		if v18 then
+			children.ReactPage.Size = UDim2.fromOffset(v18.size.X, v18.size.Y)
 		end
 
 		children.PageViewClipper.Size = udim3
@@ -3154,7 +2725,7 @@ local function CreateSettingsHub()
 				children.PageViewClipper.Position.X.Scale,
 				children.PageViewClipper.Position.X.Offset,
 				0.5,
-				-v22 / 2
+				-v10 / 2
 			)
 		end
 	end
@@ -3168,17 +2739,17 @@ local function CreateSettingsHub()
 				return
 			end
 
-			local v22
+			local v10
 
 			if FFlagKeepSideSheetOpenBesideMenu then
-				v22 = shouldInsetMenuForSideSheet()
+				v10 = shouldInsetMenuForSideSheet()
 			else
-				v22 = shouldUseSideSheetPeoplePageLayout() -- inferred equivalent call
+				v10 = shouldUseSideSheetPeoplePageLayout() -- inferred equivalent call
 			end
 
 			local selectionBehaviorLeft
 
-			if v22 then
+			if v10 then
 				selectionBehaviorLeft = Enum.SelectionBehavior.Escape
 			else
 				selectionBehaviorLeft = Enum.SelectionBehavior.Stop
@@ -3254,9 +2825,9 @@ local function CreateSettingsHub()
 		end
 	end
 
-	local v22 = isEnabled
+	local v10 = isEnabled
 
-	local v23 = {
+	local v11 = {
 		[Enum.UserInputType.Gamepad1] = true,
 		[Enum.UserInputType.Gamepad2] = true,
 		[Enum.UserInputType.Gamepad3] = true,
@@ -3272,29 +2843,29 @@ local function CreateSettingsHub()
 	}
 
 	UserInputService.InputBegan:connect(function(p)
-		if p.UserInputType and v23[p.UserInputType] ~= nil then
-			v22 = v23[p.UserInputType]
-		elseif p.KeyCode and v23[p.KeyCode] then
-			v22 = v23[p.KeyCode]
+		if p.UserInputType and v11[p.UserInputType] ~= nil then
+			v10 = v11[p.UserInputType]
+		elseif p.KeyCode and v11[p.KeyCode] then
+			v10 = v11[p.KeyCode]
 		end
 	end)
 	UserInputService.InputChanged:connect(function(data)
 		if data.KeyCode == Enum.KeyCode.Thumbstick1 or data.KeyCode == Enum.KeyCode.Thumbstick2 then
 			if data.Position.magnitude >= 0.25 then
-				v22 = true
+				v10 = true
 			end
 		elseif
 			data.UserInputType == Enum.UserInputType.Touch
 			or data.UserInputType == Enum.UserInputType.MouseMovement
 		then
-			v22 = false
+			v10 = false
 		end
 	end)
 
 	local GetHeaderPosition
 
-	local function fn3(p, p2)
-		if v7.FFlagInExperienceReportClosingBugfix and not children.HubBar.Visible then
+	local function fn(p, p2)
+		if v3.FFlagInExperienceReportClosingBugfix and not children.HubBar.Visible then
 			return
 		end
 
@@ -3304,13 +2875,13 @@ local function CreateSettingsHub()
 			return
 		end
 
-		local v24 = headerPosition + p
+		local v12 = headerPosition + p
 
 		if p2 then
-			v24 = #children.TabHeaders < v24 and 1 or v24 < 1 and #children.TabHeaders or v24
+			v12 = #children.TabHeaders < v12 and 1 or v12 < 1 and #children.TabHeaders or v12
 		end
 
-		local tabHeader = children.TabHeaders[v24]
+		local tabHeader = children.TabHeaders[v12]
 
 		if tabHeader then
 			for k, _ in pairs(children.Pages.PageTable) do
@@ -3322,24 +2893,24 @@ local function CreateSettingsHub()
 		end
 	end
 
-	local function fn4(_, p, p2)
+	local function fn2(_, p, p2)
 		if p ~= Enum.UserInputState.Begin then
 			return
 		end
 
-		fn3(p2.KeyCode == Enum.KeyCode.ButtonR1 and 1 or p2.KeyCode == Enum.KeyCode.ButtonL1 and -1 or 0, true)
+		fn(p2.KeyCode == Enum.KeyCode.ButtonR1 and 1 or p2.KeyCode == Enum.KeyCode.ButtonL1 and -1 or 0, true)
 	end
 
-	local function fn5(p)
+	local function fn3(p)
 		if p.KeyCode == Enum.KeyCode.Tab then
-			fn3(
+			fn(
 				(UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)) and -1 or 1,
 				true
 			)
 		end
 	end
 
-	local function fn6(_, p, p2)
+	local function fn4(_, p, p2)
 		if p ~= Enum.UserInputState.Begin then
 			return
 		end
@@ -3347,8 +2918,8 @@ local function CreateSettingsHub()
 		children:ScrollPixels(p2.KeyCode == Enum.KeyCode.PageUp and -100 or p2.KeyCode == Enum.KeyCode.PageDown and 100 or 0)
 	end
 
-	if v7.isInExperienceUIVREnabled or v7.FFlagEnableSettingsHubUIDelegateRollout then
-		local SettingsUIDelegate = require(robloxGui.Modules.Settings.SettingsUIDelegate)
+	if v3.isInExperienceUIVREnabled or v3.FFlagEnableSettingsHubUIDelegateRollout then
+		local SettingsUIDelegate = require(RobloxGui.Modules.Settings.SettingsUIDelegate)
 		children.SettingsUIDelegate = SettingsUIDelegate.new(children)
 	end
 
@@ -3374,13 +2945,13 @@ local function CreateSettingsHub()
 		return -1
 	end
 
-	local function fn7(zIndex, guiObject)
+	local function fn5(zIndex, guiObject)
 		if guiObject:IsA("GuiObject") then
 			guiObject.ZIndex = zIndex
 			local children2 = guiObject:GetChildren()
 
 			for i = 1, #children2 do
-				fn7(zIndex, children2[i])
+				fn5(zIndex, children2[i])
 			end
 		end
 	end
@@ -3393,29 +2964,29 @@ local function CreateSettingsHub()
 		table.insert(children.TabHeaders, tabHeader)
 		object.TabPosition = #children.TabHeaders
 
-		local v24 = 1 / #children.TabHeaders
+		local v12 = 1 / #children.TabHeaders
 
 		for i = 1, #children.TabHeaders do
-			children.TabHeaders[i].Size = UDim2.new(v24, 0, 1, 0)
+			children.TabHeaders[i].Size = UDim2.new(v12, 0, 1, 0)
 		end
 
-		fn7(3, tabHeader)
+		fn5(3, tabHeader)
 		tabHeader.Parent = children.HubBarContainer
 	end
 
 	local function RemoveHeader(tabHeader)
-		local v24 = nil
+		local v12 = nil
 
 		for i = 1, #children.TabHeaders do
 			if children.TabHeaders[i] == tabHeader then
 				table.remove(children.TabHeaders, i)
-				v24 = i
+				v12 = i
 				break
 			end
 		end
 
-		if v24 then
-			for i = v24, #children.TabHeaders do
+		if v12 then
+			for i = v12, #children.TabHeaders do
 				local tabHeader2 = children.TabHeaders[i]
 				tabHeader2.Position = UDim2.new(
 					tabHeader2.Position.X.Scale,
@@ -3437,7 +3008,7 @@ local function CreateSettingsHub()
 			setBottomBarSelection(object)
 		end)
 
-		if v7.FFlagIEMTabFocusNav then
+		if v3.FFlagIEMTabFocusNav then
 			setTabHeaderSelection(object) -- inferred equivalent call
 			updateTabHeaderWrapping() -- inferred equivalent call
 			object.FirstSelectableObjectsUpdated:connect(function()
@@ -3451,7 +3022,7 @@ local function CreateSettingsHub()
 		RemoveHeader(object:GetTabHeader())
 		object.LastSelectableObjectsUpdated:disconnect()
 
-		if v7.FFlagIEMTabFocusNav then
+		if v3.FFlagIEMTabFocusNav then
 			object.FirstSelectableObjectsUpdated:disconnect()
 			updateTabHeaderWrapping() -- inferred equivalent call
 		end
@@ -3470,52 +3041,66 @@ local function CreateSettingsHub()
 		children.HubBar.Visible = true
 		children.PageViewClipper.Visible = true
 
-		if children.BottomButtonFrame and shouldShowBottomBar() then
-			setBottomBarBindings()
-			setBottomBarSelection(children.Pages.CurrentPage)
+		if children.BottomButtonFrame then
+			local v12 = nil or children.Pages.CurrentPage
+			local v13
+
+			if
+				(Utility:IsPortrait() or Utility:IsSmallTouchScreen()) and not Theme.AlwaysShowBottomBar()
+				or v12 == nil
+			then
+				v13 = false
+			else
+				v13 = v12.ShouldShowBottomBar == true
+			end
+
+			if v13 then
+				setBottomBarBindings() -- inferred equivalent call
+				setBottomBarSelection(children.Pages.CurrentPage)
+			end
 		end
 	end
 
 	function children:ScrollPixels(p)
 		local y = children.PageView.CanvasPosition.Y
-		local v24 = children.PageView.CanvasSize.Y.Offset - children.PageViewClipper.AbsoluteSize.y
-		local v25 = math.max(0, (math.min(y + p, v24)))
-		children.PageView.CanvasPosition = Vector2.new(0, v25)
+		local v12 = children.PageView.CanvasSize.Y.Offset - children.PageViewClipper.AbsoluteSize.y
+		local v13 = math.max(0, (math.min(y + p, v12)))
+		children.PageView.CanvasPosition = Vector2.new(0, v13)
 	end
 
 	function children.ScrollToFrame(_, p, p2)
-		if v22 or p2 then
-			local v24 = p.AbsolutePosition.y - children.Pages.CurrentPage.Page.AbsolutePosition.y
-			local v25 = v24 + p.AbsoluteSize.y
+		if v10 or p2 then
+			local v12 = p.AbsolutePosition.y - children.Pages.CurrentPage.Page.AbsolutePosition.y
+			local v13 = v12 + p.AbsoluteSize.y
 
-			if v24 < children.PageView.CanvasPosition.y then
-				children.PageView.CanvasPosition = Vector2.new(0, v24)
+			if v12 < children.PageView.CanvasPosition.y then
+				children.PageView.CanvasPosition = Vector2.new(0, v12)
 			elseif
 				children.Pages.CurrentPage.Page.Name == Constants.PeoplePageKey
-				and v25 - children.PageView.CanvasPosition.y > children.PageView.AbsoluteSize.Y - Constants.PeoplePageScrollBuffer
+				and v13 - children.PageView.CanvasPosition.y > children.PageView.AbsoluteSize.Y - Constants.PeoplePageScrollBuffer
 			then
 				children.PageView.CanvasPosition = Vector2.new(
 					0,
-					v25 - children.PageView.AbsoluteSize.Y + Constants.PeoplePageScrollBuffer
+					v13 - children.PageView.AbsoluteSize.Y + Constants.PeoplePageScrollBuffer
 				)
-			elseif v25 - children.PageView.CanvasPosition.y > children.PageViewClipper.Size.Y.Offset then
-				children.PageView.CanvasPosition = Vector2.new(0, v25 - children.PageViewClipper.Size.Y.Offset)
+			elseif v13 - children.PageView.CanvasPosition.y > children.PageViewClipper.Size.Y.Offset then
+				children.PageView.CanvasPosition = Vector2.new(0, v13 - children.PageViewClipper.Size.Y.Offset)
 			end
 		end
 	end
 
 	function children:GetFirstPageWithTabHeader()
-		local v24 = nil
+		local v12 = nil
 
 		for k, _ in pairs(children.Pages.PageTable) do
 			if k:GetTabHeader() ~= nil and k.TabPosition == 1 then
-				v24 = k
+				v12 = k
 				break
 			end
 		end
 
-		if v24 ~= nil then
-			return v24
+		if v12 ~= nil then
+			return v12
 		end
 
 		error("No page with tab header found")
@@ -3531,12 +3116,21 @@ local function CreateSettingsHub()
 			end
 		end
 
-		if
-			(not v7.FFlagRelocateMobileMenuButtons or v7.FIntRelocateMobileMenuButtonsVariant == 0 or v7.FIntRelocateMobileMenuButtonsVariant == 2 and Utility:IsSmallTouchScreen())
-			and children.BottomButtonFrame
-		then
-			if shouldShowBottomBar(currentPage) then
-				setBottomBarBindings()
+		if Utility:IsSmallTouchScreen() and children.BottomButtonFrame then
+			local v12 = currentPage or children.Pages.CurrentPage
+			local v13
+
+			if
+				(Utility:IsPortrait() or Utility:IsSmallTouchScreen()) and not Theme.AlwaysShowBottomBar()
+				or v12 == nil
+			then
+				v13 = false
+			else
+				v13 = v12.ShouldShowBottomBar == true
+			end
+
+			if v13 then
+				setBottomBarBindings() -- inferred equivalent call
 				setBottomBarSelection(currentPage)
 			else
 				children.BottomButtonFrame.Visible = false
@@ -3578,7 +3172,7 @@ local function CreateSettingsHub()
 	function children:SwitchToPage(currentPage, p, p2, p3, _, p4)
 		if
 			children.Pages.PageTable[currentPage] == nil
-			or v7.FFlagPreventHiddenSwitchPage and children:GetVisibility() == false
+			or v3.FFlagPreventHiddenSwitchPage and children:GetVisibility() == false
 		then
 			return
 		end
@@ -3593,18 +3187,29 @@ local function CreateSettingsHub()
 
 		local udim3 = UDim.new(0, 0)
 		local udim4 = UDim.new(0, 0)
-		local v24 = not (Utility:IsPortrait() or Utility:IsSmallTouchScreen()) or Theme.AlwaysShowBottomBar()
-		local v25 = v7.FFlagRelocateMobileMenuButtons
-			and (v7.FIntRelocateMobileMenuButtonsVariant == 1 or v7.FIntRelocateMobileMenuButtonsVariant == 3 or v7.FIntRelocateMobileMenuButtonsVariant == 2 and not Utility:IsSmallTouchScreen())
-			and true
-			or v24
+		local v12 = not (Utility:IsPortrait() or Utility:IsSmallTouchScreen()) or Theme.AlwaysShowBottomBar()
+		local v13 = not Utility:IsSmallTouchScreen() or v12
 
 		if children.HubBar and not (shouldShowHubBar(currentPage) or currentPage.DisableTopPadding) then -- inferred equivalent call
 			udim3 = UDim.new(0, children.HubBar.AbsoluteSize.Y)
 		end
 
-		if not isSideSheetEnabled and children.BottomButtonFrame and v25 and not shouldShowBottomBar(currentPage) then
-			udim4 = UDim.new(0, children.BottomButtonFrame.AbsoluteSize.Y)
+		if not isSideSheetEnabled and children.BottomButtonFrame and v13 then
+			local v14 = currentPage or children.Pages.CurrentPage
+			local v15
+
+			if
+				(Utility:IsPortrait() or Utility:IsSmallTouchScreen()) and not Theme.AlwaysShowBottomBar()
+				or v14 == nil
+			then
+				v15 = false
+			else
+				v15 = v14.ShouldShowBottomBar == true
+			end
+
+			if not v15 then
+				udim4 = UDim.new(0, children.BottomButtonFrame.AbsoluteSize.Y)
+			end
 		end
 
 		local hubPadding = Theme.HubPadding()
@@ -3637,7 +3242,7 @@ local function CreateSettingsHub()
 		children.MenuContainer.Size = size2
 		children.MenuContainer.AnchorPoint = anchorPoint
 
-		local v26 = p2 == nil
+		local v14 = p2 == nil
 			and children.Pages.CurrentPage
 			and children.Pages.CurrentPage.TabHeader
 			and currentPage
@@ -3645,9 +3250,9 @@ local function CreateSettingsHub()
 			and (children.Pages.CurrentPage.TabHeader.AbsolutePosition.x < currentPage.TabHeader.AbsolutePosition.x and 1 or -1)
 			or p2
 
-		local v27 = v26 == nil and 1 or v26
+		local v15 = v14 == nil and 1 or v14
 
-		local v28 = FFlagKeepSideSheetOpenBesideMenu
+		local v16 = FFlagKeepSideSheetOpenBesideMenu
 			and isSideSheetEnabled
 			and shouldInsetMenuForSideSheet()
 			and true
@@ -3658,7 +3263,7 @@ local function CreateSettingsHub()
 			children.Pages.CurrentPage.Active = false
 		end
 
-		if v7.FFlagFixDisabledScrollOnIos and canvasPositionChangedConnection ~= nil then
+		if v3.FFlagFixDisabledScrollOnIos and canvasPositionChangedConnection ~= nil then
 			canvasPositionChangedConnection:Disconnect()
 			canvasPositionChangedConnection = nil
 		end
@@ -3667,13 +3272,25 @@ local function CreateSettingsHub()
 
 		for k, _ in pairs(children.Pages.PageTable) do
 			if k ~= currentPage then
-				k:Hide(-v27, tabPosition, v28, nil, children.PageViewInnerFrame, k == children.Pages.CurrentPage)
+				k:Hide(-v15, tabPosition, v16, nil, children.PageViewInnerFrame, k == children.Pages.CurrentPage)
 			end
 		end
 
 		if children.BottomButtonFrame then
-			if shouldShowBottomBar(currentPage) then
-				setBottomBarBindings()
+			local v17 = currentPage or children.Pages.CurrentPage
+			local v18
+
+			if
+				(Utility:IsPortrait() or Utility:IsSmallTouchScreen()) and not Theme.AlwaysShowBottomBar()
+				or v17 == nil
+			then
+				v18 = false
+			else
+				v18 = v17.ShouldShowBottomBar == true
+			end
+
+			if v18 then
+				setBottomBarBindings() -- inferred equivalent call
 				setBottomBarSelection(currentPage)
 			else
 				children.BottomButtonFrame.Visible = false
@@ -3683,7 +3300,7 @@ local function CreateSettingsHub()
 			hubBar.Visible = shouldShowHubBar(currentPage) -- inferred equivalent call
 		end
 
-		if v7.FFlagIEMTabFocusNav then
+		if v3.FFlagIEMTabFocusNav then
 			setTabHeaderSelection(currentPage) -- inferred equivalent call
 		end
 
@@ -3693,7 +3310,7 @@ local function CreateSettingsHub()
 		children.PageViewInnerFrame.ClipsDescendants = isPageClipped
 
 		children.Pages.CurrentPage = currentPage
-		children.Pages.CurrentPage:Display(children.PageViewInnerFrame, v28)
+		children.Pages.CurrentPage:Display(children.PageViewInnerFrame, v16)
 		children.Pages.CurrentPage.Active = true
 		children.CurrentPageSignal:fire(children.Pages.CurrentPage and children.Pages.CurrentPage.Page.Name or nil)
 
@@ -3711,7 +3328,7 @@ local function CreateSettingsHub()
 			children.PageView.CanvasPosition = Vector2.new(0, 0)
 			children.PageView.CanvasSize = UDim2.new(1, 0, 1, 0)
 
-			if v7.FFlagFixDisabledScrollOnIos then
+			if v3.FFlagFixDisabledScrollOnIos then
 				canvasPositionChangedConnection = children.PageView:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
 					if children.PageView.CanvasPosition.Magnitude > 0 then
 						children.PageView.CanvasPosition = Vector2.new(0, 0)
@@ -3743,11 +3360,11 @@ local function CreateSettingsHub()
 		local joined = {}
 		joined.universeid = tostring(game.GameId)
 
-		if v7.GetFFlagReportAbuseMenuEntrypointAnalytics() and p4 then
+		if v3.GetFFlagReportAbuseMenuEntrypointAnalytics() and p4 then
 			joined = Cryo.Dictionary.join(joined, p4)
 		end
 
-		if v7.FFlagRespawnChromeShortcutTelemetry and joined.used_shortcut == nil then
+		if v3.FFlagRespawnChromeShortcutTelemetry and joined.used_shortcut == nil then
 			joined.used_shortcut = false
 		end
 
@@ -3756,8 +3373,8 @@ local function CreateSettingsHub()
 		end
 
 		if currentPage then
-			if v7.FFlagHelpPageIXPExposure and children.HelpPage == currentPage and not children.HelpPageIXPFetched then
-				IXPServiceWrapper:LogUserLayerExposure(v7.FStringHelpPageIXPLayer)
+			if v3.FFlagHelpPageIXPExposure and children.HelpPage == currentPage and not children.HelpPageIXPFetched then
+				IXPServiceWrapper:LogUserLayerExposure(v3.FStringHelpPageIXPLayer)
 				children.HelpPageIXPFetched = true
 			end
 
@@ -3770,7 +3387,7 @@ local function CreateSettingsHub()
 				)
 
 				if Flags.FFlagIEMSettingsLogExposureIXPFlags and not children.GameSettingsPageReorderIXPFetched then
-					IXPServiceWrapper:LogFlagLinkedUserLayerExposure(v7.GetFStringInExperienceMenuIXPLayer())
+					IXPServiceWrapper:LogFlagLinkedUserLayerExposure(v3.GetFStringInExperienceMenuIXPLayer())
 					children.GameSettingsPageReorderIXPFetched = true
 				end
 			else
@@ -3793,7 +3410,7 @@ local function CreateSettingsHub()
 			ExperienceMenuSessionManagerInstance:CloseOpenedMenuTab()
 		end
 
-		if v7.FFlagAddTraversalHistory and v7.FFlagIntegrateTraversalHistoryInSideSheet then
+		if v3.FFlagAddTraversalHistory and v3.FFlagIntegrateTraversalHistoryInSideSheet then
 			ReactPageSignal(false).setCurrentReactPage(nil)
 		end
 	end
@@ -3818,14 +3435,14 @@ local function CreateSettingsHub()
 		end
 
 		if UserInputService:GetLastInputType() == Enum.UserInputType.Gamepad1 or VRService.VREnabled then
-			mouseIconOverrideService.push(named, Enum.OverrideMouseIconBehavior.ForceHide)
+			MouseIconOverrideService.push(named, Enum.OverrideMouseIconBehavior.ForceHide)
 		else
-			mouseIconOverrideService.push(named, Enum.OverrideMouseIconBehavior.ForceShow)
+			MouseIconOverrideService.push(named, Enum.OverrideMouseIconBehavior.ForceShow)
 		end
 	end
 
 	function checkLeaveGameUpsell()
-		if not v7.GetFFlagEnableLeaveGameUpsellEntrypoint() then
+		if not v3.GetFFlagEnableLeaveGameUpsellEntrypoint() then
 			return
 		end
 
@@ -3865,7 +3482,7 @@ local function CreateSettingsHub()
 		end
 	end
 	local function getDarkenBackgroundGoalTransparency() -- 2 equivalent calls inferred from this helper
-		if v7.isInExperienceUIVREnabled then
+		if v3.isInExperienceUIVREnabled then
 			return children.SettingsUIDelegate:getDarkBackgroundTheme().Transparency
 		end
 
@@ -3916,7 +3533,7 @@ local function CreateSettingsHub()
 				children.DarkenBackgroundTween = nil
 				children._isFadingOutSideSheetDarkenBackground = false
 
-				if not flag and v7.FFlagSettingsHubIndependentBackgroundVisibility then
+				if not flag and v3.FFlagSettingsHubIndependentBackgroundVisibility then
 					darkenBackground.Visible = false
 				end
 			end
@@ -3924,7 +3541,7 @@ local function CreateSettingsHub()
 		tween:Play()
 	end
 
-	local fn8 = v7.FFlagSettingsHubIndependentBackgroundVisibility and function(visible, p, p2)
+	local fn6 = v3.FFlagSettingsHubIndependentBackgroundVisibility and function(visible, p, p2)
 		if not children.DarkenBackground then
 			return
 		end
@@ -3950,7 +3567,7 @@ local function CreateSettingsHub()
 		end
 
 		local backgroundTransparency = 1
-		local v24 = Enum.EasingStyle.Quart
+		local v12 = Enum.EasingStyle.Quart
 
 		local shieldCloseTweenTime = getShieldCloseTweenTime( -- inferred equivalent call
 			not Constants and 0.4 or Constants.ShieldCloseAnimationTweenTime,
@@ -3959,7 +3576,7 @@ local function CreateSettingsHub()
 
 		if visible then
 			backgroundTransparency = getDarkenBackgroundGoalTransparency() -- inferred equivalent call
-			v24 = Enum.EasingStyle.Quad
+			v12 = Enum.EasingStyle.Quad
 			shieldCloseTweenTime = not Constants and 0.5 or Constants.ShieldOpenAnimationTweenTime
 			shieldCloseTweenTime = getShieldOpenTweenTime(shieldCloseTweenTime) -- inferred equivalent call
 		end
@@ -3972,7 +3589,7 @@ local function CreateSettingsHub()
 
 			children.DarkenBackground.BackgroundTransparency = backgroundTransparency
 		else
-			local tweenInfo = TweenInfo.new(shieldCloseTweenTime, v24, Enum.EasingDirection.Out)
+			local tweenInfo = TweenInfo.new(shieldCloseTweenTime, v12, Enum.EasingDirection.Out)
 
 			if children.DarkenBackgroundTween then
 				children.DarkenBackgroundTween:Cancel()
@@ -3988,56 +3605,56 @@ local function CreateSettingsHub()
 	end or nil
 
 	setVisibilityInternal = function(visible, p, p2, _, source)
-		local v24 = shouldUseSideSheetPeoplePageLayout() -- inferred equivalent call
-		local v25 = FFlagKeepSideSheetOpenBesideMenu and shouldInsetMenuForSideSheet()
-		local v26, v27
+		local v12 = shouldUseSideSheetPeoplePageLayout() -- inferred equivalent call
+		local v13 = FFlagKeepSideSheetOpenBesideMenu and shouldInsetMenuForSideSheet()
+		local v14, v15
 
 		if FFlagKeepSideSheetOpenBesideMenu then
-			v26 = children._keepSideSheetOpenForMenuReplacement == true
+			v14 = children._keepSideSheetOpenForMenuReplacement == true
 			children._keepSideSheetOpenForMenuReplacement = false
-			v27 = children._animateCloseWithSideSheet == true
+			v15 = children._animateCloseWithSideSheet == true
 			children._animateCloseWithSideSheet = false
 		else
-			v26 = false
-			v27 = false
+			v14 = false
+			v15 = false
 		end
 
-		local v28 = not visible and children.Visible and not (v26 or v27) and (isSideSheetPairedWithPeoplePage() or v25) -- inferred equivalent call
-		local v29
+		local v16 = not visible and children.Visible and not (v14 or v15) and (isSideSheetPairedWithPeoplePage() or v13) -- inferred equivalent call
+		local v17
 
 		if FFlagKeepSideSheetOpenBesideMenu then
-			v29 = children._sideSheetCloseSource
+			v17 = children._sideSheetCloseSource
 		end
 
 		if FFlagKeepSideSheetOpenBesideMenu then
 			children._sideSheetCloseSource = nil
 		end
 
-		if v28 then
-			local v30 = FFlagKeepSideSheetOpenBesideMenu and getSideSheetVisibility()
+		if v16 then
+			local v18 = FFlagKeepSideSheetOpenBesideMenu and getSideSheetVisibility()
 			toggleSideSheet(false)
 
-			if v30 then
-				if v29 == nil then
-					v29 = Source.MenuClosed
+			if v18 then
+				if v17 == nil then
+					v17 = Source.MenuClosed
 				end
 
-				logSidesheetClosed(v29)
+				logSidesheetClosed(v17)
 			end
 		end
 
-		local v30 = FFlagKeepSideSheetOpenBesideMenu and (v28 or v27) and true or v24
+		local v18 = FFlagKeepSideSheetOpenBesideMenu and (v16 or v15) and true or v12
 
-		if v7.isInExperienceUIVREnabled then
+		if v3.isInExperienceUIVREnabled then
 			p = p or not children.SettingsUIDelegate:isOpenCloseAnimationAllowed()
 		end
 
 		children.OpenStateChangedCount += 1
 
-		local v31 = visible ~= children.Visible
+		local v19 = visible ~= children.Visible
 		children.Visible = visible
 
-		if v7.FFlagEnableInGameMenuDurationLogger and v31 and not visible then
+		if v3.FFlagEnableInGameMenuDurationLogger and v19 and not visible then
 			PerfUtils.menuClose()
 		end
 
@@ -4051,7 +3668,7 @@ local function CreateSettingsHub()
 			children.BackBarVisibleConnection = nil
 		end
 
-		if v7.EngineFeatureTeleportHistoryButtons and children.FrontBarVisibleConnection then
+		if v3.EngineFeatureTeleportHistoryButtons and children.FrontBarVisibleConnection then
 			children.FrontBarVisibleConnection:disconnect()
 			children.FrontBarVisibleConnection = nil
 		end
@@ -4085,45 +3702,38 @@ local function CreateSettingsHub()
 			children.TabConnection = nil
 		end
 
-		local PlayerListManager = require(robloxGui.Modules.PlayerList.PlayerListManager)
+		local PlayerListManager = require(RobloxGui.Modules.PlayerList.PlayerListManager)
 
-		if v7.FFlagSettingsHubIndependentBackgroundVisibility then
-			fn8(children.Visible, p, v30)
+		if v3.FFlagSettingsHubIndependentBackgroundVisibility then
+			fn6(children.Visible, p, v18)
 		end
 
 		if children.Visible then
-			children.ResizedConnection = robloxGui.Changed:connect(function(p3)
+			children.ResizedConnection = RobloxGui.Changed:connect(function(p3)
 				if p3 == "AbsoluteSize" then
 					onScreenSizeChanged(FFlagKeepSideSheetOpenBesideMenu and true or nil)
 				end
 			end)
 
-			if v7.FFlagMenuButtonsMountWithIEM then
-				if
-					v7.FFlagRelocateMobileMenuButtons
-					and (v7.FIntRelocateMobileMenuButtonsVariant == 1 or v7.FIntRelocateMobileMenuButtonsVariant == 3 or v7.FIntRelocateMobileMenuButtonsVariant == 2 and not Utility:IsSmallTouchScreen())
-				then
-					fn()
-				end
-
-				if
-					v7.FFlagRelocateMobileMenuButtons
-					and v7.FIntRelocateMobileMenuButtonsVariant == 2
-					and Utility:IsSmallTouchScreen()
-					and children.PlayersPage
-				then
+			if Utility:IsSmallTouchScreen() then
+				if children.PlayersPage then
 					children.PlayersPage:CreateMenuButtonsContainer()
 				end
+			else
+				mountMenuButtons()
 			end
 
-			if not v7.FFlagAddTraversalBackButton then
-				if children.BackBarRef:getValue() then
+			if not v3.FFlagAddTraversalBackButton then
+				if
+					(not v3.FFlagMoveTraversalButtonToSideSheet or children.BackBarRef)
+					and children.BackBarRef:getValue()
+				then
 					children.BackBarVisibleConnection = children.BackBarRef:getValue():GetPropertyChangedSignal("Visible"):connect(function()
 						onScreenSizeChanged()
 					end)
 				end
 
-				if v7.EngineFeatureTeleportHistoryButtons and children.FrontBarRef:getValue() then
+				if v3.EngineFeatureTeleportHistoryButtons and children.FrontBarRef:getValue() then
 					children.FrontBarVisibleConnection = children.FrontBarRef:getValue():GetPropertyChangedSignal("Visible"):connect(function()
 						onScreenSizeChanged()
 					end)
@@ -4146,7 +3756,7 @@ local function CreateSettingsHub()
 			if p or not children.Shield:IsDescendantOf(game) then
 				children.Shield.Position = UDim2.new(0, 0, 0, 0)
 
-				if not v7.FFlagSettingsHubIndependentBackgroundVisibility and children.DarkenBackground then
+				if not v3.FFlagSettingsHubIndependentBackgroundVisibility and children.DarkenBackground then
 					if children.DarkenBackgroundTween then
 						children.DarkenBackgroundTween:Cancel()
 						children.DarkenBackgroundTween = nil
@@ -4188,7 +3798,7 @@ local function CreateSettingsHub()
 						children.CanvasGroup.Visible = false
 					end)
 
-					if v7.FFlagEnableInGameMenuDurationLogger then
+					if v3.FFlagEnableInGameMenuDurationLogger then
 						PerfUtils.menuOpenComplete()
 					end
 				else
@@ -4199,14 +3809,14 @@ local function CreateSettingsHub()
 						shieldOpenTweenTime,
 						true,
 						function()
-							if v7.FFlagEnableInGameMenuDurationLogger then
+							if v3.FFlagEnableInGameMenuDurationLogger then
 								PerfUtils.menuOpenComplete()
 							end
 						end
 					)
 				end
 
-				if not v7.FFlagSettingsHubIndependentBackgroundVisibility and children.DarkenBackground then
+				if not v3.FFlagSettingsHubIndependentBackgroundVisibility and children.DarkenBackground then
 					local tweenInfo = TweenInfo.new(
 						shieldOpenTweenTime,
 						Enum.EasingStyle.Quad,
@@ -4224,7 +3834,7 @@ local function CreateSettingsHub()
 				end
 			end
 
-			local fn9 = v7.isInExperienceUIVREnabled and function(p3, p4, p5)
+			local fn7 = v3.isInExperienceUIVREnabled and function(p3, p4, p5)
 				if children.SettingsUIDelegate:isInputEventNeededBySettings(p3, p4, p5) then
 					return Enum.ContextActionResult.Pass
 				end
@@ -4234,7 +3844,7 @@ local function CreateSettingsHub()
 
 			ContextActionService:BindCoreAction(
 				"RbxSettingsHubStopCharacter",
-				fn9,
+				fn7,
 				false,
 				Enum.PlayerActions.CharacterForward,
 				Enum.PlayerActions.CharacterBackward,
@@ -4253,7 +3863,7 @@ local function CreateSettingsHub()
 			if not isSideSheetEnabled then
 				ContextActionService:BindCoreAction(
 					"RbxSettingsHubSwitchTab",
-					fn4,
+					fn2,
 					false,
 					Enum.KeyCode.ButtonR1,
 					Enum.KeyCode.ButtonL1
@@ -4262,32 +3872,43 @@ local function CreateSettingsHub()
 
 			ContextActionService:BindCoreAction(
 				"RbxSettingsScrollHotkey",
-				fn6,
+				fn4,
 				false,
 				Enum.KeyCode.PageUp,
 				Enum.KeyCode.PageDown
 			)
+			local v20 = nil or children.Pages.CurrentPage
+			local v21
 
-			if shouldShowBottomBar() then
-				setBottomBarBindings()
+			if
+				(Utility:IsPortrait() or Utility:IsSmallTouchScreen()) and not Theme.AlwaysShowBottomBar()
+				or v20 == nil
+			then
+				v21 = false
+			else
+				v21 = v20.ShouldShowBottomBar == true
+			end
+
+			if v21 then
+				setBottomBarBindings() -- inferred equivalent call
 				setBottomBarSelection(children.Pages.CurrentPage)
 			end
 
-			if v7.ChromeEnabled and v7.FFlagEnableConsoleExpControls then
-				local Service = require(robloxGui.Modules.Chrome.Service)
-				local Constants3 = require(robloxGui.Modules.Chrome.ChromeShared.Unibar.Constants)
+			if v3.ChromeEnabled and v3.FFlagEnableConsoleExpControls then
+				local Service = require(RobloxGui.Modules.Chrome.Service)
+				local Constants3 = require(RobloxGui.Modules.Chrome.ChromeShared.Unibar.Constants)
 				Service:setShortcutBar(Constants3.TILTMENU_SHORTCUTBAR_ID)
 			end
 
 			if not isSideSheetEnabled then
-				children.TabConnection = UserInputService.InputBegan:connect(fn5)
+				children.TabConnection = UserInputService.InputBegan:connect(fn3)
 			end
 
 			setOverrideMouseIconBehavior()
 			lastInputTypeChangedConnection = UserInputService.LastInputTypeChanged:connect(setOverrideMouseIconBehavior)
 
 			if UserInputService.MouseEnabled and not VRService.VREnabled then
-				mouseIconOverrideService.push(named, Enum.OverrideMouseIconBehavior.ForceShow)
+				MouseIconOverrideService.push(named, Enum.OverrideMouseIconBehavior.ForceShow)
 			end
 
 			children:CloseReactPage()
@@ -4300,11 +3921,11 @@ local function CreateSettingsHub()
 			end
 
 			if
-				not v7.isInExperienceUIVREnabled
-				or v7.InExperienceUIVRIXP:isMovePanelToCenter()
+				not v3.isInExperienceUIVREnabled
+				or v3.InExperienceUIVRIXP:isMovePanelToCenter()
 				or not VRService.VREnabled
 			then
-				if v7.FFlagAddNewPlayerListMobileFocusNav then
+				if v3.FFlagAddNewPlayerListMobileFocusNav then
 					if PlayerListManager:GetIsModal() then
 						PlayerListManager:SetVisibility(false)
 					else
@@ -4314,14 +3935,14 @@ local function CreateSettingsHub()
 					PlayerListManager:HideTemp("SettingsMenu", true)
 				end
 
-				if not (v7.isInExperienceUIVREnabled and v7.InExperienceUIVRIXP:isMovePanelToCenter() and v7.FFlagSpatialUIFixMenuPanelChatExclusive and VRService.VREnabled) then
+				if not (v3.isInExperienceUIVREnabled and v3.InExperienceUIVRIXP:isMovePanelToCenter() and v3.FFlagSpatialUIFixMenuPanelChatExclusive and VRService.VREnabled) then
 					ChatSelector:HideTemp("SettingsMenu", true)
 				end
 
 				if FFlagEnableNewBackpack then
 					features.setVisibility(features.FeatureName.Backpack, false)
 				else
-					local BackpackScript = require(robloxGui.Modules.BackpackScript)
+					local BackpackScript = require(RobloxGui.Modules.BackpackScript)
 
 					if BackpackScript.IsOpen then
 						BackpackScript:OpenClose()
@@ -4329,16 +3950,16 @@ local function CreateSettingsHub()
 				end
 			end
 
-			if v7.GetFFlagEnableAppChatInExperience() and InExperienceAppChatModal:getVisible() then
-				v11 = true
+			if v3.GetFFlagEnableAppChatInExperience() and InExperienceAppChatModal:getVisible() then
+				v6 = true
 				InExperienceAppChatModal.default:setVisible(false)
 			end
 
-			if not v7.isInExperienceUIVREnabled then
+			if not v3.isInExperienceUIVREnabled then
 				if FFlagEnableNewBackpack then
 					features.setVisibility(features.FeatureName.Backpack, false)
 				else
-					local BackpackScript = require(robloxGui.Modules.BackpackScript)
+					local BackpackScript = require(RobloxGui.Modules.BackpackScript)
 
 					if BackpackScript.IsOpen then
 						BackpackScript:OpenClose()
@@ -4349,30 +3970,25 @@ local function CreateSettingsHub()
 			children.GameSettingsPage:OpenSettingsPage()
 		else
 			children.CurrentPageSignal:fire("")
+			unmountMenuButtons() -- inferred equivalent call
 
-			if v7.FFlagMenuButtonsMountWithIEM and v7.FFlagRelocateMobileMenuButtons then
-				if v7.FIntRelocateMobileMenuButtonsVariant ~= 0 then
-					fn2()
-				end
-
-				if v7.FIntRelocateMobileMenuButtonsVariant == 2 and children.PlayersPage then
-					children.PlayersPage:UnmountMenuButtonsContainer()
-				end
+			if children.PlayersPage then
+				children.PlayersPage:UnmountMenuButtonsContainer()
 			end
 
-			if v7.ChromeEnabled and v7.FFlagEnableConsoleExpControls then
-				local Service = require(robloxGui.Modules.Chrome.Service)
+			if v3.ChromeEnabled and v3.FFlagEnableConsoleExpControls then
+				local Service = require(RobloxGui.Modules.Chrome.Service)
 				Service:setShortcutBar(nil)
 			end
 
-			if v7.GetFFlagEnableAppChatInExperience() and v11 then
-				v11 = false
+			if v3.GetFFlagEnableAppChatInExperience() and v6 then
+				v6 = false
 			end
 
-			if v7.isInExperienceUIVREnabled and v7.InExperienceUIVRIXP:isMovePanelToCenter() then
+			if v3.isInExperienceUIVREnabled and v3.InExperienceUIVRIXP:isMovePanelToCenter() then
 				PlayerListManager:HideTemp("SettingsMenu", false)
 
-				if not (v7.FFlagSpatialUIFixMenuPanelChatExclusive and VRService.VREnabled) then
+				if not (v3.FFlagSpatialUIFixMenuPanelChatExclusive and VRService.VREnabled) then
 					ChatSelector:HideTemp("SettingsMenu", false)
 				end
 			end
@@ -4384,11 +4000,11 @@ local function CreateSettingsHub()
 				GuiService:SetMenuIsOpen(false, "SettingsHub")
 				ExperienceMenuSessionManagerInstance:CloseExperienceMenu()
 
-				if v7.FFlagEnableInGameMenuDurationLogger then
+				if v3.FFlagEnableInGameMenuDurationLogger then
 					PerfUtils.menuCloseComplete()
 				end
 
-				if not v7.FFlagSettingsHubIndependentBackgroundVisibility and children.DarkenBackground then
+				if not v3.FFlagSettingsHubIndependentBackgroundVisibility and children.DarkenBackground then
 					if children.DarkenBackgroundTween then
 						children.DarkenBackgroundTween:Cancel()
 						children.DarkenBackgroundTween = nil
@@ -4397,14 +4013,14 @@ local function CreateSettingsHub()
 					children.DarkenBackground.BackgroundTransparency = 1
 				end
 			else
-				local v32 = not Constants and 0.4 or Constants.ShieldCloseAnimationTweenTime
+				local v20 = not Constants and 0.4 or Constants.ShieldCloseAnimationTweenTime
 
-				if shouldCloseShieldWithSideSheet(v30) then -- inferred equivalent call
-					v32 = getSideSheetAnimationDuration()
+				if shouldCloseShieldWithSideSheet(v18) then -- inferred equivalent call
+					v20 = getSideSheetAnimationDuration()
 				end
 
 				local function handleShieldClose()
-					if not v7.FFlagAddTraversalBackButton then
+					if not v3.FFlagAddTraversalBackButton then
 						children.SettingsShowSignal:fire(children.Visible)
 					end
 
@@ -4413,12 +4029,12 @@ local function CreateSettingsHub()
 						ExperienceMenuSessionManagerInstance:CloseExperienceMenu()
 					end
 
-					if v7.FFlagEnableInGameMenuDurationLogger then
+					if v3.FFlagEnableInGameMenuDurationLogger then
 						PerfUtils.menuCloseComplete()
 					end
 				end
 
-				if v7.FFlagAddTraversalBackButton then
+				if v3.FFlagAddTraversalBackButton then
 					children.SettingsShowSignal:fire(children.Visible)
 				end
 
@@ -4455,28 +4071,28 @@ local function CreateSettingsHub()
 
 					handleShieldClose()
 				else
-					if v7.ChromeEnabled and v7.FFlagEnableConsoleExpControls then
-						local Service = require(robloxGui.Modules.Chrome.Service)
+					if v3.ChromeEnabled and v3.FFlagEnableConsoleExpControls then
+						local Service = require(RobloxGui.Modules.Chrome.Service)
 						Service:setShortcutBar(nil)
 					end
 
-					local v40 = Enum.EasingDirection.In
-					local v41 = Enum.EasingStyle.Quad
-					v30 = shouldCloseShieldWithSideSheet(v30) -- inferred equivalent call
+					local v21 = Enum.EasingDirection.In
+					local v22 = Enum.EasingStyle.Quad
+					v18 = shouldCloseShieldWithSideSheet(v18) -- inferred equivalent call
 
-					if v30 then
-						v40 = Enum.EasingDirection.Out
-						v41 = Enum.EasingStyle.Quart
+					if v18 then
+						v21 = Enum.EasingDirection.Out
+						v22 = Enum.EasingStyle.Quart
 					end
 
-					children.Shield:TweenPositionInternal(SHIELD_INACTIVE_POSITION, v40, v41, v32, true, function()
+					children.Shield:TweenPositionInternal(SHIELD_INACTIVE_POSITION, v21, v22, v20, true, function()
 						children.Shield.Visible = children.Visible
 						handleShieldClose()
 					end)
 				end
 
-				if not v7.FFlagSettingsHubIndependentBackgroundVisibility and children.DarkenBackground then
-					local tweenInfo = TweenInfo.new(v32, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+				if not v3.FFlagSettingsHubIndependentBackgroundVisibility and children.DarkenBackground then
+					local tweenInfo = TweenInfo.new(v20, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
 
 					if children.DarkenBackgroundTween then
 						children.DarkenBackgroundTween:Cancel()
@@ -4493,8 +4109,8 @@ local function CreateSettingsHub()
 				lastInputTypeChangedConnection:disconnect()
 			end
 
-			if v7.isInExperienceUIVREnabled then
-				if not (v7.InExperienceUIVRIXP:isMovePanelToCenter() or VRService.VREnabled) then
+			if v3.isInExperienceUIVREnabled then
+				if not (v3.InExperienceUIVRIXP:isMovePanelToCenter() or VRService.VREnabled) then
 					PlayerListManager:HideTemp("SettingsMenu", false)
 					ChatSelector:HideTemp("SettingsMenu", false)
 				end
@@ -4505,7 +4121,7 @@ local function CreateSettingsHub()
 			end
 
 			if not VRService.VREnabled then
-				mouseIconOverrideService.pop(named)
+				MouseIconOverrideService.pop(named)
 			end
 
 			children:CloseReactPage()
@@ -4518,29 +4134,28 @@ local function CreateSettingsHub()
 
 			ContextActionService:UnbindCoreAction("RbxSettingsHubStopCharacter")
 			ContextActionService:UnbindCoreAction("RbxSettingsScrollHotkey")
-
-			removeBottomBarBindings(0.4)
+			removeBottomBarBindings(0.4) -- inferred equivalent call
 			GuiService.SelectedCoreObject = nil
 
 			children.GameSettingsPage:CloseSettingsPage()
 		end
 
-		local v32 = {
+		local v20 = {
 			source = source,
 			playsessionid = children.playSessionId,
 			universeid = tostring(game.GameId)
 		}
 
-		if v31 then
+		if v19 then
 			if visible then
 				RbxAnalyticsService:SetRBXEventStream(
 					Constants.AnalyticsTargetName,
 					Constants.AnalyticsMenuOpenName,
 					Constants.AnalyticsMenuActionName,
-					v32
+					v20
 				)
 
-				if v7.GetFFlagEnableLeaveGameUpsellEntrypoint() then
+				if v3.GetFFlagEnableLeaveGameUpsellEntrypoint() then
 					task.spawn(checkLeaveGameUpsell)
 				end
 			else
@@ -4548,7 +4163,7 @@ local function CreateSettingsHub()
 					Constants.AnalyticsTargetName,
 					Constants.AnalyticsMenuCloseName,
 					Constants.AnalyticsMenuActionName,
-					v32
+					v20
 				)
 			end
 		end
@@ -4571,7 +4186,7 @@ local function CreateSettingsHub()
 			return
 		end
 
-		fn8(p, p2)
+		fn6(p, p2)
 	end
 
 	function children.GetVisibility(_)
@@ -4613,17 +4228,21 @@ local function CreateSettingsHub()
 				end
 
 				local currentPageName = getCurrentPageName() -- inferred equivalent call
-				local v24 = doesMenuStayOpenAloneOnSideSheetRelease(
+				local v12 = doesMenuStayOpenAloneOnSideSheetRelease(
 					children.Visible,
 					currentPageName,
-					robloxGui.AbsoluteSize.X
+					RobloxGui.AbsoluteSize.X
 				)
-				local v25 = InExperienceAppChatModal:getVisible()
+				local v13 = InExperienceAppChatModal:getVisible()
 					and getWindowShownBesideSideSheet(false) ~= IntegrationIds.ConnectDropdown
 
-				if not (v24 or v25) then
+				if not (v12 or v13) then
 					fadeDarkenBackgroundWithSideSheet(false)
 				end
+			end
+
+			if v3.FFlagSideSheetScrimCoversSafeZone and children._updateSystemScrimVisibility then
+				children._updateSystemScrimVisibility()
 			end
 		end)
 	end
@@ -4635,52 +4254,52 @@ local function CreateSettingsHub()
 	end
 
 	function children:InviteToGame()
-		local v24 = FFlagKeepSideSheetOpenBesideMenu
+		local v12 = FFlagKeepSideSheetOpenBesideMenu
 			and getWindowShownBesideSideSheet(false) == IntegrationIds.InviteFriends
 
-		local v25 = FFlagKeepSideSheetOpenBesideMenu and not v24 and children.Visible and shouldInsetMenuForSideSheet()
-		local v26 = false
+		local v13 = FFlagKeepSideSheetOpenBesideMenu and not v12 and children.Visible and shouldInsetMenuForSideSheet()
+		local v14 = false
 		local function releaseUnpositionableInviteClaim() -- 2 equivalent calls inferred from this helper
-			if v24 then
+			if v12 then
 				setWindowShownBesideSideSheet(nil)
 			end
 		end
 
-		if game:GetEngineFeature("PlatformFriendsService") and v9 and v9:IsInviteFriendsEnabled() then
+		if game:GetEngineFeature("PlatformFriendsService") and v5 and v5:IsInviteFriendsEnabled() then
 			if FFlagKeepSideSheetOpenBesideMenu then
 				releaseUnpositionableInviteClaim() -- inferred equivalent call
 			end
 
-			v9:ShowInviteFriendsUI()
+			v5:ShowInviteFriendsUI()
 		elseif UserInputService:GetPlatform() == Enum.Platform.XBoxOne then
 			if FFlagKeepSideSheetOpenBesideMenu then
 				releaseUnpositionableInviteClaim() -- inferred equivalent call
 			end
 
-			if v8 then
-				v8:PopupGameInviteUI()
+			if v4 then
+				v4:PopupGameInviteUI()
 			end
 		else
-			if v25 then
+			if v13 then
 				setDidSideSheetOpenWithPeoplePage(false)
 				setWindowShownBesideSideSheet(IntegrationIds.InviteFriends)
 				children:ReplaceWithWindowBesideSideSheet()
 				children:SetVisibility(false)
-				v26 = true
-			elseif not v24 and (not v7.FFlagAddInviteFriendsIntegration or children.Visible) then
+				v14 = true
+			elseif not v12 and (not v3.FFlagAddInviteFriendsIntegration or children.Visible) then
 				children:ToggleVisibility()
 			end
 
-			gameInviteModalManager:openModal({ trigger = gameInviteConstants.Triggers.GameMenu })
+			GameInviteModalManager:openModal({ trigger = GameInviteConstants.Triggers.GameMenu })
 
-			if v7.FFlagEnableConsoleExpControls and v7.ChromeEnabled then
-				local Service = require(robloxGui.Modules.Chrome.Service)
+			if v3.FFlagEnableConsoleExpControls and v3.ChromeEnabled then
+				local Service = require(RobloxGui.Modules.Chrome.Service)
 				Service:setShortcutBar(nil)
 			end
 		end
 
 		if FFlagKeepSideSheetOpenBesideMenu then
-			if shouldDismissPairedSideSheetAfterInvite(isSideSheetPairedWithPeoplePage(), v24, v26) then -- inferred equivalent call
+			if shouldDismissPairedSideSheetAfterInvite(isSideSheetPairedWithPeoplePage(), v12, v14) then -- inferred equivalent call
 				toggleSideSheet(false)
 			end
 		elseif isSideSheetPairedWithPeoplePage() then -- inferred equivalent call
@@ -4690,33 +4309,33 @@ local function CreateSettingsHub()
 
 	function children:PopMenu(_, p, p2)
 		if children.MenuStack and #children.MenuStack > 0 then
-			local v24 = children.MenuStack[#children.MenuStack]
+			local v12 = children.MenuStack[#children.MenuStack]
 
-			if type(v24) ~= "table" then
-				poppedMenu:Fire(v24)
+			if type(v12) ~= "table" then
+				poppedMenu:Fire(v12)
 			end
 
 			table.remove(children.MenuStack, #children.MenuStack)
 			children:SwitchToPage(children.MenuStack[#children.MenuStack], true, 1, p)
 
 			if #children.MenuStack == 0 then
-				if v7.FFlagAddUILessMode then
+				if v3.FFlagAddUILessMode then
 					children:SetVisibility(false, nil, nil, nil, p2)
 				else
 					children:SetVisibility(false)
 				end
 
 				children.Pages.CurrentPage:Hide(0, 0, nil, nil, children.PageViewInnerFrame)
-			elseif v7.ChromeEnabled and v7.FFlagEnableConsoleExpControls then
-				local Service = require(robloxGui.Modules.Chrome.Service)
-				local Constants3 = require(robloxGui.Modules.Chrome.ChromeShared.Unibar.Constants)
+			elseif v3.ChromeEnabled and v3.FFlagEnableConsoleExpControls then
+				local Service = require(RobloxGui.Modules.Chrome.Service)
+				local Constants3 = require(RobloxGui.Modules.Chrome.ChromeShared.Unibar.Constants)
 				Service:setShortcutBar(Constants3.TILTMENU_SHORTCUTBAR_ID)
 			end
 		else
 			children.MenuStack = {}
 			poppedMenu:Fire()
 
-			if v7.FFlagAddUILessMode then
+			if v3.FFlagAddUILessMode then
 				children:ToggleVisibility(nil, p2)
 			else
 				children:ToggleVisibility(p2)
@@ -4797,7 +4416,7 @@ local function CreateSettingsHub()
 
 	children.GameSettingsPageReorderIXPFetched = false
 	local settingsShowSignalConnection = nil
-	local v24 = nil
+	local v12 = nil
 	local function enableVR()
 		local VrCommon2 = require(CorePackages.Workspace.Packages.VrCommon)
 		local vrHub = VrCommon2.VRHub
@@ -4833,7 +4452,7 @@ local function CreateSettingsHub()
 		end)
 	end
 	local function disableVR()
-		children.ClippingShield.Parent = robloxGui
+		children.ClippingShield.Parent = RobloxGui
 		children.Shield.Parent.ClipsDescendants = true
 		children.VRShield.Visible = false
 		children:ShowShield()
@@ -4843,9 +4462,9 @@ local function CreateSettingsHub()
 			settingsShowSignalConnection = nil
 		end
 
-		if v24 then
-			v24:disconnect()
-			v24 = nil
+		if v12 then
+			v12:disconnect()
+			v12 = nil
 		end
 
 		local VrCommon2 = require(CorePackages.Workspace.Packages.VrCommon)
@@ -4855,20 +4474,19 @@ local function CreateSettingsHub()
 	local function refreshForSpatialUI() -- 2 equivalent calls inferred from this helper
 		onScreenSizeChanged()
 		onPreferredTransparencyChanged() -- inferred equivalent call
-		resizeBottomBarButtons()
 	end
 
 	local function OnVREnabled(p)
 		if p == "VREnabled" then
 			if UserInputService.VREnabled then
-				if not v7.isInExperienceUIVREnabled then
+				if not v3.isInExperienceUIVREnabled then
 					enableVR()
 					return
 				end
 
 				children.SettingsUIDelegate:enableVR()
 				refreshForSpatialUI() -- inferred equivalent call
-			elseif v7.isInExperienceUIVREnabled then
+			elseif v3.isInExperienceUIVREnabled then
 				children.SettingsUIDelegate:disableVR()
 				refreshForSpatialUI() -- inferred equivalent call
 			else
@@ -4885,97 +4503,88 @@ local function CreateSettingsHub()
 		children.LeaveGamePage:SetHub(children)
 	end
 
-	if v7.GetFFlagEnableLeaveGameUpsellEntrypoint() then
+	if v3.GetFFlagEnableLeaveGameUpsellEntrypoint() then
 		children.LeaveGameUpsellPage:SetHub(children)
 	end
 
-	children.GameSettingsPage = require(robloxGui.Modules.Settings.Pages.GameSettingsWrapper)
+	children.GameSettingsPage = require(RobloxGui.Modules.Settings.Pages.GameSettingsWrapper)
 	children.GameSettingsPage:SetHub(children)
 
-	children.ReportAbusePage = require(robloxGui.Modules.Settings.Pages.ReportAbuseMenuContainerPage)
+	children.ReportAbusePage = require(RobloxGui.Modules.Settings.Pages.ReportAbuseMenuContainerPage)
 	children.ReportAbusePage:SetHub(children)
 
-	children.ReportSentPage = require(robloxGui.Modules.Settings.Pages.ReportSentPage)
+	children.ReportSentPage = require(RobloxGui.Modules.Settings.Pages.ReportSentPage)
 	children.ReportSentPage:SetHub(children)
 
-	children.ReportSentPageV2 = require(robloxGui.Modules.Settings.Pages.ReportSentPageV2)
+	children.ReportSentPageV2 = require(RobloxGui.Modules.Settings.Pages.ReportSentPageV2)
 	children.ReportSentPageV2:SetHub(children)
 
-	children.HelpPage = require(robloxGui.Modules.Settings.Pages.HelpWrapper)
+	children.HelpPage = require(RobloxGui.Modules.Settings.Pages.HelpWrapper)
 	children.HelpPage:SetHub(children)
 
-	if v7.FFlagHelpPageIXPExposure then
+	if v3.FFlagHelpPageIXPExposure then
 		children.HelpPageIXPFetched = false
 	end
 
 	if inExperienceCapabilities.canListPeopleInSameServer then
-		children.PlayersPage = require(robloxGui.Modules.Settings.Pages.PeopleWrapper)
+		children.PlayersPage = require(RobloxGui.Modules.Settings.Pages.PeopleWrapper)
 		children.PlayersPage:SetHub(children)
-
-		if
-			not v7.FFlagMenuButtonsMountWithIEM
-			and v7.FFlagRelocateMobileMenuButtons
-			and v7.FIntRelocateMobileMenuButtonsVariant == 2
-			and Utility:IsSmallTouchScreen()
-		then
-			children.PlayersPage:CreateMenuButtonsContainer()
-		end
 	end
 
-	if v7.FFlagAddIEMProfilePage then
-		children.PlayerProfilePage = require(robloxGui.Modules.Settings.Pages.PlayerProfile)
+	if v3.FFlagAddIEMProfilePage then
+		children.PlayerProfilePage = require(RobloxGui.Modules.Settings.Pages.PlayerProfile)
 	end
 
-	if not v7.isExitModalRemoved and isSubjectToDesktopPolicies() then
-		children.ExitModalPage = require(robloxGui.Modules.Settings.Pages.ExitModal)
+	if not v3.isExitModalRemoved and isSubjectToDesktopPolicies() then
+		children.ExitModalPage = require(RobloxGui.Modules.Settings.Pages.ExitModal)
 		children.ExitModalPage:SetHub(children)
 	end
 
 	if
-		not v7.FFlagRemoveLeaveGameToHomePage
+		not v3.FFlagRemoveLeaveGameToHomePage
 		and isSubjectToDesktopPolicies()
 		and inExperienceCapabilities.canNavigateHome
 	then
-		children.LeaveGameToHomePage = require(robloxGui.Modules.Settings.Pages.LeaveGameToHome)
+		children.LeaveGameToHomePage = require(RobloxGui.Modules.Settings.Pages.LeaveGameToHome)
 		children.LeaveGameToHomePage:SetHub(children)
 	end
 
-	local v25 = CapturesPolicy.PolicyImplementation.read()
-	local v26
+	local v13 = CapturesPolicy.PolicyImplementation.read()
+	local v14
 
-	if v25 then
-		v26 = CapturesPolicy.Mapper(v25).eligibleForCapturesFeature()
+	if v13 then
+		v14 = CapturesPolicy.Mapper(v13).eligibleForCapturesFeature()
 	else
-		v26 = false
+		v14 = false
 	end
 
-	local fFlagFixSpatialUICaptures = v7.isInExperienceUIVREnabled and v7.FFlagFixSpatialUICaptures
-	local v27
+	local fFlagFixSpatialUICaptures = v3.isInExperienceUIVREnabled and v3.FFlagFixSpatialUICaptures
+	local v15
 
-	if v7.FFlagUseUIOverlayForCloudPlay then
-		v27 = getCloudClientService()
+	if v3.FFlagUseUIOverlayForCloudPlay then
+		v15 = getCloudClientService()
 	end
 
-	if v27 and v27.IsCloudClient and not (fFlagFixSpatialUICaptures and isSpatial()) then
-		local CapturesPageWrapper = require(robloxGui.Modules.Settings.Pages.CapturesPageWrapper)
+	if v15 and v15.IsCloudClient and not (fFlagFixSpatialUICaptures and isSpatial()) then
+		local CapturesPageWrapper = require(RobloxGui.Modules.Settings.Pages.CapturesPageWrapper)
 		CapturesPageWrapper:ShowUnavailable(children, children.PageViewClipper)
 		children.CapturesPage = CapturesPageWrapper
-	elseif v26 and not (fFlagFixSpatialUICaptures and isSpatial()) then
-		local CapturesPageWrapper = require(robloxGui.Modules.Settings.Pages.CapturesPageWrapper)
+	elseif v14 and not (fFlagFixSpatialUICaptures and isSpatial()) then
+		local CapturesPageWrapper = require(RobloxGui.Modules.Settings.Pages.CapturesPageWrapper)
 
 		local function closeSettingsMenu()
 			children:SetVisibility(false, true)
 		end
 
 		children.CapturesApp = CapturesApp
-		children.CapturesApp.mountMenuPage(CapturesPageWrapper.Page, closeSettingsMenu, v7.ChromeEnabled)
+		children.CapturesApp.mountMenuPage(CapturesPageWrapper.Page, closeSettingsMenu, v3.ChromeEnabled)
 
 		children.CapturesPage = CapturesPageWrapper
 		children.CapturesPage:ConnectHubToApp(children, children.PageViewClipper, children.CapturesApp)
 	end
 
-	if v7.FFlagIntegrateTraversalHistoryInSideSheet then
-		local TraversalHistoryWrapper = require(robloxGui.Modules.Settings.Pages.TraversalHistoryWrapper)
+	if v3.FFlagIntegrateTraversalHistoryInSideSheet then
+		local TraversalHistoryWrapper = require(RobloxGui.Modules.Settings.Pages.TraversalHistoryWrapper)
 		children.TraversalHistoryPage = TraversalHistoryWrapper()
 		children.TraversalHistoryPage:SetHub(children)
 	end
@@ -4990,7 +4599,7 @@ local function CreateSettingsHub()
 		children:AddPage(children.LeaveGamePage)
 	end
 
-	if v7.GetFFlagEnableLeaveGameUpsellEntrypoint() and children.LeaveGameUpsellPage then
+	if v3.GetFFlagEnableLeaveGameUpsellEntrypoint() and children.LeaveGameUpsellPage then
 		children:AddPage(children.LeaveGameUpsellPage)
 	end
 
@@ -5014,11 +4623,11 @@ local function CreateSettingsHub()
 
 	children:AddPage(children.HelpPage)
 
-	if not v7.isExitModalRemoved and children.ExitModalPage then
+	if not v3.isExitModalRemoved and children.ExitModalPage then
 		children:AddPage(children.ExitModalPage)
 	end
 
-	if not v7.FFlagRemoveLeaveGameToHomePage and children.LeaveGameToHomePage then
+	if not v3.FFlagRemoveLeaveGameToHomePage and children.LeaveGameToHomePage then
 		children:AddPage(children.LeaveGameToHomePage)
 	end
 
@@ -5028,11 +4637,11 @@ local function CreateSettingsHub()
 
 	children:InitInPage(children:GetFirstPageWithTabHeader())
 
-	if not v7.isNewInGameMenuEnabled() and (not v7.FFlagAddUILessMode or v7.FIntAddUILessModeVariant == 0) then
+	if not v3.isNewInGameMenuEnabled() and (not v3.FFlagAddUILessMode or v3.FIntAddUILessModeVariant == 0) then
 		ContextActionService:BindCoreAction("RBXEscapeMainMenu", function(_, p, _)
 			if
 				p ~= Enum.UserInputState.Begin
-				or (v7.FFlagShowSwitchServerButton or isPioneerLaunch())
+				or (v3.FFlagShowSwitchServerButton or isPioneerLaunch())
 				and GetSwitchServerStore(false).isConfirmationOpen(false)
 			then
 				return
@@ -5050,12 +4659,12 @@ local function CreateSettingsHub()
 					end
 				elseif not (children.MenuStack and #children.MenuStack > 0) then
 					toggleSideSheet(true)
-				elseif v7.FFlagAddUILessMode then
+				elseif v3.FFlagAddUILessMode then
 					children:PopMenu(false, true, Constants.AnalyticsMenuOpenTypes.Keyboard)
 				else
 					children:PopMenu(false, true)
 				end
-			elseif v7.FFlagAddUILessMode then
+			elseif v3.FFlagAddUILessMode then
 				children:PopMenu(false, true, Constants.AnalyticsMenuOpenTypes.Keyboard)
 			else
 				children:PopMenu(false, true)
@@ -5072,7 +4681,7 @@ local function CreateSettingsHub()
 
 		if
 			isSideSheetEnabled
-			and (v7.FFlagSideSheetAndroidBack or FFlagSideSheetOpenPeoplePage and (getSideSheetVisibility() or getHasRoomForPeoplePage()) or FFlagKeepSideSheetOpenBesideMenu and getSideSheetVisibility())
+			and (v3.FFlagSideSheetAndroidBack or FFlagSideSheetOpenPeoplePage and (getSideSheetVisibility() or getHasRoomForPeoplePage()) or FFlagKeepSideSheetOpenBesideMenu and getSideSheetVisibility())
 		then
 			if getSideSheetVisibility() then
 				if
@@ -5123,13 +4732,13 @@ local function CreateSettingsHub()
 		end
 
 		flag = true
-		IXPServiceWrapper:LogFlagLinkedUserLayerExposure(v7.GetFStringExitModalIXPLayer())
+		IXPServiceWrapper:LogFlagLinkedUserLayerExposure(v3.GetFStringExitModalIXPLayer())
 	end
 
-	if v7.isExitModalRemoved and isSubjectToDesktopPolicies() then
+	if v3.isExitModalRemoved and isSubjectToDesktopPolicies() then
 		local GuiService2 = game:GetService("GuiService")
 		GuiService2.NativeClose:Connect(function()
-			if v7.FFlagEnableExitModalExposure then
+			if v3.FFlagEnableExitModalExposure then
 				logExitModalIXPExposureOnce() -- inferred equivalent call
 			end
 
@@ -5139,7 +4748,7 @@ local function CreateSettingsHub()
 		if children.FullScreenTitleBar then
 			children.FullScreenTitleBar = SettingsFullScreenTitleBar.update(children.FullScreenTitleBar, {
 				onClose = function()
-					if v7.FFlagEnableExitModalExposure then
+					if v3.FFlagEnableExitModalExposure then
 						logExitModalIXPExposureOnce() -- inferred equivalent call
 					end
 
@@ -5149,7 +4758,7 @@ local function CreateSettingsHub()
 		end
 	elseif children.ExitModalPage then
 		local function showExitModal()
-			if v7.FFlagEnableExitModalExposure then
+			if v3.FFlagEnableExitModalExposure then
 				logExitModalIXPExposureOnce() -- inferred equivalent call
 			end
 
@@ -5172,20 +4781,14 @@ local function CreateSettingsHub()
 				return
 			end
 
-			if v7.FFlagEnableInGameMenuDurationLogger then
+			if v3.FFlagEnableInGameMenuDurationLogger then
 				PerfUtils.leavingGame()
 			end
 
-			if v7.FFlagRelocateMobileMenuButtons and v7.FIntRelocateMobileMenuButtonsVariant ~= 0 then
-				fn2()
+			unmountMenuButtons() -- inferred equivalent call
 
-				if
-					v7.FFlagMenuButtonsMountWithIEM
-					and v7.FIntRelocateMobileMenuButtonsVariant == 2
-					and children.PlayersPage
-				then
-					children.PlayersPage:UnmountMenuButtonsContainer()
-				end
+			if children.PlayersPage then
+				children.PlayersPage:UnmountMenuButtonsContainer()
 			end
 
 			children.ExitModalPage.LeaveAppFunc(true)
@@ -5201,13 +4804,13 @@ local function CreateSettingsHub()
 		end
 	end
 
-	if v7.GetFFlagEnableAppChatInExperience() then
+	if v3.GetFFlagEnableAppChatInExperience() then
 		local eventConnection2 = nil
 
 		children.SettingsShowSignal:connect(function(p)
 			if p then
 				eventConnection2 = InExperienceAppChatModal.default.visibilitySignal.Event:Connect(function(p2)
-					if v7.FFlagAppChatLeaveMenuHandoffToSideSheet and isAppChatShownBesideSideSheet() then
+					if v3.FFlagAppChatLeaveMenuHandoffToSideSheet and isAppChatShownBesideSideSheet() then
 						return
 					end
 
@@ -5227,48 +4830,6 @@ local function CreateSettingsHub()
 		Parent = children.ClippingShield
 	})
 
-	local buttonsContainer = children.PlayersPage.ButtonsContainer
-	local leaveButtonButton
-
-	if buttonsContainer then
-		leaveButtonButton = buttonsContainer:FindFirstChild("LeaveButtonButton", true)
-	end
-
-	local leaveGameButton
-
-	if v7.FFlagAddTraversalHistory then
-		leaveGameButton = children.LeaveGameButton
-	end
-
-	local function fn9(props)
-		local state, setState = React.useState(props.showSignal(false) and children.Visible)
-		React.useEffect(function()
-			local effect = Signals.createEffect(function(p)
-				setState(props.showSignal(p) and children.Visible)
-			end)
-			local settingsShowSignalConnection2 = children.SettingsShowSignal:connect(function(p)
-				setState(props.showSignal(false) and p)
-			end)
-
-			return function()
-				effect()
-				settingsShowSignalConnection2:Disconnect()
-			end
-		end, {})
-
-		return v7.FFlagAddTraversalHistory
-			and not (v7.isInExperienceUIVREnabled and isSpatial())
-			and props.parent
-			and state
-			and React.createElement(PortalWithFoundationStylelink, { parent = props.parent }, {
-				TraversalHistoryMenu = React.createElement(TraversalHistoryMenu, {
-					anchorParent = props.parent,
-					currentPageChangeSignal = props.currentPageChangeSignal,
-					menuSide = props.menuSide
-				})
-			})
-	end
-
 	ReactRoblox.createRoot(children.InExperienceMenuReact):render(React.createElement(InExperienceMenuReact, nil, {
 		InExperienceMenuReactPage = React.createElement(InExperienceMenuReactPage, {
 			onMount = function()
@@ -5279,20 +4840,6 @@ local function CreateSettingsHub()
 				ReactPageSignal(false).setCurrentReactPage(nil)
 			end,
 			mountTo = children.ReactPage
-		}),
-		TraversalHistoryMenuBottomBar = React.createElement(fn9, {
-			showSignal = children.showBottomBarSignal,
-			parent = leaveGameButton,
-			menuSide = Foundation.Enums.PopoverSide.Top,
-			currentPageChangeSignal = children.CurrentPageSignal
-		}),
-		TraversalHistoryMenuMobileButton = React.createElement(fn9, {
-			showSignal = Signals.createComputed(function(p): boolean
-				return not children.showBottomBarSignal(p)
-			end),
-			parent = leaveButtonButton,
-			menuSide = Foundation.Enums.PopoverSide.Bottom,
-			currentPageChangeSignal = children.CurrentPageSignal
 		})
 	}))
 
@@ -5316,15 +4863,15 @@ end)
 local instance = CreateSettingsHub()
 
 if FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu then
-	v5(instance)
+	setupPeoplePageOpenTracking(instance)
 end
 
 if FFlagSideSheetOpenPeoplePage then
-	v2(instance)
+	setupInGameMenuPeoplePageActions(instance)
 end
 
 if FFlagKeepSideSheetOpenBesideMenu then
-	v3(instance)
+	setupMenuBesideSideSheet(instance)
 end
 
 function SettingsHub:GetExperienceControlStore()
@@ -5351,7 +4898,7 @@ function SettingsHub:SwitchToPage(p, p2, p3, p4)
 	end
 end
 
-if v7.FFlagAddUILessMode and v7.FIntAddUILessModeVariant ~= 0 then
+if v3.FFlagAddUILessMode and v3.FIntAddUILessModeVariant ~= 0 then
 	function SettingsHub:PopMenu(p, p2, p3)
 		return instance:PopMenu(p, p2, p3)
 	end
@@ -5381,7 +4928,7 @@ function SettingsHub:SwitchToReactPage(p, p2, p3)
 	instance:SwitchToReactPage(p, p2, p3)
 end
 
-if v7.FFlagAddInviteFriendsIntegration then
+if v3.FFlagAddInviteFriendsIntegration then
 	function SettingsHub:InviteToGame()
 		instance:InviteToGame()
 	end

@@ -62,10 +62,15 @@ local ExpChatPresetChatEmojiEffectExperimentation = SocialExperiments.ExpChatPre
 local logPresetChatEmojiEffectExposure = require(ExpChat.PresetChat.logPresetChatEmojiEffectExposure)
 local FFlagExpChatRenderHistoricalMessages = require(ExpChat.Flags.FFlagExpChatRenderHistoricalMessages)
 local FFlagExpChatMessageHistoryExperiment = SharedFlags.FFlagExpChatMessageHistoryExperiment
+local FFlagChatTranslationReadsUserGameSettings = SharedFlags.FFlagChatTranslationReadsUserGameSettings
 local SocialExperiments2 = require(parent.SocialExperiments)
 local ExpChatMessageHistoryExperimentation = SocialExperiments2.ExpChatMessageHistoryExperimentation
 
 function getChatTranslationEnabled()
+	if FFlagChatTranslationReadsUserGameSettings then
+		return UserSettings().GameSettings.ChatTranslationEnabled
+	end
+
 	return TextChatService.ChatTranslationEnabled
 end
 

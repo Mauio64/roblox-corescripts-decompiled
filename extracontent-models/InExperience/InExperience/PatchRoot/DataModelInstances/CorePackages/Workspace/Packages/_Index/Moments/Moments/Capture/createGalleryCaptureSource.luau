@@ -5,6 +5,8 @@ local SharedFlags = require(parent.SharedFlags)
 local Signals = require(parent.Signals)
 
 local FFlagMomentsCreationEntryOutcome = require(Moments.Flags.FFlagMomentsCreationEntryOutcome)
+local MomentsCommon = require(parent.MomentsCommon)
+local FFlagMomentsCreationGalleryExitAnalytics = MomentsCommon.Flags.FFlagMomentsCreationGalleryExitAnalytics
 
 local FFlagMyStatsMediaSelector = SharedFlags.FFlagMyStatsMediaSelector
 
@@ -18,41 +20,61 @@ local function createGalleryCaptureSource(p, callback, options)
 
 	local signal, v3 = Signals.createSignal({})
 	local signal2, v4 = Signals.createSignal(false)
+	local getTotalCaptureCount, v5
 
-	local v5 = nil
+	if FFlagMomentsCreationGalleryExitAnalytics then
+		getTotalCaptureCount, v5 = Signals.createSignal(0)
+	else
+		getTotalCaptureCount = nil
+		v5 = nil
+	end
+
+	local v6 = nil
 
 	local function appendCurrentPage()
 		local clone = table.clone(signal(false))
 
-		for _, v6 in v5:GetCurrentPage() do
-			if isCaptureEligible(v6) then -- inferred equivalent call
-				table.insert(clone, v6)
+		for _, v7 in v6:GetCurrentPage() do
+			if isCaptureEligible(v7) then -- inferred equivalent call
+				table.insert(clone, v7)
 			end
 		end
 
 		v3(clone)
-		v4(v5.IsFinished == true)
+
+		if FFlagMomentsCreationGalleryExitAnalytics and getTotalCaptureCount ~= nil and v5 ~= nil then
+			v5(getTotalCaptureCount(false) + #v6:GetCurrentPage())
+		end
+
+		v4(v6.IsFinished == true)
 	end
 
 	local function fetchInitial() -- 1 equivalent call inferred from this helper
 		task.spawn(function()
 			local success, result = pcall(function()
-				local capturesFromGalleryAsync, v6 = v:ReadCapturesFromGalleryAsync(
+				local capturesFromGalleryAsync, v7 = v:ReadCapturesFromGalleryAsync(
 					not FFlagMyStatsMediaSelector and {} or v2,
 					true
 				)
-				v5 = v6
+				v6 = v7
 				return capturesFromGalleryAsync
 			end)
 
-			if success and v5 ~= nil and result == Enum.ReadCapturesFromGalleryResult.Success then
+			if success and v6 ~= nil and result == Enum.ReadCapturesFromGalleryResult.Success then
 				appendCurrentPage()
 
 				if callback ~= nil then
-					callback(signal(false), true)
+					local v7 = signal(false)
+					local v8
+
+					if FFlagMomentsCreationGalleryExitAnalytics and getTotalCaptureCount ~= nil then
+						v8 = getTotalCaptureCount(false)
+					end
+
+					callback(v7, true, nil, v8)
 				end
 			else
-				v5 = nil
+				v6 = nil
 				v4(true)
 
 				if callback ~= nil then
@@ -67,13 +89,13 @@ local function createGalleryCaptureSource(p, callback, options)
 	end
 
 	local function fetchMore()
-		if v5 == nil or v5.IsFinished == true then
+		if v6 == nil or v6.IsFinished == true then
 			return
 		end
 
 		task.spawn(function()
 			if not pcall(function()
-				v5:AdvanceToNextPageAsync()
+				v6:AdvanceToNextPageAsync()
 			end) then
 				return
 			end
@@ -83,7 +105,12 @@ local function createGalleryCaptureSource(p, callback, options)
 	end
 
 	fetchInitial() -- inferred equivalent call
-	return { getCaptures = signal, getIsFinished = signal2, fetchMore = fetchMore }
+	return {
+		getCaptures = signal,
+		getIsFinished = signal2,
+		getTotalCaptureCount = getTotalCaptureCount,
+		fetchMore = fetchMore
+	}
 end
 
 return createGalleryCaptureSource

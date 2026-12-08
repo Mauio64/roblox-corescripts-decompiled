@@ -1,3 +1,4 @@
+require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/MomentSearch/MomentSearchProvider")
 local module = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Constants")
 local module2 = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Enums")
 local module3 = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed")

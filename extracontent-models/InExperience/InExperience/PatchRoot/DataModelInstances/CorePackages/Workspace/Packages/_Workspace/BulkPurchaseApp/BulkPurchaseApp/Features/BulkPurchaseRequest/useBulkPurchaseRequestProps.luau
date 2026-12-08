@@ -1,6 +1,4 @@
 local MarketplaceService = game:GetService("MarketplaceService")
-local BrowserService = game:GetService("BrowserService")
-local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local BulkPurchaseApp = script:FindFirstAncestor("BulkPurchaseApp")
@@ -49,17 +47,12 @@ local getRobuxStoreUrl = require(BulkPurchaseApp.Utils.getRobuxStoreUrl)
 local getGuiObjectIsObscured = require(BulkPurchaseApp.Utils.getGuiObjectIsObscured)
 local reportBulkPurchaseRequestCounters = require(BulkPurchaseApp.Utils.reportBulkPurchaseRequestCounters)
 local FFlagFixVP8143 = require(BulkPurchaseApp.Flags.FFlagFixVP8143)
-local FFlagBulkPurchaseReportCounters = require(BulkPurchaseApp.Flags.FFlagBulkPurchaseReportCounters)
-
 local getItemResultsFromResponse = require(script.Parent.Utils.getItemResultsFromResponse)
 local getCommonItemStatus = require(script.Parent.Utils.getCommonItemStatus)
 local handleEconomicRestrictionError = require(script.Parent.Utils.handleEconomicRestrictionError)
 local selectBulkPurchaseRequestState = require(script.Parent.Utils.selectBulkPurchaseRequestState)
 local selectOptions = require(script.Parent.Utils.selectOptions)
 
-local defineFastFlag = game:DefineFastFlag("FixBuyRobuxForAndroid", false)
-local defineFastFlag2 = game:DefineFastFlag("FixBulkPurchaseInExperienceBuyRobux", false)
-local defineFastFlag3 = game:DefineFastFlag("FixBulkPurchaseStarterGuiRename", false)
 local FFlagAXAddPlusUpsellToBulkPurchase = require(BulkPurchaseApp.Flags.FFlagAXAddPlusUpsellToBulkPurchase)
 local FFlagAXAddOffersToBulkPurchase = require(BulkPurchaseApp.Flags.FFlagAXAddOffersToBulkPurchase)
 local FFlagAXMoreBulkPurchaseCounters = require(BulkPurchaseApp.Flags.FFlagAXMoreBulkPurchaseCounters)
@@ -128,20 +121,15 @@ local function useBulkPurchaseRequestProps()
 
 			if commonItemStatus then
 				if commonItemStatus == Enum.MarketplaceItemPurchaseStatus.Success then
-					if FFlagBulkPurchaseReportCounters then
-						reportBulkPurchaseRequestCounters(BulkPurchaseCountersEnum.BulkPurchaseSucceededCounter)
-					end
-
+					reportBulkPurchaseRequestCounters(BulkPurchaseCountersEnum.BulkPurchaseSucceededCounter)
 					v(BulkPurchaseSucceeded(BulkPurchasePromptStateEnum.Success, itemResultsFromResponse))
 				else
-					if FFlagBulkPurchaseReportCounters then
-						if FFlagAXMoreBulkPurchaseCounters then
-							reportBulkPurchaseRequestCounters(BulkPurchaseCountersEnum.BulkPurchaseFailedCounter, {
-								errorCode = tostring(ItemStatusToErrorCodeMap[commonItemStatus])
-							})
-						else
-							reportBulkPurchaseRequestCounters(BulkPurchaseCountersEnum.BulkPurchaseFailedCounter)
-						end
+					if FFlagAXMoreBulkPurchaseCounters then
+						reportBulkPurchaseRequestCounters(BulkPurchaseCountersEnum.BulkPurchaseFailedCounter, {
+							errorCode = tostring(ItemStatusToErrorCodeMap[commonItemStatus])
+						})
+					else
+						reportBulkPurchaseRequestCounters(BulkPurchaseCountersEnum.BulkPurchaseFailedCounter)
 					end
 
 					v(BulkPurchaseFailed(ItemStatusToErrorCodeMap[commonItemStatus]))
@@ -171,29 +159,11 @@ local function useBulkPurchaseRequestProps()
 
 		if isInExperienceBuyRobuxRoutingEnabled() then -- inferred equivalent call
 			local BuyRobuxInExperience = require(parent.BuyRobuxInExperience)
-			BuyRobuxInExperience.openBuyRobux({}, function(url: string)
-				if defineFastFlag2 then
-					WebViewUtils.openWebViewSession(url, "")
-					return
-				end
-
-				if not defineFastFlag then
-					BrowserService:OpenBrowserWindow(url)
-
-					return
-				end
-
-				BrowserService:SendCommand((HttpService:JSONEncode({ command = "open", url = url })))
+			BuyRobuxInExperience.openBuyRobux({}, function(p: string)
+				WebViewUtils.openWebViewSession(p, "")
 			end, "BulkPurchase.onRobuxUpsell")
-		elseif defineFastFlag2 then
-			WebViewUtils.openWebViewSession(getRobuxStoreUrl(), "")
-		elseif defineFastFlag then
-			BrowserService:SendCommand((HttpService:JSONEncode({
-				command = "open",
-				url = getRobuxStoreUrl()
-			})))
 		else
-			BrowserService:OpenBrowserWindow(getRobuxStoreUrl())
+			WebViewUtils.openWebViewSession(getRobuxStoreUrl(), "")
 		end
 
 		v(BulkPurchaseEnded())
@@ -232,20 +202,14 @@ local function useBulkPurchaseRequestProps()
 		end, { v8, v7, v2.items })
 
 		onBlackbirdUpsellActivated = React.useCallback(function()
-			if FFlagBulkPurchaseReportCounters then
-				reportBulkPurchaseRequestCounters(BulkPurchaseCountersEnum.BulkPurchasePlusUpsellInitatedCounter)
-			end
-
+			reportBulkPurchaseRequestCounters(BulkPurchaseCountersEnum.BulkPurchasePlusUpsellInitatedCounter)
 			RobloxSubscriptionPurchaseApp.initiateRobloxSubscriptionPurchase({
 				showBackButton = false
 			}, {
 				onFlowComplete = function(p)
 					if p == RobloxSubscriptionFlowCompleteReason.UpsellPurchaseSucceeded and batchPurchaseAuthToken then
 						v(BulkPurchaseDisablePurchase())
-
-						if FFlagBulkPurchaseReportCounters then
-							reportBulkPurchaseRequestCounters(BulkPurchaseCountersEnum.BulkPurchasePlusUpsellSucceededCounter)
-						end
+						reportBulkPurchaseRequestCounters(BulkPurchaseCountersEnum.BulkPurchasePlusUpsellSucceededCounter)
 
 						if not pcall(function()
 							MarketplaceService:RefreshBulkPurchase(batchPurchaseAuthToken)
@@ -254,10 +218,7 @@ local function useBulkPurchaseRequestProps()
 						end
 					end
 
-					if
-						FFlagBulkPurchaseReportCounters
-						and p == RobloxSubscriptionFlowCompleteReason.UpsellPurchaseFailed
-					then
+					if p == RobloxSubscriptionFlowCompleteReason.UpsellPurchaseFailed then
 						reportBulkPurchaseRequestCounters(BulkPurchaseCountersEnum.BulkPurchasePlusUpsellFailedCounter)
 					end
 				end
@@ -308,15 +269,8 @@ local function useBulkPurchaseRequestProps()
 			local heartbeatConnection = RunService.Heartbeat:Connect(function()
 				if ref.current and typeof(ref.current) == "Instance" and ref.current:IsA("GuiObject") then
 					local guiObjectIsObscured = getGuiObjectIsObscured(ref.current)
-					local v9
-
-					if defineFastFlag3 then
-						v9 = StarterGui:GetCore("DevConsoleVisible")
-					else
-						v9 = game.StarterGui:GetCore("DevConsoleVisible")
-					end
-
-					v8(guiObjectIsObscured or v9)
+					local core = StarterGui:GetCore("DevConsoleVisible")
+					v8(guiObjectIsObscured or core)
 				end
 			end)
 			return function()

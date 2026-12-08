@@ -31,11 +31,26 @@ local viewProfileSourceValues = AnalyticsConstants.viewProfileSourceValues
 local SharedFlags = require(parent.SharedFlags)
 local FFlagBlockEDPClickthrough = SharedFlags.FFlagBlockEDPClickthrough
 local FFlagJoinabilityCTARefactor = SharedFlags.FFlagJoinabilityCTARefactor
+local FFlagCoplayHistoryGameJoinCard = SharedFlags.FFlagCoplayHistoryGameJoinCard
 local FFlagJoinabilityCTAContextCopy = SharedFlags.FFlagJoinabilityCTAContextCopy
 local FFlagDesktopGameJoinCardGamepadSupport = SharedFlags.FFlagDesktopGameJoinCardGamepadSupport
 local FFlagConsoleOpenGameJoinCard = SharedFlags.FFlagConsoleOpenGameJoinCard
 local FFlagGameJoinCardContent = SharedFlags.FFlagGameJoinCardContent
 local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
+local FFlagSocialPlayIarcRatingLogo_DEV = SharedFlags.FFlagSocialPlayIarcRatingLogo_DEV
+
+local FFlagExperienceGuidelinesRatingDisplayStore = require(parent.DataHydration.FFlagExperienceGuidelinesRatingDisplayStore)
+local useGetMinimizedRatingIcon
+
+if FFlagSocialPlayIarcRatingLogo_DEV and FFlagExperienceGuidelinesRatingDisplayStore then
+	local SocialCommon = require(parent.SocialCommon)
+	useGetMinimizedRatingIcon = SocialCommon.Hooks.useGetMinimizedRatingIcon
+else
+	useGetMinimizedRatingIcon = nil
+end
+
+local SocialCommon = require(parent.SocialCommon)
+local appendIarcRatingIcon = SocialCommon.Components.appendIarcRatingIcon
 local useGameJoinCardGamepadNavigation, assignPrimaryFocusRef
 
 if FFlagDesktopGameJoinCardGamepadSupport or FFlagConsoleOpenGameJoinCard then
@@ -50,31 +65,65 @@ end
 local AgeCheckUpsellCTA = require(script.Parent.Parent.AgeCheckUpsellCTA)
 require(GameJoinCard.Components.Actions.Types)
 local buildJoinCardActionsComponent = require(GameJoinCard.Components.Actions.buildJoinCardActionsComponent)
+local ContextCopyTextKeys = require(GameJoinCard.Components.Actions.ContextCopyTextKeys)
+local v = FFlagSocialPlayIarcRatingLogo_DEV and FFlagExperienceGuidelinesRatingDisplayStore and 300 or 260
 
 local function DesktopGameJoinCard(props)
-	local v = useTokens()
-	local v2 = useScaledValue(260)
-	local v3 = useLocalization({
+	local v2 = useTokens()
+	local v3 = useScaledValue(v)
+	local v4 = useLocalization({
 		isPlaying = "Feature.Friends.Text.IsPlaying",
 		joinButton = "Feature.Profile.Action.JoinGame",
 		chat = "Feature.Profile.Action.Chat",
 		viewProfile = "Feature.Profile.Action.ViewProfile",
 		playTogether = "Feature.GameJoin.Label.PlayTogether",
 		playTogetherSoon = "Feature.GameJoin.Label.PlayTogetherSoon",
-		differentServer = "Feature.GameJoin.Description.DifferentServer"
+		differentServer = "Feature.GameJoin.Description.DifferentServer",
+		played = "Feature.GameJoin.Label.Played"
 	})
+	local v5
+
+	if FFlagCoplayHistoryGameJoinCard then
+		v5 = useLocalization(ContextCopyTextKeys)
+	end
 
 	local layoutOrder = props.layoutOrder
 	local playerName = props.playerName
 	local experienceName = props.experienceName
+	local v6 = nil
+	local v7 = nil
+	local v8
+
+	if FFlagSocialPlayIarcRatingLogo_DEV then
+		local v9 = useGetMinimizedRatingIcon
+
+		if v9 ~= nil then
+			local v10
+
+			if props.isOpen then
+				v10 = props.universeId
+			end
+
+			v6, v7 = v9(v10)
+		end
+
+		if props.isConsole then
+			v8 = v2.Size.Size_1500
+		else
+			v8 = v2.Size.Size_1300
+		end
+	else
+		v8 = 0
+	end
+
 	local gameIconUrl = props.gameIconUrl
 	local isLoading = props.isLoading
-	local v4
+	local v9
 
 	if props.isConsole then
-		v4 = v.Size.Size_1500
+		v9 = v2.Size.Size_1500
 	else
-		v4 = v.Size.Size_1000
+		v9 = v2.Size.Size_1000
 	end
 
 	local name = React.useMemo(function()
@@ -102,37 +151,37 @@ local function DesktopGameJoinCard(props)
 	local text
 
 	if state then
-		text = `<u>{v3.viewProfile}</u>`
+		text = `<u>{v4.viewProfile}</u>`
 	else
-		text = v3.viewProfile
+		text = v4.viewProfile
 	end
 
 	local isConsole = FFlagConsoleOpenGameJoinCard and props.isConsole
-	local v5
+	local v10
 
 	if FFlagDesktopGameJoinCardGamepadSupport or FFlagConsoleOpenGameJoinCard then
-		v5 = useGameJoinCardGamepadNavigation(props.onClose, props.isOpen ~= false)
+		v10 = useGameJoinCardGamepadNavigation(props.onClose, props.isOpen ~= false)
 	end
 
 	local primaryButtonFocusRef
 
-	if not (v5 == nil or not FFlagDesktopGameJoinCardGamepadSupport or props.isConsole) then
-		primaryButtonFocusRef = v5.primaryButtonFocusRef
+	if not (v10 == nil or not FFlagDesktopGameJoinCardGamepadSupport or props.isConsole) then
+		primaryButtonFocusRef = v10.primaryButtonFocusRef
 	end
 
 	local rootRef
 
-	if v5 ~= nil then
-		local v6
+	if v10 ~= nil then
+		local v11
 
 		if props.isConsole then
-			v6 = isConsole
+			v11 = isConsole
 		else
-			v6 = FFlagDesktopGameJoinCardGamepadSupport
+			v11 = FFlagDesktopGameJoinCardGamepadSupport
 		end
 
-		if v6 then
-			rootRef = v5.rootRef
+		if v11 then
+			rootRef = v10.rootRef
 		end
 	end
 
@@ -143,82 +192,113 @@ local function DesktopGameJoinCard(props)
 	end
 
 	local ageCheckRequired = props.ageCheckRequired == true
-	local v6 = {}
-	local v7 = nil
+	local v11 = {}
+	local v12 = nil
 
 	if FFlagJoinabilityCTARefactor or FFlagGameJoinCardContent and props.content ~= nil then
 		if props.areActionsLoading then
-			v6.ActionsLoading = React.createElement(Skeleton, {
-				Size = UDim2.new(1, 0, 0, v.Size.Size_600),
+			v11.ActionsLoading = React.createElement(Skeleton, {
+				Size = UDim2.new(1, 0, 0, v2.Size.Size_600),
 				radius = Radius.Medium,
 				LayoutOrder = 1
 			})
 		else
-			local v8
+			local v13
 
 			if primaryButtonFocusRef then
-				v8 = assignPrimaryFocusRef(props.actions, primaryButtonFocusRef) or props.actions
+				v13 = assignPrimaryFocusRef(props.actions, primaryButtonFocusRef) or props.actions
 			else
-				v8 = props.actions
+				v13 = props.actions
 			end
 
-			v6, v7 = buildJoinCardActionsComponent(
-				v8,
-				{
-					playTogether = v3.playTogether,
-					playTogetherSoon = v3.playTogetherSoon,
-					differentServer = v3.differentServer
-				},
-				props.onClose,
-				function(props2, layoutOrder2)
-					local createElement = React.createElement
-					local v9 = {
-						ref = props2.focusRef,
-						text = props2.text,
-						onActivated = function()
-							props2.onActivated()
-						end,
-						isLoading = props2.isLoading,
-						isDisabled = props2.isDisabled,
-						variant = props2.variant,
-						size = props2.inputSize,
-						width = props2.width,
-						tag = "align-x-center fill size-full-0",
-						LayoutOrder = layoutOrder2,
-						testId = 0
-					}
-					local testId
+			local v14 = not FFlagCoplayHistoryGameJoinCard
+				and {
+					playTogether = v4.playTogether,
+					playTogetherSoon = v4.playTogetherSoon,
+					differentServer = v4.differentServer
+				}
+				or v5
 
-					if FFlagLuaAppAddTestIdsForArrow then
-						testId = `--game-join-card-action-{props2.id}`
-					end
+			local onClose = props.onClose
+			local function fn(props2, layoutOrder2)
+				local createElement = React.createElement
+				local v15 = {
+					ref = props2.focusRef,
+					text = props2.text,
+					onActivated = function()
+						props2.onActivated()
+					end,
+					isLoading = props2.isLoading,
+					isDisabled = props2.isDisabled,
+					variant = props2.variant,
+					size = props2.inputSize,
+					width = props2.width,
+					tag = "align-x-center fill size-full-0",
+					LayoutOrder = layoutOrder2,
+					testId = 0
+				}
+				local testId
 
-					v9.testId = testId
-					return createElement(Button, v9)
+				if FFlagLuaAppAddTestIdsForArrow then
+					testId = `--game-join-card-action-{props2.id}`
 				end
-			)
+
+				v15.testId = testId
+				return createElement(Button, v15)
+			end
+
+			local v15
+
+			if FFlagCoplayHistoryGameJoinCard then
+				v15 = props.isCoplayInviteCard
+			end
+
+			v11, v12 = buildJoinCardActionsComponent(v13, v14, onClose, fn, v15)
 		end
 	end
 
-	local v8 = FFlagJoinabilityCTAContextCopy and not props.isConsole
+	local v13
+
+	if FFlagJoinabilityCTAContextCopy then
+		v13 = not props.isConsole
+	else
+		v13 = FFlagCoplayHistoryGameJoinCard
+
+		if v13 then
+			if props.isCoplayInviteCard == true then
+				v13 = not props.isConsole
+			else
+				v13 = false
+			end
+		end
+	end
 
 	local createElement = React.createElement
-	local v9 = {
-		Size = UDim2.fromOffset(v2, 0),
+	local v14 = {
+		Size = UDim2.fromOffset(v3, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		LayoutOrder = layoutOrder,
-		backgroundStyle = v.Color.OverMedia.OverMedia_300,
+		backgroundStyle = 0,
 		tag = "col gap-medium padding-large radius-medium stroke-thin stroke-muted",
 		ref = 0,
 		selectionGroup = 0
 	}
+	local backgroundStyle
+
+	if FFlagSocialPlayIarcRatingLogo_DEV then
+		backgroundStyle = v2.Color.OverMedia.OverMedia_100
+	else
+		backgroundStyle = v2.Color.OverMedia.OverMedia_300
+	end
+
+	v14.backgroundStyle = backgroundStyle
 
 	if rootRef == nil then
 		ref = props.focusRootRef
 	end
 
-	v9.ref = ref
-	v9.selectionGroup = isConsole
+	v14.ref = ref
+	v14.selectionGroup = isConsole
 		and {
 			SelectionBehaviorUp = Enum.SelectionBehavior.Stop,
 			SelectionBehaviorDown = Enum.SelectionBehavior.Stop,
@@ -233,12 +313,12 @@ local function DesktopGameJoinCard(props)
 	if isLoading then
 		gameIcon = React.createElement(Skeleton, {
 			LayoutOrder = 1,
-			Size = UDim2.fromOffset(v4, v4),
+			Size = UDim2.fromOffset(v9, v9),
 			radius = Radius.Small
 		})
 	else
 		local createElement3 = React.createElement
-		local v10 = { Size = UDim2.fromOffset(v4, v4), LayoutOrder = 1, ClipsDescendants = true }
+		local v15 = { Size = UDim2.fromOffset(v9, v9), LayoutOrder = 1, ClipsDescendants = true }
 		local media
 
 		if FFlagGameJoinCardContent and props.content then
@@ -246,7 +326,7 @@ local function DesktopGameJoinCard(props)
 		end
 
 		local createElement4 = React.createElement
-		local v11 = {
+		local v16 = {
 			Image = gameIconUrl,
 			Size = UDim2.fromScale(1, 1),
 			ScaleType = Enum.ScaleType.Fit,
@@ -259,28 +339,29 @@ local function DesktopGameJoinCard(props)
 			onActivated = nil
 		end
 
-		v11.onActivated = onActivated
+		v16.onActivated = onActivated
 
-		v11.stateLayer = not FFlagBlockEDPClickthrough
+		v16.stateLayer = not FFlagBlockEDPClickthrough
 			and (not FFlagGameJoinCardContent or props.content == nil)
 			and props.onViewExperienceDetails
 			and { affordance = StateLayerAffordance.None }
 			or nil
-		gameIcon = createElement3(View, v10, {
+		gameIcon = createElement3(View, v15, {
 			Media = media,
-			Thumbnail = createElement4(Image, v11)
+			Thumbnail = createElement4(Image, v16)
 		})
 	end
 
 	local createElement3 = React.createElement
-	local v10 = {
+	local v15 = {
 		tag = "col size-full-0 auto-y gap-xxsmall shrink align-x-left items-start",
 		LayoutOrder = 2,
+		ZIndex = FFlagSocialPlayIarcRatingLogo_DEV and 2 or nil,
 		AutomaticSize = Enum.AutomaticSize.Y
 	}
 
 	local createElement4 = React.createElement
-	local v11 = {
+	local v16 = {
 		tag = "col size-full-0 auto-y shrink align-x-left items-start",
 		LayoutOrder = 1,
 		AutomaticSize = Enum.AutomaticSize.Y
@@ -289,14 +370,14 @@ local function DesktopGameJoinCard(props)
 
 	if isLoading then
 		gameTitle = React.createElement(Skeleton, {
-			Size = UDim2.new(0.7, 0, 0, v.Typography.BodyMedium.FontSize),
+			Size = UDim2.new(0.7, 0, 0, v2.Typography.BodyMedium.FontSize),
 			radius = Radius.Small,
 			LayoutOrder = 1
 		})
 	else
 		local createElement5 = React.createElement
 
-		local v12 = {
+		local v17 = {
 			PlayerName = React.createElement(Text, {
 				Text = playerName,
 				tag = "shrink auto-xy text-body-medium content-default text-no-wrap text-truncate-end text-align-x-left",
@@ -310,11 +391,13 @@ local function DesktopGameJoinCard(props)
 
 		if FFlagGameJoinCardContent and props.content then
 			text2 = props.content.activityText
+		elseif FFlagCoplayHistoryGameJoinCard and props.isCoplayInviteCard then
+			text2 = v4.played
 		else
-			text2 = v3.isPlaying
+			text2 = v4.isPlaying
 		end
 
-		v12.IsPlaying = createElement6(Text, {
+		v17.IsPlaying = createElement6(Text, {
 			Text = text2,
 			tag = "shrink-0 auto-xy text-body-medium content-default text-align-x-left",
 			LayoutOrder = 2
@@ -325,7 +408,7 @@ local function DesktopGameJoinCard(props)
 				tag = "row auto-y gap-xxsmall size-full-0 align-x-left align-y-center text-body-medium content-default text-align-x-left",
 				LayoutOrder = 1
 			},
-			v12
+			v17
 		)
 	end
 
@@ -333,7 +416,7 @@ local function DesktopGameJoinCard(props)
 
 	if isLoading then
 		gameName = React.createElement(Skeleton, {
-			Size = UDim2.new(0.5, 0, 0, v.Typography.TitleMedium.FontSize),
+			Size = UDim2.new(0.5, 0, 0, v2.Typography.TitleMedium.FontSize),
 			radius = Radius.Small,
 			LayoutOrder = 2
 		})
@@ -354,13 +437,14 @@ local function DesktopGameJoinCard(props)
 		}, {
 			Label = React.createElement(Text, {
 				Text = experienceName,
-				tag = "size-full-0 auto-y text-title-medium text-no-wrap text-align-x-left text-truncate-split content-emphasis"
+				tag = "size-full-0 auto-y text-title-medium text-no-wrap text-align-x-left text-truncate-split content-emphasis",
+				LayoutOrder = FFlagSocialPlayIarcRatingLogo_DEV and 1 or nil
 			})
 		})
 	end
 
-	local v12 = {
-		GameInfo = createElement4(View, v11, { GameTitle = gameTitle, GameName = gameName }),
+	local v17 = {
+		GameInfo = createElement4(View, v16, { GameTitle = gameTitle, GameName = gameName }),
 		PlatformName = 0
 	}
 	local platformName
@@ -368,7 +452,7 @@ local function DesktopGameJoinCard(props)
 	if props.isConsole then
 		if isLoading then
 			platformName = React.createElement(Skeleton, {
-				Size = UDim2.new(0.6, 0, 0, v.Typography.BodySmall.FontSize),
+				Size = UDim2.new(0.6, 0, 0, v2.Typography.BodySmall.FontSize),
 				radius = Radius.Small,
 				LayoutOrder = 2
 			})
@@ -394,24 +478,30 @@ local function DesktopGameJoinCard(props)
 		end
 	end
 
-	v12.PlatformName = platformName
-	local v13 = {
+	v17.PlatformName = platformName
+	local v18 = { GameIcon = gameIcon, TextContainer = createElement3(View, v15, v17) }
+
+	if isLoading then
+		v6 = nil
+	end
+
+	local v19 = {
 		GameInfoRow = createElement2(
 			View,
 			{ tag = "row gap-small items-center size-full-0 auto-y align-x-left", LayoutOrder = 1 },
-			{ GameIcon = gameIcon, TextContainer = createElement3(View, v10, v12) }
+			appendIarcRatingIcon(v18, v6, v7, v8)
 		),
 		CtaContext = 0,
 		Actions = 0
 	}
 	local ctaContext
 
-	if v8 and v7 ~= nil then
+	if v13 and v12 ~= nil then
 		local createElement5 = React.createElement
 
-		local v14 = {
+		local v20 = {
 			CtaContextTitle = React.createElement(Text, {
-				Text = v7.title,
+				Text = v12.title,
 				tag = "auto-xy text-body-medium text-align-x-left content-emphasis",
 				LayoutOrder = 1
 			}),
@@ -419,30 +509,30 @@ local function DesktopGameJoinCard(props)
 		}
 		local ctaContextSubtitle
 
-		if v7.subtitle ~= nil then
+		if v12.subtitle ~= nil then
 			ctaContextSubtitle = React.createElement(Text, {
-				Text = v7.subtitle,
+				Text = v12.subtitle,
 				tag = "auto-xy text-label-small text-align-x-left content-muted",
 				LayoutOrder = 2
 			})
 		end
 
-		v14.CtaContextSubtitle = ctaContextSubtitle
+		v20.CtaContextSubtitle = ctaContextSubtitle
 		ctaContext = createElement5(
 			View,
 			{ tag = "col align-x-left items-start gap-xxsmall size-full-0 auto-y", LayoutOrder = 2 },
-			v14
+			v20
 		)
 	end
 
-	v13.CtaContext = ctaContext
+	v19.CtaContext = ctaContext
 	local actions
 
 	if not props.isConsole then
 		local createElement5 = React.createElement
 
 		if not FFlagJoinabilityCTARefactor and (not FFlagGameJoinCardContent or props.content == nil) then
-			v6 = { JoinButton = 0, ChatButton = 0, ViewProfileButton = 0 }
+			v11 = { JoinButton = 0, ChatButton = 0, ViewProfileButton = 0 }
 			local joinButton
 
 			if ageCheckRequired then
@@ -454,7 +544,7 @@ local function DesktopGameJoinCard(props)
 			else
 				joinButton = React.createElement(Button, {
 					ref = primaryButtonFocusRef,
-					text = v3.joinButton,
+					text = v4.joinButton,
 					onActivated = props.onJoin,
 					isLoading = isLoading,
 					variant = ButtonVariant.Emphasis,
@@ -466,12 +556,12 @@ local function DesktopGameJoinCard(props)
 				})
 			end
 
-			v6.JoinButton = joinButton
+			v11.JoinButton = joinButton
 			local chatButton
 
 			if props.onChat ~= nil then
 				chatButton = React.createElement(Button, {
-					text = v3.chat,
+					text = v4.chat,
 					onActivated = props.onChat,
 					variant = ButtonVariant.Standard,
 					size = InputSize.Medium,
@@ -481,12 +571,12 @@ local function DesktopGameJoinCard(props)
 				})
 			end
 
-			v6.ChatButton = chatButton
+			v11.ChatButton = chatButton
 			local viewProfileButton
 
 			if props.onViewProfile ~= nil then
 				viewProfileButton = React.createElement(View, {
-					Size = UDim2.new(1, 0, 0, v.Size.Size_600),
+					Size = UDim2.new(1, 0, 0, v2.Size.Size_600),
 					tag = "row align-x-center align-y-center",
 					onActivated = onActivated3,
 					onStateChanged = onStateChanged,
@@ -502,26 +592,26 @@ local function DesktopGameJoinCard(props)
 				})
 			end
 
-			v6.ViewProfileButton = viewProfileButton
+			v11.ViewProfileButton = viewProfileButton
 		end
 
-		actions = createElement5(View, { tag = "col gap-small size-full-0 auto-y", LayoutOrder = 3 }, v6)
+		actions = createElement5(View, { tag = "col gap-small size-full-0 auto-y", LayoutOrder = 3 }, v11)
 	end
 
-	v13.Actions = actions
-	local element = createElement(View, v9, v13)
+	v19.Actions = actions
+	local element = createElement(View, v14, v19)
 
 	local createElement5 = React.createElement
 	local root = Foundation.Popover.Root
-	local v14 = { isOpen = props.isOpen }
-	local v15 = {
+	local v20 = { isOpen = props.isOpen }
+	local v21 = {
 		Anchor = React.createElement(Foundation.Popover.Anchor, { anchorRef = props.anchorRef }),
 		Content = 0
 	}
 
 	local createElement6 = React.createElement
 	local content = Foundation.Popover.Content
-	local v16 = {
+	local v22 = {
 		align = Foundation.Enums.PopoverAlign.Center,
 		side = 0,
 		radius = 0,
@@ -532,19 +622,19 @@ local function DesktopGameJoinCard(props)
 	local side
 
 	if props.isConsole then
-		side = { position = Foundation.Enums.PopoverSide.Bottom, offset = v.Padding.Small }
+		side = { position = Foundation.Enums.PopoverSide.Bottom, offset = v2.Padding.Small }
 	else
 		side = Foundation.Enums.PopoverSide.Bottom
 	end
 
-	v16.side = side
+	v22.side = side
 
-	v16.radius = Foundation.Enums.Radius.Medium
+	v22.radius = Foundation.Enums.Radius.Medium
 
-	v16.backgroundStyle = v.Color.None
-	v16.onPressedOutside = props.onClose
-	v15.Content = createElement6(content, v16, { GameJoinCard = element })
-	return createElement5(root, v14, v15)
+	v22.backgroundStyle = v2.Color.None
+	v22.onPressedOutside = props.onClose
+	v21.Content = createElement6(content, v22, { GameJoinCard = element })
+	return createElement5(root, v20, v21)
 end
 
 return DesktopGameJoinCard

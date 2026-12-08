@@ -1,5 +1,6 @@
 local module = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Enums")
 local module2 = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Experiments")
+require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Utils/getPasskeyAssertion")
 
 return {
 	Components = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Components"),

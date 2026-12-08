@@ -1,1 +1,1 @@
-return game:DefineFastFlag("LuaAppBootcampIntroUABOOTCAMP-210", false)
+return (require("@game/CorePackages/Workspace/Packages/_Index/SentrySdk/SentrySdk"))

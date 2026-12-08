@@ -1,1 +1,3 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Promise/Promise"))
+local module = require("@luauforge/bundled/ibF")
+
+return game:DefineFastFlag("BuyRobuxSduiPageShownOnDataReady", false) and module

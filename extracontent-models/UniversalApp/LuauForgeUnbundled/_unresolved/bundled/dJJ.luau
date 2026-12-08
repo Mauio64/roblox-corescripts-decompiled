@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/GameDetail/GameDetail"))
+return (require("@game/CorePackages/Workspace/Packages/_Index/ToastRodux/ToastRodux"))

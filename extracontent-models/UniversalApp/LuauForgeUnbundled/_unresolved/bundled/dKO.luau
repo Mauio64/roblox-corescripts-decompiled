@@ -1,1 +1,3 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppHooks/RobloxAppHooks"))
+return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("SetSignUpBundles", function(p2)
+	return { bundles = p2 }
+end)

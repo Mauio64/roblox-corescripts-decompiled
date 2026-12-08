@@ -48,6 +48,8 @@ local LibraryTypes = require(BuildExperience.Components.Library.LibraryTypes)
 require(BuildExperience.Chat.chatTypes)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagBuildExperienceLibrary = SharedFlags.FFlagBuildExperienceLibrary
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagBuildExperienceWorldJoystick = SharedFlags2.FFlagBuildExperienceWorldJoystick
 local FFlagBuildExperienceEventContextTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceEventContextTelemetry)
 
 local v = {}
@@ -286,7 +288,8 @@ local function ConnectedLibrary(props)
 		isAvailable = isAvailable,
 		isHome = state.routeName == "Browser",
 		isOpen = v5,
-		onViewportRectChanged = libraryStore.setWorldViewportRect
+		onViewportRectChanged = libraryStore.setWorldViewportRect,
+		onTransitioningChanged = libraryStore.setWorldCutoutTransitioning
 	})
 
 	local function fn()
@@ -1419,6 +1422,13 @@ local function mountLibrary(p, sessionId: string?)
 	buildExperienceLibrary.Parent = CoreGui
 
 	local buildLibraryStore = createBuildLibraryStore(p or game)
+
+	if FFlagBuildExperienceWorldJoystick then
+		GetLibraryStore().setWorldItemResolver(function(p2): boolean
+			return buildLibraryStore.resolveWorldItem(p2) ~= nil
+		end)
+	end
+
 	local root = ReactRoblox.createRoot(buildExperienceLibrary)
 	v2 = root
 	local localization2 = localization.new(LocalizationService.RobloxLocaleId)
@@ -1454,6 +1464,10 @@ local function mountLibrary(p, sessionId: string?)
 
 		v4.eventSessionId = eventSessionId
 		function v4.onUnmount()
+			if FFlagBuildExperienceWorldJoystick then
+				GetLibraryStore().setWorldItemResolver(nil)
+			end
+
 			focusNavigationService:teardown()
 			v2 = nil
 			buildExperienceLibrary:Destroy()

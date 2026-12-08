@@ -20,7 +20,6 @@ local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/_Wo
 local fFlagAXGifting = AvatarExperienceFlags.FFlagAXGifting
 local fFlagAXDurablesForMIS = AvatarExperienceFlags.FFlagAXDurablesForMIS
 local fFlagAXDurables2Option = AvatarExperienceFlags.FFlagAXDurables2Option
-local fFlagAXMISOffersChip = AvatarExperienceFlags.FFlagAXMISOffersChip
 local fFlagAXMISSmallUIChanges = AvatarExperienceFlags.FFlagAXMISSmallUIChanges
 local fFlagAXMISWithOffers = AvatarExperienceFlags.FFlagAXMISWithOffers
 
@@ -84,7 +83,7 @@ local function CheckoutRowItemCard(props)
 	local v7 = useLocalization(ASSET_TYPE_LOCALIZED)
 	local v8 = useLocalization(BUNDLE_TYPE_LOCALIZED)
 	local v9 = useLocalization(v5)
-	local v10 = if fFlagAXMISOffersChip then useLocalization(OFFERS_LOCALIZED) else nil
+	local v10 = useLocalization(OFFERS_LOCALIZED)
 	local v11 = props.itemType == Enum.AvatarItemType.Bundle.Name and "BundleThumbnail" or "Asset"
 
 	local v12 = React.useMemo(function()
@@ -384,9 +383,8 @@ local function CheckoutRowItemCard(props)
 		v25.footerSize = UDim2.fromScale(0, 1)
 		v25.footerAutomaticSize = Enum.AutomaticSize.XY
 		v25.AutomaticSize = Enum.AutomaticSize.XY
-		v25.offersLocalized = if fFlagAXMISOffersChip then v10 else nil
-		local v35 = if fFlagAXMISOffersChip then props.offerApplied else nil
-		v25.offerApplied = v35
+		v25.offersLocalized = v10
+		v25.offerApplied = props.offerApplied
 		v21 = createElement2(view2, { tag = "auto-xy fill", LayoutOrder = 1 }, {
 			CatalogRowItemCard = createElement3(catalogRowItemCard, v25)
 		})

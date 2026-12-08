@@ -236,6 +236,51 @@ function class.new(data)
 		summary = summary,
 		tags = (data == nil or data.tags == nil) and {} or data.tags
 	}
+	local rating_authority
+
+	if not (data == nil or data.rating_authority == nil) then
+		rating_authority = data.rating_authority
+	end
+
+	v2.rating_authority = rating_authority
+	local age_rating_display_text
+
+	if not (data == nil or data.age_rating_display_text == nil) then
+		age_rating_display_text = data.age_rating_display_text
+	end
+
+	v2.age_rating_display_text = age_rating_display_text
+	local rating_minimized_icon_content_id
+
+	if not (data == nil or data.rating_minimized_icon_content_id == nil) then
+		rating_minimized_icon_content_id = data.rating_minimized_icon_content_id
+	end
+
+	v2.rating_minimized_icon_content_id = rating_minimized_icon_content_id
+
+	v2.rating_descriptors = (data == nil or data.rating_descriptors == nil) and {} or data.rating_descriptors
+	v2.interactive_elements = (data == nil or data.interactive_elements == nil) and {} or data.interactive_elements
+	local rating_full_icon_content_id
+
+	if not (data == nil or data.rating_full_icon_content_id == nil) then
+		rating_full_icon_content_id = data.rating_full_icon_content_id
+	end
+
+	v2.rating_full_icon_content_id = rating_full_icon_content_id
+	local rating_minimized_icon_aspect_ratio
+
+	if not (data == nil or data.rating_minimized_icon_aspect_ratio == nil) then
+		rating_minimized_icon_aspect_ratio = data.rating_minimized_icon_aspect_ratio
+	end
+
+	v2.rating_minimized_icon_aspect_ratio = rating_minimized_icon_aspect_ratio
+	local rating_full_icon_aspect_ratio
+
+	if not (data == nil or data.rating_full_icon_aspect_ratio == nil) then
+		rating_full_icon_aspect_ratio = data.rating_full_icon_aspect_ratio
+	end
+
+	v2.rating_full_icon_aspect_ratio = rating_full_icon_aspect_ratio
 	return (setmetatable(v2, class))
 end
 
@@ -410,6 +455,50 @@ function class.encode(data)
 		end
 	end
 
+	if data.rating_authority ~= nil then
+		local v4, v5 = proto.writeTag(v2, v3, 34, proto.wireTypes.lengthDelimited)
+		v2, v3 = proto.writeString(v4, v5, data.rating_authority)
+	end
+
+	if data.age_rating_display_text ~= nil then
+		local v4, v5 = proto.writeTag(v2, v3, 35, proto.wireTypes.lengthDelimited)
+		v2, v3 = proto.writeString(v4, v5, data.age_rating_display_text)
+	end
+
+	if data.rating_minimized_icon_content_id ~= nil then
+		local v4, v5 = proto.writeTag(v2, v3, 36, proto.wireTypes.lengthDelimited)
+		v2, v3 = proto.writeString(v4, v5, data.rating_minimized_icon_content_id)
+	end
+
+	if data.rating_descriptors ~= nil and #data.rating_descriptors > 0 then
+		for _, rating_descriptor in data.rating_descriptors do
+			local v4, v5 = proto.writeTag(v2, v3, 37, proto.wireTypes.lengthDelimited)
+			v2, v3 = proto.writeString(v4, v5, rating_descriptor)
+		end
+	end
+
+	if data.interactive_elements ~= nil and #data.interactive_elements > 0 then
+		for _, interactive_element in data.interactive_elements do
+			local v4, v5 = proto.writeTag(v2, v3, 38, proto.wireTypes.lengthDelimited)
+			v2, v3 = proto.writeString(v4, v5, interactive_element)
+		end
+	end
+
+	if data.rating_full_icon_content_id ~= nil then
+		local v4, v5 = proto.writeTag(v2, v3, 39, proto.wireTypes.lengthDelimited)
+		v2, v3 = proto.writeString(v4, v5, data.rating_full_icon_content_id)
+	end
+
+	if data.rating_minimized_icon_aspect_ratio ~= nil then
+		local v4, v5 = proto.writeTag(v2, v3, 40, proto.wireTypes.i32)
+		v2, v3 = proto.writeFloat(v4, v5, data.rating_minimized_icon_aspect_ratio)
+	end
+
+	if data.rating_full_icon_aspect_ratio ~= nil then
+		local v4, v5 = proto.writeTag(v2, v3, 41, proto.wireTypes.i32)
+		v2, v3 = proto.writeFloat(v4, v5, data.rating_full_icon_aspect_ratio)
+	end
+
 	local buf = buffer.create(v3)
 	buffer.copy(buf, 0, v2, 0, v3)
 	return buf
@@ -561,14 +650,48 @@ function class.decode(buf: buffer)
 				local v5
 				v5, v2 = proto.readBuffer(buf, v2)
 				table.insert(result.tags, buffer.tostring(v5))
+			elseif v3 == 34 then
+				local v5
+				v5, v2 = proto.readBuffer(buf, v2)
+				result.rating_authority = buffer.tostring(v5)
+			elseif v3 == 35 then
+				local v5
+				v5, v2 = proto.readBuffer(buf, v2)
+				result.age_rating_display_text = buffer.tostring(v5)
+			elseif v3 == 36 then
+				local v5
+				v5, v2 = proto.readBuffer(buf, v2)
+				result.rating_minimized_icon_content_id = buffer.tostring(v5)
+			elseif v3 == 37 then
+				local v5
+				v5, v2 = proto.readBuffer(buf, v2)
+				table.insert(result.rating_descriptors, buffer.tostring(v5))
+			elseif v3 == 38 then
+				local v5
+				v5, v2 = proto.readBuffer(buf, v2)
+				table.insert(result.interactive_elements, buffer.tostring(v5))
+			elseif v3 == 39 then
+				local v5
+				v5, v2 = proto.readBuffer(buf, v2)
+				result.rating_full_icon_content_id = buffer.tostring(v5)
 			else
 				local varInt, v5 = proto.readVarInt(buf, v2)
 
 				v2 = v5 + varInt
 			end
 		elseif v4 == proto.wireTypes.i32 then
-			local _
-			_, v2 = proto.readFixed32(buf, v2)
+			if v3 == 40 then
+				local rating_minimized_icon_aspect_ratio
+				rating_minimized_icon_aspect_ratio, v2 = proto.readFloat(buf, v2)
+				result.rating_minimized_icon_aspect_ratio = rating_minimized_icon_aspect_ratio
+			elseif v3 == 41 then
+				local rating_full_icon_aspect_ratio
+				rating_full_icon_aspect_ratio, v2 = proto.readFloat(buf, v2)
+				result.rating_full_icon_aspect_ratio = rating_full_icon_aspect_ratio
+			else
+				local _
+				_, v2 = proto.readFixed32(buf, v2)
+			end
 		elseif v4 == proto.wireTypes.i64 then
 			local _
 			_, v2 = proto.readFixed64(buf, v2)
@@ -711,17 +834,59 @@ function class.jsonEncode(data)
 		v2.summary = data.summary
 	end
 
-	if data.tags == nil or not (#data.tags > 0) then
-		return v2
+	if data.tags ~= nil and #data.tags > 0 then
+		local tags = {}
+
+		for _, tag in data.tags do
+			table.insert(tags, tag)
+		end
+
+		v2.tags = tags
 	end
 
-	local tags = {}
-
-	for _, tag in data.tags do
-		table.insert(tags, tag)
+	if data.rating_authority ~= nil then
+		v2.ratingAuthority = data.rating_authority
 	end
 
-	v2.tags = tags
+	if data.age_rating_display_text ~= nil then
+		v2.ageRatingDisplayText = data.age_rating_display_text
+	end
+
+	if data.rating_minimized_icon_content_id ~= nil then
+		v2.ratingMinimizedIconContentId = data.rating_minimized_icon_content_id
+	end
+
+	if data.rating_descriptors ~= nil and #data.rating_descriptors > 0 then
+		local rating_descriptors = {}
+
+		for _, rating_descriptor in data.rating_descriptors do
+			table.insert(rating_descriptors, rating_descriptor)
+		end
+
+		v2.ratingDescriptors = rating_descriptors
+	end
+
+	if data.interactive_elements ~= nil and #data.interactive_elements > 0 then
+		local interactive_elements = {}
+
+		for _, interactive_element in data.interactive_elements do
+			table.insert(interactive_elements, interactive_element)
+		end
+
+		v2.interactiveElements = interactive_elements
+	end
+
+	if data.rating_full_icon_content_id ~= nil then
+		v2.ratingFullIconContentId = data.rating_full_icon_content_id
+	end
+
+	if data.rating_minimized_icon_aspect_ratio ~= nil then
+		v2.ratingMinimizedIconAspectRatio = proto.json.serializeNumber(data.rating_minimized_icon_aspect_ratio)
+	end
+
+	if data.rating_full_icon_aspect_ratio ~= nil then
+		v2.ratingFullIconAspectRatio = proto.json.serializeNumber(data.rating_full_icon_aspect_ratio)
+	end
 
 	return v2
 end
@@ -969,17 +1134,103 @@ function class.jsonDecode(data)
 		v2.summary = data.summary
 	end
 
-	if data.tags == nil then
-		return v2
+	if data.tags ~= nil then
+		local tags = {}
+
+		for _, tag in data.tags do
+			table.insert(tags, tag)
+		end
+
+		v2.tags = tags
 	end
 
-	local tags = {}
-
-	for _, tag in data.tags do
-		table.insert(tags, tag)
+	if data.rating_authority ~= nil then
+		v2.rating_authority = data.rating_authority
 	end
 
-	v2.tags = tags
+	if data.ratingAuthority ~= nil then
+		v2.rating_authority = data.ratingAuthority
+	end
+
+	if data.age_rating_display_text ~= nil then
+		v2.age_rating_display_text = data.age_rating_display_text
+	end
+
+	if data.ageRatingDisplayText ~= nil then
+		v2.age_rating_display_text = data.ageRatingDisplayText
+	end
+
+	if data.rating_minimized_icon_content_id ~= nil then
+		v2.rating_minimized_icon_content_id = data.rating_minimized_icon_content_id
+	end
+
+	if data.ratingMinimizedIconContentId ~= nil then
+		v2.rating_minimized_icon_content_id = data.ratingMinimizedIconContentId
+	end
+
+	if data.rating_descriptors ~= nil then
+		local rating_descriptors = {}
+
+		for _, rating_descriptor in data.rating_descriptors do
+			table.insert(rating_descriptors, rating_descriptor)
+		end
+
+		v2.rating_descriptors = rating_descriptors
+	end
+
+	if data.ratingDescriptors ~= nil then
+		local ratingDescriptors = {}
+
+		for _, ratingDescriptor in data.ratingDescriptors do
+			table.insert(ratingDescriptors, ratingDescriptor)
+		end
+
+		v2.rating_descriptors = ratingDescriptors
+	end
+
+	if data.interactive_elements ~= nil then
+		local interactive_elements = {}
+
+		for _, interactive_element in data.interactive_elements do
+			table.insert(interactive_elements, interactive_element)
+		end
+
+		v2.interactive_elements = interactive_elements
+	end
+
+	if data.interactiveElements ~= nil then
+		local interactiveElements = {}
+
+		for _, interactiveElement in data.interactiveElements do
+			table.insert(interactiveElements, interactiveElement)
+		end
+
+		v2.interactive_elements = interactiveElements
+	end
+
+	if data.rating_full_icon_content_id ~= nil then
+		v2.rating_full_icon_content_id = data.rating_full_icon_content_id
+	end
+
+	if data.ratingFullIconContentId ~= nil then
+		v2.rating_full_icon_content_id = data.ratingFullIconContentId
+	end
+
+	if data.rating_minimized_icon_aspect_ratio ~= nil then
+		v2.rating_minimized_icon_aspect_ratio = proto.json.deserializeNumber(data.rating_minimized_icon_aspect_ratio)
+	end
+
+	if data.ratingMinimizedIconAspectRatio ~= nil then
+		v2.rating_minimized_icon_aspect_ratio = proto.json.deserializeNumber(data.ratingMinimizedIconAspectRatio)
+	end
+
+	if data.rating_full_icon_aspect_ratio ~= nil then
+		v2.rating_full_icon_aspect_ratio = proto.json.deserializeNumber(data.rating_full_icon_aspect_ratio)
+	end
+
+	if data.ratingFullIconAspectRatio ~= nil then
+		v2.rating_full_icon_aspect_ratio = proto.json.deserializeNumber(data.ratingFullIconAspectRatio)
+	end
 
 	return v2
 end

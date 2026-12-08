@@ -83,37 +83,28 @@ return function(props)
 	local v7 = not props.Text and "" or formatString(props.Text)
 
 	local createElement = react.createElement
-	local v9 = {
-		RichText = true,
-		Text = v7,
-		BackgroundTransparency = 1,
-		TextColor3 = props.TextColor3 or v6.Theme.TextDefault.Color,
-		TextTransparency = props.TextTransparency or v6.Theme.TextDefault.Transparency,
-		Font = 0,
-		FontFace = 0,
-		AutomaticSize = 0,
-		Size = 0,
-		TextSize = 0,
-		Position = 0,
-		AnchorPoint = 0,
-		TextXAlignment = 0,
-		TextTruncate = 0,
-		TextWrapped = true
-	}
-	local v10 = if not props.FontFace then props.Font or v6.Font.Body.Font else nil
-	v9.Font = v10
-	v9.FontFace = props.FontFace
+	local testTagsByTag = {}
+	testTagsByTag.RichText = true
+	testTagsByTag.Text = v7
+	testTagsByTag.BackgroundTransparency = 1
+	testTagsByTag.TextColor3 = props.TextColor3 or v6.Theme.TextDefault.Color
+	testTagsByTag.TextTransparency = props.TextTransparency or v6.Theme.TextDefault.Transparency
+	local v9 = if not props.FontFace then props.Font or v6.Font.Body.Font else nil
+	testTagsByTag.Font = v9
+	testTagsByTag.FontFace = props.FontFace
 
-	v9.AutomaticSize = props.AutomaticSize
-	v9.Size = props.Size
-	v9.TextSize = props.TextSize
-	v9.Position = props.Position
-	v9.AnchorPoint = props.AnchorPoint
-	v9.TextXAlignment = props.TextXAlignment
-	v9.TextTruncate = Enum.TextTruncate.AtEnd
+	testTagsByTag.AutomaticSize = props.AutomaticSize
+	testTagsByTag.Size = props.Size
+	testTagsByTag.TextSize = props.TextSize
+	testTagsByTag.Position = props.Position
+	testTagsByTag.AnchorPoint = props.AnchorPoint
+	testTagsByTag.TextXAlignment = props.TextXAlignment
+	testTagsByTag.TextTruncate = Enum.TextTruncate.AtEnd
+	testTagsByTag.TextWrapped = true
+	testTagsByTag[react.Tag] = props.testTag
 
-	local v12 = if props.MaxSize then react.createElement("UISizeConstraint", {
+	local v11 = if props.MaxSize then react.createElement("UISizeConstraint", {
 		MaxSize = props.MaxSize
 	}) else nil
-	return createElement("TextLabel", v9, { UISizeConstraint = v12 })
+	return createElement("TextLabel", testTagsByTag, { UISizeConstraint = v11 })
 end

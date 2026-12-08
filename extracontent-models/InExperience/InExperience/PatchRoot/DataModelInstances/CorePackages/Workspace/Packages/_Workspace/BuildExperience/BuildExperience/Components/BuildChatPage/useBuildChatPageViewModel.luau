@@ -3,6 +3,7 @@ local parent = BuildExperience.Parent
 
 require(BuildExperience.Components.ModelPicker.ModelPickerTypes)
 local FFlagBuildExperienceModelPicker = require(BuildExperience.Flags.FFlagBuildExperienceModelPicker)
+local FFlagBuildChatPasteAsAttachment = require(BuildExperience.Flags.FFlagBuildChatPasteAsAttachment)
 local useBuildModelSelection = require(BuildExperience.Chat.useBuildModelSelection)
 local GetBuildModelSelectionStore = require(BuildExperience.Stores.GetBuildModelSelectionStore)
 
@@ -23,11 +24,15 @@ local FFlagBuildExperienceMonetizationNativeUI = require(BuildExperience.Flags.F
 
 local FFlagBuildExperienceDeveloperProductContext = require(BuildExperience.Flags.FFlagBuildExperienceDeveloperProductContext)
 local FFlagBuildRequestPromptChipsOnEdit = require(BuildExperience.Flags.FFlagBuildRequestPromptChipsOnEdit)
+local FFlagBuildPublishSheetReturnOnBack = require(BuildExperience.Flags.FFlagBuildPublishSheetReturnOnBack)
 local useBuildPromptChipRequests = require(BuildExperience.Chat.useBuildPromptChipRequests)
 local useBuildPromptDraft = require(BuildExperience.Chat.useBuildPromptDraft)
 local useChatSessionCore = require(BuildExperience.Chat.useChatSessionCore)
 local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
+
+require(BuildExperience.Telemetry.getCreatorCreditUsageImpressionParameters)
 local FFlagBuildExperienceChatOpenId = require(BuildExperience.Flags.FFlagBuildExperienceChatOpenId)
+local FFlagBuildExperienceClickEventIds = require(BuildExperience.Flags.FFlagBuildExperienceClickEventIds)
 local GetBuildPromptChipsStore = require(BuildExperience.Stores.GetBuildPromptChipsStore)
 local GetBuildOverflowMenuStore = require(BuildExperience.Stores.GetBuildOverflowMenuStore)
 local GetCreatorAgentResumeStore = require(BuildExperience.Stores.GetCreatorAgentResumeStore)
@@ -46,6 +51,7 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagBuildExperienceLibrary = SharedFlags.FFlagBuildExperienceLibrary
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagBuildExperienceAnalytics = SharedFlags2.FFlagBuildExperienceAnalytics
+local FFlagBuildExperienceUnreadService = require(BuildExperience.Flags.FFlagBuildExperienceUnreadService)
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagBuildAdsFundedNotCreatedError = SharedFlags3.FFlagBuildAdsFundedNotCreatedError
 local FFlagBuildAdUpsell = require(BuildExperience.Flags.FFlagBuildAdUpsell)
@@ -86,7 +92,6 @@ end
 
 local FFlagBuildCheckGamePermissions = require(BuildExperience.Flags.FFlagBuildCheckGamePermissions)
 local useGamePermissions = require(BuildExperience.useGamePermissions)
-local FFlagBuildEventsUpdate1 = require(BuildExperience.Flags.FFlagBuildEventsUpdate1)
 
 local FFlagBuildExperiencePlaytestCardPublishCta = require(BuildExperience.Flags.FFlagBuildExperiencePlaytestCardPublishCta)
 local FFlagBuildExperienceManageDevProduct = require(BuildExperience.Flags.FFlagBuildExperienceManageDevProduct)
@@ -513,7 +518,10 @@ local function useAdCampaignCreatedToastView(universeId: number?, conversationId
 		sendBuildExperienceEvent(
 			"AD_CAMPAIGN_VIEW_CLICK",
 			{ universeId = universeId, conversationId = conversationId },
-			{ context = "success_toast" }
+			{
+				context = "success_toast",
+				isInExperience = game.GameId == 0 and "false" or "true"
+			}
 		)
 
 		if callback ~= nil then
@@ -521,6 +529,84 @@ local function useAdCampaignCreatedToastView(universeId: number?, conversationId
 		end
 	end, { universeId, conversationId, callback })
 	return if callback ~= nil then v5 else nil
+end
+
+local function useCreatorCreditUpsell(data, data2, p, state, callback, chatOpenId: string?)
+	local currentSessionId = data2.currentSessionId or data.target.sessionId
+	local isFocusedForCardTelemetry = data.isFocusedForCardTelemetry ~= false
+	local telemetry
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		telemetry = React.useMemo(function()
+			return {
+				context = "chat_card",
+				granularity = {
+					universeId = data.target.universeId,
+					placeId = data.target.placeId,
+					conversationId = currentSessionId,
+					chatOpenId = chatOpenId
+				},
+				isSurfaceVisible = isFocusedForCardTelemetry
+			}
+		end, {
+			data.target.universeId,
+			data.target.placeId,
+			currentSessionId,
+			chatOpenId,
+			isFocusedForCardTelemetry
+		})
+	end
+
+	local onOpenCreatorCreditPage
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		onOpenCreatorCreditPage = React.useCallback(function()
+			if callback ~= nil then
+				callback("chat_card")
+			end
+		end, { callback })
+	end
+
+	local v5 = {
+		namedTier = FFlagBuildExperienceModelPicker and p and p.selectedId == "advanced" and not (p.internalTesting and p.internalTesting.isSelected) and "advanced" or nil,
+		onOpenCreatorCreditPage = 0,
+		outOfCreditsPromptFailureCount = 0,
+		outOfCreditsPromptFailureReason = 0,
+		isAssistantResponding = 0,
+		telemetry = 0
+	}
+
+	if onOpenCreatorCreditPage == nil or callback == nil then
+		onOpenCreatorCreditPage = callback
+	end
+
+	v5.onOpenCreatorCreditPage = onOpenCreatorCreditPage
+	local count
+
+	if FFlagBuildExperienceModelPicker then
+		if data2.fundingFailure then
+			count = data2.fundingFailure.count
+		end
+	else
+		count = state.count
+	end
+
+	v5.outOfCreditsPromptFailureCount = count
+	local reason
+
+	if FFlagBuildExperienceModelPicker then
+		if data2.fundingFailure then
+			reason = data2.fundingFailure.reason
+		end
+	else
+		reason = state.reason
+	end
+
+	v5.outOfCreditsPromptFailureReason = reason
+
+	v5.isAssistantResponding = data2.isAssistantResponding
+	v5.telemetry = telemetry
+	return useCreatorCreditChatUpsellViewModel(v5)
 end
 
 local function useChatPromptDraft(data, p, p2)
@@ -1039,11 +1125,15 @@ local function useBuildChatPageViewModel(data)
 		end
 	end, { v16.textBoxRef })
 
-	local onOpenCreatorCreditPage = React.useCallback(function()
+	local onOpenCreatorCreditPage = React.useCallback(function(p)
 		v21()
 
 		if data.onOpenCreatorCreditPage ~= nil then
-			data.onOpenCreatorCreditPage()
+			if FFlagBuildExperienceAdsAndRobuxTelemetry and p ~= nil then
+				data.onOpenCreatorCreditPage(p)
+			else
+				data.onOpenCreatorCreditPage()
+			end
 		end
 	end, { v21, data.onOpenCreatorCreditPage })
 
@@ -1067,40 +1157,9 @@ local function useBuildChatPageViewModel(data)
 		v22 = nil
 	end
 
-	local v23 = {
-		namedTier = FFlagBuildExperienceModelPicker and modelPicker and modelPicker.selectedId == "advanced" and not (modelPicker.internalTesting and modelPicker.internalTesting.isSelected) and "advanced" or nil,
-		onOpenCreatorCreditPage = onOpenCreatorCreditPage,
-		outOfCreditsPromptFailureCount = 0,
-		outOfCreditsPromptFailureReason = 0,
-		isAssistantResponding = 0
-	}
-	local count
+	local v23 = useCreatorCreditUpsell(data, v16, modelPicker, state11, onOpenCreatorCreditPage, v11)
 
-	if FFlagBuildExperienceModelPicker then
-		if v16.fundingFailure then
-			count = v16.fundingFailure.count
-		end
-	else
-		count = state11.count
-	end
-
-	v23.outOfCreditsPromptFailureCount = count
-	local reason
-
-	if FFlagBuildExperienceModelPicker then
-		if v16.fundingFailure then
-			reason = v16.fundingFailure.reason
-		end
-	else
-		reason = state11.reason
-	end
-
-	v23.outOfCreditsPromptFailureReason = reason
-
-	v23.isAssistantResponding = v16.isAssistantResponding
-	local v24 = useCreatorCreditChatUpsellViewModel(v23)
-
-	local v25 = (FFlagBuildAdUpsell or FFlagEnableBuildAdPromotion)
+	local v24 = (FFlagBuildAdUpsell or FFlagEnableBuildAdPromotion)
 		and GameConfigurationLabels.getAudience(v6) == UniverseConfiguration.PrivacyType.Public
 	local sessionId2
 
@@ -1110,19 +1169,19 @@ local function useBuildChatPageViewModel(data)
 		sessionId2 = nil
 	end
 
-	local v26
+	local v25
 
 	if FFlagBuildAdUpsell then
-		v26 = useAdUpsellChatViewModel({
+		v25 = useAdUpsellChatViewModel({
 			messages = v16.messages,
 			isHistoryExhausted = v16.isHistoryExhausted,
 			sessionId = sessionId2,
-			isPublic = v25,
+			isPublic = v24,
 			isPageVisible = data.isFocused ~= false,
 			universeId = data.target.universeId
 		})
 	else
-		v26 = v3
+		v25 = v3
 	end
 
 	local onAdCampaignCreatedToastView
@@ -1131,16 +1190,31 @@ local function useBuildChatPageViewModel(data)
 		onAdCampaignCreatedToastView = useAdCampaignCreatedToastView(data.target.universeId, sessionId2, v22)
 	end
 
-	local v27
+	local v26
 
 	if FFlagBuildAgentAdCampaignCard then
-		v27 = useAgentAdCampaignChatViewModel({
+		v26 = useAgentAdCampaignChatViewModel({
 			universeId = data.target.universeId,
 			sessionId = sessionId2,
 			isPageVisible = data.isFocused ~= false
 		})
 	else
-		v27 = v4
+		v26 = v4
+	end
+
+	if FFlagBuildExperienceUnreadService then
+		local unreadStore = CreatorAgentChat.getUnreadStore(false)
+		React.useEffect(function()
+			local universeId2 = data.target.universeId
+
+			if data.isFocused == false or universeId2 == nil or universeId2 <= 0 then
+				return nil
+			end
+
+			return function()
+				unreadStore.acknowledge({ kind = "game", universeId = tostring(universeId2) })
+			end
+		end, { unreadStore, data.isFocused ~= false, data.target.universeId or false })
 	end
 
 	local onClose = React.useCallback(function()
@@ -1148,20 +1222,28 @@ local function useBuildChatPageViewModel(data)
 		data.onClose()
 	end, { v21, data.onClose })
 
-	local onOverflowMenuAction = React.useCallback(function(p)
-		if p.type == "openPage" then
+	local onOverflowMenuAction = React.useCallback(function(data2)
+		if data2.type == "openPage" then
 			v21()
 
 			if data.onOpenConfigurationPage then
-				data.onOpenConfigurationPage(p.page)
+				local onOpenConfigurationPage = data.onOpenConfigurationPage
+				local page = data2.page
+				local v27
+
+				if FFlagBuildPublishSheetReturnOnBack then
+					v27 = data2.onReturn
+				end
+
+				onOpenConfigurationPage(page, v27)
 			end
-		elseif p.type == "openInvitePicker" then
+		elseif data2.type == "openInvitePicker" then
 			v21()
 
 			if data.onOpenInvitePicker then
 				data.onOpenInvitePicker()
 			end
-		elseif p.type == "openInviteManagement" then
+		elseif data2.type == "openInviteManagement" then
 			v21()
 
 			if data.onOpenInviteManagement then
@@ -1173,8 +1255,22 @@ local function useBuildChatPageViewModel(data)
 
 	if FFlagBuildExperiencePlaytestCardPublishCta then
 		onPublish = React.useCallback(function()
+			if FFlagBuildExperienceClickEventIds then
+				sendBuildExperienceEvent("PUBLISH_CLICK", {
+					universeId = data.target.universeId,
+					placeId = v16.playtestPlaceId,
+					conversationId = v16.currentSessionId or data.target.sessionId
+				}, { context = "chat_widget" })
+			end
+
 			onOverflowMenuAction({ type = "openPage", page = "publish" })
-		end, { onOverflowMenuAction })
+		end, {
+			onOverflowMenuAction,
+			v16.playtestPlaceId,
+			v16.currentSessionId,
+			data.target.universeId,
+			data.target.sessionId
+		})
 	end
 
 	local onOpenLibrary = React.useCallback(function()
@@ -1186,16 +1282,30 @@ local function useBuildChatPageViewModel(data)
 	end, { v21, data.onOpenLibrary, sessionId2 })
 
 	local onPlayActivated = React.useCallback(function()
-		sendBuildExperienceEvent(
-			FFlagBuildEventsUpdate1 and "PLAYTEST_CLICK" or "PLAY_CLICK",
-			{ universeId = data.target.universeId, placeId = v16.playtestPlaceId },
-			FFlagBuildEventsUpdate1 and { context = "app_header" } or nil
-		)
+		local v27 = {
+			universeId = data.target.universeId,
+			placeId = v16.playtestPlaceId,
+			conversationId = 0
+		}
+		local conversationId
+
+		if FFlagBuildExperienceClickEventIds then
+			conversationId = v16.currentSessionId or data.target.sessionId
+		end
+
+		v27.conversationId = conversationId
+		sendBuildExperienceEvent("PLAYTEST_CLICK", v27, { context = "app_header" })
 
 		if v16.launchPlaytest then
 			v16.launchPlaytest("BuildChatPage")
 		end
-	end, { v16.launchPlaytest, v16.playtestPlaceId, data.target.universeId })
+	end, {
+		v16.launchPlaytest,
+		v16.playtestPlaceId,
+		v16.currentSessionId,
+		data.target.universeId,
+		data.target.sessionId
+	})
 
 	local onOpenAgentsPage = React.useCallback(function()
 		v21()
@@ -1207,56 +1317,56 @@ local function useBuildChatPageViewModel(data)
 		setState(p)
 	end, { v21 })
 
-	local v28 = {}
-	v28.target = target
-	v28.agentSpecVersion = v16.agentSpecVersion
-	v28.setAgentSpecVersion = v16.setAgentSpecVersion
-	v28.keyboardOverlap = keyboardOverlap
-	v28.onPageMetricsChanged = onPageMetricsChanged
-	v28.selectedChipGroupName = state
-	v28.onChipActivated = onChipActivated
+	local v27 = {}
+	v27.target = target
+	v27.agentSpecVersion = v16.agentSpecVersion
+	v27.setAgentSpecVersion = v16.setAgentSpecVersion
+	v27.keyboardOverlap = keyboardOverlap
+	v27.onPageMetricsChanged = onPageMetricsChanged
+	v27.selectedChipGroupName = state
+	v27.onChipActivated = onChipActivated
 
-	function v28.onChipBottomSheetClose()
+	function v27.onChipBottomSheetClose()
 		setState(nil)
 	end
 
-	v28.onClose = onClose
-	v28.onOpenLibrary = onOpenLibrary
-	v28.isLibraryDisabled = FFlagBuildExperienceLibrary and (data.target.universeId == nil or v10)
-	v28.onOverflowMenuAction = onOverflowMenuAction
-	v28.onPlayActivated = onPlayActivated
-	v28.onOpenAgentsPage = onOpenAgentsPage
-	v28.onOpenCreatorCreditPage = onOpenCreatorCreditPage
-	v28.onOpenGetUsersPage = v22
-	v28.onAdCampaignCreatedToastView = onAdCampaignCreatedToastView
-	v28.isUniversePublic = v25
-	v28.buildOverflowMenuStore = buildOverflowMenuStore
-	v28.messages = v16.messages
-	v28.localToolActions = v16.localToolActions
+	v27.onClose = onClose
+	v27.onOpenLibrary = onOpenLibrary
+	v27.isLibraryDisabled = FFlagBuildExperienceLibrary and (data.target.universeId == nil or v10)
+	v27.onOverflowMenuAction = onOverflowMenuAction
+	v27.onPlayActivated = onPlayActivated
+	v27.onOpenAgentsPage = onOpenAgentsPage
+	v27.onOpenCreatorCreditPage = onOpenCreatorCreditPage
+	v27.onOpenGetUsersPage = v22
+	v27.onAdCampaignCreatedToastView = onAdCampaignCreatedToastView
+	v27.isUniversePublic = v24
+	v27.buildOverflowMenuStore = buildOverflowMenuStore
+	v27.messages = v16.messages
+	v27.localToolActions = v16.localToolActions
 	local answerForm
 
 	if FFlagBuildExperienceAnswerForm then
 		answerForm = v16.answerForm
 	end
 
-	v28.answerForm = answerForm
+	v27.answerForm = answerForm
 	local onSubmitAnswerText
 
 	if FFlagBuildExperienceAnswerForm then
 		onSubmitAnswerText = v16.submitAnswerText
 	end
 
-	v28.onSubmitAnswerText = onSubmitAnswerText
-	v28.clockBinding = v16.clockBinding
-	v28.onPlaytest = v18.onPlaytest
+	v27.onSubmitAnswerText = onSubmitAnswerText
+	v27.clockBinding = v16.clockBinding
+	v27.onPlaytest = v18.onPlaytest
 
 	if data.onOpenConfigurationPage == nil then
 		onPublish = nil
 	end
 
-	v28.onPublish = onPublish
-	v28.isPlaytestLoading = v18.isPlaytestLoading
-	v28.isPlaytestDisabled = isPlaytestDisabled
+	v27.onPublish = onPublish
+	v27.isPlaytestLoading = v18.isPlaytestLoading
+	v27.isPlaytestDisabled = isPlaytestDisabled
 	local showPushNotificationsUpsell
 
 	if engineFeature then
@@ -1265,119 +1375,127 @@ local function useBuildChatPageViewModel(data)
 		showPushNotificationsUpsell = v19
 	end
 
-	v28.showPushNotificationsUpsell = showPushNotificationsUpsell
+	v27.showPushNotificationsUpsell = showPushNotificationsUpsell
 
-	v28.isPushNotificationsRequestPending = state5
-	v28.shouldOpenPushNotificationsSettings = state6
-	v28.onNotifyMe = onNotifyMe
-	v28.onOpenPushNotificationsSettings = onOpenPushNotificationsSettings
-	v28.onNotNow = onNotNow
-	v28.showBuyMoreRobuxCard = v24.showBuyMoreRobuxCard
-	v28.buyMoreRobuxCardTitle = v24.buyMoreRobuxCardTitle
-	v28.buyMoreRobuxCardDescription = v24.buyMoreRobuxCardDescription
-	v28.buyMoreRobuxCardPrimaryActionText = v24.buyMoreRobuxCardPrimaryActionText
-	v28.onBuyMoreRobuxCardPrimaryAction = v24.onBuyMoreRobuxCardPrimaryAction
-	v28.buyMoreRobuxCardSecondaryActionText = v24.buyMoreRobuxCardSecondaryActionText
-	v28.onBuyMoreRobuxCardSecondaryAction = v24.onBuyMoreRobuxCardSecondaryAction
-	v28.adUpsellCards = v26.adUpsellCards
-	v28.adUpsellCongratsAnchorIndex = v26.adUpsellCongratsAnchorIndex
-	v28.adUpsellFreePromotionsRemaining = v26.adUpsellFreePromotionsRemaining
-	v28.isAdUpsellCreatePending = v26.isAdUpsellCreatePending
-	v28.isAdUpsellCreateDisabled = isAdUpsellCreateDisabled
-	v28.isAdCampaignSheetOpen = v26.isAdCampaignSheetOpen
-	v28.hasAdCampaignCreateError = v26.hasAdCampaignCreateError
-	v28.adCampaignCreateErrorKind = v26.adCampaignCreateErrorKind
+	v27.isPushNotificationsRequestPending = state5
+	v27.shouldOpenPushNotificationsSettings = state6
+	v27.onNotifyMe = onNotifyMe
+	v27.onOpenPushNotificationsSettings = onOpenPushNotificationsSettings
+	v27.onNotNow = onNotNow
+	v27.showBuyMoreRobuxCard = v23.showBuyMoreRobuxCard
+	v27.buyMoreRobuxCardTitle = v23.buyMoreRobuxCardTitle
+	v27.buyMoreRobuxCardDescription = v23.buyMoreRobuxCardDescription
+	v27.buyMoreRobuxCardPrimaryActionText = v23.buyMoreRobuxCardPrimaryActionText
+	v27.onBuyMoreRobuxCardPrimaryAction = v23.onBuyMoreRobuxCardPrimaryAction
+	v27.buyMoreRobuxCardSecondaryActionText = v23.buyMoreRobuxCardSecondaryActionText
+	v27.onBuyMoreRobuxCardSecondaryAction = v23.onBuyMoreRobuxCardSecondaryAction
+	v27.adUpsellCards = v25.adUpsellCards
+	v27.adUpsellCongratsAnchorIndex = v25.adUpsellCongratsAnchorIndex
+	v27.adUpsellFreePromotionsRemaining = v25.adUpsellFreePromotionsRemaining
+	v27.isAdUpsellCreatePending = v25.isAdUpsellCreatePending
+	v27.isAdUpsellCreateDisabled = isAdUpsellCreateDisabled
+	v27.isAdCampaignSheetOpen = v25.isAdCampaignSheetOpen
+	v27.hasAdCampaignCreateError = v25.hasAdCampaignCreateError
+	v27.adCampaignCreateErrorKind = v25.adCampaignCreateErrorKind
 	local adCampaignAttemptedOption
 
 	if FFlagBuildAdsFundedNotCreatedError then
-		adCampaignAttemptedOption = v26.adCampaignAttemptedOption
+		adCampaignAttemptedOption = v25.adCampaignAttemptedOption
 	end
 
-	v28.adCampaignAttemptedOption = adCampaignAttemptedOption
+	v27.adCampaignAttemptedOption = adCampaignAttemptedOption
 
-	v28.adCampaignDurationDays = v26.adCampaignDurationDays
-	v28.adCampaignEstimatedPriceRobux = v26.adCampaignEstimatedPriceRobux
-	v28.adCampaignOffers = v26.adCampaignOffers
-	v28.adCampaignRunStartTimeMs = v26.adCampaignRunStartTimeMs
-	v28.adCampaignRunEndTimeMs = v26.adCampaignRunEndTimeMs
-	v28.isAdCampaignCreatedToastVisible = v26.isAdCampaignCreatedToastVisible
-	v28.onAdCampaignCreatedToastDismiss = v26.onAdCampaignCreatedToastDismiss
-	v28.onAdUpsellCreate = v26.onAdUpsellCreate
-	v28.onAdUpsellDismiss = v26.onAdUpsellDismiss
-	v28.onAdUpsellImpression = v26.onAdUpsellImpression
-	v28.onAdCampaignSheetClose = v26.onAdCampaignSheetClose
-	v28.onAdCampaignSheetCreate = v26.onAdCampaignSheetCreate
-	v28.isAgentAdCampaignSheetOpen = v27.isSheetOpen
-	v28.isAgentAdCampaignCreatePending = v27.isCreatePending
-	v28.hasAgentAdCampaignCreateError = v27.hasCreateError
-	v28.agentAdCampaignCreateErrorKind = v27.createErrorKind
-	v28.agentAdCampaignOffers = v27.campaignOffers
-	v28.agentAdCampaignRunStartTimeMs = v27.runStartTimeMs
-	v28.onAgentAdCampaignOfferSelected = v27.onOfferSelected
-	v28.getAgentAdCampaignCardState = v27.getCardState
+	v27.adCampaignDurationDays = v25.adCampaignDurationDays
+	v27.adCampaignEstimatedPriceRobux = v25.adCampaignEstimatedPriceRobux
+	v27.adCampaignOffers = v25.adCampaignOffers
+	v27.adCampaignRunStartTimeMs = v25.adCampaignRunStartTimeMs
+	v27.adCampaignRunEndTimeMs = v25.adCampaignRunEndTimeMs
+	v27.isAdCampaignCreatedToastVisible = v25.isAdCampaignCreatedToastVisible
+	v27.onAdCampaignCreatedToastDismiss = v25.onAdCampaignCreatedToastDismiss
+	v27.onAdUpsellCreate = v25.onAdUpsellCreate
+	v27.onAdUpsellDismiss = v25.onAdUpsellDismiss
+	v27.onAdUpsellImpression = v25.onAdUpsellImpression
+	v27.onAdCampaignSheetClose = v25.onAdCampaignSheetClose
+	v27.onAdCampaignSheetCreate = v25.onAdCampaignSheetCreate
+	v27.isAgentAdCampaignSheetOpen = v26.isSheetOpen
+	v27.isAgentAdCampaignCreatePending = v26.isCreatePending
+	v27.hasAgentAdCampaignCreateError = v26.hasCreateError
+	v27.agentAdCampaignCreateErrorKind = v26.createErrorKind
+	v27.agentAdCampaignOffers = v26.campaignOffers
+	v27.agentAdCampaignRunStartTimeMs = v26.runStartTimeMs
+	v27.onAgentAdCampaignOfferSelected = v26.onOfferSelected
+	v27.getAgentAdCampaignCardState = v26.getCardState
 	local isAgentAdCampaignCreateDisabled
 
 	if isAdUpsellCreateDisabled then
 		isAgentAdCampaignCreateDisabled = v4.isCreateDisabled
 	else
-		isAgentAdCampaignCreateDisabled = v27.isCreateDisabled
+		isAgentAdCampaignCreateDisabled = v26.isCreateDisabled
 	end
 
-	v28.isAgentAdCampaignCreateDisabled = isAgentAdCampaignCreateDisabled
+	v27.isAgentAdCampaignCreateDisabled = isAgentAdCampaignCreateDisabled
 
-	v28.agentAdCampaignAttemptedOption = v27.attemptedOption
+	v27.agentAdCampaignAttemptedOption = v26.attemptedOption
 
 	if isAdUpsellCreateDisabled then
 		v22 = nil
 	end
 
-	v28.onAgentAdCampaignActive = v22
-	v28.onAgentAdCampaignSheetClose = v27.onSheetClose
-	v28.onAgentAdCampaignSheetCreate = v27.onSheetCreate
-	v28.isAdUpsellVisible = data.isFocused ~= false
-	v28.isChatEmpty = isChatEmpty
-	v28.isHistoryLoading = v16.isHistoryLoading or v9
-	v28.isNewGameTarget = isNewGameTarget
-	v28.hasPublishedTurn = v16.hasPublishedTurn
-	v28.hasPublishedVersion = v6 ~= nil and v6.isActive
-	v28.hasTaskGroups = hasTaskGroups
-	v28.taskState = subagentTaskState
-	v28.scrollingFrameRef = v16.setScrollingFrame
-	v28.anchorScrollToInstance = v16.anchorScrollToInstance
-	v28.onChatViewportChanged = onChatViewportChanged
-	v28.isChatScrollable = state2
-	v28.modelPicker = modelPicker
-	v28.composerText = v16.composerText
-	v28.composerErrorText = v16.composerErrorText
-	v28.onComposerChanged = onComposerChanged
-	v28.ftuxGuidanceText = v17.guidanceText
+	v27.onAgentAdCampaignActive = v22
+	v27.onAgentAdCampaignSheetClose = v26.onSheetClose
+	v27.onAgentAdCampaignSheetCreate = v26.onSheetCreate
+	v27.isAdUpsellVisible = data.isFocused ~= false
+	v27.isChatEmpty = isChatEmpty
+	v27.isHistoryLoading = v16.isHistoryLoading or v9
+	v27.isNewGameTarget = isNewGameTarget
+	v27.hasPublishedTurn = v16.hasPublishedTurn
+	v27.hasPublishedVersion = v6 ~= nil and v6.isActive
+	v27.hasTaskGroups = hasTaskGroups
+	v27.taskState = subagentTaskState
+	v27.scrollingFrameRef = v16.setScrollingFrame
+	v27.anchorScrollToInstance = v16.anchorScrollToInstance
+	v27.onChatViewportChanged = onChatViewportChanged
+	v27.isChatScrollable = state2
+	v27.modelPicker = modelPicker
+	v27.composerText = v16.composerText
+	v27.composerErrorText = v16.composerErrorText
+	v27.onComposerChanged = onComposerChanged
+	v27.ftuxGuidanceText = v17.guidanceText
 
 	if not FFlagBuildExperienceFTUXChipSendGuidance then
 		isSendGated = nil
 	end
 
-	v28.isFtuxSendGated = isSendGated
-	v28.promptChips = promptChips
-	v28.isPromptChipsLoading = isPromptChipsLoading
-	v28.onPromptChipActivated = onPromptChipActivated
-	v28.onPromptChipExhausted = onPromptChipExhausted
-	v28.composerImages = v16.composerImages
-	v28.onComposerImagesChanged = v16.setComposerImages
-	v28.onRetryComposerImage = v16.retryComposerImage
-	v28.composerResourceAttachments = v16.composerResourceAttachments
-	v28.onRemoveComposerResourceAttachment = v16.removeComposerResourceAttachmentAtIndex
-	v28.isComposerSendBlocked = v16.isComposerSendBlocked
-	v28.textBoxRef = v16.textBoxRef
-	v28.isAssistantResponding = v16.isAssistantResponding
-	v28.canStopAssistantResponse = v16.canStopAssistantResponse
-	v28.canSendWhileResponding = v16.canSendWhileResponding
-	v28.isChatReadOnly = isChatReadOnly
-	v28.chatPermissions = chatPermissions
-	v28.onSend = onSend
-	v28.onStop = v16.stopAssistantResponse
-	v28.statusChipGap = v5.Gap.Small
-	v28.paddingBottom = v5.Padding.Small + keyboardOverlap
-	return v28
+	v27.isFtuxSendGated = isSendGated
+	v27.promptChips = promptChips
+	v27.isPromptChipsLoading = isPromptChipsLoading
+	v27.onPromptChipActivated = onPromptChipActivated
+	v27.onPromptChipExhausted = onPromptChipExhausted
+	v27.composerImages = v16.composerImages
+	v27.onComposerImagesChanged = v16.setComposerImages
+	v27.onRetryComposerImage = v16.retryComposerImage
+	v27.composerResourceAttachments = v16.composerResourceAttachments
+	local onAddComposerResourceAttachment
+
+	if FFlagBuildChatPasteAsAttachment then
+		onAddComposerResourceAttachment = v16.addComposerResourceAttachment
+	end
+
+	v27.onAddComposerResourceAttachment = onAddComposerResourceAttachment
+
+	v27.onRemoveComposerResourceAttachment = v16.removeComposerResourceAttachmentAtIndex
+	v27.isComposerSendBlocked = v16.isComposerSendBlocked
+	v27.textBoxRef = v16.textBoxRef
+	v27.isAssistantResponding = v16.isAssistantResponding
+	v27.canStopAssistantResponse = v16.canStopAssistantResponse
+	v27.canSendWhileResponding = v16.canSendWhileResponding
+	v27.isChatReadOnly = isChatReadOnly
+	v27.chatPermissions = chatPermissions
+	v27.onSend = onSend
+	v27.onStop = v16.stopAssistantResponse
+	v27.statusChipGap = v5.Gap.Small
+	v27.paddingBottom = v5.Padding.Small + keyboardOverlap
+	return v27
 end
 
 return useBuildChatPageViewModel

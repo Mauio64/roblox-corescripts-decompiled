@@ -86,44 +86,35 @@ return function(props)
 	local text = not props.Text and "" or formatString(props.Text)
 
 	local createElement = react.createElement
-	local v3 = {
-		RichText = true,
-		Text = text,
-		BackgroundTransparency = 1,
-		TextColor3 = props.TextColor3 or v2.Theme.TextDefault.Color,
-		TextTransparency = props.TextTransparency or v2.Theme.TextDefault.Transparency,
-		Font = 0,
-		FontFace = 0,
-		AutomaticSize = 0,
-		Size = 0,
-		TextSize = 0,
-		Position = 0,
-		AnchorPoint = 0,
-		TextXAlignment = 0,
-		TextTruncate = 0,
-		TextWrapped = true
-	}
+	local testTagsByTag = {}
+	testTagsByTag.RichText = true
+	testTagsByTag.Text = text
+	testTagsByTag.BackgroundTransparency = 1
+	testTagsByTag.TextColor3 = props.TextColor3 or v2.Theme.TextDefault.Color
+	testTagsByTag.TextTransparency = props.TextTransparency or v2.Theme.TextDefault.Transparency
 	local font
 
 	if not props.FontFace then
 		font = props.Font or v2.Font.Body.Font
 	end
 
-	v3.Font = font
-	v3.FontFace = props.FontFace
+	testTagsByTag.Font = font
+	testTagsByTag.FontFace = props.FontFace
 
-	v3.AutomaticSize = props.AutomaticSize
-	v3.Size = props.Size
-	v3.TextSize = props.TextSize
-	v3.Position = props.Position
-	v3.AnchorPoint = props.AnchorPoint
-	v3.TextXAlignment = props.TextXAlignment
-	v3.TextTruncate = Enum.TextTruncate.AtEnd
+	testTagsByTag.AutomaticSize = props.AutomaticSize
+	testTagsByTag.Size = props.Size
+	testTagsByTag.TextSize = props.TextSize
+	testTagsByTag.Position = props.Position
+	testTagsByTag.AnchorPoint = props.AnchorPoint
+	testTagsByTag.TextXAlignment = props.TextXAlignment
+	testTagsByTag.TextTruncate = Enum.TextTruncate.AtEnd
+	testTagsByTag.TextWrapped = true
+	testTagsByTag[react.Tag] = props.testTag
 	local uiSizeConstraint
 
 	if props.MaxSize then
 		uiSizeConstraint = react.createElement("UISizeConstraint", { MaxSize = props.MaxSize })
 	end
 
-	return createElement("TextLabel", v3, { UISizeConstraint = uiSizeConstraint })
+	return createElement("TextLabel", testTagsByTag, { UISizeConstraint = uiSizeConstraint })
 end

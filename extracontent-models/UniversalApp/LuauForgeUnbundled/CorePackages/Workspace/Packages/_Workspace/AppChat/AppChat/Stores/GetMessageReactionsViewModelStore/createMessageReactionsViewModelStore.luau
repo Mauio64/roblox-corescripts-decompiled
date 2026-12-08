@@ -49,13 +49,14 @@ end
 local function createMessageReactionsViewModelStore(p2)
 	local v7 = {}
 	local v8 = {}
+	local v9 = {}
 
 	return {
 		getDisplayReactions = function(p3)
-			local v9 = v7[p3]
+			local v10 = v7[p3]
 
-			if v9 ~= nil then
-				return v9
+			if v10 ~= nil then
+				return v10
 			end
 
 			local computed = Signals.createComputed(function(p4)
@@ -72,16 +73,16 @@ local function createMessageReactionsViewModelStore(p2)
 			return computed
 		end,
 		getReactionCounts = function(p3)
-			local v9 = v8[p3]
+			local v10 = v8[p3]
 
-			if v9 ~= nil then
-				return v9
+			if v10 ~= nil then
+				return v10
 			end
 
-			local v10 = v7[p3]
+			local v11 = v7[p3]
 
-			if v10 == nil then
-				v10 = Signals.createComputed(function(p4)
+			if v11 == nil then
+				v11 = Signals.createComputed(function(p4)
 					local messageReactions = p2.getMessageReactions(p3, p4)
 
 					if messageReactions == nil then
@@ -91,22 +92,22 @@ local function createMessageReactionsViewModelStore(p2)
 					return applyPendingReaction(messageReactions, (tonumber(localUserIdStore.getCurrentUserId(p4))))
 				end, areReactionListsEqual)
 
-				v7[p3] = v10
+				v7[p3] = v11
 			end
 
 			local computed = Signals.createComputed(function(p4)
-				local v11 = GetEmojiSetsStore(p4)
+				local v12 = GetEmojiSetsStore(p4)
 				local result = {}
 				local flag = false
 
-				for k, v12 in v10(p4) do
-					local reactionType = v11.getReactionType(v12.emote_id, p4)
+				for k, v13 in v11(p4) do
+					local reactionType = v12.getReactionType(v13.emote_id, p4)
 
-					if not (reactionType ~= nil and v12.count > 0) then
+					if not (reactionType ~= nil and v13.count > 0) then
 						continue
 					end
 
-					result[reactionType] = (result[reactionType] or 0) + v12.count
+					result[reactionType] = (result[reactionType] or 0) + v13.count
 					flag = true
 				end
 
@@ -120,10 +121,70 @@ local function createMessageReactionsViewModelStore(p2)
 			v8[p3] = computed
 			return computed
 		end,
+		getHasReactions = function(p3)
+			local v10 = v9[p3]
+
+			if v10 ~= nil then
+				return v10
+			end
+
+			local v11 = v8[p3]
+
+			if v11 == nil then
+				local v12 = v7[p3]
+
+				if v12 == nil then
+					v12 = Signals.createComputed(function(p4)
+						local messageReactions = p2.getMessageReactions(p3, p4)
+
+						if messageReactions == nil then
+							return v5
+						end
+
+						return applyPendingReaction(messageReactions, (tonumber(localUserIdStore.getCurrentUserId(p4))))
+					end, areReactionListsEqual)
+
+					v7[p3] = v12
+				end
+
+				v11 = Signals.createComputed(function(p4)
+					local v13 = GetEmojiSetsStore(p4)
+					local result = {}
+					local flag = false
+
+					for k, v14 in v12(p4) do
+						local reactionType = v13.getReactionType(v14.emote_id, p4)
+
+						if not (reactionType ~= nil and v14.count > 0) then
+							continue
+						end
+
+						result[reactionType] = (result[reactionType] or 0) + v14.count
+						flag = true
+					end
+
+					if flag then
+						return result
+					end
+
+					return nil
+				end, Dash.shallowEqual)
+
+				v8[p3] = v11
+			end
+
+			local computed = Signals.createComputed(function(p4): boolean
+				return v11(p4) ~= nil
+			end)
+
+			v9[p3] = computed
+			return computed
+		end,
 		evictMessages = function(items)
 			for k, item in items do
 				v7[item] = nil
 				v8[item] = nil
+				v9[item] = nil
 			end
 		end
 	}

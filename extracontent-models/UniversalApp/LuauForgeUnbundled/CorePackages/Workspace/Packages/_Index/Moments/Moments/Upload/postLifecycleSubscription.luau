@@ -129,5 +129,6 @@ return {
 	end,
 	getWakeVersion = function(p2, p3)
 		return signal(p2)[p3] or 0
-	end
+	end,
+	wake = advanceWakeVersion
 }

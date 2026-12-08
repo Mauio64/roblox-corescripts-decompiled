@@ -9,13 +9,13 @@ local function SkeletonRow(p)
 	return React.createElement(
 		Foundation.View,
 		{
-			tag = "row align-y-center size-full-1000 padding-left-xsmall",
+			tag = "row align-y-center gap-large size-full-1200 padding-y-xsmall padding-left-medium padding-right-small",
 			LayoutOrder = p.layoutOrder
 		},
 		{
 			Leading = React.createElement(
 				Foundation.View,
-				{ tag = "col align-x-center align-y-center size-1000-1000", LayoutOrder = 1 },
+				{ tag = "col align-x-center align-y-center size-600-full", LayoutOrder = 1 },
 				{
 					LeadingSkeleton = React.createElement(Foundation.Skeleton, {
 						Size = UDim2.fromOffset(v.Size.Size_600, v.Size.Size_600),
@@ -25,7 +25,7 @@ local function SkeletonRow(p)
 			),
 			Name = React.createElement(
 				Foundation.View,
-				{ tag = "row align-y-center fill size-0-full padding-x-small", LayoutOrder = 2 },
+				{ tag = "row align-y-center fill size-0-full", LayoutOrder = 2 },
 				{
 					NameSkeleton = React.createElement(Foundation.View, {
 						Size = UDim2.new(1, 0, 0, v.Size.Size_350),
@@ -52,7 +52,11 @@ local function GroupSidebarSkeleton()
 
 	return React.createElement(Foundation.View, {
 		tag = "col gap-xxsmall size-full-0 auto-y",
-		padding = { left = UDim.new(0, v.Padding.Medium), right = UDim.new(0, v.Padding.Medium) },
+		padding = {
+			top = UDim.new(0, v.Padding.Medium),
+			left = UDim.new(0, v.Padding.Medium),
+			right = UDim.new(0, v.Padding.Medium)
+		},
 		testId = "GroupSidebar.Skeleton"
 	}, children)
 end

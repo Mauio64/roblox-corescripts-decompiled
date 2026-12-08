@@ -16,8 +16,6 @@ local fFlagConnectionManagementChips = require("@game/CorePackages/Workspace/Pac
 
 local fFlagAddFriendsPageTrustedFriendRequestSection = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagAddFriendsPageTrustedFriendRequestSection
 
-local fFlagAddFriendsPageHighlightUnseenTrustedRequests = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagAddFriendsPageHighlightUnseenTrustedRequests
-
 local fIntTrustedFriendRequestsPageSize = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FIntTrustedFriendRequestsPageSize
 local fFlagProfileTFCardUseQrScanContext = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagProfileTFCardUseQrScanContext
 local fFlagTrustedFriendCandidatesSection = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagTrustedFriendCandidatesSection
@@ -61,40 +59,25 @@ local function createTrustedConnectionsStore()
 			return
 		end
 
-		if fFlagAddFriendsPageHighlightUnseenTrustedRequests then
-			local requests = data.requests
+		local requests = data.requests
 
-			if not requests then
-				return
-			end
-
-			local v15 = mergeListsWithoutDuplicates({
-				{ id = p2, isUnseen = true }
-			}, requests, "id")
-
-			if #v15 == #requests then
-				return
-			end
-
-			v10.replaceItem(v14, {
-				senderIds = nil,
-				requests = v15,
-				nextPageCursor = data.nextPageCursor,
-				hasMore = data.hasMore
-			})
-		else
-			local v15 = mergeListsWithoutDuplicates(data.senderIds, { p2 })
-
-			if #v15 == #data.senderIds then
-				return
-			end
-
-			v10.replaceItem(v14, {
-				senderIds = v15,
-				nextPageCursor = data.nextPageCursor,
-				hasMore = data.hasMore
-			})
+		if not requests then
+			return
 		end
+
+		local v15 = mergeListsWithoutDuplicates({
+			{ id = p2, isUnseen = true }
+		}, requests, "id")
+
+		if #v15 == #requests then
+			return
+		end
+
+		v10.replaceItem(v14, {
+			requests = v15,
+			nextPageCursor = data.nextPageCursor,
+			hasMore = data.hasMore
+		})
 
 		local data2 = v11.getItem(v14).data(false)
 
@@ -111,40 +94,25 @@ local function createTrustedConnectionsStore()
 			return
 		end
 
-		if fFlagAddFriendsPageHighlightUnseenTrustedRequests then
-			local requests = data.requests
+		local requests = data.requests
 
-			if not requests then
-				return
-			end
-
-			local filtered = Cryo.List.filter(requests, function(p3): boolean
-				return p3.id ~= p2
-			end)
-
-			if #filtered == #requests then
-				return
-			end
-
-			v10.replaceItem(v14, {
-				senderIds = nil,
-				requests = filtered,
-				nextPageCursor = data.nextPageCursor,
-				hasMore = data.hasMore
-			})
-		else
-			local v15 = Cryo.List.removeValue(data.senderIds, p2)
-
-			if #v15 == #data.senderIds then
-				return
-			end
-
-			v10.replaceItem(v14, {
-				senderIds = v15,
-				nextPageCursor = data.nextPageCursor,
-				hasMore = data.hasMore
-			})
+		if not requests then
+			return
 		end
+
+		local filtered = Cryo.List.filter(requests, function(p3): boolean
+			return p3.id ~= p2
+		end)
+
+		if #filtered == #requests then
+			return
+		end
+
+		v10.replaceItem(v14, {
+			requests = filtered,
+			nextPageCursor = data.nextPageCursor,
+			hasMore = data.hasMore
+		})
 
 		local data2 = v11.getItem(v14).data(false)
 
@@ -290,38 +258,18 @@ local function createTrustedConnectionsStore()
 				local v21 = if v20 then v20.nextPageCursor else nil
 
 				return Requests.GetTrustedFriendRequests(v21, fIntTrustedFriendRequestsPageSize):andThen(function(p4)
-					if fFlagAddFriendsPageHighlightUnseenTrustedRequests then
-						local v22 = if p4 then p4.data else nil
-						local mapped = Cryo.List.map(v22 or {}, function(p5)
-							return {
-								id = tostring(p5.senderId),
-								isUnseen = p5.isUnseen
-							}
-						end)
+					local v22 = if p4 then p4.data else nil
+					local mapped = Cryo.List.map(v22 or {}, function(p5)
+						return { id = tostring(p5.senderId), isUnseen = p5.isUnseen }
+					end)
 
-						local requests = if v20 then v20.requests else nil
-						local nextPageCursor = if p4 then p4.nextPageCursor else nil
-						return {
-							senderIds = nil,
-							requests = mergeListsWithoutDuplicates(requests, mapped, "id"),
-							nextPageCursor = nextPageCursor,
-							hasMore = nextPageCursor ~= nil
-						}
-					else
-						local v22 = if p4 then p4.data else nil
-						local mapped = Cryo.List.map(v22 or {}, function(p5)
-							return (tostring(p5.senderId))
-						end)
-
-						local senderIds = if v20 then v20.senderIds else nil
-						local nextPageCursor = if p4 then p4.nextPageCursor else nil
-
-						return {
-							senderIds = mergeListsWithoutDuplicates(senderIds, mapped),
-							nextPageCursor = nextPageCursor,
-							hasMore = nextPageCursor ~= nil
-						}
-					end
+					local requests = if v20 then v20.requests else nil
+					local nextPageCursor = if p4 then p4.nextPageCursor else nil
+					return {
+						requests = mergeListsWithoutDuplicates(requests, mapped, "id"),
+						nextPageCursor = nextPageCursor,
+						hasMore = nextPageCursor ~= nil
+					}
 				end)
 			end
 		})
@@ -448,7 +396,7 @@ local function createTrustedConnectionsStore()
 	end or nil
 
 	local fn6 = fFlagAddFriendsPageTrustedFriendRequestSection and function(p2)
-		if fFlagAddFriendsPageHighlightUnseenTrustedRequests and p2 and p2.forceFetch then
+		if p2 and p2.forceFetch then
 			fn5()
 		end
 
@@ -475,7 +423,7 @@ local function createTrustedConnectionsStore()
 	end or nil
 
 	local fn9 = fFlagAddFriendsPageTrustedFriendRequestSection and function(p2)
-		if fFlagAddFriendsPageHighlightUnseenTrustedRequests and p2 and p2.forceFetch then
+		if p2 and p2.forceFetch then
 			fn8()
 		end
 
@@ -561,21 +509,11 @@ local function createTrustedConnectionsStore()
 	local fn17 = fFlagAddFriendsPageTrustedFriendRequestSection and function()
 		return Requests.PostUserIgnoreAllTrustedFriendRequests():andThen(function()
 			local v22 = tostring(getLocalPlayerUserId())
-
-			if fFlagAddFriendsPageHighlightUnseenTrustedRequests then
-				v10.replaceItem(v22, {
-					senderIds = nil,
-					requests = {},
-					nextPageCursor = nil,
-					hasMore = false
-				})
-			else
-				v10.replaceItem(v22, {
-					senderIds = {},
-					nextPageCursor = nil,
-					hasMore = false
-				})
-			end
+			v10.replaceItem(v22, {
+				requests = {},
+				nextPageCursor = nil,
+				hasMore = false
+			})
 
 			v11.replaceItem(v22, 0)
 

@@ -12,6 +12,7 @@ local useStyle = UIBlox.Core.Style.useStyle
 local RoactUtils = require(parent.RoactUtils)
 local useSelectedTheme = RoactUtils.Hooks.useSelectedTheme
 local RepliedToMarker = require(script.Parent.RepliedToMarker)
+local FocusedBubbleContext = require(script.Parent.FocusedBubbleContext)
 
 local Foundation = require(parent.Foundation)
 local useTokens = Foundation.Hooks.useTokens
@@ -20,8 +21,9 @@ local ColorMode = Foundation.Enums.ColorMode
 
 local unfilteredMessageColorConfig = require(AppChat.Flags.unfilteredMessageColorConfig)
 local FFlagAppChatConsoleFocusFixes = require(AppChat.Flags.FFlagAppChatConsoleFocusFixes)
-local FFlagAppChatBlueSentBubbles = require(AppChat.Flags.FFlagAppChatBlueSentBubbles)
 local FFlagAppChatBubbleThemeTokens = require(AppChat.Flags.FFlagAppChatBubbleThemeTokens)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagAppChatEnableReactions = SharedFlags.FFlagAppChatEnableReactions
 
 local BUBBLE_VARIANTS = ChatBubbleEnum.BUBBLE_VARIANTS
 
@@ -31,7 +33,6 @@ local v = {
 	padding = 12,
 	LayoutOrder = 0,
 	isPending = false,
-	isUnfiltered = false,
 	isAssetCard = false,
 	isRepliedTo = false,
 	isPressed = false,
@@ -56,22 +57,26 @@ local function ChatBubbleContainer(p)
 	local children = joined.children or {}
 	local isIncoming = joined.isIncoming
 	local isPending = joined.isPending
-	local isUnfiltered = joined.isUnfiltered
 
 	local v5 = useSelectedTheme()
 
 	local state, setState = React.useState(v4.Theme.UIDefault)
+	local v6
+
+	if FFlagAppChatEnableReactions then
+		v6 = React.useContext(FocusedBubbleContext)
+	end
 
 	local function setBubbleStyle()
-		local v6
+		local v7
 
 		if joined.isRepliedTo and FFlagAppChatBubbleThemeTokens then
-			v6 = {
+			v7 = {
 				Color = v2.Color.Shift.Shift_200.Color3,
 				Transparency = v2.Color.Shift.Shift_200.Transparency
 			}
 		elseif joined.isRepliedTo then
-			v6 = { Color = 0, Transparency = 0 }
+			v7 = { Color = 0, Transparency = 0 }
 			local color
 
 			if v5 == string.lower(ColorMode.Light) then
@@ -80,30 +85,25 @@ local function ChatBubbleContainer(p)
 				color = ColorSystem.Gray[90]
 			end
 
-			v6.Color = color
+			v7.Color = color
 		elseif joined.isAssetCard then
-			v6 = {
+			v7 = {
 				Color = v2.Color.Shift.Shift_400.Color3,
 				Transparency = v2.Color.Shift.Shift_400.Transparency
 			}
 		elseif isIncoming then
-			v6 = {
+			v7 = {
 				Color = v2.Color.Shift.Shift_400.Color3,
 				Transparency = v2.Color.Shift.Shift_400.Transparency
 			}
-		elseif isUnfiltered or FFlagAppChatBlueSentBubbles then
-			v6 = {
+		else
+			v7 = {
 				Color = v2.Color.System.Emphasis.Color3,
 				Transparency = v2.Color.System.Emphasis.Transparency
 			}
-		else
-			v6 = {
-				Color = v2.Color.Extended.Gray.Gray_600.Color3,
-				Transparency = v2.Color.Extended.Gray.Gray_600.Transparency
-			}
 		end
 
-		setState(v6)
+		setState(v7)
 	end
 
 	local function setPressedBubbleStyle()
@@ -112,29 +112,24 @@ local function ChatBubbleContainer(p)
 		end
 
 		if FFlagAppChatBubbleThemeTokens then
-			local v6
+			local v7
 
 			if isIncoming or joined.isAssetCard then
 				local press = v2.Color.State.Press
-				v6 = { Color = press.Color3, Transparency = press.Transparency }
-			elseif isUnfiltered or FFlagAppChatBlueSentBubbles then
-				v6 = {
+				v7 = { Color = press.Color3, Transparency = press.Transparency }
+			else
+				v7 = {
 					Color = v2.Color.Extended.Blue.Blue_1000.Color3,
 					Transparency = v2.Color.Extended.Blue.Blue_1000.Transparency
 				}
-			else
-				v6 = {
-					Color = v2.Color.Extended.Gray.Gray_700.Color3,
-					Transparency = v2.Color.Extended.Gray.Gray_700.Transparency
-				}
 			end
 
-			setState(v6)
+			setState(v7)
 		else
-			local v6
+			local v7
 
 			if isIncoming then
-				v6 = { Color = 0, Transparency = 0.35 }
+				v7 = { Color = 0, Transparency = 0.35 }
 				local color
 
 				if v5 == string.lower(ColorMode.Light) then
@@ -143,9 +138,20 @@ local function ChatBubbleContainer(p)
 					color = ColorSystem.Gray[70]
 				end
 
-				v6.Color = color
-			elseif (isUnfiltered or FFlagAppChatBlueSentBubbles) and not joined.isAssetCard then
-				v6 = { Color = 0, Transparency = 0 }
+				v7.Color = color
+			elseif joined.isAssetCard then
+				v7 = { Color = 0, Transparency = 0.4 }
+				local color
+
+				if v5 == string.lower(ColorMode.Light) then
+					color = ColorSystem.Gray[50]
+				else
+					color = ColorSystem.Gray[70]
+				end
+
+				v7.Color = color
+			else
+				v7 = { Color = 0, Transparency = 0 }
 				local color
 
 				if v5 == ColorMode.Light then
@@ -154,23 +160,12 @@ local function ChatBubbleContainer(p)
 					color = unfilteredMessageColorConfig.UnfilteredMessagePressedDarkColor3
 				end
 
-				v6.Color = color
+				v7.Color = color
 
-				v6.Transparency = unfilteredMessageColorConfig.UnfilteredMessageTransparency
-			else
-				v6 = { Color = 0, Transparency = 0.4 }
-				local color
-
-				if v5 == string.lower(ColorMode.Light) then
-					color = ColorSystem.Gray[50]
-				else
-					color = ColorSystem.Gray[70]
-				end
-
-				v6.Color = color
+				v7.Transparency = unfilteredMessageColorConfig.UnfilteredMessageTransparency
 			end
 
-			setState(v6)
+			setState(v7)
 		end
 	end
 
@@ -180,15 +175,7 @@ local function ChatBubbleContainer(p)
 		else
 			setBubbleStyle()
 		end
-	end, {
-		joined.isPressed,
-		joined.isRepliedTo,
-		v5,
-		isIncoming,
-		isPending,
-		isUnfiltered,
-		joined.isAssetCard
-	})
+	end, { joined.isPressed, joined.isRepliedTo, v5, isIncoming, isPending, joined.isAssetCard })
 
 	local function getBubbleVariant(hasTail, isLastMessageInMessageGroup, isRepliedTo) -- 1 equivalent call inferred from this helper
 		if hasTail and isLastMessageInMessageGroup or isRepliedTo then
@@ -206,9 +193,17 @@ local function ChatBubbleContainer(p)
 		return BUBBLE_VARIANTS.MIDDLE
 	end
 
+	local imageStyle = { Color3 = state.Color, Transparency = state.Transparency }
+
+	if v6 then
+		local color3 = v2.Color.Surface.Surface_0.Color3
+		local v7 = 1 - state.Transparency
+		imageStyle = { Color3 = color3:Lerp(state.Color, v7), Transparency = 0 }
+	end
+
 	local createElement = React.createElement
 	local view = Foundation.View
-	local v6 = {
+	local v7 = {
 		tag = "size-0-0 auto-xy",
 		LayoutOrder = joined.LayoutOrder,
 		BackgroundTransparency = 1,
@@ -229,16 +224,28 @@ local function ChatBubbleContainer(p)
 		ref = joined.bubbleRef
 	end
 
-	v6.ref = ref
-	local v7 = {
-		bubble = React.createElement(ChatBubbleGroupable, {
-			alignment = isIncoming and Enum.HorizontalAlignment.Left or Enum.HorizontalAlignment.Right,
-			children = children,
-			imageStyle = { Color3 = state.Color, Transparency = state.Transparency },
-			layoutOrder = 1,
-			padding = joined.padding,
-			variant = getBubbleVariant(joined.hasTail, joined.isLastMessageInMessageGroup, joined.isRepliedTo) -- inferred equivalent call
-		}),
+	v7.ref = ref
+
+	local createElement2 = React.createElement
+	local v8 = {
+		alignment = isIncoming and Enum.HorizontalAlignment.Left or Enum.HorizontalAlignment.Right,
+		children = children,
+		imageStyle = imageStyle,
+		layoutOrder = 1,
+		padding = joined.padding,
+		variant = 0
+	}
+	local variant
+
+	if v6 and v6.isUngrouped then
+		variant = BUBBLE_VARIANTS.SINGLE
+	else
+		variant = getBubbleVariant(joined.hasTail, joined.isLastMessageInMessageGroup, joined.isRepliedTo) -- inferred equivalent call
+	end
+
+	v8.variant = variant
+	local v9 = {
+		bubble = createElement2(ChatBubbleGroupable, v8),
 		repliedToMarker = 0
 	}
 	local repliedToMarker
@@ -250,8 +257,8 @@ local function ChatBubbleContainer(p)
 		})
 	end
 
-	v7.repliedToMarker = repliedToMarker
-	return createElement(view, v6, v7)
+	v9.repliedToMarker = repliedToMarker
+	return createElement(view, v7, v9)
 end
 
 return React.memo(ChatBubbleContainer)

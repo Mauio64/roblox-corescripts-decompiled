@@ -29,6 +29,10 @@ local MainViewLuauHeap = require(Components.LuauHeap.MainViewLuauHeap)
 local MainViewVoiceChat = require(Components.VoiceChat.MainViewVoiceChat)
 local MainViewVoiceDebug = require(Components.VoiceDebug.MainViewVoiceDebug)
 local GetFFlagVoiceDebugConsoleV2 = require(Components.VoiceDebug.GetFFlagVoiceDebugConsoleV2)
+local IsVoiceDebugTabEngineVersionSupported = require(Components.VoiceDebug.IsVoiceDebugTabEngineVersionSupported)
+local GetFFlagDevConsoleVoiceDebugPlayerVisible = require(Components.GetFFlagDevConsoleVoiceDebugPlayerVisible)
+local VoiceDebugRoleTab = require(Components.VoiceDebug.VoiceDebugRoleTab)
+local VoiceDebugRoleConstants = require(Components.VoiceDebug.VoiceDebugRoleConstants)
 local MainViewRequestOrchestrator = require(Components.RequestOrchestrator.MainViewRequestOrchestrator)
 
 local RCCProfilerDataCompleteListener = require(Components.MicroProfiler.RCCProfilerDataCompleteListener)
@@ -76,7 +80,7 @@ local v3 = {
 	Memory = { tab = MainViewMemory, layoutOrder = 2 },
 	ScriptProfiler = engineFeature and { tab = MainViewScriptProfiler, layoutOrder = 3 } or nil,
 	LuauHeap = { tab = MainViewLuauHeap, layoutOrder = 4 },
-	VoiceChat = not GetFFlagVoiceDebugConsoleV2() and game:GetEngineFeature("VoiceChatDevConsoleTabEnabled") and default and default:canUseService() and {
+	VoiceChat = not GetFFlagVoiceDebugConsoleV2() and game:GetEngineFeature(Constants.EngineFeature.VoiceChatDevConsoleTab) and default and default:canUseService() and {
 		tab = MainViewVoiceChat,
 		layoutOrder = 5
 	} or nil
@@ -92,7 +96,8 @@ local v4 = {
 		tab = MainViewVoiceChat,
 		layoutOrder = 13,
 		isEnabled = function()
-			local v4 = not GetFFlagVoiceDebugConsoleV2() and game:GetEngineFeature("VoiceChatDevConsoleTabEnabled")
+			local v4 = not GetFFlagVoiceDebugConsoleV2()
+				and game:GetEngineFeature(Constants.EngineFeature.VoiceChatDevConsoleTab)
 
 			if v4 then
 				if default == nil then
@@ -108,6 +113,7 @@ local v4 = {
 	VoiceDebug = {
 		tab = MainViewVoiceDebug,
 		layoutOrder = 14,
+		playerVisibleLayoutOrder = 13,
 		isEnabled = function()
 			return v
 		end
@@ -155,7 +161,16 @@ local function getAdminTabList()
 	local clone = table.clone(v2)
 
 	for k, v6 in pairs(v4) do
-		if v6.isEnabled == nil or v6.isEnabled() then
+		if not (v6.isEnabled == nil or v6.isEnabled()) then
+			continue
+		end
+
+		if GetFFlagDevConsoleVoiceDebugPlayerVisible() then
+			clone[k] = {
+				tab = v6.tab,
+				layoutOrder = v6.playerVisibleLayoutOrder or v6.layoutOrder
+			}
+		else
 			clone[k] = { tab = v6.tab, layoutOrder = v6.layoutOrder }
 		end
 	end
@@ -222,29 +237,73 @@ function class:refreshTabList()
 	if self.isEmployee then
 		self.store:dispatch(SetTabList(getAdminTabList(), "Log", true))
 	elseif self.isDeveloperTabListActive then
-		self.store:dispatch(SetTabList(v2, "Log", true))
+		if GetFFlagDevConsoleVoiceDebugPlayerVisible() then
+			self.store:dispatch(SetTabList(table.clone(v2), "Log", true))
+		else
+			self.store:dispatch(SetTabList(v2, "Log", true))
+		end
 	end
 end
 
 function class:refreshVoiceDevConsoleAvailability()
-	if not GetFFlagVoiceDebugConsoleV2() then
+	if not (GetFFlagVoiceDebugConsoleV2() and default and IsVoiceDebugTabEngineVersionSupported.get()) then
 		return
 	end
 
-	if game:GetEngineFeature("VoiceChatDevConsoleTabEnabled") and default then
-		local function apply()
-			local voiceChatAvailable = default:VoiceChatAvailable()
+	local function apply()
+		local voiceChatAvailable = default:VoiceChatAvailable()
 
-			if voiceChatAvailable == v then
-				return
-			end
-
-			v = voiceChatAvailable
-
-			self:refreshTabList()
+		if voiceChatAvailable == v then
+			return
 		end
 
-		default:asyncInit():andThen(apply):catch(apply)
+		v = voiceChatAvailable
+
+		if GetFFlagDevConsoleVoiceDebugPlayerVisible() then
+			v2.VoiceDebug = v
+				and {
+					tab = VoiceDebugRoleTab.Creator,
+					layoutOrder = VoiceDebugRoleConstants.CREATOR_TAB_LAYOUT_ORDER
+				}
+				or nil
+		end
+
+		self:refreshTabList()
+
+		if GetFFlagDevConsoleVoiceDebugPlayerVisible() then
+			self:refreshPlayerVoiceDebugTab()
+		end
+	end
+
+	default:asyncInit():andThen(apply):catch(apply)
+end
+
+function class:refreshPlayerVoiceDebugTab()
+	if not GetFFlagDevConsoleVoiceDebugPlayerVisible() then
+		return
+	end
+
+	local v7 = GetFFlagVoiceDebugConsoleV2() and default and v
+
+	tabList.VoiceDebug = nil
+
+	if v7 then
+		if GetFFlagDevConsoleVoiceDebugPlayerVisible() then
+			tabList.VoiceDebug = {
+				tab = VoiceDebugRoleTab.Player,
+				layoutOrder = VoiceDebugRoleConstants.PLAYER_TAB_LAYOUT_ORDER
+			}
+		else
+			tabList.VoiceDebug = { tab = MainViewVoiceDebug, layoutOrder = 3 }
+		end
+	end
+
+	if not (self.isEmployee or self.isDeveloperTabListActive or self.isLegacyAdmin) then
+		if GetFFlagDevConsoleVoiceDebugPlayerVisible() then
+			self.store:dispatch(SetTabList(table.clone(tabList), "Log", false))
+		else
+			self.store:dispatch(SetTabList(tabList, "Log", false))
+		end
 	end
 end
 
@@ -265,6 +324,10 @@ function class:Start()
 					self:refreshTabList()
 				end
 			elseif isAdminAsync() and not self.isDeveloperTabListActive then -- inferred equivalent call
+				if GetFFlagDevConsoleVoiceDebugPlayerVisible() then
+					self.isLegacyAdmin = true
+				end
+
 				self.store:dispatch(SetTabList(v3, "Log", false))
 			end
 		end)

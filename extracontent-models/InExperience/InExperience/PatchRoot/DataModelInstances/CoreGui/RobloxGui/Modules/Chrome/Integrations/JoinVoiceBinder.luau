@@ -36,7 +36,10 @@ local SharedFlags2 = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagVoiceRewarmTelemetry = SharedFlags2.FFlagVoiceRewarmTelemetry
 
 local SharedFlags3 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagProactiveVoiceRestrictionsUFR = SharedFlags3.FFlagProactiveVoiceRestrictionsUFR
+local FFlagAgeCheckJoinIntentUnmutes = SharedFlags3.FFlagAgeCheckJoinIntentUnmutes
+
+local SharedFlags4 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagProactiveVoiceRestrictionsUFR = SharedFlags4.FFlagProactiveVoiceRestrictionsUFR
 local FFlagVoiceRewarmGrafanaMetrics = require(RobloxGui.Modules.VoiceChat.Flags.FFlagVoiceRewarmGrafanaMetrics)
 
 local function fn()
@@ -156,8 +159,21 @@ local function JoinVoiceBinder(): nil
 
 		local eventConnection = default.VoiceJoinProgressChanged.Event:Connect(v8)
 		local eventConnection2 = default.showVoiceUI.Event:Connect(v9)
+		local eventConnection3
+
+		if FFlagAgeCheckJoinIntentUnmutes then
+			eventConnection3 = default.ageCheckEndedWithoutVoice.Event:Connect(function()
+				v5.availability:unavailable()
+			end)
+		else
+			eventConnection3 = nil
+		end
 
 		return function()
+			if eventConnection3 then
+				eventConnection3:Disconnect()
+			end
+
 			if v10 then
 				v10()
 			end
@@ -175,7 +191,7 @@ local function JoinVoiceBinder(): nil
 	React.useEffect(function()
 		v7()
 
-		if FFlagProactiveVoiceRestrictionsUFR then
+		if FFlagProactiveVoiceRestrictionsUFR or FFlagAgeCheckJoinIntentUnmutes then
 			return v10()
 		end
 

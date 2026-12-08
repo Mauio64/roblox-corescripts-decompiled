@@ -9,10 +9,8 @@ local FFlagSplitPaneEducationalTour = SharedFlags.FFlagSplitPaneEducationalTour
 local FFlagPlusUpsellSheetHomePrompt = require(ServerTriggeredModals.Flags.FFlagPlusUpsellSheetHomePrompt)
 local RobloxSubscriptionPurchaseApp = require(parent.RobloxSubscriptionPurchaseApp)
 local FFlagTTOnboardingSheet = RobloxSubscriptionPurchaseApp.Flags.FFlagTTOnboardingSheet
-
-local FFlagHomepagePromptsHalloween2026Theme = require(ServerTriggeredModals.Flags.FFlagHomepagePromptsHalloween2026Theme)
-local FFlagAppThemeHalloween2026 = require(parent.SharedFlags.FFlagAppThemeHalloween2026)
-local FFlagAppThemeHalloween2026ForAll = require(parent.SharedFlags.FFlagAppThemeHalloween2026ForAll)
+local FFlagAppThemeChristmas2026 = require(parent.SharedFlags.FFlagAppThemeChristmas2026)
+local FFlagAppThemeChristmas2026ForAll = require(parent.SharedFlags.FFlagAppThemeChristmas2026ForAll)
 
 local FFlagUIScaleDiscoveryEducation = SharedFlags.FFlagUIScaleDiscoveryEducation
 local Promise = require(parent.Promise)
@@ -103,13 +101,11 @@ local function getExistingHomepageClientAttributes()
 		existingHomepageClientAttributes.KidsAccountHasResetToDefaultTheme = item
 	end
 
-	if FFlagHomepagePromptsHalloween2026Theme then
-		existingHomepageClientAttributes.applicablePlusThemes = FFlagAppThemeHalloween2026 and "Halloween2026" or ""
-		existingHomepageClientAttributes.applicableDeviceThemes = FFlagAppThemeHalloween2026
-			and FFlagAppThemeHalloween2026ForAll
-			and "Halloween2026"
-			or ""
-	end
+	existingHomepageClientAttributes.applicablePlusThemes = FFlagAppThemeChristmas2026 and "Christmas2026" or ""
+	existingHomepageClientAttributes.applicableDeviceThemes = FFlagAppThemeChristmas2026
+		and FFlagAppThemeChristmas2026ForAll
+		and "Christmas2026"
+		or ""
 
 	return existingHomepageClientAttributes
 end

@@ -6,6 +6,8 @@ local module2 = require("@game/CorePackages/Workspace/Packages/_Workspace/Naviga
 
 local module3 = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/createProjectedNavigationObject")
 
+local module4 = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/useStackScreens")
+
 return {
 	canGoBack = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/canGoBack"),
 	getActiveChildNavigationOptionsRecursively = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/getActiveChildNavigationOptionsRecursively"),
@@ -22,7 +24,7 @@ return {
 	useNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/useNavigation"),
 	useNavigationFocus = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/useNavigationFocus"),
 	useRouteName = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/useRouteName"),
-	useStackScreens = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/useStackScreens"),
+	useStackScreens = module4,
 	TestUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/TestUtils"),
 	inspectRouteEntry = require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation/inspectRouteEntry"),
 	ViewState = module,

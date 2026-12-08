@@ -83,7 +83,6 @@ local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXDurablesForMIS = AvatarExperienceFlags.FFlagAXDurablesForMIS
 local FFlagAXMISWithBlackbird = SharedFlags.FFlagAXMISWithBlackbird
 local FFlagAXMISWithOffers = AvatarExperienceFlags.FFlagAXMISWithOffers
-local FFlagAXMISOffersChip = AvatarExperienceFlags.FFlagAXMISOffersChip
 local FFlagAXEnableExpiredUserLookCheckout = AvatarExperienceFlags.FFlagAXEnableExpiredUserLookCheckout
 local FFlagAXCatalogMakeupSupport = AvatarExperienceFlags.FFlagAXCatalogMakeupSupport
 
@@ -261,13 +260,7 @@ local function fn5(items, discountedItemsFromOffers)
 		if discountedItemsFromOffers[clone.collectibleItemId] then
 			clone.discountInformation = discountedItemsFromOffers[clone.collectibleItemId].discountInformation or {}
 			clone.priceInRobuxDiscountedByOffers = discountedItemsFromOffers[clone.collectibleItemId].priceInRobux
-			local offerApplied
-
-			if FFlagAXMISOffersChip then
-				offerApplied = #discountedItemsFromOffers[clone.collectibleItemId].offerIdsApplied > 0
-			end
-
-			clone.offerApplied = offerApplied
+			clone.offerApplied = #discountedItemsFromOffers[clone.collectibleItemId].offerIdsApplied > 0
 		end
 
 		table.insert(clones, clone)

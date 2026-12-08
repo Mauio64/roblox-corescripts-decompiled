@@ -21,10 +21,6 @@ local v5 = {
 	TOO_MANY_REQUESTS = 429
 }
 
-local function refreshCTA(p2)
-	profileCTAStore.get().getCTA(p2, true)
-end
-
 local function getErrorToastMessage(data, statusCode, p2)
 	if statusCode == 400 then
 		return ({
@@ -66,6 +62,11 @@ local function showErrorToast(dispatch, localized, p2)
 end
 
 return {
+	FRIEND_ADD_ICON = iconsactionsfriendsfriendAdd,
+	refreshCTA = function(p2)
+		profileCTAStore.get().getCTA(p2, true)
+	end,
+	getErrorToastMessage = getErrorToastMessage,
 	executeAddFriend = function(data)
 		local requestFriendshipFromUserId = requests.RequestFriendshipFromUserId
 		local targetUserId = data.targetUserId

@@ -47,6 +47,8 @@ local openViewGroupPage = require(ProfilePlatform.Utils.openViewGroupPage)
 local notifyCommunityMembershipChanged = require(ProfilePlatform.Utils.notifyCommunityMembershipChanged)
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagEnableGroupSidebarSdui = SharedFlags2.FFlagEnableGroupSidebarSdui
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagEnableGroupHeader = SharedFlags3.FFlagEnableGroupHeader
 local ProfileTypes = Enums.ProfileTypes
 
 local formatted = `{Url.BASE_URL}share/g/%s`
@@ -118,6 +120,10 @@ return {
 							profileId = data.profileId,
 							components = { Enums.Components.Actions }
 						}))
+
+						if FFlagEnableGroupHeader then
+							notifyCommunityMembershipChanged()
+						end
 					end)
 				end
 			}
@@ -133,6 +139,11 @@ return {
 						buttonSurface = data.buttonSurface,
 						btnContext = data.profileWrapperContext.sourceInfo.source
 					})
+					local v
+
+					if FFlagEnableGroupSidebarSdui then
+						v = data.profileWrapperContext.sourceInfo.source
+					end
 
 					local viewGroupPage = makeViewGroupPage(data.profileId, function()
 						data.dispatch(getProfilePlatform.API({
@@ -141,7 +152,7 @@ return {
 							components = getAvailableCommunityComponents(),
 							includeComponentOrdering = true
 						}))
-					end)
+					end, v)
 
 					if FFlagEnableGroupSidebarSdui then
 						openViewGroupPage(viewGroupPage, data.dispatch)

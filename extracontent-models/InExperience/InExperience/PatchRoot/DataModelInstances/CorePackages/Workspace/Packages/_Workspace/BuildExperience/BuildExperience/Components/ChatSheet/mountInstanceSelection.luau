@@ -10,6 +10,8 @@ local React = require(parent.React)
 local ReactRoblox = require(parent.ReactRoblox)
 
 local BuildExperienceCompositionStyleSheet = require(BuildExperience.Components.BuildExperienceCompositionStyleSheet)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagBuildExperienceInGameShellComposer = SharedFlags.FFlagBuildExperienceInGameShellComposer
 local InstanceSelectionShell = require(script.Parent.InstanceSelectionShell)
 
 local function isTouchInput(): boolean
@@ -39,15 +41,36 @@ local function mountInstanceSelection()
 	buildExperienceInstanceSelection.Parent = CoreGui
 
 	local root = ReactRoblox.createRoot(buildExperienceInstanceSelection)
-	root:render(React.createElement(Foundation.FoundationProvider, {
-		colorMode = Foundation.Enums.ColorMode.Dark
-	}, {
+	local createElement = React.createElement
+	local foundationProvider = Foundation.FoundationProvider
+	local v = { colorMode = Foundation.Enums.ColorMode.Dark }
+	local v2 = {
 		CompositionStyleSheet = React.createElement(BuildExperienceCompositionStyleSheet),
-		Shell = React.createElement(InstanceSelectionShell, {
-			itemSelected = ExperienceStateCaptureService.ItemSelectedInCaptureMode,
-			isTouchInput = isTouchInput
-		})
-	}))
+		Shell = 0
+	}
+	local createElement2 = React.createElement
+	local v3 = {
+		itemSelected = ExperienceStateCaptureService.ItemSelectedInCaptureMode,
+		isTouchInput = isTouchInput,
+		touchStarted = 0,
+		touchEnded = 0
+	}
+	local touchStarted
+
+	if FFlagBuildExperienceInGameShellComposer then
+		touchStarted = UserInputService.TouchStarted
+	end
+
+	v3.touchStarted = touchStarted
+	local touchEnded
+
+	if FFlagBuildExperienceInGameShellComposer then
+		touchEnded = UserInputService.TouchEnded
+	end
+
+	v3.touchEnded = touchEnded
+	v2.Shell = createElement2(InstanceSelectionShell, v3)
+	root:render(createElement(foundationProvider, v, v2))
 
 	return root
 end

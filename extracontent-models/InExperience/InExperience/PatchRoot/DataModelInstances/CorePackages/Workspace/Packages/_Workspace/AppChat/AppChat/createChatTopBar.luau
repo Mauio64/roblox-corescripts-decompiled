@@ -22,7 +22,6 @@ local FFlagAppChatDomLocatorFoundationMigration = require(AppChat.Flags.FFlagApp
 local createBackFunc = require(AppChat.Components.TopBar.createBackFunc)
 local makeRightAlignedClose = require(AppChat.Components.TopBar.makeRightAlignedClose)
 local ThemeBackground = require(parent.ThemeBackground)
-local FFlagAppThemeHalloween2026ChatBackground = require(AppChat.Flags.FFlagAppThemeHalloween2026ChatBackground)
 local SharedExperimentDefinition = require(parent.SharedExperimentDefinition)
 local FlyoutSidePanelIXP = SharedExperimentDefinition.FlyoutSidePanelIXP
 local flyoutLeftHeader
@@ -39,14 +38,7 @@ local function noOpt(): nil
 end
 
 return function(data)
-	local v
-
-	if FFlagAppThemeHalloween2026ChatBackground then
-		v = ThemeBackground.useThemeBackground()
-	else
-		v = nil
-	end
-
+	local v = ThemeBackground.useThemeBackground()
 	local v2
 
 	if FFlagAppIaScrollAway or FlyoutSidePanelIXP.isFlyoutSidePanelEnabled() then

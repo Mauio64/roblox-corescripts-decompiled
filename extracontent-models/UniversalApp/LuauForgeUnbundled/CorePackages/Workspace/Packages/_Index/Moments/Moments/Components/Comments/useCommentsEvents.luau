@@ -12,6 +12,7 @@ local makeCommentCountFields = require("@game/CorePackages/Workspace/Packages/_I
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Analytics/RecommendationContentType")
 local FFlagMomentsCommentsCountAnalytics = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsCommentsCountAnalytics")
 local FFlagMomentsRecommendationContentType = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsRecommendationContentType")
+local FFlagMomentsEndDwellWhenAppHidden = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsEndDwellWhenAppHidden")
 local getCommentsSheetStore = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Comments/Sheet/getCommentsSheetStore")
 local createCommentsRecommendationSession = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Comments/createCommentsRecommendationSession")
 local createCommentsAnalyticsSession = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Comments/createCommentsAnalyticsSession")
@@ -49,9 +50,16 @@ local function useCommentsEvents(p2, callback, p3)
 		end
 	end, { v7, v10 })
 
+	local getIsAway = if FFlagMomentsEndDwellWhenAppHidden then require("@game/CorePackages/Workspace/Packages/_Index/Moments/AppAttention/GetAppAttentionStore")(false).getIsAway else nil
+
 	React.useEffect(function()
 		return Signals.createEffect(function(p4)
 			local v11 = v10.get(p4)
+
+			if FFlagMomentsEndDwellWhenAppHidden and getIsAway(p4) then
+				v11 = false
+			end
+
 			local isOpen = v8.getIsOpen(p4)
 			local openSessionId = v8.getOpenSessionId(p4)
 			local v12 = v8.getFeedItemId(false) or ""

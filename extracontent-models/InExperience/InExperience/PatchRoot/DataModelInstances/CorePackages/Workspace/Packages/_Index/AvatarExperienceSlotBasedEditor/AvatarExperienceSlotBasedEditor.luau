@@ -30,11 +30,13 @@ return {
 		CloseableHeader = require(script.Components.CloseableHeader),
 		AXPartialPageModal = require(script.Components.AXPartialPageModal),
 		OutfitDetailsActionBar = require(script.Components.OutfitDetails.ActionBar.OutfitDetailsActionBarContainer),
-		OutfitDetailsTopBar = require(script.Components.OutfitDetails.TopBar.OutfitDetailsTopBarContainer)
+		OutfitDetailsTopBar = require(script.Components.OutfitDetails.TopBar.OutfitDetailsTopBarContainer),
+		InventorySearchTopBar = require(script.Components.InventorySearchTopBar.InventorySearchTopBarContainer)
 	},
 	Hooks = {
 		useSlotItemCardBreakpoints = require(script.Hooks.useSlotItemCardBreakpoints),
-		useSlotCustomizeFtux = require(script.Hooks.useSlotCustomizeFtux)
+		useSlotCustomizeFtux = require(script.Hooks.useSlotCustomizeFtux),
+		useInventorySearchQuery = require(script.Hooks.useInventorySearchQuery)
 	},
 	Context = {
 		SlotBasedEditorContext = SlotBasedEditorContext,
@@ -75,7 +77,9 @@ return {
 		buildSlotCategoryLocalizationKeys = require(script.Utils.buildSlotCategoryLocalizationKeys),
 		buildSearchAvatarInventoryQuery = require(script.Utils.buildSearchAvatarInventoryQuery),
 		toSearchableItemCategories = require(script.Utils.toSearchableItemCategories),
-		getInventorySearchKey = require(script.Utils.getInventorySearchKey)
+		getInventorySearchKey = require(script.Utils.getInventorySearchKey),
+		getInventorySearchFetchKey = require(script.Utils.getInventorySearchFetchKey),
+		getActiveInventoryStore = require(script.Utils.getActiveInventoryStore)
 	},
 	["jest.config"] = script["jest.config"]
 }

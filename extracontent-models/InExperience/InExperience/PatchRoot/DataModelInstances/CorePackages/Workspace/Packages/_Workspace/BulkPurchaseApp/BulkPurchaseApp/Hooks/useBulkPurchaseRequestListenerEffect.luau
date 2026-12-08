@@ -26,7 +26,6 @@ local reportBulkPurchaseRequestCounters = require(BulkPurchaseApp.Utils.reportBu
 
 local FFlagBulkPurchaseEnablePurchaseOptions = require(BulkPurchaseApp.Flags.FFlagBulkPurchaseEnablePurchaseOptions)
 local FFlagAXAddPlusUpsellToBulkPurchase = require(BulkPurchaseApp.Flags.FFlagAXAddPlusUpsellToBulkPurchase)
-local FFlagBulkPurchaseReportCounters = require(BulkPurchaseApp.Flags.FFlagBulkPurchaseReportCounters)
 local FFlagAXAddOffersToBulkPurchase = require(BulkPurchaseApp.Flags.FFlagAXAddOffersToBulkPurchase)
 local convertToDiscountInformationOrNil = require(BulkPurchaseApp.Utils.convertToDiscountInformationOrNil)
 local defineFastFlag = game:DefineFastFlag("AXAddPlusUpsellToBulkPurchaseExposure", false)
@@ -296,9 +295,7 @@ local function useBulkPurchaseRequestListenerEffect()
 								))
 							end
 						else
-							if FFlagBulkPurchaseReportCounters then
-								reportBulkPurchaseRequestCounters(BulkPurchaseCountersEnum.BulkPurchaseRefreshFailedCounter)
-							end
+							reportBulkPurchaseRequestCounters(BulkPurchaseCountersEnum.BulkPurchaseRefreshFailedCounter)
 
 							v(BulkPurchaseFailed(ErrorCodeEnum.Generic))
 						end

@@ -68,8 +68,10 @@ local FFlagGameJoinCardAnalyticsCardId = SharedFlags.FFlagGameJoinCardAnalyticsC
 local fFlagSocialCarouselInGameTileInstantJoin = SharedFlags.FFlagSocialCarouselInGameTileInstantJoin
 	or SharedFlags.FFlagSocialCarouselInGameTextInstantJoin
 local FFlagJoinabilityCTARefactor = SharedFlags.FFlagJoinabilityCTARefactor
+local FFlagSocialPlayIarcRatingLogo_DEV = SharedFlags.FFlagSocialPlayIarcRatingLogo_DEV
 local FFlagJoinUserCTAsIxpEnabled = SharedFlags.FFlagJoinUserCTAsIxpEnabled
 local FStringJoinUserCTAsIxpLayer = SharedFlags.FStringJoinUserCTAsIxpLayer
+local FFlagCoplayHistoryGameJoinCard = SharedFlags.FFlagCoplayHistoryGameJoinCard
 local ixpServiceWrapper
 
 if FFlagJoinUserCTAsIxpEnabled then
@@ -103,6 +105,17 @@ local useAgeCheckPressLogger = useAgeCheckUpsellAnalytics.useAgeCheckPressLogger
 local Actions = require(GameJoinCard.Components.Actions)
 local containsAction = require(GameJoinCard.Components.Actions.containsAction)
 local useJoinUserActions = require(GameJoinCard.Hooks.useJoinUserActions)
+local useExperienceDetails
+
+if FFlagCoplayHistoryGameJoinCard then
+	useExperienceDetails = require(GameJoinCard.Hooks.useExperienceDetails)
+else
+	useExperienceDetails = nil
+end
+
+local resolveGameJoinCardUniverse = require(GameJoinCard.Utils.resolveGameJoinCardUniverse)
+local UniverseSource = require(GameJoinCard.Enums.UniverseSource)
+
 local useLogActionsResolveTime = require(GameJoinCard.Telemetry.useLogActionsResolveTime)
 
 local DataStatus = DataHydration.DataStatus
@@ -132,7 +145,46 @@ local function DesktopGameJoinCardContainer(props)
 	local platformName = props.platformName
 	local presence = props.presence
 	local universeId = tostring(presence.universeId)
-	local lastLocation = presence.lastLocation
+	local source
+
+	if FFlagCoplayHistoryGameJoinCard then
+		local gameJoinCardUniverse = resolveGameJoinCardUniverse(
+			props.isCoplayInviteCard,
+			props.universeId,
+			presence.userPresenceType,
+			presence.universeId
+		)
+
+		universeId = gameJoinCardUniverse.universeId
+		source = gameJoinCardUniverse.source
+	end
+
+	local experienceName = presence.lastLocation
+	local isLoading = nil
+	local rootPlaceId
+
+	if FFlagCoplayHistoryGameJoinCard then
+		rootPlaceId = presence.rootPlaceId
+	else
+		rootPlaceId = nil
+	end
+
+	if FFlagCoplayHistoryGameJoinCard then
+		local v2
+
+		if source == UniverseSource.Coplay then
+			v2 = universeId
+		end
+
+		local v3 = useExperienceDetails(v2)
+
+		if source == UniverseSource.Coplay then
+			experienceName = v3.name or ""
+			isLoading = v3.isLoading
+			rootPlaceId = v3.rootPlaceId
+		end
+	end
+
 	local gameIconUrl = React.useMemo(function()
 		return getRbxThumb(ThumbnailType.GameIcon, universeId, ThumbnailSize.Small)
 	end, { universeId })
@@ -206,7 +258,8 @@ local function DesktopGameJoinCardContainer(props)
 	end
 
 	local ref = React.useRef(false)
-	React.useEffect(function()
+	local useEffect = React.useEffect
+	local function fn()
 		local current = props.isOpen == true and v
 
 		if current and not ref.current then
@@ -224,34 +277,54 @@ local function DesktopGameJoinCardContainer(props)
 				ixpServiceWrapper:LogFlagLinkedUserLayerExposure(FStringJoinUserCTAsIxpLayer)
 			end
 
-			local universeId2 = props.presence.universeId
+			local v8
+
+			if FFlagCoplayHistoryGameJoinCard then
+				v8 = universeId
+			else
+				v8 = props.presence.universeId
+			end
+
 			local logGameJoinCardPageLoaded = useGameJoinCardAnalytics.logGameJoinCardPageLoaded
-			local v8 = {
+			local v9 = {
 				friendId = props.userId,
 				universeId = 0,
 				absolutePosition = 0,
 				joinGameCardId = 0
 			}
-			local universeId3
+			local universeId2
 
-			if not (universeId2 == nil or tostring(universeId2) == "") then
-				universeId3 = tostring(universeId2)
+			if not (v8 == nil or tostring(v8) == "") then
+				universeId2 = tostring(v8)
 			end
 
-			v8.universeId = universeId3
+			v9.universeId = universeId2
 
-			v8.absolutePosition = props.homepageCarouselAbsolutePosition
+			v9.absolutePosition = props.homepageCarouselAbsolutePosition
 
 			if not FFlagGameJoinCardAnalyticsCardId then
 				joinGameCardId2 = nil
 			end
 
-			v8.joinGameCardId = joinGameCardId2
-			logGameJoinCardPageLoaded(v8)
+			v9.joinGameCardId = joinGameCardId2
+			logGameJoinCardPageLoaded(v9)
 		end
 
 		ref.current = current
-	end, dependencyArray(props.isOpen, v, props.userId, props.presence, props.homepageCarouselAbsolutePosition))
+	end
+
+	local isOpen = props.isOpen
+
+	local userId = props.userId
+	local presence2 = props.presence
+	local homepageCarouselAbsolutePosition = props.homepageCarouselAbsolutePosition
+	local v8
+
+	if FFlagCoplayHistoryGameJoinCard then
+		v8 = universeId
+	end
+
+	useEffect(fn, dependencyArray(isOpen, v, userId, presence2, homepageCarouselAbsolutePosition, v8))
 
 	React.useEffect(function()
 		if props.isOpen and not v then
@@ -274,22 +347,26 @@ local function DesktopGameJoinCardContainer(props)
 		logJoinCardAgeCheckUpsellImpression({ universeId = universeId2 })
 	end, dependencyArray(props.isOpen, v, v7, universeId))
 
-	local isLoading = universeId == ""
-		or lastLocation == nil
-		or lastLocation == ""
+	local isLoading2 = universeId == ""
+		or experienceName == nil
+		or experienceName == ""
 		or state2 == Enum.AssetFetchStatus.Loading
 
-	local v8 = usePreferredInput()
-	local v9
+	if FFlagCoplayHistoryGameJoinCard and source == UniverseSource.Coplay then
+		isLoading2 = universeId == "" or isLoading == true or state2 == Enum.AssetFetchStatus.Loading
+	end
+
+	local v9 = usePreferredInput()
+	local v10
 
 	if FFlagDesktopGameJoinCardGamepadSupport then
-		v9 = useDeviceType()
+		v10 = useDeviceType()
 	end
 
 	local isConsole
 
-	if v8 == Responsive.Input.Directional then
-		isConsole = not FFlagDesktopGameJoinCardGamepadSupport or v9 ~= RobloxAppEnums.DeviceType.Desktop
+	if v9 == Responsive.Input.Directional then
+		isConsole = not FFlagDesktopGameJoinCardGamepadSupport or v10 ~= RobloxAppEnums.DeviceType.Desktop
 	else
 		isConsole = false
 	end
@@ -307,32 +384,32 @@ local function DesktopGameJoinCardContainer(props)
 		getPlatformFriendsService:ShowProfile(platformProfileId)
 	end, { platformProfileId })
 
-	local v10 = useAppFocusRoot({
+	local v11 = useAppFocusRoot({
 		surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.PopUp,
 		isAutoFocusRoot = false,
 		isFocusable = props.isFocused == true and v
 	})
 
 	local ref2 = React.useRef(nil)
-	local v11 = ((not FFlagDesktopGameJoinCardGamepadSupport or isConsole) and true or false)
+	local v12 = ((not FFlagDesktopGameJoinCardGamepadSupport or isConsole) and true or false)
 		and not (FFlagConsoleOpenGameJoinCard and isConsole)
 	local focusRootRef = React.useCallback(function(current)
 		ref2.current = current
 
-		if v10 and v11 then
-			v10(current)
+		if v11 and v12 then
+			v11(current)
 		end
 
 		if props.onCardGuiObjectChanged then
 			props.onCardGuiObjectChanged(current)
 		end
-	end, { v10, props.onCardGuiObjectChanged, v11 })
+	end, { v11, props.onCardGuiObjectChanged, v12 })
 
 	local eventIngest = useRoactService(AppEventIngestService)
-	local v12 = useRoactService(AppSessionService)
+	local v13 = useRoactService(AppSessionService)
 	local guiService = useRoactService(AppGuiService)
 
-	local v13 = useAppPolicy(function(p)
+	local v14 = useAppPolicy(function(p)
 		return p.getCanUsePlatformChat()
 	end)
 	local areActionsLoading, joinCardActions
@@ -343,7 +420,7 @@ local function DesktopGameJoinCardContainer(props)
 
 		if v5 == DataStatus.Ready and localized ~= nil then
 			local resolveJoinCardActions = Actions.resolveJoinCardActions
-			local v14 = {
+			local v15 = {
 				localized = localized,
 				userId = props.userId,
 				telemetry = 0,
@@ -373,37 +450,37 @@ local function DesktopGameJoinCardContainer(props)
 			end
 
 			telemetry.joinGameCardId = joinGameCardId2
-			v14.telemetry = telemetry
+			v15.telemetry = telemetry
 			local placeId
 
 			if presence.placeId ~= nil then
 				placeId = tostring(presence.placeId)
 			end
 
-			local rootPlaceId
+			local rootPlaceId2
 
 			if presence.rootPlaceId ~= nil then
-				rootPlaceId = tostring(presence.rootPlaceId)
+				rootPlaceId2 = tostring(presence.rootPlaceId)
 			end
 
-			v14.presence = { placeId = placeId, rootPlaceId = rootPlaceId }
+			v15.presence = { placeId = placeId, rootPlaceId = rootPlaceId2 }
 
-			v14.experience = {
-				isLoading = isLoading,
+			v15.experience = {
+				isLoading = isLoading2,
 				isInExperience = v2.isInExperience,
 				joinExperience = v2.joinExperience,
 				playExperience = v2.playExperience
 			}
 
-			v14.eventIngest = eventIngest
-			v14.dispatch = dispatch
-			v14.guiService = guiService
-			v14.navigation = navigation
-			v14.joinAgeCheckUpsellFlow = v2.joinAgeCheckUpsellFlow
-			local joinCardActions2 = resolveJoinCardActions(v4, v14)
+			v15.eventIngest = eventIngest
+			v15.dispatch = dispatch
+			v15.guiService = guiService
+			v15.navigation = navigation
+			v15.joinAgeCheckUpsellFlow = v2.joinAgeCheckUpsellFlow
+			local joinCardActions2 = resolveJoinCardActions(v4, v15)
 
 			for _, joinCardAction in joinCardActions2 do
-				if joinCardAction.id ~= UserCtaAction.Chat or v13 then
+				if joinCardAction.id ~= UserCtaAction.Chat or v14 then
 					table.insert(joinCardActions, joinCardAction)
 				end
 			end
@@ -412,48 +489,56 @@ local function DesktopGameJoinCardContainer(props)
 		areActionsLoading = false
 	end
 
-	local v14 = React.useCallback(function()
-		local userId = props.userId
+	local v15 = React.useCallback(function()
+		local userId2 = props.userId
 
-		if userId == "" then
+		if userId2 == "" then
 			return
 		end
 
 		local placeId = (presence.placeId == nil or tostring(presence.placeId) == "") and ""
 			or tostring(presence.placeId)
 
-		local rootPlaceId = tonumber(presence.rootPlaceId)
+		local rootPlaceId2 = tonumber(presence.rootPlaceId)
 
-		if placeId == "" or rootPlaceId == nil then
+		if placeId == "" or rootPlaceId2 == nil then
 			return
 		end
 
 		gamePlayIntent(eventIngest, PeopleListInHomePage, {
 			placeId = placeId,
-			rootPlaceId = rootPlaceId,
-			friendId = userId,
+			rootPlaceId = rootPlaceId2,
+			friendId = userId2,
 			joinAttemptId = HttpService:GenerateGUID(false)
 		})
 	end, dependencyArray(props.userId, presence))
 
-	local v15 = React.useCallback(function()
+	local useCallback = React.useCallback
+	local function fn2()
 		if universeId == "" then
 			return
 		end
 
-		local rootPlaceId = presence.rootPlaceId
-		local pid
+		local v16
 
-		if rootPlaceId == nil or tostring(rootPlaceId) == "" then
-			pid = universeId
+		if FFlagCoplayHistoryGameJoinCard then
+			v16 = rootPlaceId
 		else
-			pid = tostring(rootPlaceId)
+			v16 = presence.rootPlaceId
 		end
 
-		local homepageCarouselAbsolutePosition = props.homepageCarouselAbsolutePosition or 0
+		local pid
 
-		if v12 then
-			SetGamePlaySession(v12, SessionType.StructuralIdentifier.GameDetailSource, false)
+		if v16 == nil or tostring(v16) == "" then
+			pid = universeId
+		else
+			pid = tostring(v16)
+		end
+
+		local homepageCarouselAbsolutePosition2 = props.homepageCarouselAbsolutePosition or 0
+
+		if v13 then
+			SetGamePlaySession(v13, SessionType.StructuralIdentifier.GameDetailSource, false)
 		end
 
 		gameDetailReferral(eventIngest, "home", {
@@ -461,7 +546,7 @@ local function DesktopGameJoinCardContainer(props)
 			friendId = props.userId,
 			pg = "home",
 			pid = pid,
-			pos = homepageCarouselAbsolutePosition,
+			pos = homepageCarouselAbsolutePosition2,
 			rowOnPage = 1,
 			sortPos = props.layoutOrder,
 			tis = 1,
@@ -469,15 +554,30 @@ local function DesktopGameJoinCardContainer(props)
 		})
 
 		dispatch(OpenGameDetails(universeId, navigation))
-	end, dependencyArray(
-		dispatch,
-		navigation,
-		universeId,
-		presence,
-		props.homepageCarouselAbsolutePosition,
-		props.layoutOrder,
-		props.userId
-	))
+	end
+
+	local homepageCarouselAbsolutePosition2 = props.homepageCarouselAbsolutePosition
+	local layoutOrder2 = props.layoutOrder
+	local userId2 = props.userId
+	local v16
+
+	if FFlagCoplayHistoryGameJoinCard then
+		v16 = rootPlaceId
+	end
+
+	local v17 = useCallback(
+		fn2,
+		dependencyArray(
+			dispatch,
+			navigation,
+			universeId,
+			presence,
+			homepageCarouselAbsolutePosition2,
+			layoutOrder2,
+			userId2,
+			v16
+		)
+	)
 
 	local onViewExperienceDetails = React.useCallback(function(p)
 		if universeId == "" then
@@ -485,7 +585,7 @@ local function DesktopGameJoinCardContainer(props)
 		end
 
 		if props.userId ~= "" then
-			local v16 = {
+			local v18 = {
 				friendId = props.userId,
 				universeId = 0,
 				absolutePosition = 0,
@@ -497,37 +597,37 @@ local function DesktopGameJoinCardContainer(props)
 				universeId2 = universeId
 			end
 
-			v16.universeId = universeId2
-			v16.absolutePosition = props.homepageCarouselAbsolutePosition
+			v18.universeId = universeId2
+			v18.absolutePosition = props.homepageCarouselAbsolutePosition
 			local joinGameCardId2
 
 			if FFlagGameJoinCardAnalyticsCardId then
 				joinGameCardId2 = state
 			end
 
-			v16.joinGameCardId = joinGameCardId2
+			v18.joinGameCardId = joinGameCardId2
 
 			if p == viewEDPsourceValues.Thumbnail then
 				useGameJoinCardAnalytics.logGameJoinCardButtonEvent(
 					GameJoinCardButtonAction.ViewExperienceDetailsFromThumbnail,
-					v16
+					v18
 				)
 			elseif p == viewEDPsourceValues.Title then
 				useGameJoinCardAnalytics.logGameJoinCardButtonEvent(
 					GameJoinCardButtonAction.ViewExperienceDetailsFromTitle,
-					v16
+					v18
 				)
 			end
 		end
 
-		v15()
-	end, dependencyArray(v15, universeId, props.userId, props.homepageCarouselAbsolutePosition, state))
+		v17()
+	end, dependencyArray(v17, universeId, props.userId, props.homepageCarouselAbsolutePosition, state))
 
-	local v16 = React.useCallback(function()
+	local function fn3()
 		if props.userId ~= "" then
 			local logGameJoinCardButtonEvent = useGameJoinCardAnalytics.logGameJoinCardButtonEvent
 			local joinGame = GameJoinCardButtonAction.JoinGame
-			local v16 = {
+			local v18 = {
 				friendId = props.userId,
 				universeId = 0,
 				absolutePosition = 0,
@@ -539,34 +639,39 @@ local function DesktopGameJoinCardContainer(props)
 				universeId2 = universeId
 			end
 
-			v16.universeId = universeId2
-			v16.absolutePosition = props.homepageCarouselAbsolutePosition
+			v18.universeId = universeId2
+			v18.absolutePosition = props.homepageCarouselAbsolutePosition
 			local joinGameCardId2
 
 			if FFlagGameJoinCardAnalyticsCardId then
 				joinGameCardId2 = state
 			end
 
-			v16.joinGameCardId = joinGameCardId2
-			logGameJoinCardButtonEvent(joinGame, v16)
+			v18.joinGameCardId = joinGameCardId2
+			logGameJoinCardButtonEvent(joinGame, v18)
 		end
 
-		v14()
+		v15()
 		v2.joinExperience()
 		props.onClose()
-	end, dependencyArray(
-		v14,
-		v2.joinExperience,
-		props.userId,
-		universeId,
-		props.homepageCarouselAbsolutePosition,
-		props.onClose,
-		state
-	))
+	end
 
-	local onViewProfile = React.useCallback(function(p)
+	local v18 = React.useCallback(
+		fn3,
+		dependencyArray(
+			v15,
+			v2.joinExperience,
+			props.userId,
+			universeId,
+			props.homepageCarouselAbsolutePosition,
+			props.onClose,
+			state
+		)
+	)
+
+	local function fn4(p)
 		if props.userId ~= "" then
-			local v17 = {
+			local v19 = {
 				friendId = props.userId,
 				universeId = 0,
 				absolutePosition = 0,
@@ -578,57 +683,62 @@ local function DesktopGameJoinCardContainer(props)
 				universeId2 = universeId
 			end
 
-			v17.universeId = universeId2
-			v17.absolutePosition = props.homepageCarouselAbsolutePosition
+			v19.universeId = universeId2
+			v19.absolutePosition = props.homepageCarouselAbsolutePosition
 			local joinGameCardId2
 
 			if FFlagGameJoinCardAnalyticsCardId then
 				joinGameCardId2 = state
 			end
 
-			v17.joinGameCardId = joinGameCardId2
+			v19.joinGameCardId = joinGameCardId2
 
 			if p == viewProfileSourceValues.UserTile then
 				useGameJoinCardAnalytics.logGameJoinCardButtonEvent(
 					GameJoinCardButtonAction.OpenProfileFromUserTile,
-					v17
+					v19
 				)
 			elseif p == viewProfileSourceValues.ViewProfileButton then
 				useGameJoinCardAnalytics.logGameJoinCardButtonEvent(
 					GameJoinCardButtonAction.OpenProfileFromViewProfile,
-					v17
+					v19
 				)
 			end
 		end
 
-		local v17
+		local v19
 
 		if FFlagEnableSplitPane then
-			v17 = navigation.push
+			v19 = navigation.push
 		else
-			v17 = navigation.navigate
+			v19 = navigation.navigate
 		end
 
-		v17(AppPage.ProfilePlatform, { detail = props.userId })
+		v19(AppPage.ProfilePlatform, { detail = props.userId })
 
 		props.onClose()
-	end, dependencyArray(
-		navigation,
-		props.userId,
-		universeId,
-		props.homepageCarouselAbsolutePosition,
-		props.onClose,
-		state
-	))
+	end
 
-	local onChat = React.useCallback(function()
+	local onViewProfile = React.useCallback(
+		fn4,
+		dependencyArray(
+			navigation,
+			props.userId,
+			universeId,
+			props.homepageCarouselAbsolutePosition,
+			props.onClose,
+			state
+		)
+	)
+
+	local function fn5()
 		if props.userId == "" then
 			return
 		end
 
 		local logGameJoinCardButtonEvent = useGameJoinCardAnalytics.logGameJoinCardButtonEvent
 		local chat = GameJoinCardButtonAction.Chat
-		local v17 = {
+		local v19 = {
 			friendId = props.userId,
 			universeId = 0,
 			absolutePosition = 0,
@@ -640,16 +750,16 @@ local function DesktopGameJoinCardContainer(props)
 			universeId2 = universeId
 		end
 
-		v17.universeId = universeId2
-		v17.absolutePosition = props.homepageCarouselAbsolutePosition
+		v19.universeId = universeId2
+		v19.absolutePosition = props.homepageCarouselAbsolutePosition
 		local joinGameCardId2
 
 		if FFlagGameJoinCardAnalyticsCardId then
 			joinGameCardId2 = state
 		end
 
-		v17.joinGameCardId = joinGameCardId2
-		logGameJoinCardButtonEvent(chat, v17)
+		v19.joinGameCardId = joinGameCardId2
+		logGameJoinCardButtonEvent(chat, v19)
 
 		if FFlagGameJoinCardChatEntryPoint then
 			dispatch(EnteredChatFromEntryPoint(ChatEntryPointNames.GameJoinCard))
@@ -657,24 +767,36 @@ local function DesktopGameJoinCardContainer(props)
 
 		guiService:BroadcastNotification(props.userId, NotificationType.LAUNCH_CONVERSATION)
 		props.onClose()
-	end, dependencyArray(
-		props.userId,
-		universeId,
-		props.homepageCarouselAbsolutePosition,
-		guiService,
-		props.onClose,
-		state,
-		dispatch
-	))
+	end
+
+	local onChat = React.useCallback(
+		fn5,
+		dependencyArray(
+			props.userId,
+			universeId,
+			props.homepageCarouselAbsolutePosition,
+			guiService,
+			props.onClose,
+			state,
+			dispatch
+		)
+	)
 
 	local createElement = React.createElement
-	local v17 = {
+	local universeId2
+
+	if FFlagSocialPlayIarcRatingLogo_DEV then
+		universeId2 = universeId
+	end
+
+	local v19 = {
 		layoutOrder = layoutOrder,
 		playerName = playerName,
-		experienceName = lastLocation,
+		experienceName = experienceName,
+		universeId = universeId2,
 		gameIconUrl = gameIconUrl,
-		isLoading = isLoading,
-		onJoin = v16,
+		isLoading = isLoading2,
+		onJoin = v18,
 		onViewExperienceDetails = onViewExperienceDetails,
 		anchorRef = props.anchorRef,
 		isOpen = props.isOpen and v,
@@ -688,41 +810,49 @@ local function DesktopGameJoinCardContainer(props)
 		onChat = 0,
 		onViewProfile = 0,
 		actions = 0,
-		areActionsLoading = 0
+		areActionsLoading = 0,
+		isCoplayInviteCard = 0
 	}
 
 	if not isConsole then
 		onPlatformProfilePressed = nil
 	end
 
-	v17.onPlatformProfilePressed = onPlatformProfilePressed
+	v19.onPlatformProfilePressed = onPlatformProfilePressed
 
-	if isConsole or not v13 then
+	if isConsole or not v14 then
 		onChat = nil
 	end
 
-	v17.onChat = onChat
+	v19.onChat = onChat
 
 	if isConsole then
 		onViewProfile = nil
 	end
 
-	v17.onViewProfile = onViewProfile
-	v17.actions = not FFlagJoinabilityCTARefactor and {} or joinCardActions
+	v19.onViewProfile = onViewProfile
+	v19.actions = not FFlagJoinabilityCTARefactor and {} or joinCardActions
 
 	if not FFlagJoinabilityCTARefactor then
 		areActionsLoading = nil
 	end
 
-	v17.areActionsLoading = areActionsLoading
-	local element = createElement(DesktopGameJoinCard, v17)
+	v19.areActionsLoading = areActionsLoading
+	local isCoplayInviteCard
+
+	if FFlagCoplayHistoryGameJoinCard then
+		isCoplayInviteCard = source == UniverseSource.Coplay
+	end
+
+	v19.isCoplayInviteCard = isCoplayInviteCard
+	local element = createElement(DesktopGameJoinCard, v19)
 
 	if props.showGamepadJoinFocus then
 		return React.createElement(React.Fragment, nil, {
 			GamepadJoinFocus = React.createElement(GamepadJoinFocusBehavior, {
 				tileRef = props.anchorRef,
 				cardRef = ref2,
-				joinExperience = v16
+				joinExperience = v18
 			}),
 			Card = element
 		})

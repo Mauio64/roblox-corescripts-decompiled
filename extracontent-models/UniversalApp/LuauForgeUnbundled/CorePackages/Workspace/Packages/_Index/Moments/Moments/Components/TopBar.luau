@@ -1,3 +1,5 @@
+local FFlagMomentsSearchInterface = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsSearchInterface")
+
 local Localization = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/Localization")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/React")
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Enums/MomentsFeedType")
@@ -21,6 +23,7 @@ local function TopBar(props)
 		onCreateAvatarMomentPressed = 0,
 		onClose = 0,
 		onNavigateToTrending = 0,
+		onSearch = 0,
 		onNavigateToMyMoments = 0,
 		title = 0,
 		showTopScrim = 0,
@@ -35,6 +38,8 @@ local function TopBar(props)
 
 	v8.onClose = props.onClose
 	v8.onNavigateToTrending = props.onNavigateToTrending
+	local v10 = if FFlagMomentsSearchInterface then props.onSearch else nil
+	v8.onSearch = v10
 	v8.onNavigateToMyMoments = props.onNavigateToMyMoments
 	v8.title = props.title or v6.defaultTitle
 	v8.showTopScrim = props.showTopScrim

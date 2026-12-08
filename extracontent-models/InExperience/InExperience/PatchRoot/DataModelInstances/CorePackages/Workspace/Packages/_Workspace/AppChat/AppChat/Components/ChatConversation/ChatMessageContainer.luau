@@ -80,6 +80,9 @@ local FFlagAppChatAlignAvatarToMessageGroupBottom = require(AppChat.Flags.FFlagA
 local useDescendantSelected = require(script.Parent.Hooks.useDescendantSelected)
 local useDescendantSelected2 = useDescendantSelected.useDescendantSelected
 local MessageReactionChip = require(script.Parent.MessageReactions.MessageReactionChip)
+local useMessageHasReactions = require(script.Parent.MessageReactions.useMessageHasReactions)
+local GetMessageReactionPickerStore = require(AppChat.Stores.GetMessageReactionPickerStore)
+local ReactionTelemetryConstants = require(script.Parent.MessageReactions.ReactionTelemetryConstants)
 local useIsInExperience = require(AppChat.Hooks.useIsInExperience)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagAppChatEnableReactions = SharedFlags.FFlagAppChatEnableReactions
@@ -157,6 +160,14 @@ function ChatMessageContainer(p)
 		v4 = false
 	end
 
+	local v5
+
+	if FFlagAppChatEnableReactions then
+		v5 = useMessageHasReactions(joined.messageId)
+	else
+		v5 = false
+	end
+
 	local useCallback = React.useCallback
 	local function fn()
 		if joined.viewProfileOnAvatarPressed then
@@ -170,21 +181,21 @@ function ChatMessageContainer(p)
 		openViewProfile = joined.openViewProfile
 	end
 
-	local v5
+	local v6
 
 	if FFlagAppChatConsoleFocusFixes then
-		v5 = joined.viewProfileOnAvatarPressed
+		v6 = joined.viewProfileOnAvatarPressed
 	end
 
-	local onActivated = useCallback(fn, { senderUserId, openViewProfile, v5 })
+	local onActivated = useCallback(fn, { senderUserId, openViewProfile, v6 })
 
-	local v6 = useStyle()
+	local v7 = useStyle()
 	local shouldShowName = joined.shouldShowName
-	local v7 = useChatPagePadding()
+	local v8 = useChatPagePadding()
 
-	local v8 = Foundation.Hooks.useTokens()
+	local v9 = Foundation.Hooks.useTokens()
 
-	local v9 = React.useMemo(function()
+	local v10 = React.useMemo(function()
 		if not defineFastFlag2 then
 			return {
 				direction = SwipeDirection.Right,
@@ -244,48 +255,115 @@ function ChatMessageContainer(p)
 		}
 	end, { joined.isIncoming })
 
-	local handleEvent = nil
+	local v11 = nil
 	local ref = React.useRef(nil)
 	local ref2 = React.useRef(nil)
 	local ref3 = React.useRef(Vector2.zero)
-	local v10
+	local v12
 
 	if FFlagAppChatMessageModelOnDemand then
-		local v11 = React.useContext(ChatConversationTelemetryLayer.Context)
-		v10 = React.useMemo(function()
-			return createTelemetryEmitter(v11)
-		end, { v11 })
+		local v13 = React.useContext(ChatConversationTelemetryLayer.Context)
+		v12 = React.useMemo(function()
+			return createTelemetryEmitter(v13)
+		end, { v13 })
 	else
-		v10 = useTelemetry(ChatConversationTelemetryLayer.Context)
+		v12 = useTelemetry(ChatConversationTelemetryLayer.Context)
 	end
 
-	local v11 = useTriggerFeedback()
-	local state, setState = React.useState(false)
-	local state2, setState2 = React.useState(false)
-	local state3, setState3 = React.useState(false)
-	local v12, v13
+	local v13 = useTriggerFeedback()
+	local ref4, ref5, ref6, state, v14
 
-	if FFlagAppChatConsoleFocusFixes then
-		v12, v13 = useDescendantSelected2()
+	if FFlagAppChatEnableReactions then
+		ref4 = React.useRef(false)
+
+		ref5 = React.useRef(nil)
+		ref6 = React.useRef(nil)
+		local setState
+		state, setState = React.useState(nil)
+
+		local ref7 = React.useRef(joined.renderMessage)
+		ref7.current = joined.renderMessage
+		v14 = React.useCallback(function(openSource)
+			local current
+
+			if ref6 then
+				current = ref6.current
+			end
+
+			if current == nil then
+				return
+			end
+
+			v13(HapticFeedbackContext.Default, HapticFeedbackType.Press)
+			GetMessageReactionPickerStore(false).openPicker({
+				conversationId = joined.conversationId,
+				messageId = joined.messageId,
+				isIncoming = joined.isIncoming,
+				openSource = openSource,
+				bubble = current,
+				renderBubble = function()
+					return ref7.current(nil, nil)
+				end,
+				onShownEnded = function()
+					setState(nil)
+				end
+			})
+
+			setState(current.AbsoluteSize.Y)
+		end, { joined.conversationId, joined.messageId, joined.isIncoming, v13 })
+
+		React.useEffect(function()
+			local messageId = joined.messageId
+			return function()
+				GetMessageReactionPickerStore(false).closePickerForMessage(messageId)
+			end
+		end, { joined.messageId })
+
+		React.useEffect(function()
+			if v3 then
+				GetMessageReactionPickerStore(false).closePickerForMessage(joined.messageId)
+			end
+		end, { v3, joined.messageId })
 	else
-		v12 = nil
-		v13 = nil
+		state = nil
+		ref4 = nil
+		ref5 = nil
+		v14 = nil
+		ref6 = nil
 	end
 
-	local v14
+	local v15 = state ~= nil
+
+	if ref4 then
+		ref4.current = v15
+	end
+
+	local state2, setState = React.useState(false)
+	local state3, setState2 = React.useState(false)
+	local state4, setState3 = React.useState(false)
+	local v16, v17
 
 	if FFlagAppChatConsoleFocusFixes then
-		local v15 = ReactFocusNavigation.useFocusGuiObject()
+		v16, v17 = useDescendantSelected2()
+	else
+		v16 = nil
+		v17 = nil
+	end
 
-		v14 = React.useCallback(function()
+	local v18
+
+	if FFlagAppChatConsoleFocusFixes then
+		local v19 = ReactFocusNavigation.useFocusGuiObject()
+
+		v18 = React.useCallback(function()
 			local current = ref2.current
 
 			if current then
-				v15(current)
+				v19(current)
 			end
-		end, { ref2, v15 })
+		end, { ref2, v19 })
 	else
-		v14 = nil
+		v18 = nil
 	end
 
 	React.useEffect(function()
@@ -297,8 +375,8 @@ function ChatMessageContainer(p)
 		end
 	end)
 
-	local v15 = React.useMemo(function()
-		local v15 = {
+	local v19 = React.useMemo(function()
+		local v19 = {
 			conversationId = joined.conversationId,
 			targetMessageSenderId = joined.senderUserId,
 			targetMessageId = joined.messageId,
@@ -312,10 +390,10 @@ function ChatMessageContainer(p)
 			targetMessageSentAt = joined.sent.dateTime
 		end
 
-		v15.targetMessageSentAt = targetMessageSentAt
-		v15.targetMessageLength = joined.content and #joined.content or nil
-		v15.targetMessageVisibility = joined.visibility
-		return v15
+		v19.targetMessageSentAt = targetMessageSentAt
+		v19.targetMessageLength = joined.content and #joined.content or nil
+		v19.targetMessageVisibility = joined.visibility
+		return v19
 	end, {
 		joined.conversationId,
 		joined.senderUserId,
@@ -324,106 +402,110 @@ function ChatMessageContainer(p)
 		joined.content,
 		joined.visibility
 	})
-	local v16
+	local v20
 
 	if FFlagAppChatConsoleFocusFixes then
-		v16 = React.useMemo(function()
-			return not v3 and (state2 or v12)
-		end, { state2, v3, v12 })
+		v20 = React.useMemo(function()
+			return not v3 and (state3 or v16)
+		end, { state3, v3, v16 })
 	else
-		v16 = React.useMemo(function()
-			return not v3 and state2
-		end, { state2, v3 })
+		v20 = React.useMemo(function()
+			return not v3 and state3
+		end, { state3, v3 })
 	end
 
 	React.useEffect(function()
-		if v16 and joined.isLastIncomingChatMessage then
+		if v20 and joined.isLastIncomingChatMessage then
 			MessageFtuxTooltipDismissSignal.dismiss(MessageFtuxTooltipVariant.Replies)
 		end
-	end, { v16, joined.isLastIncomingChatMessage })
+	end, { v20, joined.isLastIncomingChatMessage })
 	local emitImpressionTelemetryEvent = React.useCallback(function()
-		v10.emit(ChatConversationTelemetryEvents.ConversationMessageReplyIconImpression, v15)
-	end, { v10, v15 })
-	local v17 = useNavigation()
-	local v18 = useGetConversationFromId(joined.conversationId)
-	local v19
+		v12.emit(ChatConversationTelemetryEvents.ConversationMessageReplyIconImpression, v19)
+	end, { v12, v19 })
+	local v21 = useNavigation()
+	local v22 = useGetConversationFromId(joined.conversationId)
+	local v23
 
 	if FFlagAppChatSignalsReplyStore then
-		v19 = GetReplyingToStore(false)
+		v23 = GetReplyingToStore(false)
 	else
-		v19 = nil
+		v23 = nil
 	end
 
-	local v20 = nil
-	local v21 = nil
+	local v24 = nil
+	local v25 = nil
 
 	if
 		FFlagAppChatMessageModelOnDemand
 		and shouldReadMessageListFromSignalsStore
 		and GetConversationMessageViewModelStore
 	then
-		v21 = GetConversationMessageViewModelStore(false).conversationMessageStore.messages[joined.messageId]
+		v25 = GetConversationMessageViewModelStore(false).conversationMessageStore.messages[joined.messageId]
 	elseif shouldReadMessageListFromSignalsStore and GetConversationMessageViewModelStore then
 		local message = GetConversationMessageViewModelStore(false).conversationMessageStore.messages[joined.messageId]
 
 		if message then
-			v20 = MessageModel.fromChannelsApi(message, joined.conversationId)
+			v24 = MessageModel.fromChannelsApi(message, joined.conversationId)
 		else
-			v20 = nil
+			v24 = nil
 		end
-	elseif v18 and v18.messages then
-		v20 = v18.messages:Get(joined.messageId)
+	elseif v22 and v22.messages then
+		v24 = v22.messages:Get(joined.messageId)
 	end
 
-	local v22
+	local v26
 
 	if FFlagAppChatMessageModelOnDemand then
-		v22 = React.useCallback(function()
-			if v21 then
-				return MessageModel.fromChannelsApi(v21, joined.conversationId)
+		v26 = React.useCallback(function()
+			if v25 then
+				return MessageModel.fromChannelsApi(v25, joined.conversationId)
 			end
 
-			return v20
-		end, { v21, v20, joined.conversationId })
+			return v24
+		end, { v25, v24, joined.conversationId })
 	else
-		v22 = nil
+		v26 = nil
 	end
 
-	local v23 = useReplyingToMessageDispatch()
-	local v24 = useLocalUserId()
+	local v27 = useReplyingToMessageDispatch()
+	local v28 = useLocalUserId()
 
 	local onSwipeThresholdReached = React.useCallback(function()
 		if not v3 then
-			v11(HapticFeedbackContext.Default, HapticFeedbackType.Press)
+			v13(HapticFeedbackContext.Default, HapticFeedbackType.Press)
 		end
-	end, { v3, v11 })
+	end, { v3, v13 })
 
 	local useCallback2 = React.useCallback
 	local function fn2()
-		v10.emit(ChatConversationTelemetryEvents.ConversationMessageSwiped, v15)
+		if ref4 and ref4.current then
+			return
+		end
+
+		v12.emit(ChatConversationTelemetryEvents.ConversationMessageSwiped, v19)
 
 		if not v3 then
-			if FFlagAppChatSignalsReplyStore and v19 then
-				v19.setReplyingTo(joined.messageId)
+			if FFlagAppChatSignalsReplyStore and v23 then
+				v23.setReplyingTo(joined.messageId)
 				return
 			end
 
-			local v25
+			local v29
 
 			if FFlagAppChatMessageModelOnDemand then
-				v25 = v22()
+				v29 = v26()
 			else
-				v25 = v20
+				v29 = v24
 			end
 
-			v23(v25)
+			v27(v29)
 		end
 	end
 
-	local v25
+	local v29
 
 	if FFlagAppChatSignalsReplyStore then
-		v25 = v19
+		v29 = v23
 	end
 
 	local messageId
@@ -432,50 +514,58 @@ function ChatMessageContainer(p)
 		messageId = joined.messageId
 	end
 
-	local v26
+	local v30
 
 	if FFlagAppChatMessageModelOnDemand then
-		v26 = v22
+		v30 = v26
 	end
 
-	local v27 = useSwipeGesture({
+	local v31 = useSwipeGesture({
 		onSwipeThresholdReached = onSwipeThresholdReached,
-		onSwipeComplete = useCallback2(fn2, { v23, v20, v10, v15, v3, v25, messageId, v26 }),
-		direction = v9.direction
+		onSwipeComplete = useCallback2(fn2, { v27, v24, v12, v19, v3, v29, messageId, v30 }),
+		direction = v10.direction
 	})
 
-	local v28 = React.useCallback(function()
-		v17.navigate(EnumScreens.MessageContextMenu, {
+	local v32 = React.useCallback(function()
+		v21.navigate(EnumScreens.MessageContextMenu, {
 			messageId = joined.messageId,
 			conversationId = joined.conversationId,
 			inputBoxRef = joined.inputBoxRef
 		})
-	end, { v17.navigate, joined.messageId, joined.conversationId, joined.inputBoxRef })
+	end, { v21.navigate, joined.messageId, joined.conversationId, joined.inputBoxRef })
 
-	local v29 = React.useCallback(function(p2, p3, p4: number)
+	local v42 = React.useCallback(function(p2, p3, p4: number)
 		if p3 then
 			ref3.current = Vector2.new(p3.Position.X, p3.Position.Y)
 		end
 
 		setTimeout(function()
-			local v29
+			local v43
 
 			if p3 then
 				local current = ref3.current
-				v29 = (Vector2.new(p3.Position.X, p3.Position.Y) - current).Magnitude
+				v43 = (Vector2.new(p3.Position.X, p3.Position.Y) - current).Magnitude
 			else
-				v29 = 0
+				v43 = 0
 			end
 
 			if
 				p3
 				and (p3.UserInputState == Enum.UserInputState.Begin or p3.UserInputState == Enum.UserInputState.Change)
-				and v29 < defineFastInt
+				and v43 < defineFastInt
 			then
-				handleEvent(p2, p3)
+				local v44
+
+				if ref5 and ref5.current then
+					v44 = ref5.current
+				else
+					v44 = v11
+				end
+
+				v44(p2, p3)
 			end
 		end, p4)
-	end, { handleEvent })
+	end, { v11 })
 
 	local useCallback3 = React.useCallback
 	local function fn3(p2, p3, p4: string?)
@@ -499,27 +589,41 @@ function ChatMessageContainer(p)
 
 		if UserInputService.GamepadEnabled or UserInputService.TouchEnabled or joined.unitTestTouchEnabled then
 			if p2 == React.Event.TouchLongPress then
-				v10.emit(ChatConversationTelemetryEvents.ConversationMessageLongPressed, v15)
+				v12.emit(ChatConversationTelemetryEvents.ConversationMessageLongPressed, v19)
 
 				if not v3 then
 					setState3(true)
 
-					if FFlagAppChatEnableMessageContextMenu then
-						v28()
+					local v43 = FFlagAppChatEnableReactions and v4
+
+					if v43 then
+						if p3 == nil then
+							v43 = false
+						else
+							v43 = p3.UserInputType == Enum.UserInputType.Touch
+						end
 					end
 
-					v29(React.Event.InputEnded, p3, ChatMessageContainerConstants.PEEK_VIEW_ANIMATION_MILLISEC)
+					if FFlagAppChatEnableMessageContextMenu and not v43 then
+						v32()
+					end
+
+					if v43 and v14 then
+						v14(ReactionTelemetryConstants.OpenSource.LongPress)
+					end
+
+					v42(React.Event.InputEnded, p3, ChatMessageContainerConstants.PEEK_VIEW_ANIMATION_MILLISEC)
 				end
 			end
 
 			if p2 == React.Event.InputBegan and p3 then
-				v10.emit(ChatConversationTelemetryEvents.ConversationMessagePressed, v15)
+				v12.emit(ChatConversationTelemetryEvents.ConversationMessagePressed, v19)
 
-				if not (v3 or state3) then
+				if not (v3 or state4) then
 					GlobalLongPressSignal.dismiss()
 				end
 
-				v29(React.Event.TouchLongPress, p3, ChatMessageContainerConstants.LONG_PRESS_DELAY_MILLISEC)
+				v42(React.Event.TouchLongPress, p3, ChatMessageContainerConstants.LONG_PRESS_DELAY_MILLISEC)
 			end
 
 			if p2 == React.Event.TouchTap then
@@ -532,31 +636,35 @@ function ChatMessageContainer(p)
 
 			if p4 == OptionsEnum.MessageContextMenu then
 				if ChatConversationTelemetryEvents.ConversationMessageOpenMenuIconClicked then
-					v10.emit(ChatConversationTelemetryEvents.ConversationMessageOpenMenuIconClicked, v15)
+					v12.emit(ChatConversationTelemetryEvents.ConversationMessageOpenMenuIconClicked, v19)
 				end
 
-				v28()
+				v32()
+			end
+
+			if p4 == OptionsEnum.Reaction and v14 then
+				v14(ReactionTelemetryConstants.OpenSource.ReactionButton)
 			end
 
 			if p4 == OptionsEnum.Reply then
-				v10.emit(ChatConversationTelemetryEvents.ConversationMessageReplyIconClicked, v15)
+				v12.emit(ChatConversationTelemetryEvents.ConversationMessageReplyIconClicked, v19)
 
-				v11(HapticFeedbackContext.Default, HapticFeedbackType.Press)
+				v13(HapticFeedbackContext.Default, HapticFeedbackType.Press)
 
-				if FFlagAppChatSignalsReplyStore and v19 then
-					v19.setReplyingTo(joined.messageId)
+				if FFlagAppChatSignalsReplyStore and v23 then
+					v23.setReplyingTo(joined.messageId)
 					return
 				end
 
-				local v30
+				local v43
 
 				if FFlagAppChatMessageModelOnDemand then
-					v30 = v22()
+					v43 = v26()
 				else
-					v30 = v20
+					v43 = v24
 				end
 
-				v23(v30)
+				v27(v43)
 			end
 		end
 	end
@@ -565,108 +673,126 @@ function ChatMessageContainer(p)
 	local unitTestTouchEnabled = joined.unitTestTouchEnabled
 	local mouseEnabled = UserInputService.MouseEnabled
 	local touchEnabled = UserInputService.TouchEnabled
-	local v30
-
-	if FFlagAppChatSignalsReplyStore then
-		v30 = v19
-	end
-
-	local v31
-
-	if not FFlagAppChatSignalsReplyStore then
-		v31 = v20
-	end
-
-	local v32
-
-	if FFlagAppChatSignalsReplyStore then
-		v32 = joined.messageId
-	end
-
-	local v40 = {
-		isPending,
-		unitTestTouchEnabled,
-		mouseEnabled,
-		touchEnabled,
-		v29,
-		setState2,
-		setState3,
-		setState,
-		v10,
-		v28,
-		v23,
-		v11,
-		v3,
-		v30,
-		v31,
-		v32,
-		nil,
-		nil,
-		nil
-	}
 	local v45
 
-	if FFlagAppChatMessageModelOnDemand and not FFlagAppChatSignalsReplyStore then
-		v45 = v22
+	if FFlagAppChatSignalsReplyStore then
+		v45 = v23
 	end
 
 	local v46
 
-	if FFlagAppChatMessageModelOnDemand then
-		v46 = v15
+	if not FFlagAppChatSignalsReplyStore then
+		v46 = v24
 	end
 
 	local v47
 
-	if FFlagAppChatMessageModelOnDemand then
-		v47 = joined.closeKeyboard
+	if FFlagAppChatSignalsReplyStore then
+		v47 = joined.messageId
 	end
 
-	v40[17], v40[18], v40[19] = v45, v46, v47
-	handleEvent = useCallback3(fn3, v40)
+	local v43 = {
+		isPending,
+		unitTestTouchEnabled,
+		mouseEnabled,
+		touchEnabled,
+		v42,
+		setState2,
+		setState3,
+		setState,
+		v12,
+		v32,
+		v27,
+		v13,
+		v3,
+		v45,
+		v46,
+		v47,
+		nil,
+		nil,
+		nil,
+		nil,
+		nil
+	}
+	local v48
 
-	local v48 = React.useCallback(function(p2, p3)
-		if UserInputService.TouchEnabled and v27 then
-			v27.onInputBegan(p2, p3)
+	if FFlagAppChatMessageModelOnDemand and not FFlagAppChatSignalsReplyStore then
+		v48 = v26
+	end
+
+	local v49
+
+	if FFlagAppChatMessageModelOnDemand then
+		v49 = v19
+	end
+
+	local closeKeyboard
+
+	if FFlagAppChatMessageModelOnDemand then
+		closeKeyboard = joined.closeKeyboard
+	end
+
+	local v50
+
+	if FFlagAppChatEnableReactions then
+		v50 = v14
+	end
+
+	local v51
+
+	if FFlagAppChatEnableReactions then
+		v51 = v4
+	end
+
+	v43[17], v43[18], v43[19], v43[20], v43[21] = v48, v49, closeKeyboard, v50, v51
+	v11 = useCallback3(fn3, v43)
+
+	if ref5 then
+		ref5.current = v11
+	end
+
+	local v52 = React.useCallback(function(p2, p3)
+		if UserInputService.TouchEnabled and v31 then
+			v31.onInputBegan(p2, p3)
 
 			MessageFtuxTooltipDismissSignal.dismiss(MessageFtuxTooltipVariant.Replies)
 		end
 
-		v29(React.Event.InputBegan, p3, ChatMessageContainerConstants.INPUT_BEGAN_DELAY_MILLISEC)
-	end, { v29, v27 })
-
-	local v49 = React.useCallback(function(_)
-		handleEvent(React.Event.InputEnded)
-	end, { handleEvent })
-
-	local v50 = React.useCallback(function(_)
-		handleEvent(React.Event.MouseEnter)
-	end, { handleEvent })
-
-	local v51 = React.useCallback(function(_)
-		handleEvent(React.Event.MouseLeave)
-	end, { handleEvent })
-
-	local v52 = React.useCallback(function(_)
-		handleEvent(React.Event.TouchTap)
-	end, { handleEvent })
+		v42(React.Event.InputBegan, p3, ChatMessageContainerConstants.INPUT_BEGAN_DELAY_MILLISEC)
+	end, { v42, v31 })
 
 	local v53 = React.useCallback(function(_)
-		handleEvent(React.Event.MouseButton1Down)
-	end, { handleEvent })
+		v11(React.Event.InputEnded)
+	end, { v11 })
+
+	local v54 = React.useCallback(function(_)
+		v11(React.Event.MouseEnter)
+	end, { v11 })
+
+	local v55 = React.useCallback(function(_)
+		v11(React.Event.MouseLeave)
+	end, { v11 })
+
+	local v56 = React.useCallback(function(_)
+		v11(React.Event.TouchTap)
+	end, { v11 })
+
+	local v57 = React.useCallback(function(_)
+		v11(React.Event.MouseButton1Down)
+	end, { v11 })
 
 	local senderTargetId = joined.repliesTo and joined.repliesTo.senderTargetId
 
 	local function getDisplayNameText(senderName: string, repliedToName: string)
-		local senderIsLocalUser = v24 == joined.senderUserId
+		local senderIsLocalUser = v28 == joined.senderUserId
 		local senderRepliedToSelf = joined.senderUserId == joined.repliesTo.senderTargetId
-		local senderRepliedToLocalUser = v24 == joined.repliesTo.senderTargetId
+		local senderRepliedToLocalUser = v28 == joined.repliesTo.senderTargetId
 
 		if not senderTargetId then
 			return senderName
 		end
 
-		local conversationType = v18 and v18.conversationType
+		local conversationType = v22 and v22.conversationType
 
 		if
 			conversationType == Conversation.Type.ONE_TO_ONE_CONVERSATION
@@ -691,105 +817,105 @@ function ChatMessageContainer(p)
 		table.insert(senderTargetIds, joined.repliesTo.senderTargetId)
 	end
 
-	local v54 = nil
-	local v55 = nil
+	local v58 = nil
+	local v59 = nil
 
 	if FFlagAppChatUseUserProfileHydration then
-		v55 = useProfileNames(senderTargetIds)
+		v59 = useProfileNames(senderTargetIds)
 	else
-		v54 = UserProfiles.Hooks.useUserProfilesFetch({
+		v58 = UserProfiles.Hooks.useUserProfilesFetch({
 			userIds = senderTargetIds,
 			query = UserProfiles.Queries.userProfilesCombinedNameAndUsernameByUserIds
 		})
 	end
 
-	local v56, displayName2
+	local v60, displayName2
 
 	if FFlagAppChatUseUserProfileHydration then
-		local combinedNameFromProfileNames = getCombinedNameFromProfileNames(v55, joined.senderUserId)
-		local v58
+		local combinedNameFromProfileNames = getCombinedNameFromProfileNames(v59, joined.senderUserId)
+		local v62
 
 		if senderTargetId then
-			v58 = getCombinedNameFromProfileNames(v55, joined.repliesTo.senderTargetId)
+			v62 = getCombinedNameFromProfileNames(v59, joined.repliesTo.senderTargetId)
 		end
 
-		if v55 == nil or v55.status == DataStatus.Ready then
-			v56 = false
+		if v59 == nil or v59.status == DataStatus.Ready then
+			v60 = false
 		else
-			v56 = combinedNameFromProfileNames == nil or senderTargetId and v58 == nil
+			v60 = combinedNameFromProfileNames == nil or senderTargetId and v62 == nil
 		end
 
-		if not v56 then
+		if not v60 then
 			if senderTargetId then
 				displayName2 = getDisplayNameText(
 					combinedNameFromProfileNames or joined.unknownUserKey,
-					v58 or joined.unknownUserKey
+					v62 or joined.unknownUserKey
 				)
 			else
 				displayName2 = combinedNameFromProfileNames or joined.unknownUserKey
 			end
 		end
-	elseif v54.data then
-		v56 = false
-		displayName2 = UserProfiles.Selectors.getCombinedNameFromId(v54.data, joined.senderUserId)
+	elseif v58.data then
+		v60 = false
+		displayName2 = UserProfiles.Selectors.getCombinedNameFromId(v58.data, joined.senderUserId)
 			or joined.unknownUserKey
 
 		if senderTargetId then
 			displayName2 = getDisplayNameText(
 				displayName2,
-				UserProfiles.Selectors.getCombinedNameFromId(v54.data, joined.repliesTo.senderTargetId) or joined.unknownUserKey
+				UserProfiles.Selectors.getCombinedNameFromId(v58.data, joined.repliesTo.senderTargetId) or joined.unknownUserKey
 			)
 		end
 	else
-		v56 = true
+		v60 = true
 	end
 
 	local displayName = useLocalization(senderTargetId and { displayName = displayName2 } or {}).displayName
 		or displayName2
 
-	local v58 = React.useCallback(function()
+	local v62 = React.useCallback(function()
 		local vector2_3 = Vector2.new(
 			math.max(1, joined.messageMaxWidth - ChatMessageContainerConstants.TAIL_WIDTH),
 			1e999
 		)
 		local textSize = GetTextSize(
 			displayName,
-			v6.Font.BaseSize * v6.Font.Footer.RelativeSize,
-			v8.Typography.CaptionSmall.Font,
+			v7.Font.BaseSize * v7.Font.Footer.RelativeSize,
+			v9.Typography.CaptionSmall.Font,
 			vector2_3,
 			{ addTemporaryPadding = false }
 		)
 
 		return UDim2.new(0, textSize.X, 0, textSize.Y)
 	end, {
-		v6.Font.BaseSize * v6.Font.Footer.RelativeSize,
-		v6.Font.Footer.Font,
+		v7.Font.BaseSize * v7.Font.Footer.RelativeSize,
+		v7.Font.Footer.Font,
 		joined.messageMaxWidth - ChatMessageContainerConstants.TAIL_WIDTH,
 		displayName,
-		v8.Typography.CaptionSmall.Font
+		v9.Typography.CaptionSmall.Font
 	})
-	local v59
+	local v63
 
 	if joined.showDateTime then
-		v59 = 0
+		v63 = 0
 	else
-		local v60
+		local v64
 
 		if joined.isNewSender or senderTargetId then
-			v60 = ChatMessageContainerConstants.CHAT_MESSAGE_MAX_SPACE
+			v64 = ChatMessageContainerConstants.CHAT_MESSAGE_MAX_SPACE
 		else
-			v60 = ChatMessageContainerConstants.CHAT_MESSAGE_MIN_SPACE
+			v64 = ChatMessageContainerConstants.CHAT_MESSAGE_MIN_SPACE
 		end
 
-		v59 = v60 + joined.messageTypePaddingOffset
+		v63 = v64 + joined.messageTypePaddingOffset
 	end
 
-	local left = v7.left
-	local v60 = left + v8.Size.Size_700
+	local left = v8.left
+	local v64 = left + v9.Size.Size_700
 	local left2 = joined.isIncoming and Enum.HorizontalAlignment.Left or Enum.HorizontalAlignment.Right
 
-	local state4, setState4 = React.useState(false)
-	local v61 = React.useCallback(function()
+	local state5, setState4 = React.useState(false)
+	local v65 = React.useCallback(function()
 		if getFFlagDebugAppChat() then
 			setState4(function(p2): boolean
 				return not p2
@@ -797,10 +923,10 @@ function ChatMessageContainer(p)
 		end
 	end, { setState4 })
 
-	local notice = state4 or joined.moderated or joined.filteredForReceivers or v3
+	local notice = state5 or joined.moderated or joined.filteredForReceivers or v3
 	local text
 
-	if state4 then
+	if state5 then
 		text = joined.messageId
 	elseif v3 then
 		text = joined.messageHiddenNoticeText
@@ -812,19 +938,29 @@ function ChatMessageContainer(p)
 		return React.createElement(Foundation.Icon, {
 			name = Foundation.Enums.IconName.TriangleExclamation,
 			size = Foundation.Enums.IconSize.Large,
-			style = v8.Color.System.Alert,
+			style = v9.Color.System.Alert,
 			LayoutOrder = joined.isIncoming and 0 or 3
 		})
-	end, { v8, v6, joined.isIncoming })
+	end, { v9, v7, joined.isIncoming })
 
 	if not (joined.failed or joined.moderated) then
-		if v16 then
-			icons = React.createElement(Options, {
+		if v20 then
+			local createElement = React.createElement
+			local v69 = {
 				LayoutOrder = joined.isIncoming and 2 or 1,
 				isIncoming = joined.isIncoming,
-				handleEvent = handleEvent,
-				emitImpressionTelemetryEvent = emitImpressionTelemetryEvent
-			})
+				handleEvent = v11,
+				emitImpressionTelemetryEvent = emitImpressionTelemetryEvent,
+				showReactionButton = 0
+			}
+			local showReactionButton
+
+			if FFlagAppChatEnableReactions then
+				showReactionButton = v4
+			end
+
+			v69.showReactionButton = showReactionButton
+			icons = createElement(Options, v69)
 		else
 			icons = nil
 		end
@@ -833,10 +969,10 @@ function ChatMessageContainer(p)
 	local isIncoming = joined.isIncoming
 	local style
 
-	if v27 and v27.swipeProgress then
-		style = v27.swipeProgress:map(function(p2: number)
+	if v31 and v31.swipeProgress then
+		style = v31.swipeProgress:map(function(p2: number)
 			local transparency = 1 - math.pow(p2, 3)
-			return { Color3 = v8.Color.Content.Default.Color3, Transparency = transparency }
+			return { Color3 = v9.Color.Content.Default.Color3, Transparency = transparency }
 		end)
 	else
 		style = nil
@@ -844,9 +980,9 @@ function ChatMessageContainer(p)
 
 	local position
 
-	if v27 and v27.swipeOffset then
-		position = v27.swipeOffset:map(function(p2: number)
-			if v9.direction ~= SwipeDirection.Right then
+	if v31 and v31.swipeOffset then
+		position = v31.swipeOffset:map(function(p2: number)
+			if v10.direction ~= SwipeDirection.Right then
 				p2 = -p2
 			end
 
@@ -858,9 +994,9 @@ function ChatMessageContainer(p)
 
 	local position2
 
-	if v27 and v27.swipeProgress then
-		position2 = v27.swipeProgress:map(function(p2: number)
-			return v9.messagePosition + UDim2.new(0, p2 * v9.iconOffset, 0, 0)
+	if v31 and v31.swipeProgress then
+		position2 = v31.swipeProgress:map(function(p2: number)
+			return v10.messagePosition + UDim2.new(0, p2 * v10.iconOffset, 0, 0)
 		end)
 	else
 		position2 = nil
@@ -868,21 +1004,21 @@ function ChatMessageContainer(p)
 
 	local function renderMessage()
 		local createElement = React.createElement
-		local v69 = {
+		local v73 = {
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			AutomaticSize = Enum.AutomaticSize.Y,
 			LayoutOrder = 2,
 			Size = UDim2.new(1, 0, 0, 0),
 			Position = position,
-			[React.Event.MouseEnter] = v50,
-			[React.Event.MouseLeave] = v51
+			[React.Event.MouseEnter] = v54,
+			[React.Event.MouseLeave] = v55
 		}
-		local v70 = {
+		local v74 = {
 			Padding = React.createElement("UIPadding", {
-				PaddingTop = UDim.new(0, v59),
-				PaddingLeft = UDim.new(0, joined.thumbnail and left or v60),
-				PaddingRight = UDim.new(0, v7.right - 0)
+				PaddingTop = UDim.new(0, v63),
+				PaddingLeft = UDim.new(0, joined.thumbnail and left or v64),
+				PaddingRight = UDim.new(0, v8.right - 0)
 			}),
 			Layout = React.createElement("UIListLayout", {
 				FillDirection = Enum.FillDirection.Horizontal,
@@ -900,7 +1036,8 @@ function ChatMessageContainer(p)
 					["align-y-top"] = false,
 					["align-y-bottom"] = FFlagAppChatAlignAvatarToMessageGroupBottom
 				},
-				LayoutOrder = 1
+				LayoutOrder = 1,
+				padding = v4 and v5 and { bottom = UDim.new(0, v9.Size.Size_600) } or nil
 			}, {
 				Avatar = React.createElement(Foundation.View, { tag = "size-700-700" }, {
 					AvatarCircle = React.createElement(userTile, {
@@ -914,19 +1051,19 @@ function ChatMessageContainer(p)
 			})
 		end
 
-		v70.AvatarContainer = avatarContainer
+		v74.AvatarContainer = avatarContainer
 
 		local createElement2 = React.createElement
-		local v73 = {
+		local v77 = {
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			LayoutOrder = 2,
 			AutomaticSize = Enum.AutomaticSize.Y,
-			Size = UDim2.new(1, joined.isIncoming and -v60 or 0, 0, 0)
+			Size = UDim2.new(1, joined.isIncoming and -v64 or 0, 0, 0)
 		}
 
 		local createElement3 = React.createElement
-		local v75 = {
+		local v79 = {
 			FillDirection = Enum.FillDirection.Vertical,
 			HorizontalAlignment = left2,
 			SortOrder = 0
@@ -937,11 +1074,11 @@ function ChatMessageContainer(p)
 			sortOrder = Enum.SortOrder.LayoutOrder
 		end
 
-		v75.SortOrder = sortOrder
+		v79.SortOrder = sortOrder
 		local children = {
-			Layout = createElement3("UIListLayout", v75),
+			Layout = createElement3("UIListLayout", v79),
 			Padding = React.createElement("UIPadding", {
-				PaddingLeft = UDim.new(0, joined.isIncoming and v8.Size.Size_200 or 0)
+				PaddingLeft = UDim.new(0, joined.isIncoming and v9.Size.Size_200 or 0)
 			}),
 			DisplayNameContainer = 0,
 			MessageWithIcons = 0,
@@ -952,7 +1089,7 @@ function ChatMessageContainer(p)
 
 		if displayNameContainer then
 			local createElement4 = React.createElement
-			local v79 = {
+			local v83 = {
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				Size = UDim2.new(0, joined.messageMaxWidth - ChatMessageContainerConstants.TAIL_WIDTH, 0, 0),
@@ -961,7 +1098,7 @@ function ChatMessageContainer(p)
 			}
 
 			local createElement5 = React.createElement
-			local v82 = {
+			local v86 = {
 				PaddingLeft = UDim.new(0, ChatMessageContainerConstants.GROUPED_MESSAGE_DISPLAY_NAME_LEFT_PADDING),
 				PaddingRight = 0,
 				PaddingBottom = 0
@@ -974,7 +1111,7 @@ function ChatMessageContainer(p)
 				paddingRight = UDim.new(0, ChatMessageContainerConstants.TAIL_WIDTH)
 			end
 
-			v82.PaddingRight = paddingRight
+			v86.PaddingRight = paddingRight
 			local paddingBottom
 
 			if senderTargetId then
@@ -983,21 +1120,21 @@ function ChatMessageContainer(p)
 				paddingBottom = UDim.new(0, ChatMessageContainerConstants.GROUPED_MESSAGE_DISPLAY_NAME_BOTTOM_PADDING)
 			end
 
-			v82.PaddingBottom = paddingBottom
-			local v80 = {
-				Padding = createElement5("UIPadding", v82),
+			v86.PaddingBottom = paddingBottom
+			local v84 = {
+				Padding = createElement5("UIPadding", v86),
 				DisplayName = 0,
 				ShimmerName = 0
 			}
 			local displayName3
 
-			if not v56 then
+			if not v60 then
 				local createElement6 = React.createElement
-				local v87 = {
+				local v91 = {
 					BackgroundTransparency = 1,
 					BorderSizePixel = 0,
-					FontFace = normalizeFontFace(v8.Typography.CaptionSmall.Font),
-					Size = v58(),
+					FontFace = normalizeFontFace(v9.Typography.CaptionSmall.Font),
+					Size = v62(),
 					AnchorPoint = 0,
 					Position = 0,
 					Text = 0,
@@ -1015,7 +1152,7 @@ function ChatMessageContainer(p)
 					anchorPoint = Vector2.new(1, 0)
 				end
 
-				v87.AnchorPoint = anchorPoint
+				v91.AnchorPoint = anchorPoint
 				local position3
 
 				if isIncoming then
@@ -1024,11 +1161,11 @@ function ChatMessageContainer(p)
 					position3 = UDim2.fromScale(1, 0)
 				end
 
-				v87.Position = position3
-				v87.Text = displayName
-				v87.TextColor3 = v6.Theme.TextDefault.Color
-				v87.TextSize = v6.Font.BaseSize * v6.Font.Footer.RelativeSize
-				v87.TextTransparency = v6.Theme.TextDefault.Transparency
+				v91.Position = position3
+				v91.Text = displayName
+				v91.TextColor3 = v7.Theme.TextDefault.Color
+				v91.TextSize = v7.Font.BaseSize * v7.Font.Footer.RelativeSize
+				v91.TextTransparency = v7.Theme.TextDefault.Transparency
 				local textXAlignment
 
 				if isIncoming then
@@ -1037,16 +1174,16 @@ function ChatMessageContainer(p)
 					textXAlignment = Enum.TextXAlignment.Right
 				end
 
-				v87.TextXAlignment = textXAlignment
+				v91.TextXAlignment = textXAlignment
 
-				v87.TextYAlignment = Enum.TextYAlignment.Top
-				displayName3 = createElement6("TextLabel", v87)
+				v91.TextYAlignment = Enum.TextYAlignment.Top
+				displayName3 = createElement6("TextLabel", v91)
 			end
 
-			v80.DisplayName = displayName3
+			v84.DisplayName = displayName3
 			local shimmerName
 
-			if v56 then
+			if v60 then
 				local createElement6 = React.createElement
 				local anchorPoint
 
@@ -1077,50 +1214,50 @@ function ChatMessageContainer(p)
 				})
 			end
 
-			v80.ShimmerName = shimmerName
-			displayNameContainer = createElement4("Frame", v79, v80)
+			v84.ShimmerName = shimmerName
+			displayNameContainer = createElement4("Frame", v83, v84)
 		end
 
 		children.DisplayNameContainer = displayNameContainer
 
 		local createElement4 = React.createElement
-		local v79 = {}
-		v79.BackgroundTransparency = 1
-		v79.BorderSizePixel = 0
-		v79.LayoutOrder = 2
-		v79.AutomaticSize = Enum.AutomaticSize.Y
+		local v83 = {}
+		v83.BackgroundTransparency = 1
+		v83.BorderSizePixel = 0
+		v83.LayoutOrder = 2
+		v83.AutomaticSize = Enum.AutomaticSize.Y
 		local size
 
 		if FFlagAppChatConsoleFocusFixes then
 			size = UDim2.new(1, 0, 0, 0)
 		else
-			size = UDim2.new(1, joined.isIncoming and -v60 or 0, 0, 0)
+			size = UDim2.new(1, joined.isIncoming and -v64 or 0, 0, 0)
 		end
 
-		v79.Size = size
+		v83.Size = size
 		local selectable
 
 		if FFlagAppChatConsoleFocusFixes then
 			selectable = not v3
 		end
 
-		v79.Selectable = selectable
-		local ref4
+		v83.Selectable = selectable
+		local ref7
 
 		if FFlagAppChatConsoleFocusFixes then
-			ref4 = v13
+			ref7 = v17
 		end
 
-		v79.ref = ref4
+		v83.ref = ref7
 		local selectionGained = React.Event.SelectionGained
-		local v83
+		local v87
 
 		if FFlagAppChatConsoleFocusFixes then
-			v83 = v14
+			v87 = v18
 		end
 
-		v79[selectionGained] = v83
-		local v84 = {
+		v83[selectionGained] = v87
+		local v88 = {
 			Layout = React.createElement("UIListLayout", {
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				FillDirection = Enum.FillDirection.Horizontal,
@@ -1129,28 +1266,52 @@ function ChatMessageContainer(p)
 				Padding = UDim.new(0, 10),
 				ItemLineAlignment = Enum.ItemLineAlignment.Center
 			}),
+			PickerBubbleSpace = 0,
 			Message = 0,
 			MessageFtuxTooltip = 0
 		}
+		local pickerBubbleSpace
+
+		if state then
+			pickerBubbleSpace = React.createElement("UISizeConstraint", {
+				MinSize = Vector2.new(0, state)
+			})
+		end
+
+		v88.PickerBubbleSpace = pickerBubbleSpace
 
 		local renderMessage2 = joined.renderMessage
-		local v85 = {
+		local v90 = {
 			LayoutOrder = joined.isIncoming and 1 or 2,
-			[React.Event.InputBegan] = v48,
-			[React.Event.InputEnded] = v49,
-			[React.Event.TouchTap] = v52,
-			[React.Event.MouseButton1Down] = v53
+			[React.Event.InputBegan] = v52,
+			[React.Event.InputEnded] = v53,
+			[React.Event.TouchTap] = v56,
+			[React.Event.MouseButton1Down] = v57
 		}
-		local v86 = { isPressed = state, Icons = icons, bubbleRef = nil, ref = nil }
+		local ref8
+
+		if FFlagAppChatEnableReactions then
+			ref8 = ref6
+		end
+
+		v90.ref = ref8
+		local visible
+
+		if FFlagAppChatEnableReactions then
+			visible = not v15
+		end
+
+		v90.Visible = visible
+		local v93 = { isPressed = state2, Icons = icons, bubbleRef = nil, ref = nil }
 		local bubbleRef
 
 		if FFlagAppChatConsoleFocusFixes then
 			bubbleRef = ref2
 		end
 
-		v86.bubbleRef = bubbleRef
-		v86.ref = ref
-		v84.Message = renderMessage2(v85, v86)
+		v93.bubbleRef = bubbleRef
+		v93.ref = ref
+		v88.Message = renderMessage2(v90, v93)
 		local messageFtuxTooltip2
 
 		if joined.isLastIncomingChatMessage and not v3 then
@@ -1161,8 +1322,8 @@ function ChatMessageContainer(p)
 			})
 		end
 
-		v84.MessageFtuxTooltip = messageFtuxTooltip2
-		children.MessageWithIcons = createElement4("Frame", v79, v84)
+		v88.MessageFtuxTooltip = messageFtuxTooltip2
+		children.MessageWithIcons = createElement4("Frame", v83, v88)
 		local messageReactionChip
 
 		if v4 then
@@ -1170,13 +1331,14 @@ function ChatMessageContainer(p)
 				conversationId = joined.conversationId,
 				messageId = joined.messageId,
 				isIncoming = joined.isIncoming,
-				layoutOrder = 3
+				layoutOrder = 3,
+				isHidden = v15
 			})
 		end
 
 		children.MessageReactionChip = messageReactionChip
-		v70.MessageWithDisplayName = createElement2("Frame", v73, children)
-		local element = createElement("Frame", v69, v70)
+		v74.MessageWithDisplayName = createElement2("Frame", v77, children)
+		local element = createElement("Frame", v73, v74)
 
 		if v3 then
 			return element
@@ -1187,10 +1349,10 @@ function ChatMessageContainer(p)
 			{ tag = "size-full-0 auto-y", ClipsDescendants = false, LayoutOrder = 2, ZIndex = 2 },
 			{
 				ReplyIconFilled = React.createElement(Foundation.Icon, {
-					name = v9.iconName,
+					name = v10.iconName,
 					size = Foundation.Enums.IconSize.Medium,
 					variant = Foundation.Enums.IconVariant.Filled,
-					AnchorPoint = v9.iconAnchorPoint,
+					AnchorPoint = v10.iconAnchorPoint,
 					Position = position2,
 					style = style,
 					ZIndex = 1
@@ -1206,7 +1368,7 @@ function ChatMessageContainer(p)
 		end
 	end, { joined.isLastIncomingChatMessage })
 	local createElement = React.createElement
-	local v68 = {
+	local v72 = {
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		["AutomaticSize"] = Enum.AutomaticSize.Y,
@@ -1216,11 +1378,11 @@ function ChatMessageContainer(p)
 	local activated = React.Event.Activated
 
 	if not getFFlagDebugAppChat() then
-		v61 = nil
+		v65 = nil
 	end
 
-	v68[activated] = v61
-	local v69 = {
+	v72[activated] = v65
+	local v73 = {
 		Layout = React.createElement("UIListLayout", {
 			FillDirection = Enum.FillDirection.Vertical,
 			HorizontalAlignment = left2,
@@ -1238,7 +1400,7 @@ function ChatMessageContainer(p)
 
 	if notice then
 		local createElement2 = React.createElement
-		local v70 = {
+		local v74 = {
 			Font = joined.Font,
 			HorizontalAlignment = left2,
 			LayoutOrder = 3,
@@ -1254,41 +1416,41 @@ function ChatMessageContainer(p)
 		local textColor
 
 		if v3 then
-			textColor = v8.Color.Content.Muted.Color3
+			textColor = v9.Color.Content.Muted.Color3
 		else
-			textColor = joined.moderated and v6.Theme.Alert.Color or v6.Theme.UIDefault.Color
+			textColor = joined.moderated and v7.Theme.Alert.Color or v7.Theme.UIDefault.Color
 		end
 
-		v70.TextColor3 = textColor
+		v74.TextColor3 = textColor
 		local textTransparency
 
 		if v3 then
-			textTransparency = v8.Color.Content.Muted.Transparency
+			textTransparency = v9.Color.Content.Muted.Transparency
 		else
-			textTransparency = joined.moderated and v6.Theme.Alert.Transparency or v6.Theme.UIDefault.Transparency
+			textTransparency = joined.moderated and v7.Theme.Alert.Transparency or v7.Theme.UIDefault.Transparency
 		end
 
-		v70.TextTransparency = textTransparency
+		v74.TextTransparency = textTransparency
 
-		v70.TextXAlignment = joined.isIncoming and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
-		v70.TextSize = v8.Typography.CaptionSmall.FontSize
+		v74.TextXAlignment = joined.isIncoming and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
+		v74.TextSize = v9.Typography.CaptionSmall.FontSize
 
-		v70.margin = {
-			top = v8.Padding.Small,
-			left = joined.isIncoming and v60 + ChatMessageContainerConstants.NOTICE_HORIZONTAL_PADDING or 0,
-			right = joined.isIncoming and 0 or v7.right or 0,
+		v74.margin = {
+			top = v9.Padding.Small,
+			left = joined.isIncoming and v64 + ChatMessageContainerConstants.NOTICE_HORIZONTAL_PADDING or 0,
+			right = joined.isIncoming and 0 or v8.right or 0,
 			bottom = 0
 		}
 
-		v70.maxWidth = joined.parentWidth
-		v70.width = UDim.new(1, joined.isIncoming and -v60 or 0)
-		notice = createElement2(NoticeText, v70)
+		v74.maxWidth = joined.parentWidth
+		v74.width = UDim.new(1, joined.isIncoming and -v64 or 0)
+		notice = createElement2(NoticeText, v74)
 	end
 
-	v69.Notice = notice
+	v73.Notice = notice
 
-	v69.debug = joined.debugElement or nil
-	return createElement(v2, v68, v69)
+	v73.debug = joined.debugElement or nil
+	return createElement(v2, v72, v73)
 end
 
 return ChatMessageContainer

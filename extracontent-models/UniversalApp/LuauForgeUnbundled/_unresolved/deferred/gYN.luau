@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceUIKit/AvatarExperienceUIKit/DescriptionWithChips/getCollapsedTextHeight")
+return require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Models/MessageModel")

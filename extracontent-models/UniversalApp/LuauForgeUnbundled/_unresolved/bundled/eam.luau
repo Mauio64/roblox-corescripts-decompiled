@@ -1,46 +1,22 @@
+local CorePackages = game:GetService("CorePackages")
+
+local React = require(CorePackages.Packages.React)
+
 local module = require("@luauforge/bundled/ean")
-local module2 = require("@luauforge/bundled/eaq")
-local module3 = require("@luauforge/bundled/ear")
-local module4 = require("@luauforge/bundled/eas")
+local module2 = require("@luauforge/bundled/eao")
 
-local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags")
-local module6 = require("@luauforge/bundled/eav")
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
-local fFlagAXCatalogCategoriesSDUI = AvatarExperienceFlags.FFlagAXCatalogCategoriesSDUI
-local fFlagAXMigrateAllTabToSduiDev = AvatarExperienceFlags.FFlagAXMigrateAllTabToSduiDev
-local fFlagSduiMarketplaceCatalogActions = SharedFlags.FFlagSduiMarketplaceCatalogActions
+local function MeTabBadgeIcon(props)
+	local v5 = module2()
 
-local catalogCategoriesStore = module()
+	React.useEffect(function()
+		if props.isChecked then
+			v5.dismiss()
+		end
+	end, { props.isChecked, v5.dismiss })
 
-local catalogSelectionStore = module2(catalogCategoriesStore)
-local catalogSearchSelectionStore = module2(catalogCategoriesStore)
+	local v6 = if props.renderIcon then props.renderIcon(props.isChecked, props.controlState) else nil
 
-local function getCatalogCategoriesStore()
-	return catalogCategoriesStore
+	return React.createElement(module, { icon = v6, showBadge = v5.showBadge })
 end
 
-local function getCatalogSelectionStore()
-	return catalogSelectionStore
-end
-
-local function getCatalogSearchSelectionStore()
-	return catalogSearchSelectionStore
-end
-
-local v5
-
-if fFlagSduiMarketplaceCatalogActions then
-	v5 = module4(module6.MarketplaceCatalogSduiSelectionBridge, getCatalogSelectionStore)
-end
-
-if not (fFlagAXCatalogCategoriesSDUI or fFlagAXMigrateAllTabToSduiDev) then
-	module3 = nil
-end
-
-return {
-	getCatalogCategoriesStore = getCatalogCategoriesStore,
-	getCatalogSelectionStore = getCatalogSelectionStore,
-	getCatalogSearchSelectionStore = getCatalogSearchSelectionStore,
-	useDoesCatalogCategoryExist = module3,
-	resetSduiSelectionBridge = v5
-}
+return React.memo(MeTabBadgeIcon)

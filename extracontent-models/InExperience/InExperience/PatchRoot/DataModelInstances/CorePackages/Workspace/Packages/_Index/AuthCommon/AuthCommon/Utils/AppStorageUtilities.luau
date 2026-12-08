@@ -128,7 +128,7 @@ function AppStorageUtilities.getAccountSwitchStartupGameParams()
 
 	local result = GameParams.fromParams(jsonDecode2)
 
-	local function fn(p) -- 1 equivalent call inferred from this helper
+	local function fn(p: string) -- 1 equivalent call inferred from this helper
 		return tonumber(p) or p == "true" or p ~= "false" and p
 	end
 
@@ -373,7 +373,7 @@ function AppStorageUtilities.setPreviousAccountsList(p)
 		local jsonEncode = HttpService:JSONEncode(p)
 		AppStorageService:SetItem(AuthLocalStorageKeys.PreviousAccountsList, jsonEncode)
 
-		AppStorageService:flush()
+		AppStorageService:Flush()
 	end
 end
 
@@ -398,7 +398,7 @@ function AppStorageUtilities.setDiscoveryClientFallbackCache(p: string)
 end
 
 function AppStorageUtilities.flush()
-	AppStorageService:flush()
+	AppStorageService:Flush()
 end
 
 return AppStorageUtilities

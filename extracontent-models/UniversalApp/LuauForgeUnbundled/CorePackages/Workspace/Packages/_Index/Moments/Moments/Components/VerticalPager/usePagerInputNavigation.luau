@@ -4,6 +4,7 @@ local InputHandlers = require("@game/CorePackages/Workspace/Packages/_Workspace/
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/React")
 local ReactFocusNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/ReactFocusNavigation")
 local FocusNavigationUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/FocusNavigationUtils")
+local focusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum
 local useDescendantHasFocus = FocusNavigationUtils.useDescendantHasFocus
 local useAutoFocus = FocusNavigationUtils.useAutoFocus
 local useLastInputMode = FocusNavigationUtils.useLastInputMode
@@ -11,10 +12,66 @@ local useLastInputMode = FocusNavigationUtils.useLastInputMode
 local Constants = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/VerticalPager/Constants")
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/VerticalPager/Types")
 local pagerNavigation = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/VerticalPager/pagerNavigation")
+local FFlagMomentsContextualMenuFocusNavigation = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsContextualMenuFocusNavigation")
 
 local PREVIOUS_EVENT = pagerNavigation.PREVIOUS_EVENT
 local NEXT_EVENT = pagerNavigation.NEXT_EVENT
 local KEYBOARD_KEY_EVENTS = pagerNavigation.KEYBOARD_KEY_EVENTS
+
+local function isBlockingOverlay(ancestor, instance): boolean
+	if ancestor == nil then
+		return false
+	end
+
+	if instance == nil then
+		return true
+	end
+
+	return ancestor ~= instance and not instance:IsDescendantOf(ancestor)
+end
+
+local function useHasBlockingOverlaySurface(state)
+	local useRegistryEntry = FocusNavigationUtils.FocusNavigableSurfaceRegistry.useRegistryEntry
+	local v5 = useRegistryEntry(focusNavigableSurfaceIdentifierEnum.ModerationOverlay)
+	local v6 = useRegistryEntry(focusNavigableSurfaceIdentifierEnum.CentralOverlay)
+	local v7 = useRegistryEntry(focusNavigableSurfaceIdentifierEnum.ContextualMenu)
+	local v8 = useRegistryEntry(focusNavigableSurfaceIdentifierEnum.PopUp)
+	local v9 = useRegistryEntry(focusNavigableSurfaceIdentifierEnum.PeekView)
+	local v10 = not (v5 == nil) and (state == nil or not (v5 == state) and not state:IsDescendantOf(v5))
+
+	if v10 then
+		return v10
+	end
+
+	v10 = not (v6 == nil) and (state == nil or not (v6 == state) and not state:IsDescendantOf(v6))
+
+	if v10 then
+		return v10
+	end
+
+	v10 = not (v7 == nil) and (state == nil or not (v7 == state) and not state:IsDescendantOf(v7))
+
+	if v10 then
+		return v10
+	end
+
+	v10 = not (v8 == nil) and (state == nil or not (v8 == state) and not state:IsDescendantOf(v8))
+
+	if v10 then
+		return v10
+	end
+
+	if v9 == nil then
+		return false
+	end
+
+	if state == nil then
+		return true
+	end
+
+	v10 = not (v9 == state) and not state:IsDescendantOf(v9)
+	return v10
+end
 
 local function usePagerInputNavigation(data)
 	local active = data.active
@@ -28,25 +85,28 @@ local function usePagerInputNavigation(data)
 	local state, setState = React.useState(nil)
 	local v5 = useDescendantHasFocus(state)
 
-	local v6 = useAutoFocus({ state }, 0.1)
+	local v6 = if FFlagMomentsContextualMenuFocusNavigation then useHasBlockingOverlaySurface(state) else false
 
-	local v7 = useLastInputMode() == "Focus"
-	local v8 = if active then not (state == nil) and (not v5 and v7) else active
+	local v7 = useAutoFocus({ state }, 0.1)
+
+	local v8 = useLastInputMode() == "Focus"
+	local v9 = if active then not (state == nil) and (not v5 and v8 and not (FFlagMomentsContextualMenuFocusNavigation and v6)) else active
+
 	React.useEffect(function()
-		local v9 = if v8 then v6() else nil
+		local v10 = if v9 then v7() else nil
 
 		return function()
-			if v9 then
-				v9.cancel()
+			if v10 then
+				v10.cancel()
 			end
 		end
-	end, { v8, v6 })
+	end, { v9, v7 })
 
-	local v9 = React.useMemo(function()
+	local v10 = React.useMemo(function()
 		return pagerNavigation.buildEventMap(active, keyboardNavigation)
 	end, { active, keyboardNavigation })
 
-	local v10 = React.useMemo(function()
+	local v11 = React.useMemo(function()
 		return {
 			[PREVIOUS_EVENT] = {
 				handler = InputHandlers.onRelease(function()
@@ -61,12 +121,12 @@ local function usePagerInputNavigation(data)
 		}
 	end, {})
 
-	local v11 = ReactFocusNavigation.useEventMap(v9)
-	local v12 = ReactFocusNavigation.useEventHandlerMap(v10, v11)
+	local v12 = ReactFocusNavigation.useEventMap(v10)
+	local v13 = ReactFocusNavigation.useEventHandlerMap(v11, v12)
 
 	React.useEffect(function()
 		if active and v5 then
-			local v13 = 0
+			local v14 = 0
 			local inputChangedConnection = UserInputService.InputChanged:Connect(function(input)
 				if input.KeyCode ~= Enum.KeyCode.Thumbstick1 then
 					return
@@ -83,11 +143,11 @@ local function usePagerInputNavigation(data)
 
 				local now = os.clock()
 
-				if now - v13 < Constants.THUMBSTICK_COOLDOWN_SECONDS then
+				if now - v14 < Constants.THUMBSTICK_COOLDOWN_SECONDS then
 					return
 				end
 
-				v13 = now
+				v14 = now
 
 				if thumbstickDirection == "previous" then
 					ref2.current()
@@ -102,7 +162,7 @@ local function usePagerInputNavigation(data)
 	end, { active, v5 })
 
 	React.useEffect(function()
-		if not active or keyboardNavigation ~= "global" then
+		if not active or keyboardNavigation ~= "global" or FFlagMomentsContextualMenuFocusNavigation and v6 then
 			return
 		end
 
@@ -111,23 +171,23 @@ local function usePagerInputNavigation(data)
 				return
 			end
 
-			local v13 = KEYBOARD_KEY_EVENTS[input.KeyCode]
+			local v14 = KEYBOARD_KEY_EVENTS[input.KeyCode]
 
-			if v13 == PREVIOUS_EVENT then
+			if v14 == PREVIOUS_EVENT then
 				ref2.current()
-			elseif v13 == NEXT_EVENT then
+			elseif v14 == NEXT_EVENT then
 				ref.current()
 			end
 		end)
 		return function()
 			inputBeganConnection:Disconnect()
 		end
-	end, { active, keyboardNavigation })
+	end, { active, keyboardNavigation, v6 })
 
 	return React.useCallback(function(p2)
-		v12(p2)
+		v13(p2)
 		setState(p2)
-	end, { v12 })
+	end, { v13 })
 end
 
 return usePagerInputNavigation

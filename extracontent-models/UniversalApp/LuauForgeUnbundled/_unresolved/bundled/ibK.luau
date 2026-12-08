@@ -1,8 +1,1 @@
-return {
-	ContactMethodPhoneNumber = "ContactMethodPhoneNumber",
-	ContactMethodPhoneNumberVoiceOptIn = "ContactMethodPhoneNumberVoiceOptIn",
-	ContactMethodPhoneNumberEmailVerticalLayout = "ContactMethodPhoneNumberEmailVerticalLayout",
-	ContactMethodPhoneNumberEmailHorizontalLayout = "ContactMethodPhoneNumberEmailHorizontalLayout",
-	ContactMethodEmail = "ContactMethodEmail",
-	VoiceWithoutPvTrial = "VoiceWithoutPvTrial"
-}
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/SignalsReact/SignalsReact"))

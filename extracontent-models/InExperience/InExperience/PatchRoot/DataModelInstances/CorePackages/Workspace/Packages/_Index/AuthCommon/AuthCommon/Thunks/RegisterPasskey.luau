@@ -12,15 +12,15 @@ local default = CredentialsProtocol.CredentialsProtocol.default
 local Loggers = require(parent.Loggers)
 local Logger = Loggers.Logger
 local PasskeyConstants = require(AuthCommon.Common.PasskeyConstants)
-
 local SharedFlags = require(parent.SharedFlags)
 local FFlagEmitPasskeyRegistrationSourceOnFinish = SharedFlags.FFlagEmitPasskeyRegistrationSourceOnFinish
+local FFlagPasskeyRegistrationTimeoutGuard = require(AuthCommon.Flags.FFlagPasskeyRegistrationTimeoutGuard)
 
 local function getFinishRegistrationUrl() -- 1 equivalent call inferred from this helper
 	return string.format("%sv1/passkey/FinishRegistration", Url.AUTH_URL)
 end
 
-local function finishPasskeyRegistration(callback, jsonEncode)
+local function finishPasskeyRegistration(callback, jsonEncode: string)
 	return callback(getFinishRegistrationUrl(), "POST", { postBody = jsonEncode }):andThen(function(p) -- inferred equivalent call
 		return Promise.resolve(p)
 	end, function(p)
@@ -38,7 +38,7 @@ local function finishPasskeyRegistration(callback, jsonEncode)
 	end)
 end
 
-local function getStartRegistrationUrl(p) -- 1 equivalent call inferred from this helper
+local function getStartRegistrationUrl(p: string?) -- 1 equivalent call inferred from this helper
 	local v = string.format("%sv1/passkey/StartRegistration", Url.AUTH_URL)
 
 	if p then
@@ -48,7 +48,7 @@ local function getStartRegistrationUrl(p) -- 1 equivalent call inferred from thi
 	return v
 end
 
-local function startPasskeyRegistration(callback, p, isSilentPasskeyUpgrade)
+local function startPasskeyRegistration(callback, p: string?, isSilentPasskeyUpgrade: boolean?)
 	local v = {
 		postBody = HttpService:JSONEncode({ isSilentUpgrade = isSilentPasskeyUpgrade })
 	}
@@ -70,7 +70,7 @@ local function startPasskeyRegistration(callback, p, isSilentPasskeyUpgrade)
 	end)
 end
 
-local function attemptPasskeyRegistration(p, p2, isSilentPasskeyUpgrade, p3)
+local function attemptPasskeyRegistration(p, p2: string?, isSilentPasskeyUpgrade: boolean?, p3: string?)
 	return startPasskeyRegistration(p, p2, isSilentPasskeyUpgrade):andThen(function(p4)
 		local jsonDecode = HttpService:JSONDecode(p4.creationOptions)
 		local sessionId = p4.sessionId
@@ -88,6 +88,14 @@ local function attemptPasskeyRegistration(p, p2, isSilentPasskeyUpgrade, p3)
 
 		return default:registerCredentials(default.CredentialsTypes.FIDO2, jsonEncode, timeout / 1000):andThen(
 			function(json)
+				if FFlagPasskeyRegistrationTimeoutGuard and json == nil then
+					return Promise.reject({
+						body = "Null result",
+						name = PasskeyConstants.USER_OS_DIALOG_ERROR_NAME,
+						source = PasskeyConstants.CREDENTIALS_PROTOCOL_REGISTER_CREDENTIALS_EMPTY_RESPONSE
+					})
+				end
+
 				local jsonDecode2 = HttpService:JSONDecode(json)
 
 				if jsonDecode2 == nil or next(jsonDecode2) == nil then

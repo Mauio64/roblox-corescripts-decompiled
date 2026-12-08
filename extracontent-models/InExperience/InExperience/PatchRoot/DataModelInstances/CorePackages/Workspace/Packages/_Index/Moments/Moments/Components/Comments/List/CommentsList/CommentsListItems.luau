@@ -14,6 +14,7 @@ local CommentsReadOnlyNoticeView = require(Moments.Components.Comments.Panel.Com
 local PendingCommentRowView = require(script.Parent.Parent.Rows.PendingCommentRowView)
 require(Moments.Components.Comments.GetCommentCollectionStore.CommentCollectionTypes)
 local FFlagMomentsCommentsAttachSheetScroller = require(Moments.Flags.FFlagMomentsCommentsAttachSheetScroller)
+local FFlagMomentsEngagementToasts = require(Moments.Flags.FFlagMomentsEngagementToasts)
 
 local useCommentsListRow = CommentsListRowContext.useCommentsListRow
 local tag = FFlagMomentsCommentsAttachSheetScroller and "size-full-0 auto-y padding-x-medium"
@@ -26,33 +27,46 @@ local function CommentItemView(p)
 	local v2 = SignalsReact.useSignalState(p.itemSignal)
 	local v3 = useCommentsListRow()
 
-	if v2.type == "comment" then
-		return React.createElement(Foundation.View, { tag = tag }, {
-			Row = React.createElement(CommentRowContainer, {
-				feedItemId = v3.feedItemId,
-				commentId = v2.commentId,
-				text = v2.text,
-				createdAt = v2.createdAt,
-				viewerUsername = v3.viewerUsername,
-				thumbsUpEmoteId = v3.thumbsUpEmoteId,
-				creatorEnabled = v3.creatorEnabled,
-				viewerCanWrite = v3.viewerCanWrite,
-				scrollingFrameRef = v3.scrollingFrameRef,
-				avatarBackgroundStyle = v3.avatarBackgroundStyle,
-				onToggleReaction = v3.onToggleReaction,
-				onAddReaction = v3.onAddReaction,
-				onReportComment = v3.onReportComment,
-				onBlockCommentAuthor = v3.onBlockCommentAuthor,
-				onDeleteComment = v3.onDeleteComment,
-				isExpanded = v2.isExpanded,
-				onToggleExpanded = v3.onToggleCommentExpanded,
-				translationState = v2.translationState,
-				onToggleTranslation = v3.onToggleCommentTranslation
-			})
-		})
+	if v2.type ~= "comment" then
+		return nil
 	end
 
-	return nil
+	local createElement = React.createElement
+	local view = Foundation.View
+
+	local createElement2 = React.createElement
+	local v4 = {
+		feedItemId = v3.feedItemId,
+		commentId = v2.commentId,
+		text = v2.text,
+		createdAt = v2.createdAt,
+		viewerUsername = v3.viewerUsername,
+		thumbsUpEmoteId = v3.thumbsUpEmoteId,
+		creatorEnabled = v3.creatorEnabled,
+		viewerCanWrite = v3.viewerCanWrite,
+		scrollingFrameRef = v3.scrollingFrameRef,
+		avatarBackgroundStyle = v3.avatarBackgroundStyle,
+		onToggleReaction = v3.onToggleReaction,
+		onAddReaction = v3.onAddReaction,
+		onReportComment = v3.onReportComment,
+		onBlockCommentAuthor = v3.onBlockCommentAuthor,
+		onDeleteComment = v3.onDeleteComment,
+		isExpanded = v2.isExpanded,
+		onToggleExpanded = v3.onToggleCommentExpanded,
+		translationState = v2.translationState,
+		onToggleTranslation = v3.onToggleCommentTranslation,
+		isPinned = 0
+	}
+	local isPinned
+
+	if FFlagMomentsEngagementToasts then
+		isPinned = v2.isPinned
+	end
+
+	v4.isPinned = isPinned
+	return createElement(view, { tag = tag }, {
+		Row = createElement2(CommentRowContainer, v4)
+	})
 end
 
 local function PendingItemView(p)

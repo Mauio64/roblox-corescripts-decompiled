@@ -39,7 +39,6 @@ local Enums = SocialCarousel.Enums
 local SquadQuickStartExperimentation = SocialExperiments2.SquadQuickStartExperimentation
 
 local ChatLandingModalContainer = require(script.Parent.ChatLandingModal.ChatLandingModalContainer)
-local ConversationEntry = require(script.Parent.ConversationEntry)
 local ConversationRow = require(script.Parent.ConversationRow)
 local ConversationGroupsEntryContainer = require(script.Parent.ConversationGroupsEntryContainer)
 local PartyQuickStartContainer = require(script.Parent.PartyQuickStartContainer)
@@ -52,6 +51,8 @@ local defineFastInt2 = game:DefineFastInt("AppChatChatLandingInitialFetchMinimum
 local FFlagAppChatRemoveConversationListDividerIxpEnabled = require(AppChat.Flags.FFlagAppChatRemoveConversationListDividerIxpEnabled)
 
 local FStringAppChatRemoveConversationListDividerIxpLayer = require(AppChat.Flags.FStringAppChatRemoveConversationListDividerIxpLayer)
+local FFlagAppChatReactionsIxpEnabled = require(AppChat.Flags.FFlagAppChatReactionsIxpEnabled)
+local logReactionsIxpExposure = require(AppChat.Utils.logReactionsIxpExposure)
 local FFlagAppChatTimestampInSubtitleIxpEnabled = require(AppChat.Flags.FFlagAppChatTimestampInSubtitleIxpEnabled)
 local FStringAppChatTimestampInSubtitleIxpLayer = require(AppChat.Flags.FStringAppChatTimestampInSubtitleIxpLayer)
 
@@ -69,8 +70,6 @@ local PartyPageCarouselExperimentation = SocialExperiments3.PartyPageCarouselExp
 local Logger = require(script.Parent.Logger)
 local v = Logger:new(script.Name)
 
-local SignalsMigrationConfig = require(AppChat.Flags.SignalsMigrationConfig)
-local shouldUseFoundationConversationRow = SignalsMigrationConfig.shouldUseFoundationConversationRow
 local FFlagAppChatConsoleFocusFixes = require(AppChat.Flags.FFlagAppChatConsoleFocusFixes)
 
 local extended = Roact.PureComponent:extend("ConversationList")
@@ -233,21 +232,6 @@ function extended:init()
 				})
 			end
 
-			if not shouldUseFoundationConversationRow then
-				return Roact.createElement(ConversationEntry, {
-					boldTitle = false,
-					entryHeight = self.ENTRY_HEIGHT,
-					conversation = item,
-					onActivated = self.props.onActivated,
-					onSquadJoinButtonActivated = self.props.navigateToSquadLobby,
-					key = "ConversationEntry" .. tostring(item.id),
-					fireImpressionEvent = self.props.fireConversationImpressionEvent,
-					fireClickEvent = self.props.fireConversationClickedEvent
-				}, self.props.isDebugEnabled and {
-					debugCell = Roact.createElement("StringValue", { Value = tostring(item.id) })
-				})
-			end
-
 			local createElement = React.createElement
 			local v3 = {
 				entryHeight = self.ENTRY_HEIGHT,
@@ -305,6 +289,10 @@ function extended:init()
 
 	if FFlagAppChatRemoveConversationListDividerIxpEnabled then
 		IXPService:LogFlagLinkedUserLayerExposure(FStringAppChatRemoveConversationListDividerIxpLayer)
+	end
+
+	if FFlagAppChatReactionsIxpEnabled then
+		logReactionsIxpExposure()
 	end
 
 	if FFlagAppChatTimestampInSubtitleIxpEnabled and game:GetEngineFeature("EnableLogFlagLinkedUserLayerExposure") then

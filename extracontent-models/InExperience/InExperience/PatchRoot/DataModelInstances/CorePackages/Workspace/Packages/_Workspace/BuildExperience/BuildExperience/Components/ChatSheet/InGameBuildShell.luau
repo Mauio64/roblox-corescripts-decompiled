@@ -9,14 +9,18 @@ local React = require(parent.React)
 local SignalsReact = require(parent.SignalsReact)
 
 local BuildPillMenuPageHost = require(BuildExperience.Components.BuildPillMenu.BuildPillMenuPageHost)
+local InGameBuildShellComposer = require(script.Parent.InGameBuildShellComposer)
 local PublishSheetController = require(BuildExperience.Components.PublishSheet.PublishSheetController)
 local getCurrentExperienceProject = require(BuildExperience.utils.getCurrentExperienceProject)
 local useHardwareInsets = require(script.Parent.useHardwareInsets)
 local FFlagBuildCheckGamePermissions = require(BuildExperience.Flags.FFlagBuildCheckGamePermissions)
+local FFlagBuildPublishSheetReturnOnBack = require(BuildExperience.Flags.FFlagBuildPublishSheetReturnOnBack)
 
 local FFlagBuildExperienceInExperienceEntryTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceInExperienceEntryTelemetry)
 local getInExperienceEventIds = require(BuildExperience.Telemetry.getInExperienceEventIds)
 local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagBuildExperienceInGameShellComposer = SharedFlags.FFlagBuildExperienceInGameShellComposer
 local useGamePermissions = require(BuildExperience.useGamePermissions)
 
 local Image = Foundation.Image
@@ -321,9 +325,15 @@ local function InGameBuildShell(props)
 			Transparency = 1 - (1 - surface_100.Transparency) * p
 		}
 	end)
+	local composer
 
+	if FFlagBuildExperienceInGameShellComposer and not props.isSelecting then
+		composer = props.composer
+	end
+
+	local v14 = composer ~= nil
 	local createElement = React.createElement
-	local v14 = {
+	local v15 = {
 		Visible = state6,
 		tag = "size-full",
 		testId = props.testId or "in-game-build-shell"
@@ -477,30 +487,68 @@ local function InGameBuildShell(props)
 
 	children.BottomRightInnerCorner = bottomRightInnerCorner
 
-	children.BottomBar = React.createElement(View, {
+	local createElement2 = React.createElement
+
+	local v16 = {
 		Position = mapped3,
 		Visible = not (v7 or v8),
 		tag = "row align-x-center align-y-center gap-xsmall anchor-bottom-left size-full-0 auto-y bg-surface-100",
 		onAbsoluteSizeChanged = onAbsoluteSizeChanged,
+		padding = 0,
+		testId = "in-game-build-shell-bottom-inset"
+	}
+	local padding
+
+	if v14 then
+		padding = {
+			top = UDim.new(0, v2.Margin.Small),
+			left = UDim.new(0, v2.Margin.Small),
+			right = UDim.new(0, v2.Margin.Small),
+			bottom = UDim.new(0, v2.Margin.Small + v3.bottom)
+		}
+	else
 		padding = {
 			top = UDim.new(0, v2.Padding.Small),
 			left = UDim.new(0, v2.Padding.Large),
 			right = UDim.new(0, v2.Padding.Large),
 			bottom = UDim.new(0, v2.Margin.Small + v3.bottom)
-		},
-		testId = "in-game-build-shell-bottom-inset"
-	}, createToolbarButtons(props, onActivated, "in-game-build-shell", v))
-	local element = createElement(View, v14, children)
+		}
+	end
 
-	local v15 = v3.top + v4.top
-	local createElement2 = React.createElement
+	v16.padding = padding
+	local v17
+
+	if composer == nil then
+		v17 = createToolbarButtons(props, onActivated, "in-game-build-shell", v)
+	else
+		v17 = {
+			Composer = React.createElement(InGameBuildShellComposer, {
+				draftText = composer.draftText,
+				placeholder = composer.placeholder,
+				attachmentCount = composer.attachmentCount,
+				attachmentCountText = composer.attachmentCountText,
+				isAttachingDisabled = FFlagBuildCheckGamePermissions and not v.canEditOnBuild,
+				showAttachTools = not props.isLibraryMode,
+				onActivated = props.onComposerActivated or props.onActivated,
+				onCaptureActivated = props.onComposerCaptureActivated,
+				onSelectionActivated = props.onComposerSelectionActivated,
+				testIdPrefix = "in-game-build-shell"
+			})
+		}
+	end
+
+	children.BottomBar = createElement2(View, v16, v17)
+	local element = createElement(View, v15, children)
+
+	local v18 = v3.top + v4.top
+	local createElement3 = React.createElement
 	local fragment = React.Fragment
 	local publishOverlay
 
 	if not (state3 == nil or props.isLibraryMode) then
 		publishOverlay = React.createElement(View, {
-			Position = UDim2.fromOffset(0, v15),
-			Size = UDim2.new(1, 0, 1, -v15),
+			Position = UDim2.fromOffset(0, v18),
+			Size = UDim2.new(1, 0, 1, -v18),
 			ZIndex = 2,
 			ref = setState4,
 			testId = "in-game-build-shell-publish-overlay"
@@ -510,19 +558,27 @@ local function InGameBuildShell(props)
 	local publishSheet
 
 	if not (state3 == nil or not props.isLibraryMode and state4 == nil) then
-		local createElement3 = React.createElement
+		local createElement4 = React.createElement
 		local overlayProvider = Foundation.OverlayProvider
 
 		if props.isLibraryMode then
 			state4 = nil
 		end
 
-		publishSheet = createElement3(overlayProvider, { gui = state4 }, {
-			Controller = React.createElement(PublishSheetController, {
+		local createElement5 = React.createElement
+		local isCovered
+
+		if FFlagBuildPublishSheetReturnOnBack then
+			isCovered = state2 ~= nil
+		end
+
+		publishSheet = createElement4(overlayProvider, { gui = state4 }, {
+			Controller = createElement5(PublishSheetController, {
 				isOpen = state,
 				target = state3,
 				onClose = onClose,
 				navigateToSubPage = navigateToSubPage,
+				isCovered = isCovered,
 				showPreviewButton = false
 			})
 		})
@@ -538,7 +594,7 @@ local function InGameBuildShell(props)
 		})
 	end
 
-	return createElement2(fragment, nil, {
+	return createElement3(fragment, nil, {
 		Shell = element,
 		PublishOverlay = publishOverlay,
 		PublishSheet = publishSheet,

@@ -1,5 +1,6 @@
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/ModelPicker/ModelPickerTypes")
 local FFlagBuildExperienceModelPicker = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceModelPicker")
+local FFlagBuildChatPasteAsAttachment = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildChatPasteAsAttachment")
 local fFlagBuildExperienceLibrary = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagBuildExperienceLibrary
 
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Foundation")
@@ -31,9 +32,12 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildE
 local FFlagBuildExperienceMonetizationNativeUI = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceMonetizationNativeUI")
 local FFlagBuildExperienceChatCardEmphasis = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceChatCardEmphasis")
 local fFlagBuildExperienceInGameShell = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagBuildExperienceInGameShell
+local fFlagBuildExperienceInGameShellComposer = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagBuildExperienceInGameShellComposer
 
 local FFlagBuildExperienceChatAccordionScrollAnchor = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceChatAccordionScrollAnchor")
 local FFlagBuildCheckGamePermissions = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildCheckGamePermissions")
+
+local FFlagBuildChatSheetComposerOnlyBeforeFirstPrompt = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildChatSheetComposerOnlyBeforeFirstPrompt")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/useGamePermissions")
 local sheet = Foundation.Sheet
 local useScrollPerformanceTracker = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/useScrollPerformanceTracker")
@@ -49,6 +53,18 @@ local navigateBacks = {
 	[Enum.KeyCode.ButtonB] = focusNavigationEventNameEnum.NavigateBack,
 	[Enum.KeyCode.Escape] = focusNavigationEventNameEnum.NavigateBack
 }
+
+local function getSnapPoints(p2)
+	if p2.showsOnlyComposer then
+		return nil
+	end
+
+	return p2.snapPoints
+end
+
+local function getIsContentReversed(p2): boolean
+	return not p2.showsOnlyComposer
+end
 
 local function ChatSheetContent(props)
 	local ref = React.useRef(nil)
@@ -81,11 +97,10 @@ local function ChatSheetContent(props)
 		end, { props.onFramesChanged, props.sheet, state })
 	end
 
-	return React.createElement(
-		props.sheetComponent.Content,
-		{ isReversed = true, scrollingFrameRef = v6 },
-		props.children
-	)
+	return React.createElement(props.sheetComponent.Content, {
+		isReversed = not FFlagBuildChatSheetComposerOnlyBeforeFirstPrompt or props.isReversed,
+		scrollingFrameRef = v6
+	}, props.children)
 end
 
 local function ChatSheetView(props)
@@ -209,6 +224,7 @@ local function ChatSheetView(props)
 		isSendBlocked = 0,
 		tracksExternalText = 0,
 		resourceAttachments = 0,
+		onAddResourceAttachment = 0,
 		onRemoveResourceAttachment = 0,
 		onActivateResourceAttachment = 0,
 		placeholder = 0,
@@ -218,6 +234,8 @@ local function ChatSheetView(props)
 		canSendWhileResponding = 0,
 		allowsTypingWhileResponding = 0,
 		isReadOnly = 0,
+		onSelectionActivated = 0,
+		onCaptureActivated = 0,
 		onSend = 0,
 		onStop = 0
 	}
@@ -233,6 +251,10 @@ local function ChatSheetView(props)
 	v21.isSendBlocked = props.isComposerSendBlocked
 	v21.tracksExternalText = props.tracksExternalComposerText
 	v21.resourceAttachments = props.composerResourceAttachments
+
+	local v23 = if FFlagBuildChatPasteAsAttachment then props.onAddComposerResourceAttachment else nil
+	v21.onAddResourceAttachment = v23
+
 	v21.onRemoveResourceAttachment = props.onRemoveComposerResourceAttachment
 	v21.onActivateResourceAttachment = props.onActivateComposerResourceAttachment
 	v21.placeholder = v7.composerPlaceholder
@@ -242,67 +264,98 @@ local function ChatSheetView(props)
 	v21.canSendWhileResponding = props.canSendWhileResponding
 	v21.allowsTypingWhileResponding = props.allowsComposerTypingWhileResponding
 	v21.isReadOnly = props.isChatReadOnly
+
+	local v24 = if fFlagBuildExperienceInGameShellComposer then props.onComposerSelectionActivated else nil
+	v21.onSelectionActivated = v24
+
+	local v25 = if fFlagBuildExperienceInGameShellComposer then props.onComposerCaptureActivated else nil
+	v21.onCaptureActivated = v25
 	v21.onSend = props.onSend
 	v21.onStop = props.onStop
-	local v23 = createElement2(ChatActions, v21)
+	local v26 = createElement2(ChatActions, v21)
 
 	local createElement3 = React.createElement
 	local root = sheetComponent.Root
-	local v24 = {
+	local v27 = {
 		ref = setState,
 		isOpen = props.isOpen,
-		snapPoints = props.snapPoints,
-		defaultSnapPointIndex = props.defaultSnapPointIndex,
-		onSnapPointChanged = props.onSnapPointChanged,
-		size = dialogSize.Large,
-		onClose = props.onClose
+		snapPoints = 0,
+		defaultSnapPointIndex = 0,
+		onSnapPointChanged = 0,
+		size = 0,
+		onClose = 0
 	}
-	local v25 = {
-		Content = React.createElement(
-			ChatSheetContent,
-			{
-				setScrollingFrame = props.scrollingFrameRef,
-				sheetComponent = sheetComponent,
-				sheet = state,
-				onFramesChanged = props.onFramesChanged
-			},
-			{ MessageList = element }
-		),
+	local snapPoints
+
+	if FFlagBuildChatSheetComposerOnlyBeforeFirstPrompt then
+		if not props.showsOnlyComposer then
+			snapPoints = props.snapPoints
+		end
+	else
+		snapPoints = props.snapPoints
+	end
+
+	v27.snapPoints = snapPoints
+
+	v27.defaultSnapPointIndex = props.defaultSnapPointIndex
+	v27.onSnapPointChanged = props.onSnapPointChanged
+	v27.size = dialogSize.Large
+	v27.onClose = props.onClose
+
+	local createElement4 = React.createElement
+	local v30 = {
+		setScrollingFrame = props.scrollingFrameRef,
+		sheetComponent = sheetComponent,
+		sheet = state,
+		onFramesChanged = props.onFramesChanged,
+		key = FFlagBuildChatSheetComposerOnlyBeforeFirstPrompt and props.showsOnlyComposer and "ComposerOnlyContent" or nil,
+		isReversed = 0
+	}
+	local v31 = if FFlagBuildChatSheetComposerOnlyBeforeFirstPrompt then not props.showsOnlyComposer else nil
+
+	v30.isReversed = v31
+
+	if FFlagBuildChatSheetComposerOnlyBeforeFirstPrompt and props.showsOnlyComposer then
+		element = nil
+	end
+
+	local v28 = {
+		Content = createElement4(ChatSheetContent, v30, { MessageList = element }),
 		Actions = 0,
 		CreatorCreditPage = 0,
 		TopBarPillMenu = 0
 	}
-	local v26
+	local v33
 
 	if not v6 then
-		local createElement4 = React.createElement
+		local createElement5 = React.createElement
 		local actions = sheetComponent.Actions
 
 		if v13 ~= nil then
-			v23 = React.createElement(view, {
+			v26 = React.createElement(view, {
 				tag = "col gap-medium size-full-0 auto-y"
 			}, {
 				FundingRecovery = v13,
-				Composer = v23
+				Composer = v26
 			})
 		end
 
-		v26 = createElement4(actions, nil, { Footer = v23 })
+		v33 = createElement5(actions, nil, { Footer = v26 })
 	end
 
-	v25.Actions = v26
+	v28.Actions = v33
 
-	local v27 = if creatorCreditRecovery ~= nil and creatorCreditRecovery.page ~= nil then React.createElement(BuildPillMenuPageHost, creatorCreditRecovery.page) else nil
-	v25.CreatorCreditPage = v27
+	local v34 = if creatorCreditRecovery ~= nil and creatorCreditRecovery.page ~= nil then React.createElement(BuildPillMenuPageHost, creatorCreditRecovery.page) else nil
+	v28.CreatorCreditPage = v34
 
-	local v28 = if not fFlagBuildExperienceInGameShell and props.topBarPillMenuTarget ~= nil then React.createElement(BuildPillMenuPortal, {
+	local v35 = if not fFlagBuildExperienceInGameShell and props.topBarPillMenuTarget ~= nil then React.createElement(BuildPillMenuPortal, {
 		sheet = state,
 		target = props.topBarPillMenuTarget,
 		onOpenChat = props.onOpenChat,
 		testId = "build-pill-menu"
 	}) else nil
-	v25.TopBarPillMenu = v28
-	local element2 = createElement3(root, v24, v25)
+	v28.TopBarPillMenu = v35
+	local element2 = createElement3(root, v27, v28)
 
 	if FFlagBuildExperienceChatCardEmphasis then
 		return React.createElement(ChatCardEmphasisProvider, nil, element2)

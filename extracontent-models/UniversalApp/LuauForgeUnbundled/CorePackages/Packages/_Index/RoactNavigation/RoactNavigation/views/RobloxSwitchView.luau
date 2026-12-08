@@ -4,7 +4,7 @@ local Cryo = require(CorePackages.Packages.Cryo)
 local Roact = require(CorePackages.Packages.Roact)
 local RoactNavigation = require(CorePackages.Packages.RoactNavigation)
 local t = require(CorePackages.Packages.t)
-local appCard = require("@luauforge/bundled/dMA").AppCard
+local appCard = require("@luauforge/bundled/dPt").AppCard
 local sceneView = RoactNavigation.SceneView
 
 local fFlagAXUsePreloadingSwitchView = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXUsePreloadingSwitchView

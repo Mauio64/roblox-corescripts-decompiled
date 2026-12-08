@@ -1,5 +1,6 @@
-local module = require("@luauforge/bundled/ijx")
-local module2 = require("@luauforge/bundled/ikc")
-require("@luauforge/bundled/ijO")
+local CorePackages = game:GetService("CorePackages")
 
-return { BugReporterEventReceiver = module, BugReporterModalContainer = module2 }
+local Signals = require(CorePackages.Packages.Signals)
+local module = require("@luauforge/bundled/ijx")
+
+return Signals.createComputed(module)

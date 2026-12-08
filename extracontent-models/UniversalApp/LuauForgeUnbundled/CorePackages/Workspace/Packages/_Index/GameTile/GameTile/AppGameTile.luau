@@ -111,7 +111,6 @@ local fFlagLuaAppUsePrevalidatedVideoGamePlayability = require("@game/CorePackag
 local fFlagLuaAppContinueSortInstantPlay = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppContinueSortInstantPlay
 
 local fFlagLuaAppGameTileExtractGameDetailsCallback = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppGameTileExtractGameDetailsCallback
-local fFlagLuaAppDemoModePlayButtonTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppDemoModePlayButtonTelemetry
 local module43 = require("@game/CorePackages/Workspace/Packages/_Index/GameTile/GameTile/InstantPlayLauncher")
 local InstantPlayButton = require("@game/CorePackages/Workspace/Packages/_Index/GameTile/GameTile/InstantPlayButton")
 local fFlagLuaAppGenreRatingFooter = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppGenreRatingFooter
@@ -405,18 +404,14 @@ function extended:init()
 	end or nil
 
 	self.reportExperienceLaunchedFromInstantPlay = fFlagLuaAppContinueSortInstantPlay and function(p2)
-		local reportExperienceLaunched = self.reportExperienceLaunched
-		local entry = self.props.entry
-		local referralSource = self.props.referralSource
-
-		local instantPlay = DiscoveryAnalytics.Constants.Context.InstantPlay
-		local index = self.props.index
-
-		if not fFlagLuaAppDemoModePlayButtonTelemetry then
-			p2 = nil
-		end
-
-		reportExperienceLaunched(entry, referralSource, "ExperienceTile", instantPlay, index, p2)
+		self.reportExperienceLaunched(
+			self.props.entry,
+			self.props.referralSource,
+			"ExperienceTile",
+			DiscoveryAnalytics.Constants.Context.InstantPlay,
+			self.props.index,
+			p2
+		)
 	end or nil
 	local v26
 

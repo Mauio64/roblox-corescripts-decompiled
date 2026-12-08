@@ -1,1 +1,5 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/HttpClient/HttpClient"))
+return {
+	NavigatedToCurrentItem = "NavigatedToCurrentItem",
+	NavigatedToNextItem = "NavigatedToNextItem",
+	NavigatedToPreviousItem = "NavigatedToPreviousItem"
+}

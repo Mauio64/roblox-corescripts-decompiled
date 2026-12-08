@@ -22,7 +22,6 @@ local CatalogItemCardBadgeMaps = require("@game/CorePackages/Workspace/Packages/
 local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceFlags")
 local fFlagAXDurablesForMIS = AvatarExperienceFlags.FFlagAXDurablesForMIS
 local fFlagAXDurables2Option = AvatarExperienceFlags.FFlagAXDurables2Option
-local fFlagAXMISOffersChip = AvatarExperienceFlags.FFlagAXMISOffersChip
 local fFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
 local fFlagAXMarketplaceItemCardIndicatorStack = AvatarExperienceFlags.FFlagAXMarketplaceItemCardIndicatorStack
 local fFlagAXMarketplaceLicensingItemCards = AvatarExperienceFlags.FFlagAXMarketplaceLicensingItemCards
@@ -262,12 +261,10 @@ return (React.forwardRef(function(props, ref)
 	v19.Size = props.footerSize
 	local v35 = if props.footerAutomaticSize then props.footerAutomaticSize else Enum.AutomaticSize.Y
 	v19.AutomaticSize = v35
-	local v36 = if fFlagAXMISOffersChip then props.offersLocalized else nil
-	v19.offersLocalized = v36
-	local v37 = if fFlagAXMISOffersChip then props.offerApplied else nil
-	v19.offerApplied = v37
-	local v38 = if fFlagAXDurables2Option then props.showOfferPillTooltip else nil
-	v19.showOfferPillTooltip = v38
+	v19.offersLocalized = props.offersLocalized
+	v19.offerApplied = props.offerApplied
+	local v36 = if fFlagAXDurables2Option then props.showOfferPillTooltip else nil
+	v19.showOfferPillTooltip = v36
 	children.Footer = createElement3(CatalogRowItemCardFooter, v19)
 	return createElement("TextButton", v13, children)
 end))

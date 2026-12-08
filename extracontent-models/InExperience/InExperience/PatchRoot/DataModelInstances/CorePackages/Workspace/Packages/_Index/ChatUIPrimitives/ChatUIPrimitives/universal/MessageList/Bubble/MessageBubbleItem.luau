@@ -19,7 +19,10 @@ local ReplyQuote = require(script.Parent.Parent.Reply.ReplyQuote)
 local getBubbleTone = require(script.Parent.getBubbleTone)
 local useMessageBubbleViewModel = require(script.Parent.useMessageBubbleViewModel)
 local useFinishMessageRenderIntervals = require(script.Parent.Parent.useFinishMessageRenderIntervals)
+local FinishMessageRenderIntervals = require(script.Parent.Parent.FinishMessageRenderIntervals)
+local MessageRenderedContext = require(script.Parent.Parent.MessageRenderedContext)
 local FFlagExpChatMessageListScrollParity = require(ChatUIPrimitives.Flags.FFlagExpChatMessageListScrollParity)
+local FFlagExpChatMessageListFinishIntervals = require(ChatUIPrimitives.Flags.FFlagExpChatMessageListFinishIntervals)
 local withMessageContent = require(script.Parent.Parent.Parent.ContentKinds.withMessageContent)
 local PlainTextContentModel = require(script.Parent.Parent.Parent.ContentKinds.PlainText.PlainTextContentModel)
 local PlainTextBubble = require(script.Parent.Parent.Parent.ContentKinds.PlainText.PlainTextBubble)
@@ -36,38 +39,43 @@ local v = {
 
 local function MessageBubbleItem(p)
 	local v2 = useMessageBubbleViewModel(p.itemSignal)
+	local v3
 
-	if FFlagExpChatMessageListScrollParity then
+	if FFlagExpChatMessageListFinishIntervals then
+		v3 = React.useContext(MessageRenderedContext)
+	end
+
+	if FFlagExpChatMessageListScrollParity and not FFlagExpChatMessageListFinishIntervals then
 		useFinishMessageRenderIntervals(p.itemSignal)
 	end
 
-	local v3 = Foundation.Hooks.useTokens()
-	local v4 = Sizing.useSizing()
-	local v5 = v4.density == "compact"
+	local v4 = Foundation.Hooks.useTokens()
+	local v5 = Sizing.useSizing()
+	local v6 = v5.density == "compact"
 	local nextOrder = createNextOrder()
-	local v6 = v2.deliveryState == "sending"
-	local v7 = React.useMemo(function()
-		local bubbleTone = getBubbleTone(v2.isObservingUser, v3, v6)
+	local v7 = v2.deliveryState == "sending"
+	local v8 = React.useMemo(function()
+		local bubbleTone = getBubbleTone(v2.isObservingUser, v4, v7)
 		return {
 			backgroundStyle = bubbleTone.backgroundStyle,
 			style = { textStyle = bubbleTone.textStyle }
 		}
-	end, { v2.isObservingUser, v3, v6 })
+	end, { v2.isObservingUser, v4, v7 })
 
 	local children = {}
 
 	for k, content in v2.contents do
-		local v8 = v[content.kind]
+		local v9 = v[content.kind]
 
-		if v8 then
-			children["content" .. k] = React.createElement(v8, {
+		if v9 then
+			children["content" .. k] = React.createElement(v9, {
 				getContent = content.getContent,
 				LayoutOrder = k
 			})
 		end
 	end
 
-	local v8 = v2.alignment == "right"
+	local v9 = v2.alignment == "right"
 	local isFirst = v2.groupPosition.isFirst
 	local nextOrder2 = createNextOrder()
 	local children2 = {}
@@ -92,7 +100,7 @@ local function MessageBubbleItem(p)
 	children2.Bubble = React.createElement(
 		BubbleView,
 		{
-			backgroundStyle = v7.backgroundStyle,
+			backgroundStyle = v8.backgroundStyle,
 			cornerRadii = v2.cornerRadii,
 			LayoutOrder = nextOrder2(),
 			testId = "message-bubble"
@@ -107,7 +115,7 @@ local function MessageBubbleItem(p)
 			children3.Avatar = React.createElement(MessageAvatar, {
 				getIdentity = v2.getIdentity,
 				visible = v2.showAvatar,
-				sizeTag = v4.avatar.tag,
+				sizeTag = v5.avatar.tag,
 				LayoutOrder = nextOrder(),
 				testId = "bubble-avatar"
 			})
@@ -123,26 +131,38 @@ local function MessageBubbleItem(p)
 
 	children3.Stack = React.createElement(Foundation.View, {
 		tag = {
-			["col align-x-right gap-xxsmall auto-xy"] = v8,
-			["col align-x-left gap-xxsmall auto-xy"] = not v8
+			["col align-x-right gap-xxsmall auto-xy"] = v9,
+			["col align-x-left gap-xxsmall auto-xy"] = not v9
 		},
 		LayoutOrder = nextOrder()
 	}, children2)
 
-	return React.createElement(BubbleStyleContext.Context.Provider, { value = v7.style }, {
+	local createElement = React.createElement
+	local provider = BubbleStyleContext.Context.Provider
+	local v10 = { value = v8.style }
+	local v11 = {
 		Row = React.createElement(Foundation.View, {
 			tag = {
 				["size-full-0 auto-y"] = true,
-				["col align-x-right"] = v8,
-				["row align-x-left align-y-bottom"] = not v8,
-				["gap-xsmall"] = not (v8 or v5),
-				["gap-xxsmall"] = not v8 and v5,
+				["col align-x-right"] = v9,
+				["row align-x-left align-y-bottom"] = not v9,
+				["gap-xsmall"] = not (v9 or v6),
+				["gap-xxsmall"] = not v9 and v6,
 				["padding-top-small"] = isFirst,
 				["padding-top-xxsmall"] = not isFirst
 			},
 			testId = "message-bubble-row"
-		}, children3)
-	})
+		}, children3),
+		Finish = 0
+	}
+	local finish
+
+	if FFlagExpChatMessageListFinishIntervals and (FFlagExpChatMessageListScrollParity or v3 ~= nil) then
+		finish = React.createElement(FinishMessageRenderIntervals, { itemSignal = p.itemSignal })
+	end
+
+	v11.Finish = finish
+	return createElement(provider, v10, v11)
 end
 
 return MessageBubbleItem

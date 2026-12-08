@@ -9,6 +9,7 @@ local fetchShareLink = require("@game/CorePackages/Workspace/Packages/_Index/Mom
 local GetShareCountsStore = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetShareCountsStore")
 local GetToastStore = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetToastStore")
 local readAppPolicy = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Share/readAppPolicy")
+local FFlagMomentsLinkCopiedOnce = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsLinkCopiedOnce")
 local FFlagMomentsLinkCopiedOnlyWhenCopied = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsLinkCopiedOnlyWhenCopied")
 
 local function shareMoment(data)
@@ -74,7 +75,11 @@ local function shareMoment(data)
 		end
 
 		if not FFlagMomentsLinkCopiedOnlyWhenCopied or v5 then
-			GetToastStore(false).triggerToast({ title = strings.linkCopied, text = "" })
+			GetToastStore(false).triggerToast({
+				title = strings.linkCopied,
+				text = "",
+				replaceKey = FFlagMomentsLinkCopiedOnce and "MomentsLinkCopied" or nil
+			})
 		end
 	end)
 end

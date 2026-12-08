@@ -1,5 +1,3 @@
-local ThirdPartyUserService = game:GetService("ThirdPartyUserService")
-
 local FriendsCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/FriendsCommon")
 local GameJoinCard = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/GameJoinCard")
 local useLocalUserId = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/RobloxAppHooks").useLocalUserId
@@ -29,8 +27,6 @@ local fFlagShowRequestsInCarouselForAllUsers = SharedFlags.FFlagShowRequestsInCa
 local fFlagSocialCarouselShareQREnabled = SharedFlags.FFlagSocialCarouselShareQREnabled
 local fIntFriendsCarouselInitialFetchSize = SharedFlags.FIntFriendsCarouselInitialFetchSize
 
-local fFlagEnableRecommendationsForPCGDK = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagEnableRecommendationsForPCGDK
-local fFlagFixIsConsoleCheckForSocialCarousel = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagFixIsConsoleCheckForSocialCarousel
 local defineFastFlag = game:DefineFastFlag("PrefetchFriendGameMedia", false)
 local FFlagSocialCarouselStableSelectors = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Flags/FFlagSocialCarouselStableSelectors")
 
@@ -62,15 +58,7 @@ return function(p2, p3)
 		usePrefetchInGameFriendsMedia(v10.onlineFriends)
 	end
 
-	local v11
-
-	if fFlagFixIsConsoleCheckForSocialCarousel then
-		v11 = usePreferredInput() == Responsive.Input.Directional
-	elseif fFlagEnableRecommendationsForPCGDK and ThirdPartyUserService then
-		v11 = ThirdPartyUserService:HaveActiveUser()
-	else
-		v11 = usePreferredInput() == Responsive.Input.Directional
-	end
+	local v11 = usePreferredInput() == Responsive.Input.Directional
 
 	local v12 = if fFlagSocialCarouselShareQREnabled then useIsSpatial() else false
 

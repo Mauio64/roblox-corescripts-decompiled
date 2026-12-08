@@ -294,7 +294,7 @@ function class:getIsBackgroundDMActive()
 end
 
 function class.getPartyVoiceDebugStats(p2)
-	if Flags.FFlagVoiceDebugConsoleV2 then
+	if game:GetEngineFeature("VoiceChatDevConsoleTab2Enabled") then
 		return promise.new(function(callback, callback2)
 			communication.execute(
 				crossExperience.Constants.COMMUNICATIONS.EXECUTE_GET_PARTY_VOICE_DEBUG_STATS,

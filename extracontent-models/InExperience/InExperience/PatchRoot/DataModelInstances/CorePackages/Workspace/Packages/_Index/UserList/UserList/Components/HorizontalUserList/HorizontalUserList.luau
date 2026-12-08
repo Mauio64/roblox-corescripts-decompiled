@@ -25,6 +25,9 @@ local useIsWideMode = SocialCommon.Hooks.useIsWideMode
 local defineFastFlag = game:DefineFastFlag("AdjustHorizontalUserListSizeForMobile", false)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppCompositionAlways = SharedFlags.FFlagLuaAppCompositionAlways
+
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint = SharedFlags2.FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint
 local FFlagUserListRowSelectionOriginSource = require(UserList.Flags.FFlagUserListRowSelectionOriginSource)
 
 local function HorizontalUserList(props)
@@ -112,6 +115,12 @@ local function HorizontalUserList(props)
 		onActivateHeader = props.header.onTitleActivated or nil
 	end
 
+	local headerMenuItems
+
+	if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint and props.header then
+		headerMenuItems = props.header.menuItems
+	end
+
 	if not v then
 		collectionItemSize = nil
 	end
@@ -143,6 +152,7 @@ local function HorizontalUserList(props)
 	local v8 = join({}, collectionCarouselConfigs, {
 		title = title,
 		onActivateHeader = onActivateHeader,
+		headerMenuItems = headerMenuItems,
 		containerRef = setState,
 		scrollingFrameRef = scrollingFrameRef,
 		items = items,

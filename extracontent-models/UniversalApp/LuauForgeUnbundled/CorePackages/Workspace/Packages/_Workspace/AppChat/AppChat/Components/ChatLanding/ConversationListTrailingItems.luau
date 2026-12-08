@@ -26,5 +26,11 @@ return table.freeze({
 			source = data.source,
 			request = data.request
 		}
+	end,
+	suggestedUserPlaceholder = function(p2)
+		return {
+			id = `trailing:suggestedUserPlaceholder:{p2}`,
+			kind = ConversationListItemKind.SuggestedUserPlaceholder
+		}
 	end
 })

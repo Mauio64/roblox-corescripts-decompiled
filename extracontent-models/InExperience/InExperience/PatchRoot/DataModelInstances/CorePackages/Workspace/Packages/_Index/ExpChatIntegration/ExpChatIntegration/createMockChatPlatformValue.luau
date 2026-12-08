@@ -2,6 +2,9 @@ local parent = script:FindFirstAncestor("ExpChatIntegration").Parent
 
 local Signals = require(parent.Signals)
 
+local SharedFlags = require(parent.SharedFlags)
+local FFlagFriendsChatSuggestedUsersXSmallRows = SharedFlags.FFlagFriendsChatSuggestedUsersXSmallRows
+
 require(script.Parent.ChatPlatformTypes)
 local createDefaultChatPlatformValue = require(script.Parent.createDefaultChatPlatformValue)
 
@@ -27,8 +30,14 @@ local function createMockChatPlatformValue(options)
 	local fn = transparencyStore ~= nil and function(_: boolean)
 		return transparencyStore
 	end or getTransparencyStore
+	local getChatWindowWidth
+
+	if FFlagFriendsChatSuggestedUsersXSmallRows then
+		getChatWindowWidth = v.getChatWindowWidth or defaultChatPlatformValue.getChatWindowWidth
+	end
 
 	return {
+		getChatWindowWidth = getChatWindowWidth,
 		getChatInputBarSettings = getChatInputBarSettings,
 		chatWindowSettings = v.chatWindowSettings or defaultChatPlatformValue.chatWindowSettings,
 		getInterpolators = getInterpolators,

@@ -20,6 +20,7 @@ local UniversalAppPolicy = require("@game/CorePackages/Workspace/Packages/_Works
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags")
 local getFFlagAppChatInExpToastSnoozeMenuDismissFix = SharedFlags.GetFFlagAppChatInExpToastSnoozeMenuDismissFix
 local fFlagAppChatToastChatTerminologyFixEnabled = SharedFlags.FFlagAppChatToastChatTerminologyFixEnabled
+local fFlagAppChatEnableReactions = SharedFlags.FFlagAppChatEnableReactions
 
 local v5 = {
 	hideAllChatToasts = false,
@@ -89,8 +90,59 @@ return function(p2)
 	end, { joined.navigateToChat, v6 })
 
 	React.useEffect(function()
+		if fFlagAppChatEnableReactions then
+			return lifecycleEvents:RegisterCallback(
+				lifecycleEvents.ToastEvents.UserAction,
+				notificationTypeEnum.ChatMessageReaction,
+				function(data)
+					if data == nil or data.userActionType ~= "click" or data.visualItem == nil then
+						return
+					end
+
+					local eventName = data.visualItem.eventName
+					local actionEventParams = data.visualItem.actionEventParams
+
+					if
+						eventName == "ChatMessageReactionBody"
+						and data.notificationData
+						and actionEventParams
+					then
+						local success, result = pcall(
+							HttpService.JSONDecode,
+							HttpService,
+							actionEventParams
+						)
+
+						if
+							success
+							and type(result) == "table"
+							and type(result.conversationId) == "string"
+						then
+							default:dismissNotification(data.notificationData.id)
+							joined.navigateToChat(result.conversationId)
+						end
+					elseif eventName == "ChatMessageReactionSnoozeSingleMetaAction" then
+						showNotificationSnoozeMenuSignal:fire({
+							context = "Toast",
+							description = v6.snoozeDescription,
+							notificationType = notificationGroups.ChatMessageGroup,
+							title = v6.snoozeTitle
+						})
+					end
+				end
+			)
+		end
+
+		return nil
+	end, { joined.navigateToChat, v6 })
+
+	React.useEffect(function()
 		local connection = default:listenToDisplayNotification(function(p3)
-			if p3.notificationType == notificationTypeEnum.ChatNewMessage then
+			if
+				p3.notificationType == notificationTypeEnum.ChatNewMessage
+				or fFlagAppChatEnableReactions
+				and p3.notificationType == notificationTypeEnum.ChatMessageReaction
+			then
 				local v10
 
 				if joined.visibleFriendsConversationId == nil then

@@ -21,6 +21,9 @@ local buttonTypes = Enums.ButtonTypes
 local TextKeys = require("@game/CorePackages/Workspace/Packages/_Index/UserList/UserList/Common/TextKeys")
 require("@game/CorePackages/Workspace/Packages/_Index/UserList/UserList/Common/Types")
 local friendingActions = require("@game/CorePackages/Workspace/Packages/_Index/UserList/UserList/Cta/friendingActions")
+local useFriendingHandlers = require("@game/CorePackages/Workspace/Packages/_Index/UserList/UserList/Hooks/useFriendingHandlers")
+local fFlagUserListClientRowProps = require("@game/CorePackages/Workspace/Packages/_Workspace/UserList/SharedFlags").FFlagUserListClientRowProps
+local setCurrentToastMessage = require("@game/CorePackages/Workspace/Packages/_Index/UserList/ToastRodux").Actions.SetCurrentToastMessage
 
 local notificationTypeList = GuiService:GetNotificationTypeList()
 
@@ -60,6 +63,24 @@ local function useCtaActionHandlers(data)
 		v7 = nil
 	end
 
+	local v8
+
+	if fFlagUserListClientRowProps then
+		v8 = useFriendingHandlers({
+			showToast = React.useCallback(function(p2, p3)
+				local v13 = if not p3 then friendingActions.FRIEND_ADD_ICON else nil
+				v5(setCurrentToastMessage({
+					toastMessage = p2,
+					toastIcon = v13,
+					isLocalized = true
+				}))
+			end, { v5 }),
+			friendshipOriginSourceType = friendshipOriginSourceType
+		})
+	else
+		v8 = nil
+	end
+
 	return React.useMemo(function()
 		return {
 			[buttonTypes.Chat] = function(p2, p3)
@@ -92,14 +113,22 @@ local function useCtaActionHandlers(data)
 					reportCtaActivated(analytics, buttonTypes.Add, p2, p3)
 				end
 
-				friendingActions.executeAddFriend({
-					dispatch = v5,
-					targetUserId = p2,
-					friendshipOriginSourceType = friendshipOriginSourceType,
-					localized = v6
-				}):finally(function()
-					ref.current[p2] = nil
-				end)
+				if fFlagUserListClientRowProps then
+					v8[buttonTypes.Add](p2, function()
+						friendingActions.refreshCTA(p2)
+					end):finally(function()
+						ref.current[p2] = nil
+					end)
+				else
+					friendingActions.executeAddFriend({
+						dispatch = v5,
+						targetUserId = p2,
+						friendshipOriginSourceType = friendshipOriginSourceType,
+						localized = v6
+					}):finally(function()
+						ref.current[p2] = nil
+					end)
+				end
 			end,
 			[buttonTypes.Accept] = function(p2, p3)
 				if ref.current[p2] then
@@ -116,13 +145,21 @@ local function useCtaActionHandlers(data)
 					reportCtaActivated(analytics, buttonTypes.Accept, p2, p3)
 				end
 
-				friendingActions.executeAcceptFriendRequest({
-					dispatch = v5,
-					targetUserId = p2,
-					localized = v6
-				}):finally(function()
-					ref.current[p2] = nil
-				end)
+				if fFlagUserListClientRowProps then
+					v8[buttonTypes.Accept](p2, function()
+						friendingActions.refreshCTA(p2)
+					end):finally(function()
+						ref.current[p2] = nil
+					end)
+				else
+					friendingActions.executeAcceptFriendRequest({
+						dispatch = v5,
+						targetUserId = p2,
+						localized = v6
+					}):finally(function()
+						ref.current[p2] = nil
+					end)
+				end
 			end,
 			[buttonTypes.Dismiss] = function(p2, p3)
 				if ref.current[p2] then
@@ -139,13 +176,21 @@ local function useCtaActionHandlers(data)
 					reportCtaActivated(analytics, buttonTypes.Dismiss, p2, p3)
 				end
 
-				friendingActions.executeDeclineFriendRequest({
-					dispatch = v5,
-					targetUserId = p2,
-					localized = v6
-				}):finally(function()
-					ref.current[p2] = nil
-				end)
+				if fFlagUserListClientRowProps then
+					v8[buttonTypes.Dismiss](p2, function()
+						friendingActions.refreshCTA(p2)
+					end):finally(function()
+						ref.current[p2] = nil
+					end)
+				else
+					friendingActions.executeDeclineFriendRequest({
+						dispatch = v5,
+						targetUserId = p2,
+						localized = v6
+					}):finally(function()
+						ref.current[p2] = nil
+					end)
+				end
 			end,
 			[buttonTypes.View] = FFlagUserListRowViewCta and function(p2, p3)
 				if fFlagUserListCtaAnalyticsEnabled and onCtaActivated ~= nil then
@@ -166,7 +211,8 @@ local function useCtaActionHandlers(data)
 		onCtaActivated,
 		chatEntryPoint,
 		analytics,
-		v7
+		v7,
+		v8
 	})
 end
 

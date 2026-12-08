@@ -42,7 +42,8 @@ local function useAdsManagerMenuButtonViewModel(data)
 
 		if FFlagBuildExperienceAdsAndRobuxTelemetry then
 			sendBuildExperienceEvent("ADS_MANAGER_OPEN_CLICK", { universeId = universeId }, {
-				context = "get_users_menu"
+				context = "get_users_menu",
+				isInExperience = game.GameId == 0 and "false" or "true"
 			})
 		end
 

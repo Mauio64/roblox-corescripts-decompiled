@@ -496,12 +496,13 @@ function extended:renderWithLocale(data, callback)
 		local textColor
 
 		if props.showBackground then
-			textColor = Color3.new(255, 255, 255)
+			textColor = Color3.fromRGB(255, 255, 255)
 		else
 			textColor = theme.TextEmphasis.Color
 		end
 
 		v8.TextColor3 = textColor
+
 		v8.TextTransparency = theme.TextEmphasis.Transparency
 		v8.TextSize = textSize
 		v7.BalanceText = createElement4(FitTextLabel, v8)
@@ -552,7 +553,7 @@ function extended:renderWithLocale(data, callback)
 		local textColor2
 
 		if props.showBackground then
-			textColor2 = Color3.new(255, 255, 255)
+			textColor2 = Color3.fromRGB(255, 255, 255)
 		else
 			textColor2 = theme.TextEmphasis.Color
 		end
@@ -576,7 +577,7 @@ function extended:renderWithLocale(data, callback)
 		local textColor3
 
 		if props.showBackground then
-			textColor3 = Color3.new(255, 255, 255)
+			textColor3 = Color3.fromRGB(255, 255, 255)
 		else
 			textColor3 = theme.TextEmphasis.Color
 		end

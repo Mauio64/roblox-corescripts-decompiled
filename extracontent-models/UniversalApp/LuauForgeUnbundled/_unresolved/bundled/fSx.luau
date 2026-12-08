@@ -1,30 +1,29 @@
-local default = require("@luauforge/bundled/cgK").GameProtocol.default
+local AvatarExperienceCommon = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon")
+local module2 = require("@luauforge/bundled/eaN")
+local module3 = require("@luauforge/bundled/ehk")
 
-local module = require("@luauforge/bundled/fSq")
+local module4 = require("@luauforge/bundled/dJT")
+local module5 = require("@luauforge/bundled/dPe")
+local module6 = require("@luauforge/bundled/dJI")
+local removeFromTryOn = module2.Actions.RemoveFromTryOn
+local getTryOnItemReducerKey = AvatarExperienceCommon.Utils.getTryOnItemReducerKey
 
-require("@luauforge/bundled/fSj")
-local module2 = require("@luauforge/bundled/fRV")
+local v5 = {
+	toastMessage = "Feature.Avatar.Label.TryOnFail",
+	isLocalized = false,
+	toastType = module6.InformationMessage
+}
 
-return function(p2, p3)
-	local experienceEventData = p2 and p2.responseBody and p2.responseBody.experienceEventData or {}
+return function(p2)
+	module4.isType(p2, "string", "HandleTryOnFailure request expects bundleId")
+	return function(object)
+		local state = object:getState()
 
-	if not (experienceEventData and experienceEventData.universeId and experienceEventData.placeId) then
-		return
+		local tryOnItemReducerKey = getTryOnItemReducerKey(p2, module3.ItemType.Bundle)
+
+		if state.AvatarExperience.AvatarScene.OutfitTryOn.TryOnItems[tryOnItemReducerKey] then
+			object:dispatch(removeFromTryOn(p2))
+			object:dispatch(module5(v5))
+		end
 	end
-
-	local v5 = {}
-
-	local joinData = experienceEventData.joinData
-
-	if joinData then
-		v5 = module.mergeExperienceJoinData(v5, joinData)
-	end
-
-	p3.launchGame(
-		experienceEventData.placeId,
-		module2.ExperienceEvent,
-		v5.experienceJoinData,
-		default,
-		"ExperienceEventShareLink"
-	)
 end

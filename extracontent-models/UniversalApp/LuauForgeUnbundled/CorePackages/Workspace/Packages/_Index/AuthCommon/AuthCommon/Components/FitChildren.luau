@@ -21,11 +21,12 @@ function v5.wrap(p2)
 	end
 
 	function extended:resize()
-		local v6 = self.props.fitFields
+		local props = self.props
+		local v6 = props.fitFields
 
 		if not v6 then
-			if self.props.fitAxis then
-				v6 = { Size = self.props.fitAxis }
+			if props.fitAxis then
+				v6 = { Size = props.fitAxis }
 			else
 				v6 = { Size = v5.FitAxis.Both }
 			end
@@ -101,6 +102,7 @@ function v5.wrap(p2)
 	end
 
 	function extended:applyFit(items, p4, p5)
+		local props = self.props
 		local current = self.ref.current
 
 		if current == nil then
@@ -108,7 +110,7 @@ function v5.wrap(p2)
 		end
 
 		local uiPadding = current:FindFirstChildOfClass("UIPadding")
-		local size = self.props.Size or UDim2.new(0, 0, 0, 0)
+		local size = props.Size or UDim2.new(0, 0, 0, 0)
 		local width = v5.FitAxis.Width
 		local height = v5.FitAxis.Height
 

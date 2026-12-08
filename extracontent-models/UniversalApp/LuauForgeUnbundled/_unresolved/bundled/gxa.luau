@@ -1,9 +1,1 @@
-local TelemetryService = game:GetService("TelemetryService")
-
-local module = require("@luauforge/bundled/gxb")
-
-return {
-	reportTwoStepVerificationChallengeIDIsNil = function()
-		TelemetryService:LogCounter(module.TwoStepVerificationChallengeIDIsNilConfig)
-	end
-}
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Promise/Promise"))

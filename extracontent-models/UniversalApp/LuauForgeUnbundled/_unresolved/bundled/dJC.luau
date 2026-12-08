@@ -1,15 +1,30 @@
-local CorePackages = game:GetService("CorePackages")
-local Dash = require(CorePackages.Packages.Dash)
 local module = require("@luauforge/bundled/dJD")
 
-return function(options, data)
-	local v5 = options or {}
+local module2 = require("@luauforge/bundled/dJE")
+local module3 = require("@luauforge/bundled/dJG")
 
-	if data.type ~= module.name then
-		return v5
+local module4 = require("@luauforge/bundled/dJH")
+
+return function(p2, data)
+	local v5 = p2 or { topBarHeight = module4.TOP_BAR_SIZE, statusBarHeight = 0 }
+
+	assert(v5, "")
+
+	if data.type == module2.name then
+		if v5.topBarHeight == data.topBarHeight then
+			return v5
+		end
+
+		local v6 = { topBarHeight = data.topBarHeight }
+
+		return (module.JoinDictionaries(v5, v6))
 	end
 
-	v5 = Dash.assign(v5, { [data.universeId] = data.privateServersEnabled })
+	if data.type == module3.name then
+		local v6 = { statusBarHeight = data.statusBarHeight }
+
+		v5 = module.JoinDictionaries(v5, v6)
+	end
 
 	return v5
 end

@@ -31,7 +31,6 @@ local getAppFeaturePolicies = require("@game/CorePackages/Workspace/Packages/_Wo
 local LoggingProtocol = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/LoggingProtocol")
 local GetLoginByCredentialSsoErrorMessage = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Utils/GetLoginByCredentialSsoErrorMessage")
 local LoginByPhoneSSOErrorsTelemetry = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Utils/LoginByPhoneSSOErrorsTelemetry")
-local getFFlagEnableGenericTwoFAMessage = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/SharedFlags").GetFFlagEnableGenericTwoFAMessage
 local FFlagEnablePhoneSsoConnect = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Flags/FFlagEnablePhoneSsoConnect")
 
 local function loginRequest(p2, p3, p4, p5, p6, p7)
@@ -42,7 +41,7 @@ local function loginRequest(p2, p3, p4, p5, p6, p7)
 	return LoginRequests.logByPhone(p2, p3, p4, p5, p6, p7)
 end
 
-local function loginByPhone(p2, p3, p4, p5, p6, p7, p8, p9)
+local function loginByPhone(p2, p3, p4, p5, p6, p7, p8, p9, p10)
 	return function(object)
 		local v5 = FFlagEnablePhoneSsoConnect and getAppFeaturePolicies().getUseSingleSignOn()
 		return loginRequest(p2, p3, p4, p6, p8, p9):andThen(function(list)
@@ -60,7 +59,7 @@ local function loginByPhone(p2, p3, p4, p5, p6, p7, p8, p9)
 				then
 					return Promise.reject({
 						errorCode = LoginErrorCodes.ServiceUnavailable,
-						errorKey = getFFlagEnableGenericTwoFAMessage() and "Authentication.Login.Response.Require2FAGeneric" or "Authentication.Login.Response.Require2FA"
+						errorKey = "Authentication.Login.Response.Require2FAGeneric"
 					})
 				end
 			end
@@ -76,8 +75,8 @@ local function loginByPhone(p2, p3, p4, p5, p6, p7, p8, p9)
 			end
 
 			return v6
-		end, function(p10)
-			local jsonDecode = HttpService:JSONDecode(p10.Body)
+		end, function(p11)
+			local jsonDecode = HttpService:JSONDecode(p11.Body)
 			local v6 = nil
 			local code = jsonDecode.errors[1].code
 			local v7 = nil
@@ -100,12 +99,19 @@ local function loginByPhone(p2, p3, p4, p5, p6, p7, p8, p9)
 					msgShown = v8
 				})
 
-				return Promise.reject({
+				local v9 = {
 					errorKey = message,
 					errorCode = GetLoginByCredentialSsoErrorMessage.getUiErrorCode(code),
 					securityQuestionsCallback = p7,
 					userFacingMessage = userFacingMessage
-				})
+				}
+
+				if p10 and GetLoginByCredentialSsoErrorMessage.isMultipleAccountsError(code) then
+					v9.errorCode = code
+					v9.usersData = GetMultipleUsersPerCredentialErrorData(jsonDecode)
+				end
+
+				return Promise.reject(v9)
 			end
 
 			if code == LoginErrorCodes.IncorrectCValueOrPassword then

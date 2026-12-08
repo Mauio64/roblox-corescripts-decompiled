@@ -11,7 +11,7 @@ local module4 = require("@game/CorePackages/Workspace/Packages/_Workspace/AppCha
 
 local v5 = {}
 
-function LUAUFORGE_MODULE_GLOBALS_hyY_RemoveUserDialogLayout(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hHx_RemoveUserDialogLayout(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 	local v6 = useStyle()
 
@@ -27,4 +27,4 @@ function LUAUFORGE_MODULE_GLOBALS_hyY_RemoveUserDialogLayout(p2)
 	})
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hyY_RemoveUserDialogLayout)
+return memo(LUAUWEAVE_MODULE_GLOBALS_hHx_RemoveUserDialogLayout)

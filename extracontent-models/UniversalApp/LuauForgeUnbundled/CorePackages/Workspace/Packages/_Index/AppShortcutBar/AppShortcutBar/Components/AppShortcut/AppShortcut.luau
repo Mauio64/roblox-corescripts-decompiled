@@ -91,7 +91,7 @@ local function useOnShortcutActivated(item)
 	end, { item.hasProgress, item.eventName, item.inputKeyCode, v5, v6 }))
 end
 
-function LUAUFORGE_MODULE_GLOBALS_bZZ_AppShortcut(p2)
+function LUAUWEAVE_MODULE_GLOBALS_cca_AppShortcut(p2)
 	local layoutOrder = p2.layoutOrder
 	local item = p2.item
 
@@ -258,4 +258,4 @@ function LUAUFORGE_MODULE_GLOBALS_bZZ_AppShortcut(p2)
 	)
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_bZZ_AppShortcut)
+return React.memo(LUAUWEAVE_MODULE_GLOBALS_cca_AppShortcut)

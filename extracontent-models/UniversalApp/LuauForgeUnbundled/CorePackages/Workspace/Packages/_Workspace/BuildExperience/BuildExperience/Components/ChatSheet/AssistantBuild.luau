@@ -1,4 +1,5 @@
 local fFlagBuildExperienceInGameShell = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagBuildExperienceInGameShell
+local fFlagBuildExperienceInGameShellComposer = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagBuildExperienceInGameShellComposer
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Foundation")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/React")
 local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SignalsReact")
@@ -56,7 +57,12 @@ local function AssistantBuild(props)
 	local createElement = React.createElement
 	local v15
 
-	if fFlagBuildExperienceInGameShell then
+	if fFlagBuildExperienceInGameShellComposer then
+		v15 = { name = iconName.Nebula, variant = 0 }
+
+		local v16 = if v10 then Foundation.Enums.IconVariant.Filled else Foundation.Enums.IconVariant.Regular
+		v15.variant = v16
+	elseif fFlagBuildExperienceInGameShell then
 		v15 = if v10 then iconName.TwoArrowsFromCenter else iconName.TwoArrowsToCenter
 	else
 		v15 = iconName.Nebula

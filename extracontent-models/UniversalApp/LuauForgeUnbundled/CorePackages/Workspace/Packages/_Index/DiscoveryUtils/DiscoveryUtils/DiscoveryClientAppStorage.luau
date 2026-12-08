@@ -25,7 +25,7 @@ local v6 = defineFastFlag and {
 	description = "Cached data not found after omni recommendations fetch fails"
 } or nil
 
-function LUAUFORGE_MODULE_GLOBALS_PU_getJsonStorageData(p2, p3)
+function LUAUWEAVE_MODULE_GLOBALS_KX_getJsonStorageData(p2, p3)
 	if not game:GetEngineFeature("UniversalAppDiscoveryClientFallbackCacheStorageKey") then
 		return nil
 	end
@@ -80,7 +80,7 @@ function LUAUFORGE_MODULE_GLOBALS_PU_getJsonStorageData(p2, p3)
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_PU_setJsonStorageData(p2, p3, p4)
+function LUAUWEAVE_MODULE_GLOBALS_KX_setJsonStorageData(p2, p3, p4)
 	if not game:GetEngineFeature("UniversalAppDiscoveryClientFallbackCacheStorageKey") then
 		return
 	end
@@ -93,6 +93,6 @@ end
 
 return {
 	CacheKey = v5,
-	getJsonStorageData = LUAUFORGE_MODULE_GLOBALS_PU_getJsonStorageData,
-	setJsonStorageData = LUAUFORGE_MODULE_GLOBALS_PU_setJsonStorageData
+	getJsonStorageData = LUAUWEAVE_MODULE_GLOBALS_KX_getJsonStorageData,
+	setJsonStorageData = LUAUWEAVE_MODULE_GLOBALS_KX_setJsonStorageData
 }

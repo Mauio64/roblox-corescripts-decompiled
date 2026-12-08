@@ -12,7 +12,10 @@ local IdentityInline = require(script.Parent.Parent.Parent.Identity.IdentityInli
 local ReplyQuote = require(script.Parent.Parent.Reply.ReplyQuote)
 local useMessageInlineViewModel = require(script.Parent.useMessageInlineViewModel)
 local useFinishMessageRenderIntervals = require(script.Parent.Parent.useFinishMessageRenderIntervals)
+local FinishMessageRenderIntervals = require(script.Parent.Parent.FinishMessageRenderIntervals)
+local MessageRenderedContext = require(script.Parent.Parent.MessageRenderedContext)
 local FFlagExpChatMessageListScrollParity = require(ChatUIPrimitives.Flags.FFlagExpChatMessageListScrollParity)
+local FFlagExpChatMessageListFinishIntervals = require(ChatUIPrimitives.Flags.FFlagExpChatMessageListFinishIntervals)
 local withMessageContent = require(script.Parent.Parent.Parent.ContentKinds.withMessageContent)
 local PlainTextContentModel = require(script.Parent.Parent.Parent.ContentKinds.PlainText.PlainTextContentModel)
 local PlainTextInline = require(script.Parent.Parent.Parent.ContentKinds.PlainText.PlainTextInline)
@@ -29,8 +32,13 @@ local v = {
 
 local function MessageInlineItem(p)
 	local v2 = useMessageInlineViewModel(p.itemSignal)
+	local v3
 
-	if FFlagExpChatMessageListScrollParity then
+	if FFlagExpChatMessageListFinishIntervals then
+		v3 = React.useContext(MessageRenderedContext)
+	end
+
+	if FFlagExpChatMessageListScrollParity and not FFlagExpChatMessageListFinishIntervals then
 		useFinishMessageRenderIntervals(p.itemSignal)
 	end
 
@@ -39,10 +47,10 @@ local function MessageInlineItem(p)
 	local children = {}
 
 	for k, content in v2.contents do
-		local v3 = v[content.kind]
+		local v4 = v[content.kind]
 
-		if v3 then
-			children["content" .. k] = React.createElement(v3, {
+		if v4 then
+			children["content" .. k] = React.createElement(v4, {
 				getContent = content.getContent,
 				LayoutOrder = k
 			})
@@ -72,14 +80,23 @@ local function MessageInlineItem(p)
 		reply = React.createElement(ReplyQuote.Inline, { text = v2.replyText, LayoutOrder = 1 })
 	end
 
-	return createElement(view, { tag = "col size-full-0 auto-y" }, {
+	local v4 = {
 		Reply = reply,
 		Row = React.createElement(
 			Foundation.View,
 			{ tag = "row align-x-left gap-xsmall size-full-0 auto-y", LayoutOrder = 2 },
 			children2
-		)
-	})
+		),
+		Finish = 0
+	}
+	local finish
+
+	if FFlagExpChatMessageListFinishIntervals and (FFlagExpChatMessageListScrollParity or v3 ~= nil) then
+		finish = React.createElement(FinishMessageRenderIntervals, { itemSignal = p.itemSignal })
+	end
+
+	v4.Finish = finish
+	return createElement(view, { tag = "col size-full-0 auto-y" }, v4)
 end
 
 return MessageInlineItem

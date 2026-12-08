@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/DiscoveryUtils/DiscoveryUtils"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags"))

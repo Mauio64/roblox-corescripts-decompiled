@@ -13,6 +13,16 @@ function ChatTypes.getResourceAttachmentUri(data)
 	return data.resource.uri
 end
 
+function ChatTypes.hasEmbeddedResourceAttachment(items): boolean
+	for _, item in items do
+		if item.type == "resource" then
+			return true
+		end
+	end
+
+	return false
+end
+
 function ChatTypes.makeAssistantTurnAnchorKey(value: string?, p: number?)
 	if p == nil then
 		return nil

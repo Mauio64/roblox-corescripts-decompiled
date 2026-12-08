@@ -10,8 +10,11 @@ local useLastInput = Responsive.useLastInput
 local usePreferredInput = Responsive.usePreferredInput
 local useIsSpatial = Responsive.useIsSpatial
 local useVariableItemWidthScrollHandlers = require("@game/CorePackages/Workspace/Packages/_Index/VariableItemWidthCarousel/VariableItemWidthCarousel/useVariableItemWidthScrollHandlers")
+
 local fFlagSduiOptionSelectorHeaderComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/VariableItemWidthCarousel/SharedFlags").FFlagSduiOptionSelectorHeaderComponent
 local fFlagSduiComponentsUseFoundationTokens = require("@game/CorePackages/Workspace/Packages/_Workspace/VariableItemWidthCarousel/SharedFlags").FFlagSduiComponentsUseFoundationTokens
+
+local fFlagLuaAppSearchPillPersonalizedRecommendationsEntryPoint = require("@game/CorePackages/Workspace/Packages/_Workspace/VariableItemWidthCarousel/SharedFlags").FFlagLuaAppSearchPillPersonalizedRecommendationsEntryPoint
 
 local function areScrollButtonsEnabled(p2, p3, p4, p5)
 	if not p4 then
@@ -21,7 +24,7 @@ local function areScrollButtonsEnabled(p2, p3, p4, p5)
 	return p2 == Responsive.Input.Pointer and p3 ~= Responsive.Input.Directional or p5
 end
 
-function LUAUFORGE_MODULE_GLOBALS_cZT_VariableItemWidthCarousel(props, p2)
+function LUAUWEAVE_MODULE_GLOBALS_dca_VariableItemWidthCarousel(props, p2)
 	local v5 = if fFlagSduiComponentsUseFoundationTokens then useTokens() else useDesignTokens()
 	local v6 = useLastInput()
 	local v7 = usePreferredInput()
@@ -101,7 +104,8 @@ function LUAUFORGE_MODULE_GLOBALS_cZT_VariableItemWidthCarousel(props, p2)
 	if fFlagSduiOptionSelectorHeaderComponent and props.headerComponent then
 		v22 = props.headerComponent
 	elseif v10 then
-		v22 = React.createElement(collectionHeader, {
+		local createElement2 = React.createElement
+		local v24 = {
 			LayoutOrder = 1,
 			title = props.title,
 			subtitle = props.subtitle,
@@ -111,8 +115,13 @@ function LUAUFORGE_MODULE_GLOBALS_cZT_VariableItemWidthCarousel(props, p2)
 			tooltipSupportsTenFootUi = props.tooltipSupportsTenFootUi,
 			hideButton = #items < 1 or (props.hideHeaderButton or not v9),
 			onActivate = props.onActivateHeader,
-			buttonText = props.headerButtonText
-		})
+			buttonText = props.headerButtonText,
+			menuItems = 0
+		}
+
+		local v25 = if fFlagLuaAppSearchPillPersonalizedRecommendationsEntryPoint then props.headerMenuItems else nil
+		v24.menuItems = v25
+		v22 = createElement2(collectionHeader, v24)
 	end
 
 	v21.Header = v22
@@ -167,4 +176,4 @@ function LUAUFORGE_MODULE_GLOBALS_cZT_VariableItemWidthCarousel(props, p2)
 	return createElement("Frame", v20, v21)
 end
 
-return React.forwardRef(LUAUFORGE_MODULE_GLOBALS_cZT_VariableItemWidthCarousel)
+return React.forwardRef(LUAUWEAVE_MODULE_GLOBALS_dca_VariableItemWidthCarousel)

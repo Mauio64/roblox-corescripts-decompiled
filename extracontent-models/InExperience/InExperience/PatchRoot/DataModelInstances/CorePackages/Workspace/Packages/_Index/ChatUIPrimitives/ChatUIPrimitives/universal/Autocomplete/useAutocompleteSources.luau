@@ -8,6 +8,7 @@ local textBoxRange = require(script.Parent.textBoxRange)
 local useAutocompleteKeyboardNavigation = require(script.Parent.useAutocompleteKeyboardNavigation)
 local FFlagExpChatAutocompleteRematchOnCursorMove = require(ChatUIPrimitives.Flags.FFlagExpChatAutocompleteRematchOnCursorMove)
 local FFlagExpChatComposerReportFocusAfterPick = require(ChatUIPrimitives.Flags.FFlagExpChatComposerReportFocusAfterPick)
+local FFlagExpChatAutocompleteResyncKeyboardOnPick = require(ChatUIPrimitives.Flags.FFlagExpChatAutocompleteResyncKeyboardOnPick)
 
 local v = {
 	activated = false,
@@ -54,6 +55,15 @@ local function indexSources(current) -- 1 equivalent call inferred from this hel
 	return sourcesById
 end
 
+local function releaseForWrite(current): boolean -- 2 equivalent calls inferred from this helper
+	if not current:IsFocused() then
+		return false
+	end
+
+	current:ReleaseFocus()
+	return true
+end
+
 local function capResults(list, p: number) -- 1 equivalent call inferred from this helper
 	if #list <= p then
 		return list
@@ -84,7 +94,7 @@ local function useAutocompleteSources(p, current, p2, current2)
 	local ref10 = React.useRef(current2)
 	ref10.current = current2
 
-	local function reportRefocus(current3) -- 2 equivalent calls inferred from this helper
+	local function reportRefocus(current3) -- 3 equivalent calls inferred from this helper
 		local current4 = ref10.current
 
 		if current4 ~= nil and current3:IsFocused() then
@@ -106,7 +116,7 @@ local function useAutocompleteSources(p, current, p2, current2)
 		return ref5.current
 	end
 
-	local function restoreFocus(p3: number?) -- 7 equivalent calls inferred from this helper
+	local function restoreFocus(p3: number?, flag: boolean?) -- 7 equivalent calls inferred from this helper
 		task.defer(function()
 			ref7.current = false
 
@@ -126,7 +136,7 @@ local function useAutocompleteSources(p, current, p2, current2)
 				textBoxRange.placeCursor(current3, p3)
 			end
 
-			if FFlagExpChatComposerReportFocusAfterPick then
+			if FFlagExpChatComposerReportFocusAfterPick or FFlagExpChatAutocompleteResyncKeyboardOnPick and flag then
 				reportRefocus(current3) -- inferred equivalent call
 			end
 		end)
@@ -153,12 +163,17 @@ local function useAutocompleteSources(p, current, p2, current2)
 				local v3 = v2.select(row.item)
 
 				if v3 == nil then
-					restoreFocus(readCursor()) -- inferred equivalent call
+					restoreFocus(readCursor(), nil) -- inferred equivalent call
 					return true
 				elseif v3.kind == "insert" then
 					ref7.current = true
+					local v4
 
-					local splice, v4 = textBoxRange.splice(
+					if FFlagExpChatAutocompleteResyncKeyboardOnPick then
+						v4 = releaseForWrite(current4) -- inferred equivalent call
+					end
+
+					local splice, v5 = textBoxRange.splice(
 						current4,
 						section.replaceStart,
 						section.replaceFinish,
@@ -169,7 +184,7 @@ local function useAutocompleteSources(p, current, p2, current2)
 						setState(v)
 					end
 
-					restoreFocus(v4) -- inferred equivalent call
+					restoreFocus(v5, v4) -- inferred equivalent call
 					return splice == true
 				else
 					if v3.kind == "sendDraft" then
@@ -189,7 +204,7 @@ local function useAutocompleteSources(p, current, p2, current2)
 						end
 					end
 
-					restoreFocus(readCursor()) -- inferred equivalent call
+					restoreFocus(readCursor(), nil) -- inferred equivalent call
 					return true
 				end
 			end
@@ -228,7 +243,13 @@ local function useAutocompleteSources(p, current, p2, current2)
 					end
 
 					ref7.current = true
-					local splice, v2 = textBoxRange.splice(
+					local v2
+
+					if FFlagExpChatAutocompleteResyncKeyboardOnPick then
+						v2 = releaseForWrite(current4) -- inferred equivalent call
+					end
+
+					local splice, v3 = textBoxRange.splice(
 						current4,
 						matchCompletion.replaceStart,
 						matchCompletion.replaceFinish,
@@ -240,11 +261,16 @@ local function useAutocompleteSources(p, current, p2, current2)
 							setState(v)
 						end
 
-						restoreFocus(v2) -- inferred equivalent call
+						restoreFocus(v3, v2) -- inferred equivalent call
 						return
 					end
 
 					ref7.current = false
+
+					if v2 then
+						current4:CaptureFocus()
+						reportRefocus(current4) -- inferred equivalent call
+					end
 				end
 			end
 

@@ -43,14 +43,12 @@ end
 local SocialExperiments = require(parent.SocialExperiments)
 local PartyPageCarouselExperimentation = SocialExperiments.PartyPageCarouselExperimentation
 
-local SignalsMigrationConfig = require(AppChat.Flags.SignalsMigrationConfig)
 local FFlagAppChatConsoleFocusFixes = require(AppChat.Flags.FFlagAppChatConsoleFocusFixes)
 local FFlagAppChatKeepConversationListScrollOnVR = require(AppChat.Flags.FFlagAppChatKeepConversationListScrollOnVR)
 local FFlagAppChatUseViewRecyclerConversationList = require(AppChat.Flags.FFlagAppChatUseViewRecyclerConversationList)
 
 local extended = Roact.PureComponent:extend("ConversationListWithTopBar")
-local shouldUseFoundationConversationRow = SignalsMigrationConfig.shouldUseFoundationConversationRow
-local v = shouldUseFoundationConversationRow and FFlagAppChatUseViewRecyclerConversationList
+
 local ConversationList = require(script.Parent.ConversationList)
 local SearchLoading = require(script.Parent.SearchLoading)
 local SearchNoResults = require(script.Parent.SearchNoResults)
@@ -162,7 +160,7 @@ function extended:init()
 		local id = data.id
 		local emit = p.emit
 		local conversationClicked = ChatLandingTelemetryEvents.ConversationClicked
-		local v2 = {
+		local v = {
 			isFiltered = self.isFiltered ~= nil,
 			conversationListCount = #self.state.filteredItemList,
 			selectedConversationId = id,
@@ -180,18 +178,18 @@ function extended:init()
 			selectedConversationModerationType = data.moderationType
 		end
 
-		v2.selectedConversationModerationType = selectedConversationModerationType
+		v.selectedConversationModerationType = selectedConversationModerationType
 		local selectedConversationUserPendingStatus
 
 		if data then
 			selectedConversationUserPendingStatus = data.userPendingStatus
 		end
 
-		v2.selectedConversationUserPendingStatus = selectedConversationUserPendingStatus
-		v2.participantUserIds = self.formatParticipantIds(data.participants)
-		v2.osaAcknowledgementStatus = data.osaAcknowledgementStatus
-		v2.osaImpressionId = osaImpressionId
-		emit(conversationClicked, v2)
+		v.selectedConversationUserPendingStatus = selectedConversationUserPendingStatus
+		v.participantUserIds = self.formatParticipantIds(data.participants)
+		v.osaAcknowledgementStatus = data.osaAcknowledgementStatus
+		v.osaImpressionId = osaImpressionId
+		emit(conversationClicked, v)
 
 		p.emit(ChatLandingTelemetryEvents.ConversationClickedIndexStat, {
 			statValue = self.indexOfList(self.state.filteredItemList, id) or 0
@@ -234,27 +232,27 @@ end
 function extended.render(data)
 	return withAnalytics(function(p)
 		return withTelemetry(ChatLandingTelemetryLayer.Context)(function(p2)
-			local v2 = data.props.filterText and data.props.filterText:match("%S")
-			local v3
+			local v = data.props.filterText and data.props.filterText:match("%S")
+			local v2
 
 			if FFlagEnableStickyShortcutBarOnAllPlatforms then
-				v3 = data.props.isShortcutBarVisible
+				v2 = data.props.isShortcutBarVisible
 			else
-				v3 = false
+				v2 = false
 			end
 
-			local v4 = {
+			local v3 = {
 				Size = UDim2.fromScale(1, 1),
-				itemList = v2 and data.state.filteredItemList or data.props.itemList,
+				itemList = v and data.state.filteredItemList or data.props.itemList,
 				loadNext = data.loadNext(p),
 				isDebugEnabled = data.props.isDebugEnabled,
-				isWideMode = 0,
-				filterText = 0,
-				onActivated = 0,
-				entryHeight = 0,
-				navigateToSquadLobby = 0,
-				isInExperience = 0,
-				localUserId = 0,
+				isWideMode = data.props.isWideMode,
+				filterText = data.props.filterText,
+				onActivated = data.onActivated,
+				entryHeight = data.props.entryHeight,
+				navigateToSquadLobby = data.props.navigateToSquadLobby,
+				isInExperience = data.props.isInExperience,
+				localUserId = data.props.localUserId,
 				navigateToConversationFromUserId = 0,
 				navigateToQuickStartSquadInviteFriends = 0,
 				shouldShowPhoneVerificationUpsell = 0,
@@ -269,92 +267,76 @@ function extended.render(data)
 				scrollEnabled = 0,
 				fireConversationImpressionEvent = 0,
 				isPartyQuickStartEnabled = 0,
-				fireConversationClickedEvent = 0
+				fireConversationClickedEvent = 0,
+				canAccessParty = 0
 			}
-			local isWideMode
-
-			if PartyPageCarouselExperimentation.getPartyPageCarouselEnabled() or shouldUseFoundationConversationRow then
-				isWideMode = data.props.isWideMode
-			end
-
-			v4.isWideMode = isWideMode
-
-			v4.filterText = data.props.filterText
-			v4.onActivated = data.onActivated
-			v4.entryHeight = data.props.entryHeight
-			v4.navigateToSquadLobby = data.props.navigateToSquadLobby
-			v4.isInExperience = data.props.isInExperience
-			v4.localUserId = data.props.localUserId
 			local navigateToConversationFromUserId
 
 			if PartyPageCarouselExperimentation.getPartyPageCarouselEnabled() then
 				navigateToConversationFromUserId = data.props.navigateToConversationFromUserId
 			end
 
-			v4.navigateToConversationFromUserId = navigateToConversationFromUserId
+			v3.navigateToConversationFromUserId = navigateToConversationFromUserId
 			local navigateToQuickStartSquadInviteFriends
 
 			if PartyPageCarouselExperimentation.getPartyPageCarouselEnabled() then
 				navigateToQuickStartSquadInviteFriends = data.props.navigateToQuickStartSquadInviteFriends
 			end
 
-			v4.navigateToQuickStartSquadInviteFriends = navigateToQuickStartSquadInviteFriends
+			v3.navigateToQuickStartSquadInviteFriends = navigateToQuickStartSquadInviteFriends
 
-			v4.shouldShowPhoneVerificationUpsell = data.props.shouldShowPhoneVerificationUpsell
-			v4.shouldShowUnfilteredAccessFtux = data.props.shouldShowUnfilteredAccessFtux
-			v4.shouldShowPartyUpsellFtux = data.props.shouldShowPartyUpsellFtux
-			v4.dismissUnfilteredThreadsFtux = data.props.dismissUnfilteredThreadsFtux
-			v4.showGroupsLink = data.props.showGroupsLink
+			v3.shouldShowPhoneVerificationUpsell = data.props.shouldShowPhoneVerificationUpsell
+			v3.shouldShowUnfilteredAccessFtux = data.props.shouldShowUnfilteredAccessFtux
+			v3.shouldShowPartyUpsellFtux = data.props.shouldShowPartyUpsellFtux
+			v3.dismissUnfilteredThreadsFtux = data.props.dismissUnfilteredThreadsFtux
+			v3.showGroupsLink = data.props.showGroupsLink
 			local listRef
 
 			if FFlagAppChatConsoleFocusFixes then
 				listRef = data.props.listRef
 			end
 
-			v4.listRef = listRef
+			v3.listRef = listRef
 			local canvasTopPadding
 
 			if FFlagAppIaScrollAway then
 				canvasTopPadding = data.props.canvasTopPadding
 			end
 
-			v4.canvasTopPadding = canvasTopPadding
-			v4.pageBackgroundTransparency = data.props.pageBackgroundTransparency
+			v3.canvasTopPadding = canvasTopPadding
+			v3.pageBackgroundTransparency = data.props.pageBackgroundTransparency
 			local canvasBottomPadding
 
 			if
 				FFlagAppChatConsoleFocusFixes
 				and not data.props.isInExperience
-				and not (FFlagEnableStickyShortcutBarOnAllPlatforms and v3)
+				and not (FFlagEnableStickyShortcutBarOnAllPlatforms and v2)
 			then
 				canvasBottomPadding = data.props.deviceSafePadding.bottom
 			end
 
-			v4.canvasBottomPadding = canvasBottomPadding
+			v3.canvasBottomPadding = canvasBottomPadding
 			local scrollEnabled
 
 			if FFlagAppChatConsoleFocusFixes then
 				scrollEnabled = data.props.scrollEnabled
 			end
 
-			v4.scrollEnabled = scrollEnabled
-			v4.fireConversationImpressionEvent = data.fireConversationImpressionEvent(p2)
-			v4.isPartyQuickStartEnabled = data.props.isPartyQuickStartEnabled
-			v4.fireConversationClickedEvent = data.fireClickEvent
+			v3.scrollEnabled = scrollEnabled
+			v3.fireConversationImpressionEvent = data.fireConversationImpressionEvent(p2)
+			v3.isPartyQuickStartEnabled = data.props.isPartyQuickStartEnabled
+			v3.fireConversationClickedEvent = data.fireClickEvent
+			v3.canAccessParty = data.props.canAccessParty
 
-			if shouldUseFoundationConversationRow then
-				v4.canAccessParty = data.props.canAccessParty
+			if FFlagAppChatUseViewRecyclerConversationList then
+				v3.isLoadingNext = data.props.conversationsIsFetching
+				v3.isLoadingPrevious = data.props.conversationsIsFetching
+				v3.oldestConversationIsFetched = data.props.oldestConversationIsFetched
 			end
 
-			if v then
-				v4.isLoadingNext = data.props.conversationsIsFetching
-				v4.isLoadingPrevious = data.props.conversationsIsFetching
-				v4.oldestConversationIsFetched = data.props.oldestConversationIsFetched
-			end
+			local v4 = ConversationList
 
-			local v5 = ConversationList
-
-			if v then
+			if FFlagAppChatUseViewRecyclerConversationList then
 				if not flag then
 					flag = true
 					local success, result = pcall(function()
@@ -366,10 +348,10 @@ function extended.render(data)
 					end
 				end
 
-				v5 = conversationListViewRecycler or ConversationList
+				v4 = conversationListViewRecycler or ConversationList
 			end
 
-			local conversationList = Roact.createElement(v5, v4)
+			local conversationList = Roact.createElement(v4, v3)
 
 			if data.props.isSearchActive and data.props.isSearchAwaitingResults and #data.props.itemList == 0 then
 				conversationList = Roact.createElement(SearchLoading, {
@@ -393,7 +375,7 @@ function extended.render(data)
 			if
 				FFlagAppChatConsoleFocusFixes
 				and not data.props.isInExperience
-				and not (FFlagEnableStickyShortcutBarOnAllPlatforms and v3)
+				and not (FFlagEnableStickyShortcutBarOnAllPlatforms and v2)
 			then
 				size = UDim2.new(1, 0, 1, data.props.deviceSafePadding.bottom)
 			else
@@ -425,13 +407,13 @@ local function ConversationListWithTopBarFunctional(p)
 	local deviceSafePadding = useSignalState(Display.GetDisplayStore().getDeviceSafePadding)
 	local state, setState = React.useState(nil)
 	local ref = React.useRef(nil)
-	local v2 = Responsive.useLastInput() == Responsive.Input.Directional
-	local v3
+	local v = Responsive.useLastInput() == Responsive.Input.Directional
+	local v2
 
 	if FFlagAppChatKeepConversationListScrollOnVR then
-		v3 = Responsive.useIsSpatial()
+		v2 = Responsive.useIsSpatial()
 	else
-		v3 = false
+		v2 = false
 	end
 
 	React.useLayoutEffect(function()
@@ -453,9 +435,9 @@ local function ConversationListWithTopBarFunctional(p)
 	local clone = table.clone(p)
 	clone.deviceSafePadding = deviceSafePadding
 	clone.listRef = ref
-	clone.scrollEnabled = not v2 or state == nil or state.current == nil
+	clone.scrollEnabled = not v or state == nil or state.current == nil
 
-	if v3 then
+	if v2 then
 		clone.scrollEnabled = true
 	end
 

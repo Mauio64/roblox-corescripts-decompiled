@@ -1,30 +1,30 @@
-local HttpService = game:GetService("HttpService")
+local CorePackages = game:GetService("CorePackages")
 
-require("@luauforge/bundled/gwP")
+local Cryo = require(CorePackages.Packages.Cryo)
 
-local module = require("@luauforge/bundled/gwV")
+local module = require("@luauforge/bundled/dKH")
 local module2 = require("@luauforge/bundled/gxC")
-require("@luauforge/bundled/gwt")
-local module3 = require("@luauforge/bundled/gwR")
 
-return function(p2, p3)
-	return function()
-		return module2(p2, p3):andThen(function(p4)
-			if p4 and p4.responseBody and p4.responseBody ~= "" then
-				return { isError = false, data = p4.responseBody }
+local fFlagUseSignalsForIsLocalUserSoothsayer = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagUseSignalsForIsLocalUserSoothsayer
+local getIsLocalUserSoothsayerStore
+
+if fFlagUseSignalsForIsLocalUserSoothsayer then
+	getIsLocalUserSoothsayerStore = require("@luauforge/bundled/gxD").GetIsLocalUserSoothsayerStore
+else
+	getIsLocalUserSoothsayerStore = nil
+end
+
+return function(p2)
+	return function(object)
+		return module2(p2):andThen(function(p3)
+			local roles = p3.responseBody.roles or {}
+			local v5 = Cryo.List.find(roles, "Soothsayer") ~= nil
+
+			if fFlagUseSignalsForIsLocalUserSoothsayer then
+				getIsLocalUserSoothsayerStore(false).setIsLocalUserSoothsayer(v5)
+			else
+				object:dispatch(module(v5))
 			end
-
-			return { isError = true, errorCode = 0, errorKey = module3.UnknownErrorKey }
-		end, function(p4)
-			local v5 = (not p4.Body or p4.Body == "") and 0
-				or HttpService:JSONDecode(p4.Body).errors[1].code
-
-			local unknownErrorKey = module3.UnknownErrorKey
-			return {
-				isError = true,
-				errorCode = v5,
-				errorKey = v5 == module.InvalidCode and "Authentication.AccountRecovery.Message.Error.InvalidCode" or unknownErrorKey
-			}
 		end)
 	end
 end

@@ -482,8 +482,7 @@ function extended:render()
 	local v3 = isInExperienceUIVREnabled and true or not VRService.VREnabled or self.state.vrShowMenuIcon
 
 	local v4 = Constants2.TopBarButtonHeight * self.state.UiScale
-	local v5 = Constants2.TopBarButtonPadding * self.state.UiScale
-	local v6 = Constants2.MENU_ICON_SIZE * self.state.UiScale
+	local v5 = Constants2.MENU_ICON_SIZE * self.state.UiScale
 
 	local function fn2(p)
 		if p then
@@ -512,7 +511,7 @@ function extended:render()
 	end
 
 	local createElement = Roact.createElement
-	local v7 = {
+	local v6 = {
 		icon = not isNewTiltIconEnabled() and "rbxasset://textures/ui/TopBar/coloredlogo.png" or Images["icons/logo/block"],
 		iconSize = 0,
 		useIconScaleAnimation = 0,
@@ -525,30 +524,30 @@ function extended:render()
 	local iconSize
 
 	if FFlagTopBarSignalizeMenuOpen then
-		iconSize = v6 * (not self.state.tiltMenuOpen and 1 or Constants2.MenuIconOpenScale)
+		iconSize = v5 * (not self.state.tiltMenuOpen and 1 or Constants2.MenuIconOpenScale)
 	else
-		iconSize = v6 * (self.props.iconScale or 1)
+		iconSize = v5 * (self.props.iconScale or 1)
 	end
 
-	v7.iconSize = iconSize
+	v6.iconSize = iconSize
 
-	v7.useIconScaleAnimation = isNewTiltIconEnabled()
-	v7.onActivated = self.menuIconActivated
-	v7.onHover = self.menuIconOnHover
+	v6.useIconScaleAnimation = isNewTiltIconEnabled()
+	v6.onActivated = self.menuIconActivated
+	v6.onHover = self.menuIconOnHover
 	local onHoverEnd
 
 	if enabled then
 		onHoverEnd = self.menuIconOnHoverEnd
 	end
 
-	v7.onHoverEnd = onHoverEnd
-	v7.enableFlashingDot = self.state.enableFlashingDot
-	v7.modal = FFlagAddUILessMode
+	v6.onHoverEnd = onHoverEnd
+	v6.enableFlashingDot = self.state.enableFlashingDot
+	v6.modal = FFlagAddUILessMode
 		and FIntAddUILessModeVariant == 2
 		and self.uiLessStore.getUILessModeEnabled(false)
 		and true
 		or nil
-	local element = createElement(IconButton, v7)
+	local element = createElement(IconButton, v6)
 
 	local showTopBarListener = GamepadService and Roact.createElement(ExternalEventConnection, {
 		event = VRHub.ShowTopBarChanged.Event or GamepadService:GetPropertyChangedSignal("GamepadCursorEnabled"),
@@ -557,16 +556,7 @@ function extended:render()
 	local badgeOver
 
 	if self.props.showBadgeOver12 then
-		local createElement2 = Roact.createElement
-		local position
-
-		if Enabled() then
-			position = UDim2.new(0, 1, 1, -(v5 + 1))
-		else
-			position = UDim2.new(0, -4, 1, 4)
-		end
-
-		badgeOver = createElement2(BadgeOver12, { position = position })
+		badgeOver = Roact.createElement(BadgeOver12)
 	else
 		badgeOver = nil
 	end
@@ -576,18 +566,18 @@ function extended:render()
 		pcall(function()
 			headerText = RobloxTranslator:FormatByKey("CoreScripts.TopBar.RobloxMenu")
 		end)
-		local v8 = {
+		local v7 = {
 			textAlignment = Enum.TextXAlignment.Center,
 			headerText = headerText,
 			hotkeyCodes = hotkeyCodes
 		}
 
 		if defineFastFlag and self.props.referralRewardTooltipText and self.props.referralRewardTooltipText ~= "" then
-			v8.headerText = self.props.referralRewardTooltipText
-			v8.hotkeyCodes = {}
+			v7.headerText = self.props.referralRewardTooltipText
+			v7.hotkeyCodes = {}
 		end
 
-		local v9 = {
+		local v8 = {
 			active = self.state.showTooltip,
 			guiTarget = CoreGui,
 			preferredOrientation = TooltipOrientation.Bottom,
@@ -595,10 +585,10 @@ function extended:render()
 		}
 
 		if defineFastFlag and self.props.referralRewardTooltipText and self.props.referralRewardTooltipText ~= "" then
-			v9.active = true
+			v8.active = true
 		end
 
-		return self:renderWithTooltipCompat(v8, v9, function(callback)
+		return self:renderWithTooltipCompat(v7, v8, function(callback)
 			local function fn3(p)
 				fn2(p)
 				callback(p)
@@ -612,21 +602,21 @@ function extended:render()
 				and self.props.unibarMenuRef
 				and self.props.unibarMenuRef.current
 			then
-				local v10 = Service:menuList():get()[1]
-				local v11
+				local v9 = Service:menuList():get()[1]
+				local v10
 
-				if v10 then
-					v11 = Constants.ICON_NAME_PREFIX .. v10.id
+				if v9 then
+					v10 = Constants.ICON_NAME_PREFIX .. v9.id
 				end
 
 				local child
 
-				if self.props.unibarMenuRef.current and v11 then
-					child = self.props.unibarMenuRef.current:FindFirstChild(v11, true)
+				if self.props.unibarMenuRef.current and v10 then
+					child = self.props.unibarMenuRef.current:FindFirstChild(v10, true)
 				end
 
 				local createElement2 = Roact.createElement
-				local v12 = {
+				local v11 = {
 					icon = not isNewTiltIconEnabled() and "rbxasset://textures/ui/TopBar/coloredlogo.png" or Images["icons/logo/block"],
 					iconSize = 0,
 					useIconScaleAnimation = 0,
@@ -641,28 +631,28 @@ function extended:render()
 				local iconSize2
 
 				if FFlagTopBarSignalizeMenuOpen then
-					iconSize2 = v6 * (not self.state.tiltMenuOpen and 1 or Constants2.MenuIconOpenScale)
+					iconSize2 = v5 * (not self.state.tiltMenuOpen and 1 or Constants2.MenuIconOpenScale)
 				else
-					iconSize2 = v6 * (self.props.iconScale or 1)
+					iconSize2 = v5 * (self.props.iconScale or 1)
 				end
 
-				v12.iconSize = iconSize2
+				v11.iconSize = iconSize2
 
-				v12.useIconScaleAnimation = isNewTiltIconEnabled()
-				v12.onActivated = self.menuIconActivated
-				v12.onHover = self.menuIconOnHover
+				v11.useIconScaleAnimation = isNewTiltIconEnabled()
+				v11.onActivated = self.menuIconActivated
+				v11.onHover = self.menuIconOnHover
 				local onHoverEnd2
 
 				if enabled then
 					onHoverEnd2 = self.menuIconOnHoverEnd
 				end
 
-				v12.onHoverEnd = onHoverEnd2
-				v12.enableFlashingDot = self.state.enableFlashingDot
-				v12.onSelectionChanged = self.onMenuIconSelectionChanged
-				v12.nextSelectionRightRef = child
-				v12.forwardRef = self.props.menuIconRef
-				iconHitArea = createElement2(IconButton, v12)
+				v11.onHoverEnd = onHoverEnd2
+				v11.enableFlashingDot = self.state.enableFlashingDot
+				v11.onSelectionChanged = self.onMenuIconSelectionChanged
+				v11.nextSelectionRightRef = child
+				v11.forwardRef = self.props.menuIconRef
+				iconHitArea = createElement2(IconButton, v11)
 			end
 
 			local createElement2 = Roact.createElement
@@ -679,7 +669,7 @@ function extended:render()
 				visible = v3
 			end
 
-			local v10 = {
+			local v9 = {
 				["Visible"] = nil,
 				["Visible"] = nil,
 				["Visible"] = nil,
@@ -696,24 +686,24 @@ function extended:render()
 				selectionBehaviorLeft = Enum.SelectionBehavior.Stop
 			end
 
-			v10.SelectionBehaviorLeft = selectionBehaviorLeft
+			v9.SelectionBehaviorLeft = selectionBehaviorLeft
 			local selectionBehaviorUp
 
 			if Enabled() and FFlagEnableConsoleExpControls then
 				selectionBehaviorUp = Enum.SelectionBehavior.Stop
 			end
 
-			v10.SelectionBehaviorUp = selectionBehaviorUp
+			v9.SelectionBehaviorUp = selectionBehaviorUp
 			local selectionBehaviorDown
 
 			if Enabled() and FFlagEnableConsoleExpControls then
 				selectionBehaviorDown = Enum.SelectionBehavior.Stop
 			end
 
-			v10.SelectionBehaviorDown = selectionBehaviorDown
-			v10[Roact.Change.AbsoluteSize] = fn3
-			v10[Roact.Change.AbsolutePosition] = fn3
-			local v11 = {
+			v9.SelectionBehaviorDown = selectionBehaviorDown
+			v9[Roact.Change.AbsoluteSize] = fn3
+			v9[Roact.Change.AbsolutePosition] = fn3
+			local v10 = {
 				BadgeOver12 = badgeOver,
 				Background = 0,
 				IconHitArea = 0,
@@ -725,15 +715,15 @@ function extended:render()
 				background = element
 			end
 
-			v11.Background = background
+			v10.Background = background
 
 			if not (Enabled() and FFlagEnableConsoleExpControls) then
 				iconHitArea = nil
 			end
 
-			v11.IconHitArea = iconHitArea
-			v11.ShowTopBarListener = showTopBarListener
-			return createElement2("Frame", v10, v11)
+			v10.IconHitArea = iconHitArea
+			v10.ShowTopBarListener = showTopBarListener
+			return createElement2("Frame", v9, v10)
 		end)
 	else
 		local createElement2 = Roact.createElement

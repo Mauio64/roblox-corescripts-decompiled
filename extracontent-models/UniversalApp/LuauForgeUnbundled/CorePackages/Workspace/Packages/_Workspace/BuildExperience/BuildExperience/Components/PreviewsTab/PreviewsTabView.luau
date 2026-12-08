@@ -5,13 +5,17 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExp
 
 local BuildEmptyState = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/BuildEmptyState/BuildEmptyState")
 local ExperienceResultsLoadingSkeleton = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/MyCreationsTab/ExperienceResultsLoadingSkeleton")
+local FFlagBuildExperienceUnreadService = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceUnreadService")
 
 local list = Foundation.List
+local statusIndicator = Foundation.StatusIndicator
 local view = Foundation.View
 local refreshScrollingFrame = LuaSocialLibrariesDeps.SocialLibraries.config({}).Components.RefreshScrollingFrame
 
 local dataStatus = DataHydration.DataStatus
 local inputSize = Foundation.Enums.InputSize
+local statusIndicatorShape = Foundation.Enums.StatusIndicatorShape
+local statusIndicatorVariant = Foundation.Enums.StatusIndicatorVariant
 
 local function PreviewsTabView(props)
 	local v5 = #props.rows == 0 and props.listStatus == dataStatus.Ready
@@ -19,11 +23,22 @@ local function PreviewsTabView(props)
 
 	if #props.rows > 0 then
 		for k, row in props.rows do
+			local v6
+
+			if FFlagBuildExperienceUnreadService and row.hasUnseenAttention then
+				v6 = React.createElement(statusIndicator, {
+					variant = statusIndicatorVariant.Emphasis,
+					shape = statusIndicatorShape.Circle,
+					testId = `PreviewsTab.AttentionDot.{row.universeId}`
+				})
+			end
+
 			children[`U{row.universeId}`] = React.createElement(list.Item, {
 				LayoutOrder = k,
 				leading = { iconName = row.gameIcon },
 				title = row.title,
 				description = row.description,
+				trailing = v6,
 				testId = `PreviewsTab.PreviewRow.{row.universeId}`,
 				onActivated = row.onActivated
 			})

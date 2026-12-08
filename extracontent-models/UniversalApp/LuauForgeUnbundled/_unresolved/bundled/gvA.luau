@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/grQ"))
+return require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/RobloxAppEnums").LoginStatus

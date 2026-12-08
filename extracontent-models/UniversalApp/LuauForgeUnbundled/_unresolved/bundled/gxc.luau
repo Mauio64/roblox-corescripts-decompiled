@@ -1,5 +1,1 @@
-local fFlagEnable2SVRecovery = require("@luauforge/bundled/gwS").FFlagEnable2SVRecovery
-
-return function()
-	return fFlagEnable2SVRecovery
-end
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/UrlBuilder/UrlBuilder"))

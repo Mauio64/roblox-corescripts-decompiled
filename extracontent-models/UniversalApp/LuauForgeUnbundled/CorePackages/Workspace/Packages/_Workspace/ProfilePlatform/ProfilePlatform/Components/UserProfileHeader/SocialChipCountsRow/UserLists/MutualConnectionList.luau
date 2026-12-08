@@ -31,6 +31,8 @@ local fFlagMutualConnectionsListPagination = require("@game/CorePackages/Workspa
 local fFlagEnableSplitPane = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableSplitPane
 local v5 = if fFlagEnableSplitPane then require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SplitPane") else nil
 local useSignalState = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SignalsReact").useSignalState
+local Display = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Display")
+local fFlagSocialTabsPageDockedPanelSafeArea = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagSocialTabsPageDockedPanelSafeArea
 
 local function MutualConnectionList(p2)
 	local v6 = useDispatch()
@@ -67,15 +69,33 @@ local function MutualConnectionList(p2)
 		v13 = false
 	end
 
-	local v15 = {
-		position = UDim2.fromScale(1, 0),
-		size = UDim2.fromScale(fFlagEnableSplitPane and v13 and 1 or v12, 1),
-		anchorPoint = Vector2.new(1, 0)
-	}
+	local v14 = fFlagEnableSplitPane and v13 and 1 or v12
+	local v15
+
+	if fFlagSocialTabsPageDockedPanelSafeArea then
+		v15 = useSignalState(Display.GetDisplayStore().getDeviceSafePadding)
+	end
+
+	local v17 = if fFlagSocialTabsPageDockedPanelSafeArea then UDim2.new(1, v15.right, 0, -v15.top) else UDim2.fromScale(1, 0)
+	local udim
+
+	if fFlagSocialTabsPageDockedPanelSafeArea then
+		local newUDim2 = UDim2.new
+
+		if v13 then
+			v11 = v15.right
+		end
+
+		udim = newUDim2(v13 and 1 or 0, v11, 1, v15.top + v15.bottom)
+	else
+		udim = UDim2.fromScale(v14, 1)
+	end
+
+	local v16 = { position = v17, size = udim, anchorPoint = Vector2.new(1, 0) }
 
 	local mutualFriendIds = v7.mutualFriendIds
-	local v16 = if fFlagMutualConnectionsListPagination then mutualFriendIds else nil
-	local v17, v18
+	local v18 = if fFlagMutualConnectionsListPagination then mutualFriendIds else nil
+	local v19, v20
 
 	if fFlagMutualConnectionsListPagination then
 		local state, setState = React.useState(25)
@@ -84,13 +104,13 @@ local function MutualConnectionList(p2)
 			setState(25)
 		end, { mutualFriendIds })
 
-		v17 = React.useCallback(function()
+		v19 = React.useCallback(function()
 			setState(function(p3)
 				return (math.min(p3 + 25, #mutualFriendIds))
 			end)
 		end, { mutualFriendIds })
 
-		v16 = React.useMemo(function()
+		v18 = React.useMemo(function()
 			if not (state < #mutualFriendIds) then
 				return mutualFriendIds
 			end
@@ -104,10 +124,10 @@ local function MutualConnectionList(p2)
 			return result
 		end, { mutualFriendIds, state })
 
-		v18 = state < #mutualFriendIds
+		v20 = state < #mutualFriendIds
 	end
 
-	local v19 = useLocalization({
+	local v21 = useLocalization({
 		mutualConnections = {
 			TextKeys.MutualConnectionsTitle,
 			numConnections = #mutualFriendIds
@@ -119,20 +139,20 @@ local function MutualConnectionList(p2)
 		return nil
 	end
 
-	local v20 = if #mutualFriendIds == 1 then v19.mutualConnection else v19.mutualConnections
+	local v22 = if #mutualFriendIds == 1 then v21.mutualConnection else v21.mutualConnections
 
 	local createElement = React.createElement
 
 	if not fFlagMutualConnectionsListPagination then
-		v16 = mutualFriendIds
+		v18 = mutualFriendIds
 	end
 
-	local v22 = {
-		users = v16,
-		title = v20,
-		wideModePeekViewLayout = v15,
+	local v24 = {
+		users = v18,
+		title = v22,
+		wideModePeekViewLayout = v16,
 		onUserSelected = function(p3)
-			local v23 = {
+			local v25 = {
 				name = appPage.ProfilePlatform,
 				detail = p3,
 				extraProps = {
@@ -142,9 +162,9 @@ local function MutualConnectionList(p2)
 			}
 
 			if fFlagSignalsNavP3Dispatch then
-				navigationCommands.down(navigationCommands.fromLegacyPage(v23))
+				navigationCommands.down(navigationCommands.fromLegacyPage(v25))
 			else
-				v6(navigateDown(v23))
+				v6(navigateDown(v25))
 			end
 		end,
 		hasMore = 0,
@@ -152,17 +172,17 @@ local function MutualConnectionList(p2)
 	}
 
 	if not fFlagMutualConnectionsListPagination then
-		v18 = nil
+		v20 = nil
 	end
 
-	v22.hasMore = v18
+	v24.hasMore = v20
 
 	if not fFlagMutualConnectionsListPagination then
-		v17 = nil
+		v19 = nil
 	end
 
-	v22.onLoadMore = v17
-	return createElement(userListViewAdaptor, v22)
+	v24.onLoadMore = v19
+	return createElement(userListViewAdaptor, v24)
 end
 
 return MutualConnectionList

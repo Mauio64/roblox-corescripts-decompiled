@@ -8,10 +8,7 @@ local SduiSharedUtilities = require(parent.SduiSharedUtilities)
 local SduiCapabilities = SduiSharedUtilities.SduiCapabilities
 
 local SharedFlags = require(parent.SharedFlags)
-local FFlagLuaAppDevStoreSeeAllAdvertiseCapabilities = SharedFlags.FFlagLuaAppDevStoreSeeAllAdvertiseCapabilities
-
-local SharedFlags2 = require(parent.SharedFlags)
-local FFlagLuaAppDevStoreSeeAllAdvertiseOpenGameItemDetails = SharedFlags2.FFlagLuaAppDevStoreSeeAllAdvertiseOpenGameItemDetails
+local FFlagLuaAppDevStoreSeeAllAdvertiseOpenGameItemDetails = SharedFlags.FFlagLuaAppDevStoreSeeAllAdvertiseOpenGameItemDetails
 
 local v = urlBuilder.new({
 	base = Url.APIS_URL,
@@ -20,10 +17,6 @@ local v = urlBuilder.new({
 
 local function getDevStoreSeeAllUrl(universeId: string)
 	local devStoreSeeAllUrl = v({ universeId = universeId })
-
-	if not FFlagLuaAppDevStoreSeeAllAdvertiseCapabilities then
-		return devStoreSeeAllUrl
-	end
 
 	local v2 = {}
 	local v3 = { "CAPABILITY_SUPPORTS_FOUNDATION_BADGE_OVERMEDIA_LIGHT" }

@@ -3,6 +3,8 @@ local mutedError = require("@game/CorePackages/Workspace/Packages/_Workspace/Ava
 
 local defineFastFlag = game:DefineFastFlag("AXDebugGridShouldErrorOnInvalidRowCount", false)
 
+local fFlagAXGridKeepPlaceholderTileOnLoad = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceUIKit/AvatarExperienceFlags").FFlagAXGridKeepPlaceholderTileOnLoad
+
 local function GridRow(props)
 	local children = {
 		GridRowLayout = React.createElement("UIListLayout", {
@@ -13,7 +15,16 @@ local function GridRow(props)
 	}
 
 	for k, item in props.items do
-		children[`item-{props.getItemId(item)}-{k}`] = React.createElement("Frame", {
+		local v5 = `item-{props.getItemId(item)}-{k}`
+		local v6
+
+		if fFlagAXGridKeepPlaceholderTileOnLoad and props.getItemKey then
+			v6 = v5
+			v5 = props.getItemKey(item, k)
+		end
+
+		children[v5] = React.createElement("Frame", {
+			Name = v6,
 			Size = UDim2.new(UDim.new(1 / props.itemsPerRow, 0), UDim.new(0, 0)),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BorderSizePixel = 0,
@@ -74,15 +85,24 @@ return (React.forwardRef(function(props, p2)
 		local v7 = (i - 1) * v5 + 1
 		local v8 = {}
 		table.move(props.items, v7, v7 + v5 - 1, v7, v8)
-		children["row-" .. tostring(i)] = React.createElement(GridRow, {
+		local v9 = "row-" .. tostring(i)
+		local createElement = React.createElement
+		local v11 = {
 			items = v8,
 			itemsPerRow = v5,
 			renderItem = props.renderItem,
 			getItemId = props.getItemId,
-			LayoutOrder = i,
-			gapHorizontal = gapHorizontal,
-			rowIndex = i
-		})
+			getItemKey = 0,
+			LayoutOrder = 0,
+			gapHorizontal = 0,
+			rowIndex = 0
+		}
+		local v12 = if fFlagAXGridKeepPlaceholderTileOnLoad then props.getItemKey else nil
+		v11.getItemKey = v12
+		v11.LayoutOrder = i
+		v11.gapHorizontal = gapHorizontal
+		v11.rowIndex = i
+		children[v9] = createElement(GridRow, v11)
 	end
 
 	return React.createElement("Frame", {

@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi"))
+return { AppRatingPromptEventReceiver = require("@luauforge/bundled/iEe") }

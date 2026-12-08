@@ -5,7 +5,6 @@ local SduiSharedUtilities = require("@game/CorePackages/Workspace/Packages/_Work
 local compositionTags = require("@game/CorePackages/Workspace/Packages/_Workspace/Charts/AppComposition").CompositionTags
 
 local appPage = RobloxAppEnums.AppPage
-local fFlagAppThemeHalloween2026HomeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/Charts/SharedFlags").FFlagAppThemeHalloween2026HomeBackground
 local FFlagSduiChartsSeeAllLogExposure = require("@game/CorePackages/Workspace/Packages/_Index/Charts/Charts/Flags/FFlagSduiChartsSeeAllLogExposure")
 
 local sduiPageEntryPoint = SduiSharedUtilities.SduiPageEntryPoint
@@ -89,8 +88,7 @@ local function ChartsSortDetailPage(props)
 		return nil
 	end
 
-	local createElement = React.createElement
-	local v12 = {
+	return React.createElement(sduiPageEntryPoint, {
 		appPage = props.pageContext or appPage.Games,
 		routeName = appPage.GamesList,
 		configKey = v7,
@@ -101,14 +99,9 @@ local function ChartsSortDetailPage(props)
 		stickyContentTag = compositionTags.ContentRegion.Header,
 		additionalAnalyticsData = v10,
 		pageTopPadding = props.pageTopPadding,
-		backgroundStyle = 0,
-		feedBackgroundStyle = 0
-	}
-	local v13 = if fFlagAppThemeHalloween2026HomeBackground then props.backgroundStyle else nil
-	v12.backgroundStyle = v13
-	local v14 = if fFlagAppThemeHalloween2026HomeBackground then props.backgroundStyle else nil
-	v12.feedBackgroundStyle = v14
-	return createElement(sduiPageEntryPoint, v12)
+		backgroundStyle = props.backgroundStyle,
+		feedBackgroundStyle = props.backgroundStyle
+	})
 end
 
 return React.memo(ChartsSortDetailPage)

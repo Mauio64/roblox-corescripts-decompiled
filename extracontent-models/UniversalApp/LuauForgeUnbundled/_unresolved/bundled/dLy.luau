@@ -1,24 +1,23 @@
-local mutedError = require("@luauforge/bundled/dLz").mutedError
-local module = require("@luauforge/bundled/dLA")
+local v5 = {}
 
-local module2 = require("@luauforge/bundled/dLw")
-
-local strictInterface = module.strictInterface({
-	guildedServerId = module.string,
-	entityType = module.string,
-	entityId = module.union(module.string, module.number)
-})
-
-return function(object, p2, data)
-	local v5, v6 = strictInterface(data)
-
-	if not v5 then
-		mutedError(v6)
-	end
-
-	object:sendEventDeferred(p2, module2.EventNames.ClickCommunityLink, {
-		guildedServerId = data.guildedServerId,
-		entityType = data.entityType,
-		entityId = data.entityId
-	})
+function v5.new()
+	return { isSubscribed = false, isRenewing = false }
 end
+
+function v5.mock(isSubscribed, isRenewing)
+	local v6 = v5.new()
+
+	v6.isSubscribed = isSubscribed
+	v6.isRenewing = isRenewing
+	return v6
+end
+
+function v5.fromJsonData(p2)
+	local v6 = v5.new()
+
+	v6.isSubscribed = p2.isSubscribed
+	v6.isRenewing = p2.isRenewing
+	return v6
+end
+
+return v5

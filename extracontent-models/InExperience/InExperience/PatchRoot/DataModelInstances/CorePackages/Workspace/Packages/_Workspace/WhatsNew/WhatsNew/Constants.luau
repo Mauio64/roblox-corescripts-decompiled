@@ -1,13 +1,17 @@
 require(script.Parent.Types)
+local FFlagWhatsNewSkipTextLengthValidation = require(script.Parent.Flags.FFlagWhatsNewSkipTextLengthValidation)
+
+local defineFastInt = game:DefineFastInt("OnboardingAccountAge", 28)
+
+local default = { maxTourTips = 4, maxOptOutCount = 3, learnMoreLabel = "Learn more" }
+
+if not FFlagWhatsNewSkipTextLengthValidation then
+	default.textMaxLength = 280
+end
 
 return {
-	DEFAULT = {
-		textMaxLength = 280,
-		maxTourTips = 4,
-		maxOptOutCount = 3,
-		learnMoreLabel = "Learn more"
-	},
-	OnboardingAccountAge = game:DefineFastInt("OnboardingAccountAge", 28),
+	DEFAULT = default,
+	OnboardingAccountAge = defineFastInt,
 	WarningCodes = {
 		GATEWAY_COPY_FALLBACK = "W_GATEWAY_COPY_FALLBACK",
 		TOUR_TIPS_TRUNCATED = "W_TOUR_TIPS_TRUNCATED"

@@ -2,6 +2,7 @@ local AuthCommon = script:FindFirstAncestor("AuthCommon")
 local parent = AuthCommon.Parent
 
 local Roact = require(parent.Roact)
+require(parent.React)
 local RoactRodux = require(parent.RoactRodux)
 local UIBlox = require(parent.UIBlox)
 local Foundation = require(parent.Foundation)
@@ -73,7 +74,7 @@ local v = { [DisclaimerLinksVariant.Default] = "TextDefault", [DisclaimerLinksVa
 
 local stateLayer = { affordance = Foundation.Enums.StateLayerAffordance.None }
 
-local function createFoundationLink(text, onActivated, layoutOrder, underlineLinks, underlinedLinkTextTag, testId)
+local function createFoundationLink(text: string, onActivated, layoutOrder: number, underlineLinks: boolean?, underlinedLinkTextTag: string?, testId: string?)
 	if underlineLinks then
 		return Roact.createElement(Foundation.View, {
 			tag = "auto-xy padding-small",
@@ -103,11 +104,13 @@ end
 local extended = Roact.PureComponent:extend("DisclaimerLinks")
 
 function extended:init()
-	function self.openDisclaimerLink(detail)
-		if self.props.useExternalBrowserForDisclaimerLinks then
-			OpenExternalBrowser(self.props.linking, detail)
+	function self.openDisclaimerLink(detail: string)
+		local props = self.props
+
+		if props.useExternalBrowserForDisclaimerLinks then
+			OpenExternalBrowser(props.linking, detail)
 		else
-			self.props.navigateDown({
+			props.navigateDown({
 				name = AppPage.GenericWebPage,
 				detail = detail,
 				extraProps = {
@@ -120,9 +123,10 @@ function extended:init()
 
 	function self.openTermsLink()
 		local terms = urlBuilder.static.about.terms()
+		local props = self.props
 
-		if self.props.ctx then
-			authFormInteraction(self.props.ctx, EventStreamConstants.Field.TermsOfService, self.props.state)
+		if props.ctx then
+			authFormInteraction(props.ctx, EventStreamConstants.Field.TermsOfService, props.state)
 		end
 
 		self.openDisclaimerLink(terms)
@@ -130,9 +134,10 @@ function extended:init()
 
 	function self.openPrivacyLink()
 		local privacy = urlBuilder.static.about.privacy()
+		local props = self.props
 
-		if self.props.ctx then
-			authFormInteraction(self.props.ctx, EventStreamConstants.Field.PrivacyPolicy, self.props.state)
+		if props.ctx then
+			authFormInteraction(props.ctx, EventStreamConstants.Field.PrivacyPolicy, props.state)
 		end
 
 		self.openDisclaimerLink(privacy)
@@ -140,9 +145,10 @@ function extended:init()
 end
 
 function extended.render(data)
-	local isDualLayout = data.props.isDualLayout
+	local props = data.props
+	local isDualLayout = props.isDualLayout
 
-	local loginView = data.props.tokens.LuaApps.LoginView
+	local loginView = props.tokens.LuaApps.LoginView
 	local v2 = not loginView and 4 or loginView.boxPadding
 
 	return withLocalization({
@@ -151,18 +157,18 @@ function extended.render(data)
 		privacyPolicyText = "CommonUI.Features.Label.Privacy",
 		privacyPolicyTextLong = "CommonUI.Features.Label.PrivacyPolicy"
 	})(function(data2)
-		return withStyle(function(props)
-			local v3 = data.props.uiModeInfo.uiMode == UiMode.TenFoot
-			local layoutOrder = data.props.LayoutOrder
+		return withStyle(function(props2)
+			local v3 = props.uiModeInfo.uiMode == UiMode.TenFoot
+			local layoutOrder = props.LayoutOrder
 			local v4
 
 			if FFlagFoundationStylingOnSignUp then
-				v4 = v[data.props.variant]
+				v4 = v[props.variant]
 			else
 				v4 = nil
 			end
 
-			local baseSize = props.Font.BaseSize
+			local baseSize = props2.Font.BaseSize
 			local translationKey = isDualLayout and "CommonUI.Features.Label.TermsOfUse"
 				or "CommonUI.Features.Label.Terms"
 			local translationKey2 = isDualLayout and "CommonUI.Features.Label.PrivacyPolicy"
@@ -183,13 +189,13 @@ function extended.render(data)
 				v6 = "<b>" .. data2.privacyPolicyText .. "</b>"
 			end
 
-			local v7 = GetTextSize(" ", baseSize, props.Tokens.Typography.TitleLarge.Font, Vector2.new(10000, 10000)).X / 2
+			local v7 = GetTextSize(" ", baseSize, props2.Tokens.Typography.TitleLarge.Font, Vector2.new(10000, 10000)).X / 2
 
-			local x = GetTextSize("-", baseSize, props.Tokens.Typography.TitleLarge.Font, Vector2.new(10000, 10000)).X
+			local x = GetTextSize("-", baseSize, props2.Tokens.Typography.TitleLarge.Font, Vector2.new(10000, 10000)).X
 			local y = GetTextSize(
 				data2.privacyPolicyText,
 				baseSize,
-				props.Tokens.Typography.TitleLarge.Font,
+				props2.Tokens.Typography.TitleLarge.Font,
 				Vector2.new(10000, 10000)
 			).Y
 			local v8 = y + v2
@@ -209,14 +215,14 @@ function extended.render(data)
 						LayoutOrder = 1,
 						ScaleType = Enum.ScaleType.Fit,
 						Image = loginView.linkIcon,
-						ImageColor3 = props.Theme.UIEmphasis.Color,
+						ImageColor3 = props2.Theme.UIEmphasis.Color,
 						ImageTransparency = 0
 					})
 				}
 			end
 
 			local function fn2()
-				if not (data.props.enableAuditContentCapture and GetFFlagEnableAuditForSinglePageSignUp()) then
+				if not (props.enableAuditContentCapture and GetFFlagEnableAuditForSinglePageSignUp()) then
 					return {}
 				end
 
@@ -306,7 +312,7 @@ function extended.render(data)
 						buttonProps = {
 							{
 								text = v5,
-								fontStyle = props.Font.Header1,
+								fontStyle = props2.Font.Header1,
 								onActivated = data.openTermsLink,
 								rightSideGadgetSize = Vector2.new(
 									loginView.disclaimerIconSize + loginView.disclaimerPadding,
@@ -316,7 +322,7 @@ function extended.render(data)
 							},
 							{
 								text = v6,
-								fontStyle = props.Font.Header1,
+								fontStyle = props2.Font.Header1,
 								onActivated = data.openPrivacyLink,
 								rightSideGadgetSize = Vector2.new(
 									loginView.disclaimerIconSize + loginView.disclaimerPadding,
@@ -381,9 +387,9 @@ function extended.render(data)
 						BackgroundTransparency = 1,
 						Text = " ",
 						Size = UDim2.new(0, x, 1, 0),
-						FontFace = normalizeFontFace(props.Tokens.Typography.TitleLarge.Font),
-						TextColor3 = props.Theme.TextEmphasis.Color,
-						TextTransparency = props.Theme.TextEmphasis.Transparency,
+						FontFace = normalizeFontFace(props2.Tokens.Typography.TitleLarge.Font),
+						TextColor3 = props2.Theme.TextEmphasis.Color,
+						TextTransparency = props2.Theme.TextEmphasis.Transparency,
 						TextSize = baseSize,
 						LayoutOrder = 2
 					})
@@ -424,7 +430,7 @@ function extended.render(data)
 				return v11
 			end
 
-			if data.props.variant == DisclaimerLinksVariant.Foundation and not (isDualLayout or v3) then
+			if props.variant == DisclaimerLinksVariant.Foundation and not (isDualLayout or v3) then
 				return Roact.createElement(
 					"Frame",
 					{
@@ -443,16 +449,16 @@ function extended.render(data)
 							data2.termsOfUseText,
 							data.openTermsLink,
 							1,
-							data.props.underlineLinks,
-							data.props.underlinedLinkTextTag,
+							props.underlineLinks,
+							props.underlinedLinkTextTag,
 							FFlagLuaAppAddTestIdsForArrow and "--auth-disclaimer-link-terms" or nil
 						),
 						PrivacyPolicy = createFoundationLink(
 							data2.privacyPolicyText,
 							data.openPrivacyLink,
 							2,
-							data.props.underlineLinks,
-							data.props.underlinedLinkTextTag,
+							props.underlineLinks,
+							props.underlinedLinkTextTag,
 							FFlagLuaAppAddTestIdsForArrow and "--auth-disclaimer-link-privacy" or nil
 						)
 					}, fn2())
@@ -467,7 +473,7 @@ function extended.render(data)
 							activatedTos = data.openTermsLink,
 							textPrivacy = v6,
 							activatedPrivacy = data.openPrivacyLink,
-							fillDirection = data.props.fillDirection,
+							fillDirection = props.fillDirection,
 							layoutOrder = layoutOrder,
 							tokens = loginView
 						})
@@ -479,7 +485,7 @@ function extended.render(data)
 					activatedTos = data.openTermsLink,
 					textPrivacy = v6,
 					activatedPrivacy = data.openPrivacyLink,
-					fillDirection = data.props.fillDirection,
+					fillDirection = props.fillDirection,
 					layoutOrder = layoutOrder,
 					tokens = loginView
 				})

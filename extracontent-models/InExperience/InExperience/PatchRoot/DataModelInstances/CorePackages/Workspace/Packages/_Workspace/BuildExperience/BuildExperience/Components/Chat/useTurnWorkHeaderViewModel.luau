@@ -30,7 +30,7 @@ end
 
 local function useTurnWorkHeaderViewModel(data)
 	local segment = data.segment
-	local v = useActivitySummaryLabel2(segment)
+	local v = useActivitySummaryLabel2(segment, data.otherStep)
 	local localizationContext = v.localizationContext
 	local label = v.label
 	local doneText = data.doneText
@@ -46,20 +46,48 @@ local function useTurnWorkHeaderViewModel(data)
 	local clockBinding = data.clockBinding
 
 	local ref = React.useRef(nil)
+
+	local ref2 = React.useRef({})
 	local id
 
-	if v.runningKey == nil then
+	if v.stepId == nil then
 		id = `{data.agentMessageCount}:{v.labelSource}`
 	else
-		id = `{segment.key}:{v.runningKey}`
+		id = v.stepId
+	end
+
+	if v.stepId == nil then
+		table.clear(ref2.current)
 	end
 
 	if ref.current == nil or ref.current.id ~= id then
-		ref.current = { id = id, startedAt = clockBinding:getValue() }
+		local v3
+
+		if v.stepId ~= nil then
+			v3 = ref2.current[id]
+		end
+
+		local startedAt = v3 or clockBinding:getValue()
+
+		if v.stepId ~= nil then
+			ref2.current[id] = startedAt
+		end
+
+		ref.current = { id = id, startedAt = startedAt }
 	end
 
-	local v3 = v.labelSource == chatConstants.ASSISTANT_LOADING_TEXT
+	local v3
+
+	if v.labelSource == chatConstants.ASSISTANT_LOADING_TEXT then
+		v3 = not v.isStepRunning
+	else
+		v3 = false
+	end
+
 	local takingLongerText = v.takingLongerText
+	local stillWorkingText = v.stillWorkingText
+
+	local v4 = v3 and v.stepId == nil
 	return {
 		text = React.useMemo(function()
 			if data.isDone then
@@ -88,19 +116,23 @@ local function useTurnWorkHeaderViewModel(data)
 					return label
 				end
 
-				return formatTitleForDuration(
-					localizationContext,
-					label,
-					math.max(0, (math.floor(p - current.startedAt)))
-				)
+				local v5 = math.max(0, (math.floor(p - current.startedAt)))
+
+				if v4 and math.floor(v5 / chatConstants.ASSISTANT_STATUS_SWAP_INTERVAL_SECONDS) % 2 == 1 then
+					return stillWorkingText
+				end
+
+				return formatTitleForDuration(localizationContext, label, v5)
 			end)
 		end, {
 			data.isDone,
 			doneText,
 			label,
 			v3,
+			v4,
 			isWaitingForLocalTool,
 			takingLongerText,
+			stillWorkingText,
 			v2,
 			localizationContext,
 			clockBinding

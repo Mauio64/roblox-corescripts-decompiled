@@ -10,6 +10,7 @@ local fFlagEdpGameLeavePromptsHandlerEnabled = SharedFlags.FFlagEdpGameLeaveProm
 local fFlagEdpOpenPromptsHandlerEnabled = SharedFlags.FFlagEdpOpenPromptsHandlerEnabled
 local fFlagChatPushUpsellPromptsEnabled = SharedFlags.FFlagChatPushUpsellPromptsEnabled
 local fFlagNotificationStreamPromptsHandlerEnabled = SharedFlags.FFlagNotificationStreamPromptsHandlerEnabled
+local fFlagEventRsvpPushUpsellEnabled = SharedFlags.FFlagEventRsvpPushUpsellEnabled
 
 local v6 = if fFlagLuaAppsServerTriggeredModals then require("@game/CorePackages/Workspace/Packages/_Index/ServerTriggeredModals/ServerTriggeredModals/CheckForSduiModal") else nil
 local v7 = if fFlagLuaAppsServerTriggeredModals then require("@game/CorePackages/Workspace/Packages/_Index/ServerTriggeredModals/ServerTriggeredModals/SduiModal") else nil
@@ -29,7 +30,8 @@ local v5 = {
 	EdpGameLeavePromptsHandler = 0,
 	EdpOpenPromptsHandler = 0,
 	ChatPromptsHandler = 0,
-	StreamPromptsHandler = 0
+	StreamPromptsHandler = 0,
+	registerPromptsTriggerActions = 0
 }
 local v8 = if fFlagEnableSduiV2HomepagePrompts then require("@game/CorePackages/Workspace/Packages/_Index/ServerTriggeredModals/ServerTriggeredModals/CheckForPrompts") else nil
 v5.CheckForPrompts = v8
@@ -59,4 +61,7 @@ v5.ChatPromptsHandler = v14
 
 local v15 = if fFlagNotificationStreamPromptsHandlerEnabled then require("@game/CorePackages/Workspace/Packages/_Index/ServerTriggeredModals/ServerTriggeredModals/SduiV2/StreamPromptsHandler") else nil
 v5.StreamPromptsHandler = v15
+
+local v16 = if fFlagEventRsvpPushUpsellEnabled then require("@game/CorePackages/Workspace/Packages/_Index/ServerTriggeredModals/ServerTriggeredModals/SduiV2/registerPromptsTriggerActions") else nil
+v5.registerPromptsTriggerActions = v16
 return v5

@@ -1,1 +1,9 @@
-return require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAppThemeHalloween2026ForAll")
+return {
+	PositionX = "PositionX",
+	PositionY = "PositionY",
+	PositionZ = "PositionZ",
+	RotationX = "RotationX",
+	RotationY = "RotationY",
+	RotationZ = "RotationZ",
+	Scale = "Scale"
+}

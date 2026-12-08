@@ -2,7 +2,7 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/SquadsCo
 local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/SquadsCore/Cryo")
 local useCurrentSquadSelector = require("@game/CorePackages/Workspace/Packages/_Workspace/SquadsCore/RoduxSquads").Hooks.useCurrentSquadSelector
 
-function LUAUFORGE_MODULE_GLOBALS_byu_useCurrentSquadMember(p2)
+function LUAUWEAVE_MODULE_GLOBALS_bzY_useCurrentSquadMember(p2)
 	local v5 = useCurrentSquadSelector()
 	local v6 = React.useMemo(function()
 		if v5 then
@@ -25,4 +25,4 @@ function LUAUFORGE_MODULE_GLOBALS_byu_useCurrentSquadMember(p2)
 	end, { v6, p2 }))
 end
 
-return LUAUFORGE_MODULE_GLOBALS_byu_useCurrentSquadMember
+return LUAUWEAVE_MODULE_GLOBALS_bzY_useCurrentSquadMember

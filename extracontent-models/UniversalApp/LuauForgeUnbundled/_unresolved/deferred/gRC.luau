@@ -1,1 +1,1 @@
-return { Components = require("@luauforge/deferred/gRD"), Constants = require("@luauforge/deferred/gRM") }
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Localization/Localization"))

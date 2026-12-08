@@ -24,6 +24,12 @@ local FFlagUseRbxstorageInGallery = require(parent.Flags.FFlagUseRbxstorageInGal
 
 local FFlagEnableCapturesGalleryRetrievalCoreScript = require(parent.Flags.FFlagEnableCapturesGalleryRetrievalCoreScript)
 
+local FFlagCapturesInExpMomentsToastShareButton = require(parent.Flags.FFlagCapturesInExpMomentsToastShareButton)
+
+if FFlagCapturesInExpMomentsToastShareButton then
+	CaptureService = require(parent.Services.CaptureService)
+end
+
 local ShareLinksNetworking = Networking.ShareLinksNetworking
 local LinkType = Networking.ShareLinksRodux.Enums.LinkType
 
@@ -60,7 +66,20 @@ local function shareVideo(video: string, url: string?)
 end
 
 local function shareCapture(data, url: string?)
-	if FFlagEnableCapturesGalleryRetrievalCoreScript and data.CaptureTime ~= nil then
+	if
+		FFlagCapturesInExpMomentsToastShareButton
+		and not FFlagEnableCapturesGalleryRetrievalCoreScript
+		and typeof(data) ~= "table"
+	then
+		if data.CaptureType == Enum.CaptureType.Video then
+			shareVideo(CaptureService:PreVideoCaptureShared(data), url)
+			CaptureService:OnVideoCaptureShared(data)
+		else
+			local preCaptureShared = CaptureService:PreCaptureShared(data)
+			shareImage(preCaptureShared, url)
+			CaptureService:OnCaptureShared(preCaptureShared)
+		end
+	elseif FFlagEnableCapturesGalleryRetrievalCoreScript and data.CaptureTime ~= nil then
 		local preCaptureShared = CaptureService:PreCaptureShared(data)
 
 		if data.CaptureType == Enum.CaptureType.Video then
@@ -97,12 +116,16 @@ end
 return function(data, externalShareSource, launchData: string?)
 	return function(object)
 		local v2 = object:getState().ServerType == ServerType.StandardServer
-		local v3
 
-		if FFlagEnableCapturesGalleryRetrievalCoreScript then
-			v3 = data.CaptureType == Enum.CaptureType.Video
+		local v3 = FFlagCapturesInExpMomentsToastShareButton
+			and not FFlagEnableCapturesGalleryRetrievalCoreScript
+			and typeof(data) ~= "table"
+		local v4
+
+		if FFlagEnableCapturesGalleryRetrievalCoreScript or v3 then
+			v4 = data.CaptureType == Enum.CaptureType.Video
 		else
-			v3 = data.type == CaptureType.Video
+			v4 = data.type == CaptureType.Video
 		end
 
 		if v2 then
@@ -111,6 +134,8 @@ return function(data, externalShareSource, launchData: string?)
 			local placeId2
 
 			if v3 then
+				placeId2 = data.SourcePlaceId
+			elseif v4 then
 				if FFlagEnableCapturesGalleryRetrievalCoreScript then
 					placeId2 = data.SourcePlaceId
 				else
@@ -124,14 +149,14 @@ return function(data, externalShareSource, launchData: string?)
 				jobId = game.JobId
 			end
 
-			local v4 = {
+			local v5 = {
 				instanceId = jobId,
 				launchData = launchData,
 				linkType = LinkType.ScreenshotInvite.rawValue(),
 				placeId = placeId2
 			}
 
-			object:dispatch(ShareLinksNetworking.GenerateLink.API(v4)):andThen(function(p)
+			object:dispatch(ShareLinksNetworking.GenerateLink.API(v5)):andThen(function(p)
 				shareCapture(data, p.responseBody.shortUrl)
 				sendShareLatencyEvent(externalShareSource) -- inferred equivalent call
 			end):catch(function(p)

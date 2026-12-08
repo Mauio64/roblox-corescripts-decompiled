@@ -59,18 +59,15 @@ local SharedFlags4 = require(parent.SharedFlags)
 local FFlagLuaAppSearchPeopleUnifiedSchemaFields = SharedFlags4.FFlagLuaAppSearchPeopleUnifiedSchemaFields
 local FFlagUserSearchPresenceStoreMigration = require(UserSearch.Flags.FFlagUserSearchPresenceStoreMigration)
 local FFlagUserSearchUseProfileFrameThumbnail = require(UserSearch.Flags.FFlagUserSearchUseProfileFrameThumbnail)
-
 local SharedFlags5 = require(parent.SharedFlags)
-local FFlagUserSearchCancelTileActivationOnHoldIntent = SharedFlags5.FFlagUserSearchCancelTileActivationOnHoldIntent
-local SharedFlags6 = require(parent.SharedFlags)
-local FFlagSduiUserSearchTile = SharedFlags6.FFlagSduiUserSearchTile
+local FFlagSduiUserSearchTile = SharedFlags5.FFlagSduiUserSearchTile
 
+local SharedFlags6 = require(parent.SharedFlags)
+local FFlagPlayerSearchEnableOnlineFrequentsForAll = SharedFlags6.FFlagPlayerSearchEnableOnlineFrequentsForAll
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagPlayerSearchEnableOnlineFrequentsForAll = SharedFlags7.FFlagPlayerSearchEnableOnlineFrequentsForAll
+local FFlagUserSearchUsePreviousUsernameMatch = SharedFlags7.FFlagUserSearchUsePreviousUsernameMatch
 local SharedFlags8 = require(parent.SharedFlags)
-local FFlagUserSearchUsePreviousUsernameMatch = SharedFlags8.FFlagUserSearchUsePreviousUsernameMatch
-local SharedFlags9 = require(parent.SharedFlags)
-local FFlagUserSearchClassmatesInsight = SharedFlags9.FFlagUserSearchClassmatesInsight
+local FFlagUserSearchClassmatesInsight = SharedFlags8.FFlagUserSearchClassmatesInsight
 
 local RODUX_KEY = Constants2.RODUX_KEY
 local PresenceHelpers = require(UserSearch.Utils.PresenceHelpers)
@@ -93,18 +90,11 @@ return function(props)
 		ref = React.useRef(nil)
 	end
 
-	local setDisabledForHold, v
-
-	if FFlagUserSearchCancelTileActivationOnHoldIntent then
-		local ref2 = React.useRef(false)
-
-		setDisabledForHold = React.useCallback(function(current: boolean)
-			ref2.current = current
-		end, {})
-		v = ref2
-	else
-		v = nil
-	end
+	local ref2 = React.useRef(false)
+	local v = ref2
+	local setDisabledForHold = React.useCallback(function(current: boolean)
+		ref2.current = current
+	end, {})
 
 	local user = props.user
 	local v2 = useStyle()
@@ -216,7 +206,7 @@ return function(props)
 	end
 
 	local function onTileActivated()
-		if FFlagUserSearchCancelTileActivationOnHoldIntent and v.current then
+		if v.current then
 			v.current = false
 			return
 		end
@@ -394,18 +384,12 @@ return function(props)
 	local userTileEventHandlers
 
 	if FFlagUserSearchAddFocusActionsSupport and v7 then
-		local createElement4 = React.createElement
-
-		if not FFlagUserSearchCancelTileActivationOnHoldIntent then
-			setDisabledForHold = nil
-		end
-
-		userTileEventHandlers = createElement4(UserTileEventHandlers, {
+		userTileEventHandlers = React.createElement(UserTileEventHandlers, {
 			buttons = buttons,
 			onTileActivated = onTileActivated,
 			tileRef = ref,
 			setDisabledForHold = setDisabledForHold,
-			disableRegularActionOnHoldIntent = FFlagUserSearchCancelTileActivationOnHoldIntent and true or nil
+			disableRegularActionOnHoldIntent = true
 		})
 	end
 

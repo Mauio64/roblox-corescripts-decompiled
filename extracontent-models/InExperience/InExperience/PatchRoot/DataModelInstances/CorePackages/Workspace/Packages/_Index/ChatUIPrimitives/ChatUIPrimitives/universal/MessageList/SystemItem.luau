@@ -23,13 +23,19 @@ local function systemRichText(p)
 		return ""
 	end
 
-	local v2 = escapeRichText(v.text)
+	local selected
 
-	if v.iconName == nil then
-		return v2
+	if v.richText == true then
+		selected = v.text
+	else
+		selected = escapeRichText(v.text)
 	end
 
-	return `{formatInlineIcon(v.iconName, { weight = "600" })} {v2}`
+	if v.iconName == nil then
+		return selected
+	end
+
+	return `{formatInlineIcon(v.iconName, { weight = "600" })} {selected}`
 end
 
 local function SystemItem(p)

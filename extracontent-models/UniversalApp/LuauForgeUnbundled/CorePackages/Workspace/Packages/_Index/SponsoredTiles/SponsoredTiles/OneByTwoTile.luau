@@ -63,7 +63,6 @@ local useOverflowMenuOpen = AppBlox.useOverflowMenuOpen
 local useTriggerFeedback = require("@game/CorePackages/Workspace/Packages/_Workspace/SponsoredTiles/InteractionFeedback").useTriggerFeedback
 
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/SponsoredTiles/SharedFlags")
-local fFlagLuaAppDemoModePlayButtonTelemetry = SharedFlags.FFlagLuaAppDemoModePlayButtonTelemetry
 local fFlagLuaAppFeatureTileHapticsFix = SharedFlags.FFlagLuaAppFeatureTileHapticsFix
 local fIntLuaAppGameTileVideoDwellTimeInSec = SharedFlags.FIntLuaAppGameTileVideoDwellTimeInSec
 local fIntLuaAppGameTileVideoVisiblePercent = SharedFlags.FIntLuaAppGameTileVideoVisiblePercent
@@ -604,22 +603,12 @@ local function OneByTwoTile(props)
 				launchDataOverride = props.launchDataOverride
 			}
 
-			local reportExperienceLaunched = props.reportExperienceLaunched
-
-			local referralSource = props.referralSource
-
-			local index2 = props.index
-
-			if not fFlagLuaAppDemoModePlayButtonTelemetry then
-				p2 = nil
-			end
-
-			reportExperienceLaunched(
+			props.reportExperienceLaunched(
 				v60,
-				referralSource,
+				props.referralSource,
 				"OneByTwoTile",
 				launchExperienceEventContext,
-				index2,
+				props.index,
 				p2
 			)
 		end

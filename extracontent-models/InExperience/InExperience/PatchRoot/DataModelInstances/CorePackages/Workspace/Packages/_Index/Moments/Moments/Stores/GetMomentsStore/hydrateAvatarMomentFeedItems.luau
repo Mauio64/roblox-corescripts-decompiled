@@ -7,67 +7,11 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagMomentsRenderAvatarPostsInFeed = SharedFlags.FFlagMomentsRenderAvatarPostsInFeed
 
 require(Moments.Components.Feed.FeedTypes)
-local deriveMomentFromPost = require(Moments.Utils.deriveMomentFromPost)
+local AvatarMomentPostHydration = require(script.Parent.AvatarMomentPostHydration)
 
 local Analytics = MomentsCommon.Analytics
-
-local function getAvatarPostPayload(data)
-	local v = nil
-	local v2 = nil
-
-	for _, v3 in data.tracks or {} do
-		for _, v4 in v3.slots or {} do
-			local content = v4.content
-
-			if content == nil then
-				continue
-			end
-
-			if content.type == "avatar_annotation" then
-				local outfit_id = content.value.outfit_id
-
-				if typeof(outfit_id) == "number" and outfit_id > 0 then
-					v2 = outfit_id
-				end
-			elseif content.type == "visual" then
-				local content2 = content.value.content
-
-				if content2 ~= nil and content2.type == "scene" then
-					local rbxm_data = content2.value.rbxm_data
-
-					if typeof(rbxm_data) == "buffer" and buffer.len(rbxm_data) > 0 then
-						v = rbxm_data
-					end
-				end
-			end
-		end
-	end
-
-	return v, v2
-end
-
-local function classifyPost(item, data, avatarPostPayload: buffer, id: number)
-	local clone = deriveMomentFromPost(item.moment, data) or item.moment
-
-	if clone == item.moment then
-		local metadata = data.metadata
-
-		if metadata ~= nil and typeof(metadata.caption) == "string" and metadata.caption ~= "" then
-			clone = table.clone(clone)
-			clone.metadata = table.clone(item.moment.metadata)
-			clone.metadata.description = metadata.caption
-		end
-	end
-
-	return {
-		kind = "avatarMoment",
-		moment = clone,
-		outfit = {
-			source = { type = "outfit", id = id }
-		},
-		rbxmData = avatarPostPayload
-	}
-end
+local getAvatarPostPayload = AvatarMomentPostHydration.getAvatarPostPayload
+local classifyPost = AvatarMomentPostHydration.classifyPost
 
 local function hydrateAvatarMomentFeedItemsImpl(list, p)
 	local clone = table.clone(list)
@@ -129,20 +73,20 @@ local function hydrateAvatarMomentFeedItemsImpl(list, p)
 			end
 
 			stage = "extractAvatarPostPayload"
-			local avatarPostPayload, id = getAvatarPostPayload(data)
+			local avatarPostPayload, v4 = getAvatarPostPayload(data)
 
 			if avatarPostPayload == nil then
 				stage = "findInlineScene"
 				return nil
 			end
 
-			if id == nil then
+			if v4 == nil then
 				stage = "findOutfitAnnotation"
 				return nil
 			end
 
 			stage = "classifyAvatarPost"
-			return classifyPost(item, data, avatarPostPayload, id)
+			return classifyPost(item, data, avatarPostPayload, v4)
 		end)
 
 		if success and result2 ~= nil then

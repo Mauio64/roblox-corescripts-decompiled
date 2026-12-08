@@ -9,6 +9,7 @@ local useTokens = Foundation.Hooks.useTokens
 
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/FeedTypes")
 local FeedMessageView = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/FeedMessageView")
+local FFlagMomentsContextualMenuFocusNavigation = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsContextualMenuFocusNavigation")
 local FFlagMomentsFeedErrorStateRedesign = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsFeedErrorStateRedesign")
 local fFlagMomentsParentTimeLimit = MomentsCommon.Flags.FFlagMomentsParentTimeLimit
 
@@ -39,18 +40,25 @@ local function resolveLocalized(p2, p3)
 	return p2
 end
 
-local function CenteredOverlay(p2)
-	return React.createElement(focusRoot, {
+local function CenteredOverlay(props)
+	local createElement = React.createElement
+	local v7 = {
 		surfaceIdentifier = focusNavigableSurfaceIdentifierEnum.CentralOverlay,
+		isFocusable = 0,
 		isAutoFocusRoot = true,
-		frameProps = p2.zIndex ~= nil and { ZIndex = p2.zIndex } or nil
-	}, {
+		frameProps = 0
+	}
+	local v8 = if FFlagMomentsContextualMenuFocusNavigation then props.isFocusable else nil
+	v7.isFocusable = v8
+
+	v7.frameProps = props.zIndex ~= nil and { ZIndex = props.zIndex } or nil
+	return createElement(focusRoot, v7, {
 		Content = React.createElement(
 			view,
 			{
 				tag = "col align-x-center align-y-center gap-medium size-full padding-xlarge bg-surface-0"
 			},
-			p2.children
+			props.children
 		)
 	})
 end
@@ -87,44 +95,58 @@ local function FeedStateView(props)
 	local status = props.status
 
 	if FFlagMomentsFeedErrorStateRedesign and status == "Failed" then
-		return React.createElement(CenteredOverlay, { zIndex = props.zIndex }, {
-			Message = React.createElement(FeedErrorMessage, {
-				localized = v6,
-				onRetry = props.onRetry
-			})
-		})
+		return React.createElement(
+			CenteredOverlay,
+			{ zIndex = props.zIndex, isFocusable = props.active },
+			{
+				Message = React.createElement(FeedErrorMessage, {
+					localized = v6,
+					onRetry = props.onRetry
+				})
+			}
+		)
 	end
 
 	if status == "Failed" then
-		return React.createElement(CenteredOverlay, { zIndex = props.zIndex }, {
-			Title = React.createElement(text, {
-				LayoutOrder = 1,
-				tag = "size-full-0 auto-y text-heading-medium text-wrap text-align-x-center content-emphasis",
-				Text = v6.failedTitle
-			}),
-			Description = React.createElement(text, {
-				LayoutOrder = 2,
-				tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-center content-default",
-				Text = v6.failedMessage
-			})
-		})
+		return React.createElement(
+			CenteredOverlay,
+			{ zIndex = props.zIndex, isFocusable = props.active },
+			{
+				Title = React.createElement(text, {
+					LayoutOrder = 1,
+					tag = "size-full-0 auto-y text-heading-medium text-wrap text-align-x-center content-emphasis",
+					Text = v6.failedTitle
+				}),
+				Description = React.createElement(text, {
+					LayoutOrder = 2,
+					tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-center content-default",
+					Text = v6.failedMessage
+				})
+			}
+		)
 	end
 
 	if status == "Empty" and props.emptyState ~= nil then
-		return React.createElement(CenteredOverlay, { zIndex = props.zIndex }, {
-			EmptyState = props.emptyState
-		})
+		return React.createElement(
+			CenteredOverlay,
+			{ zIndex = props.zIndex, isFocusable = props.active },
+			{ EmptyState = props.emptyState }
+		)
 	end
 
 	if status == "Empty" then
-		return React.createElement(CenteredOverlay, { zIndex = props.zIndex }, {
-			Message = React.createElement(text, {
-				LayoutOrder = 1,
-				tag = "size-full-0 auto-y text-body-large text-wrap text-align-x-center content-emphasis",
-				Text = "No moments yet"
-			}),
-			Cta = props.emptyContent
-		})
+		return React.createElement(
+			CenteredOverlay,
+			{ zIndex = props.zIndex, isFocusable = props.active },
+			{
+				Message = React.createElement(text, {
+					LayoutOrder = 1,
+					tag = "size-full-0 auto-y text-body-large text-wrap text-align-x-center content-emphasis",
+					Text = "No moments yet"
+				}),
+				Cta = props.emptyContent
+			}
+		)
 	end
 
 	if fFlagMomentsParentTimeLimit and status == "LimitReached" then

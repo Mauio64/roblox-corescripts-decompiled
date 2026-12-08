@@ -21,8 +21,6 @@ local PlatformLeaderboardContainer = require(parent.Components.Containers.Platfo
 
 local FocusNavigationContext = ReactFocusNavigation.FocusNavigationContext
 local FocusNavigationService = ReactFocusNavigation.FocusNavigationService
-
-local FFlagAddNewPlayerListFocusNav = require(parent.Flags.FFlagAddNewPlayerListFocusNav)
 local FFlagEnablePlayerListExposureEvents = require(parent.Flags.FFlagEnablePlayerListExposureEvents)
 local FFlagPlayerListLocalizeGameText = require(parent.Flags.FFlagPlayerListLocalizeGameText)
 local FFlagPlayerListReskin = require(parent.Flags.FFlagPlayerListReskin)
@@ -102,15 +100,11 @@ local function fn(props)
 	end
 
 	local v5 = React.createElement(LeaderboardStoreContext.Provider, { value = v3 }, {
-		LayoutValuesProvider = React.createElement(
-			LayoutValuesContext.Provider,
-			{ value = v },
-			FFlagAddNewPlayerListFocusNav and {
-				FocusNavigationProvider = React.createElement(FocusNavigationContext.Provider, {
-					value = v2
-				}, v4)
-			} or v4
-		)
+		LayoutValuesProvider = React.createElement(LayoutValuesContext.Provider, { value = v }, {
+			FocusNavigationProvider = React.createElement(FocusNavigationContext.Provider, {
+				value = v2
+			}, v4)
+		})
 	})
 
 	if FFlagPlayerListLocalizeGameText and props.translateGameText then

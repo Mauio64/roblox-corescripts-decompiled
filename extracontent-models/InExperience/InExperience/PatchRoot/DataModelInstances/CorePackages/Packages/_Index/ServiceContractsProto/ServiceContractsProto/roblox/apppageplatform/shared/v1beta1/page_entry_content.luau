@@ -916,6 +916,10 @@ do
 				local encoded = self.kind.value:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1403, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			elseif self.kind.type == "group_experiences" then
+				local encoded = self.kind.value:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 1404, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			elseif self.kind.type == "settings_row" then
 				local encoded = self.kind.value:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1500, proto.wireTypes.lengthDelimited)
@@ -939,6 +943,10 @@ do
 			elseif self.kind.type == "group_header" then
 				local encoded = self.kind.value:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 1603, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			elseif self.kind.type == "group_members" then
+				local encoded = self.kind.value:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 1604, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			elseif self.kind.type == "buy_robux_page" then
 				local encoded = self.kind.value:encode()
@@ -1557,6 +1565,13 @@ do
 						type = "group_events",
 						value = v.GroupEventsInputData.decode(v5)
 					}
+				elseif v3 == 1404 then
+					local v5
+					v5, v2 = proto.readBuffer(buf, v2)
+					result.kind = {
+						type = "group_experiences",
+						value = v.GroupExperiencesInputData.decode(v5)
+					}
 				elseif v3 == 1500 then
 					local v5
 					v5, v2 = proto.readBuffer(buf, v2)
@@ -1598,6 +1613,13 @@ do
 					result.kind = {
 						type = "group_header",
 						value = v.GroupHeaderInputData.decode(v5)
+					}
+				elseif v3 == 1604 then
+					local v5
+					v5, v2 = proto.readBuffer(buf, v2)
+					result.kind = {
+						type = "group_members",
+						value = v.GroupMembersInputData.decode(v5)
 					}
 				elseif v3 == 1700 then
 					local v5
@@ -2108,6 +2130,11 @@ do
 			return v2
 		end
 
+		if self.kind.type == "group_experiences" then
+			v2.groupExperiences = self.kind.value:jsonEncode()
+			return v2
+		end
+
 		if self.kind.type == "settings_row" then
 			v2.settingsRow = self.kind.value:jsonEncode()
 			return v2
@@ -2135,6 +2162,11 @@ do
 
 		if self.kind.type == "group_header" then
 			v2.groupHeader = self.kind.value:jsonEncode()
+			return v2
+		end
+
+		if self.kind.type == "group_members" then
+			v2.groupMembers = self.kind.value:jsonEncode()
 			return v2
 		end
 
@@ -3322,6 +3354,20 @@ do
 			}
 		end
 
+		if data.group_experiences ~= nil then
+			v2.kind = {
+				type = "group_experiences",
+				value = v.GroupExperiencesInputData.jsonDecode(data.group_experiences)
+			}
+		end
+
+		if data.groupExperiences ~= nil then
+			v2.kind = {
+				type = "group_experiences",
+				value = v.GroupExperiencesInputData.jsonDecode(data.groupExperiences)
+			}
+		end
+
 		if data.settings_row ~= nil then
 			v2.kind = {
 				type = "settings_row",
@@ -3403,6 +3449,20 @@ do
 			v2.kind = {
 				type = "group_header",
 				value = v.GroupHeaderInputData.jsonDecode(data.groupHeader)
+			}
+		end
+
+		if data.group_members ~= nil then
+			v2.kind = {
+				type = "group_members",
+				value = v.GroupMembersInputData.jsonDecode(data.group_members)
+			}
+		end
+
+		if data.groupMembers ~= nil then
+			v2.kind = {
+				type = "group_members",
+				value = v.GroupMembersInputData.jsonDecode(data.groupMembers)
 			}
 		end
 
@@ -7134,7 +7194,8 @@ do
 			product_image_asset_id = (data == nil or data.product_image_asset_id == nil) and "" or data.product_image_asset_id,
 			product_name = (data == nil or data.product_name == nil) and "" or data.product_name,
 			variant_id = (data == nil or data.variant_id == nil) and "" or data.variant_id,
-			is_universe_interstitial_eligible = data ~= nil and data.is_universe_interstitial_eligible ~= nil and data.is_universe_interstitial_eligible
+			is_universe_interstitial_eligible = data ~= nil and data.is_universe_interstitial_eligible ~= nil and data.is_universe_interstitial_eligible,
+			robux_reward_amount = (data == nil or data.robux_reward_amount == nil) and 0 or data.robux_reward_amount
 		}
 		return (setmetatable(v2, class32))
 	end
@@ -7178,6 +7239,11 @@ do
 			v2, v3 = proto.writeVarInt(v4, v5, self.is_universe_interstitial_eligible and 1 or 0)
 		end
 
+		if self.robux_reward_amount ~= nil and self.robux_reward_amount ~= 0 then
+			local v4, v5 = proto.writeTag(v2, v3, 8, proto.wireTypes.varint)
+			v2, v3 = proto.writeVarInt(v4, v5, self.robux_reward_amount)
+		end
+
 		local buf = buffer.create(v3)
 		buffer.copy(buf, 0, v2, 0, v3)
 		return buf
@@ -7196,6 +7262,10 @@ do
 					local v5
 					v5, v2 = proto.readVarInt(buf, v2)
 					result.is_universe_interstitial_eligible = v5 ~= 0
+				elseif v3 == 8 then
+					local v5
+					v5, v2 = proto.readVarIntI64(buf, v2)
+					result.robux_reward_amount = v5
 				else
 					local v5
 					v5, v2 = proto.readVarInt(buf, v2)
@@ -7275,6 +7345,10 @@ do
 			v2.isUniverseInterstitialEligible = self.is_universe_interstitial_eligible
 		end
 
+		if self.robux_reward_amount ~= nil and self.robux_reward_amount ~= 0 then
+			v2.robuxRewardAmount = self.robux_reward_amount
+		end
+
 		return v2
 	end
 
@@ -7335,6 +7409,14 @@ do
 
 		if data.isUniverseInterstitialEligible ~= nil then
 			v2.is_universe_interstitial_eligible = data.isUniverseInterstitialEligible
+		end
+
+		if data.robux_reward_amount ~= nil then
+			v2.robux_reward_amount = data.robux_reward_amount
+		end
+
+		if data.robuxRewardAmount ~= nil then
+			v2.robux_reward_amount = data.robuxRewardAmount
 		end
 
 		return v2
@@ -11700,9 +11782,18 @@ do
 	class51.__index = class51
 
 	function class51.new(p)
-		return (setmetatable({
-			game_passes = (p == nil or p.game_passes == nil) and {} or p.game_passes
-		}, class51))
+		local v2 = {
+			game_passes = (p == nil or p.game_passes == nil) and {} or p.game_passes,
+			personalized_recommendations_surface_key = 0
+		}
+		local v3
+
+		if not (p == nil or p.personalized_recommendations_surface_key == nil) then
+			v3 = p.personalized_recommendations_surface_key
+		end
+
+		v2.personalized_recommendations_surface_key = v3
+		return (setmetatable(v2, class51))
 	end
 
 	function class51:encode()
@@ -11717,88 +11808,105 @@ do
 			end
 		end
 
+		if self.personalized_recommendations_surface_key ~= nil then
+			local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+			v2, v3 = proto.writeString(v4, v5, self.personalized_recommendations_surface_key)
+		end
+
 		local buf = buffer.create(v3)
 		buffer.copy(buf, 0, v2, 0, v3)
 		return buf
 	end
 
 	function class51.decode(buf: buffer)
-		local v2 = class51.new()
-		local v3 = 0
+		local result = class51.new()
+		local v2 = 0
 
-		while v3 < buffer.len(buf) do
-			local v4, v5
-			v4, v5, v3 = proto.readTag(buf, v3)
+		while v2 < buffer.len(buf) do
+			local v3, v4
+			v3, v4, v2 = proto.readTag(buf, v2)
 
-			if v5 == proto.wireTypes.varint then
-				local v6
-				v6, v3 = proto.readVarInt(buf, v3)
-			elseif v5 == proto.wireTypes.lengthDelimited then
-				if v4 == 1 then
-					local v6
-					v6, v3 = proto.readBuffer(buf, v3)
-					table.insert(v2.game_passes, v.GamePassCollectionInputData_GamePassItem.decode(v6))
+			if v4 == proto.wireTypes.varint then
+				local v5
+				v5, v2 = proto.readVarInt(buf, v2)
+			elseif v4 == proto.wireTypes.lengthDelimited then
+				if v3 == 1 then
+					local v5
+					v5, v2 = proto.readBuffer(buf, v2)
+					table.insert(result.game_passes, v.GamePassCollectionInputData_GamePassItem.decode(v5))
+				elseif v3 == 2 then
+					local v5
+					v5, v2 = proto.readBuffer(buf, v2)
+					result.personalized_recommendations_surface_key = buffer.tostring(v5)
 				else
-					local varInt, v6 = proto.readVarInt(buf, v3)
+					local varInt, v5 = proto.readVarInt(buf, v2)
 
-					v3 = v6 + varInt
+					v2 = v5 + varInt
 				end
-			elseif v5 == proto.wireTypes.i32 then
-				local v6
-				v6, v3 = proto.readFixed32(buf, v3)
-			elseif v5 == proto.wireTypes.i64 then
-				local v6
-				v6, v3 = proto.readFixed64(buf, v3)
+			elseif v4 == proto.wireTypes.i32 then
+				local v5
+				v5, v2 = proto.readFixed32(buf, v2)
+			elseif v4 == proto.wireTypes.i64 then
+				local v5
+				v5, v2 = proto.readFixed64(buf, v2)
 			else
-				error("Unsupported wire type: " .. v5)
+				error("Unsupported wire type: " .. v4)
 			end
 		end
 
-		return v2
+		return result
 	end
 
 	function class51:jsonEncode()
 		local v2 = {}
 
-		if self.game_passes == nil or not (#self.game_passes > 0) then
-			return v2
+		if self.game_passes ~= nil and #self.game_passes > 0 then
+			local v3 = {}
+
+			for _, game_pass in self.game_passes do
+				table.insert(v3, game_pass:jsonEncode())
+			end
+
+			v2.gamePasses = v3
 		end
 
-		local v3 = {}
-
-		for _, game_pass in self.game_passes do
-			table.insert(v3, game_pass:jsonEncode())
+		if self.personalized_recommendations_surface_key ~= nil then
+			v2.personalizedRecommendationsSurfaceKey = self.personalized_recommendations_surface_key
 		end
-
-		v2.gamePasses = v3
 
 		return v2
 	end
 
-	function class51.jsonDecode(p)
+	function class51.jsonDecode(data)
 		local v2 = class51.new()
 
-		if p.game_passes ~= nil then
+		if data.game_passes ~= nil then
 			local v3 = {}
 
-			for _, game_pass in p.game_passes do
+			for _, game_pass in data.game_passes do
 				table.insert(v3, v.GamePassCollectionInputData_GamePassItem.jsonDecode(game_pass))
 			end
 
 			v2.game_passes = v3
 		end
 
-		if p.gamePasses == nil then
-			return v2
+		if data.gamePasses ~= nil then
+			local v3 = {}
+
+			for _, gamePass in data.gamePasses do
+				table.insert(v3, v.GamePassCollectionInputData_GamePassItem.jsonDecode(gamePass))
+			end
+
+			v2.game_passes = v3
 		end
 
-		local v3 = {}
-
-		for _, gamePass in p.gamePasses do
-			table.insert(v3, v.GamePassCollectionInputData_GamePassItem.jsonDecode(gamePass))
+		if data.personalized_recommendations_surface_key ~= nil then
+			v2.personalized_recommendations_surface_key = data.personalized_recommendations_surface_key
 		end
 
-		v2.game_passes = v3
+		if data.personalizedRecommendationsSurfaceKey ~= nil then
+			v2.personalized_recommendations_surface_key = data.personalizedRecommendationsSurfaceKey
+		end
 
 		return v2
 	end
@@ -12317,7 +12425,7 @@ do
 	class57.__index = class57
 
 	function class57.new(data)
-		return (setmetatable({
+		local v2 = {
 			items = (data == nil or data.items == nil) and {} or data.items,
 			universe_id = (data == nil or data.universe_id == nil) and "" or data.universe_id,
 			section_title = (data == nil or data.section_title == nil) and "" or data.section_title,
@@ -12327,8 +12435,17 @@ do
 			experience_store_product_type = (data == nil or data.experience_store_product_type == nil) and "" or data.experience_store_product_type,
 			content_type = (data == nil or data.content_type == nil) and "" or data.content_type,
 			item_type = (data == nil or data.item_type == nil) and "" or data.item_type,
-			filter_category_id = (data == nil or data.filter_category_id == nil) and "" or data.filter_category_id
-		}, class57))
+			filter_category_id = (data == nil or data.filter_category_id == nil) and "" or data.filter_category_id,
+			personalized_recommendations_surface_key = 0
+		}
+		local v3
+
+		if not (data == nil or data.personalized_recommendations_surface_key == nil) then
+			v3 = data.personalized_recommendations_surface_key
+		end
+
+		v2.personalized_recommendations_surface_key = v3
+		return (setmetatable(v2, class57))
 	end
 
 	function class57:encode()
@@ -12388,6 +12505,11 @@ do
 			v2, v3 = proto.writeString(v4, v5, self.filter_category_id)
 		end
 
+		if self.personalized_recommendations_surface_key ~= nil then
+			local v4, v5 = proto.writeTag(v2, v3, 11, proto.wireTypes.lengthDelimited)
+			v2, v3 = proto.writeString(v4, v5, self.personalized_recommendations_surface_key)
+		end
+
 		local buf = buffer.create(v3)
 		buffer.copy(buf, 0, v2, 0, v3)
 		return buf
@@ -12445,6 +12567,10 @@ do
 					local v5
 					v5, v2 = proto.readBuffer(buf, v2)
 					result.filter_category_id = buffer.tostring(v5)
+				elseif v3 == 11 then
+					local v5
+					v5, v2 = proto.readBuffer(buf, v2)
+					result.personalized_recommendations_surface_key = buffer.tostring(v5)
 				else
 					local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -12511,6 +12637,10 @@ do
 
 		if self.filter_category_id ~= nil and self.filter_category_id ~= "" then
 			v2.filterCategoryId = self.filter_category_id
+		end
+
+		if self.personalized_recommendations_surface_key ~= nil then
+			v2.personalizedRecommendationsSurfaceKey = self.personalized_recommendations_surface_key
 		end
 
 		return v2
@@ -12599,6 +12729,14 @@ do
 
 		if data.filterCategoryId ~= nil then
 			v2.filter_category_id = data.filterCategoryId
+		end
+
+		if data.personalized_recommendations_surface_key ~= nil then
+			v2.personalized_recommendations_surface_key = data.personalized_recommendations_surface_key
+		end
+
+		if data.personalizedRecommendationsSurfaceKey ~= nil then
+			v2.personalized_recommendations_surface_key = data.personalizedRecommendationsSurfaceKey
 		end
 
 		return v2
@@ -28868,9 +29006,11 @@ do
 	class150.__index = class150
 
 	function class150.new(p)
-		return (setmetatable({
-			group_id = (p == nil or p.group_id == nil) and "" or p.group_id
-		}, class150))
+		local v4 = {
+			group_id = (p == nil or p.group_id == nil) and "" or p.group_id,
+			has_no_rows = p ~= nil and p.has_no_rows ~= nil and p.has_no_rows
+		}
+		return (setmetatable(v4, class150))
 	end
 
 	function class150:encode()
@@ -28880,6 +29020,11 @@ do
 		if self.group_id ~= nil and self.group_id ~= "" then
 			local v6, v7 = proto.writeTag(v4, v5, 1, proto.wireTypes.lengthDelimited)
 			v4, v5 = proto.writeString(v6, v7, self.group_id)
+		end
+
+		if self.has_no_rows then
+			local v6, v7 = proto.writeTag(v4, v5, 3, proto.wireTypes.varint)
+			v4, v5 = proto.writeVarInt(v6, v7, self.has_no_rows and 1 or 0)
 		end
 
 		local buf = buffer.create(v5)
@@ -28896,8 +29041,14 @@ do
 			v5, v6, v4 = proto.readTag(buf, v4)
 
 			if v6 == proto.wireTypes.varint then
-				local v7
-				v7, v4 = proto.readVarInt(buf, v4)
+				if v5 == 3 then
+					local v7
+					v7, v4 = proto.readVarInt(buf, v4)
+					result.has_no_rows = v7 ~= 0
+				else
+					local v7
+					v7, v4 = proto.readVarInt(buf, v4)
+				end
 			elseif v6 == proto.wireTypes.lengthDelimited then
 				if v5 == 1 then
 					local v7
@@ -28929,18 +29080,30 @@ do
 			v4.groupId = self.group_id
 		end
 
+		if self.has_no_rows then
+			v4.hasNoRows = self.has_no_rows
+		end
+
 		return v4
 	end
 
-	function class150.jsonDecode(p)
+	function class150.jsonDecode(data)
 		local v4 = class150.new()
 
-		if p.group_id ~= nil then
-			v4.group_id = p.group_id
+		if data.group_id ~= nil then
+			v4.group_id = data.group_id
 		end
 
-		if p.groupId ~= nil then
-			v4.group_id = p.groupId
+		if data.groupId ~= nil then
+			v4.group_id = data.groupId
+		end
+
+		if data.has_no_rows ~= nil then
+			v4.has_no_rows = data.has_no_rows
+		end
+
+		if data.hasNoRows ~= nil then
+			v4.has_no_rows = data.hasNoRows
 		end
 
 		return v4
@@ -29879,7 +30042,11 @@ do
 			member_count = 0,
 			is_verified = 0,
 			name = 0,
-			owner_is_verified = 0
+			owner_is_verified = 0,
+			is_graceful_degradation_enabled = 0,
+			owner_user_id = 0,
+			is_verification_required_to_join = 0,
+			can_view_member_list = 0
 		}
 		local v9
 
@@ -29916,6 +30083,20 @@ do
 		v4.is_verified = data ~= nil and data.is_verified ~= nil and data.is_verified
 		v4.name = (data == nil or data.name == nil) and "" or data.name
 		v4.owner_is_verified = data ~= nil and data.owner_is_verified ~= nil and data.owner_is_verified
+		v4.is_graceful_degradation_enabled = data ~= nil
+			and data.is_graceful_degradation_enabled ~= nil
+			and data.is_graceful_degradation_enabled
+		local v16
+
+		if not (data == nil or data.owner_user_id == nil) then
+			v16 = data.owner_user_id
+		end
+
+		v4.owner_user_id = v16
+		v4.is_verification_required_to_join = data ~= nil
+			and data.is_verification_required_to_join ~= nil
+			and data.is_verification_required_to_join
+		v4.can_view_member_list = data ~= nil and data.can_view_member_list ~= nil and data.can_view_member_list
 		return (setmetatable(v4, class157))
 	end
 
@@ -29999,6 +30180,26 @@ do
 			v4, v5 = proto.writeVarInt(v6, v7, self.owner_is_verified and 1 or 0)
 		end
 
+		if self.is_graceful_degradation_enabled then
+			local v6, v7 = proto.writeTag(v4, v5, 14, proto.wireTypes.varint)
+			v4, v5 = proto.writeVarInt(v6, v7, self.is_graceful_degradation_enabled and 1 or 0)
+		end
+
+		if self.owner_user_id ~= nil then
+			local v6, v7 = proto.writeTag(v4, v5, 15, proto.wireTypes.varint)
+			v4, v5 = proto.writeVarInt(v6, v7, self.owner_user_id)
+		end
+
+		if self.is_verification_required_to_join then
+			local v6, v7 = proto.writeTag(v4, v5, 16, proto.wireTypes.varint)
+			v4, v5 = proto.writeVarInt(v6, v7, self.is_verification_required_to_join and 1 or 0)
+		end
+
+		if self.can_view_member_list then
+			local v6, v7 = proto.writeTag(v4, v5, 17, proto.wireTypes.varint)
+			v4, v5 = proto.writeVarInt(v6, v7, self.can_view_member_list and 1 or 0)
+		end
+
 		local buf = buffer.create(v5)
 		buffer.copy(buf, 0, v4, 0, v5)
 		return buf
@@ -30045,6 +30246,22 @@ do
 					local v7
 					v7, v4 = proto.readVarInt(buf, v4)
 					result.owner_is_verified = v7 ~= 0
+				elseif v5 == 14 then
+					local v7
+					v7, v4 = proto.readVarInt(buf, v4)
+					result.is_graceful_degradation_enabled = v7 ~= 0
+				elseif v5 == 15 then
+					local v7
+					v7, v4 = proto.readVarIntI64(buf, v4)
+					result.owner_user_id = v7
+				elseif v5 == 16 then
+					local v7
+					v7, v4 = proto.readVarInt(buf, v4)
+					result.is_verification_required_to_join = v7 ~= 0
+				elseif v5 == 17 then
+					local v7
+					v7, v4 = proto.readVarInt(buf, v4)
+					result.can_view_member_list = v7 ~= 0
 				else
 					local v7
 					v7, v4 = proto.readVarInt(buf, v4)
@@ -30184,6 +30401,22 @@ do
 
 		if self.owner_is_verified then
 			v4.ownerIsVerified = self.owner_is_verified
+		end
+
+		if self.is_graceful_degradation_enabled then
+			v4.isGracefulDegradationEnabled = self.is_graceful_degradation_enabled
+		end
+
+		if self.owner_user_id ~= nil then
+			v4.ownerUserId = self.owner_user_id
+		end
+
+		if self.is_verification_required_to_join then
+			v4.isVerificationRequiredToJoin = self.is_verification_required_to_join
+		end
+
+		if self.can_view_member_list then
+			v4.canViewMemberList = self.can_view_member_list
 		end
 
 		return v4
@@ -30346,6 +30579,38 @@ do
 			v4.owner_is_verified = data.ownerIsVerified
 		end
 
+		if data.is_graceful_degradation_enabled ~= nil then
+			v4.is_graceful_degradation_enabled = data.is_graceful_degradation_enabled
+		end
+
+		if data.isGracefulDegradationEnabled ~= nil then
+			v4.is_graceful_degradation_enabled = data.isGracefulDegradationEnabled
+		end
+
+		if data.owner_user_id ~= nil then
+			v4.owner_user_id = data.owner_user_id
+		end
+
+		if data.ownerUserId ~= nil then
+			v4.owner_user_id = data.ownerUserId
+		end
+
+		if data.is_verification_required_to_join ~= nil then
+			v4.is_verification_required_to_join = data.is_verification_required_to_join
+		end
+
+		if data.isVerificationRequiredToJoin ~= nil then
+			v4.is_verification_required_to_join = data.isVerificationRequiredToJoin
+		end
+
+		if data.can_view_member_list ~= nil then
+			v4.can_view_member_list = data.can_view_member_list
+		end
+
+		if data.canViewMemberList ~= nil then
+			v4.can_view_member_list = data.canViewMemberList
+		end
+
 		return v4
 	end
 
@@ -30362,6 +30627,712 @@ do
 	class158.__index = class158
 
 	function class158.new(data)
+		local v4 = {
+			group_id = (data == nil or data.group_id == nil) and "" or data.group_id,
+			discovery_type = 0,
+			roles = 0,
+			selected_role_set_id = 0,
+			members = 0,
+			next_cursor = 0,
+			viewer_can_chat = 0,
+			config_key = 0,
+			surface_key = 0
+		}
+		local v5
+
+		if data == nil or data.discovery_type == nil then
+			v5 = assert(v.GroupDiscoveryType.fromNumber(0), "Enum has no 0 default")
+		else
+			v5 = data.discovery_type
+		end
+
+		v4.discovery_type = v5
+
+		v4.roles = (data == nil or data.roles == nil) and {} or data.roles
+		v4.selected_role_set_id = (data == nil or data.selected_role_set_id == nil) and "" or data.selected_role_set_id
+		v4.members = (data == nil or data.members == nil) and {} or data.members
+		v4.next_cursor = (data == nil or data.next_cursor == nil) and "" or data.next_cursor
+		v4.viewer_can_chat = data ~= nil and data.viewer_can_chat ~= nil and data.viewer_can_chat
+		v4.config_key = (data == nil or data.config_key == nil) and "" or data.config_key
+		v4.surface_key = (data == nil or data.surface_key == nil) and "" or data.surface_key
+		return (setmetatable(v4, class158))
+	end
+
+	function class158:encode()
+		local v4 = buffer.create(0)
+		local v5 = 0
+
+		if self.group_id ~= nil and self.group_id ~= "" then
+			local v6, v7 = proto.writeTag(v4, v5, 1, proto.wireTypes.lengthDelimited)
+			v4, v5 = proto.writeString(v6, v7, self.group_id)
+		end
+
+		if
+			self.discovery_type ~= nil
+			and (self.discovery_type ~= nil and self.discovery_type ~= 0 or self.discovery_type ~= v.GroupDiscoveryType.fromNumber(0))
+		then
+			local v6, v7 = proto.writeTag(v4, v5, 2, proto.wireTypes.varint)
+
+			v4, v5 = proto.writeVarInt(v6, v7, v.GroupDiscoveryType.toNumber(self.discovery_type))
+		end
+
+		if self.roles ~= nil and #self.roles > 0 then
+			for _, role in self.roles do
+				local encoded = role:encode()
+				local v6, v7 = proto.writeTag(v4, v5, 3, proto.wireTypes.lengthDelimited)
+				v4, v5 = proto.writeBuffer(v6, v7, encoded, buffer.len(encoded))
+			end
+		end
+
+		if self.selected_role_set_id ~= nil and self.selected_role_set_id ~= "" then
+			local v6, v7 = proto.writeTag(v4, v5, 4, proto.wireTypes.lengthDelimited)
+			v4, v5 = proto.writeString(v6, v7, self.selected_role_set_id)
+		end
+
+		if self.members ~= nil and #self.members > 0 then
+			for _, member in self.members do
+				local encoded = member:encode()
+				local v6, v7 = proto.writeTag(v4, v5, 5, proto.wireTypes.lengthDelimited)
+				v4, v5 = proto.writeBuffer(v6, v7, encoded, buffer.len(encoded))
+			end
+		end
+
+		if self.next_cursor ~= nil and self.next_cursor ~= "" then
+			local v6, v7 = proto.writeTag(v4, v5, 6, proto.wireTypes.lengthDelimited)
+			v4, v5 = proto.writeString(v6, v7, self.next_cursor)
+		end
+
+		if self.viewer_can_chat then
+			local v6, v7 = proto.writeTag(v4, v5, 7, proto.wireTypes.varint)
+			v4, v5 = proto.writeVarInt(v6, v7, self.viewer_can_chat and 1 or 0)
+		end
+
+		if self.config_key ~= nil and self.config_key ~= "" then
+			local v6, v7 = proto.writeTag(v4, v5, 8, proto.wireTypes.lengthDelimited)
+			v4, v5 = proto.writeString(v6, v7, self.config_key)
+		end
+
+		if self.surface_key ~= nil and self.surface_key ~= "" then
+			local v6, v7 = proto.writeTag(v4, v5, 9, proto.wireTypes.lengthDelimited)
+			v4, v5 = proto.writeString(v6, v7, self.surface_key)
+		end
+
+		local buf = buffer.create(v5)
+		buffer.copy(buf, 0, v4, 0, v5)
+		return buf
+	end
+
+	function class158.decode(buf: buffer)
+		local result = class158.new()
+		local v4 = 0
+
+		while v4 < buffer.len(buf) do
+			local v5, v6
+			v5, v6, v4 = proto.readTag(buf, v4)
+
+			if v6 == proto.wireTypes.varint then
+				if v5 == 2 then
+					local v7
+					v7, v4 = proto.readVarIntI32(buf, v4)
+					result.discovery_type = v.GroupDiscoveryType.fromNumber(v7) or v7
+				elseif v5 == 7 then
+					local v7
+					v7, v4 = proto.readVarInt(buf, v4)
+					result.viewer_can_chat = v7 ~= 0
+				else
+					local v7
+					v7, v4 = proto.readVarInt(buf, v4)
+				end
+			elseif v6 == proto.wireTypes.lengthDelimited then
+				if v5 == 1 then
+					local v7
+					v7, v4 = proto.readBuffer(buf, v4)
+					result.group_id = buffer.tostring(v7)
+				elseif v5 == 3 then
+					local v7
+					v7, v4 = proto.readBuffer(buf, v4)
+					table.insert(result.roles, v.GroupMembersInputData_Role.decode(v7))
+				elseif v5 == 4 then
+					local v7
+					v7, v4 = proto.readBuffer(buf, v4)
+					result.selected_role_set_id = buffer.tostring(v7)
+				elseif v5 == 5 then
+					local v7
+					v7, v4 = proto.readBuffer(buf, v4)
+					table.insert(result.members, v.GroupMembersInputData_Member.decode(v7))
+				elseif v5 == 6 then
+					local v7
+					v7, v4 = proto.readBuffer(buf, v4)
+					result.next_cursor = buffer.tostring(v7)
+				elseif v5 == 8 then
+					local v7
+					v7, v4 = proto.readBuffer(buf, v4)
+					result.config_key = buffer.tostring(v7)
+				elseif v5 == 9 then
+					local v7
+					v7, v4 = proto.readBuffer(buf, v4)
+					result.surface_key = buffer.tostring(v7)
+				else
+					local varInt, v7 = proto.readVarInt(buf, v4)
+
+					v4 = v7 + varInt
+				end
+			elseif v6 == proto.wireTypes.i32 then
+				local v7
+				v7, v4 = proto.readFixed32(buf, v4)
+			elseif v6 == proto.wireTypes.i64 then
+				local v7
+				v7, v4 = proto.readFixed64(buf, v4)
+			else
+				error("Unsupported wire type: " .. v6)
+			end
+		end
+
+		return result
+	end
+
+	function class158:jsonEncode()
+		local v4 = {}
+
+		if self.group_id ~= nil and self.group_id ~= "" then
+			v4.groupId = self.group_id
+		end
+
+		if
+			self.discovery_type ~= nil
+			and (self.discovery_type ~= nil and self.discovery_type ~= 0 or self.discovery_type ~= v.GroupDiscoveryType.fromNumber(0))
+		then
+			local v5
+
+			if typeof(self.discovery_type) == "number" then
+				v5 = self.discovery_type
+			else
+				v5 = v.GroupDiscoveryType.toNumber(self.discovery_type)
+			end
+
+			v4.discoveryType = v5
+		end
+
+		if self.roles ~= nil and #self.roles > 0 then
+			local v5 = {}
+
+			for _, role in self.roles do
+				table.insert(v5, role:jsonEncode())
+			end
+
+			v4.roles = v5
+		end
+
+		if self.selected_role_set_id ~= nil and self.selected_role_set_id ~= "" then
+			v4.selectedRoleSetId = self.selected_role_set_id
+		end
+
+		if self.members ~= nil and #self.members > 0 then
+			local v5 = {}
+
+			for _, member in self.members do
+				table.insert(v5, member:jsonEncode())
+			end
+
+			v4.members = v5
+		end
+
+		if self.next_cursor ~= nil and self.next_cursor ~= "" then
+			v4.nextCursor = self.next_cursor
+		end
+
+		if self.viewer_can_chat then
+			v4.viewerCanChat = self.viewer_can_chat
+		end
+
+		if self.config_key ~= nil and self.config_key ~= "" then
+			v4.configKey = self.config_key
+		end
+
+		if self.surface_key ~= nil and self.surface_key ~= "" then
+			v4.surfaceKey = self.surface_key
+		end
+
+		return v4
+	end
+
+	function class158.jsonDecode(data)
+		local v4 = class158.new()
+
+		if data.group_id ~= nil then
+			v4.group_id = data.group_id
+		end
+
+		if data.groupId ~= nil then
+			v4.group_id = data.groupId
+		end
+
+		if data.discovery_type ~= nil then
+			local v5
+
+			if typeof(data.discovery_type) == "number" then
+				v5 = v.GroupDiscoveryType.fromNumber(data.discovery_type) or data.discovery_type
+			else
+				v5 = v.GroupDiscoveryType.fromName(data.discovery_type) or data.discovery_type
+			end
+
+			v4.discovery_type = v5
+		end
+
+		if data.discoveryType ~= nil then
+			local v5
+
+			if typeof(data.discoveryType) == "number" then
+				v5 = v.GroupDiscoveryType.fromNumber(data.discoveryType) or data.discoveryType
+			else
+				v5 = v.GroupDiscoveryType.fromName(data.discoveryType) or data.discoveryType
+			end
+
+			v4.discovery_type = v5
+		end
+
+		if data.roles ~= nil then
+			local v5 = {}
+
+			for _, role in data.roles do
+				table.insert(v5, v.GroupMembersInputData_Role.jsonDecode(role))
+			end
+
+			v4.roles = v5
+		end
+
+		if data.selected_role_set_id ~= nil then
+			v4.selected_role_set_id = data.selected_role_set_id
+		end
+
+		if data.selectedRoleSetId ~= nil then
+			v4.selected_role_set_id = data.selectedRoleSetId
+		end
+
+		if data.members ~= nil then
+			local v5 = {}
+
+			for _, member in data.members do
+				table.insert(v5, v.GroupMembersInputData_Member.jsonDecode(member))
+			end
+
+			v4.members = v5
+		end
+
+		if data.next_cursor ~= nil then
+			v4.next_cursor = data.next_cursor
+		end
+
+		if data.nextCursor ~= nil then
+			v4.next_cursor = data.nextCursor
+		end
+
+		if data.viewer_can_chat ~= nil then
+			v4.viewer_can_chat = data.viewer_can_chat
+		end
+
+		if data.viewerCanChat ~= nil then
+			v4.viewer_can_chat = data.viewerCanChat
+		end
+
+		if data.config_key ~= nil then
+			v4.config_key = data.config_key
+		end
+
+		if data.configKey ~= nil then
+			v4.config_key = data.configKey
+		end
+
+		if data.surface_key ~= nil then
+			v4.surface_key = data.surface_key
+		end
+
+		if data.surfaceKey ~= nil then
+			v4.surface_key = data.surfaceKey
+		end
+
+		return v4
+	end
+
+	class158.descriptor = {
+		name = "GroupMembersInputData",
+		fullName = "roblox.apppageplatform.shared.v1beta1.GroupMembersInputData"
+	}
+
+	v.GroupMembersInputData = class158
+
+	typeRegistry.default:register(v.GroupMembersInputData)
+
+	local class159 = {}
+	class159.__index = class159
+
+	function class159.new(data)
+		local v4 = {
+			role_set_id = (data == nil or data.role_set_id == nil) and "" or data.role_set_id,
+			name = (data == nil or data.name == nil) and "" or data.name,
+			member_count = 0,
+			rank = 0,
+			is_base_role = 0
+		}
+		local v5
+
+		if not (data == nil or data.member_count == nil) then
+			v5 = data.member_count
+		end
+
+		v4.member_count = v5
+		v4.rank = (data == nil or data.rank == nil) and 0 or data.rank
+		v4.is_base_role = data ~= nil and data.is_base_role ~= nil and data.is_base_role
+		return (setmetatable(v4, class159))
+	end
+
+	function class159:encode()
+		local v4 = buffer.create(0)
+		local v5 = 0
+
+		if self.role_set_id ~= nil and self.role_set_id ~= "" then
+			local v6, v7 = proto.writeTag(v4, v5, 1, proto.wireTypes.lengthDelimited)
+			v4, v5 = proto.writeString(v6, v7, self.role_set_id)
+		end
+
+		if self.name ~= nil and self.name ~= "" then
+			local v6, v7 = proto.writeTag(v4, v5, 2, proto.wireTypes.lengthDelimited)
+			v4, v5 = proto.writeString(v6, v7, self.name)
+		end
+
+		if self.member_count ~= nil then
+			local v6, v7 = proto.writeTag(v4, v5, 3, proto.wireTypes.varint)
+			v4, v5 = proto.writeVarInt(v6, v7, self.member_count)
+		end
+
+		if self.rank ~= nil and self.rank ~= 0 then
+			local v6, v7 = proto.writeTag(v4, v5, 4, proto.wireTypes.varint)
+			v4, v5 = proto.writeVarInt(v6, v7, self.rank)
+		end
+
+		if self.is_base_role then
+			local v6, v7 = proto.writeTag(v4, v5, 5, proto.wireTypes.varint)
+			v4, v5 = proto.writeVarInt(v6, v7, self.is_base_role and 1 or 0)
+		end
+
+		local buf = buffer.create(v5)
+		buffer.copy(buf, 0, v4, 0, v5)
+		return buf
+	end
+
+	function class159.decode(buf: buffer)
+		local result = class159.new()
+		local v4 = 0
+
+		while v4 < buffer.len(buf) do
+			local v5, v6
+			v5, v6, v4 = proto.readTag(buf, v4)
+
+			if v6 == proto.wireTypes.varint then
+				if v5 == 3 then
+					local v7
+					v7, v4 = proto.readVarIntI64(buf, v4)
+					result.member_count = v7
+				elseif v5 == 4 then
+					local v7
+					v7, v4 = proto.readVarIntI32(buf, v4)
+					result.rank = v7
+				elseif v5 == 5 then
+					local v7
+					v7, v4 = proto.readVarInt(buf, v4)
+					result.is_base_role = v7 ~= 0
+				else
+					local v7
+					v7, v4 = proto.readVarInt(buf, v4)
+				end
+			elseif v6 == proto.wireTypes.lengthDelimited then
+				if v5 == 1 then
+					local v7
+					v7, v4 = proto.readBuffer(buf, v4)
+					result.role_set_id = buffer.tostring(v7)
+				elseif v5 == 2 then
+					local v7
+					v7, v4 = proto.readBuffer(buf, v4)
+					result.name = buffer.tostring(v7)
+				else
+					local varInt, v7 = proto.readVarInt(buf, v4)
+
+					v4 = v7 + varInt
+				end
+			elseif v6 == proto.wireTypes.i32 then
+				local v7
+				v7, v4 = proto.readFixed32(buf, v4)
+			elseif v6 == proto.wireTypes.i64 then
+				local v7
+				v7, v4 = proto.readFixed64(buf, v4)
+			else
+				error("Unsupported wire type: " .. v6)
+			end
+		end
+
+		return result
+	end
+
+	function class159:jsonEncode()
+		local v4 = {}
+
+		if self.role_set_id ~= nil and self.role_set_id ~= "" then
+			v4.roleSetId = self.role_set_id
+		end
+
+		if self.name ~= nil and self.name ~= "" then
+			v4.name = self.name
+		end
+
+		if self.member_count ~= nil then
+			v4.memberCount = self.member_count
+		end
+
+		if self.rank ~= nil and self.rank ~= 0 then
+			v4.rank = self.rank
+		end
+
+		if self.is_base_role then
+			v4.isBaseRole = self.is_base_role
+		end
+
+		return v4
+	end
+
+	function class159.jsonDecode(data)
+		local v4 = class159.new()
+
+		if data.role_set_id ~= nil then
+			v4.role_set_id = data.role_set_id
+		end
+
+		if data.roleSetId ~= nil then
+			v4.role_set_id = data.roleSetId
+		end
+
+		if data.name ~= nil then
+			v4.name = data.name
+		end
+
+		if data.member_count ~= nil then
+			v4.member_count = data.member_count
+		end
+
+		if data.memberCount ~= nil then
+			v4.member_count = data.memberCount
+		end
+
+		if data.rank ~= nil then
+			v4.rank = data.rank
+		end
+
+		if data.is_base_role ~= nil then
+			v4.is_base_role = data.is_base_role
+		end
+
+		if data.isBaseRole ~= nil then
+			v4.is_base_role = data.isBaseRole
+		end
+
+		return v4
+	end
+
+	class159.descriptor = {
+		name = "GroupMembersInputData_Role",
+		fullName = "roblox.apppageplatform.shared.v1beta1.Role"
+	}
+
+	v.GroupMembersInputData_Role = class159
+
+	typeRegistry.default:register(v.GroupMembersInputData_Role)
+
+	local class160 = {}
+	class160.__index = class160
+
+	function class160.new(data)
+		local v4 = {
+			user_id = (data == nil or data.user_id == nil) and "" or data.user_id,
+			is_owner = data ~= nil and data.is_owner ~= nil and data.is_owner,
+			viewer_action = 0
+		}
+		local v6
+
+		if data == nil or data.viewer_action == nil then
+			v6 = assert(v.GroupMemberViewerAction.fromNumber(0), "Enum has no 0 default")
+		else
+			v6 = data.viewer_action
+		end
+
+		v4.viewer_action = v6
+		return (setmetatable(v4, class160))
+	end
+
+	function class160:encode()
+		local v4 = buffer.create(0)
+		local v5 = 0
+
+		if self.user_id ~= nil and self.user_id ~= "" then
+			local v6, v7 = proto.writeTag(v4, v5, 1, proto.wireTypes.lengthDelimited)
+			v4, v5 = proto.writeString(v6, v7, self.user_id)
+		end
+
+		if self.is_owner then
+			local v6, v7 = proto.writeTag(v4, v5, 2, proto.wireTypes.varint)
+			v4, v5 = proto.writeVarInt(v6, v7, self.is_owner and 1 or 0)
+		end
+
+		if
+			self.viewer_action ~= nil
+			and (self.viewer_action ~= nil and self.viewer_action ~= 0 or self.viewer_action ~= v.GroupMemberViewerAction.fromNumber(0))
+		then
+			local v6, v7 = proto.writeTag(v4, v5, 3, proto.wireTypes.varint)
+
+			v4, v5 = proto.writeVarInt(v6, v7, v.GroupMemberViewerAction.toNumber(self.viewer_action))
+		end
+
+		local buf = buffer.create(v5)
+		buffer.copy(buf, 0, v4, 0, v5)
+		return buf
+	end
+
+	function class160.decode(buf: buffer)
+		local result = class160.new()
+		local v4 = 0
+
+		while v4 < buffer.len(buf) do
+			local v5, v6
+			v5, v6, v4 = proto.readTag(buf, v4)
+
+			if v6 == proto.wireTypes.varint then
+				if v5 == 2 then
+					local v7
+					v7, v4 = proto.readVarInt(buf, v4)
+					result.is_owner = v7 ~= 0
+				elseif v5 == 3 then
+					local v7
+					v7, v4 = proto.readVarIntI32(buf, v4)
+					result.viewer_action = v.GroupMemberViewerAction.fromNumber(v7) or v7
+				else
+					local v7
+					v7, v4 = proto.readVarInt(buf, v4)
+				end
+			elseif v6 == proto.wireTypes.lengthDelimited then
+				if v5 == 1 then
+					local v7
+					v7, v4 = proto.readBuffer(buf, v4)
+					result.user_id = buffer.tostring(v7)
+				else
+					local varInt, v7 = proto.readVarInt(buf, v4)
+
+					v4 = v7 + varInt
+				end
+			elseif v6 == proto.wireTypes.i32 then
+				local v7
+				v7, v4 = proto.readFixed32(buf, v4)
+			elseif v6 == proto.wireTypes.i64 then
+				local v7
+				v7, v4 = proto.readFixed64(buf, v4)
+			else
+				error("Unsupported wire type: " .. v6)
+			end
+		end
+
+		return result
+	end
+
+	function class160:jsonEncode()
+		local v4 = {}
+
+		if self.user_id ~= nil and self.user_id ~= "" then
+			v4.userId = self.user_id
+		end
+
+		if self.is_owner then
+			v4.isOwner = self.is_owner
+		end
+
+		if
+			self.viewer_action == nil
+			or (self.viewer_action == nil or self.viewer_action == 0)
+			and self.viewer_action == v.GroupMemberViewerAction.fromNumber(0)
+		then
+			return v4
+		end
+
+		local v5
+
+		if typeof(self.viewer_action) == "number" then
+			v5 = self.viewer_action
+		else
+			v5 = v.GroupMemberViewerAction.toNumber(self.viewer_action)
+		end
+
+		v4.viewerAction = v5
+
+		return v4
+	end
+
+	function class160.jsonDecode(data)
+		local v4 = class160.new()
+
+		if data.user_id ~= nil then
+			v4.user_id = data.user_id
+		end
+
+		if data.userId ~= nil then
+			v4.user_id = data.userId
+		end
+
+		if data.is_owner ~= nil then
+			v4.is_owner = data.is_owner
+		end
+
+		if data.isOwner ~= nil then
+			v4.is_owner = data.isOwner
+		end
+
+		if data.viewer_action ~= nil then
+			local v5
+
+			if typeof(data.viewer_action) == "number" then
+				v5 = v.GroupMemberViewerAction.fromNumber(data.viewer_action) or data.viewer_action
+			else
+				v5 = v.GroupMemberViewerAction.fromName(data.viewer_action) or data.viewer_action
+			end
+
+			v4.viewer_action = v5
+		end
+
+		if data.viewerAction == nil then
+			return v4
+		end
+
+		local v5
+
+		if typeof(data.viewerAction) == "number" then
+			v5 = v.GroupMemberViewerAction.fromNumber(data.viewerAction) or data.viewerAction
+		else
+			v5 = v.GroupMemberViewerAction.fromName(data.viewerAction) or data.viewerAction
+		end
+
+		v4.viewer_action = v5
+
+		return v4
+	end
+
+	class160.descriptor = {
+		name = "GroupMembersInputData_Member",
+		fullName = "roblox.apppageplatform.shared.v1beta1.Member"
+	}
+
+	v.GroupMembersInputData_Member = class160
+
+	typeRegistry.default:register(v.GroupMembersInputData_Member)
+
+	local class161 = {}
+	class161.__index = class161
+
+	function class161.new(data)
 		local v4 = {
 			community_id = (data == nil or data.community_id == nil) and "" or data.community_id,
 			announcement_id = (data == nil or data.announcement_id == nil) and "" or data.announcement_id,
@@ -30394,10 +31365,10 @@ do
 		end
 
 		v4.created_time = v7
-		return (setmetatable(v4, class158))
+		return (setmetatable(v4, class161))
 	end
 
-	function class158:encode()
+	function class161:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -30452,8 +31423,8 @@ do
 		return buf
 	end
 
-	function class158.decode(buf: buffer)
-		local result = class158.new()
+	function class161.decode(buf: buffer)
+		local result = class161.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -30519,7 +31490,7 @@ do
 		return result
 	end
 
-	function class158:jsonEncode()
+	function class161:jsonEncode()
 		local v4 = {}
 
 		if self.community_id ~= nil and self.community_id ~= "" then
@@ -30561,8 +31532,8 @@ do
 		return v4
 	end
 
-	function class158.jsonDecode(data)
-		local v4 = class158.new()
+	function class161.jsonDecode(data)
+		local v4 = class161.new()
 
 		if data.community_id ~= nil then
 			v4.community_id = data.community_id
@@ -30631,19 +31602,19 @@ do
 		return v4
 	end
 
-	class158.descriptor = {
+	class161.descriptor = {
 		name = "CommunityAnnouncementInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.CommunityAnnouncementInputData"
 	}
 
-	v.CommunityAnnouncementInputData = class158
+	v.CommunityAnnouncementInputData = class161
 
 	typeRegistry.default:register(v.CommunityAnnouncementInputData)
 
-	local class159 = {}
-	class159.__index = class159
+	local class162 = {}
+	class162.__index = class162
 
-	function class159.new(data)
+	function class162.new(data)
 		local v4 = {
 			reaction_type = (data == nil or data.reaction_type == nil) and "" or data.reaction_type,
 			reaction_count = 0,
@@ -30661,10 +31632,10 @@ do
 		v4.has_user_applied_reaction = data ~= nil
 			and data.has_user_applied_reaction ~= nil
 			and data.has_user_applied_reaction
-		return (setmetatable(v4, class159))
+		return (setmetatable(v4, class162))
 	end
 
-	function class159:encode()
+	function class162:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -30693,8 +31664,8 @@ do
 		return buf
 	end
 
-	function class159.decode(buf: buffer)
-		local result = class159.new()
+	function class162.decode(buf: buffer)
+		local result = class162.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -30742,7 +31713,7 @@ do
 		return result
 	end
 
-	function class159:jsonEncode()
+	function class162:jsonEncode()
 		local v4 = {}
 
 		if self.reaction_type ~= nil and self.reaction_type ~= "" then
@@ -30764,8 +31735,8 @@ do
 		return v4
 	end
 
-	function class159.jsonDecode(data)
-		local v4 = class159.new()
+	function class162.jsonDecode(data)
+		local v4 = class162.new()
 
 		if data.reaction_type ~= nil then
 			v4.reaction_type = data.reaction_type
@@ -30802,26 +31773,26 @@ do
 		return v4
 	end
 
-	class159.descriptor = {
+	class162.descriptor = {
 		name = "ReactionInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.ReactionInputData"
 	}
 
-	v.ReactionInputData = class159
+	v.ReactionInputData = class162
 
 	typeRegistry.default:register(v.ReactionInputData)
 
-	local class160 = {}
-	class160.__index = class160
+	local class163 = {}
+	class163.__index = class163
 
-	function class160.new(p)
+	function class163.new(p)
 		return (setmetatable({
 			reaction_type = (p == nil or p.reaction_type == nil) and "" or p.reaction_type,
 			emote_id = (p == nil or p.emote_id == nil) and "" or p.emote_id
-		}, class160))
+		}, class163))
 	end
 
-	function class160:encode()
+	function class163:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -30840,8 +31811,8 @@ do
 		return buf
 	end
 
-	function class160.decode(buf: buffer)
-		local result = class160.new()
+	function class163.decode(buf: buffer)
+		local result = class163.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -30879,7 +31850,7 @@ do
 		return result
 	end
 
-	function class160:jsonEncode()
+	function class163:jsonEncode()
 		local v4 = {}
 
 		if self.reaction_type ~= nil and self.reaction_type ~= "" then
@@ -30893,8 +31864,8 @@ do
 		return v4
 	end
 
-	function class160.jsonDecode(data)
-		local v4 = class160.new()
+	function class163.jsonDecode(data)
+		local v4 = class163.new()
 
 		if data.reaction_type ~= nil then
 			v4.reaction_type = data.reaction_type
@@ -30915,19 +31886,19 @@ do
 		return v4
 	end
 
-	class160.descriptor = {
+	class163.descriptor = {
 		name = "AvailableReactionInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.AvailableReactionInputData"
 	}
 
-	v.AvailableReactionInputData = class160
+	v.AvailableReactionInputData = class163
 
 	typeRegistry.default:register(v.AvailableReactionInputData)
 
-	local class161 = {}
-	class161.__index = class161
+	local class164 = {}
+	class164.__index = class164
 
-	function class161.new(data)
+	function class164.new(data)
 		local v4 = {
 			group_id = (data == nil or data.group_id == nil) and "" or data.group_id,
 			announcement_id = (data == nil or data.announcement_id == nil) and "" or data.announcement_id,
@@ -30980,10 +31951,10 @@ do
 		v4.available_reactions = (data == nil or data.available_reactions == nil) and {} or data.available_reactions
 		v4.reaction_entity_id = (data == nil or data.reaction_entity_id == nil) and "" or data.reaction_entity_id
 		v4.can_react = data ~= nil and data.can_react ~= nil and data.can_react
-		return (setmetatable(v4, class161))
+		return (setmetatable(v4, class164))
 	end
 
-	function class161:encode()
+	function class164:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -31075,8 +32046,8 @@ do
 		return buf
 	end
 
-	function class161.decode(buf: buffer)
-		local result = class161.new()
+	function class164.decode(buf: buffer)
+		local result = class164.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -31168,7 +32139,7 @@ do
 		return result
 	end
 
-	function class161:jsonEncode()
+	function class164:jsonEncode()
 		local v4 = {}
 
 		if self.group_id ~= nil and self.group_id ~= "" then
@@ -31246,8 +32217,8 @@ do
 		return v4
 	end
 
-	function class161.jsonDecode(data)
-		local v4 = class161.new()
+	function class164.jsonDecode(data)
+		local v4 = class164.new()
 
 		if data.group_id ~= nil then
 			v4.group_id = data.group_id
@@ -31378,19 +32349,19 @@ do
 		return v4
 	end
 
-	class161.descriptor = {
+	class164.descriptor = {
 		name = "GroupAnnouncementInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.GroupAnnouncementInputData"
 	}
 
-	v.GroupAnnouncementInputData = class161
+	v.GroupAnnouncementInputData = class164
 
 	typeRegistry.default:register(v.GroupAnnouncementInputData)
 
-	local class162 = {}
-	class162.__index = class162
+	local class165 = {}
+	class165.__index = class165
 
-	function class162.new(data)
+	function class165.new(data)
 		local v4 = {
 			section_map = (data == nil or data.section_map == nil) and {} or data.section_map,
 			section_order = (data == nil or data.section_order == nil) and {} or data.section_order,
@@ -31464,10 +32435,10 @@ do
 		end
 
 		v4.analytics = v13
-		return (setmetatable(v4, class162))
+		return (setmetatable(v4, class165))
 	end
 
-	function class162:encode()
+	function class165:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -31546,8 +32517,8 @@ do
 		return buf
 	end
 
-	function class162.decode(buf: buffer)
-		local result = class162.new()
+	function class165.decode(buf: buffer)
+		local result = class165.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -31628,7 +32599,7 @@ do
 		return result
 	end
 
-	function class162:jsonEncode()
+	function class165:jsonEncode()
 		local v4 = {}
 
 		if self.section_map ~= nil and next(self.section_map) ~= nil then
@@ -31690,8 +32661,8 @@ do
 		return v4
 	end
 
-	function class162.jsonDecode(data)
-		local v4 = class162.new()
+	function class165.jsonDecode(data)
+		local v4 = class165.new()
 
 		if data.section_map ~= nil then
 			local v5 = {}
@@ -31796,19 +32767,19 @@ do
 		return v4
 	end
 
-	class162.descriptor = {
+	class165.descriptor = {
 		name = "BuyRobuxPageInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.BuyRobuxPageInputData"
 	}
 
-	v.BuyRobuxPageInputData = class162
+	v.BuyRobuxPageInputData = class165
 
 	typeRegistry.default:register(v.BuyRobuxPageInputData)
 
-	local class163 = {}
-	class163.__index = class163
+	local class166 = {}
+	class166.__index = class166
 
-	function class163.new(p)
+	function class166.new(p)
 		local v4 = {
 			key = (p == nil or p.key == nil) and "" or p.key,
 			value = 0
@@ -31820,10 +32791,10 @@ do
 		end
 
 		v4.value = v5
-		return (setmetatable(v4, class163))
+		return (setmetatable(v4, class166))
 	end
 
-	function class163:encode()
+	function class166:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -31843,8 +32814,8 @@ do
 		return buf
 	end
 
-	function class163.decode(buf: buffer)
-		local result = class163.new()
+	function class166.decode(buf: buffer)
+		local result = class166.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -31882,7 +32853,7 @@ do
 		return result
 	end
 
-	function class163:jsonEncode()
+	function class166:jsonEncode()
 		local v4 = {}
 
 		if self.key ~= nil and self.key ~= "" then
@@ -31896,8 +32867,8 @@ do
 		return v4
 	end
 
-	function class163.jsonDecode(p)
-		local v4 = class163.new()
+	function class166.jsonDecode(p)
+		local v4 = class166.new()
 
 		if p.key ~= nil then
 			v4.key = p.key
@@ -31910,29 +32881,29 @@ do
 		return v4
 	end
 
-	class163.descriptor = {
+	class166.descriptor = {
 		name = "BuyRobuxPageInputData_SectionMapEntry",
 		fullName = "roblox.apppageplatform.shared.v1beta1.SectionMapEntry"
 	}
 
-	v.BuyRobuxPageInputData_SectionMapEntry = class163
+	v.BuyRobuxPageInputData_SectionMapEntry = class166
 
 	typeRegistry.default:register(v.BuyRobuxPageInputData_SectionMapEntry)
 
-	local class164 = {}
-	class164.__index = class164
+	local class167 = {}
+	class167.__index = class167
 
-	function class164.new(data)
+	function class167.new(data)
 		return (setmetatable({
 			section_names = (data == nil or data.section_names == nil) and "" or data.section_names,
 			robux_package_ids = (data == nil or data.robux_package_ids == nil) and "" or data.robux_package_ids,
 			subscription_product_ids = (data == nil or data.subscription_product_ids == nil) and "" or data.subscription_product_ids,
 			limited_time_bonus_item_ids = (data == nil or data.limited_time_bonus_item_ids == nil) and "" or data.limited_time_bonus_item_ids,
 			personalized_bonus_item = (data == nil or data.personalized_bonus_item == nil) and "" or data.personalized_bonus_item
-		}, class164))
+		}, class167))
 	end
 
-	function class164:encode()
+	function class167:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -31966,8 +32937,8 @@ do
 		return buf
 	end
 
-	function class164.decode(buf: buffer)
-		local result = class164.new()
+	function class167.decode(buf: buffer)
+		local result = class167.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -32017,7 +32988,7 @@ do
 		return result
 	end
 
-	function class164:jsonEncode()
+	function class167:jsonEncode()
 		local v4 = {}
 
 		if self.section_names ~= nil and self.section_names ~= "" then
@@ -32043,8 +33014,8 @@ do
 		return v4
 	end
 
-	function class164.jsonDecode(data)
-		local v4 = class164.new()
+	function class167.jsonDecode(data)
+		local v4 = class167.new()
 
 		if data.section_names ~= nil then
 			v4.section_names = data.section_names
@@ -32089,26 +33060,26 @@ do
 		return v4
 	end
 
-	class164.descriptor = {
+	class167.descriptor = {
 		name = "BuyRobuxPageAnalyticsData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.BuyRobuxPageAnalyticsData"
 	}
 
-	v.BuyRobuxPageAnalyticsData = class164
+	v.BuyRobuxPageAnalyticsData = class167
 
 	typeRegistry.default:register(v.BuyRobuxPageAnalyticsData)
 
-	local class165 = {}
-	class165.__index = class165
+	local class168 = {}
+	class168.__index = class168
 
-	function class165.new(p)
+	function class168.new(p)
 		return (setmetatable({
 			title = (p == nil or p.title == nil) and "" or p.title,
 			items = (p == nil or p.items == nil) and {} or p.items
-		}, class165))
+		}, class168))
 	end
 
-	function class165:encode()
+	function class168:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -32130,8 +33101,8 @@ do
 		return buf
 	end
 
-	function class165.decode(buf: buffer)
-		local result = class165.new()
+	function class168.decode(buf: buffer)
+		local result = class168.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -32169,7 +33140,7 @@ do
 		return result
 	end
 
-	function class165:jsonEncode()
+	function class168:jsonEncode()
 		local v4 = {}
 
 		if self.title ~= nil and self.title ~= "" then
@@ -32191,8 +33162,8 @@ do
 		return v4
 	end
 
-	function class165.jsonDecode(p)
-		local v4 = class165.new()
+	function class168.jsonDecode(p)
+		local v4 = class168.new()
 
 		if p.title ~= nil then
 			v4.title = p.title
@@ -32213,19 +33184,19 @@ do
 		return v4
 	end
 
-	class165.descriptor = {
+	class168.descriptor = {
 		name = "BuyRobuxFaqInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.BuyRobuxFaqInputData"
 	}
 
-	v.BuyRobuxFaqInputData = class165
+	v.BuyRobuxFaqInputData = class168
 
 	typeRegistry.default:register(v.BuyRobuxFaqInputData)
 
-	local class166 = {}
-	class166.__index = class166
+	local class169 = {}
+	class169.__index = class169
 
-	function class166.new(p)
+	function class169.new(p)
 		local v4 = {
 			question = (p == nil or p.question == nil) and "" or p.question,
 			answer = 0
@@ -32237,10 +33208,10 @@ do
 		end
 
 		v4.answer = v5
-		return (setmetatable(v4, class166))
+		return (setmetatable(v4, class169))
 	end
 
-	function class166:encode()
+	function class169:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -32260,8 +33231,8 @@ do
 		return buf
 	end
 
-	function class166.decode(buf: buffer)
-		local result = class166.new()
+	function class169.decode(buf: buffer)
+		local result = class169.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -32299,7 +33270,7 @@ do
 		return result
 	end
 
-	function class166:jsonEncode()
+	function class169:jsonEncode()
 		local v4 = {}
 
 		if self.question ~= nil and self.question ~= "" then
@@ -32313,8 +33284,8 @@ do
 		return v4
 	end
 
-	function class166.jsonDecode(p)
-		local v4 = class166.new()
+	function class169.jsonDecode(p)
+		local v4 = class169.new()
 
 		if p.question ~= nil then
 			v4.question = p.question
@@ -32327,19 +33298,19 @@ do
 		return v4
 	end
 
-	class166.descriptor = {
+	class169.descriptor = {
 		name = "BuyRobuxFaqItemInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.BuyRobuxFaqItemInputData"
 	}
 
-	v.BuyRobuxFaqItemInputData = class166
+	v.BuyRobuxFaqItemInputData = class169
 
 	typeRegistry.default:register(v.BuyRobuxFaqItemInputData)
 
-	local class167 = {}
-	class167.__index = class167
+	local class170 = {}
+	class170.__index = class170
 
-	function class167.new(data)
+	function class170.new(data)
 		local v4 = {
 			is_primary = data ~= nil and data.is_primary ~= nil and data.is_primary,
 			title = (data == nil or data.title == nil) and "" or data.title,
@@ -32380,10 +33351,10 @@ do
 		end
 
 		v4.section = v10
-		return (setmetatable(v4, class167))
+		return (setmetatable(v4, class170))
 	end
 
-	function class167:encode()
+	function class170:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -32459,8 +33430,8 @@ do
 		return buf
 	end
 
-	function class167.decode(buf: buffer)
-		local result = class167.new()
+	function class170.decode(buf: buffer)
+		local result = class170.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -32572,7 +33543,7 @@ do
 		return result
 	end
 
-	function class167:jsonEncode()
+	function class170:jsonEncode()
 		local v4 = {}
 
 		if self.is_primary then
@@ -32643,8 +33614,8 @@ do
 		return v4
 	end
 
-	function class167.jsonDecode(data)
-		local v4 = class167.new()
+	function class170.jsonDecode(data)
+		local v4 = class170.new()
 
 		if data.is_primary ~= nil then
 			v4.is_primary = data.is_primary
@@ -32780,27 +33751,27 @@ do
 		return v4
 	end
 
-	class167.descriptor = {
+	class170.descriptor = {
 		name = "BuyRobuxSectionInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.BuyRobuxSectionInputData"
 	}
 
-	v.BuyRobuxSectionInputData = class167
+	v.BuyRobuxSectionInputData = class170
 
 	typeRegistry.default:register(v.BuyRobuxSectionInputData)
 
-	local class168 = {}
-	class168.__index = class168
+	local class171 = {}
+	class171.__index = class171
 
-	function class168.new(p)
+	function class171.new(p)
 		local v4 = {
 			has_inline_badges = p ~= nil and p.has_inline_badges ~= nil and p.has_inline_badges,
 			has_bonus_robux = p ~= nil and p.has_bonus_robux ~= nil and p.has_bonus_robux
 		}
-		return (setmetatable(v4, class168))
+		return (setmetatable(v4, class171))
 	end
 
-	function class168:encode()
+	function class171:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -32819,8 +33790,8 @@ do
 		return buf
 	end
 
-	function class168.decode(buf: buffer)
-		local result = class168.new()
+	function class171.decode(buf: buffer)
+		local result = class171.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -32858,7 +33829,7 @@ do
 		return result
 	end
 
-	function class168:jsonEncode()
+	function class171:jsonEncode()
 		local v4 = {}
 
 		if self.has_inline_badges then
@@ -32872,8 +33843,8 @@ do
 		return v4
 	end
 
-	function class168.jsonDecode(data)
-		local v4 = class168.new()
+	function class171.jsonDecode(data)
+		local v4 = class171.new()
 
 		if data.has_inline_badges ~= nil then
 			v4.has_inline_badges = data.has_inline_badges
@@ -32894,28 +33865,28 @@ do
 		return v4
 	end
 
-	class168.descriptor = {
+	class171.descriptor = {
 		name = "BuyRobuxPageProductSummaryInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.BuyRobuxPageProductSummaryInputData"
 	}
 
-	v.BuyRobuxPageProductSummaryInputData = class168
+	v.BuyRobuxPageProductSummaryInputData = class171
 
 	typeRegistry.default:register(v.BuyRobuxPageProductSummaryInputData)
 
-	local class169 = {}
-	class169.__index = class169
+	local class172 = {}
+	class172.__index = class172
 
-	function class169.new(data)
+	function class172.new(data)
 		local v4 = {
 			product_id = (data == nil or data.product_id == nil) and "" or data.product_id,
 			roblox_component = (data == nil or data.roblox_component == nil) and "" or data.roblox_component,
 			is_emphasized = data ~= nil and data.is_emphasized ~= nil and data.is_emphasized
 		}
-		return (setmetatable(v4, class169))
+		return (setmetatable(v4, class172))
 	end
 
-	function class169:encode()
+	function class172:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -32939,8 +33910,8 @@ do
 		return buf
 	end
 
-	function class169.decode(buf: buffer)
-		local result = class169.new()
+	function class172.decode(buf: buffer)
+		local result = class172.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -32984,7 +33955,7 @@ do
 		return result
 	end
 
-	function class169:jsonEncode()
+	function class172:jsonEncode()
 		local v4 = {}
 
 		if self.product_id ~= nil and self.product_id ~= "" then
@@ -33002,8 +33973,8 @@ do
 		return v4
 	end
 
-	function class169.jsonDecode(data)
-		local v4 = class169.new()
+	function class172.jsonDecode(data)
+		local v4 = class172.new()
 
 		if data.product_id ~= nil then
 			v4.product_id = data.product_id
@@ -33032,19 +34003,19 @@ do
 		return v4
 	end
 
-	class169.descriptor = {
+	class172.descriptor = {
 		name = "BuyRobuxProductItemInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.BuyRobuxProductItemInputData"
 	}
 
-	v.BuyRobuxProductItemInputData = class169
+	v.BuyRobuxProductItemInputData = class172
 
 	typeRegistry.default:register(v.BuyRobuxProductItemInputData)
 
-	local class170 = {}
-	class170.__index = class170
+	local class173 = {}
+	class173.__index = class173
 
-	function class170.new(data)
+	function class173.new(data)
 		local v4 = {
 			always_visible_products = (data == nil or data.always_visible_products == nil) and {} or data.always_visible_products,
 			collapsible_products = (data == nil or data.collapsible_products == nil) and {} or data.collapsible_products,
@@ -33083,10 +34054,10 @@ do
 
 		v4.show_more_text = (data == nil or data.show_more_text == nil) and "" or data.show_more_text
 		v4.show_less_text = (data == nil or data.show_less_text == nil) and "" or data.show_less_text
-		return (setmetatable(v4, class170))
+		return (setmetatable(v4, class173))
 	end
 
-	function class170:encode()
+	function class173:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -33145,8 +34116,8 @@ do
 		return buf
 	end
 
-	function class170.decode(buf: buffer)
-		local result = class170.new()
+	function class173.decode(buf: buffer)
+		local result = class173.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -33210,7 +34181,7 @@ do
 		return result
 	end
 
-	function class170:jsonEncode()
+	function class173:jsonEncode()
 		local v4 = {}
 
 		if self.always_visible_products ~= nil and #self.always_visible_products > 0 then
@@ -33271,8 +34242,8 @@ do
 		return v4
 	end
 
-	function class170.jsonDecode(data)
-		local v4 = class170.new()
+	function class173.jsonDecode(data)
+		local v4 = class173.new()
 
 		if data.always_visible_products ~= nil then
 			local v5 = {}
@@ -33381,29 +34352,29 @@ do
 		return v4
 	end
 
-	class170.descriptor = {
+	class173.descriptor = {
 		name = "BuyRobuxProductCollectionInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.BuyRobuxProductCollectionInputData"
 	}
 
-	v.BuyRobuxProductCollectionInputData = class170
+	v.BuyRobuxProductCollectionInputData = class173
 
 	typeRegistry.default:register(v.BuyRobuxProductCollectionInputData)
 
-	local class171 = {}
-	class171.__index = class171
+	local class174 = {}
+	class174.__index = class174
 
-	function class171.new(p)
+	function class174.new(p)
 		local v5
 
 		if not (p == nil or p.products == nil) then
 			v5 = p.products
 		end
 
-		return (setmetatable({ products = v5 }, class171))
+		return (setmetatable({ products = v5 }, class174))
 	end
 
-	function class171:encode()
+	function class174:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -33418,8 +34389,8 @@ do
 		return buf
 	end
 
-	function class171.decode(buf: buffer)
-		local result = class171.new()
+	function class174.decode(buf: buffer)
+		local result = class174.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -33453,7 +34424,7 @@ do
 		return result
 	end
 
-	function class171:jsonEncode()
+	function class174:jsonEncode()
 		local v4 = {}
 
 		if self.products ~= nil then
@@ -33463,8 +34434,8 @@ do
 		return v4
 	end
 
-	function class171.jsonDecode(p)
-		local v4 = class171.new()
+	function class174.jsonDecode(p)
+		local v4 = class174.new()
 
 		if p.products ~= nil then
 			v4.products = v.BuyRobuxProductCollectionInputData.jsonDecode(p.products)
@@ -33473,19 +34444,19 @@ do
 		return v4
 	end
 
-	class171.descriptor = {
+	class174.descriptor = {
 		name = "BuyRobuxProductsListSectionInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.BuyRobuxProductsListSectionInputData"
 	}
 
-	v.BuyRobuxProductsListSectionInputData = class171
+	v.BuyRobuxProductsListSectionInputData = class174
 
 	typeRegistry.default:register(v.BuyRobuxProductsListSectionInputData)
 
-	local class172 = {}
-	class172.__index = class172
+	local class175 = {}
+	class175.__index = class175
 
-	function class172.new(p)
+	function class175.new(p)
 		local v5
 
 		if not (p == nil or p.products == nil) then
@@ -33496,10 +34467,10 @@ do
 			products = v5,
 			bonus_ids = (p == nil or p.bonus_ids == nil) and {} or p.bonus_ids
 		}
-		return (setmetatable(v4, class172))
+		return (setmetatable(v4, class175))
 	end
 
-	function class172:encode()
+	function class175:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -33521,8 +34492,8 @@ do
 		return buf
 	end
 
-	function class172.decode(buf: buffer)
-		local result = class172.new()
+	function class175.decode(buf: buffer)
+		local result = class175.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -33560,7 +34531,7 @@ do
 		return result
 	end
 
-	function class172:jsonEncode()
+	function class175:jsonEncode()
 		local v4 = {}
 
 		if self.products ~= nil then
@@ -33582,8 +34553,8 @@ do
 		return v4
 	end
 
-	function class172.jsonDecode(data)
-		local v4 = class172.new()
+	function class175.jsonDecode(data)
+		local v4 = class175.new()
 
 		if data.products ~= nil then
 			v4.products = v.BuyRobuxProductCollectionInputData.jsonDecode(data.products)
@@ -33614,26 +34585,26 @@ do
 		return v4
 	end
 
-	class172.descriptor = {
+	class175.descriptor = {
 		name = "BuyRobuxPersonalizedBonusSectionInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.BuyRobuxPersonalizedBonusSectionInputData"
 	}
 
-	v.BuyRobuxPersonalizedBonusSectionInputData = class172
+	v.BuyRobuxPersonalizedBonusSectionInputData = class175
 
 	typeRegistry.default:register(v.BuyRobuxPersonalizedBonusSectionInputData)
 
-	local class173 = {}
-	class173.__index = class173
+	local class176 = {}
+	class176.__index = class176
 
-	function class173.new(p)
+	function class176.new(p)
 		return (setmetatable({
 			gifting_url = (p == nil or p.gifting_url == nil) and "" or p.gifting_url,
 			button_text = (p == nil or p.button_text == nil) and "" or p.button_text
-		}, class173))
+		}, class176))
 	end
 
-	function class173:encode()
+	function class176:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -33652,8 +34623,8 @@ do
 		return buf
 	end
 
-	function class173.decode(buf: buffer)
-		local result = class173.new()
+	function class176.decode(buf: buffer)
+		local result = class176.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -33691,7 +34662,7 @@ do
 		return result
 	end
 
-	function class173:jsonEncode()
+	function class176:jsonEncode()
 		local v4 = {}
 
 		if self.gifting_url ~= nil and self.gifting_url ~= "" then
@@ -33705,8 +34676,8 @@ do
 		return v4
 	end
 
-	function class173.jsonDecode(data)
-		local v4 = class173.new()
+	function class176.jsonDecode(data)
+		local v4 = class176.new()
 
 		if data.gifting_url ~= nil then
 			v4.gifting_url = data.gifting_url
@@ -33727,27 +34698,27 @@ do
 		return v4
 	end
 
-	class173.descriptor = {
+	class176.descriptor = {
 		name = "BuyRobuxGiftSectionInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.BuyRobuxGiftSectionInputData"
 	}
 
-	v.BuyRobuxGiftSectionInputData = class173
+	v.BuyRobuxGiftSectionInputData = class176
 
 	typeRegistry.default:register(v.BuyRobuxGiftSectionInputData)
 
-	local class174 = {}
-	class174.__index = class174
+	local class177 = {}
+	class177.__index = class177
 
-	function class174.new(data)
+	function class177.new(data)
 		return (setmetatable({
 			redirect_url = (data == nil or data.redirect_url == nil) and "" or data.redirect_url,
 			button_text = (data == nil or data.button_text == nil) and "" or data.button_text,
 			title = (data == nil or data.title == nil) and "" or data.title
-		}, class174))
+		}, class177))
 	end
 
-	function class174:encode()
+	function class177:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -33771,8 +34742,8 @@ do
 		return buf
 	end
 
-	function class174.decode(buf: buffer)
-		local result = class174.new()
+	function class177.decode(buf: buffer)
+		local result = class177.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -33814,7 +34785,7 @@ do
 		return result
 	end
 
-	function class174:jsonEncode()
+	function class177:jsonEncode()
 		local v4 = {}
 
 		if self.redirect_url ~= nil and self.redirect_url ~= "" then
@@ -33832,8 +34803,8 @@ do
 		return v4
 	end
 
-	function class174.jsonDecode(data)
-		local v4 = class174.new()
+	function class177.jsonDecode(data)
+		local v4 = class177.new()
 
 		if data.redirect_url ~= nil then
 			v4.redirect_url = data.redirect_url
@@ -33858,19 +34829,19 @@ do
 		return v4
 	end
 
-	class174.descriptor = {
+	class177.descriptor = {
 		name = "BuyRobuxGiftCardSectionInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.BuyRobuxGiftCardSectionInputData"
 	}
 
-	v.BuyRobuxGiftCardSectionInputData = class174
+	v.BuyRobuxGiftCardSectionInputData = class177
 
 	typeRegistry.default:register(v.BuyRobuxGiftCardSectionInputData)
 
-	local class175 = {}
-	class175.__index = class175
+	local class178 = {}
+	class178.__index = class178
 
-	function class175.new(data)
+	function class178.new(data)
 		local v4 = {
 			pending_transfer_ids = (data == nil or data.pending_transfer_ids == nil) and {} or data.pending_transfer_ids,
 			robux_gift = 0,
@@ -33890,10 +34861,10 @@ do
 			or data.pending_transfers_text
 		v4.accept_transfers_text = (data == nil or data.accept_transfers_text == nil) and ""
 			or data.accept_transfers_text
-		return (setmetatable(v4, class175))
+		return (setmetatable(v4, class178))
 	end
 
-	function class175:encode()
+	function class178:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -33930,8 +34901,8 @@ do
 		return buf
 	end
 
-	function class175.decode(buf: buffer)
-		local result = class175.new()
+	function class178.decode(buf: buffer)
+		local result = class178.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -33981,7 +34952,7 @@ do
 		return result
 	end
 
-	function class175:jsonEncode()
+	function class178:jsonEncode()
 		local v4 = {}
 
 		if self.pending_transfer_ids ~= nil and #self.pending_transfer_ids > 0 then
@@ -34013,8 +34984,8 @@ do
 		return v4
 	end
 
-	function class175.jsonDecode(data)
-		local v4 = class175.new()
+	function class178.jsonDecode(data)
+		local v4 = class178.new()
 
 		if data.pending_transfer_ids ~= nil then
 			local pending_transfer_ids = {}
@@ -34071,19 +35042,19 @@ do
 		return v4
 	end
 
-	class175.descriptor = {
+	class178.descriptor = {
 		name = "BuyRobuxTransfersInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.BuyRobuxTransfersInputData"
 	}
 
-	v.BuyRobuxTransfersInputData = class175
+	v.BuyRobuxTransfersInputData = class178
 
 	typeRegistry.default:register(v.BuyRobuxTransfersInputData)
 
-	local class176 = {}
-	class176.__index = class176
+	local class179 = {}
+	class179.__index = class179
 
-	function class176.new(p)
+	function class179.new(p)
 		local v5
 
 		if not (p == nil or p.products == nil) then
@@ -34094,10 +35065,10 @@ do
 			products = v5,
 			learn_more_text = (p == nil or p.learn_more_text == nil) and "" or p.learn_more_text
 		}
-		return (setmetatable(v4, class176))
+		return (setmetatable(v4, class179))
 	end
 
-	function class176:encode()
+	function class179:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -34117,8 +35088,8 @@ do
 		return buf
 	end
 
-	function class176.decode(buf: buffer)
-		local result = class176.new()
+	function class179.decode(buf: buffer)
+		local result = class179.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -34156,7 +35127,7 @@ do
 		return result
 	end
 
-	function class176:jsonEncode()
+	function class179:jsonEncode()
 		local v4 = {}
 
 		if self.products ~= nil then
@@ -34170,8 +35141,8 @@ do
 		return v4
 	end
 
-	function class176.jsonDecode(data)
-		local v4 = class176.new()
+	function class179.jsonDecode(data)
+		local v4 = class179.new()
 
 		if data.products ~= nil then
 			v4.products = v.BuyRobuxProductCollectionInputData.jsonDecode(data.products)
@@ -34188,19 +35159,19 @@ do
 		return v4
 	end
 
-	class176.descriptor = {
+	class179.descriptor = {
 		name = "BuyRobuxSubscriptionSectionInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.BuyRobuxSubscriptionSectionInputData"
 	}
 
-	v.BuyRobuxSubscriptionSectionInputData = class176
+	v.BuyRobuxSubscriptionSectionInputData = class179
 
 	typeRegistry.default:register(v.BuyRobuxSubscriptionSectionInputData)
 
-	local class177 = {}
-	class177.__index = class177
+	local class180 = {}
+	class180.__index = class180
 
-	function class177.new(p)
+	function class180.new(p)
 		local v4 = {
 			cards = (p == nil or p.cards == nil) and {} or p.cards,
 			promotion_expiration_text = 0
@@ -34212,10 +35183,10 @@ do
 		end
 
 		v4.promotion_expiration_text = v5
-		return (setmetatable(v4, class177))
+		return (setmetatable(v4, class180))
 	end
 
-	function class177:encode()
+	function class180:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -34237,8 +35208,8 @@ do
 		return buf
 	end
 
-	function class177.decode(buf: buffer)
-		local result = class177.new()
+	function class180.decode(buf: buffer)
+		local result = class180.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -34276,7 +35247,7 @@ do
 		return result
 	end
 
-	function class177:jsonEncode()
+	function class180:jsonEncode()
 		local v4 = {}
 
 		if self.cards ~= nil and #self.cards > 0 then
@@ -34296,8 +35267,8 @@ do
 		return v4
 	end
 
-	function class177.jsonDecode(data)
-		local v4 = class177.new()
+	function class180.jsonDecode(data)
+		local v4 = class180.new()
 
 		if data.cards ~= nil then
 			local v5 = {}
@@ -34320,19 +35291,19 @@ do
 		return v4
 	end
 
-	class177.descriptor = {
+	class180.descriptor = {
 		name = "BuyRobuxLimitedTimeBonusSectionInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.BuyRobuxLimitedTimeBonusSectionInputData"
 	}
 
-	v.BuyRobuxLimitedTimeBonusSectionInputData = class177
+	v.BuyRobuxLimitedTimeBonusSectionInputData = class180
 
 	typeRegistry.default:register(v.BuyRobuxLimitedTimeBonusSectionInputData)
 
-	local class178 = {}
-	class178.__index = class178
+	local class181 = {}
+	class181.__index = class181
 
-	function class178.new(p)
+	function class181.new(p)
 		local v4 = {
 			bonus_id = (p == nil or p.bonus_id == nil) and "" or p.bonus_id,
 			products = 0
@@ -34344,10 +35315,10 @@ do
 		end
 
 		v4.products = v5
-		return (setmetatable(v4, class178))
+		return (setmetatable(v4, class181))
 	end
 
-	function class178:encode()
+	function class181:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -34367,8 +35338,8 @@ do
 		return buf
 	end
 
-	function class178.decode(buf: buffer)
-		local result = class178.new()
+	function class181.decode(buf: buffer)
+		local result = class181.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -34406,7 +35377,7 @@ do
 		return result
 	end
 
-	function class178:jsonEncode()
+	function class181:jsonEncode()
 		local v4 = {}
 
 		if self.bonus_id ~= nil and self.bonus_id ~= "" then
@@ -34420,8 +35391,8 @@ do
 		return v4
 	end
 
-	function class178.jsonDecode(data)
-		local v4 = class178.new()
+	function class181.jsonDecode(data)
+		local v4 = class181.new()
 
 		if data.bonus_id ~= nil then
 			v4.bonus_id = data.bonus_id
@@ -34438,29 +35409,29 @@ do
 		return v4
 	end
 
-	class178.descriptor = {
+	class181.descriptor = {
 		name = "BuyRobuxLimitedTimeBonusCardInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.BuyRobuxLimitedTimeBonusCardInputData"
 	}
 
-	v.BuyRobuxLimitedTimeBonusCardInputData = class178
+	v.BuyRobuxLimitedTimeBonusCardInputData = class181
 
 	typeRegistry.default:register(v.BuyRobuxLimitedTimeBonusCardInputData)
 
-	local class179 = {}
-	class179.__index = class179
+	local class182 = {}
+	class182.__index = class182
 
-	function class179.new(p)
+	function class182.new(p)
 		local v5
 
 		if not (p == nil or p.content == nil) then
 			v5 = p.content
 		end
 
-		return (setmetatable({ content = v5 }, class179))
+		return (setmetatable({ content = v5 }, class182))
 	end
 
-	function class179:encode()
+	function class182:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -34481,8 +35452,8 @@ do
 		return buf
 	end
 
-	function class179.decode(buf: buffer)
-		local result = class179.new()
+	function class182.decode(buf: buffer)
+		local result = class182.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -34526,7 +35497,7 @@ do
 		return result
 	end
 
-	function class179:jsonEncode()
+	function class182:jsonEncode()
 		local v4 = {}
 
 		if self.content == nil then
@@ -34545,8 +35516,8 @@ do
 		return v4
 	end
 
-	function class179.jsonDecode(data)
-		local v4 = class179.new()
+	function class182.jsonDecode(data)
+		local v4 = class182.new()
 
 		if data.featured_event ~= nil then
 			v4.content = {
@@ -34572,27 +35543,166 @@ do
 		return v4
 	end
 
-	class179.descriptor = {
+	class182.descriptor = {
 		name = "GroupEventsInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.GroupEventsInputData"
 	}
 
-	v.GroupEventsInputData = class179
+	v.GroupEventsInputData = class182
 
 	typeRegistry.default:register(v.GroupEventsInputData)
 
-	local class180 = {}
-	class180.__index = class180
+	local class183 = {}
+	class183.__index = class183
 
-	function class180.new(data)
+	function class183.new(data)
+		local v5
+
+		if not (data == nil or data.carousel == nil) then
+			v5 = data.carousel
+		end
+
+		local v4 = {
+			carousel = v5,
+			group_id = (data == nil or data.group_id == nil) and "" or data.group_id,
+			viewer_key = (data == nil or data.viewer_key == nil) and "" or data.viewer_key
+		}
+		return (setmetatable(v4, class183))
+	end
+
+	function class183:encode()
+		local v4 = buffer.create(0)
+		local v5 = 0
+
+		if self.carousel ~= nil then
+			local encoded = self.carousel:encode()
+			local v6, v7 = proto.writeTag(v4, v5, 1, proto.wireTypes.lengthDelimited)
+			v4, v5 = proto.writeBuffer(v6, v7, encoded, buffer.len(encoded))
+		end
+
+		if self.group_id ~= nil and self.group_id ~= "" then
+			local v6, v7 = proto.writeTag(v4, v5, 2, proto.wireTypes.lengthDelimited)
+			v4, v5 = proto.writeString(v6, v7, self.group_id)
+		end
+
+		if self.viewer_key ~= nil and self.viewer_key ~= "" then
+			local v6, v7 = proto.writeTag(v4, v5, 3, proto.wireTypes.lengthDelimited)
+			v4, v5 = proto.writeString(v6, v7, self.viewer_key)
+		end
+
+		local buf = buffer.create(v5)
+		buffer.copy(buf, 0, v4, 0, v5)
+		return buf
+	end
+
+	function class183.decode(buf: buffer)
+		local result = class183.new()
+		local v4 = 0
+
+		while v4 < buffer.len(buf) do
+			local v5, v6
+			v5, v6, v4 = proto.readTag(buf, v4)
+
+			if v6 == proto.wireTypes.varint then
+				local v7
+				v7, v4 = proto.readVarInt(buf, v4)
+			elseif v6 == proto.wireTypes.lengthDelimited then
+				if v5 == 1 then
+					local v7
+					v7, v4 = proto.readBuffer(buf, v4)
+					result.carousel = v.ExperienceCarouselInputData.decode(v7)
+				elseif v5 == 2 then
+					local v7
+					v7, v4 = proto.readBuffer(buf, v4)
+					result.group_id = buffer.tostring(v7)
+				elseif v5 == 3 then
+					local v7
+					v7, v4 = proto.readBuffer(buf, v4)
+					result.viewer_key = buffer.tostring(v7)
+				else
+					local varInt, v7 = proto.readVarInt(buf, v4)
+
+					v4 = v7 + varInt
+				end
+			elseif v6 == proto.wireTypes.i32 then
+				local v7
+				v7, v4 = proto.readFixed32(buf, v4)
+			elseif v6 == proto.wireTypes.i64 then
+				local v7
+				v7, v4 = proto.readFixed64(buf, v4)
+			else
+				error("Unsupported wire type: " .. v6)
+			end
+		end
+
+		return result
+	end
+
+	function class183:jsonEncode()
+		local v4 = {}
+
+		if self.carousel ~= nil then
+			v4.carousel = self.carousel:jsonEncode()
+		end
+
+		if self.group_id ~= nil and self.group_id ~= "" then
+			v4.groupId = self.group_id
+		end
+
+		if self.viewer_key ~= nil and self.viewer_key ~= "" then
+			v4.viewerKey = self.viewer_key
+		end
+
+		return v4
+	end
+
+	function class183.jsonDecode(data)
+		local v4 = class183.new()
+
+		if data.carousel ~= nil then
+			v4.carousel = v.ExperienceCarouselInputData.jsonDecode(data.carousel)
+		end
+
+		if data.group_id ~= nil then
+			v4.group_id = data.group_id
+		end
+
+		if data.groupId ~= nil then
+			v4.group_id = data.groupId
+		end
+
+		if data.viewer_key ~= nil then
+			v4.viewer_key = data.viewer_key
+		end
+
+		if data.viewerKey ~= nil then
+			v4.viewer_key = data.viewerKey
+		end
+
+		return v4
+	end
+
+	class183.descriptor = {
+		name = "GroupExperiencesInputData",
+		fullName = "roblox.apppageplatform.shared.v1beta1.GroupExperiencesInputData"
+	}
+
+	v.GroupExperiencesInputData = class183
+
+	typeRegistry.default:register(v.GroupExperiencesInputData)
+
+	local class184 = {}
+	class184.__index = class184
+
+	function class184.new(data)
 		return (setmetatable({
 			group_id = (data == nil or data.group_id == nil) and "" or data.group_id,
 			see_all_url = (data == nil or data.see_all_url == nil) and "" or data.see_all_url,
 			posts = (data == nil or data.posts == nil) and {} or data.posts
-		}, class180))
+		}, class184))
 	end
 
-	function class180:encode()
+	function class184:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -34619,8 +35729,8 @@ do
 		return buf
 	end
 
-	function class180.decode(buf: buffer)
-		local result = class180.new()
+	function class184.decode(buf: buffer)
+		local result = class184.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -34662,7 +35772,7 @@ do
 		return result
 	end
 
-	function class180:jsonEncode()
+	function class184:jsonEncode()
 		local v4 = {}
 
 		if self.group_id ~= nil and self.group_id ~= "" then
@@ -34688,8 +35798,8 @@ do
 		return v4
 	end
 
-	function class180.jsonDecode(data)
-		local v4 = class180.new()
+	function class184.jsonDecode(data)
+		local v4 = class184.new()
 
 		if data.group_id ~= nil then
 			v4.group_id = data.group_id
@@ -34722,19 +35832,19 @@ do
 		return v4
 	end
 
-	class180.descriptor = {
+	class184.descriptor = {
 		name = "GroupForumsDiscoveryInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.GroupForumsDiscoveryInputData"
 	}
 
-	v.GroupForumsDiscoveryInputData = class180
+	v.GroupForumsDiscoveryInputData = class184
 
 	typeRegistry.default:register(v.GroupForumsDiscoveryInputData)
 
-	local class181 = {}
-	class181.__index = class181
+	local class185 = {}
+	class185.__index = class185
 
-	function class181.new(data)
+	function class185.new(data)
 		local v4 = {
 			post_id = (data == nil or data.post_id == nil) and "" or data.post_id,
 			post_short_id = (data == nil or data.post_short_id == nil) and "" or data.post_short_id,
@@ -34766,10 +35876,10 @@ do
 		end
 
 		v4.created_time = v6
-		return (setmetatable(v4, class181))
+		return (setmetatable(v4, class185))
 	end
 
-	function class181:encode()
+	function class185:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -34844,8 +35954,8 @@ do
 		return buf
 	end
 
-	function class181.decode(buf: buffer)
-		local result = class181.new()
+	function class185.decode(buf: buffer)
+		local result = class185.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -34929,7 +36039,7 @@ do
 		return result
 	end
 
-	function class181:jsonEncode()
+	function class185:jsonEncode()
 		local v4 = {}
 
 		if self.post_id ~= nil and self.post_id ~= "" then
@@ -34987,8 +36097,8 @@ do
 		return v4
 	end
 
-	function class181.jsonDecode(data)
-		local v4 = class181.new()
+	function class185.jsonDecode(data)
+		local v4 = class185.new()
 
 		if data.post_id ~= nil then
 			v4.post_id = data.post_id
@@ -35089,19 +36199,19 @@ do
 		return v4
 	end
 
-	class181.descriptor = {
+	class185.descriptor = {
 		name = "GroupForumsDiscoveryInputData_PostPreview",
 		fullName = "roblox.apppageplatform.shared.v1beta1.PostPreview"
 	}
 
-	v.GroupForumsDiscoveryInputData_PostPreview = class181
+	v.GroupForumsDiscoveryInputData_PostPreview = class185
 
 	typeRegistry.default:register(v.GroupForumsDiscoveryInputData_PostPreview)
 
-	local class182 = {}
-	class182.__index = class182
+	local class186 = {}
+	class186.__index = class186
 
-	function class182.new(data)
+	function class186.new(data)
 		local v5
 
 		if data == nil or data.target_type == nil then
@@ -35214,10 +36324,10 @@ do
 
 		v4.album_art_asset_id = v17
 		v4.target_key = (data == nil or data.target_key == nil) and "" or data.target_key
-		return (setmetatable(v4, class182))
+		return (setmetatable(v4, class186))
 	end
 
-	function class182:encode()
+	function class186:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -35312,8 +36422,8 @@ do
 		return buf
 	end
 
-	function class182.decode(buf: buffer)
-		local result = class182.new()
+	function class186.decode(buf: buffer)
+		local result = class186.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -35409,7 +36519,7 @@ do
 		return result
 	end
 
-	function class182:jsonEncode()
+	function class186:jsonEncode()
 		local v4 = {}
 
 		if
@@ -35496,8 +36606,8 @@ do
 		return v4
 	end
 
-	function class182.jsonDecode(data)
-		local v4 = class182.new()
+	function class186.jsonDecode(data)
+		local v4 = class186.new()
 
 		if data.target_type ~= nil then
 			local v5
@@ -35650,19 +36760,19 @@ do
 		return v4
 	end
 
-	class182.descriptor = {
+	class186.descriptor = {
 		name = "UserLibraryTargetRow",
 		fullName = "roblox.apppageplatform.shared.v1beta1.UserLibraryTargetRow"
 	}
 
-	v.UserLibraryTargetRow = class182
+	v.UserLibraryTargetRow = class186
 
 	typeRegistry.default:register(v.UserLibraryTargetRow)
 
-	local class183 = {}
-	class183.__index = class183
+	local class187 = {}
+	class187.__index = class187
 
-	function class183.new(data)
+	function class187.new(data)
 		local v4 = {
 			collection_id = (data == nil or data.collection_id == nil) and "" or data.collection_id,
 			collection_name = (data == nil or data.collection_name == nil) and "" or data.collection_name,
@@ -35728,10 +36838,10 @@ do
 		end
 
 		v4.thumb_4 = v11
-		return (setmetatable(v4, class183))
+		return (setmetatable(v4, class187))
 	end
 
-	function class183:encode()
+	function class187:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -35793,8 +36903,8 @@ do
 		return buf
 	end
 
-	function class183.decode(buf: buffer)
-		local result = class183.new()
+	function class187.decode(buf: buffer)
+		local result = class187.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -35866,7 +36976,7 @@ do
 		return result
 	end
 
-	function class183:jsonEncode()
+	function class187:jsonEncode()
 		local v4 = {}
 
 		if self.collection_id ~= nil and self.collection_id ~= "" then
@@ -35923,8 +37033,8 @@ do
 		return v4
 	end
 
-	function class183.jsonDecode(data)
-		local v4 = class183.new()
+	function class187.jsonDecode(data)
+		local v4 = class187.new()
 
 		if data.collection_id ~= nil then
 			v4.collection_id = data.collection_id
@@ -36025,29 +37135,29 @@ do
 		return v4
 	end
 
-	class183.descriptor = {
+	class187.descriptor = {
 		name = "UserLibraryCollectionRow",
 		fullName = "roblox.apppageplatform.shared.v1beta1.UserLibraryCollectionRow"
 	}
 
-	v.UserLibraryCollectionRow = class183
+	v.UserLibraryCollectionRow = class187
 
 	typeRegistry.default:register(v.UserLibraryCollectionRow)
 
-	local class184 = {}
-	class184.__index = class184
+	local class188 = {}
+	class188.__index = class188
 
-	function class184.new(data)
+	function class188.new(data)
 		return (setmetatable({
 			collections = (data == nil or data.collections == nil) and {} or data.collections,
 			games = (data == nil or data.games == nil) and {} or data.games,
 			avatars = (data == nil or data.avatars == nil) and {} or data.avatars,
 			avatar_items = (data == nil or data.avatar_items == nil) and {} or data.avatar_items,
 			songs = (data == nil or data.songs == nil) and {} or data.songs
-		}, class184))
+		}, class188))
 	end
 
-	function class184:encode()
+	function class188:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -36096,8 +37206,8 @@ do
 		return buf
 	end
 
-	function class184.decode(buf: buffer)
-		local v4 = class184.new()
+	function class188.decode(buf: buffer)
+		local v4 = class188.new()
 		local v5 = 0
 
 		while v5 < buffer.len(buf) do
@@ -36147,7 +37257,7 @@ do
 		return v4
 	end
 
-	function class184:jsonEncode()
+	function class188:jsonEncode()
 		local v4 = {}
 
 		if self.collections ~= nil and #self.collections > 0 then
@@ -36205,8 +37315,8 @@ do
 		return v4
 	end
 
-	function class184.jsonDecode(data)
-		local v4 = class184.new()
+	function class188.jsonDecode(data)
+		local v4 = class188.new()
 
 		if data.collections ~= nil then
 			local v5 = {}
@@ -36273,19 +37383,19 @@ do
 		return v4
 	end
 
-	class184.descriptor = {
+	class188.descriptor = {
 		name = "UserLibraryOverviewInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.UserLibraryOverviewInputData"
 	}
 
-	v.UserLibraryOverviewInputData = class184
+	v.UserLibraryOverviewInputData = class188
 
 	typeRegistry.default:register(v.UserLibraryOverviewInputData)
 
-	local class185 = {}
-	class185.__index = class185
+	local class189 = {}
+	class189.__index = class189
 
-	function class185.new(data)
+	function class189.new(data)
 		local v4 = {
 			targets = (data == nil or data.targets == nil) and {} or data.targets,
 			collections = (data == nil or data.collections == nil) and {} or data.collections,
@@ -36295,10 +37405,10 @@ do
 			category_id = (data == nil or data.category_id == nil) and "" or data.category_id,
 			is_owner = data ~= nil and data.is_owner ~= nil and data.is_owner
 		}
-		return (setmetatable(v4, class185))
+		return (setmetatable(v4, class189))
 	end
 
-	function class185:encode()
+	function class189:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -36348,8 +37458,8 @@ do
 		return buf
 	end
 
-	function class185.decode(buf: buffer)
-		local result = class185.new()
+	function class189.decode(buf: buffer)
+		local result = class189.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -36409,7 +37519,7 @@ do
 		return result
 	end
 
-	function class185:jsonEncode()
+	function class189:jsonEncode()
 		local v4 = {}
 
 		if self.targets ~= nil and #self.targets > 0 then
@@ -36455,8 +37565,8 @@ do
 		return v4
 	end
 
-	function class185.jsonDecode(data)
-		local v4 = class185.new()
+	function class189.jsonDecode(data)
+		local v4 = class189.new()
 
 		if data.targets ~= nil then
 			local v5 = {}
@@ -36521,19 +37631,19 @@ do
 		return v4
 	end
 
-	class185.descriptor = {
+	class189.descriptor = {
 		name = "UserLibraryListInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.UserLibraryListInputData"
 	}
 
-	v.UserLibraryListInputData = class185
+	v.UserLibraryListInputData = class189
 
 	typeRegistry.default:register(v.UserLibraryListInputData)
 
-	local class186 = {}
-	class186.__index = class186
+	local class190 = {}
+	class190.__index = class190
 
-	function class186.new(p)
+	function class190.new(p)
 		local v5
 
 		if not (p == nil or p.collection_id == nil) then
@@ -36544,10 +37654,10 @@ do
 			collection_id = v5,
 			can_manage = p ~= nil and p.can_manage ~= nil and p.can_manage
 		}
-		return (setmetatable(v4, class186))
+		return (setmetatable(v4, class190))
 	end
 
-	function class186:encode()
+	function class190:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -36566,8 +37676,8 @@ do
 		return buf
 	end
 
-	function class186.decode(buf: buffer)
-		local result = class186.new()
+	function class190.decode(buf: buffer)
+		local result = class190.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -36607,7 +37717,7 @@ do
 		return result
 	end
 
-	function class186:jsonEncode()
+	function class190:jsonEncode()
 		local v4 = {}
 
 		if self.collection_id ~= nil then
@@ -36621,8 +37731,8 @@ do
 		return v4
 	end
 
-	function class186.jsonDecode(data)
-		local v4 = class186.new()
+	function class190.jsonDecode(data)
+		local v4 = class190.new()
 
 		if data.collection_id ~= nil then
 			v4.collection_id = data.collection_id
@@ -36643,19 +37753,19 @@ do
 		return v4
 	end
 
-	class186.descriptor = {
+	class190.descriptor = {
 		name = "UserLibraryHeaderInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.UserLibraryHeaderInputData"
 	}
 
-	v.UserLibraryHeaderInputData = class186
+	v.UserLibraryHeaderInputData = class190
 
 	typeRegistry.default:register(v.UserLibraryHeaderInputData)
 
-	local class187 = {}
-	class187.__index = class187
+	local class191 = {}
+	class191.__index = class191
 
-	function class187.new(data)
+	function class191.new(data)
 		local v4 = {
 			notification_id = (data == nil or data.notification_id == nil) and "" or data.notification_id,
 			notification_type = (data == nil or data.notification_type == nil) and "" or data.notification_type,
@@ -36759,10 +37869,10 @@ do
 		v4.bundle_size = (data == nil or data.bundle_size == nil) and 0 or data.bundle_size
 		v4.bundle_hidden = data ~= nil and data.bundle_hidden ~= nil and data.bundle_hidden
 		v4.bundle_title = (data == nil or data.bundle_title == nil) and "" or data.bundle_title
-		return (setmetatable(v4, class187))
+		return (setmetatable(v4, class191))
 	end
 
-	function class187:encode()
+	function class191:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -36921,8 +38031,8 @@ do
 		return buf
 	end
 
-	function class187.decode(buf: buffer)
-		local result = class187.new()
+	function class191.decode(buf: buffer)
+		local result = class191.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -37065,7 +38175,7 @@ do
 		return result
 	end
 
-	function class187:jsonEncode()
+	function class191:jsonEncode()
 		local v4 = {}
 
 		if self.notification_id ~= nil and self.notification_id ~= "" then
@@ -37191,8 +38301,8 @@ do
 		return v4
 	end
 
-	function class187.jsonDecode(data)
-		local v4 = class187.new()
+	function class191.jsonDecode(data)
+		local v4 = class191.new()
 
 		if data.notification_id ~= nil then
 			v4.notification_id = data.notification_id
@@ -37429,21 +38539,21 @@ do
 		return v4
 	end
 
-	class187.descriptor = {
+	class191.descriptor = {
 		name = "StreamNotificationRowInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.StreamNotificationRowInputData"
 	}
 
-	v.StreamNotificationRowInputData = class187
+	v.StreamNotificationRowInputData = class191
 end
 
 typeRegistry.default:register(v.StreamNotificationRowInputData)
 
 do
-	local class188 = {}
-	class188.__index = class188
+	local class192 = {}
+	class192.__index = class192
 
-	function class188.new(data)
+	function class192.new(data)
 		local v4 = {
 			action_type = (data == nil or data.action_type == nil) and "" or data.action_type,
 			path = (data == nil or data.path == nil) and "" or data.path,
@@ -37472,10 +38582,10 @@ do
 		end
 
 		v4.fallback_state = v7
-		return (setmetatable(v4, class188))
+		return (setmetatable(v4, class192))
 	end
 
-	function class188:encode()
+	function class192:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -37509,8 +38619,8 @@ do
 		return buf
 	end
 
-	function class188.decode(buf: buffer)
-		local result = class188.new()
+	function class192.decode(buf: buffer)
+		local result = class192.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -37560,7 +38670,7 @@ do
 		return result
 	end
 
-	function class188:jsonEncode()
+	function class192:jsonEncode()
 		local v4 = {}
 
 		if self.action_type ~= nil and self.action_type ~= "" then
@@ -37586,8 +38696,8 @@ do
 		return v4
 	end
 
-	function class188.jsonDecode(data)
-		local v4 = class188.new()
+	function class192.jsonDecode(data)
+		local v4 = class192.new()
 
 		if data.action_type ~= nil then
 			v4.action_type = data.action_type
@@ -37624,21 +38734,21 @@ do
 		return v4
 	end
 
-	class188.descriptor = {
+	class192.descriptor = {
 		name = "StreamNotificationRowInputData_RowAction",
 		fullName = "roblox.apppageplatform.shared.v1beta1.RowAction"
 	}
 
-	v.StreamNotificationRowInputData_RowAction = class188
+	v.StreamNotificationRowInputData_RowAction = class192
 end
 
 typeRegistry.default:register(v.StreamNotificationRowInputData_RowAction)
 
 do
-	local class189 = {}
-	class189.__index = class189
+	local class193 = {}
+	class193.__index = class193
 
-	function class189.new(data)
+	function class193.new(data)
 		local v4 = {
 			visual_item_name = (data == nil or data.visual_item_name == nil) and "" or data.visual_item_name,
 			label = (data == nil or data.label == nil) and "" or data.label,
@@ -37682,10 +38792,10 @@ do
 		end
 
 		v4.event_visual_item_name = v8
-		return (setmetatable(v4, class189))
+		return (setmetatable(v4, class193))
 	end
 
-	function class189:encode()
+	function class193:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -37750,8 +38860,8 @@ do
 		return buf
 	end
 
-	function class189.decode(buf: buffer)
-		local result = class189.new()
+	function class193.decode(buf: buffer)
+		local result = class193.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -37820,7 +38930,7 @@ do
 		return result
 	end
 
-	function class189:jsonEncode()
+	function class193:jsonEncode()
 		local v4 = {}
 
 		if self.visual_item_name ~= nil and self.visual_item_name ~= "" then
@@ -37874,8 +38984,8 @@ do
 		return v4
 	end
 
-	function class189.jsonDecode(data)
-		local v4 = class189.new()
+	function class193.jsonDecode(data)
+		local v4 = class193.new()
 
 		if data.visual_item_name ~= nil then
 			v4.visual_item_name = data.visual_item_name
@@ -37954,28 +39064,28 @@ do
 		return v4
 	end
 
-	class189.descriptor = {
+	class193.descriptor = {
 		name = "StreamNotificationRowInputData_InteractiveItem",
 		fullName = "roblox.apppageplatform.shared.v1beta1.InteractiveItem"
 	}
 
-	v.StreamNotificationRowInputData_InteractiveItem = class189
+	v.StreamNotificationRowInputData_InteractiveItem = class193
 end
 
 typeRegistry.default:register(v.StreamNotificationRowInputData_InteractiveItem)
 
 do
-	local class190 = {}
-	class190.__index = class190
+	local class194 = {}
+	class194.__index = class194
 
-	function class190.new(p)
+	function class194.new(p)
 		return (setmetatable({
 			key = (p == nil or p.key == nil) and "" or p.key,
 			value = (p == nil or p.value == nil) and "" or p.value
-		}, class190))
+		}, class194))
 	end
 
-	function class190:encode()
+	function class194:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -37994,8 +39104,8 @@ do
 		return buf
 	end
 
-	function class190.decode(buf: buffer)
-		local result = class190.new()
+	function class194.decode(buf: buffer)
+		local result = class194.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -38033,7 +39143,7 @@ do
 		return result
 	end
 
-	function class190:jsonEncode()
+	function class194:jsonEncode()
 		local v4 = {}
 
 		if self.key ~= nil and self.key ~= "" then
@@ -38047,8 +39157,8 @@ do
 		return v4
 	end
 
-	function class190.jsonDecode(p)
-		local v4 = class190.new()
+	function class194.jsonDecode(p)
+		local v4 = class194.new()
 
 		if p.key ~= nil then
 			v4.key = p.key
@@ -38061,28 +39171,28 @@ do
 		return v4
 	end
 
-	class190.descriptor = {
+	class194.descriptor = {
 		name = "StreamNotificationRowInputData_InteractiveItem_ClientEventsPayloadEntry",
 		fullName = "roblox.apppageplatform.shared.v1beta1.ClientEventsPayloadEntry"
 	}
 
-	v.StreamNotificationRowInputData_InteractiveItem_ClientEventsPayloadEntry = class190
+	v.StreamNotificationRowInputData_InteractiveItem_ClientEventsPayloadEntry = class194
 end
 
 typeRegistry.default:register(v.StreamNotificationRowInputData_InteractiveItem_ClientEventsPayloadEntry)
 
 do
-	local class191 = {}
-	class191.__index = class191
+	local class195 = {}
+	class195.__index = class195
 
-	function class191.new(p)
+	function class195.new(p)
 		return (setmetatable({
 			key = (p == nil or p.key == nil) and "" or p.key,
 			value = (p == nil or p.value == nil) and "" or p.value
-		}, class191))
+		}, class195))
 	end
 
-	function class191:encode()
+	function class195:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -38101,8 +39211,8 @@ do
 		return buf
 	end
 
-	function class191.decode(buf: buffer)
-		local result = class191.new()
+	function class195.decode(buf: buffer)
+		local result = class195.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -38140,7 +39250,7 @@ do
 		return result
 	end
 
-	function class191:jsonEncode()
+	function class195:jsonEncode()
 		local v4 = {}
 
 		if self.key ~= nil and self.key ~= "" then
@@ -38154,8 +39264,8 @@ do
 		return v4
 	end
 
-	function class191.jsonDecode(p)
-		local v4 = class191.new()
+	function class195.jsonDecode(p)
+		local v4 = class195.new()
 
 		if p.key ~= nil then
 			v4.key = p.key
@@ -38168,30 +39278,30 @@ do
 		return v4
 	end
 
-	class191.descriptor = {
+	class195.descriptor = {
 		name = "StreamNotificationRowInputData_ClientEventsPayloadEntry",
 		fullName = "roblox.apppageplatform.shared.v1beta1.ClientEventsPayloadEntry"
 	}
 
-	v.StreamNotificationRowInputData_ClientEventsPayloadEntry = class191
+	v.StreamNotificationRowInputData_ClientEventsPayloadEntry = class195
 end
 
 typeRegistry.default:register(v.StreamNotificationRowInputData_ClientEventsPayloadEntry)
 
 do
-	local class192 = {}
-	class192.__index = class192
+	local class196 = {}
+	class196.__index = class196
 
-	function class192.new(data)
+	function class196.new(data)
 		local v4 = {
 			entry_map = (data == nil or data.entry_map == nil) and {} or data.entry_map,
 			entry_order = (data == nil or data.entry_order == nil) and {} or data.entry_order,
 			has_new = data ~= nil and data.has_new ~= nil and data.has_new
 		}
-		return (setmetatable(v4, class192))
+		return (setmetatable(v4, class196))
 	end
 
-	function class192:encode()
+	function class196:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -38226,8 +39336,8 @@ do
 		return buf
 	end
 
-	function class192.decode(buf: buffer)
-		local result = class192.new()
+	function class196.decode(buf: buffer)
+		local result = class196.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -38276,7 +39386,7 @@ do
 		return result
 	end
 
-	function class192:jsonEncode()
+	function class196:jsonEncode()
 		local v4 = {}
 
 		if self.entry_map ~= nil and next(self.entry_map) ~= nil then
@@ -38306,8 +39416,8 @@ do
 		return v4
 	end
 
-	function class192.jsonDecode(data)
-		local v4 = class192.new()
+	function class196.jsonDecode(data)
+		local v4 = class196.new()
 
 		if data.entry_map ~= nil then
 			local v5 = {}
@@ -38360,21 +39470,21 @@ do
 		return v4
 	end
 
-	class192.descriptor = {
+	class196.descriptor = {
 		name = "StreamNotificationFeedInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.StreamNotificationFeedInputData"
 	}
 
-	v.StreamNotificationFeedInputData = class192
+	v.StreamNotificationFeedInputData = class196
 end
 
 typeRegistry.default:register(v.StreamNotificationFeedInputData)
 
 do
-	local class193 = {}
-	class193.__index = class193
+	local class197 = {}
+	class197.__index = class197
 
-	function class193.new(p)
+	function class197.new(p)
 		local v4 = {
 			key = (p == nil or p.key == nil) and "" or p.key,
 			value = 0
@@ -38386,10 +39496,10 @@ do
 		end
 
 		v4.value = v5
-		return (setmetatable(v4, class193))
+		return (setmetatable(v4, class197))
 	end
 
-	function class193:encode()
+	function class197:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -38409,8 +39519,8 @@ do
 		return buf
 	end
 
-	function class193.decode(buf: buffer)
-		local result = class193.new()
+	function class197.decode(buf: buffer)
+		local result = class197.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -38448,7 +39558,7 @@ do
 		return result
 	end
 
-	function class193:jsonEncode()
+	function class197:jsonEncode()
 		local v4 = {}
 
 		if self.key ~= nil and self.key ~= "" then
@@ -38462,8 +39572,8 @@ do
 		return v4
 	end
 
-	function class193.jsonDecode(p)
-		local v4 = class193.new()
+	function class197.jsonDecode(p)
+		local v4 = class197.new()
 
 		if p.key ~= nil then
 			v4.key = p.key
@@ -38476,21 +39586,21 @@ do
 		return v4
 	end
 
-	class193.descriptor = {
+	class197.descriptor = {
 		name = "StreamNotificationFeedInputData_EntryMapEntry",
 		fullName = "roblox.apppageplatform.shared.v1beta1.EntryMapEntry"
 	}
 
-	v.StreamNotificationFeedInputData_EntryMapEntry = class193
+	v.StreamNotificationFeedInputData_EntryMapEntry = class197
 end
 
 typeRegistry.default:register(v.StreamNotificationFeedInputData_EntryMapEntry)
 
 do
-	local class194 = {}
-	class194.__index = class194
+	local class198 = {}
+	class198.__index = class198
 
-	function class194.new(data)
+	function class198.new(data)
 		local v5
 
 		if not (data == nil or data.title == nil) then
@@ -38559,10 +39669,10 @@ do
 		end
 
 		v4.start_index = v13
-		return (setmetatable(v4, class194))
+		return (setmetatable(v4, class198))
 	end
 
-	function class194:encode()
+	function class198:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -38625,8 +39735,8 @@ do
 		return buf
 	end
 
-	function class194.decode(buf: buffer)
-		local result = class194.new()
+	function class198.decode(buf: buffer)
+		local result = class198.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -38698,7 +39808,7 @@ do
 		return result
 	end
 
-	function class194:jsonEncode()
+	function class198:jsonEncode()
 		local v4 = {}
 
 		if self.title ~= nil then
@@ -38750,8 +39860,8 @@ do
 		return v4
 	end
 
-	function class194.jsonDecode(data)
-		local v4 = class194.new()
+	function class198.jsonDecode(data)
+		local v4 = class198.new()
 
 		if data.title ~= nil then
 			v4.title = data.title
@@ -38826,21 +39936,21 @@ do
 		return v4
 	end
 
-	class194.descriptor = {
+	class198.descriptor = {
 		name = "CampaignDropsHeroInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.CampaignDropsHeroInputData"
 	}
 
-	v.CampaignDropsHeroInputData = class194
+	v.CampaignDropsHeroInputData = class198
 end
 
 typeRegistry.default:register(v.CampaignDropsHeroInputData)
 
 do
-	local class195 = {}
-	class195.__index = class195
+	local class199 = {}
+	class199.__index = class199
 
-	function class195.new(data)
+	function class199.new(data)
 		local v4 = {
 			roblox_component = (data == nil or data.roblox_component == nil) and "" or data.roblox_component,
 			item_id = (data == nil or data.item_id == nil) and "" or data.item_id,
@@ -38880,10 +39990,10 @@ do
 		end
 
 		v4.countdown_default = v8
-		return (setmetatable(v4, class195))
+		return (setmetatable(v4, class199))
 	end
 
-	function class195:encode()
+	function class199:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -38937,8 +40047,8 @@ do
 		return buf
 	end
 
-	function class195.decode(buf: buffer)
-		local result = class195.new()
+	function class199.decode(buf: buffer)
+		local result = class199.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -39006,7 +40116,7 @@ do
 		return result
 	end
 
-	function class195:jsonEncode()
+	function class199:jsonEncode()
 		local v4 = {}
 
 		if self.roblox_component ~= nil and self.roblox_component ~= "" then
@@ -39048,8 +40158,8 @@ do
 		return v4
 	end
 
-	function class195.jsonDecode(data)
-		local v4 = class195.new()
+	function class199.jsonDecode(data)
+		local v4 = class199.new()
 
 		if data.roblox_component ~= nil then
 			v4.roblox_component = data.roblox_component
@@ -39118,21 +40228,21 @@ do
 		return v4
 	end
 
-	class195.descriptor = {
+	class199.descriptor = {
 		name = "CampaignDropsHeroInputData_Drop",
 		fullName = "roblox.apppageplatform.shared.v1beta1.Drop"
 	}
 
-	v.CampaignDropsHeroInputData_Drop = class195
+	v.CampaignDropsHeroInputData_Drop = class199
 end
 
 typeRegistry.default:register(v.CampaignDropsHeroInputData_Drop)
 
 do
-	local class196 = {}
-	class196.__index = class196
+	local class200 = {}
+	class200.__index = class200
 
-	function class196.new(data)
+	function class200.new(data)
 		local v4 = {
 			item_id = (data == nil or data.item_id == nil) and "" or data.item_id,
 			item_type = (data == nil or data.item_type == nil) and "" or data.item_type,
@@ -39211,10 +40321,10 @@ do
 		end
 
 		v4.claimed_cta_text = v13
-		return (setmetatable(v4, class196))
+		return (setmetatable(v4, class200))
 	end
 
-	function class196:encode()
+	function class200:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -39285,8 +40395,8 @@ do
 		return buf
 	end
 
-	function class196.decode(buf: buffer)
-		local result = class196.new()
+	function class200.decode(buf: buffer)
+		local result = class200.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -39366,7 +40476,7 @@ do
 		return result
 	end
 
-	function class196:jsonEncode()
+	function class200:jsonEncode()
 		local v4 = {}
 
 		if self.item_id ~= nil and self.item_id ~= "" then
@@ -39420,8 +40530,8 @@ do
 		return v4
 	end
 
-	function class196.jsonDecode(data)
-		local v4 = class196.new()
+	function class200.jsonDecode(data)
+		local v4 = class200.new()
 
 		if data.item_id ~= nil then
 			v4.item_id = data.item_id
@@ -39506,21 +40616,21 @@ do
 		return v4
 	end
 
-	class196.descriptor = {
+	class200.descriptor = {
 		name = "CampaignDailyDropInputData",
 		fullName = "roblox.apppageplatform.shared.v1beta1.CampaignDailyDropInputData"
 	}
 
-	v.CampaignDailyDropInputData = class196
+	v.CampaignDailyDropInputData = class200
 end
 
 typeRegistry.default:register(v.CampaignDailyDropInputData)
 
 do
-	local class197 = {}
-	class197.__index = class197
+	local class201 = {}
+	class201.__index = class201
 
-	function class197.new(data)
+	function class201.new(data)
 		local v4 = {
 			event_type = (data == nil or data.event_type == nil) and "" or data.event_type,
 			subscription_product_type = (data == nil or data.subscription_product_type == nil) and "" or data.subscription_product_type,
@@ -39542,10 +40652,10 @@ do
 		end
 
 		v4.success_message = v6
-		return (setmetatable(v4, class197))
+		return (setmetatable(v4, class201))
 	end
 
-	function class197:encode()
+	function class201:encode()
 		local v4 = buffer.create(0)
 		local v5 = 0
 
@@ -39579,8 +40689,8 @@ do
 		return buf
 	end
 
-	function class197.decode(buf: buffer)
-		local result = class197.new()
+	function class201.decode(buf: buffer)
+		local result = class201.new()
 		local v4 = 0
 
 		while v4 < buffer.len(buf) do
@@ -39630,7 +40740,7 @@ do
 		return result
 	end
 
-	function class197:jsonEncode()
+	function class201:jsonEncode()
 		local v4 = {}
 
 		if self.event_type ~= nil and self.event_type ~= "" then
@@ -39656,8 +40766,8 @@ do
 		return v4
 	end
 
-	function class197.jsonDecode(data)
-		local v4 = class197.new()
+	function class201.jsonDecode(data)
+		local v4 = class201.new()
 
 		if data.event_type ~= nil then
 			v4.event_type = data.event_type
@@ -39702,12 +40812,12 @@ do
 		return v4
 	end
 
-	class197.descriptor = {
+	class201.descriptor = {
 		name = "CampaignDailyDropInputData_Claim",
 		fullName = "roblox.apppageplatform.shared.v1beta1.Claim"
 	}
 
-	v.CampaignDailyDropInputData_Claim = class197
+	v.CampaignDailyDropInputData_Claim = class201
 end
 
 typeRegistry.default:register(v.CampaignDailyDropInputData_Claim)
@@ -39916,6 +41026,60 @@ v.GroupHeaderAction = {
 			return "GROUP_HEADER_ACTION_DEACTIVATE"
 		elseif p == "GROUP_HEADER_ACTION_REPORT" then
 			return "GROUP_HEADER_ACTION_REPORT"
+		end
+
+		return nil
+	end
+}
+
+v.GroupMemberViewerAction = {
+	fromNumber = function(p: number): nil | string
+		if p == 0 then
+			return "GROUP_MEMBER_VIEWER_ACTION_INVALID"
+		elseif p == 1 then
+			return "GROUP_MEMBER_VIEWER_ACTION_CHAT"
+		elseif p == 2 then
+			return "GROUP_MEMBER_VIEWER_ACTION_PENDING_FRIEND_REQUEST"
+		elseif p == 3 then
+			return "GROUP_MEMBER_VIEWER_ACTION_ADD_FRIEND"
+		elseif p == 4 then
+			return "GROUP_MEMBER_VIEWER_ACTION_ACCEPT_FRIEND_REQUEST"
+		elseif p == 5 then
+			return "GROUP_MEMBER_VIEWER_ACTION_CANNOT_ADD_FRIEND"
+		end
+
+		return nil
+	end,
+	toNumber = function(p)
+		if p == "GROUP_MEMBER_VIEWER_ACTION_INVALID" then
+			return 0
+		elseif p == "GROUP_MEMBER_VIEWER_ACTION_CHAT" then
+			return 1
+		elseif p == "GROUP_MEMBER_VIEWER_ACTION_PENDING_FRIEND_REQUEST" then
+			return 2
+		elseif p == "GROUP_MEMBER_VIEWER_ACTION_ADD_FRIEND" then
+			return 3
+		elseif p == "GROUP_MEMBER_VIEWER_ACTION_ACCEPT_FRIEND_REQUEST" then
+			return 4
+		elseif p == "GROUP_MEMBER_VIEWER_ACTION_CANNOT_ADD_FRIEND" then
+			return 5
+		end
+
+		return p
+	end,
+	fromName = function(p: string): nil | string
+		if p == "GROUP_MEMBER_VIEWER_ACTION_INVALID" then
+			return "GROUP_MEMBER_VIEWER_ACTION_INVALID"
+		elseif p == "GROUP_MEMBER_VIEWER_ACTION_CHAT" then
+			return "GROUP_MEMBER_VIEWER_ACTION_CHAT"
+		elseif p == "GROUP_MEMBER_VIEWER_ACTION_PENDING_FRIEND_REQUEST" then
+			return "GROUP_MEMBER_VIEWER_ACTION_PENDING_FRIEND_REQUEST"
+		elseif p == "GROUP_MEMBER_VIEWER_ACTION_ADD_FRIEND" then
+			return "GROUP_MEMBER_VIEWER_ACTION_ADD_FRIEND"
+		elseif p == "GROUP_MEMBER_VIEWER_ACTION_ACCEPT_FRIEND_REQUEST" then
+			return "GROUP_MEMBER_VIEWER_ACTION_ACCEPT_FRIEND_REQUEST"
+		elseif p == "GROUP_MEMBER_VIEWER_ACTION_CANNOT_ADD_FRIEND" then
+			return "GROUP_MEMBER_VIEWER_ACTION_CANNOT_ADD_FRIEND"
 		end
 
 		return nil
@@ -40207,6 +41371,9 @@ return {
 	GroupSidebarSectionInputData_ForumCategory = v.GroupSidebarSectionInputData_ForumCategory,
 	GroupHeaderInputData = v.GroupHeaderInputData,
 	GroupHeaderData = v.GroupHeaderData,
+	GroupMembersInputData = v.GroupMembersInputData,
+	GroupMembersInputData_Role = v.GroupMembersInputData_Role,
+	GroupMembersInputData_Member = v.GroupMembersInputData_Member,
 	CommunityAnnouncementInputData = v.CommunityAnnouncementInputData,
 	ReactionInputData = v.ReactionInputData,
 	AvailableReactionInputData = v.AvailableReactionInputData,
@@ -40228,6 +41395,7 @@ return {
 	BuyRobuxLimitedTimeBonusSectionInputData = v.BuyRobuxLimitedTimeBonusSectionInputData,
 	BuyRobuxLimitedTimeBonusCardInputData = v.BuyRobuxLimitedTimeBonusCardInputData,
 	GroupEventsInputData = v.GroupEventsInputData,
+	GroupExperiencesInputData = v.GroupExperiencesInputData,
 	GroupForumsDiscoveryInputData = v.GroupForumsDiscoveryInputData,
 	GroupForumsDiscoveryInputData_PostPreview = v.GroupForumsDiscoveryInputData_PostPreview,
 	UserLibraryTargetRow = v.UserLibraryTargetRow,
@@ -40247,6 +41415,7 @@ return {
 	GroupAccessState = v.GroupAccessState,
 	GroupDiscoveryType = v.GroupDiscoveryType,
 	GroupHeaderAction = v.GroupHeaderAction,
+	GroupMemberViewerAction = v.GroupMemberViewerAction,
 	BuyRobuxSectionDisplayState = v.BuyRobuxSectionDisplayState,
 	UserLibraryTargetType = v.UserLibraryTargetType,
 	UserLibraryCollectionKind = v.UserLibraryCollectionKind

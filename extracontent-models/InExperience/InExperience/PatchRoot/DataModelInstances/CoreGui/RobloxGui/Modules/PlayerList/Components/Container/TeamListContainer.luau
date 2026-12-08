@@ -13,7 +13,7 @@ local useLeaderboardStore = PlayerList.Hooks.useLeaderboardStore
 
 local TeamListView = require(parent.Components.PresentationCommon.TeamListView)
 
-local FFlagPlayerListUseFocusNavHook = PlayerList.Flags.FFlagPlayerListUseFocusNavHook
+local FFlagAddNewPlayerListMobileFocusNav = PlayerList.Flags.FFlagAddNewPlayerListMobileFocusNav
 
 local function TeamListContainer(props)
 	local getCount = useLeaderboardStore().getTeamList().getCount
@@ -32,7 +32,7 @@ local function TeamListContainer(props)
 	end, { v, teamPlayersCount, props.teamData.name })
 	local registerPlayerInstance, unregisterPlayerInstance
 
-	if FFlagPlayerListUseFocusNavHook then
+	if FFlagAddNewPlayerListMobileFocusNav then
 		registerPlayerInstance, unregisterPlayerInstance = React.useMemo(function()
 			if props.registerTeamInstance and props.teamId then
 				local teamInstance = props.registerTeamInstance(props.teamId, props.teamData.order)
@@ -43,7 +43,7 @@ local function TeamListContainer(props)
 		end, { props.registerTeamInstance, props.teamId, props.teamData })
 	end
 
-	if FFlagPlayerListUseFocusNavHook then
+	if FFlagAddNewPlayerListMobileFocusNav then
 		React.useEffect(function()
 			return function()
 				if props.unregisterTeamInstance and props.teamId then
@@ -62,7 +62,6 @@ local function TeamListContainer(props)
 		teamData = props.teamData,
 		playerIconInfos = props.playerIconInfos,
 		playerRelationships = props.playerRelationships,
-		firstPlayerRef = props.firstPlayerRef,
 		setDropDownPlayerDimensionY = props.setDropDownPlayerDimensionY,
 		prevFocusedEntry = props.prevFocusedEntry,
 		destroyedFocusedPlayerId = props.destroyedFocusedPlayerId,
@@ -73,20 +72,20 @@ local function TeamListContainer(props)
 		isDirectionalPreferred = 0
 	}
 
-	if not FFlagPlayerListUseFocusNavHook then
+	if not FFlagAddNewPlayerListMobileFocusNav then
 		registerPlayerInstance = nil
 	end
 
 	v2.registerPlayerInstance = registerPlayerInstance
 
-	if not FFlagPlayerListUseFocusNavHook then
+	if not FFlagAddNewPlayerListMobileFocusNav then
 		unregisterPlayerInstance = nil
 	end
 
 	v2.unregisterPlayerInstance = unregisterPlayerInstance
 	local setSelectedPlayerId
 
-	if FFlagPlayerListUseFocusNavHook then
+	if FFlagAddNewPlayerListMobileFocusNav then
 		setSelectedPlayerId = props.setSelectedPlayerId
 	end
 

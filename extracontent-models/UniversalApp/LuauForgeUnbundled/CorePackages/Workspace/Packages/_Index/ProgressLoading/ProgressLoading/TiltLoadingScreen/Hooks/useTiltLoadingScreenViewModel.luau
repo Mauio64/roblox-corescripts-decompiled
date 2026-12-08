@@ -2,6 +2,8 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/Progress
 local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/ProgressLoading/SignalsReact")
 
 local Constants = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/TiltLoadingScreen/Constants")
+
+local FFlagTiltLoadingScreenCompactLandscapeKeyart = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/Flags/FFlagTiltLoadingScreenCompactLandscapeKeyart")
 local createTiltLoadingScreenModel = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/TiltLoadingScreen/Models/createTiltLoadingScreenModel")
 local LoadingScreenTelemetry = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/LoadingScreenTelemetry")
 
@@ -62,8 +64,11 @@ local function useTiltLoadingScreenViewModel(p2, p3, p4)
 		return nil
 	end, { v6 })
 
+	local v20 = math.min(p3.X, p3.Y) <= Constants.MOBILE_BREAKPOINT
+
 	return {
-		isMobile = math.min(p3.X, p3.Y) <= Constants.MOBILE_BREAKPOINT,
+		isMobile = v20,
+		isCompactKeyart = FFlagTiltLoadingScreenCompactLandscapeKeyart and v20 and p3.X > p3.Y,
 		gameData = v19,
 		thumbnailUrl = not (v7 > 0) and "" or string.format(
 			"rbxthumb://type=GameIcon&id=%d&w=256&h=256",

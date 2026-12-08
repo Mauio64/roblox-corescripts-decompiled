@@ -1,2 +1,1 @@
-game:SetFlagVersion("PresenceRefetchTelemetryEnabled", 2)
-return game:DefineFastFlag("PresenceRefetchTelemetryEnabled", false)
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Cryo/Cryo"))

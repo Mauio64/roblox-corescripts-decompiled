@@ -6,7 +6,6 @@ local AvatarExperienceCommon = require(parent.AvatarExperienceCommon)
 local SafeAppStorageService = AvatarExperienceCommon.Lib.SafeAppStorageService
 
 local defineFastFlag = game:DefineFastFlag("AXCatalogSaveOptionsUseMemStorage", false)
-local defineFastFlag2 = game:DefineFastFlag("AXSetSaveAsAvatarDefault", false)
 
 local function getStorage()
 	local item = SafeAppStorageService.getItem("AXCatalogCheckoutPageSaveOptionValues", defineFastFlag)
@@ -46,12 +45,7 @@ local function useSaveOptionsStoredValues()
 		end,
 		getAddToAvatars = function()
 			local storage = getStorage()
-
-			if storage.addToAvatars ~= nil then
-				return storage.addToAvatars
-			end
-
-			return if defineFastFlag2 then true else false
+			return storage.addToAvatars == nil or storage.addToAvatars
 		end
 	}
 end

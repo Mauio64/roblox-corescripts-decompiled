@@ -6,7 +6,7 @@ local fFlagAXExtendUndoRedoTracking = AvatarExperienceFlags.FFlagAXExtendUndoRed
 local fFlagAXResetAvatarButton = AvatarExperienceFlags.FFlagAXResetAvatarButton
 local avatarScreen = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceAnalytics/AvatarExperienceNavigation").Enums.AvatarScreen
 
-function LUAUFORGE_MODULE_GLOBALS_aFj_mapAvatarScreenToSurface(p2)
+function LUAUWEAVE_MODULE_GLOBALS_aGj_mapAvatarScreenToSurface(p2)
 	local v5 = ImpressionEnums.MarketplaceSurfaceType.HOMEPAGE
 
 	if p2 == avatarScreen.Catalog then
@@ -25,7 +25,7 @@ function LUAUFORGE_MODULE_GLOBALS_aFj_mapAvatarScreenToSurface(p2)
 end
 
 local function trackUndoHistoryCount(p2, p3)
-	local v5 = LUAUFORGE_MODULE_GLOBALS_aFj_mapAvatarScreenToSurface(p2)
+	local v5 = LUAUWEAVE_MODULE_GLOBALS_aGj_mapAvatarScreenToSurface(p2)
 
 	local v6 = {
 		actionType = ImpressionEnums.ActionType.UI_BUTTON_CLICK,
@@ -37,7 +37,7 @@ local function trackUndoHistoryCount(p2, p3)
 end
 
 local function trackAvatarRestoreClick(p2)
-	local v5 = LUAUFORGE_MODULE_GLOBALS_aFj_mapAvatarScreenToSurface(p2)
+	local v5 = LUAUWEAVE_MODULE_GLOBALS_aGj_mapAvatarScreenToSurface(p2)
 
 	local v6 = {
 		actionType = ImpressionEnums.ActionType.UI_BUTTON_CLICK,
@@ -49,7 +49,7 @@ local function trackAvatarRestoreClick(p2)
 end
 
 local function trackAvatarRemoveAllClick(p2)
-	local v5 = LUAUFORGE_MODULE_GLOBALS_aFj_mapAvatarScreenToSurface(p2)
+	local v5 = LUAUWEAVE_MODULE_GLOBALS_aGj_mapAvatarScreenToSurface(p2)
 
 	local v6 = {
 		actionType = ImpressionEnums.ActionType.UI_BUTTON_CLICK,
@@ -98,7 +98,7 @@ local v5 = {
 		AnalyticsService.EventStream:sendTelemetryEvent("SlotBasedEditor", "marketplaceOrganicFELog", v6)
 	end,
 	trackAdvancedCustomizationControlBarClickFromSurface = function(p2, p3)
-		local v6 = LUAUFORGE_MODULE_GLOBALS_aFj_mapAvatarScreenToSurface(p3)
+		local v6 = LUAUWEAVE_MODULE_GLOBALS_aGj_mapAvatarScreenToSurface(p3)
 
 		local v7 = {
 			actionType = ImpressionEnums.ActionType.UI_BUTTON_CLICK,
@@ -130,7 +130,7 @@ local v5 = {
 		local v7
 
 		if fFlagAXExtendUndoRedoTracking and p3 then
-			v7 = LUAUFORGE_MODULE_GLOBALS_aFj_mapAvatarScreenToSurface(p3)
+			v7 = LUAUWEAVE_MODULE_GLOBALS_aGj_mapAvatarScreenToSurface(p3)
 		else
 			v7 = ImpressionEnums.MarketplaceSurfaceType.MARKETPLACE_USER_INVENTORY
 		end

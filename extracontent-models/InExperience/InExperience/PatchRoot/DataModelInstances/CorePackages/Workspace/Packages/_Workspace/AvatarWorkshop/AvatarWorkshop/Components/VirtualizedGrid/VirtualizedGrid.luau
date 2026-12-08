@@ -187,6 +187,8 @@ local function VirtualizedGrid(props)
 			ListHeaderComponent = props.ListHeaderSlot,
 			ListFooterComponent = listFooterComponent,
 			onEndReached = props.onEndReached,
+			onScroll = props.onScroll,
+			scrollEventThrottle = props.onScroll and 0 or nil,
 			onEndReachedThreshold = props.onEndReachedThreshold or 2,
 			windowSize = props.windowSize or 10,
 			initialNumToRender = props.initialNumToRender or 8,

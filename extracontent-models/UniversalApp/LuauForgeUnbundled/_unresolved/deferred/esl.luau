@@ -1,1 +1,1 @@
-return require("@luauforge/deferred/esm")
+return (require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton"))

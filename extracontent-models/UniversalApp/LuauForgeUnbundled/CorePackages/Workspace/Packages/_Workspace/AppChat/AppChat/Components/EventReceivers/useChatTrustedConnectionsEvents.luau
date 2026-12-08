@@ -16,8 +16,6 @@ local ConversationModerationTypeChanged = require("@game/CorePackages/Workspace/
 local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/Cryo")
 local v5 = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Logger"):new("useChatTrustedConnectionsEvents")
 
-local fFlagAppChatConversationTrustedFriendUpsellBanner = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagAppChatConversationTrustedFriendUpsellBanner
-
 local function useChatTrustedConnectionsEvents(p2)
 	local v6 = useDispatch()
 	local v7 = useSelector(function(p3)
@@ -93,14 +91,12 @@ local function useChatTrustedConnectionsEvents(p2)
 			end
 
 			v13(v14)
-		elseif eventType == trustedConnections.EventTypes.TrustedConnectionRequestSent then
-			if v14 ~= v10 then
-				v11(v14)
-			elseif fFlagAppChatConversationTrustedFriendUpsellBanner then
-				v11(target)
-			end
-		else
+		elseif eventType ~= trustedConnections.EventTypes.TrustedConnectionRequestSent then
 			v5:debug("EventType: " .. tostring(eventType) .. " is not suppoprted.")
+		elseif v14 == v10 then
+			v11(target)
+		else
+			v11(v14)
 		end
 	end, { v10, v11, v12, v13 })
 end

@@ -1,14 +1,14 @@
-require("@luauforge/bundled/dIb")
-local createSessionScopedSignal = require("@luauforge/bundled/dId").createSessionScopedSignal
+local HttpService = game:GetService("HttpService")
 
-return function()
-	local sessionScopedSignal, v5 = createSessionScopedSignal("")
+local url = require("@luauforge/bundled/dEw").Url
 
-	return {
-		getCountryCode = sessionScopedSignal,
-		setCountryCode = v5,
-		reset = function()
-			v5("")
-		end
-	}
+return function(callback, p2)
+	assert(callback, "requestImpl is required")
+	assert(p2, "upsellCardType is required")
+
+	local jsonEncode = HttpService:JSONEncode({ cardType = p2 })
+
+	return callback(string.format("%supsellcard/dismiss", url.APIS_URL), "POST", {
+		postBody = jsonEncode
+	})
 end

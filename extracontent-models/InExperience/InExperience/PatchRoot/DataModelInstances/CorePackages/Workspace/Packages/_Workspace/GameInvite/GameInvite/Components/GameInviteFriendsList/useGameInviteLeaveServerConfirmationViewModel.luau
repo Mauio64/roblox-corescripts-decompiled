@@ -9,6 +9,9 @@ require(parent.ReactFocusNavigation)
 local FriendsCommon = require(parent.FriendsCommon)
 local useGetPresenceByUserId = FriendsCommon.Hooks.useGetPresenceByUserId
 
+local FFlagGameInviteHidePresenceInOtherExperience = require(GameInvite.Flags.FFlagGameInviteHidePresenceInOtherExperience)
+local NotificationsCommon = require(parent.NotificationsCommon)
+local isInCurrentExperience = require(GameInvite.utils.isInCurrentExperience)
 local isInThisServer = require(GameInvite.utils.isInThisServer)
 require(script.Parent.joinFriendFromExperience)
 
@@ -19,6 +22,16 @@ local InGame = DataHydration.Presence.PresenceEnums.PresenceType.InGame
 local v = { skipFetch = true }
 
 local function getJoinTarget(userId: string, data)
+	local isGameInviteJoinForPioneerEnabled = NotificationsCommon.isGameInviteJoinForPioneerEnabled
+
+	if
+		FFlagGameInviteHidePresenceInOtherExperience
+		and isGameInviteJoinForPioneerEnabled
+		and (data == nil or data.gameId == "" or not isInCurrentExperience(data))
+	then
+		return nil
+	end
+
 	if data == nil or data.userPresenceType ~= InGame or data.universeId == "" or isInThisServer(data, game.JobId) then
 		return nil
 	end

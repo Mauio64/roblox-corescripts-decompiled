@@ -7,13 +7,10 @@ local useDesignTokens = require("@game/CorePackages/Workspace/Packages/_Workspac
 local getFFlagFixConnectTabSearchBarHeight = dependencies.GetFFlagFixConnectTabSearchBarHeight
 
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/React")
-
-local fFlagAppThemeHalloween2026FriendsBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/SharedFlags").FFlagAppThemeHalloween2026FriendsBackground
 local useThemeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/ThemeBackground").useThemeBackground
 local function FriendsLandingHeaderBarPresentational(props)
 	local size_2400 = useDesignTokens().Size.Size_2400
-
-	local v5 = if fFlagAppThemeHalloween2026FriendsBackground then useThemeBackground() ~= nil else false
+	local v5 = useThemeBackground() ~= nil
 
 	local createElement = React.createElement
 	local v7 = {

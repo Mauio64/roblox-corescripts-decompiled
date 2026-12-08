@@ -6,7 +6,7 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/SquadsCore/RoduxSquads
 local GetFFlagEnablePartyVoiceOnlyForEligibleUsers = require("@game/CorePackages/Workspace/Packages/_Workspace/SquadsCore/SquadsCore/Flags/GetFFlagEnablePartyVoiceOnlyForEligibleUsers")
 local GetFStringPartyVoiceEligibilityAllowList = require("@game/CorePackages/Workspace/Packages/_Workspace/SquadsCore/SquadsCore/Flags/GetFStringPartyVoiceEligibilityAllowList")
 
-function LUAUFORGE_MODULE_GLOBALS_byt_getIsUserWhitelisted(p2): boolean
+function LUAUWEAVE_MODULE_GLOBALS_bzX_getIsUserWhitelisted(p2): boolean
 	for k in GetFStringPartyVoiceEligibilityAllowList():gmatch("%d+") do
 		if tonumber(k) == p2 then
 			return true
@@ -16,7 +16,7 @@ function LUAUFORGE_MODULE_GLOBALS_byt_getIsUserWhitelisted(p2): boolean
 	return false
 end
 
-function LUAUFORGE_MODULE_GLOBALS_byt_useIsUserPartyVoiceEligible(p2)
+function LUAUWEAVE_MODULE_GLOBALS_bzX_useIsUserPartyVoiceEligible(p2)
 	local v5 = useCurrentSquadMember(p2)
 
 	local v6 = React.useMemo(function()
@@ -24,14 +24,14 @@ function LUAUFORGE_MODULE_GLOBALS_byt_useIsUserPartyVoiceEligible(p2)
 	end, { v5 })
 
 	local v7 = React.useMemo(function()
-		return LUAUFORGE_MODULE_GLOBALS_byt_getIsUserWhitelisted(p2)
+		return LUAUWEAVE_MODULE_GLOBALS_bzX_getIsUserWhitelisted(p2)
 	end, { p2 })
 
 	return v6 or v7
 end
 
 if GetFFlagEnablePartyVoiceOnlyForEligibleUsers() then
-	return LUAUFORGE_MODULE_GLOBALS_byt_useIsUserPartyVoiceEligible
+	return LUAUWEAVE_MODULE_GLOBALS_bzX_useIsUserPartyVoiceEligible
 end
 
 return function(p2): boolean

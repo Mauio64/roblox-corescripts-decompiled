@@ -2,7 +2,6 @@ local PYMKCarousel = script:FindFirstAncestor("PYMKCarousel")
 
 local dependencies = require(PYMKCarousel.dependencies)
 local useSelector = dependencies.Hooks.useSelector
-local networkingPresence = dependencies.NetworkingPresence
 local recommendationContextType = dependencies.RoduxFriends.Enums.RecommendationContextType
 
 local parent = PYMKCarousel.Parent
@@ -23,9 +22,6 @@ local Dash = require(parent.Dash)
 local Impressions = require(parent.Impressions)
 local ScreenSizeImpressionsTracker = Impressions.ScreenSizeImpressionsTracker
 local FrameBoundsImpressionsTracker = Impressions.FrameBoundsImpressionsTracker
-
-local RoactUtils2 = require(parent.RoactUtils)
-local useDispatch = RoactUtils2.Hooks.RoactRodux.useDispatch
 
 local Analytics = require(PYMKCarousel.Analytics)
 local BtnValues = Analytics.BtnValues
@@ -49,7 +45,6 @@ require(PYMKCarousel.Common.DirectRecommendationTypes)
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppUseFrameBoundsImpressions = SharedFlags.FFlagLuaAppUseFrameBoundsImpressions
-local FFlagPymkCarouselPresenceStoreMigration = require(PYMKCarousel.Flags.FFlagPymkCarouselPresenceStoreMigration)
 local FFlagPYMKCarouselStableSelectors = require(PYMKCarousel.Flags.FFlagPYMKCarouselStableSelectors)
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagLuaAppPYMKSendUserSeenCollection = SharedFlags2.FFlagLuaAppPYMKSendUserSeenCollection
@@ -70,7 +65,22 @@ else
 	HttpService = nil
 end
 
+local FFlagPYMKCarouselSettingsMenuEnabled = require(PYMKCarousel.Flags.FFlagPYMKCarouselSettingsMenuEnabled)
+
+require(parent.Foundation)
+
+local SocialCommon = require(parent.SocialCommon)
+local useGetPersonalizationSettingItem = SocialCommon.Hooks.useGetPersonalizationSettingItem
+
 local count = 0
+local Home_PeopleYouMayKnow = SocialCommon.Enums.SocialPersonalizationSurfaceKeys.Home_PeopleYouMayKnow
+
+local function openPersonalizationSettings(surfaceKey: string)
+	local AccountSettingsEntryPoints = require(parent.AccountSettingsEntryPoints)
+	AccountSettingsEntryPoints.openAccountSettings(AccountSettingsEntryPoints.Page.PersonalizedRecommendations, {
+		surfaceKey = surfaceKey
+	})
+end
 
 local seeAllsByButtonX = { [Enum.KeyCode.ButtonX] = FocusNavigationEventNameEnum.SeeAll }
 
@@ -103,84 +113,107 @@ local function buildDirectRecommendationOverrides(recommendations)
 end
 
 local function PYMKCollectionCarousel(props)
+	local v
+
+	if FFlagPYMKCarouselSettingsMenuEnabled then
+		v = useGetPersonalizationSettingItem({
+			surfaceKey = props.personalizationSettingsSurfaceKey or Home_PeopleYouMayKnow,
+			openPersonalizationSettings = openPersonalizationSettings
+		})
+	else
+		v = nil
+	end
+
+	local menuItems
+
+	if FFlagPYMKCarouselSettingsMenuEnabled then
+		menuItems = React.useMemo(function()
+			if v then
+				return { v }
+			end
+
+			return nil
+		end, { v })
+	end
+
 	local ref = React.useRef(nil)
 
 	local impressionsTag = not FFlagPymkCarouselExtendProps and "PYMKCollectionCarousel" or React.useMemo(function()
 		return `PYMKCollectionCarousel{HttpService:GenerateGUID(false)}`
 	end, {})
 
-	local scrollViewPositionChangedSignal, v = useCollectionImpressionsSignal(props.scrollViewPositionChangedSignal)
+	local scrollViewPositionChangedSignal, v2 = useCollectionImpressionsSignal(props.scrollViewPositionChangedSignal)
 
 	local recommendationsById = nil
 	local recommendationIds
 
 	if FFlagLuaAppEnableSduiHomePage then
-		local v2 = React.useMemo(function()
+		local v3 = React.useMemo(function()
 			return buildDirectRecommendationOverrides(props.recommendations or {})
 		end, { props.recommendations })
 
-		recommendationIds = v2.recommendationIds
+		recommendationIds = v3.recommendationIds
 
-		recommendationsById = v2.recommendationsById
+		recommendationsById = v3.recommendationsById
 	elseif FFlagPymkCarouselExtendProps then
 		local function fn(p)
 			return getPYMKSortedRecommendationIds(p.LocalUserId)(p)
 		end
 
-		local v2
+		local v3
 
 		if FFlagPYMKCarouselStableSelectors then
-			v2 = tutils.deepEqual
+			v3 = tutils.deepEqual
 		else
-			v2 = tutils.shallowEqual
+			v3 = tutils.shallowEqual
 		end
 
-		recommendationIds = useSelector(fn, v2)
+		recommendationIds = useSelector(fn, v3)
 
-		local v3 = React.useMemo(function()
+		local v4 = React.useMemo(function()
 			return buildDirectRecommendationOverrides(props.recommendations or {})
 		end, { props.recommendations })
 
 		if props.recommendations then
-			recommendationIds = v3.recommendationIds
-			recommendationsById = v3.recommendationsById
+			recommendationIds = v4.recommendationIds
+			recommendationsById = v4.recommendationsById
 		end
 	else
 		local function fn(p)
 			return getPYMKSortedRecommendationIds(p.LocalUserId)(p)
 		end
 
-		local v2
+		local v3
 
 		if FFlagPYMKCarouselStableSelectors then
-			v2 = tutils.deepEqual
+			v3 = tutils.deepEqual
 		else
-			v2 = tutils.shallowEqual
+			v3 = tutils.shallowEqual
 		end
 
-		recommendationIds = useSelector(fn, v2)
+		recommendationIds = useSelector(fn, v3)
 	end
 
-	local v2 = recommendationIds and #recommendationIds or 0
+	local v3 = recommendationIds and #recommendationIds or 0
 	local recommendationSessionId = props.recommendationSessionId
 	local fireAnalyticsEvent = props.fireAnalyticsEvent
 
-	local v3 = usePYMKCarouselItemList({
+	local v4 = usePYMKCarouselItemList({
 		recommendationIds = recommendationIds,
-		recommendationCount = v2,
+		recommendationCount = v3,
 		findFriendsTileEnabled = props.findFriendsTileEnabled,
 		seeAllTileEnabled = props.seeAllTileEnabled
 	})
-	local v4
+	local v5
 
 	if FFlagLuaAppPYMKSendUserSeenCollection then
-		v4 = React.useMemo(function()
-			return Dash.filter(v3, function(p): boolean
+		v5 = React.useMemo(function()
+			return Dash.filter(v4, function(p): boolean
 				return not (p.isButtonTile or p.isTooltip)
 			end)
-		end, { v3 })
+		end, { v4 })
 	else
-		v4 = nil
+		v5 = nil
 	end
 
 	React.useLayoutEffect(function()
@@ -193,62 +226,36 @@ local function PYMKCollectionCarousel(props)
 	end, { recommendationSessionId })
 
 	local state, setState = React.useState(os.clock())
-	local state2 = nil
-	local setState2 = nil
+	local state2, setState2 = React.useState(0)
 
-	if FFlagPymkCarouselPresenceStoreMigration then
-		state2, setState2 = React.useState(0)
+	local callback = useThrottledCallback(function()
+		setState2(state2 + 1)
+	end, defineFastInt)
 
-		local callback = useThrottledCallback(function()
-			setState2(state2 + 1)
-		end, defineFastInt)
-
-		useCallbackWhenVisible({
-			elementRef = ref,
-			scrollViewPositionChangedSignal = props.scrollViewPositionChangedSignal,
-			callback = callback
-		})
-	else
-		local v5 = useDispatch()
-		local callback = useThrottledCallback(React.useCallback(function()
-			local reduced = Dash.reduce(recommendationIds, function(ids, p)
-				if p.recommendationContextType ~= recommendationContextType.Contacts then
-					table.insert(ids, p.id)
-				end
-
-				return ids
-			end, {})
-
-			if #reduced > 0 then
-				v5(networkingPresence.GetPresencesFromUserIds.API(reduced))
-				fireAnalyticsEvent(EventNames.PYMKUserPresenceLoad)
-			end
-		end, { v5, recommendationIds, fireAnalyticsEvent }), defineFastInt)
-		useCallbackWhenVisible({
-			elementRef = ref,
-			scrollViewPositionChangedSignal = props.scrollViewPositionChangedSignal,
-			callback = callback
-		})
-	end
+	useCallbackWhenVisible({
+		elementRef = ref,
+		scrollViewPositionChangedSignal = props.scrollViewPositionChangedSignal,
+		callback = callback
+	})
 
 	React.useEffect(function()
 		fireAnalyticsEvent(EventNames.CarouselLoadedWithUsers, {
-			recommendationCount = v2,
+			recommendationCount = v3,
 			refreshCount = count,
 			findFriendsTileEnabled = props.findFriendsTileEnabled
 		})
 
 		count += 1
 		setState(os.clock())
-	end, { recommendationSessionId, v2 })
+	end, { recommendationSessionId, v3 })
 
 	if FFlagPymkCarouselExtendProps then
-		local v5 = v2 > 0
+		local v6 = v3 > 0
 		React.useEffect(function()
-			if v5 and props.onRecommendationsShown then
+			if v6 and props.onRecommendationsShown then
 				props.onRecommendationsShown()
 			end
-		end, { v5, props.onRecommendationsShown })
+		end, { v6, props.onRecommendationsShown })
 	end
 
 	local onTitleActivated = React.useCallback(function()
@@ -258,8 +265,8 @@ local function PYMKCollectionCarousel(props)
 		props.goToAddFriendsPage(false)
 	end, { props.goToAddFriendsPage, fireAnalyticsEvent })
 
-	local v5 = useUserSeenEvent(fireAnalyticsEvent)
-	local v6
+	local v6 = useUserSeenEvent(fireAnalyticsEvent)
+	local v7
 
 	if FFlagLuaAppPYMKSendUserSeenCollection then
 		if FFlagLuaAppUserSeenCollectionUnifiedFields then
@@ -281,17 +288,17 @@ local function PYMKCollectionCarousel(props)
 				feedRowNumber = props.sortAnalyticsData.startRow
 			end
 
-			v6 = useUserSeenCollectionEvent(fireAnalyticsEvent, {
+			v7 = useUserSeenCollectionEvent(fireAnalyticsEvent, {
 				collectionId = collectionId,
 				collectionPosition = collectionPosition,
 				feedRowNumber = feedRowNumber,
-				totalNumberOfItems = v2
+				totalNumberOfItems = v3
 			})
 		else
-			v6 = useUserSeenCollectionEvent(fireAnalyticsEvent)
+			v7 = useUserSeenCollectionEvent(fireAnalyticsEvent)
 		end
 	else
-		v6 = nil
+		v7 = nil
 	end
 
 	local useCallback = React.useCallback
@@ -300,36 +307,36 @@ local function PYMKCollectionCarousel(props)
 
 		for _, item in items do
 			if FFlagLuaAppPYMKSendUserSeenCollection then
-				local v7 = v4[item]
+				local v8 = v5[item]
 
-				if v7 and v7.id then
-					v6.addTileToCollection(v7.id, item, v7)
+				if v8 and v8.id then
+					v7.addTileToCollection(v8.id, item, v8)
 				end
 			end
 
-			table.insert(changed, { item = v3[item] })
+			table.insert(changed, { item = v4[item] })
 		end
 
-		if #v5 > 0 then
-			v5[1].onViewableItemsChanged({ changed = changed })
+		if #v6 > 0 then
+			v6[1].onViewableItemsChanged({ changed = changed })
 		end
-	end
-
-	local v7
-
-	if FFlagLuaAppPYMKSendUserSeenCollection then
-		v7 = v4
 	end
 
 	local v8
 
 	if FFlagLuaAppPYMKSendUserSeenCollection then
-		v8 = v6
+		v8 = v5
 	end
 
-	local sendImpressions = useCallback(fn, { v5, v3, v7, v8 })
+	local v9
 
-	local v9 = React.useMemo(function()
+	if FFlagLuaAppPYMKSendUserSeenCollection then
+		v9 = v7
+	end
+
+	local sendImpressions = useCallback(fn, { v6, v4, v8, v9 })
+
+	local v10 = React.useMemo(function()
 		return {
 			[FocusNavigationEventNameEnum.SeeAll] = {
 				handler = InputHandlers.onRelease(onTitleActivated)
@@ -337,33 +344,33 @@ local function PYMKCollectionCarousel(props)
 		}
 	end, { onTitleActivated })
 
-	local v10 = ReactFocusNavigation.useEventMap(seeAllsByButtonX)
+	local v11 = ReactFocusNavigation.useEventMap(seeAllsByButtonX)
 
-	local v11 = ReactFocusNavigation.useEventHandlerMap(v9, v10)
+	local v12 = ReactFocusNavigation.useEventHandlerMap(v10, v11)
 
 	React.useEffect(function()
-		if v11 and ref then
-			v11(ref.current)
+		if v12 and ref then
+			v12(ref.current)
 		end
 
 		return function()
-			v11(nil)
+			v12(nil)
 		end
-	end, { v11, ref, ref and ref.current })
+	end, { v12, ref, ref and ref.current })
 
-	local entities = usePYMKCarouselUserEntitiesList(v3)
-	local v12
+	local entities = usePYMKCarouselUserEntitiesList(v4)
+	local v13
 
 	if FFlagPymkCarouselExtendProps or FFlagLuaAppEnableSduiHomePage then
-		v12 = recommendationsById
+		v13 = recommendationsById
 	end
 
-	local v13 = useContactsContext(v3, v12)
+	local v14 = useContactsContext(v4, v13)
 
 	local useCallback2 = React.useCallback
 	local function fn2(createRow, entity, absolutePosition)
 		local createElement = React.createElement
-		local v14 = {
+		local v15 = {
 			createRow = createRow,
 			entity = entity,
 			showToast = props.showToast,
@@ -372,52 +379,39 @@ local function PYMKCollectionCarousel(props)
 			recommendationSessionId = props.recommendationSessionId,
 			openProfilePeekView = props.openProfilePeekView,
 			impressionsTag = impressionsTag,
-			forceFetchUserPresence = 0,
+			forceFetchUserPresence = state2,
 			recommendation = 0,
 			analyticsSurface = 0,
 			seedUserDisplayName = 0
 		}
-		local forceFetchUserPresence
-
-		if FFlagPymkCarouselPresenceStoreMigration then
-			forceFetchUserPresence = state2
-		end
-
-		v14.forceFetchUserPresence = forceFetchUserPresence
 		local recommendation
 
 		if (FFlagPymkCarouselExtendProps or FFlagLuaAppEnableSduiHomePage) and recommendationsById then
 			recommendation = recommendationsById[tostring(entity.id)]
 		end
 
-		v14.recommendation = recommendation
+		v15.recommendation = recommendation
 		local analyticsSurface
 
 		if FFlagPymkCarouselExtendProps then
 			analyticsSurface = props.analyticsSurface
 		end
 
-		v14.analyticsSurface = analyticsSurface
+		v15.analyticsSurface = analyticsSurface
 		local seedUserDisplayName
 
 		if FFlagProfilePlatformSeededPymk then
 			seedUserDisplayName = props.seedUserDisplayName
 		end
 
-		v14.seedUserDisplayName = seedUserDisplayName
-		return createElement(PYMKUser, v14)
+		v15.seedUserDisplayName = seedUserDisplayName
+		return createElement(PYMKUser, v15)
 	end
 
 	local showToast = props.showToast
 
 	local recommendationSessionId2 = props.recommendationSessionId
 	local openProfilePeekView = props.openProfilePeekView
-	local v14
-
-	if FFlagPymkCarouselPresenceStoreMigration then
-		v14 = state2
-	end
-
 	local v15
 
 	if FFlagPymkCarouselExtendProps or FFlagLuaAppEnableSduiHomePage then
@@ -447,14 +441,14 @@ local function PYMKCollectionCarousel(props)
 		fireAnalyticsEvent,
 		recommendationSessionId2,
 		openProfilePeekView,
-		v14,
+		state2,
 		v15,
 		analyticsSurface,
 		seedUserDisplayName,
 		v16
 	})
 
-	if #v3 == 0 then
+	if #v4 == 0 then
 		return nil
 	end
 
@@ -464,42 +458,52 @@ local function PYMKCollectionCarousel(props)
 	local provider = ContactsContext.Provider
 
 	local createElement3 = React.createElement
-	local v17 = {
-		entities = entities,
-		renderRow = renderRow,
-		header = { title = props.carouselTitle, onTitleActivated = onTitleActivated },
-		collectionCarouselConfigs = { onViewableItemsChanged = v, onChangeCanvasPosition = v },
-		listConfigs = 0,
-		scrollingFrameRef = 0,
-		appCompositionEnabled = 0
+
+	local header = {
+		title = props.carouselTitle,
+		onTitleActivated = onTitleActivated,
+		menuItems = 0
 	}
+
+	if not FFlagPYMKCarouselSettingsMenuEnabled then
+		menuItems = nil
+	end
+
+	header.menuItems = menuItems
 	local textTruncation
 
 	if FFlagProfilePlatformSeededPymk then
 		textTruncation = Enum.TextTruncate.SplitWord
 	end
 
-	v17.listConfigs = { showSubtitle = false, textTruncation = textTruncation }
-
-	v17.scrollingFrameRef = ref
-	v17.appCompositionEnabled = props.appCompositionEnabled
 	local children = {
-		ContactsContextProvider = createElement2(provider, { value = v13 }, {
-			PYMKCarousel = createElement3(HorizontalUserList, v17)
+		ContactsContextProvider = createElement2(provider, { value = v14 }, {
+			PYMKCarousel = createElement3(HorizontalUserList, {
+				entities = entities,
+				renderRow = renderRow,
+				header = header,
+				collectionCarouselConfigs = {
+					onViewableItemsChanged = v2,
+					onChangeCanvasPosition = v2
+				},
+				listConfigs = { showSubtitle = false, textTruncation = textTruncation },
+				scrollingFrameRef = ref,
+				appCompositionEnabled = props.appCompositionEnabled
+			})
 		}),
 		ScreenSizeImpressionsTracker = 0
 	}
 
 	local createElement4 = React.createElement
-	local v18
+	local v17
 
 	if FFlagLuaAppUseFrameBoundsImpressions then
-		v18 = FrameBoundsImpressionsTracker
+		v17 = FrameBoundsImpressionsTracker
 	else
-		v18 = ScreenSizeImpressionsTracker
+		v17 = ScreenSizeImpressionsTracker
 	end
 
-	children.ScreenSizeImpressionsTracker = createElement4(v18, {
+	children.ScreenSizeImpressionsTracker = createElement4(v17, {
 		pageContext = props.pageContext,
 		parentRef = ref,
 		impressionsTag = impressionsTag,

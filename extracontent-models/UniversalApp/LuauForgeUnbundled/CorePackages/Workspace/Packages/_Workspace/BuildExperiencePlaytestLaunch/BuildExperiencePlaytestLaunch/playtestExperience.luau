@@ -15,6 +15,7 @@ local teleportToPlace = require("@game/CorePackages/Workspace/Packages/_Workspac
 local Debug = CreatorAgentChat.debug
 local fFlagBuildExperienceLibrary = SharedFlags.FFlagBuildExperienceLibrary
 local fFlagLuaAppPrivatePlaytestEarlyTesting = SharedFlags.FFlagLuaAppPrivatePlaytestEarlyTesting
+local FFlagBuildModeLaunchKeepsWrittenPayload = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperiencePlaytestLaunch/BuildExperiencePlaytestLaunch/Flags/FFlagBuildModeLaunchKeepsWrittenPayload")
 
 local function isAlreadyInPlace(p2, p3): boolean
 	return p3 ~= 0 and p3 == p2
@@ -77,7 +78,7 @@ local function playtestExperience(p2, p3, data): string
 			end
 		end
 
-		BuildModeLaunch:set()
+		BuildModeLaunch:set(nil, if FFlagBuildModeLaunchKeepsWrittenPayload then p2 else nil)
 		teleportToPlace(p2)
 		return "teleport_pending"
 	end

@@ -30,6 +30,19 @@ else
 	ExternalChatMessageSenderRegistration = nil
 end
 
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagFriendsCallingClientGate_DEV = SharedFlags2.FFlagFriendsCallingClientGate_DEV
+local FFlagAppChatEphemeralSessionCoordinator = require(AppChat.Flags.FFlagAppChatEphemeralSessionCoordinator)
+
+local FFlagFriendsCallingCallPip = require(parent.FriendsCalling.FFlagFriendsCallingCallPip)
+local EphemeralSessionCoordinator
+
+if FFlagAppChatEphemeralSessionCoordinator and FFlagFriendsCallingClientGate_DEV and FFlagFriendsCallingCallPip then
+	EphemeralSessionCoordinator = require(parent.EphemeralSessionCoordinator.EphemeralSessionCoordinator)
+else
+	EphemeralSessionCoordinator = nil
+end
+
 local ThirdPartyUserService = game:GetService("ThirdPartyUserService")
 
 local function AppChatPersistentEventReceivers(p)
@@ -43,7 +56,8 @@ local function AppChatPersistentEventReceivers(p)
 		thirdPartySettings = 0,
 		notification = 0,
 		friendsChatExperimentExposure = 0,
-		externalChatMessageSenderRegistration = 0
+		externalChatMessageSenderRegistration = 0,
+		ephemeralSessionCoordinator = 0
 	}
 	local createElement2 = React.createElement
 	local v
@@ -75,6 +89,13 @@ local function AppChatPersistentEventReceivers(p)
 	end
 
 	children.externalChatMessageSenderRegistration = externalChatMessageSenderRegistration
+	local ephemeralSessionCoordinator
+
+	if FFlagAppChatEphemeralSessionCoordinator and FFlagFriendsCallingClientGate_DEV and FFlagFriendsCallingCallPip then
+		ephemeralSessionCoordinator = React.createElement(EphemeralSessionCoordinator)
+	end
+
+	children.ephemeralSessionCoordinator = ephemeralSessionCoordinator
 	return createElement(fragment, nil, children)
 end
 

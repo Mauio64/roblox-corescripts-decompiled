@@ -34,15 +34,13 @@ local FFlagAddGamepadBumperNavigation = SharedFlags.FFlagAddGamepadBumperNavigat
 local SharedFlags2 = require(parent2.SharedFlags)
 local FFlagShrinkAppNavBar = SharedFlags2.FFlagShrinkAppNavBar
 local SharedFlags3 = require(parent2.SharedFlags)
-local FFlagEnableFlyoutOnNavRail = SharedFlags3.FFlagEnableFlyoutOnNavRail
-local SharedFlags4 = require(parent2.SharedFlags)
-local FFlagEnableNavRailTooltipAndTruncation = SharedFlags4.FFlagEnableNavRailTooltipAndTruncation
+local FFlagEnableNavRailTooltipAndTruncation = SharedFlags3.FFlagEnableNavRailTooltipAndTruncation
 local defineFastFlag = game:DefineFastFlag("AppNavBarGateFooterVisibleOnPlacement", false)
 
 local defineFastFlag2 = game:DefineFastFlag("AppNavBarFooterVisibleWithoutScrollAway", false)
 
-local function addItems(list, p, p2, p3: number)
-	return Cryo.List.join(list, p2, p), p3 + #list
+local function addItems(menuItems, p, items, selectedIndex: number) -- 1 equivalent call inferred from this helper
+	return Cryo.List.join(menuItems, items, p), selectedIndex + #menuItems
 end
 
 local v = { selectedIndex = 1, isVisible = true, clipsDescendants = true }
@@ -88,43 +86,21 @@ local function AppNavBar(p)
 
 		v5:openURL((joined.buildCreatorWebNavUrl({ utm_content = "side_bar_blue_icon" })))
 	end, { v4, v5, joined.buildCreatorWebNavUrl })
-	local items2, selection
 
-	if FFlagEnableFlyoutOnNavRail then
-		local menuItems = {}
-		local v7 = {}
+	local menuItems = {}
+	local v7 = {}
 
-		if joined.menuItem ~= nil then
-			table.insert(menuItems, joined.menuItem)
-		end
-
-		if v3 then
-			table.insert(v7, {
-				isSecondary = true,
-				renderIcon = renderIcon,
-				onActivated = onActivated
-			})
-		end
-
-		local items = joined.items
-		local selectedIndex = joined.selectedIndex
-		items2 = Cryo.List.join(menuItems, items, v7)
-		selection = selectedIndex + #menuItems
-	else
-		items2 = joined.items
-		selection = joined.selectedIndex
-
-		if v3 then
-			items2 = Cryo.List.join(items2)
-			table.insert(items2, {
-				isSecondary = true,
-				renderIcon = renderIcon,
-				onActivated = onActivated
-			})
-		end
+	if joined.menuItem ~= nil then
+		table.insert(menuItems, joined.menuItem)
 	end
 
-	local v7 = nil
+	if v3 then
+		table.insert(v7, { isSecondary = true, renderIcon = renderIcon, onActivated = onActivated })
+	end
+
+	local items, selection = addItems(menuItems, v7, joined.items, joined.selectedIndex) -- inferred equivalent call
+
+	local v8 = nil
 	local renderItem = React.useCallback(function(p2, isChecked: boolean)
 		local createElement = React.createElement
 		local systemBarLabelTextSizeBinding
@@ -194,50 +170,33 @@ local function AppNavBar(p)
 		visibility = VisibilityControl.getFooterBinding()
 		local useEffect = React.useEffect
 		local function fn2()
-			local v8
+			local v9
 
 			if defineFastFlag then
-				v8 = joined.isVisible and joined.placement == Placement.Bottom
+				v9 = joined.isVisible and joined.placement == Placement.Bottom
 			else
-				v8 = joined.isVisible
+				v9 = joined.isVisible
 			end
 
-			VisibilityControl.setFooterVisible(v8)
+			VisibilityControl.setFooterVisible(v9)
 		end
 		local isVisible = joined.isVisible
-		local v8
+		local v9
 
 		if defineFastFlag then
-			v8 = joined.placement
+			v9 = joined.placement
 		end
 
-		useEffect(fn2, { isVisible, v8 })
+		useEffect(fn2, { isVisible, v9 })
 	end
 
-	local useEffect = React.useEffect
-	local function fn2()
-		local v8
+	React.useEffect(function()
+		local v9 = items[selection]
 
-		if FFlagEnableFlyoutOnNavRail then
-			v8 = items2[selection]
-		else
-			v8 = joined.items[joined.selectedIndex]
+		if v9 ~= nil and v9.page ~= nil then
+			AppNavTelemetry.logSwitchTabEnd(v9.page)
 		end
-
-		if v8 ~= nil and v8.page ~= nil then
-			AppNavTelemetry.logSwitchTabEnd(v8.page)
-		end
-	end
-
-	local v8
-
-	if FFlagEnableFlyoutOnNavRail then
-		v8 = { items2, selection }
-	else
-		v8 = { joined.items, joined.selectedIndex }
-	end
-
-	useEffect(fn2, v8)
+	end, { items, selection })
 
 	React.useEffect(function()
 		AppNavTelemetry.logVisibilityEnd(joined.isVisible)
@@ -250,7 +209,7 @@ local function AppNavBar(p)
 		local createElement = React.createElement
 		local v9 = {
 			alignment = NavigationBarAlignment.EvenlyDistributed,
-			items = items2,
+			items = items,
 			isVisible = joined.isVisible,
 			size = joined.size,
 			renderItem = renderItem,
@@ -270,11 +229,15 @@ local function AppNavBar(p)
 
 		v9.spacing = spacing
 		return (createElement(NavigationBar, v9))
-	elseif joined.placement == Placement.Left then
+	else
+		if joined.placement ~= Placement.Left then
+			return v8
+		end
+
 		local createElement = React.createElement
 		local v9 = {
 			alignment = NavigationRailAlignment.Justified,
-			items = items2,
+			items = items,
 			renderItem = renderItem2,
 			size = joined.size,
 			animated = true,
@@ -309,8 +272,6 @@ local function AppNavBar(p)
 		v9.spacing = spacing
 		return (createElement(NavigationRailV2, v9))
 	end
-
-	return v7
 end
 
 return React.memo(AppNavBar)

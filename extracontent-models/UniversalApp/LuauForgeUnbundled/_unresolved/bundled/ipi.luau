@@ -1,10 +1,1 @@
-return {
-	FilterPlayWithReward = "filterPlayWithReward",
-	PlayWithRewardFlowId = "playWithRewardFlowId",
-	PlayWithRewardState = "playWithRewardState",
-	PlayWithRewardStateValue = {
-		Loading = "loading",
-		Available = "available",
-		Unavailable = "unavailable"
-	}
-}
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Signals/Signals"))

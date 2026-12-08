@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/UniversalAppPolicy/UniversalAppPolicy"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Cryo/Cryo"))

@@ -1,143 +1,222 @@
 local CorePackages = game:GetService("CorePackages")
+local Cryo = require(CorePackages.Packages.Cryo)
 local t = require(CorePackages.Packages.t)
 
-local React = require(CorePackages.Packages.React)
-local RoactRodux = require(CorePackages.Packages.RoactRodux)
-local module = require("@luauforge/bundled/goz")
+local module = require("@luauforge/bundled/fMY")
 
-local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
-local appGuiService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppGuiService
-local module2 = require("@luauforge/bundled/eoO")
-local module3 = require("@luauforge/bundled/goG")
-local module4 = require("@luauforge/bundled/gzM")
-local module5 = require("@luauforge/bundled/gzN")
-local module6 = require("@luauforge/bundled/gzO")
-local roactAppPolicy = require("@game/CorePackages/Workspace/Packages/UniversalAppPolicy").RoactAppPolicy
+local fFlagEnableDeactivatedUserReactivation = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagEnableDeactivatedUserReactivation
 
-local module7 = require("@luauforge/bundled/eoF")
+local fFlagKidsNotApprovedPageTreatment = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagKidsNotApprovedPageTreatment
 
-local UIBlox = require(CorePackages.Packages.UIBlox)
-local styledTextLabel = UIBlox.App.Text.StyledTextLabel
-local fullPageModal = UIBlox.App.Dialog.Modal.FullPageModal
-local withStyle = UIBlox.Style.withStyle
-local module8 = require("@luauforge/bundled/epr")
+local fFlagNAPUseRootLabelTranslationKey = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagNAPUseRootLabelTranslationKey
+local fFlagNapAppealsProcessLink = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagNapAppealsProcessLink
 
-local v5 = {
-	AgeBlock = "CommonUI.Messages.Label.AgeBlock",
-	FeatureNotAvailableForAccount = "CommonUI.Messages.Label.FeatureNotAvailableForAccount"
-}
+local getFFlagEnablePlatformEvidence = require("@game/CorePackages/Workspace/Packages/SharedFlags").GetFFlagEnablePlatformEvidence
 
-local extended = React.PureComponent:extend("UAppBlockPage")
+local v5 = {}
 
-local strictInterface = t.strictInterface
-
-local v7 = if module6 then t.Vector2 else nil
-local v6 = {
-	screenSize = v7,
-	logoutWithoutShowConfirmation = t.callback,
-	shouldDisableLogOut = 0,
-	uAppBlockPageTextMapKey = 0,
-	guiService = 0,
-	networkImpl = 0
-}
-
-local v8 = if module5 then t.optional(t.boolean) else nil
-v6.shouldDisableLogOut = v8
-v6.uAppBlockPageTextMapKey = t.optional(t.string)
-
-v6.guiService = t.any
-v6.networkImpl = t.any
-extended.validateProps = strictInterface(v6)
-
-function LUAUFORGE_MODULE_GLOBALS_gzL_getBlockTextLocalizationKeyFromMapKey(p2)
-	if p2 == nil or not v5[p2] then
-		return "CommonUI.Messages.Label.FeatureNotAvailableForAccount"
-	end
-
-	return v5[p2]
+function v5.new()
+	return {}
 end
 
-function extended:init()
-	function self.logOut()
-		if module5 and self.props.shouldDisableLogOut then
-			return
-		end
-
-		self.props.logoutWithoutShowConfirmation(self.props.networkImpl, self.props.guiService)
-	end
+if getFFlagEnablePlatformEvidence() then
+	v5.validateJson = t.interface({
+		punishedUserId = t.number,
+		messageToUser = t.string,
+		punishmentTypeDescription = t.string,
+		punishmentId = t.number,
+		beginDate = t.string,
+		endDate = t.string,
+		badUtterances = t.table,
+		verificationCategory = t.string,
+		interventionId = t.string,
+		isForeshadowingConsequenceEnabled = t.optional(t.boolean),
+		agreedCheckBoxExperimentVariant = t.optional(t.string),
+		context = t.optional(t.table),
+		violation = t.optional(t.table),
+		labelTranslationKey = t.optional(t.string),
+		showUGCAvatarGuidelinesLink = t.optional(t.boolean)
+	})
+else
+	v5.validateJson = t.interface({
+		punishedUserId = t.number,
+		messageToUser = t.string,
+		punishmentTypeDescription = t.string,
+		punishmentId = t.number,
+		beginDate = t.string,
+		endDate = t.string,
+		badUtterances = t.table,
+		verificationCategory = t.string,
+		interventionId = t.string,
+		isForeshadowingConsequenceEnabled = t.optional(t.boolean),
+		agreedCheckBoxExperimentVariant = t.optional(t.string),
+		context = t.optional(t.table),
+		labelTranslationKey = t.optional(t.string),
+		showUGCAvatarGuidelinesLink = t.optional(t.boolean)
+	})
 end
 
-function extended.render(p2)
-	return module8({
-		blockText = not module4 and "CommonUI.Messages.Label.AgeBlock" or LUAUFORGE_MODULE_GLOBALS_gzL_getBlockTextLocalizationKeyFromMapKey(p2.props.uAppBlockPageTextMapKey),
-		logOutText = "Application.Logout.Action.Logout"
-	})(function(p3)
-		return withStyle(function(p4)
-			local createElement = module7.createElement
-
-			local v11 = if module6 then p2.props.screenSize else Vector2.new(1920, 1080)
-			local v10 = {
-				screenSize = v11,
-				marginSize = not module6 and 0 or nil,
-				distanceFromTop = module6 and 37 or 400,
-				onCloseClicked = 0,
-				buttonStackProps = 0
-			}
-
-			local v12 = if not (module5 and p2.props.shouldDisableLogOut) then p2.logOut else nil
-			v10.onCloseClicked = v12
-
-			v10.buttonStackProps = not (module5 and p2.props.shouldDisableLogOut) and {
-				buttons = {
-					{
-						props = {
-							isDisabled = false,
-							onActivated = p2.logOut,
-							text = p3.logOutText
-						}
-					}
-				}
-			} or nil
-			return createElement(fullPageModal, v10, {
-				UIListLayout = module7.createElement("UIListLayout", {
-					SortOrder = Enum.SortOrder.LayoutOrder,
-					HorizontalAlignment = Enum.HorizontalAlignment.Center,
-					VerticalAlignment = Enum.VerticalAlignment.Center,
-					FillDirection = Enum.FillDirection.Vertical
-				}),
-				TextLabel = module7.createElement(styledTextLabel, {
-					automaticSize = Enum.AutomaticSize.Y,
-					colorStyle = { Color = Color3.new(0, 0, 0), Transparency = 0 },
-					fontStyle = p4.Font.Body,
-					lineHeight = 1,
-					size = UDim2.new(1, 0, 0, 0),
-					text = p3.blockText,
-					textXAlignment = Enum.TextXAlignment.Center,
-					textYAlignment = Enum.TextYAlignment.Bottom,
-					textWrapped = module6 and true or nil
-				})
-			})
-		end)
-	end)
+if getFFlagEnablePlatformEvidence() then
+	v5.validateModel = t.interface({
+		punishedUserId = t.number,
+		messageToUser = t.string,
+		punishmentTypeDescription = t.string,
+		punishmentId = t.number,
+		beginDate = t.string,
+		endDate = t.string,
+		badUtterances = t.table,
+		verificationCategory = t.string,
+		interventionId = t.string,
+		showAppealsProcessLink = t.boolean,
+		appealsProcessUrl = t.optional(t.string),
+		consequenceTransparencyMessage = t.string,
+		agreedCheckBoxExperimentVariant = t.optional(t.string),
+		selfServiceDeactivated = t.optional(t.boolean),
+		isForeshadowingConsequenceEnabled = t.optional(t.boolean),
+		nextConsequenceType = t.optional(t.string),
+		nextConsequenceDuration = t.optional(t.number),
+		isAltInformed = t.optional(t.boolean),
+		showUGCAvatarGuidelinesLink = t.optional(t.boolean),
+		labelTranslationKey = t.optional(t.string),
+		violation = t.optional(t.interface({
+			evidence = t.optional(t.interface({
+				type = t.string,
+				elements = t.optional(t.table),
+				elementsObj = t.optional(t.map(t.string, t.any)),
+				displayMeta = t.optional(t.interface({
+					lowercaseKey = t.string,
+					capitalizedKey = t.string,
+					icon = t.string
+				}))
+			})),
+			abuseTypeTranslationKeys = t.table,
+			uid = t.string
+		}))
+	})
+else
+	v5.validateModel = t.interface({
+		punishedUserId = t.number,
+		messageToUser = t.string,
+		punishmentTypeDescription = t.string,
+		punishmentId = t.number,
+		beginDate = t.string,
+		endDate = t.string,
+		badUtterances = t.table,
+		verificationCategory = t.string,
+		interventionId = t.string,
+		showAppealsProcessLink = t.boolean,
+		appealsProcessUrl = t.optional(t.string),
+		consequenceTransparencyMessage = t.string,
+		agreedCheckBoxExperimentVariant = t.optional(t.string),
+		selfServiceDeactivated = t.optional(t.boolean),
+		isForeshadowingConsequenceEnabled = t.optional(t.boolean),
+		nextConsequenceType = t.optional(t.string),
+		nextConsequenceDuration = t.optional(t.number),
+		isAltInformed = t.optional(t.boolean),
+		showUGCAvatarGuidelinesLink = t.optional(t.boolean),
+		labelTranslationKey = t.optional(t.string)
+	})
 end
 
-local function mapStateToProps(p2)
-	return { screenSize = p2.ScreenSize }
-end
-
-local v9 = RoactRodux.connect(not module6 and function(p2, p3) end or mapStateToProps, function(callback)
-	return {
-		logoutWithoutShowConfirmation = function(p2, p3)
-			callback(module(p2, p3, module3.MoreLogOut))
-		end
+function v5.mock(options)
+	local v6 = v5.new()
+	v6.punishedUserId = 1137965296
+	v6.messageToUser = "Mock Message"
+	v6.punishmentTypeDescription = "Warn"
+	v6.punishmentId = 2148187493
+	v6.beginDate = "2021-03-10T20:14:00.0000000Z"
+	v6.endDate = "2021-03-10T20:22:00.0000000Z"
+	v6.badUtterances = {
+		{
+			labelTranslationKey = "Label.AbuseType.Harassment",
+			utteranceText = "fvg behavior",
+			imageUrl = ""
+		}
 	}
-end)(extended)
 
-local v10 = roactAppPolicy.connect(function(p2, p3)
-	local v12 = if module5 then p2.getUAppBlockPageShouldDisableLogOut() else nil
+	v6.verificationCategory = "Email"
+	v6.interventionId = "aaaa1aa1-aaa1-111a-aa11-aa1aaaa1aa11"
+	v6.labelTranslationKey = "Label.AbuseType.Harassment"
+	v6.agreedCheckBoxExperimentVariant = "control"
+	v6.isForeshadowingConsequenceEnabled = false
+	v6.nextConsequenceType = "BAN"
+	v6.nextConsequenceDuration = 1
+	return Cryo.Dictionary.join(v6, options or {})
+end
 
-	local v13 = if module4 then p2.getUAppBlockPageTextMapKey() else nil
-	return { shouldDisableLogOut = v12, uAppBlockPageTextMapKey = v13 }
-end)(v9)
+function v5.fromJsonData(data)
+	if not v5.validateJson(data) then
+		return module.error("ModerationDetail.fromJsonData expects a valid moderation JSON response")
+	end
 
-return roactServices.connect({ guiService = appGuiService, networkImpl = module2 })(v10)
+	local v6 = v5.new()
+
+	v6.punishedUserId = data.punishedUserId
+	v6.messageToUser = data.messageToUser
+	v6.punishmentTypeDescription = data.punishmentTypeDescription
+	v6.punishmentId = data.punishmentId
+	v6.beginDate = data.beginDate
+	v6.endDate = data.endDate
+	v6.badUtterances = {}
+	v6.verificationCategory = data.verificationCategory
+	v6.interventionId = data.interventionId
+
+	if fFlagKidsNotApprovedPageTreatment or fFlagNAPUseRootLabelTranslationKey then
+		v6.labelTranslationKey = data.labelTranslationKey
+	end
+
+	v6.consequenceTransparencyMessage = data.consequenceTransparencyMessage
+	v6.showAppealsProcessLink = data.showAppealsProcessLink
+
+	if fFlagNapAppealsProcessLink then
+		v6.appealsProcessUrl = data.appealsProcessUrl
+	end
+
+	v6.agreedCheckBoxExperimentVariant = data.agreedCheckBoxExperimentVariant
+	v6.isForeshadowingConsequenceEnabled = data.isForeshadowingConsequenceEnabled
+	v6.showUGCAvatarGuidelinesLink = data.showUGCAvatarGuidelinesLink
+
+	for k, badUtterance in pairs(data.badUtterances) do
+		local v7 = {
+			["labelTranslationKey"] = badUtterance.labelTranslationKey,
+			utteranceText = badUtterance.utteranceText,
+			imageUrl = badUtterance.imageUrl
+		}
+		table.insert(v6.badUtterances, v7)
+	end
+
+	if getFFlagEnablePlatformEvidence() and data.violation then
+		local v7 = {}
+
+		if data.violation.evidence then
+			v7.evidence = {
+				["type"] = data.violation.evidence.type,
+				elements = data.violation.evidence.elements,
+				elementsObj = data.violation.evidence.elementsObj,
+				displayMeta = data.violation.evidence.displayMeta
+			}
+		end
+
+		v7.abuseTypeTranslationKeys = data.violation.abuseTypeTranslationKeys
+		v7.uid = data.violation.uid
+		v6.violation = v7
+	end
+
+	if data.context then
+		for k, v7 in pairs(data.context) do
+			if k == "SelfServiceDeactivated" and fFlagEnableDeactivatedUserReactivation then
+				v6.selfServiceDeactivated = v7
+			elseif k == "NEXT_CONSEQUENCE_TYPE" then
+				v6.nextConsequenceType = v7
+			elseif k == "NEXT_CONSEQUENCE_DURATION" then
+				v6.nextConsequenceDuration = v7
+			elseif k == "IS_ALT_INFORMED" then
+				v6.isAltInformed = v7
+			end
+		end
+	end
+
+	return module.success(v6)
+end
+
+return v5

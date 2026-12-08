@@ -31,8 +31,6 @@ local fFlagSduiAlwaysCacheWithIdentifier = require("@game/CorePackages/Workspace
 local fFlagSduiDismissPromptAction = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiDismissPromptAction
 local fFlagPromptsEdpOpenReplaceOnFetch = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagPromptsEdpOpenReplaceOnFetch
 local fFlagSduiApiStoreUpdateInputData = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiApiStoreUpdateInputData
-
-local fFlagAppChatConversationTrustedFriendUpsellBanner = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagAppChatConversationTrustedFriendUpsellBanner
 local FFlagSduiRequestCounters = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SduiSharedUtilities/Flags/FFlagSduiRequestCounters")
 local fFlagSduiFreshInputDataSignalOnRebuild = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiFreshInputDataSignalOnRebuild
 local fFlagLuaAppEnableSduiHomePage = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagLuaAppEnableSduiHomePage
@@ -1335,7 +1333,7 @@ local function createSduiApiStore(p2)
 			error(result)
 		end
 
-		if fFlagAppChatConversationTrustedFriendUpsellBanner and data.replace then
+		if data.replace then
 			dataCache.replaceItems({ [configKey] = result })
 			return
 		end
@@ -1378,14 +1376,6 @@ local function createSduiApiStore(p2)
 		end
 
 		return result
-	end
-
-	local function clearConfigEntries(value)
-		if typeof(value) ~= "string" or value == "" then
-			return
-		end
-
-		dataCache.replaceItems({ [value] = {} })
 	end
 
 	local function releaseConfigKey(p3)
@@ -1452,11 +1442,13 @@ local function createSduiApiStore(p2)
 	sduiApiStore.releaseConfigKey = releaseConfigKey
 	sduiApiStore.isInFlight = isInFlight
 
-	if not fFlagAppChatConversationTrustedFriendUpsellBanner then
-		clearConfigEntries = nil
-	end
+	function sduiApiStore.clearConfigEntries(value)
+		if typeof(value) ~= "string" or value == "" then
+			return
+		end
 
-	sduiApiStore.clearConfigEntries = clearConfigEntries
+		dataCache.replaceItems({ [value] = {} })
+	end
 
 	if not fFlagSduiDismissPromptAction then
 		dismissEntry = nil

@@ -9,6 +9,7 @@ local recommendationSource = MomentsCommon.Analytics.RecommendationSource
 local MomentsGetMomentsFollowingStore = require("@game/CorePackages/Workspace/Packages/_Index/Moments/DataHydration/MomentsGetMomentsFollowingStore")
 local MomentsGetPostAssetStore = require("@game/CorePackages/Workspace/Packages/_Index/Moments/DataHydration/MomentsGetPostAssetStore")
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/DataHydration/MomentsStoreTypes")
+local deferAvatarMomentFeedItems = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/deferAvatarMomentFeedItems")
 local hydrateAvatarMomentFeedItems = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/hydrateAvatarMomentFeedItems")
 local shouldShowMomentInFeed = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/shouldShowMomentInFeed")
 local reportUnavailableFeedItem = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/reportUnavailableFeedItem")
@@ -16,6 +17,7 @@ local GetReactionsStore = require("@game/CorePackages/Workspace/Packages/_Index/
 local GetShareCountsStore = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetShareCountsStore")
 local fFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local fFlagMomentsRenderAvatarPostsInFeed = SharedFlags.FFlagMomentsRenderAvatarPostsInFeed
+local fFlagMomentsDeferAvatarPostsHydration = SharedFlags.FFlagMomentsDeferAvatarPostsHydration
 
 local v5 = if fFlagMomentsComments then require("@game/CorePackages/Workspace/Packages/_Index/Moments/DataHydration/MomentsGetMomentsCommentsStore") else nil
 
@@ -63,7 +65,11 @@ local function createFollowingFeedSource(options)
 			end
 
 			if fFlagMomentsRenderAvatarPostsInFeed then
-				v12 = hydrateAvatarMomentFeedItems(v12, v6.postAssetStore or MomentsGetPostAssetStore(false))
+				if fFlagMomentsDeferAvatarPostsHydration then
+					deferAvatarMomentFeedItems(v12, v6.postAssetStore or MomentsGetPostAssetStore(false))
+				else
+					v12 = hydrateAvatarMomentFeedItems(v12, v6.postAssetStore or MomentsGetPostAssetStore(false))
+				end
 			end
 
 			local commentsByFeedItemId = v11.commentsByFeedItemId

@@ -9,12 +9,18 @@ require(script.Parent.classifyMessage)
 require(script.Parent.Parent.Parent.Utils.useLocalize)
 
 local IconName = Foundation.Enums.IconName
+local SharedFlags = require(parent.SharedFlags)
+local FFlagEnableExperienceInviteCard = SharedFlags.FFlagEnableExperienceInviteCard
 local RowCopy = {}
 RowCopy.MODERATED_ICON = IconName.TriangleExclamation
 RowCopy.HIDDEN_ICON = IconName.LockClosed
 RowCopy.REPLY_ICON = IconName.ArrowCurlToLeft
 
 function RowCopy.systemIcon(p)
+	if FFlagEnableExperienceInviteCard and p == "experienceInvite" then
+		return IconName.Controller
+	end
+
 	if p == "party" then
 		return IconName.TwoPeopleSpeechBubble
 	end

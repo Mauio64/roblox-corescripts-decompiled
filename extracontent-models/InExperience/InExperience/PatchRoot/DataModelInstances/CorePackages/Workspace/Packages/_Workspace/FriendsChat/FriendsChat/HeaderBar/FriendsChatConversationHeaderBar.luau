@@ -12,6 +12,8 @@ local FriendsChatFacePile = require(script.Parent.FriendsChatFacePile)
 local resolveFade = require(script.Parent.Parent.Utils.resolveFade)
 
 local FFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
+local FFlagFriendsCallingDebugTraceLua = require(parent.FriendsCalling.FFlagFriendsCallingDebugTraceLua)
+local FriendsCallingTelemetrySurface = require(parent.FriendsCalling.FriendsCallingTelemetrySurface)
 local useIsCallButtonEligible
 
 if FFlagFriendsCallingClientGate_DEV then
@@ -130,7 +132,13 @@ local function FriendsChatConversationHeaderBar(props)
 				return
 			end
 
-			startConversationCall(conversationId)
+			local v8
+
+			if FFlagFriendsCallingDebugTraceLua then
+				v8 = FriendsCallingTelemetrySurface.FriendsChatConversationHeaderBar
+			end
+
+			startConversationCall(conversationId, v8)
 		end, { conversationId })
 	end
 

@@ -540,14 +540,30 @@ local function createPublishedPostResolver(p2, options)
 								local v17 = false
 
 								for k, v19 in v6.getPendingUserMoments(false)[v12] or {} do
-									if v19.moment.momentId == p3 then
-										if v19.publishedMoment ~= nil then
-											return v19.publishedMoment
+									if v19.moment.momentId ~= p3 then
+										continue
+									end
+
+									if v19.publishedMoment ~= nil then
+										return v19.publishedMoment
+									end
+
+									if SharedFlags.FFlagMomentsPostFeedbackM2 and v19.status == "Moderated" then
+										if logger == nil then
+											logger = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/Loggers").Logger:new("Moments.Upload")
 										end
 
-										v17 = true
-										break
+										logger:debug(
+											"event=published_post_unresolved resolverId={} reason=moderated attempt={}",
+											tostring(v7),
+											(tostring(count3))
+										)
+
+										return nil
 									end
+
+									v17 = true
+									break
 								end
 
 								if not v17 then

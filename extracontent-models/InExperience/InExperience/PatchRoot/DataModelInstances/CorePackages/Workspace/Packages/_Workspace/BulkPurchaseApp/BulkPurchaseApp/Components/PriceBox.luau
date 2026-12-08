@@ -23,7 +23,6 @@ local FFlagAddTimerToBulkPurchaseBuyButton = require(BulkPurchaseApp.Flags.FFlag
 local FIntBulkPurchaseEnabledCountdownMS = require(BulkPurchaseApp.Flags.FIntBulkPurchaseEnabledCountdownMS)
 local FFlagAXAddPlusUpsellToBulkPurchase = require(BulkPurchaseApp.Flags.FFlagAXAddPlusUpsellToBulkPurchase)
 local FFlagAXAddOffersToBulkPurchase = require(BulkPurchaseApp.Flags.FFlagAXAddOffersToBulkPurchase)
-local FFlagAXUpdateBulkPurchaseOfferExpiryBadge = require(BulkPurchaseApp.Flags.FFlagAXUpdateBulkPurchaseOfferExpiryBadge)
 local FFlagBulkPurchaseTestPurchaseHint = require(BulkPurchaseApp.Flags.FFlagBulkPurchaseTestPurchaseHint)
 
 local v = {
@@ -92,7 +91,7 @@ local function PriceBox(props)
 				}
 				local v11 = {
 					Checkbox = React.createElement(Foundation.Checkbox, {
-						label = not FFlagAXUpdateBulkPurchaseOfferExpiryBadge and "" or v7.localizedDescription,
+						label = v7.localizedDescription,
 						isChecked = v7.selected,
 						onActivated = function()
 							toggleOfferSelected(k)
@@ -100,24 +99,11 @@ local function PriceBox(props)
 						size = Foundation.Enums.InputSize.Small,
 						LayoutOrder = 1
 					}),
-					Label = 0,
 					ExpiryBadge = 0
 				}
-				local label
-
-				if not FFlagAXUpdateBulkPurchaseOfferExpiryBadge then
-					label = React.createElement(Foundation.Text, {
-						Text = "<b>" .. v7.localizedDescription .. "</b>",
-						RichText = true,
-						tag = "text-body-small content-default auto-xy",
-						LayoutOrder = 2
-					})
-				end
-
-				v11.Label = label
 				local expiryBadge
 
-				if FFlagAXUpdateBulkPurchaseOfferExpiryBadge and v7.expirationTimeUtc then
+				if v7.expirationTimeUtc then
 					expiryBadge = React.createElement(OfferExpiryBadge, {
 						layoutOrder = 2,
 						expirationTimeInUTC = v7.expirationTimeUtc

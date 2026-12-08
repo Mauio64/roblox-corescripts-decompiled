@@ -45,7 +45,6 @@ local FFlagEnableFreeTrialTopBarChip = require(InExperienceShop.Flags.FFlagEnabl
 local FFlagEnableGamePassTrialUnifiedLogging = require(InExperienceShop.Flags.FFlagEnableGamePassTrialUnifiedLogging)
 local FFlagCloseShopOnTrialRedemption = require(InExperienceShop.Flags.FFlagCloseShopOnTrialRedemption)
 local FFlagShopUseMockMultiGetProductInfo = require(InExperienceShop.Flags.FFlagShopUseMockMultiGetProductInfo)
-local FFlagEnableShopProductInfoRefresh = require(InExperienceShop.Flags.FFlagEnableShopProductInfoRefresh)
 local FFlagEnableShopExposureLogging = require(InExperienceShop.Flags.FFlagEnableShopExposureLogging)
 local FFlagEnableShopFlagLinkedExposureLogging = require(InExperienceShop.Flags.FFlagEnableShopFlagLinkedExposureLogging)
 local FStringExperienceShopFlagLinkedLayer = require(InExperienceShop.Flags.FStringExperienceShopFlagLinkedLayer)
@@ -57,9 +56,8 @@ local FFlagRefetchTrialsAfterGamePassPurchase = require(InExperienceShop.Flags.F
 local FFlagSkipPaymentSessionForPlainRobux = require(InExperienceShop.Flags.FFlagSkipPaymentSessionForPlainRobux)
 local FFlagEnablePartialDisplayInExperienceShop = require(InExperienceShop.Flags.FFlagEnablePartialDisplayInExperienceShop)
 require(InExperienceShop.Flags.FFlagPromoteRobuxInTopPicks)
-local FFlagEnableRobuxInExperienceShop = SharedFlags.FFlagEnableRobuxInExperienceShop
+local FFlagEnableInExperienceShop = SharedFlags.FFlagEnableInExperienceShop
 local FFlagLuaAppEnableNativePurchaseFinishedV2Signals = SharedFlags.FFlagLuaAppEnableNativePurchaseFinishedV2Signals
-local FFlagShopListenNativePurchaseFinished = require(InExperienceShop.Flags.FFlagShopListenNativePurchaseFinished)
 local FFlagShopRobuxPurchaseCompletionModal = require(InExperienceShop.Flags.FFlagShopRobuxPurchaseCompletionModal)
 local FIntShopOwnershipFetchMaxAttempts = require(InExperienceShop.Flags.FIntShopOwnershipFetchMaxAttempts)
 local MockFetchAllShopData = require(InExperienceShop.Mocks.MockFetchAllShopData)
@@ -75,8 +73,6 @@ local moveItemToPositionInShop = require(InExperienceShop.Utils.moveItemToPositi
 local parseGamePassTrialRedeemErrorCode = require(InExperienceShop.Utils.parseGamePassTrialRedeemErrorCode)
 
 local FFlagEnableExperienceShopGlobalIcon = require(InExperienceShop.Flags.FFlagEnableExperienceShopGlobalIcon)
-
-local FFlagInExperienceShopExpectStringMetadataValues = require(InExperienceShop.Flags.FFlagInExperienceShopExpectStringMetadataValues)
 
 local v = { InExperienceOffers.FeatureKeys.RobloxShop }
 
@@ -246,7 +242,7 @@ local function createInExperienceShopStore()
 		clone[p] = flag2
 		v10(clone)
 
-		if not (flag2 and FFlagEnableRobuxInExperienceShop) then
+		if not (flag2 and FFlagEnableInExperienceShop) then
 			return
 		end
 
@@ -686,7 +682,7 @@ local function createInExperienceShopStore()
 	end
 
 	local function fetchBonusGamePassOwnershipForPromotion(p)
-		if not FFlagEnableRobuxInExperienceShop then
+		if not FFlagEnableInExperienceShop then
 			return
 		end
 
@@ -708,27 +704,19 @@ local function createInExperienceShopStore()
 		fetchBonusGamePassOwnershipForPromotion(v30)
 	end
 
-	local function commitShopMetadata(data)
+	local function commitShopMetadata(data) -- 2 equivalent calls inferred from this helper
 		v9(data.notificationFreeTrialTopBarChip == true)
 
 		if FFlagEnableExperienceShopGlobalIcon then
 			local metadata = data.metadata
 			v6(metadata)
-			local inExperienceGlobalIconEnabled
-
-			if metadata ~= nil then
-				inExperienceGlobalIconEnabled = metadata.inExperienceGlobalIconEnabled
-			end
-
 			local v40
 
-			if FFlagInExperienceShopExpectStringMetadataValues then
-				v40 = inExperienceGlobalIconEnabled == "true"
-			else
-				v40 = inExperienceGlobalIconEnabled == true
+			if metadata ~= nil then
+				v40 = metadata.inExperienceGlobalIconEnabled
 			end
 
-			v7(v40)
+			v7(v40 == "true")
 			v8(metadata ~= nil and metadata.newOffers == true)
 		end
 	end
@@ -744,7 +732,7 @@ local function createInExperienceShopStore()
 		local hydrateRobuxBonusItems = require(InExperienceShop.Api.hydrateRobuxBonusItems)
 		local requestsFromSections = refreshShopItems.buildRequestsFromSections(p)
 
-		if FFlagEnableRobuxInExperienceShop then
+		if FFlagEnableInExperienceShop then
 			hydrateRobuxBonusItems.appendBonusItemRequests(requestsFromSections, p)
 		end
 
@@ -772,7 +760,7 @@ local function createInExperienceShopStore()
 
 		local mergeProductInfoIntoSections = refreshShopItems.mergeProductInfoIntoSections(p, { p2 })
 
-		if FFlagEnableRobuxInExperienceShop then
+		if FFlagEnableInExperienceShop then
 			mergeProductInfoIntoSections = hydrateRobuxBonusItems.mergeBonusItemDetailsIntoSections(
 				mergeProductInfoIntoSections,
 				{ p2 }
@@ -932,7 +920,7 @@ local function createInExperienceShopStore()
 				count2 += 1
 				v2(data.categories)
 				applySections(data.sections) -- inferred equivalent call
-				commitShopMetadata(data)
+				commitShopMetadata(data) -- inferred equivalent call
 				publishShopHasItems(data) -- inferred equivalent call
 				v29 = data.failedItems or {}
 				v4(false)
@@ -990,7 +978,7 @@ local function createInExperienceShopStore()
 
 			v2(data.categories)
 			applySections(data.sections) -- inferred equivalent call
-			commitShopMetadata(data)
+			commitShopMetadata(data) -- inferred equivalent call
 			publishShopHasItems(data) -- inferred equivalent call
 			v29 = data.failedItems or {}
 			v4(false)
@@ -1041,7 +1029,7 @@ local function createInExperienceShopStore()
 	end
 
 	local function refreshShopItemInfo()
-		if not FFlagEnableShopProductInfoRefresh or (not v25 or v26 or v28) then
+		if not v25 or v26 or v28 then
 			return
 		end
 
@@ -1057,7 +1045,7 @@ local function createInExperienceShopStore()
 
 		local requestsFromSections = refreshShopItems.buildRequestsFromSections(v40)
 
-		if FFlagEnableRobuxInExperienceShop then
+		if FFlagEnableInExperienceShop then
 			hydrateRobuxBonusItems.appendBonusItemRequests(requestsFromSections, v40)
 		end
 
@@ -1095,7 +1083,7 @@ local function createInExperienceShopStore()
 
 			local mergeProductInfoIntoSections = refreshShopItems.mergeProductInfoIntoSections(v40, p)
 
-			if FFlagEnableRobuxInExperienceShop then
+			if FFlagEnableInExperienceShop then
 				mergeProductInfoIntoSections = hydrateRobuxBonusItems.mergeBonusItemDetailsIntoSections(
 					mergeProductInfoIntoSections,
 					p
@@ -1319,7 +1307,7 @@ local function createInExperienceShopStore()
 		pollGamePassOwnershipAfterPurchase(tostring(p2), FIntShopOwnershipFetchMaxAttempts, fetchOwnedGamePass, nil, fn)
 	end)
 
-	if FFlagShopListenNativePurchaseFinished and FFlagEnableRobuxInExperienceShop then
+	if FFlagEnableInExperienceShop then
 		local function pollBonusOwnershipAfterNativeRobuxPurchase(flag2: boolean, p, p2)
 			if p2 ~= nil then
 				local localPlayer = Players.LocalPlayer

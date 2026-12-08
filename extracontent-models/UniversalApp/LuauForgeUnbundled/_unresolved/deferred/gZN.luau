@@ -1,1 +1,1 @@
-return (require("@luauforge/deferred/gZO"))
+return { Components = require("@luauforge/deferred/gZO"), Constants = require("@luauforge/deferred/gZX") }

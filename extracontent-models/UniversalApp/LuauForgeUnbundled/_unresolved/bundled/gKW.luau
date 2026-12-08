@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/ExperienceStoreServerDrivenUi/ExperienceStoreServerDrivenUi"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Promise/Promise"))

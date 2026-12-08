@@ -1,6 +1,8 @@
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 
+local Constants = require(script.Parent.Constants)
+
 local class = {}
 
 class.__index = class
@@ -56,6 +58,10 @@ function class.emit(p, p2: string, ...)
 	end
 end
 
+local function isVoiceChatAudioDeviceInput(audioDeviceInput) -- 1 equivalent call inferred from this helper
+	return audioDeviceInput:HasTag(Constants.VOICE_CHAT_AUDIO_DEVICE_INPUT_TAG)
+end
+
 local Utils = {}
 
 function Utils.jsonDecode(json)
@@ -109,6 +115,22 @@ function Utils.destroyDefaultEmitter(instance)
 			instance:Destroy()
 		end)
 	end
+end
+
+function Utils.canFindVoiceChatAudioDeviceInputByTag(p): boolean
+	return p.EnableDefaultVoice == true
+end
+
+Utils.isVoiceChatAudioDeviceInput = isVoiceChatAudioDeviceInput
+
+function Utils.findVoiceChatAudioDeviceInput(instance)
+	for _, audioDeviceInput in instance:GetChildren() do
+		if audioDeviceInput:IsA("AudioDeviceInput") and isVoiceChatAudioDeviceInput(audioDeviceInput) then -- inferred equivalent call
+			return audioDeviceInput
+		end
+	end
+
+	return nil
 end
 
 function Utils.bind(p, p2)

@@ -12,6 +12,9 @@ local v = httpRequest(HttpRbxApiService)
 
 local engineFeature = game:GetEngineFeature("TeleportHistoryButtons")
 
+local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagMoveTraversalButtonToSideSheet = SharedFlags.FFlagMoveTraversalButtonToSideSheet
+
 local RobloxTranslator = require(CorePackages.Workspace.Packages.RobloxTranslator)
 local GameDetailRodux = require(CorePackages.Workspace.Packages.GameDetailRodux)
 local GetGameNameAndDescription = GameDetailRodux.GetGameNameAndDescription
@@ -82,6 +85,12 @@ function BackButtonController.getTooltipTextTimeout()
 	end
 
 	return BackButtonController.getTooltipText()
+end
+
+if FFlagMoveTraversalButtonToSideSheet then
+	function BackButtonController.onTooltipTextReady(callback)
+		v4:andThen(callback)
+	end
 end
 
 function BackButtonController.getMenuText()

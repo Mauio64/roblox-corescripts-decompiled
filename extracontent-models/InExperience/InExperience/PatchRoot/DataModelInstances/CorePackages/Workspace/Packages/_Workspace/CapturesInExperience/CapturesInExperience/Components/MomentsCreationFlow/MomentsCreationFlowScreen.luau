@@ -7,17 +7,24 @@ if FFlagCapturesInExpUseMomentsCreation then
 	local MomentsCommon = require(parent2.MomentsCommon)
 	require(parent2.MomentsTypes)
 	local React = require(parent2.React)
+	local Responsive = require(parent2.Responsive)
 	local RoactUtils = require(parent2.RoactUtils)
 	local Signals = require(parent2.Signals)
 	local CoreGui = game:GetService("CoreGui")
 
 	local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 	local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
+	local useStore = RoactUtils.Hooks.RoactRodux.useStore
+	local usePreferredInput = Responsive.usePreferredInput
 
 	local Constants = require(parent.Constants)
+
+	local FFlagCapturesInExpMomentsCreationPortrait = require(parent.Flags.FFlagCapturesInExpMomentsCreationPortrait)
 	local FFlagCapturesInExpStickersAndVoice = require(parent.Flags.FFlagCapturesInExpStickersAndVoice)
+	local isCompactTouchInPortrait = require(parent.Utils.isCompactTouchInPortrait)
 	local MomentsCreationFlowClosed = require(parent.Actions.MomentsCreationFlowClosed)
 	local useAnalytics = require(parent.Analytics.useAnalytics)
+	local usePortraitOrientationWhileOpen = require(parent.Hooks.usePortraitOrientationWhileOpen)
 
 	local eventNames = MomentsCommon.Analytics.EventNames
 
@@ -46,6 +53,19 @@ if FFlagCapturesInExpUseMomentsCreation then
 			end)
 		end, { getCreationFlowStore })
 		local v = state == p.expectedCapture
+
+		if FFlagCapturesInExpMomentsCreationPortrait then
+			local v2 = useStore()
+
+			local v3 = usePreferredInput()
+
+			local v4 = React.useState(function()
+				return isCompactTouchInPortrait(v3, v2:getState().ScreenSize)
+			end)
+
+			usePortraitOrientationWhileOpen(v and v4)
+		end
+
 		local v2 = useDispatch()
 		local fireEvent = useAnalytics().fireEvent
 		local creationSessionId = useSelector(function(p2)
@@ -134,7 +154,6 @@ else
 	local Cryo = require(parent2.Cryo)
 	local Dash = require(parent2.Dash)
 	local Localization = require(parent2.Localization)
-	local MomentsCommon = require(parent2.MomentsCommon)
 	local MomentsCreationFlow = require(parent2.MomentsCreationFlow)
 	require(parent2.MomentsTypes)
 	local React = require(parent2.React)
@@ -153,8 +172,6 @@ else
 	local creationFlowContextProvider = MomentsCreationFlow.CreationFlowContextProvider
 	local creationFlowLocalization = MomentsCreationFlow.CreationFlowLocalization
 	local creationFlowScreen = MomentsCreationFlow.CreationFlowScreen
-
-	local fFlagMomentsCreationBackCta = MomentsCommon.Flags.FFlagMomentsCreationBackCta
 
 	local v = {
 		[creationFlowLocalization.CommunityStandardsText] = "Feature.Moments.Description.CommunityStandards",
@@ -179,8 +196,8 @@ else
 		[creationFlowLocalization.PostRemovedTitle] = "Feature.Moments.Title.MomentRemoved",
 		[creationFlowLocalization.PublishingCtaContinue] = "Feature.Moments.Action.Continue",
 		[creationFlowLocalization.PublishingCtaPrimary] = "Feature.Moments.Action.Post",
-		[creationFlowLocalization.PublishingCtaReturn] = fFlagMomentsCreationBackCta and "Feature.Moments.Action.Back" or "Feature.Moments.Action.Return",
-		[creationFlowLocalization.PublishingCtaSecondary] = fFlagMomentsCreationBackCta and "Feature.Moments.Action.Back" or "Feature.Moments.Action.ReturnToEditing",
+		[creationFlowLocalization.PublishingCtaReturn] = "Feature.Moments.Action.Back",
+		[creationFlowLocalization.PublishingCtaSecondary] = "Feature.Moments.Action.Back",
 		[creationFlowLocalization.PublishingDescription] = "Feature.Moments.Description.PublishMoment",
 		[creationFlowLocalization.StayFriendlyModeration] = "Feature.Moments.Description.StayFriendly"
 	}

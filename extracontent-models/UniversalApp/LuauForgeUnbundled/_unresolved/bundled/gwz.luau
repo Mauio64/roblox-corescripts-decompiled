@@ -1,3 +1,1 @@
-require("@luauforge/bundled/gwv")
-
-return {}
+return (require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon"))

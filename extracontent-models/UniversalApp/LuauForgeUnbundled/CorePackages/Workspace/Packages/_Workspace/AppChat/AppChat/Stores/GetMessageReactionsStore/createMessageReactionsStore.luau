@@ -7,9 +7,14 @@ local v5 = {}
 local function createMessageReactionsStore()
 	local dataCache = DataHydration.createDataCache()
 
+	local set = {}
+
 	return {
 		getMessageReactions = function(p2, p3)
 			return dataCache.getItem(p2).data(p3)
+		end,
+		hasMessageReactions = function(p2): boolean
+			return set[p2] ~= nil and dataCache.getItem(p2).data(false) ~= nil
 		end,
 		ingestMessageReactions = function(items)
 			local v6 = {}
@@ -26,6 +31,8 @@ local function createMessageReactionsStore()
 				local v8 = if data then data.pending else nil
 				v7.pending = v8
 				v6[id2] = v7
+
+				set[item.id] = true
 			end
 
 			dataCache.replaceItems(v6)
@@ -40,6 +47,8 @@ local function createMessageReactionsStore()
 			local replaceItem = dataCache.replaceItem
 			local v7 = if data then data.reactions else v5
 			replaceItem(p2, { reactions = v7, pending = pending })
+
+			set[p2] = true
 		end,
 		setConfirmedReactions = function(p2, p3)
 			local data = dataCache.getItem(p2).data(false)
@@ -52,11 +61,11 @@ local function createMessageReactionsStore()
 		end,
 		evictMessageReactions = function(items)
 			for k, item in items do
-				if dataCache.getItem(item).data(false) == nil then
-					continue
-				end
+				local v6 = not (set[item] == nil) and dataCache.getItem(item).data(false) ~= nil
 
-				dataCache.replaceItem(item, nil)
+				if v6 then
+					dataCache.replaceItem(item, nil)
+				end
 			end
 		end,
 		clear = dataCache.clear,

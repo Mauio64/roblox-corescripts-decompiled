@@ -1,4 +1,4 @@
-local module = require("@luauforge/deferred/eht")
+local module = require("@luauforge/deferred/erB")
 local RoduxNetworking = require("@game/CorePackages/Workspace/Packages/RoduxNetworking")
 local module3 = require("@game/CorePackages/Workspace/Packages/ContentSharingNetworking")
 

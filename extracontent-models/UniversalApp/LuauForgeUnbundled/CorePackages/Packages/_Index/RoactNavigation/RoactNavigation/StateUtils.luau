@@ -1,4 +1,4 @@
-require("@luauforge/bundled/dMG")
+require("@luauforge/bundled/dPz")
 local LuauPolyfill = require("@game/CorePackages/Workspace/Packages/LuauPolyfill")
 local array = LuauPolyfill.Array
 local object = LuauPolyfill.Object

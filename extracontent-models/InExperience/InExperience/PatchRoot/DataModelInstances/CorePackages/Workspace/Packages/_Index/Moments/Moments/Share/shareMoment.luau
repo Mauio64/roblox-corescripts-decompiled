@@ -13,6 +13,7 @@ local fetchShareLink = require(script.Parent.fetchShareLink)
 local GetShareCountsStore = require(Moments.Stores.GetShareCountsStore)
 local GetToastStore = require(Moments.Stores.GetToastStore)
 local readAppPolicy = require(script.Parent.readAppPolicy)
+local FFlagMomentsLinkCopiedOnce = require(Moments.Flags.FFlagMomentsLinkCopiedOnce)
 local FFlagMomentsLinkCopiedOnlyWhenCopied = require(Moments.Flags.FFlagMomentsLinkCopiedOnlyWhenCopied)
 
 local function shareMoment(data)
@@ -81,7 +82,11 @@ local function shareMoment(data)
 		end
 
 		if not FFlagMomentsLinkCopiedOnlyWhenCopied or v then
-			GetToastStore(false).triggerToast({ title = strings.linkCopied, text = "" })
+			GetToastStore(false).triggerToast({
+				title = strings.linkCopied,
+				text = "",
+				replaceKey = FFlagMomentsLinkCopiedOnce and "MomentsLinkCopied" or nil
+			})
 		end
 	end)
 end

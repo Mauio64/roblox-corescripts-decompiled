@@ -9,6 +9,8 @@ local createAvatarMomentLook = require("@game/CorePackages/Workspace/Packages/_I
 local makePostMetadata = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Utils/makePostMetadata")
 require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Types/CreationFlowTypes")
 local FFlagMomentsAvatarPostEmoteName = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Flags/FFlagMomentsAvatarPostEmoteName")
+local fFlagMomentsAvatarLookPublishErrors = require("@game/CorePackages/Workspace/Packages/_Workspace/MomentsCreation/SharedFlags").FFlagMomentsAvatarLookPublishErrors
+local getAvatarLookPublishErrorMessageKey = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Upload/getAvatarLookPublishErrorMessageKey")
 
 local function fireAvatarMomentFailure(p2, p3, p4)
 	local v5 = { status = "GenericFailure", error = `{p2}: {p3}` }
@@ -54,14 +56,23 @@ local function createAvatarMoment(p2, p3, p4, p5, p6, p7)
 	local success, result = pcall(p2.AvatarPost.getLookRequest)
 
 	if success then
-		return createAvatarMomentLook(result):andThen(function(p8)
-			if p8.statusCode < 200 or p8.statusCode >= 300 then
-				warn(`[MomentsCreation] Avatar Look creation failed with HTTP {p8.statusCode}`)
-				fireAvatarMomentFailure("AvatarPostLookCreationFailed", `HTTP {p8.statusCode}`, p5)
+		return createAvatarMomentLook(result):andThen(function(data)
+			if data.statusCode < 200 or data.statusCode >= 300 then
+				warn(`[MomentsCreation] Avatar Look creation failed with HTTP {data.statusCode}`)
+				fireAvatarMomentFailure("AvatarPostLookCreationFailed", `HTTP {data.statusCode}`, p5)
+
+				if fFlagMomentsAvatarLookPublishErrors then
+					local v5 = getAvatarLookPublishErrorMessageKey(data.errorCode)
+
+					if v5 ~= nil then
+						return { didPublish = false, errorMessageKey = v5 }
+					end
+				end
+
 				return false
 			else
-				if p8.outfitId ~= nil and not (p8.outfitId <= 0) then
-					return postAvatarMoment(p2, p8.outfitId, p3, p4, p5, p6, p7)
+				if data.outfitId ~= nil and not (data.outfitId <= 0) then
+					return postAvatarMoment(p2, data.outfitId, p3, p4, p5, p6, p7)
 				end
 
 				warn("[MomentsCreation] Avatar Look response is missing a positive outfitId")

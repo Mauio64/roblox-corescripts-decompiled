@@ -48,6 +48,7 @@ local VideoUtils = require(parent.VideoUtils)
 local ViewportVideoAutoplaySync = VideoUtils.ViewportVideoAutoplaySync
 
 local SharedFlags = require(parent.SharedFlags)
+local FFlagSduiOptionSelectorFeed = SharedFlags.FFlagSduiOptionSelectorFeed
 local FFlagLuaAppSduiHomeFriendCarousel = SharedFlags.FFlagLuaAppSduiHomeFriendCarousel
 local defineFastInt = game:DefineFastInt("SduiVerticalFeedScrollInitialNumRows", 4)
 local defineFastInt2 = game:DefineFastInt("SduiVerticalFeedScrollLoadNumRows", 3)
@@ -97,9 +98,9 @@ local function getFeedItemRowCount(item, p) -- 1 equivalent call inferred from t
 	return 1
 end
 
-local function useProgressiveRowCapWithScroll(feedItems, initialNumToRender: number?, progressiveFillRate: number?, progressiveFillIntervalMs: number?, progressiveFillOnScroll: boolean?, scrollingFrameRef, ref, defineFastInt5: number)
+local function useProgressiveRowCapWithScroll(list, initialNumToRender: number?, progressiveFillRate: number?, progressiveFillIntervalMs: number?, progressiveFillOnScroll: boolean?, scrollingFrameRef, ref, defineFastInt5: number)
 	local v, v2 = useProgressiveRowCap(
-		feedItems and #feedItems or 0,
+		list and #list or 0,
 		initialNumToRender,
 		progressiveFillRate,
 		progressiveFillIntervalMs
@@ -113,17 +114,17 @@ local function useProgressiveRowCapWithScroll(feedItems, initialNumToRender: num
 				return frozen
 			end
 
-			local result = table.create(feedItems and #feedItems or 0)
+			local result = table.create(list and #list or 0)
 
-			if feedItems then
-				for k, item in feedItems do
+			if list then
+				for k, item in list do
 					result[k] = getFeedItemRowCount(item, p) -- inferred equivalent call
 				end
 			end
 
 			return result
 		end, tutils.shallowEqual)
-	end, { feedItems, progressiveFillOnScroll })
+	end, { list, progressiveFillOnScroll })
 
 	local v4 = SignalsReact.useSignalState(v3)
 
@@ -156,7 +157,21 @@ local function SduiVerticalFeed(props)
 	local analyticsContext = props.analyticsContext
 	local sduiContext = props.sduiContext
 	local videoPlaybackContext = sduiContext.videoPlaybackContext
-	local feedItems = props.feedItems
+	local feedItems
+
+	if FFlagSduiOptionSelectorFeed then
+		feedItems = props.feedItems
+	else
+		feedItems = nil
+	end
+
+	local loadingFeedItems
+
+	if FFlagSduiOptionSelectorFeed then
+		loadingFeedItems = props.loadingFeedItems
+	end
+
+	local configs = loadingFeedItems or props.feedItems
 	local debugName = props.debugName
 	local contentTag = props.contentTag or props.defaultContentTag
 	local v
@@ -186,6 +201,14 @@ local function SduiVerticalFeed(props)
 	local gapAfterStickyItems = props.gapAfterStickyItems or v2.Gap.Medium
 	local v5 = useNavBarPlacement()
 	local impressionsTag = props.impressionsTag or sduiContext.routeName or sduiContext.appPage
+	local v6
+
+	if FFlagSduiOptionSelectorFeed and not loadingFeedItems then
+		v6 = impressionsTag
+	else
+		v6 = nil
+	end
+
 	local selectionBehaviorLeft = props.selectionBehaviorLeft
 
 	if not selectionBehaviorLeft then
@@ -197,31 +220,49 @@ local function SduiVerticalFeed(props)
 	end
 
 	local selectionBehaviorRight = props.selectionBehaviorRight or Enum.SelectionBehavior.Stop
-	local v6 = usePreferredInput()
-	local scrollBarThickness = props.scrollBarThickness or v6 == Responsive.Input.Pointer and 4 or 0
+	local v7 = usePreferredInput()
+	local scrollBarThickness = props.scrollBarThickness or v7 == Responsive.Input.Pointer and 4 or 0
 
 	local state, setState = React.useState(nil)
 
+	local v8 = React.useRef(nil)
+
+	if FFlagSduiOptionSelectorFeed and props.ownedScrollingFrameRef then
+		v8 = props.ownedScrollingFrameRef
+	end
+
+	local scrollingFrameRef = props.scrollingFrameRef or v8
+
 	local ref = React.useRef(nil)
-	local scrollingFrameRef = props.scrollingFrameRef or ref
 
 	local ref2 = React.useRef(nil)
 
-	local ref3 = React.useRef(nil)
-
-	if ref3.current == nil then
-		ref3.current = AppCommonLib.Signal.new()
+	if ref2.current == nil then
+		ref2.current = AppCommonLib.Signal.new()
 	end
 
-	local v7 = React.useCallback(function()
-		ref3.current:fire()
+	local v9 = React.useCallback(function()
+		ref2.current:fire()
 	end, {})
-	local ref4, onRefresh
+
+	if FFlagSduiOptionSelectorFeed then
+		local current = loadingFeedItems ~= nil
+		local ref3 = React.useRef(false)
+		React.useEffect(function()
+			if ref3.current and not current then
+				v9()
+			end
+
+			ref3.current = current
+		end, { current, v9 })
+	end
+
+	local ref3, onRefresh
 
 	if FFlagLuaAppSduiHomeFriendCarousel then
-		ref4 = React.useRef(nil)
+		ref3 = React.useRef(nil)
 
-		if ref4.current == nil then
+		if ref3.current == nil then
 			local current
 
 			if props.refreshSignal then
@@ -230,12 +271,12 @@ local function SduiVerticalFeed(props)
 				current = AppCommonLib.Signal.new()
 			end
 
-			ref4.current = current
+			ref3.current = current
 		end
 
 		onRefresh = React.useCallback(function()
-			if ref4.current then
-				ref4.current:fire()
+			if ref3.current then
+				ref3.current:fire()
 			end
 
 			if props.onRefresh then
@@ -243,15 +284,15 @@ local function SduiVerticalFeed(props)
 			end
 
 			return nil
-		end, { props.onRefresh, ref4 })
+		end, { props.onRefresh, ref3 })
 	else
-		ref4 = nil
+		ref3 = nil
 	end
 
-	local ref5 = React.useRef(0)
-	local ref6 = React.useRef(ScrollMovementDirection.Backward)
-	local v8 = React.useCallback(function(p)
-		v7()
+	local ref4 = React.useRef(0)
+	local ref5 = React.useRef(ScrollMovementDirection.Backward)
+	local v10 = React.useCallback(function(p)
+		v9()
 		local onScrollDirectionChanged = props.onScrollDirectionChanged
 
 		if not onScrollDirectionChanged then
@@ -260,32 +301,32 @@ local function SduiVerticalFeed(props)
 
 		local y = p.CanvasPosition.Y
 
-		if y < 0 or y == ref5.current then
+		if y < 0 or y == ref4.current then
 			return
 		end
 
 		local current
 
-		if ref5.current < y then
+		if ref4.current < y then
 			current = ScrollMovementDirection.Forward
 		else
 			current = ScrollMovementDirection.Backward
 		end
 
-		if current ~= ref6.current then
+		if current ~= ref5.current then
 			onScrollDirectionChanged(current)
-			ref6.current = current
+			ref5.current = current
 		end
 
-		ref5.current = y
-	end, { v7, props.onScrollDirectionChanged })
+		ref4.current = y
+	end, { v9, props.onScrollDirectionChanged })
 
-	local v9 = React.useMemo(function()
+	local v11 = React.useMemo(function()
 		return {
-			scrollViewPositionChangedSignal = ref3.current,
+			scrollViewPositionChangedSignal = ref2.current,
 			verticalScrollingFrameRef = scrollingFrameRef
 		}
-	end, { ref3, ref, scrollingFrameRef })
+	end, { ref2, v8, scrollingFrameRef })
 
 	local gapBetweenFeedItems = props.gapBetweenFeedItems or v2.Gap.Large
 	local samePoolFeedItemGap
@@ -297,28 +338,28 @@ local function SduiVerticalFeed(props)
 	end
 
 	local extraLocalProps = React.useMemo(function()
-		local v10 = {
-			scrollViewPositionChangedSignal = ref3.current,
+		local v12 = {
+			scrollViewPositionChangedSignal = ref2.current,
 			verticalScrollingFrameRef = scrollingFrameRef,
 			refreshSignal = 0
 		}
 		local refreshSignal
 
 		if FFlagLuaAppSduiHomeFriendCarousel then
-			refreshSignal = ref4.current
+			refreshSignal = ref3.current
 		end
 
-		v10.refreshSignal = refreshSignal
-		return v10
-	end, { ref3, scrollingFrameRef })
+		v12.refreshSignal = refreshSignal
+		return v12
+	end, { ref2, scrollingFrameRef })
 
 	local state2 = nil
-	local v10 = nil
+	local v12 = nil
 
 	if defineFastFlag then
 		local setState2
 		state2, setState2 = React.useState(false)
-		v10 = setState2
+		v12 = setState2
 		React.useEffect(function()
 			if not props.enableBackToTop then
 				return
@@ -338,16 +379,16 @@ local function SduiVerticalFeed(props)
 					return
 				end
 
-				v10(y < y2)
+				v12(y < y2)
 			end
 
-			local v11 = {
+			local v13 = {
 				current:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(updateIsScrollable),
 				current:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(updateIsScrollable)
 			}
 			updateIsScrollable() -- inferred equivalent call
 			return function()
-				for _, connection in v11 do
+				for _, connection in v13 do
 					connection:Disconnect()
 				end
 			end
@@ -381,36 +422,36 @@ local function SduiVerticalFeed(props)
 		end
 
 		local current = props.scrollingFrameRef.current
-		ref5.current = current.CanvasPosition.Y
+		ref4.current = current.CanvasPosition.Y
 
-		local v11 = {
+		local v13 = {
 			current:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
-				v8(current)
+				v10(current)
 			end),
-			current:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(v7)
+			current:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(v9)
 		}
 
 		return function()
-			for _, connection in v11 do
+			for _, connection in v13 do
 				connection:Disconnect()
 			end
 		end
-	end, { props.scrollingFrameRef, v7, v8 })
-	local v11
+	end, { props.scrollingFrameRef, v9, v10 })
+	local v13
 
 	if not props.scrollToSelectionAnimationManagedByParent then
-		v11 = scrollingFrameRef
+		v13 = scrollingFrameRef
 	end
 
-	local v12
+	local v14
 
 	if FFlagLuaAppMediaGalleryGamepadSupport then
-		v12 = props.scrollToSelectionRevealOnly
+		v14 = props.scrollToSelectionRevealOnly
 	end
 
-	useAnimateScrollViewToSelection(v11, 0.4, v12)
+	useAnimateScrollViewToSelection(v13, 0.4, v14)
 
-	local v13 = useLastInputMode() ~= "Cursor"
+	local v15 = useLastInputMode() ~= "Cursor"
 
 	local thresholdFromEnd = props.thresholdFromEnd or 600
 	local viewportVideoAutoplayController
@@ -446,28 +487,36 @@ local function SduiVerticalFeed(props)
 		end
 	end, { viewportVideoAutoplayController })
 
-	local maxConfigs, v14 = useProgressiveRowCapWithScroll(
-		feedItems,
+	local maxConfigs, v16 = useProgressiveRowCapWithScroll(
+		configs,
 		props.initialNumToRender,
 		props.progressiveFillRate,
 		props.progressiveFillIntervalMs,
 		props.progressiveFillOnScroll,
 		scrollingFrameRef,
-		ref2,
+		ref,
 		defineFastInt4
 	)
-	local v15
+	local v17
 
-	if not v14 then
-		v15 = props.onScrollToEnd
+	if not v16 then
+		v17 = props.onScrollToEnd
 	end
 
-	useVerticalScrolledToEndThreshold(scrollingFrameRef, thresholdFromEnd, v15)
+	useVerticalScrolledToEndThreshold(scrollingFrameRef, thresholdFromEnd, v17)
 
 	local useMemo = React.useMemo
 	local function fn()
-		if feedItems == nil then
+		if configs == nil then
 			return nil
+		end
+
+		local feedItems2
+
+		if FFlagSduiOptionSelectorFeed then
+			feedItems2 = feedItems
+		else
+			feedItems2 = configs
 		end
 
 		local pageBottomPadding = props.pageBottomPadding or 80
@@ -514,7 +563,7 @@ local function SduiVerticalFeed(props)
 				FillDirection = Enum.FillDirection.Vertical,
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, FFlagSduiIndividualFeedItemSpacing and 0 or gapBetweenFeedItems),
-				ref = ref2
+				ref = ref
 			}),
 			StickyGap = 0,
 			NoStickyTopMargin = 0,
@@ -525,16 +574,16 @@ local function SduiVerticalFeed(props)
 
 		if v3 and gapAfterStickyItems and gapAfterStickyItems > 0 then
 			local createElement = React.createElement
-			local v16
+			local v18
 
 			if FFlagSduiIndividualFeedItemSpacing then
-				v16 = math.max(gapAfterStickyItems, gapBetweenFeedItems)
+				v18 = math.max(gapAfterStickyItems, gapBetweenFeedItems)
 			else
-				v16 = math.max(0, gapAfterStickyItems - gapBetweenFeedItems)
+				v18 = math.max(0, gapAfterStickyItems - gapBetweenFeedItems)
 			end
 
 			stickyGap = createElement("Frame", {
-				Size = UDim2.new(1, 0, 0, v16),
+				Size = UDim2.new(1, 0, 0, v18),
 				BackgroundTransparency = 1,
 				LayoutOrder = 0
 			})
@@ -545,16 +594,16 @@ local function SduiVerticalFeed(props)
 
 		if not (v3 or not (props.feedTopMargin and props.feedTopMargin > 0)) then
 			local createElement = React.createElement
-			local v16
+			local v18
 
 			if FFlagSduiIndividualFeedItemSpacing then
-				v16 = math.max(props.feedTopMargin, gapBetweenFeedItems)
+				v18 = math.max(props.feedTopMargin, gapBetweenFeedItems)
 			else
-				v16 = math.max(0, props.feedTopMargin - gapBetweenFeedItems)
+				v18 = math.max(0, props.feedTopMargin - gapBetweenFeedItems)
 			end
 
 			noStickyTopMargin = createElement("Frame", {
-				Size = UDim2.new(1, 0, 0, v16),
+				Size = UDim2.new(1, 0, 0, v18),
 				BackgroundTransparency = 1,
 				LayoutOrder = 0
 			})
@@ -572,27 +621,27 @@ local function SduiVerticalFeed(props)
 		result.PoolStoreLayoutStoreWiring = poolStoreLayoutStoreWiring
 		local feedImpressionsDetector
 
-		if impressionsTag and feedItems then
+		if impressionsTag and feedItems2 then
 			feedImpressionsDetector = React.createElement(SduiFeedImpressionsDetector, {
 				sduiContext = sduiContext,
-				feedItems = feedItems,
+				feedItems = feedItems2,
 				parentRef = scrollingFrameRef,
 				impressionsTag = impressionsTag,
-				scrollViewPositionChangedSignal = ref3.current
+				scrollViewPositionChangedSignal = ref2.current
 			})
 		end
 
 		result.FeedImpressionsDetector = feedImpressionsDetector
 
-		local v16 = {
-			configs = feedItems,
+		local v18 = {
+			configs = configs,
 			sduiContext = sduiContext,
 			debugName = debugName,
 			componentType = "VerticalFeed",
-			impressionsTag = impressionsTag,
-			selectionBehaviorLeft = selectionBehaviorLeft,
-			selectionBehaviorRight = selectionBehaviorRight,
-			extraLocalProps = extraLocalProps,
+			impressionsTag = nil,
+			selectionBehaviorLeft = nil,
+			selectionBehaviorRight = nil,
+			extraLocalProps = nil,
 			selectionOrderBase = 0,
 			defaultFocusRef = 0,
 			maxConfigs = 0,
@@ -600,49 +649,67 @@ local function SduiVerticalFeed(props)
 			gapAfterFirstFeedItem = 0,
 			samePoolFeedItemGap = 0
 		}
+		local impressionsTag2
+
+		if FFlagSduiOptionSelectorFeed then
+			impressionsTag2 = v6
+		else
+			impressionsTag2 = impressionsTag
+		end
+
+		v18.impressionsTag = impressionsTag2
+		v18.selectionBehaviorLeft = selectionBehaviorLeft
+		v18.selectionBehaviorRight = selectionBehaviorRight
+		v18.extraLocalProps = extraLocalProps
 		local selectionOrderBase
 
 		if FFlagAppPageShellScrollToTopFocus then
 			selectionOrderBase = DiscoveryTypes.Constants.SORT_SELECTION_ORDER_BASE
 		end
 
-		v16.selectionOrderBase = selectionOrderBase
+		v18.selectionOrderBase = selectionOrderBase
 		local defaultFocusRef
 
 		if FFlagAppPageShellScrollToTopFocus then
 			defaultFocusRef = props.defaultFocusRef
 		end
 
-		v16.defaultFocusRef = defaultFocusRef
-		v16.maxConfigs = maxConfigs
+		v18.defaultFocusRef = defaultFocusRef
+		v18.maxConfigs = maxConfigs
 		local gapBetweenFeedItems2
 
 		if FFlagSduiIndividualFeedItemSpacing then
 			gapBetweenFeedItems2 = gapBetweenFeedItems
 		end
 
-		v16.gapBetweenFeedItems = gapBetweenFeedItems2
+		v18.gapBetweenFeedItems = gapBetweenFeedItems2
 		local gapAfterFirstFeedItem
 
 		if FFlagSduiIndividualFeedItemSpacing then
 			gapAfterFirstFeedItem = props.gapAfterFirstFeedItem
 		end
 
-		v16.gapAfterFirstFeedItem = gapAfterFirstFeedItem
+		v18.gapAfterFirstFeedItem = gapAfterFirstFeedItem
 		local samePoolFeedItemGap2
 
 		if FFlagSduiSamePoolFeedItemSpacing then
 			samePoolFeedItemGap2 = samePoolFeedItemGap
 		end
 
-		v16.samePoolFeedItemGap = samePoolFeedItemGap2
-		local sduiFeedChildren = buildSduiFeedChildren(v16)
+		v18.samePoolFeedItemGap = samePoolFeedItemGap2
+		local sduiFeedChildren = buildSduiFeedChildren(v18)
 
-		for k, v17 in sduiFeedChildren do
-			result[k] = v17
+		for k, v19 in sduiFeedChildren do
+			result[k] = v19
 		end
 
 		return result
+	end
+
+	local v18
+
+	if FFlagSduiOptionSelectorFeed then
+		v18 = feedItems
 	end
 
 	local gapAfterFirstFeedItem
@@ -651,29 +718,37 @@ local function SduiVerticalFeed(props)
 		gapAfterFirstFeedItem = props.gapAfterFirstFeedItem
 	end
 
-	local v16
+	local v19
 
 	if FFlagSduiSamePoolFeedItemSpacing then
-		v16 = samePoolFeedItemGap
+		v19 = samePoolFeedItemGap
 	end
 
-	local v17 = {
-		feedItems,
+	local v20
+
+	if FFlagSduiOptionSelectorFeed then
+		v20 = v6
+	end
+
+	local v21 = {
+		configs,
+		v18,
 		debugName,
-		ref,
-		ref3,
+		v8,
+		ref2,
 		sduiContext,
 		analyticsContext,
 		gapBetweenFeedItems,
 		gapAfterFirstFeedItem,
-		v16,
+		v19,
 		impressionsTag,
+		v20,
 		selectionBehaviorLeft,
 		selectionBehaviorRight,
 		v3,
 		gapAfterStickyItems,
-		props.feedTopMargin,
-		extraLocalProps,
+		nil,
+		nil,
 		nil,
 		nil,
 		nil,
@@ -683,6 +758,8 @@ local function SduiVerticalFeed(props)
 		nil
 	}
 
+	local feedTopMargin = props.feedTopMargin
+
 	local pageBottomPadding = props.pageBottomPadding
 	local enableBackToTop
 
@@ -690,27 +767,27 @@ local function SduiVerticalFeed(props)
 		enableBackToTop = props.enableBackToTop
 	end
 
-	local v18
+	local v22
 
 	if defineFastFlag then
-		v18 = state2
+		v22 = state2
 	end
 
-	local v19
+	local v23
 
 	if FFlagAppPageShellScrollToTopFocus then
-		v19 = props.defaultFocusRef
+		v23 = props.defaultFocusRef
 	end
 
-	v17[17], v17[18], v17[19], v17[20], v17[21], v17[22], v17[23] = v, pageBottomPadding, enableBackToTop, v18, scrollingFrameRef, maxConfigs, v19
-	local v20 = useMemo(fn, v17)
+	v21[17], v21[18], v21[19], v21[20], v21[21], v21[22], v21[23], v21[24], v21[25] = feedTopMargin, extraLocalProps, v, pageBottomPadding, enableBackToTop, v22, scrollingFrameRef, maxConfigs, v23
+	local v24 = useMemo(fn, v21)
 
-	if v9 then
-		v20 = React.createElement(SduiFeedContext.Provider, { value = v9 }, v20)
+	if v11 then
+		v24 = React.createElement(SduiFeedContext.Provider, { value = v11 }, v24)
 	end
 
 	if not (FFlagSduiPageCanvasCollectionLayout and props.disableCollectionLayoutStoreProvider) then
-		v20 = React.createElement(CollectionLayoutStoreProvider, { container = state }, v20)
+		v24 = React.createElement(CollectionLayoutStoreProvider, { container = state }, v24)
 	end
 
 	local tag = { ["size-full-0 auto-y"] = true }
@@ -723,7 +800,7 @@ local function SduiVerticalFeed(props)
 		tag = tag,
 		LayoutOrder = props.layoutOrder,
 		ref = setState
-	}, v20)
+	}, v24)
 
 	local createElement = React.createElement
 	local fragment = React.Fragment
@@ -757,16 +834,16 @@ local function SduiVerticalFeed(props)
 	end
 
 	local createElement2 = React.createElement
-	local v21 = {
+	local v25 = {
 		["LayoutOrder"] = nil,
 		["LayoutOrder"] = nil,
 		["LayoutOrder"] = nil,
 		["LayoutOrder"] = nil,
 		["LayoutOrder"] = nil,
 		LayoutOrder = 3,
-		ref = ref,
-		[React.Change.CanvasPosition] = v8,
-		[React.Change.CanvasSize] = v7
+		ref = v8,
+		[React.Change.CanvasPosition] = v10,
+		[React.Change.CanvasSize] = v9
 	}
 	local backgroundColor
 
@@ -776,31 +853,31 @@ local function SduiVerticalFeed(props)
 		backgroundColor = v2.Color.Surface.Surface_0.Color3
 	end
 
-	v21.BackgroundColor3 = backgroundColor
+	v25.BackgroundColor3 = backgroundColor
 	local backgroundTransparency
 
 	if props.backgroundStyle then
 		backgroundTransparency = props.backgroundStyle.Transparency
 	end
 
-	v21.BackgroundTransparency = backgroundTransparency
-	v21.Size = UDim2.fromScale(1, 0)
-	v21.CanvasSize = UDim2.new(1, 0, 0, 0)
-	v21.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	v21.BorderSizePixel = 0
-	v21.ScrollBarThickness = scrollBarThickness
-	v21.ElasticBehavior = Enum.ElasticBehavior.Always
-	v21.ScrollingDirection = Enum.ScrollingDirection.Y
-	v21.Selectable = false
-	v21.ScrollingEnabled = not v13
-	v21.ClipsDescendants = false
-	local element3 = createElement2("ScrollingFrame", v21, {
+	v25.BackgroundTransparency = backgroundTransparency
+	v25.Size = UDim2.fromScale(1, 0)
+	v25.CanvasSize = UDim2.new(1, 0, 0, 0)
+	v25.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	v25.BorderSizePixel = 0
+	v25.ScrollBarThickness = scrollBarThickness
+	v25.ElasticBehavior = Enum.ElasticBehavior.Always
+	v25.ScrollingDirection = Enum.ScrollingDirection.Y
+	v25.Selectable = false
+	v25.ScrollingEnabled = not v15
+	v25.ClipsDescendants = false
+	local element3 = createElement2("ScrollingFrame", v25, {
 		FlexFill = React.createElement("UIFlexItem", { FlexMode = Enum.UIFlexMode.Fill }),
 		Content = element2
 	})
 
 	local createElement3 = React.createElement
-	local v22 = {
+	local v26 = {
 		tag = "size-full",
 		LayoutOrder = props.layoutOrder,
 		layout = {
@@ -840,12 +917,12 @@ local function SduiVerticalFeed(props)
 		refreshSpinner = createElement4(PullToRefreshSpinner, {
 			LayoutOrder = 2,
 			onRefresh = onRefresh,
-			scrollingFrameRef = ref,
+			scrollingFrameRef = v8,
 			appEventName = sduiContext.appPage
 		})
 	end
 
-	return createElement3(View, v22, {
+	return createElement3(View, v26, {
 		Sticky = sticky,
 		RefreshSpinner = refreshSpinner,
 		Scroll = element3

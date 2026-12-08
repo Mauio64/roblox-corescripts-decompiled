@@ -77,6 +77,9 @@ return {
 		InspectAvatarConfirmBuy = "inspectAvatarConfirmBuy",
 		InspectAvatarInsufficientRobux = "inspectAvatarInsufficientRobux",
 		InspectAvatarBuyRobux = "inspectAvatarBuyRobux",
+		InspectAvatarSpin = "inspectAvatarSpin",
+		InspectAvatarCallouts = "inspectAvatarCallouts",
+		InspectAvatarShopChip = "inspectAvatarShopChip",
 		MomentsSeeAll = "momentsSeeAll",
 		Moment = "moment"
 	}

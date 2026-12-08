@@ -15,6 +15,7 @@ local FFlagAXInventoryDurablesExpiredFilter = AvatarExperienceFlags.FFlagAXInven
 local FFlagAXCustomizeBackgrounds = AvatarExperienceFlags.FFlagAXCustomizeBackgrounds
 local FFlagAXDownrankMakeupCustomize = AvatarExperienceFlags.FFlagAXDownrankMakeupCustomize
 local FFlagAXSpawnEffects = AvatarExperienceFlags.FFlagAXSpawnEffects
+local FFlagAXEnableInventorySearch = AvatarExperienceFlags.FFlagAXEnableInventorySearch
 
 local Foundation = require(parent.Foundation)
 local IconName = Foundation.Enums.IconName
@@ -214,7 +215,8 @@ local slotEditorCategories = {
 		nameTranslationKey = FFlagAXSlotsDesktopRedesign and "Feature.Avatar.Heading.All" or "Feature.Catalog.Label.Avatars",
 		index = v2[Categories.All],
 		slots = {},
-		hide = true
+		hide = true,
+		disableScrollAway = FFlagAXEnableInventorySearch and true or nil
 	},
 	[Categories.Avatars] = {
 		name = "Avatars",

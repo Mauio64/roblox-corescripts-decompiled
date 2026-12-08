@@ -1,5 +1,4 @@
-local AppChat = script:FindFirstAncestor("AppChat")
-local parent = AppChat.Parent
+local parent = script:FindFirstAncestor("AppChat").Parent
 
 local Roact = require(parent.Roact)
 
@@ -9,8 +8,6 @@ local ChatLoadingIndicator = require(script.Parent.ChatLoadingIndicator)
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagAppIaScrollAway = SharedFlags.FFlagAppIaScrollAway
-local FFlagAppThemeHalloween2026ChatBackground = require(AppChat.Flags.FFlagAppThemeHalloween2026ChatBackground)
-
 local extended = Roact.PureComponent:extend("ChatLoadingContainer")
 
 extended.defaultProps = {
@@ -24,8 +21,8 @@ function extended.render(p)
 	local pageBackgroundTransparency = p.props.pageBackgroundTransparency
 	return withStyle(function(p2)
 		local createElement = Roact.createElement
-		local v = {
-			Name = FFlagAppThemeHalloween2026ChatBackground and "ChatLoadingContainer" or nil,
+		local chatLoadingContainer = {
+			Name = "ChatLoadingContainer",
 			Size = UDim2.new(1, 0, 1, 0),
 			BackgroundColor3 = p2.Theme.BackgroundDefault.Color,
 			BackgroundTransparency = 0,
@@ -40,9 +37,9 @@ function extended.render(p)
 			backgroundTransparency = pageBackgroundTransparency
 		end
 
-		v.BackgroundTransparency = backgroundTransparency
+		chatLoadingContainer.BackgroundTransparency = backgroundTransparency
 
-		local v2 = {
+		local v = {
 			UIListLayout = Roact.createElement("UIListLayout", {
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				HorizontalAlignment = Enum.HorizontalAlignment.Center,
@@ -59,9 +56,9 @@ function extended.render(p)
 			})
 		end
 
-		v2.UIPadding = uiPadding
+		v.UIPadding = uiPadding
 
-		v2.ChatLoadingFrame = Roact.createElement(
+		v.ChatLoadingFrame = Roact.createElement(
 			"Frame",
 			{ Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, LayoutOrder = 2 },
 			{
@@ -72,7 +69,7 @@ function extended.render(p)
 				})
 			}
 		)
-		return createElement("Frame", v, v2)
+		return createElement("Frame", chatLoadingContainer, v)
 	end)
 end
 

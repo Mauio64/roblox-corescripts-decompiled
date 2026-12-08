@@ -37,6 +37,8 @@ local CapturePreviewTile = require(CoreScriptsPlayerFeedback.Components.CaptureP
 local CapturePickerGrid = require(CoreScriptsPlayerFeedback.Components.CapturePickerGrid)
 local CapturePickerPreview = require(CoreScriptsPlayerFeedback.Components.CapturePickerPreview)
 local getCaptureKey = require(CoreScriptsPlayerFeedback.Utils.getCaptureKey)
+local PlayerSupportFields = require(CoreScriptsPlayerFeedback.Components.PlayerSupportFields)
+local FFlagPlayerSupportSharedFormFields = require(CoreScriptsPlayerFeedback.Flags.FFlagPlayerSupportSharedFormFields)
 
 local memo = React.memo(function(props)
 	local v = useTokens()
@@ -250,7 +252,7 @@ return (React.memo(function(props)
 	local MIN_FEEDBACK_LENGTH = constants.MIN_FEEDBACK_LENGTH
 	local MAX_PLAYER_SUPPORT_LENGTH = constants.MAX_PLAYER_SUPPORT_LENGTH
 
-	local v4 = useLocalization({
+	local labels = useLocalization({
 		Title = "CoreScripts.FeedbackPrompt.PlayerSupportPrompt.Title",
 		ReportAbuseLead = "CoreScripts.FeedbackPrompt.PlayerSupportPrompt.ReportAbuse.Lead",
 		ReportAbuseLink = "CoreScripts.FeedbackPrompt.PlayerSupportPrompt.ReportAbuse.Link",
@@ -282,27 +284,30 @@ return (React.memo(function(props)
 		CapturesAdd = "CoreScripts.FeedbackPrompt.PlayerSupportPrompt.Captures.Add"
 	})
 
-	local items = {
-		{ id = "TICKET_CATEGORY_BUG_REPORT", text = v4.CategoryItemBugReport },
-		{ id = "TICKET_CATEGORY_DATA_RESTORE_REQUEST", text = v4.CategoryItemDataRestoreRequest },
-		{ id = "TICKET_CATEGORY_PURCHASING_ISSUE", text = v4.CategoryItemPurchasingIssue }
+	local v4 = {
+		{ id = "TICKET_CATEGORY_BUG_REPORT", text = labels.CategoryItemBugReport },
+		{
+			id = "TICKET_CATEGORY_DATA_RESTORE_REQUEST",
+			text = labels.CategoryItemDataRestoreRequest
+		},
+		{ id = "TICKET_CATEGORY_PURCHASING_ISSUE", text = labels.CategoryItemPurchasingIssue }
 	}
 
 	if FFlagEnablePlayerSupportSuggestionCategory then
-		table.insert(items, { id = "TICKET_CATEGORY_SUGGESTION", text = v4.CategoryItemSuggestion })
+		table.insert(v4, { id = "TICKET_CATEGORY_SUGGESTION", text = labels.CategoryItemSuggestion })
 	end
 
-	table.insert(items, { id = "TICKET_CATEGORY_OTHER", text = v4.CategoryItemOther })
+	table.insert(v4, { id = "TICKET_CATEGORY_OTHER", text = labels.CategoryItemOther })
 
 	local v5 = {
-		["TICKET_CATEGORY_BUG_REPORT"] = v4.DescriptionPlaceholderBugReport,
-		TICKET_CATEGORY_DATA_RESTORE_REQUEST = v4.DescriptionPlaceholderDataRestoreRequest,
-		TICKET_CATEGORY_PURCHASING_ISSUE = v4.DescriptionPlaceholderPurchasingIssue,
-		TICKET_CATEGORY_OTHER = v4.DescriptionPlaceholderOther
+		["TICKET_CATEGORY_BUG_REPORT"] = labels.DescriptionPlaceholderBugReport,
+		TICKET_CATEGORY_DATA_RESTORE_REQUEST = labels.DescriptionPlaceholderDataRestoreRequest,
+		TICKET_CATEGORY_PURCHASING_ISSUE = labels.DescriptionPlaceholderPurchasingIssue,
+		TICKET_CATEGORY_OTHER = labels.DescriptionPlaceholderOther
 	}
 
 	if FFlagEnablePlayerSupportSuggestionCategory then
-		v5.TICKET_CATEGORY_SUGGESTION = v4.DescriptionPlaceholderSuggestion
+		v5.TICKET_CATEGORY_SUGGESTION = labels.DescriptionPlaceholderSuggestion
 	end
 
 	local v6 = PLAYER_SUPPORT_CATEGORIES_REQUIRING_USER_ID[category] == true
@@ -605,6 +610,17 @@ return (React.memo(function(props)
 	end
 
 	useEscapeDismiss("PlayerSupportPromptCancel", v16)
+	local captureSection
+
+	if FFlagPlayerSupportSharedFormFields and FFlagEnablePlayerSupportCaptureAttachments then
+		captureSection = React.createElement(memo, {
+			uploadStatuses = v2.uploadStatuses,
+			category = category,
+			maxSelections = 5,
+			onCaptureRemoved = v2.onCaptureRemoved,
+			onPickerOpen = onPickerOpen
+		})
+	end
 
 	local createElement = React.createElement
 	local root = Dialog.Root
@@ -615,14 +631,14 @@ return (React.memo(function(props)
 
 	if FFlagEnablePlayerSupportCaptureAttachments and state and state3 ~= nil then
 		if state3.CaptureTime == nil then
-			text = v4.CapturesAdd
+			text = labels.CapturesAdd
 		else
 			text = v10.dateTime
 		end
 	elseif FFlagEnablePlayerSupportCaptureAttachments and state then
-		text = v4.CapturesAdd
+		text = labels.CapturesAdd
 	else
-		text = v4.Title
+		text = labels.Title
 	end
 
 	local v17 = {
@@ -666,18 +682,18 @@ return (React.memo(function(props)
 				top = UDim.new(0, -(v.Gap.XLarge - v.Gap.Large))
 			}
 		}
-		local children = {
+		local v19 = {
 			ReportAbuseRow = React.createElement(View, {
 				tag = "row gap-small auto-y",
 				LayoutOrder = 0
 			}, {
 				Lead = React.createElement(Text, {
-					Text = v4.ReportAbuseLead,
+					Text = labels.ReportAbuseLead,
 					tag = "auto-xy",
 					LayoutOrder = 1
 				}),
 				Link = React.createElement(Text, {
-					Text = v4.ReportAbuseLink,
+					Text = labels.ReportAbuseLink,
 					RichText = true,
 					onActivated = onActivated2,
 					selection = { Selectable = true },
@@ -685,118 +701,147 @@ return (React.memo(function(props)
 					LayoutOrder = 2
 				})
 			}),
+			FormFields = 0,
 			CategorySection = 0,
 			Description = 0,
 			CapturesSection = 0,
 			ShareCheckboxRow = 0
 		}
+		local formFields
 
-		local createElement5 = React.createElement
-
-		local v19 = {
-			Label = React.createElement(Text, {
-				Text = v4.CategoryLabel,
-				tag = "size-0 auto-xy text-title-medium text-wrap text-align-x-left text-align-y-top",
-				textStyle = v.Color.Content.Emphasis,
-				LayoutOrder = 1
-			}),
-			DropdownBorder = 0
-		}
-
-		local createElement6 = React.createElement
-		local v20 = {
-			Size = UDim2.new(1, -v.Stroke.Standard * 2, 0, 0),
-			Position = UDim2.new(0, v.Stroke.Standard, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			tag = "radius-medium",
-			stroke = {
-				Color = v.Color.Stroke.Default.Color3,
-				Thickness = v.Stroke.Standard,
-				Transparency = v.Color.Stroke.Default.Transparency
-			},
-			cornerRadius = UDim.new(0, v.Radius.Medium),
-			LayoutOrder = 2
-		}
-
-		local createElement7 = React.createElement
-		local root2 = Dropdown.Root
-		local v21
-
-		if category ~= "" then
-			v21 = category
+		if FFlagPlayerSupportSharedFormFields then
+			formFields = React.createElement(PlayerSupportFields, {
+				categoryOptions = v4,
+				category = category,
+				setCategory = setCategory,
+				description = description,
+				setDescription = setDescription,
+				descriptionPlaceholder = v5[category] or "",
+				shareUserId = v7,
+				setShareUserId = setShareUserId,
+				forceShareUserId = v6,
+				labels = labels,
+				captureSection = captureSection
+			})
 		end
 
-		v19.DropdownBorder = createElement6(View, v20, {
-			Dropdown = createElement7(root2, {
-				label = "",
-				value = v21,
-				placeholder = v4.CategoryPlaceholder,
-				items = items,
-				size = InputSize.Medium,
-				variant = InputVariant.Utility,
-				width = UDim.new(1, 0),
-				onItemChanged = function(p)
-					setCategory((tostring(p)))
-				end
-			})
-		})
-		children.CategorySection = createElement5(
-			View,
-			{ tag = "col gap-small size-full-0 auto-y", LayoutOrder = 1 },
-			v19
-		)
+		v19.FormFields = formFields
+		local categorySection
 
-		children.Description = React.createElement(View, {
-			tag = "col gap-small size-full-0 auto-y",
-			GroupTransparency = category == "" and 0.75 or 0,
-			LayoutOrder = 2
-		}, {
-			Label = React.createElement(Text, {
-				Text = v4.DescriptionLabel,
-				tag = "size-0 auto-xy text-title-medium text-wrap text-align-x-left text-align-y-top",
-				textStyle = v.Color.Content.Emphasis,
+		if not FFlagPlayerSupportSharedFormFields then
+			local createElement5 = React.createElement
+
+			local v20 = {
+				Label = React.createElement(Text, {
+					Text = labels.CategoryLabel,
+					tag = "size-0 auto-xy text-title-medium text-wrap text-align-x-left text-align-y-top",
+					textStyle = v.Color.Content.Emphasis,
+					LayoutOrder = 1
+				}),
+				DropdownBorder = 0
+			}
+
+			local createElement6 = React.createElement
+			local v21 = {
+				Size = UDim2.new(1, -v.Stroke.Standard * 2, 0, 0),
+				Position = UDim2.new(0, v.Stroke.Standard, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				tag = "radius-medium",
+				stroke = {
+					Color = v.Color.Stroke.Default.Color3,
+					Thickness = v.Stroke.Standard,
+					Transparency = v.Color.Stroke.Default.Transparency
+				},
+				cornerRadius = UDim.new(0, v.Radius.Medium),
+				LayoutOrder = 2
+			}
+
+			local createElement7 = React.createElement
+			local root2 = Dropdown.Root
+			local v22
+
+			if category ~= "" then
+				v22 = category
+			end
+
+			v20.DropdownBorder = createElement6(View, v21, {
+				Dropdown = createElement7(root2, {
+					label = "",
+					value = v22,
+					placeholder = labels.CategoryPlaceholder,
+					items = v4,
+					size = InputSize.Medium,
+					variant = InputVariant.Utility,
+					width = UDim.new(1, 0),
+					onItemChanged = function(p)
+						setCategory((tostring(p)))
+					end
+				})
+			})
+			categorySection = createElement5(View, {
+				tag = "col gap-small size-full-0 auto-y",
 				LayoutOrder = 1
-			}),
-			InputBorderSlot = React.createElement(View, {
-				tag = "size-full-0 auto-y",
+			}, v20)
+		end
+
+		v19.CategorySection = categorySection
+		local description2
+
+		if not FFlagPlayerSupportSharedFormFields then
+			description2 = React.createElement(View, {
+				tag = "col gap-small size-full-0 auto-y",
+				GroupTransparency = category == "" and 0.75 or 0,
 				LayoutOrder = 2
 			}, {
-				InputBorder = React.createElement(View, {
-					Size = UDim2.new(1, -v.Stroke.Standard * 2, 0, 0),
-					Position = UDim2.new(0, v.Stroke.Standard, 0, 0),
-					AutomaticSize = Enum.AutomaticSize.Y,
-					tag = "radius-medium",
-					stroke = {
-						Color = v.Color.Stroke.Default.Color3,
-						Thickness = v.Stroke.Standard,
-						Transparency = v.Color.Stroke.Default.Transparency
-					},
-					cornerRadius = UDim.new(0, v.Radius.Medium)
+				Label = React.createElement(Text, {
+					Text = labels.DescriptionLabel,
+					tag = "size-0 auto-xy text-title-medium text-wrap text-align-x-left text-align-y-top",
+					textStyle = v.Color.Content.Emphasis,
+					LayoutOrder = 1
+				}),
+				InputBorderSlot = React.createElement(View, {
+					tag = "size-full-0 auto-y",
+					LayoutOrder = 2
 				}, {
-					Input = React.createElement(TextArea, {
-						text = description,
-						onChanged = setDescription,
-						placeholder = v5[category] or "",
-						label = "",
-						hint = "",
-						width = UDim.new(1, 0),
-						variant = InputVariant.Utility,
-						numLines = 4,
-						size = InputSize.Medium,
-						isDisabled = category == ""
+					InputBorder = React.createElement(View, {
+						Size = UDim2.new(1, -v.Stroke.Standard * 2, 0, 0),
+						Position = UDim2.new(0, v.Stroke.Standard, 0, 0),
+						AutomaticSize = Enum.AutomaticSize.Y,
+						tag = "radius-medium",
+						stroke = {
+							Color = v.Color.Stroke.Default.Color3,
+							Thickness = v.Stroke.Standard,
+							Transparency = v.Color.Stroke.Default.Transparency
+						},
+						cornerRadius = UDim.new(0, v.Radius.Medium)
+					}, {
+						Input = React.createElement(TextArea, {
+							text = description,
+							onChanged = setDescription,
+							placeholder = v5[category] or "",
+							label = "",
+							hint = "",
+							width = UDim.new(1, 0),
+							variant = InputVariant.Utility,
+							numLines = 4,
+							size = InputSize.Medium,
+							isDisabled = category == ""
+						})
 					})
+				}),
+				Hint = React.createElement(Text, {
+					Text = labels.DescriptionHint,
+					tag = "size-full-0 auto-y text-caption-small text-wrap text-align-x-left text-align-y-top",
+					textStyle = v.Color.Content.Emphasis,
+					LayoutOrder = 3
 				})
-			}),
-			Hint = React.createElement(Text, {
-				Text = v4.DescriptionHint,
-				tag = "size-full-0 auto-y text-caption-small text-wrap text-align-x-left text-align-y-top",
-				textStyle = v.Color.Content.Emphasis,
-				LayoutOrder = 3
 			})
-		})
+		end
+
+		v19.Description = description2
 		local capturesSection
 
-		if FFlagEnablePlayerSupportCaptureAttachments then
+		if not (FFlagPlayerSupportSharedFormFields or not FFlagEnablePlayerSupportCaptureAttachments) then
 			capturesSection = React.createElement(memo, {
 				uploadStatuses = v2.uploadStatuses,
 				category = category,
@@ -806,48 +851,53 @@ return (React.memo(function(props)
 			})
 		end
 
-		children.CapturesSection = capturesSection
+		v19.CapturesSection = capturesSection
+		local shareCheckboxRow
 
-		local createElement8 = React.createElement
+		if not FFlagPlayerSupportSharedFormFields then
+			local createElement5 = React.createElement
 
-		local createElement9 = React.createElement
-		local label
+			local createElement6 = React.createElement
+			local label
 
-		if v6 then
-			label = v4.ShareUserIdLabelRequired
-		else
-			label = v4.ShareUserIdLabel
-		end
+			if v6 then
+				label = labels.ShareUserIdLabelRequired
+			else
+				label = labels.ShareUserIdLabel
+			end
 
-		children.ShareCheckboxRow = createElement8(View, {
-			tag = "col gap-xsmall size-full-0 auto-y",
-			LayoutOrder = FFlagEnablePlayerSupportCaptureAttachments and 4 or 3
-		}, {
-			Checkbox = createElement9(Checkbox, {
-				label = label,
-				isChecked = v7,
-				isDisabled = v6,
-				onActivated = function(flag: boolean)
-					setShareUserId(flag)
-				end,
-				size = InputSize.Medium,
-				LayoutOrder = 1
-			}),
-			HintRow = React.createElement(View, {
-				tag = "size-full-0 auto-y",
-				padding = {
-					left = UDim.new(0, v.Size.Size_600 + v.Gap.Medium)
-				},
-				LayoutOrder = 2
+			shareCheckboxRow = createElement5(View, {
+				tag = "col gap-xsmall size-full-0 auto-y",
+				LayoutOrder = FFlagEnablePlayerSupportCaptureAttachments and 4 or 3
 			}, {
-				Hint = React.createElement(Text, {
-					Text = v4.ShareUserIdHint,
-					tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-left content-muted"
+				Checkbox = createElement6(Checkbox, {
+					label = label,
+					isChecked = v7,
+					isDisabled = v6,
+					onActivated = function(flag: boolean)
+						setShareUserId(flag)
+					end,
+					size = InputSize.Medium,
+					LayoutOrder = 1
+				}),
+				HintRow = React.createElement(View, {
+					tag = "size-full-0 auto-y",
+					padding = {
+						left = UDim.new(0, v.Size.Size_600 + v.Gap.Medium)
+					},
+					LayoutOrder = 2
+				}, {
+					Hint = React.createElement(Text, {
+						Text = labels.ShareUserIdHint,
+						tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-left content-muted"
+					})
 				})
 			})
-		})
+		end
+
+		v19.ShareCheckboxRow = shareCheckboxRow
 		content2 = createElement3(content, { LayoutOrder = 1 }, {
-			Body = createElement4(View, v18, children)
+			Body = createElement4(View, v18, v19)
 		})
 	end
 
@@ -862,7 +912,7 @@ return (React.memo(function(props)
 
 		if state3 == nil then
 			actions3 = { nil, nil }
-			local v19 = { text = v4.Add, variant = 0, isDisabled = 0, onActivated = 0 }
+			local v19 = { text = labels.Add, variant = 0, isDisabled = 0, onActivated = 0 }
 			local variant
 
 			if v8 > 0 then
@@ -877,7 +927,7 @@ return (React.memo(function(props)
 			v19.onActivated = fn
 
 			actions3[1], actions3[2] = v19, {
-	text = v4.Cancel,
+	text = labels.Cancel,
 	variant = ButtonVariant.Standard,
 	onActivated = function()
 		setState(false)
@@ -888,7 +938,7 @@ return (React.memo(function(props)
 			local v20 = v19 or not v9
 			actions3 = { nil, nil }
 
-			local text2 = if v19 then v4.Deselect else v4.Select
+			local text2 = if v19 then labels.Deselect else labels.Select
 			local variant
 
 			if v19 then
@@ -908,7 +958,7 @@ return (React.memo(function(props)
 		setState3(nil)
 	end
 }, {
-	text = v4.Cancel,
+	text = labels.Cancel,
 	variant = ButtonVariant.Standard,
 	onActivated = function()
 		setState3(nil)
@@ -922,7 +972,7 @@ return (React.memo(function(props)
 		local createElement3 = React.createElement
 		local actions = Dialog.Actions
 
-		local v18 = { text = v4.Send, variant = 0, onActivated = 0, isDisabled = 0 }
+		local v18 = { text = labels.Send, variant = 0, onActivated = 0, isDisabled = 0 }
 		local variant
 
 		if v11 then

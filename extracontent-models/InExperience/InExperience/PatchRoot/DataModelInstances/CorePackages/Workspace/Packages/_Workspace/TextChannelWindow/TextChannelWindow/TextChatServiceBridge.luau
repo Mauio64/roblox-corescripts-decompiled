@@ -12,6 +12,8 @@ local connectHistoryReplay = require(script.Parent.connectHistoryReplay)
 
 local FFlagExpChatTextChannelWindowHistoryReplay = require(script.Parent.Flags.FFlagExpChatTextChannelWindowHistoryReplay)
 
+local FFlagExpChatTextChannelWindowChannelSystemMessages = require(script.Parent.Flags.FFlagExpChatTextChannelWindowChannelSystemMessages)
+
 local getFFlagExpChatProtectedChatInternalAPIs = SharedFlags.getFFlagExpChatProtectedChatInternalAPIs
 local getFFlagExpChatUseChatMuteStore = require(script.Parent.getFFlagExpChatUseChatMuteStore)
 
@@ -60,7 +62,7 @@ local function createTextChatServiceBridge(folder, p: string, data, p2)
 		local v2 = textChannel.Name == "RBXSystem"
 		local connections = { (textChannel.MessageReceived:Connect(function(p3)
 				if
-					not (p3.TextSource or v2)
+					not (FFlagExpChatTextChannelWindowChannelSystemMessages or p3.TextSource or v2)
 					or getFFlagExpChatUseChatMuteStore() and p3.TextSource and isTextSourceMuted(p3.TextSource)
 				then
 					return

@@ -1,3 +1,1 @@
-local FFlagParseHeadShapeFromAPIResponse = require(script.Parent.FFlagParseHeadShapeFromAPIResponse)
-
-return game:DefineFastFlag("AXPopulateSupportsHeadShapesFromAvatarData", false) and FFlagParseHeadShapeFromAPIResponse
+return game:DefineFastFlag("AXPopulateSupportsHeadShapesFromAvatarData", false)

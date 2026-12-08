@@ -7,8 +7,11 @@ local clearTimeout = LuauPolyfill.clearTimeout
 
 local useTrackerMode = require(script.Parent.useTrackerMode)
 local FaceChatUtils = require(script.Parent.Parent.Utils.FaceChatUtils)
+local getTrackerMessageText = require(script.Parent.Parent.Utils.getTrackerMessageText)
 local Localization = require(CorePackages.Workspace.Packages.Localization)
 local useLocalization = Localization.Hooks.useLocalization
+
+local FFlagSelfieViewUseExtractedModules = require(script.Parent.Parent.Parent.Flags.FFlagSelfieViewUseExtractedModules)
 
 local TrackerMode = Enum.TrackerMode
 
@@ -30,31 +33,41 @@ return function()
 	})
 	local ref2 = React.useRef(nil)
 	local function fn()
-		local _controlMessageMotion = v.controlMessageMotion
-		local _controlMessageOff = v.controlMessageOff
-		local status, text
-
-		if current == TrackerMode.None then
-			status = v.controlMessageOff
-
-			if ref.current == TrackerMode.Audio then
-				text = v.controlMessageSound
-			else
-				text = v.controlMessageMotion
-			end
+		if FFlagSelfieViewUseExtractedModules then
+			local trackerMessageText = getTrackerMessageText(current, ref.current, v)
+			ref.current = current
+			return {
+				visible = true,
+				text = trackerMessageText.text,
+				status = trackerMessageText.status
+			}
 		else
-			status = v.controlMessageOn
+			local _controlMessageMotion = v.controlMessageMotion
+			local _controlMessageOff = v.controlMessageOff
+			local status, text
 
-			if current == TrackerMode.AudioVideo or current == TrackerMode.Video then
-				text = v.controlMessageMotion
+			if current == TrackerMode.None then
+				status = v.controlMessageOff
+
+				if ref.current == TrackerMode.Audio then
+					text = v.controlMessageSound
+				else
+					text = v.controlMessageMotion
+				end
 			else
-				text = v.controlMessageSound
+				status = v.controlMessageOn
+
+				if current == TrackerMode.AudioVideo or current == TrackerMode.Video then
+					text = v.controlMessageMotion
+				else
+					text = v.controlMessageSound
+				end
 			end
+
+			ref.current = current
+
+			return { visible = true, text = text, status = status }
 		end
-
-		ref.current = current
-
-		return { visible = true, text = text, status = status }
 	end
 
 	React.useEffect(function()

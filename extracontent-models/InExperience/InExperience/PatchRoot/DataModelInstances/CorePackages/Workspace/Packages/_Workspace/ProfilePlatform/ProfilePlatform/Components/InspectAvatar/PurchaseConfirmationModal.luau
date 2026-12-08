@@ -43,6 +43,8 @@ local FFlagSocialEnableProfileInspectAndBuyAnalytics = SharedFlags.FFlagSocialEn
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagSocialEnableProfileInspectAndBuyConsoleFocusNav = SharedFlags2.FFlagSocialEnableProfileInspectAndBuyConsoleFocusNav
 local FFlagProfileInspectAndBuyAutoFocus = require(ProfilePlatform.Flags.FFlagProfileInspectAndBuyAutoFocus)
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagProfileInspectAvatarSpin = SharedFlags3.FFlagProfileInspectAvatarSpin
 
 local ReactFocusNavigation = require(parent.ReactFocusNavigation)
 local FocusNavigationUtils = require(parent.FocusNavigationUtils)
@@ -84,6 +86,14 @@ local function PurchaseConfirmationModal(p)
 	local purchasedWearIds = params.purchasedWearIds or {}
 	local ownedAssetIds = params.ownedAssetIds or {}
 	local wearTypeMap = params.wearTypeMap or {}
+	local source
+
+	if FFlagProfileInspectAvatarSpin then
+		source = params.source
+	else
+		source = nil
+	end
+
 	local v3 = RobloxAppHooks.useLocalRobuxBalance()
 	local robuxBalance = v3 == nil and (params.robuxBalance or 0) or v3
 
@@ -140,7 +150,8 @@ local function PurchaseConfirmationModal(p)
 
 		if FFlagSocialEnableProfileInspectAndBuyAnalytics then
 			v2.fireAnalyticsEvent(EventNames.InspectAvatarPurchaseConfirmed, {
-				profileSessionId = profileWrapperContext.profileSessionId
+				profileSessionId = profileWrapperContext.profileSessionId,
+				source = source
 			})
 		else
 			v2.fireAnalyticsEvent(EventNames.CatalogItemOpened, {
@@ -204,11 +215,13 @@ local function PurchaseConfirmationModal(p)
 	local purchaseFailed = v5.purchaseFailed
 	local v6
 
-	if FFlagProfileUnifiedPurchaseLogging then
-		v6 = purchasedItems
+	if FFlagProfileInspectAvatarSpin then
+		v6 = source or false
+	else
+		v6 = false
 	end
 
-	local onActivated = useCallback(fn, {
+	local v7 = {
 		state,
 		purchasableLineItems,
 		userId,
@@ -224,8 +237,17 @@ local function PurchaseConfirmationModal(p)
 		avatarSaveContext,
 		v4,
 		purchaseFailed,
-		v6
-	})
+		v6,
+		nil
+	}
+	local v8
+
+	if FFlagProfileUnifiedPurchaseLogging then
+		v8 = purchasedItems
+	end
+
+	v7[17] = v8
+	local onActivated = useCallback(fn, v7)
 
 	local text = React.useMemo(function()
 		local localize = NumberLocalization.localize(totalPrice, LocalizationService.RobloxLocaleId)
@@ -299,16 +321,16 @@ local function PurchaseConfirmationModal(p)
 
 	local createElement = React.createElement
 	local root = Dialog.Root
-	local v7 = { size = DialogSize.Small, onClose = onClose, ref = 0, hasBackdrop = 0 }
+	local v9 = { size = DialogSize.Small, onClose = onClose, ref = 0, hasBackdrop = 0 }
 
 	if not FFlagProfileInspectAndBuyAutoFocus then
 		ref2 = nil
 	end
 
-	v7.ref = ref2
+	v9.ref = ref2
 
-	v7.hasBackdrop = FFlagSocialEnableProfileInspectAndBuyConsoleFocusNav and true or nil
-	local v8 = {
+	v9.hasBackdrop = FFlagSocialEnableProfileInspectAndBuyConsoleFocusNav and true or nil
+	local v10 = {
 		DialogTitle = React.createElement(Dialog.Title, { LayoutOrder = 1, text = v5.buyTitle }),
 		DialogContent = React.createElement(Dialog.Content, { LayoutOrder = 2 }, {
 			Body = React.createElement(View, {
@@ -332,9 +354,9 @@ local function PurchaseConfirmationModal(p)
 
 	local createElement2 = React.createElement
 	local actions = Dialog.Actions
-	local v9 = { LayoutOrder = 3, orientation = Orientation.Horizontal, actions = 0 }
+	local v11 = { LayoutOrder = 3, orientation = Orientation.Horizontal, actions = 0 }
 
-	local v10 = {
+	local v12 = {
 		text = v5.buyAction,
 		variant = ButtonVariant.Emphasis,
 		onActivated = onActivated,
@@ -345,10 +367,10 @@ local function PurchaseConfirmationModal(p)
 		ref = nil
 	end
 
-	v10.ref = ref
-	v9.actions = { v10 }
-	v8.DialogActions = createElement2(actions, v9)
-	local element2 = createElement(root, v7, v8)
+	v12.ref = ref
+	v11.actions = { v12 }
+	v10.DialogActions = createElement2(actions, v11)
+	local element2 = createElement(root, v9, v10)
 
 	if not FFlagSocialEnableProfileInspectAndBuyConsoleFocusNav then
 		return element2

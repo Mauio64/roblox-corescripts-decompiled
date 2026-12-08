@@ -24,7 +24,10 @@ local FFlagPresenceRefetchTelemetryEnabled = require(DataHydration.Flags.FFlagPr
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagAddFriendsPageTrustedFriendRequestSection = SharedFlags2.FFlagAddFriendsPageTrustedFriendRequestSection
 local FFlagPresenceLocationType = SharedFlags.FFlagPresenceLocationType
+local FFlagFriendsStoresRealtimeListener = SharedFlags.FFlagFriendsStoresRealtimeListener
 local Requests = require(DataHydration.Friends.Requests)
+local FriendshipNotifications = require(DataHydration.Friends.FriendshipNotifications)
+local EventType = FriendshipNotifications.EventType
 local FindFriendsSort = require(DataHydration.Friends.Enums.FindFriendsSort)
 local mapFriendshipStatusToEnum = require(DataHydration.Friends.mapFriendshipStatusToEnum)
 
@@ -194,7 +197,7 @@ local function mergeAllFriendsPage(p, findFriendsPageResponse, nextCursor: strin
 	}
 end
 
-local function resolveLocalUserId(p) -- 14 equivalent calls inferred from this helper
+local function resolveLocalUserId(p) -- 15 equivalent calls inferred from this helper
 	local currentUserId = localUserIdStore.getCurrentUserId(p)
 
 	if currentUserId ~= "" then
@@ -575,10 +578,47 @@ local function createFriendsStore()
 		return dataResolver4.getCachedItem(localUserId).status(p)
 	end)
 
-	local function UpdateFriendshipStatus(id: string, p) -- 6 equivalent calls inferred from this helper
+	local function RefetchAllFriends()
+		flag = true
+
+		dataResolver4.fetchItem(resolveLocalUserId(false)) -- inferred equivalent call
+	end
+
+	local function UpdateFriendshipStatus(id: string, p) -- 7 equivalent calls inferred from this helper
 		dataCache4.replaceItem(id, p)
 
 		UpdateIsFriendsWith(id, p == Enum.FriendStatus.Friend)
+	end
+
+	local function handleFriendshipNotification(data)
+		local eventType = data.eventType
+		local v3
+
+		if eventType == EventType.Requested then
+			if data.isLocalUserSender then
+				v3 = Enum.FriendStatus.FriendRequestSent
+			else
+				v3 = Enum.FriendStatus.FriendRequestReceived
+			end
+		elseif eventType == EventType.Created then
+			v3 = Enum.FriendStatus.Friend
+		elseif eventType == EventType.Destroyed or eventType == EventType.Declined then
+			v3 = Enum.FriendStatus.NotFriend
+		end
+
+		if v3 then
+			UpdateFriendshipStatus(data.otherUserId, v3) -- inferred equivalent call
+		end
+	end
+
+	local v3
+
+	if FFlagFriendsStoresRealtimeListener then
+		v3 = FriendshipNotifications.observe(function()
+			return resolveLocalUserId(false) -- inferred equivalent call
+		end, handleFriendshipNotification)
+	else
+		v3 = nil
 	end
 
 	return {
@@ -598,24 +638,24 @@ local function createFriendsStore()
 			local localUserId = resolveLocalUserId(false) -- inferred equivalent call
 			dataResolver.getAndFetchItem(localUserId)
 
-			local v3 = computeds[p]
+			local v4 = computeds[p]
 
-			if v3 then
-				return v3
+			if v4 then
+				return v4
 			end
 
 			local computed3 = Signals.createComputed(function(p2)
-				local v4 = computed(p2)
+				local v5 = computed(p2)
 
-				if not v4 then
+				if not v5 then
 					return {}
 				end
 
 				local result = {}
 
-				for _, v5 in v4 do
-					if v5.presence and v5.presence.universeId == p then
-						table.insert(result, v5)
+				for _, v6 in v5 do
+					if v6.presence and v6.presence.universeId == p then
+						table.insert(result, v6)
 					end
 				end
 
@@ -654,11 +694,7 @@ local function createFriendsStore()
 
 			dataResolver4.fetchItem(localUserId)
 		end,
-		RefetchAllFriends = function()
-			flag = true
-
-			dataResolver4.fetchItem(resolveLocalUserId(false)) -- inferred equivalent call
-		end,
+		RefetchAllFriends = RefetchAllFriends,
 		GetIsFriendWith = function(p: string)
 			return dataResolver2.getAndFetchItem(p)
 		end,
@@ -688,12 +724,16 @@ local function createFriendsStore()
 			dataResolver3.dispose()
 			dataResolver5.dispose()
 			table.clear(computeds)
+
+			if v3 then
+				v3()
+			end
 		end,
-		_fetchOnlineFriendsAsync = function()
+		_fetchOnlineFriendsAsync = function(flag2: boolean?)
 			local localUserId = resolveLocalUserId(false) -- inferred equivalent call
-			return Requests.GetOnlineFriends(localUserId):andThen(function(p)
-				local v3 = applyGetOnlineFriendsResponseBody(p)
-				dataCache.replaceItems({ [localUserId] = v3 })
+			return Requests.GetOnlineFriends(localUserId, flag2):andThen(function(p)
+				local v4 = applyGetOnlineFriendsResponseBody(p)
+				dataCache.replaceItems({ [localUserId] = v4 })
 				return p or { data = nil }
 			end):catch(function(message)
 				error(message)
@@ -713,11 +753,11 @@ local function createFriendsStore()
 
 			local result = {}
 
-			for _, v3 in pairs(data) do
-				if v3 then
+			for _, v4 in pairs(data) do
+				if v4 then
 					table.insert(result, {
-						id = v3.id,
-						presence = v.GetPresenceByUserId(v3.id, { skipFetch = true }).data(false)
+						id = v4.id,
+						presence = v.GetPresenceByUserId(v4.id, { skipFetch = true }).data(false)
 					})
 				end
 			end
@@ -746,9 +786,9 @@ local function createFriendsStore()
 			end
 
 			if data then
-				for _, v3 in pairs(data) do
-					if v3 then
-						idSet[v3.id] = true
+				for _, v4 in pairs(data) do
+					if v4 then
+						idSet[v4.id] = true
 					end
 				end
 			end
@@ -760,7 +800,7 @@ local function createFriendsStore()
 				return
 			end
 
-			local v3 = options or {}
+			local v4 = options or {}
 
 			local storedOnlineFriendRowsById = {}
 
@@ -773,7 +813,7 @@ local function createFriendsStore()
 
 				local storedOnlineFriendRow = normalizeStoredOnlineFriendRow({
 					id = id,
-					sortScore = v3[id]
+					sortScore = v4[id]
 				})
 
 				local presenceRawData = normalizePresenceRawData(item)
@@ -807,24 +847,24 @@ local function createFriendsStore()
 				callback = nil
 			end
 
-			local v3
+			local v4
 
 			if p2 and p2.isContact then
-				v3 = Requests.RequestFriendshipFromContactId(id, callback)
+				v4 = Requests.RequestFriendshipFromContactId(id, callback)
 			else
-				v3 = Requests.RequestFriendshipFromUserId(id, p, callback)
+				v4 = Requests.RequestFriendshipFromUserId(id, p, callback)
 			end
 
-			return v3:andThen(function()
+			return v4:andThen(function()
 				UpdateFriendshipStatus(id, Enum.FriendStatus.FriendRequestSent) -- inferred equivalent call
 			end):catch(function(message)
-				local v4
+				local v5
 
 				if type(message) == "table" then
-					v4 = message.firstErrorCode
+					v5 = message.firstErrorCode
 				end
 
-				if v4 ~= 5 then
+				if v5 ~= 5 then
 					error(message)
 					return
 				end
@@ -836,13 +876,13 @@ local function createFriendsStore()
 			return Requests.AcceptFriendRequestFromUserId(id):andThen(function()
 				UpdateFriendshipStatus(id, Enum.FriendStatus.Friend) -- inferred equivalent call
 			end):catch(function(message)
-				local v3
+				local v4
 
 				if type(message) == "table" then
-					v3 = message.firstErrorCode
+					v4 = message.firstErrorCode
 				end
 
-				if v3 ~= 5 then
+				if v4 ~= 5 then
 					error(message)
 					return
 				end

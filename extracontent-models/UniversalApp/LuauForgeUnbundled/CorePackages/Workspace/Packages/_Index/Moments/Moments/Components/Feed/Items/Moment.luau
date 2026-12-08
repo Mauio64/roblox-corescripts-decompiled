@@ -12,7 +12,8 @@ local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Mo
 local fFlagMomentsServeEDPVideos = SharedFlags.FFlagMomentsServeEDPVideos
 local fFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticProfilePending
 local fFlagMomentsHideOfficialContentLabel = SharedFlags.FFlagMomentsHideOfficialContentLabel
-local FStringMomentsOfficialContentCreatorId = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FStringMomentsOfficialContentCreatorId")
+local FStringMomentsOfficialContentCreatorIds = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FStringMomentsOfficialContentCreatorIds")
+local parseUserAllowList = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Utils/parseUserAllowList")
 
 local GetMomentsPreferencesStore = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsPreferencesStore")
 local GetFFlagMomentsRenderPostAssets = require("@game/CorePackages/Workspace/Packages/_Index/Moments/MomentsCommon/GetFFlagMomentsRenderPostAssets")
@@ -23,8 +24,6 @@ local toMediaItem = require("@game/CorePackages/Workspace/Packages/_Index/Moment
 local Comments = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Comments")
 
 local momentMediaView = MomentsCommon.Media.MomentMediaView
-
-local v5 = tonumber(FStringMomentsOfficialContentCreatorId)
 
 local function momentAttribution(moment)
 	if moment == nil then
@@ -41,16 +40,16 @@ local function momentAttribution(moment)
 end
 
 local function createMediaSurface(p2)
-	local v6 = toMediaItem({ kind = "moment", moment = p2 })
+	local v5 = toMediaItem({ kind = "moment", moment = p2 })
 
-	if v6 == nil then
+	if v5 == nil then
 		return nil
 	end
 
 	return React.createElement(momentMediaView, {
-		momentId = v6.momentId,
-		posterContent = v6.posterContent,
-		showLoadingSkeleton = v6.captureType == Enum.CaptureType.Video,
+		momentId = v5.momentId,
+		posterContent = v5.posterContent,
+		showLoadingSkeleton = v5.captureType == Enum.CaptureType.Video,
 		suppressTapToToggle = true,
 		getScaleType = GetMomentsPreferencesStore(false).getMediaScaleType
 	})
@@ -83,16 +82,16 @@ return {
 				return nil
 			end
 
-			local v6 = nil
+			local v5 = nil
 
 			if not GetFFlagMomentsRenderPostAssets() then
-				local v7 = toMediaItem(p2)
+				local v6 = toMediaItem(p2)
 
-				if v7 ~= nil then
-					v6 = React.createElement(momentMediaView, {
-						momentId = v7.momentId,
-						posterContent = v7.posterContent,
-						showLoadingSkeleton = v7.captureType == Enum.CaptureType.Video,
+				if v6 ~= nil then
+					v5 = React.createElement(momentMediaView, {
+						momentId = v6.momentId,
+						posterContent = v6.posterContent,
+						showLoadingSkeleton = v6.captureType == Enum.CaptureType.Video,
 						suppressTapToToggle = true,
 						getScaleType = GetMomentsPreferencesStore(false).getMediaScaleType
 					})
@@ -100,16 +99,16 @@ return {
 			end
 
 			local recommendationMetadata = moment.recommendationMetadata
-			local v7
+			local v6
 
 			if moment ~= nil then
 				local recommendationMetadata2 = moment.recommendationMetadata
-				local v9 = if FFlagMomentsRecommendationContentType then moment else nil
-				v7 = makeRecommendationAttribution(recommendationMetadata2, v9)
+				local v8 = if FFlagMomentsRecommendationContentType then moment else nil
+				v6 = makeRecommendationAttribution(recommendationMetadata2, v8)
 			end
 
-			local v8 = moment.metadata.partnerUploadType == "influencer"
-			local v9 = {
+			local v7 = moment.metadata.partnerUploadType == "influencer"
+			local v8 = {
 				kind = "experience",
 				momentId = moment.momentId,
 				creatorId = moment.creatorId,
@@ -126,39 +125,39 @@ return {
 				feedSessionId = 0,
 				contentType = 0
 			}
-			local v10 = if fFlagMomentsAvatarLookTryOn then moment.metadata.outfitId else nil
-			v9.outfitId = v10
-			v9.isSponsored = v8
-			local v11
+			local v9 = if fFlagMomentsAvatarLookTryOn then moment.metadata.outfitId else nil
+			v8.outfitId = v9
+			v8.isSponsored = v7
+			local v10
 
 			if fFlagMomentsHideOfficialContentLabel then
-				v11 = not (v5 == nil) and moment.creatorId == v5
+				v10 = not (moment.creatorId == nil) and parseUserAllowList(FStringMomentsOfficialContentCreatorIds, moment.creatorId)
 			end
 
-			v9.isOfficialContent = v11
+			v8.isOfficialContent = v10
 
-			v9.description = moment.metadata.description
-			v9.isModerated = moment.isModerated == true
-			v9.isPending = fFlagMomentsOptimisticProfilePending
+			v8.description = moment.metadata.description
+			v8.isModerated = moment.isModerated == true
+			v8.isPending = fFlagMomentsOptimisticProfilePending
 				and moment.status == MomentsTypes.Enums.MomentStatus.Pending
-			local v12 = if SharedFlags.FFlagMomentsComments then Comments.getSeededCommentCount(moment.comments) else nil
-			v9.commentCount = v12
+			local v11 = if SharedFlags.FFlagMomentsComments then Comments.getSeededCommentCount(moment.comments) else nil
+			v8.commentCount = v11
 
-			local v13 = if recommendationMetadata ~= nil then recommendationMetadata.feedItemId else nil
-			v9.feedItemId = v13
-			local v14 = if recommendationMetadata ~= nil then recommendationMetadata.tracingId else nil
-			v9.feedSessionId = v14
+			local v12 = if recommendationMetadata ~= nil then recommendationMetadata.feedItemId else nil
+			v8.feedItemId = v12
+			local v13 = if recommendationMetadata ~= nil then recommendationMetadata.tracingId else nil
+			v8.feedSessionId = v13
 
-			local v15 = if FFlagMomentsRecommendationContentType and v7 ~= nil then v7.contentType else nil
-			v9.contentType = v15
+			local v14 = if FFlagMomentsRecommendationContentType and v6 ~= nil then v6.contentType else nil
+			v8.contentType = v14
 
 			local createElement = React.createElement
 
-			local v18 = if GetFFlagMomentsRenderPostAssets() then createMediaSurface else nil
+			local v17 = if GetFFlagMomentsRenderPostAssets() then createMediaSurface else nil
 			local element = createElement(MomentItem, {
-				data = v9,
-				mediaSurface = v6,
-				renderMediaSurface = v18,
+				data = v8,
+				mediaSurface = v5,
+				renderMediaSurface = v17,
 				moment = moment
 			})
 

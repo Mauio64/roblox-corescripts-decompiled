@@ -65,7 +65,7 @@ local function GameInviteFriendsListView(props)
 		ctaConfig = 0
 	}
 
-	local v13 = if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then props.ctaConfig else nil
+	local v13 = if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled then props.ctaConfig else nil
 	v12.ctaConfig = v13
 	local v7 = {
 		ShareGameInviteLink = v8,
@@ -83,7 +83,7 @@ local function GameInviteFriendsListView(props)
 		JoinCard = 0
 	}
 
-	local v14 = if (FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled()) and props.joinCard and props.joinCard.userId then React.createElement(GameInviteJoinCardPortal, {
+	local v14 = if (FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled) and props.joinCard and props.joinCard.userId then React.createElement(GameInviteJoinCardPortal, {
 		joinCard = props.joinCard
 	}) else nil
 	v7.JoinCard = v14

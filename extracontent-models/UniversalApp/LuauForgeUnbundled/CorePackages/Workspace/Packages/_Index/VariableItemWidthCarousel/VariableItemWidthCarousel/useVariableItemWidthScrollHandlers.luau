@@ -7,7 +7,7 @@ local function clampTargetCanvasPosition(p2, value)
 	return Vector2.new(math.round((math.clamp(value, 0, p2.AbsoluteCanvasSize.X - p2.AbsoluteSize.X))), 0)
 end
 
-function LUAUFORGE_MODULE_GLOBALS_cZZ_useVariableItemWidthScrollHandlers(list, p2, callback, p3, value)
+function LUAUWEAVE_MODULE_GLOBALS_dcg_useVariableItemWidthScrollHandlers(list, p2, callback, p3, value)
 	local ref = React.useRef(nil)
 	local ref2 = React.useRef(0)
 	local ref3 = React.useRef(0)
@@ -151,4 +151,4 @@ function LUAUFORGE_MODULE_GLOBALS_cZZ_useVariableItemWidthScrollHandlers(list, p
 	return v10, v11, state, state2, v7
 end
 
-return LUAUFORGE_MODULE_GLOBALS_cZZ_useVariableItemWidthScrollHandlers
+return LUAUWEAVE_MODULE_GLOBALS_dcg_useVariableItemWidthScrollHandlers

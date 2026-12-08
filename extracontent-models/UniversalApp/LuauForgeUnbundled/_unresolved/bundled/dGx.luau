@@ -1,30 +1,11 @@
-local module = require("@luauforge/bundled/dGy")
+return require("@luauforge/bundled/dDA").makeActionCreator("SetFetchHomePageDataStatusAll", function(value)
+	assert(
+		type(value) == "string",
+		string.format(
+			"SetFetchHomePageDataStatusAll action expects status to be an string, was %s",
+			(type(value))
+		)
+	)
 
-local module2 = require("@luauforge/bundled/dGz")
-local module3 = require("@luauforge/bundled/dGB")
-
-local module4 = require("@luauforge/bundled/dGC")
-
-return function(p2, data)
-	local v5 = p2 or { topBarHeight = module4.TOP_BAR_SIZE, statusBarHeight = 0 }
-
-	assert(v5, "")
-
-	if data.type == module2.name then
-		if v5.topBarHeight == data.topBarHeight then
-			return v5
-		end
-
-		local v6 = { topBarHeight = data.topBarHeight }
-
-		return (module.JoinDictionaries(v5, v6))
-	end
-
-	if data.type == module3.name then
-		local v6 = { statusBarHeight = data.statusBarHeight }
-
-		v5 = module.JoinDictionaries(v5, v6)
-	end
-
-	return v5
-end
+	return { status = value }
+end)

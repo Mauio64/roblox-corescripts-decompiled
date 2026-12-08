@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/SponsoredTiles/SponsoredTiles"))
+return (require("@luauforge/bundled/ipg"))

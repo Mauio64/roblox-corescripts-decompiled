@@ -16,6 +16,8 @@ local VersionHistoryUtils = require(script.Parent.Parent.VersionHistoryUtils)
 require(script.Parent.LatestVersionCardView)
 require(BuildExperience.useGamePermissions)
 local FFlagBuildCheckGamePermissions = require(BuildExperience.Flags.FFlagBuildCheckGamePermissions)
+local FFlagBuildExperienceClickEventIds = require(BuildExperience.Flags.FFlagBuildExperienceClickEventIds)
+local FFlagBuildPublishSheetReturnOnBack = require(BuildExperience.Flags.FFlagBuildPublishSheetReturnOnBack)
 
 local DataStatus = DataHydration.DataStatus
 local useLocalization = Localization.Hooks.useLocalization
@@ -46,38 +48,70 @@ local function useLatestVersionCardViewModel(data)
 	local v7 = useNavigation()
 
 	local onPlaytestActivated = React.useCallback(function()
-		sendBuildExperienceEvent("PLAYTEST_CLICK", {
-			universeId = data.universeId,
-			placeId = data.placeId
-		}, {
-			context = "LatestVersionCard"
-		})
+		local v8 = { universeId = data.universeId, placeId = data.placeId, conversationId = 0 }
+		local conversationId
+
+		if FFlagBuildExperienceClickEventIds then
+			conversationId = data.sessionId
+		end
+
+		v8.conversationId = conversationId
+		sendBuildExperienceEvent("PLAYTEST_CLICK", v8, { context = "LatestVersionCard" })
 		launchPlaytestWithLoadingState(data.placeId, "LatestVersionCard", true)
-	end, { data.placeId, data.universeId })
+	end, { data.placeId, data.universeId, data.sessionId })
 
-	local onPublishActivated = React.useCallback(function()
-		if v7 == nil then
-			return
+	local useCallback = React.useCallback
+	local function fn()
+		if FFlagBuildPublishSheetReturnOnBack and data.onOpenPublish ~= nil then
+			local v8 = { universeId = data.universeId, placeId = data.placeId, conversationId = 0 }
+			local conversationId
+
+			if FFlagBuildExperienceClickEventIds then
+				conversationId = data.sessionId
+			end
+
+			v8.conversationId = conversationId
+			sendBuildExperienceEvent("PUBLISH_CLICK", v8, { context = "LatestVersionCard" })
+			data.onOpenPublish()
+		else
+			if v7 == nil then
+				return
+			end
+
+			local v8 = { universeId = data.universeId, placeId = data.placeId, conversationId = 0 }
+			local conversationId
+
+			if FFlagBuildExperienceClickEventIds then
+				conversationId = data.sessionId
+			end
+
+			v8.conversationId = conversationId
+			sendBuildExperienceEvent("PUBLISH_CLICK", v8, { context = "LatestVersionCard" })
+
+			if data.onClose then
+				data.onClose()
+			end
+
+			v7.navigate("BuildPublish", {
+				target = v7.getParam("target") or {
+					universeId = data.universeId,
+					placeId = data.placeId
+				}
+			})
 		end
+	end
 
-		sendBuildExperienceEvent("PUBLISH_CLICK", {
-			universeId = data.universeId,
-			placeId = data.placeId
-		}, {
-			context = "LatestVersionCard"
-		})
+	local placeId = data.placeId
+	local universeId = data.universeId
+	local sessionId = data.sessionId
+	local onClose = data.onClose
+	local v8
 
-		if data.onClose then
-			data.onClose()
-		end
+	if FFlagBuildPublishSheetReturnOnBack then
+		v8 = data.onOpenPublish
+	end
 
-		v7.navigate("BuildPublish", {
-			target = v7.getParam("target") or {
-				universeId = data.universeId,
-				placeId = data.placeId
-			}
-		})
-	end, { data.placeId, data.universeId, data.onClose, v7 })
+	local onPublishActivated = useCallback(fn, { placeId, universeId, sessionId, onClose, v7, v8 })
 
 	local entry = data.entry
 
@@ -91,15 +125,15 @@ local function useLatestVersionCardViewModel(data)
 		placeVersion = v2.placeVersion
 	end
 
-	local v8
+	local v9
 
 	if placeVersion then
-		v8 = VersionHistoryUtils.getVersionNumber(placeVersion)
+		v9 = VersionHistoryUtils.getVersionNumber(placeVersion)
 	end
 
-	local v9 = v3 == DataStatus.NotReady
-	local v10 = not FFlagBuildCheckGamePermissions or data.permissions.canEdit
-	local v11 = not FFlagBuildCheckGamePermissions or data.permissions.canPublish
+	local v10 = v3 == DataStatus.NotReady
+	local v11 = not FFlagBuildCheckGamePermissions or data.permissions.canEdit
+	local v12 = not FFlagBuildCheckGamePermissions or data.permissions.canPublish
 
 	return {
 		versionLabel = entry.versionLabel,
@@ -107,8 +141,8 @@ local function useLatestVersionCardViewModel(data)
 		description = entry.description,
 		playtestText = v6.playtest,
 		publishText = v6.publish,
-		isPlaytestDisabled = v5 or not v10,
-		isPublishDisabled = v9 or v8 == entry.versionNumber or not v11,
+		isPlaytestDisabled = v5 or not v11,
+		isPublishDisabled = v10 or v9 == entry.versionNumber or not v12,
 		onPlaytestActivated = onPlaytestActivated,
 		onPublishActivated = onPublishActivated,
 		layoutOrder = data.layoutOrder,

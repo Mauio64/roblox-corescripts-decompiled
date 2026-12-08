@@ -7,7 +7,7 @@ local view = Foundation.View
 
 local udim = UDim2.new(1, 0, 0, 32)
 
-function LUAUFORGE_MODULE_GLOBALS_fuN_ChipGroup(props)
+function LUAUWEAVE_MODULE_GLOBALS_fCI_ChipGroup(props)
 	local ref = React.useRef(nil)
 	local ref2 = React.useRef(nil)
 	local state, setState = React.useState(0)
@@ -96,4 +96,4 @@ function LUAUFORGE_MODULE_GLOBALS_fuN_ChipGroup(props)
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_fuN_ChipGroup
+return LUAUWEAVE_MODULE_GLOBALS_fCI_ChipGroup

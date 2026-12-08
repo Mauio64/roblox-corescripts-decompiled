@@ -11,7 +11,6 @@ local defineFastFlag = game:DefineFastFlag("MigratePymkCarouselHttpRequestToRequ
 local GenericChallenges = require(parent.GenericChallenges)
 local ChallengeRequestWrapper = GenericChallenges.Middleware.ChallengeRequestWrapper
 local defineFastFlag2 = game:DefineFastFlag("EnablePymkCarouselChallengeInterceptor", false)
-local FFlagPymkCarouselPresenceStoreMigration = require(PYMKCarousel.Flags.FFlagPymkCarouselPresenceStoreMigration)
 
 local v = Lumberyak.Logger.new(nil, "PYMKCarousel"):new("PYMKCarousel Networking")
 local defineFastInt = game:DefineFastInt("PYMKCarouselHttpRetryCount", 3)
@@ -81,8 +80,7 @@ local Dependencies = {
 	Hooks = 0,
 	LocalizationProvider = 0,
 	enumerate = 0,
-	getFFlagPYMKAddFriendsEntry = 0,
-	NetworkingPresence = 0
+	getFFlagPYMKAddFriendsEntry = 0
 }
 
 local FriendsRodux = require(parent.FriendsRodux)
@@ -133,13 +131,4 @@ Dependencies.LocalizationProvider = Localization2.LocalizationProvider
 Dependencies.enumerate = require(parent.enumerate)
 local SharedFlags = require(parent.SharedFlags)
 Dependencies.getFFlagPYMKAddFriendsEntry = SharedFlags.getFFlagPYMKAddFriendsEntry
-local networkingPresence
-
-if not FFlagPymkCarouselPresenceStoreMigration then
-	networkingPresence = LuaSocialLibrariesDeps.NetworkingPresence.config({
-		roduxNetworking = roduxNetworking
-	})
-end
-
-Dependencies.NetworkingPresence = networkingPresence
 return Dependencies

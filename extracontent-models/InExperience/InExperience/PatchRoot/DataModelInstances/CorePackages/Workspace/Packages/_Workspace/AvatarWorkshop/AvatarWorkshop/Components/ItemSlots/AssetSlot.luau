@@ -46,7 +46,10 @@ local function AssetSlot(p)
 
 	local rbxThumb = getRbxThumb(ThumbnailType.Asset, p.assetId, ThumbnailSize.Large)
 
-	return React.createElement(Foundation.Image, { tag = "size-full-full", Image = rbxThumb })
+	return React.createElement(Foundation.Image, {
+		tag = "size-full-full radius-medium",
+		Image = rbxThumb
+	})
 end
 
 return AssetSlot

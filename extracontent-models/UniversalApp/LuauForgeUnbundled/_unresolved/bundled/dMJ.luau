@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppEnums/RobloxAppEnums"))
+return (require("@game/CorePackages/Workspace/Packages/_Index/GameInfosRodux/GameInfosRodux"))

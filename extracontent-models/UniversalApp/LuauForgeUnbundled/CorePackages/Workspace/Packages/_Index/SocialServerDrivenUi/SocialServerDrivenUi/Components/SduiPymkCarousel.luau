@@ -11,7 +11,6 @@ local setCurrentToastMessage = require("@game/CorePackages/Workspace/Packages/_I
 local PymkNavigationBridge = require("@game/CorePackages/Workspace/Packages/_Index/SocialServerDrivenUi/SocialServerDrivenUi/System/PymkNavigationBridge")
 local normalizeDirectRecommendations = require("@game/CorePackages/Workspace/Packages/_Index/SocialServerDrivenUi/SocialServerDrivenUi/Common/normalizeDirectRecommendations")
 
-local fFlagCreateConnectionsHub = SharedFlags.FFlagCreateConnectionsHub
 local fFlagLuaAppEnableSduiHomePage = SharedFlags.FFlagLuaAppEnableSduiHomePage
 local fFlagPymkCarouselExtendProps = SharedFlags.FFlagPymkCarouselExtendProps
 local fFlagProfilePlatformSeededPymk = SharedFlags.FFlagProfilePlatformSeededPymk
@@ -71,11 +70,7 @@ local function SduiPymkCarousel(props)
 	end, { dependencies.dispatch })
 
 	local v13 = React.useCallback(function(p2)
-		if fFlagCreateConnectionsHub then
-			dependencies.getNavigation().navigate(appPage.CoHubAddConnections)
-		else
-			PymkNavigationBridge.requestOpenAddFriends()
-		end
+		dependencies.getNavigation().navigate(appPage.CoHubAddConnections)
 	end, { dependencies.getNavigation })
 
 	local createElement = React.createElement

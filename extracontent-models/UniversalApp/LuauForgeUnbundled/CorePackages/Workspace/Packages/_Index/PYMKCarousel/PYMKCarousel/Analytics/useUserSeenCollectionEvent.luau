@@ -19,7 +19,6 @@ local getFriendStatus = require("@game/CorePackages/Workspace/Packages/_Index/PY
 local useBatchedImpressions = Impressions.useBatchedImpressions
 
 local FFlagMigrateFriendshipStatusesPYMK = require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/Flags/FFlagMigrateFriendshipStatusesPYMK")
-local FFlagPymkCarouselPresenceStoreMigration = require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/Flags/FFlagPymkCarouselPresenceStoreMigration")
 local fIntUserSeenCollectionBatchTimeMs = SharedFlags.FIntUserSeenCollectionBatchTimeMs
 local fFlagLuaAppUserSeenCollectionUnifiedFields = SharedFlags.FFlagLuaAppUserSeenCollectionUnifiedFields
 local fFlagLuaAppEnableSduiHomePage = SharedFlags.FFlagLuaAppEnableSduiHomePage
@@ -28,7 +27,7 @@ local fFlagPymkCarouselExtendProps = SharedFlags.FFlagPymkCarouselExtendProps
 
 local frozen = table.freeze({})
 
-local v5 = if FFlagPymkCarouselPresenceStoreMigration then DataHydration.Presence.PresenceStore.get() else nil
+local v5 = DataHydration.Presence.PresenceStore.get()
 
 local v6 = if FFlagMigrateFriendshipStatusesPYMK then DataHydration.Friends.FriendsStore.get() else nil
 
@@ -88,32 +87,11 @@ return function(p2, data)
 		end)
 	end
 
-	local v9
-
-	if FFlagPymkCarouselPresenceStoreMigration then
-		v9 = nil
-	else
-		v9 = useSelector(function(p3)
-			local v10 = getDeepValue(p3, "PYMKCarousel.Presence.byUserId")
-
-			if v10 then
-				return v10
-			end
-
-			if FFlagPYMKCarouselStableSelectors then
-				return frozen
-			end
-
-			v10 = {}
-			return v10
-		end)
-	end
-
 	local useCallback = react.useCallback
 	local function fn(p3, p4)
 		local userSeenCollectionPayload = buildUserSeenCollectionPayload(p3, p4)
 		local userSeenCollection = EventNames.UserSeenCollection
-		local v11 = {
+		local v10 = {
 			userId = userSeenCollectionPayload.userIds,
 			absolutePosition = userSeenCollectionPayload.absolutePositions,
 			presence = userSeenCollectionPayload.presences,
@@ -133,33 +111,33 @@ return function(p2, data)
 			feedRowNumbers = 0,
 			totalNumberOfItems = 0
 		}
-		local v12 = if fFlagLuaAppUserSeenCollectionUnifiedFields then userSeenCollectionPayload.contentType else nil
-		v11.contentType = v12
+		local v11 = if fFlagLuaAppUserSeenCollectionUnifiedFields then userSeenCollectionPayload.contentType else nil
+		v10.contentType = v11
 
-		local v13 = if fFlagLuaAppUserSeenCollectionUnifiedFields then HttpService:GenerateGUID(false) else nil
-		v11.interactionUuid = v13
+		local v12 = if fFlagLuaAppUserSeenCollectionUnifiedFields then HttpService:GenerateGUID(false) else nil
+		v10.interactionUuid = v12
 
-		local v14 = if fFlagLuaAppUserSeenCollectionUnifiedFields and data then data.collectionId else nil
-		v11.collectionId = v14
+		local v13 = if fFlagLuaAppUserSeenCollectionUnifiedFields and data then data.collectionId else nil
+		v10.collectionId = v13
 
-		local v15 = if fFlagLuaAppUserSeenCollectionUnifiedFields and data then data.collectionPosition else nil
-		v11.collectionPosition = v15
+		local v14 = if fFlagLuaAppUserSeenCollectionUnifiedFields and data then data.collectionPosition else nil
+		v10.collectionPosition = v14
 
-		local v16 = if fFlagLuaAppUserSeenCollectionUnifiedFields then userSeenCollectionPayload.absolutePositions else nil
-		v11.positionsInRow = v16
+		local v15 = if fFlagLuaAppUserSeenCollectionUnifiedFields then userSeenCollectionPayload.absolutePositions else nil
+		v10.positionsInRow = v15
 
-		local v17 = if fFlagLuaAppUserSeenCollectionUnifiedFields then repeatValue(1, userSeenCollectionPayload.tileCount) else nil
-		v11.rowNumbers = v17
+		local v16 = if fFlagLuaAppUserSeenCollectionUnifiedFields then repeatValue(1, userSeenCollectionPayload.tileCount) else nil
+		v10.rowNumbers = v16
 
-		local v18 = if fFlagLuaAppUserSeenCollectionUnifiedFields and data and data.feedRowNumber then repeatValue(
+		local v17 = if fFlagLuaAppUserSeenCollectionUnifiedFields and data and data.feedRowNumber then repeatValue(
 			data.feedRowNumber,
 			userSeenCollectionPayload.tileCount
 		) else nil
-		v11.feedRowNumbers = v18
+		v10.feedRowNumbers = v17
 
-		local v19 = if fFlagLuaAppUserSeenCollectionUnifiedFields and data then data.totalNumberOfItems else nil
-		v11.totalNumberOfItems = v19
-		p2(userSeenCollection, v11)
+		local v18 = if fFlagLuaAppUserSeenCollectionUnifiedFields and data then data.totalNumberOfItems else nil
+		v10.totalNumberOfItems = v18
+		p2(userSeenCollection, v10)
 	end
 
 	local collectionId = if fFlagLuaAppUserSeenCollectionUnifiedFields and data then data.collectionId else nil
@@ -170,84 +148,75 @@ return function(p2, data)
 	end
 
 	local feedRowNumber = if fFlagLuaAppUserSeenCollectionUnifiedFields and data then data.feedRowNumber else nil
-	local v11 = if fFlagLuaAppUserSeenCollectionUnifiedFields and data then data.totalNumberOfItems else nil
-	local v12 = useCallback(fn, {
+	local v10 = if fFlagLuaAppUserSeenCollectionUnifiedFields and data then data.totalNumberOfItems else nil
+	local v11 = useCallback(fn, {
 		p2,
 		collectionId,
 		collectionPosition,
 		feedRowNumber,
-		v11
+		v10
 	})
 
-	local useCallback2 = react.useCallback
 	local function fn2(p3, p4, data2)
 		if not data2 or data2.isButtonTile or data2.isTooltip then
 			return nil
 		end
 
-		local v13
+		local v12 = v5.GetPresenceByUserId(tostring(p3), { skipFetch = true }).data(false) or {}
+		local v13 = (v12.universeId == nil or tostring(v12.universeId) == "") and -1 or v12.universeId
 
-		if FFlagPymkCarouselPresenceStoreMigration then
-			v13 = v5.GetPresenceByUserId(tostring(p3), { skipFetch = true }).data(false) or {}
-		else
-			v13 = v9 and v9[p3] or {}
-		end
-
-		local v14 = (v13.universeId == nil or tostring(v13.universeId) == "") and -1 or v13.universeId
-
-		local v15 = {
+		local v14 = {
 			userId = p3,
 			index = data2.absolutePosition or p4,
-			presence = v13.userPresenceType or "Offline",
+			presence = v12.userPresenceType or "Offline",
 			friendStatus = 0,
 			recommendationContextType = 0,
 			recommendationRank = 0,
 			isRecommendation = true,
 			universeId = 0
 		}
-		local v17
+		local v16
 
 		if FFlagMigrateFriendshipStatusesPYMK then
 			local friendshipStatus = v6.GetFriendshipStatus(p3, { skipFetch = true })
 
 			if friendshipStatus then
-				v17 = friendshipStatus.data(false)
+				v16 = friendshipStatus.data(false)
 			end
 		else
-			v17 = v7[p3]
+			v16 = v7[p3]
 		end
 
-		local v18
+		local v17
 
 		if fFlagPymkCarouselExtendProps then
 			if fFlagLuaAppEnableSduiHomePage or data2.hasIncomingFriendRequest ~= nil then
-				v18 = data2.hasIncomingFriendRequest
+				v17 = data2.hasIncomingFriendRequest
 			else
-				v18 = v8[p3]
+				v17 = v8[p3]
 			end
 		else
-			v18 = if fFlagLuaAppEnableSduiHomePage then data2.hasIncomingFriendRequest else v8[p3]
+			v17 = if fFlagLuaAppEnableSduiHomePage then data2.hasIncomingFriendRequest else v8[p3]
 		end
 
-		v15.friendStatus = getFriendStatus(v17, v18)
+		v14.friendStatus = getFriendStatus(v16, v17)
 
-		v15.recommendationContextType = not data2.recommendationContextType and "None"
+		v14.recommendationContextType = not data2.recommendationContextType and "None"
 			or formatRecommendationContextType(data2.recommendationContextType)
 
-		v15.recommendationRank = data2.recommendationRank or -1
+		v14.recommendationRank = data2.recommendationRank or -1
 
-		v15.universeId = v14
-		return v15
+		v14.universeId = v13
+		return v14
 	end
 
-	local v14 = if not FFlagMigrateFriendshipStatusesPYMK then v7 else nil
-	local v18 = useBatchedImpressions({
+	local v15 = useBatchedImpressions({
 		batchTimeMs = fIntUserSeenCollectionBatchTimeMs,
-		mapItem = useCallback2(fn2, { v14, v8, if not FFlagPymkCarouselPresenceStoreMigration then v9 else nil }),
-		onFlush = v12
+		mapItem = react.useCallback(fn2, { if not FFlagMigrateFriendshipStatusesPYMK then v7 else nil, v8 }),
+		onFlush = v11
 	})
 
 	return react.useMemo(function()
-		return { addTileToCollection = v18.addImpression }
-	end, { v18.addImpression })
+		return { addTileToCollection = v15.addImpression }
+	end, { v15.addImpression })
 end

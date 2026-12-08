@@ -1,7 +1,5 @@
 local parent = script:FindFirstAncestor("AvatarExperienceCatalog").Parent
 local AvatarExperienceCommon = require(parent.AvatarExperienceCommon)
-local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
-local FFlagParseHeadShapeFromAPIResponse = AvatarExperienceFlags.FFlagParseHeadShapeFromAPIResponse
 
 local Constants = AvatarExperienceCommon.Constants
 
@@ -28,7 +26,7 @@ local function getEquippableAssetsFromTryOnItems(list)
 				local v2 = { assetId = k, assetTypeId = v.assetType, headShape = 0 }
 				local headShape
 
-				if FFlagParseHeadShapeFromAPIResponse and v then
+				if v then
 					headShape = v.headShape
 				end
 

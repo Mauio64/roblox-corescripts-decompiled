@@ -1,18 +1,12 @@
-local CorePackages = game:GetService("CorePackages")
+return function(object, value, p2, value2, p3, p4, p5)
+	assert(type(value) == "string", "Expected eventContext to be a string")
+	assert(type(value2) == "string", "Expected actionType to be a string")
 
-local React = require(CorePackages.Packages.React)
-local categoryMenu = require("@luauforge/deferred/gXV").CategoryMenu
-
-local function CategoryMenuSlotNavigation(props)
-	return React.createElement(categoryMenu, {
-		categories = props.categories,
-		activeCategoryId = props.activeCategoryId,
-		onCategoryActivated = props.onCategoryActivated,
-		buttons = props.buttons,
-		buttonsLocation = props.buttonsLocation,
-		LayoutOrder = props.LayoutOrder,
-		ZIndex = props.ZIndex
+	object:setRBXEventStream(value, "modalAction", {
+		aType = value2,
+		origin = p3,
+		section = p4,
+		errorCode = p5,
+		field = p2
 	})
 end
-
-return React.memo(CategoryMenuSlotNavigation)

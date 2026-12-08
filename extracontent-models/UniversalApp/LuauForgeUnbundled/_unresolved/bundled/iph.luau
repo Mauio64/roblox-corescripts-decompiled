@@ -1,1 +1,3 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/PlayWithRewardComponent/PlayWithRewardComponent"))
+require("@luauforge/bundled/ipi")
+
+return table.freeze({})

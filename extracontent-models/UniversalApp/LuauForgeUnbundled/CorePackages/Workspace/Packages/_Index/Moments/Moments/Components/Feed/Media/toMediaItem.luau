@@ -8,6 +8,7 @@ local tutils = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments
 
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/FeedTypes")
 local fFlagMomentsRenderAvatarPostsInFeed = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsRenderAvatarPostsInFeed
+local fFlagMomentsDeferAvatarPostsHydration = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsDeferAvatarPostsHydration
 local fFlagMomentsServeEDPVideos = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsServeEDPVideos
 local FFlagMomentsTTSFeedPlayback = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsTTSFeedPlayback")
 local FFlagMomentsTTSPendingPreviewPlayback = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsTTSPendingPreviewPlayback")
@@ -66,11 +67,11 @@ local function getLocalTts(p2, p3)
 	return tts
 end
 
-local function toMediaItem(p2, p3)
-	local v5 = not (p3 == nil) and p3.includeLocalTts == true
+local function toMediaItem(data, p2)
+	local v5 = not (p2 == nil) and p2.includeLocalTts == true
 
-	if fFlagMomentsRenderAvatarPostsInFeed and p2.kind == "avatarMoment" then
-		local moment = p2.moment
+	if fFlagMomentsRenderAvatarPostsInFeed and data.kind == "avatarMoment" then
+		local moment = data.moment
 		local edits = moment.metadata.edits
 
 		if not FFlagMomentsTTSFeedPlayback and edits ~= nil and edits.ttsAudios ~= nil then
@@ -78,7 +79,7 @@ local function toMediaItem(p2, p3)
 			edits.ttsAudios = nil
 		end
 
-		return {
+		local v6 = {
 			momentId = moment.momentId,
 			sourceKey = `avatar-post:{moment.momentId}`,
 			content = Content.none,
@@ -87,26 +88,55 @@ local function toMediaItem(p2, p3)
 			isExternalBase = true,
 			edits = edits
 		}
+
+		local deferred = data.deferred
+
+		if fFlagMomentsDeferAvatarPostsHydration and deferred ~= nil then
+			v6.sourceKey = `avatar-post-pending:{moment.momentId}`
+			function v6.resolve(p3)
+				deferred.startLoading()
+				local loadResult = deferred.getLoadResult(p3)
+
+				if loadResult == nil or loadResult.item == nil then
+					return v6
+				end
+
+				local clone = table.clone(v6)
+				clone.sourceKey = `avatar-post:{moment.momentId}`
+				clone.resolve = nil
+				local edits2 = loadResult.item.moment.metadata.edits
+
+				if not FFlagMomentsTTSFeedPlayback and edits2 ~= nil and edits2.ttsAudios ~= nil then
+					edits2 = table.clone(edits2)
+					edits2.ttsAudios = nil
+				end
+
+				clone.edits = edits2
+				return clone
+			end
+		end
+
+		return v6
 	else
-		if p2.kind ~= "moment" then
+		if data.kind ~= "moment" then
 			return nil
 		end
 
-		local moment = p2.moment
+		local moment = data.moment
 
 		if moment == nil or moment.metadata == nil then
 			return nil
 		end
 
 		if GetFFlagMomentsRenderPostAssets() then
-			local function createMediaItem(data, p4)
-				local localContent = if fFlagMomentsOptimisticProfilePending then data.localContent else nil
+			local function createMediaItem(data2, p3)
+				local localContent = if fFlagMomentsOptimisticProfilePending then data2.localContent else nil
 
-				local assetId = data.assetId
+				local assetId = data2.assetId
 				local assetAccessContext
 
-				if not (fFlagMomentsServeEDPVideos and data.entityType == "edpVideo") then
-					assetAccessContext = data.metadata.assetAccessContext
+				if not (fFlagMomentsServeEDPVideos and data2.entityType == "edpVideo") then
+					assetAccessContext = data2.metadata.assetAccessContext
 				end
 
 				local v6
@@ -134,18 +164,18 @@ local function toMediaItem(p2, p3)
 					v7 = localContent
 				end
 
-				local edits = data.metadata.edits
+				local edits = data2.metadata.edits
 
 				if not FFlagMomentsTTSFeedPlayback and edits ~= nil and edits.ttsAudios ~= nil then
 					edits = table.clone(edits)
 					edits.ttsAudios = nil
 				end
 
-				local mediaContents, v8 = getMediaContents(assetId, data.metadata.captureType, v6)
+				local mediaContents, v8 = getMediaContents(assetId, data2.metadata.captureType, v6)
 
 				local mediaItem = {
-					momentId = data.momentId,
-					sourceKey = p4,
+					momentId = data2.momentId,
+					sourceKey = p3,
 					content = localContent or mediaContents,
 					preloadContent = 0,
 					posterContent = 0,
@@ -160,7 +190,7 @@ local function toMediaItem(p2, p3)
 
 				mediaItem.preloadContent = v8
 				mediaItem.posterContent = v7
-				mediaItem.captureType = data.metadata.captureType
+				mediaItem.captureType = data2.metadata.captureType
 				mediaItem.edits = edits
 				local tts
 
@@ -183,14 +213,14 @@ local function toMediaItem(p2, p3)
 				return mediaItem
 			end
 
-			function mediaItem.resolve(p4)
-				local data = MomentsGetPostAssetStore(false).getAndFetchPostAsset(postAssetId).data(p4)
+			function mediaItem.resolve(p3)
+				local data2 = MomentsGetPostAssetStore(false).getAndFetchPostAsset(postAssetId).data(p3)
 
-				if data == nil then
+				if data2 == nil then
 					return mediaItem
 				end
 
-				local v6 = deriveMomentFromPost(moment, data)
+				local v6 = deriveMomentFromPost(moment, data2)
 
 				if v6 == nil then
 					return mediaItem

@@ -31,7 +31,7 @@ else
 	useGetPresenceByUserId = nil
 end
 
-function LUAUFORGE_MODULE_GLOBALS_hyM_PlayerContextualMenuWrapper(props)
+function LUAUWEAVE_MODULE_GLOBALS_hHl_PlayerContextualMenuWrapper(props)
 	local v6 = useDispatch()
 	local v7 = Responsive.useBreakpointXOrSmaller(Responsive.Keys.Small)
 	local v8
@@ -128,4 +128,4 @@ function LUAUFORGE_MODULE_GLOBALS_hyM_PlayerContextualMenuWrapper(props)
 	})
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hyM_PlayerContextualMenuWrapper)
+return memo(LUAUWEAVE_MODULE_GLOBALS_hHl_PlayerContextualMenuWrapper)

@@ -20,7 +20,7 @@ local function collectFriendIdsFromResponse(responseBody)
 	return ids
 end
 
-return function(p2)
+return function(p2, p3)
 	if FFlagFriendsSkipInvalidUserIdFetches then
 		if isInvalidUserId(p2) then
 			return Promise.reject(`GetOnlineFriends called with invalid userId: {p2}`)
@@ -29,12 +29,12 @@ return function(p2)
 		return Promise.reject("GetOnlineFriends called with nil userId")
 	end
 
-	local v5 = if fFlagFriendsSignalMigrationTelemetry then FriendsRequestTelemetry.generateRequestId() else nil
+	local v5 = if fFlagFriendsSignalMigrationTelemetry then FriendsRequestTelemetry.generateRequestId(p3) else nil
 
 	local v6 = if fFlagFriendsSignalMigrationTelemetry then FriendsRequestTelemetry.getRequestOptions(v5) else nil
 
-	return myHttpRequest(string.format("%s/users/%s/friends/online", url.FRIEND_URL, (tostring(p2))), "GET", v6):andThen(function(p3)
-		local responseBody = if p3 then p3.responseBody else nil
+	return myHttpRequest(string.format("%s/users/%s/friends/online", url.FRIEND_URL, (tostring(p2))), "GET", v6):andThen(function(p4)
+		local responseBody = if p4 then p4.responseBody else nil
 
 		if fFlagFriendsSignalMigrationTelemetry and v5 and responseBody then
 			FriendsRequestTelemetry.emitGetAllOnlineFriendsResponse(v5, collectFriendIdsFromResponse(responseBody))

@@ -42,7 +42,7 @@ local engineFeature = game:DefineFastFlag("PPVBackgroundUnthrottleProfileV2", fa
 	and game:GetEngineFeature("IsGetThrottleFramerateEnabledAvailable")
 local defineFastFlag = game:DefineFastFlag("PPVBackgroundUnthrottleRefCount", false)
 local fFlagPPVEnable3DBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/EditProfileBackground/SharedFlags").FFlagPPVEnable3DBackground
-local fFlagProfileInspectAvatarSlideIn = require("@game/CorePackages/Workspace/Packages/_Workspace/EditProfileBackground/SharedFlags").FFlagProfileInspectAvatarSlideIn
+local fFlagProfileInspectAvatarSpin = require("@game/CorePackages/Workspace/Packages/_Workspace/EditProfileBackground/SharedFlags").FFlagProfileInspectAvatarSpin
 local fFlagProfileInspectAvatarShopChip = require("@game/CorePackages/Workspace/Packages/_Workspace/EditProfileBackground/SharedFlags").FFlagProfileInspectAvatarShopChip
 local AvatarModelPrefetch = require("@game/CorePackages/Workspace/Packages/_Index/EditProfileBackground/EditProfileBackground/Common/AvatarModelPrefetch")
 local getCharacterAppearanceInfoAsync = require("@game/CorePackages/Workspace/Packages/_Index/EditProfileBackground/EditProfileBackground/Common/getCharacterAppearanceInfoAsync")
@@ -283,11 +283,12 @@ local function BackgroundDisplay(props)
 
 			local v19 = Promise.new(function(callback)
 				local success, result = pcall(function()
-					if fFlagProfileInspectAvatarSlideIn or fFlagProfileInspectAvatarShopChip then
+					if fFlagProfileInspectAvatarSpin or fFlagProfileInspectAvatarShopChip then
 						return getCharacterAppearanceInfoAsync(userId)
 					end
 
-					return game.Players:GetCharacterAppearanceInfoAsync(userId)
+					local Players = game:GetService("Players")
+					return Players:GetCharacterAppearanceInfoAsync(userId)
 				end)
 
 				if success and result then
@@ -414,7 +415,7 @@ local function BackgroundDisplay(props)
 
 				setState(false)
 
-				if fFlagProfileInspectAvatarSlideIn or fFlagProfileInspectAvatarShopChip then
+				if fFlagProfileInspectAvatarSpin or fFlagProfileInspectAvatarShopChip then
 					local onSceneReady = props.onSceneReady
 
 					if onSceneReady and ref3.current and ref.current and ref2.current then

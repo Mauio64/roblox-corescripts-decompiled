@@ -19,11 +19,11 @@ local defineFastString2 = game:DefineFastString(
 	"roblox://experiences/start?placeId=92498145666402"
 )
 
-local fFlagCreateConnectionsHub = SharedFlags.FFlagCreateConnectionsHub
 local fFlagEnableArgus = SharedFlags.FFlagEnableArgus
 local fFlagEnableBlackbird = SharedFlags.FFlagEnableBlackbird
 local fFlagEnableBlackbirdOnFlyoutMenu = SharedFlags.FFlagEnableBlackbirdOnFlyoutMenu
 local FFlagFlyoutAddAdjustScreen = require("@game/CorePackages/Workspace/Packages/_Index/FlyoutSidePanel/FlyoutSidePanel/Flags/FFlagFlyoutAddAdjustScreen")
+local fFlagEnableGroupSidebarSdui = SharedFlags.FFlagEnableGroupSidebarSdui
 local FFlagFlyoutSidePanelTradesEntry = require("@game/CorePackages/Workspace/Packages/_Index/FlyoutSidePanel/FlyoutSidePanel/Flags/FFlagFlyoutSidePanelTradesEntry")
 local fFlagFlyoutFilterWebViewsAndBrowserLinks = SharedFlags.FFlagFlyoutFilterWebViewsAndBrowserLinks
 local fFlagEnableLuaCommunityList = SharedFlags.FFlagEnableLuaCommunityList
@@ -82,7 +82,7 @@ local v7 = {
 	[v5.HelpAndSafety] = "CommonUI.Features.Label.HelpAndSafety",
 	[v5.Moments] = "CommonUI.Features.Label.RM",
 	[v5.Charts] = "CommonUI.Features.Label.Charts",
-	[v5.UserLibrary] = "Feature.UserLibrary.Label.MyLibrary",
+	[v5.UserLibrary] = "Feature.UserLibrary.Label.Library",
 	[v5.Learn] = "CommonUI.Features.Label.Learn",
 	[v5.CreateGames] = "CommonUI.Features.Label.CreateGames",
 	[v5.Premium] = "CommonUI.Features.Label.Premium",
@@ -104,7 +104,11 @@ local v8 = {
 
 local function getCommunitiesContext()
 	if communityListRouting.getShouldUseLuaCommunityList() then
-		return { appPage = appPage.Groups, destinationType = v8.AppPage }
+		return {
+			appPage = appPage.Groups,
+			destinationType = v8.AppPage,
+			extraProps = fFlagEnableGroupSidebarSdui and { enterFrom = "flyout_menu" } or nil
+		}
 	end
 
 	return { url = urlBuilder.static.groups(), destinationType = v8.WebView }
@@ -171,23 +175,17 @@ local v10 = {
 			end,
 			destinationType = v8.WebView
 		}
+	},
+	[v5.Connections] = {
+		itemType = v5.Connections,
+		textKey = v7[v5.Connections],
+		icon = BuilderIcons.Icon.TwoPeople,
+		context = { appPage = appPage.CoHubMyConnections, destinationType = v8.AppPage }
 	}
 }
 
-local connections = v5.Connections
-local v11 = {
-	itemType = v5.Connections,
-	textKey = v7[v5.Connections],
-	icon = BuilderIcons.Icon.TwoPeople,
-	context = 0
-}
-
-local v13 = if fFlagCreateConnectionsHub then appPage.CoHubMyConnections else appPage.ViewFriends
-v11.context = { appPage = v13, destinationType = v8.AppPage }
-v10[connections] = v11
-
 local communities = v5.Communities
-local v14 = {
+local v11 = {
 	itemType = v5.Communities,
 	textKey = v7[v5.Communities],
 	icon = BuilderIcons.Icon.ThreePeople,
@@ -202,8 +200,8 @@ if not v9 then
 	getCommunitiesContext = nil
 end
 
-v14.getContext = getCommunitiesContext
-v10[communities] = v14
+v11.getContext = getCommunitiesContext
+v10[communities] = v11
 
 v10[v5.Messages] = {
 	itemType = v5.Messages,
@@ -234,43 +232,43 @@ v10[v5.HelpAndSafety] = {
 }
 
 local moments = v5.Moments
-local v15 = {
+local v12 = {
 	itemType = v5.Moments,
 	textKey = v7[v5.Moments],
 	icon = BuilderIcons.Icon.Moments,
 	context = 0
 }
 
-local v16 = if fFlagEnableArgus then {
+local v13 = if fFlagEnableArgus then {
 	appPage = appPage.Moments,
 	destinationType = v8.AppPage
 } else { appUri = defineFastString, destinationType = v8.PlaceLaunch }
-v15.context = v16
-v10[moments] = v15
+v12.context = v13
+v10[moments] = v12
 
 local charts = v5.Charts
-local v17 = {
+local v14 = {
 	itemType = v5.Charts,
 	textKey = v7[v5.Charts],
 	icon = BuilderIcons.Icon.ChartThreeVerticalBars,
 	context = 0
 }
 
-local v19 = if fFlagEnableChartsInFlyout and flyoutSidePanelIXP.isChartsInFlyoutEnabled() then appPage.Games else nil
-v17.context = { appPage = v19, destinationType = v8.AppPage }
-v10[charts] = v17
+local v16 = if fFlagEnableChartsInFlyout and flyoutSidePanelIXP.isChartsInFlyoutEnabled() then appPage.Games else nil
+v14.context = { appPage = v16, destinationType = v8.AppPage }
+v10[charts] = v14
 
 local userLibrary = v5.UserLibrary
-local v20 = {
+local v17 = {
 	itemType = v5.UserLibrary,
 	textKey = v7[v5.UserLibrary],
 	icon = BuilderIcons.Icon.Bookmark,
 	context = 0
 }
 
-local v22 = if fFlagUserLibrary then appPage.UserLibrary else nil
-v20.context = { appPage = v22, destinationType = v8.AppPage }
-v10[userLibrary] = v20
+local v19 = if fFlagUserLibrary then appPage.UserLibrary else nil
+v17.context = { appPage = v19, destinationType = v8.AppPage }
+v10[userLibrary] = v17
 
 v10[v5.Learn] = {
 	itemType = v5.Learn,
@@ -280,21 +278,21 @@ v10[v5.Learn] = {
 }
 
 local createGames = v5.CreateGames
-local v23 = {
+local v20 = {
 	itemType = v5.CreateGames,
 	textKey = v7[v5.CreateGames],
 	icon = BuilderIcons.Icon.Studio,
 	context = 0
 }
 
-local v25 = if fFlagFlyoutFilterWebViewsAndBrowserLinks then v8.WebLink else v8.WebView
-v23.context = {
+local v22 = if fFlagFlyoutFilterWebViewsAndBrowserLinks then v8.WebLink else v8.WebView
+v20.context = {
 	urlGenerator = function(callback)
 		return callback({ utm_content = "side_panel" })
 	end,
-	destinationType = v25
+	destinationType = v22
 }
-v10[createGames] = v23
+v10[createGames] = v20
 
 v10[v5.Premium] = {
 	itemType = v5.Premium,
@@ -304,23 +302,23 @@ v10[v5.Premium] = {
 }
 
 local giftCards = v5.GiftCards
-local v26 = {
+local v23 = {
 	itemType = v5.GiftCards,
 	textKey = v7[v5.GiftCards],
 	icon = BuilderIcons.Icon.GiftCard,
 	context = 0
 }
-local v27 = {
+local v24 = {
 	urlGenerator = function(p2)
 		return urlBuilder.static.giftCards(p2)
 	end,
 	destinationType = 0
 }
 
-local v28 = if fFlagFlyoutFilterWebViewsAndBrowserLinks then v8.WebLink else v8.WebView
-v27.destinationType = v28
-v26.context = v27
-v10[giftCards] = v26
+local v25 = if fFlagFlyoutFilterWebViewsAndBrowserLinks then v8.WebLink else v8.WebView
+v24.destinationType = v25
+v23.context = v24
+v10[giftCards] = v23
 
 v10[v5.Redeem] = {
 	itemType = v5.Redeem,
@@ -337,25 +335,45 @@ v10[v5.Trades] = FFlagFlyoutSidePanelTradesEntry and {
 } or nil
 
 local events = v5.Events
-local v29 = {
+local v26 = {
 	itemType = v5.Events,
 	textKey = v7[v5.Events],
 	icon = BuilderIcons.Icon.CalendarStar,
 	context = 0
 }
 
-local v31 = if getFStringPlatformEventUrl() == "" then urlBuilder.static.help() else urlBuilder.fromString(getFStringPlatformEventUrl())()
-v29.context = { url = v31, destinationType = v8.WebView }
-v10[events] = v29
+local v28 = if getFStringPlatformEventUrl() == "" then urlBuilder.static.help() else urlBuilder.fromString(getFStringPlatformEventUrl())()
+v26.context = { url = v28, destinationType = v8.WebView }
+v10[events] = v26
 
 local terms = v5.Terms
-local v32 = { itemType = v5.Terms, textKey = v7[v5.Terms], context = 0 }
+local v29 = { itemType = v5.Terms, textKey = v7[v5.Terms], context = 0 }
+local v30 = {
+	urlGenerator = function(p2, p3)
+		local v31 = if p3 then p3.getTermsOfUseLink() else nil
+
+		if v31 == nil or v31 == "" then
+			v31 = urlBuilder.static.about.terms({ useGameQQUrls = true })
+		end
+
+		return v31
+	end,
+	destinationType = 0
+}
+
+local v31 = if fFlagFlyoutFilterWebViewsAndBrowserLinks then v8.WebLink else v8.WebView
+v30.destinationType = v31
+v29.context = v30
+v10[terms] = v29
+
+local privacy = v5.Privacy
+local v32 = { itemType = v5.Privacy, textKey = v7[v5.Privacy], context = 0 }
 local v33 = {
 	urlGenerator = function(p2, p3)
-		local v34 = if p3 then p3.getTermsOfUseLink() else nil
+		local v34 = if p3 then p3.getPrivacyPolicyLink() else nil
 
 		if v34 == nil or v34 == "" then
-			v34 = urlBuilder.static.about.terms({ useGameQQUrls = true })
+			v34 = urlBuilder.static.about.privacy({ useGameQQUrls = true })
 		end
 
 		return v34
@@ -366,27 +384,7 @@ local v33 = {
 local v34 = if fFlagFlyoutFilterWebViewsAndBrowserLinks then v8.WebLink else v8.WebView
 v33.destinationType = v34
 v32.context = v33
-v10[terms] = v32
-
-local privacy = v5.Privacy
-local v35 = { itemType = v5.Privacy, textKey = v7[v5.Privacy], context = 0 }
-local v36 = {
-	urlGenerator = function(p2, p3)
-		local v37 = if p3 then p3.getPrivacyPolicyLink() else nil
-
-		if v37 == nil or v37 == "" then
-			v37 = urlBuilder.static.about.privacy({ useGameQQUrls = true })
-		end
-
-		return v37
-	end,
-	destinationType = 0
-}
-
-local v37 = if fFlagFlyoutFilterWebViewsAndBrowserLinks then v8.WebLink else v8.WebView
-v36.destinationType = v37
-v35.context = v36
-v10[privacy] = v35
+v10[privacy] = v32
 
 if fFlagEnableBlackbird and fFlagEnableBlackbirdOnFlyoutMenu then
 	v5.Blackbird = "Blackbird"

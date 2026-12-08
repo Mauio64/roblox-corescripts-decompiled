@@ -1,4 +1,5 @@
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/MomentsTypes")
+local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags")
 local Signals = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/Signals")
 
 local function createPostStatusCardStore()
@@ -10,6 +11,13 @@ local function createPostStatusCardStore()
 	local idSet = {}
 	local idSet2 = {}
 	local set3 = {}
+	local v8 = nil
+
+	local function forgetCardFields(p2)
+		if v8 ~= nil then
+			v8[p2] = nil
+		end
+	end
 
 	local function add(p2)
 		if idSet[p2.id] then
@@ -17,6 +25,14 @@ local function createPostStatusCardStore()
 		end
 
 		idSet[p2.id] = true
+
+		if SharedFlags.FFlagMomentsPostFeedbackM2 then
+			local id = p2.id
+
+			if v8 ~= nil then
+				v8[id] = nil
+			end
+		end
 
 		if p2.cardType == "Live" then
 			idSet2[p2.id] = true
@@ -50,6 +66,18 @@ local function createPostStatusCardStore()
 		isAwaitingLiveCard = function(p2): boolean
 			return v6[p2] == true
 		end,
+		setCardFields = function(p2)
+			local v9 = v8 or {}
+			v9[p2.id] = p2
+			v8 = v9
+		end,
+		getCardFields = function(p2)
+			if v8 == nil then
+				return nil
+			end
+
+			return v8[p2]
+		end,
 		markToastHiddenFor = function(p2)
 			set[p2] = true
 		end,
@@ -65,6 +93,10 @@ local function createPostStatusCardStore()
 		stopAwaitingLiveCard = function(p2, p3)
 			v7[p2] = nil
 
+			if SharedFlags.FFlagMomentsPostFeedbackM2 and v8 ~= nil then
+				v8[p2] = nil
+			end
+
 			if not v6[p2] then
 				return
 			end
@@ -76,18 +108,21 @@ local function createPostStatusCardStore()
 			end
 		end,
 		dismiss = function(p2)
-			local v8 = {}
+			local v9 = {}
 
-			for k, v9 in signal(false) do
-				if v9.id ~= p2 then
-					table.insert(v8, v9)
+			for k, v10 in signal(false) do
+				if v10.id ~= p2 then
+					table.insert(v9, v10)
 				end
 			end
 
-			v5(v8)
+			v5(v9)
 		end,
 		hasHadLiveCard = function(p2): boolean
 			return idSet2[p2] == true
+		end,
+		hasHadCard = function(p2): boolean
+			return idSet[p2] == true
 		end,
 		markShown = function(p2): boolean
 			if set3[p2] then
@@ -105,6 +140,7 @@ local function createPostStatusCardStore()
 			idSet = {}
 			idSet2 = {}
 			set3 = {}
+			v8 = nil
 			v5({})
 		end
 	}

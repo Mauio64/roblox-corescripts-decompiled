@@ -39,12 +39,19 @@ end
 local FocusNavigationUtils = require(parent.FocusNavigationUtils)
 local FocusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum
 local useAppFocusRoot = FocusNavigationUtils.useAppFocusRoot
+local StartupMessageLocalizationKeys = require(script.Parent.StartupMessageLocalizationKeys)
 
 local defineFastFlag = game:DefineFastFlag("ShowStartupMessageOnUnhide", false)
+local defineFastFlag2 = game:DefineFastFlag("StartupMessagePassOsVersionParams", false)
+local defineFastFlag3 = game:DefineFastFlag("StartupMessageValidateLocalizationKeys", false)
 local engineFeature = game:GetEngineFeature("StartupMessageActionButtonEnabled")
 
 local function selectScreenSize(p)
 	return p.ScreenSize
+end
+
+local function isKnownLocalizationKey(p: string?): boolean -- 4 equivalent calls inferred from this helper
+	return p ~= nil and StartupMessageLocalizationKeys[p] == true
 end
 
 local function useStartupMessageProps()
@@ -94,26 +101,55 @@ local function useStartupMessageProps()
 	end
 
 	local startupMessage = v4:getStartupMessage()
+
+	local v7 = false
+
+	if defineFastFlag3 and startupMessage then
+		if isKnownLocalizationKey(startupMessage.titleLocalizationKey) then -- inferred equivalent call
+			if not isKnownLocalizationKey(startupMessage.bodyLocalizationKey) then -- inferred equivalent call
+				startupMessage = nil
+				v7 = true
+			end
+		else
+			startupMessage = nil
+			v7 = true
+		end
+	end
+
 	local displayStartupMessage = startupMessage and not state and true or false
 	local message = startupMessage or {}
 	local titleLocalizationKey = message.titleLocalizationKey
-	local bodyLocalizationKey = message.bodyLocalizationKey
+	local bodyText = message.bodyLocalizationKey
 	local actionButtonLocalizationKey
 
 	if engineFeature then
 		actionButtonLocalizationKey = message.actionButtonLocalizationKey
 	end
 
-	local loggingEventName = message.loggingEventName
-	local links = message.links or {}
+	if defineFastFlag3 and actionButtonLocalizationKey and not isKnownLocalizationKey(actionButtonLocalizationKey) then -- inferred equivalent call
+		actionButtonLocalizationKey = nil
+		v7 = true
+	end
 
-	local v7 = useLocalization(Dash.map(links, function(p)
+	local loggingEventName = message.loggingEventName
+	local v8 = message.links or {}
+
+	if defineFastFlag3 then
+		local filtered = Dash.filter(v8, function(p)
+			return isKnownLocalizationKey(p.localizationKey) -- inferred equivalent call
+		end)
+
+		v7 = #filtered < #v8 or v7
+		v8 = filtered
+	end
+
+	local v9 = useLocalization(Dash.map(v8, function(p)
 		return p.localizationKey
 	end))
 
-	local reduced = Dash.reduce(links, function(p, p2, p3)
+	local reduced = Dash.reduce(v8, function(p, p2, p3)
 		return Dash.append(p, {
-			{ label = v7[p3], url = p2.url }
+			{ label = v9[p3], url = p2.url }
 		})
 	end, {})
 
@@ -126,12 +162,32 @@ local function useStartupMessageProps()
 		date2 = DateTime.fromUnixTimestamp(date):FormatUniversalTime("LL", robloxLocaleId)
 	end
 
+	if bodyText then
+		bodyText = {
+			[1] = nil,
+			[1] = nil,
+			bodyText,
+			date = date2
+		}
+		local currentOsVersion
+
+		if defineFastFlag2 then
+			currentOsVersion = message.currentOsVersion
+		end
+
+		bodyText.currentOsVersion = currentOsVersion
+		local minimumOsVersion
+
+		if defineFastFlag2 then
+			minimumOsVersion = message.minimumOsVersion
+		end
+
+		bodyText.minimumOsVersion = minimumOsVersion
+	end
+
 	local localizedStrings = useLocalization({
 		titleText = titleLocalizationKey,
-		bodyText = bodyLocalizationKey and {
-			bodyLocalizationKey,
-			date = date2
-		},
+		bodyText = bodyText,
 		buttonText = "CommonUI.Messages.Action.Dismiss",
 		actionButtonText = actionButtonLocalizationKey
 	})
@@ -154,16 +210,16 @@ local function useStartupMessageProps()
 
 				v:detectDeeplinkIntent((v:createInternalDlic(detail, v.DeepLinkSource.LuaInternal)))
 			else
-				local v8 = {
+				local v10 = {
 					name = AppPage.GenericWebPage,
 					detail = detail,
 					extraProps = { title = title }
 				}
 
 				if FFlagSignalsNavP3Dispatch then
-					navigationCommands.down(navigationCommands.fromLegacyPage(v8))
+					navigationCommands.down(navigationCommands.fromLegacyPage(v10))
 				else
-					v5(NavigateDown(v8))
+					v5(NavigateDown(v10))
 				end
 			end
 		end)
@@ -188,7 +244,18 @@ local function useStartupMessageProps()
 		end
 	end, { state2, displayStartupMessage, loggingEventName })
 
-	local v8 = {
+	React.useEffect(function()
+		if v7 then
+			v2:logEphemeralCounterEvent({
+				eventName = "StartupMessageUnknownLocalizationKey",
+				backends = { "EphemeralCounter" },
+				lastUpdated = { 26, 12, 3 },
+				description = "Startup message, link or action button dropped for a key not in StartupMessageLocalizationKeys"
+			})
+		end
+	end, { v7 })
+
+	local v10 = {
 		displayStartupMessage = displayStartupMessage,
 		screenSize = screenSize,
 		message = message,
@@ -205,10 +272,10 @@ local function useStartupMessageProps()
 		onActionButtonActivated = nil
 	end
 
-	v8.onActionButtonActivated = onActionButtonActivated
+	v10.onActionButtonActivated = onActionButtonActivated
 
-	v8.focusNavRef = focusNavRef
-	return v8
+	v10.focusNavRef = focusNavRef
+	return v10
 end
 
 return useStartupMessageProps

@@ -25,11 +25,12 @@ function FitChildren.wrap(p)
 	end
 
 	function extended:resize()
-		local v = self.props.fitFields
+		local props = self.props
+		local v = props.fitFields
 
 		if not v then
-			if self.props.fitAxis then
-				v = { Size = self.props.fitAxis }
+			if props.fitAxis then
+				v = { Size = props.fitAxis }
 			else
 				v = { Size = FitChildren.FitAxis.Both }
 			end
@@ -103,7 +104,8 @@ function FitChildren.wrap(p)
 		self:applyFit(p2, maxValue, maxValue2)
 	end
 
-	function extended:applyFit(items, p2, p3)
+	function extended:applyFit(items, p2: number, p3: number)
+		local props = self.props
 		local current = self.ref.current
 
 		if current == nil then
@@ -111,13 +113,13 @@ function FitChildren.wrap(p)
 		end
 
 		local uiPadding = current:FindFirstChildOfClass("UIPadding")
-		local size = self.props.Size or UDim2.new(0, 0, 0, 0)
+		local size = props.Size or UDim2.new(0, 0, 0, 0)
 		local width = FitChildren.FitAxis.Width
 		local height = FitChildren.FitAxis.Height
 
-		local function calculateAxis(item, p4, p5, p6, p7, p8)
+		local function calculateAxis(item, p4, p5: number, udim: UDim, p6: string, p7: string)
 			if item ~= p4 and item ~= FitChildren.FitAxis.Both then
-				return p6.Scale, p6.Offset
+				return udim.Scale, udim.Offset
 			end
 
 			local v = 0
@@ -126,8 +128,8 @@ function FitChildren.wrap(p)
 				return v, p5
 			end
 
-			local v2 = uiPadding[p7].Scale + uiPadding[p8].Scale
-			local v3 = uiPadding[p7].Offset + uiPadding[p8].Offset
+			local v2 = uiPadding[p6].Scale + uiPadding[p7].Scale
+			local v3 = uiPadding[p6].Offset + uiPadding[p7].Offset
 
 			if v2 ~= 1 then
 				return v, (p5 + v3) / (1 - v2)

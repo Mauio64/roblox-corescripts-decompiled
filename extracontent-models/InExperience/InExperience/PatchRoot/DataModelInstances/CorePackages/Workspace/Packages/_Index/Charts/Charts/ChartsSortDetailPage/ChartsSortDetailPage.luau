@@ -9,8 +9,6 @@ local AppComposition = require(parent.AppComposition)
 local CompositionTags = AppComposition.CompositionTags
 
 local AppPage = RobloxAppEnums.AppPage
-local SharedFlags = require(parent.SharedFlags)
-local FFlagAppThemeHalloween2026HomeBackground = SharedFlags.FFlagAppThemeHalloween2026HomeBackground
 local FFlagSduiChartsSeeAllLogExposure = require(Charts.Flags.FFlagSduiChartsSeeAllLogExposure)
 
 local SduiPageEntryPoint = SduiSharedUtilities.SduiPageEntryPoint
@@ -100,8 +98,7 @@ local function ChartsSortDetailPage(props)
 		return nil
 	end
 
-	local createElement = React.createElement
-	local v3 = {
+	return React.createElement(SduiPageEntryPoint, {
 		appPage = props.pageContext or AppPage.Games,
 		routeName = AppPage.GamesList,
 		configKey = chartsSortDetailPageKey,
@@ -112,24 +109,9 @@ local function ChartsSortDetailPage(props)
 		stickyContentTag = CompositionTags.ContentRegion.Header,
 		additionalAnalyticsData = additionalAnalyticsData,
 		pageTopPadding = props.pageTopPadding,
-		backgroundStyle = 0,
-		feedBackgroundStyle = 0
-	}
-	local backgroundStyle
-
-	if FFlagAppThemeHalloween2026HomeBackground then
-		backgroundStyle = props.backgroundStyle
-	end
-
-	v3.backgroundStyle = backgroundStyle
-	local feedBackgroundStyle
-
-	if FFlagAppThemeHalloween2026HomeBackground then
+		backgroundStyle = props.backgroundStyle,
 		feedBackgroundStyle = props.backgroundStyle
-	end
-
-	v3.feedBackgroundStyle = feedBackgroundStyle
-	return createElement(SduiPageEntryPoint, v3)
+	})
 end
 
 return React.memo(ChartsSortDetailPage)

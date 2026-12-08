@@ -12,6 +12,14 @@ local function formatShareExperience(p2)
 	return `Share {p2}`
 end
 
+local function formatGameSharedWithTarget(p2)
+	if p2 == "" then
+		return "Game shared"
+	end
+
+	return `Game shared with {p2}`
+end
+
 local function formatCampaignDate(p2)
 	local robloxLocaleId = LocalizationService.RobloxLocaleId
 	local v5 = robloxLocaleId == "" and "en-us" or robloxLocaleId
@@ -260,6 +268,7 @@ return {
 	ADS_STATS_AD_CLICKS = "Feature.Build.Label.AdClicks",
 	ADS_STATS_AD_VIEWS = "Feature.Build.Label.AdViews",
 	ADS_STATS_ADS_MANAGER = "Feature.Build.Label.AdsManager",
+	ADS_STATS_DATA_DELAY_DISCLAIMER = "Feature.Build.Message.AdsDataDelayed",
 	ADS_STATS_DATE_RANGE = "Feature.Build.Label.DateRange",
 	ADS_STATS_ERROR = "Feature.Build.Message.AdPerformanceLoadFailed",
 	ADS_STATS_GAME_PLAYS = "Feature.Build.Label.GamePlays",
@@ -392,10 +401,21 @@ return {
 	CHAT_ASSISTANT_STILL_WORKING = "Feature.Build.Message.BuildStillWorking",
 	CHAT_ASSISTANT_STOPPED = "Feature.Build.Message.BuildStopped",
 	CHAT_ASSISTANT_TAKING_LONGER = "Feature.Build.Message.BuildTakingLonger",
+	CHAT_ATTACHMENT_MENU_CAPTURES = "Feature.Captures.Title.Captures",
+	CHAT_ATTACHMENT_MENU_FILES = "Feature.Build.Action.Files",
+	CHAT_ATTACHMENT_MAX_FILES = "Feature.Build.Message.MaxFiles",
+	CHAT_ATTACHMENT_FILE_TYPES_NOT_SUPPORTED = "Feature.Build.Message.FileTypesNotSupported",
+	CHAT_ATTACHMENT_FILES_EXCEED_SIZE_LIMIT = "Feature.Build.Message.FilesExceedSizeLimit",
+	CHAT_ATTACHMENTS_LOAD_FAILED = "Feature.Build.Message.AttachmentsLoadFailed",
+	FILE_SIZE_KB = "Feature.Build.Label.FileSizeKb",
+	FILE_SIZE_MB = "Feature.Build.Label.FileSizeMb",
 	CHAT_BUILD_CHAT_PAGE_TITLE = "New Game",
 	CHAT_COMPLETED_GAME_CREATION_DESCRIPTION = fFlagEnableTeamTestLua and "Feature.Build.Description.GameSavedPlaytest" or "Feature.Build.Description.GameCreationDone",
 	CHAT_COMPLETED_GAME_CREATION_TITLE = "Feature.Build.Title.GameCreationDone",
+	CHAT_COMPOSER_ATTACHMENT_COUNT = "Feature.Build.Label.AttachmentCountPlural",
+	CHAT_COMPOSER_ATTACHMENT_COUNT_SINGULAR = "Feature.Build.Label.AttachmentCountSingular",
 	CHAT_COMPOSER_PLACEHOLDER = "Feature.Build.Label.DescribeIdea",
+	CHAT_COMPOSER_PLACEHOLDER_ALT = "Feature.Build.Label.DescribeIdeaOrPick",
 	CHAT_COPY_TEXT = "Feature.Build.Action.CopyText",
 	CHAT_CAPTURE_GALLERY_ADD = "Feature.Build.Action.Add",
 	CHAT_CAPTURE_GALLERY_EMPTY = "Feature.Build.Message.NoCapturesAvailable",
@@ -428,6 +448,7 @@ return {
 	CHAT_NOTIFY_ME = "Feature.Build.Action.NotifyMe",
 	CHAT_ONE_TASK_COMPLETED = "Feature.Build.Message.OneTaskCompleted",
 	CHAT_OPEN_SETTINGS = "Feature.Build.Action.OpenSettings",
+	CHAT_PASTED_TEXT_TITLE = "Feature.Build.Title.PastedText",
 	CHAT_PLAYTEST = "Feature.Build.Action.Playtest",
 	CHAT_POLICY_REJECTION = "Feature.Build.Message.SafetyPolicy",
 	CHAT_PORTRAIT_REQUIRED = "Feature.Build.Message.TurnToPortrait",
@@ -591,6 +612,8 @@ return {
 	SUBAGENT_STATUS_SEARCH_TASKS = "Feature.Build.Label.SearchTasks",
 	SUBAGENT_STATUS_VERSION = "Feature.Build.Label.Version",
 	TITLE_DESCRIPTION_DESCRIPTION_LABEL = "Feature.Build.Label.Description",
+	TITLE_DESCRIPTION_SAVE_ERROR = "Feature.Build.Message.SaveChangesFailed",
+	TITLE_DESCRIPTION_SAVE = "Feature.Build.Action.Save",
 	TITLE_DESCRIPTION_TITLE_LABEL = "Feature.Build.Label.Title",
 	TITLE_DESCRIPTION_TITLE = "Feature.Build.Label.TitleDescription",
 	UNPUBLISHED_PLAYTEST_MODE_TOOLTIP_DESCRIPTION = "Feature.Build.Description.PlaytestLatest",
@@ -716,13 +739,7 @@ return {
 	MONETIZATION_COMPOSER_CATALOG = "Feature.Build.Placeholder.DescribeProduct",
 	MONETIZATION_COMPOSER_EMPTY = "Feature.Build.Placeholder.DescribeProduct",
 	MONETIZATION_COMPOSER_DETAIL = "Feature.Build.Placeholder.DescribeProductUpdate",
-	formatGameSharedWithTarget = function(p2)
-		if p2 == "" then
-			return "Game shared"
-		end
-
-		return `Game shared with {p2}`
-	end,
+	formatGameSharedWithTarget = formatGameSharedWithTarget,
 	formatShareExperience = formatShareExperience,
 	getChatToolActivityLocalizationKey = function(p2, p3)
 		if p2 == nil then

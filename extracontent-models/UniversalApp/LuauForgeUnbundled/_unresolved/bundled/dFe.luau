@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/ScrollTelemetry/ScrollTelemetry"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/React/React"))

@@ -12,8 +12,7 @@ local useUserPresence = require("@game/CorePackages/Workspace/Packages/_Index/PY
 local useOnActivatedTile = require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/Components/PYMKUser/useOnActivatedTile")
 require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/Common/DirectRecommendationTypes")
 require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/Analytics/AnalyticsTypes")
-
-local FFlagPymkCarouselPresenceStoreMigration = require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/Flags/FFlagPymkCarouselPresenceStoreMigration")
+local FFlagPYMKViewProfileAfterAccept = require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/Flags/FFlagPYMKViewProfileAfterAccept")
 local fFlagLuaAppEnableSduiHomePage = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SharedFlags").FFlagLuaAppEnableSduiHomePage
 local fFlagPymkCarouselExtendProps = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SharedFlags").FFlagPymkCarouselExtendProps
 local fFlagProfilePlatformSeededPymk = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SharedFlags").FFlagProfilePlatformSeededPymk
@@ -83,40 +82,25 @@ return function(data)
 		})[id] or nil
 	end)
 
-	local v10 = {
-		entityId = id,
-		showToast = data.showToast,
-		fireAnalyticsEvent = data.fireAnalyticsEvent,
-		absolutePosition = data.absolutePosition,
-		entityType = data.entity.type,
-		recommendation = 0
-	}
-
-	local v11 = if fFlagPymkCarouselExtendProps or fFlagLuaAppEnableSduiHomePage then data.recommendation else nil
-	v10.recommendation = v11
-	local v12 = usePrimaryCta(v10)
-
-	local v15 = if fFlagProfilePlatformSeededPymk then data.seedUserDisplayName else nil
-	local v16 = useContextualInfo({
+	local v11 = if fFlagProfilePlatformSeededPymk then data.seedUserDisplayName else nil
+	local v12 = useContextualInfo({
 		recommendation = v7,
 		hasIncomingFriendRequest = v6,
-		seedUserDisplayName = v15
+		seedUserDisplayName = v11
 	})
 
-	local v17 = {
+	local v13 = {
 		subtitle = false,
 		contextualInfo = v7.contextType == nil
 	}
 
-	local v19 = { userId = id, entityType = 0, forceFetchUserPresence = 0 }
+	local v14 = useUserPresence({
+		userId = id,
+		entityType = data.entity.type,
+		forceFetchUserPresence = data.forceFetchUserPresence
+	})
 
-	local v20 = if FFlagPymkCarouselPresenceStoreMigration then data.entity.type else nil
-	v19.entityType = v20
-	local v21 = if FFlagPymkCarouselPresenceStoreMigration then data.forceFetchUserPresence else nil
-	v19.forceFetchUserPresence = v21
-	local v22 = useUserPresence(v19)
-
-	local v24 = {
+	local v16 = {
 		userId = id,
 		openProfilePeekView = data.openProfilePeekView,
 		absolutePosition = data.absolutePosition,
@@ -124,22 +108,36 @@ return function(data)
 		recommendationSessionId = data.recommendationSessionId,
 		fireAnalyticsEvent = data.fireAnalyticsEvent,
 		friendshipStatus = v8,
-		userPresenceType = v22,
+		userPresenceType = v14,
 		analyticsSurface = 0
 	}
 
-	local v25 = if fFlagPymkCarouselExtendProps then data.analyticsSurface else nil
-	v24.analyticsSurface = v25
-	local v26 = useOnActivatedTile(v24)
+	local v17 = if fFlagPymkCarouselExtendProps then data.analyticsSurface else nil
+	v16.analyticsSurface = v17
+	local v18 = useOnActivatedTile(v16)
+
+	local v20 = {
+		entityId = id,
+		showToast = data.showToast,
+		fireAnalyticsEvent = data.fireAnalyticsEvent,
+		absolutePosition = data.absolutePosition,
+		entityType = data.entity.type,
+		onViewProfile = if FFlagPYMKViewProfileAfterAccept then v18 else nil,
+		recommendation = 0
+	}
+
+	local v22 = if fFlagPymkCarouselExtendProps or fFlagLuaAppEnableSduiHomePage then data.recommendation else nil
+	v20.recommendation = v22
+	local v23 = usePrimaryCta(v20)
 
 	local row = data.createRow({
-		primaryCta = v12,
+		primaryCta = v23,
 		secondaryCta = nil,
-		contextualInfo = v16,
-		loadingState = v17,
-		presence = v22,
+		contextualInfo = v12,
+		loadingState = v13,
+		presence = v14,
 		trailingContent = nil,
-		onRowActivated = v26
+		onRowActivated = v18
 	})
 
 	if row then

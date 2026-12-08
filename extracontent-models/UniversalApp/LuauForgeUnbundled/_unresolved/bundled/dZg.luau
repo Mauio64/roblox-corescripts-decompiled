@@ -1,8 +1,11 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
-require("@luauforge/bundled/dSk")
-require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon")
+local module = require("@luauforge/bundled/dYF")
 
-return Rodux.makeActionCreator("UnequipOutfit", function(p2)
-	return { assetTypeIdToAssetIdToAssetMetadataModel = p2 }
-end)
+local module2 = require("@luauforge/bundled/dZh")
+
+local v5 = { Approve = 1, Deny = 2 }
+
+local v6 = module("ChallengeDialogAction", v5)
+
+module2(v6, v5)
+
+return v6

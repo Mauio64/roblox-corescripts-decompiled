@@ -16,6 +16,7 @@ local useSignalState = SignalsReact.useSignalState
 local useStatusBarHeight = MomentsCommon.Hooks.useStatusBarHeight
 local useTokens = Foundation.Hooks.useTokens
 local fFlagEnableArgus = SharedFlags.FFlagEnableArgus
+local fFlagMomentsPostFeedbackM2 = SharedFlags.FFlagMomentsPostFeedbackM2
 
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/PostFeedback/PostStatusCard/PostStatusCardView")
 local GetPostStatusCardStore = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetPostStatusCardStore")
@@ -48,15 +49,21 @@ local v7 = {
 	linkCopyFailed = "Feature.Moments.Label.LinkCopyFailed"
 }
 
-local function isShownCardType(p2): boolean
-	return p2.cardType == "Live" or p2.cardType == "UploadFailed"
+local function isShownCardType(p2)
+	return p2.cardType == "Live"
+		or p2.cardType == "UploadFailed"
+		or fFlagMomentsPostFeedbackM2 and p2.cardType == "Moderated"
 end
 
 local function getOldestShownCard(list)
 	for i = #list, 1, -1 do
 		local item = list[i]
 
-		if item.cardType == "Live" or item.cardType == "UploadFailed" then
+		if
+			item.cardType == "Live"
+			or item.cardType == "UploadFailed"
+			or fFlagMomentsPostFeedbackM2 and item.cardType == "Moderated"
+		then
 			return list[i]
 		end
 	end
@@ -81,6 +88,10 @@ local function getShareFeedItemId(p2)
 end
 
 local function makeMedia(data)
+	if fFlagMomentsPostFeedbackM2 and data.cardType == "Moderated" then
+		return { kind = "moderated" }
+	end
+
 	if data.cardType ~= "Live" then
 		return { kind = "unavailable" }
 	end
@@ -150,7 +161,11 @@ local function usePostStatusCardViewModel()
 		for i = #v9, 1, -1 do
 			local v23 = v9[i]
 
-			if v23.cardType == "Live" or v23.cardType == "UploadFailed" then
+			if
+				v23.cardType == "Live"
+				or v23.cardType == "UploadFailed"
+				or fFlagMomentsPostFeedbackM2 and v23.cardType == "Moderated"
+			then
 				v22 = v9[i]
 				flag = false
 				break
@@ -314,12 +329,13 @@ local function usePostStatusCardViewModel()
 	})
 
 	local v26 = v22.cardType == "Live"
+	local v27 = fFlagMomentsPostFeedbackM2 and v22.cardType == "Moderated"
 
-	local v28 = if v26 then v15.liveTitle else v15.failedTitle
-	local v29 = if v26 then v15.liveBody else v15.failedBody
+	local v29 = if v26 then v15.liveTitle elseif v27 then v15.moderatedTitle else v15.failedTitle
+	local v30 = if v26 then v15.liveBody elseif v27 then v15.moderatedBody else v15.failedBody
 	return {
-		title = v28,
-		body = v29,
+		title = v29,
+		body = v30,
 		media = v24,
 		actions = v25,
 		shown = v23.shown,

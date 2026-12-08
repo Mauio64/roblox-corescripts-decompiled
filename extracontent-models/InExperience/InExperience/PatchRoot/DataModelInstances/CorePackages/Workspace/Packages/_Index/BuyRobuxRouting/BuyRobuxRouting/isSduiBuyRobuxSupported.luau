@@ -7,7 +7,6 @@ local EngineFeatures = require(BuyRobuxRouting.EngineFeatures)
 
 local function isSduiBuyRobuxSupported()
 	return SharedFlags.FFlagSduiBuyRobuxHydration
-		and SharedFlags.FFlagInitializeSduiForApp
 		and EngineFeatures.isRobloxSubscriptionReadSupported()
 		and EngineFeatures.isFirstTimePurchaseConsentStorageSupported()
 end

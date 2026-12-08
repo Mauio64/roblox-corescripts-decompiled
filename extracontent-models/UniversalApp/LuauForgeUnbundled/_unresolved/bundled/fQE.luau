@@ -1,11 +1,6 @@
-return function()
-	local SystemThemeService = game:GetService("SystemThemeService")
-	local v5
+local CorePackages = game:GetService("CorePackages")
 
-	if SystemThemeService then
-		local SystemThemeService2 = game:GetService("SystemThemeService")
-		v5 = SystemThemeService2:isSystemThemeAvailable() and require("@luauforge/bundled/fQz") or nil
-	end
+local Signals = require(CorePackages.Packages.Signals)
+local module = require("@luauforge/bundled/fQF")
 
-	return v5
-end
+return Signals.createComputed(module)

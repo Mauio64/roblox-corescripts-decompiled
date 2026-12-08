@@ -50,6 +50,8 @@ local SharedFlags5 = require(parent.SharedFlags)
 local FFlagPromptsEdpOpenReplaceOnFetch = SharedFlags5.FFlagPromptsEdpOpenReplaceOnFetch
 local SharedFlags6 = require(parent.SharedFlags)
 local FFlagChatPushUpsellPromptsEnabled = SharedFlags6.FFlagChatPushUpsellPromptsEnabled
+local SharedFlags7 = require(parent.SharedFlags)
+local FFlagEventRsvpPushUpsellEnabled = SharedFlags7.FFlagEventRsvpPushUpsellEnabled
 
 local function getPromptsUrl(entryPoint, clientAttributes, promptStyles)
 	local query = { entryPoint = entryPoint }
@@ -71,7 +73,19 @@ local function isChatLandingRequest(p) -- 1 equivalent call inferred from this h
 	return FFlagChatPushUpsellPromptsEnabled and p.entryPoint == PromptsEntryPoint.ChatLandingOpen
 end
 
-local function getParsePageEntriesFromResponse(data)
+local function getParsePageEntriesFromResponse(data, callback)
+	if
+		FFlagEventRsvpPushUpsellEnabled
+		and data.entryPoint == PromptsEntryPoint.AppEventRsvpGoing
+		and callback ~= nil
+	then
+		return function(p)
+			local v = parsePageEntriesFromResponse(p)
+			callback(v)
+			return v
+		end
+	end
+
 	if isChatLandingRequest(data) then -- inferred equivalent call
 		return function(p)
 			ChatPushUpsellLegacyPrompt.handlePromptsResponse(p)
@@ -106,7 +120,7 @@ local function getParsePageEntriesFromResponse(data)
 	return nil
 end
 
-local function fetchPrompts(data, flag: boolean?)
+local function fetchPrompts(data, flag: boolean?, callback)
 	local ServiceContractsProto = require(parent.ServiceContractsProto)
 	local getEligiblePromptsResponse = ServiceContractsProto.apppageplatform.prompts.prompts.GetEligiblePromptsResponse
 	local getEligiblePromptsRequest = ServiceContractsProto.apppageplatform.prompts.prompts.GetEligiblePromptsRequest
@@ -166,7 +180,7 @@ local function fetchPrompts(data, flag: boolean?)
 	v2.allowNoConfigsBuilt = allowNoConfigsBuilt
 	v2.loadTimer = data.loadTimer
 	v2.apiProto = getEligiblePromptsResponse
-	v2.parsePageEntriesFromResponse = getParsePageEntriesFromResponse(data)
+	v2.parsePageEntriesFromResponse = getParsePageEntriesFromResponse(data, callback)
 	v2.postConfig = FFlagSduiExtendedCapabilitiesPrompts
 		and {
 			contentType = SduiSharedUtilities.SduiApiStorePostConfigContentType.Proto,
@@ -174,7 +188,8 @@ local function fetchPrompts(data, flag: boolean?)
 			body = getEligiblePromptsRequest.new(v)
 		}
 		or nil
-	fetchIfNeeded(v2, flag)
+	local v3 = fetchIfNeeded(v2, flag)
+	return if FFlagEventRsvpPushUpsellEnabled then v3 else nil
 end
 
 return fetchPrompts

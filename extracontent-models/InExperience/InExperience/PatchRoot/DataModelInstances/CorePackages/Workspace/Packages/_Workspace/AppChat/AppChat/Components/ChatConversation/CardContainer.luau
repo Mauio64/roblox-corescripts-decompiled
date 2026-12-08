@@ -9,6 +9,11 @@ local useLocalUserId = RobloxAppHooks.useLocalUserId
 local useChatPagePadding = require(AppChat.Contexts.ChatPagePadding.useChatPagePadding)
 local ChatPlacementContext = require(AppChat.Contexts.ChatPlacementContext)
 local useChatPlacementContext = ChatPlacementContext.useChatPlacementContext
+local getOtherParticipants = require(AppChat.Conversations.getOtherParticipants)
+local useGetConversationFromId = require(AppChat.Hooks.useGetConversationFromId)
+
+local SharedFlags = require(parent.SharedFlags)
+local FFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
 
 local Cards = SocialCards.Cards
 
@@ -27,6 +32,15 @@ local function CardContainer(props)
 	local v3 = useTokens()
 	local v4 = useChatPagePadding()
 	local v5 = useChatPlacementContext()
+	local otherParticipantIds
+
+	if FFlagFriendsCallingClientGate_DEV then
+		local v6 = useGetConversationFromId(props.conversationId)
+
+		otherParticipantIds = React.useMemo(function()
+			return getOtherParticipants(v6, v)
+		end, { v6, v })
+	end
 
 	local v6 = React.useMemo(function()
 		return Vector2.new(v3.Size.Size_700, v3.Size.Size_700)
@@ -94,7 +108,8 @@ local function CardContainer(props)
 			anchorPoint = 0,
 			position = 0,
 			cards = 0,
-			conversationId = 0
+			conversationId = 0,
+			otherParticipantIds = 0
 		}
 		local anchorPoint
 
@@ -116,6 +131,7 @@ local function CardContainer(props)
 		v9.position = position
 		v9.cards = props.cards
 		v9.conversationId = props.conversationId
+		v9.otherParticipantIds = otherParticipantIds
 		cards = createElement2(view2, v8, createElement3(Cards, v9))
 	end
 

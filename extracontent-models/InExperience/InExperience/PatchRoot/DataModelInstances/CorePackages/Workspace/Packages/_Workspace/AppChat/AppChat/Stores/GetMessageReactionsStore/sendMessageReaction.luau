@@ -10,7 +10,7 @@ local v = Logger:new(script.Name)
 
 local GetMessageReactionsStore = require(AppChat.Stores.GetMessageReactionsStore)
 local applyPendingReaction = require(AppChat.Stores.GetMessageReactionsViewModelStore.applyPendingReaction)
-local fetchMessageReactions = require(script.Parent.fetchMessageReactions)
+local queueMessageReactionsFetch = require(script.Parent.queueMessageReactionsFetch)
 
 local v2 = {}
 
@@ -41,8 +41,8 @@ local function sendRequest(conversationId: string, p: string, sentEmoteId: strin
 	return AppChatNetworking.http.SetMessagesReactions(nil, conversationId, p, sentEmoteId, v3)
 end
 
-local function clearPendingAfterRefetch(p: string, state)
-	fetchMessageReactions(state.conversationId, { p }):finally(function()
+local function clearPendingAfterRefetch(p: string, state) -- 1 equivalent call inferred from this helper
+	queueMessageReactionsFetch(state.conversationId, p):finally(function()
 		if v2[p] ~= state then
 			return
 		end
@@ -55,7 +55,7 @@ end
 
 local fn
 
-local function onRequestFinished(p: string, state, flag: boolean)
+local function onRequestFinished(p: string, state, flag: boolean) -- 1 equivalent call inferred from this helper
 	state.isSending = false
 
 	local messageReactionsStore = GetMessageReactionsStore(false)
@@ -86,32 +86,31 @@ local function onRequestFinished(p: string, state, flag: boolean)
 	end
 
 	if flag then
-		clearPendingAfterRefetch(p, state)
+		clearPendingAfterRefetch(p, state) -- inferred equivalent call
 		return
 	end
 
 	v2[p] = nil
 	messageReactionsStore.setPendingReaction(p, nil)
-	fetchMessageReactions(state.conversationId, { p })
+	queueMessageReactionsFetch(state.conversationId, p)
 end
 
-fn = function(p: string, p2, sentEmoteId: string?)
-	p2.isSending = true
-	p2.sentEmoteId = sentEmoteId
+fn = function(p: string, state, sentEmoteId: string?)
+	state.isSending = true
+	state.sentEmoteId = sentEmoteId
 	Promise.try(function()
-		return sendRequest(p2.conversationId, p, sentEmoteId)
+		return sendRequest(state.conversationId, p, sentEmoteId)
 	end):andThen(function()
-		onRequestFinished(p, p2, true)
-	end, function(p3)
+		onRequestFinished(p, state, true)
+	end, function(p2)
 		v:warning(
 			"Failed to update reaction for conversationId: {}, messageId: {}, emoteId: {}, error: {}",
-			p2.conversationId,
+			state.conversationId,
 			p,
 			sentEmoteId,
-			(tostring(p3))
+			(tostring(p2))
 		)
-
-		onRequestFinished(p, p2, false)
+		onRequestFinished(p, state, false) -- inferred equivalent call
 	end)
 end
 

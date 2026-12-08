@@ -25,6 +25,7 @@ require(parent.Common.DirectRecommendationTypes)
 
 local getFFlagPYMKDisableButtonsOnFetch = require(parent.Flags.getFFlagPYMKDisableButtonsOnFetch)
 local FFlagMigrateFriendshipStatusesPYMK = require(parent.Flags.FFlagMigrateFriendshipStatusesPYMK)
+local FFlagPYMKViewProfileAfterAccept = require(parent.Flags.FFlagPYMKViewProfileAfterAccept)
 local SharedFlags = require(parent2.SharedFlags)
 local FFlagLuaAppEnableSduiHomePage = SharedFlags.FFlagLuaAppEnableSduiHomePage
 local SharedFlags2 = require(parent2.SharedFlags)
@@ -116,7 +117,8 @@ local function usePYMKCarouselUserButtons(data)
 		v8 = nil
 	end
 
-	local v9 = react.useMemo(function()
+	local useMemo = react.useMemo
+	local function fn2()
 		if v5 == Enum.FriendStatus.FriendRequestSent then
 			return {
 				{
@@ -126,6 +128,24 @@ local function usePYMKCarouselUserButtons(data)
 					onActivated = function() end,
 					isLoading = false,
 					buttonType = "Pending",
+					focusEvent = nil
+				}
+			}
+		end
+
+		if FFlagPYMKViewProfileAfterAccept and v5 == Enum.FriendStatus.Friend then
+			return {
+				{
+					icon = images["icons/menu/profile"],
+					isSecondary = false,
+					isDisabled = false,
+					onActivated = function()
+						if data.onViewProfile then
+							data.onViewProfile()
+						end
+					end,
+					isLoading = false,
+					buttonType = "View",
 					focusEvent = nil
 				}
 			}
@@ -294,11 +314,20 @@ local function usePYMKCarouselUserButtons(data)
 			v9.focusEvent = FocusNavigationEventNameEnum.HoldToAddFriend
 			return { v9 }
 		end
-	end, { v5, userId, v7, v6, currentUserId, v4, data.userPresenceType })
+	end
+
+	local userPresenceType = data.userPresenceType
+	local v9
+
+	if FFlagPYMKViewProfileAfterAccept then
+		v9 = data.onViewProfile
+	end
+
+	local v10 = useMemo(fn2, { v5, userId, v7, v6, currentUserId, v4, userPresenceType, v9 })
 
 	return react.useCallback(function()
-		return v9
-	end, { v9 })
+		return v10
+	end, { v10 })
 end
 
 return usePYMKCarouselUserButtons

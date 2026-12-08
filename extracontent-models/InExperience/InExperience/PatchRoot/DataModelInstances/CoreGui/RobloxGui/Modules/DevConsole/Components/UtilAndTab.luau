@@ -88,6 +88,7 @@ function extended.render(props)
 	local layoutOrder = props.props.layoutOrder
 	local isClientView = props.props.isClientView
 	local searchTerm = props.props.searchTerm
+	local hideSearch = GetFFlagVoiceDebugConsoleV2() and props.props.hideSearch
 
 	local onClientButton = props.props.onClientButton
 	local onServerButton = props.props.onServerButton
@@ -198,17 +199,27 @@ function extended.render(props)
 					onCheckboxChanged = onCheckboxChanged
 				})
 			}),
-			SearchButton = Roact.createElement("ImageButton", {
+			SearchButton = 0,
+			Buttons = 0,
+			ExtraContent = 0
+		}
+
+		local searchButton = not hideSearch
+
+		if searchButton then
+			searchButton = Roact.createElement("ImageButton", {
 				Size = UDim2.new(0, SmallFrameHeight, 0, SmallFrameHeight),
 				Position = UDim2.new(1, -SmallFrameHeight, 0, 0),
 				BackgroundTransparency = 1,
 				Image = Constants.Image.Search,
 				Visible = not activeSearchTerm,
 				[Roact.Event.Activated] = props.showSearchBar
-			}),
-			Buttons = element,
-			ExtraContent = 0
-		}
+			})
+		end
+
+		v7.SearchButton = searchButton
+
+		v7.Buttons = element
 		local extraContent
 
 		if GetFFlagVoiceDebugConsoleV2() then

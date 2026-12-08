@@ -2,7 +2,6 @@ local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
 
 require(InExperienceShop.Types)
 local formatUpdatedDate = require(InExperienceShop.Utils.formatUpdatedDate)
-local FFlagShopProductsUseDisplayName = require(InExperienceShop.Flags.FFlagShopProductsUseDisplayName)
 
 local function toShopItemThumbnail(iconImageAssetId) -- 1 equivalent call inferred from this helper
 	if iconImageAssetId == nil then
@@ -24,11 +23,7 @@ local function toShopItemCreator(creator) -- 1 equivalent call inferred from thi
 end
 
 local function toShopItemName(data) -- 1 equivalent call inferred from this helper
-	if FFlagShopProductsUseDisplayName then
-		return data.DisplayName or data.Name
-	end
-
-	return data.Name
+	return data.DisplayName or data.Name
 end
 
 local ShopItemMapping = {}

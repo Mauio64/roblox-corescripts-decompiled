@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation"))
+return { Avatar = 8, Screenshot = 0, Video = 9 }

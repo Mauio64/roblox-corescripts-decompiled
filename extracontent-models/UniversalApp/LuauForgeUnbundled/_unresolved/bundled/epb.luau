@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/RoactUtils").ExternalEventConnection
+return require("@game/CorePackages/Workspace/Packages/_Index/MomentsCommon/MomentsCommon/Stores/GetMomentsCapabilities")

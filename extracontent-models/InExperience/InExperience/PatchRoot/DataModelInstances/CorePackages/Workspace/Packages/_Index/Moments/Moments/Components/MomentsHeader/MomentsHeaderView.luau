@@ -1,5 +1,6 @@
 local Moments = script:FindFirstAncestor("Moments")
 local parent = Moments.Parent
+local FFlagMomentsSearchInterface = require(Moments.Flags.FFlagMomentsSearchInterface)
 
 local BuilderIcons = require(parent.BuilderIcons)
 local Foundation = require(parent.Foundation)
@@ -195,6 +196,25 @@ local function MomentsHeaderView(props)
 			})
 		end
 
+		local searchButton
+
+		if FFlagMomentsSearchInterface and props.onSearch ~= nil then
+			local magnifyingGlass = BuilderIcons.Icon.MagnifyingGlass
+			local onSearch = props.onSearch
+			searchButton = React.createElement(IconButton, {
+				LayoutOrder = 0,
+				icon = magnifyingGlass,
+				onActivated = onSearch,
+				variant = ButtonVariant.Utility,
+				size = InputSize.Medium,
+				isCircular = true,
+				Selectable = true,
+				testId = "--moments-header--actions--search"
+			})
+		else
+			searchButton = nil
+		end
+
 		if props.showInteractiveButtons then
 			local createMomentButton
 
@@ -245,6 +265,7 @@ local function MomentsHeaderView(props)
 				local createElement = React.createElement
 
 				local v2 = {
+					SearchButton = searchButton,
 					CreateMomentButton = createMomentButton,
 					MyMomentsButton = 0,
 					NavigationMenu = 0
@@ -280,6 +301,10 @@ local function MomentsHeaderView(props)
 
 				v2.NavigationMenu = navigationMenu
 				return createElement(View, { tag = "row align-y-center gap-xsmall auto-xy" }, v2)
+			end
+		elseif searchButton ~= nil then
+			fn2 = function()
+				return searchButton
 			end
 		end
 	elseif props.variant == "close" then

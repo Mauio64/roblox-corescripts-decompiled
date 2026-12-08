@@ -7,6 +7,9 @@ local useScreenSize = require("@game/CorePackages/Workspace/Packages/_Index/Prog
 local useViewportSettled = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/TiltLoadingScreen/Hooks/useViewportSettled")
 
 local fFlagLoadingScreenMilestones = require("@game/CorePackages/Workspace/Packages/_Workspace/ProgressLoading/SharedFlags").FFlagLoadingScreenMilestones
+
+local FFlagTiltLoadingScreenCompactLandscapeKeyart = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/Flags/FFlagTiltLoadingScreenCompactLandscapeKeyart")
+local FFlagTiltLoadingScreenDelayCancelButton = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/Flags/FFlagTiltLoadingScreenDelayCancelButton")
 require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/LoadingScreenMilestones/Types")
 local contentId = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/LoadingScreenMilestones/Constants").ContentId
 
@@ -72,12 +75,14 @@ local function TiltLoadingScreenContent(props)
 	local createElement = React.createElement
 	local v18 = {
 		isMobile = v6.isMobile,
-		isDirectionalInput = props.isDirectionalInput,
-		gamepadCancelIcon = props.gamepadCancelIcon,
-		chromeReveal = props.chromeReveal,
-		animation = v16,
-		gameData = v6.gameData,
-		thumbnailUrl = v6.thumbnailUrl,
+		isCompactKeyart = 0,
+		isDirectionalInput = 0,
+		gamepadCancelIcon = 0,
+		showCancelButton = 0,
+		chromeReveal = 0,
+		animation = 0,
+		gameData = 0,
+		thumbnailUrl = 0,
 		onThumbnailLoaded = 0,
 		isAutoTranslated = 0,
 		statusPanel = 0,
@@ -85,6 +90,16 @@ local function TiltLoadingScreenContent(props)
 		safeAreaInsets = 0,
 		showContent = 0
 	}
+	local v19 = if FFlagTiltLoadingScreenCompactLandscapeKeyart then v6.isCompactKeyart else nil
+	v18.isCompactKeyart = v19
+	v18.isDirectionalInput = props.isDirectionalInput
+	v18.gamepadCancelIcon = props.gamepadCancelIcon
+	local v20 = if FFlagTiltLoadingScreenDelayCancelButton then props.showCancelButton else nil
+	v18.showCancelButton = v20
+	v18.chromeReveal = props.chromeReveal
+	v18.animation = v16
+	v18.gameData = v6.gameData
+	v18.thumbnailUrl = v6.thumbnailUrl
 
 	if not fFlagLoadingScreenMilestones then
 		setState = nil

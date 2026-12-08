@@ -6,6 +6,8 @@ local createSignalsNavigationObject = require(script.createSignalsNavigationObje
 
 local createProjectedNavigationObject = require(script.createProjectedNavigationObject)
 
+local useStackScreens = require(script.useStackScreens)
+
 return {
 	canGoBack = require(script.canGoBack),
 	getActiveChildNavigationOptionsRecursively = require(script.getActiveChildNavigationOptionsRecursively),
@@ -22,7 +24,7 @@ return {
 	useNavigation = require(script.useNavigation),
 	useNavigationFocus = require(script.useNavigationFocus),
 	useRouteName = require(script.useRouteName),
-	useStackScreens = require(script.useStackScreens),
+	useStackScreens = useStackScreens,
 	TestUtils = require(script.TestUtils),
 	inspectRouteEntry = require(script.inspectRouteEntry),
 	ViewState = ViewState,

@@ -38,20 +38,21 @@ function extended:init()
 end
 
 function extended.render(props)
-	local offset = props.props.Size.Y.Offset
-	local iconSize = props.props.IconSize
-	local textSize = props.props.TextSize
-	local placeholderText = props.props.PlaceholderText
-	local placeholderColor3 = props.props.PlaceholderColor3
-	local text = props.props.Text
-	local textColor3 = props.props.TextColor3
+	local props2 = props.props
+	local offset = props2.Size.Y.Offset
+	local iconSize = props2.IconSize
+	local textSize = props2.TextSize
+	local placeholderText = props2.PlaceholderText
+	local placeholderColor3 = props2.PlaceholderColor3
+	local text = props2.Text
+	local textColor3 = props2.TextColor3
 
 	return Roact.createElement(ImageSetLabel, {
-		Size = props.props.Size,
-		Position = props.props.Position,
+		Size = props2.Size,
+		Position = props2.Position,
 		BackgroundTransparency = 1,
 		Image = GetImageData("LuaApp/buttons/buttonFill") or "LuaApp/buttons/buttonFill",
-		ImageColor3 = props.props.ImageColor3,
+		ImageColor3 = props2.ImageColor3,
 		BorderSizePixel = 0,
 		ScaleType = Enum.ScaleType.Slice,
 		SliceCenter = Rect.new(8, 8, 9, 9)

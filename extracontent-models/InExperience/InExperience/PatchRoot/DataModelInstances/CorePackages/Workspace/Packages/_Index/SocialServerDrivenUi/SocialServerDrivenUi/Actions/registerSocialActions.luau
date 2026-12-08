@@ -12,10 +12,7 @@ local SharedFlags3 = require(parent.SharedFlags)
 local FFlagAddSDUIEditProfileFramesAction = SharedFlags3.FFlagAddSDUIEditProfileFramesAction
 
 local SharedFlags4 = require(parent.SharedFlags)
-local FFlagAppChatConversationTrustedFriendUpsellBanner = SharedFlags4.FFlagAppChatConversationTrustedFriendUpsellBanner
-
-local SharedFlags5 = require(parent.SharedFlags)
-local FFlagLuaAppExperienceLeaderboardSeeAllEnabled = SharedFlags5.FFlagLuaAppExperienceLeaderboardSeeAllEnabled
+local FFlagLuaAppExperienceLeaderboardSeeAllEnabled = SharedFlags4.FFlagLuaAppExperienceLeaderboardSeeAllEnabled
 
 local function registerSocialActions()
 	local v = {
@@ -50,17 +47,17 @@ local function registerSocialActions()
 				return require(SocialServerDrivenUi.Actions.SduiOpenProfileFramesEditorAction)
 			end
 		} or nil,
-		[SduiActionType.OpenTrustedFriendsUpsellModal] = FFlagAppChatConversationTrustedFriendUpsellBanner and {
+		[SduiActionType.OpenTrustedFriendsUpsellModal] = {
 			lazyHandler = function()
 				return require(SocialServerDrivenUi.Actions.SduiOpenTrustedFriendsUpsellModalAction)
 			end
-		} or nil,
-		[SduiActionType.RecordPartyChatConversationUpsellAcknowledgement] = FFlagAppChatConversationTrustedFriendUpsellBanner and {
+		},
+		[SduiActionType.RecordPartyChatConversationUpsellAcknowledgement] = {
 			lazyHandler = function()
 				return require(SocialServerDrivenUi.Actions.SduiRecordPartyChatConversationUpsellAcknowledgementAction)
 			end,
 			skipUnifiedLogging = true
-		} or nil,
+		},
 		[SduiActionType.OpenExperienceLeaderboardSeeAll] = FFlagLuaAppExperienceLeaderboardSeeAllEnabled and {
 			lazyHandler = function()
 				return require(SocialServerDrivenUi.Actions.SduiOpenExperienceLeaderboardSeeAllAction)

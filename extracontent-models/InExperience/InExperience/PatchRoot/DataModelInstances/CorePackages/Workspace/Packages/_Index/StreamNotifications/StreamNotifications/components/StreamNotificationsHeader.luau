@@ -28,6 +28,7 @@ local StreamNotificationSettingsExperimentation = require(StreamNotifications.St
 local StreamNotificationSettingsActivation = require(StreamNotifications.StreamNotificationSettingsActivation)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagStreamNotificationUXSettingsHeader = SharedFlags.FFlagStreamNotificationUXSettingsHeader
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 
 local function getSettingsButtonSize(p: number, p2: number) -- 5 equivalent calls inferred from this helper
 	return p - p2 * 2
@@ -80,7 +81,8 @@ return function(p)
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextYAlignment = Enum.TextYAlignment.Center,
 				Size = UDim2.new(1, -(not v5 and 0 or settingsButtonSize), 1, 0),
-				BackgroundTransparency = 1
+				BackgroundTransparency = 1,
+				[React.Tag] = FFlagLuaAppAddTestIdsForArrow and "data-testid=--stream-notifications-header-title" or nil
 			}),
 			SettingsButton = 0
 		}
@@ -162,7 +164,8 @@ return function(p)
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.new(0.5, 0, 0.5, 0),
 				Size = UDim2.new(1, 0, 0, constants.Modal.HeaderHeight),
-				BackgroundTransparency = 1
+				BackgroundTransparency = 1,
+				[React.Tag] = FFlagLuaAppAddTestIdsForArrow and "data-testid=--stream-notifications-header-title" or nil
 			}),
 			SettingsButton = 0
 		}

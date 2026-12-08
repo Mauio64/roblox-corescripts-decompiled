@@ -54,7 +54,9 @@ local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 local FFlagMomentsFlushDwellBeforeNavigation = require(Moments.Flags.FFlagMomentsFlushDwellBeforeNavigation)
 local NavigationDestinationType = require(Moments.Enums.NavigationDestinationType)
 local FFlagMomentsNavigationEvent = require(Moments.Flags.FFlagMomentsNavigationEvent)
+local FFlagMomentsCreatorFollowPreference = require(Moments.Flags.FFlagMomentsCreatorFollowPreference)
 local SignalActionType = require(Moments.Enums.SignalActionType)
+local SignalPreferenceType = require(Moments.Enums.SignalPreferenceType)
 
 local Following = require(parent.DataHydration.Following)
 local FollowingStore = Following.FollowingStore
@@ -332,18 +334,54 @@ local function CreatorAttribution(p)
 
 					local feedItemId = data.feedItemId
 
-					if v14 ~= nil and feedItemId ~= nil and feedItemId ~= "" then
+					if
+						v14 ~= nil
+						and (FFlagMomentsCreatorFollowPreference or feedItemId ~= nil and feedItemId ~= "")
+					then
 						local success2, result2 = pcall(function()
-							local logAction = v14.logAction
-							local v18
+							if FFlagMomentsCreatorFollowPreference then
+								local logPreference = v14.logPreference
+								assert(
+									logPreference ~= nil,
+									"Expected preference telemetry when follow preferences are enabled"
+								)
+								local v18
 
-							if flag then
-								v18 = SignalActionType.AddFollow
-							else
-								v18 = SignalActionType.RemoveFollow
+								if flag then
+									v18 = SignalPreferenceType.AddFollow
+								else
+									v18 = SignalPreferenceType.RemoveFollow
+								end
+
+								local v19 = {
+									targetId = tostring(data.creatorId),
+									itemId = 0,
+									tracingId = 0
+								}
+								local itemId
+
+								if not (feedItemId == nil or feedItemId == "") then
+									itemId = feedItemId
+								end
+
+								v19.itemId = itemId
+								v19.tracingId = data.feedSessionId
+								logPreference(v18, v19)
+							elseif feedItemId ~= nil and feedItemId ~= "" then
+								local logAction = v14.logAction
+								local v18
+
+								if flag then
+									v18 = SignalActionType.AddFollow
+								else
+									v18 = SignalActionType.RemoveFollow
+								end
+
+								logAction(v18, {
+									itemId = feedItemId,
+									tracingId = data.feedSessionId
+								}, {})
 							end
-
-							logAction(v18, { itemId = feedItemId, tracingId = data.feedSessionId }, {})
 						end)
 
 						if not success2 then

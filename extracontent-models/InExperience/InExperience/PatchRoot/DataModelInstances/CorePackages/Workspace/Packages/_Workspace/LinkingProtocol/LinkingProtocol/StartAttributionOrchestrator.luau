@@ -1,11 +1,7 @@
 local parent = script.Parent
-local parent2 = parent.Parent
 require(parent.LinkingProtocolTypes)
 local AttributionTelemetry = require(parent.AttributionTelemetry)
-local getFFlagEnableStartAttributionTelemetry = require(parent.Flags.getFFlagEnableStartAttributionTelemetry)
 local getFFlagAdConsentSkipOptOutAuthPublish = require(parent.Flags.getFFlagAdConsentSkipOptOutAuthPublish)
-local SharedFlags = require(parent2.SharedFlags)
-local FFlagAdConsentForwardCachedRegion = SharedFlags.FFlagAdConsentForwardCachedRegion
 
 local StartAttributionOrchestrator = {}
 
@@ -45,11 +41,7 @@ local v = {
 }
 
 local function isSubjectToGdpr(value: string?): boolean -- 1 equivalent call inferred from this helper
-	if value == nil or FFlagAdConsentForwardCachedRegion and string.match(value, "^%a%a$") == nil then
-		return true
-	end
-
-	return v[string.upper(value)] == true
+	return value == nil or string.match(value, "^%a%a$") == nil or v[string.upper(value)] == true
 end
 
 local function toDmaConsent(consented: boolean, value: string?) -- 1 equivalent call inferred from this helper
@@ -82,10 +74,7 @@ function StartAttributionOrchestrator.resolveAndPublish(object, p, flag: boolean
 
 	local decision = StartAttributionOrchestrator.computeDecision(flag, p2)
 	object:adConsentResolved(decision)
-
-	if getFFlagEnableStartAttributionTelemetry() then
-		AttributionTelemetry.logDecisionPublished(p, decision.applySharingFilter)
-	end
+	AttributionTelemetry.logDecisionPublished(p, decision.applySharingFilter)
 end
 
 return StartAttributionOrchestrator

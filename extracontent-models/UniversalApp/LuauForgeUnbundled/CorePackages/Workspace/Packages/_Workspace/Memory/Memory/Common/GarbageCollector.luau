@@ -1,11 +1,11 @@
 local v5 = {}
-function LUAUFORGE_MODULE_GLOBALS_afq_trigger()
+function LUAUWEAVE_MODULE_GLOBALS_GO_trigger()
 	return collectgarbage("collect")
 end
 
 function v5.collect()
-	pcall(LUAUFORGE_MODULE_GLOBALS_afq_trigger)
-	pcall(LUAUFORGE_MODULE_GLOBALS_afq_trigger)
+	pcall(LUAUWEAVE_MODULE_GLOBALS_GO_trigger)
+	pcall(LUAUWEAVE_MODULE_GLOBALS_GO_trigger)
 	task.wait()
 end
 

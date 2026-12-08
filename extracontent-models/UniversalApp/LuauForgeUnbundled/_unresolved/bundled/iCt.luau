@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/SignalsMiddleware/SignalsMiddleware"))
+return (require("@game/CorePackages/Workspace/Packages/_Index/SocialServerDrivenUi/SocialServerDrivenUi"))

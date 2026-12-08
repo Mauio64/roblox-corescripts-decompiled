@@ -6,7 +6,6 @@ local buttonHoldStateEnum = FocusNavigationUtils.ButtonHoldStateEnum
 local appShortcutBarContext = require("@game/CorePackages/Workspace/Packages/_Workspace/HoldToPlay/AppShortcutBar").AppShortcutBarContext
 
 local HoldToPlayLoader = require("@game/CorePackages/Workspace/Packages/_Index/HoldToPlay/HoldToPlay/HoldToPlayLoader")
-local fFlagLuaAppDemoModePlayButtonTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/HoldToPlay/SharedFlags").FFlagLuaAppDemoModePlayButtonTelemetry
 
 local function HoldToPlayLauncher(props)
 	local v5 = appShortcutBarContext.useDispatchButtonHoldStarted()
@@ -21,18 +20,14 @@ local function HoldToPlayLauncher(props)
 	end, { props.holdState, props.holdProgress, v5, v6 })
 
 	local v7 = React.useCallback(function(p2)
-		local reportExperienceLaunched = props.reportExperienceLaunched
-		local selectedEntry = props.selectedEntry
-		local referralSource = props.referralSource
-
-		local launchContext = props.launchContext
-		local selectedIndex = props.selectedIndex
-
-		if not fFlagLuaAppDemoModePlayButtonTelemetry then
-			p2 = nil
-		end
-
-		reportExperienceLaunched(selectedEntry, referralSource, nil, launchContext, selectedIndex, p2)
+		props.reportExperienceLaunched(
+			props.selectedEntry,
+			props.referralSource,
+			nil,
+			props.launchContext,
+			props.selectedIndex,
+			p2
+		)
 	end, {
 		props.reportExperienceLaunched,
 		props.selectedEntry,

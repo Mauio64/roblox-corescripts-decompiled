@@ -7,6 +7,7 @@ local getAppFeaturePolicies = require("@game/CorePackages/Workspace/Packages/_Wo
 
 local isSduiBuyRobuxSupported = require("@game/CorePackages/Workspace/Packages/_Index/BuyRobuxRouting/BuyRobuxRouting/isSduiBuyRobuxSupported")
 local FFlagBuyRobuxRoutingAppendWebContext = require("@game/CorePackages/Workspace/Packages/_Index/BuyRobuxRouting/BuyRobuxRouting/Flags/FFlagBuyRobuxRoutingAppendWebContext")
+local FFlagBuyRobuxRoutingAppendLayerName = require("@game/CorePackages/Workspace/Packages/_Index/BuyRobuxRouting/BuyRobuxRouting/Flags/FFlagBuyRobuxRoutingAppendLayerName")
 
 local fFlagEnableBuyRobuxNextJS = SharedFlags.FFlagEnableBuyRobuxNextJS
 local fFlagBuyRobuxLatencyIxpEnabled = SharedFlags.FFlagBuyRobuxLatencyIxpEnabled
@@ -44,6 +45,10 @@ local function appendRoutingContext(value, p2)
 
 	if p2 ~= nil then
 		table.insert(v6, "variant=" .. HttpService:UrlEncode(p2))
+
+		if FFlagBuyRobuxRoutingAppendLayerName and fStringPaymentsBuyRobuxLayer ~= "" then
+			table.insert(v6, "layerName=" .. HttpService:UrlEncode(fStringPaymentsBuyRobuxLayer))
+		end
 	end
 
 	table.insert(v6, "startMs=" .. tostring(DateTime.now().UnixTimestampMillis))

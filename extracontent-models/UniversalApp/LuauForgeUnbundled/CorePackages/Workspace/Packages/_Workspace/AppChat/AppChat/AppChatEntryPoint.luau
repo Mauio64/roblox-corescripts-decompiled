@@ -138,7 +138,7 @@ local function useReactivePaneRestore(joined)
 	return v12, v13, v15
 end
 
-function LUAUFORGE_MODULE_GLOBALS_hxG_AppChatEntryPoint(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hGf_AppChatEntryPoint(p2)
 	local joined = Cryo.Dictionary.join(v9, p2)
 	local placementInExperience = ChatPlacementContext.isPlacementInExperience(joined.chatPlacement)
 
@@ -750,4 +750,4 @@ function LUAUFORGE_MODULE_GLOBALS_hxG_AppChatEntryPoint(p2)
 	return React.createElement(RoactChatAnalyticsProvider, { entryPoint = v14 }, { element3 })
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hxG_AppChatEntryPoint)
+return memo(LUAUWEAVE_MODULE_GLOBALS_hGf_AppChatEntryPoint)

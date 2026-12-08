@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceFormValidation/AvatarExperienceFormValidation"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/AppBlox/AppBlox"))

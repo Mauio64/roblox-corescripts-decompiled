@@ -447,9 +447,9 @@ function extended:renderWithLocale(data, callback)
 			TextSize = 0,
 			BackgroundTransparency = 1
 		}
-
-		local v22 = if props.showBackground then Color3.new(255, 255, 255) else theme.TextEmphasis.Color
+		local v22 = if props.showBackground then Color3.fromRGB(255, 255, 255) else theme.TextEmphasis.Color
 		v21.TextColor3 = v22
+
 		v21.TextTransparency = theme.TextEmphasis.Transparency
 		v21.TextSize = v8
 		v19.BalanceText = createElement4(fitTextLabel, v21)
@@ -493,8 +493,7 @@ function extended:renderWithLocale(data, callback)
 			TextSize = 46 * self:getScale(),
 			TextColor3 = 0
 		}
-
-		local v28 = if props.showBackground then Color3.new(255, 255, 255) else theme.TextEmphasis.Color
+		local v28 = if props.showBackground then Color3.fromRGB(255, 255, 255) else theme.TextEmphasis.Color
 		v27.TextColor3 = v28
 		children3.BannerTitle = createElement6("TextLabel", v27)
 
@@ -511,8 +510,7 @@ function extended:renderWithLocale(data, callback)
 			TextSize = 38 * self:getScale(),
 			TextColor3 = 0
 		}
-
-		local v31 = if props.showBackground then Color3.new(255, 255, 255) else theme.TextEmphasis.Color
+		local v31 = if props.showBackground then Color3.fromRGB(255, 255, 255) else theme.TextEmphasis.Color
 		v30.TextColor3 = v31
 		children3.BannerText = createElement7("TextLabel", v30)
 		children2.BannerFrame = createElement5("Frame", v24, children3)

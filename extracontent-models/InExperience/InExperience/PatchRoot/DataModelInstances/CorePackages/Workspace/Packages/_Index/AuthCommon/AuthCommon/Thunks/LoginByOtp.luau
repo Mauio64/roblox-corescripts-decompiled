@@ -18,9 +18,7 @@ local GetFFlagLuaAppUsingSecurityQuestionsForLuaLogin = SharedFlags.GetFFlagLuaA
 local SharedFlags2 = require(parent.SharedFlags)
 local GetFFlagEnableLoginAccountSelector = SharedFlags2.GetFFlagEnableLoginAccountSelector
 local SharedFlags3 = require(parent.SharedFlags)
-local GetFFlagEnableGenericTwoFAMessage = SharedFlags3.GetFFlagEnableGenericTwoFAMessage
-local SharedFlags4 = require(parent.SharedFlags)
-local FFlagEnableLastLoginMethodTracking = SharedFlags4.FFlagEnableLastLoginMethodTracking
+local FFlagEnableLastLoginMethodTracking = SharedFlags3.FFlagEnableLastLoginMethodTracking
 local LoggingProtocol = require(parent.LoggingProtocol)
 local UniversalAppPolicy = require(parent.UniversalAppPolicy)
 local getAppFeaturePolicies = UniversalAppPolicy.getAppFeaturePolicies
@@ -54,7 +52,7 @@ local function loginByOtp(p, p2, p3, securityQuestionsCallback, p4, p5)
 				then
 					return Promise.reject({
 						errorCode = LoginErrorCodes.ServiceUnavailable,
-						errorKey = GetFFlagEnableGenericTwoFAMessage() and "Authentication.Login.Response.Require2FAGeneric" or "Authentication.Login.Response.Require2FA"
+						errorKey = "Authentication.Login.Response.Require2FAGeneric"
 					})
 				end
 			end

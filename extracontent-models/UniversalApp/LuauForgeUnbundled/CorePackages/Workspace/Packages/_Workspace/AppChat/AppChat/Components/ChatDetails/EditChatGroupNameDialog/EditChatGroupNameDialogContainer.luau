@@ -73,7 +73,7 @@ local v6 = {
 	placeholderTextKey = getFFlagIsSquadEnabled() and "Feature.Chat.Description.NameGroup" or "Feature.Chat.Description.NameGroupChat"
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hya_EditChatGroupNameDialogContainer(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hGz_EditChatGroupNameDialogContainer(p2)
 	local joined = Cryo.Dictionary.join(v6, p2)
 	local state, setState = useState({ visible = true, isLoading = false })
 
@@ -212,4 +212,4 @@ function LUAUFORGE_MODULE_GLOBALS_hya_EditChatGroupNameDialogContainer(p2)
 	return nil
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hya_EditChatGroupNameDialogContainer)
+return memo(LUAUWEAVE_MODULE_GLOBALS_hGz_EditChatGroupNameDialogContainer)

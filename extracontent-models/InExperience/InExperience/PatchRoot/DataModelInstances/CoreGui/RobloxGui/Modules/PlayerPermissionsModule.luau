@@ -9,7 +9,6 @@ local gameSettings = UserSettings().GameSettings
 
 local CoreScriptsCommon = require(CorePackages.Workspace.Packages.CoreScriptsCommon)
 local Url = CoreScriptsCommon.Url
-local FFlagInExperienceUserProfileSettingsEnabled = require(RobloxGui.Modules.Common.Flags.FFlagInExperienceUserProfileSettingsEnabled)
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagBadgeVisibilitySettingEnabled = SharedFlags.FFlagBadgeVisibilitySettingEnabled
 local FFlagInExperienceRequestProfileSettings = require(RobloxGui.Modules.Common.Flags.FFlagInExperienceRequestProfileSettings)
@@ -106,10 +105,8 @@ function class:destroy()
 		coroutine.resume(v)
 	end
 
-	if FFlagInExperienceUserProfileSettingsEnabled then
-		for _, pendingProfileSetting in pairs(self.pendingProfileSettings) do
-			coroutine.resume(pendingProfileSetting)
-		end
+	for _, pendingProfileSetting in pairs(self.pendingProfileSettings) do
+		coroutine.resume(pendingProfileSetting)
 	end
 end
 
@@ -179,33 +176,31 @@ coroutine.wrap(function()
 	end)
 end)()
 
-if FFlagInExperienceUserProfileSettingsEnabled then
-	coroutine.wrap(function()
-		local RobloxReplicatedStorage = game:GetService("RobloxReplicatedStorage")
-		RobloxReplicatedStorage:WaitForChild("SendPlayerProfileSettings", 1e999).OnClientEvent:Connect(function(p, p2)
-			local playerByUserId = Players:GetPlayerByUserId((tonumber(p)))
+coroutine.wrap(function()
+	local RobloxReplicatedStorage = game:GetService("RobloxReplicatedStorage")
+	RobloxReplicatedStorage:WaitForChild("SendPlayerProfileSettings", 1e999).OnClientEvent:Connect(function(p, p2)
+		local playerByUserId = Players:GetPlayerByUserId((tonumber(p)))
 
-			if playerByUserId then
-				local playerInfo = getPlayerInfo(playerByUserId) -- inferred equivalent call
+		if playerByUserId then
+			local playerInfo = getPlayerInfo(playerByUserId) -- inferred equivalent call
 
-				if playerInfo then
-					playerInfo:setProfileSettings(p2)
-				end
-
-				if FFlagEnableVerifiedBadgeStore and p2.isInExperienceNameEnabled ~= nil then
-					VerifiedBadgeDisplayStore.get().setBadgeVisibility(
-						playerByUserId.UserId,
-						not p2.isInExperienceNameEnabled
-					)
-				end
+			if playerInfo then
+				playerInfo:setProfileSettings(p2)
 			end
-		end)
 
-		if FFlagInExperienceRequestProfileSettings then
-			RobloxReplicatedStorage:WaitForChild("RequestPlayerProfileSettings", 1e999):FireServer()
+			if FFlagEnableVerifiedBadgeStore and p2.isInExperienceNameEnabled ~= nil then
+				VerifiedBadgeDisplayStore.get().setBadgeVisibility(
+					playerByUserId.UserId,
+					not p2.isInExperienceNameEnabled
+				)
+			end
 		end
-	end)()
-end
+	end)
+
+	if FFlagInExperienceRequestProfileSettings then
+		RobloxReplicatedStorage:WaitForChild("RequestPlayerProfileSettings", 1e999):FireServer()
+	end
+end)()
 
 Players.PlayerRemoving:Connect(function(player)
 	if v[player] then
@@ -324,10 +319,7 @@ end
 
 PlayerPermissionsModule.IsPlayerPlaceOwnerAsync = isPlayerPlaceOwnerAsync
 PlayerPermissionsModule.CanPlayerManagePlaceAsync = CanPlayerManagePlace
-
-if FFlagInExperienceUserProfileSettingsEnabled then
-	PlayerPermissionsModule.IsPlayerInExperienceNameEnabledAsync = IsPlayerInExperienceNameEnabled
-end
+PlayerPermissionsModule.IsPlayerInExperienceNameEnabledAsync = IsPlayerInExperienceNameEnabled
 
 if FFlagBadgeVisibilitySettingEnabled then
 	PlayerPermissionsModule.SetPlayerInExperienceNameEnabled = SetPlayerInExperienceNameEnabled

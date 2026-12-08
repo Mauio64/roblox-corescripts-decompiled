@@ -37,6 +37,7 @@ local FFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticP
 local FFlagMomentsRefreshProfileOnPostStatus = SharedFlags.FFlagMomentsRefreshProfileOnPostStatus
 local FFlagMomentsResolvePublishedPostFeedItem = SharedFlags.FFlagMomentsResolvePublishedPostFeedItem
 local FFlagMomentsHidePostStatusToast = SharedFlags.FFlagMomentsHidePostStatusToast
+local FFlagMomentsPostFeedbackM2 = SharedFlags.FFlagMomentsPostFeedbackM2
 
 game:DefineFastInt("MomentsPendingMomentTtlSeconds", 300)
 
@@ -190,9 +191,9 @@ local function makeUploadStore(data, data2, edits, description: string, resolved
 	local startedAtClock = 0
 	local v5 = nil
 
-	local function makePostStatusCard(momentId2: string, cardType, publishedMoment) -- 1 equivalent call inferred from this helper
+	local function makePostStatusCard(id: string, cardType, publishedMoment) -- 2 equivalent calls inferred from this helper
 		local postStatusCard = {
-			id = momentId2,
+			id = id,
 			cardType = cardType,
 			localContent = localContent,
 			publishedMoment = publishedMoment,
@@ -269,7 +270,10 @@ local function makeUploadStore(data, data2, edits, description: string, resolved
 
 		stopAwaitingLiveCard2(v7, v8)
 
-		if postStatusCardStore.hasHadLiveCard(momentId) then
+		if
+			postStatusCardStore.hasHadLiveCard(momentId)
+			or FFlagMomentsPostFeedbackM2 and postStatusCardStore.hasHadCard(momentId)
+		then
 			dismissPostingSnackbar() -- inferred equivalent call
 		end
 	end
@@ -314,7 +318,7 @@ local function makeUploadStore(data, data2, edits, description: string, resolved
 						startedAtClock = now or os.clock()
 					end
 
-					if FFlagMomentsHidePostStatusToast and flag then
+					if (FFlagMomentsHidePostStatusToast or FFlagMomentsPostFeedbackM2) and flag then
 						GetPostStatusCardStore(false).markUploading(pendingMomentItem.momentId)
 					end
 				end
@@ -341,7 +345,7 @@ local function makeUploadStore(data, data2, edits, description: string, resolved
 				addPostStatusCard("UploadFailed") -- inferred equivalent call
 			end
 
-			if FFlagMomentsHidePostStatusToast and flag and momentId ~= nil then
+			if (FFlagMomentsHidePostStatusToast or FFlagMomentsPostFeedbackM2) and flag and momentId ~= nil then
 				GetPostStatusCardStore(false).stopAwaitingLiveCard(momentId, nil)
 			end
 
@@ -362,8 +366,12 @@ local function makeUploadStore(data, data2, edits, description: string, resolved
 					local v6 = v4
 					local v7 = momentId
 
-					if FFlagMomentsHidePostStatusToast and flag then
+					if (FFlagMomentsHidePostStatusToast or FFlagMomentsPostFeedbackM2) and flag then
 						GetPostStatusCardStore(false).awaitLiveCard(v7)
+
+						if FFlagMomentsPostFeedbackM2 then
+							GetPostStatusCardStore(false).setCardFields(makePostStatusCard(v7, "Live")) -- inferred equivalent call
+						end
 					end
 
 					task.delay(game:GetFastInt("MomentsPendingMomentTtlSeconds"), function()
@@ -376,7 +384,7 @@ local function makeUploadStore(data, data2, edits, description: string, resolved
 							v:debug("event=pending_moment_ttl_expired momentId={}", v7)
 						end
 
-						if FFlagMomentsHidePostStatusToast and flag then
+						if (FFlagMomentsHidePostStatusToast or FFlagMomentsPostFeedbackM2) and flag then
 							stopAwaitingLiveCard()
 						end
 
@@ -405,20 +413,29 @@ local function makeUploadStore(data, data2, edits, description: string, resolved
 					end or nil
 					local v7
 
-					if FFlagMomentsHidePostStatusToast and flag then
+					if (FFlagMomentsHidePostStatusToast or FFlagMomentsPostFeedbackM2) and flag then
 						v7 = stopAwaitingLiveCard
 					end
 
 					task.spawn(setPublishedPostOnUploadStore, v3, data, v6, fn, v7)
 				end
 			else
-				if FFlagMomentsHidePostStatusToast and flag and momentId ~= nil then
+				if (FFlagMomentsHidePostStatusToast or FFlagMomentsPostFeedbackM2) and flag and momentId ~= nil then
 					GetPostStatusCardStore(false).stopAwaitingLiveCard(momentId, nil)
 				end
 
 				data.setSuccess(assetId)
 			end
 		end,
+		setCorrelationId = FFlagMomentsPostFeedbackM2 and function(p: string)
+			if v4 == nil or momentId == nil then
+				return
+			end
+
+			MomentsGetMomentsUserStore(false).setPendingUserMomentCorrelationId(v4, momentId, p)
+
+			v:debug("event=pending_moment_correlated momentId={} correlationId={}", momentId, p)
+		end or nil,
 		hasPendingRecord = function(): boolean
 			return momentId ~= nil
 		end,

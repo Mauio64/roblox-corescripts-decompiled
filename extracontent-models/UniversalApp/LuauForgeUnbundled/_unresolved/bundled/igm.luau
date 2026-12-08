@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/SharedFlags").GetFFlagEnableConfirmSignOutV2
+return require("@luauforge/bundled/gLZ").Thunks.UsernameValidator

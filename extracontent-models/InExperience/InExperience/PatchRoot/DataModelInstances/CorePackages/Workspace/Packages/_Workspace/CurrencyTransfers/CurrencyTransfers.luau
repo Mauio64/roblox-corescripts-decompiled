@@ -16,9 +16,6 @@ return {
 			return IncomingTransferHomepagePromptDismiss.createCallbacks(p)
 		end
 	},
-	getSduiEconomyRegister = function()
-		return require(script.System.SduiEconomyRegister)
-	end,
 	registerCurrencyTransferSduiActions = require(script.Actions.registerCurrencyTransferSduiActions),
 	["jest.config"] = script["jest.config"]
 }

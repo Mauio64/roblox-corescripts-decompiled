@@ -1,3 +1,1 @@
-return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("ClearNativePurchaseResult", function()
-	return {}
-end)
+return (require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceFormValidation/AvatarExperienceFormValidation"))

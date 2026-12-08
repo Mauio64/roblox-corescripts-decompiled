@@ -37,6 +37,7 @@ local function buildTokens(callback, platformScale: number, p)
 	local v = callback(platformScale)
 
 	local tokens = {
+		Assets = v.Assets,
 		Color = v.Color,
 		Config = v.Config,
 		DarkMode = v.DarkMode,

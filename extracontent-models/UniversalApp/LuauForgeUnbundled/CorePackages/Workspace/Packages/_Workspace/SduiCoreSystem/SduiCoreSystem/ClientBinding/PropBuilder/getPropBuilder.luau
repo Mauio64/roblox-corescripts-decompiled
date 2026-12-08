@@ -19,7 +19,6 @@ local fFlagSduiMarketplaceCatalogSortSupport = require("@game/CorePackages/Works
 local fFlagSduiCatalogItemCard = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SharedFlags").FFlagSduiCatalogItemCard
 local fFlagSduiSheetComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SharedFlags").FFlagSduiSheetComponent
 local fFlagSduiSystemBannerComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SharedFlags").FFlagSduiSystemBannerComponent
-local fFlagSduiBannerContextComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SharedFlags").FFlagSduiBannerContextComponent
 local fFlagLuaAppSduiHomePageSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SharedFlags").FFlagLuaAppSduiHomePageSupport
 local fFlagSduiExperimentalComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SharedFlags").FFlagSduiExperimentalComponent
 local fFlagSduiListComponents = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SharedFlags").FFlagSduiListComponents
@@ -169,11 +168,12 @@ v5.GenericShareLinkData = buildTableProp
 v5.ShareLinkFetchData = buildTableProp
 v5.ExperienceShareLinkPayload = buildTableProp
 v5.EventShareLinkPayload = buildTableProp
+v5.LandingPageShareLinkPayload = buildTableProp
 v5.MediaGallerySchema_MediaItemArrayProp = buildRepeatedProp
 v5.ArrayOfSystemBannerActionsProp = if fFlagSduiSystemBannerComponent then buildRepeatedProp else nil
 v5.SystemBannerActionProp = if fFlagSduiSystemBannerComponent then buildTableProp else nil
-v5.FoundationInternalNoticeLinkProp = if fFlagSduiBannerContextComponent then buildTableProp else nil
-v5.FoundationInternalNoticeLink = if fFlagSduiBannerContextComponent then buildTableProp else nil
+v5.FoundationInternalNoticeLinkProp = buildTableProp
+v5.FoundationInternalNoticeLink = buildTableProp
 v5.FoundationIconConfigProp = buildTableProp
 v5.HoldActionConfigProp = buildTableProp
 v5.HoldActionConfig = buildTableProp
@@ -201,159 +201,159 @@ v5.TooltipInfoActionPropsProp = if fFlagSduiMarketplaceCatalogCategorySupport th
 v5.TooltipInfoActionProps = if fFlagSduiMarketplaceCatalogCategorySupport then buildTableProp else nil
 v5.ArrayOfCatalogSortContentProp = if fFlagSduiMarketplaceCatalogSortSupport then buildRepeatedProp else nil
 v5.ArrayOfItemFooterProp = if fFlagSduiMarketplaceCatalogSortSupport then buildRepeatedProp else nil
-local v24 = if fFlagSduiMarketplaceCatalogSortSupport or fFlagSduiCatalogItemCard then buildTableProp else nil
-v5.CardStyleProp = v24
+local v22 = if fFlagSduiMarketplaceCatalogSortSupport or fFlagSduiCatalogItemCard then buildTableProp else nil
+v5.CardStyleProp = v22
 
 v5.AnalyticsDataField = buildDefaultProp
 
 local automaticSize = Enum.AutomaticSize
-local v25 = "AUTOMATIC_SIZE_"
+local v23 = "AUTOMATIC_SIZE_"
 local function fn2(p2)
 	local engineEnumParser = SduiParsers.getEngineEnumParser(automaticSize)
-	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v25, engineEnumParser)
+	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v23, engineEnumParser)
 end
 
 function v5.AutomaticSizeProp(p2, p3, p4, p5, p6, p7)
-	local v26, v27 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn2)
+	local v24, v25 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn2)
 
-	return v26, v27
+	return v24, v25
 end
 local textTruncate = Enum.TextTruncate
-local v26 = "TEXT_TRUNCATE_"
+local v24 = "TEXT_TRUNCATE_"
 local function fn3(p2)
 	local engineEnumParser = SduiParsers.getEngineEnumParser(textTruncate)
-	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v26, engineEnumParser)
+	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v24, engineEnumParser)
 end
 
 function v5.TextTruncateProp(p2, p3, p4, p5, p6, p7)
-	local v27, v28 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn3)
+	local v25, v26 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn3)
 
-	return v27, v28
+	return v25, v26
 end
 local textXAlignment = Enum.TextXAlignment
-local v27 = "TEXT_X_ALIGNMENT_"
+local v25 = "TEXT_X_ALIGNMENT_"
 local function fn4(p2)
 	local engineEnumParser = SduiParsers.getEngineEnumParser(textXAlignment)
-	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v27, engineEnumParser)
+	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v25, engineEnumParser)
 end
 
 function v5.TextXAlignmentProp(p2, p3, p4, p5, p6, p7)
-	local v28, v29 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn4)
+	local v26, v27 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn4)
 
-	return v28, v29
+	return v26, v27
 end
 local textYAlignment = Enum.TextYAlignment
-local v28 = "TEXT_Y_ALIGNMENT_"
+local v26 = "TEXT_Y_ALIGNMENT_"
 local function fn5(p2)
 	local engineEnumParser = SduiParsers.getEngineEnumParser(textYAlignment)
-	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v28, engineEnumParser)
+	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v26, engineEnumParser)
 end
 
 function v5.TextYAlignmentProp(p2, p3, p4, p5, p6, p7)
-	local v29, v30 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn5)
+	local v27, v28 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn5)
 
-	return v29, v30
+	return v27, v28
 end
 local uiFlexMode = Enum.UIFlexMode
-local v29 = "UI_FLEX_MODE_"
+local v27 = "UI_FLEX_MODE_"
 local function fn6(p2)
 	local engineEnumParser = SduiParsers.getEngineEnumParser(uiFlexMode)
-	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v29, engineEnumParser)
+	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v27, engineEnumParser)
 end
 
 function v5.UIFlexModeProp(p2, p3, p4, p5, p6, p7)
-	local v30, v31 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn6)
+	local v28, v29 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn6)
 
-	return v30, v31
+	return v28, v29
 end
 local scaleType = Enum.ScaleType
-local v30 = "SCALE_TYPE_"
+local v28 = "SCALE_TYPE_"
 local function fn7(p2)
 	local engineEnumParser = SduiParsers.getEngineEnumParser(scaleType)
-	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v30, engineEnumParser)
+	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v28, engineEnumParser)
 end
 
 function v5.ScaleTypeProp(p2, p3, p4, p5, p6, p7)
-	local v31, v32 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn7)
+	local v29, v30 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn7)
 
-	return v31, v32
+	return v29, v30
 end
 local resamplerMode = Enum.ResamplerMode
-local v31 = "RESAMPLER_MODE_"
+local v29 = "RESAMPLER_MODE_"
 local function fn8(p2)
 	local engineEnumParser = SduiParsers.getEngineEnumParser(resamplerMode)
-	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v31, engineEnumParser)
+	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v29, engineEnumParser)
 end
 
 function v5.ResamplerModeProp(p2, p3, p4, p5, p6, p7)
-	local v32, v33 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn8)
+	local v30, v31 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn8)
 
-	return v32, v33
+	return v30, v31
 end
 local sizeConstraint = Enum.SizeConstraint
-local v32 = "SIZE_CONSTRAINT_"
+local v30 = "SIZE_CONSTRAINT_"
 local function fn9(p2)
 	local engineEnumParser = SduiParsers.getEngineEnumParser(sizeConstraint)
-	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v32, engineEnumParser)
+	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v30, engineEnumParser)
 end
 
 function v5.SizeConstraintProp(p2, p3, p4, p5, p6, p7)
-	local v33, v34 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn9)
+	local v31, v32 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn9)
 
-	return v33, v34
+	return v31, v32
 end
 local selectionBehavior = Enum.SelectionBehavior
-local v33 = "SELECTION_BEHAVIOR_"
+local v31 = "SELECTION_BEHAVIOR_"
 local function fn10(p2)
 	local engineEnumParser = SduiParsers.getEngineEnumParser(selectionBehavior)
-	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v33, engineEnumParser)
+	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v31, engineEnumParser)
 end
 
 function v5.SelectionBehaviorProp(p2, p3, p4, p5, p6, p7)
-	local v34, v35 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn10)
+	local v32, v33 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn10)
 
-	return v34, v35
+	return v32, v33
 end
 local keyCode = Enum.KeyCode
-local v34 = "KEY_CODE_"
+local v32 = "KEY_CODE_"
 local function fn11(p2)
 	local engineEnumParser = SduiParsers.getEngineEnumParser(keyCode)
-	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v34, engineEnumParser)
+	return ProtoVariableMapper.mapProtoEngineEnumToLua(p2, v32, engineEnumParser)
 end
 
 function v5.KeyCodeProp(p2, p3, p4, p5, p6, p7)
-	local v35, v36 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn11)
+	local v33, v34 = buildDefaultProp(p2, p3, p4, p5, p6, p7, fn11)
 
-	return v35, v36
+	return v33, v34
 end
 local parseFocusNavActions = SduiClientBindingParsers.parseFocusNavActions
 
 function v5.FocusNavActionsProp(p2, p3, p4, p5, p6, p7)
-	local v35, v36 = buildTableProp(p2, p3, p4, p5, p6, p7, parseFocusNavActions)
+	local v33, v34 = buildTableProp(p2, p3, p4, p5, p6, p7, parseFocusNavActions)
 
-	return v35, v36
+	return v33, v34
 end
 v5.ColorStyleProp = buildDefaultProp
 local parseUiScaledUDim2 = SduiClientBindingParsers.parseUiScaledUDim2
 
 function v5.UiScaledUDim2Prop(p2, p3, p4, p5, p6, p7)
-	local v35, v36 = buildDefaultProp(p2, p3, p4, p5, p6, p7, parseUiScaledUDim2)
+	local v33, v34 = buildDefaultProp(p2, p3, p4, p5, p6, p7, parseUiScaledUDim2)
 
-	return v35, v36
+	return v33, v34
 end
 local parseUiScaledUDim = SduiClientBindingParsers.parseUiScaledUDim
 
 function v5.UiScaledUDimProp(p2, p3, p4, p5, p6, p7)
-	local v35, v36 = buildDefaultProp(p2, p3, p4, p5, p6, p7, parseUiScaledUDim)
+	local v33, v34 = buildDefaultProp(p2, p3, p4, p5, p6, p7, parseUiScaledUDim)
 
-	return v35, v36
+	return v33, v34
 end
 local parseUiScaledNumber = SduiClientBindingParsers.parseUiScaledNumber
 
 function v5.UiScaledFloatProp(p2, p3, p4, p5, p6, p7)
-	local v35, v36 = buildDefaultProp(p2, p3, p4, p5, p6, p7, parseUiScaledNumber)
+	local v33, v34 = buildDefaultProp(p2, p3, p4, p5, p6, p7, parseUiScaledNumber)
 
-	return v35, v36
+	return v33, v34
 end
 
 v5.FillBehaviorProp = buildDefaultProp

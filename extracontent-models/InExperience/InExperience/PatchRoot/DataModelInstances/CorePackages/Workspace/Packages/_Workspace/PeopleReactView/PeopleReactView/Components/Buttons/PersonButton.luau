@@ -17,9 +17,7 @@ local useTokens = Foundation.Hooks.useTokens
 local useCursor = Foundation.Hooks.useCursor
 local useSignalState = SignalsReact.useSignalState
 
-local service = PeopleService.getService("Flags")
-local getFFlagAddPeoplePageCardLayout = service.GetFFlagAddPeoplePageCardLayout
-local getFFlagNewPeoplePageIcons = service.GetFFlagNewPeoplePageIcons
+local getFFlagAddPeoplePageCardLayout = PeopleService.getService("Flags").GetFFlagAddPeoplePageCardLayout
 
 local function useIconName(data, p: string, flag: boolean)
 	return React.useMemo(function()
@@ -51,15 +49,11 @@ end
 
 local function useButtonSize(flag: boolean, p) -- 1 equivalent call inferred from this helper
 	return React.useMemo(function()
-		if not flag then
-			return UDim2.fromOffset(p.Size.Size_1000, p.Size.Size_1000)
-		end
-
-		if getFFlagNewPeoplePageIcons() then
+		if flag then
 			return UDim2.fromOffset(p.Size.Size_1800 * 2, p.Size.Size_1000)
 		end
 
-		return UDim2.new(0, p.Size.Size_1800 * 2, 1, 0)
+		return UDim2.fromOffset(p.Size.Size_1000, p.Size.Size_1000)
 	end, { flag })
 end
 

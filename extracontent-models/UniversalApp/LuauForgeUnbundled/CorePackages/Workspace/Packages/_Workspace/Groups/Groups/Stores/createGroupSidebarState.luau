@@ -1,11 +1,13 @@
+local HttpService = game:GetService("HttpService")
+
 local Signals = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Signals")
 local foldSearchText = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Common/foldSearchText")
 
-local function createGroupSidebarState(p2, p3, p4)
+local function createGroupSidebarState(p2, p3, p4, p5)
 	local sidebarChangeCounts = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Common/sidebarChangeCounts")
-	local function overview(p5)
-		if p5 then
-			return { groupId = p5, section = "overview" }
+	local function overview(p6)
+		if p6 then
+			return { groupId = p6, section = "overview" }
 		end
 
 		return nil
@@ -23,6 +25,15 @@ local function createGroupSidebarState(p2, p3, p4)
 	local v13 = {}
 	local thread = nil
 
+	local v14 = HttpService:GenerateGUID(false)
+
+	local now = nil
+	local flag = false
+
+	local v15 = {}
+	local v16 = false
+	local signal9, v17 = Signals.createSignal(false)
+
 	local function cancelSearch()
 		if thread then
 			task.cancel(thread)
@@ -30,17 +41,16 @@ local function createGroupSidebarState(p2, p3, p4)
 		end
 	end
 
-	local function applyQuery(p5)
-		if p5 ~= signal4(false) then
-			v10(Vector2.zero)
-			v8(p5)
+	local function applyQuery(p6)
+		if p6 ~= signal4(false) then
+			v8(p6)
 		end
 	end
 
 	return {
 		activeDestination = signal,
-		selectedGroupId = function(p5)
-			local v6 = signal(p5)
+		selectedGroupId = function(p6)
+			local v6 = signal(p6)
 
 			if v6 then
 				return v6.groupId
@@ -48,8 +58,8 @@ local function createGroupSidebarState(p2, p3, p4)
 
 			return nil
 		end,
-		selectGroup = function(p5)
-			v5(p5 and { groupId = p5, section = "overview" } or nil)
+		selectGroup = function(p6)
+			v5(p6 and { groupId = p6, section = "overview" } or nil)
 		end,
 		searchText = signal2,
 		searchVisible = signal3,
@@ -63,14 +73,14 @@ local function createGroupSidebarState(p2, p3, p4)
 		clearReveal = function()
 			v12(nil)
 		end,
-		setSectionFrame = function(p5, p6)
-			v13[p5] = p6
+		setSectionFrame = function(p6, p7)
+			v13[p6] = p7
 		end,
-		getSectionFrame = function(p5)
-			return v13[p5]
+		getSectionFrame = function(p6)
+			return v13[p6]
 		end,
-		isVisiting = function(p5, p6): boolean
-			return signal7(p6)[p5] == true
+		isVisiting = function(p6, p7): boolean
+			return signal7(p7)[p6] == true
 		end,
 		setVisitingGroups = function(items)
 			local set = {}
@@ -86,36 +96,85 @@ local function createGroupSidebarState(p2, p3, p4)
 		missedRefresh = sidebarChangeCounts.missedRefresh,
 		countForLoad = sidebarChangeCounts.countForLoad,
 		markLoaded = sidebarChangeCounts.markLoaded,
-		setExpanded = function(p5, p6)
+		setExpanded = function(p6, p7)
 			local clone = table.clone(signal5(false))
-			clone[p5] = p6
+			clone[p6] = p7
 			v9(clone)
 		end,
-		setSearchText = function(p5)
+		setSearchText = function(p6)
 			if thread then
 				task.cancel(thread)
 				thread = nil
 			end
 
 			v12(nil)
-			v6(p5)
+			v6(p6)
 
-			if p5 == "" then
+			if p6 == "" then
 				if signal4(false) ~= "" then
-					v10(Vector2.zero)
 					v8("")
 				end
 			else
 				thread = task.delay(0.4, function()
 					thread = nil
-					local v14 = foldSearchText(p5)
+					local v18 = foldSearchText(p6)
 
-					if v14 ~= signal4(false) then
-						v10(Vector2.zero)
-						v8(v14)
+					if v18 ~= signal4(false) then
+						v8(v18)
 					end
 				end)
 			end
+		end,
+		pageActive = signal9,
+		setPageActive = v17,
+		sessionId = function()
+			return v14
+		end,
+		startSession = function()
+			if now ~= nil then
+				return nil
+			end
+
+			if flag then
+				v14 = HttpService:GenerateGUID(false)
+			end
+
+			flag = true
+			now = os.clock()
+			v16 = false
+			return { sessionId = v14, enterFrom = p5 }
+		end,
+		exposePage = function(): boolean
+			if now == nil or v16 then
+				return false
+			end
+
+			v16 = true
+			return true
+		end,
+		endSession = function()
+			local v18 = now
+
+			if v18 == nil then
+				return nil
+			end
+
+			now = nil
+			return {
+				sessionId = v14,
+				sessionDuration = math.round((os.clock() - v18) * 1000)
+			}
+		end,
+		registerRowImpression = function(p6, p7)
+			v15[p6] = p7
+			return function()
+				if v15[p6] == p7 then
+					v15[p6] = nil
+				end
+			end
+		end,
+		rowImpressionId = function(p6)
+			return v15[p6]
 		end,
 		dispose = cancelSearch
 	}

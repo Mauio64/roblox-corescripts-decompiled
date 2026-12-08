@@ -1,4 +1,5 @@
-local parent = script:FindFirstAncestor("Moments").Parent
+local Moments = script:FindFirstAncestor("Moments")
+local parent = Moments.Parent
 
 local React = require(parent.React)
 local Foundation = require(parent.Foundation)
@@ -8,6 +9,8 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagMomentsServeEDPVideos = SharedFlags.FFlagMomentsServeEDPVideos
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagMomentsPostFeedback = SharedFlags2.FFlagMomentsPostFeedback
+local FFlagMomentsReactionCountOpensPostInsights = require(Moments.Flags.FFlagMomentsReactionCountOpensPostInsights)
+local FFlagMomentsReactionCountAnalytics = require(Moments.Flags.FFlagMomentsReactionCountAnalytics)
 
 local View = Foundation.View
 
@@ -39,7 +42,11 @@ local function TopContent(props)
 	local createElement2 = React.createElement
 	local moment
 
-	if FFlagMomentsServeEDPVideos then
+	if
+		FFlagMomentsServeEDPVideos
+		or FFlagMomentsReactionCountOpensPostInsights
+		or FFlagMomentsReactionCountAnalytics
+	then
 		moment = props.moment
 	end
 

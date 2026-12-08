@@ -1,5 +1,1 @@
-local module = require("@luauforge/deferred/esR")
-
-local module2 = require("@luauforge/deferred/eth")
-
-return module.createComputed(module2)
+return (require("@game/CorePackages/Workspace/Packages/_Index/RobloxAppNavigation/RobloxAppNavigation"))

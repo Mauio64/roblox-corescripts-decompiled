@@ -10,8 +10,6 @@ local AppShortcutBar = require(parent.AppShortcutBar)
 local AppShortcutBarContext = AppShortcutBar.AppShortcutBarContext
 
 local HoldToPlayLoader = require(HoldToPlay.HoldToPlayLoader)
-local SharedFlags = require(parent.SharedFlags)
-local FFlagLuaAppDemoModePlayButtonTelemetry = SharedFlags.FFlagLuaAppDemoModePlayButtonTelemetry
 
 local function HoldToPlayLauncher(props)
 	local v = AppShortcutBarContext.useDispatchButtonHoldStarted()
@@ -26,18 +24,14 @@ local function HoldToPlayLauncher(props)
 	end, { props.holdState, props.holdProgress, v, v2 })
 
 	local reportExperienceLaunched = React.useCallback(function(p: string?)
-		local reportExperienceLaunched = props.reportExperienceLaunched
-		local selectedEntry = props.selectedEntry
-		local referralSource = props.referralSource
-
-		local launchContext = props.launchContext
-		local selectedIndex = props.selectedIndex
-
-		if not FFlagLuaAppDemoModePlayButtonTelemetry then
-			p = nil
-		end
-
-		reportExperienceLaunched(selectedEntry, referralSource, nil, launchContext, selectedIndex, p)
+		props.reportExperienceLaunched(
+			props.selectedEntry,
+			props.referralSource,
+			nil,
+			props.launchContext,
+			props.selectedIndex,
+			p
+		)
 	end, {
 		props.reportExperienceLaunched,
 		props.selectedEntry,

@@ -7,6 +7,7 @@ local FlyoutContentSettings = require("@game/CorePackages/Workspace/Packages/_In
 local default = LoggingProtocol.default
 
 local defineFastFlag = game:DefineFastFlag("FlyoutRemoveAddSessionInfo", false)
+local defineFastFlag2 = game:DefineFastFlag("FlyoutRemoveLegacyMoreGridItemClick", false)
 
 local v5 = {
 	eventName = "coreui_flyout_side_panel_open",
@@ -152,11 +153,13 @@ return {
 		logEventHelper(v9, "flyout_item_click", v13)
 		logEventHelper(v6, "flyout_close", v13)
 
-		object:setRBXEventStream("moreGridItem", "moreGridItemClick", {
-			itemType = v12,
-			localUserId = p2,
-			url = p3
-		})
+		if not defineFastFlag2 then
+			object:setRBXEventStream("moreGridItem", "moreGridItemClick", {
+				itemType = v12,
+				localUserId = p2,
+				url = p3
+			})
+		end
 	end,
 	sendPageLoadEvent = function(object, p2)
 		object:setRBXEventStream("AppRouter", "luaPageLoad", {

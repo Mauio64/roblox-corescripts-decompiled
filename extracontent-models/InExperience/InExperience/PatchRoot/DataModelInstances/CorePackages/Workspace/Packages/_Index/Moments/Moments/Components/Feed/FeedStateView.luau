@@ -12,6 +12,7 @@ local useTokens = Foundation.Hooks.useTokens
 
 require(script.Parent.FeedTypes)
 local FeedMessageView = require(script.Parent.FeedMessageView)
+local FFlagMomentsContextualMenuFocusNavigation = require(Moments.Flags.FFlagMomentsContextualMenuFocusNavigation)
 local FFlagMomentsFeedErrorStateRedesign = require(Moments.Flags.FFlagMomentsFeedErrorStateRedesign)
 local FFlagMomentsParentTimeLimit = MomentsCommon.Flags.FFlagMomentsParentTimeLimit
 
@@ -38,18 +39,30 @@ local function resolveLocalized(p: string?, p2: string)
 	return if p == nil or p == "" then p2 else p
 end
 
-local function CenteredOverlay(p)
-	return React.createElement(FocusRoot, {
+local function CenteredOverlay(props)
+	local createElement = React.createElement
+	local v2 = {
 		surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.CentralOverlay,
+		isFocusable = 0,
 		isAutoFocusRoot = true,
-		frameProps = p.zIndex ~= nil and { ZIndex = p.zIndex } or nil
-	}, {
+		frameProps = 0
+	}
+	local isFocusable
+
+	if FFlagMomentsContextualMenuFocusNavigation then
+		isFocusable = props.isFocusable
+	end
+
+	v2.isFocusable = isFocusable
+
+	v2.frameProps = props.zIndex ~= nil and { ZIndex = props.zIndex } or nil
+	return createElement(FocusRoot, v2, {
 		Content = React.createElement(
 			View,
 			{
 				tag = "col align-x-center align-y-center gap-medium size-full padding-xlarge bg-surface-0"
 			},
-			p.children
+			props.children
 		)
 	})
 end
@@ -85,7 +98,10 @@ local function FeedStateView(props)
 	local status = props.status
 
 	if FFlagMomentsFeedErrorStateRedesign and status == "Failed" then
-		return React.createElement(CenteredOverlay, { zIndex = props.zIndex }, {
+		return React.createElement(CenteredOverlay, {
+			zIndex = props.zIndex,
+			isFocusable = props.active
+		}, {
 			Message = React.createElement(FeedErrorMessage, {
 				localized = localized,
 				onRetry = props.onRetry
@@ -94,7 +110,10 @@ local function FeedStateView(props)
 	end
 
 	if status == "Failed" then
-		return React.createElement(CenteredOverlay, { zIndex = props.zIndex }, {
+		return React.createElement(CenteredOverlay, {
+			zIndex = props.zIndex,
+			isFocusable = props.active
+		}, {
 			Title = React.createElement(Text, {
 				LayoutOrder = 1,
 				tag = "size-full-0 auto-y text-heading-medium text-wrap text-align-x-center content-emphasis",
@@ -109,13 +128,19 @@ local function FeedStateView(props)
 	end
 
 	if status == "Empty" and props.emptyState ~= nil then
-		return React.createElement(CenteredOverlay, { zIndex = props.zIndex }, {
+		return React.createElement(CenteredOverlay, {
+			zIndex = props.zIndex,
+			isFocusable = props.active
+		}, {
 			EmptyState = props.emptyState
 		})
 	end
 
 	if status == "Empty" then
-		return React.createElement(CenteredOverlay, { zIndex = props.zIndex }, {
+		return React.createElement(CenteredOverlay, {
+			zIndex = props.zIndex,
+			isFocusable = props.active
+		}, {
 			Message = React.createElement(Text, {
 				LayoutOrder = 1,
 				tag = "size-full-0 auto-y text-body-large text-wrap text-align-x-center content-emphasis",

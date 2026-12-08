@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/InputHandlers/InputHandlers"))
+return (require("@game/CorePackages/Workspace/Packages/_Index/GameProductInfoRodux/GameProductInfoRodux"))

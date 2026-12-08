@@ -24,7 +24,6 @@ local SetSubjectToChinaPolicies = require(Actions.SetSubjectToChinaPolicies)
 
 local FFlagPlayerListPersistVisibility = require(parent.Flags.FFlagPlayerListPersistVisibility)
 local FFlagAddNewPlayerListMobileFocusNav = PlayerList.Flags.FFlagAddNewPlayerListMobileFocusNav
-local FFlagPlayerListUseMobileOnSmallDisplay = PlayerList.Flags.FFlagPlayerListUseMobileOnSmallDisplay
 local gameSettings
 
 if FFlagPlayerListPersistVisibility then
@@ -35,7 +34,7 @@ end
 
 local v = {
 	isMinimized = false,
-	setVisible = not FFlagPlayerListUseMobileOnSmallDisplay and (not FFlagPlayerListPersistVisibility or gameSettings.PlayerListVisible),
+	setVisible = not FFlagAddNewPlayerListMobileFocusNav and (not FFlagPlayerListPersistVisibility or gameSettings.PlayerListVisible),
 	isVisible = true,
 	isSmallTouchDevice = false,
 	performanceStatsVisible = false,

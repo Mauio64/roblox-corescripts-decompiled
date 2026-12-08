@@ -6,7 +6,6 @@ local RobloxAppEnums = require("@game/CorePackages/Workspace/Packages/_Workspace
 local Navigation = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/Navigation")
 
 local appPage = RobloxAppEnums.AppPage
-local navigateDown = NavigationRodux.Thunks.NavigateDown
 local navigateBack = NavigationRodux.Thunks.NavigateBack
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useNavigation = Navigation.useNavigation
@@ -16,7 +15,6 @@ local useSocialCarouselContext = require("@game/CorePackages/Workspace/Packages/
 local Constants = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Common/Constants")
 
 local fFlagSocialCarouselShareQRBackToAddFriends = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagSocialCarouselShareQRBackToAddFriends
-local fFlagCreateConnectionsHub = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagCreateConnectionsHub
 local fFlagSignalsNavP3Dispatch = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagSignalsNavP3Dispatch
 
 local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/RobloxAppNavigation").NavigationCommands else nil
@@ -37,15 +35,7 @@ local function ShareQRTileContainer(p2)
 				v6(navigateBack(true))
 			end
 
-			if fFlagCreateConnectionsHub then
-				v5.navigate(appPage.CoHubAddConnections)
-			elseif fFlagSignalsNavP3Dispatch then
-				navigationCommands.down(navigationCommands.fromLegacyPage({
-					name = appPage.AddFriendsPage
-				}))
-			else
-				v6(navigateDown({ name = appPage.AddFriendsPage }))
-			end
+			v5.navigate(appPage.CoHubAddConnections)
 		end or nil
 
 		if v8.navigateToQRCodePage then

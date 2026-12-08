@@ -4,11 +4,14 @@ local parent = foundation.Parent
 
 local React = require(parent.React)
 local ReactUtils = require(parent.ReactUtils)
-local fFlagComposerFooter = require("@game/CorePackages/Workspace/Packages/_Workspace/AppBlox/SharedFlags").FFlagComposerFooter
+local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/AppBlox/SharedFlags")
+local fFlagComposerFooter = SharedFlags.FFlagComposerFooter
+local fFlagComposerHeader = SharedFlags.FFlagComposerHeader
 local defineFastFlag = game:DefineFastFlag("ComposerMultiLineCaretFix", false)
 local defineFastFlag2 = game:DefineFastFlag("ComposerDraftTextBindingSync", false)
 
 local components = foundation.Components
+local Divider = require(components.Divider)
 local Icon = require(components.Icon)
 local Padding = require(components.Padding)
 local normalizeFontFace = require(foundation.Utility.normalizeFontFace)
@@ -121,6 +124,7 @@ local function InternalTextInput(p2, p3)
 	local v6 = withDefaults(p2, v5)
 	local v7 = useTokens()
 	local v8 = fFlagComposerFooter and v6.footerElement ~= nil
+	local v9 = fFlagComposerHeader and v6.headerElement ~= nil
 	local ref = React.useRef(nil)
 	local ref2 = React.useRef(nil)
 	local ref3 = React.useRef(nil)
@@ -135,48 +139,48 @@ local function InternalTextInput(p2, p3)
 	local state, setState = React.useState(false)
 	local state2, setState2 = React.useState(false)
 
-	local v9 = useTextInputVariants(v7, v6.size, v6.variant, v6.radius, state2, v6.hasError)
-	local container = v9.container
-	local v10
+	local v10 = useTextInputVariants(v7, v6.size, v6.variant, v6.radius, state2, v6.hasError)
+	local container = v10.container
+	local v11
 
 	if v6.leadingElement == nil then
 		if v6.trailingElement ~= nil then
-			v10 = v7.Gap.XSmall
+			v11 = v7.Gap.XSmall
 		end
 	else
-		v10 = v7.Gap.Small
-	end
-
-	local v11
-
-	if v10 == nil and v6.trailingElement and typeof(container.tag) == "string" then
-		v11 = string.gsub(container.tag, "gap%-large", "gap-xsmall")
-	else
-		v11 = container.tag
+		v11 = v7.Gap.Small
 	end
 
 	local v12
 
-	if state2 and v6.variant == InputVariant.Standard and not v6.hasError then
-		v12 = v7.Color.Stroke.Default
+	if v11 == nil and v6.trailingElement and typeof(container.tag) == "string" then
+		v12 = string.gsub(container.tag, "gap%-large", "gap-xsmall")
 	else
-		v12 = container.strokeStyle
+		v12 = container.tag
 	end
 
-	local v13 = useStyleTags(v9.textBox.tag)
+	local v13
+
+	if state2 and v6.variant == InputVariant.Standard and not v6.hasError then
+		v13 = v7.Color.Stroke.Default
+	else
+		v13 = container.strokeStyle
+	end
+
+	local v14 = useStyleTags(v10.textBox.tag)
 
 	local isDisabled = v6.isDisabled
 	local ref11 = React.useRef(isDisabled)
 	ref11.current = isDisabled
-	local v14 = v6.isDisabled
+	local v15 = v6.isDisabled
 
-	if v14 then
-		v14 = v6.trailingElement == nil and not v8
+	if v15 then
+		v15 = v6.trailingElement == nil and not (v8 or v9)
 	end
 
-	local v15 = usePreferredInput()
+	local v16 = usePreferredInput()
 	local state3, setState3 = React.useState(false)
-	local v16 = v15 == Enum.PreferredInput.Touch
+	local v17 = v16 == Enum.PreferredInput.Touch
 	React.useEffect(function()
 		if isDisabled then
 			setState3(false)
@@ -187,20 +191,20 @@ local function InternalTextInput(p2, p3)
 	end, { isDisabled })
 
 	local standard = v7.Stroke.Standard
-	local v17 = math.ceil(standard) * 2
-	local v18 = math.ceil(v7.Stroke.Thick) * 2
+	local v18 = math.ceil(standard) * 2
+	local v19 = math.ceil(v7.Stroke.Thick) * 2
 
 	useComposerFocusLock(isDisabled == true, { ref, ref2 })
 
 	local disabledStyle = getDisabledStyle(v7.Color.Content.Emphasis, isDisabled)
-	local fontStyle = v9.textBox.fontStyle
+	local fontStyle = v10.textBox.fontStyle
 	local fontSize = fontStyle.FontSize
 	local lineHeight = fontStyle.LineHeight
 
 	local multiLineTextHeight = getMultiLineTextHeight(fontSize, 1, lineHeight)
 	local state4, setState4 = React.useState(1)
 	local state5, setState5 = React.useState(multiLineTextHeight)
-	local v19 = v6.maxLines ~= nil
+	local v20 = v6.maxLines ~= nil
 	local state6, setState6 = React.useState(function()
 		return getBindableValue(v6.text)
 	end)
@@ -210,7 +214,7 @@ local function InternalTextInput(p2, p3)
 		return function() end
 	end, { v6.composerDebug })
 
-	local v20 = React.useCallback(function()
+	local v21 = React.useCallback(function()
 		local current = ref.current or ref2.current
 
 		if current and current.AbsoluteSize.X > 0 then
@@ -220,40 +224,40 @@ local function InternalTextInput(p2, p3)
 		return 0
 	end, {})
 
-	local v21 = React.useCallback(function(p4)
-		local v22 = measureTextLineCount({
+	local v22 = React.useCallback(function(p4)
+		local v23 = measureTextLineCount({
 			text = p4,
 			maxLines = v6.maxLines,
 			singleLineHeight = multiLineTextHeight,
-			layoutWidth = v20(),
+			layoutWidth = v21(),
 			font = normalizeFontFace(fontStyle.Font),
 			fontSize = fontSize
 		})
 
 		if defineFastFlag then
-			setState5(getMultiLineTextHeight(fontSize, v22.unclampedLineCount, lineHeight))
+			setState5(getMultiLineTextHeight(fontSize, v23.unclampedLineCount, lineHeight))
 		else
-			local v23 = if v22.boundsY and v22.boundsY > 0 then math.ceil(v22.boundsY) else multiLineTextHeight
+			local v24 = if v23.boundsY and v23.boundsY > 0 then math.ceil(v23.boundsY) else multiLineTextHeight
 
-			setState5((math.max(v23, v22.lineCount * multiLineTextHeight)))
+			setState5((math.max(v24, v23.lineCount * multiLineTextHeight)))
 		end
 
-		return v22.lineCount
-	end, { fontSize, lineHeight, fontStyle.Font, v6.maxLines, v20, multiLineTextHeight })
+		return v23.lineCount
+	end, { fontSize, lineHeight, fontStyle.Font, v6.maxLines, v21, multiLineTextHeight })
 
-	local v22 = if v19 then v6.text else getBindableValue(v6.text)
+	local v23 = if v20 then v6.text else getBindableValue(v6.text)
 
-	local v23 = math.max(1, (math.floor(v6.minLines or 1)))
+	local v24 = math.max(1, (math.floor(v6.minLines or 1)))
 
 	if v6.maxLines then
-		v23 = math.min(v23, v6.maxLines)
+		v24 = math.min(v24, v6.maxLines)
 	end
 
-	local v24 = if v6.maxLines then math.max(v23, state4) else math.max(v23, v6.numLines)
-	local v25 = v6.alwaysMultiLine and true or v24 > 1
+	local v25 = if v6.maxLines then math.max(v24, state4) else math.max(v24, v6.numLines)
+	local v26 = v6.alwaysMultiLine and true or v25 > 1
 
 	React.useEffect(function()
-		if not v19 then
+		if not v20 then
 			return function() end
 		end
 
@@ -263,16 +267,16 @@ local function InternalTextInput(p2, p3)
 			composerDebug.log("syncFromParent", `len={utf8.len(bindableValue) or #bindableValue}`)
 			ref6.current = bindableValue
 			setState6(bindableValue)
-			setState4(v21(bindableValue))
+			setState4(v22(bindableValue))
 			task.defer(function()
-				setState4(v21(bindableValue))
+				setState4(v22(bindableValue))
 			end)
 		end
 
 		return function() end
-	end, { v6.text, v21, v19 })
+	end, { v6.text, v22, v20 })
 
-	local v27 = React.useCallback(function(selectionStart)
+	local v28 = React.useCallback(function(selectionStart)
 		if ref.current then
 			ref.current.SelectionStart = selectionStart
 		end
@@ -282,7 +286,7 @@ local function InternalTextInput(p2, p3)
 		end
 	end, {})
 
-	local v28 = React.useCallback(function(cursorPosition)
+	local v29 = React.useCallback(function(cursorPosition)
 		if ref.current then
 			ref.current.CursorPosition = cursorPosition
 		end
@@ -292,23 +296,23 @@ local function InternalTextInput(p2, p3)
 		end
 	end, {})
 
-	local v29 = React.useCallback(function()
+	local v30 = React.useCallback(function()
 		local current = ref.current or ref2.current
 
 		if current == nil or current.Parent == nil then
 			return
 		end
 
-		local v30 = utf8.len(current.Text)
+		local v31 = utf8.len(current.Text)
 
-		if v30 then
-			v27(0)
-			v28(v30 + 1)
+		if v31 then
+			v28(0)
+			v29(v31 + 1)
 		end
-	end, { v27, v28 })
+	end, { v28, v29 })
 
-	local v30 = React.useCallback(function()
-		if v25 and v16 and not state3 then
+	local v31 = React.useCallback(function()
+		if v26 and v17 and not state3 then
 			if ref.current and ref.current.Parent then
 				ref5.current = ref.current.Text
 			end
@@ -324,12 +328,12 @@ local function InternalTextInput(p2, p3)
 			current:CaptureFocus()
 
 			if v6.focusBehavior == InputFocusBehavior.Highlight then
-				task.spawn(v29)
+				task.spawn(v30)
 			end
 		end
-	end, { v29, v6.focusBehavior, v25, v16, state3 })
+	end, { v30, v6.focusBehavior, v26, v17, state3 })
 
-	local v31 = React.useCallback(function()
+	local v32 = React.useCallback(function()
 		if ref.current then
 			ref.current:ReleaseFocus()
 		end
@@ -342,7 +346,7 @@ local function InternalTextInput(p2, p3)
 		setState2(false)
 	end, {})
 
-	local v32 = React.useCallback(function()
+	local v33 = React.useCallback(function()
 		local current = ref.current or ref2.current
 
 		if current then
@@ -352,7 +356,7 @@ local function InternalTextInput(p2, p3)
 		return nil
 	end, {})
 
-	local v33 = React.useCallback(function()
+	local v34 = React.useCallback(function()
 		local current = ref.current or ref2.current
 
 		if current then
@@ -362,7 +366,7 @@ local function InternalTextInput(p2, p3)
 		return nil
 	end, {})
 
-	local v34 = React.useCallback(function()
+	local v35 = React.useCallback(function()
 		local current = ref.current or ref2.current
 
 		if current then
@@ -372,7 +376,7 @@ local function InternalTextInput(p2, p3)
 		return nil
 	end, {})
 
-	local v35 = React.useCallback(function()
+	local v36 = React.useCallback(function()
 		local current = ref.current or ref2.current
 
 		if current then
@@ -382,18 +386,18 @@ local function InternalTextInput(p2, p3)
 
 	React.useImperativeHandle(p3, function()
 		return {
-			getIsFocused = v32,
-			focus = v30,
-			releaseFocus = v31,
+			getIsFocused = v33,
+			focus = v31,
+			releaseFocus = v32,
 			setHover = setState,
-			getSelectionStart = v33,
-			getCursorPosition = v34,
-			setCursorPosition = v28,
-			setSelectionStart = v27
+			getSelectionStart = v34,
+			getCursorPosition = v35,
+			setCursorPosition = v29,
+			setSelectionStart = v28
 		}
-	end, { v34, v32, v33, v30, v31, v28, v27 })
+	end, { v35, v33, v34, v31, v32, v29, v28 })
 
-	local v36 = React.useCallback(function(instance)
+	local v37 = React.useCallback(function(instance)
 		if instance == nil or instance.Parent == nil or ref5.current ~= "" then
 			return
 		end
@@ -401,10 +405,10 @@ local function InternalTextInput(p2, p3)
 		if ref11.current then
 			local text = instance.Text
 
-			if defineFastFlag2 and v19 and text ~= "" and text ~= ref6.current then
+			if defineFastFlag2 and v20 and text ~= "" and text ~= ref6.current then
 				ref6.current = text
 				setState6(text)
-				setState4(v21(text))
+				setState4(v22(text))
 			end
 		else
 			local text = instance.Text
@@ -415,34 +419,34 @@ local function InternalTextInput(p2, p3)
 
 			ref6.current = text
 
-			if v25 and ref3.current then
+			if v26 and ref3.current then
 				ref3.current.Text = text
 			end
 
-			if v19 then
+			if v20 then
 				setState6(text)
 			end
 
 			if v6.maxLines then
-				setState4(v21(text))
+				setState4(v22(text))
 				task.defer(function()
-					setState4(v21(text))
+					setState4(v22(text))
 				end)
 			end
 
 			v6.onChanged(text)
 		end
-	end, { v6.onChanged, v25, v6.maxLines, v21, v19 })
+	end, { v6.onChanged, v26, v6.maxLines, v22, v20 })
 
 	local ref12 = React.useRef(false)
 
-	local v37 = React.useCallback(function(p4, p5)
+	local v38 = React.useCallback(function(p4, p5)
 		if p5.UserInputType == Enum.UserInputType.MouseMovement then
 			ref12.current = false
 		end
 	end, {})
 
-	local v38 = React.useCallback(function(p4, p5)
+	local v39 = React.useCallback(function(p4, p5)
 		if not ref12.current then
 			return
 		end
@@ -453,26 +457,26 @@ local function InternalTextInput(p2, p3)
 			return
 		end
 
-		v29()
-	end, { v27, v28, v29 })
+		v30()
+	end, { v28, v29, v30 })
 
-	local v39 = React.useCallback(function(current)
+	local v40 = React.useCallback(function(current)
 		ref6.current = current
 
-		if v19 then
+		if v20 then
 			setState6(current)
 		end
 
 		if v6.maxLines then
-			setState4(v21(current))
+			setState4(v22(current))
 		end
 
 		v6.onChanged(current)
-	end, { v6.maxLines, v21, v6.onChanged, v19 })
+	end, { v6.maxLines, v22, v6.onChanged, v20 })
 
-	local v40 = not (v6.onReturnPressed == nil) and not v16
+	local v41 = not (v6.onReturnPressed == nil) and not v17
 
-	local v41 = React.useCallback(function(p4, p5)
+	local v42 = React.useCallback(function(p4, p5)
 		if v6.onReturnPressed == nil then
 			return
 		end
@@ -494,7 +498,7 @@ local function InternalTextInput(p2, p3)
 		end)
 	end, { v6.onReturnPressed })
 
-	local v42 = React.useCallback(function(p4, p5)
+	local v43 = React.useCallback(function(p4, p5)
 		local current = ref.current
 
 		if current == nil or current:IsFocused() ~= true then
@@ -502,7 +506,7 @@ local function InternalTextInput(p2, p3)
 		end
 
 		if not p5 then
-			v41(current, "UserInputService.InputBegan")
+			v42(current, "UserInputService.InputBegan")
 			return
 		end
 
@@ -516,20 +520,20 @@ local function InternalTextInput(p2, p3)
 
 			if text2 ~= text then
 				composerDebug.log("returnNewline", "source=UserInputService.InputBegan-shift engineInserted=true")
-				v39(text2)
+				v40(text2)
 			end
 		end)
-	end, { v41, v39 })
+	end, { v42, v40 })
 
-	local v43 = useComposerKeyboardConnections({
-		enabled = v40 == true,
-		onReturnPressed = v42
+	local v44 = useComposerKeyboardConnections({
+		enabled = v41 == true,
+		onReturnPressed = v43
 	})
 
-	local connect = v43.connect
-	local disconnect = v43.disconnect
+	local connect = v44.connect
+	local disconnect = v44.disconnect
 
-	local v44 = React.useCallback(function()
+	local v45 = React.useCallback(function()
 		if isDisabled then
 			return
 		end
@@ -540,7 +544,7 @@ local function InternalTextInput(p2, p3)
 			v6.onFocus()
 		end
 
-		if v40 then
+		if v41 then
 			connect()
 		end
 
@@ -557,23 +561,23 @@ local function InternalTextInput(p2, p3)
 		elseif focusBehavior == InputFocusBehavior.Highlight then
 			ref12.current = true
 		end
-	end, { v6.onFocus, isDisabled, v6.focusBehavior, v40, connect })
+	end, { v6.onFocus, isDisabled, v6.focusBehavior, v41, connect })
 
-	local v45 = React.useCallback(function(p4, p5)
-		v38(p4, p5)
-	end, { v38 })
+	local v46 = React.useCallback(function(p4, p5)
+		v39(p4, p5)
+	end, { v39 })
 
-	local v46 = React.useCallback(function(p4, p5, p6)
+	local v47 = React.useCallback(function(p4, p5, p6)
 		composerDebug.log("textBox.FocusLost", `enterPressed={p5}`)
 
-		if v40 then
+		if v41 then
 			disconnect()
 		end
 
 		setState2(false)
 		ref12.current = false
 
-		if v25 then
+		if v26 then
 			setState3(false)
 		end
 
@@ -581,16 +585,16 @@ local function InternalTextInput(p2, p3)
 			v6.onFocusLost(p6)
 		end
 
-		if p5 and v40 then
-			v41(p4, "TextBox.FocusLost")
+		if p5 and v41 then
+			v42(p4, "TextBox.FocusLost")
 		end
-	end, { v25, v6.onFocusLost, v40, v41, disconnect })
+	end, { v26, v6.onFocusLost, v41, v42, disconnect })
 
-	local v47 = React.useCallback(function(p4)
+	local v48 = React.useCallback(function(p4)
 		setState(p4 == ControlState.Hover)
 	end, {})
 
-	local v48 = React.useCallback(function(p4, current)
+	local v49 = React.useCallback(function(p4, current)
 		ref7.current = current
 
 		if v6.onDragStarted then
@@ -598,17 +602,17 @@ local function InternalTextInput(p2, p3)
 		end
 	end, { v6.onDragStarted })
 
-	local v49 = React.useCallback(function(p4, p5)
+	local v50 = React.useCallback(function(p4, p5)
 		if v6.onDrag then
 			v6.onDrag(p4, p5)
 		end
 	end, { v6.onDrag })
 
-	local v50 = React.useCallback(function(p4, p5)
+	local v51 = React.useCallback(function(p4, p5)
 		if ref7.current == p5 then
-			v30()
-		else
 			v31()
+		else
+			v32()
 			setState2(false)
 		end
 
@@ -617,28 +621,28 @@ local function InternalTextInput(p2, p3)
 		if v6.onDragEnded then
 			v6.onDragEnded(p4, p5)
 		end
-	end, { v6.onDragEnded, v30, v31 })
+	end, { v6.onDragEnded, v31, v32 })
 
-	local v51 = if v6.maxLines then getMultiLineTextHeight(fontSize, v6.maxLines, lineHeight) else nil
+	local v52 = if v6.maxLines then getMultiLineTextHeight(fontSize, v6.maxLines, lineHeight) else nil
 
-	local multiLineTextHeight2 = getMultiLineTextHeight(fontSize, v23, lineHeight)
-	local v52 = React.useMemo(function()
+	local multiLineTextHeight2 = getMultiLineTextHeight(fontSize, v24, lineHeight)
+	local v53 = React.useMemo(function()
 		if v6.maxLines then
-			return (math.clamp(math.max(multiLineTextHeight2, state5), multiLineTextHeight2, v51))
+			return (math.clamp(math.max(multiLineTextHeight2, state5), multiLineTextHeight2, v52))
 		end
 
-		return getMultiLineTextHeight(fontSize, v24, lineHeight)
-	end, { v6.maxLines, multiLineTextHeight2, state5, v51, fontSize, v24, lineHeight })
-
-	local v53 = React.useMemo(function()
-		local multiLineTextHeight3 = getMultiLineTextHeight(fontSize, 1, lineHeight)
-		local v54 = multiLineTextHeight3 + math.round(math.round((container.minHeight - v17 - multiLineTextHeight3) * 2) / 2) + v17
-		return UDim.new(0, (math.ceil(v54 / 2)))
-	end, { container.minHeight, v17, fontSize, lineHeight })
+		return getMultiLineTextHeight(fontSize, v25, lineHeight)
+	end, { v6.maxLines, multiLineTextHeight2, state5, v52, fontSize, v25, lineHeight })
 
 	local v54 = React.useMemo(function()
+		local multiLineTextHeight3 = getMultiLineTextHeight(fontSize, 1, lineHeight)
+		local v55 = multiLineTextHeight3 + math.round(math.round((container.minHeight - v18 - multiLineTextHeight3) * 2) / 2) + v18
+		return UDim.new(0, (math.ceil(v55 / 2)))
+	end, { container.minHeight, v18, fontSize, lineHeight })
+
+	local v55 = React.useMemo(function()
 		if v6.maxLines then
-			return v53
+			return v54
 		end
 
 		if v6.radius == Radius.Circle then
@@ -646,91 +650,91 @@ local function InternalTextInput(p2, p3)
 		end
 
 		return nil
-	end, { v6.maxLines, v53, container.minHeight, v6.radius })
+	end, { v6.maxLines, v54, container.minHeight, v6.radius })
 
-	local v55 = React.useMemo(function()
-		local v57 = if v54 then v54 else UDim.new(0, container.radius)
-		return { radius = v57, offset = v7.Stroke.Thick, borderWidth = v7.Stroke.Thick }
-	end, { v7, container.radius, v54 })
+	local v56 = React.useMemo(function()
+		local v58 = if v55 then v55 else UDim.new(0, container.radius)
+		return { radius = v58, offset = v7.Stroke.Thick, borderWidth = v7.Stroke.Thick }
+	end, { v7, container.radius, v55 })
 
 	local useMemo = React.useMemo
 	local function fn()
-		local v56 = math.round((container.minHeight - v17 - getMultiLineTextHeight(fontSize, 1, lineHeight)) * 2) / 2
+		local v57 = math.round((container.minHeight - v18 - getMultiLineTextHeight(fontSize, 1, lineHeight)) * 2) / 2
 
-		local udim = UDim.new(0, (math.floor(v56 / 2)))
-		local udim2 = UDim.new(0, (math.ceil(v56 / 2)))
+		local udim = UDim.new(0, (math.floor(v57 / 2)))
+		local udim2 = UDim.new(0, (math.ceil(v57 / 2)))
 
 		if fFlagComposerFooter and v8 then
-			local v57 = math.min(v7.Size.Size_100, udim2.Offset)
-			udim += UDim.new(0, v57)
-			udim2 -= UDim.new(0, v57)
+			local v58 = math.min(v7.Size.Size_100, udim2.Offset)
+			udim += UDim.new(0, v58)
+			udim2 -= UDim.new(0, v58)
 		end
 
-		local v57 = v52 + math.round(v56)
-		local v58 = v57 + v17
+		local v58 = v53 + math.round(v57)
+		local v59 = v58 + v18
 
 		return {
 			top = udim,
 			bottom = udim2,
 			left = UDim.new(0, 0),
 			right = UDim.new(0, 0)
-		}, v58, v57
+		}, v59, v58
 	end
 
 	local minHeight = container.minHeight
-	local v57 = if fFlagComposerFooter then v8 else nil
-	local v59, v60, v61 = useMemo(fn, {
+	local v58 = if fFlagComposerFooter then v8 else nil
+	local v60, v61, v62 = useMemo(fn, {
 		minHeight,
-		v17,
 		v18,
+		v19,
 		fontSize,
-		v52,
+		v53,
 		lineHeight,
-		v57,
+		v58,
 		if fFlagComposerFooter then v7 else nil
 	})
 
-	local v62 = v59.bottom.Offset + v59.top.Offset
-	local v63 = if v25 then not (v6.maxLines == nil) and not state3 else v25
+	local v63 = v60.bottom.Offset + v60.top.Offset
+	local v64 = if v26 then not (v6.maxLines == nil) and not state3 else v26
 	local textPaddingOnParent = v6.textPaddingOnParent == true
-	local v64 = textPaddingOnParent and v63
-	local v65 = textPaddingOnParent and not v64
-	local v66 = if not textPaddingOnParent then v59 else nil
-	local v67 = if textPaddingOnParent then v52 else v52 + v62
+	local v65 = textPaddingOnParent and v64
+	local v66 = textPaddingOnParent and not v65
+	local v67 = if not textPaddingOnParent then v60 else nil
+	local v68 = if textPaddingOnParent then v53 else v53 + v63
 
-	local v68 = if textPaddingOnParent then state5 else state5 + v62
+	local v69 = if textPaddingOnParent then state5 else state5 + v63
 
-	local v69 = if v63 then math.max(v67, v68) else v67
+	local v70 = if v64 then math.max(v68, v69) else v68
 
-	local v70 = if v65 then v69 + v62 else v69
+	local v71 = if v66 then v70 + v63 else v70
 
-	local udim = UDim2.new(1, 0, 0, v69)
-	local udim2 = UDim2.new(1, 0, 0, v67)
+	local udim = UDim2.new(1, 0, 0, v70)
+	local udim2 = UDim2.new(1, 0, 0, v68)
 
 	React.useEffect(function()
 		if v6.maxLines then
-			composerDebug.log("layout", `lineCount={v24} borderFrameHeight={v60}`)
+			composerDebug.log("layout", `lineCount={v25} borderFrameHeight={v61}`)
 		end
 
 		return function() end
-	end, { v24, v60, v6.maxLines })
+	end, { v25, v61, v6.maxLines })
 
-	local v71 = React.useMemo(function()
-		if not v25 then
+	local v72 = React.useMemo(function()
+		if not v26 then
 			return nil
 		end
 
-		local v72 = {
+		local v73 = {
 			FillDirection = Enum.FillDirection.Vertical,
 			ItemLineAlignment = 0
 		}
-		local v73 = if v6.maxLines == nil then Enum.ItemLineAlignment.Center else Enum.ItemLineAlignment.Start
-		v72.ItemLineAlignment = v73
-		return v72
-	end, { v25, v6.maxLines })
+		local v74 = if v6.maxLines == nil then Enum.ItemLineAlignment.Center else Enum.ItemLineAlignment.Start
+		v73.ItemLineAlignment = v74
+		return v73
+	end, { v26, v6.maxLines })
 
-	local v72 = React.useMemo(function()
-		if v25 then
+	local v73 = React.useMemo(function()
+		if v26 then
 			return {
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
 				CanvasSize = UDim2.fromOffset(0, 0),
@@ -740,9 +744,9 @@ local function InternalTextInput(p2, p3)
 		end
 
 		return nil
-	end, { v25 })
+	end, { v26 })
 
-	local v73 = React.useCallback(function(p4)
+	local v74 = React.useCallback(function(p4)
 		local current = ref4.current
 		local current2 = ref3.current
 
@@ -750,38 +754,38 @@ local function InternalTextInput(p2, p3)
 			return
 		end
 
-		local v74 = p4.TextSize * p4.LineHeight
+		local v75 = p4.TextSize * p4.LineHeight
 		local y = current.CanvasPosition.Y
 
 		current2.Text = truncateTextToCursor(p4)
 		local y2 = current2.TextBounds.Y
 
-		local v75 = y - v59.top.Offset + v59.bottom.Offset
+		local v76 = y - v60.top.Offset + v60.bottom.Offset
 
-		local v76 = y + current.AbsoluteSize.Y - v59.top.Offset - v59.bottom.Offset
+		local v77 = y + current.AbsoluteSize.Y - v60.top.Offset - v60.bottom.Offset
 
-		if y2 - v74 < v75 then
-			current.CanvasPosition += Vector2.new(0, y2 - v74 - v75)
+		if y2 - v75 < v76 then
+			current.CanvasPosition += Vector2.new(0, y2 - v75 - v76)
 		end
 
-		if v76 < y2 then
-			current.CanvasPosition += Vector2.new(0, y2 - v76)
+		if v77 < y2 then
+			current.CanvasPosition += Vector2.new(0, y2 - v77)
 		end
-	end, { v59 })
-	local v74
+	end, { v60 })
+	local v75
 
 	if defineFastFlag then
-		v74 = React.useCallback(function(object)
+		v75 = React.useCallback(function(object)
 			if not object:IsFocused() then
 				return
 			end
 
 			object.CursorPosition = object.CursorPosition
-			v73(object)
-		end, { v73 })
+			v74(object)
+		end, { v74 })
 	end
 
-	local v75 = React.useCallback(function(current)
+	local v76 = React.useCallback(function(current)
 		if current == nil then
 			return
 		end
@@ -791,7 +795,7 @@ local function InternalTextInput(p2, p3)
 		current.CanvasPosition = ref8.current
 	end, {})
 
-	local v76 = React.useCallback(function(object)
+	local v77 = React.useCallback(function(object)
 		if object then
 			object.Text = ref5.current
 			ref5.current = ""
@@ -803,52 +807,52 @@ local function InternalTextInput(p2, p3)
 		end
 	end, {})
 
-	local v77 = React.useCallback(function(p4)
+	local v78 = React.useCallback(function(p4)
 		ref8.current = p4.CanvasPosition
 	end, {})
 
-	local v78 = React.useMemo(function()
+	local v79 = React.useMemo(function()
 		if not (v6.onDragStarted or v6.onDrag or v6.onDragEnded) then
 			return nil
 		end
 
 		return React.createElement("UIDragDetector", {
 			DragStyle = Enum.UIDragDetectorDragStyle.Scriptable,
-			[React.Event.DragStart] = v48,
-			[React.Event.DragContinue] = v49,
-			[React.Event.DragEnd] = v50,
+			[React.Event.DragStart] = v49,
+			[React.Event.DragContinue] = v50,
+			[React.Event.DragEnd] = v51,
 			Enabled = not (state2 or isDisabled)
 		})
 	end, {
-		v48,
 		v49,
 		v50,
+		v51,
 		state2,
 		isDisabled,
 		v6.onDragStarted,
 		v6.onDrag,
 		v6.onDragEnded
 	})
-	local v80
+	local v81
 
 	if v6.horizontalPadding then
-		v80 = v6.horizontalPadding.left or UDim.new(0, 0)
+		v81 = v6.horizontalPadding.left or UDim.new(0, 0)
 	else
-		v80 = UDim.new(0, 0)
+		v81 = UDim.new(0, 0)
 	end
 
-	local v81 = useBindable(v80)
-	local v83
+	local v82 = useBindable(v81)
+	local v84
 
 	if v6.horizontalPadding then
-		v83 = v6.horizontalPadding.right or UDim.new(0, 0)
+		v84 = v6.horizontalPadding.right or UDim.new(0, 0)
 	else
-		v83 = UDim.new(0, 0)
+		v84 = UDim.new(0, 0)
 	end
 
-	local v84 = useBindable(v83)
+	local v85 = useBindable(v84)
 
-	local v85 = React.useMemo(function()
+	local v86 = React.useMemo(function()
 		if v6.hasClearButton then
 			return (UDim2.fromOffset(0, (container.minHeight - v7.Stroke.Standard) / 2))
 		end
@@ -856,20 +860,20 @@ local function InternalTextInput(p2, p3)
 		return nil
 	end, { v6.hasClearButton, container.minHeight, v7.Stroke.Standard })
 
-	local v86 = ReactUtils.useComposedRef(ref2, v76)
+	local v87 = ReactUtils.useComposedRef(ref2, v77)
 
-	local v87 = v10 ~= nil
+	local v88 = v11 ~= nil
 		and {
 			FillDirection = Enum.FillDirection.Horizontal,
-			Padding = UDim.new(0, v10),
+			Padding = UDim.new(0, v11),
 			SortOrder = Enum.SortOrder.LayoutOrder
 		}
 		or nil
 
 	local createElement = React.createElement
 
-	local v90 = {
-		Size = UDim2.new(1, 0, 0, v60),
+	local v91 = {
+		Size = UDim2.new(1, 0, 0, v61),
 		AutomaticSize = 0,
 		selection = 0,
 		cursor = 0,
@@ -885,9 +889,9 @@ local function InternalTextInput(p2, p3)
 		tag = 0,
 		testId = 0
 	}
-	local v91 = if fFlagComposerFooter then Enum.AutomaticSize.Y else nil
-	v90.AutomaticSize = v91
-	v90.selection = {
+	local v92 = if fFlagComposerFooter then Enum.AutomaticSize.Y else nil
+	v91.AutomaticSize = v92
+	v91.selection = {
 		Selectable = v6.Selectable and not isDisabled,
 		NextSelectionUp = v6.NextSelectionUp,
 		NextSelectionDown = v6.NextSelectionDown,
@@ -895,138 +899,157 @@ local function InternalTextInput(p2, p3)
 		NextSelectionRight = v6.NextSelectionRight
 	}
 
-	v90.cursor = v55
-	local v92
+	v91.cursor = v56
+	local v93
 
-	if v12 and container.strokeThickness then
-		v92 = {
-			Color = v12.Color3,
+	if v13 and container.strokeThickness then
+		v93 = {
+			Color = v13.Color3,
 			Transparency = 0,
 			Thickness = 0,
 			BorderStrokePosition = 0
 		}
 
-		local v93 = if isDisabled then blendTransparencies(
-			v12.Transparency,
+		local v94 = if isDisabled then blendTransparencies(
+			v13.Transparency,
 			Constants.DISABLED_TRANSPARENCY
-		) else v12.Transparency
-		v92.Transparency = v93
+		) else v13.Transparency
+		v93.Transparency = v94
 
-		v92.Thickness = container.strokeThickness
+		v93.Thickness = container.strokeThickness
 
-		local v94 = if state2 or state then Enum.BorderStrokePosition.Center else Enum.BorderStrokePosition.Inner
-		v92.BorderStrokePosition = v94
+		local v95 = if state2 or state then Enum.BorderStrokePosition.Center else Enum.BorderStrokePosition.Inner
+		v93.BorderStrokePosition = v95
 	end
 
-	v90.stroke = v92
-	local v93
-
-	if fFlagComposerFooter and not v54 then
-		local newUDim = UDim.new
-
-		local v95 = if v6.radius then v7.Radius[v6.radius] else container.radius
-		v93 = newUDim(0, v95)
-	else
-		v93 = v54
-	end
-
-	v90.cornerRadius = v93
+	v91.stroke = v93
 	local v94
 
+	if fFlagComposerFooter and not v55 then
+		local newUDim = UDim.new
+
+		local v96 = if v6.radius then v7.Radius[v6.radius] else container.radius
+		v94 = newUDim(0, v96)
+	else
+		v94 = v55
+	end
+
+	v91.cornerRadius = v94
+	local v95
+
 	if fFlagComposerFooter then
-		v94 = {
+		v95 = {
 			left = UDim.new(0, standard),
 			right = UDim.new(0, standard),
 			top = UDim.new(0, standard),
 			bottom = UDim.new(0, standard)
 		}
 	else
-		v94 = {
-			left = v81:map(function(p4)
+		v95 = {
+			left = v82:map(function(p4)
 				return UDim.new(0, standard) + p4
 			end),
 			right = 0,
 			top = 0,
 			bottom = 0
 		}
-		local v95
+		local v96
 
 		if v6.trailingElement == nil and v6.hasClearButton then
-			v95 = UDim.new(0, standard)
+			v96 = UDim.new(0, standard)
 		else
-			v95 = v84:map(function(p4)
+			v96 = v85:map(function(p4)
 				return UDim.new(0, standard) + p4
 			end)
 		end
 
-		v94.right = v95
+		v95.right = v96
 
-		v94.top = UDim.new(0, standard)
-		v94.bottom = UDim.new(0, standard)
+		v95.top = UDim.new(0, standard)
+		v95.bottom = UDim.new(0, standard)
 	end
 
-	v90.padding = v94
+	v91.padding = v95
 
-	v90.onActivated = if not isDisabled then v30 else nil
-	v90.onStateChanged = v47
-	v90.isDisabled = v14
-	local v96 = if container.bgStyle then getDisabledStyle({
+	v91.onActivated = if not isDisabled then v31 else nil
+	v91.onStateChanged = v48
+	v91.isDisabled = v15
+	local v97 = if container.bgStyle then getDisabledStyle({
 		Color3 = container.bgStyle.Color3,
 		Transparency = v6.backgroundGradient and 0 or container.bgStyle.Transparency
-	}, v14) else nil
-	v90.backgroundStyle = v96
+	}, v15) else nil
+	v91.backgroundStyle = v97
 
-	v90.stateLayer = { affordance = StateLayerAffordance.None }
-	v90.layout = fFlagComposerFooter
+	v91.stateLayer = { affordance = StateLayerAffordance.None }
+	v91.layout = fFlagComposerFooter
 		and {
 			FillDirection = Enum.FillDirection.Vertical,
 			SortOrder = Enum.SortOrder.LayoutOrder
 		}
-		or v87
+		or v88
 
-	v90.tag = fFlagComposerFooter and "col" or v11
-	v90.testId = `{v6.testId}--outer-container`
-	local v97 = withCommonProps(v6, v90)
+	v91.tag = fFlagComposerFooter and "col" or v12
+	v91.testId = `{v6.testId}--outer-container`
+	local v98 = withCommonProps(v6, v91)
 
-	local v98 = {
-		DragDetector = v78,
+	local v99 = {
+		DragDetector = v79,
 		Background = v6.backgroundGradient,
+		Header = 0,
 		InputRow = 0,
 		Footer = 0
 	}
+
+	local v100 = if v9 then React.createElement(React.Fragment, nil, {
+		Content = React.createElement(
+			View,
+			{
+				LayoutOrder = -1,
+				tag = "size-full-0 auto-y",
+				testId = `{v6.testId}--header`
+			},
+			v6.headerElement
+		),
+		Divider = React.createElement(Divider, {
+			LayoutOrder = 0,
+			testId = `{v6.testId}--header-divider`
+		})
+	}) else nil
+	v99.Header = v100
+
 	local createElement2 = React.createElement
-	local v99 = if fFlagComposerFooter then View else React.Fragment
-	local v100
+	local v101 = if fFlagComposerFooter then View else React.Fragment
+	local v102
 
 	if fFlagComposerFooter then
-		v100 = {
+		v102 = {
 			LayoutOrder = 1,
-			Size = UDim2.new(1, 0, 0, v61),
-			layout = v87,
+			Size = UDim2.new(1, 0, 0, v62),
+			layout = v88,
 			padding = 0,
 			tag = 0,
 			testId = 0
 		}
 
 		if v6.trailingElement == nil and v6.hasClearButton then
-			v84 = UDim.new(0, 0)
+			v85 = UDim.new(0, 0)
 		end
 
-		v100.padding = { left = v81, right = v84 }
+		v102.padding = { left = v82, right = v85 }
 
-		v100.tag = v11
-		v100.testId = `{v6.testId}--input-row`
+		v102.tag = v12
+		v102.testId = `{v6.testId}--input-row`
 	end
 
-	local v102
+	local v104
 
 	if v6.leadingElement then
 		local createElement3 = React.createElement
-		local v105 = if v14 then Constants.DISABLED_TRANSPARENCY else nil
-		v102 = createElement3(
+		local v107 = if v15 then Constants.DISABLED_TRANSPARENCY else nil
+		v104 = createElement3(
 			View,
 			{
-				GroupTransparency = v105,
+				GroupTransparency = v107,
 				LayoutOrder = 1,
 				tag = "col align-y-bottom self-stretch size-0-full auto-x",
 				testId = `{v6.testId}--leading`
@@ -1036,59 +1059,59 @@ local function InternalTextInput(p2, p3)
 	end
 
 	local createElement3 = React.createElement
-	local v103 = if v25 then ScrollView else View
-	local v105 = if fFlagComposerFooter then `{v6.testId}--viewport` else nil
-	local v104 = {
+	local v105 = if v26 then ScrollView else View
+	local v107 = if fFlagComposerFooter then `{v6.testId}--viewport` else nil
+	local v106 = {
 		LayoutOrder = 2,
-		testId = v105,
-		padding = if v64 then v59 else nil,
+		testId = v107,
+		padding = if v65 then v60 else nil,
 		selection = { Selectable = false },
-		scroll = v72,
-		layout = v71,
+		scroll = v73,
+		layout = v72,
 		onCanvasPositionChanged = 0,
 		scrollingFrameRef = 0,
 		tag = "fill size-full clip"
 	}
 
-	if not v25 then
-		v77 = nil
+	if not v26 then
+		v78 = nil
 	end
 
-	v104.onCanvasPositionChanged = v77
+	v106.onCanvasPositionChanged = v78
 
-	if not v25 then
-		v75 = nil
+	if not v26 then
+		v76 = nil
 	end
 
-	v104.scrollingFrameRef = v75
+	v106.scrollingFrameRef = v76
 
 	local createElement4 = React.createElement
 
-	local v110 = if v63 then UDim2.new(1, 0, 0, v70) else nil
-	local v109 = {
-		Size = v110,
+	local v112 = if v64 then UDim2.new(1, 0, 0, v71) else nil
+	local v111 = {
+		Size = v112,
 		tag = {
-			["fill size-full"] = not v63
+			["fill size-full"] = not v64
 		},
-		padding = if v65 then v59 else nil,
+		padding = if v66 then v60 else nil,
 		selection = { Selectable = false },
-		onActivated = if not isDisabled then v30 else nil,
+		onActivated = if not isDisabled then v31 else nil,
 		stateLayer = { affordance = StateLayerAffordance.None }
 	}
-	local v114
+	local v116
 
 	if not state3 then
 		local createElement5 = React.createElement
-		local v116 = {
-			text = v22,
+		local v118 = {
+			text = v23,
 			placeholder = v6.placeholder,
 			textInputType = v6.textInputType,
 			fontStyle = fontStyle,
 			textStyle = disabledStyle,
-			isMultiLine = v25,
+			isMultiLine = v26,
 			isDisabled = isDisabled,
 			ref = ref,
-			tag = `{v13 or ""} data-testid={v6.testId}--textbox`,
+			tag = `{v14 or ""} data-testid={v6.testId}--textbox`,
 			Size = 0,
 			automaticSize = 0,
 			padding = 0,
@@ -1104,21 +1127,21 @@ local function InternalTextInput(p2, p3)
 			overlayNativeInput = nil
 		}
 
-		if not v25 then
+		if not v26 then
 			udim = nil
 		end
 
-		v116.Size = udim
-		local v117
+		v118.Size = udim
+		local v119
 
 		if not v6.maxLines then
-			if v19 then
-				if v25 and not state3 and state6 ~= "" then
-					v117 = Enum.AutomaticSize.Y
+			if v20 then
+				if v26 and not state3 and state6 ~= "" then
+					v119 = Enum.AutomaticSize.Y
 				end
 			else
-				v117 = mapBindable(v6.text, function(p4)
-					if v25 and not state3 and p4 ~= "" then
+				v119 = mapBindable(v6.text, function(p4)
+					if v26 and not state3 and p4 ~= "" then
 						return Enum.AutomaticSize.Y
 					end
 
@@ -1127,37 +1150,37 @@ local function InternalTextInput(p2, p3)
 			end
 		end
 
-		v116.automaticSize = v117
+		v118.automaticSize = v119
 
-		v116.padding = v66
-		v116.onFocusGained = v44
-		local v118 = if not (v25 and v16) then v46 else nil
-		v116.onFocusLost = v118
-		v116.onTextChanged = v36
-		v116.onCursorPositionChanged = if v25 then v73 else nil
+		v118.padding = v67
+		v118.onFocusGained = v45
+		local v120 = if not (v26 and v17) then v47 else nil
+		v118.onFocusLost = v120
+		v118.onTextChanged = v37
+		v118.onCursorPositionChanged = if v26 then v74 else nil
 
-		if not (defineFastFlag and v25) then
-			v74 = nil
+		if not (defineFastFlag and v26) then
+			v75 = nil
 		end
 
-		v116.onAbsoluteSizeChanged = v74
+		v118.onAbsoluteSizeChanged = v75
 
-		v116.onInputChanged = v37
-		v116.onInputEnded = v45
+		v118.onInputChanged = v38
+		v118.onInputEnded = v46
 
-		local v120 = if v16 then v6.manualFocusRelease else nil
-		v116.manualFocusRelease = v120
+		local v122 = if v17 then v6.manualFocusRelease else nil
+		v118.manualFocusRelease = v122
 
-		v116.shouldEmitReturnEvents = v16
+		v118.shouldEmitReturnEvents = v17
 			and v6.manualFocusRelease == true
 			and v6.alwaysMultiLine == true
 			and true
 			or nil
-		local v122
+		local v124
 
-		if v25 then
+		if v26 then
 			local createElement6 = React.createElement
-			local v124 = {
+			local v126 = {
 				isBoundsChecker = true,
 				fontStyle = fontStyle,
 				textStyle = disabledStyle,
@@ -1165,41 +1188,41 @@ local function InternalTextInput(p2, p3)
 				ref = 0
 			}
 
-			local v125 = if textPaddingOnParent then UDim2.fromScale(1, 1) else UDim2.new(1, 0, 1, v62)
-			v124.Size = v125
+			local v127 = if textPaddingOnParent then UDim2.fromScale(1, 1) else UDim2.new(1, 0, 1, v63)
+			v126.Size = v127
 
-			v124.ref = ref3
-			v122 = createElement6(memo, v124)
+			v126.ref = ref3
+			v124 = createElement6(memo, v126)
 		end
 
-		v114 = createElement5(memo, v116, { DragDetector = v78, BoundsChecker = v122 })
+		v116 = createElement5(memo, v118, { DragDetector = v79, BoundsChecker = v124 })
 	end
 
-	local v115 = if v25 and v16 and not (state3 or isDisabled) then React.createElement(View, {
-		onActivated = v30,
+	local v117 = if v26 and v17 and not (state3 or isDisabled) then React.createElement(View, {
+		onActivated = v31,
 		selection = { Selectable = false },
 		stateLayer = { affordance = StateLayerAffordance.None },
 		tag = "size-full",
 		testId = `{v6.testId}--mobile-focus-target`,
 		ZIndex = 2
 	}) else nil
-	local v116
+	local v118
 
-	if v25 and state3 then
+	if v26 and state3 then
 		local createElement5 = React.createElement
-		local v118 = {
-			text = v22,
+		local v120 = {
+			text = v23,
 			placeholder = v6.placeholder,
 			textInputType = v6.textInputType,
 			fontStyle = fontStyle,
 			textStyle = disabledStyle,
-			isMultiLine = v25,
+			isMultiLine = v26,
 			isDisabled = isDisabled,
-			padding = v66,
-			ref = v86,
-			tag = `{v13 or ""} data-testid={v6.testId}--mobile-textbox`,
+			padding = v67,
+			ref = v87,
+			tag = `{v14 or ""} data-testid={v6.testId}--mobile-textbox`,
 			Size = udim2,
-			onFocusGained = v44,
+			onFocusGained = v45,
 			onFocusLost = 0,
 			onTextChanged = 0,
 			onCursorPositionChanged = 0,
@@ -1209,43 +1232,43 @@ local function InternalTextInput(p2, p3)
 			overlayNativeInput = nil
 		}
 
-		if not (v25 and v16) then
-			v46 = nil
+		if not (v26 and v17) then
+			v47 = nil
 		end
 
-		v118.onFocusLost = v46
-		v118.onTextChanged = v36
-		v118.onCursorPositionChanged = if v25 then v73 else nil
-		v118.onInputEnded = v45
+		v120.onFocusLost = v47
+		v120.onTextChanged = v37
+		v120.onCursorPositionChanged = if v26 then v74 else nil
+		v120.onInputEnded = v46
 
-		local v120 = if v16 then v6.manualFocusRelease else nil
-		v118.manualFocusRelease = v120
+		local v122 = if v17 then v6.manualFocusRelease else nil
+		v120.manualFocusRelease = v122
 
-		v118.shouldEmitReturnEvents = v16
+		v120.shouldEmitReturnEvents = v17
 			and v6.manualFocusRelease == true
 			and v6.alwaysMultiLine == true
 			and true
 			or nil
-		v116 = createElement5(memo, v118)
+		v118 = createElement5(memo, v120)
 	end
 
-	local v101 = {
-		Leading = v102,
-		TextBoxWrapper = createElement3(v103, v104, {
-			TextContent = createElement4(View, v109, {
-				TextBox = v114,
-				MobileFocusTarget = v115,
-				MobileTextBox = v116
+	local v103 = {
+		Leading = v104,
+		TextBoxWrapper = createElement3(v105, v106, {
+			TextContent = createElement4(View, v111, {
+				TextBox = v116,
+				MobileFocusTarget = v117,
+				MobileTextBox = v118
 			})
 		}),
 		Clear = 0,
 		Trailing = 0
 	}
-	local v117
+	local v119
 
 	if v6.hasClearButton then
 		local createElement5 = React.createElement
-		local v119 = {
+		local v121 = {
 			isDisabled = isDisabled,
 			GroupTransparency = 0,
 			LayoutOrder = 3,
@@ -1253,36 +1276,36 @@ local function InternalTextInput(p2, p3)
 			tag = 0
 		}
 
-		local v120 = if isDisabled then Constants.DISABLED_TRANSPARENCY else nil
-		v119.GroupTransparency = v120
+		local v122 = if isDisabled then Constants.DISABLED_TRANSPARENCY else nil
+		v121.GroupTransparency = v122
 
-		v119.Visible = mapBindable(v6.text, function(p4): boolean
+		v121.Visible = mapBindable(v6.text, function(p4): boolean
 			return p4 ~= ""
 		end)
 
-		v119.tag = v9.clearButton.tag
-		v117 = createElement5(View, v119, {
+		v121.tag = v10.clearButton.tag
+		v119 = createElement5(View, v121, {
 			ClearButton = React.createElement(View, {
-				onActivated = v35,
-				padding = UDim.new(0, v9.clearButton.padding),
-				Position = v85,
+				onActivated = v36,
+				padding = UDim.new(0, v10.clearButton.padding),
+				Position = v86,
 				stateLayer = { affordance = StateLayerAffordance.None },
 				tag = "anchor-center-left auto-xy",
 				testId = `{v6.testId}--clear-button`
 			}, {
-				Icon = React.createElement(Icon, { name = v9.clearButton.icon })
+				Icon = React.createElement(Icon, { name = v10.clearButton.icon })
 			})
 		})
 	end
 
-	v101.Clear = v117
-	local v118
+	v103.Clear = v119
+	local v120
 
 	if v6.trailingElement then
 		local createElement5 = React.createElement
-		local v121 = if v14 then Constants.DISABLED_TRANSPARENCY else nil
-		v118 = createElement5(View, {
-			GroupTransparency = v121,
+		local v123 = if v15 then Constants.DISABLED_TRANSPARENCY else nil
+		v120 = createElement5(View, {
+			GroupTransparency = v123,
 			LayoutOrder = 4,
 			tag = {
 				["col align-y-bottom self-stretch size-0-full auto-x"] = v6.trailingAlignBottom == true,
@@ -1292,16 +1315,16 @@ local function InternalTextInput(p2, p3)
 		}, v6.trailingElement)
 	end
 
-	v101.Trailing = v118
-	v98.InputRow = createElement2(v99, v100, v101)
+	v103.Trailing = v120
+	v99.InputRow = createElement2(v101, v102, v103)
 
-	local v119 = if v8 then React.createElement(
+	local v121 = if v8 then React.createElement(
 		View,
 		{ LayoutOrder = 2, tag = "size-full-0 auto-y", testId = `{v6.testId}--footer` },
 		v6.footerElement
 	) else nil
-	v98.Footer = v119
-	return createElement(View, v97, v98)
+	v99.Footer = v121
+	return createElement(View, v98, v99)
 end
 
 return React.memo(React.forwardRef(InternalTextInput))

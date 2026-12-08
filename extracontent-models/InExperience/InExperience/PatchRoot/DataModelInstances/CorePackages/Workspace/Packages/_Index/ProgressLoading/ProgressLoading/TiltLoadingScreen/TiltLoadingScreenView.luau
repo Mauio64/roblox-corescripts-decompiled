@@ -1,4 +1,5 @@
-local parent = script:FindFirstAncestor("ProgressLoading").Parent
+local ProgressLoading = script:FindFirstAncestor("ProgressLoading")
+local parent = ProgressLoading.Parent
 
 local React = require(parent.React)
 local Foundation = require(parent.Foundation)
@@ -23,6 +24,9 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagTiltLoadingScreenConsoleHints = SharedFlags.FFlagTiltLoadingScreenConsoleHints
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagTiltLoadingScreenNoRootCanvasGroup = SharedFlags2.FFlagTiltLoadingScreenNoRootCanvasGroup
+
+local FFlagTiltLoadingScreenCompactLandscapeKeyart = require(ProgressLoading.Flags.FFlagTiltLoadingScreenCompactLandscapeKeyart)
+local FFlagTiltLoadingScreenDelayCancelButton = require(ProgressLoading.Flags.FFlagTiltLoadingScreenDelayCancelButton)
 
 require(script.Parent.Types)
 
@@ -111,7 +115,7 @@ local function TiltLoadingScreenView(props)
 		v4.Visible = visible
 		local cancelButton
 
-		if not (isPioneerLaunch() or props.isDirectionalInput) then
+		if not (isPioneerLaunch() or props.isDirectionalInput or FFlagTiltLoadingScreenDelayCancelButton and not props.showCancelButton) then
 			cancelButton = React.createElement(
 				View,
 				{ tag = "col align-x-left align-y-top size-full padding-xlarge", ZIndex = 2 },
@@ -184,17 +188,23 @@ local function TiltLoadingScreenView(props)
 		end
 
 		local v5 = {
-			Lockup = createElement5(TiltLockup, {
-				LayoutOrder = 1,
-				gameName = gameName,
-				creatorName = creatorName,
-				isCreatorVerified = isCreatorVerified,
-				thumbnailUrl = props.thumbnailUrl,
-				onThumbnailLoaded = props.onThumbnailLoaded,
-				animation = props.animation
-			}),
-			AutoTranslate = 0
+			LayoutOrder = 1,
+			gameName = gameName,
+			creatorName = creatorName,
+			isCreatorVerified = isCreatorVerified,
+			thumbnailUrl = props.thumbnailUrl,
+			onThumbnailLoaded = props.onThumbnailLoaded,
+			animation = props.animation,
+			compactKeyart = 0
 		}
+		local compactKeyart
+
+		if FFlagTiltLoadingScreenCompactLandscapeKeyart then
+			compactKeyart = props.isCompactKeyart
+		end
+
+		v5.compactKeyart = compactKeyart
+		local v6 = { Lockup = createElement5(TiltLockup, v5), AutoTranslate = 0 }
 		local autoTranslate
 
 		if props.isAutoTranslated then
@@ -218,7 +228,7 @@ local function TiltLoadingScreenView(props)
 			})
 		end
 
-		v5.AutoTranslate = autoTranslate
+		v6.AutoTranslate = autoTranslate
 		local children = {
 			Content = createElement4(
 				View,
@@ -227,7 +237,7 @@ local function TiltLoadingScreenView(props)
 					tag = "col align-x-center align-y-center grow gap-large size-full-0 padding-x-xxlarge",
 					testId = "tilt-loading-screen-lockup-slot"
 				},
-				v5
+				v6
 			),
 			StatusPanel = React.createElement(TiltLoadingScreenStatusPanel, {
 				LayoutOrder = 3,

@@ -28,8 +28,8 @@ local FFlagTiltLoadingScreenEnterExitHold = SharedFlags3.FFlagTiltLoadingScreenE
 
 local SharedFlags4 = require(parent.SharedFlags)
 local FFlagTiltLoadingScreenDismissOnLoaded = SharedFlags4.FFlagTiltLoadingScreenDismissOnLoaded
-local SharedFlags5 = require(parent.SharedFlags)
-local FFlagEnableTiltLoadingScreen = SharedFlags5.FFlagEnableTiltLoadingScreen
+local ProgressLoading = require(parent.ProgressLoading)
+local isTiltLoadingScreenEnabled = ProgressLoading.isTiltLoadingScreenEnabled
 
 local CoreGui = game:GetService("CoreGui")
 
@@ -83,8 +83,8 @@ end
 local function mountTiltLoadingScreen(placeId, onTiltDismissComplete, p)
 	local React = require(parent.React)
 	local ReactRoblox = require(parent.ReactRoblox)
-	local ProgressLoading = require(parent.ProgressLoading)
-	local tiltLoadingScreen = ProgressLoading.TiltLoadingScreen
+	local ProgressLoading2 = require(parent.ProgressLoading)
+	local tiltLoadingScreen = ProgressLoading2.TiltLoadingScreen
 
 	local robloxLoadingGUI = Instance.new("Folder")
 	robloxLoadingGUI.Name = "RobloxLoadingGUI"
@@ -288,7 +288,7 @@ local function fn(placeId, p)
 
 	if VRService.VREnabled or IsVRAppBuild() then
 		fn6(p)
-	elseif FFlagEnableTiltLoadingScreen then
+	elseif isTiltLoadingScreenEnabled() then
 		if ReplicatedFirst:IsDefaultLoadingGuiRemoved() then
 			fn8() -- inferred equivalent call
 			ReplicatedFirst:SetDefaultLoadingGuiRemoved()

@@ -138,6 +138,10 @@ local function useWindowController(data)
 		moveTo(p, true)
 	end
 
+	local function isMounted(): boolean -- 3 equivalent calls inferred from this helper
+		return ref.current ~= nil and ref2.current ~= nil
+	end
+
 	local function placeFor(center: Vector2)
 		local current = ref.current
 		return {
@@ -153,6 +157,10 @@ local function useWindowController(data)
 	end
 
 	local v9 = React.useCallback(function()
+		if not isMounted() then -- inferred equivalent call
+			return
+		end
+
 		local absoluteSize = ref.current.AbsoluteSize
 		local absoluteSize2 = ref2.current.AbsoluteSize
 
@@ -210,6 +218,10 @@ local function useWindowController(data)
 	end, { data.draggable, data.dragInputTarget })
 
 	local onDragContinue = React.useCallback(function(_, vector2: Vector2)
+		if not isMounted() then -- inferred equivalent call
+			return nil
+		end
+
 		local v10 = vector2 - ref5.current
 		local magnitude = v10.Magnitude
 
@@ -257,6 +269,11 @@ local function useWindowController(data)
 		initialized = state,
 		onDragContinue = onDragContinue,
 		onDragEnd = React.useCallback(function(_, vector2: Vector2)
+			if not isMounted() then -- inferred equivalent call
+				ref4.current = "Idle"
+				return
+			end
+
 			local center = onDragContinue(nil, vector2)
 			ref4.current = "Idle"
 			local v10 = Snap[behavior]

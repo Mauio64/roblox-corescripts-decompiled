@@ -1,12 +1,13 @@
-local TextChatService = game:GetService("TextChatService")
-local HttpService = game:GetService("HttpService")
+local ChatTranslationOptionsServices = require(script.Parent.ChatTranslationOptionsServices)
+local TextChatService = ChatTranslationOptionsServices.TextChatService
+local HttpService = ChatTranslationOptionsServices.HttpService
 local CoreGui = game:GetService("CoreGui")
 local CorePackages = game:GetService("CorePackages")
 local RobloxGui = CoreGui:WaitForChild("RobloxGui")
 local CoreScriptsCommon = require(CorePackages.Workspace.Packages.CoreScriptsCommon)
 local Url = CoreScriptsCommon.Url
-local gameSettings = UserSettings().GameSettings
-local Players = game:GetService("Players")
+local GameSettings = ChatTranslationOptionsServices.GameSettings
+local Players = ChatTranslationOptionsServices.Players
 local LocalPlayer = Players.LocalPlayer
 local Utility = require(RobloxGui.Modules.Settings.Utility)
 local CoreScriptsInitializer = require(CorePackages.Workspace.Packages.CoreScriptsInitializer)
@@ -16,6 +17,9 @@ local RobloxTranslator = require(CorePackages.Workspace.Packages.RobloxTranslato
 local defineFastFlag = game:DefineFastFlag("FixChatLanguageSwitcherLabel", false)
 local GetFStringChatTranslationEnabledLocales = require(RobloxGui.Modules.Flags.GetFStringChatTranslationEnabledLocales)
 local engineFeature = game:GetEngineFeature("TextChatServiceSettingsSaved")
+
+local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagChatTranslationReadsUserGameSettings = SharedFlags.FFlagChatTranslationReadsUserGameSettings
 
 local formatByKey = RobloxTranslator:FormatByKey("Feature.SettingsHub.LanguageSelection.Unavailable")
 
@@ -64,7 +68,7 @@ return function(state, data, callback)
 
 		local v3 = nil
 
-		local chatTranslationLocale = gameSettings.ChatTranslationLocale
+		local chatTranslationLocale = GameSettings.ChatTranslationLocale
 
 		if chatTranslationLocale ~= "" then
 			for k, v4 in locales do
@@ -89,7 +93,7 @@ return function(state, data, callback)
 			TextChatService.ChatTranslationEnabled = false
 			v3 = 1
 		else
-			gameSettings.ChatTranslationLocale = locales[v3]
+			GameSettings.ChatTranslationLocale = locales[v3]
 		end
 
 		LocalPlayer:SetChatTranslationSettingsLocaleId(locales[v3])
@@ -123,24 +127,29 @@ return function(state, data, callback)
 		state.ChatLanguageSelectorFrame.LayoutOrder = data.ChatLanguageSelectorFrame
 
 		local function onChatSelectionIndexUpdated(p)
-			local chatTranslationLocale2 = gameSettings.ChatTranslationLocale
+			local chatTranslationLocale2 = GameSettings.ChatTranslationLocale
 			local chatTranslationLocale3 = locales[p]
-			gameSettings.ChatTranslationLocale = chatTranslationLocale3
+			GameSettings.ChatTranslationLocale = chatTranslationLocale3
 			LocalPlayer:SetChatTranslationSettingsLocaleId(chatTranslationLocale3)
 			locale_id = chatTranslationLocale3
 			callback("chat_translation_locale", chatTranslationLocale2, chatTranslationLocale3)
 		end
 
 		state.ChatLanguageSelectorMode.IndexChanged:connect(onChatSelectionIndexUpdated)
+		local v4
 
-		local v4 = TextChatService.ChatTranslationToggleEnabled and 1 or 2
+		if FFlagChatTranslationReadsUserGameSettings then
+			v4 = GameSettings.ChatTranslationToggleEnabled
+		else
+			v4 = TextChatService.ChatTranslationToggleEnabled
+		end
 
 		local chatTranslationToggleFrame, chatTranslationToggleLabel, chatTranslationToggleEnabler = Utility:AddNewRow(
 			state,
 			RobloxTranslator:FormatByKey("Feature.SettingsHub.Chat.TranslationToggleSetting"),
 			"Selector",
 			{ "On", "Off" },
-			v4
+			v4 and 1 or 2
 		)
 		state.ChatTranslationToggleFrame = chatTranslationToggleFrame
 		state.ChatTranslationToggleLabel = chatTranslationToggleLabel
@@ -150,11 +159,17 @@ return function(state, data, callback)
 
 		state.ChatTranslationToggleEnabler.IndexChanged:connect(function(p)
 			local chatTranslationToggleEnabled2 = p == 1
-			local chatTranslationToggleEnabled = TextChatService.ChatTranslationToggleEnabled
+			local chatTranslationToggleEnabled
+
+			if FFlagChatTranslationReadsUserGameSettings then
+				chatTranslationToggleEnabled = GameSettings.ChatTranslationToggleEnabled
+			else
+				chatTranslationToggleEnabled = TextChatService.ChatTranslationToggleEnabled
+			end
 
 			if chatTranslationToggleEnabled2 ~= chatTranslationToggleEnabled then
 				if engineFeature then
-					gameSettings.ChatTranslationToggleEnabled = chatTranslationToggleEnabled2
+					GameSettings.ChatTranslationToggleEnabled = chatTranslationToggleEnabled2
 				else
 					TextChatService.ChatTranslationToggleEnabled = chatTranslationToggleEnabled2
 				end
@@ -164,10 +179,17 @@ return function(state, data, callback)
 				})
 			end
 		end)
+		local v5
 
-		local v5 = TextChatService.ChatTranslationEnabled and 1 or 2
+		if FFlagChatTranslationReadsUserGameSettings then
+			v5 = GameSettings.ChatTranslationEnabled
+		else
+			v5 = TextChatService.ChatTranslationEnabled
+		end
 
-		if v5 == 2 then
+		local v6 = v5 and 1 or 2
+
+		if v6 == 2 then
 			state.ChatLanguageSelectorFrame.Visible = false
 			state.ChatTranslationToggleFrame.Visible = false
 		end
@@ -177,7 +199,7 @@ return function(state, data, callback)
 			RobloxTranslator:FormatByKey("Feature.SettingsHub.Chat.TranslationSetting"),
 			"Selector",
 			{ "On", "Off" },
-			v5
+			v6
 		)
 		state.ChatTranslationFrame = chatTranslationFrame
 		state.ChatTranslationLabel = chatTranslationLabel
@@ -187,10 +209,16 @@ return function(state, data, callback)
 
 		state.ChatTranslationEnabler.IndexChanged:connect(function(p)
 			local chatTranslationEnabled2 = p == 1
-			local chatTranslationEnabled = TextChatService.ChatTranslationEnabled
+			local chatTranslationEnabled
+
+			if FFlagChatTranslationReadsUserGameSettings then
+				chatTranslationEnabled = GameSettings.ChatTranslationEnabled
+			else
+				chatTranslationEnabled = TextChatService.ChatTranslationEnabled
+			end
 
 			if engineFeature then
-				gameSettings.ChatTranslationEnabled = chatTranslationEnabled2
+				GameSettings.ChatTranslationEnabled = chatTranslationEnabled2
 			else
 				TextChatService.ChatTranslationEnabled = chatTranslationEnabled2
 			end

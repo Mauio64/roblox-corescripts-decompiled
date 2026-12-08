@@ -10,20 +10,11 @@ local useDesignTokens = Style.useDesignTokens
 local getFFlagFixConnectTabSearchBarHeight = dependencies.GetFFlagFixConnectTabSearchBarHeight
 
 local React = require(parent.React)
-
-local SharedFlags = require(parent.SharedFlags)
-local FFlagAppThemeHalloween2026FriendsBackground = SharedFlags.FFlagAppThemeHalloween2026FriendsBackground
 local ThemeBackground = require(parent.ThemeBackground)
 local useThemeBackground = ThemeBackground.useThemeBackground
 local function FriendsLandingHeaderBarPresentational(props)
 	local size_2400 = useDesignTokens().Size.Size_2400
-	local v
-
-	if FFlagAppThemeHalloween2026FriendsBackground then
-		v = useThemeBackground() ~= nil
-	else
-		v = false
-	end
+	local v = useThemeBackground() ~= nil
 
 	local createElement = React.createElement
 	local v2 = {

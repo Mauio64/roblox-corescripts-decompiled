@@ -1,1 +1,3 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi"))
+return require("@luauforge/bundled/dKZ").makeActionCreator("ReceivedUserCountryCode", function(p2)
+	return { countryCode = p2 }
+end)

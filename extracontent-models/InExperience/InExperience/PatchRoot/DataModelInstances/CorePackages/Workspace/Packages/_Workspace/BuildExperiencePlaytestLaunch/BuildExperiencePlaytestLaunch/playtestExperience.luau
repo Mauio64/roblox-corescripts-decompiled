@@ -1,7 +1,8 @@
 local Players = game:GetService("Players")
 local TeleportService = game:GetService("TeleportService")
 
-local parent = script:FindFirstAncestor("BuildExperiencePlaytestLaunch").Parent
+local BuildExperiencePlaytestLaunch = script:FindFirstAncestor("BuildExperiencePlaytestLaunch")
+local parent = BuildExperiencePlaytestLaunch.Parent
 local SharedFlags = require(parent.SharedFlags)
 local teamCreateUtils = require(script.Parent.teamCreateUtils)
 
@@ -16,6 +17,7 @@ local teleportToPlace = require(script.Parent.teleportToPlace)
 local Debug = CreatorAgentChat.debug
 local FFlagBuildExperienceLibrary = SharedFlags.FFlagBuildExperienceLibrary
 local FFlagLuaAppPrivatePlaytestEarlyTesting = SharedFlags.FFlagLuaAppPrivatePlaytestEarlyTesting
+local FFlagBuildModeLaunchKeepsWrittenPayload = require(BuildExperiencePlaytestLaunch.Flags.FFlagBuildModeLaunchKeepsWrittenPayload)
 
 local function isAlreadyInPlace(p: number, p2: number): boolean -- 1 equivalent call inferred from this helper
 	return p2 ~= 0 and p2 == p
@@ -90,7 +92,13 @@ local function playtestExperience(placeId: number, source: string, data): string
 			v = listenForTeleportFailure(fn) -- inferred equivalent call
 		end
 
-		BuildModeLaunch:set()
+		local v2
+
+		if FFlagBuildModeLaunchKeepsWrittenPayload then
+			v2 = placeId
+		end
+
+		BuildModeLaunch:set(nil, v2)
 		teleportToPlace(placeId)
 		return "teleport_pending"
 	end

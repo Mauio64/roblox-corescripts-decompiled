@@ -1,3 +1,4 @@
+local HttpService = game:GetService("HttpService")
 local LocalizationService = game:GetService("LocalizationService")
 
 local CreatorCredit = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/DataHydration/CreatorCredit")
@@ -36,12 +37,14 @@ local function useCreatorCreditBalanceChipViewModel()
 
 	if FFlagBuildExperienceAdsAndRobuxTelemetry then
 		v9 = React.useCallback(function()
+			local guid = HttpService:GenerateGUID(false)
 			sendBuildExperienceEvent("BUY_ROBUX_CLICK", {}, {
 				context = "creator_credit_balance_chip",
-				isInExperience = game.GameId == 0 and "false" or "true"
+				isInExperience = game.GameId == 0 and "false" or "true",
+				buyRobuxAttemptId = guid
 			})
 
-			v8()
+			v8({ id = guid, context = "creator_credit_balance_chip" })
 		end, { v8 })
 	end
 

@@ -1,9 +1,4 @@
 local MomentsCreation = script:FindFirstAncestor("MomentsCreation")
-local parent = MomentsCreation.Parent
-
-local MomentsCommon = require(parent.MomentsCommon)
-
-local FFlagMomentsCreationBackCta = MomentsCommon.Flags.FFlagMomentsCreationBackCta
 
 local FFlagMomentsTextOverlayDragToDeleteRefinement = require(MomentsCreation.Flags.FFlagMomentsTextOverlayDragToDeleteRefinement)
 
@@ -42,8 +37,8 @@ local CreationFlowStrings = {
 	PublishingAllowComments = "Feature.Moments.Label.AllowComments",
 	PublishingCtaContinue = "Feature.Moments.Action.Continue",
 	PublishingCtaPrimary = "Feature.Moments.Action.Post",
-	PublishingCtaReturn = FFlagMomentsCreationBackCta and "Feature.Moments.Action.Back" or "Feature.Moments.Action.Return",
-	PublishingCtaSecondary = FFlagMomentsCreationBackCta and "Feature.Moments.Action.Back" or "Feature.Moments.Action.ReturnToEditing",
+	PublishingCtaReturn = "Feature.Moments.Action.Back",
+	PublishingCtaSecondary = "Feature.Moments.Action.Back",
 	PublishingDescription = "Feature.Moments.Description.PublishMoment",
 	StayFriendlyModeration = "Feature.Moments.Label.StayFriendlyModeration"
 }

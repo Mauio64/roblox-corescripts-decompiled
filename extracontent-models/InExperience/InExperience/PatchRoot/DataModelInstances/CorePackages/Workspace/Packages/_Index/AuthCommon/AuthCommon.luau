@@ -1,5 +1,6 @@
 local Enums = require(script.Enums)
 local Experiments = require(script.Experiments)
+require(script.Utils.getPasskeyAssertion)
 
 local AuthCommon = {
 	["jest.config"] = nil,

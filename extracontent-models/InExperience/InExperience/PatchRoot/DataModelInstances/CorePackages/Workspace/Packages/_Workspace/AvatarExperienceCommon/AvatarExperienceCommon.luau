@@ -55,6 +55,7 @@ local CatalogSubcategoryKey = require(script.Enums.CatalogSubcategoryKey)
 local NoPriceStatus = require(script.Enums.NoPriceStatus)
 local ItemPurchaseActionTypeEnum = require(script.Enums.ItemPurchaseActionTypeEnum)
 local FullView = require(script.Enums.FullView)
+local LookTryOnRigPolicy = require(script.Enums.LookTryOnRigPolicy)
 local WearTimeFilter = require(script.Enums.WearTimeFilter)
 local SpecialFeatureFilter = require(script.Enums.SpecialFeatureFilter)
 
@@ -150,6 +151,7 @@ AvatarExperienceCommon.Enums = {
 	CatalogCategoryKeys = CatalogCategoryKey,
 	CatalogSubcategoryKeys = CatalogSubcategoryKey,
 	FullView = FullView,
+	LookTryOnRigPolicy = LookTryOnRigPolicy,
 	WearTimeFilter = WearTimeFilter,
 	SpecialFeatureFilter = SpecialFeatureFilter,
 	DiscountTypeEnum = require(script.Enums.DiscountType)

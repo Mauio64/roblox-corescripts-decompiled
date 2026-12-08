@@ -59,9 +59,8 @@ local defineFastString4 = game:DefineFastString("DebugMomentsFeatureList", "")
 local defineFastFlag5 = game:DefineFastFlag("GuacAppPolicyDisableSignupCheckbox", false)
 local defineFastFlag6 = game:DefineFastFlag("FlyoutDisablePremiumEntrypoint1", false)
 local defineFastFlag7 = game:DefineFastFlag("GuacDisableBlackbirdEntrypoints", false)
-local defineFastFlag8 = game:DefineFastFlag("FlyoutEnableGiftcardsWithRedeem", false)
 
-local defineFastFlag9 = game:DefineFastFlag("DebugForceShowIllegalContentReportingUI", false)
+local defineFastFlag8 = game:DefineFastFlag("DebugForceShowIllegalContentReportingUI", false)
 local FFlagExpChatUseGuacForFOMOUpsell = SharedFlags.FFlagExpChatUseGuacForFOMOUpsell
 local FFlagExpChatUseGuacForCrossAgeChat = SharedFlags.FFlagExpChatUseGuacForCrossAgeChat
 local FFlagEnableAndroidTvAppPolicies = SharedFlags.FFlagEnableAndroidTvAppPolicies
@@ -69,18 +68,16 @@ local FFlagEnableCoreContentAccountType = SharedFlags.FFlagEnableCoreContentAcco
 local FFlagEnableCoreContentBadge = SharedFlags.FFlagEnableCoreContentBadge
 local FFlagEnableFlyoutUncheckedBadge = SharedFlags.FFlagEnableFlyoutUncheckedBadge
 local FFlagEnableNonFlyoutUncheckedBadge = SharedFlags.FFlagEnableNonFlyoutUncheckedBadge
-local GetFFlagEnableAccountSwitcherUncheckedBadge = SharedFlags.GetFFlagEnableAccountSwitcherUncheckedBadge
-local FFlagShowGameAgeRating = SharedFlags.FFlagShowGameAgeRating
-local FFlagDefaultKidsToDarkTheme = SharedFlags.FFlagDefaultKidsToDarkTheme
 local FFlagLuaAppSupportDisablePlayableWhenLoading = SharedFlags.FFlagLuaAppSupportDisablePlayableWhenLoading
 local FFlagAppNavMyStatsTab = SharedFlags.FFlagAppNavMyStatsTab
 local FFlagAppChatOnConsoles = SharedFlags.FFlagAppChatOnConsoles
-local defineFastFlag10 = game:DefineFastFlag("UseOriginalPlatformChatPolicy", false)
+local defineFastFlag9 = game:DefineFastFlag("UseOriginalPlatformChatPolicy", false)
 local FFlagFriendsChatEnableConversationConsent = SharedFlags.FFlagFriendsChatEnableConversationConsent
 local FFlagFriendsChatDiscloseUpdateSecondVersion = SharedFlags.FFlagFriendsChatDiscloseUpdateSecondVersion
 local FFlagFriendsChatHasFriendsGate = SharedFlags.FFlagFriendsChatHasFriendsGate
 local FFlagAddPinExperienceTargetDestinationGUACPolicy = SharedFlags.FFlagAddPinExperienceTargetDestinationGUACPolicy
 local FFlagFlyoutGateLearnPlace = SharedFlags.FFlagFlyoutGateLearnPlace
+local FFlagFriendsChatSuggestedUsers = SharedFlags.FFlagFriendsChatSuggestedUsers
 
 game:DefineFastFlag("BehaviorCollectionControlEnabled", false)
 
@@ -137,7 +134,7 @@ local function AppFeaturePolicies(rawPolicy)
 			return rawPolicy.SearchBar or false
 		end,
 		getMorePageContent = function()
-			if defineFastFlag10 then
+			if defineFastFlag9 then
 				return rawPolicy.MorePageContent
 			end
 
@@ -438,6 +435,9 @@ local function AppFeaturePolicies(rawPolicy)
 		end,
 		getCanSeeChatTerminology = function()
 			return rawPolicy.canSeeChatTerminology or false
+		end,
+		getPartyChatReactionsEligible = function(): boolean
+			return rawPolicy.PartyChatReactionsEligible == true
 		end,
 		getAllowCameraMovements = function()
 			return getVRDefaultPolicy("AllowCameraMovements", false) -- inferred equivalent call
@@ -762,7 +762,7 @@ local function AppFeaturePolicies(rawPolicy)
 			return rawPolicy.DisableResellingCollectiblesForCompliance or false
 		end,
 		getShowIllegalContentReportingUI = function()
-			return defineFastFlag9 or rawPolicy.ShowIllegalContentReportingUI or false
+			return defineFastFlag8 or rawPolicy.ShowIllegalContentReportingUI or false
 		end,
 		getEligibleForContentPostFeed = function()
 			return rawPolicy.EligibleForContentPostFeed or false
@@ -794,7 +794,7 @@ local function AppFeaturePolicies(rawPolicy)
 			return false
 		end,
 		getCanUsePlatformChat = function()
-			if defineFastFlag10 then
+			if defineFastFlag9 then
 				return rawPolicy.CanUsePlatformChat or false
 			end
 
@@ -805,7 +805,7 @@ local function AppFeaturePolicies(rawPolicy)
 			return rawPolicy.CanUsePlatformChat or false
 		end,
 		getCanSeeChatTab = function()
-			if defineFastFlag10 then
+			if defineFastFlag9 then
 				return rawPolicy.CanSeeChatTab or false
 			end
 
@@ -820,7 +820,7 @@ local function AppFeaturePolicies(rawPolicy)
 				ContextCard = true,
 				ContextCardUkCopy = FFlagFriendsChatDiscloseUpdateSecondVersion,
 				ConversationConsent = FFlagFriendsChatEnableConversationConsent,
-				FriendCountGate = FFlagFriendsChatHasFriendsGate,
+				FriendCountGate = FFlagFriendsChatHasFriendsGate and not FFlagFriendsChatSuggestedUsers,
 				VR = false,
 				Console = false,
 				Gamepad = false
@@ -945,11 +945,7 @@ local function AppFeaturePolicies(rawPolicy)
 			return false
 		end,
 		getEnableGiftcardsWithRedeem = function()
-			if defineFastFlag8 then
-				return rawPolicy.EnableGiftcardsWithRedeem or false
-			end
-
-			return false
+			return rawPolicy.EnableGiftcardsWithRedeem or false
 		end,
 		getGiftCardSourceRefOverride = function()
 			return rawPolicy.GiftCardSourceRefOverride or ""
@@ -1054,11 +1050,17 @@ local function AppFeaturePolicies(rawPolicy)
 		getShowInContextPersonalizedRecommendationsFriendsAddFriendsPeopleYouMayKnow = function()
 			return rawPolicy.showInContextPersonalizedRecommendationsFriendsAddFriendsPeopleYouMayKnow or false
 		end,
+		getShowInContextPersonalizedRecommendationsHomePeopleYouMayKnow = function()
+			return rawPolicy.showInContextPersonalizedRecommendationsHomePeopleYouMayKnow or false
+		end,
 		getShowInContextPersonalizedRecommendationsFriendsAddFriendsSearch = function()
 			return rawPolicy.showInContextPersonalizedRecommendationsFriendsAddFriendsSearch or false
 		end,
 		getShowInContextPersonalizedRecommendationsSearchOmnisearchPeople = function()
 			return rawPolicy.showInContextPersonalizedRecommendationsSearchOmnisearchPeople or false
+		end,
+		getShowInContextPersonalizedRecommendationsExperienceDetailsStore = function()
+			return rawPolicy.showInContextPersonalizedRecommendationsExperienceDetailsStore or false
 		end,
 		getSupportCenterEnabled = GetFFlagEnableSupportCenter() and function()
 			return rawPolicy.SupportCenterEnabled or false
@@ -1082,21 +1084,14 @@ local function AppFeaturePolicies(rawPolicy)
 			return rawPolicy.ShowUncheckedBadge
 		end or nil,
 		getShowUncheckedBadgeForAccountSwitcher = function()
-			if GetFFlagEnableAccountSwitcherUncheckedBadge() then
-				return rawPolicy.ShowUncheckedBadge
-			end
-
-			return false
+			return rawPolicy.ShowUncheckedBadge
 		end,
-		getShowGameAgeRating = FFlagShowGameAgeRating and function()
+		getShowGameAgeRating = function()
 			return rawPolicy.ShowGameAgeRating or false
-		end or nil,
-		getShowBadgeOver12 = not FFlagShowGameAgeRating and function()
-			return rawPolicy.ShowBadgeOver12 or false
-		end or nil,
-		getDefaultTheme = FFlagDefaultKidsToDarkTheme and function()
+		end,
+		getDefaultTheme = function()
 			return rawPolicy.DefaultTheme
-		end or nil,
+		end,
 		getDevicePreferencesPersistentPresenceVariant = fFlagMacMenuBarContentUpdates and function()
 			return rawPolicy.DevicePreferencesPersistentPresenceVariant
 		end or nil,
@@ -1111,6 +1106,9 @@ local function AppFeaturePolicies(rawPolicy)
 		end or nil,
 		getCanViewBuildComingSoon = function()
 			return rawPolicy.CanViewBuildComingSoon or false
+		end,
+		getEnableInAppFeedbackAbuseReport = function()
+			return rawPolicy.EnableInAppFeedbackAbuseReport or false
 		end,
 		getShouldFullscreenElementsIgnoreSafeArea = function()
 			return rawPolicy.ShouldFullscreenElementsIgnoreSafeArea or false

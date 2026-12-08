@@ -2,6 +2,7 @@ local BuilderIcons = require("@game/CorePackages/Workspace/Packages/_Workspace/M
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/Foundation")
 local MomentsCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/MomentsCommon")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/React")
+local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags")
 
 local button = Foundation.Button
 local foundationProvider = Foundation.FoundationProvider
@@ -39,16 +40,24 @@ local function renderMedia(media, small)
 		)
 	else
 		local v5 = media.kind == "momentsIcon"
+		local v6 = SharedFlags.FFlagMomentsPostFeedbackM2 and media.kind == "moderated"
 		local createElement = React.createElement
 
 		local createElement2 = React.createElement
-		local v11 = if v5 then BuilderIcons.Icon.Moments else BuilderIcons.Icon.ArrowSpinClockwiseDashed
+		local v12
+
+		if v5 then
+			v12 = BuilderIcons.Icon.Moments
+		else
+			v12 = if v6 then BuilderIcons.Icon.TriangleExclamation else BuilderIcons.Icon.ArrowSpinClockwiseDashed
+		end
+
 		return createElement(view, {
 			LayoutOrder = 1,
 			tag = "row align-x-center align-y-center size-1200-1200 radius-small bg-shift-200",
-			testId = v5 and "moments-post-status-card-moments-icon" or "moments-post-status-card-unavailable"
+			testId = v5 and "moments-post-status-card-moments-icon" or v6 and "moments-post-status-card-moderated" or "moments-post-status-card-unavailable"
 		}, {
-			Icon = createElement2(icon, { name = v11, size = iconSize.Large })
+			Icon = createElement2(icon, { name = v12, size = iconSize.Large })
 		})
 	end
 end

@@ -1,5 +1,5 @@
-local module = require("@luauforge/deferred/gUN")
-local module2 = require("@luauforge/bundled/dZn")
+local module = require("@luauforge/bundled/hcY")
+local module2 = require("@luauforge/bundled/eju")
 
 return function()
 	return function(object)

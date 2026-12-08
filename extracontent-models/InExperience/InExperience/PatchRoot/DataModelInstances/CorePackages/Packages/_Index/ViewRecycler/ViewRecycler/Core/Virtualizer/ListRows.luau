@@ -1,5 +1,7 @@
 local Flags = require(script:FindFirstAncestor("ViewRecycler").Flags)
 local FFlagViewRecyclerReact084 = Flags.FFlagViewRecyclerReact084
+local Flags2 = require(script:FindFirstAncestor("ViewRecycler").Flags)
+local FFlagViewRecyclerReact085 = Flags2.FFlagViewRecyclerReact085
 local ViewRecycler = script:FindFirstAncestor("ViewRecycler")
 
 require(ViewRecycler.Core.DataSource)
@@ -227,6 +229,8 @@ local function createListRows(data)
 	local v12 = false
 	local set = {}
 
+	local arriving2 = false
+
 	local v13 = nil
 	local v14 = frozen
 
@@ -239,6 +243,10 @@ local function createListRows(data)
 	end
 
 	local function noteDataChange(p)
+		if FFlagViewRecyclerReact085 then
+			arriving2 = flag2 and #v > 0
+		end
+
 		for _, change in p.changes do
 			local kind = change.type
 
@@ -282,7 +290,7 @@ local function createListRows(data)
 		end
 	end
 
-	local function publish(state, itemLayout, canvasPlacement, viewportPlacement, contentStartOffset: number): boolean
+	local function publish(state, itemLayout, canvasPlacement, viewportPlacement, contentStartOffset: number, arriving: boolean): boolean
 		local state2 = state.state
 		local assignment = state.assignment
 
@@ -295,6 +303,7 @@ local function createListRows(data)
 			and state2.canvasPlacement == canvasPlacement
 			and state2.viewportPlacement == viewportPlacement
 			and state2.contentStartOffset == contentStartOffset
+			and state2.arriving == arriving
 			and state.record.itemView == state.view
 		then
 			return false
@@ -307,7 +316,8 @@ local function createListRows(data)
 			itemLayout = itemLayout,
 			canvasPlacement = canvasPlacement,
 			viewportPlacement = viewportPlacement,
-			contentStartOffset = contentStartOffset
+			contentStartOffset = contentStartOffset,
+			arriving = arriving
 		})
 
 		state.state = frozen5
@@ -350,7 +360,8 @@ local function createListRows(data)
 			side = false,
 			epoch = epoch,
 			entered = true,
-			changed = true
+			changed = true,
+			arriving = arriving2
 		}
 
 		count2 += 1
@@ -411,23 +422,23 @@ local function createListRows(data)
 		return replace(data2, item, itemViewType) -- inferred equivalent call
 	end
 
-	local function restate(data2)
-		local state = data2.state
+	local function restate(state)
+		local state2 = state.state
 		local itemLayout
 
-		if state ~= nil then
-			itemLayout = state.itemLayout
+		if state2 ~= nil then
+			itemLayout = state2.itemLayout
 		end
 
-		local v26 = v25[data2.key]
-		local index = data2.index
+		local v26 = v25[state.key]
+		local index = state.index
 
 		if index == nil then
 			itemLayout = resolveLayout({
 				startOffset = 0,
 				length = v26 == nil and 0 or v26.mainAxisLength or 0
 			}, itemLayout, true)
-		elseif itemLayout == nil or v17 or state.index ~= index then
+		elseif itemLayout == nil or v17 or state2.index ~= index then
 			if v24 == nil or not (v18 <= index and index <= v19) then
 				itemLayout = resolveLayout(layout.getItemLayout(index), itemLayout)
 			else
@@ -438,17 +449,38 @@ local function createListRows(data)
 		local v27 = frozen2
 		local v28
 
-		if not (v26 == nil and (state == nil or state.canvasPlacement == frozen2)) then
-			v27, v28 = resolvePlacement(v26, v15, state)
+		if not (v26 == nil and (state2 == nil or state2.canvasPlacement == frozen2)) then
+			v27, v28 = resolvePlacement(v26, v15, state2)
 		end
 
-		if publish(data2, itemLayout, v27, v28, v16) then
-			if data2.entered then
+		if state.arriving then
+			local isItemMeasured = layout.isItemMeasured
+			local arriving
+
+			if index == nil then
+				arriving = false
+			else
+				arriving = not state.side
+
+				if arriving then
+					if isItemMeasured == nil then
+						arriving = false
+					else
+						arriving = not isItemMeasured(index)
+					end
+				end
+			end
+
+			state.arriving = arriving
+		end
+
+		if publish(state, itemLayout, v27, v28, v16, state.arriving) then
+			if state.entered then
 				records = table.isfrozen(records) and {} or records
-				table.insert(records, data2.record)
+				table.insert(records, state.record)
 			else
 				records2 = table.isfrozen(records2) and {} or records2
-				table.insert(records2, data2.record)
+				table.insert(records2, state.record)
 			end
 		end
 	end
@@ -539,6 +571,7 @@ local function createListRows(data)
 		end
 
 		v11 = false
+		arriving2 = false
 		local v26 = slotBinder.releaseAll()
 		v = {}
 		v2 = {}
@@ -587,6 +620,7 @@ local function createListRows(data)
 			local v28 = next(set) ~= nil
 
 			if flag2 and not v11 and not flag3 and not v17 and not v26 and not v27 and not v28 and plan == v10 then
+				arriving2 = false
 				return nil, nil
 			end
 
@@ -602,49 +636,49 @@ local function createListRows(data)
 			local v32 = {}
 			table.clear(v21)
 			count2 = 0
-			local v34 = not flag2 or not v3 or v11
-			local v35 = v34 or v17 or v26
+			local v35 = not flag2 or not v3 or v11
+			local v36 = v35 or v17 or v26
 
-			if v34 then
-				local v36
+			if v35 then
+				local v37
 
 				if not (v11 or flag2) then
-					v36 = v13
+					v37 = v13
 				end
 
 				for i = v18, v19 do
-					local v37
+					local v38
 
-					if v36 == nil or not (v14.firstIndex <= i and i <= v14.lastIndex) then
-						v37 = dataSource.getItemKey(i)
+					if v37 == nil or not (v14.firstIndex <= i and i <= v14.lastIndex) then
+						v38 = dataSource.getItemKey(i)
 					else
-						v37 = v36[i - v14.firstIndex + 1]
+						v38 = v37[i - v14.firstIndex + 1]
 					end
 
-					local v38 = v4[v37]
+					local v39 = v4[v38]
 
-					if v38 == nil then
+					if v39 == nil then
 						local item = dataSource.getItem(i)
-						local v39 = i - v18 + 1
-						v30[v39] = enter(v37, i, item, data.getItemViewType(item, i)) -- inferred equivalent call
+						local v40 = i - v18 + 1
+						v30[v40] = enter(v38, i, item, data.getItemViewType(item, i)) -- inferred equivalent call
 					else
-						claim(v38, v37) -- inferred equivalent call
-						v38.index = i
-						v38.side = false
-						v30[i - v18 + 1] = v38
+						claim(v39, v38) -- inferred equivalent call
+						v39.index = i
+						v39.side = false
+						v30[i - v18 + 1] = v39
 					end
 				end
 
-				for _, v37 in v4 do
-					if v37.epoch ~= epoch then
-						table.insert(v32, v37)
+				for _, v38 in v4 do
+					if v38.epoch ~= epoch then
+						table.insert(v32, v38)
 					end
 				end
 			else
 				local firstIndex = v6.firstIndex
 				local lastIndex = v6.lastIndex
-				local v36 = math.max(firstIndex, v18)
-				local v37 = math.min(lastIndex, v19)
+				local v37 = math.max(firstIndex, v18)
+				local v38 = math.min(lastIndex, v19)
 
 				for i = firstIndex, math.min(lastIndex, v18 - 1) do
 					table.insert(v32, v[i - firstIndex + 1])
@@ -654,26 +688,26 @@ local function createListRows(data)
 					table.insert(v32, v[i - firstIndex + 1])
 				end
 
-				for _, v38 in v2 do
-					table.insert(v32, v38)
+				for _, v39 in v2 do
+					table.insert(v32, v39)
 				end
 
-				if v36 <= v37 then
-					table.move(v, v36 - firstIndex + 1, v37 - firstIndex + 1, v36 - v18 + 1, v30)
+				if v37 <= v38 then
+					table.move(v, v37 - firstIndex + 1, v38 - firstIndex + 1, v37 - v18 + 1, v30)
 
-					for i = v36 - v18 + 1, v37 - v18 + 1 do
-						local v38 = v30[i]
-						v38.epoch = epoch
-						v38.entered = false
-						v38.changed = false
+					for i = v37 - v18 + 1, v38 - v18 + 1 do
+						local v39 = v30[i]
+						v39.epoch = epoch
+						v39.entered = false
+						v39.changed = false
 					end
 				end
 
-				for i = v18, math.min(v19, v36 - 1) do
+				for i = v18, math.min(v19, v37 - 1) do
 					v30[i - v18 + 1] = enterIndex(i)
 				end
 
-				for i = math.max(v18, v37 + 1), v19 do
+				for i = math.max(v18, v38 + 1), v19 do
 					v30[i - v18 + 1] = enterIndex(i)
 				end
 			end
@@ -687,23 +721,23 @@ local function createListRows(data)
 					end
 				end
 
-				local v36 = v4[retainedItem.key]
+				local v37 = v4[retainedItem.key]
 
-				if v36 == nil then
+				if v37 == nil then
 					local item = dataSource.getItem(retainedItem.index)
-					local v37 = enter( -- inferred equivalent call
+					local v38 = enter( -- inferred equivalent call
 						retainedItem.key,
 						retainedItem.index,
 						item,
 						data.getItemViewType(item, retainedItem.index)
 					)
+					v38.side = true
+					table.insert(v31, v38)
+				else
+					claim(v37, retainedItem.key) -- inferred equivalent call
+					v37.index = retainedItem.index
 					v37.side = true
 					table.insert(v31, v37)
-				else
-					claim(v36, retainedItem.key) -- inferred equivalent call
-					v36.index = retainedItem.index
-					v36.side = true
-					table.insert(v31, v36)
 				end
 			end
 
@@ -715,11 +749,11 @@ local function createListRows(data)
 					continue
 				end
 
-				local v36 = v4[additionalItem.key]
-				local v37
+				local v37 = v4[additionalItem.key]
+				local v38
 
-				if v36 == nil then
-					v37 = {
+				if v37 == nil then
+					v38 = {
 						key = additionalItem.key,
 						value = pinnedItem.value,
 						viewType = pinnedItem.itemViewType,
@@ -727,15 +761,16 @@ local function createListRows(data)
 						side = false,
 						epoch = epoch,
 						entered = true,
-						changed = true
+						changed = true,
+						arriving = arriving2
 					}
 					count2 += 1
-					table.insert(v20, v37)
+					table.insert(v20, v38)
 				else
-					claim(v36, additionalItem.key) -- inferred equivalent call
+					claim(v37, additionalItem.key) -- inferred equivalent call
 
-					if v36.viewType == pinnedItem.itemViewType then
-						if v36.value ~= pinnedItem.value then
+					if v37.viewType == pinnedItem.itemViewType then
+						if v37.value ~= pinnedItem.value then
 							table.insert(v20, {
 								key = additionalItem.key,
 								value = pinnedItem.value,
@@ -743,68 +778,69 @@ local function createListRows(data)
 							})
 						end
 
-						v37 = v36
+						v38 = v37
 					else
 						local value = pinnedItem.value
 						local itemViewType = pinnedItem.itemViewType
-						table.insert(v21, v36.key)
-						v37 = {
-							key = v36.key,
+						table.insert(v21, v37.key)
+						v38 = {
+							key = v37.key,
 							value = value,
 							viewType = itemViewType,
-							index = v36.index,
+							index = v37.index,
 							side = false,
 							epoch = epoch,
 							entered = true,
-							changed = true
+							changed = true,
+							arriving = arriving2
 						}
 						count2 += 1
-						table.insert(v20, v37)
+						table.insert(v20, v38)
 
-						v37.side = v36.side
+						v38.side = v37.side
 					end
 				end
 
-				v37.index = nil
-				v37.side = true
-				v37.pinnedPosition = position
-				v37.pinnedRevision = additionalItem.identity.revision
-				table.insert(v31, v37)
+				v38.index = nil
+				v38.side = true
+				v38.pinnedPosition = position
+				v38.pinnedRevision = additionalItem.identity.revision
+				table.insert(v31, v38)
 			end
 
 			if flag3 then
-				for k, v36 in v30 do
-					v30[k] = reread(v36, false) or v36
+				for k, v37 in v30 do
+					v30[k] = reread(v37, false) or v37
 				end
 
-				for k, v36 in v31 do
-					v31[k] = reread(v36, false) or v36
+				for k, v37 in v31 do
+					v31[k] = reread(v37, false) or v37
 				end
 			elseif v28 then
 				for k in set do
-					local v36 = v4[k]
+					local v37 = v4[k]
 
-					if not (v36 ~= nil and v36.epoch == epoch) then
+					if not (v37 ~= nil and v37.epoch == epoch) then
 						continue
 					end
 
-					local v37 = reread(v36, true)
+					local v38 = reread(v37, true)
 
-					if v37 == nil then
+					if v38 == nil then
 						continue
 					end
 
-					if v36.side then
-						v31[table.find(v31, v36)] = v37
+					if v37.side then
+						v31[table.find(v31, v37)] = v38
 					else
-						v30[v36.index - v18 + 1] = v37
+						v30[v37.index - v18 + 1] = v38
 					end
 				end
 			end
 
-			for _, v36 in v32 do
-				if v36.epoch ~= epoch then
-					table.insert(v21, v36.key)
+			for _, v37 in v32 do
+				if v37.epoch ~= epoch then
+					table.insert(v21, v37.key)
 				end
 			end
 
@@ -818,98 +854,98 @@ local function createListRows(data)
 				end
 			end
 
-			local v36 = slotBinder.apply(v21, v20)
+			local v37 = slotBinder.apply(v21, v20)
 
-			for _, v37 in v21 do
-				local v38 = v4[v37]
-				v4[v37] = nil
-				v5[v38.view] = nil
+			for _, v38 in v21 do
+				local v39 = v4[v38]
+				v4[v38] = nil
+				v5[v39.view] = nil
 			end
 
-			for _, v37 in v36.entered do
-				v4[v37.key] = v37
-				v5[v37.view] = v37
+			for _, v38 in v37.entered do
+				v4[v38.key] = v38
+				v5[v38.view] = v38
 			end
 
-			for _, v37 in v36.updated do
-				v37.changed = true
+			for _, v38 in v37.updated do
+				v38.changed = true
 			end
 
 			if FFlagViewRecyclerReact084 and visibleRange ~= nil and isReadyOnAssignment ~= nil then
 				keepReadyViewsAhead(v30, visibleRange, v7 == nil and 0 or math.sign(v15 - v7))
 			end
 
-			local reassigned = #v21 - #v36.departed
+			local reassigned = #v21 - #v37.departed
 
 			records = frozen3
 			records2 = frozen3
 
 			v24 = nil
 
-			if v29 > 1 and layout.getItemLayouts ~= nil and (v35 and (v17 or not flag2) or v29 < count2 * 2) then
-				local v38 = table.create(v29)
-				layout.getItemLayouts(v18, v19, v38)
-				v24 = v38
+			if v29 > 1 and layout.getItemLayouts ~= nil and (v36 and (v17 or not flag2) or v29 < count2 * 2) then
+				local v39 = table.create(v29)
+				layout.getItemLayouts(v18, v19, v39)
+				v24 = v39
 			end
 
 			v25 = plan.placements
 			local placements = v10.placements
 
-			if v35 then
-				for _, v38 in v30 do
-					restate(v38)
+			if v36 then
+				for _, v39 in v30 do
+					restate(v39)
 				end
 			else
-				for _, v38 in v30 do
-					if v38.entered or v38.changed then
-						restate(v38)
+				for _, v39 in v30 do
+					if v39.entered or v39.changed then
+						restate(v39)
 					end
 				end
 
 				for k in v25 do
-					local v38 = v4[k]
+					local v39 = v4[k]
 
-					if v38 == nil or (v38.side or v38.entered or v38.changed) then
+					if v39 == nil or (v39.side or v39.entered or v39.changed) then
 						continue
 					end
 
-					restate(v38)
+					restate(v39)
 				end
 
 				for k in placements do
-					local v38 = v4[k]
+					local v39 = v4[k]
 
-					if not (v38 ~= nil and v25[k] == nil) then
+					if not (v39 ~= nil and v25[k] == nil) then
 						continue
 					end
 
-					if v38.side or v38.entered or v38.changed then
+					if v39.side or v39.entered or v39.changed then
 						continue
 					end
 
-					restate(v38)
+					restate(v39)
 				end
 			end
 
-			for _, v38 in v31 do
-				restate(v38)
+			for _, v39 in v31 do
+				restate(v39)
 			end
 
-			local v38 = #v30 ~= #v or (#v31 ~= #v2 or v27)
+			local v39 = #v30 ~= #v or (#v31 ~= #v2 or v27)
 
-			if not v38 and v34 then
-				for k, v40 in v30 do
-					if v[k] ~= v40 then
-						v38 = true
+			if not v39 and v35 then
+				for k, v41 in v30 do
+					if v[k] ~= v41 then
+						v39 = true
 						break
 					end
 				end
 			end
 
-			if not v38 then
-				for k, v40 in v31 do
-					if v2[k] ~= v40 then
-						v38 = true
+			if not v39 then
+				for k, v41 in v31 do
+					if v2[k] ~= v41 then
+						v39 = true
 						break
 					end
 				end
@@ -937,34 +973,35 @@ local function createListRows(data)
 			end
 
 			v13 = nil
+			arriving2 = false
 
-			local departed = v36.departed
+			local departed = v37.departed
 
-			if not v38 and #records == 0 and #records2 == 0 and #departed == 0 then
+			if not v39 and #records == 0 and #records2 == 0 and #departed == 0 then
 				return nil, nil
 			end
 
 			local records3 = table.create(#v + #v2)
 
-			for k, v39 in v do
-				records3[k] = v39.record
+			for k, v40 in v do
+				records3[k] = v40.record
 			end
 
-			local v39 = #v
+			local v40 = #v
 
-			for k, v40 in v2 do
-				records3[v39 + k] = v40.record
+			for k, v41 in v2 do
+				records3[v40 + k] = v41.record
 			end
 
 			mountedViews = table.freeze(records3)
 			local touched = #records + #records2 + #departed
-			local v41 = { entered = records, updated = records2, departed = departed }
+			local v42 = { entered = records, updated = records2, departed = departed }
 
 			if touched == 0 then
-				return v41, nil
+				return v42, nil
 			end
 
-			return v41, {
+			return v42, {
 				kind = Diagnostics.EventKind.ItemViewsSynchronized,
 				retained = #records3 - #records - #records2,
 				reassigned = reassigned,
@@ -999,6 +1036,7 @@ local function createListRows(data)
 				local state = item.state
 
 				if v26 ~= nil and measuresSameContent(v26.state, state) then -- inferred equivalent call
+					v12 = v12 or v26.arriving
 					table.insert(result, {
 						index = v26.index,
 						key = v26.key,

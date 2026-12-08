@@ -17,9 +17,7 @@ local getImageData = require("@game/CorePackages/Workspace/Packages/_Workspace/S
 
 local fFlagLuaAppSduiPersonalizedRecommendationsEntryPoint = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint
 local fFlagLuaAppEnableSduiHomePage = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppEnableSduiHomePage
-
-local defineFastFlag = game:DefineFastFlag("AddLayoutOrderToSduiSectionHeaderIconComponent", false)
-local defineFastFlag2 = game:DefineFastFlag("LuaAppSduiSeeAllArrowIconMigration2", false)
+local defineFastFlag = game:DefineFastFlag("LuaAppSduiSeeAllArrowIconMigration2", false)
 
 local function SduiSectionHeader(props)
 	local layoutOrder = props.layoutOrder
@@ -59,7 +57,7 @@ local function SduiSectionHeader(props)
 	local v13 = allowInteractionForDirectionalInput and (v12 or props.onSubtitleActivated ~= nil)
 	local v14
 
-	if defineFastFlag2 then
+	if defineFastFlag then
 		v14 = props.titleIcon
 
 		if
@@ -74,7 +72,7 @@ local function SduiSectionHeader(props)
 
 	local v15
 
-	if defineFastFlag and props.iconComponent then
+	if props.iconComponent then
 		v15 = React.createElement(view, { tag = "auto-xy", LayoutOrder = 2 }, {
 			IconComponent = props.iconComponent
 		})
@@ -173,7 +171,7 @@ local function SduiSectionHeader(props)
 		}
 
 		if allowInteractionForDirectionalInput then
-			if not defineFastFlag2 then
+			if not defineFastFlag then
 				v14 = props.titleIcon
 			end
 		else

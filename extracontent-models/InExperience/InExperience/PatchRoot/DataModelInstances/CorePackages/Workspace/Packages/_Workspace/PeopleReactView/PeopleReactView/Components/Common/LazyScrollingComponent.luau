@@ -6,10 +6,6 @@ local Signals = require(parent.Signals)
 local Foundation = require(parent.Foundation)
 local View = Foundation.View
 
-local PeopleService = require(parent.PeopleService)
-
-local fFlagEnablePeopleListLazyRender = PeopleService.getService("Flags").FFlagEnablePeopleListLazyRender
-
 local defineFastInt = game:DefineFastInt("PeoplePageLazyRenderThreshold", 100)
 
 function LazyScrollingComponent(props)
@@ -70,11 +66,11 @@ function LazyScrollingComponent(props)
 		return props.children
 	end
 
-	return React.createElement(View, {
-		tag = fFlagEnablePeopleListLazyRender and "size-full-0 auto-xy" or "auto-xy",
-		ref = ref,
-		LayoutOrder = props.placeholderLayoutOrder
-	}, { Placeholder = props.placeholder })
+	return React.createElement(
+		View,
+		{ tag = "size-full-0 auto-xy", ref = ref, LayoutOrder = props.placeholderLayoutOrder },
+		{ Placeholder = props.placeholder }
+	)
 end
 
 return React.memo(LazyScrollingComponent)

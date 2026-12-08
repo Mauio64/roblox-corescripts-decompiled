@@ -50,8 +50,13 @@ local SharedFlags2 = require(parent2.SharedFlags)
 local FFlagExpChatDictation = SharedFlags2.FFlagExpChatDictation
 local SharedFlags3 = require(parent2.SharedFlags)
 local FFlagMicIndicatorRequiresVoiceDevice = SharedFlags3.FFlagMicIndicatorRequiresVoiceDevice
+local FFlagFindVoiceChatDeviceByTag = require(Flags.FFlagFindVoiceChatDeviceByTag)
 local SharedFlags4 = require(parent2.SharedFlags)
 local FFlagFaeEnablesVoiceDevice = SharedFlags4.FFlagFaeEnablesVoiceDevice
+local SharedFlags5 = require(parent2.SharedFlags)
+local FFlagAgeCheckJoinIntentUnmutes = SharedFlags5.FFlagAgeCheckJoinIntentUnmutes
+local SharedFlags6 = require(parent2.SharedFlags)
+local FFlagHideMicWhileJoinVoiceShown = SharedFlags6.FFlagHideMicWhileJoinVoiceShown
 
 local defineFastString = game:DefineFastString("ConsoleVoiceIXPLayerName", "User.Communication.ConsoleVoice")
 
@@ -61,28 +66,45 @@ local defineFastFlag3 = game:DefineFastFlag("SendVoiceCapturedDuringVideoCapture
 
 game:DefineFastInt("VoiceRewarmReArmCount", 0)
 
-local SharedFlags5 = require(parent2.SharedFlags)
-local GetFFlagFixSeamlessVoiceIntegrationWithPrivateVoice = SharedFlags5.GetFFlagFixSeamlessVoiceIntegrationWithPrivateVoice
+local function findLocalVoiceChatAudioDeviceInput(localPlayer) -- 3 equivalent calls inferred from this helper
+	if Utils.canFindVoiceChatAudioDeviceInputByTag(VoiceChatService) then
+		return Utils.findVoiceChatAudioDeviceInput(localPlayer)
+	end
+
+	return localPlayer:FindFirstChildOfClass("AudioDeviceInput")
+end
+
+local function isLocalVoiceChatAudioDeviceInput(instance) -- 2 equivalent calls inferred from this helper
+	if instance.Player == Players.LocalPlayer then
+		return not Utils.canFindVoiceChatAudioDeviceInputByTag(VoiceChatService)
+			or Utils.isVoiceChatAudioDeviceInput(instance)
+	end
+
+	return false
+end
+
+local SharedFlags7 = require(parent2.SharedFlags)
+local GetFFlagFixSeamlessVoiceIntegrationWithPrivateVoice = SharedFlags7.GetFFlagFixSeamlessVoiceIntegrationWithPrivateVoice
 local GetFFlagLuaConsumePlayerModerated = require(Flags.GetFFlagLuaConsumePlayerModerated)
-local SharedFlags6 = require(parent2.SharedFlags)
-local GetFFlagLocalMutedNilFix = SharedFlags6.GetFFlagLocalMutedNilFix
+local SharedFlags8 = require(parent2.SharedFlags)
+local GetFFlagLocalMutedNilFix = SharedFlags8.GetFFlagLocalMutedNilFix
 local GetFFlagEnableVoiceReverseNudge = require(Flags.GetFFlagEnableVoiceReverseNudge)
 local GetFFlagClearUserFromRecentVoiceDataOnLeave = require(Flags.GetFFlagClearUserFromRecentVoiceDataOnLeave)
 local GetFIntVoiceUsersInteractionExpiryTimeSeconds = require(Flags.GetFIntVoiceUsersInteractionExpiryTimeSeconds)
-local SharedFlags7 = require(parent2.SharedFlags)
-local GetFFlagAvatarChatServiceEnabled = SharedFlags7.GetFFlagAvatarChatServiceEnabled
+local SharedFlags9 = require(parent2.SharedFlags)
+local GetFFlagAvatarChatServiceEnabled = SharedFlags9.GetFFlagAvatarChatServiceEnabled
 local GetFFlagVoiceChatServiceManagerUseAvatarChat = require(Flags.GetFFlagVoiceChatServiceManagerUseAvatarChat)
-local SharedFlags8 = require(parent2.SharedFlags)
-local GetFFlagJoinWithoutMicPermissions = SharedFlags8.GetFFlagJoinWithoutMicPermissions
+local SharedFlags10 = require(parent2.SharedFlags)
+local GetFFlagJoinWithoutMicPermissions = SharedFlags10.GetFFlagJoinWithoutMicPermissions
 local GetFFlagBatchVoiceParticipantsUpdates = require(Flags.GetFFlagBatchVoiceParticipantsUpdates)
 local GetFIntThrottleParticipantsUpdateMs = require(Flags.GetFIntThrottleParticipantsUpdateMs)
-local SharedFlags9 = require(parent2.SharedFlags)
-local GetFFlagSeamlessVoiceFTUX = SharedFlags9.GetFFlagSeamlessVoiceFTUX
+local SharedFlags11 = require(parent2.SharedFlags)
+local GetFFlagSeamlessVoiceFTUX = SharedFlags11.GetFFlagSeamlessVoiceFTUX
 local GetFFlagEnableFtuxExitOnMuteToggle = require(Flags.GetFFlagEnableFtuxExitOnMuteToggle)
 local GetFFlagEnableSeamlessVoiceFeature = require(Flags.GetFFlagEnableSeamlessVoiceFeature)
 local GetFFlagFixGetPlayerByUserIdStringCast = require(Flags.GetFFlagFixGetPlayerByUserIdStringCast)
-local SharedFlags10 = require(parent2.SharedFlags)
-local fFlagDebugShowAudioDeviceInputDebugger = SharedFlags10.GetFFlagDebugShowAudioDeviceInputDebugger()
+local SharedFlags12 = require(parent2.SharedFlags)
+local fFlagDebugShowAudioDeviceInputDebugger = SharedFlags12.GetFFlagDebugShowAudioDeviceInputDebugger()
 
 local defineFastString3 = game:DefineFastString("VoicePerformanceThrottlingIXPLayerName", "Voice.Performance")
 
@@ -104,30 +126,31 @@ local defineFastFlag6 = game:DefineFastFlag("VoiceChatMuteAllSyncMutedPlayers", 
 
 local engineFeature3 = game:GetEngineFeature("RbxAnalyticsServiceExposePlaySessionId")
 
-local SharedFlags11 = require(parent2.SharedFlags)
-local GetFFlagEnableVoiceChatMuteForVideoCaptures = SharedFlags11.GetFFlagEnableVoiceChatMuteForVideoCaptures
+local SharedFlags13 = require(parent2.SharedFlags)
+local GetFFlagEnableVoiceChatMuteForVideoCaptures = SharedFlags13.GetFFlagEnableVoiceChatMuteForVideoCaptures
 
 local v = defineFastFlag3 and GetFFlagEnableVoiceChatMuteForVideoCaptures()
 local GetFFlagDebugVoiceChatMicPermissionCliBypass = require(Flags.GetFFlagDebugVoiceChatMicPermissionCliBypass)
 
-local SharedFlags12 = require(parent2.SharedFlags)
-local GetFFlagEnableVoiceSignal = SharedFlags12.GetFFlagEnableVoiceSignal
-
-local SharedFlags13 = require(parent2.SharedFlags)
-local GetFFlagEnableInExpPhoneVoiceUpsellEntrypoints = SharedFlags13.GetFFlagEnableInExpPhoneVoiceUpsellEntrypoints
 local SharedFlags14 = require(parent2.SharedFlags)
-local GetFFlagVoiceChatClientRewriteMasterLua = SharedFlags14.GetFFlagVoiceChatClientRewriteMasterLua
+local GetFFlagEnableVoiceSignal = SharedFlags14.GetFFlagEnableVoiceSignal
 
 local SharedFlags15 = require(parent2.SharedFlags)
-local GetFFlagCheckUniversePlaceBeforeSuspending = SharedFlags15.GetFFlagCheckUniversePlaceBeforeSuspending
+local GetFFlagEnableInExpPhoneVoiceUpsellEntrypoints = SharedFlags15.GetFFlagEnableInExpPhoneVoiceUpsellEntrypoints
 local SharedFlags16 = require(parent2.SharedFlags)
-local FFlagEnablePartyVoiceChangersInLua = SharedFlags16.FFlagEnablePartyVoiceChangersInLua
+local GetFFlagVoiceChatClientRewriteMasterLua = SharedFlags16.GetFFlagVoiceChatClientRewriteMasterLua
+
 local SharedFlags17 = require(parent2.SharedFlags)
-local FFlagReactiveVoiceRestrictionsUFR = SharedFlags17.FFlagReactiveVoiceRestrictionsUFR
+local GetFFlagCheckUniversePlaceBeforeSuspending = SharedFlags17.GetFFlagCheckUniversePlaceBeforeSuspending
+local SharedFlags18 = require(parent2.SharedFlags)
+local FFlagEnablePartyVoiceChangersInLua = SharedFlags18.FFlagEnablePartyVoiceChangersInLua
+local SharedFlags19 = require(parent2.SharedFlags)
+local FFlagReactiveVoiceRestrictionsUFR = SharedFlags19.FFlagReactiveVoiceRestrictionsUFR
 local FFlagSkipVoiceInTeamCreateViewer = require(Flags.FFlagSkipVoiceInTeamCreateViewer)
 local GetFFlagCoreMicManagerRefactor = require(Flags.GetFFlagCoreMicManagerRefactor)
 local GetFFlagMicConsumerRegistry = require(Flags.GetFFlagMicConsumerRegistry)
 local FFlagMicSyncVoiceDeviceAcrossRejoin = require(Flags.FFlagMicSyncVoiceDeviceAcrossRejoin)
+local FFlagVoiceDeferJoinWhileAdPlaying = require(Flags.FFlagVoiceDeferJoinWhileAdPlaying)
 local MicInputManager
 
 if GetFFlagCoreMicManagerRefactor() then
@@ -226,7 +249,6 @@ local CoreVoiceManager = {
 	["available"] = nil,
 	["available"] = nil,
 	["available"] = nil,
-	["available"] = nil,
 	available = nil,
 	canUseServicePromise = nil,
 	userEligible = false,
@@ -240,7 +262,8 @@ local CoreVoiceManager = {
 	muteAll = false,
 	previousMutedState = nil,
 	permissionPromise = nil,
-	hasOptedToJoinVoiceOnAgeVerification = false
+	hasOptedToJoinVoiceOnAgeVerification = false,
+	_ageCheckJoinIntentPending = false
 }
 local permissionState
 
@@ -1033,8 +1056,17 @@ function CoreVoiceManager:SetupFAECompleteListener()
 			if self.hasOptedToJoinVoiceOnAgeVerification then
 				log:debug("FAE complete listener triggered, attempting voice rejoin")
 
-				if self:IsSeamlessVoice() then
+				if FFlagAgeCheckJoinIntentUnmutes and not self:IsSeamlessVoice() then
+					if self:_isValidAgeVerificationOverlayData(self._getShowAgeVerificationOverlayResult) then
+						self:emit("OnAgeCheckCompletedWithoutVoice")
+					end
+				elseif self:IsSeamlessVoice() then
 					log:debug("Opting-in user to voice")
+
+					if FFlagAgeCheckJoinIntentUnmutes then
+						self.hasOptedToJoinVoiceOnAgeVerification = false
+						self._ageCheckJoinIntentPending = true
+					end
 
 					if FFlagFaeEnablesVoiceDevice then
 						self:_enableVoiceThenRejoinWhenUserAudioEnabled()
@@ -1046,6 +1078,12 @@ function CoreVoiceManager:SetupFAECompleteListener()
 			end
 		end)
 	end
+end
+
+function CoreVoiceManager:ConsumeAgeCheckJoinIntent()
+	local ageCheckJoinIntentPending = self._ageCheckJoinIntentPending
+	self._ageCheckJoinIntentPending = false
+	return ageCheckJoinIntentPending
 end
 
 function CoreVoiceManager:_enableVoiceThenRejoinWhenUserAudioEnabled()
@@ -1982,7 +2020,11 @@ function CoreVoiceManager:SetupParticipantListeners()
 				local device
 
 				if localPlayer then
-					device = localPlayer:FindFirstChildOfClass("AudioDeviceInput")
+					if FFlagFindVoiceChatDeviceByTag then
+						device = findLocalVoiceChatAudioDeviceInput(localPlayer) -- inferred equivalent call
+					else
+						device = localPlayer:FindFirstChildOfClass("AudioDeviceInput")
+					end
 				end
 
 				self.micManager:RegisterConsumer({
@@ -2141,7 +2183,15 @@ function CoreVoiceManager:_onAudioDeviceInputAdded(instance)
 	self.audioDevices[instance] = self:CreateAudioDeviceData(instance)
 
 	if FFlagMicIndicatorRequiresVoiceDevice then
-		self:_setLocalAudioDevice(instance, instance.Player == Players.LocalPlayer)
+		local v5
+
+		if FFlagFindVoiceChatDeviceByTag then
+			v5 = isLocalVoiceChatAudioDeviceInput(instance) -- inferred equivalent call
+		else
+			v5 = instance.Player == Players.LocalPlayer
+		end
+
+		self:_setLocalAudioDevice(instance, v5)
 	end
 
 	self:emit("OnAudioDeviceInputAdded")
@@ -2150,14 +2200,18 @@ end
 
 function CoreVoiceManager:_registerVoiceConsumerWhenDeviceReady()
 	local localPlayer = Players.LocalPlayer
-	local audioDeviceInput
+	local v5
 
 	if localPlayer then
-		audioDeviceInput = localPlayer:FindFirstChildOfClass("AudioDeviceInput")
+		if FFlagFindVoiceChatDeviceByTag then
+			v5 = findLocalVoiceChatAudioDeviceInput(localPlayer) -- inferred equivalent call
+		else
+			v5 = localPlayer:FindFirstChildOfClass("AudioDeviceInput")
+		end
 	end
 
-	if audioDeviceInput or not VoiceChatService.UseNewAudioApi then
-		self:_registerVoiceConsumer(audioDeviceInput)
+	if v5 or not VoiceChatService.UseNewAudioApi then
+		self:_registerVoiceConsumer(v5)
 		return
 	end
 
@@ -2452,7 +2506,16 @@ function CoreVoiceManager:CreateAudioDeviceData(instance)
 		self:SetAndSyncActive(instance, false)
 	end
 
-	if v5 and self.localMuted ~= nil and self.localMuted ~= not instance.Active and not self.isInCall then
+	local v6 = FFlagHideMicWhileJoinVoiceShown and GetFFlagCoreMicManagerRefactor()
+
+	if v6 and v5 and self.localMuted ~= nil and not self.isInCall then
+		local shouldLocalAudioDeviceBeActive = self.micManager:_shouldLocalAudioDeviceBeActive()
+
+		if instance.Active ~= shouldLocalAudioDeviceBeActive then
+			log:debug("Mismatch between the mic state and device.Active")
+			self:SetAndSyncActive(instance, shouldLocalAudioDeviceBeActive)
+		end
+	elseif v5 and self.localMuted ~= nil and self.localMuted ~= not instance.Active and not self.isInCall then
 		log:debug("Mismatch between LocalMuted and device.Active")
 		local active = not self.localMuted
 		instance.Active = active
@@ -2481,6 +2544,13 @@ function CoreVoiceManager:CreateAudioDeviceData(instance)
 			if instance.Active and self.localMuted == nil then
 				log:debug("Player is still in connecting state, setting Active to false")
 				self:SetAndSyncActive(instance, false)
+			elseif v6 and self.localMuted ~= nil then
+				local shouldLocalAudioDeviceBeActive = self.micManager:_shouldLocalAudioDeviceBeActive()
+
+				if instance.Active ~= shouldLocalAudioDeviceBeActive then
+					log:debug("Mismatch between the mic state and device.Active")
+					self:SetAndSyncActive(instance, shouldLocalAudioDeviceBeActive)
+				end
 			elseif self.localMuted ~= nil and self.localMuted ~= not instance.Active then
 				log:debug("Mismatch between LocalMuted and device.Active")
 				self:SetAndSyncActive(instance, not self.localMuted)
@@ -2494,7 +2564,15 @@ function CoreVoiceManager:CreateAudioDeviceData(instance)
 		end
 
 		if FFlagMicIndicatorRequiresVoiceDevice then
-			self:_setLocalAudioDevice(instance, v5)
+			local v7
+
+			if FFlagFindVoiceChatDeviceByTag then
+				v7 = isLocalVoiceChatAudioDeviceInput(instance) -- inferred equivalent call
+			else
+				v7 = v5
+			end
+
+			self:_setLocalAudioDevice(instance, v7)
 		end
 
 		self:emit("OnDevicePlayerChanged")
@@ -2960,7 +3038,11 @@ function CoreVoiceManager:_registerVoiceChatConsumerOnJoined(p)
 	local device
 
 	if localPlayer then
-		device = localPlayer:FindFirstChildOfClass("AudioDeviceInput")
+		if FFlagFindVoiceChatDeviceByTag then
+			device = findLocalVoiceChatAudioDeviceInput(localPlayer) -- inferred equivalent call
+		else
+			device = localPlayer:FindFirstChildOfClass("AudioDeviceInput")
+		end
 	end
 
 	micManager:RegisterConsumer({ id = "voice_chat", consumerType = "VoiceChat", device = device })
@@ -3080,11 +3162,41 @@ function CoreVoiceManager:_setupEarlyAudioDeviceGuard()
 	end
 end
 
+function CoreVoiceManager:_waitForAdToStopPlaying(object)
+	if not object:IsAdPlaying() then
+		return Promise.resolve()
+	end
+
+	log:debug("Holding the voice join until the ad is done playing")
+	return Promise.new(function(callback, _, callback2)
+		local adPlayingChangedConnection = nil
+		adPlayingChangedConnection = object.AdPlayingChanged:Connect(function(flag: boolean)
+			if not flag then
+				adPlayingChangedConnection:Disconnect()
+				callback()
+			end
+		end)
+		callback2(function()
+			adPlayingChangedConnection:Disconnect()
+		end)
+	end)
+end
+
 function CoreVoiceManager:_asyncInit()
 	self:CheckCallState()
 	self:_setupEarlyAudioDeviceGuard()
 
-	return self:canUseServiceAsync():andThen(function(_)
+	local canUseServiceAsync = self:canUseServiceAsync()
+
+	if FFlagVoiceDeferJoinWhileAdPlaying then
+		canUseServiceAsync = canUseServiceAsync:andThen(function(p)
+			return self:_waitForAdToStopPlaying(Players):andThen(function()
+				return p
+			end)
+		end)
+	end
+
+	return canUseServiceAsync:andThen(function(_)
 		local v5
 
 		if game:GetEngineFeature("UseNewVoiceChatService") then

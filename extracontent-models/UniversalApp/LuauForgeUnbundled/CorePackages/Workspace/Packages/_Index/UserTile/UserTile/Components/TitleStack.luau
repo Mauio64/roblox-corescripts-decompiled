@@ -9,6 +9,8 @@ local Constants = require("@game/CorePackages/Workspace/Packages/_Index/UserTile
 local LayoutMode = require("@game/CorePackages/Workspace/Packages/_Index/UserTile/UserTile/Enums/LayoutMode")
 
 local TextKeys = require("@game/CorePackages/Workspace/Packages/_Index/UserTile/UserTile/TextKeys")
+local module7 = require("@game/CorePackages/Workspace/Packages/_Index/UserTile/UserTile/Components/InsigniaGroup/InsigniaGroup")
+local getInsigniaItems = require("@game/CorePackages/Workspace/Packages/_Index/UserTile/UserTile/Insignia/getInsigniaItems")
 
 local view = Foundation.View
 local text = Foundation.Text
@@ -24,24 +26,29 @@ local FFlagUserTileShowShimmerWhenLoading = require("@game/CorePackages/Workspac
 local fFlagUserTileShowBadges = require("@game/CorePackages/Workspace/Packages/_Workspace/UserTile/SharedFlags").FFlagUserTileShowBadges
 local fFlagEnableBlackbirdCheck = require("@game/CorePackages/Workspace/Packages/_Workspace/UserTile/SharedFlags").FFlagEnableBlackbirdCheck
 local fFlagHidePremiumIconography = require("@game/CorePackages/Workspace/Packages/_Workspace/UserTile/SharedFlags").FFlagHidePremiumIconography
-local fFlagEnableMobileGameJoinCard = require("@game/CorePackages/Workspace/Packages/_Workspace/UserTile/SharedFlags").FFlagEnableMobileGameJoinCard
-local fFlagUserTileAddContextualInfoIcon = require("@game/CorePackages/Workspace/Packages/_Workspace/UserTile/SharedFlags").FFlagUserTileAddContextualInfoIcon
-local defineFastFlag = game:DefineFastFlag("UserTileRemoveContextualInfoTag", false)
 local fFlagUserTileTitleStackAddExtraInfo = require("@game/CorePackages/Workspace/Packages/_Workspace/UserTile/SharedFlags").FFlagUserTileTitleStackAddExtraInfo
-local fFlagUserTileUnfilteredChatIndicator = require("@game/CorePackages/Workspace/Packages/_Workspace/UserTile/SharedFlags").FFlagUserTileUnfilteredChatIndicator
 local fFlagUnifyVerifiedBadgeComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/UserTile/SharedFlags").FFlagUnifyVerifiedBadgeComponent
 local fFlagSocialCarouselInGameTitleMarquee = require("@game/CorePackages/Workspace/Packages/_Workspace/UserTile/SharedFlags").FFlagSocialCarouselInGameTitleMarquee
 
-local v5 = { layoutOrder = 2 }
+local fFlagProfilePlatformUniformIdentityBadgeSize = require("@game/CorePackages/Workspace/Packages/_Workspace/UserTile/SharedFlags").FFlagProfilePlatformUniformIdentityBadgeSize
+local fFlagTrustedFriendStarEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/UserTile/SharedFlags").FFlagTrustedFriendStarEnabled
+
+local v5 = {
+	[iconSize.XSmall] = "gap-xxsmall",
+	[iconSize.Small] = "gap-xxsmall",
+	[iconSize.Medium] = "gap-xsmall"
+}
+
+local v6 = { layoutOrder = 2 }
 
 local function TitleStack(options)
-	local joined = llama.Dictionary.join(v5, options or {})
-	local v6 = useTokens()
-	local v7 = joined.layoutMode == LayoutMode.compact and "align-x-center" or "align-x-left"
-	local v8
+	local joined = llama.Dictionary.join(v6, options or {})
+	local v7 = useTokens()
+	local v8 = joined.layoutMode == LayoutMode.compact and "align-x-center" or "align-x-left"
+	local v9
 
 	if joined.titleIcon then
-		v8 = React.createElement(image, {
+		v9 = React.createElement(image, {
 			Image = joined.titleIcon,
 			tag = "size-300-300 radius-circle",
 			LayoutOrder = 1
@@ -49,145 +56,157 @@ local function TitleStack(options)
 	end
 
 	local subtitle = if typeof(joined.subtitle) == "string" then joined.subtitle else nil
-	local v9
-
-	if fFlagSocialCarouselInGameTitleMarquee and typeof(joined.subtitle) == "table" then
-		v9 = joined.subtitle
-	end
-
 	local v10
 
-	if joined.contextualInfo and not subtitle then
-		v10 = false
-	else
-		v10 = joined.layoutMode == LayoutMode.compact or subtitle ~= nil
+	if fFlagSocialCarouselInGameTitleMarquee and typeof(joined.subtitle) == "table" then
+		v10 = joined.subtitle
 	end
 
-	local v11 = (joined.titleStyle or v6.Typography.TitleMedium).FontSize - v6.Padding.XSmall * 2
-	local v12 = (joined.subtitleStyle or v6.Typography.BodyMedium).FontSize - v6.Padding.XSmall * 2
-	local v13 = (joined.contextualInfoStyle or v6.Typography.BodySmall).FontSize - v6.Padding.XSmall * 2
+	local v11
 
-	local v14 = not fFlagUserTileTitleStackAddExtraInfo and 0
-		or (joined.extraInfoStyle or v6.Typography.BodySmall).FontSize - v6.Padding.XSmall * 2
+	if joined.contextualInfo and not subtitle then
+		v11 = false
+	else
+		v11 = joined.layoutMode == LayoutMode.compact or subtitle ~= nil
+	end
 
-	local v15 = if FFlagUserTileShowShimmerWhenLoading then joined.layoutMode == LayoutMode.compact else nil
-	local v16, v17, v18, v19
+	local v12 = (joined.titleStyle or v7.Typography.TitleMedium).FontSize - v7.Padding.XSmall * 2
+	local v13 = (joined.subtitleStyle or v7.Typography.BodyMedium).FontSize - v7.Padding.XSmall * 2
+	local v14 = (joined.contextualInfoStyle or v7.Typography.BodySmall).FontSize - v7.Padding.XSmall * 2
+
+	local v15 = not fFlagUserTileTitleStackAddExtraInfo and 0
+		or (joined.extraInfoStyle or v7.Typography.BodySmall).FontSize - v7.Padding.XSmall * 2
+
+	local v16 = if FFlagUserTileShowShimmerWhenLoading then joined.layoutMode == LayoutMode.compact else nil
+	local v17, v18, v19, v20
 
 	if FFlagUserTileShowShimmerWhenLoading then
-		if v15 then
-			v16 = Constants.TITLE_SHIMMER_WIDTH_SCALE_COMPACT
-			v17 = Constants.SUBTITLE_SHIMMER_WIDTH_SCALE_COMPACT
-			v18 = Constants.CONTEXTUAL_INFO_SHIMMER_WIDTH_SCALE_COMPACT
-			v19 = Constants.EXTRA_INFO_SHIMMER_WIDTH_SCALE_COMPACT
+		if v16 then
+			v17 = Constants.TITLE_SHIMMER_WIDTH_SCALE_COMPACT
+			v18 = Constants.SUBTITLE_SHIMMER_WIDTH_SCALE_COMPACT
+			v19 = Constants.CONTEXTUAL_INFO_SHIMMER_WIDTH_SCALE_COMPACT
+			v20 = Constants.EXTRA_INFO_SHIMMER_WIDTH_SCALE_COMPACT
 		else
-			v16 = Constants.TITLE_SHIMMER_WIDTH_SCALE_WIDE
-			v17 = Constants.SUBTITLE_SHIMMER_WIDTH_SCALE_WIDE
-			v18 = Constants.CONTEXTUAL_INFO_SHIMMER_WIDTH_SCALE_WIDE
-			v19 = Constants.EXTRA_INFO_SHIMMER_WIDTH_SCALE_WIDE
+			v17 = Constants.TITLE_SHIMMER_WIDTH_SCALE_WIDE
+			v18 = Constants.SUBTITLE_SHIMMER_WIDTH_SCALE_WIDE
+			v19 = Constants.CONTEXTUAL_INFO_SHIMMER_WIDTH_SCALE_WIDE
+			v20 = Constants.EXTRA_INFO_SHIMMER_WIDTH_SCALE_WIDE
 		end
 	end
 
-	local v20 = FFlagUserTileShowShimmerWhenLoading and joined.layoutMode == LayoutMode.compact and "align-x-center" or "align-x-left"
+	local v21 = FFlagUserTileShowShimmerWhenLoading and joined.layoutMode == LayoutMode.compact and "align-x-center" or "align-x-left"
 
-	local v21 = joined.layoutMode == LayoutMode.compact and "size-full-0" or "grow"
+	local v22 = joined.layoutMode == LayoutMode.compact and "size-full-0" or "grow"
 
 	local customTextTruncation = joined.customTextTruncation or Enum.TextTruncate.AtEnd
-	local v22 = if fFlagEnableBlackbirdCheck then joined.isRobloxSubscriber == true else nil
+	local v23 = if fFlagEnableBlackbirdCheck then joined.isRobloxSubscriber == true else nil
 
-	local v23 = not fFlagHidePremiumIconography and (joined.isPremium and not v22)
+	local v24 = not fFlagHidePremiumIconography and (joined.isPremium and not v23)
 
-	local v24 = useLocalization({
+	local v25 = useLocalization({
 		trustedLabel = TextKeys.trustedLabel,
 		unfilteredChatLabel = TextKeys.unfilteredChatLabel
 	})
 
-	local v25 = fFlagUserTileUnfilteredChatIndicator and joined.shouldShowUnfilteredChatIndicator == true
+	local shouldShowUnfilteredChatIndicator = joined.shouldShowUnfilteredChatIndicator == true
 	local v26 = (joined.trustedConnectionIndicatorEnabled and joined.isTrustedConnection) == true
-	local v27 = not (subtitle == nil) and subtitle ~= ""
+	local v27 = fFlagTrustedFriendStarEnabled and joined.showInsignia == true
+	local v28 = not fFlagTrustedFriendStarEnabled or joined.showTrustedLabel ~= false
+	local v29 = v26 and v28
+	local v30 = joined.badgeSize == iconSize.XSmall and "XSmall"
+		or (joined.badgeSize == nil or joined.badgeSize == iconSize.Small) and "Small"
+		or "Medium"
+
+	local v31 = not v27 and "gap-xsmall" or v5[v30]
+	local v32 = not (subtitle == nil) and subtitle ~= ""
 
 	local createElement = React.createElement
-	local v29 = { tag = `{v21} auto-y col`, LayoutOrder = joined.layoutOrder }
-	local v31
+	local v34 = { tag = `{v22} auto-y col`, LayoutOrder = joined.layoutOrder }
+	local v36
 
 	if FFlagUserTileShowShimmerWhenLoading and joined.isTitleLoading then
-		v31 = React.createElement(
+		v36 = React.createElement(
 			view,
 			{
-				tag = `size-full-0 auto-y padding-xsmall {v20}`,
+				tag = `size-full-0 auto-y padding-xsmall {v21}`,
 				LayoutOrder = 1
 			},
 			{
 				TitleSkeleton = React.createElement(skeleton, {
-					Size = UDim2.new(v16, 0, 0, v11),
+					Size = UDim2.new(v17, 0, 0, v12),
 					radius = radius.Small
 				})
 			}
 		)
 	else
 		local createElement2 = React.createElement
-		local v33 = {
-			tag = `size-full-0 row auto-y gap-xxsmall align-y-center {v7}`,
+		local v38 = {
+			tag = `size-full-0 row auto-y gap-xxsmall align-y-center {v8}`,
 			LayoutOrder = 1
 		}
-		local v35
+		local v40
 
 		if fFlagProfilePlatformNewProfileHeader then
-			v35 = joined.title
+			v40 = joined.title
 
-			if v35 then
+			if v40 then
 				local createElement3 = React.createElement
-				local v37 = {
+				local v42 = {
 					tag = {
-						["row align-y-center gap-xsmall content-emphasis"] = true,
+						[`row align-y-center content-emphasis {v31}`] = true,
 						["auto-xy text-align-x-center"] = joined.layoutMode == LayoutMode.compact,
 						["auto-y size-full-0 text-align-x-left"] = joined.layoutMode == LayoutMode.wide
 					},
 					LayoutOrder = 2
 				}
 
-				local v38 = {
+				local v44 = {
 					Title = React.createElement(text, {
 						tag = {
 							["shrink content-default auto-xy"] = true,
 							["text-align-x-left"] = joined.layoutMode == LayoutMode.wide,
 							["text-align-x-center"] = joined.layoutMode == LayoutMode.compact
 						},
-						fontStyle = joined.titleStyle or v6.Typography.TitleMedium,
+						fontStyle = joined.titleStyle or v7.Typography.TitleMedium,
 						Text = joined.title,
 						LayoutOrder = 1,
 						RichText = true,
 						TextTruncate = customTextTruncation
 					}),
-					BadgesRow = 0
+					BadgesRow = 0,
+					InsigniaGroup = 0
 				}
-				local v39
+				local v45
 
-				if fFlagUserTileShowBadges then
+				if fFlagUserTileShowBadges and not v27 then
 					local createElement4 = React.createElement
-					local v41 = {
+					local v47 = {
 						tag = "row align-y-center auto-xy content-default gap-xxsmall",
 						["text-align-x-left"] = joined.layoutMode == LayoutMode.wide,
 						["text-align-x-center"] = joined.layoutMode == LayoutMode.compact,
 						LayoutOrder = 2
 					}
 
-					local v43 = joined.isVerified
+					local v49 = joined.isVerified
 
-					if v43 then
+					if v49 then
 						if fFlagUnifyVerifiedBadgeComponent then
-							v43 = React.createElement(module3, {
-								size = iconSize.Large,
+							local createElement5 = React.createElement
+
+							local v52 = if fFlagProfilePlatformUniformIdentityBadgeSize then joined.badgeSize or iconSize.Large else iconSize.Large
+							v49 = createElement5(module3, {
+								size = v52,
 								LayoutOrder = 2
 							})
 						else
-							v43 = React.createElement(
+							v49 = React.createElement(
 								view,
 								{ tag = "auto-xy content-default", LayoutOrder = 2 },
 								{
 									VerifiedBackplateIcon = React.createElement(Foundation.Icon, {
 										name = Foundation.Enums.IconName.VerifiedBackplate,
 										size = Foundation.Enums.IconSize.Large,
-										style = v6.Color.System.Emphasis,
+										style = v7.Color.System.Emphasis,
 										AnchorPoint = Vector2.new(0, 0),
 										Position = UDim2.fromScale(0, 0),
 										ZIndex = 1
@@ -208,41 +227,89 @@ local function TitleStack(options)
 						end
 					end
 
-					local v44 = if v22 then React.createElement(Foundation.Icon, {
-						name = Foundation.Enums.IconName.RobloxPlus,
-						size = Foundation.Enums.IconSize.Small,
-						style = v6.Color.Content.Emphasis,
-						LayoutOrder = 3
-					}) else nil
+					local v50
 
-					local v45 = if v23 then React.createElement(Foundation.Icon, {
-						name = Foundation.Enums.IconName.Premium,
-						size = Foundation.Enums.IconSize.Large,
-						LayoutOrder = 4
-					}) else nil
-					v39 = createElement4(view, v41, {
-						VerifiedBadge = v43,
-						SubscriptionBadge = v44,
-						PremiumBadge = v45,
-						AdminBadge = joined.isRobloxAdmin and React.createElement(Foundation.Icon, {
+					if v23 then
+						local createElement5 = React.createElement
+						local icon2 = Foundation.Icon
+						local v51 = {
+							name = Foundation.Enums.IconName.RobloxPlus,
+							size = 0,
+							style = 0,
+							LayoutOrder = 3
+						}
+
+						local v52 = if fFlagProfilePlatformUniformIdentityBadgeSize then joined.badgeSize or Foundation.Enums.IconSize.Small else Foundation.Enums.IconSize.Small
+						v51.size = v52
+
+						v51.style = v7.Color.Content.Emphasis
+						v50 = createElement5(icon2, v51)
+					end
+
+					local v51
+
+					if v24 then
+						local createElement5 = React.createElement
+						local icon2 = Foundation.Icon
+						local v52 = {
+							name = Foundation.Enums.IconName.Premium,
+							size = 0,
+							LayoutOrder = 4
+						}
+
+						local v53 = if fFlagProfilePlatformUniformIdentityBadgeSize then joined.badgeSize or Foundation.Enums.IconSize.Large else Foundation.Enums.IconSize.Large
+						v52.size = v53
+						v51 = createElement5(icon2, v52)
+					end
+
+					local v52 = joined.isRobloxAdmin
+
+					if v52 then
+						local createElement5 = React.createElement
+						local icon2 = Foundation.Icon
+						local v53 = {
 							name = Foundation.Enums.IconName.Tilt,
-							size = Foundation.Enums.IconSize.Large,
+							size = 0,
 							LayoutOrder = 5
-						})
+						}
+
+						local v54 = if fFlagProfilePlatformUniformIdentityBadgeSize then joined.badgeSize or Foundation.Enums.IconSize.Large else Foundation.Enums.IconSize.Large
+						v53.size = v54
+						v52 = createElement5(icon2, v53)
+					end
+
+					v45 = createElement4(view, v47, {
+						VerifiedBadge = v49,
+						SubscriptionBadge = v50,
+						PremiumBadge = v51,
+						AdminBadge = v52
 					})
 				end
 
-				v38.BadgesRow = v39
-				v35 = createElement3(view, v37, v38)
+				v44.BadgesRow = v45
+
+				local v46 = if v27 then React.createElement(module7, {
+					items = getInsigniaItems({
+						isTrustedConnection = v26,
+						isVerified = joined.isVerified,
+						isRobloxSubscriber = v23,
+						isRobloxAdmin = joined.isRobloxAdmin
+					}),
+					size = v30,
+					onActivated = joined.onInsigniaActivated,
+					layoutOrder = 2
+				}) else nil
+				v44.InsigniaGroup = v46
+				v40 = createElement3(view, v42, v44)
 			end
 		elseif joined.title then
-			v35 = React.createElement(text, {
+			v40 = React.createElement(text, {
 				tag = {
 					["content-emphasis"] = true,
 					["auto-xy text-align-x-center"] = joined.layoutMode == LayoutMode.compact,
 					["auto-y size-full-0 text-align-x-left"] = joined.layoutMode == LayoutMode.wide
 				},
-				fontStyle = joined.titleStyle or v6.Typography.TitleMedium,
+				fontStyle = joined.titleStyle or v7.Typography.TitleMedium,
 				Text = joined.title,
 				LayoutOrder = 2,
 				RichText = true,
@@ -250,49 +317,49 @@ local function TitleStack(options)
 			}) or nil
 		end
 
-		v31 = createElement2(view, v33, { TitleIcon = v8, TitleText = v35 })
+		v36 = createElement2(view, v38, { TitleIcon = v9, TitleText = v40 })
 	end
 
-	if not v9 then
+	if not v10 then
 		if FFlagUserTileShowShimmerWhenLoading and joined.isSubtitleLoading then
-			v9 = React.createElement(
+			v10 = React.createElement(
 				view,
 				{
-					tag = `size-full-0 auto-y padding-xsmall {v20}`,
+					tag = `size-full-0 auto-y padding-xsmall {v21}`,
 					LayoutOrder = 2
 				},
 				{
 					SubtitleSkeleton = React.createElement(skeleton, {
-						Size = UDim2.new(v17, 0, 0, v12),
+						Size = UDim2.new(v18, 0, 0, v13),
 						radius = radius.Small
 					})
 				}
 			)
-		elseif v10 or v25 then
+		elseif v11 or shouldShowUnfilteredChatIndicator then
 			local createElement2 = React.createElement
-			local v33 = {
+			local v38 = {
 				tag = {
 					["row auto-y size-full-0 align-y-center"] = true,
 					["align-x-center"] = joined.layoutMode == LayoutMode.compact,
 					["align-x-left"] = joined.layoutMode == LayoutMode.wide
 				},
 				LayoutOrder = 2,
-				onActivated = (fFlagProfilePlatformNewProfileHeader or fFlagEnableMobileGameJoinCard) and joined.onSubtitleClicked and function()
+				onActivated = joined.onSubtitleClicked and function()
 					joined.onSubtitleClicked()
 				end or nil,
-				stateLayer = (fFlagProfilePlatformNewProfileHeader or fFlagEnableMobileGameJoinCard) and joined.onSubtitleClicked and {
+				stateLayer = joined.onSubtitleClicked and {
 					affordance = stateLayerAffordance.None
 				} or nil
 			}
 
-			local v34 = {
+			local v39 = {
 				SubtitleText = React.createElement(text, {
 					tag = {
 						["auto-xy shrink content-default"] = true,
 						["text-align-x-center"] = joined.layoutMode == LayoutMode.compact,
 						["text-align-x-left"] = joined.layoutMode == LayoutMode.wide
 					},
-					fontStyle = joined.subtitleStyle or v6.Typography.BodyMedium,
+					fontStyle = joined.subtitleStyle or v7.Typography.BodyMedium,
 					Text = subtitle or "",
 					LayoutOrder = 1,
 					RichText = true,
@@ -302,60 +369,60 @@ local function TitleStack(options)
 				UnfilteredChatLabel = 0
 			}
 
-			local v35 = if joined.trustedConnectionIndicatorEnabled and joined.isTrustedConnection then React.createElement(text, {
+			local v40 = if v29 then React.createElement(text, {
 				tag = {
 					["auto-xy content-default"] = true,
 					["text-align-x-center"] = joined.layoutMode == LayoutMode.compact,
 					["text-align-x-left"] = joined.layoutMode == LayoutMode.wide
 				},
-				fontStyle = joined.subtitleStyle or v6.Typography.BodyMedium,
-				Text = (fFlagUserTileUnfilteredChatIndicator and not v27 and "" or " • ") .. v24.trustedLabel,
+				fontStyle = joined.subtitleStyle or v7.Typography.BodyMedium,
+				Text = (v32 and " • " or "") .. v25.trustedLabel,
 				LayoutOrder = 2,
 				RichText = true,
 				TextTruncate = customTextTruncation
 			}) else nil
-			v34.TCTextLabel = v35
+			v39.TCTextLabel = v40
 
-			local v36 = if v25 then React.createElement(text, {
+			local v41 = if shouldShowUnfilteredChatIndicator then React.createElement(text, {
 				tag = {
 					["auto-xy content-default"] = true,
 					["text-align-x-center"] = joined.layoutMode == LayoutMode.compact,
 					["text-align-x-left"] = joined.layoutMode == LayoutMode.wide
 				},
-				fontStyle = joined.subtitleStyle or v6.Typography.BodyMedium,
-				Text = ((v27 or v26) and " • " or "") .. v24.unfilteredChatLabel,
+				fontStyle = joined.subtitleStyle or v7.Typography.BodyMedium,
+				Text = ((v32 or v29) and " • " or "") .. v25.unfilteredChatLabel,
 				LayoutOrder = 3,
 				RichText = true,
 				TextTruncate = customTextTruncation
 			}) else nil
-			v34.UnfilteredChatLabel = v36
-			v9 = createElement2(view, v33, v34)
+			v39.UnfilteredChatLabel = v41
+			v10 = createElement2(view, v38, v39)
 		else
-			v9 = nil
+			v10 = nil
 		end
 	end
 
-	local v32
+	local v37
 
 	if FFlagUserTileShowShimmerWhenLoading and joined.isContextualInfoLoading then
-		v32 = React.createElement(
+		v37 = React.createElement(
 			view,
 			{
-				tag = `size-full-0 auto-y padding-xsmall {v20}`,
+				tag = `size-full-0 auto-y padding-xsmall {v21}`,
 				LayoutOrder = 3
 			},
 			{
 				ContextualInfoSkeleton = React.createElement(skeleton, {
-					Size = UDim2.new(v18, 0, 0, v13),
+					Size = UDim2.new(v19, 0, 0, v14),
 					radius = radius.Small
 				})
 			}
 		)
 	elseif joined.contextualInfo then
-		local v33
+		local v38
 
-		if fFlagUserTileAddContextualInfoIcon and joined.contextualInfoIcon then
-			v33 = React.createElement(view, {
+		if joined.contextualInfoIcon then
+			v38 = React.createElement(view, {
 				tag = {
 					["row align-y-center gap-xsmall size-full-0 auto-y"] = true,
 					["align-x-center"] = joined.layoutMode == LayoutMode.compact,
@@ -369,11 +436,8 @@ local function TitleStack(options)
 					LayoutOrder = 1
 				}),
 				ContextualInfoText = React.createElement(text, {
-					tag = {
-						["content-secondary shrink auto-xy"] = not defineFastFlag,
-						["shrink auto-xy"] = defineFastFlag
-					},
-					fontStyle = joined.contextualInfoStyle or v6.Typography.BodySmall,
+					tag = { ["shrink auto-xy"] = true },
+					fontStyle = joined.contextualInfoStyle or v7.Typography.BodySmall,
 					TextTruncate = customTextTruncation,
 					Text = joined.contextualInfo,
 					LayoutOrder = 2,
@@ -381,14 +445,13 @@ local function TitleStack(options)
 				})
 			})
 		else
-			v33 = React.createElement(text, {
+			v38 = React.createElement(text, {
 				tag = {
-					["auto-y size-full-0 content-secondary"] = not defineFastFlag,
-					["size-full-0 auto-y"] = defineFastFlag,
+					["size-full-0 auto-y"] = true,
 					["text-align-x-center"] = joined.layoutMode == LayoutMode.compact,
 					["text-align-x-left"] = joined.layoutMode == LayoutMode.wide
 				},
-				fontStyle = joined.contextualInfoStyle or v6.Typography.BodySmall,
+				fontStyle = joined.contextualInfoStyle or v7.Typography.BodySmall,
 				TextTruncate = customTextTruncation,
 				Text = joined.contextualInfo,
 				LayoutOrder = 3,
@@ -396,33 +459,33 @@ local function TitleStack(options)
 			})
 		end
 
-		v32 = v33 or nil
+		v37 = v38 or nil
 	end
 
-	local v33
+	local v38
 
 	if fFlagUserTileTitleStackAddExtraInfo and joined.isExtraInfoLoading then
-		v33 = React.createElement(
+		v38 = React.createElement(
 			view,
 			{
-				tag = `size-full-0 auto-y padding-xsmall {v20}`,
+				tag = `size-full-0 auto-y padding-xsmall {v21}`,
 				LayoutOrder = 4
 			},
 			{
 				ExtraInfoSkeleton = React.createElement(skeleton, {
-					Size = UDim2.new(v19, 0, 0, v14),
+					Size = UDim2.new(v20, 0, 0, v15),
 					radius = radius.Small
 				})
 			}
 		)
 	elseif fFlagUserTileTitleStackAddExtraInfo and joined.extraInfo then
-		v33 = React.createElement(text, {
+		v38 = React.createElement(text, {
 			tag = {
 				["size-full-0 auto-y"] = true,
 				["text-align-x-center"] = joined.layoutMode == LayoutMode.compact,
 				["text-align-x-left"] = joined.layoutMode == LayoutMode.wide
 			},
-			fontStyle = joined.extraInfoStyle or v6.Typography.BodySmall,
+			fontStyle = joined.extraInfoStyle or v7.Typography.BodySmall,
 			TextTruncate = customTextTruncation,
 			Text = joined.extraInfo,
 			LayoutOrder = 4,
@@ -434,11 +497,11 @@ local function TitleStack(options)
 		})
 	end
 
-	return createElement(view, v29, {
-		Title = v31,
-		Subtitle = v9,
-		ContextualInfo = v32,
-		ExtraInfo = v33
+	return createElement(view, v34, {
+		Title = v36,
+		Subtitle = v10,
+		ContextualInfo = v37,
+		ExtraInfo = v38
 	})
 end
 

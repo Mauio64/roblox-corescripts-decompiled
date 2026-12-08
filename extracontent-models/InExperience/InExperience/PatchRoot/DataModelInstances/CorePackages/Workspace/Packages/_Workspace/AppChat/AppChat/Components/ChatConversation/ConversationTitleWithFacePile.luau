@@ -19,15 +19,8 @@ local useLocalUserId = RobloxAppHooks.useLocalUserId
 local DataHydration = require(parent.DataHydration)
 local Signals = require(parent.Signals)
 local SignalsReact = require(parent.SignalsReact)
-local SharedFlags = require(parent.SharedFlags)
-local FFlagUserTileUnfilteredChatIndicator = SharedFlags.FFlagUserTileUnfilteredChatIndicator
-local v
 
-if FFlagUserTileUnfilteredChatIndicator then
-	v = DataHydration.TrustedConnections.TrustedConnectionsStore.get()
-else
-	v = nil
-end
+local v = DataHydration.TrustedConnections.TrustedConnectionsStore.get()
 
 return function(props)
 	local v2 = useTokens()
@@ -53,25 +46,22 @@ return function(props)
 	end
 
 	local v8 = useGetUserFromId(v7)
-	local v9
 
-	if FFlagUserTileUnfilteredChatIndicator then
-		local v10 = React.useMemo(function()
-			return Signals.createComputed(function(p)
-				if v7 == nil or v7 == "" then
-					return nil
-				end
+	local v9 = React.useMemo(function()
+		return Signals.createComputed(function(p)
+			if v7 == nil or v7 == "" then
+				return nil
+			end
 
-				return (v.getIsTrustedConnection(v7).data(p))
-			end)
-		end, { v7 })
-		v9 = SignalsReact.useSignalState(v10)
-	end
+			return (v.getIsTrustedConnection(v7).data(p))
+		end)
+	end, { v7 })
+	local v10 = SignalsReact.useSignalState(v9)
 
 	if v8 then
 		titleText = v4.title
 
-		if FFlagUserTileUnfilteredChatIndicator and v9 then
+		if v10 then
 			subtitleText = ""
 		else
 			subtitleText = `@{v8.name}`
@@ -94,7 +84,7 @@ return function(props)
 					onActivated = onActivated,
 					subtitleText = subtitleText,
 					trustedConnectionIndicatorEnabled = v6 and true or false,
-					shouldShowUnfilteredChatIndicator = FFlagUserTileUnfilteredChatIndicator and v4 ~= nil and v4.moderationType == ConversationChannels.ModerationType.TrustedComms and true or nil
+					shouldShowUnfilteredChatIndicator = v4 ~= nil and v4.moderationType == ConversationChannels.ModerationType.TrustedComms or nil
 				})
 			}
 		)

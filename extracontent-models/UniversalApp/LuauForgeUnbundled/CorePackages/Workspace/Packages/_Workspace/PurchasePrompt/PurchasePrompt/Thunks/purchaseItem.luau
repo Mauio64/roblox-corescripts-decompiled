@@ -45,7 +45,7 @@ local UnifiedPurchaseTelemetry = require("@game/CorePackages/Workspace/Packages/
 
 local fFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow
 
-local fFlagEnablePurchasePayloadInExperienceShop = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagEnablePurchasePayloadInExperienceShop
+local engineFeatureEnablePurchasePayload = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").EngineFeatureEnablePurchasePayload
 local fFlagEnableUnifiedPurchaseFlowForDevSubs = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagEnableUnifiedPurchaseFlowForDevSubs
 local FFlagMockDevSubPurchaseInStudio = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Flags/FFlagMockDevSubPurchaseInStudio")
 
@@ -57,7 +57,7 @@ local fFlagLuaAppsEnablePromptVIPServerPurchase = require("@game/CorePackages/Wo
 
 local v5 = { Network, Analytics, ExternalSettings }
 
-function LUAUFORGE_MODULE_GLOBALS_blr_isLuaPurchase(p2)
+function LUAUWEAVE_MODULE_GLOBALS_bmQ_isLuaPurchase(p2)
 	if p2 == nil then
 		return false
 	end
@@ -159,7 +159,7 @@ local function purchaseItem()
 					v11 = collectibleItemId
 				end
 
-				if LUAUFORGE_MODULE_GLOBALS_blr_isLuaPurchase(state2.productPayload) then
+				if LUAUWEAVE_MODULE_GLOBALS_bmQ_isLuaPurchase(state2.productPayload) then
 					if
 						FFlagMockDevSubPurchaseInStudio
 						and fFlagEnableUnifiedPurchaseFlowForDevSubs
@@ -250,7 +250,7 @@ local function purchaseItem()
 
 					local v12
 
-					if fFlagEnablePurchasePayloadInExperienceShop then
+					if engineFeatureEnablePurchasePayload then
 						local purchasePayload = state2.productPayload
 							and state2.productPayload.purchasePayload
 						v12 = mergeOfferIdsIntoPurchasePayload(purchasePayload, v10)
@@ -260,7 +260,7 @@ local function purchaseItem()
 						timedOptionDays = nil
 					end
 
-					if not fFlagEnablePurchasePayloadInExperienceShop then
+					if not engineFeatureEnablePurchasePayload then
 						v12 = nil
 					end
 

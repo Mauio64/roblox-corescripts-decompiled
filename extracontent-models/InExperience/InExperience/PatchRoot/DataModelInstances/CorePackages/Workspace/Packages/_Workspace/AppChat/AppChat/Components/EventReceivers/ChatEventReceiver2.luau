@@ -54,12 +54,15 @@ local multiGetConversationDetails = require(AppChat.Conversations.Thunks.multiGe
 local refreshConversationUnfilteredThreadsDetails = require(AppChat.Conversations.Thunks.refreshConversationUnfilteredThreadsDetails)
 
 local CommunicationChannelsTypes = require(script.Parent.CommunicationChannelsTypes)
+local handleMessageUpdated = require(script.Parent.handleMessageUpdated)
 require(script.Parent.UnfilteredThreadsTypes)
 local useChatTrustedConnectionsEvents = require(AppChat.Components.EventReceivers.useChatTrustedConnectionsEvents)
 local SharedFlags = require(parent.SharedFlags)
 local getFFlagDebugUnfilteredThreads = SharedFlags.getFFlagDebugUnfilteredThreads
 local FFlagAppChatPresenceStoreMigration = require(AppChat.Flags.FFlagAppChatPresenceStoreMigration)
 local FFlagAppChatUseSignalsForAppLoaded = require(AppChat.Flags.FFlagAppChatUseSignalsForAppLoaded)
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagAppChatEnableReactions = SharedFlags2.FFlagAppChatEnableReactions
 local GetAppLoadedStore = require(AppChat.Stores.GetAppLoadedStore)
 local SignalsReact = require(parent.SignalsReact)
 local useSignalState = SignalsReact.useSignalState
@@ -427,6 +430,8 @@ function ChatEventReceiver2(p)
 			else
 				fn6(channelId, data.Actor.Id == tostring(v6), tick()) -- inferred equivalent call
 			end
+		elseif FFlagAppChatEnableReactions and not v9 and data.Type == "MessageUpdated" then
+			handleMessageUpdated(data)
 		elseif data.Type == "ParticipantTyping" and data.IsTyping then
 			fn8(channelId, data.Actor.Id) -- inferred equivalent call
 		end
@@ -442,7 +447,8 @@ function ChatEventReceiver2(p)
 		fn,
 		empty,
 		fn6,
-		fn8
+		fn8,
+		v9
 	))
 
 	local v17 = useMemo(function()

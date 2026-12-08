@@ -4,20 +4,17 @@ local FriendsLandingHeaderBar = require("@game/CorePackages/Workspace/Packages/_
 local isFromConnectionsHub = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Navigator/isFromConnectionsHub")
 local Constants = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Common/Constants")
 
-local fFlagCreateConnectionsHub = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/SharedFlags").FFlagCreateConnectionsHub
 local FFlagFixFriendsListGapInConnectionsHub = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Flags/FFlagFixFriendsListGapInConnectionsHub")
 
 local extended = roact.PureComponent:extend("MainStackNavigatorConnector")
 
 function extended.render(p2)
-	local navigation = p2.props.navigation
-	local v5 = fFlagCreateConnectionsHub and isFromConnectionsHub(navigation)
-	local v6 = not (fFlagCreateConnectionsHub and v5)
+	local v5 = not isFromConnectionsHub(p2.props.navigation)
 
-	local v7 = roact.createElement(module, { navigation = p2.props.navigation })
+	local v6 = roact.createElement(module, { navigation = p2.props.navigation })
 
 	local createFragment = roact.createFragment
-	local v8 = {
+	local v7 = {
 		layout = roact.createElement("UIListLayout", {
 			SortOrder = Enum.SortOrder.LayoutOrder
 		}),
@@ -25,21 +22,21 @@ function extended.render(p2)
 		navigator = 0
 	}
 
-	local v9 = if v6 then roact.createElement(FriendsLandingHeaderBar, {
+	local v8 = if v5 then roact.createElement(FriendsLandingHeaderBar, {
 		navigation = p2.props.navigation
 	}) else nil
-	v8.topBar = v9
+	v7.topBar = v8
 
 	if FFlagFixFriendsListGapInConnectionsHub then
-		v7 = roact.createElement("Frame", {
-			Size = UDim2.new(1, 0, 1, not v6 and 0 or -Constants.TOP_BAR_HEIGHT),
+		v6 = roact.createElement("Frame", {
+			Size = UDim2.new(1, 0, 1, not v5 and 0 or -Constants.TOP_BAR_HEIGHT),
 			BackgroundTransparency = 1,
 			LayoutOrder = 1
-		}, { MainStackNavigator = v7 })
+		}, { MainStackNavigator = v6 })
 	end
 
-	v8.navigator = v7
-	return createFragment(v8)
+	v7.navigator = v6
+	return createFragment(v7)
 end
 
 extended.router = module.router

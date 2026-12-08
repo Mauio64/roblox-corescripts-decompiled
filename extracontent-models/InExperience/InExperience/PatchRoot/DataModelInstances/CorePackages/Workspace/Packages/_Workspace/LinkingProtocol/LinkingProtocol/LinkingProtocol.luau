@@ -6,7 +6,6 @@ require(parent.MessageBus)
 local Promise = require(parent.Promise)
 
 local getFFlagEnableToSwitchToSettingsAppWithRouteLua = require(script.Parent.Flags.getFFlagEnableToSwitchToSettingsAppWithRouteLua)
-local getFFlagEnableAdConsentAttribution = require(script.Parent.Flags.getFFlagEnableAdConsentAttribution)
 
 require(script.Parent.LinkingProtocolTypes)
 local DeepLinkSource = require(script.Parent.Enums.DeepLinkSource)
@@ -74,10 +73,6 @@ function LinkingProtocol.detectDeeplinkIntent(_, p: string)
 end
 
 function LinkingProtocol.adConsentResolved(_, p)
-	if not getFFlagEnableAdConsentAttribution() then
-		return
-	end
-
 	MessageBusService:Publish("Linking.adConsentResolved", p)
 end
 

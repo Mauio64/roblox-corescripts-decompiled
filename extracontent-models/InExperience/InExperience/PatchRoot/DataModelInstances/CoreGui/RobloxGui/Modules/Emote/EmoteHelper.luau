@@ -5,8 +5,17 @@ local CorePackages = game:GetService("CorePackages")
 local CoreScriptsInitializer = require(CorePackages.Workspace.Packages.CoreScriptsInitializer)
 local v = CoreScriptsInitializer.CoreLogger:new(script.Name)
 
+local FFlagEmoteHelperInjectableWait = require(script.Parent.Flags.FFlagEmoteHelperInjectableWait)
+
 EmoteHelper.EMOTE_LOOP_TRANSITION_WAIT_TIME = 0.3
 EmoteHelper.EMOTE_LOOP_WAIT_TIMEOUT = 5
+local wait2
+
+if FFlagEmoteHelperInjectableWait then
+	wait2 = wait
+end
+
+EmoteHelper.wait = wait2
 
 EmoteHelper.LegacyDefaultEmotes = {
 	wave = true,
@@ -89,7 +98,11 @@ local function waitForEmoteEventInternal(p, anyActiveDefaultChatTriggeredEmoteTr
 		local v2 = os.clock() - lastTime
 
 		while flag and v2 < EmoteHelper.EMOTE_LOOP_WAIT_TIMEOUT do
-			wait(EmoteHelper.EMOTE_LOOP_WAIT_TIMEOUT - v2)
+			if FFlagEmoteHelperInjectableWait then
+				EmoteHelper.wait(EmoteHelper.EMOTE_LOOP_WAIT_TIMEOUT - v2)
+			else
+				wait(EmoteHelper.EMOTE_LOOP_WAIT_TIMEOUT - v2)
+			end
 
 			v2 = os.clock() - lastTime
 		end
@@ -106,7 +119,12 @@ local function waitForEmoteEventInternal(p, anyActiveDefaultChatTriggeredEmoteTr
 	clearConnection(keyframeReachedConnection) -- inferred equivalent call
 
 	if p2 then
-		wait(EmoteHelper.EMOTE_LOOP_TRANSITION_WAIT_TIME)
+		if FFlagEmoteHelperInjectableWait then
+			EmoteHelper.wait(EmoteHelper.EMOTE_LOOP_TRANSITION_WAIT_TIME)
+		else
+			wait(EmoteHelper.EMOTE_LOOP_TRANSITION_WAIT_TIME)
+		end
+
 		local anyActiveDefaultChatTriggeredEmoteTrack2 = EmoteHelper.getAnyActiveDefaultChatTriggeredEmoteTrack(p)
 
 		if anyActiveDefaultChatTriggeredEmoteTrack2 then

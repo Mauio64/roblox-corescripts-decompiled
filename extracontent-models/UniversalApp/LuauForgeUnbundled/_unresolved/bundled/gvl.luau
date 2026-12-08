@@ -1,1 +1,4 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/RoactServiceTags/RoactServiceTags"))
+return {
+	AppsflyerIdTotalCounter = require("@luauforge/bundled/gvm"),
+	AppsflyerIdFailureCounter = require("@luauforge/bundled/gvq")
+}

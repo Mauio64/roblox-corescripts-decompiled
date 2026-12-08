@@ -15,9 +15,6 @@ local useLeaderboardStore = PlayerList.Hooks.useLeaderboardStore
 
 local TeamEntryView = require(parent.Components.PresentationCommon.TeamEntryView)
 
-local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagPlayerListFixLeaderstatsStacking = SharedFlags.FFlagPlayerListFixLeaderstatsStacking
-
 local function TeamEntryContainer(props)
 	local gameStatsList = useLeaderboardStore().getGameStatsList()
 	local stats = props.teamData.stats
@@ -27,33 +24,10 @@ local function TeamEntryContainer(props)
 	end)
 
 	local teamColor = SignalsReact.useSignalState(props.teamData.color)
-	local gameStatsCount
 
-	if not FFlagPlayerListFixLeaderstatsStacking then
-		gameStatsCount = SignalsReact.useSignalState(gameStatsList.getCount)
-	end
-
-	local teamStatsCount
-
-	if not FFlagPlayerListFixLeaderstatsStacking then
-		teamStatsCount = SignalsReact.useSignalState(stats.getCount)
-	end
-
-	local createElement = React.createElement
-
-	if FFlagPlayerListFixLeaderstatsStacking then
-		gameStatsCount = nil
-	end
-
-	if FFlagPlayerListFixLeaderstatsStacking then
-		teamStatsCount = nil
-	end
-
-	return createElement(TeamEntryView, {
+	return React.createElement(TeamEntryView, {
 		teamName = teamName,
 		teamColor = teamColor,
-		gameStatsCount = gameStatsCount,
-		teamStatsCount = teamStatsCount,
 		gameStats = gameStatsList,
 		teamStats = stats,
 		size = props.size,

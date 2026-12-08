@@ -9,6 +9,7 @@ local isSupportedTrialPeriodType = require("@game/CorePackages/Workspace/Package
 local FFlagSupportFreeTrial = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxSubscriptionPurchaseApp/RobloxSubscriptionPurchaseApp/Flags/FFlagSupportFreeTrial")
 local FFlagRobloxPlusDynamicFreeTrialLength = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxSubscriptionPurchaseApp/RobloxSubscriptionPurchaseApp/Flags/FFlagRobloxPlusDynamicFreeTrialLength")
 local FFlagEnablePlusReferralLegalDisclosure = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxSubscriptionPurchaseApp/RobloxSubscriptionPurchaseApp/Flags/FFlagEnablePlusReferralLegalDisclosure")
+local FFlagLegalDisclosureKeepPunctuationWithLink = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxSubscriptionPurchaseApp/RobloxSubscriptionPurchaseApp/Flags/FFlagLegalDisclosureKeepPunctuationWithLink")
 
 local fFlagSubscriptionSheetCampaignLocalizations = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxSubscriptionPurchaseApp/SharedFlags").FFlagSubscriptionSheetCampaignLocalizations
 
@@ -85,22 +86,30 @@ local function replaceQuotesOutsideTags(value)
 	return table.concat(v5)
 end
 
-local function prepareTermsAgreementRichText(value)
-	local function fn(p2)
-		local v5 = tonumber(p2, 16)
+local function attachPunctuationToLink(value)
+	return (value:gsub("</a>([%.,;:!%?%)]+)", "%1</a>"))
+end
 
-		if v5 == nil or v5 < 0 or v5 > 1114111 then
+local function prepareTermsAgreementRichText(value)
+	local v5 = decodeInlineRichTextEntities(value:gsub("\\u{(%x+)}", function(p2)
+		local v6 = tonumber(p2, 16)
+
+		if v6 == nil or v6 < 0 or v6 > 1114111 then
 			return ""
 		end
 
-		return utf8.char(v5)
+		return utf8.char(v6)
+	end))
+
+	if FFlagLegalDisclosureKeepPunctuationWithLink then
+		v5 = v5:gsub("</a>([%.,;:!%?%)]+)", "%1</a>")
 	end
 
 	if FFlagSupportFreeTrial then
-		return replaceQuotesOutsideTags(decodeInlineRichTextEntities(value:gsub("\\u{(%x+)}", fn)))
+		return replaceQuotesOutsideTags(v5)
 	end
 
-	return decodeInlineRichTextEntities(value:gsub("\\u{(%x+)}", fn))
+	return v5
 end
 
 local function fillDisclosureTemplate(value, p2)
@@ -210,9 +219,7 @@ local function LegalDisclosure(props)
 	end
 
 	local createElement = React.createElement
-	local v19
-
-	local function fn(p2)
+	local v19 = decodeInlineRichTextEntities(v16:gsub("\\u{(%x+)}", function(p2)
 		local v20 = tonumber(p2, 16)
 
 		if v20 == nil or v20 < 0 or v20 > 1114111 then
@@ -220,12 +227,14 @@ local function LegalDisclosure(props)
 		end
 
 		return utf8.char(v20)
+	end))
+
+	if FFlagLegalDisclosureKeepPunctuationWithLink then
+		v19 = v19:gsub("</a>([%.,;:!%?%)]+)", "%1</a>")
 	end
 
 	if FFlagSupportFreeTrial then
-		v19 = replaceQuotesOutsideTags(decodeInlineRichTextEntities(v16:gsub("\\u{(%x+)}", fn)))
-	else
-		v19 = decodeInlineRichTextEntities(v16:gsub("\\u{(%x+)}", fn))
+		v19 = replaceQuotesOutsideTags(v19)
 	end
 
 	return createElement(renderer, {

@@ -2,6 +2,8 @@ local parent = script.Parent
 
 require(parent.types)
 
+local FFlagLuaAppInterstitialAdEndCard = require(parent.Flags.FFlagLuaAppInterstitialAdEndCard)
+
 local defineFastInt = game:DefineFastInt("LuaAppInterstitialAdMeasurementThrottleHundredthsPercent", 10000)
 
 local function makeConfig(eventName: string, description: string)
@@ -27,7 +29,8 @@ for k, v2 in {
 	ImmersiveAdVideoResume = "The user resumed an interstitial ad.",
 	ImmersiveAdClickCTA = "The user tapped a clickable element of an interstitial ad.",
 	ImmersiveAdVideoGenericError = "An interstitial ad failed to load, render or play.",
-	ImmersiveAdUnload = "An interstitial ad left the screen."
+	ImmersiveAdUnload = "An interstitial ad left the screen.",
+	ImmersiveAdEndCardClose = FFlagLuaAppInterstitialAdEndCard and "An interstitial ad's end card closed: the user left it, or it joined the game by itself." or nil
 } do
 	v[k] = makeConfig(k, v2)
 end

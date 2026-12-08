@@ -11,6 +11,8 @@ local createSelectionStore = require(MomentsCreation.Stores.createSelectionStore
 local createDescriptionStore = require(MomentsCreation.Stores.createDescriptionStore)
 local createEditsStore = require(MomentsCreation.Stores.createEditsStore)
 local FFlagMomentsTTSDraftRestore = require(MomentsCreation.Flags.FFlagMomentsTTSDraftRestore)
+local FFlagMomentsAvatarMomentAutoAddMusic = require(MomentsCreation.Flags.FFlagMomentsAvatarMomentAutoAddMusic)
+local FFlagMomentsCreationGalleryExitAnalytics = MomentsCommon.Flags.FFlagMomentsCreationGalleryExitAnalytics
 
 local createComputed = Signals.createComputed
 local createSignal = Signals.createSignal
@@ -35,6 +37,21 @@ local function createCreationFlowStore()
 
 	local signal6, setTTSAudio = createSignal(nil)
 	local signal7, v3 = createSignal(nil)
+	local getMusicAutoAdd, setMusicAutoAdd
+
+	if FFlagMomentsAvatarMomentAutoAddMusic then
+		getMusicAutoAdd, setMusicAutoAdd = createSignal(nil)
+	else
+		setMusicAutoAdd = nil
+	end
+
+	local getGalleryPickedCapture, setGalleryPickedCapture
+
+	if FFlagMomentsCreationGalleryExitAnalytics then
+		getGalleryPickedCapture, setGalleryPickedCapture = createSignal(nil)
+	else
+		setGalleryPickedCapture = nil
+	end
 
 	local getTrimEdit = createComputed(function(p)
 		return editsStore.getMap(p).trim
@@ -75,6 +92,8 @@ local function createCreationFlowStore()
 		getActiveGeneration = signal5,
 		getTTSAudio = signal6,
 		getPendingRestoredVoice = signal7,
+		getGalleryPickedCapture = getGalleryPickedCapture,
+		getMusicAutoAdd = getMusicAutoAdd,
 		updateCurrentState = function(p)
 			navigationMachine.reset(p)
 		end,
@@ -114,6 +133,8 @@ local function createCreationFlowStore()
 		setActiveGeneration = setActiveGeneration,
 		setTTSAudio = setTTSAudio,
 		setPendingRestoredVoice = setPendingRestoredVoice,
+		setGalleryPickedCapture = setGalleryPickedCapture,
+		setMusicAutoAdd = setMusicAutoAdd,
 		onMusicSearchRetrieved = function(p)
 			v2(p)
 		end,
@@ -138,6 +159,14 @@ local function createCreationFlowStore()
 
 			if FFlagMomentsTTSDraftRestore then
 				setPendingRestoredVoice(nil) -- inferred equivalent call
+			end
+
+			if FFlagMomentsCreationGalleryExitAnalytics and setGalleryPickedCapture ~= nil then
+				setGalleryPickedCapture(nil)
+			end
+
+			if FFlagMomentsAvatarMomentAutoAddMusic and setMusicAutoAdd ~= nil then
+				setMusicAutoAdd(nil)
 			end
 		end
 	}

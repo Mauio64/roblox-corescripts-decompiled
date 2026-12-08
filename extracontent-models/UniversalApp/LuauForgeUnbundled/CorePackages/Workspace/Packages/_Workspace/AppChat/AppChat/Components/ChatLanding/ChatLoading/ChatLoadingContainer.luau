@@ -4,8 +4,6 @@ local withStyle = require("@game/CorePackages/Workspace/Packages/_Workspace/AppC
 local module2 = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ChatLoading/ChatLoadingIndicator")
 
 local fFlagAppIaScrollAway = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagAppIaScrollAway
-local FFlagAppThemeHalloween2026ChatBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppThemeHalloween2026ChatBackground")
-
 local extended = Roact.PureComponent:extend("ChatLoadingContainer")
 
 extended.defaultProps = {
@@ -19,18 +17,18 @@ function extended.render(p2)
 	local pageBackgroundTransparency = p2.props.pageBackgroundTransparency
 	return withStyle(function(p3)
 		local createElement = Roact.createElement
-		local v6 = {
-			Name = FFlagAppThemeHalloween2026ChatBackground and "ChatLoadingContainer" or nil,
+		local chatLoadingContainer = {
+			Name = "ChatLoadingContainer",
 			Size = UDim2.new(1, 0, 1, 0),
 			BackgroundColor3 = p3.Theme.BackgroundDefault.Color,
 			BackgroundTransparency = 0,
 			BorderSizePixel = 0,
 			ClipsDescendants = true
 		}
-		local v7 = if pageBackgroundTransparency == nil then p3.Tokens.Color.None.Transparency else pageBackgroundTransparency
-		v6.BackgroundTransparency = v7
+		local v6 = if pageBackgroundTransparency == nil then p3.Tokens.Color.None.Transparency else pageBackgroundTransparency
+		chatLoadingContainer.BackgroundTransparency = v6
 
-		local v8 = {
+		local v7 = {
 			UIListLayout = Roact.createElement("UIListLayout", {
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				HorizontalAlignment = Enum.HorizontalAlignment.Center,
@@ -40,12 +38,12 @@ function extended.render(p2)
 			ChatLoadingFrame = 0
 		}
 
-		local v9 = if fFlagAppIaScrollAway and p2.props.topPadding > 0 then Roact.createElement("UIPadding", {
+		local v8 = if fFlagAppIaScrollAway and p2.props.topPadding > 0 then Roact.createElement("UIPadding", {
 			PaddingTop = UDim.new(0, p2.props.topPadding)
 		}) else nil
-		v8.UIPadding = v9
+		v7.UIPadding = v8
 
-		v8.ChatLoadingFrame = Roact.createElement(
+		v7.ChatLoadingFrame = Roact.createElement(
 			"Frame",
 			{
 				Size = UDim2.new(1, 0, 1, 0),
@@ -60,7 +58,7 @@ function extended.render(p2)
 				})
 			}
 		)
-		return createElement("Frame", v6, v8)
+		return createElement("Frame", chatLoadingContainer, v7)
 	end)
 end
 

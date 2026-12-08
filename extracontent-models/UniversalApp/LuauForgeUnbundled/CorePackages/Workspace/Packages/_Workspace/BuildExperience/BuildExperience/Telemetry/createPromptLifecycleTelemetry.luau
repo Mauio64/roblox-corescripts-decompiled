@@ -1,3 +1,4 @@
+local FFlagBuildExperiencePromptIsInExperienceTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperiencePromptIsInExperienceTelemetry")
 local chatConstants = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Chat/chatConstants")
 local reportPromptFirstResponseLatency = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/reportPromptFirstResponseLatency")
 local sendBuildExperienceEvent = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/sendBuildExperienceEvent")
@@ -43,7 +44,7 @@ local function createPromptLifecycleTelemetry(callback)
 		return lifecycleParameters
 	end
 
-	local function reportStall(p2)
+	local function reportStall(PROMPT_STALL_SECONDS)
 		v8 = true
 
 		local lifecycleParameters = getLifecycleParameters()
@@ -51,7 +52,11 @@ local function createPromptLifecycleTelemetry(callback)
 
 		local v11 = v6
 		lifecycleParameters.idleMs = tostring(v11 == nil and 0 or math.max(0, (math.round((os.clock() - v11) * 1000))))
-		lifecycleParameters.thresholdSeconds = tostring(p2)
+		lifecycleParameters.thresholdSeconds = tostring(PROMPT_STALL_SECONDS)
+
+		if FFlagBuildExperiencePromptIsInExperienceTelemetry then
+			lifecycleParameters.isInExperience = game.GameId == 0 and "false" or "true"
+		end
 
 		sendBuildExperienceEvent("SEND_PROMPT_STALLED", callback(), lifecycleParameters)
 	end
@@ -69,20 +74,9 @@ local function createPromptLifecycleTelemetry(callback)
 
 			if v11 > 0 then
 				scheduleStallCheck(v11)
-				return
+			else
+				reportStall(PROMPT_STALL_SECONDS)
 			end
-
-			v8 = true
-
-			local lifecycleParameters = getLifecycleParameters()
-			local v12 = if v7 == nil then v5.FirstResponse else v5.MidTurn
-			lifecycleParameters.stage = v12
-
-			local v13 = v6
-			lifecycleParameters.idleMs = tostring(v13 == nil and 0 or math.max(0, (math.round((os.clock() - v13) * 1000))))
-			lifecycleParameters.thresholdSeconds = tostring(PROMPT_STALL_SECONDS)
-
-			sendBuildExperienceEvent("SEND_PROMPT_STALLED", callback(), lifecycleParameters)
 		end)
 	end
 
@@ -94,7 +88,9 @@ local function createPromptLifecycleTelemetry(callback)
 
 			now = os.clock()
 			v6 = now
-			sendBuildExperienceEvent("SEND_PROMPT_START", callback())
+			sendBuildExperienceEvent("SEND_PROMPT_START", callback(), FFlagBuildExperiencePromptIsInExperienceTelemetry and {
+				isInExperience = game.GameId == 0 and "false" or "true"
+			} or nil)
 
 			local PROMPT_STALL_SECONDS = chatConstants.PROMPT_STALL_SECONDS
 			thread = task.delay(PROMPT_STALL_SECONDS, function()
@@ -109,20 +105,9 @@ local function createPromptLifecycleTelemetry(callback)
 
 				if v11 > 0 then
 					scheduleStallCheck(v11)
-					return
+				else
+					reportStall(PROMPT_STALL_SECONDS2)
 				end
-
-				v8 = true
-
-				local lifecycleParameters = getLifecycleParameters()
-				local v12 = if v7 == nil then v5.FirstResponse else v5.MidTurn
-				lifecycleParameters.stage = v12
-
-				local v13 = v6
-				lifecycleParameters.idleMs = tostring(v13 == nil and 0 or math.max(0, (math.round((os.clock() - v13) * 1000))))
-				lifecycleParameters.thresholdSeconds = tostring(PROMPT_STALL_SECONDS2)
-
-				sendBuildExperienceEvent("SEND_PROMPT_STALLED", callback(), lifecycleParameters)
 			end)
 		end,
 		markActivity = function(p2)
@@ -161,20 +146,9 @@ local function createPromptLifecycleTelemetry(callback)
 
 					if v11 > 0 then
 						scheduleStallCheck(v11)
-						return
+					else
+						reportStall(PROMPT_STALL_SECONDS2)
 					end
-
-					v8 = true
-
-					local lifecycleParameters = getLifecycleParameters()
-					local v12 = if v7 == nil then v5.FirstResponse else v5.MidTurn
-					lifecycleParameters.stage = v12
-
-					local v13 = v6
-					lifecycleParameters.idleMs = tostring(v13 == nil and 0 or math.max(0, (math.round((os.clock() - v13) * 1000))))
-					lifecycleParameters.thresholdSeconds = tostring(PROMPT_STALL_SECONDS2)
-
-					sendBuildExperienceEvent("SEND_PROMPT_STALLED", callback(), lifecycleParameters)
 				end)
 			end
 		end,
@@ -183,7 +157,13 @@ local function createPromptLifecycleTelemetry(callback)
 				return
 			end
 
-			sendBuildExperienceEvent("SEND_PROMPT_STOPPED", callback(), getLifecycleParameters())
+			local lifecycleParameters = getLifecycleParameters()
+
+			if FFlagBuildExperiencePromptIsInExperienceTelemetry then
+				lifecycleParameters.isInExperience = game.GameId == 0 and "false" or "true"
+			end
+
+			sendBuildExperienceEvent("SEND_PROMPT_STOPPED", callback(), lifecycleParameters)
 			v10 = true
 
 			if thread ~= nil then

@@ -6,7 +6,6 @@ local Signals = require(parent.Signals)
 local Constants = require(InExperienceShop.Constants)
 require(InExperienceShop.Types)
 local FFlagEnableShopPrefetch = require(InExperienceShop.Flags.FFlagEnableShopPrefetch)
-local FFlagEnableShopProductInfoRefresh = require(InExperienceShop.Flags.FFlagEnableShopProductInfoRefresh)
 local FFlagShopPrefetchProductInfo = require(InExperienceShop.Flags.FFlagShopPrefetchProductInfo)
 local FIntShopPrefetchMaxRetries = require(InExperienceShop.Flags.FIntShopPrefetchMaxRetries)
 local FIntShopPrefetchRetryBackoffMs = require(InExperienceShop.Flags.FIntShopPrefetchRetryBackoffMs)
@@ -69,12 +68,12 @@ local function triggerPrefetch(p, callback)
 	local v2 = ShopDebugLogger.startTimer()
 
 	local function fn() -- 2 equivalent calls inferred from this helper
-		if FFlagEnableShopProductInfoRefresh and not FFlagShopPrefetchProductInfo then
-			ShopDebugLogger.log("prefetchShopDataOnGameJoin: starting prefetchWidgetsOnly")
-			v.prefetchWidgetsOnly()
-		else
+		if FFlagShopPrefetchProductInfo then
 			ShopDebugLogger.log("prefetchShopDataOnGameJoin: starting fetchAllShopData")
 			v.fetchAllShopData()
+		else
+			ShopDebugLogger.log("prefetchShopDataOnGameJoin: starting prefetchWidgetsOnly")
+			v.prefetchWidgetsOnly()
 		end
 	end
 

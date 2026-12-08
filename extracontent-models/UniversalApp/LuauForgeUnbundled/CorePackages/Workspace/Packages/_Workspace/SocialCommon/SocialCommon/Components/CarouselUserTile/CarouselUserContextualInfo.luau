@@ -15,7 +15,7 @@ local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/Soci
 
 local v5 = { maxNumberOfLines = Constants.LINES_MAX, lineWidth = Constants.TILE_SIZE }
 
-function LUAUFORGE_MODULE_GLOBALS_adi_CarouselUserContextualInfo(p2)
+function LUAUWEAVE_MODULE_GLOBALS_Xl_CarouselUserContextualInfo(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 	local icon = joined.icon
 	local label = joined.label
@@ -102,4 +102,4 @@ function LUAUFORGE_MODULE_GLOBALS_adi_CarouselUserContextualInfo(p2)
 	return createElement("Frame", v11, v12)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_adi_CarouselUserContextualInfo
+return LUAUWEAVE_MODULE_GLOBALS_Xl_CarouselUserContextualInfo

@@ -71,9 +71,11 @@ local function SectionEntry(props)
 				sessionId = props.sessionId,
 				groupId = tonumber(props.groupId),
 				locationTab = "peek",
-				pageRoute = "/peek"
+				pageRoute = "/peek",
+				channel = "communityPeekView",
+				collectionPosition = props.layoutOrder
 			}
-		end, { props.sessionId, props.groupId })
+		end, { props.sessionId, props.groupId, props.layoutOrder })
 	end
 
 	if v7 == nil then

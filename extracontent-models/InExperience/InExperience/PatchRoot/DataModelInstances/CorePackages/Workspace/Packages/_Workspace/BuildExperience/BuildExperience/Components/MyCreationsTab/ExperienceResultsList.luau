@@ -7,6 +7,7 @@ local React = require(parent.React)
 require(BuildExperience.Chat.chatTypes)
 require(BuildExperience.Stores.GetBuildOverflowMenuStore.createBuildOverflowMenuStore)
 local FFlagBuildExperienceMyCreationsLongPressMenu = require(BuildExperience.Flags.FFlagBuildExperienceMyCreationsLongPressMenu)
+local FFlagBuildExperienceUnreadService = require(BuildExperience.Flags.FFlagBuildExperienceUnreadService)
 local descriptionWithGroupIcon = require(BuildExperience.utils.descriptionWithGroupIcon)
 local ExperienceResultsLoadingSkeleton = require(script.Parent.ExperienceResultsLoadingSkeleton)
 local ExperienceRowActionsMenu = require(script.Parent.ExperienceRowActionsMenu)
@@ -14,6 +15,7 @@ require(script.Parent.useMyCreationsResults)
 
 local Badge = Foundation.Badge
 local List = Foundation.List
+local StatusIndicator = Foundation.StatusIndicator
 local View = Foundation.View
 local useMeasurableRef = Foundation.Hooks.useMeasurableRef
 
@@ -22,6 +24,8 @@ local BadgeSize = Foundation.Enums.BadgeSize
 local BadgeVariant = Foundation.Enums.BadgeVariant
 local InputSize = Foundation.Enums.InputSize
 local ListItemInputType = Foundation.Enums.ListItemInputType
+local StatusIndicatorShape = Foundation.Enums.StatusIndicatorShape
+local StatusIndicatorVariant = Foundation.Enums.StatusIndicatorVariant
 
 local function useRowActionsMenu()
 	local v = useMeasurableRef(Vector2.zero, Vector2.zero)
@@ -58,11 +62,17 @@ local function ExperienceListItem(props)
 			creatorName = props.creatorName,
 			gameIcon = props.gameIcon
 		})
+
+		if FFlagBuildExperienceUnreadService and props.hasUnseenAttention == true then
+			props.onRowOpened(props.universeId)
+		end
 	end, {
 		props.creatorName,
 		props.experienceName,
 		props.gameIcon,
+		props.hasUnseenAttention or false,
 		props.onOpenChat,
+		props.onRowOpened or false,
 		props.placeId,
 		props.sessionId,
 		props.universeId
@@ -102,21 +112,44 @@ local function ExperienceListItem(props)
 		})
 	end
 
+	local gaplarge = FFlagBuildExperienceUnreadService and props.hasUnseenAttention == true
 	local trailing = React.useMemo(function()
-		if props.visibilityLabel == nil then
+		if props.visibilityLabel == nil and not gaplarge then
 			return nil
 		end
 
-		return React.createElement(View, { tag = "row align-y-center auto-xy" }, {
-			VisibilityBadge = React.createElement(Badge, {
+		local createElement = React.createElement
+		local attentionDot
+
+		if gaplarge then
+			attentionDot = React.createElement(StatusIndicator, {
+				LayoutOrder = 2,
+				variant = StatusIndicatorVariant.Emphasis,
+				shape = StatusIndicatorShape.Circle,
+				testId = `{props.testIdPrefix}.AttentionDot.{props.universeId}`
+			})
+		end
+
+		local visibilityBadge
+
+		if props.visibilityLabel ~= nil then
+			visibilityBadge = React.createElement(Badge, {
+				LayoutOrder = FFlagBuildExperienceUnreadService and 1 or nil,
 				text = props.visibilityLabel,
 				shape = BadgeShape.Box,
 				size = BadgeSize.Small,
 				variant = BadgeVariant.Neutral,
 				testId = `{props.testIdPrefix}.VisibilityBadge.{props.universeId}`
 			})
-		})
-	end, { props.testIdPrefix, props.universeId, props.visibilityLabel })
+		end
+
+		return createElement(View, {
+			tag = FFlagBuildExperienceUnreadService and {
+				["row align-y-center auto-xy"] = true,
+				["gap-large"] = gaplarge
+			} or "row align-y-center auto-xy"
+		}, { AttentionDot = attentionDot, VisibilityBadge = visibilityBadge })
+	end, { props.testIdPrefix, props.universeId, props.visibilityLabel, gaplarge })
 	local v
 
 	if onSecondaryActivated == nil then
@@ -194,7 +227,9 @@ local function ExperienceResultsList(props)
 				visibilityLabel = item.visibilityLabel,
 				gameIcon = item.gameIcon,
 				isGroupGame = item.isGroupGame,
+				hasUnseenAttention = item.hasUnseenAttention,
 				onOpenChat = props.onOpenChat,
+				onRowOpened = props.onRowOpened,
 				onLongPress = 0,
 				testIdPrefix = 0
 			}

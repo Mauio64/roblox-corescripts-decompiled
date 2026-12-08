@@ -13,23 +13,48 @@ local TextKeys = require(ProfilePlatform.Common.TextKeys)
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableGroupOverviewPane = SharedFlags.FFlagEnableGroupOverviewPane
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagEnableGroupSidebarSdui = SharedFlags2.FFlagEnableGroupSidebarSdui
 local Sources = SocialLuaAnalytics.Analytics.Enums.Sources
 
-local function makeViewGroupPage(groupId: string, onClose)
+local function getEnterFrom(value: string?) -- 1 equivalent call inferred from this helper
+	if not value then
+		return Sources.ProfilePlatform
+	end
+
+	if string.find(value, "^ExperienceDetailsPage") or string.find(value, "^GameDetails") then
+		return "games"
+	end
+
+	if value == "ItemDetailsPage" then
+		return "catalog"
+	end
+
+	return Sources.ProfilePlatform
+end
+
+local function makeViewGroupPage(groupId: string, onClose, value: string?)
 	local v = Responsive.GetInputModeStore(false).getPreferredInputType(false) == Responsive.Input.Directional
 
-	if FFlagEnableGroupOverviewPane and not v then
+	if not FFlagEnableGroupOverviewPane or v then
 		return {
-			name = AppPage.Groups,
-			extraProps = { groupId = groupId, source = Sources.ProfilePlatform }
+			name = AppPage.GenericWebPage,
+			detail = urlBuilder.user.group({ groupId = groupId }),
+			extraProps = { titleKey = TextKeys.Community, onClose = onClose }
 		}
 	end
 
-	return {
-		name = AppPage.GenericWebPage,
-		detail = urlBuilder.user.group({ groupId = groupId }),
-		extraProps = { titleKey = TextKeys.Community, onClose = onClose }
-	}
+	local v2 = { name = AppPage.Groups, extraProps = 0 }
+	local extraProps = { groupId = groupId, source = Sources.ProfilePlatform, enterFrom = 0 }
+	local enterFrom
+
+	if FFlagEnableGroupSidebarSdui then
+		enterFrom = getEnterFrom(value) -- inferred equivalent call
+	end
+
+	extraProps.enterFrom = enterFrom
+	v2.extraProps = extraProps
+	return v2
 end
 
 return makeViewGroupPage

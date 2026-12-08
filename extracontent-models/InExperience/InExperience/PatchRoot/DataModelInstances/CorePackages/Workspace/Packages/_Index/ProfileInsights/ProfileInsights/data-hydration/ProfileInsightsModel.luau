@@ -13,6 +13,8 @@ local SharedFlags3 = require(parent.SharedFlags)
 local FFlagProfileInsightsKeyByRankingStrategy = SharedFlags3.FFlagProfileInsightsKeyByRankingStrategy
 local SharedFlags4 = require(parent.SharedFlags)
 local FFlagTrustedFriendCandidatesSection = SharedFlags4.FFlagTrustedFriendCandidatesSection
+local SharedFlags5 = require(parent.SharedFlags)
+local FFlagCoplayHistoryGameJoinCard = SharedFlags5.FFlagCoplayHistoryGameJoinCard
 
 local function hasNumberValue(p: number?): boolean -- 3 equivalent calls inferred from this helper
 	return p ~= nil and p ~= -1
@@ -128,6 +130,18 @@ local function createProfileInsight(targetUser: string, item)
 			local playedTogetherInsight = profileInsight2.playedTogetherInsight
 			profileInsight.isOfflineFrequents = profileInsight.isOfflineFrequents
 				or playedTogetherInsight.havePlayedTogether
+		end
+
+		if FFlagCoplayHistoryGameJoinCard then
+			local playedTogetherInsight = profileInsight2.playedTogetherInsight
+
+			if playedTogetherInsight and playedTogetherInsight.havePlayedTogether then
+				local mostFrequentUniverseId = tonumber(playedTogetherInsight.mostFrequentUniverseId)
+
+				if mostFrequentUniverseId ~= nil and mostFrequentUniverseId > 0 then
+					profileInsight.mostFrequentUniverseId = tostring(playedTogetherInsight.mostFrequentUniverseId)
+				end
+			end
 		end
 
 		if profileInsight2.friendshipAgeInsight then

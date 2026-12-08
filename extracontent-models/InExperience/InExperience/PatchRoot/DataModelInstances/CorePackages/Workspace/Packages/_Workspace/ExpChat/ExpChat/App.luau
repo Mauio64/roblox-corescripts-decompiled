@@ -41,6 +41,9 @@ else
 end
 
 local FFlagExpChatOpenChatWindowHasChatAccessExposure = require(ExpChat.Flags.FFlagExpChatOpenChatWindowHasChatAccessExposure)
+
+local SharedFlags = require(parent.SharedFlags)
+local FFlagExpChatFriendsTabFewFriendsUserExposure = SharedFlags.FFlagExpChatFriendsTabFewFriendsUserExposure
 local OpenChatWindowHasChatAccessExposureLogger = require(script.Parent.OpenChatWindowHasChatAccessExposureLogger)
 
 local getFFlagExpChatTelemetryEventTrigger = require(ExpChat.Flags.getFFlagExpChatTelemetryEventTrigger)
@@ -135,7 +138,7 @@ function extended.render(p)
 	children.presetChatEmojiTabExposureLogger = presetChatEmojiTabExposureLogger
 	local openChatWindowHasChatAccessExposureLogger
 
-	if FFlagExpChatOpenChatWindowHasChatAccessExposure then
+	if FFlagExpChatOpenChatWindowHasChatAccessExposure or FFlagExpChatFriendsTabFewFriendsUserExposure then
 		openChatWindowHasChatAccessExposureLogger = Roact.createElement(OpenChatWindowHasChatAccessExposureLogger)
 	end
 

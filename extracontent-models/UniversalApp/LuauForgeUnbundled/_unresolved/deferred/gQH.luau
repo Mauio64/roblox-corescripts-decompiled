@@ -1,1 +1,4 @@
-return require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Conversations/Thunks/DEPRECATED_getLocalUserConversations")
+return {
+	NotApprovedPageV2 = require("@luauforge/deferred/gQI"),
+	AccountReactivationPrompt = require("@luauforge/deferred/gSH")
+}

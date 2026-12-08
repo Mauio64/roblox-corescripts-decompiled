@@ -1,48 +1,42 @@
-local appUserLayers = require("@luauforge/bundled/dXg").AppUserLayers
-local module = require("@luauforge/bundled/dXh")
+local CorePackages = game:GetService("CorePackages")
 
-local module2 = require("@luauforge/bundled/hdK")
+local module = require("@luauforge/bundled/eoY")
+local module2 = require("@luauforge/bundled/haE")
 
-game:DefineFastFlag("AXDefaultAvatarToShopEnabled3", false)
+local React = require(CorePackages.Packages.React)
+local UIBlox = require(CorePackages.Packages.UIBlox)
+local useSelector = require("@game/CorePackages/Workspace/Packages/RoactUtils").Hooks.RoactRodux.useSelector
 
-game:DefineFastFlag("AXDefaultAvatarToShopEnabledForAll3", false)
+local buttonType = UIBlox.App.Button.Enum.ButtonType
+local interactiveAlert = UIBlox.App.Dialog.Alert.InteractiveAlert
 
-game:DefineFastString("AXDefaultAvatarToShopLayer3", appUserLayers.AvatarMarketplaceUILayer)
+local getUseSelectorDeepEquals = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon").Utils.getUseSelectorDeepEquals
 
-game:DefineFastFlag("AXDefaultAvatarToShopWidgetEnabled3", false)
+local function GenericPrompt(p2)
+	local v5 = useSelector(function(p3)
+		return p3.ScreenSize
+	end, getUseSelectorDeepEquals())
 
-if module2() then
-	return nil
+	local v6 = React.useCallback(function()
+		module.closeOverlay(p2.navigation)
+	end, { p2.navigation })
+
+	return React.createElement(interactiveAlert, {
+		title = p2.navigation.state.params.titleText,
+		bodyText = p2.navigation.state.params.bodyText,
+		buttonStackInfo = {
+			buttons = {
+				{
+					buttonType = buttonType.PrimarySystem,
+					props = {
+						onActivated = v6,
+						text = p2.navigation.state.params.buttonText
+					}
+				}
+			}
+		},
+		screenSize = v5
+	})
 end
 
-return module.defineIXPTest({
-	name = "AXDefaultAvatarToShop",
-	layer = game:GetFastString("AXDefaultAvatarToShopLayer3"),
-	getDependentFlagsEnabled = function(): boolean
-		return true
-	end,
-	getEnabledFlag = function()
-		return game:GetFastFlag("AXDefaultAvatarToShopEnabled3")
-	end,
-	getEnabledForAllFlag = function()
-		return game:GetFastFlag("AXDefaultAvatarToShopEnabledForAll3")
-	end,
-	cacheVariables = true,
-	variables = {
-		EnabledForUser = function(p2, p3)
-			local avatarExperienceLandingPage = p2.avatarExperienceLandingPage
-			return p3
-				or avatarExperienceLandingPage and avatarExperienceLandingPage ~= "default" and true
-				or false
-		end,
-		GetFullScreenEnabled = function(p2, p3)
-			return p3 or p2.avatarExperienceLandingPage == "shopFullscreen"
-		end,
-		Row = function(p2, p3): number
-			return 2
-		end,
-		WidgetEnabled = function(p2, p3)
-			return game:GetFastFlag("AXDefaultAvatarToShopWidgetEnabled3")
-		end
-	}
-})
+return module2(GenericPrompt)

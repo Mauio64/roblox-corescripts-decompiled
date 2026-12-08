@@ -5,7 +5,6 @@ return {
 	GameItemDetailsPage = function()
 		return require("@game/CorePackages/Workspace/Packages/_Index/ExperienceStoreServerDrivenUi/ExperienceStoreServerDrivenUi/Components/GameItemDetailsPage")
 	end,
-	SduiExperienceStoreRegister = require("@game/CorePackages/Workspace/Packages/_Index/ExperienceStoreServerDrivenUi/ExperienceStoreServerDrivenUi/System/SduiExperienceStoreRegister"),
 	SduiVirtualGameItemText = require("@game/CorePackages/Workspace/Packages/_Index/ExperienceStoreServerDrivenUi/ExperienceStoreServerDrivenUi/Components/SduiVirtualGameItemText"),
 	navigateToDevStoreSeeAll = function(...)
 		return require("@game/CorePackages/Workspace/Packages/_Index/ExperienceStoreServerDrivenUi/ExperienceStoreServerDrivenUi/Navigation/navigateToDevStoreSeeAll")(...)

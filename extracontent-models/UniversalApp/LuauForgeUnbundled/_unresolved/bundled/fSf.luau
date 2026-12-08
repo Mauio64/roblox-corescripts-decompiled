@@ -1,13 +1,10 @@
-local module = require("@luauforge/bundled/epR")
+local module = require("@luauforge/bundled/dJT")
+local module2 = require("@luauforge/bundled/ehk")
 
-local module2 = require("@luauforge/bundled/fSg")
-local module3 = require("@luauforge/bundled/fSh")
-require("@game/CorePackages/Packages/_Index/RoduxShareLinks/RoduxShareLinks/Enums/ExperienceInviteStatus")
-require("@luauforge/bundled/fRV")
+return function(object, p2)
+	module.isType(p2, "string", "moreMenuToCatalogButton event expects eventContext")
 
-return function(p2, p3)
-	local v5 = module.Stopwatch.stop(module.Events.ShareLinkOpened)
-
-	local v7 = if v5 then v5.timeElapsed else nil
-	module3(module2.ShareLinkLatency, { linkStatus = p3, linkType = p2, statValue = v7 })
+	object:sendTelemetryEvent(p2, "moreMenuToCatalogButton", {
+		feature = module2.AnalyticsTag
+	})
 end

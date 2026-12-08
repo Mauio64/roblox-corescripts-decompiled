@@ -1,1 +1,1 @@
-return { AttributeJoinLinkFailureCounter = require("@luauforge/bundled/fSR") }
+return (require("@game/CorePackages/Workspace/Packages/_Index/AppComposition/AppComposition"))

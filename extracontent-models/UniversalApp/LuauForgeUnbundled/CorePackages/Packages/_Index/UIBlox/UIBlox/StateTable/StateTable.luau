@@ -1,4 +1,4 @@
-local module = require("@luauforge/bundled/dGy")
+local module = require("@luauforge/bundled/dJD")
 local logging = require("@game/CorePackages/Workspace/Packages/AppCommonLib").Logging
 
 local class = {}

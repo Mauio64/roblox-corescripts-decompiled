@@ -8,6 +8,8 @@ local Cryo = require(parent.Cryo)
 local OptionsEnum = require(script.Parent.OptionsEnum)
 
 local FFlagAppChatEnableMessageContextMenu = require(AppChat.Flags.FFlagAppChatEnableMessageContextMenu)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagAppChatEnableReactions = SharedFlags.FFlagAppChatEnableReactions
 local SignalsMigrationConfig = require(AppChat.Flags.SignalsMigrationConfig)
 
 local v = {
@@ -32,6 +34,13 @@ function Options(p)
 	local onActivated2 = React.useCallback(function()
 		union.handleEvent(React.Event.Activated, nil, OptionsEnum.MessageContextMenu)
 	end, { union.handleEvent })
+	local onActivated3
+
+	if FFlagAppChatEnableReactions then
+		onActivated3 = React.useCallback(function()
+			union.handleEvent(React.Event.Activated, nil, OptionsEnum.Reaction)
+		end, { union.handleEvent })
+	end
 
 	local v3 = {
 		Reply = React.createElement(Foundation.IconButton, {
@@ -42,8 +51,23 @@ function Options(p)
 			isCircular = true,
 			LayoutOrder = union.isIncoming and 1 or -1
 		}),
+		Reaction = 0,
 		MessageContextMenu = 0
 	}
+	local reaction
+
+	if union.showReactionButton and onActivated3 then
+		reaction = React.createElement(Foundation.IconButton, {
+			onActivated = onActivated3,
+			icon = BuilderIcons.Icon.CircleFaceEmoji,
+			variant = Foundation.Enums.ButtonVariant.Standard,
+			size = Foundation.Enums.InputSize.Medium,
+			isCircular = true,
+			LayoutOrder = union.isIncoming and 2 or -2
+		})
+	end
+
+	v3.Reaction = reaction
 	local messageContextMenu
 
 	if FFlagAppChatEnableMessageContextMenu then

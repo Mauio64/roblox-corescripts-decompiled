@@ -43,6 +43,8 @@ local FFlagCreateMomentsToast = require(parent.Flags.FFlagCreateMomentsToast)
 
 local FFlagCapturesInExpMomentsToastDownloadButton = require(parent.Flags.FFlagCapturesInExpMomentsToastDownloadButton)
 
+local FFlagCapturesInExpMomentsToastShareButton = require(parent.Flags.FFlagCapturesInExpMomentsToastShareButton)
+
 local FFlagEnableCapturesGalleryRetrievalCoreScript = require(parent.Flags.FFlagEnableCapturesGalleryRetrievalCoreScript)
 local FFlagCapturesOmitToastContentDuration = require(parent.Flags.FFlagCapturesOmitToastContentDuration)
 local FFlagCapturesCarouselMomentsButton = require(parent.Flags.FFlagCapturesCarouselMomentsButton)
@@ -189,7 +191,7 @@ local v2 = {
 	}
 }
 
-return function(_)
+local function fn(p)
 	local v3 = useAnalytics()
 	local v4 = useDispatch()
 
@@ -216,21 +218,21 @@ return function(_)
 		viewAction = "Feature.Captures.Action.ViewCapture"
 	})
 
-	local v6 = useSelector(function(p)
-		return p[Constants.RoduxKey].Toast.ToastType
+	local v6 = useSelector(function(p2)
+		return p2[Constants.RoduxKey].Toast.ToastType
 	end)
 
-	local v7 = useSelector(function(p)
-		return p[Constants.RoduxKey].Toast.ToastConfig
+	local v7 = useSelector(function(p2)
+		return p2[Constants.RoduxKey].Toast.ToastConfig
 	end)
 
-	local v8 = useSelector(function(p)
-		return p[Constants.RoduxKey].Toast.IsDismissed
+	local v8 = useSelector(function(p2)
+		return p2[Constants.RoduxKey].Toast.IsDismissed
 	end)
 
-	local v9 = React.useCallback(function(p)
-		if p then
-			return v5[p]
+	local v9 = React.useCallback(function(p2)
+		if p2 then
+			return v5[p2]
 		end
 
 		return nil
@@ -250,7 +252,7 @@ return function(_)
 			end
 		end
 
-		local fn = v10.onActivated and function()
+		local fn2 = v10.onActivated and function()
 			v10.onActivated(v3, v4, v7)
 			onDismissed() -- inferred equivalent call
 		end or nil
@@ -266,7 +268,7 @@ return function(_)
 		return Dash.join(v10, {
 			buttonText = buttonText,
 			duration = duration,
-			onActivated = fn,
+			onActivated = fn2,
 			onDismissed = onDismissed,
 			toastCTAKey = Dash.None,
 			toastSubtitle = v9(v10.toastSubtitleKey),
@@ -297,6 +299,21 @@ return function(_)
 
 	if FFlagCreateMomentsToast then
 		if v6 == CapturesToastType.CaptureTakenWithMomentsCTA then
+			local v12 = FFlagCapturesInExpMomentsToastShareButton and p.enableShareCaptureCTA and {
+				icon = IconName.ArrowUpFromLandscapeRectangle,
+				onActivated = function()
+					if v7 and v7.captureInfo then
+						if not SocialStopwatch.Stopwatch.get(SocialStopwatch.Events.CaptureShared) then
+							SocialStopwatch.Stopwatch.start(SocialStopwatch.Events.CaptureShared)
+						end
+
+						v4(ShareCapture(v7.captureInfo, ExternalShareSourceType.Toast))
+					end
+
+					v3.fireEvent(EventNames.CapturesCreateMomentToastShareActivated)
+				end
+			} or nil
+
 			return React.createElement(ToastController, {
 				title = v9("momentsTitle"),
 				text = v9("discoverPostWatch"),
@@ -322,7 +339,7 @@ return function(_)
 
 					v3.fireEvent(EventNames.CapturesCreateMomentToastButtonActivated)
 				end,
-				iconAction = FFlagCapturesInExpMomentsToastDownloadButton and {
+				iconAction = v12 or FFlagCapturesInExpMomentsToastDownloadButton and {
 					icon = IconName.ArrowDownToLine,
 					onActivated = function()
 						if v7 and v7.captureInfo then
@@ -388,3 +405,12 @@ return function(_)
 	v12.toastContent = toastContent
 	return createElement(fragment, {}, { [v6] = createElement2(Toast, v12) })
 end
+
+if FFlagCapturesInExpMomentsToastShareButton then
+	local CapturesPolicy = require(parent.App.CapturesPolicy)
+	fn = CapturesPolicy.connect(function(p)
+		return { enableShareCaptureCTA = p.enableShareCaptureCTA() }
+	end)(fn)
+end
+
+return fn

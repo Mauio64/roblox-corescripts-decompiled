@@ -1,0 +1,3 @@
+local FFlagEnableContentPersonalizationForExperienceShop = require(script.Parent.FFlagEnableContentPersonalizationForExperienceShop)
+
+return game:DefineFastFlag("UseAccountSettingsVlopKey", false) and FFlagEnableContentPersonalizationForExperienceShop

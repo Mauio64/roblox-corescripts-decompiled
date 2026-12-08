@@ -164,15 +164,27 @@ function UseInExpCustomSubmit.useInExpClientActionHandlers(data)
 		return submitChatReportWithoutMessage(p)
 	end, {})
 
+	local inAppBugReport = React.useCallback(function(_)
+		local openInAppBugReport = data.openInAppBugReport
+
+		if not openInAppBugReport then
+			return Promise.reject("openInAppBugReport is required for in-app bug reports")
+		end
+
+		openInAppBugReport()
+		return Promise.resolve({ responseBody = {} })
+	end, { data.openInAppBugReport })
+
 	return (React.useMemo(function()
 		return {
 			voice = voice,
 			chat = chat,
 			avatar = avatar,
 			place = place,
-			legacyChat = legacyChat
+			legacyChat = legacyChat,
+			inAppBugReport = inAppBugReport
 		}
-	end, { voice, chat, avatar, place, legacyChat }))
+	end, { voice, chat, avatar, place, legacyChat, inAppBugReport }))
 end
 
 UseInExpCustomSubmit.REPORT_MESSAGE_NOT_SHOWN_ITEM_ID = "__MSG_NOT_SHOWN_ID"

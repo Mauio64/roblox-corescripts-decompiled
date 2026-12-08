@@ -2,6 +2,7 @@ local Signals = require("@game/CorePackages/Workspace/Packages/_Workspace/Home/S
 local getSduiApiStore = require("@game/CorePackages/Workspace/Packages/_Workspace/Home/SduiSharedUtilities").getSduiApiStore
 local HomeConstants = require("@game/CorePackages/Workspace/Packages/_Index/Home/Home/HomeConstants")
 local refreshHomePage = require("@game/CorePackages/Workspace/Packages/_Index/Home/Home/refreshHomePage")
+local FFlagLuaAppSduiHomeAutoRefreshFailureBackoff = require("@game/CorePackages/Workspace/Packages/_Index/Home/Home/Flags/FFlagLuaAppSduiHomeAutoRefreshFailureBackoff")
 
 local defineFastInt = game:DefineFastInt("SduiHomePageAutoRefreshIntervalSeconds", 10800)
 
@@ -30,6 +31,7 @@ end
 local function createHomePageAutoRefreshStore()
 	local fn = nil
 	local v5 = nil
+	local now = nil
 
 	local function clearTimer()
 		if fn then
@@ -53,6 +55,11 @@ local function createHomePageAutoRefreshStore()
 	local function scheduleRefresh(defineFastInt2)
 		local function fn2()
 			fn = nil
+
+			if FFlagLuaAppSduiHomeAutoRefreshFailureBackoff then
+				now = os.clock()
+			end
+
 			local v6 = refreshHomePage(HomeConstants.RequestIntent.AutoRefresh, nil, false)
 
 			if v6 then
@@ -111,10 +118,19 @@ local function createHomePageAutoRefreshStore()
 				end
 
 				if dataUpdatedTimestamp and defineFastInt > 0 then
+					if FFlagLuaAppSduiHomeAutoRefreshFailureBackoff and now then
+						dataUpdatedTimestamp = math.max(dataUpdatedTimestamp, now)
+					end
+
 					local v6 = math.max(0, dataUpdatedTimestamp + defineFastInt - os.clock())
 
 					local function fn2()
 						fn = nil
+
+						if FFlagLuaAppSduiHomeAutoRefreshFailureBackoff then
+							now = os.clock()
+						end
+
 						local v7 = refreshHomePage(HomeConstants.RequestIntent.AutoRefresh, nil, false)
 
 						if v7 then

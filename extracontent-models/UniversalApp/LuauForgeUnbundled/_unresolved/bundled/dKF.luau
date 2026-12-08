@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/dKG"))
+return require("@luauforge/bundled/cpV").Models.UserModel

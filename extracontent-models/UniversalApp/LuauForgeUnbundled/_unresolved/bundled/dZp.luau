@@ -1,8 +1,11 @@
-local CorePackages = game:GetService("CorePackages")
+local RbxAnalyticsService = game:GetService("RbxAnalyticsService")
 
-local Rodux = require(CorePackages.Packages.Rodux)
-require("@luauforge/bundled/dWI")
+local analytics = require("@luauforge/bundled/dZn").Analytics.new(RbxAnalyticsService)
 
-return Rodux.makeActionCreator("SetOrder", function(p2)
-	return { assetIdToOrderAndAssetTypeId = p2 }
-end)
+local defineFastString = game:DefineFastString("LoginInfoOverflowedCounter", "LoginInfoOverflowed")
+
+return {
+	loginInfoOverflowed = function()
+		analytics.Diag:reportCounter(defineFastString, 1)
+	end
+}

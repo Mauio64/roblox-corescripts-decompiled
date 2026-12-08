@@ -2,10 +2,8 @@ local fFlagGameInviteEnableJoinForPioneer = require("@game/CorePackages/Workspac
 
 local isPioneerLaunch = if fFlagGameInviteEnableJoinForPioneer then require("@game/CorePackages/Workspace/Packages/_Workspace/NotificationsCommon/PioneerUtils").isPioneerLaunch else nil
 
-local v5 = if fFlagGameInviteEnableJoinForPioneer then isPioneerLaunch() else false
-
-local function isGameInviteJoinForPioneerEnabled()
-	return v5
+if fFlagGameInviteEnableJoinForPioneer then
+	return (isPioneerLaunch())
 end
 
-return isGameInviteJoinForPioneerEnabled
+return false

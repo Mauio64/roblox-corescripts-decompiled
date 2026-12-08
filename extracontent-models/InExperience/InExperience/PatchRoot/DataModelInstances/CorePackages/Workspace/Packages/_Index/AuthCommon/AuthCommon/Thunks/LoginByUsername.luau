@@ -38,12 +38,10 @@ local GetCaptchaDataJson = require(AuthCommon.Utils.GetCaptchaDataJson)
 local SharedFlags2 = require(parent.SharedFlags)
 local GetFFlagLuaAppUsingSecurityQuestionsForLuaLogin = SharedFlags2.GetFFlagLuaAppUsingSecurityQuestionsForLuaLogin
 local SharedFlags3 = require(parent.SharedFlags)
-local GetFFlagEnableGenericTwoFAMessage = SharedFlags3.GetFFlagEnableGenericTwoFAMessage
-local SharedFlags4 = require(parent.SharedFlags)
-local FFlagEnableLastLoginMethodTracking = SharedFlags4.FFlagEnableLastLoginMethodTracking
+local FFlagEnableLastLoginMethodTracking = SharedFlags3.FFlagEnableLastLoginMethodTracking
 local defineFastFlag = game:DefineFastFlag("EnablePasskeyOnlyUserErrorMessage", false)
-local SharedFlags5 = require(parent.SharedFlags)
-local FFlagEnableRecordLogin = SharedFlags5.FFlagEnableRecordLogin
+local SharedFlags4 = require(parent.SharedFlags)
+local FFlagEnableRecordLogin = SharedFlags4.FFlagEnableRecordLogin
 
 local defineFastFlag2 = game:DefineFastFlag("EnableIllegalChildAccountLinkingErrorMessageOnLoginByUsername", false)
 local RobloxAppToastsRodux = require(parent.RobloxAppToastsRodux)
@@ -74,7 +72,7 @@ local function loginByUsername(p, cvalue, p2, captchaCallback, p3, securityQuest
 			then
 				return Promise.reject({
 					errorCode = LoginErrorCodes.ServiceUnavailable,
-					errorKey = GetFFlagEnableGenericTwoFAMessage() and "Authentication.Login.Response.Require2FAGeneric" or "Authentication.Login.Response.Require2FA"
+					errorKey = "Authentication.Login.Response.Require2FAGeneric"
 				})
 			end
 
@@ -156,7 +154,7 @@ local function loginByUsername(p, cvalue, p2, captchaCallback, p3, securityQuest
 				errorKey = GetLoginByUsernameErrorMessage(code)
 				local msgShown
 
-				if errorKey[1] then
+				if type(errorKey) == "table" then
 					msgShown = errorKey[1]
 				else
 					msgShown = errorKey

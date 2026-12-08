@@ -36,12 +36,38 @@ else
 	TurnStepListContainer = nil
 end
 
+local FFlagBuildExperienceTurnWorkAnimation = require(BuildExperience.Flags.FFlagBuildExperienceTurnWorkAnimation)
+local v2 = FFlagBuildExperienceStepList and FFlagBuildExperienceTurnWorkAnimation
+local HeightReveal
+
+if v2 then
+	HeightReveal = require(script.Parent.HeightReveal)
+else
+	HeightReveal = nil
+end
+
 local TurnWorkHeaderContainer
 
 if FFlagBuildExperienceStepList then
 	TurnWorkHeaderContainer = require(script.Parent.TurnWorkHeaderContainer)
 else
 	TurnWorkHeaderContainer = nil
+end
+
+local TurnNamedStep
+
+if FFlagBuildExperienceStepList then
+	TurnNamedStep = require(script.Parent.TurnNamedStep)
+else
+	TurnNamedStep = nil
+end
+
+local useStepRows
+
+if FFlagBuildExperienceStepList then
+	useStepRows = require(script.Parent.useStepRows)
+else
+	useStepRows = nil
 end
 
 local TurnStepCounter
@@ -69,13 +95,14 @@ local FFlagBuildExperienceManageDevProduct = require(BuildExperience.Flags.FFlag
 local FFlagBuildAgentAdCampaignCard = require(BuildExperience.Flags.FFlagBuildAgentAdCampaignCard)
 
 local FFlagBuildAgentAdCampaignRefreshEligibility = require(BuildExperience.Flags.FFlagBuildAgentAdCampaignRefreshEligibility)
-local FFlagBuildEventsUpdate1 = require(BuildExperience.Flags.FFlagBuildEventsUpdate1)
 
 local FFlagBuildExperiencePlaytestCardPublishCta = require(BuildExperience.Flags.FFlagBuildExperiencePlaytestCardPublishCta)
 local FFlagBuildExperienceAdsAndRobuxTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceAdsAndRobuxTelemetry)
 local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 local reportTurnActivityGap = require(BuildExperience.Telemetry.reportTurnActivityGap)
 local getMarkdownRendererProps = require(BuildExperience.utils.getMarkdownRendererProps)
+
+local FFlagBuildExperienceMarkdownCommonMarkProfile = require(BuildExperience.Flags.FFlagBuildExperienceMarkdownCommonMarkProfile)
 local AgentPlanCard = require(BuildExperience.Components.AgentCard.AgentPlanCard)
 local AgentDevProductCard
 
@@ -134,9 +161,9 @@ local IconVariant = Foundation.Enums.IconVariant
 local StateLayerAffordance = Foundation.Enums.StateLayerAffordance
 local MarkdownViewer = Markdown.Components.MarkdownViewer
 
-local v2 = {}
 local v3 = {}
-local v4 = {
+local v4 = {}
+local v5 = {
 	onAnswerSelectedByToolCallId = {},
 	onAnswerConfirmedByToolCallId = {},
 	onPlanAcceptedByToolCallId = {},
@@ -149,7 +176,7 @@ local function constantSource(): number
 end
 
 local function useReactiveValue(callback)
-	local v5 = React.useCallback(function(callback2)
+	local v6 = React.useCallback(function(callback2)
 		if typeof(callback) == "function" then
 			return (callback(callback2))
 		end
@@ -161,7 +188,7 @@ local function useReactiveValue(callback)
 		return callback
 	end, { callback })
 
-	return (SignalsReact.useSignalState(v5))
+	return (SignalsReact.useSignalState(v6))
 end
 
 local function useIsChatReadOnly(): boolean -- 3 equivalent calls inferred from this helper
@@ -169,8 +196,8 @@ local function useIsChatReadOnly(): boolean -- 3 equivalent calls inferred from 
 		return false
 	end
 
-	local v5 = React.useContext(ChatPermissionsContext)
-	return v5 ~= nil and not v5.canEditOnBuild
+	local v6 = React.useContext(ChatPermissionsContext)
+	return v6 ~= nil and not v6.canEditOnBuild
 end
 
 local function hasSelectedOptions(selectedOptionId): boolean -- 1 equivalent call inferred from this helper
@@ -182,47 +209,47 @@ local function hasSelectedOptions(selectedOptionId): boolean -- 1 equivalent cal
 end
 
 local function AnswerStackSection(props)
-	local v5 = useLocalization({
+	local v6 = useLocalization({
 		customAnswer = LocalizationStrings.ANSWER_STACK_CUSTOM_ANSWER,
 		next = LocalizationStrings.ANSWER_STACK_NEXT,
 		submit = LocalizationStrings.ANSWER_STACK_SUBMIT
 	})
-	local v6 = useIsChatReadOnly() -- inferred equivalent call
+	local v7 = useIsChatReadOnly() -- inferred equivalent call
 	local prompt = props.prompt
 	local question = prompt.question
 	local customResponseText = prompt.customResponseText
-	local v7
+	local v8
 
 	if props.isActive == true then
-		v7 = not v6
+		v8 = not v7
 	else
-		v7 = false
+		v8 = false
 	end
 
 	local onAnswerSelected
 
-	if v6 then
+	if v7 then
 		onAnswerSelected = nil
 	else
 		onAnswerSelected = props.onAnswerSelected
 	end
 
-	local v8 = question.responseType == "multi_select"
+	local v9 = question.responseType == "multi_select"
 	local confirmLabel
 
 	if prompt.isLastQuestion == false then
-		confirmLabel = v5.next
+		confirmLabel = v6.next
 	else
-		confirmLabel = v5.submit
+		confirmLabel = v6.submit
 	end
 
 	local createElement = React.createElement
-	local v9 = {
+	local v10 = {
 		LayoutOrder = props.LayoutOrder,
 		tag = "col gap-medium size-full-0 auto-y",
 		testId = `ChatTurnBlock.AnswerStack.{question.id}`
 	}
-	local v10 = {
+	local v11 = {
 		Question = React.createElement(Text, {
 			LayoutOrder = 1,
 			Text = question.question,
@@ -235,11 +262,11 @@ local function AnswerStackSection(props)
 	if customResponseText == nil then
 		if #question.options > 0 then
 			local createElement2 = React.createElement
-			local v11 = {
+			local v12 = {
 				LayoutOrder = 2,
 				options = question.options,
 				selectedOptionId = prompt.selectedOptionId,
-				selectionMode = v8 and "multi" or "single",
+				selectionMode = v9 and "multi" or "single",
 				confirmLabel = confirmLabel,
 				isConfirmDisabled = not hasSelectedOptions(prompt.selectedOptionId), -- inferred equivalent call
 				onConfirm = 0,
@@ -248,19 +275,19 @@ local function AnswerStackSection(props)
 			}
 			local onConfirm
 
-			if v8 and v7 then
+			if v9 and v8 then
 				onConfirm = props.onAnswerConfirmed
 			end
 
-			v11.onConfirm = onConfirm
-			v11.testId = `AnswerStack.{question.id}`
-			function v11.onOptionSelected(p)
+			v12.onConfirm = onConfirm
+			v12.testId = `AnswerStack.{question.id}`
+			function v12.onOptionSelected(p)
 				if onAnswerSelected == nil then
 					return
 				end
 
-				if v8 then
-					if v7 then
+				if v9 then
+					if v8 then
 						onAnswerSelected(question, p)
 					end
 				elseif prompt.selectedOptionId == nil then
@@ -268,12 +295,12 @@ local function AnswerStackSection(props)
 				end
 			end
 
-			answers = createElement2(AnswerStack, v11)
+			answers = createElement2(AnswerStack, v12)
 		end
 	else
 		answers = React.createElement(OptionSelector, {
 			LayoutOrder = 2,
-			title = v5.customAnswer,
+			title = v6.customAnswer,
 			description = customResponseText,
 			isSelected = true,
 			testId = `AnswerStack.{question.id}.CustomAnswer`,
@@ -281,80 +308,92 @@ local function AnswerStackSection(props)
 		})
 	end
 
-	v10.Answers = answers
-	return createElement(View, v9, v10)
+	v11.Answers = answers
+	return createElement(View, v10, v11)
 end
 
 local function PlanProposalSection(props)
-	local v5 = useIsChatReadOnly() -- inferred equivalent call
+	local v6 = useIsChatReadOnly() -- inferred equivalent call
 	local planProposal = props.planProposal
-	local v6
+	local v7
 
 	if planProposal.isAccepted == true then
-		v6 = false
+		v7 = false
 	else
-		v6 = planProposal.feedbackText == nil
+		v7 = planProposal.feedbackText == nil
 	end
 
-	local element = React.createElement(AgentPlanCard, {
-		layoutOrder = 1,
-		title = planProposal.title,
-		textContent = planProposal.textContent,
-		summary = planProposal.summary,
-		onBuild = props.onPlanAccepted or function() end,
-		isBuildDisabled = not v6 or v5,
-		testId = "ChatTurnBlock.PlanProposal"
-	})
+	if FFlagBuildExperienceStepList and not v7 then
+		if planProposal.feedbackText == nil then
+			return nil
+		end
 
-	if planProposal.feedbackText == nil then
+		return React.createElement(ChatUserMessage, {
+			LayoutOrder = props.LayoutOrder,
+			message = { kind = "user_message", text = planProposal.feedbackText }
+		})
+	else
+		local element = React.createElement(AgentPlanCard, {
+			layoutOrder = 1,
+			title = planProposal.title,
+			textContent = planProposal.textContent,
+			summary = planProposal.summary,
+			onBuild = props.onPlanAccepted or function() end,
+			isBuildDisabled = not v7 or v6,
+			testId = "ChatTurnBlock.PlanProposal"
+		})
+
+		if planProposal.feedbackText == nil then
+			return React.createElement(
+				View,
+				{ LayoutOrder = props.LayoutOrder, tag = "col gap-medium size-full-0 auto-y" },
+				{ Plan = element }
+			)
+		end
+
 		return React.createElement(
 			View,
 			{ LayoutOrder = props.LayoutOrder, tag = "col gap-medium size-full-0 auto-y" },
-			{ Plan = element }
+			{
+				Plan = element,
+				Feedback = React.createElement(ChatUserMessage, {
+					LayoutOrder = 2,
+					message = { kind = "user_message", text = planProposal.feedbackText }
+				})
+			}
 		)
 	end
-
-	return React.createElement(View, {
-		LayoutOrder = props.LayoutOrder,
-		tag = "col gap-medium size-full-0 auto-y"
-	}, {
-		Plan = element,
-		Feedback = React.createElement(ChatUserMessage, {
-			LayoutOrder = 2,
-			message = { kind = "user_message", text = planProposal.feedbackText }
-		})
-	})
 end
 
 local function AgentMessageSegment(props)
-	local v5 = useReactiveValue(props.segment.text)
+	local v6 = useReactiveValue(props.segment.text)
 
-	local v6 = useLocalization({
+	local v7 = useLocalization({
 		assistantResponseFailed = LocalizationStrings.CHAT_ASSISTANT_RESPONSE_FAILED,
 		assistantStopped = LocalizationStrings.CHAT_ASSISTANT_STOPPED
 	})
 
-	local v7 = React.useContext(LocalizationRoactContext)
+	local v8 = React.useContext(LocalizationRoactContext)
 
-	if v5 == LocalizationStrings.CHAT_ASSISTANT_RESPONSE_FAILED then
-		v5 = v6.assistantResponseFailed
-	elseif v5 == LocalizationStrings.CHAT_ASSISTANT_STOPPED then
-		v5 = v6.assistantStopped
+	if v6 == LocalizationStrings.CHAT_ASSISTANT_RESPONSE_FAILED then
+		v6 = v7.assistantResponseFailed
+	elseif v6 == LocalizationStrings.CHAT_ASSISTANT_STOPPED then
+		v6 = v7.assistantStopped
 	end
 
 	if props.segment.errorCode ~= nil then
-		v5 = v7:Format(LocalizationStrings.CHAT_ERROR_CODE_TEXT, {
+		v6 = v8:Format(LocalizationStrings.CHAT_ERROR_CODE_TEXT, {
 			ERROR_CODE = props.segment.errorCode,
-			ERROR_TEXT = v5
+			ERROR_TEXT = v6
 		})
 	end
 
-	local v8 = Foundation.Hooks.useTokens()
+	local v9 = Foundation.Hooks.useTokens()
 	local markdownRendererProps = React.useMemo(function()
-		return getMarkdownRendererProps(v8, props.markdownTextStyle)
-	end, { v8, props.markdownTextStyle })
+		return getMarkdownRendererProps(v9, props.markdownTextStyle)
+	end, { v9, props.markdownTextStyle })
 
-	if v5 == "" then
+	if v6 == "" then
 		return nil
 	end
 
@@ -372,12 +411,12 @@ local function AgentMessageSegment(props)
 					name = IconName.CircleX,
 					variant = IconVariant.Filled,
 					size = IconSize.Small,
-					style = v8.Color.System.Alert,
+					style = v9.Color.System.Alert,
 					testId = "ChatTurnBlock.ErrorMessage.Icon"
 				}),
 				Text = React.createElement(Text, {
 					LayoutOrder = 2,
-					Text = v5,
+					Text = v6,
 					tag = "fill text-body-medium text-wrap text-align-x-left content-emphasis"
 				})
 			}
@@ -385,28 +424,29 @@ local function AgentMessageSegment(props)
 	end
 
 	return React.createElement(MarkdownViewer, {
-		Markdown = v5,
+		Markdown = v6,
 		WrapperProps = {
 			LayoutOrder = props.LayoutOrder,
 			tag = "size-full-0 auto-y text-body-medium content-emphasis"
 		},
-		MarkdownRendererProps = markdownRendererProps
+		MarkdownRendererProps = markdownRendererProps,
+		ParserProfile = FFlagBuildExperienceMarkdownCommonMarkProfile and "CommonMark" or nil
 	})
 end
 
 local function PlaytestCardSection(props)
-	local v5
+	local v6
 
 	if props.onPublish ~= nil then
-		v5 = props.placeId
+		v6 = props.placeId
 	end
 
-	local v6 = useIsPlaceVersionLive(v5, props.publishedVersionNumber)
+	local v7 = useIsPlaceVersionLive(v6, props.publishedVersionNumber)
 	return React.createElement(PlaytestCompletedCard, {
 		LayoutOrder = props.LayoutOrder,
 		onPlaytest = props.onPlaytest,
 		onPublish = props.onPublish,
-		isPublishDisabled = v6 or props.isPublishDisabled == true,
+		isPublishDisabled = v7 or props.isPublishDisabled == true,
 		isPlaytestDisabled = props.isPlaytestDisabled,
 		isLoading = props.isLoading
 	})
@@ -415,12 +455,12 @@ end
 local function DevProductProposalSection(props)
 	local isReadOnly = useIsChatReadOnly() -- inferred equivalent call
 	local devProductProposal = props.devProductProposal
-	local v5
+	local v6
 
 	if devProductProposal.isApproved == true then
-		v5 = false
+		v6 = false
 	else
-		v5 = devProductProposal.isRejected ~= true
+		v6 = devProductProposal.isRejected ~= true
 	end
 
 	return React.createElement(View, {
@@ -441,7 +481,7 @@ local function DevProductProposalSection(props)
 			cancelRenewals = devProductProposal.cancelRenewals,
 			onApprove = props.onApprove or function() end,
 			onReject = props.onReject or function() end,
-			isActionDisabled = not v5,
+			isActionDisabled = not v6,
 			isReadOnly = isReadOnly,
 			isPending = devProductProposal.isPending,
 			hasError = devProductProposal.hasError,
@@ -471,7 +511,7 @@ local function renderClientToolSegment(props, layoutOrder: number, props2)
 			end
 
 			local createElement = React.createElement
-			local v5 = {
+			local v6 = {
 				LayoutOrder = layoutOrder,
 				devProductProposal = props.devProductProposal,
 				onApprove = 0,
@@ -483,18 +523,18 @@ local function renderClientToolSegment(props, layoutOrder: number, props2)
 				onApprove = props2.onDevProductApprovedByToolCallId[props.toolCallId]
 			end
 
-			v5.onApprove = onApprove
+			v6.onApprove = onApprove
 			local onReject
 
 			if props.isActive then
 				onReject = props2.onDevProductRejectedByToolCallId[props.toolCallId]
 			end
 
-			v5.onReject = onReject
-			return createElement(DevProductProposalSection, v5)
+			v6.onReject = onReject
+			return createElement(DevProductProposalSection, v6)
 		else
 			local createElement = React.createElement
-			local v5 = {
+			local v6 = {
 				LayoutOrder = layoutOrder,
 				planProposal = props.planProposal,
 				onPlanAccepted = 0
@@ -505,12 +545,12 @@ local function renderClientToolSegment(props, layoutOrder: number, props2)
 				onPlanAccepted = props2.onPlanAcceptedByToolCallId[props.toolCallId]
 			end
 
-			v5.onPlanAccepted = onPlanAccepted
-			return createElement(PlanProposalSection, v5)
+			v6.onPlanAccepted = onPlanAccepted
+			return createElement(PlanProposalSection, v6)
 		end
 	else
 		local createElement = React.createElement
-		local v5 = {
+		local v6 = {
 			LayoutOrder = layoutOrder,
 			prompt = props.answerStackPrompt,
 			isActive = props.isActive,
@@ -523,15 +563,15 @@ local function renderClientToolSegment(props, layoutOrder: number, props2)
 			onAnswerSelected = props2.onAnswerSelectedByToolCallId[props.toolCallId]
 		end
 
-		v5.onAnswerSelected = onAnswerSelected
+		v6.onAnswerSelected = onAnswerSelected
 		local onAnswerConfirmed
 
 		if props.isActive then
 			onAnswerConfirmed = props2.onAnswerConfirmedByToolCallId[props.toolCallId]
 		end
 
-		v5.onAnswerConfirmed = onAnswerConfirmed
-		return createElement(AnswerStackSection, v5)
+		v6.onAnswerConfirmed = onAnswerConfirmed
+		return createElement(AnswerStackSection, v6)
 	end
 end
 
@@ -560,14 +600,17 @@ local function renderWorkSegment(segment, layoutOrder: number, markdownTextStyle
 			startIndex = props.startIndex
 		end
 
-		local v5 = {
+		local v6 = {
 			LayoutOrder = layoutOrder,
 			segment = segment,
 			startIndex = startIndex,
 			isLastList = props == nil or props.isLastList,
 			onRowCount = 0,
 			openRows = 0,
-			onToggleRow = 0
+			autoOpenRowId = 0,
+			loadingRowId = 0,
+			onToggleRow = 0,
+			onNewestSummary = 0
 		}
 		local onRowCount
 
@@ -575,22 +618,43 @@ local function renderWorkSegment(segment, layoutOrder: number, markdownTextStyle
 			onRowCount = props.onRowCount
 		end
 
-		v5.onRowCount = onRowCount
+		v6.onRowCount = onRowCount
 		local openRows
 
 		if props ~= nil then
 			openRows = props.openRows
 		end
 
-		v5.openRows = openRows
+		v6.openRows = openRows
+		local autoOpenRowId
+
+		if props ~= nil then
+			autoOpenRowId = props.autoOpenRowId
+		end
+
+		v6.autoOpenRowId = autoOpenRowId
+		local loadingRowId
+
+		if props ~= nil then
+			loadingRowId = props.loadingRowId
+		end
+
+		v6.loadingRowId = loadingRowId
 		local onToggleRow
 
 		if props ~= nil then
 			onToggleRow = props.onToggleRow
 		end
 
-		v5.onToggleRow = onToggleRow
-		return createElement(TurnStepListContainer, v5)
+		v6.onToggleRow = onToggleRow
+		local onNewestSummary
+
+		if props ~= nil then
+			onNewestSummary = props.onNewestSummary
+		end
+
+		v6.onNewestSummary = onNewestSummary
+		return createElement(TurnStepListContainer, v6)
 	elseif segment.kind == "client_tool" then
 		return renderClientToolSegment(segment, layoutOrder, localToolActions)
 	else
@@ -610,15 +674,59 @@ local function renderStepCounters(items)
 	return React.createElement(React.Fragment, nil, children)
 end
 
-local function useStepListState(items)
+local function renderNamedSteps(items, onNamedStep)
+	local children = {}
+
+	for _, item in items do
+		if item.kind == "activity_summary" then
+			children[item.key] = React.createElement(TurnNamedStep, {
+				segment = item,
+				onNamedStep = onNamedStep
+			})
+		end
+	end
+
+	return React.createElement(React.Fragment, nil, children)
+end
+
+local function useStepListState(items, isDone: boolean)
 	local state, setState = React.useState(nil)
+	local isOpen
+
+	if not (state == nil or state.wasDone ~= isDone) then
+		isOpen = state.isOpen
+	end
+
+	local setUserChoice = React.useCallback(function(isOpen2: boolean)
+		setState({ isOpen = isOpen2, wasDone = isDone })
+	end, { isDone })
 	local state2, setState2 = React.useState(false)
 	local state3, setState3 = React.useState({})
 	local state4, setState4 = React.useState({})
-	local onToggleRow = React.useCallback(function(p: string)
-		setState4(function(p2)
+	local state5, setState5 = React.useState({})
+	local state6, setState6 = React.useState({})
+	local onToggleRow = React.useCallback(function(p: string, flag: boolean)
+		setState5(function(p2)
 			local clone = table.clone(p2)
-			clone[p] = p2[p] ~= true
+			clone[p] = flag
+			return clone
+		end)
+	end, {})
+	local onNewestSummary = React.useCallback(function(p: string, p2: string?)
+		setState6(function(p3)
+			if p3[p] == p2 then
+				return p3
+			end
+
+			local clone = table.clone(p3)
+
+			if p2 == nil then
+				clone[p] = nil
+
+				return clone
+			end
+
+			clone[p] = p2
 			return clone
 		end)
 	end, {})
@@ -633,71 +741,202 @@ local function useStepListState(items)
 			return clone
 		end)
 	end, {})
+
+	local onNamedStep = React.useCallback(function(p: string, data)
+		setState4(function(p2)
+			local v6 = p2[p]
+
+			if
+				v6 == data
+				or v6 ~= nil
+				and data ~= nil
+				and v6.key == data.key
+				and v6.title == data.title
+				and v6.isRunning == data.isRunning
+				and v6.isFailed == data.isFailed
+			then
+				return p2
+			end
+
+			local clone = table.clone(p2)
+
+			if data == nil then
+				clone[p] = nil
+
+				return clone
+			end
+
+			clone[p] = data
+			return clone
+		end)
+	end, {})
 	local count = 0
-	local v5 = false
+	local v6 = false
+	local v7 = nil
 	local startIndexByKey = {}
 	local total = 0
 	local headerSegment = nil
+	local otherStep = nil
 	local agentMessagesBeforeHeader = 0
 	local key = nil
+	local autoOpenRowId = nil
 
 	for _, item in items do
 		if item.kind == "agent_message" then
 			count += 1
 		elseif item.kind == "activity_summary" then
-			v5 = v5 or item.summaryKind == "completed"
-			startIndexByKey[item.key] = total
-			local v6 = state3[item.key] or 0
+			v6 = v6 or item.summaryKind == "completed"
 
-			if v6 > 0 then
-				total += v6
+			local v8 = state4[item.key]
+
+			if v8 == nil or not v8.isRunning and v7 ~= nil and v7.isRunning then
+				v8 = v7
+			end
+
+			startIndexByKey[item.key] = total
+			local v9 = state6[item.key]
+
+			if v9 ~= nil then
+				autoOpenRowId = `{item.key}:{v9}`
+			end
+
+			local v10 = state3[item.key] or 0
+
+			if v10 > 0 then
+				total += v10
 				key = item.key
 			end
 
 			agentMessagesBeforeHeader = count
+			otherStep = v7
+			v7 = v8
 			headerSegment = item
 		end
 	end
 
-	local v6
+	local v8
 
 	if headerSegment == nil then
-		v6 = v3
+		v8 = v4
 	else
-		v6 = headerSegment.activityItems
+		v8 = headerSegment.activityItems
 	end
 
-	local v7 = useReactiveValue(v6)
-	local v8 = v5 or stepSentences.hasSteps(v7)
+	local v9 = useReactiveValue(v8)
+	local v10 = v6 or stepSentences.hasSteps(v9)
 	React.useLayoutEffect(function(): nil
-		if v8 then
+		if v10 then
 			setState2(true)
 		end
 
 		return nil
-	end, { v8 })
-	local isExpanded = state2 or v and v8
+	end, { v10 })
+	local v11
 
-	if state ~= nil then
-		isExpanded = state
+	if headerSegment == nil then
+		v11 = false
+	else
+		v11 = headerSegment.isLoading or false
+	end
+
+	local v12 = useReactiveValue(v11)
+	local loadingRowId = nil
+
+	if headerSegment ~= nil and not isDone then
+		local headerStep = useStepRows.getHeaderStep(headerSegment, v12, state4[headerSegment.key], otherStep)
+
+		if headerStep ~= nil then
+			loadingRowId = `{headerStep.segmentKey}:{headerStep.key}`
+		end
+	end
+
+	if isDone then
+		autoOpenRowId = nil
+	end
+
+	local isExpanded
+
+	if isOpen == nil then
+		isExpanded = not isDone and state2
+	else
+		isExpanded = isOpen
 	end
 
 	return {
 		headerSegment = headerSegment,
 		agentMessagesBeforeHeader = agentMessagesBeforeHeader,
-		userChoice = state,
-		setUserChoice = setState,
+		otherStep = otherStep,
+		onNamedStep = onNamedStep,
+		userChoice = isOpen,
+		setUserChoice = setUserChoice,
 		isExpanded = isExpanded,
 		onRowCount = onRowCount,
 		startIndexByKey = startIndexByKey,
 		lastListKey = key,
-		openRows = state4,
-		onToggleRow = onToggleRow
+		openRows = state5,
+		autoOpenRowId = autoOpenRowId,
+		loadingRowId = loadingRowId,
+		onToggleRow = onToggleRow,
+		onNewestSummary = onNewestSummary
+	}
+end
+
+local function buildWorkChildren(items, flag: boolean, props, props2)
+	local childOrder = 1
+	local workChildren = {}
+
+	for _, item in items do
+		if not (not flag or item.kind == "client_tool" and item.isActive) then
+			continue
+		end
+
+		local v6 = renderWorkSegment(
+			item,
+			childOrder,
+			props2.markdownTextStyle,
+			props2.clockBinding,
+			props2.localToolActions,
+			props ~= nil and {
+				startIndex = props.startIndexByKey[item.key] or 0,
+				isLastList = item.key == props.lastListKey,
+				onRowCount = props.onRowCount,
+				openRows = props.openRows,
+				autoOpenRowId = props.autoOpenRowId,
+				loadingRowId = props.loadingRowId,
+				onToggleRow = props.onToggleRow,
+				onNewestSummary = props.onNewestSummary
+			} or nil
+		)
+
+		if v6 == nil then
+			continue
+		end
+
+		if FFlagBuildExperienceChatCardEmphasis then
+			v6 = React.createElement(ChatCardEmphasisPositionProvider, { childOrder = childOrder }, v6)
+		end
+
+		workChildren[item.key] = v6
+		childOrder += 1
+	end
+
+	return workChildren
+end
+
+local function renderWorkColumn(p, paddingtopsmall: boolean)
+	return {
+		Work = React.createElement(View, {
+			tag = {
+				["col gap-xlarge size-full-0 auto-y"] = true,
+				["padding-top-small"] = paddingtopsmall
+			},
+			testId = "ChatTurnBlock.TurnWork.Content"
+		}, p)
 	}
 end
 
 local function TurnWorkSegment(props)
-	local v5 = useReactiveValue(props.segment.label or "")
+	local v6 = useReactiveValue(props.segment.label or "")
 	local workedDurationSeconds = props.segment.workedDurationSeconds
 	local seconds
 
@@ -732,77 +971,77 @@ local function TurnWorkSegment(props)
 		}
 	end
 
-	local v6 = useLocalization({
+	local v7 = useLocalization({
 		summary = summary,
 		turnActivity = LocalizationStrings.CHAT_TURN_ACTIVITY
 	})
 
 	if seconds == nil and not (actionCount > 0) then
-		if v5 == LocalizationStrings.CHAT_TURN_ACTIVITY then
-			v5 = v6.turnActivity
+		if v6 == LocalizationStrings.CHAT_TURN_ACTIVITY then
+			v6 = v7.turnActivity
 		end
 	else
-		v5 = v6.summary
+		v6 = v7.summary
 	end
 
-	local v7 = useReactiveValue(props.segment.segments)
+	local v8 = useReactiveValue(props.segment.segments)
 	local state, setState = React.useState(false)
-	local ref, v8
+	local ref, v9
 
 	if FFlagBuildExperienceChatAccordionScrollAnchor then
 		ref = React.useRef(nil)
-		v8 = React.useContext(ChatScrollAnchorContext)
+		v9 = React.useContext(ChatScrollAnchorContext)
 	else
-		v8 = nil
+		v9 = nil
 		ref = nil
 	end
 
-	local v9 = Foundation.Hooks.useTokens()
-	local v10
+	local v10 = Foundation.Hooks.useTokens()
+	local v11
 
 	if FFlagBuildExperienceStepList then
-		v10 = useStepListState(v7)
+		v11 = useStepListState(v8, props.isDone)
 	end
 
 	local headerSegment
 
-	if v10 == nil then
+	if v11 == nil then
 		headerSegment = nil
 	else
-		headerSegment = v10.headerSegment
+		headerSegment = v11.headerSegment
 	end
 
-	local v11
+	local v12
 
-	if v10 == nil or headerSegment == nil then
-		v11 = false
+	if v11 == nil or headerSegment == nil then
+		v12 = false
 	else
-		v11 = not v10.isExpanded and (props.isDone or v10.userChoice ~= nil)
+		v12 = not v11.isExpanded and (props.isDone or v11.userChoice ~= nil)
 	end
 
-	local isExpanded = not v11
+	local isExpanded = not v12
 	local colgapxlargesizefull0autoypaddingleftlarge = props.isDone and not FFlagBuildExperienceStepList
-	local v12 = not props.isDone or state or FFlagBuildExperienceStepList
-	local v13
+	local v13 = not props.isDone or state or FFlagBuildExperienceStepList
+	local v14
 
 	if v then
-		v13 = React.useContext(TurnWorkTelemetryContext)
+		v14 = React.useContext(TurnWorkTelemetryContext)
 	else
-		v13 = nil
+		v14 = nil
 	end
 
 	local setUserChoice
 
-	if v10 == nil then
+	if v11 == nil then
 		setUserChoice = nil
 	else
-		setUserChoice = v10.setUserChoice
+		setUserChoice = v11.setUserChoice
 	end
 
 	local useCallback = React.useCallback
 	local function fn()
-		if FFlagBuildExperienceChatAccordionScrollAnchor and v8 ~= nil and ref ~= nil then
-			v8(ref.current)
+		if FFlagBuildExperienceChatAccordionScrollAnchor and v9 ~= nil and ref ~= nil then
+			v9(ref.current)
 		end
 
 		if setUserChoice == nil then
@@ -813,90 +1052,98 @@ local function TurnWorkSegment(props)
 			return
 		end
 
-		if v13 ~= nil then
-			v13.recordHeaderToggle(not isExpanded)
+		if v14 ~= nil then
+			v14.recordHeaderToggle(not isExpanded)
 		end
 
 		setUserChoice(not isExpanded)
 	end
 
-	local v14
-
-	if FFlagBuildExperienceStepList then
-		v14 = isExpanded
-	end
-
 	local v15
 
-	if v then
-		v15 = v13
+	if FFlagBuildExperienceStepList then
+		v15 = isExpanded
 	end
 
-	local onActivated = useCallback(fn, { v8, setUserChoice, v14, v15 })
+	local v16
+
+	if v then
+		v16 = v14
+	end
+
+	local onActivated = useCallback(fn, { v9, setUserChoice, v15, v16 })
 
 	if v then
 		React.useEffect(function(): nil
-			if v13 == nil then
+			if v14 == nil or props.isDone then
 				return nil
 			end
 
-			v13.setHeaderExpanded(headerSegment ~= nil and isExpanded)
+			v14.setHeaderExpanded(headerSegment ~= nil and isExpanded)
 
 			return nil
-		end, { v13, headerSegment ~= nil, isExpanded })
+		end, {
+			v14,
+			headerSegment ~= nil,
+			isExpanded,
+			props.isDone
+		})
+		local v17
+
+		if headerSegment == nil then
+			v17 = false
+		else
+			v17 = isExpanded
+		end
+
+		React.useEffect(function()
+			if v14 == nil or not v17 then
+				return nil
+			end
+
+			v14.openHeaderSpan()
+			return function()
+				v14.closeHeaderSpan()
+			end
+		end, { v14, v17 })
 	end
 
-	local v16 = {}
+	local v17 = (v2 or not v13) and {} or buildWorkChildren(v8, v12, v11, props)
+	local v18
 
-	if v12 then
-		local childOrder = 1
+	if v2 then
+		v18 = buildWorkChildren(v8, false, v11, props)
+	end
 
-		for _, v17 in v7 do
-			if not (not v11 or v17.kind == "client_tool" and v17.isActive) then
-				continue
-			end
+	local v19
 
-			local v18 = renderWorkSegment(
-				v17,
-				childOrder,
-				props.markdownTextStyle,
-				props.clockBinding,
-				props.localToolActions,
-				v10 ~= nil and {
-					startIndex = v10.startIndexByKey[v17.key] or 0,
-					isLastList = v17.key == v10.lastListKey,
-					onRowCount = v10.onRowCount,
-					openRows = v10.openRows,
-					onToggleRow = v10.onToggleRow
-				} or nil
-			)
+	if v2 then
+		v19 = buildWorkChildren(v8, true, v11, props)
+	end
 
-			if v18 == nil then
-				continue
-			end
+	local isHeldOpen
 
-			if FFlagBuildExperienceChatCardEmphasis then
-				v18 = React.createElement(ChatCardEmphasisPositionProvider, {
-					childOrder = childOrder
-				}, v18)
-			end
-
-			v16[v17.key] = v18
-			childOrder += 1
-		end
+	if v2 then
+		isHeldOpen = next(v19) ~= nil
+	else
+		isHeldOpen = false
 	end
 
 	local createElement = React.createElement
-	local v17 = {
+	local v20 = {
 		LayoutOrder = props.LayoutOrder,
-		tag = FFlagBuildExperienceStepList and "col gap-small size-full-0 auto-y" or "col gap-medium size-full-0 auto-y",
+		tag = {
+			["col size-full-0 auto-y"] = true,
+			["gap-small"] = FFlagBuildExperienceStepList and not v2,
+			["gap-medium"] = not FFlagBuildExperienceStepList
+		},
 		testId = "ChatTurnBlock.TurnWork"
 	}
 	local summary2
 
 	if colgapxlargesizefull0autoypaddingleftlarge then
 		local createElement2 = React.createElement
-		local v18 = {
+		local v21 = {
 			LayoutOrder = 1,
 			ref = ref,
 			onActivated = onActivated,
@@ -914,16 +1161,16 @@ local function TurnWorkSegment(props)
 			name = IconName.ChevronLargeRight
 		end
 
-		summary2 = createElement2(View, v18, {
+		summary2 = createElement2(View, v21, {
 			Chevron = createElement3(Icon, {
 				LayoutOrder = 1,
 				name = name,
 				size = IconSize.XSmall,
-				style = v9.Color.Content.Muted
+				style = v10.Color.Content.Muted
 			}),
 			Label = React.createElement(Text, {
 				LayoutOrder = 2,
-				Text = v5,
+				Text = v6,
 				tag = "fill text-body-medium text-wrap text-align-x-left content-muted"
 			})
 		})
@@ -932,22 +1179,59 @@ local function TurnWorkSegment(props)
 	local header
 
 	if headerSegment ~= nil then
-		header = React.createElement(TurnWorkHeaderContainer, {
+		local createElement2 = React.createElement
+		local v21 = {
 			LayoutOrder = 1,
 			segment = headerSegment,
 			isDone = props.isDone,
-			doneText = v5,
-			agentMessageCount = v10 == nil and 0 or v10.agentMessagesBeforeHeader,
-			isExpanded = isExpanded,
-			onActivated = onActivated,
-			summaryRef = ref,
-			clockBinding = props.clockBinding
-		})
+			doneText = v6,
+			agentMessageCount = v11 == nil and 0 or v11.agentMessagesBeforeHeader,
+			otherStep = 0,
+			isExpanded = 0,
+			onActivated = 0,
+			summaryRef = 0,
+			clockBinding = 0
+		}
+		local otherStep
+
+		if v11 ~= nil then
+			otherStep = v11.otherStep
+		end
+
+		v21.otherStep = otherStep
+		v21.isExpanded = isExpanded
+		v21.onActivated = onActivated
+		v21.summaryRef = ref
+		v21.clockBinding = props.clockBinding
+		header = createElement2(TurnWorkHeaderContainer, v21)
+	end
+
+	local animatedWork
+
+	if v2 then
+		local createElement2 = React.createElement
+
+		local v21 = {
+			LayoutOrder = headerSegment == nil and 1 or 2,
+			isOpen = not v12,
+			isHeldOpen = isHeldOpen,
+			testId = "ChatTurnBlock.TurnWork.Reveal"
+		}
+
+		if v12 then
+			if not isHeldOpen then
+				v19 = v18
+			end
+		else
+			v19 = v18
+		end
+
+		animatedWork = createElement2(HeightReveal, v21, renderWorkColumn(v19, headerSegment ~= nil))
 	end
 
 	local work
 
-	if v12 and (not v11 or next(v16) ~= nil) then
+	if not (v2 or not v13 or v12 and next(v17) == nil) then
 		work = React.createElement(View, {
 			LayoutOrder = (colgapxlargesizefull0autoypaddingleftlarge or headerSegment ~= nil) and 2 or 1,
 			tag = {
@@ -955,19 +1239,27 @@ local function TurnWorkSegment(props)
 				["col gap-xlarge size-full-0 auto-y"] = not colgapxlargesizefull0autoypaddingleftlarge
 			},
 			testId = "ChatTurnBlock.TurnWork.Content"
-		}, v16)
+		}, v17)
+	end
+
+	local namedSteps
+
+	if FFlagBuildExperienceStepList and v11 ~= nil and not props.isDone then
+		namedSteps = renderNamedSteps(v8, v11.onNamedStep)
 	end
 
 	local stepCounters
 
-	if v13 ~= nil then
-		stepCounters = renderStepCounters(v7)
+	if v14 ~= nil then
+		stepCounters = renderStepCounters(v8)
 	end
 
-	return createElement(View, v17, {
+	return createElement(View, v20, {
 		Summary = summary2,
 		Header = header,
+		AnimatedWork = animatedWork,
 		Work = work,
+		NamedSteps = namedSteps,
 		StepCounters = stepCounters
 	})
 end
@@ -1024,15 +1316,15 @@ local function ChatTurnBlock(props)
 		end
 
 		local now = os.clock()
-		local v5 = ref.current == nil
-		local v6 = ref.current == nil and 0 or (now - ref.current) * 1000
-		reportTurnActivityGap.log(v6, v5, universeId)
+		local v6 = ref.current == nil
+		local v7 = ref.current == nil and 0 or (now - ref.current) * 1000
+		reportTurnActivityGap.log(v7, v6, universeId)
 		ref.current = now
 	end, { isDone, segments, universeId })
 
-	local turnFeedbackIds = useReactiveValue(turn.turnFeedbackIds or v2)
+	local turnFeedbackIds = useReactiveValue(turn.turnFeedbackIds or v3)
 
-	local v5 = not FFlagBuildAgentAdCampaignCard and {} or useAgentAdCampaignTurnCards({
+	local v6 = not FFlagBuildAgentAdCampaignCard and {} or useAgentAdCampaignTurnCards({
 		segments = segments,
 		sessionId = sessionId,
 		universeId = universeId,
@@ -1042,7 +1334,7 @@ local function ChatTurnBlock(props)
 		isCreateDisabled = props.isAgentAdCampaignCreateDisabled,
 		onOfferSelected = props.onAgentAdCampaignOfferSelected
 	})
-	local localToolActions = props.localToolActions or v4
+	local localToolActions = props.localToolActions or v5
 	local emphasis = Foundation.Hooks.useTokens().Color.Content.Emphasis
 	local messageText
 
@@ -1050,26 +1342,26 @@ local function ChatTurnBlock(props)
 		messageText = turnProjection.getFinalAssistantMessageText(turnState)
 	end
 
-	local v6
+	local v7
 
 	if FFlagBuildCheckGamePermissions then
-		v6 = React.useContext(ChatPermissionsContext)
+		v7 = React.useContext(ChatPermissionsContext)
 	end
 
 	local isPlaytestDisabled
 
-	if v6 == nil then
+	if v7 == nil then
 		isPlaytestDisabled = false
 	else
-		isPlaytestDisabled = not v6.canEdit
+		isPlaytestDisabled = not v7.canEdit
 	end
 
 	local isPublishDisabled
 
-	if v6 == nil then
+	if v7 == nil then
 		isPublishDisabled = false
 	else
-		isPublishDisabled = not v6.canPublish
+		isPublishDisabled = not v7.canPublish
 	end
 
 	local onPlaytest = props.onPlaytest
@@ -1082,7 +1374,7 @@ local function ChatTurnBlock(props)
 				conversationId = turnFeedbackIds.sessionId,
 				messageId = turnFeedbackIds.sequenceId
 			},
-			FFlagBuildEventsUpdate1 and { context = "chat_widget" } or nil
+			{ context = "chat_widget" }
 		)
 
 		if onPlaytest ~= nil then
@@ -1096,16 +1388,16 @@ local function ChatTurnBlock(props)
 			return
 		end
 
-		local v7 = false
+		local v8 = false
 
-		for _, v8 in segments do
-			if v8.kind == "playtest_cta" then
-				v7 = true
+		for _, v9 in segments do
+			if v9.kind == "playtest_cta" then
+				v8 = true
 				break
 			end
 		end
 
-		if not v7 then
+		if not v8 then
 			return
 		end
 
@@ -1118,65 +1410,65 @@ local function ChatTurnBlock(props)
 		})
 	end, { segments, onPlaytest, turnFeedbackIds })
 
-	local v7 = nil
+	local v8 = nil
 
 	if v and turnState ~= nil then
-		v7 = (turnState.status == "failed" or turnState.stopReason == "error") and "failed"
+		v8 = (turnState.status == "failed" or turnState.stopReason == "error") and "failed"
 			or (turnState.status == "cancelled" or turnState.stopReason == "cancelled") and "stopped"
-			or v7
+			or v8
 	end
 
-	local v8
+	local v9
 
 	if v then
-		local v9
+		local v10
 
 		if turnState == nil then
-			v9 = false
+			v10 = false
 		else
-			v9 = not isDone
+			v10 = not isDone
 		end
 
-		v8 = useTurnWorkTelemetry(isDone, v9, {
+		v9 = useTurnWorkTelemetry(isDone, v10, {
 			universeId = turnFeedbackIds.universeId,
 			placeId = turnFeedbackIds.placeId,
 			conversationId = turnFeedbackIds.sessionId,
 			messageId = turnFeedbackIds.sequenceId,
 			turnId = turnFeedbackIds.turnId
-		}, v7)
+		}, v8)
 	else
-		v8 = nil
+		v9 = nil
 	end
 
 	if v then
-		local v9 = false
+		local v10 = false
 
-		for _, v10 in segments do
-			if v10.kind == "turn_work" then
-				v9 = true
+		for _, v11 in segments do
+			if v11.kind == "turn_work" then
+				v10 = true
 			end
 		end
 
 		React.useLayoutEffect(function(): nil
-			if v8 ~= nil and not v9 then
-				v8.setHeaderExpanded(false)
+			if v9 ~= nil and not v10 then
+				v9.setHeaderExpanded(false)
 			end
 
 			return nil
-		end, { v8, v9 })
+		end, { v9, v10 })
 	end
 
-	local v9 = 1
-	local v10 = {}
+	local v10 = 1
+	local v11 = {}
 
 	for _, segment in segments do
-		local v11 = nil
+		local v12 = nil
 
 		if segment.kind == "agent_message" or segment.kind == "activity_summary" or segment.kind == "client_tool" then
-			v11 = renderWorkSegment(segment, v9, emphasis, props.clockBinding, localToolActions)
+			v12 = renderWorkSegment(segment, v10, emphasis, props.clockBinding, localToolActions)
 		elseif segment.kind == "turn_work" then
-			v11 = React.createElement(TurnWorkSegment, {
-				LayoutOrder = v9,
+			v12 = React.createElement(TurnWorkSegment, {
+				LayoutOrder = v10,
 				segment = segment,
 				isDone = isDone,
 				markdownTextStyle = emphasis,
@@ -1185,8 +1477,8 @@ local function ChatTurnBlock(props)
 			})
 		elseif segment.kind == "playtest_cta" and onPlaytest ~= nil then
 			if FFlagBuildExperiencePlaytestCardPublishCta then
-				v11 = React.createElement(PlaytestCardSection, {
-					LayoutOrder = v9,
+				v12 = React.createElement(PlaytestCardSection, {
+					LayoutOrder = v10,
 					onPlaytest = onPlaytest2,
 					onPublish = props.onPublish,
 					isLoading = props.isPlaytestLoading,
@@ -1196,27 +1488,27 @@ local function ChatTurnBlock(props)
 					publishedVersionNumber = turnFeedbackIds.publishedVersionNumber
 				})
 			else
-				v11 = React.createElement(PlaytestCompletedCard, {
-					LayoutOrder = v9,
+				v12 = React.createElement(PlaytestCompletedCard, {
+					LayoutOrder = v10,
 					onPlaytest = onPlaytest2,
 					isLoading = props.isPlaytestLoading,
 					isPlaytestDisabled = isPlaytestDisabled
 				})
 			end
 		elseif segment.kind == "agent_ad_campaign_card" and FFlagBuildAgentAdCampaignCard then
-			local v12 = v5[segment.toolCallId]
-			local state = v12.state
-			local v13
+			local v13 = v6[segment.toolCallId]
+			local state = v13.state
+			local v14
 
 			if not (FFlagBuildAgentAdCampaignRefreshEligibility and state ~= nil and state.campaignId == nil) then
-				v13 = state
+				v14 = state
 			end
 
-			if v13 == nil then
-				if segment.offers ~= nil and not v12.isPending then
+			if v14 == nil then
+				if segment.offers ~= nil and not v13.isPending then
 					local createElement = React.createElement
-					local v14 = {
-						LayoutOrder = v9,
+					local v15 = {
+						LayoutOrder = v10,
 						freePromotionsRemaining = segment.availableCreditsSnapshot,
 						isCreatePending = 0,
 						eligibilityError = 0,
@@ -1231,7 +1523,7 @@ local function ChatTurnBlock(props)
 						isCreatePending = state.eligibilityStatus == "loading"
 					end
 
-					v14.isCreatePending = isCreatePending
+					v15.isCreatePending = isCreatePending
 					local eligibilityError
 
 					if
@@ -1242,33 +1534,34 @@ local function ChatTurnBlock(props)
 						eligibilityError = state.eligibilityStatus
 					end
 
-					v14.eligibilityError = eligibilityError
+					v15.eligibilityError = eligibilityError
 
-					v14.fundingType = v12.fundingType
-					v14.containerRef = v12.cardRef
-					v14.isCreateDisabled = v12.isCreateDisabled
-					v14.onCreate = v12.onCreate
-					v11 = createElement(AdUpsellCard, v14)
+					v15.fundingType = v13.fundingType
+					v15.containerRef = v13.cardRef
+					v15.isCreateDisabled = v13.isCreateDisabled
+					v15.onCreate = v13.onCreate
+					v12 = createElement(AdUpsellCard, v15)
 				end
 			else
-				local v14 = FFlagBuildExperienceAdsAndRobuxTelemetry and {
+				local v15 = FFlagBuildExperienceAdsAndRobuxTelemetry and {
 					context = "agent_card",
+					isInExperience = game.GameId == 0 and "false" or "true",
 					toolCallId = segment.toolCallId,
-					state = v13.variant or "active"
+					state = v14.variant or "active"
 				} or nil
 
-				v11 = React.createElement(AdCampaignIsActiveCard, {
-					LayoutOrder = v9,
-					variant = v13.variant,
-					campaignStartDate = v13.campaignStartDate,
-					campaignEndDate = v13.campaignEndDate,
+				v12 = React.createElement(AdCampaignIsActiveCard, {
+					LayoutOrder = v10,
+					variant = v14.variant,
+					campaignStartDate = v14.campaignStartDate,
+					campaignEndDate = v14.campaignEndDate,
 					isDisabled = props.onAgentAdCampaignActive == nil,
 					onActivated = function()
-						if FFlagBuildExperienceAdsAndRobuxTelemetry and v14 ~= nil then
+						if FFlagBuildExperienceAdsAndRobuxTelemetry and v15 ~= nil then
 							sendBuildExperienceEvent(
 								"AD_CAMPAIGN_VIEW_CLICK",
 								{ universeId = universeId, conversationId = sessionId },
-								v14
+								v15
 							)
 						end
 
@@ -1280,27 +1573,27 @@ local function ChatTurnBlock(props)
 			end
 		end
 
-		if v11 == nil then
+		if v12 == nil then
 			continue
 		end
 
 		if FFlagBuildExperienceChatCardEmphasis then
-			v11 = React.createElement(ChatCardEmphasisPositionProvider, {
+			v12 = React.createElement(ChatCardEmphasisPositionProvider, {
 				messageOrder = props.LayoutOrder or 0,
-				segmentOrder = v9
-			}, v11)
+				segmentOrder = v10
+			}, v12)
 		end
 
-		v10[segment.key] = v11
-		v9 += 1
+		v11[segment.key] = v12
+		v10 += 1
 	end
 
 	local createElement = React.createElement
-	local v11 = { LayoutOrder = props.LayoutOrder, tag = "row gap-small size-full-0 auto-y" }
+	local v12 = { LayoutOrder = props.LayoutOrder, tag = "row gap-small size-full-0 auto-y" }
 
 	local createElement2 = React.createElement
 
-	local v12 = {
+	local v13 = {
 		Content = React.createElement(
 			View,
 			{
@@ -1308,7 +1601,7 @@ local function ChatTurnBlock(props)
 				tag = "col gap-xlarge size-full-0 auto-y",
 				testId = "ChatTurnBlock.Message.Content"
 			},
-			v10
+			v11
 		),
 		Feedback = 0
 	}
@@ -1323,8 +1616,8 @@ local function ChatTurnBlock(props)
 		})
 	end
 
-	v12.Feedback = feedback
-	local element = createElement(View, v11, {
+	v13.Feedback = feedback
+	local element = createElement(View, v12, {
 		Message = createElement2(
 			View,
 			{
@@ -1332,15 +1625,15 @@ local function ChatTurnBlock(props)
 				tag = "col gap-xsmall size-full-0 auto-y",
 				testId = "ChatTurnBlock.Message"
 			},
-			v12
+			v13
 		)
 	})
 
-	if v8 == nil or turnState == nil then
+	if v9 == nil or turnState == nil then
 		return element
 	end
 
-	return React.createElement(TurnWorkTelemetryContext.Provider, { value = v8 }, element)
+	return React.createElement(TurnWorkTelemetryContext.Provider, { value = v9 }, element)
 end
 
 return React.memo(ChatTurnBlock)

@@ -1,1 +1,5 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/RobloxAppUpdate/RobloxAppUpdate"))
+require("@luauforge/bundled/ipk")
+
+require("@luauforge/bundled/iph")
+
+return table.freeze({})

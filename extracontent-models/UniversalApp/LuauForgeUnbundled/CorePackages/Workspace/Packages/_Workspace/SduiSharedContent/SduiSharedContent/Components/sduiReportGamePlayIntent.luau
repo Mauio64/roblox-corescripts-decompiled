@@ -8,8 +8,6 @@ local sponsoredGamesRecordClick = DiscoveryAnalytics.Requests.sponsoredGamesReco
 
 local findAnalyticsFieldInAncestors = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiCoreSystem").findAnalyticsFieldInAncestors
 
-local fFlagLuaAppDemoModePlayButtonTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagLuaAppDemoModePlayButtonTelemetry
-
 local function sduiReportGamePlayIntent(data)
 	local sduiContext = data.sduiContext
 	local analyticsContext = data.analyticsContext
@@ -139,8 +137,7 @@ local function sduiReportGamePlayIntent(data)
 	v12.heroUnitId = analyticsFieldInAncestors4
 	v12.tileType = analyticsFieldInAncestors8
 	v12.launchData = launchData
-	local v16 = if fFlagLuaAppDemoModePlayButtonTelemetry then data.actionType else nil
-	v12.actionType = v16
+	v12.actionType = data.actionType
 	gamePlayIntent(eventIngest, v11, v12)
 end
 

@@ -53,6 +53,7 @@ local function OverflowMenuPageShell(props)
 			LayoutOrder = 1,
 			icon = props.closeIcon or IconName.ChevronLargeLeft,
 			isCircular = true,
+			isDisabled = props.isCloseDisabled,
 			onActivated = props.onClose,
 			size = InputSize.Large,
 			testId = `{testId}-close`,

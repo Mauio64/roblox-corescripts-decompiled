@@ -16,6 +16,14 @@ local RoactRodux = require(CorePackages.Packages.RoactRodux)
 local PublishAssetPromptApp = require(script.Components.PublishAssetPromptApp)
 local Reducer = require(script.Reducer)
 local ConnectAssetServiceEvents = require(script.ConnectAssetServiceEvents)
+local FFlagUseSignalsForPublishAssetPrompt = require(script.Flags.FFlagUseSignalsForPublishAssetPrompt)
+local GetIECPublishPromptStore
+
+if FFlagUseSignalsForPublishAssetPrompt then
+	GetIECPublishPromptStore = require(script.Stores.GetIECPublishPromptStore)
+else
+	GetIECPublishPromptStore = nil
+end
 
 local class = {}
 class.__index = class
@@ -24,21 +32,29 @@ function class.new()
 	local self = setmetatable({}, class)
 	local element = Roact.createElement(PublishAssetPromptApp)
 
-	self.store = Rodux.Store.new(Reducer, nil, { Rodux.thunkMiddleware })
+	if FFlagUseSignalsForPublishAssetPrompt then
+		self.store = GetIECPublishPromptStore(false)
+	else
+		self.store = Rodux.Store.new(Reducer, nil, { Rodux.thunkMiddleware })
+	end
 
-	local element2 = Roact.createElement(RoactRodux.StoreProvider, { store = self.store }, {
-		ThemeProvider = renderWithCoreScriptsStyleProvider({
-			LocalizationProvider = Roact.createElement(
-				LocalizationProvider,
-				{
-					localization = Localization.new(LocalizationService.RobloxLocaleId)
-				},
-				{ PublishAssetPromptApp = element }
-			)
-		})
+	local themeProvider = renderWithCoreScriptsStyleProvider({
+		LocalizationProvider = Roact.createElement(
+			LocalizationProvider,
+			{
+				localization = Localization.new(LocalizationService.RobloxLocaleId)
+			},
+			{ PublishAssetPromptApp = element }
+		)
 	})
 
-	self.root = Roact.createElement("Folder", { Name = "PublishAssetPrompt" }, element2)
+	if not FFlagUseSignalsForPublishAssetPrompt then
+		themeProvider = Roact.createElement(RoactRodux.StoreProvider, { store = self.store }, {
+			ThemeProvider = themeProvider
+		})
+	end
+
+	self.root = Roact.createElement("Folder", { Name = "PublishAssetPrompt" }, themeProvider)
 
 	self.element = Roact.mount(self.root, CoreGui, "PublishAssetPrompt")
 

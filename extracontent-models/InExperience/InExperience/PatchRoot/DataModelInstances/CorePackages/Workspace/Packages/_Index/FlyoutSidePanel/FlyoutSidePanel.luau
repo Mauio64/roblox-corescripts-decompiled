@@ -3,11 +3,12 @@ local RoactUtils = require(parent.RoactUtils)
 local createLazyComponent = RoactUtils.Components.createLazyComponent
 local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableHomeRobloxLogo = SharedFlags.FFlagEnableHomeRobloxLogo
-local FFlagEnableFlyoutOnNavRail = SharedFlags.FFlagEnableFlyoutOnNavRail
 local FFlagEnableFlyoutNavRailBumperNavigation = SharedFlags.FFlagEnableFlyoutNavRailBumperNavigation
 local FFlagFlyoutUseOpenHook = SharedFlags.FFlagFlyoutUseOpenHook
 local FFlagSendLogOutClickTelemetry = SharedFlags.FFlagSendLogOutClickTelemetry
 local FFlagCTAChangeMorePageFlyoutButtonTextIxpEnabled = SharedFlags.FFlagCTAChangeMorePageFlyoutButtonTextIxpEnabled
+
+local FFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore = SharedFlags.FFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore
 
 local components = {
 	FlyoutSidePanelComponent = createLazyComponent(function()
@@ -27,13 +28,7 @@ if not FFlagEnableHomeRobloxLogo then
 end
 
 components.FlyoutStatusListener = flyoutStatusListener
-local flyoutHamburgerButton
-
-if FFlagEnableFlyoutOnNavRail then
-	flyoutHamburgerButton = require(script.Components.FlyoutHamburgerButton)
-end
-
-components.FlyoutHamburgerButton = flyoutHamburgerButton
+components.FlyoutHamburgerButton = require(script.Components.FlyoutHamburgerButton)
 
 local utils = {
 	shouldShowLeftHeader = require(script.Utils.shouldShowLeftHeader),
@@ -61,10 +56,19 @@ if FFlagEnableFlyoutNavRailBumperNavigation or FFlagFlyoutUseOpenHook then
 	useOpenFlyoutSidePanel = require(script.Hooks.useOpenFlyoutSidePanel)
 end
 
+local useFriendRequestsBadgeCount
+
+if FFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore then
+	useFriendRequestsBadgeCount = require(script.Hooks.useFriendRequestsBadgeCount)
+end
+
 return {
 	Components = components,
 	Utils = utils,
-	Hooks = { useOpenFlyoutSidePanel = useOpenFlyoutSidePanel },
+	Hooks = {
+		useOpenFlyoutSidePanel = useOpenFlyoutSidePanel,
+		useFriendRequestsBadgeCount = useFriendRequestsBadgeCount
+	},
 	FlyoutScrollAwayControl = require(script.FlyoutScrollAwayControl),
 	["jest.config"] = script["jest.config"]
 }

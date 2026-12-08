@@ -1,1 +1,1 @@
-return { OBSERVED_IMAGE_TAG = "observed-image" }
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/AppBlox/AppBlox"))

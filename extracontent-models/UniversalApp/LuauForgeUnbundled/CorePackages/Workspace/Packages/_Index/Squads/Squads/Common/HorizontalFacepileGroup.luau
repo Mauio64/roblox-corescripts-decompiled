@@ -9,7 +9,7 @@ local useTokens = foundation.Hooks.useTokens
 local image = foundation.Image
 local view = foundation.View
 
-function LUAUFORGE_MODULE_GLOBALS_hDS_HorizontalFacepileGroup(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hMd_HorizontalFacepileGroup(p2)
 	local v5 = useTokens()
 
 	local v6 = {
@@ -99,4 +99,4 @@ function LUAUFORGE_MODULE_GLOBALS_hDS_HorizontalFacepileGroup(p2)
 	return createElement(view, v10, { v8 })
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hDS_HorizontalFacepileGroup
+return LUAUWEAVE_MODULE_GLOBALS_hMd_HorizontalFacepileGroup

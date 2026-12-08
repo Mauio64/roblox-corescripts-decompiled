@@ -1,1 +1,1 @@
-return require("@luauforge/deferred/gZX")
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Foundation/Foundation"))

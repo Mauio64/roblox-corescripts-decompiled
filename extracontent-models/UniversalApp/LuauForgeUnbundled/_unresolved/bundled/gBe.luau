@@ -1,7 +1,10 @@
-local url = require("@game/CorePackages/Workspace/Packages/Http").Url
+require("@luauforge/bundled/gBf")
+local module = require("@luauforge/bundled/gBF")
 
-return function(callback, p2)
-	return callback(string.format("%s/v1/%s/metadata?appType=PlayerApplication", url.AUTH_URL, p2), "GET", {
-		headers = { Referer = "https://roblox.cn/" }
-	})
-end
+return {
+	EmailOtpOverlay = require("@luauforge/bundled/gBf"),
+	EnterCodeView = module,
+	dependencies = require("@luauforge/bundled/gBg"),
+	Thunks = require("@luauforge/bundled/gBM"),
+	Constants = require("@luauforge/bundled/gBy")
+}

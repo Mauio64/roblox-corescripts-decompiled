@@ -4,6 +4,7 @@ local Roact = require(CorePackages.Packages.Roact)
 local RoactRodux = require(CorePackages.Packages.RoactRodux)
 
 local Components = script.Parent.Parent.Components
+local Constants = require(script.Parent.Parent.Constants)
 local LogData = require(Components.Log.LogData)
 local ClientMemoryData = require(Components.Memory.ClientMemoryData)
 local ServerMemoryData = require(Components.Memory.ServerMemoryData)
@@ -22,7 +23,7 @@ local DataContext = require(Components.DataContext)
 
 local extended = Roact.Component:extend("DataProvider")
 
-local engineFeature = game:GetEngineFeature("VoiceChatDevConsoleTabEnabled")
+local engineFeature = game:GetEngineFeature(Constants.EngineFeature.VoiceChatDevConsoleTab)
 local defineFastFlag = game:DefineFastFlag("DevConsoleStartDataOnMount", false)
 
 function extended.init(object)
@@ -52,7 +53,7 @@ function extended.init(object)
 	devConsoleData.VoiceChatData = voiceChatData
 	local voiceDebugData
 
-	if engineFeature and GetFFlagVoiceDebugConsoleV2() then
+	if GetFFlagVoiceDebugConsoleV2() then
 		voiceDebugData = VoiceDebugData.new()
 	end
 
@@ -64,12 +65,14 @@ function extended.didMount(p)
 	p.state.DevConsoleData.ClientLogData:start()
 	p.state.DevConsoleData.ClientMemoryData:start()
 
-	if engineFeature then
-		if GetFFlagVoiceDebugConsoleV2() then
-			p.state.DevConsoleData.VoiceDebugData:start()
-		else
-			p.state.DevConsoleData.VoiceChatData:start()
+	if GetFFlagVoiceDebugConsoleV2() then
+		p.state.DevConsoleData.VoiceDebugData:start()
+
+		if not p.props.isVisible then
+			p.state.DevConsoleData.VoiceDebugData:pausePartyPoll()
 		end
+	elseif engineFeature then
+		p.state.DevConsoleData.VoiceChatData:start()
 	end
 
 	if defineFastFlag and p.props.isDeveloperView then
@@ -78,6 +81,24 @@ function extended.didMount(p)
 				v:start()
 			end
 		end
+	end
+end
+
+function extended.didUpdate(p, p2)
+	if GetFFlagVoiceDebugConsoleV2() and p.props.isVisible ~= p2.isVisible then
+		local voiceDebugData = p.state.DevConsoleData.VoiceDebugData
+
+		if p.props.isVisible then
+			voiceDebugData:resumePartyPoll()
+		else
+			voiceDebugData:pausePartyPoll()
+		end
+	end
+end
+
+function extended.willUnmount(p)
+	if GetFFlagVoiceDebugConsoleV2() then
+		p.state.DevConsoleData.VoiceDebugData:stop()
 	end
 end
 
@@ -100,7 +121,10 @@ function extended.render(p)
 end
 
 local function mapStateToProps(p, _)
-	return { isDeveloperView = p.MainView.isDeveloperView }
+	return {
+		isDeveloperView = p.MainView.isDeveloperView,
+		isVisible = not p.DisplayOptions or p.DisplayOptions.isVisible
+	}
 end
 
 return RoactRodux.UNSTABLE_connect2(mapStateToProps, nil)(extended)

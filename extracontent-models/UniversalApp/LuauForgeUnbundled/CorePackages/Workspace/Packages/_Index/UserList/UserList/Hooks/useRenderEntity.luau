@@ -5,6 +5,7 @@ local entityRow = require("@game/CorePackages/Workspace/Packages/_Index/UserList
 
 local fFlagUserListCtaIntegrationEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/UserList/SharedFlags").FFlagUserListCtaIntegrationEnabled
 local fFlagUserListSurfaceExtensions = require("@game/CorePackages/Workspace/Packages/_Workspace/UserList/SharedFlags").FFlagUserListSurfaceExtensions
+local fFlagUserListClientRowProps = require("@game/CorePackages/Workspace/Packages/_Workspace/UserList/SharedFlags").FFlagUserListClientRowProps
 
 local function useRenderEntity(data)
 	local onActivated = data.onActivated
@@ -58,11 +59,12 @@ local function useRenderEntity(data)
 					trailingContent = 0,
 					configs = 0,
 					layoutMode = 0,
-					primaryCtaEnum = 0,
-					secondaryCtaEnum = 0,
-					onCtaSuccess = 0,
+					primaryClientAction = 0,
+					secondaryClientAction = 0,
+					onClientActionSuccess = 0,
 					contextualInfoSource = 0,
-					onCtaToast = 0,
+					rowSize = 0,
+					showToast = 0,
 					friendshipOriginSourceType = 0
 				}
 
@@ -76,12 +78,26 @@ local function useRenderEntity(data)
 				v10.trailingContent = props.trailingContent
 				v10.configs = configs
 				v10.layoutMode = layoutMode
-				v10.primaryCtaEnum = props.primaryCtaEnum
-				v10.secondaryCtaEnum = props.secondaryCtaEnum
-				v10.onCtaSuccess = props.onCtaSuccess
-				v10.contextualInfoSource = props.contextualInfoSource
-				v10.onCtaToast = props.onCtaToast
-				v10.friendshipOriginSourceType = props.friendshipOriginSourceType
+
+				local v12 = if fFlagUserListClientRowProps then props.primaryClientAction else nil
+				v10.primaryClientAction = v12
+
+				local v13 = if fFlagUserListClientRowProps then props.secondaryClientAction else nil
+				v10.secondaryClientAction = v13
+
+				local v14 = if fFlagUserListClientRowProps then props.onClientActionSuccess else nil
+				v10.onClientActionSuccess = v14
+
+				local v15 = if fFlagUserListClientRowProps then props.contextualInfoSource else nil
+				v10.contextualInfoSource = v15
+
+				local v16 = if fFlagUserListClientRowProps then props.rowSize else nil
+				v10.rowSize = v16
+				local v17 = if fFlagUserListClientRowProps then props.showToast else nil
+				v10.showToast = v17
+
+				local v18 = if fFlagUserListClientRowProps then props.friendshipOriginSourceType else nil
+				v10.friendshipOriginSourceType = v18
 				return createElement(view, v6, { createElement2(entityRow, v10) })
 			end, entity, p3)
 		end

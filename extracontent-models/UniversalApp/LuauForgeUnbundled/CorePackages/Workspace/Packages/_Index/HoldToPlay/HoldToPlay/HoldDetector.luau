@@ -7,8 +7,6 @@ local useButtonHold = FocusNavigationUtils.useButtonHold
 local buttonHoldStateEnum = FocusNavigationUtils.ButtonHoldStateEnum
 local Constants = require("@game/CorePackages/Workspace/Packages/_Index/HoldToPlay/HoldToPlay/Constants")
 
-local fFlagUserSearchCancelTileActivationOnHoldIntent = require("@game/CorePackages/Workspace/Packages/_Workspace/HoldToPlay/SharedFlags").FFlagUserSearchCancelTileActivationOnHoldIntent
-
 local function HoldDetectorForSelectedObject(data): nil
 	local state, setState = React.useState(nil)
 
@@ -28,14 +26,12 @@ local function HoldDetectorForSelectedObject(data): nil
 		or v7.holdState == buttonHoldStateEnum.JUST_PRESSED
 		or v7.holdState == buttonHoldStateEnum.COMPLETED
 
-	local v11 = fFlagUserSearchCancelTileActivationOnHoldIntent
-		and (v7.holdState == buttonHoldStateEnum.HOLDING or v7.holdState == buttonHoldStateEnum.COMPLETED)
+	local v11 = v7.holdState == buttonHoldStateEnum.HOLDING or v7.holdState == buttonHoldStateEnum.COMPLETED
 
-	local v12 = fFlagUserSearchCancelTileActivationOnHoldIntent
-		and data.disableRegularActionOnHoldIntent == true
+	local disableRegularActionOnHoldIntent = data.disableRegularActionOnHoldIntent == true
 
 	local function fn()
-		if v12 then
+		if disableRegularActionOnHoldIntent then
 			if data.setDisabledForHold then
 				data.setDisabledForHold(v11)
 			end
@@ -44,16 +40,17 @@ local function HoldDetectorForSelectedObject(data): nil
 		end
 
 		return function()
-			if
-				data.setDisabledForHold
-				and not (fFlagUserSearchCancelTileActivationOnHoldIntent and v12 and v11)
-			then
+			if data.setDisabledForHold and not (disableRegularActionOnHoldIntent and v11) then
 				data.setDisabledForHold(false)
 			end
 		end
 	end
 
-	React.useEffect(fn, { v10, data.setDisabledForHold, if v12 then v11 else false })
+	React.useEffect(fn, {
+		v10,
+		data.setDisabledForHold,
+		if disableRegularActionOnHoldIntent then v11 else false
+	})
 
 	React.useEffect(function()
 		if ref.current or not v10 then
@@ -92,21 +89,27 @@ local function HoldDetectorForSelectedObject(data): nil
 		v5
 	})
 
-	local v15 = v7.holdState == buttonHoldStateEnum.COMPLETED and ref2.current == false
+	local v14 = v7.holdState == buttonHoldStateEnum.COMPLETED and ref2.current == false
 
 	React.useEffect(function()
-		if v15 and data.onHoldDetected then
+		if v14 and data.onHoldDetected then
 			ref2.current = true
 
-			if data.setDisabledForHold and not v12 then
+			if data.setDisabledForHold and not disableRegularActionOnHoldIntent then
 				data.setDisabledForHold(true)
 			end
 
 			data.onHoldDetected(data.guiObject)
 		end
-	end, { v15, data.onHoldDetected, data.guiObject, data.setDisabledForHold, v12 })
+	end, {
+		v14,
+		data.onHoldDetected,
+		data.guiObject,
+		data.setDisabledForHold,
+		disableRegularActionOnHoldIntent
+	})
 
-	local v16 = React.useMemo(function()
+	local v15 = React.useMemo(function()
 		if v5 and v6 then
 			return { [v5] = v6 }
 		end
@@ -114,7 +117,7 @@ local function HoldDetectorForSelectedObject(data): nil
 		return {}
 	end, { v5, v6 })
 
-	local v17 = React.useMemo(function()
+	local v16 = React.useMemo(function()
 		if v6 then
 			return {
 				[v6] = { handler = v7.eventHandler }
@@ -124,19 +127,19 @@ local function HoldDetectorForSelectedObject(data): nil
 		return {}
 	end, { v7.eventHandler, v6 })
 
-	local v18 = ReactFocusNavigation.useEventMap(v16)
+	local v17 = ReactFocusNavigation.useEventMap(v15)
 
-	local v19 = ReactFocusNavigation.useEventHandlerMap(v17, v18)
+	local v18 = ReactFocusNavigation.useEventHandlerMap(v16, v17)
 
 	React.useEffect(function()
-		if v19 then
-			v19(data.guiObject)
+		if v18 then
+			v18(data.guiObject)
 		end
 
 		return function()
-			v19(nil)
+			v18(nil)
 		end
-	end, { v19, data.guiObject })
+	end, { v18, data.guiObject })
 
 	return nil
 end

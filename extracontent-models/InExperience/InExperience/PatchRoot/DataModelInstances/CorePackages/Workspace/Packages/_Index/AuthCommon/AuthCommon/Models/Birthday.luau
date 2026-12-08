@@ -6,6 +6,7 @@ local DateTime = Time.DateTime
 
 local Birthday = {}
 local v = {}
+
 Birthday[v] = true
 
 function Birthday.new(data)
@@ -60,10 +61,10 @@ function Birthday.FormatForEndpoint(data)
 	return data.Year .. "-" .. data.Month .. "-" .. data.Day .. "T12:00:00.000Z"
 end
 
-function Birthday.ToString(data, value)
-	value = value or " "
+function Birthday.ToString(data, value: string?)
+	local v2 = value or " "
 
-	return data.Month .. value .. data.Day .. value .. data.Year
+	return data.Month .. v2 .. data.Day .. v2 .. data.Year
 end
 
 function Birthday.is(p): boolean

@@ -21,11 +21,13 @@ local function LibraryAudioPlayerView(props)
 			artist = props.artist,
 			isPlaying = props.isPlaying,
 			elapsed = props.elapsed,
+			progress = props.progress,
 			duration = props.duration,
 			onTogglePlayback = props.onTogglePlayback,
 			onSeek = props.onSeek,
 			onSeekStarted = props.onSeekStarted,
-			onSeekEnded = props.onSeekEnded
+			onSeekEnded = props.onSeekEnded,
+			scrubWithPointer = props.scrubWithPointer
 		})
 	end
 

@@ -28,6 +28,7 @@ local fFlagLuaAppAddAnalyticsDataToSeeAllImpressions = require("@game/CorePackag
 local fFlagSduiSearchResultsPageEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagSduiSearchResultsPageEnabled
 local fFlagLuaAppSduiSearchResultsVideoPreview = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppSduiSearchResultsVideoPreview
 local fFlagLuaAppDiscoveryMomentVideoTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppDiscoveryMomentVideoTelemetry
+local fFlagUserLibrary = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagUserLibrary
 
 local v5 = fFlagLuaAppMigrateGameEventsTelemetryService and {
 	eventName = "gameImpressions",
@@ -317,41 +318,76 @@ if fFlagTraversalHistoryDiscoveryTelemetry then
 	v44 = strictInterface6(v45)
 end
 
-local v45 = { [appPage.Home] = v13, [appPage.Games] = v13 }
-local campaign = appPage.Campaign
-v45[campaign] = if fFlagAppIaHomeCampaignSubTab then v13 else nil
-local sduiLandingPage = appPage.SduiLandingPage
-v45[sduiLandingPage] = if fFlagLuaAppSduiLandingPageEnabled then v13 else nil
+local strictInterface6 = t.strictInterface
+local v45 = {
+	universeIds = t.string,
+	rootPlaceIds = t.string,
+	absPositions = t.string,
+	topicDataPositions = t.string,
+	locale = t.string,
+	gameSetTypeId = t.string,
+	sortPos = t.number,
+	tileTypes = t.optional(t.string),
+	tileBadgeContexts = t.optional(t.string),
+	componentType = t.optional(t.string),
+	rows = t.optional(t.string),
+	rowsOnPage = t.optional(t.string),
+	positionsInRows = t.optional(t.string),
+	analyticsData = t.optional(t.table),
+	mobileAdvertisingId = 0,
+	hasSponsoredContent = 0
+}
 
+local v46 = if fFlagLuaAppGameImpressionsMobileAdsId then t.optional(t.string) else nil
+v45.mobileAdvertisingId = v46
+local v47 = if fFlagLuaAppGameImpressionsAddUnifiedFields then t.optional(t.boolean) else nil
+v45.hasSponsoredContent = v47
+local v48 = strictInterface6(v45)
+
+local v49 = { [appPage.Home] = v13, [appPage.Games] = v13 }
+local campaign = appPage.Campaign
+v49[campaign] = if fFlagAppIaHomeCampaignSubTab then v13 else nil
+local sduiLandingPage = appPage.SduiLandingPage
+v49[sduiLandingPage] = if fFlagLuaAppSduiLandingPageEnabled then v13 else nil
+
+local userLibrary = appPage.UserLibrary
+v49[userLibrary] = if fFlagUserLibrary then v48 else nil
+local userLibraryCollection = appPage.UserLibraryCollection
+
+if not fFlagUserLibrary then
+	v48 = nil
+end
+
+v49[userLibraryCollection] = v48
 local build = appPage.Build
 
 if not fFlagBuildInspirationTab then
 	v13 = nil
 end
 
-v45[build] = v13
-v45[appPage.SearchPage] = v30
-v45[appPage.SearchLandingPage] = v43
-v45.recommended = v36
-v45.Deeplink = v21
-v45.InExpHistoryPage = v44
+v49[build] = v13
+v49[appPage.SearchPage] = v30
+v49[appPage.SearchLandingPage] = v43
+v49.recommended = v36
+v49.Deeplink = v21
+v49.InExpHistoryPage = v44
 
 return function(object, p2, p3)
-	local v48
+	local v53
 
 	if p3.seeAllFlag and (p2 == appPage.Home or p2 == appPage.Games) then
-		v48 = v21
+		v53 = v21
 	elseif fFlagAppIaHomeCampaignSubTab and p3.seeAllFlag and p2 == appPage.Campaign then
-		v48 = v21
+		v53 = v21
 	else
-		v48 = v45[p2]
+		v53 = v49[p2]
 	end
 
-	if v48 then
-		local v49, v50 = v48(p3)
+	if v53 then
+		local v54, v55 = v53(p3)
 
-		if not v49 then
-			discoveryEventErrorLogger.reportError("GameImpressionsEventInvalidInterface", v50)
+		if not v54 then
+			discoveryEventErrorLogger.reportError("GameImpressionsEventInvalidInterface", v55)
 		end
 	else
 		discoveryEventErrorLogger.reportError(

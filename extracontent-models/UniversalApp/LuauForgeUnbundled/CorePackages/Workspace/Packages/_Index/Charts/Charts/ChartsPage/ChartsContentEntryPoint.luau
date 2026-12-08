@@ -4,8 +4,6 @@ local appPage = require("@game/CorePackages/Workspace/Packages/_Workspace/Charts
 local SduiSharedUtilities = require("@game/CorePackages/Workspace/Packages/_Workspace/Charts/SduiSharedUtilities")
 local compositionTags = require("@game/CorePackages/Workspace/Packages/_Workspace/Charts/AppComposition").CompositionTags
 
-local fFlagAppThemeHalloween2026HomeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/Charts/SharedFlags").FFlagAppThemeHalloween2026HomeBackground
-
 local sduiPageEntryPoint = SduiSharedUtilities.SduiPageEntryPoint
 local sduiSurfaceLoadTimeTracker = SduiSharedUtilities.SduiSurfaceLoadTimeTracker
 local getSduiClientPageScope = SduiSharedUtilities.getSduiClientPageScope
@@ -65,8 +63,7 @@ local function ChartsContentEntryPoint(props)
 		return fetchChartsPage(loadTimerWithSurfaceLoadTime, true)
 	end, { configKey })
 
-	local createElement = React.createElement
-	local v8 = {
+	return React.createElement(sduiPageEntryPoint, {
 		appPage = appPage.Games,
 		configKey = configKey,
 		pageTimer = v5,
@@ -78,14 +75,9 @@ local function ChartsContentEntryPoint(props)
 		pageTopPadding = props.pageTopPadding,
 		feedTopMargin = props.feedTopMargin,
 		scrollAway = props.scrollAway,
-		backgroundStyle = 0,
-		feedBackgroundStyle = 0
-	}
-	local v9 = if fFlagAppThemeHalloween2026HomeBackground then props.backgroundStyle else nil
-	v8.backgroundStyle = v9
-	local v10 = if fFlagAppThemeHalloween2026HomeBackground then props.backgroundStyle else nil
-	v8.feedBackgroundStyle = v10
-	return createElement(sduiPageEntryPoint, v8)
+		backgroundStyle = props.backgroundStyle,
+		feedBackgroundStyle = props.backgroundStyle
+	})
 end
 
 return React.memo(ChartsContentEntryPoint)

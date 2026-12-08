@@ -8,6 +8,8 @@ local DictationAnalytics = require(script.Parent.DictationAnalytics)
 require(script.Parent.requestMicPermission)
 
 local FFlagExpChatDictationGrafanaMetrics = require(ExpChat.Flags.FFlagExpChatDictationGrafanaMetrics)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagDictationTranscriptionFinished = SharedFlags.FFlagDictationTranscriptionFinished
 
 local function useDictationTelemetry()
 	local ref = React.useRef(nil)
@@ -93,11 +95,21 @@ local function useDictationTelemetry()
 				DictationAnalytics.reportTranscriptionCounter(p, flag)
 			end
 		end, {}),
-		logTranscriptionFailed = React.useCallback(function(p)
-			DictationAnalytics.fire(DictationAnalytics.Events.TranscriptionDone, {
+		logTranscriptionFailed = React.useCallback(function(p, p2: string?)
+			local fire = DictationAnalytics.fire
+			local transcriptionDone = DictationAnalytics.Events.TranscriptionDone
+			local v = {
 				[DictationAnalytics.Properties.SttMode] = p,
 				[DictationAnalytics.Properties.Success] = false
-			})
+			}
+			local errorReason = DictationAnalytics.Properties.ErrorReason
+
+			if not FFlagDictationTranscriptionFinished then
+				p2 = nil
+			end
+
+			v[errorReason] = p2
+			fire(transcriptionDone, v)
 
 			if FFlagExpChatDictationGrafanaMetrics then
 				DictationAnalytics.reportTranscriptionCounter(p, false)

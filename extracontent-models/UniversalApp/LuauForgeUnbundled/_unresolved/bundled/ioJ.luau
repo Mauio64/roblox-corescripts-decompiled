@@ -1,60 +1,17 @@
-local module = require("@luauforge/bundled/ioK")
-local module2 = require("@luauforge/bundled/ioL")
-local module3 = require("@luauforge/bundled/ioM")
-local module4 = require("@luauforge/bundled/ioH")
-local linkingProtocol = require("@luauforge/bundled/ioN").LinkingProtocol
-local getAppFeaturePolicies = require("@luauforge/bundled/ioO").getAppFeaturePolicies
+local module = require("@luauforge/bundled/hnI")
 
-local closeCentralOverlay = module.Thunks.CloseCentralOverlay
-local setCentralOverlay = module.Actions.SetCentralOverlay
-local navigateDown = module2.Thunks.NavigateDown
-local appPage = module3.AppPage
-local centralOverlayType = module3.CentralOverlayType
+return function(p2, data)
+	local v5 = p2 or { Robux = {}, PremiumRobux = {}, Subscriptions = {} }
 
-local fFlagPhoneUpsellLegalLinkPolicy = module4.FFlagPhoneUpsellLegalLinkPolicy
-local fFlagSignalsNavP3Dispatch = module4.FFlagSignalsNavP3Dispatch
+	assert(v5, "")
 
-local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@luauforge/bundled/ioP").NavigationCommands else nil
-
-return function(p2, p3)
-	return function(object)
-		function p2.closeUpsell()
-			return object:dispatch(closeCentralOverlay())
-		end
-
-		function p2.showWebpage(p4)
-			if fFlagPhoneUpsellLegalLinkPolicy then
-				local appFeaturePolicies = getAppFeaturePolicies()
-
-				if
-					appFeaturePolicies.shouldUseExternalBrowserForDisclaimerLinks()
-					or not appFeaturePolicies.getWebViewSupport()
-				then
-					linkingProtocol.default:openURL(p4)
-					return
-				end
-			end
-
-			local v5 = {
-				name = appPage.GenericWebPage,
-				detail = p4,
-				extraProps = { title = "", transitionAnimation = "SlideInFromBottom" }
-			}
-
-			if fFlagSignalsNavP3Dispatch then
-				return navigationCommands.down(navigationCommands.fromLegacyPage(v5))
-			end
-
-			return object:dispatch(navigateDown(v5))
-		end
-
-		if p3 then
-			object:dispatch(setCentralOverlay(
-				centralOverlayType.VoicePhoneVerificationUpsellOverlayWrapper,
-				p2
-			))
-		else
-			object:dispatch(setCentralOverlay(centralOverlayType.PhoneVerificationUpsellOverlayWrapper, p2))
-		end
+	if data.type == module.name then
+		return {
+			Robux = data.robux,
+			PremiumRobux = data.premiumRobux,
+			Subscriptions = data.subscriptions
+		}
 	end
+
+	return v5
 end

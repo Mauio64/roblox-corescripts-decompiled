@@ -14,7 +14,6 @@ local Provider = FocusNavigationUtils.FocusNavigableSurfaceRegistry.Provider
 local AppChatReducer = require(AppChat.App.AppChatReducer)
 local InExperienceAppChat = require(AppChat.App.InExperienceAppChat)
 local InExperienceAppChatProviders = require(AppChat.App.InExperienceAppChatProviders)
-local FFlagAppChatConversationStore = require(AppChat.Flags.FFlagAppChatConversationStore)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagUseSignalsForSquadExperienceInvite = SharedFlags.FFlagUseSignalsForSquadExperienceInvite
 local ChatModerationStatusHydrationMiddleware = require(AppChat.Middleware.ChatModerationStatusHydrationMiddleware)
@@ -42,11 +41,7 @@ return function(apolloClient, parentContainerContext, updateAppChatUnreadMessage
 	local v = { Rodux.thunkMiddleware }
 
 	table.insert(v, SignalsMessageIngestionMiddleware)
-
-	if FFlagAppChatConversationStore then
-		table.insert(v, SignalsConversationMiddleware)
-	end
-
+	table.insert(v, SignalsConversationMiddleware)
 	table.insert(v, require(AppChat.Middleware.SignalsFriendsChatSettingsMiddleware))
 
 	table.insert(v, ChatModerationStatusHydrationMiddleware)

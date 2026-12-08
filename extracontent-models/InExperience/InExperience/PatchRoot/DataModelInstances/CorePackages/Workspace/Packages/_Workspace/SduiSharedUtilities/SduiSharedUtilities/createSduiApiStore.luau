@@ -39,28 +39,25 @@ local SharedFlags4 = require(parent.SharedFlags)
 local FFlagPromptsEdpOpenReplaceOnFetch = SharedFlags4.FFlagPromptsEdpOpenReplaceOnFetch
 local SharedFlags5 = require(parent.SharedFlags)
 local FFlagSduiApiStoreUpdateInputData = SharedFlags5.FFlagSduiApiStoreUpdateInputData
-
-local SharedFlags6 = require(parent.SharedFlags)
-local FFlagAppChatConversationTrustedFriendUpsellBanner = SharedFlags6.FFlagAppChatConversationTrustedFriendUpsellBanner
 local FFlagSduiRequestCounters = require(SduiSharedUtilities.Flags.FFlagSduiRequestCounters)
+local SharedFlags6 = require(parent.SharedFlags)
+local FFlagSduiFreshInputDataSignalOnRebuild = SharedFlags6.FFlagSduiFreshInputDataSignalOnRebuild
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagSduiFreshInputDataSignalOnRebuild = SharedFlags7.FFlagSduiFreshInputDataSignalOnRebuild
+local FFlagLuaAppEnableSduiHomePage = SharedFlags7.FFlagLuaAppEnableSduiHomePage
+
 local SharedFlags8 = require(parent.SharedFlags)
-local FFlagLuaAppEnableSduiHomePage = SharedFlags8.FFlagLuaAppEnableSduiHomePage
-
+local FFlagSduiStreamingRefreshReplacesInputData = SharedFlags8.FFlagSduiStreamingRefreshReplacesInputData
 local SharedFlags9 = require(parent.SharedFlags)
-local FFlagSduiStreamingRefreshReplacesInputData = SharedFlags9.FFlagSduiStreamingRefreshReplacesInputData
+local FFlagLuaAppSduiSearchAutocomplete = SharedFlags9.FFlagLuaAppSduiSearchAutocomplete
 local SharedFlags10 = require(parent.SharedFlags)
-local FFlagLuaAppSduiSearchAutocomplete = SharedFlags10.FFlagLuaAppSduiSearchAutocomplete
+local FFlagLuaAppEnableSduiApiStoreInFlightFix = SharedFlags10.FFlagLuaAppEnableSduiApiStoreInFlightFix
 local SharedFlags11 = require(parent.SharedFlags)
-local FFlagLuaAppEnableSduiApiStoreInFlightFix = SharedFlags11.FFlagLuaAppEnableSduiApiStoreInFlightFix
-local SharedFlags12 = require(parent.SharedFlags)
-local FFlagDataHydrationAccountReset = SharedFlags12.FFlagDataHydrationAccountReset
+local FFlagDataHydrationAccountReset = SharedFlags11.FFlagDataHydrationAccountReset
 
+local SharedFlags12 = require(parent.SharedFlags)
+local FFlagHomePageRefetchOnDataHydrationAccountReset = SharedFlags12.FFlagHomePageRefetchOnDataHydrationAccountReset
 local SharedFlags13 = require(parent.SharedFlags)
-local FFlagHomePageRefetchOnDataHydrationAccountReset = SharedFlags13.FFlagHomePageRefetchOnDataHydrationAccountReset
-local SharedFlags14 = require(parent.SharedFlags)
-local FFlagSduiReleaseSearchResultsPageState = SharedFlags14.FFlagSduiReleaseSearchResultsPageState
+local FFlagSduiReleaseSearchResultsPageState = SharedFlags13.FFlagSduiReleaseSearchResultsPageState
 
 local defineFastInt = game:DefineFastInt("SduiPageRequestPriority", 1)
 
@@ -1268,7 +1265,7 @@ local function createSduiApiStore(p)
 			error(result)
 		end
 
-		if FFlagAppChatConversationTrustedFriendUpsellBanner and data.replace then
+		if data.replace then
 			dataCache.replaceItems({ [configKey] = result })
 			return
 		end
@@ -1311,14 +1308,6 @@ local function createSduiApiStore(p)
 		end
 
 		return result
-	end
-
-	local function clearConfigEntries(value: string)
-		if typeof(value) ~= "string" or value == "" then
-			return
-		end
-
-		dataCache.replaceItems({ [value] = {} })
 	end
 
 	local function releaseConfigKey(p2: string)
@@ -1389,11 +1378,13 @@ local function createSduiApiStore(p)
 	sduiApiStore.releaseConfigKey = releaseConfigKey
 	sduiApiStore.isInFlight = isInFlight
 
-	if not FFlagAppChatConversationTrustedFriendUpsellBanner then
-		clearConfigEntries = nil
-	end
+	function sduiApiStore.clearConfigEntries(value: string)
+		if typeof(value) ~= "string" or value == "" then
+			return
+		end
 
-	sduiApiStore.clearConfigEntries = clearConfigEntries
+		dataCache.replaceItems({ [value] = {} })
+	end
 
 	if not FFlagSduiDismissPromptAction then
 		dismissEntry = nil

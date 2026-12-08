@@ -24,11 +24,11 @@ local defineFastString2 = game:DefineFastString(
 	"roblox://experiences/start?placeId=92498145666402"
 )
 
-local FFlagCreateConnectionsHub = SharedFlags.FFlagCreateConnectionsHub
 local FFlagEnableArgus = SharedFlags.FFlagEnableArgus
 local FFlagEnableBlackbird = SharedFlags.FFlagEnableBlackbird
 local FFlagEnableBlackbirdOnFlyoutMenu = SharedFlags.FFlagEnableBlackbirdOnFlyoutMenu
 local FFlagFlyoutAddAdjustScreen = require(script.Parent.Parent.Flags.FFlagFlyoutAddAdjustScreen)
+local FFlagEnableGroupSidebarSdui = SharedFlags.FFlagEnableGroupSidebarSdui
 local FFlagFlyoutSidePanelTradesEntry = require(script.Parent.Parent.Flags.FFlagFlyoutSidePanelTradesEntry)
 local FFlagFlyoutFilterWebViewsAndBrowserLinks = SharedFlags.FFlagFlyoutFilterWebViewsAndBrowserLinks
 local FFlagEnableLuaCommunityList = SharedFlags.FFlagEnableLuaCommunityList
@@ -88,7 +88,7 @@ local itemTextKey = {
 	[itemType.HelpAndSafety] = "CommonUI.Features.Label.HelpAndSafety",
 	[itemType.Moments] = "CommonUI.Features.Label.RM",
 	[itemType.Charts] = "CommonUI.Features.Label.Charts",
-	[itemType.UserLibrary] = "Feature.UserLibrary.Label.MyLibrary",
+	[itemType.UserLibrary] = "Feature.UserLibrary.Label.Library",
 	[itemType.Learn] = "CommonUI.Features.Label.Learn",
 	[itemType.CreateGames] = "CommonUI.Features.Label.CreateGames",
 	[itemType.Premium] = "CommonUI.Features.Label.Premium",
@@ -110,7 +110,11 @@ local destinationType2 = {
 
 local function getCommunitiesContext()
 	if CommunityListRouting.getShouldUseLuaCommunityList() then
-		return { appPage = AppPage.Groups, destinationType = destinationType2.AppPage }
+		return {
+			appPage = AppPage.Groups,
+			destinationType = destinationType2.AppPage,
+			extraProps = FFlagEnableGroupSidebarSdui and { enterFrom = "flyout_menu" } or nil
+		}
 	end
 
 	return { url = urlBuilder.static.groups(), destinationType = destinationType2.WebView }
@@ -178,29 +182,20 @@ local itemInfo = {
 			end,
 			destinationType = destinationType2.WebView
 		}
+	},
+	[itemType.Connections] = {
+		itemType = itemType.Connections,
+		textKey = itemTextKey[itemType.Connections],
+		icon = BuilderIcons.Icon.TwoPeople,
+		context = {
+			appPage = AppPage.CoHubMyConnections,
+			destinationType = destinationType2.AppPage
+		}
 	}
 }
 
-local connections = itemType.Connections
-local v2 = {
-	itemType = itemType.Connections,
-	textKey = itemTextKey[itemType.Connections],
-	icon = BuilderIcons.Icon.TwoPeople,
-	context = 0
-}
-local appPage
-
-if FFlagCreateConnectionsHub then
-	appPage = AppPage.CoHubMyConnections
-else
-	appPage = AppPage.ViewFriends
-end
-
-v2.context = { appPage = appPage, destinationType = destinationType2.AppPage }
-itemInfo[connections] = v2
-
 local communities = itemType.Communities
-local v3 = {
+local v2 = {
 	itemType = itemType.Communities,
 	textKey = itemTextKey[itemType.Communities],
 	icon = BuilderIcons.Icon.ThreePeople,
@@ -215,8 +210,8 @@ if not v then
 	getCommunitiesContext = nil
 end
 
-v3.getContext = getCommunitiesContext
-itemInfo[communities] = v3
+v2.getContext = getCommunitiesContext
+itemInfo[communities] = v2
 
 itemInfo[itemType.Messages] = {
 	itemType = itemType.Messages,
@@ -247,7 +242,7 @@ itemInfo[itemType.HelpAndSafety] = {
 }
 
 local moments = itemType.Moments
-local v4 = {
+local v3 = {
 	itemType = itemType.Moments,
 	textKey = itemTextKey[itemType.Moments],
 	icon = BuilderIcons.Icon.Moments,
@@ -261,40 +256,40 @@ else
 	context = { appUri = defineFastString, destinationType = destinationType2.PlaceLaunch }
 end
 
-v4.context = context
-itemInfo[moments] = v4
+v3.context = context
+itemInfo[moments] = v3
 
 local charts = itemType.Charts
-local v5 = {
+local v4 = {
 	itemType = itemType.Charts,
 	textKey = itemTextKey[itemType.Charts],
 	icon = BuilderIcons.Icon.ChartThreeVerticalBars,
 	context = 0
 }
-local appPage2
+local appPage
 
 if FFlagEnableChartsInFlyout and FlyoutSidePanelIXP.isChartsInFlyoutEnabled() then
-	appPage2 = AppPage.Games
+	appPage = AppPage.Games
 end
 
-v5.context = { appPage = appPage2, destinationType = destinationType2.AppPage }
-itemInfo[charts] = v5
+v4.context = { appPage = appPage, destinationType = destinationType2.AppPage }
+itemInfo[charts] = v4
 
 local userLibrary = itemType.UserLibrary
-local v6 = {
+local v5 = {
 	itemType = itemType.UserLibrary,
 	textKey = itemTextKey[itemType.UserLibrary],
 	icon = BuilderIcons.Icon.Bookmark,
 	context = 0
 }
-local appPage3
+local appPage2
 
 if FFlagUserLibrary then
-	appPage3 = AppPage.UserLibrary
+	appPage2 = AppPage.UserLibrary
 end
 
-v6.context = { appPage = appPage3, destinationType = destinationType2.AppPage }
-itemInfo[userLibrary] = v6
+v5.context = { appPage = appPage2, destinationType = destinationType2.AppPage }
+itemInfo[userLibrary] = v5
 
 itemInfo[itemType.Learn] = {
 	itemType = itemType.Learn,
@@ -304,7 +299,7 @@ itemInfo[itemType.Learn] = {
 }
 
 local createGames = itemType.CreateGames
-local v7 = {
+local v6 = {
 	itemType = itemType.CreateGames,
 	textKey = itemTextKey[itemType.CreateGames],
 	icon = BuilderIcons.Icon.Studio,
@@ -325,8 +320,8 @@ else
 end
 
 context2.destinationType = destinationType
-v7.context = context2
-itemInfo[createGames] = v7
+v6.context = context2
+itemInfo[createGames] = v6
 
 itemInfo[itemType.Premium] = {
 	itemType = itemType.Premium,
@@ -336,7 +331,7 @@ itemInfo[itemType.Premium] = {
 }
 
 local giftCards = itemType.GiftCards
-local v8 = {
+local v7 = {
 	itemType = itemType.GiftCards,
 	textKey = itemTextKey[itemType.GiftCards],
 	icon = BuilderIcons.Icon.GiftCard,
@@ -357,8 +352,8 @@ else
 end
 
 context3.destinationType = destinationType3
-v8.context = context3
-itemInfo[giftCards] = v8
+v7.context = context3
+itemInfo[giftCards] = v7
 
 itemInfo[itemType.Redeem] = {
 	itemType = itemType.Redeem,
@@ -375,7 +370,7 @@ itemInfo[itemType.Trades] = FFlagFlyoutSidePanelTradesEntry and {
 } or nil
 
 local events = itemType.Events
-local v9 = {
+local v8 = {
 	itemType = itemType.Events,
 	textKey = itemTextKey[itemType.Events],
 	icon = BuilderIcons.Icon.CalendarStar,
@@ -389,24 +384,24 @@ else
 	url = urlBuilder.fromString(GetFStringPlatformEventUrl())()
 end
 
-v9.context = { url = url, destinationType = destinationType2.WebView }
-itemInfo[events] = v9
+v8.context = { url = url, destinationType = destinationType2.WebView }
+itemInfo[events] = v8
 
 local terms = itemType.Terms
-local v10 = { itemType = itemType.Terms, textKey = itemTextKey[itemType.Terms], context = 0 }
+local v9 = { itemType = itemType.Terms, textKey = itemTextKey[itemType.Terms], context = 0 }
 local context4 = {
 	urlGenerator = function(_, p)
-		local v11
+		local v10
 
 		if p then
-			v11 = p.getTermsOfUseLink()
+			v10 = p.getTermsOfUseLink()
 		end
 
-		if v11 == nil or v11 == "" then
+		if v10 == nil or v10 == "" then
 			return (urlBuilder.static.about.terms({ useGameQQUrls = true }))
 		end
 
-		return v11
+		return v10
 	end,
 	destinationType = 0
 }
@@ -419,24 +414,24 @@ else
 end
 
 context4.destinationType = destinationType4
-v10.context = context4
-itemInfo[terms] = v10
+v9.context = context4
+itemInfo[terms] = v9
 
 local privacy = itemType.Privacy
-local v11 = { itemType = itemType.Privacy, textKey = itemTextKey[itemType.Privacy], context = 0 }
+local v10 = { itemType = itemType.Privacy, textKey = itemTextKey[itemType.Privacy], context = 0 }
 local context5 = {
 	urlGenerator = function(_, p)
-		local v12
+		local v11
 
 		if p then
-			v12 = p.getPrivacyPolicyLink()
+			v11 = p.getPrivacyPolicyLink()
 		end
 
-		if v12 == nil or v12 == "" then
+		if v11 == nil or v11 == "" then
 			return (urlBuilder.static.about.privacy({ useGameQQUrls = true }))
 		end
 
-		return v12
+		return v11
 	end,
 	destinationType = 0
 }
@@ -449,8 +444,8 @@ else
 end
 
 context5.destinationType = destinationType5
-v11.context = context5
-itemInfo[privacy] = v11
+v10.context = context5
+itemInfo[privacy] = v10
 
 if FFlagEnableBlackbird and FFlagEnableBlackbirdOnFlyoutMenu then
 	itemType.Blackbird = "Blackbird"

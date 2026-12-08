@@ -70,7 +70,8 @@ local function ReportWithReasonAndComment(props)
 			isDisabled = props.isDisabled,
 			isReportCategoryReadonly = props.isReportCategoryReadonly,
 			useBackButton = hasPreviousSteps,
-			scaleDialog = props.scaleDialog
+			scaleDialog = props.scaleDialog,
+			isCentered = props.isCentered
 		})
 	})
 end

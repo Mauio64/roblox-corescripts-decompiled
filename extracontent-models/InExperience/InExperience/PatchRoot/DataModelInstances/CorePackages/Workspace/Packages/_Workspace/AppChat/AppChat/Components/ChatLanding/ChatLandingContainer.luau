@@ -15,7 +15,6 @@ local RoactRodux = require(parent.RoactRodux)
 local SharedFlags = require(parent.SharedFlags)
 local ThemeBackground = require(parent.ThemeBackground)
 local useThemeBackground = ThemeBackground.useThemeBackground
-local FFlagAppThemeHalloween2026ChatBackground = require(AppChat.Flags.FFlagAppThemeHalloween2026ChatBackground)
 local UIBlox = require(parent.UIBlox)
 local RoactUtils = require(parent.RoactUtils)
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
@@ -126,8 +125,6 @@ local getFFlagChatTabHideGroupsLinkOnVR = require(AppChat.Flags.getFFlagChatTabH
 local GetTopBarStore = require(AppChat.Stores.GetTopBarStore)
 local SocialExperiments = require(parent.SocialExperiments)
 local PartyPageCarouselExperimentation = SocialExperiments.PartyPageCarouselExperimentation
-local SharedFlags2 = require(parent.SharedFlags)
-local FFlagCreateConnectionsHub = SharedFlags2.FFlagCreateConnectionsHub
 local SocialExperiments2 = require(parent.SocialExperiments)
 local SquadQuickStartExperimentation = SocialExperiments2.SquadQuickStartExperimentation
 local useCanAccessParty = require(parent.Squads.useCanAccessParty)
@@ -218,14 +215,7 @@ function ChatLandingContainer(p)
 	local oldestConversationIsFetched = useIsOldestConversationFetched()
 	local localUserId = useLocalUserId()
 	local v9 = useNavigation()
-	local v10
-
-	if FFlagAppThemeHalloween2026ChatBackground then
-		v10 = useThemeBackground() ~= nil
-	else
-		v10 = false
-	end
-
+	local v10 = useThemeBackground() ~= nil
 	local v11 = useStyle()
 	local v12 = useTextSizeOffset()
 	local v13 = useAnalytics2()
@@ -243,124 +233,118 @@ function ChatLandingContainer(p)
 		v15 = 64 + 2 * v12
 	end
 
-	local v16
+	local screenProps = v9.getScreenProps("navigateToLuaAppPages", {})
 
-	if FFlagCreateConnectionsHub then
-		v16 = v9.getScreenProps("navigateToLuaAppPages", {})
-	else
-		v16 = nil
-	end
-
-	local v17 = useGetConversations()
-	local v18, v19
+	local v16 = useGetConversations()
+	local v17, v18
 
 	if shouldReadConversationListFromSignalsStore then
-		local v20 = useConversationList(true)
-		v18 = v20.items
-		v19 = v20.listStatus
+		local v19 = useConversationList(true)
+		v17 = v19.items
+		v18 = v19.listStatus
 	else
+		v17 = {}
 		v18 = {}
-		v19 = {}
 	end
 
-	local v20
+	local v19
 
 	if shouldReadConversationListFromSignalsStore then
-		v20 = v18
+		v19 = v17
 	else
-		v20 = v17
+		v19 = v16
 	end
 
 	if shouldReadConversationListFromSignalsStore then
-		conversationsIsFetching = v19.isFetchingConversations == true
+		conversationsIsFetching = v18.isFetchingConversations == true
 	end
 
 	if shouldReadConversationListFromSignalsStore then
-		v8 = #v18 > 0
+		v8 = #v17 > 0
 	end
 
 	if shouldReadConversationListFromSignalsStore then
-		oldestConversationIsFetched = v19.oldestConversationIsFetched == true
+		oldestConversationIsFetched = v18.oldestConversationIsFetched == true
 	end
 
-	local v21, v22
+	local v20, v21
 
 	if FFlagAppChatConversationLoadRetry then
 		if shouldReadConversationListFromSignalsStore then
-			local isFetchingNextPage = v19.isFetchingNextPage == true
+			local isFetchingNextPage = v18.isFetchingNextPage == true
 
-			if v19.isFetchingConversations == true then
-				v21 = not isFetchingNextPage
+			if v18.isFetchingConversations == true then
+				v20 = not isFetchingNextPage
 			else
-				v21 = false
+				v20 = false
 			end
 
-			if v19.error == nil or v19.hasFetchedInitialPage == true then
-				v22 = false
+			if v18.error == nil or v18.hasFetchedInitialPage == true then
+				v21 = false
 			else
-				v22 = not v21
+				v21 = not v20
 			end
 		else
-			local v23 = useSelector(function(p2)
+			local v22 = useSelector(function(p2)
 				return AppChatNetworking.rodux.GetUserConversations.getStatus(p2)
 			end)
 
-			v21 = v23 == RoduxNetworking.Enum.NetworkStatus.Fetching
-			v22 = v23 == RoduxNetworking.Enum.NetworkStatus.Failed
+			v20 = v22 == RoduxNetworking.Enum.NetworkStatus.Fetching
+			v21 = v22 == RoduxNetworking.Enum.NetworkStatus.Failed
 		end
 	else
-		v22 = false
 		v21 = false
+		v20 = false
 	end
 
-	local v23, v24
+	local v22, v23
 
 	if FFlagAppChatServerSideConversationSearch then
-		local v25 = joined.isShowingFilterBox == true
+		local v24 = joined.isShowingFilterBox == true
 
 		if FFlagAppChatSkipSearchWhenChatDisabled then
-			v25 = v25 and v6
+			v24 = v24 and v6
 		end
 
 		local filterText = joined.filterText
 
 		local navigateToConversation = joined.navigateToConversation
-		local v26
+		local v25
 
 		if FFlagAppChatSearchSendPlacement then
-			v26 = v4.chatPlacement
+			v25 = v4.chatPlacement
 		end
 
-		v23, v24 = useConversationSearchListProps(filterText, v25, localUserId, v7, navigateToConversation, v26)
+		v22, v23 = useConversationSearchListProps(filterText, v24, localUserId, v7, navigateToConversation, v25)
 	else
-		v23 = false
-		v24 = {}
+		v22 = false
+		v23 = {}
 	end
 
 	if FFlagAppChatSearchSessionTelemetry then
-		local v25
+		local v24
 
 		if joined.isShowingFilterBox == true and joined.filterText ~= nil then
-			v25 = joined.filterText:match("%S") ~= nil
+			v24 = joined.filterText:match("%S") ~= nil
 		else
-			v25 = false
+			v24 = false
 		end
 
 		if FFlagAppChatServerSideConversationSearch and FFlagAppChatSkipSearchWhenChatDisabled then
-			v25 = v25 and v6
+			v24 = v24 and v6
 		end
 
-		useChatSearchSession(v25, FFlagAppChatServerSideConversationSearch)
+		useChatSearchSession(v24, FFlagAppChatServerSideConversationSearch)
 	end
 
 	if shouldReadConversationListFromSignalsStore then
 		useEffect(function()
-			if #v17 == 0 and #v18 == 0 then
+			if #v16 == 0 and #v17 == 0 then
 				return
 			end
 
-			local conversationIds = getConversationIds(v17)
-			local conversationIds2 = getConversationIds(v18)
+			local conversationIds = getConversationIds(v16)
+			local conversationIds2 = getConversationIds(v17)
 
 			if not areConversationIdsEqual(conversationIds, conversationIds2) then -- inferred equivalent call
 				v:warning(
@@ -369,18 +353,18 @@ function ChatLandingContainer(p)
 					encodeConversationIds(conversationIds2) -- inferred equivalent call
 				)
 			end
-		end, { v17, v18 })
+		end, { v16, v17 })
 	end
 
-	local v25 = usePrevious(v6)
+	local v24 = usePrevious(v6)
 	useEffect(function()
-		v:debug("Comparing previousIsChatEnabled ({}) --> isChatEnabled ({})", v25, v6)
+		v:debug("Comparing previousIsChatEnabled ({}) --> isChatEnabled ({})", v24, v6)
 
-		if v25 ~= nil and v25 ~= v6 and v6 then
+		if v24 ~= nil and v24 ~= v6 and v6 then
 			v:info("Chat has become enabled, fetching conversations")
 			v5(fetchConversationsByPage())
 		end
-	end, { v5, v6, v25 })
+	end, { v5, v6, v24 })
 
 	local useMemo = React.useMemo
 	local function fn()
@@ -388,7 +372,7 @@ function ChatLandingContainer(p)
 		local count2 = 0
 		local result = {}
 
-		for _, joined2 in v20 do
+		for _, joined2 in v19 do
 			if shouldReadConversationListFromSignalsStore and joined2.otherParticipants == nil then
 				joined2 = Cryo.Dictionary.join(joined2, {
 					otherParticipants = getOtherParticipants(joined2, localUserId)
@@ -413,29 +397,29 @@ function ChatLandingContainer(p)
 		return result, count, count2
 	end
 
-	local v26
+	local v25
 
 	if shouldReadConversationListFromSignalsStore then
-		v26 = localUserId
+		v25 = localUserId
 	end
 
-	local itemList, pendingConversationCount, unfilteredConversationCount = useMemo(fn, { v20, v7, v26 })
+	local itemList, pendingConversationCount, unfilteredConversationCount = useMemo(fn, { v19, v7, v25 })
 
-	local v27 = useTelemetry(ChatLandingTelemetryLayer.Context)
-	local v28 = v27.emit
+	local v26 = useTelemetry(ChatLandingTelemetryLayer.Context)
+	local v27 = v26.emit
 
 	if shouldReadConversationListFromSignalsStore then
-		local ref = React.useRef(v27.emit)
-		ref.current = v27.emit
-		v28 = function(...)
+		local ref = React.useRef(v26.emit)
+		ref.current = v26.emit
+		v27 = function(...)
 			ref.current(...)
 		end
 	end
 
-	local v29 = ChatLandingTelemetryState.useSetState()
+	local v28 = ChatLandingTelemetryState.useSetState()
 
 	useEffect(function()
-		v29(function(p2)
+		v28(function(p2)
 			return Cryo.Dictionary.join(p2, {
 				chatLandingListCount = #itemList,
 				pendingConversationCount = pendingConversationCount,
@@ -446,14 +430,14 @@ function ChatLandingContainer(p)
 		#itemList,
 		pendingConversationCount,
 		unfilteredConversationCount,
-		v29
+		v28
 	})
 
 	useEffectOnMount(function()
-		v27.emit(ChatLandingTelemetryEvents.ScreenRendered, { isChatEnabled = v6 })
+		v26.emit(ChatLandingTelemetryEvents.ScreenRendered, { isChatEnabled = v6 })
 	end)
 
-	local v30 = useLocalization({
+	local v29 = useLocalization({
 		chatUnavailableWithUser = "Feature.Chat.Message.ChatUnavailableWithUser",
 		networkErrorText = "Feature.Toast.NetworkingError.SomethingIsWrong",
 		conversationLoadError = FFlagAppChatConversationLoadRetry and "CommonUI.Messages.Response.PageError" or nil,
@@ -489,9 +473,9 @@ function ChatLandingContainer(p)
 				local toastTitle
 
 				if parseCreateConversationErrors(p3) == "participant_chat_disabled" then
-					toastTitle = v30.chatUnavailableWithUser
+					toastTitle = v29.chatUnavailableWithUser
 				else
-					toastTitle = v30.networkErrorText
+					toastTitle = v29.networkErrorText
 				end
 
 				v9.navigate(EnumScreens.RoactChatToast, {
@@ -507,39 +491,39 @@ function ChatLandingContainer(p)
 				end
 			end)
 		end
-	end, { v5, v30, parseCreateConversationErrors, v9, v13 })
+	end, { v5, v29, parseCreateConversationErrors, v9, v13 })
 
 	local empty = Cryo.isEmpty(itemList)
 	local isChatLoading = useChatSettingsRetrievalStatus() ~= "Done"
 		or empty and conversationsIsFetching
 		or empty and v8
 
+	local v30 = false
 	local v31 = false
 	local v32 = false
-	local v49 = false
-	local v50 = useIsExternalNavigationAvailable({
+	local v49 = useIsExternalNavigationAvailable({
 		EnumScreens.AddFriends,
 		EnumScreens.PrivacySettings,
 		EnumScreens.Groups
 	})
 
-	local v51 = FFlagAppIaScrollAway and not isInExperience and AppNavBar.getScrollAwayEnabled()
+	local v50 = FFlagAppIaScrollAway and not isInExperience and AppNavBar.getScrollAwayEnabled()
 
 	local canAccessParty = useCanAccessParty()
 	local isPartyQuickStartEnabled = SquadQuickStartExperimentation.getPartyQuickStartChangesEnabled()
 		and canAccessParty
 
-	local v54 = isChatLoading
+	local v53 = isChatLoading
 
-	if FFlagAppChatConversationLoadRetry and v6 and not v23 and empty then
-		v54 = v54 or v21
+	if FFlagAppChatConversationLoadRetry and v6 and not v22 and empty then
+		v53 = v53 or v20
 	end
 
-	local v55
+	local v54
 
-	if v54 then
+	if v53 then
 		local createElement = React.createElement
-		local v56 = {
+		local v55 = {
 			topBarHeight = joined.topBarHeight,
 			pageHeaderText = joined.pageHeaderText,
 			cellHeight = v15,
@@ -549,34 +533,34 @@ function ChatLandingContainer(p)
 		}
 		local topPadding
 
-		if FFlagAppIaScrollAway and v51 then
+		if FFlagAppIaScrollAway and v50 then
 			topPadding = joined.topBarHeight
 		end
 
-		v56.topPadding = topPadding
-		v56.pageBackgroundTransparency = v10 and 1 or nil
-		v55 = createElement(ChatLoadingContainer, v56)
-		v31 = true
+		v55.topPadding = topPadding
+		v55.pageBackgroundTransparency = v10 and 1 or nil
+		v54 = createElement(ChatLoadingContainer, v55)
+		v30 = true
 	elseif
 		FFlagAppChatConversationLoadRetry
 		and v6
-		and not v23
+		and not v22
 		and empty
 		and appLoaded
 		and not conversationsIsFetching
-		and v22
+		and v21
 	then
-		v55 = React.createElement(Foundation.Empty, {
-			text = v30.conversationLoadError,
-			button = { text = v30.refresh, onActivated = joined.onRetryConversations }
+		v54 = React.createElement(Foundation.Empty, {
+			text = v29.conversationLoadError,
+			button = { text = v29.refresh, onActivated = joined.onRetryConversations }
 		})
-		v31 = true
-	elseif v6 and (v23 or not empty or not appLoaded or conversationsIsFetching) then
+		v30 = true
+	elseif v6 and (v22 or not empty or not appLoaded or conversationsIsFetching) then
 		local formatted = `conversationListWithTopBar{joined.filterText}`
 
+		v30 = true
 		v31 = true
 		v32 = true
-		v49 = true
 
 		local createElement = React.createElement
 
@@ -587,7 +571,7 @@ function ChatLandingContainer(p)
 			filterText = joined.filterText or nil
 		end
 
-		local v56 = {
+		local v55 = {
 			filterText = filterText,
 			key = formatted,
 			itemList = itemList,
@@ -597,7 +581,7 @@ function ChatLandingContainer(p)
 			oldestConversationIsFetched = oldestConversationIsFetched,
 			entryHeight = v15,
 			isInExperience = isInExperience,
-			isWideMode = 0,
+			isWideMode = isWideMode,
 			navigateToConversationFromUserId = 0,
 			navigateToQuickStartSquadInviteFriends = 0,
 			showGroupsLink = 0,
@@ -607,38 +591,32 @@ function ChatLandingContainer(p)
 			isPartyQuickStartEnabled = 0
 		}
 
-		if not (PartyPageCarouselExperimentation.getPartyPageCarouselEnabled() or SignalsMigrationConfig.shouldUseFoundationConversationRow) then
-			isWideMode = nil
-		end
-
-		v56.isWideMode = isWideMode
-
 		if not PartyPageCarouselExperimentation.getPartyPageCarouselEnabled() then
 			navigateToConversationFromUserId = nil
 		end
 
-		v56.navigateToConversationFromUserId = navigateToConversationFromUserId
+		v55.navigateToConversationFromUserId = navigateToConversationFromUserId
 
 		if not PartyPageCarouselExperimentation.getPartyPageCarouselEnabled() then
 			navigateToQuickStartSquadInviteFriends = nil
 		end
 
-		v56.navigateToQuickStartSquadInviteFriends = navigateToQuickStartSquadInviteFriends
+		v55.navigateToQuickStartSquadInviteFriends = navigateToQuickStartSquadInviteFriends
 
-		v56.showGroupsLink = v50[EnumScreens.Groups]
+		v55.showGroupsLink = v49[EnumScreens.Groups]
 		local canvasTopPadding
 
-		if FFlagAppIaScrollAway and v51 then
+		if FFlagAppIaScrollAway and v50 then
 			canvasTopPadding = joined.topBarHeight
 		end
 
-		v56.canvasTopPadding = canvasTopPadding
-		v56.pageBackgroundTransparency = v10 and 1 or nil
-		v56.canAccessParty = canAccessParty
-		v56.isPartyQuickStartEnabled = isPartyQuickStartEnabled
-		v55 = createElement(ConversationListWithTopBar, join(joined, v56, v24))
+		v55.canvasTopPadding = canvasTopPadding
+		v55.pageBackgroundTransparency = v10 and 1 or nil
+		v55.canAccessParty = canAccessParty
+		v55.isPartyQuickStartEnabled = isPartyQuickStartEnabled
+		v54 = createElement(ConversationListWithTopBar, join(joined, v55, v23))
 	elseif v6 then
-		v55 = React.createElement("Frame", {
+		v54 = React.createElement("Frame", {
 			Size = UDim2.new(1, 0, 1, 0),
 			BackgroundColor3 = v11.Theme.BackgroundDefault.Color,
 			BackgroundTransparency = v10 and 1 or v11.Tokens.Color.None.Transparency,
@@ -646,45 +624,35 @@ function ChatLandingContainer(p)
 		}, {
 			NoFriendsView = React.createElement(NoFriendsView, {
 				pageRenderReport = function()
-					v27.emit(ChatLandingTelemetryEvents.ChatEmptyStateScreenRendered, {
+					v26.emit(ChatLandingTelemetryEvents.ChatEmptyStateScreenRendered, {
 						emptyStateType = EmptyStateType.NoFriendsView
 					})
 				end,
 				openAddFriendsPage = function()
-					v27.emit(ChatLandingTelemetryEvents.ChatAddFriendsBtnClicked, {})
-
-					if FFlagCreateConnectionsHub then
-						v16[AppPage.CoHubAddConnections]()
-					else
-						joined.navigateToAddFriends()
-					end
+					v26.emit(ChatLandingTelemetryEvents.ChatAddFriendsBtnClicked, {})
+					screenProps[AppPage.CoHubAddConnections]()
 				end,
 				noFriendsHeaderKey = "Feature.Chat.Label.AddFriends",
 				noFriendsTextLabelKey = "Feature.Chat.Text.NoFriends",
 				addFriendsBtnLabelKey = "Feature.Chat.Label.AddFriends",
-				addFriendsBtnEnabled = v50[EnumScreens.AddFriends]
+				addFriendsBtnEnabled = v49[EnumScreens.AddFriends]
 			})
 		})
-		v31 = true
+		v30 = true
 	else
-		v55 = React.createElement(NoConversationsLanding, {
+		v54 = React.createElement(NoConversationsLanding, {
 			chatEnabled = v6,
 			privacySettingsEnabled = privacySettingsEnabled,
 			globalRulesEnabled = globalRulesEnabled,
 			thirdPartyPrivacySettingsEnabled = thirdPartyPrivacySettingsEnabled,
-			canNavigateToPrivacySettings = v50[EnumScreens.PrivacySettings],
-			canNavigateToAddFriends = v50[EnumScreens.AddFriends],
+			canNavigateToPrivacySettings = v49[EnumScreens.PrivacySettings],
+			canNavigateToAddFriends = v49[EnumScreens.AddFriends],
 			onCallToAction = function(p2)
 				if p2 == "privacy" then
 					joined.navigateToPrivacy()
 				elseif p2 == "friends" then
-					v27.emit(ChatLandingTelemetryEvents.ChatAddFriendsBtnClicked, {})
-
-					if FFlagCreateConnectionsHub then
-						v16[AppPage.CoHubAddConnections]()
-					else
-						joined.navigateToAddFriends()
-					end
+					v26.emit(ChatLandingTelemetryEvents.ChatAddFriendsBtnClicked, {})
+					screenProps[AppPage.CoHubAddConnections]()
 				end
 			end,
 			fireRenderEvent = function(p2)
@@ -700,7 +668,7 @@ function ChatLandingContainer(p)
 					emptyStateType = EmptyStateType.EmptyConversationList
 				end
 
-				v27.emit(ChatLandingTelemetryEvents.ChatEmptyStateScreenRendered, {
+				v26.emit(ChatLandingTelemetryEvents.ChatEmptyStateScreenRendered, {
 					emptyStateType = emptyStateType
 				})
 			end
@@ -709,36 +677,36 @@ function ChatLandingContainer(p)
 
 	if FFlagAppIaScrollAway and FFlagEnableScrollAwayContentScrollableFix then
 		useEffect(function()
-			if not v51 then
+			if not v50 then
 				return
 			end
 
-			VisibilityControl.setContentScrollable(v49)
-		end, { v49, v51 })
+			VisibilityControl.setContentScrollable(v32)
+		end, { v32, v50 })
 	end
 
-	local v56 = getFFlagChatTabHideGroupsLinkOnVR() and IsVRAppBuild() and true or v31
+	local v55 = getFFlagChatTabHideGroupsLinkOnVR() and IsVRAppBuild() and true or v30
 
 	useEffect(function()
 		if isInExperience then
 			GetTopBarStore(false).setScreenTopBar(EnumScreens.ChatLanding, {
-				rightHidden = not v32
+				rightHidden = not v31
 			})
 		end
-	end, { v32, isInExperience })
+	end, { v31, isInExperience })
 
-	if not v56 and v50[EnumScreens.Groups] then
+	if not v55 and v49[EnumScreens.Groups] then
 		local createElement = React.createElement
 		local fragment = React.Fragment
 		local uiPadding
 
-		if FFlagAppIaScrollAway and v51 then
+		if FFlagAppIaScrollAway and v50 then
 			uiPadding = React.createElement("UIPadding", {
 				PaddingTop = UDim.new(0, joined.topBarHeight)
 			})
 		end
 
-		v55 = createElement(fragment, nil, {
+		v54 = createElement(fragment, nil, {
 			UIPadding = uiPadding,
 			groupsLink = React.createElement(ConversationGroupsEntryContainer, { entryHeight = v15 }),
 			chatFrame = React.createElement("Frame", {
@@ -746,62 +714,62 @@ function ChatLandingContainer(p)
 				Position = UDim2.new(0, 0, 0, v15),
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0
-			}, { chatContainer = v55 })
+			}, { chatContainer = v54 })
 		})
 	end
 
-	local v57 = useChatIsVisible()
+	local v56 = useChatIsVisible()
 
 	React.useEffect(function()
-		if v57 then
+		if v56 then
 			local appChatVisible = ChatLandingTelemetryEvents.AppChatVisible
-			local v59 = { isChatEnabled = v6, isChatLoading = isChatLoading, isInConversation = 0 }
+			local v58 = { isChatEnabled = v6, isChatLoading = isChatLoading, isInConversation = 0 }
 			local isInConversation
 
 			if FFlagAppChatVisibleIsInConversation then
 				isInConversation = getIsInConversationForTelemetry(v9)
 			end
 
-			v59.isInConversation = isInConversation
-			v28(appChatVisible, v59)
+			v58.isInConversation = isInConversation
+			v27(appChatVisible, v58)
 		end
-	end, { v57, v6, isChatLoading })
+	end, { v56, v6, isChatLoading })
 
 	if FFlagAppChatPerfTracking then
 		React.useEffect(function()
-			if not v57 then
+			if not v56 then
 				return
 			end
 
-			local v58 = not v54 and v6
+			local v57 = not v53 and v6
 			v:debug(
 				"TTI Ready Check (ChatLanding): isLoading={}, isChatEnabled={}, itemCount={}, ready={}",
-				v54,
+				v53,
 				v6,
 				#itemList,
-				v58
+				v57
 			)
 
-			if v58 and AppChatPerfTracker.isActive(AppChatPerfTracker.Events.ChatLandingTTI) then
+			if v57 and AppChatPerfTracker.isActive(AppChatPerfTracker.Events.ChatLandingTTI) then
 				AppChatPerfTracker.finish(AppChatPerfTracker.Events.ChatLandingTTI, {
 					numElementsRendered = #itemList
 				})
 			end
 		end, {
-			v57,
-			v54,
+			v56,
+			v53,
 			v6,
 			#itemList
 		})
 
 		if FFlagSignalsNavDeferProjection then
 			local current2 = {
-				isInteractive = not v54 and v6,
+				isInteractive = not v53 and v6,
 				numElementsRendered = #itemList
 			}
 			local ref = React.useRef(current2)
 
-			if v57 then
+			if v56 then
 				ref.current = current2
 			end
 
@@ -822,20 +790,20 @@ function ChatLandingContainer(p)
 
 	useEffect(function()
 		return function()
-			if v57 then
-				v28(ChatLandingTelemetryEvents.AppChatClosed, ref.current)
+			if v56 then
+				v27(ChatLandingTelemetryEvents.AppChatClosed, ref.current)
 			end
 		end
-	end, { v57 })
+	end, { v56 })
 
 	if not FFlagSignalsNavP3hMisc then
-		return v55
+		return v54
 	end
 
 	local ref2 = React.useRef(nil)
 
-	if v57 or ref2.current == nil then
-		ref2.current = v55
+	if v56 or ref2.current == nil then
+		ref2.current = v54
 	end
 
 	return ref2.current

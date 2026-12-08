@@ -19,6 +19,7 @@ local compose = socialLibraries.RoduxTools.compose
 local mapStateToProps = require(script.mapStateToProps)
 local mapDispatchToProps = require(script.mapDispatchToProps)
 local getInitialFilter = require(script.getInitialFilter)
+local getInitialSection = require(script.getInitialSection)
 local withLocalization = dependencies.withLocalization
 
 local getFStringSocialAddFriendsPageLayer = dependencies.getFStringSocialAddFriendsPageLayer
@@ -27,6 +28,8 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagFriendsPageAlwaysOpenPPV = SharedFlags.FFlagFriendsPageAlwaysOpenPPV
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagFriendsDeepLinkInitialFilter = SharedFlags2.FFlagFriendsDeepLinkInitialFilter
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagFriendsDeepLinkScrollToCandidates = SharedFlags3.FFlagFriendsDeepLinkScrollToCandidates
 
 local function fn() end
 
@@ -56,11 +59,20 @@ function extended:init()
 		self.state.filter = getInitialFilter(self.props.initialFilter)
 	end
 
+	if FFlagFriendsDeepLinkScrollToCandidates then
+		self.state.initialSection = getInitialSection(self.props.initialSection, self.state.filter)
+	end
+
 	self.localization = { pageError = "CommonUI.Messages.Response.PageError" }
 
 	function self.setFilterKeys(filter)
 		assert(type(filter) == "string", "Expected value to be a string")
-		self:setState({ filter = filter })
+
+		if FFlagFriendsDeepLinkScrollToCandidates and filter ~= self.state.filter then
+			self:setState({ filter = filter, initialSection = roact.None })
+		else
+			self:setState({ filter = filter })
+		end
 	end
 
 	function self.showErrorToast(toastTitle: string)
@@ -121,7 +133,8 @@ function extended.render(data)
 			openProfilePeekView = data.props.openProfilePeekView,
 			openPlayerContextualMenu = 0,
 			openAmpUpsell = 0,
-			passedNavParams = 0
+			passedNavParams = 0,
+			initialSection = 0
 		}
 		local openPlayerContextualMenu
 
@@ -133,6 +146,13 @@ function extended.render(data)
 
 		v2.openAmpUpsell = data.props.openAmpUpsell
 		v2.passedNavParams = data.props.passedNavParams
+		local initialSection
+
+		if FFlagFriendsDeepLinkScrollToCandidates then
+			initialSection = data.state.initialSection
+		end
+
+		v2.initialSection = initialSection
 		return createElement(provider, v, { createElement2(provider2, { value = v2 }, {
 				navigation = roact.createElement(Navigator, { navigation = data.props.navigation }),
 				BottomInsetBackground = roact.createElement(bottomInsetBackground)

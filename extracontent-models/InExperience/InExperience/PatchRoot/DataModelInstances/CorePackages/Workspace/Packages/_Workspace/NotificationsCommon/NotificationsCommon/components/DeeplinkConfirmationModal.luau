@@ -18,8 +18,7 @@ local isGameInviteJoinForPioneerEnabled = require(parent.utils.isGameInviteJoinF
 
 return function(props)
 	local state, setState = React.useState(Vector2.new(800, 600))
-
-	local v = FFlagGameInviteInExpJoinCta3 or isGameInviteJoinForPioneerEnabled()
+	local v = FFlagGameInviteInExpJoinCta3 or isGameInviteJoinForPioneerEnabled
 	local formatByKey = RobloxTranslator:FormatByKey(v and props.titleKey or "Notifications.ToastNotifications.Title.LeavingExperience")
 
 	local formatByKey2 = RobloxTranslator:FormatByKey(v and props.bodyKey or "Notifications.ToastNotifications.Label.LeaveExperienceConfirmation")

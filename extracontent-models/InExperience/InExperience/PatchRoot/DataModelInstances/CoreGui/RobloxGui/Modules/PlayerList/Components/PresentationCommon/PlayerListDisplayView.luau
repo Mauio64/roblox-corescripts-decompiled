@@ -37,10 +37,10 @@ local TitleBarContainer = require(parent2.Components.Container.TitleBarContainer
 local PlayerDropDown = require(parent.Presentation.PlayerDropDown)
 
 local FFlagPlayerListFixMobileScrolling = require(parent2.Flags.FFlagPlayerListFixMobileScrolling)
+
+local FFlagPlayerListDropDownGuardMissingRelationship = require(parent2.Flags.FFlagPlayerListDropDownGuardMissingRelationship)
 local defineFastFlag = game:DefineFastFlag("DisablePlayerListDisplayCloseBtn", false)
-local FFlagAddNewPlayerListFocusNav = PlayerList.Flags.FFlagAddNewPlayerListFocusNav
 local FFlagAddNewPlayerListMobileFocusNav = PlayerList.Flags.FFlagAddNewPlayerListMobileFocusNav
-local FFlagPlayerListUseFocusNavHook = PlayerList.Flags.FFlagPlayerListUseFocusNavHook
 local FFlagPlayerListTwoTabsOnLegacy = PlayerList.Flags.FFlagPlayerListTwoTabsOnLegacy
 local LegacyTwoTabsBody = PlayerList.Presentation.LegacyTwoTabsBody
 
@@ -56,7 +56,7 @@ local function PlayerListDisplayView(props)
 	local v5 = useFocusGuiObject()
 	local v6
 
-	if FFlagPlayerListUseFocusNavHook then
+	if FFlagAddNewPlayerListMobileFocusNav then
 		v6 = nil
 	else
 		v6 = useFocusedGuiObject()
@@ -64,31 +64,30 @@ local function PlayerListDisplayView(props)
 
 	local v7
 
-	if FFlagPlayerListUseFocusNavHook then
+	if FFlagAddNewPlayerListMobileFocusNav then
 		v7 = usePlayerListFocusNavigation()
 	else
 		v7 = nil
 	end
 
 	local ref = React.useRef(nil)
-	local ref2 = React.useRef(nil)
+	local ref2
+
+	if FFlagAddNewPlayerListMobileFocusNav then
+		ref2 = nil
+	else
+		ref2 = React.useRef(nil)
+	end
+
 	local ref3
 
-	if FFlagPlayerListUseFocusNavHook then
+	if FFlagAddNewPlayerListMobileFocusNav then
 		ref3 = nil
 	else
 		ref3 = React.useRef(nil)
 	end
 
-	local ref4
-
-	if FFlagPlayerListUseFocusNavHook then
-		ref4 = nil
-	else
-		ref4 = React.useRef(nil)
-	end
-
-	local ref5 = React.useRef(Otter.createSingleMotor(0))
+	local ref4 = React.useRef(Otter.createSingleMotor(0))
 
 	local state, setState = React.useState(Vector2.new(0, 0))
 	local state2, setState2 = React.useState(100)
@@ -140,8 +139,8 @@ local function PlayerListDisplayView(props)
 	end, { props.gameStatsCount, props.isSmallTouchDevice, props.teamList })
 
 	React.useEffect(function()
-		ref5.current:onStep(v8)
-		ref5.current:onComplete(function(p)
+		ref4.current:onStep(v8)
+		ref4.current:onComplete(function(p)
 			if p == 0 then
 				setState4(true)
 			end
@@ -154,14 +153,14 @@ local function PlayerListDisplayView(props)
 			return
 		end
 
-		if ref5.current then
-			ref5.current:setGoal(Otter.spring(props.isMinimized and 1 or 0, v2))
+		if ref4.current then
+			ref4.current:setGoal(Otter.spring(props.isMinimized and 1 or 0, v2))
 		end
 
 		if props.isMinimized then
 			setState4(false)
 		end
-	end, { props.isSmallTouchDevice, props.isMinimized, ref5.current })
+	end, { props.isSmallTouchDevice, props.isMinimized, ref4.current })
 
 	React.useEffect(function()
 		local v16 = state2 - 8
@@ -196,51 +195,9 @@ local function PlayerListDisplayView(props)
 		end
 	end, { state5, props.isSmallTouchDevice, ref.current })
 
-	if not FFlagPlayerListUseFocusNavHook then
+	if not FFlagAddNewPlayerListMobileFocusNav then
 		React.useEffect(function()
-			if not FFlagAddNewPlayerListFocusNav then
-				if props.isVisible then
-					if props.isDirectionalPreferred and props.isUsingGamepad then
-						GuiService.SelectedCoreObject = ref2.current
-						UserInputService.OverrideMouseIconBehavior = Enum.OverrideMouseIconBehavior.ForceHide
-					end
-
-					if ref.current and not props.isSmallTouchDevice then
-						ref.current.SelectionGroup = true
-						ref.current.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
-						ref.current.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
-						ref.current.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
-						ref.current.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
-					end
-				else
-					if props.isDirectionalPreferred and props.isUsingGamepad then
-						UserInputService.OverrideMouseIconBehavior = Enum.OverrideMouseIconBehavior.None
-					end
-
-					if
-						ref.current
-						and GuiService.SelectedCoreObject
-						and GuiService.SelectedCoreObject:IsDescendantOf(ref.current)
-					then
-						GuiService.SelectedCoreObject = nil
-					end
-
-					if ref.current and not props.isSmallTouchDevice then
-						ref.current.SelectionGroup = false
-					end
-				end
-			end
-		end, {
-			props.isVisible,
-			props.isSmallTouchDevice,
-			props.isDirectionalPreferred,
-			props.isUsingGamepad,
-			ref2.current,
-			ref.current
-		})
-
-		React.useEffect(function()
-			if FFlagAddNewPlayerListFocusNav and props.isVisible and ref.current then
+			if props.isVisible and ref.current then
 				if props.isDirectionalPreferred and props.isUsingGamepad then
 					v5(nil)
 					v5(ref.current)
@@ -265,51 +222,8 @@ local function PlayerListDisplayView(props)
 		})
 
 		React.useEffect(function()
-			if
-				FFlagAddNewPlayerListMobileFocusNav
-				and props.isVisible
-				and props.isSmallTouchDevice
-				and props.isUsingGamepad
-				and ref.current
-			then
-				local v16 = false
-
-				if props.dropDownPlayer and not props.dropDownVisible then
-					local guiObject
-
-					if LocalPlayer and props.dropDownPlayer.UserId == LocalPlayer.UserId then
-						guiObject = ref.current:FindFirstChild("TitlePlayer", true)
-					else
-						guiObject = ref.current:FindFirstChild("PlayerEntry_" .. props.dropDownPlayer.UserId, true)
-					end
-
-					if guiObject and guiObject:IsA("GuiObject") then
-						v5(guiObject)
-						v16 = true
-					end
-				end
-
-				if not v16 then
-					v5(nil)
-					v5(ref.current)
-				end
-			end
-		end, {
-			v5,
-			props.isVisible,
-			props.dropDownVisible,
-			props.dropDownPlayer,
-			props.isSmallTouchDevice,
-			props.isUsingGamepad,
-			ref.current
-		})
-
-		React.useEffect(function()
-			if FFlagAddNewPlayerListFocusNav and not props.isVisible and ref.current then
-				if
-					(FFlagAddNewPlayerListMobileFocusNav and props.isSmallTouchDevice or props.isDirectionalPreferred)
-					and props.isUsingGamepad
-				then
+			if not props.isVisible and ref.current then
+				if props.isDirectionalPreferred and props.isUsingGamepad then
 					UserInputService.OverrideMouseIconBehavior = Enum.OverrideMouseIconBehavior.None
 				end
 
@@ -317,7 +231,7 @@ local function PlayerListDisplayView(props)
 					v5(nil)
 				end
 
-				if FFlagAddNewPlayerListMobileFocusNav or not props.isSmallTouchDevice then
+				if not props.isSmallTouchDevice then
 					ref.current.SelectionGroup = false
 				end
 			end
@@ -332,23 +246,23 @@ local function PlayerListDisplayView(props)
 		})
 
 		React.useEffect(function()
-			if FFlagAddNewPlayerListFocusNav and props.isVisible and not v6 and ref4.current and ref.current then
-				local guiObject = ref.current:FindFirstChild("PlayerEntry_" .. ref4.current, true)
+			if props.isVisible and not v6 and ref3.current and ref.current then
+				local guiObject = ref.current:FindFirstChild("PlayerEntry_" .. ref3.current, true)
 
 				if guiObject and guiObject:IsA("GuiObject") then
 					v5(guiObject)
-				elseif ref3.current and ref3.current:IsDescendantOf(ref.current) then
-					v5(ref3.current)
+				elseif ref2.current and ref2.current:IsDescendantOf(ref.current) then
+					v5(ref2.current)
 				else
 					v5(ref.current)
 				end
 
-				ref4.current = nil
+				ref3.current = nil
 			end
-		end, { v6, v5, props.isVisible, ref3.current, ref4.current, ref.current })
+		end, { v6, v5, props.isVisible, ref2.current, ref3.current, ref.current })
 	end
 
-	if FFlagPlayerListUseFocusNavHook then
+	if FFlagAddNewPlayerListMobileFocusNav then
 		React.useEffect(function()
 			if props.isVisible and props.isSmallTouchDevice and props.isUsingGamepad and not props.dropDownVisible then
 				v7.getFocus()
@@ -373,7 +287,7 @@ local function PlayerListDisplayView(props)
 
 	local registerPlayerInstance
 
-	if FFlagPlayerListUseFocusNavHook then
+	if FFlagAddNewPlayerListMobileFocusNav then
 		registerPlayerInstance = React.useCallback(function(_: number, p, _)
 			v7.setTitlePlayerInstance(p)
 		end, { v7 })
@@ -381,7 +295,7 @@ local function PlayerListDisplayView(props)
 
 	local unregisterPlayerInstance
 
-	if FFlagPlayerListUseFocusNavHook then
+	if FFlagAddNewPlayerListMobileFocusNav then
 		unregisterPlayerInstance = React.useCallback(function(_: number)
 			v7.setTitlePlayerInstance(nil)
 		end, { v7 })
@@ -426,20 +340,20 @@ local function PlayerListDisplayView(props)
 			setSelectedPlayerId = 0
 		}
 
-		if not FFlagPlayerListUseFocusNavHook then
+		if not FFlagAddNewPlayerListMobileFocusNav then
 			registerPlayerInstance = nil
 		end
 
 		v17.registerPlayerInstance = registerPlayerInstance
 
-		if not FFlagPlayerListUseFocusNavHook then
+		if not FFlagAddNewPlayerListMobileFocusNav then
 			unregisterPlayerInstance = nil
 		end
 
 		v17.unregisterPlayerInstance = unregisterPlayerInstance
 		local setSelectedPlayerId
 
-		if FFlagPlayerListUseFocusNavHook then
+		if FFlagAddNewPlayerListMobileFocusNav then
 			setSelectedPlayerId = v7.setSelectedPlayerId
 		end
 
@@ -467,29 +381,15 @@ local function PlayerListDisplayView(props)
 	end
 
 	if props.teamListCount > 0 then
-		local v17 = 1e999
 		props.teamList.iterateData(function(teamId, teamData)
-			local v18
-
-			if
-				FFlagAddNewPlayerListFocusNav
-				or not (teamData.order(false) <= v17 and teamData.players.getCount(false) > 0)
-			then
-				v18 = false
-			else
-				v17 = teamData.order(false)
-				v18 = true
-			end
-
-			local v19 = "TeamList_" .. tostring(teamId)
+			local v17 = "TeamList_" .. tostring(teamId)
 			local createElement2 = React.createElement
-			local v20 = {
+			local v18 = {
 				entrySizeX = props.entrySizeX,
 				teamId = 0,
 				teamData = 0,
 				playerIconInfos = 0,
 				playerRelationships = 0,
-				firstPlayerRef = 0,
 				setDropDownPlayerDimensionY = 0,
 				prevFocusedEntry = 0,
 				destroyedFocusedPlayerId = 0,
@@ -500,62 +400,54 @@ local function PlayerListDisplayView(props)
 				isDirectionalPreferred = 0
 			}
 
-			if not FFlagPlayerListUseFocusNavHook then
+			if not FFlagAddNewPlayerListMobileFocusNav then
 				teamId = nil
 			end
 
-			v20.teamId = teamId
-			v20.teamData = teamData
-			v20.playerIconInfos = props.playerIconInfo
-			v20.playerRelationships = props.playerRelationship
-			local firstPlayerRef
-
-			if not (FFlagAddNewPlayerListFocusNav or not v18) then
-				firstPlayerRef = ref2
-			end
-
-			v20.firstPlayerRef = firstPlayerRef
-
-			v20.setDropDownPlayerDimensionY = setState5
+			v18.teamId = teamId
+			v18.teamData = teamData
+			v18.playerIconInfos = props.playerIconInfo
+			v18.playerRelationships = props.playerRelationship
+			v18.setDropDownPlayerDimensionY = setState5
 			local prevFocusedEntry
 
-			if not (FFlagPlayerListUseFocusNavHook or not FFlagAddNewPlayerListFocusNav) then
-				prevFocusedEntry = ref3
+			if not FFlagAddNewPlayerListMobileFocusNav then
+				prevFocusedEntry = ref2
 			end
 
-			v20.prevFocusedEntry = prevFocusedEntry
+			v18.prevFocusedEntry = prevFocusedEntry
 			local destroyedFocusedPlayerId
 
-			if not (FFlagPlayerListUseFocusNavHook or not FFlagAddNewPlayerListFocusNav) then
-				destroyedFocusedPlayerId = ref4
+			if not FFlagAddNewPlayerListMobileFocusNav then
+				destroyedFocusedPlayerId = ref3
 			end
 
-			v20.destroyedFocusedPlayerId = destroyedFocusedPlayerId
+			v18.destroyedFocusedPlayerId = destroyedFocusedPlayerId
 			local registerTeamInstance
 
-			if FFlagPlayerListUseFocusNavHook then
+			if FFlagAddNewPlayerListMobileFocusNav then
 				registerTeamInstance = v7.registerTeamInstance
 			end
 
-			v20.registerTeamInstance = registerTeamInstance
+			v18.registerTeamInstance = registerTeamInstance
 			local unregisterTeamInstance
 
-			if FFlagPlayerListUseFocusNavHook then
+			if FFlagAddNewPlayerListMobileFocusNav then
 				unregisterTeamInstance = v7.unregisterTeamInstance
 			end
 
-			v20.unregisterTeamInstance = unregisterTeamInstance
+			v18.unregisterTeamInstance = unregisterTeamInstance
 			local setSelectedPlayerId
 
-			if FFlagPlayerListUseFocusNavHook then
+			if FFlagAddNewPlayerListMobileFocusNav then
 				setSelectedPlayerId = v7.setSelectedPlayerId
 			end
 
-			v20.setSelectedPlayerId = setSelectedPlayerId
+			v18.setSelectedPlayerId = setSelectedPlayerId
 
-			v20.isSmallTouchDevice = props.isSmallTouchDevice
-			v20.isDirectionalPreferred = props.isDirectionalPreferred
-			children[v19] = createElement2(TeamListContainer, v20)
+			v18.isSmallTouchDevice = props.isSmallTouchDevice
+			v18.isDirectionalPreferred = props.isDirectionalPreferred
+			children[v17] = createElement2(TeamListContainer, v18)
 		end, false)
 	end
 
@@ -610,13 +502,13 @@ local function PlayerListDisplayView(props)
 		end
 
 		v17.SelectionBehaviorRight = selectionBehaviorRight
-		local ref6
+		local ref5
 
 		if FFlagAddNewPlayerListMobileFocusNav then
-			ref6 = ref
+			ref5 = ref
 		end
 
-		v17.ref = ref6
+		v17.ref = ref5
 
 		v17[React.Change.CanvasPosition] = v13
 		v17[React.Change.AbsoluteSize] = v12
@@ -742,9 +634,16 @@ local function PlayerListDisplayView(props)
 		local playerDropDown
 
 		if state4 then
-			playerDropDown = React.createElement(PlayerDropDown, {
+			local createElement3 = React.createElement
+			local selectedPlayer
+
+			if not FFlagPlayerListDropDownGuardMissingRelationship then
+				selectedPlayer = props.dropDownPlayer
+			end
+
+			playerDropDown = createElement3(PlayerDropDown, {
 				contentsVisible = state4,
-				selectedPlayer = props.dropDownPlayer,
+				selectedPlayer = selectedPlayer,
 				positionY = state8,
 				minPositionBoundY = -state3 + v3.DropDownScreenSidePadding,
 				maxPositionBoundY = props.screenSizeY - state3 - v3.DropDownScreenSidePadding

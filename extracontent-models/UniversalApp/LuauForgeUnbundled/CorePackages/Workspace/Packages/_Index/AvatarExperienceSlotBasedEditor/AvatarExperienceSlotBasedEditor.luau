@@ -30,11 +30,13 @@ return {
 		CloseableHeader = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Components/CloseableHeader"),
 		AXPartialPageModal = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Components/AXPartialPageModal"),
 		OutfitDetailsActionBar = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Components/OutfitDetails/ActionBar/OutfitDetailsActionBarContainer"),
-		OutfitDetailsTopBar = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Components/OutfitDetails/TopBar/OutfitDetailsTopBarContainer")
+		OutfitDetailsTopBar = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Components/OutfitDetails/TopBar/OutfitDetailsTopBarContainer"),
+		InventorySearchTopBar = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Components/InventorySearchTopBar/InventorySearchTopBarContainer")
 	},
 	Hooks = {
 		useSlotItemCardBreakpoints = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Hooks/useSlotItemCardBreakpoints"),
-		useSlotCustomizeFtux = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Hooks/useSlotCustomizeFtux")
+		useSlotCustomizeFtux = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Hooks/useSlotCustomizeFtux"),
+		useInventorySearchQuery = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Hooks/useInventorySearchQuery")
 	},
 	Context = {
 		SlotBasedEditorContext = module17,
@@ -75,6 +77,8 @@ return {
 		buildSlotCategoryLocalizationKeys = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Utils/buildSlotCategoryLocalizationKeys"),
 		buildSearchAvatarInventoryQuery = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Utils/buildSearchAvatarInventoryQuery"),
 		toSearchableItemCategories = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Utils/toSearchableItemCategories"),
-		getInventorySearchKey = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Utils/getInventorySearchKey")
+		getInventorySearchKey = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Utils/getInventorySearchKey"),
+		getInventorySearchFetchKey = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Utils/getInventorySearchFetchKey"),
+		getActiveInventoryStore = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Utils/getActiveInventoryStore")
 	}
 }

@@ -1,1 +1,1 @@
-return { PolicyDependent = "PolicyDependent", Hidden = "Hidden", Visible = "Visible" }
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppHooks/RobloxAppHooks"))

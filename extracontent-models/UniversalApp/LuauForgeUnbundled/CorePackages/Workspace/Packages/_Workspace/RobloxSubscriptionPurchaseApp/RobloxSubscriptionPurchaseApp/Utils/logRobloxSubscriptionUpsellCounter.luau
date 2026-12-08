@@ -7,7 +7,7 @@ local FFlagEnablePlusReferralTelemetry = require("@game/CorePackages/Workspace/P
 
 local fFlagEnablePlusReferralEntrypointTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxSubscriptionPurchaseApp/SharedFlags").FFlagEnablePlusReferralEntrypointTelemetry
 
-function LUAUFORGE_MODULE_GLOBALS_aSN_logRobloxSubscriptionUpsellCounter(p2)
+function LUAUWEAVE_MODULE_GLOBALS_aTZ_logRobloxSubscriptionUpsellCounter(p2)
 	local v5 = RobloxSubscriptionStore.get()
 	local entryContext = v5.getEntryContext()
 	local errorReason = v5.getErrorReason()
@@ -30,4 +30,4 @@ function LUAUFORGE_MODULE_GLOBALS_aSN_logRobloxSubscriptionUpsellCounter(p2)
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_aSN_logRobloxSubscriptionUpsellCounter
+return LUAUWEAVE_MODULE_GLOBALS_aTZ_logRobloxSubscriptionUpsellCounter

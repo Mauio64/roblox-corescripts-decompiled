@@ -48,6 +48,8 @@ local defineFastFlag2 = game:DefineFastFlag("AXMigratePeekViewToFocusNavigation"
 local defineFastFlag3 = game:DefineFastFlag("FixPeekViewAnimationJitter", false)
 local SharedFlags6 = require(parent.SharedFlags)
 local FFlagPeekViewFixBriefHeightLayoutRace = SharedFlags6.FFlagPeekViewFixBriefHeightLayoutRace
+local SharedFlags7 = require(parent.SharedFlags)
+local FFlagPeekViewFixFullHeightLayoutRace = SharedFlags7.FFlagPeekViewFixFullHeightLayoutRace
 
 local rect = Rect.new(9, 9, 9, 9)
 local iconsnavigationswipe = Images["icons/navigation/swipe"]
@@ -354,14 +356,61 @@ function extended:init()
 		end
 	end
 
-	if FFlagPeekViewFixBriefHeightLayoutRace then
+	if FFlagPeekViewFixFullHeightLayoutRace then
+		function self.reapplyFullViewHeight()
+			local current
+
+			if defineFastFlag2 then
+				current = self.props.swipeScrollingFrameRef.current
+			else
+				current = self.swipeScrollingFrameRef.current
+			end
+
+			local v2
+
+			if defineFastFlag2 then
+				v2 = self.props.containerFrameRef.current
+			else
+				v2 = self.containerFrameRef.current
+			end
+
+			if not (current and v2) then
+				return
+			end
+
+			local v3 = current.AbsoluteCanvasSize.Y - current.AbsoluteWindowSize.Y
+			local v4
+
+			if defineFastFlag2 then
+				v4 = self.props.getFullViewY()
+			else
+				v4 = self.getFullViewY()
+			end
+
+			local v5 = math.min(v4, v3)
+
+			if current.CanvasPosition.Y < v5 then
+				current.CanvasPosition = Vector2.new(0, v5)
+			end
+		end
+	end
+
+	if FFlagPeekViewFixBriefHeightLayoutRace or FFlagPeekViewFixFullHeightLayoutRace then
 		function self.onAbsoluteCanvasSizeChanged()
-			if
-				not self.isMounted
-				or self:isAnimating()
-				or self.isTouched
-				or self.viewType ~= Brief and self.viewType ~= SuperBrief
-			then
+			if not self.isMounted or self:isAnimating() or self.isTouched then
+				return
+			end
+
+			if FFlagPeekViewFixFullHeightLayoutRace then
+				if self.viewType == Full then
+					self.reapplyFullViewHeight()
+					return
+				elseif not FFlagPeekViewFixBriefHeightLayoutRace then
+					return
+				end
+			end
+
+			if self.viewType ~= Brief and self.viewType ~= SuperBrief then
 				return
 			end
 
@@ -580,7 +629,13 @@ function extended:init()
 			v6 = false
 		end
 
-		if (v5 or v6) and y == 0 then
+		if
+			(v5 or v6) and y == 0
+			or FFlagPeekViewFixFullHeightLayoutRace
+			and self.viewType == Full
+			and y2 <= briefViewY
+			and current.AbsoluteCanvasSize.Y - current.AbsoluteWindowSize.Y - 1 < y2
+		then
 			return
 		end
 
@@ -1138,7 +1193,7 @@ function extended:renderWithStyle(p)
 	local absoluteCanvasSize = Roact.Change.AbsoluteCanvasSize
 	local v6
 
-	if FFlagPeekViewFixBriefHeightLayoutRace then
+	if FFlagPeekViewFixBriefHeightLayoutRace or FFlagPeekViewFixFullHeightLayoutRace then
 		v6 = self.onAbsoluteCanvasSizeChanged
 	end
 

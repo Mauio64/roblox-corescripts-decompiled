@@ -87,7 +87,8 @@ AvatarExperienceAnalytics.Enums = {
 }
 
 AvatarExperienceAnalytics.Lib = {
-	CartIdService = require(script.Lib.CartIdService)
+	CartIdService = require(script.Lib.CartIdService),
+	JourneySession = require(script.Lib.JourneySession)
 }
 
 AvatarExperienceAnalytics.Store = {

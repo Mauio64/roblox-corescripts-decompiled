@@ -64,6 +64,16 @@ local FFlagSquadLaunchExperienceMobileFix = SharedFlags.FFlagSquadLaunchExperien
 local FFlagEnablePrivatePartyAcceptInvite = SharedFlags.FFlagEnablePrivatePartyAcceptInvite
 local FFlagUseSignalsForSquadExperienceInvite = SharedFlags.FFlagUseSignalsForSquadExperienceInvite
 
+local defineFastFlag = game:DefineFastFlag("EnableSquadExperienceInviteNotificationFix", false)
+local FFlagPioneerHideOtherGameInvites = SharedFlags.FFlagPioneerHideOtherGameInvites
+local PioneerInviteFilter
+
+if FFlagPioneerHideOtherGameInvites then
+	PioneerInviteFilter = require(parent.PioneerInviteFilter)
+else
+	PioneerInviteFilter = nil
+end
+
 local messageId = MessageBusService:GetMessageId("ToastNotifications", "userActionOnToastNotification")
 
 local function fn(p) -- 2 equivalent calls inferred from this helper
@@ -77,8 +87,9 @@ end
 return function(p): nil
 	local v = useDispatch()
 	local v2 = tonumber(useLocalUserId()) or 0
+	local v3 = FFlagPioneerHideOtherGameInvites and PioneerInviteFilter.isActive()
 
-	local v3 = React.useContext(SquadExternalContractContext)
+	local v4 = React.useContext(SquadExternalContractContext)
 
 	local state, setState = React.useState("")
 	React.useEffect(function()
@@ -102,24 +113,24 @@ return function(p): nil
 
 	local default = ToastNotificationsProtocol.ToastNotificationProtocol.default
 	local ref = React.useRef(false)
-	local v4 = React.useCallback(function(p2)
+	local v5 = React.useCallback(function(p2)
 		if p2.Squad and p2.Squad.Squad then
 			return p2.Squad.Squad.currentExperienceInvite
 		end
 
 		return nil
 	end, {})
-	local v5
+	local v6
 
 	if FFlagUseSignalsForSquadExperienceInvite then
-		v5 = useSignalState(GetSquadExperienceInviteStore(false).getCurrentExperienceInvite)
+		v6 = useSignalState(GetSquadExperienceInviteStore(false).getCurrentExperienceInvite)
 	else
-		v5 = useSelector(v4)
+		v6 = useSelector(v5)
 	end
 
 	local parentChannelId = useCurrentSquadParentChannelId()
 
-	local model = v5 and v5.model
+	local model = v6 and v6.model
 	local experienceInviteId = model and model.experienceInviteId or ""
 
 	local state2 = model and model.state or ""
@@ -130,31 +141,31 @@ return function(p): nil
 
 	local inviterId = model and model.inviterId or 0
 
-	local v6, v7 = React.useMemo(function()
-		if v5 and v5.model then
-			for _, vote in ipairs(v5.model.votes) do
+	local v7, v8 = React.useMemo(function()
+		if v6 and v6.model then
+			for _, vote in ipairs(v6.model.votes) do
 				if vote.userId == v2 then
-					local v6
+					local v7
 
 					if vote.voteIdentifier and vote.voteIdentifier ~= "" then
-						v6 = vote.voteIdentifier ~= state
+						v7 = vote.voteIdentifier ~= state
 					else
-						v6 = false
+						v7 = false
 					end
 
-					return vote.voteType, v6
+					return vote.voteType, v7
 				end
 			end
 
 			return ExperienceInviteVoteType.NoVote, false
-		elseif v5 and v5.notification.isInviter then
+		elseif v6 and v6.notification.isInviter then
 			return ExperienceInviteVoteType.Accept, false
 		else
 			return ExperienceInviteVoteType.Invalid, false
 		end
-	end, { v5, v2, state })
+	end, { v6, v2, state })
 
-	local v8 = React.useCallback(function(p2: string, flag: boolean)
+	local v9 = React.useCallback(function(p2: string, flag: boolean)
 		if flag then
 			default:dismissNotification(p2)
 		end
@@ -168,7 +179,7 @@ return function(p): nil
 		ref.current = false
 	end, { v })
 
-	local v9 = React.useCallback(function(experienceInviteId2, membershipEntityId)
+	local v10 = React.useCallback(function(experienceInviteId2, membershipEntityId)
 		return v(NetworkingSquads.GetExperienceInvite.API({
 			experienceInviteId = experienceInviteId2,
 			membershipEntityId = membershipEntityId
@@ -181,8 +192,8 @@ return function(p): nil
 			)
 		end)
 	end, { v })
-	local v10 = React.useCallback(function(experienceInviteId2, voteType, membershipEntityId)
-		local v10 = {
+	local v11 = React.useCallback(function(experienceInviteId2, voteType, membershipEntityId)
+		local v11 = {
 			parentChannelId = parentChannelId,
 			experienceInviteId = experienceInviteId2,
 			voteType = voteType
@@ -194,7 +205,7 @@ return function(p): nil
 			voteIdentifier = state,
 			voteType = voteType
 		})):andThen(function()
-			v3.fireSquadAnalytics(EventNames.SquadVoteApiCall, Cryo.Dictionary.union(v10, {
+			v4.fireSquadAnalytics(EventNames.SquadVoteApiCall, Cryo.Dictionary.union(v11, {
 				isSuccess = true
 			}))
 		end):catch(function(p2)
@@ -208,7 +219,7 @@ return function(p): nil
 				errorType = result.errorType
 			end
 
-			local fireSquadAnalytics = v3.fireSquadAnalytics
+			local fireSquadAnalytics = v4.fireSquadAnalytics
 			local squadVoteApiCall = EventNames.SquadVoteApiCall
 			local union = Cryo.Dictionary.union
 			local errorType2
@@ -219,7 +230,7 @@ return function(p): nil
 
 			fireSquadAnalytics(
 				squadVoteApiCall,
-				union(v10, { isSuccess = false, errorMessage = errorType, errorType = errorType2 })
+				union(v11, { isSuccess = false, errorMessage = errorType, errorType = errorType2 })
 			)
 
 			Logger:warning(
@@ -234,7 +245,7 @@ return function(p): nil
 
 	local useCallback = React.useCallback
 	local function fn2(joinAttemptId)
-		v3.fireSquadAnalytics(EventNames.SquadExperienceInviteStateChange, {
+		v4.fireSquadAnalytics(EventNames.SquadExperienceInviteStateChange, {
 			experienceInviteId = experienceInviteId,
 			invitationGameInstanceId = gameInstanceId,
 			invitationPlaceId = placeId,
@@ -245,28 +256,28 @@ return function(p): nil
 		})
 	end
 
-	local v11
+	local v12
 
 	if SquadCoordinationExperienceJoinExperimentation.getIsSquadLobbySessionEnabled() then
-		v11 = v3.fireSquadAnalytics
+		v12 = v4.fireSquadAnalytics
 	end
 
-	local v12 = useCallback(fn2, {
+	local v13 = useCallback(fn2, {
 		gameInstanceId,
 		experienceInviteId,
 		inviterId,
 		placeId,
 		state2,
 		parentChannelId,
-		v11
+		v12
 	})
 
 	React.useEffect(function()
 		local thread
 
-		if v5 then
+		if v6 then
 			thread = task.delay(defineFastInt2, function()
-				v8(v5.notification.notificationId, true)
+				v9(v6.notification.notificationId, true)
 			end)
 		else
 			thread = nil
@@ -277,18 +288,29 @@ return function(p): nil
 				task.cancel(thread)
 			end
 		end
-	end, { v8, v5 })
+	end, { v9, v6 })
 
 	local useEffect = React.useEffect
 	local function fn3()
-		if not v5 or v6 ~= ExperienceInviteVoteType.Accept or ref.current then
+		if not v6 or v7 ~= ExperienceInviteVoteType.Accept or ref.current then
 			return
 		end
 
-		local model2 = v5.model
-		local notification = v5.notification
+		local model2 = v6.model
+		local notification = v6.notification
 
 		if not model2 or model2.state ~= ExperienceInviteState.ReservationSuccessful then
+			return
+		end
+
+		if
+			v3
+			and model2.inviterId ~= v2
+			and not PioneerInviteFilter.isForCurrentGame({
+				placeId = model2.experienceDetail.placeId
+			})
+		then
+			v9(notification.notificationId, true)
 			return
 		end
 
@@ -297,7 +319,7 @@ return function(p): nil
 
 		if
 			not FFlagEnablePrivatePartyAcceptInvite
-			or v5.model.inviteType ~= ExperienceInviteType.PlayWithPartyInPrivatePartyServer
+			or v6.model.inviteType ~= ExperienceInviteType.PlayWithPartyInPrivatePartyServer
 		then
 			assert(gameInstanceId2, "Game instance id should exist.")
 		end
@@ -306,102 +328,110 @@ return function(p): nil
 		Logger:debug("Launching experience. GameInstanceId: {}, PlaceId: {}", gameInstanceId2, placeId2)
 
 		local thread = task.delay(1, function()
-			v8(notification.notificationId, true)
+			v9(notification.notificationId, true)
 
-			if v3.squadLocation == SquadLocationEnum.InExperience and FFlagSquadLaunchExperienceMobileFix then
+			if v4.squadLocation == SquadLocationEnum.InExperience and FFlagSquadLaunchExperienceMobileFix then
 				game:Shutdown()
 			end
 
-			local v13 = v3.squadLocation == SquadLocationEnum.UniversalApp and "SquadExperienceInviteFromUA"
-				or v3.squadLocation == SquadLocationEnum.InExperience and "SquadExperienceInviteFromInExp"
+			local v14 = v4.squadLocation == SquadLocationEnum.UniversalApp and "SquadExperienceInviteFromUA"
+				or v4.squadLocation == SquadLocationEnum.InExperience and "SquadExperienceInviteFromInExp"
 				or "SquadExperienceInvite"
 			local joinAttemptId
 
 			if SquadCoordinationExperienceJoinExperimentation.getIsSquadLobbySessionEnabled() then
 				joinAttemptId = HttpService:GenerateGUID(false)
-				v12(joinAttemptId)
+				v13(joinAttemptId)
 			end
 
-			local v14 = GameParams.fromPlaceInstance(placeId2, gameInstanceId2)
+			local v15 = GameParams.fromPlaceInstance(placeId2, gameInstanceId2)
 
 			if SquadCoordinationExperienceJoinExperimentation.getIsSquadLobbySessionEnabled() then
-				v14.joinAttemptId = joinAttemptId
+				v15.joinAttemptId = joinAttemptId
 			end
 
 			if
 				FFlagEnablePrivatePartyAcceptInvite
-				and v5.model.inviteType == ExperienceInviteType.PlayWithPartyInPrivatePartyServer
+				and v6.model.inviteType == ExperienceInviteType.PlayWithPartyInPrivatePartyServer
 			then
-				v14.isPrivateParty = true
+				v15.isPrivateParty = true
 			end
 
-			experienceService:LaunchExperience(v14, v13, nil)
+			experienceService:LaunchExperience(v15, v14, nil)
 		end)
 		return function()
 			task.cancel(thread)
 		end
 	end
-	local squadLocation = v3.squadLocation
-	local v13
+	local squadLocation = v4.squadLocation
+	local v14
 
-	if SquadCoordinationExperienceJoinExperimentation.getIsSquadLobbySessionEnabled() then
-		v13 = v12
+	if FFlagPioneerHideOtherGameInvites then
+		v14 = v2
 	end
 
-	useEffect(fn3, { squadLocation, v5, v8, v6, v13 })
+	local v15
+
+	if SquadCoordinationExperienceJoinExperimentation.getIsSquadLobbySessionEnabled() then
+		v15 = v13
+	end
+
+	useEffect(fn3, { squadLocation, v6, v9, v7, v14, v15 })
 
 	React.useEffect(function()
-		local v14
+		local v16
 
 		if
-			v5
-			and (not v5.model or v5.model.state == ExperienceInviteState.Active or v5.model.state == ExperienceInviteState.Reserving)
+			v6
+			and (not v6.model or v6.model.state == ExperienceInviteState.Active or v6.model.state == ExperienceInviteState.Reserving)
 		then
-			v14 = setInterval(function()
-				v9(v5.notification.experienceInviteId, v5.notification.membershipEntityId)
+			v16 = setInterval(function()
+				v10(v6.notification.experienceInviteId, v6.notification.membershipEntityId)
 			end, defineFastInt * 1000)
 		else
-			v14 = nil
+			v16 = nil
 		end
 
 		return function()
-			if v14 then
-				clearInterval(v14)
+			if v16 then
+				clearInterval(v16)
 			end
 		end
-	end, { v5, v9 })
+	end, { v6, v10 })
 
 	React.useEffect(function()
-		if v5 and (p.currentSquadId ~= v5.notification.membershipEntityId or v7) then
-			v8(v5.notification.notificationId, true)
+		if v6 and (p.currentSquadId ~= v6.notification.membershipEntityId or v8) then
+			v9(v6.notification.notificationId, true)
 		end
-	end, { v5, v8, p.currentSquadId, v7 })
+	end, { v6, v9, p.currentSquadId, v8 })
+
 	React.useEffect(function()
 		if ExperienceInviteState[state2] then
 			if SquadCoordinationExperienceJoinExperimentation.getIsSquadLobbySessionEnabled() then
 				if ExperienceInviteState[state2] ~= ExperienceInviteState.ReservationSuccessful then
-					v12()
+					v13()
 				end
 			else
-				v12()
+				v13()
 			end
 		end
-	end, { state2, v12 })
+	end, { state2, v13 })
 
-	React.useEffect(function()
-		if not (v5 and v5.model) then
+	local useEffect2 = React.useEffect
+	local function fn4()
+		if not (v6 and v6.model) then
 			return
 		end
 
-		Logger:debug("Current experience invite updated: {}", serializeTable(v5.model))
+		Logger:debug("Current experience invite updated: {}", serializeTable(v6.model))
 
-		local notificationId = v5.notification.notificationId
-		local state3 = v5.model.state
+		local notificationId = v6.notification.notificationId
+		local state3 = v6.model.state
 
-		if v5.model.inviterId == v2 then
+		if v6.model.inviterId == v2 then
 			if state3 == ExperienceInviteState.Active then
-				if v5.model.spotsTaken > 1 then
-					default:updateNotification(notificationId, v5.model.spotsTaken .. "SpotsFilled")
+				if v6.model.spotsTaken > 1 then
+					default:updateNotification(notificationId, v6.model.spotsTaken .. "SpotsFilled")
 				end
 			else
 				if
@@ -412,43 +442,52 @@ return function(p): nil
 					return
 				end
 
-				v8(notificationId, true)
+				v9(notificationId, true)
 
 				if state3 ~= ExperienceInviteState.Cancelled and state3 ~= ExperienceInviteState.ReservationFailed then
 					Logger:warning("Invitee unexpected squad experience invite state: {}", state3)
 				end
 			end
+		elseif
+			FFlagPioneerHideOtherGameInvites
+			and v3
+			and v7 ~= ExperienceInviteVoteType.Accept
+			and not PioneerInviteFilter.isForCurrentGame({
+				placeId = v6.model.experienceDetail.placeId
+			})
+		then
+			v9(notificationId, true)
 		elseif state3 == ExperienceInviteState.Active then
-			if v6 == ExperienceInviteVoteType.Invalid or v6 == ExperienceInviteVoteType.NoVote then
-				if v5.model.spotsTaken >= v5.model.totalSpots then
-					v3.fireSquadAnalytics(EventNames.SquadToastActions, {
+			if v7 == ExperienceInviteVoteType.Invalid or v7 == ExperienceInviteVoteType.NoVote then
+				if v6.model.spotsTaken >= v6.model.totalSpots then
+					v4.fireSquadAnalytics(EventNames.SquadToastActions, {
 						parentChannelId = parentChannelId,
-						experienceInviteId = v5.model.experienceInviteId,
+						experienceInviteId = v6.model.experienceInviteId,
 						toastAction = SquadToastActionsAndStates.ExpInvSlotsFull,
 						toastType = SquadToastType.ExperienceInvite
 					})
 
 					default:updateNotification(notificationId, "slotsFull")
 				end
-			elseif v6 == ExperienceInviteVoteType.Accept then
+			elseif v7 == ExperienceInviteVoteType.Accept then
 				default:updateNotification(notificationId, "waiting")
-			elseif v6 == ExperienceInviteVoteType.Decline or v6 == ExperienceInviteVoteType.Dismiss then
-				v8(notificationId, true)
+			elseif v7 == ExperienceInviteVoteType.Decline or v7 == ExperienceInviteVoteType.Dismiss then
+				v9(notificationId, true)
 			end
 		elseif state3 == ExperienceInviteState.Reserving or state3 == ExperienceInviteState.ReservationSuccessful then
-			if v6 == ExperienceInviteVoteType.Invalid or v6 == ExperienceInviteVoteType.NoVote then
-				v3.fireSquadAnalytics(EventNames.SquadToastActions, {
+			if v7 == ExperienceInviteVoteType.Invalid or v7 == ExperienceInviteVoteType.NoVote then
+				v4.fireSquadAnalytics(EventNames.SquadToastActions, {
 					parentChannelId = parentChannelId,
-					experienceInviteId = v5.model.experienceInviteId,
+					experienceInviteId = v6.model.experienceInviteId,
 					toastAction = SquadToastActionsAndStates.ExpInvExpired,
 					toastType = SquadToastType.ExperienceInvite
 				})
 
 				default:updateNotification(notificationId, "expired")
-			elseif v6 == ExperienceInviteVoteType.Accept then
+			elseif v7 == ExperienceInviteVoteType.Accept then
 				default:updateNotification(notificationId, "waiting")
-			elseif v6 == ExperienceInviteVoteType.Decline or v6 == ExperienceInviteVoteType.Dismiss then
-				v8(notificationId, true)
+			elseif v7 == ExperienceInviteVoteType.Decline or v7 == ExperienceInviteVoteType.Dismiss then
+				v9(notificationId, true)
 			end
 		else
 			if state3 == ExperienceInviteState.Cancelled then
@@ -456,13 +495,22 @@ return function(p): nil
 				return
 			end
 
-			v8(notificationId, true)
+			v9(notificationId, true)
 
 			if state3 ~= ExperienceInviteState.ReservationFailed then
 				Logger:warning("Inviter unexpected squad experience invite state: {}", state3)
 			end
 		end
-	end, { v5, parentChannelId, v8, v2, v3.fireSquadAnalytics, v6 })
+	end
+
+	local fireSquadAnalytics = v4.fireSquadAnalytics
+	local v16
+
+	if FFlagPioneerHideOtherGameInvites then
+		v16 = v3
+	end
+
+	useEffect2(fn4, { v6, parentChannelId, v9, v2, fireSquadAnalytics, v7, v16 })
 
 	RealtimeDelivery.useRealtimeNamespace("ExperienceInviteUpdate", function(p2)
 		Logger:debug("Experience invite RTN received. Detail: {}", serializeTable(p2))
@@ -476,26 +524,26 @@ return function(p): nil
 
 	React.useEffect(function()
 		local connection = default:listenToDismissNotification(function(p2)
-			if v5 and v5.notification.notificationId == p2.notificationId then
-				if v6 ~= ExperienceInviteVoteType.Accept then
-					v8(p2.notificationId, false)
+			if v6 and v6.notification.notificationId == p2.notificationId then
+				if v7 ~= ExperienceInviteVoteType.Accept then
+					v9(p2.notificationId, false)
 				end
 
 				if
-					(not v5.model or v5.model.state == ExperienceInviteState.Active)
-					and (v6 == ExperienceInviteVoteType.Invalid or v6 == ExperienceInviteVoteType.NoVote)
+					(not v6.model or v6.model.state == ExperienceInviteState.Active)
+					and (v7 == ExperienceInviteVoteType.Invalid or v7 == ExperienceInviteVoteType.NoVote)
 				then
-					v3.fireSquadAnalytics(EventNames.SquadToastActions, {
+					v4.fireSquadAnalytics(EventNames.SquadToastActions, {
 						parentChannelId = parentChannelId,
-						experienceInviteId = v5.notification.experienceInviteId,
+						experienceInviteId = v6.notification.experienceInviteId,
 						toastAction = SquadToastActionsAndStates.ExpInvDismiss,
 						toastType = SquadToastType.ExperienceInvite
 					})
 
-					v10(
-						v5.notification.experienceInviteId,
+					v11(
+						v6.notification.experienceInviteId,
 						ExperienceInviteVoteType.Dismiss,
-						v5.notification.membershipEntityId
+						v6.notification.membershipEntityId
 					)
 				end
 			end
@@ -506,9 +554,10 @@ return function(p): nil
 				connection:Disconnect()
 			end
 		end
-	end, { v5, parentChannelId, v8, v, v3.fireSquadAnalytics, v6, v10 })
+	end, { v6, parentChannelId, v9, v, v4.fireSquadAnalytics, v7, v11 })
 
-	React.useEffect(function()
+	local useEffect3 = React.useEffect
+	local function fn5()
 		local connection = default:listenToDisplayNotification(function(data)
 			if not data or v2 <= 0 then
 				return
@@ -532,6 +581,10 @@ return function(p): nil
 						jsonDecode.isInviter
 					))
 				end
+
+				if defineFastFlag or FFlagPioneerHideOtherGameInvites then
+					v10(jsonDecode.experienceInviteId, jsonDecode.membershipEntityId)
+				end
 			end
 		end)
 
@@ -540,7 +593,15 @@ return function(p): nil
 				connection:Disconnect()
 			end
 		end
-	end, { v2 })
+	end
+
+	local v17
+
+	if defineFastFlag or FFlagPioneerHideOtherGameInvites then
+		v17 = v10
+	end
+
+	useEffect3(fn5, { v2, v17 })
 
 	React.useEffect(function()
 		local connection = MessageBusService:Subscribe(messageId, function(data)
@@ -548,12 +609,12 @@ return function(p): nil
 				data.notificationType == NotificationTypeEnum.SquadExperienceInvitation
 				and data.userActionType == "timerElapsed"
 			then
-				if v5 then
-					assert(v5, "Experience invite must exist to perform actions.")
+				if v6 then
+					assert(v6, "Experience invite must exist to perform actions.")
 
 					if
-						(not v5.model or v5.model.state == ExperienceInviteState.Active)
-						and (v6 == ExperienceInviteVoteType.Invalid or v6 == ExperienceInviteVoteType.NoVote)
+						(not v6.model or v6.model.state == ExperienceInviteState.Active)
+						and (v7 == ExperienceInviteVoteType.Invalid or v7 == ExperienceInviteVoteType.NoVote)
 					then
 						default:updateNotification(data.notificationId, "expired")
 					end
@@ -588,7 +649,7 @@ return function(p): nil
 				connection:Disconnect()
 			end
 		end
-	end, { v5, v6, v10 })
+	end, { v6, v7, v11 })
 
 	React.useEffect(function()
 		local callback = LifecycleEvents:RegisterCallback(
@@ -602,13 +663,13 @@ return function(p): nil
 					and data.visualItem.actionEventParams
 				then
 					local jsonDecode = HttpService:JSONDecode(data.visualItem.actionEventParams)
-					local v14 = {
+					local v18 = {
 						parentChannelId = parentChannelId,
 						experienceInviteId = jsonDecode.experienceInviteId,
 						toastType = SquadToastType.ExperienceInvite
 					}
 
-					if not v5 then
+					if not v6 then
 						if FFlagUseSignalsForSquadExperienceInvite then
 							GetSquadExperienceInviteStore(false).currentExperienceInviteReceived(
 								jsonDecode.experienceInviteId,
@@ -627,40 +688,40 @@ return function(p): nil
 					end
 
 					if data.visualItem.eventName == "GroupUpSquadExperience" then
-						v3.fireSquadAnalytics(
+						v4.fireSquadAnalytics(
 							EventNames.SquadToastActions,
-							Cryo.Dictionary.union(v14, {
+							Cryo.Dictionary.union(v18, {
 								toastAction = SquadToastActionsAndStates.ExpInvAccept
 							})
 						)
 
-						v10(
+						v11(
 							jsonDecode.experienceInviteId,
 							ExperienceInviteVoteType.Accept,
 							jsonDecode.membershipEntityId
 						)
 					elseif data.visualItem.eventName == "DismissSquadExperienceInvited" then
-						v3.fireSquadAnalytics(
+						v4.fireSquadAnalytics(
 							EventNames.SquadToastActions,
-							Cryo.Dictionary.union(v14, {
+							Cryo.Dictionary.union(v18, {
 								toastAction = SquadToastActionsAndStates.ExpInvDecline
 							})
 						)
 
-						v10(
+						v11(
 							jsonDecode.experienceInviteId,
 							ExperienceInviteVoteType.Decline,
 							jsonDecode.membershipEntityId
 						)
 					elseif data.visualItem.eventName == "CancelSquadExperienceSpotsFilled" then
-						v3.fireSquadAnalytics(
+						v4.fireSquadAnalytics(
 							EventNames.SquadToastActions,
-							Cryo.Dictionary.union(v14, {
+							Cryo.Dictionary.union(v18, {
 								toastAction = SquadToastActionsAndStates.ExpInvCancel
 							})
 						)
 
-						v10(
+						v11(
 							jsonDecode.experienceInviteId,
 							ExperienceInviteVoteType.Cancel,
 							jsonDecode.membershipEntityId
@@ -673,7 +734,7 @@ return function(p): nil
 		return function()
 			callback()
 		end
-	end, { v5, parentChannelId, v, v3.fireSquadAnalytics, v10 })
+	end, { v6, parentChannelId, v, v4.fireSquadAnalytics, v11 })
 
 	React.useEffect(function()
 		local callback = LifecycleEvents:RegisterCallback(
@@ -690,7 +751,7 @@ return function(p): nil
 				if actionEventParams then
 					local experienceInviteId2 = HttpService:JSONDecode(actionEventParams).experienceInviteId
 
-					v3.fireSquadAnalytics(EventNames.SquadExperienceInviteImpression, {
+					v4.fireSquadAnalytics(EventNames.SquadExperienceInviteImpression, {
 						experienceInviteId = experienceInviteId2,
 						notificationId = p2.id,
 						clientTimestamp = os.time()
@@ -702,10 +763,10 @@ return function(p): nil
 		return function()
 			callback()
 		end
-	end, { v3.fireSquadAnalytics })
+	end, { v4.fireSquadAnalytics })
 
 	React.useEffect(function()
-		local function fn4(p2)
+		local function fn6(p2)
 			if p2.currentState == "invited" then
 				soundManager:PlaySound(Sounds.PartyToast.Name)
 			end
@@ -714,13 +775,13 @@ return function(p): nil
 		local callback = LifecycleEvents:RegisterCallback(
 			LifecycleEvents.ToastEvents.Display,
 			NotificationTypeEnum.SquadExperienceInvitation,
-			fn4
+			fn6
 		)
 
 		local callback2 = LifecycleEvents:RegisterCallback(
 			LifecycleEvents.ToastEvents.Update,
 			NotificationTypeEnum.SquadExperienceInvitation,
-			fn4
+			fn6
 		)
 
 		return function()

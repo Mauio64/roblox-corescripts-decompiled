@@ -25,19 +25,17 @@ local v = CoreScriptsInitializer.CoreLogger:new(script.Name)
 
 local GetFFlagVoiceChatUILogging = require(flags:WaitForChild("GetFFlagVoiceChatUILogging"))
 local Flags = require(parent.Flags)
-local GetFFlagNewPeoplePageIcons = Flags.GetFFlagNewPeoplePageIcons
+local GetFFlagAddPeoplePageCardLayout = Flags.GetFFlagAddPeoplePageCardLayout
+
 local Flags2 = require(parent.Flags)
-local GetFFlagAddPeoplePageCardLayout = Flags2.GetFFlagAddPeoplePageCardLayout
-
+local FFlagVoiceVolumeControlsPerUserPlayerListButton = Flags2.FFlagVoiceVolumeControlsPerUserPlayerListButton
 local Flags3 = require(parent.Flags)
-local FFlagVoiceVolumeControlsPerUserPlayerListButton = Flags3.FFlagVoiceVolumeControlsPerUserPlayerListButton
+local FFlagVoiceVolumeControlsPerUserPlayerGridMenu = Flags3.FFlagVoiceVolumeControlsPerUserPlayerGridMenu
 local Flags4 = require(parent.Flags)
-local FFlagVoiceVolumeControlsPerUserPlayerGridMenu = Flags4.FFlagVoiceVolumeControlsPerUserPlayerGridMenu
-local Flags5 = require(parent.Flags)
-local FFlagVoiceChatVolumePerUserMuteVolumeSync = Flags5.FFlagVoiceChatVolumePerUserMuteVolumeSync
+local FFlagVoiceChatVolumePerUserMuteVolumeSync = Flags4.FFlagVoiceChatVolumePerUserMuteVolumeSync
 
-local Flags6 = require(parent.Flags)
-local FFlagVoiceVolumeControlsEnablePerUserVolumeInteractionTelemetry = Flags6.FFlagVoiceVolumeControlsEnablePerUserVolumeInteractionTelemetry
+local Flags5 = require(parent.Flags)
+local FFlagVoiceVolumeControlsEnablePerUserVolumeInteractionTelemetry = Flags5.FFlagVoiceVolumeControlsEnablePerUserVolumeInteractionTelemetry
 
 local VoiceChatCore = require(parent2.VoiceChatCore)
 local VoiceVolumeControlsEligibility = VoiceChatCore.VoiceVolumeControlsEligibility
@@ -275,19 +273,15 @@ local function createPeopleVoiceChatStore()
 			end
 
 			if v10 == VOICE_STATE.LOCAL_MUTED or v10 == VOICE_STATE.MUTED then
-				if GetFFlagNewPeoplePageIcons() then
-					return icons.MUTED_SPEAKER
-				end
-
-				return icons.SPEAKER_OFF
-			else
-				if v10 ~= VOICE_STATE.TALKING then
-					return icons.DEFAULT_SPEAKER
-				end
-
-				local v11 = math.floor(0.5 + 5 * signal6(p2)) * 20
-				return string.format(icons.ANIMATED_SPEAKER_FORMAT, v11)
+				return icons.MUTED_SPEAKER
 			end
+
+			if v10 ~= VOICE_STATE.TALKING then
+				return icons.DEFAULT_SPEAKER
+			end
+
+			local v11 = math.floor(0.5 + 5 * signal6(p2)) * 20
+			return string.format(icons.ANIMATED_SPEAKER_FORMAT, v11)
 		end)
 	end
 

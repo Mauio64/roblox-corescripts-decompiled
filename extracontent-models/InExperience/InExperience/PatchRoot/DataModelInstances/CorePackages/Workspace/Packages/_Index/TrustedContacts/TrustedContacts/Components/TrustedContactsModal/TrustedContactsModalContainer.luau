@@ -27,6 +27,7 @@ local FFlagTCLearnMoreLink = require(TrustedContacts.Flags.FFlagTCLearnMoreLink)
 local FFlagTFUpdateAnalytics = require(TrustedContacts.Flags.FFlagTFUpdateAnalytics)
 
 local FFlagEnableTrustedFriendsWizardVPCPrologue = require(TrustedContacts.Flags.FFlagEnableTrustedFriendsWizardVPCPrologue)
+local FFlagLuaAppTrustedContactsVpcUseUfo = require(TrustedContacts.Flags.FFlagLuaAppTrustedContactsVpcUseUfo)
 
 require(TrustedContacts.Common.Types)
 
@@ -113,6 +114,7 @@ return function(props)
 		showToast = props.externalNavigation.showToast,
 		shareUrl = props.externalNavigation.shareUrl,
 		openAmpWizard = 0,
+		openVpc = 0,
 		dismissModal = 0,
 		fireAnalyticsEvent = 0
 	}
@@ -123,6 +125,13 @@ return function(props)
 	end
 
 	v6.openAmpWizard = openAmpWizard
+	local openVpc
+
+	if FFlagLuaAppTrustedContactsVpcUseUfo then
+		openVpc = props.externalNavigation.openVpc
+	end
+
+	v6.openVpc = openVpc
 	local dismissModal
 
 	if FFlagEnableTrustedFriendsWizardVPCPrologue then

@@ -1,4 +1,4 @@
-local httpRequest = require("@luauforge/bundled/fhQ").httpRequest
+local httpRequest = require("@luauforge/bundled/dUQ").httpRequest
 local RODUX_KEY = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Constants").RODUX_KEY
 local v5 = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Lumberyak").Logger.new(nil, RODUX_KEY):new(RODUX_KEY .. " Networking")
 local defineFastInt = game:DefineFastInt("ProfilePlatformHttpRetryCount", 3)

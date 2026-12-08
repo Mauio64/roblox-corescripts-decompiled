@@ -11,6 +11,8 @@ local fFlagUnifyVerifiedBadgeComponent = require("@game/CorePackages/Workspace/P
 local Constants = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/TiltLoadingScreen/Constants")
 local fFlagLoadingScreenMilestones = require("@game/CorePackages/Workspace/Packages/_Workspace/ProgressLoading/SharedFlags").FFlagLoadingScreenMilestones
 
+local FFlagTiltLoadingScreenCompactLandscapeKeyart = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/Flags/FFlagTiltLoadingScreenCompactLandscapeKeyart")
+
 require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/TiltLoadingScreen/Types")
 
 local TILT_DEGREES = Constants.KEYART.TILT_DEGREES
@@ -108,25 +110,27 @@ local function TiltLockup(props)
 
 	local createElement2 = React.createElement
 
-	local v15 = {
-		Card = React.createElement(TiltKeyart, {
-			key = v9,
-			thumbnailUrl = thumbnailUrl,
-			onThumbnailLoaded = props.onThumbnailLoaded,
-			keyart = animation.keyart,
-			frame = animation.frame
-		}),
-		TitleCreator = 0
-	}
-
 	local createElement3 = React.createElement
-	local v17 = {
+	local v16 = {
+		key = v9,
+		thumbnailUrl = thumbnailUrl,
+		onThumbnailLoaded = props.onThumbnailLoaded,
+		keyart = animation.keyart,
+		frame = animation.frame,
+		compact = 0
+	}
+	local v17 = if FFlagTiltLoadingScreenCompactLandscapeKeyart then props.compactKeyart else nil
+	v16.compact = v17
+	local children = { Card = createElement3(TiltKeyart, v16), TitleCreator = 0 }
+
+	local createElement4 = React.createElement
+	local v19 = {
 		tag = "col align-x-center gap-xsmall auto-y padding-y-xsmall",
 		Size = UDim2.new(textWidthScale, 0, 0, 0),
 		LayoutOrder = 2
 	}
 
-	local v18 = {
+	local v20 = {
 		TitleWrap = React.createElement(view, {
 			ClipsDescendants = mapped,
 			Size = UDim2.new(1, 0, 0, v7),
@@ -142,8 +146,8 @@ local function TiltLockup(props)
 		SubWrap = 0
 	}
 
-	local createElement4 = React.createElement
-	local v20 = {
+	local createElement5 = React.createElement
+	local v22 = {
 		tag = "col align-x-center align-y-center",
 		ClipsDescendants = mapped2,
 		Size = UDim2.new(1, 0, 0, v8),
@@ -151,9 +155,9 @@ local function TiltLockup(props)
 		LayoutOrder = 2
 	}
 
-	local createElement5 = React.createElement
+	local createElement6 = React.createElement
 
-	local v24 = {
+	local v26 = {
 		Author = React.createElement(text, {
 			tag = "shrink auto-xy text-body-medium text-no-wrap text-truncate-end",
 			Text = props.creatorName or "",
@@ -162,18 +166,18 @@ local function TiltLockup(props)
 		}),
 		Verified = 0
 	}
-	local v25
+	local v27
 
 	if props.isCreatorVerified then
 		if fFlagUnifyVerifiedBadgeComponent then
-			v25 = React.createElement(module5, {
+			v27 = React.createElement(module5, {
 				backplateStyle = mapped5,
 				checkStyle = mapped6,
 				LayoutOrder = 2,
 				testId = "tilt-verified-badge"
 			})
 		else
-			v25 = React.createElement(VerifiedBadge, {
+			v27 = React.createElement(VerifiedBadge, {
 				backplateStyle = mapped5,
 				checkStyle = mapped6,
 				LayoutOrder = 2
@@ -181,15 +185,15 @@ local function TiltLockup(props)
 		end
 	end
 
-	v24.Verified = v25
-	v18.SubWrap = createElement4(view, v20, {
-		Row = createElement5(
+	v26.Verified = v27
+	v20.SubWrap = createElement5(view, v22, {
+		Row = createElement6(
 			view,
 			{ tag = "row align-x-center align-y-center gap-xsmall size-full-0 auto-y" },
-			v24
+			v26
 		)
 	})
-	v15.TitleCreator = createElement3(view, v17, v18)
+	children.TitleCreator = createElement4(view, v19, v20)
 	return createElement(
 		view,
 		{
@@ -203,7 +207,7 @@ local function TiltLockup(props)
 					tag = "col align-x-center gap-small size-full-0 auto-y",
 					LayoutOrder = 1
 				},
-				v15
+				children
 			)
 		}
 	)

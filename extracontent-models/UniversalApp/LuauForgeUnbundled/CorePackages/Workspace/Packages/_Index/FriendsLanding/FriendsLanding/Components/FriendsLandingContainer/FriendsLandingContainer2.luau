@@ -29,6 +29,8 @@ local FFlagFriendsPageUserListCtaEnabled = require("@game/CorePackages/Workspace
 
 local entityType = if FFlagFriendsPageUserListCtaEnabled then require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/UserList").Enums.EntityType else nil
 
+local fFlagFriendsDeepLinkScrollToCandidates = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/SharedFlags").FFlagFriendsDeepLinkScrollToCandidates
+
 local defineFastInt = game:DefineFastInt("FriendsLandingPageSize", 50)
 local v5 = { skipFetch = true }
 
@@ -39,7 +41,7 @@ local v6 = {
 	[presenceType2.InStudio] = presenceType.InStudio
 }
 
-function LUAUFORGE_MODULE_GLOBALS_elm_FriendsLandingContainer(p2)
+function LUAUWEAVE_MODULE_GLOBALS_evu_FriendsLandingContainer(p2)
 	React.useEffect(function()
 		ixpServiceWrapper:LogFlagLinkedUserLayerExposure(appUserLayers.ConnectionsHubExposureLayer)
 
@@ -63,22 +65,30 @@ function LUAUFORGE_MODULE_GLOBALS_elm_FriendsLandingContainer(p2)
 		userId = v7,
 		pageSize = defineFastInt
 	})
-	local v13
+
+	local v13 = false
+	local v14
 
 	if fFlagConnectionManagementChips then
-		v13 = useDecoratedTrustedConnections(v12.onlineFriends)
+		if fFlagFriendsDeepLinkScrollToCandidates then
+			local v15 = useDecoratedTrustedConnections(v12.onlineFriends)
+			v14 = v15.friends
+			v13 = v15.isLoading
+		else
+			v14 = useDecoratedTrustedConnections(v12.onlineFriends)
+		end
 	else
-		v13 = nil
+		v14 = nil
 	end
 
 	local useMemo = React.useMemo
 	local function fn()
-		local v14
+		local v15
 
 		if not (v12.onlineFriends and v12.offlineFriends) then
-			v14 = {}
+			v15 = {}
 
-			return v14
+			return v15
 		end
 
 		if v11.filter == filterStates.All then
@@ -94,38 +104,38 @@ function LUAUFORGE_MODULE_GLOBALS_elm_FriendsLandingContainer(p2)
 		end
 
 		if fFlagConnectionManagementChips and v11.filter == filterStates.Trusted then
-			return v13 or {}
+			return v14 or {}
 		end
 
 		local onlineFriends = v12.onlineFriends
-		v14 = Cryo.List.filter(onlineFriends, function(p3)
+		v15 = Cryo.List.filter(onlineFriends, function(p3)
 			return p3.presence and p3.presence.userPresenceType == presenceType2.InGame
 		end)
 
-		return v14
+		return v15
 	end
 
-	local v14
+	local v15
 
 	if fFlagConnectionManagementChips then
-		v14 = { v11.filter, v12.onlineFriends, v12.offlineFriends, v13 }
+		v15 = { v11.filter, v12.onlineFriends, v12.offlineFriends, v14 }
 	else
-		v14 = { v11.filter, v12.onlineFriends, v12.offlineFriends }
+		v15 = { v11.filter, v12.onlineFriends, v12.offlineFriends }
 	end
 
-	local v15 = useMemo(fn, v14)
+	local v16 = useMemo(fn, v15)
 
-	local v16 = React.useMemo(function()
-		return Cryo.List.map(v15, function(p3, p4)
+	local v17 = React.useMemo(function()
+		return Cryo.List.map(v16, function(p3, p4)
 			local rbxthumbWithTypeSizeAndOptions = getRbxthumbWithTypeSizeAndOptions(
 				p3.id,
 				userLibConstants.RbxthumbTypes.Avatar,
 				352
 			)
 
-			local v17 = if p3.presence then v6[p3.presence.userPresenceType] else presenceType.Offline
+			local v18 = if p3.presence then v6[p3.presence.userPresenceType] else presenceType.Offline
 
-			local v18 = {
+			local v19 = {
 				id = p3.id,
 				type = 0,
 				username = "",
@@ -134,36 +144,39 @@ function LUAUFORGE_MODULE_GLOBALS_elm_FriendsLandingContainer(p2)
 				universeId = 0,
 				lastLocation = 0
 			}
-			local v19 = if FFlagFriendsPageUserListCtaEnabled then entityType.User else nil
-			v18.type = v19
+			local v20 = if FFlagFriendsPageUserListCtaEnabled then entityType.User else nil
+			v19.type = v20
 
-			v18.thumbnail = rbxthumbWithTypeSizeAndOptions
+			v19.thumbnail = rbxthumbWithTypeSizeAndOptions
 
-			v18.userPresenceType = v17
-			local v20 = if p3.presence then p3.presence.universeId or nil else nil
-			v18.universeId = v20
-			local v21 = if p3.presence then p3.presence.lastLocation else nil
-			v18.lastLocation = v21
-			return v18
+			v19.userPresenceType = v18
+			local v21 = if p3.presence then p3.presence.universeId or nil else nil
+			v19.universeId = v21
+			local v22 = if p3.presence then p3.presence.lastLocation else nil
+			v19.lastLocation = v22
+			return v19
 		end)
-	end, { v15 })
+	end, { v16 })
 
 	local createElement = React.createElement
-	local v18 = {
+
+	local v20 = if fFlagFriendsDeepLinkScrollToCandidates then v12.isLoading or v13 else nil
+	local v19 = {
 		totalFriendCount = v9,
-		friends = fFlagConnectionManagementChips and not v16 and {} or v16,
+		initialFriendsLoading = v20,
+		friends = fFlagConnectionManagementChips and not v17 and {} or v17,
 		fetchMoreFriends = 0,
 		refreshFriends = 0,
 		enableDisplayNamePolicy = 0,
 		localUserId = 0
 	}
-	local v19 = if v12 and not v12.isEndOfList then v12.fetchMoreFriends else nil
-	v18.fetchMoreFriends = v19
-	v18.refreshFriends = v12.refreshFriendsData
+	local v21 = if v12 and not v12.isEndOfList then v12.fetchMoreFriends else nil
+	v19.fetchMoreFriends = v21
+	v19.refreshFriends = v12.refreshFriendsData
 
-	v18.enableDisplayNamePolicy = v10
-	v18.localUserId = v7
-	return createElement(FriendsLandingPage, v18)
+	v19.enableDisplayNamePolicy = v10
+	v19.localUserId = v7
+	return createElement(FriendsLandingPage, v19)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_elm_FriendsLandingContainer
+return LUAUWEAVE_MODULE_GLOBALS_evu_FriendsLandingContainer

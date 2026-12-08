@@ -10,6 +10,7 @@ return {
 	pioneerAgeRestrictedActionClicked = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics/Events/pioneerAgeRestrictedActionClicked"),
 	pioneerAgeRestrictedBlocked = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics/Events/pioneerAgeRestrictedBlocked"),
 	pioneerAgeRestrictedInterstitialImpression = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics/Events/pioneerAgeRestrictedInterstitialImpression"),
+	pioneerAgeRestrictedLinkOutFailed = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics/Events/pioneerAgeRestrictedLinkOutFailed"),
 	usernameSuggestionShown = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics/Events/usernameSuggestionShown"),
 	authAccountPickerAccountsFetched = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics/Events/authAccountPickerAccountsFetched")
 }

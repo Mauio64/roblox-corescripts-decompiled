@@ -1,6 +1,7 @@
 local AppComposition = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/AppComposition")
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/Foundation")
 local MomentsCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/MomentsCommon")
+require("@game/CorePackages/Workspace/Packages/_Index/Moments/DataHydration/MomentsStoreTypes")
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/MomentsTypes")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/React")
 local ReactUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/ReactUtils")
@@ -40,6 +41,10 @@ local fFlagMomentsRenderAvatarPostsInFeed = SharedFlags.FFlagMomentsRenderAvatar
 local GetFFlagMomentsDisplayWakeLock = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/GetFFlagMomentsDisplayWakeLock")
 local FFlagMomentsFixOverlayRemountImpressions = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsFixOverlayRemountImpressions")
 local FFlagMomentsRecommendationContentType = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsRecommendationContentType")
+local FFlagMomentsFeedMuteIxpEnabled = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsFeedMuteIxpEnabled")
+local useFeedMuteExposure = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/FeedMuteToggle/useFeedMuteExposure")
+local getFeedMuteVariant = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/FeedMuteToggle/getFeedMuteVariant")
+local StaticMomentMuteToggle = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/StaticMomentMuteToggle")
 local useDisplayWakeLock = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Hooks/useDisplayWakeLock")
 local useIsPlaying = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Hooks/useIsPlaying")
 local useMomentsSession = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/MomentsSessionContext").useMomentsSession
@@ -239,6 +244,11 @@ local function MomentItem(props)
 	end
 
 	local v19 = if fFlagMomentsComments and v6 ~= nil then v6(v13.feedItemId) else nil
+
+	if FFlagMomentsFeedMuteIxpEnabled and SharedFlags.FFlagEnableArgus then
+		useFeedMuteExposure()
+	end
+
 	local v20
 
 	if fFlagMomentsComments and v7 ~= nil then
@@ -346,8 +356,16 @@ local function MomentItem(props)
 		PlaybackIndicator = 0,
 		ReactionExplosionLayer = 0
 	}
+	local v34
 
-	local v34 = if not v15 then React.createElement(PlaybackToggleIndicator) else nil
+	if v15 then
+		if getFeedMuteVariant() == "PlayButton" then
+			v34 = React.createElement(StaticMomentMuteToggle)
+		end
+	else
+		v34 = React.createElement(PlaybackToggleIndicator)
+	end
+
 	children.PlaybackIndicator = v34
 
 	children.ReactionExplosionLayer = React.createElement(module22)

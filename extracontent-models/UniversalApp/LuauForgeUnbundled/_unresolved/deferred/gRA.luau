@@ -1,61 +1,31 @@
-local CorePackages = game:GetService("CorePackages")
+local module = require("@luauforge/deferred/gQQ")
 
-local HttpService = game:GetService("HttpService")
-local UserInputService = game:GetService("UserInputService")
-local Roact = require(CorePackages.Packages.Roact)
-local t = require(CorePackages.Packages.t)
-local appLinking = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppLinking
+local module2 = require("@luauforge/deferred/gQR")
+local view = module2.View
+local text = module2.Text
 
-local useSheetNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/FoundationFork/Sheet/useSheetNavigation")
-local appGuiService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppGuiService
-local module2 = require("@luauforge/bundled/fFF")
-local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
-local module3 = require("@luauforge/deferred/gnh")
-local module4 = require("@luauforge/deferred/fPP")
+local function EvidenceField(props)
+	local createElement = module.createElement
+	local v6 = {
+		tag = "col size-full-0 auto-y gap-xxsmall",
+		LayoutOrder = props.layoutOrder
+	}
 
-local extended = Roact.PureComponent:extend("TencentHelpWrapper")
+	local createElement2 = module.createElement
 
-extended.validateProps = t.strictInterface({
-	guiService = t.union(t.Instance, t.table),
-	linking = t.table,
-	openId = t.string,
-	userId = t.string
-})
-
-function extended:render()
-	local platform = UserInputService:GetPlatform()
-
-	if platform == Enum.Platform.IOS or platform == Enum.Platform.Android then
-		self:broadcastNotification()
-		return nil
-	end
-
-	local linking = self.props.linking
-	local openId = self.props.openId
-	local userId = self.props.userId
-	module4(
-		linking,
-		(string.format(
-			"%s?sign=%s&uid=%s&c1=%s",
-			"https://www.700chat.com/xv/web/static/chat/index.html",
-			"37ef9b97d27505cf7010cde71be4b531abd89bc57750c3c8ec20dfdeab0d5d2d38342d82206c7c73b17486525a9637055bb161",
-			openId,
-			userId
-		))
-	)
-end
-
-function extended:broadcastNotification()
-	local SDK_OPEN_URL = module2.SDK_OPEN_URL
-	local jsonEncode = HttpService:JSONEncode({
-		type = module3.TENCENT_SMART_HELP_CENTER
+	local v9 = if props.showColon == false then props.fieldLabel else `{props.fieldLabel}:`
+	return createElement(view, v6, {
+		Label = createElement2(text, {
+			tag = "auto-xy text-title-medium text-wrap text-align-x-left content-default",
+			Text = v9,
+			LayoutOrder = 1
+		}),
+		Value = module.createElement(text, {
+			tag = "auto-xy text-body-medium text-wrap text-align-x-left",
+			Text = props.fieldValue,
+			LayoutOrder = 2
+		})
 	})
-
-	self.props.guiService:BroadcastNotification(jsonEncode, SDK_OPEN_URL)
 end
 
-local v5 = roactServices.connect({ guiService = appGuiService, linking = appLinking })(extended)
-
-return (useSheetNavigation.connect(function(p2, p3)
-	return { userId = p2.LocalUserId, openId = p2.Luobu.MSDKAuth.openId }
-end)(v5))
+return module.memo(EvidenceField)

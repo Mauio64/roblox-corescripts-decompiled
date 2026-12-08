@@ -3,7 +3,7 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Profil
 
 local getProfilePlatform = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Networking/getProfilePlatform")
 
-function LUAUFORGE_MODULE_GLOBALS_fpW_GetProfilePlatform(p2)
+function LUAUWEAVE_MODULE_GLOBALS_fxT_GetProfilePlatform(p2)
 	local v5 = {
 		{ component = Enums.Components.UserProfileHeader },
 		{ component = Enums.Components.About }
@@ -19,4 +19,4 @@ function LUAUFORGE_MODULE_GLOBALS_fpW_GetProfilePlatform(p2)
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_fpW_GetProfilePlatform
+return LUAUWEAVE_MODULE_GLOBALS_fxT_GetProfilePlatform

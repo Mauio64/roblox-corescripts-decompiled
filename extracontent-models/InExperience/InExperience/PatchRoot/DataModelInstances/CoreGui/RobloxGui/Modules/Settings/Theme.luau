@@ -25,8 +25,6 @@ local defineFastFlag = game:DefineFastFlag("IncreaseUtilityRowTextSizeConsole", 
 
 local SharedExperimentDefinition = require(CorePackages.Workspace.Packages.SharedExperimentDefinition)
 local isInExperienceUIVREnabled = SharedExperimentDefinition.isInExperienceUIVREnabled
-local FFlagRelocateMobileMenuButtons = require(RobloxGui.Modules.Settings.Flags.FFlagRelocateMobileMenuButtons)
-local FIntRelocateMobileMenuButtonsVariant = require(RobloxGui.Modules.Settings.Flags.FIntRelocateMobileMenuButtonsVariant)
 
 local v2 = {
 	[Enum.FontSize.Size14] = Enum.FontSize.Size11,
@@ -230,20 +228,8 @@ local v10 = {
 	PaddingTop = UDim.new(0, 0),
 	PaddingLeft = UDim.new(0, 12),
 	PaddingRight = UDim.new(0, 12),
-	PaddingBottom = 0
+	PaddingBottom = UDim.new(0, 12)
 }
-local paddingBottom
-
-if
-	FFlagRelocateMobileMenuButtons
-	and (FIntRelocateMobileMenuButtonsVariant == 1 or FIntRelocateMobileMenuButtonsVariant == 3)
-then
-	paddingBottom = UDim.new(0, 24)
-else
-	paddingBottom = UDim.new(0, 12)
-end
-
-v10.PaddingBottom = paddingBottom
 
 local v11 = {
 	AnchorPoint = Vector2.new(0.5, 0.5),
@@ -274,8 +260,6 @@ function Theme.UseInspectAndBuyPanel()
 	return v8
 end
 
-Theme.ExtraHubBottomPaddingMobile = 12
-
 function Theme.HubPadding()
 	local function fn() -- 1 equivalent call inferred from this helper
 		local viewportSize = getViewportSize()
@@ -283,11 +267,7 @@ function Theme.HubPadding()
 		return viewportSize and UserInputService.TouchEnabled and (viewportSize.Y < 500 or viewportSize.X < 700)
 	end
 
-	if FFlagRelocateMobileMenuButtons and FIntRelocateMobileMenuButtonsVariant ~= 0 then
-		return if fn() then v10 else v9 -- inferred equivalent call
-	else
-		return if v8 then v10 else v9
-	end
+	return if fn() then v10 else v9 -- inferred equivalent call
 end
 
 function Theme.MenuContainerPosition(object)

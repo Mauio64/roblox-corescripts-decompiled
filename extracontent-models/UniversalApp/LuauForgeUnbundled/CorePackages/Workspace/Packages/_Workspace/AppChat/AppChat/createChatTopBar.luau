@@ -18,7 +18,6 @@ local FFlagAppChatDomLocatorFoundationMigration = require("@game/CorePackages/Wo
 local createBackFunc = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/TopBar/createBackFunc")
 local makeRightAlignedClose = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/TopBar/makeRightAlignedClose")
 local ThemeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/ThemeBackground")
-local FFlagAppThemeHalloween2026ChatBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppThemeHalloween2026ChatBackground")
 local flyoutSidePanelIXP = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedExperimentDefinition").FlyoutSidePanelIXP
 local flyoutLeftHeader
 
@@ -33,7 +32,7 @@ local function noOpt(): nil
 end
 
 return function(data)
-	local v5 = if FFlagAppThemeHalloween2026ChatBackground then ThemeBackground.useThemeBackground() else nil
+	local v5 = ThemeBackground.useThemeBackground()
 	local v6
 
 	if fFlagAppIaScrollAway or flyoutSidePanelIXP.isFlyoutSidePanelEnabled() then

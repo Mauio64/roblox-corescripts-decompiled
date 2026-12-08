@@ -42,9 +42,7 @@ local SharedFlags7 = require(parent.SharedFlags)
 local FFlagHomePageRefetchOnDataHydrationAccountReset = SharedFlags7.FFlagHomePageRefetchOnDataHydrationAccountReset
 local FFlagLuaAppSduiHomeSponsoredAdViewability = require(Home.Flags.FFlagLuaAppSduiHomeSponsoredAdViewability)
 local SharedFlags8 = require(parent.SharedFlags)
-local FFlagAppThemeHalloween2026HomeBackground = SharedFlags8.FFlagAppThemeHalloween2026HomeBackground
-local SharedFlags9 = require(parent.SharedFlags)
-local FFlagSduiHomeStartupSnapshot = SharedFlags9.FFlagSduiHomeStartupSnapshot
+local FFlagSduiHomeStartupSnapshot = SharedFlags8.FFlagSduiHomeStartupSnapshot
 
 local function getFromPropsOrNavigationParams(props, p: string) -- 1 equivalent call inferred from this helper
 	return props[p] or props.navigation and props.navigation.getParam(p)
@@ -222,20 +220,8 @@ local function HomeContentEntryPoint(props)
 	end
 
 	v3.defaultFocusRef = defaultFocusRef
-	local backgroundStyle
-
-	if FFlagAppThemeHalloween2026HomeBackground then
-		backgroundStyle = props.backgroundStyle
-	end
-
-	v3.backgroundStyle = backgroundStyle
-	local stickyBackgroundStyle
-
-	if FFlagAppThemeHalloween2026HomeBackground then
-		stickyBackgroundStyle = props.stickyBackgroundStyle
-	end
-
-	v3.stickyBackgroundStyle = stickyBackgroundStyle
+	v3.backgroundStyle = props.backgroundStyle
+	v3.stickyBackgroundStyle = props.stickyBackgroundStyle
 	return createElement(SduiPageWrapperEntryPoint, v3)
 end
 

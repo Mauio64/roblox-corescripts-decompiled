@@ -13,7 +13,7 @@ require(InExperienceIntervention.Utils.Types)
 
 local function isVoiceRestriction(p): boolean
 	return p.abuseVector == Constants.AbuseVectorType.Voice
-		and (p.type == Constants.NotificationDialogType.ChatNudge or p.type == Constants.NotificationDialogType.ChatTimeout)
+		and (p.type == Constants.NotificationDialogType.Nudge or p.type == Constants.NotificationDialogType.Timeout)
 end
 
 local function onVoiceRestrictionAppeal() end

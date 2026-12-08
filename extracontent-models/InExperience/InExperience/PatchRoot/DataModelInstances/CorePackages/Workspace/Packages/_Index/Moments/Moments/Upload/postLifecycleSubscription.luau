@@ -134,4 +134,5 @@ function PostLifecycleSubscription.getWakeVersion(p, p2: number)
 	return signal(p)[p2] or 0
 end
 
+PostLifecycleSubscription.wake = advanceWakeVersion
 return PostLifecycleSubscription

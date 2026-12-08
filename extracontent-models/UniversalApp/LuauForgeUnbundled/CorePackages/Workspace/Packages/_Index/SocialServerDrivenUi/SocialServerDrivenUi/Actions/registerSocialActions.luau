@@ -6,8 +6,6 @@ local fFlagLuaAppSduiVerificationUpsellActions = require("@game/CorePackages/Wor
 local fFlagEditProfileFramesEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialServerDrivenUi/SharedFlags").FFlagEditProfileFramesEnabled
 local fFlagAddSDUIEditProfileFramesAction = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialServerDrivenUi/SharedFlags").FFlagAddSDUIEditProfileFramesAction
 
-local fFlagAppChatConversationTrustedFriendUpsellBanner = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialServerDrivenUi/SharedFlags").FFlagAppChatConversationTrustedFriendUpsellBanner
-
 local fFlagLuaAppExperienceLeaderboardSeeAllEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialServerDrivenUi/SharedFlags").FFlagLuaAppExperienceLeaderboardSeeAllEnabled
 
 local function registerSocialActions()
@@ -43,17 +41,17 @@ local function registerSocialActions()
 				return require("@game/CorePackages/Workspace/Packages/_Index/SocialServerDrivenUi/SocialServerDrivenUi/Actions/SduiOpenProfileFramesEditorAction")
 			end
 		} or nil,
-		[sduiActionType.OpenTrustedFriendsUpsellModal] = fFlagAppChatConversationTrustedFriendUpsellBanner and {
+		[sduiActionType.OpenTrustedFriendsUpsellModal] = {
 			lazyHandler = function()
 				return require("@game/CorePackages/Workspace/Packages/_Index/SocialServerDrivenUi/SocialServerDrivenUi/Actions/SduiOpenTrustedFriendsUpsellModalAction")
 			end
-		} or nil,
-		[sduiActionType.RecordPartyChatConversationUpsellAcknowledgement] = fFlagAppChatConversationTrustedFriendUpsellBanner and {
+		},
+		[sduiActionType.RecordPartyChatConversationUpsellAcknowledgement] = {
 			lazyHandler = function()
 				return require("@game/CorePackages/Workspace/Packages/_Index/SocialServerDrivenUi/SocialServerDrivenUi/Actions/SduiRecordPartyChatConversationUpsellAcknowledgementAction")
 			end,
 			skipUnifiedLogging = true
-		} or nil,
+		},
 		[sduiActionType.OpenExperienceLeaderboardSeeAll] = fFlagLuaAppExperienceLeaderboardSeeAllEnabled and {
 			lazyHandler = function()
 				return require("@game/CorePackages/Workspace/Packages/_Index/SocialServerDrivenUi/SocialServerDrivenUi/Actions/SduiOpenExperienceLeaderboardSeeAllAction")

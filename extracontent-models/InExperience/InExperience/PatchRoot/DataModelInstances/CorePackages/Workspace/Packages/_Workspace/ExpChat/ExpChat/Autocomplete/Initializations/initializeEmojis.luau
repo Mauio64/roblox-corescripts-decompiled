@@ -8,9 +8,13 @@ local EmojiList = require(parent.EmojiList)
 local keys = dictionary.keys(EmojiList)
 
 return function(p)
-	list.map(keys, function(p2)
-		p.trie:insert(p2)
-	end)
+	if p.trie.setKeys then
+		p.trie:setKeys(keys)
+	else
+		list.map(keys, function(p2)
+			p.trie:insert(p2)
+		end)
+	end
 
 	return p.trie
 end

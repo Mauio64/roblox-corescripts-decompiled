@@ -1,4 +1,1 @@
-return {
-	BumperHint = require("@luauforge/bundled/ikV"),
-	useGamepadBumperNavigationBindings = require("@luauforge/bundled/ila")
-}
+return require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics/Flags/FFlagEnableTimeToLoginMetrics")

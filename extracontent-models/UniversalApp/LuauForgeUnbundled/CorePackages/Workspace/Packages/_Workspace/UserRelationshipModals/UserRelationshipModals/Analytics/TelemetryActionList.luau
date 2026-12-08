@@ -1,4 +1,4 @@
-local module = require("@luauforge/deferred/evo")
+local module = require("@luauforge/deferred/eFG")
 local supportedTelemetryBackends = module.Analytics.Enums.SupportedTelemetryBackends
 local eventTypes = module.Analytics.Enums.EventTypes
 local contexts = module.Analytics.Enums.Contexts

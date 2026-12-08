@@ -132,6 +132,10 @@ local function useWindowController(data)
 		moveTo(p2, true)
 	end
 
+	local function isMounted(): boolean
+		return ref.current ~= nil and ref2.current ~= nil
+	end
+
 	local function placeFor(p2)
 		local current = ref.current
 		return {
@@ -155,6 +159,12 @@ local function useWindowController(data)
 	end
 
 	local v15 = React.useCallback(function()
+		local v16 = not (ref.current == nil) and ref2.current ~= nil
+
+		if not v16 then
+			return
+		end
+
 		local absoluteSize = ref.current.AbsoluteSize
 		local absoluteSize2 = ref2.current.AbsoluteSize
 
@@ -162,20 +172,20 @@ local function useWindowController(data)
 			return
 		end
 
-		local v16 = ref7.current == nil
+		local v17 = ref7.current == nil
 
-		if v16 then
+		if v17 then
 			ref7.current = Geometry.resolveCenter(data.initialCenter or udim, absoluteSize)
 		elseif ref4.current ~= "Idle" then
 			return
 		end
 
-		local v17 = if v16 then ref7.current else v9:getValue()
-		local v18 = placeFor(v17)
-		local rest = Snap[behavior].rest(v18)
+		local v18 = if v17 then ref7.current else v9:getValue()
+		local v19 = placeFor(v18)
+		local rest = Snap[behavior].rest(v19)
 
 		if stashOptions ~= nil then
-			rest = Stash.rest(rest, v18, stashOptions)
+			rest = Stash.rest(rest, v19, stashOptions)
 		end
 
 		if ref8.current then
@@ -186,7 +196,7 @@ local function useWindowController(data)
 			v14(rest.center)
 		end
 
-		if v16 then
+		if v17 then
 			setState(true)
 		end
 	end, { behavior, data.initialCenter, stashOptions })
@@ -207,8 +217,14 @@ local function useWindowController(data)
 	end, { data.draggable, data.dragInputTarget })
 
 	local v16 = React.useCallback(function(p2, p3)
-		local v17 = p3 - ref5.current
-		local magnitude = v17.Magnitude
+		local v17 = not (ref.current == nil) and ref2.current ~= nil
+
+		if not v17 then
+			return nil
+		end
+
+		local v18 = p3 - ref5.current
+		local magnitude = v18.Magnitude
 
 		if ref4.current == "Pressed" and magnitude <= dragThreshold then
 			return nil
@@ -216,21 +232,21 @@ local function useWindowController(data)
 
 		ref4.current = "Dragging"
 
-		local v18 = math.max(magnitude - dragThreshold, 0)
-		local v19 = if magnitude > 0 then v17.Unit * v18 else Vector2.zero
-		local v20 = ref6.current + v19
-		ref7.current = v20
-		local v21 = placeFor(v20)
-		local v22
+		local v19 = math.max(magnitude - dragThreshold, 0)
+		local v20 = if magnitude > 0 then v18.Unit * v19 else Vector2.zero
+		local v21 = ref6.current + v20
+		ref7.current = v21
+		local v22 = placeFor(v21)
+		local v23
 
 		if stashOptions == nil then
-			v22 = Geometry.clampCenter(v21.center, v21.boundsSize, v21.windowSize)
+			v23 = Geometry.clampCenter(v22.center, v22.boundsSize, v22.windowSize)
 		else
-			v22 = Stash.follow(v21, stashOptions)
+			v23 = Stash.follow(v22, stashOptions)
 		end
 
-		v14(v22)
-		return v22
+		v14(v23)
+		return v23
 	end, { dragThreshold, stashOptions })
 
 	local v17 = React.useCallback(function(p2, current)
@@ -247,34 +263,41 @@ local function useWindowController(data)
 		initialized = state,
 		onDragContinue = v16,
 		onDragEnd = React.useCallback(function(p2, p3)
-			local v18 = v16(nil, p3)
+			local v18 = not (ref.current == nil) and ref2.current ~= nil
+
+			if not v18 then
+				ref4.current = "Idle"
+				return
+			end
+
+			local v19 = v16(nil, p3)
 			ref4.current = "Idle"
-			local v19 = Snap[behavior]
+			local v20 = Snap[behavior]
 
-			if v18 == nil then
-				local v20 = ref3.current.edge ~= nil
-				moveTo(v19.rest(placeFor(ref6.current)), true)
+			if v19 == nil then
+				local v21 = ref3.current.edge ~= nil
+				moveTo(v20.rest(placeFor(ref6.current)), true)
 
-				if not v20 and data.onActivated ~= nil then
+				if not v21 and data.onActivated ~= nil then
 					data.onActivated()
 				end
 			else
-				local v20 = placeFor(v18)
-				local v21 = v19.release(v20)
+				local v21 = placeFor(v19)
+				local v22 = v20.release(v21)
 
 				if stashOptions ~= nil then
-					v21 = Stash.release(v21, v20, stashOptions)
+					v22 = Stash.release(v22, v21, stashOptions)
 				end
 
-				if v21.edge ~= nil or v19.animateRelease then
-					moveTo(v21, true)
+				if v22.edge ~= nil or v20.animateRelease then
+					moveTo(v22, true)
 
 					return
 				end
 
-				setDock(v21.corner, v21.edge)
+				setDock(v22.corner, v22.edge)
 
-				v14(v21.center)
+				v14(v22.center)
 			end
 		end, { behavior, v16, data.onActivated, stashOptions }),
 		onDragStart = v17,

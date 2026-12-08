@@ -8,6 +8,7 @@ local ChatBubbleGroupable = require("@game/CorePackages/Workspace/Packages/_Work
 local useStyle = UIBlox.Core.Style.useStyle
 local useSelectedTheme = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/RoactUtils").Hooks.useSelectedTheme
 local RepliedToMarker = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/Bubble/RepliedToMarker")
+local FocusedBubbleContext = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/Bubble/FocusedBubbleContext")
 
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/Foundation")
 local useTokens = Foundation.Hooks.useTokens
@@ -16,8 +17,8 @@ local colorMode = Foundation.Enums.ColorMode
 
 local unfilteredMessageColorConfig = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/unfilteredMessageColorConfig")
 local FFlagAppChatConsoleFocusFixes = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatConsoleFocusFixes")
-local FFlagAppChatBlueSentBubbles = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatBlueSentBubbles")
 local FFlagAppChatBubbleThemeTokens = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatBubbleThemeTokens")
+local fFlagAppChatEnableReactions = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagAppChatEnableReactions
 
 local BUBBLE_VARIANTS = ChatBubbleEnum.BUBBLE_VARIANTS
 
@@ -27,7 +28,6 @@ local v5 = {
 	padding = 12,
 	LayoutOrder = 0,
 	isPending = false,
-	isUnfiltered = false,
 	isAssetCard = false,
 	isRepliedTo = false,
 	isPressed = false,
@@ -52,47 +52,42 @@ local function ChatBubbleContainer(p2)
 	local children = joined.children or {}
 	local isIncoming = joined.isIncoming
 	local isPending = joined.isPending
-	local isUnfiltered = joined.isUnfiltered
 
 	local v11 = useSelectedTheme()
 
 	local state, setState = React.useState(v10.Theme.UIDefault)
+	local v12 = if fFlagAppChatEnableReactions then React.useContext(FocusedBubbleContext) else nil
 
 	local function setBubbleStyle()
-		local v12
+		local v13
 
 		if joined.isRepliedTo and FFlagAppChatBubbleThemeTokens then
-			v12 = {
+			v13 = {
 				Color = v6.Color.Shift.Shift_200.Color3,
 				Transparency = v6.Color.Shift.Shift_200.Transparency
 			}
 		elseif joined.isRepliedTo then
-			v12 = { Color = 0, Transparency = 0 }
-			local v13 = if v11 == string.lower(colorMode.Light) then colorSystem.Gray[30] else colorSystem.Gray[90]
-			v12.Color = v13
+			v13 = { Color = 0, Transparency = 0 }
+			local v14 = if v11 == string.lower(colorMode.Light) then colorSystem.Gray[30] else colorSystem.Gray[90]
+			v13.Color = v14
 		elseif joined.isAssetCard then
-			v12 = {
+			v13 = {
 				Color = v6.Color.Shift.Shift_400.Color3,
 				Transparency = v6.Color.Shift.Shift_400.Transparency
 			}
 		elseif isIncoming then
-			v12 = {
+			v13 = {
 				Color = v6.Color.Shift.Shift_400.Color3,
 				Transparency = v6.Color.Shift.Shift_400.Transparency
 			}
-		elseif isUnfiltered or FFlagAppChatBlueSentBubbles then
-			v12 = {
+		else
+			v13 = {
 				Color = v6.Color.System.Emphasis.Color3,
 				Transparency = v6.Color.System.Emphasis.Transparency
 			}
-		else
-			v12 = {
-				Color = v6.Color.Extended.Gray.Gray_600.Color3,
-				Transparency = v6.Color.Extended.Gray.Gray_600.Transparency
-			}
 		end
 
-		setState(v12)
+		setState(v13)
 	end
 
 	local function setPressedBubbleStyle()
@@ -101,44 +96,39 @@ local function ChatBubbleContainer(p2)
 		end
 
 		if FFlagAppChatBubbleThemeTokens then
-			local v12
+			local v13
 
 			if isIncoming or joined.isAssetCard then
 				local press = v6.Color.State.Press
-				v12 = { Color = press.Color3, Transparency = press.Transparency }
-			elseif isUnfiltered or FFlagAppChatBlueSentBubbles then
-				v12 = {
+				v13 = { Color = press.Color3, Transparency = press.Transparency }
+			else
+				v13 = {
 					Color = v6.Color.Extended.Blue.Blue_1000.Color3,
 					Transparency = v6.Color.Extended.Blue.Blue_1000.Transparency
 				}
-			else
-				v12 = {
-					Color = v6.Color.Extended.Gray.Gray_700.Color3,
-					Transparency = v6.Color.Extended.Gray.Gray_700.Transparency
-				}
 			end
 
-			setState(v12)
+			setState(v13)
 		else
-			local v12
+			local v13
 
 			if isIncoming then
-				v12 = { Color = 0, Transparency = 0.35 }
-				local v13 = if v11 == string.lower(colorMode.Light) then colorSystem.Gray[50] else colorSystem.Gray[70]
-				v12.Color = v13
-			elseif (isUnfiltered or FFlagAppChatBlueSentBubbles) and not joined.isAssetCard then
-				v12 = { Color = 0, Transparency = 0 }
-				local v13 = if v11 == colorMode.Light then unfilteredMessageColorConfig.UnfilteredMessagePressedLightColor3 else unfilteredMessageColorConfig.UnfilteredMessagePressedDarkColor3
-				v12.Color = v13
-
-				v12.Transparency = unfilteredMessageColorConfig.UnfilteredMessageTransparency
+				v13 = { Color = 0, Transparency = 0.35 }
+				local v14 = if v11 == string.lower(colorMode.Light) then colorSystem.Gray[50] else colorSystem.Gray[70]
+				v13.Color = v14
+			elseif joined.isAssetCard then
+				v13 = { Color = 0, Transparency = 0.4 }
+				local v14 = if v11 == string.lower(colorMode.Light) then colorSystem.Gray[50] else colorSystem.Gray[70]
+				v13.Color = v14
 			else
-				v12 = { Color = 0, Transparency = 0.4 }
-				local v13 = if v11 == string.lower(colorMode.Light) then colorSystem.Gray[50] else colorSystem.Gray[70]
-				v12.Color = v13
+				v13 = { Color = 0, Transparency = 0 }
+				local v14 = if v11 == colorMode.Light then unfilteredMessageColorConfig.UnfilteredMessagePressedLightColor3 else unfilteredMessageColorConfig.UnfilteredMessagePressedDarkColor3
+				v13.Color = v14
+
+				v13.Transparency = unfilteredMessageColorConfig.UnfilteredMessageTransparency
 			end
 
-			setState(v12)
+			setState(v13)
 		end
 	end
 
@@ -154,7 +144,6 @@ local function ChatBubbleContainer(p2)
 		v11,
 		isIncoming,
 		isPending,
-		isUnfiltered,
 		joined.isAssetCard
 	})
 
@@ -174,9 +163,17 @@ local function ChatBubbleContainer(p2)
 		return BUBBLE_VARIANTS.MIDDLE
 	end
 
+	local v13 = { Color3 = state.Color, Transparency = state.Transparency }
+
+	if v12 then
+		local color3 = v6.Color.Surface.Surface_0.Color3
+		local v14 = 1 - state.Transparency
+		v13 = { Color3 = color3:Lerp(state.Color, v14), Transparency = 0 }
+	end
+
 	local createElement = React.createElement
 	local view = Foundation.View
-	local v12 = {
+	local v14 = {
 		tag = "size-0-0 auto-xy",
 		LayoutOrder = joined.LayoutOrder,
 		BackgroundTransparency = 1,
@@ -192,40 +189,45 @@ local function ChatBubbleContainer(p2)
 		ref = 0
 	}
 
-	local v13 = if FFlagAppChatConsoleFocusFixes then joined.bubbleRef else nil
-	v12.ref = v13
+	local v15 = if FFlagAppChatConsoleFocusFixes then joined.bubbleRef else nil
+	v14.ref = v15
 
 	local createElement2 = React.createElement
-	local v16 = {
+	local v18 = {
 		alignment = isIncoming and Enum.HorizontalAlignment.Left or Enum.HorizontalAlignment.Right,
 		children = children,
-		imageStyle = { Color3 = state.Color, Transparency = state.Transparency },
+		imageStyle = v13,
 		layoutOrder = 1,
 		padding = joined.padding,
 		variant = 0
 	}
-	local hasTail = joined.hasTail
-	local isLastMessageInMessageGroup = joined.isLastMessageInMessageGroup
-	local isRepliedTo = joined.isRepliedTo
-	local v17
+	local v19
 
-	if hasTail and isLastMessageInMessageGroup or isRepliedTo then
-		v17 = BUBBLE_VARIANTS.SINGLE
-	elseif hasTail then
-		v17 = BUBBLE_VARIANTS.TOP
+	if v12 and v12.isUngrouped then
+		v19 = BUBBLE_VARIANTS.SINGLE
 	else
-		v17 = if isLastMessageInMessageGroup then BUBBLE_VARIANTS.BOTTOM else BUBBLE_VARIANTS.MIDDLE
+		local hasTail = joined.hasTail
+		local isLastMessageInMessageGroup = joined.isLastMessageInMessageGroup
+		local isRepliedTo = joined.isRepliedTo
+
+		if hasTail and isLastMessageInMessageGroup or isRepliedTo then
+			v19 = BUBBLE_VARIANTS.SINGLE
+		elseif hasTail then
+			v19 = BUBBLE_VARIANTS.TOP
+		else
+			v19 = if isLastMessageInMessageGroup then BUBBLE_VARIANTS.BOTTOM else BUBBLE_VARIANTS.MIDDLE
+		end
 	end
 
-	v16.variant = v17
-	local v14 = { bubble = createElement2(ChatBubbleGroupable, v16), repliedToMarker = 0 }
+	v18.variant = v19
+	local v16 = { bubble = createElement2(ChatBubbleGroupable, v18), repliedToMarker = 0 }
 
-	local v18 = if joined.isRepliedTo then React.createElement(RepliedToMarker, {
+	local v20 = if joined.isRepliedTo then React.createElement(RepliedToMarker, {
 		isIncoming = isIncoming,
 		layoutOrder = joined.isIncoming and 0 or 2
 	}) else nil
-	v14.repliedToMarker = v18
-	return createElement(view, v12, v14)
+	v16.repliedToMarker = v20
+	return createElement(view, v14, v16)
 end
 
 return React.memo(ChatBubbleContainer)

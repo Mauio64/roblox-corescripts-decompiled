@@ -133,42 +133,7 @@ local function VPCBlockContainer(p2)
 		triggerOnClose()
 	end
 
-	local v11
-
-	if FFlagCurrencyTransferVpcUfoDirect then
-		local useAmpUpsellLauncher = require("@game/CorePackages/Workspace/Packages/_Workspace/CurrencyTransfers/AmpV2Wizard").useAmpUpsellLauncher
-		local v12 = React.useCallback(function(p3)
-			if not v10 or p3.node ~= "Prologue" then
-				return
-			end
-
-			if p3.outcome == "ODP" or p3.outcome == "Remote" then
-				logCurrencyTransferCounter(v6, CurrencyTransferTelemetry.CurrencyTransferVPCBlockAskClickedCounter, {
-					recourseSurface = "vpc"
-				})
-
-				if SharedFlags.FFlagEnableRobuxTransferFlowEventIngest then
-					logRobuxTransferFlowEvent(v6, RobuxTransferFlowEventName.vpc_ask_clicked)
-				end
-			elseif p3.outcome == "Cancel" then
-				logCurrencyTransferCounter(v6, CurrencyTransferTelemetry.CurrencyTransferVPCBlockCancelClickedCounter, {
-					recourseSurface = "vpc"
-				})
-
-				if SharedFlags.FFlagEnableRobuxTransferFlowEventIngest then
-					logRobuxTransferFlowEvent(v6, RobuxTransferFlowEventName.vpc_cancel_clicked)
-				end
-			end
-		end, { v6, v10 })
-
-		v11 = useAmpUpsellLauncher({
-			surface = AmpWizardTransferConstants.ENTRY_POINT_EVENT_CTX,
-			odpEventContext = AmpWizardTransferConstants.ENTRY_POINT_EVENT_CTX,
-			onEvent = v12
-		})
-	else
-		v11 = nil
-	end
+	local v11 = if FFlagCurrencyTransferVpcUfoDirect then AmpUpsell.useVpcLauncher() else nil
 
 	local function openAmpWizard()
 		if not v10 then
@@ -202,28 +167,28 @@ local function VPCBlockContainer(p2)
 			{ name = "targetUser", value = tostring(v13), type = "UserId" }
 		} or nil
 
-		if
-			FFlagCurrencyTransferVpcUfoDirect
-			and SharedFlags.FFlagEnableAmpV2Wizard
-			and not v8
-			and v11
-			and require("@game/CorePackages/Workspace/Packages/_Workspace/CurrencyTransfers/AmpV2Wizard").FFlagAmpV2WizardTerminalOutcome
-		then
-			local appFeaturePolicies = require("@game/CorePackages/Workspace/Packages/_Workspace/CurrencyTransfers/UniversalAppPolicy").getAppFeaturePolicies()
-			local vpcRequestTypeEnum = AmpUpsell.AmpEnums.VPCRequestTypeEnum
-			local v15
+		if FFlagCurrencyTransferVpcUfoDirect then
+			local function handleVpcSubmitted()
+				if SharedFlags.FFlagEnableRobuxTransferFlowEventIngest then
+					logRobuxTransferFlowEvent(v6, RobuxTransferFlowEventName.vpc_submitted)
+				end
 
-			if direction == TransferDirection.Receive then
-				v15 = vpcRequestTypeEnum.ReceiveTransfer
-			else
-				v15 = vpcRequestTypeEnum.SendTransfer
+				if SharedFlags.FFlagSduiOpenIncomingTransferUpsellAction and direction == TransferDirection.Receive then
+					v6.triggerOnPromptOptimisticHide()
+				end
 			end
 
-			if
-				appFeaturePolicies.getUseAmpV2WizardForVpc()
-				and table.find(appFeaturePolicies.getAmpV2VpcExcludedRequestTypes(), v15) == nil
-			then
-				local function handleVpcSubmitted()
+			local function onLegacyComplete(p3, p4)
+				local v15
+
+				if type(p4) == "table" then
+					v15 = p4[actionTypeEnum.ParentConsent] == actionStatusEnum.Success
+						or p4[actionTypeEnum.ParentLink] == actionStatusEnum.Success
+				else
+					v15 = false
+				end
+
+				if v15 then
 					if SharedFlags.FFlagEnableRobuxTransferFlowEventIngest then
 						logRobuxTransferFlowEvent(v6, RobuxTransferFlowEventName.vpc_submitted)
 					end
@@ -236,25 +201,63 @@ local function VPCBlockContainer(p2)
 					end
 				end
 
-				local v16 = {
-					usePrologue = v10 == true
-				}
+				if p3 ~= accessResponseEnum.Granted then
+					triggerOnClose()
 
-				if v10 then
-					v16.prologueCopy = {
-						title = v5.AskParentTitle,
-						description = v9,
-						confirmLabel = v5.Ask
-					}
+					return
 				end
 
-				v11({
-					flow = {
-						name = "VPC",
-						props = { requestType = v15, requestDetails = v12 }
-					},
-					extraProps = v16
-				}):andThen(function(p3)
+				local previousPromptState = v6.getPreviousPromptState(false)
+
+				if previousPromptState then
+					v6.setPromptState(previousPromptState)
+				end
+
+				if transferRetryOrigin == TransferRetryOrigin.AcceptTransfer then
+					acceptTransfer(v6)
+				elseif transferRetryOrigin == TransferRetryOrigin.InitiateTransfer then
+					initiateTransfer(v6)
+				elseif transferRetryOrigin == TransferRetryOrigin.ProcessTransfer then
+					processTransfer(v6, selectedAmount or 0)
+				elseif direction == TransferDirection.Receive then
+					acceptTransfer(v6)
+				else
+					processTransfer(v6, selectedAmount or 0)
+				end
+			end
+
+			local vpcRequestTypeEnum = AmpUpsell.AmpEnums.VPCRequestTypeEnum
+
+			local v18 = if direction == TransferDirection.Receive then vpcRequestTypeEnum.ReceiveTransfer else vpcRequestTypeEnum.SendTransfer
+			v11({
+				request = { requestType = v18, requestDetails = v12 },
+				surface = AmpWizardTransferConstants.ENTRY_POINT_EVENT_CTX,
+				inExperience = v8,
+				legacyUseStandalone = not FFlagCurrencyTransferVPCUseAmpWizardContainerForInApp or v8,
+				legacy = {
+					featureName = p2.ampFeatureCheck,
+					nameSpace = AmpWizardTransferConstants.NAMESPACE_NAME,
+					recourseData = v12,
+					entryPointEventCtx = AmpWizardTransferConstants.ENTRY_POINT_EVENT_CTX,
+					extraParameters = v14,
+					completionCallback = onLegacyComplete,
+					usePrologue = v10 and true or nil,
+					prologueOptions = v10 and {
+						config = {
+							titleText = v5.AskParentTitle,
+							bodyText = v9,
+							confirmText = v5.Ask,
+							hideCancel = true,
+							actionOrientation = "Vertical",
+							hasBackdrop = true,
+							closeOnClickOutside = true,
+							onCloseCancels = true
+						},
+						onConfirm = logAskClicked,
+						onCancel = logCancelClicked
+					} or nil
+				},
+				onComplete = function(p3)
 					if p3.reason == "Completed" and (p3.outcome == "Done" or p3.outcome == "Success") then
 						if SharedFlags.FFlagEnableRobuxTransferFlowEventIngest then
 							logRobuxTransferFlowEvent(v6, RobuxTransferFlowEventName.vpc_submitted)
@@ -269,12 +272,9 @@ local function VPCBlockContainer(p2)
 					end
 
 					triggerOnClose()
-				end)
-				return
-			end
-		end
-
-		if FFlagCurrencyTransferVPCUseAmpWizardContainerForInApp and not v8 then
+				end
+			})
+		elseif FFlagCurrencyTransferVPCUseAmpWizardContainerForInApp and not v8 then
 			v7(openAmpWizardContainer(p2.ampFeatureCheck, function(p3, p4)
 				local v15
 

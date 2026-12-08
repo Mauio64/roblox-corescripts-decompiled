@@ -1,1 +1,5 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/AppCommonLib/AppCommonLib"))
+local module = require("@luauforge/bundled/ene")
+
+return function(callback)
+	return callback(("%s/v1/user/currency"):format(module.ECONOMY_URL), "GET")
+end

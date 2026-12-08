@@ -14,8 +14,13 @@ local function GroupSidebarProvider(props)
 	end
 
 	local v2 = React.useMemo(function()
-		return createGroupSidebarState(props.initialGroupId, props.initialExpanded, props.revealGroupId)
-	end, { v, props.initialGroupId, props.initialExpanded, props.revealGroupId })
+		return createGroupSidebarState(
+			props.initialGroupId,
+			props.initialExpanded,
+			props.revealGroupId,
+			props.enterFrom
+		)
+	end, { v, props.initialGroupId, props.initialExpanded, props.revealGroupId, props.enterFrom })
 	React.useEffect(function()
 		return v2.dispose
 	end, { v2 })

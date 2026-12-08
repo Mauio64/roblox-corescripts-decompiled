@@ -24,6 +24,7 @@ local useProfileFormFactor = require("@game/CorePackages/Workspace/Packages/_Wor
 local fFlagSocialEnableProfileInspectAndBuyAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagSocialEnableProfileInspectAndBuyAnalytics
 local FFlagProfileInspectAvatarBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfileInspectAvatarBackground")
 local FFlagProfileUnifiedPurchaseLogging = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfileUnifiedPurchaseLogging")
+local fFlagProfileInspectAvatarSpin = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfileInspectAvatarSpin
 
 local useInspectAvatarData = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/InspectAvatar/useInspectAvatarData")
 local InspectAvatarUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/InspectAvatar/InspectAvatarUtils")
@@ -109,79 +110,91 @@ local function InspectAvatarSheetContainer(p2)
 	end, {})
 
 	local v18 = React.useMemo(function()
-		local v19 = FFlagProfileUnifiedPurchaseLogging and {} or nil
-		local v20 = {}
-		local total = 0
-		local count = 0
-		local ids = {}
-		local ids2 = {}
+		if fFlagProfileInspectAvatarSpin then
+			local displayItems2 = {}
 
-		local set = {}
-		local v21 = {}
-
-		for k, displayItem in displayItems do
-			if not displayItem.id then
-				continue
+			for k, displayItem in displayItems do
+				if displayItem.id and state[displayItem.id] then
+					table.insert(displayItems2, displayItem)
+				end
 			end
 
-			local id = displayItem.id
+			return InspectAvatarUtils.buildPurchaseRequest(displayItems2, FFlagProfileUnifiedPurchaseLogging)
+		else
+			local v19 = FFlagProfileUnifiedPurchaseLogging and {} or nil
+			local v20 = {}
+			local total = 0
+			local count = 0
+			local ids = {}
+			local ids2 = {}
 
-			if not (state[id] and isItemPurchasable(displayItem)) then
-				continue
-			end
+			local set = {}
+			local v21 = {}
 
-			local effectivePrice = InspectAvatarUtils.getEffectivePrice(displayItem)
-			local v22 = if getPriceStatus(displayItem) == priceStatusEnum.PurchaseFromResale and displayItem.collectibleItemDetails then displayItem.collectibleItemDetails.collectibleLowestAvailableResaleProductId or displayItem.collectibleProductId else displayItem.collectibleProductId
-			table.insert(v20, {
-				collectibleProductId = v22,
-				agreedPriceRobux = effectivePrice
-			})
+			for k, displayItem in displayItems do
+				if not displayItem.id then
+					continue
+				end
 
-			total += effectivePrice
-			count += 1
-			table.insert(ids, id)
+				local id = displayItem.id
 
-			if FFlagProfileUnifiedPurchaseLogging and v19 then
-				table.insert(v19, {
-					itemId = id,
-					itemType = displayItem.itemType,
-					itemSubType = tonumber(displayItem.itemSubType),
-					priceInRobux = effectivePrice
+				if not (state[id] and isItemPurchasable(displayItem)) then
+					continue
+				end
+
+				local effectivePrice = InspectAvatarUtils.getEffectivePrice(displayItem)
+				local v22 = if getPriceStatus(displayItem) == priceStatusEnum.PurchaseFromResale and displayItem.collectibleItemDetails then displayItem.collectibleItemDetails.collectibleLowestAvailableResaleProductId or displayItem.collectibleProductId else displayItem.collectibleProductId
+				table.insert(v20, {
+					collectibleProductId = v22,
+					agreedPriceRobux = effectivePrice
 				})
-			end
 
-			if displayItem.itemType == Enums.ItemTypes.Bundle then
-				table.insert(ids2, id)
-			end
+				total += effectivePrice
+				count += 1
+				table.insert(ids, id)
 
-			if #displayItem.bundleAssetIds > 0 then
-				for k2, bundleAssetId in displayItem.bundleAssetIds do
-					if set[bundleAssetId] then
-						continue
+				if FFlagProfileUnifiedPurchaseLogging and v19 then
+					table.insert(v19, {
+						itemId = id,
+						itemType = displayItem.itemType,
+						itemSubType = tonumber(displayItem.itemSubType),
+						priceInRobux = effectivePrice
+					})
+				end
+
+				if displayItem.itemType == Enums.ItemTypes.Bundle then
+					table.insert(ids2, id)
+				end
+
+				if #displayItem.bundleAssetIds > 0 then
+					for k2, bundleAssetId in displayItem.bundleAssetIds do
+						if set[bundleAssetId] then
+							continue
+						end
+
+						set[bundleAssetId] = true
+						table.insert(v21, bundleAssetId)
 					end
+				else
+					local id2 = tonumber(displayItem.id)
 
-					set[bundleAssetId] = true
-					table.insert(v21, bundleAssetId)
-				end
-			else
-				local id2 = tonumber(displayItem.id)
-
-				if id2 and not set[id2] then
-					set[id2] = true
-					table.insert(v21, id2)
+					if id2 and not set[id2] then
+						set[id2] = true
+						table.insert(v21, id2)
+					end
 				end
 			end
-		end
 
-		return {
-			lineItems = v20,
-			totalPrice = total,
-			count = count,
-			purchasedWearIds = v21,
-			purchasedItemIds = ids,
-			purchasedBundleIds = ids2,
-			purchasedItems = v19
-		}
+			return {
+				lineItems = v20,
+				totalPrice = total,
+				count = count,
+				purchasedWearIds = v21,
+				purchasedItemIds = ids,
+				purchasedBundleIds = ids2,
+				purchasedItems = v19
+			}
+		end
 	end, { displayItems, state })
 
 	local v19 = React.useMemo(function()

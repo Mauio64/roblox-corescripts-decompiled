@@ -23,6 +23,7 @@ local fFlagLuaAppHomePageFirstImageLoadObserver = require("@game/CorePackages/Wo
 local fFlagLuaAppHomeMomentVideoFallback = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppHomeMomentVideoFallback
 local fFlagLuaAppVideoLoadFailureFallback = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppVideoLoadFailureFallback
 local fFlagLuaAppVideoPlayerTrimAndMusic = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppVideoPlayerTrimAndMusic
+local fFlagPromptsVideoSheetSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagPromptsVideoSheetSupport
 
 local function LoadableVideoFrame(props, p2)
 	local state, setState = React.useState(false)
@@ -217,12 +218,16 @@ local function LoadableVideoFrame(props, p2)
 	})
 	local v11
 
-	if fFlagLuaAppEdpMediaGalleryAutoAdvance then
+	if fFlagLuaAppEdpMediaGalleryAutoAdvance or fFlagPromptsVideoSheetSupport then
 		v11 = React.useCallback(function()
-			if props.onVideoEnded then
+			if fFlagLuaAppEdpMediaGalleryAutoAdvance and props.onVideoEnded then
 				props.onVideoEnded()
 			end
-		end, { props.onVideoEnded })
+
+			if fFlagPromptsVideoSheetSupport and props.onExclusiveVideoEnded then
+				props.onExclusiveVideoEnded()
+			end
+		end, { props.onVideoEnded, props.onExclusiveVideoEnded })
 	end
 
 	local v12 = React.useCallback(function()
@@ -272,11 +277,12 @@ local function LoadableVideoFrame(props, p2)
 	v17.onLoaded = v10
 	v17.onLooped = v12
 
-	if not fFlagLuaAppEdpMediaGalleryAutoAdvance then
+	if not (fFlagLuaAppEdpMediaGalleryAutoAdvance or fFlagPromptsVideoSheetSupport) then
 		v11 = nil
 	end
 
 	v17.onEnded = v11
+
 	v17.cornerRadius = props.cornerRadius
 	local v15 = {
 		VideoFrame = createElement2(v16, v17),

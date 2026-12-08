@@ -40,6 +40,8 @@ local SharedFlags9 = require(parent.SharedFlags)
 local FFlagLuaAppVideoLoadFailureFallback = SharedFlags9.FFlagLuaAppVideoLoadFailureFallback
 local SharedFlags10 = require(parent.SharedFlags)
 local FFlagLuaAppVideoPlayerTrimAndMusic = SharedFlags10.FFlagLuaAppVideoPlayerTrimAndMusic
+local SharedFlags11 = require(parent.SharedFlags)
+local FFlagPromptsVideoSheetSupport = SharedFlags11.FFlagPromptsVideoSheetSupport
 
 local v = game:DefineFastInt("VideoPlayerPlaybackEndThresholdInMs", 100) / 1000
 
@@ -560,6 +562,7 @@ local function VideoPlayer(props)
 		onVideoLoaded = 0,
 		onVideoLooped = 0,
 		onVideoEnded = 0,
+		onExclusiveVideoEnded = 0,
 		onVideoLoadFailed = 0,
 		ref = 0
 	}
@@ -594,6 +597,13 @@ local function VideoPlayer(props)
 	end
 
 	v11.onVideoEnded = onVideoEnded
+	local onExclusiveVideoEnded
+
+	if FFlagPromptsVideoSheetSupport then
+		onExclusiveVideoEnded = props.onExclusiveVideoEnded
+	end
+
+	v11.onExclusiveVideoEnded = onExclusiveVideoEnded
 
 	if not FFlagLuaAppVideoLoadFailureFallback then
 		v4 = nil

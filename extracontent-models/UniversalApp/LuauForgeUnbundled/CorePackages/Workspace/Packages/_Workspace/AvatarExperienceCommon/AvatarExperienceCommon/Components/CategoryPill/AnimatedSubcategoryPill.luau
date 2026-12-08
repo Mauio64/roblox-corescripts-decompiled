@@ -3,7 +3,7 @@ local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Ava
 local ReactOtter = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/ReactOtter")
 local AnimationConstants = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/AnimationConstants")
 
-local fFlagAXDisableHiddenCatalogCategoryPills = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceFlags").FFlagAXDisableHiddenCatalogCategoryPills
+local fFlagAXCategoryPillPositionAnimation = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceFlags").FFlagAXCategoryPillPositionAnimation
 
 local function AnimatedSubcategoryPill(props)
 	local subcategory = props.subcategory
@@ -25,7 +25,7 @@ local function AnimatedSubcategoryPill(props)
 			v6(ReactOtter.instant(0))
 		end
 	end, { isFadingOut })
-	local v7 = if fFlagAXDisableHiddenCatalogCategoryPills then not isFadingOut else nil
+	local v7 = if fFlagAXCategoryPillPositionAnimation then not isFadingOut else nil
 	local v8 = renderCategoryPill(subcategory, pillIndex, v7)
 
 	local mapped = v5:map(function(p2)

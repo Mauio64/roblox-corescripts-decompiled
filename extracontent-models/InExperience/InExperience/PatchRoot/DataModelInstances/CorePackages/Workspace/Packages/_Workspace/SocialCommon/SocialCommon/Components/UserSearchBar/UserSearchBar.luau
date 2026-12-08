@@ -15,9 +15,6 @@ local ImageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
 local useStyle = UIBlox.Core.Style.useStyle
 
 local Foundation = require(parent.Foundation)
-
-local SharedFlags = require(parent.SharedFlags)
-local FFlagAppThemeHalloween2026FriendsBackground = SharedFlags.FFlagAppThemeHalloween2026FriendsBackground
 local ThemeBackground = require(parent.ThemeBackground)
 local useThemeBackground = ThemeBackground.useThemeBackground
 local Icon = Foundation.Icon
@@ -28,10 +25,10 @@ local normalizeFontFace = Foundation.Utility.normalizeFontFace
 
 local iconsactionseditclear_small = Images["icons/actions/edit/clear_small"]
 
+local SharedFlags = require(parent.SharedFlags)
+local FFlagDisableAutocorrectSocialUserSearch = SharedFlags.FFlagDisableAutocorrectSocialUserSearch
 local SharedFlags2 = require(parent.SharedFlags)
-local FFlagDisableAutocorrectSocialUserSearch = SharedFlags2.FFlagDisableAutocorrectSocialUserSearch
-local SharedFlags3 = require(parent.SharedFlags)
-local FFlagLuaAppLogSocialUserSearchUXExposure = SharedFlags3.FFlagLuaAppLogSocialUserSearchUXExposure
+local FFlagLuaAppLogSocialUserSearchUXExposure = SharedFlags2.FFlagLuaAppLogSocialUserSearchUXExposure
 
 local defineFastString = game:DefineFastString("DisableAutocorrectExperimentLayer", "Social.UserSearchUX")
 
@@ -58,14 +55,7 @@ return function(options)
 
 	local joined = Dash.join(v, options or {})
 	local v3 = useStyle()
-	local v4
-
-	if FFlagAppThemeHalloween2026FriendsBackground then
-		v4 = useThemeBackground() ~= nil
-	else
-		v4 = false
-	end
-
+	local v4 = useThemeBackground() ~= nil
 	local ref = React.useRef(nil)
 	local state, setState = React.useState(nil)
 	local state2, setState2 = React.useState(nil)

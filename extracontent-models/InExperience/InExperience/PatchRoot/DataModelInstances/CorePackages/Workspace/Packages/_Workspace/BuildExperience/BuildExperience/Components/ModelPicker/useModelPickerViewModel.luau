@@ -101,11 +101,19 @@ local function useModelPickerViewModel(data)
 		isSelected = internalTesting.isSelected
 	end
 
-	local isOpen = state == "picker"
+	local isDisabled = FFlagBuildExperienceModelPicker and data.isDisabled
+	local isOpen
+
+	if state == "picker" then
+		isOpen = not isDisabled
+	else
+		isOpen = false
+	end
+
 	local isSpecOpen
 
 	if state == "spec" then
-		isSpecOpen = isSelected
+		isSpecOpen = isSelected and not isDisabled
 	else
 		isSpecOpen = false
 	end

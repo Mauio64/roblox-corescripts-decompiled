@@ -1,4 +1,7 @@
 local CorePackages = game:GetService("CorePackages")
+local PublishAssetPrompt = script:FindFirstAncestor("PublishAssetPrompt")
+local FFlagUseSignalsForPublishAssetPrompt = require(PublishAssetPrompt.Flags.FFlagUseSignalsForPublishAssetPrompt)
+local connectIECPromptWrapper = require(PublishAssetPrompt.connectIECPromptWrapper)
 
 local Roact = require(CorePackages.Packages.Roact)
 local RoactRodux = require(CorePackages.Packages.RoactRodux)
@@ -240,4 +243,12 @@ local function mapStateToProps(p)
 	return { assetType = p.promptRequest.promptInfo.assetType }
 end
 
-return RoactRodux.connect(mapStateToProps)(extended)
+local function mapSignalsToProps(p, p2)
+	return { assetType = p.getAssetType(p2) }
+end
+
+if FFlagUseSignalsForPublishAssetPrompt then
+	return (connectIECPromptWrapper(mapSignalsToProps)(extended))
+end
+
+return (RoactRodux.connect(mapStateToProps)(extended))

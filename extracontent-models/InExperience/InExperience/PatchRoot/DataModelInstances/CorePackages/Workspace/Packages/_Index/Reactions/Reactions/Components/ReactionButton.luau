@@ -14,6 +14,8 @@ local View = Foundation.View
 local usePreferences = Foundation.Hooks.usePreferences
 local useTokens = Foundation.Hooks.useTokens
 
+local defineFastFlag = game:DefineFastFlag("ReactionPickerShiftHighlight", false)
+
 local vector2 = Vector2.new(0.5, 0.5)
 
 local v = { frequency = 4, dampingRatio = 0.65 }
@@ -87,7 +89,7 @@ local function ReactionButton(props)
 	local v7 = {
 		tag = {
 			["size-1000-1000 radius-circle"] = true,
-			["bg-surface-300"] = props.isActive == true
+			[defineFastFlag and "bg-shift-300" or "bg-surface-300"] = props.isActive == true
 		},
 		onActivated = onActivated2,
 		onStateChanged = onStateChanged,

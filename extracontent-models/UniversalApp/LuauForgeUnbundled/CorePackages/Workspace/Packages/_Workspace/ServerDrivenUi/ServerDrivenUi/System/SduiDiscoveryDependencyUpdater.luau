@@ -8,13 +8,7 @@ local getSduiTokensStore = SduiCoreSystem.getSduiTokensStore
 local getSduiPolicyStore = SduiCoreSystem.getSduiPolicyStore
 
 local useAppPolicy = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/UniversalAppPolicy").useAppPolicy
-local fFlagInitializeSduiForApp = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagInitializeSduiForApp
 
-local registerDiscoveryActions = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Actions/registerDiscoveryActions")
-
-local registerDiscoveryActionTelemetryHandlers = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Actions/TelemetryHandlers/registerDiscoveryActionTelemetryHandlers")
-local registerDiscoveryImpressions = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Impressions/registerDiscoveryImpressions")
-local registerDiscoveryUiComponents = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/registerDiscoveryUiComponents")
 local useSduiDependencies = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/System/useSduiDependencies")
 local useSduiSocialData = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/DataStore/useSduiSocialData")
 local SduiInGameFriendsData = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/DataStore/SduiInGameFriendsData")
@@ -39,15 +33,6 @@ local function SduiDiscoveryDependencyUpdater(): nil
 	React.useEffect(function()
 		getSduiPolicyStore().setAppPolicy(v8)
 	end, { v8 })
-
-	if not fFlagInitializeSduiForApp then
-		React.useEffect(function()
-			registerDiscoveryActions()
-			registerDiscoveryUiComponents()
-			registerDiscoveryImpressions()
-			registerDiscoveryActionTelemetryHandlers()
-		end, {})
-	end
 
 	local v9 = useSduiSocialData()
 	React.useEffect(function()

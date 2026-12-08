@@ -33,7 +33,8 @@ local function CellLabel(props)
 		Position = pos,
 		BackgroundTransparency = 1,
 		LayoutOrder = layoutOrder,
-		RichText = richText
+		RichText = richText,
+		AutomaticSize = props.automaticSize
 	})
 end
 

@@ -1,41 +1,43 @@
-local CorePackages = game:GetService("CorePackages")
-local Cryo = require(CorePackages.Packages.Cryo)
+local topicInfosReducer = require("@luauforge/bundled/dDx").TopicInfosReducer
+local gameSortGroups = require("@luauforge/bundled/dDt").GameSortGroups
+local module = require("@luauforge/bundled/dDk")
+local promiseUtilities = require("@luauforge/bundled/dEe").Utils.PromiseUtilities
 
-local module = require("@luauforge/bundled/dGJ")
-local module2 = require("@luauforge/bundled/dGK")
+local module2 = require("@luauforge/bundled/dGJ")
 
-local module3 = require("@luauforge/bundled/dGL")
-local module4 = require("@luauforge/bundled/dGM")
+return function(p2, p3, p4, p5, p6)
+	local v5 = p3 or gameSortGroups.Games
 
-local fFlagSignalsNavP3Final = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagSignalsNavP3Final
+	assert(v5, "not nil")
 
-return function(options, data)
-	local v5 = options or {}
+	return function(object)
+		local v6 = {}
+		local state = object:getState()
 
-	if data.type == module.name then
-		local v7 = if data.visible then data.text or nil else nil
-		local v8 = if data.visible then data.link or nil else nil
-		return {
-			Text = v7,
-			Link = v8,
-			timestamp = data.timestamp or nil,
-			updateRequested = false
-		}
-	end
+		if p4 then
+			if state.Personalization[topicInfosReducer.key][p4] then
+				table.insert(
+					v6,
+					(object:dispatch(module2(p2, state.Personalization[topicInfosReducer.key][p4], nil, p5)))
+				)
+			else
+				module.reject()
+			end
+		else
+			local count = #state.GameSortGroups[v5].sorts
 
-	if data.type == module2.name then
-		return Cryo.Dictionary.join(v5, { updateRequested = data.updateRequested })
-	end
+			if p6 ~= nil then
+				count = math.min(p6, count)
+			end
 
-	if fFlagSignalsNavP3Final then
-		return v5
-	end
+			for i = 1, count do
+				local sort = state.GameSortGroups[v5].sorts[i]
+				local v7 = state.Personalization[topicInfosReducer.key][sort]
 
-	for i, v7 in ipairs({ module3, module4 }) do
-		if data.type == v7.name then
-			return Cryo.Dictionary.join(v5, { updateRequested = true })
+				table.insert(v6, (object:dispatch(module2(p2, v7, nil, p5))))
+			end
 		end
-	end
 
-	return v5
+		return promiseUtilities.Batch(v6)
+	end
 end

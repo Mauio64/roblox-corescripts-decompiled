@@ -6,7 +6,7 @@ require(InExperienceShop.Types)
 local findTopPicksSectionIndex = require(InExperienceShop.Utils.findTopPicksSectionIndex)
 local FFlagPromoteRobuxInTopPicks = require(InExperienceShop.Flags.FFlagPromoteRobuxInTopPicks)
 local FFlagHideBonusInShopWhenNotClaimable = require(InExperienceShop.Flags.FFlagHideBonusInShopWhenNotClaimable)
-local FFlagEnableRobuxInExperienceShop = SharedFlags.FFlagEnableRobuxInExperienceShop
+local FFlagEnableInExperienceShop = SharedFlags.FFlagEnableInExperienceShop
 local FFlagEnableBonusJwtInShop = SharedFlags.FFlagEnableBonusJwtInShop
 local BonusPromotionEligibility = require(InExperienceShop.Api.BonusPromotionEligibility)
 
@@ -87,7 +87,7 @@ PromoteBonusRobuxPackageToTopPicks.getBonusGamePassId = getBonusGamePassId
 PromoteBonusRobuxPackageToTopPicks.withoutFeaturedPromotion = withoutFeaturedPromotion
 
 function PromoteBonusRobuxPackageToTopPicks.promoteBonusRobuxPackageToTopPicks(p, p2)
-	if not (FFlagEnableRobuxInExperienceShop and FFlagPromoteRobuxInTopPicks) then
+	if not (FFlagEnableInExperienceShop and FFlagPromoteRobuxInTopPicks) then
 		return withoutFeaturedPromotion(p)
 	end
 

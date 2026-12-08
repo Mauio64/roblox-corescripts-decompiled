@@ -7,8 +7,8 @@ local url = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon
 local default = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/CredentialsProtocol").CredentialsProtocol.default
 local logger = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/Loggers").Logger
 local PasskeyConstants = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Common/PasskeyConstants")
-
 local fFlagEmitPasskeyRegistrationSourceOnFinish = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/SharedFlags").FFlagEmitPasskeyRegistrationSourceOnFinish
+local FFlagPasskeyRegistrationTimeoutGuard = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Flags/FFlagPasskeyRegistrationTimeoutGuard")
 
 local function getFinishRegistrationUrl()
 	return string.format("%sv1/passkey/FinishRegistration", url.AUTH_URL)
@@ -84,6 +84,14 @@ local function attemptPasskeyRegistration(p2, p3, isSilentPasskeyUpgrade, p4)
 
 		return default:registerCredentials(default.CredentialsTypes.FIDO2, jsonEncode, timeout / 1000):andThen(
 			function(json)
+				if FFlagPasskeyRegistrationTimeoutGuard and json == nil then
+					return Promise.reject({
+						body = "Null result",
+						name = PasskeyConstants.USER_OS_DIALOG_ERROR_NAME,
+						source = PasskeyConstants.CREDENTIALS_PROTOCOL_REGISTER_CREDENTIALS_EMPTY_RESPONSE
+					})
+				end
+
 				local jsonDecode2 = HttpService:JSONDecode(json)
 
 				if jsonDecode2 == nil or next(jsonDecode2) == nil then

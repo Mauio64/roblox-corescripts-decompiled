@@ -1,11 +1,50 @@
-local ActionCreator = require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")
-local module2 = require("@luauforge/bundled/dGN")
+local module = require("@luauforge/bundled/ieo")
+local module2 = require("@luauforge/bundled/ieq")
+local module3 = require("@luauforge/bundled/ieG")
 
-return ActionCreator("SetGlobalGuiInset", function(p2, p3, p4, p5)
-	module2.isNonNegativeNumber(p2, "SetGlobalGuiInset: left")
-	module2.isNonNegativeNumber(p3, "SetGlobalGuiInset: top")
-	module2.isNonNegativeNumber(p4, "SetGlobalGuiInset: right")
-	module2.isNonNegativeNumber(p5, "SetGlobalGuiInset: bottom")
+local module4 = require("@luauforge/bundled/ieI")
 
-	return { left = p2, top = p3, right = p4, bottom = p5 }
+return module.forwardRef(function(props, p2)
+	local v5 = module3()
+
+	local udim = UDim.new(
+		not v5.ReportHeader.size and 0 or v5.ReportHeader.size.Y.Scale,
+		not v5.ReportHeader.size and 0 or v5.ReportHeader.size.Y.Offset
+	)
+
+	return module.createElement("Frame", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = v5.ReportBackground.backgroundColor and v5.ReportBackground.backgroundColor.Color3,
+		ref = p2
+	}, {
+		Gradient = module.createElement("UIGradient", {
+			Rotation = v5.ReportBackground.gradientRotation,
+			Transparency = v5.ReportBackground.gradientTransparency
+		}),
+		Layout = module.createElement("UIListLayout", {
+			FillDirection = Enum.FillDirection.Vertical,
+			HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			SortOrder = Enum.SortOrder.LayoutOrder
+		}),
+		Header = module.createElement(module4, {
+			title = props.title,
+			subtitle = props.subtitle,
+			layoutOrder = 1,
+			hasDivider = true
+		}),
+		Body = module.createElement("Frame", {
+			Size = UDim2.new(1, 0, 1 - udim.Scale, -udim.Offset),
+			BackgroundTransparency = 1,
+			LayoutOrder = 2
+		}, module2.Dictionary.join({
+			Layout = props.children and module.createElement(
+				"UIListLayout",
+				{
+					FillDirection = Enum.FillDirection.Vertical,
+					HorizontalAlignment = Enum.HorizontalAlignment.Center,
+					SortOrder = Enum.SortOrder.LayoutOrder
+				} or nil
+			)
+		}, props.children or {}))
+	})
 end)

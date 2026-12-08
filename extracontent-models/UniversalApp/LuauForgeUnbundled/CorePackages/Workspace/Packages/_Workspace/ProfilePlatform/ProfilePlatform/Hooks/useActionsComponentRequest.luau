@@ -3,7 +3,7 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Social
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Types/Component")
 local buildUserActionsComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/buildUserActionsComponent")
-local module3 = require("@luauforge/bundled/foj")
+local module3 = require("@luauforge/bundled/fwt")
 local useProfileWrapperContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Contexts/useProfileWrapperContext")
 local useAreWebViewsSupported = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useAreWebViewsSupported")
 local useIsProfileQrCodeEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useIsProfileQrCodeEnabled")

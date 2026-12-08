@@ -12,7 +12,7 @@ local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Ava
 local iconSize = Foundation.Enums.IconSize
 local loading = Foundation.Loading
 
-local module4 = require("@luauforge/bundled/ebt")
+local module4 = require("@luauforge/bundled/elz")
 local useOutfitViewportInteractions = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarSwitcher/AvatarSwitcher/Components/OutfitViewport/useOutfitViewportInteractions")
 
 local color = Color3.fromRGB(218, 203, 173)

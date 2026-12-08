@@ -26,7 +26,6 @@ local UserProfileHeader = require("@game/CorePackages/Workspace/Packages/_Worksp
 local fFlagMoveInExperienceModeToEditProfile = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagMoveInExperienceModeToEditProfile
 
 local module15 = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/EditProfile/Enums")
-local fFlagAddPlatformNameToProfileHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagAddPlatformNameToProfileHeader
 
 local UserProfiles = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/UserProfiles")
 local useUserProfilesFetch = UserProfiles.Hooks.useUserProfilesFetch
@@ -49,23 +48,20 @@ local function UserProfileHeaderContainer(p2)
 	local v9 = useProfileJsonComponent(Enums.Components.UserProfileHeader)
 
 	local v10 = nil
+	local v11 = useUserProfilesFetch({
+		userIds = { profileId },
+		query = UserProfiles.Queries.userProfilesDisplayUserPlatformNamesByUserIds
+	})
 
-	if fFlagAddPlatformNameToProfileHeader then
-		local v11 = useUserProfilesFetch({
-			userIds = { profileId },
-			query = UserProfiles.Queries.userProfilesDisplayUserPlatformNamesByUserIds
-		})
+	if v11.data then
+		local platformNameFromId = UserProfiles.Selectors.getPlatformNameFromId(v11.data, profileId)
 
-		if v11.data then
-			local platformNameFromId = UserProfiles.Selectors.getPlatformNameFromId(v11.data, profileId)
-
-			if platformNameFromId and platformNameFromId ~= "" then
-				v10 = platformNameFromId
-			end
+		if platformNameFromId and platformNameFromId ~= "" then
+			v10 = platformNameFromId
 		end
 	end
 
-	local v11 = React.useCallback(function()
+	local v12 = React.useCallback(function()
 		if not v9.editName then
 			return
 		end
@@ -101,21 +97,21 @@ local function UserProfileHeaderContainer(p2)
 		end)
 	end, v9.editName and v9.editName.field == Enums.NameTypes.DisplayName)
 
-	local v12 = v9.counts ~= nil
+	local v13 = v9.counts ~= nil
 
 	local isInExperienceNameEnabled = nil
-	local v13
+	local v14
 
 	if not fFlagMoveInExperienceModeToEditProfile then
-		v13 = v9.userProfileSettings ~= nil
+		v14 = v9.userProfileSettings ~= nil
 
-		if v13 then
+		if v14 then
 			isInExperienceNameEnabled = v9.userProfileSettings.isInExperienceNameEnabled
 		end
 	end
 
 	local createElement = React.createElement
-	local v15 = {
+	local v16 = {
 		userThumbnail = rbxthumbWithTypeSizeAndOptions,
 		layoutOrder = p2.layoutOrder,
 		userId = tonumber(profileId),
@@ -133,40 +129,35 @@ local function UserProfileHeaderContainer(p2)
 	}
 
 	if not v9.editName then
-		v11 = nil
+		v12 = nil
 	end
 
-	v15.openEditName = v11
+	v16.openEditName = v12
 	local primaryName = v9.names.primaryName or ""
 
 	local profileUserNickname = v5.profileUserNickname
 
-	v15.primaryName = primaryName
-	v15.username = v9.names.username
-	v15.isPremium = v9.isPremium
-	v15.isVerified = v9.isVerified
-	v15.isRobloxAdmin = v9.isRobloxAdmin
-	v15.isEdited = v9.editName and v9.editName.isEdited
+	v16.primaryName = primaryName
+	v16.username = v9.names.username
+	v16.isPremium = v9.isPremium
+	v16.isVerified = v9.isVerified
+	v16.isRobloxAdmin = v9.isRobloxAdmin
+	v16.isEdited = v9.editName and v9.editName.isEdited
 
 	if fFlagMoveInExperienceModeToEditProfile then
-		v13 = nil
+		v14 = nil
 	end
 
-	v15.shouldDisplayUserProfileSettings = v13
+	v16.shouldDisplayUserProfileSettings = v14
 
 	if fFlagMoveInExperienceModeToEditProfile then
 		isInExperienceNameEnabled = nil
 	end
 
-	v15.isInExperienceNameEnabled = isInExperienceNameEnabled
-	v15.shouldDisplayCounts = v12
-
-	if not fFlagAddPlatformNameToProfileHeader then
-		v10 = nil
-	end
-
-	v15.platformName = v10
-	return createElement(UserProfileHeader, v15)
+	v16.isInExperienceNameEnabled = isInExperienceNameEnabled
+	v16.shouldDisplayCounts = v13
+	v16.platformName = v10
+	return createElement(UserProfileHeader, v16)
 end
 
 return UserProfileHeaderContainer

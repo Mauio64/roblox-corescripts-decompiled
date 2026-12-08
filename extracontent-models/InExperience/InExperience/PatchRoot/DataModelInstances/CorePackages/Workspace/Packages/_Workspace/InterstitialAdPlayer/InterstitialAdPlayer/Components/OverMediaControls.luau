@@ -1,9 +1,12 @@
-local parent = script:FindFirstAncestor("InterstitialAdPlayer").Parent
+local InterstitialAdPlayer = script:FindFirstAncestor("InterstitialAdPlayer")
+local parent = InterstitialAdPlayer.Parent
 
 local Foundation = require(parent.Foundation)
 local Localization = require(parent.Localization)
 local React = require(parent.React)
 local ReactOtter = require(parent.ReactOtter)
+
+local FFlagLuaAppInterstitialAdPlayerR1 = require(InterstitialAdPlayer.Flags.FFlagLuaAppInterstitialAdPlayerR1)
 
 local Icon = Foundation.Icon
 local Image = Foundation.Image
@@ -22,6 +25,14 @@ local v = {
 }
 local OverMediaControls = {}
 
+function OverMediaControls.ctaLabelKey(p: number?)
+	if p == nil or v[p] == nil then
+		return "CommonUI.Messages.Action.View"
+	end
+
+	return v[p]
+end
+
 function OverMediaControls.ClickOutButton(props)
 	local v2 = useTokens()
 	local ctaButtonType = props.ctaButtonType
@@ -35,7 +46,7 @@ function OverMediaControls.ClickOutButton(props)
 	local v4 = {
 		LayoutOrder = 1,
 		testId = "interstitial-ad-player--click-out",
-		tag = "row align-y-center gap-small size-0-800 auto-x padding-x-small radius-medium bg-over-media-0",
+		tag = FFlagLuaAppInterstitialAdPlayerR1 and "row align-y-center gap-small size-0-1000 auto-x padding-x-medium radius-medium bg-over-media-0" or "row align-y-center gap-small size-0-800 auto-x padding-x-small radius-medium bg-over-media-0",
 		onActivated = props.onActivated
 	}
 	local logo2
@@ -43,7 +54,7 @@ function OverMediaControls.ClickOutButton(props)
 	if not (logo == nil or logo == "" or state) then
 		logo2 = React.createElement(Image, {
 			LayoutOrder = 0,
-			tag = "size-400 radius-small clip",
+			tag = FFlagLuaAppInterstitialAdPlayerR1 and "size-500 radius-small clip" or "size-400 radius-small clip",
 			Image = logo,
 			onLoaded = function(p)
 				if p ~= Enum.AssetFetchStatus.Success then
@@ -69,12 +80,38 @@ function OverMediaControls.ClickOutButton(props)
 	})
 end
 
+function OverMediaControls.PlusUpsellChip(p)
+	local v2 = useTokens()
+	return React.createElement(
+		View,
+		{
+			testId = "interstitial-ad-player--plus-upsell-chip",
+			tag = "row align-y-center gap-small size-0-800 auto-x padding-x-medium radius-circle bg-over-media-0",
+			onActivated = p.onActivated
+		},
+		{
+			Mark = React.createElement(Icon, {
+				LayoutOrder = 1,
+				name = "roblox-plus",
+				size = IconSize.Small,
+				style = v2.Color.Content.Emphasis
+			}),
+			Label = React.createElement(Text, {
+				LayoutOrder = 2,
+				tag = "auto-xy text-label-medium content-emphasis",
+				Text = p.text
+			})
+		}
+	)
+end
+
 function OverMediaControls.SkipButton(props)
 	local createElement = React.createElement
 	local v2 = {
 		LayoutOrder = 2,
-		tag = "row align-y-center size-0-800 auto-x padding-x-medium radius-medium bg-over-media-0",
-		GroupTransparency = props.isDisabled and 0.5 or 0,
+		testId = FFlagLuaAppInterstitialAdPlayerR1 and "interstitial-ad-player--skip" or nil,
+		tag = FFlagLuaAppInterstitialAdPlayerR1 and "row align-y-center size-0-1000 auto-x padding-x-medium radius-medium bg-over-media-0" or "row align-y-center size-0-800 auto-x padding-x-medium radius-medium bg-over-media-0",
+		GroupTransparency = FFlagLuaAppInterstitialAdPlayerR1 and 0 or props.isDisabled and 0.5 or 0,
 		onActivated = 0
 	}
 	local onActivated

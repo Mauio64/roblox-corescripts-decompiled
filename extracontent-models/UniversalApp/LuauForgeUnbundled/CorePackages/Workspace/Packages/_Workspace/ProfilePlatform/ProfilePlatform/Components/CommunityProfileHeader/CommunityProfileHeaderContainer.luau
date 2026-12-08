@@ -5,7 +5,7 @@ local getRbxthumbWithTypeSizeAndOptions = UserLib.Utils.getRbxthumbWithTypeSizeA
 local VerifiedBadges = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/VerifiedBadges")
 
 local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Enums")
-local module5 = require("@luauforge/bundled/foj")
+local module5 = require("@luauforge/bundled/fwt")
 local useProfileJsonComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useProfileJsonComponent")
 local useProfileWrapperContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Contexts/useProfileWrapperContext")
 

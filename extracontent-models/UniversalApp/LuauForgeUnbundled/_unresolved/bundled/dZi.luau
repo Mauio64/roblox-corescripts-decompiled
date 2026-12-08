@@ -1,6 +1,7 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
-
-return Rodux.makeActionCreator("NormalizeAvatar", function()
-	return {}
-end)
+return (require("@luauforge/bundled/dYF")("ChallengeDialogError", {
+	Unknown = 1,
+	TokenUnavailable = 2,
+	StateNotUpdated = 3,
+	InconsistentStateTransition = 4,
+	BadRequest = 5
+}))

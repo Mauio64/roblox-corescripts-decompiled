@@ -3,7 +3,6 @@ local rodux = require("@game/CorePackages/Workspace/Packages/_Workspace/Purchase
 local SetPurchaseCallbacks = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Actions/SetPurchaseCallbacks")
 
 local fFlagAddOnRobloxSubscriptionUpsellSuccessCallbackToUnifiedPurchaseModal = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagAddOnRobloxSubscriptionUpsellSuccessCallbackToUnifiedPurchaseModal
-local fFlagEnableLaunchAfterPurchase = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagEnableLaunchAfterPurchase
 
 return (rodux.createReducer({}, {
 	[SetPurchaseCallbacks.name] = function(p2, p3)
@@ -21,9 +20,7 @@ return (rodux.createReducer({}, {
 		v6.onRobloxSubscriptionUpsellSuccess = v7
 
 		v6.fetchProductInfo = p3.purchaseCallbacks.fetchProductInfo
-
-		local v8 = if fFlagEnableLaunchAfterPurchase then p3.purchaseCallbacks.onLaunchAfterPurchase else nil
-		v6.onLaunchAfterPurchase = v8
+		v6.onLaunchAfterPurchase = p3.purchaseCallbacks.onLaunchAfterPurchase
 		return v6
 	end
 }))

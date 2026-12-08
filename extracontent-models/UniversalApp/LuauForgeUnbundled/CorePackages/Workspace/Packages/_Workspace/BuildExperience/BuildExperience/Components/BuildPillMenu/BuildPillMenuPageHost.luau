@@ -17,6 +17,8 @@ local useOverlay = Foundation.Hooks.useOverlay
 local BuildOverflowMenuScreens = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/BuildPillMenu/BuildOverflowMenuScreens")
 local FFlagBuildExperiencePageImpressions = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperiencePageImpressions")
 local useBuildPageImpression = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/useBuildPageImpression")
+local getCreatorCreditUsageImpressionParameters = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/getCreatorCreditUsageImpressionParameters")
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceAdsAndRobuxTelemetry")
 local FFlagBuildExperienceMonetizationNativeUI = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceMonetizationNativeUI")
 local FFlagBuildExperienceModelPicker = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceModelPicker")
 local PrivateInvitesPickerContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/PrivateInvitesPicker/PrivateInvitesPickerContainer")
@@ -152,7 +154,10 @@ local function BuildCreatorCreditScreen(p2)
 	local screenProps = p2.screenProps
 
 	if FFlagBuildExperiencePageImpressions then
-		useBuildPageImpression("creator-credit-ai-usage", screenProps.target)
+		local target = screenProps.target
+
+		local v9 = if FFlagBuildExperienceAdsAndRobuxTelemetry then getCreatorCreditUsageImpressionParameters(screenProps.usageEntryContext) else nil
+		useBuildPageImpression("creator-credit-ai-usage", target, nil, v9)
 	end
 
 	local pageTitle = useLocalization({ pageTitle = LocalizationStrings.CREATOR_CREDIT_PAGE_TITLE }).pageTitle
@@ -294,6 +299,14 @@ local function getScreenTarget(p2)
 	return p2.target
 end
 
+local function getUsageEntryContext(p2)
+	if p2 == nil or p2.type ~= "creator-credit" then
+		return nil
+	end
+
+	return p2.entryContext
+end
+
 local function BuildPillMenuPageHost(props)
 	local privateInvitesPageTitle = useLocalization({
 		privateInvitesPageTitle = LocalizationStrings.PRIVATE_INVITES_PAGE_TITLE
@@ -391,7 +404,34 @@ local function BuildPillMenuPageHost(props)
 			}
 		)
 	else
-		v20 = React.createElement(
+		local createElement = React.createElement
+
+		local createElement2 = React.createElement
+
+		local createElement3 = React.createElement
+		local v29 = {
+			initialPage = page,
+			initialScreen = v14,
+			target = target or props.target,
+			subagentTaskState = subagentTaskState,
+			onClose = props.onClose,
+			onOpenChat = props.onOpenChat,
+			showPreviewButton = false,
+			isPillMenu = true,
+			usageEntryContext = 0
+		}
+		local entryContext
+
+		if FFlagBuildExperienceAdsAndRobuxTelemetry then
+			local activePage4 = props.activePage
+
+			if not (activePage4 == nil or activePage4.type ~= "creator-credit") then
+				entryContext = activePage4.entryContext
+			end
+		end
+
+		v29.usageEntryContext = entryContext
+		v20 = createElement(
 			view,
 			{
 				ZIndex = 10,
@@ -399,21 +439,8 @@ local function BuildPillMenuPageHost(props)
 				testId = "build-pill-menu-page-view"
 			},
 			{
-				Content = React.createElement(view, {
-					tag = "size-full margin-top-large"
-				}, {
-					Navigator = React.createElement(appContainer, {
-						screenProps = {
-							initialPage = page,
-							initialScreen = v14,
-							target = target or props.target,
-							subagentTaskState = subagentTaskState,
-							onClose = props.onClose,
-							onOpenChat = props.onOpenChat,
-							showPreviewButton = false,
-							isPillMenu = true
-						}
-					})
+				Content = createElement2(view, { tag = "size-full margin-top-large" }, {
+					Navigator = createElement3(appContainer, { screenProps = v29 })
 				})
 			}
 		)

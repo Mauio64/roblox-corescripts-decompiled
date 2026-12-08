@@ -1,124 +1,472 @@
 local CorePackages = game:GetService("CorePackages")
-
+local IXPService = game:GetService("IXPService")
 local Roact = require(CorePackages.Packages.Roact)
+local React = require(CorePackages.Packages.React)
 local RoactRodux = require(CorePackages.Packages.RoactRodux)
+local getTestId = require("@game/CorePackages/Workspace/Packages/RoactUtils").getTestId
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
-local module = require("@luauforge/bundled/eoO")
+local appEventIngestService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppEventIngestService
+local appLinking = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppLinking
+local appPage = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/RobloxAppEnums").AppPage
+local navigateDown = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppToastsRodux/NavigationRodux").Thunks.NavigateDown
+local fFlagSignalsNavP3Dispatch = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagSignalsNavP3Dispatch
+local navigationCommands
 
-local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
+if fFlagSignalsNavP3Dispatch then
+	navigationCommands = require("@luauforge/bundled/dPr").NavigationCommands
+else
+	navigationCommands = nil
+end
 
-local retrievalStatus = require("@game/CorePackages/Workspace/Packages/Http").Enum.RetrievalStatus
-local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
-local module2 = require("@luauforge/bundled/dXk")
-local module3 = require("@luauforge/deferred/gSt")
-local module4 = require("@luauforge/bundled/fLm")
-
-local module5 = require("@luauforge/deferred/gSs")
-local module6 = require("@luauforge/bundled/eeQ")
-
+local Cryo = require(CorePackages.Packages.Cryo)
 local UIBlox = require(CorePackages.Packages.UIBlox)
-local interactiveAlert = UIBlox.App.Dialog.Alert.InteractiveAlert
-local buttonType = UIBlox.App.Button.Enum.ButtonType
+local Foundation = require(CorePackages.Packages.Foundation)
+local normalizeFontFace = Foundation.Utility.normalizeFontFace
 
-local module7 = require("@luauforge/deferred/gTr")
+local imageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
+local images = UIBlox.App.ImageSet.Images
+local useStyle = UIBlox.Core.Style.useStyle
+local closeCentralOverlay = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/CentralOverlay").Thunks.CloseCentralOverlay
+local VerifiedBadges = require("@game/CorePackages/Workspace/Packages/_Workspace/ItemDetails/VerifiedBadges")
+local guildedLogoWhiteAsset = require("@luauforge/bundled/dOd").Constants.GuildedLogoWhiteAsset
+local profileTypes = require("@luauforge/bundled/eAd").ProfileTypes
 
-local module8 = require("@luauforge/deferred/gTs")
+local module2 = require("@luauforge/bundled/fYr")
+local useNavigation = require("@game/CorePackages/Workspace/Packages/Navigation").useNavigation
+local navigateToBadgesSeeAll = require("@luauforge/deferred/gTr").navigateToBadgesSeeAll
 
-local extended = Roact.PureComponent:extend("RemoveCurrentlySellingItemPrompt")
+local navigateToDevStoreSeeAll = require("@luauforge/bundled/gTs").navigateToDevStoreSeeAll
+
+local gameDetailsSubpage = require("@luauforge/bundled/dDf").Modules.LuaApp.Analytics.Events.Games.GameDetailsEvents.GameDetailsSubpage
+
+local module3 = require("@luauforge/bundled/ezz")
+local module4 = require("@luauforge/bundled/gTt")
+local module5 = require("@luauforge/bundled/fQv")
+local module6 = require("@luauforge/bundled/gMx")
+
+local module7 = require("@luauforge/deferred/gTu")
+
+local module8 = require("@luauforge/bundled/fPz")
+
+local openCloseOnlyInteractiveAlert = require("@luauforge/bundled/gTv").OpenCloseOnlyInteractiveAlert
+
+local module9 = require("@luauforge/deferred/gTw")
+
+local defineFastFlag = game:DefineFastFlag("LuaAppRemoveDeadGameInfoRowTooltipBranch", false)
+
+local fFlagLuaAppBadgesSeeAllEnabled = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppBadgesSeeAllEnabled
+
+local fStringLuaAppBadgesSeeAllIxpLayer = require("@game/CorePackages/Workspace/Packages/SharedFlags").FStringLuaAppBadgesSeeAllIxpLayer
+
+local fFlagLuaAppBadgesSeeAllLogExposure = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppBadgesSeeAllLogExposure
+
+local fFlagEnableBlackbirdPageCloseCallback = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagEnableBlackbirdPageCloseCallback
+
+local iconsactionscycleRight = images["icons/actions/cycleRight"]
+
+local extended = Roact.PureComponent:extend("GameInfoRow")
+
+extended.defaultProps = { leftPadding = 0, rightPadding = 0 }
 
 function extended:init()
-	function self.removeSoldItem()
-		if self.props.fetchingState == retrievalStatus.Fetching then
+	self.infoNameTextLabelRef = Roact.createRef()
+	local binding, v5 = Roact.createBinding(0)
+	self.maxRightContentWidth = binding
+	self.setMaxRightContentWidth = v5
+
+	self.state = { buttonPressed = false }
+
+	function self.onAbsoluteSizeChange(p2)
+		local x = p2.AbsoluteSize.X
+		self.setMaxRightContentWidth((math.floor(x - (self.props.leftPadding + self.props.rightPadding))))
+	end
+
+	function self.onInputBegan(p2, p3)
+		if
+			p3.UserInputState == Enum.UserInputState.Begin
+			and (p3.UserInputType == Enum.UserInputType.Touch or p3.UserInputType == Enum.UserInputType.MouseButton1)
+			and not self.state.buttonPressed
+		then
+			self:setState({ buttonPressed = true })
+		end
+	end
+
+	function self.onInputEnded()
+		if self.state.buttonPressed then
+			self:setState({ buttonPressed = false })
+		end
+	end
+
+	function self.onActivated()
+		local linkPage = self.props.linkPage
+		local linkView = self.props.linkView
+		local linkUrl = self.props.linkUrl
+
+		if not (linkPage or linkView or linkUrl) then
 			return
 		end
 
-		local itemId = self.props.itemId
-		local collectibleItemId = self.props.collectibleItemId
-		local userAssetId = self.props.userAssetId
-		local networking = self.props.networking
-		local localUserId = self.props.localUserId
+		local eventIngest = self.props.eventIngest
+		local universeId = self.props.universeId
 
-		if collectibleItemId then
-			self.props.removeCurrentlySellingCollectible(networking, collectibleItemId, userAssetId)
+		if linkUrl then
+			self.props.openLeaveRobloxAlert(function()
+				self.props.linking:openURL(linkUrl)
+				self.props.closeAlert()
+
+				local linkClickCallback = self.props.linkClickCallback
+
+				if linkClickCallback then
+					linkClickCallback()
+				end
+			end)
+			return
+		end
+
+		local placeId = self.props.placeId
+		local analyticsSubPage = self.props.analyticsSubPage
+
+		gameDetailsSubpage(eventIngest, "GameInfoRow", placeId, analyticsSubPage, universeId)
+
+		local text = self.infoNameTextLabelRef.current.Text
+
+		if linkView == appPage.ExperienceGuidelinesExplained then
+			self.props.openExperienceGuidelinesExplained(universeId)
+			return
+		end
+
+		if linkView == appPage.PassesPage then
+			navigateToDevStoreSeeAll(self.props.navigation, universeId)
+			return
+		end
+
+		if fFlagLuaAppBadgesSeeAllLogExposure and analyticsSubPage == "Badges" then
+			IXPService:LogFlagLinkedUserLayerExposure(fStringLuaAppBadgesSeeAllIxpLayer)
+		end
+
+		if fFlagLuaAppBadgesSeeAllEnabled and linkView == appPage.BadgesSeeAll then
+			navigateToBadgesSeeAll(self.props.navigation, universeId)
+			return
+		end
+
+		if not defineFastFlag then
+			if linkView == "UpdatedGenre" then
+				local localization = self.props.localization
+
+				self.props.openCloseOnlyInteractiveAlert(
+					self.props.infoData,
+					localization:Format("Feature.GameDetails.Label.GenreInProgress"),
+					self.props.closeAlert
+				)
+
+				return
+			elseif linkView == "GenreUnderConstruction" then
+				local localization = self.props.localization
+				local v6 = nil
+
+				if module9 == "UnderConstruction" then
+					v6 = localization:Format("Feature.GameDetails.Label.GenreUnderConstruction")
+				elseif module9 == "InProgress" then
+					v6 = localization:Format("Feature.GameDetails.Label.GenreInProgress")
+				end
+
+				if v6 then
+					self.props.openCloseOnlyInteractiveAlert(
+						localization:Format("Feature.GameDetails.Label.Unavailable"),
+						v6,
+						self.props.closeAlert
+					)
+				end
+
+				return
+			end
+		end
+
+		if
+			module2.FFlagIsSetupEnabled
+			and (analyticsSubPage == "Developer" or analyticsSubPage == "Group")
+		then
+			module2.logExposure()
+		end
+
+		if
+			module2.FFlagIsSetupEnabled
+			and linkView == "CommunityProfilePlatform"
+			and self.props.linkViewData ~= nil
+		then
+			local linkViewData = self.props.linkViewData
+			self.props.openCommunityProfilePage(linkViewData, `ExperienceDetailsPage:{analyticsSubPage}`)
+		elseif linkView == "UserProfilePlatform" and self.props.linkViewData ~= nil then
+			local linkViewData = self.props.linkViewData
+			self.props.openUserProfilePage(linkViewData, `ExperienceDetailsPage:{analyticsSubPage}`)
 		else
-			self.props.removeCurrentlySellingAsset(networking, itemId, userAssetId, localUserId)
-		end
-	end
-
-	function self.closePrompt()
-		module6.closeOverlay(self.props.navigation)
-	end
-end
-
-function extended.willUpdate(p2, p3, p4)
-	if module4.isFetchingDoneOrFailed(p2.props.fetchingState, p3.fetchingState) then
-		p2.closePrompt()
-	end
-end
-
-function extended:renderAlertLocalized(props2)
-	return Roact.createElement(interactiveAlert, {
-		title = props2.titleText,
-		bodyText = props2.messageText,
-		buttonStackInfo = {
-			buttons = {
-				{
-					props = {
-						onActivated = self.closePrompt,
-						text = props2.cancelButtonText
-					},
-					isDefaultChild = true
-				},
-				{
-					buttonType = buttonType.PrimarySystem,
-					props = {
-						isLoading = self.props.fetchingState == retrievalStatus.Fetching,
-						onActivated = self.removeSoldItem,
-						text = props2.confirmButtonText
-					}
-				}
+			local navigateDown2 = self.props.navigateDown
+			local v6 = {
+				name = appPage.GenericWebPage,
+				detail = linkPage,
+				extraProps = 0
 			}
-		},
-		screenSize = self.props.screenSize,
-		defaultChildRef = self.props.defaultChildRef
-	})
+
+			local v7 = {
+				title = text,
+				transitionAnimation = module5.SlideInFromRight,
+				onClose = 0
+			}
+			local v8 = if fFlagEnableBlackbirdPageCloseCallback then self.props.onClose else nil
+			v7.onClose = v8
+			v6.extraProps = v7
+			navigateDown2(v6)
+		end
+	end
 end
 
-function extended:render()
-	return withLocalization({
-		titleText = "Feature.Catalog.Heading.TakeOffSale",
-		messageText = "Feature.Catalog.Label.TakeOffResaleConfirmation",
-		confirmButtonText = "Feature.Catalog.Heading.TakeOffSale",
-		cancelButtonText = "Feature.Catalog.Action.Cancel"
-	})(function(p2)
-		return self:renderAlertLocalized(p2)
-	end)
-end
+function extended.render(props)
+	local cells = props.props.appTheme.GameDetails.GameInfoList.Cells
+	local size = props.props.Size
+	local position = props.props.Position
+	local layoutOrder = props.props.LayoutOrder
+	local v5 = props.state.buttonPressed
 
-local v5 = RoactRodux.connect(function(p2, p3)
-	local userAssetId = p3.userAssetId
-	local v6
+	local infoName = props.props.infoName
+	local infoData = props.props.infoData or ""
+	local v6 = props.props.infoIcon == guildedLogoWhiteAsset
 
-	if p3.collectibleItemId then
-		v6 = module2.UpdateCollectibleInstanceResaleStateKey
-	else
-		v6 = module2.RemoveCurrentlySellingAssetKey
+	local v7 = props.props.linkPage ~= nil or (props.props.linkView or props.props.linkUrl)
+	local leftPadding = props.props.leftPadding
+	local rightPadding = props.props.rightPadding
+	local topPadding = props.props.topPadding
+	local bottomPadding = props.props.bottomPadding
+
+	if not v7 then
+		v5 = false
 	end
 
-	return {
-		localUserId = p2.LocalUserId,
-		fetchingState = performFetch.GetStatus(p2, v6 .. tostring(userAssetId)),
-		screenSize = p2.ScreenSize
+	local function getInfoDataTextLabel(p2, props2)
+		local createElement = Roact.createElement
+		local v9 = {
+			["Size"] = UDim2.new(0, 0, 0, 0),
+			TextTruncate = Enum.TextTruncate.SplitWord,
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			FontFace = normalizeFontFace(props2.Tokens.Typography.TitleLarge.Font),
+			TextSize = props2.Font.BaseSize * props2.Font.Header2.RelativeSize,
+			TextColor3 = props2.Theme.TextEmphasis.Color,
+			TextTransparency = props2.Theme.TextEmphasis.Transparency,
+			Text = infoData,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Center,
+			TextWrapped = false,
+			AutomaticSize = Enum.AutomaticSize.XY,
+			LayoutOrder = 1
+		}
+
+		local tag = React.Tag
+		local v10 = if props.props.testId then `data-testid={props.props.testId}` else nil
+		v9[tag] = v10
+		return createElement("TextLabel", v9)
+	end
+
+	local style = props.props.style
+	local v8
+
+	if props.props.testId then
+		v8 = string.gsub(props.props.testId, "^%-%-", "")
+	else
+		v8 = props.props.infoName
+	end
+
+	local createElement = Roact.createElement
+	local v10 = {
+		Size = size,
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Position = position,
+		AutoButtonColor = false,
+		LayoutOrder = layoutOrder,
+		BorderSizePixel = 0,
+		BackgroundTransparency = v5 and cells.Background.Transparency.Pressed or cells.Background.Transparency.Default,
+		BackgroundColor3 = cells.Background.Color,
+		[Roact.Event.InputBegan] = props.onInputBegan,
+		[Roact.Event.InputEnded] = props.onInputEnded,
+		[Roact.Event.Activated] = props.onActivated,
+		[Roact.Change.AbsoluteSize] = props.onAbsoluteSizeChange
 	}
-end, function(callback)
+	local tag = React.Tag
+	local v11 = if fFlagLuaAppAddTestIdsForArrow then getTestId("discovery-edp-game-info-row", v8) else nil
+	v10[tag] = v11
+
+	local children = {
+		UIListLayout = Roact.createElement("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Wraps = true,
+			Padding = UDim.new(0, style.Tokens.Size.Size_200)
+		}),
+		Padding = Roact.createElement("UIPadding", {
+			PaddingLeft = UDim.new(0, leftPadding),
+			PaddingRight = UDim.new(0, rightPadding),
+			PaddingTop = UDim.new(0, topPadding),
+			PaddingBottom = UDim.new(0, bottomPadding)
+		}),
+		RightContent = 0,
+		InfoNameTextLabel = 0
+	}
+
+	local createElement2 = Roact.createElement
+	local v13 = {
+		Size = UDim2.new(0, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.XY,
+		LayoutOrder = 2,
+		BackgroundTransparency = 1
+	}
+
+	local v14 = {
+		UIListLayout = Roact.createElement("UIListLayout", {
+			Padding = UDim.new(0, 11),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			FillDirection = Enum.FillDirection.Horizontal,
+			HorizontalAlignment = Enum.HorizontalAlignment.Right,
+			HorizontalFlex = Enum.UIFlexAlignment.Fill
+		}),
+		UISizeConstraint = Roact.createElement("UISizeConstraint", {
+			MaxSize = props.maxRightContentWidth:map(function(p2)
+				return Vector2.new(p2, 1e999)
+			end)
+		}),
+		InfoIcon = v6 and Roact.createElement(imageSetLabel, {
+			Size = UDim2.new(0, 20, 0, 20),
+			Image = props.props.infoIcon,
+			ImageColor3 = style.Theme.IconEmphasis.Color,
+			ImageTransparency = style.Theme.IconEmphasis.Transparency,
+			BorderSizePixel = 0,
+			BackgroundTransparency = 1,
+			LayoutOrder = 2
+		}),
+		InfoDataTextLabelVerifiedBadge = props.props.useVerifiedBadgeEmojiWrapper and Roact.createElement(VerifiedBadges.EmojiWrapper, {
+			emoji = not props.props.useVerifiedBadgeEmojiWrapper and "" or VerifiedBadges.emoji.verified,
+			size = UDim2.new(0, 0, 0, 0),
+			anchorPoint = Vector2.new(1, 0),
+			automaticSize = Enum.AutomaticSize.XY,
+			horizontalAlignment = Enum.HorizontalAlignment.Left,
+			verticalAlignment = Enum.VerticalAlignment.Center,
+			layoutOrder = 1
+		}, {
+			InfoDataTextLabel = getInfoDataTextLabel(true, style)
+		}),
+		InfoDataTextLabel = 0,
+		LinkArrow = 0
+	}
+
+	local v15 = if not props.props.useVerifiedBadgeEmojiWrapper and infoData ~= "" then getInfoDataTextLabel(false, style) else nil
+	v14.InfoDataTextLabel = v15
+
+	if v7 then
+		local createElement3 = Roact.createElement
+		local v17 = {
+			["Size"] = UDim2.new(0, 14, 0, 14),
+			Image = iconsactionscycleRight,
+			ImageColor3 = style.Theme.IconEmphasis.Color,
+			ImageTransparency = style.Theme.IconEmphasis.Transparency,
+			BorderSizePixel = 0,
+			BackgroundTransparency = 1,
+			LayoutOrder = 3
+		}
+
+		local tag2 = React.Tag
+		local v18 = if props.props.testId then `data-testid={props.props.testId}` else nil
+		v17[tag2] = v18
+		v7 = createElement3(imageSetLabel, v17)
+	end
+
+	v14.LinkArrow = v7
+	children.RightContent = createElement2("Frame", v13, v14)
+
+	children.InfoNameTextLabel = Roact.createElement(
+		props.props.disableInfoNameLocalization and "TextLabel" or module4,
+		{
+			Size = UDim2.new(infoData == "" and 1 or 0, infoData == "" and -25 or 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.XY,
+			Position = UDim2.new(0, 0, 0, 0),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			Font = style.Font.Body.Font,
+			TextSize = style.Font.BaseSize * style.Font.Body.RelativeSize,
+			TextColor3 = style.Theme.TextDefault.Color,
+			TextTransparency = style.Theme.TextDefault.Transparency,
+			Text = infoName,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Center,
+			TextWrapped = true,
+			[Roact.Ref] = props.infoNameTextLabelRef,
+			LayoutOrder = 1
+		}
+	)
+	return createElement("ImageButton", v10, children)
+end
+
+local v5 = module6(extended)
+
+local v6 = RoactRodux.connect(nil, function(callback)
 	return {
-		removeCurrentlySellingAsset = function(p2, p3, p4, p5)
-			return callback(module7(p2, p3, p4, p5))
+		navigateDown = function(p2)
+			if fFlagSignalsNavP3Dispatch then
+				return navigationCommands.down(navigationCommands.fromLegacyPage(p2))
+			end
+
+			return callback(navigateDown(p2))
 		end,
-		removeCurrentlySellingCollectible = function(p2, p3, p4)
-			return callback(module8(p2, p3, p4, false, nil))
+		openExperienceGuidelinesExplained = function(p2)
+			callback(module7(p2, false))
+		end,
+		openLeaveRobloxAlert = function(p2)
+			callback(module8(p2))
+		end,
+		openCloseOnlyInteractiveAlert = not defineFastFlag and function(p2, p3, p4)
+			callback(openCloseOnlyInteractiveAlert(p2, p3, p4, nil, false))
+		end or nil,
+		closeAlert = not defineFastFlag and function()
+			callback(closeCentralOverlay())
+		end or nil,
+		openCommunityProfilePage = module2.FFlagIsSetupEnabled and function(p2, p3)
+			local v7 = {
+				name = appPage.ProfilePlatform,
+				detail = p2,
+				extraProps = { profileType = profileTypes.Community, source = p3 }
+			}
+
+			if fFlagSignalsNavP3Dispatch then
+				navigationCommands.down(navigationCommands.fromLegacyPage(v7))
+			else
+				callback(navigateDown(v7))
+			end
+		end or nil,
+		openUserProfilePage = function(p2, p3)
+			local v7 = {
+				name = appPage.ProfilePlatform,
+				detail = p2,
+				extraProps = { profileType = profileTypes.User, source = p3 }
+			}
+
+			if fFlagSignalsNavP3Dispatch then
+				navigationCommands.down(navigationCommands.fromLegacyPage(v7))
+			else
+				callback(navigateDown(v7))
+			end
 		end
 	}
-end)(extended)
+end)(function(p2)
+	local v7 = useStyle()
+	local v8 = useNavigation()
+	local joined = Cryo.Dictionary.join(p2, { style = v7, navigation = v8 })
 
-return (module5((module3((roactServices.connect({ networking = module })(v5))))))
+	return Roact.createElement(v5, joined)
+end)
+
+return roactServices.connect({
+	eventIngest = appEventIngestService,
+	linking = appLinking,
+	localization = module3
+})(v6)

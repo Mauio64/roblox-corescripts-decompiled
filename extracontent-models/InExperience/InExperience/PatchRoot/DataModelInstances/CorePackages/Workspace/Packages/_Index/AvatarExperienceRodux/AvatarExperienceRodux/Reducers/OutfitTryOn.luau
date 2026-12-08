@@ -54,12 +54,12 @@ local CharacterHistoryStateChangeButtonActivated = AvatarExperienceCommon.State.
 local FFlagAXCatalogMakeupSupport = AvatarExperienceFlags.FFlagAXCatalogMakeupSupport
 local FFlagAXMISEnableMultiShopping = AvatarExperienceFlags.FFlagAXMISEnableMultiShopping
 local FFlagAXDurablesForMIS = AvatarExperienceFlags.FFlagAXDurablesForMIS
-local FFlagParseHeadShapeFromAPIResponse = AvatarExperienceFlags.FFlagParseHeadShapeFromAPIResponse
 local FFlagHeadRefinementFacialAnimationToggle = AvatarExperienceFlags.FFlagHeadRefinementFacialAnimationToggle
 local FFlagAXPhotoboothMomentsPage = AvatarExperienceFlags.FFlagAXPhotoboothMomentsPage
 local FFlagAXTryOnWithoutEquippedBody = AvatarExperienceFlags.FFlagAXTryOnWithoutEquippedBody
 
 local FFlagAXPhotoboothMomentsTryOnAccessoryAdjustments = AvatarExperienceFlags.FFlagAXPhotoboothMomentsTryOnAccessoryAdjustments
+local FFlagAXLookTryOnConvertR6ToR15 = AvatarExperienceFlags.FFlagAXLookTryOnConvertR6ToR15
 
 local count = 0
 
@@ -88,7 +88,7 @@ local function formatItem(data, isUnequipped: boolean)
 
 			local v = { assetType = assetType }
 
-			if FFlagParseHeadShapeFromAPIResponse and bundleItem.meta and bundleItem.meta.headShape ~= nil then
+			if bundleItem.meta and bundleItem.meta.headShape ~= nil then
 				v.headShape = bundleItem.meta.headShape
 			end
 
@@ -255,20 +255,11 @@ local function formatBundleFromLookOutfit(data, lookId: string?)
 	local bundleInfo = {}
 
 	for _, item in data.items do
-		local itemId = item.itemId
-		local v2 = {
+		bundleInfo[item.itemId] = {
 			assetType = item.itemSubType,
 			order = LAYERED_CLOTHING_ORDER[item.itemSubType] or LAYERED_MAKEUP_ORDER[item.itemSubType],
-			headShape = 0
-		}
-		local headShape
-
-		if FFlagParseHeadShapeFromAPIResponse then
 			headShape = item.headShape
-		end
-
-		v2.headShape = headShape
-		bundleInfo[itemId] = v2
+		}
 	end
 
 	v.bundleInfo = bundleInfo
@@ -421,6 +412,11 @@ local function reconcileAllTryOnState(data)
 	end
 
 	local join = Cryo.Dictionary.join
+	local avatarType
+
+	if FFlagAXLookTryOnConvertR6ToR15 and lookId == Cryo.None and data.OutfitId == nil then
+		avatarType = Cryo.None
+	end
 
 	if not FFlagAXMISEnableMultiShopping then
 		lookId = nil
@@ -462,6 +458,7 @@ local function reconcileAllTryOnState(data)
 		BodyColor3s = bodyColor3s,
 		BodyPartColorRangeIds = bodyPartColorRangeIds,
 		DefaultTryOnBodyColorsToggled = defaultTryOnBodyColorsToggled,
+		AvatarType = avatarType,
 		LookId = lookId,
 		LookType = lookType,
 		MakeupLookId = makeupLookId,
@@ -587,17 +584,30 @@ return Rodux.createReducer(v, {
 					LastToggledItem = lastToggledItem,
 					LastAnimOrEmoteToggledItem = lastAnimOrEmoteToggledItem
 				}))
-			end
+			else
+				local join = Cryo.Dictionary.join
+				local v7 = {
+					TryOnItems = { [data.itemId] = lastToggledItem },
+					LastToggledItem = lastToggledItem,
+					LastAnimOrEmoteToggledItem = lastAnimOrEmoteToggledItem,
+					LookId = Cryo.None,
+					AvatarType = 0,
+					BodyColor3s = 0,
+					BodyPartColorRangeIds = 0,
+					DefaultTryOnBodyColorsToggled = false
+				}
+				local avatarType
 
-			return Cryo.Dictionary.join(v2, {
-				TryOnItems = { [data.itemId] = lastToggledItem },
-				LastToggledItem = lastToggledItem,
-				LastAnimOrEmoteToggledItem = lastAnimOrEmoteToggledItem,
-				LookId = Cryo.None,
-				BodyColor3s = {},
-				BodyPartColorRangeIds = Cryo.None,
-				DefaultTryOnBodyColorsToggled = false
-			})
+				if FFlagAXLookTryOnConvertR6ToR15 and v2.OutfitId == nil then
+					avatarType = Cryo.None
+				end
+
+				v7.AvatarType = avatarType
+
+				v7.BodyColor3s = {}
+				v7.BodyPartColorRangeIds = Cryo.None
+				return join(v2, v7)
+			end
 		end
 	end,
 	[TryOnClassicHeadShape.name] = function(p, p2)
@@ -776,7 +786,7 @@ return Rodux.createReducer(v, {
 			v3.ShouldTryOnWithoutEquippedBody = shouldTryOnWithoutEquippedBody
 			local avatarType
 
-			if FFlagAXPhotoboothMomentsPage then
+			if FFlagAXPhotoboothMomentsPage or FFlagAXLookTryOnConvertR6ToR15 then
 				if data.avatarType then
 					avatarType = data.avatarType
 				else
@@ -867,18 +877,37 @@ return Rodux.createReducer(v, {
 			})
 		end
 
-		return Cryo.Dictionary.join(v2, {
+		local join = Cryo.Dictionary.join
+		local v3 = {
 			TryOnItems = tryOnItems,
 			LookId = Cryo.None,
-			LookType = Cryo.None,
-			LookAnalyticsInfo = Cryo.None,
-			BodyColor3s = Cryo.None,
-			BodyPartColorRangeIds = Cryo.None,
-			Scale = Cryo.None,
-			LastToggledLookType = Cryo.None,
+			AvatarType = 0,
+			LookType = 0,
+			LookAnalyticsInfo = 0,
+			BodyColor3s = 0,
+			BodyPartColorRangeIds = 0,
+			Scale = 0,
+			LastToggledLookType = 0,
 			ShouldTryOnWithoutEquippedItems = false,
-			ShouldTryOnWithoutEquippedBody = not FFlagAXTryOnWithoutEquippedBody and nil
-		})
+			ShouldTryOnWithoutEquippedBody = 0
+		}
+		local avatarType
+
+		if FFlagAXLookTryOnConvertR6ToR15 and v2.OutfitId == nil then
+			avatarType = Cryo.None
+		end
+
+		v3.AvatarType = avatarType
+
+		v3.LookType = Cryo.None
+		v3.LookAnalyticsInfo = Cryo.None
+		v3.BodyColor3s = Cryo.None
+		v3.BodyPartColorRangeIds = Cryo.None
+		v3.Scale = Cryo.None
+		v3.LastToggledLookType = Cryo.None
+
+		v3.ShouldTryOnWithoutEquippedBody = not FFlagAXTryOnWithoutEquippedBody and nil
+		return join(v2, v3)
 	end or nil,
 	[RemoveFromTryOn.name] = function(p, p2)
 		local v2 = p or v
@@ -920,16 +949,33 @@ return Rodux.createReducer(v, {
 				end
 			end
 
-			joined = Cryo.Dictionary.join(joined, {
+			local join = Cryo.Dictionary.join
+			local v2 = {
 				TryOnItems = tryOnItems,
 				LookId = Cryo.None,
-				LookType = Cryo.None,
-				BodyColor3s = Cryo.None,
-				BodyPartColorRangeIds = Cryo.None,
-				Scale = Cryo.None,
-				ShouldTryOnWithoutEquippedItems = not FFlagAXMISEnableMultiShopping and nil,
-				ShouldTryOnWithoutEquippedBody = not FFlagAXTryOnWithoutEquippedBody and nil
-			})
+				AvatarType = 0,
+				LookType = 0,
+				BodyColor3s = 0,
+				BodyPartColorRangeIds = 0,
+				Scale = 0,
+				ShouldTryOnWithoutEquippedItems = 0,
+				ShouldTryOnWithoutEquippedBody = 0
+			}
+			local avatarType
+
+			if FFlagAXLookTryOnConvertR6ToR15 and joined.OutfitId == nil then
+				avatarType = Cryo.None
+			end
+
+			v2.AvatarType = avatarType
+
+			v2.LookType = Cryo.None
+			v2.BodyColor3s = Cryo.None
+			v2.BodyPartColorRangeIds = Cryo.None
+			v2.Scale = Cryo.None
+			v2.ShouldTryOnWithoutEquippedItems = not FFlagAXMISEnableMultiShopping and nil
+			v2.ShouldTryOnWithoutEquippedBody = not FFlagAXTryOnWithoutEquippedBody and nil
+			joined = join(joined, v2)
 		end
 
 		if
@@ -1206,17 +1252,35 @@ return Rodux.createReducer(v, {
 
 		if FFlagAXMISEnableMultiShopping and FFlagAXCatalogMakeupSupport then
 			if p2.lookId == v2.LookId then
-				v2 = Cryo.Dictionary.join(v2, {
+				local join = Cryo.Dictionary.join
+				local v3 = {
 					TryOnItems = tryOnItems,
 					LookId = Cryo.None,
-					LookType = Cryo.None,
-					BodyColor3s = Cryo.None,
-					BodyPartColorRangeIds = Cryo.None,
-					Scale = Cryo.None,
+					AvatarType = 0,
+					LookType = 0,
+					BodyColor3s = 0,
+					BodyPartColorRangeIds = 0,
+					Scale = 0,
 					ShouldTryOnWithoutEquippedItems = false,
-					ShouldTryOnWithoutEquippedBody = not FFlagAXTryOnWithoutEquippedBody and nil,
-					LastToggledLookType = Cryo.None
-				})
+					ShouldTryOnWithoutEquippedBody = 0,
+					LastToggledLookType = 0
+				}
+				local avatarType
+
+				if FFlagAXLookTryOnConvertR6ToR15 and v2.OutfitId == nil then
+					avatarType = Cryo.None
+				end
+
+				v3.AvatarType = avatarType
+
+				v3.LookType = Cryo.None
+				v3.BodyColor3s = Cryo.None
+				v3.BodyPartColorRangeIds = Cryo.None
+				v3.Scale = Cryo.None
+
+				v3.ShouldTryOnWithoutEquippedBody = not FFlagAXTryOnWithoutEquippedBody and nil
+				v3.LastToggledLookType = Cryo.None
+				v2 = join(v2, v3)
 			end
 
 			if p2.lookId == v2.MakeupLookId then
@@ -1229,18 +1293,35 @@ return Rodux.createReducer(v, {
 			end
 
 			return v2
-		end
+		else
+			local join = Cryo.Dictionary.join
+			local v3 = {
+				TryOnItems = tryOnItems,
+				LookId = Cryo.None,
+				AvatarType = 0,
+				LookType = 0,
+				BodyColor3s = 0,
+				BodyPartColorRangeIds = 0,
+				Scale = 0,
+				ShouldTryOnWithoutEquippedItems = 0,
+				ShouldTryOnWithoutEquippedBody = 0
+			}
+			local avatarType
 
-		return (Cryo.Dictionary.join(v2, {
-			TryOnItems = tryOnItems,
-			LookId = Cryo.None,
-			LookType = Cryo.None,
-			BodyColor3s = Cryo.None,
-			BodyPartColorRangeIds = Cryo.None,
-			Scale = Cryo.None,
-			ShouldTryOnWithoutEquippedItems = not FFlagAXMISEnableMultiShopping and nil,
-			ShouldTryOnWithoutEquippedBody = not FFlagAXTryOnWithoutEquippedBody and nil
-		}))
+			if FFlagAXLookTryOnConvertR6ToR15 and v2.OutfitId == nil then
+				avatarType = Cryo.None
+			end
+
+			v3.AvatarType = avatarType
+
+			v3.LookType = Cryo.None
+			v3.BodyColor3s = Cryo.None
+			v3.BodyPartColorRangeIds = Cryo.None
+			v3.Scale = Cryo.None
+			v3.ShouldTryOnWithoutEquippedItems = not FFlagAXMISEnableMultiShopping and nil
+			v3.ShouldTryOnWithoutEquippedBody = not FFlagAXTryOnWithoutEquippedBody and nil
+			return (join(v2, v3))
+		end
 	end,
 	[CharacterHistoryStateChangeButtonActivated.name] = function(p, p2)
 		if p2.tryOn and p2.tryOn.OutfitTryOn then

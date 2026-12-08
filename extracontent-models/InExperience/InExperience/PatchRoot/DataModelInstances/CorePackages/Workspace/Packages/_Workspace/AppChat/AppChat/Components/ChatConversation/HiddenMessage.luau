@@ -26,7 +26,6 @@ local function HiddenMessage(p)
 		isIncoming = union.isIncoming,
 		hasTail = union.hasTail,
 		isPending = union.isPending,
-		isUnfiltered = false,
 		padding = {
 			top = UDim.new(0, v2.Padding.Small),
 			bottom = UDim.new(0, v2.Padding.Small),

@@ -126,7 +126,7 @@ local function CircularProgress(p2)
 	})
 end
 
-function LUAUFORGE_MODULE_GLOBALS_cab_IconWithHoldAnimation(props)
+function LUAUWEAVE_MODULE_GLOBALS_ccc_IconWithHoldAnimation(props)
 	local layoutOrder = props.layoutOrder
 	local size = props.size
 	local position = props.position
@@ -209,4 +209,4 @@ function LUAUFORGE_MODULE_GLOBALS_cab_IconWithHoldAnimation(props)
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_cab_IconWithHoldAnimation
+return LUAUWEAVE_MODULE_GLOBALS_ccc_IconWithHoldAnimation

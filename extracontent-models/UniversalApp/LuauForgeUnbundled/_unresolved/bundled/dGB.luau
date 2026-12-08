@@ -1,3 +1,8 @@
-return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("SetStatusBarHeight", function(p2)
-	return { statusBarHeight = p2 }
+return require("@luauforge/bundled/dDA").makeActionCreator("SetHomePageDataStatus", function(value)
+	assert(
+		type(value) == "string",
+		string.format("SetHomePageDataStatus action expects status to be an string, was %s", (type(value)))
+	)
+
+	return { status = value }
 end)

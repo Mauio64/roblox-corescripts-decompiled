@@ -1,1 +1,1 @@
-return { Success = "LuobuAppSignup-Success", Failure = "LuobuAppSignup-Failure" }
+return (require("@luauforge/bundled/gBe"))

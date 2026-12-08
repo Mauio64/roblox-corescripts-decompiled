@@ -14,6 +14,7 @@ local FFlagAXAvatarFoldersEnabled = AvatarExperienceFlags.FFlagAXAvatarFoldersEn
 local FFlagAXBackgroundGenerationAnalytics = AvatarExperienceFlags.FFlagAXBackgroundGenerationAnalytics
 local FFlagAXPhotoboothMomentsPage = AvatarExperienceFlags.FFlagAXPhotoboothMomentsPage
 local FFlagAXPhotoboothMomentsLogging = AvatarExperienceFlags.FFlagAXPhotoboothMomentsLogging
+local FFlagAXEnableInventorySearch = AvatarExperienceFlags.FFlagAXEnableInventorySearch
 
 local defineFastFlag = game:DefineFastFlag("AXKeepTryOnsInAvatarEditor", false)
 local FFlagAXFixAvatarScreenVR = AvatarExperienceFlags.FFlagAXFixAvatarScreenVR
@@ -362,6 +363,14 @@ if FFlagAXPhotoboothMomentsPage then
 		analyticsData = FFlagAXPhotoboothMomentsLogging and {
 			unifiedLoggingSurface = UnifiedLoggingSurface.PHOTOBOOTH_MOMENTS
 		} or nil
+	}
+end
+
+if FFlagAXEnableInventorySearch then
+	v2[AvatarScreen.InventorySearchLanding] = {
+		refinementButtonVisible = true,
+		VRPanelPlacement = "None",
+		VRPanelRoundedCorners = true
 	}
 end
 

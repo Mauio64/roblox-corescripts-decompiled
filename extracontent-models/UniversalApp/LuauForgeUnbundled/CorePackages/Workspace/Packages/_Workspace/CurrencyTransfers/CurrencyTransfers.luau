@@ -14,8 +14,5 @@ return {
 			return require("@game/CorePackages/Workspace/Packages/_Workspace/CurrencyTransfers/CurrencyTransfers/Utils/IncomingTransferHomepagePromptDismiss").createCallbacks(p2)
 		end
 	},
-	getSduiEconomyRegister = function()
-		return require("@game/CorePackages/Workspace/Packages/_Workspace/CurrencyTransfers/CurrencyTransfers/System/SduiEconomyRegister")
-	end,
 	registerCurrencyTransferSduiActions = require("@game/CorePackages/Workspace/Packages/_Workspace/CurrencyTransfers/CurrencyTransfers/Actions/registerCurrencyTransferSduiActions")
 }

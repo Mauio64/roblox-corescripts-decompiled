@@ -16,17 +16,16 @@ local defineFastInt5 = game:DefineFastInt("IxpFlyoutVariantNoSubTabs", 3)
 local defineFastInt6 = game:DefineFastInt("IxpFlyoutVariantRemovalRobuxIcon", 4)
 local defineFastFlag2 = game:DefineFastFlag("FlyoutShowFriendsSortForCurrentVariant", false)
 local defineFastFlag3 = game:DefineFastFlag("EnableFlyoutExposure", false)
-local defineFastFlag4 = game:DefineFastFlag("FlyoutHamburgerEnableProfileEntry", false)
-local defineFastFlag5 = game:DefineFastFlag("FlyoutFacepileEnableProfileEntry", false)
+local defineFastFlag4 = game:DefineFastFlag("FlyoutFacepileEnableProfileEntry", false)
 
-local defineFastFlag6 = game:DefineFastFlag("FlyoutDisallowAlternativeEntryOnProfileEntryEnabled", false)
+local defineFastFlag5 = game:DefineFastFlag("FlyoutDisallowAlternativeEntryOnProfileEntryEnabled", false)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSubTabRemoveFlyoutDependency = SharedFlags.FFlagSubTabRemoveFlyoutDependency
 
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagHiddenFriendsSortHeaderRemoveFlyoutDependency = SharedFlags2.FFlagHiddenFriendsSortHeaderRemoveFlyoutDependency
 
-local defineFastFlag7 = game:DefineFastFlag("HiddenFriendsSortHeaderAddSubTabDependency", false)
+local defineFastFlag6 = game:DefineFastFlag("HiddenFriendsSortHeaderAddSubTabDependency", false)
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagAppIaHomeSubTab = SharedFlags3.FFlagAppIaHomeSubTab
 local SharedFlags4 = require(parent.SharedFlags)
@@ -95,10 +94,7 @@ end
 local function isProfileEntryRemoved(): boolean -- 1 equivalent call inferred from this helper
 	local variant2 = getVariant() -- inferred equivalent call
 
-	if
-		defineFastFlag4 and variant2 == defineFastInt4
-		or defineFastFlag5 and (variant2 == defineFastInt3 or variant2 == defineFastInt5)
-	then
+	if variant2 == defineFastInt4 or defineFastFlag4 and (variant2 == defineFastInt3 or variant2 == defineFastInt5) then
 		return false
 	end
 
@@ -112,7 +108,7 @@ end
 local function isAlternateEntryPointEnabled()
 	local variant2 = getVariant() -- inferred equivalent call
 
-	if not defineFastFlag6 then
+	if not defineFastFlag5 then
 		return variant2 == defineFastInt3 or variant2 == defineFastInt5
 	end
 
@@ -165,7 +161,7 @@ local function isFriendsSortHeaderHiddenInFlyoutIxp()
 			return false
 		end
 
-		if defineFastFlag7 then
+		if defineFastFlag6 then
 			return FFlagAppIaHomeSubTab and not defineFastFlag2
 		end
 

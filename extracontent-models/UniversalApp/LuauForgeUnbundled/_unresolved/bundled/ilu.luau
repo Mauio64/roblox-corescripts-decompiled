@@ -1,6 +1,6 @@
-return function(object, value, value2)
-	assert(type(value) == "string", "Expected eventContext to be a string")
-	assert(type(value2) == "number", "Expected badgeCount to be a number")
+local CorePackages = game:GetService("CorePackages")
+local Signals = require(CorePackages.Packages.Signals)
 
-	object:setRBXEventStream(value, "partyTabBadgeImpression", { badgeCount = value2 })
-end
+local signal, v5 = Signals.createSignal(false)
+
+return { getHasPendingTap = signal, setHasPendingTap = v5 }

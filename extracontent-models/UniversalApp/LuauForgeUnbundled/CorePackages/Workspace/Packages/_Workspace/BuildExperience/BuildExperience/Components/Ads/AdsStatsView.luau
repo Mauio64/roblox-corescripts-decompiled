@@ -1,13 +1,16 @@
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Foundation")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/React")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/DataHydration/CreatorAgentChat")
+local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Localization").Hooks.useLocalization
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Analytics/StatsCard/StatsCard")
 local StatsCardContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Analytics/StatsCardContainer")
 local PastCampaignsList = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Ads/PastCampaignsList")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Ads/PastCampaignRow")
 local CreateAdCampaignSheetContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Ads/CreateAdCampaignSheet/CreateAdCampaignSheetContainer")
+local LocalizationStrings = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/LocalizationStrings")
 local FFlagBuildAdsManagerUniverseUrl = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildAdsManagerUniverseUrl")
+local FFlagBuildAdsDataDelayDisclaimer = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildAdsDataDelayDisclaimer")
 
 local icon = Foundation.Icon
 local text = Foundation.Text
@@ -173,13 +176,20 @@ end
 
 local function AdsStatsView(props)
 	local testId = props.testId or "AdsStatsView"
+	local v5
+
+	if FFlagBuildAdsDataDelayDisclaimer then
+		v5 = useLocalization({
+			dataDelayDisclaimer = LocalizationStrings.ADS_STATS_DATA_DELAY_DISCLAIMER
+		})
+	end
 
 	local createElement = React.createElement
-	local v7 = if FFlagBuildAdsManagerUniverseUrl then props.universeId else nil
+	local v8 = if FFlagBuildAdsManagerUniverseUrl then props.universeId else nil
 	local children = {}
 
 	children.PromotionSheet = createElement(CreateAdCampaignSheetContainer, {
-		universeId = v7,
+		universeId = v8,
 		isOpen = props.isPromotionSheetOpen,
 		onClose = props.onClosePromotionSheet,
 		onCreate = props.onCreateCampaign,
@@ -209,10 +219,10 @@ local function AdsStatsView(props)
 		})
 	elseif props.hasCampaigns then
 		if #props.activeCampaigns > 0 then
-			local v8 = {}
+			local v9 = {}
 
 			for k, activeCampaign in props.activeCampaigns do
-				v8[activeCampaign.id] = renderActiveCampaign(activeCampaign, k, testId)
+				v9[activeCampaign.id] = renderActiveCampaign(activeCampaign, k, testId)
 			end
 
 			children.ActiveCampaigns = React.createElement(
@@ -222,7 +232,23 @@ local function AdsStatsView(props)
 					tag = "col gap-large size-full-0 auto-y",
 					testId = `{testId}-active-campaigns`
 				},
-				v8
+				v9
+			)
+		end
+
+		if v5 ~= nil and children.ActiveCampaigns ~= nil then
+			children.ActiveCampaigns = React.createElement(
+				view,
+				{ LayoutOrder = 1, tag = "col gap-medium size-full-0 auto-y" },
+				{
+					Campaigns = children.ActiveCampaigns,
+					DataDelayDisclaimer = React.createElement(text, {
+						LayoutOrder = 2,
+						Text = v5.dataDelayDisclaimer,
+						tag = "size-full-0 auto-y text-caption-small text-wrap text-align-x-left content-default",
+						testId = `{testId}-data-delay-disclaimer`
+					})
+				}
 			)
 		end
 
@@ -255,12 +281,12 @@ local function AdsStatsView(props)
 		})
 	end
 
-	local v8 = not (props.isFailed or props.isLoading or props.hasCampaigns)
+	local v9 = not (props.isFailed or props.isLoading or props.hasCampaigns)
 	return React.createElement(view, {
 		LayoutOrder = props.layoutOrder,
 		tag = {
-			["col align-y-center size-full"] = v8,
-			["col gap-xlarge size-full-0 auto-y padding-top-xlarge"] = not v8
+			["col align-y-center size-full"] = v9,
+			["col gap-xlarge size-full-0 auto-y padding-top-xlarge"] = not v9
 		},
 		testId = testId
 	}, children)

@@ -5,6 +5,7 @@ local useLocalization = Localization.Hooks.useLocalization
 local Foundation = require(parent.Foundation)
 local ButtonVariant = Foundation.Enums.ButtonVariant
 local ButtonSize = Foundation.Enums.ButtonSize
+local InputSize = Foundation.Enums.InputSize
 local FlyoutAnalytics = require(script.Parent.Parent.Analytics.FlyoutAnalytics)
 local RobloxAppHooks = require(parent.RobloxAppHooks)
 local useRoactService = RobloxAppHooks.useRoactService
@@ -14,6 +15,7 @@ local FlyoutContentSettings = require(script.Parent.Parent.Config.FlyoutContentS
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagCTAChangeMorePageFlyoutButtonText = SharedFlags.FFlagCTAChangeMorePageFlyoutButtonText
+local FFlagFlyoutMediumBottomActionButtons = SharedFlags.FFlagFlyoutMediumBottomActionButtons
 
 local function FlyoutReportLogs(props)
 	local v = useRoactService(AppEventIngestService)
@@ -31,16 +33,30 @@ local function FlyoutReportLogs(props)
 		text = FFlagCTAChangeMorePageFlyoutButtonText and "CommonUI.Features.Label.ReportLogsSentenceCase" or "CommonUI.Features.Label.ReportLogs"
 	})
 
-	return React.createElement(Foundation.Button, {
+	local createElement = React.createElement
+	local button = Foundation.Button
+	local v3 = {
 		testId = "--core-ui-flyout-button-report-logs",
 		text = v2.text,
 		variant = ButtonVariant.Standard,
 		LayoutOrder = props.layoutOrder,
 		isDisabled = false,
-		size = ButtonSize.Large,
-		width = UDim.new(1, 0),
-		onActivated = onActivated
-	})
+		size = 0,
+		width = 0,
+		onActivated = 0
+	}
+	local size
+
+	if FFlagFlyoutMediumBottomActionButtons then
+		size = InputSize.Medium
+	else
+		size = ButtonSize.Large
+	end
+
+	v3.size = size
+	v3.width = UDim.new(1, 0)
+	v3.onActivated = onActivated
+	return createElement(button, v3)
 end
 
 return FlyoutReportLogs

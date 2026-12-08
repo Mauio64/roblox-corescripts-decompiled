@@ -30,8 +30,6 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppLogGameAttributionError = SharedFlags.FFlagLuaAppLogGameAttributionError
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagLuaAppGameDetailsAttributionFix = SharedFlags2.FFlagLuaAppGameDetailsAttributionFix
-local SharedFlags3 = require(parent.SharedFlags)
-local FFlagLuaAppDemoModePlayButtonTelemetry = SharedFlags3.FFlagLuaAppDemoModePlayButtonTelemetry
 
 local v = {}
 
@@ -273,11 +271,6 @@ local function useGameSortAnalytics(data, flag: boolean, p: number, pageName: st
 		v8.sortSubId = sortSubId
 		v8.tileType = data2.tileType or GameCollectionItemTypes.GameCollectionItemType.GameTile
 		v8.analyticsData = analyticsData2
-
-		if not FFlagLuaAppDemoModePlayButtonTelemetry then
-			actionType = nil
-		end
-
 		v8.actionType = actionType
 		gamePlayIntent(v5, p5, v8)
 	end

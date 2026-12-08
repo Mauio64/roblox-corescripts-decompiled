@@ -1,4 +1,4 @@
-local module = require("@luauforge/bundled/dRK")
+local module = require("@luauforge/bundled/dZS")
 
 return function(p2, p3)
 	return function(object)

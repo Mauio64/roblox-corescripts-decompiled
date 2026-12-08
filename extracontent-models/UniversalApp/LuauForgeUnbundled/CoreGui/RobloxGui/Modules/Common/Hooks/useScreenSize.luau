@@ -1,4 +1,4 @@
-local module = require("@luauforge/bundled/inl")
+local module = require("@luauforge/bundled/iwP")
 
 local GuiService = game:GetService("GuiService")
 

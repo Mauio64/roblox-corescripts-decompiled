@@ -8,6 +8,7 @@ local ReactUtils = require(parent.ReactUtils)
 local FFlagMomentsCommentRowRedesign = require(Moments.Flags.FFlagMomentsCommentRowRedesign)
 local FFlagMomentsCommentRowTrailingReaction = require(Moments.Flags.FFlagMomentsCommentRowTrailingReaction)
 local FFlagMomentsCommentsAttachSheetScroller = require(Moments.Flags.FFlagMomentsCommentsAttachSheetScroller)
+local FFlagMomentsEngagementToasts = require(Moments.Flags.FFlagMomentsEngagementToasts)
 local ImageWithSkeleton = require(Moments.Components.ImageWithSkeleton)
 local CommentActionsMenu = require(script.Parent.CommentActionsMenu)
 local CommentDeleteConfirmationDialog = require(script.Parent.CommentDeleteConfirmationDialog)
@@ -63,23 +64,31 @@ local function CommentRowView(props)
 	local anchorRef = React.useMemo(function()
 		return { current = state }
 	end, { state })
+
+	local v4 = actionsMenu ~= nil
+		and v2
+		and (actionsMenu.isOpen and "Active" or props.isLongPressCharging and "Charging" or "Idle")
+		or nil
+
+	local v5 = FFlagMomentsEngagementToasts and props.isPinned == true
+	local phase = v5 and v4 == nil and "Idle" or v4
 	local image
 
 	if props.avatarUserId ~= nil then
 		image = getRbxThumb(ThumbnailType.AvatarHeadShot, props.avatarUserId, ThumbnailSize.Medium)
 	end
 
-	local v4
+	local v6
 
 	if FFlagMomentsCommentRowRedesign then
-		v4 = v.Typography.TitleMedium
+		v6 = v.Typography.TitleMedium
 	else
-		v4 = v.Typography.TitleSmall
+		v6 = v.Typography.TitleSmall
 	end
 
-	local lineHeights = getLineHeights(v4)
+	local lineHeights = getLineHeights(v6)
 
-	local v5 = FFlagMomentsCommentRowTrailingReaction and (v3 or props.showReactionControl == true)
+	local v7 = FFlagMomentsCommentRowTrailingReaction and (v3 or props.showReactionControl == true)
 	local state2, setState2 = React.useState(0)
 	local onAbsoluteSizeChanged = React.useCallback(function(p)
 		setState2(p.AbsoluteSize.X)
@@ -87,30 +96,30 @@ local function CommentRowView(props)
 	local udim
 
 	if FFlagMomentsCommentsAttachSheetScroller then
-		local v6
+		local v8
 
 		if FFlagMomentsCommentRowRedesign then
-			v6 = v.Size.Size_800
+			v8 = v.Size.Size_800
 		else
-			v6 = v.Size.Size_700
+			v8 = v.Size.Size_700
 		end
 
-		local v7 = v6 + v.Gap.Medium
+		local v9 = v8 + v.Gap.Medium
 
 		if FFlagMomentsCommentRowTrailingReaction then
-			if v5 then
-				v7 += state2 + v.Gap.Medium
+			if v7 then
+				v9 += state2 + v.Gap.Medium
 			end
 		elseif actionsMenu ~= nil and not v2 then
-			v7 += v.Size.Size_600 + v.Gap.Medium
+			v9 += v.Size.Size_600 + v.Gap.Medium
 		end
 
-		udim = UDim2.new(1, -v7, 0, 0)
+		udim = UDim2.new(1, -v9, 0, 0)
 	end
 
 	local createElement = React.createElement
 	local view = Foundation.View
-	local v6 = {
+	local v8 = {
 		tag = "size-full-0 auto-y",
 		LayoutOrder = props.LayoutOrder,
 		GroupTransparency = props.GroupTransparency,
@@ -118,18 +127,24 @@ local function CommentRowView(props)
 	}
 	local highlight
 
-	if not (actionsMenu == nil or not v2) then
-		highlight = React.createElement(CommentRowHighlight, {
-			commentId = props.commentId,
-			phase = actionsMenu.isOpen and "Active" or props.isLongPressCharging and "Charging" or "Idle"
-		})
+	if phase ~= nil then
+		local createElement2 = React.createElement
+		local v9 = { commentId = props.commentId, phase = phase, restStyle = 0 }
+		local restStyle
+
+		if v5 then
+			restStyle = v.Color.Shift.Shift_100
+		end
+
+		v9.restStyle = restStyle
+		highlight = createElement2(CommentRowHighlight, v9)
 	end
 
-	local v7 = { Highlight = highlight, Content = 0, RowActionsMenu = 0, DeleteConfirmation = 0 }
+	local v9 = { Highlight = highlight, Content = 0, RowActionsMenu = 0, DeleteConfirmation = 0 }
 
 	local createElement2 = React.createElement
 	local view2 = Foundation.View
-	local v8 = {
+	local v10 = {
 		tag = {
 			["row gap-medium size-full-0 auto-y padding-x-small padding-top-small"] = true,
 			["padding-bottom-small"] = FFlagMomentsCommentRowRedesign or not props.showReactionControl
@@ -147,22 +162,22 @@ local function CommentRowView(props)
 		onActivated = noop
 	end
 
-	v8.onActivated = onActivated
+	v10.onActivated = onActivated
 	local onStateChanged
 
 	if props.isGestureSurfaceActive then
 		onStateChanged = props.onContentStateChanged
 	end
 
-	v8.onStateChanged = onStateChanged
-	v8.stateLayer = props.isGestureSurfaceActive and { affordance = StateLayerAffordance.None } or nil
-	v8.selection = { Selectable = false }
+	v10.onStateChanged = onStateChanged
+	v10.stateLayer = props.isGestureSurfaceActive and { affordance = StateLayerAffordance.None } or nil
+	v10.selection = { Selectable = false }
 
-	v8.testId = `moments-comment-row-content-{props.commentId}`
+	v10.testId = `moments-comment-row-content-{props.commentId}`
 
 	local createElement3 = React.createElement
 	local view3 = Foundation.View
-	local v9 = {
+	local v11 = {
 		tag = {
 			["size-800-800"] = FFlagMomentsCommentRowRedesign,
 			["size-700-700"] = not FFlagMomentsCommentRowRedesign
@@ -178,9 +193,9 @@ local function CommentRowView(props)
 		testId = `moments-comment-avatar-{props.commentId}`
 	end
 
-	v9.testId = testId
+	v11.testId = testId
 	local children = {
-		Avatar = createElement3(view3, v9, {
+		Avatar = createElement3(view3, v11, {
 			Image = React.createElement(ImageWithSkeleton, {
 				Image = image,
 				Size = UDim2.fromScale(1, 1),
@@ -195,7 +210,7 @@ local function CommentRowView(props)
 
 	local createElement4 = React.createElement
 	local view4 = Foundation.View
-	local v10 = {
+	local v12 = {
 		tag = {
 			["col auto-y"] = true,
 			fill = not FFlagMomentsCommentsAttachSheetScroller,
@@ -209,7 +224,7 @@ local function CommentRowView(props)
 
 	local createElement5 = React.createElement
 	local view5 = Foundation.View
-	local v11 = {
+	local v13 = {
 		tag = {
 			["col size-full-0 auto-y"] = true,
 			["gap-xxsmall"] = FFlagMomentsCommentRowRedesign,
@@ -221,7 +236,7 @@ local function CommentRowView(props)
 
 	local createElement6 = React.createElement
 	local view6 = Foundation.View
-	local v12 = {
+	local v14 = {
 		tag = "row align-y-center gap-xsmall size-full-0 auto-y clip",
 		LayoutOrder = 1,
 		testId = `moments-comment-metadata-{props.commentId}`
@@ -293,7 +308,7 @@ local function CommentRowView(props)
 	end
 
 	local children2 = {
-		Header = createElement6(view6, v12, {
+		Header = createElement6(view6, v14, {
 			Author = author,
 			Separator = separator,
 			Timestamp = timestamp,
@@ -306,7 +321,7 @@ local function CommentRowView(props)
 
 	local createElement7 = React.createElement
 	local text = Foundation.Text
-	local v13 = {
+	local v15 = {
 		tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-left",
 		LayoutOrder = 2,
 		Text = props.bodyText or props.text,
@@ -326,12 +341,12 @@ local function CommentRowView(props)
 		end
 	end
 
-	v13.textStyle = textStyle
+	v15.textStyle = textStyle
 
-	v13.ref = props.bodyRef
-	v13.onAbsoluteSizeChanged = props.onBodyAbsoluteSizeChanged
-	v13.testId = `moments-comment-body-{props.commentId}`
-	children2.Body = createElement7(text, v13)
+	v15.ref = props.bodyRef
+	v15.onAbsoluteSizeChanged = props.onBodyAbsoluteSizeChanged
+	v15.testId = `moments-comment-body-{props.commentId}`
+	children2.Body = createElement7(text, v15)
 	local bodyMeasure
 
 	if props.bodyMeasureRef ~= nil then
@@ -346,8 +361,8 @@ local function CommentRowView(props)
 	end
 
 	children2.BodyMeasure = bodyMeasure
-	local v14 = {
-		MainContent = createElement5(view5, v11, children2),
+	local v16 = {
+		MainContent = createElement5(view5, v13, children2),
 		Reaction = 0,
 		Footer = 0
 	}
@@ -365,7 +380,7 @@ local function CommentRowView(props)
 		})
 	end
 
-	v14.Reaction = reaction
+	v16.Reaction = reaction
 	local footer
 
 	if
@@ -374,7 +389,7 @@ local function CommentRowView(props)
 	then
 		local createElement8 = React.createElement
 		local view7 = Foundation.View
-		local v15 = {
+		local v17 = {
 			tag = {
 				["row align-y-center gap-small"] = true,
 				["size-full-0 auto-y"] = not FFlagMomentsCommentRowTrailingReaction,
@@ -386,7 +401,7 @@ local function CommentRowView(props)
 
 		local createElement9 = React.createElement
 		local view8 = Foundation.View
-		local v16 = {
+		local v18 = {
 			tag = {
 				["row align-y-center fill gap-small auto-y clip"] = true,
 				wrap = translationToggle ~= nil
@@ -416,8 +431,8 @@ local function CommentRowView(props)
 			})
 		end
 
-		local v17 = {
-			Metadata = createElement9(view8, v16, {
+		local v19 = {
+			Metadata = createElement9(view8, v18, {
 				Timestamp = timestamp2,
 				HeaderAction = headerAction2,
 				TranslationToggle = translationToggle2
@@ -438,12 +453,12 @@ local function CommentRowView(props)
 			})
 		end
 
-		v17.Reaction = reaction2
-		footer = createElement8(view7, v15, v17)
+		v19.Reaction = reaction2
+		footer = createElement8(view7, v17, v19)
 	end
 
-	v14.Footer = footer
-	children.TextColumn = createElement4(view4, v10, v14)
+	v16.Footer = footer
+	children.TextColumn = createElement4(view4, v12, v16)
 	local actionsMenu2
 
 	if not (FFlagMomentsCommentRowTrailingReaction or actionsMenu == nil or v2) then
@@ -460,7 +475,7 @@ local function CommentRowView(props)
 	children.ActionsMenu = actionsMenu2
 	local trailing
 
-	if v5 then
+	if v7 then
 		local createElement8 = React.createElement
 		local view7 = Foundation.View
 
@@ -468,7 +483,7 @@ local function CommentRowView(props)
 			onAbsoluteSizeChanged = nil
 		end
 
-		local v15 = {
+		local v17 = {
 			tag = "col align-x-right self-stretch auto-x",
 			LayoutOrder = 3,
 			onAbsoluteSizeChanged = onAbsoluteSizeChanged,
@@ -522,7 +537,7 @@ local function CommentRowView(props)
 			})
 		end
 
-		trailing = createElement8(view7, v15, {
+		trailing = createElement8(view7, v17, {
 			ActionsMenu = actionsMenu3,
 			ReactionTopSpacer = reactionTopSpacer,
 			Reaction = reaction2,
@@ -531,7 +546,7 @@ local function CommentRowView(props)
 	end
 
 	children.Trailing = trailing
-	v7.Content = createElement2(view2, v8, children)
+	v9.Content = createElement2(view2, v10, children)
 	local rowActionsMenu
 
 	if not (actionsMenu == nil or not v2 or state == nil) then
@@ -545,7 +560,7 @@ local function CommentRowView(props)
 		})
 	end
 
-	v7.RowActionsMenu = rowActionsMenu
+	v9.RowActionsMenu = rowActionsMenu
 	local deleteConfirmation2
 
 	if deleteConfirmation ~= nil then
@@ -556,8 +571,8 @@ local function CommentRowView(props)
 		})
 	end
 
-	v7.DeleteConfirmation = deleteConfirmation2
-	return createElement(view, v6, v7)
+	v9.DeleteConfirmation = deleteConfirmation2
+	return createElement(view, v8, v9)
 end
 
 return CommentRowView

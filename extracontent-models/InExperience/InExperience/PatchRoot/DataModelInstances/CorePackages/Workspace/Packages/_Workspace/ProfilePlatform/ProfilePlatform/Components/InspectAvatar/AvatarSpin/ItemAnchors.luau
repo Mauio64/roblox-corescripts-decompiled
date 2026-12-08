@@ -67,6 +67,43 @@ local v7 = {
 	rightFoot = { "RightFoot", "Right Leg" }
 }
 
+local v8 = {
+	torso = {
+		UpperTorso = true,
+		LowerTorso = true,
+		LeftUpperArm = true,
+		LeftLowerArm = true,
+		LeftHand = true,
+		RightUpperArm = true,
+		RightLowerArm = true,
+		RightHand = true,
+		Torso = true,
+		["Left Arm"] = true,
+		["Right Arm"] = true
+	},
+	legs = {
+		LowerTorso = true,
+		LeftUpperLeg = true,
+		LeftLowerLeg = true,
+		LeftFoot = true,
+		RightUpperLeg = true,
+		RightLowerLeg = true,
+		RightFoot = true,
+		["Left Leg"] = true,
+		["Right Leg"] = true
+	}
+}
+
+local v9 = { UpperTorso = true, Torso = true }
+
+local function markFrontOnly(items) -- 3 equivalent calls inferred from this helper
+	for _, item in items do
+		item.frontOnly = true
+	end
+
+	return items
+end
+
 local function findBodyPart(instance, p: string)
 	for _, childName in v7[p] do
 		local part = instance:FindFirstChild(childName)
@@ -79,37 +116,38 @@ local function findBodyPart(instance, p: string)
 	return nil
 end
 
-local function surfaceAnchors(bodyPart, items, target)
+local function surfaceAnchors(bodyPart, items, target, covers)
 	local result = {}
 
 	for _, item in items do
 		local normal = item.normal
-		local v8 = bodyPart.Size.Z / 2 + 0.05
+		local v10 = bodyPart.Size.Z / 2 + 0.05
 		table.insert(result, {
 			part = bodyPart,
-			offset = Vector3.new(0, 0, normal.Z * v8),
+			offset = Vector3.new(0, 0, normal.Z * v10),
 			normal = normal,
 			fullDegrees = item.fullDegrees,
 			zeroDegrees = item.zeroDegrees,
 			weight = item.weight,
-			target = target
+			target = target,
+			covers = covers
 		})
 	end
 
 	return result
 end
 
-local function regionAnchors(p, p2: string, p3, accessory) -- 5 equivalent calls inferred from this helper
+local function regionAnchors(p, p2: string, p3, accessory, p4) -- 3 equivalent calls inferred from this helper
 	local bodyPart = findBodyPart(p, p2)
 
 	if bodyPart then
-		return surfaceAnchors(bodyPart, p3, accessory or bodyPart)
+		return surfaceAnchors(bodyPart, p3, accessory or bodyPart, p4 or v8[p2])
 	end
 
 	return {}
 end
 
-local v8 = {
+local v10 = {
 	[Enum.AccessoryType.Jacket] = "torso",
 	[Enum.AccessoryType.Sweater] = "torso",
 	[Enum.AccessoryType.TShirt] = "torso",
@@ -122,6 +160,14 @@ local v8 = {
 	[Enum.AccessoryType.Eyebrow] = "head",
 	[Enum.AccessoryType.Eyelash] = "head"
 }
+local v11 = {
+	[Enum.AccessoryType.TShirt] = {
+		UpperTorso = true,
+		LowerTorso = true,
+		LeftUpperArm = true,
+		RightUpperArm = true
+	}
+}
 
 local function accessoryAnchors(instance, accessory)
 	local handle = accessory:FindFirstChild("Handle")
@@ -130,38 +176,36 @@ local function accessoryAnchors(instance, accessory)
 		return {}
 	end
 
-	local v9 = handle:FindFirstChildWhichIsA("WrapLayer") and accessory:IsA("Accessory") and v8[accessory.AccessoryType]
+	local v12 = handle:FindFirstChildWhichIsA("WrapLayer")
+		and accessory:IsA("Accessory")
+		and v10[accessory.AccessoryType]
 
-	if v9 then
-		local v10
-
-		if v9 == "head" then
-			v10 = { v }
-		else
-			v10 = { v, v2 }
+	if v12 then
+		if v12 == "head" then
+			return markFrontOnly(regionAnchors(instance, "head", { v }, accessory)) -- inferred equivalent call
 		end
 
-		return regionAnchors(instance, v9, v10, accessory) -- inferred equivalent call
+		return regionAnchors(instance, v12, { v, v2 }, accessory, v11[accessory.AccessoryType]) -- inferred equivalent call
 	else
 		local attachment = handle:FindFirstChildWhichIsA("Attachment")
-		local v10
+		local v13
 
 		if attachment then
-			v10 = v4[attachment.Name]
+			v13 = v4[attachment.Name]
 		end
 
 		local specialMesh = handle:FindFirstChildWhichIsA("SpecialMesh")
 		local offset = not specialMesh and Vector3.new(0, 0, 0) or specialMesh.Offset
 		local result = {}
 
-		for _, v11 in v10 or { v3 } do
+		for _, v14 in v13 or { v3 } do
 			table.insert(result, {
 				part = handle,
 				offset = offset,
-				normal = v11.normal,
-				fullDegrees = v11.fullDegrees,
-				zeroDegrees = v11.zeroDegrees,
-				weight = v11.weight,
+				normal = v14.normal,
+				fullDegrees = v14.fullDegrees,
+				zeroDegrees = v14.zeroDegrees,
+				weight = v14.weight,
 				target = accessory
 			})
 		end
@@ -205,13 +249,37 @@ local function anchorsForAsset(instance, p: number, p2: number?, callback)
 	end
 
 	if p2 == v5.Shirt then
-		return regionAnchors(instance, "torso", { v, v2 }) -- inferred equivalent call
+		local v12 = { v, v2 }
+		local bodyPart = findBodyPart(instance, "torso")
+
+		if bodyPart then
+			return surfaceAnchors(bodyPart, v12, bodyPart, v8.torso)
+		end
+
+		return {}
 	elseif p2 == v5.TShirt then
-		return regionAnchors(instance, "torso", { v }) -- inferred equivalent call
+		return markFrontOnly(regionAnchors(instance, "torso", { v }, nil, v9)) -- inferred equivalent call
 	elseif p2 == v5.Pants then
-		return regionAnchors(instance, "legs", { v, v2 }) -- inferred equivalent call
-	elseif p2 == v5.Face or p2 == v5.Head or p2 == v5.DynamicHead then
-		return regionAnchors(instance, "head", { v }) -- inferred equivalent call
+		local v12 = { v, v2 }
+		local bodyPart = findBodyPart(instance, "legs")
+
+		if bodyPart then
+			return surfaceAnchors(bodyPart, v12, bodyPart, v8.legs)
+		end
+
+		return {}
+	elseif p2 == v5.Face then
+		local bodyPart = findBodyPart(instance, "head")
+		return markFrontOnly(not bodyPart and {} or surfaceAnchors(bodyPart, { v }, bodyPart, v8.head)) -- inferred equivalent call
+	elseif p2 == v5.Head or p2 == v5.DynamicHead then
+		local v12 = { v }
+		local bodyPart = findBodyPart(instance, "head")
+
+		if bodyPart then
+			return surfaceAnchors(bodyPart, v12, bodyPart, v8.head)
+		end
+
+		return {}
 	else
 		if p2 == v5.Gear then
 			local tool = instance:FindFirstChildOfClass("Tool")
@@ -237,23 +305,23 @@ local function anchorsForAsset(instance, p: number, p2: number?, callback)
 end
 
 local function isBundlePartWorn(instance, id: number, assetType: number?): boolean -- 1 equivalent call inferred from this helper
-	local v9
+	local v12
 
 	if assetType then
-		v9 = v6[assetType]
+		v12 = v6[assetType]
 	end
 
-	if not v9 then
+	if not v12 then
 		return true
 	end
 
 	local humanoid = instance:FindFirstChildOfClass("Humanoid")
 	local humanoidDescription = humanoid and humanoid:FindFirstChildOfClass("HumanoidDescription")
-	return humanoidDescription ~= nil and humanoidDescription[v9] == id
+	return humanoidDescription ~= nil and humanoidDescription[v12] == id
 end
 
 function ItemAnchors.resolve(instance, items, callback)
-	local v9 = callback or function(p: number)
+	local v12 = callback or function(p: number)
 		return ItemAnchors.findAppliedAccessory(instance, p)
 	end
 
@@ -261,29 +329,29 @@ function ItemAnchors.resolve(instance, items, callback)
 
 	for _, item in items do
 		local id = item.id
-		local v10 = tonumber(id)
+		local v13 = tonumber(id)
 
-		if not (id and v10) then
+		if not (id and v13) then
 			continue
 		end
 
 		local anchors = {}
 
 		if item.itemType == "Bundle" then
-			for _, v11 in item.assetsInBundle or {} do
-				local id2 = tonumber(v11.id)
-				local assetType = tonumber(v11.assetType)
+			for _, v14 in item.assetsInBundle or {} do
+				local id2 = tonumber(v14.id)
+				local assetType = tonumber(v14.assetType)
 
 				if not (id2 and isBundlePartWorn(instance, id2, assetType)) then -- inferred equivalent call
 					continue
 				end
 
-				for _, v12 in anchorsForAsset(instance, id2, assetType, v9) do
-					table.insert(anchors, v12)
+				for _, v15 in anchorsForAsset(instance, id2, assetType, v12) do
+					table.insert(anchors, v15)
 				end
 			end
 		else
-			anchors = anchorsForAsset(instance, v10, tonumber(item.itemSubType), v9)
+			anchors = anchorsForAsset(instance, v13, tonumber(item.itemSubType), v12)
 		end
 
 		if #anchors > 0 then

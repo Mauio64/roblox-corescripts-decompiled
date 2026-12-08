@@ -15,6 +15,7 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/ToastNot
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/ToastNotification/Foundation")
 local useTokens = Foundation.Hooks.useTokens
 local normalizeFontFace = Foundation.Utility.normalizeFontFace
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/ToastNotification/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
 local defaultContentPadding = constants.DefaultContentPadding
 local defaultTextContentPadding = constants.DefaultTextContentPadding
@@ -69,7 +70,8 @@ return function(props)
 		TextXAlignment = Enum.TextXAlignment.Left,
 		LayoutOrder = 1,
 		FontFace = normalizeFontFace(v6.Typography.CaptionLarge.Font),
-		TextColor3 = v5.Theme.TextEmphasis.Color
+		TextColor3 = v5.Theme.TextEmphasis.Color,
+		testTag = fFlagLuaAppAddTestIdsForArrow and "data-testid=--toast-notification-title" or nil
 	}
 
 	local v11 = v9 and v9.label and {
@@ -80,7 +82,8 @@ return function(props)
 		AutomaticSize = Enum.AutomaticSize.Y,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		LayoutOrder = 2,
-		FontFace = normalizeFontFace(v6.Typography.BodySmall.Font)
+		FontFace = normalizeFontFace(v6.Typography.BodySmall.Font),
+		testTag = fFlagLuaAppAddTestIdsForArrow and "data-testid=--toast-notification-subtitle" or nil
 	}
 
 	local v12 = useNotificationCardData()

@@ -6,11 +6,16 @@ local Foundation = require(parent.Foundation)
 local normalizeFontFace = Foundation.Utility.normalizeFontFace
 local SharedFlags = require(parent.SharedFlags)
 local FFlagChatInputBarGuardInvalidUtf8 = SharedFlags.FFlagChatInputBarGuardInvalidUtf8
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagExpChatComposerTextWrap = SharedFlags2.FFlagExpChatComposerTextWrap
 local FFlagExpChatHidePlaceholderUnderOverlay = require(ChatUIPrimitives.Flags.FFlagExpChatHidePlaceholderUnderOverlay)
 local FFlagExpChatComposerKeepTrayEntryMounted = require(ChatUIPrimitives.Flags.FFlagExpChatComposerKeepTrayEntryMounted)
 
 local FFlagExpChatComposerKeepTrayEntryOnDisabledOverlay = require(ChatUIPrimitives.Flags.FFlagExpChatComposerKeepTrayEntryOnDisabledOverlay)
 local FFlagExpChatComposerReportFocusAfterPick = require(ChatUIPrimitives.Flags.FFlagExpChatComposerReportFocusAfterPick)
+local FFlagExpChatAutocompleteResyncKeyboardOnPick = require(ChatUIPrimitives.Flags.FFlagExpChatAutocompleteResyncKeyboardOnPick)
+
+local FFlagExpChatLegacyAutocompleteReportFocusAfterPick = require(ChatUIPrimitives.Flags.FFlagExpChatLegacyAutocompleteReportFocusAfterPick)
 
 local getTextLengthIfValidUtf8 = require(script.Parent.getTextLengthIfValidUtf8)
 local ChannelChip = require(script.Parent.ChannelChip)
@@ -351,6 +356,7 @@ local function renderComposer(props)
 	local v = props2.primary ~= nil
 	local v2 = not props.shouldReplaceDisabledContent
 	local v3 = props.sendButtonContainerWidth + 6
+	local textWrapped = FFlagExpChatComposerTextWrap and props2.textWrapped == true
 
 	local createElement = React.createElement
 	local view = Foundation.View
@@ -378,7 +384,7 @@ local function renderComposer(props)
 	local view3 = Foundation.View
 	local v6 = {
 		LayoutOrder = 2,
-		cornerRadius = UDim.new(0, tokens.Radius.Circle),
+		cornerRadius = UDim.new(0, textWrapped and 20 or tokens.Radius.Circle),
 		tag = "grow size-0 auto-y",
 		backgroundStyle = props.pillBackgroundStyle,
 		stroke = props.pillStroke,
@@ -396,10 +402,26 @@ local function renderComposer(props)
 	if not props.shouldReplaceDisabledContent then
 		local createElement4 = React.createElement
 		local view4 = Foundation.View
+		local anchorPoint
+
+		if textWrapped then
+			anchorPoint = Vector2.new(0, 0)
+		else
+			anchorPoint = Vector2.new(0, 0.5)
+		end
+
+		local position
+
+		if textWrapped then
+			position = UDim2.fromScale(0, 0)
+		else
+			position = UDim2.fromScale(0, 0.5)
+		end
+
 		local v7 = {
 			tag = "auto-y",
-			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.fromScale(0, 0.5),
+			AnchorPoint = anchorPoint,
+			Position = position,
 			ClipsDescendants = true,
 			Size = UDim2.new(1, -v3, 0, 0),
 			padding = {
@@ -448,42 +470,60 @@ local function renderComposer(props)
 		local textBoxContainer
 
 		if props.canChat then
-			textBoxContainer = React.createElement(
-				Foundation.View,
-				{
-					tag = "position-top-right anchor-top-right auto-y clip",
-					Size = props.reserveSize
-				},
-				{
-					TextBox = React.createElement("TextBox", {
-						AnchorPoint = Vector2.new(0, 0),
-						AutomaticSize = Enum.AutomaticSize.Y,
-						BackgroundTransparency = 1,
-						ClearTextOnFocus = false,
-						MaxVisibleGraphemes = props2.maximumCharacterLimit or -1,
-						FontFace = props2.fontFace or normalizeFontFace(tokens.Typography.BodyMedium.Font),
-						PlaceholderText = FFlagExpChatHidePlaceholderUnderOverlay and props2.centerOverlay ~= nil and props2.centerOverlayTextHidden and "" or props2.placeholderText or "",
-						PlaceholderColor3 = props.composerPlaceholderColor,
-						Size = UDim2.fromScale(1, 0),
-						Text = props2.defaultValue or "",
-						TextColor3 = props.textColor,
-						TextSize = fontSize,
-						TextTransparency = props2.centerOverlay ~= nil and props2.centerOverlayTextHidden and 1 or props.textTransparency,
-						TextWrapped = false,
-						TextXAlignment = Enum.TextXAlignment.Left,
-						TextYAlignment = Enum.TextYAlignment.Center,
-						TextEditable = props2.enableFocusedWrite ~= false,
-						ZIndex = 2,
-						[React.Change.Text] = props.onTextChanged,
-						[React.Event.ReturnPressedFromOnScreenKeyboard] = props.onReturnPressedFromOnScreenKeyboard,
-						[React.Event.Focused] = props.onFocused,
-						[React.Event.FocusLost] = props.onFocusLost,
-						ref = props.textBoxRef,
-						SelectionImageObject = props2.selectionImageObject,
-						Selectable = props2.selectionImageObject ~= nil or nil
-					})
-				}
-			)
+			local createElement5 = React.createElement
+			local view5 = Foundation.View
+			local v9 = {
+				tag = "position-top-right anchor-top-right auto-y clip",
+				Size = props.reserveSize
+			}
+
+			local createElement6 = React.createElement
+			local v10 = {}
+			v10.AnchorPoint = Vector2.new(0, 0)
+			v10.AutomaticSize = Enum.AutomaticSize.Y
+			v10.BackgroundTransparency = 1
+			v10.ClearTextOnFocus = false
+			v10.MaxVisibleGraphemes = props2.maximumCharacterLimit or -1
+			v10.FontFace = props2.fontFace or normalizeFontFace(tokens.Typography.BodyMedium.Font)
+			v10.PlaceholderText = FFlagExpChatHidePlaceholderUnderOverlay
+				and props2.centerOverlay ~= nil
+				and props2.centerOverlayTextHidden
+				and ""
+				or props2.placeholderText
+				or ""
+
+			v10.PlaceholderColor3 = props.composerPlaceholderColor
+			local size
+
+			if textWrapped then
+				size = UDim2.new(1, 0, 0, 20)
+			else
+				size = UDim2.fromScale(1, 0)
+			end
+
+			v10.Size = size
+
+			v10.Text = props2.defaultValue or ""
+			v10.TextColor3 = props.textColor
+			v10.TextSize = fontSize
+			v10.TextTransparency = props2.centerOverlay ~= nil and props2.centerOverlayTextHidden and 1
+				or props.textTransparency
+			v10.TextWrapped = textWrapped
+			v10.TextXAlignment = Enum.TextXAlignment.Left
+			v10.TextYAlignment = Enum.TextYAlignment.Center
+			v10.TextEditable = props2.enableFocusedWrite ~= false
+			v10.ZIndex = 2
+
+			v10[React.Change.Text] = props.onTextChanged
+			v10[React.Event.ReturnPressedFromOnScreenKeyboard] = props.onReturnPressedFromOnScreenKeyboard
+			v10[React.Event.Focused] = props.onFocused
+			v10[React.Event.FocusLost] = props.onFocusLost
+			v10.ref = props.textBoxRef
+			v10.SelectionImageObject = props2.selectionImageObject
+			v10.Selectable = props2.selectionImageObject ~= nil or nil
+			textBoxContainer = createElement5(view5, v9, {
+				TextBox = createElement6("TextBox", v10)
+			})
 		end
 
 		v8.TextBoxContainer = textBoxContainer
@@ -616,19 +656,27 @@ local function ChatInputBarView(props)
 	local ref = React.useRef(nil)
 	local textBoxRef = props.textBoxRef or ref
 	local ref2 = React.useRef(nil)
-	local autocomplete = useChatAutocompleteEngine(textBoxRef, props.autocomplete)
 
-	local autocompleteOptions = props.autocompleteOptions
+	local autocomplete = props.autocomplete
 	local v
 
-	if FFlagExpChatComposerReportFocusAfterPick then
+	if FFlagExpChatLegacyAutocompleteReportFocusAfterPick or FFlagExpChatAutocompleteResyncKeyboardOnPick then
 		v = props.onFocusGained
 	end
 
-	local v2 = useAutocompleteSources(textBoxRef, autocompleteOptions, nil, v)
+	local autocomplete2 = useChatAutocompleteEngine(textBoxRef, autocomplete, v)
+
+	local autocompleteOptions = props.autocompleteOptions
+	local v2
+
+	if FFlagExpChatComposerReportFocusAfterPick or FFlagExpChatAutocompleteResyncKeyboardOnPick then
+		v2 = props.onFocusGained
+	end
+
+	local v3 = useAutocompleteSources(textBoxRef, autocompleteOptions, nil, v2)
 
 	if props.autocompleteOptions ~= nil then
-		autocomplete = v2
+		autocomplete2 = v3
 	end
 
 	local ref3 = React.useRef(props.defaultValue or "")
@@ -636,36 +684,36 @@ local function ChatInputBarView(props)
 		return (props.defaultValue or "") == ""
 	end)
 
-	local v3, v4 = React.useBinding(0)
+	local v4, v5 = React.useBinding(0)
 
 	local onChannelChipAbsoluteSizeChanged = React.useCallback(function(p)
-		v4(p.AbsoluteSize.X)
+		v5(p.AbsoluteSize.X)
 	end, {})
 
 	local size_200 = tokens.Size.Size_200
 	local composerLayout = props.composerLayout == true
 	local reserveSize = React.useMemo(function()
 		if composerLayout then
-			return v3:map(function(p: number)
-				local v5 = not (p > 0) and 0 or p + size_200
-				return UDim2.new(1, -v5, 0, 0)
+			return v4:map(function(p: number)
+				local v6 = not (p > 0) and 0 or p + size_200
+				return UDim2.new(1, -v6, 0, 0)
 			end)
 		end
 
-		return v3:map(function(p: number)
+		return v4:map(function(p: number)
 			return UDim2.new(1, -(p + size_200), 0, 0)
 		end)
-	end, { v3, size_200, composerLayout })
+	end, { v4, size_200, composerLayout })
 
 	local onSendActivated = React.useCallback(function()
 		local current = textBoxRef.current
-		local v5 = not current and "" or current.Text
+		local v6 = not current and "" or current.Text
 
-		if v5 == "" then
+		if v6 == "" then
 			return
 		end
 
-		onSend(v5)
+		onSend(v6)
 
 		if current then
 			current.Text = ""
@@ -698,9 +746,9 @@ local function ChatInputBarView(props)
 					ref3.current = text
 				end
 			else
-				local v5 = utf8.nfcnormalize(text)
+				local v6 = utf8.nfcnormalize(text)
 
-				if maximumCharacterLimit < (utf8.len(v5) or #v5) then
+				if maximumCharacterLimit < (utf8.len(v6) or #v6) then
 					p.Text = ref3.current
 					return
 				end
@@ -715,8 +763,8 @@ local function ChatInputBarView(props)
 			onChange(text)
 		end
 
-		autocomplete.onTextChanged(text)
-	end, { onChange, maximumCharacterLimit, autocomplete.onTextChanged })
+		autocomplete2.onTextChanged(text)
+	end, { onChange, maximumCharacterLimit, autocomplete2.onTextChanged })
 
 	local onFocused = React.useCallback(function()
 		if props.onFocusGained then
@@ -724,26 +772,26 @@ local function ChatInputBarView(props)
 		end
 	end, { props.onFocusGained })
 
-	local v5 = React.useCallback(function(p)
+	local v6 = React.useCallback(function(p)
 		if props.autocompleteOptions ~= nil then
 			setState(p.Text == "")
 		end
 	end, { props.autocompleteOptions })
 
 	local onCommitSelection = React.useCallback(function(p: number)
-		autocomplete.commitSelection(p)
+		autocomplete2.commitSelection(p)
 		local current = textBoxRef.current
 
 		if current ~= nil then
-			v5(current)
+			v6(current)
 		end
-	end, { autocomplete.commitSelection, textBoxRef, v5 })
+	end, { autocomplete2.commitSelection, textBoxRef, v6 })
 
 	local onFocusLost = React.useCallback(function(_, flag: boolean)
 		local current = textBoxRef.current
 
-		if current and autocomplete.interceptSend(current, flag) then
-			v5(current)
+		if current and autocomplete2.interceptSend(current, flag) then
+			v6(current)
 		elseif flag then
 			onSendActivated()
 		end
@@ -751,7 +799,7 @@ local function ChatInputBarView(props)
 		if props.onFocusLost then
 			props.onFocusLost()
 		end
-	end, { onSendActivated, props.onFocusLost, textBoxRef, autocomplete.interceptSend, v5 })
+	end, { onSendActivated, props.onFocusLost, textBoxRef, autocomplete2.interceptSend, v6 })
 
 	React.useEffect(function()
 		if not canLocalUserChat then
@@ -759,46 +807,46 @@ local function ChatInputBarView(props)
 		end
 	end, { canLocalUserChat })
 
-	local v6 = useExpressionTray(props.expressionTray)
-	local v7, trayOverlay
+	local v7 = useExpressionTray(props.expressionTray)
+	local v8, trayOverlay
 
-	if not (v6 == nil or not v6.isVisible) then
-		v7 = React.createElement(ExpressionTrayView, withVariant(v6, "entry")) -- inferred equivalent call
-		trayOverlay = React.createElement(ExpressionTrayView, withVariant(v6, "overlay")) -- inferred equivalent call
+	if not (v7 == nil or not v7.isVisible) then
+		v8 = React.createElement(ExpressionTrayView, withVariant(v7, "entry")) -- inferred equivalent call
+		trayOverlay = React.createElement(ExpressionTrayView, withVariant(v7, "overlay")) -- inferred equivalent call
 	end
 
-	local leadingAddon = if v7 == nil then props.leftAddon else v7
+	local leadingAddon = if v8 == nil then props.leftAddon else v8
 	local hasLeadingAction = leadingAddon ~= nil
 	local showLeadingAction
 
 	if FFlagExpChatComposerKeepTrayEntryOnDisabledOverlay then
-		showLeadingAction = hasLeadingAction and state and (v7 ~= nil or not shouldReplaceDisabledContent)
+		showLeadingAction = hasLeadingAction and state and (v8 ~= nil or not shouldReplaceDisabledContent)
 	else
 		showLeadingAction = hasLeadingAction and state and not shouldReplaceDisabledContent
 	end
 
 	if FFlagExpChatComposerKeepTrayEntryMounted then
-		local v8
+		local v9
 
-		if props.composerLayout == true and v6 ~= nil then
-			v8 = v6.isOpen and not showLeadingAction
+		if props.composerLayout == true and v7 ~= nil then
+			v9 = v7.isOpen and not showLeadingAction
 		else
-			v8 = false
+			v9 = false
 		end
 
 		local onPressedOutside
 
-		if v6 == nil then
+		if v7 == nil then
 			onPressedOutside = nil
 		else
-			onPressedOutside = v6.onPressedOutside
+			onPressedOutside = v7.onPressedOutside
 		end
 
 		React.useEffect(function()
-			if v8 and onPressedOutside ~= nil then
+			if v9 and onPressedOutside ~= nil then
 				onPressedOutside()
 			end
-		end, { v8, onPressedOutside })
+		end, { v9, onPressedOutside })
 	end
 
 	assert(
@@ -806,7 +854,7 @@ local function ChatInputBarView(props)
 		"Pass autocomplete or autocompleteOptions, not both"
 	)
 
-	local v8 = {
+	local v9 = {
 		tokens = tokens,
 		props = props,
 		leadingAddon = leadingAddon,
@@ -829,7 +877,7 @@ local function ChatInputBarView(props)
 		textBoxRef = textBoxRef,
 		barContainerRef = ref2,
 		reserveSize = reserveSize,
-		autocomplete = autocomplete,
+		autocomplete = autocomplete2,
 		sendButtonContainerWidth = 30,
 		onChannelChipAbsoluteSizeChanged = onChannelChipAbsoluteSizeChanged,
 		onSendActivated = onSendActivated,
@@ -841,10 +889,10 @@ local function ChatInputBarView(props)
 	}
 
 	if props.composerLayout == true then
-		return renderComposer(v8)
+		return renderComposer(v9)
 	end
 
-	return renderLegacy(v8)
+	return renderLegacy(v9)
 end
 
 return React.memo(ChatInputBarView)

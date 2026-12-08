@@ -15,7 +15,7 @@ game:DefineFastInt("MomentsPublishedPostPollIntervalSeconds", 10)
 game:DefineFastInt("MomentsPublishedPostMaxPollAttempts", 30)
 
 local logger = nil
-local function getLogger() -- 14 equivalent calls inferred from this helper
+local function getLogger() -- 15 equivalent calls inferred from this helper
 	if logger == nil then
 		local Loggers = require(parent.Loggers)
 		logger = Loggers.Logger:new("Moments.Upload")
@@ -443,14 +443,26 @@ local function createPublishedPostResolver(p, options)
 								local v12 = false
 
 								for _, v13 in v2.getPendingUserMoments(false)[v8] or {} do
-									if v13.moment.momentId == p2 then
-										if v13.publishedMoment ~= nil then
-											return v13.publishedMoment
-										end
-
-										v12 = true
-										break
+									if v13.moment.momentId ~= p2 then
+										continue
 									end
+
+									if v13.publishedMoment ~= nil then
+										return v13.publishedMoment
+									end
+
+									if SharedFlags.FFlagMomentsPostFeedbackM2 and v13.status == "Moderated" then
+										getLogger():debug( -- inferred equivalent call
+											"event=published_post_unresolved resolverId={} reason=moderated attempt={}",
+											tostring(v3),
+											(tostring(count3))
+										)
+
+										return nil
+									end
+
+									v12 = true
+									break
 								end
 
 								if not v12 then

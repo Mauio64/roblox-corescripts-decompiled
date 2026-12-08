@@ -8,6 +8,7 @@ return {
 		JestConfigs.setupFiles.LogHandler,
 		JestConfigs.setupFiles.UIBloxInitializer,
 		JestConfigs.setupFiles.createPromiseRejectionHandler(),
+		JestConfigs.setupFiles.RemoveLeakedScreenGuis,
 		JestConfigs.setupFiles.RetryTimes
 	}
 }

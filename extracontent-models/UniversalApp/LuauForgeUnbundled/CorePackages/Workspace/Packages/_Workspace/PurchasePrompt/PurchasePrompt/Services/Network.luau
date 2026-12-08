@@ -28,7 +28,7 @@ local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Pu
 local fFlagUseGetGamePassOwnershipApi = SharedFlags.FFlagUseGetGamePassOwnershipApi
 
 local fFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow = SharedFlags.FFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow
-local fFlagEnablePurchasePayloadInExperienceShop = SharedFlags.FFlagEnablePurchasePayloadInExperienceShop
+local engineFeatureEnablePurchasePayload = SharedFlags.EngineFeatureEnablePurchasePayload
 local fFlagEnableMarketplacePurchaseDeepLinkAttribution = SharedFlags.FFlagEnableMarketplacePurchaseDeepLinkAttribution
 local FFlagRefreshPriceOnRetryAfterUpsell = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Flags/FFlagRefreshPriceOnRetryAfterUpsell")
 local fFlagPurchasePromptFetchCartPricingForLooks = SharedFlags.FFlagPurchasePromptFetchCartPricingForLooks
@@ -145,10 +145,10 @@ local function performPurchase(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p1
 				p9,
 				p10,
 				p11,
-				if fFlagEnablePurchasePayloadInExperienceShop then p12 else nil,
+				if engineFeatureEnablePurchasePayload then p12 else nil,
 				p13
 			)
-		elseif fFlagEnablePurchasePayloadInExperienceShop then
+		elseif engineFeatureEnablePurchasePayload then
 			return MarketplaceService:PerformPurchase(
 				p2,
 				p3,
@@ -209,7 +209,7 @@ end
 
 local function performCreatorStorePurchase(p2, p3)
 	local success, result = pcall(function()
-		return CreatorStoreService:performCreatorStorePurchase(p2, p3)
+		return CreatorStoreService:PerformCreatorStorePurchase(p2, p3)
 	end)
 
 	if success or isGenericChallengeResponse(result) then
@@ -220,11 +220,11 @@ local function performCreatorStorePurchase(p2, p3)
 end
 
 local function getAssetInfo(p2)
-	return CreatorStoreService:getAssetInfoAsync(p2)
+	return CreatorStoreService:GetAssetInfoAsync(p2)
 end
 
 local function getCreatorStoreProductInfo(p2, p3)
-	return CreatorStoreService:getCreatorStoreProductInfoAsync(p2, p3)
+	return CreatorStoreService:GetCreatorStoreProductInfoAsync(p2, p3)
 end
 
 local function loadAssetForEquip(p2)

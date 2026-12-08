@@ -11,7 +11,7 @@ return function(p2, p3, p4, p5, p6)
 		current_emote_id = p6
 	})
 
-	return (p2 or default)(`{module}/v1/set-messages-reactions`, "POST", {
+	return (p2 or default)(`{module}/v1/set-message-reaction`, "POST", {
 		postBody = jsonEncode
 	})
 end

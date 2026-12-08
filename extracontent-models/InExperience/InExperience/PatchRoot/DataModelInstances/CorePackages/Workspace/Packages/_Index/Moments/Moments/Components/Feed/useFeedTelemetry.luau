@@ -9,10 +9,18 @@ local NavigationDestinationType = require(Moments.Enums.NavigationDestinationTyp
 
 local FFlagMomentsFixRecommendationImpressionLifecycle = require(Moments.Flags.FFlagMomentsFixRecommendationImpressionLifecycle)
 local FFlagMomentsNavigationEvent = require(Moments.Flags.FFlagMomentsNavigationEvent)
+local FFlagMomentsEndDwellWhenAppHidden = require(Moments.Flags.FFlagMomentsEndDwellWhenAppHidden)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagMomentsDeferAvatarPostsHydration = SharedFlags.FFlagMomentsDeferAvatarPostsHydration
 
 local HttpService = game:GetService("HttpService")
 
-local function mintViewId() -- 2 equivalent calls inferred from this helper
+local function isAway(current) -- 3 equivalent calls inferred from this helper
+	local getIsAway = current.getIsAway
+	return getIsAway ~= nil and getIsAway(false)
+end
+
+local function mintViewId() -- 3 equivalent calls inferred from this helper
 	return HttpService:GenerateGUID(false)
 end
 
@@ -24,7 +32,7 @@ local function resolvePagerDestination(current, p: string?, p2: number) -- 1 equ
 	return current.destination
 end
 
-local function useFeedTelemetry(p, data)
+local function useFeedTelemetry(pager, data)
 	local active = data.active
 
 	local ref = React.useRef(nil)
@@ -51,8 +59,21 @@ local function useFeedTelemetry(p, data)
 
 	local ref14 = React.useRef(active)
 	ref14.current = active
+	local ref15
 
-	local flushView = React.useCallback(function(p2)
+	if FFlagMomentsEndDwellWhenAppHidden then
+		ref15 = React.useRef({ getIsAway = data.getIsAway, pager = pager, visible = true })
+	else
+		ref15 = nil
+	end
+
+	if FFlagMomentsEndDwellWhenAppHidden then
+		ref15.current.getIsAway = data.getIsAway
+		ref15.current.pager = pager
+		ref15.current.visible = data.visible ~= false
+	end
+
+	local flushView = React.useCallback(function(p)
 		local current = ref.current
 
 		if current == nil then
@@ -88,7 +109,7 @@ local function useFeedTelemetry(p, data)
 				viewId = current3,
 				durationSeconds = current2,
 				itemPosition = ref2.current,
-				destination = p2 or NavigationDestinationType.Unknown
+				destination = p or NavigationDestinationType.Unknown
 			})
 		end
 
@@ -96,8 +117,8 @@ local function useFeedTelemetry(p, data)
 	end, {})
 
 	React.useEffect(function()
-		local effect = Signals.createEffect(function(p2)
-			local currentItem = p.getCurrentItem(p2)
+		local effect = Signals.createEffect(function(p)
+			local currentItem = pager.getCurrentItem(p)
 			local v
 
 			if FFlagMomentsNavigationEvent then
@@ -110,9 +131,20 @@ local function useFeedTelemetry(p, data)
 					v2 = current.itemId
 				end
 
-				v = resolvePagerDestination(current2, v2, p.getCurrentIndex(false)) -- inferred equivalent call
+				v = resolvePagerDestination(current2, v2, pager.getCurrentIndex(false)) -- inferred equivalent call
 
 				ref6.current = nil
+			end
+
+			local current2
+
+			if FFlagMomentsDeferAvatarPostsHydration and currentItem ~= nil then
+				current2 = ref9.current(currentItem, p)
+				local current = ref.current
+
+				if current ~= nil and current2 ~= nil and current.itemId == current2.itemId then
+					return
+				end
 			end
 
 			flushView(v)
@@ -126,26 +158,28 @@ local function useFeedTelemetry(p, data)
 				and ref14.current
 				and ref11.current
 			then
-				ref11.current(p.getCurrentIndex(false))
+				ref11.current(pager.getCurrentIndex(false))
 			end
 
-			local current = ref9.current(currentItem)
+			if not FFlagMomentsDeferAvatarPostsHydration then
+				current2 = ref9.current(currentItem)
+			end
 
-			if current == nil then
+			if current2 == nil then
 				return
 			end
 
-			ref.current = current
+			ref.current = current2
 
-			ref2.current = p.getCurrentIndex(false)
+			ref2.current = pager.getCurrentIndex(false)
 			ref3.current = 0
-			local current2
+			local current
 
 			if FFlagMomentsNavigationEvent then
-				current2 = mintViewId() -- inferred equivalent call
+				current = mintViewId() -- inferred equivalent call
 			end
 
-			ref5.current = current2
+			ref5.current = current
 			local current3
 
 			if ref14.current then
@@ -154,7 +188,10 @@ local function useFeedTelemetry(p, data)
 
 			ref4.current = current3
 
-			if ref14.current and ref10.current then
+			if FFlagMomentsEndDwellWhenAppHidden and isAway(ref15.current) then -- inferred equivalent call
+				ref4.current = nil
+				ref15.current.pendingBegin = currentItem
+			elseif ref14.current and ref10.current then
 				ref10.current(currentItem)
 			end
 		end)
@@ -162,12 +199,12 @@ local function useFeedTelemetry(p, data)
 			effect()
 			flushView()
 		end
-	end, { p, flushView })
+	end, { pager, flushView })
 
 	React.useEffect(function()
 		if active then
 			if FFlagMomentsFixRecommendationImpressionLifecycle and ref.current == nil then
-				local currentItem = p.getCurrentItem(false)
+				local currentItem = pager.getCurrentItem(false)
 
 				if currentItem == nil then
 					return
@@ -180,9 +217,14 @@ local function useFeedTelemetry(p, data)
 				end
 
 				ref.current = current
-				ref2.current = p.getCurrentIndex(false)
+				ref2.current = pager.getCurrentIndex(false)
 				ref3.current = 0
 				ref4.current = os.clock()
+
+				if FFlagMomentsEndDwellWhenAppHidden and isAway(ref15.current) then -- inferred equivalent call
+					ref4.current = nil
+				end
+
 				local current2
 
 				if FFlagMomentsNavigationEvent then
@@ -192,6 +234,10 @@ local function useFeedTelemetry(p, data)
 				ref5.current = current2
 			elseif ref.current ~= nil and ref4.current == nil then
 				ref4.current = os.clock()
+
+				if FFlagMomentsEndDwellWhenAppHidden and isAway(ref15.current) then -- inferred equivalent call
+					ref4.current = nil
+				end
 			end
 		elseif FFlagMomentsFixRecommendationImpressionLifecycle then
 			flushView(ref13.current)
@@ -199,15 +245,85 @@ local function useFeedTelemetry(p, data)
 			ref3.current += os.clock() - ref4.current
 			ref4.current = nil
 		end
-	end, { active, p, flushView })
+	end, { active, pager, flushView })
+
+	if FFlagMomentsEndDwellWhenAppHidden then
+		local getIsAway = data.getIsAway
+
+		React.useEffect(function()
+			if getIsAway == nil then
+				return
+			end
+
+			local current = ref15.current
+			local function beginView(currentItem) -- 1 equivalent call inferred from this helper
+				if ref14.current and current.visible and ref10.current then
+					ref10.current(currentItem)
+				end
+			end
+			local function openOnReturn()
+				local pendingBegin = current.pendingBegin
+				current.pendingBegin = nil
+
+				if ref.current == nil then
+					local pager2 = current.pager
+					local currentItem = pager2.getCurrentItem(false)
+
+					if currentItem == nil then
+						return
+					end
+
+					local current2 = ref9.current(currentItem)
+
+					if current2 == nil then
+						return
+					end
+
+					ref.current = current2
+					ref2.current = pager2.getCurrentIndex(false)
+					ref3.current = 0
+					local current3
+
+					if ref14.current then
+						current3 = os.clock()
+					end
+
+					ref4.current = current3
+					local current4
+
+					if FFlagMomentsNavigationEvent then
+						current4 = mintViewId() -- inferred equivalent call
+					end
+
+					ref5.current = current4
+					beginView(currentItem) -- inferred equivalent call
+				else
+					if ref4.current == nil and ref14.current then
+						ref4.current = os.clock()
+					end
+
+					if pendingBegin ~= nil and ref14.current and current.visible and ref10.current then
+						ref10.current(pendingBegin)
+					end
+				end
+			end
+			local observeAway = require(parent.AppAttention.observeAway)
+			return observeAway(getIsAway, {
+				onLeave = function()
+					flushView(NavigationDestinationType.Exit)
+				end,
+				onReturn = openOnReturn
+			})
+		end, { getIsAway })
+	end
 
 	return {
 		flushView = flushView,
 		getViewId = function()
 			return ref5.current
 		end,
-		noteUserStep = function(p2: number, toIndex: number)
-			local v = toIndex - p2
+		noteUserStep = function(p: number, toIndex: number)
+			local v = toIndex - p
 
 			if v ~= 1 and v ~= -1 then
 				ref6.current = nil

@@ -21,7 +21,6 @@ local EntryFrameView = PlayerList.Presentation.EntryFrameView
 local StatEntryContainer = require(parent2.Components.Container.StatEntryContainer)
 
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagPlayerListFixLeaderstatsStacking = SharedFlags.FFlagPlayerListFixLeaderstatsStacking
 local FFlagFontFacePlayerList = SharedFlags.FFlagFontFacePlayerList
 local FFlagEnableMobilePlayerListOnConsole = PlayerList.Flags.FFlagEnableMobilePlayerListOnConsole
 local FFlagPlayerListContrastingTeamText = PlayerList.Flags.FFlagPlayerListContrastingTeamText
@@ -133,11 +132,8 @@ local function TeamEntryView(props)
 	local overlayStyle = { Color = Color3.new(1, 1, 1), Transparency = 1 }
 
 	local maxLeaderstats = v.MaxLeaderstats
-	local v4
 
-	if FFlagPlayerListFixLeaderstatsStacking then
-		v4 = SignalsReact.useSignalState(props.gameStats.getAllData)
-	end
+	local v4 = SignalsReact.useSignalState(props.gameStats.getAllData)
 
 	if isSmallTouchDevice then
 		local children = {}
@@ -190,41 +186,19 @@ local function TeamEntryView(props)
 			})
 		})
 
-		if FFlagPlayerListFixLeaderstatsStacking then
-			for k, v6 in v4 do
-				if maxLeaderstats < v6.order(false) then
-					continue
-				end
-
-				local data = props.teamStats.getData(k, false)
-				children["GameStat_" .. k] = React.createElement(StatEntryContainer, {
-					statName = k,
-					stat = data,
-					isTeamEntry = true,
-					showStatTitle = false,
-					textStyle = textStyle
-				})
+		for k, v6 in v4 do
+			if maxLeaderstats < v6.order(false) then
+				continue
 			end
-		elseif
-			props.gameStatsCount
-			and props.teamStatsCount
-			and props.gameStatsCount > 0
-			and props.teamStatsCount >= 0
-		then
-			props.gameStats.iterateData(function(statName, p)
-				if maxLeaderstats < p.order(false) then
-					return
-				end
 
-				local data = props.teamStats.getData(statName, false)
-				children["GameStat_" .. statName] = React.createElement(StatEntryContainer, {
-					statName = statName,
-					stat = data,
-					isTeamEntry = true,
-					showStatTitle = false,
-					textStyle = textStyle
-				})
-			end, false)
+			local data = props.teamStats.getData(k, false)
+			children["GameStat_" .. k] = React.createElement(StatEntryContainer, {
+				statName = k,
+				stat = data,
+				isTeamEntry = true,
+				showStatTitle = false,
+				textStyle = textStyle
+			})
 		end
 
 		return React.createElement("Frame", {
@@ -236,12 +210,13 @@ local function TeamEntryView(props)
 			GroupTransparency = nil
 		}, children)
 	else
-		local children = {}
 		local padding
 
 		if isDirectionalPreferred then
 			padding = UDim.new(0, v.PlayerEntryPadding)
 		end
+
+		local children = {}
 
 		children.UIListLayout = React.createElement("UIListLayout", {
 			SortOrder = Enum.SortOrder.LayoutOrder,
@@ -323,47 +298,22 @@ local function TeamEntryView(props)
 		})
 		children.NameFrame = createElement("Frame", v5, v6)
 
-		if FFlagPlayerListFixLeaderstatsStacking then
-			for k, v9 in v4 do
-				if maxLeaderstats < v9.order(false) then
-					continue
-				end
-
-				local data = props.teamStats.getData(k, false)
-				children["GameStat_" .. k] = React.createElement(StatEntryContainer, {
-					statName = k,
-					stat = data,
-					isTeamEntry = true,
-					showStatTitle = false,
-					backgroundStyle = backgroundStyle,
-					overlayStyle = overlayStyle,
-					doubleOverlay = false,
-					textStyle = textStyle
-				})
+		for k, v9 in v4 do
+			if maxLeaderstats < v9.order(false) then
+				continue
 			end
-		elseif
-			props.gameStatsCount
-			and props.teamStatsCount
-			and props.gameStatsCount > 0
-			and props.teamStatsCount >= 0
-		then
-			props.gameStats.iterateData(function(statName, p)
-				if maxLeaderstats < p.order(false) then
-					return
-				end
 
-				local data = props.teamStats.getData(statName, false)
-				children["GameStat_" .. statName] = React.createElement(StatEntryContainer, {
-					statName = statName,
-					stat = data,
-					isTeamEntry = true,
-					showStatTitle = false,
-					backgroundStyle = backgroundStyle,
-					overlayStyle = overlayStyle,
-					doubleOverlay = false,
-					textStyle = textStyle
-				})
-			end, false)
+			local data = props.teamStats.getData(k, false)
+			children["GameStat_" .. k] = React.createElement(StatEntryContainer, {
+				statName = k,
+				stat = data,
+				isTeamEntry = true,
+				showStatTitle = false,
+				backgroundStyle = backgroundStyle,
+				overlayStyle = overlayStyle,
+				doubleOverlay = false,
+				textStyle = textStyle
+			})
 		end
 
 		if not isDirectionalPreferred then

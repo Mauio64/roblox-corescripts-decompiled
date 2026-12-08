@@ -23,8 +23,9 @@ local SharedFlags4 = require(parent.SharedFlags)
 local FFlagLuaAppGameEventsTelemetryServiceShadowTraffic = SharedFlags4.FFlagLuaAppGameEventsTelemetryServiceShadowTraffic
 local SharedFlags5 = require(parent.SharedFlags)
 local FFlagLuaAppContinueSortInstantPlay = SharedFlags5.FFlagLuaAppContinueSortInstantPlay
+
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagLuaAppDemoModePlayButtonTelemetry = SharedFlags6.FFlagLuaAppDemoModePlayButtonTelemetry
+local FFlagEnableExperienceInviteCardJoinAnalytics = SharedFlags6.FFlagEnableExperienceInviteCardJoinAnalytics
 
 local defineFastInt = game:DefineFastInt("LuaAppGamePlayIntentEventThrottlingHundredthsPercent", 10000)
 
@@ -66,8 +67,7 @@ local strictInterface = t.strictInterface({
 	pageName = t.optional(t.string)
 })
 
-local strictInterface2 = t.strictInterface
-local v3 = {
+local strictInterface2 = t.strictInterface({
 	placeId = t.union(t.string, t.number),
 	rootPlaceId = t.union(t.number, t.string),
 	referralSource = t.optional(t.string),
@@ -76,19 +76,10 @@ local v3 = {
 	tileType = t.optional(t.string),
 	nativeAdData = t.optional(t.string),
 	pageName = t.optional(t.string),
-	actionType = 0
-}
-local actionType
-
-if FFlagLuaAppDemoModePlayButtonTelemetry then
 	actionType = t.optional(t.string)
-end
+})
 
-v3.actionType = actionType
-local playButton = strictInterface2(v3)
-
-local strictInterface3 = t.strictInterface
-local v4 = {
+local strictInterface3 = t.strictInterface({
 	placeId = t.string,
 	rootPlaceId = t.number,
 	universeId = t.string,
@@ -110,19 +101,10 @@ local v4 = {
 	sortSubId = t.optional(t.string),
 	tileType = t.string,
 	analyticsData = t.optional(t.table),
-	actionType = 0
-}
-local actionType2
+	actionType = t.optional(t.string)
+})
 
-if FFlagLuaAppDemoModePlayButtonTelemetry then
-	actionType2 = t.optional(t.string)
-end
-
-v4.actionType = actionType2
-local v5 = strictInterface3(v4)
-
-local strictInterface4 = t.strictInterface
-local v6 = {
+local strictInterface4 = t.strictInterface({
 	placeId = t.string,
 	rootPlaceId = t.number,
 	universeId = t.string,
@@ -138,16 +120,8 @@ local v6 = {
 	positionInRow = t.optional(t.number),
 	rowNumber = t.optional(t.number),
 	feedRowNumber = t.optional(t.number),
-	actionType = 0
-}
-local actionType3
-
-if FFlagLuaAppDemoModePlayButtonTelemetry then
-	actionType3 = t.optional(t.string)
-end
-
-v6.actionType = actionType3
-local v7 = strictInterface4(v6)
+	actionType = t.optional(t.string)
+})
 
 local strictInterface5 = t.strictInterface({
 	placeId = t.string,
@@ -172,6 +146,17 @@ local strictInterface7 = t.strictInterface({
 	conversationId = t.optional(t.string),
 	pageName = t.optional(t.string)
 })
+local v3
+
+if FFlagEnableExperienceInviteCardJoinAnalytics then
+	v3 = t.strictInterface({
+		placeId = t.string,
+		rootPlaceId = t.number,
+		universeId = t.string,
+		joinAttemptId = t.optional(t.string),
+		conversationId = t.optional(t.string)
+	})
+end
 
 local strictInterface8 = t.strictInterface({
 	placeId = t.union(t.string, t.number),
@@ -191,8 +176,7 @@ local strictInterface9 = t.strictInterface({
 	joinAttemptId = t.string
 })
 
-local strictInterface10 = t.strictInterface
-local v8 = {
+local strictInterface10 = t.strictInterface({
 	placeId = t.string,
 	rootPlaceId = t.number,
 	universeId = t.string,
@@ -205,20 +189,12 @@ local v8 = {
 	nativeAdData = t.optional(t.string),
 	pageName = t.optional(t.string),
 	tileType = t.string,
-	actionType = 0
-}
-local actionType4
-
-if FFlagLuaAppDemoModePlayButtonTelemetry then
-	actionType4 = t.optional(t.string)
-end
-
-v8.actionType = actionType4
-local v9 = strictInterface10(v8)
-local v10
+	actionType = t.optional(t.string)
+})
+local v4
 
 if FFlagTraversalHistoryDiscoveryTelemetry then
-	v10 = t.strictInterface({
+	v4 = t.strictInterface({
 		placeId = t.string,
 		universeId = t.string,
 		sortEntryIndex = t.string,
@@ -226,33 +202,43 @@ if FFlagTraversalHistoryDiscoveryTelemetry then
 	})
 end
 
-local v11 = {
-	PlayButton = playButton,
-	[Constants.Context.ExperienceTile] = v5,
-	[Constants.Context.SearchExperienceTile] = v7,
+local v5 = {
+	["PlayButton"] = nil,
+	PlayButton = strictInterface2,
+	[Constants.Context.ExperienceTile] = strictInterface3,
+	[Constants.Context.SearchExperienceTile] = strictInterface4,
 	[Constants.Context.PeopleListInHomePage] = strictInterface5,
 	[Constants.Context.GamePlayIntentInPlacesList] = strictInterface6,
 	shareLinks = strictInterface8,
 	PlayGameFromPlayTogether = strictInterface,
-	PlayGameFromLinkCard = strictInterface7,
-	[Constants.Context.PlayerContextualMenu] = strictInterface9,
-	[Constants.Context.HoldToPlayLauncher] = v9
+	PlayGameFromLinkCard = strictInterface7
 }
+
+local ChatInviteCard = Constants.Context.ChatInviteCard
+
+if not FFlagEnableExperienceInviteCardJoinAnalytics then
+	v3 = nil
+end
+
+v5[ChatInviteCard] = v3
+
+v5[Constants.Context.PlayerContextualMenu] = strictInterface9
+v5[Constants.Context.HoldToPlayLauncher] = strictInterface10
 local InExpHistoryTile = Constants.Context.InExpHistoryTile
 
 if not FFlagTraversalHistoryDiscoveryTelemetry then
-	v10 = nil
+	v4 = nil
 end
 
-v11[InExpHistoryTile] = v10
+v5[InExpHistoryTile] = v4
 
 local InstantPlay = Constants.Context.InstantPlay
 
 if not FFlagLuaAppContinueSortInstantPlay then
-	v5 = nil
+	strictInterface3 = nil
 end
 
-v11[InstantPlay] = v5
+v5[InstantPlay] = strictInterface3
 
 local function addMobileAdvertisingIdToEventParams(state) -- 1 equivalent call inferred from this helper
 	local item = AppStorageService:GetItem("MobileAdvertisingId")
@@ -263,17 +249,17 @@ local function addMobileAdvertisingIdToEventParams(state) -- 1 equivalent call i
 end
 
 return function(object, eventContext: string, state)
-	if v11[eventContext] == nil then
+	if v5[eventContext] == nil then
 		DiscoveryEventErrorLogger.reportError(
 			"GamePlayIntentMissingInterface",
 			`Missing interface for eventContext {eventContext} to type check gamePlayIntent event parameters`,
 			{ eventContext = eventContext }
 		)
 	else
-		local v12, v13 = v11[eventContext](state)
+		local v6, v7 = v5[eventContext](state)
 
-		if not v12 then
-			DiscoveryEventErrorLogger.reportError("GamePlayIntentInvalidInterface", v13)
+		if not v6 then
+			DiscoveryEventErrorLogger.reportError("GamePlayIntentInvalidInterface", v7)
 		end
 	end
 

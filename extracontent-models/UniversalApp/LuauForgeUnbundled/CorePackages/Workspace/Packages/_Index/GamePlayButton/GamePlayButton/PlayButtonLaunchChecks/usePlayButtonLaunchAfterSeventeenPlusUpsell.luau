@@ -26,30 +26,29 @@ local fStringLuaAppPlayButtonAgeCheckAmpNameSpace = require("@game/CorePackages/
 local fFlagLuaAppParentApprovedExperiences = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppParentApprovedExperiences
 local fFlagLuaAppPlayButtonWizardCloseDelay = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppPlayButtonWizardCloseDelay
 local fIntLuaAppPlayButtonWizardCloseDelayMs = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FIntLuaAppPlayButtonWizardCloseDelayMs
-local fFlagLuaAppDemoModePlayButtonTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppDemoModePlayButtonTelemetry
 local v5 = fFlagLuaAppPlayButtonAmpAgeCheckFlow and "gameJoinAgeCheckRequired" or nil
-return function(p2, p3, p4, p5)
+return function(p2, p3, callback, p4)
 	local v6 = useRoactService(roactNetworking)
 	local v7 = useRoactService(appEventIngestService)
 
 	local v8 = useDispatch()
 
-	local v9 = React.useCallback(function(p6)
+	local v9 = React.useCallback(function(p5)
 		unlockPlayIntent(v7, {
 			universeId = p3,
-			upsellName = p6,
+			upsellName = p5,
 			playabilityStatus = p2 and p2.playabilityStatus or nil,
-			pageName = p5
+			pageName = p4
 		})
-	end, { v7, p3, p2, p5 })
+	end, { v7, p3, p2, p4 })
 
 	local v10 = nil
 	local v11
 
 	if fFlagLuaAppParentApprovedExperiences then
-		v11, v10 = useContextualParentalControlsUpsell(p3, p4, p5)
+		v11, v10 = useContextualParentalControlsUpsell(p3, callback, p4)
 	else
-		v11 = useContextualParentalControlsUpsell(p3, p4, p5)
+		v11 = useContextualParentalControlsUpsell(p3, callback, p4)
 	end
 
 	local v12
@@ -63,65 +62,65 @@ return function(p2, p3, p4, p5)
 	end
 
 	local useCallback = React.useCallback
-	local function fn(p6, p7)
-		if
-			p2
-			and (p2.playabilityStatus == playabilityStatusEnum.ContextualPlayabilityUnverifiedSeventeenPlusUser or p2.playabilityStatus == playabilityStatusEnum.ContextualPlayabilityAgeRecommendationParentalControls or fFlagLuaAppPlayButtonAmpAgeCheckFlow and p2.playabilityStatus == playabilityStatusEnum.ContextualPlayabilityAgeCheckRequired or fFlagLuaAppParentApprovedExperiences and p2.playabilityStatus == playabilityStatusEnum.ContextualPlayabilityRequireParentApproval)
+	local function fn(p5, p6)
+		if not p2 then
+			callback(p5, p6)
+		elseif
+			(p2.playabilityStatus == playabilityStatusEnum.ContextualPlayabilityUnverifiedSeventeenPlusUser or p2.playabilityStatus == playabilityStatusEnum.ContextualPlayabilityAgeRecommendationParentalControls or fFlagLuaAppPlayButtonAmpAgeCheckFlow and p2.playabilityStatus == playabilityStatusEnum.ContextualPlayabilityAgeCheckRequired or fFlagLuaAppParentApprovedExperiences and p2.playabilityStatus == playabilityStatusEnum.ContextualPlayabilityRequireParentApproval)
 			and not GetFFlagLuaAppFetchPlayabilityKillSwitch()
 		then
-			local v13 = p7
-			local v14 = p7
-			v8(fetchGamePlayabilityAndProductInfo.Fetch(v6, p3)):andThen(function(p8)
+			v8(fetchGamePlayabilityAndProductInfo.Fetch(v6, p3)):andThen(function(p7)
 				if
-					p8 == playabilityStatusEnum.ContextualPlayabilityUnverifiedSeventeenPlusUser
+					p7 == playabilityStatusEnum.ContextualPlayabilityUnverifiedSeventeenPlusUser
 					or fFlagLuaAppPlayButtonAmpAgeCheckFlow
-					and p8 == playabilityStatusEnum.ContextualPlayabilityAgeCheckRequired
+					and p7 == playabilityStatusEnum.ContextualPlayabilityAgeCheckRequired
 				then
 					if fFlagLuaAppPlayButtonAmpAgeCheckFlow then
-						local v20 = if p5 then `{v5}-{p5}` else v5
+						local v18 = if p4 then `{v5}-{p4}` else v5
 
-						local v25 = if fFlagLuaAppPlayButtonWizardCloseDelay then delayedAmpWizardCompletionCallbackOverride(v12, fIntLuaAppPlayButtonWizardCloseDelayMs) else nil
+						local v23 = if fFlagLuaAppPlayButtonWizardCloseDelay then delayedAmpWizardCompletionCallbackOverride(v12, fIntLuaAppPlayButtonWizardCloseDelayMs) else nil
 						v8(openAmpWizardContainer(
 							fStringLuaAppPlayButtonAgeCheckAmpFeatureName,
 							v12,
 							nil,
-							v20,
+							v18,
 							nil,
 							fStringLuaAppPlayButtonAgeCheckAmpNameSpace,
 							nil,
 							nil,
-							v25
+							v23
 						))
 					else
 						v8(openAgeVerificationModal(p3))
 					end
 
 					v9(fFlagLuaAppPlayButtonAmpAgeCheckFlow and "AgeCheckRequired" or "AgeVerificationUnverifiedSeventeenPlusUser")
-				elseif p8 == playabilityStatusEnum.ContextualPlayabilityAgeRecommendationParentalControls then
-					v11()
-				elseif
-					fFlagLuaAppParentApprovedExperiences
-					and p8 == playabilityStatusEnum.ContextualPlayabilityRequireParentApproval
-				then
-					v10(p6, if fFlagLuaAppDemoModePlayButtonTelemetry then v13 else nil)
 				else
-					p4(p6, if fFlagLuaAppDemoModePlayButtonTelemetry then v13 else nil)
+					if p7 == playabilityStatusEnum.ContextualPlayabilityAgeRecommendationParentalControls then
+						v11()
+						return
+					end
+
+					if
+						fFlagLuaAppParentApprovedExperiences
+						and p7 == playabilityStatusEnum.ContextualPlayabilityRequireParentApproval
+					then
+						v10(p5, p6)
+						return
+					end
+
+					callback(p5, p6)
 
 					v9("GameLaunch")
 				end
 			end):catch(function()
-				p4(p6, if fFlagLuaAppDemoModePlayButtonTelemetry then v14 else nil)
+				callback(p5, p6)
 
 				v9("GameLaunch")
 			end)
-			return
+		else
+			callback(p5, p6)
 		end
-
-		if not fFlagLuaAppDemoModePlayButtonTelemetry then
-			p7 = nil
-		end
-
-		p4(p6, p7)
 	end
 
 	local v15 = if fFlagLuaAppParentApprovedExperiences then v10 else nil
@@ -130,12 +129,12 @@ return function(p2, p3, p4, p5)
 		v6,
 		p3,
 		p2,
-		p4,
+		callback,
 		v9,
 		v11,
 		v15,
 		v16,
 		if fFlagLuaAppPlayButtonAmpAgeCheckFlow then v8 else nil,
-		p5
+		p4
 	}))
 end

@@ -1,184 +1,161 @@
-local CorePackages = game:GetService("CorePackages")
+local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
 
-local t = require(CorePackages.Packages.t)
-local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
-local Roact = require(CorePackages.Packages.Roact)
-local RoactRodux = require(CorePackages.Packages.RoactRodux)
-local RoactGamepad = require(CorePackages.Packages.RoactGamepad)
-local focusable = RoactGamepad.Focusable
+local module = require("@luauforge/deferred/gQQ")
 
-local avatarScreen = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Enums.AvatarScreen
+local module2 = require("@luauforge/deferred/gQR")
+local radius = module2.Enums.Radius
+local scrollBarVisibility = module2.Enums.ScrollBarVisibility
+local scrollView = module2.ScrollView
+local skeleton = module2.Skeleton
+local useTokens = module2.Hooks.useTokens
+local view = module2.View
 
-local module = require("@luauforge/deferred/gSs")
-local module2 = require("@luauforge/bundled/eeQ")
-require("@luauforge/bundled/dSj")
+local module3 = require("@luauforge/deferred/gRs")
+local usePreferredInput = module3.usePreferredInput
 
-local module3 = require("@luauforge/deferred/gSB")
+local function LoadingSkeleton()
+	local v5 = useTokens()
+	local v6 = usePreferredInput() == module3.Input.Directional
 
-local module4 = require("@luauforge/deferred/gSt")
-local module5 = require("@luauforge/deferred/gSC")
-local module6 = require("@luauforge/bundled/dYI")
-local v5 = module6() and game:DefineFastFlag("AXOutfitMenuUpdatesForSlotBasedEditor2", false)
+	local y = UserInputService.StatusBarSize.Y
+	local y2 = UserInputService.BottomBarSize.Y
+	local v7 = GuiService:GetSafeZoneOffsets().bottom
 
-local slotBasedEditorAnalytics = require("@game/CorePackages/Workspace/Packages/AvatarExperienceAnalytics").Surfaces.SlotBasedEditorAnalytics
-
-local fFlagAXAddManageOutfitClickTracking = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXAddManageOutfitClickTracking
-
-local module7 = require("@luauforge/deferred/gSF")
-
-local UIBlox = require(CorePackages.Packages.UIBlox)
-
-local contextualMenu = UIBlox.App.Menu.ContextualMenu
-local menuDirection = UIBlox.App.Menu.MenuDirection
-
-local extended = Roact.PureComponent:extend("CreateOrUpdateOutfitMenu")
-
-extended.validateProps = t.strictInterface({
-	screenSize = t.Vector2,
-	duplicateOutfitId = t.optional(t.string),
-	navigation = t.table,
-	focusController = t.optional(t.table),
-	onOverlayClosed = t.optional(t.callback),
-	saveTilePosition = t.Vector2,
-	defaultChildRef = t.optional(t.table)
-})
-
-function extended:init()
-	function self.saveOutfitAsNew()
-		if fFlagAXAddManageOutfitClickTracking then
-			slotBasedEditorAnalytics.trackAddNewAvatarClick()
-		end
-
-		if self.props.duplicateOutfitId then
-			module2.navigateToNextOverlay(self.props.navigation, avatarScreen.DuplicateOutfitInfoPrompt, {
-				duplicateOutfitId = self.props.duplicateOutfitId,
-				saveAsNew = true
-			})
-		else
-			module2.navigateToNextOverlay(self.props.navigation, avatarScreen.SaveOutfitPrompt)
-		end
+	if y2 ~= 0 then
+		v7 = y2
 	end
 
-	function self.updateExistingOutfit()
-		if fFlagAXAddManageOutfitClickTracking then
-			slotBasedEditorAnalytics.trackUpdateAvatarClick()
-		end
-
-		if self.props.duplicateOutfitId then
-			module2.navigateToNextOverlay(self.props.navigation, avatarScreen.DuplicateOutfitInfoPrompt, {
-				duplicateOutfitId = self.props.duplicateOutfitId,
-				saveAsNew = false
-			})
-		else
-			module2.navigateFromOverlay(self.props.navigation, avatarScreen.UpdateOutfitPage)
-		end
-	end
-
-	function self.manageCharacters()
-		module2.navigateFromOverlay(self.props.navigation, avatarScreen.ManageOutfitPage)
-	end
-
-	function self.closePrompt()
-		module2.closeOverlay(self.props.navigation)
-	end
-
-	self:setState({ useFullWidth = false })
-
-	function self.onNavOverlaySizeChanged(p2)
-		if p2.AbsoluteSize.X < 640 then
-			if not self.state.useFullWidth then
-				self:setState({ useFullWidth = true })
-			end
-		elseif self.state.useFullWidth then
-			self:setState({ useFullWidth = false })
-		end
-	end
-
-	local binding, v6 = Roact.createBinding(UDim2.fromOffset(0, 0))
-	self.positionOffset = binding
-	self.updatePositionOffset = v6
-
-	function self.onNavOverlayPositionChanged(p2)
-		self.updatePositionOffset(UDim2.fromOffset(-p2.AbsolutePosition.X, -p2.AbsolutePosition.Y))
-	end
-end
-
-function extended:renderLocalized(props2)
-	local inputBindingEntries = {}
-
-	table.insert(inputBindingEntries, {
-		text = props2.saveAsNew,
-		inputBindingKey = "CommonUI.Controls.Action.Confirm",
-		onActivated = self.saveOutfitAsNew
-	})
-
-	table.insert(inputBindingEntries, {
-		text = props2.updateExistingCharacter,
-		inputBindingKey = "CommonUI.Controls.Action.Confirm",
-		onActivated = self.updateExistingOutfit
-	})
-
-	table.insert(inputBindingEntries, {
-		text = props2.manageCharacters,
-		inputBindingKey = "CommonUI.Controls.Action.Confirm",
-		onActivated = self.manageCharacters
-	})
-
-	local v6 = self.props.saveTilePosition.Y + 25
-	local v7 = menuDirection.Down
-
-	if v6 + #inputBindingEntries * 56 + 12 > self.props.screenSize.Y then
-		v6 = self.props.saveTilePosition.Y - 25
-		v7 = menuDirection.Up
-	end
-
-	local udim = UDim2.fromOffset(self.props.saveTilePosition.X - 42, 0)
-	local udim2 = UDim2.new(0, 324, 1, 0)
-
-	if self.state.useFullWidth then
-		udim = UDim2.fromOffset(0, 0)
-		udim2 = UDim2.fromScale(1, 1)
-	end
-
-	local createElement = Roact.createElement
+	local createElement = module.createElement
 	local v9 = {
-		onAbsoluteSizeChanged = self.onNavOverlaySizeChanged,
-		onAbsolutePositionChanged = self.onNavOverlayPositionChanged
+		tag = "size-full col align-x-center align-y-center bg-surface-0",
+		padding = { top = UDim.new(0, y), bottom = UDim.new(0, v7) }
 	}
 
-	local createElement2 = Roact.createElement
-	local frame = focusable.Frame
-	local defaultChildRefsByRef = {
-		BackgroundTransparency = 1,
-		Position = udim,
-		Size = udim2,
-		[Roact.Ref] = self.props.defaultChildRef,
-		inputBindings = not module7 and {
-			NavigateBack = RoactGamepad.Input.onBegin(Enum.KeyCode.ButtonB, self.closePrompt)
-		} or nil
-	}
+	local createElement2 = module.createElement
 
-	local createElement3 = Roact.createElement
-
-	local v14 = if not self.state.useFullWidth then self.positionOffset or nil else nil
-	return createElement(module5, v9, {
-		SizeFrame = createElement2(frame, defaultChildRefsByRef, {
-			PositionOffsetFrame = createElement3(
-				"Frame",
+	local v14 = if v6 then Vector2.new(800, 1000) else Vector2.new(600, 800)
+	return createElement(view, v9, {
+		InnerContainer = createElement2(view, {
+			tag = "size-full col gap-large bg-surface-100 radius-large",
+			sizeConstraint = { MaxSize = v14 },
+			LayoutOrder = 1
+		}, {
+			HeaderSection = module.createElement(
+				view,
 				{
-					BackgroundTransparency = 1,
-					Position = v14,
-					Size = UDim2.fromScale(1, 1)
+					tag = "size-full-0 auto-y row flex-between items-center gap-medium padding-xxlarge",
+					LayoutOrder = 1
 				},
 				{
-					ContextMenu = Roact.createElement(contextualMenu, {
-						buttonProps = inputBindingEntries,
-						open = true,
-						menuDirection = v7,
-						openPositionY = UDim.new(0, v6),
-						closeBackgroundVisible = true,
-						screenSize = self.props.screenSize,
-						onDismiss = self.closePrompt
+					LeftContent = module.createElement(
+						view,
+						{ tag = "auto-xy row gap-small items-center", LayoutOrder = 1 },
+						{
+							IconSkeleton = module.createElement(skeleton, {
+								Size = UDim2.new(0, v5.Size.Size_800, 0, v5.Size.Size_800),
+								radius = radius.Circle,
+								LayoutOrder = 1
+							}),
+							LabelSkeleton = module.createElement(skeleton, {
+								Size = UDim2.new(0, v5.Size.Size_3000, 0, v5.Size.Size_700),
+								radius = radius.Medium,
+								LayoutOrder = 2
+							})
+						}
+					),
+					RightContent = module.createElement(view, {
+						tag = "auto-xy",
+						LayoutOrder = 2
+					}, {
+						MenuSkeleton = module.createElement(skeleton, {
+							Size = UDim2.new(0, v5.Size.Size_800, 0, v5.Size.Size_800),
+							radius = radius.Circle
+						})
+					})
+				}
+			),
+			Content = module.createElement(view, {
+				tag = "size-full-0 grow",
+				LayoutOrder = 2
+			}, {
+				ScrollView = module.createElement(scrollView, {
+					tag = "size-full",
+					scroll = {
+						AutomaticCanvasSize = Enum.AutomaticSize.Y,
+						CanvasSize = UDim2.new(1, 0, 1, 0),
+						ScrollingDirection = Enum.ScrollingDirection.Y,
+						VerticalScrollBarInset = Enum.ScrollBarInset.None,
+						scrollBarVisibility = scrollBarVisibility.Always
+					}
+				}, {
+					Content = module.createElement(
+						view,
+						{ tag = "size-full-0 auto-y col gap-xlarge padding-x-xxlarge" },
+						{
+							PunishmentDescription = module.createElement(skeleton, {
+								Size = UDim2.new(0.8, 0, 0, v5.Size.Size_500),
+								radius = radius.Medium,
+								LayoutOrder = 1
+							}),
+							WhatHappened = module.createElement(
+								view,
+								{
+									tag = "size-full-0 auto-y col gap-medium",
+									LayoutOrder = 2
+								},
+								{
+									Title = module.createElement(skeleton, {
+										Size = UDim2.new(0.25, 0, 0, v5.Size.Size_700),
+										radius = radius.Medium,
+										LayoutOrder = 1
+									}),
+									Content = module.createElement(skeleton, {
+										Size = UDim2.new(1, 0, 0, v5.Size.Size_2500),
+										radius = radius.Medium,
+										LayoutOrder = 2
+									})
+								}
+							),
+							ReviewedEvidence = module.createElement(
+								view,
+								{
+									tag = "size-full-0 auto-y col gap-medium",
+									LayoutOrder = 3
+								},
+								{
+									Title = module.createElement(skeleton, {
+										Size = UDim2.new(0.25, 0, 0, v5.Size.Size_700),
+										radius = radius.Medium,
+										LayoutOrder = 1
+									}),
+									Content = module.createElement(skeleton, {
+										Size = UDim2.new(1, 0, 0, v5.Size.Size_3000),
+										radius = radius.Medium,
+										LayoutOrder = 2
+									})
+								}
+							)
+						}
+					)
+				})
+			}),
+			Footer = module.createElement(
+				view,
+				{
+					tag = "size-full-0 auto-y padding-x-xxlarge padding-bottom-xxlarge padding-top-medium bg-surface-100 radius-large",
+					LayoutOrder = 3
+				},
+				{
+					TopCornerCover = module.createElement("Frame", {
+						Size = UDim2.new(1, 0, 0, v5.Radius.Large),
+						Position = UDim2.fromOffset(0, 0),
+						BackgroundColor3 = v5.Color.Surface.Surface_100.Color3,
+						BorderSizePixel = 0
+					}),
+					ButtonSkeleton = module.createElement(skeleton, {
+						Size = UDim2.new(1, 0, 0, v5.Size.Size_1100),
+						radius = radius.Medium
 					})
 				}
 			)
@@ -186,18 +163,4 @@ function extended:renderLocalized(props2)
 	})
 end
 
-function extended:render()
-	return withLocalization({
-		saveAsNew = v5 and "Feature.Avatar.Label.Title.AddNewAvatar" or "Feature.Avatar.Action.SaveAsNew",
-		updateExistingCharacter = v5 and "Feature.Avatar.Label.Title.UpdateAvatar" or "Feature.Avatar.Action.UpdateExistingCharacter",
-		manageCharacters = module6() and "Feature.Avatar.Label.Title.ManageAvatars" or "Feature.Avatar.Action.ManageCharacters"
-	})(function(p2)
-		return self:renderLocalized(p2)
-	end)
-end
-
-local function mapStateToProps(p2, p3)
-	return { duplicateOutfitId = module3(p2), screenSize = p2.ScreenSize }
-end
-
-return (module((module4((RoactRodux.connect(mapStateToProps, nil)(extended))))))
+return module.memo(LoadingSkeleton)

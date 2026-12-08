@@ -27,7 +27,7 @@ return {
 			local function onVideoCompleted(p) -- 2 equivalent calls inferred from this helper
 				root:render(nil)
 
-				AdService:onDemandVideoCompleteFromUI(
+				AdService:OnDemandVideoCompleteFromUI(
 					p,
 					props.encryptedAdTrackingData,
 					props.encryptionMetadata,

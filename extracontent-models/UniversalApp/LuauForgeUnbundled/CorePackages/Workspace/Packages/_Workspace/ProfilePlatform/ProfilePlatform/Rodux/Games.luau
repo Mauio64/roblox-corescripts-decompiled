@@ -1,4 +1,4 @@
-local module = require("@luauforge/bundled/fhQ")
+local module = require("@luauforge/bundled/dUQ")
 local RODUX_KEY = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Constants").RODUX_KEY
 
 return (module.RoduxGames.config({

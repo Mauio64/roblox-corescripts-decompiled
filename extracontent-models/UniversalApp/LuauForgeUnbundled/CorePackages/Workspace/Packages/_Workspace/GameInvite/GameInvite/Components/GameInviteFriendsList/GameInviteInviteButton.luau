@@ -6,7 +6,7 @@ local RoactUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/Gam
 local Signals = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/Signals")
 local useSignalState = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/SignalsReact").useSignalState
 local FFlagGameInviteInExpJoinCta = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/Flags/FFlagGameInviteInExpJoinCta")
-local isGameInviteJoinForPioneerEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/NotificationsCommon").isGameInviteJoinForPioneerEnabled
+local isGameInviteJoinForPioneerEnabled = NotificationsCommon.isGameInviteJoinForPioneerEnabled
 local GameInviteConstants = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/GameInviteConstants")
 
 local fFlagUseSignalsForGameInvitesStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/SharedFlags").FFlagUseSignalsForGameInvitesStatus
@@ -66,7 +66,7 @@ local function GameInviteInviteButton(props)
 
 	local localizedStrings = getLocalizedStrings(v6)
 
-	if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then
+	if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled then
 		local v10 = if v9 == nil or v9 == inviteStatus.Failed then React.createElement(button, {
 			text = localizedStrings.inviteFriend,
 			variant = buttonVariant.Standard,

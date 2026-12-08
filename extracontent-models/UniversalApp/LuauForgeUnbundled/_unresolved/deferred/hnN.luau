@@ -1,142 +1,97 @@
-local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local MarketplaceService = game:GetService("MarketplaceService")
 
-require("@luauforge/deferred/hmx")
-local module = require("@luauforge/deferred/hmV")
-local module2 = require("@luauforge/deferred/hmQ")
-local module3 = require("@luauforge/deferred/hns")
-require("@luauforge/deferred/hmU")
-local fFlagAXUnifiedEventStrictPayloads = require("@luauforge/deferred/hmv").FFlagAXUnifiedEventStrictPayloads
+local v5 = nil
+pcall(function()
+	local PlatformService = game:GetService("PlatformService")
+	v5 = PlatformService
+end)
 
-local sendUnifiedEventLog = module.sendUnifiedEventLog
-local unifiedEventLogEnums = module.UnifiedEventLogEnums
-local unifiedLoggingElementNameEnums = module.Enums.UnifiedLoggingElementNameEnums
-local unifiedEventLoggingUtils = module.Utils.UnifiedEventLoggingUtils
-local unifiedLoggingSurface = module2.Enums.UnifiedLoggingSurface
+local module = require("@luauforge/bundled/dPm")
+local module2 = require("@luauforge/bundled/fPE")
+local module3 = require("@luauforge/bundled/gZe")
+local module4 = require("@luauforge/bundled/gZi")
+local module5 = require("@luauforge/bundled/gZf")
+local module6 = require("@luauforge/bundled/eAc")
+local module7 = require("@luauforge/bundled/fPA")
+local getAppFeaturePolicies = require("@game/CorePackages/Workspace/Packages/UniversalAppPolicy").getAppFeaturePolicies
+local module8 = require("@luauforge/bundled/fPv")
 
-local function sendClick(p2, p3, p4)
-	local v6 = {
-		action = unifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_CLICK,
-		surface = p2,
-		elementName = p3,
-		elementMetadata = 0
-	}
+local desktopUpsellExperiment = require("@luauforge/deferred/hbr").Utility.DesktopUpsellExperiment
 
-	local v7 = if p4 then HttpService:JSONEncode(p4) else nil
-	v6.elementMetadata = v7
-	sendUnifiedEventLog(v6)
+local fFlagSignalsNavP3Dispatch = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagSignalsNavP3Dispatch
+local navigationCommands
+
+if fFlagSignalsNavP3Dispatch then
+	navigationCommands = require("@luauforge/bundled/dPr").NavigationCommands
+else
+	navigationCommands = nil
 end
 
-local function setCreateTileTargetAttributes(instance, p2)
-	instance:SetAttribute("AX_BACKGROUNDS_GENERATION_ENTRY", p2 and "create_tile" or nil)
-end
+return function(p2, p3, p4, p5)
+	return function(object)
+		object:dispatch(module4(p3, module3.Pending))
 
-return {
-	PublishStage = table.freeze({
-		ResultMenu = "result_menu",
-		DetailsSheet = "details_sheet",
-		ConfirmationDialog = "confirmation_dialog"
-	}),
-	useCreateTileImpressionTarget = function(p2)
-		return module3(p2, true, setCreateTileTargetAttributes)
-	end,
-	reportVisibleCreateTileImpression = function(p2)
-		if p2.visibleInstance:GetAttribute("AX_BACKGROUNDS_GENERATION_ENTRY") ~= "create_tile" then
+		if RunService:IsStudio() then
+			delay(3, function()
+				object:dispatch(module5(p2, p3, module3.Success))
+			end)
 			return
 		end
 
-		if fFlagAXUnifiedEventStrictPayloads then
-			local screenSize = unifiedEventLoggingUtils.getScreenSize(p2.visibleInstance)
-			local elementSizeAndPosition = unifiedEventLoggingUtils.getElementSizeAndPosition(p2.visibleInstance)
-			sendUnifiedEventLog({
-				action = unifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_IMPRESSION,
-				surface = unifiedLoggingSurface.CUSTOMIZE,
-				elementName = unifiedLoggingElementNameEnums.BACKGROUNDS.GENERATION.CREATE_TILE,
-				screenSizeWidth = screenSize.screenSizeWidth,
-				screenSizeHeight = screenSize.screenSizeHeight,
-				elementSizeWidth = elementSizeAndPosition.elementSizeWidth,
-				elementSizeHeight = elementSizeAndPosition.elementSizeHeight,
-				elementCoordinatesX = elementSizeAndPosition.elementCoordinatesX,
-				elementCoordinatesY = elementSizeAndPosition.elementCoordinatesY,
-				elementRelativePositionX = elementSizeAndPosition.elementRelativePositionX,
-				elementRelativePositionY = elementSizeAndPosition.elementRelativePositionY
-			}, p2.visibleInstance)
-		else
-			local screenSize = unifiedEventLoggingUtils.getScreenSize(p2.visibleInstance)
-			local elementSizeAndPosition = unifiedEventLoggingUtils.getElementSizeAndPosition(p2.visibleInstance)
+		local v6 = module7()
 
-			for k, v5 in elementSizeAndPosition do
-				screenSize[k] = v5
+		if v6 == module2.Web then
+			if getAppFeaturePolicies().getRedirectBuyRobuxToVNG() then
+				return object:dispatch(module8(function()
+					return object:dispatch(module5(p2, p3, module3.Polling))
+				end, p2))
 			end
 
-			screenSize.action = unifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_IMPRESSION
-			screenSize.surface = unifiedLoggingSurface.CUSTOMIZE
-			screenSize.elementName = unifiedLoggingElementNameEnums.BACKGROUNDS.GENERATION.CREATE_TILE
-			sendUnifiedEventLog(screenSize, p2.visibleInstance)
+			if desktopUpsellExperiment.getVariant() == desktopUpsellExperiment.variants.OpenRobuxStore then
+				local v7 = {
+					name = module.PurchaseRobux,
+					detail = p4,
+					extraProps = { analyticId = p5, productId = p4 }
+				}
+
+				if fFlagSignalsNavP3Dispatch then
+					return navigationCommands.down(navigationCommands.fromLegacyPage(v7))
+				end
+
+				return object:dispatch(module6(v7))
+			else
+				local v7 = {
+					name = module.Payment,
+					detail = p4,
+					extraProps = { analyticId = p5 }
+				}
+
+				if fFlagSignalsNavP3Dispatch then
+					return navigationCommands.down(navigationCommands.fromLegacyPage(v7))
+				end
+
+				return object:dispatch(module6(v7))
+			end
+		elseif v6 == module2.Xbox then
+			local v7 = nil
+
+			local success, result = pcall(function()
+				v7 = v5:BeginPlatformStorePurchase(p3)
+			end)
+
+			local v8 = module3.Failed
+
+			if success and v7 == 0 then
+				v8 = module3.Success
+			end
+
+			return object:dispatch(module5(p2, p3, v8))
+		elseif game:GetEngineFeature("NativePurchaseWithLocalPlayer") then
+			return MarketplaceService:PromptNativePurchaseWithLocalPlayer(p3)
+		else
+			return MarketplaceService:PromptNativePurchase(Players.LocalPlayer, p3)
 		end
-	end,
-	sendCreateTileClick = function()
-		local customize = unifiedLoggingSurface.CUSTOMIZE
-		local CREATE_TILE = unifiedLoggingElementNameEnums.BACKGROUNDS.GENERATION.CREATE_TILE
-		sendUnifiedEventLog({
-			action = unifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_CLICK,
-			surface = customize,
-			elementName = CREATE_TILE,
-			elementMetadata = nil
-		})
-	end,
-	sendGenerateClick = function(p2)
-		local BACKGROUND_GENERATION = unifiedLoggingSurface.BACKGROUND_GENERATION
-		local GENERATE_BUTTON = unifiedLoggingElementNameEnums.BACKGROUNDS.GENERATION.GENERATE_BUTTON
-		local v5 = { generation_state_before_click = p2 }
-		local v7 = {
-			action = unifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_CLICK,
-			surface = BACKGROUND_GENERATION,
-			elementName = GENERATE_BUTTON,
-			elementMetadata = 0
-		}
-
-		local v8 = if v5 then HttpService:JSONEncode(v5) else nil
-		v7.elementMetadata = v8
-		sendUnifiedEventLog(v7)
-	end,
-	sendPublishClick = function(p2)
-		local BACKGROUND_GENERATION = unifiedLoggingSurface.BACKGROUND_GENERATION
-		local PUBLISH_BUTTON = unifiedLoggingElementNameEnums.BACKGROUNDS.GENERATION.PUBLISH_BUTTON
-		local v5 = { publish_stage = p2 }
-		local v7 = {
-			action = unifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_CLICK,
-			surface = BACKGROUND_GENERATION,
-			elementName = PUBLISH_BUTTON,
-			elementMetadata = 0
-		}
-
-		local v8 = if v5 then HttpService:JSONEncode(v5) else nil
-		v7.elementMetadata = v8
-		sendUnifiedEventLog(v7)
-	end,
-	sendDiscardClick = function()
-		local BACKGROUND_GENERATION = unifiedLoggingSurface.BACKGROUND_GENERATION
-		local DISCARD_BUTTON = unifiedLoggingElementNameEnums.BACKGROUNDS.GENERATION.DISCARD_BUTTON
-		sendUnifiedEventLog({
-			action = unifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_CLICK,
-			surface = BACKGROUND_GENERATION,
-			elementName = DISCARD_BUTTON,
-			elementMetadata = nil
-		})
-	end,
-	sendBackClick = function(p2)
-		local BACKGROUND_GENERATION = unifiedLoggingSurface.BACKGROUND_GENERATION
-		local BACK_BUTTON = unifiedLoggingElementNameEnums.BACKGROUNDS.GENERATION.BACK_BUTTON
-		local v5 = { generation_state_before_click = p2 }
-		local v7 = {
-			action = unifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_CLICK,
-			surface = BACKGROUND_GENERATION,
-			elementName = BACK_BUTTON,
-			elementMetadata = 0
-		}
-
-		local v8 = if v5 then HttpService:JSONEncode(v5) else nil
-		v7.elementMetadata = v8
-		sendUnifiedEventLog(v7)
 	end
-}
+end

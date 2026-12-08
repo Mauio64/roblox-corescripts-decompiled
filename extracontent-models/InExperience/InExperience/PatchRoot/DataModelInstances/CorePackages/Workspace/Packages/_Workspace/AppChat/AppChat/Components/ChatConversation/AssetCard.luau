@@ -245,7 +245,6 @@ local function AssetCardTemp(p)
 			hasTail = union.hasTail,
 			isIncoming = union.isIncoming,
 			isPending = isPending,
-			isUnfiltered = nil,
 			isAssetCard = true,
 			LayoutOrder = union.LayoutOrder,
 			padding = 0,

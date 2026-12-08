@@ -15,11 +15,12 @@ local function HorizontalLayout(props)
 			tag = "col",
 			Size = UDim2.fromScale(0.67, 1)
 		}, {
-			Header = React.createElement(
-				Foundation.View,
-				{ tag = "size-full-0 auto-y padding-bottom-small", LayoutOrder = 1 },
-				{ HeaderSlot = props.headerSlot }
-			),
+			Header = React.createElement(Foundation.View, {
+				tag = "size-full-0 auto-y",
+				LayoutOrder = 1
+			}, {
+				HeaderSlot = props.headerSlot
+			}),
 			LeftItemContainer = React.createElement(Foundation.View, {
 				tag = "fill size-full-0",
 				LayoutOrder = 2

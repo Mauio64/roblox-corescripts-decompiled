@@ -42,8 +42,7 @@ else
 end
 
 local getFFlagPeoplePageLazyRenderCards = PeopleService.getService("Flags").GetFFlagPeoplePageLazyRenderCards
-local defineFastFlag = game:DefineFastFlag("PeoplePageCardMenuUseVisibleProperty", false)
-local defineFastFlag2 = game:DefineFastFlag("PeoplePageFixCardMenuZIndex", false)
+local defineFastFlag = game:DefineFastFlag("PeoplePageFixCardMenuZIndex", false)
 
 local function CardThumbnail(props)
 	local ref = React.useRef(nil)
@@ -179,40 +178,25 @@ local function CardThumbnail(props)
 				Image = getRbxThumb(ThumbnailType.Avatar, props.person.UserId, ThumbnailSize.Medium)
 			})
 		}),
-		ThumbnailHeaderBar = 0,
+		ThumbnailHeaderBar = React.createElement(View, {
+			tag = "row size-full-0 auto-y align-x-right padding-small",
+			ZIndex = defineFastFlag and 2 or nil
+		}, {
+			CardMenuBackground = React.createElement(View, {
+				AutomaticSize = Enum.AutomaticSize.XY,
+				selection = { Selectable = false },
+				stateLayer = { affordance = StateLayerAffordance.None },
+				onStateChanged = onStateChanged2,
+				Visible = visible
+			}, {
+				CardMenu = React.createElement(CardMenu, {
+					person = props.person,
+					onIsOpenChanged = setState4
+				})
+			})
+		}),
 		ConnectButtonAnchor = 0
 	}
-
-	local createElement2 = React.createElement
-	local cardMenuBackground
-
-	if defineFastFlag or visible then
-		local createElement3 = React.createElement
-		local v10 = {
-			AutomaticSize = Enum.AutomaticSize.XY,
-			selection = { Selectable = false },
-			stateLayer = { affordance = StateLayerAffordance.None },
-			onStateChanged = onStateChanged2,
-			Visible = 0
-		}
-
-		if not defineFastFlag then
-			visible = nil
-		end
-
-		v10.Visible = visible
-		cardMenuBackground = createElement3(View, v10, {
-			CardMenu = React.createElement(CardMenu, {
-				person = props.person,
-				onIsOpenChanged = setState4
-			})
-		})
-	end
-
-	children.ThumbnailHeaderBar = createElement2(View, {
-		tag = "row size-full-0 auto-y align-x-right padding-small",
-		ZIndex = defineFastFlag2 and 2 or nil
-	}, { CardMenuBackground = cardMenuBackground })
 	local connectButtonAnchor
 
 	if FFlagSideSheetOpenPeoplePage and props.isCompactCardLayout then

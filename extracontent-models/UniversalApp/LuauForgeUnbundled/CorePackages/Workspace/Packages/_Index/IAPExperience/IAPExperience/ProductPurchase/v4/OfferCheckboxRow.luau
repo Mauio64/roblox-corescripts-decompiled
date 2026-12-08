@@ -17,7 +17,6 @@ local useRemainingTimeText = require("@game/CorePackages/Workspace/Packages/_Wor
 local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/Localization").Hooks.useLocalization
 
 local fFlagEnableInExperienceOfferExpiryBadge = require("@game/CorePackages/Workspace/Packages/_Workspace/IAPExperience/SharedFlags").FFlagEnableInExperienceOfferExpiryBadge
-local defineFastFlag = game:DefineFastFlag("UpdateOfferExpiryBadgeBoxShape", false)
 
 local function OfferCheckboxRow(props)
 	local v5 = useTokens()
@@ -51,26 +50,18 @@ local function OfferCheckboxRow(props)
 		}),
 		ExpiryBadge = 0
 	}
-	local v11
 
-	if fFlagEnableInExperienceOfferExpiryBadge and v6 ~= nil then
-		local createElement2 = React.createElement
-		local v13 = {
-			LayoutOrder = layoutOrder + 1,
-			icon = {
-				name = BuilderIcons.Icon.Clock,
-				variant = iconVariant.Filled,
-				position = iconPosition.Left
-			},
-			text = v7.endTime,
-			variant = badgeVariant.Standard,
-			shape = 0
-		}
-		local v14 = if defineFastFlag then badgeShape.Box else nil
-		v13.shape = v14
-		v11 = createElement2(badge, v13)
-	end
-
+	local v11 = if fFlagEnableInExperienceOfferExpiryBadge and v6 ~= nil then React.createElement(badge, {
+		LayoutOrder = layoutOrder + 1,
+		icon = {
+			name = BuilderIcons.Icon.Clock,
+			variant = iconVariant.Filled,
+			position = iconPosition.Left
+		},
+		text = v7.endTime,
+		variant = badgeVariant.Standard,
+		shape = badgeShape.Box
+	}) else nil
 	v10.ExpiryBadge = v11
 	return createElement(view, v9, v10)
 end

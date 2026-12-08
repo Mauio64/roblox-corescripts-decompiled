@@ -12,6 +12,9 @@ local Frame = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericA
 local UIListLayout = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/Common/UIListLayout")
 local ReasonDropdown = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/Common/ReasonDropdown")
 local MODAL_POSITION_OFFSET = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/Common/MODAL_POSITION_OFFSET")
+local getModalPlacement = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/Common/getModalPlacement")
+local useOnScreenKeyboardHeight = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/Common/useOnScreenKeyboardHeight")
+local FFlagAbuseReportCenteredDialogs = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/Flags/FFlagAbuseReportCenteredDialogs")
 
 local partialPageModal = UIBlox.App.Dialog.Modal.PartialPageModal
 local closeButtonIcon = UIBlox.App.Dialog.Enum.CloseButtonIcon
@@ -80,6 +83,8 @@ local function SubmitDialog(props)
 	local v9 = useLayerCollector()
 	local absoluteSize = v9.absoluteSize
 
+	local v10 = if FFlagAbuseReportCenteredDialogs then useOnScreenKeyboardHeight(props.isCentered == true).isKeyboardShowing else false
+
 	React.useEffect(function()
 		setState11((math.max(96, state5.Y - (state9 - state8) - state7 - 20)))
 	end, { state5.Y, state9, state8, state7 })
@@ -117,7 +122,7 @@ local function SubmitDialog(props)
 		end
 	end, { ref3.current })
 
-	local v10 = React.useCallback(function()
+	local v11 = React.useCallback(function()
 		if state2 ~= "" then
 			props.onSubmit(state2, state4)
 		elseif props.reportCategoryDefaultKey == nil then
@@ -127,7 +132,7 @@ local function SubmitDialog(props)
 		end
 	end, { props.onSubmit, state2, state4, setState })
 
-	local v11 = React.useCallback(function(p2)
+	local v12 = React.useCallback(function(p2)
 		setState2(p2)
 		v5(OnFormReasonSelected({ reason_selection = p2 }))
 
@@ -140,16 +145,16 @@ local function SubmitDialog(props)
 		end
 	end, { v5, v6, v7 })
 
-	local v12 = React.useCallback(function(list)
+	local v13 = React.useCallback(function(list)
 		setState4(list)
 		v5(OnFormCommentUpdated({
 			comment_added = #list > 0
 		}))
 	end, { v5 })
 
-	local v13 = if props.localizationKeys then useLocalization(props.localizationKeys) else useLocalizedStrings()
+	local v14 = if props.localizationKeys then useLocalization(props.localizationKeys) else useLocalizedStrings()
 
-	local v14 = useLocalization({
+	local v15 = useLocalization({
 		submitDialogReasonSubheading = "Feature.ReportAbuse.Label.WhatWasWrong",
 		selectOnePrompt = "Feature.ReportAbuse.Label.PleaseSelectOne",
 		submitDialogCommentSubheading = "Feature.ReportAbuse.Label.TellUsWhatHappened",
@@ -159,14 +164,14 @@ local function SubmitDialog(props)
 
 	local nextOrder = createNextOrder()
 
-	local v15 = React.createElement(ReasonDropdown, {
+	local v16 = React.createElement(ReasonDropdown, {
 		options = props.reportCategories,
 		screenSize = absoluteSize,
 		maxHeight = state11,
 		menuItemHeight = 48,
 		isDropdownError = state,
 		setDropdownError = setState,
-		onSelectedAbuseType = v11,
+		onSelectedAbuseType = v12,
 		reportCategoryDefaultKey = props.reportCategoryDefaultKey,
 		setDescription = setState3,
 		isDisabled = props.isDisabled
@@ -197,7 +202,7 @@ local function SubmitDialog(props)
 				},
 				{
 					Text = React.createElement(text, {
-						Text = v14.defaultKey,
+						Text = v15.defaultKey,
 						TextXAlignment = Enum.TextXAlignment.Left,
 						tag = "size-full content-muted"
 					})
@@ -206,30 +211,30 @@ local function SubmitDialog(props)
 		}
 	)
 
-	local v16 = React.useMemo(function()
+	local v17 = React.useMemo(function()
 		return function()
 			local createElement = React.createElement
 
-			local v20 = if showGenericIllegalContentReportingLink then React.createElement(genericReportLink, {
+			local v21 = if showGenericIllegalContentReportingLink then React.createElement(genericReportLink, {
 				layoutOrder = 2
 			}) else nil
 			return createElement(
 				view,
 				{ tag = "size-full-0 auto-y col padding-x-xlarge padding-top-small" },
-				{ GenericReportingLink = v20 }
+				{ GenericReportingLink = v21 }
 			)
 		end
 	end, {})
-	local v17
+	local v18
 
 	if fFlagAddTakeItDownReportLinkToSurfaces then
-		v17 = React.useMemo(function()
+		v18 = React.useMemo(function()
 			return function()
 				local createElement = React.createElement
 
-				local v21 = if showGenericIllegalContentReportingLink then React.createElement(genericReportLink) else nil
+				local v22 = if showGenericIllegalContentReportingLink then React.createElement(genericReportLink) else nil
 
-				local v22 = if getTakeItDownReportLinkVisibility() then React.createElement(takeItDownReportLink, {
+				local v23 = if getTakeItDownReportLinkVisibility() then React.createElement(takeItDownReportLink, {
 					layoutOrder = 2
 				}) else nil
 				return createElement(
@@ -237,52 +242,63 @@ local function SubmitDialog(props)
 					{
 						tag = "col gap-medium size-full-0 auto-y padding-x-xlarge padding-top-small"
 					},
-					{ GenericReportLink = v21, TakeItDownReportLink = v22 }
+					{ GenericReportLink = v22, TakeItDownReportLink = v23 }
 				)
 			end
 		end, {})
 	end
 
-	local v18 = fFlagAddTakeItDownReportLinkToSurfaces
+	local v19 = fFlagAddTakeItDownReportLinkToSurfaces
 		and (showGenericIllegalContentReportingLink or getTakeItDownReportLinkVisibility())
 
+	local v20 = if FFlagAbuseReportCenteredDialogs then getModalPlacement(v9.insets.top, props.isCentered and not v10) else nil
+
 	local createElement = React.createElement
-	local v20 = {
+	local v22 = {
 		screenSize = Vector2.new(
 			absoluteSize.X * (props.scaleDialog and props.scaleDialog.X or 1),
 			(absoluteSize.Y - v9.insets.top) * (props.scaleDialog and props.scaleDialog.Y or 1)
 		),
-		position = UDim2.new(0.5, 0, 0, v9.insets.top + MODAL_POSITION_OFFSET),
-		anchorPoint = Vector2.new(0.5, 0),
-		title = v13.formTitle,
-		onCloseClicked = props.onAbandon,
-		buttonStackProps = {
-			buttons = {
-				{
-					buttonType = buttonType.PrimaryContextual,
-					props = { onActivated = v10, text = v13.formSubmit }
-				}
-			}
-		},
+		position = 0,
+		anchorPoint = 0,
+		title = 0,
+		onCloseClicked = 0,
+		buttonStackProps = 0,
 		footerContent = 0,
 		closeButtonIcon = 0
 	}
 
-	local v21 = if fFlagAddTakeItDownReportLinkToSurfaces then props.footerContent or v18 and v17 or nil else props.footerContent or showGenericIllegalContentReportingLink and v16 or nil
-	v20.footerContent = v21
+	local v23 = if FFlagAbuseReportCenteredDialogs then v20.position else UDim2.new(0.5, 0, 0, v9.insets.top + MODAL_POSITION_OFFSET)
+	v22.position = v23
 
-	local v22 = if props.useBackButton then closeButtonIcon.Back else nil
-	v20.closeButtonIcon = v22
+	local v24 = if FFlagAbuseReportCenteredDialogs then v20.anchorPoint else Vector2.new(0.5, 0)
+	v22.anchorPoint = v24
+	v22.title = v14.formTitle
+	v22.onCloseClicked = props.onAbandon
+	v22.buttonStackProps = {
+		buttons = {
+			{
+				buttonType = buttonType.PrimaryContextual,
+				props = { onActivated = v11, text = v14.formSubmit }
+			}
+		}
+	}
+
+	local v25 = if fFlagAddTakeItDownReportLinkToSurfaces then props.footerContent or v19 and v18 or nil else props.footerContent or showGenericIllegalContentReportingLink and v17 or nil
+	v22.footerContent = v25
+
+	local v26 = if props.useBackButton then closeButtonIcon.Back else nil
+	v22.closeButtonIcon = v26
 
 	local createElement2 = React.createElement
-	local v25 = {
+	local v29 = {
 		BackgroundTransparency = 1,
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Size = UDim2.fromScale(1, 0)
 	}
 
 	local createElement3 = React.createElement
-	local v28 = {
+	local v32 = {
 		Size = UDim2.new(
 			1,
 			0,
@@ -318,20 +334,20 @@ local function SubmitDialog(props)
 		ReportCommentFrame = 0
 	}
 	local createElement4 = React.createElement
-	local v30 = {
+	local v34 = {
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		ZIndex = 2,
 		LayoutOrder = nextOrder()
 	}
-	local v31 = {
+	local v35 = {
 		Layout = React.createElement(UIListLayout, {
 			Padding = UDim.new(0, 14),
 			FillDirection = Enum.FillDirection.Vertical,
 			HorizontalAlignment = Enum.HorizontalAlignment.Left
 		}),
 		ReportReasonSubheading = React.createElement(styledTextLabel, {
-			text = "1. " .. v14.submitDialogReasonSubheading,
+			text = "1. " .. v15.submitDialogReasonSubheading,
 			fontStyle = v8.Typography.TitleLarge,
 			colorStyle = v8.Color.Content.Default,
 			layoutOrder = nextOrder(),
@@ -343,7 +359,7 @@ local function SubmitDialog(props)
 	}
 
 	local createElement5 = React.createElement
-	local v33 = {
+	local v37 = {
 		AutomaticSize = Enum.AutomaticSize.None,
 		Size = UDim2.new(1, 0, 0, 48),
 		ZIndex = 2,
@@ -352,22 +368,22 @@ local function SubmitDialog(props)
 	}
 
 	if props.isReportCategoryReadonly then
-		v15 = element
+		v16 = element
 	end
 
-	v31.DropdownPosition = createElement5(Frame, v33, { ReportReasonPrompt = v15 })
-	local v35
+	v35.DropdownPosition = createElement5(Frame, v37, { ReportReasonPrompt = v16 })
+	local v39
 
 	if state then
-		v35 = React.createElement(styledTextLabel, {
-			text = v14.selectOnePrompt,
+		v39 = React.createElement(styledTextLabel, {
+			text = v15.selectOnePrompt,
 			fontStyle = v8.Typography.BodySmall,
 			colorStyle = v8.Color.System.Alert,
 			layoutOrder = nextOrder(),
 			automaticSize = Enum.AutomaticSize.XY
 		})
 	elseif state3 ~= "" then
-		v35 = React.createElement(styledTextLabel, {
+		v39 = React.createElement(styledTextLabel, {
 			text = state3,
 			fontStyle = v8.Typography.BodySmall,
 			colorStyle = v8.Color.Content.Default,
@@ -376,13 +392,13 @@ local function SubmitDialog(props)
 		})
 	end
 
-	v31.ReportReasonSubtext = v35
+	v35.ReportReasonSubtext = v39
 
-	local v36 = if state3 ~= "" or not not state then React.createElement("UIPadding", {
+	local v40 = if state3 ~= "" or not not state then React.createElement("UIPadding", {
 		PaddingBottom = UDim.new(0, 10)
 	}) else nil
-	v31.Padding = v36
-	children.ReportReasonFrame = createElement4(Frame, v30, v31)
+	v35.Padding = v40
+	children.ReportReasonFrame = createElement4(Frame, v34, v35)
 
 	children.ReportCommentFrame = React.createElement(
 		Frame,
@@ -401,7 +417,7 @@ local function SubmitDialog(props)
 				PaddingBottom = UDim.new(0, 15)
 			}),
 			ReportCommentSubheading = React.createElement(styledTextLabel, {
-				text = "2. " .. v14.submitDialogCommentSubheading,
+				text = "2. " .. v15.submitDialogCommentSubheading,
 				fontStyle = v8.Typography.TitleLarge,
 				colorStyle = v8.Color.Content.Default,
 				layoutOrder = nextOrder(),
@@ -410,14 +426,14 @@ local function SubmitDialog(props)
 			CommentTextField = React.createElement(module9, {
 				layoutOrder = nextOrder(),
 				text = state4,
-				placeholderText = v14.submitDialogTextBoxPlaceholder,
-				onUpdate = v12
+				placeholderText = v15.submitDialogTextBoxPlaceholder,
+				onUpdate = v13
 			})
 		}
 	)
-	return createElement(partialPageModal, v20, {
-		SubmitContainer = createElement2("Frame", v25, {
-			SubmitReportFrame = createElement3(scrollView, v28, children)
+	return createElement(partialPageModal, v22, {
+		SubmitContainer = createElement2("Frame", v29, {
+			SubmitReportFrame = createElement3(scrollView, v32, children)
 		})
 	})
 end

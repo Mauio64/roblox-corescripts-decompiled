@@ -4,6 +4,7 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExp
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Chat/chatTypes")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetBuildOverflowMenuStore/createBuildOverflowMenuStore")
 local FFlagBuildExperienceMyCreationsLongPressMenu = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceMyCreationsLongPressMenu")
+local FFlagBuildExperienceUnreadService = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceUnreadService")
 local descriptionWithGroupIcon = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/descriptionWithGroupIcon")
 local ExperienceResultsLoadingSkeleton = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/MyCreationsTab/ExperienceResultsLoadingSkeleton")
 local ExperienceRowActionsMenu = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/MyCreationsTab/ExperienceRowActionsMenu")
@@ -11,6 +12,7 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildE
 
 local badge = Foundation.Badge
 local list = Foundation.List
+local statusIndicator = Foundation.StatusIndicator
 local view = Foundation.View
 local useMeasurableRef = Foundation.Hooks.useMeasurableRef
 
@@ -19,6 +21,8 @@ local badgeSize = Foundation.Enums.BadgeSize
 local badgeVariant = Foundation.Enums.BadgeVariant
 local inputSize = Foundation.Enums.InputSize
 local listItemInputType = Foundation.Enums.ListItemInputType
+local statusIndicatorShape = Foundation.Enums.StatusIndicatorShape
+local statusIndicatorVariant = Foundation.Enums.StatusIndicatorVariant
 
 local function useRowActionsMenu()
 	local v5 = useMeasurableRef(Vector2.zero, Vector2.zero)
@@ -55,11 +59,17 @@ local function ExperienceListItem(props)
 			creatorName = props.creatorName,
 			gameIcon = props.gameIcon
 		})
+
+		if FFlagBuildExperienceUnreadService and props.hasUnseenAttention == true then
+			props.onRowOpened(props.universeId)
+		end
 	end, {
 		props.creatorName,
 		props.experienceName,
 		props.gameIcon,
+		props.hasUnseenAttention or false,
 		props.onOpenChat,
+		props.onRowOpened or false,
 		props.placeId,
 		props.sessionId,
 		props.universeId
@@ -99,27 +109,42 @@ local function ExperienceListItem(props)
 		})
 	end
 
-	local v8 = React.useMemo(function()
-		if props.visibilityLabel == nil then
+	local v8 = FFlagBuildExperienceUnreadService and props.hasUnseenAttention == true
+	local v9 = React.useMemo(function()
+		if props.visibilityLabel == nil and not v8 then
 			return nil
 		end
 
-		return React.createElement(view, { tag = "row align-y-center auto-xy" }, {
-			VisibilityBadge = React.createElement(badge, {
-				text = props.visibilityLabel,
-				shape = badgeShape.Box,
-				size = badgeSize.Small,
-				variant = badgeVariant.Neutral,
-				testId = `{props.testIdPrefix}.VisibilityBadge.{props.universeId}`
-			})
-		})
-	end, { props.testIdPrefix, props.universeId, props.visibilityLabel })
+		local createElement = React.createElement
 
-	local v9 = not (v7 == nil) and onLongPress ~= nil
+		local v13 = if v8 then React.createElement(statusIndicator, {
+			LayoutOrder = 2,
+			variant = statusIndicatorVariant.Emphasis,
+			shape = statusIndicatorShape.Circle,
+			testId = `{props.testIdPrefix}.AttentionDot.{props.universeId}`
+		}) else nil
+
+		local v14 = if props.visibilityLabel ~= nil then React.createElement(badge, {
+			LayoutOrder = FFlagBuildExperienceUnreadService and 1 or nil,
+			text = props.visibilityLabel,
+			shape = badgeShape.Box,
+			size = badgeSize.Small,
+			variant = badgeVariant.Neutral,
+			testId = `{props.testIdPrefix}.VisibilityBadge.{props.universeId}`
+		}) else nil
+		return createElement(view, {
+			tag = FFlagBuildExperienceUnreadService and {
+				["row align-y-center auto-xy"] = true,
+				["gap-large"] = v8
+			} or "row align-y-center auto-xy"
+		}, { AttentionDot = v13, VisibilityBadge = v14 })
+	end, { props.testIdPrefix, props.universeId, props.visibilityLabel, v8 })
+
+	local v10 = not (v7 == nil) and onLongPress ~= nil
 
 	local createElement = React.createElement
 	local item = list.Item
-	local v10 = {
+	local v11 = {
 		LayoutOrder = props.LayoutOrder,
 		leading = v5,
 		title = props.experienceName,
@@ -131,15 +156,15 @@ local function ExperienceListItem(props)
 		trailing = 0
 	}
 
-	if not v9 then
+	if not v10 then
 		v7 = nil
 	end
 
-	v10.onSecondaryActivated = v7
-	local v11 = if v9 then listItemInputType.None else nil
-	v10.input = v11
-	v10.trailing = v8
-	return createElement(item, v10)
+	v11.onSecondaryActivated = v7
+	local v12 = if v10 then listItemInputType.None else nil
+	v11.input = v12
+	v11.trailing = v9
+	return createElement(item, v11)
 end
 
 local memo = React.memo(ExperienceListItem)
@@ -177,7 +202,9 @@ local function ExperienceResultsList(props)
 				visibilityLabel = item.visibilityLabel,
 				gameIcon = item.gameIcon,
 				isGroupGame = item.isGroupGame,
+				hasUnseenAttention = item.hasUnseenAttention,
 				onOpenChat = props.onOpenChat,
+				onRowOpened = props.onRowOpened,
 				onLongPress = 0,
 				testIdPrefix = 0
 			}

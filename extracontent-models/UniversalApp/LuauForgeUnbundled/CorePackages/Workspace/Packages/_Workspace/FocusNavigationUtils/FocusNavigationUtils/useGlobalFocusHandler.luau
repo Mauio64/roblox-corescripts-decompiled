@@ -19,6 +19,7 @@ local FocusNavigableSurfaceIdentifierEnum = require("@game/CorePackages/Workspac
 local useAutoFocus = require("@game/CorePackages/Workspace/Packages/_Workspace/FocusNavigationUtils/FocusNavigationUtils/useAutoFocus")
 local useDescendantHasFocus = require("@game/CorePackages/Workspace/Packages/_Workspace/FocusNavigationUtils/FocusNavigationUtils/useDescendantHasFocus")
 local useAnyDescendantHasFocus = require("@game/CorePackages/Workspace/Packages/_Workspace/FocusNavigationUtils/FocusNavigationUtils/useAnyDescendantHasFocus")
+local isFocusInContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/FocusNavigationUtils/FocusNavigationUtils/isFocusInContainer")
 local GlobalFocusTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/FocusNavigationUtils/FocusNavigationUtils/GlobalFocusTelemetry")
 local useSelector = require("@game/CorePackages/Workspace/Packages/_Workspace/FocusNavigationUtils/RoactUtils").Hooks.RoactRodux.useSelector
 local centralOverlayType = require("@game/CorePackages/Workspace/Packages/_Workspace/FocusNavigationUtils/RobloxAppEnums").CentralOverlayType
@@ -32,6 +33,7 @@ local fFlagSearchAllRegistryEntriesForAutoFocus = SharedFlags.FFlagSearchAllRegi
 local FFlagFixGlobalFocusPriority = require("@game/CorePackages/Workspace/Packages/_Workspace/FocusNavigationUtils/FocusNavigationUtils/FFlagFixGlobalFocusPriority")
 
 local FFlagGamepadDisconnectAutoFocusSuppression = require("@game/CorePackages/Workspace/Packages/_Workspace/FocusNavigationUtils/FocusNavigationUtils/Flags/FFlagGamepadDisconnectAutoFocusSuppression")
+local fFlagFixStaleGlobalFocus = SharedFlags.FFlagFixStaleGlobalFocus
 
 local set = {
 	[Enum.UserInputType.MouseButton1] = true,
@@ -140,8 +142,15 @@ local function useGlobalFocusHandler(p2)
 	local ref3 = React.useRef(index)
 	React.useEffect(function()
 		if v8 and ref3.current ~= nil and index ~= nil and ref3.current < index then
-			ref3.current = index
+			if not fFlagFixStaleGlobalFocus then
+				ref3.current = index
+			end
+
 			v6(nil)
+		end
+
+		if fFlagFixStaleGlobalFocus then
+			ref3.current = index
 		end
 	end, { index, v8 })
 
@@ -302,12 +311,18 @@ local function useGlobalFocusHandler(p2)
 	end
 
 	local ref6 = React.useRef(v29)
-	local v45 = (v14 and not v35 or v13 and not v34 or v16 and not v36 or v15 and not v37 or v18 and not v41 or fFlagEnableDrawerFocusNav and v22 and not v43 or v12 and not v32 or v19 and not v39 or v11 and not v31 or v17 and not v38 or v20 and not v40)
-		and true
-		or fFlagAppIaHomeSubTab and v21 and not v42 and true
-		or false
+	local v45
 
-	if FFlagFixGlobalFocusPriority then
+	if fFlagFixStaleGlobalFocus then
+		v45 = nil
+	else
+		v45 = (v14 and not v35 or v13 and not v34 or v16 and not v36 or v15 and not v37 or v18 and not v41 or fFlagEnableDrawerFocusNav and v22 and not v43 or v12 and not v32 or v19 and not v39 or v11 and not v31 or v17 and not v38 or v20 and not v40)
+			and true
+			or fFlagAppIaHomeSubTab and v21 and not v42 and true
+			or false
+	end
+
+	if not fFlagFixStaleGlobalFocus and FFlagFixGlobalFocusPriority then
 		if v14 then
 			v45 = not v35
 		elseif v13 then
@@ -334,7 +349,14 @@ local function useGlobalFocusHandler(p2)
 	end
 
 	React.useEffect(function()
-		if v9 == Responsive.Input.Directional and ref6.current ~= v29 and not p2 and v45 then
+		local v46 = v45
+
+		if fFlagFixStaleGlobalFocus then
+			local v47 = v29[1]
+			v46 = not (v47 == nil) and not isFocusInContainer(v47)
+		end
+
+		if v9 == Responsive.Input.Directional and ref6.current ~= v29 and not p2 and v46 then
 			v6(nil)
 		end
 

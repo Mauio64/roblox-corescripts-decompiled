@@ -82,13 +82,15 @@ else
 	HttpService = nil
 end
 
-local fFlagEnableMobileGameJoinCard = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagEnableMobileGameJoinCard
 local fFlagConsoleOpenMobileGameJoinCard = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagConsoleOpenMobileGameJoinCard
 local fFlagConsoleOpenGameJoinCard = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagConsoleOpenGameJoinCard
 local fFlagShowRequestsInCarouselForAllUsers = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagShowRequestsInCarouselForAllUsers
 local fFlagMobileGameJoinCardTTITracking = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagMobileGameJoinCardTTITracking
 local fFlagMobileGameJoinCardGamepadSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagMobileGameJoinCardGamepadSupport
 local fFlagDesktopGameJoinCardGamepadSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagDesktopGameJoinCardGamepadSupport
+local fFlagCoplayHistoryGameJoinCard = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagCoplayHistoryGameJoinCard
+
+local v7 = if fFlagCoplayHistoryGameJoinCard then require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Hooks/useFriendCoplayHistory") else nil
 
 local defineFastFlag = game:DefineFastFlag("EnableFriendCarouselInGameFriendExposureLogging_v2", false)
 
@@ -119,193 +121,182 @@ end
 
 return function(props)
 	local ref = React.useRef(nil)
-	local v7 = useDispatch()
-	local v8 = useNavigation()
-	local v9
+	local v8 = useDispatch()
+	local v9 = useNavigation()
+	local v10
 
 	if fFlagMobileGameJoinCardGamepadSupport or fFlagDesktopGameJoinCardGamepadSupport then
-		v9 = useDeviceType()
+		v10 = useDeviceType()
 	end
 
-	local v10 = usePreferredInput()
-	local v11 = v10 == Responsive.Input.Directional
-	local v12
+	local v11 = usePreferredInput()
+	local v12 = v11 == Responsive.Input.Directional
+	local v13
 
 	if FFlagSocialCarouselUseConsolePolicyForCta or fFlagMobileGameJoinCardGamepadSupport then
-		v12 = useAppPolicy(function(p2)
+		v13 = useAppPolicy(function(p2)
 			return p2.getUseConsoleGameJoinCard()
 		end)
 	else
-		v12 = v11
+		v13 = v12
 	end
 
-	if fFlagDesktopGameJoinCardGamepadSupport and v9 == RobloxAppEnums.DeviceType.Desktop then
-		v12 = false
+	if fFlagDesktopGameJoinCardGamepadSupport and v10 == RobloxAppEnums.DeviceType.Desktop then
+		v13 = false
 	end
 
-	local v13 = v10 == Responsive.Input.Directional
+	local v14 = v11 == Responsive.Input.Directional
 
-	local v14 = v9 == RobloxAppEnums.DeviceType.Phone or v9 == RobloxAppEnums.DeviceType.Tablet
-	local v15
+	local v15 = v10 == RobloxAppEnums.DeviceType.Phone or v10 == RobloxAppEnums.DeviceType.Tablet
 
-	if fFlagEnableMobileGameJoinCard then
-		if fFlagMobileGameJoinCardGamepadSupport then
-			v15 = v14 or v10 == Responsive.Input.Touch
-		else
-			v15 = v10 == Responsive.Input.Touch
-		end
+	local v17 = (if fFlagMobileGameJoinCardGamepadSupport then v15 or v11 == Responsive.Input.Touch else v11 == Responsive.Input.Touch)
+		or fFlagConsoleOpenMobileGameJoinCard and v13
 
-		if not v15 then
-			v15 = fFlagConsoleOpenMobileGameJoinCard and v12
-		end
-	else
-		v15 = fFlagConsoleOpenMobileGameJoinCard and v12
-	end
-
-	local v16 = useSocialCarouselContext()
-	local v17 = useSocialCarouselAnalytics()
-	local userPressed = v17.userPressed
-	local userSeen = v17.userSeen
-	local v18 = useLocalization({
+	local v18 = useSocialCarouselContext()
+	local v19 = useSocialCarouselAnalytics()
+	local userPressed = v19.userPressed
+	local userSeen = v19.userSeen
+	local v20 = useLocalization({
 		suggestedLabel = "Feature.Friends.Label.Suggested",
-		friendRequestLabel = fFlagShowRequestsInCarouselForAllUsers and "Feature.Friends.Label.FriendRequest" or nil
+		friendRequestLabel = fFlagShowRequestsInCarouselForAllUsers and "Feature.Friends.Label.FriendRequest" or nil,
+		playedWithLabel = fFlagCoplayHistoryGameJoinCard and "Feature.GameJoin.Label.PlayedWith" or nil
 	})
-	local v19, v20, v21
+	local v21, v22, v23
 
 	if fFlagShowRequestsInCarouselForAllUsers then
-		v19 = props.item.tileType == tile.FriendRequest
+		v21 = props.item.tileType == tile.FriendRequest
 
-		local v23 = if v19 then props.item.id else nil
-		v20, v21 = useGetPresenceByUserId(v23)
+		local v25 = if v21 then props.item.id else nil
+		v22, v23 = useGetPresenceByUserId(v25)
 	else
-		v19 = nil
-		v20 = nil
+		v21 = nil
+		v22 = nil
 	end
 
-	local v22 = React.useMemo(function()
+	local v24 = React.useMemo(function()
 		if not fFlagShowRequestsInCarouselForAllUsers then
 			return props.item
 		end
 
 		local item = props.item
-		local v23 = v20
+		local v25 = v22
 
-		if v19 and v23 then
+		if v21 and v25 then
 			local clone = table.clone(item)
-			clone.presence = v23
+			clone.presence = v25
 			return clone
 		end
 
 		return item
-	end, { props.item, v19, v20 })
-	local v23 = v20 ~= nil or v21 == dataStatus.Ready or v21 == dataStatus.Failed
+	end, { props.item, v21, v22 })
+	local v25 = v22 ~= nil or v23 == dataStatus.Ready or v23 == dataStatus.Failed
 
-	local v24 = React.useMemo(function()
-		if fFlagShowRequestsInCarouselForAllUsers and v19 and v23 then
+	local v26 = React.useMemo(function()
+		if fFlagShowRequestsInCarouselForAllUsers and v21 and v25 then
 			local clone = table.clone(props.item)
-			clone.presence = v20 or { userPresenceType = presenceTypes.Offline }
+			clone.presence = v22 or { userPresenceType = presenceTypes.Offline }
 
 			return clone
 		end
 
 		return props.item
-	end, { props.item, v19, v20, v23 })
+	end, { props.item, v21, v22, v25 })
 
-	local v25 = not (fFlagShowRequestsInCarouselForAllUsers and v19) and props.item.presence and {
+	local v27 = not (fFlagShowRequestsInCarouselForAllUsers and v21) and props.item.presence and {
 		locationString = props.item.presence.lastLocation,
 		locationPlaceId = props.item.presence.placeId,
 		locationRootPlaceId = props.item.presence.rootPlaceId,
 		locationUniverseId = props.item.presence.universeId,
 		status = props.item.presence.userPresenceType
 	} or nil
-	local v26, v27, v28
+	local v28, v29, v30
 
 	if fFlagSocialCarouselUseProfileStore then
-		local v29 = React.useMemo(function()
+		local v31 = React.useMemo(function()
 			return v5.fetchNamesByUserIds({ props.item.id }, nil, fFlagUserProfilePlatformProfile)
 		end, { props.item.id })
 
-		local v30 = React.useMemo(function()
-			return Signals.createComputed(function(p2)
-				local v31 = v29(p2)
-				local v32 = v31 and v31.data and v31.data[1]
-
-				if v32 and v32.names then
-					return (v32.names.getCombinedName(p2))
-				end
-
-				return nil
-			end)
-		end, { v29 })
-
-		local v31 = React.useMemo(function()
-			return Signals.createComputed(function(p2)
-				local v32 = v29(p2)
-				local v33 = v32 and v32.data and v32.data[1]
-
-				if v33 and v33.names then
-					return (v33.names.getPlatformName(p2))
-				end
-
-				return nil
-			end)
-		end, { v29 })
-
-		v26 = SignalsReact.useSignalState(v30)
-		v27 = SignalsReact.useSignalState(v31)
-
 		local v32 = React.useMemo(function()
 			return Signals.createComputed(function(p2)
-				local v33 = v29(p2)
+				local v33 = v31(p2)
 				local v34 = v33 and v33.data and v33.data[1]
 
-				if v34 then
-					return (v34.getPlatformProfileId(p2))
+				if v34 and v34.names then
+					return (v34.names.getCombinedName(p2))
 				end
 
 				return nil
 			end)
-		end, { v29 })
+		end, { v31 })
+
+		local v33 = React.useMemo(function()
+			return Signals.createComputed(function(p2)
+				local v34 = v31(p2)
+				local v35 = v34 and v34.data and v34.data[1]
+
+				if v35 and v35.names then
+					return (v35.names.getPlatformName(p2))
+				end
+
+				return nil
+			end)
+		end, { v31 })
 
 		v28 = SignalsReact.useSignalState(v32)
+		v29 = SignalsReact.useSignalState(v33)
+
+		local v34 = React.useMemo(function()
+			return Signals.createComputed(function(p2)
+				local v35 = v31(p2)
+				local v36 = v35 and v35.data and v35.data[1]
+
+				if v36 then
+					return (v36.getPlatformProfileId(p2))
+				end
+
+				return nil
+			end)
+		end, { v31 })
+
+		v30 = SignalsReact.useSignalState(v34)
 	else
-		local v29 = UserProfiles.Hooks.useUserProfilesFetch({
+		local v31 = UserProfiles.Hooks.useUserProfilesFetch({
 			userIds = { props.item.id },
 			query = UserProfiles.Queries.userProfilesDisplayUserPlatformNamesByUserIds
 		})
 
-		v26 = React.useMemo(function()
-			if v29.data then
-				return UserProfiles.Selectors.getCombinedNameFromId(v29.data, props.item.id)
-			end
-
-			return nil
-		end, { v29.data })
-
-		v27 = React.useMemo(function()
-			if v29.data then
-				return UserProfiles.Selectors.getPlatformNameFromId(v29.data, props.item.id)
-			end
-
-			return nil
-		end, { v29.data })
-
 		v28 = React.useMemo(function()
-			if v29.data then
-				return UserProfiles.Selectors.getPlatformProfileIdFromId(v29.data, props.item.id)
+			if v31.data then
+				return UserProfiles.Selectors.getCombinedNameFromId(v31.data, props.item.id)
 			end
 
 			return nil
-		end, { v29.data, props.item.id })
+		end, { v31.data })
+
+		v29 = React.useMemo(function()
+			if v31.data then
+				return UserProfiles.Selectors.getPlatformNameFromId(v31.data, props.item.id)
+			end
+
+			return nil
+		end, { v31.data })
+
+		v30 = React.useMemo(function()
+			if v31.data then
+				return UserProfiles.Selectors.getPlatformProfileIdFromId(v31.data, props.item.id)
+			end
+
+			return nil
+		end, { v31.data, props.item.id })
 	end
 
-	local v29 = if FFlagSocialCarouselShowPlusBadge then UserProfiles.Hooks.useIsRobloxSubscriber(props.item.id) else nil
+	local v31 = if FFlagSocialCarouselShowPlusBadge then UserProfiles.Hooks.useIsRobloxSubscriber(props.item.id) else nil
 
 	local state, setState = React.useState(false)
-	local setOpenGameJoinCardUserId = v16.setOpenGameJoinCardUserId
+	local setOpenGameJoinCardUserId = v18.setOpenGameJoinCardUserId
 
 	if setOpenGameJoinCardUserId then
-		state = v16.openGameJoinCardUserId == props.item.id
+		state = v18.openGameJoinCardUserId == props.item.id
 
 		setState = function(p2)
 			if p2 then
@@ -322,121 +313,148 @@ return function(props)
 		end
 	end
 
-	local v30
+	local v32
 
 	if fFlagSocialCarouselBuildPresence then
-		v30 = useBuildCard({
+		v32 = useBuildCard({
 			userId = props.item.id,
-			playerName = v26 or "",
+			playerName = v28 or "",
 			presence = props.item.presence,
-			preferredInput = v10,
-			isPhoneOrTablet = v14,
+			preferredInput = v11,
+			isPhoneOrTablet = v15,
 			anchorRef = ref
 		})
 	else
-		v30 = nil
+		v32 = nil
 	end
 
-	local v31 = if fFlagMobileGameJoinCardGamepadSupport then v15 else nil
-	local v32
+	local v33 = if fFlagMobileGameJoinCardGamepadSupport then v17 else nil
+	local v34
 
 	if fFlagMobileGameJoinCardGamepadSupport or fFlagDesktopGameJoinCardGamepadSupport then
-		v32 = v12
+		v34 = v13
 	end
 
-	local joinSheetUserIdRef = if fFlagSocialCarouselInGameTitleMarquee then v16.joinSheetUserIdRef else nil
-	local v33
+	local joinSheetUserIdRef = if fFlagSocialCarouselInGameTitleMarquee then v18.joinSheetUserIdRef else nil
+	local v35
 
 	if fFlagShowRequestsInCarouselForAllUsers then
-		v33 = React.useCallback(function()
-			local v34 = if fFlagEnableSplitPane then v8.push else v8.navigate
-			v34(appPage.ProfilePlatform, {
+		v35 = React.useCallback(function()
+			local v36 = if fFlagEnableSplitPane then v9.push else v9.navigate
+			v36(appPage.ProfilePlatform, {
 				detail = props.item.id,
 				extraProps = { source = enums2.Sources.HomePageFriendsCarousel }
 			})
-		end, { v8, props.item.id })
+		end, { v9, props.item.id })
 	else
-		v33 = nil
+		v35 = nil
 	end
 
-	local v34 = fFlagSocialCarouselInGamePlayIcon
+	local v36 = fFlagSocialCarouselInGamePlayIcon
 
-	if v34 then
+	if v36 then
 		if
 			props.item.onActivated == nil
 			and props.item.tileType == tile.Friend
 			and props.item.presence ~= nil
 		then
-			v34 = props.item.presence.userPresenceType == presenceTypes.InGame
+			v36 = props.item.presence.userPresenceType == presenceTypes.InGame
 		else
-			v34 = false
+			v36 = false
 		end
 	end
 
-	local v35
+	local mostFrequentUniverseId, v37
+
+	if fFlagCoplayHistoryGameJoinCard then
+		local v38 = not v13 or fFlagConsoleOpenGameJoinCard or fFlagConsoleOpenMobileGameJoinCard and v17
+
+		if v38 then
+			if
+				props.item.onActivated == nil
+				and props.item.tileType == tile.Friend
+				and props.item.presence ~= nil
+				and props.item.presence.userPresenceType == presenceTypes.Online
+			then
+				local isInBuild = fFlagSocialCarouselBuildPresence and v32.isInBuild
+				v38 = not isInBuild
+			else
+				v38 = false
+			end
+		end
+
+		local v39 = v7(props.item.id, v38)
+		mostFrequentUniverseId = if v38 then v39.mostFrequentUniverseId else nil
+		v37 = not (mostFrequentUniverseId == nil)
+	else
+		v37 = nil
+		mostFrequentUniverseId = nil
+	end
+
+	local v38
 
 	if fFlagSocialCarouselInGameTileInstantJoin or fFlagSocialCarouselInGameTextInstantJoin then
-		v35 = useJoinUserInExperience(props.item.id, {
+		v38 = useJoinUserInExperience(props.item.id, {
 			isHomePageCarousel = true,
 			homepageCarouselAbsolutePosition = props.index,
 			presence = props.item.presence,
 			onAgeCheckCompletion = useAgeCheckCompletionLogger(not props.item.presence and "" or tostring(props.item.presence.universeId))
 		})
 	else
-		v35 = nil
+		v38 = nil
 	end
 
 	local useCallback = React.useCallback
 	local function fn2(p2, tileClickTarget)
 		if
 			(fFlagSocialCarouselInGameTileInstantJoin or fFlagSocialCarouselInGameTextInstantJoin)
-			and v34
-			and not v35.isLoading
+			and v36
+			and not v38.isLoading
 			and (fFlagSocialCarouselInGameTileInstantJoin or tileClickTarget ~= TILE_CLICK_TARGETS.AVATAR)
 		then
 			local presence = props.item.presence
-			local v36 = (not presence or presence.placeId == nil) and "" or tostring(presence.placeId)
+			local v39 = (not presence or presence.placeId == nil) and "" or tostring(presence.placeId)
 			local rootPlaceId = if presence then tonumber(presence.rootPlaceId) else nil
 
-			if v36 ~= "" and rootPlaceId ~= nil then
-				v6.Events.gamePlayIntent(v16.eventIngest, v6.Constants.Context.PeopleListInHomePage, {
-					placeId = v36,
+			if v39 ~= "" and rootPlaceId ~= nil then
+				v6.Events.gamePlayIntent(v18.eventIngest, v6.Constants.Context.PeopleListInHomePage, {
+					placeId = v39,
 					rootPlaceId = rootPlaceId,
 					friendId = props.item.id,
 					joinAttemptId = HttpService:GenerateGUID(false)
 				})
 			end
 
-			userPressed(v24, {
+			userPressed(v26, {
 				absolutePosition = props.index,
 				tileClickTarget = tileClickTarget
 			})
 
-			v35.joinExperience()
+			v38.joinExperience()
 		else
 			if props.item.onActivated then
 				props.item.onActivated(props.item)
 			else
-				local v36
+				local v39
 
 				if props.item.presence == nil then
-					v36 = false
+					v39 = false
 				else
-					v36 = props.item.presence.userPresenceType == presenceTypes.InGame
+					v39 = props.item.presence.userPresenceType == presenceTypes.InGame
 				end
 
-				local v37 = v12 and v36
+				local v40 = v13 and v39
 
-				if fFlagShowRequestsInCarouselForAllUsers and v19 and v33 then
-					v33()
+				if fFlagShowRequestsInCarouselForAllUsers and v21 and v35 then
+					v35()
 				elseif
-					v37
-					and not (fFlagConsoleOpenMobileGameJoinCard and v15 and v36)
+					v40
+					and not (fFlagConsoleOpenMobileGameJoinCard and v17 and v39)
 					and not fFlagConsoleOpenGameJoinCard
 				then
-					v7(PlayerContextualMenu.openPlayerContextualMenu({
+					v8(PlayerContextualMenu.openPlayerContextualMenu({
 						subjectUserId = props.item.id,
-						subjectPresence = v25,
+						subjectPresence = v27,
 						robloxFriendshipStatus = fn(props.item),
 						friendshipOriginSourceType = enums.FriendshipOriginSourceType.FriendRecommendations.rawValue()
 					}))
@@ -448,7 +466,7 @@ return function(props)
 						IXPService:LogFlagLinkedUserLayerExposure(defineFastString2)
 					end
 
-					if v15 then
+					if v17 then
 						if fFlagMobileGameJoinCardTTITracking then
 							gameJoinCardTTI.trackMobileCardClickStart()
 						end
@@ -457,88 +475,120 @@ return function(props)
 							joinSheetUserIdRef.current = props.item.id
 						end
 
-						local navigate = v8.navigate
+						local navigate = v9.navigate
 						local gameJoinCard = appPage.GameJoinCard
-						local v38 = {
+						local v41 = {
 							userId = props.item.id,
 							homepageCarouselAbsolutePosition = props.index,
 							isBannerVideoEnabled = 0,
 							videoPlaybackContext = 0
 						}
 
-						local v39 = if fFlagMobileGameJoinCardVideo then v16.isJoinCardVideoEnabled else nil
-						v38.isBannerVideoEnabled = v39
+						local v42 = if fFlagMobileGameJoinCardVideo then v18.isJoinCardVideoEnabled else nil
+						v41.isBannerVideoEnabled = v42
 
-						local v40 = if fFlagMobileGameJoinCardVideo then v16.videoPlaybackContext else nil
-						v38.videoPlaybackContext = v40
-						navigate(gameJoinCard, v38)
+						local v43 = if fFlagMobileGameJoinCardVideo then v18.videoPlaybackContext else nil
+						v41.videoPlaybackContext = v43
+						navigate(gameJoinCard, v41)
 					else
 						setState(not state)
 					end
-				elseif fFlagSocialCarouselBuildPresence and v30.isInBuild and v30.canOpen then
-					v30.onActivated()
-				elseif fFlagShowRequestsInCarouselForAllUsers and v33 then
-					v33()
+				elseif fFlagSocialCarouselBuildPresence and v32.isInBuild and v32.canOpen then
+					v32.onActivated()
+				elseif fFlagCoplayHistoryGameJoinCard and v37 then
+					if v17 then
+						if fFlagMobileGameJoinCardTTITracking then
+							gameJoinCardTTI.trackMobileCardClickStart()
+						end
+
+						if joinSheetUserIdRef ~= nil then
+							joinSheetUserIdRef.current = props.item.id
+						end
+
+						local navigate = v9.navigate
+						local gameJoinCard = appPage.GameJoinCard
+						local v41 = {
+							userId = props.item.id,
+							homepageCarouselAbsolutePosition = props.index,
+							universeId = mostFrequentUniverseId,
+							isCoplayInviteCard = true,
+							isBannerVideoEnabled = 0,
+							videoPlaybackContext = 0
+						}
+
+						local v42 = if fFlagMobileGameJoinCardVideo then v18.isJoinCardVideoEnabled else nil
+						v41.isBannerVideoEnabled = v42
+
+						local v43 = if fFlagMobileGameJoinCardVideo then v18.videoPlaybackContext else nil
+						v41.videoPlaybackContext = v43
+						navigate(gameJoinCard, v41)
+					else
+						setState(not state)
+					end
+				elseif fFlagShowRequestsInCarouselForAllUsers and v35 then
+					v35()
 				else
-					local v38 = if fFlagEnableSplitPane then v8.push else v8.navigate
-					v38(appPage.ProfilePlatform, {
+					local v41 = if fFlagEnableSplitPane then v9.push else v9.navigate
+					v41(appPage.ProfilePlatform, {
 						detail = props.item.id,
 						extraProps = { source = enums2.Sources.HomePageFriendsCarousel }
 					})
 				end
 			end
 
-			local v38 = { absolutePosition = props.index, tileClickTarget = 0 }
+			local v41 = { absolutePosition = props.index, tileClickTarget = 0 }
 
-			if not (fFlagSocialCarouselInGamePlayIcon and v34) then
+			if not (fFlagSocialCarouselInGamePlayIcon and v36) then
 				tileClickTarget = nil
 			end
 
-			v38.tileClickTarget = tileClickTarget
-			userPressed(v24, v38)
+			v41.tileClickTarget = tileClickTarget
+			userPressed(v26, v41)
 		end
 	end
 
 	local item = props.item
-	local v38 = if fFlagSocialCarouselInGamePlayIcon then v34 else nil
+	local v41 = if fFlagSocialCarouselInGamePlayIcon then v36 else nil
 	local joinExperience
 
 	if fFlagSocialCarouselInGameTileInstantJoin or fFlagSocialCarouselInGameTextInstantJoin then
-		joinExperience = v35.joinExperience
+		joinExperience = v38.joinExperience
 	end
 
 	local isLoading
 
 	if fFlagSocialCarouselInGameTileInstantJoin or fFlagSocialCarouselInGameTextInstantJoin then
-		isLoading = v35.isLoading
+		isLoading = v38.isLoading
 	end
 
 	local eventIngest
 
 	if fFlagSocialCarouselInGameTileInstantJoin or fFlagSocialCarouselInGameTextInstantJoin then
-		eventIngest = v16.eventIngest
+		eventIngest = v18.eventIngest
 	end
 
-	local v39 = if fFlagSocialCarouselInGameTitleMarquee then joinSheetUserIdRef else nil
-	local v41 = if fFlagShowRequestsInCarouselForAllUsers then v19 else nil
-	local v42 = if fFlagShowRequestsInCarouselForAllUsers then v33 else nil
-	local v36 = {
+	local v42 = if fFlagSocialCarouselInGameTitleMarquee then joinSheetUserIdRef else nil
+	local v44 = if fFlagShowRequestsInCarouselForAllUsers then v21 else nil
+	local v45 = if fFlagShowRequestsInCarouselForAllUsers then v35 else nil
+	local v39 = {
 		item,
 		state,
-		v38,
+		v41,
 		joinExperience,
 		isLoading,
 		eventIngest,
-		v31,
-		v32,
-		v39,
-		fFlagSocialCarouselBuildPresence and v30,
-		v41,
+		v33,
+		v34,
 		v42,
-		if fFlagShowRequestsInCarouselForAllUsers then v8 else nil,
-		v24,
-		v7,
+		fFlagSocialCarouselBuildPresence and v32,
+		v44,
+		v45,
+		if fFlagShowRequestsInCarouselForAllUsers then v9 else nil,
+		v26,
+		v8,
 		userPressed,
+		nil,
+		nil,
 		nil,
 		nil,
 		nil,
@@ -549,101 +599,122 @@ return function(props)
 
 	local index = props.index
 
-	local isJoinCardVideoEnabled = if fFlagMobileGameJoinCardVideo then v16.isJoinCardVideoEnabled else nil
-	local v45 = if fFlagMobileGameJoinCardVideo then v16.videoPlaybackContext else nil
-	v36[17], v36[18], v36[19], v36[20], v36[21], v36[22] = v12, index, v15, v25, isJoinCardVideoEnabled, v45
-	local v46 = useCallback(fn2, v36)
-	local v47
+	local isJoinCardVideoEnabled = if fFlagMobileGameJoinCardVideo then v18.isJoinCardVideoEnabled else nil
+	local videoPlaybackContext = if fFlagMobileGameJoinCardVideo then v18.videoPlaybackContext else nil
+	local v48 = if fFlagCoplayHistoryGameJoinCard then v37 else nil
+	v39[17], v39[18], v39[19], v39[20], v39[21], v39[22], v39[23], v39[24] = v13, index, v17, v27, isJoinCardVideoEnabled, videoPlaybackContext, v48, if fFlagCoplayHistoryGameJoinCard then mostFrequentUniverseId else nil
+	local v50 = useCallback(fn2, v39)
+	local v51
 
 	if fFlagSocialCarouselInGamePlayIcon then
-		v47 = React.useCallback(function()
-			v46(nil, TILE_CLICK_TARGETS.AVATAR)
-		end, { v46 })
+		v51 = React.useCallback(function()
+			v50(nil, TILE_CLICK_TARGETS.AVATAR)
+		end, { v50 })
 	else
-		v47 = v46
+		v51 = v50
 	end
 
-	local v48
+	local v52
 
 	if fFlagSocialCarouselInGamePlayIcon then
-		v48 = React.useCallback(function()
-			v46(nil, TILE_CLICK_TARGETS.TILE_TEXT)
-		end, { v46 })
+		v52 = React.useCallback(function()
+			v50(nil, TILE_CLICK_TARGETS.TILE_TEXT)
+		end, { v50 })
 	end
 
-	local v49
+	local v53
 
 	if fFlagSocialCarouselInGamePlayIcon then
-		v49 = React.useCallback(function()
-			v46(nil, TILE_CLICK_TARGETS.PLAY_ICON)
-		end, { v46 })
+		v53 = React.useCallback(function()
+			v50(nil, TILE_CLICK_TARGETS.PLAY_ICON)
+		end, { v50 })
 	end
 
-	local v50 = React.useMemo(function()
-		if fFlagShowRequestsInCarouselForAllUsers and v19 then
-			return v18.friendRequestLabel
+	local useMemo = React.useMemo
+	local function fn3()
+		if fFlagShowRequestsInCarouselForAllUsers and v21 then
+			return v20.friendRequestLabel
 		end
 
 		if props.item.tileType == tile.Recommendation then
-			return v18.suggestedLabel
+			return v20.suggestedLabel
 		end
 
 		if props.item.presence and props.item.presence.userPresenceType == presenceTypes.InGame then
 			return props.item.presence.lastLocation
 		end
 
-		return nil
-	end, { props.item, v19, v18.friendRequestLabel, v18.suggestedLabel })
+		if fFlagCoplayHistoryGameJoinCard and v37 then
+			return v20.playedWithLabel
+		end
 
-	local contextualInfo = if fFlagSocialCarouselBuildPresence and v30.isInBuild then v30.contextualInfo else nil
+		return nil
+	end
+
+	local item2 = props.item
+
+	local friendRequestLabel = v20.friendRequestLabel
+	local suggestedLabel = v20.suggestedLabel
+	local v56 = if fFlagCoplayHistoryGameJoinCard then v37 else nil
+	local v57 = if fFlagCoplayHistoryGameJoinCard then v20.playedWithLabel else nil
+	local v58 = useMemo(fn3, {
+		item2,
+		v21,
+		friendRequestLabel,
+		suggestedLabel,
+		v56,
+		v57
+	})
+
+	local contextualInfo = if fFlagSocialCarouselBuildPresence and v32.isInBuild then v32.contextualInfo else nil
 
 	local state2, setState2 = React.useState(nil)
 
 	local ref2 = React.useRef(nil)
 
 	local useCallback2 = React.useCallback
-	local function fn3()
-		if fFlagShowRequestsInCarouselForAllUsers and v33 then
-			v33()
+	local function fn4()
+		if fFlagShowRequestsInCarouselForAllUsers and v35 then
+			v35()
 		else
-			local v52 = if fFlagEnableSplitPane then v8.push else v8.navigate
-			v52(appPage.ProfilePlatform, {
+			local v60 = if fFlagEnableSplitPane then v9.push else v9.navigate
+			v60(appPage.ProfilePlatform, {
 				detail = props.item.id,
 				extraProps = { source = enums2.Sources.HomePageFriendsCarousel }
 			})
 		end
 
-		userPressed(v24, { absolutePosition = props.index })
+		userPressed(v26, { absolutePosition = props.index })
 	end
 
-	local item2 = props.item
+	local item3 = props.item
 	local index2 = props.index
-	local v53 = if fFlagShowRequestsInCarouselForAllUsers then v33 else nil
-	local navigate = if not fFlagShowRequestsInCarouselForAllUsers then v8.navigate else nil
-	local v54 = if not fFlagShowRequestsInCarouselForAllUsers then v8.push else nil
-	local v55 = useCallback2(fn3, {
-		item2,
+	local v61 = if fFlagShowRequestsInCarouselForAllUsers then v35 else nil
+	local navigate = if not fFlagShowRequestsInCarouselForAllUsers then v9.navigate else nil
+	local v62 = if not fFlagShowRequestsInCarouselForAllUsers then v9.push else nil
+	local v63 = useCallback2(fn4, {
+		item3,
 		index2,
-		v53,
+		v61,
 		navigate,
-		v54,
+		v62,
 		userPressed,
-		v24
+		v26
 	})
 
-	local v56 = React.useMemo(function()
+	local v64 = React.useMemo(function()
 		return {
 			{
-				onActivated = v55,
+				onActivated = v63,
 				focusEventName = focusNavigationEventNameEnum.ViewProfile
 			},
 			{
 				onActivated = function() end
 			}
 		}
-	end, { v55 })
+	end, { v63 })
 
-	local v57 = React.useCallback(function(current)
+	local v65 = React.useCallback(function(current)
 		ref2.current = current
 
 		if setState2 then
@@ -652,13 +723,13 @@ return function(props)
 	end, { setState2 })
 
 	React.useEffect(function()
-		if v16.unifiedLogging then
-			v16.unifiedLogging.tagTileForImpressions(ref, props.index)
+		if v18.unifiedLogging then
+			v18.unifiedLogging.tagTileForImpressions(ref, props.index)
 		end
 	end, { props.index })
 
 	React.useEffect(function()
-		v16.onSuccessfulRender(Constants.ANALYTICS.UI_LOADING_EVENTS.CAROUSEL_FRIEND)
+		v18.onSuccessfulRender(Constants.ANALYTICS.UI_LOADING_EVENTS.CAROUSEL_FRIEND)
 
 		if FFlagSocialCarouselEnableUserSeenEvents and not fFlagShowRequestsInCarouselForAllUsers then
 			userSeen(props.item, { absolutePosition = props.index })
@@ -670,20 +741,20 @@ return function(props)
 		if
 			fFlagShowRequestsInCarouselForAllUsers
 			and FFlagSocialCarouselEnableUserSeenEvents
-			and (not v19 or v23)
+			and (not v21 or v25)
 			and ref3.current ~= props.item.id
 		then
 			ref3.current = props.item.id
-			userSeen(v24, { absolutePosition = props.index })
+			userSeen(v26, { absolutePosition = props.index })
 		end
-	end, { v24, v19, v23, userSeen, props.item.id, props.index })
+	end, { v26, v21, v25, userSeen, props.item.id, props.index })
 
 	if fFlagShowRequestsInCarouselForAllUsers then
 		React.useEffect(function()
 			if props.onTileContentChanged then
-				props.onTileContentChanged(props.item.id, props.index, v24)
+				props.onTileContentChanged(props.item.id, props.index, v26)
 			end
-		end, { props.item.id, props.index, v24, props.onTileContentChanged })
+		end, { props.item.id, props.index, v26, props.onTileContentChanged })
 	else
 		React.useEffect(function()
 			if props.onTileContentChanged then
@@ -692,11 +763,11 @@ return function(props)
 		end, { props.item.id, props.index })
 	end
 
-	local v58
+	local v66
 
 	if FFlagSocialCarouselFixGameJoinCardDismiss then
 		local id = props.item.id
-		v58 = React.useCallback(function()
+		v66 = React.useCallback(function()
 			if setOpenGameJoinCardUserId then
 				setOpenGameJoinCardUserId(function(p2)
 					if p2 == id then
@@ -710,53 +781,61 @@ return function(props)
 			end
 		end, { id, setOpenGameJoinCardUserId })
 	else
-		v58 = React.useCallback(function()
+		v66 = React.useCallback(function()
 			if setState then
 				setState(false)
 			end
 		end, {})
 	end
 
-	if fFlagDesktopGameJoinCardGamepadSupport and v11 then
-		v11 = v9 ~= RobloxAppEnums.DeviceType.Desktop
+	if fFlagDesktopGameJoinCardGamepadSupport and v12 then
+		v12 = v10 ~= RobloxAppEnums.DeviceType.Desktop
 	end
 
 	if fFlagConsoleOpenGameJoinCard then
-		v11 = v12
+		v12 = v13
 	end
 
-	local v60
+	local v68
 
-	if not (fFlagConsoleOpenGameJoinCard and v11) then
-		if not (fFlagDesktopGameJoinCardGamepadSupport and not v11) then
-			v60 = state2
+	if not (fFlagConsoleOpenGameJoinCard and v12) then
+		if not (fFlagDesktopGameJoinCardGamepadSupport and not v12) then
+			v68 = state2
 		end
 	end
 
-	local v61 = useGameJoinCardNavigation(v60, v11 and not fFlagConsoleOpenGameJoinCard, ref)
+	local v69 = useGameJoinCardNavigation(v68, v12 and not fFlagConsoleOpenGameJoinCard, ref)
 
 	local presence = props.item.presence
-	local v62 = presence and presence.userPresenceType == presenceTypes.InGame
-	local v63 = if state or v61 then v62 and v25 ~= nil else v61
-	local v64 = v62 and v11 and v63
+	local v70 = presence and presence.userPresenceType == presenceTypes.InGame
+	local v71
+
+	if state or v69 then
+		v71 = (v70 or fFlagCoplayHistoryGameJoinCard and v37) and v27 ~= nil
+	else
+		v71 = v69
+	end
+
+	local v72 = v70 and v12 and v71
+	local v73 = if fFlagCoplayHistoryGameJoinCard then v71 and v70 else v71
 	React.useEffect(function()
-		if defineFastFlag and v63 then
+		if defineFastFlag and v73 then
 			IXPService:LogFlagLinkedUserLayerExposure(defineFastString2)
 		end
-	end, { v63 })
+	end, { v73 })
 
 	local createElement = React.createElement
 
 	local join = Cryo.Dictionary.join
 
 	if not fFlagShowRequestsInCarouselForAllUsers then
-		v22 = nil
+		v24 = nil
 	end
 
-	local v66 = {
-		item = v22,
+	local v75 = {
+		item = v24,
 		itemSize = UDim2.fromScale(1, 1),
-		onActivated = v47,
+		onActivated = v51,
 		name = 0,
 		contextualText = 0,
 		overlayIcon = 0,
@@ -770,101 +849,107 @@ return function(props)
 		onTextActivated = 0
 	}
 
-	local v67 = if props.item.tileType == tile.Recommendation then v27 else v26
-	v66.name = v67
-	v66.contextualText = v50
+	local v76 = if props.item.tileType == tile.Recommendation then v29 else v28
+	v75.name = v76
+	v75.contextualText = v58
 
-	local v68 = if fFlagShowRequestsInCarouselForAllUsers and v19 then Foundation.Enums.IconName.PersonPlus else nil
-	v66.overlayIcon = v68
+	local v77 = if fFlagShowRequestsInCarouselForAllUsers and v21 then Foundation.Enums.IconName.PersonPlus else nil
+	v75.overlayIcon = v77
 
-	local v69 = if fFlagSocialCarouselBuildPresence and contextualInfo then contextualInfo.text else nil
-	v66.contextualInfo = v69
+	local v78 = if fFlagSocialCarouselBuildPresence and contextualInfo then contextualInfo.text else nil
+	v75.contextualInfo = v78
 
-	local v70 = if fFlagSocialCarouselBuildPresence and contextualInfo then contextualInfo.icon else nil
-	v66.contextualInfoIcon = v70
+	local v79 = if fFlagSocialCarouselBuildPresence and contextualInfo then contextualInfo.icon else nil
+	v75.contextualInfoIcon = v79
 
-	v66.tileRef = ref
-	local v71 = if props.item.tileType == tile.Recommendation then defineFastString else nil
-	v66.titleIcon = v71
+	v75.tileRef = ref
+	local v80 = if props.item.tileType == tile.Recommendation then defineFastString else nil
+	v75.titleIcon = v80
 
 	if not FFlagSocialCarouselShowPlusBadge then
-		v29 = nil
+		v31 = nil
 	end
 
-	v66.isRobloxSubscriber = v29
-	v66.showPlayIcon = if fFlagSocialCarouselInGamePlayIcon then v34 else nil
+	v75.isRobloxSubscriber = v31
+	v75.showPlayIcon = if fFlagSocialCarouselInGamePlayIcon then v36 else nil
 
-	if not (fFlagSocialCarouselInGamePlayIcon and v34) then
-		v49 = nil
+	if not (fFlagSocialCarouselInGamePlayIcon and v36) then
+		v53 = nil
 	end
 
-	v66.onPlayIconActivated = v49
+	v75.onPlayIconActivated = v53
 
-	if not (fFlagSocialCarouselInGamePlayIcon and v34) then
-		v48 = nil
+	if not (fFlagSocialCarouselInGamePlayIcon and v36) then
+		v52 = nil
 	end
 
-	v66.onTextActivated = v48
-	local element = createElement(module15, join(props, v66))
+	v75.onTextActivated = v52
+	local element = createElement(module15, join(props, v75))
 
 	local createElement2 = React.createElement
-	local v74 = {
+	local v83 = {
 		Size = props.itemSize,
 		LayoutOrder = props.index,
 		BackgroundTransparency = 1,
 		ref = ref,
 		stateLayer = { affordance = Foundation.Enums.StateLayerAffordance.None }
 	}
-	local v76
+	local v85
 
-	if not (fFlagSocialCarouselBuildPresence and v30.isInBuild or not (v25 and presence)) then
+	if not (fFlagSocialCarouselBuildPresence and v32.isInBuild or not (v27 and presence)) then
 		local createElement3 = React.createElement
-		local v78 = {
+
+		local v88 = if fFlagCoplayHistoryGameJoinCard and v71 and mostFrequentUniverseId ~= nil then mostFrequentUniverseId else tostring(presence.universeId)
+		local v87 = {
 			layoutOrder = 1,
-			playerName = v26 or "",
-			platformName = v27 or "",
-			platformProfileId = v28,
-			universeId = tostring(presence.universeId),
+			playerName = v28 or "",
+			platformName = v29 or "",
+			platformProfileId = v30,
+			universeId = v88,
 			experienceName = presence.lastLocation,
 			userId = props.item.id,
 			presence = presence,
 			anchorRef = ref,
-			isOpen = v63 == true,
-			onClose = v58,
+			isOpen = v71 == true,
+			onClose = v66,
 			homepageCarouselAbsolutePosition = props.index,
-			showGamepadJoinFocus = v64 == true,
-			onCardGuiObjectChanged = v57,
-			isFocused = v61,
-			isConsole = v11,
-			experienceUtilities = 0
+			showGamepadJoinFocus = v72 == true,
+			onCardGuiObjectChanged = v65,
+			isFocused = v69,
+			isConsole = v12,
+			experienceUtilities = 0,
+			isCoplayInviteCard = 0
 		}
-		local v79 = if fFlagSocialCarouselInGameTileInstantJoin or fFlagSocialCarouselInGameTextInstantJoin then v35 else nil
-		v78.experienceUtilities = v79
-		v76 = createElement3(desktopGameJoinCardContainer, v78)
+		local v89 = if fFlagSocialCarouselInGameTileInstantJoin or fFlagSocialCarouselInGameTextInstantJoin then v38 else nil
+		v87.experienceUtilities = v89
+
+		local v90 = if fFlagCoplayHistoryGameJoinCard then v71 == true and v37 == true else nil
+		v87.isCoplayInviteCard = v90
+		v85 = createElement3(desktopGameJoinCardContainer, v87)
 	end
 
-	local v77 = if fFlagSocialCarouselBuildPresence then v30.popover else nil
-	local v75 = {
+	local v86 = if fFlagSocialCarouselBuildPresence then v32.popover else nil
+	local v84 = {
 		UserTile = element,
-		GameJoinCardPopover = v76,
-		BuildJoinCardPopover = v77,
+		GameJoinCardPopover = v85,
+		BuildJoinCardPopover = v86,
 		TileEventHandlers = React.createElement(userTileEventHandlers, {
 			tileRef = ref,
-			buttons = if v13 then v56 else nil,
+			buttons = if v14 then v64 else nil,
 			onTileActivated = function() end
 		}),
 		CardEventHandlers = 0
 	}
-	local v81
+	local v90
 
-	if v13 and state2 then
-		v81 = React.createElement(userTileEventHandlers, {
+	if v14 and state2 then
+		v90 = React.createElement(userTileEventHandlers, {
 			tileRef = ref2,
-			buttons = v56,
+			buttons = v64,
 			onTileActivated = function() end
 		})
 	end
 
-	v75.CardEventHandlers = v81
-	return createElement2(view, v74, v75)
+	v84.CardEventHandlers = v90
+	return createElement2(view, v83, v84)
 end

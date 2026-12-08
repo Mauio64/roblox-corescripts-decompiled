@@ -13,7 +13,6 @@ local Foundation = require(parent.Foundation)
 local useTokens = Foundation.Hooks.useTokens
 
 local FFlagAppChatEnableAutotranslation = require(AppChat.Flags.FFlagAppChatEnableAutotranslation)
-local FFlagAppChatBlueSentBubbles = require(AppChat.Flags.FFlagAppChatBlueSentBubbles)
 
 local Foundation2 = require(parent.Foundation)
 local normalizeFontFace = Foundation2.Utility.normalizeFontFace
@@ -53,20 +52,14 @@ function PlainText(p)
 	local textSize2 = GetTextSize(text, textSize, font, Vector2.new(v4, not isRepliedTo and 1e999 or textSize * 3), {
 		addTemporaryPadding = false
 	})
-
-	local isRepliedTo2 = joined.isRepliedTo
-
-	local v5 = (joined.isUnfiltered or FFlagAppChatBlueSentBubbles) and not joined.isIncoming
 	local textColor
 
-	if isRepliedTo2 then
+	if joined.isRepliedTo then
 		textColor = v3.Theme.TextDefault.Color
-	elseif v5 then
-		textColor = Color3.new(1, 1, 1)
 	elseif joined.isIncoming then
 		textColor = v2.Color.Content.Emphasis.Color3
 	else
-		textColor = v2.Color.ActionEmphasis.Foreground.Color3
+		textColor = Color3.new(1, 1, 1)
 	end
 
 	local sizeConstraint
@@ -92,7 +85,7 @@ function PlainText(p)
 	end
 
 	if FFlagAppChatEnableAutotranslation and joined.translatedText then
-		local v6 = {
+		local v5 = {
 			TextColor3 = textColor,
 			FontFace = normalizeFontFace(font),
 			TextSize = textSize,
@@ -104,7 +97,6 @@ function PlainText(p)
 			isIncoming = joined.isIncoming,
 			hasTail = joined.hasTail,
 			isPending = joined.isPending,
-			isUnfiltered = joined.isUnfiltered,
 			padding = {
 				top = UDim.new(0, innerPadding),
 				bottom = UDim.new(0, innerPadding),
@@ -122,7 +114,7 @@ function PlainText(p)
 				tag = "auto-xy col gap-xsmall",
 				sizeConstraint = sizeConstraint2
 			}, {
-				textContent = React.createElement(Text, Cryo.Dictionary.union(v6, {
+				textContent = React.createElement(Text, Cryo.Dictionary.union(v5, {
 					Text = text,
 					LayoutOrder = 1,
 					tag = {
@@ -136,7 +128,7 @@ function PlainText(p)
 					{ tag = "size-0 self-stretch auto-y", LayoutOrder = 2 },
 					React.createElement(Divider, { variant = DividerVariant.Default })
 				),
-				translatedTextContent = React.createElement(Text, Cryo.Dictionary.union(v6, {
+				translatedTextContent = React.createElement(Text, Cryo.Dictionary.union(v5, {
 					Text = joined.translatedText,
 					LayoutOrder = 3,
 					tag = {
@@ -149,11 +141,10 @@ function PlainText(p)
 		})
 	else
 		local createElement = React.createElement
-		local v6 = {
+		local v5 = {
 			isIncoming = joined.isIncoming,
 			hasTail = joined.hasTail,
 			isPending = joined.isPending,
-			isUnfiltered = joined.isUnfiltered,
 			padding = {
 				top = UDim.new(0, innerPadding),
 				bottom = UDim.new(0, innerPadding),
@@ -169,7 +160,7 @@ function PlainText(p)
 		}
 
 		local createElement2 = React.createElement
-		local v7 = {
+		local v6 = {
 			Text = text,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			BackgroundTransparency = 1,
@@ -189,9 +180,9 @@ function PlainText(p)
 			textTruncate = Enum.TextTruncate.AtEnd
 		end
 
-		v7.TextTruncate = textTruncate
-		return createElement(ChatBubbleContainer, v6, {
-			textContent = createElement2("TextLabel", v7, {
+		v6.TextTruncate = textTruncate
+		return createElement(ChatBubbleContainer, v5, {
+			textContent = createElement2("TextLabel", v6, {
 				SizeConstraint = React.createElement("UISizeConstraint", {
 					MaxSize = Vector2.new(v4 or maxWidth, not isRepliedTo and 1e999 or textSize * 3)
 				})

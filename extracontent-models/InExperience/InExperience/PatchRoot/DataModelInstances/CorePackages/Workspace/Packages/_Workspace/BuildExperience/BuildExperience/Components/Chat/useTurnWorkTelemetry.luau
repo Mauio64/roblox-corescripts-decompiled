@@ -35,6 +35,14 @@ local function useTurnWorkTelemetry(flag: boolean, flag2: boolean, current, valu
 		return nil
 	end, { v, flag2 })
 
+	React.useLayoutEffect(function(): nil
+		if flag then
+			v.markTurnDone()
+		end
+
+		return nil
+	end, { v, flag })
+
 	React.useEffect(function(): nil
 		if flag then
 			v.finish(value or "completed")

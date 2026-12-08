@@ -7,6 +7,8 @@ local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/M
 local MomentContext = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/MomentContext")
 local fFlagMomentsServeEDPVideos = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsServeEDPVideos
 local fFlagMomentsRenderAvatarPostsInFeed = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsRenderAvatarPostsInFeed
+local FFlagMomentsReactionCountOpensPostInsights = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsReactionCountOpensPostInsights")
+local FFlagMomentsReactionCountAnalytics = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsReactionCountAnalytics")
 local CreatorAttribution = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/TopContent/VideoInfo/CreatorAttribution")
 local DebugInfo = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/TopContent/VideoInfo/DebugInfo")
 local Description = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/TopContent/VideoInfo/Description")
@@ -42,8 +44,15 @@ local function VideoInfo(p2)
 		children.CreatorAttribution = v10
 
 		children.Description = React.createElement(Description, { LayoutOrder = 2 })
+		local v11
 
-		local v11 = if v6 and v8 then React.createElement(Reactions, { LayoutOrder = 3 }) else nil
+		if v6 and v8 then
+			local createElement = React.createElement
+
+			local v14 = if FFlagMomentsReactionCountOpensPostInsights or FFlagMomentsReactionCountAnalytics then p2.moment else nil
+			v11 = createElement(Reactions, { LayoutOrder = 3, moment = v14 })
+		end
+
 		children.Reactions = v11
 
 		children.StatusChip = React.createElement(StatusChip, { LayoutOrder = 4 })

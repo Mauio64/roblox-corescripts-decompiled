@@ -24,20 +24,26 @@ local statusIndicatorVariant = Foundation.Enums.StatusIndicatorVariant
 local useTokens = Foundation.Hooks.useTokens
 
 local fFlagLuaAppFixNotificationBadgeCountsSync = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SharedFlags").FFlagLuaAppFixNotificationBadgeCountsSync
-local fFlagEnableFlyoutOnNavRail = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SharedFlags").FFlagEnableFlyoutOnNavRail
 local fFlagFlyoutUseOpenHook = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SharedFlags").FFlagFlyoutUseOpenHook
-local fFlagFlyoutHeaderFixPadding = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SharedFlags").FFlagFlyoutHeaderFixPadding
 local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
-local function getTotalNotificationCount(data, p2, p3)
+local fFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SharedFlags").FFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore
+
+local v5 = if fFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore then require("@game/CorePackages/Workspace/Packages/_Index/FlyoutSidePanel/FlyoutSidePanel/Hooks/useFriendRequestsBadgeCount") else nil
+
+local function getTotalNotificationCount(data, p2, p3, p4)
 	local total = 0
 
 	if data.MorePageSettings and data.MorePageSettings > 0 then
 		total += data.MorePageSettings
 	end
 
+	if fFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore and p4 and p4 > 0 then
+		total += p4
+	end
+
 	if fFlagLuaAppFixNotificationBadgeCountsSync then
-		if p2 > 0 then
+		if not fFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore and p2 > 0 then
 			total += p2
 		end
 
@@ -45,7 +51,11 @@ local function getTotalNotificationCount(data, p2, p3)
 			return total + p3
 		end
 	else
-		if data.MorePageFriends and data.MorePageFriends > 0 then
+		if
+			not fFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore
+			and data.MorePageFriends
+			and data.MorePageFriends > 0
+		then
 			total += data.MorePageFriends
 		end
 
@@ -58,9 +68,11 @@ local function getTotalNotificationCount(data, p2, p3)
 end
 
 local function FlyoutHamburgerButton(props)
-	local totalNotificationCount = getTotalNotificationCount(useSelector(function(p2)
+	local v6 = useSelector(function(p2)
 		return p2.NotificationBadgeCounts or {}
-	end), useSelector(function(p2)
+	end)
+
+	local v7 = useSelector(function(p2)
 		if not fFlagLuaAppFixNotificationBadgeCountsSync then
 			return 0
 		end
@@ -68,56 +80,66 @@ local function FlyoutHamburgerButton(props)
 		local friendsCarousel = p2.FriendsCarousel
 		local requests = friendsCarousel and friendsCarousel.Friends and friendsCarousel.Friends.requests
 		return requests and requests.receivedCount or 0
-	end), useSelector(function(p2)
+	end)
+
+	local v8 = useSelector(function(p2)
 		if fFlagLuaAppFixNotificationBadgeCountsSync then
 			return p2.SocialTab and p2.SocialTab.UnreadConversationCount or 0
 		end
 
 		return 0
-	end))
-	local v8 = useTokens()
+	end)
 	local v9
 
+	if fFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore then
+		v9 = v5(not fFlagLuaAppFixNotificationBadgeCountsSync and (v6.MorePageFriends or 0) or v7)
+	end
+
+	local totalNotificationCount = getTotalNotificationCount(v6, v7, v8, v9)
+
+	local v10 = useTokens()
+	local v11
+
 	if fFlagFlyoutUseOpenHook then
-		v9 = useOpenFlyoutSidePanel(props.titleText)
+		v11 = useOpenFlyoutSidePanel(props.titleText)
 	else
-		local v10 = useSetDrawerVisible()
-		local v11 = useRoactService(appEventIngestService)
-		v9 = React.useCallback(function()
-			FlyoutAnalytics.sendPageLoadEvent(v11, props.titleText)
-			v10(true)
+		local v12 = useSetDrawerVisible()
+		local v13 = useRoactService(appEventIngestService)
+		v11 = React.useCallback(function()
+			FlyoutAnalytics.sendPageLoadEvent(v13, props.titleText)
+			v12(true)
 			FlyoutTooltipManager:flyoutSidePanelOpened()
 		end, {})
 	end
 
 	local state, setState = React.useState(FlyoutTooltipManager:isTooltipActive())
-	local v11 = useLocalization({
+	local v13 = useLocalization({
 		title = {
 			"Feature.FlyoutSidePanel.Label.TooltipTitle",
 			itemName = useLocalization({ itemName = "CommonUI.Features.Label.More" }).itemName
 		},
 		body = "Feature.FlyoutSidePanel.Label.TooltipBody"
 	})
-	local v12, v13
+	local v14, v15
 
 	if state then
-		v12 = {
+		v14 = {
 			active = true,
 			guiTarget = CoreGui,
 			DisplayOrder = 10,
 			preferredOrientation = tooltipOrientation.Top
 		}
 
-		v13 = {
-			headerText = v11.title,
-			bodyText = v11.body,
+		v15 = {
+			headerText = v13.title,
+			bodyText = v13.body,
 			textAlignment = Enum.TextXAlignment.Left,
 			useLargeDropShadow = false,
 			headerRichText = true
 		}
 	end
 
-	local v14 = React.useCallback(function(p2)
+	local v16 = React.useCallback(function(p2)
 		if state then
 			setState(false)
 			FlyoutAnalytics.onFlyoutTooltipDismissed({ source = "click" })
@@ -130,7 +152,7 @@ local function FlyoutHamburgerButton(props)
 		if state then
 			local tooltipCount = FlyoutTooltipManager:getTooltipCount()
 			FlyoutAnalytics.onFlyoutTooltipShown({ count = tooltipCount })
-			inputBeganConnection = UserInputService.InputBegan:Connect(v14)
+			inputBeganConnection = UserInputService.InputBegan:Connect(v16)
 		else
 			inputBeganConnection = nil
 		end
@@ -141,63 +163,36 @@ local function FlyoutHamburgerButton(props)
 				inputBeganConnection = nil
 			end
 		end
-	end, { state, v14 })
+	end, { state, v16 })
 	local udim
 
 	if props.isAlternateEntryPointEnabled then
-		if fFlagEnableFlyoutOnNavRail and props.isIconCentered then
-			udim = UDim2.new(1, 0, 0, v8.Size.Size_100)
-		else
-			udim = UDim2.new(1, fFlagFlyoutHeaderFixPadding and 0 or -v8.Size.Size_100, 0, v8.Size.Size_100)
-		end
-	elseif fFlagEnableFlyoutOnNavRail and props.isIconCentered then
-		udim = UDim2.new(1, -v8.Size.Size_100, 0, v8.Size.Size_150)
+		udim = UDim2.new(1, 0, 0, v10.Size.Size_100)
+	elseif props.isIconCentered then
+		udim = UDim2.new(1, -v10.Size.Size_100, 0, v10.Size.Size_150)
 	else
-		local newUDim2 = UDim2.new
-
-		local v16 = if fFlagFlyoutHeaderFixPadding then -v8.Size.Size_200 else -v8.Size.Size_300
-		udim = newUDim2(1, v16, 0, v8.Size.Size_150)
+		udim = UDim2.new(1, -v10.Size.Size_200, 0, v10.Size.Size_150)
 	end
 
-	local udim2
-
-	if fFlagEnableFlyoutOnNavRail and props.isIconCentered then
-		udim2 = UDim2.new(0.5, 0, 0.5, 0)
-	else
-		udim2 = UDim2.new(0, 0, 0.5, 0)
-	end
-
-	local vector2
-
-	if fFlagEnableFlyoutOnNavRail and props.isIconCentered then
-		vector2 = Vector2.new(0.5, 0.5)
-	else
-		vector2 = Vector2.new(0, 0.5)
-	end
+	local udim2 = if props.isIconCentered then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 0, 0.5, 0)
+	local vector2 = if props.isIconCentered then Vector2.new(0.5, 0.5) else Vector2.new(0, 0.5)
 
 	local createElement = React.createElement
-
-	local fromOffset = UDim2.fromOffset
-	local v17 = if fFlagFlyoutHeaderFixPadding then v8.Size.Size_900 else v8.Size.Size_1000
-	local v16 = {
-		["AutoButtonColor"] = nil,
-		["AutoButtonColor"] = nil,
+	local v18 = {
 		["AutoButtonColor"] = nil,
 		["AutoButtonColor"] = nil,
 		AutoButtonColor = false,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Text = "",
-		Size = fromOffset(v17, v8.Size.Size_1000)
+		Size = UDim2.fromOffset(v10.Size.Size_900, v10.Size.Size_1000),
+		Selectable = props.selectable,
+		[React.Event.Activated] = v11
 	}
-
-	local v18 = if fFlagEnableFlyoutOnNavRail then props.selectable else nil
-	v16.Selectable = v18
-	v16[React.Event.Activated] = v9
 	local tag = React.Tag
 	local v19 = if fFlagLuaAppAddTestIdsForArrow then getTestId("core-ui-flyout-hamburger") else nil
-	v16[tag] = v19
-	v16.ref = props.buttonRef
+	v18[tag] = v19
+	v18.ref = props.buttonRef
 
 	local v21 = if totalNotificationCount > 0 then React.createElement(
 		Foundation.View,
@@ -224,7 +219,7 @@ local function FlyoutHamburgerButton(props)
 	local v25
 
 	if state then
-		v25 = withTooltip(v13, v12, function(p2)
+		v25 = withTooltip(v15, v14, function(p2)
 			return React.createElement("Frame", {
 				Visible = false,
 				Size = UDim2.new(1, 0, 1, 0),
@@ -236,7 +231,7 @@ local function FlyoutHamburgerButton(props)
 		end)
 	end
 
-	return createElement("TextButton", v16, {
+	return createElement("TextButton", v18, {
 		StatusIndicatorContainer = v21,
 		HamburgerButton = createElement2(
 			view,

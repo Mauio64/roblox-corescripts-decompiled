@@ -120,6 +120,7 @@ local function fn3(_)
 end
 
 local FFlagChangeToggleMicText = require(Chrome.Flags.FFlagChangeToggleMicText)
+local FFlagHideMicWhileJoinVoiceShown = SharedFlags.FFlagHideMicWhileJoinVoiceShown
 
 local v4 = {
 	id = "toggle_mic_mute",
@@ -342,6 +343,17 @@ local function applyVoiceUIVisibility()
 	end
 end
 
+local v6 = nil
+
+local function isJoinVoiceShownWithoutVoiceChat(): boolean -- 2 equivalent calls inferred from this helper
+	local micManager = default:GetMicManager()
+
+	return v6 ~= nil
+		and micManager ~= nil
+		and v6.availability:get() ~= Service.AvailabilitySignal.Unavailable
+		and not micManager:HasConsumer("voice_chat")
+end
+
 local function updateMicAvailabilityFromConsumers()
 	if FFlagProactiveVoiceRestrictionsUFR and applyRestrictionState() then -- inferred equivalent call
 		return
@@ -349,10 +361,20 @@ local function updateMicAvailabilityFromConsumers()
 
 	local micManager = default:GetMicManager()
 
-	if micManager and micManager:GetConsumerCount() > 0 then
+	if FFlagHideMicWhileJoinVoiceShown and isJoinVoiceShownWithoutVoiceChat() then -- inferred equivalent call
+		v5.availability:unavailable()
+	elseif micManager and micManager:GetConsumerCount() > 0 then
 		v5.availability:pinned()
 	elseif not default.voiceUIVisible then
 		v5.availability:unavailable()
+	end
+end
+
+local function updateMicIndicatorReady() -- 3 equivalent calls inferred from this helper
+	local micManager = default:GetMicManager()
+
+	if micManager then
+		micManager:SetMicIndicatorReady(micManager:GetConsumerCount() > 0 and not isJoinVoiceShownWithoutVoiceChat()) -- inferred equivalent call
 	end
 end
 
@@ -381,12 +403,12 @@ local function updateVoiceState(_, voiceChatState)
 		v5.availability:unavailable()
 	end
 
-	local v6 = voiceChatState == Enum.VoiceChatState.Failed
-	local v7 = voiceChatState == Enum.VoiceChatState.Joining or voiceChatState == Enum.VoiceChatState.JoiningRetry
+	local v7 = voiceChatState == Enum.VoiceChatState.Failed
+	local v8 = voiceChatState == Enum.VoiceChatState.Joining or voiceChatState == Enum.VoiceChatState.JoiningRetry
 
-	if v6 then
+	if v7 then
 		v5.activated = fn2
-	elseif v7 then
+	elseif v8 then
 		v5.activated = fn3
 	else
 		v5.activated = fn
@@ -445,12 +467,34 @@ end
 
 local micManager = default:GetMicManager()
 
-if micManager and micManager.hasConsumersChanged then
-	micManager.hasConsumersChanged.Event:Connect(function()
-		updateMicAvailabilityFromConsumers()
-		micManager:SetMicIndicatorReady(micManager:GetConsumerCount() > 0)
-	end)
+if not (micManager and micManager.hasConsumersChanged) then
+	return v5
+end
+
+micManager.hasConsumersChanged.Event:Connect(function()
 	updateMicAvailabilityFromConsumers()
+
+	if FFlagHideMicWhileJoinVoiceShown then
+		updateMicIndicatorReady() -- inferred equivalent call
+	else
+		micManager:SetMicIndicatorReady(micManager:GetConsumerCount() > 0)
+	end
+end)
+
+if FFlagHideMicWhileJoinVoiceShown then
+	local JoinVoice = require(Chrome.Integrations.JoinVoice)
+	v6 = JoinVoice
+	JoinVoice.availability:connect(function()
+		updateMicAvailabilityFromConsumers()
+		updateMicIndicatorReady() -- inferred equivalent call
+	end)
+end
+
+updateMicAvailabilityFromConsumers()
+
+if FFlagHideMicWhileJoinVoiceShown then
+	updateMicIndicatorReady() -- inferred equivalent call
+else
 	micManager:SetMicIndicatorReady(micManager:GetConsumerCount() > 0)
 end
 

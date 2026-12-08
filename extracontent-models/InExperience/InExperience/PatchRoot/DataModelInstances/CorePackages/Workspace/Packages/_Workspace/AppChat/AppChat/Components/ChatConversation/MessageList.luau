@@ -27,6 +27,9 @@ local CustomMessageEntryContainer = require(script.Parent.CustomMessageEntryCont
 
 local SharedFlags = require(parent.SharedFlags)
 local GetFFlagEnableSocialCards = SharedFlags.GetFFlagEnableSocialCards
+
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagChatTranslationReadsUserGameSettings = SharedFlags2.FFlagChatTranslationReadsUserGameSettings
 local FIntAppChatMessageInitialFetchMinMessages = require(AppChat.Flags.FIntAppChatMessageInitialFetchMinMessages)
 local FIntAppChatInitialMessageFetchLimit = require(AppChat.Flags.FIntAppChatInitialMessageFetchLimit)
 local FFlagAppChatGuardOsaScrollToIndex = require(AppChat.Flags.FFlagAppChatGuardOsaScrollToIndex)
@@ -124,8 +127,12 @@ function extended:init()
 	local v
 
 	if FFlagAppChatAutotranslationRespectsExperienceChatSetting then
-		local TextChatService = game:GetService("TextChatService")
-		v = TextChatService.ChatTranslationEnabled
+		if FFlagChatTranslationReadsUserGameSettings then
+			v = UserSettings().GameSettings.ChatTranslationEnabled
+		else
+			local TextChatService = game:GetService("TextChatService")
+			v = TextChatService.ChatTranslationEnabled
+		end
 	else
 		v = false
 	end

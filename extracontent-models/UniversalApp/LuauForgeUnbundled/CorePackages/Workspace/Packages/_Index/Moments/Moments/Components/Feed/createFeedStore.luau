@@ -1,7 +1,9 @@
 local MomentsCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/MomentsCommon")
 local Signals = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/Signals")
 local SignalsExperimental = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SignalsExperimental")
-local fFlagMomentsOptimisticProfilePending = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsOptimisticProfilePending
+local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags")
+local fFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticProfilePending
+local fFlagMomentsDeferAvatarPostsHydration = SharedFlags.FFlagMomentsDeferAvatarPostsHydration
 local createPendingFeedOverlay = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/createPendingFeedOverlay")
 local GetDeletedMomentsStore = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetDeletedMomentsStore")
 local fFlagMomentsParentTimeLimit = MomentsCommon.Flags.FFlagMomentsParentTimeLimit
@@ -1663,11 +1665,31 @@ local function createFeedStore(data, callback, p2, p3, p4)
 		end
 	end
 
-	local function retry()
-		if v9 == nil or signal3(false) == nil then
-			runFetch(v8.getCount(false) == 0)
-		else
-			runFetch(true)
+	local function reconcileStatusAfterRemoval()
+		if v8.getCount(false) == 0 and (v14 == "Loaded" or v14 == "LoadingMore") then
+			v14 = "Empty"
+			local v28 = v14
+
+			if fFlagMomentsParentTimeLimit and v19 then
+				v28 = "LimitReached"
+			elseif v9 ~= nil then
+				local items = v8.getItems(false)
+				local count2 = 0
+
+				for k, item in items do
+					if item.kind ~= "skeleton" and item.kind ~= "endState" and item.kind ~= "caughtUp" then
+						count2 += 1
+					end
+				end
+
+				if count2 > 0 then
+					v28 = v14 == "LoadingMore" and "LoadingMore" or "Loaded"
+				else
+					v28 = v14 == "Loaded" and "Empty" or v28
+				end
+			end
+
+			v13(v28)
 		end
 	end
 
@@ -1809,7 +1831,7 @@ local function createFeedStore(data, callback, p2, p3, p4)
 		end)
 	end
 
-	return {
+	local feedStore = {
 		getInitialIndex = signal,
 		isInitialMoment = isInitialMoment,
 		observabilityFeedType = recommendationSource,
@@ -1824,10 +1846,29 @@ local function createFeedStore(data, callback, p2, p3, p4)
 		loadMore = loadMore,
 		loadBeyondLimit = loadBeyondLimit,
 		prependItem = prependItem,
-		refresh = loadInitial,
-		retry = retry,
-		dispose = dispose
+		reconcileStatusAfterRemoval = nil,
+		refresh = nil,
+		retry = nil,
+		dispose = nil
 	}
+
+	if not fFlagMomentsDeferAvatarPostsHydration then
+		reconcileStatusAfterRemoval = nil
+	end
+
+	feedStore.reconcileStatusAfterRemoval = reconcileStatusAfterRemoval
+
+	feedStore.refresh = loadInitial
+
+	function feedStore.retry()
+		if v9 == nil or signal3(false) == nil then
+			runFetch(v8.getCount(false) == 0)
+		else
+			runFetch(true)
+		end
+	end
+	feedStore.dispose = dispose
+	return feedStore
 end
 
 return createFeedStore

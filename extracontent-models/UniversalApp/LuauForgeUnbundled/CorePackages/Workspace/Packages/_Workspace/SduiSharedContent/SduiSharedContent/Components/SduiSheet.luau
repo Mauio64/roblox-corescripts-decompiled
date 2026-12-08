@@ -4,6 +4,8 @@ local FocusNavigationUtils = require("@game/CorePackages/Workspace/Packages/_Wor
 local InputHandlers = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/InputHandlers")
 require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/ReactFocusNavigation")
 
+local fFlagPromptsVideoSheetSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagPromptsVideoSheetSupport
+
 local sheet = Foundation.Sheet
 local focusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum
 local focusNavigationEventNameEnum = FocusNavigationUtils.FocusNavigationEventNameEnum
@@ -77,7 +79,7 @@ local function SduiSheet(props)
 		testId = props.testId
 	}
 
-	local v11 = if props.headerComponent then React.createElement(sheet.Header, {
+	local v11 = if props.headerComponent or fFlagPromptsVideoSheetSupport and props.headerHasCloseAffordance then React.createElement(sheet.Header, {
 		hasCloseAffordance = props.headerHasCloseAffordance == true
 	}, { Content = props.headerComponent }) else nil
 

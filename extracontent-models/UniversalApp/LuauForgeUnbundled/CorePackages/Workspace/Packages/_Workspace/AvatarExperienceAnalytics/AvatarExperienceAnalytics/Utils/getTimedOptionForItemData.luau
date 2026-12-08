@@ -9,7 +9,7 @@ local v5 = {
 	[14] = UnifiedEventLogEnums.MarketplaceTimedOption.DAYS_14
 }
 
-function LUAUFORGE_MODULE_GLOBALS_aFr_getTimedOptionForItemData(p2)
+function LUAUWEAVE_MODULE_GLOBALS_aGr_getTimedOptionForItemData(p2)
 	if not (p2 and p2.timedOptions) then
 		return UnifiedEventLogEnums.MarketplaceTimedOption.PERMANENT
 	end
@@ -23,4 +23,4 @@ function LUAUFORGE_MODULE_GLOBALS_aFr_getTimedOptionForItemData(p2)
 	return UnifiedEventLogEnums.MarketplaceTimedOption.PERMANENT
 end
 
-return LUAUFORGE_MODULE_GLOBALS_aFr_getTimedOptionForItemData
+return LUAUWEAVE_MODULE_GLOBALS_aGr_getTimedOptionForItemData

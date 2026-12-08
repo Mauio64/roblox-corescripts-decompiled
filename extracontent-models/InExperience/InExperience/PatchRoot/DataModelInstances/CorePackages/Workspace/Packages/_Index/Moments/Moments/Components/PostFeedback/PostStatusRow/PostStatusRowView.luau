@@ -3,6 +3,7 @@ local parent = script:FindFirstAncestor("Moments").Parent
 local BuilderIcons = require(parent.BuilderIcons)
 local Foundation = require(parent.Foundation)
 local React = require(parent.React)
+local SharedFlags = require(parent.SharedFlags)
 
 local Icon = Foundation.Icon
 local Progress = Foundation.Progress
@@ -12,6 +13,8 @@ local View = Foundation.View
 local IconSize = Foundation.Enums.IconSize
 local ProgressShape = Foundation.Enums.ProgressShape
 local ProgressSize = Foundation.Enums.ProgressSize
+
+local FFlagMomentsPostFeedbackM2 = SharedFlags.FFlagMomentsPostFeedbackM2
 
 local function PostStatusRowView(props)
 	local createElement = React.createElement
@@ -32,11 +35,22 @@ local function PostStatusRowView(props)
 			testId = "moments-post-status-row-progress"
 		})
 	else
-		indicator = React.createElement(Icon, {
+		local createElement3 = React.createElement
+		local v2 = {
 			name = BuilderIcons.Icon.TriangleExclamation,
-			size = IconSize.Medium,
+			size = 0,
 			testId = "moments-post-status-row-warning"
-		})
+		}
+		local size
+
+		if FFlagMomentsPostFeedbackM2 then
+			size = IconSize.XLarge
+		else
+			size = IconSize.Medium
+		end
+
+		v2.size = size
+		indicator = createElement3(Icon, v2)
 	end
 
 	return createElement(View, v, {
@@ -48,7 +62,10 @@ local function PostStatusRowView(props)
 		}),
 		Text = React.createElement(View, {
 			LayoutOrder = 2,
-			tag = "col align-x-left align-y-center grow auto-y"
+			tag = {
+				["col align-x-left align-y-center grow gap-xsmall auto-y"] = FFlagMomentsPostFeedbackM2,
+				["col align-x-left align-y-center grow auto-y"] = not FFlagMomentsPostFeedbackM2
+			}
 		}, {
 			Title = React.createElement(Text, {
 				LayoutOrder = 1,

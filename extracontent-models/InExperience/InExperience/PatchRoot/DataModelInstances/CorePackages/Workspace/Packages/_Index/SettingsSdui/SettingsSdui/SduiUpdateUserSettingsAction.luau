@@ -6,9 +6,6 @@ local LinkingProtocol = require(parent.LinkingProtocol)
 local linkingProtocol = LinkingProtocol.LinkingProtocol
 local AdConsentAttributionAdapter = LinkingProtocol.AdConsentAttributionAdapter
 local readCachedAdConsentRegion = LinkingProtocol.readCachedAdConsentRegion
-local SharedFlags = require(parent.SharedFlags)
-local FFlagEnableAdConsentUserSettingsPublish = SharedFlags.FFlagEnableAdConsentUserSettingsPublish
-local FFlagAdConsentForwardCachedRegion = SharedFlags.FFlagAdConsentForwardCachedRegion
 
 local SduiCoreSystem = require(parent.SduiCoreSystem)
 local SduiActionType = SduiCoreSystem.SduiActionType
@@ -54,27 +51,16 @@ return function(p, _, p2, _)
 	end
 
 	local success, result = pcall(function()
-		local v = updateUserSettings(settings, auditData)
+		updateUserSettings(settings, auditData):andThen(function()
+			local allowSellShareData = settings.allowSellShareData
 
-		if FFlagEnableAdConsentUserSettingsPublish then
-			v = v:andThen(function()
-				local allowSellShareData = settings.allowSellShareData
-
-				if allowSellShareData ~= nil then
-					local v2
-
-					if FFlagAdConsentForwardCachedRegion then
-						v2 = readCachedAdConsentRegion()
-					end
-
-					AdConsentAttributionAdapter.resolveAndPublish(linkingProtocol.default, "ConsentChanged", function()
-						return allowSellShareData
-					end, v2)
-				end
-			end)
-		end
-
-		v:catch(function(p3)
+			if allowSellShareData ~= nil then
+				local v = readCachedAdConsentRegion()
+				AdConsentAttributionAdapter.resolveAndPublish(linkingProtocol.default, "ConsentChanged", function()
+					return allowSellShareData
+				end, v)
+			end
+		end):catch(function(p3)
 			p2.dependencies.logger.reportError(
 				SduiErrorType.FailedToExecuteAction,
 				{ name = SduiActionType.UpdateUserSettings, message = tostring(p3) },

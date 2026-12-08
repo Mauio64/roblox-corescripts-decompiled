@@ -8,6 +8,8 @@ local BuildPillMenu = require("@game/CorePackages/Workspace/Packages/_Workspace/
 local BuildPillMenuPageHost = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/BuildPillMenu/BuildPillMenuPageHost")
 local GetBuildPillMenuPortalStore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetBuildPillMenuPortalStore")
 local FFlagBuildPublishNavigationSheet = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildPublishNavigationSheet")
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceAdsAndRobuxTelemetry")
+local FFlagBuildPublishSheetReturnOnBack = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildPublishSheetReturnOnBack")
 
 local v5 = if FFlagBuildPublishNavigationSheet then require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/PublishSheet/PublishSheetController") else nil
 
@@ -87,7 +89,10 @@ local function BuildPillMenuPortal(props)
 	end, {})
 
 	local v18 = React.useCallback(function()
-		setState({ type = "creator-credit" })
+		setState({
+			type = "creator-credit",
+			entryContext = FFlagBuildExperienceAdsAndRobuxTelemetry and "pill_menu" or nil
+		})
 	end, {})
 
 	local v19 = React.useCallback(function()
@@ -213,14 +218,23 @@ local function BuildPillMenuPortal(props)
 		}),
 		PublishSheet = 0
 	}
+	local v32
 
-	local v32 = if FFlagBuildPublishNavigationSheet then React.createElement(v5, {
-		isOpen = state2,
-		target = props.target,
-		onClose = v21,
-		navigateToSubPage = v22,
-		showPreviewButton = false
-	}) else nil
+	if FFlagBuildPublishNavigationSheet then
+		local createElement4 = React.createElement
+		local v34 = {
+			isOpen = state2,
+			target = props.target,
+			onClose = v21,
+			navigateToSubPage = v22,
+			isCovered = 0,
+			showPreviewButton = false
+		}
+		local v35 = if FFlagBuildPublishSheetReturnOnBack then state ~= nil else nil
+		v34.isCovered = v35
+		v32 = createElement4(v5, v34)
+	end
+
 	v30.PublishSheet = v32
 	return createElement3(fragment2, nil, v30)
 end

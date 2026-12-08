@@ -55,7 +55,9 @@ function EnableSafetyBubbleDummy()
 			v2 = true
 		end
 
-		for _, v5 in ipairs(game.Players:GetPlayers()) do
+		local Players = game:GetService("Players")
+
+		for _, v5 in ipairs(Players:GetPlayers()) do
 			if not v5.Character then
 				continue
 			end

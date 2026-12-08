@@ -1,8 +1,5 @@
-return require("@luauforge/bundled/dIh").makeActionCreator("SetGameThumbnails", function(p2)
-	assert(
-		type(p2) == "table",
-		string.format("SetGameThumbnails action expects thumbnailsTable to be a table, was %s", (type(p2)))
-	)
+local module = require("@luauforge/bundled/dGh")
 
-	return { thumbnails = p2 }
-end)
+return function(value, p2)
+	return p2.type ~= module.name and (value or "") or p2.nextPageId
+end

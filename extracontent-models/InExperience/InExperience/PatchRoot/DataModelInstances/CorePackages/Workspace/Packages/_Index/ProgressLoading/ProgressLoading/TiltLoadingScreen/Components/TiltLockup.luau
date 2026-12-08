@@ -1,20 +1,23 @@
 local TiltLoadingScreen = script:FindFirstAncestor("TiltLoadingScreen")
-local parent = TiltLoadingScreen.Parent.Parent
+local parent = TiltLoadingScreen.Parent
+local parent2 = parent.Parent
 
-local React = require(parent.React)
-local Foundation = require(parent.Foundation)
+local React = require(parent2.React)
+local Foundation = require(parent2.Foundation)
 local View = Foundation.View
 local Text = Foundation.Text
 local useTokens = Foundation.Hooks.useTokens
 
 local TiltKeyart = require(TiltLoadingScreen.Components.TiltKeyart)
 local VerifiedBadge = require(TiltLoadingScreen.Components.VerifiedBadge)
-local VerifiedBadge2 = require(parent.VerifiedBadges.VerifiedBadge)
-local SharedFlags = require(parent.SharedFlags)
+local VerifiedBadge2 = require(parent2.VerifiedBadges.VerifiedBadge)
+local SharedFlags = require(parent2.SharedFlags)
 local FFlagUnifyVerifiedBadgeComponent = SharedFlags.FFlagUnifyVerifiedBadgeComponent
 local Constants = require(TiltLoadingScreen.Constants)
-local SharedFlags2 = require(parent.SharedFlags)
+local SharedFlags2 = require(parent2.SharedFlags)
 local FFlagLoadingScreenMilestones = SharedFlags2.FFlagLoadingScreenMilestones
+
+local FFlagTiltLoadingScreenCompactLandscapeKeyart = require(parent.Flags.FFlagTiltLoadingScreenCompactLandscapeKeyart)
 
 require(TiltLoadingScreen.Types)
 
@@ -110,18 +113,25 @@ local function TiltLockup(props)
 
 	local createElement2 = React.createElement
 
-	local v6 = {
-		Card = React.createElement(TiltKeyart, {
-			key = v5,
-			thumbnailUrl = thumbnailUrl,
-			onThumbnailLoaded = props.onThumbnailLoaded,
-			keyart = animation.keyart,
-			frame = animation.frame
-		}),
-		TitleCreator = 0
-	}
-
 	local createElement3 = React.createElement
+	local v6 = {
+		key = v5,
+		thumbnailUrl = thumbnailUrl,
+		onThumbnailLoaded = props.onThumbnailLoaded,
+		keyart = animation.keyart,
+		frame = animation.frame,
+		compact = 0
+	}
+	local compact
+
+	if FFlagTiltLoadingScreenCompactLandscapeKeyart then
+		compact = props.compactKeyart
+	end
+
+	v6.compact = compact
+	local children = { Card = createElement3(TiltKeyart, v6), TitleCreator = 0 }
+
+	local createElement4 = React.createElement
 	local v7 = {
 		tag = "col align-x-center gap-xsmall auto-y padding-y-xsmall",
 		Size = UDim2.new(textWidthScale, 0, 0, 0),
@@ -144,7 +154,7 @@ local function TiltLockup(props)
 		SubWrap = 0
 	}
 
-	local createElement4 = React.createElement
+	local createElement5 = React.createElement
 	local v9 = {
 		tag = "col align-x-center align-y-center",
 		ClipsDescendants = mapped2,
@@ -153,7 +163,7 @@ local function TiltLockup(props)
 		LayoutOrder = 2
 	}
 
-	local createElement5 = React.createElement
+	local createElement6 = React.createElement
 
 	local v10 = {
 		Author = React.createElement(Text, {
@@ -184,12 +194,12 @@ local function TiltLockup(props)
 	end
 
 	v10.Verified = verified
-	v8.SubWrap = createElement4(View, v9, {
-		Row = createElement5(View, {
+	v8.SubWrap = createElement5(View, v9, {
+		Row = createElement6(View, {
 			tag = "row align-x-center align-y-center gap-xsmall size-full-0 auto-y"
 		}, v10)
 	})
-	v6.TitleCreator = createElement3(View, v7, v8)
+	children.TitleCreator = createElement4(View, v7, v8)
 	return createElement(View, {
 		tag = "col align-x-center gap-large size-full-0 auto-y",
 		testId = "tilt-lockup"
@@ -197,7 +207,7 @@ local function TiltLockup(props)
 		ArtTitle = createElement2(
 			View,
 			{ tag = "col align-x-center gap-small size-full-0 auto-y", LayoutOrder = 1 },
-			v6
+			children
 		)
 	})
 end

@@ -10,7 +10,11 @@ local setAliasModal = SetAlias.SetAliasModal
 local EditProfileScreenViewAdapter = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/EditProfile/EditProfileScreenViewAdapter")
 local EditProfileToastScreen = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/EditProfile/EditProfileToastScreen")
 local EditProfileBackgroundContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/EditProfileBackgroundContainer")
-local CommunityVerificationModal = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/CommunityVerificationModal")
+local v5 = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/CommunityVerificationModal")
+local fFlagEnableGroupHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableGroupHeader
+
+local v6 = if fFlagEnableGroupHeader then require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/CommunityVerificationModal/CommunityVerificationModalRoute") else nil
+
 local InspectAvatarSheetContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/InspectAvatar/InspectAvatarSheetContainer")
 local PurchaseConfirmationModal = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/InspectAvatar/PurchaseConfirmationModal")
 local InsufficientRobuxDialog = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/InspectAvatar/InsufficientRobuxDialog")
@@ -30,15 +34,15 @@ local fFlagAXHideBottomNavForEditProfileImage = require("@game/CorePackages/Work
 local fFlagEnableBottomNavOnMarketplace = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableBottomNavOnMarketplace
 local fFlagAXSaveManagerOutsideAX = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagAXSaveManagerOutsideAX
 
-local v5 = { overlayEnabled = true, overlayTransparency = 0.5, absorbInput = true }
+local v7 = { overlayEnabled = true, overlayTransparency = 0.5, absorbInput = true }
 
-local v6 = { overlayEnabled = false, absorbInput = true, renderUnderlyingPage = true }
+local v8 = { overlayEnabled = false, absorbInput = true, renderUnderlyingPage = true }
 
 local function makeFullBleedNavigationOptions(p2, p3)
-	local v7 = p3 or v6
+	local v9 = p3 or v8
 	return function(p4)
 		if p4.navigation.getParam("fullBleed") then
-			return v7
+			return v9
 		end
 
 		return p2
@@ -50,36 +54,36 @@ local function LazyEditProfileImageContainer(p2)
 	return React.createElement(EditProfileImageContainer, p2)
 end
 
-local v12 = {
+local v14 = {
 	{ [Enums.Screens.ProfileMain] = ProfilePlatformViewAdaptor },
 	{
 		[Enums.Screens.EditProfilePage] = {
 			screen = EditProfileLanding,
 			navigationOptions = fFlagAXEnableProfileTab and function(p2)
 				if p2.navigation.getParam("fullBleed") then
-					return v6
+					return v8
 				end
 
-				return v5
-			end or v5
+				return v7
+			end or v7
 		}
 	},
 	{
 		[Enums.Screens.EditDisplayNameErrorModal] = {
 			screen = EditDisplayNameErrorModal,
-			navigationOptions = v5
+			navigationOptions = v7
 		}
 	},
 	{
 		[Enums.Screens.UsernameInsufficientFundsModal] = {
 			screen = UsernameInsufficientFundsModal,
-			navigationOptions = v5
+			navigationOptions = v7
 		}
 	},
 	{
 		[Enums.Screens.SetAliasModal] = {
 			screen = setAliasModal,
-			navigationOptions = v5
+			navigationOptions = v7
 		}
 	},
 	{
@@ -95,17 +99,20 @@ local v12 = {
 }
 
 if FFlagEnableCommunityVerificationModal then
-	local v13 = {
-		[Enums.Screens.CommunityVerificationModal] = {
-			screen = CommunityVerificationModal,
-			navigationOptions = v5
-		}
+	local communityVerificationModal = Enums.Screens.CommunityVerificationModal
+
+	if fFlagEnableGroupHeader then
+		v5 = v6
+	end
+
+	local v15 = {
+		[communityVerificationModal] = { screen = v5, navigationOptions = v7 }
 	}
-	table.insert(v12, v13)
+	table.insert(v14, v15)
 end
 
 if fFlagEditProfileBackgroundEnabled then
-	local v13 = {
+	local v15 = {
 		[Enums.Screens.EditProfileBackground] = {
 			screen = EditProfileBackgroundContainer,
 			navigationOptions = {
@@ -115,36 +122,36 @@ if fFlagEditProfileBackgroundEnabled then
 			}
 		}
 	}
-	table.insert(v12, v13)
+	table.insert(v14, v15)
 end
 
 local editProfileSubScreen = module7.Screens.EditProfileSubScreen
-local v15
+local v17
 
 if fFlagAXEnableProfileTab then
-	local v16 = {
+	local v18 = {
 		overlayEnabled = true,
 		overlayTransparency = 0.5,
 		absorbInput = false
 	}
 
-	v15 = function(p2)
+	v17 = function(p2)
 		if p2.navigation.getParam("fullBleed") then
-			return v6
+			return v8
 		end
 
-		return v16
+		return v18
 	end
 else
-	v15 = { overlayEnabled = true, overlayTransparency = 0.5, absorbInput = false }
+	v17 = { overlayEnabled = true, overlayTransparency = 0.5, absorbInput = false }
 end
 
-local v13 = {
-	[editProfileSubScreen] = { screen = EditProfileScreenViewAdapter, navigationOptions = v15 }
+local v15 = {
+	[editProfileSubScreen] = { screen = EditProfileScreenViewAdapter, navigationOptions = v17 }
 }
-table.insert(v12, v13)
+table.insert(v14, v15)
 
-local v16 = {
+local v18 = {
 	[module7.Screens.EditProfileToast] = {
 		screen = EditProfileToastScreen,
 		navigationOptions = {
@@ -154,57 +161,57 @@ local v16 = {
 		}
 	}
 }
-table.insert(v12, v16)
+table.insert(v14, v18)
 
 if fFlagEditProfileImageV2Enabled then
-	local v17
+	local v19
 
 	if fFlagAXHideBottomNavForEditProfileImage and fFlagEnableBottomNavOnMarketplace then
-		v17 = false
+		v19 = false
 	end
 
-	local v18 = {
+	local v20 = {
 		overlayEnabled = true,
 		overlayTransparency = 1,
 		absorbInput = true,
-		tabBarVisible = v17
+		tabBarVisible = v19
 	}
 
-	local v19 = {
+	local v21 = {
 		overlayEnabled = false,
 		absorbInput = true,
 		renderUnderlyingPage = true,
-		tabBarVisible = v17
+		tabBarVisible = v19
 	}
 
 	local editProfileImageProfilePlatform = module7.Screens.EditProfileImageProfilePlatform
-	local v21 = {
+	local v23 = {
 		screen = LazyEditProfileImageContainer,
 		params = fFlagAXSaveManagerOutsideAX and { runAvatarSaveManager = true } or nil,
 		navigationOptions = 0
 	}
-	local v22
+	local v24
 
 	if fFlagAXEnableProfileTab then
-		local v23 = v19 or v6
-		v22 = function(p2)
+		local v25 = v21 or v8
+		v24 = function(p2)
 			if p2.navigation.getParam("fullBleed") then
-				return v23
+				return v25
 			end
 
-			return v18
+			return v20
 		end
 	else
-		v22 = v18
+		v24 = v20
 	end
 
-	v21.navigationOptions = v22
-	local v20 = { [editProfileImageProfilePlatform] = v21 }
-	table.insert(v12, v20)
+	v23.navigationOptions = v24
+	local v22 = { [editProfileImageProfilePlatform] = v23 }
+	table.insert(v14, v22)
 end
 
 if fFlagSocialEnableProfileInspectAndBuy then
-	local v17 = {
+	local v19 = {
 		[Enums.Screens.InspectAvatarSheet] = {
 			screen = InspectAvatarSheetContainer,
 			navigationOptions = {
@@ -214,27 +221,27 @@ if fFlagSocialEnableProfileInspectAndBuy then
 			}
 		}
 	}
-	table.insert(v12, v17)
+	table.insert(v14, v19)
 
-	local v18 = {
+	local v20 = {
 		[Enums.Screens.PurchaseConfirmationModal] = {
 			screen = PurchaseConfirmationModal,
-			navigationOptions = v5
+			navigationOptions = v7
 		}
 	}
-	table.insert(v12, v18)
+	table.insert(v14, v20)
 
-	local v19 = {
+	local v21 = {
 		[Enums.Screens.InsufficientRobuxDialog] = {
 			screen = InsufficientRobuxDialog,
-			navigationOptions = v5
+			navigationOptions = v7
 		}
 	}
-	table.insert(v12, v19)
+	table.insert(v14, v21)
 end
 
 if FFlagProfilePlatformEnableMoments then
-	local v17 = {
+	local v19 = {
 		[Enums.Screens.MomentsAll] = {
 			screen = MomentsGridPage,
 			navigationOptions = {
@@ -244,18 +251,18 @@ if FFlagProfilePlatformEnableMoments then
 			}
 		}
 	}
-	table.insert(v12, v17)
+	table.insert(v14, v19)
 
-	local v18 = {
+	local v20 = {
 		[Enums.Screens.MomentsFeed] = {
 			screen = MomentsFeedPage,
 			navigationOptions = { overlayEnabled = false, absorbInput = true }
 		}
 	}
-	table.insert(v12, v18)
+	table.insert(v14, v20)
 end
 
-return (RoactNavigation.createRobloxStackNavigator(v12, {
+return (RoactNavigation.createRobloxStackNavigator(v14, {
 	defaultNavigationOptions = {
 		overlayEnabled = true,
 		absorbInput = true,

@@ -29,9 +29,10 @@ function LoginResult.new(data)
 		end
 
 		if data.twoStepVerificationData then
-			v2.twoStepVerificationData = {}
-			v2.twoStepVerificationData.mediaType = data.twoStepVerificationData.mediaType or ""
-			v2.twoStepVerificationData.ticket = data.twoStepVerificationData.ticket or ""
+			v2.twoStepVerificationData = {
+				mediaType = data.twoStepVerificationData.mediaType or "",
+				ticket = data.twoStepVerificationData.ticket or ""
+			}
 		end
 
 		if FFlagEnableLuaAccountSwitch and data.accountBlob then

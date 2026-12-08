@@ -3,6 +3,7 @@ local fFlagAXEditorSubcategoryFilters = AvatarExperienceFlags.FFlagAXEditorSubca
 local fFlagAXCatalogMakeupSupport = AvatarExperienceFlags.FFlagAXCatalogMakeupSupport
 local fFlagAXMakeupReleaseFTUX = AvatarExperienceFlags.FFlagAXMakeupReleaseFTUX
 local fFlagAXPhotoboothMomentsPage = AvatarExperienceFlags.FFlagAXPhotoboothMomentsPage
+local fFlagAXEnableInventorySearch = AvatarExperienceFlags.FFlagAXEnableInventorySearch
 return {
 	None = "None",
 	AvatarExperienceLandingPage = "AvatarExperienceLandingPage",
@@ -12,6 +13,7 @@ return {
 	Profile = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceNavigation/SharedFlags").FFlagAXEnableProfileTab and "Profile" or nil,
 	CatalogSearch = "CatalogSearch",
 	CatalogSearchLanding = "CatalogSearchLanding",
+	InventorySearchLanding = fFlagAXEnableInventorySearch and "InventorySearchLanding" or nil,
 	ItemDetails = "ItemDetails",
 	OutfitDetails = "OutfitDetails",
 	SendGiftRecipientPicker = "SendGiftRecipientPicker",

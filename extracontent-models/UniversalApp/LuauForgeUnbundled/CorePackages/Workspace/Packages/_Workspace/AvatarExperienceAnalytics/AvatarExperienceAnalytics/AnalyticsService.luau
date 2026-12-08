@@ -21,7 +21,7 @@ return {
 		sendEventImmediately = function(self, p3, p4, options)
 			EventIngestService:SendEventImmediately(getPlatformTarget(), p3, p4, options or {})
 		end,
-		sendTelemetryEvent = function(self, p3, p4, p5)
+		sendTelemetryEvent = function(p2, p3, p4, p5)
 			default:logRobloxTelemetryEvent({
 				eventName = p4,
 				backends = { default.TelemetryBackends.EventIngest },

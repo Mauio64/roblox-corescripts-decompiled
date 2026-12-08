@@ -1,5 +1,6 @@
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/React")
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Foundation")
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
 local textInput = Foundation.TextInput
 local iconName = Foundation.Enums.IconName
@@ -40,6 +41,7 @@ local function SearchBar(p2)
 	end, { p2.onTextChanged, v5 })
 
 	return React.createElement(textInput, {
+		testId = fFlagLuaAppAddTestIdsForArrow and "--communities-list-input-search" or nil,
 		label = "",
 		text = state,
 		width = UDim.new(1, 0),

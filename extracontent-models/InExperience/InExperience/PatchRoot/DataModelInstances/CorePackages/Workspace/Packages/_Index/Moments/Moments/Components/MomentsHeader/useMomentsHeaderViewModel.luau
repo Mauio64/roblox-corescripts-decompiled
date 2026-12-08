@@ -2,6 +2,7 @@ local Players = game:GetService("Players")
 
 local Moments = script:FindFirstAncestor("Moments")
 local parent = Moments.Parent
+local FFlagMomentsSearchInterface = require(Moments.Flags.FFlagMomentsSearchInterface)
 
 local AppComposition = require(parent.AppComposition)
 local Foundation = require(parent.Foundation)
@@ -177,6 +178,7 @@ local function useMomentsHeaderViewModel(data, flag: boolean, showHamburger: boo
 		onBack = 0,
 		onClose = 0,
 		onNavigateToTrending = 0,
+		onSearch = 0,
 		onNavigateToMyMoments = 0,
 		title = 0,
 		showTopScrim = 0,
@@ -205,6 +207,13 @@ local function useMomentsHeaderViewModel(data, flag: boolean, showHamburger: boo
 	v10.onBack = data.onBack or noop
 	v10.onClose = data.onClose or noop
 	v10.onNavigateToTrending = data.onNavigateToTrending or noop
+	local onSearch
+
+	if FFlagMomentsSearchInterface then
+		onSearch = data.onSearch
+	end
+
+	v10.onSearch = onSearch
 	v10.onNavigateToMyMoments = data.onNavigateToMyMoments or noop
 	v10.title = data.title or ""
 	v10.showTopScrim = data.showTopScrim == true

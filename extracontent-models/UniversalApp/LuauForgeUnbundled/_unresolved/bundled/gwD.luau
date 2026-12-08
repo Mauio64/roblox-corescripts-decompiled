@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/AppStartup/AppStartup"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Dash/Dash"))

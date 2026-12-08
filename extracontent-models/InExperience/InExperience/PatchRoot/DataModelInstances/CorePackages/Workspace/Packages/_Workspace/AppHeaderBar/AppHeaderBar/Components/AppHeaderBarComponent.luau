@@ -15,7 +15,6 @@ local UtilityActionIcon = UIBlox.App.Button.UtilityActionIcon
 
 local SharedFlags = require(parent2.SharedFlags)
 
-local FFlagEnableConsoleRobloxLogo = SharedFlags.FFlagEnableConsoleRobloxLogo
 local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 local defineFastFlag = game:DefineFastFlag("AppHeaderBarUseSizeFull", false)
 local FFlagEnableClassicThemeHeaderBackground = SharedFlags.FFlagEnableClassicThemeHeaderBackground
@@ -187,20 +186,10 @@ local function useRenderCenter(joined)
 	local onMedia = joined.onMedia
 	local titleFontStyle = joined.titleFontStyle
 	local isTitleCentered = joined.isTitleCentered
-	local groupTransparencyCenter
-
-	if FFlagEnableConsoleRobloxLogo then
-		groupTransparencyCenter = joined.groupTransparencyCenter
-	else
-		groupTransparencyCenter = nil
-	end
+	local groupTransparencyCenter = joined.groupTransparencyCenter
 
 	return React.useCallback(function()
 		if renderCenter then
-			if not FFlagEnableConsoleRobloxLogo then
-				return renderCenter()
-			end
-
 			local createElement = React.createElement
 			local groupTransparency
 

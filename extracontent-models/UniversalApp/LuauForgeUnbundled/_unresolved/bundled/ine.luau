@@ -1,1 +1,3 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags"))
+return require("@luauforge/bundled/ind").makeActionCreator("CrossPlaySettingsReset", function()
+	return {}
+end)

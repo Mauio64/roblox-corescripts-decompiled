@@ -12,6 +12,17 @@ local Navigation = require(parent.Navigation)
 local useNavigationFocus = Navigation.useNavigationFocus
 
 local View = Foundation.View
+local FFlagMomentsSearchInterface = require(Moments.Flags.FFlagMomentsSearchInterface)
+local useMomentsSearchSession = require(Moments.Components.MomentSearch.useMomentsSearchSession)
+
+local fn = not FFlagMomentsSearchInterface and function()
+	return {
+		isOpen = false,
+		onSearch = nil,
+		onClose = function() end,
+		provider = nil
+	}
+end or useMomentsSearchSession
 
 local TopBar = require(Moments.Components.TopBar)
 local MomentsFeedSurface = require(Moments.Components.MomentsFeedSurface)
@@ -126,7 +137,7 @@ local function getUploadLogger() -- 3 equivalent calls inferred from this helper
 	return uploadLogger
 end
 
-local function useTabFeedToastSurface(flag: boolean, flag2: boolean) -- 1 equivalent call inferred from this helper
+local function useTabFeedToastSurface(flag: boolean, flag2: boolean)
 	local v2 = useNavigationFocus()
 	local v3 = useMomentsTabIsVisible()
 	flag = v2 and v3 or flag
@@ -144,7 +155,9 @@ local function TrendingScreen(p)
 	local state2, setState2 = React.useState(false)
 	local ref = React.useRef(nil)
 	local ref2 = React.useRef(nil)
-	local v2 = useScreenBottomInset()
+	local bottomInset = useScreenBottomInset()
+
+	local v2 = fn()
 
 	local v3 = useFeedPlaybackActive()
 	local v4, v5
@@ -259,7 +272,7 @@ local function TrendingScreen(p)
 
 	local appNavBarHideAfterSwipes
 
-	if FFlagMomentsHideNavBarOnScroll and AppNavBar.getScrollAwayEnabled() and v2 > 0 and v13 then
+	if FFlagMomentsHideNavBarOnScroll and AppNavBar.getScrollAwayEnabled() and bottomInset > 0 and v13 then
 		appNavBarHideAfterSwipes = FIntMomentsNavBarHideAfterSwipes
 	end
 
@@ -289,10 +302,29 @@ local function TrendingScreen(p)
 	end
 
 	if FFlagMomentsEngagementToasts then
-		useTabFeedToastSurface(v15, not (active and v3) or v10.showFtux) -- inferred equivalent call
+		local v18 = not (active and v3) or v10.showFtux
+		local v19 = useNavigationFocus()
+		local v20 = useMomentsTabIsVisible()
+		local v21
+
+		if v19 then
+			v21 = v20 or v15
+		else
+			v21 = v15
+		end
+
+		if useEngagementToastSurface ~= nil then
+			useEngagementToastSurface(v21, v18)
+		end
 	end
 
 	local playbackActive = v3 and not (v10.isCreating or state2) and not (v16 or v17)
+
+	if v2.isOpen then
+		active = false
+		playbackActive = false
+	end
+
 	local inactiveDestination
 
 	if FFlagMomentsNavigationEvent then
@@ -386,6 +418,8 @@ local function TrendingScreen(p)
 	React.useEffect(function()
 		local reloadPageConnection = RobloxAppEvents.ReloadPage:connect(function(p2)
 			if p2 == AppPage.Moments then
+				v2.onClose()
+
 				if v19 == nil or v19.getSelected() ~= MomentsFeedType.Following then
 					refreshFeed()
 				else
@@ -397,7 +431,7 @@ local function TrendingScreen(p)
 		return function()
 			reloadPageConnection:disconnect()
 		end
-	end, { refreshFeed, v19 })
+	end, { refreshFeed, v19, v2.onClose })
 
 	local uploadStore = GetUploadStore(false)
 	local current2 = SignalsReact.useSignalState(uploadStore.getState)
@@ -409,6 +443,7 @@ local function TrendingScreen(p)
 			ref2.current = current2
 
 			if v19 == nil or v19.getSelected() ~= MomentsFeedType.Following then
+				v2.onClose()
 				local current = ref.current
 
 				if type(v20) == "table" and v20.momentId ~= nil and current ~= nil then
@@ -432,7 +467,7 @@ local function TrendingScreen(p)
 				getUploadLogger():debug("event=feed_upload_skipped_on_following") -- inferred equivalent call
 			end
 		end
-	end, { current2, v20, refreshFeed, v19 })
+	end, { current2, v20, refreshFeed, v19, v2.onClose })
 
 	local onFtuxTooltipDismissed = React.useCallback(function()
 		setState(false)
@@ -488,18 +523,19 @@ local function TrendingScreen(p)
 	end, { onNavigateToTrending, v19 })
 
 	local useMemo = React.useMemo
-	local function fn()
+	local function fn2()
 		local createElement = React.createElement
 		local v23 = {
 			isBaseScreen = true,
+			onSearch = v2.onSearch,
 			showTopScrim = true,
-			showFtuxTooltip = state and v3 and v9,
+			showFtuxTooltip = state and v3 and v9 and not v2.isOpen,
 			showHamburger = platformIntegrationEnabled,
 			onFtuxTooltipDismissed = onFtuxTooltipDismissed,
-			onCreatePressed = nil,
-			onCreateAvatarMomentPressed = nil,
-			onNavigateToTrending = nil,
-			onNavigateToMyMoments = nil,
+			onCreatePressed = 0,
+			onCreateAvatarMomentPressed = 0,
+			onNavigateToTrending = 0,
+			onNavigateToMyMoments = 0,
 			selectedFeedType = 0,
 			onFeedTypeSelected = 0
 		}
@@ -543,7 +579,7 @@ local function TrendingScreen(p)
 		v23 = v18
 	end
 
-	local header = useMemo(fn, {
+	local header = useMemo(fn2, {
 		state,
 		v3,
 		v9,
@@ -554,7 +590,9 @@ local function TrendingScreen(p)
 		onNavigateToTrending,
 		onNavigateToMyMoments,
 		v22,
-		v19
+		v19,
+		v2.onSearch,
+		v2.isOpen
 	})
 	local v24
 
@@ -566,7 +604,9 @@ local function TrendingScreen(p)
 	end
 
 	local renderFeedContainer = React.useCallback(function(feed)
-		local feed2 = React.createElement(MomentOverlayInsetContext.Context.Provider, { value = v2 }, {
+		local feed2 = React.createElement(MomentOverlayInsetContext.Context.Provider, {
+			value = bottomInset
+		}, {
 			Feed = feed
 		})
 
@@ -582,7 +622,9 @@ local function TrendingScreen(p)
 			)
 		end
 
-		local padding = FFlagMomentsFeedAboveNavBar and not v14 and { bottom = UDim.new(0, v2) } or nil
+		local padding = FFlagMomentsFeedAboveNavBar and not v14 and {
+			bottom = UDim.new(0, bottomInset)
+		} or nil
 
 		local createElement = React.createElement
 		local v25 = {
@@ -620,7 +662,7 @@ local function TrendingScreen(p)
 		end
 
 		return createElement(View, v25, { Feed = feed2, SwitchFade = switchFade })
-	end, { v2, v24, v19, v14 })
+	end, { bottomInset, v24, v19, v14 })
 
 	local createElement = React.createElement
 
@@ -656,10 +698,34 @@ local function TrendingScreen(p)
 	v25.appNavBarHideAfterSwipes = appNavBarHideAfterSwipes
 	local v26 = {
 		Surface = createElement2(MomentsFeedSurface, v25),
+		Search = 0,
 		MomentUnavailableDialog = 0,
 		CreationFlowOverlay = 0,
 		FtuxOverlay = 0
 	}
+	local search
+
+	if v2.isOpen and v2.provider ~= nil then
+		local createElement3 = React.createElement
+		local v27 = {
+			tag = "size-full",
+			ZIndex = Constants.DisplayOrder.Modals,
+			padding = { bottom = UDim.new(0, bottomInset) }
+		}
+
+		local createElement4 = React.createElement
+		local MomentSearchContainer = require(Moments.Components.MomentSearch.MomentSearchContainer)
+		search = createElement3(View, v27, {
+			Screen = createElement4(MomentSearchContainer, {
+				provider = v2.provider,
+				onBack = v2.onClose,
+				playbackActive = v3 and not v16 and not (v10.isCreating or v15) and not (state2 or v17),
+				bottomInset = bottomInset
+			})
+		})
+	end
+
+	v26.Search = search
 	local momentUnavailableDialog
 
 	if v3 and state2 then

@@ -1,6 +1,7 @@
 local CoreGui = game:GetService("CoreGui")
 
 local Roact = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/Roact")
+require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/React")
 local UIBlox = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/UIBlox")
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/Foundation")
 local getTextSize = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/Style").GetTextSize
@@ -10,8 +11,11 @@ local withStyle = UIBlox.Style.withStyle
 local imageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
 local getImageData = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/RobloxAppAssets").GetImageData
 local module4 = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Components/CountryCodeSelector")
+require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Common/Types")
 
 local extended = Roact.Component:extend("PhoneNumberTextBox")
+
+local portal = Roact.Portal
 
 extended.defaultProps = { CountryCodeSize = 70, InnerPadding = 12 }
 
@@ -29,22 +33,28 @@ function extended:init()
 	function self.OpenCountryCode()
 		self:setState({ CountryCodeSearchVisible = true })
 
-		if self.props.phoneCountryCodeSelectorCallback then
-			self.props.phoneCountryCodeSelectorCallback(true)
+		local props = self.props
+
+		if props.phoneCountryCodeSelectorCallback then
+			props.phoneCountryCodeSelectorCallback(true)
 		end
 	end
 
 	function self.CloseCountryCode()
 		self:setState({ CountryCodeSearchVisible = false })
 
-		if self.props.phoneCountryCodeSelectorCallback then
-			self.props.phoneCountryCodeSelectorCallback(false)
+		local props = self.props
+
+		if props.phoneCountryCodeSelectorCallback then
+			props.phoneCountryCodeSelectorCallback(false)
 		end
 	end
 
 	function self.SelectCountryCode(p2)
-		if self.props.SetCountryCode then
-			self.props.SetCountryCode(p2)
+		local props = self.props
+
+		if props.SetCountryCode then
+			props.SetCountryCode(p2)
 		end
 
 		self.CloseCountryCode()
@@ -52,33 +62,34 @@ function extended:init()
 end
 
 function extended.render(data)
-	return withStyle(function(props)
-		local color = data.props.Color
-		local color2 = props.Theme.BackgroundMuted.Color
-		local transparency = data.props.Transparency
-		local v5 = props.Font.BaseSize * props.Font.Body.RelativeSize
-		local color3 = props.Theme.TextDefault.Color
-		local transparency2 = props.Theme.TextDefault.Transparency
-		local color4 = props.Theme.UIDefault.Color
-		local placeholderText = data.props.PlaceholderText or ""
-		local text = data.props.Text or ""
-		local textInputTypeOverride = data.props.TextInputTypeOverride or Enum.TextInputType.Phone
+	local props = data.props
+	return withStyle(function(props2)
+		local color = props.Color
+		local color2 = props2.Theme.BackgroundMuted.Color
+		local transparency = props.Transparency
+		local v5 = props2.Font.BaseSize * props2.Font.Body.RelativeSize
+		local color3 = props2.Theme.TextDefault.Color
+		local transparency2 = props2.Theme.TextDefault.Transparency
+		local color4 = props2.Theme.UIDefault.Color
+		local placeholderText = props.PlaceholderText or ""
+		local text = props.Text or ""
+		local textInputTypeOverride = props.TextInputTypeOverride or Enum.TextInputType.Phone
 
-		local v6 = " +" .. data.props.CountryCode.prefix
+		local v6 = " +" .. props.CountryCode.prefix
 		local v7 = math.max(
-			getTextSize(v6, v5, props.Tokens.Typography.BodyLarge.Font, Vector2.new(10000, 10000)).X + data.props.InnerPadding * 2,
-			data.props.CountryCodeSize
+			getTextSize(v6, v5, props2.Tokens.Typography.BodyLarge.Font, Vector2.new(10000, 10000)).X + props.InnerPadding * 2,
+			props.CountryCodeSize
 		)
 
 		return Roact.createElement("TextButton", {
-			Size = data.props.Size,
-			Position = data.props.Position,
-			AnchorPoint = data.props.AnchorPoint,
-			LayoutOrder = data.props.LayoutOrder,
+			Size = props.Size,
+			Position = props.Position,
+			AnchorPoint = props.AnchorPoint,
+			LayoutOrder = props.LayoutOrder,
 			BackgroundTransparency = 1,
 			Text = "",
-			[Roact.Event.MouseEnter] = data.props.onMouseEnter,
-			[Roact.Event.MouseLeave] = data.props.onMouseLeave
+			[Roact.Event.MouseEnter] = props.onMouseEnter,
+			[Roact.Event.MouseLeave] = props.onMouseLeave
 		}, {
 			InputWrapper = Roact.createElement("Frame", {
 				Size = UDim2.new(1, -v7 - 2, 1, 0),
@@ -100,20 +111,20 @@ function extended.render(data)
 				InputField = Roact.createElement("TextBox", {
 					BackgroundTransparency = 1,
 					ZIndex = 2,
-					Size = UDim2.new(1, -data.props.InnerPadding * 2, 1, 0),
-					Position = UDim2.new(0, data.props.InnerPadding, 0, 0),
+					Size = UDim2.new(1, -props.InnerPadding * 2, 1, 0),
+					Position = UDim2.new(0, props.InnerPadding, 0, 0),
 					PlaceholderColor3 = color4,
-					PlaceholderText = data.props.PlaceholderText,
+					PlaceholderText = props.PlaceholderText,
 					Text = text,
 					TextXAlignment = Enum.TextXAlignment.Left,
 					TextColor3 = color3,
 					TextSize = v5,
 					TextInputType = textInputTypeOverride,
-					FontFace = normalizeFontFace(props.Tokens.Typography.BodyLarge.Font),
+					FontFace = normalizeFontFace(props2.Tokens.Typography.BodyLarge.Font),
 					ClearTextOnFocus = false,
-					[Roact.Event.Focused] = data.props.onFocused,
-					[Roact.Event.FocusLost] = data.props.onFocusLost,
-					[Roact.Change.Text] = data.props.onChangeText
+					[Roact.Event.Focused] = props.onFocused,
+					[Roact.Event.FocusLost] = props.onFocusLost,
+					[Roact.Change.Text] = props.onChangeText
 				})
 			}),
 			CountryCodeButton = Roact.createElement("TextButton", {
@@ -137,10 +148,10 @@ function extended.render(data)
 					SliceCenter = Rect.new(8, 8, 9, 9)
 				}),
 				Prefix = Roact.createElement("TextLabel", {
-					Size = UDim2.new(1, -data.props.InnerPadding, 1, 0),
+					Size = UDim2.new(1, -props.InnerPadding, 1, 0),
 					TextXAlignment = Enum.TextXAlignment.Right,
 					ZIndex = 2,
-					FontFace = normalizeFontFace(props.Tokens.Typography.BodyLarge.Font),
+					FontFace = normalizeFontFace(props2.Tokens.Typography.BodyLarge.Font),
 					Text = "<u>" .. v6 .. "</u>",
 					TextSize = v5,
 					TextColor3 = color3,
@@ -157,7 +168,7 @@ function extended.render(data)
 				BorderSizePixel = 0,
 				ZIndex = 2
 			}),
-			CountryCodePortal = Roact.createElement(Roact.Portal, { target = CoreGui }, {
+			CountryCodePortal = Roact.createElement(portal, { target = CoreGui }, {
 				CountryCodeSelectionGui = Roact.createElement(
 					"ScreenGui",
 					{

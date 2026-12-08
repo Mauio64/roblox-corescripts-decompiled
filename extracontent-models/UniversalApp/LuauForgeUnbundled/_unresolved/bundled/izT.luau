@@ -1,33 +1,23 @@
-local CorePackages = game:GetService("CorePackages")
+local RbxAnalyticsService = game:GetService("RbxAnalyticsService")
 
-local React = require(CorePackages.Packages.React)
+local HttpService = game:GetService("HttpService")
 
-local module = require("@luauforge/bundled/izP")
+local module = require("@luauforge/bundled/ene")
 
-local module2 = require("@luauforge/bundled/hrU")
-local module3 = require("@luauforge/bundled/izU")
+local function getEpochMs()
+	return (math.floor(os.time() * 1000))
+end
 
-return function(p2)
-	local state, setState = React.useState({})
-	local state2, setState2 = React.useState({})
-
-	React.useEffect(function()
-		local v5, v6, v7 = module({ "setAdjustments" })
-
-		setState(v5)
-		setState2(v6)
-		return function()
-			for k, v8 in v7 do
-				v8()
-			end
-		end
-	end, {})
-
-	return React.createElement(module2.Provider, { value = state2 }, {
-		AdjustmentDataEventsContextProvider = React.createElement(
-			module3.Provider,
-			{ value = state },
-			p2.children
-		)
+return function(callback, p2, p3)
+	return callback(string.format("%suser-heartbeats-api/pulse", module.APIS_URL), "POST", {
+		postBody = HttpService:JSONEncode({
+			clientSideTimestampEpochMs = math.floor(os.time() * 1000),
+			locationInfo = {
+				universalAppLocationInfo = { activeState = p2, pageName = p3 }
+			},
+			sessionInfo = {
+				sessionId = RbxAnalyticsService:GetSessionId()
+			}
+		})
 	})
 end

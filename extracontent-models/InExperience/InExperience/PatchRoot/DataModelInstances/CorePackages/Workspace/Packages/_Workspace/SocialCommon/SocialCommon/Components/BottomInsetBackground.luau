@@ -3,9 +3,6 @@ local parent = script:FindFirstAncestor("SocialCommon").Parent
 local React = require(parent.React)
 local UIBlox = require(parent.UIBlox)
 local RoactUtils = require(parent.RoactUtils)
-
-local SharedFlags = require(parent.SharedFlags)
-local FFlagAppThemeHalloween2026FriendsBackground = SharedFlags.FFlagAppThemeHalloween2026FriendsBackground
 local ThemeBackground = require(parent.ThemeBackground)
 local useThemeBackground = ThemeBackground.useThemeBackground
 
@@ -14,14 +11,7 @@ local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 
 return function()
 	local v = useStyle()
-	local v2
-
-	if FFlagAppThemeHalloween2026FriendsBackground then
-		v2 = useThemeBackground() ~= nil
-	else
-		v2 = false
-	end
-
+	local v2 = useThemeBackground() ~= nil
 	local v3 = useSelector(function(p)
 		return if p.GlobalGuiInset then p.GlobalGuiInset.bottom else 0
 	end)

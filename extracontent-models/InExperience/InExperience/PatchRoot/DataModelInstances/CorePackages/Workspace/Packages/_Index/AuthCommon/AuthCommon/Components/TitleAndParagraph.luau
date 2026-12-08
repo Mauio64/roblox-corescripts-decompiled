@@ -2,6 +2,7 @@ local AuthCommon = script:FindFirstAncestor("AuthCommon")
 local parent = AuthCommon.Parent
 
 local Roact = require(parent.Roact)
+require(parent.React)
 local RoactRodux = require(parent.RoactRodux)
 local Localization = require(parent.Localization)
 local withLocalization = Localization.withLocalization
@@ -66,14 +67,15 @@ local function fn2(i) -- 2 equivalent calls inferred from this helper
 end
 
 function extended:render()
-	local formFactor2 = self.props.formFactor
+	local props = self.props
+	local formFactor2 = props.formFactor
 
-	local layoutOrder = self.props.layoutOrder
-	local titleTextKey = self.props.titleTextKey
-	local paragraphTextKeys = self.props.paragraphTextKeys
+	local layoutOrder = props.layoutOrder
+	local titleTextKey = props.titleTextKey
+	local paragraphTextKeys = props.paragraphTextKeys
 
-	local width = self.props.width
-	local textXAlignment = self.props.textXAlignment
+	local width = props.width
+	local textXAlignment = props.textXAlignment
 
 	ArgCheck.isType(paragraphTextKeys, "table", "TitleAndParagraph expects paragraphTextKeys to be a table.")
 
@@ -88,7 +90,7 @@ function extended:render()
 	for i, paragraphTextKey in ipairs(paragraphTextKeys) do
 		v[fn(i)] = paragraphTextKey -- inferred equivalent call
 
-		if not (GetFFlagEnableAuditForSso() and GetFFlagEnableAuditForSinglePageSignUp() and self.props.enableAuditContentCapture and type(paragraphTextKey) == "table") then
+		if not (GetFFlagEnableAuditForSso() and GetFFlagEnableAuditForSinglePageSignUp() and props.enableAuditContentCapture and type(paragraphTextKey) == "table") then
 			continue
 		end
 
@@ -98,7 +100,7 @@ function extended:render()
 	if
 		not GetFFlagEnableAuditForSso()
 		and GetFFlagEnableAuditForSinglePageSignUp()
-		and self.props.enableAuditContentCapture
+		and props.enableAuditContentCapture
 	then
 		v.verificationLinkingTextTemplate = "Authentication.SignUp.Description.VerificationLinkingText.VariableButtonName"
 	end
@@ -165,7 +167,7 @@ function extended:render()
 					TextWrapped = true
 				})
 
-				if not (GetFFlagEnableAuditForSinglePageSignUp() and self.props.enableAuditContentCapture and RegisterAuditContent and v4) then
+				if not (GetFFlagEnableAuditForSinglePageSignUp() and props.enableAuditContentCapture and RegisterAuditContent and v4) then
 					continue
 				end
 

@@ -8,8 +8,6 @@ local GameTile = require(parent.GameTile)
 local HoverTileCoordinator = GameTile.HoverTileCoordinator
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSduiResetHoverOnExperienceLaunch = SharedFlags.FFlagSduiResetHoverOnExperienceLaunch
-local SharedFlags2 = require(parent.SharedFlags)
-local FFlagLuaAppDemoModePlayButtonTelemetry = SharedFlags2.FFlagLuaAppDemoModePlayButtonTelemetry
 
 local function useSduiReportExperienceLaunched(sduiContext, analyticsContext, universeId: string, placeId: string?, rootPlaceId: string?, appliedFilters, launchData: string?)
 	local v = {
@@ -28,7 +26,7 @@ local function useSduiReportExperienceLaunched(sduiContext, analyticsContext, un
 			HoverTileCoordinator.default:reset()
 		end
 
-		local v2 = {
+		sduiReportGamePlayIntent({
 			sduiContext = sduiContext,
 			analyticsContext = analyticsContext,
 			universeId = universeId,
@@ -36,15 +34,8 @@ local function useSduiReportExperienceLaunched(sduiContext, analyticsContext, un
 			rootPlaceId = rootPlaceId,
 			appliedFilters = appliedFilters,
 			launchData = launchData,
-			actionType = nil
-		}
-
-		if not FFlagLuaAppDemoModePlayButtonTelemetry then
-			actionType = nil
-		end
-
-		v2.actionType = actionType
-		sduiReportGamePlayIntent(v2)
+			actionType = actionType
+		})
 	end, v)
 end
 

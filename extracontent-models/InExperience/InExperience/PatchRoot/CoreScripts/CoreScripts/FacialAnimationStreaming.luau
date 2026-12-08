@@ -25,12 +25,18 @@ local engineFeature = game:GetEngineFeature("LoadStreamAnimationReplaceErrorsWit
 
 local engineFeature2 = game:GetEngineFeature("FaceAnimatorNotifyLODRecommendCameraInputDisable")
 
-local defineFastFlag = game:DefineFastFlag("FacialAnimationStreamingClearTrackImprovementsV2", false)
-game:DefineFastFlag("FacialAnimationStreamingValidateAnimatorBeforeRemoving", false)
-game:DefineFastFlag("FacialAnimationStreamingSearchForReplacementWhenRemovingAnimator", false)
-game:DefineFastFlag("StopStreamTrackOnDeath", false)
-game:DefineFastFlag("FacialAnimationStreamingClearAllConnectionsFix2", false)
-game:DefineFastFlag("FacialAnimationStreamingIfNoDynamicHeadDisableA2C", false)
+local FFlagFacialAnimationStreamingClearTrackImprovementsV2 = require(RobloxGui.Modules.Flags.FFlagFacialAnimationStreamingClearTrackImprovementsV2)
+
+local FFlagFacialAnimationStreamingValidateAnimatorBeforeRemoving = require(RobloxGui.Modules.Flags.FFlagFacialAnimationStreamingValidateAnimatorBeforeRemoving)
+
+local FFlagFacialAnimationStreamingSearchForReplacementWhenRemovingAnimator = require(RobloxGui.Modules.Flags.FFlagFacialAnimationStreamingSearchForReplacementWhenRemovingAnimator)
+local FFlagStopStreamTrackOnDeath = require(RobloxGui.Modules.Flags.FFlagStopStreamTrackOnDeath)
+
+local FFlagFacialAnimationStreamingClearAllConnectionsFix2 = require(RobloxGui.Modules.Flags.FFlagFacialAnimationStreamingClearAllConnectionsFix2)
+
+local FFlagFacialAnimationStreamingClearCharacterConnections = require(RobloxGui.Modules.Flags.FFlagFacialAnimationStreamingClearCharacterConnections)
+
+local FFlagFacialAnimationStreamingIfNoDynamicHeadDisableA2C = require(RobloxGui.Modules.Flags.FFlagFacialAnimationStreamingIfNoDynamicHeadDisableA2C)
 
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local GetFFlagAvatarChatServiceEnabled = SharedFlags.GetFFlagAvatarChatServiceEnabled
@@ -43,17 +49,17 @@ else
 end
 
 local FaceAnimatorService = game:GetService("FaceAnimatorService")
-local defineFastFlag2 = game:DefineFastFlag("UXForCameraPerformanceEnabled", false)
-local defineFastFlag3 = game:DefineFastFlag("DisableCameraOnLowspecAndroidCalls", false)
+local FFlagUXForCameraPerformanceEnabled = require(RobloxGui.Modules.Flags.FFlagUXForCameraPerformanceEnabled)
+local FFlagDisableCameraOnLowspecAndroidCalls = require(RobloxGui.Modules.Flags.FFlagDisableCameraOnLowspecAndroidCalls)
 
-local defineFastInt = game:DefineFastInt("UXForCameraPerformanceSessionDelay", 300)
-local defineFastInt2 = game:DefineFastInt("UXForCameraPerformanceDeviceDelay", 43200)
+local FIntUXForCameraPerformanceSessionDelay = require(RobloxGui.Modules.Flags.FIntUXForCameraPerformanceSessionDelay)
+local FIntUXForCameraPerformanceDeviceDelay = require(RobloxGui.Modules.Flags.FIntUXForCameraPerformanceDeviceDelay)
 
 local GetFFlagUXForCameraPerformanceIXPEnabled = require(RobloxGui.Modules.Flags.GetFFlagUXForCameraPerformanceIXPEnabled)
 
 local GetFStringUXForCameraPerformanceIXPLayerName = require(RobloxGui.Modules.Flags.GetFStringUXForCameraPerformanceIXPLayerName)
 
-local fn = not defineFastFlag3 and function(): boolean
+local fn = not FFlagDisableCameraOnLowspecAndroidCalls and function(): boolean
 	return true
 end or require(RobloxGui.Modules.Settings.isCamEnabledForUserAndPlace)
 
@@ -83,20 +89,34 @@ local v2 = {
 	PlayerDied = "PlayerDied"
 }
 
+local v3 = {
+	v2.CharacterDescendantAdded,
+	v2.CharacterDescendantRemoving,
+	v2.AnimatorDataModelReady,
+	v2.PlayerEmoted,
+	v2.EmoteFinished,
+	v2.PlayerDied
+}
+
+local v4 = FFlagFacialAnimationStreamingClearAllConnectionsFix2
+	or FFlagFacialAnimationStreamingClearCharacterConnections
+
 RobloxTranslator:FormatByKey("Feature.FaceChat.Message.PlaceUnavailable")
 
 local flag = false
 
 local lastTime = os.time()
 
-local v3 = {}
-
-local v4 = {}
-
 local v5 = {}
+
 local v6 = {}
+
 local v7 = {}
 local v8 = {}
+local v9 = {}
+local v10 = {}
+
+local v11 = {}
 
 local trackerErrorConnection = nil
 local trackerPromptConnection = nil
@@ -105,71 +125,71 @@ local eventConnection = nil
 local audioAnimationEnabledChangedConnection = nil
 local videoAnimationEnabledChangedConnection = nil
 
-local function playerTrace(p, p2) -- 20 equivalent calls inferred from this helper
-	local v9 = ""
-	local v10 = ""
+local function playerTrace(p, p2) -- 21 equivalent calls inferred from this helper
+	local v12 = ""
+	local v13 = ""
 
 	if p2 then
 		if p2.UserId then
-			v9 = tostring(p2.UserId)
+			v12 = tostring(p2.UserId)
 		end
 
 		if p2.Name then
-			v10 = p2.Name
+			v13 = p2.Name
 		end
 	end
 
-	v:trace(string.format("%s {id: %s, name: %s}.", p, v9, v10))
+	v:trace(string.format("%s {id: %s, name: %s}.", p, v12, v13))
 end
 
-local function clearConnection(p, p2) -- 16 equivalent calls inferred from this helper
-	if v6[p.UserId] and v6[p.UserId][p2] then
-		v6[p.UserId][p2]:Disconnect()
-		v6[p.UserId][p2] = nil
+local function clearConnection(p, p2) -- 17 equivalent calls inferred from this helper
+	if v8[p.UserId] and v8[p.UserId][p2] then
+		v8[p.UserId][p2]:Disconnect()
+		v8[p.UserId][p2] = nil
 	end
 end
 
 local function clearAllConnections(p)
-	if game:GetFastFlag("FacialAnimationStreamingClearAllConnectionsFix2") then
-		for _, v9 in pairs(v2) do
-			clearConnection(p, v9) -- inferred equivalent call
+	if v4 then
+		for _, v12 in pairs(v2) do
+			clearConnection(p, v12) -- inferred equivalent call
 		end
 	else
-		for _, v9 in ipairs(v2) do
-			clearConnection(p, v9) -- inferred equivalent call
+		for _, v12 in ipairs(v2) do
+			clearConnection(p, v12) -- inferred equivalent call
 		end
 	end
 
-	v6[p.UserId] = {}
+	v8[p.UserId] = {}
 end
 
 local function clearCharacterAnimations(p)
 	playerTrace("clearCharacterAnimations", p) -- inferred equivalent call
 
-	if v5[p.UserId] then
-		if defineFastFlag then
-			if v5[p.UserId].animationTrack then
-				v5[p.UserId].animationTrack:Stop(0)
-				v5[p.UserId].animationTrack = nil
+	if v7[p.UserId] then
+		if FFlagFacialAnimationStreamingClearTrackImprovementsV2 then
+			if v7[p.UserId].animationTrack then
+				v7[p.UserId].animationTrack:Stop(0)
+				v7[p.UserId].animationTrack = nil
 			end
 
-			if v5[p.UserId].animation then
-				v5[p.UserId].animation = nil
+			if v7[p.UserId].animation then
+				v7[p.UserId].animation = nil
 			end
 		else
-			if v5[p.UserId].animation then
-				v5[p.UserId].animation:Destroy()
-				v5[p.UserId].animation = nil
+			if v7[p.UserId].animation then
+				v7[p.UserId].animation:Destroy()
+				v7[p.UserId].animation = nil
 			end
 
-			if v5[p.UserId].animationTrack then
-				v5[p.UserId].animationTrack:Stop(0)
-				v5[p.UserId].animationTrack:Destroy()
-				v5[p.UserId].animationTrack = nil
+			if v7[p.UserId].animationTrack then
+				v7[p.UserId].animationTrack:Stop(0)
+				v7[p.UserId].animationTrack:Destroy()
+				v7[p.UserId].animationTrack = nil
 			end
 		end
 
-		v5[p.UserId] = nil
+		v7[p.UserId] = nil
 	end
 end
 
@@ -200,16 +220,16 @@ local function getPlayerAnimator(player) -- 1 equivalent call inferred from this
 end
 
 local function pauseStreamingAnimationForPlayer(p) -- 4 equivalent calls inferred from this helper
-	if v5[p.UserId] and v5[p.UserId].animationTrack then
+	if v7[p.UserId] and v7[p.UserId].animationTrack then
 		playerTrace("Pausing facial streaming animations...", p) -- inferred equivalent call
-		v5[p.UserId].animationTrack:AdjustWeight(0.1, 0.5)
+		v7[p.UserId].animationTrack:AdjustWeight(0.1, 0.5)
 	end
 end
 
 local function resumeStreamingAnimationForPlayer(p) -- 2 equivalent calls inferred from this helper
-	if v5[p.UserId] and v5[p.UserId].animationTrack then
+	if v7[p.UserId] and v7[p.UserId].animationTrack then
 		playerTrace("Resuming facial streaming animations...", p) -- inferred equivalent call
-		v5[p.UserId].animationTrack:AdjustWeight(1, 0.5)
+		v7[p.UserId].animationTrack:AdjustWeight(1, 0.5)
 	end
 end
 
@@ -233,7 +253,7 @@ local function handleEmote(p, p2, p3)
 	if p2 then
 		clearConnection(p, v2.EmoteFinished) -- inferred equivalent call
 		pauseStreamingAnimationForPlayer(p) -- inferred equivalent call
-		v6[p.UserId][v2.EmoteFinished] = EmoteHelper.createEmoteFinishEvent(p, p2, p3):Connect(function()
+		v8[p.UserId][v2.EmoteFinished] = EmoteHelper.createEmoteFinishEvent(p, p2, p3):Connect(function()
 			clearConnection(p, v2.EmoteFinished) -- inferred equivalent call
 
 			if FaceAnimatorService.AudioAnimationEnabled or FaceAnimatorService.VideoAnimationEnabled then
@@ -247,15 +267,15 @@ end
 
 local function onPlayerChatted(player, value)
 	if getPlayerHumanoid(player) then -- inferred equivalent call
-		local v9 = nil
+		local v12 = nil
 
 		if string.sub(value, 1, 3) == "/e " then
-			v9 = string.sub(value, 4)
+			v12 = string.sub(value, 4)
 		elseif string.sub(value, 1, 7) == "/emote " then
-			v9 = string.sub(value, 8)
+			v12 = string.sub(value, 8)
 		end
 
-		if v9 and EmoteHelper.LegacyDefaultEmotes[v9] then
+		if v12 and EmoteHelper.LegacyDefaultEmotes[v12] then
 			wait(EmoteHelper.EMOTE_LOOP_TRANSITION_WAIT_TIME)
 			local anyActiveDefaultChatTriggeredEmoteTrack = EmoteHelper.getAnyActiveDefaultChatTriggeredEmoteTrack(player)
 
@@ -271,29 +291,29 @@ local function onAnimatorAdded(p, instance)
 		return
 	end
 
-	if v5[p.UserId] then
+	if v7[p.UserId] then
 		playerTrace("onAnimatorAdded already done; skipping", p) -- inferred equivalent call
 	else
 		clearConnection(p, v2.AnimatorDataModelReady) -- inferred equivalent call
 
 		local function fn2()
-			local v9 = {}
-			v9.animation = Instance.new("TrackerStreamAnimation")
+			local v12 = {}
+			v12.animation = Instance.new("TrackerStreamAnimation")
 
 			if game:GetEngineFeature("UseNewLoadStreamAnimationAPI") then
-				v9.animationTrack = instance:LoadStreamAnimationV2(v9.animation, p)
+				v12.animationTrack = instance:LoadStreamAnimationV2(v12.animation, p)
 			else
-				v9.animationTrack = instance:LoadStreamAnimation(v9.animation)
+				v12.animationTrack = instance:LoadStreamAnimation(v12.animation)
 			end
 
-			if engineFeature and not v9.animationTrack then
+			if engineFeature and not v12.animationTrack then
 				return
 			end
 
-			v9.animationTrack.Priority = Enum.AnimationPriority.Idle
-			v9.animationTrack:Play(0.1, 1)
+			v12.animationTrack.Priority = Enum.AnimationPriority.Idle
+			v12.animationTrack:Play(0.1, 1)
 
-			v5[p.UserId] = v9
+			v7[p.UserId] = v12
 			local audioAnimationEnabled = FaceAnimatorService.AudioAnimationEnabled
 				or FaceAnimatorService.VideoAnimationEnabled
 
@@ -301,15 +321,15 @@ local function onAnimatorAdded(p, instance)
 				pauseStreamingAnimationForPlayer(p) -- inferred equivalent call
 			end
 
-			if game:GetFastFlag("FacialAnimationStreamingValidateAnimatorBeforeRemoving") then
-				v7[p.UserId] = instance
+			if FFlagFacialAnimationStreamingValidateAnimatorBeforeRemoving then
+				v9[p.UserId] = instance
 			end
 		end
 
 		if instance:IsDescendantOf(game) then
 			fn2()
 		else
-			v6[p.UserId][v2.AnimatorDataModelReady] = instance.AncestryChanged:Connect(function(_, _)
+			v8[p.UserId][v2.AnimatorDataModelReady] = instance.AncestryChanged:Connect(function(_, _)
 				if instance:IsDescendantOf(game) then
 					clearConnection(p, v2.AnimatorDataModelReady) -- inferred equivalent call
 					fn2()
@@ -325,30 +345,30 @@ local function onHumanoidAdded(p, p2)
 	end
 
 	clearConnection(p, v2.PlayerEmoted) -- inferred equivalent call
-	v6[p.UserId][v2.PlayerEmoted] = p2.EmoteTriggered:Connect(function(p3, p4)
+	v8[p.UserId][v2.PlayerEmoted] = p2.EmoteTriggered:Connect(function(p3, p4)
 		if p3 then
 			handleEmote(p, p4, false)
 		end
 	end)
 
-	if game:GetFastFlag("StopStreamTrackOnDeath") then
+	if FFlagStopStreamTrackOnDeath then
 		clearConnection(p, v2.PlayerDied) -- inferred equivalent call
-		v6[p.UserId][v2.PlayerDied] = p2.Died:Connect(function()
+		v8[p.UserId][v2.PlayerDied] = p2.Died:Connect(function()
 			clearCharacterAnimations(p)
 		end)
 	end
 end
 
 local function onFaceControlsAdded(p, p2)
-	assert(game:GetFastFlag("FacialAnimationStreamingIfNoDynamicHeadDisableA2C"))
+	assert(FFlagFacialAnimationStreamingIfNoDynamicHeadDisableA2C)
 
-	if p ~= Players.LocalPlayer or v8[p.UserId] ~= nil and p2 == v8[p.UserId] then
+	if p ~= Players.LocalPlayer or v10[p.UserId] ~= nil and p2 == v10[p.UserId] then
 		return
 	end
 
-	v8[p.UserId] = p2
+	v10[p.UserId] = p2
 
-	if v8[p.UserId] then
+	if v10[p.UserId] then
 		if default2 and default2.localMuted == false then
 			playerTrace("FaceControls found -> enabling A2C (Mic is ON)...", p) -- inferred equivalent call
 			FaceAnimatorService.AudioAnimationEnabled = true
@@ -370,15 +390,12 @@ local function onCharacterDescendantAdded(p, descendant)
 		elseif descendant:IsA("Humanoid") then
 			onHumanoidAdded(p, descendant)
 		elseif
-			game:GetFastFlag("FacialAnimationStreamingIfNoDynamicHeadDisableA2C")
+			FFlagFacialAnimationStreamingIfNoDynamicHeadDisableA2C
 			and descendant:IsA("MeshPart")
 			and descendant.Name == "Head"
 		then
 			onFaceControlsAdded(p, getPlayerFaceControls(p))
-		elseif
-			game:GetFastFlag("FacialAnimationStreamingIfNoDynamicHeadDisableA2C")
-			and descendant:IsA("FaceControls")
-		then
+		elseif FFlagFacialAnimationStreamingIfNoDynamicHeadDisableA2C and descendant:IsA("FaceControls") then
 			onFaceControlsAdded(p, descendant)
 		end
 	end
@@ -386,13 +403,13 @@ end
 
 local function onCharacterDescendantRemoving(p, descendant)
 	if descendant:IsA("Animator") then
-		if game:GetFastFlag("FacialAnimationStreamingValidateAnimatorBeforeRemoving") then
-			if descendant == v7[p.UserId] then
+		if FFlagFacialAnimationStreamingValidateAnimatorBeforeRemoving then
+			if descendant == v9[p.UserId] then
 				clearConnection(p, v2.AnimatorDataModelReady) -- inferred equivalent call
 				clearCharacterAnimations(p)
-				v7[p.UserId] = nil
+				v9[p.UserId] = nil
 
-				if game:GetFastFlag("FacialAnimationStreamingSearchForReplacementWhenRemovingAnimator") then
+				if FFlagFacialAnimationStreamingSearchForReplacementWhenRemovingAnimator then
 					local playerAnimator = getPlayerAnimator(p) -- inferred equivalent call
 
 					if playerAnimator then
@@ -407,11 +424,11 @@ local function onCharacterDescendantRemoving(p, descendant)
 	elseif descendant:IsA("Humanoid") then
 		clearConnection(p, v2.PlayerEmoted) -- inferred equivalent call
 
-		if game:GetFastFlag("StopStreamTrackOnDeath") then
+		if FFlagStopStreamTrackOnDeath then
 			clearConnection(p, v2.PlayerDied) -- inferred equivalent call
 		end
 	elseif
-		game:GetFastFlag("FacialAnimationStreamingIfNoDynamicHeadDisableA2C")
+		FFlagFacialAnimationStreamingIfNoDynamicHeadDisableA2C
 		and (descendant:IsA("MeshPart") and descendant.Name == "Head" or descendant:IsA("FaceControls"))
 	then
 		onFaceControlsAdded(p, getPlayerFaceControls(p))
@@ -420,18 +437,23 @@ end
 
 local function onCharacterAdded(player, character)
 	playerTrace("Player character added", player) -- inferred equivalent call
+
+	if FFlagFacialAnimationStreamingClearCharacterConnections then
+		v11[player.UserId] = character
+	end
+
 	clearConnection(player, v2.CharacterDescendantAdded) -- inferred equivalent call
 	clearConnection(player, v2.CharacterDescendantRemoving) -- inferred equivalent call
 
-	v6[player.UserId][v2.CharacterDescendantAdded] = character.DescendantAdded:Connect(function(descendant)
+	v8[player.UserId][v2.CharacterDescendantAdded] = character.DescendantAdded:Connect(function(descendant)
 		onCharacterDescendantAdded(player, descendant)
 	end)
 
-	v6[player.UserId][v2.CharacterDescendantRemoving] = character.DescendantRemoving:Connect(function(descendant)
+	v8[player.UserId][v2.CharacterDescendantRemoving] = character.DescendantRemoving:Connect(function(descendant)
 		onCharacterDescendantRemoving(player, descendant)
 	end)
 
-	if game:GetFastFlag("FacialAnimationStreamingIfNoDynamicHeadDisableA2C") then
+	if FFlagFacialAnimationStreamingIfNoDynamicHeadDisableA2C then
 		onFaceControlsAdded(player, getPlayerFaceControls(player))
 	end
 
@@ -440,10 +462,23 @@ local function onCharacterAdded(player, character)
 	onAnimatorAdded(player, getPlayerAnimator(player))
 end
 
-local function onCharacterRemoving(player, _)
+local function onCharacterRemoving(player, character)
 	playerTrace("Player character removing", player) -- inferred equivalent call
 
-	if game:GetFastFlag("FacialAnimationStreamingClearAllConnectionsFix2") then
+	if FFlagFacialAnimationStreamingClearCharacterConnections then
+		local v12 = v11[player.UserId]
+
+		if v12 == nil or character == v12 then
+			v11[player.UserId] = nil
+
+			for _, v13 in v3 do
+				clearConnection(player, v13) -- inferred equivalent call
+			end
+		else
+			playerTrace("Ignoring removal of a character that is no longer bound", player) -- inferred equivalent call
+			return
+		end
+	elseif FFlagFacialAnimationStreamingClearAllConnectionsFix2 then
 		clearConnection(player, v2.CharacterDescendantAdded) -- inferred equivalent call
 		clearConnection(player, v2.CharacterDescendantRemoving) -- inferred equivalent call
 	else
@@ -455,29 +490,29 @@ end
 
 local function playerUpdate(player)
 	playerTrace("Player update", player) -- inferred equivalent call
-	local v9 = v4[player.UserId]
+	local v12 = v6[player.UserId]
 
-	if game:GetFastFlag("FacialAnimationStreamingClearAllConnectionsFix2") and v9 and v5[player.UserId] then
+	if v4 and v12 and v7[player.UserId] then
 		playerTrace("Player already setup", player) -- inferred equivalent call
 	else
 		clearAllConnections(player)
 
-		if v9 then
-			if game:GetFastFlag("FacialAnimationStreamingClearAllConnectionsFix2") or not v5[player.UserId] then
+		if v12 then
+			if v4 or not v7[player.UserId] then
 				playerTrace("Player update - joined", player) -- inferred equivalent call
 
 				if player.Character then
 					onCharacterAdded(player, player.Character)
 				end
 
-				v6[player.UserId][v2.CharacterAdded] = player.CharacterAdded:Connect(function(character)
+				v8[player.UserId][v2.CharacterAdded] = player.CharacterAdded:Connect(function(character)
 					onCharacterAdded(player, character)
 				end)
-				v6[player.UserId][v2.CharacterRemoving] = player.CharacterRemoving:Connect(function(character)
+				v8[player.UserId][v2.CharacterRemoving] = player.CharacterRemoving:Connect(function(character)
 					onCharacterRemoving(player, character)
 				end)
 
-				v6[player.UserId][v2.PlayerChatted] = player.Chatted:Connect(function(p)
+				v8[player.UserId][v2.PlayerChatted] = player.Chatted:Connect(function(p)
 					onPlayerChatted(player, p)
 				end)
 			else
@@ -486,31 +521,38 @@ local function playerUpdate(player)
 		else
 			playerTrace("Player update - left", player) -- inferred equivalent call
 			clearCharacterAnimations(player)
+
+			if FFlagFacialAnimationStreamingClearCharacterConnections then
+				v8[player.UserId] = nil
+				v9[player.UserId] = nil
+				v10[player.UserId] = nil
+				v11[player.UserId] = nil
+			end
 		end
 	end
 end
 
 local function toggleMute(p, isMutedLocally) -- 1 equivalent call inferred from this helper
-	if v5[p] and v5[p].animationTrack then
-		v5[p].animationTrack:TogglePause(isMutedLocally)
+	if v7[p] and v7[p].animationTrack then
+		v7[p].animationTrack:TogglePause(isMutedLocally)
 	end
 end
 
 local function JoinAllExistingPlayers()
-	for _, v9 in ipairs(Players:GetPlayers()) do
-		v4[v9.UserId] = true
-		playerUpdate(v9)
+	for _, v12 in ipairs(Players:GetPlayers()) do
+		v6[v12.UserId] = true
+		playerUpdate(v12)
 	end
 
 	Players.PlayerRemoving:Connect(function(player)
 		playerTrace("Player leaving game", player) -- inferred equivalent call
-		v4[player.UserId] = nil
+		v6[player.UserId] = nil
 		playerUpdate(player)
 	end)
 
 	Players.PlayerAdded:Connect(function(player)
 		playerTrace("Player joining game", player) -- inferred equivalent call
-		v4[player.UserId] = true
+		v6[player.UserId] = true
 		playerUpdate(player)
 	end)
 end
@@ -521,10 +563,10 @@ local function ConnectStateChangeCallback()
 	local userId = Players.LocalPlayer.UserId
 	default2.participantsUpdate.Event:Connect(function(items)
 		for k, item in pairs(items) do
-			local v9 = tonumber(k)
+			local v12 = tonumber(k)
 
-			if v9 ~= userId then
-				toggleMute(v9, item.isMutedLocally) -- inferred equivalent call
+			if v12 ~= userId then
+				toggleMute(v12, item.isMutedLocally) -- inferred equivalent call
 			end
 		end
 	end)
@@ -539,7 +581,7 @@ local function ConnectStateChangeCallback()
 				end
 
 				playerTrace("Player leaving chat", playerByUserId) -- inferred equivalent call
-				v3[playerByUserId.UserId] = nil
+				v5[playerByUserId.UserId] = nil
 				playerUpdate(playerByUserId)
 			end
 
@@ -551,7 +593,7 @@ local function ConnectStateChangeCallback()
 				end
 
 				playerTrace("Player joining chat", playerByUserId) -- inferred equivalent call
-				v3[playerByUserId.UserId] = true
+				v5[playerByUserId.UserId] = true
 				playerUpdate(playerByUserId)
 			end
 		end)
@@ -571,10 +613,10 @@ local function AttemptToShowCameraPerformanceToast(p)
 		end
 	end
 
-	local v9 = os.time() - lastTime
+	local v12 = os.time() - lastTime
 
-	if not p and v9 < defineFastInt then
-		task.delay(defineFastInt - v9, function()
+	if not p and v12 < FIntUXForCameraPerformanceSessionDelay then
+		task.delay(FIntUXForCameraPerformanceSessionDelay - v12, function()
 			AttemptToShowCameraPerformanceToast(true)
 		end)
 		return
@@ -588,14 +630,14 @@ local function AttemptToShowCameraPerformanceToast(p)
 		return
 	end
 
-	local v10 = tonumber(result)
+	local v13 = tonumber(result)
 
-	if os.time() - v10 < defineFastInt2 then
+	if os.time() - v13 < FIntUXForCameraPerformanceDeviceDelay then
 		return
 	end
 
 	pcall(function()
-		AppStorageService:SetItem("CameraPerformanceUXUnixTimestamp", (tostring(v10)))
+		AppStorageService:SetItem("CameraPerformanceUXUnixTimestamp", (tostring(v13)))
 		AppStorageService:Flush()
 
 		TrackerMenu:showPrompt(TrackerPromptType.LODCameraRecommendDisable)
@@ -622,7 +664,7 @@ function InitializeVoiceChat()
 	end):finally(fn2)
 
 	eventConnection = default2.muteChanged.Event:connect(function(p)
-		if game:GetFastFlag("FacialAnimationStreamingIfNoDynamicHeadDisableA2C") then
+		if FFlagFacialAnimationStreamingIfNoDynamicHeadDisableA2C then
 			local playerFaceControls = getPlayerFaceControls(Players.LocalPlayer) -- inferred equivalent call
 			v:trace("Syncing audio processing with VoiceChat mute changed: muted=" .. tostring(p) .. " hasFaceControls=" .. tostring(playerFaceControls ~= nil))
 
@@ -642,7 +684,7 @@ function InitializeVoiceChat()
 		audioAnimationEnabled = not default2.localMuted
 	end
 
-	if game:GetFastFlag("FacialAnimationStreamingIfNoDynamicHeadDisableA2C") then
+	if FFlagFacialAnimationStreamingIfNoDynamicHeadDisableA2C then
 		local playerFaceControls = getPlayerFaceControls(Players.LocalPlayer) -- inferred equivalent call
 		v:trace("Syncing audio processing with Dynamic Head status: hasFaceControls=" .. tostring(playerFaceControls ~= nil))
 		audioAnimationEnabled = audioAnimationEnabled and playerFaceControls ~= nil
@@ -666,8 +708,8 @@ function InitializeFacialAnimationStreaming(p)
 	flag = true
 
 	trackerErrorConnection = FaceAnimatorService.TrackerError:Connect(function(p2)
-		local v9 = string.format("TrackerError: %s", (tostring(p2)))
-		v:trace(string.format("%s {id: %s, name: %s}.", v9, "", ""))
+		local v12 = string.format("TrackerError: %s", (tostring(p2)))
+		v:trace(string.format("%s {id: %s, name: %s}.", v12, "", ""))
 
 		if p2 == Enum.TrackerError.VideoNoPermission then
 			TrackerMenu:showPrompt(TrackerPromptType.VideoNoPermission)
@@ -680,7 +722,7 @@ function InitializeFacialAnimationStreaming(p)
 		end
 	end)
 
-	if defineFastFlag3 and not fn() then
+	if FFlagDisableCameraOnLowspecAndroidCalls and not fn() then
 		v:trace("Camera is disabled for user and place")
 		return
 	end
@@ -694,11 +736,11 @@ function InitializeFacialAnimationStreaming(p)
 
 	if engineFeature2 then
 		trackerPromptConnection = FaceAnimatorService.TrackerPrompt:Connect(function(p2)
-			local v9 = string.format("TrackerPrompt: %s", (tostring(p2)))
-			v:trace(string.format("%s {id: %s, name: %s}.", v9, "", ""))
+			local v12 = string.format("TrackerPrompt: %s", (tostring(p2)))
+			v:trace(string.format("%s {id: %s, name: %s}.", v12, "", ""))
 
 			if p2 == Enum.TrackerPromptEvent.LODCameraRecommendDisable then
-				if defineFastFlag2 then
+				if FFlagUXForCameraPerformanceEnabled then
 					AttemptToShowCameraPerformanceToast()
 				else
 					TrackerMenu:showPrompt(TrackerPromptType.LODCameraRecommendDisable)
@@ -735,9 +777,9 @@ function CleanupFacialAnimationStreaming()
 	CleanupVoiceChat()
 	FacialAnimationStreamingHeartbeatStats.Cleanup()
 
-	for _, v9 in ipairs(Players:GetPlayers()) do
-		v4[v9.UserId] = nil
-		playerUpdate(v9)
+	for _, v12 in ipairs(Players:GetPlayers()) do
+		v6[v12.UserId] = nil
+		playerUpdate(v12)
 	end
 
 	if trackerErrorConnection then

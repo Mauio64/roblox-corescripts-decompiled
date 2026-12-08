@@ -14,6 +14,7 @@ local getFFlagMomentsUseUploadPostAsync = MomentsCommon.Flags.GetFFlagMomentsUse
 local defineFastFlag = game:DefineFastFlag("MomentsPostUploadFailureReasons", false)
 local makePostMetadata = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Utils/makePostMetadata")
 local FFlagMomentsCreationSessionId = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Flags/FFlagMomentsCreationSessionId")
+local fFlagMomentsPostFeedbackM2 = require("@game/CorePackages/Workspace/Packages/_Workspace/MomentsCreation/SharedFlags").FFlagMomentsPostFeedbackM2
 
 local enumName = makeCreationEventFields.enumName
 
@@ -45,8 +46,8 @@ local function injectUniverseIdOverride(p2)
 	return clone
 end
 
-local function uploadMoment(data, p2, p3, data2, p4, p5, p6, p7, creationSessionId, p8, p9)
-	local v5 = p8 or CaptureService
+local function uploadMoment(data, p2, p3, data2, data3, p4, p5, p6, creationSessionId, p7, p8)
+	local v5 = p7 or CaptureService
 
 	if engineFeature then
 		local gameId = game2.GameId
@@ -85,20 +86,20 @@ local function uploadMoment(data, p2, p3, data2, p4, p5, p6, p7, creationSession
 		(string.gsub(v24, "\n", "\\n"))
 	)
 
-	p4.setUploading()
+	data3.setUploading()
 
-	p5.triggerToast({ title = data2.publishingTitle, text = data2.publishingBody })
+	p4.triggerToast({ title = data2.publishingTitle, text = data2.publishingBody })
 
-	local function publishFields(p10)
-		p10.creationSessionId = creationSessionId
-		return p10
+	local function publishFields(p9)
+		p9.creationSessionId = creationSessionId
+		return p9
 	end
 
-	local function fireUploadFailed(p10, p11)
-		MomentsCommon.Analytics.reportMomentsCreationStep("upload", "failed", p11)
-		p10.localId = tostring(data.LocalId)
-		p10.creationSessionId = creationSessionId
-		fireAnalyticsEvent(eventNames.UploadCaptureFailed, p10)
+	local function fireUploadFailed(p9, p10)
+		MomentsCommon.Analytics.reportMomentsCreationStep("upload", "failed", p10)
+		p9.localId = tostring(data.LocalId)
+		p9.creationSessionId = creationSessionId
+		fireAnalyticsEvent(eventNames.UploadCaptureFailed, p9)
 	end
 
 	task.spawn(function()
@@ -119,7 +120,7 @@ local function uploadMoment(data, p2, p3, data2, p4, p5, p6, p7, creationSession
 			fireAnalyticsEvent(editingFlowMomentPublished, captureDescriptorFields)
 
 			local success, result = pcall(function()
-				return (p9 or game:GetService("MomentsService")):CreatePostAsync(v30)
+				return (p8 or game:GetService("MomentsService")):CreatePostAsync(v30)
 			end)
 
 			if success then
@@ -134,11 +135,23 @@ local function uploadMoment(data, p2, p3, data2, p4, p5, p6, p7, creationSession
 					(string.gsub(v37, "\n", "\\n"))
 				)
 
+				if
+					fFlagMomentsPostFeedbackM2
+					and type(result.operationId) == "string"
+					and result.operationId ~= ""
+				then
+					local setCorrelationId = data3.setCorrelationId
+
+					if setCorrelationId ~= nil then
+						setCorrelationId(result.operationId)
+					end
+				end
+
 				completeMomentUpload(result.assetId, {
-					uploadStore = p4,
-					toastStore = p5,
-					feedStore = p6,
-					myCreationsStore = p7,
+					uploadStore = data3,
+					toastStore = p4,
+					feedStore = p5,
+					myCreationsStore = p6,
 					localizations = data2,
 					onPostedToFeed = function()
 						local v38 = {
@@ -169,8 +182,8 @@ local function uploadMoment(data, p2, p3, data2, p4, p5, p6, p7, creationSession
 					(string.gsub(v37, "\n", "\\n"))
 				)
 
-				p4.setFailed("GenericFailure")
-				p5.triggerToast({ title = data2.failedTitle, text = data2.failedBody })
+				data3.setFailed("GenericFailure")
+				p4.triggerToast({ title = data2.failedTitle, text = data2.failedBody })
 
 				local v38 = {
 					status = "GenericFailure",
@@ -290,10 +303,10 @@ local function uploadMoment(data, p2, p3, data2, p4, p5, p6, p7, creationSession
 							if success3 then
 								if result3 == Enum.UploadCaptureResult.Success then
 									completeMomentUpload(v35, {
-										uploadStore = p4,
-										toastStore = p5,
-										feedStore = p6,
-										myCreationsStore = p7,
+										uploadStore = data3,
+										toastStore = p4,
+										feedStore = p5,
+										myCreationsStore = p6,
 										localizations = data2,
 										onPostedToFeed = function()
 											local editingFlowMomentPostedToFeed = eventNames.EditingFlowMomentPostedToFeed
@@ -313,14 +326,14 @@ local function uploadMoment(data, p2, p3, data2, p4, p5, p6, p7, creationSession
 
 								if result3 ~= Enum.UploadCaptureResult.UploadPending then
 									if result3 == Enum.UploadCaptureResult.CaptureModerated then
-										p4.setFailed("Moderated")
-										p5.triggerToast({
+										data3.setFailed("Moderated")
+										p4.triggerToast({
 											title = data2.removedTitle,
 											text = data2.removedBody
 										})
 									else
-										p4.setFailed((tostring(result3)))
-										p5.triggerToast({
+										data3.setFailed((tostring(result3)))
+										p4.triggerToast({
 											title = data2.failedTitle,
 											text = data2.failedBody
 										})
@@ -339,8 +352,8 @@ local function uploadMoment(data, p2, p3, data2, p4, p5, p6, p7, creationSession
 									return
 								end
 							else
-								p4.setFailed("PollError")
-								p5.triggerToast({
+								data3.setFailed("PollError")
+								p4.triggerToast({
 									title = data2.failedTitle,
 									text = data2.failedBody
 								})
@@ -367,8 +380,8 @@ local function uploadMoment(data, p2, p3, data2, p4, p5, p6, p7, creationSession
 							(tostring(fastInt2))
 						)
 
-						p4.setFailed("Timeout")
-						p5.triggerToast({
+						data3.setFailed("Timeout")
+						p4.triggerToast({
 							title = data2.failedTitle,
 							text = data2.failedBody
 						})
@@ -381,8 +394,8 @@ local function uploadMoment(data, p2, p3, data2, p4, p5, p6, p7, creationSession
 						v38.creationSessionId = creationSessionId
 						fireAnalyticsEvent(eventNames.UploadCaptureFailed, v38)
 					else
-						p4.setFailed("RegistrationFailed")
-						p5.triggerToast({
+						data3.setFailed("RegistrationFailed")
+						p4.triggerToast({
 							title = data2.failedTitle,
 							text = data2.failedBody
 						})
@@ -398,23 +411,23 @@ local function uploadMoment(data, p2, p3, data2, p4, p5, p6, p7, creationSession
 					end
 				else
 					if result == Enum.UploadCaptureResult.CaptureModerated then
-						p5.triggerToast({
+						p4.triggerToast({
 							title = data2.removedTitle,
 							text = data2.removedBody
 						})
 					elseif result == Enum.UploadCaptureResult.UploadQuotaReached then
-						p5.triggerToast({
+						p4.triggerToast({
 							title = data2.failedTitle,
 							text = data2.uploadQuotaReachedBody
 						})
 					else
-						p5.triggerToast({
+						p4.triggerToast({
 							title = data2.failedTitle,
 							text = data2.failedBody
 						})
 					end
 
-					p4.setFailed((tostring(result)))
+					data3.setFailed((tostring(result)))
 					local v29 = {
 						status = enumName(result),
 						captureType = enumName(data.CaptureType)
@@ -426,8 +439,8 @@ local function uploadMoment(data, p2, p3, data2, p4, p5, p6, p7, creationSession
 					fireAnalyticsEvent(eventNames.UploadCaptureFailed, v29)
 				end
 			else
-				p4.setFailed("StartUploadFailed")
-				p5.triggerToast({ title = data2.failedTitle, text = data2.failedBody })
+				data3.setFailed("StartUploadFailed")
+				p4.triggerToast({ title = data2.failedTitle, text = data2.failedBody })
 
 				local v29 = {
 					status = enumName(result),
@@ -464,8 +477,8 @@ local function uploadMoment(data, p2, p3, data2, p4, p5, p6, p7, creationSession
 				return
 			end
 
-			p4.setFailed("GenericFailure")
-			p5.triggerToast({ title = data2.failedTitle, text = data2.failedBody })
+			data3.setFailed("GenericFailure")
+			p4.triggerToast({ title = data2.failedTitle, text = data2.failedBody })
 			local v28 = {
 				error = tostring(result),
 				captureType = enumName(data.CaptureType)

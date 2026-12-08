@@ -12,7 +12,14 @@ local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/
 local GetConversationMessageStore = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Stores/GetConversationMessageStore")
 local GetMessageReactionsSheetStore = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Stores/GetMessageReactionsSheetStore")
 local sendMessageReaction = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Stores/GetMessageReactionsStore/sendMessageReaction")
+local ReactionTelemetryConstants = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/MessageReactions/ReactionTelemetryConstants")
+local getViewerEmoteId = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/MessageReactions/getViewerEmoteId")
+local useReactionTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/MessageReactions/useReactionTelemetry")
 local useSheetUserReactions = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/MessageReactions/useSheetUserReactions")
+
+local component = ReactionTelemetryConstants.Component
+local eventType = ReactionTelemetryConstants.EventType
+local reactionSource = ReactionTelemetryConstants.ReactionSource
 
 local function closeSheet()
 	GetMessageReactionsSheetStore(false).closeSheet()
@@ -39,13 +46,23 @@ local function OpenSheet(p2)
 		return v10(closeSheet)
 	end, { v10 })
 
-	local v11 = React.useCallback(function()
+	local v11 = useReactionTelemetry(p2.conversationId, p2.messageId)
+
+	React.useEffect(function()
+		v11(eventType.Show, component.WhoReactedList)
+	end, {})
+
+	local v12 = React.useCallback(function()
+		local v13 = getViewerEmoteId(p2.messageId)
 		sendMessageReaction(p2.conversationId, p2.messageId, nil)
-	end, { p2.conversationId, p2.messageId })
+		v11(eventType.Remove, component.ReactionEmoji, v13, {
+			reaction_source = reactionSource.WhoReactedList
+		})
+	end, { p2.conversationId, p2.messageId, v11 })
 
 	local createElement = React.createElement
 	local reactionsUserListSheet = ReactionsUserList.ReactionsUserListSheet
-	local v12 = {
+	local v13 = {
 		title = v7.title,
 		userReactions = v5,
 		localUserId = 0,
@@ -58,11 +75,11 @@ local function OpenSheet(p2)
 		v6 = nil
 	end
 
-	v12.localUserId = v6
-	v12.tapToRemoveText = v7.removeHint
-	v12.onRemoveReaction = v11
-	v12.onClose = closeSheet
-	return createElement(reactionsUserListSheet, v12)
+	v13.localUserId = v6
+	v13.tapToRemoveText = v7.removeHint
+	v13.onRemoveReaction = v12
+	v13.onClose = closeSheet
+	return createElement(reactionsUserListSheet, v13)
 end
 
 local function MessageReactionsSheet()

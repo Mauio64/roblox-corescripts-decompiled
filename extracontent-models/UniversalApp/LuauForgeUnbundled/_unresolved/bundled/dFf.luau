@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/HoldToPlay/HoldToPlay"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/RoactNavigation/RoactNavigation"))

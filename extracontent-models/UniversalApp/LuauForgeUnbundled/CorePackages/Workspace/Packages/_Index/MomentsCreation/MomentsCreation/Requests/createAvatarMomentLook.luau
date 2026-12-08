@@ -2,6 +2,7 @@ local HttpService = game:GetService("HttpService")
 
 local Http = require("@game/CorePackages/Workspace/Packages/_Workspace/MomentsCreation/Http")
 local HttpClient = require("@game/CorePackages/Workspace/Packages/_Workspace/MomentsCreation/HttpClient")
+local fFlagMomentsAvatarLookPublishErrors = require("@game/CorePackages/Workspace/Packages/_Workspace/MomentsCreation/SharedFlags").FFlagMomentsAvatarLookPublishErrors
 
 local v5 = Http.Url.APIS_URL .. "look-api/v1/avatar-moments/create"
 
@@ -34,10 +35,25 @@ local function createAvatarMomentLook(body, p2)
 				v8 = typeof(v8) ~= "buffer" and "" or buffer.tostring(v8)
 			end
 
+			local outfitId = nil
+			local errorCode = nil
 			local success, result = pcall(HttpService.JSONDecode, HttpService, v8)
-			local v9 = if success and type(result) == "table" and type(result.outfitId) == "number" then result.outfitId else nil
 
-			return { statusCode = p3.statusCode, outfitId = v9 }
+			if success and type(result) == "table" then
+				if type(result.outfitId) == "number" then
+					outfitId = result.outfitId
+				end
+
+				if fFlagMomentsAvatarLookPublishErrors and type(result.errorCode) == "number" then
+					errorCode = result.errorCode
+				end
+			end
+
+			return {
+				statusCode = p3.statusCode,
+				outfitId = outfitId,
+				errorCode = errorCode
+			}
 		end
 	})
 

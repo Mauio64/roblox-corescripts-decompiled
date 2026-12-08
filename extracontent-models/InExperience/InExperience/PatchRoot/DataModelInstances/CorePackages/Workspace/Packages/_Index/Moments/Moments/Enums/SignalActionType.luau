@@ -9,5 +9,8 @@ return {
 	Join = "Join",
 	Comment = "Comment",
 	CommentDelete = "CommentDelete",
-	CommentSectionOpen = "CommentSectionOpen"
+	CommentSectionOpen = "CommentSectionOpen",
+	AvatarOutfitTryOn = "AvatarOutfitTryOn",
+	AvatarOutfitBuyScreenOpen = "AvatarOutfitBuyScreenOpen",
+	Purchase = "Purchase"
 }

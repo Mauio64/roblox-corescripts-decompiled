@@ -12,7 +12,6 @@ local reportBulkPurchaseRequestCounters = require(BulkPurchaseApp.Utils.reportBu
 require(BulkPurchaseApp.Store.Types)
 
 local FFlagBulkPurchaseRemoveStartedAction = require(BulkPurchaseApp.Flags.FFlagBulkPurchaseRemoveStartedAction)
-local FFlagBulkPurchaseReportCounters = require(BulkPurchaseApp.Flags.FFlagBulkPurchaseReportCounters)
 local FFlagAXAddOffersToBulkPurchase = require(BulkPurchaseApp.Flags.FFlagAXAddOffersToBulkPurchase)
 
 local function InitiateBulkPurchaseFlow(p, p2, p3, p4: number, p5: number, p6, p7, p8)
@@ -23,9 +22,7 @@ local function InitiateBulkPurchaseFlow(p, p2, p3, p4: number, p5: number, p6, p
 			object:dispatch(BulkPurchaseRequested(p2, p3, p4, p5, p6, p7))
 		end
 
-		if FFlagBulkPurchaseReportCounters then
-			reportBulkPurchaseRequestCounters(BulkPurchaseCountersEnum.BulkPurchaseRequestedCounter)
-		end
+		reportBulkPurchaseRequestCounters(BulkPurchaseCountersEnum.BulkPurchaseRequestedCounter)
 
 		if FFlagBulkPurchaseRemoveStartedAction then
 			return

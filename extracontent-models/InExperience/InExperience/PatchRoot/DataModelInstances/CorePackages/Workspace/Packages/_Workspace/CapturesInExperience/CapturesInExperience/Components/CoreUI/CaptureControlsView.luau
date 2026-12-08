@@ -48,6 +48,8 @@ local useLatestCapture = require(parent.Hooks.useLatestCapture)
 local useSystemMenuDetection = require(parent.Hooks.useSystemMenuDetection)
 local useTokens = Foundation.Hooks.useTokens
 local useTopbarInset = require(parent.Hooks.useTopbarInset)
+local RobloxAppHooks = require(parent2.RobloxAppHooks)
+local useScreenSize = RobloxAppHooks.useScreenSize
 
 local defineFastFlag = game:DefineFastFlag("DebugOverrideCaptureControlsVideoGuacPolicy", false)
 local SharedFlags = require(parent2.SharedFlags)
@@ -56,7 +58,10 @@ local SharedFlags2 = require(parent2.SharedFlags)
 local FFlagKeepSideSheetOpenBesideMenu = SharedFlags2.FFlagKeepSideSheetOpenBesideMenu
 local FFlagCapturesControlsUseBuilderIcons = require(parent.Flags.FFlagCapturesControlsUseBuilderIcons)
 local FFlagCapturesControlsGalleryButton = require(parent.Flags.FFlagCapturesControlsGalleryButton)
-
+local FFlagCapturesDragAreaExpandHorizontal = require(parent.Flags.FFlagCapturesDragAreaExpandHorizontal)
+local FFlagCapturesDragAreaExpandVertical = require(parent.Flags.FFlagCapturesDragAreaExpandVertical)
+local FFlagCapturesEntrypointDraggedEvent = require(parent.Flags.FFlagCapturesEntrypointDraggedEvent)
+local tag = FFlagCapturesControlsGalleryButton and "size-1000-1000" or "size-1200-1200"
 local name = not FFlagCapturesControlsUseBuilderIcons and "icons/controls/screenCapture" or IconName.FrameCameraCenter
 local large
 
@@ -138,18 +143,50 @@ end)(function(p)
 
 	local v11 = usePlayShutterSound()
 
-	local v12 = useCaptureControlsController(v9, (React.useMemo(function()
-		return Vector2.new(v8.Min.X - v5.Padding.Small, v8.Height - v5.Padding.XSmall - v5.Padding.XXSmall)
-	end, { v8, v5 })))
+	local v12 = React.useMemo(function()
+		return Vector2.new(
+			v8.Min.X - v5.Padding.Small + (not FFlagCapturesDragAreaExpandHorizontal and 0 or v5.Padding.Large),
+			v8.Height - v5.Padding.XSmall - v5.Padding.XXSmall
+		)
+	end, { v8, v5 })
+	local v13
 
-	local dragContainerRef = v12.dragContainerRef
-	local dragDetectorRef = v12.dragDetectorRef
-	local dragItemAnchorPointBinding = v12.dragItemAnchorPointBinding
-	local dragItemPositionBinding = v12.dragItemPositionBinding
-	local dragItemRef = v12.dragItemRef
-	local isItemHorizontal = v12.isItemHorizontal
-	local screenshotButtonRef = v12.screenshotButtonRef
-	local snapDirection = v12.snapDirection
+	if FFlagCapturesDragAreaExpandVertical then
+		v13 = useScreenSize()
+	else
+		v13 = nil
+	end
+
+	local v14
+
+	if FFlagCapturesDragAreaExpandVertical then
+		v14 = React.useMemo(function()
+			if v13 == nil or v8.Max.X >= v13.X then
+				return nil
+			end
+
+			return v8.Max.X + v5.Padding.Small - v5.Padding.Large - (FFlagCapturesDragAreaExpandHorizontal and 0 or v5.Padding.Large)
+		end, { v8, v5, v13 })
+	end
+
+	local v15
+
+	if FFlagCapturesEntrypointDraggedEvent then
+		v15 = React.useCallback(function()
+			v2.fireEvent(EventNames.CapturesEntrypointDragged)
+		end, { v2.fireEvent })
+	end
+
+	local v16 = useCaptureControlsController(v9, v12, v14, v15)
+
+	local dragContainerRef = v16.dragContainerRef
+	local dragDetectorRef = v16.dragDetectorRef
+	local dragItemAnchorPointBinding = v16.dragItemAnchorPointBinding
+	local dragItemPositionBinding = v16.dragItemPositionBinding
+	local dragItemRef = v16.dragItemRef
+	local isItemHorizontal = v16.isItemHorizontal
+	local screenshotButtonRef = v16.screenshotButtonRef
+	local snapDirection = v16.snapDirection
 
 	useEffect(function()
 		if v9 then
@@ -172,6 +209,9 @@ end)(function(p)
 	if FFlagCapturesControlsGalleryButton then
 		onActivated2 = useCallback(function()
 			local latestCaptureFilePath = GetLatestCaptureStore(false).getLatestCaptureFilePath(false)
+			v2.fireEvent(EventNames.CapturesControlsGalleryButtonClicked, {
+				galleryButtonContent = latestCapture and "Thumbnail" or "Icon"
+			})
 
 			if not openGallery() or latestCapture == nil or v7 == nil then
 				return
@@ -195,11 +235,11 @@ end)(function(p)
 	end
 
 	local createElement = React.createElement
-	local v13 = {
+	local v17 = {
 		Position = UDim2.fromOffset(0, -v8.Height),
 		Size = UDim2.new(1, 0, 1, v8.Height),
 		Visible = not (FFlagKeepSideSheetOpenBesideMenu and p.isHidden and not v10) and nil,
-		tag = "padding-x-large padding-y-medium",
+		tag = FFlagCapturesDragAreaExpandHorizontal and { ["padding-y-medium"] = true } or "padding-x-large padding-y-medium",
 		ZIndex = Constants.ZIndex.Entrypoint
 	}
 
@@ -208,7 +248,7 @@ end)(function(p)
 
 	if v9 then
 		local createElement3 = React.createElement
-		local v14 = {
+		local v18 = {
 			AnchorPoint = dragItemAnchorPointBinding:map(function(p2)
 				return Vector2.new(p2.x, p2.y)
 			end),
@@ -225,7 +265,7 @@ end)(function(p)
 			}
 		}
 
-		local v15 = {
+		local v19 = {
 			DragDetector = React.createElement("UIDragDetector", {
 				DragStyle = Enum.UIDragDetectorDragStyle.Scriptable,
 				BoundingUI = dragContainerRef,
@@ -247,14 +287,14 @@ end)(function(p)
 			})
 		end
 
-		v15.VideoCaptureControl = videoCaptureControl
+		v19.VideoCaptureControl = videoCaptureControl
 		local screenshotCTA
 
 		if not v10 then
 			screenshotCTA = React.createElement(View, {
 				LayoutOrder = 2,
 				tag = {
-					["size-1200-1200"] = true,
+					[tag] = true,
 					["anchor-center-center auto-xy clip position-center-center radius-circle"] = true
 				},
 				onActivated = onActivated,
@@ -267,7 +307,7 @@ end)(function(p)
 						side = v[snapDirection],
 						title = v4.captureScreenshot
 					},
-					React.createElement(View, { tag = "size-1200-1200" }, { React.createElement(Icon, {
+					React.createElement(View, { tag = tag }, { React.createElement(Icon, {
 							AnchorPoint = Vector2.new(0.5, 0.5),
 							Position = UDim2.fromScale(0.5, 0.5),
 							name = name,
@@ -278,7 +318,7 @@ end)(function(p)
 			})
 		end
 
-		v15.ScreenshotCTA = screenshotCTA
+		v19.ScreenshotCTA = screenshotCTA
 		local galleryCTA
 
 		if FFlagCapturesControlsGalleryButton and openGallery and not v10 then
@@ -289,7 +329,7 @@ end)(function(p)
 				galleryTooltip = React.createElement(
 					Tooltip,
 					{ align = PopoverAlign.Center, side = v[snapDirection], title = v4.gallery },
-					React.createElement(View, { tag = "size-1200-1200" })
+					React.createElement(View, { tag = "size-1000-1000" })
 				)
 			end
 
@@ -297,7 +337,7 @@ end)(function(p)
 				View,
 				{
 					LayoutOrder = 3,
-					tag = "position-center-center anchor-center-center size-1200-1200 auto-xy radius-circle clip",
+					tag = "position-center-center anchor-center-center size-1000-1000 auto-xy radius-circle clip",
 					testId = "--social-captures-controls-gallery-button",
 					onActivated = onActivated2
 				},
@@ -305,7 +345,7 @@ end)(function(p)
 			)
 		end
 
-		v15.GalleryCTA = galleryCTA
+		v19.GalleryCTA = galleryCTA
 		local voiceChatIndicator
 
 		if v10 then
@@ -315,7 +355,7 @@ end)(function(p)
 			})
 		end
 
-		v15.VoiceChatIndicator = voiceChatIndicator
+		v19.VoiceChatIndicator = voiceChatIndicator
 
 		local createElement4 = React.createElement
 		local dragAffordanceIcon
@@ -335,14 +375,14 @@ end)(function(p)
 			})
 		end
 
-		v15.DragAffordance = createElement4(View, {
+		v19.DragAffordance = createElement4(View, {
 			LayoutOrder = FFlagCapturesControlsGalleryButton and 5 or 4,
 			tag = "anchor-center-center auto-xy padding-xxsmall position-center-center"
 		}, { DragAffordanceIcon = dragAffordanceIcon })
-		captureControls = createElement3(View, v14, v15)
+		captureControls = createElement3(View, v18, v19)
 	end
 
-	return createElement(View, v13, {
+	return createElement(View, v17, {
 		PaddedContainer = createElement2(
 			View,
 			{

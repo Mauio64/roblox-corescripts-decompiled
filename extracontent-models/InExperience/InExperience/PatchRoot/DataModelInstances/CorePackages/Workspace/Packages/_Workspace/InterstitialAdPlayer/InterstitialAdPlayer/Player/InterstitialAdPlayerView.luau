@@ -7,13 +7,19 @@ local Foundation = require(parent.Foundation)
 local Localization = require(parent.Localization)
 local React = require(parent.React)
 local ReactFocusNavigation = require(parent.ReactFocusNavigation)
+local Responsive = require(parent.Responsive)
 
 require(InterstitialAdPlayer.AdSession)
+local EndCard = require(InterstitialAdPlayer.Components.EndCard)
+local AdMenu = require(InterstitialAdPlayer.Components.AdMenu)
 local OverMediaControls = require(InterstitialAdPlayer.Components.OverMediaControls)
 local PlaybackToggleIndicator = require(InterstitialAdPlayer.Components.PlaybackToggleIndicator)
+require(InterstitialAdPlayer.PlusUpsell)
 local ReportAdDialog = require(InterstitialAdPlayer.Components.ReportAdDialog)
 local ReportAdErrorBoundary = require(InterstitialAdPlayer.Components.ReportAdErrorBoundary)
 local WhyThisAdDialog = require(InterstitialAdPlayer.Components.WhyThisAdDialog)
+
+local FFlagLuaAppInterstitialAdPlusUpsell = require(InterstitialAdPlayer.Flags.FFlagLuaAppInterstitialAdPlusUpsell)
 
 local Badge = Foundation.Badge
 local IconButton = Foundation.IconButton
@@ -34,7 +40,11 @@ local useFocusRoot = FocusNavigationUtils.useFocusRoot
 local useLocalization = Localization.Hooks.useLocalization
 local useMostRecentOrDefaultFocusBehavior = ReactFocusNavigation.useMostRecentOrDefaultFocusBehavior
 
+local FFlagLuaAppInterstitialAdBadgeAfterFonts = require(InterstitialAdPlayer.Flags.FFlagLuaAppInterstitialAdBadgeAfterFonts)
+local FFlagLuaAppInterstitialAdEndCard = require(InterstitialAdPlayer.Flags.FFlagLuaAppInterstitialAdEndCard)
+local FFlagLuaAppInterstitialAdPlayerR1 = require(InterstitialAdPlayer.Flags.FFlagLuaAppInterstitialAdPlayerR1)
 local FFlagLuaAppInterstitialAdVideoUsage = VideoPlayer.FFlagLuaAppInterstitialAdVideoUsage
+local FFlagLuaAppStudioPrerollAdSimulation = require(InterstitialAdPlayer.Flags.FFlagLuaAppStudioPrerollAdSimulation)
 
 local vector2 = Vector2.new(320, 320)
 
@@ -57,33 +67,62 @@ local selectionGroup = {
 	SelectionBehaviorRight = Enum.SelectionBehavior.Stop
 }
 
+local function usePlusUpsellReachable(): boolean -- 2 equivalent calls inferred from this helper
+	return Responsive.usePreferredInput() ~= Responsive.Input.Directional
+end
+
 local function InfoPanel(props)
 	local v = useTokens()
 	local view = props.view
 	local v2 = useLocalization({
 		Ad = "Feature.NativeAds.Label.Ad",
-		WhyThisAd = "CoreScripts.Ads.Label.WhyThisAd",
-		ReportAd = "CoreScripts.Ads.Label.ReportAd",
+		WhyThisAd = not FFlagLuaAppInterstitialAdPlayerR1 and "CoreScripts.Ads.Label.WhyThisAd" or nil,
+		ReportAd = not FFlagLuaAppInterstitialAdPlayerR1 and "CoreScripts.Ads.Label.ReportAd" or nil,
+		GoAdFree = FFlagLuaAppInterstitialAdPlusUpsell and "CoreScripts.Ads.Action.GoAdFree" or nil,
 		SkipAd = "CoreScripts.Ads.Label.SkipAd",
 		SkipIn = {
 			"CoreScripts.Ads.Label.SkipIn",
 			RBX_NUMBER = view.secondsUntilSkip
-		}
+		},
+		SkipToGameIn = FFlagLuaAppInterstitialAdPlayerR1 and {
+			"CoreScripts.Ads.Label.SkipToGameIn",
+			RBX_NUMBER = view.secondsUntilSkip
+		} or nil
 	})
+	local ref
 
-	local ref = useFocusRoot({
-		surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.ContextualMenu,
-		isAutoFocusRoot = true,
-		isFocusable = view.overlay == "Menu"
-	})
+	if not FFlagLuaAppInterstitialAdPlayerR1 then
+		ref = useFocusRoot({
+			surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.ContextualMenu,
+			isAutoFocusRoot = true,
+			isFocusable = view.overlay == "Menu"
+		})
+	end
 
-	local items = {
+	local items = not FFlagLuaAppInterstitialAdPlayerR1 and {
 		{ id = "WhyThisAd", icon = "circle-i", text = v2.WhyThisAd },
 		{ id = "ReportAd", icon = "flag", text = v2.ReportAd }
-	}
+	} or nil
+	local v3
+
+	if FFlagLuaAppInterstitialAdPlusUpsell then
+		v3 = usePlusUpsellReachable() -- inferred equivalent call
+	end
+
+	local v4 = nil
+
+	if FFlagLuaAppInterstitialAdPlayerR1 then
+		v4 = FFlagLuaAppInterstitialAdPlusUpsell
+			and view.offersPlusUpsell
+			and v3
+			and { id = "GoAdFree", icon = "roblox-plus", text = v2.GoAdFree }
+			or nil
+	elseif items and FFlagLuaAppInterstitialAdPlusUpsell and view.offersPlusUpsell and v3 then
+		table.insert(items, 1, { id = "GoAdFree", icon = "roblox-plus", text = v2.GoAdFree })
+	end
 
 	local createElement = React.createElement
-	local v3 = {
+	local v5 = {
 		tag = "position-bottom-left anchor-bottom-left size-full-0 auto-y",
 		backgroundStyle = v.Color.Surface.Surface_0,
 		padding = {
@@ -100,77 +139,127 @@ local function InfoPanel(props)
 		ZIndex = 2
 	}
 
-	local v4 = {
+	local children = {
 		Scrim = React.createElement("UIGradient", {
 			Rotation = 90,
 			Transparency = NumberSequence.new(1, 0.1)
 		}),
-		Top = React.createElement(View, {
-			LayoutOrder = 1,
-			tag = "row align-y-bottom gap-large size-full-0 auto-y"
-		}, {
-			Information = React.createElement(
-				View,
-				{ LayoutOrder = 1, tag = "row align-y-center grow gap-small auto-y" },
-				{
-					Ad = React.createElement(Badge, {
-						text = v2.Ad,
-						variant = BadgeVariant.Standard,
-						shape = BadgeShape.Box
-					})
-				}
-			),
-			ActionRail = React.createElement(View, { LayoutOrder = 2, tag = "col auto-xy" }, {
-				Mute = React.createElement(IconButton, {
-					LayoutOrder = 1,
-					testId = "interstitial-ad-player--mute",
-					icon = view.muted and "speaker-slash" or "speaker",
-					size = InputSize.Large,
-					onActivated = props.onToggleMute
-				}),
-				More = React.createElement(Menu, {
-					LayoutOrder = 2,
-					ref = ref,
-					selectionGroup = selectionGroup,
-					isOpen = view.overlay == "Menu",
-					items = items,
-					size = InputSize.Large,
-					side = PopoverSide.Left,
-					align = PopoverAlign.End,
-					onPressedOutside = props.onCloseOverlay,
-					onActivated = function(p)
-						if p == "WhyThisAd" or p == "ReportAd" then
-							props.onOpenOverlay(p)
-						end
-					end
-				}, {
-					Button = React.createElement(IconButton, {
-						testId = "interstitial-ad-player--more",
-						icon = "three-dots-vertical",
-						size = InputSize.Large,
-						onActivated = props.onToggleMenu
-					})
-				})
-			})
-		}),
-		ProgressRow = React.createElement(View, {
-			LayoutOrder = 2,
-			tag = "row align-y-center size-full-400"
-		}, {
-			Progress = React.createElement(Progress, {
-				shape = ProgressShape.Bar,
-				size = ProgressSize.Small,
-				width = UDim.new(1, 0),
-				value = props.progress:map(function(p: number)
-					return p * 100
-				end)
-			})
-		}),
+		Top = 0,
+		ProgressRow = 0,
 		Actions = 0
 	}
 
 	local createElement2 = React.createElement
-	local v5 = {
+
+	local createElement3 = React.createElement
+	local ad
+
+	if not (FFlagLuaAppInterstitialAdBadgeAfterFonts and not props.controlsVisible) then
+		ad = React.createElement(Badge, {
+			text = v2.Ad,
+			variant = BadgeVariant.Standard,
+			shape = BadgeShape.Box
+		})
+	end
+
+	local children2 = {
+		Information = createElement3(View, {
+			LayoutOrder = 1,
+			tag = "row align-y-center grow gap-small auto-y"
+		}, {
+			Ad = ad
+		}),
+		ActionRail = 0
+	}
+
+	local createElement4 = React.createElement
+
+	local v6 = {
+		Mute = React.createElement(IconButton, {
+			LayoutOrder = 1,
+			testId = "interstitial-ad-player--mute",
+			icon = view.muted and "speaker-slash" or "speaker",
+			size = InputSize.Large,
+			onActivated = props.onToggleMute
+		}),
+		More = 0
+	}
+	local more
+
+	if FFlagLuaAppInterstitialAdPlayerR1 then
+		more = React.createElement(AdMenu.Menu, {
+			LayoutOrder = 2,
+			isOpen = view.overlay == "Menu",
+			side = PopoverSide.Left,
+			align = PopoverAlign.End,
+			onOpenOverlay = props.onOpenOverlay,
+			onClose = props.onCloseOverlay,
+			leadingItems = v4 and { v4 } or nil,
+			onLeadingItemActivated = FFlagLuaAppInterstitialAdPlusUpsell and function(p: string)
+				if p == "GoAdFree" and props.onOpenPlusUpsell then
+					props.onOpenPlusUpsell("menu")
+				end
+			end or nil
+		}, {
+			Button = React.createElement(IconButton, {
+				testId = "interstitial-ad-player--more",
+				icon = "three-dots-vertical",
+				size = InputSize.Large,
+				onActivated = props.onToggleMenu
+			})
+		})
+	else
+		more = React.createElement(Menu, {
+			LayoutOrder = 2,
+			ref = ref,
+			selectionGroup = selectionGroup,
+			isOpen = view.overlay == "Menu",
+			items = items,
+			size = InputSize.Large,
+			side = PopoverSide.Left,
+			align = PopoverAlign.End,
+			onPressedOutside = props.onCloseOverlay,
+			onActivated = function(p)
+				if p == "WhyThisAd" or p == "ReportAd" then
+					props.onOpenOverlay(p)
+				elseif FFlagLuaAppInterstitialAdPlusUpsell and p == "GoAdFree" and props.onOpenPlusUpsell then
+					props.onOpenPlusUpsell("menu")
+				end
+			end
+		}, {
+			Button = React.createElement(IconButton, {
+				testId = "interstitial-ad-player--more",
+				icon = "three-dots-vertical",
+				size = InputSize.Large,
+				onActivated = props.onToggleMenu
+			})
+		})
+	end
+
+	v6.More = more
+	children2.ActionRail = createElement4(View, { LayoutOrder = 2, tag = "col auto-xy" }, v6)
+	children.Top = createElement2(
+		View,
+		{ LayoutOrder = 1, tag = "row align-y-bottom gap-large size-full-0 auto-y" },
+		children2
+	)
+
+	children.ProgressRow = React.createElement(View, {
+		LayoutOrder = 2,
+		tag = "row align-y-center size-full-400"
+	}, {
+		Progress = React.createElement(Progress, {
+			shape = ProgressShape.Bar,
+			size = ProgressSize.Small,
+			width = UDim.new(1, 0),
+			value = props.progress:map(function(p: number)
+				return p * 100
+			end)
+		})
+	})
+
+	local createElement5 = React.createElement
+	local v7 = {
 		LayoutOrder = 3,
 		tag = {
 			["row flex-x-between align-y-center size-full-0 auto-y"] = view.hasClickThrough,
@@ -190,18 +279,25 @@ local function InfoPanel(props)
 	local skip
 
 	if view.isSkippable then
-		local createElement3 = React.createElement
+		local createElement6 = React.createElement
 		local skipButton = OverMediaControls.SkipButton
-		local text = if view.canSkip then v2.SkipAd else v2.SkipIn
-		skip = createElement3(skipButton, {
+		local text
+
+		if FFlagLuaAppInterstitialAdPlayerR1 then
+			text = if view.canSkip then v2.SkipAd else v2.SkipToGameIn
+		else
+			text = if view.canSkip then v2.SkipAd else v2.SkipIn
+		end
+
+		skip = createElement6(skipButton, {
 			text = text,
 			isDisabled = not view.canSkip,
 			onActivated = props.onSkip
 		})
 	end
 
-	v4.Actions = createElement2(View, v5, { ClickOut = clickOut, Skip = skip })
-	return createElement(View, v3, v4)
+	children.Actions = createElement5(View, v7, { ClickOut = clickOut, Skip = skip })
+	return createElement(View, v5, children)
 end
 
 local function ReportAdFocusRoot(p)
@@ -227,15 +323,60 @@ local function InterstitialAdPlayerView(props)
 	local view = props.view
 	local video = props.video
 
-	local ref, ref2 = useMostRecentOrDefaultFocusBehavior((useFocusRoot({
+	local v = {
 		surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.CentralOverlay,
 		isAutoFocusRoot = true,
-		isFocusable = view.overlay == nil or view.overlay == "Browser",
+		isFocusable = 0,
 		shouldRestoreFocus = false
-	})))
+	}
+	local isFocusable
+
+	if FFlagLuaAppInterstitialAdEndCard then
+		if view.overlay == nil or view.overlay == "Browser" then
+			isFocusable = not view.showsEndCard
+		else
+			isFocusable = false
+		end
+	else
+		isFocusable = view.overlay == nil or view.overlay == "Browser"
+	end
+
+	v.isFocusable = isFocusable
+	local ref, ref2 = useMostRecentOrDefaultFocusBehavior((useFocusRoot(v)))
+	local v2
+
+	if FFlagLuaAppInterstitialAdPlusUpsell then
+		v2 = usePlusUpsellReachable() -- inferred equivalent call
+	end
+
+	local goAdFree
+
+	if FFlagLuaAppInterstitialAdPlusUpsell then
+		goAdFree = useLocalization({ GoAdFree = "CoreScripts.Ads.Action.GoAdFree" }).GoAdFree
+	end
+
+	local v3
+
+	if FFlagLuaAppInterstitialAdPlusUpsell then
+		if view.showsPlusUpsellChip == true then
+			v3 = v2 == true
+		else
+			v3 = false
+		end
+	else
+		v3 = nil
+	end
+
+	if FFlagLuaAppInterstitialAdPlusUpsell then
+		React.useEffect(function()
+			if v3 and props.onPlusUpsellChipShown then
+				props.onPlusUpsellChipShown()
+			end
+		end, { v3, props.onPlusUpsellChipShown })
+	end
 
 	local createElement = React.createElement
-	local v = {
+	local v4 = {
 		tag = "size-full",
 		ZIndex = 2,
 		Visible = props.controlsVisible,
@@ -243,7 +384,7 @@ local function InterstitialAdPlayerView(props)
 		selectionGroup = selectionGroup
 	}
 
-	local v2 = {
+	local v5 = {
 		TapToPause = React.createElement(View, {
 			ref = ref,
 			testId = "interstitial-ad-player--tap",
@@ -267,26 +408,74 @@ local function InterstitialAdPlayerView(props)
 				JoiningServer = React.createElement(OverMediaControls.JoiningServer)
 			}
 		),
-		TopLeft = React.createElement(OverMediaControls.Fade, {
+		TopLeft = 0,
+		TopRight = 0,
+		Info = 0,
+		MenuBackdrop = 0
+	}
+	local topLeft
+
+	if FFlagLuaAppInterstitialAdPlayerR1 then
+		topLeft = React.createElement(View, {
+			tag = "position-top-left anchor-top-left auto-xy",
+			ZIndex = 3
+		}, {
+			Fade = React.createElement(OverMediaControls.Fade, {
+				tag = "auto-xy padding-xlarge",
+				visible = view.showsBackButton == true,
+				ease = ease2
+			}, {
+				Back = React.createElement(OverMediaControls.BackButton, {
+					onActivated = props.onBack
+				})
+			})
+		})
+	else
+		topLeft = React.createElement(OverMediaControls.Fade, {
 			tag = "position-top-left anchor-top-left auto-xy padding-xlarge",
 			visible = view.userPaused and view.isActive,
 			ease = ease2
 		}, {
 			Back = React.createElement(OverMediaControls.BackButton, { onActivated = props.onBack })
-		}),
-		Info = 0,
-		MenuBackdrop = 0
-	}
+		})
+	end
+
+	v5.TopLeft = topLeft
+	local topRight
+
+	if FFlagLuaAppInterstitialAdPlusUpsell and props.onOpenPlusUpsell then
+		topRight = React.createElement(OverMediaControls.Fade, {
+			tag = "position-top-right anchor-top-right auto-xy padding-xlarge",
+			visible = v3 == true,
+			ease = ease
+		}, {
+			Chip = React.createElement(OverMediaControls.PlusUpsellChip, {
+				text = goAdFree,
+				onActivated = function()
+					props.onOpenPlusUpsell("chip")
+				end
+			})
+		})
+	end
+
+	v5.TopRight = topRight
 	local info
 
 	if view.isActive then
 		info = React.createElement(InfoPanel, props)
 	end
 
-	v2.Info = info
+	v5.Info = info
 	local menuBackdrop
 
-	if view.overlay == "Menu" then
+	if FFlagLuaAppInterstitialAdPlayerR1 then
+		if view.overlay == "Menu" then
+			menuBackdrop = React.createElement(AdMenu.Backdrop, {
+				testId = "interstitial-ad-player--menu-backdrop",
+				onClose = props.onCloseOverlay
+			})
+		end
+	elseif view.overlay == "Menu" then
 		menuBackdrop = React.createElement(View, {
 			testId = "interstitial-ad-player--menu-backdrop",
 			tag = "size-full",
@@ -297,24 +486,24 @@ local function InterstitialAdPlayerView(props)
 		})
 	end
 
-	v2.MenuBackdrop = menuBackdrop
-	local element = createElement(View, v, v2)
+	v5.MenuBackdrop = menuBackdrop
+	local element = createElement(View, v4, v5)
 
 	local videoSize = props.videoSize
-	local v3
+	local v6
 
 	if videoSize == nil or not (videoSize.X >= vector2.X) then
-		v3 = false
+		v6 = false
 	else
-		v3 = videoSize.Y >= vector2.Y
+		v6 = videoSize.Y >= vector2.Y
 	end
 
 	local createElement2 = React.createElement
-	local v4 = { tag = "size-full", onAbsoluteSizeChanged = props.onScreenSize }
+	local v7 = { tag = "size-full", onAbsoluteSizeChanged = props.onScreenSize }
 
 	local createElement3 = React.createElement
 
-	local v5 = {
+	local v8 = {
 		VideoBounds = React.createElement(View, {
 			tag = "position-center-center anchor-center-center size-full",
 			aspectRatio = {
@@ -346,23 +535,127 @@ local function InterstitialAdPlayerView(props)
 	local createElement4 = React.createElement
 	local size
 
-	if v3 and videoSize then
+	if v6 and videoSize then
 		size = UDim2.fromOffset(videoSize.X, videoSize.Y)
 	else
 		size = UDim2.fromScale(1, 1)
 	end
 
-	v5.Controls = createElement4(
+	v8.Controls = createElement4(
 		View,
 		{ tag = "position-center-center anchor-center-center", Size = size, ZIndex = 2 },
 		{ Controls = element }
 	)
 	local children = {
-		Screen = createElement3(View, { tag = "size-full", backgroundStyle = backgroundStyle }, v5),
+		Screen = createElement3(View, { tag = "size-full", backgroundStyle = backgroundStyle }, v8),
+		EndCard = 0,
 		WhyThisAd = 0,
 		ReportAd = 0,
 		EnterFade = 0
 	}
+	local endCard
+
+	if FFlagLuaAppInterstitialAdEndCard and view.showsEndCard then
+		local createElement5 = React.createElement
+		local size2
+
+		if v6 and videoSize then
+			size2 = UDim2.fromOffset(videoSize.X, videoSize.Y)
+		else
+			size2 = UDim2.fromScale(1, 1)
+		end
+
+		local createElement6 = React.createElement
+		local v9 = {
+			advertiserName = props.advertiserName,
+			advertiserLogo = props.advertiserLogo,
+			ctaButtonType = props.ctaButtonType,
+			hasClickThrough = view.hasClickThrough,
+			universeId = 0,
+			gameName = 0,
+			secondsLeft = 0,
+			time = 0,
+			onBuy = 0,
+			onPlay = 0,
+			onBack = 0,
+			isMenuOpen = 0,
+			isCovered = 0,
+			onToggleMenu = 0,
+			onOpenOverlay = 0,
+			onCloseOverlay = 0
+		}
+		local universeId
+
+		if not FFlagLuaAppInterstitialAdPlayerR1 then
+			universeId = props.universeId
+		end
+
+		v9.universeId = universeId
+		local gameName
+
+		if not FFlagLuaAppInterstitialAdPlayerR1 then
+			gameName = props.gameName
+		end
+
+		v9.gameName = gameName
+		local secondsLeft
+
+		if not FFlagLuaAppInterstitialAdPlayerR1 then
+			secondsLeft = view.endCardSecondsLeft
+		end
+
+		v9.secondsLeft = secondsLeft
+		v9.time = props.endCardTime
+		v9.onBuy = props.onClickOut
+		v9.onPlay = props.onEndCardPlay
+		v9.onBack = props.onBack
+		local isMenuOpen
+
+		if FFlagLuaAppInterstitialAdPlayerR1 then
+			isMenuOpen = view.overlay == "Menu"
+		end
+
+		v9.isMenuOpen = isMenuOpen
+		local isCovered
+
+		if FFlagLuaAppInterstitialAdPlayerR1 then
+			if view.overlay == nil then
+				isCovered = false
+			else
+				isCovered = view.overlay ~= "Browser"
+			end
+		end
+
+		v9.isCovered = isCovered
+		local onToggleMenu
+
+		if FFlagLuaAppInterstitialAdPlayerR1 then
+			onToggleMenu = props.onToggleMenu
+		end
+
+		v9.onToggleMenu = onToggleMenu
+		local onOpenOverlay
+
+		if FFlagLuaAppInterstitialAdPlayerR1 then
+			onOpenOverlay = props.onOpenOverlay
+		end
+
+		v9.onOpenOverlay = onOpenOverlay
+		local onCloseOverlay
+
+		if FFlagLuaAppInterstitialAdPlayerR1 then
+			onCloseOverlay = props.onCloseOverlay
+		end
+
+		v9.onCloseOverlay = onCloseOverlay
+		endCard = createElement5(
+			View,
+			{ tag = "position-center-center anchor-center-center", Size = size2, ZIndex = 3 },
+			{ Card = createElement6(EndCard, v9) }
+		)
+	end
+
+	children.EndCard = endCard
 	local whyThisAd
 
 	if view.overlay == "WhyThisAd" then
@@ -379,14 +672,29 @@ local function InterstitialAdPlayerView(props)
 	local reportAd
 
 	if view.overlay == "ReportAd" then
-		reportAd = React.createElement(ReportAdErrorBoundary, { onError = props.onCloseOverlay }, {
-			Root = React.createElement(ReportAdFocusRoot, nil, {
-				Dialog = React.createElement(ReportAdDialog, {
-					illegalContentReportingUrl = props.illegalContentReportingUrl,
-					reportAbuse = props.reportAbuse,
-					onOpenExternally = props.onOpenExternally,
-					onClose = props.onCloseOverlay
-				})
+		local createElement5 = React.createElement
+		local v9 = { onError = props.onCloseOverlay }
+		local createElement6 = React.createElement
+		local createElement7 = React.createElement
+		local v10 = {
+			illegalContentReportingUrl = props.illegalContentReportingUrl,
+			reportAbuse = props.reportAbuse,
+			reportAnalytics = 0,
+			onOpenExternally = 0,
+			onClose = 0
+		}
+		local reportAnalytics
+
+		if FFlagLuaAppStudioPrerollAdSimulation then
+			reportAnalytics = props.reportAnalytics
+		end
+
+		v10.reportAnalytics = reportAnalytics
+		v10.onOpenExternally = props.onOpenExternally
+		v10.onClose = props.onCloseOverlay
+		reportAd = createElement5(ReportAdErrorBoundary, v9, {
+			Root = createElement6(ReportAdFocusRoot, nil, {
+				Dialog = createElement7(ReportAdDialog, v10)
 			})
 		})
 	end
@@ -403,7 +711,7 @@ local function InterstitialAdPlayerView(props)
 		end),
 		ZIndex = 10
 	})
-	return createElement2(View, v4, children)
+	return createElement2(View, v7, children)
 end
 
 return InterstitialAdPlayerView

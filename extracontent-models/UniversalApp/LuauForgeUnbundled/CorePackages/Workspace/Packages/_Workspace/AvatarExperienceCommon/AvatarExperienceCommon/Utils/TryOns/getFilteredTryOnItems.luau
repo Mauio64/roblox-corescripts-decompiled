@@ -3,7 +3,7 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon
 local getTryOnItemComparisonData = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Utils/TryOns/getTryOnItemComparisonData")
 local getShouldReplaceTryOn = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Utils/TryOns/getShouldReplaceTryOn")
 
-function LUAUFORGE_MODULE_GLOBALS_ayl_getFilteredTryOnItems(items, p2)
+function LUAUWEAVE_MODULE_GLOBALS_azj_getFilteredTryOnItems(items, p2)
 	local v5 = getTryOnItemComparisonData(p2)
 	local result = {}
 	local result2 = {}
@@ -19,4 +19,4 @@ function LUAUFORGE_MODULE_GLOBALS_ayl_getFilteredTryOnItems(items, p2)
 	return result2, result
 end
 
-return LUAUFORGE_MODULE_GLOBALS_ayl_getFilteredTryOnItems
+return LUAUWEAVE_MODULE_GLOBALS_azj_getFilteredTryOnItems

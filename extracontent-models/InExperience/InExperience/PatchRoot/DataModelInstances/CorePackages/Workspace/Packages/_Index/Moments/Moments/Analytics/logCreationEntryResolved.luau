@@ -1,6 +1,7 @@
 local parent = script:FindFirstAncestor("Moments").Parent
 
 local MomentsCommon = require(parent.MomentsCommon)
+local FFlagMomentsCreationGalleryExitAnalytics = MomentsCommon.Flags.FFlagMomentsCreationGalleryExitAnalytics
 local Analytics = MomentsCommon.Analytics
 
 local outcome = {
@@ -12,11 +13,16 @@ local outcome = {
 	RequestInFlight = "request_in_flight"
 }
 
-local function logCreationEntryResolved(entryOutcome: string, creationSessionId: string?)
+local function logCreationEntryResolved(entryOutcome: string, creationSessionId: string?, p)
 	local v = { entryOutcome = entryOutcome }
 
 	if creationSessionId ~= nil then
 		v.creationSessionId = creationSessionId
+	end
+
+	if FFlagMomentsCreationGalleryExitAnalytics and p ~= nil then
+		v.eligibleCaptureCount = tostring(p.eligible)
+		v.totalCaptureCount = tostring(p.total)
 	end
 
 	Analytics.fireAnalyticsEvent(Analytics.EventNames.MomentCreationEntryResolved, v)

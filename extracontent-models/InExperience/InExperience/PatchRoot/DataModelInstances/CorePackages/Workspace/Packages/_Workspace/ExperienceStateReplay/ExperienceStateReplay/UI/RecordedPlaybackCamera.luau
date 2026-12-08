@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local CreateTemporaryOverlay = require(script.Parent.CreateTemporaryOverlay)
 local AimAlignmentProbe = require(script.Parent.AimAlignmentProbe)
 local RecordedReticleAlignment = require(script.Parent.RecordedReticleAlignment)
+local RecordedScreenContext = require(script.Parent.RecordedScreenContext)
 local defineFastFlag = game:DefineFastFlag("ExperienceStateReplayAimAlignmentProbe", false)
 
 local defineFastFlag2 = game:DefineFastFlag("ExperienceStateReplayCenterRecordedReticle", false)
@@ -11,6 +12,8 @@ local defineFastFlag2 = game:DefineFastFlag("ExperienceStateReplayCenterRecorded
 local FFlagExperienceStateReplayRestoreRecordedClothing = require(script.Parent.Parent.Flags.FFlagExperienceStateReplayRestoreRecordedClothing)
 
 local FFlagExperienceStateReplayUseRecordedCurrentCamera = require(script.Parent.Parent.Flags.FFlagExperienceStateReplayUseRecordedCurrentCamera)
+
+local FFlagExperienceStateReplayRecordedViewportEvent = require(script.Parent.Parent.Flags.FFlagExperienceStateReplayRecordedViewportEvent)
 
 return {
 	create = function()
@@ -32,10 +35,18 @@ return {
 		local v10 = false
 		local count2 = 0
 		local v11 = RecordedReticleAlignment.create()
-		local v12 = false
+		local v12
+
+		if FFlagExperienceStateReplayRecordedViewportEvent and (defineFastFlag2 or defineFastFlag) then
+			v12 = RecordedScreenContext.start()
+		else
+			v12 = nil
+		end
+
+		local v13 = false
 		local folder = nil
-		local v13 = {}
-		local v14 = { "BasePart", "Decal", "Beam", "ParticleEmitter", "Trail" }
+		local v14 = {}
+		local v15 = { "BasePart", "Decal", "Beam", "ParticleEmitter", "Trail" }
 
 		local function clearRecordedPovCameraState() -- 2 equivalent calls inferred from this helper
 			if v4 ~= nil then
@@ -89,7 +100,7 @@ return {
 		end
 
 		local function hasLocalTransparencyModifier(part): boolean -- 1 equivalent call inferred from this helper
-			for _, className in v14 do
+			for _, className in v15 do
 				if part:IsA(className) then
 					return true
 				end
@@ -118,19 +129,19 @@ return {
 		end
 
 		local function getViewmodelParts(folder2)
-			local v15 = v[folder2]
+			local v16 = v[folder2]
 
-			if v15 ~= nil then
-				return v15.parts
+			if v16 ~= nil then
+				return v16.parts
 			end
 
-			local v16 = { parts = {}, partIndices = {}, originalProperties = {} }
+			local v17 = { parts = {}, partIndices = {}, originalProperties = {} }
 
 			local function addPart(part)
-				if hasLocalTransparencyModifier(part) and v16.partIndices[part] == nil then -- inferred equivalent call
-					table.insert(v16.parts, part)
-					v16.partIndices[part] = #v16.parts
-					local originalProperties = v16.originalProperties
+				if hasLocalTransparencyModifier(part) and v17.partIndices[part] == nil then -- inferred equivalent call
+					table.insert(v17.parts, part)
+					v17.partIndices[part] = #v17.parts
+					local originalProperties = v17.originalProperties
 					local anchored
 
 					if part:IsA("BasePart") then
@@ -148,42 +159,42 @@ return {
 				addPart(descendant)
 			end
 
-			v16.descendantAdded = folder2.DescendantAdded:Connect(addPart)
-			v16.descendantRemoving = folder2.DescendantRemoving:Connect(function(descendant)
-				restoreViewmodelPart(v16, descendant) -- inferred equivalent call
-				removeCachedViewmodelPart(v16, descendant) -- inferred equivalent call
+			v17.descendantAdded = folder2.DescendantAdded:Connect(addPart)
+			v17.descendantRemoving = folder2.DescendantRemoving:Connect(function(descendant)
+				restoreViewmodelPart(v17, descendant) -- inferred equivalent call
+				removeCachedViewmodelPart(v17, descendant) -- inferred equivalent call
 			end)
-			v[folder2] = v16
-			return v16.parts
+			v[folder2] = v17
+			return v17.parts
 		end
 
 		local function clearViewmodelPartState(p)
-			local v15 = v[p]
+			local v16 = v[p]
 
-			if v15 == nil then
+			if v16 == nil then
 				return
 			end
 
-			v15.descendantAdded:Disconnect()
-			v15.descendantRemoving:Disconnect()
+			v16.descendantAdded:Disconnect()
+			v16.descendantRemoving:Disconnect()
 
-			for k in v15.originalProperties do
-				restoreViewmodelPart(v15, k) -- inferred equivalent call
+			for k in v16.originalProperties do
+				restoreViewmodelPart(v16, k) -- inferred equivalent call
 			end
 
 			v[p] = nil
 		end
 
 		local function clearViewmodelPartStates()
-			local v15 = v
+			local v16 = v
 			v = {}
 
-			for _, v16 in v15 do
-				v16.descendantAdded:Disconnect()
-				v16.descendantRemoving:Disconnect()
+			for _, v17 in v16 do
+				v17.descendantAdded:Disconnect()
+				v17.descendantRemoving:Disconnect()
 
-				for k in v16.originalProperties do
-					restoreViewmodelPart(v16, k) -- inferred equivalent call
+				for k in v17.originalProperties do
+					restoreViewmodelPart(v17, k) -- inferred equivalent call
 				end
 			end
 
@@ -203,11 +214,11 @@ return {
 		end
 
 		local function clearHiddenAvatarParts() -- 2 equivalent calls inferred from this helper
-			for k, localTransparencyModifier in v13 do
+			for k, localTransparencyModifier in v14 do
 				k.LocalTransparencyModifier = localTransparencyModifier
 			end
 
-			v13 = {}
+			v14 = {}
 			folder = nil
 		end
 
@@ -223,7 +234,7 @@ return {
 			v10 = false
 			count2 = 0
 			v11.clear()
-			v12 = false
+			v13 = false
 		end
 
 		local function considerFirstPersonViewmodel(model)
@@ -232,11 +243,11 @@ return {
 			end
 
 			if firstPersonViewmodel ~= nil and firstPersonViewmodel ~= model then
-				local v15 = firstPersonViewmodel
-				clearViewmodelPartState(v15)
+				local v16 = firstPersonViewmodel
+				clearViewmodelPartState(v16)
 
-				if v15:IsDescendantOf(Workspace) then
-					v3[v15] = true
+				if v16:IsDescendantOf(Workspace) then
+					v3[v16] = true
 				end
 			end
 
@@ -245,20 +256,20 @@ return {
 		end
 
 		local function reconsiderPendingFirstPersonModels(ancestor)
-			local v15 = v3
+			local v16 = v3
 			v3 = {}
 
-			for model in v15 do
+			for model in v16 do
 				if not (model:IsDescendantOf(Workspace) and (ancestor == nil or not model:IsDescendantOf(ancestor)) and model:IsA("Model") and model.Name == "FirstPerson") then
 					continue
 				end
 
 				if firstPersonViewmodel ~= nil and firstPersonViewmodel ~= model then
-					local v16 = firstPersonViewmodel
-					clearViewmodelPartState(v16)
+					local v17 = firstPersonViewmodel
+					clearViewmodelPartState(v17)
 
-					if v16:IsDescendantOf(Workspace) then
-						v3[v16] = true
+					if v17:IsDescendantOf(Workspace) then
+						v3[v17] = true
 					end
 				end
 
@@ -273,10 +284,10 @@ return {
 					return firstPersonViewmodel
 				end
 
-				local v15 = firstPersonViewmodel
-				clearViewmodelPartState(v15)
+				local v16 = firstPersonViewmodel
+				clearViewmodelPartState(v16)
 				firstPersonViewmodel = nil
-				reconsiderPendingFirstPersonModels(v15)
+				reconsiderPendingFirstPersonModels(v16)
 			end
 
 			if descendantAddedConnection == nil then
@@ -305,11 +316,11 @@ return {
 						end
 
 						if firstPersonViewmodel ~= nil and firstPersonViewmodel ~= model then
-							local v15 = firstPersonViewmodel
-							clearViewmodelPartState(v15)
+							local v16 = firstPersonViewmodel
+							clearViewmodelPartState(v16)
 
-							if v15:IsDescendantOf(Workspace) then
-								v3[v15] = true
+							if v16:IsDescendantOf(Workspace) then
+								v3[v16] = true
 							end
 						end
 
@@ -325,34 +336,48 @@ return {
 			return firstPersonViewmodel
 		end
 
-		local function findRecordedCamera(currentCamera)
-			if v9 and currentCamera.Name == "Camera" and currentCamera.Parent == Workspace then
-				v5 = currentCamera
-				return currentCamera
+		local function findRecordedCamera(instance)
+			if v9 and instance.Name == "Camera" and instance.Parent == Workspace then
+				v5 = instance
+				return instance
 			end
 
-			local v15
+			local v16
 
-			if v5 == nil or v5 == currentCamera then
-				v15 = false
+			if v5 == nil or v5 == instance then
+				v16 = false
 			else
-				v15 = v5:IsDescendantOf(Workspace)
+				v16 = v5:IsDescendantOf(Workspace)
 			end
 
-			if v15 and v5.Name == "Camera" then
+			if v16 and v5.Name == "Camera" then
 				return v5
 			end
 
 			v5 = nil
 
 			for _, camera in Workspace:GetChildren() do
-				if camera:IsA("Camera") and camera ~= currentCamera and camera.Name == "Camera" then
+				if camera:IsA("Camera") and camera ~= instance and camera.Name == "Camera" then
 					v5 = camera
 					return v5
 				end
 			end
 
 			return nil
+		end
+
+		local function findRecordedViewport(currentCamera)
+			if currentCamera == nil then
+				return nil, nil
+			end
+
+			local recordedCamera = findRecordedCamera(currentCamera)
+
+			if v12 == nil then
+				return recordedCamera, nil
+			end
+
+			return recordedCamera, v12.getViewportSize()
 		end
 
 		local function isUnsetFocus(cframe: CFrame): boolean -- 2 equivalent calls inferred from this helper
@@ -365,13 +390,13 @@ return {
 			end
 
 			local position = currentCamera.CFrame.Position
-			local v15 = 1.8
-			local v16 = nil
+			local v16 = 1.8
+			local v17 = nil
 
-			for _, v17 in Players:GetPlayers() do
-				local character = v17.Character
+			for _, v18 in Players:GetPlayers() do
+				local character = v18.Character
 
-				if not (v17 ~= Players.LocalPlayer and character ~= nil) then
+				if not (v18 ~= Players.LocalPlayer and character ~= nil) then
 					continue
 				end
 
@@ -383,35 +408,35 @@ return {
 
 				local magnitude = (head.Position - position).Magnitude
 
-				if not (magnitude < v15) then
+				if not (magnitude < v16) then
 					continue
 				end
 
-				v16 = character
-				v15 = magnitude
+				v17 = character
+				v16 = magnitude
 			end
 
-			if v16 ~= folder then
+			if v17 ~= folder then
 				clearHiddenAvatarParts() -- inferred equivalent call
 
-				if v16 ~= nil then
-					print("[CAMVIS] hiding camera-occupying avatar distance=" .. tostring(v15))
+				if v17 ~= nil then
+					print("[CAMVIS] hiding camera-occupying avatar distance=" .. tostring(v16))
 				end
 
-				folder = v16
+				folder = v17
 			end
 
 			if folder == nil then
 				return
 			end
 
-			for k, localTransparencyModifier in v13 do
+			for k, localTransparencyModifier in v14 do
 				if k:IsDescendantOf(folder) then
 					continue
 				end
 
 				k.LocalTransparencyModifier = localTransparencyModifier
-				v13[k] = nil
+				v14[k] = nil
 			end
 
 			for _, descendant in folder:GetDescendants() do
@@ -419,8 +444,8 @@ return {
 					continue
 				end
 
-				if v13[descendant] == nil then
-					v13[descendant] = descendant.LocalTransparencyModifier
+				if v14[descendant] == nil then
+					v14[descendant] = descendant.LocalTransparencyModifier
 				end
 
 				descendant.LocalTransparencyModifier = 1
@@ -493,15 +518,21 @@ return {
 				v7 = cframe
 			end
 
-			if defineFastFlag2 and not v12 then
-				local success, result = pcall(
-					v11.step,
-					currentCamera,
-					currentCamera and findRecordedCamera(currentCamera)
-				)
+			if defineFastFlag2 and not v13 then
+				local success, result
+
+				if FFlagExperienceStateReplayRecordedViewportEvent then
+					success, result = pcall(v11.step, currentCamera, findRecordedViewport(currentCamera))
+				else
+					success, result = pcall(
+						v11.step,
+						currentCamera,
+						currentCamera and findRecordedCamera(currentCamera)
+					)
+				end
 
 				if not success then
-					v12 = true
+					v13 = true
 					warn("[AIMALIGN] reticle correction failed: " .. tostring(result))
 				end
 			end
@@ -510,11 +541,21 @@ return {
 				count2 += 1
 
 				if count2 % 300 == 1 then
-					local success, result = pcall(
-						AimAlignmentProbe.sample,
-						currentCamera,
-						currentCamera and findRecordedCamera(currentCamera)
-					)
+					local success, result
+
+					if FFlagExperienceStateReplayRecordedViewportEvent then
+						success, result = pcall(
+							AimAlignmentProbe.sample,
+							currentCamera,
+							findRecordedViewport(currentCamera)
+						)
+					else
+						success, result = pcall(
+							AimAlignmentProbe.sample,
+							currentCamera,
+							currentCamera and findRecordedCamera(currentCamera)
+						)
+					end
 
 					if not success then
 						warn("[AIMALIGN] probe failed: " .. tostring(result))
@@ -541,21 +582,54 @@ return {
 			end
 		end
 
-		return {
+		local function noteAppliedProjection()
+			if not v9 then
+				return
+			end
+
+			local currentCamera = Workspace.CurrentCamera
+
+			if currentCamera == nil or findRecordedCamera(currentCamera) ~= currentCamera then
+				return
+			end
+
+			local focus = currentCamera.Focus
+			local v16 = {
+				camera = currentCamera,
+				cframe = currentCamera.CFrame,
+				focus = 0,
+				fieldOfView = 0
+			}
+
+			if isUnsetFocus(focus) then -- inferred equivalent call
+				focus = currentCamera.CFrame
+			end
+
+			v16.focus = focus
+			v16.fieldOfView = currentCamera.FieldOfView
+			v8 = v16
+
+			if not v6 then
+				v6 = true
+				print("[CAMDRV] synchronized recorded CurrentCamera from the source clock")
+			end
+		end
+
+		local v16 = {
 			activate = function(value, callback, p)
 				clear() -- inferred equivalent call
 				v9 = FFlagExperienceStateReplayUseRecordedCurrentCamera and p == true
 
-				local v15 = string.gsub(value or "RECORDED_POV_VIEWMODEL", "^%s+", "")
-				local v16 = string.gsub(v15, "%s+$", "")
-				local v17 = v16 == "" and "RECORDED_POV_VIEWMODEL" or v16
+				local v16 = string.gsub(value or "RECORDED_POV_VIEWMODEL", "^%s+", "")
+				local v17 = string.gsub(v16, "%s+$", "")
+				local v18 = v17 == "" and "RECORDED_POV_VIEWMODEL" or v17
 
-				if v17 ~= "RECORDED_POV" and v17 ~= "RECORDED_POV_VIEWMODEL" then
-					warn("Unsupported headless replay camera mode: " .. v17 .. "; using RECORDED_POV_VIEWMODEL")
-					v17 = "RECORDED_POV_VIEWMODEL"
+				if v18 ~= "RECORDED_POV" and v18 ~= "RECORDED_POV_VIEWMODEL" then
+					warn("Unsupported headless replay camera mode: " .. v18 .. "; using RECORDED_POV_VIEWMODEL")
+					v18 = "RECORDED_POV_VIEWMODEL"
 				end
 
-				v10 = v17 == "RECORDED_POV_VIEWMODEL"
+				v10 = v18 == "RECORDED_POV_VIEWMODEL"
 				CreateTemporaryOverlay.hideOverlay()
 				callback("ReplayCam", Enum.RenderPriority.Last.Value, stepRecordedPov)
 
@@ -568,41 +642,27 @@ return {
 				end
 			end,
 			clear = clear,
-			hasSyncedRecordedCamera = function()
-				return v6
+			destroy = function()
+				if v12 ~= nil then
+					v12.stop()
+				end
 			end,
-			noteAppliedProjection = function()
-				if not v9 then
-					return
-				end
-
-				local currentCamera = Workspace.CurrentCamera
-
-				if currentCamera == nil or findRecordedCamera(currentCamera) ~= currentCamera then
-					return
-				end
-
-				local focus = currentCamera.Focus
-				local v15 = {
-					camera = currentCamera,
-					cframe = currentCamera.CFrame,
-					focus = 0,
-					fieldOfView = 0
-				}
-
-				if isUnsetFocus(focus) then -- inferred equivalent call
-					focus = currentCamera.CFrame
-				end
-
-				v15.focus = focus
-				v15.fieldOfView = currentCamera.FieldOfView
-				v8 = v15
-
-				if not v6 then
-					v6 = true
-					print("[CAMDRV] synchronized recorded CurrentCamera from the source clock")
-				end
-			end
+			resetRecordedScreenContext = 0,
+			hasSyncedRecordedCamera = 0,
+			noteAppliedProjection = 0
 		}
+		local resetRecordedScreenContext
+
+		if v12 ~= nil then
+			resetRecordedScreenContext = v12.reset
+		end
+
+		v16.resetRecordedScreenContext = resetRecordedScreenContext
+		function v16.hasSyncedRecordedCamera()
+			return v6
+		end
+
+		v16.noteAppliedProjection = noteAppliedProjection
+		return v16
 	end
 }

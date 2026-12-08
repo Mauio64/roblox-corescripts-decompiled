@@ -1,12 +1,11 @@
+local HttpService = game:GetService("HttpService")
+
 local HttpClient = require("@game/CorePackages/Workspace/Packages/_Workspace/VrCommon/HttpClient")
+require("@game/CorePackages/Workspace/Packages/_Workspace/VrCommon/LuauPolyfill")
 local url = require("@game/CorePackages/Workspace/Packages/_Workspace/VrCommon/Http").Url
 
-local function send(p2)
-	return HttpClient.asPromise(p2)
-end
-
 local function getClientAssertion(p2)
-	return send(HttpClient.createRequest({
+	return HttpClient.asPromise(HttpClient.createRequest({
 		networkImpl = p2,
 		method = "GET",
 		url = `{url.AUTH_URL}v1/client-assertion/`,
@@ -45,11 +44,12 @@ local function fetchAuthTicket(p2)
 	return getClientAssertion(v5):catch(function(): nil
 		return nil
 	end):andThen(function(p3)
-		return send(HttpClient.createRequest({
+		return HttpClient.asPromise(HttpClient.createRequest({
 			networkImpl = v5,
 			method = "POST",
 			url = `{url.AUTH_URL}v1/authentication-ticket/`,
-			body = { clientAssertion = p3 },
+			body = not p3 and "{}" or HttpService:JSONEncode({ clientAssertion = p3 }),
+			encode = HttpClient.encodeRaw("application/json"),
 			analyticsKey = "auth.authentication-ticket",
 			decode = decodeTicket,
 			headers = {}

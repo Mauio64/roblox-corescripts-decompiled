@@ -2,6 +2,7 @@ local DataHydration = script:FindFirstAncestor("DataHydration")
 local parent = DataHydration.Parent
 
 local HttpClient = require(parent.HttpClient)
+local FFlagMomentsDeleteCommentDisableRetry = require(DataHydration.Moments.FFlagMomentsDeleteCommentDisableRetry)
 require(DataHydration.Moments.MomentsStoreTypes)
 local constructApiUrl = require(DataHydration.Moments.Util.constructApiUrl)
 
@@ -18,6 +19,7 @@ local function deleteMomentComment(p: string, p2: string, network)
 		headers = headers,
 		analyticsKey = "moments.delete-comment",
 		network = network,
+		retry = not FFlagMomentsDeleteCommentDisableRetry and nil,
 		decode = function(_): nil
 			return nil
 		end

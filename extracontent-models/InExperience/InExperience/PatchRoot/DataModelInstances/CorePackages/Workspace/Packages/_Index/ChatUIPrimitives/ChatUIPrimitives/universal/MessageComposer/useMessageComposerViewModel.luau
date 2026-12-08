@@ -13,6 +13,8 @@ require(ChatUIPrimitives.Components.ChatInputBar.ChatInputBarView)
 local getTextLengthIfValidUtf8 = require(ChatUIPrimitives.Components.ChatInputBar.getTextLengthIfValidUtf8)
 local ModerationTimeout = require(script.Parent.ModerationTimeout)
 local FFlagExpChatMessageComposerDictation = require(ChatUIPrimitives.Flags.FFlagExpChatMessageComposerDictation)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagExpChatComposerTextWrap = SharedFlags.FFlagExpChatComposerTextWrap
 local useChatInputBarDictation = require(ChatUIPrimitives.Components.ChatInputBar.Dictation.useChatInputBarDictation)
 local Components = require(parent.DictationCore.Components)
 require(parent.DictationCore.Constants)
@@ -376,6 +378,7 @@ local function useMessageComposerViewModel(props)
 		onSideChipActivated = 0,
 		placeholderText = 0,
 		maximumCharacterLimit = 0,
+		textWrapped = 0,
 		autocompleteOptions = 0,
 		textBoxRef = 0,
 		selectionImageObject = 0,
@@ -414,6 +417,13 @@ local function useMessageComposerViewModel(props)
 	v6.onSideChipActivated = onSideChipActivated
 	v6.placeholderText = props.placeholderText
 	v6.maximumCharacterLimit = props.maximumCharacterLimit
+	local textWrapped
+
+	if FFlagExpChatComposerTextWrap then
+		textWrapped = props.textWrapped
+	end
+
+	v6.textWrapped = textWrapped
 	v6.autocompleteOptions = autocompleteOptions
 	v6.textBoxRef = textBoxRef2
 	v6.selectionImageObject = selectionImageObject

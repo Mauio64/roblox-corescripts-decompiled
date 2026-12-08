@@ -1,1 +1,1 @@
-return { OmniFeedService = require("@luauforge/bundled/dLf") }
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/SignalsUtils/SignalsUtils"))

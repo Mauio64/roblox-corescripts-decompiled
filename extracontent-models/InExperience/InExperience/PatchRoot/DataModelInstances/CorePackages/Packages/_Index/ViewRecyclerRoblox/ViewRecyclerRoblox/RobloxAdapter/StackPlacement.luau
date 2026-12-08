@@ -1,5 +1,8 @@
 local Flags = require(script:FindFirstAncestor("ViewRecyclerRoblox").Flags)
 local FFlagViewRecyclerReact084 = Flags.FFlagViewRecyclerReact084
+
+local Flags2 = require(script:FindFirstAncestor("ViewRecyclerRoblox").Flags)
+local FFlagViewRecyclerReact085 = Flags2.FFlagViewRecyclerReact085
 local ViewRecyclerRoblox = script:FindFirstAncestor("ViewRecyclerRoblox")
 local ViewRecycler = require(ViewRecyclerRoblox.Parent.ViewRecycler)
 
@@ -72,6 +75,7 @@ function StackPlacement.new(parent, p, p2: number, flag: boolean)
 	local v3 = 0
 	local v4 = 1
 	local v5 = {}
+	local indexSet = {}
 
 	local v6 = {}
 	local v7 = 0
@@ -125,7 +129,7 @@ function StackPlacement.new(parent, p, p2: number, flag: boolean)
 			end
 
 			local v16 = v6[layoutOrder] or 0
-			local v17 = math.round(v16 + (v5[layoutOrder] or 0)) - math.round(v16)
+			local v17 = indexSet[layoutOrder] and 0 or math.round(v16 + (v5[layoutOrder] or 0)) - math.round(v16)
 			local udim2
 
 			if v then
@@ -199,6 +203,7 @@ function StackPlacement.new(parent, p, p2: number, flag: boolean)
 			return parent2.Parent == p3 and p4 == p and p5 == p2 and p6 == flag
 		end,
 		setWindow = function(data, p3)
+			table.clear(indexSet)
 			local mountedRange = data.mountedRange
 			local lengthsByIndex = {}
 			local v15 = 1e999
@@ -214,6 +219,10 @@ function StackPlacement.new(parent, p, p2: number, flag: boolean)
 				end
 
 				lengthsByIndex[index] = state.itemLayout.length
+
+				if FFlagViewRecyclerReact085 and state.arriving then
+					indexSet[index] = true
+				end
 
 				if index < v15 then
 					v16 = state.itemLayout.startOffset + state.contentStartOffset
@@ -423,6 +432,7 @@ function StackPlacement.new(parent, p, p2: number, flag: boolean)
 			table.clear(v10)
 			table.clear(v11)
 			table.clear(v12)
+			table.clear(indexSet)
 			table.clear(set)
 			parent2:Destroy()
 		end

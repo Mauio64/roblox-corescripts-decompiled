@@ -6,14 +6,18 @@ local React = require(parent.React)
 
 require(script.Parent.LibraryTypes)
 local ModelViewport = require(BuildExperience.Components.Library.ModelViewport)
+local FFlagBuildExperienceLibraryTilePlayback = require(BuildExperience.Flags.FFlagBuildExperienceLibraryTilePlayback)
 
 local Image = Foundation.Image
 local Icon = Foundation.Icon
+local IconButton = Foundation.IconButton
 local Text = Foundation.Text
 local View = Foundation.View
 
+local ButtonVariant = Foundation.Enums.ButtonVariant
 local IconName = Foundation.Enums.IconName
 local IconSize = Foundation.Enums.IconSize
+local InputSize = Foundation.Enums.InputSize
 
 local function LibraryTile(props)
 	local v = Foundation.Hooks.useTokens()
@@ -86,13 +90,58 @@ local function LibraryTile(props)
 		})
 	end
 
-	local element = React.createElement(View, {
+	local thumbnail = React.createElement(View, {
 		LayoutOrder = 1,
 		Size = props.mediaSize or UDim2.fromScale(1, 0),
 		aspectRatio = props.mediaSize == nil and 1 or nil,
 		tag = "align-x-center align-y-center radius-medium clip bg-shift-200",
 		testId = `Library.Tile.{tileKey}.MediaFrame`
 	}, { Media = media })
+
+	local onTogglePlayback = props.onTogglePlayback
+
+	if FFlagBuildExperienceLibraryTilePlayback and onTogglePlayback ~= nil then
+		local createElement = React.createElement
+		local v5 = {
+			LayoutOrder = 1,
+			Size = props.mediaSize or UDim2.fromScale(1, 0),
+			aspectRatio = props.mediaSize == nil and 1 or nil,
+			tag = "radius-medium clip bg-shift-200",
+			testId = `Library.Tile.{tileKey}.MediaFrame`
+		}
+		local v6 = {
+			Media = React.createElement(View, { tag = "align-x-center align-y-center size-full" }, {
+				Media = media
+			}),
+			Playback = 0
+		}
+		local createElement2 = React.createElement
+
+		local createElement3 = React.createElement
+		local icon
+
+		if props.isSoundPlaying then
+			icon = IconName.PauseLarge
+		else
+			icon = IconName.PlayLarge
+		end
+
+		v6.Playback = createElement2(
+			View,
+			{ ZIndex = 2, tag = "position-bottom-right anchor-bottom-right auto-xy padding-small" },
+			{
+				Button = createElement3(IconButton, {
+					icon = icon,
+					isCircular = true,
+					onActivated = onTogglePlayback,
+					size = InputSize.Small,
+					testId = `Library.Tile.{tileKey}.Playback`,
+					variant = ButtonVariant.Emphasis
+				})
+			}
+		)
+		thumbnail = createElement(View, v5, v6)
+	end
 
 	local createElement = React.createElement
 	local v5 = {
@@ -151,7 +200,7 @@ local function LibraryTile(props)
 
 	v7.Size = UDim2.new(1, 0, 0, v8)
 	return createElement(View, v5, {
-		Thumbnail = element,
+		Thumbnail = thumbnail,
 		Content = createElement2(View, v6, { Title = createElement3(Text, v7) })
 	})
 end

@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/InlineRichText/InlineRichText"))
+return require("@game/CorePackages/Workspace/Packages/AuthCommon").Enums.LogoutReasonNames

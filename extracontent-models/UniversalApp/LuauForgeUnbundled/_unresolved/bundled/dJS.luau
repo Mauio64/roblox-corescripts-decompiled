@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/GameFilters/GameFilters"))
+return require("@luauforge/bundled/dJT")

@@ -1,3 +1,1 @@
-return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("ResetSearchesInGames", function()
-	return {}
-end)
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/FocusNavigationUtils/FocusNavigationUtils"))

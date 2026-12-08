@@ -1,18 +1,7 @@
-local module = require("@luauforge/bundled/gtD")
-local HttpService = game:GetService("HttpService")
-local urlBuilder = module.UrlBuilder.UrlBuilder
-local urlBase = module.UrlBuilder.UrlBase
-require("@luauforge/bundled/gtU")
+local ActionCreator = require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")
+local module2 = require("@luauforge/bundled/dJS")
 
-local v5 = urlBuilder.new({ base = urlBase.APIS, path = "otp-service/v1/validateCode" })
-
-return function(callback, data)
-	local jsonEncode = HttpService:JSONEncode({
-		origin = data.origin,
-		contactType = data.contactType,
-		passCode = data.passCode,
-		otpSessionToken = data.otpSessionToken
-	})
-
-	return callback(v5(), "POST", { postBody = jsonEncode })
-end
+return ActionCreator("ReadTencentNoticeId", function(p2)
+	module2.isType(p2, "number", "noticeId")
+	return { noticeId = p2 }
+end)

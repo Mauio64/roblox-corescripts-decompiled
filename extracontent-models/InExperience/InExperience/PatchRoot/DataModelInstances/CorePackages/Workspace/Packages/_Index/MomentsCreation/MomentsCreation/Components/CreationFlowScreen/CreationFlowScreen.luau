@@ -64,10 +64,13 @@ local FFlagMomentsCreationToolsIxpEnabled3 = require(MomentsCreation.Flags.FFlag
 local FStringMomentsCreationToolsIxpLayer3 = require(MomentsCreation.Flags.FStringMomentsCreationToolsIxpLayer3)
 
 local FFlagMomentsTextOverlayDragToDeleteRefinement = require(MomentsCreation.Flags.FFlagMomentsTextOverlayDragToDeleteRefinement)
+local FFlagMomentsCreationGalleryExitAnalytics = MomentsCommon.Flags.FFlagMomentsCreationGalleryExitAnalytics
 local SharedFlags = require(parent.SharedFlags)
 local FFlagMomentsCreateAvatarPosts = SharedFlags.FFlagMomentsCreateAvatarPosts
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagMomentsRenderCreatePostStatus = SharedFlags2.FFlagMomentsRenderCreatePostStatus
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagMomentsAvatarLookPublishErrors = SharedFlags3.FFlagMomentsAvatarLookPublishErrors
 local logMomentsLayerExposure = MomentsCommon.Utils.logMomentsLayerExposure
 local StepStub = require(script.Parent.StepStub)
 
@@ -264,10 +267,31 @@ local function CreationFlowContent(props)
 		v12.current = current2
 
 		if current2 == CreationFlowState.Gallery then
-			fireAnalyticsEvent(
-				EventNames.EditingFlowGalleryPageAppear,
-				withCreationSession(makeCreationEventFields.makeStepField(EventNames.EditingFlowGalleryPageAppear))
-			)
+			local stepField = makeCreationEventFields.makeStepField(EventNames.EditingFlowGalleryPageAppear)
+
+			if FFlagMomentsCreationGalleryExitAnalytics then
+				local v13
+
+				if captureSource == nil then
+					v13 = captures
+				else
+					v13 = captureSource.getCaptures(false)
+				end
+
+				local count = #v13
+				local v14
+
+				if captureSource == nil or captureSource.getTotalCaptureCount == nil then
+					v14 = count
+				else
+					v14 = captureSource.getTotalCaptureCount(false)
+				end
+
+				stepField.eligibleCaptureCount = tostring(count)
+				stepField.totalCaptureCount = tostring(v14)
+			end
+
+			fireAnalyticsEvent(EventNames.EditingFlowGalleryPageAppear, withCreationSession(stepField))
 		elseif current2 == CreationFlowState.Preview then
 			if
 				current ~= CreationFlowState.Trimming
@@ -824,11 +848,15 @@ local function CreationFlowScreen(props)
 		end
 
 		v.canDismissCreationFlow = canDismissCreationFlow2
-		v.onPublishFinished = FFlagMomentsRenderCreatePostStatus and function(flag: boolean)
+		v.onPublishFinished = FFlagMomentsRenderCreatePostStatus and function(flag: boolean, p: string?)
 			local current = ref.current
 
 			if current ~= nil then
-				current(flag)
+				if FFlagMomentsAvatarLookPublishErrors and p ~= nil then
+					current(flag, p)
+				else
+					current(flag)
+				end
 			end
 		end or nil
 

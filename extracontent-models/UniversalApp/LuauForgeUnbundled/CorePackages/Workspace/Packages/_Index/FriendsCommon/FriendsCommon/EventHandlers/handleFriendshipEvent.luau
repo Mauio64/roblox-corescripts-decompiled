@@ -1,6 +1,7 @@
 local ApolloFriends = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCommon/ApolloFriends")
 
 local fFlagFriendSortedByPresenceSignalsImplementation = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCommon/SharedFlags").FFlagFriendSortedByPresenceSignalsImplementation
+local fFlagFriendsStoresRealtimeListener = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCommon/SharedFlags").FFlagFriendsStoresRealtimeListener
 
 local v5 = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCommon/DataHydration").Friends.FriendsStore.get()
 
@@ -11,16 +12,18 @@ local function handleFriendshipEvent(data)
 				targetUserId = data.localUserId,
 				userId = data.friendshipUpdate.removedUserId
 			})
-			return
+		elseif not fFlagFriendsStoresRealtimeListener then
+			v5.UpdateIsFriendsWith(data.friendshipUpdate.removedUserId, false)
+			v5.UpdateFriendshipStatus(data.friendshipUpdate.removedUserId, Enum.FriendStatus.NotFriend)
 		end
-
-		v5.UpdateIsFriendsWith(data.friendshipUpdate.removedUserId, false)
-		v5.UpdateFriendshipStatus(data.friendshipUpdate.removedUserId, Enum.FriendStatus.NotFriend)
 	elseif data.friendshipUpdate.addedUserId then
 		if fFlagFriendSortedByPresenceSignalsImplementation then
 			v5.RefetchOnlineFriends()
-			v5.UpdateIsFriendsWith(data.friendshipUpdate.addedUserId, true)
-			v5.UpdateFriendshipStatus(data.friendshipUpdate.addedUserId, Enum.FriendStatus.Friend)
+
+			if not fFlagFriendsStoresRealtimeListener then
+				v5.UpdateIsFriendsWith(data.friendshipUpdate.addedUserId, true)
+				v5.UpdateFriendshipStatus(data.friendshipUpdate.addedUserId, Enum.FriendStatus.Friend)
+			end
 		else
 			data.onlineFriendsRef:refetch()
 			ApolloFriends.Cache.addFriendToFriendsByUserIdCache(data.apolloClient, {

@@ -35,37 +35,52 @@ local function getRawInputContent(rawInput)
 	return content, title, nil
 end
 
-local function toolCallLooksLikeProposePlan(data)
-	local kind = data.kind
+local function extractPlanFromToolCall(toolCall)
+	local kind = toolCall.kind
 	local v6 = typeof(kind) == "string" and v5[string.lower(kind)] == true
+	local v7
 
 	if v6 then
-		return true
+		v7 = true
+	else
+		local title = toolCall.title
+		local v8 = typeof(title) == "string" and v5[string.lower(title)] == true
+
+		if v8 then
+			v7 = true
+		else
+			local rawInput = toolCall.rawInput
+
+			if typeof(rawInput) == "table" then
+				local name = rawInput.name
+				v7 = typeof(name) == "string" and v5[string.lower(name)] == true
+
+				if not v7 then
+					local toolName = rawInput.toolName
+					v7 = typeof(toolName) == "string" and v5[string.lower(toolName)] == true
+				end
+			else
+				v7 = false
+			end
+		end
 	end
 
-	local title = data.title
-	local v7 = typeof(title) == "string" and v5[string.lower(title)] == true
-
-	if v7 then
-		return true
+	if not v7 then
+		return nil
 	end
 
-	local rawInput = data.rawInput
+	local rawInputContent, v8, v9 = getRawInputContent(toolCall.rawInput)
 
-	if typeof(rawInput) ~= "table" then
-		return false
+	if rawInputContent == nil then
+		return nil
 	end
 
-	local name = rawInput.name
-	local v8 = typeof(name) == "string" and v5[string.lower(name)] == true
-
-	if v8 then
-		return v8
-	end
-
-	local toolName = rawInput.toolName
-	v8 = typeof(toolName) == "string" and v5[string.lower(toolName)] == true
-	return v8
+	return {
+		title = v8 or "Proposed Plan",
+		isDefaultTitle = v8 == nil or nil,
+		textContent = rawInputContent,
+		summary = v9
+	}
 end
 
 local function decodePersistedToolResultText(p2)
@@ -162,6 +177,7 @@ end
 
 return {
 	TOOL_NAME = "present_plan",
+	DEFAULT_PLAN_TITLE = "Proposed Plan",
 	LOCAL_TOOL_DEFINITION = {
 		name = "present_plan",
 		inputSchema = {
@@ -174,52 +190,39 @@ return {
 			}
 		}
 	},
-	extractPlanFromToolCall = function(data)
+	toolCallLooksLikeProposePlan = function(data)
 		local kind = data.kind
 		local v6 = typeof(kind) == "string" and v5[string.lower(kind)] == true
-		local v7
 
 		if v6 then
-			v7 = true
-		else
-			local title = data.title
-			local v8 = typeof(title) == "string" and v5[string.lower(title)] == true
-
-			if v8 then
-				v7 = true
-			else
-				local rawInput = data.rawInput
-
-				if typeof(rawInput) == "table" then
-					local name = rawInput.name
-					v7 = typeof(name) == "string" and v5[string.lower(name)] == true
-
-					if not v7 then
-						local toolName = rawInput.toolName
-						v7 = typeof(toolName) == "string" and v5[string.lower(toolName)] == true
-					end
-				else
-					v7 = false
-				end
-			end
+			return true
 		end
 
-		if not v7 then
-			return nil
+		local title = data.title
+		local v7 = typeof(title) == "string" and v5[string.lower(title)] == true
+
+		if v7 then
+			return true
 		end
 
-		local rawInputContent, v8, v9 = getRawInputContent(data.rawInput)
+		local rawInput = data.rawInput
 
-		if rawInputContent == nil then
-			return nil
+		if typeof(rawInput) ~= "table" then
+			return false
 		end
 
-		return {
-			title = v8 or "Proposed Plan",
-			textContent = rawInputContent,
-			summary = v9
-		}
+		local name = rawInput.name
+		local v8 = typeof(name) == "string" and v5[string.lower(name)] == true
+
+		if v8 then
+			return v8
+		end
+
+		local toolName = rawInput.toolName
+		v8 = typeof(toolName) == "string" and v5[string.lower(toolName)] == true
+		return v8
 	end,
+	extractPlanFromToolCall = extractPlanFromToolCall,
 	findPlanInTurnState = function(p2, p3)
 		local v6 = {}
 
@@ -240,49 +243,10 @@ return {
 				continue
 			end
 
-			local kind = toolCall.kind
-			local v8 = typeof(kind) == "string" and v5[string.lower(kind)] == true
-			local v9
+			local v8 = extractPlanFromToolCall(toolCall)
 
-			if v8 then
-				v9 = true
-			else
-				local title = toolCall.title
-				local v10 = typeof(title) == "string" and v5[string.lower(title)] == true
-
-				if v10 then
-					v9 = true
-				else
-					local rawInput = toolCall.rawInput
-
-					if typeof(rawInput) == "table" then
-						local name = rawInput.name
-						v9 = typeof(name) == "string" and v5[string.lower(name)] == true
-
-						if not v9 then
-							local toolName = rawInput.toolName
-							v9 = typeof(toolName) == "string" and v5[string.lower(toolName)] == true
-						end
-					else
-						v9 = false
-					end
-				end
-			end
-
-			local v10
-
-			if v9 then
-				local rawInputContent, v11, v12 = getRawInputContent(toolCall.rawInput)
-
-				v10 = rawInputContent ~= nil and {
-					title = v11 or "Proposed Plan",
-					textContent = rawInputContent,
-					summary = v12
-				} or nil
-			end
-
-			if v10 ~= nil then
-				return v10, v7, toolCall.rawInput, toolCall.turnId, toolCall.referenceId
+			if v8 ~= nil then
+				return v8, v7, toolCall.rawInput, toolCall.turnId, toolCall.referenceId
 			end
 		end
 
@@ -300,47 +264,7 @@ return {
 
 		for k, v7 in v6 do
 			local toolCall = p2.toolCalls[v7]
-			local kind = toolCall.kind
-			local v8 = typeof(kind) == "string" and v5[string.lower(kind)] == true
-			local v9
-
-			if v8 then
-				v9 = true
-			else
-				local title = toolCall.title
-				local v10 = typeof(title) == "string" and v5[string.lower(title)] == true
-
-				if v10 then
-					v9 = true
-				else
-					local rawInput = toolCall.rawInput
-
-					if typeof(rawInput) == "table" then
-						local name = rawInput.name
-						v9 = typeof(name) == "string" and v5[string.lower(name)] == true
-
-						if not v9 then
-							local toolName = rawInput.toolName
-							v9 = typeof(toolName) == "string" and v5[string.lower(toolName)] == true
-						end
-					else
-						v9 = false
-					end
-				end
-			end
-
-			local v10
-
-			if v9 then
-				local rawInputContent, v11, v12 = getRawInputContent(toolCall.rawInput)
-
-				v10 = rawInputContent ~= nil and {
-					title = v11 or "Proposed Plan",
-					textContent = rawInputContent,
-					summary = v12
-				} or nil
-			end
-
+			local v8 = extractPlanFromToolCall(toolCall)
 			local persistedToolResultText = getPersistedToolResultText(toolCall)
 			local result
 
@@ -357,11 +281,12 @@ return {
 				end
 			end
 
-			if v10 ~= nil and result ~= nil then
+			if v8 ~= nil and result ~= nil then
 				table.insert(completedPlans, {
-					title = v10.title,
-					textContent = v10.textContent,
-					summary = v10.summary,
+					title = v8.title,
+					isDefaultTitle = v8.isDefaultTitle,
+					textContent = v8.textContent,
+					summary = v8.summary,
 					toolCallId = v7,
 					callOrder = getToolCallOrder(p2, v7),
 					isAccepted = result.accepted,

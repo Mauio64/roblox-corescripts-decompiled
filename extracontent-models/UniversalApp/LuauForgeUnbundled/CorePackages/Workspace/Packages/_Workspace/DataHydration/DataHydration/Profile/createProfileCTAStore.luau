@@ -12,6 +12,7 @@ local hydratePresenceFromProfileMetadata = require("@game/CorePackages/Workspace
 local FFlagProfileCTAHydratePresenceFromMetadata = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Flags/FFlagProfileCTAHydratePresenceFromMetadata")
 
 local fFlagJoinabilityCTARefactor = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagJoinabilityCTARefactor
+local fFlagGameJoinCardSupportedActions = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagGameJoinCardSupportedActions
 local fFlagUserListActionsV2 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagUserListActionsV2
 
 game:DefineFastInt("ProfileCTAStoreProcessDelaySec", 1)
@@ -31,23 +32,24 @@ local v7 = {
 	}
 }
 
-local v8 = {
-	{ component = "JoinUserActions" }
-}
+local v8 = { nil }
+
+local v10 = if fFlagGameJoinCardSupportedActions then require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Profile/JoinUserActionsSupportedActions") else nil
+v8[1] = { component = "JoinUserActions", supportedActions = v10 }
 
 local function createProfileCTAStore(p2)
-	local v9 = createDataCache()
+	local v11 = createDataCache()
 
-	local v10 = if fFlagJoinabilityCTARefactor then createDataCache() else nil
-	local v11
+	local v12 = if fFlagJoinabilityCTARefactor then createDataCache() else nil
+	local v13
 
 	if fFlagJoinabilityCTARefactor and p2 and p2.components then
-		v11 = p2.components
+		v13 = p2.components
 	else
-		v11 = if fFlagUserListActionsV2 then v7 else v6
+		v13 = if fFlagUserListActionsV2 then v7 else v6
 	end
 
-	local v12 = not (fFlagJoinabilityCTARefactor and v11[1]) and "Actions" or v11[1].component
+	local v14 = not (fFlagJoinabilityCTARefactor and v13[1]) and "Actions" or v13[1].component
 
 	local function fetchComponent(p3, p4, p5, p6)
 		local keys = Cryo.Dictionary.keys(p3)
@@ -56,12 +58,12 @@ local function createProfileCTAStore(p2)
 
 			if p7.responseBody and p7.responseBody.profiles then
 				for k, key in keys do
-					local v13 = tostring(key)
-					local profile = p7.responseBody.profiles[v13]
-					result[v13] = profile and profile.components and profile.components[p5] or {}
+					local v15 = tostring(key)
+					local profile = p7.responseBody.profiles[v15]
+					result[v15] = profile and profile.components and profile.components[p5] or {}
 
 					if FFlagProfileCTAHydratePresenceFromMetadata and p6 then
-						hydratePresenceFromProfileMetadata(v13, profile and profile.metadata)
+						hydratePresenceFromProfileMetadata(v15, profile and profile.metadata)
 					end
 				end
 			end
@@ -70,29 +72,29 @@ local function createProfileCTAStore(p2)
 		end)
 	end
 
-	local v13 = createDataResolver({
-		cache = v9,
+	local v15 = createDataResolver({
+		cache = v11,
 		queueProcessDelaySec = game:GetFastInt("ProfileCTAStoreProcessDelaySec"),
 		requestBatchSize = 25,
 		fetchFn = function(p3)
 			if fFlagJoinabilityCTARefactor then
-				return fetchComponent(p3, v11, v12, true)
+				return fetchComponent(p3, v13, v14, true)
 			end
 
 			local keys = Cryo.Dictionary.keys(p3)
 			local getUserProfileCTA = Requests.GetUserProfileCTA
-			local v14 = if fFlagUserListActionsV2 then v7 else nil
-			return getUserProfileCTA(keys, v14):andThen(function(p4)
+			local v16 = if fFlagUserListActionsV2 then v7 else nil
+			return getUserProfileCTA(keys, v16):andThen(function(p4)
 				local actions = {}
 
 				if p4.responseBody and p4.responseBody.profiles then
 					for k, key in keys do
-						local v15 = tostring(key)
-						local profile = p4.responseBody.profiles[v15]
-						actions[v15] = profile and profile.components and profile.components.Actions or {}
+						local v17 = tostring(key)
+						local profile = p4.responseBody.profiles[v17]
+						actions[v17] = profile and profile.components and profile.components.Actions or {}
 
 						if FFlagProfileCTAHydratePresenceFromMetadata then
-							hydratePresenceFromProfileMetadata(v15, profile and profile.metadata)
+							hydratePresenceFromProfileMetadata(v17, profile and profile.metadata)
 						end
 					end
 				end
@@ -103,11 +105,11 @@ local function createProfileCTAStore(p2)
 			end)
 		end
 	})
-	local v14
+	local v16
 
 	if fFlagJoinabilityCTARefactor then
-		v14 = createDataResolver({
-			cache = v10,
+		v16 = createDataResolver({
+			cache = v12,
 			queueProcessDelaySec = defineFastInt,
 			requestBatchSize = 25,
 			replaceItems = true,
@@ -117,21 +119,21 @@ local function createProfileCTAStore(p2)
 			fetchFn = function(p3)
 				local component = v8[1].component
 				local keys = Cryo.Dictionary.keys(p3)
-				local v16 = true
-				local v17 = Requests.GetUserProfileCTA(keys, v8):andThen(function(p4)
+				local v18 = true
+				local v19 = Requests.GetUserProfileCTA(keys, v8):andThen(function(p4)
 					local result = {}
 
 					if p4.responseBody and p4.responseBody.profiles then
 						for k, key in keys do
-							local v18 = tostring(key)
-							local profile = p4.responseBody.profiles[v18]
-							result[v18] = profile
+							local v20 = tostring(key)
+							local profile = p4.responseBody.profiles[v20]
+							result[v20] = profile
 								and profile.components
 								and profile.components[component]
 								or {}
 
-							if FFlagProfileCTAHydratePresenceFromMetadata and v16 then
-								hydratePresenceFromProfileMetadata(v18, profile and profile.metadata)
+							if FFlagProfileCTAHydratePresenceFromMetadata and v18 then
+								hydratePresenceFromProfileMetadata(v20, profile and profile.metadata)
 							end
 						end
 					end
@@ -141,7 +143,7 @@ local function createProfileCTAStore(p2)
 
 				local JoinUserActionsTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Profile/JoinUserActionsTelemetry")
 
-				return v17:andThen(function(p4)
+				return v19:andThen(function(p4)
 					JoinUserActionsTelemetry.logFetchResult("Success")
 					return p4
 				end):catch(function(p4)
@@ -151,21 +153,21 @@ local function createProfileCTAStore(p2)
 			end
 		})
 	else
-		v14 = nil
+		v16 = nil
 	end
 
 	local function getCTA(p3, p4)
 		local fn
 
 		if p4 ~= nil then
-			local v15 = p4 == true
+			local v17 = p4 == true
 
 			fn = function(p5)
-				return v15
+				return v17
 			end
 		end
 
-		return v13.getAndFetchItem(p3, fn)
+		return v15.getAndFetchItem(p3, fn)
 	end
 
 	local function getBatchCTAs(p3, p4)
@@ -175,34 +177,34 @@ local function createProfileCTAStore(p2)
 			local count = 0
 			fn = function(p5): boolean
 				count += 1
-				local v15 = p3[count]
+				local v17 = p3[count]
 
-				if v15 then
-					return p4[v15] == true
+				if v17 then
+					return p4[v17] == true
 				end
 
 				return false
 			end
 		end
 
-		return v13.getAndFetchItems(p3, fn)
+		return v15.getAndFetchItems(p3, fn)
 	end
 
 	local function clear()
-		v9.clear()
-		v13.clear()
+		v11.clear()
+		v15.clear()
 
 		if fFlagJoinabilityCTARefactor then
-			v10.clear()
-			v14.clear()
+			v12.clear()
+			v16.clear()
 		end
 	end
 
 	local function dispose()
-		v13.dispose()
+		v15.dispose()
 
 		if fFlagJoinabilityCTARefactor then
-			v14.dispose()
+			v16.dispose()
 		end
 	end
 
@@ -213,14 +215,14 @@ local function createProfileCTAStore(p2)
 			local fn
 
 			if p4 ~= nil then
-				local v15 = p4 == true
+				local v17 = p4 == true
 
 				fn = function(p5)
-					return v15
+					return v17
 				end
 			end
 
-			return v14.getAndFetchItem(p3, fn)
+			return v16.getAndFetchItem(p3, fn)
 		end or nil,
 		clear = clear,
 		dispose = dispose

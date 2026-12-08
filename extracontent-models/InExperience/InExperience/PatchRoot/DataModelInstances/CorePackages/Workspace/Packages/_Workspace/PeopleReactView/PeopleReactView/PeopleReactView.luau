@@ -35,18 +35,7 @@ local isSideSheetEnabled = require(parent2.InExperienceSideSheetUtils.isSideShee
 local FFlagShowSwitchServerButton = SharedFlags.FFlagShowSwitchServerButton
 local FFlagSideSheetOpenPeoplePage = SharedFlags.FFlagSideSheetOpenPeoplePage
 local FFlagPeopleListButtonOverflow = require(parent.Flags.FFlagPeopleListButtonOverflow)
-local service = PeopleService.getService("Flags")
-local getFFlagAddPeoplePageCardLayout = service.GetFFlagAddPeoplePageCardLayout
-local getFFlagPeoplePageLazyRenderCards = service.GetFFlagPeoplePageLazyRenderCards
-local getFFlagPeoplePagePostponeInitialRender = service.GetFFlagPeoplePagePostponeInitialRender
-local fFlagEnablePeopleListLazyRender = service.FFlagEnablePeopleListLazyRender
-local fFlagPeoplePageRemoveUseMemoElements = service.FFlagPeoplePageRemoveUseMemoElements
-local fFlagPeopleCardsEnableVirtualizedGrid = service.FFlagPeopleCardsEnableVirtualizedGrid
-
-local fFlagPeoplePageDismissVolumePopoverOnScrollOutOfView = service.FFlagPeoplePageDismissVolumePopoverOnScrollOutOfView
-local fFlagPeoplePageFlipVolumePopoverToFitViewport = service.FFlagPeoplePageFlipVolumePopoverToFitViewport
-local fFlagPeoplePageDismissCardMenuOnScrollOutOfView = service.FFlagPeoplePageDismissCardMenuOnScrollOutOfView
-local fFlagFixVirtualizedGridNumItems = service.FFlagFixVirtualizedGridNumItems
+local getFFlagAddPeoplePageCardLayout = PeopleService.getService("Flags").GetFFlagAddPeoplePageCardLayout
 
 local function _createPageView(props)
 	local v
@@ -97,42 +86,15 @@ local function _createPageView(props)
 		state, setState = React.useState(gameSettings.PeoplePageLayout)
 	else
 		setState = nil
-		state = nil
 	end
 
-	local state2, setState2
+	local state2, setState2 = React.useState(false)
 
-	if getFFlagPeoplePagePostponeInitialRender() then
-		state2, setState2 = React.useState(false)
-	else
-		setState2 = nil
-	end
+	local v6 = useScrollingFrameStore(props.scrollingFrame)
 
-	local v6
-
-	if
-		getFFlagPeoplePageLazyRenderCards()
-		or fFlagEnablePeopleListLazyRender
-		or fFlagPeopleCardsEnableVirtualizedGrid
-		or fFlagPeoplePageDismissVolumePopoverOnScrollOutOfView
-		or fFlagPeoplePageFlipVolumePopoverToFitViewport
-		or fFlagPeoplePageDismissCardMenuOnScrollOutOfView
-	then
-		v6 = useScrollingFrameStore(props.scrollingFrame)
-	else
-		v6 = nil
-	end
-
-	local onAbsoluteSizeChanged
-
-	if fFlagFixVirtualizedGridNumItems then
-		onAbsoluteSizeChanged = React.useCallback(function(p)
-			if v6 then
-				v6.setCanvasPositionYOffset(-p.AbsoluteSize.Y)
-			end
-		end, { v6 })
-	end
-
+	local onAbsoluteSizeChanged = React.useCallback(function(p)
+		v6.setCanvasPositionYOffset(-p.AbsoluteSize.Y)
+	end, { v6 })
 	local setLayout
 
 	if getFFlagAddPeoplePageCardLayout() then
@@ -144,99 +106,47 @@ local function _createPageView(props)
 
 	local people
 
-	if fFlagPeoplePageRemoveUseMemoElements then
-		if state == Enum.PeoplePageLayout.Card then
-			local createElement = React.createElement
-			local v7 = {
-				getUniversesExposedTo = props.getUniversesExposedTo,
-				addUniverseToExposureList = props.addUniverseToExposureList,
-				minimumCardWidth = 0,
-				scrollingFrameStore = 0,
-				LayoutOrder = 3
-			}
-			local minimumCardWidth
+	if state == Enum.PeoplePageLayout.Card then
+		local createElement = React.createElement
+		local v7 = {
+			getUniversesExposedTo = props.getUniversesExposedTo,
+			addUniverseToExposureList = props.addUniverseToExposureList,
+			minimumCardWidth = 0,
+			scrollingFrameStore = 0,
+			LayoutOrder = 3
+		}
+		local minimumCardWidth
 
-			if FFlagSideSheetOpenPeoplePage then
-				minimumCardWidth = props.minimumCardWidth
-			end
-
-			v7.minimumCardWidth = minimumCardWidth
-			local scrollingFrameStore
-
-			if props.scrollingFrame then
-				scrollingFrameStore = v6
-			end
-
-			v7.scrollingFrameStore = scrollingFrameStore
-			people = createElement(PeopleCards, v7)
-		else
-			local createElement = React.createElement
-			local scrollingFrameStore
-
-			if fFlagEnablePeopleListLazyRender and props.scrollingFrame then
-				scrollingFrameStore = v6
-			end
-
-			people = createElement(PeopleList, {
-				scrollingFrameStore = scrollingFrameStore,
-				LayoutOrder = 3
-			})
+		if FFlagSideSheetOpenPeoplePage then
+			minimumCardWidth = props.minimumCardWidth
 		end
-	elseif getFFlagAddPeoplePageCardLayout() then
-		people = React.useMemo(function()
-			if state == Enum.PeoplePageLayout.Card then
-				local createElement = React.createElement
-				local v7 = {
-					getUniversesExposedTo = props.getUniversesExposedTo,
-					addUniverseToExposureList = props.addUniverseToExposureList,
-					minimumCardWidth = 0,
-					scrollingFrameStore = 0,
-					LayoutOrder = 3
-				}
-				local minimumCardWidth
 
-				if FFlagSideSheetOpenPeoplePage then
-					minimumCardWidth = props.minimumCardWidth
-				end
+		v7.minimumCardWidth = minimumCardWidth
+		local scrollingFrameStore
 
-				v7.minimumCardWidth = minimumCardWidth
-				local scrollingFrameStore
+		if props.scrollingFrame then
+			scrollingFrameStore = v6
+		end
 
-				if props.scrollingFrame then
-					scrollingFrameStore = v6
-				end
+		v7.scrollingFrameStore = scrollingFrameStore
+		people = createElement(PeopleCards, v7)
+	else
+		local createElement = React.createElement
+		local scrollingFrameStore
 
-				v7.scrollingFrameStore = scrollingFrameStore
-				return (createElement(PeopleCards, v7))
-			else
-				local createElement = React.createElement
-				local scrollingFrameStore
+		if props.scrollingFrame then
+			scrollingFrameStore = v6
+		end
 
-				if fFlagEnablePeopleListLazyRender and props.scrollingFrame then
-					scrollingFrameStore = v6
-				end
-
-				return (createElement(PeopleList, {
-					scrollingFrameStore = scrollingFrameStore,
-					LayoutOrder = 3
-				}))
-			end
-		end, {
-			state,
-			v6,
-			props.scrollingFrame,
-			props.getUniversesExposedTo,
-			props.addUniverseToExposureList,
-			props.minimumCardWidth or 0
+		people = createElement(PeopleList, {
+			scrollingFrameStore = scrollingFrameStore,
+			LayoutOrder = 3
 		})
 	end
 
-	if getFFlagPeoplePagePostponeInitialRender() then
-		React.useEffect(function()
-			setState2(true)
-		end, {})
-	end
-
+	React.useEffect(function()
+		setState2(true)
+	end, {})
 	local state3, setState3
 
 	if FFlagShowSwitchServerButton then
@@ -246,7 +156,6 @@ local function _createPageView(props)
 	end
 
 	local createElement = React.createElement
-	local fragment = React.Fragment
 	local menuButtonsWrapper
 
 	if not isSideSheetEnabled then
@@ -287,25 +196,20 @@ local function _createPageView(props)
 	end
 
 	v8.TitleBar = titleBar
-	local element = createElement(fragment, {}, v8)
-
-	if fFlagFixVirtualizedGridNumItems then
-		element = React.createElement(
-			View,
-			{
-				tag = "size-full-0 auto-y col gap-large padding-bottom-large",
-				onAbsoluteSizeChanged = onAbsoluteSizeChanged,
-				LayoutOrder = 1
-			},
-			element
-		)
-	end
+	local element = createElement(
+		View,
+		{
+			tag = "size-full-0 auto-y col gap-large padding-bottom-large",
+			onAbsoluteSizeChanged = onAbsoluteSizeChanged,
+			LayoutOrder = 1
+		},
+		v8
+	)
 
 	local createElement3 = React.createElement
 	local v9 = {
 		tag = {
-			["size-full col padding-bottom-small"] = fFlagFixVirtualizedGridNumItems,
-			["size-full col gap-large padding-bottom-small"] = not fFlagFixVirtualizedGridNumItems,
+			["size-full col padding-bottom-small"] = true,
 			["padding-x-medium"] = not v4
 		},
 		ref = 0,
@@ -318,17 +222,19 @@ local function _createPageView(props)
 
 	v9.ref = ref
 
-	if getFFlagPeoplePagePostponeInitialRender() and not state2 then
-		people = nil
-	elseif not getFFlagAddPeoplePageCardLayout() then
-		local createElement4 = React.createElement
-		local scrollingFrameStore
+	if state2 then
+		if not getFFlagAddPeoplePageCardLayout() then
+			local createElement4 = React.createElement
+			local scrollingFrameStore
 
-		if fFlagEnablePeopleListLazyRender and props.scrollingFrame then
-			scrollingFrameStore = v6
+			if props.scrollingFrame then
+				scrollingFrameStore = v6
+			end
+
+			people = createElement4(PeopleList, { scrollingFrameStore = scrollingFrameStore })
 		end
-
-		people = createElement4(PeopleList, { scrollingFrameStore = scrollingFrameStore })
+	else
+		people = nil
 	end
 
 	local v10 = {

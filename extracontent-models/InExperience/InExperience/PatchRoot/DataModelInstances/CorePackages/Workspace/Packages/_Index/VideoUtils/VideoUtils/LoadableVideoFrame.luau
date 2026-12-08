@@ -35,6 +35,8 @@ local SharedFlags7 = require(parent.SharedFlags)
 local FFlagLuaAppVideoLoadFailureFallback = SharedFlags7.FFlagLuaAppVideoLoadFailureFallback
 local SharedFlags8 = require(parent.SharedFlags)
 local FFlagLuaAppVideoPlayerTrimAndMusic = SharedFlags8.FFlagLuaAppVideoPlayerTrimAndMusic
+local SharedFlags9 = require(parent.SharedFlags)
+local FFlagPromptsVideoSheetSupport = SharedFlags9.FFlagPromptsVideoSheetSupport
 
 local function LoadableVideoFrame(props, p)
 	local state, setState = React.useState(false)
@@ -235,12 +237,16 @@ local function LoadableVideoFrame(props, p)
 	local onLoaded = useCallback(fn, { onVideoLoaded, startTime, endTime, v3, ref4, v4 })
 	local onEnded
 
-	if FFlagLuaAppEdpMediaGalleryAutoAdvance then
+	if FFlagLuaAppEdpMediaGalleryAutoAdvance or FFlagPromptsVideoSheetSupport then
 		onEnded = React.useCallback(function()
-			if props.onVideoEnded then
+			if FFlagLuaAppEdpMediaGalleryAutoAdvance and props.onVideoEnded then
 				props.onVideoEnded()
 			end
-		end, { props.onVideoEnded })
+
+			if FFlagPromptsVideoSheetSupport and props.onExclusiveVideoEnded then
+				props.onExclusiveVideoEnded()
+			end
+		end, { props.onVideoEnded, props.onExclusiveVideoEnded })
 	end
 
 	local onLooped = React.useCallback(function()
@@ -314,11 +320,12 @@ local function LoadableVideoFrame(props, p)
 	v7.onLoaded = onLoaded
 	v7.onLooped = onLooped
 
-	if not FFlagLuaAppEdpMediaGalleryAutoAdvance then
+	if not (FFlagLuaAppEdpMediaGalleryAutoAdvance or FFlagPromptsVideoSheetSupport) then
 		onEnded = nil
 	end
 
 	v7.onEnded = onEnded
+
 	v7.cornerRadius = props.cornerRadius
 	local v8 = { VideoFrame = createElement2(v6, v7), VideoThumbnail = 0, Skeleton = 0 }
 	local videoThumbnail

@@ -5,9 +5,9 @@ local AppCommonLib = require(parent.AppCommonLib)
 local isTenFootInterface = AppCommonLib.isTenFootInterface
 local ExpChatShared = require(parent.ExpChatShared)
 local config = ExpChatShared.Config
-local FFlagExpChatChannelTabSizingUpdate = require(ExpChat.Flags.FFlagExpChatChannelTabSizingUpdate)
+local FFlagExpChatWindowLayoutRules = require(ExpChat.Flags.FFlagExpChatWindowLayoutRules)
 
-local Config = {
+local v = {
 	ChatInputBarFont = Enum.Font.BuilderSansMedium,
 	ChatInputBarFontFace = Font.new(
 		"rbxasset://fonts/families/BuilderSans.json",
@@ -63,7 +63,7 @@ local Config = {
 		DividerTransparency = 0.7,
 		BorderColor3 = Color3.fromRGB(100, 100, 100),
 		BorderTransparency = 0,
-		MinTabWidth = FFlagExpChatChannelTabSizingUpdate and 72 or 100,
+		MinTabWidth = 72,
 		DropdownIconContainerWidth = 55,
 		DropdownIconPadding = 15
 	},
@@ -171,9 +171,19 @@ local Config = {
 }
 
 if isTenFootInterface() then
-	Config.ChatWindowSize = UDim2.fromScale(0.4, 0.4)
-	Config.ChatWindowMaxWidth = 768
-	Config.ChatWindowMaxHeight = 432
+	v.ChatWindowSize = UDim2.fromScale(0.4, 0.4)
+	v.ChatWindowMaxWidth = 768
+	v.ChatWindowMaxHeight = 432
 end
 
-return Config
+if not FFlagExpChatWindowLayoutRules then
+	return v
+end
+
+local clone = table.clone(v)
+function clone.resetToDefaults()
+	for k, v2 in v do
+		clone[k] = v2
+	end
+end
+return clone

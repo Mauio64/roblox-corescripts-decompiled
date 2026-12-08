@@ -1,4 +1,7 @@
 local CorePackages = game:GetService("CorePackages")
+local PublishAssetPrompt = script:FindFirstAncestor("PublishAssetPrompt")
+local FFlagUseSignalsForPublishAssetPrompt = require(PublishAssetPrompt.Flags.FFlagUseSignalsForPublishAssetPrompt)
+local connectIECPromptWrapper = require(PublishAssetPrompt.connectIECPromptWrapper)
 local Players = game:GetService("Players")
 
 local Roact = require(CorePackages.Packages.Roact)
@@ -15,7 +18,6 @@ local LabeledTextBox = require(parent.Common.LabeledTextBox)
 local PublishInfoList = require(parent.Common.PublishInfoList)
 local MakeupPartGrid = require(parent.Common.MakeupPartGrid)
 local MakeupPreviewUtils = require(script.Parent.Parent.Parent.MakeupPreviewUtils)
-local GetFFlagUploadMakeupSupport = require(script.Parent.Parent.Parent.Flags.GetFFlagUploadMakeupSupport)
 local PurchasePrompt = require(CorePackages.Workspace.Packages.PurchasePrompt)
 local PublishAssetAnalytics = PurchasePrompt.PublishAssetAnalytics
 
@@ -237,7 +239,7 @@ function extended:renderPromptBody()
 			useFullBodyCameraSettings = false,
 			fieldOfView = 30,
 			LayoutOrder = 1,
-			isMakeupPreview = GetFFlagUploadMakeupSupport()
+			isMakeupPreview = true
 		}),
 		DescriptionInput = Roact.createElement(LabeledTextBox, {
 			LayoutOrder = 2,
@@ -269,7 +271,7 @@ function extended:render()
 		screenSize = self.props.screenSize,
 		showingPreviewView = self.state.showingPreviewView,
 		closePreviewView = self.closePreviewView,
-		isMakeupPreview = GetFFlagUploadMakeupSupport(),
+		isMakeupPreview = true,
 		asset = self.state.previewModel,
 		nameLabel = RobloxTranslator:FormatByKey("CoreScripts.PublishAssetPrompt.Name"),
 		defaultName = self.state.name,
@@ -301,4 +303,19 @@ local function mapDispatchToProps(callback)
 	}
 end
 
-return RoactRodux.connect(mapStateToProps, mapDispatchToProps)(extended)
+local function mapSignalsToProps(data, p)
+	return {
+		accessoryInstance = data.getAccessoryInstance(p),
+		guid = data.getGuid(p),
+		scopes = data.getScopes(p),
+		priceInRobux = data.getPriceInRobux(p),
+		makeupEntries = data.getMakeupEntries(p),
+		SetPromptVisibility = data.setPromptVisibility
+	}
+end
+
+if FFlagUseSignalsForPublishAssetPrompt then
+	return (connectIECPromptWrapper(mapSignalsToProps)(extended))
+end
+
+return (RoactRodux.connect(mapStateToProps, mapDispatchToProps)(extended))

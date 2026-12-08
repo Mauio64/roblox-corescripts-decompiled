@@ -1,3 +1,6 @@
-local engineFeature = game:GetEngineFeature("VirtualItemRobuxBadgeAcknowledgeTimeStorageKey")
+local makeActionCreator = require("@luauforge/bundled/dDA").makeActionCreator
+require("@luauforge/bundled/dDt")
 
-return game:DefineFastFlag("RobuxBadgeEnabled", false) and engineFeature
+return makeActionCreator("AddExploreOmniItems", function(p2, p3, p4, p5)
+	return { appPage = p2, topicInfos = p3, isAppend = p4, omniFeedPageSection = p5 }
+end)

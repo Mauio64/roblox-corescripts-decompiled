@@ -1,23 +1,14 @@
-local CorePackages = game:GetService("CorePackages")
-local url = require("@game/CorePackages/Workspace/Packages/Http").Url
-local Promise = require(CorePackages.Packages.Promise)
+return function(object, value, value2, cstm, value3)
+	assert(type(value) == "string", "Expected eventContext to be a string")
+	assert(type(value2) == "string", "Expected buttonName to be a string")
+	assert(type(value3) == "string", "Expected ctype to be a string")
 
-local defineFastFlag = game:DefineFastFlag("DoNotFetchOnEmptySubscriptionKeys", false)
+	local v5 = { btn = value2, ctype = value3 }
 
-return function(callback, list)
-	if defineFastFlag and #list == 0 then
-		return Promise.resolve({})
+	if cstm ~= nil then
+		assert(type(cstm) == "string", "Expected extraData to be a string")
+		v5.cstm = cstm
 	end
 
-	local queryString = url:makeQueryString({
-		subscriptionProductTargetKeys = table.concat(list, "&subscriptionProductTargetKeys=")
-	})
-
-	return callback(string.format("%sv1/subscriptions/statuses?%s", url.APIS_URL, queryString), "GET"):andThen(function(p2)
-		if p2 and p2.responseBody and p2.responseBody.subscriptionStatuses then
-			return p2.responseBody.subscriptionStatuses
-		end
-
-		return {}
-	end)
+	object:setRBXEventStream(value, "buttonClick", v5)
 end

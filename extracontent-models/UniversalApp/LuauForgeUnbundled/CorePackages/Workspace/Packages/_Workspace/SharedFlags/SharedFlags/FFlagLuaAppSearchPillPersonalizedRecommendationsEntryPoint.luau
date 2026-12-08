@@ -1,0 +1,2 @@
+return game:DefineFastFlag("LuaAppSearchPillPersonalizedRecommendationsEntryPoint", false)
+	and require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint")

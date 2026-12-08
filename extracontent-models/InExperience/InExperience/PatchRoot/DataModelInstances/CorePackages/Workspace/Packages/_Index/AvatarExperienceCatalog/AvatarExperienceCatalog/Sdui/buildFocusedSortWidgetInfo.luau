@@ -10,7 +10,7 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagSduiMarketplaceCatalogSortSupport = SharedFlags.FFlagSduiMarketplaceCatalogSortSupport
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXSduiSeeAllPageRequestId = AvatarExperienceFlags.FFlagAXSduiSeeAllPageRequestId
-
+local FFlagAXSduiSeeAllResponsiveColumns = AvatarExperienceFlags.FFlagAXSduiSeeAllResponsiveColumns
 require(AvatarExperienceCatalog.Models.WidgetListInfo)
 
 local function mapCardFootersToItemFooters(cardFooters)
@@ -36,15 +36,28 @@ local function mapCardStyle(cardStyle) -- 1 equivalent call inferred from this h
 end
 
 local function buildTemplate(data, p)
+	local title = p.title or data.title
+	local description = p.description or data.description
+
+	local previewColumns = data.previewColumns and { default = data.previewColumns } or nil
+
+	if FFlagAXSduiSeeAllResponsiveColumns then
+		previewColumns = data.previewColumnsByScreenSize
+
+		if not previewColumns or next(previewColumns) == nil then
+			previewColumns = nil
+		end
+	end
+
 	return {
 		type = "ItemGroup",
 		title = nil,
-		localizedTitle = p.title or data.title,
+		localizedTitle = title,
 		description = nil,
-		localizedDescription = p.description or data.description,
+		localizedDescription = description,
 		itemFooters = mapCardFootersToItemFooters(data.cardFooters),
 		cardStyle = mapCardStyle(data.cardStyle), -- inferred equivalent call
-		previewColumns = data.previewColumns and { default = data.previewColumns } or nil,
+		previewColumns = previewColumns,
 		previewRows = { default = 1 }
 	}
 end

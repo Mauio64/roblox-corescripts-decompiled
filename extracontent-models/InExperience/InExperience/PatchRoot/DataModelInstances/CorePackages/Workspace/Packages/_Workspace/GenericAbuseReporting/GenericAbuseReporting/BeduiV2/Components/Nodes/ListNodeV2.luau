@@ -120,6 +120,11 @@ end
 local function ListNode(props)
 	local tokens = useTokens()
 	local state, setState = React.useState(props.initialValue or nil)
+	React.useEffect(function()
+		if props.selectionResetKey ~= nil then
+			setState(props.initialValue)
+		end
+	end, { props.selectionResetKey, props.initialValue })
 	local translateIntoString = useArTranslation().translateIntoString
 	local sendEvent = useAbuseReportAnalytics().sendEvent
 	local ref = React.useRef(nil)
@@ -284,6 +289,7 @@ local function ListNode(props)
 	end, { data, props.onNext, state })
 
 	local title = v3.Title
+	local v9 = props.listControls ~= nil
 
 	if loading then
 		return React.createElement(ListNodeLoading, {
@@ -327,6 +333,7 @@ local function ListNode(props)
 			Eyebrow = 0,
 			Title = 0,
 			Header = 0,
+			NodeHeader = 0,
 			ItemListContainer = 0,
 			Footer = 0
 		}
@@ -351,7 +358,8 @@ local function ListNode(props)
 		local header
 
 		if FFlagAbuseReportListNodeFullBleed then
-			header = React.createElement(contentInset, { layoutOrder = 0 }, {
+			local createElement2 = React.createElement
+			local v10 = {
 				Eyebrow = props.eyebrow and React.createElement(Eyebrow, {
 					eyebrow = props.eyebrow,
 					layoutOrder = 0
@@ -360,15 +368,35 @@ local function ListNode(props)
 					input = props.title,
 					subtitle = props.subtitle,
 					layoutOrder = 1
-				})
-			})
+				}),
+				NodeHeader = 0
+			}
+			local nodeHeader
+
+			if v9 then
+				nodeHeader = React.createElement(
+					View,
+					{ tag = "size-full-0 auto-y", LayoutOrder = 2 },
+					props.listControls
+				)
+			end
+
+			v10.NodeHeader = nodeHeader
+			header = createElement2(contentInset, { layoutOrder = 0 }, v10)
 		end
 
 		children.Header = header
+		local nodeHeader
+
+		if v9 and not FFlagAbuseReportListNodeFullBleed then
+			nodeHeader = React.createElement(View, { tag = "size-full-0 auto-y", LayoutOrder = 2 }, props.listControls)
+		end
+
+		children.NodeHeader = nodeHeader
 
 		children.ItemListContainer = React.createElement(View, {
 			tag = "size-full-0 auto-y",
-			LayoutOrder = 2
+			LayoutOrder = v9 and 3 or 2
 		}, {
 			ItemList = React.createElement(List.Root, {
 				hasDivider = { hasDivider = true, isInset = false },
@@ -390,7 +418,7 @@ local function ListNode(props)
 						leading = props2.leading
 					end
 
-					local v9 = {
+					local v10 = {
 						leading = leading,
 						title = translateIntoString(props2.label),
 						description = 0,
@@ -405,8 +433,8 @@ local function ListNode(props)
 						description = translateIntoString(props2.description)
 					end
 
-					v9.description = description
-					v9.trailing = trailing
+					v10.description = description
+					v10.trailing = trailing
 					local onActivated2
 
 					if v6 then
@@ -423,14 +451,14 @@ local function ListNode(props)
 						end
 					end
 
-					v9.onActivated = {
+					v10.onActivated = {
 						onActivated = onActivated2,
 						inputType = v[variant],
 						isChecked = state == props2.id
 					}
 
-					v9.LayoutOrder = layoutOrder
-					function v9.ref(current)
+					v10.LayoutOrder = layoutOrder
+					function v10.ref(current)
 						ref5.current[props2.id] = current
 
 						if layoutOrder == 1 then
@@ -438,28 +466,24 @@ local function ListNode(props)
 						end
 					end
 
-					return createElement2(item, v9)
+					return createElement2(item, v10)
 				end) })
 		})
 		local footer
 
 		if FFlagAbuseReportListNodeFullBleed then
-			footer = props.footerItems
-				and React.createElement(
-					contentInset,
-					{ layoutOrder = 3 },
-					React.createElement(Footer, {
-						footerItems = props.footerItems,
-						additionalTag = "padding-top-medium"
-					})
-				)
+			footer = props.footerItems and React.createElement(contentInset, {
+				layoutOrder = v9 and 4 or 3
+			}, React.createElement(Footer, {
+				footerItems = props.footerItems,
+				additionalTag = "padding-top-medium"
+			}))
 		else
-			footer = props.footerItems
-				and React.createElement(Footer, {
-					footerItems = props.footerItems,
-					additionalTag = "padding-top-medium",
-					layoutOrder = 3
-				})
+			footer = props.footerItems and React.createElement(Footer, {
+				footerItems = props.footerItems,
+				additionalTag = "padding-top-medium",
+				layoutOrder = v9 and 4 or 3
+			})
 		end
 
 		children.Footer = footer

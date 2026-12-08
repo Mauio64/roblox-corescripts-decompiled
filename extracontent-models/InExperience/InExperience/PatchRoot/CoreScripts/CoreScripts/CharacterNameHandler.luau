@@ -5,8 +5,6 @@ game:GetService("CoreGui")
 local UserProfiles = require(CorePackages.Workspace.Packages.UserProfiles)
 local UserProfileStore = UserProfiles.Stores.UserProfileStore
 
-local defineFastFlag = game:DefineFastFlag("FixCharacterNameHandlerNilProfileCrash", false)
-
 local v = {}
 
 local _ = {
@@ -86,7 +84,7 @@ local function setCurrentPlayersNames()
 			for _, v2 in data do
 				local v3 = playersByUserId[v2.userId]
 
-				if not defineFastFlag or v3 and v2.names ~= nil then
+				if v3 and v2.names ~= nil then
 					setNameOnCharacterAdded(v3, {
 						names = {
 							inExperienceCombinedName = v2.names.getInExperienceCombinedName(false),
@@ -105,14 +103,10 @@ local function onPlayerAdded(p)
 		local data = p2.data
 		local v2
 
-		if defineFastFlag then
-			if #data > 0 then
-				v2 = data[1].names ~= nil
-			else
-				v2 = false
-			end
+		if #data > 0 then
+			v2 = data[1].names ~= nil
 		else
-			v2 = true
+			v2 = false
 		end
 
 		if status == "success" and v2 then

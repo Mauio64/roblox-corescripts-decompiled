@@ -16,7 +16,14 @@ local Enums = require(AppChat.MessageData.Enums)
 local GetConversationMessageStore = require(AppChat.Stores.GetConversationMessageStore)
 local GetMessageReactionsSheetStore = require(AppChat.Stores.GetMessageReactionsSheetStore)
 local sendMessageReaction = require(AppChat.Stores.GetMessageReactionsStore.sendMessageReaction)
+local ReactionTelemetryConstants = require(script.Parent.ReactionTelemetryConstants)
+local getViewerEmoteId = require(script.Parent.getViewerEmoteId)
+local useReactionTelemetry = require(script.Parent.useReactionTelemetry)
 local useSheetUserReactions = require(script.Parent.useSheetUserReactions)
+
+local Component = ReactionTelemetryConstants.Component
+local EventType = ReactionTelemetryConstants.EventType
+local ReactionSource = ReactionTelemetryConstants.ReactionSource
 
 local function closeSheet()
 	GetMessageReactionsSheetStore(false).closeSheet()
@@ -43,13 +50,23 @@ local function OpenSheet(p)
 		return v4(closeSheet)
 	end, { v4 })
 
+	local v5 = useReactionTelemetry(p.conversationId, p.messageId)
+
+	React.useEffect(function()
+		v5(EventType.Show, Component.WhoReactedList)
+	end, {})
+
 	local onRemoveReaction = React.useCallback(function()
+		local viewerEmoteId = getViewerEmoteId(p.messageId)
 		sendMessageReaction(p.conversationId, p.messageId, nil)
-	end, { p.conversationId, p.messageId })
+		v5(EventType.Remove, Component.ReactionEmoji, viewerEmoteId, {
+			reaction_source = ReactionSource.WhoReactedList
+		})
+	end, { p.conversationId, p.messageId, v5 })
 
 	local createElement = React.createElement
 	local reactionsUserListSheet = ReactionsUserList.ReactionsUserListSheet
-	local v5 = {
+	local v6 = {
 		title = v.title,
 		userReactions = userReactions,
 		localUserId = 0,
@@ -62,11 +79,11 @@ local function OpenSheet(p)
 		localUserId = nil
 	end
 
-	v5.localUserId = localUserId
-	v5.tapToRemoveText = v.removeHint
-	v5.onRemoveReaction = onRemoveReaction
-	v5.onClose = closeSheet
-	return createElement(reactionsUserListSheet, v5)
+	v6.localUserId = localUserId
+	v6.tapToRemoveText = v.removeHint
+	v6.onRemoveReaction = onRemoveReaction
+	v6.onClose = closeSheet
+	return createElement(reactionsUserListSheet, v6)
 end
 
 local function MessageReactionsSheet()

@@ -11,124 +11,60 @@ local DataHydration = require(CorePackages.Workspace.Packages.DataHydration)
 local getAgeRecommendationStore = DataHydration.Game.getAgeRecommendationStore
 local DataStatus = DataHydration.DataHydrationTypes.DataStatus
 
-local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagShowGameAgeRating = SharedFlags.FFlagShowGameAgeRating
 local isSideSheetEnabled = require(CorePackages.Workspace.Packages.InExperienceSideSheetUtils.isSideSheetEnabled)
 
-return function(p)
+return function()
 	local v = useStyle()
-	local position
+	local udim
 
-	if FFlagShowGameAgeRating then
-		if isSideSheetEnabled then
-			position = UDim2.fromOffset(-6, -2)
-		else
-			position = UDim2.fromOffset(0, 2)
-		end
+	if isSideSheetEnabled then
+		udim = UDim2.fromOffset(-6, -2)
 	else
-		position = p.position
+		udim = UDim2.fromOffset(0, 2)
 	end
 
-	local v2
+	local gameId = tostring(game.GameId)
+	local v2 = React.useCallback(function(p)
+		local fetchAgeRecommendation = getAgeRecommendationStore(p).getAndFetchAgeRecommendation(gameId)
+		local status = fetchAgeRecommendation.status(p)
 
-	if FFlagShowGameAgeRating then
-		local gameId = tostring(game.GameId)
-		local v3 = React.useCallback(function(p2)
-			local fetchAgeRecommendation = getAgeRecommendationStore(p2).getAndFetchAgeRecommendation(gameId)
-			local status = fetchAgeRecommendation.status(p2)
+		if status == DataStatus.Failed then
+			return "12+"
+		end
 
-			if status == DataStatus.Failed then
-				return "12+"
-			end
-
-			if status == DataStatus.NotReady then
-				return nil
-			end
-
-			local data = fetchAgeRecommendation.data(p2)
-			local minimumAgeDisplay = data and data.minimumAgeDisplay
-			return minimumAgeDisplay or "12+"
-		end, { gameId })
-
-		v2 = SignalsReact.useSignalState(v3)
-
-		if v2 == nil then
+		if status == DataStatus.NotReady then
 			return nil
 		end
+
+		local data = fetchAgeRecommendation.data(p)
+		local minimumAgeDisplay = data and data.minimumAgeDisplay
+		return minimumAgeDisplay or "12+"
+	end, { gameId })
+
+	local v3 = SignalsReact.useSignalState(v2)
+
+	if v3 == nil then
+		return nil
 	end
 
-	local createElement = React.createElement
-	local anchorPoint
-
-	if FFlagShowGameAgeRating then
-		anchorPoint = Vector2.new(0.5, 0)
-	else
-		anchorPoint = Vector2.new(0, 1)
-	end
-
-	local v3 = {
-		AnchorPoint = anchorPoint,
-		Position = position,
-		Text = v2 or "12+",
-		Font = 0,
-		TextSize = 0,
-		TextColor3 = 0,
-		BackgroundColor3 = 0,
+	return React.createElement("TextLabel", {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = udim,
+		Text = v3 or "12+",
+		Font = AppFonts.default:getBold(),
+		TextSize = 12,
+		TextColor3 = v.Theme.TextEmphasis.Color,
+		BackgroundColor3 = v.Theme.BackgroundUIContrast.Color,
 		BackgroundTransparency = 0,
-		AutomaticSize = 0,
+		AutomaticSize = Enum.AutomaticSize.XY,
 		LineHeight = 1.25,
 		ZIndex = 2
-	}
-	local font
-
-	if FFlagShowGameAgeRating then
-		font = AppFonts.default:getBold()
-	else
-		font = AppFonts.default:getMedium()
-	end
-
-	v3.Font = font
-	v3.TextSize = FFlagShowGameAgeRating and 12 or 9
-	v3.TextColor3 = v.Theme.TextEmphasis.Color
-	v3.BackgroundColor3 = v.Theme.BackgroundUIContrast.Color
-
-	v3.AutomaticSize = Enum.AutomaticSize.XY
-
-	local createElement2 = React.createElement
-	local paddingTop
-
-	if FFlagShowGameAgeRating then
-		paddingTop = UDim.new(0, 2)
-	end
-
-	local paddingBottom
-
-	if FFlagShowGameAgeRating then
-		paddingBottom = UDim.new(0, 2)
-	end
-
-	local paddingLeft
-
-	if FFlagShowGameAgeRating then
-		paddingLeft = UDim.new(0, 6)
-	else
-		paddingLeft = UDim.new(0, 2)
-	end
-
-	local paddingRight
-
-	if FFlagShowGameAgeRating then
-		paddingRight = UDim.new(0, 6)
-	else
-		paddingRight = UDim.new(0, 2)
-	end
-
-	return createElement("TextLabel", v3, {
-		Padding = createElement2("UIPadding", {
-			PaddingTop = paddingTop,
-			PaddingBottom = paddingBottom,
-			PaddingLeft = paddingLeft,
-			PaddingRight = paddingRight
+	}, {
+		Padding = React.createElement("UIPadding", {
+			PaddingTop = UDim.new(0, 2),
+			PaddingBottom = UDim.new(0, 2),
+			PaddingLeft = UDim.new(0, 6),
+			PaddingRight = UDim.new(0, 6)
 		}),
 		Shape = React.createElement("UICorner", { CornerRadius = UDim.new(0, 8) })
 	})

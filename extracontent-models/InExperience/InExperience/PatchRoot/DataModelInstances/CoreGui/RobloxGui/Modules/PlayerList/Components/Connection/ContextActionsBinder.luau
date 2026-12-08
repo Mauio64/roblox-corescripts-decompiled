@@ -14,7 +14,6 @@ local ClosePlayerDropDown = require(parent.Actions.ClosePlayerDropDown)
 
 local FFlagPlayerListReduceRerenders = require(parent.Flags.FFlagPlayerListReduceRerenders)
 local FFlagAddNewPlayerListMobileFocusNav = PlayerList.Flags.FFlagAddNewPlayerListMobileFocusNav
-local FFlagPlayerListUseMobileOnSmallDisplay = PlayerList.Flags.FFlagPlayerListUseMobileOnSmallDisplay
 
 local extended = Roact.PureComponent:extend("ContextActionsBinder")
 
@@ -36,7 +35,7 @@ end
 function extended:bindActions()
 	ContextActionService:BindCoreAction("RbxPlayerListToggle", function(_, p, _)
 		if
-			FFlagPlayerListUseMobileOnSmallDisplay and self.props.displayOptions.isSmallTouchDevice
+			FFlagAddNewPlayerListMobileFocusNav and self.props.displayOptions.isSmallTouchDevice
 			or GuiService.MenuIsOpen
 			or p ~= Enum.UserInputState.Begin
 		then

@@ -43,7 +43,7 @@ local OpenSearchResultsWithQueryBridge = {
 
 		if flag and p3 then
 			for i = #v2, 1, -1 do
-				if v2[i].confirmSearch(p, p2, p3) then
+				if v2[i].confirmSearch(p, p3) then
 					return
 				end
 			end

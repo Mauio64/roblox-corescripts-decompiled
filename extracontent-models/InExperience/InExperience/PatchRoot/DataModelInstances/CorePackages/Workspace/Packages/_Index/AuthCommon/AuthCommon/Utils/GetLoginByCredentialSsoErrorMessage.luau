@@ -15,8 +15,12 @@ local set = {
 	[LoginErrorCodes.ParentEmptyAccountSwitchBlobRequired] = true
 }
 
-local function isXboxPlatform(value: string?): boolean -- 2 equivalent calls inferred from this helper
+local function isXboxPlatform(value: string?): boolean -- 3 equivalent calls inferred from this helper
 	return string.find(value or "", "Xbox", 1, true) ~= nil
+end
+
+local function isPlayStationPlatform(value: string?): boolean -- 2 equivalent calls inferred from this helper
+	return string.find(value or "", "PlayStation", 1, true) ~= nil
 end
 
 local function withPlatform(p: string, platform: string?) -- 4 equivalent calls inferred from this helper
@@ -62,7 +66,7 @@ local function xboxErrorMessage(p: number, platformAccountName: string?, p2: str
 	return "Authentication.Login.Response.SomethingWentWrong"
 end
 
-local function playstationErrorMessage(p: number, platformAccountName: string?, p2: string) -- 1 equivalent call inferred from this helper
+local function playstationErrorMessage(p: number, platformAccountName: string?, p2: string)
 	if p == LoginErrorCodeSSO.IncorrectCValueOrPassword then
 		return p2
 	end
@@ -83,6 +87,16 @@ local function playstationErrorMessage(p: number, platformAccountName: string?, 
 		return withPlatform("Authentication.Login.Response.RelinkingFreeze", platformAccountName) -- inferred equivalent call
 	end
 
+	local FFlagEnablePlayStationMultipleAccountsError = require(AuthCommon.Flags.FFlagEnablePlayStationMultipleAccountsError)
+
+	if
+		FFlagEnablePlayStationMultipleAccountsError
+		and isPlayStationPlatform(platformAccountName) -- inferred equivalent call
+		and p == LoginErrorCodes.MultipleUsersPerCredential
+	then
+		return "Authentication.Login.Response.MoreThanOneUsername"
+	end
+
 	return "Authentication.Login.Response.SomethingWentWrong"
 end
 
@@ -93,16 +107,38 @@ local function GetLoginByCredentialSsoErrorMessage(p: number, p2: string, p3: st
 		return (xboxErrorMessage(p, platformAccountName, p2, p3))
 	end
 
-	return playstationErrorMessage(p, platformAccountName, p2) -- inferred equivalent call
+	return (playstationErrorMessage(p, platformAccountName, p2))
 end
 
-return {
-	getMessage = GetLoginByCredentialSsoErrorMessage,
-	getUiErrorCode = function(p: number)
-		if isXboxPlatform(getAppFeaturePolicies().getPlatformAccountName()) and set[p] then -- inferred equivalent call
-			return p
-		end
+local GetLoginByCredentialSsoErrorMessage_2 = {}
+GetLoginByCredentialSsoErrorMessage_2.getMessage = GetLoginByCredentialSsoErrorMessage
 
-		return nil
+function GetLoginByCredentialSsoErrorMessage_2.getUiErrorCode(p: number)
+	if isXboxPlatform(getAppFeaturePolicies().getPlatformAccountName()) and set[p] then -- inferred equivalent call
+		return p
 	end
-}
+
+	return nil
+end
+
+function GetLoginByCredentialSsoErrorMessage_2.isMultipleAccountsError(p: number): boolean
+	local platformAccountName = getAppFeaturePolicies().getPlatformAccountName()
+
+	if isXboxPlatform(platformAccountName) and p == LoginErrorCodes.MultipleUsersPerCredential then -- inferred equivalent call
+		return true
+	end
+
+	local FFlagEnablePlayStationMultipleAccountsError = require(AuthCommon.Flags.FFlagEnablePlayStationMultipleAccountsError)
+
+	if
+		FFlagEnablePlayStationMultipleAccountsError
+		and isPlayStationPlatform(platformAccountName) -- inferred equivalent call
+		and p == LoginErrorCodes.MultipleUsersPerCredential
+	then
+		return true
+	end
+
+	return false
+end
+
+return GetLoginByCredentialSsoErrorMessage_2

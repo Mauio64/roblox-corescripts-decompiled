@@ -2,6 +2,8 @@ local parent = script:FindFirstAncestor("DataHydration").Parent
 
 local HttpService = game:GetService("HttpService")
 
+local FFlagPresenceRefetchTelemetryRequestId = require(parent.SharedFlags.FFlagPresenceRefetchTelemetryRequestId)
+
 local SocialLuaAnalytics = require(parent.SocialLuaAnalytics)
 local LoggingProtocol = require(parent.LoggingProtocol)
 
@@ -54,7 +56,11 @@ end
 
 local FriendsRequestTelemetry = {}
 
-function FriendsRequestTelemetry.generateRequestId()
+function FriendsRequestTelemetry.generateRequestId(flag: boolean?)
+	if FFlagPresenceRefetchTelemetryRequestId and flag then
+		return string.format("friends-sort-refetch-%s", HttpService:GenerateGUID(false))
+	end
+
 	return string.format("friends-sort-%s", HttpService:GenerateGUID(false))
 end
 

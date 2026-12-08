@@ -1,10 +1,1 @@
-local MessageBusService = game:GetService("MessageBusService")
-local messageId = MessageBusService:GetMessageId("SystemTheme", "systemThemeSetThemeOverride")
-
-local module = require("@luauforge/bundled/fQD")
-
-return function()
-	if module() then
-		MessageBusService:Publish(messageId, { ThemeOverride = nil })
-	end
-end
+return require("@luauforge/bundled/fQD")

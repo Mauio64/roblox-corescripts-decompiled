@@ -11,6 +11,7 @@ return {
 	},
 	LayoutMode = { Vertical = "vertical", Horizontal = "horizontal" },
 	RowLayoutMode = { Compact = "compact", Wide = "wide" },
+	RowSize = { XSmall = "xsmall", Small = "small", Medium = "medium" },
 	ButtonTypes = {
 		Accept = "Accept",
 		Add = "Add",
@@ -38,7 +39,11 @@ return {
 		FromQR = "FromQR",
 		FromExperience = "FromExperience",
 		OffNetworkFriendRequest = "OffNetworkFriendRequest",
-		Loading = "Loading"
+		Loading = "Loading",
+		NewFriend = "NewFriend",
+		SchoolMemberList = "SchoolMemberList",
+		FollowingUser = "FollowingUser",
+		FollowingMe = "FollowingMe"
 	},
 	Joinability = { Joinable = "Joinable", NotJoinable = "NotJoinable" }
 }

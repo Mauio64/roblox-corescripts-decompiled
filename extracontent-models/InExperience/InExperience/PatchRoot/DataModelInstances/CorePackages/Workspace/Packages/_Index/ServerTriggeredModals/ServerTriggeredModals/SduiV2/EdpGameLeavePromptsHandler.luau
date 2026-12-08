@@ -13,6 +13,7 @@ local isPinShortcutAvailable = require(script.Parent.isPinShortcutAvailable)
 local isCustomAppEntryPointAutoJoinAvailable = require(script.Parent.isCustomAppEntryPointAutoJoinAvailable)
 local isRecentInstall = require(script.Parent.isRecentInstall)
 local getOsInfo = require(script.Parent.getOsInfo)
+local consumeCoplaySession = require(script.Parent.consumeCoplaySession)
 local RobloxAppHooks = require(parent.RobloxAppHooks)
 local useLocalUserId = RobloxAppHooks.useLocalUserId
 local getAppFeaturePolicies = UniversalAppPolicy.getAppFeaturePolicies
@@ -31,9 +32,12 @@ local defineFastFlag = game:DefineFastFlag("AvoidShowingMobileUpsellDialogOnDesk
 local defineFastFlag2 = game:DefineFastFlag("PassInPinShortcutTargetDestinationToUpsellResolver", false)
 local FFlagEdpGameLeavePromptsPassIsRecentInstall = SharedFlags.FFlagEdpGameLeavePromptsPassIsRecentInstall
 local FFlagEdpGameLeavePromptsPassOsVersion = SharedFlags.FFlagEdpGameLeavePromptsPassOsVersion
+local FFlagEdpGameLeavePromptsPassIsCoplaySession = SharedFlags.FFlagEdpGameLeavePromptsPassIsCoplaySession
 
 local function EdpGameLeavePromptsHandler(p)
-	local state, setState = React.useState(0)
+	local state, setState = React.useState({ count = 0 })
+	local count = state.count
+	local coplaySession = state.coplaySession
 	local v = React.useMemo(isPinShortcutAvailable, {})
 	local v2 = React.useMemo(function()
 		return FFlagEdpGameLeavePromptsPassCustomAppEntryPointAutoJoin and isCustomAppEntryPointAutoJoinAvailable()
@@ -87,8 +91,20 @@ local function EdpGameLeavePromptsHandler(p)
 			v6.osMajorVersion = v3.osMajorVersion
 		end
 
-		if FFlagEdpGameLeavePromptsPassIsRecentInstall and state > 0 then
+		if FFlagEdpGameLeavePromptsPassIsRecentInstall and count > 0 then
 			v6.isRecentInstall = tostring(isRecentInstall(v4))
+		end
+
+		if FFlagEdpGameLeavePromptsPassIsCoplaySession and count > 0 then
+			local v7
+
+			if coplaySession == nil or coplaySession.universeId ~= v6.universeId then
+				v7 = false
+			else
+				v7 = coplaySession.isCoplaySession
+			end
+
+			v6.isCoplaySession = tostring(v7)
 		end
 
 		if defineFastFlag2 and FFlagAddPinExperienceTargetDestinationGUACPolicy then
@@ -96,7 +112,7 @@ local function EdpGameLeavePromptsHandler(p)
 		end
 
 		return v6
-	end, { p.universeId, v, v2, v5, v4, state })
+	end, { p.universeId, v, v2, v5, v4, count, coplaySession })
 
 	React.useEffect(function()
 		if not (p.universeId ~= nil and (FFlagEdpGameLeavePromptsPassPinShortcutAvailable or v)) then
@@ -106,8 +122,20 @@ local function EdpGameLeavePromptsHandler(p)
 		local subscriber = messageBus.Subscriber.new()
 		local messageId = messageBus.getMessageId("Game", "onGameLeave")
 		subscriber:subscribe({ mid = messageId, validateParams = t.table }, function()
-			setState(function(p2: number)
-				return p2 + 1
+			local universeId = p.universeId
+
+			local coplaySession2 = FFlagEdpGameLeavePromptsPassIsCoplaySession
+				and {
+					universeId = universeId,
+					isCoplaySession = consumeCoplaySession(universeId)
+				}
+				or nil
+
+			setState(function(p2)
+				return {
+					count = p2.count + 1,
+					coplaySession = coplaySession2
+				}
 			end)
 		end)
 
@@ -116,13 +144,13 @@ local function EdpGameLeavePromptsHandler(p)
 		end
 	end, { v, p.universeId })
 
-	if state == 0 or clientAttributes == nil then
+	if count == 0 or clientAttributes == nil then
 		return nil
 	end
 
 	if FFlagEdpGameLeavePromptsPassPinShortcutAvailable or v then
 		return React.createElement(promptsHandler, {
-			key = "EdpPrompts" .. tostring(state),
+			key = "EdpPrompts" .. tostring(count),
 			entryPoint = PromptsEntryPoint.ExperienceDetailsPageSessionEnd,
 			clientAttributes = clientAttributes
 		})

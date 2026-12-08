@@ -71,8 +71,8 @@ function v5.shareUrl(p2, p3)
 	p2.messageBus.publish(p2.EXTERNAL_CONTENT_SHARING_SHARE_URL_DESCRIPTOR, p3)
 end
 
-function v5.shareImage(p2, p3)
-	p2.messageBus.publish(p2.EXTERNAL_CONTENT_SHARING_SHARE_IMAGE_DESCRIPTOR, p3)
+function v5:shareImage(p3)
+	self.messageBus.publish(self.EXTERNAL_CONTENT_SHARING_SHARE_IMAGE_DESCRIPTOR, p3)
 end
 
 function v5.shareVideo(p2, p3)

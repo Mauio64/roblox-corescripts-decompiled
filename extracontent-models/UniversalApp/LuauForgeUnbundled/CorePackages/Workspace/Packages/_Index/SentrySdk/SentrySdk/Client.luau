@@ -89,7 +89,7 @@ function class.new(p2, p3, p4)
 end
 
 function class:_buildDebugMeta()
-	local v5 = LUAUFORGE_SENTRY_DEBUG_IDS
+	local v5 = LUAUWEAVE_SENTRY_DEBUG_IDS
 
 	if type(v5) ~= "table" then
 		return nil

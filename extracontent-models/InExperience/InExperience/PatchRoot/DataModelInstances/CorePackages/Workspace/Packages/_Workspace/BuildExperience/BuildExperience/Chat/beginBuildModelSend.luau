@@ -7,6 +7,27 @@ local FFlagBuildExperienceAdvancedPreviewSpecs = SharedFlags.FFlagBuildExperienc
 require(parent.DataHydration.CreatorCredit)
 require(BuildExperience.Stores.GetBuildModelSelectionStore.createBuildModelSelectionStore)
 local chatConstants = require(script.Parent.chatConstants)
+local FFlagBuildExperiencePaywallBlockTelemetry = require(BuildExperience.Flags.FFlagBuildExperiencePaywallBlockTelemetry)
+
+local function withModelTier(blockDetails, tier)
+	if blockDetails ~= nil and blockDetails.modelTier ~= nil then
+		tier = blockDetails.modelTier
+	end
+
+	local requiredRobux
+
+	if blockDetails ~= nil then
+		requiredRobux = blockDetails.requiredRobux
+	end
+
+	local availableRobux
+
+	if blockDetails ~= nil then
+		availableRobux = blockDetails.availableRobux
+	end
+
+	return { modelTier = tier, requiredRobux = requiredRobux, availableRobux = availableRobux }
+end
 
 local function isAvailable(p, p2): boolean -- 2 equivalent calls inferred from this helper
 	if p == nil then
@@ -156,7 +177,12 @@ local function beginBuildModelSend(data, p, p2, p3)
 					kind = "setup",
 					errorCode = errorCode,
 					reason = reason,
-					setupError = setupError
+					setupError = setupError,
+					blockDetails = FFlagBuildExperiencePaywallBlockTelemetry and setupError ~= nil and setupError.fundingReason ~= nil and setupError.fundingDetails == nil and {
+						modelTier = sendConfiguration.tier,
+						requiredRobux = nil,
+						availableRobux = nil
+					} or nil
 				}
 			else
 				v5 = data2
@@ -199,21 +225,28 @@ local function beginBuildModelSend(data, p, p2, p3)
 					return nil, { kind = "quota" }
 				end
 
-				if not v8.allowed then
-					return
-						nil,
-						{
-							kind = "denied",
-							errorCode = CreatorAgentChat.ErrorCodes.OutOfCredits,
-							reason = v8.reason
-						}
-				end
+				if v8.allowed then
+					if isAvailable(data2.getModels(false), frozen.tier) then -- inferred equivalent call
+						return frozen, nil
+					end
 
-				if isAvailable(data2.getModels(false), frozen.tier) then -- inferred equivalent call
-					return frozen, nil
-				end
+					return nil, { kind = "unavailable" }
+				else
+					local v9 = {
+						kind = "denied",
+						errorCode = CreatorAgentChat.ErrorCodes.OutOfCredits,
+						reason = v8.reason,
+						blockDetails = 0
+					}
+					local blockDetails
 
-				return nil, { kind = "unavailable" }
+					if FFlagBuildExperiencePaywallBlockTelemetry then
+						blockDetails = withModelTier(v8.blockDetails, frozen.tier)
+					end
+
+					v9.blockDetails = blockDetails
+					return nil, v9
+				end
 			end
 		end,
 		isCurrent = isCurrent,

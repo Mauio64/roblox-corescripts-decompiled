@@ -29,6 +29,7 @@ local generateDummyFriends = require("@game/CorePackages/Workspace/Packages/_Ind
 local FFlagFilterOutDeletedAccountsGameInvites = require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Flags/FFlagFilterOutDeletedAccountsGameInvites")
 
 local fFlagGameInviteOpenModalWithoutBlockingOnCanPrompt = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsMenu/SharedFlags").FFlagGameInviteOpenModalWithoutBlockingOnCanPrompt
+local fFlagGameInviteHidePresenceOnLegacyList = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsMenu/SharedFlags").FFlagGameInviteHidePresenceOnLegacyList
 
 local userModel = UserLib.Models.UserModel
 local v5 = {
@@ -87,6 +88,7 @@ return function(props)
 
 				local v14 = userModel.PresenceType.OFFLINE
 				local lastLocation = nil
+				local v15 = nil
 
 				for k2, onlineFriend in v11.onlineFriends do
 					if item == onlineFriend.id then
@@ -105,6 +107,12 @@ return function(props)
 						end
 
 						lastLocation = onlineFriend.presence.lastLocation
+
+						if fFlagGameInviteHidePresenceOnLegacyList then
+							local universeId = onlineFriend.presence.universeId
+							v15 = if universeId ~= nil then tostring(universeId) else nil
+						end
+
 						break
 					end
 				end
@@ -114,18 +122,19 @@ return function(props)
 						(not FFlagFilterOutDeletedAccountsGameInvites or userProfile.names.username ~= Constants.NameAccountDeleted)
 						and userProfile.id == item
 					then
-						local v17 = {
+						local v18 = {
 							id = item,
 							presence = v14,
 							lastLocation = lastLocation,
+							universeId = v15,
 							displayName = userProfile.names.combinedName,
 							name = userProfile.names.username,
 							friendRank = 0
 						}
 
-						local v18 = if v6 or SortInvitesByScoreIXP.FFlagSortInvitesByScoreEnabledForAll then p2 and p2[item] else nil
-						v17.friendRank = v18
-						table.insert(v13, v17)
+						local v19 = if v6 or SortInvitesByScoreIXP.FFlagSortInvitesByScoreEnabledForAll then p2 and p2[item] else nil
+						v18.friendRank = v19
+						table.insert(v13, v18)
 						break
 					end
 				end

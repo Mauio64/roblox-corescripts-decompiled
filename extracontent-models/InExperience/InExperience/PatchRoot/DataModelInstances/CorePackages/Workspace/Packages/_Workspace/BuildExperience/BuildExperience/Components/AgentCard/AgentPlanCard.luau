@@ -11,6 +11,8 @@ local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 local AgentCard = require(script.Parent.AgentCard)
 local AgentCardActions = require(script.Parent.AgentCardActions)
 local getMarkdownRendererProps = require(BuildExperience.utils.getMarkdownRendererProps)
+
+local FFlagBuildExperienceMarkdownCommonMarkProfile = require(BuildExperience.Flags.FFlagBuildExperienceMarkdownCommonMarkProfile)
 local ChatCardPriority = require(BuildExperience.Components.Chat.ChatCardEmphasis.ChatCardPriority)
 local useChatCardEmphasis = require(BuildExperience.Components.Chat.ChatCardEmphasis.useChatCardEmphasis)
 local FFlagBuildExperienceChatCardEmphasis = require(BuildExperience.Flags.FFlagBuildExperienceChatCardEmphasis)
@@ -66,7 +68,8 @@ local function AgentPlanSheet(props)
 							tag = "size-full-0 auto-y text-body-medium content-emphasis",
 							testId = `{props.testId}-text-content`
 						},
-						MarkdownRendererProps = markdownRendererProps
+						MarkdownRendererProps = markdownRendererProps,
+						ParserProfile = FFlagBuildExperienceMarkdownCommonMarkProfile and "CommonMark" or nil
 					})
 				}
 			)

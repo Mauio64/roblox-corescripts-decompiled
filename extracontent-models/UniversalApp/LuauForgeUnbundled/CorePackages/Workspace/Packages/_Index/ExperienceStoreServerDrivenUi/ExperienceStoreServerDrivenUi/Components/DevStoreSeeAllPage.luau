@@ -19,6 +19,13 @@ else
 end
 
 local fetchDevStoreSeeAllPageIfNeeded = require("@game/CorePackages/Workspace/Packages/_Index/ExperienceStoreServerDrivenUi/ExperienceStoreServerDrivenUi/Api/fetchDevStoreSeeAllPageIfNeeded")
+
+local FFlagDevStoreSeeAllPersonalizedRecommendationsEntryPoint = require("@game/CorePackages/Workspace/Packages/_Index/ExperienceStoreServerDrivenUi/ExperienceStoreServerDrivenUi/Flags/FFlagDevStoreSeeAllPersonalizedRecommendationsEntryPoint")
+
+local useAppPolicy = if FFlagDevStoreSeeAllPersonalizedRecommendationsEntryPoint then require("@game/CorePackages/Workspace/Packages/_Workspace/ExperienceStoreServerDrivenUi/UniversalAppPolicy").useAppPolicy else nil
+
+local v5 = if FFlagDevStoreSeeAllPersonalizedRecommendationsEntryPoint then require("@game/CorePackages/Workspace/Packages/_Index/ExperienceStoreServerDrivenUi/ExperienceStoreServerDrivenUi/Components/PersonalizedRecommendationsHeaderMenu") else nil
+
 local getDevStoreSeeAllPageKey = require("@game/CorePackages/Workspace/Packages/_Index/ExperienceStoreServerDrivenUi/ExperienceStoreServerDrivenUi/Utils/getDevStoreSeeAllPageKey")
 
 local function getFromPropsOrNavigationParams(p2, p3)
@@ -28,19 +35,29 @@ end
 local function DevStoreSeeAllPage(props)
 	local universeId = props.universeId or props.navigation and props.navigation.getParam("universeId")
 
-	local v5 = getDevStoreSeeAllPageKey(universeId)
-	local v6 = useLocalization({ pageTitle = "Feature.GameDetails.Label.Store" })
-	local v7
+	local v6 = getDevStoreSeeAllPageKey(universeId)
+	local v7 = useLocalization({ pageTitle = "Feature.GameDetails.Label.Store" })
+	local v8
+
+	if FFlagDevStoreSeeAllPersonalizedRecommendationsEntryPoint then
+		v8 = useAppPolicy(function(p2)
+			return p2.getShowInContextPersonalizedRecommendationsExperienceDetailsStore()
+		end)
+	else
+		v8 = false
+	end
+
+	local v9
 
 	if fFlagSplitPaneDevStoreSeeAllSupportRegion then
-		v7 = React.useContext(paneHostContext)
+		v9 = React.useContext(paneHostContext)
 	end
 
 	local pageTimer = props.pageTimer or props.navigation and props.navigation.getParam("pageTimer")
 
-	local v8 = React.useMemo(function()
+	local v10 = React.useMemo(function()
 		return pageTimer or sduiLoadTimer.createLoadTimer("DevStoreSeeAll")
-	end, { v5, pageTimer })
+	end, { v6, pageTimer })
 
 	if fFlagSduiErrorPaths then
 		React.useMemo(function()
@@ -48,19 +65,19 @@ local function DevStoreSeeAllPage(props)
 				return nil
 			end
 
-			local sduiClientPageScope = getSduiClientPageScope(v5)
+			local sduiClientPageScope = getSduiClientPageScope(v6)
 			sduiClientPageScope.set("devStoreSectionsFired", {})
 			return sduiClientPageScope
-		end, { v5, v8, universeId })
+		end, { v6, v10, universeId })
 	end
 
 	React.useEffect(function()
 		if universeId then
-			fetchDevStoreSeeAllPageIfNeeded(universeId, v8)
+			fetchDevStoreSeeAllPageIfNeeded(universeId, v10)
 		end
-	end, { universeId, v8 })
+	end, { universeId, v10 })
 
-	local v9 = React.useCallback(function()
+	local v11 = React.useCallback(function()
 		if universeId then
 			local loadTimer = sduiLoadTimer.createLoadTimer("DevStoreSeeAll")
 			loadTimer.start("refresh")
@@ -74,12 +91,15 @@ local function DevStoreSeeAllPage(props)
 
 	return React.createElement(sduiPageEntryPoint, {
 		appPage = "DevStoreSeeAll",
-		configKey = v5,
-		pageTimer = v8,
+		configKey = v6,
+		pageTimer = v10,
 		includeNavigationHeaderBar = true,
-		navButtonType = fFlagSplitPaneDevStoreSeeAllSupportRegion and v7 ~= nil and v7.isHostCloseVisible and "none" or nil,
-		pageTitle = v6.pageTitle,
-		refresh = v9,
+		navButtonType = fFlagSplitPaneDevStoreSeeAllSupportRegion and v9 ~= nil and v9.isHostCloseVisible and "none" or nil,
+		pageTitle = v7.pageTitle,
+		refresh = v11,
+		renderUtilities = FFlagDevStoreSeeAllPersonalizedRecommendationsEntryPoint and v8 and function()
+			return React.createElement(v5)
+		end or nil,
 		contentTag = compositionTags.ContentRegion.Body,
 		layoutTag = compositionTags.Layout.Detail
 	})

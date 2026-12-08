@@ -4,10 +4,13 @@ require(parent.React)
 local UserCtaCommon = require(parent.UserCtaCommon)
 local UserCtaAction = UserCtaCommon.Enums.UserCtaAction
 
+local SharedFlags = require(parent.SharedFlags)
+local FFlagCoplayHistoryGameJoinCard = SharedFlags.FFlagCoplayHistoryGameJoinCard
+
 require(script.Parent.Types)
 
-local function buildJoinCardActionsComponent(items, data, callback, callback2)
-	local v = nil
+local function buildJoinCardActionsComponent(items, data, callback, callback2, flag: boolean?)
+	local v = FFlagCoplayHistoryGameJoinCard and flag and { title = data.recentCoplay } or nil
 	local result = {}
 
 	for k, item in items do

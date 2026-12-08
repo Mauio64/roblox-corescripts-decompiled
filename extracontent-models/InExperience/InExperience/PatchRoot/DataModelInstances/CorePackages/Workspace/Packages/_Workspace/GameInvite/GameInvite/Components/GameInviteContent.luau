@@ -4,7 +4,9 @@ local Context = GameInvite.Context
 local parent = GameInvite.Parent
 
 local FriendsMenu = require(parent.FriendsMenu)
+local Foundation = require(parent.Foundation)
 local React = require(parent.React)
+local ReactRoblox = require(parent.ReactRoblox)
 local NotificationsCommon = require(parent.NotificationsCommon)
 local DeviceInfo = NotificationsCommon.DeviceInfo
 local RoactUtils = require(parent.RoactUtils)
@@ -35,13 +37,53 @@ local Loggers = require(parent.Loggers)
 local v = Loggers.Logger:new(script.Name)
 local GetRewardMetadata = require(GameInvite.Requests.GetRewardMetadata)
 local FFlagGameInviteInExpUserListRenderer = require(GameInvite.Flags.FFlagGameInviteInExpUserListRenderer)
-local NotificationsCommon2 = require(parent.NotificationsCommon)
-local isGameInviteJoinForPioneerEnabled = NotificationsCommon2.isGameInviteJoinForPioneerEnabled
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagGameInviteHidePresenceOnLegacyList = SharedFlags3.FFlagGameInviteHidePresenceOnLegacyList
+local isPioneerEnabledLegacyInviteFriendsList = require(GameInvite.utils.isPioneerEnabledLegacyInviteFriendsList)
+local SharedFlags4 = require(parent.SharedFlags)
+local FFlagGameInviteLegacyListJoin = SharedFlags4.FFlagGameInviteLegacyListJoin
+local shouldShowJoinCta = require(GameInvite.utils.shouldShowJoinCta)
+local GameInviteLegacyJoinButton
+
+if FFlagGameInviteLegacyListJoin then
+	GameInviteLegacyJoinButton = require(Components.GameInviteLegacyJoinButton)
+else
+	GameInviteLegacyJoinButton = nil
+end
+
+local useGameInviteJoinCard = require(Components.GameInviteFriendsList.useGameInviteJoinCard)
+require(Components.GameInviteFriendsList.joinFriendFromExperience)
+local GameInvitePresenceHiddenFriendsList
+
+if FFlagGameInviteHidePresenceOnLegacyList then
+	GameInvitePresenceHiddenFriendsList = require(Components.GameInvitePresenceHiddenFriendsList)
+else
+	GameInvitePresenceHiddenFriendsList = nil
+end
 
 local SidePadding = GameInviteConstants.Layout.SidePadding
 local TitleHeight = GameInviteConstants.Layout.TitleHeight
 
+local function GameInviteLegacyJoinCardPortal(p)
+	local v2 = Foundation.Hooks.useOverlay()
+	local joinCard = p.joinCard
+	local cardComponent = joinCard.cardComponent
+
+	if v2 == nil or cardComponent == nil then
+		return nil
+	end
+
+	return ReactRoblox.createPortal({
+		GameInviteLegacyJoinCard = React.createElement(cardComponent, {
+			userId = joinCard.userId,
+			onJoin = p.onJoin,
+			onClose = joinCard.close
+		})
+	}, v2)
+end
+
 local function fn(p)
+	local isGameInviteJoinForPioneerEnabled = NotificationsCommon.isGameInviteJoinForPioneerEnabled
 	local v2 = React.useContext(GameInviteModalLayoutContext)
 	local gameDetailsData = React.useContext(GameDetailsContext)
 	local state, setState = React.useState(nil)
@@ -58,6 +100,37 @@ local function fn(p)
 				end)
 			end
 		end, {})
+	end
+
+	local joinCard, onJoin, renderJoinButton
+
+	if
+		FFlagGameInviteLegacyListJoin
+		and not isGameInviteJoinForPioneerEnabled
+		and isPioneerEnabledLegacyInviteFriendsList()
+	then
+		local gameId = tostring(game.GameId)
+		local jobId = game.JobId
+
+		joinCard = useGameInviteJoinCard(gameId, jobId)
+		local open = joinCard.open
+		local join = joinCard.join
+
+		onJoin = React.useCallback(function(p2)
+			if p2.universeId == gameId then
+				join(p2)
+			end
+		end, { join, gameId })
+
+		renderJoinButton = React.useCallback(function(p2, layoutOrder: number)
+			return React.createElement(GameInviteLegacyJoinButton, {
+				userId = p2.id,
+				universeId = gameId,
+				jobId = jobId,
+				layoutOrder = layoutOrder,
+				onJoin = open
+			})
+		end, { open, gameId, jobId })
 	end
 
 	local v3 = useSelector(function(p2)
@@ -87,9 +160,25 @@ local function fn(p)
 		v8 += v3.statusBarHeight
 	end
 
+	local v9 = {
+		layoutOrder = 3,
+		size = UDim2.new(1, 0, 1, -v6),
+		parentComponentName = GameInviteConstants.ParentComponentName,
+		menuType = FriendMenuType.SingleSelect,
+		gameDetailsData = gameDetailsData,
+		disableSelectionParentManagement = p.disableSelectionParentManagement,
+		renderJoinButton = 0
+	}
+
+	if not (renderJoinButton and shouldShowJoinCta(gameDetailsData)) then
+		renderJoinButton = nil
+	end
+
+	v9.renderJoinButton = renderJoinButton
+
 	local createElement = React.createElement
-	local v9 = { BorderSizePixel = 0, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0) }
-	local v10 = {
+	local v10 = { BorderSizePixel = 0, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0) }
+	local v11 = {
 		UIPadding = React.createElement("UIPadding", {
 			PaddingBottom = UDim.new(0, 8),
 			PaddingTop = UDim.new(0, 8)
@@ -151,7 +240,8 @@ local function fn(p)
 			promptMessage = promptMessage
 		}) or nil,
 		RewardsBanner = 0,
-		FriendsList = 0
+		FriendsList = 0,
+		LegacyJoinCard = 0
 	}
 	local rewardsBanner
 
@@ -162,30 +252,35 @@ local function fn(p)
 		}) or nil
 	end
 
-	v10.RewardsBanner = rewardsBanner
+	v11.RewardsBanner = rewardsBanner
 	local friendsList
 
 	if
-		(FFlagGameInviteInExpUserListRenderer or isGameInviteJoinForPioneerEnabled())
+		(FFlagGameInviteInExpUserListRenderer or isGameInviteJoinForPioneerEnabled)
 		and gameDetailsData.trigger == GameInviteConstants.Triggers.GameMenu
 	then
 		friendsList = React.createElement(GameInviteFriendsListContainer, {
 			layoutOrder = 3,
 			size = UDim2.new(1, 0, 1, -v6)
 		})
+	elseif FFlagGameInviteHidePresenceOnLegacyList and isPioneerEnabledLegacyInviteFriendsList() then
+		friendsList = React.createElement(GameInvitePresenceHiddenFriendsList, v9)
 	else
-		friendsList = React.createElement(FriendsMenuFriendsList, {
-			layoutOrder = 3,
-			size = UDim2.new(1, 0, 1, -v6),
-			parentComponentName = GameInviteConstants.ParentComponentName,
-			menuType = FriendMenuType.SingleSelect,
-			gameDetailsData = gameDetailsData,
-			disableSelectionParentManagement = p.disableSelectionParentManagement
+		friendsList = React.createElement(FriendsMenuFriendsList, v9)
+	end
+
+	v11.FriendsList = friendsList
+	local legacyJoinCard
+
+	if joinCard and onJoin then
+		legacyJoinCard = React.createElement(GameInviteLegacyJoinCardPortal, {
+			joinCard = joinCard,
+			onJoin = onJoin
 		})
 	end
 
-	v10.FriendsList = friendsList
-	return createElement("Frame", v9, v10)
+	v11.LegacyJoinCard = legacyJoinCard
+	return createElement("Frame", v10, v11)
 end
 
 return function(p)

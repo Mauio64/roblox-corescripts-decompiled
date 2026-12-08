@@ -1,5 +1,4 @@
 return {
-	SduiSocialRegister = require("@game/CorePackages/Workspace/Packages/_Index/SocialServerDrivenUi/SocialServerDrivenUi/System/SduiSocialRegister"),
 	OpenProfileQRCodePageBridge = require("@game/CorePackages/Workspace/Packages/_Index/SocialServerDrivenUi/SocialServerDrivenUi/System/OpenProfileQRCodePageBridge"),
 	PymkNavigationBridge = require("@game/CorePackages/Workspace/Packages/_Index/SocialServerDrivenUi/SocialServerDrivenUi/System/PymkNavigationBridge"),
 	SocialSduiComponentWrapper = require("@game/CorePackages/Workspace/Packages/_Index/SocialServerDrivenUi/SocialServerDrivenUi/Components/SocialSduiComponentWrapper/SocialSduiComponentWrapper"),

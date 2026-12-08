@@ -20,9 +20,10 @@ require(script.Enums.PlatformEnum)
 
 return {
 	mountFtuxMenu = function(platform)
-		game.StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
 		local StarterGui = game:GetService("StarterGui")
-		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false)
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
+		local StarterGui2 = game:GetService("StarterGui")
+		StarterGui2:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false)
 		local element = Roact.createElement(
 			LocalizationProvider,
 			{

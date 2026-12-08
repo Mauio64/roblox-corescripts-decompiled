@@ -43,10 +43,8 @@ local SharedFlags5 = require(parent.SharedFlags)
 local FFlagLuaAppPlayButtonWizardCloseDelay = SharedFlags5.FFlagLuaAppPlayButtonWizardCloseDelay
 local SharedFlags6 = require(parent.SharedFlags)
 local FIntLuaAppPlayButtonWizardCloseDelayMs = SharedFlags6.FIntLuaAppPlayButtonWizardCloseDelayMs
-local SharedFlags7 = require(parent.SharedFlags)
-local FFlagLuaAppDemoModePlayButtonTelemetry = SharedFlags7.FFlagLuaAppDemoModePlayButtonTelemetry
 local v = FFlagLuaAppPlayButtonAmpAgeCheckFlow and "gameJoinAgeCheckRequired" or nil
-return function(p, universeId, p2, pageName: string?)
+return function(p, universeId, callback, pageName: string?)
 	local v2 = useRoactService(RoactNetworking)
 	local v3 = useRoactService(AppEventIngestService)
 
@@ -65,9 +63,9 @@ return function(p, universeId, p2, pageName: string?)
 	local v7
 
 	if FFlagLuaAppParentApprovedExperiences then
-		v7, v6 = useContextualParentalControlsUpsell(universeId, p2, pageName)
+		v7, v6 = useContextualParentalControlsUpsell(universeId, callback, pageName)
 	else
-		v7 = useContextualParentalControlsUpsell(universeId, p2, pageName)
+		v7 = useContextualParentalControlsUpsell(universeId, callback, pageName)
 	end
 
 	local v8
@@ -81,94 +79,76 @@ return function(p, universeId, p2, pageName: string?)
 	end
 
 	local useCallback = React.useCallback
-	local function fn(p3, p4: string?)
-		if
-			p
-			and (p.playabilityStatus == PlayabilityStatusEnum.ContextualPlayabilityUnverifiedSeventeenPlusUser or p.playabilityStatus == PlayabilityStatusEnum.ContextualPlayabilityAgeRecommendationParentalControls or FFlagLuaAppPlayButtonAmpAgeCheckFlow and p.playabilityStatus == PlayabilityStatusEnum.ContextualPlayabilityAgeCheckRequired or FFlagLuaAppParentApprovedExperiences and p.playabilityStatus == PlayabilityStatusEnum.ContextualPlayabilityRequireParentApproval)
+	local function fn(p2, p3: string?)
+		if not p then
+			callback(p2, p3)
+		elseif
+			(p.playabilityStatus == PlayabilityStatusEnum.ContextualPlayabilityUnverifiedSeventeenPlusUser or p.playabilityStatus == PlayabilityStatusEnum.ContextualPlayabilityAgeRecommendationParentalControls or FFlagLuaAppPlayButtonAmpAgeCheckFlow and p.playabilityStatus == PlayabilityStatusEnum.ContextualPlayabilityAgeCheckRequired or FFlagLuaAppParentApprovedExperiences and p.playabilityStatus == PlayabilityStatusEnum.ContextualPlayabilityRequireParentApproval)
 			and not GetFFlagLuaAppFetchPlayabilityKillSwitch()
 		then
-			local v9 = p4
-			local v10 = p4
-			v4(FetchGamePlayabilityAndProductInfo.Fetch(v2, universeId)):andThen(function(p5)
+			v4(FetchGamePlayabilityAndProductInfo.Fetch(v2, universeId)):andThen(function(p4)
 				if
-					p5 == PlayabilityStatusEnum.ContextualPlayabilityUnverifiedSeventeenPlusUser
+					p4 == PlayabilityStatusEnum.ContextualPlayabilityUnverifiedSeventeenPlusUser
 					or FFlagLuaAppPlayButtonAmpAgeCheckFlow
-					and p5 == PlayabilityStatusEnum.ContextualPlayabilityAgeCheckRequired
+					and p4 == PlayabilityStatusEnum.ContextualPlayabilityAgeCheckRequired
 				then
 					if FFlagLuaAppPlayButtonAmpAgeCheckFlow then
-						local v11
+						local v9
 
 						if pageName then
-							v11 = `{v}-{pageName}`
+							v9 = `{v}-{pageName}`
 						else
-							v11 = v
+							v9 = v
 						end
 
-						local v12
+						local v10
 
 						if FFlagLuaAppPlayButtonWizardCloseDelay then
-							v12 = delayedAmpWizardCompletionCallbackOverride(v8, FIntLuaAppPlayButtonWizardCloseDelayMs)
+							v10 = delayedAmpWizardCompletionCallbackOverride(v8, FIntLuaAppPlayButtonWizardCloseDelayMs)
 						end
 
 						v4(OpenAmpWizardContainer(
 							FStringLuaAppPlayButtonAgeCheckAmpFeatureName,
 							v8,
 							nil,
-							v11,
+							v9,
 							nil,
 							FStringLuaAppPlayButtonAgeCheckAmpNameSpace,
 							nil,
 							nil,
-							v12
+							v10
 						))
 					else
 						v4(OpenAgeVerificationModal(universeId))
 					end
 
 					v5(FFlagLuaAppPlayButtonAmpAgeCheckFlow and "AgeCheckRequired" or "AgeVerificationUnverifiedSeventeenPlusUser")
-				elseif p5 == PlayabilityStatusEnum.ContextualPlayabilityAgeRecommendationParentalControls then
-					v7()
-				elseif
-					FFlagLuaAppParentApprovedExperiences
-					and p5 == PlayabilityStatusEnum.ContextualPlayabilityRequireParentApproval
-				then
-					local v11
-
-					if FFlagLuaAppDemoModePlayButtonTelemetry then
-						v11 = v9
-					end
-
-					v6(p3, v11)
 				else
-					local v11
-
-					if FFlagLuaAppDemoModePlayButtonTelemetry then
-						v11 = v9
+					if p4 == PlayabilityStatusEnum.ContextualPlayabilityAgeRecommendationParentalControls then
+						v7()
+						return
 					end
 
-					p2(p3, v11)
+					if
+						FFlagLuaAppParentApprovedExperiences
+						and p4 == PlayabilityStatusEnum.ContextualPlayabilityRequireParentApproval
+					then
+						v6(p2, p3)
+						return
+					end
+
+					callback(p2, p3)
 
 					v5("GameLaunch")
 				end
 			end):catch(function()
-				local v11
-
-				if FFlagLuaAppDemoModePlayButtonTelemetry then
-					v11 = v10
-				end
-
-				p2(p3, v11)
+				callback(p2, p3)
 
 				v5("GameLaunch")
 			end)
-			return
+		else
+			callback(p2, p3)
 		end
-
-		if not FFlagLuaAppDemoModePlayButtonTelemetry then
-			p4 = nil
-		end
-
-		p2(p3, p4)
 	end
 
 	local v9
@@ -193,7 +173,7 @@ return function(p, universeId, p2, pageName: string?)
 		v2,
 		universeId,
 		p,
-		p2,
+		callback,
 		v5,
 		v7,
 		v9,

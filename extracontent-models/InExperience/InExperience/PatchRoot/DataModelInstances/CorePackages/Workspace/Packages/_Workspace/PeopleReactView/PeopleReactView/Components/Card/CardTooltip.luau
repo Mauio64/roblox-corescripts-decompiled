@@ -3,8 +3,6 @@ local parent = PeopleReactView.Parent
 
 local React = require(parent.React)
 
-local PeopleService = require(parent.PeopleService)
-
 local RobloxAppEnums = require(parent.RobloxAppEnums)
 local RobloxAppHooks = require(parent.RobloxAppHooks)
 local useDeviceOrientation = RobloxAppHooks.useDeviceOrientation
@@ -23,26 +21,20 @@ local View = Foundation.View
 
 local Constants = require(PeopleReactView.Constants)
 
-local getFFlagFixPeoplePageCardTooltip = PeopleService.getService("Flags").GetFFlagFixPeoplePageCardTooltip
-
 local function CardTooltip(p)
 	local v = useTokens()
 
-	local size = UDim2.fromScale(1.75, 0)
+	local v2 = useDeviceOrientation() == RobloxAppEnums.DeviceOrientationMode.Portrait
 
-	if getFFlagFixPeoplePageCardTooltip() then
-		local v2 = useDeviceOrientation() == RobloxAppEnums.DeviceOrientationMode.Portrait
+	local size = React.useMemo(function()
+		if v2 then
+			return (UDim2.fromScale(1, 0))
+		end
 
-		size = React.useMemo(function()
-			if v2 then
-				return (UDim2.fromScale(1, 0))
-			end
+		return (UDim2.fromScale(1.75, 0))
+	end, { v2 })
 
-			return (UDim2.fromScale(1.75, 0))
-		end, { v2 })
-	end
-
-	local v2 = useLocalization({
+	local v3 = useLocalization({
 		title = Constants.PEOPLEPAGE.CARD_TOOLTIP.LOCALIZED_STRINGS.BUY_WHAT_THEYRE_WEARING,
 		description = Constants.PEOPLEPAGE.CARD_TOOLTIP.LOCALIZED_STRINGS.SELECT_AVATAR_TO_CHECKOUT_ITEMS,
 		secondaryDescription = Constants.PEOPLEPAGE.CARD_TOOLTIP.LOCALIZED_STRINGS.SELECT_USERNAME_TO_VIEW_PROFILE,
@@ -62,21 +54,21 @@ local function CardTooltip(p)
 		}, {
 			Title = React.createElement(Text, {
 				tag = "size-full-0 auto-y text-title-large content-inverse-emphasis text-align-x-left text-wrap",
-				Text = v2.title,
+				Text = v3.title,
 				LayoutOrder = 1
 			}),
 			Description = React.createElement(Text, {
 				tag = "size-full-0 auto-y text-body-medium content-inverse-default text-align-x-left text-wrap",
-				Text = v2.description,
+				Text = v3.description,
 				LayoutOrder = 2
 			}),
 			SecondaryDescription = React.createElement(Text, {
 				tag = "size-full-0 auto-y text-body-medium content-inverse-default text-align-x-left text-wrap",
-				Text = v2.secondaryDescription,
+				Text = v3.secondaryDescription,
 				LayoutOrder = 3
 			}),
 			Action = React.createElement(Button, {
-				text = v2.ok,
+				text = v3.ok,
 				size = InputSize.Medium,
 				width = UDim.new(1, 0),
 				variant = ButtonVariant.Emphasis,

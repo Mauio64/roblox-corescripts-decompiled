@@ -13,6 +13,8 @@ local FFlagBuildExperienceManageGamePass = SharedFlags.FFlagBuildExperienceManag
 local FFlagBuildExperienceManageSubscription = SharedFlags.FFlagBuildExperienceManageSubscription
 
 require(script.Parent.chatTypes)
+local chatConstants = require(script.Parent.chatConstants)
+require(script.Parent.beginBuildModelSend)
 local askUserController = require(script.Parent.askUserController)
 local clientDataModelController = require(script.Parent.clientDataModelController)
 local clientLogsController = require(script.Parent.clientLogsController)
@@ -49,9 +51,12 @@ end
 local unifiedMonetizationTool = require(script.Parent.unifiedMonetizationTool)
 local createPromptLifecycleTelemetry = require(BuildExperience.Telemetry.createPromptLifecycleTelemetry)
 local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
-local FFlagBuildEventsUpdate1 = require(BuildExperience.Flags.FFlagBuildEventsUpdate1)
 local FFlagBuildExperienceHistoryPollTelemetry = SharedFlags.FFlagBuildExperienceHistoryPollTelemetry
 local FFlagBuildExperienceChatOpenId = require(BuildExperience.Flags.FFlagBuildExperienceChatOpenId)
+
+local FFlagBuildExperiencePaywallBlockTelemetry = require(BuildExperience.Flags.FFlagBuildExperiencePaywallBlockTelemetry)
+
+local FFlagBuildExperiencePromptIsInExperienceTelemetry = require(BuildExperience.Flags.FFlagBuildExperiencePromptIsInExperienceTelemetry)
 
 local StudioAskUserTool = CreatorAgentChat.StudioAskUserTool
 local StudioClientDataModelTools = CreatorAgentChat.StudioClientDataModelTools
@@ -123,7 +128,9 @@ local function resolvePromptFailure(data, data2)
 			outOfCreditsReason = nil,
 			isContentPolicy = false,
 			setupStage = data2.stage,
-			requestFailure = 0
+			requestFailure = 0,
+			fundingReason = 0,
+			fundingDetails = 0
 		}
 		local requestFailure
 
@@ -132,6 +139,20 @@ local function resolvePromptFailure(data, data2)
 		end
 
 		v6.requestFailure = requestFailure
+		local fundingReason
+
+		if FFlagBuildExperiencePaywallBlockTelemetry then
+			fundingReason = data2.fundingReason
+		end
+
+		v6.fundingReason = fundingReason
+		local fundingDetails
+
+		if FFlagBuildExperiencePaywallBlockTelemetry then
+			fundingDetails = data2.fundingDetails
+		end
+
+		v6.fundingDetails = fundingDetails
 		return v6
 	else
 		if data.status ~= "failed" then
@@ -142,7 +163,8 @@ local function resolvePromptFailure(data, data2)
 			errorCode = data.errorCode,
 			outOfCreditsReason = 0,
 			isContentPolicy = 0,
-			requestFailure = 0
+			requestFailure = 0,
+			fundingDetails = 0
 		}
 		local outOfCreditsReason
 
@@ -166,7 +188,28 @@ local function resolvePromptFailure(data, data2)
 		end
 
 		v6.requestFailure = requestFailure
+		local fundingDetails
+
+		if FFlagBuildExperiencePaywallBlockTelemetry then
+			fundingDetails = data.fundingDetails
+		end
+
+		v6.fundingDetails = fundingDetails
 		return v6
+	end
+end
+
+local function addFundingTelemetryParameters(p, modelTier: string?, requiredRobux: number?, availableRobux: number?) -- 3 equivalent calls inferred from this helper
+	if modelTier ~= nil then
+		p.modelTier = modelTier
+	end
+
+	if requiredRobux ~= nil then
+		p.requiredRobux = tostring(requiredRobux)
+	end
+
+	if availableRobux ~= nil then
+		p.availableRobux = tostring(availableRobux)
 	end
 end
 
@@ -179,12 +222,29 @@ local function getPromptFailureTelemetryParameters(promptFailure)
 		promptFailureTelemetryParameters.errorCode = tostring(promptFailure.errorCode)
 	end
 
-	if promptFailure.outOfCreditsReason ~= nil then
+	if promptFailure.outOfCreditsReason == nil then
+		if FFlagBuildExperiencePaywallBlockTelemetry and promptFailure.fundingReason ~= nil then
+			promptFailureTelemetryParameters.outOfCreditsReason = promptFailure.fundingReason
+		end
+	else
 		promptFailureTelemetryParameters.outOfCreditsReason = promptFailure.outOfCreditsReason
 	end
 
 	if promptFailure.setupStage ~= nil then
 		promptFailureTelemetryParameters.setupStage = promptFailure.setupStage
+	end
+
+	if FFlagBuildExperiencePaywallBlockTelemetry then
+		local fundingDetails = promptFailure.fundingDetails
+
+		if fundingDetails ~= nil then
+			addFundingTelemetryParameters( -- inferred equivalent call
+				promptFailureTelemetryParameters,
+				fundingDetails.model,
+				fundingDetails.requiredRobux,
+				fundingDetails.availableRobux
+			)
+		end
 	end
 
 	return promptFailureTelemetryParameters
@@ -488,14 +548,16 @@ function CreatorAgentChat_2.createLiveAssistantTurn(data, prompt, callback, p, c
 
 	local v9 = false
 	local function handleReceived(turnId: number?)
-		if FFlagBuildEventsUpdate1 and not v9 then
+		if not v9 then
 			sendBuildExperienceEvent("SEND_PROMPT_RECIEVED", {
 				universeId = universeId,
 				placeId = data.placeId,
 				conversationId = data.getCasSessionId(),
 				chatOpenId = chatOpenId,
 				turnId = turnId
-			})
+			}, FFlagBuildExperiencePromptIsInExperienceTelemetry and {
+				isInExperience = game.GameId == 0 and "false" or "true"
+			} or nil)
 		end
 
 		if callback3 ~= nil then
@@ -504,15 +566,19 @@ function CreatorAgentChat_2.createLiveAssistantTurn(data, prompt, callback, p, c
 	end
 
 	local fn = FFlagBuildExperienceLibrary and callback4 ~= nil and function()
-		if FFlagBuildEventsUpdate1 then
-			v9 = true
-			sendBuildExperienceEvent("SEND_PROMPT_RECIEVED", {
+		v9 = true
+		sendBuildExperienceEvent(
+			"SEND_PROMPT_RECIEVED",
+			{
 				universeId = universeId,
 				placeId = data.placeId,
 				conversationId = data.getCasSessionId(),
 				chatOpenId = chatOpenId
-			})
-		end
+			},
+			FFlagBuildExperiencePromptIsInExperienceTelemetry and {
+				isInExperience = game.GameId == 0 and "false" or "true"
+			} or nil
+		)
 
 		callback4()
 	end or nil
@@ -542,6 +608,10 @@ function CreatorAgentChat_2.createLiveAssistantTurn(data, prompt, callback, p, c
 				local agentTurnFailureTelemetryParameters = getAgentTurnFailureTelemetryParameters(data2) -- inferred equivalent call
 				addLifecycleTelemetryParameters(agentTurnFailureTelemetryParameters, v8.getLifecycleParameters()) -- inferred equivalent call
 
+				if FFlagBuildExperiencePromptIsInExperienceTelemetry then
+					agentTurnFailureTelemetryParameters.isInExperience = game.GameId == 0 and "false" or "true"
+				end
+
 				sendBuildExperienceEvent(
 					"AGENT_TURN_FAILED",
 					{
@@ -569,6 +639,10 @@ function CreatorAgentChat_2.createLiveAssistantTurn(data, prompt, callback, p, c
 				addLifecycleTelemetryParameters(promptFailureTelemetryParameters, v8.getLifecycleParameters()) -- inferred equivalent call
 			end
 
+			if FFlagBuildExperiencePromptIsInExperienceTelemetry then
+				promptFailureTelemetryParameters.isInExperience = game.GameId == 0 and "false" or "true"
+			end
+
 			sendBuildExperienceEvent(
 				"SEND_PROMPT_FAILED",
 				{
@@ -586,10 +660,6 @@ function CreatorAgentChat_2.createLiveAssistantTurn(data, prompt, callback, p, c
 		end
 
 		callback(promptFailure)
-	end
-
-	if not FFlagBuildEventsUpdate1 and callback3 == nil then
-		handleReceived = nil
 	end
 
 	local v12 = {
@@ -724,6 +794,10 @@ function CreatorAgentChat_2.createResumedAssistantTurn(data, p, callback, afterS
 				local agentTurnFailureTelemetryParameters = getAgentTurnFailureTelemetryParameters(state) -- inferred equivalent call
 				agentTurnFailureTelemetryParameters.isResumedTurn = "true"
 
+				if FFlagBuildExperiencePromptIsInExperienceTelemetry then
+					agentTurnFailureTelemetryParameters.isInExperience = game.GameId == 0 and "false" or "true"
+				end
+
 				sendBuildExperienceEvent(
 					"AGENT_TURN_FAILED",
 					{
@@ -747,7 +821,8 @@ function CreatorAgentChat_2.createResumedAssistantTurn(data, p, callback, afterS
 					errorCode = state.errorCode,
 					outOfCreditsReason = 0,
 					isContentPolicy = 0,
-					requestFailure = 0
+					requestFailure = 0,
+					fundingDetails = 0
 				}
 				local outOfCreditsReason
 
@@ -771,6 +846,13 @@ function CreatorAgentChat_2.createResumedAssistantTurn(data, p, callback, afterS
 				end
 
 				v10.requestFailure = requestFailure
+				local fundingDetails
+
+				if FFlagBuildExperiencePaywallBlockTelemetry then
+					fundingDetails = state.fundingDetails
+				end
+
+				v10.fundingDetails = fundingDetails
 			end
 		end
 
@@ -794,7 +876,10 @@ function CreatorAgentChat_2.createResumedAssistantTurn(data, p, callback, afterS
 				conversationId = data.getCasSessionId(),
 				chatOpenId = chatOpenId
 			},
-			{ isResumedTurn = "true" }
+			{
+				isResumedTurn = "true",
+				isInExperience = FFlagBuildExperiencePromptIsInExperienceTelemetry and (game.GameId == 0 and "false" or "true") or nil
+			}
 		)
 	end or nil
 
@@ -880,6 +965,77 @@ function CreatorAgentChat_2.getToolResultFailureComposerError(errorCode: number?
 		isContentPolicy = errorCode == Forbidden,
 		setupStage = nil
 	})
+end
+
+function CreatorAgentChat_2.getAdmissionFailureTelemetryParameters(data, errorCopyKey: string, p: number)
+	local admissionFailureTelemetryParameters = {
+		isContentPolicy = "false",
+		admissionFailure = data == nil and "error" or data.kind,
+		errorCopyKey = errorCopyKey,
+		elapsedMs = tostring(p),
+		receivedResponse = "false",
+		stalled = tostring(chatConstants.PROMPT_STALL_SECONDS * 1000 <= p)
+	}
+
+	if data == nil then
+		admissionFailureTelemetryParameters.failureKind = CreatorAgentChat.RequestFailureKind.Unknown
+		return admissionFailureTelemetryParameters
+	end
+
+	if data.errorCode ~= nil then
+		admissionFailureTelemetryParameters.errorCode = tostring(data.errorCode)
+	end
+
+	if data.reason ~= nil then
+		admissionFailureTelemetryParameters.outOfCreditsReason = data.reason
+	end
+
+	local blockDetails = data.blockDetails
+	local setupError = data.setupError
+
+	if blockDetails == nil then
+		if setupError ~= nil and setupError.fundingDetails ~= nil then
+			local fundingDetails = setupError.fundingDetails
+			addFundingTelemetryParameters( -- inferred equivalent call
+				admissionFailureTelemetryParameters,
+				fundingDetails.model,
+				fundingDetails.requiredRobux,
+				fundingDetails.availableRobux
+			)
+		end
+	else
+		addFundingTelemetryParameters( -- inferred equivalent call
+			admissionFailureTelemetryParameters,
+			blockDetails.modelTier,
+			blockDetails.requiredRobux,
+			blockDetails.availableRobux
+		)
+	end
+
+	if setupError ~= nil and setupError.stage ~= nil then
+		admissionFailureTelemetryParameters.setupStage = setupError.stage
+	end
+
+	local requestFailure
+
+	if setupError ~= nil then
+		requestFailure = setupError.requestFailure
+	end
+
+	if requestFailure == nil then
+		if data.kind == "setup" or data.kind == "quota" then
+			admissionFailureTelemetryParameters.failureKind = CreatorAgentChat.RequestFailureKind.Unknown
+		end
+	else
+		admissionFailureTelemetryParameters.failureKind = requestFailure.kind
+
+		if requestFailure.httpStatusCode ~= nil then
+			admissionFailureTelemetryParameters.httpStatusCode = tostring(requestFailure.httpStatusCode)
+			return admissionFailureTelemetryParameters
+		end
+	end
+
+	return admissionFailureTelemetryParameters
 end
 
 return CreatorAgentChat_2

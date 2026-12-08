@@ -31,16 +31,24 @@ local function parseCodecFromSdp(sdpPublishOffer: string?) -- 2 equivalent calls
 	return nil
 end
 
-local function computeBitrateKbps(value: number?, value2: number?, value3: number?) -- 5 equivalent calls inferred from this helper
-	if type(value) ~= "number" or type(value2) ~= "number" or type(value3) ~= "number" or value3 <= 0 then
+local function computeBitrateKbps(incomingBytes: number?, bytes: number?, value: number?) -- 1 equivalent call inferred from this helper
+	if type(incomingBytes) ~= "number" or type(bytes) ~= "number" or type(value) ~= "number" or value <= 0 then
 		return nil
 	end
 
-	if value < value2 then
+	if incomingBytes < bytes then
 		return nil
 	end
 
-	return (value - value2) * 8 / value3 / 1000
+	return (incomingBytes - bytes) * 8 / value / 1000
+end
+
+local function computeIntervalBitrateKbps(value: number?, value2: number?) -- 4 equivalent calls inferred from this helper
+	if type(value) == "number" and type(value2) == "number" and not (value2 <= 0) then
+		return value * 8 / value2 / 1000
+	end
+
+	return nil
 end
 
 local function computeSubscriptionBitrates(subscriptions, items, value: number?)
@@ -68,46 +76,50 @@ local function computeSubscriptionBitrates(subscriptions, items, value: number?)
 	end
 end
 
-local function computeLossPercent(value: number?, value2: number?) -- 2 equivalent calls inferred from this helper
-	if type(value) ~= "number" or type(value2) ~= "number" then
+local function countActiveIncomingStreams(subscriptions)
+	local count = 0
+
+	for _, item in subscriptions do
+		if type(item.incomingBitrateKbps) == "number" and item.incomingBitrateKbps > 0 then
+			count += 1
+		end
+	end
+
+	return count
+end
+
+local function computeLossPercent(incomingPackets: number?, incomingPacketsLost: number?) -- 2 equivalent calls inferred from this helper
+	if type(incomingPackets) ~= "number" or type(incomingPacketsLost) ~= "number" then
 		return nil
 	end
 
-	local v = value + value2
+	local v = incomingPackets + incomingPacketsLost
 
 	if v <= 0 then
 		return nil
 	end
 
-	return value2 / v * 100
+	return incomingPacketsLost / v * 100
 end
 
-local function deltaSince(value: number?, value2: number?) -- 4 equivalent calls inferred from this helper
-	if type(value) == "number" and type(value2) == "number" and not (value < value2) then
-		return value - value2
+local function computeOutgoingLossPercent(outgoingPackets: number?, outgoingPacketsLost: number?) -- 2 equivalent calls inferred from this helper
+	if type(outgoingPackets) == "number" and type(outgoingPacketsLost) == "number" and not (outgoingPackets <= 0) then
+		return (math.min(outgoingPacketsLost / outgoingPackets * 100, 100))
 	end
 
 	return nil
 end
 
-local function computeJitterBufferDelayMs(jitterBufferDelayMs: number?, value: number?, jitterBufferEmittedCount: number?, value2: number?) -- 2 equivalent calls inferred from this helper
+local function computeIntervalJitterBufferDelayMs(jitterBufferDelayMs: number?, jitterBufferEmittedCount: number?) -- 2 equivalent calls inferred from this helper
 	if
-		type(jitterBufferDelayMs) ~= "number"
-		or type(value) ~= "number"
-		or type(jitterBufferEmittedCount) ~= "number"
-		or type(value2) ~= "number"
+		type(jitterBufferDelayMs) == "number"
+		and type(jitterBufferEmittedCount) == "number"
+		and not (jitterBufferEmittedCount <= 0)
 	then
-		return nil
+		return jitterBufferDelayMs * 1000 / jitterBufferEmittedCount
 	end
 
-	local v = jitterBufferEmittedCount - value2
-	local v2 = jitterBufferDelayMs - value
-
-	if v <= 0 or v2 < 0 then
-		return nil
-	end
-
-	return v2 * 1000 / v
+	return nil
 end
 
 local function nativeSecondsToWallClockSeconds(timestampSeconds: number, p: number, p2: number) -- 1 equivalent call inferred from this helper
@@ -150,6 +162,7 @@ local function decorateRemoteOperationsPayload(data)
 		sent = decorateOperationEntries(data.sent or {}, nativeNowSeconds, now),
 		received = decorateOperationEntries(data.received or {}, nativeNowSeconds, now),
 		operations = decorateOperationEntries(data.operations or {}, nativeNowSeconds, now),
+		nativeNowSeconds = data.nativeNowSeconds,
 		sentCaptureEnabled = data.sentCaptureEnabled == true,
 		receivedCaptureEnabled = data.receivedCaptureEnabled == true,
 		opQueueCaptureEnabled = data.opQueueCaptureEnabled == true
@@ -158,6 +171,7 @@ end
 
 local VoiceDebugData = {}
 VoiceDebugData.__index = VoiceDebugData
+VoiceDebugData.PARTY_STATS_POLL_INTERVAL_SECONDS = 30
 
 function VoiceDebugData.new()
 	local v = {}
@@ -172,6 +186,8 @@ function VoiceDebugData.new()
 	v._prevSubscriptionBytesBySsrc = {}
 	v._isRunning = false
 
+	v._statsListenerConnection = nil
+
 	v._source = InExperience
 	v._partyStatsData = {}
 	v._partySeries = {}
@@ -181,20 +197,9 @@ function VoiceDebugData.new()
 	v._isPartyActive = false
 	v._partyPollTask = nil
 	v._partyPollGeneration = 0
-	v._prevPartyJitterBufferDelaySeconds = nil
-	v._prevPartyJitterBufferEmittedCount = nil
-	v._prevPartyIncomingBytes = nil
-	v._prevPartyOutgoingBytes = nil
-
 	v._prevPartySubscriptionBytesBySsrc = {}
 
 	v._prevBytesClock = nil
-	v._prevIncomingBytes = nil
-	v._prevOutgoingBytes = nil
-	v._prevIncomingPackets = nil
-	v._prevIncomingPacketsLost = nil
-	v._prevJitterBufferDelaySeconds = nil
-	v._prevJitterBufferEmittedCount = nil
 
 	return v
 end
@@ -337,26 +342,24 @@ function VoiceDebugData:start()
 				end
 
 				local now2 = os.clock()
+				local prevBytesClock = self._prevBytesClock
+
+				if prevBytesClock and now2 - prevBytesClock > 180 then
+					self._series = {}
+					self._prevSubscriptionBytesBySsrc = {}
+					prevBytesClock = nil
+				end
+
 				local v2
 
-				if self._prevBytesClock then
-					v2 = now2 - self._prevBytesClock or nil
+				if prevBytesClock then
+					v2 = now2 - prevBytesClock
 				end
 
 				local statsData = self._statsData
-				statsData.incomingBitrateKbps = computeBitrateKbps( -- inferred equivalent call
-					self._statsData.incomingBytes,
-					self._prevIncomingBytes,
-					v2
-				)
+				statsData.incomingBitrateKbps = computeIntervalBitrateKbps(self._statsData.incomingBytes, v2) -- inferred equivalent call
 				local _statsData = self._statsData
-				_statsData.outgoingBitrateKbps = computeBitrateKbps( -- inferred equivalent call
-					self._statsData.outgoingBytes,
-					self._prevOutgoingBytes,
-					v2
-				)
-				self._prevIncomingBytes = self._statsData.incomingBytes
-				self._prevOutgoingBytes = self._statsData.outgoingBytes
+				_statsData.outgoingBitrateKbps = computeIntervalBitrateKbps(self._statsData.outgoingBytes, v2) -- inferred equivalent call
 				self._prevBytesClock = now2
 
 				local statsData2 = self._statsData
@@ -364,32 +367,30 @@ function VoiceDebugData:start()
 
 				local statsData3 = self._statsData
 				statsData3.incomingLossPercent = computeLossPercent( -- inferred equivalent call
-					deltaSince(self._statsData.incomingPackets, self._prevIncomingPackets), -- inferred equivalent call
-					deltaSince(self._statsData.incomingPacketsLost, self._prevIncomingPacketsLost) -- inferred equivalent call
+					self._statsData.incomingPackets,
+					self._statsData.incomingPacketsLost
 				)
-
-				self._prevIncomingPackets = self._statsData.incomingPackets
-				self._prevIncomingPacketsLost = self._statsData.incomingPacketsLost
-
-				local jitterBufferDelayMs = self._statsData.jitterBufferDelayMs
-				local jitterBufferEmittedCount = self._statsData.jitterBufferEmittedCount
 				local statsData4 = self._statsData
-
-				statsData4.jitterBufferDelayMs = computeJitterBufferDelayMs( -- inferred equivalent call
-					jitterBufferDelayMs,
-					self._prevJitterBufferDelaySeconds,
-					jitterBufferEmittedCount,
-					self._prevJitterBufferEmittedCount
+				statsData4.outgoingLossPercent = computeOutgoingLossPercent( -- inferred equivalent call
+					self._statsData.outgoingPackets,
+					self._statsData.outgoingPacketsLost
 				)
 
-				self._prevJitterBufferDelaySeconds = jitterBufferDelayMs
-				self._prevJitterBufferEmittedCount = jitterBufferEmittedCount
+				local statsData5 = self._statsData
+				statsData5.jitterBufferDelayMs = computeIntervalJitterBufferDelayMs( -- inferred equivalent call
+					self._statsData.jitterBufferDelayMs,
+					self._statsData.jitterBufferEmittedCount
+				)
 
 				computeSubscriptionBitrates(
 					self._subscriptionsData.subscriptions or {},
 					self._prevSubscriptionBytesBySsrc,
 					v2
 				)
+
+				if v2 then
+					self._statsData.incomingStreams = countActiveIncomingStreams(self._subscriptionsData.subscriptions or {})
+				end
 			end
 
 			for k, v2 in self._statsData do
@@ -413,19 +414,11 @@ function VoiceDebugData:start()
 end
 
 function VoiceDebugData:_correctPartyJitterBufferDelay()
-	local jitterBufferDelayMs = self._partyStatsData.jitterBufferDelayMs
-	local jitterBufferEmittedCount = self._partyStatsData.jitterBufferEmittedCount
 	local partyStatsData = self._partyStatsData
-
-	partyStatsData.jitterBufferDelayMs = computeJitterBufferDelayMs( -- inferred equivalent call
-		jitterBufferDelayMs,
-		self._prevPartyJitterBufferDelaySeconds,
-		jitterBufferEmittedCount,
-		self._prevPartyJitterBufferEmittedCount
+	partyStatsData.jitterBufferDelayMs = computeIntervalJitterBufferDelayMs( -- inferred equivalent call
+		self._partyStatsData.jitterBufferDelayMs,
+		self._partyStatsData.jitterBufferEmittedCount
 	)
-
-	self._prevPartyJitterBufferDelaySeconds = jitterBufferDelayMs
-	self._prevPartyJitterBufferEmittedCount = jitterBufferEmittedCount
 end
 
 function VoiceDebugData:_correctPartyAggregateStats(value: number?)
@@ -434,31 +427,36 @@ function VoiceDebugData:_correctPartyAggregateStats(value: number?)
 	end
 
 	local partyStatsData = self._partyStatsData
-	partyStatsData.incomingBitrateKbps = computeBitrateKbps( -- inferred equivalent call
-		self._partyStatsData.incomingBytes,
-		self._prevPartyIncomingBytes,
-		value
-	)
+	partyStatsData.incomingBitrateKbps = computeIntervalBitrateKbps(self._partyStatsData.incomingBytes, value) -- inferred equivalent call
 	local _partyStatsData = self._partyStatsData
-	_partyStatsData.outgoingBitrateKbps = computeBitrateKbps( -- inferred equivalent call
-		self._partyStatsData.outgoingBytes,
-		self._prevPartyOutgoingBytes,
-		value
-	)
-	self._prevPartyIncomingBytes = self._partyStatsData.incomingBytes
-	self._prevPartyOutgoingBytes = self._partyStatsData.outgoingBytes
+	_partyStatsData.outgoingBitrateKbps = computeIntervalBitrateKbps(self._partyStatsData.outgoingBytes, value) -- inferred equivalent call
 
 	local partyStatsData2 = self._partyStatsData
 	partyStatsData2.outgoingCodec = parseCodecFromSdp(self._partyConnectivityData.sdpPublishOffer) -- inferred equivalent call
 
 	local partyStatsData3 = self._partyStatsData
 	partyStatsData3.incomingLossPercent = computeLossPercent( -- inferred equivalent call
-		deltaSince(self._partyStatsData.incomingPackets, self._prevPartyIncomingPackets), -- inferred equivalent call
-		deltaSince(self._partyStatsData.incomingPacketsLost, self._prevPartyIncomingPacketsLost) -- inferred equivalent call
+		self._partyStatsData.incomingPackets,
+		self._partyStatsData.incomingPacketsLost
 	)
+	local partyStatsData4 = self._partyStatsData
+	partyStatsData4.outgoingLossPercent = computeOutgoingLossPercent( -- inferred equivalent call
+		self._partyStatsData.outgoingPackets,
+		self._partyStatsData.outgoingPacketsLost
+	)
+end
 
-	self._prevPartyIncomingPackets = self._partyStatsData.incomingPackets
-	self._prevPartyIncomingPacketsLost = self._partyStatsData.incomingPacketsLost
+function VoiceDebugData:_clearPartyDataOnDisconnect()
+	self._partyStatsData = {}
+	self._partyConnectivityData = {}
+	self._partyRemoteOperationsData = {}
+	self._partySubscriptionsData = {}
+	self._partySeries = {}
+	self._prevPartySubscriptionBytesBySsrc = {}
+
+	if self._source == Party then
+		self._statsUpdated:Fire(self._partyStatsData)
+	end
 end
 
 function VoiceDebugData:_startPartyPipeline()
@@ -473,73 +471,114 @@ function VoiceDebugData:_startPartyPipeline()
 		local v = nil
 
 		while self._isRunning and partyPollGeneration == self._partyPollGeneration do
-			local v2, v3
+			local success, result = pcall(function(): boolean
+				local v2, v3
 
-			if game:GetEngineFeature("CEVGetBackgroundState") then
-				v2, v3 = default:getIsBackgroundDMActive():await()
-			else
-				v2 = false
-				v3 = false
-			end
+				if game:GetEngineFeature("CEVGetBackgroundState") then
+					v2, v3 = default:getIsBackgroundDMActive():await()
+				else
+					v2 = false
+					v3 = false
+				end
 
-			if not self._isRunning or partyPollGeneration ~= self._partyPollGeneration then
-				break
-			end
+				if not self._isRunning or partyPollGeneration ~= self._partyPollGeneration then
+					return true
+				end
 
-			self._isPartyActive = v2 and v3 == true
+				local isPartyActive = self._isPartyActive
+				self._isPartyActive = v2 and v3 == true
 
-			local now = os.clock()
+				if isPartyActive and not self._isPartyActive then
+					self:_clearPartyDataOnDisconnect()
+					v = nil
+				end
 
-			if self._isPartyActive and (not v or now - v >= 30) then
+				local now = os.clock()
+
+				if not self._isPartyActive or v and not (now - v >= 30) then
+					return false
+				end
+
 				local v4, v5 = default:getPartyVoiceDebugStats():await()
 
 				if not self._isRunning or partyPollGeneration ~= self._partyPollGeneration then
+					return true
+				end
+
+				if not (v4 and v5) then
+					return false
+				end
+
+				local now2 = os.clock()
+				local v6
+
+				if v then
+					v6 = now2 - v or nil
+				end
+
+				v = now2
+				self._partyStatsData = v5.stats or {}
+				self._partyConnectivityData = v5.connectivity or {}
+				self._partySubscriptionsData = v5.subscriptions or {}
+				local remoteOperations = v5.remoteOperations or {}
+				self._partyRemoteOperationsData = remoteOperations.nativeNowSeconds
+					and decorateRemoteOperationsPayload(remoteOperations)
+					or {}
+				self:_correctPartyJitterBufferDelay()
+				self:_correctPartyAggregateStats(v6)
+				computeSubscriptionBitrates(
+					self._partySubscriptionsData.subscriptions or {},
+					self._prevPartySubscriptionBytesBySsrc,
+					v6
+				)
+
+				if v6 then
+					self._partyStatsData.incomingStreams = countActiveIncomingStreams(self._partySubscriptionsData.subscriptions or {})
+				end
+
+				local now3 = os.time()
+
+				for k, v7 in self._partyStatsData do
+					local v8 = VoiceDebugFieldMeta[k]
+
+					if v8 and v8.plottable and type(v7) == "number" then
+						self:_updateSeriesValueInto(self._partySeries, k, v7, now3)
+					end
+				end
+
+				if self._source == Party then
+					self._statsUpdated:Fire(self._partyStatsData)
+				end
+
+				return false
+			end)
+
+			if success then
+				if result then
 					break
 				end
-
-				if v4 and v5 then
-					local now2 = os.clock()
-					local v6
-
-					if v then
-						v6 = now2 - v or nil
-					end
-
-					self._partyStatsData = v5.stats or {}
-					self._partyConnectivityData = v5.connectivity or {}
-					self._partySubscriptionsData = v5.subscriptions or {}
-					local remoteOperations = v5.remoteOperations or {}
-					self._partyRemoteOperationsData = remoteOperations.nativeNowSeconds
-						and decorateRemoteOperationsPayload(remoteOperations)
-						or {}
-					self:_correctPartyJitterBufferDelay()
-					self:_correctPartyAggregateStats(v6)
-					computeSubscriptionBitrates(
-						self._partySubscriptionsData.subscriptions or {},
-						self._prevPartySubscriptionBytesBySsrc,
-						v6
-					)
-
-					local now3 = os.time()
-					v = now2
-
-					for k, v7 in self._partyStatsData do
-						local v8 = VoiceDebugFieldMeta[k]
-
-						if v8 and v8.plottable and type(v7) == "number" then
-							self:_updateSeriesValueInto(self._partySeries, k, v7, now3)
-						end
-					end
-
-					if self._source == Party then
-						self._statsUpdated:Fire(self._partyStatsData)
-					end
-				end
+			else
+				warn(string.format(
+					"VoiceDebugData: party poll tick failed, continuing next interval: %s",
+					(tostring(result))
+				))
 			end
 
 			task.wait(1)
 		end
 	end)
+end
+
+function VoiceDebugData:pausePartyPoll()
+	self._partyPollTask = nil
+	self._partyPollGeneration += 1
+	self._prevPartySubscriptionBytesBySsrc = {}
+end
+
+function VoiceDebugData:resumePartyPoll()
+	if self._isRunning and GetFFlagVoiceDebugConsoleV2() then
+		self:_startPartyPipeline()
+	end
 end
 
 function VoiceDebugData:stop()
@@ -554,29 +593,18 @@ function VoiceDebugData:stop()
 	self._partyPollGeneration += 1
 
 	self._prevBytesClock = nil
-	self._prevIncomingBytes = nil
-	self._prevOutgoingBytes = nil
-	self._prevIncomingPackets = nil
-	self._prevIncomingPacketsLost = nil
-	self._prevJitterBufferDelaySeconds = nil
-	self._prevJitterBufferEmittedCount = nil
 	self._prevSubscriptionBytesBySsrc = {}
-
-	self._prevPartyIncomingBytes = nil
-	self._prevPartyOutgoingBytes = nil
-	self._prevPartyIncomingPackets = nil
-	self._prevPartyIncomingPacketsLost = nil
-	self._prevPartyJitterBufferDelaySeconds = nil
-	self._prevPartyJitterBufferEmittedCount = nil
 	self._prevPartySubscriptionBytesBySsrc = {}
 end
 
 VoiceDebugData._parseCodecFromSdp = parseCodecFromSdp
 VoiceDebugData._computeBitrateKbps = computeBitrateKbps
+VoiceDebugData._computeIntervalBitrateKbps = computeIntervalBitrateKbps
 VoiceDebugData._computeLossPercent = computeLossPercent
-VoiceDebugData._deltaSince = deltaSince
-VoiceDebugData._computeJitterBufferDelayMs = computeJitterBufferDelayMs
+VoiceDebugData._computeOutgoingLossPercent = computeOutgoingLossPercent
+VoiceDebugData._computeIntervalJitterBufferDelayMs = computeIntervalJitterBufferDelayMs
 VoiceDebugData._computeSubscriptionBitrates = computeSubscriptionBitrates
+VoiceDebugData._countActiveIncomingStreams = countActiveIncomingStreams
 VoiceDebugData._nativeSecondsToWallClockSeconds = nativeSecondsToWallClockSeconds
 VoiceDebugData._formatWallClockTime = formatWallClockTime
 VoiceDebugData._decorateOperationEntries = decorateOperationEntries

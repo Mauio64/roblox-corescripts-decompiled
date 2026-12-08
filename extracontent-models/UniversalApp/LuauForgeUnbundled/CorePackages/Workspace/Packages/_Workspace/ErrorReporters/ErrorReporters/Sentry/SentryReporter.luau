@@ -10,11 +10,9 @@ local FIntOldestUAVersionToReportErrors = require("@game/CorePackages/Workspace/
 local FIntSentryErrorLevelQueueTimeLimitSeconds = require("@game/CorePackages/Workspace/Packages/_Workspace/ErrorReporters/ErrorReporters/FIntSentryErrorLevelQueueTimeLimitSeconds")
 
 local FIntSentryDebugLevelQueueTimeLimitSeconds = require("@game/CorePackages/Workspace/Packages/_Workspace/ErrorReporters/ErrorReporters/FIntSentryDebugLevelQueueTimeLimitSeconds")
-local FFlagSentrySplitQueuesBySeverity = require("@game/CorePackages/Workspace/Packages/_Workspace/ErrorReporters/ErrorReporters/FFlagSentrySplitQueuesBySeverity")
 local ErrorReport = require("@game/CorePackages/Workspace/Packages/_Workspace/ErrorReporters/ErrorReporters/Sentry/ErrorReport")
 local SentryReporterUtility = require("@game/CorePackages/Workspace/Packages/_Workspace/ErrorReporters/ErrorReporters/Sentry/SentryReporterUtility")
 local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/ErrorReporters/ErrorReporters/Sentry/Constants")
-local FFlagLuaAppSentryStampOccurrenceTime = require("@game/CorePackages/Workspace/Packages/_Workspace/ErrorReporters/ErrorReporters/Sentry/Flags/FFlagLuaAppSentryStampOccurrenceTime")
 
 local FFlagLuaAppSentryReportIxpLayersAsFeatureFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/ErrorReporters/ErrorReporters/Sentry/Flags/FFlagLuaAppSentryReportIxpLayersAsFeatureFlags")
 local buildIxpFeatureFlagsContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ErrorReporters/ErrorReporters/Sentry/buildIxpFeatureFlagsContext")
@@ -172,30 +170,23 @@ function class.new(data)
 		end
 	end
 
-	local v9 = data.debugQueueOptions
+	local joined = Cryo.Dictionary.join({ queueTimeLimit = FIntSentryDebugLevelQueueTimeLimitSeconds }, data.debugQueueOptions or {})
 
-	if FFlagSentrySplitQueuesBySeverity then
-		v9 = Cryo.Dictionary.join({ queueTimeLimit = FIntSentryDebugLevelQueueTimeLimitSeconds }, data.debugQueueOptions or {})
-	end
+	local v9 = ErrorQueue.new(reportQueuedError, joined)
+	v7._debugLevelQueue = v9
 
-	local v10 = ErrorQueue.new(reportQueuedError, v9)
-	v7._debugLevelQueue = v10
+	v9:startTimer()
+	local v10 = ErrorQueue.new(
+		reportQueuedError,
+		Cryo.Dictionary.join(
+			{ queueTimeLimit = FIntSentryErrorLevelQueueTimeLimitSeconds, flushImmediately = true },
+			data.errorQueueOptions or {}
+		)
+	)
+
+	v7._errorLevelQueue = v10
 
 	v10:startTimer()
-
-	if FFlagSentrySplitQueuesBySeverity then
-		local v11 = ErrorQueue.new(
-			reportQueuedError,
-			Cryo.Dictionary.join(
-				{ queueTimeLimit = FIntSentryErrorLevelQueueTimeLimitSeconds, flushImmediately = true },
-				data.errorQueueOptions or {}
-			)
-		)
-
-		v7._errorLevelQueue = v11
-
-		v11:startTimer()
-	end
 
 	return v7
 end
@@ -349,21 +340,16 @@ function class:sendErrorReport(object2, p2): boolean
 		print("[Sentry] Breadcrumbs:", v5)
 	end
 
-	local sentryClient = self._sentryClient
-
-	local function fn(p3, p4, p5)
-		self:_handleSentryExceptionCallback(p3, p4, p5, p2)
-	end
-
-	local v7 = if FFlagLuaAppSentryStampOccurrenceTime then object2.timestamp else nil
-	sentryClient:capture_exception(
+	self._sentryClient:capture_exception(
 		{ type = "LuaError", message = message, stacktrace = stacktrace },
 		level,
 		errorToContext,
 		threadsToSentry,
-		fn,
+		function(p3, p4, p5)
+			self:_handleSentryExceptionCallback(p3, p4, p5, p2)
+		end,
 		v5,
-		v7,
+		object2.timestamp,
 		object2.tags
 	)
 
@@ -413,9 +399,7 @@ function class:_generateErrorReport(p2, p3, value, p4, p5)
 		end
 	end
 
-	if FFlagLuaAppSentryStampOccurrenceTime then
-		v5.timestamp = os.time()
-	end
+	v5.timestamp = os.time()
 
 	if p4 ~= nil then
 		v5:addCustomMetadata(p4)

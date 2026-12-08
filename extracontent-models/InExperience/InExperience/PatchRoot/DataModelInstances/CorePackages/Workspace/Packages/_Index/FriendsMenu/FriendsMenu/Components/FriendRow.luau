@@ -10,6 +10,7 @@ local Cryo = require(parent.Cryo)
 local SharedFlags = require(parent.SharedFlags)
 local GetFFlagEnableCommonFriendsMenu = SharedFlags.GetFFlagEnableCommonFriendsMenu
 local GetFFlagFriendsMenuDummyLoadingFriendsFix = SharedFlags.GetFFlagFriendsMenuDummyLoadingFriendsFix
+local FFlagGameInviteLegacyListJoin = SharedFlags.FFlagGameInviteLegacyListJoin
 
 local Foundation = require(parent.Foundation)
 local useCursor = Foundation.Hooks.useCursor
@@ -151,15 +152,48 @@ return function(p)
 			isFetchingFriends = joined.isFetchingFriends,
 			LayoutOrder = 1
 		}),
-		UserInfo = React.createElement(FriendInfo, {
+		UserInfo = 0,
+		InviteButton = 0
+	}
+	local userInfo
+
+	if FFlagGameInviteLegacyListJoin and joined.renderJoinButton then
+		userInfo = React.createElement(
+			"Frame",
+			{
+				Size = UDim2.new(1, -134, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				LayoutOrder = 2
+			},
+			{
+				UIListLayout = React.createElement("UIListLayout", {
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					FillDirection = Enum.FillDirection.Horizontal,
+					Padding = UDim.new(0, 12)
+				}),
+				FriendInfo = React.createElement(FriendInfo, {
+					position = UDim2.new(0, 0, 0, 0),
+					size = UDim2.fromScale(1, 0),
+					friend = friend,
+					isFetchingFriendsNames = joined.isFetchingFriendsNames,
+					LayoutOrder = 1
+				}),
+				JoinButton = joined.renderJoinButton(friend, 2)
+			}
+		)
+	else
+		userInfo = React.createElement(FriendInfo, {
 			position = UDim2.new(0, 56, 0, 0),
 			size = UDim2.new(1, -134, 0, 0),
 			friend = friend,
 			isFetchingFriendsNames = joined.isFetchingFriendsNames,
 			LayoutOrder = 2
-		}),
-		InviteButton = 0
-	}
+		})
+	end
+
+	v8.UserInfo = userInfo
 	local inviteButton
 
 	if joined.menuType == FriendMenuType.MultiSelect then

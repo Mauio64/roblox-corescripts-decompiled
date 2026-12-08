@@ -11,7 +11,6 @@ local PlayerList = require(CorePackages.Workspace.Packages.PlayerList)
 
 local BlockingUtility = require(CorePackages.Workspace.Packages.BlockingUtility)
 
-local FFlagInExperienceUserProfileSettingsEnabled = require(RobloxGui.Modules.Common.Flags.FFlagInExperienceUserProfileSettingsEnabled)
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagBadgeVisibilitySettingEnabled = SharedFlags.FFlagBadgeVisibilitySettingEnabled
 local FFlagReplacePlayerIconRoduxWithSignal = SharedFlags.FFlagReplacePlayerIconRoduxWithSignal
@@ -56,10 +55,7 @@ local function dispatchIfPlayerExists(object, p, p2)
 end
 
 local function isInExperienceNameEnabled(p): boolean -- 2 equivalent calls inferred from this helper
-	if
-		FFlagInExperienceUserProfileSettingsEnabled
-		and PlayerPermissionsModule.IsPlayerInExperienceNameEnabledAsync(p)
-	then
+	if PlayerPermissionsModule.IsPlayerInExperienceNameEnabledAsync(p) then
 		return true
 	end
 
@@ -102,7 +98,7 @@ local function getGroupsPermissionsInfo(p, p2)
 				avatarIcon = v2.avatarIcon,
 				specialGroupIcon = v.Admin
 			})
-		elseif not (FFlagInExperienceUserProfileSettingsEnabled and PlayerPermissionsModule.IsPlayerInExperienceNameEnabledAsync(p2)) then
+		elseif not PlayerPermissionsModule.IsPlayerInExperienceNameEnabledAsync(p2) then
 			dispatchIfPlayerExists(p, p2, SetPlayerSpecialGroupIcon(p2, v.Admin))
 		end
 	elseif PlayerPermissionsModule.IsPlayerStarAsync(p2) then
@@ -113,7 +109,7 @@ local function getGroupsPermissionsInfo(p, p2)
 				avatarIcon = v2.avatarIcon,
 				specialGroupIcon = v.Star
 			})
-		elseif not (FFlagInExperienceUserProfileSettingsEnabled and PlayerPermissionsModule.IsPlayerInExperienceNameEnabledAsync(p2)) then
+		elseif not PlayerPermissionsModule.IsPlayerInExperienceNameEnabledAsync(p2) then
 			dispatchIfPlayerExists(p, p2, SetPlayerSpecialGroupIcon(p2, v.Star))
 		end
 	elseif PlayerPermissionsModule.IsPlayerInternAsync(p2) then
@@ -124,7 +120,7 @@ local function getGroupsPermissionsInfo(p, p2)
 				avatarIcon = v2.avatarIcon,
 				specialGroupIcon = v.Intern
 			})
-		elseif not (FFlagInExperienceUserProfileSettingsEnabled and PlayerPermissionsModule.IsPlayerInExperienceNameEnabledAsync(p2)) then
+		elseif not PlayerPermissionsModule.IsPlayerInExperienceNameEnabledAsync(p2) then
 			dispatchIfPlayerExists(p, p2, SetPlayerSpecialGroupIcon(p2, v.Intern))
 		end
 	end
@@ -143,7 +139,7 @@ local function getGameCreator(p, p2)
 				avatarIcon = v2.avatarIcon,
 				specialGroupIcon = v2.specialGroupIcon
 			})
-		elseif not (FFlagInExperienceUserProfileSettingsEnabled and PlayerPermissionsModule.IsPlayerInExperienceNameEnabledAsync(p2)) then
+		elseif not PlayerPermissionsModule.IsPlayerInExperienceNameEnabledAsync(p2) then
 			dispatchIfPlayerExists(p, p2, SetPlayerIsCreator(p2, true))
 		end
 	end

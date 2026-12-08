@@ -1,40 +1,34 @@
-require("@game/CorePackages/Workspace/Packages/Navigation")
-local timeToInteractiveTracker = require("@luauforge/bundled/fLX").TimeToInteractiveTracker
-local resolveNavigationTarget = require("@luauforge/bundled/dMy").resolveNavigationTarget
+local CorePackages = game:GetService("CorePackages")
 
-local function hasCommitted(p2): boolean
-	for k, v5 in p2.milestones or {} do
-		if v5.name == timeToInteractiveTracker.Milestone.NavigationCommitted then
-			return true
-		end
-	end
+local LocalizationService = game:GetService("LocalizationService")
 
-	return false
+local Roact = require(CorePackages.Packages.Roact)
+local React = require(CorePackages.Packages.React)
+
+local module = require("@luauforge/bundled/ezk")
+
+local module2 = require("@luauforge/bundled/izB")
+
+function LUAUWEAVE_MODULE_GLOBALS_izL_UpdateLocalizationWithLocale(object)
+	local robloxLocaleId = LocalizationService.RobloxLocaleId
+	object:SetLocale(robloxLocaleId)
+
+	module2:updateSharedAttributes({ Locale = robloxLocaleId })
 end
 
-local function stampCommit(p2)
-	local navigationTarget = resolveNavigationTarget(p2)
+return function(p2)
+	local localization = p2.localization
 
-	if navigationTarget == nil then
-		return
-	end
-
-	local v5 = timeToInteractiveTracker.NAVIGATION_EVENT_PREFIX .. navigationTarget
-	local v6 = timeToInteractiveTracker.getEvents(false)[v5]
-
-	if not v6 or not v6.startTime or v6.sent or hasCommitted(v6) then
-		return
-	end
-
-	timeToInteractiveTracker.trackMilestone(v5, timeToInteractiveTracker.Milestone.NavigationCommitted)
-end
-
-return {
-	markCommitted = function(p2)
-		local success, result = xpcall(stampCommit, debug.traceback, p2)
-
-		if not success then
-			task.spawn(error, result, 0)
+	React.useEffect(function()
+		if localization:GetLocale() ~= LocalizationService.RobloxLocaleId then
+			LUAUWEAVE_MODULE_GLOBALS_izL_UpdateLocalizationWithLocale(localization)
 		end
-	end
-}
+	end, { p2.localization })
+
+	return Roact.createElement(module, {
+		event = LocalizationService:GetPropertyChangedSignal("RobloxLocaleId"),
+		callback = function()
+			LUAUWEAVE_MODULE_GLOBALS_izL_UpdateLocalizationWithLocale(localization)
+		end
+	})
+end

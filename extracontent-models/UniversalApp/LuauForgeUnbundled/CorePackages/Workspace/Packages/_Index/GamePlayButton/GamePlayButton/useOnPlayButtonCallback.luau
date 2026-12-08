@@ -1,7 +1,7 @@
 local ApiPostPreparePurchase = require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/ApiPostPreparePurchase")
 local GamePlayButtonShareLinkAnalytics = require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/GamePlayButtonShareLinkAnalytics")
 local OpenCentralOverlayForPurchaseGame = require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/OpenCentralOverlayForPurchaseGame")
-local module4 = require("@luauforge/bundled/bNW")
+local module4 = require("@luauforge/bundled/bPN")
 local PlayButtonReferralSource = require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/PlayButtonReferralSource")
 local PlayButtonStates = require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/PlayButtonStates")
 require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/PlayButtonTypes")
@@ -58,8 +58,11 @@ local fFlagLuaAppPlayButtonLoadingDurationTelemetry = require("@game/CorePackage
 local fFlagLuaAppLaunchWhenLoadingEdp = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppLaunchWhenLoadingEdp
 local fFlagEnableGameJoinEarlyAccess = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagEnableGameJoinEarlyAccess
 local fFlagLuaAppLaunchWhenLoadingForce = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppLaunchWhenLoadingForce
-local fFlagLuaAppDemoModePlayButtonTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppDemoModePlayButtonTelemetry
 local fFlagLuaAppPlayButtonPrivatePT = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppPlayButtonPrivatePT
+local fFlagBuildExperienceUnreadService = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagBuildExperienceUnreadService
+
+local v5 = if fFlagBuildExperienceUnreadService then require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/DataHydration/CreatorAgentChat") else nil
+
 local fFlagLuaAppPrivatePlaytestEarlyTesting = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppPrivatePlaytestEarlyTesting
 
 local fFlagLuaAppPrivatePlaytestWithoutBuildMode = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppPrivatePlaytestWithoutBuildMode
@@ -69,116 +72,123 @@ local fFlagLuaAppPlayButtonPrivatePTEnableSingleButton = require("@game/CorePack
 local fFlagLuaAppPlayButtonPrivatePTEnableDualButton = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppPlayButtonPrivatePTEnableDualButton
 local fFlagLuaAppCloudClientPlayButtonOffer = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppCloudClientPlayButtonOffer
 
-local v5 = if fFlagLuaAppCloudClientPlayButtonOffer then require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/PlayButtonLaunchChecks/usePlayButtonLaunchWithCloudClientOffer") else nil
+local v6 = if fFlagLuaAppCloudClientPlayButtonOffer then require("@game/CorePackages/Workspace/Packages/_Index/GamePlayButton/GamePlayButton/PlayButtonLaunchChecks/usePlayButtonLaunchWithCloudClientOffer") else nil
+
+local function acknowledgePlaytestLaunch(p2)
+	v5.getUnreadStore(false).acknowledge({
+		kind = "playtest",
+		universeId = tostring(p2)
+	})
+end
 
 return function(universeId, p2, p3, p4, p5, p6, p7, p8)
-	local v6 = useRoactService(roactAnalytics)
-	local v7 = useRoactService(appUpdateService)
-	local v8 = useRoactService(appEventIngestService)
+	local v7 = useRoactService(roactAnalytics)
+	local v8 = useRoactService(appUpdateService)
+	local v9 = useRoactService(appEventIngestService)
 
-	local v9 = useDispatch()
-	local v10 = useSelector(function(p9)
+	local v10 = useDispatch()
+	local v11 = useSelector(function(p9)
 		return p9.GameDetails[universeId]
 	end)
 
-	local v11 = GameHydrationReact.useGameInfo(universeId)
-	local v12 = useGameProductInfoSelector(universeId)
-	local v13 = useSelector(function(p9)
+	local v12 = GameHydrationReact.useGameInfo(universeId)
+	local v13 = useGameProductInfoSelector(universeId)
+	local v14 = useSelector(function(p9)
 		return p9.PlayabilityStatus[universeId]
 	end)
 
-	local v14 = GameHydrationReact.useGameIcon(universeId)
+	local v15 = GameHydrationReact.useGameIcon(universeId)
 
-	local v15 = useRouteName()
-	local v16
-
-	if getFFlagIsSquadEnabled() then
-		v16 = React.useContext(squadExternalContractContext)
-	else
-		v16 = nil
-	end
-
-	local rootPlaceId = v10 and v10.rootPlaceId
-
-	if not rootPlaceId then
-		rootPlaceId = if v11 then v11.rootPlaceId or nil else nil
-	end
-
+	local v16 = useRouteName()
 	local v17
 
-	if getFFlagLuaAppEnableVirtualEventPlaceId() and p7 ~= "0" then
-		v17 = p7 or rootPlaceId
+	if getFFlagIsSquadEnabled() then
+		v17 = React.useContext(squadExternalContractContext)
 	else
-		v17 = rootPlaceId
+		v17 = nil
 	end
 
-	local name = v10 and v10.name
+	local rootPlaceId = v11 and v11.rootPlaceId
 
-	if not name then
-		name = if v11 then v11.name or nil else nil
+	if not rootPlaceId then
+		rootPlaceId = if v12 then v12.rootPlaceId or nil else nil
 	end
 
 	local v18
 
+	if getFFlagLuaAppEnableVirtualEventPlaceId() and p7 ~= "0" then
+		v18 = p7 or rootPlaceId
+	else
+		v18 = rootPlaceId
+	end
+
+	local name = v11 and v11.name
+
+	if not name then
+		name = if v12 then v12.name or nil else nil
+	end
+
+	local v19
+
 	if fFlagLuaAppPlayButtonPrivatePT then
-		local id = v10 and v10.creator and v10.creator.id or v11 and v11.creator and v11.creator.id or nil
+		local id = v11 and v11.creator and v11.creator.id or v12 and v12.creator and v12.creator.id or nil
 
 		if id ~= nil then
-			v18 = tostring(id)
+			v19 = tostring(id)
 		end
 	end
 
-	local v19 = usePlayButtonLaunchGame(universeId, v17, rootPlaceId, p2, p3, p5, p6)
-	local v20
-
-	if fFlagLuaAppCloudClientPlayButtonOffer then
-		v20 = v5(universeId, v17, rootPlaceId, v13, v15, v19)
-	end
-
+	local v20 = usePlayButtonLaunchGame(universeId, v18, rootPlaceId, p2, p3, p5, p6)
 	local v21
 
+	if fFlagLuaAppCloudClientPlayButtonOffer then
+		v21 = v6(universeId, v18, rootPlaceId, v14, v16, v20)
+	end
+
+	local v22
+
 	if fFlagLuaAppPlayableUxTreatment then
-		local v23 = if fFlagLuaAppCloudClientPlayButtonOffer then v20 else v19
-		v21 = usePlayButtonLaunchWithUxTreatment(v13, universeId, v23, v15)
+		local v24 = if fFlagLuaAppCloudClientPlayButtonOffer then v21 else v20
+		v22 = usePlayButtonLaunchWithUxTreatment(v14, universeId, v24, v16)
 	end
 
 	if not fFlagLuaAppPlayableUxTreatment then
-		v21 = if fFlagLuaAppCloudClientPlayButtonOffer then v20 else v19
+		v22 = if fFlagLuaAppCloudClientPlayButtonOffer then v21 else v20
 	end
 
-	local v23 = usePlayButtonLaunchAfterSeventeenPlusUpsell(v13, universeId, v21, v15)
+	local v24 = usePlayButtonLaunchAfterSeventeenPlusUpsell(v14, universeId, v22, v16)
 
 	if fFlagLuaAppCloudClientPlayButtonOffer then
-		v19 = v20
+		v20 = v21
 	end
 
-	local v25 = useAgeVerificationOverlayCallback(universeId, v19, v23)
+	local v26 = useAgeVerificationOverlayCallback(universeId, v20, v24)
 
-	local v26 = React.useCallback(function(p9, p10)
-		local v27
+	local v27 = React.useCallback(function(p9, p10)
+		local v28
 
 		if game:GetEngineFeature("VoiceChatSupported") then
-			v27 = function()
-				v25(p9, if fFlagLuaAppDemoModePlayButtonTelemetry then p10 else nil)
+			v28 = function()
+				v26(p9, p10)
 			end
 		else
-			v27 = function()
-				v23(p9, if fFlagLuaAppDemoModePlayButtonTelemetry then p10 else nil)
+			v28 = function()
+				v24(p9, p10)
 			end
 		end
 
-		handleUpdate(v9, v7, engineFeature, v6, p3, v27)
-	end, { v6, v7, engineFeature, p3, v25, v23, v9 })
+		handleUpdate(v10, v8, engineFeature, v7, p3, v28)
+	end, { v7, v8, engineFeature, p3, v26, v24, v10 })
 
-	local v27 = useRoactService(roactNetworking)
-	local v28 = fFlagLuaAppLaunchWhenLoadingForce or fFlagLuaAppLaunchWhenLoadingEdp and p8 == true
-	local v29
+	local v28 = useRoactService(roactNetworking)
+	local v29 = fFlagLuaAppLaunchWhenLoadingForce or fFlagLuaAppLaunchWhenLoadingEdp and p8 == true
+	local v30
 
 	if fFlagLuaAppPlayButtonPrivatePT then
-		local v30 = React.useCallback(function(callback, p9)
-			local v31 = if v17 ~= nil then tonumber(v17) else nil
+		local v31 = React.useCallback(function(callback, p9)
+			local v32 = if v18 ~= nil then tonumber(v18) else nil
 
-			if v31 == nil then
+			if v32 == nil then
 				discoveryEventErrorLogger.reportError(
 					"PlaytestLaunchMissingPlaceId",
 					`Cannot launch private Playtest without a valid placeId for universeId {universeId}`
@@ -187,35 +197,31 @@ return function(universeId, p2, p3, p4, p5, p6, p7, p8)
 				return
 			end
 
-			local v32
+			local v33
 
 			if fFlagLuaAppPrivatePlaytestEarlyTesting or fFlagLuaAppPrivatePlaytestWithoutBuildMode then
-				v32 = launchPlaytestWithLoadingState(v31, p5, nil, nil, true)
+				v33 = launchPlaytestWithLoadingState(v32, p5, nil, nil, true)
 			else
-				v32 = launchPlaytestWithLoadingState(v31, p5, true)
+				v33 = launchPlaytestWithLoadingState(v32, p5, true)
 			end
 
-			if v32 and callback ~= nil then
-				if not fFlagLuaAppDemoModePlayButtonTelemetry then
-					p9 = nil
-				end
-
+			if v33 and callback ~= nil then
 				callback(p9)
 			end
-		end, { v17, p5, universeId })
+		end, { v18, p5, universeId })
 
 		if fFlagLuaAppPlayButtonPrivatePTEnableSingleButton then
-			v30 = v26
+			v31 = v27
 		end
 
-		v29 = usePrivatePlaytestLaunchWithUpsell(v13, tostring(universeId), v30, p3, v15, v18)
+		v30 = usePrivatePlaytestLaunchWithUpsell(v14, tostring(universeId), v31, p3, v16, v19)
 	else
-		v29 = nil
+		v30 = nil
 	end
 
 	local useCallback = React.useCallback
 	local function fn(playButtonState, p9, p10)
-		joinGamePlayButton(v6.InfluxDb, "playButtonClicked", {
+		joinGamePlayButton(v7.InfluxDb, "playButtonClicked", {
 			isUniversalApp = true,
 			referralSource = p2,
 			placeId = rootPlaceId,
@@ -224,9 +230,9 @@ return function(universeId, p2, p3, p4, p5, p6, p7, p8)
 		})
 
 		if p2 == PlayButtonReferralSource.ExperienceDetailsLink then
-			local v33 = if getFFlagLuaAppEnableVirtualEventPlaceId() then v17 else rootPlaceId
-			GamePlayButtonShareLinkAnalytics(v6, {
-				placeId = v33,
+			local v34 = if getFFlagLuaAppEnableVirtualEventPlaceId() then v18 else rootPlaceId
+			GamePlayButtonShareLinkAnalytics(v7, {
+				placeId = v34,
 				playButtonState = playButtonState,
 				universeId = universeId
 			})
@@ -234,38 +240,50 @@ return function(universeId, p2, p3, p4, p5, p6, p7, p8)
 
 		if playButtonState == PlayButtonStates.Playable or playButtonState == PlayButtonStates.ActionNeeded then
 			if fFlagLuaAppPlayButtonPrivatePTEnableSingleButton then
-				local privatePlaytestInfo = v13 and v13.privatePlaytestInfo or nil
+				local privatePlaytestInfo = v14 and v14.privatePlaytestInfo or nil
 
 				if playButtonState == PlayButtonStates.ActionNeeded and privatePlaytestInfo ~= nil then
-					v29(p9, "PlaytestPlayButtonClick")
+					if fFlagBuildExperienceUnreadService then
+						v5.getUnreadStore(false).acknowledge({
+							kind = "playtest",
+							universeId = tostring(universeId)
+						})
+					end
+
+					v30(p9, "PlaytestPlayButtonClick")
 
 					return
+				elseif fFlagBuildExperienceUnreadService and privatePlaytestInfo ~= nil then
+					v5.getUnreadStore(false).acknowledge({
+						kind = "playtest",
+						universeId = tostring(universeId)
+					})
 				end
 			end
 
-			v26(p9)
+			v27(p9)
 		elseif playButtonState == PlayButtonStates.PaidAccess then
-			local price = v12 and v12.price or nil
-			local productId = v12 and v12.productId or nil
-			local sellerId = v12 and v12.sellerId or nil
-			local universeId2 = v12 and v12.universeId or nil
+			local price = v13 and v13.price or nil
+			local productId = v13 and v13.productId or nil
+			local sellerId = v13 and v13.sellerId or nil
+			local universeId2 = v13 and v13.universeId or nil
 			local function onFlowComplete()
-				v9(closeCentralOverlay())
+				v10(closeCentralOverlay())
 			end
 			local function onPurchaseSuccess()
-				v9(fetchGamePlayabilityAndProductInfo.Fetch(v27, universeId2))
+				v10(fetchGamePlayabilityAndProductInfo.Fetch(v28, universeId2))
 			end
 			local function initiateLegacyPurchaseFlow()
-				v9(OpenCentralOverlayForPurchaseGame(universeId2, name, price, productId, sellerId, { v15 }))
+				v10(OpenCentralOverlayForPurchaseGame(universeId2, name, price, productId, sellerId, { v16 }))
 			end
 
 			if fFlagShipUnifiedPurchaseFlowToPaidAccess then
-				v9(module4({
+				v10(module4({
 					productPayload = {
 						universeId = universeId2,
 						kind = "Experience",
 						experienceName = name,
-						experienceIconUrl = v14
+						experienceIconUrl = v15
 					},
 					purchaseCallbacks = {
 						onFlowComplete = onFlowComplete,
@@ -276,14 +294,14 @@ return function(universeId, p2, p3, p4, p5, p6, p7, p8)
 					}
 				}))
 			else
-				getIsUserEligibleForUnifiedPurchaseFlow(v27):andThen(function(p11)
+				getIsUserEligibleForUnifiedPurchaseFlow(v28):andThen(function(p11)
 					if p11 then
-						v9(module4({
+						v10(module4({
 							productPayload = {
 								universeId = universeId2,
 								kind = "Experience",
 								experienceName = name,
-								experienceIconUrl = v14
+								experienceIconUrl = v15
 							},
 							purchaseCallbacks = {
 								onFlowComplete = onFlowComplete,
@@ -294,41 +312,44 @@ return function(universeId, p2, p3, p4, p5, p6, p7, p8)
 							}
 						}))
 					else
-						v9(OpenCentralOverlayForPurchaseGame(universeId2, name, price, productId, sellerId, { v15 }))
+						v10(OpenCentralOverlayForPurchaseGame(universeId2, name, price, productId, sellerId, { v16 }))
 					end
 				end):catch(function(p11)
-					v9(OpenCentralOverlayForPurchaseGame(universeId2, name, price, productId, sellerId, { v15 }))
+					v10(OpenCentralOverlayForPurchaseGame(universeId2, name, price, productId, sellerId, { v16 }))
 				end)
 			end
 		elseif playButtonState == PlayButtonStates.DemoMode then
-			if fFlagLuaAppDemoModePlayButtonTelemetry then
-				v26(p9, "DemoPlayButtonClick")
-			else
-				v26(p9)
-			end
+			v27(p9, "DemoPlayButtonClick")
 		elseif fFlagLuaAppPlayButtonPrivatePTEnableDualButton and playButtonState == PlayButtonStates.Playtest then
-			v29(p9, "PlaytestPlayButtonClick")
-		elseif playButtonState == PlayButtonStates.FiatPaidAccess then
-			if rootPlaceId and v12 and v12.fiatBasePriceId then
-				v9(ApiPostPreparePurchase.Fetch(v27, rootPlaceId, universeId, v12.fiatBasePriceId))
+			if fFlagBuildExperienceUnreadService then
+				v5.getUnreadStore(false).acknowledge({
+					kind = "playtest",
+					universeId = tostring(universeId)
+				})
+			end
 
-				unlockPlayIntent(v8, {
+			v30(p9, "PlaytestPlayButtonClick")
+		elseif playButtonState == PlayButtonStates.FiatPaidAccess then
+			if rootPlaceId and v13 and v13.fiatBasePriceId then
+				v10(ApiPostPreparePurchase.Fetch(v28, rootPlaceId, universeId, v13.fiatBasePriceId))
+
+				unlockPlayIntent(v9, {
 					universeId = universeId,
 					upsellName = "FiatPurchase",
-					playabilityStatus = v13 and v13.playabilityStatus or nil,
-					pageName = v15
+					playabilityStatus = v14 and v14.playabilityStatus or nil,
+					pageName = v16
 				})
 			end
 		elseif playButtonState == PlayButtonStates.Loading then
 			invalidPlayIntent(p3, {
 				universeId = universeId,
 				playButtonState = playButtonState,
-				playabilityStatus = v13 and v13.playabilityStatus or nil,
-				pageName = if fFlagLuaAppPlayButtonLoadingDurationTelemetry then v15 else nil
+				playabilityStatus = v14 and v14.playabilityStatus or nil,
+				pageName = if fFlagLuaAppPlayButtonLoadingDurationTelemetry then v16 else nil
 			})
 
-			if v28 then
-				v26(p9)
+			if v29 then
+				v27(p9)
 			end
 		elseif getFFlagIsSquadEnabled() and playButtonState == PlayButtonStates.PlayableWithParty then
 			if rootPlaceId then
@@ -338,15 +359,15 @@ return function(universeId, p2, p3, p4, p5, p6, p7, p8)
 					default = squadExperienceInviteSource.Default
 				end
 
-				local v34 = if fFlagEnablePrivatePartyStartJoin and p10 and p10.isPrivateParty then squadExperienceInviteType.PlayWithPartyInPrivatePartyServer else nil
-				v9(createExperienceInvite(rootPlaceId, v16, default, v34))
+				local v35 = if fFlagEnablePrivatePartyStartJoin and p10 and p10.isPrivateParty then squadExperienceInviteType.PlayWithPartyInPrivatePartyServer else nil
+				v10(createExperienceInvite(rootPlaceId, v17, default, v35))
 			end
 		elseif playButtonState == PlayButtonStates.WaitingForParty then
 			invalidPlayIntent(p3, {
 				universeId = universeId,
 				playButtonState = playButtonState,
-				playabilityStatus = v13 and v13.playabilityStatus or nil,
-				pageName = if fFlagLuaAppPlayButtonLoadingDurationTelemetry then v15 else nil
+				playabilityStatus = v14 and v14.playabilityStatus or nil,
+				pageName = if fFlagLuaAppPlayButtonLoadingDurationTelemetry then v16 else nil
 			})
 		elseif
 			playButtonState == PlayButtonStates.UnplayableOther
@@ -355,47 +376,47 @@ return function(universeId, p2, p3, p4, p5, p6, p7, p8)
 			invalidPlayIntent(p3, {
 				universeId = universeId,
 				playButtonState = playButtonState,
-				playabilityStatus = v13 and v13.playabilityStatus or nil,
-				pageName = if fFlagLuaAppPlayButtonLoadingDurationTelemetry then v15 else nil
+				playabilityStatus = v14 and v14.playabilityStatus or nil,
+				pageName = if fFlagLuaAppPlayButtonLoadingDurationTelemetry then v16 else nil
 			})
 		else
 			error(`invalid play button state {playButtonState}!`)
 		end
 	end
 
-	local v32
+	local v33
 
 	if getFFlagLuaAppEnableVirtualEventPlaceId() or fFlagLuaAppPlayButtonPrivatePT then
-		v32 = v17
+		v33 = v18
 	end
 
-	local v33 = if fFlagLuaAppPlayButtonPrivatePT then p5 else nil
-	local v34 = if fFlagLuaAppPlayButtonPrivatePT then v29 else nil
-	local v35 = if getFFlagIsSquadEnabled() then v16 else nil
-	local v30 = {
-		v6,
+	local v34 = if fFlagLuaAppPlayButtonPrivatePT then p5 else nil
+	local v35 = if fFlagLuaAppPlayButtonPrivatePT then v30 else nil
+	local v36 = if getFFlagIsSquadEnabled() then v17 else nil
+	local v31 = {
 		v7,
+		v8,
 		engineFeature,
 		universeId,
-		v32,
+		v33,
 		rootPlaceId,
 		name,
 		p2,
 		p3,
-		v26,
-		v12,
-		v15,
-		v33,
+		v27,
+		v13,
+		v16,
 		v34,
 		v35,
-		v13,
+		v36,
+		v14,
 		nil,
 		nil,
 		nil,
 		nil,
 		nil
 	}
-	local v36 = if fFlagLuaAppLaunchWhenLoadingForce or fFlagLuaAppLaunchWhenLoadingEdp then v28 else nil
-	v30[17], v30[18], v30[19], v30[20], v30[21] = v9, v8, v14, v27, v36
-	return (useCallback(fn, v30))
+	local v37 = if fFlagLuaAppLaunchWhenLoadingForce or fFlagLuaAppLaunchWhenLoadingEdp then v29 else nil
+	v31[17], v31[18], v31[19], v31[20], v31[21] = v10, v9, v15, v28, v37
+	return (useCallback(fn, v31))
 end

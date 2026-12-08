@@ -171,15 +171,27 @@ return {
 			return submitChatReportWithoutMessage(p2)
 		end, {})
 
+		local v11 = React.useCallback(function(p2)
+			local openInAppBugReport = data.openInAppBugReport
+
+			if not openInAppBugReport then
+				return Promise.reject("openInAppBugReport is required for in-app bug reports")
+			end
+
+			openInAppBugReport()
+			return Promise.resolve({ responseBody = {} })
+		end, { data.openInAppBugReport })
+
 		return (React.useMemo(function()
 			return {
 				voice = v6,
 				chat = v7,
 				avatar = v8,
 				place = v9,
-				legacyChat = v10
+				legacyChat = v10,
+				inAppBugReport = v11
 			}
-		end, { v6, v7, v8, v9, v10 }))
+		end, { v6, v7, v8, v9, v10, v11 }))
 	end,
 	REPORT_MESSAGE_NOT_SHOWN_ITEM_ID = "__MSG_NOT_SHOWN_ID"
 }

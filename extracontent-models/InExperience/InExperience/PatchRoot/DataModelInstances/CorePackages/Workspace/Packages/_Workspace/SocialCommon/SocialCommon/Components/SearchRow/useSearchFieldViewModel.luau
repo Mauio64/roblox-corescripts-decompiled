@@ -6,8 +6,6 @@ local React = require(parent.React)
 require(parent.Foundation)
 local AppCommonLib = require(parent.AppCommonLib)
 local isTenFootInterface = AppCommonLib.isTenFootInterface
-local SharedFlags = require(parent.SharedFlags)
-local FFlagLuaAppAllowNilHookDepsCleanup = SharedFlags.FFlagLuaAppAllowNilHookDepsCleanup
 
 local FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard = require(SocialCommon.Flags.FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard)
 
@@ -111,26 +109,15 @@ local function useSearchFieldViewModel(data)
 	local v3 = ReactFocusNavigation.useFocusGuiObject()
 	local v4 = React.useContext(ReactFocusNavigation.FocusNavigationContext)
 
-	local useCallback = React.useCallback
-	local function fn()
+	local v5 = React.useCallback(function()
 		if ref4.current and v4 and v4.focusedGuiObject:getValue() ~= nil then
 			v3(ref4.current)
 		end
-	end
-
-	local v5
-
-	if FFlagLuaAppAllowNilHookDepsCleanup then
-		v5 = v4
-	else
-		v5 = v4 or false
-	end
-
-	local v6 = useCallback(fn, { v3, v5 })
+	end, { v3, v4 })
 
 	local onChanged2 = React.useCallback(function(p: string)
 		if p == "" then
-			v6()
+			v5()
 
 			if not (FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard and isTenFootInterface()) then
 				ref3.current = true
@@ -142,7 +129,7 @@ local function useSearchFieldViewModel(data)
 		end
 
 		onChanged(p)
-	end, { onChanged, v6 })
+	end, { onChanged, v5 })
 
 	local onFocusGained = data.onFocusGained
 	local onFocusGained2 = React.useCallback(function()
@@ -179,16 +166,16 @@ local function useSearchFieldViewModel(data)
 	local shouldAutoFocus = data.shouldAutoFocus or false
 	React.useEffect(function()
 		if shouldAutoFocus then
-			v6()
+			v5()
 			v2()
 
 			if ref.current then
 				ref.current.focus()
 			end
 		end
-	end, { shouldAutoFocus, v6, v2 })
+	end, { shouldAutoFocus, v5, v2 })
 
-	local v7 = {
+	local v6 = {
 		text = data.text,
 		placeholder = data.placeholder,
 		onChanged = onChanged2,
@@ -204,14 +191,14 @@ local function useSearchFieldViewModel(data)
 		onFocusGained2 = nil
 	end
 
-	v7.onFocusGained = onFocusGained2
-	v7.onFocusLost = onFocusLost
-	v7.inputRef = ref
+	v6.onFocusGained = onFocusGained2
+	v6.onFocusLost = onFocusLost
+	v6.inputRef = ref
 
-	v7.containerRef = containerRef
-	v7.testId = data.testId
-	v7.LayoutOrder = data.LayoutOrder
-	return v7
+	v6.containerRef = containerRef
+	v6.testId = data.testId
+	v6.LayoutOrder = data.LayoutOrder
+	return v6
 end
 
 return useSearchFieldViewModel

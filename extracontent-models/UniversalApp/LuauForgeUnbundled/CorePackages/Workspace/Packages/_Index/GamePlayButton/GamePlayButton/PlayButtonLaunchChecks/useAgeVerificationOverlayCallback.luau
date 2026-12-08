@@ -15,25 +15,24 @@ local setShowAgeVerificationOverlay = VoiceChat.AgeVerificationOverlay.SetShowAg
 local useAppPolicy = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/UniversalAppPolicy").useAppPolicy
 
 local getFStringVoiceUpsellLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").GetFStringVoiceUpsellLayer
-local fFlagLuaAppDemoModePlayButtonTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppDemoModePlayButtonTelemetry
 local fFlagLuaAppCloudClientPlayButtonOffer = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppCloudClientPlayButtonOffer
 
-return function(p2, p3, p4)
+return function(p2, callback, callback2)
 	local v5 = useRoactService(roactNetworking)
 	local v6 = useDispatch()
-	local v7 = useAppPolicy(function(p5)
+	local v7 = useAppPolicy(function(p3)
 		return {
-			RequireExplicitVoiceConsent = p5.RequireExplicitVoiceConsent(),
-			showVoiceOptInOverlayEnabled = p5.getShowVoiceUpsellV2()
+			RequireExplicitVoiceConsent = p3.RequireExplicitVoiceConsent(),
+			showVoiceOptInOverlayEnabled = p3.getShowVoiceUpsellV2()
 		}
 	end)
 
-	local v8 = useSelector(function(p5)
-		if p5.ShowAgeVerificationOverlay[p2] == nil then
+	local v8 = useSelector(function(p3)
+		if p3.ShowAgeVerificationOverlay[p2] == nil then
 			return {}
 		end
 
-		return p5.ShowAgeVerificationOverlay[p2]
+		return p3.ShowAgeVerificationOverlay[p2]
 	end)
 
 	local isPlaceEnabledForVoice = v8.isPlaceEnabledForVoice
@@ -42,7 +41,7 @@ return function(p2, p3, p4)
 	local elegibleToSeeVoiceUpsell = v8.elegibleToSeeVoiceUpsell
 	local isVoiceEnabled = v8.isVoiceEnabled
 
-	return (React.useCallback(function(p5, p6)
+	return (React.useCallback(function(p3, p4)
 		if isUniverseEnabledForVoice and elegibleToSeeVoiceUpsell then
 			local fStringVoiceUpsellLayer = getFStringVoiceUpsellLayer()
 
@@ -52,39 +51,31 @@ return function(p2, p3, p4)
 		end
 
 		if showVoiceOptInOverlay and v7.showVoiceOptInOverlayEnabled then
-			local v9 = p6
 			v6(openCentralOverlayForVerifiedEnableVoice({
 				launchGame = function()
 					if fFlagLuaAppCloudClientPlayButtonOffer then
-						p3(p5, if fFlagLuaAppDemoModePlayButtonTelemetry then v9 else nil, {
-							hasShownUpsell = true
-						})
+						callback(p3, p4, { hasShownUpsell = true })
 					else
-						p3(p5, if fFlagLuaAppDemoModePlayButtonTelemetry then v9 else nil)
+						callback(p3, p4)
 					end
 				end,
 				RequireExplicitVoiceConsent = v7.RequireExplicitVoiceConsent,
 				postUserSeenModal = function()
 					return v6(apiPostRecordUserSeenModal.Fetch(v5))
 				end,
-				setShowVoiceOptIn = function(p7)
+				setShowVoiceOptIn = function(p5)
 					v6(setShowAgeVerificationOverlay(
 						p2,
 						isPlaceEnabledForVoice,
 						isUniverseEnabledForVoice,
-						p7.voiceEnabled,
-						p7.showVoiceOptInOverlay
+						p5.voiceEnabled,
+						p5.showVoiceOptInOverlay
 					))
 				end
 			}))
-			return
+		else
+			callback2(p3, p4)
 		end
-
-		if not fFlagLuaAppDemoModePlayButtonTelemetry then
-			p6 = nil
-		end
-
-		p4(p5, p6)
 	end, {
 		v5,
 		p2,
@@ -94,8 +85,8 @@ return function(p2, p3, p4)
 		v7.showVoiceOptInOverlayEnabled,
 		v7.RequireExplicitVoiceConsent,
 		isVoiceEnabled,
-		p3,
-		p4,
+		callback,
+		callback2,
 		elegibleToSeeVoiceUpsell
 	}))
 end

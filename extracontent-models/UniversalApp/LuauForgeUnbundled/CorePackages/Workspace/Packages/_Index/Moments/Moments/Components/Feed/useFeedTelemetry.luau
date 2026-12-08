@@ -6,8 +6,15 @@ local NavigationDestinationType = require("@game/CorePackages/Workspace/Packages
 
 local FFlagMomentsFixRecommendationImpressionLifecycle = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsFixRecommendationImpressionLifecycle")
 local FFlagMomentsNavigationEvent = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsNavigationEvent")
+local FFlagMomentsEndDwellWhenAppHidden = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsEndDwellWhenAppHidden")
+local fFlagMomentsDeferAvatarPostsHydration = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsDeferAvatarPostsHydration
 
 local HttpService = game:GetService("HttpService")
+
+local function isAway(p2)
+	local getIsAway = p2.getIsAway
+	return getIsAway ~= nil and getIsAway(false)
+end
 
 local function mintViewId()
 	return HttpService:GenerateGUID(false)
@@ -21,7 +28,7 @@ local function resolvePagerDestination(data, p2, p3)
 	return data.destination
 end
 
-local function useFeedTelemetry(p2, data)
+local function useFeedTelemetry(pager, data)
 	local active = data.active
 
 	local ref = React.useRef(nil)
@@ -48,8 +55,25 @@ local function useFeedTelemetry(p2, data)
 
 	local ref14 = React.useRef(active)
 	ref14.current = active
+	local ref15
 
-	local v5 = React.useCallback(function(p3)
+	if FFlagMomentsEndDwellWhenAppHidden then
+		ref15 = React.useRef({
+			getIsAway = data.getIsAway,
+			pager = pager,
+			visible = true
+		})
+	else
+		ref15 = nil
+	end
+
+	if FFlagMomentsEndDwellWhenAppHidden then
+		ref15.current.getIsAway = data.getIsAway
+		ref15.current.pager = pager
+		ref15.current.visible = data.visible ~= false
+	end
+
+	local v5 = React.useCallback(function(p2)
 		local current = ref.current
 
 		if current == nil then
@@ -85,7 +109,7 @@ local function useFeedTelemetry(p2, data)
 				viewId = current3,
 				durationSeconds = current2,
 				itemPosition = ref2.current,
-				destination = p3 or NavigationDestinationType.Unknown
+				destination = p2 or NavigationDestinationType.Unknown
 			})
 		end
 
@@ -93,8 +117,8 @@ local function useFeedTelemetry(p2, data)
 	end, {})
 
 	React.useEffect(function()
-		local effect = Signals.createEffect(function(p3)
-			local currentItem = p2.getCurrentItem(p3)
+		local effect = Signals.createEffect(function(p2)
+			local currentItem = pager.getCurrentItem(p2)
 			local v6
 
 			if FFlagMomentsNavigationEvent then
@@ -102,7 +126,7 @@ local function useFeedTelemetry(p2, data)
 
 				local current2 = ref6.current
 				local itemId = if current ~= nil then current.itemId else nil
-				local currentIndex = p2.getCurrentIndex(false)
+				local currentIndex = pager.getCurrentIndex(false)
 
 				if
 					current2 == nil
@@ -118,6 +142,17 @@ local function useFeedTelemetry(p2, data)
 				ref6.current = nil
 			end
 
+			local v7
+
+			if fFlagMomentsDeferAvatarPostsHydration and currentItem ~= nil then
+				v7 = ref9.current(currentItem, p2)
+				local current = ref.current
+
+				if current ~= nil and v7 ~= nil and current.itemId == v7.itemId then
+					return
+				end
+			end
+
 			v5(v6)
 
 			if currentItem == nil then
@@ -129,27 +164,40 @@ local function useFeedTelemetry(p2, data)
 				and ref14.current
 				and ref11.current
 			then
-				ref11.current(p2.getCurrentIndex(false))
+				ref11.current(pager.getCurrentIndex(false))
 			end
 
-			local current = ref9.current(currentItem)
+			if not fFlagMomentsDeferAvatarPostsHydration then
+				v7 = ref9.current(currentItem)
+			end
 
-			if current == nil then
+			if v7 == nil then
 				return
 			end
 
-			ref.current = current
+			ref.current = v7
 
-			ref2.current = p2.getCurrentIndex(false)
+			ref2.current = pager.getCurrentIndex(false)
 			ref3.current = 0
-			local v7 = ref5
-			local v8 = if FFlagMomentsNavigationEvent then HttpService:GenerateGUID(false) else nil
+			local v8 = ref5
+			local v9 = if FFlagMomentsNavigationEvent then HttpService:GenerateGUID(false) else nil
 
-			v7.current = v8
+			v8.current = v9
 
-			local v9 = ref4
-			local v10 = if ref14.current then os.clock() else nil
-			v9.current = v10
+			local v10 = ref4
+			local v11 = if ref14.current then os.clock() else nil
+			v10.current = v11
+
+			if FFlagMomentsEndDwellWhenAppHidden then
+				local getIsAway = ref15.current.getIsAway
+				local v12 = not (getIsAway == nil) and getIsAway(false)
+
+				if v12 then
+					ref4.current = nil
+					ref15.current.pendingBegin = currentItem
+					return
+				end
+			end
 
 			if ref14.current and ref10.current then
 				ref10.current(currentItem)
@@ -159,12 +207,12 @@ local function useFeedTelemetry(p2, data)
 			effect()
 			v5()
 		end
-	end, { p2, v5 })
+	end, { pager, v5 })
 
 	React.useEffect(function()
 		if active then
 			if FFlagMomentsFixRecommendationImpressionLifecycle and ref.current == nil then
-				local currentItem = p2.getCurrentItem(false)
+				local currentItem = pager.getCurrentItem(false)
 
 				if currentItem == nil then
 					return
@@ -177,15 +225,34 @@ local function useFeedTelemetry(p2, data)
 				end
 
 				ref.current = current
-				ref2.current = p2.getCurrentIndex(false)
+				ref2.current = pager.getCurrentIndex(false)
 				ref3.current = 0
 				ref4.current = os.clock()
+
+				if FFlagMomentsEndDwellWhenAppHidden then
+					local getIsAway = ref15.current.getIsAway
+					local v6 = not (getIsAway == nil) and getIsAway(false)
+
+					if v6 then
+						ref4.current = nil
+					end
+				end
+
 				local v6 = ref5
 				local v7 = if FFlagMomentsNavigationEvent then HttpService:GenerateGUID(false) else nil
 
 				v6.current = v7
 			elseif ref.current ~= nil and ref4.current == nil then
 				ref4.current = os.clock()
+
+				if FFlagMomentsEndDwellWhenAppHidden then
+					local getIsAway = ref15.current.getIsAway
+					local v6 = not (getIsAway == nil) and getIsAway(false)
+
+					if v6 then
+						ref4.current = nil
+					end
+				end
 			end
 		elseif FFlagMomentsFixRecommendationImpressionLifecycle then
 			v5(ref13.current)
@@ -193,15 +260,80 @@ local function useFeedTelemetry(p2, data)
 			ref3.current += os.clock() - ref4.current
 			ref4.current = nil
 		end
-	end, { active, p2, v5 })
+	end, { active, pager, v5 })
+
+	if FFlagMomentsEndDwellWhenAppHidden then
+		local getIsAway = data.getIsAway
+
+		React.useEffect(function()
+			if getIsAway == nil then
+				return
+			end
+
+			local current = ref15.current
+			local function beginView(p2)
+				if ref14.current and current.visible and ref10.current then
+					ref10.current(p2)
+				end
+			end
+			local function openOnReturn()
+				local pendingBegin = current.pendingBegin
+				current.pendingBegin = nil
+
+				if ref.current == nil then
+					local pager2 = current.pager
+					local currentItem = pager2.getCurrentItem(false)
+
+					if currentItem == nil then
+						return
+					end
+
+					local current2 = ref9.current(currentItem)
+
+					if current2 == nil then
+						return
+					end
+
+					ref.current = current2
+					ref2.current = pager2.getCurrentIndex(false)
+					ref3.current = 0
+					local v6 = ref4
+					local v7 = if ref14.current then os.clock() else nil
+					v6.current = v7
+					local v8 = ref5
+					local v9 = if FFlagMomentsNavigationEvent then HttpService:GenerateGUID(false) else nil
+
+					v8.current = v9
+
+					if ref14.current and current.visible and ref10.current then
+						ref10.current(currentItem)
+					end
+				else
+					if ref4.current == nil and ref14.current then
+						ref4.current = os.clock()
+					end
+
+					if pendingBegin ~= nil and ref14.current and current.visible and ref10.current then
+						ref10.current(pendingBegin)
+					end
+				end
+			end
+			return require("@game/CorePackages/Workspace/Packages/_Index/Moments/AppAttention/observeAway")(getIsAway, {
+				onLeave = function()
+					v5(NavigationDestinationType.Exit)
+				end,
+				onReturn = openOnReturn
+			})
+		end, { getIsAway })
+	end
 
 	return {
 		flushView = v5,
 		getViewId = function()
 			return ref5.current
 		end,
-		noteUserStep = function(p3, toIndex)
-			local v6 = toIndex - p3
+		noteUserStep = function(p2, toIndex)
+			local v6 = toIndex - p2
 
 			if v6 ~= 1 and v6 ~= -1 then
 				ref6.current = nil

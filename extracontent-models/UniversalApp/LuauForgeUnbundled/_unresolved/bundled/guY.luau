@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Otter/Otter"))
+return { Startup = "Startup", SignUp = "SignUp", Login = "Login" }

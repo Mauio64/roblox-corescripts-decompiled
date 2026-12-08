@@ -50,9 +50,7 @@ local FFlagEnableBlackbirdCheck = SharedFlags3.FFlagEnableBlackbirdCheck
 local SharedFlags4 = require(parent.SharedFlags)
 local FFlagHidePremiumIconography = SharedFlags4.FFlagHidePremiumIconography
 local SharedFlags5 = require(parent.SharedFlags)
-local FFlagAddPlatformNameToProfileHeader = SharedFlags5.FFlagAddPlatformNameToProfileHeader
-local SharedFlags6 = require(parent.SharedFlags)
-local FFlagDisableCopyUsernameOnConsole = SharedFlags6.FFlagDisableCopyUsernameOnConsole
+local FFlagDisableCopyUsernameOnConsole = SharedFlags5.FFlagDisableCopyUsernameOnConsole
 local Responsive = require(parent.Responsive)
 local getBuilderIconForCurrentPlatform = Foundation.Utility.getBuilderIconForCurrentPlatform
 
@@ -68,11 +66,7 @@ end
 local function SocialIdentity(props)
 	local v = useTokens()
 	local name = React.useMemo(function()
-		if FFlagAddPlatformNameToProfileHeader then
-			return (getBuilderIconForCurrentPlatform())
-		end
-
-		return nil
+		return getBuilderIconForCurrentPlatform()
 	end, {})
 	local icon
 
@@ -396,7 +390,7 @@ local function SocialIdentity(props)
 	v8.Username = createElement2(Text, v9)
 	local platformName
 
-	if FFlagAddPlatformNameToProfileHeader and props.platformName then
+	if props.platformName then
 		local createElement3 = React.createElement
 		local platformIcon
 

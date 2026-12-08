@@ -36,12 +36,10 @@ local GetFFlagLuaAppUsingSecurityQuestionsForLuaLogin = SharedFlags2.GetFFlagLua
 local SharedFlags3 = require(parent.SharedFlags)
 local GetFFlagEnableLoginAccountSelector = SharedFlags3.GetFFlagEnableLoginAccountSelector
 local SharedFlags4 = require(parent.SharedFlags)
-local GetFFlagEnableGenericTwoFAMessage = SharedFlags4.GetFFlagEnableGenericTwoFAMessage
-local SharedFlags5 = require(parent.SharedFlags)
-local FFlagEnableLastLoginMethodTracking = SharedFlags5.FFlagEnableLastLoginMethodTracking
+local FFlagEnableLastLoginMethodTracking = SharedFlags4.FFlagEnableLastLoginMethodTracking
 local recordLogin = require(AuthCommon.Utils.recordLogin)
-local SharedFlags6 = require(parent.SharedFlags)
-local FFlagEnableRecordLogin = SharedFlags6.FFlagEnableRecordLogin
+local SharedFlags5 = require(parent.SharedFlags)
+local FFlagEnableRecordLogin = SharedFlags5.FFlagEnableRecordLogin
 local LoggingProtocol = require(parent.LoggingProtocol)
 local UniversalAppPolicy = require(parent.UniversalAppPolicy)
 local getAppFeaturePolicies = UniversalAppPolicy.getAppFeaturePolicies
@@ -57,7 +55,7 @@ local function loginRequest(p, p2, p3, p4, p5, p6)
 	return LoginRequests.logByEmail(p, p2, p3, p4, p5, p6)
 end
 
-local function loginByEmail(p, cvalue, p2, captchaCallback, p3, securityQuestionsCallback, p4, p5)
+local function loginByEmail(p, cvalue, p2, captchaCallback, p3, securityQuestionsCallback, p4, p5, flag: boolean?)
 	return function(object)
 		local v = FFlagEnableEmailSsoConnect and getAppFeaturePolicies().getUseSingleSignOn()
 		return loginRequest(p, cvalue, p2, p3, p4, p5):andThen(function(list)
@@ -75,7 +73,7 @@ local function loginByEmail(p, cvalue, p2, captchaCallback, p3, securityQuestion
 				then
 					return Promise.reject({
 						errorCode = LoginErrorCodes.ServiceUnavailable,
-						errorKey = GetFFlagEnableGenericTwoFAMessage() and "Authentication.Login.Response.Require2FAGeneric" or "Authentication.Login.Response.Require2FA"
+						errorKey = "Authentication.Login.Response.Require2FAGeneric"
 					})
 				end
 			end
@@ -121,12 +119,19 @@ local function loginByEmail(p, cvalue, p2, captchaCallback, p3, securityQuestion
 					msgShown = msgShown
 				})
 
-				return Promise.reject({
+				local v2 = {
 					errorKey = message,
 					errorCode = GetLoginByCredentialSsoErrorMessage.getUiErrorCode(code),
 					securityQuestionsCallback = securityQuestionsCallback,
 					userFacingMessage = userFacingMessage
-				})
+				}
+
+				if flag and GetLoginByCredentialSsoErrorMessage.isMultipleAccountsError(code) then
+					v2.errorCode = code
+					v2.usersData = GetMultipleUsersPerCredentialErrorData(jsonDecode)
+				end
+
+				return Promise.reject(v2)
 			end
 
 			if code == LoginErrorCodes.IncorrectCValueOrPassword then

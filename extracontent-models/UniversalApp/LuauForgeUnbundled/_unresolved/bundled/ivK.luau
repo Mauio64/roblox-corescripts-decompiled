@@ -1,115 +1,55 @@
-local CorePackages = game:GetService("CorePackages")
+require("@luauforge/bundled/ivD")
 
-local React = require(CorePackages.Packages.React)
+local v5 = {}
 
-local UIBlox = require(CorePackages.Packages.UIBlox)
-local buttonType = UIBlox.App.Button.Enum.ButtonType
-local interactiveAlert = UIBlox.App.Dialog.Alert.InteractiveAlert
-local useStyle = UIBlox.Core.Style.useStyle
+function v5.shouldShowLeftChevron(p2): boolean
+	return p2 - 1 >= 1
+end
 
-local useLocalization = require("@game/CorePackages/Workspace/Packages/Localization").Hooks.useLocalization
-local module = require("@luauforge/bundled/dGC")
-local module2 = require("@luauforge/bundled/irU")
+function v5.hasPreviousOutfit(p2, p3): boolean
+	return p2 - 1 >= 1 and p2 - 1 <= p3
+end
 
-return function(props)
-	local v5 = useLocalization({
-		RetryButtonText = "Amp.ErrorScreen.Retry",
-		OkButtonText = "CommonUI.Controls.Action.OK",
-		CancelButtonText = "Amp.ErrorScreen.Cancel",
-		SomethingWentWrontText = "Feature.Parents.Title.SomethingWentWrong"
-	})
+function v5.hasNextOutfit(p2, p3): boolean
+	return p2 + 1 <= p3
+end
 
-	local screenSize = props.screenSize
-	local theme = useStyle().Theme
-	local globalGuiInset = props.globalGuiInset
-	local v6 = module2()
-	local udim = UDim2.fromOffset(0, globalGuiInset.top)
-	local udim2 = UDim2.fromOffset(screenSize.X, screenSize.Y - globalGuiInset.top - v6)
-
-	local state, setState = React.useState(false)
-	local v7
-
-	if props.onRetry == nil then
-		v7 = {
-			{
-				buttonType = buttonType.Secondary,
-				props = {
-					onActivated = function()
-						props.onClose()
-					end,
-					text = v5.OkButtonText
-				}
-			}
-		}
-	else
-		v7 = {
-			{
-				buttonType = buttonType.Secondary,
-				props = {
-					onActivated = function()
-						props.onClose()
-					end,
-					text = v5.CancelButtonText,
-					isDisabled = state
-				}
-			},
-			{
-				buttonType = buttonType.Secondary,
-				props = {
-					onActivated = function()
-						setState(true)
-						props.onRetry()
-						setState(false)
-					end,
-					text = v5.RetryButtonText,
-					isDisabled = state
-				}
-			}
-		}
+function v5.isRightChevronDisabled(p2, p3, p4): boolean
+	if p2 then
+		return true
 	end
 
-	local element = React.createElement(interactiveAlert, {
-		anchorPoint = Vector2.new(0.5, 0.5),
-		position = UDim2.new(0.5, 0, 0.5, 0),
-		screenSize = screenSize,
-		title = v5.SomethingWentWrontText,
-		bodyText = v5.SomethingWentWrontText,
-		buttonStackInfo = {
-			buttons = v7,
-			forcedFillDirection = Enum.FillDirection.Vertical,
-			buttonHeight = 48
-		},
-		onCloseClicked = props.onClose
-	})
-
-	return React.createElement(
-		"ScreenGui",
-		{
-			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-			DisplayOrder = module.DisplayOrder.AntiAddictionPrompt,
-			IgnoreGuiInset = true
-		},
-		{
-			OverlayFrame = React.createElement("ImageButton", {
-				AutoButtonColor = false,
-				Size = UDim2.new(1, 0, 1, 0),
-				ImageTransparency = 1,
-				BackgroundColor3 = theme.Overlay.Color,
-				BackgroundTransparency = theme.Overlay.Transparency,
-				BorderSizePixel = 0,
-				Selectable = false
-			}, {
-				Overlay = React.createElement(
-					"Frame",
-					{
-						Position = udim,
-						Size = udim2,
-						BorderSizePixel = 0,
-						BackgroundTransparency = 1
-					},
-					{ Content = element }
-				)
-			})
-		}
-	)
+	return not (p3 or p4)
 end
+
+function v5.shouldShowRightChevron(p2, p3): boolean
+	return p2 < p3
+end
+
+function v5.getOutfitInfoAtIndex(p2, p3, p4)
+	local v6 = p2[p4]
+
+	if v6 == nil then
+		return nil, nil
+	end
+
+	local v7 = tostring(v6)
+	return p3[v7], v7
+end
+
+v5.EDIT_AVATAR_HIDDEN_TRANSPARENCY = 1
+v5.EDIT_AVATAR_SHOWN_TRANSPARENCY = 0
+
+function v5.getEditAvatarTransparency(p2, p3)
+	if p2 or not p3 then
+		return v5.EDIT_AVATAR_SHOWN_TRANSPARENCY
+	end
+
+	return v5.EDIT_AVATAR_HIDDEN_TRANSPARENCY
+end
+
+function v5.isEditAvatarVisible(p2): boolean
+	return p2 < v5.EDIT_AVATAR_HIDDEN_TRANSPARENCY
+end
+
+return v5

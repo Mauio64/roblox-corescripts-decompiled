@@ -40,8 +40,11 @@ local fFlagSduiExperienceDetailsSocialProof = require("@game/CorePackages/Worksp
 local fFlagSduiChipAccessoryProps = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiChipAccessoryProps
 local fFlagLuaAppDismissUnlockUpsell = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppDismissUnlockUpsell
 local fFlagLuaAppSduiGameTileFeedback = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiGameTileFeedback
+local fFlagMigrateSduiButton = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagMigrateSduiButton
 local fFlagSduiGameTileDirectAction = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiGameTileDirectAction
+local fFlagSduiOptionSelectorFeed = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiOptionSelectorFeed
 local fFlagSduiOptionSelectorCollection = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiOptionSelectorCollection
+local fFlagSduiCollectionGridPlaceholder = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiCollectionGridPlaceholder
 
 local fFlagSduiCollectionCarouselPlaceholderItem = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiCollectionCarouselPlaceholderItem
 local fFlagSduiCollectionGridRevealRows = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiCollectionGridRevealRows
@@ -124,8 +127,8 @@ function class.new()
 			},
 			propInterface = { title = t.string, subtitle = t.string }
 		},
-		[sduiComponentType.Button] = {
-			component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiSharedContent").SduiButton,
+		[sduiComponentType.Button] = not fFlagMigrateSduiButton and {
+			component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiFoundation").SduiButton,
 			propParsers = {
 				anchorPoint = parseVector2Prop_,
 				cursorType = getLuaTableEnumParser(Foundation.Enums.CursorType, "string"),
@@ -147,7 +150,7 @@ function class.new()
 				width = parseUDimProp_,
 				zIndex = parseNumberProp_
 			}
-		}
+		} or nil
 	}
 
 	local collectionCarousel = sduiComponentType.CollectionCarousel
@@ -185,6 +188,10 @@ function class.new()
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/Collections/SduiVariableItemWidthCarousel")
 	}
 
+	v10[sduiComponentType.CollectionGridPlaceholder] = fFlagSduiCollectionGridPlaceholder
+		and { component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/Collections/SduiCollectionGridPlaceholder") }
+		or nil
+
 	v10[sduiComponentType.CollectionCarouselPlaceholder] = {
 		component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/Collections/SduiCollectionCarouselPlaceholder")
 	}
@@ -195,6 +202,14 @@ function class.new()
 
 	v10[sduiComponentType.OptionSelectorCollection] = fFlagSduiOptionSelectorCollection
 		and { component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/Collections/SduiOptionSelectorCollection") }
+		or nil
+
+	v10[sduiComponentType.OptionSelectorRow] = fFlagSduiOptionSelectorFeed
+		and { component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/Collections/SduiOptionSelectorRow") }
+		or nil
+
+	v10[sduiComponentType.OptionSelectorFeed] = fFlagSduiOptionSelectorFeed
+		and { component = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Content/Collections/SduiOptionSelectorFeed") }
 		or nil
 
 	v10[sduiComponentType.CollectionGrid] = {

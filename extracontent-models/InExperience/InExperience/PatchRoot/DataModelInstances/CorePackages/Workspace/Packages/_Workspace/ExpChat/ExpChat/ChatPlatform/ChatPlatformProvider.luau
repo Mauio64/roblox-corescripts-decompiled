@@ -12,12 +12,14 @@ local ClientSettings = require(ExpChat.ClientSettings)
 local ClientSettingsUtility = require(ExpChat.ClientSettings.ClientSettingsUtility)
 local GetChatConfigurationStore = require(ExpChat.Stores.GetChatConfigurationStore)
 local GetTransparencyStore = require(ExpChat.Stores.GetTransparencyStore)
+local GetChatLayoutStore = require(ExpChat.Stores.GetChatLayoutStore)
 
 local ChatPlatformContext = require(parent.ExpChatIntegration.ChatPlatformContext)
 local Provider = ChatPlatformContext.Provider
 local usePropSignal = ChatUIPrimitives.Hooks.usePropSignal
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 local FFlagExpChatUseChatConfigStore = SharedFlags.FFlagExpChatUseChatConfigStore
+local FFlagFriendsChatSuggestedUsersXSmallRows = SharedFlags.FFlagFriendsChatSuggestedUsersXSmallRows
 
 local chatWindowSettings = {
 	ChatWindowBackgroundColor3 = Config.ChatWindowBackgroundColor3,
@@ -57,7 +59,14 @@ local function ChatPlatformProvider(p)
 	local getInterpolators = usePropSignal(v3)
 
 	local v4 = React.useMemo(function()
+		local getChatWindowWidth
+
+		if FFlagFriendsChatSuggestedUsersXSmallRows then
+			getChatWindowWidth = GetChatLayoutStore(false).getChatWindowWidth
+		end
+
 		return {
+			getChatWindowWidth = getChatWindowWidth,
 			getChatInputBarSettings = getChatInputBarSettings,
 			chatWindowSettings = chatWindowSettings,
 			getInterpolators = getInterpolators,

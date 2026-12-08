@@ -12,6 +12,8 @@ local SduiCoreSystem = require("@game/CorePackages/Workspace/Packages/_Workspace
 local sduiErrorType = SduiCoreSystem.SduiErrors.SduiErrorType
 local sduiActionType = SduiCoreSystem.SduiActionType
 
+local FFlagGameItemDetailsHideErrorSnackbarIcon = require("@game/CorePackages/Workspace/Packages/_Index/ExperienceStoreServerDrivenUi/ExperienceStoreServerDrivenUi/Flags/FFlagGameItemDetailsHideErrorSnackbarIcon")
+
 local v5 = {}
 
 local function showSnackbarIfRevokeFails(p2, data)
@@ -48,10 +50,14 @@ local function showSnackbarIfRevokeFails(p2, data)
 
 		if v8.type == "error" and configKey then
 			local success, result = pcall(function()
-				getSduiPageEntrySnackbarStore().show(configKey, {
+				local show = getSduiPageEntrySnackbarStore().show
+				local v11 = {
 					title = data.dependencies.localization:Format("Feature.Item.Message.ItemNotDeleted"),
-					icon = Foundation.Enums.IconName.X
-				})
+					icon = 0
+				}
+				local v12 = if not FFlagGameItemDetailsHideErrorSnackbarIcon then Foundation.Enums.IconName.X else nil
+				v11.icon = v12
+				show(configKey, v11)
 			end)
 
 			if not success then

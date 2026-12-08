@@ -308,7 +308,7 @@ function v6.setIncompleteSignupUsername(incompleteSignupUsername)
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_bEo_getMultiPageSignupKey(p2)
+function LUAUWEAVE_MODULE_GLOBALS_bGo_getMultiPageSignupKey(p2)
 	local multipageSignupMetadataMap = v6.getMultipageSignupMetadataMap()
 
 	if multipageSignupMetadataMap == nil or multipageSignupMetadataMap == "" then
@@ -330,7 +330,7 @@ function LUAUFORGE_MODULE_GLOBALS_bEo_getMultiPageSignupKey(p2)
 	return jsonDecode[p2]
 end
 
-function LUAUFORGE_MODULE_GLOBALS_bEo_setMultiPageSignupKey(p2, p3)
+function LUAUWEAVE_MODULE_GLOBALS_bGo_setMultiPageSignupKey(p2, p3)
 	if game:GetEngineFeature("MultipageSignupMetadataMapKeyAvailable") then
 		local multipageSignupMetadataMap = v6.getMultipageSignupMetadataMap()
 		local v7
@@ -347,11 +347,11 @@ function LUAUFORGE_MODULE_GLOBALS_bEo_setMultiPageSignupKey(p2, p3)
 end
 
 function v6.getPasskeySignupUsername()
-	return LUAUFORGE_MODULE_GLOBALS_bEo_getMultiPageSignupKey("PasskeySignupName")
+	return LUAUWEAVE_MODULE_GLOBALS_bGo_getMultiPageSignupKey("PasskeySignupName")
 end
 
 function v6.setPasskeySignupUsername(p2)
-	LUAUFORGE_MODULE_GLOBALS_bEo_setMultiPageSignupKey("PasskeySignupName", p2)
+	LUAUWEAVE_MODULE_GLOBALS_bGo_setMultiPageSignupKey("PasskeySignupName", p2)
 end
 
 function v6.getPreviousAccountsList()
@@ -373,7 +373,7 @@ function v6.setPreviousAccountsList(p2)
 		local jsonEncode = HttpService:JSONEncode(p2)
 		AppStorageService:SetItem(AuthLocalStorageKeys.PreviousAccountsList, jsonEncode)
 
-		AppStorageService:flush()
+		AppStorageService:Flush()
 	end
 end
 
@@ -398,7 +398,7 @@ function v6.setDiscoveryClientFallbackCache(p2)
 end
 
 function v6.flush()
-	AppStorageService:flush()
+	AppStorageService:Flush()
 end
 
 return v6

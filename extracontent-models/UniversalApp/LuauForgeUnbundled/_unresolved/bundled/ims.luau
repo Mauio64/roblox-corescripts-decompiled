@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSave/AvatarExperienceSave"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/VrCommon/VrCommon"))

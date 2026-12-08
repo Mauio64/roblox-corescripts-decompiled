@@ -15,8 +15,19 @@ local EventNames = Analytics.EventNames
 require(parent.Analytics.AnalyticsTypes)
 local SharedFlags = require(parent2.SharedFlags)
 local FFlagPymkCarouselExtendProps = SharedFlags.FFlagPymkCarouselExtendProps
+local FFlagPYMKViewProfileAfterAccept = require(parent.Flags.FFlagPYMKViewProfileAfterAccept)
+local FriendsHydrationReact = require(parent2.FriendsHydrationReact)
+local useGetFriendshipStatus = FriendsHydrationReact.useGetFriendshipStatus
+
+local v = { skipFetch = true }
 
 local function useOnActivatedTile(data)
+	local v2 = data.friendshipStatus
+
+	if FFlagPYMKViewProfileAfterAccept then
+		v2 = useGetFriendshipStatus(data.userId, v)
+	end
+
 	local mutualFriendsCount = react.useMemo(function()
 		if data.recommendation.mutualFriendsCount then
 			return data.recommendation.mutualFriendsCount
@@ -33,7 +44,7 @@ local function useOnActivatedTile(data)
 	local function fn()
 		local openProfilePeekView = data.openProfilePeekView
 		local userId = data.userId
-		local v = {
+		local v3 = {
 			absolutePosition = data.absolutePosition,
 			source = 0,
 			isRecommendation = true,
@@ -57,15 +68,15 @@ local function useOnActivatedTile(data)
 			source = Constants.HomepagePYMKCarouselSourceName
 		end
 
-		v.source = source
+		v3.source = source
 
-		v.mutualFriendsCount = mutualFriendsCount
-		v.recommendationSessionId = data.recommendationSessionId
-		v.recommendationRank = data.recommendation.rank
-		v.recommendationContextType = data.recommendation.contextType and data.recommendation.contextType.rawValue()
+		v3.mutualFriendsCount = mutualFriendsCount
+		v3.recommendationSessionId = data.recommendationSessionId
+		v3.recommendationRank = data.recommendation.rank
+		v3.recommendationContextType = data.recommendation.contextType and data.recommendation.contextType.rawValue()
 			or nil
 
-		v.contextualInfoType = getRecommendationContextualInfoType(data.recommendation)
+		v3.contextualInfoType = getRecommendationContextualInfoType(data.recommendation)
 		local contactProps
 
 		if data.recommendation.contextType == recommendationContextType.Contacts then
@@ -81,10 +92,10 @@ local function useOnActivatedTile(data)
 			contactProps.contactName = data.recommendation.entityDisplayName
 		end
 
-		v.contactProps = contactProps
+		v3.contactProps = contactProps
 
-		v.profileType = data.recommendation.contextType == recommendationContextType.Contacts and "FromContacts" or nil
-		openProfilePeekView(userId, v)
+		v3.profileType = data.recommendation.contextType == recommendationContextType.Contacts and "FromContacts" or nil
+		openProfilePeekView(userId, v3)
 	end
 
 	local openProfilePeekView = data.openProfilePeekView
@@ -93,29 +104,29 @@ local function useOnActivatedTile(data)
 
 	local recommendationSessionId = data.recommendationSessionId
 	local recommendation = data.recommendation
-	local v
+	local v3
 
 	if FFlagPymkCarouselExtendProps then
-		v = data.analyticsSurface
+		v3 = data.analyticsSurface
 	end
 
-	local v2 = useCallback(fn, {
+	local v4 = useCallback(fn, {
 		openProfilePeekView,
 		userId,
 		absolutePosition,
 		mutualFriendsCount,
 		recommendationSessionId,
 		recommendation,
-		v
+		v3
 	})
 
 	return (react.useCallback(function()
-		v2()
+		v4()
 		local fireAnalyticsEvent = data.fireAnalyticsEvent
 		local userPressed = EventNames.UserPressed
-		local v3 = {
+		local v5 = {
 			recommendationId = data.userId,
-			friendStatus = getFriendStatus(data.friendshipStatus, data.recommendation.hasIncomingFriendRequest),
+			friendStatus = getFriendStatus(v2, data.recommendation.hasIncomingFriendRequest),
 			recommendationContextType = data.recommendation.contextType,
 			recommendationRank = data.recommendation.rank,
 			absolutePosition = data.absolutePosition,
@@ -130,16 +141,16 @@ local function useOnActivatedTile(data)
 			contactId = data.userId
 		end
 
-		v3.contactId = contactId
+		v5.contactId = contactId
 
-		v3.presence = data.userPresenceType
-		v3.interactionUuid = HttpService:GenerateGUID(false)
-		fireAnalyticsEvent(userPressed, v3)
+		v5.presence = data.userPresenceType
+		v5.interactionUuid = HttpService:GenerateGUID(false)
+		fireAnalyticsEvent(userPressed, v5)
 	end, {
-		v2,
+		v4,
 		data.fireAnalyticsEvent,
 		data.userId,
-		data.friendshipStatus,
+		v2,
 		data.absolutePosition,
 		data.userPresenceType,
 		data.recommendation.hasIncomingFriendRequest,

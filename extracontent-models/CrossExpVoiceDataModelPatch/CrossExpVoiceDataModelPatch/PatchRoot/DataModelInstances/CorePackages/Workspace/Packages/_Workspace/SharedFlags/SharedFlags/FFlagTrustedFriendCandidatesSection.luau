@@ -1,6 +1,6 @@
 local FFlagDataHydrationAccountReset = require(script.Parent.FFlagDataHydrationAccountReset)
 local FFlagProfileInsightsKeyByRankingStrategy = require(script.Parent.FFlagProfileInsightsKeyByRankingStrategy)
 
-return game:DefineFastFlag("TrustedFriendCandidatesSection", false)
+return game:DefineFastFlag("TrustedFriendCandidatesSection_v2", false)
 	and FFlagDataHydrationAccountReset
 	and FFlagProfileInsightsKeyByRankingStrategy

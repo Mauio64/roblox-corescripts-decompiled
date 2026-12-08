@@ -11,6 +11,7 @@ require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/En
 require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/friendsMenuModalType")
 local verticalScrollView = UIBlox.App.Container.VerticalScrollView
 local FFlagUpdateInvitesToUsePaginatedFriends = require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Flags/FFlagUpdateInvitesToUsePaginatedFriends")
+local fFlagGameInviteLegacyListJoin = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsMenu/SharedFlags").FFlagGameInviteLegacyListJoin
 local FriendsMenuShareGameInviteLink = require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Components/FriendsMenuShareGameInviteLink")
 local defineFastFlag = game:DefineFastFlag("EnableFriendsMenuShareGameInviteLink3", false)
 local useAppPolicy = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsMenu/UniversalAppPolicy").useAppPolicy
@@ -95,7 +96,9 @@ return function(props)
 		})
 
 		for i, friend in ipairs(friends) do
-			children2["User-" .. tostring(friend.id)] = React.createElement(FriendRow, {
+			local v9 = "User-" .. tostring(friend.id)
+			local createElement = React.createElement
+			local v11 = {
 				friend = friend,
 				layoutOrder = i,
 				isFullRowActivatable = (UserInputService.GamepadEnabled or props.isFullRowActivatable) == true,
@@ -103,12 +106,17 @@ return function(props)
 				sidePadding = props.sidePadding,
 				backgroundTransparency = props.backgroundTransparency,
 				isFetchingFriends = isFetchingFriends,
-				isFetchingFriendsNames = v6
-			})
+				isFetchingFriendsNames = v6,
+				renderJoinButton = 0
+			}
+
+			local v12 = if fFlagGameInviteLegacyListJoin then props.renderJoinButton else nil
+			v11.renderJoinButton = v12
+			children2[v9] = createElement(FriendRow, v11)
 		end
 
 		return children2
-	end, { friends })
+	end, fFlagGameInviteLegacyListJoin and { friends, props.renderJoinButton } or { friends })
 
 	if isFriendsListFetchFailed then
 		if v8 then

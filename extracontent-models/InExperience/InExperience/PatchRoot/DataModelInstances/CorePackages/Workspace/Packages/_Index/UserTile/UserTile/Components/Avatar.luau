@@ -13,46 +13,35 @@ local View = Foundation.View
 
 local getStandardSizeAvatarHeadShotRbxthumb = UserLib.Utils.getStandardSizeAvatarHeadShotRbxthumb
 local FFlagUserTileShowShimmerWhenLoading = require(UserTile.Flags.FFlagUserTileShowShimmerWhenLoading)
-local SharedFlags = require(parent.SharedFlags)
-local FFlagAddBackplateSupportToUserTile = SharedFlags.FFlagAddBackplateSupportToUserTile
-local SharedFlags2 = require(parent.SharedFlags)
-local FFlagUserTileAvatarOverlayIcon = SharedFlags2.FFlagUserTileAvatarOverlayIcon
-local FFlagUserTileUseProfileFrameThumbnail = require(UserTile.Flags.FFlagUserTileUseProfileFrameThumbnail)
-local FFlagUserTileIncludeProfileFrameProp = require(UserTile.Flags.FFlagUserTileIncludeProfileFrameProp)
 
 local function Avatar(props)
-	local v = FFlagUserTileUseProfileFrameThumbnail
-
-	if FFlagUserTileIncludeProfileFrameProp and props.includeProfileFrame ~= nil then
-		v = v and props.includeProfileFrame
-	end
-
+	local includeProfileFrame = props.includeProfileFrame ~= false
 	local image
 
 	if FFlagUserTileShowShimmerWhenLoading and props.avatarThumbnailUrl then
 		image = props.avatarThumbnailUrl
 	else
-		image = getStandardSizeAvatarHeadShotRbxthumb(props.userId, v)
+		image = getStandardSizeAvatarHeadShotRbxthumb(props.userId, includeProfileFrame)
 	end
 
-	local v2 = useTokens()
+	local v = useTokens()
 	local backgroundStyle
 
 	if props.hover then
-		backgroundStyle = v2.Color.Shift.Shift_400
+		backgroundStyle = v.Color.Shift.Shift_400
 	else
-		backgroundStyle = v2.Color.Shift.Shift_300
+		backgroundStyle = v.Color.Shift.Shift_300
 	end
 
 	local createElement = React.createElement
-	local v3 = {
+	local v2 = {
 		tag = "aspect-1-1 position-center-center anchor-center-center size-full-full",
 		ZIndex = props.ZIndex,
 		LayoutOrder = props.layoutOrder
 	}
 	local backplate
 
-	if FFlagAddBackplateSupportToUserTile and props.backplateStyle then
+	if props.backplateStyle then
 		backplate = React.createElement(View, {
 			backgroundStyle = props.backplateStyle,
 			tag = "position-center-center anchor-center-center radius-circle",
@@ -63,7 +52,7 @@ local function Avatar(props)
 
 	local createElement2 = React.createElement
 
-	local v4 = {
+	local v3 = {
 		AvatarImage = React.createElement(Image, {
 			LayoutOrder = 1,
 			backgroundStyle = backgroundStyle,
@@ -75,11 +64,11 @@ local function Avatar(props)
 	}
 	local gradientOverlay
 
-	if FFlagUserTileAvatarOverlayIcon and props.overlayIcon then
+	if props.overlayIcon then
 		gradientOverlay = React.createElement(
 			View,
 			{
-				backgroundStyle = v2.Color.Surface.Surface_0,
+				backgroundStyle = v.Color.Surface.Surface_0,
 				tag = "position-center-center anchor-center-center size-full aspect-1-1 radius-circle",
 				ZIndex = 4
 			},
@@ -104,7 +93,7 @@ local function Avatar(props)
 							name = props.overlayIcon,
 							variant = IconVariant.Filled,
 							size = IconSize.Medium,
-							style = v2.Color.Content.Emphasis,
+							style = v.Color.Content.Emphasis,
 							ZIndex = 5
 						})
 					}
@@ -113,12 +102,12 @@ local function Avatar(props)
 		)
 	end
 
-	v4.GradientOverlay = gradientOverlay
-	local v5 = {
+	v3.GradientOverlay = gradientOverlay
+	local v4 = {
 		Backplate = backplate,
 		AvatarThumbnail = createElement2(View, {
 			tag = "size-full position-center-center anchor-center-center"
-		}, v4),
+		}, v3),
 		Icon = 0
 	}
 	local icon
@@ -128,16 +117,16 @@ local function Avatar(props)
 			tag = "bg-surface-100 radius-circle auto-xy position-absolute",
 			Image = "component_assets/circle_16",
 			Size = UDim2.new(0.125, 4, 0.125, 4),
-			Position = UDim2.new(0.8536, v2.Stroke.Thicker, 0.8536, v2.Stroke.Thicker),
+			Position = UDim2.new(0.8536, v.Stroke.Thicker, 0.8536, v.Stroke.Thicker),
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			ZIndex = FFlagUserTileAvatarOverlayIcon and 5 or nil,
-			stroke = { Thickness = v2.Stroke.Thicker, Color = v2.Color.Surface.Surface_100.Color3 },
-			imageStyle = v2.Color.System.Success
+			ZIndex = 5,
+			stroke = { Thickness = v.Stroke.Thicker, Color = v.Color.Surface.Surface_100.Color3 },
+			imageStyle = v.Color.System.Success
 		})
 	end
 
-	v5.Icon = icon
-	return createElement(View, v3, v5)
+	v4.Icon = icon
+	return createElement(View, v2, v4)
 end
 
 return Avatar

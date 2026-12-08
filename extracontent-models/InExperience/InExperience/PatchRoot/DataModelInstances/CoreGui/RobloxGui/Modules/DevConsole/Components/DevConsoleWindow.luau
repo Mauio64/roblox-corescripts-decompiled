@@ -17,6 +17,7 @@ local MinSize = Constants.MainWindowInit.MinSize
 
 local components = parent.Components
 local DevConsoleTopBar = require(components.DevConsoleTopBar)
+local FFlagLuauHeapProfilerFoundationUI = require(components.LuauHeap.FFlagLuauHeapProfilerFoundationUI)
 
 local Actions = script.Parent.Parent.Actions
 local ChangeDevConsoleSize = require(Actions.ChangeDevConsoleSize)
@@ -70,9 +71,15 @@ function extended:init()
 		end
 	end
 
-	function self.doGamepadMenuButton(p)
-		if self.props.isVisible and (p.KeyCode == Enum.KeyCode.ButtonStart or p.KeyCode == Enum.KeyCode.Escape) then
-			self.props.dispatchSetDevConsolVisibility(false)
+	function self.doGamepadMenuButton(p, flag: boolean)
+		if self.props.isVisible then
+			if FFlagLuauHeapProfilerFoundationUI and flag and p.KeyCode == Enum.KeyCode.Escape then
+				return
+			end
+
+			if p.KeyCode == Enum.KeyCode.ButtonStart or p.KeyCode == Enum.KeyCode.Escape then
+				self.props.dispatchSetDevConsolVisibility(false)
+			end
 		end
 	end
 

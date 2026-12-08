@@ -7,12 +7,14 @@ require(DataHydration.DataHydrationTypes)
 
 local Cryo = require(parent.Cryo)
 local Signals = require(parent.Signals)
+local SignalsExperimental = require(parent.SignalsExperimental)
 
 local Requests = require(DataHydration.Presence.Requests)
 require(script.Parent.Requests.MultiGetPresenceByUserIds)
 local normalizePresenceRawData = require(script.Parent.normalizePresenceRawData)
 
 local FFlagProfileCTAHydratePresenceFromMetadata = require(DataHydration.Flags.FFlagProfileCTAHydratePresenceFromMetadata)
+local FFlagPresenceStoreRefetchOnClear = require(DataHydration.Flags.FFlagPresenceStoreRefetchOnClear)
 
 local defineFastInt = game:DefineFastInt("PresenceStorePollingTtlSec", 60)
 local defineFastInt2 = game:DefineFastInt("RTEPresenceStorePollingTtlSec", 0)
@@ -50,6 +52,19 @@ local function createPresenceStore()
 		end
 	})
 
+	local function updatePresenceCaches(p: string, p2, p3) -- 2 equivalent calls inferred from this helper
+		if FFlagProfileCTAHydratePresenceFromMetadata and p3 and p3.isRealtimeUnknown then
+			dataCache.replaceItem(p, p2)
+			return
+		end
+
+		dataCache.replaceItem(p, p2)
+
+		local v3 = p3 and p3.isUpdatedRealtime == true and true or false
+		dataCache2.replaceItem(p, v3)
+		v[p] = v3
+	end
+
 	local function disposeLockAwarePresenceEffects() -- 2 equivalent calls inferred from this helper
 		for _, v3 in v2 do
 			v3()
@@ -69,7 +84,13 @@ local function createPresenceStore()
 					local item, _ = dataCache2.getItem(p)
 					local cachedItem = dataResolver.getCachedItem(p)
 
-					if item.data(p3) == true and cachedItem ~= nil then
+					if FFlagPresenceStoreRefetchOnClear then
+						local data = cachedItem.data(p3)
+
+						if item.data(p3) == true and data ~= nil then
+							return
+						end
+					elseif item.data(p3) == true and cachedItem ~= nil then
 						return
 					end
 
@@ -80,16 +101,14 @@ local function createPresenceStore()
 			return dataResolver.getCachedItem(p)
 		end,
 		UpdateUserPresence = function(p: string, p2, p3)
-			if FFlagProfileCTAHydratePresenceFromMetadata and p3 and p3.isRealtimeUnknown then
-				dataCache.replaceItem(p, p2)
+			if FFlagPresenceStoreRefetchOnClear then
+				SignalsExperimental.batch(function()
+					updatePresenceCaches(p, p2, p3) -- inferred equivalent call
+				end)
 				return
 			end
 
-			dataCache.replaceItem(p, p2)
-
-			local v3 = p3 and p3.isUpdatedRealtime == true and true or false
-			dataCache2.replaceItem(p, v3)
-			v[p] = v3
+			updatePresenceCaches(p, p2, p3) -- inferred equivalent call
 		end,
 		RefreshPresenceByUserId = function(p: string)
 			dataResolver.fetchItem(p)

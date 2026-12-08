@@ -85,6 +85,27 @@ return {
 			"asset-user-auth.update-icon"
 		)
 	end,
+	getAsset = function(p2, p3, options)
+		local v5 = options or {}
+		local network = v5.network
+		local formatted = ("%s/assets/user-auth/v1/assets/%s"):format(v5.baseUrl or urlBase.APIS, p2)
+
+		if p3 then
+			formatted = ("%s?readMask=%s"):format(formatted, HttpService:UrlEncode(p3))
+		end
+
+		local v8 = if options then options.retry else nil
+		return asPromise((fetch({
+			network = network,
+			retry = v8,
+			method = "GET",
+			url = formatted,
+			analyticsKey = "asset-user-auth.get-asset",
+			decode = function(p4)
+				return p4
+			end
+		})))
+	end,
 	getPreviews = function(p2, options)
 		local v5 = options or {}
 		return asPromise((fetch({

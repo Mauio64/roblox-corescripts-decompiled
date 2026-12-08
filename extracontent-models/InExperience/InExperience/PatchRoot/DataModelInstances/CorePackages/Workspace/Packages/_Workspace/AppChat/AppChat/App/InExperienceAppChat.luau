@@ -59,18 +59,27 @@ local FFlagKeepSideSheetOpenBesideMenu = SharedFlags2.FFlagKeepSideSheetOpenBesi
 local SharedFlags3 = require(parent.SharedFlags)
 local GetFFlagIsSquadEnabled = SharedFlags3.GetFFlagIsSquadEnabled
 local FFlagAppChatGateInExpSquadEventReceiver = require(AppChat.Flags.FFlagAppChatGateInExpSquadEventReceiver)
-
 local SharedFlags4 = require(parent.SharedFlags)
-local GetFFlagAppChatInExpToastSnoozeMenuDismissFix = SharedFlags4.GetFFlagAppChatInExpToastSnoozeMenuDismissFix
+local FFlagFriendsCallingClientGate_DEV = SharedFlags4.FFlagFriendsCallingClientGate_DEV
+local AppChatOpenConversationEventReceiver
+
+if FFlagFriendsCallingClientGate_DEV then
+	AppChatOpenConversationEventReceiver = require(AppChat.Components.EventReceivers.AppChatOpenConversationEventReceiver)
+else
+	AppChatOpenConversationEventReceiver = nil
+end
+
+local SharedFlags5 = require(parent.SharedFlags)
+local GetFFlagAppChatInExpToastSnoozeMenuDismissFix = SharedFlags5.GetFFlagAppChatInExpToastSnoozeMenuDismissFix
 local SocialExperiments = require(parent.SocialExperiments)
 local PartyPageCarouselExperimentation = SocialExperiments.PartyPageCarouselExperimentation
-local SharedFlags5 = require(parent.SharedFlags)
-local FFlagEnableAppChatSnoozeMenuFocus = SharedFlags5.FFlagEnableAppChatSnoozeMenuFocus
-local isSideSheetEnabled = require(parent.InExperienceSideSheetUtils.isSideSheetEnabled)
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagSideSheetFocusNav = SharedFlags6.FFlagSideSheetFocusNav
+local FFlagEnableAppChatSnoozeMenuFocus = SharedFlags6.FFlagEnableAppChatSnoozeMenuFocus
+local isSideSheetEnabled = require(parent.InExperienceSideSheetUtils.isSideSheetEnabled)
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagEnableDrawerAnimatingHook = SharedFlags7.FFlagEnableDrawerAnimatingHook
+local FFlagSideSheetFocusNav = SharedFlags7.FFlagSideSheetFocusNav
+local SharedFlags8 = require(parent.SharedFlags)
+local FFlagEnableDrawerAnimatingHook = SharedFlags8.FFlagEnableDrawerAnimatingHook
 
 local FocusNavigationUtils = require(parent.FocusNavigationUtils)
 local FocusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum
@@ -239,18 +248,20 @@ function InExperienceAppChat()
 		end, {})
 	end
 
-	local navigateToChat = React.useCallback(function(p: string)
+	local navigateToChat = React.useCallback(function(p: string, p2)
 		local function openLegacyAppChat() -- 1 equivalent call inferred from this helper
 			showParentContainer()
 			setState(p)
-			v(EnteredChatFromEntryPoint(SocialCommon.Enums.ChatEntryPointNames.ToastInExp))
+			local v10
+			v10 = FFlagFriendsCallingClientGate_DEV and p2 or SocialCommon.Enums.ChatEntryPointNames.ToastInExp
+			v(EnteredChatFromEntryPoint(v10))
 		end
-		return v3.openFriendsChatConversation(p):andThen(function(p2)
-			if not p2 then
+		return v3.openFriendsChatConversation(p):andThen(function(p3)
+			if not p3 then
 				openLegacyAppChat() -- inferred equivalent call
 			end
 
-			return p2
+			return p3
 		end)
 	end, { v, v3.openFriendsChatConversation, showParentContainer })
 
@@ -286,6 +297,7 @@ function InExperienceAppChat()
 			isInExperience = true
 		}),
 		AppChatToastManagerInExp = 0,
+		AppChatOpenConversationEventReceiver = 0,
 		AppChatContainer = 0
 	}
 
@@ -307,6 +319,15 @@ function InExperienceAppChat()
 		isAppChatVisible = isAppChatVisible,
 		navigateToChat = navigateToChat
 	})
+	local appChatOpenConversationEventReceiver
+
+	if AppChatOpenConversationEventReceiver then
+		appChatOpenConversationEventReceiver = React.createElement(AppChatOpenConversationEventReceiver, {
+			navigateToChat = navigateToChat
+		})
+	end
+
+	children.AppChatOpenConversationEventReceiver = appChatOpenConversationEventReceiver
 
 	local createElement2 = React.createElement
 	local v10 = {

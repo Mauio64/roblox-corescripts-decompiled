@@ -70,6 +70,8 @@ require(parent.Types)
 local FFlagCapturesVideoCaptureTriggerHandlerEnabled = require(parent.Flags.FFlagCapturesVideoCaptureTriggerHandlerEnabled)
 local FFlagCapturesControlsGalleryButton = require(parent.Flags.FFlagCapturesControlsGalleryButton)
 local FFlagCreateMomentsToast = require(parent.Flags.FFlagCreateMomentsToast)
+
+local FFlagCapturesInExpLazyMomentsEligibility = require(parent.Flags.FFlagCapturesInExpLazyMomentsEligibility)
 local FFlagMomentsCaptureEndIxpEnabled = require(parent.Flags.FFlagMomentsCaptureEndIxpEnabled)
 
 local FFlagCapturesInExpReportMomentsCreationUI = require(parent.Flags.FFlagCapturesInExpReportMomentsCreationUI)
@@ -129,7 +131,10 @@ return {
 
 		app._store:dispatch(RetrieveCaptures())
 
-		if FFlagCreateMomentsToast or FFlagMomentsCaptureEndIxpEnabled then
+		if
+			not FFlagCapturesInExpLazyMomentsEligibility
+			and (FFlagCreateMomentsToast or FFlagMomentsCaptureEndIxpEnabled)
+		then
 			app._store:dispatch(CheckMomentsEligibility(game.GameId))
 		end
 

@@ -2,6 +2,7 @@ require("@game/CorePackages/Workspace/Packages/_Index/Moments/MomentsTypes")
 local shallowEqual = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/Dash").shallowEqual
 local CommentCollectionTypes = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Comments/GetCommentCollectionStore/CommentCollectionTypes")
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Comments/List/Rows/CommentRowTypes")
+local FFlagMomentsEngagementToasts = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsEngagementToasts")
 
 local function reusePreviousRows(previousRows, list)
 	local v5 = {}
@@ -73,7 +74,8 @@ local function buildCommentRows(data)
 			text = v5,
 			createdAt = comment == nil and "" or comment.createdAt,
 			isExpanded = expandedCommentIds ~= nil and expandedCommentIds[orderedCommentId] == true,
-			translationState = v6
+			translationState = v6,
+			isPinned = FFlagMomentsEngagementToasts and state.pinnedCommentId == orderedCommentId and true or nil
 		}
 		table.insert(result, v7)
 	end

@@ -1,3 +1,8 @@
-return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("SetTopBarHeight", function(p2)
-	return { topBarHeight = p2 }
+return require("@luauforge/bundled/dDA").makeActionCreator("SetGamesPageDataStatus", function(value, p2)
+	assert(
+		type(value) == "string",
+		string.format("SetGamesPageDataStatus action expects status to be a string, was %s", (type(value)))
+	)
+
+	return { status = value, isRefreshFetch = p2 }
 end)

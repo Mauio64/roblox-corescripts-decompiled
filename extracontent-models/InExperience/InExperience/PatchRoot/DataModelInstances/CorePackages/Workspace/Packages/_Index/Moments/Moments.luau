@@ -1,3 +1,4 @@
+require(script.Components.MomentSearch.MomentSearchProvider)
 local Constants = require(script.Constants)
 local Enums = require(script.Enums)
 local Feed = require(script.Components.Feed)

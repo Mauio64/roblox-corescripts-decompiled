@@ -67,7 +67,10 @@ local SharedFlags4 = require(CorePackages.Workspace.Packages.SharedFlags)
 local GetFFlagNonVoiceFTUX = SharedFlags4.GetFFlagNonVoiceFTUX
 
 local SharedFlags5 = require(CorePackages.Workspace.Packages.SharedFlags)
-local GetFFlagJoinWithoutMicPermissions = SharedFlags5.GetFFlagJoinWithoutMicPermissions
+local FFlagAgeCheckJoinIntentUnmutes = SharedFlags5.FFlagAgeCheckJoinIntentUnmutes
+
+local SharedFlags6 = require(CorePackages.Workspace.Packages.SharedFlags)
+local GetFFlagJoinWithoutMicPermissions = SharedFlags6.GetFFlagJoinWithoutMicPermissions
 
 local GetFIntVoiceReverseNudgeUXDisplayTimeSeconds = require(RobloxGui.Modules.Flags.GetFIntVoiceReverseNudgeUXDisplayTimeSeconds)
 
@@ -75,22 +78,22 @@ local engineFeature = game:GetEngineFeature("RbxAnalyticsServiceExposePlaySessio
 
 local GetFFlagEnableSeamlessVoiceDataConsentToast = require(RobloxGui.Modules.Flags.GetFFlagEnableSeamlessVoiceDataConsentToast)
 
-local SharedFlags6 = require(CorePackages.Workspace.Packages.SharedFlags)
-local GetFFlagSeamlessVoiceConsentToastPolicy = SharedFlags6.GetFFlagSeamlessVoiceConsentToastPolicy
+local SharedFlags7 = require(CorePackages.Workspace.Packages.SharedFlags)
+local GetFFlagSeamlessVoiceConsentToastPolicy = SharedFlags7.GetFFlagSeamlessVoiceConsentToastPolicy
 local GetFFlagEnableFtuxExitOnMuteToggle = VoiceChatCore.Flags.GetFFlagEnableFtuxExitOnMuteToggle
 local GetFFlagMicConsumerRegistry = VoiceChatCore.Flags.GetFFlagMicConsumerRegistry
 
-local SharedFlags7 = require(CorePackages.Workspace.Packages.SharedFlags)
-local GetFFlagEnableVoiceChatMuteForVideoCaptures = SharedFlags7.GetFFlagEnableVoiceChatMuteForVideoCaptures
-
 local SharedFlags8 = require(CorePackages.Workspace.Packages.SharedFlags)
-local GetFFlagEnableCrossExperienceVoiceCaptureMute = SharedFlags8.GetFFlagEnableCrossExperienceVoiceCaptureMute
+local GetFFlagEnableVoiceChatMuteForVideoCaptures = SharedFlags8.GetFFlagEnableVoiceChatMuteForVideoCaptures
 
 local SharedFlags9 = require(CorePackages.Workspace.Packages.SharedFlags)
-local GetFFlagExpChatUseVoiceParticipantsStore = SharedFlags9.GetFFlagExpChatUseVoiceParticipantsStore
+local GetFFlagEnableCrossExperienceVoiceCaptureMute = SharedFlags9.GetFFlagEnableCrossExperienceVoiceCaptureMute
 
 local SharedFlags10 = require(CorePackages.Workspace.Packages.SharedFlags)
-local fFlagDebugShowAudioDeviceInputDebugger = SharedFlags10.GetFFlagDebugShowAudioDeviceInputDebugger()
+local GetFFlagExpChatUseVoiceParticipantsStore = SharedFlags10.GetFFlagExpChatUseVoiceParticipantsStore
+
+local SharedFlags11 = require(CorePackages.Workspace.Packages.SharedFlags)
+local fFlagDebugShowAudioDeviceInputDebugger = SharedFlags11.GetFFlagDebugShowAudioDeviceInputDebugger()
 local GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2 = require(script.Parent.Flags.GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2)
 local VoiceNudgeUseNewDACopy = require(script.Parent.Helpers.VoiceNudgeUseNewDACopy)
 
@@ -117,14 +120,14 @@ local defineFastString3 = game:DefineFastString(
 )
 local defineFastInt2 = game:DefineFastInt("SeamlessVoiceSTUXDisplayCount", 3)
 
-local SharedFlags11 = require(CorePackages.Workspace.Packages.SharedFlags)
-local GetFFlagEnableInExpPhoneVoiceUpsellEntrypoints = SharedFlags11.GetFFlagEnableInExpPhoneVoiceUpsellEntrypoints
-
 local SharedFlags12 = require(CorePackages.Workspace.Packages.SharedFlags)
-local GetFFlagShowDevicePermissionsModal = SharedFlags12.GetFFlagShowDevicePermissionsModal
+local GetFFlagEnableInExpPhoneVoiceUpsellEntrypoints = SharedFlags12.GetFFlagEnableInExpPhoneVoiceUpsellEntrypoints
 
 local SharedFlags13 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagEnableRetryForLinkingProtocolFetch = SharedFlags13.FFlagEnableRetryForLinkingProtocolFetch
+local GetFFlagShowDevicePermissionsModal = SharedFlags13.GetFFlagShowDevicePermissionsModal
+
+local SharedFlags14 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagEnableRetryForLinkingProtocolFetch = SharedFlags14.FFlagEnableRetryForLinkingProtocolFetch
 local defineFastFlag10 = game:DefineFastFlag("ShowJoinVoiceWhenDisconnectedV3", false)
 local defineFastFlag11 = game:DefineFastFlag("EnableVoiceRewarmReArmV2", false)
 local FFlagVoiceRewarmGrafanaMetrics = require(script.Parent.Flags.FFlagVoiceRewarmGrafanaMetrics)
@@ -134,8 +137,8 @@ local FFlagVoiceVolumeControlsEnableVoiceChatVolumeSlider = require(RobloxGui.Mo
 
 local FFlagVoiceVolumeControlsEnableNotAudibleVoiceChatVolumeToast = require(script.Parent.Flags.FFlagVoiceVolumeControlsEnableNotAudibleVoiceChatVolumeToast)
 
-local SharedFlags14 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagVoiceRewarmTelemetry = SharedFlags14.FFlagVoiceRewarmTelemetry
+local SharedFlags15 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagVoiceRewarmTelemetry = SharedFlags15.FFlagVoiceRewarmTelemetry
 local defineFastFlag13 = game:DefineFastFlag("GuardVoiceInExpUpsellVariant", false)
 local defineFastFlag14 = game:DefineFastFlag("AlwaysSetJoinVoiceButtonContext", false)
 
@@ -159,20 +162,20 @@ local _ = {
 	FAE_UPSELL = "FaeUpsell"
 }
 
-local SharedFlags15 = require(CorePackages.Workspace.Packages.SharedFlags)
-local GetFFlagIntegratePhoneUpsellJoinVoice = SharedFlags15.GetFFlagIntegratePhoneUpsellJoinVoice
-
 local SharedFlags16 = require(CorePackages.Workspace.Packages.SharedFlags)
-local GetFFlagInExperiencePhoneUpsellNewCopy = SharedFlags16.GetFFlagInExperiencePhoneUpsellNewCopy
+local GetFFlagIntegratePhoneUpsellJoinVoice = SharedFlags16.GetFFlagIntegratePhoneUpsellJoinVoice
 
 local SharedFlags17 = require(CorePackages.Workspace.Packages.SharedFlags)
-local GetFFlagCheckUniversePlaceBeforeSuspending = SharedFlags17.GetFFlagCheckUniversePlaceBeforeSuspending
+local GetFFlagInExperiencePhoneUpsellNewCopy = SharedFlags17.GetFFlagInExperiencePhoneUpsellNewCopy
 
 local SharedFlags18 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FIntLinkingProtocolFetchRetries = SharedFlags18.FIntLinkingProtocolFetchRetries
+local GetFFlagCheckUniversePlaceBeforeSuspending = SharedFlags18.GetFFlagCheckUniversePlaceBeforeSuspending
 
 local SharedFlags19 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FIntLinkingProtocolFetchTimeoutMS = SharedFlags19.FIntLinkingProtocolFetchTimeoutMS
+local FIntLinkingProtocolFetchRetries = SharedFlags19.FIntLinkingProtocolFetchRetries
+
+local SharedFlags20 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FIntLinkingProtocolFetchTimeoutMS = SharedFlags20.FIntLinkingProtocolFetchTimeoutMS
 local VoiceChat2 = require(CorePackages.Workspace.Packages.VoiceChat)
 local constants = VoiceChat2.Constants
 local PostRecordUserSeenGeneralModal = VoiceChat2.AgeVerificationOverlay.PostRecordUserSeenGeneralModal
@@ -188,8 +191,8 @@ local BAN_REASON = Constants2.BAN_REASON
 local SeamlessVoiceStatus = require(RobloxGui.Modules.Settings.Enum.SeamlessVoiceStatus)
 local UniversalAppPolicy = require(CorePackages.Workspace.Packages.UniversalAppPolicy)
 
-local SharedFlags20 = require(CorePackages.Workspace.Packages.SharedFlags)
-local GetFFlagVoiceChatClientRewriteMasterLua = SharedFlags20.GetFFlagVoiceChatClientRewriteMasterLua
+local SharedFlags21 = require(CorePackages.Workspace.Packages.SharedFlags)
+local GetFFlagVoiceChatClientRewriteMasterLua = SharedFlags21.GetFFlagVoiceChatClientRewriteMasterLua
 
 local Analytics = VoiceChatCore.Analytics
 
@@ -248,8 +251,8 @@ local deviceMeetsRequirementsForFAE = SocialExperiments.deviceMeetsRequirementsF
 
 local engineFeature2 = game:GetEngineFeature("EnableMutedByLocalUser")
 
-local SharedFlags21 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagEnablePartyVoiceChangersInLua = SharedFlags21.FFlagEnablePartyVoiceChangersInLua
+local SharedFlags22 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagEnablePartyVoiceChangersInLua = SharedFlags22.FFlagEnablePartyVoiceChangersInLua
 
 local VoiceVolumeControlsEligibility = VoiceChatCore.VoiceVolumeControlsEligibility
 
@@ -263,6 +266,19 @@ local PERMISSION_STATE = constants.PERMISSION_STATE
 local VOICE_JOIN_PROGRESS = constants2.VOICE_JOIN_PROGRESS
 
 local VoiceChatServiceManager = {
+	["available"] = nil,
+	["available"] = nil,
+	["available"] = nil,
+	["available"] = nil,
+	["available"] = nil,
+	["available"] = nil,
+	["available"] = nil,
+	["available"] = nil,
+	["available"] = nil,
+	["available"] = nil,
+	["available"] = nil,
+	["available"] = nil,
+	["available"] = nil,
 	["available"] = nil,
 	["available"] = nil,
 	["available"] = nil,
@@ -314,21 +330,28 @@ local VoiceChatServiceManager = {
 	muteAllChanged = Instance.new("BindableEvent"),
 	attemptVoiceRejoin = Instance.new("BindableEvent"),
 	showVoiceUI = Instance.new("BindableEvent"),
-	hideVoiceUI = Instance.new("BindableEvent"),
-	voiceUIVisible = false,
-	mutedNonFriends = Instance.new("BindableEvent"),
-	userAgencySelected = Instance.new("BindableEvent"),
-	sendMuteEvent = nil,
-	muteAll = false,
-	mutedPlayers = {},
-	talkingChanged = Instance.new("BindableEvent"),
-	SignalREventTable = {},
-	audioDevices = {},
-	service = nil,
-	previousSessionId = nil,
-	voiceEnabled = false,
-	VOICE_STATE = VOICE_STATE
+	hideVoiceUI = Instance.new("BindableEvent")
 }
+local ageCheckEndedWithoutVoice
+
+if FFlagAgeCheckJoinIntentUnmutes then
+	ageCheckEndedWithoutVoice = Instance.new("BindableEvent")
+end
+
+VoiceChatServiceManager.ageCheckEndedWithoutVoice = ageCheckEndedWithoutVoice
+VoiceChatServiceManager.voiceUIVisible = false
+VoiceChatServiceManager.mutedNonFriends = Instance.new("BindableEvent")
+VoiceChatServiceManager.userAgencySelected = Instance.new("BindableEvent")
+VoiceChatServiceManager.sendMuteEvent = nil
+VoiceChatServiceManager.muteAll = false
+VoiceChatServiceManager.mutedPlayers = {}
+VoiceChatServiceManager.talkingChanged = Instance.new("BindableEvent")
+VoiceChatServiceManager.SignalREventTable = {}
+VoiceChatServiceManager.audioDevices = {}
+VoiceChatServiceManager.service = nil
+VoiceChatServiceManager.previousSessionId = nil
+VoiceChatServiceManager.voiceEnabled = false
+VoiceChatServiceManager.VOICE_STATE = VOICE_STATE
 local permissionState
 
 if GetFFlagJoinWithoutMicPermissions() then
@@ -661,6 +684,12 @@ function VoiceChatServiceManager.new(coreVoiceManager, service, httpRbxApiServic
 		end)
 	end
 
+	if FFlagAgeCheckJoinIntentUnmutes then
+		object.coreVoiceManager:subscribe("OnAgeCheckCompletedWithoutVoice", function()
+			object:_applyJoinIntentWithoutVoice()
+		end)
+	end
+
 	if fFlagDebugShowAudioDeviceInputDebugger then
 		object.coreVoiceManager:subscribe("OnDevicePlayerChanged", function()
 			object:UpdateAudioDeviceInputDebugger()
@@ -877,6 +906,20 @@ function VoiceChatServiceManager.new(coreVoiceManager, service, httpRbxApiServic
 			object:showPrompt(PromptType.VoiceConsentAcceptedToast)
 		end
 
+		if
+			FFlagAgeCheckJoinIntentUnmutes
+			and object.coreVoiceManager:ConsumeAgeCheckJoinIntent()
+			and object.inExpUpsellEntrypoint ~= Constants2.IN_EXP_UPSELL_ENTRYPOINTS.JOIN_VOICE
+		then
+			local micManager = object:GetMicManager()
+
+			if micManager then
+				micManager:SetMicActive(true)
+			elseif object.localMuted == true then
+				object:ToggleMic()
+			end
+		end
+
 		if GetFFlagEnableVoiceChatMuteForVideoCaptures() and object.CaptureService:IsCapturingVideo() then
 			if GetFFlagEnableCrossExperienceVoiceCaptureMute() then
 				default2:MuteAll("Capture")
@@ -940,8 +983,8 @@ function VoiceChatServiceManager:getService()
 	return self.service
 end
 
-function VoiceChatServiceManager.GetMicManager(p)
-	return p.coreVoiceManager and p.coreVoiceManager.micManager or nil
+function VoiceChatServiceManager:GetMicManager()
+	return self.coreVoiceManager and self.coreVoiceManager.micManager or nil
 end
 
 function VoiceChatServiceManager:HasLocalVoiceDevice()
@@ -1420,7 +1463,7 @@ function VoiceChatServiceManager.ShowVoiceRestriction(p)
 end
 
 function VoiceChatServiceManager:_onUFRInterventionReceived(p)
-	if p.type ~= Constants.NotificationDialogType.ChatTimeout then
+	if p.type ~= Constants.NotificationDialogType.Timeout then
 		return
 	end
 
@@ -2178,6 +2221,20 @@ function VoiceChatServiceManager:JoinVoice(object)
 		task.spawn(function()
 			self.coreVoiceManager:PostUserVoiceConnectionStatus(true)
 		end)
+	end
+end
+
+function VoiceChatServiceManager:_applyJoinIntentWithoutVoice()
+	if self:ShouldShowJoinVoice() then
+		return
+	end
+
+	self.coreVoiceManager.hasOptedToJoinVoiceOnAgeVerification = false
+	self.ageCheckEndedWithoutVoice:Fire()
+	local micManager = self:GetMicManager()
+
+	if micManager and micManager:GetConsumerCount() > 0 then
+		micManager:SetMicActiveForAllConsumers(true, "AgeCheckJoinIntent")
 	end
 end
 

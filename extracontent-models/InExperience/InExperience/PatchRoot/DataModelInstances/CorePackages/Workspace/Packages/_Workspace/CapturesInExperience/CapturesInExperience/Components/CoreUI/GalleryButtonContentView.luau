@@ -41,7 +41,7 @@ local function renderThumbnailSlot(p, p2, flag: boolean)
 end
 
 local function GalleryButtonContentView(props)
-	return React.createElement(View, { tag = "size-1200-1200" }, {
+	return React.createElement(View, { tag = "size-1000-1000" }, {
 		GalleryThumbnail1 = renderThumbnailSlot(props.slotCaptures[1], props.thumbnails[1], props.activeSlot == 1),
 		GalleryThumbnail2 = renderThumbnailSlot(props.slotCaptures[2], props.thumbnails[2], props.activeSlot == 2),
 		GalleryIcon = React.createElement(

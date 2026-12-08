@@ -6,8 +6,14 @@ local fFlagEnableGroupSidebarSdui = require("@game/CorePackages/Workspace/Packag
 local function GroupSidebarProvider(props)
 	local v5 = if fFlagEnableGroupSidebarSdui then props.resetKey else nil
 	local v6 = React.useMemo(function()
-		return createGroupSidebarState(props.initialGroupId, props.initialExpanded, props.revealGroupId)
-	end, { v5, props.initialGroupId, props.initialExpanded, props.revealGroupId })
+		return createGroupSidebarState(props.initialGroupId, props.initialExpanded, props.revealGroupId, props.enterFrom)
+	end, {
+		v5,
+		props.initialGroupId,
+		props.initialExpanded,
+		props.revealGroupId,
+		props.enterFrom
+	})
 	React.useEffect(function()
 		return v6.dispose
 	end, { v6 })

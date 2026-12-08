@@ -430,6 +430,7 @@ local function useAdsStatsPageViewModel(universeId: number?, p, p2, p3: number?,
 		if FFlagBuildExperienceAdsAndRobuxTelemetry then
 			sendBuildExperienceEvent("AD_CAMPAIGN_CREATE_ENTRY_CLICK", { universeId = universeId }, {
 				context = "get_users",
+				isInExperience = game.GameId == 0 and "false" or "true",
 				destination = canCreateCampaign and "sheet" or "ads_manager"
 			})
 		end
@@ -484,6 +485,7 @@ local function useAdsStatsPageViewModel(universeId: number?, p, p2, p3: number?,
 		if FFlagBuildExperienceAdsAndRobuxTelemetry then
 			local v19 = {
 				context = "get_users",
+				isInExperience = game.GameId == 0 and "false" or "true",
 				isRetry = (ref3 == nil or not ref3.current) and "false" or "true"
 			}
 

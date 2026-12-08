@@ -39,6 +39,7 @@ FoundationCloudAssets.preloadAsset("pictograms/plus_robux")
 local FFlagRobloxPlusDynamicFreeTrialLength = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxSubscriptionPurchaseApp/RobloxSubscriptionPurchaseApp/Flags/FFlagRobloxPlusDynamicFreeTrialLength")
 local FFlagEnablePlusReferralLegalDisclosure = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxSubscriptionPurchaseApp/RobloxSubscriptionPurchaseApp/Flags/FFlagEnablePlusReferralLegalDisclosure")
 local FFlagTTOnboardingSheet = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxSubscriptionPurchaseApp/RobloxSubscriptionPurchaseApp/Flags/FFlagTTOnboardingSheet")
+local FFlagRobloxPlusSheetSubtitle = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxSubscriptionPurchaseApp/RobloxSubscriptionPurchaseApp/Flags/FFlagRobloxPlusSheetSubtitle")
 local RobloxPlusSheetKind = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxSubscriptionPurchaseApp/RobloxSubscriptionPurchaseApp/Enums/RobloxPlusSheetKind")
 local TTSheetSlots = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxSubscriptionPurchaseApp/RobloxSubscriptionPurchaseApp/Components/TTSheetSlots")
 local GuiService = game:GetService("GuiService")
@@ -92,6 +93,7 @@ local function useBlackbirdSheetSlots()
 		v15 = fFlagEnablePlusReferralLandingSheet and referralInvite or nil
 	end
 
+	local subtitle = if FFlagRobloxPlusSheetSubtitle then v7.subtitle else nil
 	local v16 = if v13 then v11.getFreeTrialText else v11.buttonText
 	local v17 = v7.showLegalDisclosure == nil or v7.showLegalDisclosure
 
@@ -189,40 +191,46 @@ local function useBlackbirdSheetSlots()
 
 	local createElement3 = React.createElement
 	local v30 = {
-		tag = v21 and not v22 and "col gap-xsmall size-full-0 auto-y padding-bottom-large" or v21 and v22 and "col gap-xsmall size-full-0" or v15 == nil and "col" or "col size-full-0 auto-y",
+		tag = v21 and not v22 and "col gap-xsmall size-full-0 auto-y padding-bottom-large" or v21 and v22 and "col gap-xsmall size-full-0" or v15 == nil and (subtitle == nil and "col" or "col gap-small size-full-0 auto-y") or "col size-full-0 auto-y",
 		Size = 0
 	}
 	local udim
 
 	if v21 and v22 then
 		udim = UDim2.new(1, 0, 0, 300)
-	elseif not (v21 or v15 ~= nil) then
+	elseif not (v21 or v15 ~= nil or subtitle ~= nil) then
 		udim = UDim2.new(1, 0, 0, 140)
 	end
 
 	v30.Size = udim
 
-	local v32 = if v21 then React.createElement(PlusHeroContent, {
+	local v32 = if subtitle then React.createElement(text, {
+		LayoutOrder = 0,
+		Text = subtitle,
+		tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-left content-default"
+	}) else nil
+
+	local v33 = if v21 then React.createElement(PlusHeroContent, {
 		layoutOrder = 1,
 		pictogram = pictogramsplus_robux,
 		title = `{v11.referralTitle} {getIconRichText(iconName.Robux)} {tostring(fIntPlusReferralRewardRobux)}`,
 		titleRichText = true,
 		subtitle = referralInvite
 	}) else nil
-	local v33
+	local v34
 
 	if v21 then
-		v33 = React.createElement(RobloxSubscriptionPriceRow, {
+		v34 = React.createElement(RobloxSubscriptionPriceRow, {
 			layoutOrder = fFlagEnablePlusReferralLandingSheet and 4 or 1,
 			isFreeTrial = v13
 		})
 	elseif v15 == nil then
-		v33 = React.createElement(RobloxSubscriptionPriceRow, {
+		v34 = React.createElement(RobloxSubscriptionPriceRow, {
 			layoutOrder = fFlagEnablePlusReferralLandingSheet and 4 or 1,
 			isFreeTrial = v13
 		})
 	else
-		v33 = React.createElement(text, {
+		v34 = React.createElement(text, {
 			LayoutOrder = fFlagEnablePlusReferralLandingSheet and 4 or 1,
 			Text = v15,
 			tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-left content-default"
@@ -231,8 +239,9 @@ local function useBlackbirdSheetSlots()
 
 	children.Content = createElement2(content, { LayoutOrder = 2 }, {
 		ContentContainer = createElement3(view, v30, {
-			HeroContent = v32,
-			PriceRow = v33,
+			Subtitle = v32,
+			HeroContent = v33,
+			PriceRow = v34,
 			FeatureList = React.createElement(RobloxSubscriptionFeatureList, {
 				layoutOrder = fFlagEnablePlusReferralLandingSheet and 5 or 2,
 				noPurchaseMethodRequired = v18,
@@ -248,12 +257,12 @@ local function useBlackbirdSheetSlots()
 
 	local createElement6 = React.createElement
 
-	local v41 = if v7.ctaText then v7.ctaText else v16
-	local v38 = {
+	local v42 = if v7.ctaText then v7.ctaText else v16
+	local v39 = {
 		SubscribeButton = createElement6(button, {
 			LayoutOrder = 1,
 			ref = v19,
-			text = v41,
+			text = v42,
 			onActivated = onSubscribe,
 			fillBehavior = fillBehavior.Fill,
 			variant = buttonVariant.Emphasis,
@@ -261,7 +270,7 @@ local function useBlackbirdSheetSlots()
 		}),
 		LegalDisclosure = 0
 	}
-	local v42
+	local v43
 
 	if v17 then
 		local createElement7 = React.createElement
@@ -278,23 +287,23 @@ local function useBlackbirdSheetSlots()
 			v21 = nil
 		end
 
-		local v45 = if v14 then v14.Duration else nil
-		local v46 = if v14 then v14.PeriodType else nil
+		local v46 = if v14 then v14.Duration else nil
+		local v47 = if v14 then v14.PeriodType else nil
 
-		local v47 = if v14 and v12 then v12.PeriodType else nil
-		v42 = createElement7(module6, {
+		local v48 = if v14 and v12 then v12.PeriodType else nil
+		v43 = createElement7(module6, {
 			layoutOrder = 2,
 			ctaText = v16,
 			isFreeTrial = v13,
 			isReferral = v21,
 			shortenFreeTrialTerms = v18,
-			trialDuration = v45,
-			trialPeriodType = v46,
-			billingPeriodType = v47
+			trialDuration = v46,
+			trialPeriodType = v47,
+			billingPeriodType = v48
 		})
 	end
 
-	v38.LegalDisclosure = v42
+	v39.LegalDisclosure = v43
 	children.Actions = createElement4(actions, { LayoutOrder = 3 }, {
 		ActionsContainer = createElement5(
 			view,
@@ -302,7 +311,7 @@ local function useBlackbirdSheetSlots()
 				LayoutOrder = 1,
 				tag = "row wrap align-x-center gap-medium size-full-0 auto-xy"
 			},
-			v38
+			v39
 		)
 	})
 	return children

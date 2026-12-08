@@ -15,10 +15,11 @@ local useStepRows = module5.useStepRows
 local v5 = {}
 
 return {
-	useActivitySummaryLabel = function(data)
+	useActivitySummaryLabel = function(data, p2)
 		local v7 = {
 			assigningTasks = LocalizationStrings.CHAT_ASSIGNING_TASKS,
 			assistantLoading = LocalizationStrings.CHAT_ASSISTANT_LOADING,
+			assistantStillWorking = LocalizationStrings.CHAT_ASSISTANT_STILL_WORKING,
 			assistantTakingLonger = 0,
 			questionComposerAnswer = 0,
 			questionMultiple = 0,
@@ -49,33 +50,33 @@ return {
 			[LocalizationStrings.CHAT_QUESTION_SINGLE] = v9.questionSingle
 		}
 
-		local v16 = data.isWaitingForLocalTool == true or v15[v11] ~= nil
-		local v17 = nil
+		local headerStep = module5.getHeaderStep(data, v13, module5.getNamedStep(data.key, v14), p2)
 
-		if v13 and not v16 then
-			for k, v19 in v14 do
-				if v19.isRunning == true then
-					v17 = v19
-					break
-				end
-			end
-		end
-
-		local v19 = {
-			label = if v17 == nil then localizeStepLabel(v11, data.summaryToolActivity, v15, v9.tool, v10) else v17.title,
-			runningKey = 0,
+		local v17 = {
+			label = if headerStep == nil then localizeStepLabel(
+				v11,
+				data.summaryToolActivity,
+				v15,
+				v9.tool,
+				v10
+			) else headerStep.title,
+			stepId = 0,
+			isStepRunning = 0,
 			labelSource = 0,
 			activityItems = 0,
 			takingLongerText = 0,
+			stillWorkingText = 0,
 			localizationContext = 0
 		}
 
-		local v20 = if v17 ~= nil then v17.key else nil
-		v19.runningKey = v20
-		v19.labelSource = v11
-		v19.activityItems = v12
-		v19.takingLongerText = v9.assistantTakingLonger
-		v19.localizationContext = v10
-		return v19
+		local v18 = if headerStep ~= nil then `{headerStep.segmentKey}:{headerStep.key}` else nil
+		v17.stepId = v18
+		v17.isStepRunning = headerStep ~= nil and headerStep.isRunning
+		v17.labelSource = v11
+		v17.activityItems = v12
+		v17.takingLongerText = v9.assistantTakingLonger
+		v17.stillWorkingText = v9.assistantStillWorking
+		v17.localizationContext = v10
+		return v17
 	end
 }

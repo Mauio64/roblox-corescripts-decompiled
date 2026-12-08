@@ -73,6 +73,11 @@ v5.useScrollAwayHeaderPosition = require("@game/CorePackages/Workspace/Packages/
 v5.SduiFeatureEntryPoint = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SduiSharedUtilities/SduiFeatureEntryPoint")
 v5.getSduiTemplateStore = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SduiSharedUtilities/getSduiTemplateStore")
 v5.getSduiPageEntrySnackbarStore = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SduiSharedUtilities/getSduiPageEntrySnackbarStore")
+
+v5.requestTemplateImage = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SduiSharedUtilities/ImageShare/imageShareHosts").requestTemplateImage
+
+v5.isImageShareInProgress = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SduiSharedUtilities/ImageShare/imageShareHosts").isImageShareInProgress
+v5.PageEntryImageShare = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SduiSharedUtilities/ImageShare/PageEntryImageShare")
 v5.usePageEntrySnackbar = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SduiSharedUtilities/usePageEntrySnackbar")
 v5.useComponentConfig = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SduiSharedUtilities/hooks/useComponentConfig")
 v5.usePreferredTextSizeLineBudget = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SduiSharedUtilities/hooks/usePreferredTextSizeLineBudget")

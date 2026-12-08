@@ -1,13 +1,34 @@
 local CoreGui = game:GetService("CoreGui")
-local Players = game:GetService("Players")
 local CorePackages = game:GetService("CorePackages")
 local RobloxGui = CoreGui:WaitForChild("RobloxGui")
 local LoggingProtocol = require(CorePackages.Workspace.Packages.LoggingProtocol)
 local default = LoggingProtocol.default
+local MockableProxyServices = require(CorePackages.Workspace.Packages.MockableProxyServices)
 
-local RbxAnalyticsService = game:GetService("RbxAnalyticsService")
+local FFlagFacialAnimationStreamingUseExtractedModules = require(RobloxGui.Modules.Flags.FFlagFacialAnimationStreamingUseExtractedModules)
+local v
 
-local FaceAnimatorService = game:GetService("FaceAnimatorService")
+if FFlagFacialAnimationStreamingUseExtractedModules then
+	v = MockableProxyServices.Players
+else
+	v = game:GetService("Players")
+end
+
+local v2
+
+if FFlagFacialAnimationStreamingUseExtractedModules then
+	v2 = MockableProxyServices.RbxAnalyticsService
+else
+	v2 = game:GetService("RbxAnalyticsService")
+end
+
+local v3
+
+if FFlagFacialAnimationStreamingUseExtractedModules then
+	v3 = MockableProxyServices.FaceAnimatorService
+else
+	v3 = game:GetService("FaceAnimatorService")
+end
 
 local GetFIntFacialAnimationStreamingHeartbeatStatsIntervalSec = require(RobloxGui.Modules.Flags.GetFIntFacialAnimationStreamingHeartbeatStatsIntervalSec)
 
@@ -17,13 +38,13 @@ local AvatarChatHeartbeatStats = require(script.Parent.RobloxTelemetryConfigs.Av
 
 local flag = false
 
-local v = { None = 0, AudioOnly = 1, VideoOnly = 2, AudioVideo = 3 }
+local v4 = { None = 0, AudioOnly = 1, VideoOnly = 2, AudioVideo = 3 }
 
-local trackingMode = v.None
-local v2 = {}
-local v3 = nil
+local trackingMode = v4.None
+local v5 = {}
+local v6 = nil
 
-local v4 = {}
+local v7 = {}
 
 local _ = {
 	VideoAnimationEnabled = "videoAnimationEnabled",
@@ -33,35 +54,35 @@ local _ = {
 local function updateTrackingTimes() -- 2 equivalent calls inferred from this helper
 	local now = os.clock()
 
-	if v3 then
-		local v5 = now - v3
-		v2[trackingMode] += v5
+	if v6 then
+		local v8 = now - v6
+		v5[trackingMode] += v8
 	end
 
-	v3 = now
+	v6 = now
 end
 
 local function reportHeartbeat()
-	local v5 = {
+	local v8 = {
 		pid = tostring(game.PlaceId),
-		sessionid = RbxAnalyticsService:GetSessionId(),
-		userid = tostring(Players.LocalPlayer.UserId),
+		sessionid = v2:GetSessionId(),
+		userid = tostring(v.LocalPlayer.UserId),
 		universeid = tostring(game.GameId)
 	}
 
 	if engineFeature then
-		v5.playSessionId = RbxAnalyticsService:GetPlaySessionId()
+		v8.playSessionId = v2:GetPlaySessionId()
 	end
 
-	v5.trackingMode = trackingMode
+	v8.trackingMode = trackingMode
 	updateTrackingTimes() -- inferred equivalent call
 
-	for k, v6 in v2 do
-		v5[tostring(k)] = v6
-		v2[k] = 0
+	for k, v9 in v5 do
+		v8[tostring(k)] = v9
+		v5[k] = 0
 	end
 
-	default:logRobloxTelemetryEvent(AvatarChatHeartbeatStats, nil, v5)
+	default:logRobloxTelemetryEvent(AvatarChatHeartbeatStats, nil, v8)
 end
 
 local function startHeartbeat() -- 1 equivalent call inferred from this helper
@@ -83,14 +104,14 @@ end
 local function updateTrackingMode() -- 1 equivalent call inferred from this helper
 	updateTrackingTimes() -- inferred equivalent call
 
-	if FaceAnimatorService.VideoAnimationEnabled and FaceAnimatorService.AudioAnimationEnabled then
-		trackingMode = v.AudioVideo
-	elseif FaceAnimatorService.VideoAnimationEnabled then
-		trackingMode = v.VideoOnly
-	elseif FaceAnimatorService.AudioAnimationEnabled then
-		trackingMode = v.AudioOnly
+	if v3.VideoAnimationEnabled and v3.AudioAnimationEnabled then
+		trackingMode = v4.AudioVideo
+	elseif v3.VideoAnimationEnabled then
+		trackingMode = v4.VideoOnly
+	elseif v3.AudioAnimationEnabled then
+		trackingMode = v4.AudioOnly
 	else
-		trackingMode = v.None
+		trackingMode = v4.None
 	end
 end
 
@@ -101,49 +122,49 @@ function FacialAnimationStreamingHeartbeatStats.Initialize()
 		return
 	end
 
-	for _, v5 in v do
-		v2[v5] = 0
+	for _, v8 in v4 do
+		v5[v8] = 0
 	end
 
-	v4.videoAnimationEnabled = FaceAnimatorService:GetPropertyChangedSignal("VideoAnimationEnabled"):Connect(function()
+	v7.videoAnimationEnabled = v3:GetPropertyChangedSignal("VideoAnimationEnabled"):Connect(function()
 		local now = os.clock()
 
-		if v3 then
-			local v5 = now - v3
-			v2[trackingMode] += v5
+		if v6 then
+			local v8 = now - v6
+			v5[trackingMode] += v8
 		end
 
-		v3 = now
+		v6 = now
 
-		if FaceAnimatorService.VideoAnimationEnabled and FaceAnimatorService.AudioAnimationEnabled then
-			trackingMode = v.AudioVideo
-		elseif FaceAnimatorService.VideoAnimationEnabled then
-			trackingMode = v.VideoOnly
-		elseif FaceAnimatorService.AudioAnimationEnabled then
-			trackingMode = v.AudioOnly
+		if v3.VideoAnimationEnabled and v3.AudioAnimationEnabled then
+			trackingMode = v4.AudioVideo
+		elseif v3.VideoAnimationEnabled then
+			trackingMode = v4.VideoOnly
+		elseif v3.AudioAnimationEnabled then
+			trackingMode = v4.AudioOnly
 		else
-			trackingMode = v.None
+			trackingMode = v4.None
 		end
 	end)
 
-	v4.audioAnimationEnabled = FaceAnimatorService:GetPropertyChangedSignal("AudioAnimationEnabled"):Connect(function()
+	v7.audioAnimationEnabled = v3:GetPropertyChangedSignal("AudioAnimationEnabled"):Connect(function()
 		local now = os.clock()
 
-		if v3 then
-			local v5 = now - v3
-			v2[trackingMode] += v5
+		if v6 then
+			local v8 = now - v6
+			v5[trackingMode] += v8
 		end
 
-		v3 = now
+		v6 = now
 
-		if FaceAnimatorService.VideoAnimationEnabled and FaceAnimatorService.AudioAnimationEnabled then
-			trackingMode = v.AudioVideo
-		elseif FaceAnimatorService.VideoAnimationEnabled then
-			trackingMode = v.VideoOnly
-		elseif FaceAnimatorService.AudioAnimationEnabled then
-			trackingMode = v.AudioOnly
+		if v3.VideoAnimationEnabled and v3.AudioAnimationEnabled then
+			trackingMode = v4.AudioVideo
+		elseif v3.VideoAnimationEnabled then
+			trackingMode = v4.VideoOnly
+		elseif v3.AudioAnimationEnabled then
+			trackingMode = v4.AudioOnly
 		else
-			trackingMode = v.None
+			trackingMode = v4.None
 		end
 	end)
 	updateTrackingMode() -- inferred equivalent call
@@ -155,13 +176,13 @@ function FacialAnimationStreamingHeartbeatStats.Cleanup()
 		return
 	end
 
-	for _, connection in pairs(v4) do
+	for _, connection in pairs(v7) do
 		if connection then
 			connection:Disconnect()
 		end
 	end
 
-	table.clear(v4)
+	table.clear(v7)
 
 	flag = false
 end

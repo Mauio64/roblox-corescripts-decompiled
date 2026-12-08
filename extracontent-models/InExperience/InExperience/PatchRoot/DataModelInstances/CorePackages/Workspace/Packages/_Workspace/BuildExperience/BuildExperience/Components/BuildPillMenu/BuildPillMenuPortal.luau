@@ -11,6 +11,8 @@ local BuildPillMenu = require(script.Parent.BuildPillMenu)
 local BuildPillMenuPageHost = require(script.Parent.BuildPillMenuPageHost)
 local GetBuildPillMenuPortalStore = require(BuildExperience.Stores.GetBuildPillMenuPortalStore)
 local FFlagBuildPublishNavigationSheet = require(BuildExperience.Flags.FFlagBuildPublishNavigationSheet)
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceAdsAndRobuxTelemetry)
+local FFlagBuildPublishSheetReturnOnBack = require(BuildExperience.Flags.FFlagBuildPublishSheetReturnOnBack)
 local PublishSheetController
 
 if FFlagBuildPublishNavigationSheet then
@@ -98,7 +100,10 @@ local function BuildPillMenuPortal(props)
 	end, {})
 
 	local onOpenCreatorCreditPage = React.useCallback(function()
-		setState({ type = "creator-credit" })
+		setState({
+			type = "creator-credit",
+			entryContext = FFlagBuildExperienceAdsAndRobuxTelemetry and "pill_menu" or nil
+		})
 	end, {})
 
 	local onClose = React.useCallback(function()
@@ -238,13 +243,23 @@ local function BuildPillMenuPortal(props)
 	local publishSheet
 
 	if FFlagBuildPublishNavigationSheet then
-		publishSheet = React.createElement(PublishSheetController, {
+		local createElement4 = React.createElement
+		local v10 = {
 			isOpen = state2,
 			target = props.target,
 			onClose = onClose2,
 			navigateToSubPage = navigateToSubPage,
+			isCovered = 0,
 			showPreviewButton = false
-		})
+		}
+		local isCovered
+
+		if FFlagBuildPublishSheetReturnOnBack then
+			isCovered = state ~= nil
+		end
+
+		v10.isCovered = isCovered
+		publishSheet = createElement4(PublishSheetController, v10)
 	end
 
 	v9.PublishSheet = publishSheet

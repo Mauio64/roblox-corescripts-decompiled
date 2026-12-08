@@ -11,7 +11,7 @@ local fFlagEnableStickyShortcutBarOnAllPlatformsIxpEnabled = require("@game/Core
 local fFlagUnifyShortcutBarUnifiedIXPExposure = require("@game/CorePackages/Workspace/Packages/_Workspace/AppShortcutBar/SharedFlags").FFlagUnifyShortcutBarUnifiedIXPExposure
 local useStickyShortcutBarExposureLogging = require("@game/CorePackages/Workspace/Packages/_Index/AppShortcutBar/AppShortcutBar/Hooks/useStickyShortcutBarExposureLogging")
 
-function LUAUFORGE_MODULE_GLOBALS_bZw_AppShortcutBar(props)
+function LUAUWEAVE_MODULE_GLOBALS_cbx_AppShortcutBar(props)
 	local v5 = if props.Position then props.Position else UDim2.fromScale(0.5, 0)
 	local v6 = if props.AnchorPoint then props.AnchorPoint else Vector2.new(0.5, 0)
 	local v7 = useFocusedTextBox()
@@ -67,4 +67,4 @@ function LUAUFORGE_MODULE_GLOBALS_bZw_AppShortcutBar(props)
 	return createElement("Frame", v14, v16)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_bZw_AppShortcutBar
+return LUAUWEAVE_MODULE_GLOBALS_cbx_AppShortcutBar

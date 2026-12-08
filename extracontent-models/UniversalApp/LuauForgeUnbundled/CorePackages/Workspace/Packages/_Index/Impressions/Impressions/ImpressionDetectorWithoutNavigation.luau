@@ -9,6 +9,7 @@ local Constants = require("@game/CorePackages/Workspace/Packages/_Index/Impressi
 local fFlagLuaAppUseScreenFillBoundsForFrameBoundsImpressions = SharedFlags.FFlagLuaAppUseScreenFillBoundsForFrameBoundsImpressions
 
 local fFlagLuaAppSduiGameDwell = SharedFlags.FFlagLuaAppSduiGameDwell
+local defineFastFlag = game:DefineFastFlag("LuaAppImpressionsSkipHiddenItems", false)
 
 local extended = Roact.PureComponent:extend("ImpressionsDetectorWithoutNavigation")
 
@@ -58,6 +59,63 @@ function extended:init()
 	if fFlagLuaAppSduiGameDwell then
 		self.visibilityObserverCleanup = nil
 	end
+
+	if defineFastFlag then
+		self.hiddenAncestorConnections = {}
+	end
+end
+
+local function findHiddenAncestor(guiObject, p2)
+	local instances = {}
+	local v8 = false
+
+	while guiObject ~= nil and not guiObject:IsA("LayerCollector") do
+		local v9 = p2[guiObject]
+
+		if v9 ~= nil then
+			v8 = v9
+			break
+		end
+
+		table.insert(instances, guiObject)
+
+		if guiObject:IsA("GuiObject") and not guiObject.Visible then
+			v8 = guiObject
+			break
+		end
+
+		guiObject = guiObject.Parent
+	end
+
+	for k, v9 in instances do
+		p2[v9] = v8
+	end
+
+	return v8 or nil
+end
+
+function extended:_disconnectHiddenAncestors()
+	for k, hiddenAncestorConnection in self.hiddenAncestorConnections do
+		hiddenAncestorConnection:Disconnect()
+	end
+
+	table.clear(self.hiddenAncestorConnections)
+end
+
+function extended:_rescanWhenShown(instance)
+	local hiddenAncestorConnections = self.hiddenAncestorConnections
+
+	if hiddenAncestorConnections[instance] ~= nil then
+		return
+	end
+
+	hiddenAncestorConnections[instance] = instance:GetPropertyChangedSignal("Visible"):Once(function()
+		hiddenAncestorConnections[instance] = nil
+		local RunService = game:GetService("RunService")
+		RunService.Heartbeat:Once(function()
+			self:_requestImpressions()
+		end)
+	end)
 end
 
 if fFlagLuaAppSduiGameDwell then
@@ -167,6 +225,10 @@ function extended:_calculateImpressions()
 
 	self.lastImpressionTick = tick()
 
+	if defineFastFlag then
+		self:_disconnectHiddenAncestors()
+	end
+
 	if self.props.parentRef ~= nil then
 		local current = self.props.parentRef.current
 
@@ -184,12 +246,29 @@ function extended:_calculateImpressions()
 	local attributes = fFlagLuaAppSduiGameDwell and self.props.visibilityObserver and {} or nil
 
 	local tagged = CollectionService:GetTagged(impressionsTag)
+
+	local v8 = defineFastFlag and {} or nil
 	local attributes2 = {}
 
 	for i, guiObject in ipairs(tagged) do
 		local attribute = guiObject:GetAttribute(Constants.ItemIndex)
 
-		if not (attribute and guiObject:IsA("GuiObject") and self:_isInstanceVisible(guiObject)) then
+		if not attribute then
+			continue
+		end
+
+		local v9 = guiObject:IsA("GuiObject") and self:_isInstanceVisible(guiObject)
+
+		if v9 and v8 ~= nil then
+			local hiddenAncestor = findHiddenAncestor(guiObject, v8)
+
+			if hiddenAncestor ~= nil then
+				self:_rescanWhenShown(hiddenAncestor)
+				v9 = false
+			end
+		end
+
+		if not v9 then
 			continue
 		end
 
@@ -261,6 +340,10 @@ end
 
 function extended:willUnmount()
 	self.isMounted = false
+
+	if defineFastFlag then
+		self:_disconnectHiddenAncestors()
+	end
 
 	if fFlagLuaAppSduiGameDwell and self.visibilityObserverCleanup then
 		self.visibilityObserverCleanup("teardown")

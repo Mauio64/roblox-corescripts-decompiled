@@ -226,8 +226,87 @@ local function getChildAssetIdOfType(child, p)
 	end
 end
 
-local function getAccessories(instance) -- 4 equivalent calls inferred from this helper
+local function setEquippedEmotes(object, items)
+	local v2 = {}
+	local v3 = {}
+
+	for _, item in items do
+		local assetId = tostring(item.assetId)
+		v2[assetId] = { item.assetId }
+		table.insert(v3, { Name = assetId, Slot = item.position })
+	end
+
+	object:SetEmotes(v2)
+	object:SetEquippedEmotes(v3)
+end
+
+local function getEquippedEmotes(object)
+	local emotes = object:GetEmotes()
+	local equippedEmotes = {}
+
+	for _, v2 in object:GetEquippedEmotes() do
+		local emote = emotes[v2.Name]
+
+		if emote and emote[1] then
+			equippedEmotes[v2.Slot] = emote[1]
+		end
+	end
+
+	return equippedEmotes
+end
+
+local function setEquippedEmotesBySlot(p, equippedEmotes)
+	local v2 = {}
+
+	for k in equippedEmotes do
+		table.insert(v2, k)
+	end
+
+	table.sort(v2)
+	local v3 = {}
+
+	for _, position in v2 do
+		table.insert(v3, { assetId = equippedEmotes[position], position = position })
+	end
+
+	setEquippedEmotes(p, v3)
+end
+
+local function getAccessories(instance) -- 5 equivalent calls inferred from this helper
 	return instance:GetAccessories(true)
+end
+
+local function keepOneMakeupPerOtherType(instance, p)
+	for k, order in layeredMakeupOrder do
+		if k == p then
+			continue
+		end
+
+		local v2 = assetTypeToMakeupType[k]
+		local v3 = nil
+
+		for _, makeupDescription in instance:GetChildren() do
+			if not (makeupDescription:IsA("MakeupDescription") and makeupDescription.MakeupType == v2) then
+				continue
+			end
+
+			if v3 == nil then
+				v3 = makeupDescription
+			elseif
+				makeupDescription.Order > v3.Order
+				or makeupDescription.Order == v3.Order and makeupDescription.AssetId < v3.AssetId
+			then
+				v3:Destroy()
+				v3 = makeupDescription
+			else
+				makeupDescription:Destroy()
+			end
+		end
+
+		if v3 then
+			v3.Order = order
+		end
+	end
 end
 
 local HumanoidDescriptionAssets = {}
@@ -263,6 +342,18 @@ function HumanoidDescriptionAssets.clearAssetTypes(instance, items)
 	instance:SetAccessories(v2, true)
 end
 
+function HumanoidDescriptionAssets.clearEmoteSlot(p, p2: number): boolean
+	local equippedEmotes = getEquippedEmotes(p)
+
+	if equippedEmotes[p2] == nil then
+		return false
+	end
+
+	equippedEmotes[p2] = nil
+	setEquippedEmotesBySlot(p, equippedEmotes)
+	return true
+end
+
 HumanoidDescriptionAssets.createAccessoryInfo = createAccessoryInfo
 
 function HumanoidDescriptionAssets.equipAsset(instance, p: number, p2)
@@ -283,6 +374,10 @@ function HumanoidDescriptionAssets.equipAsset(instance, p: number, p2)
 
 		for _, v2 in children do
 			v2:Destroy()
+		end
+
+		if assetTypeToMakeupType[p2] then
+			keepOneMakeupPerOtherType(instance, p2)
 		end
 
 		return addChildAsset(instance, p2, p)
@@ -359,6 +454,8 @@ function HumanoidDescriptionAssets.getEquippedAssetIds(instance)
 	return equippedAssetIds
 end
 
+HumanoidDescriptionAssets.getEquippedEmotes = getEquippedEmotes
+
 function HumanoidDescriptionAssets.getHeadPartDescription(instance)
 	for _, bodyPartDescription in instance:GetChildren() do
 		if bodyPartDescription:IsA("BodyPartDescription") and bodyPartDescription.BodyPart == Enum.BodyPart.Head then
@@ -368,6 +465,8 @@ function HumanoidDescriptionAssets.getHeadPartDescription(instance)
 
 	return nil
 end
+
+HumanoidDescriptionAssets.getPropertyAsset = getPropertyAsset
 
 function HumanoidDescriptionAssets.getSpawnEffect(instance)
 	for _, avatarEffectDescription in instance:GetChildren() do
@@ -382,20 +481,19 @@ function HumanoidDescriptionAssets.getSpawnEffect(instance)
 	return nil
 end
 
-function HumanoidDescriptionAssets.setEquippedEmotes(object, items)
-	local v2 = {}
-	local v3 = {}
+function HumanoidDescriptionAssets.setEmoteSlot(p, p2: number, p3: number): boolean
+	local equippedEmotes = getEquippedEmotes(p)
 
-	for _, item in items do
-		local assetId = tostring(item.assetId)
-		v2[assetId] = { item.assetId }
-		table.insert(v3, { Name = assetId, Slot = item.position })
+	if equippedEmotes[p2] == p3 then
+		return false
 	end
 
-	object:SetEmotes(v2)
-	object:SetEquippedEmotes(v3)
+	equippedEmotes[p2] = p3
+	setEquippedEmotesBySlot(p, equippedEmotes)
+	return true
 end
 
+HumanoidDescriptionAssets.setEquippedEmotes = setEquippedEmotes
 HumanoidDescriptionAssets.setPropertyAsset = setPropertyAsset
 
 function HumanoidDescriptionAssets.unequipAsset(instance, p: number, p2)
@@ -427,6 +525,39 @@ function HumanoidDescriptionAssets.unequipAsset(instance, p: number, p2)
 		instance:SetAccessories(accessories2, true)
 		return true
 	end
+end
+
+function HumanoidDescriptionAssets.unequipAssetIds(instance, p)
+	local accessories = getAccessories(instance) -- inferred equivalent call
+	local accessories2 = {}
+	local v2 = false
+
+	for _, accessory in accessories do
+		if not p[accessory.AssetId] then
+			table.insert(accessories2, accessory)
+		end
+	end
+
+	if #accessories2 ~= #accessories then
+		instance:SetAccessories(accessories2, true)
+		v2 = true
+	end
+
+	for _, v3 in v do
+		local propertyAsset = getPropertyAsset(instance, v3)
+		v2 = propertyAsset and propertyAsset ~= 0 and p[propertyAsset] and setPropertyAsset(instance, v3, 0) or v2
+	end
+
+	for _, child in instance:GetChildren() do
+		if not ((child:IsA("MakeupDescription") or child:IsA("AvatarEffectDescription")) and p[child.AssetId]) then
+			continue
+		end
+
+		child:Destroy()
+		v2 = true
+	end
+
+	return v2
 end
 
 return HumanoidDescriptionAssets

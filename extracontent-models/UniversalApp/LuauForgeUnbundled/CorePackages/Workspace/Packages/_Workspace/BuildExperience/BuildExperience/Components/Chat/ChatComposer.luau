@@ -2,7 +2,11 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildE
 local FFlagBuildExperienceModelPicker = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceModelPicker")
 local FFlagBuildExperienceSingleLineComposer = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceSingleLineComposer")
 local fFlagBuildExperienceLibrary = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagBuildExperienceLibrary
+local fFlagBuildExperienceInGameShellComposer = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedFlags").FFlagBuildExperienceInGameShellComposer
 local FFlagBuildExperienceFTUXChipSendGuidance = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceFTUXChipSendGuidance")
+local FFlagBuildChatPasteAsAttachment = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildChatPasteAsAttachment")
+local FFlagBuildChatAttachmentMenu = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildChatAttachmentMenu")
+local FFlagBuildChatAttachmentsInComposer = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildChatAttachmentsInComposer")
 
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Foundation")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/React")
@@ -13,8 +17,10 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildE
 local v5 = if FFlagBuildExperienceModelPicker then require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/ModelPicker/ModelPickerContainer") else nil
 
 local ChatActionsRow = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Chat/ChatActionsRow")
+local ChatAttachmentMenuContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Chat/ChatAttachmentMenuContainer")
 local v6 = if require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceUseCommonTextArea") then require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/AppBlox").Composer else require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/FoundationFork/TextArea")
 local useReleaseFocusOnDownSwipe = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Chat/useReleaseFocusOnDownSwipe")
+local splitPastedText = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Chat/splitPastedText")
 
 local iconButton = Foundation.IconButton
 local educationalTooltip = Foundation.EducationalTooltip
@@ -27,6 +33,16 @@ local useTokens = Foundation.Hooks.useTokens
 
 local function trimMessage(value)
 	return string.gsub(value, "^%s*(.-)%s*$", "%1")
+end
+
+local function releaseFocusThen(p2, callback)
+	return function()
+		if p2 ~= nil and p2.current ~= nil then
+			p2.current.releaseFocus()
+		end
+
+		callback()
+	end
 end
 
 local function ChatComposer(props)
@@ -54,8 +70,15 @@ local function ChatComposer(props)
 	local isReadOnly = props.isReadOnly == true
 
 	local v12 = props.composerErrorText ~= nil
-	local v13 = not (props.images == nil) and #props.images > 0
-	local v14 = props.isAttachmentSupported and props.onOpenCaptureGallery ~= nil
+	local v13 = props.images ~= nil and #props.images > 0 or FFlagBuildChatPasteAsAttachment and props.hasSendableAttachments
+	local v14
+
+	if FFlagBuildChatAttachmentMenu then
+		v14 = #props.attachmentMenuItems > 0
+	else
+		v14 = props.isAttachmentSupported and props.onOpenCaptureGallery ~= nil
+	end
+
 	local state, v15
 
 	if FFlagBuildExperienceFTUXChipSendGuidance then
@@ -74,10 +97,42 @@ local function ChatComposer(props)
 		state = false
 	end
 
-	local v16 = React.useCallback(function(value)
-		v8.setIsComposerEmpty(string.gsub(value, "^%s*(.-)%s*$", "%1") == "")
-		props.onChanged(value)
-	end, { props.onChanged, v8 })
+	local v16
+
+	if FFlagBuildChatPasteAsAttachment then
+		v16 = React.useCallback(function(value)
+			if
+				props.onTextPasted ~= nil
+				and props.textBoxRef ~= nil
+				and props.textBoxRef.current ~= nil
+			then
+				local current = props.textBoxRef.current
+
+				local value2 = props.text:getValue()
+
+				local v17 = splitPastedText(value2, value, current.getCursorPosition() or -1)
+
+				if v17 ~= nil then
+					props.onTextPasted(v17.pastedText)
+
+					task.defer(function()
+						props.onChanged(value2)
+
+						current.setCursorPosition(v17.cursorPosition)
+					end)
+					return
+				end
+			end
+
+			v8.setIsComposerEmpty(string.gsub(value, "^%s*(.-)%s*$", "%1") == "")
+			props.onChanged(value)
+		end, { props.onChanged, v8, props.onTextPasted, props.text, props.textBoxRef })
+	else
+		v16 = React.useCallback(function(value)
+			v8.setIsComposerEmpty(string.gsub(value, "^%s*(.-)%s*$", "%1") == "")
+			props.onChanged(value)
+		end, { props.onChanged, v8 })
+	end
 
 	local useCallback = React.useCallback
 	local function fn()
@@ -204,17 +259,29 @@ local function ChatComposer(props)
 			},
 			tag = v22
 		}
+		local v29
 
-		local v29 = if v14 then React.createElement(iconButton, {
-			LayoutOrder = v23,
-			icon = iconName.PlusSmall,
-			isCircular = true,
-			isDisabled = props.isAssistantResponding or isReadOnly,
-			onActivated = v19,
-			size = inputSize.Small,
-			variant = buttonVariant.Standard,
-			testId = "ChatComposer.AttachImage"
-		}) else nil
+		if FFlagBuildChatAttachmentMenu then
+			if v14 then
+				v29 = React.createElement(ChatAttachmentMenuContainer, {
+					items = props.attachmentMenuItems,
+					isDisabled = props.isAssistantResponding or isReadOnly,
+					LayoutOrder = v23,
+					testId = "ChatComposer.AttachImage"
+				})
+			end
+		elseif v14 then
+			v29 = React.createElement(iconButton, {
+				LayoutOrder = v23,
+				icon = iconName.PlusSmall,
+				isCircular = true,
+				isDisabled = props.isAssistantResponding or isReadOnly,
+				onActivated = v19,
+				size = inputSize.Small,
+				variant = buttonVariant.Standard,
+				testId = "ChatComposer.AttachImage"
+			})
+		end
 
 		local v30 = if modelPicker ~= nil then React.createElement(v5, {
 			LayoutOrder = 2,
@@ -227,8 +294,10 @@ local function ChatComposer(props)
 		v25 = createElement(view, v27, { Attach = v29, Picker = v30 })
 	end
 
+	local v26 = fFlagBuildExperienceInGameShellComposer
+		and (props.onSelectionActivated ~= nil or props.onCaptureActivated ~= nil)
 	local createElement = React.createElement
-	local v27 = {
+	local v28 = {
 		LayoutOrder = v24,
 		padding = {
 			top = UDim.new(0, v7.Size.Size_200),
@@ -236,11 +305,69 @@ local function ChatComposer(props)
 			left = UDim.new(0, 0),
 			right = UDim.new(0, v21)
 		},
-		tag = { ["auto-xy"] = true }
+		tag = { ["auto-xy"] = true, ["row align-y-center gap-xsmall"] = v26 }
 	}
+	local v30
+
+	if fFlagBuildExperienceInGameShellComposer and props.onSelectionActivated ~= nil then
+		local createElement2 = React.createElement
+		local v32 = {
+			LayoutOrder = 1,
+			icon = iconName.CursorStars,
+			isCircular = true,
+			isDisabled = props.isAssistantResponding or isReadOnly,
+			onActivated = 0,
+			size = 0,
+			variant = 0,
+			testId = "ChatComposer.Select"
+		}
+		local textBoxRef = props.textBoxRef
+		local onSelectionActivated = props.onSelectionActivated
+
+		function v32.onActivated()
+			if textBoxRef ~= nil and textBoxRef.current ~= nil then
+				textBoxRef.current.releaseFocus()
+			end
+
+			onSelectionActivated()
+		end
+		v32.size = inputSize.Small
+		v32.variant = buttonVariant.Utility
+		v30 = createElement2(iconButton, v32)
+	end
+
+	local v31
+
+	if fFlagBuildExperienceInGameShellComposer and props.onCaptureActivated ~= nil then
+		local createElement2 = React.createElement
+		local v33 = {
+			LayoutOrder = 2,
+			icon = iconName.FrameCameraCenter,
+			isCircular = true,
+			isDisabled = props.isAssistantResponding or isReadOnly,
+			onActivated = 0,
+			size = 0,
+			variant = 0,
+			testId = "ChatComposer.Capture"
+		}
+		local textBoxRef = props.textBoxRef
+		local onCaptureActivated = props.onCaptureActivated
+
+		function v33.onActivated()
+			if textBoxRef ~= nil and textBoxRef.current ~= nil then
+				textBoxRef.current.releaseFocus()
+			end
+
+			onCaptureActivated()
+		end
+		v33.size = inputSize.Small
+		v33.variant = buttonVariant.Utility
+		v31 = createElement2(iconButton, v33)
+	end
 
 	local createElement2 = React.createElement
-	local v30 = {
+	local v33 = {
+		LayoutOrder = v26 and 3 or nil,
 		isAssistantResponding = props.isAssistantResponding,
 		canStopAssistantResponse = props.canStopAssistantResponse,
 		canSendWhileResponding = props.canSendWhileResponding,
@@ -253,18 +380,22 @@ local function ChatComposer(props)
 		onStop = 0
 	}
 
-	local v31 = if FFlagBuildExperienceModelPicker or not v12 then props.isSendBlocked == true or isReadOnly else v12
-	v30.isSendDisabled = v31
+	local v34 = if FFlagBuildExperienceModelPicker or not v12 then props.isSendBlocked == true or isReadOnly else v12
+	v33.isSendDisabled = v34
 
-	local v32 = if FFlagBuildExperienceFTUXChipSendGuidance then props.isFtuxSendGated else nil
-	v30.isFtuxSendGated = v32
-	v30.isStopDisabled = isReadOnly
-	v30.onSend = v18
-	v30.onStop = props.onStop
-	local v33 = createElement(view, v27, { Actions = createElement2(ChatActionsRow, v30) })
+	local v35 = if FFlagBuildExperienceFTUXChipSendGuidance then props.isFtuxSendGated else nil
+	v33.isFtuxSendGated = v35
+	v33.isStopDisabled = isReadOnly
+	v33.onSend = v18
+	v33.onStop = props.onStop
+	local v36 = createElement(view, v28, {
+		Select = v30,
+		Capture = v31,
+		Actions = createElement2(ChatActionsRow, v33)
+	})
 
 	if FFlagBuildExperienceFTUXChipSendGuidance and props.isFtuxSendGated == true then
-		v33 = React.createElement(educationalTooltip, {
+		v36 = React.createElement(educationalTooltip, {
 			LayoutOrder = v24,
 			align = Foundation.Enums.PopoverAlign.End,
 			hasActions = false,
@@ -277,23 +408,23 @@ local function ChatComposer(props)
 			side = Foundation.Enums.PopoverSide.Top,
 			text = "Pick a chip, or edit the prompt yourself, to send",
 			title = ""
-		}, { Anchor = v33 })
+		}, { Anchor = v36 })
 	end
 
-	local v34
+	local v37
 
 	if v20 then
-		v34 = React.createElement(view, {
+		v37 = React.createElement(view, {
 			tag = "row align-y-center size-full-0 auto-y"
 		}, {
 			Leading = v25,
 			Spacer = React.createElement(view, { LayoutOrder = 2, tag = "fill" }),
-			Trailing = v33
+			Trailing = v36
 		})
 	end
 
 	local createElement3 = React.createElement
-	local v36 = {
+	local v39 = {
 		text = props.text,
 		onChanged = v16,
 		label = "",
@@ -311,22 +442,25 @@ local function ChatComposer(props)
 		LayoutOrder = props.LayoutOrder,
 		leadingElement = 0,
 		trailingElement = 0,
-		footerElement = 0
+		footerElement = 0,
+		headerElement = 0
 	}
 
 	if v20 then
 		v25 = nil
 	end
 
-	v36.leadingElement = v25
+	v39.leadingElement = v25
 
 	if v20 then
-		v33 = nil
+		v36 = nil
 	end
 
-	v36.trailingElement = v33
-	v36.footerElement = v34
-	return createElement3(v6, v36)
+	v39.trailingElement = v36
+	v39.footerElement = v37
+	local v40 = if FFlagBuildChatAttachmentsInComposer then props.attachmentRow else nil
+	v39.headerElement = v40
+	return createElement3(v6, v39)
 end
 
 return ChatComposer

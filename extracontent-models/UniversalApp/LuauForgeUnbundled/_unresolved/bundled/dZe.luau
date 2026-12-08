@@ -1,17 +1,24 @@
-local CorePackages = game:GetService("CorePackages")
+local HttpService = game:GetService("HttpService")
 
-local Rodux = require(CorePackages.Packages.Rodux)
+local module = require("@luauforge/bundled/dZf")
 
-require("@luauforge/bundled/dWI")
+local module2 = require("@luauforge/bundled/dZg")
+local module3 = require("@luauforge/bundled/dZi")
+local module4 = require("@luauforge/bundled/dZj")
 
-require("@luauforge/bundled/dSk")
-require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon")
+return function(p2, p3, p4)
+	return function(p5)
+		return module4(p2, p3, module2.toRawValue(p4)):andThen(function(p6)
+			return p6.responseBody
+		end):catch(function(p6)
+			if not p6.Body then
+				return module.reject(module3.Unknown)
+			end
 
-return Rodux.makeActionCreator("ToggleEquipAsset", function(p2, p3, p4, p5)
-	return {
-		assetTypeId = p2,
-		assetId = p3,
-		overrideOrder = p4,
-		overrideAdjustments = p5
-	}
-end)
+			local code = HttpService:JSONDecode(p6.Body).errors[1].code
+			local v5 = module3.fromRawValue(code)
+
+			return module.reject(v5 or module3.Unknown)
+		end)
+	end
+end

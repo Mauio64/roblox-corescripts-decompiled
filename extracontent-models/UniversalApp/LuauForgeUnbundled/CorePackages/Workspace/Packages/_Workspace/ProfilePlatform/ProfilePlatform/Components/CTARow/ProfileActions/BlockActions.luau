@@ -15,7 +15,14 @@ local EventNames = require("@game/CorePackages/Workspace/Packages/_Workspace/Pro
 local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Constants")
 local profileTypes = Enums.ProfileTypes
 
+local FFlagProfileBlockingModalAboveSplitPane = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfileBlockingModalAboveSplitPane")
+local v5 = if FFlagProfileBlockingModalAboveSplitPane then require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SplitPane") else nil
+
 local USER_BLOCKING_ERRORS = Constants.USER_BLOCKING_ERRORS
+
+local function isProfileAboveSplitPane()
+	return v5.SplitPaneVariant.getProfileRoutePresentation(v5.SplitPaneStore.getStore().getSupportPaneModeIfActive(false)).rendersAboveSplitPane
+end
 
 return {
 	[Enums.ProfileActions.Block] = function(data)
@@ -27,20 +34,25 @@ return {
 						buttonSurface = data.buttonSurface
 					})
 
-					data.navigation.push(appPage.BlockingModal, {
-						navProps = {
-							userId = data.profileId,
-							onBlockSuccess = function()
-								data.dispatch(setCurrentToastMessage({
-									toastMessage = data.localized.userBlockedToast,
-									toastIcon = images["icons/actions/block"],
-									isLocalized = true
-								}))
+					local push = data.navigation.push
+					local blockingModal = appPage.BlockingModal
+					local v10 = {
+						userId = data.profileId,
+						onBlockSuccess = function()
+							data.dispatch(setCurrentToastMessage({
+								toastMessage = data.localized.userBlockedToast,
+								toastIcon = images["icons/actions/block"],
+								isLocalized = true
+							}))
 
-								data.dispatch(refreshProfilePlatformActionInfo(data.profileId, data.actionsComponentRequest))
-							end
-						}
-					})
+							data.dispatch(refreshProfilePlatformActionInfo(data.profileId, data.actionsComponentRequest))
+						end,
+						presentInOverlay = 0
+					}
+					local v11 = if FFlagProfileBlockingModalAboveSplitPane then v5.SplitPaneVariant.getProfileRoutePresentation(v5.SplitPaneStore.getStore().getSupportPaneModeIfActive(false)).rendersAboveSplitPane else nil
+
+					v10.presentInOverlay = v11
+					push(blockingModal, { navProps = v10 })
 				end
 			}
 		}

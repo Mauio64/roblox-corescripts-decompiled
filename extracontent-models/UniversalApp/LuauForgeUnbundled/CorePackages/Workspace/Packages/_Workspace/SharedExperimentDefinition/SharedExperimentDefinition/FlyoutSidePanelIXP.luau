@@ -13,15 +13,14 @@ local defineFastInt5 = game:DefineFastInt("IxpFlyoutVariantNoSubTabs", 3)
 local defineFastInt6 = game:DefineFastInt("IxpFlyoutVariantRemovalRobuxIcon", 4)
 local defineFastFlag2 = game:DefineFastFlag("FlyoutShowFriendsSortForCurrentVariant", false)
 local defineFastFlag3 = game:DefineFastFlag("EnableFlyoutExposure", false)
-local defineFastFlag4 = game:DefineFastFlag("FlyoutHamburgerEnableProfileEntry", false)
-local defineFastFlag5 = game:DefineFastFlag("FlyoutFacepileEnableProfileEntry", false)
+local defineFastFlag4 = game:DefineFastFlag("FlyoutFacepileEnableProfileEntry", false)
 
-local defineFastFlag6 = game:DefineFastFlag("FlyoutDisallowAlternativeEntryOnProfileEntryEnabled", false)
+local defineFastFlag5 = game:DefineFastFlag("FlyoutDisallowAlternativeEntryOnProfileEntryEnabled", false)
 local fFlagSubTabRemoveFlyoutDependency = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedExperimentDefinition/SharedFlags").FFlagSubTabRemoveFlyoutDependency
 
 local fFlagHiddenFriendsSortHeaderRemoveFlyoutDependency = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedExperimentDefinition/SharedFlags").FFlagHiddenFriendsSortHeaderRemoveFlyoutDependency
 
-local defineFastFlag7 = game:DefineFastFlag("HiddenFriendsSortHeaderAddSubTabDependency", false)
+local defineFastFlag6 = game:DefineFastFlag("HiddenFriendsSortHeaderAddSubTabDependency", false)
 local fFlagAppIaHomeSubTab = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedExperimentDefinition/SharedFlags").FFlagAppIaHomeSubTab
 local fFlagEnableSubTabOverride = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedExperimentDefinition/SharedFlags").FFlagEnableSubTabOverride
 local fFlagSubTabHideChartsForNonArgo = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedExperimentDefinition/SharedFlags").FFlagSubTabHideChartsForNonArgo
@@ -109,10 +108,7 @@ return {
 
 		local v6 = variant
 
-		if
-			defineFastFlag4 and v6 == defineFastInt4
-			or defineFastFlag5 and (v6 == defineFastInt3 or v6 == defineFastInt5)
-		then
+		if v6 == defineFastInt4 or defineFastFlag4 and (v6 == defineFastInt3 or v6 == defineFastInt5) then
 			return false
 		end
 
@@ -142,7 +138,7 @@ return {
 				return false
 			end
 
-			if defineFastFlag7 then
+			if defineFastFlag6 then
 				return fFlagAppIaHomeSubTab and not defineFastFlag2
 			end
 
@@ -170,7 +166,7 @@ return {
 
 		local v6 = variant
 
-		if not defineFastFlag6 then
+		if not defineFastFlag5 then
 			return v6 == defineFastInt3 or v6 == defineFastInt5
 		end
 
@@ -184,8 +180,8 @@ return {
 
 		local v7 = variant
 
-		return (not defineFastFlag4 or v7 ~= defineFastInt4)
-			and (not defineFastFlag5 or v7 ~= defineFastInt3 and v7 ~= defineFastInt5)
+		return v7 ~= defineFastInt4
+			and (not defineFastFlag4 or v7 ~= defineFastInt3 and v7 ~= defineFastInt5)
 			and v7 ~= defineFastInt2
 			and (v6 == defineFastInt3 or v6 == defineFastInt5)
 	end,

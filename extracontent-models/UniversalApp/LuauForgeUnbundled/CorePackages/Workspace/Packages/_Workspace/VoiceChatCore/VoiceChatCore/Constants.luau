@@ -16,6 +16,7 @@ end
 local v5, v6, v7 = parseBaseUrlInformation()
 return {
 	MIN_VOICE_CHAT_API_VERSION = 3,
+	VOICE_CHAT_AUDIO_DEVICE_INPUT_TAG = "RbxDefaultVoiceDevice",
 	VOICE_JOIN_PROGRESS = {
 		Idle = "Idle",
 		Joining = "Joining",

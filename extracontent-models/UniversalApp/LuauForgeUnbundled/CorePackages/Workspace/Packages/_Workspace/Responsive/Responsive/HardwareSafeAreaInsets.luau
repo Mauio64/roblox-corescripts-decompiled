@@ -20,7 +20,7 @@ local fullscreenTestGui = nil
 local deviceTestGui = nil
 local v6 = { left = 0, top = 0, right = 0, bottom = 0 }
 
-function LUAUFORGE_MODULE_GLOBALS_yK_diffInsets(data, data2): boolean
+function LUAUWEAVE_MODULE_GLOBALS_Al_diffInsets(data, data2): boolean
 	return data.top ~= data2.top
 		or data.bottom ~= data2.bottom
 		or data.left ~= data2.left
@@ -28,10 +28,10 @@ function LUAUFORGE_MODULE_GLOBALS_yK_diffInsets(data, data2): boolean
 end
 
 local thread = nil
-function LUAUFORGE_MODULE_GLOBALS_yK_handleSizeChange()
-	local v7 = LUAUFORGE_MODULE_GLOBALS_yK_getHardwareSafeAreaInsets()
+function LUAUWEAVE_MODULE_GLOBALS_Al_handleSizeChange()
+	local v7 = LUAUWEAVE_MODULE_GLOBALS_Al_getHardwareSafeAreaInsets()
 
-	if LUAUFORGE_MODULE_GLOBALS_yK_diffInsets(v7, v6) then
+	if LUAUWEAVE_MODULE_GLOBALS_Al_diffInsets(v7, v6) then
 		v6 = v7
 
 		if thread then
@@ -45,7 +45,7 @@ function LUAUFORGE_MODULE_GLOBALS_yK_handleSizeChange()
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_yK_init()
+function LUAUWEAVE_MODULE_GLOBALS_Al_init()
 	if flag then
 		return
 	end
@@ -55,8 +55,8 @@ function LUAUFORGE_MODULE_GLOBALS_yK_init()
 		fullscreenTestGui.Name = "_FullscreenTestGui"
 		fullscreenTestGui.Parent = CoreGui
 		fullscreenTestGui.ScreenInsets = Enum.ScreenInsets.None
-		fullscreenTestGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(LUAUFORGE_MODULE_GLOBALS_yK_handleSizeChange)
-		fullscreenTestGui:GetPropertyChangedSignal("AbsolutePosition"):Connect(LUAUFORGE_MODULE_GLOBALS_yK_handleSizeChange)
+		fullscreenTestGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(LUAUWEAVE_MODULE_GLOBALS_Al_handleSizeChange)
+		fullscreenTestGui:GetPropertyChangedSignal("AbsolutePosition"):Connect(LUAUWEAVE_MODULE_GLOBALS_Al_handleSizeChange)
 	end
 
 	if not deviceTestGui then
@@ -64,15 +64,15 @@ function LUAUFORGE_MODULE_GLOBALS_yK_init()
 		deviceTestGui.Name = "_DeviceTestGui"
 		deviceTestGui.Parent = CoreGui
 		deviceTestGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
-		deviceTestGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(LUAUFORGE_MODULE_GLOBALS_yK_handleSizeChange)
-		deviceTestGui:GetPropertyChangedSignal("AbsolutePosition"):Connect(LUAUFORGE_MODULE_GLOBALS_yK_handleSizeChange)
+		deviceTestGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(LUAUWEAVE_MODULE_GLOBALS_Al_handleSizeChange)
+		deviceTestGui:GetPropertyChangedSignal("AbsolutePosition"):Connect(LUAUWEAVE_MODULE_GLOBALS_Al_handleSizeChange)
 	end
 
-	LUAUFORGE_MODULE_GLOBALS_yK_handleSizeChange()
+	LUAUWEAVE_MODULE_GLOBALS_Al_handleSizeChange()
 	flag = true
 end
 
-function LUAUFORGE_MODULE_GLOBALS_yK_getHardwareSafeAreaInsets()
+function LUAUWEAVE_MODULE_GLOBALS_Al_getHardwareSafeAreaInsets()
 	local absolutePosition = fullscreenTestGui.AbsolutePosition
 	local absoluteSize = fullscreenTestGui.AbsoluteSize
 	local absolutePosition2 = deviceTestGui.AbsolutePosition
@@ -96,19 +96,19 @@ end
 
 return {
 	connect = function(p2, p3)
-		LUAUFORGE_MODULE_GLOBALS_yK_init()
+		LUAUWEAVE_MODULE_GLOBALS_Al_init()
 		return v5:connect(p3)
 	end,
 	deviceInsets = function()
-		LUAUFORGE_MODULE_GLOBALS_yK_init()
+		LUAUWEAVE_MODULE_GLOBALS_Al_init()
 		return v6
 	end,
-	diffInsets = LUAUFORGE_MODULE_GLOBALS_yK_diffInsets,
+	diffInsets = LUAUWEAVE_MODULE_GLOBALS_Al_diffInsets,
 	hasExtraPlatformInset = function(): boolean
 		return false
 	end,
 	fullscreenGui = function()
-		LUAUFORGE_MODULE_GLOBALS_yK_init()
+		LUAUWEAVE_MODULE_GLOBALS_Al_init()
 		return fullscreenTestGui
 	end
 }

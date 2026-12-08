@@ -1,51 +1,24 @@
-local function getSortedDescendantUIReadoutInfo(folder)
-	local descendants = folder:GetDescendants()
-	table.insert(descendants, folder)
-	local sortedDescendantUIReadoutInfo = {}
+local logging = require("@game/CorePackages/Workspace/Packages/AppCommonLib").Logging
+local module = require("@luauforge/bundled/eyT")
+local module2 = require("@luauforge/bundled/iCK")
+local module3 = require("@luauforge/bundled/dMw")
 
-	for i, instance in ipairs(descendants) do
-		if instance:IsA("TextLabel") or instance:IsA("TextButton") then
-			if #instance.Text > 0 then
-				table.insert(sortedDescendantUIReadoutInfo, {
-					UIType = "Text",
-					text = instance.Text,
-					absPosition = instance.AbsolutePosition
-				})
-			end
-		elseif not instance:IsA("ImageLabel") and not instance:IsA("ImageButton") then
-			if instance:IsA("TextBox") then
-				local v6 = if instance.Text == "" then instance.PlaceholderText else instance.Text
-				local v5 = {
-					UIType = "Text box",
-					text = v6,
-					absPosition = instance.AbsolutePosition
-				}
-				table.insert(sortedDescendantUIReadoutInfo, v5)
-			else
-				instance:IsA("VideoFrame")
-			end
-		end
+return function(p2, value)
+	if type(value) ~= "string" then
+		error("ApiFetchGameIsFavorite thunk expects universeId to be a string")
 	end
 
-	table.sort(sortedDescendantUIReadoutInfo, function(a, b): boolean
-		if a.absPosition.Y == b.absPosition.Y then
-			return a.absPosition.X < b.absPosition.X
-		end
+	return function(object)
+		return module2(p2, value):andThen(function(p3)
+			local responseBody = p3.responseBody
 
-		return a.absPosition.Y < b.absPosition.Y
-	end)
+			if responseBody == nil or responseBody.isFavorited == nil then
+				logging.warn("Response from GameGetIsFavorite is malformed!")
+				return module.reject({ HttpError = Enum.HttpError.OK })
+			end
 
-	return sortedDescendantUIReadoutInfo
-end
-
-return function(p2)
-	local sortedDescendantUIReadoutInfo = getSortedDescendantUIReadoutInfo(p2)
-
-	local texts = {}
-
-	for i, v5 in ipairs(sortedDescendantUIReadoutInfo) do
-		table.insert(texts, v5.text)
+			object:dispatch(module3(value, responseBody.isFavorited))
+			return p3
+		end)
 	end
-
-	return (table.concat(texts, "\n"))
 end

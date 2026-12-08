@@ -130,7 +130,7 @@ local function loginByCode(p2, p3, p4, p5, p6, p7, p8)
 			if useSingleSignOn then
 				warn("Login ErrorCode:", code)
 				v12 = GetLoginByUsernameErrorMessage(code)
-				local v13 = if v12[1] then v12[1] else v12
+				local v13 = if (type)(v12) == "table" then v12[1] else v12
 				LoggingProtocol.default:logRobloxTelemetryEvent(LoginByUsernameSSOErrorsTelemetry, nil, {
 					ssoErrorCode = code,
 					msgShown = v13

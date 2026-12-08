@@ -3,9 +3,11 @@ local navigateToEventDetails = require("@game/CorePackages/Workspace/Packages/_W
 local appPage = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/RobloxAppEnums").AppPage
 local sduiErrorType = SduiCoreSystem.SduiErrors.SduiErrorType
 local fFlagLuaAppSduiEventDetailsEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiEventDetailsEnabled
+local fFlagSduiActionsInheritPageSource = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiActionsInheritPageSource
+local getActionTelemetryFieldValue = SduiCoreSystem.getActionTelemetryFieldValue
 
 return function(p2, p3, p4, p5)
-	local actionParams = p2 and p2.actionParams or nil
+	local actionParams = if p2 then p2.actionParams or nil else nil
 
 	if actionParams == nil then
 		p4.dependencies.logger.reportError(
@@ -34,6 +36,11 @@ return function(p2, p3, p4, p5)
 	end
 
 	local universeId = actionParams.universeId or p3 and p3.analyticsData and p3.analyticsData.universeId
+	local v5
+
+	if fFlagSduiActionsInheritPageSource then
+		v5 = getActionTelemetryFieldValue(p2, p3, "channel")
+	end
 
 	local navigation = p4.dependencies.getNavigation()
 
@@ -48,7 +55,8 @@ return function(p2, p3, p4, p5)
 		return
 	end
 
-	local v6 = tostring(eventId)
-	local v7 = if universeId then tostring(universeId) else nil
-	navigateToEventDetails(navigation, v6, v7)
+	local v7 = tostring(eventId)
+	local v8 = if universeId then tostring(universeId) else nil
+	local v9 = if v5 ~= nil and v5 ~= "" then tostring(v5) else nil
+	navigateToEventDetails(navigation, v7, v8, v9)
 end

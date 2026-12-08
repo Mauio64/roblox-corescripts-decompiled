@@ -1,1 +1,1 @@
-return { TutorialUpsellScreen = require("@luauforge/deferred/gRE") }
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/UIBlox/UIBlox"))

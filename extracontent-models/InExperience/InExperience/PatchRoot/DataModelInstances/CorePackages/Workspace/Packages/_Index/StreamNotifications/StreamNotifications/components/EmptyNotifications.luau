@@ -10,6 +10,8 @@ local UIBlox = require(parent.UIBlox)
 local useStyle = UIBlox.Core.Style.useStyle
 local useTokens = Foundation.Hooks.useTokens
 local normalizeFontFace = Foundation.Utility.normalizeFontFace
+local SharedFlags = require(parent.SharedFlags)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 
 return function()
 	local v = useStyle()
@@ -41,7 +43,8 @@ return function()
 				TextSize = fontSize,
 				BackgroundTransparency = 1,
 				TextColor3 = v.Theme.TextDefault.Color,
-				Size = UDim2.new(1, 0, 0, constants.EmptyNotifications.LabelHeight)
+				Size = UDim2.new(1, 0, 0, constants.EmptyNotifications.LabelHeight),
+				[React.Tag] = FFlagLuaAppAddTestIdsForArrow and "data-testid=--stream-notifications-empty-text" or nil
 			})
 		}
 	)

@@ -28,6 +28,8 @@ local ControlState = require(Foundation.Enums.ControlState)
 
 local InputLabelSize = require(Foundation.Enums.InputLabelSize)
 
+local InputVariant = require(Foundation.Enums.InputVariant)
+
 local InputMode = require(Foundation.Utility.Input.InputMode)
 
 local OnChangeCallbackReason = require(Foundation.Enums.OnChangeCallbackReason)
@@ -49,7 +51,19 @@ local v = {
 	SelectionBehaviorDown = Enum.SelectionBehavior.Stop
 }
 
-local v2 = { sensitivity = 1, isDisabled = false, testId = "--foundation-input-slider" }
+local v2 = {
+	sensitivity = 1,
+	isDisabled = false,
+	variant = 0,
+	testId = "--foundation-input-slider"
+}
+local variant
+
+if Flags.FoundationInputSliderVariant then
+	variant = InputVariant.Standard
+end
+
+v2.variant = variant
 
 local function ScrubDragDetector(props)
 	if not props.isPresent then
@@ -405,7 +419,8 @@ local function InputSlider(p, ref)
 		end
 	end, { v5, v17 })
 
-	local v18 = useInputSliderVariants(v4, state or state2 or state4, isDisabled)
+	local v18 = useInputSliderVariants(v4, state or state2 or state4, isDisabled, v3.variant, v17 or state4)
+
 	local v19 = useInputSliderFill(v3.value, range, v18.fill.filledStyle, v18.fill.unfilledStyle, ref6)
 
 	local text = React.useMemo(function()
@@ -417,15 +432,17 @@ local function InputSlider(p, ref)
 			return formatInputSliderValue((math.clamp(value, range.Min, range.Max)))
 		end)
 	end, { state, v7, v3.value, range })
+
+	local v20 = Flags.FoundationInputSliderVariant and v3.variant == InputVariant.Utility
 	local backgroundStyle
 
-	if not (isDisabled or state or state4) then
+	if not (isDisabled or state or state4 or v20) then
 		backgroundStyle = getFieldStateLayerStyle(v4, state5, state2) -- inferred equivalent call
 	end
 
-	local v20 = useStyleTags(v18.textBox.tag)
+	local v21 = useStyleTags(v18.textBox.tag)
 
-	local v21 = {
+	local v22 = {
 		isPresent = state2 or state3 or v6 ~= InputMode.Directional,
 		isEnabled = not state and (not isDisabled or state3),
 		onDragStart = onDragStart,
@@ -435,7 +452,7 @@ local function InputSlider(p, ref)
 
 	local createElement = React.createElement
 
-	local v22 = {
+	local v23 = {
 		Size = UDim2.new(v3.width or UDim.new(1, 0), UDim.new()),
 		tag = v18.container.tag,
 		selectionGroup = 0,
@@ -447,9 +464,9 @@ local function InputSlider(p, ref)
 		selectionGroup = v
 	end
 
-	v22.selectionGroup = selectionGroup
-	v22.ref = ref
-	local v23 = withCommonProps(v3, v22)
+	v23.selectionGroup = selectionGroup
+	v23.ref = ref
+	local v24 = withCommonProps(v3, v23)
 	local label
 
 	if v3.label and v3.label ~= "" then
@@ -470,7 +487,7 @@ local function InputSlider(p, ref)
 			}),
 			DragDetector = React.createElement(
 				ScrubDragDetector,
-				Dash.join(v21, {
+				Dash.join(v22, {
 					testId = `{v3.testId}--label--drag-detector`
 				})
 			)
@@ -478,7 +495,7 @@ local function InputSlider(p, ref)
 	end
 
 	local createElement2 = React.createElement
-	local v24 = {
+	local v25 = {
 		tag = v18.field.tag,
 		stateLayer = { affordance = StateLayerAffordance.None },
 		backgroundStyle = v18.field.backgroundStyle,
@@ -498,7 +515,7 @@ local function InputSlider(p, ref)
 		}),
 		DragDetector = React.createElement(
 			ScrubDragDetector,
-			Dash.join(v21, {
+			Dash.join(v22, {
 				testId = `{v3.testId}--field--drag-detector`
 			})
 		),
@@ -520,7 +537,7 @@ local function InputSlider(p, ref)
 
 	local createElement3 = React.createElement
 
-	local v25 = {
+	local v26 = {
 		Value = React.createElement("TextBox", {
 			Text = text,
 			ClearTextOnFocus = false,
@@ -533,7 +550,7 @@ local function InputSlider(p, ref)
 			TextTransparency = v18.textBox.TextTransparency,
 			LayoutOrder = 1,
 			ref = ref2,
-			[React.Tag] = `{v20} data-testid={v3.testId}--textbox`,
+			[React.Tag] = `{v21} data-testid={v3.testId}--textbox`,
 			[React.Event.Focused] = v11,
 			[React.Event.FocusLost] = v12,
 			[React.Change.Text] = v13
@@ -552,15 +569,15 @@ local function InputSlider(p, ref)
 		})
 	end
 
-	v25.Suffix = suffix
+	v26.Suffix = suffix
 	children.Content = createElement3(
 		View,
 		{ tag = "row align-y-center gap-xxsmall size-full padding-x-small", ZIndex = 3 },
-		v25
+		v26
 	)
-	return createElement(View, v23, {
+	return createElement(View, v24, {
 		Label = label,
-		Field = createElement2(View, v24, children)
+		Field = createElement2(View, v25, children)
 	})
 end
 

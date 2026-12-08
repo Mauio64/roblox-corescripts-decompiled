@@ -13,6 +13,9 @@ local FFlagExpChatAutocompleteOptimization = SharedFlags.FFlagExpChatAutocomplet
 
 local FFlagExpChatAutocompleteLazyBuild = require(ChatUIPrimitives.Flags.FFlagExpChatAutocompleteLazyBuild)
 local FFlagExpChatMemoizeAutocompleteCallback = require(ChatUIPrimitives.Flags.FFlagExpChatMemoizeAutocompleteCallback)
+local FFlagExpChatAutocompleteResyncKeyboardOnPick = require(ChatUIPrimitives.Flags.FFlagExpChatAutocompleteResyncKeyboardOnPick)
+
+local FFlagExpChatLegacyAutocompleteReportFocusAfterPick = require(ChatUIPrimitives.Flags.FFlagExpChatLegacyAutocompleteReportFocusAfterPick)
 
 local v = {
 	activated = false,
@@ -25,10 +28,21 @@ local v = {
 local function spliceInto(current, replaceStart: number, replaceFinish: number, list: string) -- 2 equivalent calls inferred from this helper
 	local text = current.Text
 	current.Text = string.sub(text, 1, replaceStart - 1) .. list .. string.sub(text, replaceFinish + 1)
-	current.CursorPosition = replaceStart + #list
+	local cursorPosition = replaceStart + #list
+	current.CursorPosition = cursorPosition
+	return cursorPosition
 end
 
-local function useChatAutocompleteEngine(p, p2)
+local function releaseForWrite(current): boolean -- 2 equivalent calls inferred from this helper
+	if current == nil or not current:IsFocused() then
+		return false
+	end
+
+	current:ReleaseFocus()
+	return true
+end
+
+local function useChatAutocompleteEngine(p, p2, current)
 	local commands
 
 	if p2 then
@@ -37,20 +51,20 @@ local function useChatAutocompleteEngine(p, p2)
 		commands = nil
 	end
 
-	local current4 = p2 and p2.emojis and true or false
+	local current5 = p2 and p2.emojis and true or false
 
-	local current5 = React.useMemo(function()
-		if not (commands or current4) then
+	local current6 = React.useMemo(function()
+		if not (commands or current5) then
 			return nil
 		end
 
 		if not FFlagExpChatAutocompleteOptimization then
-			return internalProviders.buildTrie(commands, current4)
+			return internalProviders.buildTrie(commands, current5)
 		end
 
 		local emoji
 
-		if current4 and not FFlagExpChatAutocompleteLazyBuild then
+		if current5 and not FFlagExpChatAutocompleteLazyBuild then
 			emoji = internalProviders.getEmojiStructure()
 		end
 
@@ -61,26 +75,61 @@ local function useChatAutocompleteEngine(p, p2)
 		end
 
 		return { emoji = emoji, command = command }
-	end, { commands or false, current4 })
+	end, { commands or false, current5 })
 
 	local state, setState = React.useState(v)
 	local ref = React.useRef(0)
 	local ref2 = React.useRef(false)
 	local ref3 = React.useRef(state)
 	ref3.current = state
-	local ref4 = React.useRef(current5)
-	ref4.current = current5
-	local ref5 = React.useRef(current4)
-	ref5.current = current4
+	local ref4 = React.useRef(current6)
+	ref4.current = current6
+	local ref5 = React.useRef(current5)
+	ref5.current = current5
+	local ref6
+
+	if FFlagExpChatLegacyAutocompleteReportFocusAfterPick or FFlagExpChatAutocompleteResyncKeyboardOnPick then
+		ref6 = React.useRef(current)
+	else
+		ref6 = nil
+	end
+
+	if ref6 ~= nil then
+		ref6.current = current
+	end
+
+	local function reportRefocus(object) -- 5 equivalent calls inferred from this helper
+		local current2
+
+		if ref6 ~= nil then
+			current2 = ref6.current
+		end
+
+		if current2 ~= nil and object:IsFocused() then
+			current2()
+		end
+	end
+
+	local function recaptureAfterWrite(current2, flag: boolean, cursorPosition: number?) -- 2 equivalent calls inferred from this helper
+		current2:CaptureFocus()
+
+		if flag and cursorPosition ~= nil then
+			current2.CursorPosition = cursorPosition
+		end
+
+		if flag or FFlagExpChatLegacyAutocompleteReportFocusAfterPick then
+			reportRefocus(current2) -- inferred equivalent call
+		end
+	end
 
 	local v2 = "ChatAutocompleteSink_" .. tostring(p)
 
 	React.useEffect(function()
-		local current = p.current
+		local current2 = p.current
 
-		if current and p2 then
-			local cursorPositionChangedConnection = current:GetPropertyChangedSignal("CursorPosition"):Connect(function()
-				local cursorPosition = current.CursorPosition
+		if current2 and p2 then
+			local cursorPositionChangedConnection = current2:GetPropertyChangedSignal("CursorPosition"):Connect(function()
+				local cursorPosition = current2.CursorPosition
 
 				if cursorPosition >= 0 then
 					ref.current = cursorPosition
@@ -93,22 +142,23 @@ local function useChatAutocompleteEngine(p, p2)
 	end, { p.current, p2 })
 
 	local function spliceResultImpl(p3: number)
-		local current = ref3.current
-		local result = current.results[p3]
-		local current2 = p.current
-		local currentMatch = current.currentMatch
+		local current2 = ref3.current
+		local result = current2.results[p3]
+		local current3 = p.current
+		local currentMatch = current2.currentMatch
 
-		if not (result and current2 and currentMatch) then
-			return
+		if not (result and current3 and currentMatch) then
+			return nil
 		end
 
-		spliceInto( -- inferred equivalent call
-			current2,
+		local v3 = spliceInto( -- inferred equivalent call
+			current3,
 			currentMatch.replaceStart,
 			currentMatch.replaceFinish,
 			internalProviders.formatReplacement(result)
 		)
 		setState(v)
+		return v3
 	end
 
 	if FFlagExpChatMemoizeAutocompleteCallback then
@@ -117,15 +167,33 @@ local function useChatAutocompleteEngine(p, p2)
 
 	local function commitSelectionImpl(p3: number)
 		ref2.current = true
-		spliceResultImpl(p3)
-		task.defer(function()
-			ref2.current = false
-			local current = p.current
 
-			if current then
-				current:CaptureFocus()
-			end
-		end)
+		if FFlagExpChatAutocompleteResyncKeyboardOnPick then
+			local v3 = releaseForWrite(p.current) -- inferred equivalent call
+			local cursorPosition = spliceResultImpl(p3)
+			task.defer(function()
+				ref2.current = false
+				local current2 = p.current
+
+				if current2 then
+					recaptureAfterWrite(current2, v3, cursorPosition) -- inferred equivalent call
+				end
+			end)
+		else
+			spliceResultImpl(p3)
+			task.defer(function()
+				ref2.current = false
+				local current2 = p.current
+
+				if current2 then
+					current2:CaptureFocus()
+
+					if FFlagExpChatLegacyAutocompleteReportFocusAfterPick then
+						reportRefocus(current2) -- inferred equivalent call
+					end
+				end
+			end)
+		end
 	end
 
 	if FFlagExpChatMemoizeAutocompleteCallback then
@@ -138,9 +206,9 @@ local function useChatAutocompleteEngine(p, p2)
 		end
 
 		local inputBeganConnection = UserInputService.InputBegan:Connect(function(input)
-			local current = ref3.current
+			local current2 = ref3.current
 
-			if not current.activated or #current.results == 0 then
+			if not current2.activated or #current2.results == 0 then
 				return
 			end
 
@@ -179,11 +247,15 @@ local function useChatAutocompleteEngine(p, p2)
 				end)
 			elseif input.KeyCode == Enum.KeyCode.Escape then
 				setState(v)
-				local current2 = p.current
+				local current3 = p.current
 				task.defer(function()
-					if current2 then
-						current2:CaptureFocus()
-						current2.CursorPosition = ref.current
+					if current3 then
+						current3:CaptureFocus()
+						current3.CursorPosition = ref.current
+
+						if FFlagExpChatLegacyAutocompleteReportFocusAfterPick then
+							reportRefocus(current3) -- inferred equivalent call
+						end
 					end
 				end)
 			end
@@ -211,74 +283,111 @@ local function useChatAutocompleteEngine(p, p2)
 			return
 		end
 
-		local current = ref4.current
+		local current2 = ref4.current
 
-		if not current then
+		if not current2 then
 			return
 		end
 
-		local current2 = p.current
+		local current3 = p.current
 		local v3
 
-		if current2 and current2.CursorPosition >= 0 then
-			v3 = current2.CursorPosition
+		if current3 and current3.CursorPosition >= 0 then
+			v3 = current3.CursorPosition
 		else
 			v3 = ref.current
 		end
 
-		local v4 = ref5.current and current2 and internalProviders.matchColonCompletion(p3, v3)
+		if ref5.current and current3 then
+			local matchColonCompletion = internalProviders.matchColonCompletion(p3, v3)
 
-		if v4 then
-			ref2.current = true
-			spliceInto(current2, v4.replaceStart, v4.replaceFinish, v4.replacement) -- inferred equivalent call
-			task.defer(function()
-				ref2.current = false
-				local current3 = p.current
+			if matchColonCompletion and FFlagExpChatAutocompleteResyncKeyboardOnPick then
+				ref2.current = true
+				local v4 = releaseForWrite(current3) -- inferred equivalent call
+				local cursorPosition = spliceInto( -- inferred equivalent call
+					current3,
+					matchColonCompletion.replaceStart,
+					matchColonCompletion.replaceFinish,
+					matchColonCompletion.replacement
+				)
+				task.defer(function()
+					ref2.current = false
+					local current4 = p.current
 
-				if current3 then
-					current3:CaptureFocus()
+					if current4 then
+						recaptureAfterWrite(current4, v4, cursorPosition) -- inferred equivalent call
+					end
+				end)
+
+				if ref3.current.activated then
+					setState(v)
 				end
-			end)
 
-			if ref3.current.activated then
-				setState(v)
+				return
+			elseif matchColonCompletion then
+				ref2.current = true
+				local replaceStart = matchColonCompletion.replaceStart
+				local replaceFinish = matchColonCompletion.replaceFinish
+				local replacement = matchColonCompletion.replacement
+				local text = current3.Text
+				current3.Text = string.sub(text, 1, replaceStart - 1) .. replacement .. string.sub(text, replaceFinish + 1)
+				current3.CursorPosition = replaceStart + #replacement
+
+				task.defer(function()
+					ref2.current = false
+					local current4 = p.current
+
+					if current4 then
+						current4:CaptureFocus()
+
+						if FFlagExpChatLegacyAutocompleteReportFocusAfterPick then
+							reportRefocus(current4) -- inferred equivalent call
+						end
+					end
+				end)
+
+				if ref3.current.activated then
+					setState(v)
+				end
+
+				return
 			end
-		else
-			local matchTrigger = internalProviders.matchTrigger(p3, v3)
+		end
 
-			if matchTrigger then
-				if
-					FFlagExpChatAutocompleteOptimization
-					and FFlagExpChatAutocompleteLazyBuild
-					and ref5.current
-					and not current.emoji
-					and string.sub(matchTrigger.query, 1, 1) == ":"
-				then
-					current.emoji = internalProviders.getEmojiStructure()
-				end
+		local matchTrigger = internalProviders.matchTrigger(p3, v3)
 
-				local results
-
-				if FFlagExpChatAutocompleteOptimization then
-					results = internalProviders.searchStructures(current, matchTrigger.query)
-				else
-					results = internalProviders.search(current, matchTrigger.query)
-				end
-
-				if #results > 20 then
-					results = Cryo.List.getRange(results, 1, 20)
-				end
-
-				setState({
-					activated = #results > 0,
-					results = results,
-					selectedIndex = 0,
-					keyboardIndex = 0,
-					currentMatch = matchTrigger
-				})
-			elseif ref3.current.activated then
-				setState(v)
+		if matchTrigger then
+			if
+				FFlagExpChatAutocompleteOptimization
+				and FFlagExpChatAutocompleteLazyBuild
+				and ref5.current
+				and not current2.emoji
+				and string.sub(matchTrigger.query, 1, 1) == ":"
+			then
+				current2.emoji = internalProviders.getEmojiStructure()
 			end
+
+			local results
+
+			if FFlagExpChatAutocompleteOptimization then
+				results = internalProviders.searchStructures(current2, matchTrigger.query)
+			else
+				results = internalProviders.search(current2, matchTrigger.query)
+			end
+
+			if #results > 20 then
+				results = Cryo.List.getRange(results, 1, 20)
+			end
+
+			setState({
+				activated = #results > 0,
+				results = results,
+				selectedIndex = 0,
+				keyboardIndex = 0,
+				currentMatch = matchTrigger
+			})
+		elseif ref3.current.activated then
+			setState(v)
 		end
 	end, {})
 
@@ -288,19 +397,23 @@ local function useChatAutocompleteEngine(p, p2)
 			return false
 		end
 
-		local current = ref3.current
+		local current2 = ref3.current
 
-		if not current.activated or #current.results == 0 or current.selectedIndex < 1 then
+		if not current2.activated or #current2.results == 0 or current2.selectedIndex < 1 then
 			return false
 		end
 
 		ref2.current = true
-		spliceResultImpl(current.selectedIndex)
+		spliceResultImpl(current2.selectedIndex)
 		task.defer(function()
 			ref2.current = false
 
 			if object then
 				object:CaptureFocus()
+
+				if FFlagExpChatLegacyAutocompleteReportFocusAfterPick then
+					reportRefocus(object) -- inferred equivalent call
+				end
 			end
 		end)
 		return true

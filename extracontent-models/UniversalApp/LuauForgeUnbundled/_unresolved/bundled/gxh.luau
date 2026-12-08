@@ -1,1 +1,1 @@
-return { Email = 10, Phone = 11, BackupCode = 12 }
+return require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppToastsRodux/NavigationRodux").Thunks.NavigateToRoute

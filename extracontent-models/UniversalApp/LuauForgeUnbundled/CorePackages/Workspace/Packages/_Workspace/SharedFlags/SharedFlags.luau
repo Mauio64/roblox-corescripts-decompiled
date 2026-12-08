@@ -4,221 +4,227 @@ local engineFeature = game:DefineFastFlag("BuildAdUpsell4", false)
 	and defineFastFlag
 	and game:GetEngineFeature("BuildAppStorageKey")
 
-local defineFastFlag2 = game:DefineFastFlag("SduiHostedDependencies", false)
-local v5 = game:DefineFastFlag("InitializeSduiForInExperience", false) and defineFastFlag2
+local defineFastFlag2 = game:DefineFastFlag("BuildExperienceInGameShell", false)
+
+local defineFastFlag3 = game:DefineFastFlag("ComposerFooter", false)
+
+local defineFastFlag4 = game:DefineFastFlag("SduiHostedDependencies", false)
+local v5 = game:DefineFastFlag("InitializeSduiForInExperience", false) and defineFastFlag4
 
 local v6 = game:DefineFastFlag("SduiDefineUnreadRuntimeFlags", false) and v5
 
-local defineFastFlag3 = game:DefineFastFlag("UseSignalsForAccountSecurityPrompt", false)
+local defineFastFlag5 = game:DefineFastFlag("UseSignalsForAccountSecurityPrompt", false)
 
-local defineFastFlag4 = game:DefineFastFlag("ExpChatDictationStateStore", false)
+local defineFastFlag6 = game:DefineFastFlag("ExpChatDictationStateStore", false)
 
-local defineFastFlag5 = game:DefineFastFlag("UseSignalsForSearchBar", false)
+local defineFastFlag7 = game:DefineFastFlag("UseSignalsForSearchBar", false)
 
-local defineFastFlag6 = game:DefineFastFlag("UseSignalsForAuthenticationStatus7", false)
+local defineFastFlag8 = game:DefineFastFlag("UseSignalsForAuthenticationStatus7", false)
 
-local defineFastFlag7 = game:DefineFastFlag("UseSignalsForGlobalContextMenuInset1", false)
+local defineFastFlag9 = game:DefineFastFlag("UseSignalsForGlobalContextMenuInset1", false)
 
-local defineFastFlag8 = game:DefineFastFlag("UseSignalsForCountryCode", false)
+local defineFastFlag10 = game:DefineFastFlag("UseSignalsForCountryCode", false)
 
-local defineFastFlag9 = game:DefineFastFlag("UseSignalsForSiteMessage", false)
+local defineFastFlag11 = game:DefineFastFlag("UseSignalsForSiteMessage", false)
 
-local defineFastFlag10 = game:DefineFastFlag("UseSignalsForScreenGuiBlur", false)
+local defineFastFlag12 = game:DefineFastFlag("UseSignalsForScreenGuiBlur", false)
 
-local defineFastFlag11 = game:DefineFastFlag("UseSignalsForGameInvitesStatus", false)
+local defineFastFlag13 = game:DefineFastFlag("UseSignalsForGameInvitesStatus", false)
 
-local defineFastFlag12 = game:DefineFastFlag("UseSignalsForIsLocalUserUnder13", false)
+local defineFastFlag14 = game:DefineFastFlag("UseSignalsForIsLocalUserUnder13", false)
 
-local defineFastFlag13 = game:DefineFastFlag("UseSignalsForPlatform", false)
+local defineFastFlag15 = game:DefineFastFlag("UseSignalsForPlatform", false)
 
-local defineFastFlag14 = game:DefineFastFlag("UseSignalsForStartup2", false)
+local defineFastFlag16 = game:DefineFastFlag("UseSignalsForStartup2", false)
 
-local defineFastFlag15 = game:DefineFastFlag("UseSignalsForAppTopBanner", false)
+local defineFastFlag17 = game:DefineFastFlag("UseSignalsForAppTopBanner", false)
 
-local defineFastFlag16 = game:DefineFastFlag("UseSignalsForDeviceOrientation1", false)
+local defineFastFlag18 = game:DefineFastFlag("UseSignalsForDeviceOrientation1", false)
 
-local defineFastFlag17 = game:DefineFastFlag("UseSignalsForRobuxVirtualItem", false)
+local defineFastFlag19 = game:DefineFastFlag("UseSignalsForRobuxVirtualItem", false)
 
-local defineFastFlag18 = game:DefineFastFlag("UseSignalsForSquadExperienceInviteStatus", false)
-local v7 = game:DefineFastFlag("UseSignalsForSquadExperienceInvite", false) and defineFastFlag18
+local defineFastFlag20 = game:DefineFastFlag("UseSignalsForSquadExperienceInviteStatus", false)
+local v7 = game:DefineFastFlag("UseSignalsForSquadExperienceInvite", false) and defineFastFlag20
 
-local defineFastFlag19 = game:DefineFastFlag("LuaAppLayoutParamsInContext2", false)
+local defineFastFlag21 = game:DefineFastFlag("LuaAppLayoutParamsInContext2", false)
 
-local v8 = defineFastFlag19 and game:DefineFastFlag("LuaAppRfySignalApportioningIxp4", false)
-local defineFastFlag20 = game:DefineFastFlag("ConnectionParentalApprovalLeaveOnly", false)
-local defineFastFlag21 = game:DefineFastFlag("ConnectionUpsellAnalytics", false)
-local defineFastFlag22 = game:DefineFastFlag("LuaAppHomePageLoadTracker", false)
-local v9 = game:DefineFastFlag("LuaAppHomePagePLTDualLog", false) and defineFastFlag22
+local v8 = defineFastFlag21 and game:DefineFastFlag("LuaAppRfySignalApportioningIxp4", false)
+local defineFastFlag22 = game:DefineFastFlag("ConnectionParentalApprovalLeaveOnly", false)
+local defineFastFlag23 = game:DefineFastFlag("ConnectionUpsellAnalytics", false)
+local defineFastFlag24 = game:DefineFastFlag("LuaAppHomePageLoadTracker", false)
+local v9 = game:DefineFastFlag("LuaAppHomePagePLTDualLog", false) and defineFastFlag24
 
 local defineFastInt = game:DefineFastInt("HomePagePLTSampleRate", 1000)
-local defineFastFlag23 = game:DefineFastFlag("LuaAppHomePageReadyToRender", false)
-local defineFastFlag24 = game:DefineFastFlag("AppContainerReadyToRender", false)
-local v10 = game:DefineFastFlag("LuaAppHomePageFirstImageLoadObserver2", false) and defineFastFlag22
+local defineFastFlag25 = game:DefineFastFlag("LuaAppHomePageReadyToRender", false)
+local defineFastFlag26 = game:DefineFastFlag("AppContainerReadyToRender", false)
+local v10 = game:DefineFastFlag("LuaAppHomePageFirstImageLoadObserver2", false) and defineFastFlag24
 
-local defineFastFlag25 = game:DefineFastFlag("LuaAppCompositionAlways4", false)
-local defineFastFlag26 = game:DefineFastFlag("LuaAppSduiPageEntryPointSnackbar2", false)
-local defineFastFlag27 = game:DefineFastFlag("EnableExperienceDetailsBottomSheet2", false)
-local defineFastFlag28 = game:DefineFastFlag("EnableMeTabProfile", false)
-local defineFastFlag29 = game:DefineFastFlag("EnableMeTabMarketplaceNav", false)
+local defineFastFlag27 = game:DefineFastFlag("LuaAppCompositionAlways4", false)
+local defineFastFlag28 = game:DefineFastFlag("LuaAppSduiPageEntryPointSnackbar2", false)
+local defineFastFlag29 = game:DefineFastFlag("EnableExperienceDetailsBottomSheet2", false)
+local defineFastFlag30 = game:DefineFastFlag("EnableMeTabProfile", false)
+local defineFastFlag31 = game:DefineFastFlag("EnableMeTabMarketplaceNav", false)
 
-local defineFastFlag30 = game:DefineFastFlag("LuaAppSduiSearchAutocompleteSuggestionComponent", false)
-local defineFastFlag31 = game:DefineFastFlag("SduiUseInputData", false)
-local defineFastFlag32 = game:DefineFastFlag("SduiPageEntryPointResolvedSlot", false)
+local defineFastFlag32 = game:DefineFastFlag("LuaAppSduiSearchAutocompleteSuggestionComponent", false)
+local defineFastFlag33 = game:DefineFastFlag("SduiUseInputData", false)
+local defineFastFlag34 = game:DefineFastFlag("SduiPageEntryPointResolvedSlot", false)
 local v11 = game:DefineFastFlag("SduiSearchResultsPageEnabled", false)
-	and defineFastFlag31
-	and defineFastFlag32
-
-local defineFastFlag33 = game:DefineFastFlag("SduiChartsPlaceholderMergeStrategySupport", false)
-local defineFastFlag34 = game:DefineFastFlag("SduiDismissPromptAction", false)
-local defineFastFlag35 = game:DefineFastFlag("SduiMilestoneCountActions", false)
-local defineFastFlag36 = game:DefineFastFlag("LuaAppSduiMovePromptsActions", false)
-local v12 = game:DefineFastFlag("SduiDismissPromptPageScope", false)
+	and defineFastFlag33
 	and defineFastFlag34
+
+local defineFastFlag35 = game:DefineFastFlag("SduiChartsPlaceholderMergeStrategySupport", false)
+local defineFastFlag36 = game:DefineFastFlag("SduiDismissPromptAction", false)
+local defineFastFlag37 = game:DefineFastFlag("SduiMilestoneCountActions", false)
+local defineFastFlag38 = game:DefineFastFlag("LuaAppSduiMovePromptsActions", false)
+local v12 = game:DefineFastFlag("SduiDismissPromptPageScope", false)
 	and defineFastFlag36
+	and defineFastFlag38
 
 local module = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppEnableNxMRoduxApportioning")
-local defineFastFlag37 = game:DefineFastFlag("SduiSkipFeedAnalyticsPosition", false)
-local defineFastFlag38 = game:DefineFastFlag("SduiPerSectionPoolSizing2", false)
-local defineFastFlag39 = game:DefineFastFlag("SduiIndividualFeedItemSpacing", false)
-local v13 = game:DefineFastFlag("SduiSamePoolFeedItemSpacing", false) and defineFastFlag39
+local defineFastFlag39 = game:DefineFastFlag("SduiSkipFeedAnalyticsPosition", false)
+local defineFastFlag40 = game:DefineFastFlag("SduiPerSectionPoolSizing2", false)
+local defineFastFlag41 = game:DefineFastFlag("SduiIndividualFeedItemSpacing", false)
+local v13 = game:DefineFastFlag("SduiSamePoolFeedItemSpacing", false) and defineFastFlag41
 
 local engineFeature2 = game:DefineFastFlag("EnableSummarySystemMessageOnLua", false)
 	and game:GetEngineFeature("EnableSummarySystemMessage")
+local engineFeature3 = game:DefineFastFlag("ChatTranslationReadsUserGameSettings", false)
+	and game:GetEngineFeature("TextChatServiceSettingsSaved")
 
-local defineFastFlag40 = game:DefineFastFlag("SignalsNavExperiment6", false)
-local v14 = game:DefineFastFlag("UseSignalsNavigation3", false) or defineFastFlag40
+local defineFastFlag42 = game:DefineFastFlag("SignalsNavExperiment6", false)
+local v14 = game:DefineFastFlag("UseSignalsNavigation3", false) or defineFastFlag42
 local v15
 
-if game:DefineFastFlag("RoduxSignalsNavigationMigration2", false) or defineFastFlag40 then
+if game:DefineFastFlag("RoduxSignalsNavigationMigration2", false) or defineFastFlag42 then
 	v15 = v14
 else
-	v15 = defineFastFlag40
+	v15 = defineFastFlag42
 end
 
 local v16
 
-if game:DefineFastFlag("SignalsNavP2NavigationPrimitives5", false) or defineFastFlag40 then
+if game:DefineFastFlag("SignalsNavP2NavigationPrimitives5", false) or defineFastFlag42 then
 	v16 = v15
 else
-	v16 = defineFastFlag40
+	v16 = defineFastFlag42
 end
 
 local v17
 
-if game:DefineFastFlag("SignalsNavP3aWrapAppPage3", false) or defineFastFlag40 then
+if game:DefineFastFlag("SignalsNavP3aWrapAppPage3", false) or defineFastFlag42 then
 	v17 = v16
 else
-	v17 = defineFastFlag40
+	v17 = defineFastFlag42
 end
 
 local v18
 
-if game:DefineFastFlag("SignalsNavP3bTopBar4", false) or defineFastFlag40 then
+if game:DefineFastFlag("SignalsNavP3bTopBar4", false) or defineFastFlag42 then
 	v18 = v16
 else
-	v18 = defineFastFlag40
+	v18 = defineFastFlag42
 end
 
 local v19
 
-if game:DefineFastFlag("SignalsNavP3dRouteGated3", false) or defineFastFlag40 then
+if game:DefineFastFlag("SignalsNavP3dRouteGated3", false) or defineFastFlag42 then
 	v19 = v16
 else
-	v19 = defineFastFlag40
+	v19 = defineFastFlag42
 end
 
 local v20
 
-if game:DefineFastFlag("SignalsNavP3cEvents5", false) or defineFastFlag40 then
+if game:DefineFastFlag("SignalsNavP3cEvents5", false) or defineFastFlag42 then
 	v20 = v16
 else
-	v20 = defineFastFlag40
+	v20 = defineFastFlag42
 end
 
 local v21
 
-if game:DefineFastFlag("SignalsNavP3eAuth3", false) or defineFastFlag40 then
+if game:DefineFastFlag("SignalsNavP3eAuth3", false) or defineFastFlag42 then
 	v21 = v16
 else
-	v21 = defineFastFlag40
+	v21 = defineFastFlag42
 end
 
 local v22
 
-if game:DefineFastFlag("SignalsNavP3fGameDetails3", false) or defineFastFlag40 then
+if game:DefineFastFlag("SignalsNavP3fGameDetails3", false) or defineFastFlag42 then
 	v22 = v16
 else
-	v22 = defineFastFlag40
+	v22 = defineFastFlag42
 end
 
 local v23
 
-if game:DefineFastFlag("SignalsNavP3gAvatarExperience4", false) or defineFastFlag40 then
+if game:DefineFastFlag("SignalsNavP3gAvatarExperience4", false) or defineFastFlag42 then
 	v23 = v16
 else
-	v23 = defineFastFlag40
+	v23 = defineFastFlag42
 end
 
 local v24
 
-if game:DefineFastFlag("SignalsNavP3hMisc4", false) or defineFastFlag40 then
+if game:DefineFastFlag("SignalsNavP3hMisc4", false) or defineFastFlag42 then
 	v24 = v16
 else
-	v24 = defineFastFlag40
+	v24 = defineFastFlag42
 end
 
-local defineFastFlag41 = game:DefineFastFlag("UseSignalsForCountryCodeList", false)
-local defineFastFlag42 = game:DefineFastFlag("UseSignalsForIsLocalUserSoothsayer", false)
-local defineFastFlag43 = game:DefineFastFlag("UseSignalsForModeration", false)
-local defineFastFlag44 = game:DefineFastFlag("UseSignalsForUserAccess", false)
-local defineFastFlag45 = game:DefineFastFlag("SignalsRegistryOwnedFanout", false)
+local defineFastFlag43 = game:DefineFastFlag("UseSignalsForCountryCodeList", false)
+local defineFastFlag44 = game:DefineFastFlag("UseSignalsForIsLocalUserSoothsayer", false)
+local defineFastFlag45 = game:DefineFastFlag("UseSignalsForModeration", false)
+local defineFastFlag46 = game:DefineFastFlag("UseSignalsForUserAccess", false)
+local defineFastFlag47 = game:DefineFastFlag("SignalsRegistryOwnedFanout", false)
 local v25
 
-if game:DefineFastFlag("SignalsNavP3Dispatch6", false) or defineFastFlag40 then
+if game:DefineFastFlag("SignalsNavP3Dispatch6", false) or defineFastFlag42 then
 	v25 = v16
 else
-	v25 = defineFastFlag40
+	v25 = defineFastFlag42
 end
 
-local defineFastFlag46 = game:DefineFastFlag("NavigationCommandHandle", false)
+local defineFastFlag48 = game:DefineFastFlag("NavigationCommandHandle", false)
 local v26
 
-if game:DefineFastFlag("SignalsNavP3Final", false) or defineFastFlag40 then
+if game:DefineFastFlag("SignalsNavP3Final", false) or defineFastFlag42 then
 	v26 = v17 and v18 and v20 and v19 and v21 and v22 and v23 and v24 and v25
 else
-	v26 = defineFastFlag40
+	v26 = defineFastFlag42
 end
 
 local v27
 
-if game:DefineFastFlag("SignalsNavProjected2", false) or defineFastFlag40 then
+if game:DefineFastFlag("SignalsNavProjected2", false) or defineFastFlag42 then
 	v27 = v26
 else
-	v27 = defineFastFlag40
+	v27 = defineFastFlag42
 end
 
 local v28
 
-if game:DefineFastFlag("SignalsNavDeferProjection", false) or defineFastFlag40 then
+if game:DefineFastFlag("SignalsNavDeferProjection", false) or defineFastFlag42 then
 	v28 = v27
 else
-	v28 = defineFastFlag40
+	v28 = defineFastFlag42
 end
 
 local v29
 
-if game:DefineFastFlag("SignalsNavPendingLock", false) or defineFastFlag40 then
+if game:DefineFastFlag("SignalsNavPendingLock", false) or defineFastFlag42 then
 	v29 = v27
 else
-	v29 = defineFastFlag40
+	v29 = defineFastFlag42
 end
 
 local v30
 
-if game:DefineFastFlag("SignalsNavHomeFlowBegin", false) or defineFastFlag40 then
-	v30 = v29 and defineFastFlag22
+if game:DefineFastFlag("SignalsNavHomeFlowBegin", false) or defineFastFlag42 then
+	v30 = v29 and defineFastFlag24
 else
-	v30 = defineFastFlag40
+	v30 = defineFastFlag42
 end
 
 local v31 = game:DefineFastFlag("UseSignalsRoduxStore3", false)
@@ -231,135 +237,154 @@ if v31 then
 	end
 end
 
-local defineFastFlag47 = game:DefineFastFlag("LuaAppSupportDisablePlayableWhenLoading", false)
+local defineFastFlag49 = game:DefineFastFlag("LuaAppSupportDisablePlayableWhenLoading", false)
 local defineFastString = game:DefineFastString("MomentsFeedWatchPageRouteName", "MomentsFeed")
 local defineFastInt2 = game:DefineFastInt("MomentsSurfaceLoadTTISamplingRate", 1000)
 local defineFastInt3 = game:DefineFastInt("MomentsSurfaceLoadTTIMaxMs", 0)
-local defineFastFlag48 = game:DefineFastFlag("MomentsRemoveDeletedFromProfile", false)
-local defineFastFlag49 = game:DefineFastFlag("MomentsOptimisticProfilePending", false)
-local defineFastFlag50 = game:DefineFastFlag("MomentsRefreshProfileOnPostStatus", false)
-local defineFastFlag51 = game:DefineFastFlag("MomentsRefreshOwnMomentsAfterPublish", false)
-local defineFastFlag52 = game:DefineFastFlag("MomentsResolvePublishedPostFeedItem", false)
+local defineFastFlag50 = game:DefineFastFlag("MomentsRemoveDeletedFromProfile", false)
+local defineFastFlag51 = game:DefineFastFlag("MomentsOptimisticProfilePending", false)
+local defineFastFlag52 = game:DefineFastFlag("MomentsRefreshProfileOnPostStatus", false)
+local defineFastFlag53 = game:DefineFastFlag("MomentsRefreshOwnMomentsAfterPublish", false)
+local defineFastFlag54 = game:DefineFastFlag("MomentsResolvePublishedPostFeedItem", false)
 
-local defineFastFlag53 = game:DefineFastFlag("MomentsHideNavBarOnScroll", false)
+local defineFastFlag55 = game:DefineFastFlag("MomentsHideNavBarOnScroll", false)
 
-local defineFastFlag54 = game:DefineFastFlag("MomentsPostFeedback", false)
+local defineFastFlag56 = game:DefineFastFlag("MomentsPostFeedback", false)
+local defineFastFlag57 = game:DefineFastFlag("MomentsPostFeedbackM2", false)
 
-local v32 = game:DefineFastFlag("MomentsHidePostStatusToast", false) and defineFastFlag54
+local v32 = game:DefineFastFlag("MomentsHidePostStatusToast", false) and defineFastFlag56
 
-local defineFastFlag55 = game:DefineFastFlag("MomentsHidePostStatusToastEverywhere", false)
-local defineFastFlag56 = game:DefineFastFlag("MomentsCreatorFollow", false)
-local defineFastFlag57 = game:DefineFastFlag("SocialFollowAttribution", false)
-local defineFastFlag58 = game:DefineFastFlag("MomentsServeEDPVideos4", false)
-local defineFastFlag59 = game:DefineFastFlag("MomentsComments2", false)
+local defineFastFlag58 = game:DefineFastFlag("MomentsHidePostStatusToastEverywhere", false)
 
-local defineFastFlag60 = game:DefineFastFlag("MomentsCommentsIxpEnabled", false)
-local defineFastFlag61 = game:DefineFastFlag("MomentsCommentsUseMockNetwork", false)
+local v33 = game:DefineFastFlag("MomentsHidePostOutcomeToast", false) and defineFastFlag57
 
-local v33 = game:DefineFastFlag("MomentsCommentDeepLinks", false) and defineFastFlag59
-local defineFastFlag62 = game:DefineFastFlag("MomentsAutoplayAmpPolicy3", false)
-local defineFastFlag63 = game:DefineFastFlag("MomentsCreateAvatarPosts", false)
-local defineFastFlag64 = game:DefineFastFlag("MomentsRenderAvatarPostsInFeed2", false)
-local v34 = game:DefineFastFlag("ProfileRenderAvatarMoments2", false) and defineFastFlag64
+local defineFastFlag59 = game:DefineFastFlag("MomentsCreatorFollow", false)
+local defineFastFlag60 = game:DefineFastFlag("SocialFollowAttribution", false)
+local defineFastFlag61 = game:DefineFastFlag("MomentsServeEDPVideos4", false)
+local defineFastFlag62 = game:DefineFastFlag("MomentsComments2", false)
 
-local defineFastFlag65 = game:DefineFastFlag("ProfileMomentsFeedRootRoute", false)
-local defineFastFlag66 = game:DefineFastFlag("MomentsRenderCreatePostStatus", false)
+local defineFastFlag63 = game:DefineFastFlag("MomentsCommentsIxpEnabled", false)
+local defineFastFlag64 = game:DefineFastFlag("MomentsCommentsUseMockNetwork", false)
 
-local v35 = game:DefineFastFlag("AXAvatarMomentsCreation6", false) and defineFastFlag63 and defineFastFlag66
+local v34 = game:DefineFastFlag("MomentsCommentDeepLinks", false) and defineFastFlag62
+local defineFastFlag65 = game:DefineFastFlag("MomentsCreateAvatarPosts", false)
+local defineFastFlag66 = game:DefineFastFlag("MomentsRenderAvatarPostsInFeed2", false)
+local v35 = game:DefineFastFlag("ProfileRenderAvatarMoments2", false) and defineFastFlag66
 
-local defineFastFlag67 = game:DefineFastFlag("AppNavBarPerItemThemeOverride2", false)
-local v36 = game:DefineFastFlag("AmpV2WizardParentModeNavTheme", false) and defineFastFlag67
+local defineFastFlag67 = game:DefineFastFlag("ProfileMomentsFeedRootRoute", false)
+local defineFastFlag68 = game:DefineFastFlag("MomentsRenderCreatePostStatus", false)
 
-local defineFastFlag68 = game:DefineFastFlag("EnableSplitPaneV1", false)
-local v37 = game:DefineFastFlag("EnableSplitPaneTelemetry", false) and defineFastFlag68
-local v38 = defineFastFlag68 and game:DefineFastFlag("EnableSplitPaneEDPFix", false)
-local defineFastFlag69 = game:DefineFastFlag("EnableSplitPaneStackFallbackFix", false)
-local v39 = game:DefineFastFlag("SplitPaneIneligibleStackFallback", false) and defineFastFlag68
+local v36 = game:DefineFastFlag("AXAvatarMomentsCreation6", false) and defineFastFlag65 and defineFastFlag68
 
-local v40 = game:DefineFastFlag("EnableSplitPaneSessionL3", false) and defineFastFlag68
-local v41 = game:DefineFastFlag("EnableOnScreenAPIIntegration", false) and defineFastFlag68
+local v37 = game:DefineFastFlag("MomentsAvatarLookPublishErrors", false)
+	and defineFastFlag65
+	and defineFastFlag68
 
-local v42 = game:DefineFastFlag("EnableSplitPaneAvatarOverlayV1", false) and defineFastFlag68
+local defineFastFlag69 = game:DefineFastFlag("AppNavBarPerItemThemeOverride2", false)
+local v38 = game:DefineFastFlag("AmpV2WizardParentModeNavTheme", false) and defineFastFlag69
 
-local v43 = game:DefineFastFlag("SplitPaneAvatarInitialSnapshot", false) and v42
+local defineFastFlag70 = game:DefineFastFlag("EnableSplitPaneV1", false)
+local v39 = game:DefineFastFlag("EnableSplitPaneTelemetry", false) and defineFastFlag70
+local v40 = defineFastFlag70 and game:DefineFastFlag("EnableSplitPaneEDPFix", false)
+local defineFastFlag71 = game:DefineFastFlag("EnableSplitPaneStackFallbackFix", false)
+local v41 = game:DefineFastFlag("SplitPaneIneligibleStackFallback", false) and defineFastFlag70
 
-local v44 = game:DefineFastFlag("SplitPaneFixClassicThemeHeader", false) and defineFastFlag68
+local v42 = game:DefineFastFlag("EnableSplitPaneSessionL3", false) and defineFastFlag70
+local v43 = game:DefineFastFlag("EnableOnScreenAPIIntegration", false) and defineFastFlag70
 
-local v45 = game:DefineFastFlag("SplitPaneEducationalTour", false) and defineFastFlag68
-local defineFastFlag70 = game:DefineFastFlag("AppThemeHalloween2026HomeBackground", false)
-local v46 = game:DefineFastFlag("AppThemeHalloween2026FriendsBackground", false) and defineFastFlag70
+local v44 = game:DefineFastFlag("EnableSplitPaneAvatarOverlayV1", false) and defineFastFlag70
 
-local engineFeature3 = game:DefineFastFlag("AppIconSelectionPage2", false)
+local v45 = game:DefineFastFlag("SplitPaneAvatarInitialSnapshot", false) and v44
+
+local v46 = game:DefineFastFlag("SplitPaneFixClassicThemeHeader", false) and defineFastFlag70
+
+local v47 = game:DefineFastFlag("SplitPaneEducationalTour", false) and defineFastFlag70
+local engineFeature4 = game:DefineFastFlag("AppIconSelectionPage2", false)
 	and game:GetEngineFeature("SetAppIconAvailable")
 	and game:GetEngineFeature("CustomAppIconStorageKey")
-local v47 = game:DefineFastFlag("SplitPaneProfileMaxWidth", false) and defineFastFlag68
-local v48 = game:DefineFastFlag("SplitPaneUnsavedDialogAlertStyle", false) and defineFastFlag68
+local v48 = game:DefineFastFlag("SplitPaneProfileMaxWidth", false) and defineFastFlag70
+local v49 = game:DefineFastFlag("SplitPaneUnsavedDialogAlertStyle", false) and defineFastFlag70
 
-local v49 = game:DefineFastFlag("FixSplitPaneGamepadLayoutJitter", false) and defineFastFlag68
+local v50 = game:DefineFastFlag("FixSplitPaneGamepadLayoutJitter", false) and defineFastFlag70
 
-local v50 = game:DefineFastFlag("FixDeviceInsetBackgroundSplitPaneWidth", false) and defineFastFlag68
+local v51 = game:DefineFastFlag("FixDeviceInsetBackgroundSplitPaneWidth", false) and defineFastFlag70
 
-local v51 = game:DefineFastFlag("SplitPaneAvatarOnlyAlwaysExpanded", false) and defineFastFlag68
+local v52 = game:DefineFastFlag("SplitPaneAvatarOnlyAlwaysExpanded", false) and defineFastFlag70
 
-local v52 = game:DefineFastFlag("SplitPaneProfileEditFillPane", false) and defineFastFlag68
+local v53 = game:DefineFastFlag("SplitPaneProfileEditFillPane", false) and defineFastFlag70
 
-local v53 = game:DefineFastFlag("SplitPaneFullBleedEditProfile", false) and v38
+local v54 = game:DefineFastFlag("SplitPaneFullBleedEditProfile", false) and v40
 
-local v54 = game:DefineFastFlag("SocialTabsPageSplitPaneLayout", false) and defineFastFlag68
+local v55 = game:DefineFastFlag("SocialTabsPageSplitPaneLayout", false) and defineFastFlag70
 
-local v55 = game:DefineFastFlag("SplitPaneMicroGamepadPointerControls", false) and defineFastFlag68
+local v56 = game:DefineFastFlag("SplitPaneMicroGamepadPointerControls", false) and defineFastFlag70
 
-local defineFastFlag71 = game:DefineFastFlag("SplitPaneExperimentVariants1", false)
-local defineFastFlag72 = game:DefineFastFlag("SplitPaneVariantDefaultCollapsed", false)
-local defineFastFlag73 = game:DefineFastFlag("SplitPaneVariantAvatarOnHomeOnly", false)
-local defineFastFlag74 = game:DefineFastFlag("SplitPaneVariantCollapsedAutoOpen", false)
-local v56 = game:DefineFastFlag("SplitPaneDevStoreSeeAllSupportRegion", false) and defineFastFlag68
+local defineFastFlag72 = game:DefineFastFlag("SplitPaneExperimentVariants1", false)
+local defineFastFlag73 = game:DefineFastFlag("SplitPaneVariantDefaultCollapsed", false)
+local defineFastFlag74 = game:DefineFastFlag("SplitPaneVariantAvatarOnHomeOnly", false)
+local defineFastFlag75 = game:DefineFastFlag("SplitPaneVariantCollapsedAutoOpen", false)
+local v57 = game:DefineFastFlag("SplitPaneDevStoreSeeAllSupportRegion", false) and defineFastFlag70
 
-local v57 = game:DefineFastFlag("SplitPaneBadgesSeeAllSupportRegion", false) and defineFastFlag68
+local v58 = game:DefineFastFlag("SplitPaneBadgesSeeAllSupportRegion", false) and defineFastFlag70
 
-local v58 = game:DefineFastFlag("SplitPaneLeaderboardSeeAllSupportRegion", false) and v38
+local v59 = game:DefineFastFlag("SplitPaneLeaderboardSeeAllSupportRegion", false) and v40
 
-local v59 = game:DefineFastFlag("SplitPaneHostChromeYieldsInExpanded", false) and defineFastFlag68
+local v60 = game:DefineFastFlag("SplitPaneHostChromeYieldsInExpanded", false) and defineFastFlag70
 
-local v60 = game:DefineFastFlag("SplitPaneOpaqueExpandedPages", false) and defineFastFlag68
+local v61 = game:DefineFastFlag("SplitPaneOpaqueExpandedPages", false) and defineFastFlag70
 
-local engineFeature4 = game:DefineFastFlag("EnableHomePageSduiPrefetch", false)
+local v62 = game:DefineFastFlag("SplitPaneEnableStackVisibilityRules", false) and defineFastFlag70 and v41
+
+local engineFeature5 = game:DefineFastFlag("EnableHomePageSduiPrefetch", false)
 	and game:GetEngineFeature("HomePageSduiPrefetch")
 
-local engineFeature5 = game:GetEngineFeature("HomePageSduiPrefetchExtendedClientCapabilities")
-local defineFastFlag75 = game:DefineFastFlag("LuaAppSduiHomePageSupport3", false)
-local defineFastFlag76 = game:DefineFastFlag("SduiEdpClientTemplateCache", false)
+local engineFeature6 = game:GetEngineFeature("HomePageSduiPrefetchExtendedClientCapabilities")
+local defineFastFlag76 = game:DefineFastFlag("LuaAppSduiHomePageSupport3", false)
+local defineFastFlag77 = game:DefineFastFlag("SduiEdpClientTemplateCache", false)
 
-local v61 = game:DefineFastFlag("SduiEdpTemplatePrewarm", false) and defineFastFlag76
+local v63 = game:DefineFastFlag("SduiEdpTemplatePrewarm", false) and defineFastFlag77
 
-local defineFastFlag77 = game:DefineFastFlag("SduiLaunchTemplatePrewarm2", false)
-local defineFastFlag78 = game:DefineFastFlag("SduiExtendedCapabilitiesPrompts", false)
+local defineFastFlag78 = game:DefineFastFlag("SduiLaunchTemplatePrewarm2", false)
+local defineFastFlag79 = game:DefineFastFlag("SduiExtendedCapabilitiesPrompts", false)
 local module2 = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSduiReleaseSearchResultsPageState")
 
-local v62 = game:DefineFastFlag("SduiSearchClientTemplateCache", false) and v11
+local v64 = game:DefineFastFlag("SduiSearchClientTemplateCache", false) and v11
 
-local v63 = game:DefineFastFlag("SduiUserSearchTile", false) and require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUserSearchPresenceStoreMigration")
+local v65 = game:DefineFastFlag("SduiUserSearchTile", false) and require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUserSearchPresenceStoreMigration")
 local module3 = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSduiEdpPersistentActionBarPlayButton")
-local defineFastFlag79 = game:DefineFastFlag("AppChatDiscloseUpdateSecondVersion", false)
-local defineFastFlag80 = game:DefineFastFlag("SduiPageCanvasCollectionLayout", false)
-local defineFastFlag81 = game:DefineFastFlag("SduiContainerQueries2", false)
-local defineFastFlag82 = game:DefineFastFlag("InfoTableStableItemKeys", false)
-local defineFastFlag83 = game:DefineFastFlag("AppPageShellScrollToTopFocus", false)
-local defineFastFlag84 = game:DefineFastFlag("FixSduiEdpTtiColdStart", false)
-local v64 = game:DefineFastFlag("EDPTTIParityDefinitions", false) and defineFastFlag84
+local defineFastFlag80 = game:DefineFastFlag("AppChatDiscloseUpdateSecondVersion", false)
+local defineFastFlag81 = game:DefineFastFlag("SduiPageCanvasCollectionLayout", false)
+local defineFastFlag82 = game:DefineFastFlag("SduiContainerQueries2", false)
+local defineFastFlag83 = game:DefineFastFlag("InfoTableStableItemKeys", false)
+local defineFastFlag84 = game:DefineFastFlag("AppPageShellScrollToTopFocus", false)
+local defineFastFlag85 = game:DefineFastFlag("FixSduiEdpTtiColdStart", false)
+local v66 = game:DefineFastFlag("EDPTTIParityDefinitions", false) and defineFastFlag85
 
-local defineFastFlag85 = game:DefineFastFlag("LuaAppPlayButtonPrivatePTSupport", false)
-local v65 = game:DefineFastFlag("LuaAppPlayButtonPrivatePTEnableDualButton", false) and defineFastFlag85
+local defineFastFlag86 = game:DefineFastFlag("LuaAppPlayButtonPrivatePTSupport", false)
+local v67 = game:DefineFastFlag("LuaAppPlayButtonPrivatePTEnableDualButton", false) and defineFastFlag86
 
-local v66 = game:DefineFastFlag("LuaAppPlayButtonPrivatePTEnableSingleButton", false)
-	and defineFastFlag85
-	and not v65
+local v68 = game:DefineFastFlag("LuaAppPlayButtonPrivatePTEnableSingleButton", false)
+	and defineFastFlag86
+	and not v67
 
-local defineFastFlag86 = game:DefineFastFlag("AppPageShellScrollTelemetry", false)
+local defineFastFlag87 = game:DefineFastFlag("AppPageShellScrollTelemetry", false)
 local module4 = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagDataHydrationAccountReset")
-local v67 = game:DefineFastFlag("BuildExperienceModelPicker4", false) and module4
+local defineFastFlag88 = game:DefineFastFlag("BuildComingSoon", false)
+local v69 = game:DefineFastFlag("BuildExperienceModelPicker4", false) and module4
 
-local v68 = game:DefineFastFlag("HomePageRefetchOnDataHydrationAccountReset2", false) and module4
+local v70 = game:DefineFastFlag("HomePageRefetchOnDataHydrationAccountReset2", false) and module4
+
+local defineFastFlag89 = game:DefineFastFlag("EnableGroupsSdui", false)
+local defineFastFlag90 = game:DefineFastFlag("EnableGroupSidebarSdui10", false)
+local defineFastFlag91 = game:DefineFastFlag("EnableGroupOverviewPane2", false)
+local v71 = game:DefineFastFlag("EnableGroupHeader", false)
+	and defineFastFlag91
+	and defineFastFlag89
+	and defineFastFlag90
+
+local module5 = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppOneByTwoHoverIdleAutoplay")
+local module6 = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppVideoAutoplayPause")
+local module7 = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppVideoLoadFailureFallback")
 
 return {
 	FIntUserProfileStoreBatchSize = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FIntUserProfileStoreBatchSize"),
@@ -368,11 +393,10 @@ return {
 	Debug = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/Debug"),
 	UIBlox = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/UIBlox"),
 	FStringApisCdnUrl = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FStringApisCdnUrl"),
-	FFlagAppPageShellScrollToTopFocus = defineFastFlag83,
-	FFlagAppPageShellScrollTelemetry = defineFastFlag86,
+	FFlagAppPageShellScrollToTopFocus = defineFastFlag84,
+	FFlagAppPageShellScrollTelemetry = defineFastFlag87,
 	FFlagSduiFeedScrollBarFixes = game:DefineFastFlag("SduiFeedScrollBarFixes", false),
 	isSubjectToDesktopPolicies = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/isSubjectToDesktopPolicies"),
-	FFlagDisableGoogleAnalyticsErrorReporting = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagDisableGoogleAnalyticsErrorReporting"),
 	FFlagExtendScrollingFramesBySafeInsets = game:DefineFastFlag(
 		"ExtendScrollingFramesBySafeInsets2",
 		false
@@ -386,7 +410,6 @@ return {
 	FFlagAuthFlowStandaloneEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAuthFlowStandaloneEnabled"),
 	FFlagLuaAppUseAppHttpStore = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppUseAppHttpStore"),
 	FFlagLuaAppHeadShapeInventory = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppHeadShapeInventory"),
-	FFlagEnableFlyoutOnNavRail = game:DefineFastFlag("EnableFlyoutOnNavRail", false),
 	FFlagEnableFlyoutNavRailBumperNavigation = game:DefineFastFlag(
 		"EnableFlyoutNavRailBumperNavigation",
 		false
@@ -395,13 +418,14 @@ return {
 	FFlagEnableOffersPrefetch = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableOffersPrefetch"),
 	FFlagFlyoutUseOpenHook = game:DefineFastFlag("FlyoutUseOpenHook", false),
 	FFlagEnableLuaCommunityList = game:DefineFastFlag("EnableLuaCommunityList", false),
-	FFlagEnableGroupOverviewPane = game:DefineFastFlag("EnableGroupOverviewPane", false),
-	FFlagEnableGroupSidebarSdui = game:DefineFastFlag("EnableGroupSidebarSdui5", false),
+	FFlagEnableGroupOverviewPane = defineFastFlag91,
+	FFlagEnableGroupSidebarSdui = defineFastFlag90,
+	FFlagEnableGroupHeader = v71,
+	FFlagGroupCommunitySessionTelemetry = game:DefineFastFlag("GroupCommunitySessionTelemetry", false),
 	FFlagManuallyMigrateDeprecatedIconUsage = game:DefineFastFlag(
 		"ManuallyMigrateDeprecatedIconUsage",
 		false
 	),
-	FFlagLuaAppAllowNilHookDepsCleanup = game:DefineFastFlag("LuaAppAllowNilHookDepsCleanup", false),
 	FFlagEnablePopLatencyOverlay = game:DefineFastFlag("EnablePopLatencyOverlay", false),
 	FFlagEnableGameplayPopLatencyOverlay = game:DefineFastFlag("EnableGameplayPopLatencyOverlay", false),
 	FFlagEnableGameplayPopLatencyOverlayForAdmins = game:DefineFastFlag(
@@ -414,6 +438,7 @@ return {
 	getFFlagOverridePlayerVerifiedBadge = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/getFFlagOverridePlayerVerifiedBadge"),
 	FFlagUnifyVerifiedBadgeComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUnifyVerifiedBadgeComponent"),
 	FIntLuaAppBatchFetchingStatusDelayMs = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FIntLuaAppBatchFetchingStatusDelayMs"),
+	FIntMomentsLinkCopiedReplaceGapMs = game:DefineFastInt("MomentsLinkCopiedReplaceGapMs", 150),
 	ConvertUniverseIdToString = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/ConvertUniverseIdToString"),
 	GetFFlagEnableUseShowTopBar = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagEnableUseShowTopBar"),
 	GetFFlagEnableNavBarLabels = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagEnableNavBarLabels"),
@@ -459,45 +484,48 @@ return {
 	FFlagSignalsNavP3cEvents = v20,
 	FFlagSignalsNavP3eAuth = v21,
 	FFlagSignalsNavP3gAvatarExperience = v23,
-	FFlagUseSignalsForCountryCodeList = defineFastFlag41,
-	FFlagUseSignalsForIsLocalUserSoothsayer = defineFastFlag42,
-	FFlagUseSignalsForModeration = defineFastFlag43,
-	FFlagUseSignalsForUserAccess = defineFastFlag44,
+	FFlagUseSignalsForCountryCodeList = defineFastFlag43,
+	FFlagUseSignalsForIsLocalUserSoothsayer = defineFastFlag44,
+	FFlagUseSignalsForModeration = defineFastFlag45,
+	FFlagUseSignalsForUserAccess = defineFastFlag46,
 	FFlagSignalsNavP3hMisc = v24,
 	FFlagSignalsNavP3Dispatch = v25,
-	FFlagNavigationCommandHandle = defineFastFlag46,
+	FFlagNavigationCommandHandle = defineFastFlag48,
 	FFlagSignalsNavP3Final = v26,
 	FFlagSignalsNavProjected = v27,
 	FFlagSignalsNavDeferProjection = v28,
 	FFlagSignalsNavPendingLock = v29,
 	FFlagSignalsNavHomeFlowBegin = v30,
 	FIntSignalsNavPendingLockFailsafeMs = game:DefineFastInt("SignalsNavPendingLockFailsafeMs", 5000),
-	FFlagSignalsNavExperiment = defineFastFlag40,
+	FFlagSignalsNavExperiment = defineFastFlag42,
 	FStringMomentsFeedWatchPageRouteName = defineFastString,
 	FIntMomentsSurfaceLoadTTISamplingRate = defineFastInt2,
 	FIntMomentsSurfaceLoadTTIMaxMs = defineFastInt3,
-	FFlagMomentsRemoveDeletedFromProfile = defineFastFlag48,
-	FFlagMomentsOptimisticProfilePending = defineFastFlag49,
-	FFlagMomentsRefreshProfileOnPostStatus = defineFastFlag50,
-	FFlagMomentsRefreshOwnMomentsAfterPublish = defineFastFlag51,
-	FFlagMomentsResolvePublishedPostFeedItem = defineFastFlag52,
-	FFlagMomentsHideNavBarOnScroll = defineFastFlag53,
-	FFlagMomentsPostFeedback = defineFastFlag54,
+	FFlagMomentsRemoveDeletedFromProfile = defineFastFlag50,
+	FFlagMomentsOptimisticProfilePending = defineFastFlag51,
+	FFlagMomentsRefreshProfileOnPostStatus = defineFastFlag52,
+	FFlagMomentsRefreshOwnMomentsAfterPublish = defineFastFlag53,
+	FFlagMomentsResolvePublishedPostFeedItem = defineFastFlag54,
+	FFlagMomentsHideNavBarOnScroll = defineFastFlag55,
+	FFlagMomentsPostFeedback = defineFastFlag56,
+	FFlagMomentsPostFeedbackM2 = defineFastFlag57,
 	FFlagMomentsHidePostStatusToast = v32,
-	FFlagMomentsHidePostStatusToastEverywhere = defineFastFlag55,
-	FFlagMomentsCreatorFollow = defineFastFlag56,
-	FFlagSocialFollowAttribution = defineFastFlag57,
-	FFlagMomentsServeEDPVideos = defineFastFlag58,
-	FFlagMomentsComments = defineFastFlag59,
-	FFlagMomentsCommentsIxpEnabled = defineFastFlag60,
-	FFlagMomentsCommentsUseMockNetwork = defineFastFlag61,
-	FFlagMomentsCommentDeepLinks = v33,
-	FFlagMomentsAutoplayAmpPolicy = defineFastFlag62,
-	FFlagMomentsCreateAvatarPosts = defineFastFlag63,
-	FFlagMomentsRenderAvatarPostsInFeed = defineFastFlag64,
-	FFlagProfileRenderAvatarMoments = v34,
-	FFlagMomentsRenderCreatePostStatus = defineFastFlag66 and defineFastFlag63,
-	FFlagAXAvatarMomentsCreation = v35,
+	FFlagMomentsHidePostStatusToastEverywhere = defineFastFlag58,
+	FFlagMomentsHidePostOutcomeToast = v33,
+	FFlagMomentsCreatorFollow = defineFastFlag59,
+	FFlagSocialFollowAttribution = defineFastFlag60,
+	FFlagMomentsServeEDPVideos = defineFastFlag61,
+	FFlagMomentsComments = defineFastFlag62,
+	FFlagMomentsCommentsIxpEnabled = defineFastFlag63,
+	FFlagMomentsCommentsUseMockNetwork = defineFastFlag64,
+	FFlagMomentsCommentDeepLinks = v34,
+	FFlagMomentsCreateAvatarPosts = defineFastFlag65,
+	FFlagMomentsRenderAvatarPostsInFeed = defineFastFlag66,
+	FFlagMomentsDeferAvatarPostsHydration = game:DefineFastFlag("MomentsDeferAvatarPostsHydration", false),
+	FFlagProfileRenderAvatarMoments = v35,
+	FFlagMomentsRenderCreatePostStatus = defineFastFlag68 and defineFastFlag65,
+	FFlagMomentsAvatarLookPublishErrors = v37,
+	FFlagAXAvatarMomentsCreation = v36,
 	FFlagAddUILessMode = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAddUILessMode"),
 	FIntAddUILessModeVariant = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FIntAddUILessModeVariant"),
 	FFlagLuaAppDefaultHttpRetry = game:DefineFastFlag("LuaAppDefaultHttpRetry", false),
@@ -508,11 +536,11 @@ return {
 	FFlagLuaAppImproveComponentTrackingTiming = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppImproveComponentTrackingTiming"),
 	FFlagLuaAppEnableMilestoneDeduplication = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppEnableMilestoneDeduplication"),
 	FFlagLuaAppHomeThumbnailPrefetch = game:DefineFastFlag("LuaAppHomeThumbnailPrefetch", false),
-	FFlagLuaAppHomePageLoadTracker = defineFastFlag22,
+	FFlagLuaAppHomePageLoadTracker = defineFastFlag24,
 	FFlagLuaAppHomePagePLTDualLog = v9,
 	FIntHomePagePLTSampleRate = defineFastInt,
-	FFlagLuaAppHomePageReadyToRender = defineFastFlag23,
-	FFlagAppContainerReadyToRender = defineFastFlag24,
+	FFlagLuaAppHomePageReadyToRender = defineFastFlag25,
+	FFlagAppContainerReadyToRender = defineFastFlag26,
 	FFlagLuaAppHomePageFirstImageLoadObserver = v10,
 	FFlagLuaAppDesignFoundationsBridge = game:DefineFastFlag("LuaAppDesignFoundationsBridge", false),
 	FFlagLuaAppEnableChatMilestones = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppEnableChatMilestones"),
@@ -573,6 +601,7 @@ return {
 		false
 	),
 	FFlagExpChatComposerFigmaParity = game:DefineFastFlag("ExpChatComposerFigmaParity", false),
+	FFlagExpChatComposerTextWrap = game:DefineFastFlag("ExpChatComposerTextWrap", false),
 	FFlagExpChatPresetChatBadgeExperimentCleanup = game:DefineFastFlag(
 		"ExpChatPresetChatBadgeExperimentCleanup",
 		false
@@ -592,12 +621,14 @@ return {
 	FFlagExpChatLongPressContinuousDictation = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagExpChatLongPressContinuousDictation"),
 	FFlagExpChatDictationVoiceTypingModeSetting = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagExpChatDictationVoiceTypingModeSetting"),
 	FFlagExpChatDictationContinuousSafetyReminder = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagExpChatDictationContinuousSafetyReminder"),
-	FFlagExpChatDictationStateStore = defineFastFlag4,
+	FFlagExpChatDictationStateStore = defineFastFlag6,
 	FFlagDictationAudioDeviceInputEnabled = game:DefineFastFlag("DictationAudioDeviceInputEnabled", false),
+	FIntDictationTranscriptionTimeoutMs = game:DefineFastInt("DictationTranscriptionTimeoutMs", 5000),
+	FFlagDictationTranscriptionFinished = game:DefineFastFlag("DictationTranscriptionFinished", false),
 	FFlagExpChatContinuousListeningChatIconDot = game:DefineFastFlag(
 		"ExpChatContinuousListeningChatIconDot",
 		false
-	) and defineFastFlag4,
+	) and defineFastFlag6,
 	FFlagExpChatDictationStopOnSafetyIntervention = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagExpChatDictationStopOnSafetyIntervention"),
 	FFlagExpChatIgnoreHistoricalMessages = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagExpChatIgnoreHistoricalMessages"),
 	FFlagExpChatRenderHistoricalMessages = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagExpChatRenderHistoricalMessages"),
@@ -618,10 +649,6 @@ return {
 	FFlagPPVEnable3DBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPPVEnable3DBackground"),
 	FFlagProfilePlatformEnableAvatarBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagProfilePlatformEnableAvatarBackground"),
 	FFlagEnableVerifiedBadgeStore = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableVerifiedBadgeStore"),
-	FFlagFriendRequestsEventReceiverListenTrustedFriends = game:DefineFastFlag(
-		"FriendRequestsEventReceiverListenTrustedFriends",
-		false
-	),
 	FFlagEnablePlatformProfileContextualMenuOption = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnablePlatformProfileContextualMenuOption"),
 	FFlagPlayerSearchEnableOnlineFrequents = game:DefineFastFlag("PlayerSearchEnableOnlineFrequents", false),
 	FFlagTCUpdateProfileCTAButton = game:DefineFastFlag("TCUpdateProfileCTAButton", false),
@@ -658,10 +685,6 @@ return {
 	FFlagQRInSearchProfileQR = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagQRInSearchProfileQR"),
 	FFlagQRInSearchScanner = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagQRInSearchScanner"),
 	FFlagUserSearchAddFocusActionsSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUserSearchAddFocusActionsSupport"),
-	FFlagUserSearchCancelTileActivationOnHoldIntent = game:DefineFastFlag(
-		"UserSearchCancelTileActivationOnHoldIntent2",
-		false
-	),
 	FFlagUserSearchUsePreviousUsernameMatch = game:DefineFastFlag(
 		"UserSearchUsePreviousUsernameMatch",
 		false
@@ -678,12 +701,16 @@ return {
 	FIntTrustedFriendRequestsPageSize = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FIntTrustedFriendRequestsPageSize"),
 	FIntInitialTrustedFriendRequestsPageSize = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FIntInitialTrustedFriendRequestsPageSize"),
 	FFlagTrustedFriendCandidatesSection = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagTrustedFriendCandidatesSection"),
-	FFlagAddFriendsPageHighlightUnseenTrustedRequests = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAddFriendsPageHighlightUnseenTrustedRequests"),
+	FFlagTrustedFriendStarEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagTrustedFriendStarEnabled"),
 	FFlagAddFriendsRefreshRequestOrder = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAddFriendsRefreshRequestOrder"),
+	FFlagAddFriendsPageKeepAcceptedRequest = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAddFriendsPageKeepAcceptedRequest"),
+	FFlagAddFriendsAcceptedRequestUx = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAddFriendsAcceptedRequestUx"),
+	FFlagAddFriendsClassmateFriendRequestSource = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAddFriendsClassmateFriendRequestSource"),
+	FFlagAddFriendsPageUpdateOnNewFriendshipRequest = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAddFriendsPageUpdateOnNewFriendshipRequest"),
+	FFlagFriendsStoresRealtimeListener = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagFriendsStoresRealtimeListener"),
 	FFlagPPVBackgroundUse2DAsLoadingState = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPPVBackgroundUse2DAsLoadingState"),
 	FFlagEnableRecommendationsForPCGDK = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableRecommendationsForPCGDK"),
 	FFlagFixCarouselScrollButtonPosition = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagFixCarouselScrollButtonPosition"),
-	FFlagFixIsConsoleCheckForSocialCarousel = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagFixIsConsoleCheckForSocialCarousel"),
 	FFlagFixSpatialUICaptures = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagFixSpatialUICaptures"),
 	FFlagSkipBlockModal = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSkipBlockModal"),
 	FFlagDisableBlockAndReport = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagDisableBlockAndReport"),
@@ -707,11 +734,9 @@ return {
 	),
 	FFlagEnablePartyNudgeAfterJoin = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnablePartyNudgeAfterJoin"),
 	FFlagShowFriendJoinedYouToastForNonReferredJoins = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagShowFriendJoinedYouToastForNonReferredJoins"),
-	FFlagCreateConnectionsHub = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagCreateConnectionsHub"),
 	GetFFlagExpChatGuacChatDisabledReason = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagExpChatGuacChatDisabledReason"),
 	FFlagGuacCanRenderTransferOnProfile = game:DefineFastFlag("GuacCanRenderTransferOnProfile", false),
 	GetFFlagFixSeamlessVoiceIntegrationWithPrivateVoice = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagFixSeamlessVoiceIntegrationWithPrivateVoice"),
-	FFlagAppChatConversationTrustedFriendUpsellBanner = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAppChatConversationTrustedFriendUpsellBanner"),
 	FFlagAppChatUseActivationOnFocus = game:DefineFastFlag("AppChatUseActivationOnFocus", false),
 	FFlagEnableFriendsRenamingForAll = game:DefineFastFlag("EnableFriendsRenamingForAll", false),
 	FFlagTCUpsellModalEnabled_DEV = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagTCUpsellModalEnabled_DEV"),
@@ -730,7 +755,7 @@ return {
 	GetFFlagIsSquadEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagIsSquadEnabled"),
 	GetFFlagEnableSocialCards = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagEnableSocialCards"),
 	FFlagLuaAppSupportNonSduiTypeForServerTriggeredModals = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppSupportNonSduiTypeForServerTriggeredModals"),
-	FFlagUseSignalsForSquadExperienceInviteStatus = defineFastFlag18,
+	FFlagUseSignalsForSquadExperienceInviteStatus = defineFastFlag20,
 	FFlagUseSignalsForSquadExperienceInvite = v7,
 	FFlagEnablePrivatePartyStartJoin = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnablePrivatePartyStartJoin"),
 	FFlagEnablePrivatePartyAcceptInvite = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnablePrivatePartyAcceptInvite"),
@@ -789,6 +814,14 @@ return {
 	FFlagProfilePlatformEnableCurrencyTransfer = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagProfilePlatformEnableCurrencyTransfer"),
 	FFlagEnableCurrencyTransferDeepLink = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableCurrencyTransferDeepLink"),
 	FFlagEnableAmpV2Wizard = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableAmpV2Wizard"),
+	FFlagAmpV2WizardInheritNavigationVisibility = game:DefineFastFlag(
+		"AmpV2WizardInheritNavigationVisibility",
+		false
+	),
+	FFlagLuaAppPlatformRestrictionsVpcUseUfo = game:DefineFastFlag(
+		"LuaAppPlatformRestrictionsVpcUseUfo",
+		false
+	),
 	FFlagRouteStandaloneAmpThroughUniversalApp = game:DefineFastFlag(
 		"RouteStandaloneAmpThroughUniversalApp",
 		false
@@ -805,6 +838,7 @@ return {
 	FFlagProfilePlatformNewProfileHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagProfilePlatformNewProfileHeader"),
 	FFlagProfilePlatformExitStandaloneEditor = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagProfilePlatformExitStandaloneEditor"),
 	FFlagProfilePlatformPeekDraggerContrast = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagProfilePlatformPeekDraggerContrast"),
+	FFlagProfilePlatformUniformIdentityBadgeSize = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagProfilePlatformUniformIdentityBadgeSize"),
 	FFlagProfilePlatformMeTabMobileProfileHero = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagProfilePlatformMeTabMobileProfileHero"),
 	FFlagProfileAboutDetailsUseSheet = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagProfileAboutDetailsUseSheet"),
 	FFlagProfileMomentSceneOutfitPoster = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagProfileMomentSceneOutfitPoster"),
@@ -823,17 +857,16 @@ return {
 	FFlagProfileContextualMenuDisableFix = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagProfileContextualMenuDisableFix"),
 	FFlagProfileFixMenuNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagProfileFixMenuNavigation"),
 	FFlagEnableProfileCompletion = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableProfileCompletion"),
-	FFlagAddPlatformNameToProfileHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAddPlatformNameToProfileHeader"),
 	FStringPreviousFriendRequestsCountEngineFeature = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FStringPreviousFriendRequestsCountEngineFeature"),
 	getFFlagDebugUnfilteredThreads = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/getFFlagDebugUnfilteredThreads"),
 	FFlagProfileEnableSocialNetworksUsernames = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagProfileEnableSocialNetworksUsernames"),
 	GetFFlagFixConnectTabSearchBarHeight = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagFixConnectTabSearchBarHeight"),
 	FFlagSearchTopResultsTabEnabledForAll = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSearchTopResultsTabEnabledForAll"),
 	FFlagCapturesPostEnabledForAll = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagCapturesPostEnabledForAll"),
+	FFlagCapturesGalleryAboveSideSheet = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagCapturesGalleryAboveSideSheet"),
 	FFlagEnableOnPlatformSharingExperiment = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableOnPlatformSharingExperiment"),
 	FFlagFriendsCarouselUseFindFriendsOnDesktop = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagFriendsCarouselUseFindFriendsOnDesktop"),
 	FFlagShowRequestsInCarouselForAllUsers = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagShowRequestsInCarouselForAllUsers"),
-	FFlagUserTileAvatarOverlayIcon = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUserTileAvatarOverlayIcon"),
 	FFlagSocialCarouselInGameTitleMarquee = game:DefineFastFlag("SocialCarouselInGameTitleMarquee4", false),
 	FFlagSocialCarouselInGamePlayIcon = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSocialCarouselInGamePlayIcon"),
 	FFlagSocialCarouselInGameTileInstantJoin = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSocialCarouselInGameTileInstantJoin"),
@@ -857,6 +890,7 @@ return {
 	FFlagQRCodeScannerDeeplinkEnabledForAll = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagQRCodeScannerDeeplinkEnabledForAll"),
 	FFlagProfilePlatformFavoritesEnableGameDetailAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagProfilePlatformFavoritesEnableGameDetailAnalytics"),
 	GetFFlagEnableInAppBugReporting = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagEnableInAppBugReporting"),
+	FFlagInAppBugReporterReportMenuEntry = game:DefineFastFlag("InAppBugReporterReportMenuEntry", false),
 	FFlagRegisterQRCodeKeyInEngine = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagRegisterQRCodeKeyInEngine"),
 	FFlagEnablePartyQuickStartButton = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnablePartyQuickStartButton"),
 	FFlagProfilePlatformImproveGameDetailsAnalytics = game:DefineFastFlag(
@@ -878,8 +912,12 @@ return {
 	FFlagExpChatCanShowFriendsTab = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagExpChatCanShowFriendsTab"),
 	FFlagSideSheetHeaderChatIcon = game:DefineFastFlag("SideSheetHeaderChatIcon", false),
 	FFlagFriendsChatHasFriendsGate = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagFriendsChatHasFriendsGate"),
+	FFlagFriendsChatSuggestedUsers = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagFriendsChatSuggestedUsers"),
+	FFlagFriendsChatSuggestedUsersXSmallRows = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagFriendsChatSuggestedUsersXSmallRows"),
+	FFlagExpChatFriendsTabFewFriendsUserExposure = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagExpChatFriendsTabFewFriendsUserExposure"),
 	FFlagExpChatSelectTextChatTabByName = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagExpChatSelectTextChatTabByName"),
 	FFlagExpChatStickyTabs = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagExpChatStickyTabs"),
+	FFlagChatTranslationReadsUserGameSettings = engineFeature3,
 	FFlagDebugFriendsChat = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagDebugFriendsChat"),
 	FFlagFriendsChatConversationListFocusNav = game:DefineFastFlag(
 		"FriendsChatConversationListFocusNavRC1",
@@ -904,6 +942,7 @@ return {
 	FStringSocialCarouselTreatment = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FStringSocialCarouselTreatment"),
 	FFlagEnableSocialProofUserList = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableSocialProofUserList"),
 	FFlagEnableSocialTabsPage = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableSocialTabsPage"),
+	FFlagSocialTabsPageDockedPanelSafeArea = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSocialTabsPageDockedPanelSafeArea"),
 	FFlagEnableSocialProofVerticalUserListSheet = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableSocialProofVerticalUserListSheet"),
 	FFlagEnableSocialProofOnItemDetails = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableSocialProofOnItemDetails"),
 	FFlagUserListUseSheet = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUserListUseSheet"),
@@ -912,6 +951,7 @@ return {
 	FFlagUserListHideNotJoinableJoin = game:DefineFastFlag("UserListHideNotJoinableJoin", false) and game:GetFastFlag("UserListActionsV2"),
 	FFlagJoinabilityCTARefactor = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagJoinabilityCTARefactor"),
 	FFlagJoinabilityCTAContextCopy = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagJoinabilityCTAContextCopy"),
+	FFlagGameJoinCardSupportedActions = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagGameJoinCardSupportedActions"),
 	FFlagJoinUserCTAsIxpEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagJoinUserCTAsIxpEnabled"),
 	FStringJoinUserCTAsIxpLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FStringJoinUserCTAsIxpLayer"),
 	FFlagUseUserCtaCommonEnums = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUseUserCtaCommonEnums"),
@@ -919,13 +959,14 @@ return {
 	FFlagUserListSurfacePresenceWins = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUserListSurfacePresenceWins"),
 	FFlagUserListDefaultCtaWidths = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUserListDefaultCtaWidths"),
 	FFlagUserListSurfaceExtensions = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUserListSurfaceExtensions"),
+	FFlagUserListClientRowProps = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUserListClientRowProps"),
+	FFlagUserListXSmallRow = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUserListXSmallRow"),
 	FFlagUserListInviteCta = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUserListInviteCta"),
 	FFlagUserListFixedRowHeightConfig = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUserListFixedRowHeightConfig"),
 	FFlagMutualConnectionsListPagination = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagMutualConnectionsListPagination"),
 	FFlagEnableSocialProofOnItemDetailsRoactGamepadNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableSocialProofOnItemDetailsRoactGamepadNavigation"),
 	FFlagEnableUserListModule = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableUserListModule"),
 	FFlagEnableFontStylisticAlternativesOnSocialScreens = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableFontStylisticAlternativesOnSocialScreens"),
-	FFlagProfilePlatformEnableBundlesInAssetsCarousel = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagProfilePlatformEnableBundlesInAssetsCarousel"),
 	FFlagEnableVoiceEuConsentPrompt = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableVoiceEuConsentPrompt"),
 	GetFFlagEnableVoiceChatMuteForVideoCaptures = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagEnableVoiceChatMuteForVideoCaptures"),
 	FFlagPeopleListContextualMenuFixFocusNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPeopleListContextualMenuFixFocusNavigation"),
@@ -971,9 +1012,7 @@ return {
 	FFlagForceEnableSquadRegroup = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagForceEnableSquadRegroup"),
 	FFlagEnableSquadRegroupServerCapacityCheck = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableSquadRegroupServerCapacityCheck"),
 	FFlagUserTileShowBadges = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUserTileShowBadges"),
-	FFlagUserTileAddContextualInfoIcon = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUserTileAddContextualInfoIcon"),
 	FFlagUserTileTitleStackAddExtraInfo = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUserTileTitleStackAddExtraInfo"),
-	FFlagUserTileUnfilteredChatIndicator = game:DefineFastFlag("UserTileUnfilteredChatIndicator", false),
 	FFlagEnableModerateChatRemoteEvent = game:GetEngineFeature("EnableChatModerationMode"),
 	FFlagEnableSummarySystemMessageOnLua = engineFeature2,
 	FFlagEnableClientSummarySystemMessageOnLua = engineFeature2 or game:DefineFastFlag(
@@ -984,15 +1023,15 @@ return {
 	FFlagChatSummariesSettingEnabled = game:DefineFastFlag("ChatSummariesSettingEnabled3", false) and game:GetEngineFeature("EnableExpChatSummarySettingOnLua"),
 	FFlagQRCodeCopyUpdates = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagQRCodeCopyUpdates"),
 	FFlagQRCodePageVisualRefresh = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagQRCodePageVisualRefresh"),
-	FFlagAddBackplateSupportToUserTile = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAddBackplateSupportToUserTile"),
-	FFlagEnableMobileGameJoinCard = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableMobileGameJoinCard"),
 	FFlagDeprecatePeopleListContextualMenu = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagDeprecatePeopleListContextualMenu"),
 	FFlagConsoleOpenMobileGameJoinCard = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagConsoleOpenMobileGameJoinCard"),
 	FFlagConsoleOpenGameJoinCard = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagConsoleOpenGameJoinCard"),
 	FFlagGameJoinCardAnalyticsCardId = game:DefineFastFlag("GameJoinCardAnalyticsCardId", false),
 	FFlagGameJoinCardSourceAttribution = game:DefineFastFlag("GameJoinCardSourceAttribution", false),
+	FFlagEnableFriendsWidgetDeepLink = game:DefineFastFlag("EnableFriendsWidgetDeepLink", false),
 	FFlagGameJoinCardOptionalActions = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagGameJoinCardOptionalActions"),
 	FFlagGameJoinCardContent = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagGameJoinCardContent"),
+	FFlagSocialPlayIarcRatingLogo_DEV = game:DefineFastFlag("SocialPlayIarcRatingLogo_DEV", false),
 	FFlagBlockEDPClickthrough = game:DefineFastFlag("BlockEDPClickthrough", false),
 	FFlagMobileGameJoinCardTTITracking = game:DefineFastFlag("MobileGameJoinCardTTITracking", false),
 	FFlagMobileGameJoinCardGamepadSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagMobileGameJoinCardGamepadSupport"),
@@ -1047,7 +1086,7 @@ return {
 	FIntFriendsChatModeratedMaskMaxLength = game:DefineFastInt("FriendsChatModeratedMaskMaxLength", 8),
 	FFlagEnableAppChatSnoozeMenuFocus = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableAppChatSnoozeMenuFocus"),
 	FFlagAppChatFixRootChatBackNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAppChatFixRootChatBackNavigation"),
-	FFlagAppChatDiscloseUpdateSecondVersion = defineFastFlag79,
+	FFlagAppChatDiscloseUpdateSecondVersion = defineFastFlag80,
 	FFlagStreamNotificationBellEntryPoint = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagStreamNotificationBellEntryPoint"),
 	FFlagStreamNotificationsStandardizeClickEvents = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagStreamNotificationsStandardizeClickEvents"),
 	FFlagStreamNotificationUXDropdown = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagStreamNotificationUXDropdown"),
@@ -1090,16 +1129,12 @@ return {
 	GetFFlagLuaAppRefactorSelectRoute = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagLuaAppRefactorSelectRoute"),
 	FFlagDebugForceConsoleSafeInsets = game:DefineFastFlag("DebugForceConsoleSafeInsets", false),
 	FFlagAddGamepadBumperNavigation = game:DefineFastFlag("AddGamepadBumperNavigation3", false),
-	FFlagMoveGamepadDisconnectHandlerToUniversalApp = game:DefineFastFlag(
-		"MoveGamepadDisconnectHandlerToUniversalApp",
-		false
-	),
 	FFlagAppChatOnConsoles = game:DefineFastFlag("AppChatOnConsoles", false),
-	FFlagExpChatFriendsTabUsePolicy = game:DefineFastFlag("ExpChatFriendsTabUsePolicy", false),
 	FFlagSearchAllRegistryEntriesForAutoFocus = game:DefineFastFlag(
 		"SearchAllRegistryEntriesForAutoFocus",
 		false
 	),
+	FFlagFixStaleGlobalFocus = game:DefineFastFlag("FixStaleGlobalFocus", false),
 	getFStringSocialUserSearchResultsPageLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/getFStringSocialUserSearchResultsPageLayer"),
 	getFStringSocialAddFriendsPageLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/getFStringSocialAddFriendsPageLayer"),
 	getFStringSocialFriendsLandingLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/getFStringSocialFriendsLandingLayer"),
@@ -1158,6 +1193,7 @@ return {
 	FFlagEnableNapIxpLayerExposure = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableNapIxpLayerExposure"),
 	FFlagKidsNotApprovedPageTreatment = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagKidsNotApprovedPageTreatment"),
 	FFlagNotApprovedPageIXPExposure = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagNotApprovedPageIXPExposure"),
+	FFlagNapAppealsProcessLink = game:DefineFastFlag("NapAppealsProcessLink", false),
 	FFlagCheckUserModerationAfterLogin = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagCheckUserModerationAfterLogin"),
 	GetFFlagEnableToastIconSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagEnableToastIconSupport"),
 	GetFFlagFilterSecurityAlertsVRToastEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagFilterSecurityAlertsVRToastEnabled"),
@@ -1209,9 +1245,8 @@ return {
 	FFlagNavigateToSafetyDashboardForAppeals = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagNavigateToSafetyDashboardForAppeals"),
 	FFlagAddTakeItDownReportLinkToSurfaces = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAddTakeItDownReportLinkToSurfaces"),
 	GetFFlagEnableSupportCenter = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagEnableSupportCenter"),
+	GetFFlagAccountSettingsEntryPointsXRLeaveConfirmation = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagAccountSettingsEntryPointsXRLeaveConfirmation"),
 	FFlagEnableAccountUnlockDeepLink = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableAccountUnlockDeepLink"),
-	FFlagEnableAdConsentUserSettingsPublish = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableAdConsentUserSettingsPublish"),
-	FFlagAdConsentForwardCachedRegion = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAdConsentForwardCachedRegion"),
 	FFlagMoveAdConsentReceiverToAccountManagement = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagMoveAdConsentReceiverToAccountManagement"),
 	FFlagAccountLockReceiverClosesModal = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAccountLockReceiverClosesModal"),
 	FFlagShowAccountUnlockMismatchDialog = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagShowAccountUnlockMismatchDialog"),
@@ -1226,7 +1261,6 @@ return {
 	FFlagEnableChatReportingTextChannelTag = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableChatReportingTextChannelTag"),
 	FFlagEnableNewReportFlowGameTile = game:DefineFastFlag("EnableNewReportFlowGameTile", false),
 	FFlagNAPUseRootLabelTranslationKey = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagNAPUseRootLabelTranslationKey"),
-	FFlagSduiCommunitySectionSupport = game:DefineFastFlag("SduiCommunitySectionSupport", false),
 	FFlagLuaAppEdpShowBuildTag = game:DefineFastFlag("LuaAppEdpShowBuildTag", false),
 	FFlagSduiPreferredTextSizeLineBudgets = game:DefineFastFlag("SduiPreferredTextSizeLineBudgets", false),
 	FFlagSduiCollectionGridRevealRows = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSduiCollectionGridRevealRows"),
@@ -1242,23 +1276,23 @@ return {
 	FFlagSduiLinkActionSharedWebLink = game:DefineFastFlag("SduiLinkActionSharedWebLink", false),
 	FFlagSduiOverflowMenuHideWhenEmpty = game:DefineFastFlag("SduiOverflowMenuHideWhenEmpty", false),
 	FFlagSduiTextEmptyFallback = game:DefineFastFlag("SduiTextEmptyFallback", false),
+	FFlagSduiImageShare = game:DefineFastFlag("SduiImageShare", false),
 	FFlagSduiAlwaysCacheWithIdentifier = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSduiAlwaysCacheWithIdentifier"),
 	FFlagDataHydrationAccountReset = module4,
-	FFlagBuildExperienceModelPickerData = v67,
+	FFlagBuildExperienceModelPickerData = v69,
 	FFlagBuildExperienceChatOpenId = game:DefineFastFlag("BuildExperienceChatOpenId", false),
 	FFlagDataHydrationStaleTime = game:DefineFastFlag("DataHydrationStaleTime", false),
-	FFlagHomePageRefetchOnDataHydrationAccountReset = v68,
+	FFlagHomePageRefetchOnDataHydrationAccountReset = v70,
 	FFlagSduiHomeStartupSnapshot = game:DefineFastFlag("SduiHomeStartupSnapshot", false),
 	FFlagSduiHydrationDataCamelCasePropertyKeys = game:DefineFastFlag(
 		"SduiHydrationDataCamelCasePropertyKeys",
 		false
 	),
-	FFlagSduiNotificationBadgeHydration = game:DefineFastFlag("SduiNotificationBadgeHydration", false),
 	FFlagSduiBuyRobuxHydration = game:DefineFastFlag("SduiBuyRobuxHydration", false),
-	FFlagSduiSearchClientTemplateCache = v62,
-	FFlagEnableHomePageSduiPrefetch = engineFeature4,
-	FFlagHomePageSduiPrefetchExtendedClientCapabilities = engineFeature5,
-	FFlagSduiEdpClientTemplateCache = defineFastFlag76,
+	FFlagSduiSearchClientTemplateCache = v64,
+	FFlagEnableHomePageSduiPrefetch = engineFeature5,
+	FFlagHomePageSduiPrefetchExtendedClientCapabilities = engineFeature6,
+	FFlagSduiEdpClientTemplateCache = defineFastFlag77,
 	FFlagGroupAnnouncementsSdui = game:DefineFastFlag("GroupAnnouncementsSdui", false),
 	FFlagGroupForumsDiscoverySdui = game:DefineFastFlag("GroupForumsDiscoverySdui", false),
 	FFlagGroupForumPostTemplate = game:DefineFastFlag("GroupForumPostTemplate", false),
@@ -1312,6 +1346,7 @@ return {
 		"MarketplaceCatalogSortTrackLastReceived",
 		false
 	),
+	FFlagAXSduiSeeAllResponsiveColumns = game:DefineFastFlag("AXSduiSeeAllResponsiveColumns", false),
 	FFlagMarketplaceCatalogCategoryTrackLastReceived = game:DefineFastFlag(
 		"MarketplaceCatalogCategoryTrackLastReceived",
 		false
@@ -1331,8 +1366,8 @@ return {
 		0
 	),
 	FFlagSduiActionSequence = game:DefineFastFlag("SduiActionSequence", false),
-	FFlagConnectionParentalApprovalLeaveOnly = defineFastFlag20,
-	FFlagConnectionUpsellAnalytics = defineFastFlag21,
+	FFlagConnectionParentalApprovalLeaveOnly = defineFastFlag22,
+	FFlagConnectionUpsellAnalytics = defineFastFlag23,
 	FFlagLuaAppAddIgrsImages = game:DefineFastFlag("LuaAppAddIgrsImages", false),
 	FFlagLuaAppLogOmniRecommendationsMetadata = game:DefineFastFlag(
 		"LuaAppLogOmniRecommendationsMetadata2",
@@ -1361,11 +1396,14 @@ return {
 		"PlayerApp.BadgeDetails.Exposure"
 	),
 	FFlagLuaAppSduiEdpEnabled = game:DefineFastFlag("LuaAppSduiEdpEnabled2", false),
-	FFlagFixSduiEdpTtiColdStart = defineFastFlag84,
-	FFlagEDPTTIParityDefinitions = v64,
-	FFlagLuaAppFixPassesPageStoreFetch = game:DefineFastFlag("LuaAppFixPassesPageStoreFetch", false),
+	FFlagFixSduiEdpTtiColdStart = defineFastFlag85,
+	FFlagEDPTTIParityDefinitions = v66,
 	FFlagLuaAppFixNotificationBadgeCountsSync = game:DefineFastFlag(
 		"LuaAppFixNotificationBadgeCountsSync",
+		false
+	),
+	FFlagLuaAppFriendRequestBadgeUseFriendsRequestsStore = game:DefineFastFlag(
+		"LuaAppFriendRequestBadgeUseFriendsRequestsStore",
 		false
 	),
 	FFlagLuaAppSduiEdpLogExposure = game:DefineFastFlag("LuaAppSduiEdpLogExposure", false),
@@ -1382,6 +1420,7 @@ return {
 		"PlayerApp.ExperienceDetails.Exposure"
 	),
 	FFlagLuaAppSduiEventDetailsEnabled = game:DefineFastFlag("LuaAppSduiEventDetailsEnabled", false),
+	FFlagSduiActionsInheritPageSource = game:DefineFastFlag("SduiActionsInheritPageSource", false),
 	FFlagLuaAppSduiLandingPageEnabled = game:DefineFastFlag("LuaAppSduiLandingPageEnabled", false),
 	FFlagLuaEnableGenreLandingDeeplink = game:DefineFastFlag("LuaEnableGenreLandingDeeplink", false),
 	FFlagLuaAppSduiEventDetailsLogExposure = game:DefineFastFlag("LuaAppSduiEventDetailsLogExposure", false),
@@ -1409,7 +1448,7 @@ return {
 	),
 	FFlagSduiSearchResultsPageEnabled = v11,
 	FFlagSduiReleaseSearchResultsPageState = module2,
-	FFlagSduiUserSearchTile = v63,
+	FFlagSduiUserSearchTile = v65,
 	FFlagSduiAiOverviewEnabled = game:DefineFastFlag("SduiAiOverviewEnabled", false),
 	FFlagLuaAppRespectClipAncestorImpressions = game:DefineFastFlag(
 		"LuaAppRespectClipAncestorImpressions",
@@ -1505,6 +1544,9 @@ return {
 		false
 	),
 	FFlagLuaAppTextFeedbackFormModal = game:DefineFastFlag("LuaAppTextFeedbackFormModal", false),
+	FFlagLuaAppNotInterestedTileFeedbackButton = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppNotInterestedTileFeedbackButton"),
+	FFlagLuaAppNotInterestedFeedbackShuffleOptions = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppNotInterestedFeedbackShuffleOptions"),
+	FFlagLuaAppNotInterestedMobileSnackbar = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppNotInterestedMobileSnackbar"),
 	FFlagLuaAppNotInterestedFeedbackFormTelemetry = game:DefineFastFlag(
 		"LuaAppNotInterestedFeedbackFormTelemetry",
 		false
@@ -1539,8 +1581,12 @@ return {
 		false
 	),
 	FFlagLuaAppUseOverlayInAppContainer = game:DefineFastFlag("LuaAppUseOverlayInAppContainer", false),
-	FFlagLuaAppSduiPageEntryPointSnackbar = defineFastFlag26,
+	FFlagLuaAppSduiPageEntryPointSnackbar = defineFastFlag28,
 	FFlagLuaAppSduiFullBleedHero = game:DefineFastFlag("LuaAppSduiFullBleedHero", false),
+	FFlagLuaAppSduiFullBleedHeroThemeBackground = game:DefineFastFlag(
+		"LuaAppSduiFullBleedHeroThemeBackground",
+		false
+	),
 	FFlagLuaAppSduiSuppressVideoDetectorDuringScroll = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppSduiSuppressVideoDetectorDuringScroll"),
 	FFlagLuaAppResponsiveEnginePreferredInput = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppResponsiveEnginePreferredInput"),
 	FFlagLuaAppPlayButtonLoadingPrimary = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppPlayButtonLoadingPrimary"),
@@ -1556,13 +1602,15 @@ return {
 	FFlagLuaAppFriendsSortHeaderByPosition = game:DefineFastFlag("LuaAppFriendsSortHeaderByPosition", false),
 	FFlagFixMediaGalleryOversized = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagFixMediaGalleryOversized"),
 	FFlagMediaAccordionAndFullTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagMediaAccordionAndFullTelemetry"),
-	FFlagSduiSkipFeedAnalyticsPosition = defineFastFlag37,
-	FFlagSduiPerSectionPoolSizing = defineFastFlag38,
-	FFlagSduiIndividualFeedItemSpacing = defineFastFlag39,
+	FFlagSduiSkipFeedAnalyticsPosition = defineFastFlag39,
+	FFlagSduiPerSectionPoolSizing = defineFastFlag40,
+	FFlagSduiIndividualFeedItemSpacing = defineFastFlag41,
 	FFlagSduiSamePoolFeedItemSpacing = v13,
-	FFlagSduiPageCanvasCollectionLayout = defineFastFlag80,
+	FFlagSduiPageCanvasCollectionLayout = defineFastFlag81,
 	FFlagSduiVerticalFeedScrollTelemetry = game:DefineFastFlag("SduiVerticalFeedScrollTelemetry", false),
 	FFlagSduiOptionSelectorCollection = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSduiOptionSelectorCollection"),
+	FFlagSduiOptionSelectorFeed = game:DefineFastFlag("SduiOptionSelectorFeed", false),
+	FFlagSduiCollectionGridPlaceholder = game:DefineFastFlag("SduiCollectionGridPlaceholder", false),
 	FFlagSduiOptionImpressionsEventName = game:DefineFastFlag("SduiOptionImpressionsEventName", false),
 	FFlagSduiOptionSelectorHeaderComponent = game:DefineFastFlag("SduiOptionSelectorHeaderComponent", false),
 	FFlagSduiOptionSelectorAnchorTag = game:DefineFastFlag("SduiOptionSelectorAnchorTag", false),
@@ -1576,15 +1624,15 @@ return {
 		"LuaAppEnableSduiApiStoreInFlightFix",
 		false
 	),
-	FFlagLuaAppEnableSduiHomePage = game:DefineFastFlag("LuaAppEnableSduiHomePage3", false) and defineFastFlag75 and engineFeature4,
-	FFlagLuaAppSduiHomePageSupport = defineFastFlag75,
+	FFlagLuaAppEnableSduiHomePage = game:DefineFastFlag("LuaAppEnableSduiHomePage3", false) and defineFastFlag76 and engineFeature5,
+	FFlagLuaAppSduiHomePageSupport = defineFastFlag76,
 	FFlagLuaAppSduiHomeSortDetailPageContext = game:DefineFastFlag(
 		"LuaAppSduiHomeSortDetailPageContext",
 		false
 	),
 	FFlagSduiChartsSortDetailGenreFilter = game:DefineFastFlag("SduiChartsSortDetailGenreFilter", false) and require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSduiOptionSelectorCollection"),
-	FFlagSduiChartsPlaceholderMergeStrategySupport = defineFastFlag33,
-	FFlagSduiChartsRequestPlaceholders = game:DefineFastFlag("SduiChartsRequestPlaceholders", false) and defineFastFlag33,
+	FFlagSduiChartsPlaceholderMergeStrategySupport = defineFastFlag35,
+	FFlagSduiChartsRequestPlaceholders = game:DefineFastFlag("SduiChartsRequestPlaceholders", false) and defineFastFlag35,
 	FFlagSduiStreamingRefreshReplacesInputData = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSduiStreamingRefreshReplacesInputData"),
 	FFlagSduiSearchGuidedPills = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSduiSearchGuidedPills"),
 	FFlagSduiRefreshFeedItemIsOmissionExpected = game:DefineFastFlag(
@@ -1608,8 +1656,8 @@ return {
 		false
 	),
 	FFlagSduiEdpPersistentActionBarPlayButton = module3,
-	FFlagSduiContainerQueries = defineFastFlag81,
-	FFlagInfoTableStableItemKeys = defineFastFlag82,
+	FFlagSduiContainerQueries = defineFastFlag82,
+	FFlagInfoTableStableItemKeys = defineFastFlag83,
 	FFlagSduiDevStoreSeeAllImpressionsLogging = game:DefineFastFlag(
 		"SduiDevStoreSeeAllImpressionsLogging",
 		false
@@ -1655,46 +1703,47 @@ return {
 	FFlagLuaAppPlayButtonLaunchOnReleaseAfterUnmountForce = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppPlayButtonLaunchOnReleaseAfterUnmountForce"),
 	FFlagLuaAppPlayButtonCoalescePlayabilityFetch = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppPlayButtonCoalescePlayabilityFetch"),
 	FFlagLuaAppEdpFallbackPrimaryActivation = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppEdpFallbackPrimaryActivation"),
-	FFlagLuaAppSupportDisablePlayableWhenLoading = defineFastFlag47,
-	FFlagEnableSplitPane = defineFastFlag68,
-	FFlagFixSplitPaneGamepadLayoutJitter = v49,
-	FFlagFixDeviceInsetBackgroundSplitPaneWidth = v50,
+	FFlagLuaAppSupportDisablePlayableWhenLoading = defineFastFlag49,
+	FFlagEnableSplitPane = defineFastFlag70,
+	FFlagFixSplitPaneGamepadLayoutJitter = v50,
+	FFlagFixDeviceInsetBackgroundSplitPaneWidth = v51,
 	FFlagSplitPaneAvatarMetrics = game:DefineFastFlag("SplitPaneAvatarMetrics", false),
-	FFlagEnableSplitPaneTelemetry = v37,
+	FFlagEnableSplitPaneTelemetry = v39,
 	FFlagLuaAppEnableDeviceInsetBackground = game:DefineFastFlag(
 		"LuaAppEnableDeviceInsetBackground1",
 		false
 	),
-	FFlagEnableSplitPaneEDPFix = v38,
-	FFlagEnableSplitPaneStackFallbackFix = defineFastFlag69,
-	FFlagSplitPaneIneligibleStackFallback = v39,
-	FFlagEnableSplitPaneSessionL3 = v40,
-	FFlagEnableOnScreenAPIIntegration = v41,
+	FFlagEnableSplitPaneEDPFix = v40,
+	FFlagEnableSplitPaneStackFallbackFix = defineFastFlag71,
+	FFlagSplitPaneIneligibleStackFallback = v41,
+	FFlagEnableSplitPaneSessionL3 = v42,
+	FFlagEnableOnScreenAPIIntegration = v43,
 	FFlagAXPauseSceneWhenSplitPaneCollapsed = game:DefineFastFlag(
 		"AXPauseSceneWhenSplitPaneCollapsed1",
 		false
 	),
-	FFlagSplitPaneAvatarInitialSnapshot = v43,
-	FFlagEnableSplitPaneAvatarOverlay = v42,
-	FFlagSplitPaneEducationalTour = v45,
-	FFlagSplitPaneProfileMaxWidth = v47,
-	FFlagSplitPaneUnsavedDialogAlertStyle = v48,
-	FFlagSocialTabsPageSplitPaneLayout = v54,
-	FFlagSplitPaneMicroGamepadPointerControls = v55,
-	FFlagSplitPaneExperimentVariants = defineFastFlag71,
-	FFlagSplitPaneVariantDefaultCollapsed = defineFastFlag72,
-	FFlagSplitPaneVariantAvatarOnHomeOnly = defineFastFlag73,
-	FFlagSplitPaneVariantCollapsedAutoOpen = defineFastFlag74,
-	FFlagSplitPaneDevStoreSeeAllSupportRegion = v56,
-	FFlagSplitPaneBadgesSeeAllSupportRegion = v57,
-	FFlagSplitPaneLeaderboardSeeAllSupportRegion = v58,
-	FFlagSplitPaneHostChromeYieldsInExpanded = v59,
-	FFlagSplitPaneOpaqueExpandedPages = v60,
-	FFlagSplitPaneFixClassicThemeHeader = v44,
-	FFlagSplitPaneAvatarOnlyAlwaysExpanded = v51,
-	FFlagSplitPaneProfileEditFillPane = v52,
-	FFlagSplitPaneFullBleedEditProfile = v53,
-	FFlagLuaAppDisablePlayableWhenLoadingForce = defineFastFlag47 and game:DefineFastFlag(
+	FFlagSplitPaneAvatarInitialSnapshot = v45,
+	FFlagEnableSplitPaneAvatarOverlay = v44,
+	FFlagSplitPaneEducationalTour = v47,
+	FFlagSplitPaneProfileMaxWidth = v48,
+	FFlagSplitPaneUnsavedDialogAlertStyle = v49,
+	FFlagSocialTabsPageSplitPaneLayout = v55,
+	FFlagSplitPaneMicroGamepadPointerControls = v56,
+	FFlagSplitPaneExperimentVariants = defineFastFlag72,
+	FFlagSplitPaneVariantDefaultCollapsed = defineFastFlag73,
+	FFlagSplitPaneVariantAvatarOnHomeOnly = defineFastFlag74,
+	FFlagSplitPaneVariantCollapsedAutoOpen = defineFastFlag75,
+	FFlagSplitPaneDevStoreSeeAllSupportRegion = v57,
+	FFlagSplitPaneBadgesSeeAllSupportRegion = v58,
+	FFlagSplitPaneLeaderboardSeeAllSupportRegion = v59,
+	FFlagSplitPaneHostChromeYieldsInExpanded = v60,
+	FFlagSplitPaneOpaqueExpandedPages = v61,
+	FFlagSplitPaneEnableStackVisibilityRules = v62,
+	FFlagSplitPaneFixClassicThemeHeader = v46,
+	FFlagSplitPaneAvatarOnlyAlwaysExpanded = v52,
+	FFlagSplitPaneProfileEditFillPane = v53,
+	FFlagSplitPaneFullBleedEditProfile = v54,
+	FFlagLuaAppDisablePlayableWhenLoadingForce = defineFastFlag49 and game:DefineFastFlag(
 		"LuaAppDisablePlayableWhenLoadingForce",
 		false
 	),
@@ -1721,6 +1770,7 @@ return {
 		false
 	),
 	FFlagLuaAppSearchPersonalizedRecommendationsEntryPoint = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppSearchPersonalizedRecommendationsEntryPoint"),
+	FFlagLuaAppSearchPillPersonalizedRecommendationsEntryPoint = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppSearchPillPersonalizedRecommendationsEntryPoint"),
 	FFlagLuaAppEdpMediaGalleryVideoPreview = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppEdpMediaGalleryVideoPreview"),
 	FFlagLuaAppEdpMediaGalleryVideoPreviewIxp = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppEdpMediaGalleryVideoPreviewIxp"),
 	FFlagLuaAppEdpConsoleMediaGalleryVideo = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppEdpConsoleMediaGalleryVideo"),
@@ -1761,7 +1811,7 @@ return {
 	FFlagLuaAppTileVideoKeepPlayingOnScroll = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppTileVideoKeepPlayingOnScroll"),
 	FFlagLuaAppSduiSearchResultsVideoPreview = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppSduiSearchResultsVideoPreview"),
 	FFlagLuaAppVideoAutoplayFeedElection = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppVideoAutoplayFeedElection"),
-	FFlagLuaAppVideoAutoplayPause = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppVideoAutoplayPause"),
+	FFlagLuaAppVideoAutoplayPause = module6,
 	FIntLuaAppVideoAutoplayWinnerLineOffsetFromTopBarPx = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FIntLuaAppVideoAutoplayWinnerLineOffsetFromTopBarPx"),
 	FFlagLuaAppVideoAutoplayOneByTwoConcurrentPlayback = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppVideoAutoplayOneByTwoConcurrentPlayback"),
 	FFlagLuaAppSduiSponsoredOneByTwoTile = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppSduiSponsoredOneByTwoTile"),
@@ -1776,7 +1826,7 @@ return {
 	),
 	FFlagLuaAppFixHiddenTileVideoCleanup = game:DefineFastFlag("LuaAppFixHiddenTileVideoCleanup", false),
 	FFlagLuaAppHomeMomentVideoFallback = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppHomeMomentVideoFallback"),
-	FFlagLuaAppVideoLoadFailureFallback = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppVideoLoadFailureFallback"),
+	FFlagLuaAppVideoLoadFailureFallback = module7,
 	FFlagLuaAppVideoPlayerTrimAndMusic = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppVideoPlayerTrimAndMusic"),
 	FFlagLuaAppHomeMomentVideoPrecedence = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppHomeMomentVideoPrecedence"),
 	FFlagLuaAppEdpMomentVideo = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppEdpMomentVideo"),
@@ -1836,17 +1886,13 @@ return {
 	FFlagLuaAppJoinTextPlayableButton = game:DefineFastFlag("LuaAppJoinTextPlayableButton", false) or require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppUnifyPlayButtonAllSurfacesIxp"),
 	FFlagLuaAppIconPlayButton = game:DefineFastFlag("LuaAppIconPlayButton", false) or require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppUnifyPlayButtonAllSurfacesIxp"),
 	FFlagLuaAppPlayButtonLoadingSkeleton = game:DefineFastFlag("LuaAppPlayButtonLoadingSkeleton3", false) or require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppUnifyPlayButtonAllSurfacesIxp"),
-	FFlagLuaAppDemoModePlayButtonTelemetry = game:DefineFastFlag(
-		"LuaAppDemoModePlayButtonTelemetry2",
-		false
-	),
 	FFlagLuaAppPlaytestTrustedFriendsRefetchPlayability = game:DefineFastFlag(
 		"LuaAppPlaytestTrustedFriendsRefetchPlayability",
 		false
 	),
-	FFlagLuaAppPlayButtonPrivatePT = defineFastFlag85,
-	FFlagLuaAppPlayButtonPrivatePTEnableSingleButton = v66,
-	FFlagLuaAppPlayButtonPrivatePTEnableDualButton = v65,
+	FFlagLuaAppPlayButtonPrivatePT = defineFastFlag86,
+	FFlagLuaAppPlayButtonPrivatePTEnableSingleButton = v68,
+	FFlagLuaAppPlayButtonPrivatePTEnableDualButton = v67,
 	FFlagLuaAppPrivatePlaytestEarlyTesting = game:DefineFastFlag("LuaAppPrivatePlaytestEarlyTesting", false),
 	FFlagLuaAppPrivatePlaytestWithoutBuildMode = game:DefineFastFlag(
 		"LuaAppPrivatePlaytestWithoutBuildMode",
@@ -1905,6 +1951,8 @@ return {
 	FFlagUseAudioDeviceInputAddedSignal = game:DefineFastFlag("UseAudioDeviceInputAddedSignal", false) and game:GetEngineFeature("AudioDeviceInputAddedApiEnabled"),
 	FFlagMicIndicatorRequiresVoiceDevice = game:DefineFastFlag("MicIndicatorRequiresVoiceDevice", false),
 	FFlagFaeEnablesVoiceDevice = game:DefineFastFlag("FaeEnablesVoiceDevice", false),
+	FFlagAgeCheckJoinIntentUnmutes = game:DefineFastFlag("AgeCheckJoinIntentUnmutes", false),
+	FFlagHideMicWhileJoinVoiceShown = game:DefineFastFlag("HideMicWhileJoinVoiceShown", false),
 	FFlagLuaAppUseExperienceLogoTrayInGameInfoList = game:DefineFastFlag(
 		"LuaAppUseExperienceLogoTrayInGameInfoList",
 		false
@@ -1959,10 +2007,10 @@ return {
 		"LuaAppFixInlineSignalsReactPattern",
 		false
 	),
-	FFlagLuaAppLayoutParamsInContext = defineFastFlag19,
+	FFlagLuaAppLayoutParamsInContext = defineFastFlag21,
 	FFlagLuaAppSduiSeeAllLayoutParamsFix = game:DefineFastFlag("LuaAppSduiSeeAllLayoutParamsFix", false),
 	FFlagLuaAppRfySignalApportioningIxp = v8,
-	FFlagLuaAppRfySignalApportioning = defineFastFlag19 and (game:DefineFastFlag("LuaAppRfySignalApportioning4", false) or v8),
+	FFlagLuaAppRfySignalApportioning = defineFastFlag21 and (game:DefineFastFlag("LuaAppRfySignalApportioning4", false) or v8),
 	FFlagLuaAppAddRequestIdToRfySignalApportioning = game:DefineFastFlag(
 		"LuaAppAddRequestIdToRfySignalApportioning",
 		false
@@ -1999,7 +2047,7 @@ return {
 	FFlagLuaAppAddHasOneByTwoField = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppAddHasOneByTwoField"),
 	FFlagLuaAppAddHasOneByTwoFieldSdui = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppAddHasOneByTwoFieldSdui"),
 	FFlagLuaAppSduiHomeFeedStats = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppSduiHomeFeedStats"),
-	FFlagLuaAppOneByTwoHoverIdleAutoplay = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppOneByTwoHoverIdleAutoplay"),
+	FFlagLuaAppOneByTwoHoverIdleAutoplay = module5,
 	FFlagLuaAppHoverIdleAutoplayDuringScroll = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppHoverIdleAutoplayDuringScroll"),
 	FFlagLuaAppSponsoredGamePreviewVideo = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppSponsoredGamePreviewVideo"),
 	FFlagLuaAppSponsoredTileFootnoteText = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppSponsoredTileFootnoteText"),
@@ -2008,7 +2056,7 @@ return {
 		"LuaAppRemoveOmniFeedDividersAndExtraPadding",
 		false
 	),
-	FFlagRobloxPlusUpsellRefreshOnComplete = game:DefineFastFlag("RobloxPlusUpsellRefreshOnComplete", false) and defineFastFlag34,
+	FFlagRobloxPlusUpsellRefreshOnComplete = game:DefineFastFlag("RobloxPlusUpsellRefreshOnComplete", false) and defineFastFlag36,
 	FFlagSduiShowToastAction = game:DefineFastFlag("SduiShowToastAction_v2", false),
 	FFlagLuaAppSduiVerificationUpsellActions = game:DefineFastFlag(
 		"LuaAppSduiVerificationUpsellActions2",
@@ -2044,8 +2092,6 @@ return {
 	FFlagSduiBannerComponent = game:DefineFastFlag("SduiBannerComponent", false),
 	FFlagSduiSheetComponent = game:DefineFastFlag("SduiSheetComponent2", false),
 	FFlagSduiSystemBannerComponent = game:DefineFastFlag("SduiSystemBannerComponent", false),
-	FFlagSduiBannerContextComponent = game:DefineFastFlag("SduiBannerContextComponent", false),
-	FFlagSduiViewportVisibilityComponent = game:DefineFastFlag("SduiViewportVisibilityComponent", false),
 	FFlagSduiReactionsComponent = game:DefineFastFlag("SduiReactionsComponent", false),
 	FFlagSduiInteractableTileWrapper = game:DefineFastFlag("SduiInteractableTileWrapper", false),
 	FFlagSduiSurfaceBannerScrollAwaySticky = game:DefineFastFlag("SduiSurfaceBannerScrollAwaySticky", false),
@@ -2059,6 +2105,7 @@ return {
 		"PushNotificationsUpsellChatLegacy"
 	),
 	FFlagNotificationStreamPromptsHandlerEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagNotificationStreamPromptsHandlerEnabled"),
+	FFlagEventRsvpPushUpsellEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEventRsvpPushUpsellEnabled"),
 	FFlagPromptsEdpOpenReplaceOnFetch = game:DefineFastFlag("PromptsEdpOpenReplaceOnFetch", false),
 	FFlagEdpGameLeavePromptsPassPinShortcutAvailable = game:DefineFastFlag(
 		"EdpGameLeavePromptsPassPinShortcutAvailable",
@@ -2073,6 +2120,10 @@ return {
 		false
 	),
 	FFlagEdpGameLeavePromptsPassOsVersion = game:DefineFastFlag("EdpGameLeavePromptsPassOsVersion", false),
+	FFlagEdpGameLeavePromptsPassIsCoplaySession = game:DefineFastFlag(
+		"EdpGameLeavePromptsPassIsCoplaySession",
+		false
+	),
 	FIntEdpGameLeavePromptsRecentInstallWindowDays = game:DefineFastInt(
 		"EdpGameLeavePromptsRecentInstallWindowDays",
 		7
@@ -2084,6 +2135,7 @@ return {
 	FFlagPromptsHandlerCoachmarkEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPromptsHandlerCoachmarkEnabled"),
 	FFlagPromptsCoachmarkImpressionOnShow = game:DefineFastFlag("PromptsCoachmarkImpressionOnShow", false),
 	FFlagPromptsImpressionUsesTitle = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPromptsImpressionUsesTitle"),
+	FFlagPromptsVideoSheetSupport = game:DefineFastFlag("PromptsVideoSheetSupport", false) and module6 and module5 and module7,
 	FFlagHomePagePromptsHandlerEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagHomePagePromptsHandlerEnabled"),
 	FFlagHomePromptsHandlerRestrictPromptStyles = game:DefineFastFlag(
 		"HomePromptsHandlerRestrictPromptStyles",
@@ -2116,13 +2168,13 @@ return {
 	FFlagHomepagePromptsPaddingFix = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagHomepagePromptsPaddingFix"),
 	FFlagDisableHomePageUpsellCardFeedItem = game:DefineFastFlag("DisableHomePageUpsellCardFeedItem", false),
 	FFlagSduiGameItemsComponent = game:DefineFastFlag("SduiGameItemsComponent", false),
-	FFlagSduiToggleGamePassVote = game:DefineFastFlag("SduiToggleGamePassVote", false) and module4 and defineFastFlag26,
+	FFlagSduiToggleGamePassVote = game:DefineFastFlag("SduiToggleGamePassVote", false) and module4 and defineFastFlag28,
 	FFlagSduiListComponents = game:DefineFastFlag("SduiListComponents", false),
 	FFlagSduiAccordionComponent = game:DefineFastFlag("SduiAccordionComponent", false),
 	FFlagSduiContentRowTrailingHover = game:DefineFastFlag("SduiContentRowTrailingHover2", false),
 	FFlagSduiSettingsFocusRef = game:DefineFastFlag("SduiSettingsFocusRef", false),
-	FFlagLuaAppSduiSearchAutocompleteSuggestionComponent = defineFastFlag30,
-	FFlagLuaAppSduiSearchAutocomplete = game:DefineFastFlag("LuaAppSduiSearchAutocomplete", false) and defineFastFlag30,
+	FFlagLuaAppSduiSearchAutocompleteSuggestionComponent = defineFastFlag32,
+	FFlagLuaAppSduiSearchAutocomplete = game:DefineFastFlag("LuaAppSduiSearchAutocomplete2", false) and defineFastFlag32,
 	FFlagSduiSupportRatingNoPercent = game:DefineFastFlag("SduiSupportRatingNoPercent", false),
 	FFlagEnableSearchGameItemOwnershipUpdate = game:DefineFastFlag(
 		"EnableSearchGameItemOwnershipUpdate",
@@ -2134,8 +2186,12 @@ return {
 	),
 	FFlagEnableEdpPreviewPurchaseSurface = game:DefineFastFlag("EnableEdpPreviewPurchaseSurface2", false),
 	FFlagSduiRemoveGamePassFromInventory = game:DefineFastFlag("SduiRemoveGamePassFromInventory", false),
+	FFlagEnableExperienceStorePurchaseSurface = game:DefineFastFlag(
+		"EnableExperienceStorePurchaseSurface",
+		false
+	),
 	FFlagSduiLocalFeedFilter = game:DefineFastFlag("SduiLocalFeedFilter", false),
-	FFlagUserLibrary = game:DefineFastFlag("UserLibrary", false),
+	FFlagUserLibrary = game:DefineFastFlag("UserLibraryDev", false),
 	FFlagLuaAppSduiHomeUserInfo = game:DefineFastFlag("LuaAppSduiHomeUserInfo", false),
 	FFlagFixSduiEdpTtiPeekCategory = game:DefineFastFlag("FixSduiEdpTtiPeekCategory", false),
 	FFlagEnableGameItemDetailsSdui = game:DefineFastFlag("EnableGameItemDetailsSduiDev", false),
@@ -2144,37 +2200,32 @@ return {
 		"LuaAppDevStoreSeeAllAdvertiseOpenGameItemDetails",
 		false
 	),
-	FFlagSduiDismissPromptAction = defineFastFlag34,
-	FFlagSduiMilestoneCountActions = defineFastFlag35,
-	FFlagLuaAppSduiMovePromptsActions = defineFastFlag36,
+	FFlagSduiDismissPromptAction = defineFastFlag36,
+	FFlagSduiMilestoneCountActions = defineFastFlag37,
+	FFlagLuaAppSduiMovePromptsActions = defineFastFlag38,
 	FFlagSduiDismissPromptPageScope = v12,
 	FFlagSduiNavigate = game:DefineFastFlag("SduiNavigate", false),
 	FFlagSduiConditionalPropsAppPolicyCondition = game:DefineFastFlag(
 		"SduiConditionalPropsAppPolicyCondition",
 		false
 	),
-	FFlagSduiHostedDependencies = defineFastFlag2,
+	FFlagSduiHostedDependencies = defineFastFlag4,
 	FFlagInitializeSduiForInExperience = v5,
 	FFlagSduiDefineUnreadRuntimeFlags = v6,
 	FFlagSduiComponentsUseFoundationTokens = game:DefineFastFlag("SduiComponentsUseFoundationTokens", false),
 	FFlagOptionalNavigation = game:DefineFastFlag("OptionalNavigation", false),
-	FFlagInitializeSduiForApp = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagInitializeSduiForApp"),
 	FFlagLuaAppDevStoreSeeAllForceRefreshOnNavigate = game:DefineFastFlag(
 		"LuaAppDevStoreSeeAllForceRefreshOnNavigate",
 		false
 	),
-	FFlagEnableExperienceDetailsBottomSheet = defineFastFlag27,
+	FFlagEnableExperienceDetailsBottomSheet = defineFastFlag29,
 	FFlagEnableExperienceDetailsBottomSheetTopBar = game:DefineFastFlag(
 		"EnableExperienceDetailsBottomSheetTopBar",
 		false
-	) and defineFastFlag27,
+	) and defineFastFlag29,
 	FFlagEnableMotionJitterMetric = game:DefineFastFlag("EnableMotionJitterMetric2", false),
 	FFlagLuaAppEdpBottomSheetPeekViewEvents = game:DefineFastFlag(
 		"LuaAppEdpBottomSheetPeekViewEvents2",
-		false
-	),
-	FFlagLuaAppDevStoreSeeAllAdvertiseCapabilities = game:DefineFastFlag(
-		"LuaAppDevStoreSeeAllAdvertiseCapabilities",
 		false
 	),
 	FFlagSduiGameTileUseFooterComponentAsDefault = game:DefineFastFlag(
@@ -2194,9 +2245,13 @@ return {
 	FFlagSduiTooltipComponentEnabled = game:DefineFastFlag("SduiTooltipComponentEnabled", false),
 	FFlagSduiShimmerTextComponentEnabled = game:DefineFastFlag("SduiShimmerTextComponentEnabled", false),
 	FFlagSduiCustomFormEnabled = game:DefineFastFlag("SduiCustomFormEnabled", false),
+	FFlagCustomFormFindFeedEntryForms = game:DefineFastFlag("CustomFormFindFeedEntryForms", false),
 	FFlagSduiMarkdownTextComponentEnabled = game:DefineFastFlag("SduiMarkdownTextComponentEnabled", false),
 	FFlagSduiMarkdownRobloxProfile = game:DefineFastFlag("SduiMarkdownRobloxProfile", false),
-	FFlagEnableGroupsSdui = game:DefineFastFlag("EnableGroupsSdui", false),
+	FFlagEnableGroupsSdui = defineFastFlag89,
+	FFlagMigrateSduiButton = game:DefineFastFlag("MigrateSduiButton", false),
+	FFlagMigrateSduiIcon = game:DefineFastFlag("MigrateSduiIcon", false),
+	FFlagMigrateSduiSkeleton = game:DefineFastFlag("MigrateSduiSkeleton", false),
 	GetFFlagEnableUnifiedWebViews = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagEnableUnifiedWebViews"),
 	GetFFlagEnableVRWrapperTransparency = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagEnableVRWrapperTransparency"),
 	getFFlagOffNetworkAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/getFFlagOffNetworkAnalytics"),
@@ -2238,11 +2293,8 @@ return {
 	GetFFlagDSAVRSkipFrontendGeoCheck = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagDSAVRSkipFrontendGeoCheck"),
 	GetFIntLuaAppThrottleRefreshPlayabilityIntervalSeconds = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFIntLuaAppThrottleRefreshPlayabilityIntervalSeconds"),
 	FFlagPeekViewFixBriefHeightLayoutRace = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPeekViewFixBriefHeightLayoutRace"),
+	FFlagPeekViewFixFullHeightLayoutRace = game:DefineFastFlag("PeekViewFixFullHeightLayoutRace", false),
 	GetFFlagPreventSuperBriefPeekViewClose = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagPreventSuperBriefPeekViewClose"),
-	FFlagCleanupTenFootUiPaddingAndAnalytics = game:DefineFastFlag(
-		"CleanupTenFootUiPaddingAndAnalytics",
-		false
-	),
 	GetFFlagTenFootUiSupportSortHeaderTooltip = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagTenFootUiSupportSortHeaderTooltip"),
 	GetFFlagLuaAppFixSelectionCursor = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagLuaAppFixSelectionCursor"),
 	GetFFlagEnableTextFieldContentType = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagEnableTextFieldContentType"),
@@ -2283,7 +2335,6 @@ return {
 	),
 	GetFFlagShowInvoluntarilySignedOutAccounts = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagShowInvoluntarilySignedOutAccounts"),
 	GetFIntAccountSwitcherAccountLimit = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFIntAccountSwitcherAccountLimit"),
-	GetFFlagEnableAccountSwitcherUncheckedBadge = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagEnableAccountSwitcherUncheckedBadge"),
 	FFlagEnableAccountSwitcherExternalIdentityButtons = game:DefineFastFlag(
 		"EnableAccountSwitcherExternalIdentityButtons",
 		false
@@ -2294,7 +2345,6 @@ return {
 	GetFIntAccountSwitchRelaunchFallbackSeconds = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFIntAccountSwitchRelaunchFallbackSeconds"),
 	GetFFlagEnableVoiceSignal = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagEnableVoiceSignal"),
 	GetFFlagVoiceChatClientRewriteMasterLua = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagVoiceChatClientRewriteMasterLua"),
-	GetFFlagEnableGenericTwoFAMessage = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagEnableGenericTwoFAMessage"),
 	GetFStringVNGDownloadNowUrl = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFStringVNGDownloadNowUrl"),
 	GetFFlagEnableAuthsecImageUpdate = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagEnableAuthsecImageUpdate"),
 	FFlagLuafiedWechatQQLogin = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuafiedWechatQQLogin"),
@@ -2322,6 +2372,7 @@ return {
 		false
 	),
 	FFlagLuaAppSduiGameDwell = game:DefineFastFlag("LuaAppSduiGameDwell", false),
+	FFlagLuaAppSduiGameDwellDeferSend = game:DefineFastFlag("LuaAppSduiGameDwellDeferSend", false),
 	FFlagLuaAppAddAnalyticsDataToSeeAllImpressions = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppAddAnalyticsDataToSeeAllImpressions"),
 	FFlagLuaAppGameDetailEventMobileAdsId = game:DefineFastFlag("LuaAppGameDetailEventMobileAdsId", false),
 	FFlagLuaAppSduiPassSortSubId = game:DefineFastFlag("LuaAppSduiPassSortSubId", false),
@@ -2350,9 +2401,7 @@ return {
 	FFlagAXBackgroundsInHeadshotThumbnails = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAXBackgroundsInHeadshotThumbnails"),
 	FFlagAXBackgroundsInOutfitThumbnails = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAXBackgroundsInOutfitThumbnails"),
 	GetFFlagProfileFrameThumbnailEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagProfileFrameThumbnailEnabled"),
-	FFlagPlayerListFixLeaderstatsStacking = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPlayerListFixLeaderstatsStacking"),
 	FFlagFontFacePlayerList = game:DefineFastFlag("FontFacePlayerList", false),
-	FFlagRenameRespawnConfirmationPage = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagRenameRespawnConfirmationPage"),
 	FFlagRenameHelpToControls = game:DefineFastFlag("RenameHelpToControls", false),
 	FFlagFixMoreSubMenuTitleFlash = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagFixMoreSubMenuTitleFlash"),
 	FFlagEnableHeaderBarButtonsUpdate = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableHeaderBarButtonsUpdate"),
@@ -2449,9 +2498,12 @@ return {
 	FFlagAuthStrictNilGuards = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAuthStrictNilGuards"),
 	FFlagSignupFoundationFields3 = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSignupFoundationFields3"),
 	FFlagSignupFoundationPasswordField3 = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSignupFoundationPasswordField3"),
+	FFlagEnablePioneerFoundationSignupLogin = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnablePioneerFoundationSignupLogin"),
 	FFlagEnableWebViewStateTracker = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableWebViewStateTracker"),
 	FIntScaleBrazilContentRatingBadge = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FIntScaleBrazilContentRatingBadge"),
 	FFlagEnablePWManagerSignupCheck = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnablePWManagerSignupCheck"),
+	FFlagAuthTextInputHideEmptyErrorLabel = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAuthTextInputHideEmptyErrorLabel"),
+	FFlagModalTextInputHideErrorWhenEmpty = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagModalTextInputHideErrorWhenEmpty"),
 	FFlagEnableSilentUpgradeOnSignUp = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableSilentUpgradeOnSignUp"),
 	GetFFlagSignUpBirthdayRefactorNestedDefinition = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagSignUpBirthdayRefactorNestedDefinition"),
 	GetFFlagSignUpBirthdayPickerRequireManualSelection = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagSignUpBirthdayPickerRequireManualSelection"),
@@ -2464,7 +2516,6 @@ return {
 	FFlagEmitPasskeyRegistrationSourceOnFinish = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEmitPasskeyRegistrationSourceOnFinish"),
 	isAppNavEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/isAppNavEnabled"),
 	GetFFlagLuaAppFixAppNavHeaderIconsAlignment = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagLuaAppFixAppNavHeaderIconsAlignment"),
-	FFlagAppNavLabelScaling = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAppNavLabelScaling"),
 	FFlagShrinkAppNavBar = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagShrinkAppNavBar"),
 	FFlagAppNavTelemetryLogger = game:DefineFastFlag("AppNavTelemetryLogger", false),
 	FFlagSubTabNavigationTTITracking = game:DefineFastFlag("SubTabNavigationTTITracking", false),
@@ -2482,14 +2533,13 @@ return {
 	FFlagEnableSubTabOverride = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableSubTabOverride"),
 	FFlagAppIaHomeSubTab = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAppIaHomeSubTab"),
 	FFlagLuaAppIaHomeSubTab = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppIaHomeSubTab"),
-	FFlagAppThemeHalloween2026HomeBackground = defineFastFlag70,
-	FFlagAppThemeHalloween2026FriendsBackground = v46,
 	FFlagAppIaHomeSubTabAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAppIaHomeSubTabAnalytics"),
 	FFlagAppIaHomeSubTabScrollAwayFull = game:DefineFastFlag("AppIaHomeSubTabScrollAwayFull", false),
 	FFlagAppIaHomeCampaignSubTab = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAppIaHomeCampaignSubTab"),
 	FFlagAppIaHomeShowCampaignTab = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAppIaHomeShowCampaignTab"),
 	FFlagAppIaHomeCampaignDeepLink = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAppIaHomeCampaignDeepLink"),
 	FFlagCampaignDeepLinkRefreshEligibility = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagCampaignDeepLinkRefreshEligibility"),
+	FFlagCampaignHideTabAtEnd = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagCampaignHideTabAtEnd"),
 	FFlagAppIaHomeCampaignTabNewBadge = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAppIaHomeCampaignTabNewBadge"),
 	FFlagSubTabFixMissingProfileWidget = game:DefineFastFlag("SubTabFixMissingProfileWidget", false),
 	FFlagSubTabRemoveFlyoutDependency = game:DefineFastFlag("SubTabRemoveFlyoutDependency", false),
@@ -2524,7 +2574,6 @@ return {
 	FFlagFixHomeHeaderForDeviceSafeInsets = game:DefineFastFlag("FixHomeHeaderForDeviceSafeInsets", false),
 	FFlagFixNavRailForDeviceSafeInsets = game:DefineFastFlag("FixNavRailForDeviceSafeInsets", false),
 	FFlagEnableHomeRobloxLogo = game:DefineFastFlag("EnableHomeRobloxLogo", false),
-	FFlagEnableConsoleRobloxLogo = game:DefineFastFlag("EnableConsoleRobloxLogo", false),
 	GetFFlagGateEducationalPopupVisibilityViaGUAC = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagGateEducationalPopupVisibilityViaGUAC"),
 	GetFFlagGateLeaderboardPlayerDropdownViaGUAC = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagGateLeaderboardPlayerDropdownViaGUAC"),
 	GetFFlagVngTOSRevisedEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagVngTOSRevisedEnabled"),
@@ -2594,9 +2643,14 @@ return {
 	FFlagEnablePioneerLandingPageLayout = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnablePioneerLandingPageLayout"),
 	FFlagEnablePioneerPostAuthGameJoin = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnablePioneerPostAuthGameJoin"),
 	FFlagPioneerPreLaunchPlayabilityCheck = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPioneerPreLaunchPlayabilityCheck"),
+	FFlagEnablePioneerAgeRestrictedInterstitial = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnablePioneerAgeRestrictedInterstitial"),
+	FFlagPioneerBlockedViewForIneligibleUsers = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPioneerBlockedViewForIneligibleUsers"),
+	FFlagPioneerRejoinAfterLeave = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPioneerRejoinAfterLeave"),
+	FFlagPioneerDeferPlayabilityDenialsToJoin = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPioneerDeferPlayabilityDenialsToJoin"),
 	FFlagPioneerLeaveOnInExpFaeDownAge = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPioneerLeaveOnInExpFaeDownAge"),
 	FFlagPioneerLeaveLogsOut = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPioneerLeaveLogsOut"),
 	FFlagPioneerLandingSsoLaunchesApp = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPioneerLandingSsoLaunchesApp"),
+	FFlagPioneerBackgroundFillsDeviceInsets = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPioneerBackgroundFillsDeviceInsets"),
 	FFlagEnableAccountIneligibleLoginModal = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableAccountIneligibleLoginModal"),
 	FFlagSkipAccountSwitchRelaunchForPioneerLogin = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSkipAccountSwitchRelaunchForPioneerLogin"),
 	GetFStringPioneerLaunchPlaceId = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFStringPioneerLaunchPlaceId"),
@@ -2604,6 +2658,7 @@ return {
 		"IntegrateTraversalHistoryInSideSheet2",
 		false
 	),
+	FFlagMoveTraversalButtonToSideSheet = game:DefineFastFlag("MoveTraversalButtonToSideSheet", false),
 	FFlagUseAnimateScrollViewToSelectionHelper = game:DefineFastFlag(
 		"UseAnimateScrollViewToSelectionHelper",
 		false
@@ -2616,15 +2671,11 @@ return {
 	FFlagOfferNotifyOnGlobalIcon = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagOfferNotifyOnGlobalIcon"),
 	FFlagOfferNineDotActivityIndicator = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagOfferNineDotActivityIndicator"),
 	FFlagHideOfferNotificationsWhenShopEmpty = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagHideOfferNotificationsWhenShopEmpty"),
-	FFlagEnablePurchasePayloadInExperienceShop = game:DefineFastFlag(
-		"EnablePurchasePayloadInExperienceShop",
-		false
-	) and game:GetEngineFeature("EnablePurchasePayload"),
-	FFlagEnableRobuxInExperienceShop = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableRobuxInExperienceShop"),
 	FFlagEnableNotificationsBuyModalSurface = game:DefineFastFlag(
 		"EnableNotificationsBuyModalSurface",
 		false
 	),
+	EngineFeatureEnablePurchasePayload = game:GetEngineFeature("EnablePurchasePayload"),
 	FFlagEnableBonusJwtInShop = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableBonusJwtInShop"),
 	FFlagUseGetGamePassOwnershipApi = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUseGetGamePassOwnershipApi"),
 	FFlagSkipBuyDelayForExperienceShop = game:DefineFastFlag("SkipBuyDelayForExperienceShop", false),
@@ -2654,7 +2705,6 @@ return {
 	FFlagEnablePlayWithRewardNonPeekviewEdp = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnablePlayWithRewardNonPeekviewEdp"),
 	FFlagPlayWithRewardClearOnExperienceLeave = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPlayWithRewardClearOnExperienceLeave"),
 	FFlagPlayWithRewardCoachmarkOverlayFix = game:DefineFastFlag("PlayWithRewardCoachmarkOverlayFix", false),
-	FFlagEnableLaunchAfterPurchase = game:DefineFastFlag("EnableLaunchAfterPurchase2", false),
 	FFlagEnableLargerLaunchAfterPurchasePlayIcon = game:DefineFastFlag(
 		"EnableLargerLaunchAfterPurchasePlayIcon",
 		false
@@ -2668,6 +2718,10 @@ return {
 	FFlagAbuseReportAttributes = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAbuseReportAttributes"),
 	FFlagEnableMomentsCommentReporting = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableMomentsCommentReporting"),
 	FFlagMomentsAvatarLookTryOn = game:DefineFastFlag("MomentsAvatarLookTryOn", false),
+	FFlagMomentsAvatarRecommendationActions = game:DefineFastFlag(
+		"MomentsAvatarRecommendationActions",
+		false
+	),
 	FFlagMomentsHideOfficialContentLabel = game:DefineFastFlag("MomentsHideOfficialContentLabel", false),
 	FFlagAXEnableUnifiedLoggingAvatarMoment = game:DefineFastFlag(
 		"AXEnableUnifiedLoggingAvatarMoment2",
@@ -2735,31 +2789,31 @@ return {
 	FFlagFixInactiveChildStateForwarding = game:DefineFastFlag("FixInactiveChildStateForwarding", false),
 	FFlagFixSelectionWithWebViews = game:DefineFastFlag("FixSelectionWithWebViews", false),
 	FFlagAvatarJointUpgradeInUA = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAvatarJointUpgradeInUA"),
-	FFlagLuaAppCompositionAlways = defineFastFlag25,
+	FFlagLuaAppCompositionAlways = defineFastFlag27,
 	FFlagLuaAppUseFrameBoundsImpressions = game:DefineFastFlag("LuaAppUseFrameBoundsImpressions", false),
 	FFlagLuaAppUseScreenFillBoundsForFrameBoundsImpressions = game:DefineFastFlag(
 		"LuaAppUseScreenFillBoundsForFrameBoundsImpressions",
 		false
 	),
-	FFlagLuaAppCompositionAppChat = game:DefineFastFlag("LuaAppCompositionAppChat", false) or defineFastFlag25,
-	FFlagLuaAppCompositionPlayerGrid = game:DefineFastFlag("LuaAppCompositionPlayerGrid", false) or defineFastFlag25,
+	FFlagLuaAppCompositionAppChat = game:DefineFastFlag("LuaAppCompositionAppChat", false) or defineFastFlag27,
+	FFlagLuaAppCompositionPlayerGrid = game:DefineFastFlag("LuaAppCompositionPlayerGrid", false) or defineFastFlag27,
 	FFlagLuaAppCompositionLegacyLayout = game:DefineFastFlag("LuaAppCompositionLegacyLayout", false),
 	FFlagLuaAppCompositionSearch = game:DefineFastFlag("LuaAppCompositionSearch", false),
 	FFlagUnifiedPurchaseOptimizeTTIMarketplace = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagUnifiedPurchaseOptimizeTTIMarketplace"),
-	FFlagUseSignalsForAccountSecurityPrompt = defineFastFlag3,
-	FFlagUseSignalsForSearchBar = defineFastFlag5,
-	FFlagUseSignalsForAuthenticationStatus = defineFastFlag6,
-	FFlagUseSignalsForGlobalContextMenuInset = defineFastFlag7,
-	FFlagUseSignalsForCountryCode = defineFastFlag8,
-	FFlagUseSignalsForSiteMessage = defineFastFlag9,
-	FFlagUseSignalsForStartup = defineFastFlag14,
-	FFlagUseSignalsForScreenGuiBlur = defineFastFlag10,
-	FFlagUseSignalsForGameInvitesStatus = defineFastFlag11,
-	FFlagUseSignalsForIsLocalUserUnder13 = defineFastFlag12,
-	FFlagUseSignalsForPlatform = defineFastFlag13,
-	FFlagUseSignalsForAppTopBanner = defineFastFlag15,
-	FFlagUseSignalsForDeviceOrientation = defineFastFlag16,
-	FFlagUseSignalsForRobuxVirtualItem = defineFastFlag17,
+	FFlagUseSignalsForAccountSecurityPrompt = defineFastFlag5,
+	FFlagUseSignalsForSearchBar = defineFastFlag7,
+	FFlagUseSignalsForAuthenticationStatus = defineFastFlag8,
+	FFlagUseSignalsForGlobalContextMenuInset = defineFastFlag9,
+	FFlagUseSignalsForCountryCode = defineFastFlag10,
+	FFlagUseSignalsForSiteMessage = defineFastFlag11,
+	FFlagUseSignalsForStartup = defineFastFlag16,
+	FFlagUseSignalsForScreenGuiBlur = defineFastFlag12,
+	FFlagUseSignalsForGameInvitesStatus = defineFastFlag13,
+	FFlagUseSignalsForIsLocalUserUnder13 = defineFastFlag14,
+	FFlagUseSignalsForPlatform = defineFastFlag15,
+	FFlagUseSignalsForAppTopBanner = defineFastFlag17,
+	FFlagUseSignalsForDeviceOrientation = defineFastFlag18,
+	FFlagUseSignalsForRobuxVirtualItem = defineFastFlag19,
 	FFlagUseNavigationSelectors = game:DefineFastFlag("UseNavigationSelectors", false),
 	FFlagInlineRichTextUseWebViewService = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagInlineRichTextUseWebViewService"),
 	FFlagInlineRichTextSkipPlaintextEscape = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagInlineRichTextSkipPlaintextEscape"),
@@ -2768,17 +2822,29 @@ return {
 		false
 	),
 	FFlagEnableNewBackpack = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableNewBackpack"),
-	FFlagShowGameAgeRating = game:DefineFastFlag("ShowGameAgeRating", false),
 	FFlagBackpackResponsiveUnits = game:DefineFastFlag("BackpackResponsiveUnits", false),
 	FFlagStudioDeviceSimVRSwitchFixes = game:DefineFastFlag("StudioDeviceSimVRSwitchFixes", false),
 	FFlagEnableShareSheet = game:DefineFastFlag("EnableShareSheetForBuild", false),
 	FFlagShowSwitchServerButton = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagShowSwitchServerButton"),
 	FFlagSideSheetOpenPeoplePage = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSideSheetOpenPeoplePage"),
 	FFlagKeepSideSheetOpenBesideMenu = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagKeepSideSheetOpenBesideMenu"),
+	FFlagDeferPeoplePageContentsBesideSideSheet = game:DefineFastFlag(
+		"DeferPeoplePageContentsBesideSideSheet",
+		false
+	),
 	FFlagEnableLoginV2Modalization = game:DefineFastFlag("EnableLoginV2Modalization19", false),
 	FFlagLoginV2FullFlowDevOverride = game:DefineFastFlag("LoginV2FullFlowDevOverride", false),
 	FFlagLoginV2ModalFocusNavigation = game:DefineFastFlag("LoginV2ModalFocusNavigation", false),
 	FFlagLoginV2SubmitOnKeyboardReturn = game:DefineFastFlag("LoginV2SubmitOnKeyboardReturn", false),
+	FFlagExternalIdentityAccessChallengeSupport = game:DefineFastFlag(
+		"ExternalIdentityAccessChallengeSupport",
+		false
+	),
+	FFlagExternalIdentityEppPasskeyRequired = game:DefineFastFlag(
+		"ExternalIdentityEppPasskeyRequired",
+		false
+	),
+	FFlagLuaAppSsoLinkCandidate = game:DefineFastFlag("LuaAppSsoLinkCandidate", false),
 	FFlagAccountSwitcherFocusNavigation = game:DefineFastFlag("AccountSwitcherFocusNavigation", false),
 	FFlagAccountSwitcherForceDarkAuthTheme = game:DefineFastFlag("AccountSwitcherForceDarkAuthTheme", false),
 	FFlagEnableAccountSwitchSsoLogin = game:DefineFastFlag("EnableAccountSwitchSsoLogin", false),
@@ -2788,11 +2854,8 @@ return {
 	),
 	FFlagRemoveUnusedConnectionStateRoduxSlice = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagRemoveUnusedConnectionStateRoduxSlice"),
 	FFlagRemoveUnusedFriendCountRoduxSlice = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagRemoveUnusedFriendCountRoduxSlice"),
-	FFlagRemoveUnusedFriendStatusesRoduxSlice = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagRemoveUnusedFriendStatusesRoduxSlice"),
-	FFlagRemoveUnusedGameThumbnailsRoduxSlice = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagRemoveUnusedGameThumbnailsRoduxSlice"),
 	FFlagRemoveUnusedSignUpInfoRoduxSlice = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagRemoveUnusedSignUpInfoRoduxSlice"),
 	FFlagRemoveUnusedUsersAsyncRoduxSlice = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagRemoveUnusedUsersAsyncRoduxSlice"),
-	FFlagRemoveUnusedUserStatusesRoduxSlice = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagRemoveUnusedUserStatusesRoduxSlice"),
 	FFlagEnableRobloxSubscriptionEventListener = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableRobloxSubscriptionEventListener"),
 	FFlagSduiSubscriptionCellPostPurchaseSync = game:DefineFastFlag(
 		"SduiSubscriptionCellPostPurchaseSync",
@@ -2802,7 +2865,7 @@ return {
 		"SubscriptionPurchaseModalLiveStatus",
 		false
 	),
-	FFlagAppIconSelectionPage = engineFeature3,
+	FFlagAppIconSelectionPage = engineFeature4,
 	FFlagSubscriptionSheetCampaignLocalizations = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSubscriptionSheetCampaignLocalizations"),
 	FFlagRobloxSubscriptionOnboardingSheet = game:DefineFastFlag(
 		"RobloxSubscriptionOnboardingSheet2",
@@ -2818,6 +2881,7 @@ return {
 	) and require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPlusMembershipConfigChangeCheck"),
 	FFlagPlusMembershipConfigChangeCheck = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPlusMembershipConfigChangeCheck"),
 	FFlagOnboardingSheetLayout = game:DefineFastFlag("OnboardingSheetLayout", false),
+	FFlagOnboardingSheetCompactHero = game:DefineFastFlag("OnboardingSheetCompactHero", false),
 	FFlagReplaceMissingDesignTokens = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagReplaceMissingDesignTokens"),
 	FFlagEnableCoreContentAccountType = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableCoreContentAccountType"),
 	FFlagEnableCoreContentBadge = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableCoreContentBadge"),
@@ -2827,14 +2891,14 @@ return {
 		false
 	),
 	FFlagSeedAccountThemeFromDisk = game:DefineFastFlag("SeedAccountThemeFromDisk", false) and game:GetEngineFeature("UserIdToAccountThemeMapKeyAvailable"),
+	FFlagAppThemeChristmas2026 = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAppThemeChristmas2026"),
+	FFlagAppThemeChristmas2026ForAll = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAppThemeChristmas2026ForAll"),
 	FFlagMomentsDarkAppNavBar = game:DefineFastFlag("MomentsDarkAppNavBar", false),
-	FFlagAppNavBarPerItemThemeOverride = defineFastFlag67,
-	FFlagAmpV2WizardParentModeNavTheme = v36,
+	FFlagAppNavBarPerItemThemeOverride = defineFastFlag69,
+	FFlagAmpV2WizardParentModeNavTheme = v38,
 	FFlagEnableCoreContentThemeVRScene = game:DefineFastFlag("EnableCoreContentThemeVRScene", false),
 	FFlagEnableFlyoutUncheckedBadge = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableFlyoutUncheckedBadge"),
-	FFlagDefaultKidsToDarkTheme = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagDefaultKidsToDarkTheme"),
 	FFlagEnableNonFlyoutUncheckedBadge = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableNonFlyoutUncheckedBadge"),
-	FFlagFlyoutHeaderFixPadding = game:DefineFastFlag("FlyoutHeaderFixPadding", false),
 	FFlagFlyoutFilterWebViewsAndBrowserLinks = game:DefineFastFlag(
 		"FlyoutFilterWebViewsAndBrowserLinks",
 		false
@@ -2846,17 +2910,12 @@ return {
 	),
 	FFlagFlyoutSidePanelUseProfileFrameThumbnail = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagFlyoutSidePanelUseProfileFrameThumbnail"),
 	FFlagEnableChartsInFlyout = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableChartsInFlyout"),
-	FFlagFixDefaultThemeOverride = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagFixDefaultThemeOverride"),
 	GetFFlagKeepDarkThemeOverrideWhenLoggedOut = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagKeepDarkThemeOverrideWhenLoggedOut"),
 	FFlagUseDefaultOverrideColorsFor10ftModels = game:DefineFastFlag(
 		"UseDefaultOverrideColorsFor10ftModels",
 		false
 	),
 	FFlagDeviceLevelThemeRespectForceTheme = game:DefineFastFlag("DeviceLevelThemeRespectForceTheme", false),
-	FFlagMoveForceThemeToThemeChangeEventReceiver = game:DefineFastFlag(
-		"MoveForceThemeToThemeChangeEventReceiver",
-		false
-	),
 	GetFFlagEnablePlatformRestrictedEventReceiver = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagEnablePlatformRestrictedEventReceiver"),
 	GetFFlagFixPlatformRestrictedHomeClobber = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagFixPlatformRestrictedHomeClobber"),
 	GetFFlagLuaAppPlatformRestrictionVPC = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/GetFFlagLuaAppPlatformRestrictionVPC"),
@@ -2865,6 +2924,7 @@ return {
 	FFlagSocialCarouselShareQRBackToAddFriends = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSocialCarouselShareQRBackToAddFriends"),
 	FFlagPresenceLocationType = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagPresenceLocationType"),
 	FFlagSocialCarouselBuildPresence = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagSocialCarouselBuildPresence"),
+	FFlagCoplayHistoryGameJoinCard = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagCoplayHistoryGameJoinCard"),
 	FFlagBuildTabUsesCanViewBuild = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagBuildTabUsesCanViewBuild"),
 	FFlagAppDebugPanel = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAppDebugPanel"),
 	FFlagAppDebugTagAnnotation = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAppDebugTagAnnotation"),
@@ -2884,6 +2944,7 @@ return {
 	),
 	FFlagBuildAdsFundedNotCreatedError = game:DefineFastFlag("BuildAdsFundedNotCreatedError", false),
 	FFlagBuildExperienceLibrary = game:DefineFastFlag("BuildExperienceLibrary5", false) and game:GetEngineFeature("IsTeamCreateViewerEnabled"),
+	FFlagBuildExperienceWorldJoystick = game:DefineFastFlag("BuildExperienceWorldJoystick", false),
 	FFlagBuildExperienceHideNavBarOnSubPages = game:DefineFastFlag(
 		"BuildExperienceHideNavBarOnSubPages",
 		false
@@ -2893,6 +2954,9 @@ return {
 	FFlagBuildAdUpsell = engineFeature,
 	FFlagBuildAdsNotificationRouting = game:DefineFastFlag("BuildAdsNotificationRouting", false) and engineFeature,
 	FFlagBuildExperienceAnalytics = game:DefineFastFlag("BuildExperienceAnalytics", false),
+	FFlagBuildExperienceUnreadService = game:DefineFastFlag("BuildExperienceUnreadService", false) and module4,
+	FFlagBuildComingSoon = defineFastFlag88,
+	FFlagBuildNewUserWithDotOnBuildTab = game:DefineFastFlag("BuildNewUserWithDotOnBuildTab", false) and defineFastFlag88 and game:GetEngineFeature("BuildAppStorageKey"),
 	FFlagBuildExperienceAdvancedPreviewSpecs = game:DefineFastFlag(
 		"BuildExperienceAdvancedPreviewSpecs",
 		false
@@ -2907,13 +2971,18 @@ return {
 		"BuildExperienceInGameCaptureToChat",
 		false
 	),
-	FFlagBuildExperienceInGameShell = game:DefineFastFlag("BuildExperienceInGameShell", false),
+	FFlagBuildExperienceInGameShell = defineFastFlag2,
+	FFlagBuildExperienceInGameShellComposer = game:DefineFastFlag(
+		"BuildExperienceInGameShellComposer",
+		false
+	) and defineFastFlag2,
 	FFlagBuildExperienceInstanceSelection = game:DefineFastFlag("BuildExperienceInstanceSelection", false),
 	FFlagBuildExperienceRemoveDevProductPriceCap = game:DefineFastFlag(
 		"BuildExperienceRemoveDevProductPriceCap",
 		false
 	),
-	FFlagComposerFooter = game:DefineFastFlag("ComposerFooter", false),
+	FFlagComposerFooter = defineFastFlag3,
+	FFlagComposerHeader = game:DefineFastFlag("ComposerHeader", false) and defineFastFlag3,
 	FFlagBuildExperiencePromptFailureTelemetry = game:DefineFastFlag(
 		"BuildExperiencePromptFailureTelemetry2",
 		false
@@ -2925,36 +2994,36 @@ return {
 	FFlagBuildWithGroups = game:DefineFastFlag("BuildWithGroups3", false),
 	FFlagMyStatsMediaSelector = game:DefineFastFlag("MyStatsMediaSelector3", false),
 	FFlagAndroidTVExitWithB = game:DefineFastFlag("AndroidTVExitWithB2", false) and game:GetEngineFeature("PTFBackButtonAlwaysAsButtonB"),
-	FFlagEnableMeTabProfile = defineFastFlag28,
-	FFlagEnableMeTabMarketplaceNav = defineFastFlag29,
+	FFlagEnableMeTabProfile = defineFastFlag30,
+	FFlagEnableMeTabMarketplaceNav = defineFastFlag31,
 	FFlagRenameAvatarToMe = game:DefineFastFlag("RenameAvatarToMe", false),
-	FFlagEnableBottomNavOnMarketplace = game:DefineFastFlag("EnableBottomNavOnMarketplace_v3", false) or defineFastFlag29,
-	FFlagStackedBottomNavMarketplaceCTA = game:DefineFastFlag("StackedBottomNavMarketplaceCTA", false) or defineFastFlag29,
+	FFlagEnableBottomNavOnMarketplace = game:DefineFastFlag("EnableBottomNavOnMarketplace_v3", false) or defineFastFlag31,
+	FFlagStackedBottomNavMarketplaceCTA = game:DefineFastFlag("StackedBottomNavMarketplaceCTA", false) or defineFastFlag31,
 	FFlagRemoveBottomNavOnLookDetails = game:DefineFastFlag("RemoveBottomNavOnLookDetails", false),
 	FFlagAXHideBottomNavForEditProfileImage = game:DefineFastFlag(
 		"AXHideBottomNavForEditProfileImage",
 		false
 	),
-	FFlagIncreaseMarketplaceContentHeight = game:DefineFastFlag("IncreaseMarketplaceContentHeight", false) or defineFastFlag29,
+	FFlagIncreaseMarketplaceContentHeight = game:DefineFastFlag("IncreaseMarketplaceContentHeight", false) or defineFastFlag31,
 	FFlagIncreaseLoadingScreenOrder = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagIncreaseLoadingScreenOrder"),
 	FFlagEnableLuaAppsFollowUserId = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagEnableLuaAppsFollowUserId"),
 	FIntAutoJoinNewServerTimeMs = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FIntAutoJoinNewServerTimeMs"),
 	FIntLoadingScreenQueuedStateButtonClickThrottleHundredthsPercent = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FIntLoadingScreenQueuedStateButtonClickThrottleHundredthsPercent"),
-	FFlagFlyoutNavigationInMarketplace = game:DefineFastFlag("FlyoutNavigationInMarketplace", false) or defineFastFlag29,
+	FFlagFlyoutNavigationInMarketplace = game:DefineFastFlag("FlyoutNavigationInMarketplace", false) or defineFastFlag31,
 	FFlagLuaAppSduiStreamingFirstDataTiming = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppSduiStreamingFirstDataTiming"),
 	FFlagMediaGalleryVideoVisiblePercent = game:DefineFastFlag("MediaGalleryVideoVisiblePercent", false),
 	FFlagSduiApiStoreUpdateInputData = game:DefineFastFlag("SduiApiStoreUpdateInputData", false),
-	FFlagSduiEdpTemplatePrewarm = v61,
-	FFlagSduiLaunchTemplatePrewarm = defineFastFlag77,
-	FFlagSduiExtendedCapabilitiesPrompts = defineFastFlag78,
-	FFlagSduiUseInputData = defineFastFlag31,
-	FFlagSduiPageEntryPointResolvedSlot = defineFastFlag32,
+	FFlagSduiEdpTemplatePrewarm = v63,
+	FFlagSduiLaunchTemplatePrewarm = defineFastFlag78,
+	FFlagSduiExtendedCapabilitiesPrompts = defineFastFlag79,
+	FFlagSduiUseInputData = defineFastFlag33,
+	FFlagSduiPageEntryPointResolvedSlot = defineFastFlag34,
 	FFlagSduiSrpShowNavOnNewSearch = game:DefineFastFlag("SduiSrpShowNavOnNewSearch", false),
-	FFlagAXEnableProfileTab = game:DefineFastFlag("AXEnableProfileTab_1", false) or defineFastFlag28,
+	FFlagAXEnableProfileTab = game:DefineFastFlag("AXEnableProfileTab_1", false) or defineFastFlag30,
 	FFlagAXSaveManagerOutsideAX = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAXSaveManagerOutsideAX"),
 	FFlagAXPPEReturnToEntrySurface = game:DefineFastFlag("AXPPEReturnToEntrySurface", false),
-	FFlagProfileMomentsFeedRootRoute = defineFastFlag65,
-	FFlagProfileMomentsFeedAboveSplitPane = game:DefineFastFlag("ProfileMomentsFeedAboveSplitPane", false) and defineFastFlag68 and defineFastFlag65 and not v34,
+	FFlagProfileMomentsFeedRootRoute = defineFastFlag67,
+	FFlagProfileMomentsFeedAboveSplitPane = game:DefineFastFlag("ProfileMomentsFeedAboveSplitPane", false) and defineFastFlag70 and defineFastFlag67 and not v35,
 	FFlagAXFixTabBarOverrideForWrapperPages = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAXFixTabBarOverrideForWrapperPages"),
 	FFlagCoreUiMigrateUIBloxToFoundation = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagCoreUiMigrateUIBloxToFoundation"),
 	FFlagTiltLoadingScreenDismissOnLoaded = game:DefineFastFlag("TiltLoadingScreenDismissOnLoaded", false),
@@ -2983,7 +3052,7 @@ return {
 	FFlagSduiResetHoverOnExperienceLaunch = game:DefineFastFlag("SduiResetHoverOnExperienceLaunch", false),
 	FFlagResetHoverTileOnGameLeave = game:DefineFastFlag("ResetHoverTileOnGameLeave", false),
 	FFlagAXFixBottomNavCTAHeight = game:DefineFastFlag("AXFixBottomNavCTAHeight", false),
-	FFlagSignalsRegistryOwnedFanout = defineFastFlag45,
+	FFlagSignalsRegistryOwnedFanout = defineFastFlag47,
 	FFlagUnifyConsoleSettingsPage = game:DefineFastFlag("UnifyConsoleSettingsPage9", false),
 	FFlagFixDoubleBackNav = game:DefineFastFlag("FixDoubleBackNav", false),
 	FFlagEnableFocusNavTelemetry = game:DefineFastFlag("EnableFocusNavTelemetry", false),
@@ -3023,6 +3092,12 @@ return {
 	FFlagAppChatEnableReactions = game:DefineFastFlag("AppChatEnableReactions", false),
 	FFlagGameInviteInExpJoinCta3 = game:DefineFastFlag("GameInviteInExpJoinCta3", false),
 	FFlagGameInviteEnableJoinForPioneer = game:DefineFastFlag("GameInviteEnableJoinForPioneer", false),
+	FFlagGameInviteHidePresenceOnLegacyList = game:DefineFastFlag(
+		"GameInviteHidePresenceOnLegacyList",
+		false
+	),
+	FFlagGameInviteLegacyListJoin = game:DefineFastFlag("GameInviteLegacyListJoin", false),
+	FFlagPioneerHideOtherGameInvites = game:DefineFastFlag("PioneerHideOtherGameInvites", false),
 	FFlagAllowGrayUnsupportedFeatures = game:DefineFastFlag("AllowGrayUnsupportedFeatures", false),
 	FFlagNavigationCallbackParam = game:DefineFastFlag("NavigationCallbackParam", false),
 	FFlagUseUIOverlayForCloudPlay = game:DefineFastFlag("UseUIOverlayForCloudPlay", false),
@@ -3030,7 +3105,19 @@ return {
 	FFlagFriendsDeepLinkInitialFilter = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagFriendsDeepLinkInitialFilter"),
 	FFlagAppCompositionContainerWidth = game:DefineFastFlag("AppCompositionContainerWidth", false),
 	FFlagAgeVerificationFocusNav = game:DefineFastFlag("AgeVerificationFocusNav", false),
+	FFlagFriendsDeepLinkScrollToCandidates = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagFriendsDeepLinkScrollToCandidates"),
+	FFlagFriendsDeepLinkUseConnectionsHub = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagFriendsDeepLinkUseConnectionsHub"),
 	FFlagFriendsLandingRefreshKeepsFilter = game:DefineFastFlag("FriendsLandingRefreshKeepsFilter", false),
 	FFlagAlignSideSheetWindowCloseRight = game:DefineFastFlag("AlignSideSheetWindowCloseRight", false),
-	FFlagRecycledInlineLayoutLinkedText = game:DefineFastFlag("RecycledInlineLayoutLinkedText", false)
+	FFlagRecycledInlineLayoutLinkedText = game:DefineFastFlag("RecycledInlineLayoutLinkedText", false),
+	FFlagFlyoutMediumBottomActionButtons = game:DefineFastFlag("FlyoutMediumBottomActionButtons", false),
+	FFlagThemeAssetsFromTokens = game:DefineFastFlag("ThemeAssetsFromTokens", false),
+	FFlagAccountSettingsQrDialogFocusNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagAccountSettingsQrDialogFocusNavigation"),
+	FFlagEnableExperienceInviteCard = game:DefineFastFlag("EnableExperienceInviteCard", false),
+	FFlagEnableExperienceInviteCardJoinAnalytics = game:DefineFastFlag(
+		"EnableExperienceInviteCardJoinAnalytics",
+		false
+	),
+	FFlagGameJoinRatingContextParams = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagGameJoinRatingContextParams"),
+	FFlagUAFocusEntryArrowsOnly = game:DefineFastFlag("UAFocusEntryArrowsOnly", false)
 }

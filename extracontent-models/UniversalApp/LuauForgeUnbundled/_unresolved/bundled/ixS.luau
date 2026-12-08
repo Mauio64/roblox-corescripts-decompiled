@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppEnums/RobloxAppEnums"))
+return require("@luauforge/bundled/ixT").useDesignTokens

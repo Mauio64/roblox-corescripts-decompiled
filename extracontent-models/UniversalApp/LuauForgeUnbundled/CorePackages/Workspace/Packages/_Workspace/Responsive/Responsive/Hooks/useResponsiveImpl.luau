@@ -4,12 +4,12 @@ local ContainerRef = require("@game/CorePackages/Workspace/Packages/_Workspace/R
 
 local defineFastFlag = game:DefineFastFlag("LuaAppResponsiveFixHookDeps", false)
 
-function LUAUFORGE_MODULE_GLOBALS_yI_id(p2)
+function LUAUWEAVE_MODULE_GLOBALS_Aj_id(p2)
 	return p2
 end
 
-function LUAUFORGE_MODULE_GLOBALS_yI_useResponsiveImpl(value, p2, p3)
-	local v5 = if typeof(value) == "function" then value else LUAUFORGE_MODULE_GLOBALS_yI_id
+function LUAUWEAVE_MODULE_GLOBALS_Aj_useResponsiveImpl(value, p2, p3)
+	local v5 = if typeof(value) == "function" then value else LUAUWEAVE_MODULE_GLOBALS_Aj_id
 
 	local v6 = React.useContext(ContainerRef)
 	local state, setState = React.useState(v5(Responsive.DefaultKey))
@@ -73,4 +73,4 @@ function LUAUFORGE_MODULE_GLOBALS_yI_useResponsiveImpl(value, p2, p3)
 	return state, ref2.current
 end
 
-return LUAUFORGE_MODULE_GLOBALS_yI_useResponsiveImpl
+return LUAUWEAVE_MODULE_GLOBALS_Aj_useResponsiveImpl

@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Localization/Localization"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/LoggingProtocol/LoggingProtocol"))

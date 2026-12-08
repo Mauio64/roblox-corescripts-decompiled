@@ -1,16 +1,43 @@
-local HttpService = game:GetService("HttpService")
-local url = require("@luauforge/bundled/gwP").Url
-require("@luauforge/bundled/gwP")
+local module = require("@luauforge/bundled/gxa")
+local module2 = require("@luauforge/bundled/gxb")
+local fFlagEnableLuaAccountSwitch = require("@luauforge/bundled/gwU").FFlagEnableLuaAccountSwitch
 
-require("@luauforge/bundled/gwt")
+local module3 = require("@luauforge/bundled/gxe")
+local appStorageUtilities = require("@luauforge/bundled/gwz").Utils.AppStorageUtilities
 
-function LUAUFORGE_MODULE_GLOBALS_gwZ_getResetPasswordUrl()
-	return string.format("%sv2/passwords/reset", url.AUTH_URL)
-end
+return function(p2, p3, p4)
+	if not fFlagEnableLuaAccountSwitch then
+		return module.resolve()
+	end
 
-return function(callback, p2)
-	local jsonEncode = HttpService:JSONEncode(p2)
-	return callback(LUAUFORGE_MODULE_GLOBALS_gwZ_getResetPasswordUrl(), "POST", {
-		postBody = jsonEncode
-	})
+	return module2(
+		p2,
+		fFlagEnableLuaAccountSwitch and appStorageUtilities.getAccountBlob() or "",
+		not p3,
+		p4
+	):andThen(function(p5)
+		if fFlagEnableLuaAccountSwitch then
+			local logged_in_users_metadata = p5.responseBody.logged_in_users_metadata
+
+			if module3 and (logged_in_users_metadata == nil or #logged_in_users_metadata == 0) then
+				appStorageUtilities.setAccountBlob("")
+			else
+				appStorageUtilities.setAccountBlob(p5.responseBody.encrypted_users_data_blob)
+			end
+
+			appStorageUtilities.flush()
+		end
+
+		return module.resolve(p5.responseBody)
+	end):catch(function(p5)
+		if p5.data then
+			return module.reject(p5.data.errorCode)
+		end
+
+		if p5.StatusCode then
+			return module.reject({ p5.StatusCode })
+		end
+
+		return module.reject()
+	end)
 end

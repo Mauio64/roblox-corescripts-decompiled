@@ -19,7 +19,20 @@ local EventNames = require(ProfilePlatform.Analytics.EventNames)
 local Constants = require(ProfilePlatform.Common.Constants)
 local ProfileTypes = Enums.ProfileTypes
 
+local FFlagProfileBlockingModalAboveSplitPane = require(ProfilePlatform.Flags.FFlagProfileBlockingModalAboveSplitPane)
+local SplitPane
+
+if FFlagProfileBlockingModalAboveSplitPane then
+	SplitPane = require(parent.SplitPane)
+else
+	SplitPane = nil
+end
+
 local USER_BLOCKING_ERRORS = Constants.USER_BLOCKING_ERRORS
+
+local function isProfileAboveSplitPane() -- 1 equivalent call inferred from this helper
+	return SplitPane.SplitPaneVariant.getProfileRoutePresentation(SplitPane.SplitPaneStore.getStore().getSupportPaneModeIfActive(false)).rendersAboveSplitPane
+end
 
 return {
 	[Enums.ProfileActions.Block] = function(data)
@@ -31,23 +44,29 @@ return {
 						buttonSurface = data.buttonSurface
 					})
 
-					data.navigation.push(AppPage.BlockingModal, {
-						navProps = {
-							userId = data.profileId,
-							onBlockSuccess = function()
-								data.dispatch(SetCurrentToastMessage({
-									toastMessage = data.localized.userBlockedToast,
-									toastIcon = Images["icons/actions/block"],
-									isLocalized = true
-								}))
+					local push = data.navigation.push
+					local blockingModal = AppPage.BlockingModal
+					local navProps = {
+						userId = data.profileId,
+						onBlockSuccess = function()
+							data.dispatch(SetCurrentToastMessage({
+								toastMessage = data.localized.userBlockedToast,
+								toastIcon = Images["icons/actions/block"],
+								isLocalized = true
+							}))
 
-								data.dispatch(refreshProfilePlatformActionInfo(
-									data.profileId,
-									data.actionsComponentRequest
-								))
-							end
-						}
-					})
+							data.dispatch(refreshProfilePlatformActionInfo(data.profileId, data.actionsComponentRequest))
+						end,
+						presentInOverlay = 0
+					}
+					local presentInOverlay
+
+					if FFlagProfileBlockingModalAboveSplitPane then
+						presentInOverlay = isProfileAboveSplitPane() -- inferred equivalent call
+					end
+
+					navProps.presentInOverlay = presentInOverlay
+					push(blockingModal, { navProps = navProps })
 				end
 			}
 		}

@@ -79,7 +79,7 @@ function CreateFakeCallInstances.createFakeCall(items)
 		EndReason = FriendsCallingEndReason.None,
 		Volume = 1,
 		IsDeafened = false,
-		ConversationId = 0
+		ConversationId = ""
 	}
 
 	if items then

@@ -1,5 +1,6 @@
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/React")
 require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/Signals")
+local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SignalsReact")
 
 local ConversationRowView = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ConversationRow/ConversationRowView")
 local useConversationRowBindingPresentation = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatLanding/ConversationRow/useConversationRowBindingPresentation")
@@ -9,6 +10,10 @@ local function ConversationRowBindingHost(p2)
 	local v5 = useConversationRowBindingPresentation({ itemSignal = p2.itemSignal })
 
 	local v6 = useMarkedRowRef(p2.itemSignal, v5.rowRef)
+	local v7 = React.useCallback(function(p3): boolean
+		return p2.itemSignal(p3).hideDivider == true
+	end, { p2.itemSignal })
+	local v8 = SignalsReact.useSignalState(v7)
 
 	if v5.hasConversation then
 		return React.createElement(ConversationRowView, {
@@ -30,7 +35,8 @@ local function ConversationRowBindingHost(p2)
 			onRowActivated = v5.onRowActivated,
 			onSquadActivated = v5.onSquadActivated,
 			showBackground = v5.showBackground,
-			debugCellValue = v5.debugCellValue
+			debugCellValue = v5.debugCellValue,
+			hideDivider = v8
 		})
 	end
 

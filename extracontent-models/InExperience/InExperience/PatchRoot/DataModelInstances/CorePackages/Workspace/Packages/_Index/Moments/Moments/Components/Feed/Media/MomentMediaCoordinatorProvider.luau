@@ -14,7 +14,6 @@ pcall(function()
 end)
 
 local React = require(parent.React)
-local SharedFlags = require(parent.SharedFlags)
 local Signals = require(parent.Signals)
 
 local SignalsReact = require(parent.SignalsReact)
@@ -26,10 +25,11 @@ local enableAudioPlaybackInApp = MediaPlayback.enableAudioPlaybackInApp
 local MomentsCommon = require(parent.MomentsCommon)
 local Media = MomentsCommon.Media
 local GetMomentsCapabilities = MomentsCommon.Stores.GetMomentsCapabilities
-local FFlagMomentsAutoplayAmpPolicy = SharedFlags.FFlagMomentsAutoplayAmpPolicy
 
 require(Moments.Components.Feed.FeedTypes)
 local createFeedMediaSource = require(script.Parent.createFeedMediaSource)
+local getFeedMuteVariant = require(Moments.Components.FeedMuteToggle.getFeedMuteVariant)
+local GetMomentsPreferencesStore = require(Moments.Stores.GetMomentsPreferencesStore)
 
 local function shouldPauseWhenAppHidden(): boolean -- 1 equivalent call inferred from this helper
 	return UserInputService:GetDeviceType() ~= Enum.DeviceType.Desktop
@@ -46,13 +46,26 @@ local function defaultCreateCoordinator(p)
 	folder.Name = "MomentMediaRoot_" .. HttpService:GenerateGUID(false)
 	folder.Parent = CoreGui
 
-	local mediaPreloadCoordinator = Media.createMediaPreloadCoordinator(
+	local createMediaPreloadCoordinator = Media.createMediaPreloadCoordinator
+
+	local preloadPolicy = Media.selectPreloadPolicy()
+	local noopSink = Media.mediaTelemetry.noopSink
+
+	local v2 = { parent = folder, getUserMuted = 0 }
+	local getUserMuted
+
+	if getFeedMuteVariant() ~= nil then
+		getUserMuted = GetMomentsPreferencesStore(false).getFeedGlobalMute
+	end
+
+	v2.getUserMuted = getUserMuted
+	local mediaPreloadCoordinator = createMediaPreloadCoordinator(
 		p,
-		Media.selectPreloadPolicy(),
-		Media.mediaTelemetry.noopSink,
+		preloadPolicy,
+		noopSink,
 		momentMediaAudioOutput,
 		{ runService = RunService, contentProvider = ContentProvider },
-		{ parent = folder }
+		v2
 	)
 
 	return {
@@ -67,14 +80,7 @@ end
 
 local function MomentMediaCoordinatorProvider(props)
 	local pager = props.pager
-	local v2
-
-	if FFlagMomentsAutoplayAmpPolicy then
-		v2 = useSignalState(GetMomentsCapabilities(false).getIsAutoPlayEnabled)
-	else
-		v2 = nil
-	end
-
+	local v2 = useSignalState(GetMomentsCapabilities(false).getIsAutoPlayEnabled)
 	local playbackActive = props.playbackActive
 	local createCoordinator = props.createCoordinator or defaultCreateCoordinator
 
@@ -82,17 +88,11 @@ local function MomentMediaCoordinatorProvider(props)
 		local signal, set = Signals.createSignal(playbackActive)
 		return { get = signal, set = set }
 	end, {})
-	local v4
 
-	if FFlagMomentsAutoplayAmpPolicy then
-		v4 = React.useMemo(function()
-			local signal, set = Signals.createSignal(v2)
-			return { get = signal, set = set }
-		end, {})
-	else
-		v4 = nil
-	end
-
+	local v4 = React.useMemo(function()
+		local signal, set = Signals.createSignal(v2)
+		return { get = signal, set = set }
+	end, {})
 	local v5 = React.useMemo(function()
 		local signal, set = Signals.createSignal(true)
 		return { get = signal, set = set }
@@ -101,12 +101,9 @@ local function MomentMediaCoordinatorProvider(props)
 	React.useEffect(function()
 		v3.set(playbackActive)
 	end, { playbackActive, v3 })
-
-	if FFlagMomentsAutoplayAmpPolicy then
-		React.useEffect(function()
-			v4.set(v2)
-		end, { v2, v4 })
-	end
+	React.useEffect(function()
+		v4.set(v2)
+	end, { v2, v4 })
 
 	React.useEffect(function()
 		if not shouldPauseWhenAppHidden() then -- inferred equivalent call
@@ -139,30 +136,15 @@ local function MomentMediaCoordinatorProvider(props)
 		end
 	end, { v3, v5 })
 
-	local useMemo = React.useMemo
-	local function fn()
-		local v7
-
-		if FFlagMomentsAutoplayAmpPolicy then
-			v7 = v4.get
-		end
-
-		return createCoordinator((createFeedMediaSource(pager, v6, v7)))
-	end
-
-	local v7
-
-	if FFlagMomentsAutoplayAmpPolicy then
-		v7 = v4
-	end
-
-	local v8 = useMemo(fn, { pager, createCoordinator, v6, v7 })
+	local v7 = React.useMemo(function()
+		return createCoordinator((createFeedMediaSource(pager, v6, v4.get)))
+	end, { pager, createCoordinator, v6, v4 })
 
 	React.useEffect(function()
 		return function()
-			v8.dispose()
+			v7.dispose()
 		end
-	end, { v8 })
+	end, { v7 })
 
 	React.useEffect(function()
 		local onMediaItemLoadAttempted = props.onMediaItemLoadAttempted
@@ -174,36 +156,36 @@ local function MomentMediaCoordinatorProvider(props)
 
 		local set = {}
 		local set2 = {}
-		local v9 = false
+		local v8 = false
 		local effect = Signals.createEffect(function(p)
-			local controllerMap = v8.provider.getControllerMap(p)
+			local controllerMap = v7.provider.getControllerMap(p)
 
 			for k, controller in controllerMap do
 				if onMediaItemLoadAttempted ~= nil and not set[k] then
 					set[k] = true
 
 					task.defer(function()
-						if not v9 then
+						if not v8 then
 							onMediaItemLoadAttempted(k)
 						end
 					end)
 				end
 
-				local v10
+				local v9
 
 				if onMediaItemFailed ~= nil then
-					v10 = controller.getState(p)
+					v9 = controller.getState(p)
 				end
 
-				if v10 == nil or v10.readiness ~= "Failed" or set2[k] then
+				if v9 == nil or v9.readiness ~= "Failed" or set2[k] then
 					continue
 				end
 
 				set2[k] = true
 
-				local failureReason = v10.failureReason
+				local failureReason = v9.failureReason
 				task.defer(function()
-					if not v9 then
+					if not v8 then
 						onMediaItemFailed(k, failureReason)
 					end
 				end)
@@ -211,14 +193,14 @@ local function MomentMediaCoordinatorProvider(props)
 		end)
 
 		return function()
-			v9 = true
+			v8 = true
 			effect()
 		end
-	end, { v8, props.onMediaItemLoadAttempted, props.onMediaItemFailed })
+	end, { v7, props.onMediaItemLoadAttempted, props.onMediaItemFailed })
 
 	return React.createElement(
 		Media.MediaPreloadProvider.Provider,
-		{ controllerProvider = v8.provider },
+		{ controllerProvider = v7.provider },
 		props.children
 	)
 end

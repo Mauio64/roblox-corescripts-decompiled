@@ -16,6 +16,7 @@ local isStudio = require(parent.MomentsCommon.isStudio)
 local hasGalleryApi = require(Moments.Capture.hasGalleryApi)
 local logCreationEntryResolved = require(Moments.Analytics.logCreationEntryResolved)
 local FFlagMomentsCreationEntryOutcome = require(Moments.Flags.FFlagMomentsCreationEntryOutcome)
+local FFlagMomentsCreationGalleryExitAnalytics = MomentsCommon.Flags.FFlagMomentsCreationGalleryExitAnalytics
 
 local function useCreationEntry(p)
 	local state, setState = React.useState(false)
@@ -51,7 +52,7 @@ local function useCreationEntry(p)
 		else
 			ref2.current = true
 			task.spawn(function()
-				ref.current = createGalleryCaptureSource(nil, function(list, p2, p3)
+				ref.current = createGalleryCaptureSource(nil, function(list, p2, p3, total)
 					ref2.current = false
 
 					if p2 and #list == 0 then
@@ -61,7 +62,14 @@ local function useCreationEntry(p)
 					end
 
 					if FFlagMomentsCreationEntryOutcome then
-						logCreationEntryResolved.log(logCreationEntryResolved.resolveGalleryOutcome(p2, #list, p3), v4)
+						logCreationEntryResolved.log(
+							logCreationEntryResolved.resolveGalleryOutcome(p2, #list, p3),
+							v4,
+							FFlagMomentsCreationGalleryExitAnalytics and p2 and total ~= nil and {
+								eligible = #list,
+								total = total
+							} or nil
+						)
 					end
 				end)
 			end)

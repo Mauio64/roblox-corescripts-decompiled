@@ -18,9 +18,7 @@ local useProfilePeekViewHeight = require("@game/CorePackages/Workspace/Packages/
 local useShouldShowContextualInformation = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useShouldShowContextualInformation")
 local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Constants")
 local Presence = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Rodux/Presence")
-local module15 = require("@luauforge/bundled/fue")
 local convertPresenceEnum = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Utils/convertPresenceEnum")
-local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useEffectOnMount = RoactUtils.Hooks.useEffectOnMount
 local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Enums")
 
@@ -35,14 +33,8 @@ local fFlagProfilePlatformNewProfileHeader = require("@game/CorePackages/Workspa
 local fFlagProfilePlatformSeededPymk = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfilePlatformSeededPymk
 
 local fFlagSwitchProfileWidthHookToSocialCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagSwitchProfileWidthHookToSocialCommon
-local fFlagEnableMobileGameJoinCard = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableMobileGameJoinCard
-
-local FFlagProfilePlatformPresenceStoreMigration = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformPresenceStoreMigration")
-
-local useGetPresenceByUserId = if FFlagProfilePlatformPresenceStoreMigration then require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/FriendsCommon").Hooks.useGetPresenceByUserId else nil
-
-local v5 = if FFlagProfilePlatformPresenceStoreMigration then require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/DataHydration").Presence.PresenceStore.get() else nil
-
+local useGetPresenceByUserId = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/FriendsCommon").Hooks.useGetPresenceByUserId
+local v5 = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/DataHydration").Presence.PresenceStore.get()
 local fFlagEnableSplitPane = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableSplitPane
 local v6 = if fFlagEnableSplitPane then require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SplitPane") else nil
 local useSignalState = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SignalsReact").useSignalState
@@ -56,124 +48,102 @@ return function(p2)
 	local previousView = v8.navigateTo.previousView
 	local v10 = useScreenSize()
 	local v11 = useTopBarHeight()
+	local mountAsFullView = v8.mountAsFullView or false
 
-	local v12 = if fFlagEnableMobileGameJoinCard then v8.mountAsFullView or false else false
-
-	local v13 = React.useCallback(function()
+	local v12 = React.useCallback(function()
 		previousView(false)
 	end, { previousView })
 
-	local v14 = React.useCallback(function()
+	local v13 = React.useCallback(function()
 		previousView(true)
 	end, { previousView })
 
-	local v15 = useSelector(function(p3)
+	local v14 = useSelector(function(p3)
 		return p3.GlobalGuiInset
 	end)
 
-	local v16 = useProfileFormFactor()
-	local v17 = v16.formFactor == Enums.ProfileFormFactor.Wide
-	local v18
+	local v15 = useProfileFormFactor()
+	local v16 = v15.formFactor == Enums.ProfileFormFactor.Wide
+	local v17
 
 	if fFlagEnableSplitPane then
-		local v19 = useSignalState(v6.SplitPaneStore.getStore().getSupportPaneModeIfActive)
-		v18 = not (v19 == nil) and v6.SplitPaneVariant.getProfileSplitPaneEligibility(v19) ~= nil
+		local v18 = useSignalState(v6.SplitPaneStore.getStore().getSupportPaneModeIfActive)
+		v17 = not (v18 == nil) and v6.SplitPaneVariant.getProfileSplitPaneEligibility(v18) ~= nil
 	else
-		v18 = false
+		v17 = false
 	end
 
-	local v19 = React.useCallback(function()
+	local v18 = React.useCallback(function()
 		return React.createElement(ProfilePlatformPage, {})
 	end, {})
 
-	local v20 = fFlagEnableSplitPane and v18
+	local v19 = fFlagEnableSplitPane and v17
 
-	local v21 = React.useCallback(function()
+	local v20 = React.useCallback(function()
 		return React.createElement(ProfileTopBar, {
-			navigateBack = v13,
+			navigateBack = v12,
 			transparentBackground = true,
 			backgroundTransparency = nil,
-			hideNavigationButton = if fFlagEnableSplitPane then v20 else nil
+			hideNavigationButton = if fFlagEnableSplitPane then v19 else nil
 		})
-	end, fFlagEnableSplitPane and { v13, v20 } or {})
+	end, fFlagEnableSplitPane and { v12, v19 } or {})
 
-	local safeAreaSize = getSafeAreaSize(v10, v15)
+	local safeAreaSize = getSafeAreaSize(v10, v14)
+	local v21
+
+	if fFlagProfilePlatformNewProfileHeader then
+		v21 = if fFlagSwitchProfileWidthHookToSocialCommon then useProfileCardWidth() else module9(v16)
+	else
+		v21 = math.min(safeAreaSize.X.Offset, Constants.MAXIMUM_CONTAINER_WIDTH)
+	end
+
 	local v22
 
 	if fFlagProfilePlatformNewProfileHeader then
-		v22 = if fFlagSwitchProfileWidthHookToSocialCommon then useProfileCardWidth() else module9(v17)
-	else
-		v22 = math.min(safeAreaSize.X.Offset, Constants.MAXIMUM_CONTAINER_WIDTH)
-	end
-
-	local v23
-
-	if fFlagProfilePlatformNewProfileHeader then
 		local profileId = v8.profileId
-		local v24
 
-		if FFlagProfilePlatformPresenceStoreMigration then
-			useEffectOnMount(function()
-				v5.RefreshPresenceByUserId((tostring(profileId)))
-			end)
-			local v25 = useGetPresenceByUserId(profileId, v7)
+		useEffectOnMount(function()
+			v5.RefreshPresenceByUserId((tostring(profileId)))
+		end)
+		local v23 = useGetPresenceByUserId(profileId, v7)
 
-			local userPresenceType = v25 and v25.userPresenceType or Presence.Enums.PresenceType.Offline
-			local v27 = if v25 and v25.universeId ~= "" then tonumber(v25.universeId) or nil else nil
-			v24 = convertPresenceEnum(userPresenceType, v27)
-		else
-			local v25 = useDispatch()
-
-			useEffectOnMount(function()
-				v25(module15.GetPresencesFromUserIds.API({ profileId })):catch(function(p3) end)
-			end)
-
-			local v26 = useSelector(function(p3)
-				return Presence.Selectors.getUserPresenceByUserId(p3, profileId)
-					or {
-						userPresenceType = Presence.Enums.PresenceType.Offline,
-						lastLocation = ""
-					}
-			end)
-
-			v24 = convertPresenceEnum(v26.userPresenceType, v26.universeId)
-		end
-
-		v23 = useProfilePeekViewHeight(v22, (useShouldShowContextualInformation(v24)))
+		local userPresenceType = v23 and v23.userPresenceType or Presence.Enums.PresenceType.Offline
+		local v25 = if v23 and v23.universeId ~= "" then tonumber(v23.universeId) or nil else nil
+		v22 = useProfilePeekViewHeight(v21, (useShouldShowContextualInformation((convertPresenceEnum(userPresenceType, v25)))))
 	end
 
 	if not fFlagProfilePlatformNewProfileHeader or profileType ~= Enums.ProfileTypes.User then
-		v23 = getPeekViewOpenHeightByProfileType(profileType)
+		v22 = getPeekViewOpenHeightByProfileType(profileType)
 	end
 
-	local udim = if safeAreaSize.Y.Offset - v11 < v23 then UDim.new(1, 0) else UDim.new(0, v23)
+	local udim = if safeAreaSize.Y.Offset - v11 < v22 then UDim.new(1, 0) else UDim.new(0, v22)
 
-	if v16.isFullView then
+	if v15.isFullView then
 		return React.createElement(ProfileFullView, {
-			renderContent = v19,
-			navigateBack = v13
+			renderContent = v18,
+			navigateBack = v12
 		})
 	end
 
-	if v17 then
+	if v16 then
 		return React.createElement(ProfileModalView, {
-			renderContent = v19,
-			renderTopBar = v21,
+			renderContent = v18,
+			renderTopBar = v20,
 			topBarHeight = v11,
-			viewWidth = v22,
-			fillPane = v18,
-			navigateBack = v13
+			viewWidth = v21,
+			fillPane = v17,
+			navigateBack = v12
 		})
 	end
 
 	local createElement = React.createElement
-	local v25 = {
+	local v24 = {
 		bottomDockedContainerHeight = 0,
 		briefViewContentHeight = udim,
-		contentSlot = v19(),
+		contentSlot = v18(),
 		fullViewContentHeight = UDim.new(1, 0),
-		mountAsFullView = v12,
-		onClosed = v14,
+		mountAsFullView = mountAsFullView,
+		onClosed = v13,
 		onViewStateChanged = (fFlagProfileInspectAvatarSlideIn or fFlagProfileInspectAvatarShopChip or fFlagProfilePlatformSeededPymk) and function(p3)
 			if fFlagProfileInspectAvatarSlideIn or fFlagProfileInspectAvatarShopChip then
 				v9.setIsPeekViewFullyOpen(isPeekViewStateFullyOpen(p3))
@@ -191,12 +161,12 @@ return function(p2)
 		profileType = 0
 	}
 
-	local v26 = if fFlagProfilePlatformSeededPymk then v9.peekViewState else nil
-	v25.peekViewState = v26
-	v25.topBarHeight = v11
-	v25.topBarSlot = v21()
-	v25.viewWidth = UDim.new(0, safeAreaSize.X.Offset)
-	function v25.transitionPercentCallback(p3)
+	local v25 = if fFlagProfilePlatformSeededPymk then v9.peekViewState else nil
+	v24.peekViewState = v25
+	v24.topBarHeight = v11
+	v24.topBarSlot = v20()
+	v24.viewWidth = UDim.new(0, safeAreaSize.X.Offset)
+	function v24.transitionPercentCallback(p3)
 		v9.setPeekViewOpenPercent(p3)
 	end
 
@@ -204,6 +174,6 @@ return function(p2)
 		profileType = nil
 	end
 
-	v25.profileType = profileType
-	return createElement(ProfilePeekView, v25)
+	v24.profileType = profileType
+	return createElement(ProfilePeekView, v24)
 end

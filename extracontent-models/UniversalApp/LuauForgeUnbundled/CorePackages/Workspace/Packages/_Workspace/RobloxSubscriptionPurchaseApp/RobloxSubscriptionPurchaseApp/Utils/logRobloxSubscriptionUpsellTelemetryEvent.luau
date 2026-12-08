@@ -3,7 +3,7 @@ local SurfaceName = require("@game/CorePackages/Workspace/Packages/_Workspace/Ro
 local RobloxSubscriptionStore = require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxSubscriptionPurchaseApp/RobloxSubscriptionPurchaseApp/Store/RobloxSubscriptionStore")
 require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxSubscriptionPurchaseApp/RobloxSubscriptionPurchaseApp/types")
 
-function LUAUFORGE_MODULE_GLOBALS_aSQ_logRobloxSubscriptionUpsellTelemetryEvent(p2, items)
+function LUAUWEAVE_MODULE_GLOBALS_aUc_logRobloxSubscriptionUpsellTelemetryEvent(p2, items)
 	local entryContext = RobloxSubscriptionStore.get().getEntryContext()
 
 	local v6 = {
@@ -19,4 +19,4 @@ function LUAUFORGE_MODULE_GLOBALS_aSQ_logRobloxSubscriptionUpsellTelemetryEvent(
 	LoggingProtocol.default:logRobloxTelemetryEvent(p2, {}, v6)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_aSQ_logRobloxSubscriptionUpsellTelemetryEvent
+return LUAUWEAVE_MODULE_GLOBALS_aUc_logRobloxSubscriptionUpsellTelemetryEvent

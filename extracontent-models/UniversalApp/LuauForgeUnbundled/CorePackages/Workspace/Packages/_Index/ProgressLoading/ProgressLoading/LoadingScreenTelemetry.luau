@@ -44,6 +44,18 @@ return {
 			links = "https://grafana.rbx.com/goto/cfe9j31p1wge8a?orgId=1"
 		}, { standardizedFields = v6 }, 1)
 	end,
+	countRatingBadgeIconNotLoaded = function(p2)
+		TelemetryService:LogCounter({
+			eventName = "RatingBadgeIconNotLoaded",
+			backends = { "RobloxTelemetryCounter" },
+			lastUpdated = { 2026, 12, 1 },
+			description = "Counter to track when the rating badge is shown without its icon: the fetch failed or timed out, or the rating has no icon.",
+			links = "https://grafana.rbx.com/goto/cfe9j31p1wge8a?orgId=1"
+		}, {
+			standardizedFields = v6,
+			customFields = { outcome = p2 }
+		}, 1)
+	end,
 	logQueuedStateButtonClick = function(options)
 		if v5 then
 			TelemetryService:LogEvent(v7, {

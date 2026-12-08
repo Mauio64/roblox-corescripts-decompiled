@@ -7,7 +7,7 @@ local UIBlox = require(CorePackages.Packages.UIBlox)
 local Otter = require(CorePackages.Packages.Otter)
 local imageSetButton = UIBlox.Core.ImageSet.ImageSetButton
 local withStyle = UIBlox.Style.withStyle
-local module = require("@luauforge/bundled/dXd")
+local module = require("@luauforge/bundled/ehk")
 
 local v5 = { dampingRatio = 1, frequency = 3.5 }
 

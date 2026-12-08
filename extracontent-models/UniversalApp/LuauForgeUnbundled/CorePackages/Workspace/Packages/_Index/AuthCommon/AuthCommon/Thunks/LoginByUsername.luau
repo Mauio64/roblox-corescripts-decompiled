@@ -23,7 +23,6 @@ local GetDxBlob = require("@game/CorePackages/Workspace/Packages/_Index/AuthComm
 local GetCaptchaDataJson = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Utils/GetCaptchaDataJson")
 
 local getFFlagLuaAppUsingSecurityQuestionsForLuaLogin = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/SharedFlags").GetFFlagLuaAppUsingSecurityQuestionsForLuaLogin
-local getFFlagEnableGenericTwoFAMessage = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/SharedFlags").GetFFlagEnableGenericTwoFAMessage
 local fFlagEnableLastLoginMethodTracking = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/SharedFlags").FFlagEnableLastLoginMethodTracking
 local defineFastFlag = game:DefineFastFlag("EnablePasskeyOnlyUserErrorMessage", false)
 local fFlagEnableRecordLogin = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/SharedFlags").FFlagEnableRecordLogin
@@ -72,7 +71,7 @@ local function loginByUsername(p2, p3, p4, p5, p6, p7, p8)
 			then
 				return Promise.reject({
 					errorCode = LoginErrorCodes.ServiceUnavailable,
-					errorKey = getFFlagEnableGenericTwoFAMessage() and "Authentication.Login.Response.Require2FAGeneric" or "Authentication.Login.Response.Require2FA"
+					errorKey = "Authentication.Login.Response.Require2FAGeneric"
 				})
 			end
 
@@ -156,7 +155,7 @@ local function loginByUsername(p2, p3, p4, p5, p6, p7, p8)
 				warn("Login ErrorCode:", code)
 				v11 = GetLoginByUsernameErrorMessage(code)
 
-				local v13 = if v11[1] then v11[1] else v11
+				local v13 = if (type)(v11) == "table" then v11[1] else v11
 				LoggingProtocol.default:logRobloxTelemetryEvent(LoginByUsernameSSOErrorsTelemetry, nil, {
 					ssoErrorCode = code,
 					msgShown = v13

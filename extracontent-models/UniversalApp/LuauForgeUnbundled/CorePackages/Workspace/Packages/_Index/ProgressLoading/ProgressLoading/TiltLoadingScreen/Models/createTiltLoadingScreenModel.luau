@@ -230,7 +230,6 @@ local function createTiltLoadingScreenModel(p2, data, p3)
 	local uiMessageChangedConnection = nil
 	local thread = nil
 	local thread2 = nil
-	local thread3 = nil
 	local v22 = false
 	local v23 = false
 
@@ -490,13 +489,7 @@ local function createTiltLoadingScreenModel(p2, data, p3)
 	end
 
 	local function resolveChinaPolicy()
-		local v24 = thread3
-
-		if v24 and coroutine.status(v24) ~= "dead" then
-			task.cancel(v24)
-		end
-
-		thread3 = task.defer(function()
+		task.defer(function()
 			local success, result = pcall(fetchIsSubjectToChinaPolicies)
 
 			if not flag and success and type(result) == "boolean" then
@@ -810,29 +803,23 @@ local function createTiltLoadingScreenModel(p2, data, p3)
 				end
 
 				watchUniverseId()
-				local v24 = thread3
-
-				if v24 and coroutine.status(v24) ~= "dead" then
-					task.cancel(v24)
-				end
-
-				thread3 = task.defer(function()
+				task.defer(function()
 					local success, result = pcall(fetchIsSubjectToChinaPolicies)
 
 					if not flag and success and type(result) == "boolean" then
 						v19(result)
 					end
 				end)
-				local v26
+				local v25
 
 				if v5 and v7.GetFollowUserId then
 					local success, followUserId = pcall(v7.GetFollowUserId, v7)
-					v26 = (not success or type(followUserId) ~= "number") and 0 or followUserId
+					v25 = (not success or type(followUserId) ~= "number") and 0 or followUserId
 				else
-					v26 = 0
+					v25 = 0
 				end
 
-				v18(v26)
+				v18(v25)
 
 				if v8.UiMessageChanged then
 					uiMessageChangedConnection = v8.UiMessageChanged:Connect(function(p4, value)
@@ -842,16 +829,16 @@ local function createTiltLoadingScreenModel(p2, data, p3)
 					end)
 				end
 
-				local v28
+				local v27
 
 				if v8.GetUiMessage then
 					local success, uiMessage = pcall(v8.GetUiMessage, v8)
-					v28 = (not success or type(uiMessage) ~= "string") and "" or uiMessage
+					v27 = (not success or type(uiMessage) ~= "string") and "" or uiMessage
 				else
-					v28 = ""
+					v27 = ""
 				end
 
-				v17(v28)
+				v17(v27)
 
 				if queueExperimentation.isInExperiment() then
 					if v7.GetPlaceJoinState then
@@ -869,17 +856,17 @@ local function createTiltLoadingScreenModel(p2, data, p3)
 								and placeJoinState == Constants.QUEUED_STATE
 								and not (signal(false) <= 0)
 							then
-								local v29
+								local v28
 
 								if v7.GetFollowUserId then
 									local success2, followUserId = pcall(v7.GetFollowUserId, v7)
-									v29 = (not success2 or type(followUserId) ~= "number") and 0
+									v28 = (not success2 or type(followUserId) ~= "number") and 0
 										or followUserId
 								else
-									v29 = 0
+									v28 = 0
 								end
 
-								if not (v29 <= 0) and queueExperimentation.isInExperiment() then
+								if not (v28 <= 0) and queueExperimentation.isInExperiment() then
 									v22 = true
 									queueExperimentation.logExposure()
 								end
@@ -932,10 +919,10 @@ local function createTiltLoadingScreenModel(p2, data, p3)
 							return
 						end
 
-						local v29 = thread
+						local v28 = thread
 
-						if v29 and coroutine.status(v29) ~= "dead" then
-							task.cancel(v29)
+						if v28 and coroutine.status(v28) ~= "dead" then
+							task.cancel(v28)
 						end
 
 						thread = task.defer(function()
@@ -955,25 +942,25 @@ local function createTiltLoadingScreenModel(p2, data, p3)
 
 							local creator = result.Creator
 							local updateMarketplaceAssetInfo = v9.updateMarketplaceAssetInfo
-							local v30 = tostring(placeId)
-							local v31 = {
+							local v29 = tostring(placeId)
+							local v30 = {
 								name = result.Name or "",
 								creatorName = creator and creator.Name or "",
 								creatorHasVerifiedBadge = 0
 							}
-							local v32 = if creator then creator.HasVerifiedBadge == true else false
-							v31.creatorHasVerifiedBadge = v32
-							updateMarketplaceAssetInfo(v30, v31)
+							local v31 = if creator then creator.HasVerifiedBadge == true else false
+							v30.creatorHasVerifiedBadge = v31
+							updateMarketplaceAssetInfo(v29, v30)
 						end)
 
 						if signal2(false) > 0 then
 							return
 						end
 
-						local v30 = thread2
+						local v29 = thread2
 
-						if v30 and coroutine.status(v30) ~= "dead" then
-							task.cancel(v30)
+						if v29 and coroutine.status(v29) ~= "dead" then
+							task.cancel(v29)
 						end
 
 						thread2 = task.defer(function()
@@ -1002,59 +989,59 @@ local function createTiltLoadingScreenModel(p2, data, p3)
 						end)
 					end
 				else
-					local v29 = signal(false)
+					local v28 = signal(false)
 
-					if v29 <= 0 then
+					if v28 <= 0 then
 						return
 					end
 
-					local v30 = thread
+					local v29 = thread
 
-					if v30 and coroutine.status(v30) ~= "dead" then
-						task.cancel(v30)
+					if v29 and coroutine.status(v29) ~= "dead" then
+						task.cancel(v29)
 					end
 
 					thread = task.defer(function()
-						local success, result = pcall(fetchProductInfo, v29)
+						local success, result = pcall(fetchProductInfo, v28)
 
 						if not success then
 							print(string.format("LoadingScreen:GetGameProductInfo: %s", (tostring(result))))
 							return
 						end
 
-						if flag or v29 ~= signal(false) then
+						if flag or v28 ~= signal(false) then
 							return
 						end
 
 						local creator = result.Creator
 						local updateMarketplaceAssetInfo = v9.updateMarketplaceAssetInfo
-						local v31 = tostring(v29)
-						local v32 = {
+						local v30 = tostring(v28)
+						local v31 = {
 							name = result.Name or "",
 							creatorName = creator and creator.Name or "",
 							creatorHasVerifiedBadge = 0
 						}
-						local v33 = if creator then creator.HasVerifiedBadge == true else false
-						v32.creatorHasVerifiedBadge = v33
-						updateMarketplaceAssetInfo(v31, v32)
+						local v32 = if creator then creator.HasVerifiedBadge == true else false
+						v31.creatorHasVerifiedBadge = v32
+						updateMarketplaceAssetInfo(v30, v31)
 					end)
 
 					if signal2(false) > 0 then
 						return
 					end
 
-					local v31 = thread2
+					local v30 = thread2
 
-					if v31 and coroutine.status(v31) ~= "dead" then
-						task.cancel(v31)
+					if v30 and coroutine.status(v30) ~= "dead" then
+						task.cancel(v30)
 					end
 
 					thread2 = task.defer(function()
-						local success, result = pcall(fetchUniverseId, v29)
+						local success, result = pcall(fetchUniverseId, v28)
 
 						if
 							not flag
-							and v29 == signal(false)
+							and v28 == signal(false)
 							and success
 							and type(result) == "number"
 							and not (flag or result <= 0)
@@ -1075,13 +1062,7 @@ local function createTiltLoadingScreenModel(p2, data, p3)
 					end)
 				end
 			else
-				local v24 = thread3
-
-				if v24 and coroutine.status(v24) ~= "dead" then
-					task.cancel(v24)
-				end
-
-				thread3 = task.defer(function()
+				task.defer(function()
 					local success, result = pcall(fetchIsSubjectToChinaPolicies)
 
 					if not flag and success and type(result) == "boolean" then
@@ -1089,59 +1070,59 @@ local function createTiltLoadingScreenModel(p2, data, p3)
 					end
 				end)
 
-				local v25 = signal(false)
+				local v24 = signal(false)
 
-				if v25 <= 0 then
+				if v24 <= 0 then
 					return
 				end
 
-				local v26 = thread
+				local v25 = thread
 
-				if v26 and coroutine.status(v26) ~= "dead" then
-					task.cancel(v26)
+				if v25 and coroutine.status(v25) ~= "dead" then
+					task.cancel(v25)
 				end
 
 				thread = task.defer(function()
-					local success, result = pcall(fetchProductInfo, v25)
+					local success, result = pcall(fetchProductInfo, v24)
 
 					if not success then
 						print(string.format("LoadingScreen:GetGameProductInfo: %s", (tostring(result))))
 						return
 					end
 
-					if flag or v25 ~= signal(false) then
+					if flag or v24 ~= signal(false) then
 						return
 					end
 
 					local creator = result.Creator
 					local updateMarketplaceAssetInfo = v9.updateMarketplaceAssetInfo
-					local v27 = tostring(v25)
-					local v28 = {
+					local v26 = tostring(v24)
+					local v27 = {
 						name = result.Name or "",
 						creatorName = creator and creator.Name or "",
 						creatorHasVerifiedBadge = 0
 					}
-					local v29 = if creator then creator.HasVerifiedBadge == true else false
-					v28.creatorHasVerifiedBadge = v29
-					updateMarketplaceAssetInfo(v27, v28)
+					local v28 = if creator then creator.HasVerifiedBadge == true else false
+					v27.creatorHasVerifiedBadge = v28
+					updateMarketplaceAssetInfo(v26, v27)
 				end)
 
 				if signal2(false) > 0 then
 					return
 				end
 
-				local v27 = thread2
+				local v26 = thread2
 
-				if v27 and coroutine.status(v27) ~= "dead" then
-					task.cancel(v27)
+				if v26 and coroutine.status(v26) ~= "dead" then
+					task.cancel(v26)
 				end
 
 				thread2 = task.defer(function()
-					local success, result = pcall(fetchUniverseId, v25)
+					local success, result = pcall(fetchUniverseId, v24)
 
 					if
 						not flag
-						and v25 == signal(false)
+						and v24 == signal(false)
 						and success
 						and type(result) == "number"
 						and not (flag or result <= 0)
@@ -1213,12 +1194,6 @@ local function createTiltLoadingScreenModel(p2, data, p3)
 
 			if v25 and coroutine.status(v25) ~= "dead" then
 				task.cancel(v25)
-			end
-
-			local v26 = thread3
-
-			if v26 and coroutine.status(v26) ~= "dead" then
-				task.cancel(v26)
 			end
 
 			dataResolver.clear()

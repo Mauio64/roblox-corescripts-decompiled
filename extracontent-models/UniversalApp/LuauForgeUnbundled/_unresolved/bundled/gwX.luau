@@ -1,42 +1,26 @@
-local HttpService = game:GetService("HttpService")
+local module = require("@luauforge/bundled/gwx")
+local centralOverlayType = module.RobloxAppEnums.CentralOverlayType
+local setCentralOverlay = module.CentralOverlay.Actions.SetCentralOverlay
+local closeCentralOverlay = module.CentralOverlay.Thunks.CloseCentralOverlay
+local buttonVariant = module.Foundation.Enums.ButtonVariant
 
-require("@luauforge/bundled/gwP")
+local v5 = {
+	invalidStoredSession = "Authentication.AccountSwitch.Description.StaleSessionSignInAgain",
+	switchError = "Authentication.AccountSwitch.Description.SomethingWentWrongSignInAgain"
+}
 
-local module = require("@luauforge/bundled/gwY")
-local module2 = require("@luauforge/bundled/gwZ")
-require("@luauforge/bundled/gwt")
-local module3 = require("@luauforge/bundled/gwR")
-
-return function(p2, p3)
-	return function()
-		return module2(p2, p3):andThen(function(p4)
-			if p4 and p4.responseBody and p4.responseBody ~= "" then
-				return { isError = false, data = p4.responseBody }
-			end
-
-			return { isError = true, errorCode = 0, errorKey = module3.UnknownErrorKey }
-		end, function(p4)
-			local v5 = (not p4.Body or p4.Body == "") and 0
-				or HttpService:JSONDecode(p4.Body).errors[1].code
-
-			local v6 = module3.UnknownErrorKey
-
-			if v5 == module.TooManyRequests then
-				v6 = "Authentication.AccountRecovery.Message.Error.TooManyRequests"
-			elseif v5 == module.InvalidPassword then
-				v6 = "Authentication.AccountRecovery.Message.Error.InvalidPassword"
-			elseif v5 == module.PasswordsDoNotMatch then
-				v6 = "Authentication.AccountRecovery.MessagePasswordsDoNotMatch"
-			elseif v5 == module.TwoStepVerificationRequired then
-				v6 = module3.UnknownErrorKey
-			end
-
-			return {
-				isError = true,
-				errorCode = v5,
-				errorKey = v6,
-				errorRaw = HttpService:JSONDecode(p4.Body)
-			}
-		end)
+return function(p2, callback)
+	return function(object)
+		object:dispatch(setCentralOverlay(centralOverlayType.AccountSwitchingErrorOverlay, {
+			titleTextKey = "Authentication.AccountSwitch.Header.CantSwitchAccountsSentenceCase",
+			bodyTextKey = v5[p2],
+			primaryButtonTextKey = "Authentication.AccountSwitch.Action.SignIn",
+			primaryButtonCallback = function()
+				object:dispatch(closeCentralOverlay())
+				callback()
+			end,
+			primaryButtonVariant = buttonVariant.Emphasis,
+			errorType = p2
+		}))
 	end
 end

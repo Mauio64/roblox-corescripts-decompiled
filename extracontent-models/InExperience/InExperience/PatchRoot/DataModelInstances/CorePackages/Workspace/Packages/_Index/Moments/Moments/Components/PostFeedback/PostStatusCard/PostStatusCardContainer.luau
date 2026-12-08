@@ -9,10 +9,22 @@ local usePostStatusCardViewModel = require(script.Parent.usePostStatusCardViewMo
 local useHidePostStatusToast = require(Moments.Components.PostFeedback.PostStatusToast.useHidePostStatusToast)
 
 local FFlagMomentsHidePostStatusToast = SharedFlags.FFlagMomentsHidePostStatusToast
+local FFlagMomentsPostFeedbackM2 = SharedFlags.FFlagMomentsPostFeedbackM2
+local useHandlePostOutcomeToast
+
+if FFlagMomentsPostFeedbackM2 then
+	useHandlePostOutcomeToast = require(Moments.Components.PostFeedback.PostOutcome.useHandlePostOutcomeToast)
+else
+	useHandlePostOutcomeToast = nil
+end
 
 local function PostStatusCardContainer()
 	if FFlagMomentsHidePostStatusToast then
 		useHidePostStatusToast()
+	end
+
+	if FFlagMomentsPostFeedbackM2 then
+		useHandlePostOutcomeToast()
 	end
 
 	local v = usePostStatusCardViewModel()

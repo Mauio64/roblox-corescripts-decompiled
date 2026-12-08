@@ -25,7 +25,7 @@ local function collectFriendIdsFromResponse(responseBody)
 	return ids
 end
 
-return function(p)
+return function(p, flag: boolean?)
 	if FFlagFriendsSkipInvalidUserIdFetches then
 		if isInvalidUserId(p) then
 			return Promise.reject(`GetOnlineFriends called with invalid userId: {p}`)
@@ -37,7 +37,7 @@ return function(p)
 	local v
 
 	if FFlagFriendsSignalMigrationTelemetry then
-		v = FriendsRequestTelemetry.generateRequestId()
+		v = FriendsRequestTelemetry.generateRequestId(flag)
 	else
 		v = nil
 	end

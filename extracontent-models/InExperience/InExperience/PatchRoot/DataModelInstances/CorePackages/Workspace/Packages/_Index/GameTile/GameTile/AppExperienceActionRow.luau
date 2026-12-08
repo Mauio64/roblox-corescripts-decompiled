@@ -82,9 +82,7 @@ local FFlagLuaAppUpdatePlayButtonText = SharedFlags15.FFlagLuaAppUpdatePlayButto
 local SharedFlags16 = require(parent.SharedFlags)
 local FFlagLuaAppLogExposurePlayButtonUX = SharedFlags16.FFlagLuaAppLogExposurePlayButtonUX
 local SharedFlags17 = require(parent.SharedFlags)
-local FFlagLuaAppDemoModePlayButtonTelemetry = SharedFlags17.FFlagLuaAppDemoModePlayButtonTelemetry
-local SharedFlags18 = require(parent.SharedFlags)
-local FFlagLuaAppPlayButtonPrivatePT = SharedFlags18.FFlagLuaAppPlayButtonPrivatePT
+local FFlagLuaAppPlayButtonPrivatePT = SharedFlags17.FFlagLuaAppPlayButtonPrivatePT
 
 local defineFastFlag = game:DefineFastFlag("LuaAppFixAppExperienceActionRowLoadingState", false)
 
@@ -190,18 +188,14 @@ function extended:init()
 			SetGamePlaySession(self.props.sessionService, SessionType.StructuralIdentifier.GamePlayFromHoverTile, true)
 		end
 
-		local reportExperienceLaunched = self.props.reportExperienceLaunched
-		local entry = self.props.entry
-		local referralSource = self.props.referralSource
-		local launchSource = self.props.launchSource
-		local launchExperienceEventContext = self.props.launchExperienceEventContext
-		local index = self.props.index
-
-		if not FFlagLuaAppDemoModePlayButtonTelemetry then
-			p = nil
-		end
-
-		reportExperienceLaunched(entry, referralSource, launchSource, launchExperienceEventContext, index, p)
+		self.props.reportExperienceLaunched(
+			self.props.entry,
+			self.props.referralSource,
+			self.props.launchSource,
+			self.props.launchExperienceEventContext,
+			self.props.index,
+			p
+		)
 	end
 end
 

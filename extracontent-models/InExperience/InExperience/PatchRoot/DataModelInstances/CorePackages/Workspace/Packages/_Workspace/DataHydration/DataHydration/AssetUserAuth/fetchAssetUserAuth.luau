@@ -81,6 +81,33 @@ function FetchAssetUserAuth.updateIcon(p: string, p2: string, options)
 	return multipartRequest(resolveMutatingNetwork(options), "PATCH", formatted, body, "asset-user-auth.update-icon") -- inferred equivalent call
 end
 
+function FetchAssetUserAuth.getAsset(p: string, p2: string?, options)
+	local v = options or {}
+	local network = v.network
+	local formatted = ("%s/assets/user-auth/v1/assets/%s"):format(v.baseUrl or UrlBase.APIS, p)
+
+	if p2 then
+		formatted = ("%s?readMask=%s"):format(formatted, HttpService:UrlEncode(p2))
+	end
+
+	local retry
+
+	if options then
+		retry = options.retry
+	end
+
+	return asPromise((fetch({
+		network = network,
+		retry = retry,
+		method = "GET",
+		url = formatted,
+		analyticsKey = "asset-user-auth.get-asset",
+		decode = function(p3)
+			return p3
+		end
+	})))
+end
+
 function FetchAssetUserAuth.getPreviews(p: string, options)
 	local v = options or {}
 	return asPromise((fetch({

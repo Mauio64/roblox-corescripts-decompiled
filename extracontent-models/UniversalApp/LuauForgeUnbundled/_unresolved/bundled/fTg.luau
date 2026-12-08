@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/fTh"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Signals/Signals"))

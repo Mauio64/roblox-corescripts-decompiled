@@ -1,6 +1,7 @@
-local CorePackages = game:GetService("CorePackages")
+local module = require("@luauforge/bundled/ene")
 
-local Signals = require(CorePackages.Packages.Signals)
-local module = require("@luauforge/bundled/fRq")
+return function(callback, value)
+	assert(type(value) == "string", "EconomyGetCurrency request expects userId to be a string")
 
-return Signals.createComputed(module)
+	return callback(string.format("%s/v1/users/%s/currency", module.ECONOMY_URL, value), "GET")
+end

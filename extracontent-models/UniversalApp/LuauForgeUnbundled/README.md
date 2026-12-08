@@ -2,7 +2,7 @@ Roblox's Lua app (e.g. the mobile and desktop app) is compiled from modules into
 
 These bundled modules are only bytecode and contain no filenames. Most of them can be matched back to modules that exist elsewhere in the app, and thus retain a readable name/path. If a given file can't be matched back to a module elsewhere, it gets an auto-generated name and goes to /_unresolved.
 
-In the latest version (v749):
-- `25978` modules were un-bundled total.
-- `18729` were able to be matched to another extant module outside of the Lua app.
-- `7249` didn't appear elsewhere in Roblox's codebase, so they are in /_unresolved.
+In the latest version (v750):
+- `26508` modules were un-bundled total.
+- `19275` were able to be matched to another extant module outside of the Lua app.
+- `7233` didn't appear elsewhere in Roblox's codebase, so they are in /_unresolved.

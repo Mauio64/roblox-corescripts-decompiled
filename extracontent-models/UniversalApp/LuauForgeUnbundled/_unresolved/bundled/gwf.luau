@@ -1,6 +1,8 @@
 return {
-	Components = require("@luauforge/bundled/gsE"),
-	Context = require("@luauforge/bundled/gwg"),
-	Enums = require("@luauforge/bundled/gpf"),
-	Thunks = require("@luauforge/bundled/goP")
+	AuthenticationMethodType = require("@luauforge/bundled/gwg"),
+	LoginPageState = require("@luauforge/bundled/gwh"),
+	LoginActionType = require("@luauforge/bundled/gwi"),
+	UserIdentifierType = require("@luauforge/bundled/gvW"),
+	MagicLoginPhaseType = require("@luauforge/bundled/gwj"),
+	PollMagicLoginStatusType = require("@luauforge/bundled/gwk")
 }

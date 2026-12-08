@@ -1,1 +1,8 @@
-return (require("@luauforge/bundled/ioW"))
+return require("@luauforge/bundled/dPj").makeActionCreator("UpdateAccountPinUnlockTimeout", function(p2)
+	assert(
+		p2 == nil or typeof(p2) == "DateTime",
+		"Expected the passed unlock time must be a valid `DateTime` or nil"
+	)
+
+	return { accountPinUnlockedUntil = p2 }
+end)

@@ -48,17 +48,13 @@ local SharedFlags2 = require(parent2.SharedFlags)
 local FFlagRegisterQRCodeKeyInEngine = SharedFlags2.FFlagRegisterQRCodeKeyInEngine
 
 local SharedFlags3 = require(parent2.SharedFlags)
-local FFlagAddFriendsPageHighlightUnseenTrustedRequests = SharedFlags3.FFlagAddFriendsPageHighlightUnseenTrustedRequests
-
-local SharedFlags4 = require(parent2.SharedFlags)
-local FFlagFriendSortedByPresenceSignalsImplementation = SharedFlags4.FFlagFriendSortedByPresenceSignalsImplementation
+local FFlagFriendSortedByPresenceSignalsImplementation = SharedFlags3.FFlagFriendSortedByPresenceSignalsImplementation
 
 local SignalsReact = require(parent2.SignalsReact)
 local useSignalState = SignalsReact.useSignalState
 local DataHydration = require(parent2.DataHydration)
 local v = DataHydration.Friends.FriendsStore.get()
 local FriendsRequests = require(parent2.DataHydration.FriendsRequests)
-local FriendsRequestsStore = FriendsRequests.FriendsRequestsStore
 local UnseenRequestsStore = FriendsRequests.UnseenRequestsStore
 
 local FriendsRecommendations = require(parent2.DataHydration.FriendsRecommendations)
@@ -169,18 +165,9 @@ local function Container(p): nil
 			return function() end
 		end
 
-		if FFlagAddFriendsPageHighlightUnseenTrustedRequests then
-			UnseenRequestsStore.get().getUnseenRequestCount()
-		else
-			FriendsRequestsStore.get().getNewFriendsRequestCount()
-		end
-
+		UnseenRequestsStore.get().getUnseenRequestCount()
 		local connection = MessageBusService:Subscribe(messageId, function()
-			if FFlagAddFriendsPageHighlightUnseenTrustedRequests then
-				UnseenRequestsStore.get().refetchUnseenRequestCount()
-			else
-				FriendsRequestsStore.get().refetchNewFriendRequestCount()
-			end
+			UnseenRequestsStore.get().refetchUnseenRequestCount()
 		end, false, true)
 		return function()
 			connection:Disconnect()

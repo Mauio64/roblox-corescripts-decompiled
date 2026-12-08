@@ -45,6 +45,7 @@ local SharedFlags3 = require(parent.SharedFlags)
 local FFlagEnableSearchGameItemOwnershipUpdate = SharedFlags3.FFlagEnableSearchGameItemOwnershipUpdate
 local SharedFlags4 = require(parent.SharedFlags)
 local FFlagEnableEdpPreviewPurchaseSurface = SharedFlags4.FFlagEnableEdpPreviewPurchaseSurface
+local FFlagEnableExperienceStoreRequestLocationType = require(PurchasePrompt.Flags.FFlagEnableExperienceStoreRequestLocationType)
 
 local SharedFlags5 = require(parent.SharedFlags)
 local FFlagEnableCampaignGameItemPurchaseLocation = SharedFlags5.FFlagEnableCampaignGameItemPurchaseLocation
@@ -63,6 +64,7 @@ local ProductPurchaseSurface = PurchasePromptLite.Enums.ProductPurchaseSurface
 local v = {
 	[ProductPurchaseSurface.EDP] = "ExperienceDetailPage",
 	[ProductPurchaseSurface.EDPPreview] = FFlagEnableEdpPreviewPurchaseSurface and "ExperienceDetailPagePreview" or nil,
+	[ProductPurchaseSurface.ExperienceStore] = FFlagEnableExperienceStoreRequestLocationType and "ExperienceStore" or "ExperienceDetailPage",
 	[ProductPurchaseSurface.HomePageGameItemShop] = "HomePageGameItemShop",
 	[ProductPurchaseSurface.SearchPageGameItemShop] = FFlagEnableSearchGameItemOwnershipUpdate and "SearchPageGameItemShop" or nil,
 	[ProductPurchaseSurface.CampaignPageGameItemShop] = FFlagEnableCampaignGameItemPurchaseLocation and "CampaignPageGameItemShop" or FFlagAppIaHomeCampaignSubTab and "HomePageGameItemShop" or nil,

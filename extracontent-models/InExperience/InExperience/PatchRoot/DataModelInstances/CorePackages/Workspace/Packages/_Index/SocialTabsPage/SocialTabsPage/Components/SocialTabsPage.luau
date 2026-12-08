@@ -14,9 +14,10 @@ local useNavigation = Navigation.useNavigation
 local Display = require(parent.Display)
 local SignalsReact = require(parent.SignalsReact)
 local useSignalState = SignalsReact.useSignalState
-local FFlagSocialTabsPageDockedPanelSafeArea = require(socialTabsPage.Flags.FFlagSocialTabsPageDockedPanelSafeArea)
 local SharedFlags = require(parent.SharedFlags)
-local FFlagSocialTabsPageSplitPaneLayout = SharedFlags.FFlagSocialTabsPageSplitPaneLayout
+local FFlagSocialTabsPageDockedPanelSafeArea = SharedFlags.FFlagSocialTabsPageDockedPanelSafeArea
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagSocialTabsPageSplitPaneLayout = SharedFlags2.FFlagSocialTabsPageSplitPaneLayout
 
 local SocialTabsHeader = require(socialTabsPage.Components.SocialTabsHeader)
 local SocialTabBar = require(socialTabsPage.Components.SocialTabBar)

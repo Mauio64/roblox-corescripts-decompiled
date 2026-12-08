@@ -1,8 +1,7 @@
-return {
-	ItemDetailsSduiHost = require("@luauforge/bundled/eaX"),
-	ItemDetailsSduiEntryPoint = require("@luauforge/bundled/eaY"),
-	ItemDetailsSduiScrollingContext = require("@luauforge/bundled/ebm"),
-	ItemMediaHeader = require("@luauforge/bundled/ebo"),
-	ItemViewport = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarSwitcher/AvatarSwitcher/Components/OutfitViewport/OutfitViewport"),
-	getItemDetailsEntryContext = require("@luauforge/bundled/ebw")
-}
+local module = require("@luauforge/bundled/eaT")
+
+require("@luauforge/bundled/eaV")
+
+return module.makeActionCreator("SetAvailableHeadShapes", function(p2)
+	return { headShapes = p2 }
+end)

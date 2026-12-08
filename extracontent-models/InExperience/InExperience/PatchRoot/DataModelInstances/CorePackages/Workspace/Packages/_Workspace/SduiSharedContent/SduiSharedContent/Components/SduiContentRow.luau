@@ -5,8 +5,6 @@ local React = require(parent.React)
 local Foundation = require(parent.Foundation)
 local Responsive = require(parent.Responsive)
 require(parent.SduiCompat)
-
-local FFlagSduiContentRowStateLayer = require(SduiSharedContent.Flags.FFlagSduiContentRowStateLayer)
 local FFlagSDUIContentRowSelectable = require(SduiSharedContent.Flags.FFlagSDUIContentRowSelectable)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSduiContentRowTrailingHover = SharedFlags.FFlagSduiContentRowTrailingHover
@@ -72,15 +70,10 @@ local function SduiContentRow(props)
 	end
 
 	v2.selection = { Selectable = selectable, SelectionImageObject = selectionImageObject }
-	local affordance
 
-	if FFlagSduiContentRowStateLayer then
+	v2.stateLayer = {
 		affordance = props.stateLayerAffordance or Foundation.Enums.StateLayerAffordance.None
-	else
-		affordance = Foundation.Enums.StateLayerAffordance.None
-	end
-
-	v2.stateLayer = { affordance = affordance }
+	}
 
 	v2.testId = props.testId
 	local leadingColumn

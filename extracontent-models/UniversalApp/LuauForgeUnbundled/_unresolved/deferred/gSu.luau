@@ -1,161 +1,110 @@
-local CorePackages = game:GetService("CorePackages")
+local module = require("@luauforge/deferred/gQQ")
 
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
+local module2 = require("@luauforge/deferred/gQR")
+local icon = module2.Icon
+local iconSize = module2.Enums.IconSize
+local text = module2.Text
+local useTokens = module2.Hooks.useTokens
+local view = module2.View
 
-local Cryo = require(CorePackages.Packages.Cryo)
-local Roact = require(CorePackages.Packages.Roact)
-local React = require(CorePackages.Packages.React)
-local RoactNavigation = require(CorePackages.Packages.RoactNavigation)
-local useNavigation = require("@game/CorePackages/Workspace/Packages/Navigation").useNavigation
-local withNavigationFocus = RoactNavigation.withNavigationFocus
-local Responsive = require("@game/CorePackages/Workspace/Packages/Responsive")
+local module3 = require("@luauforge/deferred/gSf")
+local circleSlash = module3.Icon.CircleSlash
+local iconVariant = module3.IconVariant
+local triangleExclamation = module3.Icon.TriangleExclamation
 
-local t = require(CorePackages.Packages.t)
+local module4 = require("@luauforge/deferred/gSv")
+local module5 = require("@luauforge/deferred/gSw")
+local module6 = require("@luauforge/deferred/gSz")
+require("@luauforge/deferred/gQN")
+local usePageNavigation = require("@luauforge/deferred/gQW").usePageNavigation
+local useNotApprovedPageContext = require("@luauforge/deferred/gRh").useNotApprovedPageContext
 
-local module3 = require("@luauforge/deferred/gSv")
+local constants = require("@luauforge/deferred/gQL").Constants
+local INTERVENTION_TYPES = constants.INTERVENTION_TYPES
+local PUNISHMENT_TYPE_TO_INTERVENTION_MAP = constants.PUNISHMENT_TYPE_TO_INTERVENTION_MAP
 
-local module4 = require("@luauforge/bundled/eqd")
-local useFocusNavigableSurfaceRegistryConnection = module4.useFocusNavigableSurfaceRegistryConnection
-local focusNavigableSurfaceIdentifierEnum = module4.FocusNavigableSurfaceIdentifierEnum
-local ReactFocusNavigation = require(CorePackages.Packages.ReactFocusNavigation)
-local InputHandlers = require(CorePackages.Packages.InputHandlers)
-local focusNavigationEventNameEnum = module4.FocusNavigationEventNameEnum
-local module5 = require("@luauforge/bundled/eeQ")
-local useTableWrappedCallbackRef = require("@game/CorePackages/Workspace/Packages/RoactUtils").Hooks.useTableWrappedCallbackRef
-local useFocusGuiObject = ReactFocusNavigation.useFocusGuiObject
+local function Header(p2)
+	local v5 = useTokens()
+	local v6 = usePageNavigation()
+	local translations = useNotApprovedPageContext().translations
 
-local module6 = require("@luauforge/deferred/gSw")
+	local isFirstPage = v6.isFirstPage
+	local totalPages = v6.totalPages
 
-local avatarScreenProperties = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").AvatarRoute.AvatarScreenProperties
-local isVRAppBuild = require("@game/CorePackages/Workspace/Packages/AppCommonLib").IsVRAppBuild
-local getFFlagLuafiedReportEntryPoints = SharedFlags.GetFFlagLuafiedReportEntryPoints
+	local punishmentTypeDescription = p2.moderationDetail.punishmentTypeDescription
+	local verificationCategory = p2.moderationDetail.verificationCategory
 
-local fFlagAXMigrateManageOutfitPageInputBindingsToFocusNavigation = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagAXMigrateManageOutfitPageInputBindingsToFocusNavigation
+	local v7 = PUNISHMENT_TYPE_TO_INTERVENTION_MAP[punishmentTypeDescription] or INTERVENTION_TYPES.Banned
+	local v8 = v7 == INTERVENTION_TYPES.Warning
+	local v9 = v7 == INTERVENTION_TYPES.Deleted
+	local v10 = verificationCategory and verificationCategory ~= ""
+	local v11 = if v10 then translations.genericSuspended else translations[punishmentTypeDescription]
 
-local navigateBacks = {
-	[Enum.KeyCode.ButtonB] = focusNavigationEventNameEnum.NavigateBack,
-	[Enum.KeyCode.Escape] = focusNavigationEventNameEnum.NavigateBack
-}
+	if not v11 or v11 == "" then
+		v11 = translations.genericSuspended
+	end
 
-local function useFocusNavigationBindings(ref, callback)
-	local v5 = ReactFocusNavigation.useEventMap(navigateBacks, ref)
-	local v6 = React.useMemo(function()
-		return {
-			[focusNavigationEventNameEnum.NavigateBack] = {
-				handler = InputHandlers.onRelease(function(p2)
-					p2.cancelled = true
-					callback()
-				end)
+	local v12 = if v9 then circleSlash else triangleExclamation
+	local v13 = if v8 and not v10 then v5.Color.System.Warning else v5.Color.System.Alert
+
+	if isFirstPage then
+		return module.createElement(
+			view,
+			{
+				tag = "size-full-0 auto-y row flex-between items-center gap-medium padding-xxlarge"
+			},
+			{
+				LeftContent = module.createElement(
+					view,
+					{
+						tag = "auto-xy row gap-small items-center wrap shrink",
+						LayoutOrder = 1
+					},
+					{
+						PunishmentIcon = module.createElement(icon, {
+							name = v12,
+							size = iconSize.Large,
+							variant = iconVariant.Regular,
+							style = v13,
+							LayoutOrder = 1
+						}),
+						PunishmentLabel = module.createElement(text, {
+							tag = "auto-xy text-heading-small content-emphasis text-wrap text-align-x-left",
+							Text = v11,
+							LayoutOrder = 2
+						})
+					}
+				),
+				RightContent = module.createElement(view, {
+					tag = "auto-xy shrink-0",
+					LayoutOrder = 2
+				}, {
+					PopoverMenu = module.createElement(module5, {
+						LogoutThunk = p2.LogoutThunk
+					})
+				})
 			}
-		}
-	end, { callback })
-	return ReactFocusNavigation.useEventHandlerMap(v6, v5)
-end
-
-local extended = Roact.PureComponent:extend("OverlayFocusHandler")
-
-local strictInterface = t.strictInterface
-local v5 = {
-	overlayComponent = t.union(t.table, t.callback),
-	arguments = t.table,
-	focusNavigationRef = 0,
-	navigation = 0,
-	isFocused = 0,
-	forwardRef = 0
-}
-local v6 = if fFlagAXMigrateManageOutfitPageInputBindingsToFocusNavigation then t.table else nil
-v5.focusNavigationRef = v6
-
-v5.navigation = t.table
-v5.isFocused = t.boolean
-v5.forwardRef = t.optional(t.any)
-extended.validateProps = strictInterface(v5)
-
-function extended:init()
-	self.mounted = false
-
-	self.defaultChildRef = Roact.createRef()
-
-	function self.closePrompt()
-		module5.closeOverlay(self.props.navigation)
-	end
-end
-
-function extended:didMount()
-	self.mounted = true
-end
-
-function extended:willUnmount()
-	self.mounted = false
-end
-
-function extended:getChildren()
-	local overlayComponent = self.props.overlayComponent
-	local arguments = self.props.arguments
-
-	local element = Roact.createElement(overlayComponent, arguments)
-
-	return {
-		NavigationEventsLogger = Roact.createElement(module3, { pageName = "[Overlay]" }),
-		OverlayScreen = element
-	}
-end
-
-function extended:render()
-	if isVRAppBuild() then
-		local routeName = self.props.navigation.state.routeName
-
-		local createElement = Roact.createElement
-		local v8 = {
-			panelPlacement = avatarScreenProperties[routeName].VRPanelPlacement,
-			roundedCornersFrame = 0
-		}
-		local v9 = if getFFlagLuafiedReportEntryPoints() then avatarScreenProperties[routeName].VRPanelRoundedCorners else false
-		v8.roundedCornersFrame = v9
-		return createElement(module6, v8, self:getChildren())
+		)
 	end
 
-	return Roact.createElement("Frame", {
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		SelectionGroup = true,
-		SelectionBehaviorLeft = Enum.SelectionBehavior.Stop,
-		SelectionBehaviorRight = Enum.SelectionBehavior.Stop,
-		SelectionBehaviorUp = Enum.SelectionBehavior.Stop,
-		SelectionBehaviorDown = Enum.SelectionBehavior.Stop,
-		[Roact.Ref] = self.props.focusNavigationRef
-	}, self:getChildren())
-end
-
-if not fFlagAXMigrateManageOutfitPageInputBindingsToFocusNavigation then
-	return withNavigationFocus(extended)
-end
-
-local v7 = withNavigationFocus(extended)
-
-return function(p2)
-	local v8 = useNavigation()
-	local v9 = React.useCallback(function()
-		module5.closeOverlay(v8)
-	end, { v8 })
-
-	local ref = React.useRef(nil)
-	useFocusNavigableSurfaceRegistryConnection(
-		ref.current,
-		focusNavigableSurfaceIdentifierEnum.CentralOverlay
+	return module.createElement(
+		view,
+		{
+			tag = "size-full-0 auto-y col gap-xlarge items-start padding-y-xxlarge padding-right-xxlarge"
+		},
+		{
+			BackButtonContainer = module.createElement(
+				view,
+				{ tag = "auto-xy padding-left-medium", LayoutOrder = 1 },
+				{ BackButton = module.createElement(module4) }
+			),
+			ProgressBarContainer = totalPages > 2 and module.createElement(
+				view,
+				{ tag = "size-full-0 auto-y padding-left-xxlarge", LayoutOrder = 2 },
+				{ ProgressBar = module.createElement(module6) }
+			)
+		}
 	)
-
-	local v11 = useTableWrappedCallbackRef((useFocusNavigationBindings(ref, v9)))
-	local v12 = useFocusGuiObject()
-	local v13 = Responsive.usePreferredInput() == Responsive.Input.Directional
-
-	React.useEffect(function()
-		if ref.current and v13 then
-			task.delay(0.1, function()
-				v12(ref.current)
-			end)
-		end
-	end, { v12, v13 })
-
-	return React.createElement(v7, Cryo.Dictionary.join(p2, { focusNavigationRef = v11 }))
 end
+
+return module.memo(Header)

@@ -53,20 +53,21 @@ local CatalogSubcategoryKey = require("@game/CorePackages/Workspace/Packages/_Wo
 local module43 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Enums/NoPriceStatus")
 local module44 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Enums/ItemPurchaseActionTypeEnum")
 local module45 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Enums/FullView")
-local module46 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Enums/WearTimeFilter")
-local module47 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Enums/SpecialFeatureFilter")
+local module46 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Enums/LookTryOnRigPolicy")
+local module47 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Enums/WearTimeFilter")
+local module48 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Enums/SpecialFeatureFilter")
 
-local module48 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/State/CharacterHistoryStateChangeButtonActivated")
+local module49 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/State/CharacterHistoryStateChangeButtonActivated")
 
-local module49 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useSelectorSignal")
-local module50 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useSignal")
-local module51 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useComputedSignal")
-local module52 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/usePulseAnimationBinding")
-local module53 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useArrowNavScrollBehavior")
-local module54 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useCategoryPillColorAnimation")
-local module55 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useSubcategoryPillAnimation")
-local module56 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/AdaptiveScrollingContext")
-local module57 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/withAdaptiveScrolling")
+local module50 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useSelectorSignal")
+local module51 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useSignal")
+local module52 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useComputedSignal")
+local module53 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/usePulseAnimationBinding")
+local module54 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useArrowNavScrollBehavior")
+local module55 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useCategoryPillColorAnimation")
+local module56 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useSubcategoryPillAnimation")
+local module57 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/AdaptiveScrollingContext")
+local module58 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/withAdaptiveScrolling")
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Stores/AnimatedVisibilityStore/createAnimatedVisibilityStore")
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Stores/AnimatedVisibilityStore/AnimatedVisibilityContext")
@@ -89,7 +90,7 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Backgrounds/types")
 
-local module58 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Utils/getIsInsufficientRobuxError")
+local module59 = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Utils/getIsInsufficientRobuxError")
 
 return {
 	Components = {
@@ -145,26 +146,27 @@ return {
 		CatalogCategoryKeys = CatalogCategoryKey,
 		CatalogSubcategoryKeys = CatalogSubcategoryKey,
 		FullView = module45,
-		WearTimeFilter = module46,
-		SpecialFeatureFilter = module47,
+		LookTryOnRigPolicy = module46,
+		WearTimeFilter = module47,
+		SpecialFeatureFilter = module48,
 		DiscountTypeEnum = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Enums/DiscountType")
 	},
 	Hooks = {
-		useSelectorSignal = module49,
-		useSignal = module50,
-		useComputedSignal = module51,
-		usePulseAnimationBinding = module52,
-		useArrowNavScrollBehavior = module53,
-		useCategoryPillColorAnimation = module54,
-		useSubcategoryPillAnimation = module55,
+		useSelectorSignal = module50,
+		useSignal = module51,
+		useComputedSignal = module52,
+		usePulseAnimationBinding = module53,
+		useArrowNavScrollBehavior = module54,
+		useCategoryPillColorAnimation = module55,
+		useSubcategoryPillAnimation = module56,
 		useRedirectFocusIntoGuiObject = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useRedirectFocusIntoGuiObject"),
 		useNetworking = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useNetworking"),
 		useHydrateEquippedAvatarOutfitId = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useHydrateEquippedAvatarOutfitId"),
 		useFocusOnMountEffect = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useFocusOnMountEffect"),
 		useEnhancedAvatarHeadsFtux = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useEnhancedAvatarHeadsFtux"),
 		useAdaptiveScrolling = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useAdaptiveScrolling"),
-		AdaptiveScrollingContext = module56,
-		withAdaptiveScrolling = module57,
+		AdaptiveScrollingContext = module57,
+		withAdaptiveScrolling = module58,
 		useUnifiedImpressionExposer = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useUnifiedImpressionExposer"),
 		useIsDirectional = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useIsDirectional"),
 		useAvatarChangeAcknowledgementPrompt = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Hooks/useAvatarChangeAcknowledgementPrompt"),
@@ -196,7 +198,7 @@ return {
 			selectTryOnsLookId = module33,
 			ItemData = module34
 		},
-		Actions = { CharacterHistoryStateChangeButtonActivated = module48 }
+		Actions = { CharacterHistoryStateChangeButtonActivated = module49 }
 	},
 	Stores = {
 		getAppearanceSnapshotStore = v5,
@@ -261,7 +263,7 @@ return {
 		isOutfitNameValid = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Utils/isOutfitNameValid"),
 		isValidAssetTypeForOutfitType = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Utils/isValidAssetTypeForOutfitType"),
 		getHumanoidDescriptionFromStateForOutfitType = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Utils/Humanoid/getHumanoidDescriptionFromStateForOutfitType"),
-		getIsInsufficientRobuxError = module58,
+		getIsInsufficientRobuxError = module59,
 		getInventoryOutfitType = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Utils/getInventoryOutfitType"),
 		getGrantedOutfitIds = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Utils/getGrantedOutfitIds")
 	},

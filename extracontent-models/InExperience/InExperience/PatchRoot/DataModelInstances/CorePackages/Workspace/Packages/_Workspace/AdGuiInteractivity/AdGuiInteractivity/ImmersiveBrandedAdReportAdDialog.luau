@@ -179,7 +179,8 @@ local function ImmersiveBrandedAdReportAdDialog(p)
 		end
 
 		logReportImmersiveBrandedAdTotalCounter() -- inferred equivalent call
-		local localPlayer = game.Players.LocalPlayer
+		local Players = game:GetService("Players")
+		local localPlayer = Players.LocalPlayer
 
 		if not localPlayer then
 			logReportImmersiveBrandedAdFailureCounter("noPlayer") -- inferred equivalent call

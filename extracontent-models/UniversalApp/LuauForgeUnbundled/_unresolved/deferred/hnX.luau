@@ -1,37 +1,21 @@
 local CorePackages = game:GetService("CorePackages")
 
-local Cryo = require(CorePackages.Packages.Cryo)
 local React = require(CorePackages.Packages.React)
-local tutils = require(CorePackages.Packages.tutils)
+local Cryo = require(CorePackages.Packages.Cryo)
 
-local module = require("@luauforge/deferred/hnY")
-local module2 = require("@luauforge/deferred/hnZ")
-local defineFastFlag = game:DefineFastFlag("AXInventoryItemCardPerf", false)
-local AvatarExperienceFlags = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags")
-local fFlagAXSpawnEffects = AvatarExperienceFlags.FFlagAXSpawnEffects
-local fFlagAXSpawnEffectAnalytics = AvatarExperienceFlags.FFlagAXSpawnEffectAnalytics
+local accountUnlockDeepLinkPage = require("@luauforge/deferred/hnY").AccountUnlockDeepLinkPage
 
-local function InventoryItemCardContainer(p2)
-	local v5 = module2(p2)
-	local v6
+local module = require("@luauforge/bundled/dZS")
+local module2 = require("@luauforge/bundled/fRC")
+local module3 = require("@luauforge/bundled/gzv")
 
-	if fFlagAXSpawnEffects and p2.onUpsellActivated and v5.itemStatus == nil and not v5.isSelected then
-		v5.onActivated = p2.onUpsellActivated
-		v6 = fFlagAXSpawnEffectAnalytics
-	else
-		v6 = false
-	end
-
-	if v6 then
-		return React.createElement(
-			module,
-			Cryo.Dictionary.join(v5, { isSpawnEffectsPlusUpsellTarget = true })
-		)
-	end
-
-	return React.createElement(module, v5)
+return function(options)
+	return React.createElement(
+		accountUnlockDeepLinkPage,
+		Cryo.Dictionary.join(options or {}, {
+			ResetNavigationHistory = module,
+			ApiFetchAccessStatus = module3,
+			closeCentralOverlayThunk = module2
+		})
+	)
 end
-
-local memo = React.memo
-local v5 = if defineFastFlag then tutils.deepEqual else nil
-return memo(InventoryItemCardContainer, v5)

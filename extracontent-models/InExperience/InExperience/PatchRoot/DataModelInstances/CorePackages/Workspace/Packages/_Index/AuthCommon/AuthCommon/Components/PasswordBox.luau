@@ -48,11 +48,13 @@ function extended:init()
 	self.state = { hidePassword = true, containerSize = Vector2.new(0, 0) }
 
 	function self.getHidePassword()
-		if self.props.hidePassword == nil then
+		local props = self.props
+
+		if props.hidePassword == nil then
 			return self.state.hidePassword
 		end
 
-		return self.props.hidePassword
+		return props.hidePassword
 	end
 
 	self.isMounted = false
@@ -76,10 +78,10 @@ function extended:init()
 
 	self.tapBeganInTextbox = false
 	function self.tapEventBegan(p, _)
+		local props = self.props
+
 		if
-			self.props.CentralOverlayBlocksInput
-			and self.props.centralOverlay
-			and self.props.centralOverlay.OverlayType ~= nil
+			props.CentralOverlayBlocksInput and props.centralOverlay and props.centralOverlay.OverlayType ~= nil
 			or defineFastFlag and not UserInputService.OnScreenKeyboardVisible
 		then
 			return
@@ -89,7 +91,7 @@ function extended:init()
 		local current = self.getPasswordTextBoxRef().current
 		local focusedTextBox = UserInputService:GetFocusedTextBox()
 
-		if current and focusedTextBox ~= current and self.tapBeganInTextbox and self.props.CaptureFocusOnTapStart then
+		if current and focusedTextBox ~= current and self.tapBeganInTextbox and props.CaptureFocusOnTapStart then
 			if focusedTextBox then
 				focusedTextBox:ReleaseFocus()
 			end
@@ -145,12 +147,14 @@ function extended:init()
 	end
 
 	function self.shouldTakeInput(p)
-		if self.props.Disabled then
+		local props = self.props
+
+		if props.Disabled then
 			return false
 		end
 
 		local v = p.UserInputType == Enum.UserInputType.MouseButton1 or p.UserInputType == Enum.UserInputType.Touch
-		return not self.props.ManualFocusRelease and v
+		return not props.ManualFocusRelease and v
 	end
 end
 
@@ -163,27 +167,29 @@ extended.defaultProps = {
 }
 
 function extended:didMount()
+	local props = self.props
 	self.isMounted = true
 
-	if self.props.IsKeyboardOverlayUsed then
-		self.inputBeganConnection = UserInputService.InputBegan:connect(function(p, p2)
-			if self.shouldTakeInput(p) then
-				self.tapEventBegan(p.Position, p2)
+	if props.IsKeyboardOverlayUsed then
+		self.inputBeganConnection = UserInputService.InputBegan:Connect(function(input, gameProcessed)
+			if self.shouldTakeInput(input) then
+				self.tapEventBegan(input.Position, gameProcessed)
 			end
 		end)
 
-		self.inputEndedConnection = UserInputService.InputEnded:connect(function(p, p2)
-			if self.shouldTakeInput(p) then
-				self.tapEventEnded(p.Position, p2)
+		self.inputEndedConnection = UserInputService.InputEnded:Connect(function(input, gameProcessed)
+			if self.shouldTakeInput(input) then
+				self.tapEventEnded(input.Position, gameProcessed)
 			end
 		end)
 	end
 end
 
 function extended:willUnmount()
+	local props = self.props
 	self.isMounted = false
 
-	if self.props.IsKeyboardOverlayUsed then
+	if props.IsKeyboardOverlayUsed then
 		if self.inputBeganConnection then
 			self.inputBeganConnection:disconnect()
 		end
@@ -205,39 +211,40 @@ function extended:render()
 end
 
 function extended:renderWithSelectionCursor(callback)
-	local size = self.props.Size
-	local position = self.props.Position
-	local layoutOrder = self.props.LayoutOrder
-	local text = self.props.Text
-	local textSize = self.props.TextSize
-	local placeholderText = self.props.PlaceholderText
-	local textXAlignment = self.props.TextXAlignment
-	local textColor = self.props.TextColor
-	local placeholderColor = self.props.PlaceholderColor
-	local clearTextOnFocus = self.props.ClearTextOnFocus
+	local props = self.props
+	local size = props.Size
+	local position = props.Position
+	local layoutOrder = props.LayoutOrder
+	local text = props.Text
+	local textSize = props.TextSize
+	local placeholderText = props.PlaceholderText
+	local textXAlignment = props.TextXAlignment
+	local textColor = props.TextColor
+	local placeholderColor = props.PlaceholderColor
+	local clearTextOnFocus = props.ClearTextOnFocus
 
-	local color = self.props.Color
-	local transparency = self.props.Transparency
-	local textTransparency = self.props.TextTransparency
+	local color = props.Color
+	local transparency = props.Transparency
+	local textTransparency = props.TextTransparency
 
-	local returnKeyType = self.props.ReturnKeyType
+	local returnKeyType = props.ReturnKeyType
 
-	local nextSelectionDown = self.props.NextSelectionDown
-	local nextSelectionLeft = self.props.NextSelectionLeft
-	local nextSelectionRight = self.props.NextSelectionRight
-	local nextSelectionUp = self.props.NextSelectionUp
+	local nextSelectionDown = props.NextSelectionDown
+	local nextSelectionLeft = props.NextSelectionLeft
+	local nextSelectionRight = props.NextSelectionRight
+	local nextSelectionUp = props.NextSelectionUp
 
-	local paddingX = self.props.PaddingX
-	local paddingY = self.props.PaddingY
+	local paddingX = props.PaddingX
+	local paddingY = props.PaddingY
 
 	local hidePassword = self.getHidePassword()
 	local y = self.state.containerSize.Y
-	local onFocused = self.props.onFocused
-	local onFocusLost = self.props.onFocusLost
-	local onMouseEnter = self.props.onMouseEnter
-	local onMouseLeave = self.props.onMouseLeave
+	local onFocused = props.onFocused
+	local onFocusLost = props.onFocusLost
+	local onMouseEnter = props.onMouseEnter
+	local onMouseLeave = props.onMouseLeave
 
-	local enablePasswordSuggestion = self.props.IsNewPassword and self.props.enablePasswordSuggestion
+	local enablePasswordSuggestion = props.IsNewPassword and props.enablePasswordSuggestion
 
 	local newPassword = enablePasswordSuggestion and engineFeature2 and Enum.TextInputType.NewPassword
 		or Enum.TextInputType.Password
@@ -334,7 +341,7 @@ function extended:renderWithSelectionCursor(callback)
 		v3.BackgroundTransparency = 1
 		v3.ClearTextOnFocus = clearTextOnFocus
 		v3.OverlayNativeInput = true
-		v3.ManualFocusRelease = self.props.IsKeyboardOverlayUsed
+		v3.ManualFocusRelease = props.IsKeyboardOverlayUsed
 		v3.ClipsDescendants = true
 		v3.TextInputType = hidePassword and newPassword or newPasswordShown
 		v3.ReturnKeyType = returnKeyType
@@ -344,8 +351,8 @@ function extended:renderWithSelectionCursor(callback)
 		v3.NextSelectionUp = nextSelectionUp
 		v3.SelectionImageObject = selectionImageObject
 		v3[Roact.Ref] = self.getPasswordTextBoxRef()
-		v3[Roact.Change.Text] = self.props.onChangeText
-		v3[Roact.Event.ReturnPressedFromOnScreenKeyboard] = self.props.onReturnPressedFromOnScreenKeyboard
+		v3[Roact.Change.Text] = props.onChangeText
+		v3[Roact.Event.ReturnPressedFromOnScreenKeyboard] = props.onReturnPressedFromOnScreenKeyboard
 		v3[Roact.Event.Focused] = onFocused
 		v3[Roact.Event.FocusLost] = onFocusLost
 		v3[Roact.Event.MouseEnter] = onMouseEnter

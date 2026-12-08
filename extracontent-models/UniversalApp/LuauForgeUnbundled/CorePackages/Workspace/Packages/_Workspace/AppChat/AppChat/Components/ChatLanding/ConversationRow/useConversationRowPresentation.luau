@@ -8,7 +8,6 @@ local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspac
 local useChatPagePadding = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Contexts/ChatPagePadding/useChatPagePadding")
 local ChatPlacementContext = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Contexts/ChatPlacementContext")
 local useThemeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/ThemeBackground").useThemeBackground
-local FFlagAppThemeHalloween2026ChatBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppThemeHalloween2026ChatBackground")
 local useRelativeTimestampBinding = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useRelativeTimestampBinding")
 local useTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Telemetry/useTelemetry")
 local ChatConversationTelemetryLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Telemetry/Layers/ChatConversationTelemetryLayer")
@@ -66,9 +65,7 @@ local function useConversationRowPresentation(data)
 	local v21 = v10 ~= nil
 	local v22 = useChatPagePadding()
 	local v23 = ChatPlacementContext.useChatPlacementContext()
-
-	local v24 = if FFlagAppThemeHalloween2026ChatBackground then useThemeBackground() ~= nil else false
-
+	local v24 = useThemeBackground() ~= nil
 	local v25 = useTelemetry(ChatConversationTelemetryLayer.Context)
 	local v26 = useRelativeTimestampBinding(v18)
 	local v27 = useLocalization({

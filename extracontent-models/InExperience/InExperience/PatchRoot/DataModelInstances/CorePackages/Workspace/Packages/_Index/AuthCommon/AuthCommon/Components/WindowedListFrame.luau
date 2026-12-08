@@ -1,6 +1,7 @@
 local parent = script:FindFirstAncestor("AuthCommon").Parent
 
 local Roact = require(parent.Roact)
+require(parent.React)
 local ArgCheck = require(parent.ArgCheck)
 
 local Style = require(parent.Style)
@@ -40,9 +41,10 @@ extended.defaultProps = {
 }
 
 function extended.render(props)
-	local listButton = props.props.ListButton
-	local listButtonProps = props.props.ListButtonProps
-	local list = props.props.List
+	local props2 = props.props
+	local listButton = props2.ListButton
+	local listButtonProps = props2.ListButtonProps
+	local list = props2.List
 
 	local v = #list
 	local children = { Roact.createElement("UIListLayout", {
@@ -60,7 +62,7 @@ function extended.render(props)
 			local item = list[i]
 			local layoutOrder = i + i
 			children[layoutOrder] = Roact.createElement(listButton, {
-				Size = UDim2.new(1, 0, 0, props.props.ButtonSizeY),
+				Size = UDim2.new(1, 0, 0, props2.ButtonSizeY),
 				LayoutOrder = layoutOrder,
 				Data = item,
 				ListButtonProps = listButtonProps
@@ -77,14 +79,14 @@ function extended.render(props)
 	end
 
 	return Roact.createElement("ScrollingFrame", {
-		Position = UDim2.new(0, 0, 0, props.props.ScrollingFrameOffset),
-		Size = UDim2.new(1, 8, 1, -props.props.ScrollingFrameOffset),
+		Position = UDim2.new(0, 0, 0, props2.ScrollingFrameOffset),
+		Size = UDim2.new(1, 8, 1, -props2.ScrollingFrameOffset),
 		ScrollBarThickness = 4,
 		ScrollBarImageColor3 = Graphite,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		CanvasSize = UDim2.new(0, 0, 0, v * (props.props.ButtonSizeY + 1)),
+		CanvasSize = UDim2.new(0, 0, 0, v * (props2.ButtonSizeY + 1)),
 		[Roact.Change.CanvasPosition] = props.updateWindow,
 		[Roact.Change.AbsoluteSize] = props.updateWindow
 	}, {

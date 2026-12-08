@@ -26,7 +26,6 @@ local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXGifting = AvatarExperienceFlags.FFlagAXGifting
 local FFlagAXDurablesForMIS = AvatarExperienceFlags.FFlagAXDurablesForMIS
 local FFlagAXDurables2Option = AvatarExperienceFlags.FFlagAXDurables2Option
-local FFlagAXMISOffersChip = AvatarExperienceFlags.FFlagAXMISOffersChip
 local FFlagAXMISSmallUIChanges = AvatarExperienceFlags.FFlagAXMISSmallUIChanges
 local FFlagAXMISWithOffers = AvatarExperienceFlags.FFlagAXMISWithOffers
 
@@ -90,11 +89,7 @@ local function CheckoutRowItemCard(props)
 	local v3 = useLocalization(ASSET_TYPE_LOCALIZED)
 	local v4 = useLocalization(BUNDLE_TYPE_LOCALIZED)
 	local v5 = useLocalization(v)
-	local offersLocalized
-
-	if FFlagAXMISOffersChip then
-		offersLocalized = useLocalization(OFFERS_LOCALIZED)
-	end
+	local offersLocalized = useLocalization(OFFERS_LOCALIZED)
 
 	local thumbnailType = getThumbnailType(props.itemType) -- inferred equivalent call
 
@@ -449,20 +444,8 @@ local function CheckoutRowItemCard(props)
 		v9.footerSize = UDim2.fromScale(0, 1)
 		v9.footerAutomaticSize = Enum.AutomaticSize.XY
 		v9.AutomaticSize = Enum.AutomaticSize.XY
-		local offersLocalized2
-
-		if FFlagAXMISOffersChip then
-			offersLocalized2 = offersLocalized
-		end
-
-		v9.offersLocalized = offersLocalized2
-		local offerApplied
-
-		if FFlagAXMISOffersChip then
-			offerApplied = props.offerApplied
-		end
-
-		v9.offerApplied = offerApplied
+		v9.offersLocalized = offersLocalized
+		v9.offerApplied = props.offerApplied
 		rowItemCardContainer = createElement2(view2, { tag = "auto-xy fill", LayoutOrder = 1 }, {
 			CatalogRowItemCard = createElement3(CatalogRowItemCard, v9)
 		})

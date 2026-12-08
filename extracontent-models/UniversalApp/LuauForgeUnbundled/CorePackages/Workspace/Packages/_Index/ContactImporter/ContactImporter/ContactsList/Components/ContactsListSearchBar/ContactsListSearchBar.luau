@@ -17,7 +17,7 @@ local useLocalization = dependencies.useLocalization
 local iconscommonsearch = images["icons/common/search"]
 local iconsactionseditclear_small = images["icons/actions/edit/clear_small"]
 
-function LUAUFORGE_MODULE_GLOBALS_cCe_ContactsListSearchBar(props)
+function LUAUWEAVE_MODULE_GLOBALS_cDX_ContactsListSearchBar(props)
 	local v5 = useLocalization({ searchContacts = TextKeys.SEARCH_CONTACTS })
 
 	local v6 = useStyle()
@@ -98,4 +98,4 @@ function LUAUFORGE_MODULE_GLOBALS_cCe_ContactsListSearchBar(props)
 	return createElement("Frame", v8, children)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_cCe_ContactsListSearchBar
+return LUAUWEAVE_MODULE_GLOBALS_cDX_ContactsListSearchBar

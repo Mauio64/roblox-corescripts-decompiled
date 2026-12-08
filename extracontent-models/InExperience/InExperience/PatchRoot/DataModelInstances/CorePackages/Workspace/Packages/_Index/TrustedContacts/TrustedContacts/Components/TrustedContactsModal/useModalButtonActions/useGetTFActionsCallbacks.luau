@@ -26,6 +26,7 @@ local FFlagTrustedFriendsLinkVPC = require(TrustedContacts.Flags.FFlagTrustedFri
 local FFlagTFUpdateAnalytics = require(TrustedContacts.Flags.FFlagTFUpdateAnalytics)
 
 local FFlagEnableTrustedFriendsWizardVPCPrologue = require(TrustedContacts.Flags.FFlagEnableTrustedFriendsWizardVPCPrologue)
+local FFlagLuaAppTrustedContactsVpcUseUfo = require(TrustedContacts.Flags.FFlagLuaAppTrustedContactsVpcUseUfo)
 
 local v = FFlagEnableTrustedFriendsWizardVPCPrologue
 	and AmpUpsell.GetFFlagEnableAmpVPCPrologue()
@@ -122,7 +123,12 @@ local function useGetTFActionsCallbacks(p: string, data)
 			}
 
 			dismissModal()
-			openAmpWizard(v7)
+
+			if FFlagLuaAppTrustedContactsVpcUseUfo then
+				data.openVpc(v7)
+			else
+				openAmpWizard(v7)
+			end
 		else
 			v3.replace(AppPage.TrustedFriendsVPCPrologue, {
 				userId = p,
@@ -161,6 +167,12 @@ local function useGetTFActionsCallbacks(p: string, data)
 		v7 = v6
 	end
 
+	local v8
+
+	if FFlagLuaAppTrustedContactsVpcUseUfo then
+		v8 = data.openVpc
+	end
+
 	local onOpenVPCProloguePress = useCallback(fn, {
 		fireAnalyticsEvent,
 		v3,
@@ -169,10 +181,11 @@ local function useGetTFActionsCallbacks(p: string, data)
 		onRequestAccepted,
 		dismissModal,
 		openAmpWizard,
-		v7
+		v7,
+		v8
 	})
 
-	local v8 = React.useCallback(function()
+	local v9 = React.useCallback(function()
 		if FFlagTFUpdateAnalytics then
 			fireAnalyticsEvent(EventNames.TCUpsellIsATrustedConnectionNowToastShown)
 		else
@@ -221,7 +234,7 @@ local function useGetTFActionsCallbacks(p: string, data)
 		end
 
 		v2.acceptTrustedConnectionRequest(p):andThen(function()
-			v8()
+			v9()
 		end):andThen(function()
 			return data.onRequestAccepted and data.onRequestAccepted()
 		end):andThen(function()
@@ -229,7 +242,7 @@ local function useGetTFActionsCallbacks(p: string, data)
 		end):catch(function()
 			data.showGenericErrorModal()
 		end)
-	end, { data, p, v8, fireAnalyticsEvent })
+	end, { data, p, v9, fireAnalyticsEvent })
 
 	local onAddTrustedFriendFromLink = React.useCallback(function()
 		if FFlagTFUpdateAnalytics then
@@ -237,7 +250,7 @@ local function useGetTFActionsCallbacks(p: string, data)
 		end
 
 		v2.addTrustedFriendFromLink(p, data.tokens or {}):andThen(function()
-			v8()
+			v9()
 		end):andThen(FFlagTCUpdateProfileCTAButton and function()
 			return data.onRequestAccepted and data.onRequestAccepted()
 		end or nil):andThen(function()
@@ -245,7 +258,7 @@ local function useGetTFActionsCallbacks(p: string, data)
 		end):catch(function()
 			data.showGenericErrorModal()
 		end)
-	end, { data, p, v8, fireAnalyticsEvent })
+	end, { data, p, v9, fireAnalyticsEvent })
 
 	local onSendTrustedConnectionRequest = React.useCallback(function()
 		if FFlagTFUpdateAnalytics then
@@ -288,7 +301,7 @@ local function useGetTFActionsCallbacks(p: string, data)
 		})
 	end
 
-	local v9 = {
+	local v10 = {
 		onOkButtonPress = onOkButtonPress,
 		onOpenVPCProloguePress = onOpenVPCProloguePress,
 		onCancelButtonPress = onCancelButtonPress,
@@ -303,8 +316,8 @@ local function useGetTFActionsCallbacks(p: string, data)
 		onAddTrustedFriendFromLinkWithVPC = nil
 	end
 
-	v9.onAddTrustedFriendFromLinkWithVPC = onAddTrustedFriendFromLinkWithVPC
-	return v9
+	v10.onAddTrustedFriendFromLinkWithVPC = onAddTrustedFriendFromLinkWithVPC
+	return v10
 end
 
 return useGetTFActionsCallbacks

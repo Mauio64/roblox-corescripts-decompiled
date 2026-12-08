@@ -100,8 +100,8 @@ function ErrorQueue:startTimer()
 	if self._renderSteppedConnection == nil then
 		self._runningTime = not self._flushImmediately and 0 or self._queueTimeLimit
 
-		self._renderSteppedConnection = RunService.renderStepped:Connect(function(p)
-			self:_onRenderStep(p)
+		self._renderSteppedConnection = RunService.RenderStepped:Connect(function(dt)
+			self:_onRenderStep(dt)
 		end)
 	end
 end

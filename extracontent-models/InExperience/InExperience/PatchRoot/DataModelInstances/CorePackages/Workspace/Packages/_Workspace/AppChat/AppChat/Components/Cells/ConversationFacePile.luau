@@ -11,8 +11,6 @@ local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 local Foundation = require(parent.Foundation)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableBlackbirdCheck = SharedFlags.FFlagEnableBlackbirdCheck
-local SharedFlags2 = require(parent.SharedFlags)
-local FFlagUserTileUnfilteredChatIndicator = SharedFlags2.FFlagUserTileUnfilteredChatIndicator
 local InlineRichText = require(parent.InlineRichText)
 local escapeRichFormatting = InlineRichText.escapeRichFormatting
 local UserProfiles = require(parent.UserProfiles)
@@ -252,13 +250,7 @@ local function ConversationFacePileInner(props)
 	end
 
 	v12.isRobloxSubscriber = isRobloxSubscriber
-	local shouldShowUnfilteredChatIndicator
-
-	if FFlagUserTileUnfilteredChatIndicator then
-		shouldShowUnfilteredChatIndicator = props.shouldShowUnfilteredChatIndicator
-	end
-
-	v12.shouldShowUnfilteredChatIndicator = shouldShowUnfilteredChatIndicator
+	v12.shouldShowUnfilteredChatIndicator = props.shouldShowUnfilteredChatIndicator
 	return createElement(userTile, v12)
 end
 

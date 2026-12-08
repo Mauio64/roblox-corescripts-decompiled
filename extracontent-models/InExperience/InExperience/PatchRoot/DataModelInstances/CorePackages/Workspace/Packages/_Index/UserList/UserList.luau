@@ -1,26 +1,21 @@
 local installReducer = require(script.Rodux.installReducer)
 local Deprecated = require(script.Deprecated)
 local Enums = require(script.Common.Enums)
+local Constants = require(script.Common.Constants)
 
 require(script.Common.Types)
 
 local UserList = {
 	["jest.config"] = nil,
 	["jest.config"] = nil,
-	["jest.config"] = nil,
-	["jest.config"] = nil,
-	["jest.config"] = nil,
-	["jest.config"] = nil,
-	["jest.config"] = nil,
-	["jest.config"] = nil,
-	["jest.config"] = script["jest.config"]
+	["jest.config"] = script["jest.config"],
+	RoduxKey = Constants.RODUX_KEY,
+	DefaultPrimaryCtaMinWidth = Constants.DEFAULT_PRIMARY_CTA_MIN_WIDTH,
+	DefaultPrimaryCtaMaxWidth = Constants.DEFAULT_PRIMARY_CTA_MAX_WIDTH,
+	installReducer = installReducer,
+	Components = Deprecated.Components,
+	Enums = Enums
 }
-local Constants = require(script.Common.Constants)
-UserList.RoduxKey = Constants.RODUX_KEY
-UserList.installReducer = installReducer
-UserList.Components = Deprecated.Components
-
-UserList.Enums = Enums
 
 local Components = require(script.Components)
 UserList.UserListHeader = Components.UserListHeader

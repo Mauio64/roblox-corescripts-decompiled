@@ -19,7 +19,9 @@ local function MessageReactionChip(props)
 		return nil
 	end
 
-	return React.createElement(Foundation.View, {
+	local createElement = React.createElement
+	local view = Foundation.View
+	local v = {
 		tag = {
 			["col align-y-bottom size-full-600"] = true,
 			["align-x-left"] = props.isIncoming,
@@ -28,12 +30,24 @@ local function MessageReactionChip(props)
 		ZIndex = 2,
 		LayoutOrder = props.layoutOrder,
 		testId = "MessageReactionChip"
-	}, {
-		ReactionChip = React.createElement(Reactions.ReactionChip, {
+	}
+	local reactionChip2
+
+	if not props.isHidden then
+		local createElement2 = React.createElement
+		local reactionChip = Reactions.ReactionChip
+
+		if props.isDisabled then
+			onActivated = nil
+		end
+
+		reactionChip2 = createElement2(reactionChip, {
 			reactionCounts = reactionCounts,
 			onActivated = onActivated
 		})
-	})
+	end
+
+	return createElement(view, v, { ReactionChip = reactionChip2 })
 end
 
 return React.memo(MessageReactionChip)

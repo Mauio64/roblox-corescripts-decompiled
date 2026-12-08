@@ -1,1 +1,6 @@
-return require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/RobloxAppEnums").ScrollMovementDirection
+local CorePackages = game:GetService("CorePackages")
+local Rodux = require(CorePackages.Packages.Rodux)
+
+return Rodux.makeActionCreator("UnlockCharacterUpdates", function()
+	return {}
+end)

@@ -1,4 +1,5 @@
-local parent = script:FindFirstAncestor("ChatUIPrimitives").Parent
+local ChatUIPrimitives = script:FindFirstAncestor("ChatUIPrimitives")
+local parent = ChatUIPrimitives.Parent
 local React = require(parent.React)
 local Foundation = require(parent.Foundation)
 local Responsive = require(parent.Responsive)
@@ -7,7 +8,9 @@ local Sizing = require(script.Parent.Parent.Sizing)
 local HeaderItem = require(script.Parent.HeaderItem)
 local MessageListClock = require(script.Parent.MessageListClock)
 local MessageListView = require(script.Parent.MessageListView)
+local MessageRenderedContext = require(script.Parent.MessageRenderedContext)
 local ObservingUserContext = require(script.Parent.ObservingUserContext)
+local FFlagExpChatMessageListFinishIntervals = require(ChatUIPrimitives.Flags.FFlagExpChatMessageListFinishIntervals)
 local useMessageListViewModel = require(script.Parent.useMessageListViewModel)
 
 local function MessageListContent(props)
@@ -43,7 +46,17 @@ local function MessageListContent(props)
 	local messageListView
 
 	if v.isMeasured then
-		messageListView = React.createElement(MessageListView, { listProps = v.listProps })
+		if FFlagExpChatMessageListFinishIntervals then
+			messageListView = React.createElement(
+				MessageRenderedContext.Provider,
+				{ value = props.onMessageRendered },
+				{
+					List = React.createElement(MessageListView, { listProps = v.listProps })
+				}
+			)
+		else
+			messageListView = React.createElement(MessageListView, { listProps = v.listProps })
+		end
 	end
 
 	v6.MessageListView = messageListView

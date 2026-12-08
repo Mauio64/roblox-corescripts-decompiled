@@ -2,6 +2,7 @@ local AuthCommon = script:FindFirstAncestor("AuthCommon")
 local parent = AuthCommon.Parent
 
 local Roact = require(parent.Roact)
+require(parent.React)
 
 local UIBlox = require(parent.UIBlox)
 local Foundation = require(parent.Foundation)
@@ -14,6 +15,10 @@ local AuthStatefulRoundCornerBorder = require(AuthCommon.Components.AuthStateful
 
 local SharedFlags = require(parent.SharedFlags)
 local GetFFlagEnableAuthStatefulTextInputUpdates = SharedFlags.GetFFlagEnableAuthStatefulTextInputUpdates
+local FFlagPasswordFieldPlaceholderColor = require(AuthCommon.Flags.FFlagPasswordFieldPlaceholderColor)
+
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagAuthTextInputHideEmptyErrorLabel = SharedFlags2.FFlagAuthTextInputHideEmptyErrorLabel
 
 local extended = Roact.PureComponent:extend(script.Name)
 
@@ -26,43 +31,48 @@ extended.defaultProps = {
 }
 
 function extended.render(p)
-	local text = p.props.text
-	local textInputType = p.props.textInputType
-	local textInputHeight = p.props.textInputHeight
-	local v = not GetFFlagEnableAuthStatefulTextInputUpdates() and 12 or p.props.textInputListPadding
+	local props = p.props
+	local text = props.text
+	local textInputType = props.textInputType
+	local textInputHeight = props.textInputHeight
+	local v = not GetFFlagEnableAuthStatefulTextInputUpdates() and 12 or props.textInputListPadding
 
-	local layoutOrder = p.props.layoutOrder
-	local borderState = p.props.borderState
-	local placeholderText = p.props.placeholderText
-	local onChangeTextCallback = p.props.onChangeTextCallback
-	local onFocused = p.props.onFocused
-	local onFocusLost = p.props.onFocusLost
-	local labelText = p.props.labelText
-	local errorText = p.props.errorText
+	local layoutOrder = props.layoutOrder
+	local borderState = props.borderState
+	local placeholderText = props.placeholderText
+	local onChangeTextCallback = props.onChangeTextCallback
+	local onFocused = props.onFocused
+	local onFocusLost = props.onFocusLost
+	local labelText = props.labelText
+	local errorText = props.errorText
 
-	local maxLength = p.props.maxLength
-	local v2 = p.props.textInputType == Enum.TextInputType.Password
+	if FFlagAuthTextInputHideEmptyErrorLabel and errorText == "" then
+		errorText = nil
+	end
 
-	return withStyle(function(props)
-		local font = props.Font.Body.Font
-		local textSize = props.Font.BaseSize * props.Font.Body.RelativeSize
-		local color = props.Theme.TextDefault.Color
-		local transparency = props.Theme.TextDefault.Transparency
-		local color2 = props.Theme.BackgroundUIContrast.Color
-		local transparency2 = props.Theme.BackgroundUIContrast.Transparency
-		local placeholderColor = props.Theme.UIDefault.Color
-		local textColor = props.Theme.TextEmphasis.Color
+	local maxLength = props.maxLength
+	local v2 = props.textInputType == Enum.TextInputType.Password
 
-		if p.props.placeholderTextColor then
-			placeholderColor = p.props.placeholderTextColor
+	return withStyle(function(props2)
+		local font = props2.Font.Body.Font
+		local textSize = props2.Font.BaseSize * props2.Font.Body.RelativeSize
+		local color = props2.Theme.TextDefault.Color
+		local transparency = props2.Theme.TextDefault.Transparency
+		local color2 = props2.Theme.BackgroundUIContrast.Color
+		local transparency2 = props2.Theme.BackgroundUIContrast.Transparency
+		local placeholderColor = props2.Theme.UIDefault.Color
+		local textColor = props2.Theme.TextEmphasis.Color
+
+		if props.placeholderTextColor then
+			placeholderColor = props.placeholderTextColor
 		end
 
-		if p.props.labelTextColor then
-			textColor = p.props.labelTextColor
+		if props.labelTextColor then
+			textColor = props.labelTextColor
 		end
 
-		if p.props.textBarColor then
-			color2 = p.props.textBarColor
+		if props.textBarColor then
+			color2 = props.textBarColor
 		end
 
 		local createElement = Roact.createElement
@@ -85,10 +95,10 @@ function extended.render(p)
 				BackgroundTransparency = 1,
 				Text = labelText,
 				TextWrapped = true,
-				FontFace = normalizeFontFace(props.Tokens.Typography.CaptionLarge.Font),
-				TextSize = props.Font.BaseSize * props.Font.CaptionHeader.RelativeSize,
+				FontFace = normalizeFontFace(props2.Tokens.Typography.CaptionLarge.Font),
+				TextSize = props2.Font.BaseSize * props2.Font.CaptionHeader.RelativeSize,
 				TextColor3 = textColor,
-				TextTransparency = props.Theme.TextEmphasis.Transparency,
+				TextTransparency = props2.Theme.TextEmphasis.Transparency,
 				TextXAlignment = Enum.TextXAlignment.Left
 			}),
 			TextBox = 0,
@@ -102,8 +112,11 @@ function extended.render(p)
 			borderState = borderState
 		}
 
-		local v6 = {
-			PasswordBox = v2 and Roact.createElement(PasswordBox, {
+		local passwordBox = v2
+
+		if passwordBox then
+			local createElement3 = Roact.createElement
+			local v6 = {
 				LayoutOrder = not GetFFlagEnableAuthStatefulTextInputUpdates() and 2 or nil,
 				Size = UDim2.new(1, 0, 1, 0),
 				Color = color2,
@@ -114,19 +127,36 @@ function extended.render(p)
 				TextXAlignment = Enum.TextXAlignment.Left,
 				Text = text,
 				PlaceholderText = placeholderText,
-				PlaceholderColor3 = placeholderColor,
+				PlaceholderColor3 = 0,
+				PlaceholderColor = 0,
 				ManualFocusRelease = false,
 				CaptureFocusOnTapStart = true,
-				onChangeText = onChangeTextCallback
-			}),
-			GenericTextBox = 0
-		}
+				onChangeText = 0
+			}
+			local placeholderColor2
+
+			if not FFlagPasswordFieldPlaceholderColor then
+				placeholderColor2 = placeholderColor
+			end
+
+			v6.PlaceholderColor3 = placeholderColor2
+			local placeholderColor3
+
+			if FFlagPasswordFieldPlaceholderColor then
+				placeholderColor3 = placeholderColor
+			end
+
+			v6.PlaceholderColor = placeholderColor3
+
+			v6.onChangeText = onChangeTextCallback
+			passwordBox = createElement3(PasswordBox, v6)
+		end
 
 		local genericTextBox = not v2
 
 		if genericTextBox then
 			local createElement3 = Roact.createElement
-			local v7 = {
+			local v6 = {
 				LayoutOrder = not GetFFlagEnableAuthStatefulTextInputUpdates() and 2 or nil,
 				Size = UDim2.new(1, 0, 1, 0),
 				Text = text,
@@ -151,24 +181,26 @@ function extended.render(p)
 			local textBoxRef
 
 			if GetFFlagEnableAuthStatefulTextInputUpdates then
-				textBoxRef = p.props.textBoxRef
+				textBoxRef = props.textBoxRef
 			end
 
-			v7.TextBoxRef = textBoxRef
-			v7.maxLength = maxLength
-			genericTextBox = createElement3(GenericTextBox, v7)
+			v6.TextBoxRef = textBoxRef
+			v6.maxLength = maxLength
+			genericTextBox = createElement3(GenericTextBox, v6)
 		end
 
-		v6.GenericTextBox = genericTextBox
-		v4.TextBox = createElement2(AuthStatefulRoundCornerBorder, v5, v6)
+		v4.TextBox = createElement2(AuthStatefulRoundCornerBorder, v5, {
+			PasswordBox = passwordBox,
+			GenericTextBox = genericTextBox
+		})
 
 		v4.ErrorText = errorText and Roact.createElement("TextLabel", {
 			LayoutOrder = 3,
 			BackgroundTransparency = 1,
 			Text = errorText,
-			TextSize = props.Font.CaptionBody.RelativeSize * props.Font.BaseSize,
-			FontFace = normalizeFontFace(props.Tokens.Typography.TitleLarge.Font),
-			TextColor3 = props.Theme.Alert.Color,
+			TextSize = props2.Font.CaptionBody.RelativeSize * props2.Font.BaseSize,
+			FontFace = normalizeFontFace(props2.Tokens.Typography.TitleLarge.Font),
+			TextColor3 = props2.Theme.Alert.Color,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			AutomaticSize = Enum.AutomaticSize.Y,
 			TextWrapped = true,

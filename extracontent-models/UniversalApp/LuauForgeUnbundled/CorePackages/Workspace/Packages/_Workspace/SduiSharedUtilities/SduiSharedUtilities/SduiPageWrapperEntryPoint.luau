@@ -33,7 +33,8 @@ local usePageEntrySnackbar = require("@game/CorePackages/Workspace/Packages/_Wor
 
 local fFlagAppPageShellScrollToTopFocus = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagAppPageShellScrollToTopFocus
 local fFlagAppPageShellScrollTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagAppPageShellScrollTelemetry
-local fFlagAppThemeHalloween2026HomeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagAppThemeHalloween2026HomeBackground
+local fFlagSduiImageShare = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiImageShare
+local module14 = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SduiSharedUtilities/ImageShare/PageEntryImageShare")
 
 local function SduiPageWrapperEntryPoint(props, p2)
 	local appPage = props.appPage
@@ -217,21 +218,15 @@ local function SduiPageWrapperEntryPoint(props, p2)
 		stickyHeaderSlot = v28,
 		composition = props.composition,
 		chrome = v32,
-		stickyBackgroundStyle = 0,
-		onScrollToEnd = 0,
-		onScrollToEndThreshold = 0,
+		stickyBackgroundStyle = props.stickyBackgroundStyle or props.backgroundStyle,
+		onScrollToEnd = props.onScrollToEnd,
+		onScrollToEndThreshold = props.onScrollToEndThreshold,
 		onRefresh = 0,
 		appEventName = 0,
 		contentTopPadding = 0,
 		stickyTopPadding = 0,
 		scrollPerformanceIntervalName = 0
 	}
-
-	local v38 = if fFlagAppThemeHalloween2026HomeBackground then props.stickyBackgroundStyle or props.backgroundStyle else props.backgroundStyle
-	v37.stickyBackgroundStyle = v38
-
-	v37.onScrollToEnd = props.onScrollToEnd
-	v37.onScrollToEndThreshold = props.onScrollToEndThreshold
 
 	if not refresh then
 		v13 = nil
@@ -242,15 +237,15 @@ local function SduiPageWrapperEntryPoint(props, p2)
 	v37.contentTopPadding = v31
 	v37.stickyTopPadding = stickyTopPadding
 
-	local v39 = if fFlagAppPageShellScrollTelemetry then props.scrollPerformanceIntervalName else nil
-	v37.scrollPerformanceIntervalName = v39
+	local v38 = if fFlagAppPageShellScrollTelemetry then props.scrollPerformanceIntervalName else nil
+	v37.scrollPerformanceIntervalName = v38
 	v35.Content = createElement2(page, v37)
 
 	v35.StateOverlay = v29
 	local element = createElement("Frame", v34, v35)
 
 	local createElement3 = React.createElement
-	local v41 = {
+	local v40 = {
 		Size = UDim2.new(1, 0, 1, 0),
 		BorderSizePixel = 0,
 		BackgroundTransparency = not props.backgroundStyle and 0 or props.backgroundStyle.Transparency,
@@ -258,20 +253,27 @@ local function SduiPageWrapperEntryPoint(props, p2)
 		ref = 0,
 		ClipsDescendants = true
 	}
-	local v42 = if props.backgroundStyle then props.backgroundStyle.Color3 else v5.Color.Surface.Surface_0.Color3
-	v41.BackgroundColor3 = v42
+	local v41 = if props.backgroundStyle then props.backgroundStyle.Color3 else v5.Color.Surface.Surface_0.Color3
+	v40.BackgroundColor3 = v41
 
-	v41.ref = v20
+	v40.ref = v20
 
-	local v43 = {
+	local v42 = {
 		UIListLayout = React.createElement("UIListLayout", {
 			FillDirection = Enum.FillDirection.Vertical,
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			HorizontalAlignment = Enum.HorizontalAlignment.Center
 		}),
 		PageBody = element,
+		PageEntryImageShare = 0,
 		SnackbarPortal = 0
 	}
+
+	local v43 = if fFlagSduiImageShare then React.createElement(module14, {
+		configKey = configKey,
+		appPage = appPage
+	}) else nil
+	v42.PageEntryImageShare = v43
 
 	local v44 = if v21 and v21.snackbarConfig then ReactRoblox.createPortal({
 		SduiSnackbarScreenGui = React.createElement(
@@ -293,8 +295,8 @@ local function SduiPageWrapperEntryPoint(props, p2)
 			}
 		)
 	}, CoreGui) else nil
-	v43.SnackbarPortal = v44
-	return createElement3("Frame", v41, v43)
+	v42.SnackbarPortal = v44
+	return createElement3("Frame", v40, v42)
 end
 
 return React.memo(React.forwardRef(SduiPageWrapperEntryPoint))

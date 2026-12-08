@@ -11,6 +11,10 @@ local FFlagEnableGameLeftMessage = SharedFlags.FFlagEnableGameLeftMessage
 local FFlagSurvBloxEventTypeEnabled = SharedFlags.FFlagSurvBloxEventTypeEnabled
 local engineFeature = game:GetEngineFeature("RbxAnalyticsServiceExposePlaySessionId")
 local isExitModalRemoved = require(RobloxGui.Modules.Settings.Flags.isExitModalRemoved)
+local FFlagErrorPromptUseLeaveGameHelper = SharedFlags.FFlagErrorPromptUseLeaveGameHelper
+local PioneerUtils = require(CorePackages.Workspace.Packages.PioneerUtils)
+local isPioneerLaunch = PioneerUtils.isPioneerLaunch
+local v = FFlagErrorPromptUseLeaveGameHelper or isPioneerLaunch()
 
 local VoiceChatCore = require(CorePackages.Workspace.Packages.VoiceChatCore)
 local fFlagVoiceVolumeControlsEnableVoiceVolumeImpressionsTelemetry = VoiceChatCore.Flags.GetFFlagVoiceVolumeControlsEnableVoiceVolumeImpressionsTelemetry()
@@ -26,7 +30,7 @@ local experienceService = ExperienceService.ExperienceService
 local SurveyEventPublisher = require(CorePackages.Workspace.Packages.OnPlatformSurveys.SurveyEventPublisher)
 local WebViewEventType = require(CorePackages.Workspace.Packages.OnPlatformSurveys.WebViewEventType)
 local CoreGuiFinalStateAnalytics = require(script:FindFirstAncestor("Settings").Analytics.CoreGuiFinalStateAnalytics)
-local v = CoreGuiFinalStateAnalytics.new()
+local v2 = CoreGuiFinalStateAnalytics.new()
 
 RobloxGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
 
@@ -40,7 +44,7 @@ local Constants = require(RobloxGui.Modules:WaitForChild("InGameMenu"):WaitForCh
 local ReactSchedulingTracker = require(RobloxGui.Modules.Common.ReactSchedulingTracker)
 local default
 
-if fFlagVoiceVolumeControlsEnableVoiceVolumeImpressionsTelemetry then
+if fFlagVoiceVolumeControlsEnableVoiceVolumeImpressionsTelemetry and not v then
 	local VoiceChatServiceManager = require(RobloxGui.Modules.VoiceChat.VoiceChatServiceManager)
 	default = VoiceChatServiceManager.default
 else
@@ -48,13 +52,23 @@ else
 end
 
 return function(flag: boolean, data)
+	local v3 = v
+
+	if v3 then
+		if data == nil then
+			v3 = false
+		else
+			v3 = data.skipSessionTelemetry == true
+		end
+	end
+
 	if FFlagEnableGameLeftMessage and not (data and data.inhibitAppRating) then
 		messageBus.publish(Constants.OnAppRatingPromptEventDescriptor, {
 			gameTime = game:getGameTime()
 		})
 	end
 
-	if GetFFlagEnableInGameMenuDurationLogger() then
+	if GetFFlagEnableInGameMenuDurationLogger() and not v3 then
 		PerfUtils.leavingGame()
 	end
 
@@ -84,15 +98,15 @@ return function(flag: boolean, data)
 	end
 
 	local analyticsTargetName = Constants.AnalyticsTargetName
-	local v2
+	local v4
 
 	if data and data.telemetryContext then
-		v2 = data.telemetryContext
+		v4 = data.telemetryContext
 	else
-		v2 = Constants.AnalyticsInGameMenuName
+		v4 = Constants.AnalyticsInGameMenuName
 	end
 
-	RbxAnalyticsService:SetRBXEventStream(analyticsTargetName, v2, Constants.AnalyticsLeaveGameName, joined)
+	RbxAnalyticsService:SetRBXEventStream(analyticsTargetName, v4, Constants.AnalyticsLeaveGameName, joined)
 
 	if flag then
 		if FFlagSurvBloxEventTypeEnabled then
@@ -109,9 +123,14 @@ return function(flag: boolean, data)
 		end
 	end
 
-	v:sendCoreGuiFinalAnalytic()
+	v2:sendCoreGuiFinalAnalytic()
 
-	if fFlagVoiceVolumeControlsEnableVoiceVolumeImpressionsTelemetry then
+	if fFlagVoiceVolumeControlsEnableVoiceVolumeImpressionsTelemetry and not v3 then
+		if v then
+			local VoiceChatServiceManager = require(RobloxGui.Modules.VoiceChat.VoiceChatServiceManager)
+			default = VoiceChatServiceManager.default
+		end
+
 		default:ReportVoiceVolumeImpressionsIfNeeded()
 	end
 

@@ -1,60 +1,159 @@
 local CorePackages = game:GetService("CorePackages")
 
-local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
-local module = require("@luauforge/bundled/dGO")
-local Promise = require(CorePackages.Packages.Promise)
+local module = require("@luauforge/bundled/eyP")
+local module2 = require("@luauforge/bundled/ezn")
+local module3 = require("@luauforge/bundled/ezg")
+local module4 = require("@luauforge/bundled/gMv")
+local UIBlox = require(CorePackages.Packages.UIBlox)
+local withStyle = UIBlox.Style.withStyle
+local module5 = require("@luauforge/bundled/gMx")
 
-local module2 = require("@luauforge/bundled/dYw")
-local module3 = require("@luauforge/bundled/dMl")
-local module4 = require("@luauforge/bundled/dGD")
+local rect = Rect.new(8, 8, 9, 9)
 
-local module5 = require("@luauforge/bundled/fLQ")
+local rect2 = Rect.new(8, 8, 9, 9)
 
-local module6 = require("@luauforge/bundled/dZA")
+local extended = module.PureComponent:extend("GenericIconButton")
 
-require("@luauforge/bundled/BF")
-require("@luauforge/bundled/dSj")
-
-local v5 = {
-	toastMessage = "Feature.Avatar.Message.AvatarRenamed",
-	isLocalized = false,
-	toastType = module4.InformationMessage
+extended.defaultProps = {
+	AnchorPoint = Vector2.new(0, 0),
+	Position = UDim2.new(0, 0, 0, 0),
+	Size = UDim2.new(1, 0, 1, 0),
+	LayoutOrder = 1,
+	isDisabled = false,
+	isChecked = false,
+	isLoading = false,
+	iconComponent = module3
 }
 
-local v6 = {
-	toastMessage = "Feature.Avatar.Message.FailedAvatarRename",
-	isLocalized = false,
-	toastType = module4.InformationMessage
-}
+function extended:init()
+	self.state = { isButtonPressed = false }
 
-local function keyMapper(p2)
-	return module2.RenameOutfitKey .. p2
-end
+	function self.onInputBegan()
+		self:setState({ isButtonPressed = true })
+	end
 
-return function(p2, p3, p4)
-	module.isType(p2, "table", "RenameOutfit thunk expects avatarEditorAnalytics to be a table")
-	module.isType(p3, "string", "RenameOutfit thunk expects id to be a string")
-	module.isType(p4, "string", "RenameOutfit thunk expects name to be a string")
-
-	return function(p5, p6)
-		local avatarEditorService = p6.avatarEditorService
-		return performFetch.Single(module2.RenameOutfitKey .. p3, function(object)
-			return Promise.new(function(callback, callback2)
-				if module5.doAESCallAndAwaitResult(
-					avatarEditorService,
-					avatarEditorService.NoPromptRenameOutfit,
-					avatarEditorService.PromptRenameOutfitCompleted,
-					p3,
-					p4
-				) == Enum.AvatarPromptResult.Success then
-					object:dispatch(module6(p3, p4))
-					object:dispatch(module3(v5))
-					callback()
-				else
-					object:dispatch(module3(v6))
-					callback2()
-				end
-			end)
-		end)(p5)
+	function self.onInputEnded()
+		self:setState({ isButtonPressed = false })
 	end
 end
+
+function extended.render(data)
+	local iconButton = data.props.appTheme.IconButton
+	local anchorPoint = data.props.AnchorPoint
+	local size = data.props.Size
+	local buttonRef = data.props.buttonRef
+	local position = data.props.Position
+	local layoutOrder = data.props.LayoutOrder
+	local iconImage = data.props.iconImage
+	local iconSize = data.props.iconSize
+	local onActivated = data.props.onActivated
+	local isDisabled = data.props.isDisabled
+	local v5 = data.props.isChecked
+	local v6 = data.props.isLoading
+	local v7 = not v6
+
+	local v8 = data.state.isButtonPressed
+
+	local v9 = iconButton.Border.Off
+	local v10 = iconButton.Fill.Off
+	local v11 = iconButton.Icon.Off
+
+	local withNewThemeProvider = data.props.withNewThemeProvider
+
+	return withStyle(function(p2)
+		if isDisabled then
+			v9 = iconButton.Border.Disabled
+			v10 = iconButton.Fill.Disabled
+			v11 = iconButton.Icon.Disabled
+			v8 = false
+			v5 = false
+			v6 = false
+		end
+
+		if v5 then
+			v9 = iconButton.Border.On
+			v10 = iconButton.Fill.On
+			v11 = iconButton.Icon.On
+		end
+
+		if v6 then
+			v9 = iconButton.Border.Loading
+			v10 = iconButton.Fill.Loading
+			v11 = iconButton.Icon.Loading
+		end
+
+		if v8 and v7 then
+			v9 = iconButton.Border.OnPress
+			v10 = iconButton.Fill.OnPress
+			v11 = iconButton.Icon.OnPress
+		end
+
+		if withNewThemeProvider then
+			v10.Transparency = 1
+			v9.Color = p2.Theme.SecondaryDefault.Color
+			v11.Color = p2.Theme.SecondaryDefault.Color
+
+			if v5 then
+				v11.Color = p2.Theme.ContextualPrimaryDefault.Color
+			end
+
+			if v8 and v7 then
+				v11.Color = p2.Theme.ContextualPrimaryDefault.Color
+			end
+		end
+
+		local v12 = module3
+
+		if data.props.iconComponent then
+			v12 = data.props.iconComponent
+		end
+
+		return module.createElement(module2, {
+			BorderSizePixel = 0,
+			BackgroundTransparency = 1,
+			AnchorPoint = anchorPoint,
+			Size = size,
+			Position = position,
+			Image = "LuaApp/buttons/buttonFill",
+			ScaleType = Enum.ScaleType.Slice,
+			SliceCenter = rect2,
+			ImageTransparency = v10.Transparency,
+			ImageColor3 = v10.Color,
+			LayoutOrder = layoutOrder,
+			ClipsDescendants = false,
+			[module.Event.Activated] = v7 and onActivated or nil,
+			[module.Event.InputBegan] = data.onInputBegan,
+			[module.Event.InputEnded] = data.onInputEnded,
+			[module.Ref] = buttonRef
+		}, {
+			Border = module.createElement(module3, {
+				Size = UDim2.new(1, 0, 1, 0),
+				BorderSizePixel = 0,
+				BackgroundTransparency = 1,
+				ImageTransparency = v9.Transparency,
+				ImageColor3 = v9.Color,
+				Image = "LuaApp/buttons/buttonStroke",
+				ScaleType = Enum.ScaleType.Slice,
+				SliceCenter = rect
+			}, {
+				Icon = module.createElement(v12, {
+					Size = iconSize,
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.new(0.5, 0, 0.5, 0),
+					BorderSizePixel = 0,
+					BackgroundTransparency = 1,
+					Image = iconImage,
+					ImageTransparency = v11.Transparency,
+					ImageColor3 = v11.Color
+				})
+			}),
+			ShimmerAnimation = v6 and module.createElement(module4, {
+				Size = UDim2.new(1, 0, 1, 0),
+				Position = UDim2.new(0, 0, 0, 0),
+				shimmerSpeed = 1.5
+			})
+		})
+	end)
+end
+
+return (module5(extended))

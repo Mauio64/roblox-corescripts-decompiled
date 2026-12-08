@@ -14,7 +14,7 @@ local Responsive = require("@game/CorePackages/Workspace/Packages/_Workspace/Pro
 local CachedPolicyService = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/CachedPolicyService")
 
 local LoadingScreenView = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/LoadingScreenView")
-local fFlagEnableTiltLoadingScreen = require("@game/CorePackages/Workspace/Packages/_Workspace/ProgressLoading/SharedFlags").FFlagEnableTiltLoadingScreen
+local isTiltLoadingScreenEnabled = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/TiltLoadingScreen/isTiltLoadingScreenEnabled")
 local GetDeferredAssetStore = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/Stores/GetDeferredAssetStore")
 local PregameOverride = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/Stores/PregameOverride")
 local getJoiningPlace = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/getJoiningPlace")
@@ -91,7 +91,7 @@ local function PreGameLoadingScreen(p2)
 
 	local state, setState = React.useState(nil)
 	React.useEffect(function()
-		if fFlagEnableTiltLoadingScreen then
+		if isTiltLoadingScreenEnabled() then
 			return
 		end
 
@@ -117,7 +117,7 @@ local function PreGameLoadingScreen(p2)
 
 	local state2, setState2 = React.useState(0)
 	React.useEffect(function()
-		if fFlagEnableTiltLoadingScreen then
+		if isTiltLoadingScreenEnabled() then
 			return
 		end
 
@@ -142,7 +142,7 @@ local function PreGameLoadingScreen(p2)
 
 	local state3, setState3 = React.useState(false)
 	React.useEffect(function()
-		if fFlagEnableTiltLoadingScreen then
+		if isTiltLoadingScreenEnabled() then
 			return
 		end
 
@@ -172,7 +172,7 @@ local function PreGameLoadingScreen(p2)
 		return React.createElement(PregameOverrideScreen, { override = v8 })
 	end
 
-	if fFlagEnableTiltLoadingScreen then
+	if isTiltLoadingScreenEnabled() then
 		local TiltLoadingScreenContainer = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/TiltLoadingScreen/TiltLoadingScreenContainer")
 		return React.createElement(TiltLoadingScreenContainer, {
 			key = tostring(v6),

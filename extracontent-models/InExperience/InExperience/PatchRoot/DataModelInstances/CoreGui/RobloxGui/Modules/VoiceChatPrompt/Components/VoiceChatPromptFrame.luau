@@ -50,6 +50,7 @@ local GetFFlagSupportGamepadNavInVoiceModals = Flags.GetFFlagSupportGamepadNavIn
 local GetFIntVoiceToxicityToastDurationSeconds = require(RobloxGui.Modules.Flags.GetFIntVoiceToxicityToastDurationSeconds)
 local defineFastFlag = game:DefineFastFlag("VoiceChatOnlyReportVoiceBans", false)
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagAgeCheckJoinIntentUnmutes = SharedFlags.FFlagAgeCheckJoinIntentUnmutes
 local GetFFlagShowDevicePermissionsModal = SharedFlags.GetFFlagShowDevicePermissionsModal
 
 local engineFeature = game:GetEngineFeature("RbxAnalyticsServiceExposePlaySessionId")
@@ -62,6 +63,7 @@ local VoiceNudgeUseNewDACopy = require(script.Parent.Parent.Parent.VoiceChat.Hel
 local defineFastFlag2 = game:DefineFastFlag("VoiceNudgeUseNewConfirmButton", false)
 
 local FFlagVoiceVolumeControlsEnableNotAudibleVoiceChatVolumeToast = require(script.Parent.Parent.Parent.VoiceChat.Flags.FFlagVoiceVolumeControlsEnableNotAudibleVoiceChatVolumeToast)
+local FFlagMicPrivacyToastInformative = require(RobloxGui.Modules.VoiceChat.Flags.FFlagMicPrivacyToastInformative)
 
 local RobloxTranslator = require(CorePackages.Workspace.Packages.RobloxTranslator)
 
@@ -72,7 +74,7 @@ local localization = InExperienceLocales.Localization.new(LocalizationService.Ro
 local color = Color3.fromRGB(255, 255, 255)
 local color2 = Color3.fromRGB(220, 220, 220)
 
-local function formatMicPromptText(p, p2)
+local function formatMicPromptText(p, p2) -- 1 equivalent call inferred from this helper
 	if not getFFlagMicConsumerRegistry() then
 		return nil
 	end
@@ -125,20 +127,10 @@ local function getMicPermissionDeniedSubtitle()
 end
 
 local function getMicFirstUnmutePrivacySubtitle()
-	if not getFFlagMicConsumerRegistry() then
-		return nil
-	end
-
-	local v = "Feature.SettingsHub.Prompt.Subtitle.MicFirstUnmutePrivacy"
-	local success, result = pcall(function()
-		return localization:Format(v)
-	end)
-
-	if success then
-		return result
-	end
-
-	return "We process and then delete your audio. Tap to view our privacy policy."
+	return formatMicPromptText( -- inferred equivalent call
+		FFlagMicPrivacyToastInformative and "Feature.SettingsHub.Prompt.Subtitle.MicActivePrivacyInfo" or "Feature.SettingsHub.Prompt.Subtitle.MicFirstUnmutePrivacy",
+		FFlagMicPrivacyToastInformative and "We process and then delete your audio per our privacy policy." or "We process and then delete your audio. Tap to view our privacy policy."
+	)
 end
 
 Roact.PureComponent:extend("VoiceChatPromptFrame")
@@ -420,7 +412,44 @@ local function ShouldShowSecondaryButton(promptType) -- 1 equivalent call inferr
 		or GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2() and promptType == PromptType.VoiceToxicityModalV2
 end
 
+local v16
+
+if FFlagAgeCheckJoinIntentUnmutes then
+	v16 = setmetatable({}, { __mode = "k" })
+else
+	v16 = nil
+end
+
+local function getToastDurationSeconds(p: string)
+	if
+		p == PromptType.VoiceToxicityToast
+		or GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2() and p == PromptType.VoiceToxicityToastV2
+	then
+		return GetFIntVoiceToxicityToastDurationSeconds()
+	end
+
+	if p == PromptType.JoinedVoiceToast then
+		return GetFIntVoiceJoinM3ToastDurationSeconds()
+	end
+
+	return 3
+end
+
 local function promptSignalCallback(object, promptType)
+	if FFlagAgeCheckJoinIntentUnmutes and promptType == PromptType.MicFirstUnmutePrivacy then
+		local voiceChatServiceManager = object.props.VoiceChatServiceManager or object
+		local v17 = (v16[voiceChatServiceManager] or 0) - os.clock()
+
+		if v17 > 0 then
+			task.delay(v17, function()
+				if not object.isUnmounting then
+					promptSignalCallback(object, promptType)
+				end
+			end)
+			return
+		end
+	end
+
 	if PromptTypeIsBan(promptType) then -- inferred equivalent call
 		if object.props.Analytics then
 			object.props.Analytics:reportBanMessageEvent("Shown")
@@ -432,14 +461,14 @@ local function promptSignalCallback(object, promptType)
 	end
 
 	if IsVoiceConsentModal(promptType) and object.props.Analytics then -- inferred equivalent call
-		local v16 = not engineFeature and "" or RbxAnalyticsService:GetPlaySessionId()
+		local v17 = not engineFeature and "" or RbxAnalyticsService:GetPlaySessionId()
 
 		object.props.Analytics:reportInExpConsent(
 			"shown",
 			object.props.VoiceChatServiceManager.inExpUpsellEntrypoint,
 			game.GameId,
 			game.PlaceId,
-			v16
+			v17
 		)
 	end
 
@@ -463,21 +492,22 @@ local function promptSignalCallback(object, promptType)
 			toastSubtitle = nil
 		end
 
-		local v16 = object.props.bannedUntil
+		local v17 = object.props.bannedUntil
 
 		if FFlagVoiceChatBanDurationUseServerTime then
-			v16 = object.props.bannedUntil and formatBannedUntilDate(object.props.bannedUntil.absoluteSeconds) -- inferred equivalent call
+			v17 = object.props.bannedUntil and formatBannedUntilDate(object.props.bannedUntil.absoluteSeconds) -- inferred equivalent call
 		end
 
 		if typeof(toastTitle) == "function" then
-			toastTitle = toastTitle(v16)
+			toastTitle = toastTitle(v17)
 		end
 
 		if typeof(toastSubtitle) == "function" then
-			toastSubtitle = toastSubtitle(v16)
+			toastSubtitle = toastSubtitle(v17)
 		end
 
 		local fn
+		local v18 = false
 		local iconImage
 
 		if getFFlagMicConsumerRegistry() and promptType == PromptType.MicPermissionDenied then
@@ -492,9 +522,9 @@ local function promptSignalCallback(object, promptType)
 					microphone = settingsRoute.Microphone
 				end
 
-				local v17, v18 = default:supportsSwitchToSettingsApp(microphone):await()
+				local v19, v20 = default:supportsSwitchToSettingsApp(microphone):await()
 
-				if v17 and v18 then
+				if v19 and v20 then
 					default:switchToSettingsApp(microphone):catch(function() end)
 				end
 			end
@@ -503,6 +533,10 @@ local function promptSignalCallback(object, promptType)
 			fn = function()
 				local LinkingProtocol = require(CorePackages.Workspace.Packages.LinkingProtocol)
 				LinkingProtocol.LinkingProtocol.default:openURL("https://en.help.roblox.com/hc/articles/115004630823"):catch(function() end)
+			end
+
+			if FFlagMicPrivacyToastInformative then
+				v18 = true
 			end
 		elseif promptType == PromptType.UpdateOnAutoJoinToast then
 			iconImage = Images["icons/controls/microphone"]
@@ -525,38 +559,57 @@ local function promptSignalCallback(object, promptType)
 				iconImage = iconImage,
 				toastTitle = toastTitle,
 				toastSubtitle = toastSubtitle,
-				onActivated = fn or function()
+				onActivated = not v18 and (fn or function()
 					if object.props.onPrimaryActivated then
 						object.props.onPrimaryActivated()
 					end
-				end,
+				end) or nil,
 				onDismissed = function() end
 			}
 		})
+
+		if FFlagAgeCheckJoinIntentUnmutes then
+			local voiceChatServiceManager = object.props.VoiceChatServiceManager or object
+			local v19 = v16
+			local v20 = os.clock() + 0.5
+			local v21
+
+			if
+				promptType == PromptType.VoiceToxicityToast
+				or GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2()
+				and promptType == PromptType.VoiceToxicityToastV2
+			then
+				v21 = GetFIntVoiceToxicityToastDurationSeconds()
+			else
+				v21 = promptType ~= PromptType.JoinedVoiceToast and 3 or GetFIntVoiceJoinM3ToastDurationSeconds()
+			end
+
+			v19[voiceChatServiceManager] = v20 + v21
+		end
 
 		if ShouldShowBannedUntil(promptType) then -- inferred equivalent call
 			local banEnd
 
 			if FFlagVoiceChatBanDurationUseServerTime then
-				local v17 = GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2()
+				local v19 = GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2()
 					and promptType == PromptType.VoiceChatSuspendedTemporaryBV2
 
-				local v18 = promptType == PromptType.VoiceChatSuspendedTemporaryB or v17
+				local v20 = promptType == PromptType.VoiceChatSuspendedTemporaryB or v19
 				local minutes = object.props.bannedUntil.minutes
 
-				if v18 then
+				if v20 then
 					if minutes >= 1 then
-						v18 = minutes <= 60
+						v20 = minutes <= 60
 					else
-						v18 = false
+						v20 = false
 					end
 				end
 
-				if v18 and v17 then
+				if v20 and v19 then
 					banEnd = RobloxTranslator:FormatByKey("Feature.SettingsHub.Prompt.XMinuteSuspensionV2", {
 						banDurationInMinutes = minutes
 					})
-				elseif v18 then
+				elseif v20 then
 					banEnd = RobloxTranslator:FormatByKey("Feature.SettingsHub.Prompt.XMinuteSuspension", {
 						banDurationInMinutes = minutes
 					})
@@ -593,7 +646,7 @@ end
 
 local extended = Roact.PureComponent:extend("VoiceChatPromptFrame")
 local strictInterface = t.strictInterface
-local v16 = {
+local v17 = {
 	promptSignal = t.optional(t.RBXScriptSignal),
 	errorText = t.optional(t.string),
 	bannedUntil = 0,
@@ -613,31 +666,31 @@ local v16 = {
 	lastInput = 0
 }
 local optional = t.optional
-local v17
+local v18
 
 if FFlagVoiceChatBanDurationUseServerTime then
-	v17 = t.interface({ minutes = t.number, absoluteSeconds = t.number })
+	v18 = t.interface({ minutes = t.number, absoluteSeconds = t.number })
 else
-	v17 = t.string
+	v18 = t.string
 end
 
-v16.bannedUntil = optional(v17)
+v17.bannedUntil = optional(v18)
 
-v16.onContinueFunc = t.optional(t.callback)
-v16.onPrimaryActivated = t.optional(t.callback)
-v16.onSecondaryActivated = t.optional(t.callback)
-v16.onReadyForSignal = t.optional(t.callback)
-v16.Analytics = t.optional(t.table)
-v16.VoiceChatServiceManager = t.optional(t.table)
-v16.showNewContent = t.optional(t.boolean)
-v16.showCheckbox = t.optional(t.boolean)
-v16.showDataConsentToast = t.optional(t.boolean)
-v16.policyMapper = t.optional(t.callback)
-v16.appStyle = validateStyle
-v16.settingsAppAvailable = t.optional(t.boolean)
-v16.UserInputService = t.optional(t.table)
-v16.lastInput = t.optional(t.string)
-extended.validateProps = strictInterface(v16)
+v17.onContinueFunc = t.optional(t.callback)
+v17.onPrimaryActivated = t.optional(t.callback)
+v17.onSecondaryActivated = t.optional(t.callback)
+v17.onReadyForSignal = t.optional(t.callback)
+v17.Analytics = t.optional(t.table)
+v17.VoiceChatServiceManager = t.optional(t.table)
+v17.showNewContent = t.optional(t.boolean)
+v17.showCheckbox = t.optional(t.boolean)
+v17.showDataConsentToast = t.optional(t.boolean)
+v17.policyMapper = t.optional(t.callback)
+v17.appStyle = validateStyle
+v17.settingsAppAvailable = t.optional(t.boolean)
+v17.UserInputService = t.optional(t.table)
+v17.lastInput = t.optional(t.string)
+extended.validateProps = strictInterface(v17)
 
 function extended:init()
 	self.promptStyle = { Theme = self.props.appStyle.Theme, Font = self.props.appStyle.Font }
@@ -671,8 +724,8 @@ function extended:init()
 		end
 	end
 
-	function self.promptSignalCallback(promptType)
-		promptSignalCallback(self, promptType)
+	function self.promptSignalCallback(p)
+		promptSignalCallback(self, p)
 	end
 
 	function self.closeVoiceBanPrompt()
@@ -683,13 +736,13 @@ function extended:init()
 		end
 
 		ContextActionService:UnbindCoreAction("CloseVoiceBanPrompt")
-		local v18 = self.state.promptType == PromptType.VoiceChatSuspendedTemporaryB
-		local v19 = GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2()
+		local v19 = self.state.promptType == PromptType.VoiceChatSuspendedTemporaryB
+		local v20 = GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2()
 			and VoiceNudgeUseNewDACopy()
 			and self.state.promptType == PromptType.VoiceChatSuspendedTemporaryBV2
 
 		if defineFastFlag then
-			if PromptTypeIsBan(self.state.promptType) and not (v18 or v19) then -- inferred equivalent call
+			if PromptTypeIsBan(self.state.promptType) and not (v19 or v20) then -- inferred equivalent call
 				if self.props.Analytics then
 					self.props.Analytics:reportBanMessageEvent("Acknowledged")
 				end
@@ -698,7 +751,7 @@ function extended:init()
 					self.props.VoiceChatServiceManager:reportBanMessage("Acknowledged")
 				end
 			end
-		elseif not (v18 or v19) then
+		elseif not (v19 or v20) then
 			if self.props.Analytics then
 				self.props.Analytics:reportBanMessageEvent("Acknowledged")
 			end
@@ -740,20 +793,20 @@ function extended.render(props)
 	end
 
 	local modalNudge = IsModalNudge(props.state.promptType) -- inferred equivalent call
-	local v18 = props.state.promptType == PromptType.VoiceToxicityToast
+	local v19 = props.state.promptType == PromptType.VoiceToxicityToast
 		or GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2()
 		and props.state.promptType == PromptType.VoiceToxicityToastV2
 
-	local v19 = props.state.promptType == PromptType.VoiceChatSuspendedTemporaryB
-	local v20 = GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2()
+	local v20 = props.state.promptType == PromptType.VoiceChatSuspendedTemporaryB
+	local v21 = GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2()
 		and VoiceNudgeUseNewDACopy()
 		and props.state.promptType == PromptType.VoiceChatSuspendedTemporaryBV2
-	local v21 = GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2()
+	local v22 = GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2()
 		and VoiceNudgeUseNewDACopy()
 		and (props.state.promptType == PromptType.VoiceToxicityModalV2 or props.state.promptType == PromptType.VoiceChatSuspendedTemporaryBV2)
 
 	local voiceConsentModal = IsVoiceConsentModal(props.state.promptType) -- inferred equivalent call
-	local v22 = GetFFlagShowDevicePermissionsModal() and IsDevicePermissionsModal(props.state.promptType) -- inferred equivalent call
+	local v23 = GetFFlagShowDevicePermissionsModal() and IsDevicePermissionsModal(props.state.promptType) -- inferred equivalent call
 	local y = Enum.AutomaticSize.Y
 
 	local promptType = props.state.promptType
@@ -766,55 +819,55 @@ function extended.render(props)
 	then
 		local toastTitle = props.state.toastContent.toastTitle
 		local font = props.promptStyle.Font.Header1.Font
-		local v23 = 20 + GetTextSize(
+		local v24 = 20 + GetTextSize(
 			toastTitle,
 			props.promptStyle.Font.Header1.RelativeSize * props.promptStyle.Font.BaseSize,
 			font,
 			Vector2.new(325, 1e999),
 			{ addTemporaryPadding = false }
 		).Y
-		local v24
+		local v25
 
 		if
 			FFlagVoiceChatBanDurationUseServerTime
-			or v19
-			or GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2() and v20
+			or v20
+			or GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2() and v21
 		then
-			v24 = props.state.banEnd
+			v25 = props.state.banEnd
 		else
-			v24 = formatByKey2 .. props.state.banEnd
+			v25 = formatByKey2 .. props.state.banEnd
 		end
 
-		local v25
+		local v26
 
 		if props.state.banEnd == "" then
-			v25 = props.state.toastContent.toastSubtitle .. props.state.banEnd
+			v26 = props.state.toastContent.toastSubtitle .. props.state.banEnd
 		else
-			v25 = "<b>" .. v24 .. "</b><br />" .. props.state.toastContent.toastSubtitle
+			v26 = "<b>" .. v25 .. "</b><br />" .. props.state.toastContent.toastSubtitle
 		end
 
-		local text = errorText or v25
+		local text = errorText or v26
 		local font2 = props.promptStyle.Font.Body.Font
-		local v26 = props.promptStyle.Font.Body.RelativeSize * props.promptStyle.Font.BaseSize
-		local v27 = 20 + GetTextSize(text, v26, font2, Vector2.new(325, 1e999), {
+		local v27 = props.promptStyle.Font.Body.RelativeSize * props.promptStyle.Font.BaseSize
+		local v28 = 20 + GetTextSize(text, v27, font2, Vector2.new(325, 1e999), {
 			addTemporaryPadding = false
 		}).Y
 
-		if v19 or v20 then
-			v27 += 20
+		if v20 or v21 then
+			v28 += 20
 		end
 
 		local text2
 
-		if v19 then
+		if v20 then
 			text2 = formatByKey6
-		elseif GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2() and v20 then
+		elseif GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2() and v21 then
 			text2 = v14
 		else
 			text2 = formatByKey
 		end
 
-		local v28 = 20 + GetTextSize(text2, v26, font2, Vector2.new(325, 1e999), {
+		local v29 = 20 + GetTextSize(text2, v27, font2, Vector2.new(325, 1e999), {
 			addTemporaryPadding = false
 		}).Y
 
@@ -825,17 +878,17 @@ function extended.render(props)
 			stop = Enum.SelectionBehavior.Stop
 		end
 
-		local v29 = GetFFlagSupportGamepadNavInVoiceModals() and true or nil
+		local v30 = GetFFlagSupportGamepadNavInVoiceModals() and true or nil
 		local confirmButton
 
 		if defineFastFlag2 then
 			local createElement = Roact.createElement
-			local v30 = {}
-			v30.Size = UDim2.new(1, -5, 0, 48)
-			v30.LayoutOrder = 1
+			local v31 = {}
+			v31.Size = UDim2.new(1, -5, 0, 48)
+			v31.LayoutOrder = 1
 			local text3
 
-			if GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2() and VoiceNudgeUseNewDACopy() and v20 then
+			if GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2() and VoiceNudgeUseNewDACopy() and v21 then
 				text3 = v13
 			elseif
 				GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2()
@@ -850,30 +903,30 @@ function extended.render(props)
 				text3 = formatByKey3
 			end
 
-			v30.Text = text3
+			v31.Text = text3
 
-			v30[Roact.Event.Activated] = props.handlePrimayActivated
-			v30[Roact.Event.MouseEnter] = function(p)
+			v31[Roact.Event.Activated] = props.handlePrimayActivated
+			v31[Roact.Event.MouseEnter] = function(p)
 				p.BackgroundColor3 = color2
 			end
-			v30[Roact.Event.MouseLeave] = function(p)
+			v31[Roact.Event.MouseLeave] = function(p)
 				p.BackgroundColor3 = color
 			end
-			v30.Selectable = v29
-			v30.BackgroundColor3 = color
-			v30.BackgroundTransparency = 0
-			v30.TextColor3 = Color3.fromRGB(0, 0, 0)
-			v30.BorderSizePixel = 0
-			v30.AutoButtonColor = false
+			v31.Selectable = v30
+			v31.BackgroundColor3 = color
+			v31.BackgroundTransparency = 0
+			v31.TextColor3 = Color3.fromRGB(0, 0, 0)
+			v31.BorderSizePixel = 0
+			v31.AutoButtonColor = false
 
-			v30.Font = Enum.Font.BuilderSansBold
-			v30.TextSize = 20
-			confirmButton = createElement("TextButton", v30, {
+			v31.Font = Enum.Font.BuilderSansBold
+			v31.TextSize = 20
+			confirmButton = createElement("TextButton", v31, {
 				Corner = Roact.createElement("UICorner", { CornerRadius = UDim.new(0, 8) })
 			})
 		else
 			local createElement = Roact.createElement
-			local v30 = {
+			local v31 = {
 				buttonType = ButtonType.PrimarySystem,
 				layoutOrder = 1,
 				size = UDim2.new(1, -5, 0, 48),
@@ -883,7 +936,7 @@ function extended.render(props)
 			}
 			local text3
 
-			if GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2() and VoiceNudgeUseNewDACopy() and v20 then
+			if GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2() and VoiceNudgeUseNewDACopy() and v21 then
 				text3 = v13
 			elseif
 				GetFFlagVoiceChatDisruptiveVoiceNudgeEnableVariant2()
@@ -898,22 +951,22 @@ function extended.render(props)
 				text3 = formatByKey3
 			end
 
-			v30.text = text3
+			v31.text = text3
 
-			v30.onActivated = props.handlePrimayActivated
-			v30.Selectable = v29
-			confirmButton = createElement(Button, v30)
+			v31.onActivated = props.handlePrimayActivated
+			v31.Selectable = v30
+			confirmButton = createElement(Button, v31)
 		end
 
 		local createElement = Roact.createElement
-		local v30 = {
+		local v31 = {
 			DisplayOrder = 8,
 			IgnoreGuiInset = true,
 			OnTopOfCoreBlur = true,
 			Enabled = props.state.showPrompt,
 			ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 		}
-		local v31 = {
+		local v32 = {
 			Overlay = Roact.createElement("TextButton", {
 				AutoButtonColor = false,
 				BackgroundColor3 = props.promptStyle.Theme.Overlay.Color,
@@ -927,7 +980,7 @@ function extended.render(props)
 
 		local createElement2 = Roact.createElement
 		local imageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
-		local v32 = {
+		local v41 = {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundTransparency = 1,
 			Image = Assets.Images.RoundedRect.Image,
@@ -935,14 +988,14 @@ function extended.render(props)
 			ImageTransparency = props.promptStyle.Theme.BackgroundUIDefault.Transparency,
 			Position = UDim2.new(0.5, 0, 0.5, 0),
 			ScaleType = Assets.Images.RoundedRect.ScaleType,
-			Size = UDim2.new(0, 365, 0, 55 + v23 + 1 + v27 + 14 + v28 + 36 + 40),
+			Size = UDim2.new(0, 365, 0, 55 + v24 + 1 + v28 + 14 + v29 + 36 + 40),
 			AutomaticSize = y,
 			SliceCenter = Assets.Images.RoundedRect.SliceCenter,
 			SelectionBehaviorDown = stop,
 			SelectionBehaviorLeft = stop,
 			SelectionBehaviorRight = stop,
 			SelectionBehaviorUp = stop,
-			SelectionGroup = v29,
+			SelectionGroup = v30,
 			ref = 0
 		}
 		local ref
@@ -951,8 +1004,8 @@ function extended.render(props)
 			ref = props.ref
 		end
 
-		v32.ref = ref
-		local v42 = {
+		v41.ref = ref
+		local v43 = {
 			Padding = Roact.createElement("UIPadding", {
 				PaddingTop = UDim.new(0, 20),
 				PaddingBottom = UDim.new(0, 20),
@@ -978,7 +1031,7 @@ function extended.render(props)
 				{
 					BackgroundTransparency = 1,
 					LayoutOrder = 2,
-					Size = UDim2.new(1, 0, 0, v23),
+					Size = UDim2.new(1, 0, 0, v24),
 					AutomaticSize = y
 				},
 				{
@@ -1005,7 +1058,7 @@ function extended.render(props)
 			}),
 			BodyTextContainer = Roact.createElement(
 				"Frame",
-				{ BackgroundTransparency = 1, LayoutOrder = 5, Size = UDim2.new(1, 0, 0, v27) },
+				{ BackgroundTransparency = 1, LayoutOrder = 5, Size = UDim2.new(1, 0, 0, v28) },
 				{
 					BodyText = Roact.createElement(UIBlox.App.Text.StyledTextLabel, {
 						fontStyle = props.promptStyle.Font.Body,
@@ -1026,7 +1079,7 @@ function extended.render(props)
 				{
 					BackgroundTransparency = 1,
 					LayoutOrder = 7,
-					Size = UDim2.new(1, 0, 0, v28),
+					Size = UDim2.new(1, 0, 0, v29),
 					AutomaticSize = y
 				},
 				{
@@ -1048,14 +1101,14 @@ function extended.render(props)
 		}
 
 		local createElement3 = Roact.createElement
-		local v44 = {
+		local v45 = {
 			BackgroundTransparency = 1,
 			LayoutOrder = 9,
 			Size = UDim2.new(1, 0, 0, 36),
 			AutomaticSize = y
 		}
 
-		local v45 = {
+		local v46 = {
 			Layout = Roact.createElement("UIListLayout", {
 				FillDirection = Enum.FillDirection.Vertical,
 				HorizontalAlignment = Enum.HorizontalAlignment.Center,
@@ -1070,7 +1123,7 @@ function extended.render(props)
 		if secondaryButton then
 			local createElement4 = Roact.createElement
 			local linkButton = UIBlox.App.Button.LinkButton
-			local v46 = {
+			local v47 = {
 				layoutOrder = defineFastFlag2 and 2 or 1,
 				size = UDim2.new(1, -5, 0, 36),
 				text = 0,
@@ -1078,21 +1131,21 @@ function extended.render(props)
 				colorStyleHover = "TextMuted",
 				onActivated = 0
 			}
-			local text3 = if v21 then v15 else formatByKey5
-			v46.text = text3
+			local text3 = if v22 then v15 else formatByKey5
+			v47.text = text3
 
-			v46.onActivated = props.handleSecondaryActivated
-			secondaryButton = createElement4(linkButton, v46)
+			v47.onActivated = props.handleSecondaryActivated
+			secondaryButton = createElement4(linkButton, v47)
 		end
 
-		v45.SecondaryButton = secondaryButton
-		v42.ButtonContainer = createElement3("Frame", v44, v45)
-		v31.DialogMainFrame = createElement2(imageSetLabel, v32, v42)
-		local inGameMenuInformationalDialog = createElement("ScreenGui", v30, v31)
+		v46.SecondaryButton = secondaryButton
+		v43.ButtonContainer = createElement3("Frame", v45, v46)
+		v32.DialogMainFrame = createElement2(imageSetLabel, v41, v43)
+		local inGameMenuInformationalDialog = createElement("ScreenGui", v31, v32)
 
-		if v22 then
+		if v23 then
 			local createElement4 = Roact.createElement
-			local v47 = {
+			local v48 = {
 				titleText = v[props.state.promptType],
 				bodyText = v7[props.state.promptType],
 				handlePrimaryActivated = props.handlePrimayActivated,
@@ -1112,20 +1165,20 @@ function extended.render(props)
 				userInputService = props.props.UserInputService
 			end
 
-			v47.UserInputService = userInputService
+			v48.UserInputService = userInputService
 			local ref2
 
 			if GetFFlagSupportGamepadNavInVoiceModals() then
 				ref2 = props.ref
 			end
 
-			v47.ref = ref2
-			inGameMenuInformationalDialog = createElement4(DevicePermissionsModal, v47)
+			v48.ref = ref2
+			inGameMenuInformationalDialog = createElement4(DevicePermissionsModal, v48)
 		end
 
 		if voiceConsentModal then
 			local createElement4 = Roact.createElement
-			local v47 = {
+			local v48 = {
 				titleText = v[props.state.promptType],
 				bodyText = v7[props.state.promptType],
 				handlePrimaryActivated = props.handlePrimayActivated,
@@ -1142,8 +1195,8 @@ function extended.render(props)
 				ref2 = props.ref
 			end
 
-			v47.ref = ref2
-			inGameMenuInformationalDialog = createElement4(VoiceChatConsentModal, v47)
+			v48.ref = ref2
+			inGameMenuInformationalDialog = createElement4(VoiceChatConsentModal, v48)
 		end
 
 		return (Roact.createElement(Roact.Portal, { target = CoreGui }, {
@@ -1165,7 +1218,7 @@ function extended.render(props)
 
 		local duration
 
-		if v18 then
+		if v19 then
 			duration = GetFIntVoiceToxicityToastDurationSeconds()
 		else
 			duration = props.state.promptType ~= PromptType.JoinedVoiceToast and 3
@@ -1198,7 +1251,7 @@ function extended.render(props)
 		else
 			local createElement2 = Roact.createElement
 
-			if v18 then
+			if v19 then
 				duration = GetFIntVoiceToxicityToastDurationSeconds()
 			end
 
@@ -1237,6 +1290,12 @@ function extended.didUpdate(data)
 	end
 end
 
+function extended:willUnmount()
+	if FFlagAgeCheckJoinIntentUnmutes then
+		self.isUnmounting = true
+	end
+end
+
 function extended.didMount(p)
 	if p.props.onReadyForSignal then
 		p.props.onReadyForSignal()
@@ -1257,7 +1316,7 @@ function extended.didMount(p)
 	)
 end
 
-local v18 = InGameMenuPolicy.connect(function(p, _)
+local v19 = InGameMenuPolicy.connect(function(p, _)
 	return {
 		showNewContent = p.getGameInfoShowChatFeatures(),
 		showCheckbox = p.getDisplayCheckboxInVoiceConsent(),
@@ -1281,7 +1340,7 @@ local function WrappedVoiceChatPromptFrame(p)
 		lastInput = nil
 	end
 
-	return createElement(v18, join(p, { appStyle = appStyle, lastInput = lastInput }))
+	return createElement(v19, join(p, { appStyle = appStyle, lastInput = lastInput }))
 end
 
 return function(p)

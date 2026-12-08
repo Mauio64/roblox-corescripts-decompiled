@@ -13,7 +13,6 @@ local useTokens = Foundation.Hooks.useTokens
 local LayoutValuesContext = require(script.Parent.LayoutValuesContext)
 
 local FFlagEnableMobilePlayerListOnConsole = require(parent.Flags.FFlagEnableMobilePlayerListOnConsole)
-local FFlagPlayerListDropDownShowPlatformName = require(parent.Flags.FFlagPlayerListDropDownShowPlatformName)
 
 local function useLayoutValues()
 	local v = React.useContext(LayoutValuesContext)
@@ -167,7 +166,7 @@ local function useLayoutValues()
 	v5.DropDownHeaderSizeY = v2.Size.Size_2000
 	local dropDownHeaderBackgroundSize
 
-	if FFlagPlayerListDropDownShowPlatformName then
+	if FFlagEnableMobilePlayerListOnConsole then
 		dropDownHeaderBackgroundSize = v2.Size.Size_1800
 	else
 		dropDownHeaderBackgroundSize = v2.Size.Size_1600

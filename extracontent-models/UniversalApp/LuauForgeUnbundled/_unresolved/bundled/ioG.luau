@@ -1,1 +1,7 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem"))
+local ActionCreator = require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")
+local module2 = require("@luauforge/bundled/dJS")
+
+return ActionCreator("SetTencentNoticeBadgeCount", function(p2)
+	module2.isType(p2, "number", "SetTencentNoticeBadgeCount: count")
+	return { count = p2 }
+end)

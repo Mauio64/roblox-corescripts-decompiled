@@ -1,6 +1,1 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
-
-return Rodux.makeActionCreator("SetAvatarScales", function(p2)
-	return { scales = p2 }
-end)
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/RoactRodux/RoactRodux"))

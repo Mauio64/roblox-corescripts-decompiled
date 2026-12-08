@@ -1,0 +1,3 @@
+local FFlagLuaAppNotInterestedTileFeedbackButton = require("@game/CorePackages/Workspace/Packages/_Workspace/SharedFlags/SharedFlags/FFlagLuaAppNotInterestedTileFeedbackButton")
+
+return game:DefineFastFlag("LuaAppNotInterestedMobileSnackbar", false) and FFlagLuaAppNotInterestedTileFeedbackButton

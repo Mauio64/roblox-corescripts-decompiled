@@ -2,8 +2,6 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiShar
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/Foundation")
 local Responsive = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/Responsive")
 require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiCompat")
-
-local FFlagSduiContentRowStateLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Flags/FFlagSduiContentRowStateLayer")
 local FFlagSDUIContentRowSelectable = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Flags/FFlagSDUIContentRowSelectable")
 local fFlagSduiContentRowTrailingHover = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiContentRowTrailingHover
 
@@ -61,27 +59,28 @@ local function SduiContentRow(props)
 
 	v10.selection = { Selectable = v7, SelectionImageObject = v8 }
 
-	local v13 = if FFlagSduiContentRowStateLayer then props.stateLayerAffordance or Foundation.Enums.StateLayerAffordance.None else Foundation.Enums.StateLayerAffordance.None
-	v10.stateLayer = { affordance = v13 }
+	v10.stateLayer = {
+		affordance = props.stateLayerAffordance or Foundation.Enums.StateLayerAffordance.None
+	}
 
 	v10.testId = props.testId
 
-	local v15 = if props.leading then React.createElement(view, {
+	local v13 = if props.leading then React.createElement(view, {
 		LayoutOrder = 1,
 		tag = props.leadingTag or "col auto-xy"
 	}, props.leading) else nil
 
-	local v16 = if props.content then React.createElement(view, {
+	local v14 = if props.content then React.createElement(view, {
 		LayoutOrder = 2,
 		tag = props.contentTag or "col fill gap-small auto-xy"
 	}, props.content) else nil
 
-	local v17 = if fFlagSduiContentRowTrailingHover then v6 else props.trailing
-	local v18
+	local v15 = if fFlagSduiContentRowTrailingHover then v6 else props.trailing
+	local v16
 
-	if v17 then
+	if v15 then
 		local createElement2 = React.createElement
-		local v20 = {
+		local v18 = {
 			LayoutOrder = 3,
 			tag = props.trailingTag or "col auto-xy"
 		}
@@ -90,13 +89,13 @@ local function SduiContentRow(props)
 			v6 = props.trailing
 		end
 
-		v18 = createElement2(view, v20, v6)
+		v16 = createElement2(view, v18, v6)
 	end
 
 	return createElement(view, v10, {
-		LeadingColumn = v15,
-		ContentColumn = v16,
-		TrailingColumn = v18
+		LeadingColumn = v13,
+		ContentColumn = v14,
+		TrailingColumn = v16
 	})
 end
 

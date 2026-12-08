@@ -18,7 +18,6 @@ local FFlagAXMISSmallUIChanges = AvatarExperienceFlags.FFlagAXMISSmallUIChanges
 local FFlagAXMISWithOffers = AvatarExperienceFlags.FFlagAXMISWithOffers
 local FFlagAXDurables2Option = AvatarExperienceFlags.FFlagAXDurables2Option
 local FFlagAXGifting = AvatarExperienceFlags.FFlagAXGifting
-local FFlagAXMISOffersChip = AvatarExperienceFlags.FFlagAXMISOffersChip
 local FFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
 
 local Icon = Foundation.Icon
@@ -540,15 +539,8 @@ local function CatalogRowItemCardFooter(props)
 		local view2 = Foundation.View
 		local v7 = {
 			tag = FFlagAXDurables2Option and props.hideTimedOptionSelections and "auto-x row gap-xsmall align-y-center position-bottom-left anchor-bottom-left" or "auto-xy row gap-xsmall align-y-center position-bottom-left anchor-bottom-left",
-			Size = 0
+			Size = UDim2.fromOffset(0, v.Size.Size_800)
 		}
-		local size
-
-		if FFlagAXMISOffersChip then
-			size = UDim2.fromOffset(0, v.Size.Size_800)
-		end
-
-		v7.Size = size
 
 		local join = Cryo.Dictionary.join
 
@@ -657,12 +649,7 @@ local function CatalogRowItemCardFooter(props)
 
 		local offerAppliedBadge
 
-		if
-			FFlagAXMISOffersChip
-			and not FFlagAXDurables2Option
-			and props.offerApplied
-			and (not props.timedOptions or props.isOwned and not props.expirationTime)
-		then
+		if not (FFlagAXDurables2Option or not props.offerApplied or props.timedOptions and (not props.isOwned or props.expirationTime)) then
 			offerAppliedBadge = React.createElement(Foundation.Badge, {
 				icon = {
 					name = Foundation.Enums.IconName.TagSparkle,

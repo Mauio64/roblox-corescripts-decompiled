@@ -9,6 +9,8 @@ local CreateTemporaryOverlay = require(parent.CreateTemporaryOverlay)
 
 local FFlagDmctVideoCapturePlaybackClientEnabled = require(parent.Parent.Flags.FFlagDmctVideoCapturePlaybackClientEnabled)
 
+local FFlagExperienceStateReplayRecordedViewportEvent = require(parent.Parent.Flags.FFlagExperienceStateReplayRecordedViewportEvent)
+
 local displayName = nil
 
 local cframe3 = nil
@@ -381,11 +383,24 @@ return {
 			self.hasSyncedRecordedCamera = v9.hasSyncedRecordedCamera
 			self.noteSourceClockFrameApplied = v9.noteAppliedProjection
 
+			if FFlagExperienceStateReplayRecordedViewportEvent then
+				self.resetRecordedScreenContext = v9.resetRecordedScreenContext
+			end
+
 			self.screenGui.Destroying:Connect(function()
 				inputBeganConnection:Disconnect()
+
+				if FFlagExperienceStateReplayRecordedViewportEvent then
+					v9.destroy()
+				end
+
 				self.activateFollowRecordedCamera = nil
 				self.hasSyncedRecordedCamera = nil
 				self.noteSourceClockFrameApplied = nil
+
+				if FFlagExperienceStateReplayRecordedViewportEvent then
+					self.resetRecordedScreenContext = nil
+				end
 
 				local v10 = v6.Freecam == v8 or v6.ReplayCam == v8
 				local v11 = v7[v8]

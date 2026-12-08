@@ -18,6 +18,7 @@ return {
 	findAnalyticsFieldInAncestors = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/findAnalyticsFieldInAncestors"),
 	getActionTelemetryFieldValue = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/getActionTelemetryFieldValue"),
 	getSduiComponentWrapper = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/getSduiComponentWrapper"),
+	cloneWithLocalProps = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/cloneWithLocalProps"),
 	reportUnifiedLoggingAction = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/Analytics/reportUnifiedLoggingAction"),
 	reportUnifiedLoggingImpressions = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/Analytics/reportUnifiedLoggingImpressions"),
 	parseProps = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/parseProps"),

@@ -25,7 +25,6 @@ local CatalogItemCardBadgeMaps = require(script.Parent.Parent.CatalogItemCard.Ca
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXDurablesForMIS = AvatarExperienceFlags.FFlagAXDurablesForMIS
 local FFlagAXDurables2Option = AvatarExperienceFlags.FFlagAXDurables2Option
-local FFlagAXMISOffersChip = AvatarExperienceFlags.FFlagAXMISOffersChip
 local FFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
 local FFlagAXMarketplaceItemCardIndicatorStack = AvatarExperienceFlags.FFlagAXMarketplaceItemCardIndicatorStack
 local FFlagAXMarketplaceLicensingItemCards = AvatarExperienceFlags.FFlagAXMarketplaceLicensingItemCards
@@ -363,20 +362,8 @@ return (React.forwardRef(function(props, ref)
 	end
 
 	v7.AutomaticSize = automaticSize
-	local offersLocalized
-
-	if FFlagAXMISOffersChip then
-		offersLocalized = props.offersLocalized
-	end
-
-	v7.offersLocalized = offersLocalized
-	local offerApplied
-
-	if FFlagAXMISOffersChip then
-		offerApplied = props.offerApplied
-	end
-
-	v7.offerApplied = offerApplied
+	v7.offersLocalized = props.offersLocalized
+	v7.offerApplied = props.offerApplied
 	local showOfferPillTooltip
 
 	if FFlagAXDurables2Option then

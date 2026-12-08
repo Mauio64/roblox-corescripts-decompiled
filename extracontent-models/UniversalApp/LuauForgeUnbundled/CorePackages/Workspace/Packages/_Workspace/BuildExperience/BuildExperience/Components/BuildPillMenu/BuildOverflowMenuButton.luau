@@ -28,6 +28,7 @@ local FFlagBuildCheckGamePermissions = require("@game/CorePackages/Workspace/Pac
 local FFlagBuildExperiencePageImpressions = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperiencePageImpressions")
 local useBuildPageImpression = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/useBuildPageImpression")
 local FFlagBuildExperienceOverflowMenuTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceOverflowMenuTelemetry")
+local FFlagBuildPublishSheetReturnOnBack = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildPublishSheetReturnOnBack")
 local sendBuildExperienceEvent = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/sendBuildExperienceEvent")
 local useGamePermissions = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/useGamePermissions")
 local useGetAdCampaignEligibility = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/Ads/useGetAdCampaignEligibility")
@@ -393,35 +394,62 @@ local function BuildOverflowMenuButton(props)
 	local v30 = React.useCallback(function()
 		setState2(false)
 	end, {})
+	local v31
 
-	local v31 = React.useCallback(function()
-		local v32 = state3
+	if FFlagBuildPublishSheetReturnOnBack then
+		v31 = React.useCallback(function()
+			setState2(false)
+
+			if props.onAction then
+				props.onAction({
+					type = "openPage",
+					page = "publish",
+					onReturn = function()
+						setState2(true)
+					end
+				})
+			end
+		end, { props.onAction })
+	end
+
+	local v32 = React.useCallback(function()
+		local v33 = state3
 		setState3(nil)
 
-		if v32 ~= nil then
-			v9(v32)
+		if v33 ~= nil then
+			v9(v33)
 		end
 	end, { state3, v9 })
 
-	local v32 = React.useCallback(function()
+	local v33 = React.useCallback(function()
 		setState3(nil)
 	end, {})
-	local v33
+	local v34
 
 	if state2 and props.target.placeId ~= nil then
-		v33 = React.createElement(VersionHistoryContainer, {
+		local createElement = React.createElement
+		local v36 = {
 			universeId = props.target.universeId,
 			placeId = props.target.placeId,
+			sessionId = props.target.sessionId,
 			isOpen = true,
 			onClose = v30,
 			onAgentRollbackStarted = v30,
+			onOpenPublish = 0,
 			testId = "build-version-history"
-		})
+		}
+
+		if not FFlagBuildPublishSheetReturnOnBack or props.onAction == nil then
+			v31 = nil
+		end
+
+		v36.onOpenPublish = v31
+		v34 = createElement(VersionHistoryContainer, v36)
 	end
 
 	local createElement = React.createElement
 	local fragment = React.Fragment
-	local v35 = {
+	local v36 = {
 		Menu = React.createElement(menu, {
 			isOpen = state and not v16,
 			items = menuItems,
@@ -446,23 +474,23 @@ local function BuildOverflowMenuButton(props)
 		VersionHistory = 0
 	}
 
-	local v36 = if FFlagBuildExperiencePrivateInvites then React.createElement(ExperienceShareOverlays, {
+	local v37 = if FFlagBuildExperiencePrivateInvites then React.createElement(ExperienceShareOverlays, {
 		activeDialog = v8.activeDialog,
 		hasShareError = v8.hasShareError,
 		onCancel = v8.onCancelDialog,
 		onConfirmFriends = v8.onConfirmFriends,
 		onConfirmPlaytesters = v8.onConfirmPlaytesters
 	}) else nil
-	v35.ShareOverlays = v36
+	v36.ShareOverlays = v37
 
-	local v37 = if not FFlagBuildExperiencePrivateInvites and state3 ~= nil then React.createElement(module5, {
-		onCancel = v32,
-		onShare = v31
+	local v38 = if not FFlagBuildExperiencePrivateInvites and state3 ~= nil then React.createElement(module5, {
+		onCancel = v33,
+		onShare = v32
 	}) else nil
-	v35.FriendsOnlyShareDialog = v37
+	v36.FriendsOnlyShareDialog = v38
 
-	v35.VersionHistory = v33
-	return createElement(fragment, nil, v35)
+	v36.VersionHistory = v34
+	return createElement(fragment, nil, v36)
 end
 
 return BuildOverflowMenuButton

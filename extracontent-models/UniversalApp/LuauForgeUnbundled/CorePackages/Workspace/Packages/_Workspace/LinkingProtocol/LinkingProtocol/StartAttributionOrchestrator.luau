@@ -1,8 +1,6 @@
 require("@game/CorePackages/Workspace/Packages/_Workspace/LinkingProtocol/LinkingProtocol/LinkingProtocolTypes")
 local AttributionTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/LinkingProtocol/LinkingProtocol/AttributionTelemetry")
-local getFFlagEnableStartAttributionTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/LinkingProtocol/LinkingProtocol/Flags/getFFlagEnableStartAttributionTelemetry")
 local getFFlagAdConsentSkipOptOutAuthPublish = require("@game/CorePackages/Workspace/Packages/_Workspace/LinkingProtocol/LinkingProtocol/Flags/getFFlagAdConsentSkipOptOutAuthPublish")
-local fFlagAdConsentForwardCachedRegion = require("@game/CorePackages/Workspace/Packages/_Workspace/LinkingProtocol/SharedFlags").FFlagAdConsentForwardCachedRegion
 
 local v5 = {}
 
@@ -42,7 +40,7 @@ local v6 = {
 }
 
 local function isSubjectToGdpr(value): boolean
-	if value == nil or fFlagAdConsentForwardCachedRegion and string.match(value, "^%a%a$") == nil then
+	if not (value ~= nil and string.match(value, "^%a%a$") ~= nil) then
 		return true
 	end
 
@@ -51,7 +49,7 @@ end
 
 local function toDmaConsent(p2, value)
 	return {
-		isSubjectToGdpr = value == nil or (fFlagAdConsentForwardCachedRegion and string.match(value, "^%a%a$") == nil and true or v6[string.upper(value)] == true),
+		isSubjectToGdpr = value == nil or (string.match(value, "^%a%a$") == nil or v6[string.upper(value)] == true),
 		consented = p2
 	}
 end
@@ -64,7 +62,7 @@ function v5.computeDecision(p2, value)
 	return {
 		applySharingFilter = not p2,
 		dmaConsent = {
-			isSubjectToGdpr = value == nil or (fFlagAdConsentForwardCachedRegion and string.match(value, "^%a%a$") == nil and true or v6[string.upper(value)] == true),
+			isSubjectToGdpr = value == nil or (string.match(value, "^%a%a$") == nil or v6[string.upper(value)] == true),
 			consented = p2
 		}
 	}
@@ -89,10 +87,7 @@ function v5.resolveAndPublish(object, p2, p3, p4)
 
 	local decision = v5.computeDecision(p3, p4)
 	object:adConsentResolved(decision)
-
-	if getFFlagEnableStartAttributionTelemetry() then
-		AttributionTelemetry.logDecisionPublished(p2, decision.applySharingFilter)
-	end
+	AttributionTelemetry.logDecisionPublished(p2, decision.applySharingFilter)
 end
 
 return v5

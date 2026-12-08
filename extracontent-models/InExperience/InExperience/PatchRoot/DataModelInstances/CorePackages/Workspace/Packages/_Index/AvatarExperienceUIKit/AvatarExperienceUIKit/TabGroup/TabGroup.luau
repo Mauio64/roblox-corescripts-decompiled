@@ -17,6 +17,8 @@ local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXCategoryMenuVisualFixes = AvatarExperienceFlags.FFlagAXCategoryMenuVisualFixes
 local FFlagAXScrollHighlightedTabIntoView = AvatarExperienceFlags.FFlagAXScrollHighlightedTabIntoView
 local FFlagAXTabGroupScrollOnlyWhenClipped = AvatarExperienceFlags.FFlagAXTabGroupScrollOnlyWhenClipped
+local SharedFlags = require(parent.SharedFlags)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 
 local backgroundStyle = { Transparency = 1 }
 
@@ -312,7 +314,7 @@ local function TabGroup(props, ref5)
 		local id = item.id
 		local createElement = React.createElement
 		local ref6 = if isActive then v10 else item.ref
-		children[id] = createElement(TabGroupTab, {
+		local v11 = {
 			ref = ref6,
 			text = item.text,
 			onActivated = props.onTabActivated and function()
@@ -323,8 +325,17 @@ local function TabGroup(props, ref5)
 			padding = props.tabPadding,
 			textStyle = props.tabTextStyle,
 			activeTextStyle = props.tabActiveTextStyle,
-			LayoutOrder = k
-		})
+			LayoutOrder = k,
+			testId = 0
+		}
+		local testId
+
+		if FFlagLuaAppAddTestIdsForArrow then
+			testId = item.testId
+		end
+
+		v11.testId = testId
+		children[id] = createElement(TabGroupTab, v11)
 	end
 
 	local position = React.useMemo(function()

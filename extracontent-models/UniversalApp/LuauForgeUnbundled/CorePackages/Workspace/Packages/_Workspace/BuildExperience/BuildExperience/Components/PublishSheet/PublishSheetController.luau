@@ -6,6 +6,8 @@ local VersionHistoryContainer = require("@game/CorePackages/Workspace/Packages/_
 local BuildOverflowMenuScreens = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/BuildPillMenu/BuildOverflowMenuScreens")
 local GameInfoUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/GameInfoUtils")
 local FFlagBuildExperiencePageImpressions = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperiencePageImpressions")
+local FFlagBuildExperienceClickEventIds = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceClickEventIds")
+local FFlagBuildPublishSheetReturnOnBack = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildPublishSheetReturnOnBack")
 local useBuildPageImpression = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/useBuildPageImpression")
 
 local screens = BuildOverflowMenuScreens.Screens
@@ -66,12 +68,18 @@ local function PublishSheetController(props)
 			return
 		end
 
-		onClose()
+		if not FFlagBuildPublishSheetReturnOnBack then
+			onClose()
+		end
+
 		navigateToSubPage(screens.BuildTitleDescription, v7)
 	end, { onClose, navigateToSubPage, titleDescriptionReady, v7 })
 
 	local v9 = React.useCallback(function()
-		onClose()
+		if not FFlagBuildPublishSheetReturnOnBack then
+			onClose()
+		end
+
 		navigateToSubPage(screens.BuildMediaSelection, v7)
 	end, { onClose, navigateToSubPage, v7 })
 
@@ -80,7 +88,10 @@ local function PublishSheetController(props)
 			return
 		end
 
-		onClose()
+		if not FFlagBuildPublishSheetReturnOnBack then
+			onClose()
+		end
+
 		navigateToSubPage(screens.BuildVersionTitleDescription, v7)
 	end, { onClose, navigateToSubPage, v6, v7 })
 
@@ -89,7 +100,10 @@ local function PublishSheetController(props)
 			return
 		end
 
-		onClose()
+		if not FFlagBuildPublishSheetReturnOnBack then
+			onClose()
+		end
+
 		setState(true)
 	end, { onClose, v6 })
 
@@ -97,9 +111,12 @@ local function PublishSheetController(props)
 		setState(false)
 	end, {})
 
+	local v13 = if FFlagBuildPublishSheetReturnOnBack then props.isOpen and not (props.isCovered or state) else props.isOpen
+
 	local createElement = React.createElement
 	local fragment = React.Fragment
-	local v15 = if props.isOpen then React.createElement(PublishBottomSheetContainer, {
+
+	local v16 = if v13 then React.createElement(PublishBottomSheetContainer, {
 		isOpen = true,
 		target = v7,
 		gameInfo = v5,
@@ -110,14 +127,35 @@ local function PublishSheetController(props)
 		onOpenVersionHistory = v11,
 		showPreviewButton = props.showPreviewButton
 	}) else nil
+	local v17
 
-	local v16 = if state and v6 ~= nil then React.createElement(VersionHistoryContainer, {
-		placeId = v6,
-		isOpen = true,
-		onClose = v12,
-		testId = "build-publish-version-history"
-	}) else nil
-	return createElement(fragment, nil, { PublishSheet = v15, VersionHistory = v16 })
+	if state and v6 ~= nil then
+		local createElement2 = React.createElement
+		local v20 = if FFlagBuildExperienceClickEventIds then target.universeId else nil
+		local v19 = {
+			universeId = v20,
+			placeId = v6,
+			sessionId = 0,
+			isOpen = true,
+			onClose = 0,
+			onOpenPublish = 0,
+			testId = "build-publish-version-history"
+		}
+
+		local v21 = if FFlagBuildExperienceClickEventIds then target.sessionId else nil
+		v19.sessionId = v21
+
+		v19.onClose = v12
+
+		if not FFlagBuildPublishSheetReturnOnBack then
+			v12 = nil
+		end
+
+		v19.onOpenPublish = v12
+		v17 = createElement2(VersionHistoryContainer, v19)
+	end
+
+	return createElement(fragment, nil, { PublishSheet = v16, VersionHistory = v17 })
 end
 
 return PublishSheetController

@@ -1,1 +1,22 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/CentralOverlay/CentralOverlay"))
+local module = require("@luauforge/bundled/hmo")
+require("@luauforge/bundled/gZg")
+local module2 = require("@luauforge/bundled/gZi")
+
+return function(p2, data)
+	local v5 = p2 == nil and {} or p2
+
+	if data.type == module2.name then
+		return {
+			nativeProductId = data.nativeProductId,
+			purchaseStatus = data.purchaseStatus,
+			productType = data.productType,
+			checkoutSessionId = data.checkoutSessionId
+		}
+	end
+
+	if data.type == module.name then
+		return {}
+	end
+
+	return v5
+end

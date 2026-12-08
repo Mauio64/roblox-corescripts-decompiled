@@ -17,21 +17,13 @@ local defineFastFlag = game:DefineFastFlag("EnableHomeBetaBadge", false)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagAppIaHomeSubTab = SharedFlags.FFlagAppIaHomeSubTab
 local FFlagEnableCoreContentBadge = SharedFlags.FFlagEnableCoreContentBadge
-local FFlagEnableHomeRobloxLogo = SharedFlags.FFlagEnableHomeRobloxLogo
-local FFlagEnableConsoleRobloxLogo = SharedFlags.FFlagEnableConsoleRobloxLogo
-local FFlagEnableFlyoutOnNavRail = SharedFlags.FFlagEnableFlyoutOnNavRail
-local FFlagFlyoutHeaderFixPadding = SharedFlags.FFlagFlyoutHeaderFixPadding
 
 local function FlyoutLeftHeader(props)
 	local v = useTokens()
 	local size_500 = v.Size.Size_500
 	local vector2 = Vector2.new(size_500 * Constants.ROBLOX_LOGO_ASPECT_RATIO, size_500)
-	local v2
 
-	if FFlagEnableFlyoutOnNavRail then
-		v2 = useNavBarPlacement() == Placement.Bottom
-	end
-
+	local v2 = useNavBarPlacement() == Placement.Bottom
 	local text
 
 	if FFlagEnableCoreContentBadge then
@@ -51,25 +43,11 @@ local function FlyoutLeftHeader(props)
 	local alwaysShowLogo = props.alwaysShowLogo
 		or props.routeName == AppPage.Home
 		or FFlagAppIaHomeSubTab and props.routeName == NavigationRodux.Constants.HomeContainerName
-	local tag = "auto-xy row align-x-left align-y-center"
 
-	if
-		not FFlagFlyoutHeaderFixPadding
-		and (FFlagEnableHomeRobloxLogo or FFlagEnableConsoleRobloxLogo or props.isAlternateEntryPointEnabled)
-	then
-		tag ..= " gap-small"
-	end
-
-	local v4 = (not (FFlagEnableHomeRobloxLogo or FFlagEnableConsoleRobloxLogo) or props.isFlyoutEntrypointEnabled)
-		and (not FFlagEnableFlyoutOnNavRail or v2)
+	local v4 = props.isFlyoutEntrypointEnabled and v2
 	local coreContentBadge
 
-	if
-		FFlagEnableCoreContentBadge
-		and (FFlagEnableHomeRobloxLogo or FFlagEnableConsoleRobloxLogo or props.isRobloxLogoEnabled)
-		and alwaysShowLogo
-		and v3
-	then
+	if FFlagEnableCoreContentBadge and alwaysShowLogo and v3 then
 		coreContentBadge = React.createElement(
 			Foundation.View,
 			{
@@ -118,7 +96,7 @@ local function FlyoutLeftHeader(props)
 
 	local titleOrRobloxLogoFrame
 
-	if (FFlagEnableHomeRobloxLogo or FFlagEnableConsoleRobloxLogo or props.isRobloxLogoEnabled) and alwaysShowLogo then
+	if alwaysShowLogo then
 		if props.useHeaderLogo then
 			titleOrRobloxLogoFrame = React.createElement(require(script.Parent.HeaderLogo))
 		else
@@ -138,30 +116,14 @@ local function FlyoutLeftHeader(props)
 		})
 	end
 
-	local badges
-
-	if FFlagFlyoutHeaderFixPadding then
-		badges = React.createElement(
-			Foundation.View,
-			{ tag = "row gap-xsmall auto-xy align-y-center padding-left-xsmall", LayoutOrder = 3 },
-			{ CoreContentBadge = coreContentBadge, BetaBadge = betaBadge }
-		)
-	end
-
-	if FFlagFlyoutHeaderFixPadding then
-		coreContentBadge = nil
-	end
-
-	if FFlagFlyoutHeaderFixPadding then
-		betaBadge = nil
-	end
-
-	return createElement(view, { tag = tag }, {
+	return createElement(view, { tag = "auto-xy row align-x-left align-y-center" }, {
 		FlyoutHamburgerButton = flyoutHamburgerButton,
 		TitleOrRobloxLogoFrame = titleOrRobloxLogoFrame,
-		Badges = badges,
-		CoreContentBadge = coreContentBadge,
-		BetaBadge = betaBadge
+		Badges = React.createElement(
+			Foundation.View,
+			{ tag = "row align-y-center gap-xsmall auto-xy padding-left-xsmall", LayoutOrder = 3 },
+			{ CoreContentBadge = coreContentBadge, BetaBadge = betaBadge }
+		)
 	})
 end
 

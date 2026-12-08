@@ -123,7 +123,8 @@ local function GroupsWithContext(p)
 			resetKey = `{v3.userId}:{v3.groupId or "primary"}:{v3.expandedBranch or ""}`,
 			initialGroupId = 0,
 			initialExpanded = 0,
-			revealGroupId = 0
+			revealGroupId = 0,
+			enterFrom = 0
 		}
 		local initialGroupId
 
@@ -134,6 +135,7 @@ local function GroupsWithContext(p)
 		v7.initialGroupId = initialGroupId
 		v7.initialExpanded = initialExpanded
 		v7.revealGroupId = v3.groupId
+		v7.enterFrom = v3.enterFrom
 		v5 = createElement2(v6, v7, v5)
 	end
 

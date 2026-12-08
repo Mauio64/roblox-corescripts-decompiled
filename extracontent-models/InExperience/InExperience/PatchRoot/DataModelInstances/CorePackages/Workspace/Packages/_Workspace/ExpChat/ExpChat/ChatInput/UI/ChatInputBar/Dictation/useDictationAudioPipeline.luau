@@ -7,6 +7,10 @@ local parent = ExpChat.Parent
 local React = require(parent.React)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagDictationAudioDeviceInputEnabled = SharedFlags.FFlagDictationAudioDeviceInputEnabled
+local FFlagDictationTranscriptionFinished = SharedFlags.FFlagDictationTranscriptionFinished
+
+local EngineFeatureAudioSpeechToTextTranscriptionFinished = FFlagDictationTranscriptionFinished
+	and require(ExpChat.Flags.EngineFeatureAudioSpeechToTextTranscriptionFinished)
 local finishDictationInput = require(script.Parent.finishDictationInput)
 local prepareDictationInput = require(script.Parent.prepareDictationInput)
 local setDictationUsageType = require(script.Parent.setDictationUsageType)
@@ -16,6 +20,19 @@ local defineFastFlag = game:DefineFastFlag("EngineAudioSTTIsDictationEnabled", f
 local defineFastFlag2 = game:DefineFastFlag("ExpChatDictationSendUsageType", false)
 local FFlagExpChatDictationStreamingAudio = require(ExpChat.Flags.FFlagExpChatDictationStreamingAudio)
 
+local function connectTranscriptionFinished(p, callback)
+	if not EngineFeatureAudioSpeechToTextTranscriptionFinished then
+		return nil
+	end
+
+	local success, result = pcall(function()
+		return p.TranscriptionFinished:Connect(function(p2: string, _: string, p3: number)
+			callback(p2, p3)
+		end)
+	end)
+	return if success then result else nil
+end
+
 local function destroyIfExists(p) -- 4 equivalent calls inferred from this helper
 	if p.current then
 		p.current:Destroy()
@@ -23,16 +40,21 @@ local function destroyIfExists(p) -- 4 equivalent calls inferred from this helpe
 	end
 end
 
-local function disconnectIfExists(p) -- 3 equivalent calls inferred from this helper
+local function disconnectIfExists(p) -- 5 equivalent calls inferred from this helper
 	if p.current then
 		p.current:Disconnect()
 		p.current = nil
 	end
 end
 
-local function teardownInstances(data) -- 5 equivalent calls inferred from this helper
+local function teardownInstances(data)
 	disconnectIfExists(data.textConnection) -- inferred equivalent call
 	disconnectIfExists(data.vadConnection) -- inferred equivalent call
+
+	if FFlagDictationTranscriptionFinished then
+		disconnectIfExists(data.statusConnection) -- inferred equivalent call
+	end
+
 	destroyIfExists(data.wire) -- inferred equivalent call
 	destroyIfExists(data.audioSTT) -- inferred equivalent call
 	destroyIfExists(data.audioDeviceInput) -- inferred equivalent call
@@ -42,7 +64,7 @@ end
 local function teardownPending(current)
 	for k, item in current do
 		pcall(task.cancel, item)
-		teardownInstances(k) -- inferred equivalent call
+		teardownInstances(k)
 		current[k] = nil
 	end
 end
@@ -57,6 +79,13 @@ local function useDictationAudioPipeline()
 	local ref5 = React.useRef(nil)
 	local ref6 = React.useRef(nil)
 	local ref7 = React.useRef(nil)
+	local ref8
+
+	if FFlagDictationTranscriptionFinished then
+		ref8 = React.useRef(nil)
+	else
+		ref8 = nil
+	end
 
 	local v = React.useMemo(function()
 		return {
@@ -65,12 +94,13 @@ local function useDictationAudioPipeline()
 			wire = ref4,
 			container = ref5,
 			textConnection = ref6,
-			vadConnection = ref7
+			vadConnection = ref7,
+			statusConnection = ref8
 		}
 	end, {})
 
 	local stop = React.useCallback(function(flag: boolean?)
-		teardownInstances(v) -- inferred equivalent call
+		teardownInstances(v)
 
 		if flag then
 			teardownPending(ref.current)
@@ -86,8 +116,18 @@ local function useDictationAudioPipeline()
 			wire = { current = v.wire.current },
 			container = { current = v.container.current },
 			textConnection = { current = v.textConnection.current },
-			vadConnection = { current = v.vadConnection.current }
+			vadConnection = { current = v.vadConnection.current },
+			statusConnection = 0
 		}
+		local statusConnection2
+
+		if FFlagDictationTranscriptionFinished then
+			statusConnection2 = { current = v.statusConnection.current }
+		else
+			statusConnection2 = v.statusConnection
+		end
+
+		v2.statusConnection = statusConnection2
 
 		v.audioDeviceInput.current = nil
 		v.audioSTT.current = nil
@@ -95,28 +135,70 @@ local function useDictationAudioPipeline()
 		v.container.current = nil
 		v.textConnection.current = nil
 		v.vadConnection.current = nil
+
+		if FFlagDictationTranscriptionFinished then
+			v.statusConnection.current = nil
+		end
+
 		disconnectIfExists(v2.vadConnection) -- inferred equivalent call
 		ref.current[v2] = task.delay(duration, function()
 			ref.current[v2] = nil
-			teardownInstances(v2) -- inferred equivalent call
+			teardownInstances(v2)
 		end)
+
+		if FFlagDictationTranscriptionFinished then
+			disconnectIfExists(v2.statusConnection) -- inferred equivalent call
+			local current = v2.audioSTT.current
+
+			if current then
+				local statusConnection = v2.statusConnection
+
+				local function fn(_: string, p: number)
+					local v3 = ref.current[v2]
+
+					if p == 0 and v3 then
+						pcall(task.cancel, v3)
+						ref.current[v2] = nil
+						teardownInstances(v2)
+					end
+				end
+
+				local result
+
+				if EngineFeatureAudioSpeechToTextTranscriptionFinished then
+					local success
+					success, result = pcall(function()
+						return current.TranscriptionFinished:Connect(function(p: string, _: string, p2: number)
+							fn(p, p2)
+						end)
+					end)
+
+					if not success then
+						result = nil
+					end
+				end
+
+				statusConnection.current = result
+			end
+		end
+
 		setState(nil)
 	end, { v })
 
-	local start = React.useCallback(function(p, p2)
+	local start = React.useCallback(function(data, p)
 		local localPlayer = Players.LocalPlayer
 
 		if not localPlayer then
 			error("No local player")
 		end
 
-		teardownInstances(v) -- inferred equivalent call
+		teardownInstances(v)
 		local v2
 
-		if p2 == nil then
+		if p == nil then
 			v2 = false
 		else
-			v2 = p2.continuous == true
+			v2 = p.continuous == true
 		end
 
 		local expChatDictation = Instance.new("Folder")
@@ -179,12 +261,33 @@ local function useDictationAudioPipeline()
 					audioSpeechToText.Text = ""
 				end
 
-				p.onTranscription(text)
+				data.onTranscription(text)
 			end
 		end)
 
-		if p.onSpeechStarted then
-			local onSpeechStarted = p.onSpeechStarted
+		if FFlagDictationTranscriptionFinished and data.onTranscriptionFinished then
+			local statusConnection = v.statusConnection
+			local onTranscriptionFinished = data.onTranscriptionFinished
+			local result
+
+			if EngineFeatureAudioSpeechToTextTranscriptionFinished then
+				local success
+				success, result = pcall(function()
+					return audioSpeechToText.TranscriptionFinished:Connect(function(p2: string, _: string, p3: number)
+						onTranscriptionFinished(p2, p3)
+					end)
+				end)
+
+				if not success then
+					result = nil
+				end
+			end
+
+			statusConnection.current = result
+		end
+
+		if data.onSpeechStarted then
+			local onSpeechStarted = data.onSpeechStarted
 			v.vadConnection.current = audioSpeechToText:GetPropertyChangedSignal("VoiceDetected"):Connect(function()
 				if audioSpeechToText.VoiceDetected then
 					onSpeechStarted()
@@ -198,7 +301,7 @@ local function useDictationAudioPipeline()
 
 	React.useEffect(function()
 		return function()
-			teardownInstances(v) -- inferred equivalent call
+			teardownInstances(v)
 			teardownPending(ref.current)
 		end
 	end, { v })

@@ -15,7 +15,7 @@ local FFlagAppChatRemoveConversationListDivider = require("@game/CorePackages/Wo
 
 local iconsnavigationpushRight = images["icons/navigation/pushRight"]
 
-function LUAUFORGE_MODULE_GLOBALS_hAT_CustomConversationListEntry(props)
+function LUAUWEAVE_MODULE_GLOBALS_hJs_CustomConversationListEntry(props)
 	local v5 = useStyle()
 	local v6 = getBoldTextTheme(v5)
 	local v7 = useTextSizeOffset()
@@ -180,4 +180,4 @@ function LUAUFORGE_MODULE_GLOBALS_hAT_CustomConversationListEntry(props)
 	return createElement(view, v15, v17)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hAT_CustomConversationListEntry
+return LUAUWEAVE_MODULE_GLOBALS_hJs_CustomConversationListEntry

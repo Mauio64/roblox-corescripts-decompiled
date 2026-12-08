@@ -2,7 +2,7 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon
 
 local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCommon/AvatarExperienceCommon/Constants")
 
-function LUAUFORGE_MODULE_GLOBALS_ayo_removeMakeupAssetsFromTryOnsIfOverLimit(items)
+function LUAUWEAVE_MODULE_GLOBALS_azm_removeMakeupAssetsFromTryOnsIfOverLimit(items)
 	local count = 0
 	local minItemRecency = 1e999
 
@@ -26,4 +26,4 @@ function LUAUFORGE_MODULE_GLOBALS_ayo_removeMakeupAssetsFromTryOnsIfOverLimit(it
 	return items
 end
 
-return LUAUFORGE_MODULE_GLOBALS_ayo_removeMakeupAssetsFromTryOnsIfOverLimit
+return LUAUWEAVE_MODULE_GLOBALS_azm_removeMakeupAssetsFromTryOnsIfOverLimit

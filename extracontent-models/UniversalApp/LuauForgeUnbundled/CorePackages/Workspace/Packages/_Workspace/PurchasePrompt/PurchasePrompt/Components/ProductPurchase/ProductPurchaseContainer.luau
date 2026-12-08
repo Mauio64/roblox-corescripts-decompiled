@@ -76,9 +76,8 @@ local UnifiedPurchaseEventNameEnum = require("@game/CorePackages/Workspace/Packa
 local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Misc/Constants")
 
 local FFlagEnablePurchaseFlowUUIDMigration = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Flags/FFlagEnablePurchaseFlowUUIDMigration")
-local fFlagEnableLaunchAfterPurchase = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagEnableLaunchAfterPurchase
 
-local experienceService = if fFlagEnableLaunchAfterPurchase then require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/ExperienceService").ExperienceService else nil
+local experienceService = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/ExperienceService").ExperienceService
 
 local LoggingProtocol = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/LoggingProtocol")
 
@@ -120,6 +119,7 @@ local fFlagUnifiedPurchaseAddSkeleton = require("@game/CorePackages/Workspace/Pa
 local fFlagEnableSubscriptionUpsellUnifiedPurchaseEventTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagEnableSubscriptionUpsellUnifiedPurchaseEventTelemetry
 
 local defineFastFlag = game:DefineFastFlag("RemoveDelayedInputForUnifiedPurchaseModal", true)
+local defineFastFlag2 = game:DefineFastFlag("PurchasePromptFixDidMountSetShown", false)
 
 local fFlagPurchasePromptSubtitleForTimedOptions = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagPurchasePromptSubtitleForTimedOptions
 local fFlagPurchaseModalTimedOptionExtension = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagPurchaseModalTimedOptionExtension
@@ -407,20 +407,14 @@ function extended:init()
 	function self.launchAfterPurchaseButtonPressed()
 		self.emitUnifiedProductPurchaseFlowEvent(UnifiedPurchaseEventNameEnum.LaunchAfterPurchaseButtonClicked)
 		local launchAfterPurchaseRootPlaceId = self.props.launchAfterPurchaseRootPlaceId
-		local onLaunchAfterPurchase
 
-		if fFlagEnableLaunchAfterPurchase then
-			onLaunchAfterPurchase = self.props.purchaseCallbacks
-				and self.props.purchaseCallbacks.onLaunchAfterPurchase
-		else
-			onLaunchAfterPurchase = nil
-		end
-
+		local onLaunchAfterPurchase = self.props.purchaseCallbacks
+			and self.props.purchaseCallbacks.onLaunchAfterPurchase
 		self.confirmButtonPressed()
 		task.defer(function()
 			local v5 = tonumber(launchAfterPurchaseRootPlaceId)
 
-			if v5 == nil or experienceService == nil then
+			if v5 == nil then
 				return
 			end
 
@@ -543,7 +537,11 @@ function extended.didMount(object)
 
 		object.configContextActionService(object.props.windowState)
 
-		GuiService.SetPurchasePromptIsShown(true)
+		if defineFastFlag2 then
+			GuiService:SetPurchasePromptIsShown(true)
+		else
+			GuiService.SetPurchasePromptIsShown(true)
+		end
 	end
 end
 
@@ -1239,14 +1237,12 @@ function extended:determinePrompt()
 				})
 			end
 
-			local v7 = fFlagEnableLaunchAfterPurchase
+			local v7
 
-			if v7 then
-				if promptState == PromptState.PurchaseComplete then
-					v7 = self.props.launchAfterPurchaseRootPlaceId ~= nil
-				else
-					v7 = false
-				end
+			if promptState == PromptState.PurchaseComplete then
+				v7 = self.props.launchAfterPurchaseRootPlaceId ~= nil
+			else
+				v7 = false
 			end
 
 			local createElement = React.createElement
@@ -1408,7 +1404,7 @@ local function mapStateToProps(data)
 	local v10 = if fFlagPurchaseModalTimedOptionExtension and data.purchaseOptions then data.purchaseOptions.completionMessage else nil
 	v7.completionMessage = v10
 
-	local v11 = if fFlagEnableLaunchAfterPurchase and data.purchaseOptions and data.purchaseOptions.launchAfterPurchaseRootPlaceId ~= nil and data.purchaseOptions.launchAfterPurchaseRootPlaceId ~= "" then data.purchaseOptions.launchAfterPurchaseRootPlaceId else nil
+	local v11 = if data.purchaseOptions and data.purchaseOptions.launchAfterPurchaseRootPlaceId ~= nil and data.purchaseOptions.launchAfterPurchaseRootPlaceId ~= "" then data.purchaseOptions.launchAfterPurchaseRootPlaceId else nil
 	v7.launchAfterPurchaseRootPlaceId = v11
 
 	v7.robloxSubscriptionProducts = data.robloxSubscriptionProducts

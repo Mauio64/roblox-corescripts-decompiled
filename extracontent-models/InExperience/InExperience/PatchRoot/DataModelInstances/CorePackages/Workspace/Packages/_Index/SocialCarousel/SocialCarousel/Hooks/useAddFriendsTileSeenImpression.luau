@@ -6,7 +6,6 @@ local RoactAppExperiment = require(parent.RoactAppExperiment)
 local SignalsReact = require(parent.SignalsReact)
 local useSignalState = SignalsReact.useSignalState
 local FriendsRequests = require(parent.DataHydration.FriendsRequests)
-local FriendsRequestsStore = FriendsRequests.FriendsRequestsStore
 local UnseenRequestsStore = FriendsRequests.UnseenRequestsStore
 
 local useNavigationFocus = Navigation.useNavigationFocus
@@ -14,9 +13,6 @@ local useSocialCarouselAnalytics = require(SocialCarousel.Analytics.useSocialCar
 local getBadgeAnalyticsFields = require(SocialCarousel.Analytics.getBadgeAnalyticsFields)
 local SharedFlags = require(parent.SharedFlags)
 local FStringNewFriendRequestsBadgeLayer = SharedFlags.FStringNewFriendRequestsBadgeLayer
-
-local SharedFlags2 = require(parent.SharedFlags)
-local FFlagAddFriendsPageHighlightUnseenTrustedRequests = SharedFlags2.FFlagAddFriendsPageHighlightUnseenTrustedRequests
 
 local FFlagSocialCarouselEnableNewFriendRequestsBadgeForAll = require(SocialCarousel.Flags.FFlagSocialCarouselEnableNewFriendRequestsBadgeForAll)
 
@@ -32,11 +28,7 @@ local function useAddFriendsTileSeenImpression(absolutePosition: number?)
 		end)
 
 	local v3 = React.useMemo(function()
-		if FFlagAddFriendsPageHighlightUnseenTrustedRequests then
-			return UnseenRequestsStore.get().getUnseenRequestCount()
-		end
-
-		return FriendsRequestsStore.get().getNewFriendsRequestCount()
+		return UnseenRequestsStore.get().getUnseenRequestCount()
 	end, {})
 
 	local v4 = useSignalState(v3.data)

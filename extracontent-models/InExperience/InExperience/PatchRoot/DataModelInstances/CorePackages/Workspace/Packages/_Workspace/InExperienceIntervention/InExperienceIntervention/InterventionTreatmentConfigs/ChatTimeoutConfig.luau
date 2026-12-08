@@ -15,18 +15,18 @@ local ChatTimeoutConfig = {}
 ChatTimeoutConfig.configName = "ChatTimeout"
 
 function ChatTimeoutConfig.shouldTriggerVisualTreatment(data): boolean
-	return data.type == Constants.NotificationDialogType.ChatTimeout
+	return data.type == Constants.NotificationDialogType.Timeout
 		and data.abuseVector == Constants.AbuseVectorType.ExperienceChat
 		and not data.acknowledgeable
 end
 
 function ChatTimeoutConfig.shouldTriggerBehavioralTreatment(p): boolean
-	return p.type == Constants.NotificationDialogType.ChatTimeout
+	return p.type == Constants.NotificationDialogType.Timeout
 		and p.abuseVector == Constants.AbuseVectorType.ExperienceChat
 end
 
 function ChatTimeoutConfig.shouldTriggerEventReceived(p): boolean
-	return p.type == Constants.NotificationDialogType.ChatTimeout
+	return p.type == Constants.NotificationDialogType.Timeout
 		and p.abuseVector == Constants.AbuseVectorType.ExperienceChat
 end
 

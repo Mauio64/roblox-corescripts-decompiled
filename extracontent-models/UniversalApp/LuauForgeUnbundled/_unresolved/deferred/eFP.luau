@@ -1,0 +1,1 @@
+return { useCoHubAnalytics = require("@luauforge/deferred/eFQ"), EventNames = require("@game/CorePackages/Workspace/Packages/_Workspace/UserRelationshipModals/UserRelationshipModals/Analytics/EventNames") }

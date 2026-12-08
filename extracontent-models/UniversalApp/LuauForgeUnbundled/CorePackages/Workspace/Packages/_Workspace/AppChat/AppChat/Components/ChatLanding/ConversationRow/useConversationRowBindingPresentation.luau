@@ -9,7 +9,6 @@ local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspac
 local useChatPagePadding = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Contexts/ChatPagePadding/useChatPagePadding")
 local ChatPlacementContext = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Contexts/ChatPlacementContext")
 local useThemeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/ThemeBackground").useThemeBackground
-local FFlagAppThemeHalloween2026ChatBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppThemeHalloween2026ChatBackground")
 local useTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Telemetry/useTelemetry")
 local ChatConversationTelemetryLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Telemetry/Layers/ChatConversationTelemetryLayer")
 local GetConversationStore = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Stores/GetConversationStore")
@@ -186,9 +185,7 @@ local function useConversationRowBindingPresentation(p2)
 
 	local v28 = useChatPagePadding()
 	local v29 = ChatPlacementContext.useChatPlacementContext()
-
-	local v30 = if FFlagAppThemeHalloween2026ChatBackground then useThemeBackground() ~= nil else false
-
+	local v30 = useThemeBackground() ~= nil
 	local v31 = useTelemetry(ChatConversationTelemetryLayer.Context)
 	local v32 = React.useCallback(function()
 		local itemSignal = p2.itemSignal(false)

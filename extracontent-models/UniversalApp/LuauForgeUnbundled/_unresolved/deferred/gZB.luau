@@ -1,35 +1,43 @@
-local appUserLayers = require("@luauforge/bundled/dXg").AppUserLayers
-local module = require("@luauforge/bundled/dXh")
-local sendAXCounterV2 = require("@game/CorePackages/Workspace/Packages/AvatarExperienceAnalytics").sendAXCounterV2
-local module2 = require("@luauforge/bundled/dXd")
+local CorePackages = game:GetService("CorePackages")
 
-game:DefineFastFlag("AXShareButtonOnActionBarIXPEnabled", false)
+local RoactRodux = require(CorePackages.Packages.RoactRodux)
+local RobloxAppToastsRodux = require("@game/CorePackages/Workspace/Packages/_Index/RobloxAppToastsRodux/RobloxAppToastsRodux")
+local fFlagSignalsNavP3Dispatch = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagSignalsNavP3Dispatch
+local navigationCommands
 
-game:DefineFastFlag("AXShareButtonOnActionBarIXPEnabledForAll", false)
+if fFlagSignalsNavP3Dispatch then
+	navigationCommands = require("@luauforge/bundled/dPr").NavigationCommands
+else
+	navigationCommands = nil
+end
 
-return module.defineIXPTest({
-	name = "AvatarMarketplace.ItemDetails.ShareButtonProfileration",
-	layer = appUserLayers.AvatarExperienceUAActionBarView,
-	recordExposure = false,
-	getIsUserInExperiment = function(p2): boolean
-		return p2.showShareButtonOnActionBar ~= nil
-	end,
-	getDependentFlagsEnabled = function(): boolean
-		return true
-	end,
-	getEnabledFlag = function()
-		return game:GetFastFlag("AXShareButtonOnActionBarIXPEnabled")
-	end,
-	getEnabledForAllFlag = function()
-		return game:GetFastFlag("AXShareButtonOnActionBarIXPEnabledForAll")
-	end,
-	variables = {
-		ShowShareButtonOnActionBar = function(p2, p3)
-			sendAXCounterV2(module2.Counter.ShareButtonProfileration.Experiment, {
-				variant = p2.showShareButtonOnActionBar == nil and "nil" or p2.showShareButtonOnActionBar and "treatment" or "control"
-			})
+local module2 = require("@luauforge/bundled/dPe")
+local module3 = require("@luauforge/bundled/dJI")
 
-			return p3 or p2.showShareButtonOnActionBar
+local RoactNavigation = require(CorePackages.Packages.RoactNavigation)
+
+local module4 = require("@luauforge/deferred/gZC")
+
+local v5 = RoactNavigation.withNavigation(module4)
+
+return (RoactRodux.connect(function(p2, p3)
+	return {}
+end, function(callback)
+	return {
+		navigateBack = function()
+			if fFlagSignalsNavP3Dispatch then
+				return navigationCommands.back(true)
+			end
+
+			return callback(RobloxAppToastsRodux(true))
+		end,
+		onError = function(p2, p3)
+			return callback(module2({
+				toastMessage = p2,
+				toastSubMessage = p3,
+				isLocalized = true,
+				toastType = module3.NetworkingError
+			}))
 		end
 	}
-})
+end)(v5))

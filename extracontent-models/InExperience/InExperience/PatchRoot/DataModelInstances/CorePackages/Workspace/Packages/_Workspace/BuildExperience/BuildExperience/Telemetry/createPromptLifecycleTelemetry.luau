@@ -1,18 +1,19 @@
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
 
+local FFlagBuildExperiencePromptIsInExperienceTelemetry = require(BuildExperience.Flags.FFlagBuildExperiencePromptIsInExperienceTelemetry)
 local chatConstants = require(BuildExperience.Chat.chatConstants)
 local reportPromptFirstResponseLatency = require(BuildExperience.Telemetry.reportPromptFirstResponseLatency)
 local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 
-local v = { FirstResponse = "first_response", MidTurn = "mid_turn" }
+local _ = { FirstResponse = "first_response", MidTurn = "mid_turn" }
 
 local function createPromptLifecycleTelemetry(callback)
 	local now = nil
+	local v = nil
 	local v2 = nil
-	local v3 = nil
+	local v3 = false
 	local v4 = false
 	local v5 = false
-	local v6 = false
 	local thread = nil
 
 	local function cancelStallTimer() -- 2 equivalent calls inferred from this helper
@@ -22,7 +23,7 @@ local function createPromptLifecycleTelemetry(callback)
 		end
 	end
 
-	local function getMsSince(p: number?) -- 6 equivalent calls inferred from this helper
+	local function getMsSince(p: number?) -- 3 equivalent calls inferred from this helper
 		if p == nil then
 			return 0
 		end
@@ -33,25 +34,29 @@ local function createPromptLifecycleTelemetry(callback)
 	local function getLifecycleParameters()
 		local lifecycleParameters = {
 			elapsedMs = tostring(getMsSince(now)), -- inferred equivalent call
-			receivedResponse = tostring(v3 ~= nil),
-			stalled = tostring(v4)
+			receivedResponse = tostring(v2 ~= nil),
+			stalled = tostring(v3)
 		}
 
-		if v3 ~= nil then
-			lifecycleParameters.firstResponseMs = tostring(v3)
+		if v2 ~= nil then
+			lifecycleParameters.firstResponseMs = tostring(v2)
 		end
 
 		return lifecycleParameters
 	end
 
-	local function reportStall(p: number)
-		v4 = true
+	local function reportStall(PROMPT_STALL_SECONDS: number)
+		v3 = true
 
 		local lifecycleParameters = getLifecycleParameters()
-		lifecycleParameters.stage = v3 == nil and "first_response" or "mid_turn"
+		lifecycleParameters.stage = v2 == nil and "first_response" or "mid_turn"
 
-		lifecycleParameters.idleMs = tostring(getMsSince(v2)) -- inferred equivalent call
-		lifecycleParameters.thresholdSeconds = tostring(p)
+		lifecycleParameters.idleMs = tostring(getMsSince(v)) -- inferred equivalent call
+		lifecycleParameters.thresholdSeconds = tostring(PROMPT_STALL_SECONDS)
+
+		if FFlagBuildExperiencePromptIsInExperienceTelemetry then
+			lifecycleParameters.isInExperience = game.GameId == 0 and "false" or "true"
+		end
 
 		sendBuildExperienceEvent("SEND_PROMPT_STALLED", callback(), lifecycleParameters)
 	end
@@ -60,148 +65,109 @@ local function createPromptLifecycleTelemetry(callback)
 		thread = task.delay(duration, function()
 			thread = nil
 
-			if v6 or v5 or v2 == nil then
+			if v5 or v4 or v == nil then
 				return
 			end
 
 			local PROMPT_STALL_SECONDS = chatConstants.PROMPT_STALL_SECONDS
-			local v7 = PROMPT_STALL_SECONDS - (os.clock() - v2)
+			local v6 = PROMPT_STALL_SECONDS - (os.clock() - v)
 
-			if v7 > 0 then
-				scheduleStallCheck(v7)
-				return
-			end
-
-			v4 = true
-
-			local lifecycleParameters = getLifecycleParameters()
-			local stage
-
-			if v3 == nil then
-				stage = v.FirstResponse
+			if v6 > 0 then
+				scheduleStallCheck(v6)
 			else
-				stage = v.MidTurn
+				reportStall(PROMPT_STALL_SECONDS)
 			end
-
-			lifecycleParameters.stage = stage
-
-			lifecycleParameters.idleMs = tostring(getMsSince(v2)) -- inferred equivalent call
-			lifecycleParameters.thresholdSeconds = tostring(PROMPT_STALL_SECONDS)
-
-			sendBuildExperienceEvent("SEND_PROMPT_STALLED", callback(), lifecycleParameters)
 		end)
 	end
 
 	local function finish() -- 1 equivalent call inferred from this helper
-		v6 = true
+		v5 = true
 		cancelStallTimer() -- inferred equivalent call
 	end
 
 	return {
 		start = function()
-			if now ~= nil or v6 then
+			if now ~= nil or v5 then
 				return
 			end
 
 			now = os.clock()
-			v2 = now
-			sendBuildExperienceEvent("SEND_PROMPT_START", callback())
+			v = now
+			sendBuildExperienceEvent(
+				"SEND_PROMPT_START",
+				callback(),
+				FFlagBuildExperiencePromptIsInExperienceTelemetry and {
+					isInExperience = game.GameId == 0 and "false" or "true"
+				} or nil
+			)
 
 			local PROMPT_STALL_SECONDS = chatConstants.PROMPT_STALL_SECONDS
 			thread = task.delay(PROMPT_STALL_SECONDS, function()
 				thread = nil
 
-				if v6 or v5 or v2 == nil then
+				if v5 or v4 or v == nil then
 					return
 				end
 
 				local PROMPT_STALL_SECONDS2 = chatConstants.PROMPT_STALL_SECONDS
-				local v7 = PROMPT_STALL_SECONDS2 - (os.clock() - v2)
+				local v6 = PROMPT_STALL_SECONDS2 - (os.clock() - v)
 
-				if v7 > 0 then
-					scheduleStallCheck(v7)
-					return
-				end
-
-				v4 = true
-
-				local lifecycleParameters = getLifecycleParameters()
-				local stage
-
-				if v3 == nil then
-					stage = v.FirstResponse
+				if v6 > 0 then
+					scheduleStallCheck(v6)
 				else
-					stage = v.MidTurn
+					reportStall(PROMPT_STALL_SECONDS2)
 				end
-
-				lifecycleParameters.stage = stage
-
-				lifecycleParameters.idleMs = tostring(getMsSince(v2)) -- inferred equivalent call
-				lifecycleParameters.thresholdSeconds = tostring(PROMPT_STALL_SECONDS2)
-
-				sendBuildExperienceEvent("SEND_PROMPT_STALLED", callback(), lifecycleParameters)
 			end)
 		end,
 		markActivity = function(p)
-			if now == nil or v6 then
+			if now == nil or v5 then
 				return
 			end
 
-			v2 = os.clock()
-			v5 = p.isWaitingOnUser
+			v = os.clock()
+			v4 = p.isWaitingOnUser
 
-			if p.hasResponse and v3 == nil then
+			if p.hasResponse and v2 == nil then
 				local msSince = getMsSince(now) -- inferred equivalent call
-				v3 = msSince
+				v2 = msSince
 
-				reportPromptFirstResponseLatency(msSince, v4)
+				reportPromptFirstResponseLatency(msSince, v3)
 			end
 
-			if v5 then
+			if v4 then
 				cancelStallTimer() -- inferred equivalent call
 			elseif thread == nil then
 				local PROMPT_STALL_SECONDS = chatConstants.PROMPT_STALL_SECONDS
 				thread = task.delay(PROMPT_STALL_SECONDS, function()
 					thread = nil
 
-					if v6 or v5 or v2 == nil then
+					if v5 or v4 or v == nil then
 						return
 					end
 
 					local PROMPT_STALL_SECONDS2 = chatConstants.PROMPT_STALL_SECONDS
-					local v7 = PROMPT_STALL_SECONDS2 - (os.clock() - v2)
+					local v6 = PROMPT_STALL_SECONDS2 - (os.clock() - v)
 
-					if v7 > 0 then
-						scheduleStallCheck(v7)
-						return
-					end
-
-					v4 = true
-
-					local lifecycleParameters = getLifecycleParameters()
-					local stage
-
-					if v3 == nil then
-						stage = v.FirstResponse
+					if v6 > 0 then
+						scheduleStallCheck(v6)
 					else
-						stage = v.MidTurn
+						reportStall(PROMPT_STALL_SECONDS2)
 					end
-
-					lifecycleParameters.stage = stage
-
-					lifecycleParameters.idleMs = tostring(getMsSince(v2)) -- inferred equivalent call
-					lifecycleParameters.thresholdSeconds = tostring(PROMPT_STALL_SECONDS2)
-
-					sendBuildExperienceEvent("SEND_PROMPT_STALLED", callback(), lifecycleParameters)
 				end)
 			end
 		end,
 		reportUserStop = function()
-			if now == nil or v6 then
+			if now == nil or v5 then
 				return
 			end
 
-			sendBuildExperienceEvent("SEND_PROMPT_STOPPED", callback(), getLifecycleParameters())
+			local lifecycleParameters = getLifecycleParameters()
+
+			if FFlagBuildExperiencePromptIsInExperienceTelemetry then
+				lifecycleParameters.isInExperience = game.GameId == 0 and "false" or "true"
+			end
+
+			sendBuildExperienceEvent("SEND_PROMPT_STOPPED", callback(), lifecycleParameters)
 			finish() -- inferred equivalent call
 		end,
 		finish = finish,

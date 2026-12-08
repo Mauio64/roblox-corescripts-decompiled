@@ -11,6 +11,9 @@ local useViewportSettled = require(script.Parent.Hooks.useViewportSettled)
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLoadingScreenMilestones = SharedFlags.FFlagLoadingScreenMilestones
+
+local FFlagTiltLoadingScreenCompactLandscapeKeyart = require(ProgressLoading.Flags.FFlagTiltLoadingScreenCompactLandscapeKeyart)
+local FFlagTiltLoadingScreenDelayCancelButton = require(ProgressLoading.Flags.FFlagTiltLoadingScreenDelayCancelButton)
 require(ProgressLoading.LoadingScreenMilestones.Types)
 local Constants = require(ProgressLoading.LoadingScreenMilestones.Constants)
 local ContentId = Constants.ContentId
@@ -98,12 +101,14 @@ local function TiltLoadingScreenContent(props)
 	local createElement = React.createElement
 	local v7 = {
 		isMobile = v2.isMobile,
-		isDirectionalInput = props.isDirectionalInput,
-		gamepadCancelIcon = props.gamepadCancelIcon,
-		chromeReveal = props.chromeReveal,
-		animation = animation,
-		gameData = v2.gameData,
-		thumbnailUrl = v2.thumbnailUrl,
+		isCompactKeyart = 0,
+		isDirectionalInput = 0,
+		gamepadCancelIcon = 0,
+		showCancelButton = 0,
+		chromeReveal = 0,
+		animation = 0,
+		gameData = 0,
+		thumbnailUrl = 0,
 		onThumbnailLoaded = 0,
 		isAutoTranslated = 0,
 		statusPanel = 0,
@@ -111,6 +116,26 @@ local function TiltLoadingScreenContent(props)
 		safeAreaInsets = 0,
 		showContent = 0
 	}
+	local isCompactKeyart
+
+	if FFlagTiltLoadingScreenCompactLandscapeKeyart then
+		isCompactKeyart = v2.isCompactKeyart
+	end
+
+	v7.isCompactKeyart = isCompactKeyart
+	v7.isDirectionalInput = props.isDirectionalInput
+	v7.gamepadCancelIcon = props.gamepadCancelIcon
+	local showCancelButton
+
+	if FFlagTiltLoadingScreenDelayCancelButton then
+		showCancelButton = props.showCancelButton
+	end
+
+	v7.showCancelButton = showCancelButton
+	v7.chromeReveal = props.chromeReveal
+	v7.animation = animation
+	v7.gameData = v2.gameData
+	v7.thumbnailUrl = v2.thumbnailUrl
 
 	if not FFlagLoadingScreenMilestones then
 		setState = nil

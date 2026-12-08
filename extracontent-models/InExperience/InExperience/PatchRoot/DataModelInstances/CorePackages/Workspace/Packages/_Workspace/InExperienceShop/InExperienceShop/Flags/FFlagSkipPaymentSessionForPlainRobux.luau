@@ -1,5 +1,5 @@
 local parent = script:FindFirstAncestor("InExperienceShop").Parent
 local SharedFlags = require(parent.SharedFlags)
-local FFlagEnableRobuxInExperienceShop = SharedFlags.FFlagEnableRobuxInExperienceShop
+local FFlagEnableInExperienceShop = SharedFlags.FFlagEnableInExperienceShop
 
-return game:DefineFastFlag("SkipPaymentSessionForPlainRobux", false) and FFlagEnableRobuxInExperienceShop
+return game:DefineFastFlag("SkipPaymentSessionForPlainRobux", false) and FFlagEnableInExperienceShop

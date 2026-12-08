@@ -1,12 +1,12 @@
 local CorePackages = game:GetService("CorePackages")
 local UserService = game:GetService("UserService")
 
-local apiFetchUsersPresences = require("@luauforge/bundled/coj").Thunks.ApiFetchUsersPresences
-local userModel = require("@luauforge/bundled/coj").Models.UserModel
+local apiFetchUsersPresences = require("@luauforge/bundled/cpV").Thunks.ApiFetchUsersPresences
+local userModel = require("@luauforge/bundled/cpV").Models.UserModel
 local Promise = require(CorePackages.Packages.Promise)
-local updateUsers = require("@luauforge/bundled/coj").Thunks.UpdateUsers
-local preloadUsersThumbnail = require("@luauforge/bundled/coj").Thunks.PreloadUsersThumbnail
-local USER_CAROUSEL_HEAD_SHOT = require("@luauforge/bundled/coj").Utils.AvatarThumbnailRequests.USER_CAROUSEL_HEAD_SHOT
+local updateUsers = require("@luauforge/bundled/cpV").Thunks.UpdateUsers
+local preloadUsersThumbnail = require("@luauforge/bundled/cpV").Thunks.PreloadUsersThumbnail
+local USER_CAROUSEL_HEAD_SHOT = require("@luauforge/bundled/cpV").Utils.AvatarThumbnailRequests.USER_CAROUSEL_HEAD_SHOT
 
 local function AddNewFriend(object, p2, p3, p4)
 	local userService = p4 and p4.UserService or UserService

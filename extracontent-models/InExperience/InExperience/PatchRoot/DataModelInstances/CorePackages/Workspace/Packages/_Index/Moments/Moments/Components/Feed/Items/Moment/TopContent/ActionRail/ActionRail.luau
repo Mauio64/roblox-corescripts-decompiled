@@ -34,6 +34,8 @@ local FFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local FFlagMomentsCommentsIxpEnabled = SharedFlags.FFlagMomentsCommentsIxpEnabled
 local FFlagMomentsServeEDPVideos = SharedFlags.FFlagMomentsServeEDPVideos
 local useConfiguration = require(Moments.Hooks.useConfiguration)
+local FeedMuteToggleContainer = require(Moments.Components.FeedMuteToggle.FeedMuteToggleContainer)
+local getFeedMuteVariant = require(Moments.Components.FeedMuteToggle.getFeedMuteVariant)
 local useShareMoment = require(Moments.Share.useShareMoment)
 local useCommentActionImpression = require(script.Parent.useCommentActionImpression)
 
@@ -74,7 +76,8 @@ local function ActionRail(props)
 
 	local isDisabled3 = isDisabled2 or feedItemId == nil or feedItemId == ""
 
-	local isFeedMuteEnabled = useConfiguration("feed_mute_enabled", false)
+	local feedMuteVariant = getFeedMuteVariant()
+	local isFeedMuteEnabled = useConfiguration("feed_mute_enabled", false) and feedMuteVariant == nil
 	local isFeedMuteButtonAnalyticsEnabled = useConfiguration("feed_mute_button_analytics_enabled", false)
 
 	local v7 = useMomentsSession()
@@ -206,6 +209,20 @@ local function ActionRail(props)
 		v11.momentStore = store
 		v11.playbackVolume = playbackVolume
 		children.ContextualMenu = createElement(ContextualMenu, v11)
+	end
+
+	if feedMuteVariant == "UnderMore" then
+		children.ContextualMenu = React.createElement(
+			View,
+			{ LayoutOrder = nextOrder(), tag = "col align-x-center gap-xsmall auto-xy" },
+			{
+				ContextualMenu = children.ContextualMenu,
+				FeedMuteToggle = React.createElement(FeedMuteToggleContainer, {
+					placement = "UnderMore",
+					LayoutOrder = nextOrder()
+				})
+			}
+		)
 	end
 
 	return React.createElement(View, {

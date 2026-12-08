@@ -2,6 +2,8 @@ local defineFastFlag = game:DefineFastFlag("UserTileAddDataHydrationWrapper", fa
 
 local UserTile = {
 	["jest.config"] = nil,
+	["jest.config"] = nil,
+	["jest.config"] = nil,
 	["jest.config"] = script["jest.config"],
 	UserTileEventHandlers = require(script.Components.UserTileEventHandlers)
 }
@@ -16,4 +18,7 @@ end
 UserTile.UserTile = userTile
 
 UserTile.LayoutMode = require(script.Enums.LayoutMode)
+UserTile.InsigniaGroup = require(script.Components.InsigniaGroup.InsigniaGroup)
+UserTile.InsigniaType = require(script.Enums.InsigniaType)
+UserTile.getInsigniaItems = require(script.Insignia.getInsigniaItems)
 return UserTile

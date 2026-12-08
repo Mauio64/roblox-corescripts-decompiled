@@ -12,6 +12,8 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagUserListCtaIntegrationEnabled = SharedFlags.FFlagUserListCtaIntegrationEnabled
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagUserListSurfaceExtensions = SharedFlags2.FFlagUserListSurfaceExtensions
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagUserListClientRowProps = SharedFlags3.FFlagUserListClientRowProps
 
 local function useRenderEntity(data)
 	local onActivated = data.onActivated
@@ -76,11 +78,12 @@ local function useRenderEntity(data)
 					trailingContent = 0,
 					configs = 0,
 					layoutMode = 0,
-					primaryCtaEnum = 0,
-					secondaryCtaEnum = 0,
-					onCtaSuccess = 0,
+					primaryClientAction = 0,
+					secondaryClientAction = 0,
+					onClientActionSuccess = 0,
 					contextualInfoSource = 0,
-					onCtaToast = 0,
+					rowSize = 0,
+					showToast = 0,
 					friendshipOriginSourceType = 0
 				}
 				local ctaLoading
@@ -98,12 +101,55 @@ local function useRenderEntity(data)
 				v2.trailingContent = props.trailingContent
 				v2.configs = configs
 				v2.layoutMode = layoutMode
-				v2.primaryCtaEnum = props.primaryCtaEnum
-				v2.secondaryCtaEnum = props.secondaryCtaEnum
-				v2.onCtaSuccess = props.onCtaSuccess
-				v2.contextualInfoSource = props.contextualInfoSource
-				v2.onCtaToast = props.onCtaToast
-				v2.friendshipOriginSourceType = props.friendshipOriginSourceType
+				local primaryClientAction
+
+				if FFlagUserListClientRowProps then
+					primaryClientAction = props.primaryClientAction
+				end
+
+				v2.primaryClientAction = primaryClientAction
+				local secondaryClientAction
+
+				if FFlagUserListClientRowProps then
+					secondaryClientAction = props.secondaryClientAction
+				end
+
+				v2.secondaryClientAction = secondaryClientAction
+				local onClientActionSuccess
+
+				if FFlagUserListClientRowProps then
+					onClientActionSuccess = props.onClientActionSuccess
+				end
+
+				v2.onClientActionSuccess = onClientActionSuccess
+				local contextualInfoSource
+
+				if FFlagUserListClientRowProps then
+					contextualInfoSource = props.contextualInfoSource
+				end
+
+				v2.contextualInfoSource = contextualInfoSource
+				local rowSize
+
+				if FFlagUserListClientRowProps then
+					rowSize = props.rowSize
+				end
+
+				v2.rowSize = rowSize
+				local showToast
+
+				if FFlagUserListClientRowProps then
+					showToast = props.showToast
+				end
+
+				v2.showToast = showToast
+				local friendshipOriginSourceType
+
+				if FFlagUserListClientRowProps then
+					friendshipOriginSourceType = props.friendshipOriginSourceType
+				end
+
+				v2.friendshipOriginSourceType = friendshipOriginSourceType
 				return createElement(View, v, { createElement2(EntityRow, v2) })
 			end, entity, layoutOrder))
 		end

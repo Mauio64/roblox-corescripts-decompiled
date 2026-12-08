@@ -1,1 +1,4 @@
-return (require("@luauforge/bundled/gpu"))
+return {
+	GetFFlagEnableLuaAppsAppsflyerIdCounter = require("@luauforge/bundled/gvo"),
+	GetFIntLuaAppsAppsflyerIdCounterThrottle = require("@luauforge/bundled/gvp")
+}

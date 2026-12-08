@@ -1,25 +1,40 @@
-local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Cryo")
+local module = require("@luauforge/bundled/ian")
 
-local Presence = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Rodux/Presence")
+local llama = module.llama
+local roduxPresence = module.RoduxPresence
 
 local v5 = { "OFFLINE", "ONLINE", "IN_GAME", "IN_STUDIO" }
 
-local function convertFromOldPresenceModel(p2)
-	local presence = Presence.Models.Presence.new(Cryo.Dictionary.join(p2, {
-		userPresenceType = (table.find(v5, p2.presence) or 1) - 1,
-		gameId = p2.gameInstanceId,
-		lastOnline = ""
+local function convertFromOldPresenceModel(data)
+	local presence = roduxPresence.Models.Presence.new(llama.Dictionary.join(data, {
+		presence = llama.None,
+		userPresenceType = (table.find(v5, data.presence) or 1) - 1,
+		gameInstanceId = llama.None,
+		gameId = data.gameInstanceId,
+		lastOnline = DateTime.now() and DateTime.fromUnixTimestamp(data.lastOnline or 0):ToIsoDate() or "1970-01-01T00:00:00Z"
 	}))
 
-	return Presence.Actions.ReceivedUserPresence(presence)
+	return roduxPresence.Actions.ReceivedUserPresence(presence)
 end
 
-local v6 = Presence.installReducer()
+local v6 = {
+	ReceivedUserPresence = function(p2)
+		if p2.payload then
+			return p2
+		end
+
+		return { convertFromOldPresenceModel(p2) }
+	end
+}
+
+local v7 = roduxPresence.installReducer()
 
 return function(p2, p3)
-	if p3.type == "ReceivedUserPresence" and not p3.payload then
-		p3 = convertFromOldPresenceModel(p3)
-	end
-
-	return v6(p2, p3)
+	local v8 = v6[p3.type]
+	local v9 = not v8 and { p3 } or v8(p3)
+	return llama.List.reduce(
+		v9,
+		v7,
+		p2 or { byUserId = {}, byGameId = {}, byGameInstanceId = {}, byPlaceId = {} }
+	)
 end

@@ -24,31 +24,10 @@ local useIsGuiInChatVisible = require(AppChat.Hooks.useIsGuiInChatVisible)
 
 local ConversationBannerContainer = require(script.Parent.ConversationBanner.ConversationBannerContainer)
 
-local SharedFlags = require(parent.SharedFlags)
-local FFlagAppChatConversationTrustedFriendUpsellBanner = SharedFlags.FFlagAppChatConversationTrustedFriendUpsellBanner
-
 local SduiConstants = require(AppChat.Sdui.SduiConstants)
-local SduiSharedUtilities
-
-if FFlagAppChatConversationTrustedFriendUpsellBanner then
-	SduiSharedUtilities = require(parent.SduiSharedUtilities)
-end
-
-local sduiFeatureEntryPoint
-
-if FFlagAppChatConversationTrustedFriendUpsellBanner then
-	sduiFeatureEntryPoint = SduiSharedUtilities.SduiFeatureEntryPoint
-else
-	sduiFeatureEntryPoint = nil
-end
-
-local useComponentConfig
-
-if FFlagAppChatConversationTrustedFriendUpsellBanner then
-	useComponentConfig = SduiSharedUtilities.useComponentConfig
-else
-	useComponentConfig = nil
-end
+local SduiSharedUtilities = require(parent.SduiSharedUtilities)
+local SduiFeatureEntryPoint = SduiSharedUtilities.SduiFeatureEntryPoint
+local useComponentConfig = SduiSharedUtilities.useComponentConfig
 
 local FIntAppChatModalSeenImpressionDelayMs = require(AppChat.Flags.FIntAppChatModalSeenImpressionDelayMs)
 
@@ -75,26 +54,15 @@ local function ConversationTopModalContainer(p)
 
 	local ref = React.useRef(nil)
 	local v7 = useIsGuiInChatVisible(ref, { ref.current, v4 })
-	local configKey
 
-	if FFlagAppChatConversationTrustedFriendUpsellBanner then
-		configKey = SduiConstants.getConversationTopModalConfigKey(union.conversationId)
-	end
+	local conversationTopModalConfigKey = SduiConstants.getConversationTopModalConfigKey(union.conversationId)
+	local v8 = useComponentConfig(conversationTopModalConfigKey, SduiConstants.ConversationTopModalIdentifier)
+	local v9
 
-	local v8
-
-	if FFlagAppChatConversationTrustedFriendUpsellBanner then
-		v8 = useComponentConfig(configKey, SduiConstants.ConversationTopModalIdentifier)
-	end
-
-	local v9 = FFlagAppChatConversationTrustedFriendUpsellBanner
-
-	if v9 then
-		if v4 == nil then
-			v9 = v8 ~= nil
-		else
-			v9 = false
-		end
+	if v4 == nil then
+		v9 = v8 ~= nil
+	else
+		v9 = false
 	end
 
 	useRecordModalSeenWithDelay({
@@ -128,8 +96,8 @@ local function ConversationTopModalContainer(p)
 			actionText = modal_layout.buttons and modal_layout.buttons[1] and modal_layout.buttons[1].text
 		})
 	elseif v9 then
-		conversationTopModal = React.createElement(sduiFeatureEntryPoint, {
-			configKey = configKey,
+		conversationTopModal = React.createElement(SduiFeatureEntryPoint, {
+			configKey = conversationTopModalConfigKey,
 			identifier = SduiConstants.ConversationTopModalIdentifier,
 			appPage = SduiConstants.SurfaceKey,
 			shouldDisplayLoading = false,

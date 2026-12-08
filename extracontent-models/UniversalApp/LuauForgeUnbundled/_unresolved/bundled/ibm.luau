@@ -1,5 +1,1 @@
-local module = require("@luauforge/bundled/fIS")
-
-return function(callback)
-	return callback(module.usermoderation.reminder(), "GET")
-end
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/FocusNavigationUtils/FocusNavigationUtils"))

@@ -7,6 +7,7 @@ local v = {
 	Context = require(Groups.Contexts.GroupSidebarContext),
 	actions = require(Groups.Navigation.groupSidebarActions),
 	destinations = require(Groups.Navigation.groupDestinations),
+	useAnalytics = require(Groups.Hooks.useGroupSidebarAnalytics),
 	useSection = useGroupSidebarSection,
 	listSize = constants.SIDEBAR_LIST_SIZE,
 	foldSearchText = require(Groups.Common.foldSearchText),

@@ -4,6 +4,7 @@ local parent = GameTile.Parent
 local Loggers = require(parent.Loggers)
 local LoggingProtocol = require(parent.LoggingProtocol)
 local RobloxAppToastsRodux = require(parent.RobloxAppToastsRodux)
+local SharedFlags = require(parent.SharedFlags)
 local UserSignals = require(parent.UserSignals)
 
 local default = LoggingProtocol.default
@@ -12,11 +13,23 @@ local SetNetworkingErrorToast = RobloxAppToastsRodux.Thunks.SetNetworkingErrorTo
 local UserSignalTypes = UserSignals.UserSignalTypes
 local mutedError = Loggers.mutedError
 
+local getGameTileHiddenStore = require(GameTile.HiddenGameTile.getGameTileHiddenStore)
 local NotInterestedUserSignalTelemetryEventConfigs = require(GameTile.NotInterestedUserSignalTelemetryEventConfigs)
+
+local FFlagLuaAppNotInterestedTileFeedbackButton = SharedFlags.FFlagLuaAppNotInterestedTileFeedbackButton
 
 local function undoGameNotInterested(data): boolean
 	if data.appPage then
 		data.setGameHidden(data.universeId, false)
+		local v
+
+		if FFlagLuaAppNotInterestedTileFeedbackButton then
+			local gameTileHiddenStore = getGameTileHiddenStore(data.collectionId or "")
+			v = gameTileHiddenStore.getFeedbackOpeners(false)[data.universeId]
+			gameTileHiddenStore.setGameFeedbackOpener(data.universeId, nil)
+		else
+			v = nil
+		end
 
 		if data.onOptimisticUnhide then
 			data.onOptimisticUnhide()
@@ -25,7 +38,7 @@ local function undoGameNotInterested(data): boolean
 		local success, result = pcall(function()
 			local networking = data.networking
 
-			local v = { id = data.universeId, assetType = 0, signalOrigin = 0 }
+			local v2 = { id = data.universeId, assetType = 0, signalOrigin = 0 }
 			local assetType
 
 			if data.isSponsored then
@@ -34,9 +47,9 @@ local function undoGameNotInterested(data): boolean
 				assetType = UserSignalTypes.AssetType.Game
 			end
 
-			v.assetType = assetType
+			v2.assetType = assetType
 
-			v.signalOrigin = {
+			v2.signalOrigin = {
 				productSurface = data.appPage,
 				topicId = data.collectionId or "",
 				subIds = { data.collectionId or "" }
@@ -44,11 +57,20 @@ local function undoGameNotInterested(data): boolean
 			PostSendUserSignal(
 				networking,
 				{ boolValue = false },
-				v,
+				v2,
 				UserSignalTypes.SignalValueType.Bool,
 				UserSignalTypes.SignalType.NotInterested
 			):catch(function(p)
 				data.setGameHidden(data.universeId, true)
+
+				if FFlagLuaAppNotInterestedTileFeedbackButton and v then
+					local gameTileHiddenStore = getGameTileHiddenStore(data.collectionId or "")
+
+					if gameTileHiddenStore.getFeedbackOpeners(false)[data.universeId] == nil then
+						gameTileHiddenStore.setGameFeedbackOpener(data.universeId, v)
+					end
+				end
+
 				data.dispatch(SetNetworkingErrorToast(p))
 				default:logRobloxTelemetryCounter(
 					NotInterestedUserSignalTelemetryEventConfigs.NotInterestedUserSignalFailed,
@@ -57,10 +79,17 @@ local function undoGameNotInterested(data): boolean
 			end)
 		end)
 
-		if not success then
-			data.setGameHidden(data.universeId, true)
-			mutedError(result)
+		if success then
+			return true
 		end
+
+		data.setGameHidden(data.universeId, true)
+
+		if FFlagLuaAppNotInterestedTileFeedbackButton and v then
+			getGameTileHiddenStore(data.collectionId or "").setGameFeedbackOpener(data.universeId, v)
+		end
+
+		mutedError(result)
 
 		return true
 	end

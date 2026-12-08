@@ -22,22 +22,16 @@ local UserSettings = require(script.UserSettings)
 local DataHydrationUtils = require(script.DataHydrationUtils)
 
 local SharedFlags = require(script.Parent.SharedFlags)
-local FFlagSduiNotificationBadgeHydration = SharedFlags.FFlagSduiNotificationBadgeHydration
 local FFlagSduiLeaderboardComponent = SharedFlags.FFlagSduiLeaderboardComponent
 local FFlagSduiBuyRobuxHydration = SharedFlags.FFlagSduiBuyRobuxHydration
 
 local UserProfile = require(script.UserProfile)
-local Community = require(script.Community)
 local Group = require(script.Group)
-local CommunityUserMembership = require(script.CommunityUserMembership)
 local NotificationBadge = require(script.NotificationBadge)
 local LeaderboardStats = require(script.LeaderboardStats)
 local BuyRobux = require(script.BuyRobux)
 
 local DataHydration = {
-	["jest.config"] = nil,
-	["jest.config"] = nil,
-	["jest.config"] = nil,
 	["jest.config"] = script["jest.config"],
 	createDataResolver = require(script.createDataResolver),
 	createDataCache = require(script.createDataCache),
@@ -65,16 +59,9 @@ local DataHydration = {
 	Song = Song,
 	UserSettings = UserSettings,
 	UserProfile = UserProfile,
-	Community = Community,
 	Group = Group,
-	CommunityUserMembership = CommunityUserMembership
+	NotificationBadge = NotificationBadge
 }
-
-if not FFlagSduiNotificationBadgeHydration then
-	NotificationBadge = nil
-end
-
-DataHydration.NotificationBadge = NotificationBadge
 
 if not FFlagSduiLeaderboardComponent then
 	LeaderboardStats = nil

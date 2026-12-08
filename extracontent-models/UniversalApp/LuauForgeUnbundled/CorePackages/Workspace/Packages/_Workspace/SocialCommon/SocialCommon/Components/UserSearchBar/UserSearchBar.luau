@@ -12,8 +12,6 @@ local imageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
 local useStyle = UIBlox.Core.Style.useStyle
 
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/Foundation")
-
-local fFlagAppThemeHalloween2026FriendsBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/SharedFlags").FFlagAppThemeHalloween2026FriendsBackground
 local useThemeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/ThemeBackground").useThemeBackground
 local icon = Foundation.Icon
 local enums = Foundation.Enums
@@ -50,9 +48,7 @@ return function(options)
 
 	local joined = Dash.join(v5, options or {})
 	local v7 = useStyle()
-
-	local v8 = if fFlagAppThemeHalloween2026FriendsBackground then useThemeBackground() ~= nil else false
-
+	local v8 = useThemeBackground() ~= nil
 	local ref = React.useRef(nil)
 	local state, setState = React.useState(nil)
 	local state2, setState2 = React.useState(nil)

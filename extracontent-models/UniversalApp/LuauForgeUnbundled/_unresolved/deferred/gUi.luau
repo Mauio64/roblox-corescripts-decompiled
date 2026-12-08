@@ -1,218 +1,451 @@
 local CorePackages = game:GetService("CorePackages")
-
+local LocalizationService = game:GetService("LocalizationService")
+local Dash = require(CorePackages.Packages.Dash)
 local Roact = require(CorePackages.Packages.Roact)
+local none = Roact.None
 local RoactRodux = require(CorePackages.Packages.RoactRodux)
-local t = require(CorePackages.Packages.t)
-local UIBlox = require(CorePackages.Packages.UIBlox)
-local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
-
-local baseMenu = UIBlox.App.Menu.BaseMenu
-local withStyle = UIBlox.Style.withStyle
-local images = UIBlox.App.ImageSet.Images
-
+local roactAppPolicy = require("@game/CorePackages/Workspace/Packages/UniversalAppPolicy").RoactAppPolicy
+local RoactAppExperiment = require(CorePackages.Packages.RoactAppExperiment)
 local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
-local module = require("@luauforge/bundled/gSl")
-local module2 = require("@luauforge/bundled/fMl")
-local module3 = require("@luauforge/deferred/fMY")
-local AvatarExperienceNavigation = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation")
-local avatarScreen = AvatarExperienceNavigation.Enums.AvatarScreen
-local avatarRoute = AvatarExperienceNavigation.AvatarRoute.AvatarRoute
+local GameHydrationReact = require("@game/CorePackages/Workspace/Packages/GameHydrationReact")
+local VerifiedBadges = require("@game/CorePackages/Workspace/Packages/_Workspace/ItemDetails/VerifiedBadges")
+local Foundation = require(CorePackages.Packages.Foundation)
+local normalizeFontFace = Foundation.Utility.normalizeFontFace
+local roactNetworking = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").RoactNetworking
+local appEventIngestService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppEventIngestService
+local appUserLayers = require("@luauforge/bundled/ehn").AppUserLayers
+local UIBlox = require(CorePackages.Packages.UIBlox)
 
-local module5 = require("@luauforge/deferred/gSs")
-local module6 = require("@luauforge/deferred/gSt")
-local module7 = require("@luauforge/bundled/fJm")
-local module8 = require("@luauforge/bundled/eeQ")
+local withStyle = UIBlox.Style.withStyle
+local withTextSizeOffset = UIBlox.Core.Style.withTextSizeOffset
+local loadableImage = UIBlox.App.Loading.LoadableImage
+local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
+local ixpServiceWrapper = require("@luauforge/bundled/fNf").IXPServiceWrapper
+local useTokens = Foundation.Hooks.useTokens
+local text = Foundation.Text
 
-local module9 = require("@luauforge/deferred/gSC")
+local follow = require("@luauforge/bundled/dDf").Modules.LuaApp.Analytics.Events.Games.GameDetailsEvents.Follow
 
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
-local fFlagEditProfileImageV2Enabled = SharedFlags.FFlagEditProfileImageV2Enabled
-local fFlagAXPPEReturnToEntrySurface = SharedFlags.FFlagAXPPEReturnToEntrySurface
+local fFlagLuaAppEdpBackendV2HydrateLegacyIxp = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppEdpBackendV2HydrateLegacyIxp
 
-local iconsmenucustomize = images["icons/menu/customize"]
-local iconsmenushop = images["icons/menu/shop"]
-local iconsmenuprofilepicture = images["icons/menu/profilepicture"]
+local fFlagLuaAppEdpBackendV2SduiInterleaveDefault = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppEdpBackendV2SduiInterleaveDefault
 
-local extended = Roact.PureComponent:extend("AXTransitionContextualMenu")
+local fFlagLuaAppEdpBackendV2SduiInterleaveIxp = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppEdpBackendV2SduiInterleaveIxp
 
-extended.validateProps = t.strictInterface({
-	defaultChildRef = t.optional(t.table),
-	onOverlayClosed = t.optional(t.callback),
-	focusController = t.optional(t.table),
-	navigation = t.table,
-	avatarRoute = avatarRoute.Interface,
-	screenSize = t.Vector2,
-	globalGuiInset = t.strictInterface({
-		left = t.integer,
-		top = t.integer,
-		right = t.integer,
-		bottom = t.integer
-	}),
-	topBarHeight = t.number,
-	avatarAnalytics = t.table,
-	catalogAnalytics = t.table,
-	profilePictureEditorAnalytics = t.table,
-	NextSelectionUp = t.optional(t.table),
-	NextSelectionDown = t.optional(t.table),
-	[Roact.Ref] = t.optional(t.table),
-	inputBindings = t.optional(t.table)
-})
+local fFlagLuaAppEdpNonSduiBuildAttribution = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppEdpNonSduiBuildAttribution
 
-function extended:getOpaquePage()
-	return self.props.avatarRoute.opaque.name
-end
+local module3 = require("@luauforge/deferred/gUj")
+local module4 = require("@luauforge/deferred/gUm")
+local module5 = require("@luauforge/deferred/gUg")
+local module6 = require("@luauforge/deferred/gUq")
+local localization = require("@game/CorePackages/Workspace/Packages/RobloxAppLocales").Localization
+
+local module7 = require("@luauforge/deferred/gUr")
+local module8 = require("@luauforge/deferred/gTj")
+
+local module9 = require("@luauforge/deferred/gTg")
+
+local getNotificationsExperienceDetailsVariant = require("@game/CorePackages/Workspace/Packages/SharedFlags").GetNotificationsExperienceDetailsVariant
+
+local getFFlagNotificationsForceEnableEDPDiscoverability = require("@game/CorePackages/Workspace/Packages/SharedFlags").GetFFlagNotificationsForceEnableEDPDiscoverability
+local module10 = require("@luauforge/deferred/gUv")
+local module11 = require("@luauforge/deferred/gUw")
+
+local module12 = require("@luauforge/deferred/gUx")
+
+local extended = Roact.PureComponent:extend("GameHeader")
 
 function extended:init()
-	local binding, v6 = Roact.createBinding(UDim2.fromScale(1, 1))
-	self.contextMenuSize = binding
-	self.updateContextMenuSize = v6
+	local v5
 
-	function self.onAbsoluteSizeChanged(p2)
-		if p2.AbsoluteSize.X > 640 then
-			local udim = UDim2.new(0, 350, 1, 0)
-			self.updateContextMenuSize(udim)
-		else
-			self.updateContextMenuSize(UDim2.fromScale(1, 1))
-		end
+	if fFlagLuaAppEdpNonSduiBuildAttribution then
+		v5 = localization.new(LocalizationService.RobloxLocaleId)
+	else
+		v5 = nil
 	end
 
-	function self.goToAvatarEditorPage()
-		if self:getOpaquePage() ~= avatarScreen.AvatarEditor then
-			module8.navigateFromOverlay(self.props.navigation, avatarScreen.AvatarEditor)
-
-			self.props.avatarAnalytics.catalogToAvatarButton()
-		end
+	local function iconWithFallback(p2)
+		return p2
+			or {
+				url = string.format("rbxthumb://type=GameIcon&id=%s&w=150&h=150", self.props.universeId)
+			}
 	end
 
-	function self.goToCatalogPage()
-		if self:getOpaquePage() ~= avatarScreen.Catalog then
-			module8.navigateFromOverlay(self.props.navigation, avatarScreen.Catalog)
-
-			self.props.catalogAnalytics.avatarToCatalogButton()
+	self.gameIconSubscription = GameHydrationReact.subscribeGameIcon({
+		universeId = self.props.universeId,
+		onChange = function(p2)
+			self:setState({
+				gameIcon = p2 or {
+					url = string.format("rbxthumb://type=GameIcon&id=%s&w=150&h=150", self.props.universeId)
+				}
+			})
 		end
+	})
+	self.state = {
+		gameIcon = self.gameIconSubscription.getCurrent() or {
+			url = string.format("rbxthumb://type=GameIcon&id=%s&w=150&h=150", self.props.universeId)
+		}
+	}
+	self.gameInfoSubscription = GameHydrationReact.subscribeGameInfo({
+		universeId = self.props.universeId,
+		onChange = function(p2)
+			self:setState({
+				gameInfo = p2.gameInfo or none
+			})
+		end
+	})
+
+	function self.toggleFollowExperience()
+		local gameFollowings = self.props.gameFollowings
+		local universeId = self.props.universeId
+		local rootPlaceId = self.props.rootPlaceId
+			or self.state.gameInfo and self.state.gameInfo.rootPlaceId
+
+		if gameFollowings == nil or rootPlaceId == nil or universeId == nil then
+			return
+		end
+
+		local isFollowed = gameFollowings.isFollowed
+		local count = self.props.notificationsEnabled.count or 0
+		local limit = self.props.notificationsEnabled.limit or 0
+
+		local networking = self.props.networking
+		local eventIngest = self.props.eventIngest
+
+		local v6 = getFFlagNotificationsForceEnableEDPDiscoverability() and true
+			or self.props.enableNotificationsDiscoverability
+		self.props.sendGameFollow(networking, universeId, not isFollowed, v6, count, limit)
+
+		follow(eventIngest, "GameDetailsGameHeader", rootPlaceId, not isFollowed)
 	end
 
-	function self.goToProfilePictureEditorPage()
-		local opaquePage = self:getOpaquePage()
-
-		if fFlagEditProfileImageV2Enabled then
-			if opaquePage ~= avatarScreen.EditProfileImage then
-				module8.navigateFromOverlay(self.props.navigation, avatarScreen.EditProfileImage, {
-					entryOrigin = fFlagAXPPEReturnToEntrySurface and {
-						screenName = opaquePage,
-						screenParams = self.props.avatarRoute.opaque.params
-					} or nil
-				})
+	function self.renderSubtitle(props, layoutOrder, p2, p3)
+		local function fn(p4)
+			if module11 then
+				ixpServiceWrapper:LogFlagLinkedUserLayerExposure(module12)
 			end
-		elseif opaquePage ~= avatarScreen.ProfilePictureEditorEmotes then
-			module8.navigateFromOverlay(self.props.navigation, avatarScreen.ProfilePictureEditorEmotes)
+
+			local createElement = Roact.createElement
+			local v7 = {}
+			v7.AutomaticSize = Enum.AutomaticSize.XY
+			v7.Text = p4
+			v7.TextXAlignment = Enum.TextXAlignment.Left
+			v7.TextWrapped = true
+			v7.BackgroundTransparency = 1
+			local v9
+
+			if
+				(fFlagLuaAppEdpBackendV2SduiInterleaveDefault or fFlagLuaAppEdpBackendV2SduiInterleaveIxp and module9.getShouldInterleaveSdui())
+				and self.props.showAgeMaturityInHeader
+			then
+				v9 = self.props.foundationTokens.Typography.BodyMedium.Font
+			else
+				v9 = p2.Tokens.Typography.BodyLarge.Font
+			end
+
+			v7.FontFace = normalizeFontFace(v9)
+
+			local v10 = if (fFlagLuaAppEdpBackendV2SduiInterleaveDefault or fFlagLuaAppEdpBackendV2SduiInterleaveIxp and module9.getShouldInterleaveSdui()) and self.props.showAgeMaturityInHeader then self.props.foundationTokens.Typography.BodyMedium.FontSize else p2.Tokens.FontSize.FontSize_350
+			v7.TextSize = v10
+
+			local v11 = if (fFlagLuaAppEdpBackendV2SduiInterleaveDefault or fFlagLuaAppEdpBackendV2SduiInterleaveIxp and module9.getShouldInterleaveSdui()) and self.props.showAgeMaturityInHeader then self.props.foundationTokens.Color.Content.Default.Color3 else p2.Tokens.Color.Content.Muted.Color3
+			v7.TextColor3 = v11
+
+			local v12 = if (fFlagLuaAppEdpBackendV2SduiInterleaveDefault or fFlagLuaAppEdpBackendV2SduiInterleaveIxp and module9.getShouldInterleaveSdui()) and self.props.showAgeMaturityInHeader then self.props.foundationTokens.Color.Content.Default.Transparency else p2.Tokens.Color.Content.Muted.Transparency
+			v7.TextTransparency = v12
+
+			v7.LayoutOrder = layoutOrder
+			v7.RichText = false
+			v7.LineHeight = 1
+			v7[Roact.Event.Activated] = module10 and function()
+				if props.type == "User" then
+					self.props.openUserProfilePage(props.id, "GameDetailsGameHeader")
+				elseif props.type == "Group" then
+					self.props.openCommunityProfilePage(props.id, "GameDetailsGameHeader")
+				end
+			end or nil
+			return createElement(module10 and "TextButton" or "TextLabel", v7)
 		end
 
-		self.props.profilePictureEditorAnalytics.profilePictureEditorButton()
-	end
+		local v6 = p2.Tokens.FontSize.FontSize_350 + p3
+		local hasVerifiedBadge = props.hasVerifiedBadge
 
-	function self.onDismiss()
-		module8.closeOverlay(self.props.navigation)
+		local element = Roact.createElement(VerifiedBadges.EmojiWrapper, {
+			emoji = not hasVerifiedBadge and "" or VerifiedBadges.emoji.verified,
+			layoutOrder = layoutOrder,
+			maximumEmojiSize = v6
+		}, { subtitleText = fn(props.name) })
+
+		local gameDetail = self.props.gameDetail
+		local v7 = if fFlagLuaAppEdpNonSduiBuildAttribution then module5(gameDetail) else nil
+
+		if not fFlagLuaAppEdpNonSduiBuildAttribution or props.name == nil or not v7 then
+			return element
+		end
+
+		local v8 = if hasVerifiedBadge then `{props.name}{module2.emoji.verified}` else props.name
+		local v9 = module6(v5, true, v8)
+
+		if v9 == nil then
+			return element
+		end
+
+		return fn(v9)
 	end
 end
 
-function extended:render()
-	return withStyle(function(p2)
-		return withLocalization({
-			customizeText = "Feature.Catalog.Action.Customize",
-			shopText = "Feature.Avatar.Action.Marketplace",
-			profilePictureEditorText = "Feature.Avatar.Action.EditProfilePicture"
-		})(function(p3)
-			return self:renderWithProviders(p2, p3)
+function extended.didUpdate(data)
+	data.gameIconSubscription.update(data.props.universeId)
+	data.gameInfoSubscription.update(data.props.universeId)
+end
+
+function extended.willUnmount(p2)
+	p2.gameIconSubscription.dispose()
+	p2.gameInfoSubscription.dispose()
+end
+
+function extended.render(data)
+	local v5 = getFFlagNotificationsForceEnableEDPDiscoverability() and true
+		or data.props.enableNotificationsDiscoverability
+	local gameDetail = data.props.gameDetail
+	local gameInfo = data.state.gameInfo
+	local gameIcon = data.state.gameIcon
+	local creator = gameDetail and gameDetail.creator
+
+	local rootPlaceId = if v5 then data.props.rootPlaceId or gameInfo and gameInfo.rootPlaceId else nil
+
+	local layoutOrder = data.props.LayoutOrder
+	local showSubtitle = data.props.showSubtitle
+
+	local name = gameDetail and gameDetail.name or gameInfo and gameInfo.name or nil
+
+	local v6 = data.props.showNotificationButton and -116 or -68
+
+	local displayNameWithHeaderShort = nil
+
+	if
+		(fFlagLuaAppEdpBackendV2SduiInterleaveDefault or fFlagLuaAppEdpBackendV2SduiInterleaveIxp and module9.getShouldInterleaveSdui())
+		and data.props.showAgeMaturityInHeader
+		and data.props.ageRecommendations
+	then
+		local summary = data.props.ageRecommendations.summary
+		local ageRecommendation = summary and summary.ageRecommendation or nil
+
+		if ageRecommendation then
+			displayNameWithHeaderShort = ageRecommendation.displayNameWithHeaderShort
+				or ageRecommendation.displayName
+		end
+	end
+
+	return withLocalization({
+		containsStrongLanguageText = "Feature.GameDetails.Label.ContainsStrongLanguagePillWarning"
+	})(function(p2)
+		return withTextSizeOffset(function(p3)
+			return withStyle(function(p4)
+				local createElement = Roact.createElement
+				local v8 = {
+					Size = UDim2.new(1, 0, 0, 0),
+					BackgroundTransparency = 1,
+					LayoutOrder = layoutOrder,
+					AutomaticSize = Enum.AutomaticSize.Y
+				}
+				local v9 = {
+					ListLayout = Roact.createElement("UIListLayout", {
+						FillDirection = Enum.FillDirection.Horizontal,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, 12),
+						VerticalAlignment = Enum.VerticalAlignment.Center
+					}),
+					GameIcon = Roact.createElement(loadableImage, {
+						LayoutOrder = 1,
+						Size = UDim2.fromOffset(56, 56),
+						Image = gameIcon and gameIcon.url,
+						cornerRadius = UDim.new(0, 8)
+					}),
+					HeaderText = 0,
+					NotificationsFrame = 0
+				}
+
+				local createElement2 = Roact.createElement
+				local v11 = {
+					Size = UDim2.new(1, v6, 0, 0),
+					AutomaticSize = Enum.AutomaticSize.Y,
+					BackgroundTransparency = 1,
+					LayoutOrder = 2
+				}
+
+				local v12 = {
+					TextListLayout = Roact.createElement("UIListLayout", {
+						FillDirection = Enum.FillDirection.Vertical,
+						HorizontalAlignment = Enum.HorizontalAlignment.Left,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, 4)
+					}),
+					Title = 0,
+					Subtitle = 0,
+					AgeMaturity = 0
+				}
+				local v13
+
+				if
+					(fFlagLuaAppEdpBackendV2SduiInterleaveDefault or fFlagLuaAppEdpBackendV2SduiInterleaveIxp and module9.getShouldInterleaveSdui())
+					and data.props.showAgeMaturityInHeader
+				then
+					v13 = Roact.createElement(text, {
+						Size = UDim2.new(1, 0, 0, 0),
+						AutomaticSize = Enum.AutomaticSize.Y,
+						Position = UDim2.new(0, 0, 0, 0),
+						Text = name,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextWrapped = true,
+						fontStyle = data.props.foundationTokens.Typography.HeadingSmall,
+						textStyle = data.props.foundationTokens.Color.Content.Emphasis,
+						LayoutOrder = 1
+					})
+				else
+					v13 = Roact.createElement("TextLabel", {
+						Size = UDim2.new(1, 0, 0, 0),
+						AutomaticSize = Enum.AutomaticSize.Y,
+						Position = UDim2.new(0, 0, 0, 0),
+						Text = name,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextWrapped = true,
+						BackgroundTransparency = 1,
+						FontFace = normalizeFontFace(p4.Tokens.Typography.HeadingSmall.Font),
+						TextSize = p4.Tokens.Typography.HeadingSmall.FontSize,
+						TextColor3 = p4.Tokens.Color.Content.Emphasis.Color3,
+						TextTransparency = p4.Tokens.Color.Content.Emphasis.Transparency,
+						LayoutOrder = 1
+					})
+				end
+
+				v12.Title = v13
+
+				local v14 = showSubtitle and creator
+
+				if v14 then
+					local renderSubtitle = data.renderSubtitle
+					local v18
+
+					if
+						fFlagLuaAppEdpBackendV2SduiInterleaveDefault
+						or fFlagLuaAppEdpBackendV2SduiInterleaveIxp and module9.getShouldInterleaveSdui()
+					then
+						v18 = data.props.foundationTokens
+					end
+
+					v14 = renderSubtitle(creator, 2, p4, p3, v18)
+				end
+
+				v12.Subtitle = v14
+
+				local v15 = if (fFlagLuaAppEdpBackendV2SduiInterleaveDefault or fFlagLuaAppEdpBackendV2SduiInterleaveIxp and module9.getShouldInterleaveSdui()) and data.props.showAgeMaturityInHeader and displayNameWithHeaderShort then Roact.createElement(text, {
+					Size = UDim2.new(1, 0, 0, 0),
+					AutomaticSize = Enum.AutomaticSize.XY,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextWrapped = true,
+					textStyle = data.props.foundationTokens.Color.Content.Default,
+					fontStyle = data.props.foundationTokens.Typography.BodyMedium,
+					Text = displayNameWithHeaderShort,
+					LayoutOrder = 3
+				}) else nil
+				v12.AgeMaturity = v15
+				v9.HeaderText = createElement2("Frame", v11, v12)
+
+				local v16 = if data.props.showNotificationButton and v5 then Roact.createElement("Frame", {
+					Size = UDim2.fromScale(0, 1),
+					Position = UDim2.new(1, -36, 0, 0),
+					BackgroundTransparency = 1,
+					BorderSizePixel = 0,
+					LayoutOrder = 3
+				}, {
+					GameDetailNotificationsButton = Roact.createElement(module4, {
+						universeId = data.props.universeId,
+						gameFollowings = data.props.gameFollowings,
+						rootPlaceId = rootPlaceId,
+						toggleFollowExperience = data.toggleFollowExperience
+					})
+				}) else nil
+				v9.NotificationsFrame = v16
+				return createElement("Frame", v8, v9)
+			end)
 		end)
 	end)
 end
 
-function extended:renderWithProviders(p2, props2)
-	local theme = p2.Theme
-
-	local createElement = Roact.createElement
-	local v7 = { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }
-
-	local children = {
-		Background = Roact.createElement("TextButton", {
-			ZIndex = 1,
-			Text = "",
-			BorderSizePixel = 0,
-			BackgroundColor3 = theme.Overlay.Color,
-			BackgroundTransparency = theme.Overlay.Transparency,
-			AutoButtonColor = false,
-			Position = UDim2.fromOffset(-self.props.globalGuiInset.left, -self.props.globalGuiInset.top),
-			Size = UDim2.fromOffset(
-				self.props.screenSize.X + self.props.globalGuiInset.left + self.props.globalGuiInset.right,
-				self.props.screenSize.Y + self.props.globalGuiInset.top + self.props.globalGuiInset.bottom
-			),
-			[Roact.Event.Activated] = self.onDismiss
-		}),
-		Container = 0
+local v5 = RoactRodux.connect(function(data, p2)
+	local v6 = data.GameDetailsV2[p2.universeId]
+	local v7 = {
+		gameDetail = v6,
+		gameInfo = nil,
+		gameFollowings = data.GameFollowings[p2.universeId],
+		rootPlaceId = v6 and v6.rootPlaceId or nil,
+		notificationsEnabled = data.ExperienceNotificationsEnabled or {},
+		ageRecommendations = 0
 	}
 
-	local createElement3 = Roact.createElement
-	local v9 = { ZIndex = 2, onAbsoluteSizeChanged = self.onAbsoluteSizeChanged }
-
-	local createElement4 = Roact.createElement
-	local defaultChildRefsByRef = {
-		BackgroundTransparency = 1,
-		Size = self.contextMenuSize,
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, 0),
-		[Roact.Ref] = self.props.defaultChildRef
+	local v8 = if (fFlagLuaAppEdpBackendV2SduiInterleaveDefault or fFlagLuaAppEdpBackendV2SduiInterleaveIxp and module9.getShouldInterleaveSdui()) and p2.showAgeMaturityInHeader then data.AgeRecommendations[p2.universeId] else nil
+	v7.ageRecommendations = v8
+	return v7
+end, function(callback)
+	return {
+		sendGameFollow = function(p2, p3, p4, p5, p6, p7)
+			return callback(module3(p2, p3, p4, p5, p6, p7))
+		end
 	}
+end)(extended)
 
-	local createElement5 = Roact.createElement
-	local v14 = {
-		anchorPoint = Vector2.new(0.5, 0),
-		position = UDim2.new(0.5, 0, 0, self.props.topBarHeight),
-		buttonProps = 0
-	}
+local v6 = roactServices.connect({
+	networking = roactNetworking,
+	eventIngest = appEventIngestService
+})(v5)
 
-	local v16 = {
-		icon = iconsmenucustomize,
-		text = props2.customizeText,
-		onActivated = self.goToAvatarEditorPage,
-		selected = self:getOpaquePage() == avatarScreen.AvatarEditor
-	}
+local v7 = roactAppPolicy.connect(function(p2, p3)
+	return { showSubtitle = p2.getGameDetailsSubtitle() }
+end)(v6)
 
-	local v17 = {
-		icon = iconsmenushop,
-		text = props2.shopText,
-		onActivated = self.goToCatalogPage,
-		selected = self:getOpaquePage() == avatarScreen.Catalog
-	}
-
-	local v18 = {
-		icon = iconsmenuprofilepicture,
-		text = props2.profilePictureEditorText,
-		onActivated = self.goToProfilePictureEditorPage,
-		selected = 0
-	}
-
-	local v19 = if fFlagEditProfileImageV2Enabled then self:getOpaquePage() == avatarScreen.EditProfileImage else self:getOpaquePage() == avatarScreen.ProfilePictureEditorEmotes
-	v18.selected = v19
-	v14.buttonProps = { v16, v17, v18 }
-	children.Container = createElement3(module9, v9, {
-		SizeFrame = createElement4("Frame", defaultChildRefsByRef, {
-			Menu = createElement5(baseMenu, v14)
-		})
-	})
-	return createElement("Frame", v7, children)
+if not getFFlagNotificationsForceEnableEDPDiscoverability() then
+	v7 = RoactAppExperiment.connectUserLayer({ appUserLayers.ExperienceDetailsPageLayer }, function(p2, p3)
+		return {
+			enableNotificationsDiscoverability = ((p2[appUserLayers.ExperienceDetailsPageLayer] or {})[getNotificationsExperienceDetailsVariant.getNotificationsVariantFieldName] or -1) == 2
+		}
+	end)(v7)
 end
 
-local v6 = RoactRodux.connect(function(data, p2)
-	return {
-		screenSize = data.ScreenSize,
-		topBarHeight = data.TopBar.topBarHeight,
-		globalGuiInset = data.GlobalGuiInset
-	}
-end, nil)(extended)
+return (module10 or fFlagLuaAppEdpBackendV2SduiInterleaveDefault or fFlagLuaAppEdpBackendV2SduiInterleaveIxp)
+	and function(p2)
+		local v8
 
-return (module5((module7((module6((roactServices.connect({
-	avatarAnalytics = module,
-	catalogAnalytics = module2,
-	profilePictureEditorAnalytics = module3
-})(v6))))))))
+		if module10 then
+			local v10 = if fFlagLuaAppEdpBackendV2HydrateLegacyIxp then p2.shouldHydrateLegacyIxp else nil
+			v8 = module7(v10)
+		end
+
+		local v9, v10
+
+		if fFlagLuaAppEdpBackendV2SduiInterleaveDefault or fFlagLuaAppEdpBackendV2SduiInterleaveIxp then
+			v9 = module8()
+			v10 = useTokens()
+		end
+
+		local v12 = if module10 then v8.openCommunityProfilePage else nil
+
+		local v13 = if module10 then v8.openUserProfilePage else nil
+		local v14 = if fFlagLuaAppEdpBackendV2SduiInterleaveDefault or fFlagLuaAppEdpBackendV2SduiInterleaveIxp then v9 else nil
+
+		if not (fFlagLuaAppEdpBackendV2SduiInterleaveDefault or fFlagLuaAppEdpBackendV2SduiInterleaveIxp) then
+			v10 = nil
+		end
+
+		local v11 = {
+			openCommunityProfilePage = v12,
+			openUserProfilePage = v13,
+			edpServerIxpVariables = v14,
+			foundationTokens = v10,
+			showAgeMaturityInHeader = (fFlagLuaAppEdpBackendV2SduiInterleaveDefault or fFlagLuaAppEdpBackendV2SduiInterleaveIxp and module9.getShouldInterleaveSdui()) and v9 and v9.showAgeMaturityInHeader == true and true or nil
+		}
+
+		local joined = Dash.join(p2, v11)
+		return Roact.createElement(v7, joined)
+	end
+	or v7

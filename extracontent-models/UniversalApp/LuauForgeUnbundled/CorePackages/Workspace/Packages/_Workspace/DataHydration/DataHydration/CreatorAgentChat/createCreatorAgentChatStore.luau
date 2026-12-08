@@ -656,6 +656,23 @@ local function createCreatorAgentChatStore(options)
 	})
 	local creatorAgentChatStore = {
 		initialize = initialize,
+		unreadSummary = function()
+			return rpcCallSync(AcpProtocol.Methods.UnreadSummary, {})
+		end,
+		unreadList = function(p2)
+			assert(p2.kind == "game" or p2.kind == "playtest", "kind must be game or playtest")
+			return rpcCallSync(AcpProtocol.Methods.UnreadList, p2)
+		end,
+		unreadAck = function(p2)
+			assert(p2.kind == "game" or p2.kind == "playtest", "kind must be game or playtest")
+			local v8 = typeof(p2.universeId) == "string" and p2.universeId ~= ""
+			assert(v8, "universeId is required")
+
+			return rpcCallSync(AcpProtocol.Methods.UnreadAck, {
+				kind = p2.kind,
+				universeId = p2.universeId
+			})
+		end,
 		sessionNew = sessionNew,
 		sessionList = function(options2)
 			return rpcCallSync(AcpProtocol.Methods.SessionList, options2 or {})

@@ -55,6 +55,7 @@ local fFlagLuaAppEnableReportExperience = SharedFlags.FFlagLuaAppEnableReportExp
 local fFlagEnableNewReportFlowGameTile = SharedFlags.FFlagEnableNewReportFlowGameTile
 local fFlagAddThumbnailSelectorReport = SharedFlags.FFlagAddThumbnailSelectorReport
 local fFlagLuaAppContinueSortInstantPlay = SharedFlags.FFlagLuaAppContinueSortInstantPlay
+local fFlagLuaAppNotInterestedMobileSnackbar = SharedFlags.FFlagLuaAppNotInterestedMobileSnackbar
 local fFlagLuaAppFixExplicitFeedbackConsoleTelemetry = SharedFlags.FFlagLuaAppFixExplicitFeedbackConsoleTelemetry
 local fFlagLuaAppEnableNxMRoduxApportioning = SharedFlags.FFlagLuaAppEnableNxMRoduxApportioning
 local fFlagLuaAppGameTileNotInterestedDirectAction = SharedFlags.FFlagLuaAppGameTileNotInterestedDirectAction
@@ -193,7 +194,8 @@ local function GameTileOverflowMenu(props)
 			dontLikeGame = "Feature.GameDetails.Label.DontLikeGame",
 			dontLikeImage = "Feature.GameDetails.Label.DontLikeImage",
 			inappropriateContent = "Feature.GameDetails.Label.InappropriateContent",
-			somethingElse = "Feature.GameDetails.Label.SomethingElse"
+			somethingElse = "Feature.GameDetails.Label.SomethingElse",
+			suggestLessOften = fFlagLuaAppNotInterestedMobileSnackbar and "Feature.GameDetails.Message.SuggestLessOften" or nil
 		})
 
 		local collectionId = props.collectionId or ""

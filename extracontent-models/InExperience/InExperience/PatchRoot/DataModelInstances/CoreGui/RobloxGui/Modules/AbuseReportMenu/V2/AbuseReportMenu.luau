@@ -2,6 +2,7 @@ local CorePackages = game:GetService("CorePackages")
 local CoreGui = game:GetService("CoreGui")
 local HttpService = game:GetService("HttpService")
 local LocalizationService = game:GetService("LocalizationService")
+local RunService = game:GetService("RunService")
 
 local RobloxGui = CoreGui.RobloxGui
 local abuseReportMenu = script:FindFirstAncestor("AbuseReportMenu")
@@ -38,6 +39,9 @@ local FFlagReportFocusNavCloseButton = require(abuseReportMenu.Flags.FFlagReport
 
 local FIntAbuseReportTabClearCapturedScreenshotOnCloseFixDelay = require(abuseReportMenu.Flags.FIntAbuseReportTabClearCapturedScreenshotOnCloseFixDelay)
 local safetyServiceSignals = require(script.Parent.safetyServiceSignals)
+local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagInAppBugReporterReportMenuEntry = SharedFlags.FFlagInAppBugReporterReportMenuEntry
+local GetFFlagEnableInAppBugReporting = SharedFlags.GetFFlagEnableInAppBugReporting
 
 local inExpChatMessagesLoader = require(script.Parent.inExpChatMessagesLoader)
 local inExpVoiceUsersLoader = require(script.Parent.inExpVoiceUsersLoader)
@@ -95,7 +99,9 @@ local function AbuseReportMenuContentInner(props)
 				inExpVoiceUsersLoader = inExpVoiceUsersLoader,
 				voiceChatServiceManager = default,
 				preselectedPlayer = props.preselectedPlayer,
-				onReportFinish = props.onReportFinish
+				onReportFinish = props.onReportFinish,
+				isInAppBugReportAvailable = props.isInAppBugReportAvailable,
+				openInAppBugReport = props.openInAppBugReport
 			})
 		})
 	})
@@ -176,6 +182,24 @@ local function AbuseReportMenuContent(props)
 		end
 	end, { state, v.isScreenshotTaken, v.isCaptureApplicable })
 
+	local isInAppBugReportAvailable = FFlagInAppBugReporterReportMenuEntry and GetFFlagEnableInAppBugReporting()
+
+	if isInAppBugReportAvailable then
+		local BugReporting = require(CorePackages.Workspace.Packages.BugReporting)
+		isInAppBugReportAvailable = BugReporting.isInAppFeedbackAbuseReportEnabled()
+	end
+
+	local openInAppBugReport
+
+	if FFlagInAppBugReporterReportMenuEntry and GetFFlagEnableInAppBugReporting() then
+		openInAppBugReport = React.useCallback(function()
+			RunService.Heartbeat:Once(function()
+				local BugReporting = require(CorePackages.Workspace.Packages.BugReporting)
+				BugReporting.GetInExpBugReportStore(false).open()
+			end)
+		end, {})
+	end
+
 	local createElement = React.createElement
 	local v2 = {
 		isReportTabVisible = state,
@@ -183,7 +207,9 @@ local function AbuseReportMenuContent(props)
 		reportAnythingSnapshotRef = v.snapshotRef,
 		getSettingsHubRef = 0,
 		onClose = 0,
-		onReportFinish = 0
+		onReportFinish = 0,
+		isInAppBugReportAvailable = 0,
+		openInAppBugReport = 0
 	}
 	local getSettingsHubRef
 
@@ -196,7 +222,13 @@ local function AbuseReportMenuContent(props)
 	function v2.onReportFinish()
 		setState2(nil)
 	end
+	v2.isInAppBugReportAvailable = isInAppBugReportAvailable
 
+	if not (FFlagInAppBugReporterReportMenuEntry and GetFFlagEnableInAppBugReporting()) then
+		openInAppBugReport = nil
+	end
+
+	v2.openInAppBugReport = openInAppBugReport
 	return createElement(AbuseReportMenuContentInner, v2)
 end
 

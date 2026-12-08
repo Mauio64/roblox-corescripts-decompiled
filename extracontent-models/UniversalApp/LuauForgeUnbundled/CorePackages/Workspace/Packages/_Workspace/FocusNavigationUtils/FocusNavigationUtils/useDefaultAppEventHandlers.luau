@@ -44,7 +44,7 @@ local function scrollTo(state, p2)
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_agY_useDefaultAppEventHandlers()
+function LUAUWEAVE_MODULE_GLOBALS_zJ_useDefaultAppEventHandlers()
 	local v5 = useNavigation()
 	local textBox = useRegistryEntry(FocusNavigableSurfaceIdentifierEnum.SearchBar)
 	local v6 = useFocusRegistryEntry(FocusNavigableSurfaceIdentifierEnum.SearchBar)
@@ -146,4 +146,4 @@ function LUAUFORGE_MODULE_GLOBALS_agY_useDefaultAppEventHandlers()
 	end, { v5, textBox, v6, v7, v9, v10, v11 }))
 end
 
-return LUAUFORGE_MODULE_GLOBALS_agY_useDefaultAppEventHandlers
+return LUAUWEAVE_MODULE_GLOBALS_zJ_useDefaultAppEventHandlers

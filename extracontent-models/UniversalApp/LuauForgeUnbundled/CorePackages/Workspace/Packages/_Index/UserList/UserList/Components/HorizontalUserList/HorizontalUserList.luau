@@ -19,6 +19,8 @@ local useIsWideMode = require("@game/CorePackages/Workspace/Packages/_Workspace/
 
 local defineFastFlag = game:DefineFastFlag("AdjustHorizontalUserListSizeForMobile", false)
 local fFlagLuaAppCompositionAlways = require("@game/CorePackages/Workspace/Packages/_Workspace/UserList/SharedFlags").FFlagLuaAppCompositionAlways
+
+local fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint = require("@game/CorePackages/Workspace/Packages/_Workspace/UserList/SharedFlags").FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint
 local FFlagUserListRowSelectionOriginSource = require("@game/CorePackages/Workspace/Packages/_Index/UserList/UserList/Flags/FFlagUserListRowSelectionOriginSource")
 
 local function HorizontalUserList(props)
@@ -81,28 +83,30 @@ local function HorizontalUserList(props)
 	local collectionCarouselConfigs = props.collectionCarouselConfigs or {}
 	local v21 = if props.header then props.header.title or nil else nil
 	local v22 = if props.header then props.header.onTitleActivated or nil else nil
+	local v23 = if fFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint and props.header then props.header.menuItems else nil
 
 	if not v5 then
 		v7 = nil
 	end
 
-	local v23 = if not v5 then v9.numColumns else nil
-	local v24 = if not v5 then v9.fractionalItemAmount else nil
-	local v25 = if not v5 then v9.columnGap else nil
-	local v26 = if not v5 then v9.sideMargin else nil
-	local v27 = join({}, collectionCarouselConfigs, {
+	local v24 = if not v5 then v9.numColumns else nil
+	local v25 = if not v5 then v9.fractionalItemAmount else nil
+	local v26 = if not v5 then v9.columnGap else nil
+	local v27 = if not v5 then v9.sideMargin else nil
+	local v28 = join({}, collectionCarouselConfigs, {
 		title = v21,
 		onActivateHeader = v22,
+		headerMenuItems = v23,
 		containerRef = setState,
 		scrollingFrameRef = scrollingFrameRef,
 		items = v18,
 		renderItem = v17,
 		getItemHeight = v11,
 		collectionItemSize = v7,
-		numColumns = v23,
-		fractionalItemAmount = v24,
-		columnGap = v25,
-		sideMargin = v26,
+		numColumns = v24,
+		fractionalItemAmount = v25,
+		columnGap = v26,
+		sideMargin = v27,
 		maxItemsToShow = v9.maxTilesToShow,
 		scrollingEnabledOverride = props.scrollEnabled
 	})
@@ -111,7 +115,7 @@ local function HorizontalUserList(props)
 		tag = "size-0-full auto-x row",
 		LayoutOrder = props.layoutOrder
 	}, {
-		React.createElement(collectionCarousel, v27)
+		React.createElement(collectionCarousel, v28)
 	})
 end
 

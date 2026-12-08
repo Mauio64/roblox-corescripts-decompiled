@@ -8,8 +8,6 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydr
 local module4 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Game/AgeRecommendations/fetchAgeRecommendation")
 local AgeRecommendationStoreTypes = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Game/AgeRecommendations/AgeRecommendationStoreTypes")
 
-local fFlagShowGameAgeRating = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagShowGameAgeRating
-
 local function createAgeRecommendationStore()
 	local v5 = createDataCache()
 
@@ -71,26 +69,19 @@ local function createAgeRecommendationStore()
 
 				local ageRecommendation = p2.responseBody.ageRecommendationDetails.summary.ageRecommendation
 
-				if fFlagShowGameAgeRating and not ageRecommendation then
-					v9[v7] = {}
+				if ageRecommendation then
+					v9[v7] = {
+						displayName = ageRecommendation.displayName,
+						displayNameWithHeaderShort = ageRecommendation.displayNameWithHeaderShort,
+						minimumAgeDisplay = ageRecommendation.minimumAgeDisplay,
+						igrsRating = ageRecommendation.igrsRating,
+						igrsRatingDisplayMessage = ageRecommendation.igrsRatingDisplayMessage
+					}
+
 					return v9
 				end
 
-				local v11 = {
-					displayName = ageRecommendation.displayName,
-					displayNameWithHeaderShort = ageRecommendation.displayNameWithHeaderShort,
-					minimumAgeDisplay = 0,
-					igrsRating = 0,
-					igrsRatingDisplayMessage = 0
-				}
-
-				local v12 = if fFlagShowGameAgeRating then ageRecommendation.minimumAgeDisplay else nil
-				v11.minimumAgeDisplay = v12
-
-				v11.igrsRating = ageRecommendation.igrsRating
-				v11.igrsRatingDisplayMessage = ageRecommendation.igrsRatingDisplayMessage
-				v9[v7] = v11
-
+				v9[v7] = {}
 				return v9
 			end):catch(function(message)
 				error(message)

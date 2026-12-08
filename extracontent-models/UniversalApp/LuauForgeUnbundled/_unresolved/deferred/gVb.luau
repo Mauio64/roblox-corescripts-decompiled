@@ -1,92 +1,150 @@
 local CorePackages = game:GetService("CorePackages")
 
-require("@luauforge/deferred/gUU")
-local module = require("@luauforge/deferred/gVc")
-local module2 = require("@luauforge/deferred/gUV")
-local LuaSocialLibrariesDeps = require(CorePackages.Packages.LuaSocialLibrariesDeps)
-local config = LuaSocialLibrariesDeps.SocialLibraries.config({})
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
+local React = require(CorePackages.Packages.React)
 
-local getDeepValue = config.Dictionary.getDeepValue
+local Foundation = require(CorePackages.Packages.Foundation)
+local useTokens = Foundation.Hooks.useTokens
 
-local getFFlagLuafiedReportThumbnail = SharedFlags.GetFFlagLuafiedReportThumbnail
+require("@luauforge/bundled/euj")
+local appEventIngestService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppEventIngestService
+require("@luauforge/bundled/gUT")
 
-return function(p2)
-	return function(p3)
-		if not getFFlagLuafiedReportThumbnail() then
-			return {}
+local gameDetailsEvents = require("@luauforge/bundled/dDf").Modules.LuaApp.Analytics.Events.Games.GameDetailsEvents
+local mediaGallerySwiped = gameDetailsEvents.MediaGallerySwiped
+local mediaGalleryMediaChanged = gameDetailsEvents.MediaGalleryMediaChanged
+
+local useRoactService = require("@game/CorePackages/Workspace/Packages/RobloxAppHooks").useRoactService
+
+local module = require("@luauforge/deferred/gUV")
+
+local fFlagLuaAppEdpMediaGalleryRedesignIxp = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppEdpMediaGalleryRedesignIxp
+
+local fFlagLuaAppEdpMediaGalleryVideoPreviewIxp = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppEdpMediaGalleryVideoPreviewIxp
+
+local fFlagLuaAppEdpMediaGalleryVideoPreview = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppEdpMediaGalleryVideoPreview
+
+local fFlagLuaAppEdpMediaGalleryRedesignTelemetry = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagLuaAppEdpMediaGalleryRedesignTelemetry
+
+local function MediaGallerySnappingFull(props)
+	local v5 = useTokens()
+	local v6 = useRoactService(appEventIngestService)
+
+	local surface_0 = v5.Color.Surface.Surface_0
+
+	local v7, v8 = React.useBinding(UDim2.fromOffset(0, 0))
+
+	local function fn(p2)
+		local x = p2.AbsoluteSize.X
+		local v9 = p2.AbsoluteSize.Y
+
+		local v10 = math.floor(v9 * (16 / 9))
+
+		if x < v10 then
+			v9 = math.floor(x / (16 / 9))
+			v10 = x
 		end
 
-		local v5 = nil
-		local v6 = nil
-		local v7 = nil
-
-		local reportEntryPoint = p2.reportData.reportEntryPoint
-
-		if reportEntryPoint == module2.REPORT_ENTRYPOINT.ExperienceDetails then
-			local universeId = p2.reportData.universeId
-
-			if universeId then
-				local gameDetail = p3.GameDetails[universeId]
-				v5 = module(universeId, reportEntryPoint)
-
-				if gameDetail then
-					v6 = gameDetail.name
-				end
-
-				if gameDetail and gameDetail.creator then
-					v7 = gameDetail.creator.name
-				end
-			end
-		end
-
-		if reportEntryPoint == module2.REPORT_ENTRYPOINT.Profile then
-			local profileUserId = p2.reportData.profileUserId
-
-			if profileUserId then
-				local deepValue = getDeepValue(
-					p3,
-					string.format("Profile.Users.byUserId.%s", profileUserId)
-				)
-				v5 = module(profileUserId, reportEntryPoint)
-				v6 = if deepValue then deepValue.displayName else nil
-				v7 = if deepValue then deepValue.username else nil
-			end
-		end
-
-		if reportEntryPoint == module2.REPORT_ENTRYPOINT.Item then
-			local reportData = p2.reportData
-
-			v5 = module(reportData.itemId, reportEntryPoint)
-			v6 = reportData.itemName
-			v7 = reportData.itemCreatorName
-		end
-
-		if reportEntryPoint == module2.REPORT_ENTRYPOINT.Chat then
-			local userId = p2.reportData.userId
-
-			if userId then
-				local deepValue = getDeepValue(p3, string.format("Profile.Users.byUserId.%s", userId))
-				v5 = module(userId, reportEntryPoint)
-				v6 = if deepValue then deepValue.displayName else nil
-				v7 = if deepValue then deepValue.username else nil
-			end
-		end
-
-		if v6 == nil then
-			warn(reportEntryPoint, "primary text is unknown")
-			v6 = ""
-		end
-
-		if v7 == nil then
-			warn(reportEntryPoint, "secondary text is unknown")
-			v7 = ""
-		end
-
-		if v5 == nil then
-			warn(reportEntryPoint, "thumbnail url is unknown")
-		end
-
-		return { thumbnailUrl = v5, primaryText = v6, secondaryText = v7 }
+		v8(UDim2.fromOffset(v10, v9))
 	end
+
+	local v9
+
+	if not fFlagLuaAppEdpMediaGalleryRedesignTelemetry then
+		v9 = React.useCallback(function()
+			if props.rootPlaceId then
+				mediaGallerySwiped(v6, "MediaGallerySnappingFull", props.rootPlaceId, {
+					universeId = props.universeId
+				})
+			end
+		end, { props.rootPlaceId, v6, props.universeId })
+	end
+
+	local v10
+
+	if fFlagLuaAppEdpMediaGalleryRedesignTelemetry then
+		v10 = React.useCallback(function(p2, p3, p4)
+			if props.rootPlaceId then
+				mediaGalleryMediaChanged(v6, "MediaGallerySnappingFull", props.rootPlaceId, {
+					imageAssetId = p2,
+					videoAssetId = p3,
+					autoAdvance = p4,
+					universeId = props.universeId
+				})
+			end
+		end, { props.rootPlaceId, v6, props.universeId })
+	end
+
+	local createElement = React.createElement
+	local v12 = {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = surface_0.Color3,
+		BackgroundTransparency = surface_0.Transparency,
+		BorderSizePixel = 0,
+		[React.Change.AbsoluteSize] = fn
+	}
+
+	local createElement2 = React.createElement
+	local v15 = {
+		Size = v7,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 0
+	}
+
+	local createElement3 = React.createElement
+	local v18 = {
+		items = props.items,
+		itemPadding = 0,
+		borderRadius = UDim.new(0, 0),
+		onVideoPlayActivated = props.onVideoPlayActivated,
+		onSwipe = 0,
+		onMediaGalleryMediaChanged = 0,
+		startIndex = 0,
+		clipsNonCurrentItems = true,
+		isFullscreen = true,
+		onFullscreenToggleButtonActivated = 0,
+		videoPlaybackCoordinator = 0,
+		videoAnalytics = 0,
+		universeId = 0,
+		mediaGalleryRedesignEnabledIxp = 0,
+		mediaGalleryVideoPreviewEnabledIxp = 0
+	}
+
+	if fFlagLuaAppEdpMediaGalleryRedesignTelemetry then
+		v9 = nil
+	end
+
+	v18.onSwipe = v9
+
+	if not fFlagLuaAppEdpMediaGalleryRedesignTelemetry then
+		v10 = nil
+	end
+
+	v18.onMediaGalleryMediaChanged = v10
+
+	v18.startIndex = props.startIndex
+
+	v18.onFullscreenToggleButtonActivated = props.exitFullscreen
+
+	local v19 = if fFlagLuaAppEdpMediaGalleryVideoPreview then props.videoPlaybackCoordinator else nil
+	v18.videoPlaybackCoordinator = v19
+
+	local v20 = if fFlagLuaAppEdpMediaGalleryVideoPreview then props.videoAnalytics else nil
+	v18.videoAnalytics = v20
+	v18.universeId = props.universeId
+
+	local v21 = if fFlagLuaAppEdpMediaGalleryRedesignIxp then props.mediaGalleryRedesignEnabledIxp else nil
+	v18.mediaGalleryRedesignEnabledIxp = v21
+
+	local v22 = if fFlagLuaAppEdpMediaGalleryVideoPreviewIxp then props.mediaGalleryVideoPreviewEnabledIxp else nil
+	v18.mediaGalleryVideoPreviewEnabledIxp = v22
+	return createElement("Frame", v12, {
+		FullscreenMediaGallery = createElement2("Frame", v15, {
+			MediaGallery = createElement3(module, v18)
+		})
+	})
 end
+
+return React.memo(MediaGallerySnappingFull)

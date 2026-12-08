@@ -18,6 +18,17 @@ local parent2 = parent.Parent
 
 local actions = parent2.Actions
 local SetPromptVisibility = require(actions.SetPromptVisibility)
+local FFlagUseSignalsForPublishAssetPrompt = require(parent2.Flags.FFlagUseSignalsForPublishAssetPrompt)
+local GetIECPublishPromptStore
+
+if FFlagUseSignalsForPublishAssetPrompt then
+	GetIECPublishPromptStore = require(parent2.Stores.GetIECPublishPromptStore)
+else
+	GetIECPublishPromptStore = nil
+end
+
+local SignalsReact = require(CorePackages.Packages.SignalsReact)
+local useSignalState = SignalsReact.useSignalState
 
 local RoactUtils = require(CorePackages.Workspace.Packages.RoactUtils)
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
@@ -27,21 +38,32 @@ local Constants = require(parent2.Constants)
 local MakeupPreviewUtils = require(parent2.MakeupPreviewUtils)
 local MakeupPartGrid = require(parent.Common.MakeupPartGrid)
 
-local GetFFlagSingleUploadMakeupSupport = require(parent2.Flags.GetFFlagSingleUploadMakeupSupport)
-
 local udim = UDim.new(0, 20)
 
 local function PublishAvatarAssetPrompt(p)
 	local localPlayer = Players.LocalPlayer
 	assert(localPlayer, "LocalPlayer must not be nil")
 
-	local v = useSelector(function(p2)
-		return p2.promptRequest.promptInfo
-	end)
+	local v = nil
+	local v2
 
-	local v2 = useDispatch()
+	if FFlagUseSignalsForPublishAssetPrompt then
+		local iecPublishPromptStore = GetIECPublishPromptStore(false)
+		v2 = {
+			accessoryType = useSignalState(iecPublishPromptStore.getAccessoryType),
+			accessoryInstance = useSignalState(iecPublishPromptStore.getAccessoryInstance),
+			guid = useSignalState(iecPublishPromptStore.getGuid),
+			priceInRobux = useSignalState(iecPublishPromptStore.getPriceInRobux)
+		}
+	else
+		v2 = useSelector(function(p2)
+			return p2.promptRequest.promptInfo
+		end)
 
-	local v3 = Constants.AvatarAssetTypeDefaultName[v.accessoryType]
+		v = useDispatch()
+	end
+
+	local v3 = Constants.AvatarAssetTypeDefaultName[v2.accessoryType]
 	local v4 = localPlayer.Name .. "'s " .. v3
 
 	local state, setState = React.useState(false)
@@ -51,19 +73,13 @@ local function PublishAvatarAssetPrompt(p)
 	local state5, setState5 = React.useState(true)
 	local state6, setState6 = React.useState(false)
 	local state7, setState7 = React.useState(true)
-	local isMakeupPreview
 
-	if GetFFlagSingleUploadMakeupSupport() then
-		isMakeupPreview = MakeupPreviewUtils.isMakeupAssetType(v.accessoryType)
-	else
-		isMakeupPreview = false
-	end
-
+	local makeupAssetType = MakeupPreviewUtils.isMakeupAssetType(v2.accessoryType)
 	local state8, setState8 = React.useState(nil)
 
 	React.useEffect(function()
-		if isMakeupPreview and v.accessoryInstance then
-			local makeupHeadPreview = MakeupPreviewUtils.createMakeupHeadPreview(v.accessoryInstance, v.accessoryType)
+		if makeupAssetType and v2.accessoryInstance then
+			local makeupHeadPreview = MakeupPreviewUtils.createMakeupHeadPreview(v2.accessoryInstance, v2.accessoryType)
 			setState8(makeupHeadPreview)
 
 			return function()
@@ -74,10 +90,10 @@ local function PublishAvatarAssetPrompt(p)
 		end
 
 		return function() end
-	end, { v.accessoryInstance, isMakeupPreview, v.accessoryType })
+	end, { v2.accessoryInstance, makeupAssetType, v2.accessoryType })
 
-	if not isMakeupPreview then
-		state8 = v.accessoryInstance
+	if not makeupAssetType then
+		state8 = v2.accessoryInstance
 	end
 
 	local ref = React.useRef(false)
@@ -101,11 +117,11 @@ local function PublishAvatarAssetPrompt(p)
 		local v5 = state3 and state5
 
 		if v5 then
-			return not (v.accessoryInstance == nil) and state7
+			return not (v2.accessoryInstance == nil) and state7
 		end
 
 		return v5
-	end, { state3, state5, v.accessoryInstance, state7 })
+	end, { state3, state5, v2.accessoryInstance, state7 })
 
 	local onSubmit = React.useCallback(function()
 		PublishAssetAnalytics.sendButtonClicked(
@@ -116,11 +132,11 @@ local function PublishAvatarAssetPrompt(p)
 		local v5 = { name = state2, description = state4 }
 
 		if PurchasePrompt.initiateAvatarCreationFeePurchase then
-			PurchasePrompt.initiateAvatarCreationFeePurchase(v5, v.guid, state8, v.priceInRobux)
+			PurchasePrompt.initiateAvatarCreationFeePurchase(v5, v2.guid, state8, v2.priceInRobux)
 		else
 			mutedError("PurchasePrompt.initiateAvatarCreationFeePurchase is not available")
 		end
-	end, { state2, state4, v.guid, v.accessoryInstance, v.priceInRobux, state8 })
+	end, { state2, state4, v2.guid, v2.accessoryInstance, v2.priceInRobux, state8 })
 
 	local onNameUpdated = React.useCallback(function(p2, p3)
 		setState2(p2)
@@ -153,14 +169,17 @@ local function PublishAvatarAssetPrompt(p)
 		local isShown = p2.isShown
 
 		if hasCompletedPurchase and not isShown then
-			v2(SetPromptVisibility(false))
-			return
-		end
+			if FFlagUseSignalsForPublishAssetPrompt then
+				GetIECPublishPromptStore(false).setPromptVisibility(false)
+			else
+				v(SetPromptVisibility(false))
+			end
+		else
+			setState6(isShown)
 
-		setState6(isShown)
-
-		if isShown then
-			setState7(false)
+			if isShown then
+				setState7(false)
+			end
 		end
 	end
 
@@ -201,13 +220,13 @@ local function PublishAvatarAssetPrompt(p)
 	end, {})
 	local v5
 
-	if isMakeupPreview then
+	if makeupAssetType then
 		v5 = RobloxTranslator:FormatByKey("Feature.Catalog.Label.Makeup")
 	else
 		v5 = RobloxTranslator:FormatByKey("Feature.Avatar.Label.Accessory")
 	end
 
-	local typeName = v5 .. " | " .. RobloxTranslator:FormatByKey(Constants.AvatarAssetTypeLocalized[v.accessoryType])
+	local typeName = v5 .. " | " .. RobloxTranslator:FormatByKey(Constants.AvatarAssetTypeLocalized[v2.accessoryType])
 
 	local useCallback = React.useCallback
 	local function fn3()
@@ -224,10 +243,10 @@ local function PublishAvatarAssetPrompt(p)
 				openPreviewView = openPreviewView,
 				model = state8,
 				isLoading = isLoading,
-				useFullBodyCameraSettings = not GetFFlagSingleUploadMakeupSupport() or not isMakeupPreview,
+				useFullBodyCameraSettings = not makeupAssetType,
 				fieldOfView = 30,
 				LayoutOrder = 1,
-				isMakeupPreview = isMakeupPreview
+				isMakeupPreview = makeupAssetType
 			}),
 			DescriptionInput = React.createElement(LabeledTextBox, {
 				LayoutOrder = 2,
@@ -240,11 +259,11 @@ local function PublishAvatarAssetPrompt(p)
 				invalidInputText = RobloxTranslator:FormatByKey("CoreScripts.PublishAssetPrompt.InvalidDescription")
 			}),
 			InfoList = React.createElement(PublishInfoList, { typeName = typeName, LayoutOrder = 3 }),
-			MakeupGrid = isMakeupPreview and React.createElement(MakeupPartGrid, {
-				singleDecal = v.accessoryInstance,
-				singleAssetType = v.accessoryType,
+			MakeupGrid = makeupAssetType and React.createElement(MakeupPartGrid, {
+				singleDecal = v2.accessoryInstance,
+				singleAssetType = v2.accessoryType,
 				makeupEntries = {
-					{ assetType = v.accessoryType, sortOrder = 1 }
+					{ assetType = v2.accessoryType, sortOrder = 1 }
 				},
 				showAssetTypeInLabel = false,
 				name = state2,
@@ -254,21 +273,21 @@ local function PublishAvatarAssetPrompt(p)
 		})
 	end
 
-	local accessoryType = v.accessoryType
+	local accessoryType = v2.accessoryType
 	local v6
 
-	if isMakeupPreview then
+	if makeupAssetType then
 		v6 = state2
 	end
 
-	local v7 = useCallback(fn3, { state8, accessoryType, state4, v6, isMakeupPreview, typeName })
+	local v7 = useCallback(fn3, { state8, accessoryType, state4, v6, makeupAssetType, typeName })
 
 	return React.createElement(BasePublishPrompt, {
 		promptBody = v7(),
 		screenSize = p.screenSize,
 		showingPreviewView = state,
 		closePreviewView = closePreviewView,
-		isMakeupPreview = isMakeupPreview,
+		isMakeupPreview = makeupAssetType,
 		asset = state8,
 		nameLabel = RobloxTranslator:FormatByKey("CoreScripts.PublishAssetPrompt.Name"),
 		defaultName = state2,
@@ -277,7 +296,7 @@ local function PublishAvatarAssetPrompt(p)
 		canSubmit = canSubmit,
 		onSubmit = onSubmit,
 		delayInputSeconds = 3,
-		priceInRobux = v.priceInRobux,
+		priceInRobux = v2.priceInRobux,
 		showTopScrim = state6
 	})
 end

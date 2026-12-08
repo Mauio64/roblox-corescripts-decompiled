@@ -10,13 +10,15 @@ local WorkshopWindowContext = require(AvatarWorkshop.Contexts.WorkshopWindowCont
 local HorizontalLayout = require(AvatarWorkshop.Components.HorizontalLayout)
 local VerticalLayout = require(AvatarWorkshop.Components.VerticalLayout)
 local TopBar = require(AvatarWorkshop.Components.TopBar)
-local AvatarPreview = require(AvatarWorkshop.Components.AvatarPreview.AvatarPreview)
+local CurrentAvatarPreview = require(AvatarWorkshop.Components.AvatarPreview.CurrentAvatarPreview)
+local SaveAvatarFlow = require(AvatarWorkshop.Components.SaveAvatarFlow.SaveAvatarFlow)
+local WorkshopToastHost = require(AvatarWorkshop.Components.WorkshopToastHost.WorkshopToastHost)
 local ScreenTitles = require(AvatarWorkshop.Constants.ScreenTitles)
 local getActiveRoute = require(AvatarWorkshop.Navigation.getActiveRoute)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagAlignSideSheetWindowCloseRight = SharedFlags.FFlagAlignSideSheetWindowCloseRight
 
-local function WorkshopNavigatorView(p)
+local function WorkshopLayout(p)
 	local v = React.useContext(WorkshopWindowContext)
 
 	local navigation = p.navigation
@@ -68,7 +70,7 @@ local function WorkshopNavigatorView(p)
 		local createElement2 = React.createElement
 		local v4 = {
 			headerSlot = element,
-			topItemSlot = React.createElement(AvatarPreview),
+			topItemSlot = React.createElement(CurrentAvatarPreview),
 			bottomItemSlot = React.createElement(Foundation.View, {
 				tag = "size-full-full padding-top-xlarge"
 			}, {
@@ -115,7 +117,7 @@ local function WorkshopNavigatorView(p)
 				tag = "fill size-full-0",
 				LayoutOrder = 1
 			}, {
-				AvatarPreview = React.createElement(AvatarPreview)
+				AvatarPreview = React.createElement(CurrentAvatarPreview)
 			}),
 			ActionBar = 0
 		}
@@ -133,6 +135,14 @@ local function WorkshopNavigatorView(p)
 		children.rightItemSlot = createElement3(view, { tag = "col size-full-full" }, v4)
 		return createElement2(HorizontalLayout, children)
 	end
+end
+
+local function WorkshopNavigatorView(p)
+	return React.createElement(Foundation.View, { tag = "size-full-full" }, {
+		Layout = React.createElement(WorkshopLayout, p),
+		SaveAvatarFlow = React.createElement(SaveAvatarFlow),
+		Toast = React.createElement(WorkshopToastHost)
+	})
 end
 
 return WorkshopNavigatorView

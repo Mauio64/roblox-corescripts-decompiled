@@ -43,6 +43,7 @@ local Players = game:GetService("Players")
 local UserProfiles = require(parent.UserProfiles)
 local SocialCommon = require(parent.SocialCommon)
 local ChatEntryPointNames = SocialCommon.Enums.ChatEntryPointNames
+local PresenceTypes = SocialCommon.Enums.PresenceTypes
 local EnteredChatFromEntryPoint = SocialCommon.Actions.EnteredChatFromEntryPoint
 require(parent.VideoUtils)
 
@@ -60,6 +61,7 @@ local FFlagJoinabilityCTARefactor = SharedFlags2.FFlagJoinabilityCTARefactor
 local FFlagJoinUserCTAsIxpEnabled = SharedFlags2.FFlagJoinUserCTAsIxpEnabled
 local FStringJoinUserCTAsIxpLayer = SharedFlags2.FStringJoinUserCTAsIxpLayer
 local FFlagMobileGameJoinCardGamepadSupport = SharedFlags2.FFlagMobileGameJoinCardGamepadSupport
+local FFlagCoplayHistoryGameJoinCard = SharedFlags2.FFlagCoplayHistoryGameJoinCard
 local ixpServiceWrapper
 
 if FFlagJoinUserCTAsIxpEnabled then
@@ -112,9 +114,22 @@ local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useJoinUserInExperience = SocialExperienceJoin.useJoinUserInExperience
 
 local MobileGameJoinCard = require(script.Parent.MobileGameJoinCard)
+
+local FFlagMobileGameJoinCardServerChatWithName = require(GameJoinCard.Flags.FFlagMobileGameJoinCardServerChatWithName)
 local Actions = require(GameJoinCard.Components.Actions)
 local containsAction = require(GameJoinCard.Components.Actions.containsAction)
 local useJoinUserActions = require(GameJoinCard.Hooks.useJoinUserActions)
+local useExperienceDetails
+
+if FFlagCoplayHistoryGameJoinCard then
+	useExperienceDetails = require(GameJoinCard.Hooks.useExperienceDetails)
+else
+	useExperienceDetails = nil
+end
+
+local resolveGameJoinCardUniverse = require(GameJoinCard.Utils.resolveGameJoinCardUniverse)
+local UniverseSource = require(GameJoinCard.Enums.UniverseSource)
+
 local useLogActionsResolveTime = require(GameJoinCard.Telemetry.useLogActionsResolveTime)
 
 local DataStatus = DataHydration.DataStatus
@@ -233,17 +248,58 @@ local function MobileGameJoinCardContainer()
 		end, { v10.data, v5 })
 	end
 
-	local state, setState = React.useState({ universeId = "", experienceName = "" })
+	local v10 = FFlagCoplayHistoryGameJoinCard
+		and v9
+		and tostring(v9.universeId) ~= ""
+		and v9.userPresenceType == PresenceTypes.InGame
+		and {
+			universeId = tostring(v9.universeId),
+			experienceName = v9.lastLocation,
+			userPresenceType = v9.userPresenceType
+		}
+		or { universeId = "", experienceName = "", userPresenceType = nil }
+
+	local state, setState = React.useState(v10)
 
 	React.useEffect(function()
-		if not v9 or tostring(v9.universeId) == "" then
+		if
+			not v9
+			or tostring(v9.universeId) == ""
+			or FFlagCoplayHistoryGameJoinCard and v9.userPresenceType ~= PresenceTypes.InGame
+		then
 			return
 		end
 
-		setState({ universeId = tostring(v9.universeId), experienceName = v9.lastLocation })
+		local v11 = {
+			universeId = tostring(v9.universeId),
+			experienceName = v9.lastLocation,
+			userPresenceType = 0
+		}
+		local userPresenceType
+
+		if FFlagCoplayHistoryGameJoinCard then
+			userPresenceType = v9.userPresenceType
+		end
+
+		v11.userPresenceType = userPresenceType
+		setState(v11)
 	end, { v9 })
 
 	local universeId = state.universeId
+	local source
+
+	if FFlagCoplayHistoryGameJoinCard then
+		local gameJoinCardUniverse = resolveGameJoinCardUniverse(
+			navigation.getParam("isCoplayInviteCard"),
+			navigation.getParam("universeId"),
+			state.userPresenceType,
+			state.universeId
+		)
+
+		universeId = gameJoinCardUniverse.universeId
+		source = gameJoinCardUniverse.source
+	end
+
 	local experienceName = state.experienceName
 
 	React.useEffect(function()
@@ -253,7 +309,11 @@ local function MobileGameJoinCardContainer()
 
 		local universeId2
 
-		if v9 and v9.universeId ~= nil and tostring(v9.universeId) ~= "" then
+		if FFlagCoplayHistoryGameJoinCard then
+			if universeId ~= "" then
+				universeId2 = universeId
+			end
+		elseif v9 and v9.universeId ~= nil and tostring(v9.universeId) ~= "" then
 			universeId2 = tostring(v9.universeId)
 		end
 
@@ -262,7 +322,7 @@ local function MobileGameJoinCardContainer()
 		end
 
 		local logGameJoinCardPageLoaded = useGameJoinCardAnalytics.logGameJoinCardPageLoaded
-		local v10 = {
+		local v11 = {
 			friendId = v5,
 			universeId = universeId2,
 			absolutePosition = param,
@@ -274,35 +334,35 @@ local function MobileGameJoinCardContainer()
 			joinGameCardId = v7
 		end
 
-		v10.joinGameCardId = joinGameCardId
-		logGameJoinCardPageLoaded(v10)
+		v11.joinGameCardId = joinGameCardId
+		logGameJoinCardPageLoaded(v11)
 	end, {})
-	local playerName
+	local v11
 
 	if FFlagSocialCarouselBuildPresence then
-		playerName = usePlayerName(v5)
+		v11 = usePlayerName(v5)
 	elseif FFlagSocialCarouselUseProfileStore then
-		local v10 = React.useMemo(function()
+		local v12 = React.useMemo(function()
 			return v.fetchNamesByUserIds({ v5 })
 		end, { v5 })
 
-		local v11 = React.useMemo(function()
+		local v13 = React.useMemo(function()
 			return Signals.createComputed(function(p)
-				local v11 = v10(p)
-				local v12 = v11 and v11.data and v11.data[1]
+				local v13 = v12(p)
+				local v14 = v13 and v13.data and v13.data[1]
 
-				if v12 and v12.names then
-					return (v12.names.getCombinedName(p))
+				if v14 and v14.names then
+					return (v14.names.getCombinedName(p))
 				end
 
 				return nil
 			end)
-		end, { v10 })
+		end, { v12 })
 
-		playerName = SignalsReact.useSignalState(v11) or ""
+		v11 = SignalsReact.useSignalState(v13) or ""
 	else
 		local useUserProfilesFetch = UserProfiles.Hooks.useUserProfilesFetch
-		local v10 = {
+		local v12 = {
 			userIds = { v5 },
 			query = 0
 		}
@@ -314,38 +374,72 @@ local function MobileGameJoinCardContainer()
 			query = UserProfiles.Queries.userProfilesCombinedAndPlatformByUserIds
 		end
 
-		v10.query = query
-		local v11 = useUserProfilesFetch(v10)
+		v12.query = query
+		local v13 = useUserProfilesFetch(v12)
 
-		playerName = React.useMemo(function()
-			if v11.data then
-				return UserProfiles.Selectors.getCombinedNameFromId(v11.data, v5) or ""
+		v11 = React.useMemo(function()
+			if v13.data then
+				return UserProfiles.Selectors.getCombinedNameFromId(v13.data, v5) or ""
 			end
 
 			return ""
-		end, { v11.data, v5 })
+		end, { v13.data, v5 })
 	end
 
 	local rootPlaceId
 
 	if v9 and v9.rootPlaceId ~= nil then
 		rootPlaceId = tostring(v9.rootPlaceId)
+	else
+		rootPlaceId = nil
 	end
 
-	local v10 = useExperienceBannerImage(universeId, rootPlaceId)
+	local v12
+
+	if FFlagCoplayHistoryGameJoinCard then
+		local v13
+
+		if source == UniverseSource.Coplay then
+			v13 = universeId
+		end
+
+		v12 = useExperienceDetails(
+			v13,
+			FFlagMobileGameJoinCardVideo and navigation.getParam("isBannerVideoEnabled") == true
+		)
+
+		if source == UniverseSource.Coplay then
+			experienceName = v12.name or ""
+			rootPlaceId = v12.rootPlaceId
+		end
+	else
+		v12 = nil
+	end
+
+	local v13 = useExperienceBannerImage(universeId, rootPlaceId)
 	local thumbnailImageUrl
 
 	if FFlagMobileGameJoinCardThumbnail and universeId ~= "" then
 		thumbnailImageUrl = getRbxThumb(ThumbnailType.GameIcon, universeId, ThumbnailSize.Medium)
 	end
 
-	React.useEffect(function()
-		if universeId == "" then
+	local useEffect = React.useEffect
+	local function fn()
+		if universeId == "" or FFlagCoplayHistoryGameJoinCard and v12 and v12.isLoading then
 			return
 		end
 
-		GameJoinCardTelemetry.logBannerLoadResult(v10.status)
-	end, { v10.status, universeId })
+		GameJoinCardTelemetry.logBannerLoadResult(v13.status)
+	end
+
+	local status = v13.status
+	local v14
+
+	if FFlagCoplayHistoryGameJoinCard and v12 then
+		v14 = v12.isLoading
+	end
+
+	useEffect(fn, { status, universeId, v14 })
 
 	local onBeforeJoin = React.useCallback(function()
 		if not FFlagJoinabilityCTARefactor then
@@ -366,7 +460,7 @@ local function MobileGameJoinCardContainer()
 		end, { v6 })
 	end
 
-	local v11 = {
+	local v15 = {
 		isHomePageCarousel = not FFlagGameJoinCardSourceAttribution or v6 == nil,
 		analyticProps = analyticProps,
 		joinAttemptOrigin = 0,
@@ -380,20 +474,24 @@ local function MobileGameJoinCardContainer()
 		joinAttemptOrigin = v6.surface
 	end
 
-	v11.joinAttemptOrigin = joinAttemptOrigin
+	v15.joinAttemptOrigin = joinAttemptOrigin
 
-	v11.presence = v9 or v3
-	v11.onBeforeJoin = onBeforeJoin
-	v11.onAgeCheckCompletion = onAgeCheckCompletion
-	local v12 = useJoinUserInExperience(v5, v11)
+	v15.presence = v9 or v3
+	v15.onBeforeJoin = onBeforeJoin
+	v15.onAgeCheckCompletion = onAgeCheckCompletion
+	local v16 = useJoinUserInExperience(v5, v15)
 	local bannerVideoId
 
 	if FFlagMobileGameJoinCardVideo then
-		bannerVideoId = useJoinCardBannerVideoId(
-			universeId,
-			v12.cachedPlayabilityStatus,
-			navigation.getParam("isBannerVideoEnabled") == true
-		)
+		local v17
+
+		if FFlagCoplayHistoryGameJoinCard and v12 and source == UniverseSource.Coplay then
+			v17 = v12.playabilityStatus
+		else
+			v17 = v16.cachedPlayabilityStatus
+		end
+
+		bannerVideoId = useJoinCardBannerVideoId(universeId, v17, navigation.getParam("isBannerVideoEnabled") == true)
 	end
 
 	local bannerVideoPlaybackContext
@@ -402,26 +500,35 @@ local function MobileGameJoinCardContainer()
 		bannerVideoPlaybackContext = navigation.getParam("videoPlaybackContext")
 	end
 
-	local v13, v14, localized
+	local v17, v18, localized
 
 	if FFlagJoinabilityCTARefactor then
-		v13, v14 = useJoinUserActions(
+		v17, v18 = useJoinUserActions(
 			v5,
 			true,
-			`{tostring(v9 and v9.userPresenceType)}:{tostring(v9 and v9.universeId)}:{tostring(v9 and v9.placeId)}:{tostring(v9 and v9.rootPlaceId)}:{tostring(v12.ageCheckRequired)}`
+			`{tostring(v9 and v9.userPresenceType)}:{tostring(v9 and v9.universeId)}:{tostring(v9 and v9.placeId)}:{tostring(v9 and v9.rootPlaceId)}:{tostring(v16.ageCheckRequired)}`
 		)
 		localized = useLocalization(Actions.TextKeys)
+
+		if FFlagMobileGameJoinCardServerChatWithName then
+			localized.chatWithName = useLocalization({
+				chatWithName = {
+					"Feature.Home.PeopleList.ChatWith",
+					username = v11
+				}
+			}).chatWithName
+		end
 	end
 
-	local v15
+	local v19
 
 	if FFlagJoinabilityCTARefactor then
-		v15 = v14
+		v19 = v18
 	end
 
-	useLogActionsResolveTime(v15, true, GameJoinCardSurface.Mobile)
+	useLogActionsResolveTime(v19, true, GameJoinCardSurface.Mobile)
 
-	local v16 = {
+	local v20 = {
 		userId = v5,
 		universeId = universeId,
 		absolutePosition = param,
@@ -434,30 +541,30 @@ local function MobileGameJoinCardContainer()
 		joinGameCardId = v7
 	end
 
-	v16.joinGameCardId = joinGameCardId
-	v16.joinAgeCheckUpsellFlow = v12.joinAgeCheckUpsellFlow
-	local onAgeCheckPressed = useAgeCheckPressLogger(v16)
-	local v17
+	v20.joinGameCardId = joinGameCardId
+	v20.joinAgeCheckUpsellFlow = v16.joinAgeCheckUpsellFlow
+	local onAgeCheckPressed = useAgeCheckPressLogger(v20)
+	local v21
 
 	if FFlagJoinabilityCTARefactor then
-		if v14 == DataStatus.Ready then
-			v17 = containsAction(v13, UserCtaAction.UnlockExperience)
+		if v18 == DataStatus.Ready then
+			v21 = containsAction(v17, UserCtaAction.UnlockExperience)
 		else
-			v17 = false
+			v21 = false
 		end
 	else
-		v17 = v12.ageCheckRequired == true
+		v21 = v16.ageCheckRequired == true
 	end
 
 	React.useEffect(function()
-		if not v17 or universeId == "" then
+		if not v21 or universeId == "" then
 			return
 		end
 
 		useGameJoinCardAnalytics.logJoinCardAgeCheckUpsellImpression({ universeId = universeId })
-	end, { v17, universeId })
+	end, { v21, universeId })
 
-	local v18 = React.useCallback(function()
+	local v22 = React.useCallback(function()
 		local friendId = v5
 
 		if friendId ~= "" then
@@ -469,7 +576,7 @@ local function MobileGameJoinCardContainer()
 				universeId2 = universeId
 			end
 
-			local v18 = {
+			local v22 = {
 				friendId = friendId,
 				universeId = universeId2,
 				absolutePosition = param,
@@ -481,8 +588,8 @@ local function MobileGameJoinCardContainer()
 				joinGameCardId2 = v7
 			end
 
-			v18.joinGameCardId = joinGameCardId2
-			logGameJoinCardButtonEvent(joinGame, v18)
+			v22.joinGameCardId = joinGameCardId2
+			logGameJoinCardButtonEvent(joinGame, v22)
 		end
 
 		if friendId == "" or not v9 then
@@ -505,21 +612,21 @@ local function MobileGameJoinCardContainer()
 		})
 	end, dependencyArray(v5, universeId, param, v9))
 
-	local v19 = React.useCallback(function()
-		local v19
+	local v23 = React.useCallback(function()
+		local v23
 
 		if FFlagEnableSplitPane then
-			v19 = navigation.push
+			v23 = navigation.push
 		else
-			v19 = navigation.navigate
+			v23 = navigation.navigate
 		end
 
-		v19(AppPage.ProfilePlatform, { detail = v5 })
+		v23(AppPage.ProfilePlatform, { detail = v5 })
 	end, { navigation, v5 })
 
 	local onViewProfile = React.useCallback(function(p)
 		if v5 ~= "" then
-			local v20 = {
+			local v24 = {
 				friendId = v5,
 				universeId = nil,
 				absolutePosition = nil,
@@ -531,45 +638,53 @@ local function MobileGameJoinCardContainer()
 				universeId2 = universeId
 			end
 
-			v20.universeId = universeId2
-			v20.absolutePosition = param
+			v24.universeId = universeId2
+			v24.absolutePosition = param
 			local joinGameCardId2
 
 			if FFlagGameJoinCardAnalyticsCardId then
 				joinGameCardId2 = v7
 			end
 
-			v20.joinGameCardId = joinGameCardId2
+			v24.joinGameCardId = joinGameCardId2
 
 			if p == viewProfileSourceValues.UserTile then
 				useGameJoinCardAnalytics.logGameJoinCardButtonEvent(
 					GameJoinCardButtonAction.OpenProfileFromUserTile,
-					v20
+					v24
 				)
 			elseif p == viewProfileSourceValues.ViewProfileButton then
 				useGameJoinCardAnalytics.logGameJoinCardButtonEvent(
 					GameJoinCardButtonAction.OpenProfileFromViewProfile,
-					v20
+					v24
 				)
 			end
 		end
 
-		v19()
-	end, dependencyArray(v19, v5, universeId, param))
-	local v20
+		v23()
+	end, dependencyArray(v23, v5, universeId, param))
+	local v24
 
 	if FFlagMobileGameJoinCardEDPFromTitle or FFlagMobileGameJoinCardEDPFromThumbnail then
-		v20 = React.useCallback(function()
-			local rootPlaceId2 = v9 and v9.rootPlaceId
-			local pid
+		local useCallback = React.useCallback
+		local function fn2()
+			local v25
 
-			if rootPlaceId2 == nil or tostring(rootPlaceId2) == "" then
-				pid = universeId
+			if FFlagCoplayHistoryGameJoinCard then
+				v25 = rootPlaceId
 			else
-				pid = tostring(rootPlaceId2)
+				v25 = v9 and v9.rootPlaceId
 			end
 
-			local v21 = param or 0
+			local pid
+
+			if v25 == nil or tostring(v25) == "" then
+				pid = universeId
+			else
+				pid = tostring(v25)
+			end
+
+			local v26 = param or 0
 
 			if v8 then
 				SetGamePlaySession(v8, SessionType.StructuralIdentifier.GameDetailSource, false)
@@ -580,17 +695,35 @@ local function MobileGameJoinCardContainer()
 				friendId = v5,
 				pg = "home",
 				pid = pid,
-				pos = v21,
+				pos = v26,
 				rowOnPage = 1,
-				sortPos = v21,
+				sortPos = v26,
 				tis = 1,
 				universeId = universeId
 			})
 
 			dispatch(OpenGameDetails(universeId, navigation))
-		end, { dispatch, navigation, universeId, v9, param, v5, eventIngest, v8 })
+		end
+
+		local v25
+
+		if FFlagCoplayHistoryGameJoinCard then
+			v25 = rootPlaceId
+		end
+
+		v24 = useCallback(fn2, {
+			dispatch,
+			navigation,
+			universeId,
+			v9,
+			param,
+			v5,
+			eventIngest,
+			v8,
+			v25
+		})
 	else
-		v20 = nil
+		v24 = nil
 	end
 
 	local onViewExperienceDetails
@@ -598,7 +731,7 @@ local function MobileGameJoinCardContainer()
 	if FFlagMobileGameJoinCardEDPFromTitle or FFlagMobileGameJoinCardEDPFromThumbnail then
 		onViewExperienceDetails = React.useCallback(function(p)
 			if v5 ~= "" then
-				local v21 = {
+				local v25 = {
 					friendId = v5,
 					universeId = nil,
 					absolutePosition = nil,
@@ -610,38 +743,38 @@ local function MobileGameJoinCardContainer()
 					universeId2 = universeId
 				end
 
-				v21.universeId = universeId2
-				v21.absolutePosition = param
+				v25.universeId = universeId2
+				v25.absolutePosition = param
 				local joinGameCardId2
 
 				if FFlagGameJoinCardAnalyticsCardId then
 					joinGameCardId2 = v7
 				end
 
-				v21.joinGameCardId = joinGameCardId2
-				local v22
+				v25.joinGameCardId = joinGameCardId2
+				local v26
 
 				if p == viewEDPsourceValues.Thumbnail then
-					v22 = GameJoinCardButtonAction.ViewExperienceDetailsFromThumbnail
+					v26 = GameJoinCardButtonAction.ViewExperienceDetailsFromThumbnail
 				elseif p == viewEDPsourceValues.Title then
-					v22 = GameJoinCardButtonAction.ViewExperienceDetailsFromTitle
+					v26 = GameJoinCardButtonAction.ViewExperienceDetailsFromTitle
 				end
 
-				if v22 then
-					useGameJoinCardAnalytics.logGameJoinCardButtonEvent(v22, v21)
+				if v26 then
+					useGameJoinCardAnalytics.logGameJoinCardButtonEvent(v26, v25)
 				end
 			end
 
 			if universeId ~= "" then
-				v20()
+				v24()
 			end
-		end, { v20, universeId, v5, param, v7 })
+		end, { v24, universeId, v5, param, v7 })
 	end
 
 	local onJoin = React.useCallback(function()
-		v18()
-		v12.joinExperience()
-	end, dependencyArray(v18, v12))
+		v22()
+		v16.joinExperience()
+	end, dependencyArray(v22, v16))
 
 	local onChat = React.useCallback(function()
 		if v5 == "" then
@@ -650,7 +783,7 @@ local function MobileGameJoinCardContainer()
 
 		local logGameJoinCardButtonEvent = useGameJoinCardAnalytics.logGameJoinCardButtonEvent
 		local chat = GameJoinCardButtonAction.Chat
-		local v21 = {
+		local v25 = {
 			friendId = v5,
 			universeId = nil,
 			absolutePosition = nil,
@@ -662,16 +795,16 @@ local function MobileGameJoinCardContainer()
 			universeId2 = universeId
 		end
 
-		v21.universeId = universeId2
-		v21.absolutePosition = param
+		v25.universeId = universeId2
+		v25.absolutePosition = param
 		local joinGameCardId2
 
 		if FFlagGameJoinCardAnalyticsCardId then
 			joinGameCardId2 = v7
 		end
 
-		v21.joinGameCardId = joinGameCardId2
-		logGameJoinCardButtonEvent(chat, v21)
+		v25.joinGameCardId = joinGameCardId2
+		logGameJoinCardButtonEvent(chat, v25)
 
 		if FFlagGameJoinCardChatEntryPoint then
 			dispatch(EnteredChatFromEntryPoint(ChatEntryPointNames.GameJoinCard))
@@ -682,12 +815,12 @@ local function MobileGameJoinCardContainer()
 	local areActionsLoading, joinCardActions
 
 	if FFlagJoinabilityCTARefactor then
-		areActionsLoading = v14 == DataStatus.NotReady
+		areActionsLoading = v18 == DataStatus.NotReady
 		joinCardActions = {}
 
-		if v14 == DataStatus.Ready and localized ~= nil then
+		if v18 == DataStatus.Ready and localized ~= nil then
 			local resolveJoinCardActions = Actions.resolveJoinCardActions
-			local v21 = {
+			local v25 = {
 				localized = localized,
 				userId = v5,
 				telemetry = 0,
@@ -717,28 +850,38 @@ local function MobileGameJoinCardContainer()
 			end
 
 			telemetry.joinGameCardId = joinGameCardId2
-			v21.telemetry = telemetry
+			v25.telemetry = telemetry
 			local placeId
 
 			if v9 and v9.placeId ~= nil then
 				placeId = tostring(v9.placeId)
 			end
 
-			v21.presence = { placeId = placeId, rootPlaceId = rootPlaceId }
+			local rootPlaceId2
 
-			v21.experience = {
-				isLoading = v12.isLoading,
-				isInExperience = v12.isInExperience,
-				joinExperience = v12.joinExperience,
-				playExperience = v12.playExperience
+			if FFlagCoplayHistoryGameJoinCard then
+				if v9 and v9.rootPlaceId ~= nil then
+					rootPlaceId2 = tostring(v9.rootPlaceId)
+				end
+			else
+				rootPlaceId2 = rootPlaceId
+			end
+
+			v25.presence = { placeId = placeId, rootPlaceId = rootPlaceId2 }
+
+			v25.experience = {
+				isLoading = v16.isLoading,
+				isInExperience = v16.isInExperience,
+				joinExperience = v16.joinExperience,
+				playExperience = v16.playExperience
 			}
 
-			v21.eventIngest = eventIngest
-			v21.dispatch = dispatch
-			v21.guiService = guiService
-			v21.navigation = navigation
-			v21.joinAgeCheckUpsellFlow = v12.joinAgeCheckUpsellFlow
-			local joinCardActions2 = resolveJoinCardActions(v13, v21)
+			v25.eventIngest = eventIngest
+			v25.dispatch = dispatch
+			v25.guiService = guiService
+			v25.navigation = navigation
+			v25.joinAgeCheckUpsellFlow = v16.joinAgeCheckUpsellFlow
+			local joinCardActions2 = resolveJoinCardActions(v17, v25)
 
 			for _, joinCardAction in joinCardActions2 do
 				if not (joinCardAction.id ~= UserCtaAction.Chat or canUsePlatformChat) then
@@ -757,7 +900,7 @@ local function MobileGameJoinCardContainer()
 	end
 
 	local createElement = React.createElement
-	local v21 = {
+	local v25 = {
 		isNavigationFocused = isNavigationFocused,
 		onClose = onClose,
 		onJoin = onJoin,
@@ -768,27 +911,35 @@ local function MobileGameJoinCardContainer()
 		userId = v5,
 		universeId = universeId,
 		homepageCarouselAbsolutePosition = param,
-		playerName = playerName,
+		playerName = v11,
 		experienceName = experienceName,
-		bannerImageUrl = v10.url,
+		bannerImageUrl = v13.url,
 		thumbnailImageUrl = thumbnailImageUrl,
 		bannerVideoId = bannerVideoId,
 		bannerVideoPlaybackContext = bannerVideoPlaybackContext,
-		isLoading = v12.isLoading,
-		isInExperience = v12.isInExperience,
-		ageCheckRequired = v12.ageCheckRequired,
+		isLoading = v16.isLoading,
+		isInExperience = v16.isInExperience,
+		ageCheckRequired = v16.ageCheckRequired,
 		onAgeCheckPressed = onAgeCheckPressed,
-		wasPlayabilityCached = v12.playabilityFromCache,
+		wasPlayabilityCached = v16.playabilityFromCache,
 		actions = not FFlagJoinabilityCTARefactor and {} or joinCardActions,
-		areActionsLoading = 0
+		areActionsLoading = 0,
+		isCoplayInviteCard = 0
 	}
 
 	if not FFlagJoinabilityCTARefactor then
 		areActionsLoading = nil
 	end
 
-	v21.areActionsLoading = areActionsLoading
-	return createElement(MobileGameJoinCard, v21)
+	v25.areActionsLoading = areActionsLoading
+	local isCoplayInviteCard
+
+	if FFlagCoplayHistoryGameJoinCard then
+		isCoplayInviteCard = source == UniverseSource.Coplay
+	end
+
+	v25.isCoplayInviteCard = isCoplayInviteCard
+	return createElement(MobileGameJoinCard, v25)
 end
 
 return MobileGameJoinCardContainer

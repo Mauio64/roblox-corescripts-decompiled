@@ -589,6 +589,25 @@ return {
 			}
 		}
 	},
+	[EventNames.CapturesControlsGalleryButtonClicked] = {
+		backendsList = {
+			{
+				type = SupportedTelemetryBackends.EventIngest,
+				overrideName = function()
+					return EventTypes.ButtonClick
+				end,
+				staticCustomFields = {
+					eventContext = Contexts.Captures,
+					btn = EventNames.CapturesControlsGalleryButtonClicked
+				},
+				dynamicCustomFields = {
+					galleryButtonContent = function(p)
+						return p
+					end
+				}
+			}
+		}
+	},
 	[EventNames.CapturesCreateMomentToastDownloadActivated] = {
 		backendsList = {
 			{
@@ -599,6 +618,20 @@ return {
 				staticCustomFields = {
 					eventContext = Contexts.Captures,
 					btn = EventNames.CapturesCreateMomentToastDownloadActivated
+				}
+			}
+		}
+	},
+	[EventNames.CapturesCreateMomentToastShareActivated] = {
+		backendsList = {
+			{
+				type = SupportedTelemetryBackends.EventIngest,
+				overrideName = function()
+					return EventTypes.ButtonClick
+				end,
+				staticCustomFields = {
+					eventContext = Contexts.Captures,
+					btn = EventNames.CapturesCreateMomentToastShareActivated
 				}
 			}
 		}

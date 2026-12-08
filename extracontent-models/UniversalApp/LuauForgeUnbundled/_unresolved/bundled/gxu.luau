@@ -1,16 +1,5 @@
-local HttpService = game:GetService("HttpService")
-local url = require("@luauforge/bundled/gwP").Url
-require("@luauforge/bundled/gwP")
-
-require("@luauforge/bundled/gwt")
-
-function LUAUFORGE_MODULE_GLOBALS_gxu_getSendCodeUrl()
-	return string.format("%saccount-recovery-service/v1/send-code", url.APIS_URL)
-end
+local module = require("@luauforge/bundled/ene")
 
 return function(callback, p2)
-	local jsonEncode = HttpService:JSONEncode(p2)
-	return callback(LUAUFORGE_MODULE_GLOBALS_gxu_getSendCodeUrl(), "POST", {
-		postBody = jsonEncode
-	})
+	return callback(string.format("%sv1/themes/User/%d", module.ACCOUNT_SETTINGS, p2), "GET")
 end

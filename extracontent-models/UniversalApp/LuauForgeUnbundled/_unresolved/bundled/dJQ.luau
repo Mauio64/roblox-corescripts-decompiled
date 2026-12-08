@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/FetchStatusRodux/FetchStatusRodux"))
+return require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppToastsRodux/NavigationRodux").Actions.ApplySetNavigationLocked

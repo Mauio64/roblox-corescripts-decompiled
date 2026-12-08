@@ -23,6 +23,7 @@ local Foundation = require(parent.Foundation)
 local Button = Foundation.Button
 local ButtonVariant = Foundation.Enums.ButtonVariant
 local ButtonSize = Foundation.Enums.ButtonSize
+local InputSize = Foundation.Enums.InputSize
 local FlyoutAnalytics = require(script.Parent.Parent.Analytics.FlyoutAnalytics)
 local RobloxAppHooks = require(parent.RobloxAppHooks)
 local useRoactService = RobloxAppHooks.useRoactService
@@ -32,6 +33,7 @@ local FlyoutContentSettings = require(script.Parent.Parent.Config.FlyoutContentS
 
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagCTAChangeMorePageFlyoutButtonText = SharedFlags2.FFlagCTAChangeMorePageFlyoutButtonText
+local FFlagFlyoutMediumBottomActionButtons = SharedFlags2.FFlagFlyoutMediumBottomActionButtons
 
 local function FlyoutQuickSigninButton(p)
 	local v = useDispatch()
@@ -55,16 +57,28 @@ local function FlyoutQuickSigninButton(p)
 		title = FFlagCTAChangeMorePageFlyoutButtonText and "Authentication.Login.Action.QuickSignIn" or "Authentication.CrossDevice.Heading.QuickLogin"
 	})
 
-	return React.createElement(Button, {
+	local createElement = React.createElement
+	local v4 = {
 		testId = "--core-ui-flyout-button-quick-signin",
 		text = v3.title,
 		variant = ButtonVariant.Standard,
 		LayoutOrder = p.layoutOrder,
 		onActivated = onActivated,
 		isDisabled = false,
-		size = ButtonSize.Large,
-		width = UDim.new(1, 0)
-	})
+		size = 0,
+		width = 0
+	}
+	local size
+
+	if FFlagFlyoutMediumBottomActionButtons then
+		size = InputSize.Medium
+	else
+		size = ButtonSize.Large
+	end
+
+	v4.size = size
+	v4.width = UDim.new(1, 0)
+	return createElement(Button, v4)
 end
 
 return FlyoutQuickSigninButton

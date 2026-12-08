@@ -1,16 +1,19 @@
 local TiltLoadingScreen = script:FindFirstAncestor("TiltLoadingScreen")
-local parent = TiltLoadingScreen.Parent.Parent
+local parent = TiltLoadingScreen.Parent
+local parent2 = parent.Parent
 
-local React = require(parent.React)
-local Foundation = require(parent.Foundation)
+local React = require(parent2.React)
+local Foundation = require(parent2.Foundation)
 local View = Foundation.View
 local Image = Foundation.Image
 local Skeleton = Foundation.Skeleton
 local useTokens = Foundation.Hooks.useTokens
 
 local Constants = require(TiltLoadingScreen.Constants)
-local SharedFlags = require(parent.SharedFlags)
+local SharedFlags = require(parent2.SharedFlags)
 local FFlagLoadingScreenMilestones = SharedFlags.FFlagLoadingScreenMilestones
+
+local FFlagTiltLoadingScreenCompactLandscapeKeyart = require(parent.Flags.FFlagTiltLoadingScreenCompactLandscapeKeyart)
 local TILT_DEGREES = Constants.KEYART.TILT_DEGREES
 
 require(TiltLoadingScreen.Types)
@@ -32,9 +35,16 @@ local function TiltKeyart(props)
 	local state, setState = React.useState(false)
 	local keyart = props.keyart or v
 	local frame = props.frame or v2
+	local v4
 
-	local v4 = v3.Size.Size_2400 * 2
-	local v5 = v4 / (math.cos((math.rad(TILT_DEGREES))) + math.sin((math.rad(TILT_DEGREES))))
+	if FFlagTiltLoadingScreenCompactLandscapeKeyart and props.compact then
+		v4 = v3.Size.Size_1800
+	else
+		v4 = v3.Size.Size_2400
+	end
+
+	local v5 = v4 * 2
+	local v6 = v5 / (math.cos((math.rad(TILT_DEGREES))) + math.sin((math.rad(TILT_DEGREES))))
 
 	local onLoaded = React.useCallback(function(p)
 		if p == Enum.AssetFetchStatus.Success then
@@ -61,14 +71,14 @@ local function TiltKeyart(props)
 	end
 
 	local createElement = React.createElement
-	local v6 = { Size = UDim2.fromOffset(v4, v4), testId = "tilt-keyart" }
+	local v7 = { Size = UDim2.fromOffset(v5, v5), testId = "tilt-keyart" }
 
-	local v7 = {
+	local v8 = {
 		Square = React.createElement(View, {
 			tag = "position-center-center anchor-center-center stroke-standard stroke-system-neutral",
 			testId = "tilt-keyart-frame",
 			Size = frame.sizeScale:map(function(p)
-				return UDim2.fromOffset(v5 * p, v5 * p)
+				return UDim2.fromOffset(v6 * p, v6 * p)
 			end),
 			Rotation = frame.rotation,
 			GroupTransparency = frame.groupTransparency,
@@ -81,11 +91,11 @@ local function TiltKeyart(props)
 	}
 
 	local createElement2 = React.createElement
-	local v8 = {
+	local v9 = {
 		tag = "position-center-center anchor-center-center",
 		testId = "tilt-keyart-card",
 		Size = keyart.sizeScale:map(function(p)
-			return UDim2.fromOffset(v5 * p, v5 * p)
+			return UDim2.fromOffset(v6 * p, v6 * p)
 		end),
 		Rotation = keyart.rotation,
 		ZIndex = 2
@@ -114,7 +124,7 @@ local function TiltKeyart(props)
 		})
 	end
 
-	v7.Keyart = createElement2(View, v8, {
+	v8.Keyart = createElement2(View, v9, {
 		ThumbnailSkeleton = thumbnailSkeleton,
 		Thumbnail = thumbnail,
 		RevealCover = React.createElement(View, {
@@ -128,7 +138,7 @@ local function TiltKeyart(props)
 			ZIndex = 3
 		})
 	})
-	return createElement(View, v6, v7)
+	return createElement(View, v7, v8)
 end
 
 return React.memo(TiltKeyart)

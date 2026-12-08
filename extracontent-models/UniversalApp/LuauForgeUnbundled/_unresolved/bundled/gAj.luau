@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/guU"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/AuthAnalytics/AuthAnalytics"))

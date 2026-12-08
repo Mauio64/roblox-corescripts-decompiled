@@ -12,6 +12,8 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagMomentsServeEDPVideos = SharedFlags.FFlagMomentsServeEDPVideos
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagMomentsRenderAvatarPostsInFeed = SharedFlags2.FFlagMomentsRenderAvatarPostsInFeed
+local FFlagMomentsReactionCountOpensPostInsights = require(Moments.Flags.FFlagMomentsReactionCountOpensPostInsights)
+local FFlagMomentsReactionCountAnalytics = require(Moments.Flags.FFlagMomentsReactionCountAnalytics)
 local CreatorAttribution = require(script.Parent.CreatorAttribution)
 local DebugInfo = require(script.Parent.DebugInfo)
 local Description = require(script.Parent.Description)
@@ -57,7 +59,14 @@ local function VideoInfo(p)
 		local reactions
 
 		if v and v3 then
-			reactions = React.createElement(Reactions, { LayoutOrder = 3 })
+			local createElement = React.createElement
+			local moment
+
+			if FFlagMomentsReactionCountOpensPostInsights or FFlagMomentsReactionCountAnalytics then
+				moment = p.moment
+			end
+
+			reactions = createElement(Reactions, { LayoutOrder = 3, moment = moment })
 		end
 
 		children.Reactions = reactions

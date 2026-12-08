@@ -24,8 +24,7 @@ else
 	playerIconInfoStore = nil
 end
 
-local FFlagPlayerListFixLeaderstatsStacking = SharedFlags.FFlagPlayerListFixLeaderstatsStacking
-local FFlagPlayerListUseFocusNavHook = PlayerList.Flags.FFlagPlayerListUseFocusNavHook
+local FFlagAddNewPlayerListMobileFocusNav = PlayerList.Flags.FFlagAddNewPlayerListMobileFocusNav
 
 local function PlayerEntryContainer(props)
 	local v = useLeaderboardStore()
@@ -40,26 +39,15 @@ local function PlayerEntryContainer(props)
 
 	local gameStatsList = v.getGameStatsList()
 	local playerEntry = v.getPlayerEntry(props.player, false)
-	local gameStatsCount
-
-	if not FFlagPlayerListFixLeaderstatsStacking then
-		gameStatsCount = SignalsReact.useSignalState(gameStatsList.getCount)
-	end
 
 	if not playerEntry then
 		return nil
 	end
 
 	local createElement = React.createElement
-
-	if FFlagPlayerListFixLeaderstatsStacking then
-		gameStatsCount = nil
-	end
-
 	local v2 = {
 		playerData = playerEntry,
 		gameStats = gameStatsList,
-		gameStatsCount = gameStatsCount,
 		size = props.size,
 		entrySizeX = props.entrySizeX,
 		layoutOrder = props.layoutOrder,
@@ -69,7 +57,6 @@ local function PlayerEntryContainer(props)
 		playerRelationship = props.playerRelationship,
 		dropdownOpen = props.dropdownOpen,
 		selectedPlayer = props.selectedPlayer,
-		firstPlayerRef = props.firstPlayerRef,
 		openDropdown = props.openDropdown,
 		closeDropdown = props.closeDropdown,
 		setDropDownPlayerDimensionY = props.setDropDownPlayerDimensionY,
@@ -83,21 +70,21 @@ local function PlayerEntryContainer(props)
 	}
 	local registerPlayerInstance
 
-	if FFlagPlayerListUseFocusNavHook then
+	if FFlagAddNewPlayerListMobileFocusNav then
 		registerPlayerInstance = props.registerPlayerInstance
 	end
 
 	v2.registerPlayerInstance = registerPlayerInstance
 	local unregisterPlayerInstance
 
-	if FFlagPlayerListUseFocusNavHook then
+	if FFlagAddNewPlayerListMobileFocusNav then
 		unregisterPlayerInstance = props.unregisterPlayerInstance
 	end
 
 	v2.unregisterPlayerInstance = unregisterPlayerInstance
 	local setSelectedPlayerId
 
-	if FFlagPlayerListUseFocusNavHook then
+	if FFlagAddNewPlayerListMobileFocusNav then
 		setSelectedPlayerId = props.setSelectedPlayerId
 	end
 

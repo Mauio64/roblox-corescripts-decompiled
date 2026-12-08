@@ -13,6 +13,7 @@ local normalizeMomentMetadata = require(MomentsCreation.Utils.normalizeMomentMet
 local GetFFlagMomentsUseUploadPostAsync = MomentsCommon.Flags.GetFFlagMomentsUseUploadPostAsync
 local makePostMetadata = require(MomentsCreation.Utils.makePostMetadata)
 local FFlagMomentsCreationSessionId = require(MomentsCreation.Flags.FFlagMomentsCreationSessionId)
+local FFlagMomentsCreateMomentOutcomeEvents = require(MomentsCreation.Flags.FFlagMomentsCreateMomentOutcomeEvents)
 
 local game2 = game
 
@@ -32,6 +33,16 @@ local function injectUniverseIdOverride(p)
 	return clone
 end
 
+local function makePublishedFields(p, p2: string?) -- 1 equivalent call inferred from this helper
+	local captureDescriptorFields = makeCreationEventFields.makeCaptureDescriptorFields(p)
+
+	for k, v in makeCreationEventFields.makeCreationBaseFields(p2) do
+		captureDescriptorFields[k] = v
+	end
+
+	return captureDescriptorFields
+end
+
 local function createMoment(p, p2, p3, p4: string?, p5): boolean
 	local v
 
@@ -49,9 +60,11 @@ local function createMoment(p, p2, p3, p4: string?, p5): boolean
 	end
 
 	local momentMetadata = normalizeMomentMetadata(v)
+
+	local fFlagMomentsUseUploadPostAsync = GetFFlagMomentsUseUploadPostAsync()
 	local success, result
 
-	if GetFFlagMomentsUseUploadPostAsync() then
+	if fFlagMomentsUseUploadPostAsync then
 		local v2
 
 		if FFlagMomentsCreationSessionId then
@@ -59,9 +72,18 @@ local function createMoment(p, p2, p3, p4: string?, p5): boolean
 		end
 
 		local postMetadata = makePostMetadata(p2, p, v2)
-		success, result = pcall(function()
-			(p5 or game:GetService("MomentsService")):CreatePostAsync(postMetadata)
-		end)
+
+		if FFlagMomentsCreateMomentOutcomeEvents then
+			fireAnalyticsEvent(EventNames.EditingFlowMomentPublished, makePublishedFields(p, p4)) -- inferred equivalent call
+
+			success, result = pcall(function()
+				return (p5 or game:GetService("MomentsService")):CreatePostAsync(postMetadata)
+			end)
+		else
+			success, result = pcall(function()
+				(p5 or game:GetService("MomentsService")):CreatePostAsync(postMetadata)
+			end)
+		end
 	else
 		success, result = pcall(function()
 			CaptureService:UploadCaptureAndPostMoment(p, momentMetadata, p3)
@@ -69,14 +91,51 @@ local function createMoment(p, p2, p3, p4: string?, p5): boolean
 	end
 
 	if success then
-		local captureDescriptorFields = makeCreationEventFields.makeCaptureDescriptorFields(p)
+		if FFlagMomentsCreateMomentOutcomeEvents and fFlagMomentsUseUploadPostAsync then
+			local assetId
 
-		for k, v2 in makeCreationEventFields.makeCreationBaseFields(p4) do
-			captureDescriptorFields[k] = v2
+			if result ~= nil then
+				assetId = result.assetId
+			end
+
+			local operationId
+
+			if result ~= nil then
+				operationId = result.operationId
+			end
+
+			local assetId2
+
+			if not (assetId == nil or assetId == 0) then
+				assetId2 = tostring(assetId)
+			end
+
+			local v2 = {
+				assetId = assetId2,
+				localId = tostring(p.LocalId),
+				captureType = makeCreationEventFields.enumName(p.CaptureType)
+			}
+
+			if FFlagMomentsCreationSessionId and operationId ~= nil and operationId ~= "" then
+				v2.correlationId = operationId
+			end
+
+			for k, v3 in makeCreationEventFields.makeCreationBaseFields(p4) do
+				v2[k] = v3
+			end
+
+			fireAnalyticsEvent(EventNames.EditingFlowMomentPostedToFeed, v2)
+			return true
+		else
+			local captureDescriptorFields = makeCreationEventFields.makeCaptureDescriptorFields(p)
+
+			for k, v2 in makeCreationEventFields.makeCreationBaseFields(p4) do
+				captureDescriptorFields[k] = v2
+			end
+
+			fireAnalyticsEvent(EventNames.EditingFlowMomentPublished, captureDescriptorFields)
+			return true
 		end
-
-		fireAnalyticsEvent(EventNames.EditingFlowMomentPublished, captureDescriptorFields)
-		return true
 	else
 		local v2 = {
 			captureType = makeCreationEventFields.enumName(p.CaptureType),

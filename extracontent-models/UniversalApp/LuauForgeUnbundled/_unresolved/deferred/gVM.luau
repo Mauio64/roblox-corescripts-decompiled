@@ -1,4 +1,1 @@
-local module = require("@luauforge/bundled/dYI")
-game:DefineFastFlag("AXEnableClearAllConfirmationPrompt2", false)
-
-return module() and game:GetFastFlag("AXEnableClearAllConfirmationPrompt2")
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Foundation/Foundation"))

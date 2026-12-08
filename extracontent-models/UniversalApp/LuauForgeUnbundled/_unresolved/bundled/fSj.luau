@@ -1,7 +1,11 @@
-local CorePackages = game:GetService("CorePackages")
-require("@game/CorePackages/Workspace/Packages/Http")
-require(CorePackages.Packages.LuauPolyfill)
-require("@game/CorePackages/Packages/_Index/RoduxShareLinks/RoduxShareLinks/Enums/ExperienceInviteStatus")
-require("@luauforge/bundled/fRV")
-
-return {}
+return {
+	ExperienceLink = "ExperienceLink",
+	SoldOut = "SoldOut",
+	CustomizeLink = "CustomizeLink",
+	PurchaseFromRoblox = "PurchaseFromRoblox",
+	Free = "Free",
+	PurchaseFromResale = "PurchaseFromResale",
+	Loading = "Loading",
+	Disabled = "Disabled",
+	UnlockableItem = "UnlockableItem"
+}

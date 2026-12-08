@@ -1,1 +1,5 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem"))
+local module = require("@luauforge/bundled/gzy")
+
+return function(options, p2)
+	return p2.type == module.name and { restrictionDetail = p2.restrictionDetail } or options or {}
+end

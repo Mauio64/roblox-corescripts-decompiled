@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/UnifiedLogging/UnifiedLogging"))
+return { SongInfoModel = require("@luauforge/bundled/dGb") }

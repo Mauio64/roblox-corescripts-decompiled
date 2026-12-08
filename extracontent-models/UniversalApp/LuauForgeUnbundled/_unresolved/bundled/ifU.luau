@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/ifV"))
+return require("@luauforge/bundled/gLZ").Thunks.UsernameSuggestor

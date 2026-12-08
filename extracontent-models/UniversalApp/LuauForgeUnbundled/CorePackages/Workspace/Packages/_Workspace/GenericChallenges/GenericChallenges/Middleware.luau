@@ -9,6 +9,7 @@ return {
 	ChallengeNetworkWrapper = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericChallenges/GenericChallenges/Middleware/ChallengeNetworkWrapper"),
 	createChallengeNetwork = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericChallenges/GenericChallenges/Middleware/createChallengeNetwork"),
 	RenderChallenge = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericChallenges/GenericChallenges/Middleware/RenderChallenge"),
+	renderTwoStepVerification = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericChallenges/GenericChallenges/Middleware/renderTwoStepVerification"),
 	Challenges = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericChallenges/GenericChallenges/Middleware/Challenges"),
 	InitExperienceChallengeInterceptor = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericChallenges/GenericChallenges/Middleware/InitExperienceChallengeInterceptor")
 }

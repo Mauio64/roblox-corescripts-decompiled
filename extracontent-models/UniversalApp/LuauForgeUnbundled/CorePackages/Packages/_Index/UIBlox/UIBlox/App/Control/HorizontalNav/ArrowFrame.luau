@@ -1,10 +1,10 @@
-local module = require("@luauforge/bundled/eaA")
-local module2 = require("@luauforge/bundled/ecb")
-local module3 = require("@luauforge/bundled/ecj")
-local arrowNavV2 = require("@luauforge/bundled/ebz").Components.ArrowNavV2
+local module = require("@luauforge/bundled/ekH")
+local module2 = require("@luauforge/bundled/emh")
+local module3 = require("@luauforge/bundled/emq")
+local arrowNavV2 = require("@luauforge/bundled/elF").Components.ArrowNavV2
 
-local module4 = require("@luauforge/bundled/eck")
-local module5 = require("@luauforge/bundled/ecv")
+local module4 = require("@luauforge/bundled/emr")
+local module5 = require("@luauforge/bundled/emC")
 
 local images = module3.App.ImageSet.Images
 local useTokens = module2.Hooks.useTokens

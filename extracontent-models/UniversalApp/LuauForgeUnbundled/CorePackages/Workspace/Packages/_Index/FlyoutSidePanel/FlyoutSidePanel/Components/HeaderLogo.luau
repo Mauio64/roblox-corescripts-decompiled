@@ -1,56 +1,100 @@
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/React")
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/Foundation")
 local useTokens = Foundation.Hooks.useTokens
-local themeName = Foundation.Enums.ThemeName
 local images = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/FoundationImages").Images
 
-local Constants = require("@game/CorePackages/Workspace/Packages/_Index/FlyoutSidePanel/FlyoutSidePanel/Constants")
+local fFlagThemeAssetsFromTokens = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SharedFlags").FFlagThemeAssetsFromTokens
 
-local v5 = images["icons/logo/letterform_classic"].ImageRectSize.X / images["icons/logo/letterform_classic"].ImageRectSize.Y
+local themeName = if not fFlagThemeAssetsFromTokens then Foundation.Enums.ThemeName else nil
+local v5 = if not fFlagThemeAssetsFromTokens then require("@game/CorePackages/Workspace/Packages/_Index/FlyoutSidePanel/FlyoutSidePanel/Constants") else nil
+local v6 = not fFlagThemeAssetsFromTokens and "icons/logo/letterform" or nil
+local v7 = not fFlagThemeAssetsFromTokens and "icons/logo/letterform_classic" or nil
+local v8 = not fFlagThemeAssetsFromTokens and 30 or nil
+local v9
+
+if fFlagThemeAssetsFromTokens then
+	v9 = nil
+else
+	v9 = images[v7].ImageRectSize.X / images[v7].ImageRectSize.Y
+end
 
 local function HeaderLogo()
-	local v6 = useTokens()
-	local v7 = v6.Config.Theme.Name == themeName.Classic
-	local v8 = v7 and "icons/logo/letterform_classic" or "icons/logo/letterform"
-	local v9 = if v7 then images[v8] else nil
-	local size_500 = v6.Size.Size_500
-	local vector2
+	local v10 = useTokens()
 
-	if v7 then
-		vector2 = Vector2.new(30 * v6.Config.UI.Scale * v5, 30 * v6.Config.UI.Scale)
+	if fFlagThemeAssetsFromTokens then
+		local wordmark = v10.Assets.Wordmark
+		local image = images[wordmark.Image]
+
+		if not (image and image.ImageRectSize) then
+			return nil
+		end
+
+		local imageRectSize = image.ImageRectSize
+
+		local createElement = React.createElement
+		local image2 = Foundation.Image
+		local v11 = {
+			AnchorPoint = Vector2.zero,
+			LayoutOrder = 2,
+			tag = "size-full-full",
+			Image = wordmark.Image,
+			imageStyle = 0,
+			ScaleType = 0,
+			Size = 0,
+			testId = "--core-ui-flyout-header-logo"
+		}
+		local v12 = if wordmark.Tinted then v10.Color.Content.Emphasis else nil
+		v11.imageStyle = v12
+		v11.ScaleType = Enum.ScaleType.Fit
+		v11.Size = UDim2.fromOffset(wordmark.Height * imageRectSize.X / imageRectSize.Y, wordmark.Height)
+		return createElement(image2, v11)
 	else
-		vector2 = Vector2.new(size_500 * Constants.ROBLOX_LOGO_ASPECT_RATIO, size_500)
+		local v11 = v10.Config.Theme.Name == themeName.Classic
+		local v12 = if v11 then v7 else v6
+		local v13 = if v11 then images[v12] else nil
+		local size_500 = v10.Size.Size_500
+		local vector2
+
+		if v11 then
+			vector2 = Vector2.new(v8 * v10.Config.UI.Scale * v9, v8 * v10.Config.UI.Scale)
+		else
+			vector2 = Vector2.new(size_500 * v5.ROBLOX_LOGO_ASPECT_RATIO, size_500)
+		end
+
+		local createElement = React.createElement
+		local fragment = React.Fragment
+		local createElement2 = React.createElement
+		local image = Foundation.Image
+		local v16 = {
+			AnchorPoint = Vector2.zero,
+			LayoutOrder = 2,
+			tag = "size-full-full",
+			Image = 0,
+			imageRect = 0,
+			imageStyle = 0,
+			ScaleType = 0,
+			Size = 0,
+			testId = "--core-ui-flyout-header-logo"
+		}
+
+		if v13 then
+			v12 = v13.Image
+		end
+
+		v16.Image = v12
+		v16.imageRect = v13 and {
+			offset = v13.ImageRectOffset,
+			size = v13.ImageRectSize
+		} or nil
+
+		local v17 = if not v11 then v10.Color.Content.Emphasis else nil
+		v16.imageStyle = v17
+		v16.ScaleType = Enum.ScaleType.Fit
+		v16.Size = UDim2.fromOffset(vector2.X, vector2.Y)
+		return createElement(fragment, nil, {
+			TitleOrRobloxLogoFrame = createElement2(image, v16)
+		})
 	end
-
-	local createElement = React.createElement
-	local fragment = React.Fragment
-	local createElement2 = React.createElement
-	local image = Foundation.Image
-	local v12 = {
-		AnchorPoint = Vector2.zero,
-		LayoutOrder = 2,
-		tag = "size-full-full",
-		Image = 0,
-		imageRect = 0,
-		imageStyle = 0,
-		ScaleType = 0,
-		Size = 0
-	}
-
-	if v9 then
-		v8 = v9.Image
-	end
-
-	v12.Image = v8
-	v12.imageRect = v9 and { offset = v9.ImageRectOffset, size = v9.ImageRectSize } or nil
-
-	local v13 = if not v7 then v6.Color.Content.Emphasis else nil
-	v12.imageStyle = v13
-	v12.ScaleType = Enum.ScaleType.Fit
-	v12.Size = UDim2.fromOffset(vector2.X, vector2.Y)
-	return createElement(fragment, nil, {
-		TitleOrRobloxLogoFrame = createElement2(image, v12)
-	})
 end
 
 return HeaderLogo

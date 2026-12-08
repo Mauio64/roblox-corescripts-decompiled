@@ -5,7 +5,11 @@ local calculateRowPositionFields = UnifiedLogging.calculateRowPositionFields
 local DwellTracker = require(script.Parent.DwellTracker)
 local GameDwellItem = require(script.Parent.GameDwellItem)
 local buildGameDwellEvent = require(script.Parent.buildGameDwellEvent)
+local createDeferredDwellSender = require(script.Parent.createDeferredDwellSender)
 local sendGameDwellEvent = require(DiscoveryAnalytics.Events.sendGameDwellEvent)
+
+local SharedFlags = require(parent.SharedFlags)
+local FFlagLuaAppSduiGameDwellDeferSend = SharedFlags.FFlagLuaAppSduiGameDwellDeferSend
 
 local function itemFromAnalytics(data, cell: number, data2)
 	if type(data2) ~= "table" then
@@ -47,7 +51,7 @@ end
 local function createGameDwellObserver(data)
 	local v = nil
 
-	local function detach(value: string?) -- 2 equivalent calls inferred from this helper
+	local function detach(value: string?)
 		local v2 = v
 
 		if not v2 then
@@ -60,10 +64,19 @@ local function createGameDwellObserver(data)
 			connection:Disconnect()
 		end
 
+		if FFlagLuaAppSduiGameDwellDeferSend and v2.scrollConnection then
+			v2.scrollConnection:disconnect()
+			v2.scrollConnection = nil
+		end
+
 		v2.tracker.close(value or "collectionReplaced")
+
+		if FFlagLuaAppSduiGameDwellDeferSend then
+			v2.deferredSender.flushAll()
+		end
 	end
 
-	local function createTracker(clone, p: number)
+	local function createTracker(clone, p: number, p2)
 		local v2 = {
 			gameSetTypeId = tostring(clone.collectionId),
 			sortPos = tonumber(clone.collectionPosition) or -1,
@@ -91,20 +104,46 @@ local function createGameDwellObserver(data)
 				return itemFromAnalytics(clone, cell, data.getItemData(cell))
 			end,
 			identity = GameDwellItem.identity,
-			sendStarts = function(p2)
-				sendGameDwellEvent("gameDwellStart", buildGameDwellEvent.starts(v2, p2), data.pageContext)
-			end,
-			sendEnds = function(p2)
-				sendGameDwellEvent("gameDwellEnd", buildGameDwellEvent.ends(v2, p2), data.pageContext)
-			end
+			sendStarts = 0,
+			sendEnds = 0
 		}
+		local sendStarts
+
+		if FFlagLuaAppSduiGameDwellDeferSend then
+			sendStarts = function(p3)
+				p2.enqueue(function()
+					sendGameDwellEvent("gameDwellStart", buildGameDwellEvent.starts(v2, p3), data.pageContext)
+				end)
+			end
+		else
+			sendStarts = function(p3)
+				sendGameDwellEvent("gameDwellStart", buildGameDwellEvent.starts(v2, p3), data.pageContext)
+			end
+		end
+
+		v3.sendStarts = sendStarts
+		local sendEnds
+
+		if FFlagLuaAppSduiGameDwellDeferSend then
+			sendEnds = function(p3)
+				p2.enqueue(function()
+					sendGameDwellEvent("gameDwellEnd", buildGameDwellEvent.ends(v2, p3), data.pageContext)
+				end)
+			end
+		else
+			sendEnds = function(p3)
+				sendGameDwellEvent("gameDwellEnd", buildGameDwellEvent.ends(v2, p3), data.pageContext)
+			end
+		end
+
+		v3.sendEnds = sendEnds
 
 		return DwellTracker.new(v3)
 	end
 
 	return {
 		attach = function(callback, p)
-			detach() -- inferred equivalent call
+			detach()
 			local collectionData = data.getCollectionData()
 			local collectionId
 
@@ -116,11 +155,41 @@ local function createGameDwellObserver(data)
 				return function() end
 			end
 
+			local deferredSender
+
+			if FFlagLuaAppSduiGameDwellDeferSend then
+				deferredSender = createDeferredDwellSender()
+			end
+
 			local v2 = {
 				blocked = {},
 				connections = {},
-				tracker = createTracker(table.clone(collectionData), p)
+				scrollConnection = 0,
+				tracker = 0,
+				deferredSender = 0
 			}
+			local scrollConnection
+
+			if FFlagLuaAppSduiGameDwellDeferSend and data.scrollViewPositionChangedSignal then
+				scrollConnection = data.scrollViewPositionChangedSignal:connect(deferredSender.recordScrollActivity)
+			end
+
+			v2.scrollConnection = scrollConnection
+
+			local clone = table.clone(collectionData)
+			local v3
+
+			if FFlagLuaAppSduiGameDwellDeferSend then
+				v3 = deferredSender
+			end
+
+			v2.tracker = createTracker(clone, p, v3)
+
+			if not FFlagLuaAppSduiGameDwellDeferSend then
+				deferredSender = nil
+			end
+
+			v2.deferredSender = deferredSender
 
 			v = v2
 			local function boundary(p2: string, flag: boolean)
@@ -132,6 +201,10 @@ local function createGameDwellObserver(data)
 
 				if flag then
 					v2.tracker.close(p2)
+
+					if FFlagLuaAppSduiGameDwellDeferSend then
+						v2.deferredSender.flushAll()
+					end
 				elseif next(v2.blocked) == nil then
 					callback()
 				end
@@ -148,6 +221,10 @@ local function createGameDwellObserver(data)
 						v2.blocked.background = true
 
 						v2.tracker.close("background")
+
+						if FFlagLuaAppSduiGameDwellDeferSend then
+							v2.deferredSender.flushAll()
+						end
 					end
 				end),
 				AppLifecycleObserverService.OnUnhide:Connect(function()
@@ -172,6 +249,10 @@ local function createGameDwellObserver(data)
 						v2.blocked.experience = true
 
 						v2.tracker.close("experience")
+
+						if FFlagLuaAppSduiGameDwellDeferSend then
+							v2.deferredSender.flushAll()
+						end
 					end
 				end),
 				ExperienceService:RegisterForExperienceLeave(function()
@@ -189,9 +270,9 @@ local function createGameDwellObserver(data)
 				end)
 			}
 
-			return function(value: string?)
+			return function(p2: string?)
 				if v == v2 then
-					detach(value) -- inferred equivalent call
+					detach(p2)
 				end
 			end
 		end,
@@ -202,10 +283,16 @@ local function createGameDwellObserver(data)
 				return
 			end
 
-			if not p2 then
+			if p2 then
+				if next(v2.blocked) == nil then
+					v2.tracker.sample(p)
+				end
+			else
 				v2.tracker.close("detectorUnavailable")
-			elseif next(v2.blocked) == nil then
-				v2.tracker.sample(p)
+
+				if FFlagLuaAppSduiGameDwellDeferSend then
+					v2.deferredSender.flushAll()
+				end
 			end
 		end,
 		focusChanged = function(p)
@@ -213,6 +300,10 @@ local function createGameDwellObserver(data)
 
 			if v2 and not p then
 				v2.tracker.close("navigation")
+
+				if FFlagLuaAppSduiGameDwellDeferSend then
+					v2.deferredSender.flushAll()
+				end
 			end
 		end
 	}

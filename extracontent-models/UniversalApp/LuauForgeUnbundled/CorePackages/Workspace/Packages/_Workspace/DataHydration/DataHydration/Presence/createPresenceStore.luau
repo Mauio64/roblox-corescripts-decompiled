@@ -4,12 +4,14 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydr
 
 local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/Cryo")
 local Signals = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/Signals")
+local SignalsExperimental = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SignalsExperimental")
 
 local Requests = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Presence/Requests")
 require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Presence/Requests/MultiGetPresenceByUserIds")
 local normalizePresenceRawData = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Presence/normalizePresenceRawData")
 
 local FFlagProfileCTAHydratePresenceFromMetadata = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Flags/FFlagProfileCTAHydratePresenceFromMetadata")
+local FFlagPresenceStoreRefetchOnClear = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Flags/FFlagPresenceStoreRefetchOnClear")
 
 local defineFastInt = game:DefineFastInt("PresenceStorePollingTtlSec", 60)
 local defineFastInt2 = game:DefineFastInt("RTEPresenceStorePollingTtlSec", 0)
@@ -46,6 +48,19 @@ local function createPresenceStore()
 		end
 	})
 
+	local function updatePresenceCaches(p2, p3, p4)
+		if FFlagProfileCTAHydratePresenceFromMetadata and p4 and p4.isRealtimeUnknown then
+			v5.replaceItem(p2, p3)
+			return
+		end
+
+		v5.replaceItem(p2, p3)
+
+		local v10 = p4 and p4.isUpdatedRealtime == true and true or false
+		v6.replaceItem(p2, v10)
+		v7[p2] = v10
+	end
+
 	local function disposeLockAwarePresenceEffects()
 		for k, v10 in v8 do
 			v10()
@@ -65,7 +80,13 @@ local function createPresenceStore()
 					local item, v10 = v6.getItem(p2)
 					local cachedItem = v9.getCachedItem(p2)
 
-					if item.data(p4) == true and cachedItem ~= nil then
+					if FFlagPresenceStoreRefetchOnClear then
+						local data = cachedItem.data(p4)
+
+						if item.data(p4) == true and data ~= nil then
+							return
+						end
+					elseif item.data(p4) == true and cachedItem ~= nil then
 						return
 					end
 
@@ -76,6 +97,26 @@ local function createPresenceStore()
 			return v9.getCachedItem(p2)
 		end,
 		UpdateUserPresence = function(p2, p3, p4)
+			if FFlagPresenceStoreRefetchOnClear then
+				SignalsExperimental.batch(function()
+					local v10 = p2
+					local v11 = p3
+					local v12 = p4
+
+					if FFlagProfileCTAHydratePresenceFromMetadata and v12 and v12.isRealtimeUnknown then
+						v5.replaceItem(v10, v11)
+						return
+					end
+
+					v5.replaceItem(v10, v11)
+
+					local v13 = v12 and v12.isUpdatedRealtime == true and true or false
+					v6.replaceItem(v10, v13)
+					v7[v10] = v13
+				end)
+				return
+			end
+
 			if FFlagProfileCTAHydratePresenceFromMetadata and p4 and p4.isRealtimeUnknown then
 				v5.replaceItem(p2, p3)
 				return

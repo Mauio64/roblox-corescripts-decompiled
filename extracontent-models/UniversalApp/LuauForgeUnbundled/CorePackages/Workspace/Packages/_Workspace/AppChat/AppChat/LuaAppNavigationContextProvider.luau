@@ -11,7 +11,7 @@ local ChatPlacementContext = require("@game/CorePackages/Workspace/Packages/_Wor
 local useChatPlacementContext = ChatPlacementContext.useChatPlacementContext
 local isPlacementInExperience = ChatPlacementContext.isPlacementInExperience
 
-function LUAUFORGE_MODULE_GLOBALS_hQh_generateNavigateToGroups(p2, callback)
+function LUAUWEAVE_MODULE_GLOBALS_hZD_generateNavigateToGroups(p2, callback)
 	return function()
 		if callback then
 			callback()
@@ -48,7 +48,7 @@ local function generateNavigateToUnfilteredThreadsLearnMore(callback, p2)
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_hQh_LuaAppNavigationContextProvider(props)
+function LUAUWEAVE_MODULE_GLOBALS_hZD_LuaAppNavigationContextProvider(props)
 	local ref = React.useRef(function() end)
 
 	local placementInExperience = isPlacementInExperience(useChatPlacementContext().chatPlacement)
@@ -64,7 +64,7 @@ function LUAUFORGE_MODULE_GLOBALS_hQh_LuaAppNavigationContextProvider(props)
 	local createElement = React.createElement
 	local provider = LuaAppNavigationContext.Provider
 	local v8 = {
-		navigateToGroups = LUAUFORGE_MODULE_GLOBALS_hQh_generateNavigateToGroups(
+		navigateToGroups = LUAUWEAVE_MODULE_GLOBALS_hZD_generateNavigateToGroups(
 			props.navigateToLuaAppPages,
 			ref.current
 		),
@@ -88,4 +88,4 @@ function LUAUFORGE_MODULE_GLOBALS_hQh_LuaAppNavigationContextProvider(props)
 	return createElement(provider, { value = v8 }, props.children)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hQh_LuaAppNavigationContextProvider
+return LUAUWEAVE_MODULE_GLOBALS_hZD_LuaAppNavigationContextProvider

@@ -75,7 +75,6 @@ local InteractionFeedback = require(parent.InteractionFeedback)
 local useTriggerFeedback = InteractionFeedback.useTriggerFeedback
 
 local SharedFlags = require(parent.SharedFlags)
-local FFlagLuaAppDemoModePlayButtonTelemetry = SharedFlags.FFlagLuaAppDemoModePlayButtonTelemetry
 local FFlagLuaAppFeatureTileHapticsFix = SharedFlags.FFlagLuaAppFeatureTileHapticsFix
 local FIntLuaAppGameTileVideoDwellTimeInSec = SharedFlags.FIntLuaAppGameTileVideoDwellTimeInSec
 local FIntLuaAppGameTileVideoVisiblePercent = SharedFlags.FIntLuaAppGameTileVideoVisiblePercent
@@ -644,17 +643,14 @@ local function OneByTwoTile(props)
 				launchDataOverride = props.launchDataOverride
 			}
 
-			local reportExperienceLaunched = props.reportExperienceLaunched
-
-			local referralSource = props.referralSource
-
-			local index2 = props.index
-
-			if not FFlagLuaAppDemoModePlayButtonTelemetry then
-				p = nil
-			end
-
-			reportExperienceLaunched(v53, referralSource, "OneByTwoTile", launchExperienceEventContext, index2, p)
+			props.reportExperienceLaunched(
+				v53,
+				props.referralSource,
+				"OneByTwoTile",
+				launchExperienceEventContext,
+				props.index,
+				p
+			)
 		end
 	end, {
 		v31,

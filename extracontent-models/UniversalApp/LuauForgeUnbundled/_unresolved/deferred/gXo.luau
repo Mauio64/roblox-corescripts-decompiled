@@ -1,40 +1,36 @@
-local CorePackages = game:GetService("CorePackages")
+local module = require("@luauforge/deferred/gXp")
 
-local RoactNavigation = require(CorePackages.Packages.RoactNavigation)
-local stackRouter = RoactNavigation.StackRouter
-local Cryo = require(CorePackages.Packages.Cryo)
+local module2 = require("@luauforge/deferred/gXB")
+local dash = module.Dash
+local toast = module.UIBlox.App.Dialog.Toast
+local react = module.React
+local useLocalization = module.Hooks.useLocalization
+local useNavigation = module.Hooks.useNavigation
+local useDidUpdate = module.Hooks.useDidUpdate
+local module3 = require("@luauforge/deferred/gXC")
 
-local avatarExperienceActions = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Actions.AvatarExperienceActions
+local v5 = { messageType = module2.DefaultError, duration = 2 }
 
-local defineFastFlag = game:DefineFastFlag("AXFixClearScreensEmptyStack", false)
+return function(options)
+	local joined = dash.join(v5, options or {})
+	local v6 = useLocalization(module3(joined.messageType, joined.localizationOverrides))
 
-return function(p2, options)
-	local v5 = stackRouter(p2, (Cryo.Dictionary.join(options or {}, {
-		getCustomActionCreators = function(p3, p4)
-			return { clearScreens = avatarExperienceActions.clearScreens }
-		end
-	})))
+	local v7 = useNavigation()
+	local v8 = useDidUpdate()
 
-	local getStateForAction = v5.getStateForAction
-	function v5.getStateForAction(p3, p4)
-		if p3.type ~= avatarExperienceActions.ClearScreens then
-			return getStateForAction(p3, p4)
-		end
+	local v9 = react.useMemo(function()
+		return {
+			toastTitle = v6.toastTitle,
+			toastSubtitle = v6.toastSubtitle,
+			onDismissed = function()
+				if v8.current then
+					return
+				end
 
-		local set = Cryo.List.toSet(p3.routeNames)
-		local filtered = Cryo.List.filter(p4.routes, function(p5): boolean
-			return not set[p5.routeName]
-		end)
+				v7.goBack()
+			end
+		}
+	end, { v6.toastTitle, v6.toastSubtitle })
 
-		if defineFastFlag and #filtered == 0 then
-			return p4
-		end
-
-		return (Cryo.Dictionary.join(p4, {
-			routes = filtered,
-			index = #filtered
-		}))
-	end
-
-	return v5
+	return react.createElement(toast, { toastContent = v9, duration = joined.duration })
 end

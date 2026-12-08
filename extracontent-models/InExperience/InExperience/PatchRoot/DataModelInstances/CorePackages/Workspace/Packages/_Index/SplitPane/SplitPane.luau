@@ -1,5 +1,8 @@
 local AppSplitView = require(script.Parent.AppSplitView)
 
+local SharedFlags = require(script.Parent.SharedFlags)
+local FFlagSplitPaneEnableStackVisibilityRules = SharedFlags.FFlagSplitPaneEnableStackVisibilityRules
+
 local SplitPane = {}
 SplitPane.SplitPaneStore = require(script.Stores.SplitPaneStore)
 SplitPane.SplitPaneTelemetry = require(script.Telemetry.SplitPaneTelemetry)
@@ -15,6 +18,28 @@ SplitPane.expandSupportPaneIfCollapsed = supportPaneInputRules.expandSupportPane
 SplitPane.routeIdentityMatches = require(script.Utils.routeIdentityMatches)
 SplitPane.SplitPaneVariant = require(script.Utils.SplitPaneVariant)
 SplitPane.getOnScreenContextValue = require(script.Utils.getOnScreenContextValue)
+local getTopOpaqueScreenIndex
+
+if FFlagSplitPaneEnableStackVisibilityRules then
+	getTopOpaqueScreenIndex = require(script.Utils.getTopOpaqueScreenIndex)
+end
+
+SplitPane.getTopOpaqueScreenIndex = getTopOpaqueScreenIndex
+local getVisibleScreenIndices
+
+if FFlagSplitPaneEnableStackVisibilityRules then
+	getVisibleScreenIndices = require(script.Utils.getVisibleScreenIndices)
+end
+
+SplitPane.getVisibleScreenIndices = getVisibleScreenIndices
+local stackScreenRules
+
+if FFlagSplitPaneEnableStackVisibilityRules then
+	stackScreenRules = require(script.Utils.stackScreenRules)
+end
+
+SplitPane.stackScreenRules = stackScreenRules
+
 SplitPane.OnScreenCardProvider = require(script.Components.OnScreenCardProvider)
 SplitPane.OnScreenStore = require(script.Stores.OnScreenStore)
 SplitPane.createNavigationHandle = require(script.Utils.createNavigationHandle)

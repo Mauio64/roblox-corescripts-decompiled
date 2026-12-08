@@ -5,7 +5,8 @@ return {
 	Constants = require("@game/CorePackages/Workspace/Packages/_Index/AvatarViewport/AvatarViewport/Constants"),
 	ModelSources = {
 		fromUserId = require("@game/CorePackages/Workspace/Packages/_Index/AvatarViewport/AvatarViewport/ModelSources/createUserIdModelSource"),
-		fromUserIdWithRigType = require("@game/CorePackages/Workspace/Packages/_Index/AvatarViewport/AvatarViewport/ModelSources/createUserIdRigTypeModelSource")
+		fromUserIdWithRigType = require("@game/CorePackages/Workspace/Packages/_Index/AvatarViewport/AvatarViewport/ModelSources/createUserIdRigTypeModelSource"),
+		finishModelSetup = require("@game/CorePackages/Workspace/Packages/_Index/AvatarViewport/AvatarViewport/ModelSources/finishModelSetup")
 	},
 	useRotatableOrbitViewport = require("@game/CorePackages/Workspace/Packages/_Index/AvatarViewport/AvatarViewport/Hooks/useRotatableOrbitViewport"),
 	useAvatarViewportScene = require("@game/CorePackages/Workspace/Packages/_Index/AvatarViewport/AvatarViewport/Hooks/useAvatarViewportScene"),

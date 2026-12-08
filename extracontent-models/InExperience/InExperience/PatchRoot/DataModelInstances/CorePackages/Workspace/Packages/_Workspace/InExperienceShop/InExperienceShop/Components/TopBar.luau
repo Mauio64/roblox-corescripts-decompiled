@@ -9,6 +9,7 @@ local useLocalization = Localization.Hooks.useLocalization
 local shopOverflowConstants = require(InExperienceShop.Components.Shared.shopOverflowConstants)
 
 local FFlagEnableContentPersonalizationForExperienceShop = require(InExperienceShop.Flags.FFlagEnableContentPersonalizationForExperienceShop)
+local FFlagUseAccountSettingsVlopKey = require(InExperienceShop.Flags.FFlagUseAccountSettingsVlopKey)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagAlignSideSheetWindowCloseRight = SharedFlags.FFlagAlignSideSheetWindowCloseRight
 
@@ -35,7 +36,7 @@ local CONTENT_PERSONALIZATION_ICON = shopOverflowConstants.CONTENT_PERSONALIZATI
 local v = {
 	title = "Feature.Avatar.Action.Shop",
 	report = "Feature.Catalog.Action.Report",
-	contentPersonalization = "Feature.InExperienceShop.Label.ContentPersonalization"
+	contentPersonalization = FFlagUseAccountSettingsVlopKey and "Feature.AccountSettings.Heading.Tab.PersonalizedRecommendations" or "Feature.InExperienceShop.Label.ContentPersonalization"
 }
 
 local function TopBar(props)

@@ -1,63 +1,24 @@
-local CorePackages = game:GetService("CorePackages")
+local AvatarExperienceAnalytics = require("@game/CorePackages/Workspace/Packages/AvatarExperienceAnalytics")
 
-local Dash = require(CorePackages.Packages.Dash)
-local supportedTelemetryBackends = require("@luauforge/bundled/ejZ").Analytics.Enums.SupportedTelemetryBackends
-local module = require("@luauforge/bundled/fSg")
+local unifiedLoggingSurface = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Enums.UnifiedLoggingSurface
+local contexts = require("@luauforge/bundled/euh").Analytics.Enums.Contexts
 
-local function fn(p2): string
-	if p2 then
-		return "True"
-	end
+local marketplaceUnifiedAction = AvatarExperienceAnalytics.UnifiedEventLogEnums.MarketplaceUnifiedAction
+local getMarketplaceUnifiedItemType = AvatarExperienceAnalytics.Utils.getMarketplaceUnifiedItemType
 
-	return "False"
-end
-
-local identity = Dash.identity
-
-return {
-	defaults = {
-		throttlingThousandths = game:DefineFastInt("ShareLinksAnalyticsThrottlingThousandths", 10000),
-		links = ""
-	},
-	[module.ShareLinkLatency] = {
-		backendsList = {
-			{
-				type = supportedTelemetryBackends.RobloxTelemetryStat,
-				dynamicCustomFields = { linkStatus = identity, linkType = identity }
-			}
-		}
-	},
-	[module.ShareLinkResolveLink] = {
-		backendsList = {
-			{
-				type = supportedTelemetryBackends.RobloxTelemetryCounter,
-				dynamicCustomFields = { linkStatus = identity, linkType = identity }
-			}
-		}
-	},
-	[module.StaticShareLinkLatency] = {
-		backendsList = {
-			{
-				type = supportedTelemetryBackends.RobloxTelemetryStat,
-				dynamicCustomFields = { staticLinkType = identity, didSucceed = fn }
-			}
-		}
-	},
-	[module.StaticShareLinkResolveLink] = {
-		backendsList = {
-			{
-				type = supportedTelemetryBackends.RobloxTelemetryCounter,
-				dynamicCustomFields = { staticLinkType = identity, didSucceed = fn }
-			},
-			{
-				type = supportedTelemetryBackends.EventIngest,
-				dynamicCustomFields = {
-					staticLinkType = identity,
-					linkId = identity,
-					extraProps = identity,
-					didSucceed = fn
-				}
-			}
-		}
+return function(callback, p2, itemId, p3, itemPosition)
+	local v5 = {
+		action = marketplaceUnifiedAction.ITEM_SELECTED,
+		surface = 0,
+		itemId = 0,
+		itemType = 0,
+		itemPosition = 0
 	}
-}
+	local v6 = if p2 == contexts.CommunityProfile then unifiedLoggingSurface.COMMUNITY_PROFILE else unifiedLoggingSurface.USER_PROFILE
+	v5.surface = v6
+
+	v5.itemId = itemId
+	v5.itemType = getMarketplaceUnifiedItemType(p3)
+	v5.itemPosition = itemPosition
+	callback(v5)
+end

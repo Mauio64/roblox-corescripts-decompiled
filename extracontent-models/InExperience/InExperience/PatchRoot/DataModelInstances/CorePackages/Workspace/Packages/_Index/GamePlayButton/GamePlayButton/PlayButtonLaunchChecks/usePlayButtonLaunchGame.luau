@@ -60,9 +60,7 @@ local FFlagLuaAppFixLaunchGameSourceParam = SharedFlags8.FFlagLuaAppFixLaunchGam
 local SharedFlags9 = require(parent.SharedFlags)
 local FFlagLuaAppEnableStratusStreamingCheck = SharedFlags9.FFlagLuaAppEnableStratusStreamingCheck
 local SharedFlags10 = require(parent.SharedFlags)
-local FFlagLuaAppDemoModePlayButtonTelemetry = SharedFlags10.FFlagLuaAppDemoModePlayButtonTelemetry
-local SharedFlags11 = require(parent.SharedFlags)
-local FFlagLuaAppCloudClientPlayButtonOffer = SharedFlags11.FFlagLuaAppCloudClientPlayButtonOffer
+local FFlagLuaAppCloudClientPlayButtonOffer = SharedFlags10.FFlagLuaAppCloudClientPlayButtonOffer
 
 local VideoService = game:GetService("VideoService")
 
@@ -143,18 +141,10 @@ return function(universeId, p, p2, referralSource, ctx, launchSource, extraParam
 			end
 
 			v6.nativeAdData = nativeAdData
-			local actionType2
-
-			if FFlagLuaAppDemoModePlayButtonTelemetry then
-				actionType2 = actionType
-			end
-
-			v6.actionType = actionType2
+			v6.actionType = actionType
 			gamePlayIntent(v2, "PlayButton", v6)
-		elseif FFlagLuaAppDemoModePlayButtonTelemetry then
-			callback(actionType)
 		else
-			callback()
+			callback(actionType)
 		end
 
 		local influxDb = v.InfluxDb
@@ -175,11 +165,6 @@ return function(universeId, p, p2, referralSource, ctx, launchSource, extraParam
 
 		v6.placeId = placeId
 		v6.ctx = ctx
-
-		if not FFlagLuaAppDemoModePlayButtonTelemetry then
-			actionType = nil
-		end
-
 		v6.actionType = actionType
 		joinGamePlayButton(influxDb, "gamePlayIntent", v6)
 		local cloudClientReservation
@@ -345,19 +330,6 @@ return function(universeId, p, p2, referralSource, ctx, launchSource, extraParam
 		v6 = p
 	end
 
-	local v7 = extraParams
-	local v8
-
-	if FFlagLuaAppDemoModePlayButtonTelemetry then
-		v8 = v5
-	end
-
-	local v9
-
-	if FFlagLuaAppDemoModePlayButtonTelemetry then
-		v9 = launchSource
-	end
-
 	return (useCallback(fn, {
 		v2,
 		v,
@@ -368,8 +340,8 @@ return function(universeId, p, p2, referralSource, ctx, launchSource, extraParam
 		p2,
 		referralSource,
 		ctx,
-		v7,
-		v8,
-		v9
+		extraParams,
+		v5,
+		launchSource
 	}))
 end

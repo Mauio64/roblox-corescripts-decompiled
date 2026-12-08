@@ -1,9 +1,10 @@
+local HttpService = game:GetService("HttpService")
 local Groups = script:FindFirstAncestor("Groups")
 local parent = Groups.Parent
 local Signals = require(parent.Signals)
 local foldSearchText = require(Groups.Common.foldSearchText)
 
-local function createGroupSidebarState(groupId: string?, p, p2: string?)
+local function createGroupSidebarState(groupId: string?, p, p2: string?, enterFrom: string?)
 	local sidebarChangeCounts = require(Groups.Common.sidebarChangeCounts)
 	local function overview(groupId2: string?) -- 2 equivalent calls inferred from this helper
 		if groupId2 then
@@ -26,6 +27,15 @@ local function createGroupSidebarState(groupId: string?, p, p2: string?)
 	local v7 = {}
 	local thread = nil
 
+	local sessionId = HttpService:GenerateGUID(false)
+
+	local now = nil
+	local flag = false
+
+	local v8 = {}
+	local v9 = false
+	local signal9, setPageActive = Signals.createSignal(false)
+
 	local function cancelSearch() -- 1 equivalent call inferred from this helper
 		if thread then
 			task.cancel(thread)
@@ -35,7 +45,6 @@ local function createGroupSidebarState(groupId: string?, p, p2: string?)
 
 	local function applyQuery(p3: string) -- 1 equivalent call inferred from this helper
 		if p3 ~= signal4(false) then
-			setScrollPosition(Vector2.zero)
 			v3(p3)
 		end
 	end
@@ -84,9 +93,9 @@ local function createGroupSidebarState(groupId: string?, p, p2: string?)
 		missedRefresh = sidebarChangeCounts.missedRefresh,
 		countForLoad = sidebarChangeCounts.countForLoad,
 		markLoaded = sidebarChangeCounts.markLoaded,
-		setExpanded = function(p3: string, flag: boolean)
+		setExpanded = function(p3: string, flag2: boolean)
 			local clone = table.clone(signal5(false))
-			clone[p3] = flag
+			clone[p3] = flag2
 			v4(clone)
 		end,
 		setSearchText = function(p3: string)
@@ -96,7 +105,6 @@ local function createGroupSidebarState(groupId: string?, p, p2: string?)
 
 			if p3 == "" then
 				if signal4(false) ~= "" then
-					setScrollPosition(Vector2.zero)
 					v3("")
 				end
 			else
@@ -105,6 +113,57 @@ local function createGroupSidebarState(groupId: string?, p, p2: string?)
 					applyQuery(foldSearchText(p3)) -- inferred equivalent call
 				end)
 			end
+		end,
+		pageActive = signal9,
+		setPageActive = setPageActive,
+		sessionId = function()
+			return sessionId
+		end,
+		startSession = function()
+			if now ~= nil then
+				return nil
+			end
+
+			if flag then
+				sessionId = HttpService:GenerateGUID(false)
+			end
+
+			flag = true
+			now = os.clock()
+			v9 = false
+			return { sessionId = sessionId, enterFrom = enterFrom }
+		end,
+		exposePage = function(): boolean
+			if now == nil or v9 then
+				return false
+			end
+
+			v9 = true
+			return true
+		end,
+		endSession = function()
+			local v10 = now
+
+			if v10 == nil then
+				return nil
+			end
+
+			now = nil
+			return {
+				sessionId = sessionId,
+				sessionDuration = math.round((os.clock() - v10) * 1000)
+			}
+		end,
+		registerRowImpression = function(p3: string, p4: string)
+			v8[p3] = p4
+			return function()
+				if v8[p3] == p4 then
+					v8[p3] = nil
+				end
+			end
+		end,
+		rowImpressionId = function(p3: string)
+			return v8[p3]
 		end,
 		dispose = cancelSearch
 	}

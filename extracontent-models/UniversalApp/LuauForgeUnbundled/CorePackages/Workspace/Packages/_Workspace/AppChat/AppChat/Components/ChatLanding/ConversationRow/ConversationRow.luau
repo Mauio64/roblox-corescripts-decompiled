@@ -258,7 +258,7 @@ local function ConversationRow(props, callback)
 		divider = 0
 	}
 
-	local v33 = if not FFlagAppChatRemoveConversationListDivider then React.createElement(
+	local v33 = if not (FFlagAppChatRemoveConversationListDivider or props.hideDivider) then React.createElement(
 		Foundation.View,
 		{ tag = "size-full-0 auto-y", Name = "divider", LayoutOrder = 2 },
 		{

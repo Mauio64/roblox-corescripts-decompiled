@@ -4,8 +4,6 @@ local parent = InExperienceShop.Parent
 local Promise = require(parent.Promise)
 require(InExperienceShop.Types)
 
-local FFlagInExperienceShopExpectStringMetadataValues = require(InExperienceShop.Flags.FFlagInExperienceShopExpectStringMetadataValues)
-
 local v = {
 	categories = {
 		{
@@ -231,10 +229,7 @@ local v = {
 			metadata = { paymentSessionId = "1234", bonusJwt = "mock-bonus-jwt" }
 		}
 	},
-	metadata = {
-		inExperienceGlobalIconEnabled = FFlagInExperienceShopExpectStringMetadataValues and "true" or true,
-		notificationFreeTrialTopBarChip = "false"
-	},
+	metadata = { inExperienceGlobalIconEnabled = "true", notificationFreeTrialTopBarChip = "false" },
 	notificationSettings = {
 		{ name = "FreeTrialTopBarChip", isEnabled = false }
 	}

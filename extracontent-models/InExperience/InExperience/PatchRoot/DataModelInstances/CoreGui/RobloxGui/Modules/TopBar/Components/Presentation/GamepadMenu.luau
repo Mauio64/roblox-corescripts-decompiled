@@ -86,7 +86,7 @@ local FFlagAddMenuNavigationToggleDialog = SharedFlags2.FFlagAddMenuNavigationTo
 local FFlagEnableConsoleExpControls = SharedFlags2.FFlagEnableConsoleExpControls
 local FFlagExperienceMenuGamepadExposureEnabled = SharedFlags2.FFlagExperienceMenuGamepadExposureEnabled
 local FFlagMountCoreGuiBackpack = require(modules.Flags.FFlagMountCoreGuiBackpack)
-local FFlagPlayerListUseFocusNavHook = PlayerList.Flags.FFlagPlayerListUseFocusNavHook
+local FFlagAddNewPlayerListMobileFocusNav = PlayerList.Flags.FFlagAddNewPlayerListMobileFocusNav
 
 local getFFlagExpChatAlwaysRunTCS = SharedFlags2.getFFlagExpChatAlwaysRunTCS
 
@@ -216,7 +216,7 @@ function extended:init()
 		local v5 = not self.props.isGamepadMenuOpen
 
 		if
-			FFlagPlayerListUseFocusNavHook
+			FFlagAddNewPlayerListMobileFocusNav
 			and v5
 			and PlayerListManager:GetIsModal()
 			and PlayerListManager:GetVisibility()

@@ -3,6 +3,7 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsC
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Components/CallParticipant/CallParticipantCard")
 local ParticipantAvatar = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Components/CallParticipant/ParticipantAvatar")
+local RingingIndicator = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Components/CallParticipant/RingingIndicator")
 require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Stores/GetFriendsCallingStore")
 local passInputThrough = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Utils/passInputThrough")
 
@@ -39,11 +40,24 @@ local function CollapsedCallOverlay(props)
 	local v14
 
 	if v5 then
-		v14 = React.createElement(text, {
-			Text = participant == nil and "Ringing" or participant.statusText or "",
-			tag = "auto-xy text-body-medium text-align-x-center content-default",
-			testId = "friends-calling-pip-ringing"
-		})
+		v14 = React.createElement(
+			view,
+			{
+				tag = "row align-y-center gap-xsmall auto-xy position-center-center anchor-center-center"
+			},
+			{
+				Status = React.createElement(text, {
+					LayoutOrder = 1,
+					Text = participant == nil and "Ringing" or participant.statusText or "",
+					tag = "auto-xy text-body-medium text-align-x-center content-default",
+					testId = "friends-calling-pip-ringing"
+				}),
+				Animation = React.createElement(RingingIndicator, {
+					LayoutOrder = 2,
+					testId = "friends-calling-participant-activity"
+				})
+			}
+		)
 	elseif participant ~= nil then
 		v14 = React.createElement(ParticipantAvatar, {
 			avatarSize = avatarSize.XLarge,
@@ -65,7 +79,7 @@ local function CollapsedCallOverlay(props)
 
 		local createElement4 = React.createElement
 
-		local v20 = if v7 then iconName.SpeakerSlash else iconName.Speaker
+		local v20 = if v7 then iconName.HeadphonesSlash else iconName.Headphones
 		local children = {
 			Speaker = createElement4(iconButton, {
 				LayoutOrder = 1,

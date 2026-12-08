@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/AuthCommon").Utils.isStringEmail
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Analytics/Analytics"))

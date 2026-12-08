@@ -12,7 +12,7 @@ local module6 = require("@game/CorePackages/Workspace/Packages/_Index/Squads/Squ
 
 local v5 = { fillListWithExtraVoicePacks = false, enableTestingTheme = false }
 
-function LUAUFORGE_MODULE_GLOBALS_hzu_SquadVoiceChangerOverlay(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hHT_SquadVoiceChangerOverlay(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 
 	local v6 = useNavigation()
@@ -69,4 +69,4 @@ function LUAUFORGE_MODULE_GLOBALS_hzu_SquadVoiceChangerOverlay(p2)
 	return createElement(fragment, nil, v9)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hzu_SquadVoiceChangerOverlay
+return LUAUWEAVE_MODULE_GLOBALS_hHT_SquadVoiceChangerOverlay

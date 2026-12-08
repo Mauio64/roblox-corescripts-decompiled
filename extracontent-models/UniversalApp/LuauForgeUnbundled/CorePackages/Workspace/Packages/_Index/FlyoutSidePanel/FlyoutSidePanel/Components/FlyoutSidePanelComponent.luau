@@ -8,6 +8,7 @@ local useLocalRobuxBalance = require("@game/CorePackages/Workspace/Packages/_Wor
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/Foundation")
 local useTokens = Foundation.Hooks.useTokens
 local divider = Foundation.Divider
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 local createNextOrder = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/ReactUtils").createNextOrder
 local Constants = require("@game/CorePackages/Workspace/Packages/_Index/FlyoutSidePanel/FlyoutSidePanel/Constants")
 local useFlyoutNavigationItems = require("@game/CorePackages/Workspace/Packages/_Index/FlyoutSidePanel/FlyoutSidePanel/Hooks/useFlyoutNavigationItems")
@@ -42,7 +43,6 @@ local fFlagEnableFlyoutMenuRobuxCardRefactor = SharedFlags.FFlagEnableFlyoutMenu
 local fFlagEnableBlackbirdCheck = SharedFlags.FFlagEnableBlackbirdCheck
 local fFlagEnablePlusReferralFlyoutEntry = SharedFlags.FFlagEnablePlusReferralFlyoutEntry
 local fFlagEnablePlusReferralRecipientFlyoutEntry = SharedFlags.FFlagEnablePlusReferralRecipientFlyoutEntry
-local fFlagEnableFlyoutOnNavRail = SharedFlags.FFlagEnableFlyoutOnNavRail
 local fFlagFixOverlayTopInsetForDeviceSafeInsets = SharedFlags.FFlagFixOverlayTopInsetForDeviceSafeInsets
 local shouldUseDeviceSafeInsets = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/Display").shouldUseDeviceSafeInsets
 local fFlagFlyoutSidePanelUseProfileFrameThumbnail = SharedFlags.FFlagFlyoutSidePanelUseProfileFrameThumbnail
@@ -100,7 +100,6 @@ return React.memo(function(props, p2)
 
 	local v15 = v13.top + v12
 	local v16 = v14 and 0 or v13.bottom
-	local left = if not fFlagEnableFlyoutOnNavRail then v13.left else nil
 	local v17 = useScreenSize()
 	local v18
 
@@ -357,7 +356,10 @@ return React.memo(function(props, p2)
 		buildCreatorWebNavUrl = props.buildCreatorWebNavUrl
 	})
 
-	children.Divider = React.createElement(divider, { LayoutOrder = nextOrder() })
+	children.Divider = React.createElement(divider, {
+		testId = fFlagLuaAppAddTestIdsForArrow and "--core-ui-flyout-divider-library" or nil,
+		LayoutOrder = nextOrder()
+	})
 
 	children.AdditionalNavigation = React.createElement(FlyoutNavigationList, {
 		layoutOrder = nextOrder(),
@@ -408,7 +410,6 @@ return React.memo(function(props, p2)
 		displayOrder = props.displayOrder,
 		menuWidth = v18,
 		children = element,
-		leftOffset = left,
 		topOffset = v15,
 		bottomOffset = v16,
 		deviceSafeInsets = v14,

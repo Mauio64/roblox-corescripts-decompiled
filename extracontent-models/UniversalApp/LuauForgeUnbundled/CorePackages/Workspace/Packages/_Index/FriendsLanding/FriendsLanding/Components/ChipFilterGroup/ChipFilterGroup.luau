@@ -17,7 +17,7 @@ local v6 = {
 
 local v7 = { "allFriendsChip", "onlineFriendsChip", "trustedFriendsChip" }
 
-function LUAUFORGE_MODULE_GLOBALS_emU_ChipFilterGroup(props)
+function LUAUWEAVE_MODULE_GLOBALS_exc_ChipFilterGroup(props)
 	local filter = React.useContext(FriendsLandingContext.Context).filter
 	local v8 = useLocalization({
 		all = "Feature.Friends.Label.All",
@@ -77,4 +77,4 @@ function LUAUFORGE_MODULE_GLOBALS_emU_ChipFilterGroup(props)
 	)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_emU_ChipFilterGroup
+return LUAUWEAVE_MODULE_GLOBALS_exc_ChipFilterGroup

@@ -7,7 +7,6 @@ local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/C
 local useTokens = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/Foundation").Hooks.useTokens
 
 local FFlagAppChatEnableAutotranslation = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatEnableAutotranslation")
-local FFlagAppChatBlueSentBubbles = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatBlueSentBubbles")
 
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/Foundation")
 local normalizeFontFace = Foundation.Utility.normalizeFontFace
@@ -31,7 +30,7 @@ local v5 = {
 	[React.Change.AbsoluteSize] = function() end
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hFO_PlainText(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hOl_PlainText(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 
 	local v6 = useTokens()
@@ -51,20 +50,23 @@ function LUAUFORGE_MODULE_GLOBALS_hFO_PlainText(p2)
 		Vector2.new(v8, not isRepliedTo and 1e999 or textSize * 3),
 		{ addTemporaryPadding = false }
 	)
+	local v9
 
-	local isRepliedTo2 = joined.isRepliedTo
+	if joined.isRepliedTo then
+		v9 = v7.Theme.TextDefault.Color
+	else
+		v9 = if joined.isIncoming then v6.Color.Content.Emphasis.Color3 else Color3.new(1, 1, 1)
+	end
 
-	local v9 = (joined.isUnfiltered or FFlagAppChatBlueSentBubbles) and not joined.isIncoming
 	local v10
 
-	if isRepliedTo2 then
-		v10 = v7.Theme.TextDefault.Color
-	elseif v9 then
-		v10 = Color3.new(1, 1, 1)
-	elseif joined.isIncoming then
-		v10 = v6.Color.Content.Emphasis.Color3
-	else
-		v10 = v6.Color.ActionEmphasis.Foreground.Color3
+	if FFlagAppChatEnableAutotranslation then
+		v10 = React.useMemo(function()
+			return {
+				MinSize = Vector2.new(0, 0),
+				MaxSize = Vector2.new(1e999, not isRepliedTo and 1e999 or textSize * 3)
+			}
+		end, { isRepliedTo, joined.textSize })
 	end
 
 	local v11
@@ -73,36 +75,24 @@ function LUAUFORGE_MODULE_GLOBALS_hFO_PlainText(p2)
 		v11 = React.useMemo(function()
 			return {
 				MinSize = Vector2.new(0, 0),
-				MaxSize = Vector2.new(1e999, not isRepliedTo and 1e999 or textSize * 3)
-			}
-		end, { isRepliedTo, joined.textSize })
-	end
-
-	local v12
-
-	if FFlagAppChatEnableAutotranslation then
-		v12 = React.useMemo(function()
-			return {
-				MinSize = Vector2.new(0, 0),
 				MaxSize = Vector2.new(v8 or maxWidth, 1e999)
 			}
 		end, { v8, maxWidth })
 	end
 
 	if FFlagAppChatEnableAutotranslation and joined.translatedText then
-		local v13 = {
-			TextColor3 = v10,
+		local v12 = {
+			TextColor3 = v9,
 			FontFace = normalizeFontFace(font),
 			TextSize = textSize,
 			TextTransparency = joined.isPending and v7.Theme.TextMuted.Transparency or 0,
-			sizeConstraint = v11
+			sizeConstraint = v10
 		}
 
 		return React.createElement(ChatBubbleContainer, {
 			isIncoming = joined.isIncoming,
 			hasTail = joined.hasTail,
 			isPending = joined.isPending,
-			isUnfiltered = joined.isUnfiltered,
 			padding = {
 				top = UDim.new(0, innerPadding),
 				bottom = UDim.new(0, innerPadding),
@@ -118,9 +108,9 @@ function LUAUFORGE_MODULE_GLOBALS_hFO_PlainText(p2)
 		}, {
 			Wrapper = React.createElement(
 				view,
-				{ tag = "auto-xy col gap-xsmall", sizeConstraint = v12 },
+				{ tag = "auto-xy col gap-xsmall", sizeConstraint = v11 },
 				{
-					textContent = React.createElement(text, Cryo.Dictionary.union(v13, {
+					textContent = React.createElement(text, Cryo.Dictionary.union(v12, {
 						Text = text2,
 						LayoutOrder = 1,
 						tag = {
@@ -136,7 +126,7 @@ function LUAUFORGE_MODULE_GLOBALS_hFO_PlainText(p2)
 							variant = dividerVariant.Default
 						})
 					),
-					translatedTextContent = React.createElement(text, Cryo.Dictionary.union(v13, {
+					translatedTextContent = React.createElement(text, Cryo.Dictionary.union(v12, {
 						Text = joined.translatedText,
 						LayoutOrder = 3,
 						tag = {
@@ -150,11 +140,10 @@ function LUAUFORGE_MODULE_GLOBALS_hFO_PlainText(p2)
 		})
 	else
 		local createElement = React.createElement
-		local v14 = {
+		local v13 = {
 			isIncoming = joined.isIncoming,
 			hasTail = joined.hasTail,
 			isPending = joined.isPending,
-			isUnfiltered = joined.isUnfiltered,
 			padding = {
 				top = UDim.new(0, innerPadding),
 				bottom = UDim.new(0, innerPadding),
@@ -170,11 +159,11 @@ function LUAUFORGE_MODULE_GLOBALS_hFO_PlainText(p2)
 		}
 
 		local createElement2 = React.createElement
-		local v17 = {
+		local v16 = {
 			Text = text2,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			BackgroundTransparency = 1,
-			TextColor3 = v10,
+			TextColor3 = v9,
 			AutomaticSize = Enum.AutomaticSize.XY,
 			FontFace = normalizeFontFace(font),
 			TextSize = textSize,
@@ -184,10 +173,10 @@ function LUAUFORGE_MODULE_GLOBALS_hFO_PlainText(p2)
 			TextTruncate = 0,
 			TextWrapped = true
 		}
-		local v18 = if isRepliedTo then Enum.TextTruncate.AtEnd else nil
-		v17.TextTruncate = v18
-		return createElement(ChatBubbleContainer, v14, {
-			textContent = createElement2("TextLabel", v17, {
+		local v17 = if isRepliedTo then Enum.TextTruncate.AtEnd else nil
+		v16.TextTruncate = v17
+		return createElement(ChatBubbleContainer, v13, {
+			textContent = createElement2("TextLabel", v16, {
 				SizeConstraint = React.createElement("UISizeConstraint", {
 					MaxSize = Vector2.new(v8 or maxWidth, not isRepliedTo and 1e999 or textSize * 3)
 				})
@@ -196,4 +185,4 @@ function LUAUFORGE_MODULE_GLOBALS_hFO_PlainText(p2)
 	end
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hFO_PlainText
+return LUAUWEAVE_MODULE_GLOBALS_hOl_PlainText

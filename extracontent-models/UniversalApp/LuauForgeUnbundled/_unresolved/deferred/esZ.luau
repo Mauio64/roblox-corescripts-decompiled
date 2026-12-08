@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/UrlBuilder/UrlBuilder"))
+return { Ascending = 1, Descending = 2 }

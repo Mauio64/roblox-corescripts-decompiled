@@ -2,16 +2,12 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCa
 local Navigation = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/Navigation")
 local RoactAppExperiment = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/RoactAppExperiment")
 local useSignalState = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SignalsReact").useSignalState
-local FriendsRequests = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/DataHydration/FriendsRequests")
-local friendsRequestsStore = FriendsRequests.FriendsRequestsStore
-local unseenRequestsStore = FriendsRequests.UnseenRequestsStore
+local unseenRequestsStore = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/DataHydration/FriendsRequests").UnseenRequestsStore
 
 local useNavigationFocus = Navigation.useNavigationFocus
 local useSocialCarouselAnalytics = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Analytics/useSocialCarouselAnalytics")
 local getBadgeAnalyticsFields = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Analytics/getBadgeAnalyticsFields")
 local fStringNewFriendRequestsBadgeLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FStringNewFriendRequestsBadgeLayer
-
-local fFlagAddFriendsPageHighlightUnseenTrustedRequests = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCarousel/SharedFlags").FFlagAddFriendsPageHighlightUnseenTrustedRequests
 
 local FFlagSocialCarouselEnableNewFriendRequestsBadgeForAll = require("@game/CorePackages/Workspace/Packages/_Index/SocialCarousel/SocialCarousel/Flags/FFlagSocialCarouselEnableNewFriendRequestsBadgeForAll")
 
@@ -27,11 +23,7 @@ local function useAddFriendsTileSeenImpression(p2)
 		end)
 
 	local v7 = React.useMemo(function()
-		if fFlagAddFriendsPageHighlightUnseenTrustedRequests then
-			return unseenRequestsStore.get().getUnseenRequestCount()
-		end
-
-		return friendsRequestsStore.get().getNewFriendsRequestCount()
+		return unseenRequestsStore.get().getUnseenRequestCount()
 	end, {})
 
 	local v8 = useSignalState(v7.data)

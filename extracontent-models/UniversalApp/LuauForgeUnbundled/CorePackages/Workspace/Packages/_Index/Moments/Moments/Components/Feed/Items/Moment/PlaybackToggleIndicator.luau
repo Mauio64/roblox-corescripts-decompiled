@@ -1,14 +1,14 @@
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/Foundation")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/React")
 local ReactOtter = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/ReactOtter")
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags")
 local Signals = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/Signals")
 local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SignalsReact")
 local MomentContext = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/MomentContext")
+local PlayButtonMuteToggle = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/PlayButtonMuteToggle")
+local PlaybackToggleIndicatorLayout = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/PlaybackToggleIndicatorLayout")
+local getFeedMuteVariant = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/FeedMuteToggle/getFeedMuteVariant")
 local playbackToggleIndicatorMachine = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/playbackToggleIndicatorMachine")
 local useIsPlaying = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Hooks/useIsPlaying")
-
-local fFlagMomentsAutoplayAmpPolicy = SharedFlags.FFlagMomentsAutoplayAmpPolicy
 local useSignalState = SignalsReact.useSignalState
 
 local icon = Foundation.Icon
@@ -18,8 +18,11 @@ local iconSize = Foundation.Enums.IconSize
 local useTokens = Foundation.Hooks.useTokens
 local usePreferences = Foundation.Hooks.usePreferences
 
+local CIRCLE_SIZE = PlaybackToggleIndicatorLayout.CIRCLE_SIZE
+
 local v5 = { frequency = 4, dampingRatio = 1 }
 local v6 = { duration = 0.15, easingStyle = Enum.EasingStyle.Quad }
+local zindex = PlaybackToggleIndicatorLayout.ZINDEX
 
 local function defaultSchedule(p2, callback)
 	local thread = task.delay(p2 / 1000, callback)
@@ -37,21 +40,15 @@ local function PlaybackToggleIndicator(p2)
 	local v8, v9 = ReactOtter.useAnimatedBinding(0)
 
 	local v10 = useIsPlaying()
-	local v11
+	local v12 = useSignalState((React.useMemo(function()
+		return Signals.createComputed(function(p3)
+			if controller == nil then
+				return "Idle"
+			end
 
-	if fFlagMomentsAutoplayAmpPolicy then
-		v11 = React.useMemo(function()
-			return Signals.createComputed(function(p3)
-				if controller == nil then
-					return "Idle"
-				end
-
-				return controller.getState(p3).readiness
-			end)
-		end, { controller })
-	end
-
-	local v12 = if fFlagMomentsAutoplayAmpPolicy then useSignalState(v11) else nil
+			return controller.getState(p3).readiness
+		end)
+	end, { controller })))
 
 	local ref = React.useRef(nil)
 	function ref.current(p3)
@@ -110,14 +107,14 @@ local function PlaybackToggleIndicator(p2)
 		end))
 	end, { controller, v13 })
 
-	local v14 = if fFlagMomentsAutoplayAmpPolicy then v12 == "Ready" and not v10 else nil
+	local v14 = v12 == "Ready" and not v10
 
-	if not (state or fFlagMomentsAutoplayAmpPolicy and v14) then
+	if not (state or v14) then
 		return nil
 	end
 
 	local mapped = v8:map(function(p3)
-		if fFlagMomentsAutoplayAmpPolicy and v14 then
+		if v14 then
 			return 1
 		end
 
@@ -125,7 +122,7 @@ local function PlaybackToggleIndicator(p2)
 	end)
 
 	local mapped2 = v8:map(function(p3)
-		if fFlagMomentsAutoplayAmpPolicy and v14 then
+		if v14 then
 			return 0
 		end
 
@@ -135,17 +132,17 @@ local function PlaybackToggleIndicator(p2)
 	local createElement = React.createElement
 	local v16 = {
 		tag = "position-center-center anchor-center-center",
-		Size = UDim2.fromOffset(64, 64),
+		Size = UDim2.fromOffset(CIRCLE_SIZE, CIRCLE_SIZE),
 		BackgroundTransparency = 1,
 		scale = mapped,
-		ZIndex = 3
+		ZIndex = zindex
 	}
 
 	local createElement2 = React.createElement
 
 	local createElement3 = React.createElement
 	local v23 = if v10 then iconName.PauseLarge else iconName.PlayLarge
-	return createElement(view, v16, {
+	local v17 = {
 		Circle = createElement2(
 			view,
 			{
@@ -159,8 +156,13 @@ local function PlaybackToggleIndicator(p2)
 					style = v7.Color.Content.Emphasis
 				})
 			}
-		)
-	})
+		),
+		MuteToggle = 0
+	}
+
+	local v24 = if getFeedMuteVariant() == "PlayButton" and v14 then React.createElement(PlayButtonMuteToggle) else nil
+	v17.MuteToggle = v24
+	return createElement(view, v16, v17)
 end
 
 return PlaybackToggleIndicator

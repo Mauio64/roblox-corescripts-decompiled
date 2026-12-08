@@ -31,7 +31,7 @@ local fFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
 
 local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/RobloxAppNavigation").NavigationCommands else nil
 
-function LUAUFORGE_MODULE_GLOBALS_fxM_ViewFullProfile(p2)
+function LUAUWEAVE_MODULE_GLOBALS_fFD_ViewFullProfile(p2)
 	local v5 = useProfileJsonComponent(Enums.Components.ViewFullProfile) or {}
 	local v6 = useProfileWrapperContext()
 	local profileId = v6.profileId
@@ -88,7 +88,8 @@ function LUAUFORGE_MODULE_GLOBALS_fxM_ViewFullProfile(p2)
 					extraProps = { titleKey = TextKeys.Profile }
 				}
 			else
-				v14 = makeViewGroupPage(profileId)
+				local v18 = if fFlagEnableGroupSidebarSdui then v6.sourceInfo.source else nil
+				v14 = makeViewGroupPage(profileId, nil, v18)
 			end
 
 			if fFlagEnableGroupSidebarSdui then
@@ -138,4 +139,4 @@ function LUAUFORGE_MODULE_GLOBALS_fxM_ViewFullProfile(p2)
 	)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_fxM_ViewFullProfile
+return LUAUWEAVE_MODULE_GLOBALS_fFD_ViewFullProfile

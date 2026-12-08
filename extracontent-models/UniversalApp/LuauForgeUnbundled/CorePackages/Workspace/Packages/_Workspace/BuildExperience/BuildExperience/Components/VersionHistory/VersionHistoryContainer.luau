@@ -17,6 +17,7 @@ local VersionHistoryUtils = require("@game/CorePackages/Workspace/Packages/_Work
 local useScrollToTopAfterRestore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/VersionHistory/useScrollToTopAfterRestore")
 local useGamePermissions = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/useGamePermissions")
 local FFlagBuildCheckGamePermissions = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildCheckGamePermissions")
+local FFlagBuildPublishSheetReturnOnBack = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildPublishSheetReturnOnBack")
 
 local dataStatus = DataHydration.DataStatus
 local dateHelper = Time.DateHelper
@@ -245,7 +246,12 @@ local function VersionHistoryContainer(props)
 		return GetPlaytestLoadingStore(p2).getAgentStatusForPlaceId(props.placeId)(p2) == "Loading"
 	end, { props.placeId })
 	local v15 = SignalsReact.useSignalState(v14)
-	local v17 = { placeId = props.placeId, universeId = props.universeId, testId = 0 }
+	local v17 = {
+		placeId = props.placeId,
+		universeId = props.universeId,
+		sessionId = props.sessionId,
+		testId = 0
+	}
 	local v18 = if props.testId then `{props.testId}-live-version-card` else nil
 	v17.testId = v18
 	local v19 = useLiveVersionCardViewModel(v17)
@@ -266,44 +272,49 @@ local function VersionHistoryContainer(props)
 		entry = v21[1],
 		placeId = props.placeId,
 		universeId = props.universeId,
+		sessionId = props.sessionId,
 		onClose = props.onClose,
-		permissions = v22,
+		onOpenPublish = 0,
+		permissions = 0,
 		layoutOrder = 0,
 		testId = 0
 	}
+	local v26 = if FFlagBuildPublishSheetReturnOnBack then props.onOpenPublish else nil
+	v25.onOpenPublish = v26
+	v25.permissions = v22
 
-	local v26 = if props.testId then `{props.testId}-latest-version-card` else nil
-	v25.testId = v26
-	local v27 = useLatestVersionCardViewModel(v25)
-	local v28
+	local v27 = if props.testId then `{props.testId}-latest-version-card` else nil
+	v25.testId = v27
+	local v28 = useLatestVersionCardViewModel(v25)
+	local v29
 
 	if v11 == dataStatus.NotReady then
-		v28 = LocalizationStrings.VERSION_HISTORY_LOADING
+		v29 = LocalizationStrings.VERSION_HISTORY_LOADING
 	elseif v11 == dataStatus.Failed then
-		v28 = LocalizationStrings.VERSION_HISTORY_LOAD_FAILED
+		v29 = LocalizationStrings.VERSION_HISTORY_LOAD_FAILED
 	elseif #v21 == 0 then
-		v28 = LocalizationStrings.VERSION_HISTORY_EMPTY
+		v29 = LocalizationStrings.VERSION_HISTORY_EMPTY
 	end
 
 	local loading = v6.loading
 	local loadFailed = v6.loadFailed
 	local empty = v6.empty
 
-	if v28 == LocalizationStrings.VERSION_HISTORY_LOADING then
-		v28 = loading
-	elseif v28 == LocalizationStrings.VERSION_HISTORY_LOAD_FAILED then
-		v28 = loadFailed
-	elseif v28 == LocalizationStrings.VERSION_HISTORY_EMPTY then
-		v28 = empty
+	if v29 == LocalizationStrings.VERSION_HISTORY_LOADING then
+		v29 = loading
+	elseif v29 == LocalizationStrings.VERSION_HISTORY_LOAD_FAILED then
+		v29 = loadFailed
+	elseif v29 == LocalizationStrings.VERSION_HISTORY_EMPTY then
+		v29 = empty
 	end
 
 	local createElement = React.createElement
 	local fragment = React.Fragment
-	local v30 = {
+	local v31 = {
 		BottomSheet = React.createElement(VersionHistoryBottomSheet, {
 			isOpen = props.isOpen,
 			entries = v21,
-			statusText = v28,
+			statusText = v29,
 			isRestoreDisabled = v20.isPending or v15 or not v23,
 			onClose = props.onClose,
 			onRestore = v20.onRestore,
@@ -312,17 +323,17 @@ local function VersionHistoryContainer(props)
 			onEndReached = v12,
 			testId = props.testId,
 			liveVersion = v19,
-			latestVersion = v27
+			latestVersion = v28
 		}),
 		RestoreErrorSnackbar = 0
 	}
 
-	local v31 = if v20.errorText ~= nil then React.createElement(AgentRollbackSnackbar, {
+	local v32 = if v20.errorText ~= nil then React.createElement(AgentRollbackSnackbar, {
 		title = v20.errorText,
 		onClose = v20.clearError
 	}) else nil
-	v30.RestoreErrorSnackbar = v31
-	return createElement(fragment, nil, v30)
+	v31.RestoreErrorSnackbar = v32
+	return createElement(fragment, nil, v31)
 end
 
 return VersionHistoryContainer

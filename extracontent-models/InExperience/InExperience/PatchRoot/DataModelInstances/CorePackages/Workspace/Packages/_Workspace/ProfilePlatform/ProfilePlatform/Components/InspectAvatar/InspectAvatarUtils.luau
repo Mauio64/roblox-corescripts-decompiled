@@ -7,8 +7,10 @@ local AvatarExperienceInspectAndBuy = require(parent.AvatarExperienceInspectAndB
 local getPriceStatusInShop = AvatarExperienceInspectAndBuy.Utils.getPriceStatusInShop
 local PriceStatus = AvatarExperienceInspectAndBuy.Enums.PriceStatus
 require(ProfilePlatform.Common.Types)
+local Enums = require(ProfilePlatform.Common.Enums)
 local AvatarExperienceCommon = require(parent.AvatarExperienceCommon)
 local SalesLocationType = AvatarExperienceCommon.Enums.SalesLocationType
+require(ProfilePlatform.Analytics.sendProfilePurchaseEvents)
 
 local v = {
 	[61] = true,
@@ -40,6 +42,26 @@ end
 
 local function isPurchasableStatus(p: string): boolean -- 4 equivalent calls inferred from this helper
 	return p == PriceStatus.Free or p == PriceStatus.PurchaseFromRoblox or p == PriceStatus.PurchaseFromResale
+end
+
+local function isItemPurchasable(item) -- 1 equivalent call inferred from this helper
+	if item.isOwned then
+		return false
+	end
+
+	return isPurchasableStatus(getPriceStatusForProfile(item)) and item.collectibleProductId ~= nil -- inferred equivalent call
+end
+
+local function getEffectivePrice(item) -- 1 equivalent call inferred from this helper
+	if getPriceStatusForProfile(item) ~= PriceStatus.PurchaseFromResale then -- inferred equivalent call
+		return item.priceInRobux or 0
+	end
+
+	if item.collectibleItemDetails then
+		return item.collectibleItemDetails.lowestResalePrice or 0
+	end
+
+	return 0
 end
 
 local function normalizeSaleLocationType(data) -- 1 equivalent call inferred from this helper
@@ -288,21 +310,74 @@ function InspectAvatarUtils.buildItemData(data, p, p2, collectibleProductId: str
 end
 
 InspectAvatarUtils.isPurchasableStatus = isPurchasableStatus
+InspectAvatarUtils.isItemPurchasable = isItemPurchasable
+InspectAvatarUtils.getEffectivePrice = getEffectivePrice
 
-function InspectAvatarUtils.isItemPurchasable(p)
-	return not p.isOwned and isPurchasableStatus(getPriceStatusForProfile(p)) and p.collectibleProductId ~= nil -- inferred equivalent call
-end
+function InspectAvatarUtils.buildPurchaseRequest(items, flag: boolean)
+	local purchaseRequest = {
+		lineItems = {},
+		totalPrice = 0,
+		count = 0,
+		purchasedWearIds = {},
+		purchasedItemIds = {},
+		purchasedBundleIds = {},
+		purchasedItems = flag and {} or nil
+	}
 
-function InspectAvatarUtils.getEffectivePrice(p)
-	if getPriceStatusForProfile(p) ~= PriceStatus.PurchaseFromResale then -- inferred equivalent call
-		return p.priceInRobux or 0
+	local set2 = {}
+
+	for _, item in items do
+		local id = item.id
+
+		if not (id and isItemPurchasable(item)) then -- inferred equivalent call
+			continue
+		end
+
+		local effectivePrice = getEffectivePrice(item) -- inferred equivalent call
+		local collectibleProductId
+
+		if getPriceStatusInShop(item) == PriceStatus.PurchaseFromResale and item.collectibleItemDetails then
+			collectibleProductId = item.collectibleItemDetails.collectibleLowestAvailableResaleProductId
+				or item.collectibleProductId
+		else
+			collectibleProductId = item.collectibleProductId
+		end
+
+		table.insert(purchaseRequest.lineItems, {
+			collectibleProductId = collectibleProductId,
+			agreedPriceRobux = effectivePrice
+		})
+
+		purchaseRequest.totalPrice += effectivePrice
+		purchaseRequest.count += 1
+		table.insert(purchaseRequest.purchasedItemIds, id)
+
+		if purchaseRequest.purchasedItems then
+			table.insert(purchaseRequest.purchasedItems, {
+				itemId = id,
+				itemType = item.itemType,
+				itemSubType = tonumber(item.itemSubType),
+				priceInRobux = effectivePrice
+			})
+		end
+
+		if item.itemType == Enums.ItemTypes.Bundle then
+			table.insert(purchaseRequest.purchasedBundleIds, id)
+		end
+
+		local v2 = tonumber(id)
+
+		for _, v3 in not (#item.bundleAssetIds > 0) and (v2 and { v2 } or {}) or item.bundleAssetIds do
+			if set2[v3] then
+				continue
+			end
+
+			set2[v3] = true
+			table.insert(purchaseRequest.purchasedWearIds, v3)
+		end
 	end
 
-	if p.collectibleItemDetails then
-		return p.collectibleItemDetails.lowestResalePrice or 0
-	end
-
-	return 0
+	return purchaseRequest
 end
 
 function InspectAvatarUtils.sortDisplayItems(list)

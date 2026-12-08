@@ -51,7 +51,7 @@ if v5.unitTestScreenSize ~= nil then
 	error("Default unit test screen size was not nil.")
 end
 
-function LUAUFORGE_MODULE_GLOBALS_hzg_MessageContextMenu(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hHF_MessageContextMenu(p2)
 	local union = Cryo.Dictionary.union(v5, p2)
 	local v6 = if FFlagAppChatSignalsReplyStore then GetReplyingToStore(false) else nil
 	local v7 = useReplyingToMessageDispatch()
@@ -321,4 +321,4 @@ function LUAUFORGE_MODULE_GLOBALS_hzg_MessageContextMenu(p2)
 	return element2
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_hzg_MessageContextMenu)
+return React.memo(LUAUWEAVE_MODULE_GLOBALS_hHF_MessageContextMenu)

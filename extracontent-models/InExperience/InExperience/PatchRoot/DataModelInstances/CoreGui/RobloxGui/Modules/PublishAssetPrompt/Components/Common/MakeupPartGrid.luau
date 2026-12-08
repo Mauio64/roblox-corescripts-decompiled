@@ -8,8 +8,6 @@ local ItemTile = UIBlox.Tile.ItemTile
 local Constants = require(script.Parent.Parent.Parent.Constants)
 local AvatarItemCard = require(script.Parent.Parent.PublishAvatarPrompt.AvatarParts.AvatarItemCard)
 
-local GetFFlagUploadMakeupSupport = require(script.Parent.Parent.Parent.Flags.GetFFlagUploadMakeupSupport)
-
 local vector2 = Vector2.new(20, 20)
 
 local v = {
@@ -29,7 +27,6 @@ local function getItemsFromFolder(makeupFolder, name: string, makeupEntries, fla
 			continue
 		end
 
-		local bodyName = nil
 		local assetType
 
 		if makeupEntries and makeupEntries[sortOrder] then
@@ -39,23 +36,13 @@ local function getItemsFromFolder(makeupFolder, name: string, makeupEntries, fla
 		local partName
 
 		if flag then
-			if GetFFlagUploadMakeupSupport() then
-				local v2 = instance.Name
+			local v2 = instance.Name
 
-				if assetType and v[assetType] then
-					v2 = v[assetType]
-				end
-
-				partName = name .. " - " .. v2
-			else
-				partName = instance.Name
-
-				if assetType and v[assetType] then
-					partName = v[assetType]
-				end
-
-				bodyName = name
+			if assetType and v[assetType] then
+				v2 = v[assetType]
 			end
+
+			partName = name .. " - " .. v2
 		else
 			partName = name
 		end
@@ -67,7 +54,7 @@ local function getItemsFromFolder(makeupFolder, name: string, makeupEntries, fla
 		table.insert(items, {
 			asset = instance,
 			assetType = assetType,
-			bodyName = bodyName,
+			bodyName = nil,
 			partName = partName,
 			LayoutOrder = sortOrder
 		})
@@ -126,20 +113,13 @@ local function MakeupPartGrid(props)
 			local v3 = {}
 
 			for k, v4 in state do
-				local bodyName = v4.bodyName
-				local partName = v4.partName
+				local _bodyName = v4.bodyName
+				local _partName = v4.partName
+				local partName
 
-				if GetFFlagUploadMakeupSupport() then
-					if v2 then
-						local v5 = v4.assetType and v[v4.assetType] or ""
-						partName = props.name .. " - " .. v5
-					else
-						partName = props.name
-					end
-
-					bodyName = nil
-				elseif v2 then
-					bodyName = props.name
+				if v2 then
+					local v5 = v4.assetType and v[v4.assetType] or ""
+					partName = props.name .. " - " .. v5
 				else
 					partName = props.name
 				end
@@ -147,7 +127,7 @@ local function MakeupPartGrid(props)
 				v3[k] = {
 					asset = v4.asset,
 					assetType = v4.assetType,
-					bodyName = bodyName,
+					bodyName = nil,
 					partName = partName,
 					LayoutOrder = v4.LayoutOrder
 				}

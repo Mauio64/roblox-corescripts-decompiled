@@ -11,7 +11,7 @@ local useSelector = require("@game/CorePackages/Workspace/Packages/_Workspace/Pr
 
 local FFlagProfilePlatformEnableExperiencesFooter = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformEnableExperiencesFooter")
 
-local getDeepValue = require("@luauforge/bundled/fhQ").SocialLibraries.config({}).Dictionary.getDeepValue
+local getDeepValue = require("@luauforge/bundled/dUQ").SocialLibraries.config({}).Dictionary.getDeepValue
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Types")
 

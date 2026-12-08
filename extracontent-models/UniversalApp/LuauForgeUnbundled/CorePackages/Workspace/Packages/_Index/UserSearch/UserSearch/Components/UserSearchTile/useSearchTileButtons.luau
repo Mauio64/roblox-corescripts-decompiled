@@ -21,110 +21,106 @@ local focusNavigationEventNameEnum = require("@game/CorePackages/Workspace/Packa
 
 local fFlagUserSearchAddFocusActionsSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/SharedFlags").FFlagUserSearchAddFocusActionsSupport
 local fFlagSduiUserSearchTile = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/SharedFlags").FFlagSduiUserSearchTile
-
-local FFlagUserSearchHideFriendActionsForBlockedUsers = require("@game/CorePackages/Workspace/Packages/_Index/UserSearch/UserSearch/Flags/FFlagUserSearchHideFriendActionsForBlockedUsers")
 local FFlagMigrateFriendshipStatusesUserSearch = require("@game/CorePackages/Workspace/Packages/_Index/UserSearch/UserSearch/Flags/FFlagMigrateFriendshipStatusesUserSearch")
 local FFlagUserSearchJoinPassStorePresence = require("@game/CorePackages/Workspace/Packages/_Index/UserSearch/UserSearch/Flags/FFlagUserSearchJoinPassStorePresence")
-
-local v5 = if FFlagUserSearchHideFriendActionsForBlockedUsers then require("@game/CorePackages/Workspace/Packages/_Index/UserSearch/UserSearch/Components/UserSearchTile/useIsUserBlocked") else nil
+local useIsUserBlocked = require("@game/CorePackages/Workspace/Packages/_Index/UserSearch/UserSearch/Components/UserSearchTile/useIsUserBlocked")
 
 local friendsStoreChallengeNetwork = require("@game/CorePackages/Workspace/Packages/_Index/UserSearch/UserSearch/Networking/friendsStoreChallengeNetwork")
 
 local fFlagEnableFriendsStoreChallengeInterceptor = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/SharedFlags").FFlagEnableFriendsStoreChallengeInterceptor
-local v6 = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/DataHydration").Friends.FriendsStore.get()
+local v5 = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/DataHydration").Friends.FriendsStore.get()
 local enums2 = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/DataHydration").Friends.Enums
 
-local v7 = FFlagMigrateFriendshipStatusesUserSearch or fFlagSduiUserSearchTile
+local v6 = FFlagMigrateFriendshipStatusesUserSearch or fFlagSduiUserSearchTile
 
 return function(data, callback)
-	local v8 = useLocalUserId()
-	local v9 = useDispatch()
-	local v10 = useRelationshipSelector(data.userId)
-	local v11 = useStyle()
-	local v12 = if FFlagUserSearchHideFriendActionsForBlockedUsers then v5(data.userId) else false
-
+	local v7 = useLocalUserId()
+	local v8 = useDispatch()
+	local v9 = useRelationshipSelector(data.userId)
+	local v10 = useStyle()
+	local v11 = useIsUserBlocked(data.userId)
 	local userId = data.userId
-	local v14 = {
+	local v13 = {
 		analyticProps = { context = contexts.PlayerSearch, subpage = data.subpage },
 		presence = 0
 	}
 
-	local v15 = if FFlagUserSearchJoinPassStorePresence then data.userPresence else nil
-	v14.presence = v15
-	local v16 = useJoinUserInExperience(userId, v14)
+	local v14 = if FFlagUserSearchJoinPassStorePresence then data.userPresence else nil
+	v13.presence = v14
+	local v15 = useJoinUserInExperience(userId, v13)
+	local v16
+
+	if data.shouldUseCompactTiles then
+		v16 = images["icons/common/plus_small"]
+	else
+		v16 = images["icons/actions/friends/friendAdd"]
+	end
+
 	local v17
 
 	if data.shouldUseCompactTiles then
 		v17 = images["icons/common/plus_small"]
 	else
-		v17 = images["icons/actions/friends/friendAdd"]
-	end
-
-	local v18
-
-	if data.shouldUseCompactTiles then
-		v18 = images["icons/common/plus_small"]
-	else
-		v18 = images["icons/actions/friends/friendpending"]
+		v17 = images["icons/actions/friends/friendpending"]
 	end
 
 	local iconscommonplay = images["icons/common/play"]
 
-	if FFlagUserSearchHideFriendActionsForBlockedUsers and v12 then
+	if v11 then
 		return nil
 	end
 
 	if
-		v10.status == Enum.FriendStatus.Friend
+		v9.status == Enum.FriendStatus.Friend
 		and data.shouldUseCompactTiles
 		and PresenceHelpers.isUserInGame(data.userPresence)
 	then
-		local v20 = {
+		local v19 = {
 			icon = iconscommonplay,
 			isSecondary = false,
-			isDisabled = v16.isLoading,
+			isDisabled = v15.isLoading,
 			onActivated = function()
-				v16.joinExperience()
+				v15.joinExperience()
 			end,
-			imageColor = v11.Theme.ContextualPrimaryContent.Color,
-			backgroundColor = v11.Theme.OnlineStatus.Color,
+			imageColor = v10.Theme.ContextualPrimaryContent.Color,
+			backgroundColor = v10.Theme.OnlineStatus.Color,
 			focusEventName = 0
 		}
-		local v21 = if fFlagUserSearchAddFocusActionsSupport and data.shouldAddFocusEventName then focusNavigationEventNameEnum.HoldToPlay else nil
-		v20.focusEventName = v21
-		return { v20 }
+		local v20 = if fFlagUserSearchAddFocusActionsSupport and data.shouldAddFocusEventName then focusNavigationEventNameEnum.HoldToPlay else nil
+		v19.focusEventName = v20
+		return { v19 }
 	end
 
-	if v10.isMyself or v10.status == Enum.FriendStatus.Friend then
+	if v9.isMyself or v9.status == Enum.FriendStatus.Friend then
 		return nil
 	end
 
-	if v10.status == Enum.FriendStatus.FriendRequestReceived then
-		local v21 = if fFlagUserSearchAddFocusActionsSupport and data.shouldAddFocusEventName then focusNavigationEventNameEnum.HoldToAcceptFriendRequest else nil
+	if v9.status == Enum.FriendStatus.FriendRequestReceived then
+		local v20 = if fFlagUserSearchAddFocusActionsSupport and data.shouldAddFocusEventName then focusNavigationEventNameEnum.HoldToAcceptFriendRequest else nil
 		return {
 			{
-				icon = v17,
+				icon = v16,
 				isSecondary = false,
 				isDisabled = false,
-				focusEventName = v21,
+				focusEventName = v20,
 				onActivated = function()
-					local v22
+					local v21
 
-					if v7 then
-						v22 = v6.AcceptFriendRequest(data.userId)
+					if v6 then
+						v21 = v5.AcceptFriendRequest(data.userId)
 					else
-						v22 = v9(FriendsNetworking.AcceptFriendRequestFromUserId.API({
+						v21 = v8(FriendsNetworking.AcceptFriendRequestFromUserId.API({
 							targetUserId = data.userId,
-							currentUserId = v8
+							currentUserId = v7
 						}))
 					end
 
-					v22:andThen(function()
-						v9(setCurrentToastMessage({
+					v21:andThen(function()
+						v8(setCurrentToastMessage({
 							toastMessage = "Feature.Friends.Action.FriendAdded"
 						}))
 					end):catch(function()
-						v9(setCurrentToastMessage({
+						v8(setCurrentToastMessage({
 							toastMessage = "Feature.Toast.NetworkingError.SomethingIsWrong"
 						}))
 					end)
@@ -136,10 +132,10 @@ return function(data, callback)
 			}
 		}
 	else
-		if v10.status == Enum.FriendStatus.FriendRequestSent then
+		if v9.status == Enum.FriendStatus.FriendRequestSent then
 			return {
 				{
-					icon = v18,
+					icon = v17,
 					isSecondary = false,
 					isDisabled = true,
 					onActivated = Dash.noop()
@@ -147,40 +143,40 @@ return function(data, callback)
 			}
 		end
 
-		if v10.status and v10.status ~= Enum.FriendStatus.NotFriend then
+		if v9.status and v9.status ~= Enum.FriendStatus.NotFriend then
 			return nil
 		end
 
-		local v21 = if fFlagUserSearchAddFocusActionsSupport and data.shouldAddFocusEventName then focusNavigationEventNameEnum.HoldToAddFriend else nil
+		local v20 = if fFlagUserSearchAddFocusActionsSupport and data.shouldAddFocusEventName then focusNavigationEventNameEnum.HoldToAddFriend else nil
 		return {
 			{
-				icon = v17,
+				icon = v16,
 				isSecondary = false,
 				isDisabled = false,
-				focusEventName = v21,
+				focusEventName = v20,
 				onActivated = function()
-					local v22
+					local v21
 
-					if v7 then
-						local requestFriendship = v6.RequestFriendship
+					if v6 then
+						local requestFriendship = v5.RequestFriendship
 						local userId2 = data.userId
 						local playerSearch = enums2.FriendshipOriginSourceType.PlayerSearch
-						local v24 = if fFlagEnableFriendsStoreChallengeInterceptor then friendsStoreChallengeNetwork else nil
-						v22 = requestFriendship(userId2, playerSearch, nil, v24)
+						local v23 = if fFlagEnableFriendsStoreChallengeInterceptor then friendsStoreChallengeNetwork else nil
+						v21 = requestFriendship(userId2, playerSearch, nil, v23)
 					else
-						v22 = v9(FriendsNetworking.RequestFriendshipFromUserId.API({
+						v21 = v8(FriendsNetworking.RequestFriendshipFromUserId.API({
 							targetUserId = data.userId,
-							currentUserId = v8,
+							currentUserId = v7,
 							friendshipOriginSourceType = enums.FriendshipOriginSourceType.PlayerSearch.rawValue()
 						}))
 					end
 
-					v22:andThen(function()
-						v9(setCurrentToastMessage({
+					v21:andThen(function()
+						v8(setCurrentToastMessage({
 							toastMessage = "Feature.Friends.Action.FriendRequestSent"
 						}))
 					end):catch(function()
-						v9(setCurrentToastMessage({
+						v8(setCurrentToastMessage({
 							toastMessage = "Feature.Toast.NetworkingError.SomethingIsWrong"
 						}))
 					end)

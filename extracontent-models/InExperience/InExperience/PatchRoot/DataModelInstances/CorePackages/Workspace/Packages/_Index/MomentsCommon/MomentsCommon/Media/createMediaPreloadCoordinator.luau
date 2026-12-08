@@ -2,8 +2,6 @@ local MomentsCommon = script:FindFirstAncestor("MomentsCommon")
 local parent = MomentsCommon.Parent
 
 local Signals = require(parent.Signals)
-local SharedFlags = require(parent.SharedFlags)
-local FFlagMomentsAutoplayAmpPolicy = SharedFlags.FFlagMomentsAutoplayAmpPolicy
 
 require(MomentsCommon.Media.MediaTypes)
 require(MomentsCommon.Media.Preload.selectPreloadPolicy)
@@ -87,16 +85,32 @@ local function createMediaPreloadCoordinator(data, data2, p, audioDeviceOutput, 
 		end)
 	end
 
+	local getUserMuted = v.getUserMuted
+
+	local function applyUserMute(p2, getUserMuted2, momentId: string?) -- 1 equivalent call inferred from this helper
+		local v6
+
+		if momentId ~= nil then
+			v6 = v2[momentId]
+		end
+
+		if v6 == nil then
+			return
+		end
+
+		local userMuted = getUserMuted2(p2)
+
+		if v6.userMuted ~= userMuted then
+			v6.controller.audio.setMasterMuted(userMuted)
+			v6.userMuted = userMuted
+		end
+	end
+
 	local function reconcile(p2)
 		local items = data.getItems(p2)
 		local activeIndex = data.getActiveIndex(p2)
 		local playbackActive = data.getPlaybackActive(p2)
-		local v6
-
-		if FFlagMomentsAutoplayAmpPolicy then
-			v6 = data.getCanAutoPlay(p2)
-		end
-
+		local canAutoPlay = data.getCanAutoPlay(p2)
 		local item = items[activeIndex]
 		local momentId
 
@@ -128,10 +142,10 @@ local function createMediaPreloadCoordinator(data, data2, p, audioDeviceOutput, 
 
 		local flag2 = false
 
-		for k, v7 in v2 do
-			local v8 = values[k]
+		for k, v6 in v2 do
+			local v7 = values[k]
 
-			if not (not momentIdSet[k] or fFlagMomentsRenderPostAssets and v8 ~= nil and v7.sourceKey ~= v8.sourceKey) then
+			if not (not momentIdSet[k] or fFlagMomentsRenderPostAssets and v7 ~= nil and v6.sourceKey ~= v7.sourceKey) then
 				continue
 			end
 
@@ -139,7 +153,7 @@ local function createMediaPreloadCoordinator(data, data2, p, audioDeviceOutput, 
 				v3 = nil
 			end
 
-			v7.controller.dispose()
+			v6.controller.dispose()
 			v2[k] = nil
 			flag2 = true
 		end
@@ -150,10 +164,11 @@ local function createMediaPreloadCoordinator(data, data2, p, audioDeviceOutput, 
 			end
 
 			local controller = createController(values[k])
-			local v7 = {
+			local v6 = {
 				controller = controller,
 				sourceKey = 0,
 				active = nil,
+				userMuted = nil,
 				decoded = false,
 				recordedTtff = false,
 				decodeStartedAt = nil,
@@ -166,31 +181,31 @@ local function createMediaPreloadCoordinator(data, data2, p, audioDeviceOutput, 
 				sourceKey = values[k].sourceKey
 			end
 
-			v7.sourceKey = sourceKey
+			v6.sourceKey = sourceKey
 
-			v2[k] = v7
+			v2[k] = v6
 
 			task.spawn(function()
-				if flag or v2[k] ~= v7 then
+				if flag or v2[k] ~= v6 then
 					return
 				end
 
 				controller.download()
 
-				if not flag and v2[k] == v7 then
-					local v8 = k
-					local v9 = v7
+				if not flag and v2[k] == v6 then
+					local v7 = k
+					local v8 = v6
 
-					if not v9.retryScheduled then
-						if v9.decodeRetries >= data2.maxDecodeRetries then
+					if not v8.retryScheduled then
+						if v8.decodeRetries >= data2.maxDecodeRetries then
 							return
 						end
 
-						v9.retryScheduled = true
+						v8.retryScheduled = true
 						task.delay(data2.decodeRetryDelayMs / 1000, function()
-							v9.retryScheduled = false
+							v8.retryScheduled = false
 
-							if flag or v2[v8] ~= v9 or v4 ~= v8 or not v9.decoded then
+							if flag or v2[v7] ~= v8 or v4 ~= v7 or not v8.decoded then
 								return
 							end
 
@@ -198,17 +213,17 @@ local function createMediaPreloadCoordinator(data, data2, p, audioDeviceOutput, 
 								return
 							end
 
-							local readiness = v9.controller.getState(false).readiness
+							local readiness = v8.controller.getState(false).readiness
 
 							if readiness == "Ready" or readiness == "Failed" then
 								return
 							end
 
-							v9.decodeRetries += 1
+							v8.decodeRetries += 1
 
-							v9.controller.releaseDecoder()
-							v9.controller.decode()
-							scheduleDecodeRetry(v8, v9)
+							v8.controller.releaseDecoder()
+							v8.controller.decode()
+							scheduleDecodeRetry(v7, v8)
 						end)
 					end
 				end
@@ -220,78 +235,84 @@ local function createMediaPreloadCoordinator(data, data2, p, audioDeviceOutput, 
 			publishControllerMap() -- inferred equivalent call
 		end
 
-		for k, v7 in v2 do
-			local v8 = momentIdSet2[k] == true
+		for k, v6 in v2 do
+			local v7 = momentIdSet2[k] == true
 
-			if v8 and not v7.decoded then
-				v7.decodeStartedAt = now()
-				v7.controller.decode()
-				v7.decoded = true
-			elseif not v8 and v7.decoded then
-				v7.controller.releaseDecoder()
-				v7.decoded = false
+			if v7 and not v6.decoded then
+				v6.decodeStartedAt = now()
+				v6.controller.decode()
+				v6.decoded = true
+			elseif not v7 and v6.decoded then
+				v6.controller.releaseDecoder()
+				v6.decoded = false
 			end
 		end
 
-		for k, v7 in v2 do
+		for k, v6 in v2 do
 			local active = k == momentId
 
-			if v7.active == active then
+			if v6.active == active then
 				continue
 			end
 
-			v7.controller.setActive(active)
-			v7.active = active
+			v6.controller.setActive(active)
+			v6.active = active
+
+			if getUserMuted ~= nil then
+				v6.userMuted = nil
+			end
+		end
+
+		if getUserMuted ~= nil then
+			applyUserMute(p2, getUserMuted, momentId) -- inferred equivalent call
+		end
+
+		local v6
+
+		if momentId ~= nil then
+			v6 = v2[momentId]
 		end
 
 		local v7
 
-		if momentId ~= nil then
-			v7 = v2[momentId]
+		if v6 == nil then
+			v7 = false
+		else
+			v7 = v6.controller.getState(p2).readiness == "Ready"
+		end
+
+		if v3 ~= nil and v3 ~= momentId then
+			if v2[v3] ~= nil then
+				v2[v3].controller.pause()
+			end
+
+			v3 = nil
 		end
 
 		local v8
 
-		if v7 == nil then
+		if v6 == nil then
 			v8 = false
 		else
-			v8 = v7.controller.getState(p2).readiness == "Ready"
+			v8 = v6.controller.getState(p2).isPlaying
 		end
 
-		if FFlagMomentsAutoplayAmpPolicy then
-			if v3 ~= nil and v3 ~= momentId then
-				if v2[v3] ~= nil then
-					v2[v3].controller.pause()
-				end
-
-				v3 = nil
-			end
-
-			local v9
-
-			if v7 == nil then
-				v9 = false
-			else
-				v9 = v7.controller.getState(p2).isPlaying
-			end
-
-			if v9 then
-				v3 = momentId
-			end
+		if v8 then
+			v3 = momentId
 		end
 
-		if playbackActive and v7 ~= nil and v8 then
-			if (not FFlagMomentsAutoplayAmpPolicy or v6) and v3 ~= momentId then
+		if playbackActive and v6 ~= nil and v7 then
+			if canAutoPlay and v3 ~= momentId then
 				if v3 ~= nil and v2[v3] ~= nil then
 					v2[v3].controller.pause()
 				end
 
 				v3 = momentId
-				v7.controller.play()
+				v6.controller.play()
 
-				if not v7.recordedTtff then
-					v7.recordedTtff = true
-					local decodeStartedAt = v7.decodeStartedAt
+				if not v6.recordedTtff then
+					v6.recordedTtff = true
+					local decodeStartedAt = v6.decodeStartedAt
 
 					if decodeStartedAt ~= nil and momentId ~= nil then
 						p.recordTimeToFirstFrame({

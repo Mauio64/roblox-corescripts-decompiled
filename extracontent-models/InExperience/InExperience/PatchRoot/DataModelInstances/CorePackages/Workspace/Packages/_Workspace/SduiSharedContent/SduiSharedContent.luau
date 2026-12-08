@@ -1,9 +1,9 @@
+local SduiVerticalFeed = require(script.Components.SduiVerticalFeed)
 local getSduiContentReactionVerticalRegistry = require(script.Actions.getSduiContentReactionVerticalRegistry)
 
 return {
 	["jest.config"] = script["jest.config"],
 	SduiBadge = require(script.Components.SduiBadge),
-	SduiButton = require(script.Components.SduiButton),
 	SduiContentRow = require(script.Components.SduiContentRow),
 	SduiAttributionRow = require(script.Components.SduiAttributionRow),
 	SduiActionBar = require(script.Components.SduiActionBar),
@@ -19,7 +19,7 @@ return {
 	SduiPlayButton = require(script.Components.SduiPlayButton),
 	SduiPlayWithReward = require(script.Components.SduiPlayWithReward),
 	SduiPlayButtonContextualMessage = require(script.Components.SduiPlayButtonContextualMessage),
-	SduiVerticalFeed = require(script.Components.SduiVerticalFeed),
+	SduiVerticalFeed = SduiVerticalFeed,
 	useSduiVideoAnalytics = require(script.Components.useSduiVideoAnalytics),
 	useSduiReportExperienceLaunched = require(script.Components.useSduiReportExperienceLaunched),
 	sduiReportGamePlayIntent = require(script.Components.sduiReportGamePlayIntent),
@@ -27,15 +27,12 @@ return {
 	SduiView = require(script.Components.SduiView),
 	SduiCard = require(script.Components.SduiCard),
 	SduiCircleIcon = require(script.Components.SduiCircleIcon),
-	SduiIcon = require(script.Components.SduiIcon),
 	SduiPlaceholder = require(script.Components.SduiPlaceholder),
 	SduiPlaceholderTile = require(script.Components.SduiPlaceholderTile),
 	SduiPlaceholderWrapper = require(script.Components.SduiPlaceholderWrapper),
 	SduiIconButton = require(script.Components.SduiIconButton),
 	SduiTextAccessoryRow = require(script.Components.SduiTextAccessoryRow),
 	SduiMediaGallery = require(script.Components.SduiMediaGallery),
-	SduiSkeleton = require(script.Components.SduiSkeleton),
-	SduiSharedRegister = require(script.SduiSharedRegister),
 	registerSharedActions = require(script.Actions.registerSharedActions),
 	getSduiContentReactionVerticalRegistry = getSduiContentReactionVerticalRegistry,
 	registerSharedUiComponents = require(script.Components.registerSharedUiComponents),

@@ -233,7 +233,7 @@ function extended:renderBackground(p)
 					ImageTransparency = self.bindings.thumbnailTransparency
 				}),
 				renderStepped = not reducedMotion and Roact.createElement(ExternalEventConnection, {
-					event = RunService.renderStepped,
+					event = RunService.RenderStepped,
 					callback = self.renderBackgroundSteppedCallback
 				})
 			}) }
@@ -317,7 +317,7 @@ function extended:renderPlaceIcon(p)
 		children.Gradient = createElement3("UIGradient", v8)
 
 		children.renderStepped = Roact.createElement(ExternalEventConnection, {
-			event = RunService.renderStepped,
+			event = RunService.RenderStepped,
 			callback = self.renderShimmerCallback
 		})
 		loadingOverlay = createElement2("Frame", v7, children)

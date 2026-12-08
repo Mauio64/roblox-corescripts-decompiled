@@ -1,6 +1,5 @@
 local FFlagAXBackgroundGenerationAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceFlags/AvatarExperienceFlags/FFlagAXBackgroundGenerationAnalytics")
-local FFlagAXInventoryItemsListImpressionLogging = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceFlags/AvatarExperienceFlags/FFlagAXInventoryItemsListImpressionLogging")
 local FFlagAXSpawnEffects = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceFlags/AvatarExperienceFlags/FFlagAXSpawnEffects")
 local FFlagAXUnifiedImpressionsOnThumbnail = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceFlags/AvatarExperienceFlags/FFlagAXUnifiedImpressionsOnThumbnail")
 
-return game:DefineFastFlag("AXSpawnEffectAnalytics", false) and FFlagAXSpawnEffects and FFlagAXBackgroundGenerationAnalytics and FFlagAXInventoryItemsListImpressionLogging and FFlagAXUnifiedImpressionsOnThumbnail
+return game:DefineFastFlag("AXSpawnEffectAnalytics", false) and FFlagAXSpawnEffects and FFlagAXBackgroundGenerationAnalytics and FFlagAXUnifiedImpressionsOnThumbnail

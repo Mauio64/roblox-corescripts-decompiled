@@ -45,6 +45,7 @@ local SharedFlags2 = require(parent.SharedFlags)
 local FFlagAbuseReportSubmissionTargetV4 = SharedFlags2.FFlagAbuseReportSubmissionTargetV4
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagAbuseReportVoiceMute = SharedFlags3.FFlagAbuseReportVoiceMute
+local FFlagAbuseReportListTabsV6 = require(GenericAbuseReporting.Flags.FFlagAbuseReportListTabsV6)
 
 local function DynamicReportV2InExpContainer(props)
 	local preselectedPlayer = props.preselectedPlayer
@@ -54,6 +55,7 @@ local function DynamicReportV2InExpContainer(props)
 	end, {})
 
 	local isVoiceChatReportable = useIsVoiceChatReportable2(props.voiceChatServiceManager)
+	local isInAppBugReportAvailable = props.isInAppBugReportAvailable == true
 
 	local isSceneSelectionAvailable = React.useMemo(function()
 		return props.isReportTabVisible and getIsInExpSceneSelectionAvailable()
@@ -66,6 +68,10 @@ local function DynamicReportV2InExpContainer(props)
 			isSceneSelectionAvailable = isSceneSelectionAvailable
 		}
 
+		if FFlagAbuseReportListTabsV6 and isInAppBugReportAvailable then
+			v2.isInAppBugReportAvailable = true
+		end
+
 		if preselectedPlayer then
 			v2.preselectedAbuserId = tostring(preselectedPlayer.UserId)
 			v2.preselectedAbuserDisplayName = preselectedPlayer.DisplayName
@@ -73,7 +79,13 @@ local function DynamicReportV2InExpContainer(props)
 		end
 
 		return v2
-	end, { v, preselectedPlayer, isVoiceChatReportable, isSceneSelectionAvailable })
+	end, {
+		v,
+		preselectedPlayer,
+		isVoiceChatReportable,
+		isSceneSelectionAvailable,
+		isInAppBugReportAvailable
+	})
 
 	local v3 = useDynamicInExpConfig2(props.isReportTabVisible, v2)
 	local config = v3.config
@@ -133,9 +145,47 @@ local function DynamicReportV2InExpContainer(props)
 		end, {})
 	end
 
+	local ref2
+
+	if FFlagAbuseReportListTabsV6 then
+		ref2 = React.useRef(false)
+	else
+		ref2 = nil
+	end
+
+	local openInAppBugReport
+
+	if FFlagAbuseReportListTabsV6 then
+		openInAppBugReport = props.openInAppBugReport
+	else
+		openInAppBugReport = nil
+	end
+
+	local openInAppBugReport2
+
+	if FFlagAbuseReportListTabsV6 then
+		openInAppBugReport2 = React.useMemo(function()
+			if openInAppBugReport then
+				return function()
+					if ref2 then
+						ref2.current = true
+					end
+
+					openInAppBugReport()
+				end
+			end
+
+			return nil
+		end, { openInAppBugReport })
+	end
+
 	React.useEffect(function()
 		if not props.isReportTabVisible then
 			setState(nil)
+
+			if FFlagAbuseReportListTabsV6 and ref2 then
+				ref2.current = false
+			end
 		end
 	end, { props.isReportTabVisible, setState })
 
@@ -143,7 +193,8 @@ local function DynamicReportV2InExpContainer(props)
 		voiceChatServiceManager = props.voiceChatServiceManager,
 		inExpChatMessagesLoader = props.inExpChatMessagesLoader,
 		menuOpenTimeRef = ref,
-		reportAnythingSnapshotRef = props.reportAnythingSnapshotRef
+		reportAnythingSnapshotRef = props.reportAnythingSnapshotRef,
+		openInAppBugReport = openInAppBugReport2
 	}
 
 	local onCustomSubmit = nil
@@ -166,7 +217,17 @@ local function DynamicReportV2InExpContainer(props)
 
 		local onReportFinish = props.onReportFinish
 		onFinish = React.useCallback(function(p)
-			if p.didSubmit and v9 then
+			local v10 = FFlagAbuseReportListTabsV6
+
+			if v10 then
+				v10 = not (ref2 == nil) and ref2.current
+			end
+
+			if FFlagAbuseReportListTabsV6 and ref2 then
+				ref2.current = false
+			end
+
+			if p.didSubmit and not v10 and v9 then
 				v9(true)
 			end
 

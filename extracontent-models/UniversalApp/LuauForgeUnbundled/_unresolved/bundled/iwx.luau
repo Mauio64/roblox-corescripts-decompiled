@@ -1,49 +1,73 @@
-local module = require("@luauforge/bundled/gLd")
+local module = require("@luauforge/bundled/ezM")
+local module2 = require("@luauforge/bundled/ezN")
+local module3 = require("@luauforge/bundled/fRC")
 
-local function collectUniverseIdsFromState(p2)
-	local set = {}
-	local universeIdsFromState = {}
+return function(p2, p3)
+	return function(object)
+		local flag = false
+		local fn = nil
 
-	local function addUniverseId(value)
-		if type(value) == "string" and value ~= "" and not set[value] then
-			set[value] = true
-			table.insert(universeIdsFromState, value)
-		end
-	end
-
-	if p2.GameDetailsV2 then
-		for k in pairs(p2.GameDetailsV2) do
-			if type(k) ~= "string" or k == "" or set[k] then
-				continue
+		local function answer(callback): boolean
+			if flag then
+				return false
 			end
 
-			set[k] = true
-			table.insert(universeIdsFromState, k)
-		end
-	end
+			flag = true
 
-	if not p2.GameDetails then
-		return universeIdsFromState
-	end
+			if fn then
+				fn()
+				fn = nil
+			end
 
-	for k in pairs(p2.GameDetails) do
-		if type(k) ~= "string" or k == "" or set[k] then
-			continue
+			callback()
+			return true
 		end
 
-		set[k] = true
-		table.insert(universeIdsFromState, k)
-	end
+		local v5 = {
+			continueFunc = function()
+				local v6 = p2
+				local flag2
 
-	return universeIdsFromState
-end
+				if flag then
+					flag2 = false
+				else
+					flag = true
 
-return function(p2)
-	return function(object)
-		local v5 = collectUniverseIdsFromState(object:getState())
+					if fn then
+						fn()
+						fn = nil
+					end
 
-		for i, v6 in ipairs(v5) do
-			object:dispatch(module(p2, v6))
+					v6()
+					flag2 = true
+				end
+
+				if flag2 then
+					object:dispatch(module3())
+				end
+			end
+		}
+
+		object:dispatch(module2(module.LeaveRobloxAlert, v5))
+
+		local changedConnection = object.changed:connect(function(p4)
+			if p4.CentralOverlay.Arguments ~= v5 then
+				if flag then
+					return
+				end
+
+				flag = true
+
+				if fn then
+					fn()
+					fn = nil
+				end
+
+				p3()
+			end
+		end)
+		fn = function()
+			changedConnection:disconnect()
 		end
 	end
 end

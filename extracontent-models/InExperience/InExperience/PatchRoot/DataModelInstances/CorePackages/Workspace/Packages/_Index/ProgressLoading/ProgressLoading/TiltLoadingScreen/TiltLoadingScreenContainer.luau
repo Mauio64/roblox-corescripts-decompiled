@@ -1,4 +1,5 @@
-local parent = script:FindFirstAncestor("ProgressLoading").Parent
+local ProgressLoading = script:FindFirstAncestor("ProgressLoading")
+local parent = ProgressLoading.Parent
 
 local React = require(parent.React)
 local Foundation = require(parent.Foundation)
@@ -13,16 +14,19 @@ local TiltLoadingScreenContent = require(script.Parent.TiltLoadingScreenContent)
 local useExperienceLoadingLifecycle = require(script.Parent.Hooks.useExperienceLoadingLifecycle)
 local useDeferredLoadingLifecycle = require(script.Parent.Hooks.useDeferredLoadingLifecycle)
 local Constants = require(script.Parent.Constants)
+local isTiltLoadingScreenEnabled = require(script.Parent.isTiltLoadingScreenEnabled)
+local tiltLoadingScreenEnabled = isTiltLoadingScreenEnabled()
 local SharedFlags = require(parent.SharedFlags)
-local FFlagEnableTiltLoadingScreen = SharedFlags.FFlagEnableTiltLoadingScreen
+local FFlagIncreaseLoadingScreenOrder = SharedFlags.FFlagIncreaseLoadingScreenOrder
 local SharedFlags2 = require(parent.SharedFlags)
-local FFlagIncreaseLoadingScreenOrder = SharedFlags2.FFlagIncreaseLoadingScreenOrder
+local FFlagTiltLoadingScreenConsoleHints = SharedFlags2.FFlagTiltLoadingScreenConsoleHints
 local SharedFlags3 = require(parent.SharedFlags)
-local FFlagTiltLoadingScreenConsoleHints = SharedFlags3.FFlagTiltLoadingScreenConsoleHints
+local FFlagTiltLoadingScreenEnterExitHold = SharedFlags3.FFlagTiltLoadingScreenEnterExitHold
 local SharedFlags4 = require(parent.SharedFlags)
-local FFlagTiltLoadingScreenEnterExitHold = SharedFlags4.FFlagTiltLoadingScreenEnterExitHold
-local SharedFlags5 = require(parent.SharedFlags)
-local FFlagTiltLoadingScreenDismissOnLoaded = SharedFlags5.FFlagTiltLoadingScreenDismissOnLoaded
+local FFlagTiltLoadingScreenDismissOnLoaded = SharedFlags4.FFlagTiltLoadingScreenDismissOnLoaded
+local FFlagTiltLoadingScreenDelayCancelButton = require(ProgressLoading.Flags.FFlagTiltLoadingScreenDelayCancelButton)
+
+local FIntTiltLoadingScreenCancelButtonDelaySeconds = require(ProgressLoading.Flags.FIntTiltLoadingScreenCancelButtonDelaySeconds)
 local PioneerUtils = require(parent.PioneerUtils)
 local isPioneerLaunch = PioneerUtils.isPioneerLaunch
 
@@ -33,7 +37,7 @@ local UserGameSettings = UserSettings():GetService("UserGameSettings")
 require(script.Parent.Types)
 
 local function TiltLoadingScreenContainer(props)
-	if not FFlagEnableTiltLoadingScreen then
+	if not tiltLoadingScreenEnabled then
 		return nil
 	end
 
@@ -105,6 +109,21 @@ local function TiltLoadingScreenContainer(props)
 			contextActionService:UnbindCoreAction("CancelGameLoad")
 		end
 	end, { props.contextActionService, v4 })
+	local state
+
+	if FFlagTiltLoadingScreenDelayCancelButton then
+		local setState
+		state, setState = React.useState(false)
+		React.useEffect(function()
+			local thread = task.delay(FIntTiltLoadingScreenCancelButtonDelaySeconds, setState, true)
+			return function()
+				task.cancel(thread)
+			end
+		end, {})
+	else
+		state = false
+	end
+
 	local preferences = React.useMemo(function()
 		return { reducedMotion = reducedMotion }
 	end, { reducedMotion })
@@ -155,6 +174,7 @@ local function TiltLoadingScreenContainer(props)
 		onEnterComplete = 0,
 		isDirectionalInput = 0,
 		gamepadCancelIcon = 0,
+		showCancelButton = 0,
 		chromeReveal = 0,
 		onCancel = 0,
 		safeAreaInsets = 0
@@ -184,6 +204,12 @@ local function TiltLoadingScreenContainer(props)
 
 	v7.isDirectionalInput = isDirectionalInput
 	v7.gamepadCancelIcon = gamepadCancelIcon
+
+	if not FFlagTiltLoadingScreenDelayCancelButton then
+		state = nil
+	end
+
+	v7.showCancelButton = state
 	v7.chromeReveal = v.chromeReveal
 	v7.onCancel = onCancel2
 	v7.safeAreaInsets = safeAreaInsets

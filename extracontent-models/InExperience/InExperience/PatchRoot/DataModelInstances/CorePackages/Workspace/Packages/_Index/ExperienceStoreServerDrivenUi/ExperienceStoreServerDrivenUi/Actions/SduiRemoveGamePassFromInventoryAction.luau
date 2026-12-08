@@ -1,4 +1,5 @@
-local parent = script:FindFirstAncestor("ExperienceStoreServerDrivenUi").Parent
+local ExperienceStoreServerDrivenUi = script:FindFirstAncestor("ExperienceStoreServerDrivenUi")
+local parent = ExperienceStoreServerDrivenUi.Parent
 
 local CentralOverlay = require(parent.CentralOverlay)
 local CloseCentralOverlay = CentralOverlay.Thunks.CloseCentralOverlay
@@ -16,6 +17,8 @@ local getSduiPageEntrySnackbarStore = SduiSharedUtilities.getSduiPageEntrySnackb
 local SduiCoreSystem = require(parent.SduiCoreSystem)
 local SduiErrorType = SduiCoreSystem.SduiErrors.SduiErrorType
 local SduiActionType = SduiCoreSystem.SduiActionType
+
+local FFlagGameItemDetailsHideErrorSnackbarIcon = require(ExperienceStoreServerDrivenUi.Flags.FFlagGameItemDetailsHideErrorSnackbarIcon)
 
 local v = {}
 
@@ -46,10 +49,19 @@ local function showSnackbarIfRevokeFails(p: string, data)
 
 		if v4.type == "error" and configKey then
 			local success, result = pcall(function()
-				getSduiPageEntrySnackbarStore().show(configKey, {
+				local show = getSduiPageEntrySnackbarStore().show
+				local v5 = {
 					title = data.dependencies.localization:Format("Feature.Item.Message.ItemNotDeleted"),
+					icon = 0
+				}
+				local icon
+
+				if not FFlagGameItemDetailsHideErrorSnackbarIcon then
 					icon = Foundation.Enums.IconName.X
-				})
+				end
+
+				v5.icon = icon
+				show(configKey, v5)
 			end)
 
 			if not success then

@@ -1,7 +1,4 @@
-local AvatarExperienceCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCatalog/AvatarExperienceCommon")
-local fFlagParseHeadShapeFromAPIResponse = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCatalog/AvatarExperienceFlags").FFlagParseHeadShapeFromAPIResponse
-
-local constants = AvatarExperienceCommon.Constants
+local constants = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceCatalog/AvatarExperienceCommon").Constants
 
 local function getEquippableAssetsFromTryOnItems(list)
 	table.sort(list, function(a, b): boolean
@@ -24,7 +21,7 @@ local function getEquippableAssetsFromTryOnItems(list)
 		elseif item.itemType == Enum.AvatarItemType.Bundle.Name then
 			for k2, v5 in item.bundleInfo do
 				local v6 = { assetId = k2, assetTypeId = v5.assetType, headShape = 0 }
-				local v7 = if fFlagParseHeadShapeFromAPIResponse and v5 then v5.headShape else nil
+				local v7 = if v5 then v5.headShape else nil
 				v6.headShape = v7
 				table.insert(equippableAssets, v6)
 			end

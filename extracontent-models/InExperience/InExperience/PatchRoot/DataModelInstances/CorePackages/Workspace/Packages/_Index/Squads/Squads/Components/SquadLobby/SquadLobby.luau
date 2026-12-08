@@ -924,6 +924,7 @@ local function SquadLobby(props)
 				return (react.createElement(SquadLobbyJoinDialogContainer, {
 					userId = state5,
 					isInExperience = props.isInExperience,
+					isWideMode = isWideMode,
 					onClose = function()
 						setState5(nil)
 						setState6(false)
@@ -950,7 +951,16 @@ local function SquadLobby(props)
 		else
 			return nil
 		end
-	end, { v10, props.isInExperience, state6, setState6, props.openViewProfile, state5, setState5 })
+	end, {
+		v10,
+		props.isInExperience,
+		FFlagSquadMemberJoinDialogAndOverflowMenu and isWideMode,
+		state6,
+		setState6,
+		props.openViewProfile,
+		state5,
+		setState5
+	})
 
 	react.useEffect(function()
 		squadCoordinationExperienceJoinExperimentation.logExposure()

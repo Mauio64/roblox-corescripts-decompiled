@@ -1,4 +1,5 @@
-local parent = script:FindFirstAncestor("AvatarWorkshop").Parent
+local AvatarWorkshop = script:FindFirstAncestor("AvatarWorkshop")
+local parent = AvatarWorkshop.Parent
 
 local React = require(parent.React)
 local Foundation = require(parent.Foundation)
@@ -11,7 +12,13 @@ local StateLayerAffordance = Foundation.Enums.StateLayerAffordance
 local Localization = require(parent.Localization)
 local useLocalization = Localization.Hooks.useLocalization
 
+local TileShape = require(AvatarWorkshop.Constants.TileShape)
+
 local v = utf8.char(57344)
+
+local SQUARE_ASPECT = TileShape.SQUARE_ASPECT
+
+local TALL_ASPECT = TileShape.TALL_ASPECT
 
 local function ItemCard(props)
 	local v2 = useLocalization({ detailsText = "Feature.Avatar.Label.DetailsButton" })
@@ -23,7 +30,13 @@ local function ItemCard(props)
 		text = props.username
 	end
 
-	local aspectRatio = props.vertical and 0.8 or 1
+	local aspectRatio
+
+	if props.tileShape == "Tall" then
+		aspectRatio = TALL_ASPECT
+	else
+		aspectRatio = props.vertical and 0.8 or SQUARE_ASPECT
+	end
 
 	local v3 = props.title ~= nil or text ~= nil or props.price ~= nil
 
@@ -42,7 +55,7 @@ local function ItemCard(props)
 	local createElement3 = React.createElement
 	local v6 = {
 		tag = {
-			["size-full radius-medium clip bg-shift-200"] = true,
+			["radius-medium clip bg-shift-200"] = true,
 			["stroke-system-contrast"] = props.isSelected
 		},
 		aspectRatio = {
@@ -50,6 +63,7 @@ local function ItemCard(props)
 			AspectType = Enum.AspectType.FitWithinMaxSize,
 			DominantAxis = Enum.DominantAxis.Width
 		},
+		Size = UDim2.new(1, 0, 0, TileShape.MAX_THUMBNAIL_HEIGHT),
 		ScaleType = Enum.ScaleType.Crop,
 		LayoutOrder = 1,
 		Image = props.image

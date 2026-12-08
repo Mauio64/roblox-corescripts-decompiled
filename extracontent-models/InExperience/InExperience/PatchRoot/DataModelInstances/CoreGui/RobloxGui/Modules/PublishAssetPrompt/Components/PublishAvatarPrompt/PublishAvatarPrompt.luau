@@ -1,4 +1,7 @@
 local CorePackages = game:GetService("CorePackages")
+local PublishAssetPrompt = script:FindFirstAncestor("PublishAssetPrompt")
+local FFlagUseSignalsForPublishAssetPrompt = require(PublishAssetPrompt.Flags.FFlagUseSignalsForPublishAssetPrompt)
+local connectIECPromptWrapper = require(PublishAssetPrompt.connectIECPromptWrapper)
 local Players = game:GetService("Players")
 
 local Roact = require(CorePackages.Packages.Roact)
@@ -26,13 +29,25 @@ local udim = UDim.new(0, 20)
 
 local extended = Roact.PureComponent:extend("PublishAvatarPrompt")
 
-extended.validateProps = t.strictInterface({
+local strictInterface = t.strictInterface
+local v = {
 	screenSize = t.Vector2,
 	humanoidModel = t.optional(t.instanceOf("Model")),
 	guid = t.any,
 	scopes = t.any,
-	SetPromptVisibility = t.callback
-})
+	priceInRobux = 0,
+	SetPromptVisibility = 0
+}
+local priceInRobux
+
+if FFlagUseSignalsForPublishAssetPrompt then
+	priceInRobux = t.optional(t.number)
+end
+
+v.priceInRobux = priceInRobux
+
+v.SetPromptVisibility = t.callback
+extended.validateProps = strictInterface(v)
 
 function extended:init()
 	local localPlayer = Players.LocalPlayer
@@ -61,9 +76,9 @@ function extended:init()
 	end
 
 	function self.canSubmit()
-		local v = self.state.isNameValid and self.state.isDescValid
+		local v2 = self.state.isNameValid and self.state.isDescValid
 
-		if v then
+		if v2 then
 			if self.props.humanoidModel == nil then
 				return false
 			end
@@ -71,7 +86,7 @@ function extended:init()
 			return self.state.purchasePromptReady
 		end
 
-		return v
+		return v2
 	end
 
 	function self.onSubmit()
@@ -80,11 +95,11 @@ function extended:init()
 			PublishAssetAnalytics.Element.Buy
 		)
 
-		local v = { ["name"] = self.state.name, description = self.state.description }
+		local v2 = { ["name"] = self.state.name, description = self.state.description }
 
 		if PurchasePrompt.initiateAvatarCreationFeePurchase then
 			PurchasePrompt.initiateAvatarCreationFeePurchase(
-				v,
+				v2,
 				self.props.guid,
 				self.props.humanoidModel,
 				self.props.priceInRobux
@@ -251,4 +266,18 @@ local function mapDispatchToProps(callback)
 	}
 end
 
-return RoactRodux.connect(mapStateToProps, mapDispatchToProps)(extended)
+local function mapSignalsToProps(data, p)
+	return {
+		humanoidModel = data.getHumanoidModel(p),
+		guid = data.getGuid(p),
+		scopes = data.getScopes(p),
+		priceInRobux = data.getPriceInRobux(p),
+		SetPromptVisibility = data.setPromptVisibility
+	}
+end
+
+if FFlagUseSignalsForPublishAssetPrompt then
+	return (connectIECPromptWrapper(mapSignalsToProps)(extended))
+end
+
+return (RoactRodux.connect(mapStateToProps, mapDispatchToProps)(extended))

@@ -1,1 +1,7 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/RoactUtils/RoactUtils"))
+local function fn() end
+
+return {
+	register = function()
+		return fn
+	end
+}

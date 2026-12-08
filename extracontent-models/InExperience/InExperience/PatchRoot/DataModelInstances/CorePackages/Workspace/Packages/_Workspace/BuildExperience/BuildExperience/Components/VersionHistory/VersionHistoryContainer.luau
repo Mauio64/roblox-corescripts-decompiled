@@ -20,6 +20,7 @@ local VersionHistoryUtils = require(script.Parent.VersionHistoryUtils)
 local useScrollToTopAfterRestore = require(script.Parent.useScrollToTopAfterRestore)
 local useGamePermissions = require(BuildExperience.useGamePermissions)
 local FFlagBuildCheckGamePermissions = require(BuildExperience.Flags.FFlagBuildCheckGamePermissions)
+local FFlagBuildPublishSheetReturnOnBack = require(BuildExperience.Flags.FFlagBuildPublishSheetReturnOnBack)
 
 local DataStatus = DataHydration.DataStatus
 local DateHelper = Time.DateHelper
@@ -226,7 +227,12 @@ local function VersionHistoryContainer(props)
 		return GetPlaytestLoadingStore(p).getAgentStatusForPlaceId(props.placeId)(p) == "Loading"
 	end, { props.placeId })
 	local v10 = SignalsReact.useSignalState(v9)
-	local v11 = { placeId = props.placeId, universeId = props.universeId, testId = 0 }
+	local v11 = {
+		placeId = props.placeId,
+		universeId = props.universeId,
+		sessionId = props.sessionId,
+		testId = 0
+	}
 	local testId
 
 	if props.testId then
@@ -252,11 +258,21 @@ local function VersionHistoryContainer(props)
 		entry = entries[1],
 		placeId = props.placeId,
 		universeId = props.universeId,
+		sessionId = props.sessionId,
 		onClose = props.onClose,
-		permissions = permissions,
+		onOpenPublish = 0,
+		permissions = 0,
 		layoutOrder = 0,
 		testId = 0
 	}
+	local onOpenPublish
+
+	if FFlagBuildPublishSheetReturnOnBack then
+		onOpenPublish = props.onOpenPublish
+	end
+
+	v14.onOpenPublish = onOpenPublish
+	v14.permissions = permissions
 	local testId2
 
 	if props.testId then

@@ -52,7 +52,6 @@ local fFlagLuaAppTextOnlyPlayButton = require("@game/CorePackages/Workspace/Pack
 local fFlagLuaAppIconTextPlayButton = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppIconTextPlayButton
 local fFlagLuaAppUpdatePlayButtonText = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppUpdatePlayButtonText
 local fFlagLuaAppLogExposurePlayButtonUX = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppLogExposurePlayButtonUX
-local fFlagLuaAppDemoModePlayButtonTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppDemoModePlayButtonTelemetry
 local fFlagLuaAppPlayButtonPrivatePT = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/SharedFlags").FFlagLuaAppPlayButtonPrivatePT
 
 local defineFastFlag = game:DefineFastFlag("LuaAppFixAppExperienceActionRowLoadingState", false)
@@ -149,23 +148,12 @@ function extended:init()
 			)
 		end
 
-		local reportExperienceLaunched = self.props.reportExperienceLaunched
-		local entry = self.props.entry
-		local referralSource = self.props.referralSource
-		local launchSource = self.props.launchSource
-		local launchExperienceEventContext = self.props.launchExperienceEventContext
-		local index = self.props.index
-
-		if not fFlagLuaAppDemoModePlayButtonTelemetry then
-			p2 = nil
-		end
-
-		reportExperienceLaunched(
-			entry,
-			referralSource,
-			launchSource,
-			launchExperienceEventContext,
-			index,
+		self.props.reportExperienceLaunched(
+			self.props.entry,
+			self.props.referralSource,
+			self.props.launchSource,
+			self.props.launchExperienceEventContext,
+			self.props.index,
 			p2
 		)
 	end

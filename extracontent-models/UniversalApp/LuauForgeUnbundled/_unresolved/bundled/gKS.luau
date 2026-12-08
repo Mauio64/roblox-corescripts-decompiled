@@ -1,26 +1,100 @@
-local module = require("@luauforge/bundled/dIu")
-local module2 = require("@luauforge/bundled/eoJ")
-local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
-local module3 = require("@luauforge/bundled/gKB")
-local module4 = require("@luauforge/bundled/gKT")
+local module = require("@luauforge/bundled/gIS")
+local module2 = require("@luauforge/bundled/gJU")
+local module3 = require("@luauforge/bundled/gIU")
 
-return function(p2, p3)
-	return performFetch.Single("ApiFetchGamePasses" .. p3, function(object)
-		return module4(p2, p3):andThen(function(p4)
-			local gamePasses = p4.responseBody.gamePasses
-			object:dispatch(module(p3, gamePasses))
+local useRoactService = require("@luauforge/bundled/gJk").useRoactService
 
-			if #gamePasses > 0 then
-				local ids = {}
+local roactNetworking = require("@luauforge/bundled/gJl").RoactNetworking
 
-				for i, gamePass in ipairs(gamePasses) do
-					table.insert(ids, gamePass.id)
-				end
+local view = module2.View
+local text = module2.Text
+local useTokens = module2.Hooks.useTokens
+local loadableImage = module3.App.Loading.LoadableImage
 
-				object:dispatch(module3(p2, ids))
-			end
+local logger = require("@luauforge/bundled/gJh").Logger
 
-			return module2.resolve(p4)
+local getUserById = require("@luauforge/bundled/gJo").Thunks.GetUserById
+
+local getStandardSizeAvatarHeadShotRbxthumb = require("@luauforge/bundled/gKk").Utils.getStandardSizeAvatarHeadShotRbxthumb
+
+return function(props)
+	local v5 = useTokens()
+	local v6 = useRoactService(roactNetworking)
+
+	local state, setState = module.useState("")
+	local state2, setState2 = module.useState("")
+
+	module.useEffect(function()
+		getUserById(v6, `{props.userId}`):andThen(function(p2)
+			setState2(p2.name)
+			setState(p2.displayName)
+		end):catch(function(p2)
+			logger:warning("Error getting user info: {}", p2)
 		end)
-	end)
+	end, {})
+
+	return module.createElement(view, {
+		LayoutOrder = props.index,
+		BackgroundTransparency = 1,
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Size = UDim2.new(1, 0, 0, 0),
+		onActivated = function()
+			props.onProfileActivated(props.userId)
+		end
+	}, {
+		UIPadding = module.createElement("UIPadding", {
+			PaddingTop = UDim.new(0, v5.Size.Size_300),
+			PaddingBottom = UDim.new(0, v5.Size.Size_300)
+		}),
+		HorizontalLayout = module.createElement("UIListLayout", {
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			FillDirection = Enum.FillDirection.Horizontal,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			Padding = UDim.new(0, v5.Size.Size_400)
+		}),
+		AvatarImage = module.createElement(loadableImage, {
+			LayoutOrder = 1,
+			Size = UDim2.new(0, 48, 0, 48),
+			Image = getStandardSizeAvatarHeadShotRbxthumb(`{props.userId}`),
+			useShimmerAnimationWhileLoading = true,
+			cornerRadius = UDim.new(0.5, 0),
+			shouldHandleReloads = true
+		}),
+		UsernameAndDisplayName = module.createElement(
+			view,
+			{
+				LayoutOrder = 2,
+				Size = UDim2.new(1, 0, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1
+			},
+			{
+				UIListLayout = module.createElement("UIListLayout", {
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					FillDirection = Enum.FillDirection.Vertical,
+					HorizontalAlignment = Enum.HorizontalAlignment.Left
+				}),
+				DisplayName = module.createElement(text, {
+					Text = state,
+					LayoutOrder = 1,
+					Size = UDim2.new(1, 0, 0, 0),
+					AutomaticSize = Enum.AutomaticSize.Y,
+					fontStyle = v5.Typography.TitleMedium,
+					textStyle = v5.Color.Content.Emphasis,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextYAlignment = Enum.TextYAlignment.Center
+				}),
+				Username = module.createElement(text, {
+					Text = "@" .. state2,
+					LayoutOrder = 2,
+					Size = UDim2.new(1, 0, 0, 0),
+					AutomaticSize = Enum.AutomaticSize.Y,
+					fontStyle = v5.Typography.BodyMedium,
+					textStyle = v5.Color.Content.Default,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextYAlignment = Enum.TextYAlignment.Center
+				})
+			}
+		)
+	})
 end

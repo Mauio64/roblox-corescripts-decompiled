@@ -16,6 +16,7 @@ local FFlagFixTFLinksVRGating = require("@game/CorePackages/Workspace/Packages/_
 local FFlagProfilePlatformEnableUserFollow = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformEnableUserFollow")
 local fFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
 local fFlagJoinabilityCTARefactor = SharedFlags.FFlagJoinabilityCTARefactor
+local FFlagDisableProfilePlayExperienceAction = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagDisableProfilePlayExperienceAction")
 
 local v5 = {
 	Enums.ProfileActions.AddFriend,
@@ -43,7 +44,7 @@ if fFlagFriendsCallingClientGate_DEV then
 	table.insert(v5, Enums.ProfileActions.Call)
 end
 
-if fFlagJoinabilityCTARefactor then
+if fFlagJoinabilityCTARefactor and not FFlagDisableProfilePlayExperienceAction then
 	table.insert(v5, Enums.ProfileActions.PlayExperience)
 end
 

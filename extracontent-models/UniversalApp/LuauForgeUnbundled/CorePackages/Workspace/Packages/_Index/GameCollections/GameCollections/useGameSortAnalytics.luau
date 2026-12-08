@@ -15,7 +15,6 @@ local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/GameColle
 
 local fFlagLuaAppLogGameAttributionError = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppLogGameAttributionError
 local fFlagLuaAppGameDetailsAttributionFix = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppGameDetailsAttributionFix
-local fFlagLuaAppDemoModePlayButtonTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/GameCollections/SharedFlags").FFlagLuaAppDemoModePlayButtonTelemetry
 
 local v5 = {}
 
@@ -172,11 +171,6 @@ local function useGameSortAnalytics(data, p2, p3, pageName, p4, list, p5, p6)
 		v18.sortSubId = sortSubId
 		v18.tileType = data2.tileType or gameCollectionItemTypes.GameCollectionItemType.GameTile
 		v18.analyticsData = joined
-
-		if not fFlagLuaAppDemoModePlayButtonTelemetry then
-			actionType = nil
-		end
-
 		v18.actionType = actionType
 		gamePlayIntent(v9, p8, v18)
 	end

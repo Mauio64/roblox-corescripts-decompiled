@@ -1,3 +1,9 @@
-return require("@luauforge/bundled/dKK").makeActionCreator("AddExperienceSongs", function(p2)
-	return { experienceSongs = p2 }
-end)
+local module = require("@luauforge/bundled/dKK")
+
+return function(value, p2)
+	if p2.type == module.name then
+		return p2.signupUsername
+	end
+
+	return value or ""
+end

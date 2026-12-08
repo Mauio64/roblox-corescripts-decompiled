@@ -174,7 +174,9 @@ local marketplaceUnifiedActionNumbers = {
 	WIDGET_LOADED = 8,
 	UI_ELEMENT_IMPRESSION = 9,
 	PAGE_VIEW = 10,
-	PAGE_EXIT = 11
+	PAGE_EXIT = 11,
+	SUCCESS = 12,
+	FAILURE = 13
 }
 
 local nameTyped10 = EnumHelpers.nameTyped(marketplaceUnifiedActionNumbers)
@@ -219,7 +221,9 @@ local marketplaceUnifiedSurfaceNumbers = {
 	SUPPORT_PANE_AVATAR_OVERLAY = 19,
 	PHOTOBOOTH_MOMENTS = 20,
 	SHOP_AVATAR_MOMENT = 21,
-	IN_EXPERIENCE_NOTIFICATIONS = 22
+	IN_EXPERIENCE_NOTIFICATIONS = 22,
+	USER_LIBRARY = 24,
+	INVENTORY_SEARCH_LANDING_PAGE = 25
 }
 
 local nameTyped12 = EnumHelpers.nameTyped(marketplaceUnifiedSurfaceNumbers)

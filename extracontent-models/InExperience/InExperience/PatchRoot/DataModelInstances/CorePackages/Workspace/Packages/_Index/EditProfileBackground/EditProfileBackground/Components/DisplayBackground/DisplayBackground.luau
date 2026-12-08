@@ -60,7 +60,7 @@ local defineFastFlag = game:DefineFastFlag("PPVBackgroundUnthrottleRefCount", fa
 local SharedFlags4 = require(parent.SharedFlags)
 local FFlagPPVEnable3DBackground = SharedFlags4.FFlagPPVEnable3DBackground
 local SharedFlags5 = require(parent.SharedFlags)
-local FFlagProfileInspectAvatarSlideIn = SharedFlags5.FFlagProfileInspectAvatarSlideIn
+local FFlagProfileInspectAvatarSpin = SharedFlags5.FFlagProfileInspectAvatarSpin
 local SharedFlags6 = require(parent.SharedFlags)
 local FFlagProfileInspectAvatarShopChip = SharedFlags6.FFlagProfileInspectAvatarShopChip
 local AvatarModelPrefetch = require(EditProfileBackground.Common.AvatarModelPrefetch)
@@ -301,11 +301,12 @@ local function BackgroundDisplay(props)
 
 			local v15 = Promise.new(function(callback)
 				local success, result = pcall(function()
-					if FFlagProfileInspectAvatarSlideIn or FFlagProfileInspectAvatarShopChip then
+					if FFlagProfileInspectAvatarSpin or FFlagProfileInspectAvatarShopChip then
 						return getCharacterAppearanceInfoAsync(userId)
 					end
 
-					return game.Players:GetCharacterAppearanceInfoAsync(userId)
+					local Players = game:GetService("Players")
+					return Players:GetCharacterAppearanceInfoAsync(userId)
 				end)
 
 				if success and result then
@@ -425,7 +426,7 @@ local function BackgroundDisplay(props)
 
 				setState(false)
 
-				if FFlagProfileInspectAvatarSlideIn or FFlagProfileInspectAvatarShopChip then
+				if FFlagProfileInspectAvatarSpin or FFlagProfileInspectAvatarShopChip then
 					local onSceneReady = props.onSceneReady
 
 					if onSceneReady and ref3.current and ref.current and ref2.current then

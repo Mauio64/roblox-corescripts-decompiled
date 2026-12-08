@@ -12,6 +12,7 @@ local useNavigationFocus = Navigation.useNavigationFocus
 local Enums = require(VideoUtils.Analytics.Enums)
 local VideoEndReason = Enums.VideoEndReason
 local FeedVideoPlaybackContext = require(script.Parent.FeedVideoPlaybackContext)
+local VideoPlaybackCoordinator = require(script.Parent.VideoPlaybackCoordinator)
 require(script.Parent.VideoPlaybackDetectionMethod)
 require(script.Parent.ViewportVideoAutoplayController)
 
@@ -26,7 +27,9 @@ local FFlagLuaAppSduiSearchResultsVideoPreview = SharedFlags4.FFlagLuaAppSduiSea
 local SharedFlags5 = require(parent.SharedFlags)
 local FFlagLuaAppVideoAutoplayPause = SharedFlags5.FFlagLuaAppVideoAutoplayPause
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagEnableOnScreenAPIIntegration = SharedFlags6.FFlagEnableOnScreenAPIIntegration
+local FFlagPromptsVideoSheetSupport = SharedFlags6.FFlagPromptsVideoSheetSupport
+local SharedFlags7 = require(parent.SharedFlags)
+local FFlagEnableOnScreenAPIIntegration = SharedFlags7.FFlagEnableOnScreenAPIIntegration
 local useIsRouteOnScreen
 
 if FFlagEnableOnScreenAPIIntegration then
@@ -139,23 +142,59 @@ local function useFeedVideoPlaybackContext(flag: boolean?, flag2: boolean?, p, p
 	local v11 = useMemo2(fn2, { v9, v4, v10 })
 
 	if FFlagLuaAppVideoAutoplayPause then
-		local v12
+		local current2
 
 		if flag4 == true then
-			v12 = true
+			current2 = true
 		elseif v3 == true then
-			v12 = not v
+			current2 = not v
 		else
-			v12 = false
+			current2 = false
+		end
+
+		local ref
+
+		if FFlagPromptsVideoSheetSupport then
+			ref = React.useRef(current2)
+		else
+			ref = nil
+		end
+
+		if FFlagPromptsVideoSheetSupport and ref then
+			ref.current = current2
 		end
 
 		React.useEffect(function()
 			local viewportVideoAutoplayController = v9.viewportVideoAutoplayController
 
 			if viewportVideoAutoplayController then
+				local v12
+
+				if FFlagPromptsVideoSheetSupport then
+					v12 = current2 or VideoPlaybackCoordinator.isExclusiveHeld()
+				else
+					v12 = current2
+				end
+
 				viewportVideoAutoplayController:setPaused(v12)
 			end
-		end, { v9.viewportVideoAutoplayController, v12 })
+		end, { v9.viewportVideoAutoplayController, current2 })
+
+		if FFlagPromptsVideoSheetSupport then
+			React.useEffect(function()
+				local viewportVideoAutoplayController = v9.viewportVideoAutoplayController
+				local v12 = ref
+				return VideoPlaybackCoordinator.registerFeedPauseHandler(function(flag5: boolean)
+					local current = v12.current or flag5
+
+					if viewportVideoAutoplayController then
+						viewportVideoAutoplayController:setPaused(current)
+					elseif current then
+						v9.videoPlaybackCoordinator:reset(VideoEndReason.OverlayTakeover)
+					end
+				end)
+			end, { v9 })
+		end
 	end
 
 	if FFlagLuaAppOneByTwoHoverIdleAutoplay then

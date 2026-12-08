@@ -23,13 +23,13 @@ local SetProductPayload = require("@game/CorePackages/Workspace/Packages/_Worksp
 local SetPurchaseAnalyticsMetadata = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Actions/SetPurchaseAnalyticsMetadata")
 
 local fFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow
-local fFlagEnablePurchasePayloadInExperienceShop = SharedFlags.FFlagEnablePurchasePayloadInExperienceShop
+local engineFeatureEnablePurchasePayload = SharedFlags.EngineFeatureEnablePurchasePayload
 local FFlagSkipBuyDelayForExperienceShop = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Flags/FFlagSkipBuyDelayForExperienceShop")
 require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/types")
 
 local fFlagPurchasePromptSubtitleForTimedOptions = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagPurchasePromptSubtitleForTimedOptions
 local fFlagAXMISWithBlackbird = SharedFlags.FFlagAXMISWithBlackbird
-local fFlagEnableRobuxInExperienceShop = SharedFlags.FFlagEnableRobuxInExperienceShop
+local fFlagEnableInExperienceShop = SharedFlags.FFlagEnableInExperienceShop
 local fFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 
 local WindowState = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Enums/WindowState")
@@ -141,7 +141,7 @@ local v7 = {
 			return
 		end
 
-		if fFlagEnablePurchasePayloadInExperienceShop or FFlagSkipBuyDelayForExperienceShop then
+		if engineFeatureEnablePurchasePayload or FFlagSkipBuyDelayForExperienceShop then
 			store:dispatch(SetProductPayload(p2))
 		end
 
@@ -166,6 +166,6 @@ local v7 = {
 	launchRobuxPackagePurchase = 0
 }
 
-local v8 = if fFlagEnableRobuxInExperienceShop then require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/launchRobuxPackagePurchase") else nil
+local v8 = if fFlagEnableInExperienceShop then require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/launchRobuxPackagePurchase") else nil
 v7.launchRobuxPackagePurchase = v8
 return v7

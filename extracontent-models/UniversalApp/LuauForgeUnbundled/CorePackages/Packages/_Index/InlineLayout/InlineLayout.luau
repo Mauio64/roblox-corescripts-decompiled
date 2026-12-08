@@ -1,8 +1,8 @@
-local module = require("@luauforge/bundled/gqT")
+local module = require("@luauforge/bundled/gxU")
 
 return {
-	Thunks = require("@luauforge/bundled/gqV"),
-	Utils = require("@luauforge/bundled/grb"),
-	Components = require("@luauforge/bundled/grh"),
+	Thunks = require("@luauforge/bundled/gxW"),
+	Utils = require("@luauforge/bundled/gyc"),
+	Components = require("@luauforge/bundled/gyi"),
 	Enums = module
 }

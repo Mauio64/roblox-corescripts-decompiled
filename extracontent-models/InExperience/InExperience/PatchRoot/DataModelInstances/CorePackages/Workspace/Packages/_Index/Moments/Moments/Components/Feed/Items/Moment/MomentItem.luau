@@ -4,6 +4,7 @@ local parent = Moments.Parent
 local AppComposition = require(parent.AppComposition)
 local Foundation = require(parent.Foundation)
 local MomentsCommon = require(parent.MomentsCommon)
+require(parent.DataHydration.MomentsStoreTypes)
 require(parent.MomentsTypes)
 local React = require(parent.React)
 local ReactUtils = require(parent.ReactUtils)
@@ -45,6 +46,10 @@ local FFlagMomentsRenderAvatarPostsInFeed = SharedFlags.FFlagMomentsRenderAvatar
 local GetFFlagMomentsDisplayWakeLock = require(Moments.Flags.GetFFlagMomentsDisplayWakeLock)
 local FFlagMomentsFixOverlayRemountImpressions = require(Moments.Flags.FFlagMomentsFixOverlayRemountImpressions)
 local FFlagMomentsRecommendationContentType = require(Moments.Flags.FFlagMomentsRecommendationContentType)
+local FFlagMomentsFeedMuteIxpEnabled = require(Moments.Flags.FFlagMomentsFeedMuteIxpEnabled)
+local useFeedMuteExposure = require(Moments.Components.FeedMuteToggle.useFeedMuteExposure)
+local getFeedMuteVariant = require(Moments.Components.FeedMuteToggle.getFeedMuteVariant)
+local StaticMomentMuteToggle = require(script.Parent.StaticMomentMuteToggle)
 local useDisplayWakeLock = require(Moments.Hooks.useDisplayWakeLock)
 local useIsPlaying = require(Moments.Hooks.useIsPlaying)
 local MomentsSessionContext = require(Moments.Stores.GetMomentsStore.MomentsSessionContext)
@@ -267,6 +272,10 @@ local function MomentItem(props)
 		groupTransparency = useCommentsChromeTransparency(v4.feedItemId)
 	end
 
+	if FFlagMomentsFeedMuteIxpEnabled and SharedFlags.FFlagEnableArgus then
+		useFeedMuteExposure()
+	end
+
 	local onOpenComments
 
 	if FFlagMomentsComments and useCommentsEvents ~= nil then
@@ -387,7 +396,11 @@ local function MomentItem(props)
 	}
 	local playbackIndicator
 
-	if not v5 then
+	if v5 then
+		if getFeedMuteVariant() == "PlayButton" then
+			playbackIndicator = React.createElement(StaticMomentMuteToggle)
+		end
+	else
 		playbackIndicator = React.createElement(PlaybackToggleIndicator)
 	end
 

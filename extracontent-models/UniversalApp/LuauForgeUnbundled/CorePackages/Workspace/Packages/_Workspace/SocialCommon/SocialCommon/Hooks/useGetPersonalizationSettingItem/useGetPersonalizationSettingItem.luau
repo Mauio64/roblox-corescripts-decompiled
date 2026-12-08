@@ -12,6 +12,9 @@ local v5 = {
 	[SocialPersonalizationSurfaceKeys.Friends_AddFriends_PeopleYouMayKnow] = function(p2)
 		return p2.getShowInContextPersonalizedRecommendationsFriendsAddFriendsPeopleYouMayKnow()
 	end,
+	[SocialPersonalizationSurfaceKeys.Home_PeopleYouMayKnow] = function(p2)
+		return p2.getShowInContextPersonalizedRecommendationsHomePeopleYouMayKnow()
+	end,
 	[SocialPersonalizationSurfaceKeys.Friends_AddFriends_Search] = function(p2)
 		return p2.getShowInContextPersonalizedRecommendationsFriendsAddFriendsSearch()
 	end,

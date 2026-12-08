@@ -1,7 +1,1 @@
-require("@luauforge/bundled/gwu")
-require("@luauforge/bundled/gwv")
-require("@luauforge/bundled/gww")
-require("@luauforge/bundled/gwx")
-require("@luauforge/bundled/gwy")
-
-return {}
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/t/t"))

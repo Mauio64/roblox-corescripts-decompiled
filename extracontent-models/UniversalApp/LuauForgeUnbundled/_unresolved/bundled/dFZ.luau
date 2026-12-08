@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/DiscoveryRouting/DiscoveryRouting"))
+return (require("@luauforge/bundled/dGa"))

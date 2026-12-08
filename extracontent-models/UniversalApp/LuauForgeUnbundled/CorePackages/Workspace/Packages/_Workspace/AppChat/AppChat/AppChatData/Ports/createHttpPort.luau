@@ -1,18 +1,18 @@
-local module = require("@luauforge/deferred/iAb")
-local useSelector = require("@luauforge/deferred/iAd").Hooks.RoactRodux.useSelector
-local useSignalState = require("@luauforge/deferred/iAe").useSignalState
-local loginStatus = require("@luauforge/deferred/iAf").LoginStatus
+local module = require("@luauforge/deferred/iIf")
+local useSelector = require("@luauforge/deferred/iIh").Hooks.RoactRodux.useSelector
+local useSignalState = require("@luauforge/deferred/iIi").useSignalState
+local loginStatus = require("@luauforge/deferred/iIj").LoginStatus
 
-local fFlagUseSignalsForAuthenticationStatus = require("@luauforge/deferred/iAg").FFlagUseSignalsForAuthenticationStatus
+local fFlagUseSignalsForAuthenticationStatus = require("@luauforge/deferred/iIk").FFlagUseSignalsForAuthenticationStatus
 local getAuthenticationStatusStore
 
 if fFlagUseSignalsForAuthenticationStatus then
-	getAuthenticationStatusStore = require("@luauforge/deferred/iAh").GetAuthenticationStatusStore
+	getAuthenticationStatusStore = require("@luauforge/deferred/iIl").GetAuthenticationStatusStore
 else
 	getAuthenticationStatusStore = nil
 end
 
-local module2 = require("@luauforge/deferred/iAi")
+local module2 = require("@luauforge/deferred/iIm")
 local userProfileStore = module2.Stores.UserProfileStore
 
 local function selectAuthenticationStatus(p2)

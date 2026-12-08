@@ -5,7 +5,7 @@ local v5 = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/App
 
 local GetMessageReactionsStore = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Stores/GetMessageReactionsStore")
 local applyPendingReaction = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Stores/GetMessageReactionsViewModelStore/applyPendingReaction")
-local fetchMessageReactions = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Stores/GetMessageReactionsStore/fetchMessageReactions")
+local queueMessageReactionsFetch = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Stores/GetMessageReactionsStore/queueMessageReactionsFetch")
 
 local v6 = {}
 
@@ -52,9 +52,9 @@ local function sendRequest(conversationId, p2, sentEmoteId)
 	return AppChatNetworking.http.SetMessagesReactions(nil, conversationId, p2, sentEmoteId, emote_id)
 end
 
-local function clearPendingAfterRefetch(p2, state)
-	fetchMessageReactions(state.conversationId, { p2 }):finally(function()
-		if v6[p2] ~= state then
+local function clearPendingAfterRefetch(p2, p3)
+	queueMessageReactionsFetch(p3.conversationId, p2):finally(function()
+		if v6[p2] ~= p3 then
 			return
 		end
 
@@ -93,13 +93,21 @@ local function onRequestFinished(p2, state, p3)
 	end
 
 	if p3 then
-		clearPendingAfterRefetch(p2, state)
+		queueMessageReactionsFetch(state.conversationId, p2):finally(function()
+			if v6[p2] ~= state then
+				return
+			end
+
+			v6[p2] = nil
+
+			GetMessageReactionsStore(false).setPendingReaction(p2, nil)
+		end)
 		return
 	end
 
 	v6[p2] = nil
 	v7.setPendingReaction(p2, nil)
-	fetchMessageReactions(state.conversationId, { p2 })
+	queueMessageReactionsFetch(state.conversationId, p2)
 end
 
 fn = function(p2, p3, sentEmoteId)
@@ -118,7 +126,27 @@ fn = function(p2, p3, sentEmoteId)
 			(tostring(p4))
 		)
 
-		onRequestFinished(p2, p3, false)
+		local v7 = p2
+		local v8 = p3
+		v8.isSending = false
+
+		local v9 = GetMessageReactionsStore(false)
+		local messageReactions = v9.getMessageReactions(v7, false)
+		local pending = if messageReactions then messageReactions.pending else nil
+
+		if messageReactions == nil or pending == nil then
+			v6[v7] = nil
+			return
+		end
+
+		if pending.emoteId ~= v8.sentEmoteId then
+			fn(v7, v8, pending.emoteId)
+			return
+		end
+
+		v6[v7] = nil
+		v9.setPendingReaction(v7, nil)
+		queueMessageReactionsFetch(v8.conversationId, v7)
 	end)
 end
 

@@ -11,7 +11,12 @@ local RobloxAppEnums = require(parent.RobloxAppEnums)
 local RobloxAppHooks = require(parent.RobloxAppHooks)
 
 local FriendsCallingExternalContext = require(FriendsCalling.Contexts.FriendsCallingExternalContext)
+local FFlagFriendsCallingDebugTraceLua = require(FriendsCalling.Flags.FFlagFriendsCallingDebugTraceLua)
 local GetFriendsCallingStore = require(FriendsCalling.Stores.GetFriendsCallingStore)
+local logFriendsCallingTelemetry = require(FriendsCalling.Telemetry.logFriendsCallingTelemetry)
+local FriendsCallingTelemetryEvent = require(FriendsCalling.Enums.FriendsCallingTelemetryEvent)
+local FriendsCallingTelemetryEventType = require(FriendsCalling.Enums.FriendsCallingTelemetryEventType)
+local FriendsCallingTelemetrySurface = require(FriendsCalling.Enums.FriendsCallingTelemetrySurface)
 local passInputThrough = require(FriendsCalling.Utils.passInputThrough)
 local CollapsedCallOverlay = require(script.Parent.CollapsedCallOverlay)
 local ExpandedCallOverlay = require(script.Parent.ExpandedCallOverlay)
@@ -66,13 +71,11 @@ local function renderStashedContent(state, ref, visiblePixels: number)
 	)
 end
 
-local function noop() end
-
 local function toggleMicrophone(flag: boolean) -- 1 equivalent call inferred from this helper
 	FriendsCallingService:SetMuted(flag)
 end
 
-local function toggleConversationAudio(flag: boolean)
+local function toggleConversationAudio(flag: boolean) -- 1 equivalent call inferred from this helper
 	FriendsCallingService:SetVolume(flag and 0 or 0.5)
 end
 
@@ -91,9 +94,30 @@ local function CallPipContainer(p)
 	end, {})
 	local callId = p.call.callId
 	local onEndCall = React.useCallback(function()
+		if FFlagFriendsCallingDebugTraceLua then
+			logFriendsCallingTelemetry(
+				FriendsCallingTelemetrySurface.CallPip,
+				FriendsCallingTelemetryEvent.UserEndCall,
+				FriendsCallingTelemetryEventType.UserAction,
+				callId,
+				{ reason = "LuaEndAction" }
+			)
+		end
+
 		FriendsCallingService:EndCall(callId, "LuaEndAction")
 	end, { callId })
-	local tryMuteExperienceVoice = FriendsCallingExternalContext.useFriendsCallingExternal().tryMuteExperienceVoice
+	local v3 = FriendsCallingExternalContext.useFriendsCallingExternal()
+	local tryMuteExperienceVoice = v3.tryMuteExperienceVoice
+	local onOpenChat = v3.onOpenChat
+	local conversationId = p.call.conversationId
+	local onOpenChat2 = React.useCallback(function()
+		if onOpenChat == nil or conversationId == "" then
+			return
+		end
+
+		v.onCollapse()
+		onOpenChat(conversationId)
+	end, { conversationId, onOpenChat, v.onCollapse })
 	local status
 
 	if v.selfParticipant then
@@ -104,31 +128,123 @@ local function CallPipContainer(p)
 
 	React.useEffect(function()
 		if status == FriendsCallingParticipantStatus.Joined then
+			if FFlagFriendsCallingDebugTraceLua then
+				logFriendsCallingTelemetry(
+					FriendsCallingTelemetrySurface.CallPip,
+					FriendsCallingTelemetryEvent.AutoMuteExperienceVoice,
+					FriendsCallingTelemetryEventType.CheckPoint,
+					callId
+				)
+			end
+
 			tryMuteExperienceVoice(false)
 		end
-	end, { status, tryMuteExperienceVoice })
-	local onToggleMicrophone = React.useCallback(function(flag: boolean)
-		if not flag then
+	end, FFlagFriendsCallingDebugTraceLua and { callId, status, tryMuteExperienceVoice } or {
+		status,
+		tryMuteExperienceVoice
+	})
+
+	local onToggleMicrophone = React.useCallback(function(muted: boolean)
+		if FFlagFriendsCallingDebugTraceLua then
+			logFriendsCallingTelemetry(
+				FriendsCallingTelemetrySurface.CallPip,
+				FriendsCallingTelemetryEvent.UserSetMuted,
+				FriendsCallingTelemetryEventType.UserAction,
+				callId,
+				{ muted = muted }
+			)
+		end
+
+		if not muted then
 			tryMuteExperienceVoice(true)
 
 			if GetFriendsCallingStore(false).getCallId(false) ~= callId then
+				if FFlagFriendsCallingDebugTraceLua then
+					logFriendsCallingTelemetry(
+						FriendsCallingTelemetrySurface.CallPip,
+						FriendsCallingTelemetryEvent.UnmuteAbortedCallChanged,
+						FriendsCallingTelemetryEventType.Error,
+						callId
+					)
+				end
+
 				return
 			end
 		end
 
-		toggleMicrophone(flag) -- inferred equivalent call
+		toggleMicrophone(muted) -- inferred equivalent call
 	end, { callId, tryMuteExperienceVoice })
+	local onToggleConversationAudio = toggleConversationAudio
+
+	if FFlagFriendsCallingDebugTraceLua then
+		onToggleConversationAudio = React.useCallback(function(muted: boolean)
+			logFriendsCallingTelemetry(
+				FriendsCallingTelemetrySurface.CallPip,
+				FriendsCallingTelemetryEvent.UserSetVolume,
+				FriendsCallingTelemetryEventType.UserAction,
+				callId,
+				{
+					muted = muted,
+					volume = muted and 0 or 0.5
+				}
+			)
+			toggleConversationAudio(muted) -- inferred equivalent call
+		end, { callId })
+	end
+
 	local volume = p.call.volume
 	local state2, setState2 = React.useState(nil)
-	local onPlacementChanged = React.useCallback(function(p2)
-		local v3
+	local v4 = React.useCallback(function(p2)
+		local v4
 
 		if p2.kind == FloatingWindow.PlacementKind.Stashed then
-			v3 = p2.edge
+			v4 = p2.edge
 		end
 
-		setState2(v3)
+		setState2(v4)
 	end, {})
+	local onPlacementChanged
+
+	if FFlagFriendsCallingDebugTraceLua then
+		onPlacementChanged = React.useCallback(function(data)
+			v4(data)
+			local v5 = { kind = tostring(data.kind) }
+
+			if data.kind == FloatingWindow.PlacementKind.Stashed then
+				v5.edge = tostring(data.edge)
+			elseif data.kind == FloatingWindow.PlacementKind.CornerDocked then
+				v5.corner = tostring(data.corner)
+			end
+
+			logFriendsCallingTelemetry(
+				FriendsCallingTelemetrySurface.CallPip,
+				FriendsCallingTelemetryEvent.PipPlacementChanged,
+				FriendsCallingTelemetryEventType.CheckPoint,
+				callId,
+				v5
+			)
+		end, { callId, v4 })
+		local ref = React.useRef(false)
+		React.useEffect(function()
+			if not ref.current and state2 == nil then
+				return
+			end
+
+			ref.current = true
+			logFriendsCallingTelemetry(
+				FriendsCallingTelemetrySurface.CallPip,
+				FriendsCallingTelemetryEvent.PipStashed,
+				FriendsCallingTelemetryEventType.CheckPoint,
+				callId,
+				{
+					edge = state2 == nil and "none" or tostring(state2)
+				}
+			)
+		end, { callId, state2 })
+	else
+		onPlacementChanged = v4
+	end
+
 	local cardLayout = resolveCardLayout({
 		deviceBounds = deviceBounds,
 		topStaysOpen = host.isInExperience,
@@ -140,26 +256,40 @@ local function CallPipContainer(p)
 	local children
 
 	if isExpanded then
-		children = React.createElement(ExpandedCallOverlay, {
+		local createElement = React.createElement
+		local v5 = {
 			connectedAt = v.connectedAt,
 			hasRoundedCorners = cardLayout.expanded.hasRoundedCorners,
 			isRinging = isRinging,
 			onCollapse = v.onCollapse,
 			onDragInputTarget = onDragInputTarget,
 			onEndCall = onEndCall,
-			onOpenChat = noop,
-			onToggleConversationAudio = toggleConversationAudio,
-			onToggleMicrophone = onToggleMicrophone,
-			participants = participants,
-			selfParticipant = v.selfParticipant,
-			callVolume = volume,
-			topPadding = cardLayout.expanded.topPadding
-		})
+			onOpenChat = 0,
+			onToggleConversationAudio = 0,
+			onToggleMicrophone = 0,
+			participants = 0,
+			selfParticipant = 0,
+			callVolume = 0,
+			topPadding = 0
+		}
+
+		if conversationId == "" or onOpenChat == nil then
+			onOpenChat2 = nil
+		end
+
+		v5.onOpenChat = onOpenChat2
+		v5.onToggleConversationAudio = onToggleConversationAudio
+		v5.onToggleMicrophone = onToggleMicrophone
+		v5.participants = participants
+		v5.selfParticipant = v.selfParticipant
+		v5.callVolume = volume
+		v5.topPadding = cardLayout.expanded.topPadding
+		children = createElement(ExpandedCallOverlay, v5)
 	else
 		children = React.createElement(CollapsedCallOverlay, {
 			isRinging = isRinging,
 			onDragInputTarget = onDragInputTarget,
-			onToggleConversationAudio = toggleConversationAudio,
+			onToggleConversationAudio = onToggleConversationAudio,
 			onToggleMicrophone = onToggleMicrophone,
 			participant = participants[1],
 			selfParticipant = v.selfParticipant,
@@ -169,14 +299,23 @@ local function CallPipContainer(p)
 
 	local createElement = React.createElement
 	local window = FloatingWindow.Window
-	local behavior
-
-	if isExpanded then
-		behavior = FloatingWindow.Behaviors.Contained
-	else
-		behavior = FloatingWindow.Behaviors.CornerDock
-	end
-
+	local v5 = {
+		behavior = FloatingWindow.Behaviors.CornerDock,
+		boundsInsets = 0,
+		children = 0,
+		displayOrder = 0,
+		dragInputTarget = 0,
+		dragThreshold = 0,
+		draggable = 0,
+		enableStash = 0,
+		initialCenter = 0,
+		onActivated = 0,
+		onPlacementChanged = 0,
+		screenInsets = 0,
+		size = 0,
+		stashOptions = 0,
+		testId = "friends-calling-pip"
+	}
 	local boundsInsets
 
 	if isExpanded then
@@ -185,37 +324,31 @@ local function CallPipContainer(p)
 		boundsInsets = cardLayout.collapsed.boundsInsets
 	end
 
+	v5.boundsInsets = boundsInsets
+
 	if state2 ~= nil then
 		children = renderStashedContent(state2, onDragInputTarget, stashOptions.visiblePixels)
 	end
 
-	local v3 = {
-		behavior = behavior,
-		boundsInsets = boundsInsets,
-		children = children,
-		displayOrder = host.displayOrder,
-		dragInputTarget = state,
-		dragThreshold = state2 ~= nil and 10 or nil,
-		draggable = not (isExpanded and isPortrait),
-		enableStash = not isExpanded,
-		initialCenter = UDim2.fromScale(0.85, 0.2),
-		onActivated = 0,
-		onPlacementChanged = 0,
-		screenInsets = 0,
-		size = 0,
-		stashOptions = 0,
-		testId = "friends-calling-pip"
-	}
+	v5.children = children
+
+	v5.displayOrder = host.displayOrder
+	v5.dragInputTarget = state
+	v5.dragThreshold = state2 ~= nil and 10 or nil
+
+	v5.draggable = not (isExpanded and isPortrait)
+	v5.enableStash = not isExpanded
+	v5.initialCenter = UDim2.fromScale(0.85, 0.2)
 	local onActivated
 
 	if not isExpanded then
 		onActivated = v.onExpand
 	end
 
-	v3.onActivated = onActivated
-	v3.onPlacementChanged = onPlacementChanged
+	v5.onActivated = onActivated
+	v5.onPlacementChanged = onPlacementChanged
 
-	v3.screenInsets = Enum.ScreenInsets.None
+	v5.screenInsets = Enum.ScreenInsets.None
 	local size
 
 	if state2 == nil then
@@ -224,10 +357,10 @@ local function CallPipContainer(p)
 		size = udim2
 	end
 
-	v3.size = size
+	v5.size = size
 
-	v3.stashOptions = stashOptions
-	return createElement(window, v3)
+	v5.stashOptions = stashOptions
+	return createElement(window, v5)
 end
 
 return CallPipContainer

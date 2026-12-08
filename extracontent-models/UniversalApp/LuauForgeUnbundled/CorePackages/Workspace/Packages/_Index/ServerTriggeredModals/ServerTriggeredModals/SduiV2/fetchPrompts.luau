@@ -27,6 +27,7 @@ local v6 = if FFlagPlusUpsellSheetHomePrompt then require("@game/CorePackages/Wo
 
 local fFlagPromptsEdpOpenReplaceOnFetch = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/SharedFlags").FFlagPromptsEdpOpenReplaceOnFetch
 local fFlagChatPushUpsellPromptsEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/SharedFlags").FFlagChatPushUpsellPromptsEnabled
+local fFlagEventRsvpPushUpsellEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/SharedFlags").FFlagEventRsvpPushUpsellEnabled
 
 local function getPromptsUrl(entryPoint, clientAttributes, promptStyles)
 	local v7 = { entryPoint = entryPoint }
@@ -52,7 +53,19 @@ local function isChatLandingRequest(p2)
 	return fFlagChatPushUpsellPromptsEnabled and p2.entryPoint == PromptsEntryPoint.ChatLandingOpen
 end
 
-local function getParsePageEntriesFromResponse(data)
+local function getParsePageEntriesFromResponse(data, callback)
+	if
+		fFlagEventRsvpPushUpsellEnabled
+		and data.entryPoint == PromptsEntryPoint.AppEventRsvpGoing
+		and callback ~= nil
+	then
+		return function(p2)
+			local v7 = parsePageEntriesFromResponse(p2)
+			callback(v7)
+			return v7
+		end
+	end
+
 	if fFlagChatPushUpsellPromptsEnabled and data.entryPoint == PromptsEntryPoint.ChatLandingOpen then
 		return function(p2)
 			chatPushUpsellLegacyPrompt.handlePromptsResponse(p2)
@@ -87,7 +100,7 @@ local function getParsePageEntriesFromResponse(data)
 	return nil
 end
 
-local function fetchPrompts(data, p2)
+local function fetchPrompts(data, p2, p3)
 	local ServiceContractsProto = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/ServiceContractsProto")
 	local getEligiblePromptsResponse = ServiceContractsProto.apppageplatform.prompts.prompts.GetEligiblePromptsResponse
 	local getEligiblePromptsRequest = ServiceContractsProto.apppageplatform.prompts.prompts.GetEligiblePromptsRequest
@@ -131,7 +144,7 @@ local function fetchPrompts(data, p2)
 	v9.allowNoConfigsBuilt = v12
 	v9.loadTimer = data.loadTimer
 	v9.apiProto = getEligiblePromptsResponse
-	v9.parsePageEntriesFromResponse = getParsePageEntriesFromResponse(data)
+	v9.parsePageEntriesFromResponse = getParsePageEntriesFromResponse(data, p3)
 	v9.postConfig = fFlagSduiExtendedCapabilitiesPrompts
 		and {
 			contentType = SduiSharedUtilities.SduiApiStorePostConfigContentType.Proto,
@@ -139,7 +152,13 @@ local function fetchPrompts(data, p2)
 			body = getEligiblePromptsRequest.new(v8)
 		}
 		or nil
-	fetchIfNeeded(v9, p2)
+	local v13 = fetchIfNeeded(v9, p2)
+
+	if fFlagEventRsvpPushUpsellEnabled then
+		return v13
+	end
+
+	return nil
 end
 
 return fetchPrompts

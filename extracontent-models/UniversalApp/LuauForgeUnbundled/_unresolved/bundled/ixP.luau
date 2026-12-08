@@ -1,1 +1,5 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/React/React"))
+return {
+	WindowProtocolService = game:GetService("WindowProtocolService"),
+	ExperienceService = game:GetService("ExperienceService"),
+	CoreGui = game:GetService("CoreGui")
+}

@@ -1,3 +1,4 @@
+local HttpService = game:GetService("HttpService")
 local LocalizationService = game:GetService("LocalizationService")
 
 local CreatorCredit = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/DataHydration/CreatorCredit")
@@ -247,11 +248,18 @@ local function useTwoOptionsControls(p2, callback, callback2, p3, p4, p5, callba
 	local v28
 
 	if FFlagBuildExperienceAdsAndRobuxTelemetry then
-		v28 = React.useCallback(function(p14, p15)
-			local v29 = { context = p15 }
+		v28 = React.useCallback(function(p14, p15, buyRobuxAttemptId)
+			local v29 = {
+				context = p15,
+				isInExperience = game.GameId == 0 and "false" or "true"
+			}
 
 			if state ~= nil then
 				v29.campaignOption = state
+			end
+
+			if buyRobuxAttemptId ~= nil then
+				v29.buyRobuxAttemptId = buyRobuxAttemptId
 			end
 
 			sendBuildExperienceEvent(p14, { universeId = p13 }, v29)
@@ -263,19 +271,37 @@ local function useTwoOptionsControls(p2, callback, callback2, p3, p4, p5, callba
 	local v29
 
 	if FFlagBuildExperienceAdsAndRobuxTelemetry then
-		v29 = React.useCallback(function()
+		v29 = React.useCallback(function(p14)
+			local guid = HttpService:GenerateGUID(false)
+
 			if v28 ~= nil then
-				v28("BUY_ROBUX_CLICK", "ad_campaign_balance")
+				v28("BUY_ROBUX_CLICK", p14, guid)
 			end
 
-			v26()
-		end, { v28, v26 })
+			v26({
+				id = guid,
+				context = p14,
+				granularity = { universeId = p13 }
+			})
+		end, { v28, v26, p13 })
+	else
+		v29 = nil
 	end
 
 	local v30
 
 	if FFlagBuildExperienceAdsAndRobuxTelemetry then
 		v30 = React.useCallback(function()
+			if v29 ~= nil then
+				v29("ad_campaign_balance")
+			end
+		end, { v29 })
+	end
+
+	local v31
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		v31 = React.useCallback(function()
 			if v28 ~= nil then
 				v28("ADS_MANAGER_OPEN_CLICK", "ad_credits_callout")
 			end
@@ -286,11 +312,11 @@ local function useTwoOptionsControls(p2, callback, callback2, p3, p4, p5, callba
 
 	local function fn()
 		if v24 then
-			if FFlagBuildExperienceAdsAndRobuxTelemetry and v28 ~= nil then
-				v28("BUY_ROBUX_CLICK", "ad_campaign_primary")
+			if FFlagBuildExperienceAdsAndRobuxTelemetry and v29 ~= nil then
+				v29("ad_campaign_primary")
+			else
+				v26()
 			end
-
-			v26()
 		else
 			if v22 then
 				v10(v11)
@@ -309,7 +335,7 @@ local function useTwoOptionsControls(p2, callback, callback2, p3, p4, p5, callba
 		end
 	end
 
-	local v33 = React.useCallback(fn, {
+	local v34 = React.useCallback(fn, {
 		callback2,
 		v11,
 		v24,
@@ -319,10 +345,10 @@ local function useTwoOptionsControls(p2, callback, callback2, p3, p4, p5, callba
 		v23,
 		v22,
 		v10,
-		if FFlagBuildExperienceAdsAndRobuxTelemetry then v28 else nil
+		if FFlagBuildExperienceAdsAndRobuxTelemetry then v29 else nil
 	})
 
-	local v34 = {
+	local v35 = {
 		sheetRootRef = v18,
 		defaultOptionRef = v17,
 		selectedOption = state,
@@ -341,23 +367,23 @@ local function useTwoOptionsControls(p2, callback, callback2, p3, p4, p5, callba
 	}
 
 	if FFlagBuildExperienceAdsAndRobuxTelemetry then
-		if v29 == nil then
-			v29 = v26
+		if v30 == nil then
+			v30 = v26
 		end
 	else
-		v29 = v26
+		v30 = v26
 	end
 
-	v34.onOpenBuyRobux = v29
+	v35.onOpenBuyRobux = v30
 
-	if not FFlagBuildExperienceAdsAndRobuxTelemetry or v30 == nil then
-		v30 = v27
+	if not FFlagBuildExperienceAdsAndRobuxTelemetry or v31 == nil then
+		v31 = v27
 	end
 
-	v34.onOpenAdsManager = v30
+	v35.onOpenAdsManager = v31
 
-	v34.onCreate = v33
-	return v34
+	v35.onCreate = v34
+	return v35
 end
 
 local function useFundedErrorDialogFlow(isOpen, p2, p3)

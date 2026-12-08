@@ -1,53 +1,41 @@
-local CorePackages = game:GetService("CorePackages")
-local appPage = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/RobloxAppEnums").AppPage
-local Cryo = require(CorePackages.Packages.Cryo)
-local module = require("@luauforge/bundled/epR")
-require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppToastsRodux/NavigationRodux")
+local logging = require("@game/CorePackages/Workspace/Packages/AppCommonLib").Logging
+local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
 
-local module2 = require("@luauforge/bundled/fSg")
-local module3 = require("@luauforge/bundled/fSh")
-local module4 = require("@luauforge/bundled/fSE")
-local module5 = require("@luauforge/bundled/fSH")
-require("@luauforge/bundled/fSj")
+local module = require("@luauforge/bundled/dLJ")
+local module2 = require("@luauforge/bundled/fRp")
 
-local v5 = {
-	["c"] = module5.Asset,
-	b = module5.Bundle,
-	e = module5.ExperienceDetails,
-	g = module5.Group,
-	l = module5.Look,
-	s = module5.Server,
-	u = module5.UserProfile
-}
+local defineFastInt = game:DefineFastInt("LuaAppPollRobuxBalanceAttempts", 7)
+local defineFastInt2 = game:DefineFastInt("LuaAppPollRobuxBalanceIntervalSec", 2)
+local function PollRobuxBalance(object, p2, p3, p4, callback, defineFastInt3)
+	return module2(p2, p3):andThen(function(p5)
+		local responseBody = p5.responseBody
 
-local v6 = {
-	{
-		{ name = appPage.Home },
-		{ name = appPage.ShareLinkInvalidModal }
-	}
-}
+		if responseBody == nil or responseBody.robux == nil then
+			logging.warn("Response from EconomyGetCurrency is malformed!")
+			callback(p4)
+		else
+			local robux = responseBody.robux
+
+			if robux == p4 then
+				if defineFastInt3 > 0 then
+					delay(defineFastInt2, function()
+						PollRobuxBalance(object, p2, p3, p4, callback, defineFastInt3 - 1)
+					end)
+				else
+					callback(p4)
+				end
+			else
+				object:dispatch(module(p3, robux))
+				callback(robux)
+			end
+		end
+	end):catch(function()
+		callback(p4)
+	end)
+end
 
 return function(p2, p3, p4, p5)
-	module.Stopwatch.start(module.Events.StaticShareLinkOpened)
-	local v7 = v5[p2] or module5.Unknown
-
-	local v8 = { didSucceed = true, extraProps = p4, linkId = p3, staticLinkType = v7 }
-	local v9 = module4[v7](p3, p4, p5)
-
-	if not v9 then
-		v8.didSucceed = false
-		v9 = v6
-	end
-
-	module3(module2.StaticShareLinkResolveLink, v8)
-
-	local v10 = module.Stopwatch.stop(module.Events.StaticShareLinkOpened)
-
-	if v10 then
-		module3(module2.StaticShareLinkLatency, Cryo.Dictionary.union(v8, {
-			statValue = v10.timeElapsed
-		}))
-	end
-
-	return v9
+	return performFetch.Single("com.roblox.economy.users." .. p3 .. ".currency.poll", function(p6)
+		return PollRobuxBalance(p6, p2, p3, p4, p5, defineFastInt)
+	end)
 end

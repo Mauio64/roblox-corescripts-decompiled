@@ -7,6 +7,7 @@ local useNavigationFocus = require("@game/CorePackages/Workspace/Packages/_Works
 
 local videoEndReason = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/Analytics/Enums").VideoEndReason
 local FeedVideoPlaybackContext = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/FeedVideoPlaybackContext")
+local VideoPlaybackCoordinator = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/VideoPlaybackCoordinator")
 require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/VideoPlaybackDetectionMethod")
 require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/ViewportVideoAutoplayController")
 
@@ -15,6 +16,7 @@ local fFlagLuaAppVideoAutoplayFeedElection = require("@game/CorePackages/Workspa
 local fFlagLuaAppOneByTwoHoverIdleAutoplay = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppOneByTwoHoverIdleAutoplay
 local fFlagLuaAppSduiSearchResultsVideoPreview = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppSduiSearchResultsVideoPreview
 local fFlagLuaAppVideoAutoplayPause = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppVideoAutoplayPause
+local fFlagPromptsVideoSheetSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagPromptsVideoSheetSupport
 local fFlagEnableOnScreenAPIIntegration = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagEnableOnScreenAPIIntegration
 
 local useIsRouteOnScreen = if fFlagEnableOnScreenAPIIntegration then require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/RobloxAppNavigation").useIsRouteOnScreen else nil
@@ -74,13 +76,37 @@ local function useFeedVideoPlaybackContext(p2, p3, p4, p5, p6, p7)
 
 	if fFlagLuaAppVideoAutoplayPause then
 		local v18 = p7 == true or v7 == true and not v5
+		local ref = if fFlagPromptsVideoSheetSupport then React.useRef(v18) else nil
+
+		if fFlagPromptsVideoSheetSupport and ref then
+			ref.current = v18
+		end
+
 		React.useEffect(function()
 			local viewportVideoAutoplayController = v14.viewportVideoAutoplayController
 
 			if viewportVideoAutoplayController then
-				viewportVideoAutoplayController:setPaused(v18)
+				local v19 = if fFlagPromptsVideoSheetSupport then v18 or VideoPlaybackCoordinator.isExclusiveHeld() else v18
+
+				viewportVideoAutoplayController:setPaused(v19)
 			end
 		end, { v14.viewportVideoAutoplayController, v18 })
+
+		if fFlagPromptsVideoSheetSupport then
+			React.useEffect(function()
+				local viewportVideoAutoplayController = v14.viewportVideoAutoplayController
+				local v19 = ref
+				return VideoPlaybackCoordinator.registerFeedPauseHandler(function(p8)
+					local current = v19.current or p8
+
+					if viewportVideoAutoplayController then
+						viewportVideoAutoplayController:setPaused(current)
+					elseif current then
+						v14.videoPlaybackCoordinator:reset(videoEndReason.OverlayTakeover)
+					end
+				end)
+			end, { v14 })
+		end
 	end
 
 	if fFlagLuaAppOneByTwoHoverIdleAutoplay then

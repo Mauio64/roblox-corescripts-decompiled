@@ -1,5 +1,5 @@
 local roduxFriends = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/dependencies").RoduxFriends
-local module = require("@luauforge/bundled/ifj")
+local module = require("@luauforge/bundled/ioP")
 local friendsActionAdaptor = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/installReducer/friendsActionAdaptor")
 
 local v5 = {

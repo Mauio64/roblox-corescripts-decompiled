@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceUIKit/AvatarExperienceUIKit/DescriptionWithChips/DescriptionLinkChipView"))
+return require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Actions/SetAppLoaded")

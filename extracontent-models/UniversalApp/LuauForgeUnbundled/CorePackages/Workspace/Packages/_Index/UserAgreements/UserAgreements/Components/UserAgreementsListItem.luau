@@ -169,7 +169,7 @@ extended.defaultProps = {
 	agreementTypeExists = false
 }
 
-function LUAUFORGE_MODULE_GLOBALS_gBX_openExternalBrowser(object, p2)
+function LUAUWEAVE_MODULE_GLOBALS_gGT_openExternalBrowser(object, p2)
 	argCheck.isNotNil(object, "linking")
 	argCheck.isType(p2, "string", "url")
 
@@ -288,7 +288,7 @@ function extended:renderWithProviders(p2, props2)
 		[roact.Event.InputEnded] = self.onButtonInputEnded,
 		[roact.Event.Activated] = function()
 			if self.props.useExternalBrowserForDisclaimerLinks then
-				LUAUFORGE_MODULE_GLOBALS_gBX_openExternalBrowser(self.props.linking, displayUrl)
+				LUAUWEAVE_MODULE_GLOBALS_gGT_openExternalBrowser(self.props.linking, displayUrl)
 				return
 			end
 

@@ -21,18 +21,28 @@ local useNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/
 local getProfilePlatform = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Networking/getProfilePlatform")
 local useProfileWrapperContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Contexts/useProfileWrapperContext")
 local getAvailableCommunityComponents = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/getAvailableCommunityComponents")
+local fFlagEnableGroupHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableGroupHeader
 
-return function()
+return function(p2)
 	local v5 = useStyle()
 	local v6 = useDispatch()
 	local v7 = useNavigation()
-	local v8 = useProfileWrapperContext()
-	local v9 = useScreenSize()
+	local profileType, profileId
 
-	local profileType = v8.profileType
-	local profileId = v8.profileId
+	if fFlagEnableGroupHeader then
+		profileType = nil
+		profileId = nil
+	else
+		local v8 = useProfileWrapperContext()
+		profileType = v8.profileType
+		profileId = v8.profileId
+	end
 
-	local v10 = useLocalization({
+	local v8 = useScreenSize()
+
+	local onClose = if fFlagEnableGroupHeader then p2.onClose else nil
+
+	local v9 = useLocalization({
 		continue = TextKeys.Continue,
 		cancel = TextKeys.Cancel,
 		verificationRequired = TextKeys.VerificationRequired,
@@ -40,49 +50,61 @@ return function()
 		contentTextMedium = TextKeys.ContentTextMedium,
 		contentTextLow = TextKeys.ContentTextLow
 	})
+	local v10
 
-	local v11 = useNavigationProps(function(p2, p3)
-		return { disabledReason = p3.disabledReason }
-	end)
+	if fFlagEnableGroupHeader then
+		v10 = { disabledReason = p2.disabledReason }
+	else
+		v10 = useNavigationProps(function(p3, p4)
+			return { disabledReason = p4.disabledReason }
+		end)
+	end
 
-	local v12 = React.useCallback(function()
-		local v13 = {
+	local v11 = React.useCallback(function()
+		local v12 = {
 			name = appPage.GenericWebPage,
 			detail = urlBuilder.static.settings.account(),
 			extraProps = {
-				title = v10.verificationRequired,
+				title = v9.verificationRequired,
 				onClose = function()
 					v7.goBack()
-					v6(getProfilePlatform.API({
-						profileType = profileType,
-						profileId = profileId,
-						components = getAvailableCommunityComponents(),
-						includeComponentOrdering = true
-					}))
+
+					if fFlagEnableGroupHeader then
+						if onClose then
+							onClose()
+						end
+					else
+						v6(getProfilePlatform.API({
+							profileType = profileType,
+							profileId = profileId,
+							components = getAvailableCommunityComponents(),
+							includeComponentOrdering = true
+						}))
+					end
 				end
 			}
 		}
 
 		if fFlagSignalsNavP3Dispatch then
-			navigationCommands.down(navigationCommands.fromLegacyPage(v13))
+			navigationCommands.down(navigationCommands.fromLegacyPage(v12))
 		else
-			v6(navigateDown(v13))
+			v6(navigateDown(v12))
 		end
-	end, { v6, v10, v7 })
+	end, { v6, v9, v7, onClose })
 
-	local v13 = React.useCallback(function()
+	local v12 = React.useCallback(function()
 		v7.goBack()
 	end, { v7 })
 
-	local v14 = {
-		[Enums.DisabledReasons.InsufficientVerificationLevelHigh] = v10.contentTextHigh,
-		[Enums.DisabledReasons.InsufficientVerificationLevelMedium] = v10.contentTextMedium,
-		[Enums.DisabledReasons.InsufficientVerificationLevelLow] = v10.contentTextLow
+	local v13 = {
+		[Enums.DisabledReasons.InsufficientVerificationLevelHigh] = v9.contentTextHigh,
+		[Enums.DisabledReasons.InsufficientVerificationLevelMedium] = v9.contentTextMedium,
+		[Enums.DisabledReasons.InsufficientVerificationLevelLow] = v9.contentTextLow
 	}
 
 	return React.createElement(interactiveAlert, {
-		title = v10.verificationRequired,
-		screenSize = v9,
+		title = v9.verificationRequired,
+		screenSize = v8,
 		middleContent = function()
 			return React.createElement(
 				"Frame",
@@ -90,7 +112,7 @@ return function()
 				{
 					Content = React.createElement(styledTextLabel, {
 						layoutOrder = 1,
-						text = v14[v11.disabledReason],
+						text = v13[v10.disabledReason],
 						fontStyle = v5.Font.Body,
 						colorStyle = v5.Theme.TextDefault,
 						size = UDim2.fromScale(1, 0),
@@ -104,11 +126,11 @@ return function()
 			buttons = {
 				{
 					buttonType = buttonType.Secondary,
-					props = { onActivated = v13, text = v10.cancel }
+					props = { onActivated = v12, text = v9.cancel }
 				},
 				{
 					buttonType = buttonType.PrimarySystem,
-					props = { onActivated = v12, text = v10.continue }
+					props = { onActivated = v11, text = v9.continue }
 				}
 			},
 			forcedFillDirection = Enum.FillDirection.Horizontal

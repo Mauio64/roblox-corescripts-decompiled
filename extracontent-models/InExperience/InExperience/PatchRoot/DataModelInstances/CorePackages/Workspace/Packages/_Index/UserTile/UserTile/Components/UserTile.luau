@@ -11,27 +11,28 @@ local Enums = Foundation.Enums
 
 local LayoutMode = require(script.Parent.Parent.Enums.LayoutMode)
 
-local SharedFlags = require(parent.SharedFlags)
-local FFlagProfilePlatformNewProfileHeader = SharedFlags.FFlagProfilePlatformNewProfileHeader
 local FFlagUserTileShowShimmerWhenLoading = require(userTile.Flags.FFlagUserTileShowShimmerWhenLoading)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagEnableBlackbirdCheck = SharedFlags.FFlagEnableBlackbirdCheck
 local SharedFlags2 = require(parent.SharedFlags)
-local FFlagEnableBlackbirdCheck = SharedFlags2.FFlagEnableBlackbirdCheck
+local FFlagUserTileShowBadges = SharedFlags2.FFlagUserTileShowBadges
 local SharedFlags3 = require(parent.SharedFlags)
-local FFlagUserTileShowBadges = SharedFlags3.FFlagUserTileShowBadges
+local FFlagSocialCarouselInGamePlayIcon = SharedFlags3.FFlagSocialCarouselInGamePlayIcon
 local SharedFlags4 = require(parent.SharedFlags)
-local FFlagEnableMobileGameJoinCard = SharedFlags4.FFlagEnableMobileGameJoinCard
+local FFlagUserTileTitleStackAddExtraInfo = SharedFlags4.FFlagUserTileTitleStackAddExtraInfo
 local SharedFlags5 = require(parent.SharedFlags)
-local FFlagSocialCarouselInGamePlayIcon = SharedFlags5.FFlagSocialCarouselInGamePlayIcon
+local FFlagTrustedFriendStarEnabled = SharedFlags5.FFlagTrustedFriendStarEnabled
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagUserTileAddContextualInfoIcon = SharedFlags6.FFlagUserTileAddContextualInfoIcon
+local FFlagUserListXSmallRow = SharedFlags6.FFlagUserListXSmallRow
+
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagUserTileTitleStackAddExtraInfo = SharedFlags7.FFlagUserTileTitleStackAddExtraInfo
-local SharedFlags8 = require(parent.SharedFlags)
-local FFlagUserTileUnfilteredChatIndicator = SharedFlags8.FFlagUserTileUnfilteredChatIndicator
+local FFlagProfilePlatformUniformIdentityBadgeSize = SharedFlags7.FFlagProfilePlatformUniformIdentityBadgeSize
 
 local function UserTile(props)
 	local state, setState = React.useState(false)
 	local v = props.onActivated ~= nil
+
+	local v2 = FFlagTrustedFriendStarEnabled and props.showInsignia == true
 	local onStateChanged = React.useCallback(function(p)
 		setState(v and (p == ControlState.Hover or p == ControlState.Pressed))
 
@@ -41,7 +42,7 @@ local function UserTile(props)
 	end, { props.onActivated, props.onStateChanged })
 
 	local createElement = React.createElement
-	local v2 = {
+	local v3 = {
 		tag = {
 			["size-full"] = true,
 			["col align-x-center gap-small"] = props.layoutMode == LayoutMode.compact,
@@ -59,54 +60,62 @@ local function UserTile(props)
 		ref = props.buttonRef
 	end
 
-	v2.ref = ref
+	v3.ref = ref
 
 	local createElement2 = React.createElement
-	local v3 = { tag = "size-full aspect-1-1", Size = props.avatarSize, LayoutOrder = 1 }
+	local v4 = {
+		tag = "size-full aspect-1-1",
+		Size = props.avatarSize,
+		LayoutOrder = 1,
+		Visible = not (FFlagUserListXSmallRow and props.hideAvatar) and nil
+	}
 	local avatarComponent
 
-	if props.facePileSecondUserId then
-		avatarComponent = React.createElement(AvatarPile, {
-			layoutOrder = 1,
-			primaryUserId = props.userId,
-			secondUserId = props.facePileSecondUserId,
-			userPresenceType = props.userPresenceType,
-			ZIndex = 2,
-			hover = state
-		})
-	else
-		local createElement3 = React.createElement
-		local avatarThumbnailUrl
+	if not (FFlagUserListXSmallRow and props.hideAvatar) then
+		if props.facePileSecondUserId then
+			avatarComponent = React.createElement(AvatarPile, {
+				layoutOrder = 1,
+				primaryUserId = props.userId,
+				secondUserId = props.facePileSecondUserId,
+				userPresenceType = props.userPresenceType,
+				ZIndex = 2,
+				hover = state
+			})
+		else
+			local createElement3 = React.createElement
+			local avatarThumbnailUrl
 
-		if FFlagUserTileShowShimmerWhenLoading then
-			avatarThumbnailUrl = props.avatarThumbnailUrl
+			if FFlagUserTileShowShimmerWhenLoading then
+				avatarThumbnailUrl = props.avatarThumbnailUrl
+			end
+
+			avatarComponent = createElement3(Avatar, {
+				avatarThumbnailUrl = avatarThumbnailUrl,
+				layoutOrder = 1,
+				userId = props.userId,
+				userPresenceType = props.userPresenceType,
+				ZIndex = 2,
+				hover = state,
+				backplateStyle = props.backplateStyle,
+				includeProfileFrame = props.includeProfileFrame,
+				overlayIcon = props.overlayIcon
+			})
 		end
-
-		avatarComponent = createElement3(Avatar, {
-			avatarThumbnailUrl = avatarThumbnailUrl,
-			layoutOrder = 1,
-			userId = props.userId,
-			userPresenceType = props.userPresenceType,
-			ZIndex = 2,
-			hover = state,
-			backplateStyle = props.backplateStyle,
-			includeProfileFrame = props.includeProfileFrame,
-			overlayIcon = props.overlayIcon
-		})
 	end
 
 	local children = {
-		AvatarThumbnail = createElement2(View, v3, { AvatarComponent = avatarComponent }),
+		AvatarThumbnail = createElement2(View, v4, { AvatarComponent = avatarComponent }),
 		TitleStack = 0
 	}
 
 	local createElement3 = React.createElement
-	local v4 = {
+	local v5 = {
 		layoutOrder = 2,
 		title = props.title,
 		isVerified = 0,
 		isPremium = 0,
 		isRobloxAdmin = 0,
+		badgeSize = 0,
 		subtitle = 0,
 		contextualInfo = 0,
 		contextualInfoIcon = 0,
@@ -128,102 +137,115 @@ local function UserTile(props)
 		extraInfo = 0,
 		isExtraInfoLoading = 0,
 		extraInfoStyle = 0,
-		onExtraInfoClicked = 0
+		onExtraInfoClicked = 0,
+		showInsignia = 0,
+		showTrustedLabel = 0,
+		onInsigniaActivated = 0
 	}
 	local isVerified
 
-	if FFlagUserTileShowBadges then
+	if FFlagUserTileShowBadges or v2 then
 		isVerified = props.isVerified
 	end
 
-	v4.isVerified = isVerified
+	v5.isVerified = isVerified
 	local isPremium
 
 	if FFlagUserTileShowBadges then
 		isPremium = props.isPremium
 	end
 
-	v4.isPremium = isPremium
+	v5.isPremium = isPremium
 	local isRobloxAdmin
 
-	if FFlagUserTileShowBadges then
+	if FFlagUserTileShowBadges or v2 then
 		isRobloxAdmin = props.isRobloxAdmin
 	end
 
-	v4.isRobloxAdmin = isRobloxAdmin
-	v4.subtitle = props.subtitle
-	v4.contextualInfo = props.contextualInfo
-	local contextualInfoIcon
+	v5.isRobloxAdmin = isRobloxAdmin
+	local badgeSize
 
-	if FFlagUserTileAddContextualInfoIcon then
-		contextualInfoIcon = props.contextualInfoIcon
+	if FFlagProfilePlatformUniformIdentityBadgeSize or v2 then
+		badgeSize = props.badgeSize
 	end
 
-	v4.contextualInfoIcon = contextualInfoIcon
-	v4.layoutMode = props.layoutMode
-	v4.titleStyle = props.titleStyle
-	v4.subtitleStyle = props.subtitleStyle
-	v4.contextualInfoStyle = props.contextualInfoStyle
+	v5.badgeSize = badgeSize
+	v5.subtitle = props.subtitle
+	v5.contextualInfo = props.contextualInfo
+	v5.contextualInfoIcon = props.contextualInfoIcon
+	v5.layoutMode = props.layoutMode
+	v5.titleStyle = props.titleStyle
+	v5.subtitleStyle = props.subtitleStyle
+	v5.contextualInfoStyle = props.contextualInfoStyle
 
-	v4.titleIcon = props.titleIcon
-	local onSubtitleClicked
-
-	if FFlagProfilePlatformNewProfileHeader or FFlagEnableMobileGameJoinCard then
-		onSubtitleClicked = props.onSubtitleClicked
-	end
-
-	v4.onSubtitleClicked = onSubtitleClicked
+	v5.titleIcon = props.titleIcon
+	v5.onSubtitleClicked = props.onSubtitleClicked
 	local isTitleLoading
 
 	if FFlagUserTileShowShimmerWhenLoading then
 		isTitleLoading = props.isTitleLoading
 	end
 
-	v4.isTitleLoading = isTitleLoading
+	v5.isTitleLoading = isTitleLoading
 	local isSubtitleLoading
 
 	if FFlagUserTileShowShimmerWhenLoading then
 		isSubtitleLoading = props.isSubtitleLoading
 	end
 
-	v4.isSubtitleLoading = isSubtitleLoading
+	v5.isSubtitleLoading = isSubtitleLoading
 	local isContextualInfoLoading
 
 	if FFlagUserTileShowShimmerWhenLoading then
 		isContextualInfoLoading = props.isContextualInfoLoading
 	end
 
-	v4.isContextualInfoLoading = isContextualInfoLoading
+	v5.isContextualInfoLoading = isContextualInfoLoading
 
-	v4.customTextTruncation = props.customTextTruncation
-	v4.isTrustedConnection = props.isTrustedConnection
-	v4.trustedConnectionIndicatorEnabled = props.trustedConnectionIndicatorEnabled
-	local shouldShowUnfilteredChatIndicator
-
-	if FFlagUserTileUnfilteredChatIndicator then
-		shouldShowUnfilteredChatIndicator = props.shouldShowUnfilteredChatIndicator
-	end
-
-	v4.shouldShowUnfilteredChatIndicator = shouldShowUnfilteredChatIndicator
+	v5.customTextTruncation = props.customTextTruncation
+	v5.isTrustedConnection = props.isTrustedConnection
+	v5.trustedConnectionIndicatorEnabled = props.trustedConnectionIndicatorEnabled
+	v5.shouldShowUnfilteredChatIndicator = props.shouldShowUnfilteredChatIndicator
 	local isRobloxSubscriber
 
 	if FFlagEnableBlackbirdCheck then
 		isRobloxSubscriber = props.isRobloxSubscriber
 	end
 
-	v4.isRobloxSubscriber = isRobloxSubscriber
-	v4.extraInfo = props.extraInfo
+	v5.isRobloxSubscriber = isRobloxSubscriber
+	v5.extraInfo = props.extraInfo
 	local isExtraInfoLoading
 
 	if FFlagUserTileTitleStackAddExtraInfo then
 		isExtraInfoLoading = props.isExtraInfoLoading
 	end
 
-	v4.isExtraInfoLoading = isExtraInfoLoading
-	v4.extraInfoStyle = props.extraInfoStyle
-	v4.onExtraInfoClicked = props.onExtraInfoClicked
-	children.TitleStack = createElement3(TitleStack, v4)
-	return createElement(View, v2, children)
+	v5.isExtraInfoLoading = isExtraInfoLoading
+	v5.extraInfoStyle = props.extraInfoStyle
+	v5.onExtraInfoClicked = props.onExtraInfoClicked
+	local showInsignia
+
+	if FFlagTrustedFriendStarEnabled then
+		showInsignia = props.showInsignia
+	end
+
+	v5.showInsignia = showInsignia
+	local showTrustedLabel
+
+	if FFlagTrustedFriendStarEnabled then
+		showTrustedLabel = props.showTrustedLabel
+	end
+
+	v5.showTrustedLabel = showTrustedLabel
+	local onInsigniaActivated
+
+	if FFlagTrustedFriendStarEnabled then
+		onInsigniaActivated = props.onInsigniaActivated
+	end
+
+	v5.onInsigniaActivated = onInsigniaActivated
+	children.TitleStack = createElement3(TitleStack, v5)
+	return createElement(View, v3, children)
 end
 
 return UserTile

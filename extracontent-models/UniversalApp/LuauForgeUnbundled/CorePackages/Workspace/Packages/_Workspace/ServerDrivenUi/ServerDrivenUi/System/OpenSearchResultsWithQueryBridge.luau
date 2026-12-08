@@ -39,7 +39,7 @@ local v7 = {
 
 		if p4 and p5 then
 			for i = #v6, 1, -1 do
-				if v6[i].confirmSearch(p2, p3, p5) then
+				if v6[i].confirmSearch(p2, p5) then
 					return
 				end
 			end

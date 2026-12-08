@@ -10,7 +10,12 @@ local getCallCard = require(script.Parent.getCallCard)
 require(script.Parent.mapCallCard)
 local parseCallCard = require(script.Parent.parseCallCard)
 
+local FFlagFriendsCallingDebugTraceLua = require(parent.FriendsCalling.FFlagFriendsCallingDebugTraceLua)
 local GetFriendsCallingStore = require(parent.FriendsCalling.GetFriendsCallingStore)
+local logFriendsCallingTelemetry = require(parent.FriendsCalling.logFriendsCallingTelemetry)
+local FriendsCallingTelemetryEvent = require(parent.FriendsCalling.FriendsCallingTelemetryEvent)
+local FriendsCallingTelemetryEventType = require(parent.FriendsCalling.FriendsCallingTelemetryEventType)
+local FriendsCallingTelemetrySurface = require(parent.FriendsCalling.FriendsCallingTelemetrySurface)
 
 local useSignalState = SignalsReact.useSignalState
 
@@ -45,13 +50,16 @@ local function useCallCard(p)
 	local state, setState = React.useState(nil)
 	local ref = React.useRef(0)
 	local ref2 = React.useRef(nil)
+	local current2
 
 	if state == nil or state.callId ~= callId then
-		state = p
+		current2 = p
+	else
+		current2 = state
 	end
 
-	local ref3 = React.useRef(state)
-	ref3.current = state
+	local ref3 = React.useRef(current2)
+	ref3.current = current2
 
 	local v2 = React.useMemo(function()
 		return Signals.createComputed(function(p2)
@@ -107,11 +115,28 @@ local function useCallCard(p)
 		ref.current += 1
 		local current = ref.current
 		getCallCard(callId, function(p2)
-			if current ~= ref.current then
-				return
-			end
+			if current == ref.current then
+				local v4 = parseCallCard.applyCallCardRefresh(p, p2)
 
-			setState(parseCallCard.applyCallCardRefresh(p, p2))
+				if FFlagFriendsCallingDebugTraceLua then
+					logFriendsCallingTelemetry(
+						FriendsCallingTelemetrySurface.CallCard,
+						FriendsCallingTelemetryEvent.CallCardRefreshed,
+						FriendsCallingTelemetryEventType.CheckPoint,
+						callId,
+						{ status = v4.status }
+					)
+				end
+
+				setState(v4)
+			elseif FFlagFriendsCallingDebugTraceLua then
+				logFriendsCallingTelemetry(
+					FriendsCallingTelemetrySurface.CallCard,
+					FriendsCallingTelemetryEvent.CallCardRefreshStale,
+					FriendsCallingTelemetryEventType.CheckPoint,
+					callId
+				)
+			end
 		end)
 	end, { callId, v2, p })
 
@@ -135,9 +160,16 @@ local function useCallCard(p)
 		ref2.current = current
 	end, { callId, status, v4 })
 
-	RealtimeDelivery.useRealtimeNamespace("CallV2", function(p2)
-		if p2.type == "CallCardUpdated" and p2.callId == callId then
-			v4()
+	RealtimeDelivery.useRealtimeNamespace("CallV2", function(list)
+		if typeof(list) ~= "table" then
+			return
+		end
+
+		for _, item in ipairs(list) do
+			if typeof(item) == "table" and item.type == "CallCardUpdated" and item.callId == callId then
+				v4()
+				break
+			end
 		end
 	end, { callId, v4 })
 
@@ -163,22 +195,46 @@ local function useCallCard(p)
 	local isInitiator
 
 	if initiatorUserId == nil or initiatorUserId == 0 or localPlayer == nil then
-		isInitiator = state.isInitiator
+		isInitiator = current2.isInitiator
 	else
 		isInitiator = localPlayer.UserId == initiatorUserId
 	end
 
 	if status == nil then
-		return state, otherCallId, false
-	end
+		local v5 = false
+		local v6 = nil
 
-	return {
-		callId = state.callId,
-		isInitiator = isInitiator,
-		status = status,
-		durationSeconds = nil,
-		enableJoin = state.enableJoin
-	}, otherCallId, true
+		if not FFlagFriendsCallingDebugTraceLua then
+			return current2, otherCallId, false, v6, nil
+		end
+
+		if state == nil or state.callId ~= callId then
+			return current2, otherCallId, v5, v6, "message"
+		end
+
+		return current2, otherCallId, v5, v6, "refresh"
+	else
+		local v5 = {
+			callId = current2.callId,
+			isInitiator = isInitiator,
+			status = status,
+			durationSeconds = nil,
+			enableJoin = current2.enableJoin
+		}
+
+		local v6 = true
+		local selected
+
+		if FFlagFriendsCallingDebugTraceLua then
+			selected = status
+		end
+
+		if FFlagFriendsCallingDebugTraceLua then
+			return v5, otherCallId, true, selected, "live"
+		end
+
+		return v5, otherCallId, v6, selected, nil
+	end
 end
 
 return useCallCard

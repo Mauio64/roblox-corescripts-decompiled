@@ -1,7 +1,7 @@
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/SquadsCore/React")
 local useSelector = require("@game/CorePackages/Workspace/Packages/_Workspace/SquadsCore/RoactUtils").Hooks.RoactRodux.useSelector
 
-function LUAUFORGE_MODULE_GLOBALS_byb_useCurrentSquadMembers()
+function LUAUWEAVE_MODULE_GLOBALS_bzF_useCurrentSquadMembers()
 	return (useSelector((React.useCallback(function(p2)
 		if
 			p2.Squad
@@ -16,4 +16,4 @@ function LUAUFORGE_MODULE_GLOBALS_byb_useCurrentSquadMembers()
 	end, {}))))
 end
 
-return LUAUFORGE_MODULE_GLOBALS_byb_useCurrentSquadMembers
+return LUAUWEAVE_MODULE_GLOBALS_bzF_useCurrentSquadMembers

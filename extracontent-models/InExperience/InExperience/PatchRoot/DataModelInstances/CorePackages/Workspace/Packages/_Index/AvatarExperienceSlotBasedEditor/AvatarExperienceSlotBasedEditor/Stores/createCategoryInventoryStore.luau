@@ -16,6 +16,8 @@ local AvatarExperienceFlags2 = require(parent.AvatarExperienceFlags)
 local FFlagAXBackgroundGeneration = AvatarExperienceFlags2.FFlagAXBackgroundGeneration
 local AvatarExperienceFlags3 = require(parent.AvatarExperienceFlags)
 local FFlagAXRefetchInventoryOnUpdate = AvatarExperienceFlags3.FFlagAXRefetchInventoryOnUpdate
+local AvatarExperienceFlags4 = require(parent.AvatarExperienceFlags)
+local FFlagAXEnableInventorySearch = AvatarExperienceFlags4.FFlagAXEnableInventorySearch
 
 local function createCategoryInventoryStore()
 	local categoryInventoryStore = nil
@@ -88,7 +90,10 @@ local function createCategoryInventoryStore()
 			v(v6)
 		end,
 		addResultsPage = function(p, p2: string?)
-			if FFlagAXRefetchInventoryOnUpdate and p2 ~= nil and p2 ~= signal3(false) then
+			if
+				FFlagAXRefetchInventoryOnUpdate and p2 ~= nil and p2 ~= signal3(false)
+				or FFlagAXEnableInventorySearch and p2 ~= nil and p2 ~= signal3(false)
+			then
 				return
 			end
 

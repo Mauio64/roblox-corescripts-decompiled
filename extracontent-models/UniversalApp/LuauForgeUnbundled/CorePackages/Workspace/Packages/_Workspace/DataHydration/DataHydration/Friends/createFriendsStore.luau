@@ -16,7 +16,10 @@ local FFlagPresenceRefetchTelemetryEnabled = require("@game/CorePackages/Workspa
 
 local fFlagAddFriendsPageTrustedFriendRequestSection = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags").FFlagAddFriendsPageTrustedFriendRequestSection
 local fFlagPresenceLocationType = SharedFlags.FFlagPresenceLocationType
+local fFlagFriendsStoresRealtimeListener = SharedFlags.FFlagFriendsStoresRealtimeListener
 local Requests = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Friends/Requests")
+local FriendshipNotifications = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Friends/FriendshipNotifications")
+local eventType = FriendshipNotifications.EventType
 local FindFriendsSort = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Friends/Enums/FindFriendsSort")
 local mapFriendshipStatusToEnum = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Friends/mapFriendshipStatusToEnum")
 
@@ -608,6 +611,67 @@ local function createFriendsStore()
 
 		return v20.getCachedItem(v22).status(p2)
 	end)
+
+	local function RefetchAllFriends()
+		flag = true
+
+		local fetchItem = v20.fetchItem
+		local v22 = localUserIdStore.getCurrentUserId(false)
+
+		if v22 == "" then
+			local localPlayerUserId = getLocalPlayerUserId()
+			v22 = not localPlayerUserId and "" or tostring(localPlayerUserId)
+		end
+
+		fetchItem(v22)
+	end
+
+	local function handleFriendshipNotification(data)
+		local eventType2 = data.eventType
+		local v22
+
+		if eventType2 == eventType.Requested then
+			if data.isLocalUserSender then
+				v22 = Enum.FriendStatus.FriendRequestSent
+			else
+				v22 = Enum.FriendStatus.FriendRequestReceived
+			end
+		elseif eventType2 == eventType.Created then
+			v22 = Enum.FriendStatus.Friend
+		elseif eventType2 == eventType.Destroyed or eventType2 == eventType.Declined then
+			v22 = Enum.FriendStatus.NotFriend
+		end
+
+		if v22 then
+			local otherUserId = data.otherUserId
+			v14.replaceItem(otherUserId, v22)
+
+			UpdateIsFriendsWith(otherUserId, v22 == Enum.FriendStatus.Friend)
+		end
+	end
+
+	local v22
+
+	if fFlagFriendsStoresRealtimeListener then
+		v22 = FriendshipNotifications.observe(function()
+			local currentUserId = localUserIdStore.getCurrentUserId(false)
+
+			if currentUserId ~= "" then
+				return currentUserId
+			end
+
+			local localPlayerUserId = getLocalPlayerUserId()
+
+			if localPlayerUserId then
+				return (tostring(localPlayerUserId))
+			end
+
+			return ""
+		end, handleFriendshipNotification)
+	else
+		v22 = nil
+	end
+
 	return {
 		GetOnlineFriends = function()
 			local v22 = localUserIdStore.getCurrentUserId(false)
@@ -626,14 +690,14 @@ local function createFriendsStore()
 		end,
 		RefetchOnlineFriends = function()
 			local fetchItem = v17.fetchItem
-			local v22 = localUserIdStore.getCurrentUserId(false)
+			local v23 = localUserIdStore.getCurrentUserId(false)
 
-			if v22 == "" then
+			if v23 == "" then
 				local localPlayerUserId = getLocalPlayerUserId()
-				v22 = not localPlayerUserId and "" or tostring(localPlayerUserId)
+				v23 = not localPlayerUserId and "" or tostring(localPlayerUserId)
 			end
 
-			fetchItem(v22)
+			fetchItem(v23)
 		end,
 		GetOnlineFriendsByUniverseId = function(p2)
 			local v22 = localUserIdStore.getCurrentUserId(false)
@@ -713,19 +777,7 @@ local function createFriendsStore()
 
 			v20.fetchItem(v22)
 		end,
-		RefetchAllFriends = function()
-			flag = true
-
-			local fetchItem = v20.fetchItem
-			local v22 = localUserIdStore.getCurrentUserId(false)
-
-			if v22 == "" then
-				local localPlayerUserId = getLocalPlayerUserId()
-				v22 = not localPlayerUserId and "" or tostring(localPlayerUserId)
-			end
-
-			fetchItem(v22)
-		end,
+		RefetchAllFriends = RefetchAllFriends,
 		GetIsFriendWith = function(p2)
 			return v18.getAndFetchItem(p2)
 		end,
@@ -755,19 +807,23 @@ local function createFriendsStore()
 			v19.dispose()
 			v21.dispose()
 			table.clear(computeds)
-		end,
-		_fetchOnlineFriendsAsync = function()
-			local v22 = localUserIdStore.getCurrentUserId(false)
 
-			if v22 == "" then
+			if v22 then
+				v22()
+			end
+		end,
+		_fetchOnlineFriendsAsync = function(p2)
+			local v23 = localUserIdStore.getCurrentUserId(false)
+
+			if v23 == "" then
 				local localPlayerUserId = getLocalPlayerUserId()
-				v22 = not localPlayerUserId and "" or tostring(localPlayerUserId)
+				v23 = not localPlayerUserId and "" or tostring(localPlayerUserId)
 			end
 
-			return Requests.GetOnlineFriends(v22):andThen(function(p2)
-				local v23 = applyGetOnlineFriendsResponseBody(p2)
-				v8.replaceItems({ [v22] = v23 })
-				return p2 or { data = nil }
+			return Requests.GetOnlineFriends(v23, p2):andThen(function(p3)
+				local v24 = applyGetOnlineFriendsResponseBody(p3)
+				v8.replaceItems({ [v23] = v24 })
+				return p3 or { data = nil }
 			end):catch(function(message)
 				error(message)
 			end)
@@ -777,14 +833,14 @@ local function createFriendsStore()
 				return nil
 			end
 
-			local v22 = localUserIdStore.getCurrentUserId(false)
+			local v23 = localUserIdStore.getCurrentUserId(false)
 
-			if v22 == "" then
+			if v23 == "" then
 				local localPlayerUserId = getLocalPlayerUserId()
-				v22 = not localPlayerUserId and "" or tostring(localPlayerUserId)
+				v23 = not localPlayerUserId and "" or tostring(localPlayerUserId)
 			end
 
-			local data = v17.getCachedItem(v22).data(false)
+			local data = v17.getCachedItem(v23).data(false)
 
 			if data == nil then
 				return nil
@@ -792,11 +848,11 @@ local function createFriendsStore()
 
 			local result = {}
 
-			for k, v23 in pairs(data) do
-				if v23 then
+			for k, v24 in pairs(data) do
+				if v24 then
 					table.insert(result, {
-						id = v23.id,
-						presence = v5.GetPresenceByUserId(v23.id, { skipFetch = true }).data(false)
+						id = v24.id,
+						presence = v5.GetPresenceByUserId(v24.id, { skipFetch = true }).data(false)
 					})
 				end
 			end
@@ -808,15 +864,15 @@ local function createFriendsStore()
 				return nil
 			end
 
-			local v22 = localUserIdStore.getCurrentUserId(false)
+			local v23 = localUserIdStore.getCurrentUserId(false)
 
-			if v22 == "" then
+			if v23 == "" then
 				local localPlayerUserId = getLocalPlayerUserId()
-				v22 = not localPlayerUserId and "" or tostring(localPlayerUserId)
+				v23 = not localPlayerUserId and "" or tostring(localPlayerUserId)
 			end
 
-			local data = v17.getCachedItem(v22).data(false)
-			local data2 = v20.getCachedItem(v22).data(false)
+			local data = v17.getCachedItem(v23).data(false)
+			local data2 = v20.getCachedItem(v23).data(false)
 
 			if data == nil and data2 == nil then
 				return nil
@@ -831,9 +887,9 @@ local function createFriendsStore()
 			end
 
 			if data then
-				for k, v23 in pairs(data) do
-					if v23 then
-						idSet[v23.id] = true
+				for k, v24 in pairs(data) do
+					if v24 then
+						idSet[v24.id] = true
 					end
 				end
 			end
@@ -845,41 +901,41 @@ local function createFriendsStore()
 				return
 			end
 
-			local v22 = options or {}
+			local v23 = options or {}
 
 			local storedOnlineFriendRows = {}
 
 			for k, item in pairs(items) do
 				local userId = item.userId
-				local v23 = if userId then tostring(userId) else nil
+				local v24 = if userId then tostring(userId) else nil
 
-				if not v23 then
+				if not v24 then
 					continue
 				end
 
 				local storedOnlineFriendRow = normalizeStoredOnlineFriendRow({
-					id = v23,
-					sortScore = v22[v23]
+					id = v24,
+					sortScore = v23[v24]
 				})
 
-				local v24 = normalizePresenceRawData(item)
-				storedOnlineFriendRows[v23] = storedOnlineFriendRow
-				v5.UpdateUserPresence(v23, v24, { isUpdatedRealtime = true })
-				v10.replaceItem(v23, true)
+				local v25 = normalizePresenceRawData(item)
+				storedOnlineFriendRows[v24] = storedOnlineFriendRow
+				v5.UpdateUserPresence(v24, v25, { isUpdatedRealtime = true })
+				v10.replaceItem(v24, true)
 
-				appendUserToAllFriends(v23)
-				v14.replaceItem(v23, Enum.FriendStatus.Friend)
+				appendUserToAllFriends(v24)
+				v14.replaceItem(v24, Enum.FriendStatus.Friend)
 			end
 
 			local updateItem = v8.updateItem
-			local v23 = localUserIdStore.getCurrentUserId(false)
+			local v24 = localUserIdStore.getCurrentUserId(false)
 
-			if v23 == "" then
+			if v24 == "" then
 				local localPlayerUserId = getLocalPlayerUserId()
-				v23 = not localPlayerUserId and "" or tostring(localPlayerUserId)
+				v24 = not localPlayerUserId and "" or tostring(localPlayerUserId)
 			end
 
-			updateItem(v23, storedOnlineFriendRows)
+			updateItem(v24, storedOnlineFriendRows)
 		end,
 		GetFriendshipStatus = function(p2, p3)
 			if p2 == "" then
@@ -909,20 +965,42 @@ local function createFriendsStore()
 				p5 = nil
 			end
 
-			local v22
+			local v23
 
 			if p4 and p4.isContact then
-				v22 = Requests.RequestFriendshipFromContactId(p2, p5)
+				v23 = Requests.RequestFriendshipFromContactId(p2, p5)
 			else
-				v22 = Requests.RequestFriendshipFromUserId(p2, p3, p5)
+				v23 = Requests.RequestFriendshipFromUserId(p2, p3, p5)
 			end
 
-			return v22:andThen(function()
-				local v23 = p2
+			return v23:andThen(function()
+				local v24 = p2
 				local friendRequestSent = Enum.FriendStatus.FriendRequestSent
-				v14.replaceItem(v23, friendRequestSent)
+				v14.replaceItem(v24, friendRequestSent)
 
-				UpdateIsFriendsWith(v23, friendRequestSent == Enum.FriendStatus.Friend)
+				UpdateIsFriendsWith(v24, friendRequestSent == Enum.FriendStatus.Friend)
+			end):catch(function(message)
+				local v24 = if type(message) == "table" then message.firstErrorCode else nil
+
+				if v24 ~= 5 then
+					error(message)
+					return
+				end
+
+				local v25 = p2
+				local friend = Enum.FriendStatus.Friend
+				v14.replaceItem(v25, friend)
+
+				UpdateIsFriendsWith(v25, friend == Enum.FriendStatus.Friend)
+			end)
+		end,
+		AcceptFriendRequest = function(p2)
+			return Requests.AcceptFriendRequestFromUserId(p2):andThen(function()
+				local v23 = p2
+				local friend = Enum.FriendStatus.Friend
+				v14.replaceItem(v23, friend)
+
+				UpdateIsFriendsWith(v23, friend == Enum.FriendStatus.Friend)
 			end):catch(function(message)
 				local v23 = if type(message) == "table" then message.firstErrorCode else nil
 
@@ -938,44 +1016,22 @@ local function createFriendsStore()
 				UpdateIsFriendsWith(v24, friend == Enum.FriendStatus.Friend)
 			end)
 		end,
-		AcceptFriendRequest = function(p2)
-			return Requests.AcceptFriendRequestFromUserId(p2):andThen(function()
-				local v22 = p2
-				local friend = Enum.FriendStatus.Friend
-				v14.replaceItem(v22, friend)
-
-				UpdateIsFriendsWith(v22, friend == Enum.FriendStatus.Friend)
-			end):catch(function(message)
-				local v22 = if type(message) == "table" then message.firstErrorCode else nil
-
-				if v22 ~= 5 then
-					error(message)
-					return
-				end
-
-				local v23 = p2
-				local friend = Enum.FriendStatus.Friend
-				v14.replaceItem(v23, friend)
-
-				UpdateIsFriendsWith(v23, friend == Enum.FriendStatus.Friend)
-			end)
-		end,
 		DeclineFriendRequest = function(p2)
 			return Requests.DeclineFriendRequestFromUserId(p2):andThen(function()
-				local v22 = p2
+				local v23 = p2
 				local notFriend = Enum.FriendStatus.NotFriend
-				v14.replaceItem(v22, notFriend)
+				v14.replaceItem(v23, notFriend)
 
-				UpdateIsFriendsWith(v22, notFriend == Enum.FriendStatus.Friend)
+				UpdateIsFriendsWith(v23, notFriend == Enum.FriendStatus.Friend)
 			end)
 		end,
 		Unfriend = function(p2)
 			return Requests.UnfriendTargetUserId(p2):andThen(function()
-				local v22 = p2
+				local v23 = p2
 				local notFriend = Enum.FriendStatus.NotFriend
-				v14.replaceItem(v22, notFriend)
+				v14.replaceItem(v23, notFriend)
 
-				UpdateIsFriendsWith(v22, notFriend == Enum.FriendStatus.Friend)
+				UpdateIsFriendsWith(v23, notFriend == Enum.FriendStatus.Friend)
 			end)
 		end
 	}

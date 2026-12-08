@@ -52,25 +52,31 @@ local FFlagLuaAppDismissUnlockUpsell = SharedFlags4.FFlagLuaAppDismissUnlockUpse
 local SharedFlags5 = require(parent.SharedFlags)
 local FFlagLuaAppSduiGameTileFeedback = SharedFlags5.FFlagLuaAppSduiGameTileFeedback
 local SharedFlags6 = require(parent.SharedFlags)
-local FFlagSduiGameTileDirectAction = SharedFlags6.FFlagSduiGameTileDirectAction
+local FFlagMigrateSduiButton = SharedFlags6.FFlagMigrateSduiButton
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagSduiOptionSelectorCollection = SharedFlags7.FFlagSduiOptionSelectorCollection
-
+local FFlagSduiGameTileDirectAction = SharedFlags7.FFlagSduiGameTileDirectAction
 local SharedFlags8 = require(parent.SharedFlags)
-local FFlagSduiCollectionCarouselPlaceholderItem = SharedFlags8.FFlagSduiCollectionCarouselPlaceholderItem
+local FFlagSduiOptionSelectorFeed = SharedFlags8.FFlagSduiOptionSelectorFeed
 local SharedFlags9 = require(parent.SharedFlags)
-local FFlagSduiCollectionGridRevealRows = SharedFlags9.FFlagSduiCollectionGridRevealRows
+local FFlagSduiOptionSelectorCollection = SharedFlags9.FFlagSduiOptionSelectorCollection
 local SharedFlags10 = require(parent.SharedFlags)
-local FFlagSduiIndividualFeedItemSpacing = SharedFlags10.FFlagSduiIndividualFeedItemSpacing
+local FFlagSduiCollectionGridPlaceholder = SharedFlags10.FFlagSduiCollectionGridPlaceholder
 
 local SharedFlags11 = require(parent.SharedFlags)
-local FFlagLuaAppSduiSearchAutocompleteSuggestionComponent = SharedFlags11.FFlagLuaAppSduiSearchAutocompleteSuggestionComponent
-local FFlagLuaAppHeroUnitSecondaryLabelText = require(ServerDrivenUi.FFlagLuaAppHeroUnitSecondaryLabelText)
+local FFlagSduiCollectionCarouselPlaceholderItem = SharedFlags11.FFlagSduiCollectionCarouselPlaceholderItem
 local SharedFlags12 = require(parent.SharedFlags)
-local FFlagLuaAppSduiFullBleedHero = SharedFlags12.FFlagLuaAppSduiFullBleedHero
-
+local FFlagSduiCollectionGridRevealRows = SharedFlags12.FFlagSduiCollectionGridRevealRows
 local SharedFlags13 = require(parent.SharedFlags)
-local FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint = SharedFlags13.FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint
+local FFlagSduiIndividualFeedItemSpacing = SharedFlags13.FFlagSduiIndividualFeedItemSpacing
+
+local SharedFlags14 = require(parent.SharedFlags)
+local FFlagLuaAppSduiSearchAutocompleteSuggestionComponent = SharedFlags14.FFlagLuaAppSduiSearchAutocompleteSuggestionComponent
+local FFlagLuaAppHeroUnitSecondaryLabelText = require(ServerDrivenUi.FFlagLuaAppHeroUnitSecondaryLabelText)
+local SharedFlags15 = require(parent.SharedFlags)
+local FFlagLuaAppSduiFullBleedHero = SharedFlags15.FFlagLuaAppSduiFullBleedHero
+
+local SharedFlags16 = require(parent.SharedFlags)
+local FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint = SharedFlags16.FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint
 
 local v = {}
 
@@ -149,10 +155,13 @@ function SduiComponentDefinitions.new()
 	}
 
 	local button = SduiComponentType.Button
-	local SduiSharedContent2 = require(parent.SduiSharedContent)
-	registeredComponents22[button] = {
-		component = SduiSharedContent2.SduiButton,
-		propParsers = {
+	local v4
+
+	if not FFlagMigrateSduiButton then
+		v4 = { component = 0, propParsers = 0 }
+		local SduiFoundation = require(parent.SduiFoundation)
+		v4.component = SduiFoundation.SduiButton
+		v4.propParsers = {
 			anchorPoint = parseVector2Prop_,
 			cursorType = getLuaTableEnumParser(Foundation.Enums.CursorType, "string"),
 			fillBehavior = getLuaTableEnumParser(Foundation.Enums.FillBehavior, "string"),
@@ -173,10 +182,12 @@ function SduiComponentDefinitions.new()
 			width = parseUDimProp_,
 			zIndex = parseNumberProp_
 		}
-	}
+	end
+
+	registeredComponents22[button] = v4
 
 	local collectionCarousel = SduiComponentType.CollectionCarousel
-	local v4 = {
+	local v5 = {
 		component = require(ServerDrivenUi.Content.Collections.SduiCollectionCarousel),
 		propParsers = 0
 	}
@@ -224,13 +235,23 @@ function SduiComponentDefinitions.new()
 	propParsers2.impressionEventName = parseStringProp_
 	propParsers2.skipItemImpressionsLog = parseBooleanProp_
 	propParsers2.enableHoverOverflow = parseBooleanProp_
-	v4.propParsers = propParsers2
-	registeredComponents22[collectionCarousel] = v4
+	v5.propParsers = propParsers2
+	registeredComponents22[collectionCarousel] = v5
 
 	local variableItemWidthCarousel = SduiComponentType.VariableItemWidthCarousel
 	registeredComponents22[variableItemWidthCarousel] = {
 		component = require(ServerDrivenUi.Content.Collections.SduiVariableItemWidthCarousel)
 	}
+
+	local collectionGridPlaceholder = SduiComponentType.CollectionGridPlaceholder
+	local v6
+
+	if FFlagSduiCollectionGridPlaceholder then
+		v6 = { component = 0 }
+		v6.component = require(ServerDrivenUi.Content.Collections.SduiCollectionGridPlaceholder)
+	end
+
+	registeredComponents22[collectionGridPlaceholder] = v6
 
 	local collectionCarouselPlaceholder = SduiComponentType.CollectionCarouselPlaceholder
 	registeredComponents22[collectionCarouselPlaceholder] = {
@@ -238,25 +259,45 @@ function SduiComponentDefinitions.new()
 	}
 
 	local placeholderTile = SduiComponentType.PlaceholderTile
-	local v5
+	local v7
 
 	if FFlagSduiCollectionCarouselPlaceholderItem then
-		v5 = { component = 0 }
-		local SduiSharedContent3 = require(parent.SduiSharedContent)
-		v5.component = SduiSharedContent3.SduiPlaceholderTile
+		v7 = { component = 0 }
+		local SduiSharedContent2 = require(parent.SduiSharedContent)
+		v7.component = SduiSharedContent2.SduiPlaceholderTile
 	end
 
-	registeredComponents22[placeholderTile] = v5
+	registeredComponents22[placeholderTile] = v7
 
 	local optionSelectorCollection = SduiComponentType.OptionSelectorCollection
-	local v6
+	local v8
 
 	if FFlagSduiOptionSelectorCollection then
-		v6 = { component = 0 }
-		v6.component = require(ServerDrivenUi.Content.Collections.SduiOptionSelectorCollection)
+		v8 = { component = 0 }
+		v8.component = require(ServerDrivenUi.Content.Collections.SduiOptionSelectorCollection)
 	end
 
-	registeredComponents22[optionSelectorCollection] = v6
+	registeredComponents22[optionSelectorCollection] = v8
+
+	local optionSelectorRow = SduiComponentType.OptionSelectorRow
+	local v9
+
+	if FFlagSduiOptionSelectorFeed then
+		v9 = { component = 0 }
+		v9.component = require(ServerDrivenUi.Content.Collections.SduiOptionSelectorRow)
+	end
+
+	registeredComponents22[optionSelectorRow] = v9
+
+	local optionSelectorFeed = SduiComponentType.OptionSelectorFeed
+	local v10
+
+	if FFlagSduiOptionSelectorFeed then
+		v10 = { component = 0 }
+		v10.component = require(ServerDrivenUi.Content.Collections.SduiOptionSelectorFeed)
+	end
+
+	registeredComponents22[optionSelectorFeed] = v10
 
 	local collectionGrid = SduiComponentType.CollectionGrid
 	registeredComponents22[collectionGrid] = {
@@ -287,14 +328,14 @@ function SduiComponentDefinitions.new()
 	}
 
 	local revealRowsButtonWithDivider = SduiComponentType.RevealRowsButtonWithDivider
-	local v7
+	local v11
 
 	if FFlagSduiCollectionGridRevealRows then
-		v7 = { component = 0 }
-		v7.component = require(ServerDrivenUi.Content.Collections.SduiRevealRowsButtonWithDivider)
+		v11 = { component = 0 }
+		v11.component = require(ServerDrivenUi.Content.Collections.SduiRevealRowsButtonWithDivider)
 	end
 
-	registeredComponents22[revealRowsButtonWithDivider] = v7
+	registeredComponents22[revealRowsButtonWithDivider] = v11
 
 	local dialog = SduiComponentType.Dialog
 	registeredComponents22[dialog] = {
@@ -345,14 +386,14 @@ function SduiComponentDefinitions.new()
 	registeredComponents22[SduiComponentType.Fragment] = { component = React.Fragment }
 
 	local fullBleedHero = SduiComponentType.FullBleedHero
-	local v8
+	local v12
 
 	if FFlagLuaAppSduiFullBleedHero then
-		v8 = { component = 0 }
-		v8.component = require(ServerDrivenUi.Content.SduiFullBleedHero)
+		v12 = { component = 0 }
+		v12.component = require(ServerDrivenUi.Content.SduiFullBleedHero)
 	end
 
-	registeredComponents22[fullBleedHero] = v8
+	registeredComponents22[fullBleedHero] = v12
 
 	local gameTileActiveFriendsFooter = SduiComponentType.GameTileActiveFriendsFooter
 	registeredComponents22[gameTileActiveFriendsFooter] = {
@@ -398,9 +439,9 @@ function SduiComponentDefinitions.new()
 	}
 
 	local image = SduiComponentType.Image
-	local SduiSharedContent3 = require(parent.SduiSharedContent)
+	local SduiSharedContent2 = require(parent.SduiSharedContent)
 	registeredComponents22[image] = {
-		component = SduiSharedContent3.SduiImage,
+		component = SduiSharedContent2.SduiImage,
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
 			aspectRatio = parseNumberProp_,
@@ -440,9 +481,9 @@ function SduiComponentDefinitions.new()
 	}
 
 	local playButton = SduiComponentType.PlayButton
-	local SduiSharedContent4 = require(parent.SduiSharedContent)
+	local SduiSharedContent3 = require(parent.SduiSharedContent)
 	registeredComponents22[playButton] = {
-		component = SduiSharedContent4.SduiPlayButton,
+		component = SduiSharedContent3.SduiPlayButton,
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
 			layoutOrder = parseIntegerProp_,
@@ -455,7 +496,7 @@ function SduiComponentDefinitions.new()
 	}
 
 	local sectionHeader = SduiComponentType.SectionHeader
-	local v9 = {
+	local v13 = {
 		component = require(ServerDrivenUi.Content.SduiSectionHeader),
 		propParsers = 0
 	}
@@ -517,19 +558,19 @@ function SduiComponentDefinitions.new()
 	propParsers3.titleText = parseStringProp_
 	propParsers3.verticalGap = parseNumberProp_
 	propParsers3.allowInteractionForDirectionalInput = parseBooleanProp_
-	v9.propParsers = propParsers3
-	registeredComponents22[sectionHeader] = v9
+	v13.propParsers = propParsers3
+	registeredComponents22[sectionHeader] = v13
 
 	local searchAutocompleteSuggestion = SduiComponentType.SearchAutocompleteSuggestion
-	local v10
+	local v14
 
 	if FFlagLuaAppSduiSearchAutocompleteSuggestionComponent then
-		v10 = { component = 0, propInterface = 0 }
-		v10.component = require(ServerDrivenUi.Content.SduiSearchAutocompleteSuggestion)
-		v10.propInterface = { title = t.string, isRich = t.optional(t.boolean) }
+		v14 = { component = 0, propInterface = 0 }
+		v14.component = require(ServerDrivenUi.Content.SduiSearchAutocompleteSuggestion)
+		v14.propInterface = { title = t.string, isRich = t.optional(t.boolean) }
 	end
 
-	registeredComponents22[searchAutocompleteSuggestion] = v10
+	registeredComponents22[searchAutocompleteSuggestion] = v14
 
 	local seeAllTile = SduiComponentType.SeeAllTile
 	local GameCollections = require(parent.GameCollections)
@@ -568,9 +609,9 @@ function SduiComponentDefinitions.new()
 	}
 
 	local text = SduiComponentType.Text
-	local SduiSharedContent5 = require(parent.SduiSharedContent)
+	local SduiSharedContent4 = require(parent.SduiSharedContent)
 	registeredComponents22[text] = {
-		component = SduiSharedContent5.SduiText,
+		component = SduiSharedContent4.SduiText,
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
 			aspectRatio = parseNumberProp_,
@@ -647,7 +688,7 @@ function SduiComponentDefinitions.new()
 	}
 
 	local tile = SduiComponentType.Tile
-	local v11 = {
+	local v15 = {
 		component = require(ServerDrivenUi.Content.SduiTile),
 		propParsers = 0
 	}
@@ -699,8 +740,8 @@ function SduiComponentDefinitions.new()
 		focusNavigationEventName = parseStringProp_,
 		keyCode = getEngineEnumParser(Enum.KeyCode)
 	}
-	v11.propParsers = propParsers4
-	registeredComponents22[tile] = v11
+	v15.propParsers = propParsers4
+	registeredComponents22[tile] = v15
 
 	local tileFooter = SduiComponentType.TileFooter
 	registeredComponents22[tileFooter] = {
@@ -732,9 +773,9 @@ function SduiComponentDefinitions.new()
 	}
 
 	local view = SduiComponentType.View
-	local SduiSharedContent6 = require(parent.SduiSharedContent)
+	local SduiSharedContent5 = require(parent.SduiSharedContent)
 	registeredComponents22[view] = {
-		component = SduiSharedContent6.SduiView,
+		component = SduiSharedContent5.SduiView,
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
 			aspectRatio = parseNumberProp_,
@@ -778,14 +819,14 @@ function SduiComponentDefinitions.new()
 
 	local _registeredComponents = v3._registeredComponents
 	local gameTile = SduiComponentType.GameTile
-	local v12 = {
+	local v16 = {
 		component = require(ServerDrivenUi.Content.SduiGameTile),
 		propParsers = 0,
 		propInterface = 0
 	}
 	local join = Cryo.Dictionary.join
 	local propParsers = v3._registeredComponents[SduiComponentType.Tile].propParsers
-	local v13 = {
+	local v17 = {
 		universeId = parseStringProp_,
 		placeId = parseStringProp_,
 		collectionId = nil,
@@ -802,38 +843,38 @@ function SduiComponentDefinitions.new()
 		collectionId = parseStringProp_
 	end
 
-	v13.collectionId = collectionId
+	v17.collectionId = collectionId
 	local hiddenStateComponent
 
 	if FFlagLuaAppSduiGameTileFeedback then
 		hiddenStateComponent = parseLazyUiComponentProp_
 	end
 
-	v13.hiddenStateComponent = hiddenStateComponent
+	v17.hiddenStateComponent = hiddenStateComponent
 	local overflowMenuComponent
 
 	if FFlagLuaAppSduiGameTileFeedback then
 		overflowMenuComponent = parseLazyUiComponentProp_
 	end
 
-	v13.overflowMenuComponent = overflowMenuComponent
+	v17.overflowMenuComponent = overflowMenuComponent
 	local directActionComponent
 
 	if FFlagSduiGameTileDirectAction then
 		directActionComponent = parseLazyUiComponentProp_
 	end
 
-	v13.directActionComponent = directActionComponent
-	v13.disableHoldToPlay = parseBooleanProp_
-	v13.ratingText = parseStringProp_
-	v13.playerCount = parseNumberProp_
-	v12.propParsers = join(propParsers, v13)
+	v17.directActionComponent = directActionComponent
+	v17.disableHoldToPlay = parseBooleanProp_
+	v17.ratingText = parseStringProp_
+	v17.playerCount = parseNumberProp_
+	v16.propParsers = join(propParsers, v17)
 
-	v12.propInterface = {
+	v16.propInterface = {
 		universeId = t.union(t.string, t.number),
 		placeId = t.union(t.string, t.number)
 	}
-	_registeredComponents[gameTile] = v12
+	_registeredComponents[gameTile] = v16
 
 	if FFlagLuaAppSduiGameTileFeedback then
 		local registeredComponents2 = v3._registeredComponents
@@ -846,7 +887,7 @@ function SduiComponentDefinitions.new()
 	if FFlagSduiEnableHeroUnitBottomRow then
 		local registeredComponents2 = v3._registeredComponents
 		local heroUnitBottomRow = SduiComponentType.HeroUnitBottomRow
-		local v14 = {
+		local v18 = {
 			component = require(ServerDrivenUi.Content.SduiHeroUnitBottomRow),
 			propParsers = 0
 		}
@@ -867,15 +908,15 @@ function SduiComponentDefinitions.new()
 
 		propParsers5.secondaryLabelText = secondaryLabelText
 		propParsers5.rightLabelContent = parseUiComponentProp_
-		v14.propParsers = propParsers5
-		registeredComponents2[heroUnitBottomRow] = v14
+		v18.propParsers = propParsers5
+		registeredComponents2[heroUnitBottomRow] = v18
 	end
 
 	local registeredComponents2 = v3._registeredComponents
 	local chip = SduiComponentType.Chip
-	local SduiSharedContent7 = require(parent.SduiSharedContent)
+	local SduiSharedContent6 = require(parent.SduiSharedContent)
 	registeredComponents2[chip] = {
-		component = SduiSharedContent7.SduiChip,
+		component = SduiSharedContent6.SduiChip,
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
 			layoutOrder = parseIntegerProp_,
@@ -901,9 +942,9 @@ function SduiComponentDefinitions.new()
 
 	local registeredComponents3 = v3._registeredComponents
 	local dualActionChip = SduiComponentType.DualActionChip
-	local SduiSharedContent8 = require(parent.SduiSharedContent)
+	local SduiSharedContent7 = require(parent.SduiSharedContent)
 	registeredComponents3[dualActionChip] = {
-		component = SduiSharedContent8.SduiDualActionChip,
+		component = SduiSharedContent7.SduiDualActionChip,
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
 			layoutOrder = parseIntegerProp_,
@@ -1013,8 +1054,8 @@ function SduiComponentDefinitions.new()
 
 	local registeredComponents12 = v3._registeredComponents
 	local verticalFeed = SduiComponentType.VerticalFeed
-	local SduiSharedContent9 = require(parent.SduiSharedContent)
-	local v14 = { component = SduiSharedContent9.SduiVerticalFeed, propParsers = 0 }
+	local SduiSharedContent8 = require(parent.SduiSharedContent)
+	local v18 = { component = SduiSharedContent8.SduiVerticalFeed, propParsers = 0 }
 	local propParsers5 = {
 		layoutOrder = parseIntegerProp_,
 		feedItems = getArrayMetatableParser(parseLazyUiComponentProp_),
@@ -1050,8 +1091,8 @@ function SduiComponentDefinitions.new()
 	propParsers5.stickyBackgroundStyle = parseColorTokenProp_
 	propParsers5.stickyContentTag = parseStringProp_
 	propParsers5.backgroundStyle = parseColorTokenProp_
-	v14.propParsers = propParsers5
-	registeredComponents12[verticalFeed] = v14
+	v18.propParsers = propParsers5
+	registeredComponents12[verticalFeed] = v18
 
 	local registeredComponents13 = v3._registeredComponents
 	local badgeTile = SduiComponentType.BadgeTile
@@ -1065,9 +1106,9 @@ function SduiComponentDefinitions.new()
 
 	local registeredComponents14 = v3._registeredComponents
 	local badge = SduiComponentType.Badge
-	local SduiSharedContent10 = require(parent.SduiSharedContent)
+	local SduiSharedContent9 = require(parent.SduiSharedContent)
 	registeredComponents14[badge] = {
-		component = SduiSharedContent10.SduiBadge,
+		component = SduiSharedContent9.SduiBadge,
 		propParsers = {
 			anchorPoint = parseVector2Prop_,
 			layoutOrder = parseIntegerProp_,
@@ -1088,9 +1129,9 @@ function SduiComponentDefinitions.new()
 
 	local registeredComponents16 = v3._registeredComponents
 	local infoTable = SduiComponentType.InfoTable
-	local SduiSharedContent11 = require(parent.SduiSharedContent)
+	local SduiSharedContent10 = require(parent.SduiSharedContent)
 	registeredComponents16[infoTable] = {
-		component = SduiSharedContent11.SduiInfoTable,
+		component = SduiSharedContent10.SduiInfoTable,
 		propParsers = {
 			layoutOrder = parseIntegerProp_,
 			gridTag = parseStringProp_,
@@ -1122,9 +1163,9 @@ function SduiComponentDefinitions.new()
 
 	local registeredComponents18 = v3._registeredComponents
 	local expandableText = SduiComponentType.ExpandableText
-	local SduiSharedContent12 = require(parent.SduiSharedContent)
+	local SduiSharedContent11 = require(parent.SduiSharedContent)
 	registeredComponents18[expandableText] = {
-		component = SduiSharedContent12.SduiExpandableText,
+		component = SduiSharedContent11.SduiExpandableText,
 		propParsers = {
 			layoutOrder = parseIntegerProp_,
 			text = parseStringProp_,
@@ -1142,9 +1183,9 @@ function SduiComponentDefinitions.new()
 
 	local registeredComponents19 = v3._registeredComponents
 	local overflowMenu = SduiComponentType.OverflowMenu
-	local SduiSharedContent13 = require(parent.SduiSharedContent)
-	local v15 = {
-		component = SduiSharedContent13.SduiOverflowMenu,
+	local SduiSharedContent12 = require(parent.SduiSharedContent)
+	local v19 = {
+		component = SduiSharedContent12.SduiOverflowMenu,
 		propParsers = 0,
 		propInterface = 0
 	}
@@ -1170,10 +1211,10 @@ function SduiComponentDefinitions.new()
 	end
 
 	propParsers6.items = items
-	v15.propParsers = propParsers6
+	v19.propParsers = propParsers6
 
-	v15.propInterface = { items = t.table }
-	registeredComponents19[overflowMenu] = v15
+	v19.propInterface = { items = t.table }
+	registeredComponents19[overflowMenu] = v19
 
 	if FFlagLuaAppDismissUnlockUpsell then
 		local registeredComponents20 = v3._registeredComponents

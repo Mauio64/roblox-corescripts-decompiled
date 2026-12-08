@@ -87,9 +87,17 @@ local FFlagEnableGameJoinEarlyAccess = SharedFlags9.FFlagEnableGameJoinEarlyAcce
 local SharedFlags10 = require(parent.SharedFlags)
 local FFlagLuaAppLaunchWhenLoadingForce = SharedFlags10.FFlagLuaAppLaunchWhenLoadingForce
 local SharedFlags11 = require(parent.SharedFlags)
-local FFlagLuaAppDemoModePlayButtonTelemetry = SharedFlags11.FFlagLuaAppDemoModePlayButtonTelemetry
+local FFlagLuaAppPlayButtonPrivatePT = SharedFlags11.FFlagLuaAppPlayButtonPrivatePT
 local SharedFlags12 = require(parent.SharedFlags)
-local FFlagLuaAppPlayButtonPrivatePT = SharedFlags12.FFlagLuaAppPlayButtonPrivatePT
+local FFlagBuildExperienceUnreadService = SharedFlags12.FFlagBuildExperienceUnreadService
+local CreatorAgentChat
+
+if FFlagBuildExperienceUnreadService then
+	CreatorAgentChat = require(parent.DataHydration.CreatorAgentChat)
+else
+	CreatorAgentChat = nil
+end
+
 local SharedFlags13 = require(parent.SharedFlags)
 local FFlagLuaAppPrivatePlaytestEarlyTesting = SharedFlags13.FFlagLuaAppPrivatePlaytestEarlyTesting
 
@@ -109,6 +117,13 @@ if FFlagLuaAppCloudClientPlayButtonOffer then
 	usePlayButtonLaunchWithCloudClientOffer = require(GamePlayButton.PlayButtonLaunchChecks.usePlayButtonLaunchWithCloudClientOffer)
 else
 	usePlayButtonLaunchWithCloudClientOffer = nil
+end
+
+local function acknowledgePlaytestLaunch(universeId) -- 3 equivalent calls inferred from this helper
+	CreatorAgentChat.getUnreadStore(false).acknowledge({
+		kind = "playtest",
+		universeId = tostring(universeId)
+	})
 end
 
 return function(universeId, referralSource, ctx, _, p, p2, p3, flag: boolean?)
@@ -214,23 +229,11 @@ return function(universeId, referralSource, ctx, _, p, p2, p3, flag: boolean?)
 
 		if game:GetEngineFeature("VoiceChatSupported") then
 			v17 = function()
-				local v18
-
-				if FFlagLuaAppDemoModePlayButtonTelemetry then
-					v18 = p5
-				end
-
-				v16(p4, v18)
+				v16(p4, p5)
 			end
 		else
 			v17 = function()
-				local v18
-
-				if FFlagLuaAppDemoModePlayButtonTelemetry then
-					v18 = p5
-				end
-
-				v15(p4, v18)
+				v15(p4, p5)
 			end
 		end
 
@@ -267,10 +270,6 @@ return function(universeId, referralSource, ctx, _, p, p2, p3, flag: boolean?)
 			end
 
 			if v22 and callback ~= nil then
-				if not FFlagLuaAppDemoModePlayButtonTelemetry then
-					p4 = nil
-				end
-
 				callback(p4)
 			end
 		end, { v10, p, universeId })
@@ -315,9 +314,15 @@ return function(universeId, referralSource, ctx, _, p, p2, p3, flag: boolean?)
 				local privatePlaytestInfo = v8 and v8.privatePlaytestInfo or nil
 
 				if playButtonState == PlayButtonStates.ActionNeeded and privatePlaytestInfo ~= nil then
+					if FFlagBuildExperienceUnreadService then
+						acknowledgePlaytestLaunch(universeId) -- inferred equivalent call
+					end
+
 					v20(p4, "PlaytestPlayButtonClick")
 
 					return
+				elseif FFlagBuildExperienceUnreadService and privatePlaytestInfo ~= nil then
+					acknowledgePlaytestLaunch(universeId) -- inferred equivalent call
 				end
 			end
 
@@ -377,12 +382,12 @@ return function(universeId, referralSource, ctx, _, p, p2, p3, flag: boolean?)
 				end)
 			end
 		elseif playButtonState == PlayButtonStates.DemoMode then
-			if FFlagLuaAppDemoModePlayButtonTelemetry then
-				v17(p4, "DemoPlayButtonClick")
-			else
-				v17(p4)
-			end
+			v17(p4, "DemoPlayButtonClick")
 		elseif FFlagLuaAppPlayButtonPrivatePTEnableDualButton and playButtonState == PlayButtonStates.Playtest then
+			if FFlagBuildExperienceUnreadService then
+				acknowledgePlaytestLaunch(universeId) -- inferred equivalent call
+			end
+
 			v20(p4, "PlaytestPlayButtonClick")
 		elseif playButtonState == PlayButtonStates.FiatPaidAccess then
 			if rootPlaceId and v7 and v7.fiatBasePriceId then

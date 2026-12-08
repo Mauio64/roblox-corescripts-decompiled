@@ -1,3 +1,8 @@
+local parent = script:FindFirstAncestor("BuildExperience").Parent
+
+local SharedFlags = require(parent.SharedFlags)
+local FFlagBuildExperienceWorldJoystick = SharedFlags.FFlagBuildExperienceWorldJoystick
+
 local function toScreenPoint(p) -- 3 equivalent calls inferred from this helper
 	return Vector2.new(p.Position.X, p.Position.Y)
 end
@@ -55,6 +60,10 @@ local function createViewerWorldPicker(data)
 					pick(input) -- inferred equivalent call
 				end
 			elseif input.UserInputType == Enum.UserInputType.Touch then
+				if FFlagBuildExperienceWorldJoystick and gameProcessed then
+					return
+				end
+
 				local isGesture = gameProcessed or data.isBlocked() or next(v) ~= nil
 
 				for _, v2 in v do

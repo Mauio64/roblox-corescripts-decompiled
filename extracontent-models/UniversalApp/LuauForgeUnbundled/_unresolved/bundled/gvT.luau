@@ -1,14 +1,15 @@
-local fFlagEnableLuaAccountSwitch = require("@luauforge/bundled/gva").FFlagEnableLuaAccountSwitch
+local HttpService = game:GetService("HttpService")
+local url = require("@luauforge/bundled/gvU").Url
 
-return {
-	isAccountPickerEnabled = function(p2): boolean
-		return p2.isAccountPickerEnabled == true
-	end,
-	isAccountSwitcherEnabled = function(p2): boolean
-		if fFlagEnableLuaAccountSwitch == true then
-			return p2.isAccountSwitcherEnabled == true
-		end
+require("@luauforge/bundled/gvV")
 
-		return false
-	end
-}
+function LUAUWEAVE_MODULE_GLOBALS_gvT_getInitializeLoginUrl()
+	return string.format("%sv1/identity/initialize-login", url.AUTH_URL)
+end
+
+return function(callback, p2)
+	local jsonEncode = HttpService:JSONEncode(p2)
+	return callback(LUAUWEAVE_MODULE_GLOBALS_gvT_getInitializeLoginUrl(), "POST", {
+		postBody = jsonEncode
+	})
+end

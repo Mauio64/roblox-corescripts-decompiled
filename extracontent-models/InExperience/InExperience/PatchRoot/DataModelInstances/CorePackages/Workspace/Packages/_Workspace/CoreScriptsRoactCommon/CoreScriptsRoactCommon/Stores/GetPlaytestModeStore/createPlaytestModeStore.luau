@@ -19,7 +19,6 @@ local PlaytestModeAnalytics = require(CoreScriptsRoactCommon.Analytics.PlaytestM
 local BuildModeLaunch = require(parent.BuildExperiencePlaytestLaunch.BuildModeLaunch)
 
 local defineFastFlag = game:DefineFastFlag("DebugEnablePlaytestMode", false)
-local FFlagAddPlaytestModeAnalytics = require(CoreScriptsRoactCommon.Flags.FFlagAddPlaytestModeAnalytics)
 local FFlagPlaytestModeExcludeBuildMode = require(CoreScriptsRoactCommon.Flags.FFlagPlaytestModeExcludeBuildMode)
 local FFlagPlaytestModeExcludeStudio = require(CoreScriptsRoactCommon.Flags.FFlagPlaytestModeExcludeStudio)
 local FFlagPlaytestModeIncludeTeamTest = require(CoreScriptsRoactCommon.Flags.FFlagPlaytestModeIncludeTeamTest)
@@ -73,30 +72,26 @@ return function()
 			end
 
 			if FFlagPlaytestModeIncludeTeamTest and RunService:IsTeamTest() then
-				if FFlagAddPlaytestModeAnalytics then
-					if RunService:IsStudio() then
-						PlaytestModeAnalytics.logPlaytestModeEnabled("studio_team_test")
-					else
-						PlaytestModeAnalytics.logPlaytestModeEnabled("team_test_server")
-					end
+				if RunService:IsStudio() then
+					PlaytestModeAnalytics.logPlaytestModeEnabled("studio_team_test")
+				else
+					PlaytestModeAnalytics.logPlaytestModeEnabled("team_test_server")
 				end
 
 				return true
-			elseif computed(p) then
-				if FFlagAddPlaytestModeAnalytics then
-					PlaytestModeAnalytics.logPlaytestModeEnabled("private_playtester")
-				end
-
-				return true
-			elseif signal(p) and computed2(p) and not (FFlagPlaytestModeExcludeStudio and RunService:IsStudio()) then
-				if FFlagAddPlaytestModeAnalytics then
-					PlaytestModeAnalytics.logPlaytestModeEnabled("private_game")
-				end
-
-				return true
-			else
-				return false
 			end
+
+			if computed(p) then
+				PlaytestModeAnalytics.logPlaytestModeEnabled("private_playtester")
+				return true
+			end
+
+			if signal(p) and computed2(p) and not (FFlagPlaytestModeExcludeStudio and RunService:IsStudio()) then
+				PlaytestModeAnalytics.logPlaytestModeEnabled("private_game")
+				return true
+			end
+
+			return false
 		end),
 		getIsPrivatePlaytester = 0,
 		setHasEditAccess = 0,

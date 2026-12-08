@@ -1,9 +1,9 @@
 local Rodux = require("@game/CorePackages/Workspace/Packages/Rodux")
-local getDeepValue = require("@luauforge/bundled/erJ").SocialLibraries.config({}).Dictionary.getDeepValue
+local getDeepValue = require("@luauforge/bundled/eBS").SocialLibraries.config({}).Dictionary.getDeepValue
 
 local Cryo = require("@game/CorePackages/Workspace/Packages/Cryo")
 
-local module3 = require("@luauforge/bundled/erL")
+local module3 = require("@luauforge/bundled/eBU")
 
 return Rodux.createReducer({}, {
 	[module3.GetFriendRequests.Succeeded.name] = function(options, p2)

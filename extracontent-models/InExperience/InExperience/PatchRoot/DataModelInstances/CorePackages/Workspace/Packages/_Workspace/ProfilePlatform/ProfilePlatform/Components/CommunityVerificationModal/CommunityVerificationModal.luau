@@ -38,18 +38,34 @@ local useNavigation = Navigation.useNavigation
 local getProfilePlatform = require(ProfilePlatform.Networking.getProfilePlatform)
 local useProfileWrapperContext = require(ProfilePlatform.Contexts.useProfileWrapperContext)
 local getAvailableCommunityComponents = require(ProfilePlatform.Hooks.getAvailableCommunityComponents)
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagEnableGroupHeader = SharedFlags2.FFlagEnableGroupHeader
 
-return function()
+return function(p)
 	local v = useStyle()
 	local v2 = useDispatch()
 	local v3 = useNavigation()
-	local v4 = useProfileWrapperContext()
+	local profileType, profileId
+
+	if FFlagEnableGroupHeader then
+		profileType = nil
+		profileId = nil
+	else
+		local v4 = useProfileWrapperContext()
+		profileType = v4.profileType
+		profileId = v4.profileId
+	end
+
 	local screenSize = useScreenSize()
+	local onClose
 
-	local profileType = v4.profileType
-	local profileId = v4.profileId
+	if FFlagEnableGroupHeader then
+		onClose = p.onClose
+	else
+		onClose = nil
+	end
 
-	local v5 = useLocalization({
+	local v4 = useLocalization({
 		continue = TextKeys.Continue,
 		cancel = TextKeys.Cancel,
 		verificationRequired = TextKeys.VerificationRequired,
@@ -57,48 +73,60 @@ return function()
 		contentTextMedium = TextKeys.ContentTextMedium,
 		contentTextLow = TextKeys.ContentTextLow
 	})
+	local v5
 
-	local v6 = useNavigationProps(function(_, p)
-		return { disabledReason = p.disabledReason }
-	end)
+	if FFlagEnableGroupHeader then
+		v5 = { disabledReason = p.disabledReason }
+	else
+		v5 = useNavigationProps(function(_, p2)
+			return { disabledReason = p2.disabledReason }
+		end)
+	end
 
 	local onActivated = React.useCallback(function()
-		local v7 = {
+		local v6 = {
 			name = AppPage.GenericWebPage,
 			detail = urlBuilder.static.settings.account(),
 			extraProps = {
-				title = v5.verificationRequired,
+				title = v4.verificationRequired,
 				onClose = function()
 					v3.goBack()
-					v2(getProfilePlatform.API({
-						profileType = profileType,
-						profileId = profileId,
-						components = getAvailableCommunityComponents(),
-						includeComponentOrdering = true
-					}))
+
+					if FFlagEnableGroupHeader then
+						if onClose then
+							onClose()
+						end
+					else
+						v2(getProfilePlatform.API({
+							profileType = profileType,
+							profileId = profileId,
+							components = getAvailableCommunityComponents(),
+							includeComponentOrdering = true
+						}))
+					end
 				end
 			}
 		}
 
 		if FFlagSignalsNavP3Dispatch then
-			navigationCommands.down(navigationCommands.fromLegacyPage(v7))
+			navigationCommands.down(navigationCommands.fromLegacyPage(v6))
 		else
-			v2(NavigateDown(v7))
+			v2(NavigateDown(v6))
 		end
-	end, { v2, v5, v3 })
+	end, { v2, v4, v3, onClose })
 
 	local onActivated2 = React.useCallback(function()
 		v3.goBack()
 	end, { v3 })
 
-	local v7 = {
-		[Enums.DisabledReasons.InsufficientVerificationLevelHigh] = v5.contentTextHigh,
-		[Enums.DisabledReasons.InsufficientVerificationLevelMedium] = v5.contentTextMedium,
-		[Enums.DisabledReasons.InsufficientVerificationLevelLow] = v5.contentTextLow
+	local v6 = {
+		[Enums.DisabledReasons.InsufficientVerificationLevelHigh] = v4.contentTextHigh,
+		[Enums.DisabledReasons.InsufficientVerificationLevelMedium] = v4.contentTextMedium,
+		[Enums.DisabledReasons.InsufficientVerificationLevelLow] = v4.contentTextLow
 	}
 
 	return React.createElement(InteractiveAlert, {
-		title = v5.verificationRequired,
+		title = v4.verificationRequired,
 		screenSize = screenSize,
 		middleContent = function()
 			return React.createElement("Frame", {
@@ -107,7 +135,7 @@ return function()
 			}, {
 				Content = React.createElement(StyledTextLabel, {
 					layoutOrder = 1,
-					text = v7[v6.disabledReason],
+					text = v6[v5.disabledReason],
 					fontStyle = v.Font.Body,
 					colorStyle = v.Theme.TextDefault,
 					size = UDim2.fromScale(1, 0),
@@ -120,11 +148,11 @@ return function()
 			buttons = {
 				{
 					buttonType = ButtonType.Secondary,
-					props = { onActivated = onActivated2, text = v5.cancel }
+					props = { onActivated = onActivated2, text = v4.cancel }
 				},
 				{
 					buttonType = ButtonType.PrimarySystem,
-					props = { onActivated = onActivated, text = v5.continue }
+					props = { onActivated = onActivated, text = v4.continue }
 				}
 			},
 			forcedFillDirection = Enum.FillDirection.Horizontal

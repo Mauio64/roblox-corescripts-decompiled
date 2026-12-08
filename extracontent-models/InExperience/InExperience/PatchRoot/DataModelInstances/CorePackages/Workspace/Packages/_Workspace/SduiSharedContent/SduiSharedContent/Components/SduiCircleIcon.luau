@@ -6,7 +6,8 @@ local useTokens = Foundation.Hooks.useTokens
 require(parent.SduiCompat)
 
 local SduiView = require(script.Parent.SduiView)
-local SduiIcon = require(script.Parent.SduiIcon)
+local SduiFoundation = require(parent.SduiFoundation)
+local SduiIcon = SduiFoundation.SduiIcon
 
 local function SduiCircleIcon(props)
 	local v = useTokens()

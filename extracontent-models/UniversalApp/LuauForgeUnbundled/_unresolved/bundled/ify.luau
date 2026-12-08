@@ -1,1 +1,1 @@
-return (require("@luauforge/bundled/ifz"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Style/Style"))

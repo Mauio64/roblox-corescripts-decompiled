@@ -1,5 +1,6 @@
-local module = require("@luauforge/deferred/esR")
-
-local module2 = require("@luauforge/deferred/esU")
-
-return module.createComputed(module2)
+return {
+	NextPostsLoading = "NextPostsLoading",
+	PostsNotFound = "PostsNotFound",
+	PostsNotLoaded = "PostsNotLoaded",
+	PreviousPostsLoading = "PreviousPostsLoading"
+}

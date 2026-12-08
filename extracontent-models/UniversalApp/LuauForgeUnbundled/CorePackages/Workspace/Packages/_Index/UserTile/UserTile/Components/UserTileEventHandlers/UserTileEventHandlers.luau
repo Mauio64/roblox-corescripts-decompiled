@@ -4,8 +4,6 @@ local ReactFocusNavigation = require("@game/CorePackages/Workspace/Packages/_Wor
 local InputHandlers = require("@game/CorePackages/Workspace/Packages/_Workspace/UserTile/InputHandlers")
 require("@game/CorePackages/Workspace/Packages/_Workspace/UserTile/FocusNavigationUtils")
 
-local fFlagUserSearchCancelTileActivationOnHoldIntent = require("@game/CorePackages/Workspace/Packages/_Workspace/UserTile/SharedFlags").FFlagUserSearchCancelTileActivationOnHoldIntent
-
 local v5 = { primary = Enum.KeyCode.ButtonA, secondary = Enum.KeyCode.ButtonX }
 
 local function UserTileEventHandlers(props)
@@ -18,10 +16,10 @@ local function UserTileEventHandlers(props)
 	local v6 = React.useCallback(function(current)
 		ref.current = current
 
-		if fFlagUserSearchCancelTileActivationOnHoldIntent and props.setDisabledForHold then
+		if props.setDisabledForHold then
 			props.setDisabledForHold(current)
 		end
-	end, fFlagUserSearchCancelTileActivationOnHoldIntent and { props.setDisabledForHold } or {})
+	end, { props.setDisabledForHold })
 
 	local v7, v8 = React.useMemo(function()
 		if buttons then
@@ -67,7 +65,7 @@ local function UserTileEventHandlers(props)
 
 	local v15 = ReactFocusNavigation.useEventHandlerMap(v13, v14)
 
-	local function fn()
+	React.useEffect(function()
 		if v15 and tileRef then
 			v15(tileRef.current)
 		end
@@ -75,23 +73,38 @@ local function UserTileEventHandlers(props)
 		return function()
 			v15(nil)
 		end
-	end
+	end, { v15, tileRef })
 
-	React.useEffect(fn, { v15, if fFlagUserSearchCancelTileActivationOnHoldIntent then tileRef else nil })
+	React.useEffect(function()
+		if not tileRef then
+			return
+		end
 
-	if fFlagUserSearchCancelTileActivationOnHoldIntent then
-		React.useEffect(function()
-			if not tileRef then
+		local current = tileRef.current
+
+		if not current then
+			return
+		end
+
+		local function clearHoldGuard()
+			if not ref.current then
 				return
 			end
 
-			local current = tileRef.current
+			ref.current = false
 
-			if not current then
-				return
+			if props.setDisabledForHold then
+				props.setDisabledForHold(false)
 			end
+		end
+		local selectionLostConnection = current.SelectionLost:Connect(clearHoldGuard)
+		local inputBeganConnection = current.InputBegan:Connect(function(input)
+			local userInputType = input.UserInputType
+			local v16 = userInputType == Enum.UserInputType.MouseButton1
+				or userInputType == Enum.UserInputType.Touch
+			local v17 = input.KeyCode == v5.primary
 
-			local function clearHoldGuard()
+			if input.UserInputState == Enum.UserInputState.Begin and (v16 or v17) then
 				if not ref.current then
 					return
 				end
@@ -102,31 +115,12 @@ local function UserTileEventHandlers(props)
 					props.setDisabledForHold(false)
 				end
 			end
-			local selectionLostConnection = current.SelectionLost:Connect(clearHoldGuard)
-			local inputBeganConnection = current.InputBegan:Connect(function(input)
-				local userInputType = input.UserInputType
-				local v18 = userInputType == Enum.UserInputType.MouseButton1
-					or userInputType == Enum.UserInputType.Touch
-				local v19 = input.KeyCode == v5.primary
-
-				if input.UserInputState == Enum.UserInputState.Begin and (v18 or v19) then
-					if not ref.current then
-						return
-					end
-
-					ref.current = false
-
-					if props.setDisabledForHold then
-						props.setDisabledForHold(false)
-					end
-				end
-			end)
-			return function()
-				selectionLostConnection:Disconnect()
-				inputBeganConnection:Disconnect()
-			end
-		end, { props.setDisabledForHold, tileRef })
-	end
+		end)
+		return function()
+			selectionLostConnection:Disconnect()
+			inputBeganConnection:Disconnect()
+		end
+	end, { props.setDisabledForHold, tileRef })
 
 	local focusEventName = v7 and v7.focusEventName or nil
 

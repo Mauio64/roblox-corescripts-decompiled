@@ -1,1 +1,16 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/PlayWithRewardState/PlayWithRewardState"))
+local HttpService = game:GetService("HttpService")
+local url = require("@luauforge/bundled/gJv").Url
+require("@luauforge/bundled/gJv")
+
+require("@luauforge/bundled/gIZ")
+
+function LUAUWEAVE_MODULE_GLOBALS_gKM_getVerifyCodeUrl()
+	return string.format("%saccount-recovery-service/v1/verify-code", url.APIS_URL)
+end
+
+return function(callback, p2)
+	local jsonEncode = HttpService:JSONEncode(p2)
+	return callback(LUAUWEAVE_MODULE_GLOBALS_gKM_getVerifyCodeUrl(), "POST", {
+		postBody = jsonEncode
+	})
+end

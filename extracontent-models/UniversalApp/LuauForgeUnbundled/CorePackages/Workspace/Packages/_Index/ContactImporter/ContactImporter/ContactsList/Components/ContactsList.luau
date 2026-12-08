@@ -6,9 +6,9 @@ local dash = dependencies.Dash
 local roact = dependencies.Roact
 local useNavigation = dependencies.useNavigation
 
-function LUAUFORGE_MODULE_GLOBALS_cBp_ContactsList(options)
+function LUAUWEAVE_MODULE_GLOBALS_cDi_ContactsList(options)
 	local v5 = useNavigation()
 	return roact.createElement(ContactsListContainer, dash.join({ navigation = v5 }, options or {}))
 end
 
-return LUAUFORGE_MODULE_GLOBALS_cBp_ContactsList
+return LUAUWEAVE_MODULE_GLOBALS_cDi_ContactsList

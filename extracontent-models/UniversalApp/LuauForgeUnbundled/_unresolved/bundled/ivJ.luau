@@ -1,102 +1,53 @@
-local CorePackages = game:GetService("CorePackages")
+local module = require("@luauforge/bundled/ivC")
+local module2 = require("@luauforge/bundled/ivH")
+local iconButton = module2.IconButton
+local view = module2.View
+local buttonVariant = module2.Enums.ButtonVariant
+local iconName = module2.Enums.IconName
+local inputSize = module2.Enums.InputSize
 
-local React = require(CorePackages.Packages.React)
+local module3 = require("@luauforge/bundled/ivK")
 
-local UIBlox = require(CorePackages.Packages.UIBlox)
-local buttonType = UIBlox.App.Button.Enum.ButtonType
-local interactiveAlert = UIBlox.App.Dialog.Alert.InteractiveAlert
-local useStyle = UIBlox.Core.Style.useStyle
-
-local useLocalization = require("@game/CorePackages/Workspace/Packages/Localization").Hooks.useLocalization
-local module = require("@luauforge/bundled/dGC")
-local module2 = require("@luauforge/bundled/irU")
-
-return function(props)
-	local v5 = useLocalization({
-		AddFifteenButtonText = "Feature.Screentime.Label.FifteenMoreMinutes",
-		AddFiveButtonText = "Feature.Screentime.Label.FiveMoreMinutes",
-		TitleText = "Feature.Screentime.Label.Options",
-		BodyText = "Feature.Screentime.Description.MoreScreentimeDescription"
+local function ChevronButton(props)
+	return module.createElement(iconButton, {
+		tag = "col align-x-center align-y-center auto-xy radius-circle",
+		LayoutOrder = props.layoutOrder,
+		icon = props.iconName,
+		isCircular = true,
+		variant = buttonVariant.OverMedia,
+		size = inputSize.Medium,
+		isDisabled = props.disabled,
+		onActivated = props.onActivated
 	})
+end
 
-	local screenSize = props.screenSize
-
-	local theme = useStyle().Theme
-	local globalGuiInset = props.globalGuiInset
-	local v6 = module2()
-	local udim = UDim2.fromOffset(0, globalGuiInset.top)
-	local udim2 = UDim2.fromOffset(screenSize.X, screenSize.Y - globalGuiInset.top - v6)
-
-	local state, setState = React.useState(false)
-	local v7 = {
-		{
-			buttonType = buttonType.Secondary,
-			props = {
-				onActivated = function()
-					setState(true)
-					props.onAddTime(15)
-					setState(false)
-				end,
-				text = v5.AddFifteenButtonText,
-				isDisabled = state
-			}
-		},
-		{
-			buttonType = buttonType.Secondary,
-			props = {
-				onActivated = function()
-					setState(true)
-					props.onAddTime(5)
-					setState(false)
-				end,
-				text = v5.AddFiveButtonText,
-				isDisabled = state
-			}
-		}
+local function OutfitNavigationControls(props)
+	local createElement = module.createElement
+	local fragment = module.Fragment
+	local v7 = if props.showLeftChevron then module.createElement(ChevronButton, {
+		iconName = iconName.ChevronLargeLeft,
+		layoutOrder = 1,
+		onActivated = props.onLeftChevronActivated,
+		disabled = props.isSwitchingOutfit
+	}) else nil
+	local v6 = {
+		LeftChevron = v7,
+		Spacer = module.createElement(view, { tag = "grow auto-y", LayoutOrder = 2 }),
+		RightChevron = 0
 	}
 
-	local element = React.createElement(interactiveAlert, {
-		anchorPoint = Vector2.new(0.5, 0.5),
-		position = UDim2.new(0.5, 0, 0.5, 0),
-		screenSize = screenSize,
-		title = v5.TitleText,
-		bodyText = v5.BodyText,
-		buttonStackInfo = {
-			buttons = v7,
-			forcedFillDirection = Enum.FillDirection.Vertical,
-			buttonHeight = 48
-		},
-		onCloseClicked = props.onClose
-	})
-
-	return React.createElement(
-		"ScreenGui",
-		{
-			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-			DisplayOrder = module.DisplayOrder.AntiAddictionPrompt,
-			IgnoreGuiInset = true
-		},
-		{
-			OverlayFrame = React.createElement("ImageButton", {
-				AutoButtonColor = false,
-				Size = UDim2.new(1, 0, 1, 0),
-				ImageTransparency = 1,
-				BackgroundColor3 = theme.Overlay.Color,
-				BackgroundTransparency = theme.Overlay.Transparency,
-				BorderSizePixel = 0,
-				Selectable = false
-			}, {
-				Overlay = React.createElement(
-					"Frame",
-					{
-						Position = udim,
-						Size = udim2,
-						BorderSizePixel = 0,
-						BackgroundTransparency = 1
-					},
-					{ Content = element }
-				)
-			})
-		}
-	)
+	local v8 = if props.showRightChevron then module.createElement(ChevronButton, {
+		iconName = iconName.ChevronLargeRight,
+		layoutOrder = 3,
+		onActivated = props.onRightChevronActivated,
+		disabled = module3.isRightChevronDisabled(
+			props.isSwitchingOutfit,
+			props.hasNextOutfit,
+			props.hasNoAdditionalAvatars
+		)
+	}) else nil
+	v6.RightChevron = v8
+	return createElement(fragment, nil, v6)
 end
+
+return module.memo(OutfitNavigationControls)

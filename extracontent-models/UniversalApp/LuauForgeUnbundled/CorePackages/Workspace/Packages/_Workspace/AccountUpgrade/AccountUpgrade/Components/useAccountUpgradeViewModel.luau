@@ -16,7 +16,7 @@ local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Ac
 local fFlagAllowCurrentUsernameOnSignup = SharedFlags.FFlagAllowCurrentUsernameOnSignup
 local getFFlagEnableAuditForSinglePageSignUp = SharedFlags.GetFFlagEnableAuditForSinglePageSignUp
 local dateHelper = require("@game/CorePackages/Workspace/Packages/_Workspace/AccountUpgrade/Time").DateHelper
-local module6 = require("@luauforge/bundled/gFk")
+local FFlagEnableDesktopSsoSignupDialog = require("@game/CorePackages/Workspace/Packages/_Workspace/AccountUpgrade/AccountUpgrade/Flags/FFlagEnableDesktopSsoSignupDialog")
 local AccountUpgradeField = require("@game/CorePackages/Workspace/Packages/_Workspace/AccountUpgrade/AccountUpgrade/AccountUpgradeField")
 local AccountUpgradeFlow = require("@game/CorePackages/Workspace/Packages/_Workspace/AccountUpgrade/AccountUpgrade/AccountUpgradeFlow")
 local AccountUpgradeSurface = require("@game/CorePackages/Workspace/Packages/_Workspace/AccountUpgrade/AccountUpgrade/AccountUpgradeSurface")
@@ -80,7 +80,7 @@ local function getSummaryErrorTextKey(p2, p3)
 end
 
 local function resolveLegalText(flowSpec, data)
-	local v8 = if data.flow == AccountUpgradeFlow.OAuth then FFlagAccountUpgradeOAuthDialogFitsContent else module6
+	local v8 = if data.flow == AccountUpgradeFlow.OAuth then FFlagAccountUpgradeOAuthDialogFitsContent else FFlagEnableDesktopSsoSignupDialog
 
 	if not v8 or data.hidesLegalText == true then
 		return {}
@@ -116,8 +116,8 @@ local function useAccountUpgradeViewModel(data)
 	local v8 = if FFlagAccountUpgradeOAuthTelemetry then AccountUpgradeAnalytics.getEventOrigin(flow, surface) else flow
 
 	local v9 = useRoactService(roactNetworking)
-	local submit = if module6 then data.submit else nil
-	local v10 = module6 and flowSpec.hostReportsSubmit == true
+	local submit = if FFlagEnableDesktopSsoSignupDialog then data.submit else nil
+	local v10 = FFlagEnableDesktopSsoSignupDialog and flowSpec.hostReportsSubmit == true
 	local currentUsername = if fFlagAllowCurrentUsernameOnSignup then data.currentUsername else nil
 
 	local state, setState = React.useState(nil)
@@ -166,11 +166,11 @@ local function useAccountUpgradeViewModel(data)
 	local v15 = useTextFieldValue(nil, v13)
 	local v16 = useTextFieldValue(nil, reportEmail)
 
-	local v17 = module6 and data.isHidden == true
+	local v17 = FFlagEnableDesktopSsoSignupDialog and data.isHidden == true
 	local onChanged = v15.onChanged
 	local valueRef = v14.valueRef
 
-	if module6 then
+	if FFlagEnableDesktopSsoSignupDialog then
 		React.useEffect(function()
 			if v17 then
 				ref2.current = valueRef.current
@@ -196,7 +196,7 @@ local function useAccountUpgradeViewModel(data)
 	local onLegalLinkSelected = data.onLegalLinkSelected
 	local v21
 
-	if module6 or FFlagAccountUpgradeOAuthTelemetry or FFlagAccountUpgradeOAuthDialogFitsContent then
+	if FFlagEnableDesktopSsoSignupDialog or FFlagAccountUpgradeOAuthTelemetry or FFlagAccountUpgradeOAuthDialogFitsContent then
 		v21 = React.useCallback(function(p2)
 			if p2 == "terms" then
 				if FFlagAccountUpgradeOAuthTelemetry then
@@ -218,7 +218,7 @@ local function useAccountUpgradeViewModel(data)
 		end, { flow, surface, onLegalLinkSelected })
 	end
 
-	local v22 = module6
+	local v22 = FFlagEnableDesktopSsoSignupDialog
 
 	if v22 then
 		v22 = flowSpec.capturesAuditContent == true and getFFlagEnableAuditForSinglePageSignUp()
@@ -262,7 +262,7 @@ local function useAccountUpgradeViewModel(data)
 	})
 	local legalText2
 
-	if module6 then
+	if FFlagEnableDesktopSsoSignupDialog then
 		legalText2 = useLocalization({
 			legalText = linkedPlatformAccountName and {
 				flowSpec.linkedAccountLegalTextKey,
@@ -274,7 +274,7 @@ local function useAccountUpgradeViewModel(data)
 
 	local v29
 
-	if module6 then
+	if FFlagEnableDesktopSsoSignupDialog then
 		v29 = React.useMemo(function()
 			if not v22 then
 				return nil
@@ -473,7 +473,7 @@ local function useAccountUpgradeViewModel(data)
 		setState3(p3)
 	end, {})
 
-	local onFieldInteraction = if module6 then data.onFieldInteraction else nil
+	local onFieldInteraction = if FFlagEnableDesktopSsoSignupDialog then data.onFieldInteraction else nil
 
 	local v43 = React.useCallback(function()
 		if FFlagAccountUpgradeOAuthTelemetry then
@@ -516,7 +516,7 @@ local function useAccountUpgradeViewModel(data)
 	end, { flow, surface, onFieldInteraction })
 	local v47
 
-	if module6 or FFlagAccountUpgradeOAuthTelemetry then
+	if FFlagEnableDesktopSsoSignupDialog or FFlagAccountUpgradeOAuthTelemetry then
 		v47 = React.useCallback(function()
 			if FFlagAccountUpgradeOAuthTelemetry then
 				AccountUpgradeAnalytics.reportUsernameFocused(flow, surface)
@@ -530,7 +530,7 @@ local function useAccountUpgradeViewModel(data)
 
 	local v48
 
-	if module6 then
+	if FFlagEnableDesktopSsoSignupDialog then
 		v48 = React.useCallback(function()
 			if onFieldInteraction then
 				onFieldInteraction("PasswordFocused")
@@ -540,7 +540,7 @@ local function useAccountUpgradeViewModel(data)
 
 	local v49
 
-	if module6 or FFlagAccountUpgradeOAuthTelemetry then
+	if FFlagEnableDesktopSsoSignupDialog or FFlagAccountUpgradeOAuthTelemetry then
 		v49 = React.useCallback(function(p2)
 			local v50 = if p2 == userGender.Unknown then state4 else p2
 
@@ -857,7 +857,7 @@ local function useAccountUpgradeViewModel(data)
 	v61.isMarketingConsentChecked = v59.isChecked
 	v61.isMarketingConsentDisabled = v59.isDisabled
 	v61.onMarketingConsentToggled = v59.onToggled
-	v61.boldFieldLabels = module6 and flowSpec.boldFieldLabels == true
+	v61.boldFieldLabels = FFlagEnableDesktopSsoSignupDialog and flowSpec.boldFieldLabels == true
 	v61.fitsDialogToContent = FFlagAccountUpgradeOAuthDialogFitsContent and flowSpec.fitsDialogToContent == true
 	v61.auditContent = v29
 	v61.isBirthdayPickerOpen = state5

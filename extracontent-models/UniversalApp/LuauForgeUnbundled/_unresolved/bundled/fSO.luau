@@ -1,1 +1,5 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Promise/Promise"))
+return {
+	UserLibraryScreen = function()
+		return require("@luauforge/bundled/fSP")
+	end
+}

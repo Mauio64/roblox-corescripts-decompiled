@@ -7,7 +7,7 @@ local CenterOnFocusScroll = require("@game/CorePackages/Workspace/Packages/_Work
 local fFlagLuaAppMediaGalleryGamepadSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/AppBlox/SharedFlags").FFlagLuaAppMediaGalleryGamepadSupport
 local defineFastFlag = game:DefineFastFlag("AnimateScrollViewIgnoreStaleSelection", false)
 
-function LUAUFORGE_MODULE_GLOBALS_aoE_AnimateScrollViewToSelectionHelper(instance, duration, callback, p2)
+function LUAUWEAVE_MODULE_GLOBALS_apB_AnimateScrollViewToSelectionHelper(instance, duration, callback, p2)
 	local connections = {}
 	local v5 = nil
 
@@ -79,4 +79,4 @@ function LUAUFORGE_MODULE_GLOBALS_aoE_AnimateScrollViewToSelectionHelper(instanc
 	return connections, v5
 end
 
-return LUAUFORGE_MODULE_GLOBALS_aoE_AnimateScrollViewToSelectionHelper
+return LUAUWEAVE_MODULE_GLOBALS_apB_AnimateScrollViewToSelectionHelper

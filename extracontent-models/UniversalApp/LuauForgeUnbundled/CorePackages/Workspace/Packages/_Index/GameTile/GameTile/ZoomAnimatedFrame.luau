@@ -1,7 +1,7 @@
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/React")
 local Otter = require("@game/CorePackages/Workspace/Packages/_Workspace/GameTile/Otter")
 
-function LUAUFORGE_MODULE_GLOBALS_bVg_ZoomAnimatedFrame(props)
+function LUAUWEAVE_MODULE_GLOBALS_bXg_ZoomAnimatedFrame(props)
 	local isZoomEnabled = props.isZoomEnabled
 
 	local ref = React.useRef(nil)
@@ -42,4 +42,4 @@ function LUAUFORGE_MODULE_GLOBALS_bVg_ZoomAnimatedFrame(props)
 	}, props.children)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_bVg_ZoomAnimatedFrame
+return LUAUWEAVE_MODULE_GLOBALS_bXg_ZoomAnimatedFrame

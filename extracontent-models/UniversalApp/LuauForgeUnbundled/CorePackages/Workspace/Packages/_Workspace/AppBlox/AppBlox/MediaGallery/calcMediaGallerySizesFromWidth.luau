@@ -2,7 +2,7 @@ local imageSet = require("@game/CorePackages/Workspace/Packages/_Workspace/AppBl
 local iconSize = imageSet.Enum.IconSize
 local iconSize2 = imageSet.getIconSize(iconSize.Medium)
 
-function LUAUFORGE_MODULE_GLOBALS_aqQ_calcMediaGallerySizesFromWidth(p2, p3, p4)
+function LUAUWEAVE_MODULE_GLOBALS_arN_calcMediaGallerySizesFromWidth(p2, p3, p4)
 	local v5 = if p4 then p2 else p2 - iconSize2 * 2
 	local v6 = math.floor(v5 / (16 / 9))
 	local v7
@@ -25,4 +25,4 @@ function LUAUFORGE_MODULE_GLOBALS_aqQ_calcMediaGallerySizesFromWidth(p2, p3, p4)
 	}
 end
 
-return LUAUFORGE_MODULE_GLOBALS_aqQ_calcMediaGallerySizesFromWidth
+return LUAUWEAVE_MODULE_GLOBALS_arN_calcMediaGallerySizesFromWidth

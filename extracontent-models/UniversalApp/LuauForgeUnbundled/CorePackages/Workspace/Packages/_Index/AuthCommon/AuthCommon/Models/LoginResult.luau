@@ -32,9 +32,10 @@ function class.new(data)
 		end
 
 		if data.twoStepVerificationData then
-			v6.twoStepVerificationData = {}
-			v6.twoStepVerificationData.mediaType = data.twoStepVerificationData.mediaType or ""
-			v6.twoStepVerificationData.ticket = data.twoStepVerificationData.ticket or ""
+			v6.twoStepVerificationData = {
+				mediaType = data.twoStepVerificationData.mediaType or "",
+				ticket = data.twoStepVerificationData.ticket or ""
+			}
 		end
 
 		if fFlagEnableLuaAccountSwitch and data.accountBlob then

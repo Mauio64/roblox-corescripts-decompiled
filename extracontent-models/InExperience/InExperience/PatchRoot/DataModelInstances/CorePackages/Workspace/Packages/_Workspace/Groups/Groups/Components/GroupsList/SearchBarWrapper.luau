@@ -2,6 +2,8 @@ local parent = script:FindFirstAncestor("Groups").Parent
 
 local React = require(parent.React)
 local Foundation = require(parent.Foundation)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 
 local TextInput = Foundation.TextInput
 local IconName = Foundation.Enums.IconName
@@ -42,6 +44,7 @@ local function SearchBar(p)
 	end, { p.onTextChanged, v })
 
 	return React.createElement(TextInput, {
+		testId = FFlagLuaAppAddTestIdsForArrow and "--communities-list-input-search" or nil,
 		label = "",
 		text = state,
 		width = UDim.new(1, 0),

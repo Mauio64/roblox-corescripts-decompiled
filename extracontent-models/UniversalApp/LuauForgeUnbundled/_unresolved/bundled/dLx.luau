@@ -1,4 +1,9 @@
-return {
-	Events = { clickCommunityLinkEvent = require("@luauforge/bundled/dLy") },
-	Constants = require("@luauforge/bundled/dLw")
-}
+local CorePackages = game:GetService("CorePackages")
+local Rodux = require(CorePackages.Packages.Rodux)
+local makeActionCreator = Rodux.makeActionCreator
+
+require("@luauforge/bundled/dLy")
+
+return makeActionCreator("SetSubscriptionStatuses", function(p2)
+	return { subscriptionStatuses = p2 }
+end)

@@ -1,1 +1,1 @@
-return require("@luauforge/bundled/gOu")
+return { AnalyticsEvents = require("@luauforge/bundled/gOr"), EventConstants = require("@luauforge/bundled/gOs") }

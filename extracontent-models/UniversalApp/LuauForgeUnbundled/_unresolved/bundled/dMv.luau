@@ -1,11 +1,13 @@
-game:DefineFastString("DebugDefaultPageOverride", "")
+local module = require("@luauforge/bundled/dJD")
+local module2 = require("@luauforge/bundled/dMw")
 
-return function()
-	local fVariable = settings():GetFVariable("LuaAppDefaultPageOverride")
+return function(options, data)
+	local v5 = options or {}
+	assert(v5, "")
 
-	if #fVariable > 0 then
-		return fVariable
+	if data.type == module2.name then
+		v5 = module.Set(v5, data.universeId, data.isFavorited)
 	end
 
-	return game:GetFastString("DebugDefaultPageOverride")
+	return v5
 end

@@ -1,5 +1,1 @@
-return require("@luauforge/deferred/erp").Utils.ImpressionCacheImpl({
-	appStorageKey = "TCEducationBannerImpressionsCount",
-	dismissedValue = -1,
-	isKeyAvailableInEngine = game:GetEngineFeature("RegisterTCEducationBannerImpressionsCountKey")
-})
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Localization/Localization"))

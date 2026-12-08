@@ -27,6 +27,7 @@ local FFlagLuaAppUserSeenCollectionUnifiedFields = SharedFlags.FFlagLuaAppUserSe
 local FFlagLuaAppEnableSduiHomePage = SharedFlags.FFlagLuaAppEnableSduiHomePage
 local FFlagPymkCarouselExtendProps = SharedFlags.FFlagPymkCarouselExtendProps
 local FFlagProfilePlatformSeededPymk = SharedFlags.FFlagProfilePlatformSeededPymk
+local FFlagPYMKCarouselSettingsMenuEnabled = require(PYMKCarousel.Flags.FFlagPYMKCarouselSettingsMenuEnabled)
 
 local function PYMKCarouselEntryPoint(props)
 	local uid = useLocalUserId()
@@ -118,7 +119,8 @@ local function PYMKCarouselEntryPoint(props)
 		recommendations = 0,
 		onRecommendationsShown = 0,
 		analyticsSurface = 0,
-		seedUserDisplayName = 0
+		seedUserDisplayName = 0,
+		personalizationSettingsSurfaceKey = 0
 	}
 	local sortAnalyticsData2
 
@@ -155,6 +157,13 @@ local function PYMKCarouselEntryPoint(props)
 	end
 
 	v2.seedUserDisplayName = seedUserDisplayName
+	local personalizationSettingsSurfaceKey
+
+	if FFlagPYMKCarouselSettingsMenuEnabled then
+		personalizationSettingsSurfaceKey = props.personalizationSettingsSurfaceKey
+	end
+
+	v2.personalizationSettingsSurfaceKey = personalizationSettingsSurfaceKey
 	return createElement(PYMKCollectionCarousel, v2)
 end
 

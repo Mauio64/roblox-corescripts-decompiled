@@ -1,10 +1,12 @@
 require("@game/CorePackages/Workspace/Packages/_Workspace/GameJoinCard/React")
 local userCtaAction = require("@game/CorePackages/Workspace/Packages/_Index/GameJoinCard/UserCtaCommon").Enums.UserCtaAction
 
+local fFlagCoplayHistoryGameJoinCard = require("@game/CorePackages/Workspace/Packages/_Workspace/GameJoinCard/SharedFlags").FFlagCoplayHistoryGameJoinCard
+
 require("@game/CorePackages/Workspace/Packages/_Index/GameJoinCard/GameJoinCard/Components/Actions/Types")
 
-local function buildJoinCardActionsComponent(items, data, callback, callback2)
-	local v5 = nil
+local function buildJoinCardActionsComponent(items, data, callback, callback2, p2)
+	local v5 = fFlagCoplayHistoryGameJoinCard and p2 and { title = data.recentCoplay } or nil
 	local result = {}
 
 	for k, item in items do

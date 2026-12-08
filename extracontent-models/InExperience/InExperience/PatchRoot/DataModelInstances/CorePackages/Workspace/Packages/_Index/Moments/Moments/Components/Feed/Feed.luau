@@ -19,6 +19,8 @@ local FFlagMomentsPostInsightsIxpEnabled = require(Moments.Flags.FFlagMomentsPos
 local FFlagMomentsRemoveDeletedFromProfile = SharedFlags.FFlagMomentsRemoveDeletedFromProfile
 local FFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticProfilePending
 local FFlagMomentsRenderAvatarPostsInFeed = SharedFlags.FFlagMomentsRenderAvatarPostsInFeed
+local FFlagMomentsCreatorFollowPreference = require(Moments.Flags.FFlagMomentsCreatorFollowPreference)
+local FFlagMomentsDeferAvatarPostsHydration = SharedFlags.FFlagMomentsDeferAvatarPostsHydration
 local FFlagMomentsFeedMediaLoadAttemptedEvent = MomentsCommon.Flags.FFlagMomentsFeedMediaLoadAttemptedEvent
 local FFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local FFlagMomentsCommentDeepLinks = SharedFlags.FFlagMomentsCommentDeepLinks
@@ -51,6 +53,7 @@ local getFeedScrollLimit = require(script.Parent.getFeedScrollLimit)
 local useFeedTelemetry = require(script.Parent.useFeedTelemetry)
 local FeedNavigationBar = require(script.Parent.FeedNavigationBar)
 local ImmersiveChromeController = require(script.Parent.ImmersiveChromeController)
+local FFlagMomentsContextualMenuFocusNavigation = require(Moments.Flags.FFlagMomentsContextualMenuFocusNavigation)
 local FFlagMomentsHideNavBarOnScroll = require(Moments.Flags.FFlagMomentsHideNavBarOnScroll)
 local DeletionConfirmationDialog = require(script.Parent.DeletionConfirmationDialog)
 local GetImmersiveChromeStore = require(Moments.Stores.GetImmersiveChromeStore)
@@ -61,6 +64,7 @@ local MomentsSessionContext = require(Moments.Stores.GetMomentsStore.MomentsSess
 local useMomentsSession = MomentsSessionContext.useMomentsSession
 local FFlagMomentsDeleteSnackbar = require(Moments.Flags.FFlagMomentsDeleteSnackbar)
 local FFlagMomentsFixDeleteToastCopy = require(Moments.Flags.FFlagMomentsFixDeleteToastCopy)
+local FFlagMomentsSearchInterface = require(Moments.Flags.FFlagMomentsSearchInterface)
 local GetToastStore = require(Moments.Stores.GetToastStore)
 local GetDeletedMomentsStore = require(Moments.Stores.GetDeletedMomentsStore)
 local getExperienceDetailsSheetStore = require(Moments.ExperienceDetailsSheet.Sheet.getExperienceDetailsSheetStore)
@@ -71,6 +75,7 @@ local FFlagMomentsImpressionPrimaryEntity = require(Moments.Flags.FFlagMomentsIm
 local MomentsHostContext = require(Moments.MomentsHostContext)
 local useMomentsHost = MomentsHostContext.useMomentsHost
 local FFlagMomentsNavigationEvent = require(Moments.Flags.FFlagMomentsNavigationEvent)
+local FFlagMomentsEndDwellWhenAppHidden = require(Moments.Flags.FFlagMomentsEndDwellWhenAppHidden)
 local logFeedEndStateReached = require(Moments.Analytics.logFeedEndStateReached)
 local makeFeedActionFields = require(Moments.Analytics.makeFeedActionFields)
 
@@ -125,7 +130,15 @@ local function feedItemDedupeKey(p)
 	return (feedItem.getKey(p))
 end
 
-local function feedItemAttribution(p) -- 1 equivalent call inferred from this helper
+local function feedItemAttribution(p, p2)
+	if FFlagMomentsDeferAvatarPostsHydration and p.kind == "avatarMoment" and p.deferred ~= nil then
+		local loadResult = p.deferred.getLoadResult(p2)
+
+		if loadResult == nil or loadResult.item == nil then
+			return nil
+		end
+	end
+
 	local feedItem = feedItemRegistry[p.kind]
 
 	if feedItem == nil then
@@ -447,12 +460,22 @@ local function Feed(props)
 		v14 = false
 	end
 
-	local onItemBecameActive = React.useCallback(function(p)
-		if p.kind ~= "moment" and (not FFlagMomentsRenderAvatarPostsInFeed or p.kind ~= "avatarMoment") then
+	local onItemBecameActive = React.useCallback(function(data)
+		if data.kind ~= "moment" and (not FFlagMomentsRenderAvatarPostsInFeed or data.kind ~= "avatarMoment") then
 			return
 		end
 
-		local moment = p.moment
+		local moment = data.moment
+
+		if FFlagMomentsDeferAvatarPostsHydration and data.kind == "avatarMoment" and data.deferred ~= nil then
+			local loadResult = data.deferred.getLoadResult(false)
+
+			if loadResult == nil or loadResult.item == nil then
+				return
+			end
+
+			moment = loadResult.item.moment
+		end
 
 		if FFlagMomentsPostInsightsIxpEnabled then
 			local logPostInsightsLayerExposure = require(Moments.Analytics.logPostInsightsLayerExposure)
@@ -510,7 +533,9 @@ local function Feed(props)
 		onItemBecameActive = onItemBecameActive,
 		onEndStateReached = onEndStateReached,
 		onViewEnded = 0,
-		inactiveDestination = 0
+		inactiveDestination = 0,
+		getIsAway = 0,
+		visible = 0
 	}
 
 	if not FFlagMomentsNavigationEvent then
@@ -525,6 +550,21 @@ local function Feed(props)
 	end
 
 	v15.inactiveDestination = inactiveDestination
+	local getIsAway
+
+	if FFlagMomentsEndDwellWhenAppHidden then
+		local GetAppAttentionStore = require(parent.AppAttention.GetAppAttentionStore)
+		getIsAway = GetAppAttentionStore(false).getIsAway
+	end
+
+	v15.getIsAway = getIsAway
+	local visible
+
+	if FFlagMomentsEndDwellWhenAppHidden then
+		visible = v2
+	end
+
+	v15.visible = visible
 	local v16 = useFeedTelemetry(pager, v15)
 
 	ref8.current = v16.getViewId
@@ -658,7 +698,7 @@ local function Feed(props)
 			local v22
 
 			if v21 ~= nil then
-				v22 = feedItemAttribution(v21) -- inferred equivalent call
+				v22 = feedItemAttribution(v21)
 			end
 
 			local feedLoadMoreFailed = EventNames.FeedLoadMoreFailed
@@ -762,7 +802,7 @@ local function Feed(props)
 	end, { source })
 
 	local v22 = React.useCallback(function(targetId: string, p: string?)
-		if ref10.current[targetId] then
+		if not FFlagMomentsDeferAvatarPostsHydration and ref10.current[targetId] then
 			return
 		end
 
@@ -773,7 +813,24 @@ local function Feed(props)
 				continue
 			end
 
-			ref10.current[targetId] = true
+			if FFlagMomentsDeferAvatarPostsHydration then
+				local v22
+
+				if item.kind == "avatarMoment" and item.deferred ~= nil then
+					v22 = item
+				else
+					v22 = targetId
+				end
+
+				if ref10.current[v22] then
+					break
+				end
+
+				ref10.current[v22] = true
+			else
+				ref10.current[targetId] = true
+			end
+
 			v21(item.moment, p)
 
 			if FFlagMomentsFixTappedMomentIndex and v9.isInitialMoment(item) then
@@ -813,6 +870,46 @@ local function Feed(props)
 		v22(p, p2)
 	end, { v9, v22 })
 
+	if FFlagMomentsDeferAvatarPostsHydration then
+		React.useEffect(function()
+			local set = {}
+			local v23 = false
+			local effect = Signals.createEffect(function(p)
+				local items = v9.pager.getItems(p)
+
+				for _, item in items do
+					if not (item.kind == "avatarMoment" and item.deferred ~= nil) then
+						continue
+					end
+
+					local loadResult = item.deferred.getLoadResult(p)
+					local momentId = item.moment.momentId
+
+					if loadResult == nil or loadResult.item ~= nil or set[item] then
+						continue
+					end
+
+					set[item] = true
+					task.defer(function()
+						if not v23 then
+							onMediaItemFailed(momentId, "avatar post hydration failed")
+						end
+					end)
+				end
+
+				local reconcileStatusAfterRemoval = v9.reconcileStatusAfterRemoval
+
+				if #items == 0 and reconcileStatusAfterRemoval ~= nil then
+					reconcileStatusAfterRemoval()
+				end
+			end)
+			return function()
+				v23 = true
+				effect()
+			end
+		end, { v9, onMediaItemFailed })
+	end
+
 	local v23 = React.useMemo(function()
 		local v23 = {
 			getStatus = v9.getStatus,
@@ -822,6 +919,7 @@ local function Feed(props)
 			getCurrentItem = 0,
 			recommendationSource = 0,
 			logAction = 0,
+			logPreference = 0,
 			flushView = 0,
 			getChromeVisible = 0,
 			revealChrome = 0,
@@ -849,6 +947,13 @@ local function Feed(props)
 		function v23.logAction(p, p2, p3)
 			return telemetry.logAction(p, p2, p3)
 		end
+
+		v23.logPreference = FFlagMomentsCreatorFollowPreference and function(p, p2)
+			local logPreference = telemetry.logPreference
+			assert(logPreference ~= nil, "Expected preference telemetry when follow preferences are enabled")
+
+			logPreference(p, p2)
+		end or nil
 
 		v23.flushView = v16.flushView
 
@@ -947,20 +1052,32 @@ local function Feed(props)
 	v28.Size = UDim2.fromScale(1, 1)
 	local children = {
 		Pager = withLimitReachedHidden(v12, createElement4(verticalPager, v28)),
-		StateOverlay = React.createElement(FeedStateView, {
-			status = v11,
-			loadMoreFailed = current2 or FFlagMomentsOptimisticProfilePending and v19 ~= nil,
-			onRetry = v9.retry,
-			emptyContent = props.emptyContent,
-			emptyState = props.emptyState,
-			zIndex = 2
-		}),
+		StateOverlay = 0,
 		NavBar = 0,
 		ImmersiveController = 0,
 		ImmersiveControllerAppNavBar = 0,
 		SwipeLatency = 0,
 		DeletionDialog = 0
 	}
+
+	local createElement5 = React.createElement
+	local v29 = {
+		status = v11,
+		loadMoreFailed = current2 or FFlagMomentsOptimisticProfilePending and v19 ~= nil,
+		onRetry = v9.retry,
+		emptyContent = props.emptyContent,
+		emptyState = props.emptyState,
+		zIndex = 2,
+		active = 0
+	}
+	local active3
+
+	if FFlagMomentsContextualMenuFocusNavigation then
+		active3 = active
+	end
+
+	v29.active = active3
+	children.StateOverlay = createElement5(FeedStateView, v29)
 	local navBar
 
 	if v3 and v24 then
@@ -995,7 +1112,7 @@ local function Feed(props)
 	})
 	local deletionDialog
 
-	if v8 ~= nil then
+	if not (v8 == nil or FFlagMomentsSearchInterface and not isActiveFeed) then
 		deletionDialog = React.createElement(DeletionConfirmationDialog, {
 			onCancel = onCancel,
 			onConfirm = onConfirm

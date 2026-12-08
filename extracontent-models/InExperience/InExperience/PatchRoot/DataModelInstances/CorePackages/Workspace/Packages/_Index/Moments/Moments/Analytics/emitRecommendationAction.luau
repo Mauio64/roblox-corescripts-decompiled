@@ -3,6 +3,7 @@ local parent = Moments.Parent
 local Constants = require(Moments.Constants)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagMomentsComments = SharedFlags.FFlagMomentsComments
+local FFlagMomentsAvatarRecommendationActions = SharedFlags.FFlagMomentsAvatarRecommendationActions
 require(script.Parent.RecommendationContentType)
 require(Moments.Enums.MomentsFeedType)
 local FFlagMomentsRecommendationContentType = require(Moments.Flags.FFlagMomentsRecommendationContentType)
@@ -51,6 +52,9 @@ local function emitRecommendationAction(data)
 		destination_placeid = 0,
 		comment_text = 0,
 		comment_section_open_duration_seconds = 0,
+		avatar_outfit_try_on_duration_seconds = 0,
+		avatar_outfit_buy_screen_open_duration_seconds = 0,
+		robux_spent = 0,
 		action_weight = 0,
 		moments_play_intent_id = 0,
 		content_type = 0,
@@ -71,6 +75,27 @@ local function emitRecommendationAction(data)
 	end
 
 	customFields.comment_section_open_duration_seconds = comment_section_open_duration_seconds
+	local avatar_outfit_try_on_duration_seconds
+
+	if FFlagMomentsAvatarRecommendationActions and data.avatarOutfitTryOnDurationSeconds ~= nil then
+		avatar_outfit_try_on_duration_seconds = tostring(data.avatarOutfitTryOnDurationSeconds)
+	end
+
+	customFields.avatar_outfit_try_on_duration_seconds = avatar_outfit_try_on_duration_seconds
+	local avatar_outfit_buy_screen_open_duration_seconds
+
+	if FFlagMomentsAvatarRecommendationActions and data.avatarOutfitBuyScreenOpenDurationSeconds ~= nil then
+		avatar_outfit_buy_screen_open_duration_seconds = tostring(data.avatarOutfitBuyScreenOpenDurationSeconds)
+	end
+
+	customFields.avatar_outfit_buy_screen_open_duration_seconds = avatar_outfit_buy_screen_open_duration_seconds
+	local robux_spent
+
+	if FFlagMomentsAvatarRecommendationActions and data.robuxSpent ~= nil then
+		robux_spent = tostring(data.robuxSpent)
+	end
+
+	customFields.robux_spent = robux_spent
 	local action_weight
 
 	if data.actionWeight then

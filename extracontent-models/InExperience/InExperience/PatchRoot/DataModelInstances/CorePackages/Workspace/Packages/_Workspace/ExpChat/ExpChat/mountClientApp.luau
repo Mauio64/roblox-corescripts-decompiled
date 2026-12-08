@@ -179,10 +179,15 @@ local isGlobalTabFirst = require(ExpChat.isGlobalTabFirst)
 local getGlobalWelcomeMessageKey = require(ExpChat.getGlobalWelcomeMessageKey)
 local FFlagExpChatGlobalTabDefault = require(Flags.FFlagExpChatGlobalTabDefault)
 local FFlagExpChatStickyTabs = SharedFlags.FFlagExpChatStickyTabs
+local FFlagChatTranslationReadsUserGameSettings = SharedFlags.FFlagChatTranslationReadsUserGameSettings
 local StickyTabObserver = require(ExpChat.StickyTabs.StickyTabObserver)
 
 function getChatTranslationEnabled()
 	local success, result = pcall(function()
+		if FFlagChatTranslationReadsUserGameSettings then
+			return UserSettings().GameSettings.ChatTranslationEnabled
+		end
+
 		return TextChatService.ChatTranslationEnabled
 	end)
 

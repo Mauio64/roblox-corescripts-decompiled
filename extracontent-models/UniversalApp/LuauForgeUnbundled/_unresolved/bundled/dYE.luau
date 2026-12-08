@@ -1,8 +1,6 @@
-local CorePackages = game:GetService("CorePackages")
-
-local Rodux = require(CorePackages.Packages.Rodux)
-require("@luauforge/bundled/dWI")
-
-return Rodux.makeActionCreator("SetOwnedItemIdsBySubtype", function(p2, p3)
-	return { itemSubType = p2, itemIds = p3 }
-end)
+return (require("@luauforge/bundled/dYF")("ModalState", {
+	ChallengeDialogApproval = "CHALLENGE_DIALOG_APPROVAL",
+	ChallengeDialogDenied = "CHALLENGE_DIALOG_DENIED",
+	ChallengeDialogExpired = "CHALLENGE_DIALOG_EXPIRED",
+	ChallengeDialogAlreadyCompleted = "CHALLENGE_DIALOG_ALREADY_COMPLETED"
+}))

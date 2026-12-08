@@ -8,7 +8,7 @@ local ReactOtter = require(parent.ReactOtter)
 local AnimationConstants = require(AvatarExperienceCommon.AnimationConstants)
 
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
-local FFlagAXDisableHiddenCatalogCategoryPills = AvatarExperienceFlags.FFlagAXDisableHiddenCatalogCategoryPills
+local FFlagAXCategoryPillPositionAnimation = AvatarExperienceFlags.FFlagAXCategoryPillPositionAnimation
 
 local function AnimatedSubcategoryPill(props)
 	local subcategory = props.subcategory
@@ -32,7 +32,7 @@ local function AnimatedSubcategoryPill(props)
 	end, { isFadingOut })
 	local v3
 
-	if FFlagAXDisableHiddenCatalogCategoryPills then
+	if FFlagAXCategoryPillPositionAnimation then
 		v3 = not isFadingOut
 	end
 

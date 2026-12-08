@@ -6,11 +6,15 @@ local Foundation = require(parent.Foundation)
 local normalizeFontFace = Foundation.Utility.normalizeFontFace
 
 local Roact = require(parent.Roact)
+require(parent.React)
 
 local ImageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
 local RobloxAppAssets = require(parent.RobloxAppAssets)
 local GetImageData = RobloxAppAssets.GetImageData
 local withStyle = UIBlox.Style.withStyle
+
+local SharedFlags = require(parent.SharedFlags)
+local FFlagAuthTextInputHideEmptyErrorLabel = SharedFlags.FFlagAuthTextInputHideEmptyErrorLabel
 
 local extended = Roact.Component:extend("TextBoxStateWrapper")
 
@@ -34,67 +38,77 @@ function extended:init()
 	function self.onFocused(...)
 		self:setState({ Focused = true })
 
-		if self.props.ChildProps.onFocused then
-			self.props.ChildProps.onFocused(...)
+		local props = self.props
+
+		if props.ChildProps.onFocused then
+			props.ChildProps.onFocused(...)
 		end
 	end
 
 	function self.onFocusLost(...)
 		self:setState({ Focused = false })
 
-		if self.props.ChildProps.onFocusLost then
-			self.props.ChildProps.onFocusLost(...)
+		local props = self.props
+
+		if props.ChildProps.onFocusLost then
+			props.ChildProps.onFocusLost(...)
 		end
 	end
 end
 
 function extended.render(data)
-	local helpComponent = data.props.HelpComponent
-	local errorText = data.props.ErrorText
-	local labelText = data.props.LabelText
+	local props = data.props
+	local helpComponent = props.HelpComponent
+	local errorText = props.ErrorText
 
-	return withStyle(function(props)
-		local color = props.Theme.UIDefault.Color
-		local transparency = props.Theme.UIDefault.Transparency
+	if FFlagAuthTextInputHideEmptyErrorLabel and errorText == "" then
+		errorText = nil
+	end
 
-		if data.props.ErrorState then
-			color = props.Theme.Alert.Color
-			transparency = props.Theme.Alert.Transparency
+	local labelText = props.LabelText
+
+	return withStyle(function(props2)
+		local color = props2.Theme.UIDefault.Color
+		local transparency = props2.Theme.UIDefault.Transparency
+
+		if props.ErrorState then
+			color = props2.Theme.Alert.Color
+			transparency = props2.Theme.Alert.Transparency
 		elseif data.state.Focused then
-			color = props.Theme.IconEmphasis.Color
-			transparency = props.Theme.IconEmphasis.Transparency
+			color = props2.Theme.IconEmphasis.Color
+			transparency = props2.Theme.IconEmphasis.Transparency
 		elseif data.state.Hover then
-			color = props.Theme.IconDefault.Color
-			transparency = props.Theme.IconDefault.Transparency
+			color = props2.Theme.IconDefault.Color
+			transparency = props2.Theme.IconDefault.Transparency
 		end
 
 		local createElement = Roact.createElement
 		local onPositionChangedCallbacksByAbsolutePosition = {
-			AnchorPoint = data.props.AnchorPoint,
+			AnchorPoint = props.AnchorPoint,
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
-			LayoutOrder = data.props.LayoutOrder,
-			Position = data.props.Position,
+			LayoutOrder = props.LayoutOrder,
+			Position = props.Position,
 			Size = UDim2.fromScale(1, 0),
-			[Roact.Change.AbsolutePosition] = data.props.onPositionChangedCallback
+			[Roact.Change.AbsolutePosition] = props.onPositionChangedCallback
 		}
 		local v = {
 			ListLayout = Roact.createElement("UIListLayout", {
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				Padding = UDim.new(0, data.props.TextBoxLabelPadding)
+				Padding = UDim.new(0, props.TextBoxLabelPadding)
 			}),
 			TextBoxLabel = labelText and Roact.createElement("TextLabel", {
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
-				FontFace = normalizeFontFace(props.Tokens.Typography.CaptionLarge.Font),
+				FontFace = normalizeFontFace(props2.Tokens.Typography.CaptionLarge.Font),
 				LayoutOrder = 1,
 				Size = UDim2.fromScale(1, 0),
 				Text = labelText,
-				TextColor3 = props.Theme.TextEmphasis.Color,
-				TextSize = data.props.TextBoxLabelTextSize,
-				TextTransparency = props.Theme.TextEmphasis.Transparency,
+				TextColor3 = props2.Theme.TextEmphasis.Color,
+				TextSize = props.TextBoxLabelTextSize,
+				TextTransparency = props2.Theme.TextEmphasis.Transparency,
 				TextWrapped = true,
 				TextXAlignment = Enum.TextXAlignment.Left
 			}),
@@ -102,8 +116,8 @@ function extended.render(data)
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				LayoutOrder = 2,
-				Size = data.props.Size,
-				[Roact.Ref] = data.props.buttonRef
+				Size = props.Size,
+				[Roact.Ref] = props.buttonRef
 			}, {
 				Border = Roact.createElement(ImageSetLabel, {
 					Size = UDim2.new(1, 0, 1, 0),
@@ -115,14 +129,14 @@ function extended.render(data)
 					ImageColor3 = color,
 					ImageTransparency = transparency
 				}),
-				TextBox = Roact.createElement(data.props.ChildClass, Cryo.Dictionary.join(data.props.ChildProps, {
+				TextBox = Roact.createElement(props.ChildClass, Cryo.Dictionary.join(props.ChildProps, {
 					Size = UDim2.new(1, 0, 1, 0),
 					onMouseEnter = data.onMouseEnter,
 					onMouseLeave = data.onMouseLeave,
 					onFocused = data.onFocused,
 					onFocusLost = data.onFocusLost
 				})),
-				IconWrapper = data.props.Icon and Roact.createElement("Frame", {
+				IconWrapper = props.Icon and Roact.createElement("Frame", {
 					Size = UDim2.new(1, 0, 1, 0),
 					Position = UDim2.new(1, -2, 0, 0),
 					AnchorPoint = Vector2.new(1, 0),
@@ -131,11 +145,11 @@ function extended.render(data)
 				}, {
 					AspectRatio = Roact.createElement("UIAspectRatioConstraint", { AspectRatio = 1 }),
 					Icon = Roact.createElement(ImageSetLabel, {
-						Size = data.props.IconSize,
+						Size = props.IconSize,
 						Position = UDim2.new(0.5, 0, 0.5, 0),
 						AnchorPoint = Vector2.new(0.5, 0.5),
 						BackgroundTransparency = 1,
-						Image = data.props.Icon,
+						Image = props.Icon,
 						ImageColor3 = color,
 						ImageTransparency = transparency
 					})
@@ -151,18 +165,18 @@ function extended.render(data)
 			errorText2 = Roact.createElement("TextLabel", {
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
-				FontFace = normalizeFontFace(props.Tokens.Typography.BodySmall.Font),
+				FontFace = normalizeFontFace(props2.Tokens.Typography.BodySmall.Font),
 				LayoutOrder = 3,
 				Size = UDim2.fromScale(1, 0),
 				Text = errorText,
-				TextColor3 = props.Theme.Alert.Color,
-				TextSize = props.Font.CaptionBody.RelativeSize * props.Font.BaseSize,
+				TextColor3 = props2.Theme.Alert.Color,
+				TextSize = props2.Font.CaptionBody.RelativeSize * props2.Font.BaseSize,
 				TextWrapped = true,
 				TextXAlignment = Enum.TextXAlignment.Left
 			}, {
-				Padding = data.props.InnerSidePadding ~= 0 and Roact.createElement("UIPadding", {
-					PaddingRight = UDim.new(0, data.props.InnerSidePadding),
-					PaddingLeft = UDim.new(0, data.props.InnerSidePadding)
+				Padding = props.InnerSidePadding ~= 0 and Roact.createElement("UIPadding", {
+					PaddingRight = UDim.new(0, props.InnerSidePadding),
+					PaddingLeft = UDim.new(0, props.InnerSidePadding)
 				})
 			})
 		end
@@ -179,9 +193,9 @@ function extended.render(data)
 				LayoutOrder = 4,
 				Size = UDim2.fromScale(1, 0)
 			}, {
-				Padding = data.props.InnerSidePadding ~= 0 and Roact.createElement("UIPadding", {
-					PaddingRight = UDim.new(0, data.props.InnerSidePadding),
-					PaddingLeft = UDim.new(0, data.props.InnerSidePadding)
+				Padding = props.InnerSidePadding ~= 0 and Roact.createElement("UIPadding", {
+					PaddingRight = UDim.new(0, props.InnerSidePadding),
+					PaddingLeft = UDim.new(0, props.InnerSidePadding)
 				}),
 				HelpComponent = helpComponent
 			})

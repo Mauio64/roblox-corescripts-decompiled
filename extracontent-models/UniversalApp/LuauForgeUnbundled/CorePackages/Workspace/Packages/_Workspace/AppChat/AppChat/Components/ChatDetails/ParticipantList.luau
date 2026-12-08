@@ -45,7 +45,7 @@ local v7 = {
 	LayoutOrder = 0
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hOo_ParticipantList(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hXy_ParticipantList(p2)
 	local joined = Cryo.Dictionary.join(v7, p2)
 	local onEntryActivated = joined.onEntryActivated or v7.onEntryActivated
 	local ref = React.useRef({})
@@ -154,4 +154,4 @@ function LUAUFORGE_MODULE_GLOBALS_hOo_ParticipantList(p2)
 	})
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hOo_ParticipantList)
+return memo(LUAUWEAVE_MODULE_GLOBALS_hXy_ParticipantList)

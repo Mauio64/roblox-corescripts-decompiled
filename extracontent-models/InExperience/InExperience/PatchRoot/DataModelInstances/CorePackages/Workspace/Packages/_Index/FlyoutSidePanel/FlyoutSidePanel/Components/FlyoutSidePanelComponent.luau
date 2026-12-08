@@ -15,6 +15,8 @@ local useLocalRobuxBalance = RobloxAppHooks3.useLocalRobuxBalance
 local Foundation = require(parent.Foundation)
 local useTokens = Foundation.Hooks.useTokens
 local Divider = Foundation.Divider
+local SharedFlags = require(parent.SharedFlags)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 local ReactUtils = require(parent.ReactUtils)
 local createNextOrder = ReactUtils.createNextOrder
 local Constants = require(script.Parent.Parent.Constants)
@@ -52,19 +54,18 @@ local FlyoutAnalytics = require(script.Parent.Parent.Analytics.FlyoutAnalytics)
 
 local TermsPrivacyFooter = require(script.Parent.TermsPrivacyFooter)
 
-local SharedFlags = require(parent.SharedFlags)
-local FFlagEnableBlackbird = SharedFlags.FFlagEnableBlackbird
-local FFlagEnableBlackbirdOnFlyoutMenu = SharedFlags.FFlagEnableBlackbirdOnFlyoutMenu
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagEnableBlackbird = SharedFlags2.FFlagEnableBlackbird
+local FFlagEnableBlackbirdOnFlyoutMenu = SharedFlags2.FFlagEnableBlackbirdOnFlyoutMenu
 local defineFastFlag = game:DefineFastFlag("EnableBlackbirdUpsellOnFlyoutMenu", false)
-local FFlagEnableFlyoutMenuRobuxCardRefactor = SharedFlags.FFlagEnableFlyoutMenuRobuxCardRefactor
-local FFlagEnableBlackbirdCheck = SharedFlags.FFlagEnableBlackbirdCheck
-local FFlagEnablePlusReferralFlyoutEntry = SharedFlags.FFlagEnablePlusReferralFlyoutEntry
-local FFlagEnablePlusReferralRecipientFlyoutEntry = SharedFlags.FFlagEnablePlusReferralRecipientFlyoutEntry
-local FFlagEnableFlyoutOnNavRail = SharedFlags.FFlagEnableFlyoutOnNavRail
-local FFlagFixOverlayTopInsetForDeviceSafeInsets = SharedFlags.FFlagFixOverlayTopInsetForDeviceSafeInsets
+local FFlagEnableFlyoutMenuRobuxCardRefactor = SharedFlags2.FFlagEnableFlyoutMenuRobuxCardRefactor
+local FFlagEnableBlackbirdCheck = SharedFlags2.FFlagEnableBlackbirdCheck
+local FFlagEnablePlusReferralFlyoutEntry = SharedFlags2.FFlagEnablePlusReferralFlyoutEntry
+local FFlagEnablePlusReferralRecipientFlyoutEntry = SharedFlags2.FFlagEnablePlusReferralRecipientFlyoutEntry
+local FFlagFixOverlayTopInsetForDeviceSafeInsets = SharedFlags2.FFlagFixOverlayTopInsetForDeviceSafeInsets
 local Display = require(parent.Display)
 local shouldUseDeviceSafeInsets = Display.shouldUseDeviceSafeInsets
-local FFlagFlyoutSidePanelUseProfileFrameThumbnail = SharedFlags.FFlagFlyoutSidePanelUseProfileFrameThumbnail
+local FFlagFlyoutSidePanelUseProfileFrameThumbnail = SharedFlags2.FFlagFlyoutSidePanelUseProfileFrameThumbnail
 local defineFastFlag2 = game:DefineFastFlag("FlyoutScaleMenuWidth", false)
 local useHasRobloxSubscription
 
@@ -137,12 +138,6 @@ return React.memo(function(props, _)
 
 	local topOffset = v3.top + v2
 	local bottomOffset = deviceSafeInsets and 0 or v3.bottom
-	local left
-
-	if not FFlagEnableFlyoutOnNavRail then
-		left = v3.left
-	end
-
 	local v4 = useScreenSize()
 	local menuWidth
 
@@ -484,7 +479,10 @@ return React.memo(function(props, _)
 		buildCreatorWebNavUrl = props.buildCreatorWebNavUrl
 	})
 
-	children.Divider = React.createElement(Divider, { LayoutOrder = nextOrder() })
+	children.Divider = React.createElement(Divider, {
+		testId = FFlagLuaAppAddTestIdsForArrow and "--core-ui-flyout-divider-library" or nil,
+		LayoutOrder = nextOrder()
+	})
 
 	children.AdditionalNavigation = React.createElement(FlyoutNavigationList, {
 		layoutOrder = nextOrder(),
@@ -547,7 +545,6 @@ return React.memo(function(props, _)
 		displayOrder = props.displayOrder,
 		menuWidth = menuWidth,
 		children = element,
-		leftOffset = left,
 		topOffset = topOffset,
 		bottomOffset = bottomOffset,
 		deviceSafeInsets = deviceSafeInsets,

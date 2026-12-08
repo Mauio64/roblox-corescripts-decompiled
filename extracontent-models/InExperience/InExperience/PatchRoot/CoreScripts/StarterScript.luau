@@ -10,6 +10,14 @@ local CoreGui = game:GetService("CoreGui")
 local RobloxGui = CoreGui:WaitForChild("RobloxGui")
 local Modules = RobloxGui:WaitForChild("Modules")
 
+local defineFastFlag = game:DefineFastFlag("CreateRobloxGuiSoundsBeforeCoreScripts", false)
+
+if defineFastFlag then
+	local sounds = Instance.new("Folder")
+	sounds.Name = "Sounds"
+	sounds.Parent = RobloxGui
+end
+
 ScriptContext:AddCoreScriptLocal("CoreScripts/CoreScriptErrorReporter", RobloxGui)
 
 local Roact = require(CorePackages.Packages.Roact)
@@ -32,8 +40,10 @@ local TrustAndSafetyIXPManager = TrustAndSafetyIxp.TrustAndSafetyIXPManager
 local GetCoreScriptsLayers = require(Modules.Experiment.GetCoreScriptsLayers)
 
 local GetFFlagRtMessaging = require(RobloxGui.Modules.Flags.GetFFlagRtMessaging)
-local defineFastFlag = game:DefineFastFlag("AddPublishAssetPrompt6", false)
-local defineFastFlag2 = game:DefineFastFlag("EnablePromptAgeCheckListener", false)
+
+local FFlagFacialAnimationStreamingUseExtractedModules = require(RobloxGui.Modules.Flags.FFlagFacialAnimationStreamingUseExtractedModules)
+local defineFastFlag2 = game:DefineFastFlag("AddPublishAssetPrompt6", false)
+local defineFastFlag3 = game:DefineFastFlag("EnablePromptAgeCheckListener", false)
 local SharedFlags2 = require(CorePackages.Workspace.Packages.SharedFlags)
 local isCharacterNameHandlerEnabled = SharedFlags2.isCharacterNameHandlerEnabled
 
@@ -51,51 +61,57 @@ local SharedFlags7 = require(CorePackages.Workspace.Packages.SharedFlags)
 local FStringReactSchedulingContext = SharedFlags7.FStringReactSchedulingContext
 
 local SharedFlags8 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagFriendsCallingClientGate_DEV = SharedFlags8.FFlagFriendsCallingClientGate_DEV
+local FFlagInAppBugReporterReportMenuEntry = SharedFlags8.FFlagInAppBugReporterReportMenuEntry
 
-local defineFastFlag3 = game:DefineFastFlag("LuaAppEnableToastNotificationsCoreScripts4", false)
+local SharedFlags9 = require(CorePackages.Workspace.Packages.SharedFlags)
+local GetFFlagEnableInAppBugReporting = SharedFlags9.GetFFlagEnableInAppBugReporting
 
-local defineFastFlag4 = game:DefineFastFlag("DisableLuobuWarningToast", false)
+local SharedFlags10 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagFriendsCallingClientGate_DEV = SharedFlags10.FFlagFriendsCallingClientGate_DEV
+
+local defineFastFlag4 = game:DefineFastFlag("LuaAppEnableToastNotificationsCoreScripts4", false)
+
+local defineFastFlag5 = game:DefineFastFlag("DisableLuobuWarningToast", false)
 
 local FFlagDebugDisableExperienceChatMain = require(RobloxGui.Modules.Flags.FFlagDebugDisableExperienceChatMain)
 
 local GetFFlagVoiceUserAgency3 = require(RobloxGui.Modules.Flags.GetFFlagVoiceUserAgency3)
 
-local defineFastFlag5 = game:DefineFastFlag("EnableSendCameraAccessAnalytics", false)
+local defineFastFlag6 = game:DefineFastFlag("EnableSendCameraAccessAnalytics", false)
 
-local defineFastFlag6 = game:DefineFastFlag("EnableExperienceNotificationPrompts2", false)
+local defineFastFlag7 = game:DefineFastFlag("EnableExperienceNotificationPrompts2", false)
 local engineFeature = game:GetEngineFeature("EnableCancelSubscriptionApp")
-local defineFastFlag7 = game:DefineFastFlag("EnableCancelSubscriptionAppLua", false)
+local defineFastFlag8 = game:DefineFastFlag("EnableCancelSubscriptionAppLua", false)
 local engineFeature2 = game:GetEngineFeature("AudioFocusManagement")
 
-local defineFastFlag8 = game:DefineFastFlag("EnableExperienceGenericChallengeRenderingOnLoadingScript", false)
+local defineFastFlag9 = game:DefineFastFlag("EnableExperienceGenericChallengeRenderingOnLoadingScript", false)
 local engineFeature3 = game:GetEngineFeature("EnableRobloxCommerce")
-local defineFastFlag9 = game:DefineFastFlag("EnableLinkSharingEvent", false)
-local SharedFlags9 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagEnableShareSheet = SharedFlags9.FFlagEnableShareSheet
-local SharedFlags10 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagUseUIOverlayForCloudPlay = SharedFlags10.FFlagUseUIOverlayForCloudPlay
+local defineFastFlag10 = game:DefineFastFlag("EnableLinkSharingEvent", false)
+local SharedFlags11 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagEnableShareSheet = SharedFlags11.FFlagEnableShareSheet
+local SharedFlags12 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagUseUIOverlayForCloudPlay = SharedFlags12.FFlagUseUIOverlayForCloudPlay
 local engineFeature4 = game:GetEngineFeature("PlayerFeedbackEnabled")
 
-local SharedFlags11 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagLuaAppInExperienceDetailsPrompt = SharedFlags11.FFlagLuaAppInExperienceDetailsPrompt
-local defineFastFlag10 = game:DefineFastFlag("EnableSystemScrim", false)
-local defineFastFlag11 = game:DefineFastFlag("EnableCoreUISystemV2", false)
-local SharedFlags12 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagEnableNewBackpack = SharedFlags12.FFlagEnableNewBackpack
-local defineFastFlag12 = game:DefineFastFlag("EnableCorescriptsProfiler", false)
-local defineFastFlag13 = game:DefineFastFlag("CoreScriptsProfilerTelemetryContext", false)
+local SharedFlags13 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagLuaAppInExperienceDetailsPrompt = SharedFlags13.FFlagLuaAppInExperienceDetailsPrompt
+local defineFastFlag11 = game:DefineFastFlag("EnableSystemScrim", false)
+local defineFastFlag12 = game:DefineFastFlag("EnableCoreUISystemV2", false)
+local SharedFlags14 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagEnableNewBackpack = SharedFlags14.FFlagEnableNewBackpack
+local defineFastFlag13 = game:DefineFastFlag("EnableCorescriptsProfiler", false)
+local defineFastFlag14 = game:DefineFastFlag("CoreScriptsProfilerTelemetryContext", false)
 local engineFeature5 = game:DefineFastFlag("SelfieFrontendConsoleDesktop3", false)
 	and game:GetEngineFeature("EnableSelfieQRCode")
 
-local SharedFlags13 = require(CorePackages.Workspace.Packages.SharedFlags)
-local GetEngineFeatureEnablePromptRobuxTransfer = SharedFlags13.GetEngineFeatureEnablePromptRobuxTransfer
+local SharedFlags15 = require(CorePackages.Workspace.Packages.SharedFlags)
+local GetEngineFeatureEnablePromptRobuxTransfer = SharedFlags15.GetEngineFeatureEnablePromptRobuxTransfer
 local UIBlox = require(CorePackages.Packages.UIBlox)
 local CoreScriptsInitializer = require(CorePackages.Workspace.Packages.CoreScriptsInitializer)
 local UIBloxInGameConfig = CoreScriptsInitializer.UIBloxInGameConfig
 UIBlox.init(UIBloxInGameConfig)
 
-if defineFastFlag11 then
+if defineFastFlag12 then
 	require(CorePackages.Workspace.Packages.System)
 end
 
@@ -110,30 +126,34 @@ if game:DefineFastFlag("LuaAppUseAppHttpStoreInExperience", false) then
 	HttpStore.Instance._create({})
 end
 
-local SharedFlags14 = require(CorePackages.Workspace.Packages.SharedFlags)
-local reactSchedulerIXPConfig = SharedFlags14.GetReactSchedulerIXPConfig()
+local SharedFlags16 = require(CorePackages.Workspace.Packages.SharedFlags)
+local reactSchedulerIXPConfig = SharedFlags16.GetReactSchedulerIXPConfig()
 
 if reactSchedulerIXPConfig then
 	Scheduler.unstable_setSchedulerFlags(reactSchedulerIXPConfig)
 end
 
-local SharedFlags15 = require(CorePackages.Workspace.Packages.SharedFlags)
+local SharedFlags17 = require(CorePackages.Workspace.Packages.SharedFlags)
 
-if SharedFlags15.FFlagEnableSchedulerFlagOverrides then
-	local SharedFlags16 = require(CorePackages.Workspace.Packages.SharedFlags)
-	local v = SharedFlags16.GetSchedulerFlagOverrides.getInExp()
+if SharedFlags17.FFlagEnableSchedulerFlagOverrides then
+	local SharedFlags18 = require(CorePackages.Workspace.Packages.SharedFlags)
+	local v = SharedFlags18.GetSchedulerFlagOverrides.getInExp()
 
 	if v then
 		Scheduler.unstable_setSchedulerFlags(v)
 	end
 end
 
-local SharedFlags16 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagEnableAEGIS2CommsFAEUpsell = SharedFlags16.FFlagEnableAEGIS2CommsFAEUpsell
+local SharedFlags18 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagEnableAEGIS2CommsFAEUpsell = SharedFlags18.FFlagEnableAEGIS2CommsFAEUpsell
 
-local SharedFlags17 = require(CorePackages.Workspace.Packages.SharedFlags)
+local SharedFlags19 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagInitializeSduiForInExperience = SharedFlags19.FFlagInitializeSduiForInExperience
 
-if SharedFlags17.FFlagInitializeSduiForInExperience then
+local SharedFlags20 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagEdpGameLeavePromptsPassIsCoplaySession = SharedFlags20.FFlagEdpGameLeavePromptsPassIsCoplaySession
+
+if FFlagInitializeSduiForInExperience then
 	local initializeSduiForInExperience = require(Modules.ServerDrivenUi.initializeSduiForInExperience)
 	initializeSduiForInExperience()
 end
@@ -180,17 +200,17 @@ if Chrome.Enabled() then
 	ExpChat.GlobalFlags.ChromeEnabled = true
 end
 
-local SharedFlags18 = require(CorePackages.Workspace.Packages.SharedFlags)
+local SharedFlags21 = require(CorePackages.Workspace.Packages.SharedFlags)
 
-if SharedFlags18.GetFFlagJoinWithoutMicPermissions() then
+if SharedFlags21.GetFFlagJoinWithoutMicPermissions() then
 	local ExpChat = require(CorePackages.Workspace.Packages.ExpChat)
 	ExpChat.GlobalFlags.JoinWithoutMicPermissions = true
 end
 
-local defineFastFlag14 = game:DefineFastFlag("InExperienceInterventionApp", false)
+local defineFastFlag15 = game:DefineFastFlag("InExperienceInterventionApp", false)
 
-local SharedFlags19 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagLuaAppEnableInExperienceDataModelStreamStarter = SharedFlags19.FFlagLuaAppEnableInExperienceDataModelStreamStarter
+local SharedFlags22 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagLuaAppEnableInExperienceDataModelStreamStarter = SharedFlags22.FFlagLuaAppEnableInExperienceDataModelStreamStarter
 
 if FFlagUseRoactGlobalConfigInCoreScripts and RunService:IsStudio() then
 	Roact.setGlobalConfig({ propValidation = true, elementTracing = true })
@@ -203,11 +223,13 @@ if uiBlox ~= UIBlox then
 	uiBlox.init(UIBloxInGameConfig)
 end
 
-local sounds = Instance.new("Folder")
-sounds.Name = "Sounds"
-sounds.Parent = RobloxGui
+if not defineFastFlag then
+	local sounds = Instance.new("Folder")
+	sounds.Name = "Sounds"
+	sounds.Parent = RobloxGui
+end
 
-local function safeRequire(p) -- 15 equivalent calls inferred from this helper
+local function safeRequire(p) -- 16 equivalent calls inferred from this helper
 	local success, result = pcall(require, p)
 
 	if success then
@@ -255,15 +277,15 @@ if not viewer and isSideSheetEnabled then
 	coroutine.wrap(safeRequire)(Modules.InExperienceSideSheet)
 end
 
-local SharedFlags20 = require(CorePackages.Workspace.Packages.SharedFlags)
+local SharedFlags23 = require(CorePackages.Workspace.Packages.SharedFlags)
 
-if SharedFlags20.FFlagEnableWhatsNew then
+if SharedFlags23.FFlagEnableWhatsNew then
 	coroutine.wrap(safeRequire)(Modules.InGameWhatsNew)
 end
 
-local SharedFlags21 = require(CorePackages.Workspace.Packages.SharedFlags)
+local SharedFlags24 = require(CorePackages.Workspace.Packages.SharedFlags)
 
-if SharedFlags21.FFlagAppNavMyStatsTab then
+if SharedFlags24.FFlagAppNavMyStatsTab then
 	local v2 = coroutine.wrap(safeRequire)(CorePackages.Workspace.Packages.BuildExperiencePlaytestLaunch.BuildModeLaunch)
 	local v3 = coroutine.wrap(safeRequire)(CorePackages.Workspace.Packages.BuildExperience)
 	local v4 = v3 and v2 and v2:hasBuildMode()
@@ -276,8 +298,8 @@ if SharedFlags21.FFlagAppNavMyStatsTab then
 		local StarterGui = game:GetService("StarterGui")
 		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false)
 
-		local SharedFlags22 = require(CorePackages.Workspace.Packages.SharedFlags)
-		local fFlagBuildExperienceInGameCaptureToChat = SharedFlags22.FFlagBuildExperienceInGameCaptureToChat
+		local SharedFlags25 = require(CorePackages.Workspace.Packages.SharedFlags)
+		local fFlagBuildExperienceInGameCaptureToChat = SharedFlags25.FFlagBuildExperienceInGameCaptureToChat
 		v3.mountChatSheet(fFlagBuildExperienceInGameCaptureToChat and {
 			takeCapture = function(p)
 				local CapturesApp = require(RobloxGui.Modules.Captures.CapturesApp)
@@ -299,7 +321,7 @@ if game:GetEngineFeature("LuobuModerationStatus") then
 	end)()
 end
 
-if defineFastFlag14 then
+if defineFastFlag15 then
 	coroutine.wrap(safeRequire)(CorePackages.Workspace.Packages.InExperienceIntervention)
 end
 
@@ -318,7 +340,7 @@ coroutine.wrap(function()
 	ScriptContext:AddCoreScriptLocal("CoreScripts/ScreenTimeInGame", RobloxGui)
 end)()
 
-if not defineFastFlag4 then
+if not defineFastFlag5 then
 	coroutine.wrap(function()
 		if CachedPolicyService:IsSubjectToChinaPolicies() then
 			if not game:IsLoaded() then
@@ -337,6 +359,16 @@ ScriptContext:AddCoreScriptLocal("CoreScripts/PlayerRagdoll", RobloxGui)
 coroutine.wrap(safeRequire)(RobloxGui.Modules.ChatSelector)
 coroutine.wrap(safeRequire)(RobloxGui.Modules.PlayerList.PlayerListManager)
 
+if FFlagEdpGameLeavePromptsPassIsCoplaySession then
+	local result = safeRequire(RobloxGui.Modules.PlayerList.CoplaySessionReporter) -- inferred equivalent call
+
+	if result then
+		task.spawn(function()
+			result.getDefault().start()
+		end)
+	end
+end
+
 local success, result = pcall(function()
 	return UserSettings():IsUserFeatureEnabled("UserRoactBubbleChatBeta")
 end)
@@ -353,7 +385,7 @@ coroutine.wrap(function()
 	end
 end)()
 
-if defineFastFlag then
+if defineFastFlag2 then
 	coroutine.wrap(safeRequire)(Modules.PublishAssetPrompt)
 end
 
@@ -361,6 +393,10 @@ coroutine.wrap(safeRequire)(Modules.ExperienceEvents.ExperienceEventsApp)
 
 if engineFeature4 then
 	coroutine.wrap(safeRequire)(Modules.PlayerFeedback)
+end
+
+if FFlagInAppBugReporterReportMenuEntry and GetFFlagEnableInAppBugReporting() then
+	coroutine.wrap(safeRequire)(Modules.Settings.InExpBugReportPolicyWatcher)
 end
 
 coroutine.wrap(safeRequire)(Modules.Groups.GroupsApp)
@@ -374,7 +410,7 @@ end
 ScriptContext:AddCoreScriptLocal("CoreScripts/BlockPlayerPrompt", RobloxGui)
 ScriptContext:AddCoreScriptLocal("CoreScripts/FriendPlayerPrompt", RobloxGui)
 
-if defineFastFlag2 then
+if defineFastFlag3 then
 	local result2 = safeRequire(Modules.PromptAgeCheckHandler) -- inferred equivalent call
 
 	if result2 then
@@ -398,9 +434,9 @@ coroutine.wrap(safeRequire)(RobloxGui.Modules.Captures.CapturesApp)
 
 coroutine.wrap(safeRequire)(Modules.AvatarEditorPrompts)
 
-local SharedFlags22 = require(CorePackages.Workspace.Packages.SharedFlags)
+local SharedFlags25 = require(CorePackages.Workspace.Packages.SharedFlags)
 
-if SharedFlags22.FFlagVirtualCursorModularization then
+if SharedFlags25.FFlagVirtualCursorModularization then
 	coroutine.wrap(safeRequire)(CorePackages.Workspace.Packages.VirtualCursorModular)
 else
 	coroutine.wrap(safeRequire)(CorePackages.Workspace.Packages.VirtualCursor)
@@ -440,11 +476,11 @@ coroutine.wrap(safeRequire)(RobloxGui.Modules.VR.VRAvatarGestures.VRAvatarGestur
 
 ScriptContext:AddCoreScriptLocal("CoreScripts/NetworkPause", RobloxGui)
 
-local SharedFlags23 = require(CorePackages.Workspace.Packages.SharedFlags)
+local SharedFlags26 = require(CorePackages.Workspace.Packages.SharedFlags)
 
 if
 	game:GetEngineFeature("GameplayPopOverlay")
-	and (SharedFlags23.FFlagEnableGameplayPopLatencyOverlay or SharedFlags23.FFlagEnableGameplayPopLatencyOverlayForAdmins)
+	and (SharedFlags26.FFlagEnableGameplayPopLatencyOverlay or SharedFlags26.FFlagEnableGameplayPopLatencyOverlayForAdmins)
 then
 	ScriptContext:AddCoreScriptLocal("CoreScripts/GameplayPopOverlay", RobloxGui)
 end
@@ -478,7 +514,7 @@ end
 
 ScriptContext:AddCoreScriptLocal("CoreScripts/ChatEmoteUsage", script.Parent)
 
-if defineFastFlag3 then
+if defineFastFlag4 then
 	ScriptContext:AddCoreScriptLocal("CoreScripts/ToastNotificationGUI", script.Parent)
 end
 
@@ -487,7 +523,11 @@ if GetFFlagRtMessaging() then
 end
 
 if game:GetEngineFeature("FacialAnimationStreaming2") then
-	ScriptContext:AddCoreScriptLocal("CoreScripts/FacialAnimationStreaming", script.Parent)
+	if FFlagFacialAnimationStreamingUseExtractedModules then
+		ScriptContext:AddCoreScriptLocal("CoreScripts/FacialAnimationStreamingV2", script.Parent)
+	else
+		ScriptContext:AddCoreScriptLocal("CoreScripts/FacialAnimationStreaming", script.Parent)
+	end
 end
 
 ScriptContext:AddCoreScriptLocal("CoreScripts/AvatarMood", script.Parent)
@@ -559,15 +599,15 @@ if GetFFlagEnableSocialContextToast() then
 	ScriptContext:AddCoreScriptLocal("CoreScripts/SocialContextToast", RobloxGui)
 end
 
-local SharedFlags24 = require(CorePackages.Workspace.Packages.SharedFlags)
+local SharedFlags27 = require(CorePackages.Workspace.Packages.SharedFlags)
 
-if SharedFlags24.FFlagSpawnEffectFirstTimeTooltip and game:GetEngineFeature("SpawnEffectPlayedSignal") then
+if SharedFlags27.FFlagSpawnEffectFirstTimeTooltip and game:GetEngineFeature("SpawnEffectPlayedSignal") then
 	ScriptContext:AddCoreScriptLocal("CoreScripts/SpawnEffectTooltip", RobloxGui)
 end
 
 ScriptContext:AddCoreScriptLocal("CoreScripts/GameInviteModalGUI", script.Parent)
 
-if defineFastFlag6 then
+if defineFastFlag7 then
 	ScriptContext:AddCoreScriptLocal("CoreScripts/ExperienceNotifications", script.Parent)
 end
 
@@ -580,7 +620,7 @@ if GetFFlagPlayerViewRemoteEnabled() then
 	ScriptContext:AddCoreScriptLocal("CoreScripts/PlayerView", RobloxGui)
 end
 
-if defineFastFlag5 then
+if defineFastFlag6 then
 	ScriptContext:AddCoreScriptLocal("CoreScripts/SendCameraAccessAnalytics", RobloxGui)
 end
 
@@ -594,7 +634,7 @@ if engineFeature2 then
 	ScriptContext:AddCoreScriptLocal("CoreScripts/ExperienceAudioFocusBinder", RobloxGui)
 end
 
-if engineFeature and defineFastFlag7 then
+if engineFeature and defineFastFlag8 then
 	ScriptContext:AddCoreScriptLocal("CoreScripts/CancelSubscriptionApp", RobloxGui)
 end
 
@@ -602,13 +642,13 @@ if engineFeature3 then
 	ScriptContext:AddCoreScriptLocal("CoreScripts/CommercePurchaseApp", RobloxGui)
 end
 
-if defineFastFlag10 then
+if defineFastFlag11 then
 	ScriptContext:AddCoreScriptLocal("CoreScripts/SystemScrim", RobloxGui)
 end
 
 ScriptContext:AddCoreScriptLocal("CoreScripts/CoreGuiEnableAnalytics", RobloxGui)
 
-if defineFastFlag9 then
+if defineFastFlag10 then
 	ScriptContext:AddCoreScriptLocal("CoreScripts/OpenShareSheetWithLink", RobloxGui)
 end
 
@@ -620,7 +660,7 @@ if FFlagLuaAppInExperienceDetailsPrompt then
 	ScriptContext:AddCoreScriptLocal("CoreScripts/InExperienceDetailsPrompt", RobloxGui)
 end
 
-if not defineFastFlag8 then
+if not defineFastFlag9 then
 	coroutine.wrap(function()
 		local GenericChallenges = require(CorePackages.Workspace.Packages.GenericChallenges)
 		GenericChallenges.Middleware.InitExperienceChallengeInterceptor()
@@ -669,12 +709,12 @@ coroutine.wrap(function()
 	end)
 end)()
 
-if defineFastFlag12 then
+if defineFastFlag13 then
 	local CoreScriptsProfiler = require(CorePackages.Workspace.Packages.CoreScriptsProfiler)
 	local coreScriptsProfilerTelemetry = CoreScriptsProfiler.CoreScriptsProfilerTelemetry
 
 	if coreScriptsProfilerTelemetry then
-		if not defineFastFlag13 then
+		if not defineFastFlag14 then
 			FStringReactSchedulingContext = nil
 		end
 

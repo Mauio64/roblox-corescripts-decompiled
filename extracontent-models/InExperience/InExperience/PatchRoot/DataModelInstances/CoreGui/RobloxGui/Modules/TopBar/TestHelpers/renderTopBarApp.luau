@@ -15,16 +15,14 @@ local RobloxAppEnums = require(CorePackages.Workspace.Packages.RobloxAppEnums)
 local Style = require(CorePackages.Workspace.Packages.Style)
 local DesignTokenProvider = Style.DesignTokenProvider
 local UniversalAppPolicy = require(CorePackages.Workspace.Packages.UniversalAppPolicy)
-local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+require(CorePackages.Workspace.Packages.SharedFlags)
 
 local parent = script.Parent.Parent
 local MenuNavigationPromptTokenMapper = require(parent.TokenMappers.MenuNavigationPromptTokenMapper)
 local Reducer = require(parent.Reducer)
-local TopBarAppPolicy = require(parent.TopBarAppPolicy)
 
 local RoactAppPolicy = UniversalAppPolicy.RoactAppPolicy
 local AppFeaturePolicies = UniversalAppPolicy.AppFeaturePolicies
-local FFlagShowGameAgeRating = SharedFlags.FFlagShowGameAgeRating
 
 local style = {
 	themeName = "dark",
@@ -41,28 +39,10 @@ end
 local function renderTopBarApp(p, p2)
 	local store = Rodux.Store.new(Reducer, nil, { Rodux.thunkMiddleware })
 
-	local createElement = Roact.createElement
-	local storeProvider = RoactRodux.StoreProvider
-
-	local createElement2 = Roact.createElement
-	local provider
-
-	if FFlagShowGameAgeRating then
-		provider = RoactAppPolicy.Provider
-	else
-		provider = TopBarAppPolicy.Provider
-	end
-
-	local policy
-
-	if FFlagShowGameAgeRating then
-		policy = { AppFeaturePolicies }
-	else
-		policy = { TopBarAppPolicy.Mapper }
-	end
-
-	local element = createElement(storeProvider, { store = store }, {
-		PolicyProvider = createElement2(provider, { policy = policy }, {
+	local element = Roact.createElement(RoactRodux.StoreProvider, { store = store }, {
+		PolicyProvider = Roact.createElement(RoactAppPolicy.Provider, {
+			policy = { AppFeaturePolicies }
+		}, {
 			LocalizationProvider = Roact.createElement(
 				LocalizationProvider,
 				{

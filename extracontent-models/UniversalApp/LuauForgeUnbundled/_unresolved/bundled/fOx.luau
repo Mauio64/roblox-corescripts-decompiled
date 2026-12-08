@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/React/React"))
+return require("@luauforge/bundled/dPr").CurrentTabContext

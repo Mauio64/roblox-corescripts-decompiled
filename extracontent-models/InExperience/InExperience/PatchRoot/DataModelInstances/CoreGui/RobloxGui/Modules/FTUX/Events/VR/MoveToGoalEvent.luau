@@ -28,7 +28,9 @@ function MoveToGoalEvent.StartEvent(callback)
 	task.wait(1)
 
 	touchedConnection = part.Touched:Connect(function(otherPart)
-		if game.Players:GetPlayerFromCharacter(otherPart.Parent) then
+		local Players = game:GetService("Players")
+
+		if Players:GetPlayerFromCharacter(otherPart.Parent) then
 			part:Destroy()
 
 			task.wait(0.2)

@@ -1,7 +1,3 @@
-local url = require("@luauforge/bundled/dBr").Url
-
-return function(callback, value)
-	assert(typeof(value) == "string", "universe has to be a string")
-
-	return callback(string.format("%sv2/games/%s/media", url.GAME_URL, value), "GET")
-end
+return require("@luauforge/bundled/dDA").makeActionCreator("SetSearchInGames", function(p2, p3)
+	return { searchUuid = p2, searchInGames = p3 }
+end)

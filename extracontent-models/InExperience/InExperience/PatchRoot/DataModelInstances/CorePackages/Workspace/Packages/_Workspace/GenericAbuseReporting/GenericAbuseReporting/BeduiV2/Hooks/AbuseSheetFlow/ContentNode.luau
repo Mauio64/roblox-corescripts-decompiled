@@ -12,6 +12,7 @@ local ConfirmationNode = require(GenericAbuseReporting.BeduiV2.Components.Nodes.
 local ListNodeV2 = require(GenericAbuseReporting.BeduiV2.Components.Nodes.ListNodeV2)
 local ParagraphNode = require(GenericAbuseReporting.BeduiV2.Components.Nodes.ParagraphNode)
 local ReviewNode = require(GenericAbuseReporting.BeduiV2.Components.Nodes.ReviewNode)
+local TabListNode = require(GenericAbuseReporting.BeduiV2.Components.Nodes.TabListNode)
 
 local telemetryEventType = analyticsService.TelemetryEventType
 local useAbuseReportAnalytics = AbuseReportAnalyticsContext.useAbuseReportAnalytics
@@ -21,6 +22,7 @@ local FFlagSupportSubmissionOnAllReportNodes = SharedFlags.FFlagSupportSubmissio
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagAbuseReportInExpPlayerListV3 = SharedFlags2.FFlagAbuseReportInExpPlayerListV3
 local FFlagAbuseReportImproveErrorEvents = require(GenericAbuseReporting.Flags.FFlagAbuseReportImproveErrorEvents)
+local FFlagAbuseReportListTabsV6 = require(GenericAbuseReporting.Flags.FFlagAbuseReportListTabsV6)
 
 local function ContentNode(props)
 	local sendEvent = useAbuseReportAnalytics().sendEvent
@@ -39,6 +41,38 @@ local function ContentNode(props)
 		end
 
 		return React.createElement(ListNodeV2, Dash.join(props.node, {
+			initialValue = initialValue,
+			isSubmitting = props.isSubmitting,
+			onNext = function(_: string, p)
+				if props.onNext then
+					local onNext = props.onNext
+					local store
+
+					if props.node.storeAs then
+						store = {}
+						store[props.node.storeAs] = p
+					else
+						store = {}
+					end
+
+					onNext({ store = store })
+				end
+			end
+		}))
+	elseif FFlagAbuseReportListTabsV6 and props.node.type == "tabList" then
+		local v
+
+		if props.store then
+			v = props.store[props.node.storeAs]
+		end
+
+		local initialValue
+
+		if type(v) == "table" then
+			initialValue = v.id
+		end
+
+		return React.createElement(TabListNode, Dash.join(props.node, {
 			initialValue = initialValue,
 			isSubmitting = props.isSubmitting,
 			onNext = function(_: string, p)

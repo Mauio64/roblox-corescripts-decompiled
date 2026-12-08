@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Loggers/Loggers"))
+return (require("@game/CorePackages/Workspace/Packages/_Index/CentralOverlay/CentralOverlay"))

@@ -29,14 +29,10 @@ local FFlagProfilePlatformDisableCurrentlyWearingOnConsole = require("@game/Core
 local fFlagAddIEMProfilePage = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagAddIEMProfilePage
 
 local FFlagProfilePlatformFixResaleLimitedPrice = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformFixResaleLimitedPrice")
-
-local fFlagProfilePlatformEnableBundlesInAssetsCarousel = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfilePlatformEnableBundlesInAssetsCarousel
 local fFlagAXEnableProfileTab = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagAXEnableProfileTab
 local fFlagSplitPaneProfileMaxWidth = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagSplitPaneProfileMaxWidth
 local defineFastFlag = game:DefineFastFlag("SeeMoreCurrentlyWearingCompact", false)
 local defineFastFlag2 = game:DefineFastFlag("SeeMoreCurrentlyWearingWide", false)
-
-local defineFastFlag3 = game:DefineFastFlag("ProfilePlatformUseNewLayoutForAssetsCarousel", false)
 
 local useTokens = Foundation.Hooks.useTokens
 
@@ -51,7 +47,7 @@ local function AssetsCarousel(props)
 	end
 
 	local source = if fFlagAddIEMProfilePage then useProfileWrapperContext().sourceInfo.source else nil
-	local v8 = if defineFastFlag3 then useTokens() else nil
+	local v8 = useTokens()
 	local v9 = if FFlagProfilePlatformEnableVR then useIsSpatial() else nil
 
 	local v10 = if FFlagProfilePlatformDisableCurrentlyWearingOnConsole then usePreferredInput() == Responsive.Input.Directional else false
@@ -113,8 +109,7 @@ local function AssetsCarousel(props)
 		v24.lowestResalePrice = v25
 
 		v24.assetId = props2.id
-		v24.itemType = not fFlagProfilePlatformEnableBundlesInAssetsCarousel and "Asset" or props2.itemType
-
+		v24.itemType = props2.itemType
 		function v24.onActivated()
 			if v11 then
 				return
@@ -197,10 +192,7 @@ local function AssetsCarousel(props)
 		v33.getItemHeight = v23
 		v33.numColumns = if fFlagAXEnableProfileTab then v19 else v5
 
-		v33.columnGap = fFlagAXEnableProfileTab and v6 and v7 and 12
-			or not defineFastFlag3 and 8
-			or v8.Gap.Medium
-
+		v33.columnGap = fFlagAXEnableProfileTab and v6 and v7 and 12 or v8.Gap.Medium
 		v33.sideMargin = v14
 		v33.onActivateHeader = props.onActivateHeader
 		v31.CollectionCarousel = createElement3(collectionCarousel, v33)
@@ -235,10 +227,7 @@ local function AssetsCarousel(props)
 
 		v31.numColumns = v19
 
-		v31.columnGap = fFlagAXEnableProfileTab and v6 and v7 and 12
-			or not defineFastFlag3 and 8
-			or v8.Gap.Medium
-
+		v31.columnGap = fFlagAXEnableProfileTab and v6 and v7 and 12 or v8.Gap.Medium
 		v31.sideMargin = v14
 		v31.onActivateHeader = props.onActivateHeader
 		v29 = createElement2(collectionCarousel, v31)

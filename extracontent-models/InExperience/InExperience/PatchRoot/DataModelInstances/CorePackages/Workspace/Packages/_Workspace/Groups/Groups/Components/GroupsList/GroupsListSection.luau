@@ -37,6 +37,7 @@ local function GroupsListSection(props)
 		}, {
 			Item = React.createElement(GroupListItem, {
 				group = group,
+				slot = props.slot,
 				layoutOrder = i + 1,
 				showRank = props.showRank,
 				showMemberCount = props.showMemberCount

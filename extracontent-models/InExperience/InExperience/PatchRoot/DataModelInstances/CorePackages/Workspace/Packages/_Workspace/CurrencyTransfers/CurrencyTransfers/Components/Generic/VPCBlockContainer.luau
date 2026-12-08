@@ -46,7 +46,7 @@ local logCurrencyTransferCounter = require(CurrencyTransfers.Utils.logCurrencyTr
 local logRobuxTransferFlowEvent = require(CurrencyTransfers.Utils.logRobuxTransferFlowEvent)
 local getTransferRequestInternalId = require(CurrencyTransfers.Utils.getTransferRequestInternalId)
 
-local function isVpcRequestSubmitted(p): boolean -- 2 equivalent calls inferred from this helper
+local function isVpcRequestSubmitted(p): boolean -- 3 equivalent calls inferred from this helper
 	if type(p) == "table" then
 		return p[ActionTypeEnum.ParentConsent] == ActionStatusEnum.Success
 			or p[ActionTypeEnum.ParentLink] == ActionStatusEnum.Success
@@ -89,22 +89,22 @@ local function VPCBlockContainer(p)
 	local transferRetryOrigin = v2.getTransferRetryOrigin(false)
 	local transferRequestId = v2.getTransferRequestId(false)
 
-	local v4 = FFlagCurrencyTransferVPCUseAmpWizardContainerForInApp
+	local inExperience = FFlagCurrencyTransferVPCUseAmpWizardContainerForInApp
 		and v2.getTransferOrigination(false) == TransferOrigination.InExperience
 
 	if FFlagCurrencyTransferVpcUfoDirect and not FFlagCurrencyTransferVPCUseAmpWizardContainerForInApp then
-		v4 = v2.getTransferOrigination(false) == TransferOrigination.InExperience
+		inExperience = v2.getTransferOrigination(false) == TransferOrigination.InExperience
 	end
 
-	local v5
+	local v4
 
 	if direction == TransferDirection.Send then
-		v5 = v.AskParentBodySend
+		v4 = v.AskParentBodySend
 	else
-		v5 = v.AskParentBodyReceive
+		v4 = v.AskParentBodyReceive
 	end
 
-	local v6 = FFlagEnableCurrencyTransferWizardVPCPrologue
+	local v5 = FFlagEnableCurrencyTransferWizardVPCPrologue
 		and AmpUpsell.GetFFlagEnableAmpVPCPrologue()
 		and AmpUpsell.GetFFlagEnableReusableVPCPrologue()
 
@@ -120,7 +120,7 @@ local function VPCBlockContainer(p)
 		return nil
 	end, { v2 })
 
-	local function logAskClicked() -- 2 equivalent calls inferred from this helper
+	local function logAskClicked() -- 1 equivalent call inferred from this helper
 		logCurrencyTransferCounter(v2, CurrencyTransferTelemetry.CurrencyTransferVPCBlockAskClickedCounter, {
 			recourseSurface = "vpc"
 		})
@@ -130,7 +130,7 @@ local function VPCBlockContainer(p)
 		end
 	end
 
-	local function logCancelClicked() -- 2 equivalent calls inferred from this helper
+	local function logCancelClicked() -- 1 equivalent call inferred from this helper
 		logCurrencyTransferCounter(v2, CurrencyTransferTelemetry.CurrencyTransferVPCBlockCancelClickedCounter, {
 			recourseSurface = "vpc"
 		})
@@ -145,34 +145,16 @@ local function VPCBlockContainer(p)
 		triggerOnClose()
 	end
 
-	local v7
+	local v6
 
 	if FFlagCurrencyTransferVpcUfoDirect then
-		local AmpV2Wizard = require(parent.AmpV2Wizard)
-		local useAmpUpsellLauncher = AmpV2Wizard.useAmpUpsellLauncher
-		local onEvent = React.useCallback(function(p2)
-			if not v6 or p2.node ~= "Prologue" then
-				return
-			end
-
-			if p2.outcome == "ODP" or p2.outcome == "Remote" then
-				logAskClicked() -- inferred equivalent call
-			elseif p2.outcome == "Cancel" then
-				logCancelClicked() -- inferred equivalent call
-			end
-		end, { v2, v6 })
-
-		v7 = useAmpUpsellLauncher({
-			surface = AmpWizardTransferConstants.ENTRY_POINT_EVENT_CTX,
-			odpEventContext = AmpWizardTransferConstants.ENTRY_POINT_EVENT_CTX,
-			onEvent = onEvent
-		})
+		v6 = AmpUpsell.useVpcLauncher()
 	else
-		v7 = nil
+		v6 = nil
 	end
 
 	local function openAmpWizard()
-		if not v6 then
+		if not v5 then
 			logAskClicked() -- inferred equivalent call
 		end
 
@@ -185,7 +167,7 @@ local function VPCBlockContainer(p)
 		v2.setPreviousPromptState(promptState)
 		v2.setPromptState(PromptState.Hidden)
 
-		local requestDetails = {
+		local v7 = {
 			transferType = "Robux",
 			transferId = getTransferRequestInternalId(transferRequestId),
 			robuxTransferAmount = tostring(selectedAmount or 0)
@@ -193,73 +175,97 @@ local function VPCBlockContainer(p)
 
 		local counterUserId = getCounterUserId(v2, direction)
 
-		local v8 = counterUserId and {
+		local extraParameters = counterUserId and {
 			{ name = "targetUser", value = tostring(counterUserId), type = "UserId" }
 		} or nil
 
-		if FFlagCurrencyTransferVpcUfoDirect and SharedFlags.FFlagEnableAmpV2Wizard and not v4 and v7 then
-			local AmpV2Wizard = require(parent.AmpV2Wizard)
-
-			if AmpV2Wizard.FFlagAmpV2WizardTerminalOutcome then
-				local UniversalAppPolicy = require(parent.UniversalAppPolicy)
-				local appFeaturePolicies = UniversalAppPolicy.getAppFeaturePolicies()
-				local vpcRequestTypeEnum = AmpUpsell.AmpEnums.VPCRequestTypeEnum
-				local requestType
-
-				if direction == TransferDirection.Receive then
-					requestType = vpcRequestTypeEnum.ReceiveTransfer
-				else
-					requestType = vpcRequestTypeEnum.SendTransfer
+		if FFlagCurrencyTransferVpcUfoDirect then
+			local function handleVpcSubmitted() -- 2 equivalent calls inferred from this helper
+				if SharedFlags.FFlagEnableRobuxTransferFlowEventIngest then
+					logRobuxTransferFlowEvent(v2, RobuxTransferFlowEventName.vpc_submitted)
 				end
 
-				if
-					appFeaturePolicies.getUseAmpV2WizardForVpc()
-					and table.find(appFeaturePolicies.getAmpV2VpcExcludedRequestTypes(), requestType) == nil
-				then
-					local function handleVpcSubmitted() -- 1 equivalent call inferred from this helper
-						if SharedFlags.FFlagEnableRobuxTransferFlowEventIngest then
-							logRobuxTransferFlowEvent(v2, RobuxTransferFlowEventName.vpc_submitted)
-						end
-
-						if
-							SharedFlags.FFlagSduiOpenIncomingTransferUpsellAction
-							and direction == TransferDirection.Receive
-						then
-							v2.triggerOnPromptOptimisticHide()
-						end
-					end
-
-					local extraProps = {
-						usePrologue = v6 == true
-					}
-
-					if v6 then
-						extraProps.prologueCopy = {
-							title = v.AskParentTitle,
-							description = v5,
-							confirmLabel = v.Ask
-						}
-					end
-
-					v7({
-						flow = {
-							name = "VPC",
-							props = { requestType = requestType, requestDetails = requestDetails }
-						},
-						extraProps = extraProps
-					}):andThen(function(p2)
-						if p2.reason == "Completed" and (p2.outcome == "Done" or p2.outcome == "Success") then
-							handleVpcSubmitted() -- inferred equivalent call
-						end
-
-						triggerOnClose()
-					end)
-					return
+				if SharedFlags.FFlagSduiOpenIncomingTransferUpsellAction and direction == TransferDirection.Receive then
+					v2.triggerOnPromptOptimisticHide()
 				end
 			end
-		end
 
-		if FFlagCurrencyTransferVPCUseAmpWizardContainerForInApp and not v4 then
+			local function onLegacyComplete(p2: string, p3)
+				if isVpcRequestSubmitted(p3) then -- inferred equivalent call
+					handleVpcSubmitted() -- inferred equivalent call
+				end
+
+				if p2 ~= AccessResponseEnum.Granted then
+					triggerOnClose()
+
+					return
+				end
+
+				local previousPromptState = v2.getPreviousPromptState(false)
+
+				if previousPromptState then
+					v2.setPromptState(previousPromptState)
+				end
+
+				if transferRetryOrigin == TransferRetryOrigin.AcceptTransfer then
+					acceptTransfer(v2)
+				elseif transferRetryOrigin == TransferRetryOrigin.InitiateTransfer then
+					initiateTransfer(v2)
+				elseif transferRetryOrigin == TransferRetryOrigin.ProcessTransfer then
+					processTransfer(v2, selectedAmount or 0)
+				elseif direction == TransferDirection.Receive then
+					acceptTransfer(v2)
+				else
+					processTransfer(v2, selectedAmount or 0)
+				end
+			end
+
+			local vpcRequestTypeEnum = AmpUpsell.AmpEnums.VPCRequestTypeEnum
+			local requestType
+
+			if direction == TransferDirection.Receive then
+				requestType = vpcRequestTypeEnum.ReceiveTransfer
+			else
+				requestType = vpcRequestTypeEnum.SendTransfer
+			end
+
+			v6({
+				request = { requestType = requestType, requestDetails = v7 },
+				surface = AmpWizardTransferConstants.ENTRY_POINT_EVENT_CTX,
+				inExperience = inExperience,
+				legacyUseStandalone = not FFlagCurrencyTransferVPCUseAmpWizardContainerForInApp or inExperience,
+				legacy = {
+					featureName = p.ampFeatureCheck,
+					nameSpace = AmpWizardTransferConstants.NAMESPACE_NAME,
+					recourseData = v7,
+					entryPointEventCtx = AmpWizardTransferConstants.ENTRY_POINT_EVENT_CTX,
+					extraParameters = extraParameters,
+					completionCallback = onLegacyComplete,
+					usePrologue = v5 and true or nil,
+					prologueOptions = v5 and {
+						config = {
+							titleText = v.AskParentTitle,
+							bodyText = v4,
+							confirmText = v.Ask,
+							hideCancel = true,
+							actionOrientation = "Vertical",
+							hasBackdrop = true,
+							closeOnClickOutside = true,
+							onCloseCancels = true
+						},
+						onConfirm = logAskClicked,
+						onCancel = logCancelClicked
+					} or nil
+				},
+				onComplete = function(p2)
+					if p2.reason == "Completed" and (p2.outcome == "Done" or p2.outcome == "Success") then
+						handleVpcSubmitted() -- inferred equivalent call
+					end
+
+					triggerOnClose()
+				end
+			})
+		elseif FFlagCurrencyTransferVPCUseAmpWizardContainerForInApp and not inExperience then
 			v3(OpenAmpWizardContainer(p.ampFeatureCheck, function(p2, p3)
 				local vpcRequestSubmitted = isVpcRequestSubmitted(p3) -- inferred equivalent call
 
@@ -298,10 +304,10 @@ local function VPCBlockContainer(p)
 				else
 					processTransfer(v2, selectedAmount or 0)
 				end
-			end, requestDetails, AmpWizardTransferConstants.ENTRY_POINT_EVENT_CTX, v8, AmpWizardTransferConstants.NAMESPACE_NAME, nil, nil, nil, v6 and true or nil, v6 and {
+			end, v7, AmpWizardTransferConstants.ENTRY_POINT_EVENT_CTX, extraParameters, AmpWizardTransferConstants.NAMESPACE_NAME, nil, nil, nil, v5 and true or nil, v5 and {
 				config = {
 					titleText = v.AskParentTitle,
-					bodyText = v5,
+					bodyText = v4,
 					confirmText = v.Ask,
 					hideCancel = true,
 					actionOrientation = "Vertical",
@@ -351,10 +357,10 @@ local function VPCBlockContainer(p)
 				else
 					processTransfer(v2, selectedAmount or 0)
 				end
-			end, requestDetails, AmpWizardTransferConstants.ENTRY_POINT_EVENT_CTX, v8, AmpWizardTransferConstants.NAMESPACE_NAME, nil, nil, nil, v6 and true or nil, v6 and {
+			end, v7, AmpWizardTransferConstants.ENTRY_POINT_EVENT_CTX, extraParameters, AmpWizardTransferConstants.NAMESPACE_NAME, nil, nil, nil, v5 and true or nil, v5 and {
 				config = {
 					titleText = v.AskParentTitle,
-					bodyText = v5,
+					bodyText = v4,
 					confirmText = v.Ask,
 					hideCancel = true,
 					actionOrientation = "Vertical",
@@ -368,7 +374,7 @@ local function VPCBlockContainer(p)
 		end
 	end
 
-	if v6 then
+	if v5 then
 		return React.createElement(WizardPrologueOpener, { openAmpWizard = openAmpWizard })
 	end
 
@@ -383,7 +389,7 @@ local function VPCBlockContainer(p)
 		{
 			DialogTitle = React.createElement(Dialog.Title, { text = v.AskParentTitle }),
 			DialogContent = React.createElement(Dialog.Content, nil, {
-				DialogText = React.createElement(Dialog.Text, { Text = v5 })
+				DialogText = React.createElement(Dialog.Text, { Text = v4 })
 			}),
 			DialogActions = React.createElement(Dialog.Actions, {
 				orientation = Orientation.Vertical,

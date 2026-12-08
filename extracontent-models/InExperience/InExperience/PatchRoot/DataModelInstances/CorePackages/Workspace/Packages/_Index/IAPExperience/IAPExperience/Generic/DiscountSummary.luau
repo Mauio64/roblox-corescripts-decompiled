@@ -21,6 +21,8 @@ local DiscountType = PricingTypes.DiscountType
 local DiscountRow = require(IAPExperience.Generic.DiscountRow)
 local PriceLineItem = require(IAPExperience.Generic.PriceLineItem)
 
+local FFlagDiscountSummaryFullWidthHover = require(IAPExperience.Flags.FFlagDiscountSummaryFullWidthHover)
+
 local robuxIcon = utf8.char(57346)
 
 local function DiscountSummary(p)
@@ -101,38 +103,46 @@ local function DiscountSummary(p)
 
 	if showAccordion then
 		return React.createElement(View, {
-			tag = "size-full-0 auto-y padding-x-small stroke-default radius-medium"
+			tag = {
+				["size-full-0 auto-y stroke-default radius-medium"] = true,
+				["padding-x-small"] = not FFlagDiscountSummaryFullWidthHover
+			}
 		}, {
-			AccordionContent = React.createElement(Accordion.Root, {
-				width = UDim.new(1, 0),
-				size = "Small"
-			}, {
-				SavingsItem = React.createElement(Accordion.Item, {
-					leadingIcon = accordionLeadingIcon,
-					text = accordionHeaderText,
-					id = "discount",
-					isExpanded = false,
-					hasDivider = false,
-					LayoutOrder = 1
-				}, React.createElement(View, { tag = "col gap-xsmall size-full-0 auto-y" }, {
-					BreakdownSection = React.createElement(
-						View,
-						{
-							LayoutOrder = 1,
-							tag = "col gap-xsmall size-full-0 auto-y padding-y-xsmall"
-						},
-						v5
-					),
-					BreakdownDivider = React.createElement(Divider, { LayoutOrder = 2 }),
-					TotalRow = React.createElement(PriceLineItem, {
-						label = v3.Total,
-						amount = amount2,
-						textStyle = "text-caption-medium",
-						tag = "row size-full-0 auto-y align-y-center padding-x-xsmall padding-top-small",
-						LayoutOrder = 3
-					})
-				}))
-			})
+			AccordionContent = React.createElement(
+				Accordion.Root,
+				{
+					width = UDim.new(1, 0),
+					size = "Small",
+					isContained = FFlagDiscountSummaryFullWidthHover
+				},
+				{
+					SavingsItem = React.createElement(Accordion.Item, {
+						leadingIcon = accordionLeadingIcon,
+						text = accordionHeaderText,
+						id = "discount",
+						isExpanded = false,
+						hasDivider = false,
+						LayoutOrder = 1
+					}, React.createElement(View, { tag = "col gap-xsmall size-full-0 auto-y" }, {
+						BreakdownSection = React.createElement(
+							View,
+							{
+								LayoutOrder = 1,
+								tag = "col gap-xsmall size-full-0 auto-y padding-y-xsmall"
+							},
+							v5
+						),
+						BreakdownDivider = React.createElement(Divider, { LayoutOrder = 2 }),
+						TotalRow = React.createElement(PriceLineItem, {
+							label = v3.Total,
+							amount = amount2,
+							textStyle = "text-caption-medium",
+							tag = "row size-full-0 auto-y align-y-center padding-x-xsmall padding-top-small",
+							LayoutOrder = 3
+						})
+					}))
+				}
+			)
 		})
 	end
 

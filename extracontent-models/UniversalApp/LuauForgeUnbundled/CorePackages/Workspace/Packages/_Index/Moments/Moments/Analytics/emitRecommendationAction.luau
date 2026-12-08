@@ -1,5 +1,7 @@
 local Constants = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Constants")
-local fFlagMomentsComments = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsComments
+local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags")
+local fFlagMomentsComments = SharedFlags.FFlagMomentsComments
+local fFlagMomentsAvatarRecommendationActions = SharedFlags.FFlagMomentsAvatarRecommendationActions
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Analytics/RecommendationContentType")
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Enums/MomentsFeedType")
 local FFlagMomentsRecommendationContentType = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsRecommendationContentType")
@@ -39,6 +41,9 @@ local function emitRecommendationAction(data)
 		destination_placeid = 0,
 		comment_text = 0,
 		comment_section_open_duration_seconds = 0,
+		avatar_outfit_try_on_duration_seconds = 0,
+		avatar_outfit_buy_screen_open_duration_seconds = 0,
+		robux_spent = 0,
 		action_weight = 0,
 		moments_play_intent_id = 0,
 		content_type = 0,
@@ -51,8 +56,17 @@ local function emitRecommendationAction(data)
 	local v11 = if fFlagMomentsComments and data.commentSectionOpenDurationSeconds ~= nil then tostring(data.commentSectionOpenDurationSeconds) else nil
 	v9.comment_section_open_duration_seconds = v11
 
-	local v12 = if data.actionWeight then tostring(data.actionWeight) else nil
-	v9.action_weight = v12
+	local v12 = if fFlagMomentsAvatarRecommendationActions and data.avatarOutfitTryOnDurationSeconds ~= nil then tostring(data.avatarOutfitTryOnDurationSeconds) else nil
+	v9.avatar_outfit_try_on_duration_seconds = v12
+
+	local v13 = if fFlagMomentsAvatarRecommendationActions and data.avatarOutfitBuyScreenOpenDurationSeconds ~= nil then tostring(data.avatarOutfitBuyScreenOpenDurationSeconds) else nil
+	v9.avatar_outfit_buy_screen_open_duration_seconds = v13
+
+	local v14 = if fFlagMomentsAvatarRecommendationActions and data.robuxSpent ~= nil then tostring(data.robuxSpent) else nil
+	v9.robux_spent = v14
+
+	local v15 = if data.actionWeight then tostring(data.actionWeight) else nil
+	v9.action_weight = v15
 	v9.moments_play_intent_id = v6
 	v9.content_type = contentType
 	v9.feed_type = feedType

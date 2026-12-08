@@ -1,1 +1,1 @@
-return require("@luauforge/bundled/gAA").Enums.AppSignupCounterNames
+return require("@luauforge/bundled/gAE")

@@ -201,6 +201,28 @@ local function createMomentsUserStore(options)
 
 			return false
 		end,
+		setPendingUserMomentCorrelationId = function(p: number, p2: string, correlationId: string): boolean
+			local v7 = signal2(false)[p]
+
+			if v7 == nil then
+				return false
+			end
+
+			for k, v8 in v7 do
+				if v8.moment.momentId == p2 then
+					local clone = table.clone(signal2(false))
+					local clone2 = table.clone(v7)
+					local clone3 = table.clone(v8)
+					clone3.correlationId = correlationId
+					clone2[k] = clone3
+					clone[p] = clone2
+					v6(clone)
+					return true
+				end
+			end
+
+			return false
+		end,
 		clear = function()
 			v6({})
 			v2 = {}

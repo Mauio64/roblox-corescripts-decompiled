@@ -1,9 +1,11 @@
 local FFlagUpdateInvitesToUsePaginatedFriends = require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Flags/FFlagUpdateInvitesToUsePaginatedFriends")
+require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/friendsMenuModalType")
+local module2 = require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Components/FriendsMenuFriendsList")
 
 local v5 = {
 	FriendsListContext = require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Context/FriendsListContext"),
 	FriendsMenuContextWrapper = require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Context/FriendsMenuContextWrapper"),
-	FriendsMenuFriendsList = require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Components/FriendsMenuFriendsList"),
+	FriendsMenuFriendsList = module2,
 	FriendsMenuSearch = require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Components/FriendsMenuSearch"),
 	FriendsMenuShareGameInviteLink = require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Components/FriendsMenuShareGameInviteLink"),
 	InviteFriendContext = require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Context/InviteFriendContext"),

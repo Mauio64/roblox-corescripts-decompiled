@@ -23,9 +23,21 @@ local Hooks = require(parent.SquadsCore.Hooks)
 local useCurrentSquadParentChannelId = Hooks.useCurrentSquadParentChannelId
 
 require(script.Parent.SquadLobbyJoinDialogView)
+local SquadLobbyRatingIcon = require(script.Parent.SquadLobbyRatingIcon)
 local isPresenceJoinable = require(Squads.Common.isPresenceJoinable)
 
+local FFlagExperienceGuidelinesRatingDisplayStore = require(parent.DataHydration.FFlagExperienceGuidelinesRatingDisplayStore)
+local useGetRatingDisplayByUniverseId
+
+if FFlagExperienceGuidelinesRatingDisplayStore then
+	local SocialCommon = require(parent.SocialCommon)
+	useGetRatingDisplayByUniverseId = SocialCommon.Hooks.useGetRatingDisplayByUniverseId
+else
+	useGetRatingDisplayByUniverseId = nil
+end
+
 local fFlagSquadLaunchExperienceMobileFix = dependencies.SharedFlags.FFlagSquadLaunchExperienceMobileFix
+local fFlagGameJoinRatingContextParams = dependencies.SharedFlags.FFlagGameJoinRatingContextParams
 local useLocalization = dependencies.Hooks.useLocalization
 local useSelector = dependencies.Hooks.useSelector
 
@@ -56,7 +68,7 @@ local navigateBacks = {
 	[Enum.KeyCode.Escape] = FocusNavigationEventNameEnum.NavigateBack
 }
 
-local function nonEmpty(p) -- 5 equivalent calls inferred from this helper
+local function nonEmpty(p) -- 7 equivalent calls inferred from this helper
 	if p == nil or p == "" then
 		return nil
 	end
@@ -64,9 +76,9 @@ local function nonEmpty(p) -- 5 equivalent calls inferred from this helper
 	return (tostring(p))
 end
 
-local function useSquadLobbyJoinDialogViewModel(data)
-	local userId = data.userId
-	local onClose = data.onClose
+local function useSquadLobbyJoinDialogViewModel(props)
+	local userId = props.userId
+	local onClose = props.onClose
 	local v = React.useContext(SquadExternalContractContext)
 	local voiceStatus = useVoiceStatus()
 	local parentChannelId = useCurrentSquadParentChannelId() or ""
@@ -103,21 +115,53 @@ local function useSquadLobbyJoinDialogViewModel(data)
 		v4 = v3
 	end
 
+	local v5
+
 	if v3 then
-		v3 = nonEmpty(v3.lastLocation) -- inferred equivalent call
+		v5 = nonEmpty(v3.lastLocation) -- inferred equivalent call
+	else
+		v5 = v3
 	end
 
-	local v5 = UserProfiles.Hooks.useUserProfilesFetch({
+	local universeId
+
+	if fFlagGameJoinRatingContextParams then
+		if v3 then
+			universeId = nonEmpty(v3.universeId) -- inferred equivalent call
+		else
+			universeId = v3
+		end
+	else
+		universeId = nil
+	end
+
+	local v6
+
+	if FFlagExperienceGuidelinesRatingDisplayStore then
+		if v3 then
+			v3 = nonEmpty(v3.universeId) -- inferred equivalent call
+		end
+
+		v6 = useGetRatingDisplayByUniverseId(v3)
+	end
+
+	local minimizedIconVariant
+
+	if type(v6) == "table" then
+		minimizedIconVariant = v6.minimizedIconVariant
+	end
+
+	local v7 = UserProfiles.Hooks.useUserProfilesFetch({
 		userIds = { userId },
 		query = UserProfiles.Queries.userProfilesCombinedNameByUserIds
 	})
-	local v6
+	local v8
 
-	if v5.data then
-		v6 = UserProfiles.Selectors.getCombinedNameFromId(v5.data, userId)
+	if v7.data then
+		v8 = UserProfiles.Selectors.getCombinedNameFromId(v7.data, userId)
 	end
 
-	local v7 = useLocalization({
+	local v9 = useLocalization({
 		inExperience = "Common.Presence.Label.InExperience",
 		isPlaying = "Feature.Friends.Text.IsPlaying",
 		join = "Feature.Profile.Action.JoinGame",
@@ -136,16 +180,22 @@ local function useSquadLobbyJoinDialogViewModel(data)
 	local onJoin = React.useCallback(function()
 		onClose()
 
-		if data.isInExperience and fFlagSquadLaunchExperienceMobileFix then
+		if props.isInExperience and fFlagSquadLaunchExperienceMobileFix then
 			game:Shutdown()
 		end
 
-		local v8 = v.squadLocation == SquadLocationEnum.UniversalApp and "SquadLobbyFromUA"
+		local v10 = v.squadLocation == SquadLocationEnum.UniversalApp and "SquadLobbyFromUA"
 			or v.squadLocation == SquadLocationEnum.InExperience and "SquadLobbyFromInExp"
 			or "SquadLobby"
 
-		experienceService:LaunchExperience(GameParams.fromUserId(userId, placeId), v8, nil)
-	end, { placeId, onClose, data.isInExperience, v.squadLocation, userId })
+		local v11 = GameParams.fromUserId(userId, placeId)
+
+		if universeId then
+			v11.universeId = universeId
+		end
+
+		experienceService:LaunchExperience(v11, v10, nil)
+	end, { placeId, onClose, props.isInExperience, v.squadLocation, userId, universeId })
 
 	local onViewProfile = React.useCallback(function()
 		v.fireSquadAnalytics(EventNames.PartySheetAction, {
@@ -155,13 +205,13 @@ local function useSquadLobbyJoinDialogViewModel(data)
 		})
 
 		onClose()
-		data.openViewProfile(userId)
+		props.openViewProfile(userId)
 	end, {
 		v.fireSquadAnalytics,
 		parentChannelId,
 		voiceStatus,
 		onClose,
-		data.openViewProfile,
+		props.openViewProfile,
 		userId
 	})
 
@@ -183,9 +233,9 @@ local function useSquadLobbyJoinDialogViewModel(data)
 		eventHandlers = eventHandlers
 	})
 
-	local v8 = useLastInputMode() == "Focus"
+	local v10 = useLastInputMode() == "Focus"
 
-	local v9 = {
+	local v11 = {
 		userId = tonumber(userId) or 0,
 		gameImage = 0,
 		playerName = 0,
@@ -196,6 +246,8 @@ local function useSquadLobbyJoinDialogViewModel(data)
 		viewProfileText = 0,
 		onViewProfile = 0,
 		onClose = 0,
+		rating = 0,
+		isWideMode = 0,
 		dialogRef = 0,
 		testId = 0
 	}
@@ -205,35 +257,53 @@ local function useSquadLobbyJoinDialogViewModel(data)
 		gameImage = getRbxThumb(ThumbnailType.GameThumbnail, v4, ThumbnailSize.Large)
 	end
 
-	v9.gameImage = gameImage
-	v9.playerName = nonEmpty(v6) -- inferred equivalent call
-	v9.isPlayingText = v7.isPlaying
-	v9.experienceName = v3 or v7.inExperience
-	v9.joinText = v7.join
-	v9.onJoin = onJoin
+	v11.gameImage = gameImage
+	v11.playerName = nonEmpty(v8) -- inferred equivalent call
+	v11.isPlayingText = v9.isPlaying
+	v11.experienceName = v5 or v9.inExperience
+	v11.joinText = v9.join
+	v11.onJoin = onJoin
 	local viewProfileText
 
-	if not data.isInExperience then
-		viewProfileText = v7.viewProfile
+	if not props.isInExperience then
+		viewProfileText = v9.viewProfile
 	end
 
-	v9.viewProfileText = viewProfileText
+	v11.viewProfileText = viewProfileText
 
-	if data.isInExperience then
+	if props.isInExperience then
 		onViewProfile = nil
 	end
 
-	v9.onViewProfile = onViewProfile
+	v11.onViewProfile = onViewProfile
 	local onClose2
 
-	if not v8 then
+	if not v10 then
 		onClose2 = onClose
 	end
 
-	v9.onClose = onClose2
-	v9.dialogRef = dialogRef
-	v9.testId = `--social-squad-lobby-join-dialog-{userId}`
-	return v9
+	v11.onClose = onClose2
+	local rating
+
+	if
+		type(minimizedIconVariant) == "table"
+		and type(minimizedIconVariant.contentId) == "string"
+		and minimizedIconVariant.contentId ~= ""
+		and type(minimizedIconVariant.aspectRatio) == "number"
+		and minimizedIconVariant.aspectRatio > 0
+	then
+		rating = React.createElement(SquadLobbyRatingIcon, {
+			image = minimizedIconVariant.contentId,
+			aspectRatio = minimizedIconVariant.aspectRatio
+		})
+	end
+
+	v11.rating = rating
+
+	v11.isWideMode = props.isWideMode
+	v11.dialogRef = dialogRef
+	v11.testId = `--social-squad-lobby-join-dialog-{userId}`
+	return v11
 end
 
 return useSquadLobbyJoinDialogViewModel

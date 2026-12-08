@@ -8,6 +8,8 @@ local Autocomplete = require(parent.ChatUIPrimitives.Autocomplete)
 require(parent.ChatUIPrimitives.MessageComposer)
 local MessageDraftModel = require(parent.ChatUIPrimitives.MessageDraftModel)
 local FFlagFriendsChatVoiceTyping = require(FriendsChat.Flags.FFlagFriendsChatVoiceTyping)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagExpChatComposerTextWrap = SharedFlags.FFlagExpChatComposerTextWrap
 
 local logger = ExpChatShared.Logger:new(script.Name)
 
@@ -72,6 +74,7 @@ local function useFriendsChatComposerViewModel(data)
 		onFocusChanged = onFocusChanged,
 		placeholderText = data.placeholderText,
 		maximumCharacterLimit = data.maximumCharacterLimit,
+		textWrapped = FFlagExpChatComposerTextWrap and true or nil,
 		textBoxRef = data.textBoxRef,
 		navigationTargetRef = data.navigationTargetRef,
 		transparency = data.transparency

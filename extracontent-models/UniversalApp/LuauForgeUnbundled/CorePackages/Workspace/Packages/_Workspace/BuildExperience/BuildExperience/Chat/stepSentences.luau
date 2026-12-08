@@ -1,3 +1,4 @@
+local FFlagBuildExperienceTurnWorkTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceTurnWorkTelemetry")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Chat/chatTypes")
 local thoughtHeading = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Chat/thoughtHeading")
 
@@ -8,21 +9,20 @@ local function normalize(value)
 	return string.match(v7, "^%s*(.-)%s*$")
 end
 
-local function sameTitle(p2, p3): boolean
-	local v5 = normalize(p2)
-	return v5 ~= "" and v5 == normalize(p3)
-end
-
-local function readsAsSameStep(data, data2): boolean
-	if (data.isFailed == true) ~= (data2.isFailed == true) then
+local function readsAsSameStep(data, item): boolean
+	if
+		data.localTool ~= nil
+		or item.localTool ~= nil
+		or (data.isFailed == true) ~= (item.isFailed == true)
+	then
 		return false
 	end
 
-	if data.isFallback or data2.isFallback then
-		return data.isFallback == data2.isFallback and data.toolKey == data2.toolKey
+	if data.isFallback or item.isFallback then
+		return data.isFallback == item.isFallback and data.toolKey == item.toolKey
 	else
 		local title = data.title
-		local title2 = data2.title
+		local title2 = item.title
 		local v5 = normalize(title)
 		return v5 ~= "" and v5 == normalize(title2)
 	end
@@ -34,41 +34,20 @@ local function mergeRepeats(items)
 	for k, item in items do
 		local v5 = clones[#clones]
 
-		if v5 ~= nil then
-			local v6
-
-			if (v5.isFailed == true) == (item.isFailed == true) then
-				if v5.isFallback or item.isFallback then
-					v6 = v5.isFallback == item.isFallback and v5.toolKey == item.toolKey
-				else
-					local title = v5.title
-					local title2 = item.title
-					local v7 = normalize(title)
-					v6 = not (v7 == "") and v7 == normalize(title2)
-				end
-			else
-				v6 = false
+		if v5 == nil or not readsAsSameStep(v5, item) then
+			table.insert(clones, table.clone(item))
+		else
+			if item.isFallback then
+				v5.title = item.title
 			end
 
-			if v6 then
-				if item.isFallback then
-					v5.title = item.title
-				end
+			v5.hasActiveCall = v5.hasActiveCall == true or item.hasActiveCall == true
 
-				v5.itemIndex = item.itemIndex
-				v5.isThought = item.isThought
-
-				if item.body == nil then
-					continue
-				end
-
-				local v7 = if v5.body == nil then item.body else `{v5.body}\n\n{item.body}`
-				v5.body = v7
-				continue
+			if item.body ~= nil then
+				local v6 = if v5.body == nil then item.body else `{v5.body}\n\n{item.body}`
+				v5.body = v6
 			end
 		end
-
-		table.insert(clones, table.clone(item))
 	end
 
 	return clones
@@ -86,7 +65,7 @@ local function joinParagraphs(p2, p3)
 	return `{p2}\n\n{p3}`
 end
 
-local function groupSteps(items, callback, p2)
+local function groupSteps(items, callback, p2, p3)
 	local result = {}
 	local v5 = nil
 
@@ -109,9 +88,8 @@ local function groupSteps(items, callback, p2)
 				local v6 = {
 					key = `Step{k}`,
 					title = title,
-					body = 0,
-					isThought = true,
-					itemIndex = 0
+					titleSource = FFlagBuildExperienceTurnWorkTelemetry and "heading" or nil,
+					body = 0
 				}
 
 				local body = if splitThought.body ~= "" then splitThought.body else nil
@@ -123,43 +101,74 @@ local function groupSteps(items, callback, p2)
 				end
 
 				v6.body = v5
-
-				v6.itemIndex = k
 				table.insert(result, v6)
 				v5 = nil
 			end
 		elseif item.kind == "tool_call" then
+			local v6 = if p3 ~= nil then p3[item.toolCallId] else nil
+
 			if item.status == "failed" then
 				table.insert(result, {
 					key = `Step{k}`,
 					title = callback(item),
+					titleSource = FFlagBuildExperienceTurnWorkTelemetry and "failed" or nil,
 					isFailed = true,
-					isThought = false,
-					itemIndex = k
+					localTool = v6
 				})
 			else
 				local displaySummary = item.displaySummary
-				local v6 = result[#result]
+				local v7 = result[#result]
 
-				if displaySummary == nil and v6 ~= nil and not (v6.isFailed or v6.isFallback) then
-					local v7 = v6.body
+				if v6 == nil then
+					if
+						displaySummary == nil
+						and v7 ~= nil
+						and not v7.isFailed
+						and not v7.isFallback
+						and v7.localTool == nil
+					then
+						local v8 = v7.body
 
-					if v7 == nil or v7 == "" then
-						v7 = v5
-					elseif v5 ~= nil and v5 ~= "" then
-						v7 = `{v7}\n\n{v5}`
+						if v8 == nil or v8 == "" then
+							v8 = v5
+						elseif v5 ~= nil and v5 ~= "" then
+							v8 = `{v8}\n\n{v5}`
+						end
+
+						v7.body = v8
+						local v9
+
+						if v7.hasActiveCall == true then
+							v9 = true
+						elseif item.kind == "tool_call" then
+							v9 = item.status == "pending"
+								or item.status == "in_progress"
+								or item.status == nil
+						else
+							v9 = false
+						end
+
+						v7.hasActiveCall = v9
+					else
+						local v8 = {
+							key = `Step{k}`,
+							title = displaySummary or callback(item),
+							titleSource = FFlagBuildExperienceTurnWorkTelemetry and (displaySummary == nil and "fallback" or "summary") or nil,
+							body = v5,
+							isFallback = displaySummary == nil,
+							toolKey = displaySummary == nil and (item.title or "") or nil,
+							hasActiveCall = item.kind == "tool_call" and (item.status == "pending" or item.status == "in_progress" or item.status == nil)
+						}
+						table.insert(result, v8)
 					end
-
-					v6.body = v7
 				else
 					table.insert(result, {
 						key = `Step{k}`,
 						title = displaySummary or callback(item),
+						titleSource = FFlagBuildExperienceTurnWorkTelemetry and "askedUser" or nil,
 						body = v5,
-						isThought = false,
-						isFallback = displaySummary == nil,
-						toolKey = displaySummary == nil and (item.title or "") or nil,
-						itemIndex = k
+						hasActiveCall = v6.isWaiting,
+						localTool = v6
 					})
 				end
 
@@ -168,7 +177,14 @@ local function groupSteps(items, callback, p2)
 		end
 	end
 
-	local v6 = result[#result]
+	local v6 = nil
+
+	for i = #result, 1, -1 do
+		if result[i].localTool == nil then
+			v6 = result[i]
+			break
+		end
+	end
 
 	if p2 or v5 == nil or v6 == nil or v6.isFailed then
 		return result
@@ -187,109 +203,55 @@ local function groupSteps(items, callback, p2)
 	return result
 end
 
-local function findFirstActiveCallIndex(items)
-	for k, item in items do
-		local v5
-
-		if item.kind == "tool_call" then
-			v5 = item.status == "pending" or item.status == "in_progress" or item.status == nil
-		else
-			v5 = false
-		end
-
-		if v5 then
-			return k
-		end
-	end
-
-	return nil
-end
-
-local function findRunningStep(list, list2, p2)
-	local item = list[#list]
-
-	if item == nil then
-		return nil
-	end
-
-	if p2 then
-		return item
-	end
-
-	if not item.isThought then
-		return nil
-	end
-
-	for i = item.itemIndex + 1, #list2 do
-		if list2[i].kind == "tool_call" then
-			return nil
-		end
-	end
-
-	return item
-end
-
-local function buildStepRows(list, fn, p2)
-	local v5
-
-	if p2 then
-		for k, item in list do
-			local v7
-
-			if item.kind == "tool_call" then
-				v7 = item.status == "pending" or item.status == "in_progress" or item.status == nil
-			else
-				v7 = false
-			end
-
-			if v7 then
-				v5 = k
-				break
-			end
-		end
-	end
-
-	local v6 = if v5 == nil then list else table.move(list, 1, v5, 1, {})
-
-	local v7 = mergeRepeats(groupSteps(v6, fn, p2))
-	local v8
-
-	if p2 then
-		local v9 = v5 ~= nil
-		v8 = v7[#v7]
-
-		if v8 == nil then
-			v8 = nil
-		elseif not v9 then
-			if v8.isThought then
-				for i = v8.itemIndex + 1, #list do
-					if list[i].kind == "tool_call" then
-						v8 = nil
-						break
-					end
-				end
-			else
-				v8 = nil
-			end
-		end
-	end
+local function buildStepRows(p2, fn, p3, p4, p5, callback)
+	local v5 = mergeRepeats(groupSteps(p2, fn, p3 and p4 ~= true, p5))
 
 	local stepRows = {}
 
-	for k, v9 in v7 do
-		table.insert(stepRows, {
-			key = v9.key,
-			title = v9.title,
-			body = v9.body,
-			isFailed = v9.isFailed,
-			isRunning = v9 == v8 or nil
-		})
+	for k, v6 in v5 do
+		local v7 = p3 and not v6.isFailed and v6.hasActiveCall == true
+		local localTool = v6.localTool
+		local v8 = if not (localTool == nil or callback == nil) then callback(localTool) else nil
+		local v9 = {
+			key = v6.key,
+			title = v6.title,
+			titleSource = v6.titleSource,
+			toolKey = 0,
+			body = 0,
+			markdown = 0,
+			answers = 0,
+			isFailed = 0,
+			isRunning = 0
+		}
+		local v10 = if FFlagBuildExperienceTurnWorkTelemetry then v6.toolKey else nil
+		v9.toolKey = v10
+		local v11 = v6.body
+		local text = if v8 ~= nil then v8.text else nil
+
+		if v11 == nil or v11 == "" then
+			v11 = text
+		elseif text ~= nil and text ~= "" then
+			v11 = `{v11}\n\n{text}`
+		end
+
+		v9.body = v11
+		local v12 = if v8 ~= nil then v8.markdown else nil
+		v9.markdown = v12
+		local v13 = if localTool ~= nil then localTool.answers else nil
+		v9.answers = v13
+		v9.isFailed = v6.isFailed
+		v9.isRunning = v7 and true or nil
+		table.insert(stepRows, v9)
 	end
 
 	return stepRows
 end
 
 return {
+	sameTitle = function(p2, p3): boolean
+		local v5 = normalize(p2)
+		return v5 ~= "" and v5 == normalize(p3)
+	end,
 	buildStepRows = buildStepRows,
 	hasSteps = function(p2): boolean
 		return #buildStepRows(p2, function(): string

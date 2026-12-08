@@ -15,8 +15,7 @@ return {
 	MAX_SHOWN_STATUS_INDICATOR_COUNT = 99,
 	FLYOUT_DEFAULT_POLICY = {
 		MyLibrary = {
-			fFlagUserLibrary and "UserLibrary" or nil,
-			"Favorites",
+			fFlagUserLibrary and "UserLibrary" or "Favorites",
 			"ContinuePlaying",
 			fFlagEnableChartsInFlyout and flyoutSidePanelIXP.isChartsInFlyoutEnabled() and "Charts" or nil,
 			"Connections",

@@ -107,7 +107,13 @@ function ViewFullProfile(p)
 					extraProps = { titleKey = TextKeys.Profile }
 				}
 			else
-				v8 = makeViewGroupPage(profileId)
+				local v9
+
+				if FFlagEnableGroupSidebarSdui then
+					v9 = v2.sourceInfo.source
+				end
+
+				v8 = makeViewGroupPage(profileId, nil, v9)
 			end
 
 			if FFlagEnableGroupSidebarSdui then

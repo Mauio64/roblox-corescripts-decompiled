@@ -13,9 +13,19 @@ local getFriendStatus = require("@game/CorePackages/Workspace/Packages/_Index/PY
 local eventNames = Analytics.EventNames
 require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/Analytics/AnalyticsTypes")
 local fFlagPymkCarouselExtendProps = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SharedFlags").FFlagPymkCarouselExtendProps
+local FFlagPYMKViewProfileAfterAccept = require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/Flags/FFlagPYMKViewProfileAfterAccept")
+local useGetFriendshipStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/FriendsHydrationReact").useGetFriendshipStatus
+
+local v5 = { skipFetch = true }
 
 local function useOnActivatedTile(data)
-	local v5 = react.useMemo(function()
+	local v6 = data.friendshipStatus
+
+	if FFlagPYMKViewProfileAfterAccept then
+		v6 = useGetFriendshipStatus(data.userId, v5)
+	end
+
+	local v7 = react.useMemo(function()
 		if data.recommendation.mutualFriendsCount then
 			return data.recommendation.mutualFriendsCount
 		end
@@ -31,7 +41,7 @@ local function useOnActivatedTile(data)
 	local function fn()
 		local openProfilePeekView = data.openProfilePeekView
 		local userId = data.userId
-		local v6 = {
+		local v8 = {
 			absolutePosition = data.absolutePosition,
 			source = 0,
 			isRecommendation = true,
@@ -43,44 +53,44 @@ local function useOnActivatedTile(data)
 			contactProps = 0,
 			profileType = 0
 		}
-		local v7
+		local v9
 
 		if fFlagPymkCarouselExtendProps then
 			if data.analyticsSurface then
-				v7 = data.analyticsSurface.source
+				v9 = data.analyticsSurface.source
 			else
-				v7 = Constants.HomepagePYMKCarouselSourceName
+				v9 = Constants.HomepagePYMKCarouselSourceName
 			end
 		else
-			v7 = Constants.HomepagePYMKCarouselSourceName
+			v9 = Constants.HomepagePYMKCarouselSourceName
 		end
 
-		v6.source = v7
+		v8.source = v9
 
-		v6.mutualFriendsCount = v5
-		v6.recommendationSessionId = data.recommendationSessionId
-		v6.recommendationRank = data.recommendation.rank
-		v6.recommendationContextType = data.recommendation.contextType
+		v8.mutualFriendsCount = v7
+		v8.recommendationSessionId = data.recommendationSessionId
+		v8.recommendationRank = data.recommendation.rank
+		v8.recommendationContextType = data.recommendation.contextType
 			and data.recommendation.contextType.rawValue()
 			or nil
 
-		v6.contextualInfoType = getRecommendationContextualInfoType(data.recommendation)
-		local v8
+		v8.contextualInfoType = getRecommendationContextualInfoType(data.recommendation)
+		local v10
 
 		if data.recommendation.contextType == recommendationContextType.Contacts then
-			v8 = { contactId = data.userId, avatarImageUrl = 0, contactName = 0 }
-			local v9 = if data.recommendation.thumbnailEntities then data.recommendation.thumbnailEntities.avatarImageUrl else nil
-			v8.avatarImageUrl = v9
+			v10 = { contactId = data.userId, avatarImageUrl = 0, contactName = 0 }
+			local v11 = if data.recommendation.thumbnailEntities then data.recommendation.thumbnailEntities.avatarImageUrl else nil
+			v10.avatarImageUrl = v11
 
-			v8.contactName = data.recommendation.entityDisplayName
+			v10.contactName = data.recommendation.entityDisplayName
 		end
 
-		v6.contactProps = v8
+		v8.contactProps = v10
 
-		v6.profileType = data.recommendation.contextType == recommendationContextType.Contacts
+		v8.profileType = data.recommendation.contextType == recommendationContextType.Contacts
 			and "FromContacts"
 			or nil
-		openProfilePeekView(userId, v6)
+		openProfilePeekView(userId, v8)
 	end
 
 	local openProfilePeekView = data.openProfilePeekView
@@ -89,24 +99,24 @@ local function useOnActivatedTile(data)
 
 	local recommendationSessionId = data.recommendationSessionId
 	local recommendation = data.recommendation
-	local v7 = if fFlagPymkCarouselExtendProps then data.analyticsSurface else nil
-	local v8 = useCallback(fn, {
+	local v9 = if fFlagPymkCarouselExtendProps then data.analyticsSurface else nil
+	local v10 = useCallback(fn, {
 		openProfilePeekView,
 		userId,
 		absolutePosition,
-		v5,
+		v7,
 		recommendationSessionId,
 		recommendation,
-		v7
+		v9
 	})
 
 	return (react.useCallback(function()
-		v8()
+		v10()
 		local fireAnalyticsEvent = data.fireAnalyticsEvent
 		local userPressed = eventNames.UserPressed
-		local v9 = {
+		local v11 = {
 			recommendationId = data.userId,
-			friendStatus = getFriendStatus(data.friendshipStatus, data.recommendation.hasIncomingFriendRequest),
+			friendStatus = getFriendStatus(v6, data.recommendation.hasIncomingFriendRequest),
 			recommendationContextType = data.recommendation.contextType,
 			recommendationRank = data.recommendation.rank,
 			absolutePosition = data.absolutePosition,
@@ -115,17 +125,17 @@ local function useOnActivatedTile(data)
 			presence = 0,
 			interactionUuid = 0
 		}
-		local v10 = if data.recommendation.contextType == recommendationContextType.Contacts then data.userId else nil
-		v9.contactId = v10
+		local v12 = if data.recommendation.contextType == recommendationContextType.Contacts then data.userId else nil
+		v11.contactId = v12
 
-		v9.presence = data.userPresenceType
-		v9.interactionUuid = HttpService:GenerateGUID(false)
-		fireAnalyticsEvent(userPressed, v9)
+		v11.presence = data.userPresenceType
+		v11.interactionUuid = HttpService:GenerateGUID(false)
+		fireAnalyticsEvent(userPressed, v11)
 	end, {
-		v8,
+		v10,
 		data.fireAnalyticsEvent,
 		data.userId,
-		data.friendshipStatus,
+		v6,
 		data.absolutePosition,
 		data.userPresenceType,
 		data.recommendation.hasIncomingFriendRequest,

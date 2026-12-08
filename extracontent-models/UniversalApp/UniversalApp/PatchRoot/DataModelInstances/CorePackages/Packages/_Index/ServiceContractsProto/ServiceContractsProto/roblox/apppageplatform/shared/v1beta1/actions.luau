@@ -4369,20 +4369,26 @@ do
 			local class28 = {}
 			class28.__index = class28
 
-			function class28.new(p)
+			function class28.new(data)
 				local v3
 
-				if not (p == nil or p.badge_id == nil) then
-					v3 = p.badge_id
+				if not (data == nil or data.badge_id == nil) then
+					v3 = data.badge_id
 				end
 
 				local v4
 
-				if not (p == nil or p.title_text == nil) then
-					v4 = p.title_text
+				if not (data == nil or data.title_text == nil) then
+					v4 = data.title_text
 				end
 
-				return (setmetatable({ badge_id = v3, title_text = v4 }, class28))
+				local v5
+
+				if not (data == nil or data.universe_id == nil) then
+					v5 = data.universe_id
+				end
+
+				return (setmetatable({ badge_id = v3, title_text = v4, universe_id = v5 }, class28))
 			end
 
 			function class28:encode()
@@ -4398,6 +4404,12 @@ do
 				if self.title_text ~= nil then
 					local encoded = self.title_text:encode()
 					local v4, v5 = proto.writeTag(v2, v3, 2, proto.wireTypes.lengthDelimited)
+					v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+				end
+
+				if self.universe_id ~= nil then
+					local encoded = self.universe_id:encode()
+					local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
 					v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 				end
 
@@ -4426,6 +4438,10 @@ do
 							local v5
 							v5, v2 = proto.readBuffer(buf, v2)
 							result.title_text = prop_types.StringProp.decode(v5)
+						elseif v3 == 3 then
+							local v5
+							v5, v2 = proto.readBuffer(buf, v2)
+							result.universe_id = prop_types.StringProp.decode(v5)
 						else
 							local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -4456,6 +4472,10 @@ do
 					v2.titleText = self.title_text:jsonEncode()
 				end
 
+				if self.universe_id ~= nil then
+					v2.universeId = self.universe_id:jsonEncode()
+				end
+
 				return v2
 			end
 
@@ -4476,6 +4496,14 @@ do
 
 				if data.titleText ~= nil then
 					v2.title_text = prop_types.StringProp.jsonDecode(data.titleText)
+				end
+
+				if data.universe_id ~= nil then
+					v2.universe_id = prop_types.StringProp.jsonDecode(data.universe_id)
+				end
+
+				if data.universeId ~= nil then
+					v2.universe_id = prop_types.StringProp.jsonDecode(data.universeId)
 				end
 
 				return v2
@@ -5100,10 +5128,38 @@ do
 				v5 = data.entry_point_key
 			end
 
+			local v6
+
+			if not (data == nil or data.image_share_template == nil) then
+				v6 = data.image_share_template
+			end
+
+			local v7
+
+			if not (data == nil or data.preview_scrim_opacity == nil) then
+				v7 = data.preview_scrim_opacity
+			end
+
+			local v8
+
+			if not (data == nil or data.show_preview_close_button == nil) then
+				v8 = data.show_preview_close_button
+			end
+
+			local v9
+
+			if not (data == nil or data.preview_close_button_corner == nil) then
+				v9 = data.preview_close_button_corner
+			end
+
 			return (setmetatable({
 				share_link_type = v3,
 				share_link_data = v4,
-				entry_point_key = v5
+				entry_point_key = v5,
+				image_share_template = v6,
+				preview_scrim_opacity = v7,
+				show_preview_close_button = v8,
+				preview_close_button_corner = v9
 			}, class33))
 		end
 
@@ -5126,6 +5182,30 @@ do
 			if self.entry_point_key ~= nil then
 				local encoded = self.entry_point_key:encode()
 				local v4, v5 = proto.writeTag(v2, v3, 3, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.image_share_template ~= nil then
+				local encoded = self.image_share_template:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 4, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.preview_scrim_opacity ~= nil then
+				local encoded = self.preview_scrim_opacity:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 5, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.show_preview_close_button ~= nil then
+				local encoded = self.show_preview_close_button:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 6, proto.wireTypes.lengthDelimited)
+				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
+			end
+
+			if self.preview_close_button_corner ~= nil then
+				local encoded = self.preview_close_button_corner:encode()
+				local v4, v5 = proto.writeTag(v2, v3, 7, proto.wireTypes.lengthDelimited)
 				v2, v3 = proto.writeBuffer(v4, v5, encoded, buffer.len(encoded))
 			end
 
@@ -5158,6 +5238,22 @@ do
 						local v5
 						v5, v2 = proto.readBuffer(buf, v2)
 						result.entry_point_key = prop_types.StringProp.decode(v5)
+					elseif v3 == 4 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.image_share_template = prop_types.StringProp.decode(v5)
+					elseif v3 == 5 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.preview_scrim_opacity = prop_types.FloatProp.decode(v5)
+					elseif v3 == 6 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.show_preview_close_button = prop_types.BoolProp.decode(v5)
+					elseif v3 == 7 then
+						local v5
+						v5, v2 = proto.readBuffer(buf, v2)
+						result.preview_close_button_corner = prop_types.StringProp.decode(v5)
 					else
 						local varInt, v5 = proto.readVarInt(buf, v2)
 
@@ -5192,6 +5288,22 @@ do
 				v2.entryPointKey = self.entry_point_key:jsonEncode()
 			end
 
+			if self.image_share_template ~= nil then
+				v2.imageShareTemplate = self.image_share_template:jsonEncode()
+			end
+
+			if self.preview_scrim_opacity ~= nil then
+				v2.previewScrimOpacity = self.preview_scrim_opacity:jsonEncode()
+			end
+
+			if self.show_preview_close_button ~= nil then
+				v2.showPreviewCloseButton = self.show_preview_close_button:jsonEncode()
+			end
+
+			if self.preview_close_button_corner ~= nil then
+				v2.previewCloseButtonCorner = self.preview_close_button_corner:jsonEncode()
+			end
+
 			return v2
 		end
 
@@ -5220,6 +5332,38 @@ do
 
 			if data.entryPointKey ~= nil then
 				v2.entry_point_key = prop_types.StringProp.jsonDecode(data.entryPointKey)
+			end
+
+			if data.image_share_template ~= nil then
+				v2.image_share_template = prop_types.StringProp.jsonDecode(data.image_share_template)
+			end
+
+			if data.imageShareTemplate ~= nil then
+				v2.image_share_template = prop_types.StringProp.jsonDecode(data.imageShareTemplate)
+			end
+
+			if data.preview_scrim_opacity ~= nil then
+				v2.preview_scrim_opacity = prop_types.FloatProp.jsonDecode(data.preview_scrim_opacity)
+			end
+
+			if data.previewScrimOpacity ~= nil then
+				v2.preview_scrim_opacity = prop_types.FloatProp.jsonDecode(data.previewScrimOpacity)
+			end
+
+			if data.show_preview_close_button ~= nil then
+				v2.show_preview_close_button = prop_types.BoolProp.jsonDecode(data.show_preview_close_button)
+			end
+
+			if data.showPreviewCloseButton ~= nil then
+				v2.show_preview_close_button = prop_types.BoolProp.jsonDecode(data.showPreviewCloseButton)
+			end
+
+			if data.preview_close_button_corner ~= nil then
+				v2.preview_close_button_corner = prop_types.StringProp.jsonDecode(data.preview_close_button_corner)
+			end
+
+			if data.previewCloseButtonCorner ~= nil then
+				v2.preview_close_button_corner = prop_types.StringProp.jsonDecode(data.previewCloseButtonCorner)
 			end
 
 			return v2

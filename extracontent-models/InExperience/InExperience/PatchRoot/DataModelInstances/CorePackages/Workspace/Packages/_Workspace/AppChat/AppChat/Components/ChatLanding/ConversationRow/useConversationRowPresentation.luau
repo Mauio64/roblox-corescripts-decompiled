@@ -13,7 +13,6 @@ local useChatPagePadding = require(AppChat.Contexts.ChatPagePadding.useChatPageP
 local ChatPlacementContext = require(AppChat.Contexts.ChatPlacementContext)
 local ThemeBackground = require(parent.ThemeBackground)
 local useThemeBackground = ThemeBackground.useThemeBackground
-local FFlagAppThemeHalloween2026ChatBackground = require(AppChat.Flags.FFlagAppThemeHalloween2026ChatBackground)
 local useRelativeTimestampBinding = require(AppChat.Hooks.useRelativeTimestampBinding)
 local useTelemetry = require(AppChat.Telemetry.useTelemetry)
 local ChatLandingTelemetryLayer = require(AppChat.Telemetry.Layers.ChatLandingTelemetryLayer)
@@ -75,14 +74,7 @@ local function useConversationRowPresentation(data)
 	local hasConversation = v4 ~= nil
 	local v10 = useChatPagePadding()
 	local v11 = ChatPlacementContext.useChatPlacementContext()
-	local v12
-
-	if FFlagAppThemeHalloween2026ChatBackground then
-		v12 = useThemeBackground() ~= nil
-	else
-		v12 = false
-	end
-
+	local v12 = useThemeBackground() ~= nil
 	local telemetry = useTelemetry(ChatLandingTelemetryLayer.Context)
 	local timestampText = useRelativeTimestampBinding(v9)
 	local v13 = useLocalization({ pendingSubtitleText = "Feature.Chat.Message.MessageUnavailable" })

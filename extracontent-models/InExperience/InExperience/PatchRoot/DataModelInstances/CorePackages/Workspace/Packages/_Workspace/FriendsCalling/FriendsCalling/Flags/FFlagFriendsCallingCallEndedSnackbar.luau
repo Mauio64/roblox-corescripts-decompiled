@@ -1,0 +1,1 @@
+return game:DefineFastFlag("FriendsCallingCallEndedSnackbar2", false)

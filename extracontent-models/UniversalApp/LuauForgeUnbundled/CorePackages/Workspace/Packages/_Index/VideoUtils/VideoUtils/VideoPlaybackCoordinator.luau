@@ -6,12 +6,14 @@ local ArgCheck = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtil
 local signal = AppCommonLib.Signal
 
 require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/Analytics/VideoAnalyticsTypes")
+local videoEndReason = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/Analytics/Enums").VideoEndReason
 local getIsInstanceVisible = require("@game/CorePackages/Workspace/Packages/_Index/VideoUtils/VideoUtils/getIsInstanceVisible")
 
 local fFlagLuaAppEdpMediaGalleryFullScreen = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppEdpMediaGalleryFullScreen
 local fFlagLuaAppOneByTwoHoverIdleAutoplay = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppOneByTwoHoverIdleAutoplay
 
 local fFlagLuaAppVideoAutoplayOneByTwoConcurrentPlayback = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagLuaAppVideoAutoplayOneByTwoConcurrentPlayback
+local fFlagPromptsVideoSheetSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/VideoUtils/SharedFlags").FFlagPromptsVideoSheetSupport
 
 local class = {}
 class.__index = class
@@ -21,8 +23,16 @@ class.isSettingFramerateThrottleAllowedByPolicy = false
 
 local v5 = 0
 
+local v6 = {}
+local count = 0
+local v7 = {}
+local default = nil
+
+local v8 = if fFlagPromptsVideoSheetSupport then signal.new() else nil
+class.exclusiveHoldChanged = v8
+
 function class.new()
-	local v6 = {
+	local v9 = {
 		changed = signal.new(),
 		playingVideoKey = nil,
 		currentPlaybackSessionId = nil,
@@ -32,9 +42,9 @@ function class.new()
 		videoDwellTaskHandles = {}
 	}
 
-	setmetatable(v6, class)
+	setmetatable(v9, class)
 
-	return v6
+	return v9
 end
 
 function class:__setRunServiceThrottleFramerateEnabled(p3)
@@ -71,7 +81,11 @@ function class:forcePlayback(p2, p3, p4, p5)
 end
 
 function class:requestPlayback(p2, p3, duration, p4, p5)
-	if not (self.playingVideoKey ~= p2 and self.videoDwellTaskHandles[p2] == nil) then
+	if
+		fFlagPromptsVideoSheetSupport and self == default and #v6 > 0
+		or self.playingVideoKey == p2
+		or self.videoDwellTaskHandles[p2] ~= nil
+	then
 		return
 	end
 
@@ -162,11 +176,11 @@ function class:__cancelCurrentPlayback(p2, p3, p4, p5)
 		local now = tick()
 		ArgCheck.assert(currentPlaybackSessionStartTime and currentPlaybackSessionStartTime <= now)
 
-		local v6 = not (currentPlaybackSessionStartTime and currentPlaybackSessionStartTime <= now)
+		local v9 = not (currentPlaybackSessionStartTime and currentPlaybackSessionStartTime <= now)
 			and -1
 			or now - currentPlaybackSessionStartTime
 
-		p5.reportVideoEnd(p3, p2, self.currentPlaybackSessionId, v6, p4)
+		p5.reportVideoEnd(p3, p2, self.currentPlaybackSessionId, v9, p4)
 	end
 
 	if self.playingVideoKey ~= nil then
@@ -197,6 +211,123 @@ function class.isAnyPlaying(): boolean
 	return v5 > 0
 end
 
+local exclusiveCoordinator = nil
+
+local function getExclusiveCoordinator()
+	if exclusiveCoordinator == nil then
+		exclusiveCoordinator = class.new()
+	end
+
+	return exclusiveCoordinator
+end
+
+local function notifyFeedPauseHandlers(p2)
+	local v9 = {}
+
+	for k in v7 do
+		table.insert(v9, k)
+	end
+
+	for k, v10 in v9 do
+		v10(p2)
+	end
+
+	class.exclusiveHoldChanged:fire(p2)
+end
+
+function class.isExclusiveHeld()
+	return fFlagPromptsVideoSheetSupport and #v6 > 0
+end
+
+function class.registerFeedPauseHandler(callback)
+	if not fFlagPromptsVideoSheetSupport then
+		return function() end
+	end
+
+	v7[callback] = true
+
+	if #v6 > 0 then
+		callback(true)
+	end
+
+	return function()
+		v7[callback] = nil
+	end
+end
+
+function class.acquireExclusivePlayback(p2, onActiveChanged)
+	if not fFlagPromptsVideoSheetSupport then
+		return function() end
+	end
+
+	if exclusiveCoordinator == nil then
+		exclusiveCoordinator = class.new()
+	end
+
+	local v9 = exclusiveCoordinator
+
+	local v10 = v6[#v6]
+
+	if v10 ~= nil and v10.isActive then
+		v10.isActive = false
+		v9:cancelPlayback(v10.key, videoEndReason.OverlayTakeover)
+		v10.onActiveChanged(false)
+	end
+
+	count += 1
+	local formatted = `{p2}_{count}`
+	local v11 = { key = formatted, onActiveChanged = onActiveChanged, isActive = false }
+
+	table.insert(v6, v11)
+
+	if #v6 == 1 then
+		notifyFeedPauseHandlers(true)
+		class.default:reset(videoEndReason.OverlayTakeover)
+	end
+
+	if v6[#v6] == v11 then
+		v11.isActive = true
+		v9:requestPlayback(formatted, false, 0)
+		onActiveChanged(true)
+	end
+
+	local flag = false
+	return function()
+		if flag then
+			return
+		end
+
+		flag = true
+
+		local index = table.find(v6, v11)
+
+		if index == nil then
+			return
+		end
+
+		local v12 = index == #v6
+		table.remove(v6, index)
+
+		if v11.isActive then
+			v11.isActive = false
+			v9:cancelPlayback(formatted, videoEndReason.Unmounted)
+		end
+
+		if v12 then
+			local v13 = v6[#v6]
+
+			if v13 == nil then
+				notifyFeedPauseHandlers(false)
+			else
+				v13.isActive = true
+				v9:requestPlayback(v13.key, false, 0)
+				v13.onActiveChanged(true)
+			end
+		end
+	end
+end
+
 class.default = class.new()
+default = class.default
 
 return class

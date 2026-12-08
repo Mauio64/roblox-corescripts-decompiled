@@ -9,7 +9,7 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/CoreGuiC
 local dialog = Foundation.Dialog
 local useLocalization = Localization.Hooks.useLocalization
 
-function LUAUFORGE_MODULE_GLOBALS_glO_HeadsetDisconnectDialog(props)
+function LUAUWEAVE_MODULE_GLOBALS_gsJ_HeadsetDisconnectDialog(props)
 	local mockGuiService = props.mockGuiService or GuiService
 	local mockVRService = props.mockVRService or VRService
 
@@ -97,4 +97,4 @@ function LUAUFORGE_MODULE_GLOBALS_glO_HeadsetDisconnectDialog(props)
 	return nil
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_glO_HeadsetDisconnectDialog)
+return React.memo(LUAUWEAVE_MODULE_GLOBALS_gsJ_HeadsetDisconnectDialog)

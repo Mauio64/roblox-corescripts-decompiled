@@ -1,259 +1,264 @@
 local CorePackages = game:GetService("CorePackages")
-local UserInputService = game:GetService("UserInputService")
-
 local Roact = require(CorePackages.Packages.Roact)
+local none = Roact.None
 local RoactRodux = require(CorePackages.Packages.RoactRodux)
-local RoactGamepad = require(CorePackages.Packages.RoactGamepad)
-local UIBlox = require(CorePackages.Packages.UIBlox)
-local t = require(CorePackages.Packages.t)
-local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
-local externalEventConnection = require("@game/CorePackages/Workspace/Packages/RoactUtils").ExternalEventConnection
-local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
-local retrievalStatus = require("@game/CorePackages/Workspace/Packages/Http").Enum.RetrievalStatus
-require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon")
-
-local module = require("@luauforge/bundled/eeQ")
-local avatarScreen = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Enums.AvatarScreen
-require("@luauforge/bundled/dSj")
-
+local abbreviateCount = require("@game/CorePackages/Workspace/Packages/Localization").abbreviateCount
 local roactServices = require("@game/CorePackages/Workspace/Packages/RoactServices").RoactServices
-local module2 = require("@luauforge/bundled/gSl")
+local roactNetworking = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").RoactNetworking
+local appEventIngestService = require("@game/CorePackages/Workspace/Packages/RoactServiceTags").AppEventIngestService
+local module = require("@luauforge/bundled/dLL")
+local reasonForNotVoteable = module.Enums.ReasonForNotVoteable
+local voteStatus = module.Enums.VoteStatus
+local fetchGameVotes = module.GameVotes.FetchGameVotes
+local patchUserVotes = module.UserGameVotes.PatchUserVotes
+local toastType = require("@luauforge/bundled/dJJ").Enums.ToastType
+local setCurrentToastMessage = require("@luauforge/bundled/dJJ").Actions.SetCurrentToastMessage
+local GameHydrationReact = require("@game/CorePackages/Workspace/Packages/GameHydrationReact")
+local UIBlox = require(CorePackages.Packages.UIBlox)
+local withStyle = UIBlox.Style.withStyle
 
-local interactiveAlert = UIBlox.App.Dialog.Alert.InteractiveAlert
-local buttonType = UIBlox.App.Button.Enum.ButtonType
+local vote = require("@luauforge/bundled/dDf").Modules.LuaApp.Analytics.Events.Games.GameDetailsEvents.Vote
 
-local focusable = RoactGamepad.Focusable
+local module3 = require("@luauforge/bundled/ezz")
+local retrievalStatus = require("@game/CorePackages/Workspace/Packages/Http").Enum.RetrievalStatus
+local module4 = require("@luauforge/deferred/gUB")
+local module5 = require("@luauforge/bundled/ezg")
+local module6 = require("@luauforge/deferred/gUz")
+local module7 = require("@luauforge/deferred/gSR")
 
-local module3 = require("@luauforge/bundled/dYw")
-local module4 = require("@luauforge/bundled/fLm")
-local module5 = require("@luauforge/bundled/fLQ")
-local module6 = require("@luauforge/deferred/gSt")
+local getFFlagEdpPlayerFeedbackEnabled = require("@game/CorePackages/Workspace/Packages/SharedFlags").GetFFlagEdpPlayerFeedbackEnabled
 
-local module7 = require("@luauforge/deferred/gSs")
-local module8 = require("@luauforge/deferred/gUl")
+local rect = Rect.new(9, 9, 9, 9)
 
-local module9 = require("@luauforge/deferred/gUm")
-
-local module10 = require("@luauforge/deferred/gUB")
-local module11 = require("@luauforge/deferred/gUn")
-
-local fFlagAXCharacterToAvatarStrings = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXCharacterToAvatarStrings
-
-local fFlagAXMigrateManageOutfitPageInputBindingsToFocusNavigation = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagAXMigrateManageOutfitPageInputBindingsToFocusNavigation
-local extended = Roact.PureComponent:extend("RenameOutfitPrompt")
-
-extended.validateProps = t.strictInterface({
-	costumeId = t.string,
-	containerWidth = t.optional(t.number),
-	defaultChildRef = t.optional(t.table),
-	onOverlayClosed = t.optional(t.callback),
-	focusController = t.optional(t.table),
-	avatarEditorAnalytics = t.table,
-	navigation = t.table,
-	screenSize = t.Vector2,
-	fetchingState = t.string,
-	shouldPreloadEditableCostumes = t.boolean,
-	ownedItemIdsBySubtype = t.table,
-	outfitInfos = t.table,
-	renameOutfit = t.callback,
-	getEditableUserCostumes = t.callback
-})
+local extended = Roact.PureComponent:extend("GameRatings")
 
 function extended:init()
-	self:setState({
-		isKeyboardRepositioned = false,
-		costumeName = "",
-		isNameInvalid = true
+	self.isMounted = false
+	self.gameInfoSubscription = GameHydrationReact.subscribeGameInfo({
+		universeId = self.props.universeId,
+		onChange = function(p2)
+			self:setState({
+				gameInfo = p2.gameInfo or none
+			})
+		end
 	})
 
-	function self.renameOutfit()
-		if self.state.isNameInvalid then
+	function self.onVoteButtonActivated(p2)
+		local universeId = self.props.universeId
+		local networking = self.props.networking
+		local rootPlaceId = self.props.rootPlaceId
+			or self.state.gameInfo and self.state.gameInfo.rootPlaceId
+
+		if not (self.isMounted and rootPlaceId) then
 			return
 		end
 
-		local costumeName = self.state.costumeName
+		if self.props.dataLoadSucceed then
+			local userGameVotes = self.props.userGameVotes
+			local reasonForNotVoteable2 = userGameVotes.reasonForNotVoteable
 
-		if not module5.isDuplicateOutfitName(
-			self.props.ownedItemIdsBySubtype,
-			self.props.outfitInfos,
-			costumeName
-		) then
-			self.props.renameOutfit(self.props.avatarEditorAnalytics, self.props.costumeId, costumeName)
+			if userGameVotes.canVote then
+				local eventIngest = self.props.eventIngest
+				local userVote = userGameVotes.userVote
 
-			return
+				if userVote == p2 then
+					p2 = voteStatus.NotVoted
+				end
+
+				if getFFlagEdpPlayerFeedbackEnabled() then
+					self.props.patchUserVotes(networking, universeId, p2, userVote):andThen(function(p3)
+						if p3 ~= nil then
+							self.props.onVoteSuccess(p2)
+						end
+					end)
+				else
+					self.props.patchUserVotes(networking, universeId, p2, userVote)
+				end
+
+				vote(eventIngest, "GameRatings", rootPlaceId, p2, userVote)
+			elseif reasonForNotVoteable2 == reasonForNotVoteable.PlayGame then
+				self.props.setCurrentToastMessage({
+					toastType = toastType.NetworkingError,
+					toastMessage = "Feature.Toast.VoteError.PlayGame"
+				})
+			elseif reasonForNotVoteable2 == reasonForNotVoteable.FloodCheckThresholdMet then
+				self.props.setCurrentToastMessage({
+					toastType = toastType.NetworkingError,
+					toastMessage = "Feature.Toast.VoteError.FloodCheckThresholdMet"
+				})
+			elseif reasonForNotVoteable2 == reasonForNotVoteable.AssetNotVoteable then
+				self.props.setCurrentToastMessage({
+					toastType = toastType.NetworkingError,
+					toastMessage = "Feature.Toast.VoteError.AssetNotVoteable"
+				})
+			else
+				self.props.setCurrentToastMessage({
+					toastType = toastType.NetworkingError,
+					toastMessage = "Feature.Toast.VoteError.Default"
+				})
+			end
+		elseif self.props.gameVotesFetchingStatus == retrievalStatus.Failed then
+			self.props.dispatchFetchGameVotes(networking, universeId)
+		else
+			local eventIngest = self.props.eventIngest
+
+			if getFFlagEdpPlayerFeedbackEnabled() then
+				local patchUserVotes2 = self.props.patchUserVotes
+				local v5 = p2
+				patchUserVotes2(networking, universeId, v5, voteStatus.NotVoted):andThen(function(p3)
+					if p3 ~= nil then
+						self.props.onVoteSuccess(p2)
+					end
+				end)
+			else
+				local patchUserVotes2 = self.props.patchUserVotes
+				local v5 = p2
+				patchUserVotes2(networking, universeId, v5, voteStatus.NotVoted)
+			end
+
+			local v5 = p2
+			vote(eventIngest, "GameRatings", rootPlaceId, v5, voteStatus.NotVoted)
 		end
-
-		local costumeId = self.props.costumeId
-		local function fn()
-			self.props.renameOutfit(self.props.avatarEditorAnalytics, costumeId, costumeName)
-		end
-		local v5 = module3.RenameOutfitKey .. costumeId
-
-		module.navigateToNextOverlay(self.props.navigation, avatarScreen.DuplicateOutfitNamePrompt, {
-			outfitName = costumeName,
-			sourcePrompt = avatarScreen.RenameOutfitPrompt,
-			sourceParams = { costumeId = self.props.costumeId },
-			saveCallback = fn,
-			saveFetchingStateKey = v5
-		})
 	end
 
-	function self.onOutfitNameUpdated(p2, p3)
-		self:setState({ costumeName = p2, isNameInvalid = p3 })
+	function self.onVoteUpActivated()
+		self.onVoteButtonActivated(voteStatus.VotedUp)
 	end
 
-	function self.renderMiddleContent()
-		return Roact.createElement(module8, {
-			onOutfitNameUpdated = self.onOutfitNameUpdated
-		})
+	function self.onVoteDownActivated()
+		self.onVoteButtonActivated(voteStatus.VotedDown)
+	end
+end
+
+function extended.render(data)
+	local position = data.props.Position
+	local layoutOrder = data.props.LayoutOrder
+
+	local width = data.props.width
+	local gameVotes = data.props.gameVotes
+	local userGameVotes = data.props.userGameVotes
+	local gameVotesFetchingStatus = data.props.gameVotesFetchingStatus
+	local isLoading = data.props.isLoading
+	local dataLoadSucceed = data.props.dataLoadSucceed
+	local showGlobalCounters = data.props.showGlobalCounters
+	local showLikesFavoritesCount = data.props.showLikesFavoritesCount
+
+	local localization = data.props.localization
+
+	local upVotes = gameVotes and gameVotes.upVotes or 0
+	local v5 = upVotes + (gameVotes and gameVotes.downVotes or 0)
+	local v6 = gameVotesFetchingStatus == retrievalStatus.Done
+		and abbreviateCount(v5, localization:GetLocale())
+		or "--"
+	local v7
+
+	if showGlobalCounters and showLikesFavoritesCount then
+		v7 = string.upper(localization:Format("Feature.GameDetails.Label.Votes", {
+			votes = v6
+		}))
+	else
+		v7 = string.upper(localization:Format("Feature.GameDetails.Label.Upvoted"))
 	end
 
-	function self.onScreenKeyboardVisibleChanged()
-		if self.state.isKeyboardRepositioned ~= UserInputService.OnScreenKeyboardVisible then
-			self:setState({
-				isKeyboardRepositioned = UserInputService.OnScreenKeyboardVisible
+	local v8 = v5 > 0 and tostring((math.floor(upVotes / v5 * 100))) .. "%" or "--"
+
+	local userVote = dataLoadSucceed and userGameVotes and userGameVotes.userVote
+
+	return withStyle(function(p2)
+		return Roact.createElement(module5, {
+			Size = UDim2.new(0, width, 0, 70),
+			Position = position,
+			LayoutOrder = layoutOrder,
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			Image = "LuaApp/buttons/buttonFill",
+			ImageColor3 = p2.Theme.UIEmphasis.Color,
+			ImageTransparency = p2.Theme.UIEmphasis.Transparency,
+			ScaleType = Enum.ScaleType.Slice,
+			SliceCenter = rect
+		}, {
+			RatingsStat = Roact.createElement(module6, {
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, 0, 0.5, 0),
+				icon = "LuaApp/icons/GameDetails/rating_large",
+				number = v8,
+				label = v7,
+				width = width - 88 - 30
+			}),
+			VoteUp = Roact.createElement(module4, {
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, -10, 0.5, 0),
+				Size = UDim2.new(0, 44, 0, 44),
+				iconImage = userVote == voteStatus.VotedUp and "LuaApp/icons/GameDetails/voteUpOn" or "LuaApp/icons/GameDetails/voteUpOff",
+				iconSize = UDim2.new(0, 36, 0, 36),
+				isChecked = userVote == voteStatus.VotedUp,
+				isLoading = isLoading,
+				onActivated = data.onVoteUpActivated,
+				withNewThemeProvider = true
+			}),
+			VoteDown = Roact.createElement(module4, {
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, -64, 0.5, 0),
+				Size = UDim2.new(0, 44, 0, 44),
+				iconImage = userVote == voteStatus.VotedDown and "LuaApp/icons/GameDetails/voteDownOn" or "LuaApp/icons/GameDetails/voteDownOff",
+				iconSize = UDim2.new(0, 36, 0, 36),
+				isChecked = userVote == voteStatus.VotedDown,
+				isLoading = isLoading,
+				onActivated = data.onVoteDownActivated,
+				withNewThemeProvider = true
 			})
-		end
-	end
-
-	function self.closePrompt()
-		module.closeOverlay(self.props.navigation)
-	end
-end
-
-function extended:checkFetchEditableCostumes()
-	if self.props.shouldPreloadEditableCostumes then
-		self.props.getEditableUserCostumes()
-	end
-end
-
-function extended:didMount()
-	self:checkFetchEditableCostumes()
-end
-
-function extended.willUpdate(p2, p3, p4)
-	if module4.isFetchingDoneOrFailed(p2.props.fetchingState, p3.fetchingState) then
-		p2.closePrompt()
-	end
-end
-
-function extended:renderWithProviders(props2)
-	local screenSize = self.props.screenSize
-
-	local udim = UDim2.new(0.5, 0, 0.5, 0)
-
-	if self.state.isKeyboardRepositioned then
-		udim = UDim2.new(0.5, 0, 0, (screenSize.Y - UserInputService.OnScreenKeyboardSize.Y) / 2)
-	end
-
-	local createElement = Roact.createElement
-	local textButton = focusable.TextButton
-	local v5 = {
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		AutoButtonColor = false,
-		Text = "",
-		Selectable = false,
-		[Roact.Event.Activated] = self.closePrompt,
-		[Roact.Ref] = self.props.focusNavigationRef,
-		inputBindings = not fFlagAXMigrateManageOutfitPageInputBindingsToFocusNavigation and {
-			NavigateBack = RoactGamepad.Input.onBegin(Enum.KeyCode.ButtonB, self.closePrompt),
-			Confirm = RoactGamepad.Input.onBegin(Enum.KeyCode.ButtonA, function() end, {
-				key = "CommonUI.Controls.Action.Confirm"
-			})
-		} or nil
-	}
-
-	local v6 = {
-		KeyboardConnection = Roact.createElement(externalEventConnection, {
-			event = UserInputService:GetPropertyChangedSignal("OnScreenKeyboardVisible"),
-			callback = self.onScreenKeyboardVisibleChanged
-		}),
-		Alert = 0
-	}
-
-	local createElement2 = Roact.createElement
-	local v8 = {
-		title = props2.titleText,
-		bodyText = 0,
-		buttonStackInfo = 0,
-		middleContent = 0,
-		isMiddleContentFocusable = true,
-		position = 0,
-		screenSize = 0,
-		defaultChildRef = 0
-	}
-	local v9 = if not fFlagAXCharacterToAvatarStrings then props2.messageText else nil
-	v8.bodyText = v9
-
-	local v12 = {
-		props = { onActivated = self.closePrompt, text = props2.cancelButtonText },
-		isDefaultChild = true
-	}
-
-	local v14 = if fFlagAXCharacterToAvatarStrings then buttonType.PrimaryContextual else buttonType.PrimarySystem
-	v8.buttonStackInfo = {
-		buttons = {
-			v12,
-			{
-				buttonType = v14,
-				props = {
-					isDisabled = self.state.isNameInvalid,
-					isLoading = self.props.fetchingState == retrievalStatus.Fetching,
-					onActivated = self.renameOutfit,
-					text = props2.confirmButtonText
-				}
-			}
-		}
-	}
-
-	v8.middleContent = self.renderMiddleContent
-
-	v8.position = udim
-	v8.screenSize = self.props.screenSize
-	v8.defaultChildRef = self.props.defaultChildRef
-	v6.Alert = createElement2(interactiveAlert, v8)
-	return createElement(textButton, v5, v6)
-end
-
-function extended:render()
-	return withLocalization({
-		titleText = fFlagAXCharacterToAvatarStrings and "Feature.Avatar.Label.Title.AvatarName" or "Feature.Avatar.Heading.RenameCharacter",
-		messageText = "Feature.Avatar.Label.EnterNewCostumeName",
-		confirmButtonText = "Feature.Avatar.Action.Save",
-		cancelButtonText = "Feature.Avatar.Action.Cancel"
-	})(function(p2)
-		return self:renderWithProviders(p2)
+		})
 	end)
 end
 
-function extended:didUpdate(p2, p3)
-	self:checkFetchEditableCostumes()
+function extended:didMount()
+	self.isMounted = true
 end
 
-local function mapStateToProps(p2, p3)
-	local v5 = module3.RenameOutfitKey .. p3.costumeId
+function extended.didUpdate(p2)
+	p2.gameInfoSubscription.update(p2.props.universeId)
+end
+
+function extended:willUnmount()
+	self.isMounted = false
+	self.gameInfoSubscription.dispose()
+end
+
+local v5 = RoactRodux.connect(function(data, p2)
+	local patchingStatus = patchUserVotes.GetPatchingStatus(data, p2.universeId)
+
+	local fetchingStatus = module7.GetFetchingStatus(data, p2.universeId)
+	local fetchingStatus2 = module7.GetFetchingStatus(data, p2.universeId)
+
+	local gameVote = data.GameVotes[p2.universeId]
+	local userGameVote = data.UserGameVotes[p2.universeId]
+
+	local v6 = if data.GameDetailsV2 and data.GameDetailsV2[p2.universeId] then data.GameDetailsV2 and data.GameDetailsV2[p2.universeId].rootPlaceId else nil
 
 	return {
-		fetchingState = performFetch.GetStatus(p2, v5),
-		screenSize = p2.ScreenSize,
-		shouldPreloadEditableCostumes = module9(p2),
-		ownedItemIdsBySubtype = p2.AvatarExperience.AvatarEditor.Character.OwnedItemIdsBySubtype,
-		outfitInfos = p2.AvatarExperience.AvatarEditor.OutfitInfos
+		gameVotes = gameVote,
+		userGameVotes = userGameVote,
+		rootPlaceId = v6,
+		gameVotesFetchingStatus = fetchingStatus,
+		isLoading = fetchingStatus == retrievalStatus.Fetching or fetchingStatus2 == retrievalStatus.Fetching or patchingStatus == retrievalStatus.Fetching,
+		dataLoadSucceed = gameVote and userGameVote
 	}
-end
-
-local function mapDispatchToProps(callback)
+end, function(callback)
 	return {
-		renameOutfit = function(p2, p3, p4)
-			callback(module10(p2, p3, p4))
+		setCurrentToastMessage = function(p2)
+			return callback(setCurrentToastMessage(p2))
 		end,
-		getEditableUserCostumes = function()
-			return callback(module11())
+		dispatchFetchGameVotes = function(p2, p3)
+			return callback(fetchGameVotes.Fetch(p2, p3))
+		end,
+		patchUserVotes = function(p2, p3, p4, p5)
+			return callback(patchUserVotes.Patch(p2, p3, p4, p5))
 		end
 	}
-end
+end)(extended)
 
-local v5 = RoactRodux.connect(mapStateToProps, mapDispatchToProps)(extended)
-
-return (module7((module6((roactServices.connect({ avatarEditorAnalytics = module2 })(v5))))))
+return roactServices.connect({
+	localization = module3,
+	networking = roactNetworking,
+	eventIngest = appEventIngestService
+})(v5)

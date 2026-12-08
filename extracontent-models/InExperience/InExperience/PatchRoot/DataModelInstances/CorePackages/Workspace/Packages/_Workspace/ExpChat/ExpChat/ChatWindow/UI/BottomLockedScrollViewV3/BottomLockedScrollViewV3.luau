@@ -17,7 +17,6 @@ local getFFlagExpChatSendWindowScrollEvent = require(ExpChat.Flags.getFFlagExpCh
 local defineFastInt = game:DefineFastInt("ExpChatWindowScrollV3Debounce", 0)
 local FFlagExpChatLimitScrollingV2Window = require(ExpChat.Flags.FFlagExpChatLimitScrollingV2Window)
 local FFlagExpChatScrollbarInset = require(ExpChat.Flags.FFlagExpChatScrollbarInset)
-local FFlagExpChatFixWarmMountBottomLock = require(ExpChat.Flags.FFlagExpChatFixWarmMountBottomLock)
 local FFlagExpChatRenderHistoricalMessages = require(ExpChat.Flags.FFlagExpChatRenderHistoricalMessages)
 
 local ChatUIPrimitives = require(parent.ChatUIPrimitives)
@@ -263,13 +262,7 @@ local function BottomLockedScrollViewV3(props)
 	v12.Size = UDim2.fromScale(1, 1)
 	v12.CanvasSize = UDim2.new()
 	v12[React.Change.CanvasPosition] = v8
-	local absoluteWindowSize = React.Change.AbsoluteWindowSize
-
-	if not FFlagExpChatFixWarmMountBottomLock then
-		v9 = nil
-	end
-
-	v12[absoluteWindowSize] = v9
+	v12[React.Change.AbsoluteWindowSize] = v9
 	local contentPadding
 
 	if paddingTop ~= nil then

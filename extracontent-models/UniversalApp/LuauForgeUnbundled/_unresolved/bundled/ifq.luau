@@ -1,1 +1,1 @@
-return require("@luauforge/bundled/ifr")
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/React/React"))

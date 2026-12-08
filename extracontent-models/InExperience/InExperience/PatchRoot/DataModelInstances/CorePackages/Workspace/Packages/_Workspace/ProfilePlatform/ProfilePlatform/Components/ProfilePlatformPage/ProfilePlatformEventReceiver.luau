@@ -21,18 +21,9 @@ local RoactUtils = require(parent.RoactUtils)
 local useLocalUserId = RobloxAppHooks.useLocalUserId
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useRoactService = RobloxAppHooks.useRoactService
-local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 local Enums = require(ProfilePlatform.Common.Enums)
-
-local FFlagProfilePlatformPresenceStoreMigration = require(ProfilePlatform.Flags.FFlagProfilePlatformPresenceStoreMigration)
-local useGetPresenceByUserId
-
-if FFlagProfilePlatformPresenceStoreMigration then
-	local FriendsCommon = require(parent.FriendsCommon)
-	useGetPresenceByUserId = FriendsCommon.Hooks.useGetPresenceByUserId
-else
-	useGetPresenceByUserId = nil
-end
+local FriendsCommon = require(parent.FriendsCommon)
+local useGetPresenceByUserId = FriendsCommon.Hooks.useGetPresenceByUserId
 
 local v = { skipFetch = true }
 
@@ -54,33 +45,16 @@ return function()
 		v7 = nil
 	end
 
-	local current
+	local v8 = useGetPresenceByUserId(profileId, v)
 
-	if FFlagProfilePlatformPresenceStoreMigration then
-		local v8 = useGetPresenceByUserId(profileId, v)
-		local v9
+	local v9 = if v8 then v8.userPresenceType else PresenceType.Offline
+	local v10
 
-		if v8 then
-			v9 = v8.userPresenceType
-		else
-			v9 = PresenceType.Offline
-		end
-
-		local v10
-
-		if v8 and v8.universeId ~= "" then
-			v10 = tonumber(v8.universeId)
-		end
-
-		current = convertPresenceEnum(v9, v10)
-	else
-		local v8 = useSelector(function(p)
-			return Presence.Selectors.getUserPresenceByUserId(p, profileId)
-				or { userPresenceType = PresenceType.Offline, lastLocation = "" }
-		end)
-
-		current = convertPresenceEnum(v8.userPresenceType, v8.universeId)
+	if v8 and v8.universeId ~= "" then
+		v10 = tonumber(v8.universeId)
 	end
+
+	local current = convertPresenceEnum(v9, v10)
 
 	local ref = React.useRef(current)
 	local useEffect = React.useEffect
@@ -98,20 +72,20 @@ return function()
 		end
 	end
 
-	local v8
+	local v11
 
 	if FFlagProfilePlatformRefreshActionsRespectPolicies then
-		v8 = v7
+		v11 = v7
 	end
 
-	useEffect(fn, { current, v5, profileId, profileType, v8 })
+	useEffect(fn, { current, v5, profileId, profileType, v11 })
 
 	React.useEffect(function()
 		if profileType ~= Enums.ProfileTypes.User then
 			return
 		end
 
-		local v9 = v4:observeEvent("UserProfileNotifications", function(p)
+		local v12 = v4:observeEvent("UserProfileNotifications", function(p)
 			local vieweeUserId = tostring(p.VieweeUserId)
 			local kind = p.Type
 
@@ -124,7 +98,7 @@ return function()
 		end)
 
 		return function()
-			v9:disconnect()
+			v12:disconnect()
 		end
 	end, { v4, v5, profileId, profileType })
 
@@ -134,32 +108,32 @@ return function()
 			return
 		end
 
-		local v9 = v4:observeEvent("FriendshipNotifications", function(p)
-			local v9
+		local v12 = v4:observeEvent("FriendshipNotifications", function(p)
+			local v12
 
 			if tostring(v6) == tostring(p.EventArgs.UserId1) then
-				v9 = tostring(p.EventArgs.UserId2)
+				v12 = tostring(p.EventArgs.UserId2)
 			else
-				v9 = tostring(p.EventArgs.UserId1)
+				v12 = tostring(p.EventArgs.UserId1)
 			end
 
-			if profileId == v9 then
+			if profileId == v12 then
 				v5(refreshProfilePlatformActionInfo(profileId, v7))
 			end
 		end)
 
 		return function()
-			v9:disconnect()
+			v12:disconnect()
 		end
 	end
 
-	local v9
+	local v12
 
 	if FFlagProfilePlatformRefreshActionsRespectPolicies then
-		v9 = v7
+		v12 = v7
 	end
 
-	useEffect2(fn2, { v4, v5, profileId, v6, profileType, v9 })
+	useEffect2(fn2, { v4, v5, profileId, v6, profileType, v12 })
 
 	local useEffect3 = React.useEffect
 	local function fn3()
@@ -167,30 +141,30 @@ return function()
 			return
 		end
 
-		local v10 = v4:observeEvent("TrustedConnectionNotifications", function(p)
-			local v10
+		local v13 = v4:observeEvent("TrustedConnectionNotifications", function(p)
+			local v13
 
 			if tostring(v6) == tostring(p.Actor) then
-				v10 = tostring(p.Target)
+				v13 = tostring(p.Target)
 			else
-				v10 = tostring(p.Actor)
+				v13 = tostring(p.Actor)
 			end
 
-			if profileId == v10 then
+			if profileId == v13 then
 				v5(refreshProfilePlatformActionInfo(profileId, v7))
 			end
 		end)
 
 		return function()
-			v10:disconnect()
+			v13:disconnect()
 		end
 	end
 
-	local v10
+	local v13
 
 	if FFlagProfilePlatformRefreshActionsRespectPolicies then
-		v10 = v7
+		v13 = v7
 	end
 
-	useEffect3(fn3, { v4, v5, profileId, v6, profileType, v10 })
+	useEffect3(fn3, { v4, v5, profileId, v6, profileType, v13 })
 end

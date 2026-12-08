@@ -12,8 +12,6 @@ local CoreScriptsCommon = require(CorePackages.Workspace.Packages.CoreScriptsCom
 local Url = CoreScriptsCommon.Url
 game:DefineFastFlag("EnableSetUserBlocklistInitialized", false)
 
-local FFlagInExperienceUserProfileSettingsEnabled = require(RobloxGui.Modules.Common.Flags.FFlagInExperienceUserProfileSettingsEnabled)
-
 local FFlagInExperienceRequestProfileSettings = require(RobloxGui.Modules.Common.Flags.FFlagInExperienceRequestProfileSettings)
 
 local FStringRccInExperienceNameEnabledAllowList = require(RobloxGui.Modules.Common.Flags.FStringRccInExperienceNameEnabledAllowList)
@@ -461,10 +459,8 @@ local function onPlayerAdded(player)
 		coroutine.wrap(getPlayerGroupDetails)(player)
 	end
 
-	if FFlagInExperienceUserProfileSettingsEnabled then
-		sendPlayerAllInExperienceNameEnabled(player)
-		coroutine.wrap(fn)(player)
-	end
+	sendPlayerAllInExperienceNameEnabled(player)
+	coroutine.wrap(fn)(player)
 
 	sendPlayerAllCanManage(player)
 	coroutine.wrap(getPlayerCanManage)(player)

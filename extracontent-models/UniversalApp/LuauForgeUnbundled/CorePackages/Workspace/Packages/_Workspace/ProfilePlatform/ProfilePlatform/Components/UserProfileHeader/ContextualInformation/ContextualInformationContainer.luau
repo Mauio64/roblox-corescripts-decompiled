@@ -5,7 +5,7 @@ local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 local useEffectOnMount = RoactUtils.Hooks.useEffectOnMount
 
-local getDeepValue = require("@luauforge/bundled/fhQ").SocialLibraries.config({}).Dictionary.getDeepValue
+local getDeepValue = require("@luauforge/bundled/dUQ").SocialLibraries.config({}).Dictionary.getDeepValue
 
 local useProfileJsonComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useProfileJsonComponent")
 local useProfileWrapperContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Contexts/useProfileWrapperContext")
@@ -13,7 +13,7 @@ local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfileP
 
 local horizontalPageMargin = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/UIBlox").App.Container.HorizontalPageMargin
 
-local module6 = require("@luauforge/bundled/fuE")
+local module6 = require("@luauforge/bundled/fCz")
 
 local ContextualGeneric = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/UserProfileHeader/ContextualInformation/ContextualGeneric")
 local ContextualPresence = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/UserProfileHeader/ContextualInformation/ContextualPresence")

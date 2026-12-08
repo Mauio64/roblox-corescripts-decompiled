@@ -1,1 +1,1 @@
-return { AppRatingPromptEventReceiver = require("@luauforge/bundled/iwa") }
+return { Previous = "previous", Next = "next" }

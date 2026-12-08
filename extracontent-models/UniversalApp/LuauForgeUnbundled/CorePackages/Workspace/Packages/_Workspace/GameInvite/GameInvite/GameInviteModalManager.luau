@@ -137,7 +137,7 @@ function class:openModal(data, p2)
 		else
 			self.ToggleGameInviteModalEvent:Fire(true, false, data)
 
-			if FFlagGameInviteInExpUserListExposure and isTriggerGameMenu(data.trigger) and not isGameInviteJoinForPioneerEnabled() then
+			if FFlagGameInviteInExpUserListExposure and isTriggerGameMenu(data.trigger) and not isGameInviteJoinForPioneerEnabled then
 				ixpServiceWrapper:LogFlagLinkedUserLayerExposure(FStringGameInviteInExpIxpLayer)
 			end
 

@@ -2,7 +2,6 @@ local RobloxReplicatedStorage = game:GetService("RobloxReplicatedStorage")
 
 local parent = script.Parent.Parent
 
-local SharedFlags = require(parent.SharedFlags)
 local Signals = require(parent.Signals)
 
 local CoreScriptsRoactCommon = require(parent.CoreScriptsRoactCommon)
@@ -14,9 +13,6 @@ local createTeamStore = require(script.Parent.createTeamStore)
 require(script.Parent.LeaderboardStoreTypes)
 
 local defineFastFlag = game:DefineFastFlag("FilterNewPlayerListValueStat", false)
-local defineFastFlag2 = game:DefineFastFlag("PlayerListHideUnusedStats", false)
-local FFlagPlayerListFixLeaderstatsStacking = SharedFlags.FFlagPlayerListFixLeaderstatsStacking
-local defineFastFlag3 = game:DefineFastFlag("PlayerListSortByLowercaseUsername", false)
 
 local LeaderboardStore = {}
 LeaderboardStore.__index = LeaderboardStore
@@ -244,10 +240,6 @@ function LeaderboardStore:_compareStatsValue(list)
 			if typeof(v) == typeof(v2) and v ~= v2 then
 				return self:_compareRawStatsValue(v, v2)
 			end
-
-			if not defineFastFlag3 then
-				return p.key.Name < p2.key.Name
-			end
 		end
 
 		return p.key.DisplayName:lower() < p2.key.DisplayName:lower()
@@ -297,7 +289,7 @@ function LeaderboardStore:_updateGameStatsToShow()
 			break
 		end
 
-		if not (not defineFastFlag2 or self._gameStatMetadata[v3.key].isUsed) then
+		if not self._gameStatMetadata[v3.key].isUsed then
 			continue
 		end
 
@@ -393,21 +385,12 @@ function LeaderboardStore:_updateServerAddOrder()
 		local flag = false
 
 		for k, v2 in pairs(serverAddOrder) do
-			if not (not defineFastFlag or v2 ~= 0) then
+			if not ((not defineFastFlag or v2 ~= 0) and self._gameStatMetadata[k] and self._gameStatMetadata[k].hasPriority ~= true) then
 				continue
 			end
 
-			if self._gameStatMetadata[k] then
-				if self._gameStatMetadata[k].hasPriority ~= true then
-					self._gameStatMetadata[k].priority = v2 * -1
-					flag = true
-				end
-			elseif not defineFastFlag2 then
-				self._gameStatMetadata[k] = {
-					priority = v2 * -1,
-					hasPriority = false
-				}
-			end
+			self._gameStatMetadata[k].priority = v2 * -1
+			flag = true
 		end
 
 		if flag then
@@ -441,7 +424,7 @@ function LeaderboardStore:_addGameStat(instance)
 	self._gameStatMetadata[instance.Name].isNumber = isGameStatValidNumber(instance) -- inferred equivalent call
 	self:_updateGameStatPriority(instance)
 
-	if defineFastFlag2 and not self._gameStatMetadata[instance.Name].isUsed then
+	if not self._gameStatMetadata[instance.Name].isUsed then
 		self._gameStatMetadata[instance.Name].isUsed = true
 		self:_updateGameStatsToShow()
 	end
@@ -470,40 +453,38 @@ function LeaderboardStore:_removeGameStat(p)
 	self:_updateAllTeamStats(p.Name)
 end
 
-if FFlagPlayerListFixLeaderstatsStacking then
-	function LeaderboardStore:_checkGameStatsExist()
-		local v = {}
+function LeaderboardStore:_checkGameStatsExist()
+	local v = {}
 
-		for k, _ in self._gameStatMetadata do
-			v[k] = false
+	for k, _ in self._gameStatMetadata do
+		v[k] = false
+	end
+
+	for k, _ in self._playerStores do
+		local leaderstats = k:FindFirstChild("leaderstats")
+
+		if not leaderstats then
+			continue
 		end
 
-		for k, _ in self._playerStores do
-			local leaderstats = k:FindFirstChild("leaderstats")
-
-			if not leaderstats then
-				continue
-			end
-
-			for childName, _ in v do
-				if leaderstats:FindFirstChild(childName) then
-					v[childName] = true
-				end
+		for childName, _ in v do
+			if leaderstats:FindFirstChild(childName) then
+				v[childName] = true
 			end
 		end
+	end
 
-		for k, v2 in v do
-			if v2 then
-				continue
-			end
-
-			self._gameStatsUsage[k] = nil
-			self._topGameStatsOrder.removeData(k, false)
-			self._topGameStatsOrderSetter[k] = nil
-			self._gameStatMetadata[k] = nil
-			self:_updateGameStatsToShow()
-			self:_updateAllTeamStats(k)
+	for k, v2 in v do
+		if v2 then
+			continue
 		end
+
+		self._gameStatsUsage[k] = nil
+		self._topGameStatsOrder.removeData(k, false)
+		self._topGameStatsOrderSetter[k] = nil
+		self._gameStatMetadata[k] = nil
+		self:_updateGameStatsToShow()
+		self:_updateAllTeamStats(k)
 	end
 end
 
@@ -516,9 +497,9 @@ function LeaderboardStore:_createPlayerStore(p)
 		self:_updateTeamStats(p2, p3)
 	end, function(p2, p3)
 		self:_sortPlayers(p2, p3)
-	end, FFlagPlayerListFixLeaderstatsStacking and function()
+	end, function()
 		self:_checkGameStatsExist()
-	end or nil)
+	end)
 end
 
 function LeaderboardStore:_createTeamStore(p)

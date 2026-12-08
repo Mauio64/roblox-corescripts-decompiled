@@ -8,14 +8,10 @@ local SignalsReact = require(parent.SignalsReact)
 local Foundation = require(parent.Foundation)
 local View = Foundation.View
 
-local PeopleService = require(parent.PeopleService)
-
 local VirtualizedItem = require(script.Parent.VirtualizedItem)
 
 require(PeopleReactView.Stores.GetScrollingFrameStore)
 local GetVirtualizedGridStore = require(PeopleReactView.Stores.GetVirtualizedGridStore)
-
-local fFlagFixVirtualizedGridNumItems = PeopleService.getService("Flags").FFlagFixVirtualizedGridNumItems
 
 local function VirtualizedGrid(props)
 	local v = SignalsReact.useSignalState(GetVirtualizedGridStore)
@@ -92,11 +88,7 @@ local function VirtualizedGrid(props)
 
 	local children = {}
 
-	if fFlagFixVirtualizedGridNumItems then
-		v2 = math.min(v2, props.numItems)
-	end
-
-	for i = 1, v2 do
+	for i = 1, math.min(v2, props.numItems) do
 		children["VirtualizedItem_" .. i] = React.createElement(VirtualizedItem, {
 			relativeIndex = i,
 			getMinVirtualizedIndex = v.getMinVirtualizedIndex,

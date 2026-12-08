@@ -9,6 +9,8 @@ local VersionHistoryContainer = require(BuildExperience.Components.VersionHistor
 local BuildOverflowMenuScreens = require(BuildExperience.Components.BuildPillMenu.BuildOverflowMenuScreens)
 local GameInfoUtils = require(BuildExperience.utils.GameInfoUtils)
 local FFlagBuildExperiencePageImpressions = require(BuildExperience.Flags.FFlagBuildExperiencePageImpressions)
+local FFlagBuildExperienceClickEventIds = require(BuildExperience.Flags.FFlagBuildExperienceClickEventIds)
+local FFlagBuildPublishSheetReturnOnBack = require(BuildExperience.Flags.FFlagBuildPublishSheetReturnOnBack)
 local useBuildPageImpression = require(BuildExperience.Telemetry.useBuildPageImpression)
 
 local Screens = BuildOverflowMenuScreens.Screens
@@ -62,12 +64,18 @@ local function PublishSheetController(props)
 			return
 		end
 
-		onClose()
+		if not FFlagBuildPublishSheetReturnOnBack then
+			onClose()
+		end
+
 		navigateToSubPage(Screens.BuildTitleDescription, target2)
 	end, { onClose, navigateToSubPage, titleDescriptionReady, target2 })
 
 	local onOpenMediaSelectionPage = React.useCallback(function()
-		onClose()
+		if not FFlagBuildPublishSheetReturnOnBack then
+			onClose()
+		end
+
 		navigateToSubPage(Screens.BuildMediaSelection, target2)
 	end, { onClose, navigateToSubPage, target2 })
 
@@ -76,7 +84,10 @@ local function PublishSheetController(props)
 			return
 		end
 
-		onClose()
+		if not FFlagBuildPublishSheetReturnOnBack then
+			onClose()
+		end
+
 		navigateToSubPage(Screens.BuildVersionTitleDescription, target2)
 	end, { onClose, navigateToSubPage, placeId, target2 })
 
@@ -85,19 +96,29 @@ local function PublishSheetController(props)
 			return
 		end
 
-		onClose()
+		if not FFlagBuildPublishSheetReturnOnBack then
+			onClose()
+		end
+
 		setState(true)
 	end, { onClose, placeId })
 
-	local onClose2 = React.useCallback(function()
+	local v = React.useCallback(function()
 		setState(false)
 	end, {})
+	local v2
+
+	if FFlagBuildPublishSheetReturnOnBack then
+		v2 = props.isOpen and not (props.isCovered or state)
+	else
+		v2 = props.isOpen
+	end
 
 	local createElement = React.createElement
 	local fragment = React.Fragment
 	local publishSheet
 
-	if props.isOpen then
+	if v2 then
 		publishSheet = React.createElement(PublishBottomSheetContainer, {
 			isOpen = true,
 			target = target2,
@@ -114,12 +135,38 @@ local function PublishSheetController(props)
 	local versionHistory
 
 	if state and placeId ~= nil then
-		versionHistory = React.createElement(VersionHistoryContainer, {
+		local createElement2 = React.createElement
+		local universeId
+
+		if FFlagBuildExperienceClickEventIds then
+			universeId = target.universeId
+		end
+
+		local v3 = {
+			universeId = universeId,
 			placeId = placeId,
+			sessionId = 0,
 			isOpen = true,
-			onClose = onClose2,
+			onClose = 0,
+			onOpenPublish = 0,
 			testId = "build-publish-version-history"
-		})
+		}
+		local sessionId
+
+		if FFlagBuildExperienceClickEventIds then
+			sessionId = target.sessionId
+		end
+
+		v3.sessionId = sessionId
+
+		v3.onClose = v
+
+		if not FFlagBuildPublishSheetReturnOnBack then
+			v = nil
+		end
+
+		v3.onOpenPublish = v
+		versionHistory = createElement2(VersionHistoryContainer, v3)
 	end
 
 	return createElement(fragment, nil, {

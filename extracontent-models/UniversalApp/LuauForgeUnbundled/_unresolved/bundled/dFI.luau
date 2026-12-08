@@ -1,90 +1,209 @@
-local module = require("@luauforge/bundled/dFJ")
+local gameSortGroups = require("@luauforge/bundled/dDt").GameSortGroups
+local appPage = require("@luauforge/bundled/dEt").AppPage
+local module = require("@luauforge/bundled/dDj")
+local module2 = require("@luauforge/bundled/dDk")
+local retrievalStatus = require("@luauforge/bundled/dEw").Enum.RetrievalStatus
+local module3 = require("@luauforge/bundled/dDx")
+local topicInfoModel = module3.TopicInfoModel
+local addTopicInfos = module3.AddTopicInfos
+local module4 = require("@luauforge/bundled/dEy")
+local setFetchStatus = module4.SetFetchStatus
+local fetchStatusNamespace = module4.FetchStatusNamespace
+local fetchStatusReducer = module4.FetchStatusReducer
+local exploreContentType = require("@luauforge/bundled/dDt").ExploreContentType
+local updateGameFiltersData = require("@luauforge/bundled/dFJ").DataStore.updateGameFiltersData
+local gameFiltersReducer = require("@luauforge/bundled/dFJ").DataStore.GameFiltersReducer
+local getSelectedGameFilterOptions = require("@luauforge/bundled/dFJ").DataStore.getSelectedGameFilterOptions
+local flaggedMutedError = require("@luauforge/bundled/dEA").flaggedMutedError
+local omniFeedPageSection = require("@luauforge/bundled/dDt").OmniFeedConstants.OmniFeedPageSection
 
-local module2 = require("@luauforge/bundled/dBZ")
-local useSelector = require("@luauforge/bundled/dCw").Hooks.RoactRodux.useSelector
-local module3 = require("@luauforge/bundled/dFB")
-local module4 = require("@luauforge/bundled/dCs")
-local collectionItemSize = module4.CollectionViewTypes.CollectionItemSize
-local usePageSideMargin = module4.usePageSideMargin
+local module5 = require("@luauforge/bundled/dFK")
+local module6 = require("@luauforge/bundled/dFL")
+local module7 = require("@luauforge/bundled/dFM")
+local setPageSessionTimestamp = require("@luauforge/bundled/dDh").SetPageSessionTimestamp
+local module8 = require("@luauforge/bundled/dGe")
+local module9 = require("@luauforge/bundled/dGg")
+local module10 = require("@luauforge/bundled/dDV")
+local module11 = require("@luauforge/bundled/dDW")
+local module12 = require("@luauforge/bundled/dGh")
+local module13 = require("@luauforge/bundled/dGi")
 
-local module5 = require("@luauforge/bundled/dFu")
+local module14 = require("@luauforge/bundled/dFH")
+local setNextDataExpirationTime = module14.SetNextDataExpirationTime
+local expirationTimeNamespace = module14.ExpirationTimeNamespace
 
-local fFlagLuaAppLayoutParamsInContext = require("@luauforge/bundled/dAL").FFlagLuaAppLayoutParamsInContext
-local fFlagLuaAppCompositionAlways = require("@luauforge/bundled/dAL").FFlagLuaAppCompositionAlways
-local fFlagSafetyResourceBannerTelemetry = require("@luauforge/bundled/dAL").FFlagSafetyResourceBannerTelemetry
+local fFlagEnableTopSongsSort = require("@luauforge/bundled/dDQ").FFlagEnableTopSongsSort
 
-return function(p2)
-	local v5 = fFlagLuaAppCompositionAlways and true or p2[module5.key].appCompositionEnabled
-	local v6
+local fFlagLuaAppFixGamesListSortTokenExpiringTime = require("@luauforge/bundled/dDQ").FFlagLuaAppFixGamesListSortTokenExpiringTime
 
-	if not fFlagLuaAppCompositionAlways then
-		if fFlagLuaAppLayoutParamsInContext then
-			local sduiContext = p2[module5.key].sduiContext
+local defineFastFlag = game:DefineFastFlag("LuaAppErrorOnBadSortGroup", false)
+local defineFastInt = game:DefineFastInt("LuaAppGamesListSortTokenExpiryInSec", 600)
 
-			local small = collectionItemSize.Small
-			local v7 = module2.useCallback(function(p3)
-				return sduiContext.getPageLayoutConfig(small)(p3).sideMargin
-			end, { small, sduiContext.getPageLayoutConfig })
-			v6 = module3.useSignalState(v7)
+local function fn(p2, p3)
+	return setFetchStatus(fetchStatusNamespace.GameSortToken, p2, p3)
+end
+
+local function parseExploreSortDataIntoStore(p2, object, p3, list, p4, p5)
+	if not list then
+		return module2.reject("No sort list found in response.")
+	end
+
+	if #list == 0 then
+		return module2.resolve()
+	end
+
+	local state = object:getState()
+	local v5 = state.Personalization.OrderedOmniItems
+		and state.Personalization.OrderedOmniItems[appPage.Games]
+	local allItems = v5 and v5.allItems or {}
+
+	if
+		p5 == omniFeedPageSection.Header
+		and #allItems > 0
+		and allItems[#allItems].pageSection ~= omniFeedPageSection.Header
+		and p4
+	then
+		return module2.reject("Header sorts should not be added when there is already body content, to avoid adding header items in the middle of the feed.")
+	end
+
+	local v6 = {}
+	local names = {}
+	local topicLayoutDatas = {}
+
+	for i, item in ipairs(list) do
+		local v7 = topicInfoModel.fromExploreJsonData(item)
+
+		v6[i] = v7
+		names[i] = v7.name
+		topicLayoutDatas[i] = v7.topicLayoutData
+
+		if item.contentType == exploreContentType.Filters then
+			updateGameFiltersData(object, p3, item.filters)
+		elseif item.contentType == exploreContentType.Games then
+			if item.games then
+				module6(p2, object, item)
+				object:dispatch(setFetchStatus(
+					fetchStatusNamespace.GameSorts,
+					v7.name,
+					retrievalStatus.Done
+				))
+			end
+		elseif fFlagEnableTopSongsSort and item.contentType == exploreContentType.Songs then
+			if item.songs then
+				module7(object, item, false, p2)
+				object:dispatch(setFetchStatus(
+					fetchStatusNamespace.GameSorts,
+					v7.name,
+					retrievalStatus.Done
+				))
+			end
 		else
-			v6 = usePageSideMargin(p2[module5.key].verticalScrollingFrameRef.current)
+			warn(`unsupported explore content type: {item.contentType}`)
 		end
 	end
 
-	if v5 then
-		v6 = nil
-	end
+	object:dispatch(addTopicInfos(v6))
 
-	local v7 = nil
-	local v8
-
-	if fFlagSafetyResourceBannerTelemetry then
-		local v9 = useSelector(function(p3)
-			return p3.TextSearchResults[p2.searchUuid]
-				and p3.TextSearchResults[p2.searchUuid][p2.topicId]
-				or nil
-		end)
-
-		local v10 = useSelector(function(p3)
-			return p3.SearchesTypes and p3.SearchesTypes[p2.searchUuid]
-		end)
-
-		if v9 then
-			v8 = v9.text
-		end
-
-		local safetyResource = if v9 then v9.safetyResource else nil
-
-		if safetyResource and v10 then
-			v7 = {
-				moderationCategory = safetyResource.moderationCategory,
-				textFilterRequestId = safetyResource.textFilterRequestId,
-				surface = v10
-			}
-		end
+	if p4 then
+		object:dispatch(module10(p3, names, topicLayoutDatas))
 	else
-		v8 = useSelector(function(p3)
-			local v9 = p3.TextSearchResults[p2.searchUuid]
-				and p3.TextSearchResults[p2.searchUuid][p2.topicId]
-				or nil
+		object:dispatch(module11(p3, names, "", topicLayoutDatas))
+	end
 
-			if v9 then
-				return v9.text
+	if p3 == gameSortGroups.Games then
+		object:dispatch(module13(appPage.Games, v6, p4, p5))
+	end
+
+	return module2.resolve()
+end
+
+local function fetchToken(p2, object, p3, p4, options)
+	local v5 = p4 and p4 ~= ""
+
+	if p3 == gameSortGroups.GamesList then
+		return module9(p2, module5:Get()):andThen(function(p5)
+			local sortMetadata = p5 and p5.responseBody and p5.responseBody.sortMetadata
+			return parseExploreSortDataIntoStore(p2, object, p3, sortMetadata):andThen(function()
+				if fFlagLuaAppFixGamesListSortTokenExpiringTime then
+					local v6 = math.floor(tick() + defineFastInt)
+					object:dispatch(setNextDataExpirationTime(
+						gameSortGroups.GamesList,
+						v6,
+						expirationTimeNamespace.GameSortGroup
+					))
+				end
+
+				object:dispatch(fn(p3, retrievalStatus.Done))
+			end)
+		end):catch(function()
+			object:dispatch(fn(p3, retrievalStatus.Failed))
+		end)
+	end
+
+	if p3 == gameSortGroups.Games then
+		if not v5 then
+			module5:Refresh()
+		end
+
+		local v6 = object:getState().Personalization[gameFiltersReducer.key][p3]
+
+		local selectedGameFilterOptions = getSelectedGameFilterOptions(not v6 and {} or v6.allFilters)
+
+		return module8(
+			p2,
+			p4,
+			module.Dictionary.join(selectedGameFilterOptions, options or {}),
+			module5:Get()
+		):andThen(function(p5)
+			if not (p5 and p5.responseBody and p5.responseBody.sorts) then
+				return module2.reject("Invalid response")
 			end
 
-			return nil
+			local sorts = if p5.responseBody.header then p5.responseBody.header.sorts else nil
+			local sorts2 = p5.responseBody.sorts
+			local nextSortsPageToken = p5.responseBody.nextSortsPageToken or ""
+			object:dispatch(module12(nextSortsPageToken))
+			object:dispatch(setPageSessionTimestamp(appPage.Games))
+
+			if sorts and #sorts > 0 then
+				return parseExploreSortDataIntoStore(p2, object, p3, sorts, v5, omniFeedPageSection.Header):andThen(function()
+					if sorts2 and #sorts2 > 0 then
+						return parseExploreSortDataIntoStore(p2, object, p3, sorts2, true)
+					end
+
+					return module2.resolve()
+				end):andThen(function()
+					return object:dispatch(fn(p3, retrievalStatus.Done))
+				end)
+			end
+
+			return parseExploreSortDataIntoStore(p2, object, p3, sorts2, v5):andThen(function()
+				return object:dispatch(fn(p3, retrievalStatus.Done))
+			end)
+		end):catch(function(value)
+			object:dispatch(fn(p3, retrievalStatus.Failed))
+			return module2.reject(value or "Update failed")
 		end)
+	else
+		local formatted = `Unsupported GameSortGroups {p3} called.`
+		object:dispatch(fn(p3, retrievalStatus.Failed))
+
+		if defineFastFlag then
+			flaggedMutedError("BadGameSortGroups", formatted)
+		end
+
+		return module2.reject(formatted)
 	end
+end
 
-	local createElement = module2.createElement
+return function(p2, p3, p4, p5)
+	return function(object)
+		if object:getState().Personalization[fetchStatusReducer.key][fetchStatusNamespace.GameSortToken][p3] == retrievalStatus.Fetching then
+			return module2.resolve("Data is fetching.")
+		end
 
-	if not fFlagSafetyResourceBannerTelemetry then
-		v7 = nil
+		object:dispatch(fn(p3, retrievalStatus.Fetching))
+
+		return fetchToken(p2, object, p3, p4, p5)
 	end
-
-	return createElement(module, {
-		text = v8,
-		sidePadding = v6,
-		safetyResourceTelemetry = v7
-	})
 end

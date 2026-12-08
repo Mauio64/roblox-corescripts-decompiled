@@ -5,7 +5,7 @@ local useMatchSearchPagination = require("@game/CorePackages/Workspace/Packages/
 
 local usePaginatedProfileInsightsFetch = require("@game/CorePackages/Workspace/Packages/_Index/UserSearch/UserSearch/Components/ProfileInsightsContextFetchWrapper/usePaginatedProfileInsightsFetch")
 local useDispatch = require("@game/CorePackages/Workspace/Packages/_Workspace/UserSearch/RoactUtils").Hooks.RoactRodux.useDispatch
-local NetworkingPresence = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Networking/NetworkingPresence")
+local NetworkingPresence = require("@game/CorePackages/Workspace/Packages/_Index/UserSearch/UserSearch/Networking/NetworkingPresence")
 require("@game/CorePackages/Workspace/Packages/_Index/UserSearch/UserSearch/Common/LocalTypes")
 local HydrateFriendStatuses = require("@game/CorePackages/Workspace/Packages/_Index/UserSearch/UserSearch/Thunks/HydrateFriendStatuses")
 local HydrateFollowingStatuses = require("@game/CorePackages/Workspace/Packages/_Index/UserSearch/UserSearch/Thunks/HydrateFollowingStatuses")

@@ -1,9 +1,1 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
-local module = require("@luauforge/bundled/dXI")
-
-return Rodux.createReducer(false, {
-	[module.name] = function(p2, p3): boolean
-		return true
-	end
-})
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/sendBuildExperienceEvent"))

@@ -5,16 +5,29 @@ local React = require(parent.React)
 local Foundation = require(parent.Foundation)
 local Localization = require(parent.Localization)
 
+local AddNewCard = require(AvatarWorkshop.Components.AddNewCard.AddNewCard)
 local ItemCard = require(AvatarWorkshop.Components.ItemCard.ItemCard)
+local ItemSlotsLayoutContext = require(AvatarWorkshop.Components.Layouts.ItemSlotsLayoutContext)
+require(AvatarWorkshop.Constants.TileShape)
 local VirtualizedGrid = require(AvatarWorkshop.Components.VirtualizedGrid.VirtualizedGrid)
+local InventoryGridConstants = require(script.Parent.InventoryGridConstants)
 require(script.Parent.InventoryGridTypes)
 
 local InputSize = Foundation.Enums.InputSize
 local useLocalization = Localization.Hooks.useLocalization
 
-local function renderItem(props)
+local function renderItem(props, tileShape)
+	if props.id == InventoryGridConstants.ADD_NEW_ITEM_ID then
+		return React.createElement(AddNewCard, {
+			onActivated = props.onActivated,
+			tileShape = tileShape
+		})
+	end
+
 	return React.createElement(ItemCard, {
 		image = props.image,
+		title = props.title,
+		tileShape = tileShape,
 		isSelected = props.isSelected,
 		showDetails = false,
 		onActivated = props.onActivated
@@ -58,6 +71,13 @@ local function renderFooter(props, p)
 	return nil
 end
 
+local function insetFromTop(state, contentInsetTop: number)
+	return React.createElement(Foundation.View, {
+		tag = "size-full",
+		padding = { top = UDim.new(0, contentInsetTop) }
+	}, { State = state })
+end
+
 local function InventoryGridView(props)
 	local v = useLocalization({
 		loadItemsError = "Feature.AvatarWorkshop.Message.LoadItemsError",
@@ -66,35 +86,52 @@ local function InventoryGridView(props)
 		tryAgain = "Feature.AvatarWorkshop.Action.TryAgain"
 	})
 
+	local v2 = React.useContext(ItemSlotsLayoutContext)
+	local contentInsetTop = v2.contentInsetTop
+
+	local tileShape = props.tileShape
+	local renderItem2 = React.useCallback(function(p)
+		return renderItem(p, tileShape)
+	end, { tileShape })
+
 	if props.hasFetchError then
-		return React.createElement(Foundation.View, {
-			tag = "size-full padding-large",
-			testId = "InventoryGridView"
-		}, {
-			ErrorState = React.createElement(Foundation.Empty, {
-				text = v.loadItemsError,
-				button = { text = v.tryAgain, onActivated = props.onRetry }
-			})
-		})
+		return insetFromTop(
+			React.createElement(Foundation.View, {
+				tag = "size-full padding-large",
+				testId = "InventoryGridView"
+			}, {
+				ErrorState = React.createElement(Foundation.Empty, {
+					text = v.loadItemsError,
+					button = { text = v.tryAgain, onActivated = props.onRetry }
+				})
+			}),
+			contentInsetTop
+		)
 	end
 
 	if props.isLoadingInitialPage then
-		return React.createElement(
-			Foundation.View,
-			{ tag = "align-x-center align-y-center size-full", testId = "InventoryGridView" },
-			{
-				Loading = React.createElement(Foundation.Loading)
-			}
+		return insetFromTop(
+			React.createElement(
+				Foundation.View,
+				{ tag = "align-x-center align-y-center size-full", testId = "InventoryGridView" },
+				{
+					Loading = React.createElement(Foundation.Loading)
+				}
+			),
+			contentInsetTop
 		)
 	end
 
 	if props.isEmpty then
-		return React.createElement(Foundation.View, {
-			tag = "size-full padding-large",
-			testId = "InventoryGridView"
-		}, {
-			EmptyState = React.createElement(Foundation.Empty, { text = v.noItemsOwned })
-		})
+		return insetFromTop(
+			React.createElement(Foundation.View, {
+				tag = "size-full padding-large",
+				testId = "InventoryGridView"
+			}, {
+				EmptyState = React.createElement(Foundation.Empty, { text = v.noItemsOwned })
+			}),
+			contentInsetTop
+		)
 	end
 
 	return React.createElement(Foundation.View, {
@@ -110,11 +147,12 @@ local function InventoryGridView(props)
 			onGridWidthChanged = props.onGridWidthChanged,
 			rowGap = props.rowGap,
 			columnGap = props.columnGap,
-			contentPaddingTop = props.contentPaddingY,
+			contentPaddingTop = props.contentPaddingY + contentInsetTop,
 			contentPaddingBottom = props.contentPaddingY,
-			renderItem = renderItem,
+			renderItem = renderItem2,
 			keyExtractor = keyExtractor,
 			onEndReached = props.onEndReached,
+			onScroll = v2.onContentScrolled,
 			ListFooterSlot = renderFooter(props, v)
 		})
 	})

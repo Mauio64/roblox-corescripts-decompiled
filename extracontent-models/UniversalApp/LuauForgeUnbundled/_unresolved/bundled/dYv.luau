@@ -1,6 +1,8 @@
-local CorePackages = game:GetService("CorePackages")
-local Rodux = require(CorePackages.Packages.Rodux)
-
-return Rodux.makeActionCreator("SetAvatarType", function(p2)
-	return { avatarType = p2 }
-end)
+return {
+	ChallengeDialogEventReceiver = require("@luauforge/bundled/dYw"),
+	ChallengeDialogModalContainer = require("@luauforge/bundled/dYM"),
+	ModalChallengeDialogApproval = require("@luauforge/bundled/dZc"),
+	ModalChallengeDialogDenied = require("@luauforge/bundled/dZq"),
+	GetFFlagLuaAppChallengeDialogEventReceiverEnabled = require("@luauforge/bundled/dZt"),
+	GetFFlagLuaAppChallengeDialogContainerPageEnabled = require("@luauforge/bundled/dZu")
+}

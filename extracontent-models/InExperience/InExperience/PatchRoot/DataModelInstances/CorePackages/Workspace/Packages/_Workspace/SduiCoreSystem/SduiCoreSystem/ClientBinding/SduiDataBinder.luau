@@ -24,7 +24,6 @@ require(SduiCoreSystem.SduiBuilderTypes)
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppMediaGalleryGamepadSupport = SharedFlags.FFlagLuaAppMediaGalleryGamepadSupport
-local FFlagSduiCommunitySectionSupport = SharedFlags.FFlagSduiCommunitySectionSupport
 local FFlagLuaAppEdpKeepFullPageOnPortraitRotation = SharedFlags.FFlagLuaAppEdpKeepFullPageOnPortraitRotation
 local FFlagSduiMarketplaceCatalogCategorySupport = SharedFlags.FFlagSduiMarketplaceCatalogCategorySupport
 local FFlagSduiMarketplaceCatalogSortSupport = SharedFlags.FFlagSduiMarketplaceCatalogSortSupport
@@ -33,7 +32,6 @@ local FFlagSduiAddCollectibleItemDataHydration = SharedFlags.FFlagSduiAddCollect
 local FFlagSduiLeaderboardComponent = SharedFlags.FFlagSduiLeaderboardComponent
 local FFlagSduiCapabilityBindings = SharedFlags.FFlagSduiCapabilityBindings
 local FFlagSduiSupportRatingNoPercent = SharedFlags.FFlagSduiSupportRatingNoPercent
-local FFlagSduiNotificationBadgeHydration = SharedFlags.FFlagSduiNotificationBadgeHydration
 
 local FFlagSduiAddMarketplaceItemFavoriteHydration = require(SduiCoreSystem.FFlagSduiAddMarketplaceItemFavoriteHydration)
 local FFlagSduiBuyRobuxHydration = SharedFlags.FFlagSduiBuyRobuxHydration
@@ -191,14 +189,6 @@ local function updateVoteCountsFromUniverses(universe)
 	end
 end
 
-local function updateCommunityInfoStore(community) -- 1 equivalent call inferred from this helper
-	DataHydration.Community.getCommunityInfoStore(false).updateCommunityInfos(community)
-end
-
-local function updateCommunityUserMembershipStore(communityUserMembership) -- 1 equivalent call inferred from this helper
-	DataHydration.CommunityUserMembership.getCommunityUserMembershipStore(false).updateMemberships(communityUserMembership)
-end
-
 local function updateGroupInfoStore(community) -- 1 equivalent call inferred from this helper
 	DataHydration.Group.getGroupInfoStore(false).updateGroupInfos(community)
 end
@@ -346,16 +336,6 @@ local function getDataObjectSignal(p, _, p2: string, flag: boolean?)
 				return DataHydration.Group.getGroupInfoStore(false).getGroupInfo(p2)
 			end
 
-			if FFlagSduiCommunitySectionSupport then
-				if p == SduiDataBindingContentType.community then
-					return DataHydration.Community.getCommunityInfoStore(false).getCommunityInfo(p2)
-				end
-
-				if p == SduiDataBindingContentType.communityUserMembership then
-					return DataHydration.CommunityUserMembership.getCommunityUserMembershipStore(false).getMembership(p2)
-				end
-			end
-
 			if p == "gamePass" then
 				return DataHydration.Game.getGamePassStore(false).getGamePassInfo((tostring(p2)))
 			end
@@ -422,9 +402,7 @@ local function getDataObjectSignal(p, _, p2: string, flag: boolean?)
 				return DataHydration.Game.getGameDeveloperProductStore(false).getGameDeveloperProductInfo((tostring(p2)))
 			elseif p == "gameSubscription" then
 				return DataHydration.Game.getGameSubscriptionStore(false).getGameSubscriptionInfo((tostring(p2)))
-			end
-
-			if FFlagSduiNotificationBadgeHydration and p == "notificationBadge" then
+			elseif p == "notificationBadge" then
 				return DataHydration.NotificationBadge.getNotificationBadgeStore(false).getNotificationBadge((tostring(p2)))
 			end
 
@@ -710,25 +688,12 @@ v2.universeUserVoteFeedbackMetadata = getDataHydrationField
 v2.userProfile = DataHydration.UserProfile and DataHydration.UserProfile.resolveField
 local community
 
-if FFlagSduiCommunitySectionSupport or FFlagEnableGroupSidebarSdui then
+if FFlagEnableGroupSidebarSdui then
 	community = getDataHydrationField
 end
 
 v2.community = community
-local communityUserMembership
-
-if FFlagSduiCommunitySectionSupport then
-	communityUserMembership = getDataHydrationField
-end
-
-v2.communityUserMembership = communityUserMembership
-local notificationBadge
-
-if FFlagSduiNotificationBadgeHydration then
-	notificationBadge = getDataHydrationField
-end
-
-v2.notificationBadge = notificationBadge
+v2.notificationBadge = getDataHydrationField
 local buyRobuxOneTimeProduct
 
 if FFlagSduiBuyRobuxHydration then
@@ -801,16 +766,6 @@ function SduiDataBinder.updateDataStores(data)
 		DataHydration.UserProfile.updateFromHydration(data.userProfile)
 	end
 
-	if FFlagSduiCommunitySectionSupport then
-		if data.community then
-			updateCommunityInfoStore(data.community) -- inferred equivalent call
-		end
-
-		if data.communityUserMembership then
-			updateCommunityUserMembershipStore(data.communityUserMembership) -- inferred equivalent call
-		end
-	end
-
 	if FFlagEnableGroupSidebarSdui and data.community then
 		updateGroupInfoStore(data.community) -- inferred equivalent call
 	end
@@ -879,7 +834,7 @@ function SduiDataBinder.updateDataStores(data)
 		updateGameSubscriptionStore(data.gameSubscription) -- inferred equivalent call
 	end
 
-	if FFlagSduiNotificationBadgeHydration and data.notificationBadge then
+	if data.notificationBadge then
 		updateNotificationBadgeStore(data.notificationBadge) -- inferred equivalent call
 	end
 

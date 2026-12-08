@@ -22,7 +22,6 @@ local usePageScopeRef = SduiSharedUtilities.usePageScopeRef
 local useUiStatus = SduiSharedUtilities.useUiStatus
 
 local fFlagLuaAppSduiHomeSortDetailPageContext = require("@game/CorePackages/Workspace/Packages/_Workspace/Home/SharedFlags").FFlagLuaAppSduiHomeSortDetailPageContext
-local fFlagAppThemeHalloween2026HomeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/Home/SharedFlags").FFlagAppThemeHalloween2026HomeBackground
 
 local v5 = {
 	InvalidSort = "InvalidSort",
@@ -167,7 +166,7 @@ local function HomeSortDetailPage(props)
 	local createElement = React.createElement
 
 	local v15 = if fFlagLuaAppSduiHomeSortDetailPageContext then props.pageContext or appPage.Home else appPage.Home
-	local v14 = {
+	return createElement(sduiPageWrapperEntryPoint, {
 		appPage = v15,
 		routeName = appPage.GamesList,
 		configKey = v6,
@@ -178,11 +177,8 @@ local function HomeSortDetailPage(props)
 			pageContext = props.pageContext or appPage.Home
 		},
 		pageTopPadding = props.pageTopPadding,
-		backgroundStyle = 0
-	}
-	local v16 = if fFlagAppThemeHalloween2026HomeBackground then props.backgroundStyle else nil
-	v14.backgroundStyle = v16
-	return createElement(sduiPageWrapperEntryPoint, v14)
+		backgroundStyle = props.backgroundStyle
+	})
 end
 
 return React.memo(HomeSortDetailPage)

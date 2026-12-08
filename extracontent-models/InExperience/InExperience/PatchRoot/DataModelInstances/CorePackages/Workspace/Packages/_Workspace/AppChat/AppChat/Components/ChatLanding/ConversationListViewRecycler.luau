@@ -43,12 +43,15 @@ require(script.Parent.ConversationListTrailingItems)
 local ConversationRowLookup = require(script.Parent.ConversationRowLookup)
 local defineFastInt = game:DefineFastInt("AppChatChatLandingInitialFetchLimit", 5)
 local FFlagAppIaScrollAway = SharedFlags.FFlagAppIaScrollAway
+local FFlagFriendsChatSuggestedUsers = SharedFlags.FFlagFriendsChatSuggestedUsers
 
 local defineFastInt2 = game:DefineFastInt("AppChatChatLandingInitialFetchMinimumConversations", 30)
 
 local FFlagAppChatRemoveConversationListDividerIxpEnabled = require(AppChat.Flags.FFlagAppChatRemoveConversationListDividerIxpEnabled)
 
 local FStringAppChatRemoveConversationListDividerIxpLayer = require(AppChat.Flags.FStringAppChatRemoveConversationListDividerIxpLayer)
+local FFlagAppChatReactionsIxpEnabled = require(AppChat.Flags.FFlagAppChatReactionsIxpEnabled)
+local logReactionsIxpExposure = require(AppChat.Utils.logReactionsIxpExposure)
 
 local defineFastInt3 = game:DefineFastInt("AppChatPerfChatLandingPaginationOnStartReachedUnits", 1)
 
@@ -115,7 +118,10 @@ local function buildTrailingItems(trailingItems, p)
 	local trailingItems2 = table.create(#trailingItems)
 
 	for k, item in trailingItems do
-		if item.kind == ConversationListItemKind.SuggestedUser then
+		if
+			item.kind == ConversationListItemKind.SuggestedUser
+			or item.kind == ConversationListItemKind.SuggestedUserPlaceholder
+		then
 			item = ConversationListViewRecyclerItems.suggestedUser(item, p)
 		end
 
@@ -123,6 +129,19 @@ local function buildTrailingItems(trailingItems, p)
 	end
 
 	return trailingItems2
+end
+
+local function hideLastConversationDivider(list)
+	local count = #list
+
+	if count == 0 then
+		return list
+	end
+
+	local clone = table.clone(list)
+	local v5 = clone[count]
+	clone[count] = ConversationListViewRecyclerItems.conversation(v5.id, v5.presentationSignal, true)
+	return clone
 end
 
 local function concatItems(list, list2)
@@ -485,6 +504,10 @@ local function ConversationListViewRecycler(p)
 			if FFlagAppChatRemoveConversationListDividerIxpEnabled then
 				IXPService:LogFlagLinkedUserLayerExposure(FStringAppChatRemoveConversationListDividerIxpLayer)
 			end
+
+			if FFlagAppChatReactionsIxpEnabled then
+				logReactionsIxpExposure()
+			end
 		end
 	end, {})
 
@@ -628,7 +651,20 @@ local function ConversationListViewRecycler(p)
 			return v17
 		end
 
-		return concatItems(v17, v19)
+		if not FFlagFriendsChatSuggestedUsers then
+			return concatItems(v17, v19)
+		end
+
+		local clone = v17
+		local count = #clone
+
+		if count ~= 0 then
+			clone = table.clone(clone)
+			local v20 = clone[count]
+			clone[count] = ConversationListViewRecyclerItems.conversation(v20.id, v20.presentationSignal, true)
+		end
+
+		return concatItems(clone, v19)
 	end, { v17, v19 })
 	local v21
 
@@ -697,7 +733,13 @@ local function ConversationListViewRecycler(p)
 	v25.onEndReached = onEndReached
 	v25.startReachedThreshold = entryHeight * defineFastInt3
 	v25.endReachedThreshold = entryHeight * defineFastInt4
-	v25.autoScrollOnChange = ViewRecycler.AutoScrollPolicy.WhenAtStart
+	local autoScrollOnChange
+
+	if not joined.holdScrollPositionOnChange then
+		autoScrollOnChange = ViewRecycler.AutoScrollPolicy.WhenAtStart
+	end
+
+	v25.autoScrollOnChange = autoScrollOnChange
 
 	local rctScrollView = {
 		Name = "RCTScrollView",

@@ -21,6 +21,7 @@ local FFlagTCLearnMoreLink = require("@game/CorePackages/Workspace/Packages/_Ind
 local FFlagTFUpdateAnalytics = require("@game/CorePackages/Workspace/Packages/_Index/TrustedContacts/TrustedContacts/Flags/FFlagTFUpdateAnalytics")
 
 local FFlagEnableTrustedFriendsWizardVPCPrologue = require("@game/CorePackages/Workspace/Packages/_Index/TrustedContacts/TrustedContacts/Flags/FFlagEnableTrustedFriendsWizardVPCPrologue")
+local FFlagLuaAppTrustedContactsVpcUseUfo = require("@game/CorePackages/Workspace/Packages/_Index/TrustedContacts/TrustedContacts/Flags/FFlagLuaAppTrustedContactsVpcUseUfo")
 
 require("@game/CorePackages/Workspace/Packages/_Index/TrustedContacts/TrustedContacts/Common/Types")
 
@@ -99,6 +100,7 @@ return function(props)
 		showToast = props.externalNavigation.showToast,
 		shareUrl = props.externalNavigation.shareUrl,
 		openAmpWizard = 0,
+		openVpc = 0,
 		dismissModal = 0,
 		fireAnalyticsEvent = 0
 	}
@@ -106,47 +108,50 @@ return function(props)
 	local v17 = if FFlagEnableTrustedFriendsWizardVPCPrologue then props.externalNavigation.openAmpWizard else nil
 	v16.openAmpWizard = v17
 
-	local v18 = if FFlagEnableTrustedFriendsWizardVPCPrologue then props.externalNavigation.closeModal else nil
-	v16.dismissModal = v18
+	local v18 = if FFlagLuaAppTrustedContactsVpcUseUfo then props.externalNavigation.openVpc else nil
+	v16.openVpc = v18
+
+	local v19 = if FFlagEnableTrustedFriendsWizardVPCPrologue then props.externalNavigation.closeModal else nil
+	v16.dismissModal = v19
 
 	v16.fireAnalyticsEvent = fireAnalyticsEvent
-	local v19 = useModalButtonActions(userId, source, tfActionsEnum, v16)
-	local v20
+	local v20 = useModalButtonActions(userId, source, tfActionsEnum, v16)
+	local v21
 
 	if FFlagTCLearnMoreLink then
-		v20 = React.useCallback(function()
+		v21 = React.useCallback(function()
 			fireAnalyticsEvent(eventNames.TCUpsellLearnMoreClicked)
 			props.externalNavigation.openWebView(defineFastString, "")
 		end, { fireAnalyticsEvent, props.externalNavigation })
 	end
 
-	local v21 = v6 and table.find(v5, v6)
+	local v22 = v6 and table.find(v5, v6)
 
-	if not v21 then
-		return v21
+	if not v22 then
+		return v22
 	end
 
 	local createElement = React.createElement
-	local v23 = {
+	local v24 = {
 		isVerticallyConstrained = props.isVerticallyConstrained,
 		userId = props.userId,
 		source = props.source,
 		headerText = v13.header,
 		descriptionText = v13.description,
-		modalButtonActions = v19,
+		modalButtonActions = v20,
 		onCloseModal = v10,
 		learnMoreText = 0,
 		onLearnMoreClick = 0
 	}
 
-	local v24 = if FFlagTCLearnMoreLink then v11.learnMoreText else nil
-	v23.learnMoreText = v24
+	local v25 = if FFlagTCLearnMoreLink then v11.learnMoreText else nil
+	v24.learnMoreText = v25
 
 	if not FFlagTCLearnMoreLink then
-		v20 = nil
+		v21 = nil
 	end
 
-	v23.onLearnMoreClick = v20
-	v21 = createElement(TrustedContactsModal, v23)
-	return v21
+	v24.onLearnMoreClick = v21
+	v22 = createElement(TrustedContactsModal, v24)
+	return v22
 end

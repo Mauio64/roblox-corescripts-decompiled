@@ -11,6 +11,7 @@ local Otter = require(parent.Otter)
 local ReactFocusNavigation = require(parent.ReactFocusNavigation)
 local Roact = require(parent.Roact)
 local Signals = require(parent.Signals)
+local tutils = require(parent.tutils)
 local SocialUpsell = require(parent.SocialUpsell)
 local createEffect = Signals.createEffect
 local SharedFlags = require(parent.SharedFlags)
@@ -36,6 +37,12 @@ local PresetChatButton = require(ExpChat.PresetChat.PresetChatButton)
 local PresetChatFlyOut = require(ExpChat.PresetChat.PresetChatFlyOut)
 local PresetChatGate = require(ExpChat.PresetChat.PresetChatGate)
 local Constants = require(ExpChat.PresetChat.Constants)
+local ChatWindowLayoutRules = require(script.Parent.ChatWindowLayoutRules)
+local ChatWindowLayoutCounters = require(script.Parent.ChatWindowLayoutCounters)
+local resolveChatWindowLayout = require(script.Parent.resolveChatWindowLayout)
+local AppCommonLib = require(parent.AppCommonLib)
+local isTenFootInterface = AppCommonLib.isTenFootInterface
+local Display = require(parent.Display)
 
 local GetChatConfigurationStore = require(ExpChat.Stores.GetChatConfigurationStore)
 local GetChatStatusStore = require(ExpChat.Stores.GetChatStatusStore)
@@ -85,6 +92,7 @@ local isInExperienceUIVREnabled = SharedExperimentDefinition.isInExperienceUIVRE
 local getFFlagExpChatTriggerWindowStatusEvent = require(ExpChat.Flags.getFFlagExpChatTriggerWindowStatusEvent)
 local FFlagExpChatWindowStatusEventFixes = require(ExpChat.Flags.FFlagExpChatWindowStatusEventFixes)
 local FFlagExpChatClearStaleSelectionOnClose = require(ExpChat.Flags.FFlagExpChatClearStaleSelectionOnClose)
+local FFlagExpChatWindowLayoutRules = require(ExpChat.Flags.FFlagExpChatWindowLayoutRules)
 
 local v = isInExperienceUIVREnabled
 	and {
@@ -604,9 +612,101 @@ function extended:didMount()
 			self.textTransparencyMotor:setGoal(Otter.spring(1, v2))
 		end)
 	end
+
+	if FFlagExpChatWindowLayoutRules then
+		local displayStore = Display.GetDisplayStore(false)
+		self.disposeChatWindowLayoutEffect = createEffect(function(p)
+			displayStore.getViewportSize(p)
+			displayStore.getDisplaySize(p)
+
+			if FFlagExpChatUseChatConfigStore and self.ChatConfigurationStore then
+				self.ChatConfigurationStore.getChatWindowSettings(p)
+			end
+
+			self:updateChatWindowLayout()
+		end)
+	end
 end
 
-function extended:didUpdate(data)
+function extended:getChatWindowLayoutContext()
+	local v3
+
+	if FFlagExpChatUseChatConfigStore and self.ChatConfigurationStore then
+		v3 = self.ChatConfigurationStore.getChatWindowSettings(false)
+	else
+		v3 = self.props.chatWindowSettings
+	end
+
+	local displayStore = Display.GetDisplayStore(false)
+	local viewportSize = displayStore.getViewportSize(false)
+
+	if viewportSize.X <= 1 or viewportSize.Y <= 1 then
+		return nil
+	end
+
+	local success, platform = pcall(UserInputService.GetPlatform, UserInputService)
+
+	local v4 = {
+		orientation = viewportSize.X < viewportSize.Y and "Portrait" or "Landscape",
+		displaySize = displayStore.getDisplaySize(false),
+		viewingDistance = isTenFootInterface() and "Far" or "Near",
+		platform = 0,
+		viewportSizeInPoints = 0,
+		developer = 0
+	}
+
+	if not success then
+		platform = nil
+	end
+
+	v4.platform = platform
+	v4.viewportSizeInPoints = viewportSize
+	v4.developer = table.freeze({
+		WidthScale = v3.WidthScale or 1,
+		HeightScale = v3.HeightScale or 1,
+		HorizontalAlignment = self.props.chatLayoutAlignment.HorizontalAlignment,
+		VerticalAlignment = self.props.chatLayoutAlignment.VerticalAlignment
+	})
+	return v4
+end
+
+function extended:updateChatWindowLayout()
+	local chatWindowLayoutContext = self:getChatWindowLayoutContext()
+
+	if chatWindowLayoutContext == nil or tutils.deepEqual(chatWindowLayoutContext, self.chatWindowLayoutContext) then
+		return
+	end
+
+	self.chatWindowLayoutContext = chatWindowLayoutContext
+
+	local chatWindowLayoutRule = resolveChatWindowLayout(
+		chatWindowLayoutContext,
+		ChatWindowLayoutRules,
+		self.state.chatWindowLayoutRule
+	)
+	local v3
+
+	if chatWindowLayoutRule then
+		v3 = chatWindowLayoutRule.name
+	end
+
+	local reportedChatWindowLayout = v3 or "none"
+
+	if reportedChatWindowLayout ~= self.reportedChatWindowLayout then
+		self.reportedChatWindowLayout = reportedChatWindowLayout
+		ChatWindowLayoutCounters.reportApplied(reportedChatWindowLayout)
+	end
+
+	if chatWindowLayoutRule ~= self.state.chatWindowLayoutRule then
+		if chatWindowLayoutRule == nil then
+			chatWindowLayoutRule = Roact.None
+		end
+
+		self:setState({ chatWindowLayoutRule = chatWindowLayoutRule })
+	end
+end
+
+function extended:didUpdate(data, p)
 	if
 		FFlagExpChatClearStaleSelectionOnClose
 		and (data.isChatWindowVisible and not self.props.isChatWindowVisible or data.renderingFriends and not self.props.renderingFriends)
@@ -619,6 +719,18 @@ function extended:didUpdate(data)
 			end
 
 			GetTransparencyStore(false).clearWindowFocusInput()
+		end
+	end
+
+	if FFlagExpChatWindowLayoutRules then
+		self:updateChatWindowLayout()
+
+		local chatWindowLayoutRule = self.state.chatWindowLayoutRule
+		local isChatWindowVisible = not data.isChatWindowVisible and self.props.isChatWindowVisible
+		local v3 = self.props.isChatWindowVisible and chatWindowLayoutRule ~= p.chatWindowLayoutRule
+
+		if (isChatWindowVisible or v3) and chatWindowLayoutRule and chatWindowLayoutRule.logExposure then
+			chatWindowLayoutRule.logExposure()
 		end
 	end
 
@@ -1420,6 +1532,10 @@ function extended:willUnmount()
 
 	if FFlagExpChatPresetChatEnabled and self.disposePresetFlyOutAvailableEffect then
 		self.disposePresetFlyOutAvailableEffect()
+	end
+
+	if FFlagExpChatWindowLayoutRules and self.disposeChatWindowLayoutEffect then
+		self.disposeChatWindowLayoutEffect()
 	end
 end
 

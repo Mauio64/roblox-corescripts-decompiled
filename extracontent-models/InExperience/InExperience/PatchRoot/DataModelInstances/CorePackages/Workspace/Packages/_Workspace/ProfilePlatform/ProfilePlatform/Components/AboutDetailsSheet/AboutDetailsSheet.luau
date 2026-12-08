@@ -8,6 +8,9 @@ local RoactUtils = require(parent.RoactUtils)
 local NavigationRodux = require(parent.NavigationRodux)
 local Foundation = require(parent.Foundation)
 local InputUi = require(parent.InputUi)
+local FocusNavigationUtils = require(parent.FocusNavigationUtils)
+local InputHandlers = require(parent.InputHandlers)
+require(parent.ReactFocusNavigation)
 local RobloxAppNavigation = require(parent.RobloxAppNavigation)
 local useNavigationProps = RobloxAppNavigation.useNavigationProps
 local SharedFlags = require(parent.SharedFlags)
@@ -34,6 +37,7 @@ local FFlagSwitchProfileWidthHookToSocialCommon = SharedFlags.FFlagSwitchProfile
 local FFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
 local FFlagProfileAboutDetailsUseSheet = SharedFlags.FFlagProfileAboutDetailsUseSheet
 local FFlagEnableSplitPane = SharedFlags.FFlagEnableSplitPane
+local FFlagEnableGroupHeader = SharedFlags.FFlagEnableGroupHeader
 local splitPaneStore
 
 if FFlagEnableSplitPane then
@@ -66,6 +70,14 @@ local View = Foundation.View
 local Text = Foundation.Text
 local Sheet = Foundation.Sheet
 local OverlayProvider = Foundation.OverlayProvider
+local useFocusRoot = FocusNavigationUtils.useFocusRoot
+local FocusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum
+local FocusNavigationEventNameEnum = FocusNavigationUtils.FocusNavigationEventNameEnum
+
+local navigateBacks = {
+	[Enum.KeyCode.ButtonB] = FocusNavigationEventNameEnum.NavigateBack,
+	[Enum.KeyCode.Escape] = FocusNavigationEventNameEnum.NavigateBack
+}
 
 local snapPoints = { 0.55, 1 }
 
@@ -210,9 +222,44 @@ local function AboutDetailsSheetFoundation(_)
 			v2(NavigateBack(true))
 		end
 	end, { v2 })
+	local eventHandlers
 
-	local v4 = useNavigationProps(function(_, p)
-		return { sections = p.sections, profileName = p.profileName }
+	if FFlagEnableGroupHeader then
+		eventHandlers = React.useMemo(function()
+			local v4 = {}
+			v4[FocusNavigationEventNameEnum.NavigateBack] = {
+				handler = InputHandlers.onRelease(function(object)
+					onClose()
+					object:cancel()
+				end)
+			}
+
+			return v4
+		end, { onClose })
+	end
+
+	local ref
+
+	if FFlagEnableGroupHeader then
+		ref = useFocusRoot({
+			surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.PopUp,
+			eventMap = navigateBacks,
+			eventHandlers = eventHandlers,
+			isAutoFocusRoot = true,
+			shouldRestoreFocus = false
+		})
+	end
+
+	local v4 = useNavigationProps(function(_, data)
+		local v4 = { sections = data.sections, profileName = data.profileName, coversScreen = 0 }
+		local coversScreen
+
+		if FFlagEnableGroupHeader then
+			coversScreen = data.coversScreen
+		end
+
+		v4.coversScreen = coversScreen
+		return v4
 	end)
 
 	local sections = v4.sections or {}
@@ -231,6 +278,9 @@ local function AboutDetailsSheetFoundation(_)
 	if FFlagEnableSplitPane and v3 then
 		v6 = true
 		state = nil
+	elseif FFlagEnableGroupHeader and v4.coversScreen == true then
+		v6 = true
+		state = nil
 	end
 
 	local createElement = React.createElement
@@ -242,6 +292,10 @@ local function AboutDetailsSheetFoundation(_)
 
 		local createElement3 = React.createElement
 		local root = Sheet.Root
+
+		if not FFlagEnableGroupHeader or v4.coversScreen ~= true then
+			ref = nil
+		end
 
 		local createElement4 = React.createElement
 		local header = Sheet.Header
@@ -273,6 +327,7 @@ local function AboutDetailsSheetFoundation(_)
 		}
 		overlay = createElement2(OverlayProvider, { gui = state }, {
 			AboutSheet = createElement3(root, {
+				ref = ref,
 				onClose = onClose,
 				isOpen = true,
 				preferCenterSheet = true,

@@ -27,6 +27,20 @@ if FFlagFriendsCallingCallPip then
 	local VoiceChatServiceManager = require(robloxGui.Modules.VoiceChat.VoiceChatServiceManager)
 	local default = VoiceChatServiceManager.default
 
+	local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+	local onOpenChat
+
+	if SharedFlags.GetFFlagEnableAppChatInExperience() then
+		local openConversationRequestSignal = require(CorePackages.Workspace.Packages.AppChat.openConversationRequestSignal)
+		local SocialCommon = require(CorePackages.Workspace.Packages.SocialCommon)
+		local chatEntryPointNames = SocialCommon.Enums.ChatEntryPointNames
+		onOpenChat = function(p: string)
+			openConversationRequestSignal:fire(p, chatEntryPointNames.CallingPip)
+		end
+	else
+		onOpenChat = nil
+	end
+
 	local function InExperienceCallPip()
 		local tryMuteExperienceVoice = React.useCallback(function(flag: boolean?)
 			local v = flag and "FriendsCallingUnmute" or nil
@@ -47,7 +61,7 @@ if FFlagFriendsCallingCallPip then
 			end
 		end, {})
 		local v = React.useMemo(function()
-			return { tryMuteExperienceVoice = tryMuteExperienceVoice }
+			return { tryMuteExperienceVoice = tryMuteExperienceVoice, onOpenChat = onOpenChat }
 		end, { tryMuteExperienceVoice })
 
 		return React.createElement(FriendsCallingExternalContext.Context.Provider, { value = v }, {

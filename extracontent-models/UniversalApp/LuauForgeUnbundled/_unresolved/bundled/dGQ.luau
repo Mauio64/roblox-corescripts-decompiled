@@ -1,21 +1,9 @@
-local CorePackages = game:GetService("CorePackages")
+local getSearchViewportSize = require("@luauforge/bundled/dDP").getSearchViewportSize
 
-local Rodux = require(CorePackages.Packages.Rodux)
-local module = require("@luauforge/bundled/dGR")
-local module2 = require("@luauforge/bundled/dGS")
-
-return Rodux.createReducer({ boundInputs = {}, focusController = nil }, {
-	[module.name] = function(p2, p3)
-		return {
-			boundInputs = p3.boundInputs or {},
-			focusController = p3.focusController
-		}
-	end,
-	[module2.name] = function(p2, p3)
-		if p2.focusController == p3.focusController then
-			return { boundInputs = {}, focusController = nil }
-		end
-
-		return p2
+return function(p2, p3)
+	if p2 and (p3 or p2.viewportSize ~= nil) then
+		return p2.viewportSize
 	end
-})
+
+	return getSearchViewportSize()
+end

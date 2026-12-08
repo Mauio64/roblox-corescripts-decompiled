@@ -29,6 +29,7 @@ local makeViewGroupPage = require("@game/CorePackages/Workspace/Packages/_Worksp
 local openViewGroupPage = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Utils/openViewGroupPage")
 local notifyCommunityMembershipChanged = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Utils/notifyCommunityMembershipChanged")
 local fFlagEnableGroupSidebarSdui = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableGroupSidebarSdui
+local fFlagEnableGroupHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableGroupHeader
 local profileTypes = Enums.ProfileTypes
 
 local formatted = `{url.BASE_URL}share/g/%s`
@@ -104,6 +105,10 @@ return {
 							profileId = data.profileId,
 							components = { Enums.Components.Actions }
 						}))
+
+						if fFlagEnableGroupHeader then
+							notifyCommunityMembershipChanged()
+						end
 					end)
 				end
 			}
@@ -120,21 +125,23 @@ return {
 						btnContext = data.profileWrapperContext.sourceInfo.source
 					})
 
-					local v8 = makeViewGroupPage(data.profileId, function()
+					local v8 = if fFlagEnableGroupSidebarSdui then data.profileWrapperContext.sourceInfo.source else nil
+
+					local v9 = makeViewGroupPage(data.profileId, function()
 						data.dispatch(getProfilePlatform.API({
 							profileType = data.profileType,
 							profileId = data.profileId,
 							components = getAvailableCommunityComponents(),
 							includeComponentOrdering = true
 						}))
-					end)
+					end, v8)
 
 					if fFlagEnableGroupSidebarSdui then
-						openViewGroupPage(v8, data.dispatch)
+						openViewGroupPage(v9, data.dispatch)
 					elseif fFlagSignalsNavP3Dispatch then
-						navigationCommands.down(navigationCommands.fromLegacyPage(v8))
+						navigationCommands.down(navigationCommands.fromLegacyPage(v9))
 					else
-						data.dispatch(navigateDown(v8))
+						data.dispatch(navigateDown(v9))
 					end
 				end
 			}

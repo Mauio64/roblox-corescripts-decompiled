@@ -29,7 +29,6 @@ local fFlagAppPageShellScrollTelemetry = require("@game/CorePackages/Workspace/P
 
 local fFlagHomePageRefetchOnDataHydrationAccountReset = require("@game/CorePackages/Workspace/Packages/_Workspace/Home/SharedFlags").FFlagHomePageRefetchOnDataHydrationAccountReset
 local FFlagLuaAppSduiHomeSponsoredAdViewability = require("@game/CorePackages/Workspace/Packages/_Index/Home/Home/Flags/FFlagLuaAppSduiHomeSponsoredAdViewability")
-local fFlagAppThemeHalloween2026HomeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/Home/SharedFlags").FFlagAppThemeHalloween2026HomeBackground
 local fFlagSduiHomeStartupSnapshot = require("@game/CorePackages/Workspace/Packages/_Workspace/Home/SharedFlags").FFlagSduiHomeStartupSnapshot
 
 local function getFromPropsOrNavigationParams(p2, p3)
@@ -199,10 +198,8 @@ local function HomeContentEntryPoint(props)
 	v12.handleBackButton = if fFlagAppPageShellScrollToTopFocus then false else nil
 	local v14 = if fFlagAppPageShellScrollToTopFocus then props.defaultFocusRef else nil
 	v12.defaultFocusRef = v14
-	local v15 = if fFlagAppThemeHalloween2026HomeBackground then props.backgroundStyle else nil
-	v12.backgroundStyle = v15
-	local v16 = if fFlagAppThemeHalloween2026HomeBackground then props.stickyBackgroundStyle else nil
-	v12.stickyBackgroundStyle = v16
+	v12.backgroundStyle = props.backgroundStyle
+	v12.stickyBackgroundStyle = props.stickyBackgroundStyle
 	return createElement(sduiPageWrapperEntryPoint, v12)
 end
 

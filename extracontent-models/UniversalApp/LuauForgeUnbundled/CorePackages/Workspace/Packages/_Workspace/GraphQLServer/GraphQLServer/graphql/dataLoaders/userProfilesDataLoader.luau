@@ -23,7 +23,7 @@ function class.new()
 	return v5
 end
 
-function LUAUFORGE_MODULE_GLOBALS_cso_convertToSet(items)
+function LUAUWEAVE_MODULE_GLOBALS_ctZ_convertToSet(items)
 	local result = {}
 
 	for k, item in items do
@@ -33,10 +33,10 @@ function LUAUFORGE_MODULE_GLOBALS_cso_convertToSet(items)
 	return result
 end
 
-function class:getFields()
+function class.getFields(p2)
 	local fields = {}
 
-	for k, v5 in self.fieldsSet do
+	for k, v5 in p2.fieldsSet do
 		table.insert(fields, k)
 	end
 
@@ -44,7 +44,7 @@ function class:getFields()
 end
 
 function class:makeDataLoader(p2, p3, p4)
-	self.fieldsSet = Cryo.Dictionary.join(self.fieldsSet, LUAUFORGE_MODULE_GLOBALS_cso_convertToSet(p3))
+	self.fieldsSet = Cryo.Dictionary.join(self.fieldsSet, LUAUWEAVE_MODULE_GLOBALS_ctZ_convertToSet(p3))
 	local v5 = p4 or self.dataLoaderOptions
 	return dataLoader.new(function(p5)
 		local v7 = if fFlagUserProfilePlatformProfile then p3 else self:getFields()
@@ -87,7 +87,7 @@ function class:getLoader(p2, p3, p4)
 	else
 		self.fieldsSet = Cryo.Dictionary.join(
 			self.fieldsSet,
-			LUAUFORGE_MODULE_GLOBALS_cso_convertToSet(p3)
+			LUAUWEAVE_MODULE_GLOBALS_ctZ_convertToSet(p3)
 		)
 		local now = os.clock()
 		local v5 = not getFFlagRemoveDataLoaderTimer() and defineFastInt < now - self.lastTime

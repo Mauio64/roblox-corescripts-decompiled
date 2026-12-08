@@ -2,14 +2,28 @@ local BuildExperience = script:FindFirstAncestor("BuildExperience")
 local parent = BuildExperience.Parent
 
 local Foundation = require(parent.Foundation)
+local Markdown = require(parent.Markdown)
 local React = require(parent.React)
 
 local ChatScrollAnchorContext = require(BuildExperience.Chat.ChatScrollAnchorContext)
+local FFlagBuildExperienceStepTextAnimation = require(BuildExperience.Flags.FFlagBuildExperienceStepTextAnimation)
 local FFlagBuildExperienceTurnWorkTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceTurnWorkTelemetry)
 local TurnWorkTelemetryContext = require(BuildExperience.Chat.TurnWorkTelemetryContext)
 
 local FFlagBuildExperienceChatAccordionScrollAnchor = require(BuildExperience.Flags.FFlagBuildExperienceChatAccordionScrollAnchor)
+local HeightReveal
+
+if FFlagBuildExperienceStepTextAnimation then
+	HeightReveal = require(script.Parent.HeightReveal)
+else
+	HeightReveal = nil
+end
+
 local escapeRichText = require(BuildExperience.utils.escapeRichText)
+local getMarkdownRendererProps = require(BuildExperience.utils.getMarkdownRendererProps)
+require(BuildExperience.Chat.chatTypes)
+
+local MarkdownViewer = Markdown.Components.MarkdownViewer
 
 local Icon = Foundation.Icon
 local Progress = Foundation.Progress
@@ -26,12 +40,50 @@ local function colorToHex(muted) -- 1 equivalent call inferred from this helper
 	return `#{muted.Color3:ToHex()}`
 end
 
+local function getBodyText(body: string?, answers)
+	if answers == nil or #answers == 0 then
+		return body
+	end
+
+	local v = {}
+
+	if body ~= nil then
+		table.insert(v, escapeRichText(body))
+	end
+
+	for _, item in answers do
+		local v2 = { `<b>{escapeRichText(item.question)}</b>` }
+
+		for _, answer in item.answers do
+			table.insert(v2, `<font transparency="0.3">{escapeRichText(answer)}</font>`)
+		end
+
+		table.insert(v, table.concat(v2, "\n"))
+	end
+
+	return table.concat(v, "\n\n")
+end
+
 local function StepActivityRow(props)
 	local v = Foundation.Hooks.useTokens()
 	local groupTransparency = React.useBinding(0)
 	local size_500 = v.Size.Size_500
 	local body = props.body
-	local v2 = body ~= nil
+	local answers = props.answers
+	local richText
+
+	if answers == nil then
+		richText = false
+	else
+		richText = #answers > 0
+	end
+
+	local bodyText = getBodyText(body, answers)
+	local markdown = props.markdown
+	local v2 = bodyText ~= nil or markdown ~= nil
+	local markdownRendererProps = React.useMemo(function()
+		return getMarkdownRendererProps(v, v.Color.Content.Muted)
+	end, { v })
 	local isExpanded = props.isExpanded == true
 	local onToggle = props.onToggle
 	local ref
@@ -59,6 +111,24 @@ local function StepActivityRow(props)
 	end
 
 	local index = props.index
+
+	if FFlagBuildExperienceTurnWorkTelemetry then
+		local v5 = isExpanded and v2
+		local ref2 = React.useRef(index)
+		ref2.current = index
+		React.useEffect(function()
+			if v4 == nil or not v5 then
+				return nil
+			end
+
+			local current = ref2.current
+			local stepSpan = v4.openStepSpan(current)
+			return function()
+				v4.closeStepSpan(stepSpan)
+			end
+		end, { v4, v5 })
+	end
+
 	local onActivated = React.useCallback(function()
 		if FFlagBuildExperienceChatAccordionScrollAnchor and v3 ~= nil and ref ~= nil then
 			v3(ref.current)
@@ -78,6 +148,71 @@ local function StepActivityRow(props)
 
 	if v6 ~= nil and v6 ~= "" then
 		text ..= ` <font color="{colorToHex(v.Color.Content.Muted)}">{escapeRichText(v6)}</font>` -- inferred equivalent call
+	end
+
+	local body2
+
+	if FFlagBuildExperienceStepTextAnimation or isExpanded and (bodyText ~= nil or markdown ~= nil) then
+		local createElement = React.createElement
+
+		local createElement2 = React.createElement
+		local v7 = { LayoutOrder = 1, Size = UDim2.fromOffset(size_500, 0), tag = "self-stretch" }
+		local rail
+
+		if not (props.isLast == true and not richText) then
+			rail = React.createElement(View, {
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.fromScale(0.5, 0),
+				Size = UDim2.new(0, 1, 1, 0),
+				testId = "StepActivityRow.Rail",
+				tag = "bg-shift-200"
+			})
+		end
+
+		local children = {
+			Gutter = createElement2(View, v7, { Rail = rail }),
+			Content = 0
+		}
+
+		local createElement3 = React.createElement
+		local text2
+
+		if bodyText ~= nil then
+			text2 = React.createElement(Text, {
+				LayoutOrder = 1,
+				RichText = richText,
+				Text = bodyText,
+				testId = "StepActivityRow.Body",
+				tag = "size-full-0 auto-y text-body-small text-wrap text-align-x-left content-muted"
+			})
+		end
+
+		local markdown2
+
+		if markdown ~= nil then
+			markdown2 = React.createElement(MarkdownViewer, {
+				Markdown = markdown,
+				WrapperProps = {
+					LayoutOrder = 2,
+					tag = "col size-full-0 auto-y text-body-small content-muted",
+					testId = "StepActivityRow.Markdown"
+				},
+				MarkdownRendererProps = markdownRendererProps
+			})
+		end
+
+		children.Content = createElement3(View, {
+			LayoutOrder = 2,
+			tag = "col gap-small fill auto-y"
+		}, {
+			Text = text2,
+			Markdown = markdown2
+		})
+		body2 = createElement(
+			View,
+			{ LayoutOrder = 2, tag = "row gap-small size-full-0 auto-y padding-y-xxsmall" },
+			children
+		)
 	end
 
 	local createElement = React.createElement
@@ -107,13 +242,25 @@ local function StepActivityRow(props)
 		Size = UDim2.fromOffset(size_500, size_500),
 		tag = "align-x-center align-y-center"
 	}
-	local number
+	local check
 
-	if props.isRunning ~= true then
-		number = React.createElement(Text, {
-			Text = tostring(props.index),
-			testId = "StepActivityRow.Number",
-			tag = "auto-xy text-body-small content-default"
+	if not (props.isRunning == true or props.isFailed == true) then
+		check = React.createElement(Icon, {
+			name = IconName.Check,
+			size = IconSize.Medium,
+			style = v.Color.Content.Default,
+			testId = "StepActivityRow.Check"
+		})
+	end
+
+	local failed
+
+	if not (props.isRunning == true or props.isFailed ~= true) then
+		failed = React.createElement(Icon, {
+			name = IconName.X,
+			size = IconSize.Medium,
+			style = v.Color.Content.Default,
+			testId = "StepActivityRow.Failed"
 		})
 	end
 
@@ -133,7 +280,7 @@ local function StepActivityRow(props)
 	end
 
 	local children = {
-		Marker = createElement3(View, v9, { Number = number, Spinner = spinner }),
+		Marker = createElement3(View, v9, { Check = check, Failed = failed, Spinner = spinner }),
 		Title = React.createElement(Text, {
 			LayoutOrder = 2,
 			RichText = true,
@@ -192,46 +339,12 @@ local function StepActivityRow(props)
 		Body = 0,
 		Connector = 0
 	}
-	local body2
 
-	if isExpanded and body ~= nil then
-		local createElement4 = React.createElement
-
-		local v11 = {
-			Gutter = React.createElement(View, {
-				LayoutOrder = 1,
-				Size = UDim2.fromOffset(size_500, 0)
-			}),
-			Text = 0
-		}
-
-		local createElement5 = React.createElement
-		local rail
-
-		if props.isLast ~= true then
-			rail = React.createElement(View, {
-				Position = UDim2.fromOffset(-(v.Gap.Small + size_500 / 2), 0),
-				Size = UDim2.new(0, 1, 1, 0),
-				testId = "StepActivityRow.Rail",
-				tag = "bg-shift-200"
-			})
-		end
-
-		v11.Text = createElement5(
-			Text,
-			{
-				LayoutOrder = 2,
-				Text = body,
-				testId = "StepActivityRow.Body",
-				tag = "fill auto-y text-body-small text-wrap text-align-x-left content-muted"
-			},
-			{ Rail = rail }
-		)
-		body2 = createElement4(
-			View,
-			{ LayoutOrder = 2, tag = "row gap-small size-full-0 auto-y padding-y-xxsmall" },
-			v11
-		)
+	if FFlagBuildExperienceStepTextAnimation then
+		body2 = React.createElement(HeightReveal, {
+			LayoutOrder = 2,
+			isOpen = isExpanded and v2
+		}, { Body = body2 })
 	end
 
 	v10.Body = body2

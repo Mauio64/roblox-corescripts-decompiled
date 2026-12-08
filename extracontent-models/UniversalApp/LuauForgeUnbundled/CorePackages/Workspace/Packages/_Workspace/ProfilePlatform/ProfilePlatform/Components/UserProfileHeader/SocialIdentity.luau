@@ -38,7 +38,6 @@ local fFlagEnableFontStylisticAlternativesOnSocialScreens = require("@game/CoreP
 local getFFlagLuaAppEnableOpenTypeSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").GetFFlagLuaAppEnableOpenTypeSupport
 local fFlagEnableBlackbirdCheck = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableBlackbirdCheck
 local fFlagHidePremiumIconography = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagHidePremiumIconography
-local fFlagAddPlatformNameToProfileHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagAddPlatformNameToProfileHeader
 local fFlagDisableCopyUsernameOnConsole = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagDisableCopyUsernameOnConsole
 local Responsive = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Responsive")
 local getBuilderIconForCurrentPlatform = Foundation.Utility.getBuilderIconForCurrentPlatform
@@ -50,11 +49,7 @@ local iconsactionseditcopy = if FFlagProfilePlatformEnableClickToCopyUsername th
 local function SocialIdentity(props)
 	local v5 = useTokens()
 	local v6 = React.useMemo(function()
-		if fFlagAddPlatformNameToProfileHeader then
-			return (getBuilderIconForCurrentPlatform())
-		end
-
-		return nil
+		return getBuilderIconForCurrentPlatform()
 	end, {})
 	local v7
 
@@ -321,7 +316,7 @@ local function SocialIdentity(props)
 	v23.Username = createElement2(text, v26)
 	local v30
 
-	if fFlagAddPlatformNameToProfileHeader and props.platformName then
+	if props.platformName then
 		local createElement3 = React.createElement
 
 		local v34 = if v6 then React.createElement(icon, {

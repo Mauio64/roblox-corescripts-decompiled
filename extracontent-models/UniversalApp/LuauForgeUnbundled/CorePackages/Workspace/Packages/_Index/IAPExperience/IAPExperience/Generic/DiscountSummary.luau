@@ -15,6 +15,8 @@ local discountType = require("@game/CorePackages/Workspace/Packages/_Index/IAPEx
 local DiscountRow = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Generic/DiscountRow")
 local PriceLineItem = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Generic/PriceLineItem")
 
+local FFlagDiscountSummaryFullWidthHover = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Flags/FFlagDiscountSummaryFullWidthHover")
+
 local v5 = utf8.char(57346)
 
 local function DiscountSummary(p2)
@@ -94,47 +96,48 @@ local function DiscountSummary(p2)
 	end, { v10.Subtotal, v6, v9 })
 
 	if showAccordion then
-		return React.createElement(
-			view,
-			{ tag = "size-full-0 auto-y padding-x-small stroke-default radius-medium" },
-			{
-				AccordionContent = React.createElement(
-					accordion.Root,
-					{ width = UDim.new(1, 0), size = "Small" },
-					{
-						SavingsItem = React.createElement(accordion.Item, {
-							leadingIcon = accordionLeadingIcon,
-							text = accordionHeaderText,
-							id = "discount",
-							isExpanded = false,
-							hasDivider = false,
-							LayoutOrder = 1
-						}, React.createElement(view, {
-							tag = "col gap-xsmall size-full-0 auto-y"
-						}, {
-							BreakdownSection = React.createElement(
-								view,
-								{
-									LayoutOrder = 1,
-									tag = "col gap-xsmall size-full-0 auto-y padding-y-xsmall"
-								},
-								v13
-							),
-							BreakdownDivider = React.createElement(divider, {
-								LayoutOrder = 2
-							}),
-							TotalRow = React.createElement(PriceLineItem, {
-								label = v10.Total,
-								amount = v7,
-								textStyle = "text-caption-medium",
-								tag = "row size-full-0 auto-y align-y-center padding-x-xsmall padding-top-small",
-								LayoutOrder = 3
-							})
-						}))
-					}
-				)
+		return React.createElement(view, {
+			tag = {
+				["size-full-0 auto-y stroke-default radius-medium"] = true,
+				["padding-x-small"] = not FFlagDiscountSummaryFullWidthHover
 			}
-		)
+		}, {
+			AccordionContent = React.createElement(
+				accordion.Root,
+				{ width = UDim.new(1, 0), size = "Small", isContained = FFlagDiscountSummaryFullWidthHover },
+				{
+					SavingsItem = React.createElement(accordion.Item, {
+						leadingIcon = accordionLeadingIcon,
+						text = accordionHeaderText,
+						id = "discount",
+						isExpanded = false,
+						hasDivider = false,
+						LayoutOrder = 1
+					}, React.createElement(view, {
+						tag = "col gap-xsmall size-full-0 auto-y"
+					}, {
+						BreakdownSection = React.createElement(
+							view,
+							{
+								LayoutOrder = 1,
+								tag = "col gap-xsmall size-full-0 auto-y padding-y-xsmall"
+							},
+							v13
+						),
+						BreakdownDivider = React.createElement(divider, {
+							LayoutOrder = 2
+						}),
+						TotalRow = React.createElement(PriceLineItem, {
+							label = v10.Total,
+							amount = v7,
+							textStyle = "text-caption-medium",
+							tag = "row size-full-0 auto-y align-y-center padding-x-xsmall padding-top-small",
+							LayoutOrder = 3
+						})
+					}))
+				}
+			)
+		})
 	end
 
 	return nil

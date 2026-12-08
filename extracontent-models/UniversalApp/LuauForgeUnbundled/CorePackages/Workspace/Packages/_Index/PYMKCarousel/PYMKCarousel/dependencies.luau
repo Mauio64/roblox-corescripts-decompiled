@@ -7,7 +7,6 @@ local httpRequest = LuaSocialLibrariesDeps.httpRequest
 local defineFastFlag = game:DefineFastFlag("MigratePymkCarouselHttpRequestToRequestInternal", false)
 local challengeRequestWrapper = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/GenericChallenges").Middleware.ChallengeRequestWrapper
 local defineFastFlag2 = game:DefineFastFlag("EnablePymkCarouselChallengeInterceptor", false)
-local FFlagPymkCarouselPresenceStoreMigration = require("@game/CorePackages/Workspace/Packages/_Index/PYMKCarousel/PYMKCarousel/Flags/FFlagPymkCarouselPresenceStoreMigration")
 
 local v5 = Lumberyak.Logger.new(nil, "PYMKCarousel"):new("PYMKCarousel Networking")
 local defineFastInt = game:DefineFastInt("PYMKCarouselHttpRetryCount", 3)
@@ -51,7 +50,7 @@ end
 v6.networkImpl = config
 local v7 = config2(v6)
 
-local v8 = {
+return {
 	SocialLuaAnalytics = module2,
 	UIBlox = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/UIBlox"),
 	Roact = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/Roact"),
@@ -87,10 +86,5 @@ local v8 = {
 	},
 	LocalizationProvider = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/Localization").LocalizationProvider,
 	enumerate = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/enumerate"),
-	getFFlagPYMKAddFriendsEntry = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SharedFlags").getFFlagPYMKAddFriendsEntry,
-	NetworkingPresence = 0
+	getFFlagPYMKAddFriendsEntry = require("@game/CorePackages/Workspace/Packages/_Workspace/PYMKCarousel/SharedFlags").getFFlagPYMKAddFriendsEntry
 }
-
-local v9 = if not FFlagPymkCarouselPresenceStoreMigration then LuaSocialLibrariesDeps.NetworkingPresence.config({ roduxNetworking = v7 }) else nil
-v8.NetworkingPresence = v9
-return v8

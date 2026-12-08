@@ -1,3 +1,1 @@
-require("@luauforge/bundled/inv")
-
-return { RobloxSubscriptionOnboardingSheetContainer = require("@luauforge/bundled/inw") }
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/SignalsReact/SignalsReact"))

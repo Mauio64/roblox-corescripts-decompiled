@@ -24,13 +24,12 @@ local fStringLuaAppPlayButtonAgeCheckAmpFeatureName = require("@game/CorePackage
 local fStringLuaAppPlayButtonAgeCheckAmpNameSpace = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FStringLuaAppPlayButtonAgeCheckAmpNameSpace
 local fFlagLuaAppPlayButtonWizardCloseDelay = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppPlayButtonWizardCloseDelay
 local fIntLuaAppPlayButtonWizardCloseDelayMs = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FIntLuaAppPlayButtonWizardCloseDelayMs
-local fFlagLuaAppDemoModePlayButtonTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppDemoModePlayButtonTelemetry
 
 local fFlagLuaAppPlaytestTrustedFriendsRefetchPlayability = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppPlaytestTrustedFriendsRefetchPlayability
 
 local kind = PlaytestUnlockUpsell.Type
 
-return function(p2, p3, p4, p5, p6, p7)
+return function(p2, p3, callback, p4, p5, p6)
 	local v5 = useRoactService(roactNetworking)
 	local v6 = useRoactService(appEventIngestService)
 	local v7 = useDispatch()
@@ -41,27 +40,27 @@ return function(p2, p3, p4, p5, p6, p7)
 		v7(FetchGamePlayButtonData.Fetch(v5, p3, true))
 	end, { v7, v5, p3 })
 	local v12 = if fFlagLuaAppPlaytestTrustedFriendsRefetchPlayability then v10 else nil
-	local v13 = useTrustedFriendsPlaytestUpsell(p7, v12)
+	local v13 = useTrustedFriendsPlaytestUpsell(p6, v12)
 
-	local v14 = React.useCallback(function(p8, p9)
+	local v14 = React.useCallback(function(p7, p8)
 		unlockPlayIntent(v6, {
 			universeId = p3,
-			upsellName = p8,
-			playabilityStatus = p9,
-			pageName = p6
+			upsellName = p7,
+			playabilityStatus = p8,
+			pageName = p5
 		})
-	end, { v6, p3, p6 })
+	end, { v6, p3, p5 })
 
 	local v15 = React.useCallback(function(value)
-		invalidPlayIntent(p5, {
+		invalidPlayIntent(p4, {
 			universeId = p3,
 			playButtonState = PlayButtonStates.Playtest,
 			playabilityStatus = value or "None"
 		})
-	end, { p5, p3 })
+	end, { p4, p3 })
 
-	local v16 = React.useCallback(function(p8)
-		local v22 = not p6 and "gameJoinAgeCheckRequired" or `gameJoinAgeCheckRequired-{p6}`
+	local v16 = React.useCallback(function(p7)
+		local v22 = not p5 and "gameJoinAgeCheckRequired" or `gameJoinAgeCheckRequired-{p5}`
 
 		local v27 = if fFlagLuaAppPlayButtonWizardCloseDelay then delayedAmpWizardCompletionCallbackOverride(v10, fIntLuaAppPlayButtonWizardCloseDelayMs) else nil
 		v7(openAmpWizardContainer(
@@ -76,38 +75,43 @@ return function(p2, p3, p4, p5, p6, p7)
 			v27
 		))
 
-		v14("AgeCheckRequired", p8)
-	end, { v7, v10, p6, v14 })
+		v14("AgeCheckRequired", p7)
+	end, { v7, v10, p5, v14 })
 
-	return (React.useCallback(function(p8, p9)
+	return (React.useCallback(function(p7, p8)
 		local function launchPrivatePlaytest()
-			p4(p8, if fFlagLuaAppDemoModePlayButtonTelemetry then p9 else nil)
+			callback(p7, p8)
 		end
 
 		local function handlePrivatePlaytestInfo(privatePlaytestInfo)
 			if privatePlaytestInfo == nil then
 				v15(nil)
-			elseif privatePlaytestInfo.isPlayable then
-				p4(p8, if fFlagLuaAppDemoModePlayButtonTelemetry then p9 else nil)
+				return
+			end
+
+			if privatePlaytestInfo.isPlayable then
+				callback(p7, p8)
+
+				return
+			end
+
+			local playabilityStatus = privatePlaytestInfo.playabilityStatus
+			local kind2 = PlaytestUnlockUpsell.getType(playabilityStatus)
+
+			if kind2 == kind.AgeVerification then
+				v16(playabilityStatus)
+			elseif kind2 == kind.UpdatePlaytestSettings then
+				v9()
+				v14("UpdatePlaytestSettings", playabilityStatus)
 			else
-				local playabilityStatus = privatePlaytestInfo.playabilityStatus
-				local kind2 = PlaytestUnlockUpsell.getType(playabilityStatus)
+				if kind2 ~= kind.TrustedFriends then
+					v15(playabilityStatus)
 
-				if kind2 == kind.AgeVerification then
-					v16(playabilityStatus)
-				elseif kind2 == kind.UpdatePlaytestSettings then
-					v9()
-					v14("UpdatePlaytestSettings", playabilityStatus)
-				else
-					if kind2 ~= kind.TrustedFriends then
-						v15(playabilityStatus)
-
-						return
-					end
-
-					v13()
-					v14("TrustedFriendRequired", playabilityStatus)
+					return
 				end
+
+				v13()
+				v14("TrustedFriendRequired", playabilityStatus)
 			end
 		end
 
@@ -122,7 +126,7 @@ return function(p2, p3, p4, p5, p6, p7)
 		v5,
 		p3,
 		v8,
-		p4,
+		callback,
 		p2,
 		v16,
 		v9,

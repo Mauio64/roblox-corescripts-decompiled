@@ -22,17 +22,14 @@ local module20 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataH
 local module21 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/DataHydrationUtils")
 
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags")
-local fFlagSduiNotificationBadgeHydration = SharedFlags.FFlagSduiNotificationBadgeHydration
 local fFlagSduiLeaderboardComponent = SharedFlags.FFlagSduiLeaderboardComponent
 local fFlagSduiBuyRobuxHydration = SharedFlags.FFlagSduiBuyRobuxHydration
 
 local module23 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/UserProfile")
-local module24 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Community")
-local module25 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Group")
-local module26 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/CommunityUserMembership")
-local module27 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/NotificationBadge")
-local module28 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/LeaderboardStats")
-local module29 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/BuyRobux")
+local module24 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/Group")
+local module25 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/NotificationBadge")
+local module26 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/LeaderboardStats")
+local module27 = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/BuyRobux")
 
 local v5 = {
 	createDataResolver = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/DataHydration/createDataResolver"),
@@ -61,29 +58,21 @@ local v5 = {
 	Song = module19,
 	UserSettings = module20,
 	UserProfile = module23,
-	Community = module24,
-	Group = module25,
-	CommunityUserMembership = module26,
-	NotificationBadge = 0,
+	Group = module24,
+	NotificationBadge = module25,
 	LeaderboardStats = 0,
 	BuyRobux = 0
 }
 
-if not fFlagSduiNotificationBadgeHydration then
+if not fFlagSduiLeaderboardComponent then
+	module26 = nil
+end
+
+v5.LeaderboardStats = module26
+
+if not fFlagSduiBuyRobuxHydration then
 	module27 = nil
 end
 
-v5.NotificationBadge = module27
-
-if not fFlagSduiLeaderboardComponent then
-	module28 = nil
-end
-
-v5.LeaderboardStats = module28
-
-if not fFlagSduiBuyRobuxHydration then
-	module29 = nil
-end
-
-v5.BuyRobux = module29
+v5.BuyRobux = module27
 return v5

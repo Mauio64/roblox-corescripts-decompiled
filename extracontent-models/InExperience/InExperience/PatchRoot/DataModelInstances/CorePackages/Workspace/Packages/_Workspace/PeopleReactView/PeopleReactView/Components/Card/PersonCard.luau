@@ -21,8 +21,6 @@ local CardTooltip = require(PeopleReactView.Components.Card.CardTooltip)
 local service = PeopleService.getService("Flags")
 local getFFlagPeoplePageEnablePersonSignalStore = service.GetFFlagPeoplePageEnablePersonSignalStore
 local getFFlagPeoplePageLazyRenderCards = service.GetFFlagPeoplePageLazyRenderCards
-local getFFlagFixPeoplePageCardTooltip = service.GetFFlagFixPeoplePageCardTooltip
-local fFlagPeopleCardsEnableVirtualizedGrid = service.FFlagPeopleCardsEnableVirtualizedGrid
 
 local function PersonCard(props)
 	local layoutOrder
@@ -50,15 +48,15 @@ local function PersonCard(props)
 	local useState = React.useState
 	local v
 
-	if fFlagPeopleCardsEnableVirtualizedGrid then
-		v = false
-	else
+	if getFFlagPeoplePageEnablePersonSignalStore() then
 		v = props.showTooltip
+	else
+		v = false
 	end
 
 	local state, setState = useState(v)
 
-	if fFlagPeopleCardsEnableVirtualizedGrid then
+	if not getFFlagPeoplePageEnablePersonSignalStore() then
 		React.useEffect(function()
 			local v2 = props.showTooltip
 
@@ -94,12 +92,9 @@ local function PersonCard(props)
 	v2.LayoutOrder = layoutOrder
 
 	local createElement2 = React.createElement
-	local v3 = {
-		tag = getFFlagFixPeoplePageCardTooltip() and "size-full-0 auto-y col bg-surface-100 radius-medium" or "size-full col bg-surface-100 radius-medium"
-	}
 
 	local createElement3 = React.createElement
-	local v4 = {
+	local v3 = {
 		person = props.person,
 		shouldShowMenu = 0,
 		layoutOrder = 1,
@@ -111,12 +106,14 @@ local function PersonCard(props)
 		shouldShowMenu = props.shouldShowMenu
 	end
 
-	v4.shouldShowMenu = shouldShowMenu
+	v3.shouldShowMenu = shouldShowMenu
 
-	v4.isCompactCardLayout = props.isCompactCardLayout
-	local v5 = {
-		CardContent = createElement2(View, v3, {
-			CardThumbnail = createElement3(CardThumbnail, v4),
+	v3.isCompactCardLayout = props.isCompactCardLayout
+	local v4 = {
+		CardContent = createElement2(View, {
+			tag = "size-full-0 auto-y col bg-surface-100 radius-medium"
+		}, {
+			CardThumbnail = createElement3(CardThumbnail, v3),
 			CardDetails = React.createElement(CardDetails, {
 				person = props.person,
 				layoutOrder = 2,
@@ -131,8 +128,8 @@ local function PersonCard(props)
 		cardTooltip = React.createElement(CardTooltip, { action = action })
 	end
 
-	v5.CardTooltip = cardTooltip
-	return createElement(View, v2, v5)
+	v4.CardTooltip = cardTooltip
+	return createElement(View, v2, v4)
 end
 
 return React.memo(PersonCard)

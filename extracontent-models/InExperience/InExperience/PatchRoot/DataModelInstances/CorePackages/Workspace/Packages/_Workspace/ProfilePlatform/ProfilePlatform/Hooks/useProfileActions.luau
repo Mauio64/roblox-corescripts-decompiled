@@ -5,9 +5,9 @@ local RoactUtils = require(parent.RoactUtils)
 local Navigation = require(parent.Navigation)
 local SocialExperienceJoin = require(parent.SocialExperienceJoin)
 local SharedFlags = require(parent.SharedFlags)
+local FFlagEnableFriendsWidgetDeepLink = SharedFlags.FFlagEnableFriendsWidgetDeepLink
 
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
-local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 local useProfileWrapperContext = require(ProfilePlatform.Contexts.useProfileWrapperContext)
 local useNavigation = Navigation.useNavigation
 
@@ -50,16 +50,8 @@ local FFlagProfilePlatformNewProfileHeader = SharedFlags.FFlagProfilePlatformNew
 local FFlagProfileAboutDetailsUseSheet = SharedFlags.FFlagProfileAboutDetailsUseSheet
 
 local FFlagProfilePlatformPassPresenceToJoinUserInExperience = SharedFlags.FFlagProfilePlatformPassPresenceToJoinUserInExperience
-
-local FFlagProfilePlatformPresenceStoreMigration = require(ProfilePlatform.Flags.FFlagProfilePlatformPresenceStoreMigration)
-local useGetPresenceByUserId
-
-if FFlagProfilePlatformPresenceStoreMigration then
-	local FriendsCommon = require(parent.FriendsCommon)
-	useGetPresenceByUserId = FriendsCommon.Hooks.useGetPresenceByUserId
-else
-	useGetPresenceByUserId = nil
-end
+local FriendsCommon = require(parent.FriendsCommon)
+local useGetPresenceByUserId = FriendsCommon.Hooks.useGetPresenceByUserId
 
 local FFlagProfilePlatformRefreshActionsRespectPolicies = require(ProfilePlatform.Flags.FFlagProfilePlatformRefreshActionsRespectPolicies)
 
@@ -77,7 +69,6 @@ local FFlagJoinabilityCTAContextCopy = SharedFlags.FFlagJoinabilityCTAContextCop
 local ProfileActions = require(ProfilePlatform.Components.CTARow.ProfileActions)
 require(parent.GenericAbuseReporting.AbuseVector)
 
-local Presence = require(ProfilePlatform.Rodux.Presence)
 local FFlagProfilePlatformEnableUserFollow = require(ProfilePlatform.Flags.FFlagProfilePlatformEnableUserFollow)
 
 local unixTimestampMillis = tostring(DateTime.now().UnixTimestampMillis)
@@ -292,17 +283,8 @@ return function(buttonSurface)
 	end, { profileWrapperContext.navigateTo.previousView })
 	local profileId = profileWrapperContext.profileId
 	local profileType = profileWrapperContext.profileType
-	local presence
 
-	if FFlagProfilePlatformPresenceStoreMigration then
-		presence = useGetPresenceByUserId(profileId, v)
-	elseif FFlagProfilePlatformPassPresenceToJoinUserInExperience then
-		presence = useSelector(function(p)
-			return Presence.Selectors.getUserPresenceByUserId(p, profileId)
-				or { userPresenceType = Presence.Enums.PresenceType.Offline, lastLocation = "" }
-		end)
-	end
-
+	local presence = useGetPresenceByUserId(profileId, v)
 	local aboutSections, profileName
 
 	if FFlagProfilePlatformNewProfileHeader then
@@ -334,6 +316,8 @@ return function(buttonSurface)
 		viewerOwnsOpenCommunity2 = false
 	end
 
+	local v19 = FFlagEnableFriendsWidgetDeepLink
+		and profileWrapperContext.sourceInfo.source == Enums.Sources.FriendsWidget
 	local isCallButtonDisabled
 
 	if FFlagFriendsCallingClientGate_DEV then
@@ -342,19 +326,29 @@ return function(buttonSurface)
 		isCallButtonDisabled = false
 	end
 
-	local v19 = {
+	local v20 = {
 		isHomePageCarousel = profileWrapperContext.sourceInfo.source == Enums.Sources.HomepageFriendsCarousel,
 		homepageCarouselAbsolutePosition = profileWrapperContext.sourceInfo.homepageCarouselAbsolutePosition,
-		openGameDetailsPeekViewClosed = openGameDetailsPeekViewClosed,
+		analyticProps = v19 and { context = Enums.Sources.FriendsWidget } or nil,
+		joinAttemptOrigin = 0,
+		openGameDetailsPeekViewClosed = 0,
 		presence = 0
 	}
+	local joinAttemptOrigin
+
+	if v19 then
+		joinAttemptOrigin = Enums.Sources.FriendsWidget
+	end
+
+	v20.joinAttemptOrigin = joinAttemptOrigin
+	v20.openGameDetailsPeekViewClosed = openGameDetailsPeekViewClosed
 
 	if not FFlagProfilePlatformPassPresenceToJoinUserInExperience then
 		presence = nil
 	end
 
-	v19.presence = presence
-	local experienceUtilities = useJoinUserInExperience(profileId, v19)
+	v20.presence = presence
+	local experienceUtilities = useJoinUserInExperience(profileId, v20)
 
 	local qRCodePage = profileWrapperContext.navigateTo.qRCodePage
 	local editUsername = profileWrapperContext.navigateTo.editUsername
@@ -374,7 +368,7 @@ return function(buttonSurface)
 
 	local profileShareLink = useProfileShareLink({ context = Contexts.ProfileCard })
 
-	local v20 = {
+	local v21 = {
 		localized = localized,
 		analytics = analytics,
 		buttonSurface = buttonSurface,
@@ -400,39 +394,39 @@ return function(buttonSurface)
 		aboutSections2 = aboutSections
 	end
 
-	v20.aboutSections = aboutSections2
+	v21.aboutSections = aboutSections2
 	local aboutProfileName
 
 	if FFlagProfileAboutDetailsUseSheet then
 		aboutProfileName = profileName
 	end
 
-	v20.aboutProfileName = aboutProfileName
+	v21.aboutProfileName = aboutProfileName
 	local actionsComponentRequest
 
 	if FFlagProfilePlatformRefreshActionsRespectPolicies then
 		actionsComponentRequest = v17
 	end
 
-	v20.actionsComponentRequest = actionsComponentRequest
+	v21.actionsComponentRequest = actionsComponentRequest
 
-	v20.viewerOwnsOpenCommunity = viewerOwnsOpenCommunity2
+	v21.viewerOwnsOpenCommunity = viewerOwnsOpenCommunity2
 
 	if not FFlagFriendsCallingClientGate_DEV then
 		isCallButtonDisabled = nil
 	end
 
-	v20.isCallButtonDisabled = isCallButtonDisabled
+	v21.isCallButtonDisabled = isCallButtonDisabled
 
 	local useMemo = React.useMemo
 	local function fn()
 		local result = {}
 
 		for k, profileAction in ProfileActions do
-			local v21 = profileAction(v20)
+			local v22 = profileAction(v21)
 
-			if v21 ~= nil then
-				result[k] = v21
+			if v22 ~= nil then
+				result[k] = v22
 			end
 		end
 
@@ -460,7 +454,7 @@ return function(buttonSurface)
 		profileName = nil
 	end
 
-	local v21 = {
+	local v22 = {
 		dispatch,
 		profileId,
 		profileWrapperContext,
@@ -502,6 +496,6 @@ return function(buttonSurface)
 		v17 = nil
 	end
 
-	v21[17], v21[18], v21[19], v21[20], v21[21], v21[22], v21[23], v21[24], v21[25] = profileType, editAvatar, editEmotes2, switchAvatar2, v3, isInExperience, v20, v17, viewerOwnsOpenCommunity2
-	return (useMemo(fn, v21))
+	v22[17], v22[18], v22[19], v22[20], v22[21], v22[22], v22[23], v22[24], v22[25] = profileType, editAvatar, editEmotes2, switchAvatar2, v3, isInExperience, v21, v17, viewerOwnsOpenCommunity2
+	return (useMemo(fn, v22))
 end

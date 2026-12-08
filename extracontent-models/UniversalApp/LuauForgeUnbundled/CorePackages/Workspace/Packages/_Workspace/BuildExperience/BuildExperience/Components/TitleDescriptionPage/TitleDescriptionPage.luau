@@ -6,6 +6,10 @@ local GameConfigurationActions = require("@game/CorePackages/Workspace/Packages/
 local ConfigurationActionTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/ConfigurationActionTelemetry")
 local FFlagBuildExperienceActionOutcomeTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceActionOutcomeTelemetry")
 
+local FFlagBuildExperienceTitleDescriptionSaveFooter = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceTitleDescriptionSaveFooter")
+local OverflowMenuPageShell = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/BuildPillMenu/OverflowMenuPageShell")
+
+local button = Foundation.Button
 local iconButton = Foundation.IconButton
 local text = Foundation.Text
 local textArea = Foundation.TextArea
@@ -210,6 +214,155 @@ local function TitleDescriptionPage(props)
 			}
 		)
 	})
+end
+
+local function TitleDescriptionSavePage(props)
+	local testId = props.testId or "title-description-page"
+	local titleText = props.titleText or ""
+	local descriptionText = props.descriptionText or ""
+	local v5, v6 = React.useBinding(titleText)
+	local v7, v8 = React.useBinding(descriptionText)
+	local v9 = useLocalization({
+		descriptionLabel = LocalizationStrings.TITLE_DESCRIPTION_DESCRIPTION_LABEL,
+		save = LocalizationStrings.TITLE_DESCRIPTION_SAVE,
+		saveError = LocalizationStrings.TITLE_DESCRIPTION_SAVE_ERROR,
+		title = LocalizationStrings.TITLE_DESCRIPTION_TITLE,
+		titleLabel = LocalizationStrings.TITLE_DESCRIPTION_TITLE_LABEL
+	})
+	local ref
+
+	if FFlagBuildExperienceActionOutcomeTelemetry then
+		ref = React.useRef({
+			saved = { title = titleText, description = descriptionText },
+			logged = nil,
+			loggedSuccess = false
+		})
+	else
+		ref = nil
+	end
+
+	local state, setState = React.useState(false)
+	local state2, setState2 = React.useState(false)
+
+	local v10 = React.useCallback(function()
+		props.onBack()
+	end, { props.onBack })
+
+	local v11 = React.useCallback(function()
+		local universeId = props.universeId
+		local value = v5:getValue()
+		local value2 = v7:getValue()
+
+		if universeId == nil or value == titleText and value2 == descriptionText then
+			v10()
+			return
+		end
+
+		setState(true)
+		setState2(false)
+
+		local v12 = GameConfigurationActions.updateTitleDescription(universeId, value, value2)
+
+		if FFlagBuildExperienceActionOutcomeTelemetry then
+			v12 = v12:andThen(function()
+				logSaveSuccess(ref, universeId, value, value2)
+			end)
+		end
+
+		v12:andThen(function()
+			setState(false)
+			v10()
+		end):catch(function(p2)
+			warn(`[BuildExperience] Failed to save title and description: {tostring(p2)}`)
+
+			if FFlagBuildExperienceActionOutcomeTelemetry then
+				logSaveFailure(ref, universeId, value, value2, p2)
+			end
+
+			setState(false)
+			setState2(true)
+		end)
+	end, { v10, v5, v7, titleText, descriptionText, props.universeId })
+
+	local createElement = React.createElement
+	local v13 = {
+		layoutOrder = props.layoutOrder,
+		title = v9.title,
+		onClose = v10,
+		isCloseDisabled = state,
+		testId = testId,
+		content = 0
+	}
+
+	local createElement2 = React.createElement
+
+	local v16 = {
+		TitleInput = React.createElement(textInput, {
+			LayoutOrder = 1,
+			isDisabled = state,
+			label = v9.titleLabel,
+			placeholder = props.titlePlaceholder,
+			text = v5,
+			width = UDim.new(1, 0),
+			onChanged = function(p2)
+				v6(p2)
+				setState2(false)
+			end,
+			testId = `{testId}-title-input`
+		}),
+		DescriptionInput = React.createElement(textArea, {
+			LayoutOrder = 2,
+			isDisabled = state,
+			label = v9.descriptionLabel,
+			placeholder = props.descriptionPlaceholder,
+			text = v7,
+			width = UDim.new(1, 0),
+			numLines = 6,
+			onChanged = function(p2)
+				v8(p2)
+				setState2(false)
+			end,
+			testId = `{testId}-description-input`
+		}),
+		SaveRow = 0
+	}
+
+	local createElement3 = React.createElement
+
+	local v20 = if state2 then React.createElement(text, {
+		LayoutOrder = 1,
+		Text = v9.saveError,
+		tag = "fill auto-y text-body-small text-wrap text-align-x-left content-alert",
+		testId = `{testId}-save-error`
+	}) else nil
+	v16.SaveRow = createElement3(
+		view,
+		{
+			LayoutOrder = 3,
+			tag = "row align-x-right align-y-center gap-medium size-full-0 auto-y"
+		},
+		{
+			Error = v20,
+			Save = React.createElement(button, {
+				LayoutOrder = 2,
+				isLoading = state,
+				onActivated = v11,
+				size = inputSize.Large,
+				testId = `{testId}-save`,
+				text = v9.save,
+				variant = buttonVariant.Emphasis,
+				width = UDim.new(0.5, 0)
+			})
+		}
+	)
+	v13.content = createElement2(view, {
+		tag = "col gap-xlarge size-full-0 auto-y padding-y-large"
+	}, v16)
+	return createElement(OverflowMenuPageShell, v13)
+end
+
+if FFlagBuildExperienceTitleDescriptionSaveFooter then
+	return TitleDescriptionSavePage
 end
 
 return TitleDescriptionPage

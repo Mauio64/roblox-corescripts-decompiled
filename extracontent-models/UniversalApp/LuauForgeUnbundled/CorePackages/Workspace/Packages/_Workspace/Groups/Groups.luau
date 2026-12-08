@@ -1,3 +1,6 @@
+require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Analytics/EventNames")
+require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Common/Types")
+
 return {
 	GroupsInExperienceApp = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/GroupsInExperienceApp"),
 	GroupsList = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Components/GroupsList"),
@@ -10,5 +13,8 @@ return {
 	CommunityListRouting = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/CommunityListRouting"),
 	getGroupSidebar = function()
 		return require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Common/GroupSidebar")
+	end,
+	getGroupHeader = function()
+		return require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Common/GroupHeader")
 	end
 }

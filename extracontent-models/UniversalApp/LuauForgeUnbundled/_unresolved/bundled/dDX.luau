@@ -1,1 +1,3 @@
-return (require("@luauforge/bundled/dDY"))
+return require("@luauforge/bundled/dDA").makeActionCreator("SetOmniAutocompleteSorts", function(p2)
+	return { sortsTable = p2 }
+end)

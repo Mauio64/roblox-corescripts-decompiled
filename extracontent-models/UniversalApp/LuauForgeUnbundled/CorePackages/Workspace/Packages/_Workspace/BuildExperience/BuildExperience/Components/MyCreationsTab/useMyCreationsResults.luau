@@ -6,6 +6,7 @@ local FIntMyCreationsSessionListPollingIntervalSeconds = require("@game/CorePack
 local FFlagBuildExperienceMyCreationsFindSessionsByUniverse = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceMyCreationsFindSessionsByUniverse")
 local FFlagBuildWithGroups = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildWithGroups")
 local FFlagBuildExperienceCursorSearchPages = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceCursorSearchPages")
+local FFlagBuildExperienceUnreadService = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceUnreadService")
 local FFlagBuildUpdatedSearchUXForGA = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildUpdatedSearchUXForGA")
 
 local Localization = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Localization")
@@ -29,6 +30,7 @@ local useActiveTabQuery = require("@game/CorePackages/Workspace/Packages/_Worksp
 local useCursorSearchPages = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/utils/useCursorSearchPages")
 
 local GetBuildExperienceRefreshStore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetBuildExperienceRefreshStore")
+local GetCreatorAgentResumeStore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetCreatorAgentResumeStore")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetMyCreationsFilterStore")
 local GetSearchQueryStore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetSearchQueryStore")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetSearchQueryStore/createSearchQueryStore")
@@ -312,6 +314,25 @@ local function useUniverseSessions(p2, current)
 			return v8(true)
 		end, { v8 })
 	}
+end
+
+local function markUnreadRows(items, items2, universeId)
+	local universeIdSet = {}
+
+	for k, item in items2 do
+		universeIdSet[item.universeId] = true
+	end
+
+	local clones = table.create(#items)
+
+	for k, item in items do
+		local clone = table.clone(item)
+		clone.hasUnseenAttention = item.universeId ~= universeId
+			and universeIdSet[tostring(item.universeId)] == true
+		clones[k] = clone
+	end
+
+	return clones
 end
 
 local function buildUniverseItems(items, p2, p3, p4, callback)
@@ -958,6 +979,9 @@ local function useMyCreationsResults(data)
 	end, { v8.live, v8.private, v8.public, v8.publiclyUnavailable, v8.restricted })
 
 	local creatorAgentChatStore = data.creatorAgentChatStore or CreatorAgentChat.getCreatorAgentChatStore()
+
+	local unreadStore = if FFlagBuildExperienceUnreadService then data.unreadStore or CreatorAgentChat.getUnreadStore(false) else nil
+
 	local v14 = data.searchStore
 
 	if v14 == nil then
@@ -1054,12 +1078,22 @@ local function useMyCreationsResults(data)
 			creatorGroupsStore.fetchGroups("Build")
 		end
 
+		if FFlagBuildExperienceUnreadService then
+			unreadStore.refreshCategory("game")
+			unreadStore.refreshSummary()
+		end
+
 		if FFlagBuildExperienceMyCreationsFindSessionsByUniverse then
 			return Promise.all({ refresh(), v27, ref3.current():catch(ignorePromiseRejection) })
 		end
 
 		return Promise.all({ refresh(), v27 })
-	end, { creatorGroupsStore, refresh, sessionListStore })
+	end, {
+		creatorGroupsStore,
+		refresh,
+		sessionListStore,
+		unreadStore or false
+	})
 
 	React.useEffect(function()
 		local onUnhideConnection = appLifecycleObserverService.OnUnhide:Connect(function()
@@ -1071,13 +1105,24 @@ local function useMyCreationsResults(data)
 				end
 
 				sessionListStore.refresh()
+
+				if FFlagBuildExperienceUnreadService then
+					unreadStore.refreshCategory("game")
+					unreadStore.refreshSummary()
+				end
 			end
 		end)
 
 		return function()
 			onUnhideConnection:Disconnect()
 		end
-	end, { appLifecycleObserverService, isFocused, refresh, sessionListStore })
+	end, {
+		appLifecycleObserverService,
+		isFocused,
+		refresh,
+		sessionListStore,
+		unreadStore or false
+	})
 
 	React.useEffect(function()
 		local v26
@@ -1150,17 +1195,46 @@ local function useMyCreationsResults(data)
 		end
 	end, { isFocused, v26, sessionListStore })
 
-	local items = v24.items
-	local items2 = v24.items
+	local v27 = v24.items
+	local v28 = v24.items
+	local v29
+
+	if FFlagBuildExperienceUnreadService then
+		local v30 = GetCreatorAgentResumeStore().useActiveTarget()
+		local category = unreadStore.getCategory("game")
+		local v31 = useSignalState(category.data)
+		local v32 = useSignalState(category.status)
+		React.useEffect(function()
+			if isFocused then
+				unreadStore.refreshCategory("game")
+				unreadStore.refreshSummary()
+			end
+		end, { unreadStore, isFocused })
+		local universeId = if v30 ~= nil then v30.universeId else nil
+		v27 = React.useMemo(function()
+			local v33 = (v32 ~= "Ready" or v31 == nil) and {} or v31.entries
+			return markUnreadRows(v24.items, v33, universeId)
+		end, {
+			v24.items,
+			v31,
+			v32,
+			universeId or false
+		})
+
+		v29 = React.useCallback(function(p2)
+			unreadStore.acknowledge({ kind = "game", universeId = tostring(p2) })
+		end, { unreadStore })
+		v28 = v27
+	end
 
 	local status = v24.status
 	local sourceItemCount = v24.sourceItemCount
-	local v27 = status == "Ready" or sourceItemCount > 0
-	local v28 = v21 == "pending"
+	local v30 = status == "Ready" or sourceItemCount > 0
+	local v31 = v21 == "pending"
 	local failedLoadMore = v24.failedLoadMore
 	local isLoadingMore = v24.isLoadingMore
 
-	local v29 = React.useCallback(function()
+	local v32 = React.useCallback(function()
 		local more = sessionListStore.loadMore()
 
 		if more == nil then
@@ -1168,11 +1242,11 @@ local function useMyCreationsResults(data)
 		end
 
 		return requestHandleToPromise(more)
-	end, { v28, v19, v22, sessionListStore })
+	end, { v31, v19, v22, sessionListStore })
 
 	local loadMore = v24.loadMore
 
-	local v30 = React.useCallback(function(data2)
+	local v33 = React.useCallback(function(data2)
 		local y = data2.AbsoluteCanvasSize.Y
 
 		if data2.CanvasPosition.Y <= 0 or y <= 0 or data2.AbsoluteWindowSize.Y <= 0 then
@@ -1182,21 +1256,21 @@ local function useMyCreationsResults(data)
 		if math.max(0, y - data2.AbsoluteWindowSize.Y - 250) < data2.CanvasPosition.Y then
 			loadMore()
 
-			if v19 ~= nil and not v28 and v22 == "Ready" then
-				v29()
+			if v19 ~= nil and not v31 and v22 == "Ready" then
+				v32()
 			end
 		end
-	end, { v28, v29, loadMore, v19, v22 })
+	end, { v31, v32, loadMore, v19, v22 })
 
 	local query = v24.query
 
 	return {
-		displayedItems = items,
-		items = items2,
+		displayedItems = v27,
+		items = v28,
 		listStatus = status,
-		hasDisplayedResult = v27,
+		hasDisplayedResult = v30,
 		hasPendingSummary = false,
-		isSettledNoResults = query == v16 and v27 and #items2 == 0,
+		isSettledNoResults = query == v16 and v30 and #v28 == 0,
 		query = query,
 		sourceItemCount = sourceItemCount,
 		sessionCount = #v18,
@@ -1204,10 +1278,11 @@ local function useMyCreationsResults(data)
 		hasCompletedFocusedRefresh = state,
 		loadError = loadError,
 		refresh = v25,
-		loadMoreIfNeeded = v30,
+		loadMoreIfNeeded = v33,
 		failedLoadMore = failedLoadMore,
 		retryLoadMore = loadMore,
-		isLoadingMore = isLoadingMore
+		isLoadingMore = isLoadingMore,
+		acknowledgeGame = v29
 	}
 end
 

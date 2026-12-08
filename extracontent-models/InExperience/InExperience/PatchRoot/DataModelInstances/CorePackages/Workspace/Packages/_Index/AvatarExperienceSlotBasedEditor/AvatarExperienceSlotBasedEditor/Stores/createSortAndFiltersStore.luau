@@ -8,31 +8,35 @@ local InventoryFilters = require(script.Parent.Parent.Enums.InventoryFilters)
 local InventorySorts = require(script.Parent.Parent.Enums.InventorySorts)
 
 local FFlagAXInventoryDurablesExpiredFilter = AvatarExperienceFlags.FFlagAXInventoryDurablesExpiredFilter
+local FFlagAXEnableInventorySearch = AvatarExperienceFlags.FFlagAXEnableInventorySearch
 
-local function createSortAndFiltersStore()
-	local createSignal = Signals.createSignal
-	local v
-
+local function getDefaultSortAndFilters()
 	if FFlagAXInventoryDurablesExpiredFilter then
-		v = { filter = InventoryFilters.Active, sort = InventorySorts.Newest }
-	else
-		v = { sort = InventorySorts.Newest }
+		return { filter = InventoryFilters.Active, sort = InventorySorts.Newest }
 	end
 
-	local signal, v2 = createSignal(v)
+	return { sort = InventorySorts.Newest }
+end
 
-	return {
+local function createSortAndFiltersStore()
+	local signal, v = Signals.createSignal(getDefaultSortAndFilters())
+
+	local function resetSortAndFilters()
+		v(getDefaultSortAndFilters())
+	end
+
+	local sortAndFiltersStore = {
 		getSortAndFilters = signal,
 		getFiltersCount = Signals.createComputed(function(p)
 			if FFlagAXInventoryDurablesExpiredFilter then
-				local v3 = signal(p)
+				local v2 = signal(p)
 				local count = 0
 
-				if v3.sort ~= InventorySorts.Newest then
+				if v2.sort ~= InventorySorts.Newest then
 					count += 1
 				end
 
-				if v3.filter ~= InventoryFilters.Active then
+				if v2.filter ~= InventoryFilters.Active then
 					count += 1
 				end
 
@@ -44,9 +48,17 @@ local function createSortAndFiltersStore()
 			end
 		end),
 		applySortAndFilters = function(p)
-			v2(p)
-		end
+			v(p)
+		end,
+		resetSortAndFilters = 0
 	}
+
+	if not FFlagAXEnableInventorySearch then
+		resetSortAndFilters = nil
+	end
+
+	sortAndFiltersStore.resetSortAndFilters = resetSortAndFilters
+	return sortAndFiltersStore
 end
 
 return createSortAndFiltersStore

@@ -1,16 +1,5 @@
-local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/UserList/Foundation")
-local Enums = require("@game/CorePackages/Workspace/Packages/_Index/UserList/UserList/Common/Enums")
 require("@game/CorePackages/Workspace/Packages/_Index/UserList/UserList/Common/Types")
-
-local buttonVariant = Foundation.Enums.ButtonVariant
-local buttonTypes = Enums.ButtonTypes
-local handlerEntriesByViewProfile = {
-	[Enums.ClientCtaActions.ViewProfile] = {
-		buttonType = buttonTypes.View,
-		handlerKey = buttonTypes.View,
-		variant = buttonVariant.Standard
-	}
-}
+local ClientCtaRegistry = require("@game/CorePackages/Workspace/Packages/_Index/UserList/UserList/Cta/ClientCtaRegistry")
 
 local function mapClientActionsToRowCta(p2, p3, p4, data, p5)
 	local clientActions = if data then data.clientActions else nil
@@ -20,8 +9,8 @@ local function mapClientActionsToRowCta(p2, p3, p4, data, p5)
 	end
 
 	for k, clientAction in clientActions do
-		local v5 = handlerEntriesByViewProfile[clientAction]
-		local v6 = if v5 then p2[v5.handlerKey] else nil
+		local v5 = ClientCtaRegistry[clientAction]
+		local v6 = if v5 and v5.handlerKey then p2[v5.handlerKey] else nil
 
 		if v5 and v6 then
 			local v7 = v6

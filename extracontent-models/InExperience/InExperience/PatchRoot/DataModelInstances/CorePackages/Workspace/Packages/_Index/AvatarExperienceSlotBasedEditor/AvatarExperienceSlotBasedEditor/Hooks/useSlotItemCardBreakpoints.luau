@@ -6,6 +6,7 @@ local useTokens = Foundation.Hooks.useTokens
 
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXMigrateBuilderIcons = AvatarExperienceFlags.FFlagAXMigrateBuilderIcons
+local FFlagAXInventorySearchRestoreSelection = AvatarExperienceFlags.FFlagAXInventorySearchRestoreSelection
 
 local function getItemWidth(x: number, visibleItemCount: number, itemGap: number) -- 1 equivalent call inferred from this helper
 	return (math.floor((x - (visibleItemCount - 1) * itemGap) / visibleItemCount))
@@ -157,7 +158,7 @@ return function(vector2: Vector2?)
 		navigationFrameHeight = navigationFrameHeight,
 		slotItemCardThumbnailStyles = slotItemCardThumbnailStyles,
 		scrollingFramePadding = scrollingFramePadding,
-		enableSnapToSelectedSlot = v3 == Responsive.BreakpointConfig.Enum.Landscape,
+		enableSnapToSelectedSlot = FFlagAXInventorySearchRestoreSelection and true or v3 == Responsive.BreakpointConfig.Enum.Landscape,
 		slotCardTotalHeight = slotCardTotalHeight
 	}
 end

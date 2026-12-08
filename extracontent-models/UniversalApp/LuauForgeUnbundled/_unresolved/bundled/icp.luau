@@ -1,36 +1,58 @@
-local module = require("@luauforge/bundled/eoJ")
+local module = require("@luauforge/bundled/ibn")
 local module2 = require("@luauforge/bundled/icq")
-local module3 = require("@luauforge/bundled/epD")
-local module4 = require("@luauforge/bundled/epE")
+local module3 = require("@luauforge/bundled/ibq")
 
-local CorePackages = game:GetService("CorePackages")
-local Cryo = require(CorePackages.Packages.Cryo)
+local view = module.View
+local inlineLayout = module2.Components.InlineLayout
+local linkElement = module2.Components.InlineLayoutElements.LinkElement
+local textElement = module2.Components.InlineLayoutElements.TextElement
 
-return function(p2, p3, p4)
-	return function(object)
-		return module2(p2):andThen(function(p5)
-			local v5 = p5.responseBody.verified
-			local emailAddress = p5.responseBody.emailAddress
-			local v6 = emailAddress and emailAddress ~= ""
+local v5 = {
+	{ name = "u", attributes = {} }
+}
 
-			if p3 then
-				v5 = v5 or v6
-			end
+local function LinkedText(props)
+	local text = props.text
+	local fontStyle = props.fontStyle
+	local textStyle = props.textStyle
+	local linkTextStyle = props.linkTextStyle
+	local onLinkActivated = props.onLinkActivated
+	local testId = props.testId
 
-			if v5 then
-				return module.resolve({ EmailAddress = emailAddress })
-			end
+	local v6 = module3.useMemo(function()
+		local v7, v8, v9 = string.match(text, "^(.*)<a>(.*)</a>(.*)$")
 
-			local joined = { emailAddress = emailAddress }
+		if v8 == nil then
+			return { textElement.new({
+					Text = text,
+					fontStyle = fontStyle,
+					textStyle = textStyle
+				}) }
+		end
 
-			if p4 then
-				joined = Cryo.Dictionary.join(joined, p4)
-			end
+		return {
+			textElement.new({ Text = v7, fontStyle = fontStyle, textStyle = textStyle }),
+			linkElement.new({ textElement.new({
+					Text = v8,
+					fontStyle = fontStyle,
+					textStyle = linkTextStyle,
+					EngineTags = v5,
+					testId = `{testId}-link-text`
+				}) }, { key = `{testId}-link`, onActivated = onLinkActivated }),
+			textElement.new({ Text = v9, fontStyle = fontStyle, textStyle = textStyle })
+		}
+	end, { text, fontStyle, textStyle, linkTextStyle, onLinkActivated, testId })
 
-			object:dispatch(module4(module3.EmailVerificationUpsellOverlay, joined))
-			return module.reject()
-		end, function(p5)
-			return module.resolve()
-		end)
-	end
+	return module3.createElement(
+		view,
+		{ LayoutOrder = props.LayoutOrder, tag = "size-full-0 auto-y", testId = testId },
+		{
+			Layout = module3.createElement(inlineLayout, {
+				Elements = v6,
+				VerticalPadding = UDim.new(0, 0)
+			})
+		}
+	)
 end
+
+return { LinkedText = module3.memo(LinkedText), LINK_START = "<a>", LINK_END = "</a>" }

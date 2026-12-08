@@ -22,10 +22,10 @@ local v5 = {
 	onModalClose = nil
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hyA_LeaveGroupDialog(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hGZ_LeaveGroupDialog(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 
 	return React.createElement(warning, joined)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hyA_LeaveGroupDialog
+return LUAUWEAVE_MODULE_GLOBALS_hGZ_LeaveGroupDialog

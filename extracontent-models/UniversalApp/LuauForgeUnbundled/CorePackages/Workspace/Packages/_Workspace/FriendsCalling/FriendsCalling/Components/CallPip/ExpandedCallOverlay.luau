@@ -187,40 +187,40 @@ local function ExpandedCallOverlay(props)
 
 	local createElement10 = React.createElement
 
+	local v37 = if props.onOpenChat then React.createElement(iconButton, {
+		LayoutOrder = 1,
+		icon = iconName.SpeechBubbleAlignCenter,
+		isCircular = true,
+		onActivated = props.onOpenChat,
+		size = inputSize.Large,
+		testId = "friends-calling-pip-message"
+	}) else nil
+
+	local createElement11 = React.createElement
+
+	local v40 = if v7 then iconName.HeadphonesSlash else iconName.Headphones
 	local children4 = {
-		Message = React.createElement(iconButton, {
-			LayoutOrder = 1,
-			icon = iconName.SpeechBubbleAlignCenter,
+		Message = v37,
+		Speaker = createElement11(iconButton, {
+			LayoutOrder = 2,
+			icon = v40,
 			isCircular = true,
-			onActivated = props.onOpenChat,
+			onActivated = function()
+				props.onToggleConversationAudio(not v7)
+			end,
 			size = inputSize.Large,
-			testId = "friends-calling-pip-message"
+			testId = "friends-calling-pip-speaker"
 		}),
-		Speaker = 0,
 		Microphone = 0,
 		EndCall = 0
 	}
 
-	local createElement11 = React.createElement
-
-	local v39 = if v7 then iconName.SpeakerSlash else iconName.Speaker
-	children4.Speaker = createElement11(iconButton, {
-		LayoutOrder = 2,
-		icon = v39,
-		isCircular = true,
-		onActivated = function()
-			props.onToggleConversationAudio(not v7)
-		end,
-		size = inputSize.Large,
-		testId = "friends-calling-pip-speaker"
-	})
-
 	local createElement12 = React.createElement
 
-	local v42 = if v6 then iconName.MicrophoneSlash else iconName.Microphone
+	local v43 = if v6 then iconName.MicrophoneSlash else iconName.Microphone
 	children4.Microphone = createElement12(iconButton, {
 		LayoutOrder = 3,
-		icon = v42,
+		icon = v43,
 		isCircular = true,
 		onActivated = function()
 			props.onToggleMicrophone(not v6)

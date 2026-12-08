@@ -4,13 +4,14 @@ local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsMe
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsMenu/SharedFlags")
 local getFFlagEnableCommonFriendsMenu = SharedFlags.GetFFlagEnableCommonFriendsMenu
 local getFFlagFriendsMenuDummyLoadingFriendsFix = SharedFlags.GetFFlagFriendsMenuDummyLoadingFriendsFix
+local fFlagGameInviteLegacyListJoin = SharedFlags.FFlagGameInviteLegacyListJoin
 
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsMenu/Foundation")
 local useCursor = Foundation.Hooks.useCursor
 
 local FriendThumbnail = require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Components/FriendThumbnail")
 local FriendsMenuButton = require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Components/FriendsMenuButton")
-local FriendInfo = require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Components/FriendInfo")
+local module8 = require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Components/FriendInfo")
 local FriendsMenuCheckbox = require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Components/FriendsMenuCheckbox")
 local v5 = if getFFlagEnableCommonFriendsMenu() then require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Context/InviteCallbackContext") else require("@game/CorePackages/Workspace/Packages/_Index/FriendsMenu/FriendsMenu/Context/InviteFriendContext")
 
@@ -149,20 +150,53 @@ return function(p2)
 			isFetchingFriends = joined.isFetchingFriends,
 			LayoutOrder = 1
 		}),
-		UserInfo = React.createElement(FriendInfo, {
+		UserInfo = 0,
+		InviteButton = 0
+	}
+	local v18
+
+	if fFlagGameInviteLegacyListJoin and joined.renderJoinButton then
+		v18 = React.createElement(
+			"Frame",
+			{
+				Size = UDim2.new(1, -134, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				LayoutOrder = 2
+			},
+			{
+				UIListLayout = React.createElement("UIListLayout", {
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					FillDirection = Enum.FillDirection.Horizontal,
+					Padding = UDim.new(0, 12)
+				}),
+				FriendInfo = React.createElement(module8, {
+					position = UDim2.new(0, 0, 0, 0),
+					size = UDim2.fromScale(1, 0),
+					friend = friend,
+					isFetchingFriendsNames = joined.isFetchingFriendsNames,
+					LayoutOrder = 1
+				}),
+				JoinButton = joined.renderJoinButton(friend, 2)
+			}
+		)
+	else
+		v18 = React.createElement(module8, {
 			position = UDim2.new(0, 56, 0, 0),
 			size = UDim2.new(1, -134, 0, 0),
 			friend = friend,
 			isFetchingFriendsNames = joined.isFetchingFriendsNames,
 			LayoutOrder = 2
-		}),
-		InviteButton = 0
-	}
-	local v18
+		})
+	end
+
+	v17.UserInfo = v18
+	local v19
 
 	if joined.menuType == FriendMenuType.MultiSelect then
 		local createElement2 = React.createElement
-		local v20 = {
+		local v21 = {
 			size = UDim2.new(0, 66, 0, 36),
 			position = udim,
 			anchorPoint = vector2,
@@ -172,11 +206,11 @@ return function(p2)
 			selectable = 0
 		}
 
-		local v21 = if joined.isFullRowActivatable then false else nil
-		v20.selectable = v21
-		v18 = createElement2(FriendsMenuCheckbox, v20)
+		local v22 = if joined.isFullRowActivatable then false else nil
+		v21.selectable = v22
+		v19 = createElement2(FriendsMenuCheckbox, v21)
 	else
-		v18 = React.createElement(FriendsMenuButton, {
+		v19 = React.createElement(FriendsMenuButton, {
 			size = UDim2.new(0, 66, 0, 36),
 			position = udim,
 			anchorPoint = vector2,
@@ -187,6 +221,6 @@ return function(p2)
 		})
 	end
 
-	v17.InviteButton = v18
+	v17.InviteButton = v19
 	return createElement("ImageButton", v15, v17)
 end

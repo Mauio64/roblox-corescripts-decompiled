@@ -1,8 +1,10 @@
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/React")
 
-local module2 = require("@luauforge/bundled/eQb")
+local module2 = require("@luauforge/bundled/eXL")
+local DeferredAvatarMomentContainer = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/AvatarMoment/DeferredAvatarMomentContainer")
 require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/FeedTypes")
 local makeRecommendationAttribution = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Analytics/makeRecommendationAttribution")
+local fFlagMomentsDeferAvatarPostsHydration = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsDeferAvatarPostsHydration
 local FFlagMomentsRecommendationContentType = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsRecommendationContentType")
 
 return {
@@ -34,6 +36,10 @@ return {
 			return { itemId = feedItemId, tracingId = recommendationMetadata.tracingId }
 		end,
 		render = function(p2, p3)
+			if fFlagMomentsDeferAvatarPostsHydration and p2.deferred ~= nil then
+				return React.createElement(DeferredAvatarMomentContainer, { index = p3, item = p2 })
+			end
+
 			return React.createElement(module2, { index = p3, item = p2 })
 		end
 	}

@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Navigation/Navigation"))
+return (require("@game/CorePackages/Workspace/Packages/_Index/TTINavigationTracking/TTINavigationTracking"))

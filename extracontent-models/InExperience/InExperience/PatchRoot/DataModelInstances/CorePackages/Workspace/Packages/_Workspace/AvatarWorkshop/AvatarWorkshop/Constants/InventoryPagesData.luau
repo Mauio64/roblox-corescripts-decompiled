@@ -3,13 +3,22 @@ local parent = AvatarWorkshop.Parent
 
 local AvatarExperienceModel = require(parent.AvatarExperienceModel)
 local Screens = require(AvatarWorkshop.Navigation.Screens)
+require(AvatarWorkshop.Constants.TileShape)
 
 local InventoryOutfitType = AvatarExperienceModel.Enums.InventoryOutfitType
 
 return {
-	[Screens.Inventory.Avatars] = { outfitInventoryType = InventoryOutfitType.Avatar },
-	[Screens.Inventory.Body.FullBody] = { outfitInventoryType = InventoryOutfitType.Body },
-	[Screens.Inventory.Body.Head] = { outfitInventoryType = InventoryOutfitType.DynamicHead },
+	[Screens.Inventory.Avatars] = {
+		outfitInventoryTypes = { InventoryOutfitType.Avatar },
+		tileShape = "Tall",
+		showTitles = true
+	},
+	[Screens.Inventory.Body.FullBody] = {
+		outfitInventoryTypes = { InventoryOutfitType.Body }
+	},
+	[Screens.Inventory.Body.Head] = {
+		outfitInventoryTypes = { InventoryOutfitType.DynamicHead }
+	},
 	[Screens.Inventory.Body.Hair] = {
 		assetTypes = { Enum.AvatarAssetType.HairAccessory }
 	},
@@ -30,7 +39,9 @@ return {
 			Enum.AvatarAssetType.DressSkirtAccessory
 		}
 	},
-	[Screens.Inventory.Clothing.Shoes] = { outfitInventoryType = InventoryOutfitType.Shoes },
+	[Screens.Inventory.Clothing.Shoes] = {
+		outfitInventoryTypes = { InventoryOutfitType.Shoes }
+	},
 	[Screens.Inventory.Clothing.ClassicShirt] = {
 		assetTypes = { Enum.AvatarAssetType.Shirt }
 	},
@@ -65,7 +76,7 @@ return {
 		assetTypes = { Enum.AvatarAssetType.Gear }
 	},
 	[Screens.Inventory.Animations.FullSet] = {
-		outfitInventoryType = InventoryOutfitType.Animations
+		outfitInventoryTypes = { InventoryOutfitType.Animations }
 	},
 	[Screens.Inventory.Animations.Idle] = {
 		assetTypes = { Enum.AvatarAssetType.IdleAnimation }
@@ -90,5 +101,23 @@ return {
 	},
 	[Screens.Inventory.Emotes] = {
 		assetTypes = { Enum.AvatarAssetType.EmoteAnimation }
+	},
+	[Screens.Inventory.Makeup.Looks] = {
+		outfitInventoryTypes = { InventoryOutfitType.CreatedMakeup, InventoryOutfitType.PurchasedMakeup }
+	},
+	[Screens.Inventory.Makeup.Eyes] = {
+		assetTypes = { Enum.AvatarAssetType.EyeMakeup }
+	},
+	[Screens.Inventory.Makeup.Lips] = {
+		assetTypes = { Enum.AvatarAssetType.LipMakeup }
+	},
+	[Screens.Inventory.Makeup.Face] = {
+		assetTypes = { Enum.AvatarAssetType.FaceMakeup }
+	},
+	[Screens.Inventory.Makeup.Eyelashes] = {
+		assetTypes = { Enum.AvatarAssetType.EyelashAccessory }
+	},
+	[Screens.Inventory.Makeup.Eyebrows] = {
+		assetTypes = { Enum.AvatarAssetType.EyebrowAccessory }
 	}
 }

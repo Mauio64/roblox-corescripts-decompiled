@@ -1,6 +1,4 @@
 local decodeLuauUnicodeEscapes = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Utility/decodeLuauUnicodeEscapes")
-local FFlagCartPricingSupportGameItemOffer = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/Flags/FFlagCartPricingSupportGameItemOffer")
-
 local discountType = require("@game/CorePackages/Workspace/Packages/_Index/IAPExperience/IAPExperience/ProductPurchase/PricingTypes").DiscountType
 
 local v5 = {
@@ -17,12 +15,8 @@ local function mapCartPricingDiscountType(p2)
 	return discountType.Uncategorized
 end
 
-local function isOfferDiscountType(p2)
-	if p2 == "MARKETPLACE_OFFER" then
-		return true
-	end
-
-	return FFlagCartPricingSupportGameItemOffer and p2 == "OFFER"
+local function isOfferDiscountType(p2): boolean
+	return p2 == "MARKETPLACE_OFFER" or p2 == "OFFER"
 end
 
 local function consolidateRobloxPlusDiscounts(items)
@@ -213,7 +207,7 @@ function v6.computePriceWithoutOffersDiscounts(items, total)
 
 			local discountType2 = discount.discountType
 
-			if not (discountType2 == v5.MarketplaceOffer or FFlagCartPricingSupportGameItemOffer and discountType2 == v5.Offer) then
+			if not (discountType2 == v5.MarketplaceOffer or discountType2 == v5.Offer) then
 				continue
 			end
 

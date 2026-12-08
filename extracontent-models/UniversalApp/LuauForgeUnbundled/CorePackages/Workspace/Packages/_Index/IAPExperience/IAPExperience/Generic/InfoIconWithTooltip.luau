@@ -10,7 +10,8 @@ local images = UIBlox.App.ImageSet.Images
 local interactable = UIBlox.Core.Control.Interactable
 local imageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
 local iconsactionsinfo = images["icons/actions/info"]
-function LUAUFORGE_MODULE_GLOBALS_bei_InfoIconWithTooltip(data)
+
+function LUAUWEAVE_MODULE_GLOBALS_bfE_InfoIconWithTooltip(data)
 	local udim = UDim2.new(0, 18, 0, 18)
 
 	local v5 = not fFlagKeepSideSheetOpenBesideMenu and 10
@@ -51,4 +52,4 @@ function LUAUFORGE_MODULE_GLOBALS_bei_InfoIconWithTooltip(data)
 	end)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_bei_InfoIconWithTooltip
+return LUAUWEAVE_MODULE_GLOBALS_bfE_InfoIconWithTooltip

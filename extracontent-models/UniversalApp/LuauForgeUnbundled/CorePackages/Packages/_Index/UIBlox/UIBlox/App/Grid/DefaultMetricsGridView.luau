@@ -5,7 +5,7 @@ local Roact = require(CorePackages.Packages.Roact)
 local UIBlox = require(CorePackages.Packages.UIBlox)
 local t = require(CorePackages.Packages.t)
 
-local module = require("@luauforge/bundled/dXd")
+local module = require("@luauforge/bundled/ehk")
 
 local defaultMetricsGridView = UIBlox.App.Grid.DefaultMetricsGridView
 local gridMetrics = UIBlox.App.Grid.GridMetrics

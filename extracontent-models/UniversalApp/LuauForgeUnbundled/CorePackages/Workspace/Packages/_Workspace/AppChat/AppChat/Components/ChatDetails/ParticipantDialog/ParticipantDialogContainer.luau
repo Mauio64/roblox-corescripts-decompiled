@@ -66,7 +66,7 @@ local v6 = {
 	analytics = nil
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hNY_ParticipantDialogContainer(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hXi_ParticipantDialogContainer(p2)
 	local joined = Cryo.Dictionary.join(v6, p2)
 	local v7 = React.useContext(BackHandlerContext)
 	local ref = React.useRef(joined.onDismiss)
@@ -316,8 +316,8 @@ function LUAUFORGE_MODULE_GLOBALS_hNY_ParticipantDialogContainer(p2)
 	return createElement(appFocusRoot, v28, { createElement2(PlayerContextualMenuWrapper, v31) })
 end
 
-LUAUFORGE_MODULE_GLOBALS_hNY_ParticipantDialogContainer = connectAnalytics(function(p2)
+LUAUWEAVE_MODULE_GLOBALS_hXi_ParticipantDialogContainer = connectAnalytics(function(p2)
 	return { analytics = p2 }
-end)(LUAUFORGE_MODULE_GLOBALS_hNY_ParticipantDialogContainer)
+end)(LUAUWEAVE_MODULE_GLOBALS_hXi_ParticipantDialogContainer)
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hNY_ParticipantDialogContainer)
+return memo(LUAUWEAVE_MODULE_GLOBALS_hXi_ParticipantDialogContainer)

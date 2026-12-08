@@ -2,27 +2,32 @@ local Groups = script:FindFirstAncestor("Groups")
 local parent = Groups.Parent
 
 local React = require(parent.React)
+local ReactUtils = require(parent.ReactUtils)
 local Navigation = require(parent.Navigation)
 local Signals = require(parent.Signals)
 local SignalsReact = require(parent.SignalsReact)
 local SduiSharedUtilities = require(parent.SduiSharedUtilities)
 local Display = require(parent.Display)
-local DataHydration = require(parent.DataHydration)
 local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableGroupOverviewPane = SharedFlags.FFlagEnableGroupOverviewPane
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagDataHydrationStaleTime = SharedFlags2.FFlagDataHydrationStaleTime
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagEnableGroupSidebarSdui = SharedFlags3.FFlagEnableGroupSidebarSdui
+local SharedFlags4 = require(parent.SharedFlags)
+local FFlagEnableGroupHeader = SharedFlags4.FFlagEnableGroupHeader
 local constants = require(Groups.Common.constants)
 local useGroupsWrapperContext = require(Groups.Contexts.useGroupsWrapperContext)
 local useIsCompactTouch = require(Groups.Hooks.useIsCompactTouch)
 local useOnChange = require(Groups.Hooks.useOnChange)
+local useGroupSidebarAnalytics = require(Groups.Hooks.useGroupSidebarAnalytics)
+local useGroupSidebarPageAnalytics = require(script.Parent.useGroupSidebarPageAnalytics)
 local GroupSidebarContext = require(Groups.Contexts.GroupSidebarContext)
 local groupSidebarActions = require(Groups.Navigation.groupSidebarActions)
 local groupDestinations = require(Groups.Navigation.groupDestinations)
 local getGroupTabUrl = require(Groups.Common.getGroupTabUrl)
 local getGroupSduiPageConfig = require(Groups.Common.getGroupSduiPageConfig)
 local getGroupSduiPageConfig2 = getGroupSduiPageConfig.getGroupSduiPageConfig
-local fetchGroupSduiPage = require(Groups.Common.fetchGroupSduiPage)
 local getSidebarEntryIdentifier = require(Groups.Common.getSidebarEntryIdentifier)
 local sidebarChangeCounts = require(Groups.Common.sidebarChangeCounts)
 local Localization = require(parent.Localization)
@@ -33,17 +38,13 @@ local GroupsRoutes = require(Groups.Navigation.GroupsRoutes)
 local getSidebarWidth = require(script.Parent.getSidebarWidth)
 require(Groups.Stores.createGroupSidebarState)
 
-local function requestFor(p, data, ref, current: string?)
-	if not getGroupSduiPageConfig.isValidGroupId(current) then
-		current = nil
+local function requestFor(p, data, groupId: string?)
+	if not getGroupSduiPageConfig.isValidGroupId(groupId) then
+		groupId = nil
 	end
-
-	local groupId
 
 	if p.groupId and data.isVisiting(p.groupId, false) then
 		groupId = p.groupId
-	else
-		groupId = current
 	end
 
 	local inputData = SduiSharedUtilities.getSduiApiStore().getInputData(
@@ -65,12 +66,6 @@ local function requestFor(p, data, ref, current: string?)
 		end
 	end
 
-	if not inputData or not current or inputData.selected_group_id == current and ref.current ~= current then
-		current = nil
-	end
-
-	ref.current = current
-
 	if groupId == nil or groupId == p.groupId then
 		return p
 	end
@@ -84,28 +79,9 @@ local computed = Signals.createComputed(function(p)
 	return getSidebarWidth(Display.GetDisplayStore(p).getViewportSize(p).X)
 end)
 
-local computed2 = Signals.createComputed(function(p)
-	return DataHydration.Group.getGroupInfoStore(p).membershipChangeCount(p)
-end)
-
 local signal = Signals.createSignal(0)
 
 require(script.Parent.GroupSidebarPageView)
-
-local function fetchRefresh(p)
-	local loadTimer = SduiSharedUtilities.SduiLoadTimer.createLoadTimer(p.surfaceKey)
-	loadTimer.start("refresh")
-	local refresh = fetchGroupSduiPage(p, loadTimer, true)
-	refresh:finally(loadTimer.logRefreshComplete)
-	return refresh
-end
-
-local function sendCounted(configKey: string, callback, p)
-	local countForRequest = sidebarChangeCounts.countForRequest(configKey)
-	return callback(p):andThen(function()
-		sidebarChangeCounts.markFetched(configKey, countForRequest)
-	end, function() end), countForRequest == nil
-end
 
 local function useGroupSidebarPageViewModel()
 	local v = useGroupsWrapperContext()
@@ -118,54 +94,55 @@ local function useGroupSidebarPageViewModel()
 		create = TextKeys.ActionCreateGroup
 	})
 
+	local v5 = useGroupSidebarAnalytics()
 	local isCompactTouch = useIsCompactTouch()
 	local sidebarWidth = SignalsReact.useSignalState(computed)
 	local showOverview = FFlagEnableGroupOverviewPane and not isCompactTouch
-	local v5 = showOverview and "expanded" or "compactTouch"
-	local v6 = React.useMemo(function()
-		return getGroupSduiPageConfig2("sidebar", v.userId, v.groupId, v5)
-			or getGroupSduiPageConfig2("sidebar", v.userId, nil, v5)
-	end, { v.userId, v.groupId, v5 })
-	assert(v6, "Invalid initial community selection")
+	local v6 = showOverview and "expanded" or "compactTouch"
+	local v7 = React.useMemo(function()
+		return getGroupSduiPageConfig2("sidebar", v.userId, v.groupId, v6)
+			or getGroupSduiPageConfig2("sidebar", v.userId, nil, v6)
+	end, { v.userId, v.groupId, v6 })
+	assert(v7, "Invalid initial community selection")
 
 	local pageTimer = React.useMemo(function()
-		local loadTimer = SduiSharedUtilities.SduiLoadTimer.createLoadTimer(v6.surfaceKey)
+		local loadTimer = SduiSharedUtilities.SduiLoadTimer.createLoadTimer(v7.surfaceKey)
 		loadTimer.start("mount")
 		return loadTimer
-	end, { v6 })
-	SduiSharedUtilities.usePageScopeRef(v6.configKey)
-	local v7 = SignalsReact.useSignalState(v3.selectedGroupId)
-	local v8 = React.useMemo(function()
+	end, { v7 })
+	SduiSharedUtilities.usePageScopeRef(v7.configKey)
+	local v8 = SignalsReact.useSignalState(v3.selectedGroupId)
+	local v9 = React.useMemo(function()
 		return Signals.createComputed(function(p)
 			local sduiApiStore = SduiSharedUtilities.getSduiApiStore()
 
-			sduiApiStore.getData(v6.configKey).data(p)
-			return sduiApiStore.getInputData(v6.configKey, getSidebarEntryIdentifier(v6.configKey, p), p)
+			sduiApiStore.getData(v7.configKey).data(p)
+			return sduiApiStore.getInputData(v7.configKey, getSidebarEntryIdentifier(v7.configKey, p), p)
 		end)
-	end, { v6 })
-	local v9 = SignalsReact.useSignalState(v8)
-	local selectedId = v9 and v9.selected_group_id
-	local v10 = React.useMemo(function()
+	end, { v7 })
+	local v10 = SignalsReact.useSignalState(v9)
+	local selectedId = v10 and v10.selected_group_id
+	local v11 = React.useMemo(function()
 		local group_ids = {}
 
-		for _, v10 in not (v9 and v9.visiting_groups) and {} or v9.visiting_groups do
-			table.insert(group_ids, v10.group_id)
+		for _, v11 in not (v10 and v10.visiting_groups) and {} or v10.visiting_groups do
+			table.insert(group_ids, v11.group_id)
 		end
 
 		return group_ids
-	end, { v9 })
+	end, { v10 })
 
 	local function isListed(p: string?): boolean
 		if p == nil then
 			return false
 		end
 
-		if table.find(v10, p) then
+		if table.find(v11, p) then
 			return true
 		end
 
-		for _, v11 in not v9 and {} or v9.groups do
-			if v11.group_id == p then
+		for _, v12 in not v10 and {} or v10.groups do
+			if v12.group_id == p then
 				return true
 			end
 		end
@@ -174,42 +151,39 @@ local function useGroupSidebarPageViewModel()
 	end
 
 	React.useEffect(function()
-		v3.setVisitingGroups(v10)
-	end, { v3, v10 })
+		v3.setVisitingGroups(v11)
+	end, { v3, v11 })
 
 	local ref = React.useRef(nil)
 
-	local ref2 = React.useRef(nil)
-
 	React.useEffect(function()
 		local inputData = SduiSharedUtilities.getSduiApiStore().getInputData(
-			v6.configKey,
-			getSidebarEntryIdentifier(v6.configKey, false),
+			v7.configKey,
+			getSidebarEntryIdentifier(v7.configKey, false),
 			false
 		)
 
-		local v11 = v3.selectedGroupId(false)
+		local v12 = v3.selectedGroupId(false)
 
-		if not v11 then
+		if not v12 then
 			if v.expandedBranch then
-				v11 = v.groupId
+				v12 = v.groupId
 			else
-				v11 = inputData and inputData.selected_group_id
+				v12 = inputData and inputData.selected_group_id
 			end
 		end
 
-		local v12 = requestFor(v6, v3, ref, v11)
-		local outdated = sidebarChangeCounts.isOutdated(v6.configKey)
+		local v13 = requestFor(v7, v3, v12)
+		local outdated = sidebarChangeCounts.isOutdated(v7.configKey)
 		local flag = false
-		sendCounted(v6.configKey, function(p)
-			local v13
+		local fetchCounted = sidebarChangeCounts.fetchCounted
+		local v14
 
-			if FFlagDataHydrationStaleTime then
-				v13 = constants.SIDEBAR_STALE_TIME_SEC
-			end
+		if FFlagDataHydrationStaleTime then
+			v14 = constants.SIDEBAR_STALE_TIME_SEC
+		end
 
-			return fetchGroupSduiPage(p, pageTimer, outdated or not FFlagDataHydrationStaleTime, v13)
-		end, v12):finally(function()
+		fetchCounted(v13, pageTimer, outdated or not FFlagDataHydrationStaleTime, v14):finally(function()
 			flag = true
 
 			if outdated then
@@ -221,25 +195,26 @@ local function useGroupSidebarPageViewModel()
 			inputData = nil
 		end
 
-		ref2.current = inputData
-	end, { v6, pageTimer, v3, v.expandedBranch, v.groupId })
-	local v11
+		ref.current = inputData
+	end, { v7, pageTimer, v3, v.expandedBranch, v.groupId })
+	local v12
 
 	if v.expandedBranch then
-		v11 = v.groupId
+		v12 = v.groupId
 	else
-		v11 = selectedId
+		v12 = selectedId
 	end
 
 	React.useEffect(function()
-		if v9 and v7 and not isListed(v7) then
-			if v9 ~= ref2.current then
+		if v10 and v8 and not isListed(v8) then
+			if v10 ~= ref.current then
 				v3.selectGroup(nil)
 			end
-		elseif showOverview and not v7 and isListed(v11) then
-			v3.selectGroup(v11)
+		elseif showOverview and not v8 and isListed(v12) then
+			v3.selectGroup(v12)
 		end
-	end, { v9, v7, v11, showOverview, v3 })
+	end, { v10, v8, v12, showOverview, v3 })
+	useGroupSidebarPageAnalytics(v10 ~= nil)
 
 	local onClose = React.useCallback(function()
 		if v.navigateTo.previousView then
@@ -248,106 +223,155 @@ local function useGroupSidebarPageViewModel()
 			v2.goBack()
 		end
 	end, { v.navigateTo.previousView, v2 })
+	local ref2
 
-	local current2 = React.useCallback(function(groupId: string?, source: string?, p: string?, p2: string?)
+	if FFlagEnableGroupHeader then
+		ref2 = React.useRef(false)
+	else
+		ref2 = nil
+	end
+
+	local useCallback = React.useCallback
+	local function fn(groupId: string?, source: string?, p: string?, p2: string?)
 		if not (groupId and isListed(groupId)) then
 			return
 		end
 
 		if p2 then
+			v5.categoryClicked(groupId, p2)
 			v.navigateTo.webView(getGroupPostsUrl(groupId, p2))
-			return
+		else
+			if not p then
+				v5.communityClicked(groupId)
+			end
+
+			local formatted = `group:{groupId}`
+
+			if not p and v3.expanded(false)[formatted] ~= true then
+				v3.setExpanded(formatted, true)
+			end
+
+			local v13
+
+			if p then
+				v13 = groupDestinations[p]
+			end
+
+			if v13 then
+				v5.sectionClicked(groupId, v13.tabKey)
+
+				if v13.webTab or not FFlagEnableGroupSidebarSdui then
+					v.navigateTo.webView(getGroupTabUrl(groupId, v13.webTab))
+				end
+			else
+				if FFlagEnableGroupHeader and groupId ~= v.groupId then
+					ref2.current = true
+				end
+
+				v3.selectGroup(groupId)
+
+				if isCompactTouch and FFlagEnableGroupOverviewPane then
+					v2.navigate(GroupsRoutes.GroupOverviewPane, {
+						groupId = groupId,
+						source = source
+					})
+				elseif not FFlagEnableGroupOverviewPane then
+					v.navigateTo.groupDetails(groupId)
+				end
+			end
 		end
+	end
 
-		local formatted = `group:{groupId}`
+	local groupDetails = v.navigateTo.groupDetails
+	local webView = v.navigateTo.webView
+	local v13
 
-		if not p and v3.expanded(false)[formatted] ~= true then
-			v3.setExpanded(formatted, true)
-		end
+	if FFlagEnableGroupHeader then
+		v13 = v.groupId
+	end
 
-		local v12
+	local v14 = useCallback(fn, { v3, isCompactTouch, v2, groupDetails, webView, v13, v10, v5 })
 
-		if p then
-			v12 = groupDestinations[p]
-		end
-
-		if v12 then
-			v.navigateTo.webView(getGroupTabUrl(groupId, v12.webTab))
-			return
-		end
-
-		v3.selectGroup(groupId)
-
-		if isCompactTouch and FFlagEnableGroupOverviewPane then
-			v2.navigate(GroupsRoutes.GroupOverviewPane, { groupId = groupId, source = source })
-		elseif not FFlagEnableGroupOverviewPane then
-			v.navigateTo.groupDetails(groupId)
-		end
-	end, { v3, isCompactTouch, v2, v.navigateTo.groupDetails, v.navigateTo.webView, v9 })
-
-	local ref3 = React.useRef(current2)
+	local v15 = ReactUtils.useEventCallback(v14)
 	React.useEffect(function()
-		ref3.current = current2
-	end, { current2 })
-	React.useEffect(function()
-		return groupSidebarActions.register(v6.configKey, function(p, p2, p3, p4)
-			ref3.current(p, p2, p3, p4)
-		end)
-	end, { v6.configKey })
+		return groupSidebarActions.register(v7.configKey, v15)
+	end, { v7.configKey, v15 })
 
-	local ref4 = React.useRef(nil)
-	local v12 = React.useCallback(function()
-		local v12 = requestFor(v6, v3, ref, v3.selectedGroupId(false))
-		local v13, v14 = sendCounted(v6.configKey, fetchRefresh, v12)
-		v13:finally(function()
+	local v16 = ReactUtils.useEventCallback(v5.exploreClicked)
+
+	local onCreate = ReactUtils.useEventCallback(function()
+		v5.createClicked()
+		v.navigateTo.createGroup()
+	end)
+	React.useEffect(function()
+		return groupSidebarActions.registerExplore(v7.configKey, v16)
+	end, { v7.configKey, v16 })
+
+	local ref3 = React.useRef(nil)
+	local v17 = React.useCallback(function()
+		local v17 = requestFor(v7, v3, v3.selectedGroupId(false))
+		local refresh, v18 = sidebarChangeCounts.fetchRefresh(v17)
+		refresh:finally(function()
 			v3.refreshSections()
 
-			if v14 then
+			if v18 then
 				task.defer(function()
-					local current = ref4.current
+					local current = ref3.current
 
-					if current and sidebarChangeCounts.isOutdated(v6.configKey) then
+					if current and sidebarChangeCounts.isOutdated(v7.configKey) then
 						current()
 					end
 				end)
 			end
 		end)
-	end, { v6, v3 })
+	end, { v7, v3 })
 	React.useEffect(function()
-		ref4.current = v12
+		ref3.current = v17
 		return function()
-			ref4.current = nil
+			ref3.current = nil
 		end
-	end, { v12 })
+	end, { v17 })
 
-	useOnChange(SignalsReact.useSignalState(v.getReturnCount or signal), v12)
+	useOnChange(SignalsReact.useSignalState(v.getReturnCount or signal), v17)
 
-	useOnChange(SignalsReact.useSignalState(computed2), v12)
-	local v13
+	useOnChange(SignalsReact.useSignalState(sidebarChangeCounts.readMembershipChangeCount), v17)
 
-	if ref.current == nil or ref.current ~= v7 then
-		v13 = selectedId
+	if isListed(v8) then
+		selectedId = v8
 	end
 
-	if isListed(v7) then
-		selectedId = v7
+	if
+		FFlagEnableGroupHeader
+		and selectedId == nil
+		and v10
+		and getGroupSduiPageConfig.isValidGroupId(v.groupId)
+		and not (v.expandedBranch or v8)
+	then
+		selectedId = v.groupId
+	end
+
+	local enterFrom
+
+	if FFlagEnableGroupHeader then
+		enterFrom = (ref2.current or selectedId ~= v.groupId or not v.groupOverviewPaneSource) and "communitySidebar"
+			or v.groupOverviewPaneSource
 	end
 
 	return {
-		configKey = v6.configKey,
+		configKey = v7.configKey,
 		pageTimer = pageTimer,
 		routeName = routeName,
 		showOverview = showOverview,
 		isCompactTouch = isCompactTouch,
 		sidebarWidth = sidebarWidth,
 		selectedId = selectedId,
-		isOverviewEmbedded = selectedId ~= nil and selectedId == v13,
-		refresh = v12,
+		enterFrom = enterFrom,
+		refresh = v17,
 		onClose = onClose,
 		title = v4.title,
 		createLabel = v4.create,
-		canCreate = not v9 or v9.can_create_group == nil or v9.can_create_group,
-		onCreate = v.navigateTo.createGroup
+		canCreate = not v10 or v10.can_create_group == nil or v10.can_create_group,
+		onCreate = onCreate
 	}
 end
 

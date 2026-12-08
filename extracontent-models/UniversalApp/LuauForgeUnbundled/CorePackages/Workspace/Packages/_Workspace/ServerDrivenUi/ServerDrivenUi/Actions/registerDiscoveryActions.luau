@@ -9,13 +9,14 @@ local sduiActionType = SduiCoreSystem.SduiActionType
 local getSduiActionHandlerRegistry = SduiCoreSystem.getSduiActionHandlerRegistry
 
 local fFlagSduiActionsUpdateFiresOwnTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiActionsUpdateFiresOwnTelemetry
-local fFlagSduiCommunitySectionSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiCommunitySectionSupport
 local fFlagSduiChartsSortDetailGenreFilter = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiChartsSortDetailGenreFilter
 local fFlagSduiSearchGuidedPills = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiSearchGuidedPills
 local fFlagSduiAiOverviewEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiAiOverviewEnabled
 local fFlagSduiPinShortcutAction = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagSduiPinShortcutAction
 local fFlagLuaAppSduiHomePageSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiHomePageSupport
 local fFlagLuaAppSduiGameTileFeedback = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiGameTileFeedback
+
+local fFlagLuaAppNotInterestedTileFeedbackButton = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppNotInterestedTileFeedbackButton
 local fFlagAXOwnMarketplaceTryOnAction = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagAXOwnMarketplaceTryOnAction
 
 local function registerDiscoveryActions()
@@ -181,6 +182,12 @@ local function registerDiscoveryActions()
 			end,
 			skipUnifiedLogging = true
 		} or nil,
+		[sduiActionType.OpenGameNotInterestedFeedback] = fFlagLuaAppSduiGameTileFeedback and fFlagLuaAppNotInterestedTileFeedbackButton and {
+			lazyHandler = function()
+				return require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Actions/SduiOpenGameNotInterestedFeedbackAction")
+			end,
+			skipUnifiedLogging = true
+		} or nil,
 		[sduiActionType.OpenMarketplaceTryOn] = not fFlagAXOwnMarketplaceTryOnAction and {
 			lazyHandler = function()
 				return require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/AvatarExperienceAnalytics").getSduiOpenMarketplaceTryOnAction()
@@ -318,12 +325,6 @@ local function registerDiscoveryActions()
 		[sduiActionType.PinExperienceShortcut] = fFlagSduiPinShortcutAction and {
 			lazyHandler = function()
 				return require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Actions/SduiPinShortcutAction")
-			end,
-			skipUnifiedLogging = false
-		} or nil,
-		[sduiActionType.JoinCommunity] = fFlagSduiCommunitySectionSupport and {
-			lazyHandler = function()
-				return require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/ServerDrivenUi/Actions/SduiJoinCommunityAction")
 			end,
 			skipUnifiedLogging = false
 		} or nil

@@ -44,6 +44,8 @@ local SharedFlags11 = require(parent.SharedFlags)
 local FFlagLuaAppSduiSearchResultsVideoPreview = SharedFlags11.FFlagLuaAppSduiSearchResultsVideoPreview
 local SharedFlags12 = require(parent.SharedFlags)
 local FFlagLuaAppDiscoveryMomentVideoTelemetry = SharedFlags12.FFlagLuaAppDiscoveryMomentVideoTelemetry
+local SharedFlags13 = require(parent.SharedFlags)
+local FFlagUserLibrary = SharedFlags13.FFlagUserLibrary
 
 local v = FFlagLuaAppMigrateGameEventsTelemetryService and {
 	eventName = "gameImpressions",
@@ -477,53 +479,103 @@ if FFlagTraversalHistoryDiscoveryTelemetry then
 	inExpHistoryPage = strictInterface6(v11)
 end
 
-local v11 = { [AppPage.Home] = v4, [AppPage.Games] = v4 }
+local strictInterface6 = t.strictInterface
+local v11 = {
+	universeIds = t.string,
+	rootPlaceIds = t.string,
+	absPositions = t.string,
+	topicDataPositions = t.string,
+	locale = t.string,
+	gameSetTypeId = t.string,
+	sortPos = t.number,
+	tileTypes = t.optional(t.string),
+	tileBadgeContexts = t.optional(t.string),
+	componentType = t.optional(t.string),
+	rows = t.optional(t.string),
+	rowsOnPage = t.optional(t.string),
+	positionsInRows = t.optional(t.string),
+	analyticsData = t.optional(t.table),
+	mobileAdvertisingId = 0,
+	hasSponsoredContent = 0
+}
+local mobileAdvertisingId6
+
+if FFlagLuaAppGameImpressionsMobileAdsId then
+	mobileAdvertisingId6 = t.optional(t.string)
+end
+
+v11.mobileAdvertisingId = mobileAdvertisingId6
+local hasSponsoredContent6
+
+if FFlagLuaAppGameImpressionsAddUnifiedFields then
+	hasSponsoredContent6 = t.optional(t.boolean)
+end
+
+v11.hasSponsoredContent = hasSponsoredContent6
+local v12 = strictInterface6(v11)
+
+local v13 = { [AppPage.Home] = v4, [AppPage.Games] = v4 }
 local Campaign = AppPage.Campaign
-local v12
+local v14
 
 if FFlagAppIaHomeCampaignSubTab then
-	v12 = v4
+	v14 = v4
 end
 
-v11[Campaign] = v12
+v13[Campaign] = v14
 local SduiLandingPage = AppPage.SduiLandingPage
-local v13
+local v15
 
 if FFlagLuaAppSduiLandingPageEnabled then
-	v13 = v4
+	v15 = v4
 end
 
-v11[SduiLandingPage] = v13
+v13[SduiLandingPage] = v15
 
+local UserLibrary = AppPage.UserLibrary
+local v16
+
+if FFlagUserLibrary then
+	v16 = v12
+end
+
+v13[UserLibrary] = v16
+local UserLibraryCollection = AppPage.UserLibraryCollection
+
+if not FFlagUserLibrary then
+	v12 = nil
+end
+
+v13[UserLibraryCollection] = v12
 local Build = AppPage.Build
 
 if not FFlagBuildInspirationTab then
 	v4 = nil
 end
 
-v11[Build] = v4
-v11[AppPage.SearchPage] = v7
-v11[AppPage.SearchLandingPage] = v10
-v11.recommended = recommended
-v11.Deeplink = deeplink
-v11.InExpHistoryPage = inExpHistoryPage
+v13[Build] = v4
+v13[AppPage.SearchPage] = v7
+v13[AppPage.SearchLandingPage] = v10
+v13.recommended = recommended
+v13.Deeplink = deeplink
+v13.InExpHistoryPage = inExpHistoryPage
 
 return function(object, eventContext, customFields)
-	local v14
+	local v17
 
 	if customFields.seeAllFlag and (eventContext == AppPage.Home or eventContext == AppPage.Games) then
-		v14 = deeplink
+		v17 = deeplink
 	elseif FFlagAppIaHomeCampaignSubTab and customFields.seeAllFlag and eventContext == AppPage.Campaign then
-		v14 = deeplink
+		v17 = deeplink
 	else
-		v14 = v11[eventContext]
+		v17 = v13[eventContext]
 	end
 
-	if v14 then
-		local v15, v16 = v14(customFields)
+	if v17 then
+		local v18, v19 = v17(customFields)
 
-		if not v15 then
-			DiscoveryEventErrorLogger.reportError("GameImpressionsEventInvalidInterface", v16)
+		if not v18 then
+			DiscoveryEventErrorLogger.reportError("GameImpressionsEventInvalidInterface", v19)
 		end
 	else
 		DiscoveryEventErrorLogger.reportError(

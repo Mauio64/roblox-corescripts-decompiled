@@ -98,6 +98,7 @@ local function MyCreationsTab(props)
 
 	local v17 = {
 		creatorAgentChatStore = props.creatorAgentChatStore,
+		unreadStore = props.unreadStore,
 		creatorGroupsStore = props.creatorGroupsStore,
 		configurationStore = props.configurationStore,
 		searchStore = props.searchStore,
@@ -257,6 +258,7 @@ local function MyCreationsTab(props)
 				retryLoadMore = retryLoadMore,
 				loadError = loadError,
 				onOpenChat = 0,
+				onRowOpened = 0,
 				onOpenConfigurationPage = 0,
 				leadingItems = 0,
 				firstResultLayoutOrder = 2,
@@ -269,6 +271,7 @@ local function MyCreationsTab(props)
 
 			v26.onOpenChat = v21
 
+			v26.onRowOpened = v19.acknowledgeGame
 			v26.onOpenConfigurationPage = props.onOpenConfigurationPage
 			v26.leadingItems = v24
 			children.ExperienceList = createElement(ExperienceResultsList, v26)

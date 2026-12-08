@@ -32,7 +32,7 @@ local PartyChatDialogNudgeConfig = {}
 PartyChatDialogNudgeConfig.configName = "PartyChatDialogNudge"
 
 function PartyChatDialogNudgeConfig.shouldTriggerVisualTreatment(data): boolean
-	return data.type == Constants.NotificationDialogType.ChatNudge
+	return data.type == Constants.NotificationDialogType.Nudge
 		and data.modalType == Constants.NotificationModalType.Dialog
 		and data.abuseVector == Constants.AbuseVectorType.PartyChat
 end
@@ -42,7 +42,7 @@ function PartyChatDialogNudgeConfig.shouldTriggerBehavioralTreatment(data)
 
 	if fFlagAppChatReactiveFeatureRestrictions then
 		if
-			data.type == Constants.NotificationDialogType.ChatNudge
+			data.type == Constants.NotificationDialogType.Nudge
 			and data.modalType == Constants.NotificationModalType.Dialog
 			and data.abuseVector == Constants.AbuseVectorType.PartyChat
 		then
@@ -56,7 +56,7 @@ function PartyChatDialogNudgeConfig.shouldTriggerBehavioralTreatment(data)
 end
 
 function PartyChatDialogNudgeConfig.shouldTriggerEventReceived(data): boolean
-	return data.type == Constants.NotificationDialogType.ChatNudge
+	return data.type == Constants.NotificationDialogType.Nudge
 		and data.modalType == Constants.NotificationModalType.Dialog
 		and data.abuseVector == Constants.AbuseVectorType.PartyChat
 end

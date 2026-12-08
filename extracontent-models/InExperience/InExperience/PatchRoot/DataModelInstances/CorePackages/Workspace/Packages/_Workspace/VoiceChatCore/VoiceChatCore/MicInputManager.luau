@@ -26,6 +26,13 @@ local GetFFlagMicConsumerRegistry = require(Flags.GetFFlagMicConsumerRegistry)
 local FFlagMicSyncVoiceDeviceAcrossRejoin = require(Flags.FFlagMicSyncVoiceDeviceAcrossRejoin)
 local FFlagMicPermissionCheckOnConsumerUnmute = require(Flags.FFlagMicPermissionCheckOnConsumerUnmute)
 local FFlagMicRegistryIgnoreDefaultVoiceDevice = require(Flags.FFlagMicRegistryIgnoreDefaultVoiceDevice)
+local FFlagMicPrivacyToastWithVoiceChat = require(Flags.FFlagMicPrivacyToastWithVoiceChat)
+local SharedFlags5 = require(parent.SharedFlags)
+local FFlagAgeCheckJoinIntentUnmutes = SharedFlags5.FFlagAgeCheckJoinIntentUnmutes
+local SharedFlags6 = require(parent.SharedFlags)
+local FFlagHideMicWhileJoinVoiceShown = SharedFlags6.FFlagHideMicWhileJoinVoiceShown
+local FFlagFindVoiceChatDeviceByTag = require(Flags.FFlagFindVoiceChatDeviceByTag)
+local Utils = require(script.Parent.Utils)
 
 local PERMISSION_STATE = Constants.PERMISSION_STATE
 local MIN_VOICE_CHAT_API_VERSION_LOCAL_MIC_ACTIVITY = Constants.MIN_VOICE_CHAT_API_VERSION_LOCAL_MIC_ACTIVITY
@@ -178,6 +185,10 @@ function MicInputManager:SetMicActive(flag: boolean, context: string?)
 	else
 		self.talkingChanged:Fire(self.isTalking)
 		self.callbacks.emitOnShowDataConsentToast()
+
+		if FFlagMicPrivacyToastWithVoiceChat and GetFFlagMicConsumerRegistry() then
+			self:_showPrivacyToastIfNonVoiceMicLive()
+		end
 	end
 
 	if context then
@@ -317,11 +328,21 @@ function MicInputManager:SetupEarlyAudioDeviceGuard()
 	end
 end
 
-function MicInputManager.SetAndSyncActive(p, p2, active: boolean)
-	p2.Active = active
-	local sendMuteEvent = p.callbacks.getSendMuteEvent()
+function MicInputManager:SetAndSyncActive(p, active: boolean)
+	if
+		FFlagHideMicWhileJoinVoiceShown
+		and active
+		and GetFFlagMicConsumerRegistry()
+		and not self._micIndicatorReady
+		and p.Player == Players.LocalPlayer
+	then
+		active = false
+	end
 
-	if sendMuteEvent and p2.Player == Players.LocalPlayer then
+	p.Active = active
+	local sendMuteEvent = self.callbacks.getSendMuteEvent()
+
+	if sendMuteEvent and p.Player == Players.LocalPlayer then
 		sendMuteEvent:FireServer(active)
 	end
 end
@@ -478,6 +499,10 @@ function MicInputManager:RegisterConsumer(data): boolean
 			end
 		end
 
+		if FFlagMicPrivacyToastWithVoiceChat then
+			self:_showPrivacyToastIfNonVoiceMicLive()
+		end
+
 		self.log:trace("Consumer registered: {} type={} count={}", data.id, data.consumerType, self._consumerCount)
 		self:_assertDeviceStateConsistency()
 		return true
@@ -516,6 +541,10 @@ function MicInputManager:UnregisterConsumer(p: string, flag: boolean?)
 		self.localMuted = nil
 		self._micIndicatorReady = false
 		self:_stopLevelDetectionTask()
+
+		if FFlagHideMicWhileJoinVoiceShown then
+			self:_setLocalPlayerAudioDevicesActive(false)
+		end
 	end
 
 	if not flag then
@@ -525,29 +554,61 @@ function MicInputManager:UnregisterConsumer(p: string, flag: boolean?)
 	self.log:trace("Consumer unregistered: {} count={}", p, self._consumerCount)
 end
 
-function MicInputManager:SetMicIndicatorReady(micIndicatorReady: boolean)
-	if not GetFFlagMicConsumerRegistry() or self._micIndicatorReady == micIndicatorReady then
+function MicInputManager:_showPrivacyToastIfNonVoiceMicLive()
+	if
+		self._hasShownPrivacyToast
+		or not self.callbacks.emitOnMicFirstUnmutePrivacy
+		or (self.localMuted ~= false or not self._micIndicatorReady)
+	then
 		return
 	end
 
-	self._micIndicatorReady = micIndicatorReady
-	local active = micIndicatorReady and self.localMuted == false
-
 	for _, consumer in self._consumers do
-		if consumer.device and consumer.device.Active ~= active then
-			consumer.device.Active = active
+		if consumer.consumerType ~= "VoiceChat" then
+			self._hasShownPrivacyToast = true
+			self.callbacks.emitOnMicFirstUnmutePrivacy()
+			break
 		end
 	end
+end
 
-	if
-		FFlagMicSyncVoiceDeviceAcrossRejoin
-		and VoiceChatService.UseNewAudioApi
-		and self._activeConsumerType == "VoiceChat"
-	then
-		self:_syncLocalAudioDeviceActiveToServer()
+function MicInputManager:SetMicIndicatorReady(micIndicatorReady: boolean)
+	if not GetFFlagMicConsumerRegistry() then
+		return
 	end
 
-	self:_assertDeviceStateConsistency()
+	if self._micIndicatorReady == micIndicatorReady then
+		if FFlagHideMicWhileJoinVoiceShown and not micIndicatorReady then
+			self:_setLocalPlayerAudioDevicesActive(false)
+		end
+	else
+		self._micIndicatorReady = micIndicatorReady
+		local active = micIndicatorReady and self.localMuted == false
+
+		for _, consumer in self._consumers do
+			if consumer.device and consumer.device.Active ~= active then
+				consumer.device.Active = active
+			end
+		end
+
+		if FFlagMicPrivacyToastWithVoiceChat and active then
+			self:_showPrivacyToastIfNonVoiceMicLive()
+		end
+
+		if FFlagHideMicWhileJoinVoiceShown and not micIndicatorReady then
+			self:_setLocalPlayerAudioDevicesActive(false)
+		end
+
+		if
+			FFlagMicSyncVoiceDeviceAcrossRejoin
+			and VoiceChatService.UseNewAudioApi
+			and self._activeConsumerType == "VoiceChat"
+		then
+			self:_syncLocalAudioDeviceActiveToServer()
+		end
+
+		self:_assertDeviceStateConsistency()
+	end
 end
 
 function MicInputManager:GetConsumerCount()
@@ -664,7 +725,11 @@ function MicInputManager:_isVoiceChatDevice(device): boolean
 			return true
 		end
 
-		if consumer.device == nil and device.Player == Players.LocalPlayer then
+		if
+			(not FFlagFindVoiceChatDeviceByTag or not Utils.canFindVoiceChatAudioDeviceInputByTag(VoiceChatService) or Utils.isVoiceChatAudioDeviceInput(device))
+			and consumer.device == nil
+			and device.Player == Players.LocalPlayer
+		then
 			consumer.device = device
 			device.Active = self.localMuted == false and self._micIndicatorReady
 			return true
@@ -675,11 +740,22 @@ function MicInputManager:_isVoiceChatDevice(device): boolean
 end
 
 function MicInputManager:_isDeveloperDevice(instance): boolean
-	if
-		isIgnoredAudioInput(instance) -- inferred equivalent call
-		or self:_isVoiceChatDevice(instance)
-		or FFlagMicRegistryIgnoreDefaultVoiceDevice and isLocalDefaultVoiceDevice(instance) -- inferred equivalent call
-	then
+	if isIgnoredAudioInput(instance) or self:_isVoiceChatDevice(instance) then -- inferred equivalent call
+		return false
+	end
+
+	if not FFlagMicRegistryIgnoreDefaultVoiceDevice then
+		return instance.Player == Players.LocalPlayer
+	end
+
+	if FFlagFindVoiceChatDeviceByTag then
+		if
+			Utils.canFindVoiceChatAudioDeviceInputByTag(VoiceChatService)
+			and Utils.isVoiceChatAudioDeviceInput(instance)
+		then
+			return false
+		end
+	elseif isLocalDefaultVoiceDevice(instance) then -- inferred equivalent call
 		return false
 	end
 
@@ -869,7 +945,9 @@ function MicInputManager:SetMicActiveForAllConsumers(flag: boolean, p: string?)
 			end
 		end
 
-		if not v and self.callbacks.emitOnMicFirstUnmutePrivacy then
+		local v2 = not FFlagAgeCheckJoinIntentUnmutes or self._consumerCount > 0
+
+		if not v and v2 and self.callbacks.emitOnMicFirstUnmutePrivacy then
 			self._hasShownPrivacyToast = true
 			self.callbacks.emitOnMicFirstUnmutePrivacy()
 		end

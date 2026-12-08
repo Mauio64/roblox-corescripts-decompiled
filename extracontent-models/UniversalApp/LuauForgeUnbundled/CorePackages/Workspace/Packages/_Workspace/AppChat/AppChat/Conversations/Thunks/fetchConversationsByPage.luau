@@ -4,7 +4,6 @@ local v5 = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/App
 local processConversations = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Conversations/Thunks/processConversations")
 local FFlagAppChatPerfTracking = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatPerfTracking")
 local FFlagAppChatMessageTTIMilestones = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatMessageTTIMilestones")
-local FFlagAppChatConversationStore = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatConversationStore")
 local AppChatPerfTracker = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Telemetry/AppChatPerfTracker")
 local ReceivedPageConversations = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Conversations/Actions/ReceivedPageConversations")
 local RequestPageConversations = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Conversations/Actions/RequestPageConversations")
@@ -28,16 +27,11 @@ return function(value)
 			)
 		end
 
-		if FFlagAppChatConversationStore then
-			object:dispatch(RequestPageConversations())
-		end
+		object:dispatch(RequestPageConversations())
 
 		return object:dispatch(AppChatNetworking.rodux.GetUserConversations.API(value)):tap(function(p2)
 			object:dispatch(processConversations(p2.responseBody.conversations))
-
-			if FFlagAppChatConversationStore then
-				object:dispatch(ReceivedPageConversations())
-			end
+			object:dispatch(ReceivedPageConversations())
 
 			if FFlagAppChatPerfTracking and FFlagAppChatMessageTTIMilestones and value == nil then
 				AppChatPerfTracker.trackMilestone(
@@ -62,10 +56,7 @@ return function(value)
 			v5:debug("No next cursor found")
 			return value, ""
 		end):catch(function(p2)
-			if FFlagAppChatConversationStore then
-				object:dispatch(ReceivedPageConversations())
-			end
-
+			object:dispatch(ReceivedPageConversations())
 			v5:warning("Error in GetUserConversations request. Error: {}", (tostring(p2)))
 		end)
 	end

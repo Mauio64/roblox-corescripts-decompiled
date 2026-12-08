@@ -8,6 +8,7 @@ local FlyoutContentSettings = require(script.Parent.Parent.Config.FlyoutContentS
 local default = LoggingProtocol.default
 
 local defineFastFlag = game:DefineFastFlag("FlyoutRemoveAddSessionInfo", false)
+local defineFastFlag2 = game:DefineFastFlag("FlyoutRemoveLegacyMoreGridItemClick", false)
 
 local v = {
 	eventName = "coreui_flyout_side_panel_open",
@@ -148,7 +149,10 @@ end
 function FlyoutAnalytics.sendMoreLegacyAndFlyoutItemClickEvent(object, value, localUserId, url)
 	local integrationId = checkEventNameMappings(value) -- inferred equivalent call
 	onFlyoutContentItemClicked({ integrationId = integrationId, source = "click" }) -- inferred equivalent call
-	sendMoreGridItemClickEvent_legacy(object, integrationId, localUserId, url) -- inferred equivalent call
+
+	if not defineFastFlag2 then
+		sendMoreGridItemClickEvent_legacy(object, integrationId, localUserId, url) -- inferred equivalent call
+	end
 end
 
 function FlyoutAnalytics.sendPageLoadEvent(object, p: string?)

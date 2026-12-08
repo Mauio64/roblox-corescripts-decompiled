@@ -19,7 +19,6 @@ local setCurrentToastMessage = require("@game/CorePackages/Workspace/Packages/_W
 local TextKeys = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/TextKeys")
 
 local fFlagEnableFontStylisticAlternativesOnSocialScreens = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableFontStylisticAlternativesOnSocialScreens
-local fFlagAddPlatformNameToProfileHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagAddPlatformNameToProfileHeader
 local fFlagEnableBlackbirdCheck = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableBlackbirdCheck
 local fFlagDisableCopyUsernameOnConsole = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagDisableCopyUsernameOnConsole
 local fFlagEnableUserRecentActivityEntryPoint = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagEnableUserRecentActivityEntryPoint
@@ -27,117 +26,118 @@ local Responsive = require("@game/CorePackages/Workspace/Packages/_Workspace/Pro
 local appPage = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/RobloxAppEnums").AppPage
 local useNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Navigation").useNavigation
 
+local fFlagProfilePlatformUniformIdentityBadgeSize = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfilePlatformUniformIdentityBadgeSize
+local fFlagTrustedFriendStarEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagTrustedFriendStarEnabled
+
 local useIsRobloxSubscriber = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/UserProfiles").Hooks.useIsRobloxSubscriber
 
 local getBuilderIconForCurrentPlatform = Foundation.Utility.getBuilderIconForCurrentPlatform
 
 local function AvatarHeadshotComponent(props)
 	local v5 = useTokens()
-	local v6, v7 = useDynamicSizeMargin()
-	local v8 = useLocalUserId()
+	local v6 = fFlagTrustedFriendStarEnabled and props.showInsignia == true
+	local v7, v8 = useDynamicSizeMargin()
+	local v9 = useLocalUserId()
 
 	local userId = props.userId
-	local v9 = userId == tostring(v8)
-	local v10
+	local v10 = userId == tostring(v9)
+	local v11
 
-	if not (v9 or not props.userPresenceType) then
-		v10 = convertToFoundationPresenceEnum(props.userPresenceType)
+	if not (v10 or not props.userPresenceType) then
+		v11 = convertToFoundationPresenceEnum(props.userPresenceType)
 	end
 
-	local v11
+	local v12
 
 	if props.username and props.username ~= "" then
 		if fFlagEnableFontStylisticAlternativesOnSocialScreens then
-			v11 = `<font features="zero, ss03">@{props.username}</font>`
+			v12 = `<font features="zero, ss03">@{props.username}</font>`
 		else
-			v11 = "@" .. props.username
+			v12 = "@" .. props.username
 		end
 	else
-		v11 = ""
+		v12 = ""
 	end
 
-	local v12 = useDispatch()
-	local v13 = useLocalization({
+	local v13 = useDispatch()
+	local v14 = useLocalization({
 		usernameCopied = TextKeys.UsernameCopied,
 		viewRecentActivity = TextKeys.ViewRecentActivity
 	})
 
-	local v14 = React.useMemo(function()
-		if fFlagAddPlatformNameToProfileHeader then
-			return (getBuilderIconForCurrentPlatform())
-		end
-
-		return nil
+	local v15 = React.useMemo(function()
+		return getBuilderIconForCurrentPlatform()
 	end, {})
 
-	local v15 = if fFlagEnableBlackbirdCheck then useIsRobloxSubscriber(userId) else nil
-	local v16
+	local v16 = if fFlagEnableBlackbirdCheck then useIsRobloxSubscriber(userId) else nil
+	local v17
 
 	if fFlagDisableCopyUsernameOnConsole then
-		v16 = Responsive.usePreferredInput() == Responsive.Input.Directional
+		v17 = Responsive.usePreferredInput() == Responsive.Input.Directional
 	else
-		v16 = false
+		v17 = false
 	end
 
-	local v17 = if fFlagEnableUserRecentActivityEntryPoint then useCurrentProfileFriendStatus() else nil
-	local v18
+	local v18 = if fFlagEnableUserRecentActivityEntryPoint then useCurrentProfileFriendStatus() else nil
+	local v19
 
 	if fFlagEnableUserRecentActivityEntryPoint then
-		v18 = v9 or v17 == Enums.FriendStatus.Friends
+		v19 = v10 or v18 == Enums.FriendStatus.Friends
 	else
-		v18 = false
+		v19 = false
 	end
 
-	local v19 = if fFlagEnableUserRecentActivityEntryPoint then useNavigation() else nil
-	local v20
+	local v20 = if fFlagEnableUserRecentActivityEntryPoint then useNavigation() else nil
+	local v21
 
 	if fFlagEnableUserRecentActivityEntryPoint then
-		v20 = React.useCallback(function()
-			v19.navigate(appPage.UserRecentActivity, {
+		v21 = React.useCallback(function()
+			v20.navigate(appPage.UserRecentActivity, {
 				userId = props.userId,
 				primaryName = props.primaryName
 			})
-		end, { v19, props.userId, props.primaryName })
+		end, { v20, props.userId, props.primaryName })
 	end
 
-	local v21 = React.useCallback(function()
+	local v22 = React.useCallback(function()
 		default:setClipboardText({
 			context = contexts.ProfileCard,
 			text = props.username
 		})
 
-		v12(setCurrentToastMessage({
-			toastMessage = v13.usernameCopied,
+		v13(setCurrentToastMessage({
+			toastMessage = v14.usernameCopied,
 			isLocalized = true,
 			toastIcon = iconsactionseditcopy
 		}))
 	end)
 
 	local createElement = React.createElement
-	local v23 = {
+	local v24 = {
 		Size = UDim2.new(1, 0, 0, Constants.AVATAR_HEADSHOT_HEIGHT),
 		Position = UDim2.new(0, 0, 0, -(Constants.AVATAR_HEADSHOT_HEIGHT / 2) - v5.Gap.Large),
 		LayoutOrder = props.layoutOrder,
 		BackgroundTransparency = 1,
-		[React.Change.AbsoluteSize] = v7
+		[React.Change.AbsoluteSize] = v8
 	}
-	local v24 = {
+	local v25 = {
 		UIPadding = React.createElement("UIPadding", {
-			PaddingLeft = UDim.new(0, v6),
-			PaddingRight = UDim.new(0, v6)
+			PaddingLeft = UDim.new(0, v7),
+			PaddingRight = UDim.new(0, v7)
 		}),
 		UserTile = 0
 	}
 
 	local createElement2 = React.createElement
-	local v26 = {
+	local v27 = {
 		layoutOrder = 1,
 		userId = props.userId,
 		title = props.primaryName,
 		isVerified = props.isVerified,
 		isPremium = props.isPremium,
 		isRobloxAdmin = props.isRobloxAdmin,
-		subtitle = v11,
+		badgeSize = 0,
+		subtitle = 0,
 		contextualInfo = 0,
 		contextualInfoIcon = 0,
 		layoutMode = 0,
@@ -148,43 +148,45 @@ local function AvatarHeadshotComponent(props)
 		trustedConnectionIndicatorEnabled = true,
 		isRobloxSubscriber = 0,
 		extraInfo = 0,
-		onExtraInfoClicked = 0
+		onExtraInfoClicked = 0,
+		showInsignia = 0,
+		showTrustedLabel = 0
 	}
 
-	local v27 = if fFlagAddPlatformNameToProfileHeader then props.platformName else nil
-	v26.contextualInfo = v27
+	local v28 = if fFlagProfilePlatformUniformIdentityBadgeSize or v6 then Foundation.Enums.IconSize.Medium else nil
+	v27.badgeSize = v28
 
-	if not fFlagAddPlatformNameToProfileHeader then
-		v14 = nil
+	v27.subtitle = v12
+	v27.contextualInfo = props.platformName
+	v27.contextualInfoIcon = v15
+	v27.layoutMode = layoutMode.wide
+	v27.userPresenceType = v11
+	v27.titleStyle = v5.Typography.HeadingSmall
+	v27.subtitleStyle = v5.Typography.BodyMedium
+
+	if v17 then
+		v22 = nil
 	end
 
-	v26.contextualInfoIcon = v14
-	v26.layoutMode = layoutMode.wide
-	v26.userPresenceType = v10
-	v26.titleStyle = v5.Typography.HeadingSmall
-	v26.subtitleStyle = v5.Typography.BodyMedium
+	v27.onSubtitleClicked = v22
 
-	if v16 then
+	if not fFlagEnableBlackbirdCheck then
+		v16 = nil
+	end
+
+	v27.isRobloxSubscriber = v16
+	local v29 = if v19 then v14.viewRecentActivity else nil
+	v27.extraInfo = v29
+
+	if not v19 then
 		v21 = nil
 	end
 
-	v26.onSubtitleClicked = v21
-
-	if not fFlagEnableBlackbirdCheck then
-		v15 = nil
-	end
-
-	v26.isRobloxSubscriber = v15
-	local v28 = if v18 then v13.viewRecentActivity else nil
-	v26.extraInfo = v28
-
-	if not v18 then
-		v20 = nil
-	end
-
-	v26.onExtraInfoClicked = v20
-	v24.UserTile = createElement2(userTile, v26)
-	return createElement("Frame", v23, v24)
+	v27.onExtraInfoClicked = v21
+	v27.showInsignia = v6 and true or nil
+	v27.showTrustedLabel = if v6 then false else nil
+	v25.UserTile = createElement2(userTile, v27)
+	return createElement("Frame", v24, v25)
 end
 
 return AvatarHeadshotComponent

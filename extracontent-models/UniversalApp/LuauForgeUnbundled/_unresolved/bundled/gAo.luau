@@ -1,1 +1,7 @@
-return require("@game/CorePackages/Workspace/Packages/AuthCommon").Components.DisclaimerLinks
+require("@luauforge/bundled/gwp")
+
+require("@luauforge/bundled/gwi")
+require("@luauforge/bundled/gvW")
+require("@luauforge/bundled/gwg")
+
+return {}

@@ -4,7 +4,6 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/LinkingProtocol/Messag
 local Promise = require("@game/CorePackages/Workspace/Packages/_Workspace/LinkingProtocol/Promise")
 
 local getFFlagEnableToSwitchToSettingsAppWithRouteLua = require("@game/CorePackages/Workspace/Packages/_Workspace/LinkingProtocol/LinkingProtocol/Flags/getFFlagEnableToSwitchToSettingsAppWithRouteLua")
-local getFFlagEnableAdConsentAttribution = require("@game/CorePackages/Workspace/Packages/_Workspace/LinkingProtocol/LinkingProtocol/Flags/getFFlagEnableAdConsentAttribution")
 
 require("@game/CorePackages/Workspace/Packages/_Workspace/LinkingProtocol/LinkingProtocol/LinkingProtocolTypes")
 local DeepLinkSource = require("@game/CorePackages/Workspace/Packages/_Workspace/LinkingProtocol/LinkingProtocol/Enums/DeepLinkSource")
@@ -67,10 +66,6 @@ function class:detectDeeplinkIntent(p3)
 end
 
 function class:adConsentResolved(p3)
-	if not getFFlagEnableAdConsentAttribution() then
-		return
-	end
-
 	MessageBusService:Publish("Linking.adConsentResolved", p3)
 end
 

@@ -1,0 +1,3 @@
+return game:DefineFastFlag("FriendsCallingBugBashReport", false)
+	and game:GetEngineFeature("CallingServiceEnabled")
+	and game:GetEngineFeature("LogReporterMultipleLogs")

@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/AuthenticationStatus/AuthenticationStatus"))
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/UIBlox/UIBlox"))

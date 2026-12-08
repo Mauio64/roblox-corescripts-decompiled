@@ -1,7 +1,7 @@
 local RequestType = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Enums/RequestType")
 
-function LUAUFORGE_MODULE_GLOBALS_bmN_isMultiItemPurchase(p2): boolean
+function LUAUWEAVE_MODULE_GLOBALS_bon_isMultiItemPurchase(p2): boolean
 	return p2 == RequestType.Look
 end
 
-return LUAUFORGE_MODULE_GLOBALS_bmN_isMultiItemPurchase
+return LUAUWEAVE_MODULE_GLOBALS_bon_isMultiItemPurchase

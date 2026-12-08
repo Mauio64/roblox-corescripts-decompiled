@@ -1,118 +1,138 @@
-local CoreGui = game:GetService("CoreGui")
-local CorePackages = game:GetService("CorePackages")
+local VRService = game:GetService("VRService")
 
-local React = require(CorePackages.Packages.React)
-local Roact = require(CorePackages.Packages.Roact)
-local UIBlox = require(CorePackages.Packages.UIBlox)
-local Foundation = require(CorePackages.Packages.Foundation)
+local module = require("@luauforge/deferred/gQQ")
+local useCallback = module.useCallback
+local useEffect = module.useEffect
+local useMemo = module.useMemo
+local useRef = module.useRef
+local useState = module.useState
 
-local useStyle = UIBlox.Core.Style.useStyle
+local module2 = require("@luauforge/deferred/gQR")
+local button = module2.Button
+local buttonSize = module2.Enums.ButtonSize
+local buttonVariant = module2.Enums.ButtonVariant
+local iconButton = module2.IconButton
+local iconName = module2.Enums.IconName
+local overlayProvider = module2.OverlayProvider
+local popoverSide = module2.Enums.PopoverSide
+local popoverAlign = module2.Enums.PopoverAlign
+local popover = module2.Popover
+local radius = module2.Enums.Radius
+local useTokens = module2.Hooks.useTokens
+local view = module2.View
 
-local AvatarExperienceNavigation = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation")
-local avatarScreen = AvatarExperienceNavigation.Enums.AvatarScreen
-local useAvatarRoute = AvatarExperienceNavigation.AvatarRoute.Hooks.useAvatarRoute
-local panel3D = UIBlox.Core.VR.Panel3D
+local module3 = require("@luauforge/deferred/gRW")
+local focusNavigableSurfaceIdentifierEnum = module3.FocusNavigableSurfaceIdentifierEnum
+local focusNavigationEventNameEnum = module3.FocusNavigationEventNameEnum
+local useAppFocusRoot = module3.useAppFocusRoot
 
-local avatarScreenProperties = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").AvatarRoute.AvatarScreenProperties
-local module2 = require("@luauforge/bundled/fIO")
-local module3 = require("@luauforge/bundled/gSd")
-local module4 = require("@luauforge/bundled/dXd")
-local roundedCornersFrame = require("@luauforge/bundled/fPz").RoundedCornersFrame
-local fFlagAXFixAvatarScreenVR = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXFixAvatarScreenVR
+local module4 = require("@luauforge/deferred/gRY")
+local module5 = require("@luauforge/deferred/gSa")
+require("@luauforge/deferred/gRX")
+local module6 = require("@luauforge/deferred/gSx")
+local useNotApprovedPageContext = require("@luauforge/deferred/gRh").useNotApprovedPageContext
 
-local overlayProvider = Foundation.OverlayProvider
+local function HeaderPopoverMenu(p2)
+	local v5 = useTokens()
+	local translations = useNotApprovedPageContext().translations
 
-local v5 = fFlagAXFixAvatarScreenVR
-	and {
-		Left = "Left_SurfaceGui",
-		Right = "Right_SurfaceGui",
-		Center = "Center_SurfaceGui",
-		None = "Left_SurfaceGui"
-	}
-	or nil
+	local state, setState = useState(false)
+	local state2, setState2 = useState(false)
+	local v6 = module6(setState, p2.LogoutThunk)
 
-local function getZOffset(p2, panelPlacement)
-	local v6 = {}
+	local v7 = useRef(nil)
+	local v8 = if VRService.VREnabled then module4() else nil
 
-	for k, v7 in p2.previousPages or {} do
-		local vrPanelPlacement = avatarScreenProperties[v7.name].VRPanelPlacement
+	local v9 = useMemo(function()
+		local v10 = {}
+		v10[focusNavigationEventNameEnum.NavigateBack] = {
+			handler = module5.onRelease(function(p3)
+				p3.cancelled = true
+				setState2(false)
+			end)
+		}
 
-		local v8 = vrPanelPlacement == "None" and "Left" or vrPanelPlacement or "Left"
-		v6[v8] = (v6[v8] or 0) + 1
-	end
+		return v10
+	end, { setState2 })
 
-	local v7 = v6[panelPlacement] or 0
-
-	if p2.isOverlayVisible then
-		v7 += 1
-	end
-
-	return (Vector3.new(0, 0, v7 * module4.VR.SPACE_BETWEEN_STACKED_PANELS))
-end
-
-return function(props)
-	local v6 = useAvatarRoute()
-	local v7 = useStyle()
-
-	local v8 = module4.VR.PanelInfo[props.panelPlacement or "Left"]
-
-	if props.panelPlacement == "None" then
-		return React.createElement(
-			"Frame",
-			{
-				Size = UDim2.fromScale(1, 1),
-				BackgroundTransparency = 1,
-				ClipsDescendants = false,
-				BorderSizePixel = 0
-			},
-			props[Roact.Children]
-		)
-	end
-
-	local v9 = React.useMemo(function()
-		return getZOffset(v6, props.panelPlacement)
-	end, {})
-	local element = React.createElement(module2.Consumer, {
-		render = function(p2)
-			return Roact.createElement(module3.Consumer, {
-				render = function(p3)
-					local createElement = React.createElement
-
-					local v11 = {
-						hidden = not p3 or props.visible == false or p2 ~= avatarScreen.AvatarExperienceRoot,
-						partSize = v8.PartSize,
-						offset = v8.Offset + v9,
-						virtualScreenSize = v8.VirtualScreenSize,
-						panelName = props.panelPlacement
-					}
-
-					local v12 = if props.roundedCornersFrame then React.createElement(
-						roundedCornersFrame,
-						{
-							cornerRadius = 10,
-							backgroundColor = v7.Theme.BackgroundDefault.Color,
-							backgroundTransparency = 0
-						},
-						props[Roact.Children]
-					) else props[Roact.Children]
-					return createElement(panel3D, v11, v12)
-				end
-			})
-		end
+	local v10 = useAppFocusRoot({
+		surfaceIdentifier = focusNavigableSurfaceIdentifierEnum.ContextualMenu,
+		isFocusable = state2,
+		customEventHandlers = v9
 	})
 
-	if not fFlagAXFixAvatarScreenVR then
-		return element
-	end
+	local v11 = useCallback(function(current)
+		v7.current = current
 
-	local luaAppScreenGui = CoreGui:WaitForChild("LuaAppScreenGui", 5)
+		if type(v10) == "function" then
+			v10(current)
+		end
+	end, { v10 })
 
-	local child = luaAppScreenGui
-		and luaAppScreenGui:FindFirstChild(v5[props.panelPlacement or "Left"], true)
+	useEffect(function()
+		if v7 and v7.current then
+			v7.current.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
+			v7.current.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
+			v7.current.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
+			v7.current.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
+			v7.current.SelectionGroup = true
+		end
+	end, { state2 })
 
-	if child then
-		return React.createElement(overlayProvider, { gui = child }, element)
-	end
+	local v12 = useCallback(function()
+		setState2(function(p3): boolean
+			return not p3
+		end)
+	end, {})
 
-	return element
+	local v13 = useCallback(function()
+		setState2(false)
+	end, {})
+
+	local v14 = useCallback(function()
+		v13()
+		v6()
+	end, { v6, v13 })
+
+	return module.createElement(overlayProvider, { gui = v8 }, {
+		PopoverMenu = module.createElement(popover.Root, { isOpen = state2 }, {
+			Anchor = module.createElement(popover.Anchor, nil, {
+				MenuButton = module.createElement(iconButton, {
+					icon = iconName.ThreeDotsVertical,
+					variant = buttonVariant.Utility,
+					onActivated = v12,
+					size = buttonSize.Medium,
+					testId = "header-menu-button"
+				})
+			}),
+			Content = module.createElement(popover.Content, {
+				side = { position = popoverSide.Bottom, offset = v5.Padding.Small },
+				align = popoverAlign.End,
+				backgroundStyle = v5.Color.Surface.Surface_100,
+				radius = radius.Medium,
+				hasArrow = false,
+				onPressedOutside = v13
+			}, {
+				MenuContent = module.createElement(
+					view,
+					{
+						tag = "auto-xy radius-medium bg-surface-100 stroke-standard stroke-default padding-small",
+						ref = v11
+					},
+					{
+						LogoutButton = module.createElement(button, {
+							text = translations.logoutButton,
+							onActivated = v14,
+							isDisabled = state,
+							isLoading = state,
+							variant = buttonVariant.Utility,
+							size = buttonSize.Small
+						})
+					}
+				)
+			})
+		})
+	})
 end
+
+return module.memo(HeaderPopoverMenu)

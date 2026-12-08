@@ -1,5 +1,3 @@
-local fFlagMomentsCreationBackCta = require("@game/CorePackages/Workspace/Packages/_Workspace/MomentsCreation/MomentsCommon").Flags.FFlagMomentsCreationBackCta
-
 local v5 = {
 	CommunityStandardsText = "Feature.Moments.Description.CommunityStandards",
 	CreationTooltip = "Feature.Moments.Disclaimer.EveryoneMoments",
@@ -35,8 +33,8 @@ local v5 = {
 	PublishingAllowComments = "Feature.Moments.Label.AllowComments",
 	PublishingCtaContinue = "Feature.Moments.Action.Continue",
 	PublishingCtaPrimary = "Feature.Moments.Action.Post",
-	PublishingCtaReturn = fFlagMomentsCreationBackCta and "Feature.Moments.Action.Back" or "Feature.Moments.Action.Return",
-	PublishingCtaSecondary = fFlagMomentsCreationBackCta and "Feature.Moments.Action.Back" or "Feature.Moments.Action.ReturnToEditing",
+	PublishingCtaReturn = "Feature.Moments.Action.Back",
+	PublishingCtaSecondary = "Feature.Moments.Action.Back",
 	PublishingDescription = "Feature.Moments.Description.PublishMoment",
 	StayFriendlyModeration = "Feature.Moments.Label.StayFriendlyModeration"
 }

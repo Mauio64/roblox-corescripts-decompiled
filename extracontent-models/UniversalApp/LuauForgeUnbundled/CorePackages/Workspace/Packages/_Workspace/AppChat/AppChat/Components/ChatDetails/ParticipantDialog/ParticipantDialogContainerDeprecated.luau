@@ -45,7 +45,7 @@ local v5 = {
 
 local v6 = { skipFetch = true }
 
-function LUAUFORGE_MODULE_GLOBALS_hyF_ParticipantDialogContainerDeprecated(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hHe_ParticipantDialogContainerDeprecated(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 	local v7 = useAppPolicy(function(p3)
 		return p3.getChatViewProfileOption()
@@ -136,4 +136,4 @@ function LUAUFORGE_MODULE_GLOBALS_hyF_ParticipantDialogContainerDeprecated(p2)
 		}) })
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hyF_ParticipantDialogContainerDeprecated)
+return memo(LUAUWEAVE_MODULE_GLOBALS_hHe_ParticipantDialogContainerDeprecated)

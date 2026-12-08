@@ -3,7 +3,7 @@ local useNavigation = require("@game/CorePackages/Workspace/Packages/_Workspace/
 
 local MessageContextMenuContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/MessageInteraction/MessageContextMenuContainer")
 
-function LUAUFORGE_MODULE_GLOBALS_hze_MessageContextMenuScreen()
+function LUAUWEAVE_MODULE_GLOBALS_hHD_MessageContextMenuScreen()
 	local v5 = useNavigation()
 
 	return React.createElement(MessageContextMenuContainer, {
@@ -13,4 +13,4 @@ function LUAUFORGE_MODULE_GLOBALS_hze_MessageContextMenuScreen()
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hze_MessageContextMenuScreen
+return LUAUWEAVE_MODULE_GLOBALS_hHD_MessageContextMenuScreen

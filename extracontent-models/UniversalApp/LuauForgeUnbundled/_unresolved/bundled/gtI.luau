@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/NavigationRodux/NavigationRodux"))
+return (require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Share/shareMomentFromDeepLink"))

@@ -23,9 +23,7 @@ local FFlagClearAccountBlobForPioneerLogin = require(AuthCommon.Flags.FFlagClear
 local PioneerUtils = require(parent.PioneerUtils)
 local isPioneerLaunch = PioneerUtils.isPioneerLaunch
 
-local LoginRequests = {}
-
-function getLoginUrl()
+local function getLoginUrl() -- 6 equivalent calls inferred from this helper
 	return string.format("%sv2/login", Url.AUTH_URL)
 end
 
@@ -38,6 +36,8 @@ local function getAccountBlobForLogin() -- 6 equivalent calls inferred from this
 	return FFlagEnableLuaAccountSwitch and AppStorageUtilities.getAccountBlob() or nil
 end
 
+local LoginRequests = {}
+
 function LoginRequests.logByPasskey(callback, p, password)
 	local jsonEncode = HttpService:JSONEncode({
 		ctype = "Passkey",
@@ -46,7 +46,7 @@ function LoginRequests.logByPasskey(callback, p, password)
 		accountBlob = getAccountBlobForLogin() -- inferred equivalent call
 	})
 
-	return callback(getLoginUrl(), "POST", { postBody = jsonEncode, maxRetryCount = 0 })
+	return callback(getLoginUrl(), "POST", { postBody = jsonEncode, maxRetryCount = 0 }) -- inferred equivalent call
 end
 
 function LoginRequests.logByUsername(callback, cvalue, password, data, p)
@@ -87,7 +87,7 @@ function LoginRequests.logByUsername(callback, cvalue, password, data, p)
 	v.accountBlob = getAccountBlobForLogin() -- inferred equivalent call
 	local jsonEncode = HttpService:JSONEncode(v)
 
-	return callback(getLoginUrl(), "POST", { postBody = jsonEncode, maxRetryCount = 0 })
+	return callback(getLoginUrl(), "POST", { postBody = jsonEncode, maxRetryCount = 0 }) -- inferred equivalent call
 end
 
 function LoginRequests.logByEmail(callback, cvalue, password, data, p, p2)
@@ -130,7 +130,7 @@ function LoginRequests.logByEmail(callback, cvalue, password, data, p, p2)
 	v.accountBlob = getAccountBlobForLogin() -- inferred equivalent call
 	local jsonEncode = HttpService:JSONEncode(v)
 
-	return callback(getLoginUrl(), "POST", { postBody = jsonEncode, maxRetryCount = 0 })
+	return callback(getLoginUrl(), "POST", { postBody = jsonEncode, maxRetryCount = 0 }) -- inferred equivalent call
 end
 
 function LoginRequests.logByPhone(callback, cvalue, password, data, p, p2)
@@ -173,7 +173,7 @@ function LoginRequests.logByPhone(callback, cvalue, password, data, p, p2)
 	v.accountBlob = getAccountBlobForLogin() -- inferred equivalent call
 	local jsonEncode = HttpService:JSONEncode(v)
 
-	return callback(getLoginUrl(), "POST", { postBody = jsonEncode, maxRetryCount = 0 })
+	return callback(getLoginUrl(), "POST", { postBody = jsonEncode, maxRetryCount = 0 }) -- inferred equivalent call
 end
 
 function LoginRequests.loginWithCode(callback, cvalue, password, data, p)
@@ -214,7 +214,7 @@ function LoginRequests.loginWithCode(callback, cvalue, password, data, p)
 	v.accountBlob = getAccountBlobForLogin() -- inferred equivalent call
 	local jsonEncode = HttpService:JSONEncode(v)
 
-	return callback(getLoginUrl(), "POST", { postBody = jsonEncode, maxRetryCount = 0 })
+	return callback(getLoginUrl(), "POST", { postBody = jsonEncode, maxRetryCount = 0 }) -- inferred equivalent call
 end
 
 function LoginRequests.logByOtp(callback, cvalue, password, p, p2)
@@ -234,7 +234,7 @@ function LoginRequests.logByOtp(callback, cvalue, password, p, p2)
 		accountBlob = getAccountBlobForLogin() -- inferred equivalent call
 	})
 
-	return callback(getLoginUrl(), "POST", { postBody = jsonEncode, maxRetryCount = 0 })
+	return callback(getLoginUrl(), "POST", { postBody = jsonEncode, maxRetryCount = 0 }) -- inferred equivalent call
 end
 
 function LoginRequests.singleSignOnLogin(p)

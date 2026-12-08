@@ -1,16 +1,5 @@
-local url = require("@luauforge/bundled/dLs").Url
-local urlBuilder = require("@luauforge/bundled/dLt").UrlBuilder
-
-local defineFastFlag = game:DefineFastFlag("LuaAppEnableCommunityLinksRedirect", false)
-
-return function(p2)
-	if defineFastFlag then
-		return (urlBuilder.new({
-			base = url.APIS_URL,
-			path = "community-links/v1/guilded/{communityId}/join",
-			query = { a = "red" }
-		})({ communityId = p2 }))
-	end
-
-	return "https://guilded.gg/teams/" .. p2 .. "?a=red"
-end
+local CorePackages = game:GetService("CorePackages")
+local Rodux = require(CorePackages.Packages.Rodux)
+return Rodux.makeActionCreator("SetPassesThumbnails", function(p2)
+	return { passesThumbnails = p2 }
+end)

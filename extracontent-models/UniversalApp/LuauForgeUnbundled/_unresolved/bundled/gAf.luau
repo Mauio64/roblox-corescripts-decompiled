@@ -1,5 +1,6 @@
-local authButtonClick = require("@luauforge/bundled/fJb").Events.authButtonClick
-
-return function(p2, p3, p4, p5, p6, p7, p8, p9)
-	authButtonClick(p3, p4, p5, p6, p7, p8, p9)
-end
+return {
+	Components = require("@luauforge/bundled/gAg"),
+	Context = require("@luauforge/bundled/gDH"),
+	Enums = require("@luauforge/bundled/gwf"),
+	Thunks = require("@luauforge/bundled/gvP")
+}

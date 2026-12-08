@@ -1,4 +1,4 @@
-require("@luauforge/bundled/dGl")
+require("@luauforge/bundled/dJq")
 
 local function combineReducers(items)
 	return function(p2, p3, p4)

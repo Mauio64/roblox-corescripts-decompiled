@@ -6,6 +6,7 @@ local Promise = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCo
 local url = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/Http").Url
 local default = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/CredentialsProtocol").CredentialsProtocol.default
 local logger = require("@game/CorePackages/Workspace/Packages/_Workspace/AuthCommon/Loggers").Logger
+local FFlagPasskeyRegistrationTimeoutGuard = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Flags/FFlagPasskeyRegistrationTimeoutGuard")
 
 local PasskeyConstants = require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Common/PasskeyConstants")
 
@@ -52,6 +53,14 @@ local function attemptPreauthPasskeyRegistration(p2, p3)
 			timeout / PasskeyConstants.PASSKEY_TIMEOUT_DURATION
 		):andThen(
 			function(json)
+				if FFlagPasskeyRegistrationTimeoutGuard and json == nil then
+					return Promise.reject({
+						body = "Null result",
+						name = PasskeyConstants.USER_OS_DIALOG_ERROR_NAME,
+						source = PasskeyConstants.CREDENTIALS_PROTOCOL_REGISTER_CREDENTIALS_EMPTY_RESPONSE
+					})
+				end
+
 				local jsonDecode2 = HttpService:JSONDecode(json)
 
 				if jsonDecode2 == nil or next(jsonDecode2) == nil then

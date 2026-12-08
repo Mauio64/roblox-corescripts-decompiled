@@ -14,7 +14,7 @@ local getOverlayStore = require("@game/CorePackages/Workspace/Packages/_Workspac
 local v5 = nil
 local overlay = nil
 
-function LUAUFORGE_MODULE_GLOBALS_cXW_mount()
+function LUAUWEAVE_MODULE_GLOBALS_dad_mount()
 	if not v5 then
 		if not overlay then
 			overlay = Instance.new("Folder")
@@ -37,7 +37,7 @@ function LUAUFORGE_MODULE_GLOBALS_cXW_mount()
 	v5:render(React.createElement(InExpOverlay, { gui = overlay }))
 end
 
-function LUAUFORGE_MODULE_GLOBALS_cXW_unmount()
+function LUAUWEAVE_MODULE_GLOBALS_dad_unmount()
 	if v5 then
 		v5:unmount()
 		ContextActionService:UnbindCoreAction(Constants.OVERLAY_CORE_ACTION_NAME)
@@ -51,9 +51,9 @@ return function()
 
 	v6 = Signals.createEffect(function(p2)
 		if v7.getCurrentOverlayType(p2) then
-			LUAUFORGE_MODULE_GLOBALS_cXW_mount()
+			LUAUWEAVE_MODULE_GLOBALS_dad_mount()
 		else
-			LUAUFORGE_MODULE_GLOBALS_cXW_unmount()
+			LUAUWEAVE_MODULE_GLOBALS_dad_unmount()
 		end
 	end)
 end

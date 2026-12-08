@@ -10,6 +10,7 @@ local FFlagEdpGameLeavePromptsHandlerEnabled = SharedFlags.FFlagEdpGameLeaveProm
 local FFlagEdpOpenPromptsHandlerEnabled = SharedFlags.FFlagEdpOpenPromptsHandlerEnabled
 local FFlagChatPushUpsellPromptsEnabled = SharedFlags.FFlagChatPushUpsellPromptsEnabled
 local FFlagNotificationStreamPromptsHandlerEnabled = SharedFlags.FFlagNotificationStreamPromptsHandlerEnabled
+local FFlagEventRsvpPushUpsellEnabled = SharedFlags.FFlagEventRsvpPushUpsellEnabled
 
 local ServerTriggeredModals = {
 	["jest.config"] = nil,
@@ -107,4 +108,11 @@ if FFlagNotificationStreamPromptsHandlerEnabled then
 end
 
 ServerTriggeredModals.StreamPromptsHandler = streamPromptsHandler
+local registerPromptsTriggerActions
+
+if FFlagEventRsvpPushUpsellEnabled then
+	registerPromptsTriggerActions = require(script.SduiV2.registerPromptsTriggerActions)
+end
+
+ServerTriggeredModals.registerPromptsTriggerActions = registerPromptsTriggerActions
 return ServerTriggeredModals

@@ -1,12 +1,15 @@
 local GameTile = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/GameTile")
 local Localization = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/Localization")
 local SduiCoreSystem = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SduiCoreSystem")
+local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags")
 
 local sduiActionType = SduiCoreSystem.SduiActionType
 local sduiErrorType = SduiCoreSystem.SduiErrors.SduiErrorType
 local activateGameNotInterested = GameTile.activateGameNotInterested
 local getGameTileHiddenStore = GameTile.getGameTileHiddenStore
 local localizeStrings = Localization.localizeStrings
+
+local fFlagLuaAppNotInterestedMobileSnackbar = SharedFlags.FFlagLuaAppNotInterestedMobileSnackbar
 
 local function reportInvalidParam(p2, p3, p4)
 	p2.dependencies.logger.reportError(
@@ -73,6 +76,7 @@ local function SduiSetGameTileNotInterestedAction(p2, p3, p4)
 		dontLikeImage = "Feature.GameDetails.Label.DontLikeImage",
 		inappropriateContent = "Feature.GameDetails.Label.InappropriateContent",
 		somethingElse = "Feature.GameDetails.Label.SomethingElse",
+		suggestLessOften = fFlagLuaAppNotInterestedMobileSnackbar and "Feature.GameDetails.Message.SuggestLessOften" or nil,
 		tooRepetitive = "Feature.GameDetails.Label.TooRepetitive"
 	})
 

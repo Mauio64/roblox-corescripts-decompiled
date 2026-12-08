@@ -138,13 +138,13 @@ function extended:getErrorMessage(data, p3, p4)
 	end
 
 	if p3 == PurchaseErrorType.EconomicRestriction then
-		return LUAUFORGE_MODULE_GLOBALS_beR_formatEconomicRestrictionText(data, p4)
+		return LUAUWEAVE_MODULE_GLOBALS_bgo_formatEconomicRestrictionText(data, p4)
 	end
 
 	return data.unknownText
 end
 
-function LUAUFORGE_MODULE_GLOBALS_beR_formatEconomicRestrictionText(data, p2)
+function LUAUWEAVE_MODULE_GLOBALS_bgo_formatEconomicRestrictionText(data, p2)
 	local timeoutMinutes = p2.timeoutMinutes
 	local violationType = p2.violationType
 	default:logRobloxTelemetryCounter(economicRestrictionsPromptShownCounter, 1, {
@@ -162,7 +162,7 @@ function LUAUFORGE_MODULE_GLOBALS_beR_formatEconomicRestrictionText(data, p2)
 		return data.unknownText
 	end
 
-	local v5 = LUAUFORGE_MODULE_GLOBALS_beR_getEconomicRestrictionViolationLabel(data, violationType)
+	local v5 = LUAUWEAVE_MODULE_GLOBALS_bgo_getEconomicRestrictionViolationLabel(data, violationType)
 	local v6 = math.ceil(timeoutMinutes / 60)
 
 	if v6 >= 24 then
@@ -173,7 +173,7 @@ function LUAUFORGE_MODULE_GLOBALS_beR_formatEconomicRestrictionText(data, p2)
 	return data.economicRestrictionBaseTextHours:gsub("{hour}", (tostring(v6))):gsub("{violation}", v5)
 end
 
-function LUAUFORGE_MODULE_GLOBALS_beR_getEconomicRestrictionViolationLabel(data, p2)
+function LUAUWEAVE_MODULE_GLOBALS_bgo_getEconomicRestrictionViolationLabel(data, p2)
 	if p2 == EconomicRestrictionsViolationType.Chargeback then
 		return data.chargebackViolationLabel
 	end
@@ -219,12 +219,12 @@ function LUAUFORGE_MODULE_GLOBALS_beR_getEconomicRestrictionViolationLabel(data,
 	return ""
 end
 
-function LUAUFORGE_MODULE_GLOBALS_beR_getIsAlreadyOwnedError(p2): boolean
+function LUAUWEAVE_MODULE_GLOBALS_bgo_getIsAlreadyOwnedError(p2): boolean
 	return p2 == PurchaseErrorType.AlreadyOwn or p2 == PurchaseErrorType.AlreadyPremium or p2 == PurchaseErrorType.AlreadySubscribed
 end
 
-function LUAUFORGE_MODULE_GLOBALS_beR_getErrorTitleIcon(p2)
-	if LUAUFORGE_MODULE_GLOBALS_beR_getIsAlreadyOwnedError(p2) then
+function LUAUWEAVE_MODULE_GLOBALS_bgo_getErrorTitleIcon(p2)
+	if LUAUWEAVE_MODULE_GLOBALS_bgo_getIsAlreadyOwnedError(p2) then
 		return images["icons/status/success_large"]
 	end
 
@@ -320,7 +320,7 @@ function extended:renderAlert(p2)
 		position = props.position,
 		screenSize = props.screenSize,
 		title = self:getErrorTitle(p2, props.errorType, props.flowType),
-		titleIcon = LUAUFORGE_MODULE_GLOBALS_beR_getErrorTitleIcon(props.errorType),
+		titleIcon = LUAUWEAVE_MODULE_GLOBALS_bgo_getErrorTitleIcon(props.errorType),
 		bodyText = self:getErrorMessage(p2, props.errorType, props.economicRestrictionError),
 		buttonStackInfo = {
 			buttons = {

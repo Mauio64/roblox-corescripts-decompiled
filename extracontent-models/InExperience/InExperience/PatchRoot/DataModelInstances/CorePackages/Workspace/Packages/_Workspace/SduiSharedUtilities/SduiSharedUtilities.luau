@@ -129,6 +129,13 @@ SduiSharedUtilities.useScrollAwayHeaderPosition = require(script.useScrollAwayHe
 SduiSharedUtilities.SduiFeatureEntryPoint = require(script.SduiFeatureEntryPoint)
 SduiSharedUtilities.getSduiTemplateStore = require(script.getSduiTemplateStore)
 SduiSharedUtilities.getSduiPageEntrySnackbarStore = require(script.getSduiPageEntrySnackbarStore)
+
+local imageShareHosts = require(script.ImageShare.imageShareHosts)
+SduiSharedUtilities.requestTemplateImage = imageShareHosts.requestTemplateImage
+
+local imageShareHosts2 = require(script.ImageShare.imageShareHosts)
+SduiSharedUtilities.isImageShareInProgress = imageShareHosts2.isImageShareInProgress
+SduiSharedUtilities.PageEntryImageShare = require(script.ImageShare.PageEntryImageShare)
 SduiSharedUtilities.usePageEntrySnackbar = require(script.usePageEntrySnackbar)
 SduiSharedUtilities.useComponentConfig = require(script.hooks.useComponentConfig)
 SduiSharedUtilities.usePreferredTextSizeLineBudget = require(script.hooks.usePreferredTextSizeLineBudget)

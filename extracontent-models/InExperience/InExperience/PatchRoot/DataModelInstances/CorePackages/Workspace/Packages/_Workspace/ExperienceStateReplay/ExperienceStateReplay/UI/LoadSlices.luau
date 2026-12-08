@@ -8,6 +8,8 @@ local defineFastFlag = game:DefineFastFlag("ExperienceStateReplayPreloadAssets",
 
 local FFlagExperienceStateReplaySourceClockPlayback = require(script.Parent.Parent.Flags.FFlagExperienceStateReplaySourceClockPlayback)
 
+local FFlagExperienceStateReplayRecordedViewportEvent = require(script.Parent.Parent.Flags.FFlagExperienceStateReplayRecordedViewportEvent)
+
 local LoadSlices = {}
 
 local defineFastString = game:DefineFastString(
@@ -143,12 +145,12 @@ local function reportCaptureLoadFailure(p, p2, callback) -- 8 equivalent calls i
 	end
 end
 
-local function setLoading(p, p2) -- 8 equivalent calls inferred from this helper
+local function setLoading(p, p2) -- 7 equivalent calls inferred from this helper
 	p.LoadingOverlay.Visible = p2
 	p.state.Loading = p2
 end
 
-local function resetReplayState(p) -- 3 equivalent calls inferred from this helper
+local function resetReplayState(p) -- 2 equivalent calls inferred from this helper
 	p.minLoadedFrameNumber = 0
 	p.maxLoadedFrameNumber = 0
 	p.minLoadedEpoch = 0
@@ -157,12 +159,16 @@ local function resetReplayState(p) -- 3 equivalent calls inferred from this help
 	p.maxOverallEpoch = nil
 	p.nextSliceToLoad = nil
 	p.noncontiguousSliceToLoad = nil
+
+	if FFlagExperienceStateReplayRecordedViewportEvent and p.resetRecordedScreenContext then
+		p.resetRecordedScreenContext()
+	end
 end
 
-local function prepareReplay(p, urls, placeFileURLAsync, sourceType) -- 2 equivalent calls inferred from this helper
+local function prepareReplay(p, recordingsToPlayback, placeFileURLAsync, sourceType) -- 3 equivalent calls inferred from this helper
 	setLoading(p, true) -- inferred equivalent call
 	resetReplayState(p) -- inferred equivalent call
-	p.recordingsToPlayback = urls
+	p.recordingsToPlayback = recordingsToPlayback
 	p.placeURL = placeFileURLAsync
 	p.sourceType = sourceType
 end
@@ -399,7 +405,7 @@ function LoadSlices.loadFileForCapture(p, p2, callback, callback2, p3, data)
 	end
 end
 
-function LoadSlices:loadRwsForCapture(p, callback, callback2, data)
+function LoadSlices.loadRwsForCapture(p, p2, callback, callback2, data)
 	local v
 
 	if data and data.recordingService then
@@ -425,44 +431,35 @@ function LoadSlices:loadRwsForCapture(p, callback, callback2, data)
 		preloadAssets = LoadSlices.preloadAssets
 	end
 
-	local sourceType
+	local v2
 
 	if data and data.rwsSourceType then
-		sourceType = data.rwsSourceType
+		v2 = data.rwsSourceType
 	else
-		sourceType = Enum.ExperienceStateRecordingLoadSourceType.Rws
+		v2 = Enum.ExperienceStateRecordingLoadSourceType.Rws
 	end
 
-	if p == "" then
-		reportCaptureLoadFailure(self, "RWS capture source has an empty directory", callback2) -- inferred equivalent call
+	if p2 == "" then
+		reportCaptureLoadFailure(p, "RWS capture source has an empty directory", callback2) -- inferred equivalent call
 	else
-		setLoading(self, true) -- inferred equivalent call
-		resetReplayState(self) -- inferred equivalent call
-		self.recordingsToPlayback = { p }
-		self.placeURL = nil
-		self.sourceType = sourceType
-
+		prepareReplay(p, { p2 }, nil, v2) -- inferred equivalent call
 		spawn(function()
 			local success, result = pcall(function()
 				setLoadedState(
-					self,
-					(v:LoadPlaybackAsync(p, nil, Enum.ExperienceStateRecordingLoadMode.NewReplay, self.sourceType))
+					p,
+					(v:LoadPlaybackAsync(p2, nil, Enum.ExperienceStateRecordingLoadMode.NewReplay, p.sourceType))
 				)
 
 				if defineFastFlag then
 					preloadAssets()
 				end
 
-				setLoading(self, false) -- inferred equivalent call
+				setLoading(p, false) -- inferred equivalent call
 				callback()
 			end)
 
 			if not success then
-				reportCaptureLoadFailure( -- inferred equivalent call
-					self,
-					"Failed to load local RWS capture because " .. tostring(result),
-					callback2
-				)
+				reportCaptureLoadFailure(p, "Failed to load local RWS capture because " .. tostring(result), callback2) -- inferred equivalent call
 			end
 		end)
 	end

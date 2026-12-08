@@ -82,6 +82,8 @@ local function createMockStore(options)
 
 	local v6 = {}
 	local count = 0
+	local clone = table.clone(v5.initialUnreadGames or {})
+	local clone2 = table.clone(v5.initialUnreadPlaytests or {})
 
 	if v5.initialSessions then
 		for k, initialSession in v5.initialSessions do
@@ -417,7 +419,49 @@ local function createMockStore(options)
 		return v7
 	end
 
+	local function unreadPage(list, p2, p3)
+		local v7 = p2 and tonumber(p2) or 0
+		local result = {}
+
+		for i = v7 + 1, math.min(v7 + p3, #list) do
+			table.insert(result, list[i])
+		end
+
+		local v8 = v7 + #result
+
+		if v8 < #list then
+			return result, (tostring(v8))
+		end
+
+		return result, nil
+	end
+
 	local v7 = {
+		[AcpProtocol.Methods.UnreadSummary] = function()
+			return {
+				hasUnreadGames = #clone > 0,
+				hasUnreadPlaytests = #clone2 > 0
+			}, nil
+		end,
+		[AcpProtocol.Methods.UnreadList] = function(data)
+			local v8 = math.clamp(data.limit or 20, 1, 100)
+
+			local v10 = if data.kind == "game" then clone else clone2
+			local v11, v12 = unreadPage(v10, data.cursor, v8)
+			return { entries = v11, nextCursor = v12 }, nil
+		end,
+		[AcpProtocol.Methods.UnreadAck] = function(p2)
+			local v8 = if p2.kind == "game" then clone else clone2
+
+			for k, v9 in v8 do
+				if v9.universeId == p2.universeId then
+					table.remove(v8, k)
+					return { cleared = true }, nil
+				end
+			end
+
+			return { cleared = false }, nil
+		end,
 		[AcpProtocol.Methods.Initialize] = function()
 			return {
 				protocolVersion = AcpProtocol.ProtocolVersion,

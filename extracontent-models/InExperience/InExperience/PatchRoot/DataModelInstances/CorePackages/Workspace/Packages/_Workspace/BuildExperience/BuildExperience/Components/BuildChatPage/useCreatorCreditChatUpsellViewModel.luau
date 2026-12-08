@@ -18,7 +18,7 @@ local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 local FFlagBuildExperienceFreeLimitCard = require(BuildExperience.Flags.FFlagBuildExperienceFreeLimitCard)
 local FFlagBuildExperienceModelPicker = require(BuildExperience.Flags.FFlagBuildExperienceModelPicker)
 local FFlagBuildExperienceAdsAndRobuxTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceAdsAndRobuxTelemetry)
-local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
+local creatorCreditCardTelemetry = require(script.Parent.creatorCreditCardTelemetry)
 local GetBuildCreatorCreditRefreshStore = require(BuildExperience.Stores.GetBuildCreatorCreditRefreshStore)
 local LocalUserIdStore = require(parent.LocalUserIdStore)
 local localUserIdStore = LocalUserIdStore.LocalUserIdStore
@@ -96,17 +96,17 @@ local function useCreatorCreditChatUpsellViewModel(data)
 		nextResetEligibleTime = v4.nextResetEligibleTime
 	end
 
-	local v5 = nil
+	local requiredRobux2 = nil
 
 	if FFlagBuildExperienceModelPicker and v4 ~= nil and v4.blockDetails ~= nil then
 		local requiredRobux = v4.blockDetails.requiredRobux
 
 		if requiredRobux ~= nil and requiredRobux > 0 then
-			v5 = requiredRobux
+			requiredRobux2 = requiredRobux
 		end
 	end
 
-	local v6 = {
+	local v5 = {
 		adjustLimit = LocalizationStrings.CREATOR_CREDIT_ADJUST_LIMIT_BUTTON,
 		buyMoreDescription = LocalizationStrings.CREATOR_CREDIT_BUY_MORE_ROBUX_DESCRIPTION,
 		buyMoreTitle = LocalizationStrings.CREATOR_CREDIT_BUY_MORE_ROBUX_TITLE,
@@ -124,38 +124,38 @@ local function useCreatorCreditChatUpsellViewModel(data)
 	}
 	local modelBuyRobux
 
-	if v5 ~= nil then
+	if requiredRobux2 ~= nil then
 		modelBuyRobux = LocalizationStrings.CREATOR_CREDIT_BUY_ROBUX_BUTTON
 	end
 
-	v6.modelBuyRobux = modelBuyRobux
+	v5.modelBuyRobux = modelBuyRobux
 	local insufficientTitle
 
-	if v5 ~= nil then
+	if requiredRobux2 ~= nil then
 		insufficientTitle = LocalizationStrings.CREATOR_CREDIT_INSUFFICIENT_ROBUX_TITLE
 	end
 
-	v6.insufficientTitle = insufficientTitle
+	v5.insufficientTitle = insufficientTitle
 	local insufficientDescription
 
-	if v5 ~= nil then
+	if requiredRobux2 ~= nil then
 		insufficientDescription = { [1] = nil, nil }
-		local v7
+		local v6
 
 		if data.namedTier == "advanced" then
-			v7 = LocalizationStrings.CREATOR_CREDIT_INSUFFICIENT_ROBUX_ADVANCED_AMOUNT_DESCRIPTION
+			v6 = LocalizationStrings.CREATOR_CREDIT_INSUFFICIENT_ROBUX_ADVANCED_AMOUNT_DESCRIPTION
 		else
-			v7 = LocalizationStrings.CREATOR_CREDIT_INSUFFICIENT_ROBUX_DEFAULT_AMOUNT_DESCRIPTION
+			v6 = LocalizationStrings.CREATOR_CREDIT_INSUFFICIENT_ROBUX_DEFAULT_AMOUNT_DESCRIPTION
 		end
 
-		insufficientDescription[1] = v7
-		insufficientDescription.ROBUX = formatRobux(v5) -- inferred equivalent call
+		insufficientDescription[1] = v6
+		insufficientDescription.ROBUX = formatRobux(requiredRobux2) -- inferred equivalent call
 	end
 
-	v6.insufficientDescription = insufficientDescription
+	v5.insufficientDescription = insufficientDescription
 
-	v6.dailyLimitDescription = LocalizationStrings.CREATOR_CREDIT_DAILY_LIMIT_REACHED_DESCRIPTION
-	v6.dailyLimitTitle = LocalizationStrings.CREATOR_CREDIT_DAILY_LIMIT_REACHED_TITLE
+	v5.dailyLimitDescription = LocalizationStrings.CREATOR_CREDIT_DAILY_LIMIT_REACHED_DESCRIPTION
+	v5.dailyLimitTitle = LocalizationStrings.CREATOR_CREDIT_DAILY_LIMIT_REACHED_TITLE
 	local freeTrialDescription
 
 	if FFlagBuildExperienceFreeLimitCard then
@@ -164,7 +164,7 @@ local function useCreatorCreditChatUpsellViewModel(data)
 		freeTrialDescription = LocalizationStrings.CREATOR_CREDIT_FREE_TRIAL_EXHAUSTED_DESCRIPTION
 	end
 
-	v6.freeTrialDescription = freeTrialDescription
+	v5.freeTrialDescription = freeTrialDescription
 	local freeTrialTitle
 
 	if FFlagBuildExperienceFreeLimitCard then
@@ -173,7 +173,7 @@ local function useCreatorCreditChatUpsellViewModel(data)
 		freeTrialTitle = LocalizationStrings.CREATOR_CREDIT_FREE_TRIAL_EXHAUSTED_TITLE
 	end
 
-	v6.freeTrialTitle = freeTrialTitle
+	v5.freeTrialTitle = freeTrialTitle
 	local freeTrialAction
 
 	if FFlagBuildExperienceFreeLimitCard then
@@ -182,11 +182,11 @@ local function useCreatorCreditChatUpsellViewModel(data)
 		freeTrialAction = LocalizationStrings.CREATOR_CREDIT_VIEW_USAGE_BUTTON
 	end
 
-	v6.freeTrialAction = freeTrialAction
+	v5.freeTrialAction = freeTrialAction
 
-	v6.notNow = LocalizationStrings.CREATOR_CREDIT_NOT_NOW_BUTTON
-	v6.viewUsage = LocalizationStrings.CREATOR_CREDIT_VIEW_USAGE_BUTTON
-	local v7 = useLocalization(v6)
+	v5.notNow = LocalizationStrings.CREATOR_CREDIT_NOT_NOW_BUTTON
+	v5.viewUsage = LocalizationStrings.CREATOR_CREDIT_VIEW_USAGE_BUTTON
+	local v6 = useLocalization(v5)
 
 	local state, setState = React.useState(false)
 	local outOfCreditsPromptFailureCount = data.outOfCreditsPromptFailureCount or 0
@@ -217,13 +217,13 @@ local function useCreatorCreditChatUpsellViewModel(data)
 		end
 	end
 
-	local v8
+	local v7
 
 	if FFlagBuildExperienceModelPicker then
-		v8 = data.namedTier
+		v7 = data.namedTier
 	end
 
-	local v9 = useCallback(fn2, { creatorCreditStore, v8 })
+	local v8 = useCallback(fn2, { creatorCreditStore, v7 })
 
 	if FFlagBuildExperienceModelPicker then
 		React.useEffect(function()
@@ -245,20 +245,20 @@ local function useCreatorCreditChatUpsellViewModel(data)
 
 			setState2(data.outOfCreditsPromptFailureReason)
 			setState(false)
-			v9()
+			v8()
 		end
 
 		ref.current = outOfCreditsPromptFailureCount
 	end
 
 	local outOfCreditsPromptFailureReason = data.outOfCreditsPromptFailureReason
-	local v10
+	local v9
 
 	if FFlagBuildExperienceModelPicker then
-		v10 = v3
+		v9 = v3
 	end
 
-	useEffect(fn3, { outOfCreditsPromptFailureCount, outOfCreditsPromptFailureReason, v9, v10 })
+	useEffect(fn3, { outOfCreditsPromptFailureCount, outOfCreditsPromptFailureReason, v8, v9 })
 
 	if FFlagBuildExperienceModelPicker then
 		React.useEffect(function()
@@ -274,18 +274,18 @@ local function useCreatorCreditChatUpsellViewModel(data)
 			return
 		end
 
-		local v11 = ref4.current and not data.isAssistantResponding
+		local v10 = ref4.current and not data.isAssistantResponding
 		ref4.current = data.isAssistantResponding
 
-		if not v11 then
+		if not v10 then
 			return
 		end
 
-		local thread = task.delay(CreatorCreditConfig.FIntPostTurnRefreshDelaySeconds, v9)
+		local thread = task.delay(CreatorCreditConfig.FIntPostTurnRefreshDelaySeconds, v8)
 		return function()
 			task.cancel(thread)
 		end
-	end, { data.isAssistantResponding, v9 })
+	end, { data.isAssistantResponding, v8 })
 
 	React.useEffect(function()
 		if FFlagBuildExperienceModelPicker or (nextResetEligibleTime == nil or nextResetEligibleTime == "") then
@@ -298,101 +298,128 @@ local function useCreatorCreditChatUpsellViewModel(data)
 			return
 		end
 
-		local v11 = math.max(
+		local v10 = math.max(
 			1,
 			dateTime.UnixTimestamp - DateTime.now().UnixTimestamp + CreatorCreditConfig.FIntResetRefreshBufferSeconds
 		)
 
-		local thread = task.delay(v11, v9)
+		local thread = task.delay(v10, v8)
 		return function()
 			task.cancel(thread)
 		end
-	end, { nextResetEligibleTime, v9 })
+	end, { nextResetEligibleTime, v8 })
 
-	local v11 = useOpenBuyRobuxWebView((React.useCallback(function()
-		v9()
+	local v10 = useOpenBuyRobuxWebView((React.useCallback(function()
+		v8()
 		setState(true)
-	end, { v9 })))
+	end, { v8 })))
 
 	if not FFlagBuildExperienceModelPicker then
-		useRefreshCreatorCreditOnUnhide(v9)
+		useRefreshCreatorCreditOnUnhide(v8)
 	end
 
-	local v12 = React.useCallback(function()
+	local v11 = React.useCallback(function()
 		setState(true)
 
 		if data.onOpenCreatorCreditPage then
 			data.onOpenCreatorCreditPage()
 		end
 	end, { data.onOpenCreatorCreditPage })
-	local onBuyMoreRobuxCardSecondaryAction = React.useCallback(function()
+	local v12 = React.useCallback(function()
 		setState(true)
 	end, {})
 
-	local v13 = state2 or getQuotaBlockReason(v4)
+	local reason = state2 or getQuotaBlockReason(v4)
 	local namedTier = data.namedTier
-	local onBuyMoreRobuxCardPrimaryAction
+	local v13
 
 	if FFlagBuildExperienceAdsAndRobuxTelemetry then
-		onBuyMoreRobuxCardPrimaryAction = React.useCallback(function()
-			local v14 = {
-				context = "chat_card",
-				isInExperience = game.GameId == 0 and "false" or "true",
-				reason = v13 == nil and "unknown" or v13,
-				tier = namedTier == nil and "default" or namedTier
-			}
-
-			if v5 ~= nil then
-				v14.requiredRobux = tostring(v5)
-			end
-
-			sendBuildExperienceEvent("BUY_ROBUX_CLICK", {}, v14)
-			v11()
-		end, { v13, namedTier, v5, v11 })
+		v13 = creatorCreditCardTelemetry.useCardBuyRobux(data.telemetry, reason, namedTier, requiredRobux2, v10)
 	end
 
-	local buyMoreRobuxCardTitle = v7.buyMoreTitle
-	local buyMoreRobuxCardDescription = v7.buyMoreDescription
-	local buyMoreRobuxCardPrimaryActionText = v7.buyRobux
-	local buyMoreRobuxCardSecondaryActionText = v7.viewUsage
+	local buyMoreRobuxCardTitle = v6.buyMoreTitle
+	local buyMoreRobuxCardDescription = v6.buyMoreDescription
+	local buyMoreRobuxCardPrimaryActionText = v6.buyRobux
+	local buyMoreRobuxCardSecondaryActionText = v6.viewUsage
 
 	if FFlagBuildExperienceAdsAndRobuxTelemetry then
-		if onBuyMoreRobuxCardPrimaryAction == nil then
-			onBuyMoreRobuxCardPrimaryAction = v11
+		if v13 == nil then
+			v13 = v10
 		end
 	else
-		onBuyMoreRobuxCardPrimaryAction = v11
+		v13 = v10
 	end
 
-	if v13 == "FreeTrialExhausted" then
-		buyMoreRobuxCardTitle = v7.freeTrialTitle
-		buyMoreRobuxCardDescription = v7.freeTrialDescription
-		buyMoreRobuxCardPrimaryActionText = v7.freeTrialAction
-		buyMoreRobuxCardSecondaryActionText = v7.notNow
-		onBuyMoreRobuxCardPrimaryAction = v12
-	elseif v13 == "DailyLimitReached" then
-		buyMoreRobuxCardTitle = v7.dailyLimitTitle
-		buyMoreRobuxCardDescription = v7.dailyLimitDescription
-		buyMoreRobuxCardPrimaryActionText = v7.adjustLimit
-		buyMoreRobuxCardSecondaryActionText = v7.notNow
-		onBuyMoreRobuxCardPrimaryAction = v12
-	elseif v13 == "InsufficientRobuxBalance" and v5 ~= nil then
-		buyMoreRobuxCardTitle = v7.insufficientTitle
-		buyMoreRobuxCardDescription = v7.insufficientDescription
-		buyMoreRobuxCardPrimaryActionText = v7.modelBuyRobux
-		buyMoreRobuxCardSecondaryActionText = v7.notNow
+	local primaryAction = "buy_robux"
+	local secondaryAction = "view_usage"
+
+	if reason == "FreeTrialExhausted" then
+		buyMoreRobuxCardTitle = v6.freeTrialTitle
+		buyMoreRobuxCardDescription = v6.freeTrialDescription
+		buyMoreRobuxCardPrimaryActionText = v6.freeTrialAction
+		buyMoreRobuxCardSecondaryActionText = v6.notNow
+		primaryAction = FFlagBuildExperienceFreeLimitCard and "manage_usage" or "view_usage"
+		v13 = v11
+		secondaryAction = "not_now"
+	elseif reason == "DailyLimitReached" then
+		buyMoreRobuxCardTitle = v6.dailyLimitTitle
+		buyMoreRobuxCardDescription = v6.dailyLimitDescription
+		buyMoreRobuxCardPrimaryActionText = v6.adjustLimit
+		buyMoreRobuxCardSecondaryActionText = v6.notNow
+		v13 = v11
+		primaryAction = "adjust_limit"
+		secondaryAction = "not_now"
+	elseif reason == "InsufficientRobuxBalance" and requiredRobux2 ~= nil then
+		buyMoreRobuxCardTitle = v6.insufficientTitle
+		buyMoreRobuxCardDescription = v6.insufficientDescription
+		buyMoreRobuxCardPrimaryActionText = v6.modelBuyRobux
+		buyMoreRobuxCardSecondaryActionText = v6.notNow
+		secondaryAction = "not_now"
 	else
-		onBuyMoreRobuxCardSecondaryAction = v12
+		v12 = v11
+	end
+
+	local v14
+
+	if reason == nil then
+		v14 = false
+	else
+		v14 = not state and data.onOpenCreatorCreditPage ~= nil
+	end
+
+	local v15
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		v15 = creatorCreditCardTelemetry.useCardEvents({
+			telemetry = data.telemetry,
+			isCardVisible = v14,
+			reason = reason,
+			isPromptFailure = state2 ~= nil,
+			namedTier = namedTier,
+			requiredRobux = requiredRobux2,
+			primaryAction = primaryAction,
+			onPrimaryAction = v13,
+			secondaryAction = secondaryAction,
+			onSecondaryAction = v12
+		})
+	end
+
+	if v15 ~= nil then
+		v13 = v15.onPrimaryAction
+	end
+
+	if v15 ~= nil then
+		v12 = v15.onSecondaryAction
 	end
 
 	return {
-		showBuyMoreRobuxCard = v13 ~= nil and not state and data.onOpenCreatorCreditPage ~= nil,
+		showBuyMoreRobuxCard = v14,
 		buyMoreRobuxCardTitle = buyMoreRobuxCardTitle,
 		buyMoreRobuxCardDescription = buyMoreRobuxCardDescription,
 		buyMoreRobuxCardPrimaryActionText = buyMoreRobuxCardPrimaryActionText,
-		onBuyMoreRobuxCardPrimaryAction = onBuyMoreRobuxCardPrimaryAction,
+		onBuyMoreRobuxCardPrimaryAction = v13,
 		buyMoreRobuxCardSecondaryActionText = buyMoreRobuxCardSecondaryActionText,
-		onBuyMoreRobuxCardSecondaryAction = onBuyMoreRobuxCardSecondaryAction
+		onBuyMoreRobuxCardSecondaryAction = v12
 	}
 end
 

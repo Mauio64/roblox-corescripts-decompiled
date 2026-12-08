@@ -11,6 +11,9 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/Purchas
 require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/AvatarExperienceCommon/PurchaseItemsTypes")
 local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/PurchasePrompt/Misc/Constants")
 
+local fFlagPurchasePromptFetchCartPricingForLooks = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagPurchasePromptFetchCartPricingForLooks
+local fFlagMomentsAvatarRecommendationActions = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagMomentsAvatarRecommendationActions
+
 local v5 = {
 	Unspecified = "Unspecified",
 	Success = "Success",
@@ -18,7 +21,7 @@ local v5 = {
 	PartialSuccess = "PartialSuccess"
 }
 
-if not require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePrompt/SharedFlags").FFlagPurchasePromptFetchCartPricingForLooks then
+if not fFlagPurchasePromptFetchCartPricingForLooks then
 	local function performLookPurchase(p2, p3, p4)
 		return p2.performLookPurchase(p3, p4):andThen(function(p5)
 			if type(p5) ~= "table" then
@@ -73,11 +76,16 @@ local function toLegacyLookPurchaseResult(p2, p3)
 		end
 	end
 
-	return {
+	local legacyLookPurchaseResult = {
 		purchaseLookStatus = count > 0 and count2 == count and "Success" or count2 > 0 and "PartialSuccess" or "Failure",
 		assetPurchaseStatus = v6,
-		bundlePurchaseStatus = v7
+		bundlePurchaseStatus = v7,
+		robuxSpent = 0
 	}
+
+	local v8 = if fFlagMomentsAvatarRecommendationActions and p2.receipt ~= nil then p2.receipt.totalSpentRobux else nil
+	legacyLookPurchaseResult.robuxSpent = v8
+	return legacyLookPurchaseResult
 end
 
 local function performLookPurchase(p2, p3, p4)

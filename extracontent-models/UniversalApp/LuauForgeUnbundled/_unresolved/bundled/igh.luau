@@ -1,10 +1,19 @@
-local module = require("@luauforge/bundled/dGD")
-
-return function(p2, p3, p4, p5): boolean
-	return p2 ~= nil
-		and p2.toastType == module.QuickLaunchError
-		and p3.toastType == module.QuickLaunchError
-		and p4 ~= nil
-		and p5 ~= nil
-		and p4 ~= p5
-end
+return {
+	EmptyRequest = 1,
+	TooManyAttempts = 2,
+	InvalidDeliveryMethod = 3,
+	InvalidDeliveryTarget = 4,
+	InvalidEmailAddress = 5,
+	InvalidPhoneNumber = 6,
+	PhoneNumberAlreadyLinked = 8,
+	InvalidChallenge = 9,
+	ChallengeExpired = 10,
+	InvalidCode = 11,
+	InvalidVoucher = 12,
+	VoucherExpired = 13,
+	InvalidBirthdate = 14,
+	InvalidPassword = 15,
+	UserCreationFailed = 16,
+	UsernameGenerationFailed = 17,
+	Captcha = 18
+}

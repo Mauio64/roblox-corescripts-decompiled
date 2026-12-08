@@ -19,7 +19,6 @@ local parseVector2Prop_ = SduiParsers.parseVector2Prop_
 local getLuaTableEnumParser = SduiParsers.getLuaTableEnumParser
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSduiCardComponent = SharedFlags.FFlagSduiCardComponent
-local FFlagSduiContentRowStateLayer = require(SduiSharedContent.Flags.FFlagSduiContentRowStateLayer)
 local FFlagSduiCollectionSlotsLayout = require(SduiSharedContent.Flags.FFlagSduiCollectionSlotsLayout)
 local FFlagSDUIContentRowSelectable = require(SduiSharedContent.Flags.FFlagSDUIContentRowSelectable)
 local SharedFlags2 = require(parent.SharedFlags)
@@ -33,37 +32,37 @@ local FFlagSduiSheetComponent = SharedFlags5.FFlagSduiSheetComponent
 local SharedFlags6 = require(parent.SharedFlags)
 local FFlagSduiSystemBannerComponent = SharedFlags6.FFlagSduiSystemBannerComponent
 local SharedFlags7 = require(parent.SharedFlags)
-local FFlagSduiBannerContextComponent = SharedFlags7.FFlagSduiBannerContextComponent
+local FFlagSduiInteractableTileWrapper = SharedFlags7.FFlagSduiInteractableTileWrapper
 local SharedFlags8 = require(parent.SharedFlags)
-local FFlagSduiViewportVisibilityComponent = SharedFlags8.FFlagSduiViewportVisibilityComponent
+local FFlagSduiPlayWithReward = SharedFlags8.FFlagSduiPlayWithReward
 local SharedFlags9 = require(parent.SharedFlags)
-local FFlagSduiInteractableTileWrapper = SharedFlags9.FFlagSduiInteractableTileWrapper
+local FFlagSduiPlayWithRewardRefactor = SharedFlags9.FFlagSduiPlayWithRewardRefactor
 local SharedFlags10 = require(parent.SharedFlags)
-local FFlagSduiPlayWithReward = SharedFlags10.FFlagSduiPlayWithReward
+local FFlagSduiShimmerTextComponentEnabled = SharedFlags10.FFlagSduiShimmerTextComponentEnabled
 local SharedFlags11 = require(parent.SharedFlags)
-local FFlagSduiPlayWithRewardRefactor = SharedFlags11.FFlagSduiPlayWithRewardRefactor
+local FFlagSduiTooltipComponentEnabled = SharedFlags11.FFlagSduiTooltipComponentEnabled
 local SharedFlags12 = require(parent.SharedFlags)
-local FFlagSduiShimmerTextComponentEnabled = SharedFlags12.FFlagSduiShimmerTextComponentEnabled
+local FFlagSduiRevealTextComponentEnabled = SharedFlags12.FFlagSduiRevealTextComponentEnabled
 local SharedFlags13 = require(parent.SharedFlags)
-local FFlagSduiTooltipComponentEnabled = SharedFlags13.FFlagSduiTooltipComponentEnabled
+local FFlagSduiAiOverviewEnabled = SharedFlags13.FFlagSduiAiOverviewEnabled
 local SharedFlags14 = require(parent.SharedFlags)
-local FFlagSduiRevealTextComponentEnabled = SharedFlags14.FFlagSduiRevealTextComponentEnabled
+local FFlagSduiPreferredTextSizeLineBudgets = SharedFlags14.FFlagSduiPreferredTextSizeLineBudgets
+
 local SharedFlags15 = require(parent.SharedFlags)
-local FFlagSduiAiOverviewEnabled = SharedFlags15.FFlagSduiAiOverviewEnabled
+local FFlagSduiVerticalListWithImpressionsEnabled = SharedFlags15.FFlagSduiVerticalListWithImpressionsEnabled
+
 local SharedFlags16 = require(parent.SharedFlags)
-local FFlagSduiPreferredTextSizeLineBudgets = SharedFlags16.FFlagSduiPreferredTextSizeLineBudgets
-
+local FFlagSduiCollectionCarouselPlaceholderItem = SharedFlags16.FFlagSduiCollectionCarouselPlaceholderItem
 local SharedFlags17 = require(parent.SharedFlags)
-local FFlagSduiVerticalListWithImpressionsEnabled = SharedFlags17.FFlagSduiVerticalListWithImpressionsEnabled
-
+local FFlagEnableGameJoinEarlyAccess = SharedFlags17.FFlagEnableGameJoinEarlyAccess
 local SharedFlags18 = require(parent.SharedFlags)
-local FFlagSduiCollectionCarouselPlaceholderItem = SharedFlags18.FFlagSduiCollectionCarouselPlaceholderItem
+local FFlagSduiReactionsComponent = SharedFlags18.FFlagSduiReactionsComponent
 local SharedFlags19 = require(parent.SharedFlags)
-local FFlagEnableGameJoinEarlyAccess = SharedFlags19.FFlagEnableGameJoinEarlyAccess
+local FFlagSduiMuralSection = SharedFlags19.FFlagSduiMuralSection
 local SharedFlags20 = require(parent.SharedFlags)
-local FFlagSduiReactionsComponent = SharedFlags20.FFlagSduiReactionsComponent
+local FFlagMigrateSduiIcon = SharedFlags20.FFlagMigrateSduiIcon
 local SharedFlags21 = require(parent.SharedFlags)
-local FFlagSduiMuralSection = SharedFlags21.FFlagSduiMuralSection
+local FFlagMigrateSduiSkeleton = SharedFlags21.FFlagMigrateSduiSkeleton
 
 local function registerSharedUiComponents()
 	local v = {
@@ -102,16 +101,16 @@ local function registerSharedUiComponents()
 				return require(SduiSharedContent.Components.SduiSystemBanner)
 			end
 		} or nil,
-		[SduiComponentType.BannerContext] = FFlagSduiBannerContextComponent and {
+		[SduiComponentType.BannerContext] = {
 			getLazyComponent = function()
 				return require(SduiSharedContent.Components.SduiBannerContext)
 			end
-		} or nil,
-		[SduiComponentType.ViewportVisibility] = FFlagSduiViewportVisibilityComponent and {
+		},
+		[SduiComponentType.ViewportVisibility] = {
 			getLazyComponent = function()
 				return require(SduiSharedContent.Components.SduiViewportVisibility)
 			end
-		} or nil,
+		},
 		[SduiComponentType.InteractableTileWrapper] = FFlagSduiInteractableTileWrapper and {
 			getLazyComponent = function()
 				return require(SduiSharedContent.Components.SduiInteractableTileWrapper)
@@ -122,9 +121,10 @@ local function registerSharedUiComponents()
 				return require(SduiSharedContent.Components.SduiCircleIcon)
 			end
 		},
-		[SduiComponentType.Icon] = {
+		[SduiComponentType.Icon] = not FFlagMigrateSduiIcon and {
 			getLazyComponent = function()
-				return require(SduiSharedContent.Components.SduiIcon)
+				local SduiFoundation = require(parent.SduiFoundation)
+				return SduiFoundation.SduiIcon
 			end,
 			propParsers = {
 				name = getLuaTableEnumParser(Foundation.Enums.IconName, "string"),
@@ -138,7 +138,7 @@ local function registerSharedUiComponents()
 				zIndex = parseNumberProp_,
 				testId = parseStringProp_
 			}
-		},
+		} or nil,
 		[SduiComponentType.IconButton] = {
 			getLazyComponent = function()
 				return require(SduiSharedContent.Components.SduiIconButton)
@@ -227,7 +227,7 @@ local function registerSharedUiComponents()
 		content = parseUiComponentProp_,
 		trailing = parseUiComponentProp_,
 		onActivated = parseCallbackProp_,
-		stateLayerAffordance = 0,
+		stateLayerAffordance = getLuaTableEnumParser(Foundation.Enums.StateLayerAffordance, "string"),
 		selectable = 0,
 		tag = 0,
 		leadingTag = 0,
@@ -238,13 +238,6 @@ local function registerSharedUiComponents()
 		zIndex = 0,
 		testId = 0
 	}
-	local stateLayerAffordance
-
-	if FFlagSduiContentRowStateLayer then
-		stateLayerAffordance = getLuaTableEnumParser(Foundation.Enums.StateLayerAffordance, "string")
-	end
-
-	propParsers.stateLayerAffordance = stateLayerAffordance
 	local selectable
 
 	if FFlagSDUIContentRowSelectable then
@@ -323,11 +316,12 @@ local function registerSharedUiComponents()
 		end
 	}
 
-	v[SduiComponentType.Skeleton] = {
+	v[SduiComponentType.Skeleton] = not FFlagMigrateSduiSkeleton and {
 		getLazyComponent = function()
-			return require(SduiSharedContent.Components.SduiSkeleton)
+			local SduiFoundation = require(parent.SduiFoundation)
+			return SduiFoundation.SduiSkeleton
 		end
-	}
+	} or nil
 
 	v[SduiComponentType.AiOverview] = FFlagSduiAiOverviewEnabled and {
 		getLazyComponent = function()

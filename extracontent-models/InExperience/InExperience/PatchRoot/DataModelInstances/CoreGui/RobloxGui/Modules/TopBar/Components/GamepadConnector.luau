@@ -21,7 +21,6 @@ local FFlagConsoleChatUseChromeFocusUtils = SharedFlags.FFlagConsoleChatUseChrom
 local FFlagExperienceMenuGamepadExposureEnabled = SharedFlags.FFlagExperienceMenuGamepadExposureEnabled
 local engineFeature = game:GetEngineFeature("PTFBackButtonAlwaysAsButtonB")
 
-local FFlagAddNewPlayerListFocusNav = PlayerList.Flags.FFlagAddNewPlayerListFocusNav
 local FFlagAddNewPlayerListMobileFocusNav = PlayerList.Flags.FFlagAddNewPlayerListMobileFocusNav
 
 local parent = script.Parent.Parent.Parent
@@ -168,14 +167,7 @@ function GamepadConnector.new()
 	if enabled and FFlagEnableConsoleExpControls then
 		v3._gamepadActive = observableValue.new(isInputGamepad(UserInputService:GetLastInputType())) -- inferred equivalent call
 		v3._tiltMenuOpen = observableValue.new(false)
-		local playerListModalOpen
-
-		if FFlagAddNewPlayerListFocusNav then
-			playerListModalOpen = observableValue.new(false)
-		end
-
-		v3._playerListModalOpen = playerListModalOpen
-
+		v3._playerListModalOpen = observableValue.new(false)
 		v3._showTopBar = observableValue.new(true)
 
 		UserInputService.LastInputTypeChanged:Connect(function(p)
@@ -186,12 +178,10 @@ function GamepadConnector.new()
 			v3._tiltMenuOpen:set(p)
 		end)
 
-		if FFlagAddNewPlayerListFocusNav then
-			PlayerListManager:GetVisibilityChangedEvent().Event:Connect(function()
-				local v4 = not FFlagAddNewPlayerListMobileFocusNav or PlayerListManager:GetIsModal()
-				v3._playerListModalOpen:set(v4 and PlayerListManager:GetVisibility())
-			end)
-		end
+		PlayerListManager:GetVisibilityChangedEvent().Event:Connect(function()
+			local v4 = not FFlagAddNewPlayerListMobileFocusNav or PlayerListManager:GetIsModal()
+			v3._playerListModalOpen:set(v4 and PlayerListManager:GetVisibility())
+		end)
 
 		if not isSpatial() then
 			local function fn()
@@ -201,7 +191,7 @@ function GamepadConnector.new()
 					and not (FFlagEnableUISelector and getUiSelectorSignalStore(false).getVisibility())
 					or UserInputService.TouchEnabled
 					or v3._tiltMenuOpen:get()
-					or FFlagAddNewPlayerListFocusNav and v3._playerListModalOpen:get()
+					or v3._playerListModalOpen:get()
 					or FFlagShowUnibarOnVirtualCursor and GamepadService.GamepadCursorEnabled
 					or GamepadService.GamepadCursorEnabled
 				v3._showTopBar:set(v4)

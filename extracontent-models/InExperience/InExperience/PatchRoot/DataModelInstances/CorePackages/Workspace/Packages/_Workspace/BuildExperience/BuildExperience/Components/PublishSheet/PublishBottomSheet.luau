@@ -15,6 +15,7 @@ local PublishStatus = require(BuildExperience.Chat.PublishStatus)
 local useScrollPerformanceTracker = require(BuildExperience.Telemetry.useScrollPerformanceTracker)
 local FFlagBuildCheckGamePermissions = require(BuildExperience.Flags.FFlagBuildCheckGamePermissions)
 local FFlagBuildExperienceConfigurationRowTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceConfigurationRowTelemetry)
+local FFlagBuildPublishSheetReturnOnBack = require(BuildExperience.Flags.FFlagBuildPublishSheetReturnOnBack)
 
 local Sheet = Foundation.Sheet
 local Text = Foundation.Text
@@ -145,13 +146,21 @@ local function PublishBottomSheet(props)
 	end
 
 	target.isNewGameTarget = isNewGameTarget
+	local v4 = {
+		target = target,
+		testId = testId,
+		showPreviewButton = props.showPreviewButton,
+		onPreview = 0
+	}
+	local onPreview
+
+	if not FFlagBuildPublishSheetReturnOnBack then
+		onPreview = props.onClose
+	end
+
+	v4.onPreview = onPreview
 	children.Actions = createElement5(actions, nil, {
-		Footer = createElement6(PublishFooter, {
-			target = target,
-			testId = testId,
-			showPreviewButton = props.showPreviewButton,
-			onPreview = props.onClose
-		})
+		Footer = createElement6(PublishFooter, v4)
 	})
 	return createElement(root, v, children)
 end

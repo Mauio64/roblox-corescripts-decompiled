@@ -1,7 +1,10 @@
-local parent = script:FindFirstAncestor("BuildExperience").Parent
+local BuildExperience = script:FindFirstAncestor("BuildExperience")
+local parent = BuildExperience.Parent
 
 local Foundation = require(parent.Foundation)
 local React = require(parent.React)
+local LibraryAudioScrubInput = require(script.Parent.LibraryAudioScrubInput)
+local FFlagBuildExperienceLibraryAudioScrub = require(BuildExperience.Flags.FFlagBuildExperienceLibraryAudioScrub)
 
 local Icon = Foundation.Icon
 local IconButton = Foundation.IconButton
@@ -34,7 +37,7 @@ local function LibraryAudioPlayerContentView(props)
 	local v = Foundation.Hooks.useTokens()
 	local v2 = Foundation.Hooks.useScaledValue(168)
 	local isCompact = props.isCompact == true
-	local mapped = props.elapsed:map(function(p: number)
+	local v3 = props.elapsed:map(function(p: number)
 		if props.duration <= 0 then
 			return 0
 		end
@@ -42,8 +45,25 @@ local function LibraryAudioPlayerContentView(props)
 		return (math.clamp(p / props.duration, 0, 1))
 	end)
 
+	if FFlagBuildExperienceLibraryAudioScrub and props.progress ~= nil then
+		v3 = props.progress
+	end
+
+	local element = React.createElement(Slider, {
+		LayoutOrder = 1,
+		value = v3,
+		onValueChanged = props.onSeek,
+		onDragStarted = props.onSeekStarted,
+		onDragEnded = props.onSeekEnded,
+		isDisabled = props.onSeek == nil or props.duration <= 0,
+		size = InputSize.XSmall,
+		knobVisibility = Foundation.Enums.Visibility.Always,
+		variant = Foundation.Enums.SliderVariant.Emphasis,
+		testId = "Library.AudioPlayer.Timeline.Slider"
+	})
+
 	local createElement = React.createElement
-	local v3 = {
+	local v4 = {
 		LayoutOrder = props.LayoutOrder,
 		tag = {
 			["col align-x-center size-full-0 auto-y"] = true,
@@ -132,8 +152,20 @@ local function LibraryAudioPlayerContentView(props)
 
 	local createElement4 = React.createElement
 
-	local v4 = {
-		Timeline = React.createElement(
+	local createElement5 = React.createElement
+
+	if FFlagBuildExperienceLibraryAudioScrub and props.scrubWithPointer then
+		element = React.createElement(LibraryAudioScrubInput, {
+			LayoutOrder = 1,
+			isDisabled = props.onSeek == nil or props.duration <= 0,
+			onScrubStarted = props.onSeekStarted,
+			onScrub = props.onSeek,
+			onScrubEnded = props.onSeekEnded
+		}, element)
+	end
+
+	local children2 = {
+		Timeline = createElement5(
 			View,
 			{
 				LayoutOrder = 1,
@@ -141,18 +173,7 @@ local function LibraryAudioPlayerContentView(props)
 				testId = "Library.AudioPlayer.Timeline"
 			},
 			{
-				Slider = React.createElement(Slider, {
-					LayoutOrder = 1,
-					value = mapped,
-					onValueChanged = props.onSeek,
-					onDragStarted = props.onSeekStarted,
-					onDragEnded = props.onSeekEnded,
-					isDisabled = props.onSeek == nil or props.duration <= 0,
-					size = InputSize.XSmall,
-					knobVisibility = Foundation.Enums.Visibility.Always,
-					variant = Foundation.Enums.SliderVariant.Emphasis,
-					testId = "Library.AudioPlayer.Timeline.Slider"
-				}),
+				Slider = element,
 				Times = React.createElement(View, {
 					LayoutOrder = 2,
 					tag = "row size-full-0 auto-y"
@@ -175,9 +196,9 @@ local function LibraryAudioPlayerContentView(props)
 		PlayerControls = 0
 	}
 
-	local createElement5 = React.createElement
-
 	local createElement6 = React.createElement
+
+	local createElement7 = React.createElement
 	local icon
 
 	if props.isPlaying then
@@ -186,20 +207,21 @@ local function LibraryAudioPlayerContentView(props)
 		icon = IconName.PlayLarge
 	end
 
-	v4.PlayerControls = createElement5(View, {
-		LayoutOrder = 2,
-		tag = "row align-x-center align-y-center auto-xy"
-	}, {
-		Playback = createElement6(IconButton, {
-			LayoutOrder = 1,
-			icon = icon,
-			isCircular = true,
-			onActivated = props.onTogglePlayback,
-			size = InputSize.Large,
-			testId = "Library.AudioPlayer.Playback",
-			variant = ButtonVariant.Emphasis
-		})
-	})
+	children2.PlayerControls = createElement6(
+		View,
+		{ LayoutOrder = 2, tag = "row align-x-center align-y-center auto-xy" },
+		{
+			Playback = createElement7(IconButton, {
+				LayoutOrder = 1,
+				icon = icon,
+				isCircular = true,
+				onActivated = props.onTogglePlayback,
+				size = InputSize.Large,
+				testId = "Library.AudioPlayer.Playback",
+				variant = ButtonVariant.Emphasis
+			})
+		}
+	)
 	children.Controls = createElement4(View, {
 		LayoutOrder = 2,
 		tag = {
@@ -207,8 +229,8 @@ local function LibraryAudioPlayerContentView(props)
 			["gap-small"] = isCompact,
 			["gap-medium"] = not isCompact
 		}
-	}, v4)
-	return createElement(View, v3, children)
+	}, children2)
+	return createElement(View, v4, children)
 end
 
 return LibraryAudioPlayerContentView

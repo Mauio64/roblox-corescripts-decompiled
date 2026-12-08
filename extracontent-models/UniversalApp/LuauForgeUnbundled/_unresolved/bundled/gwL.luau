@@ -1,3 +1,1 @@
-require("@luauforge/bundled/gwM")
-
-return {}
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/UserLib/UserLib"))

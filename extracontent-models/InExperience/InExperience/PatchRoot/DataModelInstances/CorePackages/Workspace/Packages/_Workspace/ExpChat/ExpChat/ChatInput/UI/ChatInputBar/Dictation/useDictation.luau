@@ -11,6 +11,8 @@ local v = ExpChatShared.Logger:new("ExpChat/Dictation")
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagExpChatDictationStateStore = SharedFlags.FFlagExpChatDictationStateStore
+local FIntDictationTranscriptionTimeoutMs = SharedFlags.FIntDictationTranscriptionTimeoutMs
+local FFlagDictationTranscriptionFinished = SharedFlags.FFlagDictationTranscriptionFinished
 local GetDictationStateStore = require(ExpChat.Stores.GetDictationStateStore)
 
 local DictationMode = require(script.Parent.DictationMode)
@@ -36,7 +38,8 @@ local dictationErrorReason = {
 	Other = "other"
 }
 
-local v2 = { duration = 10, easingStyle = Enum.EasingStyle.Linear }
+local v2 = FIntDictationTranscriptionTimeoutMs / 1000
+local v3 = { duration = 10, easingStyle = Enum.EasingStyle.Linear }
 
 local function formatTime(p: number)
 	return string.format("%d:%02d", math.floor(p / 60), p % 60)
@@ -61,17 +64,17 @@ end
 
 return {
 	useDictation = function(current)
-		local v3 = React.useMemo(function()
+		local v4 = React.useMemo(function()
 			local signal, set = createSignal(DictationState.Idle)
 			return { get = signal, set = set }
 		end, {})
-		local get = v3.get
-		local set = v3.set
+		local get = v4.get
+		local set = v4.set
 
-		local v4 = useDictationAudioPipeline()
+		local v5 = useDictationAudioPipeline()
 
-		local v5, v6 = React.useBinding(0)
-		local countdownProgress, v7 = ReactOtter.useAnimatedBinding(0)
+		local v6, v7 = React.useBinding(0)
+		local countdownProgress, v8 = ReactOtter.useAnimatedBinding(0)
 
 		local isRecording = useSignalBinding(function(p): boolean
 			return get(p) == DictationState.Recording
@@ -82,8 +85,8 @@ return {
 		end)
 
 		local isBusy = useSignalBinding(function(p): boolean
-			local v8 = get(p)
-			return v8 == DictationState.Recording or v8 == DictationState.Transcribing
+			local v9 = get(p)
+			return v9 == DictationState.Recording or v9 == DictationState.Transcribing
 		end)
 
 		local isIdle = useSignalBinding(function(p): boolean
@@ -99,8 +102,8 @@ return {
 		end)
 
 		local isAudioActive = useSignalBinding(function(p): boolean
-			local v8 = get(p)
-			return v8 == DictationState.Recording or v8 == DictationState.Listening
+			local v9 = get(p)
+			return v9 == DictationState.Recording or v9 == DictationState.Listening
 		end)
 
 		local ref = React.useRef(current)
@@ -109,16 +112,23 @@ return {
 		local ref2 = React.useRef(false)
 
 		local ref3 = React.useRef(false)
+		local ref4
 
-		local ref4 = React.useRef(nil)
+		if FFlagDictationTranscriptionFinished then
+			ref4 = React.useRef(nil)
+		else
+			ref4 = nil
+		end
+
 		local ref5 = React.useRef(nil)
+		local ref6 = React.useRef(nil)
 
-		local ref6 = React.useRef(0)
+		local ref7 = React.useRef(0)
 
-		local ref7 = React.useRef(nil)
+		local ref8 = React.useRef(nil)
 
 		local function transitionTo(p)
-			local v8 = get(false)
+			local v9 = get(false)
 			set(p)
 
 			local current3 = p == DictationState.Recording
@@ -134,7 +144,7 @@ return {
 				end
 			end
 
-			if p ~= v8 then
+			if p ~= v9 then
 				if FFlagExpChatDictationStateStore then
 					publishDictationState(p) -- inferred equivalent call
 				end
@@ -148,31 +158,35 @@ return {
 		end
 
 		local function fullCleanup(flag: boolean?) -- 6 equivalent calls inferred from this helper
-			v4.stop(flag)
+			v5.stop(flag)
+			safeCancelThread(ref6) -- inferred equivalent call
 			safeCancelThread(ref5) -- inferred equivalent call
-			safeCancelThread(ref4) -- inferred equivalent call
-			v7(ReactOtter.instant(0))
+			v8(ReactOtter.instant(0))
 		end
 
-		local function handleError(p, p2: string)
+		local function handleError(p, p2: string, p3: string?)
 			v:warning("Dictation: {} ({})", p2, p)
-			local mode = ref7.current and ref7.current.mode or nil
+			local mode = ref8.current and ref8.current.mode or nil
 			fullCleanup(nil) -- inferred equivalent call
 			transitionTo(DictationState.Idle)
 			local current2 = ref.current
 
 			if current2 ~= nil and current2.onError ~= nil then
-				current2.onError(mode, p)
+				if FFlagDictationTranscriptionFinished and p3 ~= nil then
+					current2.onError(mode, p, p3)
+				else
+					current2.onError(mode, p)
+				end
 			end
 
-			ref7.current = nil
+			ref8.current = nil
 		end
 
 		React.useEffect(function()
 			return function()
-				ref6.current += 1
+				ref7.current += 1
+				safeCancelThread(ref6) -- inferred equivalent call
 				safeCancelThread(ref5) -- inferred equivalent call
-				safeCancelThread(ref4) -- inferred equivalent call
 
 				if get(false) ~= DictationState.Idle then
 					if FFlagExpChatDictationStateStore then
@@ -188,8 +202,8 @@ return {
 			end
 		end, { get })
 
-		local function emitRecordingStop(p, p2: number?) -- 7 equivalent calls inferred from this helper
-			local current2 = ref7.current
+		local function emitRecordingStop(p, p2: number?) -- 8 equivalent calls inferred from this helper
+			local current2 = ref8.current
 			local current3 = ref.current
 
 			if current3 == nil or current3.onRecordingStop == nil or current2 == nil or current2.startedAt == nil then
@@ -199,97 +213,123 @@ return {
 			current3.onRecordingStop(current2.mode, p, os.clock() - current2.startedAt, p2)
 		end
 
-		local ref8 = React.useRef(nil)
-		local v8 = React.useCallback(function(p)
-			local v8 = p or DictationAnalytics.TriggerTypes.UserManual
-			local v9 = get(false)
+		local ref9 = React.useRef(nil)
+		local v9 = React.useCallback(function(p)
+			local v9 = p or DictationAnalytics.TriggerTypes.UserManual
+			local v10 = get(false)
 
-			if FFlagExpChatDictationExplicitFinish and v8 == DictationAnalytics.TriggerTypes.SafetyIntervention then
-				ref6.current += 1
-				v4.discardPending()
+			if FFlagExpChatDictationExplicitFinish and v9 == DictationAnalytics.TriggerTypes.SafetyIntervention then
+				ref7.current += 1
+				v5.discardPending()
 
-				if v9 == DictationState.Recording or v9 == DictationState.Transcribing then
+				if v10 == DictationState.Recording or v10 == DictationState.Transcribing then
 					return
 				end
 
 				fullCleanup(true) -- inferred equivalent call
 				transitionTo(DictationState.Idle)
-				emitRecordingStop(v8) -- inferred equivalent call
-				ref7.current = nil
+				emitRecordingStop(v9) -- inferred equivalent call
+				ref8.current = nil
 			else
-				local v10 = FFlagExpChatDictationExplicitFinish
+				local v11 = FFlagExpChatDictationExplicitFinish
 
-				if v10 then
-					if v9 == DictationState.Listening then
-						v10 = v8 == DictationAnalytics.TriggerTypes.UserManual
+				if v11 then
+					if v10 == DictationState.Listening then
+						v11 = v9 == DictationAnalytics.TriggerTypes.UserManual
 					else
-						v10 = false
+						v11 = false
 					end
 				end
 
-				if v9 == DictationState.Listening and not v10 then
+				if v10 == DictationState.Listening and not v11 then
 					v:debug("Dictation: exited continuous mode")
 					fullCleanup(true) -- inferred equivalent call
 					transitionTo(DictationState.Idle)
-					emitRecordingStop(v8) -- inferred equivalent call
-					ref7.current = nil
+					emitRecordingStop(v9) -- inferred equivalent call
+					ref8.current = nil
 				else
-					if v9 ~= DictationState.Recording and not v10 then
+					if v10 ~= DictationState.Recording and not v11 then
 						return
 					end
 
+					safeCancelThread(ref6) -- inferred equivalent call
 					safeCancelThread(ref5) -- inferred equivalent call
-					safeCancelThread(ref4) -- inferred equivalent call
 
 					if ref3.current then
-						if v4.audioDeviceInputRef.current then
-							v4.audioDeviceInputRef.current.Muted = true
+						if v5.audioDeviceInputRef.current then
+							v5.audioDeviceInputRef.current.Muted = true
 						end
 
-						if FFlagExpChatDictationExplicitFinish and not v4.finishInput() then
+						if FFlagExpChatDictationExplicitFinish and not v5.finishInput() then
 							v:warning("Dictation: explicit finish unavailable, waiting for muted input to end speech")
 						end
 
-						if v10 then
-							v4.drain(5)
+						if v11 then
+							v5.drain(v2)
 							transitionTo(DictationState.Idle)
-							emitRecordingStop(v8) -- inferred equivalent call
-							ref7.current = nil
+							emitRecordingStop(v9) -- inferred equivalent call
+							ref8.current = nil
 						else
-							transitionTo(DictationState.Transcribing)
-							v:debug("Dictation: stopped recording, waiting for transcription")
-							emitRecordingStop(v8) -- inferred equivalent call
-							ref5.current = task.delay(5, function()
-								handleError(dictationErrorReason.TranscriptionFailed, "transcription timed out")
-							end)
+							local current2
+
+							if FFlagDictationTranscriptionFinished then
+								current2 = ref4.current
+							end
+
+							if current2 == nil then
+								transitionTo(DictationState.Transcribing)
+								v:debug("Dictation: stopped recording, waiting for transcription")
+								emitRecordingStop(v9) -- inferred equivalent call
+								ref6.current = task.delay(v2, function()
+									handleError(dictationErrorReason.TranscriptionFailed, "transcription timed out")
+								end)
+							else
+								emitRecordingStop(v9) -- inferred equivalent call
+								handleError(
+									dictationErrorReason.TranscriptionFailed,
+									"transcription finished without text: " .. current2,
+									current2
+								)
+							end
 						end
 					else
 						v:debug("Dictation: no voice activity, returning to idle")
 						fullCleanup(nil) -- inferred equivalent call
 						transitionTo(DictationState.Idle)
-						emitRecordingStop(v8) -- inferred equivalent call
-						ref7.current = nil
+						emitRecordingStop(v9) -- inferred equivalent call
+						ref8.current = nil
 					end
 				end
 			end
-		end, { v4, get })
-		ref8.current = v8
+		end, { v5, get })
+		ref9.current = v9
 
 		local startDictation = React.useCallback(function(mode)
 			if get(false) ~= DictationState.Idle then
 				return
 			end
 
-			ref7.current = { mode = mode }
+			ref8.current = { mode = mode }
 
-			ref6.current += 1
-			local current2 = ref6.current
+			ref7.current += 1
+			local current2 = ref7.current
 
 			local function doStartStandard()
 				ref3.current = false
+				local current3
+
+				if FFlagDictationTranscriptionFinished then
+					current3 = ref8.current
+				else
+					current3 = nil
+				end
+
+				if FFlagDictationTranscriptionFinished then
+					ref4.current = nil
+				end
 
 				local success, result = pcall(function()
-					v4.start({
+					v5.start({
 						onTranscription = function(list: string)
 							v:debug("Dictation: received transcription: {}", list)
 
@@ -299,17 +339,44 @@ return {
 
 							fullCleanup(nil) -- inferred equivalent call
 							transitionTo(DictationState.Idle)
-							local current3 = ref.current
+							local current4 = ref.current
 
-							if current3 ~= nil and current3.onTranscription ~= nil then
-								current3.onTranscription(list, DictationMode.Standard)
+							if current4 ~= nil and current4.onTranscription ~= nil then
+								current4.onTranscription(list, DictationMode.Standard)
 							end
 
-							ref7.current = nil
+							ref8.current = nil
 						end,
 						onSpeechStarted = function()
 							ref3.current = true
+
+							if FFlagDictationTranscriptionFinished then
+								ref4.current = nil
+							end
 						end,
+						onTranscriptionFinished = FFlagDictationTranscriptionFinished and function(current4: string, p: number)
+							if ref8.current ~= current3 or current4 == "text" then
+								return
+							end
+
+							local v10 = get(false)
+
+							if v10 == DictationState.Recording then
+								local v11 = ref4
+
+								if p ~= 0 then
+									current4 = nil
+								end
+
+								v11.current = current4
+							elseif v10 == DictationState.Transcribing and p == 0 then
+								handleError(
+									dictationErrorReason.TranscriptionFailed,
+									"transcription finished without text: " .. current4,
+									current4
+								)
+							end
+						end or nil,
 						onError = function(p: string)
 							handleError(dictationErrorReason.TranscriptionFailed, p)
 						end
@@ -324,42 +391,42 @@ return {
 
 				transitionTo(DictationState.Recording)
 
-				if ref7.current then
-					ref7.current.startedAt = os.clock()
+				if ref8.current then
+					ref8.current.startedAt = os.clock()
 				end
 
-				local current3 = ref.current
+				local current4 = ref.current
 
-				if current3 and current3.onRecordingStart then
-					current3.onRecordingStart(DictationMode.Standard, DictationAnalytics.TriggerTypes.UserManual)
+				if current4 and current4.onRecordingStart then
+					current4.onRecordingStart(DictationMode.Standard, DictationAnalytics.TriggerTypes.UserManual)
 				end
 
-				v6(10)
+				v7(10)
 
-				v7(ReactOtter.instant(1))
+				v8(ReactOtter.instant(1))
 				task.defer(function()
-					v7(ReactOtter.ease(0, v2))
+					v8(ReactOtter.ease(0, v3))
 				end)
 				v:debug("Dictation: started recording")
-				startCountdownTimer(ref4, v6) -- inferred equivalent call
-				ref5.current = task.delay(10, function()
+				startCountdownTimer(ref5, v7) -- inferred equivalent call
+				ref6.current = task.delay(10, function()
 					v:debug("Dictation: max recording time reached, stopping")
 
-					if ref8.current then
-						ref8.current(DictationAnalytics.TriggerTypes.TimeUp)
+					if ref9.current then
+						ref9.current(DictationAnalytics.TriggerTypes.TimeUp)
 					end
 				end)
 			end
 
 			local function doStartContinuous()
-				local current3 = ref7.current
+				local current3 = ref8.current
 
 				if FFlagExpChatDictationExplicitFinish then
 					ref3.current = false
 				end
 
 				local success, result = pcall(function()
-					v4.start({
+					v5.start({
 						onTranscription = function(p: string)
 							v:debug("Dictation: continuous utterance: {}", p)
 							local current4 = ref.current
@@ -369,7 +436,7 @@ return {
 							end
 						end,
 						onSpeechStarted = function()
-							if FFlagExpChatDictationExplicitFinish and ref7.current ~= current3 then
+							if FFlagExpChatDictationExplicitFinish and ref8.current ~= current3 then
 								return
 							end
 
@@ -384,7 +451,7 @@ return {
 							end
 						end,
 						onError = function(p: string)
-							if FFlagExpChatDictationExplicitFinish and ref7.current ~= current3 then
+							if FFlagExpChatDictationExplicitFinish and ref8.current ~= current3 then
 								return
 							end
 
@@ -401,8 +468,8 @@ return {
 
 				transitionTo(DictationState.Listening)
 
-				if ref7.current then
-					ref7.current.startedAt = os.clock()
+				if ref8.current then
+					ref8.current.startedAt = os.clock()
 				end
 
 				local current4 = ref.current
@@ -415,7 +482,7 @@ return {
 			end
 
 			local function isStalePermissionRequest(): boolean -- 2 equivalent calls inferred from this helper
-				return ref6.current ~= current2
+				return ref7.current ~= current2
 			end
 
 			requestMicPermission2():andThen(function(p)
@@ -446,19 +513,19 @@ return {
 
 				handleError(dictationErrorReason.PermissionDenied, "mic permission request failed: " .. tostring(p))
 			end)
-		end, { v4, get })
+		end, { v5, get })
 
 		local cancel = React.useCallback(function()
 			v:debug("Dictation: cancelled")
 
-			ref6.current += 1
+			ref7.current += 1
 			fullCleanup(true) -- inferred equivalent call
 			transitionTo(DictationState.Idle)
 			emitRecordingStop(DictationAnalytics.TriggerTypes.UserManual) -- inferred equivalent call
-			ref7.current = nil
+			ref8.current = nil
 		end, {})
 
-		local mapped = v5:map(function(p: number)
+		local mapped = v6:map(function(p: number)
 			return formatTime(p)
 		end)
 
@@ -489,9 +556,9 @@ return {
 		return {
 			getDictationState = get,
 			startDictation = startDictation,
-			stopDictation = v8,
+			stopDictation = v9,
 			cancel = cancel,
-			audioDeviceInput = v4.audioDeviceInput,
+			audioDeviceInput = v5.audioDeviceInput,
 			bindings = bindings
 		}
 	end,

@@ -15,6 +15,7 @@ local buttonVariant = Foundation.Enums.ButtonVariant
 local checkbox = Foundation.Checkbox
 local dialog = Foundation.Dialog
 local text = Foundation.Text
+local useStyleTags = Foundation.Hooks.useStyleTags
 local useTokens = Foundation.Hooks.useTokens
 local normalizeFontFace = Foundation.Utility.normalizeFontFace
 local useLocalization = Localization.Hooks.useLocalization
@@ -32,6 +33,8 @@ local fFlagLuaAppMakeDisclaimerOptInForFeedbackForm = SharedFlags.FFlagLuaAppMak
 local fFlagLuaAppNotInterestedFeedbackFormTelemetry = SharedFlags.FFlagLuaAppNotInterestedFeedbackFormTelemetry
 
 local defineFastFlag = game:DefineFastFlag("LuaAppCheckboxFeedbackFormTitleTextWrapping", false)
+
+local defineFastFlag2 = game:DefineFastFlag("LuaAppCheckboxFeedbackFormTextBoxSpacing", false)
 
 local function CheckboxFeedbackFormModal(props)
 	local v5 = useDispatch()
@@ -97,10 +100,12 @@ local function CheckboxFeedbackFormModal(props)
 		return v12, v13
 	end, { props.checkboxItems, state })
 
+	local v12 = useStyleTags(defineFastFlag2 and v11 and "padding-bottom-large" or nil)
+
 	local ref = React.useRef("")
 	local state2, setState2 = React.useState(false)
-	local v12 = not (v11 and not state2) and ((v10 or v11 and state2) and true or false)
-	local v13 = React.useCallback(function(p2)
+	local v13 = not (v11 and not state2) and ((v10 or v11 and state2) and true or false)
+	local v14 = React.useCallback(function(p2)
 		if not p2 then
 			return
 		end
@@ -113,38 +118,38 @@ local function CheckboxFeedbackFormModal(props)
 		setState2(p2.Text:len() >= 10)
 	end, {})
 
-	local v14 = React.useCallback(function()
-		if not v12 then
+	local v15 = React.useCallback(function()
+		if not v13 then
 			return
 		end
 
 		v8(fFlagLuaAppNotInterestedFeedbackFormTelemetry and true or nil)
 		props.onSubmit(state, ref.current)
-	end, { v12, props.onSubmit, state, v8 })
+	end, { v13, props.onSubmit, state, v8 })
 
-	local v15 = useAppPolicy(function(p2)
+	local v16 = useAppPolicy(function(p2)
 		return p2.getWebViewSupport()
 	end)
 
-	local v16 = React.useCallback(function()
-		local v17 = {
+	local v17 = React.useCallback(function()
+		local v18 = {
 			name = appPage.GenericWebPage,
 			detail = urlBuilder.static.about.terms(),
 			extraProps = { title = "" }
 		}
 
 		if fFlagSignalsNavP3Dispatch then
-			navigationCommands.down(navigationCommands.fromLegacyPage(v17), nil)
+			navigationCommands.down(navigationCommands.fromLegacyPage(v18), nil)
 		else
-			v5(navigateDown(v17, nil))
+			v5(navigateDown(v18, nil))
 		end
 
 		v8(if fFlagLuaAppNotInterestedFeedbackFormTelemetry then false else nil)
 	end, { v5, v8 })
-	local v17
+	local v18
 
 	if fFlagLuaAppNotInterestedFeedbackFormTelemetry then
-		v17 = React.useCallback(function()
+		v18 = React.useCallback(function()
 			v8(false)
 		end, { v8 })
 	end
@@ -153,14 +158,14 @@ local function CheckboxFeedbackFormModal(props)
 	local root = dialog.Root
 
 	if not fFlagLuaAppNotInterestedFeedbackFormTelemetry then
-		v17 = v8
+		v18 = v8
 	end
 
-	local v19 = if props.dialogTitle then React.createElement(dialog.Title, {
+	local v20 = if props.dialogTitle then React.createElement(dialog.Title, {
 		text = props.dialogTitle
 	}) else nil
 	local children = {
-		DialogTitle = v19,
+		DialogTitle = v20,
 		DialogText = React.createElement(dialog.Text, {
 			Text = props.dialogText,
 			LayoutOrder = 2
@@ -173,13 +178,14 @@ local function CheckboxFeedbackFormModal(props)
 	local createElement2 = React.createElement
 	local content = dialog.Content
 
-	local v21 = {
+	local children2 = {
 		CheckboxListWrapper = React.createElement("Frame", {
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			LayoutOrder = 1,
-			Size = UDim2.fromScale(1, 0)
+			Size = UDim2.fromScale(1, 0),
+			[React.Tag] = v12
 		}, Cryo.Dictionary.union(v9, {
 			Title = React.createElement(text, {
 				AutomaticSize = Enum.AutomaticSize.Y,
@@ -201,10 +207,10 @@ local function CheckboxFeedbackFormModal(props)
 		OtherTextBoxContainer = 0,
 		UIListLayout = 0
 	}
-	local v22
+	local v23
 
 	if v11 then
-		v22 = React.createElement("Frame", {
+		v23 = React.createElement("Frame", {
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundColor3 = v6.Color.Shift.Shift_200.Color3,
 			BackgroundTransparency = v6.Color.Shift.Shift_200.Transparency,
@@ -230,7 +236,7 @@ local function CheckboxFeedbackFormModal(props)
 				TextWrapped = true,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextYAlignment = Enum.TextYAlignment.Top,
-				[React.Change.Text] = v13
+				[React.Change.Text] = v14
 			}, {
 				UISizeConstraint = React.createElement("UISizeConstraint", {
 					MaxSize = Vector2.new(1e999, v6.Size.Size_3000)
@@ -248,32 +254,32 @@ local function CheckboxFeedbackFormModal(props)
 		})
 	end
 
-	v21.OtherTextBoxContainer = v22
+	children2.OtherTextBoxContainer = v23
 
-	v21.UIListLayout = React.createElement("UIListLayout", {
+	children2.UIListLayout = React.createElement("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
 		Padding = UDim.new(0, v6.Padding.XLarge),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		VerticalAlignment = Enum.VerticalAlignment.Top
 	})
-	children.DialogContent = createElement2(content, { LayoutOrder = 3 }, v21)
+	children.DialogContent = createElement2(content, { LayoutOrder = 3 }, children2)
 
 	children.DialogActions = React.createElement(dialog.Actions, {
 		actions = {
 			{
-				isDisabled = not v12,
-				onActivated = v14,
+				isDisabled = not v13,
+				onActivated = v15,
 				text = v7.submitText,
 				variant = buttonVariant.Standard
 			}
 		},
 		LayoutOrder = 4
 	})
-	local v23
+	local v24
 
-	if not (fFlagLuaAppMakeDisclaimerOptInForFeedbackForm and not props.showTermsOfUseDisclaimer or not v15) then
-		v23 = React.createElement("TextButton", {
+	if not (fFlagLuaAppMakeDisclaimerOptInForFeedbackForm and not props.showTermsOfUseDisclaimer or not v16) then
+		v24 = React.createElement("TextButton", {
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
 			Font = Enum.Font.BuilderSansMedium,
@@ -288,12 +294,12 @@ local function CheckboxFeedbackFormModal(props)
 			TextWrapped = true,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextYAlignment = Enum.TextYAlignment.Top,
-			[React.Event.Activated] = v16
+			[React.Event.Activated] = v17
 		})
 	end
 
-	children.DisclaimerText = v23
-	return createElement(root, { onClose = v17, hasBackdrop = true }, children)
+	children.DisclaimerText = v24
+	return createElement(root, { onClose = v18, hasBackdrop = true }, children)
 end
 
 return React.memo(CheckboxFeedbackFormModal)

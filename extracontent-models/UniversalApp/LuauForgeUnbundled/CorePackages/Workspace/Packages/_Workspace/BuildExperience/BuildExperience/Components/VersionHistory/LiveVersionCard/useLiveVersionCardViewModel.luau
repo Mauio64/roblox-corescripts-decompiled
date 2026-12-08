@@ -6,7 +6,7 @@ local React = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExp
 local SignalsReact = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SignalsReact")
 local Time = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Time")
 
-local FFlagBuildEventsUpdate1 = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildEventsUpdate1")
+local FFlagBuildExperienceClickEventIds = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceClickEventIds")
 local LocalizationStrings = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/LocalizationStrings")
 local launchExperience = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperiencePlaytestLaunch/launchExperience")
 local sendBuildExperienceEvent = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/sendBuildExperienceEvent")
@@ -121,17 +121,20 @@ local function useLiveVersionCardViewModel(data)
 	local v27 = useAbbreviatedNumberLocalization(v26)
 
 	local v28 = React.useCallback(function()
-		sendBuildExperienceEvent(
-			FFlagBuildEventsUpdate1 and "PLAYTEST_CLICK" or "PLAY_CLICK",
-			{ universeId = data.universeId, placeId = data.placeId },
-			FFlagBuildEventsUpdate1 and { context = "LiveVersionCard" } or nil
-		)
+		local v31 = {
+			universeId = data.universeId,
+			placeId = data.placeId,
+			conversationId = 0
+		}
+		local v32 = if FFlagBuildExperienceClickEventIds then data.sessionId else nil
+		v31.conversationId = v32
+		sendBuildExperienceEvent("PLAYTEST_CLICK", v31, { context = "LiveVersionCard" })
 		launchExperience(data.placeId, "LiveVersionCard")
 
 		if data.onPlayActivated then
 			data.onPlayActivated()
 		end
-	end, { data.placeId, data.universeId, data.onPlayActivated })
+	end, { data.placeId, data.universeId, data.sessionId, data.onPlayActivated })
 
 	if placeVersion == nil then
 		return nil

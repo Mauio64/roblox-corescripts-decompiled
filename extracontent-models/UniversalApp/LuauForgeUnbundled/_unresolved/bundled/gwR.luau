@@ -1,10 +1,1 @@
-local getFIntAccountRecoverySecondsBetweenResends = require("@luauforge/bundled/gwS").GetFIntAccountRecoverySecondsBetweenResends
-local module = require("@luauforge/bundled/gwT")
-
-return {
-	UnknownErrorKey = "Authentication.AccountRecovery.MessageUnknownError",
-	SecondsBetweenResends = getFIntAccountRecoverySecondsBetweenResends(),
-	VerificationCodeLength = 6,
-	BackupCodeLength = 9,
-	ContentMaxWidth = module()
-}
+return (require("@game/CorePackages/Workspace/Packages/_Index/NavigationRodux/NavigationRodux"))

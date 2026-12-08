@@ -1,1 +1,1 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/RoactUtils/RoactUtils"))
+return require("@game/CorePackages/Workspace/Packages/_Index/Home/Home/setHomePageSessionInfo")

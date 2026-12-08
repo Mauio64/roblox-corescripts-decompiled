@@ -13,7 +13,7 @@ local v5 = {
 	description = "Fires when the sidesheet is closed"
 }
 
-function LUAUFORGE_MODULE_GLOBALS_doB__logEventWithStandardizedFields(p2, options)
+function LUAUWEAVE_MODULE_GLOBALS_dra__logEventWithStandardizedFields(p2, options)
 	local v6 = {
 		"addPlaceId",
 		"addUniverseId",
@@ -32,8 +32,8 @@ function LUAUFORGE_MODULE_GLOBALS_doB__logEventWithStandardizedFields(p2, option
 	TelemetryService:LogEvent(p2, { standardizedFields = v6, customFields = v7 })
 end
 
-function LUAUFORGE_MODULE_GLOBALS_doB_logSidesheetClosed(p2)
-	LUAUFORGE_MODULE_GLOBALS_doB__logEventWithStandardizedFields(v5, { source = p2 })
+function LUAUWEAVE_MODULE_GLOBALS_dra_logSidesheetClosed(p2)
+	LUAUWEAVE_MODULE_GLOBALS_dra__logEventWithStandardizedFields(v5, { source = p2 })
 end
 
-return { logSidesheetClosed = LUAUFORGE_MODULE_GLOBALS_doB_logSidesheetClosed }
+return { logSidesheetClosed = LUAUWEAVE_MODULE_GLOBALS_dra_logSidesheetClosed }

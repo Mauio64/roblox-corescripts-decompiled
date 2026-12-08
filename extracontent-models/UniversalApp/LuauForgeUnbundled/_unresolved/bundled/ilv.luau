@@ -1,6 +1,11 @@
-return function(object, value, value2)
-	assert(type(value) == "string", "Expected eventContext to be a string")
-	assert(type(value2) == "number", "Expected badgeCount to be a number")
+local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
 
-	object:setRBXEventStream(value, "partyTabBadgeClick", { badgeCount = value2 })
-end
+local v5 = pcall(function()
+	return Enum.AppShellActionType.TapCampaignPageTab, Enum.AppShellActionType.CampaignPageLoaded
+end)
+
+return game:DefineFastFlag("AppIaHomeCampaignTabAnalytics", false)
+	and SharedFlags.FFlagAppIaHomeShowCampaignTab
+	and SharedFlags.FFlagAppIaHomeSubTabAnalytics
+	and v5
+	and game:GetEngineFeature("AppShellCampaignPageLoadTime")

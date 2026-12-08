@@ -15,7 +15,8 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagMomentsServeEDPVideos = SharedFlags.FFlagMomentsServeEDPVideos
 local FFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticProfilePending
 local FFlagMomentsHideOfficialContentLabel = SharedFlags.FFlagMomentsHideOfficialContentLabel
-local FStringMomentsOfficialContentCreatorId = require(Moments.Flags.FStringMomentsOfficialContentCreatorId)
+local FStringMomentsOfficialContentCreatorIds = require(Moments.Flags.FStringMomentsOfficialContentCreatorIds)
+local parseUserAllowList = require(Moments.Utils.parseUserAllowList)
 
 local GetMomentsPreferencesStore = require(Moments.Stores.GetMomentsPreferencesStore)
 local GetFFlagMomentsRenderPostAssets = require(parent.MomentsCommon.GetFFlagMomentsRenderPostAssets)
@@ -26,8 +27,6 @@ local toMediaItem = require(Moments.Components.Feed.Media.toMediaItem)
 local Comments = require(Moments.Components.Comments)
 
 local MomentMediaView = MomentsCommon.Media.MomentMediaView
-
-local v = tonumber(FStringMomentsOfficialContentCreatorId)
 
 local function momentAttribution(moment)
 	if moment == nil then
@@ -44,16 +43,16 @@ local function momentAttribution(moment)
 end
 
 local function createMediaSurface(moment)
-	local v2 = toMediaItem({ kind = "moment", moment = moment })
+	local v = toMediaItem({ kind = "moment", moment = moment })
 
-	if v2 == nil then
+	if v == nil then
 		return nil
 	end
 
 	return React.createElement(MomentMediaView, {
-		momentId = v2.momentId,
-		posterContent = v2.posterContent,
-		showLoadingSkeleton = v2.captureType == Enum.CaptureType.Video,
+		momentId = v.momentId,
+		posterContent = v.posterContent,
+		showLoadingSkeleton = v.captureType == Enum.CaptureType.Video,
 		suppressTapToToggle = true,
 		getScaleType = GetMomentsPreferencesStore(false).getMediaScaleType
 	})
@@ -89,13 +88,13 @@ return {
 			local mediaSurface = nil
 
 			if not GetFFlagMomentsRenderPostAssets() then
-				local v2 = toMediaItem(p)
+				local v = toMediaItem(p)
 
-				if v2 ~= nil then
+				if v ~= nil then
 					mediaSurface = React.createElement(MomentMediaView, {
-						momentId = v2.momentId,
-						posterContent = v2.posterContent,
-						showLoadingSkeleton = v2.captureType == Enum.CaptureType.Video,
+						momentId = v.momentId,
+						posterContent = v.posterContent,
+						showLoadingSkeleton = v.captureType == Enum.CaptureType.Video,
 						suppressTapToToggle = true,
 						getScaleType = GetMomentsPreferencesStore(false).getMediaScaleType
 					})
@@ -103,21 +102,21 @@ return {
 			end
 
 			local recommendationMetadata = moment.recommendationMetadata
-			local v2
+			local v
 
 			if moment ~= nil then
 				local recommendationMetadata2 = moment.recommendationMetadata
-				local v3
+				local v2
 
 				if FFlagMomentsRecommendationContentType then
-					v3 = moment
+					v2 = moment
 				end
 
-				v2 = makeRecommendationAttribution(recommendationMetadata2, v3)
+				v = makeRecommendationAttribution(recommendationMetadata2, v2)
 			end
 
 			local isSponsored = moment.metadata.partnerUploadType == "influencer"
-			local v3 = {
+			local v2 = {
 				kind = "experience",
 				momentId = moment.momentId,
 				creatorId = moment.creatorId,
@@ -140,23 +139,23 @@ return {
 				outfitId = moment.metadata.outfitId
 			end
 
-			v3.outfitId = outfitId
-			v3.isSponsored = isSponsored
+			v2.outfitId = outfitId
+			v2.isSponsored = isSponsored
 			local isOfficialContent
 
 			if FFlagMomentsHideOfficialContentLabel then
-				if v == nil then
+				if moment.creatorId == nil then
 					isOfficialContent = false
 				else
-					isOfficialContent = moment.creatorId == v
+					isOfficialContent = parseUserAllowList(FStringMomentsOfficialContentCreatorIds, moment.creatorId)
 				end
 			end
 
-			v3.isOfficialContent = isOfficialContent
+			v2.isOfficialContent = isOfficialContent
 
-			v3.description = moment.metadata.description
-			v3.isModerated = moment.isModerated == true
-			v3.isPending = FFlagMomentsOptimisticProfilePending
+			v2.description = moment.metadata.description
+			v2.isModerated = moment.isModerated == true
+			v2.isPending = FFlagMomentsOptimisticProfilePending
 				and moment.status == MomentsTypes.Enums.MomentStatus.Pending
 			local commentCount
 
@@ -164,28 +163,28 @@ return {
 				commentCount = Comments.getSeededCommentCount(moment.comments)
 			end
 
-			v3.commentCount = commentCount
+			v2.commentCount = commentCount
 			local feedItemId
 
 			if recommendationMetadata ~= nil then
 				feedItemId = recommendationMetadata.feedItemId
 			end
 
-			v3.feedItemId = feedItemId
+			v2.feedItemId = feedItemId
 			local feedSessionId
 
 			if recommendationMetadata ~= nil then
 				feedSessionId = recommendationMetadata.tracingId
 			end
 
-			v3.feedSessionId = feedSessionId
+			v2.feedSessionId = feedSessionId
 			local contentType
 
-			if FFlagMomentsRecommendationContentType and v2 ~= nil then
-				contentType = v2.contentType
+			if FFlagMomentsRecommendationContentType and v ~= nil then
+				contentType = v.contentType
 			end
 
-			v3.contentType = contentType
+			v2.contentType = contentType
 
 			local createElement = React.createElement
 			local renderMediaSurface
@@ -195,7 +194,7 @@ return {
 			end
 
 			local element = createElement(MomentItem, {
-				data = v3,
+				data = v2,
 				mediaSurface = mediaSurface,
 				renderMediaSurface = renderMediaSurface,
 				moment = moment

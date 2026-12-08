@@ -8,40 +8,42 @@ local RoactNavigation = require(parent.RoactNavigation)
 local SignalsReact = require(parent.SignalsReact)
 require(script.Parent.LibraryAudioPlayerView)
 local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
+local FFlagBuildExperienceLibraryAudioScrub = require(BuildExperience.Flags.FFlagBuildExperienceLibraryAudioScrub)
+local useLibraryAudioScrub = require(script.Parent.useLibraryAudioScrub)
 
 local function useLibraryAudioPlayerViewModel(data)
 	local isActive = data.isActive ~= false
-	local v = MediaPlayback.useAudioStore(data.soundId, false)
-	local v2 = Navigation.useNavigation()
-	local state, setState = React.useState(v2 == nil or v2.isFocused())
+	local audioStore = MediaPlayback.useAudioStore(data.soundId, false)
+	local v = Navigation.useNavigation()
+	local state, setState = React.useState(v == nil or v.isFocused())
 	React.useEffect(function()
-		setState(v2 == nil or v2.isFocused())
+		setState(v == nil or v.isFocused())
 
-		if v2 == nil then
+		if v == nil then
 			return nil
 		end
 
-		local v3 = v2.addListener(RoactNavigation.Events.WillFocus, function()
+		local v2 = v.addListener(RoactNavigation.Events.WillFocus, function()
 			setState(true)
 		end)
-		local v4 = v2.addListener(RoactNavigation.Events.WillBlur, function()
+		local v3 = v.addListener(RoactNavigation.Events.WillBlur, function()
 			setState(false)
 		end)
 		return function()
+			v2.remove()
 			v3.remove()
-			v4.remove()
 		end
-	end, { v2 or false })
-	local isPlaying = SignalsReact.useSignalState(v.getIsPlaying)
-	local v3 = SignalsReact.useSignalState(v.getIsLoaded)
-	local duration = SignalsReact.useSignalState(v.getDuration)
-	local elapsed = SignalsReact.useSignalBinding(v.getElapsed)
+	end, { v or false })
+	local isPlaying = SignalsReact.useSignalState(audioStore.getIsPlaying)
+	local v2 = SignalsReact.useSignalState(audioStore.getIsLoaded)
+	local duration = SignalsReact.useSignalState(audioStore.getDuration)
+	local elapsed = SignalsReact.useSignalBinding(audioStore.getElapsed)
 	local state2, setState2 = React.useState(false)
 
 	React.useEffect(function()
 		setState2(false)
 
-		if v3 then
+		if v2 then
 			return nil
 		end
 
@@ -59,18 +61,18 @@ local function useLibraryAudioPlayerViewModel(data)
 		return function()
 			task.cancel(thread)
 		end
-	end, { v, v3 })
+	end, { audioStore, v2 })
 
 	local onTogglePlayback = React.useCallback(function()
-		if not (v3 and state and isActive) then
+		if not (v2 and state and isActive) then
 			return
 		end
 
 		if isPlaying then
-			v.pause()
+			audioStore.pause()
 		else
 			MediaPlayback.getAudioPlaybackStore(false).pauseAll()
-			v.play()
+			audioStore.play()
 		end
 
 		sendBuildExperienceEvent("LIBRARY_ASSET_CLICK", {
@@ -81,54 +83,103 @@ local function useLibraryAudioPlayerViewModel(data)
 			kind = "Sound",
 			action = isPlaying and "pause" or "play"
 		})
-	end, { v, v3, isPlaying, state, isActive })
+	end, { audioStore, v2, isPlaying, state, isActive })
 
 	local ref = React.useRef(false)
 	local onSeekStarted = React.useCallback(function()
-		ref.current = v3 and isActive and state and isPlaying
-		v.pause()
-	end, { v, v3, isActive, state, isPlaying })
+		ref.current = v2 and isActive and state and isPlaying
+		audioStore.pause()
+	end, { audioStore, v2, isActive, state, isPlaying })
 	local onSeek = React.useCallback(function(value: number)
-		if v3 and isActive and state then
-			v.seek(math.clamp(value, 0, 1) * duration)
+		if v2 and isActive and state then
+			audioStore.seek(math.clamp(value, 0, 1) * duration)
 		end
-	end, { v, duration, v3, isActive, state })
+	end, { audioStore, duration, v2, isActive, state })
 	local onSeekEnded = React.useCallback(function()
 		if ref.current and isActive and state then
-			v.play()
+			audioStore.play()
 		end
 
 		ref.current = false
-	end, { v, isActive, state })
+	end, { audioStore, isActive, state })
+	local v3
+
+	if FFlagBuildExperienceLibraryAudioScrub then
+		v3 = useLibraryAudioScrub({
+			audioStore = audioStore,
+			elapsed = elapsed,
+			duration = duration,
+			canSeek = v2 and isActive and state
+		})
+	end
 
 	React.useEffect(function()
 		if not state then
-			v.stop()
+			audioStore.stop()
 		elseif not isActive then
-			v.pause()
+			audioStore.pause()
 		end
-	end, { v, state, isActive })
+	end, { audioStore, state, isActive })
 
 	React.useEffect(function()
 		return function()
-			v.stop()
+			audioStore.stop()
 		end
-	end, { v })
+	end, { audioStore })
 
-	return {
+	local v4 = {
 		isCompact = data.isCompact,
 		title = data.title,
 		artist = data.soundLabel or "",
 		isPlaying = isPlaying,
-		elapsed = elapsed,
-		duration = duration,
-		onTogglePlayback = onTogglePlayback,
-		onSeek = onSeek,
-		onSeekStarted = onSeekStarted,
-		onSeekEnded = onSeekEnded,
-		unavailableText = data.unavailableText,
-		status = v3 and "Ready" or state2 and "Failed" or "Loading"
+		elapsed = 0,
+		progress = 0,
+		duration = 0,
+		onTogglePlayback = 0,
+		onSeek = 0,
+		onSeekStarted = 0,
+		onSeekEnded = 0,
+		scrubWithPointer = 0,
+		unavailableText = 0,
+		status = 0
 	}
+
+	if v3 ~= nil then
+		elapsed = v3.elapsed
+	end
+
+	v4.elapsed = elapsed
+	local progress
+
+	if v3 ~= nil then
+		progress = v3.progress
+	end
+
+	v4.progress = progress
+	v4.duration = duration
+	v4.onTogglePlayback = onTogglePlayback
+
+	if v3 ~= nil then
+		onSeek = v3.onScrub
+	end
+
+	v4.onSeek = onSeek
+
+	if v3 ~= nil then
+		onSeekStarted = v3.onScrubStarted
+	end
+
+	v4.onSeekStarted = onSeekStarted
+
+	if v3 ~= nil then
+		onSeekEnded = v3.onScrubEnded
+	end
+
+	v4.onSeekEnded = onSeekEnded
+	v4.scrubWithPointer = v3 ~= nil or nil
+	v4.unavailableText = data.unavailableText
+	v4.status = v2 and "Ready" or state2 and "Failed" or "Loading"
+	return v4
 end
 
 return useLibraryAudioPlayerViewModel

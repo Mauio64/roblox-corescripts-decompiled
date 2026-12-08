@@ -14,6 +14,7 @@ local UIBlox = require(parent.UIBlox)
 local UserProfile = require(parent.DataHydration.UserProfile)
 
 local MomentsGetMomentsCommentsStore = require(parent.DataHydration.MomentsGetMomentsCommentsStore)
+local FFlagMomentsEngagementToasts = require(Moments.Flags.FFlagMomentsEngagementToasts)
 local GetCommentReactionsStore = require(Moments.Stores.GetCommentReactionsStore)
 local useMomentGestures = require(Moments.Components.Feed.Items.Moment.Reactions.useMomentGestures)
 local usePreferredInput = require(Moments.Hooks.usePreferredInput)
@@ -350,6 +351,7 @@ local function useCommentRowViewModel(data)
 		actionsMenu = 0,
 		deleteConfirmation = 0,
 		translationToggle = 0,
+		isPinned = 0,
 		isLongPressCharging = 0,
 		isGestureSurfaceActive = 0,
 		onContentStateChanged = 0
@@ -379,6 +381,13 @@ local function useCommentRowViewModel(data)
 
 	v25.deleteConfirmation = v18.deleteConfirmation
 	v25.translationToggle = getTranslationToggle(data.translationState, data.onToggleTranslation) -- inferred equivalent call
+	local isPinned
+
+	if FFlagMomentsEngagementToasts then
+		isPinned = data.isPinned
+	end
+
+	v25.isPinned = isPinned
 
 	if state ~= data.commentId then
 		isLongPressCharging = false

@@ -19,28 +19,14 @@ local useIsGuiInChatVisible = require("@game/CorePackages/Workspace/Packages/_Wo
 
 local ConversationBannerContainer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/ConversationBanner/ConversationBannerContainer")
 
-local fFlagAppChatConversationTrustedFriendUpsellBanner = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagAppChatConversationTrustedFriendUpsellBanner
-
 local SduiConstants = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Sdui/SduiConstants")
-local v6
-
-if fFlagAppChatConversationTrustedFriendUpsellBanner then
-	v6 = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SduiSharedUtilities")
-end
-
-local sduiFeatureEntryPoint
-
-if fFlagAppChatConversationTrustedFriendUpsellBanner then
-	sduiFeatureEntryPoint = v6.SduiFeatureEntryPoint
-else
-	sduiFeatureEntryPoint = nil
-end
-
-local useComponentConfig = if fFlagAppChatConversationTrustedFriendUpsellBanner then v6.useComponentConfig else nil
+local SduiSharedUtilities = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SduiSharedUtilities")
+local sduiFeatureEntryPoint = SduiSharedUtilities.SduiFeatureEntryPoint
+local useComponentConfig = SduiSharedUtilities.useComponentConfig
 
 local FIntAppChatModalSeenImpressionDelayMs = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FIntAppChatModalSeenImpressionDelayMs")
 
-local v7 = {
+local v6 = {
 	setModalHeight = function(p2) end
 }
 
@@ -50,105 +36,93 @@ local modules = {
 }
 
 local function ConversationTopModalContainer(p2)
-	local union = Cryo.Dictionary.union(v7, p2)
-	local v8 = useSelector(function(p3)
+	local union = Cryo.Dictionary.union(v6, p2)
+	local v7 = useSelector(function(p3)
 		return getDeepValue2(p3, `ChatAppReducer.Modals.conversationTopModals.{union.conversationId}`)
 			or ModalConfiguration.default
 	end)
 
-	local modal_layout = v8.modal_layout
-	local v9 = modules[v8.modal_variant]
-	local v10 = useDispatch()
-	local v11 = useRecordModalSequenceResponseForConversation(union.conversationId)
+	local modal_layout = v7.modal_layout
+	local v8 = modules[v7.modal_variant]
+	local v9 = useDispatch()
+	local v10 = useRecordModalSequenceResponseForConversation(union.conversationId)
 
 	local ref = React.useRef(nil)
-	local v12 = useIsGuiInChatVisible(ref, { ref.current, v9 })
-	local v13
+	local v11 = useIsGuiInChatVisible(ref, { ref.current, v8 })
 
-	if fFlagAppChatConversationTrustedFriendUpsellBanner then
-		v13 = SduiConstants.getConversationTopModalConfigKey(union.conversationId)
-	end
+	local conversationTopModalConfigKey = SduiConstants.getConversationTopModalConfigKey(union.conversationId)
+	local v12 = useComponentConfig(conversationTopModalConfigKey, SduiConstants.ConversationTopModalIdentifier)
 
-	local v14
-
-	if fFlagAppChatConversationTrustedFriendUpsellBanner then
-		v14 = useComponentConfig(v13, SduiConstants.ConversationTopModalIdentifier)
-	end
-
-	local v15 = fFlagAppChatConversationTrustedFriendUpsellBanner
-
-	if v15 then
-		v15 = v9 == nil and v14 ~= nil
-	end
+	local v13 = v8 == nil and v12 ~= nil
 
 	useRecordModalSeenWithDelay({
 		modalSequence = modalSequence.ConversationTopModal,
-		modalVariant = v8.modal_variant,
+		modalVariant = v7.modal_variant,
 		actionToRecord = modal_layout.seen_record_action,
 		delayMs = FIntAppChatModalSeenImpressionDelayMs,
-		canRecordAction = v12 and v9 ~= nil,
+		canRecordAction = v11 and v8 ~= nil,
 		conversationId = union.conversationId
 	})
 
-	local v16 = React.useCallback(function()
-		v11(
-			v8.modal_layout.dismissed_record_action,
+	local v14 = React.useCallback(function()
+		v10(
+			v7.modal_layout.dismissed_record_action,
 			modalSequence.ConversationTopModal,
 			nil,
-			v8.modal_variant
+			v7.modal_variant
 		):catch(function(p3)
-			v5:warning(`Error in ConversationOverlayContainer {v8.modal_layout.id} -> RecordModalSequenceResponse: {tostring(p3)}`)
+			v5:warning(`Error in ConversationOverlayContainer {v7.modal_layout.id} -> RecordModalSequenceResponse: {tostring(p3)}`)
 		end)
-		v10(DismissedChatModal(AppChatNetworking.Constants.ModalSequence.ConversationTopModal, union.conversationId))
+		v9(DismissedChatModal(AppChatNetworking.Constants.ModalSequence.ConversationTopModal, union.conversationId))
 	end, {
 		union.conversationId,
-		v8.modal_layout.dismissed_record_action,
-		v8.modal_variant,
-		v11,
-		v10
+		v7.modal_layout.dismissed_record_action,
+		v7.modal_variant,
+		v10,
+		v9
 	})
 
-	local v17 = React.useCallback(function(p3)
+	local v15 = React.useCallback(function(p3)
 		union.setModalHeight(p3.AbsoluteSize.Y)
 	end, { union.setModalHeight })
 
-	local v18 = nil
+	local v16 = nil
 
-	if v9 then
-		v18 = React.createElement(v9, {
+	if v8 then
+		v16 = React.createElement(v8, {
 			conversationId = union.conversationId,
-			modalVariant = v8.modal_variant,
-			onDismissed = v16,
+			modalVariant = v7.modal_variant,
+			onDismissed = v14,
 			bodyText = modal_layout.body and modal_layout.body.text,
 			actionText = modal_layout.buttons and modal_layout.buttons[1] and modal_layout.buttons[1].text
 		})
-	elseif v15 then
-		v18 = React.createElement(sduiFeatureEntryPoint, {
-			configKey = v13,
+	elseif v13 then
+		v16 = React.createElement(sduiFeatureEntryPoint, {
+			configKey = conversationTopModalConfigKey,
 			identifier = SduiConstants.ConversationTopModalIdentifier,
 			appPage = SduiConstants.SurfaceKey,
 			shouldDisplayLoading = false,
 			shouldDisplayError = false
 		})
-	elseif v8.modal_variant ~= nil and v8.modal_variant ~= conversationTopModal.None then
-		v5:warning(`Unsupported ConversationTopModal variant: {v8.modal_variant}`)
+	elseif v7.modal_variant ~= nil and v7.modal_variant ~= conversationTopModal.None then
+		v5:warning(`Unsupported ConversationTopModal variant: {v7.modal_variant}`)
 	end
 
 	local createElement = React.createElement
 	local view = Foundation.View
-	local v19 = {
+	local v17 = {
 		LayoutOrder = union.layoutOrder,
-		onAbsoluteSizeChanged = v17,
+		onAbsoluteSizeChanged = v15,
 		ref = 0,
 		tag = "gui-objects-default auto-y size-full-0"
 	}
 
-	if v15 then
+	if v13 then
 		ref = nil
 	end
 
-	v19.ref = ref
-	return createElement(view, v19, { conversationTopModal = v18 })
+	v17.ref = ref
+	return createElement(view, v17, { conversationTopModal = v16 })
 end
 
 return React.memo(ConversationTopModalContainer)

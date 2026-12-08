@@ -4,8 +4,11 @@ local parent = Moments.Parent
 local React = require(parent.React)
 
 local AvatarMomentContainer = require(script.AvatarMomentContainer)
+local DeferredAvatarMomentContainer = require(script.DeferredAvatarMomentContainer)
 require(Moments.Components.Feed.FeedTypes)
 local makeRecommendationAttribution = require(Moments.Analytics.makeRecommendationAttribution)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagMomentsDeferAvatarPostsHydration = SharedFlags.FFlagMomentsDeferAvatarPostsHydration
 local FFlagMomentsRecommendationContentType = require(Moments.Flags.FFlagMomentsRecommendationContentType)
 
 return {
@@ -37,6 +40,10 @@ return {
 			return { itemId = feedItemId, tracingId = recommendationMetadata.tracingId }
 		end,
 		render = function(p, p2: number)
+			if FFlagMomentsDeferAvatarPostsHydration and p.deferred ~= nil then
+				return React.createElement(DeferredAvatarMomentContainer, { index = p2, item = p })
+			end
+
 			return React.createElement(AvatarMomentContainer, { index = p2, item = p })
 		end
 	}

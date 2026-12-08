@@ -11,6 +11,7 @@ return {
 		JestConfigs.setupFiles.createPromiseRejectionHandler(),
 		parent.TestHelpers.CollisionMatchersSetup,
 		parent.TestHelpers.NetworkImplHandler,
+		JestConfigs.setupFiles.RemoveLeakedScreenGuis,
 		JestConfigs.setupFiles.RetryTimes
 	}
 }

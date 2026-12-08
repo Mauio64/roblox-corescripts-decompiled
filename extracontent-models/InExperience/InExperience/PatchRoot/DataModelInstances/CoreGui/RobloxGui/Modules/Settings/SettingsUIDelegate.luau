@@ -29,8 +29,6 @@ local v = {
 	ASPECT_RATIO = InGameMenu.HubBarWidth / InGameMenu.PageMaxHeight
 }
 
-local _ = { BOTTOM_BUTTON_MAX_SIZE_IN_PIXEL = 233 }
-
 local v2 = nil
 
 local function setFieldWithBackup(clippingShield, originalShieldConfig, p: string, p2) -- 3 equivalent calls inferred from this helper
@@ -245,14 +243,6 @@ function SettingsUIDelegate:getDarkBackgroundTheme()
 		Color = v2.Color.OverMedia.OverMedia_100.Color3,
 		Transparency = math.min(math.max(defineFastInt, 0), 100) / 100
 	}
-end
-
-function SettingsUIDelegate:getBottomButtonSize(p)
-	if self._vrEnabled then
-		return (math.min(p, 233))
-	end
-
-	return p
 end
 
 function SettingsUIDelegate:updatePanelVisibility(object)

@@ -20,8 +20,7 @@ local Responsive = require(parent.Responsive)
 local CachedPolicyService = require(parent.CachedPolicyService)
 
 local LoadingScreenView = require(script.Parent.LoadingScreenView)
-local SharedFlags = require(parent.SharedFlags)
-local FFlagEnableTiltLoadingScreen = SharedFlags.FFlagEnableTiltLoadingScreen
+local isTiltLoadingScreenEnabled = require(script.Parent.TiltLoadingScreen.isTiltLoadingScreenEnabled)
 local GetDeferredAssetStore = require(script.Parent.Stores.GetDeferredAssetStore)
 local PregameOverride = require(script.Parent.Stores.PregameOverride)
 local getJoiningPlace = require(script.Parent.getJoiningPlace)
@@ -30,8 +29,8 @@ local Http = require(parent.Http)
 local Url = Http.Url
 
 local EngineFeatureEnableDeferredAssetManagerService = require(ProgressLoading.Flags.EngineFeatureEnableDeferredAssetManagerService)
-local SharedFlags2 = require(parent.SharedFlags)
-local FFlagBuildExperienceLibrary = SharedFlags2.FFlagBuildExperienceLibrary
+local SharedFlags = require(parent.SharedFlags)
+local FFlagBuildExperienceLibrary = SharedFlags.FFlagBuildExperienceLibrary
 local DeferredAssetManagerService
 
 if EngineFeatureEnableDeferredAssetManagerService then
@@ -105,7 +104,7 @@ local function PreGameLoadingScreen(_)
 
 	local state, setState = React.useState(nil)
 	React.useEffect(function()
-		if FFlagEnableTiltLoadingScreen then
+		if isTiltLoadingScreenEnabled() then
 			return
 		end
 
@@ -131,7 +130,7 @@ local function PreGameLoadingScreen(_)
 
 	local state2, setState2 = React.useState(0)
 	React.useEffect(function()
-		if FFlagEnableTiltLoadingScreen then
+		if isTiltLoadingScreenEnabled() then
 			return
 		end
 
@@ -156,7 +155,7 @@ local function PreGameLoadingScreen(_)
 
 	local state3, setState3 = React.useState(false)
 	React.useEffect(function()
-		if FFlagEnableTiltLoadingScreen then
+		if isTiltLoadingScreenEnabled() then
 			return
 		end
 
@@ -186,7 +185,7 @@ local function PreGameLoadingScreen(_)
 		return React.createElement(PregameOverrideScreen, { override = override })
 	end
 
-	if FFlagEnableTiltLoadingScreen then
+	if isTiltLoadingScreenEnabled() then
 		local TiltLoadingScreenContainer = require(script.Parent.TiltLoadingScreen.TiltLoadingScreenContainer)
 		return React.createElement(TiltLoadingScreenContainer, {
 			key = tostring(placeId),

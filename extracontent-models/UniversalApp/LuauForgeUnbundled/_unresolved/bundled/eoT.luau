@@ -1,13 +1,14 @@
-return function(callback, p2)
-	local v5 = 0
-	return function(...)
-		local v6 = { ... }
-		local v7 = time()
-		v5 = v7
-		delay(p2, function()
-			if v5 == v7 then
-				callback(unpack(v6))
-			end
-		end)
+local CorePackages = game:GetService("CorePackages")
+local Rodux = require(CorePackages.Packages.Rodux)
+
+local module = require("@luauforge/bundled/eoU")
+local module2 = require("@luauforge/bundled/eoV")
+
+return Rodux.createReducer(false, {
+	[module.name] = function(p2, p3): boolean
+		return true
+	end,
+	[module2.name] = function(p2, p3): boolean
+		return false
 	end
-end
+})

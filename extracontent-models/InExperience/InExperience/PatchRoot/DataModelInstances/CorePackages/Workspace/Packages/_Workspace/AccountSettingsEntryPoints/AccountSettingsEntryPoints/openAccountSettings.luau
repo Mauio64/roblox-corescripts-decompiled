@@ -6,7 +6,11 @@ local AppCommonLib = require(parent2.AppCommonLib)
 local isTenFootInterface = AppCommonLib.isTenFootInterface
 local IsVRAppBuild = AppCommonLib.IsVRAppBuild
 
+local SharedFlags = require(parent2.SharedFlags)
+local GetFFlagAccountSettingsEntryPointsXRLeaveConfirmation = SharedFlags.GetFFlagAccountSettingsEntryPointsXRLeaveConfirmation
+
 local AccountSettingsPage = require(parent.AccountSettingsPage)
+local LeaveRobloxConfirmation = require(parent.LeaveRobloxConfirmation)
 local WebViewWindow = require(parent.WebViewWindow)
 
 local function supportsWebViews()
@@ -67,17 +71,38 @@ local function openAccountSettings(p, p2, data)
 		end
 
 		v2(p, onClosed)
-	elseif presentation == "ExternalBrowser" then
-		(data and data.openExternalUrl or openExternalUrl)(AccountSettingsPage.getUrl(p))
 	else
-		(data and data.webViewWindow or WebViewWindow.getDefault()).open(
-			AccountSettingsPage.getUrl(p),
-			AccountSettingsPage.getTitle(p),
-			{
-				windowType = (data and data.isInApp or isInApp)() and "Fullscreen" or "Dialog",
-				onClosed = onClosed
-			}
-		)
+		if presentation ~= "ExternalBrowser" then
+			(data and data.webViewWindow or WebViewWindow.getDefault()).open(
+				AccountSettingsPage.getUrl(p),
+				AccountSettingsPage.getTitle(p),
+				{
+					windowType = (data and data.isInApp or isInApp)() and "Fullscreen" or "Dialog",
+					onClosed = onClosed
+				}
+			)
+
+			return
+		end
+
+		local openExternalUrl2 = data and data.openExternalUrl or openExternalUrl
+
+		local function close() -- 2 equivalent calls inferred from this helper
+			if onClosed then
+				onClosed()
+			end
+		end
+
+		if (data and data.isLeaveConfirmationEnabled or GetFFlagAccountSettingsEntryPointsXRLeaveConfirmation)() then
+			(data and data.confirmLeave or LeaveRobloxConfirmation.confirm)(function()
+				openExternalUrl2(AccountSettingsPage.getUrl(p))
+				close() -- inferred equivalent call
+			end, close)
+			return
+		end
+
+		openExternalUrl2(AccountSettingsPage.getUrl(p))
+		close() -- inferred equivalent call
 	end
 end
 

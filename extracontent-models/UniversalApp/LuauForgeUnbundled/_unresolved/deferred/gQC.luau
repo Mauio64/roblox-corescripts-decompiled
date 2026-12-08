@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Models/MessageModel")
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Responsive/Responsive"))

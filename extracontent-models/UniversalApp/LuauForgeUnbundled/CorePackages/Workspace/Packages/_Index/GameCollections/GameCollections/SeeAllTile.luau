@@ -13,7 +13,7 @@ local fFlagSduiComponentsUseFoundationTokens = require("@game/CorePackages/Works
 
 local iconsnavigationpushRight = images["icons/navigation/pushRight"]
 
-function LUAUFORGE_MODULE_GLOBALS_bZh_SeeAllTile(props)
+function LUAUWEAVE_MODULE_GLOBALS_cbi_SeeAllTile(props)
 	local size = props.size
 	local layoutOrder = props.layoutOrder
 
@@ -73,4 +73,4 @@ function LUAUFORGE_MODULE_GLOBALS_bZh_SeeAllTile(props)
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_bZh_SeeAllTile
+return LUAUWEAVE_MODULE_GLOBALS_cbi_SeeAllTile

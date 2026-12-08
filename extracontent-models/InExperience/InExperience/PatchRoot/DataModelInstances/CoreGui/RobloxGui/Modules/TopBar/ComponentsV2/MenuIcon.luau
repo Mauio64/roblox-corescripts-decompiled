@@ -107,10 +107,8 @@ local function MenuIcon(data)
 		return Display.GetDisplayStore(p).getUIScale(p)
 	end)
 
-	local v5 = Constants.TopBarButtonPadding * v4
-
 	local size = Constants.MENU_ICON_SIZE * v4
-	local v6 = React.useMemo(function()
+	local v5 = React.useMemo(function()
 		return {
 			menuOpen = Motion.createState({
 				size = size * Constants.MenuIconOpenScale
@@ -118,24 +116,24 @@ local function MenuIcon(data)
 			menuClosed = Motion.createState({ size = size })
 		}
 	end, { v4 })
-	local v7, v8 = Motion.useMotion(v6.menuClosed)
+	local v6, v7 = Motion.useMotion(v5.menuClosed)
 
-	local v9, v10 = React.useBinding(GuiService.PreferredTransparency)
+	local v8, v9 = React.useBinding(GuiService.PreferredTransparency)
 
 	local ref = React.useRef(false)
 	local ref2 = React.useRef(false)
 	local child
 
 	if data.unibarMenuRef and data.unibarMenuRef.current then
-		local v11 = Service:menuList():get()[1]
-		local v12
+		local v10 = Service:menuList():get()[1]
+		local v11
 
-		if v11 then
-			v12 = Constants2.ICON_NAME_PREFIX .. v11.id
+		if v10 then
+			v11 = Constants2.ICON_NAME_PREFIX .. v10.id
 		end
 
-		if data.unibarMenuRef.current and v12 then
-			child = data.unibarMenuRef.current:FindFirstChild(v12, true)
+		if data.unibarMenuRef.current and v11 then
+			child = data.unibarMenuRef.current:FindFirstChild(v11, true)
 		else
 			child = nil
 		end
@@ -150,13 +148,13 @@ local function MenuIcon(data)
 	local selectionImageObject = useCursor(Foundation.Enums.CursorType.SkinToneCircle)
 
 	local ref3 = React.useRef("Roblox Menu")
-	local v11 = {
+	local v10 = {
 		textAlignment = Enum.TextXAlignment.Center,
 		headerText = ref3.current,
 		hotkeyCodes = hotkeyCodes
 	}
 
-	local v12 = {
+	local v11 = {
 		active = state,
 		guiTarget = CoreGui,
 		preferredOrientation = TooltipOrientation.Bottom,
@@ -169,28 +167,28 @@ local function MenuIcon(data)
 		end)
 
 		local preferredTransparencyChangedConnection = GuiService:GetPropertyChangedSignal("PreferredTransparency"):Connect(function()
-			v10(GuiService.PreferredTransparency)
+			v9(GuiService.PreferredTransparency)
 		end)
 		local connection = SettingsShowSignal:connect(function(p)
-			local v13 = if p then v6.menuOpen else v6.menuClosed
-			v8(v13)
+			local v12 = if p then v5.menuOpen else v5.menuClosed
+			v7(v12)
 		end)
-		local v13
+		local v12
 
 		if isSideSheetEnabled then
-			v13 = Signals.createEffect(function(p)
-				local v14
+			v12 = Signals.createEffect(function(p)
+				local v13
 
 				if getSideSheetVisibility(p) then
-					v14 = v6.menuOpen
+					v13 = v5.menuOpen
 				else
-					v14 = v6.menuClosed
+					v13 = v5.menuClosed
 				end
 
-				v8(v14)
+				v7(v13)
 			end)
 		else
-			v13 = nil
+			v12 = nil
 		end
 
 		local connection2
@@ -205,8 +203,8 @@ local function MenuIcon(data)
 		end
 
 		return function()
-			if isSideSheetEnabled and v13 then
-				v13()
+			if isSideSheetEnabled and v12 then
+				v12()
 			end
 
 			preferredTransparencyChangedConnection:Disconnect()
@@ -219,7 +217,7 @@ local function MenuIcon(data)
 	end, {})
 
 	local ref4 = React.useRef(ControlState.Default)
-	local v13 = React.useCallback(function(current)
+	local v12 = React.useCallback(function(current)
 		if current == ControlState.Hover then
 			if fn() then -- inferred equivalent call
 				return
@@ -260,7 +258,7 @@ local function MenuIcon(data)
 		ref4.current = current
 	end, {})
 
-	local v14 = React.useCallback(function()
+	local v13 = React.useCallback(function()
 		setState(false)
 		ref.current = true
 
@@ -309,15 +307,15 @@ local function MenuIcon(data)
 		})
 	end
 
-	return renderWithTooltipCompat(v11, v12, React.useCallback(function(p)
+	return renderWithTooltipCompat(v10, v11, React.useCallback(function(p)
 		local createElement = React.createElement
 		local backgroundStyle
 
 		if not isSideSheetEnabled then
-			backgroundStyle = v9:map(function(p2)
-				local v15 = overMedia_0
-				v15.Transparency *= p2
-				return v15
+			backgroundStyle = v8:map(function(p2)
+				local v14 = overMedia_0
+				v14.Transparency *= p2
+				return v14
 			end)
 		end
 
@@ -329,7 +327,7 @@ local function MenuIcon(data)
 			size2 = UDim2.fromScale(1, 1)
 		end
 
-		local v15 = {
+		local v14 = {
 			tag = "radius-circle aspect-1-1",
 			backgroundStyle = backgroundStyle,
 			Size = size2,
@@ -352,41 +350,39 @@ local function MenuIcon(data)
 		local onActivated
 
 		if not isSideSheetEnabled then
-			onActivated = v14
+			onActivated = v13
 		end
 
-		v15.onActivated = onActivated
+		v14.onActivated = onActivated
 		local onStateChanged
 
 		if not isSideSheetEnabled then
-			onStateChanged = v13
+			onStateChanged = v12
 		end
 
-		v15.onStateChanged = onStateChanged
+		v14.onStateChanged = onStateChanged
 		local badgeOver
 
 		if data.showBadgeOver12 then
-			badgeOver = React.createElement(BadgeOver12, {
-				position = UDim2.new(0, 1, 1, -(v5 + 1))
-			})
+			badgeOver = React.createElement(BadgeOver12)
 		end
 
-		return createElement(View, v15, {
+		return createElement(View, v14, {
 			BadgeOver12 = badgeOver,
 			Icon = React.createElement(Icon, {
 				name = Foundation.Enums.IconName.Tilt,
-				size = v7.size,
+				size = v6.size,
 				Position = UDim2.fromScale(0.5, 0.5),
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				style = style
 			})
 		})
 	end, {
-		v9,
+		v8,
 		child,
 		selectionImageObject,
-		v14,
 		v13,
+		v12,
 		data.showBadgeOver12,
 		style,
 		overMedia_0,

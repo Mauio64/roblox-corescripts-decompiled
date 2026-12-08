@@ -89,20 +89,10 @@ local useMessageItemList = require("@game/CorePackages/Workspace/Packages/_Works
 local shouldShowU13ChatOptInForConversation = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Utils/shouldShowU13ChatOptInForConversation")
 local navigateWithOsaGate = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Utils").navigateWithOsaGate
 local FFlagAppChatConversationLoadingSkeleton = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatConversationLoadingSkeleton")
-local FFlagAppChatBlueSentBubblesIxpEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatBlueSentBubblesIxpEnabled")
 local FFlagAppChatUseDataHydrationForChatTimeouts = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatUseDataHydrationForChatTimeouts")
-local FStringAppChatBlueSentBubblesIxpLayer = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FStringAppChatBlueSentBubblesIxpLayer")
 
 local isSyntheticSystemMessageId = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/ChatConversation/Utils/isSyntheticSystemMessageId")
-
-local fFlagAppChatConversationTrustedFriendUpsellBanner = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagAppChatConversationTrustedFriendUpsellBanner
-local v5
-
-if fFlagAppChatConversationTrustedFriendUpsellBanner then
-	v5 = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Sdui/seedConversationTopModalFromRequest")
-else
-	v5 = nil
-end
+local seedConversationTopModalFromRequest = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Sdui/seedConversationTopModalFromRequest")
 
 local defineFastFlag = game:DefineFastFlag("AppChatConversationPageSyntheticSystemMessageIxpEnabled", false)
 
@@ -115,7 +105,7 @@ local function isOverlayNavigation(p2)
 	return p2 and p2.action and p2.action.params and p2.action.params.isOverlay or false
 end
 
-local v6 = {
+local v5 = {
 	topBarHeight = 0,
 	wideMode = false,
 	chatInputPlaceholderKey = "Feature.Chat.Label.ChatInputPlaceholder",
@@ -161,111 +151,111 @@ end
 local function getOsaState(data, p2, p3, p4)
 	local fetchedOldestMessage = data and data.fetchedOldestMessage
 
-	local v7 = not data or data.conversationType ~= Conversation.Type.MULTI_USER_CONVERSATION
+	local v6 = not data or data.conversationType ~= Conversation.Type.MULTI_USER_CONVERSATION
 
-	local v8 = data
-		and v7
+	local v7 = data
+		and v6
 		and (data.source == "friends" or data.osaAcknowledgementStatus == Conversation.OsaAcknowledgementStatus.Unacknowledged or data.osaAcknowledgementStatus == Conversation.OsaAcknowledgementStatus.Acknowledged)
 
-	local v9 = data and data.osaAcknowledgementStatus == Conversation.OsaAcknowledgementStatus.Unacknowledged
-	local v10 = data and data.source == "friends"
-	local v11 = v8 and v9 and not v10
-	local v12 = v8 and (fetchedOldestMessage or v10)
-	local v13, v14
+	local v8 = data and data.osaAcknowledgementStatus == Conversation.OsaAcknowledgementStatus.Unacknowledged
+	local v9 = data and data.source == "friends"
+	local v10 = v7 and v8 and not v9
+	local v11 = v7 and (fetchedOldestMessage or v9)
+	local v12, v13
 
 	if FFlagAppChatConversationLoadingSkeleton then
-		v13 = v11 or v12
-		local v15 = if v13 then getOtherParticipants(data, p2)[1] else nil
+		v12 = v10 or v11
+		local v14 = if v12 then getOtherParticipants(data, p2)[1] else nil
 
-		if v15 == nil then
-			v14 = true
+		if v14 == nil then
+			v13 = true
 		elseif FFlagAppChatUseUserProfileHydration then
-			v14 = not (p4 == nil) and (p4.status ~= dataStatus.NotReady or getCombinedNameFromProfileNames(p4, v15) ~= nil)
+			v13 = not (p4 == nil) and (p4.status ~= dataStatus.NotReady or getCombinedNameFromProfileNames(p4, v14) ~= nil)
 
-			if not v14 then
+			if not v13 then
 				if p3 == nil or p3.error == nil then
 					if p3 == nil or p3.data == nil then
-						v14 = false
+						v13 = false
 					else
-						v14 = UserProfiles.Selectors.getCombinedNameFromId(p3.data, v15) ~= nil
+						v13 = UserProfiles.Selectors.getCombinedNameFromId(p3.data, v14) ~= nil
 					end
 				else
-					v14 = true
+					v13 = true
 				end
 			end
 		elseif p3 == nil or p3.error == nil then
 			if p3 == nil or p3.data == nil then
-				v14 = false
+				v13 = false
 			else
-				v14 = UserProfiles.Selectors.getCombinedNameFromId(p3.data, v15) ~= nil
+				v13 = UserProfiles.Selectors.getCombinedNameFromId(p3.data, v14) ~= nil
 			end
 		else
-			v14 = true
+			v13 = true
 		end
 	end
 
 	return {
-		shouldShowOsaCardInConversation = v8,
+		shouldShowOsaCardInConversation = v7,
 		fetchedOldestMessage = fetchedOldestMessage,
-		shouldShowOsaCardOnInitialLoad = v11,
-		shouldShowOsaCardNow = v12,
-		isFriendsConversation = v10,
-		willShowOsaCard = v13,
-		isOsaCardReady = v14
+		shouldShowOsaCardOnInitialLoad = v10,
+		shouldShowOsaCardNow = v11,
+		isFriendsConversation = v9,
+		willShowOsaCard = v12,
+		isOsaCardReady = v13
 	}
 end
 
-function LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer(p2)
-	local joined = Cryo.Dictionary.join(v6, p2)
-	local v7 = useAnalytics()
-	local v8 = React.useCallback(function(p3)
-		v7:navigate(RoactChatAnalytics.NavigationEvents.ChatConversationProfile)
+function LUAUWEAVE_MODULE_GLOBALS_hNY_ChatConversationContainer(p2)
+	local joined = Cryo.Dictionary.join(v5, p2)
+	local v6 = useAnalytics()
+	local v7 = React.useCallback(function(p3)
+		v6:navigate(RoactChatAnalytics.NavigationEvents.ChatConversationProfile)
 		joined.openViewProfile(p3)
-	end, { joined.openViewProfile, v7 })
-	local v9 = useMapDispatch(mapDispatchToProps)
-	local v10 = useGetConversationFromId(joined.conversationId)
+	end, { joined.openViewProfile, v6 })
+	local v8 = useMapDispatch(mapDispatchToProps)
+	local v9 = useGetConversationFromId(joined.conversationId)
 
-	local v11 = useRecipientIds(v10)
+	local v10 = useRecipientIds(v9)
 	local success, result = pcall(function()
-		return HttpService:JSONEncode(v11)
+		return HttpService:JSONEncode(v10)
 	end)
 
+	local v12 = nil
 	local v13 = nil
-	local v14 = nil
-	local v15 = useLocalUserId()
-	local v16 = useChatIsVisible()
-	local v17 = useIsChatUserMessagesEnabled()
-	local v18 = useIsChatEnabled()
-	local v19 = useDispatch()
+	local v14 = useLocalUserId()
+	local v15 = useChatIsVisible()
+	local v16 = useIsChatUserMessagesEnabled()
+	local v17 = useIsChatEnabled()
+	local v18 = useDispatch()
 
 	if FFlagAppChatPerfTracking and FFlagAppChatMessageTTIMilestones and AppChatPerfTracker.Hooks then
-		local v20 = AppChatPerfTracker.getEventName(AppChatPerfTracker.Events.ChatConversationTTI) or ""
+		local v19 = AppChatPerfTracker.getEventName(AppChatPerfTracker.Events.ChatConversationTTI) or ""
 
-		AppChatPerfTracker.Hooks.useTTIRenderAndMountedTracking(v20)
+		AppChatPerfTracker.Hooks.useTTIRenderAndMountedTracking(v19)
 	end
 
 	useEffect(function()
-		if not v18 then
+		if not v17 then
 			joined.navigateToChatLanding()
 		end
-	end, { v18, joined.navigateToChatLanding })
+	end, { v17, joined.navigateToChatLanding })
 
 	if fFlagAppChatNavigateBackIfOSAUnacknowledged then
-		local v20
+		local v19
 
 		if joined.navigation and joined.navigation.getParam then
-			v20 = joined.navigation.getParam("isNavigatedFromGroupOSAJoin", false)
+			v19 = joined.navigation.getParam("isNavigatedFromGroupOSAJoin", false)
 		else
-			v20 = false
+			v19 = false
 		end
 
 		if fFlagAppChatShowOSAOnPageEntry then
 			useEffect(function()
 				if joined.navigation and joined.navigation.addListener then
-					local v21 = joined.navigation.addListener(RoactNavigation.Events.WillFocus, function()
+					local v20 = joined.navigation.addListener(RoactNavigation.Events.WillFocus, function()
 						navigateWithOsaGate({
 							conversationId = joined.conversationId,
-							dispatch = v19,
+							dispatch = v18,
 							onAccepted = function() end,
 							onDeclined = function()
 								joined.navigateToChatLanding()
@@ -273,41 +263,41 @@ function LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer(p2)
 						})
 					end)
 					return function()
-						if v21 then
-							v21:remove()
+						if v20 then
+							v20:remove()
 						end
 					end
 				end
-			end, { joined.navigation, joined.conversationId, v19 })
+			end, { joined.navigation, joined.conversationId, v18 })
 		else
 			useEffect(function()
-				if not v20 and shouldShowOSAForConversation(v10) then
+				if not v19 and shouldShowOSAForConversation(v9) then
 					joined.navigateToChatLanding()
 				end
-			end, { v10, joined.navigateToChatLanding, v20 })
+			end, { v9, joined.navigateToChatLanding, v19 })
 		end
 	end
 
 	if fFlagAppChatShowOSAOnPageEntry then
 		useEffect(function()
-			if not v10 then
+			if not v9 then
 				return
 			end
 
-			local v20 = shouldShowOSAForConversation(v10)
-			local v21 = shouldShowU13ChatOptInForConversation(v10)
+			local v19 = shouldShowOSAForConversation(v9)
+			local v20 = shouldShowU13ChatOptInForConversation(v9)
 
-			if v20 or v21 then
+			if v19 or v20 then
 				navigateWithOsaGate({
 					conversationId = joined.conversationId,
-					dispatch = v19,
+					dispatch = v18,
 					onAccepted = function() end,
 					onDeclined = function()
 						joined.navigateToChatLanding()
 					end
 				})
 			end
-		end, { v10, joined.conversationId, v19 })
+		end, { v9, joined.conversationId, v18 })
 	end
 
 	useSignal(interventionTreatmentShownSignal, React.useCallback(function(p3)
@@ -320,18 +310,18 @@ function LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer(p2)
 	end, { joined.releaseInputBarFocus }))
 
 	if FFlagAppChatUseUserProfileHydration then
-		v14 = useProfileNames(getOtherParticipants(v10, v15))
+		v13 = useProfileNames(getOtherParticipants(v9, v14))
 	else
-		v13 = UserProfiles.Hooks.useUserProfilesFetch({
-			userIds = getOtherParticipants(v10, v15),
+		v12 = UserProfiles.Hooks.useUserProfilesFetch({
+			userIds = getOtherParticipants(v9, v14),
 			query = UserProfiles.Queries.userProfilesCombinedNameAndUsernameByUserIds
 		})
 	end
 
-	local v20 = getConversationTitle(v10)
+	local v19 = getConversationTitle(v9)
 
-	local v21 = useGetUserFromId()
-	local v22 = useGetUsersTyping(joined.conversationId)
+	local v20 = useGetUserFromId()
+	local v21 = useGetUsersTyping(joined.conversationId)
 
 	local ref = React.useRef({
 		itemList = {},
@@ -339,84 +329,84 @@ function LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer(p2)
 		previousSendingMessagesState = {},
 		previousMessagesResult = {}
 	})
-	local v23
+	local v22
 
 	if SignalsMigrationConfig.shouldReadMessageListFromSignalsStore then
-		v23 = useMessageItemList(joined.conversationId, v21, v15, v10)
+		v22 = useMessageItemList(joined.conversationId, v20, v14, v9)
 	else
-		v23 = nil
+		v22 = nil
 	end
 
-	local v24 = React.useMemo(function()
+	local v23 = React.useMemo(function()
 		if SignalsMigrationConfig.shouldReadMessageListFromSignalsStore then
-			return v23
+			return v22
 		end
 
-		local v25 = FFlagAppChatPerfTracking
+		local v24 = FFlagAppChatPerfTracking
 			and FFlagAppChatMessageTTIMilestones
 			and AppChatPerfTracker.isActive(AppChatPerfTracker.Events.ChatConversationTTI, {
 				conversationId = joined.conversationId
 			})
 
-		if v25 then
-			local v26 = { conversationId = joined.conversationId }
+		if v24 then
+			local v25 = { conversationId = joined.conversationId }
 			AppChatPerfTracker.trackMilestone(
 				AppChatPerfTracker.Events.ChatConversationTTI,
 				AppChatPerfTracker.Milestone.DataProcessingStarted.Name,
-				v26
+				v25
 			)
 
 			AppChatPerfTracker.trackSubphase(
 				AppChatPerfTracker.Events.ChatConversationTTI,
 				AppChatPerfTracker.Milestone.DataProcessingStarted.Name,
 				AppChatPerfTracker.Milestone.DataProcessingStarted.Subphase.DataUpdate,
-				v26
+				v25
 			)
 		end
 
 		ref.current = selectMessagesPure(
 			{
-				conversation = v10,
+				conversation = v9,
 				conversationId = joined.conversationId,
-				Users = v21,
-				localUserId = v15
+				Users = v20,
+				localUserId = v14
 			},
 			ref.current
 		)
 
-		if v25 then
-			local v26 = { conversationId = joined.conversationId }
+		if v24 then
+			local v25 = { conversationId = joined.conversationId }
 			AppChatPerfTracker.trackMilestone(
 				AppChatPerfTracker.Events.ChatConversationTTI,
 				AppChatPerfTracker.Milestone.DataProcessingCompleted.Name,
-				v26
+				v25
 			)
 
 			AppChatPerfTracker.trackSubphase(
 				AppChatPerfTracker.Events.ChatConversationTTI,
 				AppChatPerfTracker.Milestone.DataProcessingCompleted.Name,
 				AppChatPerfTracker.Milestone.DataProcessingCompleted.Subphase.DataUpdate,
-				v26
+				v25
 			)
 		end
 
 		return ref.current.itemList
-	end, { v10, joined.conversationId, v21, v15, v23 })
+	end, { v9, joined.conversationId, v20, v14, v22 })
 
-	local v26 = v10
-	local v27 = if FFlagAppChatUseUserProfileHydration then v14 else nil
-	local v28 = getOsaState(v26, v15, v13, v27)
+	local v25 = v9
+	local v26 = if FFlagAppChatUseUserProfileHydration then v13 else nil
+	local v27 = getOsaState(v25, v14, v12, v26)
 
-	local v29 = React.useMemo(function()
-		local v30 = {}
+	local v28 = React.useMemo(function()
+		local v29 = {}
 
-		if v28.shouldShowOsaCardOnInitialLoad and not v28.fetchedOldestMessage then
-			return v30
+		if v27.shouldShowOsaCardOnInitialLoad and not v27.fetchedOldestMessage then
+			return v29
 		end
 
-		local clone = table.clone(v24)
+		local clone = table.clone(v23)
 
-		if v28.shouldShowOsaCardNow then
+		if v27.shouldShowOsaCardNow then
 			table.insert(clone, {
 				messageType = EnumMessageTypes.Custom,
 				customEntryType = EnumCustomEntryTypes.OsaContextCardOneToOne,
@@ -426,31 +416,31 @@ function LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer(p2)
 
 		return clone
 	end, {
-		v24,
-		v10,
-		v28.shouldShowOsaCardOnInitialLoad,
-		v28.shouldShowOsaCardInConversation,
-		v28.shouldShowOsaCardNow,
-		v28.fetchedOldestMessage
+		v23,
+		v9,
+		v27.shouldShowOsaCardOnInitialLoad,
+		v27.shouldShowOsaCardInConversation,
+		v27.shouldShowOsaCardNow,
+		v27.fetchedOldestMessage
 	})
-	local v30
+	local v29
 
 	if FFlagAppChatConversationLoadingSkeleton then
-		local v31 = useSelector(function(p3)
+		local v30 = useSelector(function(p3)
 			return AppChatNetworking.rodux.GetOlderMessages.getStatus(p3, joined.conversationId)
 		end)
-		local v32, v33
+		local v31, v32
 
-		if v28.isFriendsConversation then
-			v32 = v28.isOsaCardReady
-			v33 = v28.willShowOsaCard
-		elseif v28.shouldShowOsaCardOnInitialLoad then
-			v32 = v28.fetchedOldestMessage == true and v28.isOsaCardReady
-			v33 = true
+		if v27.isFriendsConversation then
+			v31 = v27.isOsaCardReady
+			v32 = v27.willShowOsaCard
+		elseif v27.shouldShowOsaCardOnInitialLoad then
+			v31 = v27.fetchedOldestMessage == true and v27.isOsaCardReady
+			v32 = true
 		else
-			v32 = v31 == RoduxNetworking.Enum.NetworkStatus.Done or v28.fetchedOldestMessage == true
-			v33 = v31 == RoduxNetworking.Enum.NetworkStatus.NotStarted
-				or v31 == RoduxNetworking.Enum.NetworkStatus.Fetching
+			v31 = v30 == RoduxNetworking.Enum.NetworkStatus.Done or v27.fetchedOldestMessage == true
+			v32 = v30 == RoduxNetworking.Enum.NetworkStatus.NotStarted
+				or v30 == RoduxNetworking.Enum.NetworkStatus.Fetching
 		end
 
 		local ref2 = React.useRef({ conversationId = nil, hasLoadedFirstPage = false })
@@ -462,87 +452,87 @@ function LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer(p2)
 			}
 		end
 
-		ref2.current.hasLoadedFirstPage = ref2.current.hasLoadedFirstPage or v32
+		ref2.current.hasLoadedFirstPage = ref2.current.hasLoadedFirstPage or v31
 
-		v30 = v10 and not ref2.current.hasLoadedFirstPage and v33
+		v29 = v9 and not ref2.current.hasLoadedFirstPage and v32
 	else
-		v30 = false
+		v29 = false
+	end
+
+	local v30
+
+	if FFlagAppChatUseUserProfileHydration then
+		v30 = getCombinedNameFromProfileNames(v13, v21[1] and v21[1].id)
+	elseif v21[1] and v12.data then
+		v30 = UserProfiles.Selectors.getCombinedNameFromId(v12.data, v21[1].id)
 	end
 
 	local v31
 
 	if FFlagAppChatUseUserProfileHydration then
-		v31 = getCombinedNameFromProfileNames(v14, v22[1] and v22[1].id)
-	elseif v22[1] and v13.data then
-		v31 = UserProfiles.Selectors.getCombinedNameFromId(v13.data, v22[1].id)
+		v31 = getCombinedNameFromProfileNames(v13, v21[2] and v21[2].id)
+	elseif v21[2] and v12.data then
+		v31 = UserProfiles.Selectors.getCombinedNameFromId(v12.data, v21[2].id)
 	end
 
-	local v32
+	local v32 = true
 
-	if FFlagAppChatUseUserProfileHydration then
-		v32 = getCombinedNameFromProfileNames(v14, v22[2] and v22[2].id)
-	elseif v22[2] and v13.data then
-		v32 = UserProfiles.Selectors.getCombinedNameFromId(v13.data, v22[2].id)
+	if #v21 == 1 and not v30 then
+		v32 = false
+	elseif #v21 == 2 and not (v30 and v31) then
+		v32 = false
 	end
 
-	local v33 = true
+	local v33 = getFFlagEnableAppChatInExperience() and useIsInExperience()
 
-	if #v22 == 1 and not v31 then
-		v33 = false
-	elseif #v22 == 2 and not (v31 and v32) then
-		v33 = false
-	end
-
-	local v34 = getFFlagEnableAppChatInExperience() and useIsInExperience()
-
-	local v35 = if FFlagAppChatSignalsReplyStore then GetReplyingToStore(false) else nil
+	local v34 = if FFlagAppChatSignalsReplyStore then GetReplyingToStore(false) else nil
 
 	local conversationMessageStore = if FFlagAppChatSignalsReplyStore then GetConversationMessageViewModelStore(false).conversationMessageStore else nil
 
+	local v35 = nil
 	local v36 = nil
 	local v37 = nil
 	local v38 = nil
 	local v39 = nil
-	local v40 = nil
 
 	if FFlagAppChatSignalsReplyStore then
-		v38 = useSignalState(v35.getMessageId)
+		v37 = useSignalState(v34.getMessageId)
 
-		if v38 then
-			local v41 = conversationMessageStore.messages(false)[v38]
-			local sender_user_id = if v41 and v41.sender_user_id then tostring(v41.sender_user_id) else nil
-			v40 = sender_user_id == v15
+		if v37 then
+			local v40 = conversationMessageStore.messages(false)[v37]
+			local sender_user_id = if v40 and v40.sender_user_id then tostring(v40.sender_user_id) else nil
+			v39 = sender_user_id == v14
 
 			if FFlagAppChatUseUserProfileHydration then
-				if not v40 then
-					v39 = getCombinedNameFromProfileNames(v14, sender_user_id)
+				if not v39 then
+					v38 = getCombinedNameFromProfileNames(v13, sender_user_id)
 				end
-			elseif not (v40 or not (sender_user_id and v13.data)) then
-				v39 = UserProfiles.Selectors.getCombinedNameFromId(v13.data, sender_user_id)
+			elseif not (v39 or not (sender_user_id and v12.data)) then
+				v38 = UserProfiles.Selectors.getCombinedNameFromId(v12.data, sender_user_id)
 			end
 		end
 	else
-		v36 = useReplyingToMessage()
-		v37 = useReplyingToMessageDispatch()
+		v35 = useReplyingToMessage()
+		v36 = useReplyingToMessageDispatch()
 
-		if v36 then
-			v40 = v36.senderTargetId == v15
+		if v35 then
+			v39 = v35.senderTargetId == v14
 
 			if FFlagAppChatUseUserProfileHydration then
-				if not v40 then
-					v39 = getCombinedNameFromProfileNames(v14, v36.senderTargetId)
+				if not v39 then
+					v38 = getCombinedNameFromProfileNames(v13, v35.senderTargetId)
 				end
-			elseif not (v40 or not v13.data) then
-				v39 = UserProfiles.Selectors.getCombinedNameFromId(v13.data, v36.senderTargetId)
+			elseif not (v39 or not v12.data) then
+				v38 = UserProfiles.Selectors.getCombinedNameFromId(v12.data, v35.senderTargetId)
 			end
 		end
 	end
 
-	local v41 = useLocalization({
+	local v40 = useLocalization({
 		chatInputPlaceholder = joined.chatInputPlaceholderKey,
 		replyChatInputPlaceholder = {
 			joined.replyChatInputPlaceholderKey,
-			DISPLAY_NAME = v39
+			DISPLAY_NAME = v38
 		},
 		replyToYourselfChatInputPlaceholder = joined.replyToYourselfChatInputPlaceholderKey,
 		invalidMessageTypeText = joined.notImplementedMessageTypeKey,
@@ -555,171 +545,168 @@ function LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer(p2)
 		unknownUserText = joined.unknownUserTextKey,
 		oneUserTyping = {
 			"Feature.Chat.Message.OneUserTyping",
-			DISPLAY_NAME = v31
+			DISPLAY_NAME = v30
 		},
 		twoUsersTyping = {
 			"Feature.Chat.Message.TwoUsersTyping",
-			DISPLAY_NAME_1 = v31,
-			DISPLAY_NAME_2 = v32
+			DISPLAY_NAME_1 = v30,
+			DISPLAY_NAME_2 = v31
 		},
 		severalUsersTyping = joined.severalUsersTyping,
 		bottomModalText = joined.chatUnavailableWithUserKey,
 		inputBarDisabledText = joined.inputBarDisabledKey
 	})
 
-	local v42 = useTelemetry(ChatDetailsTelemetryLayer.Context)
-	local v43 = ChatConversationTelemetryState.useMergeState()
-	local v44 = ChatConversationTelemetryState.useClearState()
+	local v41 = useTelemetry(ChatDetailsTelemetryLayer.Context)
+	local v42 = ChatConversationTelemetryState.useMergeState()
+	local v43 = ChatConversationTelemetryState.useClearState()
 
-	local moderationType = v10 and v10.moderationType or Cryo.None
-	local userPendingStatus = v10 and v10.userPendingStatus or Cryo.None
+	local moderationType = v9 and v9.moderationType or Cryo.None
+	local userPendingStatus = v9 and v9.userPendingStatus or Cryo.None
 	useEffect(function()
-		v43({
+		v42({
 			conversationId = joined.conversationId,
 			moderationType = moderationType,
 			userPendingStatus = userPendingStatus
 		})
-	end, { v43, joined.conversationId, moderationType, userPendingStatus })
+	end, { v42, joined.conversationId, moderationType, userPendingStatus })
 
-	local v45 = useIsUserPending(v10 or {})
-	local source = v10 and v10.source
+	local v44 = useIsUserPending(v9 or {})
+	local source = v9 and v9.source
 
-	local v46, v47 = useCallbackWithDynamicConversationId(AppChatNetworking.rodux.GetModalSequence.API, joined.conversationId)
+	local v45, v46 = useCallbackWithDynamicConversationId(AppChatNetworking.rodux.GetModalSequence.API, joined.conversationId)
 
 	useEffect(function()
-		if not v47 then
+		if not v46 then
 			return
 		end
 
-		if v45 and source == "channels" then
-			v19(AppChatNetworking.rodux.GetPendingStateModal.API(joined.conversationId, v34)):catch(function(p3)
+		if v44 and source == "channels" then
+			v18(AppChatNetworking.rodux.GetPendingStateModal.API(joined.conversationId, v33)):catch(function(p3)
 				Logger:warning(`GetPendingStateModal error in ChatConversationContainer {tostring(p3)}`)
 			end)
 		end
 
-		if not v45 then
-			local v48 = v19(v46({
-				modalSequence = AppChatNetworking.Constants.ModalSequence.ConversationTopModal,
-				isInExperience = v34
-			}))
-
-			if fFlagAppChatConversationTrustedFriendUpsellBanner then
-				v48 = v5(v48, joined.conversationId)
-			end
-
-			v48:catch(function(p3)
+		if not v44 then
+			seedConversationTopModalFromRequest(
+				v18(v45({
+					modalSequence = AppChatNetworking.Constants.ModalSequence.ConversationTopModal,
+					isInExperience = v33
+				})),
+				joined.conversationId
+			):catch(function(p3)
 				Logger:warning(`GetModalSequence for ConversationTopModal error in ChatConversationContainer {tostring(p3)}`)
 			end)
 		end
-	end, { joined.conversationId, v47, v34, v45, source })
-	local v48, v49 = useCallbackWithDynamicConversationId(AppChatNetworking.rodux.GetModalSequence.API, joined.conversationId)
+	end, { joined.conversationId, v46, v33, v44, source })
+	local v47, v48 = useCallbackWithDynamicConversationId(AppChatNetworking.rodux.GetModalSequence.API, joined.conversationId)
 
 	useEffect(function()
-		if not v45 and v49 then
-			v19(v48({
+		if not v44 and v48 then
+			v18(v47({
 				modalSequence = AppChatNetworking.Constants.ModalSequence.ConversationOverlay,
-				isInExperience = v34
+				isInExperience = v33
 			})):catch(function(p3)
 				Logger:warning(`GetModalSequence error in ChatConversationContainer {tostring(p3)}`)
 			end)
 		end
-	end, { v49, joined.conversationId, v45, v34, moderationType })
+	end, { v48, joined.conversationId, v44, v33, moderationType })
 
 	if fFlagDebugEnableTCDoubleOptIn_DEV then
 		useKeybind({ keyCode = Enum.KeyCode.O, modifierKey = Enum.ModifierKey.Ctrl }, function()
 			Logger:debug("Ctrl + O pressed, showing new TC double opt in banner")
-			v19({
+			v18({
 				type = "DEBUG_ShowNewTopModal",
 				conversationId = joined.conversationId,
 				modalVariant = AppChatNetworking.Constants.ConversationTopModal.AddTrustedConnection
 			})
-		end, { v19, joined.conversationId })
+		end, { v18, joined.conversationId })
 
 		useKeybind({ keyCode = Enum.KeyCode.P, modifierKey = Enum.ModifierKey.Ctrl }, function()
 			Logger:debug("Ctrl + P pressed, showing new TC double opt in request banner")
-			v19({
+			v18({
 				type = "DEBUG_ShowNewTopModal",
 				conversationId = joined.conversationId,
 				modalVariant = AppChatNetworking.Constants.ConversationTopModal.TrustedConnectionRequest
 			})
-		end, { v19, joined.conversationId })
+		end, { v18, joined.conversationId })
 	end
 
 	if fFlagTCUpsellModalEnabled_DEV then
 		useKeybind({ keyCode = Enum.KeyCode.L, modifierKey = Enum.ModifierKey.Ctrl }, function()
 			Logger:debug("Ctrl + L pressed, showing new TC created overlay")
-			v19({
+			v18({
 				type = "DEBUG_ShowNewTCOverlay",
 				conversationId = joined.conversationId,
 				modalVariant = AppChatNetworking.Constants.ConversationOverlay.TrustedConnectionCreated
 			})
-		end, { v19, joined.conversationId })
+		end, { v18, joined.conversationId })
 	end
 
-	local v50, v51 = useCallbackWithDynamicConversationId(AppChatNetworking.rodux.GetModalSequence.API, joined.conversationId)
+	local v49, v50 = useCallbackWithDynamicConversationId(AppChatNetworking.rodux.GetModalSequence.API, joined.conversationId)
 
 	useEffect(function()
-		if not v51 then
+		if not v50 then
 			return
 		end
 
-		v19(v50({
+		v18(v49({
 			modalSequence = AppChatNetworking.Constants.ModalSequence.ConversationBottomModal,
-			isInExperience = v34
+			isInExperience = v33
 		})):catch(function(p3)
 			Logger:warning(`GetModalSequence for ConversationBottomModal error in ChatConversationContainer {tostring(p3)}`)
 		end)
-	end, { joined.conversationId, v51, v34, v19, v50 })
+	end, { joined.conversationId, v50, v33, v18, v49 })
 
-	local v52 = useShouldShowConversationOverlay(joined.conversationId)
+	local v51 = useShouldShowConversationOverlay(joined.conversationId)
 	useEffect(function()
-		if v52 then
+		if v51 then
 			joined.navigateToConversationOverlay()
 		end
-	end, { v52, joined.conversationId })
-	local v53 = source ~= "channels"
-	local v54 = useSelector(function(p3): boolean
-		return (if v53 then AppChatNetworking.rodux.GetChatModerationStatuses.getStatus(p3) else AppChatNetworking.rodux.GetChatModerationStatuses.getStatus(
+	end, { v51, joined.conversationId })
+	local v52 = source ~= "channels"
+	local v53 = useSelector(function(p3): boolean
+		return (if v52 then AppChatNetworking.rodux.GetChatModerationStatuses.getStatus(p3) else AppChatNetworking.rodux.GetChatModerationStatuses.getStatus(
 			p3,
 			joined.conversationId
 		)) == RoduxNetworking.Enum.NetworkStatus.NotStarted
 	end)
 
 	useEffect(function()
-		if v54 and not FFlagAppChatUseDataHydrationForChatTimeouts then
-			v19(AppChatNetworking.rodux.GetChatModerationStatuses.API(not v53 and { joined.conversationId } or nil)):catch(function(p3)
+		if v53 and not FFlagAppChatUseDataHydrationForChatTimeouts then
+			v18(AppChatNetworking.rodux.GetChatModerationStatuses.API(not v52 and { joined.conversationId } or nil)):catch(function(p3)
 				warn("GetChatModerationStatuses error in ChatConversationContainer " .. tostring(p3))
 			end)
 		end
-	end, { joined.conversationId, v53, v19, v54 })
-	local v55
+	end, { joined.conversationId, v52, v18, v53 })
+	local v54
 
 	if FFlagAppChatUseDataHydrationForChatTimeouts then
-		v55 = useSignalState(useChatTimeoutDetailsFromHydration({
+		v54 = useSignalState(useChatTimeoutDetailsFromHydration({
 			conversationId = joined.conversationId,
 			conversationModerationType = moderationType
 		}))
 	else
-		v55 = useChatTimeoutDetails({
+		v54 = useChatTimeoutDetails({
 			conversationId = joined.conversationId,
 			conversationModerationType = moderationType
 		})
 	end
 
-	local isTimedOut = v55.isTimedOut
-	local timeoutEndTimestamp = v55.timeoutEndTimestamp
-	local decisionEventId = v55.decisionEventId
-	local duration = v55.duration
+	local isTimedOut = v54.isTimedOut
+	local timeoutEndTimestamp = v54.timeoutEndTimestamp
+	local decisionEventId = v54.decisionEventId
+	local duration = v54.duration
 
 	useEffect(function()
-		v42.emit(ChatConversationTelemetryEvents.ScreenRendered, {
-			loadedMessageCount = #v24
+		v41.emit(ChatConversationTelemetryEvents.ScreenRendered, {
+			loadedMessageCount = #v23
 		})
 	end, { joined.conversationId })
 
 	if defineFastFlag then
-		local v56 = v24[1]
-		local id = if v56 then v56.id else nil
+		local v55 = v23[1]
+		local id = if v55 then v55.id else nil
 		useEffect(function()
 			if isSyntheticSystemMessageId(id) then
 				IXPService:LogFlagLinkedUserLayerExposure(defineFastString)
@@ -727,66 +714,49 @@ function LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer(p2)
 		end, { joined.conversationId, id })
 	end
 
-	if FFlagAppChatBlueSentBubblesIxpEnabled then
-		local v56 = React.useMemo(function(): boolean
-			for k, v57 in v24 do
-				if not v57.isIncoming and v57.messageType == EnumMessageTypes.PlainText then
-					return true
-				end
-			end
+	local v55 = React.useCallback(function(p3)
+		v41.emit(ChatConversationTelemetryEvents.ScreenExit, { conversationExitType = p3 })
 
-			return false
-		end, { v24 })
-		useEffect(function()
-			if v56 then
-				IXPService:LogFlagLinkedUserLayerExposure(FStringAppChatBlueSentBubblesIxpLayer)
-			end
-		end, { joined.conversationId, v56 })
-	end
+		v43()
+	end, { v41, v43 })
 
-	local v56 = React.useCallback(function(p3)
-		v42.emit(ChatConversationTelemetryEvents.ScreenExit, { conversationExitType = p3 })
+	v9 = v9 or {}
 
-		v44()
-	end, { v42, v44 })
+	local v56 = not (v9.participantPendingStatus == ConversationChannels.UserPendingStatus.Pending) and v16
 
-	v10 = v10 or {}
+	local v58 = useIsExternalNavigationAvailable({ EnumScreens.ViewUserProfile })
 
-	local v57 = not (v10.participantPendingStatus == ConversationChannels.UserPendingStatus.Pending) and v17
-
-	local v59 = useIsExternalNavigationAvailable({ EnumScreens.ViewUserProfile })
-
-	local v60 = v10.conversationType == Conversation.Type.MULTI_USER_CONVERSATION
-	local v61 = useSelector(function(p3)
-		return v60 and v10.initiator == p3.LocalUserId
+	local v59 = v9.conversationType == Conversation.Type.MULTI_USER_CONVERSATION
+	local v60 = useSelector(function(p3)
+		return v59 and v9.initiator == p3.LocalUserId
 	end)
 
 	local function fn(p3)
-		if v59[EnumScreens.ViewUserProfile] then
-			v8(p3)
+		if v58[EnumScreens.ViewUserProfile] then
+			v7(p3)
 		else
 			joined.navigateToScreen(GenericDialogType.ParticipantDialog, {
 				conversationId = joined.conversationId,
 				participantId = p3,
-				showRemoveUserButton = not v45 and v60 and v61
+				showRemoveUserButton = not v44 and v59 and v60
 			}, true)
 		end
 	end
 
-	local v62 = if FFlagAppChatSignalsReplyStore then v38 else v36
-	local v63
+	local v61 = if FFlagAppChatSignalsReplyStore then v37 else v35
+	local v62
 
-	if v62 then
-		v63 = if v40 then v41.replyToYourselfChatInputPlaceholder else v41.replyChatInputPlaceholder
+	if v61 then
+		v62 = if v39 then v40.replyToYourselfChatInputPlaceholder else v40.replyChatInputPlaceholder
 	else
-		v63 = v41.chatInputPlaceholder
+		v62 = v40.chatInputPlaceholder
 	end
 
 	useEffect(function()
-		joined.updateConversationTitle(v20)
-	end, { v20, joined.updateConversationTitle })
+		joined.updateConversationTitle(v19)
+	end, { v19, joined.updateConversationTitle })
 
-	local v64 = React.useCallback(function()
+	local v63 = React.useCallback(function()
 		if not fFlagAppChatUniversalFeatureRestriction then
 			chatInputBoxDisabledPressedSignal:fire({
 				endTimestamp = timeoutEndTimestamp,
@@ -799,51 +769,51 @@ function LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer(p2)
 
 		local AbuseVector = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/UniversalFeatureRestrictions/AbuseVector")
 		local showFeatureRestriction = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/UniversalFeatureRestrictions/showFeatureRestriction")
-		local v65 = {
+		local v64 = {
 			onShown = joined.releaseInputBarFocus,
 			onAppeal = function() end
 		}
 
 		if fFlagAppChatReactiveFeatureRestrictions then
 			local partyChatTimeoutReceivedSignal = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/InterventionShared").Signals.partyChatTimeoutReceivedSignal
-			function v65.onAcknowledgementSuccess()
+			function v64.onAcknowledgementSuccess()
 				partyChatTimeoutReceivedSignal:fire(nil)
 			end
 		end
 
-		showFeatureRestriction(AbuseVector.PartyChat, v65)
+		showFeatureRestriction(AbuseVector.PartyChat, v64)
 	end, { joined.releaseInputBarFocus, timeoutEndTimestamp, decisionEventId, duration })
 
 	local state, setState = React.useState(joined.navigation and joined.navigation.isFocused and joined.navigation.isFocused())
-	local v65, v66
+	local v64, v65
 
 	if FFlagAppChatPerfTracking then
-		v65 = not (joined.isFocused and not joined.isFocused()) and state
-		v66 = v65 and not v45
+		v64 = not (joined.isFocused and not joined.isFocused()) and state
+		v65 = v64 and not v44
 	else
-		v66 = nil
+		v65 = nil
 	end
 
-	local v67
+	local v66
 
 	if FFlagAppChatPerfTracking then
 		local ref2 = React.useRef(false)
 
 		React.useEffect(function()
-			ref2.current = not v57
-		end, { joined.conversationId, v57 })
+			ref2.current = not v56
+		end, { joined.conversationId, v56 })
 
-		local v68 = React.useCallback(function(p3)
+		local v67 = React.useCallback(function(p3)
 			if not (AppChatPerfTracker.isActive(AppChatPerfTracker.Events.ChatConversationTTI, {
 				conversationId = joined.conversationId
-			}) and v66) then
+			}) and v65) then
 				return
 			end
 
 			if ref2.current then
 				AppChatPerfTracker.finish(AppChatPerfTracker.Events.ChatConversationTTI, {
 					conversationId = joined.conversationId,
-					numElementsRendered = #v24
+					numElementsRendered = #v23
 				})
 			else
 				Logger:debug(
@@ -855,18 +825,18 @@ function LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer(p2)
 		end, {
 			joined.conversationId,
 			state,
-			v45,
-			#v24
+			v44,
+			#v23
 		})
 
 		React.useEffect(function()
-			v68("messages_ready")
-		end, { v68, #v24, joined.conversationId })
+			v67("messages_ready")
+		end, { v67, #v23, joined.conversationId })
 
-		v67 = React.useCallback(function()
+		v66 = React.useCallback(function()
 			ref2.current = true
-			v68("input_bar_ready")
-		end, { v68 })
+			v67("input_bar_ready")
+		end, { v67 })
 	end
 
 	if FFlagAppChatPerfTracking then
@@ -877,75 +847,75 @@ function LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer(p2)
 
 			ref2.current = nil
 
-			local v68 = { conversationId = joined.conversationId }
+			local v67 = { conversationId = joined.conversationId }
 
 			if FFlagAppChatMessageTTIMilestones then
-				AppChatPerfTracker.cancel(AppChatPerfTracker.Events.MessageSendTTI, v68)
-				AppChatPerfTracker.cancel(AppChatPerfTracker.Events.MessageReceiveTTI, v68)
+				AppChatPerfTracker.cancel(AppChatPerfTracker.Events.MessageSendTTI, v67)
+				AppChatPerfTracker.cancel(AppChatPerfTracker.Events.MessageReceiveTTI, v67)
 			else
-				AppChatPerfTracker.cancel(AppChatPerfTracker.Events.MessageSendToPendingRender, v68)
-				AppChatPerfTracker.cancel(AppChatPerfTracker.Events.MessageSendResponseToFinalRender, v68)
-				AppChatPerfTracker.cancel(AppChatPerfTracker.Events.MessageSendToFinalRender, v68)
-				AppChatPerfTracker.cancel(AppChatPerfTracker.Events.MessageReceiveToRender, v68)
+				AppChatPerfTracker.cancel(AppChatPerfTracker.Events.MessageSendToPendingRender, v67)
+				AppChatPerfTracker.cancel(AppChatPerfTracker.Events.MessageSendResponseToFinalRender, v67)
+				AppChatPerfTracker.cancel(AppChatPerfTracker.Events.MessageSendToFinalRender, v67)
+				AppChatPerfTracker.cancel(AppChatPerfTracker.Events.MessageReceiveToRender, v67)
 			end
 		end, { joined.conversationId })
 
 		React.useEffect(function()
-			local v68 = v24[1]
+			local v67 = v23[1]
 
-			if not (v68 and v68.id) then
+			if not (v67 and v67.id) then
 				return
 			end
 
-			local v69 = { conversationId = joined.conversationId }
-			local v70 = v68.senderTargetId == v15
+			local v68 = { conversationId = joined.conversationId }
+			local v69 = v67.senderTargetId == v14
 
-			if not v68.isSending and (v68.senderType == "system" or not v70) then
-				if v68.id ~= ref2.current then
-					ref2.current = v68.id
+			if not v67.isSending and (v67.senderType == "system" or not v69) then
+				if v67.id ~= ref2.current then
+					ref2.current = v67.id
 
 					if FFlagAppChatMessageTTIMilestones then
-						AppChatPerfTracker.finish(AppChatPerfTracker.Events.MessageReceiveTTI, v69)
+						AppChatPerfTracker.finish(AppChatPerfTracker.Events.MessageReceiveTTI, v68)
 					else
-						AppChatPerfTracker.finish(AppChatPerfTracker.Events.MessageReceiveToRender, v69)
+						AppChatPerfTracker.finish(AppChatPerfTracker.Events.MessageReceiveToRender, v68)
 					end
 				end
 			elseif FFlagAppChatMessageTTIMilestones then
-				if AppChatPerfTracker.isActive(AppChatPerfTracker.Events.MessageReceiveTTI, v69) then
-					AppChatPerfTracker.cancel(AppChatPerfTracker.Events.MessageReceiveTTI, v69)
+				if AppChatPerfTracker.isActive(AppChatPerfTracker.Events.MessageReceiveTTI, v68) then
+					AppChatPerfTracker.cancel(AppChatPerfTracker.Events.MessageReceiveTTI, v68)
 				end
-			elseif AppChatPerfTracker.isActive(AppChatPerfTracker.Events.MessageReceiveToRender, v69) then
-				AppChatPerfTracker.cancel(AppChatPerfTracker.Events.MessageReceiveToRender, v69)
+			elseif AppChatPerfTracker.isActive(AppChatPerfTracker.Events.MessageReceiveToRender, v68) then
+				AppChatPerfTracker.cancel(AppChatPerfTracker.Events.MessageReceiveToRender, v68)
 			end
 
-			if not v70 then
+			if not v69 then
 				return
 			end
 
 			if FFlagAppChatMessageTTIMilestones then
-				if v68.isSending then
+				if v67.isSending then
 					AppChatPerfTracker.trackMilestone(
 						AppChatPerfTracker.Events.MessageSendTTI,
 						AppChatPerfTracker.Milestone.FunctionallyReady,
-						v69
+						v68
 					)
 				else
-					AppChatPerfTracker.finish(AppChatPerfTracker.Events.MessageSendTTI, v69)
+					AppChatPerfTracker.finish(AppChatPerfTracker.Events.MessageSendTTI, v68)
 				end
 			else
-				if v68.isSending then
-					AppChatPerfTracker.finish(AppChatPerfTracker.Events.MessageSendToPendingRender, v69)
+				if v67.isSending then
+					AppChatPerfTracker.finish(AppChatPerfTracker.Events.MessageSendToPendingRender, v68)
 					return
 				end
 
-				AppChatPerfTracker.finish(AppChatPerfTracker.Events.MessageSendResponseToFinalRender, v69)
-				AppChatPerfTracker.finish(AppChatPerfTracker.Events.MessageSendToFinalRender, v69)
+				AppChatPerfTracker.finish(AppChatPerfTracker.Events.MessageSendResponseToFinalRender, v68)
+				AppChatPerfTracker.finish(AppChatPerfTracker.Events.MessageSendToFinalRender, v68)
 			end
-		end, { v24, v15, joined.conversationId })
+		end, { v23, v14, joined.conversationId })
 	end
 
 	useEffect(function()
-		local v68 = joined.navigation
+		local v67 = joined.navigation
 			and joined.navigation.addListener
 			and joined.navigation.addListener(RoactNavigation.Events.WillBlur, function(p3)
 				if FFlagAppChatPerfTracking then
@@ -975,50 +945,50 @@ function LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer(p2)
 				end
 			end)
 
-		local v69 = joined.navigation
+		local v68 = joined.navigation
 			and joined.navigation.addListener
 			and joined.navigation.addListener(RoactNavigation.Events.WillFocus, function(p3)
 				setState(true)
 			end)
 
 		return function()
-			if v68 then
-				v68.remove()
+			if v67 then
+				v67.remove()
 			end
 
-			if v69 then
-				v69.remove()
+			if v68 then
+				v68.remove()
 			end
 		end
 	end, { joined.navigation, joined.conversationId })
 
 	useEffect(function()
-		if v28.shouldShowOsaCardOnInitialLoad then
-			v19(getAllRemainingOlderMessages(getOlderMessages, joined.conversationId, FIntAppChatGetAllMessagesDepth)):catch(function()
+		if v27.shouldShowOsaCardOnInitialLoad then
+			v18(getAllRemainingOlderMessages(getOlderMessages, joined.conversationId, FIntAppChatGetAllMessagesDepth)):catch(function()
 				joined.navigateToToast({
 					toastProps = {
-						toastContent = { toastTitle = v41.networkErrorText }
+						toastContent = { toastTitle = v40.networkErrorText }
 					}
 				})
 			end)
 		end
-	end, { v28.shouldShowOsaCardOnInitialLoad })
+	end, { v27.shouldShowOsaCardOnInitialLoad })
 
 	local getCanAccessParty = joined.getCanAccessParty
 
 	if FFlagAppChatPerfTracking then
-		if not v65 then
+		if not v64 then
 			return nil
 		end
 
-		if v45 then
+		if v44 then
 			return React.createElement(PendingStateConversationPage, {
 				conversationId = joined.conversationId,
 				topBarHeight = joined.topBarHeight,
-				networkErrorText = v41.networkErrorText,
+				networkErrorText = v40.networkErrorText,
 				navigateToToast = joined.navigateToToast,
 				wideMode = joined.wideMode,
-				onConversationUnmount = v56,
+				onConversationUnmount = v55,
 				navigateBack = joined.navigateBack
 			})
 		end
@@ -1027,14 +997,14 @@ function LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer(p2)
 			return nil
 		end
 
-		if v45 then
+		if v44 then
 			return React.createElement(PendingStateConversationPage, {
 				conversationId = joined.conversationId,
 				topBarHeight = joined.topBarHeight,
-				networkErrorText = v41.networkErrorText,
+				networkErrorText = v40.networkErrorText,
 				navigateToToast = joined.navigateToToast,
 				wideMode = joined.wideMode,
-				onConversationUnmount = v56,
+				onConversationUnmount = v55,
 				navigateBack = joined.navigateBack,
 				style = joined.style
 			})
@@ -1044,22 +1014,22 @@ function LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer(p2)
 	local createElement = React.createElement
 
 	local join = Cryo.Dictionary.join
-	local v69 = {
+	local v68 = {
 		moreMenuEnabled = getCanAccessParty,
-		conversation = v10,
-		conversationTitle = v20,
-		itemList = v29,
-		localUserId = v15,
+		conversation = v9,
+		conversationTitle = v19,
+		itemList = v28,
+		localUserId = v14,
 		openGameDetailsPage = joined.openGameDetailsPage,
 		openViewProfile = fn,
 		readingMessagesIsEnabled = joined.getReadingMessagesIsEnabled(),
-		Users = v21,
-		usersTyping = v22,
-		displayNamesAvailable = v33,
-		onConversationUnmount = v56,
+		Users = v20,
+		usersTyping = v21,
+		displayNamesAvailable = v32,
+		onConversationUnmount = v55,
 		recipientIdsSerialized = not success and "[]" or result,
-		chatIsVisible = v16,
-		chatInputPlaceholder = v63,
+		chatIsVisible = v15,
+		chatInputPlaceholder = v62,
 		replyingToMessageId = 0,
 		replyingToMessage = 0,
 		replyingToMessageDispatch = 0,
@@ -1077,46 +1047,46 @@ function LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer(p2)
 	}
 
 	if not FFlagAppChatSignalsReplyStore then
-		v38 = nil
+		v37 = nil
 	end
 
-	v69.replyingToMessageId = v38
+	v68.replyingToMessageId = v37
+
+	if FFlagAppChatSignalsReplyStore then
+		v35 = nil
+	end
+
+	v68.replyingToMessage = v35
 
 	if FFlagAppChatSignalsReplyStore then
 		v36 = nil
 	end
 
-	v69.replyingToMessage = v36
+	v68.replyingToMessageDispatch = v36
 
-	if FFlagAppChatSignalsReplyStore then
-		v37 = nil
-	end
-
-	v69.replyingToMessageDispatch = v37
-
-	v69.shouldShowChatInputBar = v57
-	v69.shouldShowLegacyBottomModal = not v57 and v17
-	v69.shouldDisableChatInputBar = isTimedOut
+	v68.shouldShowChatInputBar = v56
+	v68.shouldShowLegacyBottomModal = not v56 and v16
+	v68.shouldDisableChatInputBar = isTimedOut
 
 	if not FFlagAppChatPerfTracking then
-		v67 = nil
+		v66 = nil
 	end
 
-	v69.onChatInputBarReady = v67
-	v69.inputBarDisabledEndTimestampDisplay = timeoutEndTimestamp
-	v69.onDisabledInputBarActivated = v64
-	v69.scrollToTopOnInitialOsaLoad = v28.shouldShowOsaCardOnInitialLoad and v28.fetchedOldestMessage
-	v69.openMessageListAtStart = v28.shouldShowOsaCardOnInitialLoad
-	local v70 = if getCanAccessParty then joined.navigateToSquadLobby else nil
-	v69.navigateToSquadLobby = v70
-	v69.shouldHideMoreMenuButton = if getCanAccessParty then not v57 else nil
+	v68.onChatInputBarReady = v66
+	v68.inputBarDisabledEndTimestampDisplay = timeoutEndTimestamp
+	v68.onDisabledInputBarActivated = v63
+	v68.scrollToTopOnInitialOsaLoad = v27.shouldShowOsaCardOnInitialLoad and v27.fetchedOldestMessage
+	v68.openMessageListAtStart = v27.shouldShowOsaCardOnInitialLoad
+	local v69 = if getCanAccessParty then joined.navigateToSquadLobby else nil
+	v68.navigateToSquadLobby = v69
+	v68.shouldHideMoreMenuButton = if getCanAccessParty then not v56 else nil
 
 	if not FFlagAppChatConversationLoadingSkeleton then
-		v30 = nil
+		v29 = nil
 	end
 
-	v69.isInitialMessageLoading = v30
-	return createElement(ChatConversation, join(joined, v9, v41, v69))
+	v68.isInitialMessageLoading = v29
+	return createElement(ChatConversation, join(joined, v8, v40, v68))
 end
 
 return universalAppPolicy.connect(function(p2)
@@ -1124,4 +1094,4 @@ return universalAppPolicy.connect(function(p2)
 		viewProfileOnAvatarPressed = p2.getChatTapConversationThumbnail(),
 		getCanAccessParty = p2.getCanAccessParty()
 	}
-end)(LUAUFORGE_MODULE_GLOBALS_hFC_ChatConversationContainer)
+end)(LUAUWEAVE_MODULE_GLOBALS_hNY_ChatConversationContainer)

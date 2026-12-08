@@ -19,8 +19,6 @@ local TraversalHistoryMenu = require(RobloxGui.Modules.Settings.Components.Trave
 
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagAddTraversalHistoryReactMenuButtons = require(RobloxGui.Modules.Settings.Flags.FFlagAddTraversalHistoryReactMenuButtons)
-local FIntRelocateMobileMenuButtonsVariant = require(RobloxGui.Modules.Settings.Flags.FIntRelocateMobileMenuButtonsVariant)
-local defineFastFlag = game:DefineFastFlag("MenuButtonsIncreaseIconSize", false)
 local FFlagIEMFocusNavSupportNewButtons = require(RobloxGui.Modules.Settings.Flags.FFlagIEMFocusNavSupportNewButtons)
 local FFlagGamepadIconSupportCheck = SharedFlags.FFlagGamepadIconSupportCheck
 
@@ -74,12 +72,12 @@ local function KeyLabelIcon(keyboardHint: string?, isDisabled: boolean)
 end
 
 local function Hint(props)
-	if FIntRelocateMobileMenuButtonsVariant == 2 and Utility:IsSmallTouchScreen() then
+	if Utility:IsSmallTouchScreen() then
 		return nil
 	end
 
 	if props.lastInput == Responsive.Input.Pointer or props.lastInput == Responsive.Input.Directional then
-		local v = defineFastFlag and props.lastInput ~= Responsive.Input.Directional
+		local v = props.lastInput ~= Responsive.Input.Directional
 
 		local createElement = React.createElement
 		local image
@@ -198,7 +196,7 @@ local function MenuButton(props)
 		end
 	end, { props.gamepadButton, props.lastInput })
 
-	local v2 = defineFastFlag and props.lastInput ~= Responsive.Input.Directional
+	local v2 = props.lastInput ~= Responsive.Input.Directional
 
 	local createElement = React.createElement
 	local v3 = {
@@ -270,7 +268,7 @@ local function MenuButton(props)
 
 	local hint
 
-	if not (FFlagGamepadIconSupportCheck and not state or FFlagAddTraversalHistoryReactMenuButtons or FIntRelocateMobileMenuButtonsVariant == 2 and Utility:IsSmallTouchScreen()) then
+	if not (FFlagGamepadIconSupportCheck and not state or FFlagAddTraversalHistoryReactMenuButtons or Utility:IsSmallTouchScreen()) then
 		if props.lastInput == Responsive.Input.Pointer or props.lastInput == Responsive.Input.Directional then
 			local createElement2 = React.createElement
 			local image

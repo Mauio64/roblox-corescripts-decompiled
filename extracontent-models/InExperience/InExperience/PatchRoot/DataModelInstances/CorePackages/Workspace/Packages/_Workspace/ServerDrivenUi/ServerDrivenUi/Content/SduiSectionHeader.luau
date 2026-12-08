@@ -26,9 +26,7 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint = SharedFlags.FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagLuaAppEnableSduiHomePage = SharedFlags2.FFlagLuaAppEnableSduiHomePage
-
-local defineFastFlag = game:DefineFastFlag("AddLayoutOrderToSduiSectionHeaderIconComponent", false)
-local defineFastFlag2 = game:DefineFastFlag("LuaAppSduiSeeAllArrowIconMigration2", false)
+local defineFastFlag = game:DefineFastFlag("LuaAppSduiSeeAllArrowIconMigration2", false)
 
 local function SduiSectionHeader(props)
 	local layoutOrder = props.layoutOrder
@@ -74,7 +72,7 @@ local function SduiSectionHeader(props)
 	local selectable = allowInteractionForDirectionalInput and (v5 or props.onSubtitleActivated ~= nil)
 	local icon
 
-	if defineFastFlag2 then
+	if defineFastFlag then
 		icon = props.titleIcon
 
 		if
@@ -89,7 +87,7 @@ local function SduiSectionHeader(props)
 
 	local iconWithTooltip
 
-	if defineFastFlag and props.iconComponent then
+	if props.iconComponent then
 		iconWithTooltip = React.createElement(View, { tag = "auto-xy", LayoutOrder = 2 }, {
 			IconComponent = props.iconComponent
 		})
@@ -200,7 +198,7 @@ local function SduiSectionHeader(props)
 		}
 
 		if allowInteractionForDirectionalInput then
-			if not defineFastFlag2 then
+			if not defineFastFlag then
 				icon = props.titleIcon
 			end
 		else

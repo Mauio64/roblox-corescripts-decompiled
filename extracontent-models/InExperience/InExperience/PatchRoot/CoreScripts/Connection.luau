@@ -14,6 +14,19 @@ local HttpService = game:GetService("HttpService")
 local defineFastFlag = game:DefineFastFlag("ConnectionRemoveLoadingTimeout", false)
 
 CorePackages:WaitForChild("Workspace"):WaitForChild("Packages", defineFastFlag and 1e999 or nil)
+local PioneerUtils = require(CorePackages.Workspace.Packages.PioneerUtils)
+local isPioneerLaunch = PioneerUtils.isPioneerLaunch
+
+local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagErrorPromptUseLeaveGameHelper = SharedFlags.FFlagErrorPromptUseLeaveGameHelper
+local Players
+
+if FFlagErrorPromptUseLeaveGameHelper or isPioneerLaunch() then
+	Players = game:GetService("Players")
+else
+	Players = nil
+end
+
 local AppCommonLib = require(CorePackages.Workspace.Packages.AppCommonLib)
 local Create = AppCommonLib.Create
 local ErrorPrompt = require(RobloxGui.Modules.ErrorPrompt)
@@ -130,26 +143,34 @@ if defineFastFlag13 then
 	v4 = v5 and defineFastInt8 <= v5 and true or false
 end
 
-local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagConnectionParentalApprovalLeaveOnly = SharedFlags.FFlagConnectionParentalApprovalLeaveOnly
-
 local SharedFlags2 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagConnectionUpsellAnalytics = SharedFlags2.FFlagConnectionUpsellAnalytics
-local PioneerUtils = require(CorePackages.Workspace.Packages.PioneerUtils)
-local isPioneerLaunch = PioneerUtils.isPioneerLaunch
+local FFlagConnectionParentalApprovalLeaveOnly = SharedFlags2.FFlagConnectionParentalApprovalLeaveOnly
 
 local SharedFlags3 = require(CorePackages.Workspace.Packages.SharedFlags)
-local fFlagErrorPromptUseLeaveGameHelper = SharedFlags3.FFlagErrorPromptUseLeaveGameHelper or isPioneerLaunch()
+local FFlagConnectionUpsellAnalytics = SharedFlags3.FFlagConnectionUpsellAnalytics
+
+local SharedFlags4 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagPioneerDeferPlayabilityDenialsToJoin = SharedFlags4.FFlagPioneerDeferPlayabilityDenialsToJoin
+local experienceService
+
+if FFlagPioneerDeferPlayabilityDenialsToJoin then
+	local ExperienceService = require(CorePackages.Workspace.Packages.ExperienceService)
+	experienceService = ExperienceService.ExperienceService
+else
+	experienceService = nil
+end
+
+local v5 = FFlagErrorPromptUseLeaveGameHelper or isPioneerLaunch()
 local leaveGame
 
-if fFlagErrorPromptUseLeaveGameHelper then
+if v5 then
 	leaveGame = require(RobloxGui.Modules.Settings.leaveGame)
 else
 	leaveGame = nil
 end
 
-local SharedFlags4 = require(CorePackages.Workspace.Packages.SharedFlags)
-local FFlagConnectionRelaunchBuildPlaytest = SharedFlags4.FFlagConnectionRelaunchBuildPlaytest
+local SharedFlags5 = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagConnectionRelaunchBuildPlaytest = SharedFlags5.FFlagConnectionRelaunchBuildPlaytest
 local playtestReconnect
 
 if FFlagConnectionRelaunchBuildPlaytest then
@@ -158,9 +179,11 @@ else
 	playtestReconnect = nil
 end
 
-local defineFastFlag14 = game:DefineFastFlag("AddCollaborationCoreGatedConnectionError2", false)
-
 local engineFeature3 = game:GetEngineFeature("PlacelaunchCollaborationCoreGatedConnectionError")
+
+local defineFastFlag14 = game:DefineFastFlag("AddServerOutOfMemoryConnectionError", false)
+
+local engineFeature4 = defineFastFlag14 and game:GetEngineFeature("ConnectionErrorServerOutOfMemory")
 
 local ConnectionAmpUpsellOnLeave = require(RobloxGui.Modules.ConnectionAmpUpsellOnLeave)
 
@@ -168,8 +191,8 @@ local buildRobloxExperienceKickContent = require(CorePackages.Workspace.Packages
 local showFeatureRestrictionDirect = require(CorePackages.Workspace.Packages.UniversalFeatureRestrictions.showFeatureRestrictionDirect)
 
 local function fetchUniverseIdFromPlaceId(placeId)
-	local v5 = string.format("%suniverses/v1/places/%d/universe", Url.APIS_URL, placeId)
-	local success, asyncFullUrl = pcall(HttpRbxApiService.GetAsyncFullUrl, HttpRbxApiService, v5)
+	local v6 = string.format("%suniverses/v1/places/%d/universe", Url.APIS_URL, placeId)
+	local success, asyncFullUrl = pcall(HttpRbxApiService.GetAsyncFullUrl, HttpRbxApiService, v6)
 
 	if not success or type(asyncFullUrl) ~= "string" then
 		return nil
@@ -192,11 +215,11 @@ end
 
 local function translateString(p: string, p2)
 	local robloxLocaleId = LocalizationService.RobloxLocaleId
-	local v5 = Localization.new(robloxLocaleId)
-	v5:SetLocale(robloxLocaleId)
+	local v6 = Localization.new(robloxLocaleId)
+	v6:SetLocale(robloxLocaleId)
 
 	local success, result = pcall(function()
-		return v5:Format(p, p2)
+		return v6:Format(p, p2)
 	end)
 
 	if success then
@@ -208,11 +231,11 @@ local function translateString(p: string, p2)
 end
 
 local default = nil
-local v5 = -1
-local v6 = RobloxGui.AbsoluteSize.X
-local v7 = RobloxGui.AbsoluteSize.Y
+local v6 = -1
+local v7 = RobloxGui.AbsoluteSize.X
+local v8 = RobloxGui.AbsoluteSize.Y
 
-local v8 = {
+local v9 = {
 	NONE = 1,
 	RECONNECT_PLACELAUNCH = 2,
 	RECONNECT_DISCONNECT = 3,
@@ -230,55 +253,49 @@ local v8 = {
 }
 
 if defineFastFlag6 then
-	v8.AUTO_RECONNECTING = 15
+	v9.AUTO_RECONNECTING = 15
 end
 
-local v9 = v8.NONE
+local v10 = v9.NONE
 
-local v10 = Enum.ConnectionError.OK
-
-local v11 = {
-	[v8.RECONNECT_PLACELAUNCH] = "Join Error",
-	[v8.RECONNECT_DISABLED_PLACELAUNCH] = "Join Error",
-	[v8.RECONNECT_DISCONNECT] = "Disconnected",
-	[v8.RECONNECT_DISABLED_DISCONNECT] = "Disconnected",
-	[v8.TELEPORT_FAILED] = "Teleport Failed",
-	[v8.RECONNECT_DISABLED] = "Error",
-	[v8.OUT_OF_MEMORY_KEEPPLAYING_LEAVE] = "Low Memory Warning",
-	[v8.RECONNECT_CONNECT_FAILURE] = "Connection Failed",
-	[v8.RECONNECT_DISABLED_CONNECT_FAILURE] = "Connection Failed",
-	[v8.RECONNECT_AGE_CHECK_REQUIRED] = "Join Error",
-	[v8.RECONNECT_PARENT_APPROVAL_REQUIRED] = "Join Error"
-}
-
-if defineFastFlag14 then
-	v11[v8.RECONNECT_COLLABORATION_CORE_GATED] = "Join Error"
-end
-
-if defineFastFlag6 then
-	v11[v8.AUTO_RECONNECTING] = "Disconnected"
-end
+local v11 = Enum.ConnectionError.OK
 
 local v12 = {
-	[v8.RECONNECT_PLACELAUNCH] = "InGame.ConnectionError.Title.JoinError",
-	[v8.RECONNECT_DISABLED_PLACELAUNCH] = "InGame.ConnectionError.Title.JoinError",
-	[v8.RECONNECT_DISCONNECT] = "InGame.ConnectionError.Title.Disconnected",
-	[v8.RECONNECT_DISABLED_DISCONNECT] = "InGame.ConnectionError.Title.Disconnected",
-	[v8.TELEPORT_FAILED] = "InGame.ConnectionError.Title.TeleportFailed",
-	[v8.RECONNECT_DISABLED] = "InGame.CommonUI.Title.Error",
-	[v8.OUT_OF_MEMORY_KEEPPLAYING_LEAVE] = "InGame.ConnectionError.Title.LowMemoryWarning",
-	[v8.RECONNECT_CONNECT_FAILURE] = "InGame.ConnectionError.Title.ConnectionFailed",
-	[v8.RECONNECT_DISABLED_CONNECT_FAILURE] = "InGame.ConnectionError.Title.ConnectionFailed",
-	[v8.RECONNECT_AGE_CHECK_REQUIRED] = "InGame.ConnectionError.Title.JoinError",
-	[v8.RECONNECT_PARENT_APPROVAL_REQUIRED] = "InGame.ConnectionError.Title.JoinError"
+	[v9.RECONNECT_PLACELAUNCH] = "Join Error",
+	[v9.RECONNECT_DISABLED_PLACELAUNCH] = "Join Error",
+	[v9.RECONNECT_DISCONNECT] = "Disconnected",
+	[v9.RECONNECT_DISABLED_DISCONNECT] = "Disconnected",
+	[v9.TELEPORT_FAILED] = "Teleport Failed",
+	[v9.RECONNECT_DISABLED] = "Error",
+	[v9.OUT_OF_MEMORY_KEEPPLAYING_LEAVE] = "Low Memory Warning",
+	[v9.RECONNECT_CONNECT_FAILURE] = "Connection Failed",
+	[v9.RECONNECT_DISABLED_CONNECT_FAILURE] = "Connection Failed",
+	[v9.RECONNECT_AGE_CHECK_REQUIRED] = "Join Error",
+	[v9.RECONNECT_PARENT_APPROVAL_REQUIRED] = "Join Error",
+	[v9.RECONNECT_COLLABORATION_CORE_GATED] = "Join Error"
 }
 
-if defineFastFlag14 then
-	v12[v8.RECONNECT_COLLABORATION_CORE_GATED] = "InGame.ConnectionError.Title.JoinError"
+if defineFastFlag6 then
+	v12[v9.AUTO_RECONNECTING] = "Disconnected"
 end
 
+local v13 = {
+	[v9.RECONNECT_PLACELAUNCH] = "InGame.ConnectionError.Title.JoinError",
+	[v9.RECONNECT_DISABLED_PLACELAUNCH] = "InGame.ConnectionError.Title.JoinError",
+	[v9.RECONNECT_DISCONNECT] = "InGame.ConnectionError.Title.Disconnected",
+	[v9.RECONNECT_DISABLED_DISCONNECT] = "InGame.ConnectionError.Title.Disconnected",
+	[v9.TELEPORT_FAILED] = "InGame.ConnectionError.Title.TeleportFailed",
+	[v9.RECONNECT_DISABLED] = "InGame.CommonUI.Title.Error",
+	[v9.OUT_OF_MEMORY_KEEPPLAYING_LEAVE] = "InGame.ConnectionError.Title.LowMemoryWarning",
+	[v9.RECONNECT_CONNECT_FAILURE] = "InGame.ConnectionError.Title.ConnectionFailed",
+	[v9.RECONNECT_DISABLED_CONNECT_FAILURE] = "InGame.ConnectionError.Title.ConnectionFailed",
+	[v9.RECONNECT_AGE_CHECK_REQUIRED] = "InGame.ConnectionError.Title.JoinError",
+	[v9.RECONNECT_PARENT_APPROVAL_REQUIRED] = "InGame.ConnectionError.Title.JoinError",
+	[v9.RECONNECT_COLLABORATION_CORE_GATED] = "InGame.ConnectionError.Title.JoinError"
+}
+
 if defineFastFlag6 then
-	v12[v8.AUTO_RECONNECTING] = "InGame.ConnectionError.Title.Disconnected"
+	v13[v9.AUTO_RECONNECTING] = "InGame.ConnectionError.Title.Disconnected"
 end
 
 local parent = Create("ScreenGui")({
@@ -289,7 +306,7 @@ local parent = Create("ScreenGui")({
 	AutoLocalize = false
 })
 
-local v13 = Create("Frame")({
+local v14 = Create("Frame")({
 	Name = "promptOverlay",
 	BackgroundColor3 = Color3.new(0, 0, 0),
 	BackgroundTransparency = 1,
@@ -301,10 +318,10 @@ local v13 = Create("Frame")({
 
 coroutine.wrap(function()
 	local Constants = require(RobloxGui.Modules.TopBar.Constants)
-	local v14 = Constants.ApplyDisplayScale(Constants.TopBarHeight)
+	local v15 = Constants.ApplyDisplayScale(Constants.TopBarHeight)
 
-	v13.Size = UDim2.new(1, 0, 1, v14)
-	v13.Position = UDim2.new(0, 0, 0, -v14)
+	v14.Size = UDim2.new(1, 0, 1, v15)
+	v14.Position = UDim2.new(0, 0, 0, -v15)
 end)()
 
 local function openCollaboratorsPageForUniverseId(p)
@@ -312,13 +329,13 @@ local function openCollaboratorsPageForUniverseId(p)
 		customFields = { selectedItem = "ViewCollaboratorsOpenUrl" }
 	}, 1)
 
-	local v14 = string.format(
+	local v15 = string.format(
 		"%sdashboard/creations/experiences/%s/safety/collaborators",
 		Url.CREATE_URL,
 		(tostring(p))
 	)
 
-	linkingProtocol.default:openURL(v14)
+	linkingProtocol.default:openURL(v15)
 end
 
 local function fn()
@@ -337,10 +354,10 @@ local function fn()
 
 	if placeId and placeId ~= 0 then
 		coroutine.wrap(function()
-			local v14 = fetchUniverseIdFromPlaceId(placeId)
+			local v15 = fetchUniverseIdFromPlaceId(placeId)
 
-			if v14 then
-				openCollaboratorsPageForUniverseId(v14)
+			if v15 then
+				openCollaboratorsPageForUniverseId(v15)
 			else
 				TelemetryService:LogCounter(v, {
 					customFields = { selectedItem = "ViewCollaboratorsUniverseIdLookupFailed" }
@@ -354,10 +371,12 @@ local function fn()
 	end
 end
 
+local flag = nil
+
 local function fn2()
 	tick()
 
-	if v9 == v8.IS_RECONNECTING then
+	if v10 == v9.IS_RECONNECTING then
 		TelemetryService:LogCounter(v, {
 			customFields = { selectedItem = "UserClickWhileReconnecting" }
 		}, 1)
@@ -369,15 +388,15 @@ local function fn2()
 	}, 1)
 
 	RbxAnalyticsService:ReportCounter("ReconnectPrompt-ReconnectActivated")
-	v9 = v8.IS_RECONNECTING
+	v10 = v9.IS_RECONNECTING
 	default:primaryShimmerPlay()
-	local v14
+	local v15
 
 	if FFlagConnectionRelaunchBuildPlaytest then
-		v14 = playtestReconnect.getRelaunchPlaceId()
+		v15 = playtestReconnect.getRelaunchPlaceId()
 	end
 
-	if v14 == nil then
+	if v15 == nil then
 		TelemetryService:LogCounter(v, {
 			customFields = { selectedItem = "ReconnectSameServer" }
 		}, 1)
@@ -394,35 +413,41 @@ local function fn2()
 		TelemetryService:LogCounter(v, {
 			customFields = { selectedItem = "ReconnectBuildPlaytestRelaunch" }
 		}, 1)
-		playtestReconnect.relaunch(v14)
+		playtestReconnect.relaunch(v15)
 	end
 end
 
 local function fn3()
-	if v9 == v8.IS_RECONNECTING then
+	if v10 == v9.IS_RECONNECTING then
 		TelemetryService:LogCounter(v, {
 			customFields = { selectedItem = "UserClickWhileReconnecting" }
 		}, 1)
-		return
-	end
+	elseif FFlagPioneerDeferPlayabilityDenialsToJoin and isPioneerLaunch() then
+		if not flag then
+			TelemetryService:LogCounter(v, {
+				customFields = { selectedItem = "PioneerRetryJoinInitiated" }
+			}, 1)
+			experienceService:LeaveExperienceWithReason(PioneerUtils.PioneerLeaveReason.RetryJoin)
+		end
+	else
+		local placeId = game.PlaceId
 
-	local placeId = game.PlaceId
+		if not placeId or placeId == 0 then
+			TelemetryService:LogCounter(v, {
+				customFields = { selectedItem = "PlacelaunchRetryMissingPlaceId" }
+			}, 1)
+			return
+		end
 
-	if not placeId or placeId == 0 then
 		TelemetryService:LogCounter(v, {
-			customFields = { selectedItem = "PlacelaunchRetryMissingPlaceId" }
+			customFields = { selectedItem = "PlacelaunchRetryInitiated" }
 		}, 1)
-		return
+		v10 = v9.IS_RECONNECTING
+		default:primaryShimmerPlay()
+
+		GuiService:ClearError()
+		TeleportService:Teleport(placeId)
 	end
-
-	TelemetryService:LogCounter(v, {
-		customFields = { selectedItem = "PlacelaunchRetryInitiated" }
-	}, 1)
-	v9 = v8.IS_RECONNECTING
-	default:primaryShimmerPlay()
-
-	GuiService:ClearError()
-	TeleportService:Teleport(placeId)
 end
 
 local function onDismiss()
@@ -430,11 +455,12 @@ local function onDismiss()
 		customFields = { selectedItem = "LeaveInitiated" }
 	}, 1)
 
-	if fFlagErrorPromptUseLeaveGameHelper then
+	if v5 then
 		leaveGame(false, {
 			shouldNativeExit = isPioneerLaunch(),
 			inhibitAppRating = true,
-			telemetryContext = "ErrorPrompt"
+			telemetryContext = "ErrorPrompt",
+			skipSessionTelemetry = Players.LocalPlayer == nil
 		})
 		return
 	end
@@ -447,11 +473,30 @@ local function onDismiss()
 	game:Shutdown()
 end
 
+local function returnToPioneerSignIn()
+	if flag then
+		return
+	end
+
+	flag = true
+	TelemetryService:LogCounter(v, {
+		customFields = { selectedItem = "PioneerBackToSignInInitiated" }
+	}, 1)
+	leaveGame(false, {
+		leaveReason = PioneerUtils.PioneerLeaveReason.Logout,
+		inhibitAppRating = true,
+		telemetryContext = "ErrorPrompt",
+		skipSessionTelemetry = Players.LocalPlayer == nil
+	})
+
+	flag = nil
+end
+
 local function fn4()
 	GuiService:ClearError()
 end
 
-local v14 = {
+local v15 = {
 	active = false,
 	attempt = 0,
 	pendingThread = nil,
@@ -476,19 +521,19 @@ local function pushErrorToPrompt(p, errorCode) -- 1 equivalent call inferred fro
 end
 
 local function renderAutoReconnectPrompt()
-	if not default or v9 ~= v8.AUTO_RECONNECTING and v9 ~= v8.IS_RECONNECTING then
+	if not default or v10 ~= v9.AUTO_RECONNECTING and v10 ~= v9.IS_RECONNECTING then
 		return
 	end
 
-	local lastRemaining = v9 == v8.IS_RECONNECTING and -1 or math.max(0, (math.ceil(v14.nextAttemptAt - tick())))
+	local lastRemaining = v10 == v9.IS_RECONNECTING and -1 or math.max(0, (math.ceil(v15.nextAttemptAt - tick())))
 
-	if lastRemaining == v14.lastRemaining then
+	if lastRemaining == v15.lastRemaining then
 		return
 	end
 
-	v14.lastRemaining = lastRemaining
+	v15.lastRemaining = lastRemaining
 
-	local attempt = v14.attempt
+	local attempt = v15.attempt
 	local lastRenderedText
 
 	if lastRemaining <= 0 then
@@ -506,50 +551,50 @@ local function renderAutoReconnectPrompt()
 		})
 	end
 
-	if v14.baseMessage and v14.baseMessage ~= "" then
-		lastRenderedText = v14.baseMessage .. "\n" .. lastRenderedText
+	if v15.baseMessage and v15.baseMessage ~= "" then
+		lastRenderedText = v15.baseMessage .. "\n" .. lastRenderedText
 	end
 
-	if lastRenderedText == v14.lastRenderedText then
+	if lastRenderedText == v15.lastRenderedText then
 		return
 	end
 
-	v14.lastRenderedText = lastRenderedText
-	pushErrorToPrompt(lastRenderedText, v14.errorCode) -- inferred equivalent call
+	v15.lastRenderedText = lastRenderedText
+	pushErrorToPrompt(lastRenderedText, v15.errorCode) -- inferred equivalent call
 end
 
 local function ensureAutoReconnectTicker()
-	if v14.tickerThread then
+	if v15.tickerThread then
 		return
 	end
 
-	v14.tickerThread = task.spawn(function()
-		while v14.active do
+	v15.tickerThread = task.spawn(function()
+		while v15.active do
 			task.wait(0.25)
 			renderAutoReconnectPrompt()
 		end
 
-		v14.tickerThread = nil
+		v15.tickerThread = nil
 	end)
 end
 
-local function cancelAutoReconnect() -- 3 equivalent calls inferred from this helper
-	v14.active = false
-	v14.attempt = 0
-	v14.nextAttemptAt = 0
-	v14.errorCode = nil
-	v14.baseMessage = nil
-	v14.lastRenderedText = nil
-	v14.lastRemaining = nil
+local function cancelAutoReconnect() -- 2 equivalent calls inferred from this helper
+	v15.active = false
+	v15.attempt = 0
+	v15.nextAttemptAt = 0
+	v15.errorCode = nil
+	v15.baseMessage = nil
+	v15.lastRenderedText = nil
+	v15.lastRemaining = nil
 
-	if v14.pendingThread then
-		task.cancel(v14.pendingThread)
-		v14.pendingThread = nil
+	if v15.pendingThread then
+		task.cancel(v15.pendingThread)
+		v15.pendingThread = nil
 	end
 
-	if v14.tickerThread then
-		task.cancel(v14.tickerThread)
-		v14.tickerThread = nil
+	if v15.tickerThread then
+		task.cancel(v15.tickerThread)
+		v15.tickerThread = nil
 	end
 end
 
@@ -562,20 +607,20 @@ local function autoReconnectAttemptBucket(attempt) -- 1 equivalent call inferred
 end
 
 local function fireAutoReconnect()
-	v14.pendingThread = nil
+	v15.pendingThread = nil
 
-	if v9 == v8.IS_RECONNECTING then
+	if v10 == v9.IS_RECONNECTING then
 		return
 	end
 
 	TelemetryService:LogCounter(v, {
 		customFields = {
 			selectedItem = "AutoReconnectAttempt",
-			attemptBucket = autoReconnectAttemptBucket(v14.attempt) -- inferred equivalent call
+			attemptBucket = autoReconnectAttemptBucket(v15.attempt) -- inferred equivalent call
 		}
 	}, 1)
 
-	v9 = v8.IS_RECONNECTING
+	v10 = v9.IS_RECONNECTING
 	renderAutoReconnectPrompt()
 
 	if default then
@@ -594,38 +639,38 @@ local function fireAutoReconnect()
 end
 
 local function scheduleAutoReconnect()
-	v14.active = true
+	v15.active = true
 
-	if v14.pendingThread then
-		task.cancel(v14.pendingThread)
-		v14.pendingThread = nil
+	if v15.pendingThread then
+		task.cancel(v15.pendingThread)
+		v15.pendingThread = nil
 	end
 
-	v14.attempt += 1
-	local autoReconnectDelaySeconds = computeAutoReconnectDelaySeconds(v14.attempt) -- inferred equivalent call
-	v14.nextAttemptAt = tick() + autoReconnectDelaySeconds
-	v14.lastRenderedText = nil
-	v14.lastRemaining = nil
+	v15.attempt += 1
+	local autoReconnectDelaySeconds = computeAutoReconnectDelaySeconds(v15.attempt) -- inferred equivalent call
+	v15.nextAttemptAt = tick() + autoReconnectDelaySeconds
+	v15.lastRenderedText = nil
+	v15.lastRemaining = nil
 	TelemetryService:LogCounter(v, {
 		customFields = { selectedItem = "AutoReconnectScheduled" }
 	}, 1)
 
-	if not v14.tickerThread then
-		v14.tickerThread = task.spawn(function()
-			while v14.active do
+	if not v15.tickerThread then
+		v15.tickerThread = task.spawn(function()
+			while v15.active do
 				task.wait(0.25)
 				renderAutoReconnectPrompt()
 			end
 
-			v14.tickerThread = nil
+			v15.tickerThread = nil
 		end)
 	end
 
-	v14.pendingThread = task.delay(autoReconnectDelaySeconds, fireAutoReconnect)
+	v15.pendingThread = task.delay(autoReconnectDelaySeconds, fireAutoReconnect)
 end
 
 local function autoReconnectNowFunction()
-	if v9 == v8.IS_RECONNECTING then
+	if v10 == v9.IS_RECONNECTING then
 		TelemetryService:LogCounter(v, {
 			customFields = { selectedItem = "UserClickWhileReconnecting" }
 		}, 1)
@@ -636,9 +681,9 @@ local function autoReconnectNowFunction()
 		customFields = { selectedItem = "AutoReconnectManualNow" }
 	}, 1)
 
-	if v14.pendingThread then
-		task.cancel(v14.pendingThread)
-		v14.pendingThread = nil
+	if v15.pendingThread then
+		task.cancel(v15.pendingThread)
+		v15.pendingThread = nil
 	end
 
 	fireAutoReconnect()
@@ -711,13 +756,13 @@ end
 
 local placelaunchCollaborationCoreGated
 
-if defineFastFlag14 and engineFeature3 then
+if engineFeature3 then
 	placelaunchCollaborationCoreGated = Enum.ConnectionError.PlacelaunchCollaborationCoreGated
 else
 	placelaunchCollaborationCoreGated = nil
 end
 
-if defineFastFlag14 and placelaunchCollaborationCoreGated then
+if placelaunchCollaborationCoreGated then
 	set[placelaunchCollaborationCoreGated] = true
 end
 
@@ -751,117 +796,133 @@ else
 	set2 = {}
 end
 
-local v15 = {
-	[v8.RECONNECT_PLACELAUNCH] = {
-		{
-			Text = "Retry",
-			LocalizationKey = "InGame.CommonUI.Button.Retry",
-			LayoutOrder = 2,
-			Callback = fn2,
-			Primary = true
-		},
-		{
-			Text = "Cancel",
-			LocalizationKey = "Feature.SettingsHub.Action.CancelSearch",
-			LayoutOrder = 1,
-			Callback = onDismiss
-		}
+local v16 = {}
+local RECONNECT_PLACELAUNCH = v9.RECONNECT_PLACELAUNCH
+local callback
+
+if FFlagPioneerDeferPlayabilityDenialsToJoin and isPioneerLaunch() then
+	callback = fn3
+else
+	callback = fn2
+end
+
+v16[RECONNECT_PLACELAUNCH] = {
+	{
+		Text = "Retry",
+		LocalizationKey = "InGame.CommonUI.Button.Retry",
+		LayoutOrder = 2,
+		Callback = callback,
+		Primary = true
 	},
-	[v8.RECONNECT_DISCONNECT] = {
-		{
-			Text = "Reconnect",
-			LocalizationKey = "InGame.ConnectionError.Button.Reconnect",
-			LayoutOrder = 2,
-			Callback = fn2,
-			Primary = true
-		},
-		{
-			Text = "Leave",
-			LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
-			LayoutOrder = 1,
-			Callback = onDismiss
-		}
+	{
+		Text = "Cancel",
+		LocalizationKey = "Feature.SettingsHub.Action.CancelSearch",
+		LayoutOrder = 1,
+		Callback = onDismiss
+	}
+}
+
+v16[v9.RECONNECT_DISCONNECT] = {
+	{
+		Text = "Reconnect",
+		LocalizationKey = "InGame.ConnectionError.Button.Reconnect",
+		LayoutOrder = 2,
+		Callback = fn2,
+		Primary = true
 	},
-	[v8.TELEPORT_FAILED] = {
-		{
-			Text = "OK",
-			LocalizationKey = "InGame.CommonUI.Button.Ok",
-			LayoutOrder = 1,
-			Callback = fn4,
-			Primary = true
-		}
+	{
+		Text = "Leave",
+		LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
+		LayoutOrder = 1,
+		Callback = onDismiss
+	}
+}
+
+v16[v9.TELEPORT_FAILED] = {
+	{
+		Text = "OK",
+		LocalizationKey = "InGame.CommonUI.Button.Ok",
+		LayoutOrder = 1,
+		Callback = fn4,
+		Primary = true
+	}
+}
+
+v16[v9.RECONNECT_DISABLED_DISCONNECT] = {
+	{
+		Text = "Leave",
+		LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
+		LayoutOrder = 1,
+		Callback = onDismiss,
+		Primary = true
+	}
+}
+
+v16[v9.RECONNECT_DISABLED_PLACELAUNCH] = {
+	{
+		Text = "Leave",
+		LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
+		LayoutOrder = 1,
+		Callback = onDismiss,
+		Primary = true
+	}
+}
+
+v16[v9.RECONNECT_DISABLED] = {
+	{
+		Text = "Leave",
+		LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
+		LayoutOrder = 1,
+		Callback = onDismiss,
+		Primary = true
+	}
+}
+
+v16[v9.OUT_OF_MEMORY_KEEPPLAYING_LEAVE] = {
+	{
+		Text = "Keep Playing",
+		LocalizationKey = "InGame.CommonUI.Button.KeepPlaying",
+		LayoutOrder = 1,
+		Callback = fn4
 	},
-	[v8.RECONNECT_DISABLED_DISCONNECT] = {
-		{
-			Text = "Leave",
-			LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
-			LayoutOrder = 1,
-			Callback = onDismiss,
-			Primary = true
-		}
+	{
+		Text = "Leave",
+		LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
+		LayoutOrder = 2,
+		Callback = onDismiss,
+		Primary = true
+	}
+}
+
+v16[v9.RECONNECT_CONNECT_FAILURE] = {
+	{
+		Text = "Retry",
+		LocalizationKey = "InGame.CommonUI.Button.Retry",
+		LayoutOrder = 2,
+		Callback = fn2,
+		Primary = true
 	},
-	[v8.RECONNECT_DISABLED_PLACELAUNCH] = {
-		{
-			Text = "Leave",
-			LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
-			LayoutOrder = 1,
-			Callback = onDismiss,
-			Primary = true
-		}
-	},
-	[v8.RECONNECT_DISABLED] = {
-		{
-			Text = "Leave",
-			LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
-			LayoutOrder = 1,
-			Callback = onDismiss,
-			Primary = true
-		}
-	},
-	[v8.OUT_OF_MEMORY_KEEPPLAYING_LEAVE] = {
-		{
-			Text = "Keep Playing",
-			LocalizationKey = "InGame.CommonUI.Button.KeepPlaying",
-			LayoutOrder = 1,
-			Callback = fn4
-		},
-		{
-			Text = "Leave",
-			LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
-			LayoutOrder = 2,
-			Callback = onDismiss,
-			Primary = true
-		}
-	},
-	[v8.RECONNECT_CONNECT_FAILURE] = {
-		{
-			Text = "Retry",
-			LocalizationKey = "InGame.CommonUI.Button.Retry",
-			LayoutOrder = 2,
-			Callback = fn2,
-			Primary = true
-		},
-		{
-			Text = "Cancel",
-			LocalizationKey = "Feature.SettingsHub.Action.CancelSearch",
-			LayoutOrder = 1,
-			Callback = onDismiss
-		}
-	},
-	[v8.RECONNECT_DISABLED_CONNECT_FAILURE] = {
-		{
-			Text = "Leave",
-			LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
-			LayoutOrder = 1,
-			Callback = onDismiss,
-			Primary = true
-		}
+	{
+		Text = "Cancel",
+		LocalizationKey = "Feature.SettingsHub.Action.CancelSearch",
+		LayoutOrder = 1,
+		Callback = onDismiss
+	}
+}
+
+v16[v9.RECONNECT_DISABLED_CONNECT_FAILURE] = {
+	{
+		Text = "Leave",
+		LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
+		LayoutOrder = 1,
+		Callback = onDismiss,
+		Primary = true
 	}
 }
 
 local ageCheckCallback = ConnectionAmpUpsellOnLeave.createAgeCheckCallback(v, fn3, 9)
 
-v15[v8.RECONNECT_AGE_CHECK_REQUIRED] = {
+v16[v9.RECONNECT_AGE_CHECK_REQUIRED] = {
 	{
 		Text = "Leave",
 		LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
@@ -879,7 +940,7 @@ v15[v8.RECONNECT_AGE_CHECK_REQUIRED] = {
 
 local parentalApprovalCallback = ConnectionAmpUpsellOnLeave.createParentalApprovalCallback(v, fn3, 9)
 
-v15[v8.RECONNECT_PARENT_APPROVAL_REQUIRED] = {
+v16[v9.RECONNECT_PARENT_APPROVAL_REQUIRED] = {
 	{
 		Text = "Leave",
 		LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
@@ -896,7 +957,7 @@ v15[v8.RECONNECT_PARENT_APPROVAL_REQUIRED] = {
 }
 
 if FFlagConnectionParentalApprovalLeaveOnly then
-	v15[v8.RECONNECT_PARENT_APPROVAL_REQUIRED] = {
+	v16[v9.RECONNECT_PARENT_APPROVAL_REQUIRED] = {
 		{
 			Text = "Leave",
 			LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
@@ -907,26 +968,24 @@ if FFlagConnectionParentalApprovalLeaveOnly then
 	}
 end
 
-if defineFastFlag14 then
-	v15[v8.RECONNECT_COLLABORATION_CORE_GATED] = {
-		{
-			Text = "Ok",
-			LocalizationKey = "InGame.ConnectionError.Action.Ok",
-			LayoutOrder = 1,
-			Callback = onDismiss
-		},
-		{
-			Text = "View collaborators",
-			LocalizationKey = "InGame.ConnectionError.Action.ViewCollaborators",
-			LayoutOrder = 2,
-			Callback = fn,
-			Primary = true
-		}
+v16[v9.RECONNECT_COLLABORATION_CORE_GATED] = {
+	{
+		Text = "Ok",
+		LocalizationKey = "InGame.ConnectionError.Action.Ok",
+		LayoutOrder = 1,
+		Callback = onDismiss
+	},
+	{
+		Text = "View collaborators",
+		LocalizationKey = "InGame.ConnectionError.Action.ViewCollaborators",
+		LayoutOrder = 2,
+		Callback = fn,
+		Primary = true
 	}
-end
+}
 
 if defineFastFlag6 then
-	v15[v8.AUTO_RECONNECTING] = {
+	v16[v9.AUTO_RECONNECTING] = {
 		{
 			Text = "Reconnect Now",
 			LocalizationKey = "InGame.ConnectionError.Button.ReconnectNow",
@@ -944,7 +1003,7 @@ if defineFastFlag6 then
 end
 
 if isPioneerLaunch() then
-	for _, list in pairs(v15) do
+	for _, list in pairs(v16) do
 		for _, item in ipairs(list) do
 			if not (item.Callback == onDismiss or item.Callback == fn5) then
 				continue
@@ -956,117 +1015,131 @@ if isPioneerLaunch() then
 	end
 end
 
-local v16 = {
-	[v8.NONE] = function()
+local v17 = {
+	[v9.NONE] = function()
 		RunService:SetRobloxGuiFocused(false)
-		v13.Active = false
-		v13.Transparency = 1
+		v14.Active = false
+		v14.Transparency = 1
 	end,
-	[v8.RECONNECT_DISCONNECT] = function()
+	[v9.RECONNECT_DISCONNECT] = function()
 		if VRService.VREnabled then
 			RunService:SetRobloxGuiFocused(false)
 		else
 			RunService:SetRobloxGuiFocused(true)
 		end
 
-		v13.Active = true
-		v13.Transparency = 1
+		v14.Active = true
+		v14.Transparency = 1
 	end,
-	[v8.RECONNECT_PLACELAUNCH] = function()
+	[v9.RECONNECT_PLACELAUNCH] = function()
 		RunService:SetRobloxGuiFocused(false)
-		v13.Active = true
-		v13.Transparency = 0.3
+		v14.Active = true
+		v14.Transparency = 0.3
 	end,
-	[v8.TELEPORT_FAILED] = function()
+	[v9.TELEPORT_FAILED] = function()
 		RunService:SetRobloxGuiFocused(false)
-		v13.Active = true
-		v13.Transparency = 0.3
+		v14.Active = true
+		v14.Transparency = 0.3
 	end,
-	[v8.RECONNECT_DISABLED_DISCONNECT] = function()
+	[v9.RECONNECT_DISABLED_DISCONNECT] = function()
 		if VRService.VREnabled then
 			RunService:SetRobloxGuiFocused(false)
 		else
 			RunService:SetRobloxGuiFocused(true)
 		end
 
-		v13.Active = true
-		v13.Transparency = 1
+		v14.Active = true
+		v14.Transparency = 1
 	end,
-	[v8.RECONNECT_DISABLED_PLACELAUNCH] = function()
+	[v9.RECONNECT_DISABLED_PLACELAUNCH] = function()
 		RunService:SetRobloxGuiFocused(false)
-		v13.Active = true
-		v13.Transparency = 0.3
+		v14.Active = true
+		v14.Transparency = 0.3
 	end,
-	[v8.RECONNECT_DISABLED] = function()
+	[v9.RECONNECT_DISABLED] = function()
 		if VRService.VREnabled then
 			RunService:SetRobloxGuiFocused(false)
 		else
 			RunService:SetRobloxGuiFocused(true)
 		end
 
-		v13.Active = true
-		v13.Transparency = 1
+		v14.Active = true
+		v14.Transparency = 1
 	end,
-	[v8.RECONNECT_CONNECT_FAILURE] = function()
+	[v9.RECONNECT_CONNECT_FAILURE] = function()
 		RunService:SetRobloxGuiFocused(false)
-		v13.Active = true
-		v13.Transparency = 0.3
+		v14.Active = true
+		v14.Transparency = 0.3
 	end,
-	[v8.RECONNECT_DISABLED_CONNECT_FAILURE] = function()
+	[v9.RECONNECT_DISABLED_CONNECT_FAILURE] = function()
 		RunService:SetRobloxGuiFocused(false)
-		v13.Active = true
-		v13.Transparency = 0.3
+		v14.Active = true
+		v14.Transparency = 0.3
 	end
 }
 
-local v17 = v16[v8.RECONNECT_PLACELAUNCH]
-v16[v8.RECONNECT_AGE_CHECK_REQUIRED] = v17
-v16[v8.RECONNECT_PARENT_APPROVAL_REQUIRED] = v17
+local v18 = v17[v9.RECONNECT_PLACELAUNCH]
+v17[v9.RECONNECT_AGE_CHECK_REQUIRED] = v18
+v17[v9.RECONNECT_PARENT_APPROVAL_REQUIRED] = v18
 
-if defineFastFlag14 then
-	v16[v8.RECONNECT_COLLABORATION_CORE_GATED] = function()
-		RunService:SetRobloxGuiFocused(false)
-		v13.Active = true
-		v13.Transparency = 0.3
-	end
+v17[v9.RECONNECT_COLLABORATION_CORE_GATED] = function()
+	RunService:SetRobloxGuiFocused(false)
+	v14.Active = true
+	v14.Transparency = 0.3
 end
 
 if defineFastFlag6 then
-	v16[v8.AUTO_RECONNECTING] = v16[v8.RECONNECT_DISCONNECT]
+	v17[v9.AUTO_RECONNECTING] = v17[v9.RECONNECT_DISCONNECT]
 end
 
-local function onEnter(p)
+local function onEnter(p, flag2: boolean?)
 	if not default then
 		default = ErrorPrompt.new("Default", {
 			MenuIsOpenKey = "ConnectionErrorPrompt",
 			PlayAnimation = not defineFastFlag2
 		})
-		default:setParent(v13)
-		default:resizeWidthAndHeight(v6, v7)
+		default:setParent(v14)
+		default:resizeWidthAndHeight(v7, v8)
 	end
 
-	if v16[p] then
-		v16[p]()
+	if v17[p] then
+		v17[p]()
 	end
 
-	default:setErrorTitle(v11[p], v12[p])
-	default:updateButtons(v15[p])
+	default:setErrorTitle(v12[p], v13[p])
+	local clone = v16[p]
+
+	if FFlagPioneerDeferPlayabilityDenialsToJoin and flag2 and clone then
+		for i, v19 in ipairs(clone) do
+			if v19.Callback == onDismiss then
+				local clone2 = table.clone(v19)
+				clone2.Text = "Back"
+				clone2.LocalizationKey = "CommonUI.Controls.Action.Back"
+				clone2.Callback = returnToPioneerSignIn
+				clone = table.clone(clone)
+				clone[i] = clone2
+				break
+			end
+		end
+	end
+
+	default:updateButtons(clone)
 end
 
 local function onExit(p)
-	if p == v8.IS_RECONNECTING then
+	if p == v9.IS_RECONNECTING then
 		default:primaryShimmerStop()
 	end
 end
 
 local function stateTransit(p, errorCode, p2)
 	if errorCode == Enum.ConnectionError.OK then
-		return v8.NONE
+		return v9.NONE
 	end
 
-	if p2 == v8.NONE then
+	if p2 == v9.NONE then
 		if fFlag then
-			return v8.RECONNECT_DISABLED
+			return v9.RECONNECT_DISABLED
 		end
 
 		now = tick()
@@ -1074,15 +1147,15 @@ local function stateTransit(p, errorCode, p2)
 		assert(errorCode ~= Enum.ConnectionError.OK)
 
 		if p == Enum.ConnectionError.OK then
-			return v8.RECONNECT_DISCONNECT
+			return v9.RECONNECT_DISCONNECT
 		end
 
 		if p == Enum.ConnectionError.ConnectErrors then
-			v5 = tick() + v2
-			v10 = Enum.ConnectionError.ConnectErrors
+			v6 = tick() + v2
+			v11 = Enum.ConnectionError.ConnectErrors
 
 			if set[errorCode] then
-				return v8.RECONNECT_DISABLED_CONNECT_FAILURE
+				return v9.RECONNECT_DISABLED_CONNECT_FAILURE
 			end
 
 			TelemetryService:LogCounter(v, {
@@ -1091,17 +1164,17 @@ local function stateTransit(p, errorCode, p2)
 			TelemetryService:LogCounter(v, {
 				customFields = { selectedItem = "ConnectFailed" }
 			}, 1)
-			return v8.RECONNECT_CONNECT_FAILURE
+			return v9.RECONNECT_CONNECT_FAILURE
 		elseif p == Enum.ConnectionError.DisconnectErrors then
-			v5 = tick() + v2
-			v10 = Enum.ConnectionError.DisconnectErrors
+			v6 = tick() + v2
+			v11 = Enum.ConnectionError.DisconnectErrors
 
 			if errorCode == Enum.ConnectionError.DisconnectOutOfMemoryKeepPlayingLeave then
-				return v8.OUT_OF_MEMORY_KEEPPLAYING_LEAVE
+				return v9.OUT_OF_MEMORY_KEEPPLAYING_LEAVE
 			end
 
 			if set[errorCode] then
-				return v8.RECONNECT_DISABLED_DISCONNECT
+				return v9.RECONNECT_DISABLED_DISCONNECT
 			end
 
 			TelemetryService:LogCounter(v, {
@@ -1110,16 +1183,16 @@ local function stateTransit(p, errorCode, p2)
 			RbxAnalyticsService:ReportCounter("ReconnectPrompt-Disconnect")
 
 			if FFlagConnectionRelaunchBuildPlaytest and playtestReconnect.getRelaunchPlaceId() ~= nil then
-				return v8.RECONNECT_DISCONNECT
+				return v9.RECONNECT_DISCONNECT
 			end
 
 			if defineFastFlag6 and set2[errorCode] then
-				return v8.AUTO_RECONNECTING
+				return v9.AUTO_RECONNECTING
 			end
 
-			return v8.RECONNECT_DISCONNECT
+			return v9.RECONNECT_DISCONNECT
 		elseif p == Enum.ConnectionError.PlacelaunchErrors then
-			v10 = Enum.ConnectionError.PlacelaunchErrors
+			v11 = Enum.ConnectionError.PlacelaunchErrors
 			local ageVerificationRequiredEnum = ConnectionAmpUpsellOnLeave.AgeVerificationRequiredEnum
 
 			if ageVerificationRequiredEnum and errorCode == ageVerificationRequiredEnum then
@@ -1131,7 +1204,7 @@ local function stateTransit(p, errorCode, p2)
 					ConnectionAmpUpsellOnLeave.fireImpressionAgeCheck(v, game.PlaceId)
 				end
 
-				return v8.RECONNECT_AGE_CHECK_REQUIRED
+				return v9.RECONNECT_AGE_CHECK_REQUIRED
 			else
 				local parentalApprovalRequiredEnum = ConnectionAmpUpsellOnLeave.ParentalApprovalRequiredEnum
 
@@ -1144,40 +1217,36 @@ local function stateTransit(p, errorCode, p2)
 						ConnectionAmpUpsellOnLeave.fireImpressionParentalApproval(v, game.PlaceId)
 					end
 
-					return v8.RECONNECT_PARENT_APPROVAL_REQUIRED
+					return v9.RECONNECT_PARENT_APPROVAL_REQUIRED
 				end
 
-				if
-					defineFastFlag14
-					and placelaunchCollaborationCoreGated
-					and errorCode == placelaunchCollaborationCoreGated
-				then
+				if placelaunchCollaborationCoreGated and errorCode == placelaunchCollaborationCoreGated then
 					TelemetryService:LogCounter(v, {
 						customFields = { selectedItem = "PlaceLaunchCollaborationCoreGated" }
 					}, 1)
-					return v8.RECONNECT_COLLABORATION_CORE_GATED
+					return v9.RECONNECT_COLLABORATION_CORE_GATED
 				end
 
 				if set[errorCode] then
-					return v8.RECONNECT_DISABLED_PLACELAUNCH
+					return v9.RECONNECT_DISABLED_PLACELAUNCH
 				end
 
 				TelemetryService:LogCounter(v, {
 					customFields = { selectedItem = "PlaceLaunchError" }
 				}, 1)
 				RbxAnalyticsService:ReportCounter("ReconnectPrompt-PlaceLaunch")
-				return v8.RECONNECT_PLACELAUNCH
+				return v9.RECONNECT_PLACELAUNCH
 			end
 		elseif p == Enum.ConnectionError.TeleportErrors then
 			TelemetryService:LogCounter(v, {
 				customFields = { selectedItem = "TeleportError" }
 			}, 1)
 			RbxAnalyticsService:ReportCounter("ReconnectPrompt-TeleportFailed")
-			return v8.TELEPORT_FAILED
+			return v9.TELEPORT_FAILED
 		end
 	end
 
-	if p2 == v8.IS_RECONNECTING then
+	if p2 == v9.IS_RECONNECTING then
 		TelemetryService:LogCounter(v, {
 			customFields = { selectedItem = "ReconnectFailed" }
 		}, 1)
@@ -1191,30 +1260,30 @@ local function stateTransit(p, errorCode, p2)
 					customFields = { selectedItem = "ReconnectTimedOut" }
 				}, 1)
 
-				if v10 == Enum.ConnectionError.PlacelaunchErrors then
-					return v8.RECONNECT_DISABLED_PLACELAUNCH
+				if v11 == Enum.ConnectionError.PlacelaunchErrors then
+					return v9.RECONNECT_DISABLED_PLACELAUNCH
 				end
 
-				return v8.RECONNECT_DISABLED_DISCONNECT
+				return v9.RECONNECT_DISABLED_DISCONNECT
 			end
 
-			if v10 == Enum.ConnectionError.PlacelaunchErrors then
+			if v11 == Enum.ConnectionError.PlacelaunchErrors then
 				TelemetryService:LogCounter(v, {
 					customFields = { selectedItem = "PlaceLaunchReconnectFailed" }
 				}, 1)
-				return v8.RECONNECT_PLACELAUNCH
+				return v9.RECONNECT_PLACELAUNCH
 			end
 
-			if v10 == Enum.ConnectionError.DisconnectErrors then
+			if v11 == Enum.ConnectionError.DisconnectErrors then
 				TelemetryService:LogCounter(v, {
 					customFields = { selectedItem = "DisconnectReconnectFailed" }
 				}, 1)
 
-				if defineFastFlag6 and v14.active then
-					local v18 = defineFastInt7
+				if defineFastFlag6 and v15.active then
+					local v19 = defineFastInt7
 
-					if v18 <= 0 or tick() <= now + v18 then
-						return v8.AUTO_RECONNECTING
+					if v19 <= 0 or tick() <= now + v19 then
+						return v9.AUTO_RECONNECTING
 					end
 
 					TelemetryService:LogCounter(v, {
@@ -1222,26 +1291,26 @@ local function stateTransit(p, errorCode, p2)
 					}, 1)
 				end
 
-				return v8.RECONNECT_DISCONNECT
-			elseif v10 == Enum.ConnectionError.ConnectErrors then
+				return v9.RECONNECT_DISCONNECT
+			elseif v11 == Enum.ConnectionError.ConnectErrors then
 				TelemetryService:LogCounter(v, {
 					customFields = { selectedItem = "ConnectReconnectFailed" }
 				}, 1)
-				return v8.RECONNECT_CONNECT_FAILURE
+				return v9.RECONNECT_CONNECT_FAILURE
 			end
 		end
 	end
 
-	if not defineFastFlag6 or p2 ~= v8.AUTO_RECONNECTING then
+	if not defineFastFlag6 or p2 ~= v9.AUTO_RECONNECTING then
 		return p2
 	end
 
 	if fFlag then
-		return v8.RECONNECT_DISABLED
+		return v9.RECONNECT_DISABLED
 	end
 
 	if p == Enum.ConnectionError.DisconnectErrors and set[errorCode] then
-		return v8.RECONNECT_DISABLED_DISCONNECT
+		return v9.RECONNECT_DISABLED_DISCONNECT
 	end
 
 	return p2
@@ -1254,85 +1323,85 @@ local function getCreatorBanString(p: string)
 		return p
 	end
 
-	local v18
+	local v19
 
 	if errorDetails.time then
 		local minutes = errorDetails.minutes
 		local hours = errorDetails.hours
 		local days = errorDetails.days
-		local v19
-
-		if minutes == 1 then
-			v19 = translateString("InGame.ConnectionError.CreatorBanMinutesSingular")
-		else
-			v19 = translateString("InGame.ConnectionError.CreatorBanMinutesPlural", {
-				RBX_TIME_MINUTES = minutes
-			})
-		end
-
 		local v20
 
-		if hours == 1 then
-			v20 = translateString("InGame.ConnectionError.CreatorBanHoursSingular")
+		if minutes == 1 then
+			v20 = translateString("InGame.ConnectionError.CreatorBanMinutesSingular")
 		else
-			v20 = translateString("InGame.ConnectionError.CreatorBanHoursPlural", {
-				RBX_TIME_HOURS = hours
+			v20 = translateString("InGame.ConnectionError.CreatorBanMinutesPlural", {
+				RBX_TIME_MINUTES = minutes
 			})
 		end
 
 		local v21
 
-		if days == 1 then
-			v21 = translateString("InGame.ConnectionError.CreatorBanDaysSingular")
+		if hours == 1 then
+			v21 = translateString("InGame.ConnectionError.CreatorBanHoursSingular")
 		else
-			v21 = translateString("InGame.ConnectionError.CreatorBanDaysPlural", {
+			v21 = translateString("InGame.ConnectionError.CreatorBanHoursPlural", {
+				RBX_TIME_HOURS = hours
+			})
+		end
+
+		local v22
+
+		if days == 1 then
+			v22 = translateString("InGame.ConnectionError.CreatorBanDaysSingular")
+		else
+			v22 = translateString("InGame.ConnectionError.CreatorBanDaysPlural", {
 				RBX_TIME_DAYS = days
 			})
 		end
 
-		if v19 == "" or v20 == "" or v21 == "" then
+		if v20 == "" or v21 == "" or v22 == "" then
 			return p
 		end
 
 		if hours > 0 then
-			v19 = v20 .. ", " .. v19
+			v20 = v21 .. ", " .. v20
 		end
 
 		if days > 0 then
-			v19 = v21 .. ", " .. v19
+			v20 = v22 .. ", " .. v20
 		end
 
-		v18 = translateString("InGame.ConnectionError.CreatorBanWithTime", {
-			RBX_TIME_REMAINING = v19
+		v19 = translateString("InGame.ConnectionError.CreatorBanWithTime", {
+			RBX_TIME_REMAINING = v20
 		})
 	else
-		v18 = translateString("InGame.ConnectionError.CreatorBanNoTime")
+		v19 = translateString("InGame.ConnectionError.CreatorBanNoTime")
 	end
 
-	if v18 == "" then
+	if v19 == "" then
 		return p
 	end
 
 	local displayReason = errorDetails.displayReason
 
 	if not displayReason or displayReason == "" then
-		return v18
+		return v19
 	end
 
-	local v19 = translateString("InGame.ConnectionError.CreatorBanMessage", {
+	local v20 = translateString("InGame.ConnectionError.CreatorBanMessage", {
 		RBX_STR = displayReason
 	})
 
-	if v19 == "" then
+	if v20 == "" then
 		return p
 	end
 
-	return v18 .. " " .. v19
+	return v19 .. " " .. v20
 end
 
 local defineFastFlag15 = game:DefineFastFlag("RemoveRefToMissingLocInConnection", false)
 
-local v18 = {
+local v19 = {
 	[Enum.ConnectionError.ConnectErrors] = "InGame.ConnectionError.ConnectErrors",
 	[Enum.ConnectionError.AlreadyConnected] = "InGame.ConnectionError.ConnectionFailedWaitAndTry",
 	[Enum.ConnectionError.NoFreeIncomingConnections] = "InGame.ConnectionError.ConnectionFailedWaitAndTry",
@@ -1418,42 +1487,46 @@ local v18 = {
 }
 
 if defineFastFlag4 then
-	v18[Enum.ConnectionError.ScreentimeLockoutKick] = "Feature.Screentime.Content.ScreentimeLimitDialog"
+	v19[Enum.ConnectionError.ScreentimeLockoutKick] = "Feature.Screentime.Content.ScreentimeLimitDialog"
 end
 
 if defineFastFlag9 then
-	v18[Enum.ConnectionError.PlacelaunchDeviceBlock] = "InGame.ConnectionError.PlacelaunchDeviceBlock"
+	v19[Enum.ConnectionError.PlacelaunchDeviceBlock] = "InGame.ConnectionError.PlacelaunchDeviceBlock"
 end
 
 if defineFastFlag10 then
-	v18[Enum.ConnectionError.PlacelaunchAgeVerificationRequired] = "InGame.ConnectionError.Description.AgeCheckRequired"
-	v18[Enum.ConnectionError.PlacelaunchParentalApprovalRequired] = "InGame.ConnectionError.Description.ParentalApprovalRequired"
-	v18[Enum.ConnectionError.PlacelaunchCoreGated] = "InGame.ConnectionError.Description.LockedByAge"
+	v19[Enum.ConnectionError.PlacelaunchAgeVerificationRequired] = "InGame.ConnectionError.Description.AgeCheckRequired"
+	v19[Enum.ConnectionError.PlacelaunchParentalApprovalRequired] = "InGame.ConnectionError.Description.ParentalApprovalRequired"
+	v19[Enum.ConnectionError.PlacelaunchCoreGated] = "InGame.ConnectionError.Description.LockedByAge"
 end
 
 if defineFastFlag11 then
-	v18[Enum.ConnectionError.PlacelaunchVipOwnerNotPresent] = "InGame.ConnectionError.Description.VipOwnerNotPresent"
+	v19[Enum.ConnectionError.PlacelaunchVipOwnerNotPresent] = "InGame.ConnectionError.Description.VipOwnerNotPresent"
 end
 
-if defineFastFlag14 and placelaunchCollaborationCoreGated then
-	v18[placelaunchCollaborationCoreGated] = "InGame.ConnectionError.Description.CollaborationRequiresTrustedFriends"
+if placelaunchCollaborationCoreGated then
+	v19[placelaunchCollaborationCoreGated] = "InGame.ConnectionError.Description.CollaborationRequiresTrustedFriends"
+end
+
+if defineFastFlag14 and engineFeature4 then
+	v19[Enum.ConnectionError.ServerOutOfMemory] = "InGame.ConnectionError.ServerOutOfMemory"
 end
 
 if defineFastFlag13 and v4 then
-	v18[Enum.ConnectionError.DisconnectRemoteAttestationTimeout] = "InGame.ConnectionError.RemoteAttestationTimeout"
-	v18[Enum.ConnectionError.DisconnectRemoteAttestationUnsupported] = "InGame.ConnectionError.RemoteAttestationUnsupported"
-	v18[Enum.ConnectionError.DisconnectRemoteAttestationGeneralFailure] = "InGame.ConnectionError.RemoteAttestationGeneralFailure"
-	v18[Enum.ConnectionError.DisconnectRemoteAttestationOSOutOfDate] = "InGame.ConnectionError.RemoteAttestationOSOutOfDate"
-	v18[Enum.ConnectionError.DisconnectRemoteAttestationBootValidationFailure] = "InGame.ConnectionError.RemoteAttestationBootValidationFailure"
+	v19[Enum.ConnectionError.DisconnectRemoteAttestationTimeout] = "InGame.ConnectionError.RemoteAttestationTimeout"
+	v19[Enum.ConnectionError.DisconnectRemoteAttestationUnsupported] = "InGame.ConnectionError.RemoteAttestationUnsupported"
+	v19[Enum.ConnectionError.DisconnectRemoteAttestationGeneralFailure] = "InGame.ConnectionError.RemoteAttestationGeneralFailure"
+	v19[Enum.ConnectionError.DisconnectRemoteAttestationOSOutOfDate] = "InGame.ConnectionError.RemoteAttestationOSOutOfDate"
+	v19[Enum.ConnectionError.DisconnectRemoteAttestationBootValidationFailure] = "InGame.ConnectionError.RemoteAttestationBootValidationFailure"
 end
 
 if defineFastFlag7 and engineFeature then
-	v18[Enum.ConnectionError.DisconnectTransportIoError] = "InGame.ConnectionError.DisconnectTryAgain"
-	v18[Enum.ConnectionError.DisconnectTransportIoInternetError] = "InGame.ConnectionError.DisconnectConnectionLost"
-	v18[Enum.ConnectionError.DisconnectTransportProtocolError] = "InGame.ConnectionError.DisconnectTryAgain"
-	v18[Enum.ConnectionError.DisconnectTransportNgtcp2Error] = "InGame.ConnectionError.DisconnectTryAgain"
-	v18[Enum.ConnectionError.DisconnectTransportQuicError] = "InGame.ConnectionError.DisconnectTryAgain"
-	v18[Enum.ConnectionError.DisconnectTransportRnaError] = "InGame.ConnectionError.DisconnectTryAgain"
+	v19[Enum.ConnectionError.DisconnectTransportIoError] = "InGame.ConnectionError.DisconnectTryAgain"
+	v19[Enum.ConnectionError.DisconnectTransportIoInternetError] = "InGame.ConnectionError.DisconnectConnectionLost"
+	v19[Enum.ConnectionError.DisconnectTransportProtocolError] = "InGame.ConnectionError.DisconnectTryAgain"
+	v19[Enum.ConnectionError.DisconnectTransportNgtcp2Error] = "InGame.ConnectionError.DisconnectTryAgain"
+	v19[Enum.ConnectionError.DisconnectTransportQuicError] = "InGame.ConnectionError.DisconnectTryAgain"
+	v19[Enum.ConnectionError.DisconnectTransportRnaError] = "InGame.ConnectionError.DisconnectTryAgain"
 end
 
 local function getErrorString(value: string, errorCode, p)
@@ -1462,34 +1535,34 @@ local function getErrorString(value: string, errorCode, p)
 	end
 
 	if p then
-		local v19 = translateString("InGame.ConnectionError.ReconnectFailed")
+		local v20 = translateString("InGame.ConnectionError.ReconnectFailed")
 
-		if v19 == "" then
+		if v20 == "" then
 			return "Reconnect was unsuccessful. Please try again."
 		end
 
-		return v19
+		return v20
 	elseif errorCode == Enum.ConnectionError.DisconnectLuaKick and value ~= "" then
-		local v19 = value:sub(1, defineFastInt2)
+		local v20 = value:sub(1, defineFastInt2)
 
-		local v20 = translateString("InGame.ConnectionError.DisconnectLuaKickWithMessage", {
-			RBX_STR = v19
+		local v21 = translateString("InGame.ConnectionError.DisconnectLuaKickWithMessage", {
+			RBX_STR = v20
 		})
-		return if v20 == "" then v19 else v20
+		return if v21 == "" then v20 else v21
 	else
-		local v19 = v18[errorCode]
+		local v20 = v19[errorCode]
 
-		if not v19 then
+		if not v20 then
 			mutedError("Cannot find localization key for " .. tostring(errorCode))
-			v19 = "InGame.ConnectionError.UnknownError"
+			v20 = "InGame.ConnectionError.UnknownError"
 		end
 
 		local selected
 
 		if errorCode == Enum.ConnectionError.DisconnectIdle then
-			selected = translateString(v19, { RBX_NUM = tostring(20) })
+			selected = translateString(v20, { RBX_NUM = tostring(20) })
 		else
-			selected = translateString(v19)
+			selected = translateString(v20)
 		end
 
 		if selected ~= "" then
@@ -1528,18 +1601,24 @@ local function updateErrorPrompt(p, errorCode, p2)
 		end
 	end
 
-	local v19 = stateTransit(p2, errorCode, v9)
+	local v20 = stateTransit(p2, errorCode, v10)
 
-	if v19 ~= v9 then
-		if v9 == v8.IS_RECONNECTING then
+	if v20 ~= v10 then
+		if v10 == v9.IS_RECONNECTING then
 			default:primaryShimmerStop()
 		end
 
-		v9 = v19
-		onEnter(v19)
+		v10 = v20
+		local v21
+
+		if FFlagPioneerDeferPlayabilityDenialsToJoin and isPioneerLaunch() then
+			v21 = p2 == Enum.ConnectionError.PlacelaunchErrors
+		end
+
+		onEnter(v20, v21)
 
 		if defineFastFlag6 then
-			if v19 == v8.AUTO_RECONNECTING then
+			if v20 == v9.AUTO_RECONNECTING then
 				scheduleAutoReconnect()
 			else
 				cancelAutoReconnect() -- inferred equivalent call
@@ -1551,25 +1630,25 @@ local function updateErrorPrompt(p, errorCode, p2)
 
 	if errorCode == Enum.ConnectionError.PlacelaunchCreatorBan then
 		baseMessage = getCreatorBanString(p)
-	elseif p2 == Enum.ConnectionError.TeleportErrors and v9 ~= v8.TELEPORT_FAILED then
+	elseif p2 == Enum.ConnectionError.TeleportErrors and v10 ~= v9.TELEPORT_FAILED then
 		if errorCode == Enum.ConnectionError.OK then
 			baseMessage = ""
 		else
-			local v20 = translateString("InGame.ConnectionError.ReconnectFailed")
-			baseMessage = v20 == "" and "Reconnect was unsuccessful. Please try again." or v20
+			local v21 = translateString("InGame.ConnectionError.ReconnectFailed")
+			baseMessage = v21 == "" and "Reconnect was unsuccessful. Please try again." or v21
 		end
 	else
 		baseMessage = getErrorString(p, errorCode)
 	end
 
-	if v9 == v8.RECONNECT_DISABLED then
+	if v10 == v9.RECONNECT_DISABLED then
 		baseMessage = v3
 	end
 
-	if defineFastFlag6 and v9 == v8.AUTO_RECONNECTING then
-		if v14.baseMessage == nil then
-			v14.baseMessage = baseMessage
-			v14.errorCode = errorCode
+	if defineFastFlag6 and v10 == v9.AUTO_RECONNECTING then
+		if v15.baseMessage == nil then
+			v15.baseMessage = baseMessage
+			v15.errorCode = errorCode
 		end
 
 		renderAutoReconnectPrompt()
@@ -1594,10 +1673,10 @@ local function onScreenSizeChanged()
 	local x = RobloxGui.AbsoluteSize.X
 	local y = RobloxGui.AbsoluteSize.Y
 
-	if v6 ~= x or v7 ~= y then
-		v6 = x
-		v7 = y
-		default:resizeWidthAndHeight(v6, v7)
+	if v7 ~= x or v8 ~= y then
+		v7 = x
+		v8 = y
+		default:resizeWidthAndHeight(v7, v8)
 	end
 end
 
@@ -1610,20 +1689,20 @@ if defineFastFlag2 then
 	local ErrorTestSets = require(RobloxGui.Modules.ErrorTestSets)
 
 	for k, errorTestSet in pairs(ErrorTestSets) do
-		for _, v19 in pairs(errorTestSet) do
+		for _, v20 in pairs(errorTestSet) do
 			updateErrorPrompt(
 				"Should show localized strings, please file a jira ticket for missing translation.",
-				v19,
+				v20,
 				k
 			)
 
 			wait(2)
 
 			if defineFastFlag6 then
-				cancelAutoReconnect() -- inferred equivalent call
+				cancelAutoReconnect()
 			end
 
-			v9 = v8.NONE
+			v10 = v9.NONE
 		end
 	end
 end

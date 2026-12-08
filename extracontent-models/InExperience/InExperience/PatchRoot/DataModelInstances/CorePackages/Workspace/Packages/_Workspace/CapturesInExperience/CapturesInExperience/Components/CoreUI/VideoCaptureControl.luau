@@ -16,12 +16,16 @@ local View = Foundation.View
 
 local RadialProgressBar = require(parent.Components.CoreUI.RadialProgressBar)
 
+local canCreateMoments = require(parent.Utils.canCreateMoments)
+local captureGenerations = require(parent.Utils.captureGenerations)
+local CheckMomentsEligibility = require(parent.Thunks.CheckMomentsEligibility)
 local Constants = require(parent.Constants)
 local EventNames = require(parent.Analytics.EventNames)
 local StartVideoCapture = require(parent.Thunks.StartVideoCapture)
 local StopVideoCapture = require(parent.Thunks.StopVideoCapture)
 local isEligibleForMoments = require(parent.Utils.isEligibleForMoments)
 local logCaptureEndLayerExposure = require(parent.Utils.logCaptureEndLayerExposure)
+local LogCaptureEndExposureWhenEligible = require(parent.Thunks.LogCaptureEndExposureWhenEligible)
 
 local useAnalytics = require(parent.Analytics.useAnalytics)
 local useCallback = React.useCallback
@@ -35,11 +39,14 @@ local useTokens = Foundation.Hooks.useTokens
 local CaptureTriggerType = require(parent.Enums.CaptureTriggerType)
 
 local defineFastInt = game:DefineFastInt("MaxVideoCaptureDurationSeconds", 30)
+local FFlagCapturesControlsGalleryButton = require(parent.Flags.FFlagCapturesControlsGalleryButton)
 local FFlagCapturesControlsUseBuilderIcons = require(parent.Flags.FFlagCapturesControlsUseBuilderIcons)
 local FFlagMomentsCaptureEndIxpEnabled = require(parent.Flags.FFlagMomentsCaptureEndIxpEnabled)
 
-local FIntMomentsInExperienceMinCaptureSeconds = require(parent.Flags.FIntMomentsInExperienceMinCaptureSeconds)
+local FFlagCapturesInExpLazyMomentsEligibility = require(parent.Flags.FFlagCapturesInExpLazyMomentsEligibility)
 
+local FIntMomentsInExperienceMinCaptureSeconds = require(parent.Flags.FIntMomentsInExperienceMinCaptureSeconds)
+local tag = FFlagCapturesControlsGalleryButton and "size-1000-1000" or "size-1200-1200"
 local name = not FFlagCapturesControlsUseBuilderIcons and "icons/controls/screenRecord_alt" or IconName.FrameVideoCamera
 local large
 
@@ -109,16 +116,34 @@ return function(p)
 		return current ~= nil and FIntMomentsInExperienceMinCaptureSeconds <= os.clock() - current
 	end
 
+	local function isLongEnoughForMoment(): boolean -- 2 equivalent calls inferred from this helper
+		local current = v8.current
+		return current ~= nil and FIntMomentsInExperienceMinCaptureSeconds <= os.clock() - current
+	end
+
 	local v9 = useCallback(function()
 		if not v5 then
 			return
 		end
 
 		v.fireEvent(EventNames.CapturesEntrypointVideoDeactivatedAutomatically)
+		local v9
+
+		if FFlagCapturesInExpLazyMomentsEligibility then
+			v9 = captureGenerations.endRecording()
+		end
 
 		v2(StopVideoCapture())
 
-		if
+		if FFlagCapturesInExpLazyMomentsEligibility then
+			if
+				FFlagMomentsCaptureEndIxpEnabled
+				and v6 == CaptureTriggerType.UserCapture
+				and isLongEnoughForMoment() -- inferred equivalent call
+			then
+				v2(LogCaptureEndExposureWhenEligible(v9))
+			end
+		elseif
 			FFlagMomentsCaptureEndIxpEnabled
 			and v6 == CaptureTriggerType.UserCapture
 			and shouldLogCaptureEndExposure() -- inferred equivalent call
@@ -147,6 +172,14 @@ return function(p)
 
 		v.fireEvent(EventNames.CapturesEntrypointVideoActivated)
 
+		if FFlagCapturesInExpLazyMomentsEligibility then
+			captureGenerations.startRecording()
+
+			if canCreateMoments() then
+				v2(CheckMomentsEligibility(game.GameId))
+			end
+		end
+
 		v2(StartVideoCapture())
 	end, { v5 })
 
@@ -156,10 +189,19 @@ return function(p)
 		end
 
 		v.fireEvent(EventNames.CapturesEntrypointVideoDeactivated)
+		local v11
+
+		if FFlagCapturesInExpLazyMomentsEligibility then
+			v11 = captureGenerations.endRecording()
+		end
 
 		v2(StopVideoCapture())
 
-		if FFlagMomentsCaptureEndIxpEnabled and shouldLogCaptureEndExposure() then -- inferred equivalent call
+		if FFlagCapturesInExpLazyMomentsEligibility then
+			if FFlagMomentsCaptureEndIxpEnabled and isLongEnoughForMoment() then -- inferred equivalent call
+				v2(LogCaptureEndExposureWhenEligible(v11))
+			end
+		elseif FFlagMomentsCaptureEndIxpEnabled and shouldLogCaptureEndExposure() then -- inferred equivalent call
 			logCaptureEndLayerExposure()
 		end
 	end, FFlagMomentsCaptureEndIxpEnabled and { v5, v7 } or { v5 })
@@ -173,14 +215,14 @@ return function(p)
 			LayoutOrder = p.layoutOrder,
 			onActivated = onActivated,
 			tag = {
-				["size-1200-1200"] = true,
+				[tag] = true,
 				["anchor-center-center auto-xy clip position-center-center radius-circle"] = true
 			}
 		}, {
 			StartIconWithTooltip = React.createElement(
 				Tooltip,
 				{ align = PopoverAlign.Center, side = p.popoverSide, title = v3.captureVideo },
-				React.createElement(View, { tag = "size-1200-1200" }, {
+				React.createElement(View, { tag = tag }, {
 					Icon = React.createElement(Icon, {
 						AnchorPoint = Vector2.new(0.5, 0.5),
 						Position = UDim2.fromScale(0.5, 0.5),

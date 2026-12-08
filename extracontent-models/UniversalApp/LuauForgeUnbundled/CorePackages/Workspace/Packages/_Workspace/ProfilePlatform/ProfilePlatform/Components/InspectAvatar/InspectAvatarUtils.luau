@@ -4,7 +4,9 @@ local AvatarExperienceInspectAndBuy = require("@game/CorePackages/Workspace/Pack
 local getPriceStatusInShop = AvatarExperienceInspectAndBuy.Utils.getPriceStatusInShop
 local priceStatus = AvatarExperienceInspectAndBuy.Enums.PriceStatus
 require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Types")
+local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Enums")
 local salesLocationType = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/AvatarExperienceCommon").Enums.SalesLocationType
+require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Analytics/sendProfilePurchaseEvents")
 
 local v5 = {
 	[61] = true,
@@ -309,6 +311,86 @@ return {
 		end
 
 		return 0
+	end,
+	buildPurchaseRequest = function(items, p2)
+		local purchaseRequest = {
+			lineItems = {},
+			totalPrice = 0,
+			count = 0,
+			purchasedWearIds = {},
+			purchasedItemIds = {},
+			purchasedBundleIds = {},
+			purchasedItems = p2 and {} or nil
+		}
+
+		local set2 = {}
+
+		for k, item in items do
+			local id = item.id
+
+			if not id then
+				continue
+			end
+
+			local v6
+
+			if item.isOwned then
+				v6 = false
+			else
+				local priceStatusInShop = getPriceStatusInShop(item)
+
+				v6 = (priceStatusInShop == priceStatus.Free or priceStatusInShop == priceStatus.PurchaseFromRoblox or priceStatusInShop == priceStatus.PurchaseFromResale)
+					and item.collectibleProductId ~= nil
+			end
+
+			if not v6 then
+				continue
+			end
+
+			local v7
+
+			if getPriceStatusInShop(item) == priceStatus.PurchaseFromResale then
+				v7 = item.collectibleItemDetails and item.collectibleItemDetails.lowestResalePrice or 0
+			else
+				v7 = item.priceInRobux or 0
+			end
+
+			local v8 = if getPriceStatusInShop(item) == priceStatus.PurchaseFromResale and item.collectibleItemDetails then item.collectibleItemDetails.collectibleLowestAvailableResaleProductId or item.collectibleProductId else item.collectibleProductId
+			table.insert(purchaseRequest.lineItems, {
+				collectibleProductId = v8,
+				agreedPriceRobux = v7
+			})
+
+			purchaseRequest.totalPrice += v7
+			purchaseRequest.count += 1
+			table.insert(purchaseRequest.purchasedItemIds, id)
+
+			if purchaseRequest.purchasedItems then
+				table.insert(purchaseRequest.purchasedItems, {
+					itemId = id,
+					itemType = item.itemType,
+					itemSubType = tonumber(item.itemSubType),
+					priceInRobux = v7
+				})
+			end
+
+			if item.itemType == Enums.ItemTypes.Bundle then
+				table.insert(purchaseRequest.purchasedBundleIds, id)
+			end
+
+			local v9 = tonumber(id)
+
+			for k2, v10 in not (#item.bundleAssetIds > 0) and (v9 and { v9 } or {}) or item.bundleAssetIds do
+				if set2[v10] then
+					continue
+				end
+
+				set2[v10] = true
+				table.insert(purchaseRequest.purchasedWearIds, v10)
+			end
+		end
+
+		return purchaseRequest
 	end,
 	sortDisplayItems = function(list)
 		table.sort(list, function(a, b): boolean

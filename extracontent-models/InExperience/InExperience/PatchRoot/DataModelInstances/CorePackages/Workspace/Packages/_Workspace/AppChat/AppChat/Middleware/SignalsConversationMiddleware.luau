@@ -38,7 +38,6 @@ local RequestPageConversations = require(AppChat.Conversations.Actions.RequestPa
 local ReceivedMessages = Conversations.Actions.ReceivedMessages
 local SetUserTyping = require(AppChat.Conversations.Actions.SetUserTyping)
 
-local FFlagAppChatConversationStore = require(AppChat.Flags.FFlagAppChatConversationStore)
 local FFlagAppChatConversationLoadRetry = require(AppChat.Flags.FFlagAppChatConversationLoadRetry)
 local FFlagAppChatAnyServerSideConversationSearch = require(AppChat.Flags.FFlagAppChatAnyServerSideConversationSearch)
 local defineFastFlag = game:DefineFastFlag("AppChatBatchConversationPageUpsert", false)
@@ -538,10 +537,6 @@ local v2 = {
 local function SignalsConversationMiddleware(callback, _)
 	return function(p)
 		local v3 = callback(p)
-
-		if not FFlagAppChatConversationStore then
-			return v3
-		end
 
 		local v4 = v2[p.type]
 

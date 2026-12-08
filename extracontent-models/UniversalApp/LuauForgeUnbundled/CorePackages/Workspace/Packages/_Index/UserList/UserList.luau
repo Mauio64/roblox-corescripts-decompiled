@@ -1,11 +1,14 @@
 local module = require("@game/CorePackages/Workspace/Packages/_Index/UserList/UserList/Rodux/installReducer")
 local Deprecated = require("@game/CorePackages/Workspace/Packages/_Index/UserList/UserList/Deprecated")
 local module3 = require("@game/CorePackages/Workspace/Packages/_Index/UserList/UserList/Common/Enums")
+local Constants = require("@game/CorePackages/Workspace/Packages/_Index/UserList/UserList/Common/Constants")
 
 require("@game/CorePackages/Workspace/Packages/_Index/UserList/UserList/Common/Types")
 
 return {
-	RoduxKey = require("@game/CorePackages/Workspace/Packages/_Index/UserList/UserList/Common/Constants").RODUX_KEY,
+	RoduxKey = Constants.RODUX_KEY,
+	DefaultPrimaryCtaMinWidth = Constants.DEFAULT_PRIMARY_CTA_MIN_WIDTH,
+	DefaultPrimaryCtaMaxWidth = Constants.DEFAULT_PRIMARY_CTA_MAX_WIDTH,
 	installReducer = module,
 	Components = Deprecated.Components,
 	Enums = module3,

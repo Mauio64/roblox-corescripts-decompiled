@@ -16,7 +16,7 @@ local RobloxGui = CoreGui:WaitForChild("RobloxGui")
 
 local TopBar = RobloxGui.Modules.TopBar
 local Constants = require(TopBar.Constants)
-local v = Constants.ApplyDisplayScale(Constants.TopBarHeight)
+local topBarHeight = Constants.ApplyDisplayScale(Constants.TopBarHeight)
 
 local selfieView = Chrome.Parent.SelfieView
 local GetFFlagChromeSelfViewIgnoreCoreGui = require(Chrome.Flags.GetFFlagChromeSelfViewIgnoreCoreGui)
@@ -50,22 +50,26 @@ local size = SizingUtils.getSize(ViewportUtil.screenSize:get(), false)
 local windowSize = WindowSizeSignal.new(size.X, size.Y)
 local Constants2 = require(Chrome.ChromeShared.Unibar.Constants)
 
+local FFlagSelfieViewUseExtractedModules = require(RobloxGui.Modules.Flags.FFlagSelfieViewUseExtractedModules)
+local getSelfieViewAvailability = require(selfieView.Utils.getSelfieViewAvailability)
+local getSelfViewCornerPosition = require(selfieView.Utils.getSelfViewCornerPosition)
+
 local Analytics = require(RobloxGui.Modules.SelfView.Analytics)
-local v2 = Analytics.new()
+local v = Analytics.new()
 
 local SELFIE_VIEW_ID = Constants2.SELFIE_VIEW_ID
-local v3
+local v2
 
 if FFlagUseUIOverlayForCloudPlay and FFlagAllowGrayUnsupportedFeatures then
-	v3 = InExperienceCloudPlay.getCloudClientService()
+	v2 = InExperienceCloudPlay.getCloudClientService()
 end
 
-local v4
+local isUnsupportedInCloudPlay
 
-if v3 == nil then
-	v4 = false
+if v2 == nil then
+	isUnsupportedInCloudPlay = false
 else
-	v4 = v3.IsCloudClient
+	isUnsupportedInCloudPlay = v2.IsCloudClient
 end
 
 local function showUnsupportedSnackbar()
@@ -79,7 +83,7 @@ end)
 local connection = nil
 local connection2 = nil
 
-local v5 = {
+local v3 = {
 	id = SELFIE_VIEW_ID,
 	label = "CoreScripts.TopBar.SelfViewLabel",
 	sideSheetPlacement = SideSheetPlacement.BelowFold,
@@ -102,25 +106,25 @@ if FFlagKeepSideSheetOpenBesideMenu then
 	sideSheetOpenBehavior = SideSheetOpenBehavior.CloseSheet
 end
 
-v5.sideSheetOpenBehavior = sideSheetOpenBehavior
+v3.sideSheetOpenBehavior = sideSheetOpenBehavior
 
-v5.windowSize = windowSize
+v3.windowSize = windowSize
 
-v5.initialAvailability = AvailabilitySignalState.Unavailable
-v5.persistWindowState = not v4
-function v5.activated()
+v3.initialAvailability = AvailabilitySignalState.Unavailable
+v3.persistWindowState = not isUnsupportedInCloudPlay
+function v3.activated()
 	Service:toggleWindow(SELFIE_VIEW_ID)
 end
 
-if not v4 then
+if not isUnsupportedInCloudPlay then
 	showUnsupportedSnackbar = nil
 end
 
-v5.disabledActivated = showUnsupportedSnackbar
-v5.isActivated = isActivated
-v5.isDisabled = v4 and true or nil
+v3.disabledActivated = showUnsupportedSnackbar
+v3.isActivated = isActivated
+v3.isDisabled = isUnsupportedInCloudPlay and true or nil
 
-v5.components = {
+v3.components = {
 	Icon = function(_)
 		local ICON_SIZE
 
@@ -131,12 +135,12 @@ v5.components = {
 		end
 
 		local createElement = React.createElement
-		local v6 = {
+		local v4 = {
 			Size = UDim2.new(0, ICON_SIZE, 0, ICON_SIZE),
 			BackgroundTransparency = 1
 		}
 
-		local v7 = { [1] = nil, (CommonIcon("icons/controls/selfieOff", "icons/controls/selfie", isActivated)) }
+		local v5 = { [1] = nil, (CommonIcon("icons/controls/selfieOff", "icons/controls/selfie", isActivated)) }
 		local cameraStatusDot
 
 		if module.useCameraOn() and not Service:isWindowOpen(SELFIE_VIEW_ID) then
@@ -146,8 +150,8 @@ v5.components = {
 			})
 		end
 
-		v7.CameraStatusDot = cameraStatusDot
-		return createElement("Frame", v6, v7, {})
+		v5.CameraStatusDot = cameraStatusDot
+		return createElement("Frame", v4, v5, {})
 	end,
 	Window = function(_)
 		local dragConnection = Service:dragConnection(SELFIE_VIEW_ID)
@@ -158,7 +162,7 @@ v5.components = {
 		}, {})
 	end
 }
-local v6 = Service:register(v5)
+local v4 = Service:register(v3)
 
 ViewportUtil.screenSize:connect(function(p)
 	if not Service:isWindowOpen(SELFIE_VIEW_ID) then
@@ -170,9 +174,35 @@ end, true)
 local function fn()
 	local coreGuiEnabled = StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.SelfView)
 
-	if GetFFlagChromeSelfViewIgnoreCoreGui() or coreGuiEnabled then
-		if v4 then
-			v6.availability:available()
+	if FFlagSelfieViewUseExtractedModules then
+		local ignoreCoreGui = GetFFlagChromeSelfViewIgnoreCoreGui()
+
+		if not ignoreCoreGui and not coreGuiEnabled and FaceChatUtils.isCameraOn() then
+			FaceChatUtils.toggleVideoAnimation()
+		end
+
+		local v5 = {
+			coreGuiEnabled = coreGuiEnabled,
+			ignoreCoreGui = ignoreCoreGui,
+			isUnsupportedInCloudPlay = isUnsupportedInCloudPlay,
+			permissions = 0
+		}
+		local permissions
+
+		if (ignoreCoreGui or coreGuiEnabled) and not isUnsupportedInCloudPlay then
+			permissions = FaceChatUtils.getPermissions()
+		end
+
+		v5.permissions = permissions
+
+		if getSelfieViewAvailability(v5) == "available" then
+			v4.availability:available()
+		else
+			v4.availability:unavailable()
+		end
+	elseif GetFFlagChromeSelfViewIgnoreCoreGui() or coreGuiEnabled then
+		if isUnsupportedInCloudPlay then
+			v4.availability:available()
 			return
 		end
 
@@ -182,38 +212,38 @@ local function fn()
 		local userCamEligible = permissions.userCamEligible or permissions.userMicEligible
 
 		if placeCamEnabled and userCamEligible then
-			v6.availability:available()
+			v4.availability:available()
 		else
-			v6.availability:unavailable()
+			v4.availability:unavailable()
 		end
 	else
 		if FaceChatUtils.isCameraOn() then
 			FaceChatUtils.toggleVideoAnimation()
 		end
 
-		v6.availability:unavailable()
+		v4.availability:unavailable()
 	end
 end
 
-if FFlagEnableConsoleExpControls and not v4 then
-	local v7 = SelfieViewPolicy.PolicyImplementation.read()
-	local v8
+if FFlagEnableConsoleExpControls and not isUnsupportedInCloudPlay then
+	local v5 = SelfieViewPolicy.PolicyImplementation.read()
+	local v6
 
-	if v7 then
-		v8 = SelfieViewPolicy.Mapper(v7).eligibleForSelfieViewFeature()
+	if v5 then
+		v6 = SelfieViewPolicy.Mapper(v5).eligibleForSelfieViewFeature()
 	else
-		v8 = false
+		v6 = false
 	end
 
-	if not v8 then
-		v6.availability:forceUnavailable()
+	if not v6 then
+		v4.availability:forceUnavailable()
 	end
 end
 
 local function fn2() -- 1 equivalent call inferred from this helper
 	local permissions = FaceChatUtils.getPermissions()
-	v2:reportExperienceSettings(true, permissions.placeCamEnabled, permissions.placeMicEnabled)
-	v2:reportUserAccountSettings(permissions.userCamEnabled, permissions.userMicEnabled)
+	v:reportExperienceSettings(true, permissions.placeCamEnabled, permissions.placeMicEnabled)
+	v:reportUserAccountSettings(permissions.userCamEnabled, permissions.userMicEnabled)
 end
 
 if game:GetEngineFeature("VideoCaptureService") then
@@ -229,7 +259,7 @@ end
 StarterGui.CoreGuiChangedSignal:Connect(fn)
 
 if not game:GetEngineFeature("EnableSelfViewToggleApi") then
-	return v6
+	return v4
 end
 
 if connection then
@@ -241,34 +271,48 @@ if connection2 then
 end
 
 SocialService.SelfViewVisible:Connect(function(p)
-	if v4 then
+	if isUnsupportedInCloudPlay then
 		return
 	end
 
-	local v7 = Constants.ApplyDisplayScale(Constants.ScreenSideOffset)
+	local screenSideOffset = Constants.ApplyDisplayScale(Constants.ScreenSideOffset)
 
 	if not Service:isWindowOpen(SELFIE_VIEW_ID) then
-		local v8 = windowSize:get()
-		local v9 = ViewportUtil.screenSize:get()
-		local udim = nil
+		local windowSize2 = windowSize:get()
+		local screenSize = ViewportUtil.screenSize:get()
+		local v5 = nil
 
-		if p == Enum.SelfViewPosition.TopLeft then
-			udim = UDim2.fromOffset(v7, Constants2.WINDOW_DEFAULT_PADDING)
+		if FFlagSelfieViewUseExtractedModules then
+			v5 = getSelfViewCornerPosition(p, {
+				screenSize = screenSize,
+				windowSize = windowSize2,
+				topBarHeight = topBarHeight,
+				screenSideOffset = screenSideOffset,
+				windowPadding = Constants2.WINDOW_DEFAULT_PADDING
+			})
+		elseif p == Enum.SelfViewPosition.TopLeft then
+			v5 = UDim2.fromOffset(screenSideOffset, Constants2.WINDOW_DEFAULT_PADDING)
 		elseif p == Enum.SelfViewPosition.TopRight then
-			udim = UDim2.fromOffset(v9.X - (v8.X.Offset + v7), Constants2.WINDOW_DEFAULT_PADDING)
+			v5 = UDim2.fromOffset(
+				screenSize.X - (windowSize2.X.Offset + screenSideOffset),
+				Constants2.WINDOW_DEFAULT_PADDING
+			)
 		elseif p == Enum.SelfViewPosition.BottomLeft then
-			udim = UDim2.fromOffset(v7, v9.Y - (v + v8.Y.Offset + Constants2.WINDOW_DEFAULT_PADDING))
+			v5 = UDim2.fromOffset(
+				screenSideOffset,
+				screenSize.Y - (topBarHeight + windowSize2.Y.Offset + Constants2.WINDOW_DEFAULT_PADDING)
+			)
 		elseif p == Enum.SelfViewPosition.BottomRight then
-			udim = UDim2.fromOffset(
-				v9.X - (v8.X.Offset + v7),
-				v9.Y - (v + v8.Y.Offset + Constants2.WINDOW_DEFAULT_PADDING)
+			v5 = UDim2.fromOffset(
+				screenSize.X - (windowSize2.X.Offset + screenSideOffset),
+				screenSize.Y - (topBarHeight + windowSize2.Y.Offset + Constants2.WINDOW_DEFAULT_PADDING)
 			)
 		end
 
 		Service:toggleWindow(SELFIE_VIEW_ID)
 
-		if udim then
-			Service:updateWindowPosition(SELFIE_VIEW_ID, udim)
+		if v5 then
+			Service:updateWindowPosition(SELFIE_VIEW_ID, v5)
 		end
 	end
 end)
@@ -278,4 +322,4 @@ SocialService.SelfViewHidden:Connect(function()
 	end
 end)
 
-return v6
+return v4

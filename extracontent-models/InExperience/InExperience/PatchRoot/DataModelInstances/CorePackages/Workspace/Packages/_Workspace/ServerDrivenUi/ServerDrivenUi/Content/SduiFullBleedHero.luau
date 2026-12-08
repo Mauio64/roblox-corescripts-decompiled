@@ -9,6 +9,16 @@ local Responsive = require(parent.Responsive)
 require(parent.SduiCoreSystem)
 local VideoUtils = require(parent.VideoUtils)
 
+local SharedFlags = require(parent.SharedFlags)
+local FFlagLuaAppSduiFullBleedHeroThemeBackground = SharedFlags.FFlagLuaAppSduiFullBleedHeroThemeBackground
+local ThemeBackground
+
+if FFlagLuaAppSduiFullBleedHeroThemeBackground then
+	ThemeBackground = require(parent.ThemeBackground)
+else
+	ThemeBackground = nil
+end
+
 local SduiGameVideoThumbnail = require(ServerDrivenUi.Content.SduiGameVideoThumbnail)
 local getSduiFullBleedHeroFades = require(ServerDrivenUi.Content.getSduiFullBleedHeroFades)
 
@@ -119,39 +129,98 @@ local function SduiFullBleedHero(props)
 	end, {})
 
 	local color3 = v.Color.Surface.Surface_0.Color3
-	local v10 = React.useMemo(function()
-		return getSduiFullBleedHeroFades(props.bottomFadeEasingExponent, props.cornerScrimEasingExponent)
-	end, { props.bottomFadeEasingExponent, props.cornerScrimEasingExponent })
+	local v10
+
+	if FFlagLuaAppSduiFullBleedHeroThemeBackground then
+		v10 = ThemeBackground.useThemeBackground() ~= nil
+	end
+
+	local useMemo = React.useMemo
+	local function fn()
+		local bottomFadeEasingExponent = props.bottomFadeEasingExponent
+		local cornerScrimEasingExponent = props.cornerScrimEasingExponent
+		local v11
+
+		if FFlagLuaAppSduiFullBleedHeroThemeBackground then
+			v11 = props.themeFadeEasingExponent
+		end
+
+		return getSduiFullBleedHeroFades(bottomFadeEasingExponent, cornerScrimEasingExponent, v11)
+	end
+
+	local bottomFadeEasingExponent = props.bottomFadeEasingExponent
+	local cornerScrimEasingExponent = props.cornerScrimEasingExponent
+	local v11
+
+	if FFlagLuaAppSduiFullBleedHeroThemeBackground then
+		v11 = props.themeFadeEasingExponent
+	end
+
+	local v12 = useMemo(fn, { bottomFadeEasingExponent, cornerScrimEasingExponent, v11 })
+
 	local backgroundBottomBleed = props.backgroundBottomBleed or 0
 	local bottomFadeHeight = props.bottomFadeHeight or 0
-	local v11 = React.useMemo(function()
-		return {
+
+	local themeFadeHeight = FFlagLuaAppSduiFullBleedHeroThemeBackground and (v10 and props.themeFadeHeight or 0) or nil
+
+	local useMemo2 = React.useMemo
+	local function fn2()
+		local v13 = {
 			fadePosition = v2:map(function(data)
-				local v11 = data.heroHeight + data.topBleed + backgroundBottomBleed
+				local v13 = data.heroHeight + data.topBleed + backgroundBottomBleed
 				return UDim2.new(
 					0,
 					0,
 					1,
-					-math.max(v11 - getMediaHeight(math.ceil(data.heroWidth + data.leftBleed + data.rightBleed)), 0) -- inferred equivalent call
+					-math.max(v13 - getMediaHeight(math.ceil(data.heroWidth + data.leftBleed + data.rightBleed)), 0) -- inferred equivalent call
 				)
 			end),
 			mediaSize = v2:map(function(data)
-				local v11 = math.ceil(data.heroWidth + data.leftBleed + data.rightBleed)
-				return UDim2.fromOffset(v11, getMediaHeight(v11)) -- inferred equivalent call
+				local v13 = math.ceil(data.heroWidth + data.leftBleed + data.rightBleed)
+				return UDim2.fromOffset(v13, getMediaHeight(v13)) -- inferred equivalent call
 			end),
 			backgroundPosition = v2:map(function(p)
 				return UDim2.fromOffset(-p.leftBleed, -p.topBleed)
 			end),
 			backgroundSize = v2:map(function(data)
 				return UDim2.new(1, data.leftBleed + data.rightBleed, 1, data.topBleed + backgroundBottomBleed)
-			end)
+			end),
+			themeFadePosition = 0,
+			themeFadeSize = 0
 		}
-	end, { v2, backgroundBottomBleed })
+		local themeFadePosition
+
+		if FFlagLuaAppSduiFullBleedHeroThemeBackground and themeFadeHeight ~= nil and themeFadeHeight > 0 then
+			themeFadePosition = v2:map(function(p)
+				return UDim2.new(0, -p.leftBleed, 1, backgroundBottomBleed)
+			end)
+		end
+
+		v13.themeFadePosition = themeFadePosition
+		local themeFadeSize
+
+		if FFlagLuaAppSduiFullBleedHeroThemeBackground and themeFadeHeight ~= nil and themeFadeHeight > 0 then
+			themeFadeSize = v2:map(function(p)
+				return UDim2.new(1, p.leftBleed + p.rightBleed, 0, themeFadeHeight)
+			end)
+		end
+
+		v13.themeFadeSize = themeFadeSize
+		return v13
+	end
+
+	local v13
+
+	if FFlagLuaAppSduiFullBleedHeroThemeBackground then
+		v13 = themeFadeHeight
+	end
+
+	local v14 = useMemo2(fn2, { v2, backgroundBottomBleed, v13 })
 	local image
 
 	if not (props.backgroundImage == nil or props.backgroundImage == "") then
 		image = React.createElement("ImageLabel", {
-			Size = v11.mediaSize,
+			Size = v14.mediaSize,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			Image = props.backgroundImage,
@@ -166,13 +235,13 @@ local function SduiFullBleedHero(props)
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		ZIndex = 1,
-		Position = v11.backgroundPosition,
-		Size = v11.backgroundSize
+		Position = v14.backgroundPosition,
+		Size = v14.backgroundSize
 	}, {
 		Image = image,
 		MediaCover = React.createElement(
 			"Frame",
-			{ BackgroundTransparency = 1, BorderSizePixel = 0, Size = v11.mediaSize, ZIndex = 2 },
+			{ BackgroundTransparency = 1, BorderSizePixel = 0, Size = v14.mediaSize, ZIndex = 2 },
 			{
 				Media = React.createElement(SduiGameVideoThumbnail, {
 					sduiContext = props.sduiContext,
@@ -199,13 +268,13 @@ local function SduiFullBleedHero(props)
 			{
 				Gradient = React.createElement("UIGradient", {
 					Rotation = props.cornerScrimRotation or -70,
-					Transparency = v10.cornerScrimTransparency
+					Transparency = v12.cornerScrimTransparency
 				})
 			}
 		),
 		BottomFade = React.createElement("Frame", {
 			AnchorPoint = Vector2.new(0, 1),
-			Position = v11.fadePosition,
+			Position = v14.fadePosition,
 			Size = UDim2.new(1, 0, 0, bottomFadeHeight),
 			BackgroundColor3 = color3,
 			BackgroundTransparency = 0,
@@ -214,12 +283,13 @@ local function SduiFullBleedHero(props)
 		}, {
 			Gradient = React.createElement("UIGradient", {
 				Rotation = 90,
-				Transparency = v10.bottomFadeTransparency
+				Transparency = v12.bottomFadeTransparency
 			})
 		})
 	})
 
-	return React.createElement("Frame", {
+	local createElement = React.createElement
+	local v15 = {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -229,8 +299,33 @@ local function SduiFullBleedHero(props)
 		[React.Event.MouseEnter] = v6,
 		[React.Event.MouseLeave] = v7,
 		[React.Tag] = getTestId(props.testId or "sdui-full-bleed-hero")
-	}, {
+	}
+	local themeFade
+
+	if
+		FFlagLuaAppSduiFullBleedHeroThemeBackground
+		and themeFadeHeight ~= nil
+		and themeFadeHeight > 0
+		and v12.themeFadeTransparency
+	then
+		themeFade = React.createElement("Frame", {
+			Position = v14.themeFadePosition,
+			Size = v14.themeFadeSize,
+			BackgroundColor3 = color3,
+			BackgroundTransparency = 0,
+			BorderSizePixel = 0,
+			ZIndex = 1
+		}, {
+			Gradient = React.createElement("UIGradient", {
+				Rotation = 90,
+				Transparency = v12.themeFadeTransparency
+			})
+		})
+	end
+
+	return createElement("Frame", v15, {
 		Background = element,
+		ThemeFade = themeFade,
 		TapTarget = React.createElement("TextButton", {
 			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,

@@ -1,4 +1,4 @@
-local module = require("@luauforge/bundled/gtD")
+local module = require("@luauforge/bundled/gBg")
 local react = module.React
 local uiBlox = module.UIBlox
 local useStyle = uiBlox.Core.Style.useStyle

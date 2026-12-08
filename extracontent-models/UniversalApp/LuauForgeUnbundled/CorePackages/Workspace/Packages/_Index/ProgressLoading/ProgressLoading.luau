@@ -25,6 +25,7 @@ return {
 		return require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/TiltLoadingScreen")
 	end),
 	useLoadingScreenAnimation = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/TiltLoadingScreen/Hooks/useLoadingScreenAnimation"),
+	isTiltLoadingScreenEnabled = require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/TiltLoadingScreen/isTiltLoadingScreenEnabled"),
 	LoadingScreenView = createLazyComponent(function()
 		return require("@game/CorePackages/Workspace/Packages/_Index/ProgressLoading/ProgressLoading/LoadingScreenView")
 	end),

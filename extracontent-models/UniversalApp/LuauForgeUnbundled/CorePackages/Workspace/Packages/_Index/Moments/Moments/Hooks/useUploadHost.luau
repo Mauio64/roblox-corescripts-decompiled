@@ -34,6 +34,7 @@ local fFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticP
 local fFlagMomentsRefreshProfileOnPostStatus = SharedFlags.FFlagMomentsRefreshProfileOnPostStatus
 local fFlagMomentsResolvePublishedPostFeedItem = SharedFlags.FFlagMomentsResolvePublishedPostFeedItem
 local fFlagMomentsHidePostStatusToast = SharedFlags.FFlagMomentsHidePostStatusToast
+local fFlagMomentsPostFeedbackM2 = SharedFlags.FFlagMomentsPostFeedbackM2
 
 game:DefineFastInt("MomentsPendingMomentTtlSeconds", 300)
 
@@ -270,7 +271,10 @@ local function makeUploadStore(data, data2, p2, p3, p4, p5, p6, p7)
 
 		stopAwaitingLiveCard2(v14, v15)
 
-		if v13.hasHadLiveCard(momentId) and v11 ~= nil then
+		if
+			(v13.hasHadLiveCard(momentId) or fFlagMomentsPostFeedbackM2 and v13.hasHadCard(momentId))
+			and v11 ~= nil
+		then
 			GetToastStore(false).dismissToast(v11)
 			v11 = nil
 		end
@@ -324,7 +328,7 @@ local function makeUploadStore(data, data2, p2, p3, p4, p5, p6, p7)
 						v10 = now or os.clock()
 					end
 
-					if fFlagMomentsHidePostStatusToast and p6 then
+					if (fFlagMomentsHidePostStatusToast or fFlagMomentsPostFeedbackM2) and p6 then
 						GetPostStatusCardStore(false).markUploading(uploadedMomentItem.momentId)
 					end
 				end
@@ -373,7 +377,11 @@ local function makeUploadStore(data, data2, p2, p3, p4, p5, p6, p7)
 				end
 			end
 
-			if fFlagMomentsHidePostStatusToast and p6 and momentId ~= nil then
+			if
+				(fFlagMomentsHidePostStatusToast or fFlagMomentsPostFeedbackM2)
+				and p6
+				and momentId ~= nil
+			then
 				GetPostStatusCardStore(false).stopAwaitingLiveCard(momentId, nil)
 			end
 
@@ -394,8 +402,28 @@ local function makeUploadStore(data, data2, p2, p3, p4, p5, p6, p7)
 					local v14 = v9
 					local v15 = momentId
 
-					if fFlagMomentsHidePostStatusToast and p6 then
+					if (fFlagMomentsHidePostStatusToast or fFlagMomentsPostFeedbackM2) and p6 then
 						GetPostStatusCardStore(false).awaitLiveCard(v15)
+
+						if fFlagMomentsPostFeedbackM2 then
+							local setCardFields = GetPostStatusCardStore(false).setCardFields
+							local v16 = {
+								id = v15,
+								cardType = "Live",
+								localContent = localContent,
+								publishedMoment = nil,
+								captureType = data2.CaptureType,
+								creationSessionId = p5,
+								localId = 0,
+								startedAtClock = 0
+							}
+
+							local v17 = if data2.LocalId ~= nil then tostring(data2.LocalId) else nil
+							v16.localId = v17
+							v16.startedAtClock = v10
+
+							setCardFields(v16)
+						end
 					end
 
 					task.delay(game:GetFastInt("MomentsPendingMomentTtlSeconds"), function()
@@ -408,7 +436,7 @@ local function makeUploadStore(data, data2, p2, p3, p4, p5, p6, p7)
 							v5:debug("event=pending_moment_ttl_expired momentId={}", v15)
 						end
 
-						if fFlagMomentsHidePostStatusToast and p6 then
+						if (fFlagMomentsHidePostStatusToast or fFlagMomentsPostFeedbackM2) and p6 then
 							stopAwaitingLiveCard()
 						end
 
@@ -460,17 +488,30 @@ local function makeUploadStore(data, data2, p2, p3, p4, p5, p6, p7)
 							v11 = nil
 						end
 					end or nil
-					local v18 = if fFlagMomentsHidePostStatusToast and p6 then stopAwaitingLiveCard else nil
+					local v18 = if (fFlagMomentsHidePostStatusToast or fFlagMomentsPostFeedbackM2) and p6 then stopAwaitingLiveCard else nil
 					spawn2(setPublishedPostOnUploadStore, v8, data, momentId, fn, v18)
 				end
 			else
-				if fFlagMomentsHidePostStatusToast and p6 and momentId ~= nil then
+				if
+					(fFlagMomentsHidePostStatusToast or fFlagMomentsPostFeedbackM2)
+					and p6
+					and momentId ~= nil
+				then
 					GetPostStatusCardStore(false).stopAwaitingLiveCard(momentId, nil)
 				end
 
 				data.setSuccess(value)
 			end
 		end,
+		setCorrelationId = fFlagMomentsPostFeedbackM2 and function(p8)
+			if v9 == nil or momentId == nil then
+				return
+			end
+
+			MomentsGetMomentsUserStore(false).setPendingUserMomentCorrelationId(v9, momentId, p8)
+
+			v5:debug("event=pending_moment_correlated momentId={} correlationId={}", momentId, p8)
+		end or nil,
 		hasPendingRecord = function(): boolean
 			return momentId ~= nil
 		end,

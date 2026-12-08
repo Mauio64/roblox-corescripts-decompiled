@@ -4,17 +4,15 @@ local RunService = game:GetService("RunService")
 local defineFastInt = game:DefineFastInt("ReactSchedulingTracker", 0)
 local defineFastInt2 = game:DefineFastInt("ReactSchedulingTrackerPeriodMs", 30000)
 local engineFeature = game:GetEngineFeature("TelemetryServiceMemoryCPUInfoEnabled")
-local defineFastFlag = game:DefineFastFlag("DisableReactSchedulingTimePctStats", false)
-local defineFastFlag2 = game:DefineFastFlag("DisableReactSchedulingAvgMaxMsStats", false)
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FStringReactSchedulingContext = SharedFlags.FStringReactSchedulingContext
 local defineFastString = game:DefineFastString("ReactSchedulingPercentiles", "10,50,95,99")
 local defineFastInt3 = game:DefineFastInt("ReactSchedulingKllSketchMaxSize", 200)
-local defineFastFlag3 = game:DefineFastFlag("DebugReactSchedulingEnableErrorEvents", false)
-local defineFastFlag4 = game:DefineFastFlag("ReactSchedulingTrackerLayoutEffects", false)
-local defineFastFlag5 = game:DefineFastFlag("ReactSchedulingTrackerDataModelUpdate", false)
+local defineFastFlag = game:DefineFastFlag("DebugReactSchedulingEnableErrorEvents", false)
+local defineFastFlag2 = game:DefineFastFlag("ReactSchedulingTrackerLayoutEffects", false)
+local defineFastFlag3 = game:DefineFastFlag("ReactSchedulingTrackerDataModelUpdate", false)
 local engineFeature2 = game:GetEngineFeature("TelemetryServicePlaySessionInfoEnabled")
-local defineFastFlag6 = game:DefineFastFlag("EnableCorescriptExecutionTime", false)
+local defineFastFlag4 = game:DefineFastFlag("EnableCorescriptExecutionTime", false)
 local engineFeature3 = game:GetEngineFeature("ScriptPlusExecutionTimeEnabled")
 
 function applicationId()
@@ -93,13 +91,13 @@ function class.new(frameReporter, rootReporter)
 		rootReporter = rootReporter,
 		currentState = "Idle",
 		timerStartMs = 0,
-		layoutTimerStartMs = defineFastFlag4 and 0 or nil,
+		layoutTimerStartMs = defineFastFlag2 and 0 or nil,
 		rootUpdateInProgress = false,
 		rootUpdateTime = {
 			tag = "RootUpdateTime",
 			RenderMs = 0,
 			CommitMs = 0,
-			LayoutEffectsMs = defineFastFlag4 and 0 or nil,
+			LayoutEffectsMs = defineFastFlag2 and 0 or nil,
 			StartTimeMs = 0
 		},
 		rootPassiveEffectsTime = { tag = "RootPassiveEffectsTime", PassiveEffectsMs = 0 },
@@ -115,7 +113,7 @@ function class.new(frameReporter, rootReporter)
 							tag = "RootUpdateTime",
 							RenderMs = 0,
 							CommitMs = 0,
-							LayoutEffectsMs = defineFastFlag4 and 0 or nil,
+							LayoutEffectsMs = defineFastFlag2 and 0 or nil,
 							StartTimeMs = getCurrentTimeMs() -- inferred equivalent call
 						}
 					end
@@ -152,7 +150,7 @@ function class.new(frameReporter, rootReporter)
 			Commit = function(state, p: number, p2): nil | string
 				if p == profilerEventTypes.CommitStop then
 					if state.renderLevel > 0 then
-						if defineFastFlag4 and state.renderLevel == 1 then
+						if defineFastFlag2 and state.renderLevel == 1 then
 							state.rootUpdateTime.LayoutEffectsMs += getCurrentTimeMs() - state.layoutTimerStartMs -- inferred equivalent call
 						end
 
@@ -169,13 +167,13 @@ function class.new(frameReporter, rootReporter)
 				elseif p == profilerEventTypes.RenderStart then
 					state.renderLevel += 1
 
-					if defineFastFlag4 and state.renderLevel == 1 then
+					if defineFastFlag2 and state.renderLevel == 1 then
 						state.layoutTimerStartMs = getCurrentTimeMs() -- inferred equivalent call
 					end
 
 					return nil
 				elseif
-					defineFastFlag4
+					defineFastFlag2
 					and (p == profilerEventTypes.LayoutEffectsStart or p == profilerEventTypes.PassiveEffectsStart)
 				then
 					if state.renderLevel == 0 then
@@ -184,7 +182,7 @@ function class.new(frameReporter, rootReporter)
 
 					return nil
 				elseif
-					defineFastFlag4
+					defineFastFlag2
 					and (p == profilerEventTypes.LayoutEffectsStop or p == profilerEventTypes.PassiveEffectsStop)
 				then
 					if state.renderLevel == 0 then
@@ -251,7 +249,7 @@ local v4 = {
 	links = "https://roblox.atlassian.net/wiki/spaces/APEX/pages/3321660204/React+Profiler+Metric+Issues+and+Path+Forward#New-Metrics-%E2%9C%A8"
 }
 
-local v5 = defineFastFlag3 and {
+local v5 = defineFastFlag and {
 	eventName = "ReactSessionErrorEvent",
 	backends = { "EventIngest" },
 	throttlingPercentage = game:DefineFastInt("DebugReactSessionErrorEventThrottleHunderedthsPercent", 0),
@@ -294,15 +292,7 @@ local v9 = {
 	links = "https://roblox.atlassian.net/wiki/spaces/APEX/pages/3321660204/React+Profiler+Metric+Issues+and+Path+Forward#New-Metrics-%E2%9C%A8"
 }
 
-local v10 = not defineFastFlag and {
-	eventName = "ReactRootPeriod",
-	backends = { "RobloxTelemetryStat" },
-	lastUpdated = { 2025, 2, 18 },
-	description = "Stats for React performance for a root over a period",
-	links = "https://roblox.atlassian.net/wiki/spaces/APEX/pages/3321660204/React+Profiler+Metric+Issues+and+Path+Forward#New-Metrics-%E2%9C%A8"
-} or nil
-
-local v11 = {
+local v10 = {
 	eventName = "ReactRootTaskCount",
 	backends = { "RobloxTelemetryCounter" },
 	lastUpdated = { 2025, 2, 18 },
@@ -310,15 +300,7 @@ local v11 = {
 	links = "https://roblox.atlassian.net/wiki/spaces/APEX/pages/3321660204/React+Profiler+Metric+Issues+and+Path+Forward#New-Metrics-%E2%9C%A8"
 }
 
-local v12 = not defineFastFlag2 and {
-	eventName = "ReactRootPeriodTask",
-	backends = { "RobloxTelemetryStat" },
-	lastUpdated = { 2025, 2, 18 },
-	description = "Task stats for React performance for a root over a period",
-	links = "https://roblox.atlassian.net/wiki/spaces/APEX/pages/3321660204/React+Profiler+Metric+Issues+and+Path+Forward#New-Metrics-%E2%9C%A8"
-} or nil
-
-local v13 = {
+local v11 = {
 	eventName = "ReactRootUpdate",
 	backends = { "RobloxTelemetryStat" },
 	lastUpdated = { 2025, 2, 18 },
@@ -333,17 +315,17 @@ function class2.new(context: string?)
 	local sketches = {}
 	local sketches2 = {}
 	local sketches3 = {}
+	local v12 = {}
+	local v13 = {}
 	local v14 = {}
-	local v15 = {}
-	local v16 = {}
 	sketches.all = KllSketch.new(defineFastInt3)
 	sketches2.all = KllSketch.new(defineFastInt3)
 	sketches3.all = KllSketch.new(defineFastInt3)
 
-	if defineFastFlag3 then
+	if defineFastFlag then
+		v12.all = {}
+		v13.all = {}
 		v14.all = {}
-		v15.all = {}
-		v16.all = {}
 	end
 
 	local object = setmetatable({
@@ -364,17 +346,17 @@ function class2.new(context: string?)
 		sessionMetrics = {
 			updateTime = {
 				sketches = sketches,
-				allData = not defineFastFlag3 and {} or v14,
+				allData = not defineFastFlag and {} or v12,
 				numRoots = 1
 			},
 			commitTime = {
 				sketches = sketches2,
-				allData = not defineFastFlag3 and {} or v15,
+				allData = not defineFastFlag and {} or v13,
 				numRoots = 1
 			},
 			timeToUpdate = {
 				sketches = sketches3,
-				allData = not defineFastFlag3 and {} or v16,
+				allData = not defineFastFlag and {} or v14,
 				numRoots = 1
 			},
 			timePerFrame = { sketch = KllSketch.new(defineFastInt3), allData = {} },
@@ -435,10 +417,10 @@ function class2:resetState()
 end
 
 function class2:getRootName(p)
-	local v14 = "Unknown"
+	local v12 = "Unknown"
 
 	if not p then
-		return v14
+		return v12
 	end
 
 	if p.containerInfo.Name ~= "Folder" then
@@ -453,7 +435,7 @@ function class2:getRootName(p)
 		end
 	end
 
-	return v14
+	return v12
 end
 
 function class2:addToFrame(p)
@@ -468,22 +450,22 @@ function class2:trackSessionSketches(data, p)
 	local rootName = self:getRootName(p)
 
 	if data.tag == "RootUpdateTime" then
-		local v14 = getCurrentTimeMs() - data.StartTimeMs -- inferred equivalent call
+		local v12 = getCurrentTimeMs() - data.StartTimeMs -- inferred equivalent call
 
-		if defineFastFlag3 then
+		if defineFastFlag then
 			table.insert(self.sessionMetrics.updateTime.allData.all, data.RenderMs + data.CommitMs)
 			table.insert(self.sessionMetrics.commitTime.allData.all, data.CommitMs)
-			table.insert(self.sessionMetrics.timeToUpdate.allData.all, v14)
+			table.insert(self.sessionMetrics.timeToUpdate.allData.all, v12)
 		end
 
 		self.sessionMetrics.updateTime.sketches.all:insert(data.RenderMs + data.CommitMs)
 		self.sessionMetrics.commitTime.sketches.all:insert(data.CommitMs)
-		self.sessionMetrics.timeToUpdate.sketches.all:insert(v14)
+		self.sessionMetrics.timeToUpdate.sketches.all:insert(v12)
 
 		if not self.sessionMetrics.updateTime.sketches[rootName] then
 			self.sessionMetrics.updateTime.sketches[rootName] = KllSketch.new(defineFastInt3)
 
-			if defineFastFlag3 then
+			if defineFastFlag then
 				self.sessionMetrics.updateTime.allData[rootName] = {}
 			end
 
@@ -492,14 +474,14 @@ function class2:trackSessionSketches(data, p)
 
 		self.sessionMetrics.updateTime.sketches[rootName]:insert(data.RenderMs + data.CommitMs)
 
-		if defineFastFlag3 then
+		if defineFastFlag then
 			table.insert(self.sessionMetrics.updateTime.allData[rootName], data.RenderMs + data.CommitMs)
 		end
 
 		if not self.sessionMetrics.commitTime.sketches[rootName] then
 			self.sessionMetrics.commitTime.sketches[rootName] = KllSketch.new(defineFastInt3)
 
-			if defineFastFlag3 then
+			if defineFastFlag then
 				self.sessionMetrics.commitTime.allData[rootName] = {}
 			end
 
@@ -508,24 +490,24 @@ function class2:trackSessionSketches(data, p)
 
 		self.sessionMetrics.commitTime.sketches[rootName]:insert(data.CommitMs)
 
-		if defineFastFlag3 then
+		if defineFastFlag then
 			table.insert(self.sessionMetrics.commitTime.allData[rootName], data.CommitMs)
 		end
 
 		if not self.sessionMetrics.timeToUpdate.sketches[rootName] then
 			self.sessionMetrics.timeToUpdate.sketches[rootName] = KllSketch.new(defineFastInt3)
 
-			if defineFastFlag3 then
+			if defineFastFlag then
 				self.sessionMetrics.timeToUpdate.allData[rootName] = {}
 			end
 
 			self.sessionMetrics.timeToUpdate.numRoots += 1
 		end
 
-		self.sessionMetrics.timeToUpdate.sketches[rootName]:insert(v14)
+		self.sessionMetrics.timeToUpdate.sketches[rootName]:insert(v12)
 
-		if defineFastFlag3 then
-			table.insert(self.sessionMetrics.timeToUpdate.allData[rootName], v14)
+		if defineFastFlag then
+			table.insert(self.sessionMetrics.timeToUpdate.allData[rootName], v12)
 		end
 	end
 end
@@ -536,16 +518,16 @@ function class2:reportRoot(data, p)
 	if not self.rootsMetrics[rootName] then
 		self.rootsMetrics[rootName] = {
 			update_count = 0,
-			layout_effects_count = defineFastFlag4 and 0 or nil,
+			layout_effects_count = defineFastFlag2 and 0 or nil,
 			render_total_time_ms = 0,
 			commit_total_time_ms = 0,
-			layout_effects_total_time_ms = defineFastFlag4 and 0 or nil,
-			data_model_update_total_time_ms = defineFastFlag4 and defineFastFlag5 and 0 or nil,
+			layout_effects_total_time_ms = defineFastFlag2 and 0 or nil,
+			data_model_update_total_time_ms = defineFastFlag2 and defineFastFlag3 and 0 or nil,
 			max_render_time_ms = 0,
 			max_commit_time_ms = 0,
 			max_update_time_ms = 0,
-			max_layout_effects_time_ms = defineFastFlag4 and 0 or nil,
-			max_data_model_update_time_ms = defineFastFlag4 and defineFastFlag5 and 0 or nil,
+			max_layout_effects_time_ms = defineFastFlag2 and 0 or nil,
+			max_data_model_update_time_ms = defineFastFlag2 and defineFastFlag3 and 0 or nil,
 			passive_effects_count = 0,
 			passive_effects_total_time_ms = 0,
 			max_passive_effects_time_ms = 0,
@@ -557,7 +539,7 @@ function class2:reportRoot(data, p)
 	local rootsMetric = self.rootsMetrics[rootName]
 
 	if data.tag == "RootPassiveEffectsTime" then
-		TelemetryService:LogStat(v13, {
+		TelemetryService:LogStat(v11, {
 			customFields = {
 				rootName = rootName,
 				deviceTier = deviceMemoryTier,
@@ -574,7 +556,7 @@ function class2:reportRoot(data, p)
 		end
 	elseif data.tag == "RootUpdateTime" then
 		local max_time_to_update_ms = getCurrentTimeMs() - data.StartTimeMs -- inferred equivalent call
-		TelemetryService:LogStat(v13, {
+		TelemetryService:LogStat(v11, {
 			customFields = {
 				rootName = rootName,
 				deviceTier = deviceMemoryTier,
@@ -589,7 +571,7 @@ function class2:reportRoot(data, p)
 			rootsMetric.max_time_to_update_ms = max_time_to_update_ms
 		end
 
-		TelemetryService:LogStat(v13, {
+		TelemetryService:LogStat(v11, {
 			customFields = {
 				rootName = rootName,
 				deviceTier = deviceMemoryTier,
@@ -598,7 +580,7 @@ function class2:reportRoot(data, p)
 			}
 		}, data.RenderMs + data.CommitMs)
 
-		TelemetryService:LogStat(v13, {
+		TelemetryService:LogStat(v11, {
 			customFields = {
 				rootName = rootName,
 				deviceTier = deviceMemoryTier,
@@ -607,9 +589,9 @@ function class2:reportRoot(data, p)
 			}
 		}, data.CommitMs)
 
-		if defineFastFlag4 then
+		if defineFastFlag2 then
 			if data.LayoutEffectsMs > 0 then
-				TelemetryService:LogStat(v13, {
+				TelemetryService:LogStat(v11, {
 					customFields = {
 						rootName = rootName,
 						deviceTier = deviceMemoryTier,
@@ -619,8 +601,8 @@ function class2:reportRoot(data, p)
 				}, data.LayoutEffectsMs)
 			end
 
-			if defineFastFlag5 then
-				TelemetryService:LogStat(v13, {
+			if defineFastFlag3 then
+				TelemetryService:LogStat(v11, {
 					customFields = {
 						rootName = rootName,
 						deviceTier = deviceMemoryTier,
@@ -648,7 +630,7 @@ function class2:reportRoot(data, p)
 			rootsMetric.max_commit_time_ms = data.CommitMs
 		end
 
-		if defineFastFlag4 then
+		if defineFastFlag2 then
 			if data.LayoutEffectsMs > 0 then
 				rootsMetric.layout_effects_count += 1
 				rootsMetric.layout_effects_total_time_ms += data.LayoutEffectsMs
@@ -658,7 +640,7 @@ function class2:reportRoot(data, p)
 				end
 			end
 
-			if defineFastFlag5 then
+			if defineFastFlag3 then
 				rootsMetric.data_model_update_total_time_ms += data.CommitMs - data.LayoutEffectsMs
 
 				if data.CommitMs - data.LayoutEffectsMs > rootsMetric.max_data_model_update_time_ms then
@@ -677,7 +659,7 @@ function class2:processFrame(p: number)
 	local frameMetrics = self.frameMetrics
 	local reactFrameTimeMs = self.reactFrameTimeMs
 
-	if engineFeature3 and defineFastFlag6 then
+	if engineFeature3 and defineFastFlag4 then
 		local totalScriptPlusExecutionTime = RunService:GetTotalScriptPlusExecutionTime()
 
 		if totalScriptPlusExecutionTime > 0 then
@@ -690,7 +672,7 @@ function class2:processFrame(p: number)
 	frameMetrics.allFrameHistogram[frameBucket] += 1
 	self.sessionMetrics.timePerFrame.sketch:insert(reactFrameTimeMs)
 
-	if defineFastFlag3 then
+	if defineFastFlag then
 		table.insert(self.sessionMetrics.timePerFrame.allData, reactFrameTimeMs)
 	end
 
@@ -699,7 +681,7 @@ function class2:processFrame(p: number)
 		frameMetrics.reactFrameHistogram[frameBucket] += 1
 		self.sessionMetrics.timePerReactFrame.sketch:insert(reactFrameTimeMs)
 
-		if defineFastFlag3 then
+		if defineFastFlag then
 			table.insert(self.sessionMetrics.timePerReactFrame.allData, reactFrameTimeMs)
 		end
 
@@ -709,10 +691,10 @@ function class2:processFrame(p: number)
 			frameMetrics.maxReactFrameTimeMs = reactFrameTimeMs
 		end
 
-		local v14 = frameBucket - self:getFrameBucket(p - reactFrameTimeMs)
+		local v12 = frameBucket - self:getFrameBucket(p - reactFrameTimeMs)
 		local reactDropChangeHistogram = frameMetrics.reactDropChangeHistogram
-		local v15 = v14 + 1
-		reactDropChangeHistogram[v15] += 1
+		local v13 = v12 + 1
+		reactDropChangeHistogram[v13] += 1
 	end
 end
 
@@ -757,7 +739,7 @@ function class2:reportPeriod()
 		}
 	}, customFields.react_total_time_pct)
 
-	if engineFeature3 and defineFastFlag6 then
+	if engineFeature3 and defineFastFlag4 then
 		TelemetryService:LogStat(v7, {
 			customFields = {
 				stat = "TotalCorescriptTimePct",
@@ -829,10 +811,10 @@ function class2:reportPeriod()
 		rootsMetric.avg_update_time_ms = rootsMetric.update_total_time_ms / rootsMetric.update_count
 		rootsMetric.avg_commit_time_ms = rootsMetric.commit_total_time_ms / rootsMetric.update_count
 
-		if defineFastFlag4 then
+		if defineFastFlag2 then
 			rootsMetric.avg_layout_effects_time_ms = rootsMetric.layout_effects_total_time_ms / rootsMetric.layout_effects_count
 
-			if defineFastFlag5 then
+			if defineFastFlag3 then
 				rootsMetric.avg_data_model_update_time_ms = rootsMetric.data_model_update_total_time_ms / rootsMetric.update_count
 			end
 		end
@@ -845,18 +827,7 @@ function class2:reportPeriod()
 			customFields = rootsMetric
 		})
 
-		if not defineFastFlag then
-			TelemetryService:LogStat(v10, {
-				customFields = {
-					rootName = rootsMetric.root_name,
-					deviceTier = deviceMemoryTier,
-					stat = "TotalTimePct",
-					context = self.context
-				}
-			}, rootsMetric.total_time_pct)
-		end
-
-		TelemetryService:LogCounter(v11, {
+		TelemetryService:LogCounter(v10, {
 			customFields = {
 				rootName = rootsMetric.root_name,
 				deviceTier = deviceMemoryTier,
@@ -865,8 +836,8 @@ function class2:reportPeriod()
 			}
 		}, rootsMetric.update_count)
 
-		if defineFastFlag4 then
-			TelemetryService:LogCounter(v11, {
+		if defineFastFlag2 then
+			TelemetryService:LogCounter(v10, {
 				customFields = {
 					rootName = rootsMetric.root_name,
 					deviceTier = deviceMemoryTier,
@@ -876,7 +847,7 @@ function class2:reportPeriod()
 			}, rootsMetric.layout_effects_count)
 		end
 
-		TelemetryService:LogCounter(v11, {
+		TelemetryService:LogCounter(v10, {
 			customFields = {
 				rootName = rootsMetric.root_name,
 				deviceTier = deviceMemoryTier,
@@ -884,176 +855,44 @@ function class2:reportPeriod()
 				context = self.context
 			}
 		}, rootsMetric.passive_effects_count)
-
-		if defineFastFlag2 then
-			continue
-		end
-
-		TelemetryService:LogStat(v12, {
-			customFields = {
-				rootName = rootsMetric.root_name,
-				deviceTier = deviceMemoryTier,
-				task = "RenderAndCommit",
-				stat = "AvgMs",
-				context = self.context
-			}
-		}, rootsMetric.avg_update_time_ms)
-
-		TelemetryService:LogStat(v12, {
-			customFields = {
-				rootName = rootsMetric.root_name,
-				deviceTier = deviceMemoryTier,
-				task = "Commit",
-				stat = "AvgMs",
-				context = self.context
-			}
-		}, rootsMetric.avg_commit_time_ms)
-
-		if defineFastFlag4 then
-			TelemetryService:LogStat(v12, {
-				customFields = {
-					rootName = rootsMetric.root_name,
-					deviceTier = deviceMemoryTier,
-					task = "LayoutEffects",
-					stat = "AvgMs",
-					context = self.context
-				}
-			}, rootsMetric.avg_layout_effects_time_ms)
-
-			if defineFastFlag5 then
-				TelemetryService:LogStat(v12, {
-					customFields = {
-						rootName = rootsMetric.root_name,
-						deviceTier = deviceMemoryTier,
-						task = "DataModelUpdate",
-						stat = "AvgMs",
-						context = self.context
-					}
-				}, rootsMetric.avg_data_model_update_time_ms)
-			end
-		end
-
-		TelemetryService:LogStat(v12, {
-			customFields = {
-				rootName = rootsMetric.root_name,
-				deviceTier = deviceMemoryTier,
-				task = "TimeToUpdateMs",
-				stat = "AvgMs",
-				context = self.context
-			}
-		}, rootsMetric.avg_time_to_update_ms)
-
-		TelemetryService:LogStat(v12, {
-			customFields = {
-				rootName = rootsMetric.root_name,
-				deviceTier = deviceMemoryTier,
-				task = "PassiveEffects",
-				stat = "AvgMs",
-				context = self.context
-			}
-		}, rootsMetric.avg_passive_effects_time_ms)
-
-		TelemetryService:LogStat(v12, {
-			customFields = {
-				rootName = rootsMetric.root_name,
-				deviceTier = deviceMemoryTier,
-				task = "RenderAndCommit",
-				stat = "MaxMs",
-				context = self.context
-			}
-		}, rootsMetric.max_update_time_ms)
-
-		TelemetryService:LogStat(v12, {
-			customFields = {
-				rootName = rootsMetric.root_name,
-				deviceTier = deviceMemoryTier,
-				task = "Commit",
-				stat = "MaxMs",
-				context = self.context
-			}
-		}, rootsMetric.max_commit_time_ms)
-
-		if defineFastFlag4 then
-			TelemetryService:LogStat(v12, {
-				customFields = {
-					rootName = rootsMetric.root_name,
-					deviceTier = deviceMemoryTier,
-					task = "LayoutEffects",
-					stat = "MaxMs",
-					context = self.context
-				}
-			}, rootsMetric.max_layout_effects_time_ms)
-
-			if defineFastFlag5 then
-				TelemetryService:LogStat(v12, {
-					customFields = {
-						rootName = rootsMetric.root_name,
-						deviceTier = deviceMemoryTier,
-						task = "DataModelUpdate",
-						stat = "MaxMs",
-						context = self.context
-					}
-				}, rootsMetric.max_data_model_update_time_ms)
-			end
-		end
-
-		TelemetryService:LogStat(v12, {
-			customFields = {
-				rootName = rootsMetric.root_name,
-				deviceTier = deviceMemoryTier,
-				task = "TimeToUpdateMs",
-				stat = "MaxMs",
-				context = self.context
-			}
-		}, rootsMetric.max_time_to_update_ms)
-
-		TelemetryService:LogStat(v12, {
-			customFields = {
-				rootName = rootsMetric.root_name,
-				deviceTier = deviceMemoryTier,
-				task = "PassiveEffects",
-				stat = "MaxMs",
-				context = self.context
-			}
-		}, rootsMetric.max_passive_effects_time_ms)
 	end
 end
 
 function generatePercentilesFromSingleSketch(object)
-	local v14 = "{"
+	local v12 = "{"
 
-	for k, v15 in v3 do
-		v14 = (v14 .. "\"p" .. v15 .. "\":") .. object:getPercentile(tonumber(v15) or 0)
+	for k, v13 in v3 do
+		v12 = (v12 .. "\"p" .. v13 .. "\":") .. object:getPercentile(tonumber(v13) or 0)
 
 		if k < #v3 then
-			v14 ..= ","
+			v12 ..= ","
 		end
 	end
 
-	return v14 .. "}"
+	return v12 .. "}"
 end
 
 function generatePercentilesFromSketches(items, p: number)
-	local v14 = "{"
+	local v12 = "{"
 
-	for k, v15 in v3 do
-		local v16 = v14 .. "\"p" .. v15 .. "\":{"
-		local v17 = tonumber(v15) or 0
+	for k, v13 in v3 do
+		local v14 = v12 .. "\"p" .. v13 .. "\":{"
+		local v15 = tonumber(v13) or 0
 		local count = 0
 
 		for k2, item in items do
 			count += 1
-			v16 ..= "\"" .. k2 .. "\":" .. item:getPercentile(v17)
+			v14 ..= "\"" .. k2 .. "\":" .. item:getPercentile(v15)
 
 			if count < p then
-				v16 ..= ","
+				v14 ..= ","
 			end
 		end
 
-		v14 = v16 .. (k < #v3 and "}," or "}")
+		v12 = v14 .. (k < #v3 and "}," or "}")
 	end
 
-	return v14 .. "}"
+	return v12 .. "}"
 end
 
 function class2:reportPercentError(list, p, metric, rootName)
@@ -1066,22 +905,22 @@ function class2:reportPercentError(list, p, metric, rootName)
 
 	for _, percentile in v3 do
 		local item = list[math.ceil((tonumber(percentile) or 0) / 100 * count)]
-		local v14
+		local v12
 
 		if p.sketches then
-			v14 = p.sketches[rootName]:getPercentile(percentile)
+			v12 = p.sketches[rootName]:getPercentile(percentile)
 		else
-			v14 = p.sketch:getPercentile(percentile)
+			v12 = p.sketch:getPercentile(percentile)
 		end
 
 		local approxError = 0
 
-		if not (item ~= 0 or v14 == 0) then
+		if not (item ~= 0 or v12 == 0) then
 			continue
 		end
 
 		if item ~= 0 then
-			approxError = (v14 - item) * 100 / item
+			approxError = (v12 - item) * 100 / item
 		end
 
 		TelemetryService:LogEvent(v5, {
@@ -1120,11 +959,11 @@ function class2:reportSession()
 		timePerReactFrame = generatePercentilesFromSingleSketch(self.sessionMetrics.timePerReactFrame.sketch)
 	}
 
-	if defineFastFlag3 then
+	if defineFastFlag then
 		for k, sessionMetric in self.sessionMetrics do
 			if sessionMetric.sketches then
-				for k2, v14 in sessionMetric.allData do
-					self:reportPercentError(v14, sessionMetric, k, k2)
+				for k2, v12 in sessionMetric.allData do
+					self:reportPercentError(v12, sessionMetric, k, k2)
 				end
 			else
 				self:reportPercentError(sessionMetric.allData, sessionMetric, k, "all")

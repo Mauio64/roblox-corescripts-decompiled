@@ -1,7 +1,19 @@
 local ExperienceService = game:GetService("ExperienceService")
+
+local parent = script.Parent
+local parent2 = parent.Parent
+require(parent.GameProtocolTypes)
+local SharedFlags = require(parent2.SharedFlags)
+local FFlagGameJoinRatingContextParams = SharedFlags.FFlagGameJoinRatingContextParams
 local ExperienceServiceWrapper = {}
 
 function ExperienceServiceWrapper:LaunchExperience(p, p2: string?, callback)
+	if FFlagGameJoinRatingContextParams and type(p.universeId) == "string" then
+		local clone = table.clone(p)
+		clone.universeId = tonumber(p.universeId)
+		p = clone
+	end
+
 	if p2 == nil then
 		if callback == nil then
 			ExperienceService:LaunchExperience(p)

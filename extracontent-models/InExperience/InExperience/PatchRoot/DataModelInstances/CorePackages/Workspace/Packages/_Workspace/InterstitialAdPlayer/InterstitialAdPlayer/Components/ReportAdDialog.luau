@@ -1,4 +1,5 @@
-local parent = script:FindFirstAncestor("InterstitialAdPlayer").Parent
+local InterstitialAdPlayer = script:FindFirstAncestor("InterstitialAdPlayer")
+local parent = InterstitialAdPlayer.Parent
 
 local Foundation = require(parent.Foundation)
 local Localization = require(parent.Localization)
@@ -13,6 +14,8 @@ local ColorMode = Foundation.Enums.ColorMode
 local InputSize = Foundation.Enums.InputSize
 local AppStyleProvider = UIBlox.App.Style.AppStyleProvider
 local useLocalization = Localization.Hooks.useLocalization
+
+local FFlagLuaAppStudioPrerollAdSimulation = require(InterstitialAdPlayer.Flags.FFlagLuaAppStudioPrerollAdSimulation)
 
 local reportCategories = {
 	{
@@ -57,15 +60,27 @@ local function ReportAdDialog(props)
 		onCloseProps = { hasPreviousSteps = false, onAbandon = props.onClose },
 		onSubmitProps = { hasNextSteps = false, onSubmit = props.reportAbuse },
 		onComplete = props.onClose,
-		reportCategories = reportCategories,
-		reportCategoryDefaultKey = reportCategories[1].value,
+		onSubmitAnalytics = 0,
+		reportCategories = 0,
+		reportCategoryDefaultKey = 0,
 		isReportCategoryReadonly = true,
-		localizationKeys = {
-			formTitle = "CoreScripts.Ads.Label.ReportAd",
-			completeTitle = "Feature.ReportAbuse.Title.SelectInSceneThankYou",
-			completeDescription = "Feature.ReportAbuse.Label.SelectInSceneComplete"
-		},
+		localizationKeys = 0,
 		footerContent = 0
+	}
+	local onSubmitAnalytics
+
+	if FFlagLuaAppStudioPrerollAdSimulation then
+		onSubmitAnalytics = props.reportAnalytics
+	end
+
+	v3.onSubmitAnalytics = onSubmitAnalytics
+	v3.reportCategories = reportCategories
+	v3.reportCategoryDefaultKey = reportCategories[1].value
+
+	v3.localizationKeys = {
+		formTitle = "CoreScripts.Ads.Label.ReportAd",
+		completeTitle = "Feature.ReportAbuse.Title.SelectInSceneThankYou",
+		completeDescription = "Feature.ReportAbuse.Label.SelectInSceneComplete"
 	}
 
 	if not illegalContentReportingUrl then

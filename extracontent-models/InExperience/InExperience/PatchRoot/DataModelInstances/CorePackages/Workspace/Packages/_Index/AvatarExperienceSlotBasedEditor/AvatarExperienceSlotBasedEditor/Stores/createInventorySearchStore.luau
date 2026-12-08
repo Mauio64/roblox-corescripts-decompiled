@@ -2,7 +2,7 @@ local parent = script:FindFirstAncestor("AvatarExperienceSlotBasedEditor").Paren
 
 local Signals = require(parent.Signals)
 
-local function createInventorySearchStore()
+local function createInventorySearchStore(callback)
 	local signal, v = Signals.createSignal("")
 	return {
 		getQuery = signal,
@@ -10,9 +10,17 @@ local function createInventorySearchStore()
 			return signal(p) ~= ""
 		end),
 		setQuery = function(p: string)
+			if callback and p ~= signal(false) then
+				callback()
+			end
+
 			v(p)
 		end,
 		clearQuery = function()
+			if callback and signal(false) ~= "" then
+				callback()
+			end
+
 			v("")
 		end
 	}

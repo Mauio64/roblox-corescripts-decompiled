@@ -10,14 +10,18 @@ local LocalizationService = game:GetService("LocalizationService")
 local useLocalization = Localization.Hooks.useLocalization
 local useSignalState = SignalsReact.useSignalState
 
+local createAppActiveDurationTimer = require(Moments.Analytics.createAppActiveDurationTimer)
 local useAvatarLook = require(Moments.Hooks.useAvatarLook)
+local FeedContext = require(Moments.Components.Feed.FeedContext)
 local MomentContext = require(script.Parent.Parent.MomentContext)
+local SignalActionType = require(Moments.Enums.SignalActionType)
 local MomentsHostContext = require(Moments.MomentsHostContext)
 local useMomentsHost = MomentsHostContext.useMomentsHost
 
 require(script.Parent.AvatarActionBar)
 
 local FFlagAXEnableUnifiedLoggingAvatarMoment = SharedFlags.FFlagAXEnableUnifiedLoggingAvatarMoment
+local FFlagMomentsAvatarRecommendationActions = SharedFlags.FFlagMomentsAvatarRecommendationActions
 local FFlagMomentsRenderAvatarPostsInFeed = SharedFlags.FFlagMomentsRenderAvatarPostsInFeed
 local FFlagMomentsHideUnavailableAvatarActionBar = require(Moments.Flags.FFlagMomentsHideUnavailableAvatarActionBar)
 local FFlagMomentsAvatarActionBarOutfitThumbnail = require(Moments.Flags.FFlagMomentsAvatarActionBarOutfitThumbnail)
@@ -50,31 +54,39 @@ local function useAvatarActionBarViewModel(p)
 	end
 
 	local openAvatarLookTryOn = useMomentsHost().openAvatarLookTryOn
-	local v = useAvatarLook(outfitId)
+	local v
+
+	if FFlagMomentsAvatarRecommendationActions then
+		v = FeedContext.useFeedOptional()
+	else
+		v = nil
+	end
+
+	local v2 = useAvatarLook(outfitId)
 	local isShopDisabled = useSignalState(store.getIsModerated)
 
-	local v2 = outfit ~= nil
+	local v3 = outfit ~= nil
 		and outfit.source.type == "look"
 		and { lookId = outfit.source.id, totalPrice = outfit.price, itemCount = outfit.itemCount }
 		or nil
 
-	local v3 = v2 or v.look
-	local v4 = useLocalization({
+	local v4 = v3 or v2.look
+	local v5 = useLocalization({
 		shop = "Feature.Avatar.Action.Shop",
 		itemCount = {
 			"Feature.Catalog.Label.TotalItemsParenthesis",
-			itemCount = v3 == nil and 0 or v3.itemCount
+			itemCount = v4 == nil and 0 or v4.itemCount
 		}
 	})
 	local lookId
 
-	if v3 == nil then
+	if v4 == nil then
 		lookId = nil
 	else
-		lookId = v3.lookId
+		lookId = v4.lookId
 	end
 
-	local v5 = {
+	local v6 = {
 		LayoutOrder = p.LayoutOrder,
 		hasLookError = 0,
 		isLoading = 0,
@@ -89,16 +101,16 @@ local function useAvatarActionBarViewModel(p)
 	local hasLookError = FFlagMomentsHideUnavailableAvatarActionBar
 
 	if hasLookError then
-		if data.kind == "avatar" and v2 == nil then
-			hasLookError = v.status == "Unavailable"
+		if data.kind == "avatar" and v3 == nil then
+			hasLookError = v2.status == "Unavailable"
 		else
 			hasLookError = false
 		end
 	end
 
-	v5.hasLookError = hasLookError
+	v6.hasLookError = hasLookError
 
-	v5.isLoading = v2 == nil and v.status ~= "Ready"
+	v6.isLoading = v3 == nil and v2.status ~= "Ready"
 	local thumbnailImage
 
 	if FFlagMomentsAvatarActionBarOutfitThumbnail and outfitId ~= nil then
@@ -107,22 +119,87 @@ local function useAvatarActionBarViewModel(p)
 		thumbnailImage = getLookThumbnail(lookId) -- inferred equivalent call
 	end
 
-	v5.thumbnailImage = thumbnailImage
+	v6.thumbnailImage = thumbnailImage
 	local priceText
 
-	if not (v3 == nil or v3.totalPrice == nil) then
-		priceText = Localization.NumberLocalization.localize(v3.totalPrice, LocalizationService.RobloxLocaleId)
+	if not (v4 == nil or v4.totalPrice == nil) then
+		priceText = Localization.NumberLocalization.localize(v4.totalPrice, LocalizationService.RobloxLocaleId)
 	end
 
-	v5.priceText = priceText
+	v6.priceText = priceText
 
-	v5.itemCountText = v4.itemCount
-	v5.shopText = v4.shop
-	v5.showShopButton = openAvatarLookTryOn ~= nil
-	v5.isShopDisabled = isShopDisabled
-	function v5.onShop()
+	v6.itemCountText = v5.itemCount
+	v6.shopText = v5.shop
+	v6.showShopButton = openAvatarLookTryOn ~= nil
+	v6.isShopDisabled = isShopDisabled
+	function v6.onShop()
 		if openAvatarLookTryOn ~= nil and lookId ~= nil then
-			if FFlagAXEnableUnifiedLoggingAvatarMoment then
+			if FFlagMomentsAvatarRecommendationActions then
+				local function logAvatarAction(p2, p3)
+					local feedItemId = data.feedItemId
+
+					if v == nil or feedItemId == nil or feedItemId == "" then
+						return
+					end
+
+					local success, result = pcall(function()
+						v.logAction(
+							p2,
+							{
+								itemId = feedItemId,
+								tracingId = data.feedSessionId,
+								contentType = data.contentType
+							},
+							p3
+						)
+					end)
+
+					if not success then
+						warn("Failed to log avatar recommendation action event", result)
+					end
+				end
+
+				local feedItemId
+
+				if FFlagAXEnableUnifiedLoggingAvatarMoment then
+					feedItemId = data.feedItemId
+				end
+
+				local feedSessionId
+
+				if FFlagAXEnableUnifiedLoggingAvatarMoment then
+					feedSessionId = data.feedSessionId
+				end
+
+				local outfitId2
+
+				if FFlagAXEnableUnifiedLoggingAvatarMoment then
+					outfitId2 = outfitId
+				end
+
+				openAvatarLookTryOn(lookId, {
+					feedItemId = feedItemId,
+					feedSessionId = feedSessionId,
+					outfitId = outfitId2,
+					startDurationTimer = createAppActiveDurationTimer,
+					onAvatarOutfitTryOn = function(avatarOutfitTryOnDurationSeconds: number)
+						logAvatarAction(SignalActionType.AvatarOutfitTryOn, {
+							avatarOutfitTryOnDurationSeconds = avatarOutfitTryOnDurationSeconds
+						})
+					end,
+					onAvatarOutfitBuyScreenOpen = function(avatarOutfitBuyScreenOpenDurationSeconds: number)
+						logAvatarAction(SignalActionType.AvatarOutfitBuyScreenOpen, {
+							avatarOutfitBuyScreenOpenDurationSeconds = avatarOutfitBuyScreenOpenDurationSeconds
+						})
+					end,
+					onPurchase = function(robuxSpent: number?)
+						logAvatarAction(
+							SignalActionType.Purchase,
+							robuxSpent == nil and {} or { robuxSpent = robuxSpent }
+						)
+					end
+				})
+			elseif FFlagAXEnableUnifiedLoggingAvatarMoment then
 				openAvatarLookTryOn(lookId, {
 					feedItemId = data.feedItemId,
 					feedSessionId = data.feedSessionId,
@@ -134,7 +211,7 @@ local function useAvatarActionBarViewModel(p)
 		end
 	end
 
-	return v5
+	return v6
 end
 
 return useAvatarActionBarViewModel

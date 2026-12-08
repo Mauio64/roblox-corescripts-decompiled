@@ -1,7 +1,7 @@
 require(script.Common.FocusNavHelper)
 local usePlayerListFocusNavigation = require(script.Hooks.usePlayerListFocusNavigation)
 
-local FFlagPlayerListUseFocusNavHook = require(script.Flags.FFlagPlayerListUseFocusNavHook)
+local FFlagAddNewPlayerListMobileFocusNav = require(script.Flags.FFlagAddNewPlayerListMobileFocusNav)
 
 local PlayerContextualMenuStore = require(script.Common.PlayerContextualMenuStore)
 local PlayerListContextMenuTelemetryAction = require(script.Common.PlayerListContextMenuTelemetryAction)
@@ -16,15 +16,11 @@ local PlayerList = {
 	PlayerListVisibilityStore = require(script.Common.PlayerListVisibilityStore),
 	PlayerRelationshipStore = require(script.Common.PlayerRelationshipStore),
 	Flags = {
-		FFlagAddNewPlayerListFocusNav = require(script.Flags.FFlagAddNewPlayerListFocusNav),
-		FFlagAddNewPlayerListMobileFocusNav = require(script.Flags.FFlagAddNewPlayerListMobileFocusNav),
+		FFlagAddNewPlayerListMobileFocusNav = FFlagAddNewPlayerListMobileFocusNav,
 		FFlagRemoveNewPlayerListOverlay = require(script.Flags.FFlagRemoveNewPlayerListOverlay),
 		FFlagEnableMobilePlayerListOnConsole = require(script.Flags.FFlagEnableMobilePlayerListOnConsole),
 		FFlagEnableMobilePlayerListOnGamepad = require(script.Flags.FFlagEnableMobilePlayerListOnGamepad),
-		FFlagPlayerListUseMobileOnSmallDisplay = require(script.Flags.FFlagPlayerListUseMobileOnSmallDisplay),
 		FFlagPlayerListIgnoreDevGamepadBindings = require(script.Flags.FFlagPlayerListIgnoreDevGamepadBindings),
-		FFlagPlayerListUseFocusNavHook = FFlagPlayerListUseFocusNavHook,
-		FFlagPlayerListDropDownShowPlatformName = require(script.Flags.FFlagPlayerListDropDownShowPlatformName),
 		FFlagPlayerListFoundationSubscriptionIcon = require(script.Flags.FFlagPlayerListFoundationSubscriptionIcon),
 		FFlagPlayerListFixPlatformLeaderboardSizing = require(script.Flags.FFlagPlayerListFixPlatformLeaderboardSizing),
 		FFlagPlayerListReskin = require(script.Flags.FFlagPlayerListReskin),
@@ -43,7 +39,7 @@ local hooks = {
 	usePlatformLeaderboard = 0
 }
 
-if not FFlagPlayerListUseFocusNavHook then
+if not FFlagAddNewPlayerListMobileFocusNav then
 	usePlayerListFocusNavigation = nil
 end
 

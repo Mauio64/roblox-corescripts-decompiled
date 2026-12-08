@@ -45,7 +45,7 @@ local defineFastString = game:DefineFastString("PartyVoiceBannerErrorUserNotElig
 local defineFastFlag = game:DefineFastFlag("DisallowSquadLobbyBannersInlineButtons", false)
 local defineFastFlag2 = game:DefineFastFlag("DisablePartyVoiceEligibilityBanner", false)
 
-function LUAUFORGE_MODULE_GLOBALS_hDG_openWebview(title, url)
+function LUAUWEAVE_MODULE_GLOBALS_hLP_openWebview(title, url)
 	if not game:GetEngineFeature("SetWebViewTitle") then
 		title = nil
 	end
@@ -348,7 +348,7 @@ local function fn4(p2)
 
 	local v10 = react.useCallback(function()
 		if defineFastString ~= "" then
-			LUAUFORGE_MODULE_GLOBALS_hDG_openWebview(v8.errorButton, defineFastString)
+			LUAUWEAVE_MODULE_GLOBALS_hLP_openWebview(v8.errorButton, defineFastString)
 		end
 	end, { v8.errorButton })
 

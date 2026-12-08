@@ -1,4 +1,7 @@
 local Players = game:GetService("Players")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local engineFeature = game:GetEngineFeature("UserPlayerScriptsCCLIntegrationD")
 
 local parent = script.Parent.Parent
 local parent2 = parent.Parent
@@ -39,7 +42,11 @@ local function getAbilityLayoutOrder(name: string) -- 1 equivalent call inferred
 	return staticCharacterMovementControlCount + v
 end
 
-local function getCharacterContext(instance) -- 3 equivalent calls inferred from this helper
+local function getCharacterContext(instance)
+	if engineFeature then
+		instance = StarterPlayer:FindFirstChild("PlayerModule")
+	end
+
 	if instance == nil then
 		return nil
 	end
@@ -143,8 +150,8 @@ local function readAction(inputAction)
 	return v
 end
 
-local function readAbilities(instance)
-	local characterContext = getCharacterContext(instance) -- inferred equivalent call
+local function readAbilities(p)
+	local characterContext = getCharacterContext(p)
 
 	if characterContext == nil or not characterContext.Enabled then
 		return nil
@@ -167,7 +174,7 @@ local function readAbilities(instance)
 	return result
 end
 
-local function disconnectAll(connections) -- 8 equivalent calls inferred from this helper
+local function disconnectAll(connections) -- 10 equivalent calls inferred from this helper
 	for _, connection in connections do
 		connection:Disconnect()
 	end
@@ -180,7 +187,7 @@ local function useAbilities(p)
 	local state, setState = React.useState(readAbilities(v))
 
 	React.useEffect(function()
-		if v == nil then
+		if not engineFeature and v == nil then
 			return
 		end
 
@@ -188,14 +195,15 @@ local function useAbilities(p)
 		local connections2 = {}
 		local connections3 = {}
 		local connections4 = {}
+		local connections5 = {}
 
-		local function refresh() -- 8 equivalent calls inferred from this helper
+		local function refresh() -- 12 equivalent calls inferred from this helper
 			setState(readAbilities(v))
 		end
 
 		local function fn()
-			disconnectAll(connections4) -- inferred equivalent call
-			local characterContext = getCharacterContext(v) -- inferred equivalent call
+			disconnectAll(connections5) -- inferred equivalent call
+			local characterContext = getCharacterContext(v)
 
 			if characterContext == nil then
 				return
@@ -206,62 +214,75 @@ local function useAbilities(p)
 					continue
 				end
 
-				table.insert(connections4, inputAction.Changed:Connect(refresh))
+				table.insert(connections5, inputAction.Changed:Connect(refresh))
 				table.insert(
-					connections4,
+					connections5,
 					inputAction:GetAttributeChangedSignal("ButtonPressedAssetId"):Connect(refresh)
 				)
 
-				table.insert(connections4, inputAction.ChildAdded:Connect(function()
+				table.insert(connections5, inputAction.ChildAdded:Connect(function()
 					fn()
 					refresh() -- inferred equivalent call
 				end))
 
-				table.insert(connections4, inputAction.ChildRemoved:Connect(function()
+				table.insert(connections5, inputAction.ChildRemoved:Connect(function()
 					fn()
 					refresh() -- inferred equivalent call
 				end))
 
 				for _, inputBinding in inputAction:GetChildren() do
 					if inputBinding:IsA("InputBinding") then
-						table.insert(connections4, inputBinding.Changed:Connect(refresh))
+						table.insert(connections5, inputBinding.Changed:Connect(refresh))
 					end
 				end
 			end
 		end
 
 		local function fn2()
-			disconnectAll(connections2) -- inferred equivalent call
 			disconnectAll(connections3) -- inferred equivalent call
 			disconnectAll(connections4) -- inferred equivalent call
-			local inputContexts = v:FindFirstChild("InputContexts")
+			disconnectAll(connections5) -- inferred equivalent call
+			local v2
+
+			if engineFeature then
+				v2 = StarterPlayer:FindFirstChild("PlayerModule")
+			else
+				v2 = v
+			end
+
+			local inputContexts
+
+			if v2 then
+				inputContexts = v2:FindFirstChild("InputContexts")
+			end
 
 			if inputContexts == nil then
 				return
 			end
 
-			table.insert(connections2, inputContexts.ChildAdded:Connect(function()
+			table.insert(connections3, inputContexts.ChildAdded:Connect(function()
 				fn2()
 				refresh() -- inferred equivalent call
 			end))
 
-			table.insert(connections2, inputContexts.ChildRemoved:Connect(function()
+			table.insert(connections3, inputContexts.ChildRemoved:Connect(function()
 				fn2()
 				refresh() -- inferred equivalent call
 			end))
-			local characterContext = getCharacterContext(v) -- inferred equivalent call
+
+			local characterContext = getCharacterContext(v)
 
 			if characterContext == nil then
 				return
 			end
 
-			table.insert(connections3, characterContext.Changed:Connect(refresh))
-			table.insert(connections3, characterContext.ChildAdded:Connect(function()
+			table.insert(connections4, characterContext.Changed:Connect(refresh))
+			table.insert(connections4, characterContext.ChildAdded:Connect(function()
 				fn()
 				refresh() -- inferred equivalent call
 			end))
 
-			table.insert(connections3, characterContext.ChildRemoved:Connect(function()
+			table.insert(connections4, characterContext.ChildRemoved:Connect(function()
 				fn()
 				refresh() -- inferred equivalent call
 			end))
@@ -269,21 +290,65 @@ local function useAbilities(p)
 			fn()
 		end
 
-		table.insert(connections, v.ChildAdded:Connect(function(child)
-			if child.Name == "InputContexts" then
-				fn2()
-				refresh() -- inferred equivalent call
-			end
-		end))
+		local function fn3()
+			disconnectAll(connections2) -- inferred equivalent call
+			fn2()
 
-		table.insert(connections, v.ChildRemoved:Connect(function(child)
-			if child.Name == "InputContexts" then
-				fn2()
-				refresh() -- inferred equivalent call
-			end
-		end))
+			local playerModule = StarterPlayer:FindFirstChild("PlayerModule")
 
-		fn2()
+			if playerModule == nil then
+				return
+			end
+
+			table.insert(connections2, playerModule.ChildAdded:Connect(function(child)
+				if child.Name == "InputContexts" then
+					fn2()
+					refresh() -- inferred equivalent call
+				end
+			end))
+
+			table.insert(connections2, playerModule.ChildRemoved:Connect(function(child)
+				if child.Name == "InputContexts" then
+					fn2()
+					refresh() -- inferred equivalent call
+				end
+			end))
+		end
+
+		if engineFeature then
+			table.insert(connections, StarterPlayer.ChildAdded:Connect(function(child)
+				if child.Name == "PlayerModule" then
+					fn3()
+					refresh() -- inferred equivalent call
+				end
+			end))
+
+			table.insert(connections, StarterPlayer.ChildRemoved:Connect(function(child)
+				if child.Name == "PlayerModule" then
+					fn3()
+					refresh() -- inferred equivalent call
+				end
+			end))
+
+			fn3()
+		elseif v ~= nil then
+			table.insert(connections, v.ChildAdded:Connect(function(child)
+				if child.Name == "InputContexts" then
+					fn2()
+					refresh() -- inferred equivalent call
+				end
+			end))
+
+			table.insert(connections, v.ChildRemoved:Connect(function(child)
+				if child.Name == "InputContexts" then
+					fn2()
+					refresh() -- inferred equivalent call
+				end
+			end))
+
+			fn2()
+		end
+
 		setState(readAbilities(v))
 
 		return function()
@@ -291,6 +356,7 @@ local function useAbilities(p)
 			disconnectAll(connections2) -- inferred equivalent call
 			disconnectAll(connections3) -- inferred equivalent call
 			disconnectAll(connections4) -- inferred equivalent call
+			disconnectAll(connections5) -- inferred equivalent call
 		end
 	end, { v })
 

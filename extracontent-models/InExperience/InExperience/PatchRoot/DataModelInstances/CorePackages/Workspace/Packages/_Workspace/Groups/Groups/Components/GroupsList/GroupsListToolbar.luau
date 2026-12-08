@@ -16,6 +16,8 @@ local useGroupsWrapperContext = require(Groups.Contexts.useGroupsWrapperContext)
 local useGroupsAnalytics = require(Groups.Hooks.useGroupsAnalytics)
 local EventNames = require(Groups.Analytics.EventNames)
 local SearchBarWrapper = require(script.Parent.SearchBarWrapper)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 
 local function GroupsListToolbar(props)
 	local v = useGroupsWrapperContext()
@@ -51,6 +53,7 @@ local function GroupsListToolbar(props)
 				},
 				{
 					Button = React.createElement(Button, {
+						testId = FFlagLuaAppAddTestIdsForArrow and "--communities-list-button-create" or nil,
 						text = v3.createGroup,
 						variant = ButtonVariant.Standard,
 						size = InputSize.Medium,

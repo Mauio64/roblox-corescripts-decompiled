@@ -19,6 +19,7 @@ local createPendingFeedGetter = require(script.Parent.createPendingFeedGetter)
 local MomentsGetMomentsUserStore = require(parent.DataHydration.MomentsGetMomentsUserStore)
 local getLocalUserId = require(Moments.Utils.getLocalUserId)
 local fetchMomentsByIds = require(script.Parent.fetchMomentsByIds)
+local deferAvatarMomentFeedItems = require(script.Parent.deferAvatarMomentFeedItems)
 local hydrateAvatarMomentFeedItems = require(script.Parent.hydrateAvatarMomentFeedItems)
 local shouldShowMomentInFeed = require(script.Parent.shouldShowMomentInFeed)
 local reportUnavailableFeedItem = require(script.Parent.reportUnavailableFeedItem)
@@ -30,6 +31,7 @@ local FFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticP
 local FFlagMomentsModeratedMomentPage = require(Moments.Flags.FFlagMomentsModeratedMomentPage)
 local FFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local FFlagMomentsRenderAvatarPostsInFeed = SharedFlags.FFlagMomentsRenderAvatarPostsInFeed
+local FFlagMomentsDeferAvatarPostsHydration = SharedFlags.FFlagMomentsDeferAvatarPostsHydration
 local FFlagMomentsCommentDeepLinks = SharedFlags.FFlagMomentsCommentDeepLinks
 local MomentsGetMomentsCommentsStore
 
@@ -366,7 +368,11 @@ local function createMomentsFeedSource(callback, options)
 			end
 
 			if FFlagMomentsRenderAvatarPostsInFeed then
-				items = hydrateAvatarMomentFeedItems(items, v.postAssetStore or MomentsGetPostAssetStore(false))
+				if FFlagMomentsDeferAvatarPostsHydration then
+					deferAvatarMomentFeedItems(items, v.postAssetStore or MomentsGetPostAssetStore(false))
+				else
+					items = hydrateAvatarMomentFeedItems(items, v.postAssetStore or MomentsGetPostAssetStore(false))
+				end
 			end
 
 			return {

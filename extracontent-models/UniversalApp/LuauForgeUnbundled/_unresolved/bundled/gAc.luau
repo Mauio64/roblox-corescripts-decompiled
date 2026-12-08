@@ -1,5 +1,1 @@
-local authPageload = require("@luauforge/bundled/fJb").Events.authPageload
-
-return function(p2, p3, p4, p5, p6)
-	authPageload(p3, p4, p5, p6)
-end
+return (require("@game/CorePackages/Workspace/Packages/_Index/HttpClient/HttpClient"))

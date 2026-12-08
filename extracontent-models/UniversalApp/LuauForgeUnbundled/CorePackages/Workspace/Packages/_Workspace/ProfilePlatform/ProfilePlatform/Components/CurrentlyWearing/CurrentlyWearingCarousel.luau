@@ -1,16 +1,12 @@
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/React")
-local Cryo = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Cryo")
 
 local Constants = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Constants")
-local SortCurrentlyWearing = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/CurrentlyWearing/SortCurrentlyWearing")
 local RoactUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/RoactUtils")
 
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
-local useEffectOnMount = RoactUtils.Hooks.useEffectOnMount
 local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Common/Enums")
 local EventNames = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Analytics/EventNames")
-local NetworkingCurrentlyWearing = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Networking/NetworkingCurrentlyWearing")
 local useProfileJsonComponent = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Hooks/useProfileJsonComponent")
 local useProfileWrapperContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Contexts/useProfileWrapperContext")
 local useProfileAnalyticsContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Contexts/useProfileAnalyticsContext")
@@ -37,8 +33,6 @@ local defineFastString = game:DefineFastString(
 	"SocialProfileCurrentlyWearingClickThroughLayer",
 	"Social.ProfileCurrentlyWearingClickThrough"
 )
-
-local fFlagProfilePlatformEnableBundlesInAssetsCarousel = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags").FFlagProfilePlatformEnableBundlesInAssetsCarousel
 
 local AssetsCarousel = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/AssetsCarousel")
 
@@ -85,12 +79,7 @@ local function CurrentlyWearingCarousel(p2)
 			return
 		end
 
-		if fFlagProfilePlatformEnableBundlesInAssetsCarousel then
-			v6.navigateTo.itemOrBundleDetails(p3, p4)
-		else
-			v6.navigateTo.itemDetails(p3)
-		end
-
+		v6.navigateTo.itemOrBundleDetails(p3, p4)
 		IXPService:LogFlagLinkedUserLayerExposure(defineFastString)
 
 		if fFlagProfilePlatformEnableStore then
@@ -121,7 +110,7 @@ local function CurrentlyWearingCarousel(p2)
 			v6.externalAnalytics.catalogAnalytics.clickCatalogItemFromProfile(v9, p3, p4)
 		end
 	end, {
-		v6.navigateTo.itemDetails,
+		v6.navigateTo.itemOrBundleDetails,
 		v6.externalAnalytics.catalogAnalytics,
 		v6.navigateTo.tryOnItem,
 		v6.navigateTo.inspectAvatar,
@@ -129,79 +118,41 @@ local function CurrentlyWearingCarousel(p2)
 	})
 
 	local assets = useProfileJsonComponent(Enums.Components.CurrentlyWearing).assets or {}
-	local v16 = nil
-	local v17 = nil
 
-	if fFlagProfilePlatformEnableBundlesInAssetsCarousel then
-		v16 = useSelector((React.useCallback(function(p3)
-			local bundleDetails = p3[Constants.RODUX_KEY].BundleDetails or {}
-			local assetDetails = p3[Constants.RODUX_KEY].AssetDetails or {}
-			local result = {}
-			local v19 = 1
+	local v17 = useSelector((React.useCallback(function(p3)
+		local bundleDetails = p3[Constants.RODUX_KEY].BundleDetails or {}
+		local assetDetails = p3[Constants.RODUX_KEY].AssetDetails or {}
+		local result = {}
+		local v17 = 1
 
-			for k, asset in assets do
-				local v20
+		for k, asset in assets do
+			local v18
 
-				if asset.itemType == Enums.ItemTypes.Bundle then
-					v20 = bundleDetails[tostring(asset.assetId)]
-				else
-					v20 = assetDetails[tostring(asset.assetId)]
-				end
-
-				if not v20 then
-					continue
-				end
-
-				v20.itemType = asset.itemType
-				result[v19] = v20
-				v19 += 1
+			if asset.itemType == Enums.ItemTypes.Bundle then
+				v18 = bundleDetails[tostring(asset.assetId)]
+			else
+				v18 = assetDetails[tostring(asset.assetId)]
 			end
 
-			return result
-		end, { assets })))
-
-		React.useEffect(function()
-			if #assets > 0 then
-				v5(myUserBlockingNetworking.GetItemAndBundleDetails.API(assets))
-			end
-		end, { assets, v5 })
-	else
-		local v18 = React.useMemo(function()
-			return Cryo.List.map(assets, function(p3)
-				return p3.assetId
-			end)
-		end, { assets })
-
-		useEffectOnMount(function()
-			v5(NetworkingCurrentlyWearing.GetItemDetails.API(v18)):andThen(function(p3) end):catch(function(p3) end)
-		end)
-
-		local v19 = useSelector(function(p3)
-			return p3[Constants.RODUX_KEY].ItemAssets or {}
-		end)
-
-		v17 = React.useMemo(function()
-			local v20 = {}
-			local v21 = 1
-
-			for k, v22 in v18 do
-				local v23 = v19[tostring(v22)]
-
-				if not v23 then
-					continue
-				end
-
-				v20[v21] = v23
-				v21 += 1
+			if not v18 then
+				continue
 			end
 
-			return Cryo.List.sort(v20, function(p3, p4)
-				return SortCurrentlyWearing(p3, p4)
-			end)
-		end, { v19, v18 })
-	end
+			v18.itemType = asset.itemType
+			result[v17] = v18
+			v17 += 1
+		end
 
-	if fFlagProfilePlatformEnableBundlesInAssetsCarousel and not (#v16 > 0) then
+		return result
+	end, { assets })))
+
+	React.useEffect(function()
+		if #assets > 0 then
+			v5(myUserBlockingNetworking.GetItemAndBundleDetails.API(assets))
+		end
+	end, { assets, v5 })
+
+	if not (#v17 > 0) then
 		return nil
 	end
 
@@ -210,18 +161,11 @@ local function CurrentlyWearingCarousel(p2)
 	local v19 = {
 		title = v20,
 		layoutOrder = p2.layoutOrder,
-		assets = 0,
-		openItemDetails = 0,
+		assets = v17,
+		openItemDetails = v15,
 		onActivateHeader = 0,
 		tileVariant = 0
 	}
-
-	if fFlagProfilePlatformEnableBundlesInAssetsCarousel then
-		v17 = v16
-	end
-
-	v19.assets = v17
-	v19.openItemDetails = v15
 
 	if not v12 then
 		v14 = nil

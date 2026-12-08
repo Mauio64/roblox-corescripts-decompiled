@@ -58,6 +58,9 @@ end
 
 local SignalsReact = require(parent.SignalsReact)
 local useSignalState = SignalsReact.useSignalState
+local Display = require(parent.Display)
+local SharedFlags6 = require(parent.SharedFlags)
+local FFlagSocialTabsPageDockedPanelSafeArea = SharedFlags6.FFlagSocialTabsPageDockedPanelSafeArea
 
 local function MutualConnectionList(_)
 	local v = useDispatch()
@@ -103,9 +106,36 @@ local function MutualConnectionList(_)
 		v6 = false
 	end
 
+	local v7 = FFlagEnableSplitPane and v6 and 1 or v5
+	local v8
+
+	if FFlagSocialTabsPageDockedPanelSafeArea then
+		v8 = useSignalState(Display.GetDisplayStore().getDeviceSafePadding)
+	end
+
+	local position
+
+	if FFlagSocialTabsPageDockedPanelSafeArea then
+		position = UDim2.new(1, v8.right, 0, -v8.top)
+	else
+		position = UDim2.fromScale(1, 0)
+	end
+
+	local udim
+
+	if FFlagSocialTabsPageDockedPanelSafeArea then
+		if v6 then
+			v4 = v8.right
+		end
+
+		udim = UDim2.new(v6 and 1 or 0, v4, 1, v8.top + v8.bottom)
+	else
+		udim = UDim2.fromScale(v7, 1)
+	end
+
 	local wideModePeekViewLayout = {
-		position = UDim2.fromScale(1, 0),
-		size = UDim2.fromScale(FFlagEnableSplitPane and v6 and 1 or v5, 1),
+		position = position,
+		size = udim,
 		anchorPoint = Vector2.new(1, 0)
 	}
 
@@ -148,7 +178,7 @@ local function MutualConnectionList(_)
 		hasMore = state < #mutualFriendIds
 	end
 
-	local v7 = useLocalization({
+	local v9 = useLocalization({
 		mutualConnections = {
 			TextKeys.MutualConnectionsTitle,
 			numConnections = #mutualFriendIds
@@ -163,9 +193,9 @@ local function MutualConnectionList(_)
 	local title
 
 	if #mutualFriendIds == 1 then
-		title = v7.mutualConnection
+		title = v9.mutualConnection
 	else
-		title = v7.mutualConnections
+		title = v9.mutualConnections
 	end
 
 	local createElement = React.createElement
@@ -174,12 +204,12 @@ local function MutualConnectionList(_)
 		users = mutualFriendIds
 	end
 
-	local v8 = {
+	local v10 = {
 		users = users,
 		title = title,
 		wideModePeekViewLayout = wideModePeekViewLayout,
 		onUserSelected = function(detail)
-			local v8 = {
+			local v10 = {
 				name = AppPage.ProfilePlatform,
 				detail = detail,
 				extraProps = {
@@ -189,9 +219,9 @@ local function MutualConnectionList(_)
 			}
 
 			if FFlagSignalsNavP3Dispatch then
-				navigationCommands.down(navigationCommands.fromLegacyPage(v8))
+				navigationCommands.down(navigationCommands.fromLegacyPage(v10))
 			else
-				v(NavigateDown(v8))
+				v(NavigateDown(v10))
 			end
 		end,
 		hasMore = 0,
@@ -202,14 +232,14 @@ local function MutualConnectionList(_)
 		hasMore = nil
 	end
 
-	v8.hasMore = hasMore
+	v10.hasMore = hasMore
 
 	if not FFlagMutualConnectionsListPagination then
 		onLoadMore = nil
 	end
 
-	v8.onLoadMore = onLoadMore
-	return createElement(UserListViewAdaptor, v8)
+	v10.onLoadMore = onLoadMore
+	return createElement(UserListViewAdaptor, v10)
 end
 
 return MutualConnectionList

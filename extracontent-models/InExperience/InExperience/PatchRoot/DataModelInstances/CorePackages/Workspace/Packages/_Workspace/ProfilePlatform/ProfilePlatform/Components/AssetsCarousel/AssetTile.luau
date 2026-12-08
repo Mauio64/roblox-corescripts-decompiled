@@ -12,9 +12,6 @@ local UIBlox = require(parent.UIBlox)
 
 local Enums = require(ProfilePlatform.Common.Enums)
 
-local SharedFlags = require(parent.SharedFlags)
-local FFlagProfilePlatformEnableBundlesInAssetsCarousel = SharedFlags.FFlagProfilePlatformEnableBundlesInAssetsCarousel
-
 local FFlagProfilePlatformFixResaleLimitedPrice = require(ProfilePlatform.Flags.FFlagProfilePlatformFixResaleLimitedPrice)
 
 local ItemTile = UIBlox.Tile.ItemTile
@@ -22,11 +19,7 @@ local ItemTile = UIBlox.Tile.ItemTile
 local function AssetTile(props)
 	local v
 
-	if
-		FFlagProfilePlatformEnableBundlesInAssetsCarousel
-		and props.itemType
-		and props.itemType == Enums.ItemTypes.Bundle
-	then
+	if props.itemType and props.itemType == Enums.ItemTypes.Bundle then
 		v = Constants.RbxthumbTypes.BundleThumbnail
 	else
 		v = Constants.RbxthumbTypes.Asset

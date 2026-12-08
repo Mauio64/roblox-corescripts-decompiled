@@ -10,8 +10,17 @@ local ChatUIPrimitives2 = require(parent.ChatUIPrimitives)
 local useInExperienceLocalization = ChatUIPrimitives2.Hooks.useInExperienceLocalization
 
 local FFlagTCWTranslationSupport = ChatUIPrimitives.Flags.FFlagTCWTranslationSupport
+local FFlagExpChatTCWMessageList = require(script.Parent.Flags.FFlagExpChatTCWMessageList)
+local FFlagExpChatMessageListFinishIntervals = ChatUIPrimitives.Flags.FFlagExpChatMessageListFinishIntervals
 
 local MessageLayoutContainer = ChatUIPrimitives.MessageLayoutContainer
+local MessageListContainer
+
+if FFlagExpChatTCWMessageList and FFlagExpChatMessageListFinishIntervals then
+	MessageListContainer = require(script.Parent.MessageListContainer)
+else
+	MessageListContainer = nil
+end
 
 local function MessageListArea(props)
 	local v = Foundation.Hooks.useTokens()
@@ -49,24 +58,32 @@ local function MessageListArea(props)
 		})
 	end
 
-	if props.channelState == "member" then
-		return React.createElement(MessageLayoutContainer, {
-			messagesSignal = props.messagesSignal,
-			layoutStyle = "textLine",
-			fontFace = props.fontFace,
-			Size = UDim2.fromScale(1, 1),
-			contentPadding = contentPadding,
-			onScroll = onScroll,
-			selectableRows = props.selectableRows,
-			selectionCursor = props.selectionCursor,
-			isTranslationSettingEnabled = isTranslationSettingEnabled,
-			onLatestUsernameChanged = props.onLatestUsernameChanged
+	if props.channelState ~= "member" then
+		return React.createElement(Foundation.Empty, {
+			icon = { name = "icons/status/oof_xlarge" },
+			text = v2("CoreScripts.TextChat.InputBar.Hint.ChatUnavailable")
 		})
 	end
 
-	return React.createElement(Foundation.Empty, {
-		icon = { name = "icons/status/oof_xlarge" },
-		text = v2("CoreScripts.TextChat.InputBar.Hint.ChatUnavailable")
+	if MessageListContainer then
+		return React.createElement(MessageListContainer, {
+			messagesSignal = props.messagesSignal,
+			onScroll = onScroll,
+			contentPadding = contentPadding
+		})
+	end
+
+	return React.createElement(MessageLayoutContainer, {
+		messagesSignal = props.messagesSignal,
+		layoutStyle = "textLine",
+		fontFace = props.fontFace,
+		Size = UDim2.fromScale(1, 1),
+		contentPadding = contentPadding,
+		onScroll = onScroll,
+		selectableRows = props.selectableRows,
+		selectionCursor = props.selectionCursor,
+		isTranslationSettingEnabled = isTranslationSettingEnabled,
+		onLatestUsernameChanged = props.onLatestUsernameChanged
 	})
 end
 

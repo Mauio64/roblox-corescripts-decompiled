@@ -853,6 +853,7 @@ local function SquadLobby(props)
 				return (react.createElement(SquadLobbyJoinDialogContainer, {
 					userId = state5,
 					isInExperience = props.isInExperience,
+					isWideMode = isWideMode,
 					onClose = function()
 						setState5(nil)
 						setState6(false)
@@ -882,6 +883,7 @@ local function SquadLobby(props)
 	end, {
 		v18,
 		props.isInExperience,
+		FFlagSquadMemberJoinDialogAndOverflowMenu and isWideMode,
 		state6,
 		setState6,
 		props.openViewProfile,

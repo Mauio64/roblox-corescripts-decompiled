@@ -49,6 +49,7 @@ local function BrowserScreen(p)
 		onOpenCategory = screenProps.onOpenCategory,
 		library = screenProps.library,
 		isReady = screenProps.isReady,
+		isOpen = screenProps.isOpen,
 		query = "",
 		worldCutout = screenProps.worldCutout
 	})
@@ -71,7 +72,8 @@ local function CategoryScreen(p)
 		onOpenItem = screenProps.onOpenItem,
 		onOpenCategory = screenProps.onOpenCategory,
 		library = screenProps.library,
-		isReady = screenProps.isReady
+		isReady = screenProps.isReady,
+		isOpen = screenProps.isOpen
 	})
 end
 

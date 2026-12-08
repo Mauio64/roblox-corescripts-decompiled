@@ -7,12 +7,14 @@ local SplitPaneContext = require("@game/CorePackages/Workspace/Packages/_Index/S
 
 local SplitPaneStore = require("@game/CorePackages/Workspace/Packages/_Index/SplitPane/SplitPane/Stores/SplitPaneStore")
 local isSupportPaneScreen = require("@game/CorePackages/Workspace/Packages/_Index/SplitPane/SplitPane/Utils/isSupportPaneScreen")
+local stackScreenRules = require("@game/CorePackages/Workspace/Packages/_Index/SplitPane/SplitPane/Utils/stackScreenRules")
 local SplitPaneVariant = require("@game/CorePackages/Workspace/Packages/_Index/SplitPane/SplitPane/Utils/SplitPaneVariant")
 local SplitPaneTelemetry = require("@game/CorePackages/Workspace/Packages/_Index/SplitPane/SplitPane/Telemetry/SplitPaneTelemetry")
 local fFlagEnableSplitPaneTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/SplitPane/SharedFlags").FFlagEnableSplitPaneTelemetry
 local fFlagAXPauseSceneWhenSplitPaneCollapsed = require("@game/CorePackages/Workspace/Packages/_Workspace/SplitPane/SharedFlags").FFlagAXPauseSceneWhenSplitPaneCollapsed
 local fFlagFixSplitPaneGamepadLayoutJitter = require("@game/CorePackages/Workspace/Packages/_Workspace/SplitPane/SharedFlags").FFlagFixSplitPaneGamepadLayoutJitter
 local fFlagSplitPaneAvatarOnlyAlwaysExpanded = require("@game/CorePackages/Workspace/Packages/_Workspace/SplitPane/SharedFlags").FFlagSplitPaneAvatarOnlyAlwaysExpanded
+local fFlagSplitPaneEnableStackVisibilityRules = require("@game/CorePackages/Workspace/Packages/_Workspace/SplitPane/SharedFlags").FFlagSplitPaneEnableStackVisibilityRules
 
 local supportPaneInputRules = require("@game/CorePackages/Workspace/Packages/_Index/SplitPane/SplitPane/Utils/supportPaneInputRules")
 
@@ -124,24 +126,34 @@ local function useSplitPaneRender(list, p2, list2, p3)
 	if v10 then
 		local v14 = 0
 
-		for k, item in list do
-			local options = item.descriptor.options
+		if fFlagSplitPaneEnableStackVisibilityRules then
+			v14 = stackScreenRules.getTopEligibleIndex(list)
+		else
+			for k, item in list do
+				local options = item.descriptor.options
 
-			if options ~= nil and options.splitPaneEligibility ~= nil then
-				v14 = k
+				if options ~= nil and options.splitPaneEligibility ~= nil then
+					v14 = k
+				end
 			end
 		end
 
 		for k, item in list do
-			local options = item.descriptor.options
+			if fFlagSplitPaneEnableStackVisibilityRules then
+				if not stackScreenRules.isLiftableOverlayScreen(item) then
+					continue
+				end
+			else
+				local options = item.descriptor.options
 
-			if
-				options == nil
-				or not options.transparent
-				or options.overlayEnabled
-				or options.splitPaneEligibility ~= nil
-			then
-				continue
+				if
+					options == nil
+					or not options.transparent
+					or options.overlayEnabled
+					or options.splitPaneEligibility ~= nil
+				then
+					continue
+				end
 			end
 
 			local key = item.descriptor.key

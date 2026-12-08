@@ -36,7 +36,7 @@ local GetShortcutBarStatusStore = require("@game/CorePackages/Workspace/Packages
 local appShortcut = require("@game/CorePackages/Workspace/Packages/_Index/AppShortcutBar/AppShortcutBar/Components/AppShortcut").AppShortcut
 local useStickyShortcutBarExposureLogging = require("@game/CorePackages/Workspace/Packages/_Index/AppShortcutBar/AppShortcutBar/Hooks/useStickyShortcutBarExposureLogging")
 
-function LUAUFORGE_MODULE_GLOBALS_bZI_AppStickyShortcutBar(props)
+function LUAUWEAVE_MODULE_GLOBALS_cbJ_AppStickyShortcutBar(props)
 	local v5 = GetShortcutBarStatusStore(false)
 	local v6 = useTokens()
 	local v7 = useAppShortcutBarHeight()
@@ -207,4 +207,4 @@ function LUAUFORGE_MODULE_GLOBALS_bZI_AppStickyShortcutBar(props)
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_bZI_AppStickyShortcutBar
+return LUAUWEAVE_MODULE_GLOBALS_cbJ_AppStickyShortcutBar

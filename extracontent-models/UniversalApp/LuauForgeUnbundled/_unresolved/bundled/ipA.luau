@@ -1,80 +1,94 @@
 local CorePackages = game:GetService("CorePackages")
 
 local React = require(CorePackages.Packages.React)
+local module = require("@luauforge/bundled/ipB")
+local module2 = require("@luauforge/bundled/ipf")
 
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
-local fFlagSignalsNavP3hMisc = SharedFlags.FFlagSignalsNavP3hMisc
+local path = module2.createPath("AppShellHome")
+local path2 = module2.createPath("AppShellForYou")
+local path3 = module2.createPath("AppShellCharts")
+local path4 = module2.createPath("AppShellPlayground")
+local path5 = module2.createPath("AppShellPlaygroundRoot")
+local path6 = module2.createPath("AppShellPlaygroundDetails")
+local path7 = module2.createPath("AppShellChat")
+local path8 = module2.createPath("AppShellNotifications")
+local path9 = module2.createPath("AppShellRobux")
+local path10 = module2.createPath("AppShellLogin")
+local path11 = module2.createPath("AppShellExperienceDetails")
+local path12 = module2.createPath("AppShellProfile")
+local path13 = module2.createPath("AppShellWhatsNew")
 
-local RoactUtils = require("@game/CorePackages/Workspace/Packages/RoactUtils")
-local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
-local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
-
-local useRoactService = require("@game/CorePackages/Workspace/Packages/RobloxAppHooks").useRoactService
-local RoactServiceTags = require("@game/CorePackages/Workspace/Packages/RoactServiceTags")
-local appEventIngestService = RoactServiceTags.AppEventIngestService
-local appSessionService = RoactServiceTags.AppSessionService
-
-local searchSourceEvent = require("@luauforge/bundled/cGH").SearchSourceEvent
-
-local openSearchResultsWithQueryBridge = require("@luauforge/bundled/dKY").OpenSearchResultsWithQueryBridge
-
-local module4 = require("@luauforge/bundled/fFR")
-local v5 = if not fFlagSignalsNavP3hMisc then require("@luauforge/bundled/fHN") else nil
-
-local getLegacyNavigationStore = if fFlagSignalsNavP3hMisc then require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppToastsRodux/NavigationRodux").GetLegacyNavigationStore else nil
-
-local fFlagLuaAppSduiSearchAutocomplete = SharedFlags.FFlagLuaAppSduiSearchAutocomplete
-
-local sessionType = if fFlagLuaAppSduiSearchAutocomplete then require("@luauforge/bundled/fFS").SessionType else nil
-
-local function SduiOpenSearchResultsWithQueryReceiver(): nil
-	local v6 = useDispatch()
-	local v7 = useRoactService(appEventIngestService)
-	local v8 = useRoactService(appSessionService)
-	local v9 = if not fFlagSignalsNavP3hMisc then useSelector(v5) else nil
-
-	React.useEffect(function()
-		local v10 = openSearchResultsWithQueryBridge.connect(function(p2, searchType, p3)
-			local v11
-
-			if fFlagSignalsNavP3hMisc then
-				v11 = getLegacyNavigationStore(false).getCurrentPage(false).name
-			else
-				v11 = v9
-			end
-
-			local v13 = if fFlagLuaAppSduiSearchAutocomplete then p3 == true else false
-			local v12 = {
-				isAutocompleteSuggestion = v13,
-				allAutocompleteSuggestions = {},
-				searchType = searchType,
-				isAvatarAutocompleteEnabled = false,
-				pageOwner = v11,
-				sessionService = v8,
-				eventIngest = v7,
-				sourceEvent = 0
-			}
-
-			local v14 = if fFlagLuaAppSduiSearchAutocomplete and p3 then searchSourceEvent.ConfirmSearch else searchSourceEvent.SearchDeepLink
-			v12.sourceEvent = v14
-
-			v6(module4(p2, v12))
-
-			if
-				fFlagLuaAppSduiSearchAutocomplete
-				and p3
-				and v8:SessionExists(sessionType.StructuralIdentifier.SearchLandingPage)
-			then
-				v8:RemoveSession(sessionType.StructuralIdentifier.SearchLandingPage)
-			end
-		end)
-
-		return function()
-			v10:disconnect()
-		end
-	end, { v6, v7, v8, v9 })
-
-	return nil
+local function ExampleView(p2)
+	return React.createElement("TextLabel", { Text = p2.route.name })
 end
 
-return React.memo(SduiOpenSearchResultsWithQueryReceiver)
+return module.root({
+	tabs = {
+		module.tab(
+			path,
+			module.switch({
+				module.page(path2, ExampleView, {
+					titleKey = "Feature.Home.ForYou.Label"
+				}),
+				module.page(path3, ExampleView, {
+					titleKey = "Feature.Home.Charts.Label"
+				})
+			}),
+			{
+				navigationItem = {
+					labelKey = "CommonUI.Features.Label.Home",
+					icon = "icons/navigation/home"
+				}
+			}
+		),
+		module.tab(
+			path4,
+			module.stack({
+				module.page(path5, ExampleView, {
+					titleKey = "Feature.Playground.Label"
+				}),
+				module.page(path6, ExampleView, {
+					titleKey = "Feature.Playground.Details.Label",
+					leadingAction = "back"
+				})
+			}),
+			{
+				navigationItem = {
+					labelKey = "Feature.Playground.Label",
+					icon = "icons/navigation/more"
+				}
+			}
+		),
+		module.tab(path7, ExampleView, {
+			navigationItem = {
+				labelKey = "CommonUI.Features.Label.Chat",
+				icon = "icons/navigation/chat"
+			}
+		})
+	},
+	pages = {
+		module.page(path8, ExampleView, {
+			titleKey = "CommonUI.Features.Label.Notifications",
+			leadingAction = "back"
+		}),
+		module.page(path9, ExampleView, {
+			titleKey = "CommonUI.Features.Label.Robux",
+			leadingAction = "back"
+		}),
+		module.page(path10, ExampleView, {
+			titleKey = "Feature.Login.Label",
+			leadingAction = "close"
+		}),
+		module.page(path11, ExampleView, {
+			titleKey = "Feature.ExperienceDetails.Label",
+			leadingAction = "back",
+			support = true
+		}),
+		module.page(path12, ExampleView, {
+			titleKey = "Feature.Profile.Label",
+			leadingAction = "back",
+			support = true
+		})
+	},
+	overlays = { module.overlay(path13, ExampleView, { region = "central" }) }
+})

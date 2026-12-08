@@ -2,6 +2,8 @@ local RunService = game:GetService("RunService")
 
 local parent = script:FindFirstAncestor("BuildExperience").Parent
 
+local SharedFlags = require(parent.SharedFlags)
+local FFlagBuildExperienceWorldJoystick = SharedFlags.FFlagBuildExperienceWorldJoystick
 local Foundation = require(parent.Foundation)
 local Motion = require(parent.Motion)
 local React = require(parent.React)
@@ -223,6 +225,12 @@ local function useLibraryWorldCutoutViewModel(current)
 	end, { progress, cell, content })
 
 	local transitioning = WorldCutoutTransition.isTransitioning(state)
+	local onTransitioningChanged = current.onTransitioningChanged
+	React.useEffect(function()
+		if FFlagBuildExperienceWorldJoystick and onTransitioningChanged ~= nil then
+			onTransitioningChanged(transitioning)
+		end
+	end, { transitioning, onTransitioningChanged })
 	return {
 		phase = state,
 		isMeasured = state2,

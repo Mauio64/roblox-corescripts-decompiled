@@ -16,6 +16,7 @@ local createPendingFeedGetter = require("@game/CorePackages/Workspace/Packages/_
 local MomentsGetMomentsUserStore = require("@game/CorePackages/Workspace/Packages/_Index/Moments/DataHydration/MomentsGetMomentsUserStore")
 local getLocalUserId = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Utils/getLocalUserId")
 local fetchMomentsByIds = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/fetchMomentsByIds")
+local deferAvatarMomentFeedItems = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/deferAvatarMomentFeedItems")
 local hydrateAvatarMomentFeedItems = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/hydrateAvatarMomentFeedItems")
 local shouldShowMomentInFeed = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/shouldShowMomentInFeed")
 local reportUnavailableFeedItem = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/reportUnavailableFeedItem")
@@ -27,6 +28,7 @@ local fFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticP
 local FFlagMomentsModeratedMomentPage = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsModeratedMomentPage")
 local fFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local fFlagMomentsRenderAvatarPostsInFeed = SharedFlags.FFlagMomentsRenderAvatarPostsInFeed
+local fFlagMomentsDeferAvatarPostsHydration = SharedFlags.FFlagMomentsDeferAvatarPostsHydration
 local fFlagMomentsCommentDeepLinks = SharedFlags.FFlagMomentsCommentDeepLinks
 
 local v5 = if fFlagMomentsComments then require("@game/CorePackages/Workspace/Packages/_Index/Moments/DataHydration/MomentsGetMomentsCommentsStore") else nil
@@ -421,7 +423,11 @@ local function createMomentsFeedSource(callback, options)
 			end
 
 			if fFlagMomentsRenderAvatarPostsInFeed then
-				v15 = hydrateAvatarMomentFeedItems(v15, v6.postAssetStore or MomentsGetPostAssetStore(false))
+				if fFlagMomentsDeferAvatarPostsHydration then
+					deferAvatarMomentFeedItems(v15, v6.postAssetStore or MomentsGetPostAssetStore(false))
+				else
+					v15 = hydrateAvatarMomentFeedItems(v15, v6.postAssetStore or MomentsGetPostAssetStore(false))
+				end
 			end
 
 			return {

@@ -23,7 +23,6 @@ local GetMomentsCapabilities = MomentsCommon.Stores.GetMomentsCapabilities
 require(parent.DataHydration.MomentsStoreTypes)
 local ToMediaItem = require(parent.Moments.ToMediaItem)
 local SharedFlags = require(parent.SharedFlags)
-local FFlagMomentsAutoplayAmpPolicy = SharedFlags.FFlagMomentsAutoplayAmpPolicy
 local FFlagProfileMomentSceneOutfitPoster = SharedFlags.FFlagProfileMomentSceneOutfitPoster
 
 local useSignalState = SignalsReact.useSignalState
@@ -78,13 +77,7 @@ end
 local function MomentsCarouselMediaProvider(props)
 	local activeIndex = props.activeIndex
 	local playbackActive = props.playbackActive
-	local v2
-
-	if FFlagMomentsAutoplayAmpPolicy then
-		v2 = useSignalState(GetMomentsCapabilities(false).getIsAutoPlayEnabled)
-	else
-		v2 = nil
-	end
+	local v2 = useSignalState(GetMomentsCapabilities(false).getIsAutoPlayEnabled)
 
 	local v3 = React.useMemo(function()
 		local signal, set = Signals.createSignal(activeIndex)
@@ -95,16 +88,11 @@ local function MomentsCarouselMediaProvider(props)
 		local signal, set = Signals.createSignal(playbackActive)
 		return { get = signal, set = set }
 	end, {})
-	local v5
 
-	if FFlagMomentsAutoplayAmpPolicy then
-		v5 = React.useMemo(function()
-			local signal, set = Signals.createSignal(v2)
-			return { get = signal, set = set }
-		end, {})
-	else
-		v5 = nil
-	end
+	local v5 = React.useMemo(function()
+		local signal, set = Signals.createSignal(v2)
+		return { get = signal, set = set }
+	end, {})
 
 	local v6 = React.useMemo(function()
 		local signal, set = Signals.createSignal(true)
@@ -118,12 +106,9 @@ local function MomentsCarouselMediaProvider(props)
 	React.useEffect(function()
 		v4.set(playbackActive)
 	end, { playbackActive, v4 })
-
-	if FFlagMomentsAutoplayAmpPolicy then
-		React.useEffect(function()
-			v5.set(v2)
-		end, { v2, v5 })
-	end
+	React.useEffect(function()
+		v5.set(v2)
+	end, { v2, v5 })
 
 	React.useEffect(function()
 		if not shouldPauseWhenAppHidden() or v == nil then -- inferred equivalent call
@@ -174,52 +159,35 @@ local function MomentsCarouselMediaProvider(props)
 		end
 	end, { v4, v6 })
 
-	local useMemo = React.useMemo
-	local function fn()
-		local v7 = {
+	local v7 = React.useMemo(function()
+		return {
 			getActiveIndex = v3.get,
 			getItems = function(_)
 				return items
 			end,
 			getPlaybackActive = getPlaybackActive,
-			getCanAutoPlay = 0
-		}
-		local getCanAutoPlay
-
-		if FFlagMomentsAutoplayAmpPolicy then
 			getCanAutoPlay = v5.get
-		end
-
-		v7.getCanAutoPlay = getCanAutoPlay
-		return v7
-	end
-
-	local v7
-
-	if FFlagMomentsAutoplayAmpPolicy then
-		v7 = v5
-	end
-
-	local v8 = useMemo(fn, { items, v3, getPlaybackActive, v7 })
+		}
+	end, { items, v3, getPlaybackActive, v5 })
 
 	local createCoordinator = props.createCoordinator or defaultCreateCoordinator
 
-	local v9 = React.useMemo(function()
-		return createCoordinator(v8, 0)
-	end, { v8, createCoordinator, 0 })
+	local v8 = React.useMemo(function()
+		return createCoordinator(v7, 0)
+	end, { v7, createCoordinator, 0 })
 
 	React.useEffect(function()
 		return function()
-			v9.dispose()
+			v8.dispose()
 		end
-	end, { v9 })
+	end, { v8 })
 	React.useImperativeHandle(props.handoffRef, function()
-		return { release = v9.dispose }
-	end, { v9 })
+		return { release = v8.dispose }
+	end, { v8 })
 
 	return React.createElement(
 		Media.MediaPreloadProvider.Provider,
-		{ controllerProvider = v9.provider },
+		{ controllerProvider = v8.provider },
 		props.children
 	)
 end

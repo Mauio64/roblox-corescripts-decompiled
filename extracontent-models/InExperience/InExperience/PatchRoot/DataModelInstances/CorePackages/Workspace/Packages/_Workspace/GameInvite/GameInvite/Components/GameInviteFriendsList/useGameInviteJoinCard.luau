@@ -6,6 +6,9 @@ local DataHydration = require(parent.DataHydration)
 local GameInviteLeaveServerConfirmation = require(script.Parent.GameInviteLeaveServerConfirmation)
 local joinFriendFromExperience = require(script.Parent.joinFriendFromExperience)
 local isInOtherServerOfThisExperience = require(GameInvite.utils.isInOtherServerOfThisExperience)
+local isJoinVisible = require(GameInvite.utils.isJoinVisible)
+local FFlagGameInviteHidePresenceInOtherExperience = require(GameInvite.Flags.FFlagGameInviteHidePresenceInOtherExperience)
+local NotificationsCommon = require(parent.NotificationsCommon)
 
 local v = { skipFetch = true }
 
@@ -18,13 +21,19 @@ local function useGameInviteJoinCard(p: string, p2: string)
 	local state, setState = React.useState(nil)
 
 	local open = React.useCallback(function(userId: string)
+		local data = DataHydration.Presence.PresenceStore.get().GetPresenceByUserId(userId, v).data(false)
+
+		if
+			FFlagGameInviteHidePresenceInOtherExperience
+			and NotificationsCommon.isGameInviteJoinForPioneerEnabled
+			and not isJoinVisible(data, p2)
+		then
+			return
+		end
+
 		setState({
 			userId = userId,
-			isLeavingServer = isInOtherServerOfThisExperience(
-				DataHydration.Presence.PresenceStore.get().GetPresenceByUserId(userId, v).data(false),
-				p,
-				p2
-			)
+			isLeavingServer = isInOtherServerOfThisExperience(data, p, p2)
 		})
 	end, { p, p2 })
 

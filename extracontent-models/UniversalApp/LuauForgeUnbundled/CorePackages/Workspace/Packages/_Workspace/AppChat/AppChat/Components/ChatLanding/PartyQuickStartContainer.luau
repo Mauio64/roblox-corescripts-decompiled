@@ -26,7 +26,7 @@ local EnumScreens = require("@game/CorePackages/Workspace/Packages/_Workspace/Ap
 local placeId = if game.PlaceId > 0 then tostring(game.PlaceId) else nil
 local gameId = if game.GameId > 0 then tostring(game.GameId) else nil
 
-function LUAUFORGE_MODULE_GLOBALS_hEf_PartyQuickStartContainer(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hMx_PartyQuickStartContainer(p2)
 	local v5 = useAnalytics()
 	local v6 = useChatPlacementContext()
 	local v7 = useNavigation()
@@ -70,4 +70,4 @@ function LUAUFORGE_MODULE_GLOBALS_hEf_PartyQuickStartContainer(p2)
 	})
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hEf_PartyQuickStartContainer
+return LUAUWEAVE_MODULE_GLOBALS_hMx_PartyQuickStartContainer

@@ -1,0 +1,3 @@
+local FFlagAXCharacterManagerResumeFromLastUpdate = require("@game/CorePackages/Workspace/Packages/_Workspace/AvatarExperienceFlags/AvatarExperienceFlags/FFlagAXCharacterManagerResumeFromLastUpdate")
+
+return game:DefineFastFlag("AXLookTryOnConvertR6ToR15", false) and FFlagAXCharacterManagerResumeFromLastUpdate

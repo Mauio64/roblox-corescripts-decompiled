@@ -15,7 +15,7 @@ local ChatToastNudgeConfig = {}
 ChatToastNudgeConfig.configName = "ChatToastNudge"
 
 function ChatToastNudgeConfig.shouldTriggerVisualTreatment(data): boolean
-	return data.type == Constants.NotificationDialogType.ChatNudge
+	return data.type == Constants.NotificationDialogType.Nudge
 		and data.modalType == Constants.NotificationModalType.Toast
 		and data.abuseVector == Constants.AbuseVectorType.ExperienceChat
 end
@@ -25,7 +25,7 @@ function ChatToastNudgeConfig.shouldTriggerBehavioralTreatment(_): boolean
 end
 
 function ChatToastNudgeConfig.shouldTriggerEventReceived(data): boolean
-	return data.type == Constants.NotificationDialogType.ChatNudge
+	return data.type == Constants.NotificationDialogType.Nudge
 		and data.modalType == Constants.NotificationModalType.Toast
 		and data.abuseVector == Constants.AbuseVectorType.ExperienceChat
 end

@@ -1,3 +1,0 @@
-local FFlagAXCategoryPillPositionAnimation = require(script.Parent.FFlagAXCategoryPillPositionAnimation)
-
-return FFlagAXCategoryPillPositionAnimation and game:DefineFastFlag("AXDisableHiddenCatalogCategoryPills", false)

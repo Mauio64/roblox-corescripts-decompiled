@@ -14,6 +14,7 @@ if SharedFlags.FFlagBuildExperienceInGameCaptureToChat then
 end
 
 local v3 = SharedFlags.FFlagBuildExperienceInGameCaptureToChat and v2()
+local FFlagBuildExperienceInGameShellComposer = SharedFlags.FFlagBuildExperienceInGameShellComposer
 local Display
 
 if FFlagBuildExperienceInGameShell then
@@ -86,6 +87,7 @@ local teamCreateUtils = require(parent.BuildExperiencePlaytestLaunch.teamCreateU
 local trackBuildOpenSafetyService = require(BuildExperience.utils.trackBuildOpenSafetyService)
 local FFlagReportBuildUIVisibility = require(BuildExperience.Flags.FFlagReportBuildUIVisibility)
 local clientLogsCollector = require(BuildExperience.Chat.clientLogsCollector)
+local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 local LocalizationProvider = Localization.LocalizationProvider
 
 local RobloxAppInteractionFeedbackConfig = require(parent.RobloxAppInteractionFeedbackConfig)
@@ -102,27 +104,60 @@ local v4 = { defineFastInt / 100 }
 
 local v5 = { defineFastInt / 100, 1 }
 
-local function beginInstanceSelection()
-	InstanceSelectionProtocol.beginSelection(function(data)
-		if data.status ~= "selected" or data.path == nil or data.className == nil then
-			return
+local function beginInstanceSelection(flag: boolean?, flag2: boolean?) -- 1 equivalent call inferred from this helper
+	return InstanceSelectionProtocol.beginSelection(function(data)
+		if data.status == "selected" and data.path ~= nil and data.className ~= nil then
+			local instancePath = clientDataModelCollector.resolveInstancePath(data.path, data.className)
+
+			if instancePath ~= nil then
+				local playButtonStore = GetPlayButtonStore()
+				playButtonStore.setPendingResourceAttachment(LibraryTypes.toResourceAttachment({
+					path = instancePath,
+					displayName = data.displayName or instancePath,
+					className = data.className
+				}))
+
+				if flag ~= false then
+					playButtonStore.setIsActive(true)
+				end
+
+				return
+			end
 		end
 
-		local instancePath = clientDataModelCollector.resolveInstancePath(data.path, data.className)
-
-		if instancePath == nil then
-			return
+		if flag2 == true then
+			GetPlayButtonStore().setIsActive(true)
 		end
-
-		local playButtonStore = GetPlayButtonStore()
-		playButtonStore.setPendingResourceAttachment(LibraryTypes.toResourceAttachment({
-			path = instancePath,
-			displayName = data.displayName or instancePath,
-			className = data.className
-		}))
-
-		playButtonStore.setIsActive(true)
 	end)
+end
+
+local function ComposerPreviewShell(p)
+	local playButtonStore = GetPlayButtonStore()
+	local draftText = SignalsReact.useSignalState(playButtonStore.getComposerDraftText)
+	local v6 = SignalsReact.useSignalState(playButtonStore.getComposerAttachmentCount)
+	local useLocalization = Localization.Hooks.useLocalization
+	local attachmentCount
+
+	if v6 == 1 then
+		attachmentCount = LocalizationStrings.CHAT_COMPOSER_ATTACHMENT_COUNT_SINGULAR
+	else
+		attachmentCount = {
+			LocalizationStrings.CHAT_COMPOSER_ATTACHMENT_COUNT,
+			count = v6
+		}
+	end
+
+	local v7 = useLocalization({
+		attachmentCount = attachmentCount,
+		placeholder = LocalizationStrings.CHAT_COMPOSER_PLACEHOLDER
+	})
+
+	return p.renderShell(not p.isLibraryMode and {
+		draftText = draftText,
+		attachmentCount = v6,
+		attachmentCountText = v7.attachmentCount,
+		placeholder = v7.placeholder
+	} or nil)
 end
 
 local function ConnectedChatSheet(p)
@@ -134,6 +169,8 @@ local function ConnectedChatSheet(p)
 		v6 = useCaptureToChat(function()
 			playButtonStore.setIsActive(true)
 		end, p.takeCapture)
+	else
+		v6 = nil
 	end
 
 	local viewer = teamCreateUtils.isViewer()
@@ -162,6 +199,66 @@ local function ConnectedChatSheet(p)
 		playButtonStore.setIsActive(false)
 	end, { playButtonStore })
 
+	local fn
+	local fn2
+	local state, onComposerActivated
+
+	if FFlagBuildExperienceInGameShellComposer then
+		local setState
+		state, setState = React.useState(false)
+		React.useEffect(function()
+			if not isOpen then
+				setState(false)
+			end
+		end, { isOpen })
+
+		onComposerActivated = function()
+			setState(true)
+			playButtonStore.setIsActive(true)
+		end
+
+		if v and not viewer then
+			fn = function()
+				playButtonStore.setIsActive(false)
+
+				if not beginInstanceSelection(true, true) then -- inferred equivalent call
+					playButtonStore.setIsActive(true)
+				end
+			end
+			fn2 = function()
+				local v8 = false
+				local v9 = false
+				InstanceSelectionProtocol.beginSelection(function(data)
+					if data.status == "selected" and data.path ~= nil and data.className ~= nil then
+						local instancePath = clientDataModelCollector.resolveInstancePath(data.path, data.className)
+
+						if instancePath ~= nil then
+							local playButtonStore2 = GetPlayButtonStore()
+							playButtonStore2.setPendingResourceAttachment(LibraryTypes.toResourceAttachment({
+								path = instancePath,
+								displayName = data.displayName or instancePath,
+								className = data.className
+							}))
+
+							if v9 ~= false then
+								playButtonStore2.setIsActive(true)
+							end
+
+							return
+						end
+					end
+
+					if v8 == true then
+						GetPlayButtonStore().setIsActive(true)
+					end
+				end)
+			end
+		end
+	else
+		state = false
+		onComposerActivated = nil
+	end
+
 	local createElement = React.createElement
 	local v8
 
@@ -171,48 +268,89 @@ local function ConnectedChatSheet(p)
 		v8 = ChatSheet
 	end
 
+	local v9 = {
+		isOpen = isOpen,
+		onClose = onClose,
+		snapPoints = nil,
+		defaultSnapPointIndex = 1,
+		topBarPillMenuTarget = nil,
+		universeId = 0,
+		placeId = 0,
+		sessionId = 0,
+		captureToAttach = 0,
+		onCaptureAttached = 0,
+		onComposerTextChanged = 0,
+		onComposerAttachmentCountChanged = 0,
+		autoFocusComposer = 0,
+		onComposerSelectionActivated = 0,
+		onComposerCaptureActivated = 0
+	}
 	local snapPoints = if viewer then v4 else v5
+	v9.snapPoints = snapPoints
 
 	if not isOpen or viewer then
 		topBarPillMenuTarget = nil
 	end
 
+	v9.topBarPillMenuTarget = topBarPillMenuTarget
 	local universeId
 
 	if v7 then
 		universeId = v7.universeId
 	end
 
+	v9.universeId = universeId
 	local placeId
 
 	if v7 then
 		placeId = v7.placeId
 	end
 
+	v9.placeId = placeId
+	v9.sessionId = sessionId
 	local captureToAttach
 
 	if v6 ~= nil then
 		captureToAttach = v6.captureToAttach
 	end
 
+	v9.captureToAttach = captureToAttach
 	local onCaptureAttached
 
 	if v6 ~= nil then
 		onCaptureAttached = v6.onCaptureAttached
 	end
 
-	local element = createElement(v8, {
-		isOpen = isOpen,
-		onClose = onClose,
-		snapPoints = snapPoints,
-		defaultSnapPointIndex = 1,
-		topBarPillMenuTarget = topBarPillMenuTarget,
-		universeId = universeId,
-		placeId = placeId,
-		sessionId = sessionId,
-		captureToAttach = captureToAttach,
-		onCaptureAttached = onCaptureAttached
-	})
+	v9.onCaptureAttached = onCaptureAttached
+	local onComposerTextChanged
+
+	if FFlagBuildExperienceInGameShellComposer then
+		onComposerTextChanged = playButtonStore.setComposerDraftText
+	end
+
+	v9.onComposerTextChanged = onComposerTextChanged
+	local onComposerAttachmentCountChanged
+
+	if FFlagBuildExperienceInGameShellComposer then
+		onComposerAttachmentCountChanged = playButtonStore.setComposerAttachmentCount
+	end
+
+	v9.onComposerAttachmentCountChanged = onComposerAttachmentCountChanged
+
+	if not FFlagBuildExperienceInGameShellComposer then
+		state = nil
+	end
+
+	v9.autoFocusComposer = state
+	v9.onComposerSelectionActivated = fn
+	local onComposerCaptureActivated
+
+	if FFlagBuildExperienceInGameShellComposer and v6 ~= nil and not viewer then
+		onComposerCaptureActivated = v6.onAutoAttachCaptureActivated
+	end
+
+	v9.onComposerCaptureActivated = onComposerCaptureActivated
+	local element = createElement(v8, v9)
 
 	if not FFlagBuildExperienceInGameShell then
 		return element
@@ -227,39 +365,63 @@ local function ConnectedChatSheet(p)
 		end)
 	end, { displayStore })
 
+	local function renderShell(composer)
+		local createElement2 = React.createElement
+		local v10 = {
+			composer = composer,
+			isVisible = isVisible,
+			isLibraryMode = viewer,
+			onActivated = function()
+				playButtonStore.setIsActive(true)
+			end,
+			onComposerActivated = onComposerActivated,
+			onComposerCaptureActivated = 0,
+			onComposerSelectionActivated = 0,
+			onCaptureActivated = 0,
+			onInsetsChanged = 0,
+			onSelectionActivated = 0
+		}
+		local onComposerCaptureActivated2
+
+		if FFlagBuildExperienceInGameShellComposer and v6 ~= nil then
+			onComposerCaptureActivated2 = v6.onAutoAttachCaptureActivated
+		end
+
+		v10.onComposerCaptureActivated = onComposerCaptureActivated2
+
+		v10.onComposerSelectionActivated = fn2
+		local onCaptureActivated
+
+		if v6 ~= nil then
+			onCaptureActivated = v6.onCaptureActivated
+		end
+
+		v10.onCaptureActivated = onCaptureActivated
+		v10.onInsetsChanged = onInsetsChanged
+		local onSelectionActivated
+
+		if v and not viewer then
+			onSelectionActivated = beginInstanceSelection
+		end
+
+		v10.onSelectionActivated = onSelectionActivated
+		return createElement2(InGameBuildShell, v10)
+	end
+
 	local createElement2 = React.createElement
 	local fragment = React.Fragment
+	local shell
 
-	local createElement3 = React.createElement
-	local v9 = {
-		isVisible = isVisible,
-		isLibraryMode = viewer,
-		onActivated = function()
-			playButtonStore.setIsActive(true)
-		end,
-		onCaptureActivated = 0,
-		onInsetsChanged = 0,
-		onSelectionActivated = 0
-	}
-	local onCaptureActivated
-
-	if v6 ~= nil then
-		onCaptureActivated = v6.onCaptureActivated
+	if FFlagBuildExperienceInGameShellComposer then
+		shell = React.createElement(ComposerPreviewShell, {
+			isLibraryMode = viewer,
+			renderShell = renderShell
+		})
+	else
+		shell = renderShell(nil)
 	end
 
-	v9.onCaptureActivated = onCaptureActivated
-	v9.onInsetsChanged = onInsetsChanged
-	local onSelectionActivated
-
-	if v and not viewer then
-		onSelectionActivated = beginInstanceSelection
-	end
-
-	v9.onSelectionActivated = onSelectionActivated
-	return createElement2(fragment, nil, {
-		ChatSheet = element,
-		Shell = createElement3(InGameBuildShell, v9)
-	})
+	return createElement2(fragment, nil, { ChatSheet = element, Shell = shell })
 end
 
 local lazyComponent = RoactUtils.Components.createLazyComponent(function()

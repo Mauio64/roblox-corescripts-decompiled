@@ -1,5 +1,5 @@
 local parent = script.Parent.Parent
-require(parent.ChatUIPrimitives)
+local ChatUIPrimitives = require(parent.ChatUIPrimitives)
 
 local _ = { Pending = "pending", Failed = "failed" }
 
@@ -7,6 +7,12 @@ local HttpService = game:GetService("HttpService")
 local SharedFlags = require(parent.SharedFlags)
 local getFFlagExpChatProtectedChatInternalAPIs = SharedFlags.getFFlagExpChatProtectedChatInternalAPIs
 local getTextAndTranslation = require(script.Parent.getTextAndTranslation)
+local FFlagExpChatTCWMessageList = require(script.Parent.Flags.FFlagExpChatTCWMessageList)
+local FFlagExpChatMessageListFinishIntervals = ChatUIPrimitives.Flags.FFlagExpChatMessageListFinishIntervals
+
+local function isRobloxSystemMetadata(metadata: string?): boolean -- 1 equivalent call inferred from this helper
+	return metadata ~= nil and string.sub(metadata, 1, 7) == "Roblox."
+end
 
 local function createUserMessage(data)
 	return {
@@ -54,13 +60,6 @@ function Message.createExperienceSystemMessage(content: string, p: string?, icon
 end
 
 function Message.createSystemMessageFromTextChatMessage(textChatMessageInstance)
-	local systemMessageFromTextChatMessage = {
-		messageId = textChatMessageInstance.MessageId,
-		messageType = "system-roblox",
-		content = 0,
-		timestamp = 0,
-		textChatMessageInstance = 0
-	}
 	local content
 
 	if getFFlagExpChatProtectedChatInternalAPIs() then
@@ -69,10 +68,27 @@ function Message.createSystemMessageFromTextChatMessage(textChatMessageInstance)
 		content = textChatMessageInstance.Text
 	end
 
-	systemMessageFromTextChatMessage.content = content
-	systemMessageFromTextChatMessage.timestamp = textChatMessageInstance.Timestamp
-	systemMessageFromTextChatMessage.textChatMessageInstance = textChatMessageInstance
-	return systemMessageFromTextChatMessage
+	if
+		FFlagExpChatTCWMessageList
+		and FFlagExpChatMessageListFinishIntervals
+		and not isRobloxSystemMetadata(textChatMessageInstance.Metadata) -- inferred equivalent call
+	then
+		return {
+			messageId = textChatMessageInstance.MessageId,
+			messageType = "system-experience",
+			content = content,
+			timestamp = textChatMessageInstance.Timestamp,
+			textChatMessageInstance = textChatMessageInstance
+		}
+	end
+
+	return {
+		messageId = textChatMessageInstance.MessageId,
+		messageType = "system-roblox",
+		content = content,
+		timestamp = textChatMessageInstance.Timestamp,
+		textChatMessageInstance = textChatMessageInstance
+	}
 end
 
 Message.createUserMessage = createUserMessage

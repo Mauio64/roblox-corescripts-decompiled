@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsCalling/FriendsCalling/Flags/FFlagFriendsCallingCallPip")
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/PopLatencyOverlay/PopLatencyOverlay"))

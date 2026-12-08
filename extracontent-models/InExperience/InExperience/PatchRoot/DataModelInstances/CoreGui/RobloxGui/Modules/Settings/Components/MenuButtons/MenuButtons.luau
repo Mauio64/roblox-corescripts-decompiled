@@ -23,13 +23,10 @@ local useLastInput = Responsive.useLastInput
 
 local View = Foundation.View
 
-local FIntRelocateMobileMenuButtonsVariant = require(RobloxGui.Modules.Settings.Flags.FIntRelocateMobileMenuButtonsVariant)
 local FFlagAddTraversalHistoryReactMenuButtons = require(RobloxGui.Modules.Settings.Flags.FFlagAddTraversalHistoryReactMenuButtons)
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagGamepadIconSupportCheck = SharedFlags.FFlagGamepadIconSupportCheck
-
-local defineFastFlag = game:DefineFastFlag("MenuButtonsDisconnectGamepadConnected", false)
-local defineFastFlag2 = game:DefineFastFlag("MenuButtonsUseGreyResumeButton", false)
+local defineFastFlag = game:DefineFastFlag("MenuButtonsUseGreyResumeButton", false)
 local FFlagIEMFocusNavSupportNewButtons = require(RobloxGui.Modules.Settings.Flags.FFlagIEMFocusNavSupportNewButtons)
 
 local function createMenuButtons(list, lastInput: string, state: boolean)
@@ -195,33 +192,19 @@ local function MenuButtons(props)
 				gamepadButtonImage = gamepadButtonImage3,
 				setGamepadButtonImage = setGamepadButtonImage3
 			},
-			isEmphasized = 0,
-			getIsDisabled = 0,
-			onActivated = 0,
-			hotkeyFunc = 0,
-			hotkeys = 0,
+			isEmphasized = not defineFastFlag,
+			getIsDisabled = function(): boolean
+				return false
+			end,
+			onActivated = function()
+				props.onResume(Constants.AnalyticsMenuButtonSource)
+			end,
+			hotkeyFunc = function()
+				props.onResume(Constants.AnalyticsMenuHotkeySource)
+			end,
+			hotkeys = { Enum.KeyCode.ButtonB, Enum.KeyCode.ButtonStart },
 			buttonRef = 0
 		}
-		local isEmphasized
-
-		if defineFastFlag2 then
-			isEmphasized = false
-		else
-			isEmphasized = FIntRelocateMobileMenuButtonsVariant ~= 1
-		end
-
-		v4.isEmphasized = isEmphasized
-		function v4.getIsDisabled(): boolean
-			return false
-		end
-
-		function v4.onActivated()
-			props.onResume(Constants.AnalyticsMenuButtonSource)
-		end
-		function v4.hotkeyFunc()
-			props.onResume(Constants.AnalyticsMenuHotkeySource)
-		end
-		v4.hotkeys = { Enum.KeyCode.ButtonB, Enum.KeyCode.ButtonStart }
 		local buttonRef
 
 		if FFlagIEMFocusNavSupportNewButtons then
@@ -303,9 +286,7 @@ local function MenuButtons(props)
 		end)
 
 		return function()
-			if defineFastFlag then
-				gamepadConnectedConnection:Disconnect()
-			end
+			gamepadConnectedConnection:Disconnect()
 		end
 	end, { v6 })
 

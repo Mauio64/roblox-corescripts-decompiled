@@ -13,7 +13,7 @@ local SharedFlags = require(parent.SharedFlags)
 
 local FFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow = SharedFlags.FFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow
 
-local FFlagEnablePurchasePayloadInExperienceShop = SharedFlags.FFlagEnablePurchasePayloadInExperienceShop
+local EngineFeatureEnablePurchasePayload = SharedFlags.EngineFeatureEnablePurchasePayload
 
 local FFlagEnablePriceChangedErrorHandling = require(PurchasePrompt.Flags.FFlagEnablePriceChangedErrorHandling)
 
@@ -24,7 +24,7 @@ local function performPurchase(p, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12,
 		p11 = nil
 	end
 
-	if not FFlagEnablePurchasePayloadInExperienceShop then
+	if not EngineFeatureEnablePurchasePayload then
 		p12 = nil
 	end
 

@@ -21,7 +21,6 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCor
 
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SharedFlags")
 local fFlagLuaAppMediaGalleryGamepadSupport = SharedFlags.FFlagLuaAppMediaGalleryGamepadSupport
-local fFlagSduiCommunitySectionSupport = SharedFlags.FFlagSduiCommunitySectionSupport
 local fFlagLuaAppEdpKeepFullPageOnPortraitRotation = SharedFlags.FFlagLuaAppEdpKeepFullPageOnPortraitRotation
 local fFlagSduiMarketplaceCatalogCategorySupport = SharedFlags.FFlagSduiMarketplaceCatalogCategorySupport
 local fFlagSduiMarketplaceCatalogSortSupport = SharedFlags.FFlagSduiMarketplaceCatalogSortSupport
@@ -30,7 +29,6 @@ local fFlagSduiAddCollectibleItemDataHydration = SharedFlags.FFlagSduiAddCollect
 local fFlagSduiLeaderboardComponent = SharedFlags.FFlagSduiLeaderboardComponent
 local fFlagSduiCapabilityBindings = SharedFlags.FFlagSduiCapabilityBindings
 local fFlagSduiSupportRatingNoPercent = SharedFlags.FFlagSduiSupportRatingNoPercent
-local fFlagSduiNotificationBadgeHydration = SharedFlags.FFlagSduiNotificationBadgeHydration
 
 local FFlagSduiAddMarketplaceItemFavoriteHydration = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiCoreSystem/SduiCoreSystem/FFlagSduiAddMarketplaceItemFavoriteHydration")
 local fFlagSduiBuyRobuxHydration = SharedFlags.FFlagSduiBuyRobuxHydration
@@ -188,14 +186,6 @@ local function updateVoteCountsFromUniverses(universe)
 	end
 end
 
-local function updateCommunityInfoStore(p2)
-	DataHydration.Community.getCommunityInfoStore(false).updateCommunityInfos(p2)
-end
-
-local function updateCommunityUserMembershipStore(p2)
-	DataHydration.CommunityUserMembership.getCommunityUserMembershipStore(false).updateMemberships(p2)
-end
-
 local function updateGroupInfoStore(p2)
 	DataHydration.Group.getGroupInfoStore(false).updateGroupInfos(p2)
 end
@@ -347,16 +337,6 @@ local function getDataObjectSignal(p2, list, p3, p4)
 				return DataHydration.Group.getGroupInfoStore(false).getGroupInfo(p3)
 			end
 
-			if fFlagSduiCommunitySectionSupport then
-				if p2 == SduiDataBindingContentType.community then
-					return DataHydration.Community.getCommunityInfoStore(false).getCommunityInfo(p3)
-				end
-
-				if p2 == SduiDataBindingContentType.communityUserMembership then
-					return DataHydration.CommunityUserMembership.getCommunityUserMembershipStore(false).getMembership(p3)
-				end
-			end
-
 			if p2 == "gamePass" then
 				return DataHydration.Game.getGamePassStore(false).getGamePassInfo((tostring(p3)))
 			end
@@ -423,9 +403,7 @@ local function getDataObjectSignal(p2, list, p3, p4)
 				return DataHydration.Game.getGameDeveloperProductStore(false).getGameDeveloperProductInfo((tostring(p3)))
 			elseif p2 == "gameSubscription" then
 				return DataHydration.Game.getGameSubscriptionStore(false).getGameSubscriptionInfo((tostring(p3)))
-			end
-
-			if fFlagSduiNotificationBadgeHydration and p2 == "notificationBadge" then
+			elseif p2 == "notificationBadge" then
 				return DataHydration.NotificationBadge.getNotificationBadgeStore(false).getNotificationBadge((tostring(p3)))
 			end
 
@@ -621,43 +599,41 @@ local function resolveUniverseField(p2, list, p3, p4, p5)
 	return nil, dataStatus.NotReady
 end
 
-local v6 = {}
-v6.badge = getDataHydrationField
-v6.creator = getDataHydrationField
-v6.universe = resolveUniverseField
-v6.ageRecommendation = getDataHydrationField
-v6.mediaAsset = getDataHydrationField
-v6.socialLink = getDataHydrationField
-v6.event = getDataHydrationField
-v6.marketplaceCatalogCategory = if fFlagSduiMarketplaceCatalogCategorySupport then getDataHydrationField else nil
-v6.marketplaceCatalogSort = if fFlagSduiMarketplaceCatalogSortSupport then getDataHydrationField else nil
-v6.marketplaceAsset = if fFlagSduiAddMarketplaceEntityDataHydration then getDataHydrationField else nil
-v6.marketplaceBundle = if fFlagSduiAddMarketplaceEntityDataHydration then getDataHydrationField else nil
-v6.marketplaceLook = if fFlagSduiAddMarketplaceEntityDataHydration then getDataHydrationField else nil
-v6.marketplaceAssetUserFavorite = if FFlagSduiAddMarketplaceItemFavoriteHydration then getDataHydrationField else nil
-v6.marketplaceBundleUserFavorite = if FFlagSduiAddMarketplaceItemFavoriteHydration then getDataHydrationField else nil
-v6.collectibleItem = if fFlagSduiAddCollectibleItemDataHydration then getDataHydrationField else nil
-v6.leaderboardStats = if fFlagSduiLeaderboardComponent then getDataHydrationField else nil
-v6.song = getDataHydrationField
-v6.gamePass = getDataHydrationField
-v6.gamePassVote = if fFlagSduiToggleGamePassVote then getDataHydrationField else nil
-v6.gameDeveloperProduct = getDataHydrationField
-v6.gameSubscription = getDataHydrationField
-v6.playability = getDataHydrationField
-v6.universeUserVote = getDataHydrationField
-v6.universeUserFavorite = getDataHydrationField
-v6.universeUserFollow = getDataHydrationField
-v6.universeUserVoteFeedbackMetadata = getDataHydrationField
-v6.userProfile = DataHydration.UserProfile and DataHydration.UserProfile.resolveField
-local v17 = if fFlagSduiCommunitySectionSupport or fFlagEnableGroupSidebarSdui then getDataHydrationField else nil
-v6.community = v17
-
-v6.communityUserMembership = if fFlagSduiCommunitySectionSupport then getDataHydrationField else nil
-v6.notificationBadge = if fFlagSduiNotificationBadgeHydration then getDataHydrationField else nil
-v6.buyRobuxOneTimeProduct = if fFlagSduiBuyRobuxHydration then getDataHydrationField else nil
-v6.buyRobuxSubscriptionProduct = if fFlagSduiBuyRobuxHydration then getDataHydrationField else nil
-v6.buyRobuxPendingTransfer = if fFlagSduiBuyRobuxHydration then getDataHydrationField else nil
-v6.buyRobuxBonusItem = if fFlagSduiBuyRobuxHydration then getDataHydrationField else nil
+local v6 = {
+	badge = getDataHydrationField,
+	creator = getDataHydrationField,
+	universe = resolveUniverseField,
+	ageRecommendation = getDataHydrationField,
+	mediaAsset = getDataHydrationField,
+	socialLink = getDataHydrationField,
+	event = getDataHydrationField,
+	marketplaceCatalogCategory = if fFlagSduiMarketplaceCatalogCategorySupport then getDataHydrationField else nil,
+	marketplaceCatalogSort = if fFlagSduiMarketplaceCatalogSortSupport then getDataHydrationField else nil,
+	marketplaceAsset = if fFlagSduiAddMarketplaceEntityDataHydration then getDataHydrationField else nil,
+	marketplaceBundle = if fFlagSduiAddMarketplaceEntityDataHydration then getDataHydrationField else nil,
+	marketplaceLook = if fFlagSduiAddMarketplaceEntityDataHydration then getDataHydrationField else nil,
+	marketplaceAssetUserFavorite = if FFlagSduiAddMarketplaceItemFavoriteHydration then getDataHydrationField else nil,
+	marketplaceBundleUserFavorite = if FFlagSduiAddMarketplaceItemFavoriteHydration then getDataHydrationField else nil,
+	collectibleItem = if fFlagSduiAddCollectibleItemDataHydration then getDataHydrationField else nil,
+	leaderboardStats = if fFlagSduiLeaderboardComponent then getDataHydrationField else nil,
+	song = getDataHydrationField,
+	gamePass = getDataHydrationField,
+	gamePassVote = if fFlagSduiToggleGamePassVote then getDataHydrationField else nil,
+	gameDeveloperProduct = getDataHydrationField,
+	gameSubscription = getDataHydrationField,
+	playability = getDataHydrationField,
+	universeUserVote = getDataHydrationField,
+	universeUserFavorite = getDataHydrationField,
+	universeUserFollow = getDataHydrationField,
+	universeUserVoteFeedbackMetadata = getDataHydrationField,
+	userProfile = DataHydration.UserProfile and DataHydration.UserProfile.resolveField,
+	community = if fFlagEnableGroupSidebarSdui then getDataHydrationField else nil,
+	notificationBadge = getDataHydrationField,
+	buyRobuxOneTimeProduct = if fFlagSduiBuyRobuxHydration then getDataHydrationField else nil,
+	buyRobuxSubscriptionProduct = if fFlagSduiBuyRobuxHydration then getDataHydrationField else nil,
+	buyRobuxPendingTransfer = if fFlagSduiBuyRobuxHydration then getDataHydrationField else nil,
+	buyRobuxBonusItem = if fFlagSduiBuyRobuxHydration then getDataHydrationField else nil
+}
 return {
 	updateDataStores = function(data)
 		if data.badge then
@@ -709,18 +685,6 @@ return {
 
 		if data.userProfile then
 			DataHydration.UserProfile.updateFromHydration(data.userProfile)
-		end
-
-		if fFlagSduiCommunitySectionSupport then
-			if data.community then
-				local community = data.community
-				DataHydration.Community.getCommunityInfoStore(false).updateCommunityInfos(community)
-			end
-
-			if data.communityUserMembership then
-				local communityUserMembership = data.communityUserMembership
-				DataHydration.CommunityUserMembership.getCommunityUserMembershipStore(false).updateMemberships(communityUserMembership)
-			end
 		end
 
 		if fFlagEnableGroupSidebarSdui and data.community then
@@ -805,7 +769,7 @@ return {
 			DataHydration.Game.getGameSubscriptionStore(false).updateGameSubscriptionInfos(gameSubscription)
 		end
 
-		if fFlagSduiNotificationBadgeHydration and data.notificationBadge then
+		if data.notificationBadge then
 			local notificationBadge = data.notificationBadge
 			DataHydration.NotificationBadge.getNotificationBadgeStore(false).updateNotificationBadges(notificationBadge)
 		end
@@ -820,13 +784,13 @@ return {
 			return nil, nil
 		end
 
-		local v24 = v6[p2]
+		local v22 = v6[p2]
 
-		if v24 == nil then
+		if v22 == nil then
 			return nil, nil
 		end
 
-		return v24(p2, list, p3, p4, p5)
+		return v22(p2, list, p3, p4, p5)
 	end,
 	calculateBadgeDerivedField = calculateBadgeDerivedField,
 	calculateUniverseDerivedField = calculateUniverseDerivedField,

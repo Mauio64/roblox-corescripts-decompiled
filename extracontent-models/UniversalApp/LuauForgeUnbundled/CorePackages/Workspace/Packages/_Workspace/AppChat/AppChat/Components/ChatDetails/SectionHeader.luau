@@ -12,7 +12,7 @@ local v5 = {
 	style = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/SocialLibraries").Components.TestStyle
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hOk_SectionHeader(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hXu_SectionHeader(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 
 	local style = joined.style
@@ -44,4 +44,4 @@ function LUAUFORGE_MODULE_GLOBALS_hOk_SectionHeader(p2)
 	})
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hOk_SectionHeader)
+return memo(LUAUWEAVE_MODULE_GLOBALS_hXu_SectionHeader)

@@ -4,13 +4,17 @@ local parent = BuildExperience.Parent
 local Foundation = require(parent.Foundation)
 local React = require(parent.React)
 require(parent.DataHydration.CreatorAgentChat)
+local Localization = require(parent.Localization)
+local useLocalization = Localization.Hooks.useLocalization
 
 require(BuildExperience.Components.Analytics.StatsCard.StatsCard)
 local StatsCardContainer = require(BuildExperience.Components.Analytics.StatsCardContainer)
 local PastCampaignsList = require(script.Parent.PastCampaignsList)
 require(script.Parent.PastCampaignRow)
 local CreateAdCampaignSheetContainer = require(script.Parent.CreateAdCampaignSheet.CreateAdCampaignSheetContainer)
+local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 local FFlagBuildAdsManagerUniverseUrl = require(BuildExperience.Flags.FFlagBuildAdsManagerUniverseUrl)
+local FFlagBuildAdsDataDelayDisclaimer = require(BuildExperience.Flags.FFlagBuildAdsDataDelayDisclaimer)
 
 local Icon = Foundation.Icon
 local Text = Foundation.Text
@@ -161,6 +165,13 @@ end
 
 local function AdsStatsView(props)
 	local testId = props.testId or "AdsStatsView"
+	local v
+
+	if FFlagBuildAdsDataDelayDisclaimer then
+		v = useLocalization({
+			dataDelayDisclaimer = LocalizationStrings.ADS_STATS_DATA_DELAY_DISCLAIMER
+		})
+	end
 
 	local createElement = React.createElement
 	local universeId
@@ -202,10 +213,10 @@ local function AdsStatsView(props)
 		})
 	elseif props.hasCampaigns then
 		if #props.activeCampaigns > 0 then
-			local v = {}
+			local v2 = {}
 
 			for k, activeCampaign in props.activeCampaigns do
-				v[activeCampaign.id] = renderActiveCampaign(activeCampaign, k, testId)
+				v2[activeCampaign.id] = renderActiveCampaign(activeCampaign, k, testId)
 			end
 
 			children.ActiveCampaigns = React.createElement(
@@ -215,7 +226,23 @@ local function AdsStatsView(props)
 					tag = "col gap-large size-full-0 auto-y",
 					testId = `{testId}-active-campaigns`
 				},
-				v
+				v2
+			)
+		end
+
+		if v ~= nil and children.ActiveCampaigns ~= nil then
+			children.ActiveCampaigns = React.createElement(
+				View,
+				{ LayoutOrder = 1, tag = "col gap-medium size-full-0 auto-y" },
+				{
+					Campaigns = children.ActiveCampaigns,
+					DataDelayDisclaimer = React.createElement(Text, {
+						LayoutOrder = 2,
+						Text = v.dataDelayDisclaimer,
+						tag = "size-full-0 auto-y text-caption-small text-wrap text-align-x-left content-default",
+						testId = `{testId}-data-delay-disclaimer`
+					})
+				}
 			)
 		end
 

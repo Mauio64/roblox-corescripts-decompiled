@@ -138,7 +138,8 @@ local function useLibraryChatSheetViewModel(data)
 			modelPicker,
 			universeId,
 			data.placeId or currentExperienceProject.placeId,
-			data.sessionId
+			data.sessionId,
+			v
 		)
 	end
 

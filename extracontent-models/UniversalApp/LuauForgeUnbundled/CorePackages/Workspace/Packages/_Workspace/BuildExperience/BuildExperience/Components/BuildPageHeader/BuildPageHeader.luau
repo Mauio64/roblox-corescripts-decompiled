@@ -7,7 +7,6 @@ local UIBlox = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildEx
 local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Localization").Hooks.useLocalization
 local LocalizationStrings = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/LocalizationStrings")
 local fFlagEnableHomeRobloxLogo = SharedFlags.FFlagEnableHomeRobloxLogo
-local FFlagAppThemeHalloween2026BuildBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagAppThemeHalloween2026BuildBackground")
 local FFlagBuildUpdatedSearchUXForGA = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildUpdatedSearchUXForGA")
 local useThemeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/ThemeBackground").useThemeBackground
 
@@ -24,7 +23,7 @@ local useTokens = Foundation.Hooks.useTokens
 
 local flyoutSidePanelIXP = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/SharedExperimentDefinition").FlyoutSidePanelIXP
 local flyoutLeftHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/FlyoutSidePanel").Components.FlyoutLeftHeader
-local module10 = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/SearchBar/SearchBarContainer")
+local module9 = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/SearchBar/SearchBarContainer")
 local useBuildPageHeaderSearch = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/BuildPageHeader/useBuildPageHeaderSearch")
 local GetSearchQueryStore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetSearchQueryStore")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetSearchQueryStore/createSearchQueryStore")
@@ -81,7 +80,7 @@ local function HeaderSearch(p2)
 				tag = "row align-y-center shrink"
 			},
 			{
-				SearchBar = React.createElement(module10, {
+				SearchBar = React.createElement(module9, {
 					clear = searchQueryStore.clear,
 					onDismiss = searchQueryStore.endSearch,
 					onFocusGained = searchQueryStore.beginSearch,
@@ -153,7 +152,7 @@ local function CompactHeaderSearch(p2)
 			LayoutOrder = 2,
 			tag = "fill auto-y"
 		}, {
-			SearchBar = React.createElement(module10, {
+			SearchBar = React.createElement(module9, {
 				clear = searchQueryStore.clear,
 				onFocusGained = searchQueryStore.beginSearch,
 				placeholder = v6.searchbarPlaceholder,
@@ -167,9 +166,7 @@ end
 
 local function BuildPageHeader(props)
 	local title = useLocalization({ title = LocalizationStrings.BUILD_HEADER_TITLE }).title
-
-	local v5 = if FFlagAppThemeHalloween2026BuildBackground then useThemeBackground() ~= nil else false
-
+	local v5 = useThemeBackground() ~= nil
 	local flyoutSidePanelEnabled = flyoutSidePanelIXP.isFlyoutSidePanelEnabled()
 	local searchQueryStore = props.searchQueryStore or GetSearchQueryStore()
 	local displayStore = Display.GetDisplayStore(false)

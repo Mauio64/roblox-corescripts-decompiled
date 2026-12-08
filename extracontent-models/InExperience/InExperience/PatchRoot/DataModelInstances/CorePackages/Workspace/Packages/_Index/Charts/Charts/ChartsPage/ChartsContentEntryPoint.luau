@@ -9,9 +9,6 @@ local SduiSharedUtilities = require(parent.SduiSharedUtilities)
 local AppComposition = require(parent.AppComposition)
 local CompositionTags = AppComposition.CompositionTags
 
-local SharedFlags = require(parent.SharedFlags)
-local FFlagAppThemeHalloween2026HomeBackground = SharedFlags.FFlagAppThemeHalloween2026HomeBackground
-
 local SduiPageEntryPoint = SduiSharedUtilities.SduiPageEntryPoint
 local SduiSurfaceLoadTimeTracker = SduiSharedUtilities.SduiSurfaceLoadTimeTracker
 local getSduiClientPageScope = SduiSharedUtilities.getSduiClientPageScope
@@ -61,8 +58,7 @@ local function ChartsContentEntryPoint(props)
 		return fetchChartsPage(loadTimerWithSurfaceLoadTime, true)
 	end, { configKey })
 
-	local createElement = React.createElement
-	local v2 = {
+	return React.createElement(SduiPageEntryPoint, {
 		appPage = AppPage.Games,
 		configKey = configKey,
 		pageTimer = pageTimer,
@@ -74,24 +70,9 @@ local function ChartsContentEntryPoint(props)
 		pageTopPadding = props.pageTopPadding,
 		feedTopMargin = props.feedTopMargin,
 		scrollAway = props.scrollAway,
-		backgroundStyle = 0,
-		feedBackgroundStyle = 0
-	}
-	local backgroundStyle
-
-	if FFlagAppThemeHalloween2026HomeBackground then
-		backgroundStyle = props.backgroundStyle
-	end
-
-	v2.backgroundStyle = backgroundStyle
-	local feedBackgroundStyle
-
-	if FFlagAppThemeHalloween2026HomeBackground then
+		backgroundStyle = props.backgroundStyle,
 		feedBackgroundStyle = props.backgroundStyle
-	end
-
-	v2.feedBackgroundStyle = feedBackgroundStyle
-	return createElement(SduiPageEntryPoint, v2)
+	})
 end
 
 return React.memo(ChartsContentEntryPoint)

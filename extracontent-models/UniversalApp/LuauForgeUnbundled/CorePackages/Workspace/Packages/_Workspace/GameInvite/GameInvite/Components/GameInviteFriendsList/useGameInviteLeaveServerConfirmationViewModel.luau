@@ -5,6 +5,9 @@ local InputHandlers = require("@game/CorePackages/Workspace/Packages/_Workspace/
 require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/ReactFocusNavigation")
 local useGetPresenceByUserId = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/FriendsCommon").Hooks.useGetPresenceByUserId
 
+local FFlagGameInviteHidePresenceInOtherExperience = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/Flags/FFlagGameInviteHidePresenceInOtherExperience")
+local NotificationsCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/NotificationsCommon")
+local isInCurrentExperience = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/utils/isInCurrentExperience")
 local isInThisServer = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/utils/isInThisServer")
 require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/Components/GameInviteFriendsList/joinFriendFromExperience")
 
@@ -15,6 +18,16 @@ local inGame = DataHydration.Presence.PresenceEnums.PresenceType.InGame
 local v5 = { skipFetch = true }
 
 local function getJoinTarget(userId, data)
+	local isGameInviteJoinForPioneerEnabled = NotificationsCommon.isGameInviteJoinForPioneerEnabled
+
+	if
+		FFlagGameInviteHidePresenceInOtherExperience
+		and isGameInviteJoinForPioneerEnabled
+		and (data == nil or data.gameId == "" or not isInCurrentExperience(data))
+	then
+		return nil
+	end
+
 	if
 		data == nil
 		or data.userPresenceType ~= inGame

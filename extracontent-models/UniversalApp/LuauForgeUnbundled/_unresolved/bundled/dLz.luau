@@ -1,1 +1,15 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/Loggers/Loggers"))
+local CorePackages = game:GetService("CorePackages")
+local Cryo = require(CorePackages.Packages.Cryo)
+local module = require("@luauforge/bundled/dLA")
+
+return function(options, data)
+	local v5 = options or {}
+
+	if data.type ~= module.name then
+		return v5
+	end
+
+	v5 = Cryo.Dictionary.join(v5, { [data.universeId] = data.developerProducts })
+
+	return v5
+end

@@ -45,7 +45,7 @@ local function scrollTo(state, p2)
 	end
 end
 
-function LUAUFORGE_MODULE_GLOBALS_ahh_useDefaultFocusNavigationBindings(p2)
+function LUAUWEAVE_MODULE_GLOBALS_zS_useDefaultFocusNavigationBindings(p2)
 	local v5 = useNavigation()
 	local textBox = useRegistryEntry(FocusNavigableSurfaceIdentifierEnum.SearchBar)
 	local v6 = useFocusRegistryEntry(FocusNavigableSurfaceIdentifierEnum.SearchBar)
@@ -151,4 +151,4 @@ function LUAUFORGE_MODULE_GLOBALS_ahh_useDefaultFocusNavigationBindings(p2)
 	return (ReactFocusNavigation.useEventHandlerMap(v13, v12))
 end
 
-return LUAUFORGE_MODULE_GLOBALS_ahh_useDefaultFocusNavigationBindings
+return LUAUWEAVE_MODULE_GLOBALS_zS_useDefaultFocusNavigationBindings

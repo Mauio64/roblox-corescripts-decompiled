@@ -22,7 +22,6 @@ local useLocalization = Localization.Hooks.useLocalization
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableInExperienceOfferExpiryBadge = SharedFlags.FFlagEnableInExperienceOfferExpiryBadge
-local defineFastFlag = game:DefineFastFlag("UpdateOfferExpiryBadgeBoxShape", false)
 
 local function OfferCheckboxRow(props)
 	local v = useTokens()
@@ -59,8 +58,7 @@ local function OfferCheckboxRow(props)
 	local expiryBadge
 
 	if FFlagEnableInExperienceOfferExpiryBadge and v2 ~= nil then
-		local createElement2 = React.createElement
-		local v6 = {
+		expiryBadge = React.createElement(Badge, {
 			LayoutOrder = layoutOrder + 1,
 			icon = {
 				name = BuilderIcons.Icon.Clock,
@@ -69,16 +67,8 @@ local function OfferCheckboxRow(props)
 			},
 			text = v3.endTime,
 			variant = BadgeVariant.Standard,
-			shape = 0
-		}
-		local shape
-
-		if defineFastFlag then
 			shape = BadgeShape.Box
-		end
-
-		v6.shape = shape
-		expiryBadge = createElement2(Badge, v6)
+		})
 	end
 
 	v5.ExpiryBadge = expiryBadge

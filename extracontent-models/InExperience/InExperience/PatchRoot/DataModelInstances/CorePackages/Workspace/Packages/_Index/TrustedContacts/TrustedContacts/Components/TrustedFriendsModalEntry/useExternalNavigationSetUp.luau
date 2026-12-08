@@ -17,6 +17,8 @@ local RoactUtils = require(parent.RoactUtils)
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local WebViewUtils = require(parent.WebViewUtils)
 local useOpenWebView = WebViewUtils.useOpenWebView
+local Localization = require(parent.Localization)
+local useLocalization = Localization.Hooks.useLocalization
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
 local navigationCommands
@@ -37,14 +39,77 @@ local UpsellComponent = SocialUpsell.Analytics.Enum.UpsellComponent
 local defineFastFlag = game:DefineFastFlag("TCOpenAmpInGame", false)
 
 local FFlagEnableTrustedFriendsWizardVPCPrologue = require(TrustedContacts.Flags.FFlagEnableTrustedFriendsWizardVPCPrologue)
+local FFlagLuaAppTrustedContactsVpcUseUfo = require(TrustedContacts.Flags.FFlagLuaAppTrustedContactsVpcUseUfo)
 
 require(TrustedContacts.Common.Types)
 
-local function useExternalNavigationSetUp(p)
-	local v = useDispatch()
+local v = { Cancel = true, Back = true, Close = true, Acknowledge = true }
+local v2 = { Error = true, RateLimited = true, Failure = true }
 
-	local v2 = game.GameId ~= 0
-	local v3 = useSocialUpsellOverlayController(v2)
+local function useOpenVpc(callback)
+	local v3 = AmpUpsell.useVpcLauncher()
+	local somethingIsWrong = useLocalization({
+		somethingIsWrong = "Feature.Toast.NetworkingError.SomethingIsWrong"
+	}).somethingIsWrong
+
+	return React.useCallback(function(data)
+		local v4 = {
+			request = {
+				requestType = "AddTrustedConnection",
+				requestDetails = { targetUserId = data.recourseData.targetUserId }
+			},
+			legacy = 0,
+			legacyUseStandalone = 0,
+			popBeforeLegacyCompletion = 0,
+			onComplete = 0
+		}
+		local legacy = {
+			featureName = data.featureName,
+			nameSpace = data.nameSpace,
+			recourseData = data.recourseData,
+			extraParameters = data.extraParameters,
+			entryPointEventCtx = data.entryPointEventCtx,
+			completionCallback = data.completionCallback,
+			usePrologue = 0,
+			prologueOptions = 0
+		}
+		local usePrologue
+
+		if FFlagEnableTrustedFriendsWizardVPCPrologue then
+			usePrologue = data.usePrologue
+		end
+
+		legacy.usePrologue = usePrologue
+		local prologueOptions
+
+		if FFlagEnableTrustedFriendsWizardVPCPrologue then
+			prologueOptions = data.prologueOptions
+		end
+
+		legacy.prologueOptions = prologueOptions
+		v4.legacy = legacy
+
+		v4.legacyUseStandalone = defineFastFlag
+		v4.popBeforeLegacyCompletion = not (defineFastFlag or GetFFlagEnableAmpWizardVPCNavigationFix())
+		function v4.onComplete(p)
+			local outcome = p.outcome or ""
+
+			if p.reason == "Error" or p.reason == "Completed" and v2[outcome] then
+				callback(somethingIsWrong)
+			elseif p.reason == "Completed" and not v[outcome] then
+				data.completionCallback(nil, nil)
+			end
+		end
+
+		v3(v4)
+	end, { v3, callback, somethingIsWrong })
+end
+
+local function useExternalNavigationSetUp(p)
+	local v3 = useDispatch()
+
+	local v4 = game.GameId ~= 0
+	local v5 = useSocialUpsellOverlayController(v4)
 
 	local showToast = React.useCallback(function(toastTitle: string)
 		NotificationModalsManager.SetUIBloxToast({
@@ -61,7 +126,7 @@ local function useExternalNavigationSetUp(p)
 				if FFlagSignalsNavP3Dispatch then
 					navigationCommands.back(true)
 				else
-					v(NavigateBack(true))
+					v3(NavigateBack(true))
 				end
 			end
 
@@ -84,7 +149,7 @@ local function useExternalNavigationSetUp(p)
 					data.prologueOptions
 				)
 			else
-				v(OpenAmpWizardContainer(
+				v3(OpenAmpWizardContainer(
 					data.featureName,
 					fn,
 					data.recourseData,
@@ -108,7 +173,7 @@ local function useExternalNavigationSetUp(p)
 				data.nameSpace
 			)
 		else
-			v(OpenAmpWizardContainer(
+			v3(OpenAmpWizardContainer(
 				data.featureName,
 				fn,
 				data.recourseData,
@@ -117,9 +182,9 @@ local function useExternalNavigationSetUp(p)
 				data.nameSpace
 			))
 		end
-	end, { v })
+	end, { v3 })
 
-	local v4 = React.useCallback(function()
+	local v6 = React.useCallback(function()
 		if p.onClosed then
 			p.onClosed()
 		elseif p.navigation then
@@ -131,29 +196,37 @@ local function useExternalNavigationSetUp(p)
 		default:shareUrl(p2)
 	end, {})
 
+	local openFacialAgeEstimationUpsell = React.useCallback(function(data)
+		local upsellEntrySurface
+
+		if v4 then
+			upsellEntrySurface = UpsellEntrySurfaceType.TrustedFriendsInExperience
+		else
+			upsellEntrySurface = UpsellEntrySurfaceType.TrustedFriends
+		end
+
+		v5.openSocialOverlay(SocialUpsellType.FacialAgeEstimation, {
+			upsellEntrySurface = upsellEntrySurface,
+			upsellEntryComponent = UpsellComponent.Modal,
+			entryPointEventCtx = SocialUpsellType.FacialAgeEstimation .. upsellEntrySurface,
+			shouldIncludeVPC = true,
+			onSuccess = data and data.onSuccess,
+			onFailure = data and data.onFailure,
+			onAccept = data and data.onAccept,
+			onDismiss = v6
+		})
+	end, { v6, v4, v5.openSocialOverlay })
+	local openVpc
+
+	if FFlagLuaAppTrustedContactsVpcUseUfo then
+		openVpc = useOpenVpc(showToast)
+	end
+
 	return {
-		closeModal = v4,
+		closeModal = v6,
 		openAmpWizard = openAmpWizard,
-		openFacialAgeEstimationUpsell = React.useCallback(function(data)
-			local upsellEntrySurface
-
-			if v2 then
-				upsellEntrySurface = UpsellEntrySurfaceType.TrustedFriendsInExperience
-			else
-				upsellEntrySurface = UpsellEntrySurfaceType.TrustedFriends
-			end
-
-			v3.openSocialOverlay(SocialUpsellType.FacialAgeEstimation, {
-				upsellEntrySurface = upsellEntrySurface,
-				upsellEntryComponent = UpsellComponent.Modal,
-				entryPointEventCtx = SocialUpsellType.FacialAgeEstimation .. upsellEntrySurface,
-				shouldIncludeVPC = true,
-				onSuccess = data and data.onSuccess,
-				onFailure = data and data.onFailure,
-				onAccept = data and data.onAccept,
-				onDismiss = v4
-			})
-		end, { v4, v2, v3.openSocialOverlay }),
+		openVpc = openVpc,
+		openFacialAgeEstimationUpsell = openFacialAgeEstimationUpsell,
 		showToast = showToast,
 		openWebView = openWebView,
 		shareUrl = shareUrl

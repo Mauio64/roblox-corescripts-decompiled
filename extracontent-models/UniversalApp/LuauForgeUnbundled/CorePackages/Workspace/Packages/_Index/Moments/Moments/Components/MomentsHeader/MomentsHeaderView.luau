@@ -1,3 +1,5 @@
+local FFlagMomentsSearchInterface = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsSearchInterface")
+
 local BuilderIcons = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/BuilderIcons")
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/Foundation")
 local MomentsCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/MomentsCommon")
@@ -22,7 +24,7 @@ local gradientBackdrop = MomentsCommon.Components.GradientBackdrop
 local flyoutLeftHeader = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/FlyoutSidePanel").Components.FlyoutLeftHeader
 local flyoutSidePanelIXP = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedExperimentDefinition").FlyoutSidePanelIXP
 local CreationMenuContainer = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/CreationMenuContainer")
-local module6 = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/NavigationMenu")
+local module7 = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/NavigationMenu")
 
 local Constants = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Constants")
 local fFlagMomentsCreateAvatarPosts = require("@game/CorePackages/Workspace/Packages/_Workspace/Moments/SharedFlags").FFlagMomentsCreateAvatarPosts
@@ -124,7 +126,7 @@ local function MomentsHeaderView(props)
 				v6.CreateMomentButton = v7
 			end
 
-			v6.NavigationMenu = React.createElement(module6, {
+			v6.NavigationMenu = React.createElement(module7, {
 				layoutOrder = 2,
 				buttonTestId = "--moments-header--actions--more",
 				buttonVariant = buttonVariant.Utility,
@@ -185,17 +187,36 @@ local function MomentsHeaderView(props)
 			})
 		end
 
+		local v7
+
+		if FFlagMomentsSearchInterface and props.onSearch ~= nil then
+			local magnifyingGlass = BuilderIcons.Icon.MagnifyingGlass
+			local onSearch = props.onSearch
+			v7 = React.createElement(iconButton, {
+				LayoutOrder = 0,
+				icon = magnifyingGlass,
+				onActivated = onSearch,
+				variant = buttonVariant.Utility,
+				size = inputSize.Medium,
+				isCircular = true,
+				Selectable = true,
+				testId = "--moments-header--actions--search"
+			})
+		else
+			v7 = nil
+		end
+
 		if props.showInteractiveButtons then
-			local v7
+			local v8
 
 			if props.showCreateButton then
-				local v8
+				local v9
 
 				if fFlagMomentsCreateAvatarPosts then
-					v8 = renderCreateAction(props, 1)
+					v9 = renderCreateAction(props, 1)
 				else
 					local onCreateMomentButtonPressed = props.onCreateMomentButtonPressed
-					v8 = React.createElement(iconButton, {
+					v9 = React.createElement(iconButton, {
 						LayoutOrder = 1,
 						icon = plusLarge,
 						onActivated = onCreateMomentButtonPressed,
@@ -208,7 +229,7 @@ local function MomentsHeaderView(props)
 				end
 
 				if fFlagMomentsCreateAvatarPosts or props.showFtuxTooltip then
-					local v9 = {
+					local v10 = {
 						LayoutOrder = 1,
 						isOpen = props.showFtuxTooltip,
 						onClose = props.onFtuxTooltipClosed,
@@ -218,30 +239,31 @@ local function MomentsHeaderView(props)
 						align = Foundation.Enums.PopoverAlign.End
 					}
 
-					v7 = React.createElement(coachmark, v9, v8)
+					v8 = React.createElement(coachmark, v10, v9)
 				else
-					v7 = React.createElement(view, {
+					v8 = React.createElement(view, {
 						LayoutOrder = 1,
 						tag = "auto-xy"
-					}, { Action = v8 })
+					}, { Action = v9 })
 				end
 			else
-				v7 = nil
+				v8 = nil
 			end
 
 			fn2 = function()
 				local createElement = React.createElement
 
-				local v10 = {
-					CreateMomentButton = v7,
+				local v11 = {
+					SearchButton = v7,
+					CreateMomentButton = v8,
 					MyMomentsButton = 0,
 					NavigationMenu = 0
 				}
-				local v11
+				local v12
 
 				if props.showMyMomentsButton then
 					local onNavigateToMyMoments = props.onNavigateToMyMoments
-					v11 = React.createElement(iconButton, {
+					v12 = React.createElement(iconButton, {
 						LayoutOrder = 2,
 						icon = circlePerson,
 						onActivated = onNavigateToMyMoments,
@@ -253,19 +275,23 @@ local function MomentsHeaderView(props)
 					})
 				end
 
-				v10.MyMomentsButton = v11
+				v11.MyMomentsButton = v12
 
-				local v12 = if not props.showMyMomentsButton then React.createElement(module6, {
+				local v13 = if not props.showMyMomentsButton then React.createElement(module7, {
 					layoutOrder = 2,
 					buttonTestId = "--moments-header--actions--more",
 					buttonVariant = buttonVariant.Utility,
 					onNavigateToTrending = props.onNavigateToTrending,
 					onNavigateToMyMoments = props.onNavigateToMyMoments
 				}) else nil
-				v10.NavigationMenu = v12
+				v11.NavigationMenu = v13
 				return createElement(view, {
 					tag = "row align-y-center gap-xsmall auto-xy"
-				}, v10)
+				}, v11)
+			end
+		elseif v7 ~= nil then
+			fn2 = function()
+				return v7
 			end
 		end
 	elseif props.variant == "close" then

@@ -133,7 +133,6 @@ return {
 		logEditorTaxonomyExposureIfApplicable = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/Utils/logEditorTaxonomyExposureIfApplicable"),
 		TryOns = {
 			getEquippableAssetsFromTryOnItems = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/Utils/TryOns/getEquippableAssetsFromTryOnItems"),
-			getDoesBundleHaveClothingOrAccessories = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/Utils/TryOns/getDoesBundleHaveClothingOrAccessories"),
 			getTryOnItemsContainsOnlyMakeupTypes = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceCatalog/AvatarExperienceCatalog/Utils/TryOns/getTryOnItemsContainsOnlyMakeupTypes")
 		}
 	},

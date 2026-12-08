@@ -26,7 +26,7 @@ end
 
 local function useTurnWorkHeaderViewModel(data)
 	local segment = data.segment
-	local v5 = useActivitySummaryLabel(segment)
+	local v5 = useActivitySummaryLabel(segment, data.otherStep)
 	local localizationContext = v5.localizationContext
 	local label = v5.label
 	local doneText = data.doneText
@@ -37,20 +37,30 @@ local function useTurnWorkHeaderViewModel(data)
 	local clockBinding = data.clockBinding
 
 	local ref = React.useRef(nil)
-	local v7
 
-	if v5.runningKey == nil then
-		v7 = `{data.agentMessageCount}:{v5.labelSource}`
-	else
-		v7 = `{segment.key}:{v5.runningKey}`
+	local ref2 = React.useRef({})
+
+	local v7 = if v5.stepId == nil then `{data.agentMessageCount}:{v5.labelSource}` else v5.stepId
+
+	if v5.stepId == nil then
+		table.clear(ref2.current)
 	end
 
 	if ref.current == nil or ref.current.id ~= v7 then
-		ref.current = { id = v7, startedAt = clockBinding:getValue() }
+		local v9 = (if v5.stepId ~= nil then ref2.current[v7] else nil) or clockBinding:getValue()
+
+		if v5.stepId ~= nil then
+			ref2.current[v7] = v9
+		end
+
+		ref.current = { id = v7, startedAt = v9 }
 	end
 
-	local v8 = v5.labelSource == chatConstants.ASSISTANT_LOADING_TEXT
+	local v8 = v5.labelSource == chatConstants.ASSISTANT_LOADING_TEXT and not v5.isStepRunning
 	local takingLongerText = v5.takingLongerText
+	local stillWorkingText = v5.stillWorkingText
+
+	local v9 = v8 and v5.stepId == nil
 	return {
 		text = React.useMemo(function()
 			if data.isDone then
@@ -79,19 +89,23 @@ local function useTurnWorkHeaderViewModel(data)
 					return label
 				end
 
-				return formatTitleForDuration(
-					localizationContext,
-					label,
-					math.max(0, (math.floor(p2 - current.startedAt)))
-				)
+				local v10 = math.max(0, (math.floor(p2 - current.startedAt)))
+
+				if v9 and math.floor(v10 / chatConstants.ASSISTANT_STATUS_SWAP_INTERVAL_SECONDS) % 2 == 1 then
+					return stillWorkingText
+				end
+
+				return formatTitleForDuration(localizationContext, label, v10)
 			end)
 		end, {
 			data.isDone,
 			doneText,
 			label,
 			v8,
+			v9,
 			isWaitingForLocalTool,
 			takingLongerText,
+			stillWorkingText,
 			v6,
 			localizationContext,
 			clockBinding

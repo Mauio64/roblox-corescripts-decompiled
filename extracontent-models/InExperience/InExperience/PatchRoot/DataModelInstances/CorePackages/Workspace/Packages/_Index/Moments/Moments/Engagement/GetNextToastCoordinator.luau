@@ -11,6 +11,7 @@ local getExperienceDetailsSheetStore = require(Moments.ExperienceDetailsSheet.Sh
 local createNextToastCoordinator = require(script.createNextToastCoordinator)
 
 local FFlagMomentsCreatorAnalytics = require(Moments.Flags.FFlagMomentsCreatorAnalytics)
+local FFlagMomentsLinkCopiedOnce = require(Moments.Flags.FFlagMomentsLinkCopiedOnce)
 local SharedFlags = require(parent.SharedFlags)
 local GetPostStatusCardStore
 
@@ -57,8 +58,10 @@ local function createSessionCoordinator()
 		postNextToast = MomentsPostNextToast,
 		getHasOtherToast = function(p)
 			local v3 = #toastStore.getToasts(p) > 0
-			local v4 = v2 ~= nil and #v2.getCards(p) > 0
-			return v3 or v4
+
+			local v4 = FFlagMomentsLinkCopiedOnce and toastStore.getHasPendingReplacement(p)
+			local v5 = v2 ~= nil and #v2.getCards(p) > 0
+			return v3 or v4 or v5
 		end,
 		getIsUploading = function(p): boolean
 			return uploadStore.getState(p) == "Uploading"

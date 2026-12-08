@@ -1,103 +1,196 @@
-return {
-	ActionContinue = "Feature.Schools.Action.Continue",
-	ActionLeaveSchool = "Feature.Schools.Action.LeaveSchool",
-	ActionCancel = "CommonUI.Controls.Action.Cancel",
-	TermsOfService = "Feature.Schools.Action.TermsOfService",
-	PrivacyPolicy = "Feature.Schools.Action.PrivacyPolicy",
-	FeatureAvailableTooltipTitle = "Feature.Schools.Heading.AddSchoolNow",
-	FeatureAvailableTooltipBody = "Feature.Schools.Description.FeatureAvailableBody",
-	FeatureAvailableTooltipBodyCollege = "Feature.Schools.Description.FeatureAvailableBodyCollege",
-	SchoolIsLiveTooltipTitle = "Feature.Schools.Heading.SchoolIsLive",
-	SchoolIsLiveTooltipBody = "Feature.Schools.Description.SchoolIsLiveBody",
-	RewardDialogTitle = "Feature.Schools.GiftForYou",
-	RewardDialogBody = "Feature.Schools.RewardGiftBody",
-	AddSchoolHeading = "Feature.Schools.Heading.AddSchool",
-	AddCollegeHeading = "Feature.Schools.Heading.AddCollege",
-	ConfirmSchoolLabel = "Feature.Schools.Label.ConfirmSchool",
-	SearchPlaceholder = "Feature.Schools.Label.Search",
-	DialogOkActionButton = "Feature.Schools.Action.Ok",
-	CantFindSchoolAction = "Feature.Schools.Action.CantFindSchool",
-	CantFindSchoolDialogTitle = "Feature.Schools.Heading.CantFindSchool",
-	CantFindSchoolDialogBody = "Feature.Schools.Description.CantFindSchoolNotify",
-	WaitlistHeaderTitle = "Feature.AddFriends.Label.SchoolTile",
-	WaitlistHeading = "Feature.Schools.Heading.YouJoinedSchool",
-	WaitlistBody = "Feature.Schools.Description.WaitlistBody",
-	WaitlistAlumniBody = "Feature.Schools.Description.WaitlistAlumniBody",
-	WaitlistInviteClassmatesHeading = "Feature.Schools.Heading.InviteYourClassmates",
-	WaitlistInviteFriendsHeading = "Feature.Schools.Heading.InviteYourFriends",
-	StageVerifiedTitle = "Feature.Schools.Label.SchoolVerified",
-	StageUnlockTitle = "Feature.Schools.Label.MoreToUnlockSchool",
-	StageUnlockBody = "Feature.Schools.Description.InviteOthersToVerify",
-	StageLaunchTitle = "Feature.Schools.Label.SchoolLaunches",
-	StageLaunchBody = "Feature.Schools.Label.ConnectWithClassmates",
-	StageUnlockAlumniTitle = "Feature.Schools.Label.UnlockAlumniGroup",
-	StageUnlockAlumniBody = "Feature.Schools.Description.MoreVerifiedAlumniNeeded",
-	StageLaunchAlumniTitle = "Feature.Schools.Label.AlumniGroupLaunches",
-	StageLaunchAlumniBody = "Feature.Schools.Description.ConnectWithFellowAlumni",
-	LinkCopied = "Feature.Catalog.Toast.LinkCopied",
-	ShareBannerTitle = "Feature.Schools.Heading.YourFounderReward",
-	ShareBannerTitleAlumni = "Feature.Schools.Heading.ShareWithFriends",
-	ShareBannerBody = "Feature.Schools.Description.InviteFriendsExclusiveItem",
-	ShareBannerAlumniBody = "Feature.Schools.Description.InviteFriendsUnlockSooner",
-	ShareBannerAction = "Feature.Schools.Action.Share",
-	UpsellHeading = "Feature.Schools.Heading.JoinClassmates",
-	UpsellBody = "Feature.Schools.Description.UpsellTagline",
-	UpsellPerkFindFriends = "Feature.Schools.Label.UpsellPerkFindFriends",
-	UpsellPerkPlayAndChat = "Feature.Schools.Label.UpsellPerkPlayAndChat",
-	UpsellPerkTrends = "Feature.Schools.Label.UpsellPerkTrends",
-	UpsellDisclaimer = "Feature.Schools.Description.UpsellDisclaimer",
-	UpsellBodyCollege = "Feature.Schools.Description.UpsellTaglineCollege",
-	UpsellPerkFindFriendsCollege = "Feature.Schools.Label.UpsellPerkFindFriendsCollege",
-	UpsellPerkTrendsCollege = "Feature.Schools.Label.UpsellPerkTrendsCollege",
-	UpsellDisclaimerCollege = "Feature.Schools.Description.UpsellDisclaimerCollege",
-	VerifyEmailHeading = "Feature.Schools.Heading.EnterSchoolEmail",
-	VerifyEmailBody = "Feature.Schools.Body.UnidaysShare",
-	VerifyEmailUnidaysTerms = "Feature.Schools.Body.UnidaysTerms",
-	VerifyEmailHeadingCollege = "Feature.Schools.Heading.EnterCollegeEmail",
-	VerifyEmailUnidaysTermsCollege = "Feature.Schools.Body.UnidaysTermsCollege",
-	VerifyEmailUnidaysTermsOfService = "Feature.Schools.Action.UnidaysTermsOfService",
-	VerifyEmailUnidaysPrivacyPolicy = "Feature.Schools.Action.UnidaysPrivacyPolicy",
-	VerifyEmailPlaceholder = "Feature.Schools.Placeholder.Email",
-	VerifyEmailErrorInvalidEmail = "Feature.Schools.Error.InvalidEmail",
-	VerifyEmailErrorUnidaysEmailNotFound = "Feature.Schools.Error.UnidaysEmailNotFound",
-	VerifyEmailErrorNotSchoolEmail = "Feature.Schools.Error.NotSchoolEmail",
-	VerifyEmailErrorAlreadyLinked = "Feature.Schools.Error.AlreadyLinked",
-	VerifyEmailSuggestedEmail = "Feature.Schools.Label.SuggestedEmail",
-	VerifyEmailNoSchoolEmailAction = "Feature.Schools.Action.NoSchoolEmail",
-	SchoolInterestSheetTitle = "Feature.Schools.Heading.ThanksForInterest",
-	SchoolInterestSheetBody = "Feature.Schools.Description.NotifyWhenSchoolAvailable",
-	SchoolInterestSheetPlaceholder = "Feature.Schools.Placeholder.SchoolName",
-	SchoolInterestSheetSendAction = "CommonUI.Features.Action.Send",
-	GraduationYearHeading = "Feature.Schools.Heading.SelectGraduationYear",
-	GraduationYearCaption = "Feature.Schools.Caption.RemovedOnGraduate",
-	GraduationYearAlumniCaption = "Feature.Schools.Caption.AlumniGroupOnGraduate",
-	GraduationYearAlreadyGraduated = "Feature.Schools.Action.AlreadyGraduated",
-	OtpHeading = "Feature.Schools.Heading.CheckYourEmail",
-	OtpBody = "Feature.Schools.Body.EnterCode",
-	OtpPlaceholder = "Feature.Schools.Placeholder.SixDigitCode",
-	OtpResendPrefix = "Feature.Schools.Label.DidntGetCode",
-	OtpResendAction = "Feature.Schools.Action.ResendCode",
-	OtpResendCountdown = "Feature.Schools.Label.ResendInSeconds",
-	OtpErrorInvalid = "Feature.Schools.Error.InvalidPassCode",
-	OtpErrorExpired = "Feature.Schools.Error.OtpExpired",
-	OtpErrorInvalidFormat = "Feature.Schools.Error.OtpInvalidFormat",
-	OtpErrorAlreadyUsed = "Feature.Schools.Error.OtpAlreadyUsed",
-	OtpErrorTooManyAttempts = "Feature.Schools.Error.OtpTooManyAttempts",
-	VerificationFailedDialogTitle = "Feature.Schools.Heading.CantVerifySchool",
-	VerificationFailedDialogBody = "Feature.Schools.Description.CantVerifySchool",
-	PageTitle = "Feature.AddFriends.Label.SchoolTile",
-	MembersWithCount = "Feature.Schools.Heading.MembersWithCount",
-	NoResults = "CommonUI.Messages.Response.NoResults",
-	FilterApply = "Feature.Schools.Filter.Apply",
-	FilterGradYear = "Feature.Schools.Filter.GradYear",
-	FilterAllYears = "Feature.Schools.Filter.AllYears",
-	RemoveSchoolTitle = "Feature.Schools.Heading.RemoveYourSchool",
-	RemoveSchoolBody = "Feature.Schools.Description.RemoveSchoolBody",
-	RemoveSchoolConfirm = "Feature.Schools.Action.Remove",
-	AccessDeniedDialogTitle = "Feature.Schools.Heading.ThanksForInterest",
-	AccessDeniedDialogBody = "Feature.Schools.Description.NotAvailableInRegion",
-	SchoolLockedHeading = "Feature.Schools.Heading.SchoolUnavailable",
-	SchoolUnavailableDialogTitle = "Feature.Schools.Heading.ThanksForInterest",
-	SchoolUnavailableDialogBody = "Feature.Schools.Description.SchoolUnavailableBody",
-	SomethingWentWrong = "Feature.Schools.Error.SomethingWentWrong"
+local ContextActionService = game:GetService("ContextActionService")
+local Players = game:GetService("Players")
+
+local module = require("@luauforge/deferred/erY")
+local module2 = require("@luauforge/deferred/esj")
+local module3 = require("@luauforge/deferred/esO")
+local React = require("@game/CorePackages/Workspace/Packages/_Workspace/CapturesInExperience/React")
+local module5 = require("@luauforge/deferred/esK")
+local module6 = require("@luauforge/deferred/erb")
+local module7 = require("@luauforge/deferred/esa")
+local module8 = require("@luauforge/deferred/esg")
+
+local module9 = require("@luauforge/deferred/esP")
+local view = module.View
+
+local contextualMenu = module8.App.Menu.ContextualMenu
+local module10 = require("@luauforge/deferred/esb")
+local CapturesContext = require("@game/CorePackages/Workspace/Packages/_Workspace/CapturesInExperience/CapturesInExperience/Context/CapturesContext")
+local images = module8.App.ImageSet.Images
+local menuDirection = module8.App.Menu.MenuDirection
+local module12 = require("@luauforge/deferred/esQ")
+
+local useAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/CapturesInExperience/CapturesInExperience/Analytics/useAnalytics")
+local useAnimatedBinding = module5.useAnimatedBinding
+local useDispatch = module6.Hooks.RoactRodux.useDispatch
+local useLocalization = module2.Hooks.useLocalization
+local module14 = require("@luauforge/deferred/eso")
+local useScreenSize = module7.useScreenSize
+local useTokens = module.Hooks.useTokens
+
+local v5 = {
+	motorCallback = module3.instant,
+	open = { targetValue = 1 },
+	close = { targetValue = 0 }
 }
+
+return function(props)
+	local v6 = not (Players and Players.LocalPlayer) and "" or tostring(Players.LocalPlayer.UserId)
+	local v7 = React.useContext(CapturesContext)
+	local v8 = useLocalization({
+		removePost = "Feature.ContentFeed.Action.Delete",
+		report = "Feature.ContentFeed.Action.Report"
+	})
+
+	local v9 = useAnalytics()
+	local v10 = useDispatch()
+	local v11 = useTokens()
+
+	local v12 = useScreenSize()
+	local v13 = module14()
+
+	local state, setState = React.useState(false)
+
+	local v14, v15 = useAnimatedBinding(0)
+
+	React.useEffect(function()
+		if v7.isZooming then
+			v15(module5.spring(1, { dampingRatio = 1, frequency = 4 }))
+		else
+			v15(module5.spring(0, { dampingRatio = 1, frequency = 4 }))
+		end
+	end, { v7.isZooming })
+
+	local v16 = React.useCallback(function()
+		setState(false)
+	end, {})
+
+	local v17 = React.useCallback(function()
+		if v7.isZooming then
+			return
+		end
+
+		v9.fireEvent(module10.ContentFeedExitCtaPressed, { postId = props.postId })
+
+		v7.navigateBack(false)
+	end, { v9.fireEvent, v7.isZooming, v7.navigateBack })
+
+	local v18 = React.useCallback(function()
+		v9.fireEvent(module10.ContentFeedCloseShortcutPressed, { postId = props.postId })
+
+		v7.navigateBack(false)
+	end, { v9.fireEvent, v7.navigateBack })
+
+	React.useEffect(function()
+		ContextActionService:BindCoreAction("ContentFeedCloseShortcutAction", function(p2, p3)
+			if p3 == Enum.UserInputState.End then
+				v18()
+			end
+		end, false, Enum.KeyCode.Escape)
+
+		return function()
+			ContextActionService:UnbindCoreAction("ContentFeedCloseShortcutAction")
+		end
+	end, { v18 })
+
+	local v19 = React.useCallback(function()
+		if v7.isZooming then
+			return
+		end
+
+		v9.fireEvent(module10.ContentFeedMoreMenuButtonPressed, {
+			postId = props.postId
+		})
+
+		setState(not state)
+	end, { v9.fireEvent, v7.isZooming, state, props.postId })
+
+	local v20 = React.useCallback(function()
+		v9.fireEvent(module10.ContentFeedReportCtaPressed, { postId = props.postId })
+
+		v7.navigateToReportPage(props.postId)
+		setState(false)
+	end, { v9.fireEvent, v7.navigateToReportPage, props.postId })
+
+	local v21 = React.useCallback(function()
+		v9.fireEvent(module10.ContentFeedDeleteCtaPressed, { postId = props.postId })
+
+		v10(module12(props.postId))
+		props.removePostTransition()
+		setState(false)
+	end, { v9.fireEvent, props.postId, props.removePostTransition })
+
+	local v22 = {}
+
+	if props.creatorId ~= v6 then
+		table.insert(v22, {
+			icon = images["icons/actions/feedback"],
+			onActivated = v20,
+			text = v8.report
+		})
+	end
+
+	if props.creatorId == v6 then
+		table.insert(v22, {
+			icon = images["icons/actions/edit/delete"],
+			onActivated = v21,
+			text = v8.removePost
+		})
+	end
+
+	local createElement = React.createElement
+	local v25
+
+	if v7.isZooming then
+		v25 = v14:map(function(p2)
+			return p2
+		end)
+	end
+
+	return createElement(view, {
+		GroupTransparency = v25,
+		Position = UDim2.fromOffset(0, v13.top),
+		Size = UDim2.new(1, 0, 0, 56),
+		tag = "bg-action-subtle",
+		ZIndex = props.ZIndex
+	}, {
+		GradientBackdrop = React.createElement(view, {
+			Position = UDim2.fromOffset(0, -v13.top),
+			Size = UDim2.new(1, 0, 1, v13.top),
+			tag = "col size-full-full bg-contrast",
+			ZIndex = 0
+		}, {
+			UIGradient = React.createElement("UIGradient", {
+				Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, v11.Color.OverMedia.OverMedia_0.Color3),
+					ColorSequenceKeypoint.new(1, v11.Color.OverMedia.OverMedia_0.Color3)
+				}),
+				Rotation = 90,
+				Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0.5),
+					NumberSequenceKeypoint.new(1, 1)
+				})
+			})
+		}),
+		ContextualMenu = React.createElement(contextualMenu, {
+			buttonProps = v22,
+			closeBackgroundVisible = false,
+			horizontalAlignment = Enum.HorizontalAlignment.Right,
+			menuDirection = menuDirection.Down,
+			motorOverrideOptions = v5,
+			onDismiss = v16,
+			open = state,
+			openPositionX = UDim.new(0, -12),
+			openPositionY = UDim.new(0, 56),
+			screenSize = v12,
+			zIndex = 2
+		}),
+		FeedHeader = React.createElement(module9, {
+			isContextualMenuOpen = state,
+			isPlaceholderPost = props.isPlaceholderPost,
+			onBackActivated = v17,
+			onMoreActivated = v19,
+			ZIndex = 1
+		})
+	})
+end

@@ -1,1 +1,1 @@
-return { Enum = require("@luauforge/bundled/fQy"), Utils = require("@luauforge/bundled/fQB") }
+return (require("@game/CorePackages/Workspace/Packages/_Index/WebViewUtils/WebViewUtils"))

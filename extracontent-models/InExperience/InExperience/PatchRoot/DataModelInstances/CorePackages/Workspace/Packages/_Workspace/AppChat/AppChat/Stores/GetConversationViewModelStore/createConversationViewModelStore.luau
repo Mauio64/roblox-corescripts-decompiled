@@ -19,8 +19,11 @@ local Enums = require(AppChat.MessageData.Enums)
 require(AppChat.MessageData.Types)
 local RobloxAppLocales = require(parent.RobloxAppLocales)
 local Localization = RobloxAppLocales.Localization
+local SharedFlags = require(parent.SharedFlags)
+local FFlagEnableExperienceInviteCard = SharedFlags.FFlagEnableExperienceInviteCard
 
 local FFlagAppChatDerivedConversationLatestActivity = require(AppChat.Flags.FFlagAppChatDerivedConversationLatestActivity)
+local FFlagAppChatStartChattingSubtitle = require(AppChat.Flags.FFlagAppChatStartChattingSubtitle)
 
 local MessageType = Enums.MessageType
 local MessageVisibility = Enums.MessageVisibility
@@ -48,6 +51,14 @@ end
 
 local function getHiddenMessageText() -- 1 equivalent call inferred from this helper
 	return Localization.new(LocalizationService.RobloxLocaleId):Format("Feature.Chat.Label.MessageNotAvailable")
+end
+
+local function getStartChattingText()
+	return Localization.new(LocalizationService.RobloxLocaleId):Format("Feature.Chat.Label.StartChatting")
+end
+
+local function hasNoMessages(p): boolean -- 1 equivalent call inferred from this helper
+	return p.previewMessageId == nil and (p.previewContent == nil or p.previewContent == "")
 end
 
 local function getUnixTime(value)
@@ -93,6 +104,10 @@ end
 
 local function getSubtitle(conversation, data)
 	if data == nil then
+		if FFlagAppChatStartChattingSubtitle and hasNoMessages(conversation) then -- inferred equivalent call
+			return getStartChattingText()
+		end
+
 		return getContentFirstLine(conversation.previewContent) -- inferred equivalent call
 	else
 		local v
@@ -103,14 +118,15 @@ local function getSubtitle(conversation, data)
 			v = data.preview_content or data.content_to_display or data.content
 		end
 
-		if v == nil and data.type == MessageType.System then
+		if (v == nil or FFlagEnableExperienceInviteCard and v == "") and data.type == MessageType.System then
 			local cards = data.cards
+			local v2
 
 			if type(cards) == "table" and type(cards[1]) == "table" and type(cards[1].alt_text) == "string" then
-				v = cards[1].alt_text
-			else
-				v = nil
+				v2 = cards[1].alt_text
 			end
+
+			v = v2 or v
 		end
 
 		return getContentFirstLine(v) -- inferred equivalent call
@@ -254,7 +270,7 @@ local function createConversationViewModelStore(p, p2, p3)
 				local v6 = newestPreviewableMessage(p5)
 
 				if v6 ~= nil and isNewerPreviewThanServer(conversation, v6) then -- inferred equivalent call
-					return (getSubtitle(conversation, v6))
+					return getSubtitle(conversation, v6)
 				end
 			end
 
@@ -264,7 +280,7 @@ local function createConversationViewModelStore(p, p2, p3)
 				v3 = p2.getMessage(conversation.previewMessageId, p5)
 			end
 
-			return (getSubtitle(conversation, v3))
+			return getSubtitle(conversation, v3)
 		end
 
 		local v3 = v2[p4]

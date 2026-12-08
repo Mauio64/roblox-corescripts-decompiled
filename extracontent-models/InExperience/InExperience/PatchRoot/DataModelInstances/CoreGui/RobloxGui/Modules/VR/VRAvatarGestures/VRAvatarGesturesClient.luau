@@ -4,11 +4,13 @@ local RunService = game:GetService("RunService")
 local RobloxReplicatedStorage = game:GetService("RobloxReplicatedStorage")
 local CorePackages = game:GetService("CorePackages")
 local CoreGui = game:GetService("CoreGui")
-CoreGui:WaitForChild("RobloxGui")
+local RobloxGui = CoreGui:WaitForChild("RobloxGui")
 local RbxAnalyticsService = game:GetService("RbxAnalyticsService")
 local CoreScriptsCommon = require(CorePackages.Workspace.Packages.CoreScriptsCommon)
 local ConnectionUtil = CoreScriptsCommon.ConnectionUtil
 local AvatarUtil = CoreScriptsCommon.AvatarUtil
+local FFlagVRAvatarUseExtractedModules = require(RobloxGui.Modules.Flags.FFlagVRAvatarUseExtractedModules)
+local VRGesturesMath = require(script.Parent.VRGesturesMath)
 
 local defineFastFlag = game:DefineFastFlag("DebugImmersionModeNonVR", false)
 
@@ -16,7 +18,16 @@ local defineFastFlag2 = game:DefineFastFlag("VRAvatarGesturesFixFirstPersonHeadS
 
 local defineFastInt = game:DefineFastInt("VRAvatarGesturesAnalyticsThrottleHundrethsPercent", 0)
 
-local function isVRFirstPerson(currentCamera): boolean -- 3 equivalent calls inferred from this helper
+local function isVRFirstPerson(currentCamera) -- 3 equivalent calls inferred from this helper
+	if FFlagVRAvatarUseExtractedModules then
+		return VRGesturesMath.isVRFirstPerson(
+			currentCamera.CFrame.Position,
+			currentCamera.Focus.Position,
+			currentCamera.HeadScale,
+			defineFastFlag2
+		)
+	end
+
 	return (not defineFastFlag2 and 5 or 5 * currentCamera.HeadScale) >= (currentCamera.CFrame.Position - currentCamera.Focus.Position).Magnitude
 end
 
@@ -192,7 +203,12 @@ function class:updateCFrames(childName, p)
 
 			if childName == "TrackedHead" then
 				local cframe2 = character.PrimaryPart.CFrame
-				child2.Position = (cframe2 * CFrame.new(0, cframe2.Position.Y * 0.25, -cframe2.Position.Y * 0.125)).Position
+
+				if FFlagVRAvatarUseExtractedModules then
+					child2.Position = VRGesturesMath.getThirdPersonHeadTargetPosition(cframe2)
+				else
+					child2.Position = (cframe2 * CFrame.new(0, cframe2.Position.Y * 0.25, -cframe2.Position.Y * 0.125)).Position
+				end
 
 				child3.CFrame = cframe2 * v
 			else

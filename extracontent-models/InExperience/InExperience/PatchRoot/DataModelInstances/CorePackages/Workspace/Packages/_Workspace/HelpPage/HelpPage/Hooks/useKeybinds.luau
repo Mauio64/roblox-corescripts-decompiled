@@ -4,8 +4,15 @@ local parent2 = parent.Parent
 local React = require(parent2.React)
 require(parent.Configs.ConfigTypes)
 local KeybindContext = require(parent.Context.KeybindContext)
-local useAbilities = require(script.Parent.useAbilities)
+
 local FFlagHelpPageCCL = require(parent.Flags.FFlagHelpPageCCL)
+local useAbilities
+
+if FFlagHelpPageCCL then
+	useAbilities = require(script.Parent.useAbilities)
+else
+	useAbilities = nil
+end
 
 return function()
 	local v = React.useContext(KeybindContext)

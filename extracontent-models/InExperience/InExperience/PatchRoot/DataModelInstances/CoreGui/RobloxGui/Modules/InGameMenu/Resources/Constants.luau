@@ -4,7 +4,6 @@ local MessageBus = require(CorePackages.Workspace.Packages.MessageBus)
 local messageBus = MessageBus.MessageBus
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagEnableGameLeftMessage = SharedFlags.FFlagEnableGameLeftMessage
-local FFlagRenameRespawnConfirmationPage = SharedFlags.FFlagRenameRespawnConfirmationPage
 
 local inputType = { MouseAndKeyboard = "MouseAndKeyboard", Touch = "Touch", Gamepad = "Gamepad" }
 
@@ -127,11 +126,10 @@ return {
 	RespawnLocalizedKey = "CoreScripts.InGameMenu.QuickActions.Respawn",
 	LeaveGameLocalizedKey = "CoreScripts.InGameMenu.LeaveGame",
 	ResumeLocalizedKey = "CoreScripts.InGameMenu.Prompt.ResumeGame",
-	ResetCharacterLocalizedKey = not FFlagRenameRespawnConfirmationPage and "CoreScripts.InGameMenu.Action.ResetCharacter" or nil,
 	ConfirmLeaveGameLocalizedKey = "CoreScripts.InGameMenu.Prompt.ConfirmLeaveGame",
-	ConfirmResetCharacterLocalizedKey = FFlagRenameRespawnConfirmationPage and "CoreScripts.InGameMenu.Prompt.ConfirmRespawnCharacter" or "CoreScripts.InGameMenu.Prompt.ConfirmResetCharacter",
+	ConfirmResetCharacterLocalizedKey = "CoreScripts.InGameMenu.Prompt.ConfirmRespawnCharacter",
 	DontLeaveGameLocalizedKey = "CoreScripts.InGameMenu.Action.DontLeaveGame",
-	DontResetCharacterLocalizedKey = FFlagRenameRespawnConfirmationPage and "CoreScripts.InGameMenu.Action.DontRespawnCharacter" or "CoreScripts.InGameMenu.Action.DontResetCharacter",
+	DontResetCharacterLocalizedKey = "CoreScripts.InGameMenu.Action.DontRespawnCharacter",
 	ConnectionLocalizedKey = "CommonUI.Features.Label.Connection",
 	FriendLocalizedKey = "Feature.Friends.Label.Friend",
 	AddConnectionLocalizedKey = "CommonUI.Features.Label.AddConnection",

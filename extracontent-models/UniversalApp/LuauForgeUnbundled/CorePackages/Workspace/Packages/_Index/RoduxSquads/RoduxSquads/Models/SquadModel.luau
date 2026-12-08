@@ -19,7 +19,7 @@ function class.new(p2)
 	return p2
 end
 
-function LUAUFORGE_MODULE_GLOBALS_bvC_tryGetSquadId(p2)
+function LUAUWEAVE_MODULE_GLOBALS_bxf_tryGetSquadId(p2)
 	return p2.groupUpId or p2.squadId
 end
 
@@ -40,7 +40,7 @@ function class.mock(options)
 
 	local new = class.new
 	local v7 = {
-		squadId = LUAUFORGE_MODULE_GLOBALS_bvC_tryGetSquadId(v5) or "12345",
+		squadId = LUAUWEAVE_MODULE_GLOBALS_bxf_tryGetSquadId(v5) or "12345",
 		initiatorId = v5.initiatorId or 54321,
 		createdAtTime = v5.createdAtTime or "2024-07-19T21:02:47.777+00:00",
 		updatedAtTime = v5.updatedAtTime or "2024-07-19T21:02:47.777+00:00",
@@ -75,7 +75,7 @@ function class.format(data)
 		invitees = mapped2,
 		members = mapped,
 		parentChannelId = data.parentChannelId,
-		squadId = LUAUFORGE_MODULE_GLOBALS_bvC_tryGetSquadId(data),
+		squadId = LUAUWEAVE_MODULE_GLOBALS_bxf_tryGetSquadId(data),
 		updatedAtTime = data.updatedAtTime,
 		selfPermissions = 0
 	}

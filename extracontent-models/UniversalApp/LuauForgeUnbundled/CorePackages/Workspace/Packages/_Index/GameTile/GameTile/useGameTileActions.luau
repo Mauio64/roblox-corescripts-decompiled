@@ -30,6 +30,7 @@ local fFlagEnableNewReportFlowGameTile = SharedFlags.FFlagEnableNewReportFlowGam
 local fFlagAddThumbnailSelectorReport = SharedFlags.FFlagAddThumbnailSelectorReport
 local fFlagLuaAppEnableNxMRoduxApportioning = SharedFlags.FFlagLuaAppEnableNxMRoduxApportioning
 local fFlagLuaAppContinueSortInstantPlay = SharedFlags.FFlagLuaAppContinueSortInstantPlay
+local fFlagLuaAppNotInterestedMobileSnackbar = SharedFlags.FFlagLuaAppNotInterestedMobileSnackbar
 
 local function useGameTileActions(data, callback)
 	local v5 = useDispatch()
@@ -47,7 +48,8 @@ local function useGameTileActions(data, callback)
 		dontLikeGame = "Feature.GameDetails.Label.DontLikeGame",
 		dontLikeImage = "Feature.GameDetails.Label.DontLikeImage",
 		inappropriateContent = "Feature.GameDetails.Label.InappropriateContent",
-		somethingElse = "Feature.GameDetails.Label.SomethingElse"
+		somethingElse = "Feature.GameDetails.Label.SomethingElse",
+		suggestLessOften = fFlagLuaAppNotInterestedMobileSnackbar and "Feature.GameDetails.Message.SuggestLessOften" or nil
 	})
 
 	local collectionId = data.collectionId or ""

@@ -247,13 +247,12 @@ local function createTiltLoadingScreenModel(p: number, data, p2: number?)
 	local uiMessageChangedConnection = nil
 	local thread = nil
 	local thread2 = nil
-	local thread3 = nil
 	local v17 = false
 	local v18 = false
 
-	local function cancel(thread4: thread?) -- 6 equivalent calls inferred from this helper
-		if thread4 and coroutine.status(thread4) ~= "dead" then
-			task.cancel(thread4)
+	local function cancel(thread3: thread?) -- 4 equivalent calls inferred from this helper
+		if thread3 and coroutine.status(thread3) ~= "dead" then
+			task.cancel(thread3)
 		end
 	end
 
@@ -463,8 +462,7 @@ local function createTiltLoadingScreenModel(p: number, data, p2: number?)
 	end
 
 	local function resolveChinaPolicy() -- 2 equivalent calls inferred from this helper
-		cancel(thread3) -- inferred equivalent call
-		thread3 = task.defer(function()
+		task.defer(function()
 			local success, result = pcall(fetchIsSubjectToChinaPolicies)
 
 			if not flag and success and type(result) == "boolean" then
@@ -645,7 +643,6 @@ local function createTiltLoadingScreenModel(p: number, data, p2: number?)
 			uiMessageChangedConnection = disconnect(uiMessageChangedConnection) -- inferred equivalent call
 			cancel(thread) -- inferred equivalent call
 			cancel(thread2) -- inferred equivalent call
-			cancel(thread3) -- inferred equivalent call
 			dataResolver.clear()
 			dataCache.clear()
 			dataResolver.dispose()

@@ -39,7 +39,7 @@ local v5 = {
 	end
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hyL_ParticipantDialogDeprecated(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hHk_ParticipantDialogDeprecated(p2)
 	local joined = Cryo.Dictionary.join(v5, p2)
 	local v6 = useTelemetry(ChatLandingTelemetryLayer.Context)
 	local conversationId = joined.conversationId
@@ -126,4 +126,4 @@ function LUAUFORGE_MODULE_GLOBALS_hyL_ParticipantDialogDeprecated(p2)
 	})
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hyL_ParticipantDialogDeprecated)
+return memo(LUAUWEAVE_MODULE_GLOBALS_hHk_ParticipantDialogDeprecated)

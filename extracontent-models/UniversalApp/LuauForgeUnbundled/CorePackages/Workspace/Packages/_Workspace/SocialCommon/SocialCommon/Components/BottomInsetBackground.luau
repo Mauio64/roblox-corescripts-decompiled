@@ -1,8 +1,6 @@
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/React")
 local UIBlox = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/UIBlox")
 local RoactUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/RoactUtils")
-
-local fFlagAppThemeHalloween2026FriendsBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/SharedFlags").FFlagAppThemeHalloween2026FriendsBackground
 local useThemeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/ThemeBackground").useThemeBackground
 
 local useStyle = UIBlox.Core.Style.useStyle
@@ -10,9 +8,7 @@ local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 
 return function()
 	local v5 = useStyle()
-
-	local v6 = if fFlagAppThemeHalloween2026FriendsBackground then useThemeBackground() ~= nil else false
-
+	local v6 = useThemeBackground() ~= nil
 	local v7 = useSelector(function(p2)
 		if p2.GlobalGuiInset then
 			return p2.GlobalGuiInset.bottom

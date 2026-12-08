@@ -13,8 +13,6 @@ local useLeaderboardStore = PlayerList.Hooks.useLeaderboardStore
 local PlayerListDisplayView = require(parent.Components.PresentationCommon.PlayerListDisplayView)
 local SetPlayerListVisibility = require(parent.Actions.SetPlayerListVisibility)
 
-local FFlagAddNewPlayerListFocusNav = PlayerList.Flags.FFlagAddNewPlayerListFocusNav
-
 local function PlayerListDisplayContainer(props)
 	local v = useLeaderboardStore()
 
@@ -64,16 +62,8 @@ local function mapDispatchToProps(callback)
 end
 
 local function mapStateToProps(data)
-	local isMinimized = data.displayOptions.isMinimized
-	local isVisible
-
-	if not FFlagAddNewPlayerListFocusNav then
-		isVisible = data.displayOptions.isVisible
-	end
-
 	return {
-		isVisible = isVisible,
-		isMinimized = isMinimized,
+		isMinimized = data.displayOptions.isMinimized,
 		isDirectionalPreferred = data.displayOptions.isTenFootInterface,
 		isUsingGamepad = data.displayOptions.isUsingGamepad,
 		isSmallTouchDevice = data.displayOptions.isSmallTouchDevice,

@@ -1,6 +1,8 @@
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 
+local FFlagExperienceStateReplayRecordedViewportEvent = require(script.Parent.Parent.Flags.FFlagExperienceStateReplayRecordedViewportEvent)
+
 local AimAlignmentProbe = {}
 
 local function hasSightWord(value: string)
@@ -61,7 +63,7 @@ local function firstHiddenAncestor(guiObject, playerGui)
 	return nil
 end
 
-function AimAlignmentProbe.sample(instance, instance2)
+function AimAlignmentProbe.sample(instance, instance2, vector2: Vector2?)
 	if instance == nil then
 		return
 	end
@@ -80,6 +82,10 @@ function AimAlignmentProbe.sample(instance, instance2)
 
 	if typeof(v) ~= "Vector2" and instance.GetAttribute then
 		v = instance:GetAttribute("DMCTRecordedViewportSize")
+	end
+
+	if FFlagExperienceStateReplayRecordedViewportEvent then
+		v = vector2
 	end
 
 	if typeof(v) ~= "Vector2" then

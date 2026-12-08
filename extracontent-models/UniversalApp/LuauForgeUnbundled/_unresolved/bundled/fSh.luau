@@ -1,15 +1,26 @@
-local module = require("@luauforge/bundled/ejZ")
-local LoggingProtocol = require("@game/CorePackages/Workspace/Packages/_Workspace/CoreScriptsErrorBoundary/LoggingProtocol")
+local module = require("@luauforge/bundled/dJT")
+local module2 = require("@luauforge/bundled/ehk")
 
-local fireTelemetry = module.Analytics.FireEvent.fireTelemetry
+return function(object, p2, p3, p4, p5, p6, p7)
+	module.isType(p2, "string", "purchaseBundle event expects eventContext")
+	module.isType(p3, "string", "purchaseBundle event expects itemId")
+	module.isType(p4, "string", "purchaseBundle event expects itemSubType")
+	module.isTypeOrNil(p5, "number", "purchaseBundle event expects priceInRobux")
+	module.isTypeOrNil(p6, "boolean", "purchaseAsset event expects fromProfile")
+	module.isTypeOrNil(p7, "boolean", "purchaseAsset event expects fromContentFeed")
 
-require("@luauforge/bundled/fSg")
-local module3 = require("@luauforge/bundled/fSi")
+	local v5 = module2.AnalyticsTag
 
-local v5 = fireTelemetry({ telemetryImpl = LoggingProtocol.default, eventList = module3 })
-
-return function(p2, p3)
-	if module3[p2] then
-		v5(p2, p3)
+	if p6 then
+		v5 = module2.ProfileAnalyticsTag
+	elseif p7 then
+		v5 = module2.ContentFeedAnalyticsTag
 	end
+
+	object:sendTelemetryEvent(p2, p2, {
+		feature = v5,
+		itemID = p3,
+		itemSubType = p4,
+		priceInRobux = p5
+	})
 end

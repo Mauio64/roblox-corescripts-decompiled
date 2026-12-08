@@ -1,19 +1,19 @@
-local url = require("@luauforge/bundled/dKR").Url
+local module = require("@luauforge/bundled/dJT")
+return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("SetHumanoidDescriptionProperties", function(items)
+	module.isType(
+		items,
+		"table",
+		"tableOfHumanoidDescriptionProperties passed into SetHumanoidDescriptionProperties"
+	)
 
-return function(callback, p2, p3)
-	if p2 == "" then
-		error("GetExperienceSongs: universeId cannot be an empty string")
+	for k, item in pairs(items) do
+		module.isNonEmptyString(k, "tableOfHumanoidDescriptionProperties's key (outfitId)")
+		module.isType(
+			item,
+			"table",
+			"tableOfHumanoidDescriptionProperties's value (table of HumanoidDescription properties)"
+		)
 	end
 
-	local v5 = not (p3 and p3 >= 0 and p3 <= 100) and 20 or p3
-
-	return callback(
-		string.format(
-			"%smusic-discovery/v1/experience-songs?universe_id=%s&limit=%s",
-			url.APIS_URL,
-			tostring(p2),
-			(tostring(v5))
-		),
-		"GET"
-	)
-end
+	return { tableOfHumanoidDescriptionProperties = items }
+end)

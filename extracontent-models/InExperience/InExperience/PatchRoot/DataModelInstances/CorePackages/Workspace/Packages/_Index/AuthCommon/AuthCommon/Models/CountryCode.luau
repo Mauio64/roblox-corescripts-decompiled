@@ -1,3 +1,6 @@
+local AuthCommon = script:FindFirstAncestor("AuthCommon")
+
+require(AuthCommon.Common.Types)
 local CountryCode = {}
 
 function CountryCode.new()
@@ -5,15 +8,13 @@ function CountryCode.new()
 end
 
 function CountryCode.fromJSON(data)
-	local v = CountryCode.new()
-
-	v.name = data.name
-	v.code = data.code
-	v.prefix = data.prefix
-	v.localizedName = data.localizedName
-	v.isDefault = data.isDefault
-
-	return v
+	return {
+		name = data.name,
+		code = data.code,
+		prefix = data.prefix,
+		localizedName = data.localizedName,
+		isDefault = data.isDefault
+	}
 end
 
 return CountryCode

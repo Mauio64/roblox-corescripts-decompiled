@@ -111,11 +111,10 @@ else
 end
 
 local isSideSheetEnabled = require(CorePackages.Workspace.Packages.InExperienceSideSheetUtils.isSideSheetEnabled)
-local FFlagShowGameAgeRating = SharedFlags.FFlagShowGameAgeRating
 
 local InExperienceTopBar = require(CorePackages.Workspace.Packages.InExperienceTopBar)
 local FFlagExperienceAgeRatingBadge = InExperienceTopBar.Flags.FFlagExperienceAgeRatingBadge
-local v2 = FFlagExperienceAgeRatingBadge and FFlagShowGameAgeRating
+
 local ExperienceAgeRatingBadge = require(CorePackages.Workspace.Packages.InExperienceTopBar.ExperienceAgeRatingBadge)
 local InExperienceCloudPlay = CorePackages.Workspace.Packages.InExperienceCloudPlay
 local FFlagEnableRestyleTopBar = require(InExperienceCloudPlay.FFlagEnableRestyleTopBar)
@@ -137,7 +136,7 @@ local isSpatial = AppCommonLib.isSpatial
 local FFlagShowSwitchServerButton = SharedFlags.FFlagShowSwitchServerButton
 local PioneerUtils = require(CorePackages.Workspace.Packages.PioneerUtils)
 local isPioneerLaunch = PioneerUtils.isPioneerLaunch
-local v3 = isSideSheetEnabled and (FFlagShowSwitchServerButton or isPioneerLaunch())
+local v2 = isSideSheetEnabled and (FFlagShowSwitchServerButton or isPioneerLaunch())
 local SwitchServer = require(CorePackages.Workspace.Packages.SwitchServer)
 local SwitchServerConfirmation = SwitchServer.SwitchServerConfirmation
 local GetSwitchServerStore = SwitchServer.GetSwitchServerStore
@@ -175,7 +174,7 @@ else
 	Constants2 = nil
 end
 
-local v4 = FFlagTopBarShopIconV2 and FFlagAddTraversalBackButton and Enabled()
+local v3 = FFlagTopBarShopIconV2 and FFlagAddTraversalBackButton and Enabled()
 
 local Connection = require(script.Parent.Connection)
 
@@ -230,15 +229,14 @@ end
 local VoiceChatServiceManager = require(RobloxGui.Modules.VoiceChat.VoiceChatServiceManager)
 local default = VoiceChatServiceManager.default
 local VoiceStateContext = require(RobloxGui.Modules.VoiceChat.VoiceStateContext)
-local TopBarAppPolicy = require(script.Parent.Parent.TopBarAppPolicy)
 
 local enabled = Enabled()
-local v5
+local v4
 
 if isInExperienceUIVREnabled and Enabled() then
-	v5 = require(script.Parent.VRBottomUnibar)
+	v4 = require(script.Parent.VRBottomUnibar)
 else
-	v5 = require(RobloxGui.Modules.VR.VRBottomBar.VRBottomBar)
+	v4 = require(RobloxGui.Modules.VR.VRBottomBar.VRBottomBar)
 end
 
 local function selectMenuOpen(p)
@@ -346,21 +344,21 @@ function extended:init()
 			end
 
 			if self.uiLessStore.getUILessModeEnabled(false) then
-				local v6
+				local v5
 
 				if LocalStore then
-					local v7 = LocalStore.loadForLocalPlayer("NumExperiencesUserSeenUILessTooltipKey2") or 0
+					local v6 = LocalStore.loadForLocalPlayer("NumExperiencesUserSeenUILessTooltipKey2") or 0
 
-					v6 = v7 < Constants2.MAX_NUM_UNIVERSES_SHOWN
+					v5 = v6 < Constants2.MAX_NUM_UNIVERSES_SHOWN
 
-					if v6 then
-						LocalStore.storeForLocalPlayer("NumExperiencesUserSeenUILessTooltipKey2", v7 + 1)
+					if v5 then
+						LocalStore.storeForLocalPlayer("NumExperiencesUserSeenUILessTooltipKey2", v6 + 1)
 					end
 				else
-					v6 = true
+					v5 = true
 				end
 
-				if v6 then
+				if v5 then
 					self.setUILessTooltipVisible(true)
 					self.uiLessTooltipTimer = task.delay(defineFastInt, function()
 						self.fadeOutUILessTooltip()
@@ -440,15 +438,15 @@ function extended:init()
 		end
 		function self.onAgeRatingUnibarAreaChanged(p: string, vector2: Vector2, vector2_2: Vector2)
 			self.setAgeRatingControlsWidth(vector2_2.X)
-			local v6
+			local v5
 
 			if FFlagTopBarSignalizeKeepOutAreas then
-				v6 = self.keepOutAreasStore.setKeepOutArea
+				v5 = self.keepOutAreasStore.setKeepOutArea
 			else
-				v6 = self.props.setKeepOutArea
+				v5 = self.props.setKeepOutArea
 			end
 
-			v6(p, vector2, vector2_2)
+			v5(p, vector2, vector2_2)
 		end
 		function self.onAgeRatingAreaChanged(p)
 			local setKeepOutArea
@@ -460,24 +458,24 @@ function extended:init()
 			end
 
 			local keepOutAreaId = ExperienceAgeRatingPolicy.keepOutAreaId
-			local v6 = if p then p.AbsolutePosition else Vector2.zero
-			local v7 = if p then p.AbsoluteSize else Vector2.zero
-			setKeepOutArea(keepOutAreaId, v6, v7)
+			local v5 = if p then p.AbsolutePosition else Vector2.zero
+			local v6 = if p then p.AbsoluteSize else Vector2.zero
+			setKeepOutArea(keepOutAreaId, v5, v6)
 		end
 	end
 
 	if FFlagEnableFreeTrialTopBarChip then
-		local v6 = not GamepadConnector or GamepadConnector:getShowTopBar():get()
-		local binding3, setFreeTrialShowTopBar = React.createBinding(v6)
+		local v5 = not GamepadConnector or GamepadConnector:getShowTopBar():get()
+		local binding3, setFreeTrialShowTopBar = React.createBinding(v5)
 		self.freeTrialShowTopBar = binding3
 		self.setFreeTrialShowTopBar = setFreeTrialShowTopBar
 
-		local v7 = not FFlagAddUILessMode
+		local v6 = not FFlagAddUILessMode
 			or FIntAddUILessModeVariant == 0
 			or not (self.uiLessStore and self.uiLessStore.getUILessModeEnabled(false))
 			or self.uiLessStore.getUIVisible(false)
 
-		local binding4, setFreeTrialUiVisible = React.createBinding(v7)
+		local binding4, setFreeTrialUiVisible = React.createBinding(v6)
 		self.freeTrialUiVisible = binding4
 		self.setFreeTrialUiVisible = setFreeTrialUiVisible
 	end
@@ -499,7 +497,7 @@ function extended:init()
 			self.menuIconRef = Roact.createRef()
 		end
 
-		if v and not v4 then
+		if v and not v3 then
 			self.shopGlobalIconDisposeEffect = Signals.createEffect(function(p)
 				local getShopGlobalIconStore = InExperienceShop.GetShopGlobalIconStore
 
@@ -542,7 +540,7 @@ function extended:init()
 		end)
 	end
 
-	if v3 then
+	if v2 then
 		self.disposeSwitchServerEffect = Signals.createEffect(function(p)
 			local switchServerStore = GetSwitchServerStore(false)
 			self:setState({
@@ -601,7 +599,7 @@ function extended:didMount()
 			self:setState({ unibarAlignment = Service:orderAlignment():get() })
 		end)
 
-		if v and not v4 then
+		if v and not v3 then
 			self.shopIsActiveConnection = Service:onIntegrationStatusChanged():connect(function()
 				self:setState({
 					shopGlobalIconIsActive = Service:isWindowOpen(Constants2.IN_EXPERIENCE_SHOP_ID)
@@ -668,7 +666,7 @@ function extended:willUnmount()
 		self.disposeUiScaleEffect()
 	end
 
-	if v and not v4 then
+	if v and not v3 then
 		if Enabled() and self.shopGlobalIconDisposeEffect then
 			self.shopGlobalIconDisposeEffect()
 		end
@@ -709,7 +707,7 @@ function extended:willUnmount()
 		self.keepOutAreasStore.cleanup()
 	end
 
-	if v3 and self.disposeSwitchServerEffect then
+	if v2 and self.disposeSwitchServerEffect then
 		self.disposeSwitchServerEffect()
 	end
 end
@@ -766,17 +764,17 @@ function extended:renderUnibarFrame(flag: boolean, replacesAgeRating: boolean)
 		return nil
 	end
 
-	if FFlagEnableConsoleExpControls or v2 then
+	if FFlagEnableConsoleExpControls or FFlagExperienceAgeRatingBadge then
 		local createElement = React.createElement
 		local provider = MenuIconContext.Provider
-		local v6 = {
+		local v5 = {
 			value = { menuIconRef = self.menuIconRef, replacesAgeRating = replacesAgeRating }
 		}
 
 		local createElement2 = React.createElement
 		local onAreaChanged
 
-		if v2 and not FFlagAddTraversalBackButton then
+		if FFlagExperienceAgeRatingBadge and not FFlagAddTraversalBackButton then
 			onAreaChanged = self.onAgeRatingUnibarAreaChanged
 		elseif FFlagTopBarSignalizeKeepOutAreas then
 			onAreaChanged = self.keepOutAreasStore.setKeepOutArea
@@ -784,10 +782,10 @@ function extended:renderUnibarFrame(flag: boolean, replacesAgeRating: boolean)
 			onAreaChanged = self.props.setKeepOutArea
 		end
 
-		local v7 = {
+		local v6 = {
 			layoutOrder = 1,
 			onAreaChanged = onAreaChanged,
-			onMinWidthChanged = not v4 and function(p: number)
+			onMinWidthChanged = not v3 and function(p: number)
 				self.setUnibarRightSidePosition(UDim2.new(0, p, 0, 0))
 			end or nil,
 			menuRef = 0
@@ -798,8 +796,8 @@ function extended:renderUnibarFrame(flag: boolean, replacesAgeRating: boolean)
 			menuRef = self.unibarMenuRef
 		end
 
-		v7.menuRef = menuRef
-		return createElement(provider, v6, { createElement2(Unibar, v7) })
+		v6.menuRef = menuRef
+		return createElement(provider, v5, { createElement2(Unibar, v6) })
 	else
 		local createElement = Roact.createElement
 		local onAreaChanged
@@ -813,7 +811,7 @@ function extended:renderUnibarFrame(flag: boolean, replacesAgeRating: boolean)
 		return createElement(Unibar, {
 			layoutOrder = 1,
 			onAreaChanged = onAreaChanged,
-			onMinWidthChanged = not v4 and function(p: number)
+			onMinWidthChanged = not v3 and function(p: number)
 				self.setUnibarRightSidePosition(UDim2.new(0, p, 0, 0))
 			end or nil
 		})
@@ -823,47 +821,47 @@ end
 function extended:renderWithStyle(p)
 	local enabled2 = Enabled()
 
-	local v6 = Enum.HorizontalAlignment.Right
+	local v5 = Enum.HorizontalAlignment.Right
 
 	if self.state.unibarAlignment ~= nil then
-		v6 = self.state.unibarAlignment
+		v5 = self.state.unibarAlignment
 	end
 
 	local isEligible = ExperienceAgeRatingPolicy.isEligible
 	local showGameAgeRating = self.props.showGameAgeRating
 
-	local v7 = v6 == Enum.HorizontalAlignment.Left
-	local v8
+	local v6 = v5 == Enum.HorizontalAlignment.Left
+	local v7
 
 	if FFlagExperienceAgeRatingBadge then
-		v8 = self.state.ageRatingSpatial
+		v7 = self.state.ageRatingSpatial
 	else
-		v8 = isSpatial()
+		v7 = isSpatial()
 	end
 
-	local eligible = isEligible(showGameAgeRating, enabled2, v7, v8)
+	local eligible = isEligible(showGameAgeRating, enabled2, v6, v7)
 
-	local v9 = Constants3.ScreenSideOffset * self.state.UiScale
-	local v10 = Constants3.TopBarHeight * self.state.UiScale
-	local v11 = Constants3.TopBarTopMargin * self.state.UiScale
+	local v8 = Constants3.ScreenSideOffset * self.state.UiScale
+	local v9 = Constants3.TopBarHeight * self.state.UiScale
+	local v10 = Constants3.TopBarTopMargin * self.state.UiScale
 	local leftGap = Constants3.TopBarPadding * self.state.UiScale
-	local v12
+	local v11
 
-	if eligible and not v4 then
-		v12 = v and self.state.shopGlobalIconEnabled and 0 or leftGap
+	if eligible and not v3 then
+		v11 = v and self.state.shopGlobalIconEnabled and 0 or leftGap
 	elseif FFlagAppNavMyStatsTab and canShowAssistantBuild() then -- inferred equivalent call
-		v12 = v9
-	elseif v4 or not (v and self.state.shopGlobalIconEnabled) then
-		v12 = leftGap
+		v11 = v8
+	elseif v3 or not (v and self.state.shopGlobalIconEnabled) then
+		v11 = leftGap
 	else
-		v12 = 2 * Constants2.UNIBAR_END_PADDING * self.state.UiScale
+		v11 = 2 * Constants2.UNIBAR_END_PADDING * self.state.UiScale
 	end
 
-	local v13 = Constants3.LegacyCloseMenuIconSize * self.state.UiScale
-	local v14 = Constants3.UnibarFrame.PaddingTop * self.state.UiScale
-	local v15 = Constants3.UnibarFrame.PaddingBottom * self.state.UiScale
-	local v16 = Constants3.UnibarFrame.PaddingLeft * self.state.UiScale
-	local v17 = Constants3.UnibarFrame.ExtendedSize * self.state.UiScale
+	local v12 = Constants3.LegacyCloseMenuIconSize * self.state.UiScale
+	local v13 = Constants3.UnibarFrame.PaddingTop * self.state.UiScale
+	local v14 = Constants3.UnibarFrame.PaddingBottom * self.state.UiScale
+	local v15 = Constants3.UnibarFrame.PaddingLeft * self.state.UiScale
+	local v16 = Constants3.UnibarFrame.ExtendedSize * self.state.UiScale
 	local visible2
 
 	if FFlagTopBarSignalizeMenuOpen then
@@ -873,19 +871,19 @@ function extended:renderWithStyle(p)
 	end
 
 	if TenFootInterface:IsEnabled() and not Enabled() then
-		v9 = Constants3.ScreenSideOffsetTenFoot
-		v10 = Constants3.TopBarHeightTenFoot
+		v8 = Constants3.ScreenSideOffsetTenFoot
+		v9 = Constants3.TopBarHeightTenFoot
 	end
 
-	local v18
+	local v17
 
 	if FFlagTopBarSignalizeMenuOpen then
-		v18 = Roact.joinBindings({ self.tiltMenuOpen, self.inspectMenuOpen }):map(function(list): boolean
+		v17 = Roact.joinBindings({ self.tiltMenuOpen, self.inspectMenuOpen }):map(function(list): boolean
 			return not (list[0] or list[1])
 		end)
 	else
 		local menuOpen = self.props.menuOpen or self.props.inspectMenuOpen
-		v18 = not menuOpen
+		v17 = not menuOpen
 	end
 
 	local visible3
@@ -899,29 +897,29 @@ function extended:renderWithStyle(p)
 		end)
 
 		if FFlagTopBarSignalizeMenuOpen then
-			visible3 = Roact.joinBindings({ menu = v18, controls = mapped }):map(function(p2)
+			visible3 = Roact.joinBindings({ menu = v17, controls = mapped }):map(function(p2)
 				return p2.menu and p2.controls
 			end)
 		else
 			visible3 = mapped:map(function(p2)
-				return v18 and p2
+				return v17 and p2
 			end)
 		end
 	else
-		visible3 = v18
+		visible3 = v17
 	end
 
-	local udim = UDim2.new(0, 0, 0, v11)
-	local v19 = v10 - v11
-	local udim2 = UDim2.new(0, v9, 0, 0)
-	local udim3 = UDim2.new(1, -v9, 0, 0)
-	local udim4 = UDim2.new(1, -v9, 0, v11)
+	local udim = UDim2.new(0, 0, 0, v10)
+	local v18 = v9 - v10
+	local udim2 = UDim2.new(0, v8, 0, 0)
+	local udim3 = UDim2.new(1, -v8, 0, 0)
+	local udim4 = UDim2.new(1, -v8, 0, v10)
 	local udim5 = UDim2.new(0, 0, 0.5, 0)
 
 	local element = Roact.createElement(VoiceStateContext.Provider, {}, {
 		VRBottomBar = VoiceStateContext.withVoiceState(function(p2)
 			local createElement = Roact.createElement
-			local v20 = {
+			local v19 = {
 				voiceChatServiceManager = default,
 				voiceEnabled = p2.voiceEnabled,
 				voiceState = p2.voiceState,
@@ -933,8 +931,8 @@ function extended:renderWithStyle(p)
 				showBadgeOver = self.props.showGameAgeRating
 			end
 
-			v20.showBadgeOver12 = showBadgeOver
-			return createElement(v5, v20)
+			v19.showBadgeOver12 = showBadgeOver
+			return createElement(v4, v19)
 		end)
 	})
 
@@ -945,7 +943,7 @@ function extended:renderWithStyle(p)
 		iconScale = not self.props.menuOpen and 1 or Constants3.MenuIconOpenScale
 	end
 
-	local v20 = {
+	local v19 = {
 		iconScale = iconScale,
 		layoutOrder = 1,
 		showBadgeOver12 = self.props.showGameAgeRating and not eligible,
@@ -959,22 +957,22 @@ function extended:renderWithStyle(p)
 		menuIconRef = self.menuIconRef
 	end
 
-	v20.menuIconRef = menuIconRef
+	v19.menuIconRef = menuIconRef
 	local unibarMenuRef
 
 	if enabled2 and FFlagEnableConsoleExpControls then
 		unibarMenuRef = self.unibarMenuRef
 	end
 
-	v20.unibarMenuRef = unibarMenuRef
+	v19.unibarMenuRef = unibarMenuRef
 	local onAreaChanged
 
 	if FFlagTopBarSignalizeKeepOutAreas then
 		onAreaChanged = self.keepOutAreasStore.setKeepOutArea
 	end
 
-	v20.onAreaChanged = onAreaChanged
-	local element2 = createElement(MenuIcon, v20)
+	v19.onAreaChanged = onAreaChanged
+	local element2 = createElement(MenuIcon, v19)
 
 	local menuIcon = Roact.createElement(SelectionCursorProvider, {}, { Icon = element2 })
 
@@ -982,7 +980,7 @@ function extended:renderWithStyle(p)
 		menuIcon = Roact.createElement(PlaytestModeThemeProvider, nil, { MenuIcon = menuIcon })
 	end
 
-	local v21 = not isInExperienceUIVREnabled or not isSpatial()
+	local v20 = not isInExperienceUIVREnabled or not isSpatial()
 	local ageRating
 
 	if eligible then
@@ -990,7 +988,7 @@ function extended:renderWithStyle(p)
 			tag = "row align-y-center auto-x",
 			Size = UDim2.fromOffset(0, Constants3.TopBarButtonHeight * self.state.UiScale),
 			LayoutOrder = 3,
-			padding = v4 and {
+			padding = v3 and {
 				left = self.ageRatingControlsVisible:map(function(p2)
 					return UDim.new(0, not p2 and 0 or leftGap)
 				end)
@@ -1006,7 +1004,7 @@ function extended:renderWithStyle(p)
 	end
 
 	local createElement2 = Roact.createElement
-	local v22 = {
+	local v21 = {
 		IgnoreGuiInset = true,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		AutoLocalize = false,
@@ -1051,7 +1049,7 @@ function extended:renderWithStyle(p)
 	if FFlagEnableTeamTestLua then
 		unpublishedPlaytestTooltip = Roact.createElement(UnpublishedPlaytestModeTooltip, {
 			anchorRef = self.unibarMenuRef,
-			isVisible = v18
+			isVisible = v17
 		})
 	end
 
@@ -1074,15 +1072,15 @@ function extended:renderWithStyle(p)
 
 	if enabled2 and fFlagAddMenuNavigationToggleDialog and FFlagEnableConsoleExpControls then
 		local createElement3 = Roact.createElement
-		local v23 = { Position = UDim2.fromScale(0.5, 0.1), GamepadConnector = 0 }
+		local v22 = { Position = UDim2.fromScale(0.5, 0.1), GamepadConnector = 0 }
 		local gamepadConnector
 
 		if FFlagEnableConsoleExpControls then
 			gamepadConnector = self.GamepadConnector
 		end
 
-		v23.GamepadConnector = gamepadConnector
-		menuNavigationToggleDialog = createElement3(MenuNavigationToggleDialog, v23)
+		v22.GamepadConnector = gamepadConnector
+		menuNavigationToggleDialog = createElement3(MenuNavigationToggleDialog, v22)
 	end
 
 	children.MenuNavigationToggleDialog = menuNavigationToggleDialog
@@ -1095,7 +1093,7 @@ function extended:renderWithStyle(p)
 	children.GamepadNavigationDialog = gamepadNavigationDialog
 	local switchServerConfirmation
 
-	if v3 and self.state.shouldEnableSwitchServer and self.state.isConfirmationOpen then
+	if v2 and self.state.shouldEnableSwitchServer and self.state.isConfirmationOpen then
 		switchServerConfirmation = React.createElement(SwitchServerConfirmation, {
 			setSwitchServerConfirmationOpen = self.setConfirmationOpen
 		})
@@ -1123,20 +1121,20 @@ function extended:renderWithStyle(p)
 
 	children.FullScreenFrame = Roact.createElement(
 		"Frame",
-		{ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), Visible = v18 },
+		{ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), Visible = v17 },
 		{
 			HurtOverlay = Roact.createElement(HurtOverlay)
 		}
 	)
 	local menuIconHolder
 
-	if not (isSideSheetEnabled or not (v21 and isNewTiltIconEnabled())) then
+	if not (isSideSheetEnabled or not (v20 and isNewTiltIconEnabled())) then
 		menuIconHolder = Roact.createElement(
 			"Frame",
 			{
 				BackgroundTransparency = 1,
-				Position = UDim2.new(0, v9, 0, v11),
-				Size = UDim2.new(1, 0, 0, v19)
+				Position = UDim2.new(0, v8, 0, v10),
+				Size = UDim2.new(1, 0, 0, v18)
 			},
 			{ MenuIcon = menuIcon }
 		)
@@ -1153,7 +1151,7 @@ function extended:renderWithStyle(p)
 			return Roact.createElement("Frame", {
 				BackgroundColor3 = p.Tokens.Color.Extended.White.White_100.Color3,
 				BorderSizePixel = 0,
-				Position = UDim2.new(0, v9, 0, v11),
+				Position = UDim2.new(0, v8, 0, v10),
 				AutomaticSize = Enum.AutomaticSize.XY,
 				BackgroundTransparency = self.uiLessTooltipTransparency,
 				Visible = self.uiLessTooltipVisible,
@@ -1204,30 +1202,30 @@ function extended:renderWithStyle(p)
 
 	if legacyCloseMenu then
 		local createElement3 = Roact.createElement
-		local v23 = {
+		local v22 = {
 			BackgroundTransparency = 1,
-			Position = UDim2.new(0, v9, 0, 0),
-			Size = UDim2.new(1, 0, 0, v10),
+			Position = UDim2.new(0, v8, 0, 0),
+			Size = UDim2.new(1, 0, 0, v9),
 			Visible = visible2
 		}
 		local closeMenuButtonRound
 
 		if Unibar then
 			local createElement4 = Roact.createElement
-			local v24 = {
+			local v23 = {
 				onStateChanged = self.onCloseBtnStateChange,
 				Visible = not TenFootInterface:IsEnabled(),
 				BackgroundTransparency = p.Theme.Overlay.Transparency,
 				Position = udim5,
 				AnchorPoint = Vector2.new(0, 0.5),
-				Size = UDim2.new(0, v13, 0, v13),
+				Size = UDim2.new(0, v12, 0, v12),
 				BackgroundColor3 = p.Theme.Overlay.Color,
 				[Roact.Event.Activated] = function()
 					local SettingsHub2 = require(RobloxGui.Modules.Settings.SettingsHub)
 					SettingsHub2:ToggleVisibility()
 				end
 			}
-			local v25 = {
+			local v24 = {
 				UICorner = enabled2 and Roact.createElement("UICorner", {
 					CornerRadius = UDim.new(1, 0)
 				}) or nil,
@@ -1286,21 +1284,21 @@ function extended:renderWithStyle(p)
 				}) or nil
 			end
 
-			v25.StateOverlayRound = stateOverlayRound
-			closeMenuButtonRound = createElement4(Interactable, v24, v25) or nil
+			v24.StateOverlayRound = stateOverlayRound
+			closeMenuButtonRound = createElement4(Interactable, v23, v24) or nil
 		end
 
 		local closeMenuButton
 
 		if not Unibar then
-			local v24
+			local v23
 
 			if FFlagCoreUiMigrateUIBloxToFoundation then
-				v24 = Roact.createElement(Image, {
+				v23 = Roact.createElement(Image, {
 					Visible = not TenFootInterface:IsEnabled(),
 					Position = udim5,
 					AnchorPoint = Vector2.new(0, 0.5),
-					Size = UDim2.new(0, v13, 0, v13),
+					Size = UDim2.new(0, v12, 0, v12),
 					Image = image,
 					onActivated = function()
 						local SettingsHub2 = require(RobloxGui.Modules.Settings.SettingsHub)
@@ -1308,12 +1306,12 @@ function extended:renderWithStyle(p)
 					end
 				})
 			else
-				v24 = Roact.createElement(ImageSetButton, {
+				v23 = Roact.createElement(ImageSetButton, {
 					Visible = not TenFootInterface:IsEnabled(),
 					BackgroundTransparency = 1,
 					Position = udim5,
 					AnchorPoint = Vector2.new(0, 0.5),
-					Size = UDim2.new(0, v13, 0, v13),
+					Size = UDim2.new(0, v12, 0, v12),
 					Image = image,
 					[Roact.Event.Activated] = function()
 						local SettingsHub2 = require(RobloxGui.Modules.Settings.SettingsHub)
@@ -1322,10 +1320,10 @@ function extended:renderWithStyle(p)
 				})
 			end
 
-			closeMenuButton = v24 or nil
+			closeMenuButton = v23 or nil
 		end
 
-		legacyCloseMenu = createElement3("Frame", v23, {
+		legacyCloseMenu = createElement3("Frame", v22, {
 			CloseMenuButtonRound = closeMenuButtonRound,
 			CloseMenuButton = closeMenuButton
 		})
@@ -1336,12 +1334,12 @@ function extended:renderWithStyle(p)
 	children.SongbirdDebugAudio = Roact.createElement(Songbird.DebugAudioEmitters)
 	local unibarLeftFrame
 
-	if Unibar and v6 == Enum.HorizontalAlignment.Left then
+	if Unibar and v5 == Enum.HorizontalAlignment.Left then
 		local createElement3 = Roact.createElement
 
-		local v23 = {
+		local v22 = {
 			BackgroundTransparency = 1,
-			Size = UDim2.new(1, 0, 0, v19),
+			Size = UDim2.new(1, 0, 0, v18),
 			Position = udim4,
 			AnchorPoint = Vector2.new(1, 0)
 		}
@@ -1364,35 +1362,35 @@ function extended:renderWithStyle(p)
 		end
 
 		local createElement4 = Roact.createElement
-		local v24 = {
-			PaddingTop = UDim.new(0, v14),
-			PaddingBottom = UDim.new(0, v15),
+		local v23 = {
+			PaddingTop = UDim.new(0, v13),
+			PaddingBottom = UDim.new(0, v14),
 			PaddingLeft = 0
 		}
 		local paddingLeft
 
 		if eligible then
 			paddingLeft = self.ageRatingControlsVisible:map(function(p2)
-				local v25
+				local v24
 
 				if p2 then
-					v25 = v16
+					v24 = v15
 				else
-					v25 = 2 * v9
+					v24 = 2 * v8
 				end
 
-				return UDim.new(0, v25)
+				return UDim.new(0, v24)
 			end)
 		else
-			paddingLeft = UDim.new(0, v16)
+			paddingLeft = UDim.new(0, v15)
 		end
 
-		v24.PaddingLeft = paddingLeft
+		v23.PaddingLeft = paddingLeft
 		local children2 = {
 			JoinVoiceBinder = joinVoiceBinder,
 			PartyMicBinder = partyMicBinder,
 			ChromeAnalytics = chromeAnalytics,
-			Padding = createElement4("UIPadding", v24),
+			Padding = createElement4("UIPadding", v23),
 			TopBarLeftContainer = 0,
 			Unibar = 0,
 			HealthBar = 0,
@@ -1403,7 +1401,7 @@ function extended:renderWithStyle(p)
 		local topBarLeftContainer = FFlagAddTraversalBackButton
 
 		if topBarLeftContainer then
-			if v4 then
+			if v3 then
 				local createElement5 = React.createElement
 
 				local createElement6 = React.createElement
@@ -1427,7 +1425,7 @@ function extended:renderWithStyle(p)
 				}
 
 				local createElement7 = React.createElement
-				local v25 = {
+				local v24 = {
 					layoutOrder = 2,
 					buttonSize = Constants3.TopBarButtonHeight * self.state.UiScale,
 					leftGap = leftGap,
@@ -1441,22 +1439,22 @@ function extended:renderWithStyle(p)
 					onAreaChanged2 = self.props.setKeepOutArea
 				end
 
-				v25.onAreaChanged = onAreaChanged2
-				children3.ShopIcon = createElement7(ShopIcon, v25)
+				v24.onAreaChanged = onAreaChanged2
+				children3.ShopIcon = createElement7(ShopIcon, v24)
 
 				children3.AgeRating = ageRating
 				local restyleTimer
 
 				if FFlagEnableRestyleTopBar and FFlagUseUIOverlayForCloudPlay then
 					local createElement8 = React.createElement
-					local v26 = {
+					local v25 = {
 						tag = "auto-xy",
 						LayoutOrder = 4,
 						padding = { left = UDim.new(0, leftGap) }
 					}
 
 					local createElement9 = React.createElement
-					local v27 = {
+					local v26 = {
 						buttonSize = Constants3.TopBarButtonHeight * self.state.UiScale,
 						followsUILessMode = true,
 						onAreaChanged = 0,
@@ -1470,7 +1468,7 @@ function extended:renderWithStyle(p)
 						onAreaChanged3 = self.props.setKeepOutArea
 					end
 
-					v27.onAreaChanged = onAreaChanged3
+					v26.onAreaChanged = onAreaChanged3
 					local onAreaRemoved
 
 					if FFlagTopBarSignalizeKeepOutAreas then
@@ -1479,9 +1477,9 @@ function extended:renderWithStyle(p)
 						onAreaRemoved = self.props.removeKeepOutArea
 					end
 
-					v27.onAreaRemoved = onAreaRemoved
-					restyleTimer = createElement8(View, v26, {
-						Timer = createElement9(RestyleTimer, v27)
+					v26.onAreaRemoved = onAreaRemoved
+					restyleTimer = createElement8(View, v25, {
+						Timer = createElement9(RestyleTimer, v26)
 					})
 				end
 
@@ -1491,7 +1489,7 @@ function extended:renderWithStyle(p)
 				local createElement5 = React.createElement
 				local onAbsoluteSizeChanged
 
-				if v2 then
+				if FFlagExperienceAgeRatingBadge then
 					onAbsoluteSizeChanged = self.onAgeRatingControlsSizeChanged
 				end
 
@@ -1544,7 +1542,7 @@ function extended:renderWithStyle(p)
 		local createElement5 = Roact.createElement
 		local position
 
-		if eligible and not v4 then
+		if eligible and not v3 then
 			position = Roact.joinBindings({
 				width = self.ageRatingControlsWidth,
 				visible = self.ageRatingControlsVisible
@@ -1555,7 +1553,7 @@ function extended:renderWithStyle(p)
 			position = self.unibarRightSidePosition
 		end
 
-		local v25 = {
+		local v24 = {
 			BackgroundTransparency = 1,
 			Position = position,
 			Size = UDim2.new(1, 0, 1, 0)
@@ -1564,16 +1562,16 @@ function extended:renderWithStyle(p)
 		local createElement6 = Roact.createElement
 		local paddingLeft2
 
-		if eligible and not v4 then
+		if eligible and not v3 then
 			paddingLeft2 = Roact.joinBindings({
 				visible = self.ageRatingControlsVisible,
 				width = self.ageRatingControlsWidth
 			}):map(function(p2)
 				local visible = p2.visible or FFlagAddTraversalBackButton and p2.width > 0
-				return UDim.new(0, not visible and 0 or v12)
+				return UDim.new(0, not visible and 0 or v11)
 			end)
 		else
-			paddingLeft2 = UDim.new(0, v12)
+			paddingLeft2 = UDim.new(0, v11)
 		end
 
 		local children3 = {
@@ -1592,9 +1590,9 @@ function extended:renderWithStyle(p)
 		}
 		local shopGlobalIcon
 
-		if not (v4 or not (v and self.state.shopGlobalIconEnabled)) then
+		if not (v3 or not (v and self.state.shopGlobalIconEnabled)) then
 			local createElement7 = Roact.createElement
-			local v26 = {
+			local v25 = {
 				buttonSize = Constants3.TopBarButtonHeight * self.state.UiScale,
 				layoutOrder = 1,
 				leftGap = leftGap,
@@ -1612,38 +1610,38 @@ function extended:renderWithStyle(p)
 				onAreaChanged2 = self.props.setKeepOutArea
 			end
 
-			v26.onAreaChanged = onAreaChanged2
+			v25.onAreaChanged = onAreaChanged2
 
-			v26.isActive = self.state.shopGlobalIconIsActive
+			v25.isActive = self.state.shopGlobalIconIsActive
 			local icon
 
 			if not (FFlagExperienceShopNewIconography or not (CommonIcon and self.shopIsActiveMappedSignal)) then
 				icon = CommonIcon("BuildingStore", nil, self.shopIsActiveMappedSignal)
 			end
 
-			v26.icon = icon
-			shopGlobalIcon = createElement7(ShopGlobalIcon, v26)
+			v25.icon = icon
+			shopGlobalIcon = createElement7(ShopGlobalIcon, v25)
 		end
 
 		children3.ShopGlobalIcon = shopGlobalIcon
 
-		if v4 then
+		if v3 then
 			ageRating = nil
 		end
 
 		children3.AgeRating = ageRating
 		local restyleTimer
 
-		if FFlagEnableRestyleTopBar and FFlagUseUIOverlayForCloudPlay and not v4 then
+		if FFlagEnableRestyleTopBar and FFlagUseUIOverlayForCloudPlay and not v3 then
 			local createElement7 = React.createElement
-			local v26 = {
+			local v25 = {
 				tag = "auto-xy",
 				LayoutOrder = 4,
 				padding = { left = UDim.new(0, leftGap) }
 			}
 
 			local createElement8 = React.createElement
-			local v27 = {
+			local v26 = {
 				buttonSize = Constants3.TopBarButtonHeight * self.state.UiScale,
 				followsUILessMode = true,
 				layoutOrder = 4,
@@ -1658,7 +1656,7 @@ function extended:renderWithStyle(p)
 				onAreaChanged2 = self.props.setKeepOutArea
 			end
 
-			v27.onAreaChanged = onAreaChanged2
+			v26.onAreaChanged = onAreaChanged2
 			local onAreaRemoved
 
 			if FFlagTopBarSignalizeKeepOutAreas then
@@ -1667,9 +1665,9 @@ function extended:renderWithStyle(p)
 				onAreaRemoved = self.props.removeKeepOutArea
 			end
 
-			v27.onAreaRemoved = onAreaRemoved
-			restyleTimer = createElement7(View, v26, {
-				Timer = createElement8(RestyleTimer, v27)
+			v26.onAreaRemoved = onAreaRemoved
+			restyleTimer = createElement7(View, v25, {
+				Timer = createElement8(RestyleTimer, v26)
 			})
 		end
 
@@ -1681,8 +1679,8 @@ function extended:renderWithStyle(p)
 		end
 
 		children3.HealthBar = healthBar2
-		children2.StackedElements = createElement5("Frame", v25, children3)
-		unibarLeftFrame = createElement3("Frame", v23, children2) or nil
+		children2.StackedElements = createElement5("Frame", v24, children3)
+		unibarLeftFrame = createElement3("Frame", v22, children2) or nil
 	end
 
 	children.UnibarLeftFrame = unibarLeftFrame
@@ -1690,8 +1688,8 @@ function extended:renderWithStyle(p)
 
 	if FFlagEnableFreeTrialTopBarChip then
 		freeTrialChipHost = React.createElement(FreeTrialChipHost, {
-			position = UDim2.new(1, -v9, 0, v11),
-			size = UDim2.new(0.5, -v9, 0, Constants3.TopBarButtonHeight * self.state.UiScale),
+			position = UDim2.new(1, -v8, 0, v10),
+			size = UDim2.new(0.5, -v8, 0, Constants3.TopBarButtonHeight * self.state.UiScale),
 			zIndex = 2,
 			visible = visible3
 		})
@@ -1700,11 +1698,11 @@ function extended:renderWithStyle(p)
 	children.FreeTrialChipHost = freeTrialChipHost
 	local unibarRightFrame
 
-	if Unibar and v6 == Enum.HorizontalAlignment.Right then
+	if Unibar and v5 == Enum.HorizontalAlignment.Right then
 		local createElement3 = Roact.createElement
-		local v23 = {
+		local v22 = {
 			BackgroundTransparency = 1,
-			Size = UDim2.new(1, 0, 0, v19),
+			Size = UDim2.new(1, 0, 0, v18),
 			Position = udim4,
 			AnchorPoint = Vector2.new(1, 0)
 		}
@@ -1717,8 +1715,8 @@ function extended:renderWithStyle(p)
 		local children2 = {
 			ChromeAnalytics = chromeAnalytics,
 			Padding = Roact.createElement("UIPadding", {
-				PaddingTop = UDim.new(0, v14),
-				PaddingBottom = UDim.new(0, v15)
+				PaddingTop = UDim.new(0, v13),
+				PaddingBottom = UDim.new(0, v14)
 			}),
 			Layout = Roact.createElement("UIListLayout", {
 				Padding = UDim.new(0, leftGap),
@@ -1744,16 +1742,16 @@ function extended:renderWithStyle(p)
 			onAreaChanged = onAreaChanged2,
 			layoutOrder = 2
 		})
-		unibarRightFrame = createElement3("Frame", v23, children2) or nil
+		unibarRightFrame = createElement3("Frame", v22, children2) or nil
 	end
 
 	children.UnibarRightFrame = unibarRightFrame
 
 	local createElement3 = Roact.createElement
-	local v23 = {
+	local v22 = {
 		BackgroundTransparency = 1,
-		Size = UDim2.new(1, 0, 0, v19),
-		Visible = v18,
+		Size = UDim2.new(1, 0, 0, v18),
+		Visible = v17,
 		Position = udim
 	}
 
@@ -1761,13 +1759,13 @@ function extended:renderWithStyle(p)
 
 	if leftFrame then
 		local createElement4 = Roact.createElement
-		local v24 = {
+		local v23 = {
 			BackgroundTransparency = 1,
-			Size = UDim2.new(0.5, -v9, 1, 0),
+			Size = UDim2.new(0.5, -v8, 1, 0),
 			Position = udim2
 		}
 
-		local v25 = {
+		local v24 = {
 			Layout = Roact.createElement("UIListLayout", {
 				Padding = UDim.new(0, leftGap),
 				FillDirection = Enum.FillDirection.Horizontal,
@@ -1777,7 +1775,7 @@ function extended:renderWithStyle(p)
 			}),
 			Blank = enabled2 and Roact.createElement("Frame", {
 				LayoutOrder = 1,
-				Size = UDim2.new(0, v17, 0, 1),
+				Size = UDim2.new(0, v16, 0, 1),
 				BackgroundTransparency = 1
 			}),
 			MenuIcon = 0,
@@ -1788,7 +1786,7 @@ function extended:renderWithStyle(p)
 
 		if menuIcon2 then
 			local createElement5 = Roact.createElement
-			local v26 = {
+			local v25 = {
 				layoutOrder = 1,
 				showBadgeOver12 = self.props.showGameAgeRating and not eligible,
 				onAreaChanged = 0
@@ -1799,19 +1797,19 @@ function extended:renderWithStyle(p)
 				onAreaChanged2 = self.keepOutAreasStore.setKeepOutArea
 			end
 
-			v26.onAreaChanged = onAreaChanged2
-			menuIcon2 = createElement5(MenuIcon, v26)
+			v25.onAreaChanged = onAreaChanged2
+			menuIcon2 = createElement5(MenuIcon, v25)
 		end
 
-		v25.MenuIcon = menuIcon2
+		v24.MenuIcon = menuIcon2
 		local chatIcon
 
 		if not enabled2 then
 			chatIcon = Roact.createElement(ChatIcon, { layoutOrder = 3 }) or nil
 		end
 
-		v25.ChatIcon = chatIcon
-		leftFrame = createElement4("Frame", v24, v25)
+		v24.ChatIcon = chatIcon
+		leftFrame = createElement4("Frame", v23, v24)
 	end
 
 	local rightFrame
@@ -1819,7 +1817,7 @@ function extended:renderWithStyle(p)
 	if not Unibar then
 		rightFrame = Roact.createElement("Frame", {
 			BackgroundTransparency = 1,
-			Size = UDim2.new(0.5, -v9, 1, 0),
+			Size = UDim2.new(0.5, -v8, 1, 0),
 			Position = udim3,
 			AnchorPoint = Vector2.new(1, 0)
 		}, {
@@ -1837,11 +1835,11 @@ function extended:renderWithStyle(p)
 		}) or nil
 	end
 
-	children.TopBarFrame = createElement3("Frame", v23, {
+	children.TopBarFrame = createElement3("Frame", v22, {
 		LeftFrame = leftFrame,
 		RightFrame = rightFrame
 	})
-	return createElement2("ScreenGui", v22, children)
+	return createElement2("ScreenGui", v21, children)
 end
 
 local function mapStateToProps(p)
@@ -1854,17 +1852,9 @@ local function mapStateToProps(p)
 	return { menuOpen = p.displayOptions.menuOpen, inspectMenuOpen = inspectMenuOpen }
 end
 
-local v6
-
-if FFlagShowGameAgeRating then
-	v6 = UniversalAppPolicy.UniversalAppPolicy.connect(function(p, _)
-		return { showGameAgeRating = p.getShowGameAgeRating() }
-	end)(extended)
-else
-	v6 = TopBarAppPolicy.connect(function(p, _)
-		return { showGameAgeRating = p.showBadgeOver12() }
-	end)(extended)
-end
+local v5 = UniversalAppPolicy.UniversalAppPolicy.connect(function(p, _)
+	return { showGameAgeRating = p.getShowGameAgeRating() }
+end)(extended)
 
 local function mapDispatchToProps(callback)
 	return {
@@ -1886,4 +1876,4 @@ if FFlagTopBarSignalizeMenuOpen then
 	mapStateToProps = nil
 end
 
-return UNSTABLE_connect2(mapStateToProps, mapDispatchToProps)(v6)
+return UNSTABLE_connect2(mapStateToProps, mapDispatchToProps)(v5)

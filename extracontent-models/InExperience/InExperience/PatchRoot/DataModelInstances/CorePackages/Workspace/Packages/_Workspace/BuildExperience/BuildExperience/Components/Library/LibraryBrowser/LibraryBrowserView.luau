@@ -82,6 +82,8 @@ local function renderCategory(props, k: number, margin: number, p: number, p2)
 			thumbnail = item.thumbnail,
 			model = item.model,
 			onActivated = item.onActivated,
+			isSoundPlaying = item.isSoundPlaying,
+			onTogglePlayback = item.onTogglePlayback,
 			LayoutOrder = k2,
 			Size = UDim2.fromOffset(p, v),
 			mediaSize = UDim2.fromOffset(p, p)

@@ -5,7 +5,7 @@ require("@game/CorePackages/Workspace/Packages/_Index/PageLoadTracker/PageLoadTr
 
 local default = LoggingProtocol.default
 
-function LUAUFORGE_MODULE_GLOBALS_dMX_recordMilestone(p2)
+function LUAUWEAVE_MODULE_GLOBALS_dPQ_recordMilestone(p2)
 	default:logRobloxTelemetryEvent(
 		PageLoadConfig.PAGE_LOAD_SUMMARY_CONFIG,
 		{ default.StandardizedFields.addOsInfo },
@@ -13,4 +13,4 @@ function LUAUFORGE_MODULE_GLOBALS_dMX_recordMilestone(p2)
 	)
 end
 
-return LUAUFORGE_MODULE_GLOBALS_dMX_recordMilestone
+return LUAUWEAVE_MODULE_GLOBALS_dPQ_recordMilestone

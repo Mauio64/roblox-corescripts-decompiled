@@ -49,6 +49,7 @@ local FFlagBuildPublishNavigationSheet = require(BuildExperience.Flags.FFlagBuil
 local FFlagBuildAdUpsell = require(BuildExperience.Flags.FFlagBuildAdUpsell)
 local FFlagBuildExperiencePlaytestCardPublishCta = require(BuildExperience.Flags.FFlagBuildExperiencePlaytestCardPublishCta)
 local FFlagBuildExperienceActionOutcomeTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceActionOutcomeTelemetry)
+local FFlagBuildExperienceClickEventIds = require(BuildExperience.Flags.FFlagBuildExperienceClickEventIds)
 local GetAdUpsellEventStore
 
 if FFlagBuildAdUpsell then
@@ -347,11 +348,15 @@ local function PublishFooter(props)
 			end
 		end
 
-		sendBuildExperienceEvent("PUBLISH_CLICK", {
-			universeId = props.target.universeId,
-			placeId = placeId,
-			conversationId = props.target.sessionId
-		})
+		sendBuildExperienceEvent(
+			"PUBLISH_CLICK",
+			{
+				universeId = props.target.universeId,
+				placeId = placeId,
+				conversationId = props.target.sessionId
+			},
+			FFlagBuildExperienceClickEventIds and { context = Context.PublishFooter } or nil
+		)
 
 		setState(true)
 		onClose()

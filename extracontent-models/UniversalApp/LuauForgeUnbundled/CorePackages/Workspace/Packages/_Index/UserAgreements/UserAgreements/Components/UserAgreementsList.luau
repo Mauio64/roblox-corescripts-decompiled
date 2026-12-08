@@ -62,7 +62,7 @@ extended.validateProps = t.strictInterface({
 
 extended.defaultProps = { margin = fitFrame.Rect.square(0) }
 
-function LUAUFORGE_MODULE_GLOBALS_gBI_shouldCreateRowsForAgreementType(p2, p3): boolean
+function LUAUWEAVE_MODULE_GLOBALS_gGE_shouldCreateRowsForAgreementType(p2, p3): boolean
 	local agreementType = p2.agreementType
 	local v6 = string.find(agreementType:lower(), "optional")
 
@@ -73,13 +73,13 @@ function LUAUFORGE_MODULE_GLOBALS_gBI_shouldCreateRowsForAgreementType(p2, p3): 
 	return false
 end
 
-function LUAUFORGE_MODULE_GLOBALS_gBI_updateTable(p2, p3, p4)
+function LUAUWEAVE_MODULE_GLOBALS_gGE_updateTable(p2, p3, p4)
 	local clone = table.clone(p2)
 	clone[p3] = p4
 	return clone
 end
 
-function LUAUFORGE_MODULE_GLOBALS_gBI_sortAgreementsByType(list, p2)
+function LUAUWEAVE_MODULE_GLOBALS_gGE_sortAgreementsByType(list, p2)
 	local v6 = {}
 
 	for i, item in ipairs(list) do
@@ -148,7 +148,7 @@ function extended:getListItemsWithCheckBoxes(p3, count, p4, p5, p6, callback)
 	local agreements = {}
 
 	if self.props.agreementTypeOrder then
-		agreements = LUAUFORGE_MODULE_GLOBALS_gBI_sortAgreementsByType(
+		agreements = LUAUWEAVE_MODULE_GLOBALS_gGE_sortAgreementsByType(
 			self.props.agreements,
 			self.props.agreementTypeOrder
 		)
@@ -185,7 +185,7 @@ function extended:getListItemsWithCheckBoxes(p3, count, p4, p5, p6, callback)
 			local v11 = v10[i]
 			local v12 = p6[item.id]
 
-			if not LUAUFORGE_MODULE_GLOBALS_gBI_shouldCreateRowsForAgreementType(item, p4) then
+			if not LUAUWEAVE_MODULE_GLOBALS_gGE_shouldCreateRowsForAgreementType(item, p4) then
 				continue
 			end
 
@@ -236,7 +236,7 @@ function extended:getListItemsWithCheckBoxes(p3, count, p4, p5, p6, callback)
 				v20 = createContrastStrokeCheckbox(p5, v12, function()
 					local v22 = not v12
 
-					callback(LUAUFORGE_MODULE_GLOBALS_gBI_updateTable(p6, v21.id, v22), v21.id, v22)
+					callback(LUAUWEAVE_MODULE_GLOBALS_gGE_updateTable(p6, v21.id, v22), v21.id, v22)
 				end)
 			else
 				local v21 = item
@@ -247,7 +247,7 @@ function extended:getListItemsWithCheckBoxes(p3, count, p4, p5, p6, callback)
 					onActivated = function()
 						local v22 = not v12
 
-						callback(LUAUFORGE_MODULE_GLOBALS_gBI_updateTable(p6, v21.id, v22), v21.id, v22)
+						callback(LUAUWEAVE_MODULE_GLOBALS_gGE_updateTable(p6, v21.id, v22), v21.id, v22)
 					end
 				})
 			end
@@ -282,7 +282,7 @@ function extended:getListItemsWithCheckBoxes(p3, count, p4, p5, p6, callback)
 	return children
 end
 
-function LUAUFORGE_MODULE_GLOBALS_gBI_getTableCount(items)
+function LUAUWEAVE_MODULE_GLOBALS_gGE_getTableCount(items)
 	local count = 0
 
 	for k in pairs(items) do
@@ -292,7 +292,7 @@ function LUAUFORGE_MODULE_GLOBALS_gBI_getTableCount(items)
 	return count
 end
 
-function LUAUFORGE_MODULE_GLOBALS_gBI_setLayoutOrder(items, value)
+function LUAUWEAVE_MODULE_GLOBALS_gGE_setLayoutOrder(items, value)
 	assert(type(value) == "number", "Expected 'start' to be a number")
 	local count = 0
 	local result = {}
@@ -445,7 +445,7 @@ function extended:render()
 
 			v7 = self:getListItemsWithCheckBoxes(
 				theme,
-				LUAUFORGE_MODULE_GLOBALS_gBI_getTableCount(listItems),
+				LUAUWEAVE_MODULE_GLOBALS_gGE_getTableCount(listItems),
 				"OPTIONAL",
 				tokens,
 				self.props.checkBoxStates,
@@ -461,13 +461,13 @@ function extended:render()
 			v9 = setLayoutOrderPreservingExistingOrder(v8, 1)
 			v10 = setLayoutOrderPreservingExistingOrder(
 				v7,
-				LUAUFORGE_MODULE_GLOBALS_gBI_getTableCount(listItems) + 4
+				LUAUWEAVE_MODULE_GLOBALS_gGE_getTableCount(listItems) + 4
 			)
 		else
-			v9 = LUAUFORGE_MODULE_GLOBALS_gBI_setLayoutOrder(v8, 1)
-			v10 = LUAUFORGE_MODULE_GLOBALS_gBI_setLayoutOrder(
+			v9 = LUAUWEAVE_MODULE_GLOBALS_gGE_setLayoutOrder(v8, 1)
+			v10 = LUAUWEAVE_MODULE_GLOBALS_gGE_setLayoutOrder(
 				v7,
-				LUAUFORGE_MODULE_GLOBALS_gBI_getTableCount(listItems) + 4
+				LUAUWEAVE_MODULE_GLOBALS_gGE_getTableCount(listItems) + 4
 			)
 		end
 
@@ -572,7 +572,7 @@ function extended:render()
 
 			if self.props.requiredSectionEndRef then
 				v21 = roact.createElement("Frame", {
-					LayoutOrder = LUAUFORGE_MODULE_GLOBALS_gBI_getTableCount(listItems) + 1,
+					LayoutOrder = LUAUWEAVE_MODULE_GLOBALS_gGE_getTableCount(listItems) + 1,
 					Size = UDim2.new(1, 0, 0, 0),
 					BackgroundTransparency = 1,
 					BorderSizePixel = 0,
@@ -587,7 +587,7 @@ function extended:render()
 			if v22 then
 				local createElement2 = roact.createElement
 				local v24 = {
-					LayoutOrder = LUAUFORGE_MODULE_GLOBALS_gBI_getTableCount(listItems) + 2,
+					LayoutOrder = LUAUWEAVE_MODULE_GLOBALS_gGE_getTableCount(listItems) + 2,
 					Size = UDim2.new(1, 0, 0, 0),
 					AutomaticSize = Enum.AutomaticSize.Y,
 					BackgroundTransparency = 1

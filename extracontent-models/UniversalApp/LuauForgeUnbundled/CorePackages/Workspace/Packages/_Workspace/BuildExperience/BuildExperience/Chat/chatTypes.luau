@@ -10,6 +10,15 @@ return {
 
 		return data.resource.uri
 	end,
+	hasEmbeddedResourceAttachment = function(items): boolean
+		for k, item in items do
+			if item.type == "resource" then
+				return true
+			end
+		end
+
+		return false
+	end,
 	makeAssistantTurnAnchorKey = function(value, p2)
 		if p2 == nil then
 			return nil

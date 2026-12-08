@@ -11,7 +11,6 @@ local React = require(parent.React)
 local RoactUtils = require(parent.RoactUtils)
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useEffectOnce = RoactUtils.Hooks.useEffectOnce
-local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 
 local NavigationRodux = require(parent.NavigationRodux)
 local NavigateDown = NavigationRodux.Thunks.NavigateDown
@@ -26,10 +25,6 @@ else
 	navigationCommands = nil
 end
 
-local NetworkingPresence = require(ProfilePlatform.Networking.NetworkingPresence)
-local myRoduxNetworking = require(ProfilePlatform.Networking.myRoduxNetworking)
-local networkStatus = myRoduxNetworking.Enum.NetworkStatus
-
 local useProfileActions = require(ProfilePlatform.Hooks.useProfileActions)
 local useProfileJsonComponent = require(ProfilePlatform.Hooks.useProfileJsonComponent)
 local useProfileWrapperContext = require(ProfilePlatform.Contexts.useProfileWrapperContext)
@@ -43,18 +38,11 @@ local FFlagPortEnableCommunityVerificationModal = require(ProfilePlatform.Flags.
 
 local FFlagEnableProfilePlatformDisabledReasonText = require(ProfilePlatform.Flags.FFlagEnableProfilePlatformDisabledReasonText)
 local FFlagProfilePlatformAddCurrentlyPlaying = require(ProfilePlatform.Flags.FFlagProfilePlatformAddCurrentlyPlaying)
-
-local FFlagProfilePlatformPresenceStoreMigration = require(ProfilePlatform.Flags.FFlagProfilePlatformPresenceStoreMigration)
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagJoinabilityCTARefactor = SharedFlags3.FFlagJoinabilityCTARefactor
-local v
 
-if FFlagProfilePlatformPresenceStoreMigration then
-	local DataHydration = require(parent.DataHydration)
-	v = DataHydration.Presence.PresenceStore.get()
-else
-	v = nil
-end
+local DataHydration = require(parent.DataHydration)
+local v = DataHydration.Presence.PresenceStore.get()
 
 local useProfileAnalyticsContext = require(ProfilePlatform.Contexts.useProfileAnalyticsContext)
 local EventNames = require(ProfilePlatform.Analytics.EventNames)
@@ -124,54 +112,36 @@ local function useMapJsonToButtonList(p: string)
 	local v4 = useProfileActions(Enums.ButtonSurface.Actions)
 	local profileType = useProfileWrapperContext().profileType
 	local v5 = useProfileAnalyticsContext()
-	local v6
-
-	if not FFlagProfilePlatformPresenceStoreMigration then
-		v6 = useSelector(function(p2): boolean
-			return NetworkingPresence.GetPresencesFromUserIds.getStatus(p2, p) == networkStatus.NotStarted
-		end)
-	end
 
 	if FFlagProfilePlatformAddCurrentlyPlaying then
 		React.useEffect(function()
 			if v3.buttons and hasJoinExperience(v3.buttons) then
-				if FFlagProfilePlatformPresenceStoreMigration then
-					v.RefreshPresenceByUserId(p)
-				else
-					v2(NetworkingPresence.GetPresencesFromUserIds.API({ p }))
-				end
+				v.RefreshPresenceByUserId(p)
 			end
 		end, { v3.buttons, v2, p })
 	else
 		local function fn()
-			if FFlagProfilePlatformPresenceStoreMigration then
-				v.RefreshPresenceByUserId(p)
-			else
-				v2(NetworkingPresence.GetPresencesFromUserIds.API({ p }))
-			end
+			v.RefreshPresenceByUserId(p)
 		end
 
-		useEffectOnce(
-			fn,
-			v3.buttons ~= nil and hasJoinExperience(v3.buttons) and (FFlagProfilePlatformPresenceStoreMigration and true or v6)
-		)
+		useEffectOnce(fn, v3.buttons ~= nil and hasJoinExperience(v3.buttons) and true)
 	end
 
 	return (React.useMemo(function()
 		local result = {}
 
-		for _, v7 in ipairs(v3.buttons or {}) do
-			local v8 = v4[v7.type]
+		for _, v6 in ipairs(v3.buttons or {}) do
+			local v7 = v4[v6.type]
 
-			if v8 then
-				local clone = table.clone(v8)
-				local contextualMenuItems = contextualMenuItemsFromJsonActions(v7.subActions, v4, profileType)
+			if v7 then
+				local clone = table.clone(v7)
+				local contextualMenuItems = contextualMenuItemsFromJsonActions(v6.subActions, v4, profileType)
 
-				if FFlagEnableProfilePlatformDisabledActions and v7.disabledReason then
+				if FFlagEnableProfilePlatformDisabledActions and v6.disabledReason then
 					if
 						FFlagEnableCommunityVerificationModal
-						and v7.type == Enums.ProfileActions.JoinCommunity
-						and (v7.disabledReason == Enums.DisabledReasons.InsufficientVerificationLevelLow or v7.disabledReason == Enums.DisabledReasons.InsufficientVerificationLevelMedium or v7.disabledReason == Enums.DisabledReasons.InsufficientVerificationLevelHigh)
+						and v6.type == Enums.ProfileActions.JoinCommunity
+						and (v6.disabledReason == Enums.DisabledReasons.InsufficientVerificationLevelLow or v6.disabledReason == Enums.DisabledReasons.InsufficientVerificationLevelMedium or v6.disabledReason == Enums.DisabledReasons.InsufficientVerificationLevelHigh)
 					then
 						local icon
 
@@ -183,16 +153,16 @@ local function useMapJsonToButtonList(p: string)
 
 						clone.onActivated = {
 							[profileType] = function()
-								local v9 = {
+								local v8 = {
 									name = Enums.Screens.CommunityVerificationModal,
-									extraProps = { disabledReason = v7.disabledReason }
+									extraProps = { disabledReason = v6.disabledReason }
 								}
 
 								if FFlagSignalsNavP3Dispatch then
-									return navigationCommands.down(navigationCommands.fromLegacyPage(v9))
+									return navigationCommands.down(navigationCommands.fromLegacyPage(v8))
 								end
 
-								return v2(NavigateDown(v9))
+								return v2(NavigateDown(v8))
 							end
 						}
 					else
@@ -200,7 +170,7 @@ local function useMapJsonToButtonList(p: string)
 						local disabledReason
 
 						if FFlagEnableProfilePlatformDisabledReasonText then
-							disabledReason = v7.disabledReason
+							disabledReason = v6.disabledReason
 						end
 
 						clone.disabledReason = disabledReason
@@ -215,7 +185,7 @@ local function useMapJsonToButtonList(p: string)
 					buttonStyle = ButtonVariant.Standard
 				end
 
-				local menuItem = profileMenuItemFromResolvedAction(v7.type, clone, profileType)
+				local menuItem = profileMenuItemFromResolvedAction(v6.type, clone, profileType)
 
 				if menuItem then
 					table.insert(result, {
@@ -227,7 +197,7 @@ local function useMapJsonToButtonList(p: string)
 					})
 				end
 			else
-				warn("useMapJsonToButtonList: unrecognized action type", v7.type)
+				warn("useMapJsonToButtonList: unrecognized action type", v6.type)
 			end
 		end
 

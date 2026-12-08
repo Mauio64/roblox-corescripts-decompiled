@@ -1,1 +1,9 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/LocalUserIdStore/LocalUserIdStore"))
+local module = require("@luauforge/deferred/esT")
+
+return function(p2): boolean
+	if module[p2] then
+		return true
+	end
+
+	return false
+end

@@ -8,9 +8,7 @@ game:DefineFastInt("LuaVoiceVolumeControlsImpressionsThrottleHundredthsPercent",
 game:DefineFastInt("LuaVoiceChatAnalyticsPointsThrottle", 0)
 game:DefineFastFlag("LuaVoiceChatAnalyticsUsePointsV2", false)
 game:DefineFastFlag("LuaVoiceChatAnalyticsUseCounterV2", false)
-game:DefineFastFlag("LuaVoiceChatAnalyticsUseEventsV2", false)
 game:DefineFastFlag("LuaVoiceChatAnalyticsBanMessage", true)
-game:DefineFastFlag("LuaVoiceChatReconnectMissedSequence", false)
 
 local class = {}
 class.__index = class
@@ -96,9 +94,7 @@ function class:_report(p3, p4, p5, p6)
 		self._impl:ReportCounter(v7, 1)
 	end
 
-	if game:GetFastFlag("LuaVoiceChatAnalyticsUseEventsV2") then
-		self._impl:SendEventDeferred("client", p3, p4, p6)
-	end
+	self._impl:SendEventDeferred("client", p3, p4, p6)
 end
 
 function class:reportVoiceChatJoinResult(p2, p3, p4)
@@ -125,9 +121,7 @@ function class:reportBanMessageEventV2(p2, p3, p4, p5)
 end
 
 function class:reportReconnectDueToMissedSequence()
-	if game:GetFastFlag("LuaVoiceChatReconnectMissedSequence") then
-		self._impl:ReportCounter("voiceChat-reconnectMissedSequence", 1)
-	end
+	self._impl:ReportCounter("voiceChat-reconnectMissedSequence", 1)
 end
 
 function class:reportOutOfOrderSequence()

@@ -3,8 +3,11 @@ local parent = BuildExperience.Parent
 
 require(parent.Foundation)
 local React = require(parent.React)
+local SignalsReact = require(parent.SignalsReact)
+local CreatorAgentChat = require(parent.DataHydration.CreatorAgentChat)
 
 local FFlagBuildExperienceFoundationTabs = require(BuildExperience.Flags.FFlagBuildExperienceFoundationTabs)
+local FFlagBuildExperienceUnreadService = require(BuildExperience.Flags.FFlagBuildExperienceUnreadService)
 local FFlagBuildExperienceHomeTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceHomeTelemetry)
 local FFlagBuildInspirationTab = require(BuildExperience.Flags.FFlagBuildInspirationTab)
 local FFlagBuildUpdatedSearchUXForGA = require(BuildExperience.Flags.FFlagBuildUpdatedSearchUXForGA)
@@ -38,8 +41,38 @@ local function BuildHomeTabsContainer(props)
 	local previewsFilterStore = props.previewsFilterStore or GetPreviewsFilterStore()
 
 	local filter = previewsFilterStore.useFilter()
+	local unreadSummary, entries, refreshUnread
 
-	local v = { tabStore = props.tabStore, searchQueryStore = 0, isFocused = 0 }
+	if FFlagBuildExperienceUnreadService then
+		local unreadStore = props.unreadStore or CreatorAgentChat.getUnreadStore(false)
+		local summary = unreadStore.getSummary()
+		local category = unreadStore.getCategory("playtest")
+		unreadSummary = SignalsReact.useSignalState(summary.data)
+		local v = SignalsReact.useSignalState(summary.status)
+		local v2 = SignalsReact.useSignalState(category.data)
+		local v3 = SignalsReact.useSignalState(category.status)
+
+		if v ~= "Ready" then
+			unreadSummary = nil
+		end
+
+		if v3 == "Ready" and v2 ~= nil then
+			entries = v2.entries
+		end
+
+		refreshUnread = React.useCallback(function()
+			unreadStore.refreshCategory("playtest")
+			unreadStore.refreshSummary()
+		end, { unreadStore })
+		local isFocused = props.isFocused ~= false
+		React.useEffect(function()
+			if isFocused then
+				unreadStore.refreshCategory("playtest")
+			end
+		end, { unreadStore, isFocused })
+	end
+
+	local v = { tabStore = props.tabStore, searchQueryStore = 0, isFocused = 0, unreadSummary = 0 }
 	local searchQueryStore
 
 	if not FFlagBuildUpdatedSearchUXForGA then
@@ -54,6 +87,7 @@ local function BuildHomeTabsContainer(props)
 	end
 
 	v.isFocused = isFocused
+	v.unreadSummary = unreadSummary
 	local v2 = useBuildHomeTabsViewModel(v)
 
 	local v3 = {
@@ -87,7 +121,11 @@ local function BuildHomeTabsContainer(props)
 		tabsFillBehavior = useBuildHomeTabsFillBehavior()
 	end
 
-	local v4 = usePreviewsTabViewModel({ results = results })
+	local v4 = usePreviewsTabViewModel({
+		results = results,
+		unreadEntries = entries,
+		refreshUnread = refreshUnread
+	})
 	local inspirationContent
 
 	if FFlagBuildInspirationTab then

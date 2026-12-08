@@ -1,10 +1,14 @@
-local url = require("@luauforge/bundled/dLs").Url
-local urlBuilder = require("@luauforge/bundled/dLt").UrlBuilder.new({
-	base = url.APIS_URL,
-	path = "community-links/v1/guilded/{communityId}/join",
-	query = { a = "red", skipRedirect = "true" }
-})
+local CorePackages = game:GetService("CorePackages")
+local Cryo = require(CorePackages.Packages.Cryo)
 
-return function(callback, p2)
-	return callback(urlBuilder({ communityId = p2 }), "GET")
+local module = require("@luauforge/bundled/dLv")
+
+return function(options, p2)
+	local joined = options or {}
+
+	if p2.type == module.name then
+		joined = Cryo.Dictionary.join(joined, p2.subscriptionProductsThumbnails)
+	end
+
+	return joined
 end

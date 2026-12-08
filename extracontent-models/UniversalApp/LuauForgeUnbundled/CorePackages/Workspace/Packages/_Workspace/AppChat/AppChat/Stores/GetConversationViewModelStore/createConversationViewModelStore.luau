@@ -15,8 +15,10 @@ local getUnixTimestampMillis = require("@game/CorePackages/Workspace/Packages/_W
 local Enums = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/MessageData/Enums")
 require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/MessageData/Types")
 local localization = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/RobloxAppLocales").Localization
+local fFlagEnableExperienceInviteCard = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagEnableExperienceInviteCard
 
 local FFlagAppChatDerivedConversationLatestActivity = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatDerivedConversationLatestActivity")
+local FFlagAppChatStartChattingSubtitle = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatStartChattingSubtitle")
 
 local messageType = Enums.MessageType
 local messageVisibility = Enums.MessageVisibility
@@ -44,6 +46,14 @@ end
 
 local function getHiddenMessageText()
 	return localization.new(LocalizationService.RobloxLocaleId):Format("Feature.Chat.Label.MessageNotAvailable")
+end
+
+local function getStartChattingText()
+	return localization.new(LocalizationService.RobloxLocaleId):Format("Feature.Chat.Label.StartChatting")
+end
+
+local function hasNoMessages(p2): boolean
+	return p2.previewMessageId == nil and (p2.previewContent == nil or p2.previewContent == "")
 end
 
 local function getUnixTime(value)
@@ -86,6 +96,20 @@ end
 
 local function getSubtitle(conversation, data)
 	if data == nil then
+		if FFlagAppChatStartChattingSubtitle then
+			local v5
+
+			if conversation.previewMessageId == nil then
+				v5 = conversation.previewContent == nil or conversation.previewContent == ""
+			else
+				v5 = false
+			end
+
+			if v5 then
+				return getStartChattingText()
+			end
+		end
+
 		local previewContent = conversation.previewContent
 
 		if type(previewContent) ~= "string" then
@@ -103,18 +127,13 @@ local function getSubtitle(conversation, data)
 			v5 = data.preview_content or data.content_to_display or data.content
 		end
 
-		if v5 == nil and data.type == messageType.System then
+		if
+			(v5 == nil or fFlagEnableExperienceInviteCard and v5 == "")
+			and data.type == messageType.System
+		then
 			local cards = data.cards
-
-			if
-				type(cards) == "table"
-				and type(cards[1]) == "table"
-				and type(cards[1].alt_text) == "string"
-			then
-				v5 = cards[1].alt_text
-			else
-				v5 = nil
-			end
+			v5 = (if type(cards) == "table" and type(cards[1]) == "table" and type(cards[1].alt_text) == "string" then cards[1].alt_text else nil)
+				or v5
 		end
 
 		if type(v5) ~= "string" then
@@ -273,11 +292,7 @@ local function createConversationViewModelStore(p2, p3, p4)
 				end
 			end
 
-			local v7
-
-			if conversation.previewMessageId ~= nil then
-				v7 = p3.getMessage(conversation.previewMessageId, p6)
-			end
+			local v7 = if conversation.previewMessageId ~= nil then p3.getMessage(conversation.previewMessageId, p6) else nil
 
 			return getSubtitle(conversation, v7)
 		end

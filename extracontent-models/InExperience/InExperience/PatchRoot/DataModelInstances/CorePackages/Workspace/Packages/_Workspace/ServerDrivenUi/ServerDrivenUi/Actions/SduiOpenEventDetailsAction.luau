@@ -8,9 +8,16 @@ local AppPage = RobloxAppEnums.AppPage
 local SduiErrorType = SduiCoreSystem.SduiErrors.SduiErrorType
 local SharedFlags = require(parent.SharedFlags)
 local FFlagLuaAppSduiEventDetailsEnabled = SharedFlags.FFlagLuaAppSduiEventDetailsEnabled
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagSduiActionsInheritPageSource = SharedFlags2.FFlagSduiActionsInheritPageSource
+local getActionTelemetryFieldValue = SduiCoreSystem.getActionTelemetryFieldValue
 
 return function(p, p2, p3, _)
-	local actionParams = p and p.actionParams or nil
+	local actionParams
+
+	if p then
+		actionParams = p.actionParams or nil
+	end
 
 	if actionParams == nil then
 		p3.dependencies.logger.reportError(
@@ -35,6 +42,11 @@ return function(p, p2, p3, _)
 	end
 
 	local universeId = actionParams.universeId or p2 and p2.analyticsData and p2.analyticsData.universeId
+	local v
+
+	if FFlagSduiActionsInheritPageSource then
+		v = getActionTelemetryFieldValue(p, p2, "channel")
+	end
 
 	local navigation = p3.dependencies.getNavigation()
 
@@ -46,12 +58,18 @@ return function(p, p2, p3, _)
 		return
 	end
 
-	local v = tostring(eventId)
-	local v2
+	local v2 = tostring(eventId)
+	local v3
 
 	if universeId then
-		v2 = tostring(universeId)
+		v3 = tostring(universeId)
 	end
 
-	navigateToEventDetails(navigation, v, v2)
+	local v4
+
+	if not (v == nil or v == "") then
+		v4 = tostring(v)
+	end
+
+	navigateToEventDetails(navigation, v2, v3, v4)
 end

@@ -44,8 +44,6 @@ function CreateDataHydrationMock.createDataHydrationMock(data)
 		CollectibleItem = 0,
 		MediaAsset = 0,
 		UserProfile = 0,
-		Community = 0,
-		CommunityUserMembership = 0,
 		NotificationBadge = 0,
 		LeaderboardStats = 0,
 		BuyRobux = 0,
@@ -168,20 +166,6 @@ function CreateDataHydrationMock.createDataHydrationMock(data)
 	end
 
 	extraFields.UserProfile = userProfile
-	local community
-
-	if data then
-		community = data.Community or nil
-	end
-
-	extraFields.Community = community
-	local communityUserMembership
-
-	if data then
-		communityUserMembership = data.CommunityUserMembership or nil
-	end
-
-	extraFields.CommunityUserMembership = communityUserMembership
 	local notificationBadge
 
 	if data then

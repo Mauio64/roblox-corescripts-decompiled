@@ -34,7 +34,7 @@ local useIsChatEnabled = require("@game/CorePackages/Workspace/Packages/_Workspa
 local useIsGroupChatEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useIsGroupChatEnabled")
 local useIsInExperience = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Hooks/useIsInExperience")
 
-local module20 = require("@luauforge/bundled/hvT")
+local module20 = require("@luauforge/bundled/hEp")
 local EnumScreens = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/EnumScreens")
 local getNewMessages = module20.Thunks.getNewMessages
 local FFlagAppChatPerfTracking = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatPerfTracking")
@@ -51,6 +51,7 @@ local multiGetConversationDetails = require("@game/CorePackages/Workspace/Packag
 local refreshConversationUnfilteredThreadsDetails = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Conversations/Thunks/refreshConversationUnfilteredThreadsDetails")
 
 local CommunicationChannelsTypes = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/EventReceivers/CommunicationChannelsTypes")
+local handleMessageUpdated = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/EventReceivers/handleMessageUpdated")
 require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/EventReceivers/UnfilteredThreadsTypes")
 require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Components/EventReceivers/ChatMigrationTypes")
 
@@ -60,6 +61,7 @@ local getFFlagDebugUnfilteredThreads = require("@game/CorePackages/Workspace/Pac
 local fFlagRemoveUnusedConnectionStateRoduxSlice = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagRemoveUnusedConnectionStateRoduxSlice
 local FFlagAppChatPresenceStoreMigration = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatPresenceStoreMigration")
 local FFlagAppChatUseSignalsForAppLoaded = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Flags/FFlagAppChatUseSignalsForAppLoaded")
+local fFlagAppChatEnableReactions = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagAppChatEnableReactions
 local GetAppLoadedStore = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/AppChat/Stores/GetAppLoadedStore")
 local useSignalState = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SignalsReact").useSignalState
 
@@ -77,7 +79,7 @@ end
 
 local v6 = { handlesAppShellNotifications = true }
 
-function LUAUFORGE_MODULE_GLOBALS_hvO_ChatEventReceiver(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hEk_ChatEventReceiver(p2)
 	useEffect(function()
 		v5:info("ChatEventReceiver mounted")
 		return function()
@@ -592,6 +594,8 @@ function LUAUFORGE_MODULE_GLOBALS_hvO_ChatEventReceiver(p2)
 				else
 					v15(getNewMessages(channelId, data.Actor.Id == tostring(v11), (tick())))
 				end
+			elseif fFlagAppChatEnableReactions and not v14 and data.Type == "MessageUpdated" then
+				handleMessageUpdated(data)
 			elseif data.Type == "ParticipantTyping" and data.IsTyping then
 				v15(ReceivedUserTyping(channelId, data.Actor.Id))
 			end
@@ -616,7 +620,8 @@ function LUAUFORGE_MODULE_GLOBALS_hvO_ChatEventReceiver(p2)
 		empty,
 		fn6,
 		fn7,
-		v22
+		v22,
+		v14
 	})
 
 	local v23 = useMemo(function()
@@ -715,4 +720,4 @@ function LUAUFORGE_MODULE_GLOBALS_hvO_ChatEventReceiver(p2)
 	return {}
 end
 
-return LUAUFORGE_MODULE_GLOBALS_hvO_ChatEventReceiver
+return LUAUWEAVE_MODULE_GLOBALS_hEk_ChatEventReceiver

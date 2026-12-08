@@ -3,7 +3,6 @@ local UserInputService = game:GetService("UserInputService")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/React")
 require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/Foundation")
 local isTenFootInterface = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/AppCommonLib").isTenFootInterface
-local fFlagLuaAppAllowNilHookDepsCleanup = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/SharedFlags").FFlagLuaAppAllowNilHookDepsCleanup
 
 local FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialCommon/SocialCommon/Flags/FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard")
 
@@ -107,18 +106,15 @@ local function useSearchFieldViewModel(data)
 	local v9 = ReactFocusNavigation.useFocusGuiObject()
 	local v10 = React.useContext(ReactFocusNavigation.FocusNavigationContext)
 
-	local function fn()
+	local v11 = React.useCallback(function()
 		if ref4.current and v10 and v10.focusedGuiObject:getValue() ~= nil then
 			v9(ref4.current)
 		end
-	end
+	end, { v9, v10 })
 
-	local v12 = if fFlagLuaAppAllowNilHookDepsCleanup then v10 else v10 or false
-	local v13 = React.useCallback(fn, { v9, v12 })
-
-	local v14 = React.useCallback(function(p2)
+	local v12 = React.useCallback(function(p2)
 		if p2 == "" then
-			v13()
+			v11()
 
 			if not (FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard and isTenFootInterface()) then
 				ref3.current = true
@@ -130,10 +126,10 @@ local function useSearchFieldViewModel(data)
 		end
 
 		onChanged(p2)
-	end, { onChanged, v13 })
+	end, { onChanged, v11 })
 
 	local onFocusGained = data.onFocusGained
-	local v15 = React.useCallback(function()
+	local v13 = React.useCallback(function()
 		if ref3.current then
 			ref3.current = false
 		elseif onFocusGained then
@@ -167,19 +163,19 @@ local function useSearchFieldViewModel(data)
 	local shouldAutoFocus = data.shouldAutoFocus or false
 	React.useEffect(function()
 		if shouldAutoFocus then
-			v13()
+			v11()
 			v8()
 
 			if ref.current then
 				ref.current.focus()
 			end
 		end
-	end, { shouldAutoFocus, v13, v8 })
+	end, { shouldAutoFocus, v11, v8 })
 
-	local v16 = {
+	local v14 = {
 		text = data.text,
 		placeholder = data.placeholder,
-		onChanged = v14,
+		onChanged = v12,
 		onFocusGained = 0,
 		onFocusLost = 0,
 		inputRef = 0,
@@ -189,17 +185,17 @@ local function useSearchFieldViewModel(data)
 	}
 
 	if not onFocusGained then
-		v15 = nil
+		v13 = nil
 	end
 
-	v16.onFocusGained = v15
-	v16.onFocusLost = v5
-	v16.inputRef = ref
+	v14.onFocusGained = v13
+	v14.onFocusLost = v5
+	v14.inputRef = ref
 
-	v16.containerRef = v7
-	v16.testId = data.testId
-	v16.LayoutOrder = data.LayoutOrder
-	return v16
+	v14.containerRef = v7
+	v14.testId = data.testId
+	v14.LayoutOrder = data.LayoutOrder
+	return v14
 end
 
 return useSearchFieldViewModel

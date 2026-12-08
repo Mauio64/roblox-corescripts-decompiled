@@ -1,223 +1,123 @@
-local HttpService = game:GetService("HttpService")
+local CorePackages = game:GetService("CorePackages")
 
-local module = require("@luauforge/bundled/dMt")
-local default = require("@luauforge/bundled/cgK").GameProtocol.default
+local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
+local Promise = require(CorePackages.Packages.Promise)
+local module = require("@luauforge/bundled/dJT")
 
-local module2 = require("@luauforge/bundled/fSz")
-local ExperienceInviteStatus = require("@game/CorePackages/Packages/_Index/RoduxShareLinks/RoduxShareLinks/Enums/ExperienceInviteStatus")
-local module4 = require("@luauforge/bundled/fSf")
-local module5 = require("@luauforge/bundled/fSA")
-require("@luauforge/bundled/fSj")
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
-local fFlagTCUpdateProfileCTAButton = SharedFlags.FFlagTCUpdateProfileCTAButton
-local fFlagEnableArgus = SharedFlags.FFlagEnableArgus
-local fFlagArgoEnableMoments = SharedFlags.FFlagArgoEnableMoments
-local fFlagEnableSchoolEntry = SharedFlags.FFlagEnableSchoolEntry
-local fFlagEnablePlusReferralLandingSheet = SharedFlags.FFlagEnablePlusReferralLandingSheet
-local fFlagEnablePlusReferralEntrypointTelemetry = SharedFlags.FFlagEnablePlusReferralEntrypointTelemetry
+local module2 = require("@luauforge/bundled/ehr")
+local module3 = require("@luauforge/bundled/ehk")
 
-local defineFastString = game:DefineFastString("MomentsShareLinkExperiencePlaceId", "119524072047648")
+local SetAssets = require("@game/CoreGui/RobloxGui/Modules/InspectAndBuy/Actions/SetAssets")
+local module5 = require("@luauforge/bundled/fSx")
+local module6 = require("@luauforge/bundled/fQU")
 
-return function(data, p2)
-	local responseBody = data.responseBody or {}
-	local linkType = responseBody.linkType or module5.Unknown
-	local customData = responseBody.customData or {}
-	local status = tostring(responseBody.status)
+local module7 = require("@luauforge/bundled/ehU")
+local AvatarExperienceAnalytics = require("@game/CorePackages/Workspace/Packages/AvatarExperienceAnalytics")
 
-	local guid = HttpService:GenerateGUID(false)
+local reportAvatarEventCounterNoAnalyticsArgument = AvatarExperienceAnalytics.reportAvatarEventCounterNoAnalyticsArgument
+local reportAvatarEditorServiceCounter = AvatarExperienceAnalytics.reportAvatarEditorServiceCounter
+local AVATAR_EDITOR_SERVICE_EVENTS = AvatarExperienceAnalytics.Constants.AVATAR_EDITOR_SERVICE_EVENTS
+local AVATAR_EDITOR_SERVICE_COUNTER_STATUS = AvatarExperienceAnalytics.Constants.AVATAR_EDITOR_SERVICE_COUNTER_STATUS
+local fFlagAXAvatarEditorServiceTelemetryV2 = AvatarExperienceAnalytics.Flags.FFlagAXAvatarEditorServiceTelemetryV2
 
-	local shareLinksAnalytics = p2.analyticsImpls.shareLinksAnalytics
-	local v5 = {
-		linkStatus = status,
-		linkId = data.linkId,
-		linkType = linkType,
-		isViaAppsFlyer = data.isViaAppsFlyer,
-		placeId = responseBody.targetId,
-		joinAttemptId = guid
-	}
+local fFlagAXDeprecateAvatarEditorServiceTelemetryV1 = AvatarExperienceAnalytics.Flags.FFlagAXDeprecateAvatarEditorServiceTelemetryV1
+local module9 = require("@luauforge/bundled/ehk")
+require("@luauforge/bundled/abe")
+require("@luauforge/bundled/eaM")
 
-	shareLinksAnalytics.resolveLink(v5)
+local function keyMapper(p2)
+	return module2.FetchBundleInfoKey .. tostring(p2)
+end
 
-	if linkType == module5.Experience then
-		if status == ExperienceInviteStatus.Valid then
-			local launchGame = p2.launchGame
-			local targetId = responseBody.targetId
+local function checkAssetExists(p2, p3): boolean
+	local assetInfo = p2.AvatarExperience.Common.AssetInfos[p3]
 
-			local targetId2 = responseBody.targetId
-			launchGame(
-				targetId,
-				linkType,
-				{ launchData = customData },
-				default,
-				"ExperienceValidLink",
-				function(p3)
-					shareLinksAnalytics.gameLaunch({
-						linkId = data.linkId,
-						linkType = linkType,
-						linkStatus = status,
-						placeId = targetId2,
-						joinAttemptId = p3
-					})
+	if assetInfo and assetInfo.receivedFromBundleItemData then
+		return true
+	end
 
-					module4(linkType, status)
-				end
-			)
+	return false
+end
 
-			return nil
-		end
-	elseif linkType == module5.UserTrustedConnection or linkType == module5.StudioTrustedConnection then
-		local friendRequestTokenIds = HttpService:JSONDecode(customData).FriendRequestTokenIds
-		local function fn()
-			shareLinksAnalytics.errorDialogButtonClick(v5)
-		end
+local function processSuccessfulResult(object, p2, tableToCamelCaseKeys)
+	if tableToCamelCaseKeys.bundledItems then
+		local state = object:getState()
+		local bundledItems = {}
 
-		local targetId = responseBody.targetId
+		for k, bundledItem in tableToCamelCaseKeys.bundledItems do
+			local id = tostring(bundledItem.id)
 
-		if not fFlagTCUpdateProfileCTAButton then
-			p2 = nil
-		end
-
-		return module2(status, targetId, friendRequestTokenIds, fn, p2)
-	elseif linkType == module5.Moments then
-		local getMomentsCapabilities = require("@luauforge/bundled/fSB").Stores.GetMomentsCapabilities
-
-		if status == ExperienceInviteStatus.Valid then
-			local shareLinkTargetIdType = require("@luauforge/bundled/fSC").Enums.ShareLinkTargetIdType
-			local success, result = pcall(function()
-				if type(customData) == "string" and customData ~= "" then
-					return (HttpService:JSONDecode(customData))
-				end
-
-				return {}
-			end)
-
-			local v6 = not success and {} or result
-
-			local v7 = type(v6) ~= "table" and {} or v6
-			local postCreatorId = v7.postCreatorId
-			local feedItemId
-
-			if v7.targetIdType == shareLinkTargetIdType.FeedItemId then
-				feedItemId = shareLinkTargetIdType.FeedItemId
+			if bundledItem.type ~= module3.ItemType.Asset then
+				continue
 			end
 
-			local flag
+			local assetInfo = state.AvatarExperience.Common.AssetInfos[id]
 
-			if fFlagEnableArgus then
-				if not getMomentsCapabilities(false).getHasMomentsAccess(false) then
-					return nil
-				end
-
-				flag = true
-			else
-				flag = false
-			end
-
-			if flag then
-				module4(linkType, status)
-				local v8 = {
-					postId = responseBody.targetId,
-					targetIdType = feedItemId,
-					userId = postCreatorId,
-					source = "deeplink"
-				}
-
-				if fFlagArgoEnableMoments then
-					return {
-						{
-							{ name = module.Moments, extraProps = v8 }
-						}
-					}
-				end
-
-				return {
-					{
-						{ name = module.Home },
-						{ name = module.MomentsImmersive, extraProps = v8 }
-					}
-				}
-			else
-				local clone = table.clone(v7)
-				clone.postId = responseBody.targetId
-				clone.postCreatorId = postCreatorId
-				clone.source = "deeplink"
-
-				local v10 = defineFastString
-				p2.launchGame(
-					defineFastString,
-					linkType,
-					{ launchData = HttpService:JSONEncode(clone) },
-					default,
-					"ExperienceValidLink",
-					function(p3)
-						shareLinksAnalytics.gameLaunch({
-							linkId = data.linkId,
-							linkType = linkType,
-							linkStatus = status,
-							placeId = v10,
-							joinAttemptId = p3
-						})
-
-						module4(linkType, status)
-					end
-				)
-
-				return nil
+			if not (assetInfo and assetInfo.receivedFromBundleItemData) then
+				table.insert(bundledItems, bundledItem)
 			end
 		end
-	elseif linkType == module5.SchoolInvite then
-		module4(linkType, status)
 
-		if fFlagEnableSchoolEntry and status == ExperienceInviteStatus.Valid then
-			return {
-				{
-					{ name = module.Home },
-					{ name = module.AddFriendsPage },
-					{
-						name = module.Schools,
-						extraProps = { source = "shareLink" }
-					}
-				}
-			}
-		end
-	elseif fFlagEnablePlusReferralLandingSheet and linkType == module5.Referral then
-		module4(linkType, status)
-
-		if status == ExperienceInviteStatus.Valid then
-			local module7 = require("@luauforge/bundled/fQR")
-			local surfaceName = module7.SurfaceName
-			local surfaceContext = module7.SurfaceContext
-
-			local targetId = tonumber(responseBody.targetId)
-
-			module7.initiateRobloxSubscriptionPurchase(
-				nil,
-				nil,
-				nil,
-				surfaceName.PlusReferralLandingSheet,
-				surfaceContext.InApp,
-				nil,
-				fFlagEnablePlusReferralEntrypointTelemetry and {
-					entrypoint = module7.Entrypoint.ShareLink
-				} or nil,
-				targetId
-			)
-
-			return nil
+		if #bundledItems > 0 then
+			object:dispatch(SetAssets(bundledItems))
 		end
 	end
 
-	return {
-		{
-			{ name = module.Games },
-			{
-				name = module.ShareLinkInvalidModal,
-				extraProps = {
-					closeModal = function()
-						shareLinksAnalytics.errorDialogButtonClick(v5)
+	object:dispatch(module7(p2, tableToCamelCaseKeys))
+end
+
+return function(p2)
+	module.isType(p2, "string", "FetchBundleInfo thunk expects bundleId to be a string")
+
+	return function(object, p3)
+		local avatarEditorService = p3.avatarEditorService
+		local bundleInfo = object:getState().AvatarExperience.Common.BundleInfos[tostring(p2)]
+
+		if bundleInfo ~= nil and bundleInfo.receivedCatalogData then
+			return Promise.resolve("We already have the bundle")
+		end
+
+		return performFetch.Single(module2.FetchBundleInfoKey .. tostring(p2), function(object2)
+			return Promise.new(function(callback, callback2)
+				if fFlagAXAvatarEditorServiceTelemetryV2 then
+					reportAvatarEditorServiceCounter(
+						AVATAR_EDITOR_SERVICE_EVENTS.GetItemDetails,
+						AVATAR_EDITOR_SERVICE_COUNTER_STATUS.Request
+					)
+				end
+
+				local success, result = pcall(function()
+					return avatarEditorService:GetItemDetailsAsync(p2, Enum.AvatarItemType.Bundle)
+				end)
+
+				if success then
+					if fFlagAXAvatarEditorServiceTelemetryV2 then
+						reportAvatarEditorServiceCounter(
+							AVATAR_EDITOR_SERVICE_EVENTS.GetItemDetails,
+							AVATAR_EDITOR_SERVICE_COUNTER_STATUS.Success
+						)
 					end
-				}
-			}
-		}
-	}
+
+					local tableToCamelCaseKeys = module6.tableToCamelCaseKeys(result)
+					processSuccessfulResult(object2, p2, tableToCamelCaseKeys)
+					callback(tableToCamelCaseKeys)
+				else
+					if not fFlagAXDeprecateAvatarEditorServiceTelemetryV1 then
+						reportAvatarEventCounterNoAnalyticsArgument(module9.Counter.AvatarEditorServiceErrors.FetchBundleInfo)
+					end
+
+					if fFlagAXAvatarEditorServiceTelemetryV2 then
+						reportAvatarEditorServiceCounter(
+							AVATAR_EDITOR_SERVICE_EVENTS.GetItemDetails,
+							AVATAR_EDITOR_SERVICE_COUNTER_STATUS.Error,
+							result
+						)
+					end
+
+					object2:dispatch(module5(p2))
+					callback2(result)
+				end
+			end)
+		end)(object)
+	end
 end

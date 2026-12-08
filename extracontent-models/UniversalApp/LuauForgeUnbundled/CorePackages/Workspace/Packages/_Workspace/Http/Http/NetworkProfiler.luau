@@ -12,27 +12,27 @@ v5.aggregate = {
 	receiveResponse = 0
 }
 
-function v5:track(data)
-	self.aggregate.queued = self.aggregate.queued + data.queued
+function v5.track(p2, data)
+	p2.aggregate.queued = p2.aggregate.queued + data.queued
 
 	if data.nameLookup >= 0 then
-		self.aggregate.nameLookup = self.aggregate.nameLookup + data.nameLookup
+		p2.aggregate.nameLookup = p2.aggregate.nameLookup + data.nameLookup
 	end
 
 	if data.connect >= 0 then
-		self.aggregate.connect = self.aggregate.connect + data.connect
+		p2.aggregate.connect = p2.aggregate.connect + data.connect
 	end
 
 	if data.sslHandshake >= 0 then
-		self.aggregate.sslHandshake = self.aggregate.sslHandshake + data.sslHandshake
+		p2.aggregate.sslHandshake = p2.aggregate.sslHandshake + data.sslHandshake
 	end
 
 	if data.makeRequest >= 0 then
-		self.aggregate.makeRequest = self.aggregate.makeRequest + data.makeRequest
+		p2.aggregate.makeRequest = p2.aggregate.makeRequest + data.makeRequest
 	end
 
 	if data.receiveResponse >= 0 then
-		self.aggregate.receiveResponse = self.aggregate.receiveResponse + data.receiveResponse
+		p2.aggregate.receiveResponse = p2.aggregate.receiveResponse + data.receiveResponse
 	end
 end
 

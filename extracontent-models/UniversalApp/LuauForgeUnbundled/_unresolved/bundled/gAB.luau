@@ -1,1 +1,1 @@
-return require("@luauforge/bundled/gAA").Enums.SignUpV2ErrorCodes
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppHooks/RobloxAppHooks"))

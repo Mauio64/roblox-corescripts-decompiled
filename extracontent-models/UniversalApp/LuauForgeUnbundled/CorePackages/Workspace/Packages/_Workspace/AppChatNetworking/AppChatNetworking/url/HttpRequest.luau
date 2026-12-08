@@ -3,7 +3,7 @@ local HttpService = game:GetService("HttpService")
 local HttpRequest = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChatNetworking/HttpRequest")
 
 local fFlagLuaAppDefaultHttpRetry = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChatNetworking/SharedFlags").FFlagLuaAppDefaultHttpRetry
-local v5 = require("@luauforge/bundled/chT").Logger:new("AppChat.Networking")
+local v5 = require("@luauforge/bundled/cjQ").Logger:new("AppChat.Networking")
 local AppChatNetworkingTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChatNetworking/AppChatNetworking/analytics/AppChatNetworkingTelemetry")
 
 local getFFlagDebugUnfilteredThreads = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChatNetworking/SharedFlags").getFFlagDebugUnfilteredThreads

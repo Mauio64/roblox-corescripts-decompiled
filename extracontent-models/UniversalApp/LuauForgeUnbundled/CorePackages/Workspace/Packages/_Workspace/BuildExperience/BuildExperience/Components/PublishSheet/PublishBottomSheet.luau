@@ -11,6 +11,7 @@ local PublishStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/
 local useScrollPerformanceTracker = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/useScrollPerformanceTracker")
 local FFlagBuildCheckGamePermissions = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildCheckGamePermissions")
 local FFlagBuildExperienceConfigurationRowTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceConfigurationRowTelemetry")
+local FFlagBuildPublishSheetReturnOnBack = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildPublishSheetReturnOnBack")
 
 local sheet = Foundation.Sheet
 local text = Foundation.Text
@@ -116,13 +117,17 @@ local function PublishBottomSheet(props)
 	}
 	local v22 = if FFlagBuildCheckGamePermissions then props.target.isNewGameTarget else nil
 	v21.isNewGameTarget = v22
+	local v20 = {
+		target = v21,
+		testId = testId,
+		showPreviewButton = props.showPreviewButton,
+		onPreview = 0
+	}
+
+	local v23 = if not FFlagBuildPublishSheetReturnOnBack then props.onClose else nil
+	v20.onPreview = v23
 	children.Actions = createElement5(actions, nil, {
-		Footer = createElement6(PublishFooter, {
-			target = v21,
-			testId = testId,
-			showPreviewButton = props.showPreviewButton,
-			onPreview = props.onClose
-		})
+		Footer = createElement6(PublishFooter, v20)
 	})
 	return createElement(root, v5, children)
 end

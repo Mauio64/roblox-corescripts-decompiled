@@ -11,12 +11,15 @@ local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/Fly
 local button = Foundation.Button
 local buttonVariant = Foundation.Enums.ButtonVariant
 local buttonSize = Foundation.Enums.ButtonSize
+local inputSize = Foundation.Enums.InputSize
 local FlyoutAnalytics = require("@game/CorePackages/Workspace/Packages/_Index/FlyoutSidePanel/FlyoutSidePanel/Analytics/FlyoutAnalytics")
 local useRoactService = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/RobloxAppHooks").useRoactService
 local appEventIngestService = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/RoactServiceTags").AppEventIngestService
 local FlyoutContentSettings = require("@game/CorePackages/Workspace/Packages/_Index/FlyoutSidePanel/FlyoutSidePanel/Config/FlyoutContentSettings")
 
-local fFlagCTAChangeMorePageFlyoutButtonText = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SharedFlags").FFlagCTAChangeMorePageFlyoutButtonText
+local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/FlyoutSidePanel/SharedFlags")
+local fFlagCTAChangeMorePageFlyoutButtonText = SharedFlags.FFlagCTAChangeMorePageFlyoutButtonText
+local fFlagFlyoutMediumBottomActionButtons = SharedFlags.FFlagFlyoutMediumBottomActionButtons
 
 local function FlyoutQuickSigninButton(p2)
 	local v5 = useDispatch()
@@ -40,16 +43,22 @@ local function FlyoutQuickSigninButton(p2)
 		title = fFlagCTAChangeMorePageFlyoutButtonText and "Authentication.Login.Action.QuickSignIn" or "Authentication.CrossDevice.Heading.QuickLogin"
 	})
 
-	return React.createElement(button, {
+	local createElement = React.createElement
+	local v10 = {
 		testId = "--core-ui-flyout-button-quick-signin",
 		text = v8.title,
 		variant = buttonVariant.Standard,
 		LayoutOrder = p2.layoutOrder,
 		onActivated = v7,
 		isDisabled = false,
-		size = buttonSize.Large,
-		width = UDim.new(1, 0)
-	})
+		size = 0,
+		width = 0
+	}
+
+	local v11 = if fFlagFlyoutMediumBottomActionButtons then inputSize.Medium else buttonSize.Large
+	v10.size = v11
+	v10.width = UDim.new(1, 0)
+	return createElement(button, v10)
 end
 
 return FlyoutQuickSigninButton

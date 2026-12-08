@@ -1,22 +1,43 @@
-local actionHandlers = require("@luauforge/bundled/iCo").ActionHandlers
-local SharedFlags = require("@game/CorePackages/Workspace/Packages/SharedFlags")
+local CorePackages = game:GetService("CorePackages")
 
-local v5 = actionHandlers.create()
+local AppStorageService = game:GetService("AppStorageService")
+local localStorageKey = require("@luauforge/bundled/dPn").Enums.LocalStorageKey
+local Roact = require(CorePackages.Packages.Roact)
+local RoactRodux = require(CorePackages.Packages.RoactRodux)
 
-require("@luauforge/bundled/coj").Handlers.registerLocalUserIdSignalsActionHandlers(v5)
+local receivedDisplayName = require("@luauforge/bundled/cpV").Actions.ReceivedDisplayName
 
-require("@luauforge/bundled/iCq").registerDiscoverySignalsActionHandlers(v5)
+local extended = Roact.Component:extend("DisplayNameEventReceiver")
 
-if SharedFlags.FFlagUseSignalsForStartup then
-	require("@luauforge/bundled/iCw")(v5)
+extended.defaultProps = { appStorageService = AppStorageService }
+
+function extended:init()
+	self.tokens = { self.props.RobloxEventReceiver:observeEvent("DisplayNameNotifications", function(p3)
+			local userId = p3.UserId
+			local newDisplayName = p3.NewDisplayName
+
+			self.props.appStorageService:SetItem(localStorageKey.DisplayName, newDisplayName)
+			self.props.appStorageService:Flush()
+			self.props.receivedDisplayName(userId, newDisplayName)
+		end) }
 end
 
-if SharedFlags.FFlagUseSignalsForSiteMessage and not SharedFlags.FFlagSignalsNavP3Final then
-	require("@luauforge/bundled/iCx")(v5)
+function extended.render(p2): nil
+	return nil
 end
 
-if require("@luauforge/bundled/iCy") then
-	require("@luauforge/bundled/iCz")(v5)
+function extended.willUnmount(p2)
+	for k, token in pairs(p2.tokens) do
+		token:disconnect()
+	end
 end
 
-return v5
+return RoactRodux.connect(function(p2)
+	return { localUserId = p2.LocalUserId }
+end, function(callback)
+	return {
+		receivedDisplayName = function(p2, p3)
+			callback(receivedDisplayName(p2, p3))
+		end
+	}
+end)(extended)

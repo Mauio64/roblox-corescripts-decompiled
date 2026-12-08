@@ -1,18 +1,14 @@
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
 local parent = ProfilePlatform.Parent
 local React = require(parent.React)
-local Cryo = require(parent.Cryo)
 
 local Constants = require(ProfilePlatform.Common.Constants)
-local SortCurrentlyWearing = require(ProfilePlatform.Components.CurrentlyWearing.SortCurrentlyWearing)
 local RoactUtils = require(parent.RoactUtils)
 
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
-local useEffectOnMount = RoactUtils.Hooks.useEffectOnMount
 local Enums = require(ProfilePlatform.Common.Enums)
 local EventNames = require(ProfilePlatform.Analytics.EventNames)
-local NetworkingCurrentlyWearing = require(ProfilePlatform.Networking.NetworkingCurrentlyWearing)
 local useProfileJsonComponent = require(ProfilePlatform.Hooks.useProfileJsonComponent)
 local useProfileWrapperContext = require(ProfilePlatform.Contexts.useProfileWrapperContext)
 local useProfileAnalyticsContext = require(ProfilePlatform.Contexts.useProfileAnalyticsContext)
@@ -46,9 +42,6 @@ local defineFastString = game:DefineFastString(
 	"SocialProfileCurrentlyWearingClickThroughLayer",
 	"Social.ProfileCurrentlyWearingClickThrough"
 )
-
-local SharedFlags5 = require(parent.SharedFlags)
-local FFlagProfilePlatformEnableBundlesInAssetsCarousel = SharedFlags5.FFlagProfilePlatformEnableBundlesInAssetsCarousel
 
 local AssetsCarousel = require(ProfilePlatform.Components.AssetsCarousel)
 
@@ -121,12 +114,7 @@ local function CurrentlyWearingCarousel(p)
 			return
 		end
 
-		if FFlagProfilePlatformEnableBundlesInAssetsCarousel then
-			v2.navigateTo.itemOrBundleDetails(p2, p3)
-		else
-			v2.navigateTo.itemDetails(p2)
-		end
-
+		v2.navigateTo.itemOrBundleDetails(p2, p3)
 		IXPService:LogFlagLinkedUserLayerExposure(defineFastString)
 
 		if FFlagProfilePlatformEnableStore then
@@ -163,7 +151,7 @@ local function CurrentlyWearingCarousel(p)
 			v2.externalAnalytics.catalogAnalytics.clickCatalogItemFromProfile(v5, p2, p3)
 		end
 	end, {
-		v2.navigateTo.itemDetails,
+		v2.navigateTo.itemOrBundleDetails,
 		v2.externalAnalytics.catalogAnalytics,
 		v2.navigateTo.tryOnItem,
 		v2.navigateTo.inspectAvatar,
@@ -171,79 +159,41 @@ local function CurrentlyWearingCarousel(p)
 	})
 
 	local assets = useProfileJsonComponent(Enums.Components.CurrentlyWearing).assets or {}
-	local v10 = nil
-	local assets2 = nil
 
-	if FFlagProfilePlatformEnableBundlesInAssetsCarousel then
-		v10 = useSelector((React.useCallback(function(p2)
-			local bundleDetails = p2[Constants.RODUX_KEY].BundleDetails or {}
-			local assetDetails = p2[Constants.RODUX_KEY].AssetDetails or {}
-			local result = {}
-			local v11 = 1
+	local assets2 = useSelector((React.useCallback(function(p2)
+		local bundleDetails = p2[Constants.RODUX_KEY].BundleDetails or {}
+		local assetDetails = p2[Constants.RODUX_KEY].AssetDetails or {}
+		local result = {}
+		local v10 = 1
 
-			for _, asset in assets do
-				local v12
+		for _, asset in assets do
+			local v11
 
-				if asset.itemType == Enums.ItemTypes.Bundle then
-					v12 = bundleDetails[tostring(asset.assetId)]
-				else
-					v12 = assetDetails[tostring(asset.assetId)]
-				end
-
-				if not v12 then
-					continue
-				end
-
-				v12.itemType = asset.itemType
-				result[v11] = v12
-				v11 += 1
+			if asset.itemType == Enums.ItemTypes.Bundle then
+				v11 = bundleDetails[tostring(asset.assetId)]
+			else
+				v11 = assetDetails[tostring(asset.assetId)]
 			end
 
-			return result
-		end, { assets })))
-
-		React.useEffect(function()
-			if #assets > 0 then
-				v(NetworkingCatalog.GetItemAndBundleDetails.API(assets))
-			end
-		end, { assets, v })
-	else
-		local v11 = React.useMemo(function()
-			return Cryo.List.map(assets, function(p2)
-				return p2.assetId
-			end)
-		end, { assets })
-
-		useEffectOnMount(function()
-			v(NetworkingCurrentlyWearing.GetItemDetails.API(v11)):andThen(function(_) end):catch(function(_) end)
-		end)
-
-		local v12 = useSelector(function(p2)
-			return p2[Constants.RODUX_KEY].ItemAssets or {}
-		end)
-
-		assets2 = React.useMemo(function()
-			local v13 = {}
-			local v14 = 1
-
-			for _, v15 in v11 do
-				local v16 = v12[tostring(v15)]
-
-				if not v16 then
-					continue
-				end
-
-				v13[v14] = v16
-				v14 += 1
+			if not v11 then
+				continue
 			end
 
-			return Cryo.List.sort(v13, function(p2, p3)
-				return SortCurrentlyWearing(p2, p3)
-			end)
-		end, { v12, v11 })
-	end
+			v11.itemType = asset.itemType
+			result[v10] = v11
+			v10 += 1
+		end
 
-	if FFlagProfilePlatformEnableBundlesInAssetsCarousel and not (#v10 > 0) then
+		return result
+	end, { assets })))
+
+	React.useEffect(function()
+		if #assets > 0 then
+			v(NetworkingCatalog.GetItemAndBundleDetails.API(assets))
+		end
+	end, { assets, v })
+
+	if not (#assets2 > 0) then
 		return nil
 	end
 
@@ -254,35 +204,28 @@ local function CurrentlyWearingCarousel(p)
 		title = v4.currentlyWearing
 	end
 
-	local v11 = {
+	local v10 = {
 		title = title,
 		layoutOrder = p.layoutOrder,
-		assets = 0,
-		openItemDetails = 0,
+		assets = assets2,
+		openItemDetails = openItemDetails,
 		onActivateHeader = 0,
 		tileVariant = 0
 	}
-
-	if FFlagProfilePlatformEnableBundlesInAssetsCarousel then
-		assets2 = v10
-	end
-
-	v11.assets = assets2
-	v11.openItemDetails = openItemDetails
 
 	if not v8 then
 		onActivateHeader = nil
 	end
 
-	v11.onActivateHeader = onActivateHeader
+	v10.onActivateHeader = onActivateHeader
 	local tileVariant
 
 	if FFlagAXEnableProfileTab then
 		tileVariant = v2.currentlyWearingVariant
 	end
 
-	v11.tileVariant = tileVariant
-	return (createElement(AssetsCarousel, v11))
+	v10.tileVariant = tileVariant
+	return (createElement(AssetsCarousel, v10))
 end
 
 return CurrentlyWearingCarousel

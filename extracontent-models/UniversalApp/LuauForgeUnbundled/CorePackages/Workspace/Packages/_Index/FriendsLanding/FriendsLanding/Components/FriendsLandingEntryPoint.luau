@@ -17,12 +17,14 @@ local compose = socialLibraries.RoduxTools.compose
 local mapStateToProps = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Components/FriendsLandingEntryPoint/mapStateToProps")
 local mapDispatchToProps = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Components/FriendsLandingEntryPoint/mapDispatchToProps")
 local getInitialFilter = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Components/FriendsLandingEntryPoint/getInitialFilter")
+local getInitialSection = require("@game/CorePackages/Workspace/Packages/_Index/FriendsLanding/FriendsLanding/Components/FriendsLandingEntryPoint/getInitialSection")
 local withLocalization = dependencies.withLocalization
 
 local getFStringSocialAddFriendsPageLayer = dependencies.getFStringSocialAddFriendsPageLayer
 
 local fFlagFriendsPageAlwaysOpenPPV = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/SharedFlags").FFlagFriendsPageAlwaysOpenPPV
 local fFlagFriendsDeepLinkInitialFilter = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/SharedFlags").FFlagFriendsDeepLinkInitialFilter
+local fFlagFriendsDeepLinkScrollToCandidates = require("@game/CorePackages/Workspace/Packages/_Workspace/FriendsLanding/SharedFlags").FFlagFriendsDeepLinkScrollToCandidates
 
 local function fn() end
 
@@ -52,11 +54,20 @@ function extended:init()
 		self.state.filter = getInitialFilter(self.props.initialFilter)
 	end
 
+	if fFlagFriendsDeepLinkScrollToCandidates then
+		self.state.initialSection = getInitialSection(self.props.initialSection, self.state.filter)
+	end
+
 	self.localization = { pageError = "CommonUI.Messages.Response.PageError" }
 
 	function self.setFilterKeys(value)
 		assert(type(value) == "string", "Expected value to be a string")
-		self:setState({ filter = value })
+
+		if fFlagFriendsDeepLinkScrollToCandidates and value ~= self.state.filter then
+			self:setState({ filter = value, initialSection = roact.None })
+		else
+			self:setState({ filter = value })
+		end
 	end
 
 	function self.showErrorToast(p2)
@@ -120,7 +131,8 @@ function extended.render(data)
 			openProfilePeekView = data.props.openProfilePeekView,
 			openPlayerContextualMenu = 0,
 			openAmpUpsell = 0,
-			passedNavParams = 0
+			passedNavParams = 0,
+			initialSection = 0
 		}
 
 		local v9 = if not fFlagFriendsPageAlwaysOpenPPV then data.props.openPlayerContextualMenu else nil
@@ -128,6 +140,8 @@ function extended.render(data)
 
 		v8.openAmpUpsell = data.props.openAmpUpsell
 		v8.passedNavParams = data.props.passedNavParams
+		local v10 = if fFlagFriendsDeepLinkScrollToCandidates then data.state.initialSection else nil
+		v8.initialSection = v10
 		return createElement(provider, v5, { createElement2(provider2, { value = v8 }, {
 				navigation = roact.createElement(Navigator, {
 					navigation = data.props.navigation

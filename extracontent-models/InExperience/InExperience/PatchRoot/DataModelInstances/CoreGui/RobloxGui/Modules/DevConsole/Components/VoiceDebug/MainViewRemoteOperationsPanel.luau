@@ -116,7 +116,7 @@ function extended.render(props)
 		and not receivedCaptureEnabled
 		and Roact.createElement(InfoBanner, {
 			layoutOrder = 1,
-			text = "Remote operation capture is off (FFlag::VoiceMetricsDataEnabled). Enable it to see sent/received events here."
+			text = "Remote operation capture is off. Sent and received events appear here once it is on."
 		})
 
 	if not banner then

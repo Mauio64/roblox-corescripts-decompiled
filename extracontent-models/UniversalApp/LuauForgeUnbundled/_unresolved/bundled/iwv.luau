@@ -1,18 +1,1 @@
-local CorePackages = game:GetService("CorePackages")
-
-local module = require("@luauforge/bundled/fIf")
-local enumerate = require(CorePackages.Packages.enumerate)
-
-local v5 = {
-	Unknown = "Unknown",
-	Invalidated = "Invalidated",
-	Abandoned = "Abandoned",
-	LoadFailed = "LoadFailed",
-	RateLimited = "RateLimited"
-}
-
-local v6 = enumerate("ErrorKind", v5)
-
-module(v6, v5)
-
-return v6
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/FocusNavigationUtils/FocusNavigationUtils"))

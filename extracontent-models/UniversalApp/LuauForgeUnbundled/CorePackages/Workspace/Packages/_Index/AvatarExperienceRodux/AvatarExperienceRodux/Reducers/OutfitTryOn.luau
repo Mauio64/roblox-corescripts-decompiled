@@ -52,12 +52,12 @@ local characterHistoryStateChangeButtonActivated = AvatarExperienceCommon.State.
 local fFlagAXCatalogMakeupSupport = AvatarExperienceFlags.FFlagAXCatalogMakeupSupport
 local fFlagAXMISEnableMultiShopping = AvatarExperienceFlags.FFlagAXMISEnableMultiShopping
 local fFlagAXDurablesForMIS = AvatarExperienceFlags.FFlagAXDurablesForMIS
-local fFlagParseHeadShapeFromAPIResponse = AvatarExperienceFlags.FFlagParseHeadShapeFromAPIResponse
 local fFlagHeadRefinementFacialAnimationToggle = AvatarExperienceFlags.FFlagHeadRefinementFacialAnimationToggle
 local fFlagAXPhotoboothMomentsPage = AvatarExperienceFlags.FFlagAXPhotoboothMomentsPage
 local fFlagAXTryOnWithoutEquippedBody = AvatarExperienceFlags.FFlagAXTryOnWithoutEquippedBody
 
 local fFlagAXPhotoboothMomentsTryOnAccessoryAdjustments = AvatarExperienceFlags.FFlagAXPhotoboothMomentsTryOnAccessoryAdjustments
+local fFlagAXLookTryOnConvertR6ToR15 = AvatarExperienceFlags.FFlagAXLookTryOnConvertR6ToR15
 
 local count = 0
 
@@ -86,11 +86,7 @@ local function formatItem(data, p2)
 
 			local v8 = { assetType = v7 }
 
-			if
-				fFlagParseHeadShapeFromAPIResponse
-				and bundleItem.meta
-				and bundleItem.meta.headShape ~= nil
-			then
+			if bundleItem.meta and bundleItem.meta.headShape ~= nil then
 				v8.headShape = bundleItem.meta.headShape
 			end
 
@@ -224,15 +220,11 @@ local function formatBundleFromLookOutfit(data, lookId)
 	local v7 = {}
 
 	for k, item in data.items do
-		local itemId = item.itemId
-		local v8 = {
+		v7[item.itemId] = {
 			assetType = item.itemSubType,
 			order = LAYERED_CLOTHING_ORDER[item.itemSubType] or LAYERED_MAKEUP_ORDER[item.itemSubType],
-			headShape = 0
+			headShape = item.headShape
 		}
-		local v9 = if fFlagParseHeadShapeFromAPIResponse then item.headShape else nil
-		v8.headShape = v9
-		v7[itemId] = v8
 	end
 
 	v5.bundleInfo = v7
@@ -356,6 +348,8 @@ local function reconcileAllTryOnState(data)
 
 	local join = Cryo.Dictionary.join
 
+	local v15 = if fFlagAXLookTryOnConvertR6ToR15 and v5 == Cryo.None and data.OutfitId == nil then Cryo.None else nil
+
 	if not fFlagAXMISEnableMultiShopping then
 		v5 = nil
 	end
@@ -372,28 +366,29 @@ local function reconcileAllTryOnState(data)
 		v13 = nil
 	end
 
-	local v15
-
-	if fFlagAXMISEnableMultiShopping then
-		v15 = not v11 and data.ShouldTryOnWithoutEquippedItems
-	end
-
 	local v16
 
+	if fFlagAXMISEnableMultiShopping then
+		v16 = not v11 and data.ShouldTryOnWithoutEquippedItems
+	end
+
+	local v17
+
 	if fFlagAXTryOnWithoutEquippedBody then
-		v16 = not v11 and data.ShouldTryOnWithoutEquippedBody
+		v17 = not v11 and data.ShouldTryOnWithoutEquippedBody
 	end
 
 	return join(data, {
 		BodyColor3s = v8,
 		BodyPartColorRangeIds = v9,
 		DefaultTryOnBodyColorsToggled = v10,
+		AvatarType = v15,
 		LookId = v5,
 		LookType = v12,
 		MakeupLookId = v6,
 		MakeupLookType = v13,
-		ShouldTryOnWithoutEquippedItems = v15,
-		ShouldTryOnWithoutEquippedBody = v16
+		ShouldTryOnWithoutEquippedItems = v16,
+		ShouldTryOnWithoutEquippedBody = v17
 	})
 end
 
@@ -501,17 +496,25 @@ return Rodux.createReducer(v5, {
 					LastToggledItem = v14,
 					LastAnimOrEmoteToggledItem = v15
 				}))
-			end
+			else
+				local join = Cryo.Dictionary.join
+				local v16 = {
+					TryOnItems = { [data.itemId] = v14 },
+					LastToggledItem = v14,
+					LastAnimOrEmoteToggledItem = v15,
+					LookId = Cryo.None,
+					AvatarType = 0,
+					BodyColor3s = 0,
+					BodyPartColorRangeIds = 0,
+					DefaultTryOnBodyColorsToggled = false
+				}
+				local v18 = if fFlagAXLookTryOnConvertR6ToR15 and v9.OutfitId == nil then Cryo.None else nil
+				v16.AvatarType = v18
 
-			return Cryo.Dictionary.join(v9, {
-				TryOnItems = { [data.itemId] = v14 },
-				LastToggledItem = v14,
-				LastAnimOrEmoteToggledItem = v15,
-				LookId = Cryo.None,
-				BodyColor3s = {},
-				BodyPartColorRangeIds = Cryo.None,
-				DefaultTryOnBodyColorsToggled = false
-			})
+				v16.BodyColor3s = {}
+				v16.BodyPartColorRangeIds = Cryo.None
+				return join(v9, v16)
+			end
 		end
 	end,
 	[TryOnClassicHeadShape.name] = function(p2, p3)
@@ -616,7 +619,7 @@ return Rodux.createReducer(v5, {
 			v11.ShouldTryOnWithoutEquippedBody = v19
 			local v20
 
-			if fFlagAXPhotoboothMomentsPage then
+			if fFlagAXPhotoboothMomentsPage or fFlagAXLookTryOnConvertR6ToR15 then
 				v20 = if data.avatarType then data.avatarType else Cryo.None
 			end
 
@@ -699,18 +702,32 @@ return Rodux.createReducer(v5, {
 			})
 		end
 
-		return Cryo.Dictionary.join(v9, {
+		local join = Cryo.Dictionary.join
+		local v11 = {
 			TryOnItems = v10,
 			LookId = Cryo.None,
-			LookType = Cryo.None,
-			LookAnalyticsInfo = Cryo.None,
-			BodyColor3s = Cryo.None,
-			BodyPartColorRangeIds = Cryo.None,
-			Scale = Cryo.None,
-			LastToggledLookType = Cryo.None,
+			AvatarType = 0,
+			LookType = 0,
+			LookAnalyticsInfo = 0,
+			BodyColor3s = 0,
+			BodyPartColorRangeIds = 0,
+			Scale = 0,
+			LastToggledLookType = 0,
 			ShouldTryOnWithoutEquippedItems = false,
-			ShouldTryOnWithoutEquippedBody = if fFlagAXTryOnWithoutEquippedBody then false else nil
-		})
+			ShouldTryOnWithoutEquippedBody = 0
+		}
+		local v12 = if fFlagAXLookTryOnConvertR6ToR15 and v9.OutfitId == nil then Cryo.None else nil
+		v11.AvatarType = v12
+
+		v11.LookType = Cryo.None
+		v11.LookAnalyticsInfo = Cryo.None
+		v11.BodyColor3s = Cryo.None
+		v11.BodyPartColorRangeIds = Cryo.None
+		v11.Scale = Cryo.None
+		v11.LastToggledLookType = Cryo.None
+
+		v11.ShouldTryOnWithoutEquippedBody = if fFlagAXTryOnWithoutEquippedBody then false else nil
+		return join(v9, v11)
 	end or nil,
 	[RemoveFromTryOn.name] = function(p2, p3)
 		local v9 = p2 or v5
@@ -752,16 +769,28 @@ return Rodux.createReducer(v5, {
 				end
 			end
 
-			joined = Cryo.Dictionary.join(joined, {
+			local join = Cryo.Dictionary.join
+			local v9 = {
 				TryOnItems = tryOnItems,
 				LookId = Cryo.None,
-				LookType = Cryo.None,
-				BodyColor3s = Cryo.None,
-				BodyPartColorRangeIds = Cryo.None,
-				Scale = Cryo.None,
-				ShouldTryOnWithoutEquippedItems = if fFlagAXMISEnableMultiShopping then false else nil,
-				ShouldTryOnWithoutEquippedBody = if fFlagAXTryOnWithoutEquippedBody then false else nil
-			})
+				AvatarType = 0,
+				LookType = 0,
+				BodyColor3s = 0,
+				BodyPartColorRangeIds = 0,
+				Scale = 0,
+				ShouldTryOnWithoutEquippedItems = 0,
+				ShouldTryOnWithoutEquippedBody = 0
+			}
+			local v10 = if fFlagAXLookTryOnConvertR6ToR15 and joined.OutfitId == nil then Cryo.None else nil
+			v9.AvatarType = v10
+
+			v9.LookType = Cryo.None
+			v9.BodyColor3s = Cryo.None
+			v9.BodyPartColorRangeIds = Cryo.None
+			v9.Scale = Cryo.None
+			v9.ShouldTryOnWithoutEquippedItems = if fFlagAXMISEnableMultiShopping then false else nil
+			v9.ShouldTryOnWithoutEquippedBody = if fFlagAXTryOnWithoutEquippedBody then false else nil
+			joined = join(joined, v9)
 		end
 
 		if
@@ -1023,17 +1052,30 @@ return Rodux.createReducer(v5, {
 
 		if fFlagAXMISEnableMultiShopping and fFlagAXCatalogMakeupSupport then
 			if p3.lookId == v9.LookId then
-				v9 = Cryo.Dictionary.join(v9, {
+				local join = Cryo.Dictionary.join
+				local v11 = {
 					TryOnItems = v10,
 					LookId = Cryo.None,
-					LookType = Cryo.None,
-					BodyColor3s = Cryo.None,
-					BodyPartColorRangeIds = Cryo.None,
-					Scale = Cryo.None,
+					AvatarType = 0,
+					LookType = 0,
+					BodyColor3s = 0,
+					BodyPartColorRangeIds = 0,
+					Scale = 0,
 					ShouldTryOnWithoutEquippedItems = false,
-					ShouldTryOnWithoutEquippedBody = if fFlagAXTryOnWithoutEquippedBody then false else nil,
-					LastToggledLookType = Cryo.None
-				})
+					ShouldTryOnWithoutEquippedBody = 0,
+					LastToggledLookType = 0
+				}
+				local v12 = if fFlagAXLookTryOnConvertR6ToR15 and v9.OutfitId == nil then Cryo.None else nil
+				v11.AvatarType = v12
+
+				v11.LookType = Cryo.None
+				v11.BodyColor3s = Cryo.None
+				v11.BodyPartColorRangeIds = Cryo.None
+				v11.Scale = Cryo.None
+
+				v11.ShouldTryOnWithoutEquippedBody = if fFlagAXTryOnWithoutEquippedBody then false else nil
+				v11.LastToggledLookType = Cryo.None
+				v9 = join(v9, v11)
 			end
 
 			if p3.lookId == v9.MakeupLookId then
@@ -1046,20 +1088,32 @@ return Rodux.createReducer(v5, {
 			end
 
 			return v9
+		else
+			local join = Cryo.Dictionary.join
+			local v11 = {
+				TryOnItems = v10,
+				LookId = Cryo.None,
+				AvatarType = 0,
+				LookType = 0,
+				BodyColor3s = 0,
+				BodyPartColorRangeIds = 0,
+				Scale = 0,
+				ShouldTryOnWithoutEquippedItems = 0,
+				ShouldTryOnWithoutEquippedBody = 0
+			}
+			local v12 = if fFlagAXLookTryOnConvertR6ToR15 and v9.OutfitId == nil then Cryo.None else nil
+			v11.AvatarType = v12
+
+			v11.LookType = Cryo.None
+			v11.BodyColor3s = Cryo.None
+			v11.BodyPartColorRangeIds = Cryo.None
+			v11.Scale = Cryo.None
+			v11.ShouldTryOnWithoutEquippedItems = if fFlagAXMISEnableMultiShopping then false else nil
+			v11.ShouldTryOnWithoutEquippedBody = if fFlagAXTryOnWithoutEquippedBody then false else nil
+			v9 = join(v9, v11)
+
+			return v9
 		end
-
-		v9 = Cryo.Dictionary.join(v9, {
-			TryOnItems = v10,
-			LookId = Cryo.None,
-			LookType = Cryo.None,
-			BodyColor3s = Cryo.None,
-			BodyPartColorRangeIds = Cryo.None,
-			Scale = Cryo.None,
-			ShouldTryOnWithoutEquippedItems = if fFlagAXMISEnableMultiShopping then false else nil,
-			ShouldTryOnWithoutEquippedBody = if fFlagAXTryOnWithoutEquippedBody then false else nil
-		})
-
-		return v9
 	end,
 	[characterHistoryStateChangeButtonActivated.name] = function(p2, p3)
 		if p3.tryOn and p3.tryOn.OutfitTryOn then

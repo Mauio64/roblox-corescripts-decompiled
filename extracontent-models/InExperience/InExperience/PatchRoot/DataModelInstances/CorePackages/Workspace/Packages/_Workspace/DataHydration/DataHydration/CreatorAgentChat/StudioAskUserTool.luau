@@ -7,7 +7,7 @@ local v = {
 	free_text = "free_text"
 }
 
-local function valueLooksLikeToolName(value): boolean -- 4 equivalent calls inferred from this helper
+local function valueLooksLikeToolName(value): boolean -- 8 equivalent calls inferred from this helper
 	return typeof(value) == "string" and string.lower(value) == "ask_user"
 end
 
@@ -84,31 +84,31 @@ local function toAnswerQuestions(rawInput)
 	return if #result > 0 then result else nil
 end
 
-local function extractQuestionsFromToolCall(toolCall)
+local function extractQuestionsFromToolCall(toolCall) -- 2 equivalent calls inferred from this helper
 	local v2 = toAnswerQuestions(toolCall.rawInput)
 
 	if v2 == nil then
 		return nil
 	end
 
-	if valueLooksLikeToolName(toolCall.kind) then -- inferred equivalent call
-		return v2
+	local v3 = valueLooksLikeToolName(toolCall.kind) -- inferred equivalent call
+	local v4
+
+	if v3 then
+		v4 = true
+	elseif valueLooksLikeToolName(toolCall.title) then -- inferred equivalent call
+		v4 = true
+	else
+		local rawInput = toolCall.rawInput
+
+		if typeof(rawInput) == "table" then
+			v4 = valueLooksLikeToolName(rawInput.name) or valueLooksLikeToolName(rawInput.toolName) -- inferred equivalent call
+		else
+			v4 = false
+		end
 	end
 
-	if valueLooksLikeToolName(toolCall.title) then -- inferred equivalent call
-		return v2
-	end
-
-	local rawInput = toolCall.rawInput
-
-	if
-		typeof(rawInput) ~= "table"
-		or not valueLooksLikeToolName(rawInput.name) and not valueLooksLikeToolName(rawInput.toolName) -- inferred equivalent call
-	then
-		return nil
-	end
-
-	return v2
+	return if v4 then v2 else nil
 end
 
 local function decodePersistedToolResultText(p: string)
@@ -392,6 +392,25 @@ StudioAskUserTool.LOCAL_TOOL_DEFINITION = {
 	}
 }
 StudioAskUserTool.CANCELLATION_TEXT = "User cancelled answering the question"
+
+function StudioAskUserTool.toolCallLooksLikeAskUser(data)
+	if valueLooksLikeToolName(data.kind) then -- inferred equivalent call
+		return true
+	end
+
+	if valueLooksLikeToolName(data.title) then -- inferred equivalent call
+		return true
+	end
+
+	local rawInput = data.rawInput
+
+	if typeof(rawInput) ~= "table" then
+		return false
+	end
+
+	return valueLooksLikeToolName(rawInput.name) or valueLooksLikeToolName(rawInput.toolName) -- inferred equivalent call
+end
+
 StudioAskUserTool.extractQuestionsFromToolCall = extractQuestionsFromToolCall
 
 function StudioAskUserTool.findQuestionsInTurnState(p, p2)
@@ -414,10 +433,10 @@ function StudioAskUserTool.findQuestionsInTurnState(p, p2)
 			continue
 		end
 
-		local v4 = extractQuestionsFromToolCall(toolCall)
+		local questionsFromToolCall = extractQuestionsFromToolCall(toolCall) -- inferred equivalent call
 
-		if v4 ~= nil then
-			return v4, v3, toolCall.rawInput, toolCall.turnId, toolCall.referenceId
+		if questionsFromToolCall ~= nil then
+			return questionsFromToolCall, v3, toolCall.rawInput, toolCall.turnId, toolCall.referenceId
 		end
 	end
 
@@ -442,19 +461,19 @@ function StudioAskUserTool.getAnsweredPromptsFromTurnState(p)
 
 	for _, v3 in v2 do
 		local toolCall = p.toolCalls[v3]
-		local v4 = extractQuestionsFromToolCall(toolCall)
+		local questionsFromToolCall = extractQuestionsFromToolCall(toolCall) -- inferred equivalent call
 		local persistedToolResultText = getPersistedToolResultText(toolCall)
 
-		if not (v4 ~= nil and persistedToolResultText ~= nil) then
+		if not (questionsFromToolCall ~= nil and persistedToolResultText ~= nil) then
 			continue
 		end
 
 		local answersByQuestionId = getAnswersByQuestionId(persistedToolResultText)
 
-		for _, v5 in v4 do
+		for _, v4 in questionsFromToolCall do
 			local promptFromToolResult = getPromptFromToolResult(
-				v5,
-				answersByQuestionId[v5.id],
+				v4,
+				answersByQuestionId[v4.id],
 				v3,
 				getToolCallOrder(p, v3)
 			)

@@ -44,6 +44,7 @@ local fFlagSduiCollectionGridRevealRows = require("@game/CorePackages/Workspace/
 local fFlagLuaAppSduiSearchResultsVideoPreview = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiSearchResultsVideoPreview
 local fFlagLuaAppSduiFullBleedHero = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiFullBleedHero
 local fFlagLuaAppSduiGameDwell = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiGameDwell
+local fFlagLuaAppSduiGameDwellDeferSend = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerDrivenUi/SharedFlags").FFlagLuaAppSduiGameDwellDeferSend
 
 local function cellSizeFromSpan(p2, p3, p4)
 	local colSpan = p2.colSpan or 1
@@ -163,26 +164,32 @@ local function SduiCollectionGrid(props)
 		local dwellLoggingEnabled = props.dwellLoggingEnabled == true
 		local useMemo = React.useMemo
 		local function fn()
-			if dwellLoggingEnabled then
-				return (createGameDwellObserver({
-					pageContext = sduiContext.routeName or sduiContext.appPage,
-					getCollectionData = function()
-						return v15.current
-					end,
-					getItemData = function(p2)
-						return ref2.current[p2]
-					end,
-					collectionItemSize = props.collectionItemSize
-				}))
+			if not dwellLoggingEnabled then
+				return nil
 			end
 
-			return nil
+			local v21 = {
+				pageContext = sduiContext.routeName or sduiContext.appPage,
+				getCollectionData = function()
+					return v15.current
+				end,
+				getItemData = function(p2)
+					return ref2.current[p2]
+				end,
+				collectionItemSize = props.collectionItemSize,
+				scrollViewPositionChangedSignal = 0
+			}
+
+			local v22 = if fFlagLuaAppSduiGameDwellDeferSend then props.scrollViewPositionChangedSignal else nil
+			v21.scrollViewPositionChangedSignal = v22
+			return (createGameDwellObserver(v21))
 		end
 
 		local routeName = sduiContext.routeName
 		local appPage = sduiContext.appPage
 
 		local collectionItemSize2 = props.collectionItemSize
+		local scrollViewPositionChangedSignal = if fFlagLuaAppSduiGameDwellDeferSend then props.scrollViewPositionChangedSignal else nil
 		local collectionId = if current then current.collectionId else nil
 		local collectionPosition = if current then current.collectionPosition else nil
 		local collectionComponentType = if current then current.collectionComponentType else nil
@@ -195,6 +202,7 @@ local function SduiCollectionGrid(props)
 			v15,
 			ref2,
 			collectionItemSize2,
+			scrollViewPositionChangedSignal,
 			collectionId,
 			collectionPosition,
 			collectionComponentType,

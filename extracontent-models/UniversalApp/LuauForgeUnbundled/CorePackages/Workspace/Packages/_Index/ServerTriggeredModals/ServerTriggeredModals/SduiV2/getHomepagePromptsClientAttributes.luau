@@ -6,10 +6,8 @@ local fFlagEdpGameLeavePromptsHandlerEnabled = SharedFlags.FFlagEdpGameLeaveProm
 local fFlagSplitPaneEducationalTour = SharedFlags.FFlagSplitPaneEducationalTour
 local FFlagPlusUpsellSheetHomePrompt = require("@game/CorePackages/Workspace/Packages/_Index/ServerTriggeredModals/ServerTriggeredModals/Flags/FFlagPlusUpsellSheetHomePrompt")
 local fFlagTTOnboardingSheet = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/RobloxSubscriptionPurchaseApp").Flags.FFlagTTOnboardingSheet
-
-local FFlagHomepagePromptsHalloween2026Theme = require("@game/CorePackages/Workspace/Packages/_Index/ServerTriggeredModals/ServerTriggeredModals/Flags/FFlagHomepagePromptsHalloween2026Theme")
-local FFlagAppThemeHalloween2026 = require("@game/CorePackages/Workspace/Packages/_Index/ServerTriggeredModals/SharedFlags/FFlagAppThemeHalloween2026")
-local FFlagAppThemeHalloween2026ForAll = require("@game/CorePackages/Workspace/Packages/_Index/ServerTriggeredModals/SharedFlags/FFlagAppThemeHalloween2026ForAll")
+local FFlagAppThemeChristmas2026 = require("@game/CorePackages/Workspace/Packages/_Index/ServerTriggeredModals/SharedFlags/FFlagAppThemeChristmas2026")
+local FFlagAppThemeChristmas2026ForAll = require("@game/CorePackages/Workspace/Packages/_Index/ServerTriggeredModals/SharedFlags/FFlagAppThemeChristmas2026ForAll")
 
 local fFlagUIScaleDiscoveryEducation = SharedFlags.FFlagUIScaleDiscoveryEducation
 local Promise = require("@game/CorePackages/Workspace/Packages/_Workspace/ServerTriggeredModals/Promise")
@@ -94,11 +92,8 @@ local function getExistingHomepageClientAttributes()
 		existingHomepageClientAttributes.KidsAccountHasResetToDefaultTheme = item
 	end
 
-	if FFlagHomepagePromptsHalloween2026Theme then
-		existingHomepageClientAttributes.applicablePlusThemes = FFlagAppThemeHalloween2026 and "Halloween2026" or ""
-		existingHomepageClientAttributes.applicableDeviceThemes = FFlagAppThemeHalloween2026 and FFlagAppThemeHalloween2026ForAll and "Halloween2026"
-			or ""
-	end
+	existingHomepageClientAttributes.applicablePlusThemes = FFlagAppThemeChristmas2026 and "Christmas2026" or ""
+	existingHomepageClientAttributes.applicableDeviceThemes = FFlagAppThemeChristmas2026 and FFlagAppThemeChristmas2026ForAll and "Christmas2026" or ""
 
 	return existingHomepageClientAttributes
 end
@@ -114,13 +109,7 @@ local function getHomepagePromptsClientAttributes()
 end
 
 local function useHomepagePromptsClientAttributes(p2, p3)
-	local v6
-
-	if p2 == PromptsEntryPoint.HomepageLaunch then
-		v6 = not fFlagEdpGameLeavePromptsHandlerEnabled or p3 == nil
-	else
-		v6 = false
-	end
+	local v6 = p2 == PromptsEntryPoint.HomepageLaunch and (not fFlagEdpGameLeavePromptsHandlerEnabled or p3 == nil)
 
 	local v7 = useLocalUserId()
 	local v8 = useSelector(function(p4)

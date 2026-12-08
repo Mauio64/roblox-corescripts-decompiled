@@ -22,21 +22,19 @@ local InputSize = Foundation.Enums.InputSize
 
 local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
 local FFlagAXPartialPageModalBackgroundShim = AvatarExperienceFlags.FFlagAXPartialPageModalBackgroundShim
-local defineFastFlag = game:DefineFastFlag("AXUpdateOffersModalHero", false)
 
 local udim = UDim2.new(0.5, -82, 0.5, 12)
 
 local udim2 = UDim2.new(0.5, 92, 0.5, -19)
-local v = defineFastFlag and 230 or 540
 
 local function selectScreenSize(p)
 	return p.ScreenSize
 end
 
 local function getTermsScrollHeight(vector2: Vector2) -- 1 equivalent call inferred from this helper
-	local v2 = vector2.X < 540
+	local v = vector2.X < 540
 
-	return (math.clamp(math.floor(vector2.Y * (v2 and 0.35 or 0.5)), 180, v2 and 280 or v))
+	return (math.clamp(math.floor(vector2.Y * (v and 0.35 or 0.5)), 180, v and 280 or 230))
 end
 
 local function RichTextBlock(props)
@@ -49,7 +47,7 @@ local function RichTextBlock(props)
 end
 
 local function HeroFrame(props)
-	local v2 = useTokens()
+	local v = useTokens()
 
 	return React.createElement(Foundation.View, {
 		testId = props.testId,
@@ -59,7 +57,7 @@ local function HeroFrame(props)
 		Size = UDim2.fromOffset(props.framePx, props.framePx),
 		Rotation = props.rotation,
 		ZIndex = props.zIndex,
-		cornerRadius = UDim.new(0, v2.Radius.Small)
+		cornerRadius = UDim.new(0, v.Radius.Small)
 	}, {
 		IconCenter = React.createElement(Foundation.View, {
 			tag = "size-full col align-x-center align-y-center"
@@ -69,30 +67,30 @@ local function HeroFrame(props)
 				name = props.iconName,
 				variant = IconVariant.Regular,
 				size = props.iconSize,
-				style = v2.Color.Content.Emphasis
+				style = v.Color.Content.Emphasis
 			})
 		})
 	})
 end
 
 local function CatalogOffersBannerOfferModals(props)
-	local v2 = useTokens()
-	local v3 = useLocalization({ viewTermsButtonText = "Feature.Catalog.Action.ViewTerms" })
+	local v = useTokens()
+	local v2 = useLocalization({ viewTermsButtonText = "Feature.Catalog.Action.ViewTerms" })
 
 	local modal = props.modal
 	local onOpenTermsModal = props.onOpenTermsModal
 	local termsBody = modal.termsBody
-	local v4
+	local v3
 
 	if termsBody == nil then
-		v4 = false
+		v3 = false
 	else
-		v4 = termsBody ~= ""
+		v3 = termsBody ~= ""
 	end
 
 	local segment
 
-	if v4 then
+	if v3 then
 		segment = modal.offerBodyLinkText .. " "
 	else
 		segment = modal.offerBodyLinkText
@@ -114,10 +112,10 @@ local function CatalogOffersBannerOfferModals(props)
 
 	local termsLink
 
-	if v4 then
+	if v3 then
 		termsLink = React.createElement(Foundation.Text, {
 			tag = "auto-xy text-body-medium text-wrap text-align-x-left content-muted",
-			Text = `<u>{v3.viewTermsButtonText}</u>`,
+			Text = `<u>{v2.viewTermsButtonText}</u>`,
 			RichText = true,
 			onActivated = onOpenTermsModal,
 			LayoutOrder = 2
@@ -133,9 +131,7 @@ local function CatalogOffersBannerOfferModals(props)
 	local offersModal
 
 	if props.offersModalOpen then
-		local createElement2 = React.createElement
-
-		local v5 = {
+		offersModal = React.createElement(AXPartialPageModal, {
 			visible = true,
 			onBackgroundPress = props.onCloseOffersModal,
 			hasBackgroundShim = FFlagAXPartialPageModalBackgroundShim and true or nil,
@@ -152,147 +148,84 @@ local function CatalogOffersBannerOfferModals(props)
 					}
 				}
 			}
-		}
-
-		local createElement3 = React.createElement
-		local view2 = Foundation.View
-
-		local createElement4 = React.createElement
-		local view3 = Foundation.View
-
-		local createElement5 = React.createElement
-		local view4 = Foundation.View
-		local v6 = {
-			tag = {
-				["row align-x-center align-y-center auto-y"] = true,
-				["padding-bottom-xxlarge"] = defineFastFlag
-			},
-			LayoutOrder = 0,
-			Size = UDim2.new(1, 0, 0, 136)
-		}
-
-		local createElement6 = React.createElement
-		local view5 = Foundation.View
-		local v7 = { Size = UDim2.fromOffset(136, 136), BackgroundTransparency = 1 }
-		local tiltedSquare
-
-		if not defineFastFlag then
-			tiltedSquare = React.createElement(Foundation.View, {
-				Size = UDim2.fromOffset(108, 108),
-				BackgroundTransparency = 1,
-				Rotation = -15,
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				cornerRadius = UDim.new(0, v2.Radius.Small),
-				stroke = {
-					Color = v2.Color.Content.Emphasis.Color3,
-					Thickness = v2.Stroke.Standard,
-					Transparency = 0.84
+		}, {
+			ViewFrame = React.createElement(
+				Foundation.View,
+				{ tag = "col align-x-left align-y-top size-full-0 auto-y padding-bottom-xxlarge" },
+				{
+					Contents = React.createElement(
+						Foundation.View,
+						{ tag = "col align-x-left gap-medium size-full-0 auto-y" },
+						{
+							HeroIcon = React.createElement(
+								Foundation.View,
+								{
+									tag = "row align-x-center align-y-center auto-y padding-bottom-xxlarge",
+									LayoutOrder = 0,
+									Size = UDim2.new(1, 0, 0, 136)
+								},
+								{
+									HeroIconSlot = React.createElement(
+										Foundation.View,
+										{
+											Size = UDim2.fromOffset(136, 136),
+											BackgroundTransparency = 1
+										},
+										{
+											HeroFrameLeft = React.createElement(HeroFrame, {
+												framePx = 74,
+												position = udim,
+												rotation = 15,
+												zIndex = 1,
+												iconName = IconName.Shirt,
+												iconSize = v.Size.Size_1200,
+												testId = "CatalogOffersModalHeroFrameLeft"
+											}),
+											HeroFrameRight = React.createElement(HeroFrame, {
+												framePx = 84,
+												position = udim2,
+												rotation = 15,
+												zIndex = 1,
+												iconName = IconName.Shoe,
+												iconSize = v.Size.Size_1200,
+												testId = "CatalogOffersModalHeroFrameRight"
+											}),
+											HeroFrame = React.createElement(HeroFrame, {
+												framePx = v.Size.Size_2600,
+												position = UDim2.fromScale(0.5, 0.5),
+												rotation = -15,
+												zIndex = 2,
+												iconName = getFoundationIconName(modal.modalHeroIcon),
+												iconSize = v.Size.Size_1600,
+												testId = "CatalogOffersModalHeroFrame"
+											})
+										}
+									)
+								}
+							),
+							ModalTitle = React.createElement(Foundation.Text, {
+								tag = "size-full-0 auto-xy padding-bottom-small text-heading-small text-wrap text-align-x-left",
+								Text = modal.modalTitle,
+								LayoutOrder = 1
+							}),
+							ModalBody = React.createElement(
+								Foundation.View,
+								{ tag = "size-full-0 auto-y", LayoutOrder = 2 },
+								{ Body = element }
+							)
+						}
+					)
 				}
-			}, {
-				IconCounterRotate = React.createElement(
-					Foundation.View,
-					{ tag = "size-full", BackgroundTransparency = 1, Rotation = 15 },
-					{
-						Icon = React.createElement(Foundation.Icon, {
-							name = getFoundationIconName(modal.modalHeroIcon),
-							variant = IconVariant.Regular,
-							size = 64,
-							style = v2.Color.Content.Emphasis,
-							AnchorPoint = Vector2.new(0.5, 0.5),
-							Position = UDim2.fromScale(0.5, 0.5)
-						})
-					}
-				)
-			})
-		end
-
-		local heroFrameLeft
-
-		if defineFastFlag then
-			heroFrameLeft = React.createElement(HeroFrame, {
-				framePx = 74,
-				position = udim,
-				rotation = 15,
-				zIndex = 1,
-				iconName = IconName.Shirt,
-				iconSize = v2.Size.Size_1200,
-				testId = "CatalogOffersModalHeroFrameLeft"
-			})
-		end
-
-		local heroFrameRight
-
-		if defineFastFlag then
-			heroFrameRight = React.createElement(HeroFrame, {
-				framePx = 84,
-				position = udim2,
-				rotation = 15,
-				zIndex = 1,
-				iconName = IconName.Shoe,
-				iconSize = v2.Size.Size_1200,
-				testId = "CatalogOffersModalHeroFrameRight"
-			})
-		end
-
-		local heroFrame
-
-		if defineFastFlag then
-			heroFrame = React.createElement(HeroFrame, {
-				framePx = v2.Size.Size_2600,
-				position = UDim2.fromScale(0.5, 0.5),
-				rotation = -15,
-				zIndex = 2,
-				iconName = getFoundationIconName(modal.modalHeroIcon),
-				iconSize = v2.Size.Size_1600,
-				testId = "CatalogOffersModalHeroFrame"
-			})
-		end
-
-		offersModal = createElement2(AXPartialPageModal, v5, {
-			ViewFrame = createElement3(view2, {
-				tag = {
-					["col align-x-left align-y-top size-full-0 auto-y"] = true,
-					["padding-bottom-xxlarge"] = defineFastFlag,
-					["padding-y-xxlarge"] = not defineFastFlag
-				}
-			}, {
-				Contents = createElement4(view3, {
-					tag = {
-						["col align-x-left gap-medium size-full-0 auto-y"] = true,
-						["padding-y-xlarge"] = not defineFastFlag
-					}
-				}, {
-					HeroIcon = createElement5(view4, v6, {
-						HeroIconSlot = createElement6(view5, v7, {
-							TiltedSquare = tiltedSquare,
-							HeroFrameLeft = heroFrameLeft,
-							HeroFrameRight = heroFrameRight,
-							HeroFrame = heroFrame
-						})
-					}),
-					ModalTitle = React.createElement(Foundation.Text, {
-						tag = "size-full-0 auto-xy padding-bottom-small text-heading-small text-wrap text-align-x-left",
-						Text = modal.modalTitle,
-						LayoutOrder = 1
-					}),
-					ModalBody = React.createElement(Foundation.View, {
-						tag = "size-full-0 auto-y",
-						LayoutOrder = 2
-					}, {
-						Body = element
-					})
-				})
-			})
+			)
 		})
 	end
 
 	local termsModal
 
-	if props.termsModalOpen and v4 then
+	if props.termsModalOpen and v3 then
 		local createElement2 = React.createElement
 
-		local v5 = {
+		local v4 = {
 			visible = true,
 			onBackgroundPress = props.onCloseTermsModal,
 			hasBackgroundShim = FFlagAXPartialPageModalBackgroundShim and true or nil,
@@ -323,34 +256,32 @@ local function CatalogOffersBannerOfferModals(props)
 			})
 		end
 
-		termsModal = createElement2(AXPartialPageModal, v5, {
-			ViewFrame = createElement3(view2, {
-				tag = {
-					["col align-x-left gap-medium size-full-0 auto-y"] = true,
-					["padding-bottom-large"] = defineFastFlag,
-					["padding-y-large"] = not defineFastFlag
-				}
-			}, {
-				TermsTitle = termsTitle,
-				TermsScroll = React.createElement(Foundation.ScrollView, {
-					LayoutOrder = 2,
-					Size = UDim2.new(1, 0, 0, termsScrollHeight),
-					scroll = {
-						scrollBarVisibility = Foundation.Enums.Visibility.None,
-						ScrollingDirection = Enum.ScrollingDirection.Y,
-						AutomaticCanvasSize = Enum.AutomaticSize.Y,
-						CanvasSize = UDim2.fromScale(0, 1)
-					},
-					selection = { Selectable = false }
-				}, {
-					TermsBody = React.createElement(Foundation.Text, {
-						tag = "size-full-0 auto-xy padding-bottom-large text-body-medium text-wrap text-align-x-left",
-						Text = termsBody or "",
-						RichText = true,
+		termsModal = createElement2(AXPartialPageModal, v4, {
+			ViewFrame = createElement3(
+				view2,
+				{ tag = "col align-x-left gap-medium size-full-0 auto-y padding-bottom-large" },
+				{
+					TermsTitle = termsTitle,
+					TermsScroll = React.createElement(Foundation.ScrollView, {
+						LayoutOrder = 2,
+						Size = UDim2.new(1, 0, 0, termsScrollHeight),
+						scroll = {
+							scrollBarVisibility = Foundation.Enums.Visibility.None,
+							ScrollingDirection = Enum.ScrollingDirection.Y,
+							AutomaticCanvasSize = Enum.AutomaticSize.Y,
+							CanvasSize = UDim2.fromScale(0, 1)
+						},
 						selection = { Selectable = false }
+					}, {
+						TermsBody = React.createElement(Foundation.Text, {
+							tag = "size-full-0 auto-xy padding-bottom-large text-body-medium text-wrap text-align-x-left",
+							Text = termsBody or "",
+							RichText = true,
+							selection = { Selectable = false }
+						})
 					})
-				})
-			})
+				}
+			)
 		})
 	end
 

@@ -1,5 +1,7 @@
 local thresholds2 = { warn = 30, error = 50 }
 
+local thresholds3 = { warn = 3, error = 1e999 }
+
 local v = nil
 
 local function getFieldSeverity(p: string, value): nil | string
@@ -50,6 +52,7 @@ v = {
 	jitterBufferDelayMs = {
 		label = "Jitter buffer delay",
 		unit = "ms",
+		plottable = true,
 		thresholds = { warn = 60, error = 150 },
 		group = "Incoming"
 	},
@@ -85,8 +88,15 @@ v = {
 		label = "Incoming loss",
 		unit = "%",
 		plottable = true,
-		thresholds = { warn = 3, error = 1e999 },
+		thresholds = thresholds3,
 		group = "Incoming"
+	},
+	outgoingLossPercent = {
+		label = "Outgoing loss",
+		unit = "%",
+		plottable = true,
+		thresholds = thresholds3,
+		group = "Outgoing"
 	},
 	getFieldSeverity = getFieldSeverity
 }

@@ -45,8 +45,6 @@ local getAppFeaturePolicies = UniversalAppPolicy.getAppFeaturePolicies
 local LoggingProtocol = require(parent.LoggingProtocol)
 local GetLoginByCredentialSsoErrorMessage = require(AuthCommon.Utils.GetLoginByCredentialSsoErrorMessage)
 local LoginByPhoneSSOErrorsTelemetry = require(AuthCommon.Utils.LoginByPhoneSSOErrorsTelemetry)
-local SharedFlags6 = require(parent.SharedFlags)
-local GetFFlagEnableGenericTwoFAMessage = SharedFlags6.GetFFlagEnableGenericTwoFAMessage
 local FFlagEnablePhoneSsoConnect = require(AuthCommon.Flags.FFlagEnablePhoneSsoConnect)
 
 local function loginRequest(p, p2, p3, p4, p5, p6)
@@ -57,7 +55,7 @@ local function loginRequest(p, p2, p3, p4, p5, p6)
 	return LoginRequests.logByPhone(p, p2, p3, p4, p5, p6)
 end
 
-local function loginByPhone(p, cvalue, p2, captchaCallback, p3, securityQuestionsCallback, p4, p5)
+local function loginByPhone(p, cvalue, p2, captchaCallback, p3, securityQuestionsCallback, p4, p5, flag: boolean?)
 	return function(object)
 		local v = FFlagEnablePhoneSsoConnect and getAppFeaturePolicies().getUseSingleSignOn()
 		return loginRequest(p, cvalue, p2, p3, p4, p5):andThen(function(list)
@@ -75,7 +73,7 @@ local function loginByPhone(p, cvalue, p2, captchaCallback, p3, securityQuestion
 				then
 					return Promise.reject({
 						errorCode = LoginErrorCodes.ServiceUnavailable,
-						errorKey = GetFFlagEnableGenericTwoFAMessage() and "Authentication.Login.Response.Require2FAGeneric" or "Authentication.Login.Response.Require2FA"
+						errorKey = "Authentication.Login.Response.Require2FAGeneric"
 					})
 				end
 			end
@@ -121,12 +119,19 @@ local function loginByPhone(p, cvalue, p2, captchaCallback, p3, securityQuestion
 					msgShown = msgShown
 				})
 
-				return Promise.reject({
+				local v2 = {
 					errorKey = message,
 					errorCode = GetLoginByCredentialSsoErrorMessage.getUiErrorCode(code),
 					securityQuestionsCallback = securityQuestionsCallback,
 					userFacingMessage = userFacingMessage
-				})
+				}
+
+				if flag and GetLoginByCredentialSsoErrorMessage.isMultipleAccountsError(code) then
+					v2.errorCode = code
+					v2.usersData = GetMultipleUsersPerCredentialErrorData(jsonDecode)
+				end
+
+				return Promise.reject(v2)
 			end
 
 			if code == LoginErrorCodes.IncorrectCValueOrPassword then

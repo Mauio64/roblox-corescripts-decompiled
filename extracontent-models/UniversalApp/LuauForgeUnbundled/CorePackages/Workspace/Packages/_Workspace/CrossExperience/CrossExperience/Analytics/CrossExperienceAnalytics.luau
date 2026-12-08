@@ -2,7 +2,7 @@ local TelemetryService = game:GetService("TelemetryService")
 
 local defineFastInt = game:DefineFastInt("FIntCrossExperienceEventThrottleHunderedthsPercent", 10000)
 
-function LUAUFORGE_MODULE_GLOBALS_btj_logEvent(p2, p3)
+function LUAUWEAVE_MODULE_GLOBALS_buM_logEvent(p2, p3)
 	TelemetryService:LogEvent({
 		eventName = p2,
 		backends = { "EventIngest" },
@@ -12,4 +12,4 @@ function LUAUFORGE_MODULE_GLOBALS_btj_logEvent(p2, p3)
 	}, { customFields = p3 })
 end
 
-return { logEvent = LUAUFORGE_MODULE_GLOBALS_btj_logEvent }
+return { logEvent = LUAUWEAVE_MODULE_GLOBALS_buM_logEvent }

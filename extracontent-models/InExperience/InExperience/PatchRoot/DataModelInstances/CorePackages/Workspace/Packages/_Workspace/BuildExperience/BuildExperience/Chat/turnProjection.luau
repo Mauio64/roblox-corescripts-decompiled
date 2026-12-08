@@ -20,6 +20,22 @@ else
 	stepSentences = nil
 end
 
+local localToolSteps
+
+if FFlagBuildExperienceStepList then
+	localToolSteps = require(script.Parent.localToolSteps)
+else
+	localToolSteps = nil
+end
+
+local devProductCall
+
+if FFlagBuildExperienceStepList then
+	devProductCall = require(script.Parent.devProductCall)
+else
+	devProductCall = nil
+end
+
 local FFlagBuildExperienceThoughtStatus = CreatorAgentChat.FFlagBuildExperienceThoughtStatus
 local thoughtHeading = require(script.Parent.thoughtHeading)
 local getThoughtHeading = thoughtHeading.getThoughtHeading
@@ -188,12 +204,12 @@ local function hasHeadedThought(items): boolean
 	return false
 end
 
-local function makeCompletedActivitySummary(turnActivityItems, segmentKey: string)
+local function makeCompletedActivitySummary(activityItems, segmentKey: string, flag: boolean, localToolSteps2)
 	if
-		#turnActivityItems == 0
+		#activityItems == 0
 		or FFlagBuildExperienceThoughtStatus
-		and countToolCalls(turnActivityItems) == 0
-		and not (FFlagBuildExperienceStepList and hasHeadedThought(turnActivityItems))
+		and countToolCalls(activityItems) == 0
+		and not (FFlagBuildExperienceStepList and hasHeadedThought(activityItems))
 	then
 		return nil
 	end
@@ -202,16 +218,17 @@ local function makeCompletedActivitySummary(turnActivityItems, segmentKey: strin
 		kind = "activity_summary",
 		key = segmentKey,
 		summaryKind = "completed",
-		summaryToolActivity = getSummaryToolActivity(turnActivityItems, "completed"),
-		activityItems = turnActivityItems,
-		actionCount = countToolCalls(turnActivityItems),
-		isLoading = false
+		summaryToolActivity = getSummaryToolActivity(activityItems, "completed"),
+		activityItems = activityItems,
+		actionCount = countToolCalls(activityItems),
+		isLoading = FFlagBuildExperienceStepList and flag,
+		localToolSteps = localToolSteps2
 	}
 end
 
-local function getLatestThoughtHeading(turnActivityItems)
-	for i = #turnActivityItems, 1, -1 do
-		local item = turnActivityItems[i]
+local function getLatestThoughtHeading(list)
+	for i = #list, 1, -1 do
+		local item = list[i]
 
 		if item.kind == "thought" then
 			return getThoughtHeading(item.text)
@@ -221,12 +238,12 @@ local function getLatestThoughtHeading(turnActivityItems)
 	return nil
 end
 
-local function getRunningThoughtHeading(turnActivityItems)
-	for i = #turnActivityItems, 1, -1 do
-		local item = turnActivityItems[i]
+local function getRunningThoughtHeading(list, p)
+	for i = #list, 1, -1 do
+		local item = list[i]
 
 		if item.kind == "tool_call" then
-			if not stepSentences.isActiveCall(item) then
+			if p ~= nil and p[item.toolCallId] ~= nil or not stepSentences.isActiveCall(item) then
 				return nil
 			end
 		elseif item.kind == "thought" then
@@ -241,43 +258,89 @@ local function getRunningThoughtHeading(turnActivityItems)
 	return nil
 end
 
-local function makeActiveActivitySummary(activityItems, isLoading: boolean, p: string, p2: string?, isWaitingForLocalTool: boolean?, label: string?, summaryToolActivity2)
+local function getItemsNamingTheHeader(items, p)
+	if p == nil then
+		return items
+	end
+
+	local result = {}
+
+	for _, item in items do
+		local v2
+
+		if item.kind == "tool_call" then
+			v2 = p[item.toolCallId]
+		end
+
+		if v2 == nil or v2.isWaiting then
+			table.insert(result, item)
+		end
+	end
+
+	return result
+end
+
+local function makeActiveActivitySummary(activityItems, isLoading: boolean, p: string, p2: string?, isWaitingForLocalTool: boolean?, label: string?, localToolSteps2, ignoresEarlierSteps: boolean?)
 	if #activityItems == 0 and not isLoading then
 		return nil
 	end
 
+	local v2 = FFlagBuildExperienceStepList and #getItemsNamingTheHeader(activityItems, localToolSteps2) > 0
+
+	if v2 and isWaitingForLocalTool ~= true then
+		p2 = nil
+	end
+
+	local summaryToolActivity
+
 	if p2 == nil then
-		local summaryToolActivity = getSummaryToolActivity(activityItems, "active")
+		local v3
 
-		if FFlagBuildExperienceStepList and summaryToolActivity == nil then
-			if isWaitingForLocalTool ~= true then
-				summaryToolActivity2 = nil
-			end
+		if FFlagBuildExperienceStepList then
+			v3 = getItemsNamingTheHeader(activityItems, localToolSteps2)
 		else
-			summaryToolActivity2 = summaryToolActivity
+			v3 = activityItems
 		end
-	else
-		summaryToolActivity2 = nil
+
+		summaryToolActivity = getSummaryToolActivity(v3, "active")
 	end
 
-	local v2 = FFlagBuildExperienceToolDisplaySummary
+	local v3 = FFlagBuildExperienceToolDisplaySummary
 
-	if v2 then
-		if summaryToolActivity2 == nil or summaryToolActivity2.kind ~= "tool_call" then
-			v2 = false
+	if v3 then
+		if summaryToolActivity == nil or summaryToolActivity.kind ~= "tool_call" then
+			v3 = false
 		else
-			v2 = summaryToolActivity2.displaySummary ~= nil
+			v3 = summaryToolActivity.displaySummary ~= nil
 		end
 	end
 
-	if FFlagBuildExperienceThoughtStatus and p2 == nil and label ~= nil and not v2 then
-		summaryToolActivity2 = nil
+	if FFlagBuildExperienceThoughtStatus and p2 == nil and label ~= nil and not v3 then
+		summaryToolActivity = nil
 	else
 		label = p2
 	end
 
-	if label == nil and summaryToolActivity2 == nil then
+	if label == nil and summaryToolActivity == nil then
 		label = LocalizationStrings.CHAT_ASSISTANT_LOADING
+	end
+
+	local hasLabelOverride
+
+	if FFlagBuildExperienceStepList then
+		if p2 == nil then
+			if ignoresEarlierSteps == true then
+				hasLabelOverride = not v2
+			else
+				hasLabelOverride = false
+			end
+		else
+			hasLabelOverride = true
+		end
+	end
+
+	if not FFlagBuildExperienceStepList then
+		ignoresEarlierSteps = nil
 	end
 
 	return {
@@ -285,10 +348,13 @@ local function makeActiveActivitySummary(activityItems, isLoading: boolean, p: s
 		key = p,
 		summaryKind = "active",
 		label = label,
-		summaryToolActivity = summaryToolActivity2,
+		summaryToolActivity = summaryToolActivity,
 		activityItems = activityItems,
 		isLoading = isLoading,
-		isWaitingForLocalTool = isWaitingForLocalTool
+		isWaitingForLocalTool = isWaitingForLocalTool,
+		localToolSteps = localToolSteps2,
+		hasLabelOverride = hasLabelOverride,
+		ignoresEarlierSteps = ignoresEarlierSteps
 	}
 end
 
@@ -475,6 +541,7 @@ local function projectPlanSegments(p, p2: string, toolCallId: string, p3, p4)
 
 	local v4 = {
 		title = planFromToolCall.title,
+		isDefaultTitle = planFromToolCall.isDefaultTitle,
 		textContent = planFromToolCall.textContent,
 		summary = planFromToolCall.summary,
 		toolCallId = toolCallId,
@@ -558,80 +625,116 @@ local function getActiveAskUserActivityLabel(data, toolCallId: string, p)
 	return getAskUserActivityLabel(#questionsFromToolCall, v4)
 end
 
+local function isDevProductCall(p)
+	return FFlagBuildExperienceStepList
+		and FFlagBuildExperienceManageDevProduct
+		and localToolSteps.getDevProductToolName(p) ~= nil
+end
+
+local function getDevProductStep(p, p2, flag: boolean, flag2: boolean)
+	local fields = devProductCall.getFields(p)
+
+	if fields == nil and p2 == nil and p.status == "completed" then
+		return { isWaiting = false, isFailed = true }
+	end
+
+	return localToolSteps.fromDevProduct(fields, p2, flag, flag2)
+end
+
 local function projectWorkSegments(data, turnKey: string, p, flag: boolean)
 	local result = {}
-	local turnActivityItems = {}
-	local v2 = nil
-	local v3 = false
+	local v2 = {}
+	local v3 = nil
+	local v4 = false
 
-	local v4 = nil
+	local v5 = FFlagBuildExperienceStepList and {} or nil
+	local v6 = FFlagBuildExperienceStepList and {} or nil
+	local v7 = nil
 	local answeredPromptsByToolCallId = getAnsweredPromptsByToolCallId(data)
 	local completedPlansByToolCallId = getCompletedPlansByToolCallId(data)
 
-	local v5 = nil
+	local v8 = nil
 
 	local function flushActivity(flag2: boolean, p2: number?)
-		local v6
+		local v9
 
 		if FFlagBuildExperienceStepList then
-			v6 = v5
+			v9 = v8
 		end
 
 		local segmentKey = makeSegmentKey(
 			turnKey,
-			v6 == nil and flag2 and "activity-trailing" or "activity",
-			v6 or p2 or #result + 1
+			v9 == nil and flag2 and "activity-trailing" or "activity",
+			v9 or p2 or #result + 1
 		)
-		local v7
+		local v10
+
+		if FFlagBuildExperienceStepList and v5 ~= nil and next(v5) ~= nil then
+			v10 = v5
+		end
+
+		local v11
 
 		if flag and flag2 then
-			local activityItems = turnActivityItems
+			local activityItems = v2
 
-			local v8 = v2
-			local isWaitingForLocalTool = v3
-			local v9
+			local v12 = v3
+			local isWaitingForLocalTool = v4
+			local v13
 
 			if FFlagBuildExperienceStepList then
-				v9 = getRunningThoughtHeading(turnActivityItems)
+				v13 = getRunningThoughtHeading(v2, v10)
 			elseif FFlagBuildExperienceThoughtStatus then
-				v9 = getLatestThoughtHeading(turnActivityItems)
+				v13 = getLatestThoughtHeading(v2)
 			end
 
-			v7 = makeActiveActivitySummary(activityItems, true, segmentKey, v8, isWaitingForLocalTool, v9, v4)
+			v11 = makeActiveActivitySummary(activityItems, true, segmentKey, v12, isWaitingForLocalTool, v13, v10, v7)
 		else
-			v7 = makeCompletedActivitySummary(turnActivityItems, segmentKey)
+			v11 = makeCompletedActivitySummary(v2, segmentKey, FFlagBuildExperienceStepList and flag, v10)
 		end
 
-		if v7 ~= nil then
-			table.insert(result, v7)
+		if v11 ~= nil then
+			table.insert(result, v11)
 		end
 
-		turnActivityItems = {}
-		v5 = nil
-		v2 = nil
-		v3 = false
-		v4 = nil
+		if FFlagBuildExperienceStepList and v6 ~= nil then
+			for _, v12 in v6 do
+				table.insert(result, v12)
+			end
+
+			v6 = {}
+			v5 = {}
+		end
+
+		if FFlagBuildExperienceStepList and v11 ~= nil and #getItemsNamingTheHeader(v2, v10) > 0 then
+			v7 = nil
+		end
+
+		v2 = {}
+		v8 = nil
+		v3 = nil
+		v4 = false
 	end
 
-	local v6 = contentBlocksToText(data.pendingAgentMessageContent)
-	local v7 = false
+	local v9 = contentBlocksToText(data.pendingAgentMessageContent)
+	local v10 = false
 	local function emitPendingAgentMessage()
-		v7 = true
+		v10 = true
 
-		if v6 == "" then
+		if v9 == "" then
 			return
 		end
 
 		flushActivity(false, data.pendingAgentMessageSequenceIndex)
-		local v8
+		local v11
 
 		if data.pendingAgentMessageSequenceIndex == nil then
-			v8 = makeSegmentKey(turnKey, "pending-agent-message")
+			v11 = makeSegmentKey(turnKey, "pending-agent-message")
 		else
-			v8 = makeSegmentKey(turnKey, "agent-message", data.pendingAgentMessageSequenceIndex)
+			v11 = makeSegmentKey(turnKey, "agent-message", data.pendingAgentMessageSequenceIndex)
 		end
 
-		local agentMessageSegment = makeAgentMessageSegment(v8, v6) -- inferred equivalent call
+		local agentMessageSegment = makeAgentMessageSegment(v11, v9) -- inferred equivalent call
 
 		if agentMessageSegment ~= nil then
 			table.insert(result, agentMessageSegment)
@@ -645,7 +748,7 @@ local function projectWorkSegments(data, turnKey: string, p, flag: boolean)
 
 		if
 			FFlagBuildExperienceThoughtStatus
-			and not v7
+			and not v10
 			and pendingAgentMessageSequenceIndex ~= nil
 			and pendingAgentMessageSequenceIndex < sortedActivitySlotIndex
 		then
@@ -669,11 +772,11 @@ local function projectWorkSegments(data, turnKey: string, p, flag: boolean)
 			local turnActivityItem = makeTurnActivityItem(data, activitySlot)
 
 			if turnActivityItem ~= nil then
-				table.insert(turnActivityItems, turnActivityItem)
-				v5 = v5 or sortedActivitySlotIndex
+				table.insert(v2, turnActivityItem)
+				v8 = v8 or sortedActivitySlotIndex
 			end
 		elseif activitySlot.kind == "tool_call" then
-			local v8 = projectLocalToolSegments(
+			local v11 = projectLocalToolSegments(
 				data,
 				turnKey,
 				activitySlot.toolCallId,
@@ -681,41 +784,144 @@ local function projectWorkSegments(data, turnKey: string, p, flag: boolean)
 				completedPlansByToolCallId,
 				p
 			)
+			local v12
 
-			if #v8 > 0 then
-				flushActivity(false, sortedActivitySlotIndex)
+			if FFlagBuildExperienceStepList then
+				v12 = data.toolCalls[activitySlot.toolCallId]
+			end
 
-				for _, v9 in v8 do
-					table.insert(result, v9)
+			local v13 = FFlagBuildExperienceStepList
+				and FFlagBuildExperienceManageDevProduct
+				and localToolSteps.getDevProductToolName(v12) ~= nil
 
-					if v9.isActive then
-						v3 = true
+			local v14 = FFlagBuildExperienceStepList
+
+			if v14 then
+				if #v11 == 0 then
+					v14 = v13 or localToolSteps.getPromptToolName(v12) ~= nil
+				else
+					v14 = false
+				end
+			end
+
+			local v15
+
+			if FFlagBuildExperienceStepList and (v14 or #v11 > 0) then
+				v15 = makeTurnActivityItem(data, activitySlot)
+			end
+
+			if v15 == nil then
+				if #v11 > 0 then
+					flushActivity(false, sortedActivitySlotIndex)
+
+					for _, v16 in v11 do
+						table.insert(result, v16)
+
+						if v16.isActive then
+							v4 = true
+						end
 					end
+
+					if flag then
+						local turnActivityItem = makeTurnActivityItem(data, activitySlot)
+
+						if turnActivityItem ~= nil then
+							table.insert(v2, turnActivityItem)
+						end
+
+						v3 = getActiveAskUserActivityLabel(data, activitySlot.toolCallId, p)
+
+						if FFlagBuildExperienceStepList then
+							v7 = true
+						end
+					end
+				else
+					local turnActivityItem = makeTurnActivityItem(data, activitySlot)
+
+					if turnActivityItem ~= nil then
+						table.insert(v2, turnActivityItem)
+						v8 = v8 or sortedActivitySlotIndex
+					end
+				end
+			else
+				local title
+
+				if v13 then
+					title = localToolSteps.getDevProductToolName(v12)
+				else
+					title = localToolSteps.getPromptToolName(v12)
+				end
+
+				if title ~= nil and v15.kind == "tool_call" then
+					v15.title = title
+				end
+
+				table.insert(v2, v15)
+				v8 = v8 or sortedActivitySlotIndex
+
+				local v16 = v5
+				local v17
+
+				if v13 then
+					v17 = getDevProductStep(
+						v12,
+						v11[1],
+						flag and stepSentences.isActiveCall(v15),
+						p.submittedToolCallIds[activitySlot.toolCallId] == true
+					)
+				elseif #v11 > 0 then
+					v17 = localToolSteps.fromSegments(v11)
+				else
+					v17 = {
+						isWaiting = stepSentences.isActiveCall(v15)
+					}
+				end
+
+				v16[activitySlot.toolCallId] = v17
+
+				if v17.isFailed == true and v15.kind == "tool_call" then
+					v15.status = "failed"
+				end
+
+				local v18 = {}
+
+				for _, v19 in v11 do
+					if v19.isActive then
+						v4 = true
+					end
+
+					if not localToolSteps.keepsCard(v19) then
+						continue
+					end
+
+					local v20
+
+					if v17.isWaiting then
+						v20 = v6
+					else
+						v20 = v18
+					end
+
+					table.insert(v20, v19)
 				end
 
 				if flag then
-					local turnActivityItem = makeTurnActivityItem(data, activitySlot)
-
-					if FFlagBuildExperienceStepList then
-						v4 = turnActivityItem
-					elseif turnActivityItem ~= nil then
-						table.insert(turnActivityItems, turnActivityItem)
-					end
-
-					v2 = getActiveAskUserActivityLabel(data, activitySlot.toolCallId, p)
+					v3 = getActiveAskUserActivityLabel(data, activitySlot.toolCallId, p)
+					v7 = true
 				end
-			else
-				local turnActivityItem = makeTurnActivityItem(data, activitySlot)
 
-				if turnActivityItem ~= nil then
-					table.insert(turnActivityItems, turnActivityItem)
-					v5 = v5 or sortedActivitySlotIndex
+				if #v18 > 0 then
+					flushActivity(false, sortedActivitySlotIndex)
+
+					for _, v19 in v18 do
+						table.insert(result, v19)
+					end
 				end
 			end
 		end
 	end
 
-	if not (FFlagBuildExperienceThoughtStatus and v7) then
+	if not (FFlagBuildExperienceThoughtStatus and v10) then
 		emitPendingAgentMessage()
 	end
 

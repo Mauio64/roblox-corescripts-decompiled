@@ -7,7 +7,7 @@ local function getSidebarWidth(p2): number
 		return 256
 	end
 
-	return 288
+	return 327
 end
 
 return getSidebarWidth

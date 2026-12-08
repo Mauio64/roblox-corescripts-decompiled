@@ -1,5 +1,6 @@
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/DataHydration/CreatorAgentChat")
 require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Chat/chatTypes")
+require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/getCreatorCreditUsageImpressionParameters")
 
 return {
 	BUILD_HOME_SCREEN = "BuildHome",
@@ -18,5 +19,8 @@ return {
 	end,
 	getShouldDismissOnBack = function(p2): boolean
 		return p2.getParam("dismissOnBack") == true
+	end,
+	getUsageEntryContext = function(p2)
+		return p2.getParam("entryContext")
 	end
 }

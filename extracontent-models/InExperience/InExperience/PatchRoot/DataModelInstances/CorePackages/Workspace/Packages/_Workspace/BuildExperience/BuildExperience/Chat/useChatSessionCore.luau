@@ -1,7 +1,13 @@
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
 local parent = BuildExperience.Parent
 local FFlagBuildExperienceModelPicker = require(BuildExperience.Flags.FFlagBuildExperienceModelPicker)
+local FFlagBuildChatPasteAsAttachment = require(BuildExperience.Flags.FFlagBuildChatPasteAsAttachment)
+local FFlagBuildChatAttachTextFiles = require(BuildExperience.Flags.FFlagBuildChatAttachTextFiles)
 local FFlagBuildExperienceChatOpenId = require(BuildExperience.Flags.FFlagBuildExperienceChatOpenId)
+
+local FFlagBuildExperiencePaywallBlockTelemetry = require(BuildExperience.Flags.FFlagBuildExperiencePaywallBlockTelemetry)
+
+local FFlagBuildExperiencePromptIsInExperienceTelemetry = require(BuildExperience.Flags.FFlagBuildExperiencePromptIsInExperienceTelemetry)
 local engineFeature = game:GetEngineFeature("BuildAppStorageKey")
 
 local FFlagBuildExperiencePrefillSkipsDraftPersist = require(BuildExperience.Flags.FFlagBuildExperiencePrefillSkipsDraftPersist)
@@ -31,10 +37,12 @@ local FFlagBuildExperienceRestoreStoppedPrompt = require(BuildExperience.Flags.F
 
 local chatConstants = require(script.Parent.chatConstants)
 local chatTypes = require(script.Parent.chatTypes)
+local pastedTextAttachment = require(script.Parent.pastedTextAttachment)
 local creatorAgentChat = require(script.Parent.creatorAgentChat)
 local getNewGameChatDraftKey = require(script.Parent.getNewGameChatDraftKey)
 local parseSessionStream = require(script.Parent.parseSessionStream)
 local FFlagBuildExperienceAnswerForm = require(BuildExperience.Flags.FFlagBuildExperienceAnswerForm)
+local FFlagBuildExperienceInGameShellComposer = SharedFlags.FFlagBuildExperienceInGameShellComposer
 local getActiveAnswerForm
 
 if FFlagBuildExperienceAnswerForm then
@@ -999,19 +1007,28 @@ local function useChatSessionCore(data)
 		setState10(true)
 	end, {})
 	local ref7 = React.useRef("")
-	local ref8 = React.useRef("")
-	local ref9
+	local ref8
 
-	if FFlagBuildExperiencePrefillSkipsDraftPersist and engineFeature then
-		ref9 = React.useRef(nil)
+	if FFlagBuildExperienceInGameShellComposer then
+		ref8 = React.useRef(data.onComposerTextChanged)
+		ref8.current = data.onComposerTextChanged
 	else
-		ref9 = nil
+		ref8 = nil
 	end
 
-	local ref10 = React.useRef(nil)
-	local ref11 = React.useRef(v13)
-	local ref12 = React.useRef(nil)
-	ref11.current = v13
+	local ref9 = React.useRef("")
+	local ref10
+
+	if FFlagBuildExperiencePrefillSkipsDraftPersist and engineFeature then
+		ref10 = React.useRef(nil)
+	else
+		ref10 = nil
+	end
+
+	local ref11 = React.useRef(nil)
+	local ref12 = React.useRef(v13)
+	local ref13 = React.useRef(nil)
+	ref12.current = v13
 	local v55
 
 	if data.createUniverseOnFirstPrompt == true then
@@ -1027,25 +1044,25 @@ local function useChatSessionCore(data)
 		or React.useRef(createUniverseOnFirstPrompt)
 
 	v56.current = createUniverseOnFirstPrompt
-	local ref13
+	local ref14
 
 	if FFlagBuildExperienceRestoreStoppedPrompt then
-		ref13 = React.useRef(nil)
+		ref14 = React.useRef(nil)
 	else
-		ref13 = nil
+		ref14 = nil
 	end
 
-	local ref14 = React.useRef({})
-	local ref15 = React.useRef(0)
+	local ref15 = React.useRef({})
+	local ref16 = React.useRef(0)
 	local state11, setState11 = React.useState({})
-	local ref16 = React.useRef({})
+	local ref17 = React.useRef({})
 
 	local state12, setState12 = React.useState({})
 
-	local ref17 = React.useRef({})
-	local ref18 = React.useRef({ universeId = data.universeId, placeId = data.placeId })
+	local ref18 = React.useRef({})
+	local ref19 = React.useRef({ universeId = data.universeId, placeId = data.placeId })
 
-	local ref19 = React.useRef(nil)
+	local ref20 = React.useRef(nil)
 	local clockBinding = ReactUtils.useClock()
 
 	local v58 = useChatScroll(v5)
@@ -1091,8 +1108,8 @@ local function useChatSessionCore(data)
 
 		v61(callback)
 	end, { v61, v7 })
-	local ref20 = React.useRef(current7)
-	ref20.current = current7
+	local ref21 = React.useRef(current7)
+	ref21.current = current7
 
 	React.useEffect(function()
 		v58.setOnScrolledToTop(function()
@@ -1135,7 +1152,7 @@ local function useChatSessionCore(data)
 					return
 				end
 
-				ref20.current(isHydrateCancelled)
+				ref21.current(isHydrateCancelled)
 			end
 
 			local function hydrateKnownSession(p: string)
@@ -1331,7 +1348,7 @@ local function useChatSessionCore(data)
 				end
 
 				if v7.refreshSession(isRefreshCancelled, true) and not v63 then
-					ref20.current(function()
+					ref21.current(function()
 						return v63
 					end)
 				end
@@ -1354,15 +1371,20 @@ local function useChatSessionCore(data)
 					if ref7.current == "" then
 						v65 = false
 					else
-						v65 = ref7.current == ref9.current
+						v65 = ref7.current == ref10.current
 					end
 				end
 
 				if v64 ~= nil and v64 ~= "" and not v65 then
 					local current2 = BuildAppStorage.getChatDraft(v64) or ""
-					ref8.current = current2
+					ref9.current = current2
 					ref7.current = current2
 					v52(current2)
+
+					if FFlagBuildExperienceInGameShellComposer and ref8 ~= nil and ref8.current ~= nil then
+						ref8.current(current2)
+					end
+
 					v53(nil)
 				end
 			end
@@ -1376,7 +1398,7 @@ local function useChatSessionCore(data)
 			connection:Disconnect()
 			onUnhideConnection:Disconnect()
 		end
-	end, { v7, sessionId, ref })
+	end, { v7, sessionId, ref, ref8 })
 
 	React.useEffect(function()
 		if not v3 then
@@ -1389,15 +1411,20 @@ local function useChatSessionCore(data)
 	local v63 = React.useCallback(function(current2: string)
 		ref7.current = current2
 		v52(current2)
+
+		if FFlagBuildExperienceInGameShellComposer and ref8 ~= nil and ref8.current ~= nil then
+			ref8.current(current2)
+		end
+
 		v53(nil)
 	end, { v52, v53 })
 	local v64
 
 	if engineFeature then
 		v64 = React.useCallback(function()
-			if ref10.current ~= nil then
-				task.cancel(ref10.current)
-				ref10.current = nil
+			if ref11.current ~= nil then
+				task.cancel(ref11.current)
+				ref11.current = nil
 			end
 		end, {})
 	else
@@ -1408,7 +1435,7 @@ local function useChatSessionCore(data)
 
 	if FFlagBuildExperienceNewGameChatDraft then
 		v65 = React.useCallback(function()
-			local current2 = ref11.current
+			local current2 = ref12.current
 
 			if current2 ~= nil and current2 ~= "" then
 				return current2
@@ -1428,22 +1455,22 @@ local function useChatSessionCore(data)
 
 	if engineFeature then
 		v66 = React.useCallback(function(current2: string)
-			ref8.current = current2
+			ref9.current = current2
 			v64()
 			local v67
 
 			if FFlagBuildExperienceNewGameChatDraft then
 				v67 = v65()
 			else
-				v67 = ref11.current
+				v67 = ref12.current
 			end
 
 			if v67 == nil or v67 == "" then
 				return
 			end
 
-			ref10.current = task.delay(0.5, function()
-				ref10.current = nil
+			ref11.current = task.delay(0.5, function()
+				ref11.current = nil
 				BuildAppStorage.setChatDraft(v67, current2)
 			end)
 		end, { v64, v65 })
@@ -1460,14 +1487,14 @@ local function useChatSessionCore(data)
 			if FFlagBuildExperienceNewGameChatDraft then
 				v68 = v65()
 			else
-				v68 = ref11.current
+				v68 = ref12.current
 			end
 
 			if v68 == nil or v68 == "" then
 				return
 			end
 
-			ref8.current = current2
+			ref9.current = current2
 			v64()
 			BuildAppStorage.setChatDraft(v68, current2)
 		end, { v64, v65 })
@@ -1489,11 +1516,11 @@ local function useChatSessionCore(data)
 				BuildAppStorage.setChatDraft(v69, "")
 			end
 
-			if p2 == nil or p2 == "" or ref8.current ~= p then
+			if p2 == nil or p2 == "" or ref9.current ~= p then
 				return
 			end
 
-			ref8.current = ""
+			ref9.current = ""
 			v64()
 			BuildAppStorage.setChatDraft(p2, "")
 		end, { v64 })
@@ -1506,13 +1533,13 @@ local function useChatSessionCore(data)
 
 		if engineFeature then
 			if FFlagBuildExperiencePrefillSkipsDraftPersist then
-				local current2 = ref9.current
+				local current2 = ref10.current
 
 				if current2 ~= nil and p == current2 then
 					return
 				end
 
-				ref9.current = nil
+				ref10.current = nil
 			end
 
 			v66(p)
@@ -1522,7 +1549,7 @@ local function useChatSessionCore(data)
 
 	if FFlagBuildExperiencePrefillSkipsDraftPersist and engineFeature then
 		setPrefilledComposerText = React.useCallback(function(current2: string)
-			ref9.current = current2
+			ref10.current = current2
 			v63(current2)
 		end, { v63 })
 	else
@@ -1544,7 +1571,7 @@ local function useChatSessionCore(data)
 			local current2 = BuildAppStorage.getChatDraft(newGameChatDraftKey) or ""
 
 			if current2 ~= "" and ref7.current == "" then
-				ref8.current = current2
+				ref9.current = current2
 				v63(current2)
 			end
 		end, { v55, v13, v63 })
@@ -1556,32 +1583,32 @@ local function useChatSessionCore(data)
 			return
 		end
 
-		local current2 = ref12.current
-		ref12.current = v13
+		local current2 = ref13.current
+		ref13.current = v13
 		v64()
 
 		if
 			FFlagBuildExperiencePrefillSkipsDraftPersist
 			and current2 == nil
 			and ref7.current ~= ""
-			and ref7.current == ref9.current
+			and ref7.current == ref10.current
 		then
-			ref8.current = BuildAppStorage.getChatDraft(v13) or ""
+			ref9.current = BuildAppStorage.getChatDraft(v13) or ""
 		elseif current2 == nil and ref7.current ~= "" then
-			ref8.current = ref7.current
+			ref9.current = ref7.current
 			BuildAppStorage.setChatDraft(v13, ref7.current)
 		else
 			local current3 = BuildAppStorage.getChatDraft(v13) or ""
-			ref8.current = current3
+			ref9.current = current3
 			v63(current3)
 		end
 
 		return function()
-			local v71 = ref10.current ~= nil
+			local v71 = ref11.current ~= nil
 			v64()
 
 			if v71 then
-				BuildAppStorage.setChatDraft(v13, ref8.current)
+				BuildAppStorage.setChatDraft(v13, ref9.current)
 			end
 		end
 	end
@@ -1595,13 +1622,13 @@ local function useChatSessionCore(data)
 	useEffect(fn, { v13, v64, v63, v72 })
 
 	local function commitComposerResourceAttachments(current2) -- 3 equivalent calls inferred from this helper
-		ref17.current = current2
+		ref18.current = current2
 		setState12(current2)
 		v53(nil)
 	end
 
 	local function findComposerResourceAttachmentIndexByUri(p: string)
-		for k, v73 in ref17.current do
+		for k, v73 in ref18.current do
 			if chatTypes.getResourceAttachmentUri(v73) == p then
 				return k
 			end
@@ -1611,34 +1638,31 @@ local function useChatSessionCore(data)
 	end
 
 	local function addComposerResourceAttachment(p)
-		local clone = table.clone(ref17.current)
+		local clone = table.clone(ref18.current)
 		table.insert(clone, p)
 		commitComposerResourceAttachments(clone) -- inferred equivalent call
 	end
 
-	local function removeComposerResourceAttachmentAtIndex(p: number)
-		local clone = table.clone(ref17.current)
-		table.remove(clone, p)
-		commitComposerResourceAttachments(clone) -- inferred equivalent call
+	local v73
+
+	if FFlagBuildChatPasteAsAttachment then
+		v73 = React.useCallback(addComposerResourceAttachment, {})
 	end
 
-	local function clearComposerResourceAttachments()
-		commitComposerResourceAttachments({}) -- inferred equivalent call
-	end
-	local ref21 = React.useRef(commitComposerResourceAttachments)
-	ref21.current = commitComposerResourceAttachments
+	local ref22 = React.useRef(commitComposerResourceAttachments)
+	ref22.current = commitComposerResourceAttachments
 	React.useLayoutEffect(function()
-		local current2 = ref18.current
+		local current2 = ref19.current
 
 		if current2.universeId ~= data.universeId or current2.placeId ~= data.placeId then
-			ref21.current({})
+			ref22.current({})
 		end
 
-		ref18.current = { universeId = data.universeId, placeId = data.placeId }
+		ref19.current = { universeId = data.universeId, placeId = data.placeId }
 	end, { data.universeId, data.placeId })
 
 	local function commitComposerImages(current2) -- 2 equivalent calls inferred from this helper
-		ref16.current = current2
+		ref17.current = current2
 		setState11(current2)
 	end
 
@@ -1653,12 +1677,12 @@ local function useChatSessionCore(data)
 	end
 
 	local function updateComposerImage(p, fn2)
-		local current2 = ref16.current
+		local current2 = ref17.current
 		local clone = table.clone(current2)
 
-		for k, v73 in current2 do
-			if v73.capture == p then
-				clone[k] = fn2(v73)
+		for k, v74 in current2 do
+			if v74.capture == p then
+				clone[k] = fn2(v74)
 				commitComposerImages(clone) -- inferred equivalent call
 				return clone
 			end
@@ -1668,9 +1692,9 @@ local function useChatSessionCore(data)
 	end
 
 	local function beginComposerImageUpload(p)
-		ref15.current += 1
-		local current2 = ref15.current
-		ref14.current[p] = current2
+		ref16.current += 1
+		local current2 = ref16.current
+		ref15.current[p] = current2
 
 		if not hasFailedComposerImage(updateComposerImage(p, function(p2) -- inferred equivalent call
 			local clone = table.clone(p2)
@@ -1683,11 +1707,11 @@ local function useChatSessionCore(data)
 		end
 
 		uploadCaptureAsync(p):andThen(function(p2)
-			if ref14.current[p] ~= current2 then
+			if ref15.current[p] ~= current2 then
 				return
 			end
 
-			ref14.current[p] = nil
+			ref15.current[p] = nil
 
 			if not hasFailedComposerImage(updateComposerImage(p, function(p3) -- inferred equivalent call
 				local clone = table.clone(p3)
@@ -1699,11 +1723,11 @@ local function useChatSessionCore(data)
 				v53(nil)
 			end
 		end):catch(function(uploadError)
-			if ref14.current[p] ~= current2 then
+			if ref15.current[p] ~= current2 then
 				return
 			end
 
-			ref14.current[p] = nil
+			ref15.current[p] = nil
 			updateComposerImage(p, function(p2)
 				local clone = table.clone(p2)
 				clone.uri = nil
@@ -1717,57 +1741,57 @@ local function useChatSessionCore(data)
 	end
 
 	local function setComposerImages(list)
-		local current2 = ref16.current
+		local current2 = ref17.current
 
 		local captures = {}
 		local current3 = {}
 
 		for i = 1, math.min(#list, 2) do
 			local item = list[i]
-			local v74
+			local v75
 
 			if item.capture == nil or item.uri ~= nil or item.uploadStatus ~= nil then
-				v74 = item
+				v75 = item
 			else
-				v74 = item
+				v75 = item
 
-				for _, v76 in current2 do
-					if v76.capture == item.capture then
-						v74 = v76
+				for _, v77 in current2 do
+					if v77.capture == item.capture then
+						v75 = v77
 						break
 					end
 				end
 			end
 
-			if v74.uri == nil or v74.uploadStatus ~= nil then
-				if v74.capture ~= nil and v74.uri == nil and v74.uploadStatus == nil then
-					v74 = table.clone(v74)
-					v74.uploadStatus = "uploading"
-					table.insert(captures, v74.capture)
+			if v75.uri == nil or v75.uploadStatus ~= nil then
+				if v75.capture ~= nil and v75.uri == nil and v75.uploadStatus == nil then
+					v75 = table.clone(v75)
+					v75.uploadStatus = "uploading"
+					table.insert(captures, v75.capture)
 				end
 			else
-				v74 = table.clone(v74)
-				v74.uploadStatus = "uploaded"
+				v75 = table.clone(v75)
+				v75.uploadStatus = "uploaded"
 			end
 
-			table.insert(current3, v74)
+			table.insert(current3, v75)
 		end
 
-		for _, v74 in current2 do
-			local v75 = false
+		for _, v75 in current2 do
+			local v76 = false
 
-			for _, v77 in current3 do
-				if v77.capture == v74.capture then
-					v75 = true
+			for _, v78 in current3 do
+				if v78.capture == v75.capture then
+					v76 = true
 					break
 				end
 			end
 
-			if v75 or v74.capture == nil then
+			if v76 or v75.capture == nil then
 				continue
 			end
 
-			ref14.current[v74.capture] = nil
+			ref15.current[v75.capture] = nil
 		end
 
 		commitComposerImages(current3) -- inferred equivalent call
@@ -1776,62 +1800,62 @@ local function useChatSessionCore(data)
 			v53(nil)
 		end
 
-		for _, v74 in captures do
-			beginComposerImageUpload(v74)
+		for _, v75 in captures do
+			beginComposerImageUpload(v75)
 		end
 	end
-	local ref22 = React.useRef(setComposerImages)
-	ref22.current = setComposerImages
+	local ref23 = React.useRef(setComposerImages)
+	ref23.current = setComposerImages
 
 	local function retryComposerImage(p: number)
-		local v73 = ref16.current[p]
+		local v74 = ref17.current[p]
 
-		if v73 == nil or v73.capture == nil or v73.uploadStatus ~= "failed" then
+		if v74 == nil or v74.capture == nil or v74.uploadStatus ~= "failed" then
 			return
 		end
 
-		beginComposerImageUpload(v73.capture)
+		beginComposerImageUpload(v74.capture)
 	end
 
 	local isComposerSendBlocked = false
 
-	for _, v75 in state11 do
-		if v75.uri == nil or v75.uploadStatus == "uploading" or v75.uploadStatus == "failed" then
+	for _, v76 in state11 do
+		if v76.uri == nil or v76.uploadStatus == "uploading" or v76.uploadStatus == "failed" then
 			isComposerSendBlocked = true
 			break
 		end
 	end
 
-	local v75 = React.useCallback(function(p: number)
+	local v76 = React.useCallback(function(p: number)
 		return function(p2: string?, p3: number?)
 			if ref4.current == p then
 				local current2 = ref3.current
-				local v76 = sessionId
-				local v77
+				local v77 = sessionId
+				local v78
 
 				if current2 == nil or current2.session ~= v7 then
-					v77 = false
-				elseif v76 == nil or v76 == "" or current2.sessionId == v76 then
-					v77 = true
+					v78 = false
+				elseif v77 == nil or v77 == "" or current2.sessionId == v77 then
+					v78 = true
 				elseif current2.sessionId == nil then
-					v77 = current2.session.getCasSessionId() == v76
+					v78 = current2.session.getCasSessionId() == v77
 				else
-					v77 = false
+					v78 = false
 				end
 
-				if v77 then
-					local v78 = false
+				if v78 then
+					local v79 = false
 
 					if FFlagBuildExperienceAnswerForm then
 						local current3 = ref2.current
 
 						if current3 ~= nil then
 							local getLocalToolActions = current3.getLocalToolActions
-							v78 = next(getLocalToolActions(false).onAnswerSelectedByToolCallId) ~= nil
+							v79 = next(getLocalToolActions(false).onAnswerSelectedByToolCallId) ~= nil
 						end
 					end
 
-					if p2 ~= nil and ref7.current == "" and not v78 then
+					if p2 ~= nil and ref7.current == "" and not v79 then
 						setComposerText(p2)
 					end
 
@@ -1841,7 +1865,7 @@ local function useChatSessionCore(data)
 		end
 	end, { v7, sessionId, setComposerText, v53, v })
 
-	local v76 = data.onPromptFailure
+	local v77 = data.onPromptFailure
 	local state13
 
 	if FFlagBuildExperienceModelPicker then
@@ -1852,7 +1876,7 @@ local function useChatSessionCore(data)
 			state13 = nil
 		end
 
-		v76 = React.useCallback(function(p: number?, reason)
+		v77 = React.useCallback(function(p: number?, reason)
 			if p == CreatorAgentChat.ErrorCodes.OutOfCredits then
 				setState13(function(p2)
 					return {
@@ -1869,7 +1893,7 @@ local function useChatSessionCore(data)
 		end, { v7, data.onPromptFailure })
 	end
 
-	local v77 = React.useCallback(function(p: number, p2, p3: string?, p4, p5, data2)
+	local v78 = React.useCallback(function(p: number, p2, p3: string?, p4, p5, data2)
 		if ref4.current ~= p then
 			return
 		end
@@ -1898,22 +1922,22 @@ local function useChatSessionCore(data)
 
 			if casSessionId ~= nil and casSessionId ~= "" then
 				if data.createUniverseOnFirstPrompt and sessionId == nil and data2.universeId ~= nil then
-					local v78 = {
+					local v79 = {
 						universeId = data2.universeId,
 						placeId = data2.placeId,
 						sessionId = casSessionId
 					}
 
 					if FFlagBuildExperienceModelPicker then
-						local clone = table.clone(v78)
+						local clone = table.clone(v79)
 						clone.accountId = accountId
 						setState(clone)
 					else
-						setState(v78)
+						setState(v79)
 					end
 
 					if data.onProjectResolved ~= nil then
-						data.onProjectResolved(v78)
+						data.onProjectResolved(v79)
 					end
 				end
 
@@ -1924,8 +1948,8 @@ local function useChatSessionCore(data)
 				end)
 			end
 		else
-			if v76 ~= nil then
-				v76(p2.errorCode, p2.outOfCreditsReason)
+			if v77 ~= nil then
+				v77(p2.errorCode, p2.outOfCreditsReason)
 			end
 
 			if data2.placeId ~= nil then
@@ -1933,11 +1957,11 @@ local function useChatSessionCore(data)
 			end
 
 			if p4 ~= nil then
-				ref22.current(p4)
+				ref23.current(p4)
 			end
 
 			if p5 ~= nil then
-				ref21.current(p5)
+				ref22.current(p5)
 			end
 
 			if p3 ~= nil then
@@ -1954,7 +1978,7 @@ local function useChatSessionCore(data)
 	end, {
 		v9,
 		data.createUniverseOnFirstPrompt,
-		v76,
+		v77,
 		data.onProjectResolved,
 		sessionId,
 		v59,
@@ -1968,12 +1992,12 @@ local function useChatSessionCore(data)
 		v
 	})
 
-	local ref23 = React.useRef(v3)
+	local ref24 = React.useRef(v3)
 	React.useEffect(function()
-		local v78 = v3 and not ref23.current
-		ref23.current = v3
+		local v79 = v3 and not ref24.current
+		ref24.current = v3
 
-		if v5 or not v3 or not v78 and not isAssistantResponding and v24 == nil then
+		if v5 or not v3 or not v79 and not isAssistantResponding and v24 == nil then
 			return
 		end
 
@@ -1992,20 +2016,20 @@ local function useChatSessionCore(data)
 	React.useEffect(function()
 		if ref2.current ~= nil then
 			local current2 = ref3.current
-			local v78 = sessionId
-			local v79
+			local v79 = sessionId
+			local v80
 
 			if current2 == nil or current2.session ~= v7 then
-				v79 = false
-			elseif v78 == nil or v78 == "" or current2.sessionId == v78 then
-				v79 = true
+				v80 = false
+			elseif v79 == nil or v79 == "" or current2.sessionId == v79 then
+				v80 = true
 			elseif current2.sessionId == nil then
-				v79 = current2.session.getCasSessionId() == v78
+				v80 = current2.session.getCasSessionId() == v79
 			else
-				v79 = false
+				v80 = false
 			end
 
-			if v79 then
+			if v80 then
 				return
 			end
 		end
@@ -2032,16 +2056,16 @@ local function useChatSessionCore(data)
 			local createResumedAssistantTurn = creatorAgentChat.createResumedAssistantTurn
 
 			local function fn2(p2)
-				v77(current3, p2, nil, nil, nil, v7)
+				v78(current3, p2, nil, nil, nil, v7)
 			end
 
-			local v79
+			local v80
 
 			if current2 ~= nil then
-				v79 = current2 - 1
+				v80 = current2 - 1
 			end
 
-			local resumedAssistantTurn = createResumedAssistantTurn(v7, p, fn2, v79, v75(current3), v2)
+			local resumedAssistantTurn = createResumedAssistantTurn(v7, p, fn2, v80, v76(current3), v2)
 
 			v21(resumedAssistantTurn, v7)
 			resumedAssistantTurn.start()
@@ -2052,21 +2076,21 @@ local function useChatSessionCore(data)
 			ref6.current = nil
 
 			local activeTurnHandle = creatorAgentChatStore.getActiveTurnHandle(resumeSessionKey)
-			local v78
-
-			if activeTurnHandle ~= nil then
-				v78 = activeTurnHandle.state(false)
-			end
-
 			local v79
 
-			if activeTurnHandle == nil or v78 == nil then
-				v79 = false
-			else
-				v79 = not v78.isDone
+			if activeTurnHandle ~= nil then
+				v79 = activeTurnHandle.state(false)
 			end
 
-			if (isAssistantResponding or v79) and v79 then
+			local v80
+
+			if activeTurnHandle == nil or v79 == nil then
+				v80 = false
+			else
+				v80 = not v79.isDone
+			end
+
+			if (isAssistantResponding or v80) and v80 then
 				attachResumedTurn(activeTurnHandle, nil)
 			end
 		else
@@ -2076,14 +2100,14 @@ local function useChatSessionCore(data)
 				return
 			end
 
-			local v78 = creatorAgentChatStore.resumeTurnFromHistory(
+			local v79 = creatorAgentChatStore.resumeTurnFromHistory(
 				resumeSessionKey,
 				v30.activeTurnState,
 				v30.activeTurnSequenceIds
 			)
 
-			if v78 ~= nil then
-				attachResumedTurn(v78, activeTurnStartSequenceId)
+			if v79 ~= nil then
+				attachResumedTurn(v79, activeTurnStartSequenceId)
 			end
 		end
 	end, {
@@ -2095,17 +2119,17 @@ local function useChatSessionCore(data)
 		v24,
 		placeId,
 		v59,
-		v77,
+		v78,
 		v58,
 		v21,
 		state6,
-		v75,
+		v76,
 		v2
 	})
 
-	local v78 = React.useCallback(
-		function(p, text: string, p2, images, resourceAttachments, current2: number, afterSequenceId: number?, p3: string?, callback, onTerminal, callback2, p4, callback3)
-			local function startAdmitted(p5)
+	local v79 = React.useCallback(
+		function(data2, text: string, p, images, resourceAttachments, current2: number, afterSequenceId: number?, p2: string?, callback, onTerminal, callback2, p3, callback3)
+			local function startAdmitted(p4)
 				setState5({
 					text = text,
 					images = images,
@@ -2113,86 +2137,86 @@ local function useChatSessionCore(data)
 					afterSequenceId = afterSequenceId
 				})
 
-				local v79 = v32
+				local v80 = v32
 
-				local fn2 = engineFeature and p3 ~= nil and function(p6: number?)
-					if v79 ~= nil then
-						v79(p6)
+				local fn2 = engineFeature and p2 ~= nil and function(p5: number?)
+					if v80 ~= nil then
+						v80(p5)
 					end
 
-					v68(p3, p.getCasSessionId() or sessionId)
-				end or v79
-				local v80
+					v68(p2, data2.getCasSessionId() or sessionId)
+				end or v80
+				local v81
 
-				if FFlagBuildExperienceRestoreStoppedPrompt and ref13 ~= nil then
-					local v81 = ref13
-					v80 = function(p6: number?)
-						v81.current = current2
+				if FFlagBuildExperienceRestoreStoppedPrompt and ref14 ~= nil then
+					local v82 = ref14
+					v81 = function(p5: number?)
+						v82.current = current2
 
 						if fn2 ~= nil then
-							fn2(p6)
+							fn2(p5)
 						end
 					end
 				else
-					v80 = fn2
+					v81 = fn2
 				end
 
-				local fn3 = callback ~= nil and function(p6: number?)
-					if v80 ~= nil then
-						v80(p6)
+				local fn3 = callback ~= nil and function(p5: number?)
+					if v81 ~= nil then
+						v81(p5)
 					end
 
-					callback(p.getCasSessionId())
-				end or v80
+					callback(data2.getCasSessionId())
+				end or v81
 
 				local fn4 = FFlagBuildExperienceLibrary and callback2 ~= nil and function()
-					if engineFeature and p3 ~= nil then
-						v68(p3, p.getCasSessionId() or sessionId)
+					if engineFeature and p2 ~= nil then
+						v68(p2, data2.getCasSessionId() or sessionId)
 					end
 
-					callback2(p.getCasSessionId())
+					callback2(data2.getCasSessionId())
 				end or nil
-				local v81, v82
+				local v82, v83
 
-				if FFlagBuildExperienceModelPicker and p4 ~= nil then
-					local v83 = p4
+				if FFlagBuildExperienceModelPicker and p3 ~= nil then
+					local v84 = p3
 
-					v81 = fn3 ~= nil and function(p6: number?)
-						if v83.isCurrent() then
-							fn3(p6)
+					v82 = fn3 ~= nil and function(p5: number?)
+						if v84.isCurrent() then
+							fn3(p5)
 						end
 					end or fn3
 
 					if fn4 == nil then
-						v82 = fn4
+						v83 = fn4
 					else
-						v82 = function()
-							if v83.isCurrent() then
+						v83 = function()
+							if v84.isCurrent() then
 								fn4()
 							end
 						end
 					end
 				else
-					v82 = fn4
-					v81 = fn3
+					v83 = fn4
+					v82 = fn3
 				end
 
-				local v83 = nil
+				local v84 = nil
 				local createLiveAssistantTurn = creatorAgentChat.createLiveAssistantTurn
 
-				local function fn5(p6)
-					if FFlagBuildExperienceModelPicker and p4 ~= nil then
-						local current3 = p4.isCurrent()
-						p4.release()
+				local function fn5(p5)
+					if FFlagBuildExperienceModelPicker and p3 ~= nil then
+						local current3 = p3.isCurrent()
+						p3.release()
 
 						if not current3 then
-							if ref2.current == v83 and ref4.current == current2 then
+							if ref2.current == v84 and ref4.current == current2 then
 								v21(nil)
 								ref6.current = nil
 								setState5(nil)
 
-								if p.placeId ~= nil then
-									v59(p.placeId, "Idle")
+								if data2.placeId ~= nil then
+									v59(data2.placeId, "Idle")
 								end
 							end
 
@@ -2204,47 +2228,47 @@ local function useChatSessionCore(data)
 						end
 					end
 
-					v77(current2, p6, p3, images, resourceAttachments, p)
+					v78(current2, p5, p2, images, resourceAttachments, data2)
 
 					if onTerminal ~= nil then
 						onTerminal()
 					end
 				end
-				local v84 = v75(current2)
-				local v85
-
-				if FFlagBuildExperienceModelPicker then
-					v85 = p5
-				end
-
+				local v85 = v76(current2)
 				local v86
 
-				if FFlagBuildExperienceModelPicker and p5 ~= nil then
-					v86 = p5.sessionId
+				if FFlagBuildExperienceModelPicker then
+					v86 = p4
 				end
 
-				v83 = createLiveAssistantTurn(
+				local v87
+
+				if FFlagBuildExperienceModelPicker and p4 ~= nil then
+					v87 = p4.sessionId
+				end
+
+				v84 = createLiveAssistantTurn(
+					data2,
 					p,
-					p2,
 					fn5,
-					v84,
-					v2,
-					v81,
-					v82,
 					v85,
+					v2,
+					v82,
+					v83,
 					v86,
-					FFlagBuildExperienceModelPicker and p4 ~= nil and function(): boolean
-						return not p4.isCurrent()
+					v87,
+					FFlagBuildExperienceModelPicker and p3 ~= nil and function(): boolean
+						return not p3.isCurrent()
 					end or nil
 				)
 
-				if p.placeId ~= nil then
-					v59(p.placeId, "Loading")
+				if data2.placeId ~= nil then
+					v59(data2.placeId, "Loading")
 				end
 
-				v21(v83, p)
+				v21(v84, data2)
 				v58.scrollToBottomAfterSend()
-				v83.start()
+				v84.start()
 			end
 
 			if not FFlagBuildExperienceModelPicker then
@@ -2252,11 +2276,11 @@ local function useChatSessionCore(data)
 				return
 			end
 
-			local v79 = ref5
-			local v80 = setState8
-			local v81 = p4
+			local v80 = ref5
+			local v81 = setState8
+			local v82 = p3
 
-			if not v81 then
+			if not v82 then
 				local entry
 
 				if v10 ~= nil then
@@ -2264,27 +2288,27 @@ local function useChatSessionCore(data)
 				end
 
 				local creatorCreditStore = CreatorCredit.getCreatorCreditStore(false)
-				local promptExperiment = CreatorAgentChat.experimentOverride.getPromptExperiment(CreatorAgentChat.experimentOverride.getKey(p.getCasSessionId()) or v14)
-				local v82
+				local promptExperiment = CreatorAgentChat.experimentOverride.getPromptExperiment(CreatorAgentChat.experimentOverride.getKey(data2.getCasSessionId()) or v14)
+				local v83
 
 				if enabled and v14 ~= nil then
-					v82 = CreatorAgentChat.experimentOverride.getInternalSelection(
-						CreatorAgentChat.experimentOverride.getKey(p.getCasSessionId()) or v14,
+					v83 = CreatorAgentChat.experimentOverride.getInternalSelection(
+						CreatorAgentChat.experimentOverride.getKey(data2.getCasSessionId()) or v14,
 						false
 					)
 				end
 
-				v81 = beginBuildModelSend(entry, creatorCreditStore, promptExperiment, v82)
+				v82 = beginBuildModelSend(entry, creatorCreditStore, promptExperiment, v83)
 			end
 
-			p4 = v81
+			p3 = v82
 
-			if p4 == nil then
+			if p3 == nil then
 				if onTerminal ~= nil then
 					onTerminal()
 				end
 			else
-				local attempt = p4
+				local attempt = p3
 
 				local current3 = {
 					attempt = attempt,
@@ -2292,68 +2316,113 @@ local function useChatSessionCore(data)
 					onTerminal = onTerminal,
 					restoreDraft = callback3
 				}
-				v79.current = current3
-				v80(true)
-				task.spawn(function()
-					local success, result, v84 = pcall(attempt.prepare, p)
-					local v85 = not attempt.isCurrent() or ref4.current ~= current2
+				v80.current = current3
+				v81(true)
+				local lastTime = os.clock()
+				local chatOpenId
 
-					if v85 or not success or result == nil then
+				if FFlagBuildExperiencePaywallBlockTelemetry and FFlagBuildExperienceChatOpenId then
+					chatOpenId = CreatorAgentChat.chatOpenTelemetry.getChatOpenIdForUniverse(data2.universeId)
+				else
+					chatOpenId = nil
+				end
+
+				task.spawn(function()
+					local success, result, v86 = pcall(attempt.prepare, data2)
+					local v87 = not attempt.isCurrent() or ref4.current ~= current2
+
+					if v87 or not success or result == nil then
 						attempt.release()
 
-						if v79.current == current3 then
-							v79.current = nil
-							v80(false)
+						if v80.current == current3 then
+							v80.current = nil
+							v81(false)
 							setState5(nil)
 						end
 
-						if v85 then
+						if v87 then
 							if ref4.current == current2 and callback3 ~= nil then
 								callback3(true)
 							end
 						else
-							local v86 = LocalizationStrings.CHAT_DEFAULT_FAILURE
+							local v88 = LocalizationStrings.CHAT_DEFAULT_FAILURE
 
-							if success and v84 ~= nil then
-								if v84.kind == "setup" then
+							if success and v86 ~= nil then
+								if v86.kind == "setup" then
 									local getPromptFailureComposerError = creatorAgentChat.getPromptFailureComposerError
-									local v87 = {
-										errorCode = v84.errorCode,
+									local v89 = {
+										errorCode = v86.errorCode,
 										isContentPolicy = false,
 										setupStage = 0
 									}
 									local setupStage
 
-									if v84.setupError and v84.setupError.stage ~= "session_load" then
-										setupStage = v84.setupError.stage
+									if v86.setupError and v86.setupError.stage ~= "session_load" then
+										setupStage = v86.setupError.stage
 									end
 
-									v87.setupStage = setupStage
-									v86 = getPromptFailureComposerError(v87)
-								elseif v84.kind == "unavailable" then
-									v86 = LocalizationStrings.MODEL_PICKER_UNAVAILABLE
-								elseif v84.kind == "denied" then
-									v86 = LocalizationStrings.CHAT_ERROR_OUT_OF_CREDITS
+									v89.setupStage = setupStage
+									v88 = getPromptFailureComposerError(v89)
+								elseif v86.kind == "unavailable" then
+									v88 = LocalizationStrings.MODEL_PICKER_UNAVAILABLE
+								elseif v86.kind == "denied" then
+									v88 = LocalizationStrings.CHAT_ERROR_OUT_OF_CREDITS
 									GetBuildCreatorCreditRefreshStore(false).refresh()
 								end
 
-								if v76 ~= nil then
-									v76(v84.errorCode, v84.reason)
+								if v77 ~= nil then
+									v77(v86.errorCode, v86.reason)
 								end
+							end
+
+							if FFlagBuildExperiencePaywallBlockTelemetry then
+								local v89 = {
+									universeId = data2.universeId,
+									placeId = data2.placeId,
+									conversationId = data2.getCasSessionId(),
+									chatOpenId = chatOpenId
+								}
+
+								sendBuildExperienceEvent(
+									"SEND_PROMPT_START",
+									v89,
+									FFlagBuildExperiencePromptIsInExperienceTelemetry and {
+										isInExperience = game.GameId == 0 and "false" or "true"
+									} or nil
+								)
+
+								local getAdmissionFailureTelemetryParameters = creatorAgentChat.getAdmissionFailureTelemetryParameters
+
+								if not success then
+									v86 = nil
+								end
+
+								local admissionFailureTelemetryParameters = getAdmissionFailureTelemetryParameters(
+									v86,
+									v88,
+									(math.round((os.clock() - lastTime) * 1000))
+								)
+
+								if FFlagBuildExperiencePromptIsInExperienceTelemetry then
+									admissionFailureTelemetryParameters.isInExperience = game.GameId == 0 and "false"
+										or "true"
+								end
+
+								sendBuildExperienceEvent("SEND_PROMPT_FAILED", v89, admissionFailureTelemetryParameters)
 							end
 
 							if callback3 ~= nil then
 								callback3(false)
 							end
 
-							v54(v:Format(v86))
+							v54(v:Format(v88))
 						end
 
 						if onTerminal ~= nil then
 							onTerminal()
 						end
 					else
-						v80(false)
+						v81(false)
 						current3.started = true
 						startAdmitted(result)
 					end
@@ -2368,13 +2437,13 @@ local function useChatSessionCore(data)
 			setState8,
 			v54,
 			v,
-			v76,
 			v77,
+			v78,
 			v59,
 			v58,
 			v21,
 			setState5,
-			v75,
+			v76,
 			v2,
 			v32,
 			v68,
@@ -2382,17 +2451,17 @@ local function useChatSessionCore(data)
 		}
 	)
 
-	local ref24 = React.useRef(v30.latestSequenceId)
-	ref24.current = v30.latestSequenceId
-	local v80 = useAgentRollbackRequest({
+	local ref25 = React.useRef(v30.latestSequenceId)
+	ref25.current = v30.latestSequenceId
+	local v81 = useAgentRollbackRequest({
 		universeId = universeId,
 		placeId = placeId,
 		session = v7,
 		activeTurnHandleRef = ref2,
 		startRollbackTurn = React.useCallback(function(data2, callback, callback2)
-			local v80 = v7
+			local v81 = v7
 
-			if v80 == nil then
+			if v81 == nil then
 				callback2()
 				return
 			end
@@ -2416,35 +2485,35 @@ local function useChatSessionCore(data)
 				data2.noteDescription
 			)
 
-			v78(v80, agentRollbackPrompt, agentRollbackPrompt, nil, nil, current2, ref24.current, nil, function()
+			v79(v81, agentRollbackPrompt, agentRollbackPrompt, nil, nil, current2, ref25.current, nil, function()
 				v58.scrollToBottomUnconditionally()
 				callback()
 			end, callback2)
-		end, { v7, ref5, v58, setState6, v78 })
+		end, { v7, ref5, v58, setState6, v79 })
 	})
 
 	React.useLayoutEffect(function()
 		if state7 ~= nil then
 			local current2 = ref3.current
-			local v81 = sessionId
-			local v82
+			local v82 = sessionId
+			local v83
 
 			if current2 == nil or current2.session ~= v7 then
-				v82 = false
-			elseif v81 == nil or v81 == "" or current2.sessionId == v81 then
-				v82 = true
+				v83 = false
+			elseif v82 == nil or v82 == "" or current2.sessionId == v82 then
+				v83 = true
 			elseif current2.sessionId == nil then
-				v82 = current2.session.getCasSessionId() == v81
+				v83 = current2.session.getCasSessionId() == v82
 			else
-				v82 = false
+				v83 = false
 			end
 
-			if not v82 then
+			if not v83 then
 				local current3 = ref3.current
 				ref4.current += 1
 				ref6.current = nil
 
-				if v80.stopRequestBeforeReceipt(state7) then
+				if v81.stopRequestBeforeReceipt(state7) then
 					if current3 ~= nil and current3.session.placeId ~= nil then
 						v59(current3.session.placeId, "Idle")
 					end
@@ -2452,12 +2521,12 @@ local function useChatSessionCore(data)
 					state7.detach()
 
 					if FFlagBuildExperienceModelPicker then
-						local v84 = ref5
-						local current4 = v84.current
+						local v85 = ref5
+						local current4 = v85.current
 
 						if current4 ~= nil and current4.started then
 							current4.attempt.unlockSelection()
-							v84.current = nil
+							v85.current = nil
 						end
 					end
 				end
@@ -2467,9 +2536,9 @@ local function useChatSessionCore(data)
 				setState6(nil)
 			end
 		end
-	end, { v7, sessionId, state7, v21, v80, v59, ref5 })
+	end, { v7, sessionId, state7, v21, v81, v59, ref5 })
 
-	local v81 = React.useCallback(
+	local v82 = React.useCallback(
 		function(text: string, p, images, resourceAttachments, p2: number, afterSequenceId: number?, p3, callback)
 			setState5({
 				text = text,
@@ -2478,15 +2547,15 @@ local function useChatSessionCore(data)
 				afterSequenceId = afterSequenceId
 			})
 
-			local v82 = nil
+			local v83 = nil
 			local universeId2 = nil
 
 			if FFlagBuildExperienceModelPicker and data.modelSelectionDraftId ~= nil then
-				v82 = GetBuildModelSelectionStore(false).retainDraftForCreation(data.modelSelectionDraftId)
+				v83 = GetBuildModelSelectionStore(false).retainDraftForCreation(data.modelSelectionDraftId)
 			end
 
-			local v83 = setState3
-			local v84 = v8
+			local v84 = setState3
+			local v85 = v8
 			local entry
 
 			if v10 == nil then
@@ -2499,13 +2568,13 @@ local function useChatSessionCore(data)
 				return entry ~= nil and entry.getSelection(false) ~= nil
 			end
 
-			if v84 ~= nil then
-				v84.pending = true
-				v83(true)
+			if v85 ~= nil then
+				v85.pending = true
+				v84(true)
 			end
 
 			local lastTime = os.clock()
-			local v85 = nil
+			local v86 = nil
 			local chatOpenId
 
 			if FFlagBuildExperienceChatOpenId then
@@ -2514,7 +2583,7 @@ local function useChatSessionCore(data)
 				chatOpenId = nil
 			end
 
-			local v87 = UniverseCreate.getUniverseCreateStore().createUniverse({
+			local v88 = UniverseCreate.getUniverseCreateStore().createUniverse({
 				templatePlaceId = getDefaultTemplatePlaceId(),
 				isPublish = true
 			}):andThen(function(p4)
@@ -2529,18 +2598,18 @@ local function useChatSessionCore(data)
 				})
 
 				if FFlagBuildExperiencePromptFailureTelemetry then
-					v85 = { universeId = p4.universeId, placeId = p4.rootPlaceId }
+					v86 = { universeId = p4.universeId, placeId = p4.rootPlaceId }
 				end
 
-				local v88
+				local v89
 
 				if FFlagBuildExperienceModelPicker then
-					v88 = not canConfigure() -- inferred equivalent call
+					v89 = not canConfigure() -- inferred equivalent call
 				else
-					v88 = ref4.current ~= p2
+					v89 = ref4.current ~= p2
 				end
 
-				if v88 then
+				if v89 then
 					return nil
 				end
 
@@ -2555,30 +2624,30 @@ local function useChatSessionCore(data)
 
 					return universeConfigurationStore.setTeamCreate(p4.universeId, true)
 				end):andThen(function(): nil
-					local v89
+					local v90
 
 					if FFlagBuildExperienceModelPicker then
-						v89 = not canConfigure() or v84 == nil or not v84.mounted -- inferred equivalent call
+						v90 = not canConfigure() or v85 == nil or not v85.mounted -- inferred equivalent call
 					else
-						v89 = ref4.current ~= p2
+						v90 = ref4.current ~= p2
 					end
 
-					if v89 then
+					if v90 then
 						return nil
 					end
 
-					local v90 = { universeId = p4.universeId, placeId = p4.rootPlaceId }
+					local v91 = { universeId = p4.universeId, placeId = p4.rootPlaceId }
 
 					if FFlagBuildExperienceModelPicker then
-						local clone = table.clone(v90)
+						local clone = table.clone(v91)
 						clone.accountId = accountId
 						setState(clone)
 					else
-						setState(v90)
+						setState(v91)
 					end
 
 					if data.onProjectResolved ~= nil then
-						data.onProjectResolved(v90)
+						data.onProjectResolved(v91)
 					end
 
 					if p3 ~= nil and not p3.isCurrent() then
@@ -2598,7 +2667,7 @@ local function useChatSessionCore(data)
 						sessionForProject.setPendingExperimentKey(v14)
 					end
 
-					v78(
+					v79(
 						sessionForProject,
 						text,
 						p,
@@ -2627,38 +2696,49 @@ local function useChatSessionCore(data)
 				end
 
 				if FFlagBuildExperiencePromptFailureTelemetry then
-					local v88 = math.round((os.clock() - lastTime) * 1000)
-					local v89 = v85 == nil and {} or {
-						universeId = v85.universeId,
-						placeId = v85.placeId
+					local v89 = math.round((os.clock() - lastTime) * 1000)
+					local v90 = v86 == nil and {} or {
+						universeId = v86.universeId,
+						placeId = v86.placeId
 					}
 
-					local v90 = FFlagBuildExperienceChatOpenId
+					local v91 = FFlagBuildExperienceChatOpenId
 						and {
-							universeId = v89.universeId,
-							placeId = v89.placeId,
+							universeId = v90.universeId,
+							placeId = v90.placeId,
 							chatOpenId = chatOpenId
 						}
-						or v89
+						or v90
 
-					local v91 = {
+					local v92 = {
 						isContentPolicy = "false",
-						setupStage = v85 == nil and "create_universe" or "configure_universe",
+						setupStage = v86 == nil and "create_universe" or "configure_universe",
 						errorCopyKey = LocalizationStrings.CHAT_CREATE_UNIVERSE_ERROR,
-						elapsedMs = tostring(v88),
+						elapsedMs = tostring(v89),
 						receivedResponse = "false",
-						stalled = tostring(chatConstants.PROMPT_STALL_SECONDS * 1000 <= v88)
+						stalled = tostring(chatConstants.PROMPT_STALL_SECONDS * 1000 <= v89)
 					}
 
-					v91.failureKind = RequestFailureKind.Unknown
+					v92.failureKind = RequestFailureKind.Unknown
 
 					if typeof(err) == "table" and typeof(err.responseCode) == "number" then
-						v91.failureKind = RequestFailureKind.Http
-						v91.httpStatusCode = tostring(err.responseCode)
+						v92.failureKind = RequestFailureKind.Http
+						v92.httpStatusCode = tostring(err.responseCode)
 					end
 
-					sendBuildExperienceEvent("SEND_PROMPT_START", v90)
-					sendBuildExperienceEvent("SEND_PROMPT_FAILED", v90, v91)
+					if FFlagBuildExperiencePromptIsInExperienceTelemetry then
+						v92.isInExperience = game.GameId == 0 and "false" or "true"
+					end
+
+					sendBuildExperienceEvent(
+						"SEND_PROMPT_START",
+						v91,
+						FFlagBuildExperiencePromptIsInExperienceTelemetry and {
+							isInExperience = game.GameId == 0 and "false" or "true"
+						} or nil
+					)
+
+					sendBuildExperienceEvent("SEND_PROMPT_FAILED", v91, v92)
 				end
 
 				v21(nil)
@@ -2666,11 +2746,11 @@ local function useChatSessionCore(data)
 				setComposerText(text)
 
 				if images ~= nil then
-					ref22.current(images)
+					ref23.current(images)
 				end
 
 				if resourceAttachments ~= nil then
-					ref21.current(resourceAttachments)
+					ref22.current(resourceAttachments)
 				end
 
 				if p3 ~= nil then
@@ -2683,16 +2763,16 @@ local function useChatSessionCore(data)
 			end)
 
 			if FFlagBuildExperienceModelPicker then
-				v87:finally(function()
-					if v82 ~= nil then
-						v82(universeId2)
+				v88:finally(function()
+					if v83 ~= nil then
+						v83(universeId2)
 					end
 
-					if v84 ~= nil then
-						v84.pending = false
+					if v85 ~= nil then
+						v85.pending = false
 
-						if v84.mounted then
-							v83(false)
+						if v85.mounted then
+							v84(false)
 						end
 					end
 				end)
@@ -2713,7 +2793,7 @@ local function useChatSessionCore(data)
 			setState,
 			accountId,
 			setState5,
-			v78,
+			v79,
 			formatted,
 			v14,
 			v15
@@ -2727,37 +2807,47 @@ local function useChatSessionCore(data)
 
 		local text = trimMessage(ref7.current) -- inferred equivalent call
 
-		local current2 = ref16.current
-		local current3 = ref17.current
+		local current2 = ref17.current
+		local current3 = ref18.current
 
 		if text == "" and #current2 == 0 then
-			setComposerText("")
-			return false
+			local v85
+
+			if FFlagBuildChatAttachTextFiles then
+				v85 = chatTypes.hasEmbeddedResourceAttachment(current3)
+			else
+				v85 = FFlagBuildChatPasteAsAttachment and pastedTextAttachment.hasPastedText(current3)
+			end
+
+			if not v85 then
+				setComposerText("")
+				return false
+			end
 		end
 
-		for _, v84 in current2 do
-			if v84.uri == nil or v84.uploadStatus == "uploading" or v84.uploadStatus == "failed" then
+		for _, v85 in current2 do
+			if v85.uri == nil or v85.uploadStatus == "uploading" or v85.uploadStatus == "failed" then
 				return false
 			end
 		end
 
 		local current4 = ref3.current
-		local v84 = sessionId
-		local v85
+		local v85 = sessionId
+		local v86
 
 		if current4 == nil or current4.session ~= v7 then
-			v85 = false
-		elseif v84 == nil or v84 == "" or current4.sessionId == v84 then
-			v85 = true
+			v86 = false
+		elseif v85 == nil or v85 == "" or current4.sessionId == v85 then
+			v86 = true
 		elseif current4.sessionId == nil then
-			v85 = current4.session.getCasSessionId() == v84
+			v86 = current4.session.getCasSessionId() == v85
 		else
-			v85 = false
+			v86 = false
 		end
 
 		local current5
 
-		if v85 then
+		if v86 then
 			current5 = ref2.current
 		end
 
@@ -2768,36 +2858,36 @@ local function useChatSessionCore(data)
 
 			setComposerText("")
 
-			if ref19.current then
-				ref19.current.releaseFocus()
+			if ref20.current then
+				ref20.current.releaseFocus()
 			end
 
 			v58.scrollToBottomAfterSend()
 			return true
 		else
-			local v86
+			local v87
 
 			if data.createUniverseOnFirstPrompt == true then
-				v86 = universeId == nil
+				v87 = universeId == nil
 			else
-				v86 = false
+				v87 = false
 			end
 
 			if
-				not v86 and v7 == nil
+				not v87 and v7 == nil
 				or placeId ~= nil and agentRollbackRequestStore.getIsPendingForPlaceId(placeId)(false)
 			then
 				return false
 			end
 
 			local function restoreDraft(flag: boolean)
-				if flag and (ref7.current ~= "" or #ref16.current > 0 or #ref17.current > 0) then
+				if flag and (ref7.current ~= "" or #ref17.current > 0 or #ref18.current > 0) then
 					return
 				end
 
 				setComposerText(text)
-				ref22.current(current2)
-				ref21.current(current3)
+				ref23.current(current2)
+				ref22.current(current3)
 			end
 
 			local attempt
@@ -2813,28 +2903,28 @@ local function useChatSessionCore(data)
 				local creatorCreditStore = CreatorCredit.getCreatorCreditStore(false)
 				local getPromptExperiment = CreatorAgentChat.experimentOverride.getPromptExperiment
 				local getKey = CreatorAgentChat.experimentOverride.getKey
-				local v88
+				local v89
 
 				if v7 ~= nil then
-					v88 = v7.getCasSessionId()
+					v89 = v7.getCasSessionId()
 				end
 
-				local promptExperiment = getPromptExperiment(getKey(v88) or v14)
-				local v89
+				local promptExperiment = getPromptExperiment(getKey(v89) or v14)
+				local v90
 
 				if enabled and v14 ~= nil then
 					local getInternalSelection = CreatorAgentChat.experimentOverride.getInternalSelection
 					local getKey2 = CreatorAgentChat.experimentOverride.getKey
-					local v90
+					local v91
 
 					if v7 ~= nil then
-						v90 = v7.getCasSessionId()
+						v91 = v7.getCasSessionId()
 					end
 
-					v89 = getInternalSelection(getKey2(v90) or v14, false)
+					v90 = getInternalSelection(getKey2(v91) or v14, false)
 				end
 
-				attempt = beginBuildModelSend(entry, creatorCreditStore, promptExperiment, v89)
+				attempt = beginBuildModelSend(entry, creatorCreditStore, promptExperiment, v90)
 
 				if attempt == nil then
 					return false
@@ -2857,38 +2947,38 @@ local function useChatSessionCore(data)
 			end
 
 			v63("")
+			ref23.current({})
 			ref22.current({})
-			ref21.current({})
 
-			if ref19.current then
-				ref19.current.releaseFocus()
+			if ref20.current then
+				ref20.current.releaseFocus()
 			end
 
 			local function startPrompt(p, p2)
-				if v86 then
-					local latestSequenceId = v30.latestSequenceId
-					local v90
-
-					if FFlagBuildExperienceModelPicker then
-						v90 = restoreDraft
-					end
-
-					v81(text, p, p2, current3, current6, latestSequenceId, attempt, v90)
-				else
+				if v87 then
 					local latestSequenceId = v30.latestSequenceId
 					local v91
 
-					if FFlagBuildExperienceLibrary then
-						v91 = callback
+					if FFlagBuildExperienceModelPicker then
+						v91 = restoreDraft
 					end
 
-					local v93
+					v82(text, p, p2, current3, current6, latestSequenceId, attempt, v91)
+				else
+					local latestSequenceId = v30.latestSequenceId
+					local v92
+
+					if FFlagBuildExperienceLibrary then
+						v92 = callback
+					end
+
+					local v94
 
 					if FFlagBuildExperienceModelPicker then
-						v93 = restoreDraft
+						v94 = restoreDraft
 					end
 
-					v78(v7, text, p, p2, current3, current6, latestSequenceId, text, nil, nil, v91, attempt, v93)
+					v79(v7, text, p, p2, current3, current6, latestSequenceId, text, nil, nil, v92, attempt, v94)
 				end
 			end
 
@@ -2897,42 +2987,42 @@ local function useChatSessionCore(data)
 				return true
 			end
 
-			local v89 = {}
+			local v90 = {}
 
 			if text ~= "" then
-				table.insert(v89, { type = "text", text = text })
+				table.insert(v90, { type = "text", text = text })
 			end
 
-			for _, v90 in current3 do
-				if v90.type == "resource_link" then
-					table.insert(v89, {
-						type = v90.type,
-						uri = v90.uri,
-						name = v90.name,
-						mimeType = v90.mimeType
+			for _, v91 in current3 do
+				if v91.type == "resource_link" then
+					table.insert(v90, {
+						type = v91.type,
+						uri = v91.uri,
+						name = v91.name,
+						mimeType = v91.mimeType
 					})
 				else
-					table.insert(v89, {
-						type = v90.type,
+					table.insert(v90, {
+						type = v91.type,
 						resource = {
-							uri = v90.resource.uri,
-							text = v90.resource.text,
+							uri = v91.resource.uri,
+							text = v91.resource.text,
 							blob = nil,
-							mimeType = v90.resource.mimeType
+							mimeType = v91.resource.mimeType
 						}
 					})
 				end
 			end
 
-			local v90 = {}
+			local v91 = {}
 
-			for _, v91 in current2 do
-				local uri = v91.uri
-				table.insert(v89, { type = "image", uri = uri })
-				table.insert(v90, { capture = v91.capture, uri = uri, uploadStatus = "uploaded" })
+			for _, v92 in current2 do
+				local uri = v92.uri
+				table.insert(v90, { type = "image", uri = uri })
+				table.insert(v91, { capture = v92.capture, uri = uri, uploadStatus = "uploaded" })
 			end
 
-			startPrompt(v89, v90)
+			startPrompt(v90, v91)
 			return true
 		end
 	end, {
@@ -2953,8 +3043,8 @@ local function useChatSessionCore(data)
 		setComposerText,
 		v63,
 		v67,
-		v81,
-		v78,
+		v82,
+		v79,
 		data.createUniverseOnFirstPrompt,
 		setState6,
 		v30,
@@ -2964,12 +3054,12 @@ local function useChatSessionCore(data)
 	local useCallback = React.useCallback
 	local function fn2()
 		if FFlagBuildExperienceModelPicker then
-			local v83 = ref5
-			local current2 = v83.current
+			local v84 = ref5
+			local current2 = v84.current
 
 			if current2 ~= nil and not current2.started then
 				current2.attempt.release()
-				v83.current = nil
+				v84.current = nil
 
 				setState8(false)
 
@@ -2991,27 +3081,27 @@ local function useChatSessionCore(data)
 		end
 
 		local current2 = ref3.current
-		local v83 = sessionId
-		local v84
+		local v84 = sessionId
+		local v85
 
 		if current2 == nil or current2.session ~= v7 then
-			v84 = false
-		elseif v83 == nil or v83 == "" or current2.sessionId == v83 then
-			v84 = true
+			v85 = false
+		elseif v84 == nil or v84 == "" or current2.sessionId == v84 then
+			v85 = true
 		elseif current2.sessionId == nil then
-			v84 = current2.session.getCasSessionId() == v83
+			v85 = current2.session.getCasSessionId() == v84
 		else
-			v84 = false
+			v85 = false
 		end
 
 		local current3
 
-		if v84 then
+		if v85 then
 			current3 = ref2.current
 		end
 
 		if current3 == nil then
-			v80.cancelRequestBeforeTurnStarts()
+			v81.cancelRequestBeforeTurnStarts()
 		elseif FFlagBuildExperienceModelPicker then
 			if FFlagBuildExperiencePromptFailureTelemetry and current3.reportUserStop ~= nil then
 				current3.reportUserStop()
@@ -3026,7 +3116,7 @@ local function useChatSessionCore(data)
 				current3.reportUserStop()
 			end
 
-			if not v80.stopRequestBeforeReceipt(current3) then
+			if not v81.stopRequestBeforeReceipt(current3) then
 				current3.stop()
 			end
 
@@ -3035,20 +3125,20 @@ local function useChatSessionCore(data)
 
 			if
 				FFlagBuildExperienceRestoreStoppedPrompt
-				and ref13 ~= nil
-				and ref13.current ~= current4
+				and ref14 ~= nil
+				and ref14.current ~= current4
 				and state5 ~= nil
 				and ref7.current == ""
 				and v30.isAwaitingUserMessageEcho
 			then
 				setComposerText(state5.text)
 
-				if state5.images ~= nil and #ref16.current == 0 then
-					ref22.current(state5.images)
+				if state5.images ~= nil and #ref17.current == 0 then
+					ref23.current(state5.images)
 				end
 
-				if state5.resourceAttachments ~= nil and #ref17.current == 0 then
-					ref21.current(state5.resourceAttachments)
+				if state5.resourceAttachments ~= nil and #ref18.current == 0 then
+					ref22.current(state5.resourceAttachments)
 				end
 			end
 
@@ -3065,16 +3155,16 @@ local function useChatSessionCore(data)
 		end
 	end
 
-	local v88
-
-	if FFlagBuildExperienceRestoreStoppedPrompt then
-		v88 = state5
-	end
-
 	local v89
 
 	if FFlagBuildExperienceRestoreStoppedPrompt then
-		v89 = setComposerText
+		v89 = state5
+	end
+
+	local v90
+
+	if FFlagBuildExperienceRestoreStoppedPrompt then
+		v90 = setComposerText
 	end
 
 	local stopAssistantResponse = useCallback(fn2, {
@@ -3088,35 +3178,35 @@ local function useChatSessionCore(data)
 		setState5,
 		setState6,
 		v30,
-		v80,
-		v88,
-		v89
+		v81,
+		v89,
+		v90
 	})
 
-	local v91 = data.autoFocusComposer == nil or data.autoFocusComposer
-	local v92
+	local v92 = data.autoFocusComposer == nil or data.autoFocusComposer
+	local v93
 
 	if data.focusComposerWhen == nil then
-		v92 = v91
+		v93 = v92
 	else
-		v92 = data.focusComposerWhen
+		v93 = data.focusComposerWhen
 	end
 
 	React.useEffect(function()
-		if not (v91 and v92) then
+		if not (v92 and v93) then
 			return function() end
 		end
 
-		local v93 = false
+		local v94 = false
 		local function fn3()
-			return v93
+			return v94
 		end
 
-		scheduleComposerAutoFocus(ref19, fn3) -- inferred equivalent call
+		scheduleComposerAutoFocus(ref20, fn3) -- inferred equivalent call
 		return function()
-			v93 = true
+			v94 = true
 		end
-	end, { v91, v92 })
+	end, { v92, v93 })
 
 	local launchPlaytest = React.useCallback(function(p: string)
 		if placeId == nil then
@@ -3137,19 +3227,19 @@ local function useChatSessionCore(data)
 		localToolActions = React.useMemo(function()
 			local onAnswerSelectedByToolCallId = {}
 
-			for k, v96 in v28.onAnswerSelectedByToolCallId do
+			for k, v97 in v28.onAnswerSelectedByToolCallId do
 				onAnswerSelectedByToolCallId[k] = function(p, p2, flag: boolean?)
 					v53(nil)
-					v96(p, p2, flag)
+					v97(p, p2, flag)
 				end
 			end
 
 			local onAnswerConfirmedByToolCallId = {}
 
-			for k, v97 in v28.onAnswerConfirmedByToolCallId do
+			for k, v98 in v28.onAnswerConfirmedByToolCallId do
 				onAnswerConfirmedByToolCallId[k] = function()
 					v53(nil)
-					v97()
+					v98()
 				end
 			end
 
@@ -3184,20 +3274,20 @@ local function useChatSessionCore(data)
 			end
 
 			local current3 = ref3.current
-			local v97 = sessionId
-			local v98
+			local v98 = sessionId
+			local v99
 
 			if current3 == nil or current3.session ~= v7 then
-				v98 = false
-			elseif v97 == nil or v97 == "" or current3.sessionId == v97 then
-				v98 = true
+				v99 = false
+			elseif v98 == nil or v98 == "" or current3.sessionId == v98 then
+				v99 = true
 			elseif current3.sessionId == nil then
-				v98 = current3.session.getCasSessionId() == v97
+				v99 = current3.session.getCasSessionId() == v98
 			else
-				v98 = false
+				v99 = false
 			end
 
-			if v98 then
+			if v99 then
 				v53(nil)
 				return current2.trySubmitAnswerText(p, p2, p3)
 			end
@@ -3206,28 +3296,42 @@ local function useChatSessionCore(data)
 		end, { v7, sessionId, v53 })
 	end
 
-	local v97 = {}
-	v97.currentSessionId = v13
-	v97.internalTesting = internalTesting
-	v97.agentSpecVersion = agentSpecVersion
-	v97.setAgentSpecVersion = setAgentSpecVersion
-	v97.messages = messages
-	v97.localToolActions = localToolActions
-	v97.answerForm = answerForm
-	v97.submitAnswerText = submitAnswerText
-	v97.composerText = composerText
-	v97.composerErrorText = state9
-	v97.fundingFailure = state13
-	v97.setComposerText = setComposerText
-	v97.setPrefilledComposerText = setPrefilledComposerText
-	v97.composerImages = state11
-	v97.setComposerImages = setComposerImages
-	v97.retryComposerImage = retryComposerImage
-	v97.composerResourceAttachments = state12
-	v97.findComposerResourceAttachmentIndexByUri = findComposerResourceAttachmentIndexByUri
-	v97.addComposerResourceAttachment = addComposerResourceAttachment
-	v97.removeComposerResourceAttachmentAtIndex = removeComposerResourceAttachmentAtIndex
-	v97.clearComposerResourceAttachments = clearComposerResourceAttachments
+	local v98 = {}
+	v98.currentSessionId = v13
+	v98.internalTesting = internalTesting
+	v98.agentSpecVersion = agentSpecVersion
+	v98.setAgentSpecVersion = setAgentSpecVersion
+	v98.messages = messages
+	v98.localToolActions = localToolActions
+	v98.answerForm = answerForm
+	v98.submitAnswerText = submitAnswerText
+	v98.composerText = composerText
+	v98.composerErrorText = state9
+	v98.fundingFailure = state13
+	v98.setComposerText = setComposerText
+	v98.setPrefilledComposerText = setPrefilledComposerText
+	v98.composerImages = state11
+	v98.setComposerImages = setComposerImages
+	v98.retryComposerImage = retryComposerImage
+	v98.composerResourceAttachments = state12
+	v98.findComposerResourceAttachmentIndexByUri = findComposerResourceAttachmentIndexByUri
+
+	if FFlagBuildChatPasteAsAttachment then
+		addComposerResourceAttachment = v73
+	end
+
+	v98.addComposerResourceAttachment = addComposerResourceAttachment
+
+	function v98.removeComposerResourceAttachmentAtIndex(p: number)
+		local clone = table.clone(ref18.current)
+		table.remove(clone, p)
+		commitComposerResourceAttachments(clone) -- inferred equivalent call
+	end
+
+	function v98.clearComposerResourceAttachments()
+		commitComposerResourceAttachments({}) -- inferred equivalent call
+	end
+
 	local hasPreparedModelSession
 
 	if FFlagBuildExperienceModelPicker then
@@ -3238,14 +3342,14 @@ local function useChatSessionCore(data)
 		end
 	end
 
-	v97.hasPreparedModelSession = hasPreparedModelSession
+	v98.hasPreparedModelSession = hasPreparedModelSession
 	local modelSessionModels
 
 	if FFlagBuildExperienceModelPicker and v10 ~= nil then
 		modelSessionModels = v10.models
 	end
 
-	v97.modelSessionModels = modelSessionModels
+	v98.modelSessionModels = modelSessionModels
 
 	if not isComposerSendBlocked then
 		isComposerSendBlocked = FFlagBuildExperienceModelPicker
@@ -3265,38 +3369,38 @@ local function useChatSessionCore(data)
 		end
 	end
 
-	v97.isComposerSendBlocked = isComposerSendBlocked
+	v98.isComposerSendBlocked = isComposerSendBlocked
 
-	v97.isAssistantResponding = isAssistantResponding
-	v97.canStopAssistantResponse = v24 ~= nil or (v48 or FFlagBuildExperienceModelPicker and state8)
+	v98.isAssistantResponding = isAssistantResponding
+	v98.canStopAssistantResponse = v24 ~= nil or (v48 or FFlagBuildExperienceModelPicker and state8)
 
-	v97.canSendWhileResponding = canSendWhileResponding
-	v97.sendMessage = sendMessage
-	v97.stopAssistantResponse = stopAssistantResponse
-	v97.setScrollingFrame = v58.setScrollingFrame
+	v98.canSendWhileResponding = canSendWhileResponding
+	v98.sendMessage = sendMessage
+	v98.stopAssistantResponse = stopAssistantResponse
+	v98.setScrollingFrame = v58.setScrollingFrame
 	local anchorScrollToInstance
 
 	if FFlagBuildExperienceChatAccordionScrollAnchor then
 		anchorScrollToInstance = v58.anchorToInstance
 	end
 
-	v97.anchorScrollToInstance = anchorScrollToInstance
+	v98.anchorScrollToInstance = anchorScrollToInstance
 
-	v97.textBoxRef = ref19
-	v97.clockBinding = clockBinding
-	v97.playtestPlaceId = placeId
+	v98.textBoxRef = ref20
+	v98.clockBinding = clockBinding
+	v98.playtestPlaceId = placeId
 
 	if placeId == nil then
 		launchPlaytest = nil
 	end
 
-	v97.launchPlaytest = launchPlaytest
-	v97.hasPublishedTurn = includesPublishTool
-	v97.subagentTaskState = subagentTaskState
-	v97.isHistoryHydrationComplete = isHistoryHydrationComplete
-	v97.isHistoryLoading = isHistoryLoading
-	v97.isHistoryExhausted = v45 and not v43
-	return v97
+	v98.launchPlaytest = launchPlaytest
+	v98.hasPublishedTurn = includesPublishTool
+	v98.subagentTaskState = subagentTaskState
+	v98.isHistoryHydrationComplete = isHistoryHydrationComplete
+	v98.isHistoryLoading = isHistoryLoading
+	v98.isHistoryExhausted = v45 and not v43
+	return v98
 end
 
 return useChatSessionCore

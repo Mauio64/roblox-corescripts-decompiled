@@ -2,6 +2,7 @@ local WhatsNew = script:FindFirstAncestor("WhatsNew")
 local Constants = require(WhatsNew.Constants)
 local Enums = require(WhatsNew.Enums)
 require(WhatsNew.Types)
+local FFlagWhatsNewSkipTextLengthValidation = require(WhatsNew.Flags.FFlagWhatsNewSkipTextLengthValidation)
 local ScopeActions = require(script.Parent.ScopeActions)
 
 local function appendError(list, p: string, p2: string) -- 14 equivalent calls inferred from this helper
@@ -27,13 +28,18 @@ end
 
 local function validateConstants(p, list)
 	local constants = p.constants
+	local v = { maxTourTips = constants.maxTourTips, maxOptOutCount = constants.maxOptOutCount }
 
-	for k, v in {
-		textMaxLength = constants.textMaxLength,
-		maxTourTips = constants.maxTourTips,
-		maxOptOutCount = constants.maxOptOutCount
-	} do
-		if typeof(v) ~= "number" or v <= 0 then
+	if not FFlagWhatsNewSkipTextLengthValidation then
+		local textMaxLength = constants.textMaxLength
+
+		if textMaxLength ~= nil then
+			v.textMaxLength = textMaxLength
+		end
+	end
+
+	for k, v2 in v do
+		if typeof(v2) ~= "number" or v2 <= 0 then
 			appendError(list, Constants.ErrorCodes.INVALID_CONSTANTS, `{k}`) -- inferred equivalent call
 		end
 	end
@@ -92,8 +98,12 @@ local function validateEntryScopes(p, list)
 				appendError(list, Constants.ErrorCodes.UNKNOWN_SCOPE, `{item.id} ({tourType})`) -- inferred equivalent call
 			end
 
-			if #item.text > p.constants.textMaxLength then
-				appendError(list, Constants.ErrorCodes.TEXT_TOO_LONG, `{item.id} ({tourType})`) -- inferred equivalent call
+			if not FFlagWhatsNewSkipTextLengthValidation then
+				local textMaxLength = p.constants.textMaxLength
+
+				if textMaxLength ~= nil and textMaxLength < #item.text then
+					appendError(list, Constants.ErrorCodes.TEXT_TOO_LONG, `{item.id} ({tourType})`) -- inferred equivalent call
+				end
 			end
 
 			if not isNonEmptyString(item.title) and not isNonEmptyString(item.text) then -- inferred equivalent call

@@ -37,14 +37,19 @@ local FFlagAXUnifiedEventCounters = AvatarExperienceFlags.FFlagAXUnifiedEventCou
 local AvatarExperienceFlags2 = require(CorePackages.Workspace.Packages.AvatarExperienceFlags)
 local FFlagAXUnifiedEventStrictPayloads = AvatarExperienceFlags2.FFlagAXUnifiedEventStrictPayloads
 
+local AvatarExperienceFlags3 = require(CorePackages.Workspace.Packages.AvatarExperienceFlags)
+local FFlagAXUnifiedEventJourneySession = AvatarExperienceFlags3.FFlagAXUnifiedEventJourneySession
 local AvatarExperienceAnalytics6 = require(CorePackages.Workspace.Packages.AvatarExperienceAnalytics)
-local getMarketplaceUnifiedItemType = AvatarExperienceAnalytics6.Utils.getMarketplaceUnifiedItemType
+local JourneySession = AvatarExperienceAnalytics6.Lib.JourneySession
 
 local AvatarExperienceAnalytics7 = require(CorePackages.Workspace.Packages.AvatarExperienceAnalytics)
-local getMarketplaceUnifiedAssetType = AvatarExperienceAnalytics7.Utils.getMarketplaceUnifiedAssetType
+local getMarketplaceUnifiedItemType = AvatarExperienceAnalytics7.Utils.getMarketplaceUnifiedItemType
 
 local AvatarExperienceAnalytics8 = require(CorePackages.Workspace.Packages.AvatarExperienceAnalytics)
-local getMarketplaceUnifiedBundleType = AvatarExperienceAnalytics8.Utils.getMarketplaceUnifiedBundleType
+local getMarketplaceUnifiedAssetType = AvatarExperienceAnalytics8.Utils.getMarketplaceUnifiedAssetType
+
+local AvatarExperienceAnalytics9 = require(CorePackages.Workspace.Packages.AvatarExperienceAnalytics)
+local getMarketplaceUnifiedBundleType = AvatarExperienceAnalytics9.Utils.getMarketplaceUnifiedBundleType
 
 local _ = { SEND_EVENT_DEFERRED = 0, SEND_EVENT_IMMEDIATELY = 1, SEND_ROBLOX_TELEMETRY_EVENT = 2 }
 
@@ -312,7 +317,11 @@ end
 function Analytics:reportUnifiedEvent(p)
 	local v = { surface = UnifiedLoggingSurface.IN_EXPERIENCE_INSPECT_BUY }
 
-	local joined = Cryo.Dictionary.join(v, p)
+	local joined = Cryo.Dictionary.join(
+		v,
+		p,
+		FFlagAXUnifiedEventJourneySession and { journeySessionId = JourneySession.get() } or {}
+	)
 
 	if FFlagAXUnifiedEventCounters then
 		UnifiedEventCounterAggregator.record(joined, AXUnifiedEventFilter.filter(joined, {

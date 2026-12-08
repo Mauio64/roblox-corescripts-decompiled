@@ -26,6 +26,7 @@ local useSignalState = SignalsReact.useSignalState
 
 local FFlagMomentsEngagementDigestToast = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsEngagementDigestToast")
 local FFlagMomentsEngagementToastAnalytics = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FFlagMomentsEngagementToastAnalytics")
+local FIntMomentsEngagementToastDisplaySeconds = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Flags/FIntMomentsEngagementToastDisplaySeconds")
 
 local v5 = { "comments", "reactionMilestone", "likes" }
 
@@ -202,6 +203,8 @@ local function EngagementToastPresenter(p2): nil
 	local v12, v13 = useMomentThumbnail(v9)
 	local v14 = useWaitTimedOut(v9, p2.schedule or defaultSchedule) or v11 and v13
 
+	local displaySeconds = p2.displaySeconds or FIntMomentsEngagementToastDisplaySeconds
+
 	local v15 = React.useContext(Localization.LocalizationRoactContext)
 
 	React.useEffect(function()
@@ -261,7 +264,7 @@ local function EngagementToastPresenter(p2): nil
 			text = v18,
 			thumbnail = v12,
 			placement = "belowHeader",
-			duration = 7,
+			duration = not (displaySeconds > 0) and 7 or displaySeconds,
 			actions = 0
 		}
 
@@ -355,7 +358,7 @@ local function EngagementToastPresenter(p2): nil
 			MomentsCommon.Analytics.fireAnalyticsEvent(eventNames.MomentEngagementToastShown, v20)
 			MomentsCommon.Analytics.reportMomentsEngagementToastShown(v9.kind)
 		end
-	end, { v8, v15, v9, v14, v10, v12 })
+	end, { v8, v15, v9, v14, v10, v12, displaySeconds })
 
 	return nil
 end

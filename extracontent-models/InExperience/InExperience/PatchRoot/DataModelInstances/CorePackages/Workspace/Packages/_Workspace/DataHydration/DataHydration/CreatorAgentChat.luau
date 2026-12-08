@@ -2,6 +2,7 @@ local parent = script:FindFirstAncestor("DataHydration").Parent
 
 local SharedFlags = require(parent.SharedFlags)
 local types = require(script.types)
+local createUnreadStore = require(script.createUnreadStore)
 
 local requestBuildSuggestions = require(script.BuildSuggestions.requestBuildSuggestions)
 
@@ -17,39 +18,26 @@ local FFlagBuildExperienceManageSubscription = SharedFlags.FFlagBuildExperienceM
 local FFlagBuildExperienceManageMonetizationTool = SharedFlags.FFlagBuildExperienceManageMonetizationTool
 local PreviewSpecs = require(script.PreviewSpecs)
 
-local CreatorAgentChat = {
-	FFlagBuildAgentAdCampaignCard = require(script.FFlagBuildAgentAdCampaignCard),
-	FFlagBuildExperienceThoughtStatus = require(script.FFlagBuildExperienceThoughtStatus),
-	getCreatorAgentChatStore = require(script.getCreatorAgentChatStore),
-	createCreatorAgentChatStore = require(script.createCreatorAgentChatStore),
-	createMockStore = require(script.createMockStore),
-	TurnStateReducer = require(script.turnState),
-	PublishToolUtils = require(script.publishToolUtils),
-	ResumeNotification = require(script.ResumeNotification),
-	StudioAskUserTool = StudioAskUserTool,
-	StudioProposePlanTool = StudioProposePlanTool,
-	SubagentTasks = SubagentTasks,
-	SubagentTaskStatus = types.SubagentTaskStatus,
-	SubagentTaskCategory = types.SubagentTaskCategory,
-	RequestFailureKind = types.RequestFailureKind,
-	StudioClientLogsTool = StudioClientLogsTool,
-	StudioClientDataModelTools = StudioClientDataModelTools,
-	StudioManageDevProductTool = StudioManageDevProductTool,
-	StudioManageGamePassTool = 0,
-	StudioManageSubscriptionTool = 0,
-	StudioManageMonetizationTool = 0,
-	ClientToolItems = 0,
-	decodeAdCampaignEligibilityResult = 0,
-	classifyAdCampaignFailure = 0,
-	requestBuildSuggestions = 0,
-	debug = 0,
-	experimentOverride = 0,
-	chatOpenTelemetry = 0,
-	captureSendConfiguration = 0,
-	PreviewSpecs = 0,
-	ErrorCodes = 0,
-	resolveCreatorAgentAcp = 0
-}
+local CreatorAgentChat = {}
+CreatorAgentChat.FFlagBuildAgentAdCampaignCard = require(script.FFlagBuildAgentAdCampaignCard)
+CreatorAgentChat.FFlagBuildExperienceThoughtStatus = require(script.FFlagBuildExperienceThoughtStatus)
+CreatorAgentChat.getCreatorAgentChatStore = require(script.getCreatorAgentChatStore)
+CreatorAgentChat.getUnreadStore = require(script.getUnreadStore)
+CreatorAgentChat.createUnreadStore = createUnreadStore
+CreatorAgentChat.createCreatorAgentChatStore = require(script.createCreatorAgentChatStore)
+CreatorAgentChat.createMockStore = require(script.createMockStore)
+CreatorAgentChat.TurnStateReducer = require(script.turnState)
+CreatorAgentChat.PublishToolUtils = require(script.publishToolUtils)
+CreatorAgentChat.ResumeNotification = require(script.ResumeNotification)
+CreatorAgentChat.StudioAskUserTool = StudioAskUserTool
+CreatorAgentChat.StudioProposePlanTool = StudioProposePlanTool
+CreatorAgentChat.SubagentTasks = SubagentTasks
+CreatorAgentChat.SubagentTaskStatus = types.SubagentTaskStatus
+CreatorAgentChat.SubagentTaskCategory = types.SubagentTaskCategory
+CreatorAgentChat.RequestFailureKind = types.RequestFailureKind
+CreatorAgentChat.StudioClientLogsTool = StudioClientLogsTool
+CreatorAgentChat.StudioClientDataModelTools = StudioClientDataModelTools
+CreatorAgentChat.StudioManageDevProductTool = StudioManageDevProductTool
 local studioManageGamePassTool
 
 if FFlagBuildExperienceManageGamePass then

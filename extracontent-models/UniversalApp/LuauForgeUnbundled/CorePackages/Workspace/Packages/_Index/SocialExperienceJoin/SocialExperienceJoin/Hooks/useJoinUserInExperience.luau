@@ -1,5 +1,4 @@
 local GameLaunch = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperienceJoin/GameLaunch")
-local LuaSocialLibrariesDeps = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperienceJoin/LuaSocialLibrariesDeps")
 local NavigationRodux = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperienceJoin/NavigationRodux")
 local Promise = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperienceJoin/Promise")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperienceJoin/React")
@@ -41,15 +40,12 @@ local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@game/Core
 local appGame = RoactServiceTags.AppGame
 
 local useLocalUserId = RobloxAppHooks.useLocalUserId
-local getDeepValue = LuaSocialLibrariesDeps.SocialLibraries.config({}).Dictionary.getDeepValue
 
 local fFlagProfilePlatformImproveGameDetailsAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperienceJoin/SharedFlags").FFlagProfilePlatformImproveGameDetailsAnalytics
 local fFlagGameJoinCardSourceAttribution = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperienceJoin/SharedFlags").FFlagGameJoinCardSourceAttribution
 local fFlagJoinabilityCTARefactor = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperienceJoin/SharedFlags").FFlagJoinabilityCTARefactor
 
-local FFlagSocialExperienceJoinPresenceStoreMigration = require("@game/CorePackages/Workspace/Packages/_Index/SocialExperienceJoin/SocialExperienceJoin/Flags/FFlagSocialExperienceJoinPresenceStoreMigration")
-
-local useGetPresenceByUserId = if FFlagSocialExperienceJoinPresenceStoreMigration then require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperienceJoin/FriendsCommon").Hooks.useGetPresenceByUserId else nil
+local useGetPresenceByUserId = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperienceJoin/FriendsCommon").Hooks.useGetPresenceByUserId
 
 local CentralOverlay = require("@game/CorePackages/Workspace/Packages/_Workspace/SocialExperienceJoin/CentralOverlay")
 local setCentralOverlay = CentralOverlay.Actions.SetCentralOverlay
@@ -71,16 +67,10 @@ return function(p2, data)
 	end, {})
 	local v10 = useLocalUserId()
 
-	local v11 = if FFlagSocialExperienceJoinPresenceStoreMigration then useGetPresenceByUserId(p2, v5) else nil
+	local v11 = useGetPresenceByUserId(p2, v5)
 
 	local v12 = useSelector(function(p3)
-		local v13
-
-		if data.presence then
-			v13 = data.presence
-		else
-			v13 = if FFlagSocialExperienceJoinPresenceStoreMigration then v11 else getDeepValue(p3, `{module15.RODUX_KEY}.Presence.byUserId.{p2}`)
-		end
+		local v13 = if data.presence then data.presence else v11
 
 		local v14 = not (v13 and v13.universeId) and "" or tostring(v13.universeId)
 		local v15

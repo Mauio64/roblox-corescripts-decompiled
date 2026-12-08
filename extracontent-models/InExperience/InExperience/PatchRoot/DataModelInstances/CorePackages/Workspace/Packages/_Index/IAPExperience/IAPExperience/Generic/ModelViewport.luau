@@ -11,8 +11,6 @@ local CFrameUtility = Thumbnailing3.CFrameUtility
 local Thumbnailing4 = require(parent.Thumbnailing)
 local EmoteUtility = Thumbnailing4.EmoteUtility
 
-local defineFastFlag = game:DefineFastFlag("PurchasePromptPreviewMakeupHead2", false)
-
 local function ModelViewport(props)
 	local ref = React.useRef(nil)
 	local currentCamera, v = React.useBinding(nil)
@@ -78,29 +76,26 @@ local function ModelViewport(props)
 					parent2.Parent = ref.current
 				end
 
-				if defineFastFlag then
-					local head = parent2:FindFirstChild("Head")
+				local head = parent2:FindFirstChild("Head")
 
-					if head and head:IsA("MeshPart") and not parent2:FindFirstChild("HumanoidRootPart") then
-						local cframe = head.CFrame
+				if head and head:IsA("MeshPart") and not parent2:FindFirstChild("HumanoidRootPart") then
+					local cframe = head.CFrame
 
-						local bodyPartsExtents, maxExtent = CharacterUtility.CalculateBodyPartsExtents(cframe, { head })
-						CameraUtility.SetupCamera(camera, {
-							optFieldOfView = 30,
-							targetCFrame = cframe,
-							minExtent = bodyPartsExtents,
-							maxExtent = maxExtent,
-							extentScale = 1.2,
-							optCameraXRot = 5,
-							optCameraYRot = 20
-						})
-						v(camera)
-						return
-					end
+					local bodyPartsExtents, maxExtent = CharacterUtility.CalculateBodyPartsExtents(cframe, { head })
+					CameraUtility.SetupCamera(camera, {
+						optFieldOfView = 30,
+						targetCFrame = cframe,
+						minExtent = bodyPartsExtents,
+						maxExtent = maxExtent,
+						extentScale = 1.2,
+						optCameraXRot = 5,
+						optCameraYRot = 20
+					})
+					v(camera)
+				else
+					CameraUtility.SetupAccessoryCamera(parent2, camera)
+					v(camera)
 				end
-
-				CameraUtility.SetupAccessoryCamera(parent2, camera)
-				v(camera)
 			end
 		end)
 	end, {})

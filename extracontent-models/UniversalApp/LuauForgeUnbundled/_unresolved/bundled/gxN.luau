@@ -1,41 +1,28 @@
-local HttpService = game:GetService("HttpService")
+local launchContext = require("@luauforge/bundled/gxO").Enums.LaunchContext
+local getPasswordManagerUsageStore = require("@luauforge/bundled/gxP").Stores.GetPasswordManagerUsageStore
 
-require("@luauforge/bundled/gwP")
+return {
+	userJustLoggedIn = function(object): boolean
+		object:flush()
+		return object:getState().LaunchContext == launchContext.Login
+	end,
+	didUsePasswordManagerMediatedLogin = function()
+		local passwordManagerUsageStore = getPasswordManagerUsageStore(false)
 
-local module = require("@luauforge/bundled/gwV")
-local module2 = require("@luauforge/bundled/gxO")
-require("@luauforge/bundled/gwt")
-local module3 = require("@luauforge/bundled/gwR")
+		if passwordManagerUsageStore == nil then
+			return false
+		end
 
-return function(p2, p3)
-	return function()
-		return module2(p2, p3):andThen(function(p4)
-			if p4 and p4.responseBody and p4.responseBody ~= "" then
-				return { isError = false, data = p4.responseBody }
-			end
+		return passwordManagerUsageStore.getLoggedinUsingSavedPassword(false)
+			or passwordManagerUsageStore.getSavedPasswordAfterLogin(false)
+	end,
+	didUsePasswordManagerMediatedSignup = function()
+		local passwordManagerUsageStore = getPasswordManagerUsageStore(false)
 
-			return { isError = true, errorCode = 0, errorKey = module3.UnknownErrorKey }
-		end, function(p4)
-			local v5 = 0
+		if passwordManagerUsageStore == nil then
+			return false
+		end
 
-			if p4.Body and p4.Body ~= "" then
-				local success, result = pcall(HttpService.JSONDecode, HttpService, p4.Body)
-
-				if success then
-					local v6 = result.errors and result.errors[1]
-
-					if v6 then
-						v5 = v6.code
-					end
-				end
-			end
-
-			local unknownErrorKey = module3.UnknownErrorKey
-			return {
-				isError = true,
-				errorCode = v5,
-				errorKey = v5 == module.IdentifierInvalid and "Authentication.AccountRecovery.Message.Error.AccountNotFound" or unknownErrorKey
-			}
-		end)
+		return passwordManagerUsageStore.getPasswordManagerMediatedSignup(false)
 	end
-end
+}

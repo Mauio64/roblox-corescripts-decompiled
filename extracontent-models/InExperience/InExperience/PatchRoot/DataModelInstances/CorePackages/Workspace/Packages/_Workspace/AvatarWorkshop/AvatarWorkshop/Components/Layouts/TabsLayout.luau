@@ -7,6 +7,7 @@ local function TabsLayout(props)
 	return React.createElement(Foundation.View, { tag = "col size-full" }, {
 		Tabs = React.createElement(Foundation.Tabs, {
 			tabs = props.tabs,
+			size = Foundation.Enums.InputSize.XSmall,
 			activeTabId = props.activeTabId,
 			onActivated = props.onTabActivated,
 			testId = props.testId,

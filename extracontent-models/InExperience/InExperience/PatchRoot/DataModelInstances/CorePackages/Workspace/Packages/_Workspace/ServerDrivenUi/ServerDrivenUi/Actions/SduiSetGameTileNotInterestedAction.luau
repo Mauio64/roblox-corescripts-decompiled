@@ -3,12 +3,15 @@ local parent = script:FindFirstAncestor("ServerDrivenUi").Parent
 local GameTile = require(parent.GameTile)
 local Localization = require(parent.Localization)
 local SduiCoreSystem = require(parent.SduiCoreSystem)
+local SharedFlags = require(parent.SharedFlags)
 
 local SduiActionType = SduiCoreSystem.SduiActionType
 local SduiErrorType = SduiCoreSystem.SduiErrors.SduiErrorType
 local activateGameNotInterested = GameTile.activateGameNotInterested
 local getGameTileHiddenStore = GameTile.getGameTileHiddenStore
 local localizeStrings = Localization.localizeStrings
+
+local FFlagLuaAppNotInterestedMobileSnackbar = SharedFlags.FFlagLuaAppNotInterestedMobileSnackbar
 
 local function reportInvalidParam(p, message: string, propName: string?) -- 3 equivalent calls inferred from this helper
 	p.dependencies.logger.reportError(
@@ -52,6 +55,7 @@ local function SduiSetGameTileNotInterestedAction(p, _, p2)
 		dontLikeImage = "Feature.GameDetails.Label.DontLikeImage",
 		inappropriateContent = "Feature.GameDetails.Label.InappropriateContent",
 		somethingElse = "Feature.GameDetails.Label.SomethingElse",
+		suggestLessOften = FFlagLuaAppNotInterestedMobileSnackbar and "Feature.GameDetails.Message.SuggestLessOften" or nil,
 		tooRepetitive = "Feature.GameDetails.Label.TooRepetitive"
 	})
 	local isSponsored

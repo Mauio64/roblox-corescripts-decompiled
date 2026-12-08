@@ -1,0 +1,3 @@
+local FFlagProfilePlatformNewProfileHeader = require(script.Parent.FFlagProfilePlatformNewProfileHeader)
+
+return game:DefineFastFlag("TrustedFriendStarEnabled_DEV", false) and FFlagProfilePlatformNewProfileHeader

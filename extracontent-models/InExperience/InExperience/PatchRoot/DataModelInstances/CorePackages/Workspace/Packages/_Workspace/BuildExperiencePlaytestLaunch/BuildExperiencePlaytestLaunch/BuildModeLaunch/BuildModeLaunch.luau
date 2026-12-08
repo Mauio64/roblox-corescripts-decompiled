@@ -4,6 +4,7 @@ local NotificationService = game:GetService("NotificationService")
 local BuildExperiencePlaytestLaunch = script:FindFirstAncestor("BuildExperiencePlaytestLaunch")
 local SharedFlags = require(BuildExperiencePlaytestLaunch.Parent.SharedFlags)
 local FFlagBuildExperienceLibrary = SharedFlags.FFlagBuildExperienceLibrary
+local FFlagBuildModeLaunchKeepsWrittenPayload = require(BuildExperiencePlaytestLaunch.Flags.FFlagBuildModeLaunchKeepsWrittenPayload)
 
 local function normalizeSelectedTheme(selectedTheme) -- 2 equivalent calls inferred from this helper
 	if type(selectedTheme) == "string" then
@@ -17,34 +18,60 @@ local function normalizeSelectedTheme(selectedTheme) -- 2 equivalent calls infer
 	return nil
 end
 
+local function getGamePlaceId()
+	return game.PlaceId
+end
+
 local BuildModeLaunch = {}
 BuildModeLaunch.__index = BuildModeLaunch
 
-function BuildModeLaunch.new()
+function BuildModeLaunch.new(callback)
 	return (setmetatable({
 		cachedResult = nil,
 		cachedSelectedTheme = nil,
 		cachedChatSessionId = nil,
 		cachedChatPlaceId = nil,
-		cachedTeamTestPlaceId = nil
+		cachedTeamTestPlaceId = nil,
+		getCurrentPlaceId = callback or getGamePlaceId
 	}, BuildModeLaunch))
 end
 
-function BuildModeLaunch:set(chatSessionId: string?, p: number?, flag: boolean?)
+function BuildModeLaunch:set(p: string?, p2: number?, flag: boolean?)
 	local v = { hasBuildMode = true }
 
 	if flag then
-		v.teamTestPlaceId = p
+		v.teamTestPlaceId = p2
 	end
 
 	if FFlagBuildExperienceLibrary then
 		self.cachedSelectedTheme = normalizeSelectedTheme(NotificationService.SelectedTheme) or self.cachedSelectedTheme -- inferred equivalent call
 		v.selectedTheme = self.cachedSelectedTheme
-		v.chatSessionId = chatSessionId
-		v.chatPlaceId = p
+		v.chatSessionId = p
+		v.chatPlaceId = p2
 	end
 
-	self.cachedResult = nil
+	if FFlagBuildModeLaunchKeepsWrittenPayload then
+		v.targetPlaceId = p2
+		self.cachedResult = true
+		self.cachedTeamTestPlaceId = v.teamTestPlaceId
+
+		if FFlagBuildExperienceLibrary then
+			if p == "" or p2 == nil then
+				p = nil
+			end
+
+			self.cachedChatSessionId = p
+
+			if self.cachedChatSessionId == nil then
+				p2 = nil
+			end
+
+			self.cachedChatPlaceId = p2
+		end
+	else
+		self.cachedResult = nil
+	end
+
 	MemStorageService:SetItem("BuildExperienceLaunchData", HttpService:JSONEncode(v))
 end
 
@@ -81,6 +108,14 @@ function BuildModeLaunch:hasBuildMode()
 
 	MemStorageService:SetItem("BuildExperienceLaunchData", "")
 	self.cachedResult = result.hasBuildMode == true
+
+	if
+		FFlagBuildModeLaunchKeepsWrittenPayload
+		and type(result.targetPlaceId) == "number"
+		and result.targetPlaceId ~= self.getCurrentPlaceId()
+	then
+		self.cachedResult = false
+	end
 
 	if self.cachedResult and type(result.teamTestPlaceId) == "number" then
 		self.cachedTeamTestPlaceId = result.teamTestPlaceId

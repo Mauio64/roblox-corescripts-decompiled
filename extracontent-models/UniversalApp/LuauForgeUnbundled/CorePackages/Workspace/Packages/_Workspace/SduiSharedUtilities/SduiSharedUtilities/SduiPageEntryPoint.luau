@@ -36,8 +36,9 @@ local fFlagLuaAppSduiPageEntryPointSnackbar = require("@game/CorePackages/Worksp
 local fFlagSduiPageEntryUseSharedHooks = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiPageEntryUseSharedHooks
 local fFlagLuaAppMediaGalleryGamepadSupport = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagLuaAppMediaGalleryGamepadSupport
 local fFlagSduiPageEntryPointResolvedSlot = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiPageEntryPointResolvedSlot
-local fFlagAppThemeHalloween2026HomeBackground = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagAppThemeHalloween2026HomeBackground
 local fFlagSduiVerticalFeedScrollTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiVerticalFeedScrollTelemetry
+local fFlagSduiImageShare = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SharedFlags").FFlagSduiImageShare
+local module17 = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedUtilities/SduiSharedUtilities/ImageShare/PageEntryImageShare")
 
 local function SduiPageEntryPoint(props, p2)
 	local appPage = props.appPage
@@ -180,8 +181,7 @@ local function SduiPageEntryPoint(props, p2)
 		local v26 = if fFlagSduiVerticalFeedScrollTelemetry then props.scrollPerformanceIntervalName else nil
 		v24.scrollPerformanceIntervalName = v26
 
-		local v27 = if fFlagAppThemeHalloween2026HomeBackground then props.feedBackgroundStyle else nil
-		v24.backgroundStyle = v27
+		v24.backgroundStyle = props.feedBackgroundStyle
 		v23.extraLocalProps = v24
 		return createElement(sduiComponentWrapper, v23)
 	end
@@ -193,8 +193,7 @@ local function SduiPageEntryPoint(props, p2)
 	local scrollingFrameRef = props.scrollingFrameRef
 	local scrollToSelectionRevealOnly = if fFlagLuaAppMediaGalleryGamepadSupport then props.scrollToSelectionRevealOnly else nil
 	local onScrollDirectionChanged = props.onScrollDirectionChanged
-	local scrollPerformanceIntervalName = if fFlagSduiVerticalFeedScrollTelemetry then props.scrollPerformanceIntervalName else nil
-	local v25 = if fFlagAppThemeHalloween2026HomeBackground then props.feedBackgroundStyle else nil
+	local v25 = if fFlagSduiVerticalFeedScrollTelemetry then props.scrollPerformanceIntervalName else nil
 	local v26 = useMemo(fn, {
 		v7,
 		formatted,
@@ -207,8 +206,8 @@ local function SduiPageEntryPoint(props, p2)
 		scrollingFrameRef,
 		scrollToSelectionRevealOnly,
 		onScrollDirectionChanged,
-		scrollPerformanceIntervalName,
-		v25
+		v25,
+		props.feedBackgroundStyle
 	})
 
 	local v27 = props.scrollingFrameRef ~= nil
@@ -238,6 +237,7 @@ local function SduiPageEntryPoint(props, p2)
 		PageTopPadding = 0,
 		PageHeader = 0,
 		PageBody = 0,
+		PageEntryImageShare = 0,
 		SnackbarPortal = 0
 	}
 
@@ -307,7 +307,13 @@ local function SduiPageEntryPoint(props, p2)
 
 	v31.PageBody = v34
 
-	local v35 = if v19 and v19.snackbarConfig then ReactRoblox.createPortal({
+	local v35 = if fFlagSduiImageShare then React.createElement(module17, {
+		configKey = configKey,
+		appPage = appPage
+	}) else nil
+	v31.PageEntryImageShare = v35
+
+	local v36 = if v19 and v19.snackbarConfig then ReactRoblox.createPortal({
 		SduiSnackbarScreenGui = React.createElement(
 			"ScreenGui",
 			{
@@ -327,7 +333,7 @@ local function SduiPageEntryPoint(props, p2)
 			}
 		)
 	}, CoreGui) else nil
-	v31.SnackbarPortal = v35
+	v31.SnackbarPortal = v36
 	return createElement("Frame", layoutTagsByTag, v31)
 end
 

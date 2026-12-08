@@ -45,6 +45,7 @@ FoundationCloudAssets.preloadAsset("pictograms/plus_robux")
 local FFlagRobloxPlusDynamicFreeTrialLength = require(RobloxSubscriptionPurchaseApp.Flags.FFlagRobloxPlusDynamicFreeTrialLength)
 local FFlagEnablePlusReferralLegalDisclosure = require(RobloxSubscriptionPurchaseApp.Flags.FFlagEnablePlusReferralLegalDisclosure)
 local FFlagTTOnboardingSheet = require(RobloxSubscriptionPurchaseApp.Flags.FFlagTTOnboardingSheet)
+local FFlagRobloxPlusSheetSubtitle = require(RobloxSubscriptionPurchaseApp.Flags.FFlagRobloxPlusSheetSubtitle)
 local RobloxPlusSheetKind = require(RobloxSubscriptionPurchaseApp.Enums.RobloxPlusSheetKind)
 local TTSheetSlots = require(script.Parent.TTSheetSlots)
 local GuiService = game:GetService("GuiService")
@@ -104,6 +105,12 @@ local function useBlackbirdSheetSlots()
 		text = purchaseUIOptions.description
 	else
 		text = FFlagEnablePlusReferralLandingSheet and referralInvite or nil
+	end
+
+	local subtitle
+
+	if FFlagRobloxPlusSheetSubtitle then
+		subtitle = purchaseUIOptions.subtitle
 	end
 
 	local ctaText
@@ -219,18 +226,28 @@ local function useBlackbirdSheetSlots()
 
 	local createElement3 = React.createElement
 	local v14 = {
-		tag = isReferral and not v12 and "col gap-xsmall size-full-0 auto-y padding-bottom-large" or isReferral and v12 and "col gap-xsmall size-full-0" or text == nil and "col" or "col size-full-0 auto-y",
+		tag = isReferral and not v12 and "col gap-xsmall size-full-0 auto-y padding-bottom-large" or isReferral and v12 and "col gap-xsmall size-full-0" or text == nil and (subtitle == nil and "col" or "col gap-small size-full-0 auto-y") or "col size-full-0 auto-y",
 		Size = 0
 	}
 	local udim
 
 	if isReferral and v12 then
 		udim = UDim2.new(1, 0, 0, 300)
-	elseif not (isReferral or text ~= nil) then
+	elseif not (isReferral or text ~= nil or subtitle ~= nil) then
 		udim = UDim2.new(1, 0, 0, 140)
 	end
 
 	v14.Size = udim
+	local subtitle2
+
+	if subtitle then
+		subtitle2 = React.createElement(Text, {
+			LayoutOrder = 0,
+			Text = subtitle,
+			tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-left content-default"
+		})
+	end
+
 	local heroContent
 
 	if isReferral then
@@ -265,6 +282,7 @@ local function useBlackbirdSheetSlots()
 
 	children.Content = createElement2(content, { LayoutOrder = 2 }, {
 		ContentContainer = createElement3(View, v14, {
+			Subtitle = subtitle2,
 			HeroContent = heroContent,
 			PriceRow = priceRow,
 			FeatureList = React.createElement(RobloxSubscriptionFeatureList, {

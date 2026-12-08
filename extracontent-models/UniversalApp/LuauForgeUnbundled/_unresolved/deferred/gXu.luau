@@ -1,3 +1,1 @@
-local module = require("@luauforge/deferred/gXv")
-
-return require("@luauforge/deferred/hab")(module)
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/Dash/Dash"))

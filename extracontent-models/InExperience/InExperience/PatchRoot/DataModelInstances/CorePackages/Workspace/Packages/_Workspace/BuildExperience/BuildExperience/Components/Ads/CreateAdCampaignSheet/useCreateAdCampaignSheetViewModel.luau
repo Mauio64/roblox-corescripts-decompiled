@@ -1,6 +1,7 @@
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
 local parent = BuildExperience.Parent
 
+local HttpService = game:GetService("HttpService")
 local LocalizationService = game:GetService("LocalizationService")
 
 local CreatorCredit = require(parent.DataHydration.CreatorCredit)
@@ -270,11 +271,18 @@ local function useTwoOptionsControls(isOpen: boolean, callback, callback2, campa
 	local v12
 
 	if FFlagBuildExperienceAdsAndRobuxTelemetry then
-		v12 = React.useCallback(function(p, context: string)
-			local v13 = { context = context }
+		v12 = React.useCallback(function(p, context: string, buyRobuxAttemptId: string?)
+			local v13 = {
+				context = context,
+				isInExperience = game.GameId == 0 and "false" or "true"
+			}
 
 			if state ~= nil then
 				v13.campaignOption = state
+			end
+
+			if buyRobuxAttemptId ~= nil then
+				v13.buyRobuxAttemptId = buyRobuxAttemptId
 			end
 
 			sendBuildExperienceEvent(p, { universeId = universeId2 }, v13)
@@ -283,16 +291,34 @@ local function useTwoOptionsControls(isOpen: boolean, callback, callback2, campa
 		v12 = nil
 	end
 
+	local v13
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		v13 = React.useCallback(function(context: string)
+			local guid = HttpService:GenerateGUID(false)
+
+			if v12 ~= nil then
+				v12("BUY_ROBUX_CLICK", context, guid)
+			end
+
+			v10({
+				id = guid,
+				context = context,
+				granularity = { universeId = universeId2 }
+			})
+		end, { v12, v10, universeId2 })
+	else
+		v13 = nil
+	end
+
 	local onOpenBuyRobux
 
 	if FFlagBuildExperienceAdsAndRobuxTelemetry then
 		onOpenBuyRobux = React.useCallback(function()
-			if v12 ~= nil then
-				v12("BUY_ROBUX_CLICK", "ad_campaign_balance")
+			if v13 ~= nil then
+				v13("ad_campaign_balance")
 			end
-
-			v10()
-		end, { v12, v10 })
+		end, { v13 })
 	end
 
 	local onOpenAdsManager
@@ -310,11 +336,11 @@ local function useTwoOptionsControls(isOpen: boolean, callback, callback2, campa
 	local useCallback = React.useCallback
 	local function fn()
 		if shouldBuyRobux then
-			if FFlagBuildExperienceAdsAndRobuxTelemetry and v12 ~= nil then
-				v12("BUY_ROBUX_CLICK", "ad_campaign_primary")
+			if FFlagBuildExperienceAdsAndRobuxTelemetry and v13 ~= nil then
+				v13("ad_campaign_primary")
+			else
+				v10()
 			end
-
-			v10()
 		else
 			if v7 then
 				v5(campaignOffer)
@@ -333,10 +359,10 @@ local function useTwoOptionsControls(isOpen: boolean, callback, callback2, campa
 		end
 	end
 
-	local v13
+	local v14
 
 	if FFlagBuildExperienceAdsAndRobuxTelemetry then
-		v13 = v12
+		v14 = v13
 	end
 
 	local onCreate = useCallback(fn, {
@@ -349,10 +375,10 @@ local function useTwoOptionsControls(isOpen: boolean, callback, callback2, campa
 		v8,
 		v7,
 		v5,
-		v13
+		v14
 	})
 
-	local v14 = {
+	local v15 = {
 		sheetRootRef = sheetRootRef,
 		defaultOptionRef = defaultOptionRef,
 		selectedOption = state,
@@ -378,16 +404,16 @@ local function useTwoOptionsControls(isOpen: boolean, callback, callback2, campa
 		onOpenBuyRobux = v10
 	end
 
-	v14.onOpenBuyRobux = onOpenBuyRobux
+	v15.onOpenBuyRobux = onOpenBuyRobux
 
 	if not FFlagBuildExperienceAdsAndRobuxTelemetry or onOpenAdsManager == nil then
 		onOpenAdsManager = v11
 	end
 
-	v14.onOpenAdsManager = onOpenAdsManager
+	v15.onOpenAdsManager = onOpenAdsManager
 
-	v14.onCreate = onCreate
-	return v14
+	v15.onCreate = onCreate
+	return v15
 end
 
 local function useFundedErrorDialogFlow(isOpen: boolean, wasCreatePending: boolean, flag: boolean)

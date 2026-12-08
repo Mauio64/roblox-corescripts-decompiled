@@ -15,6 +15,10 @@ local function isXboxPlatform(value): boolean
 	return string.find(value or "", "Xbox", 1, true) ~= nil
 end
 
+local function isPlayStationPlatform(value): boolean
+	return string.find(value or "", "PlayStation", 1, true) ~= nil
+end
+
 local function withPlatform(p2, p3)
 	return {
 		p2,
@@ -64,43 +68,7 @@ local function xboxErrorMessage(p2, platformAccountName, p3, p4)
 	return "Authentication.Login.Response.SomethingWentWrong"
 end
 
-local function playstationErrorMessage(p2, p3, p4)
-	if p2 == LoginErrorCodeSSO.IncorrectCValueOrPassword then
-		return p4
-	end
-
-	if p2 == LoginErrorCodeSSO.ExternalIdentityAlreadyConnected then
-		return {
-			"Authentication.Login.Response.PlatformAlreadyLinked",
-			platform = p3
-		}
-	end
-
-	if p2 == LoginErrorCodeSSO.FloodedPS then
-		return "Authentication.TwoStepVerification.Response.TooManyAttempts"
-	end
-
-	if p2 == LoginErrorCodeSSO.Require2FA then
-		return "Authentication.Login.Response.Require2FAGeneric"
-	end
-
-	if p2 == LoginErrorCodeSSO.RelinkingCooldown then
-		return {
-			"Authentication.Login.Response.RelinkingFreeze",
-			platform = p3
-		}
-	end
-
-	return "Authentication.Login.Response.SomethingWentWrong"
-end
-
-local function GetLoginByCredentialSsoErrorMessage(p2, p3, p4)
-	local platformAccountName = getAppFeaturePolicies().getPlatformAccountName()
-
-	if string.find(platformAccountName or "", "Xbox", 1, true) ~= nil then
-		return xboxErrorMessage(p2, platformAccountName, p3, p4)
-	end
-
+local function playstationErrorMessage(p2, platformAccountName, p3)
 	if p2 == LoginErrorCodeSSO.IncorrectCValueOrPassword then
 		return p3
 	end
@@ -127,7 +95,25 @@ local function GetLoginByCredentialSsoErrorMessage(p2, p3, p4)
 		}
 	end
 
+	if
+		require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Flags/FFlagEnablePlayStationMultipleAccountsError")
+		and string.find(platformAccountName or "", "PlayStation", 1, true) ~= nil
+		and p2 == LoginErrorCodes.MultipleUsersPerCredential
+	then
+		return "Authentication.Login.Response.MoreThanOneUsername"
+	end
+
 	return "Authentication.Login.Response.SomethingWentWrong"
+end
+
+local function GetLoginByCredentialSsoErrorMessage(p2, p3, p4)
+	local platformAccountName = getAppFeaturePolicies().getPlatformAccountName()
+
+	if string.find(platformAccountName or "", "Xbox", 1, true) ~= nil then
+		return xboxErrorMessage(p2, platformAccountName, p3, p4)
+	end
+
+	return playstationErrorMessage(p2, platformAccountName, p3)
 end
 
 return {
@@ -140,5 +126,25 @@ return {
 		end
 
 		return nil
+	end,
+	isMultipleAccountsError = function(p2): boolean
+		local platformAccountName = getAppFeaturePolicies().getPlatformAccountName()
+
+		if
+			string.find(platformAccountName or "", "Xbox", 1, true) ~= nil
+			and p2 == LoginErrorCodes.MultipleUsersPerCredential
+		then
+			return true
+		end
+
+		if
+			require("@game/CorePackages/Workspace/Packages/_Index/AuthCommon/AuthCommon/Flags/FFlagEnablePlayStationMultipleAccountsError")
+			and string.find(platformAccountName or "", "PlayStation", 1, true) ~= nil
+			and p2 == LoginErrorCodes.MultipleUsersPerCredential
+		then
+			return true
+		end
+
+		return false
 	end
 }

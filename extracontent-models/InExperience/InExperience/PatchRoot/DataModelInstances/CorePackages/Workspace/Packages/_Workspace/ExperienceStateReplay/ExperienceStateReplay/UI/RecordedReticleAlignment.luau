@@ -2,6 +2,8 @@ local Players = game:GetService("Players")
 
 local AimAlignmentProbe = require(script.Parent.AimAlignmentProbe)
 
+local FFlagExperienceStateReplayRecordedViewportEvent = require(script.Parent.Parent.Flags.FFlagExperienceStateReplayRecordedViewportEvent)
+
 local function translatedPosition(base: UDim2, offset: Vector2) -- 1 equivalent call inferred from this helper
 	return UDim2.new(
 		base.X.Scale,
@@ -169,21 +171,25 @@ return {
 		end
 
 		return {
-			step = function(instance, instance2)
+			step = function(instance, instance2, vector2: Vector2?)
 				if instance == nil then
 					clear()
 					return
 				end
 
 				local viewportSize = instance.ViewportSize
-				local dmctRecordedViewportSize
+				local v4
 
 				if instance2 then
-					dmctRecordedViewportSize = instance2:GetAttribute("DMCTRecordedViewportSize")
+					v4 = instance2:GetAttribute("DMCTRecordedViewportSize")
 				end
 
-				if typeof(dmctRecordedViewportSize) ~= "Vector2" and instance.GetAttribute then
-					dmctRecordedViewportSize = instance:GetAttribute("DMCTRecordedViewportSize")
+				if typeof(v4) ~= "Vector2" and instance.GetAttribute then
+					v4 = instance:GetAttribute("DMCTRecordedViewportSize")
+				end
+
+				if FFlagExperienceStateReplayRecordedViewportEvent then
+					v4 = vector2
 				end
 
 				if viewportSize.X < 16 or viewportSize.Y < 16 then
@@ -191,25 +197,25 @@ return {
 					return
 				end
 
-				local v4
-
-				if typeof(dmctRecordedViewportSize) == "Vector2" and dmctRecordedViewportSize.X >= 16 then
-					v4 = dmctRecordedViewportSize.Y >= 16
-				else
-					v4 = false
-				end
-
 				local v5
 
-				if v4 then
-					v5 = (viewportSize - dmctRecordedViewportSize) / 2
+				if typeof(v4) == "Vector2" and v4.X >= 16 then
+					v5 = v4.Y >= 16
 				else
-					v5 = Vector2.zero
+					v5 = false
 				end
 
-				local v6 = v3()
+				local v6
 
-				if v6 == nil then
+				if v5 then
+					v6 = (viewportSize - v4) / 2
+				else
+					v6 = Vector2.zero
+				end
+
+				local v7 = v3()
+
+				if v7 == nil then
 					clear()
 					return
 				end
@@ -218,21 +224,21 @@ return {
 				local flag = false
 
 				for i = #v, 1, -1 do
-					local v7 = v[i]
+					local v8 = v[i]
 
 					if
-						v7.object:IsDescendantOf(v6)
-						and v7.object.Visible
-						and isEnabledScreenGuiDescendant(v7.object, v6)
+						v8.object:IsDescendantOf(v7)
+						and v8.object.Visible
+						and isEnabledScreenGuiDescendant(v8.object, v7)
 					then
 						continue
 					end
 
-					if v7.object.Parent ~= nil and v7.object.Position == v7.applied then
-						v7.object.Position = v7.base
+					if v8.object.Parent ~= nil and v8.object.Position == v8.applied then
+						v8.object.Position = v8.base
 					end
 
-					print("[AIMALIGN] deselecting " .. v7.object:GetFullName())
+					print("[AIMALIGN] deselecting " .. v8.object:GetFullName())
 					table.remove(v, i)
 					flag = true
 				end
@@ -242,19 +248,19 @@ return {
 				end
 
 				if #v == 0 and (flag or count % 60 == 1) then
-					local v7
+					local v8
 
-					if v4 then
-						v7 = dmctRecordedViewportSize / 2
+					if v5 then
+						v8 = v4 / 2
 					end
 
-					local v8, v9, v10 = discover(v6, v7, viewportSize / 2)
+					local v9, v10, v11 = discover(v7, v8, viewportSize / 2)
 					local set = {}
 
-					for _, object in v8 do
-						if v9 or v2[object] then
-							local v11 = v
-							local v12 = {
+					for _, object in v9 do
+						if v10 or v2[object] then
+							local v12 = v
+							local v13 = {
 								object = object,
 								base = object.Position,
 								applied = object.Position,
@@ -262,12 +268,12 @@ return {
 							}
 							local offset
 
-							if v9 then
-								offset = viewportSize / 2 - v10[object]
+							if v10 then
+								offset = viewportSize / 2 - v11[object]
 							end
 
-							v12.offset = offset
-							table.insert(v11, v12)
+							v13.offset = offset
+							table.insert(v12, v13)
 
 							print("[AIMALIGN] centering " .. object:GetFullName())
 						else
@@ -278,20 +284,20 @@ return {
 					v2 = set
 				end
 
-				for _, v7 in v do
-					local position = v7.object.Position
+				for _, v8 in v do
+					local position = v8.object.Position
 
-					if position ~= v7.applied then
-						v7.base = position
+					if position ~= v8.applied then
+						v8.base = position
 					end
 
-					v7.applied = translatedPosition(v7.base, v7.offset or v5) -- inferred equivalent call
-					v7.object.Position = v7.applied
+					v8.applied = translatedPosition(v8.base, v8.offset or v6) -- inferred equivalent call
+					v8.object.Position = v8.applied
 				end
 
 				if count % 300 == 1 and #v > 0 then
-					local v7 = v[1]
-					print("[AIMALIGN] active=" .. v7.object:GetFullName() .. " applied=" .. tostring(v7.applied) .. " absolute=" .. tostring(v7.object.AbsolutePosition))
+					local v8 = v[1]
+					print("[AIMALIGN] active=" .. v8.object:GetFullName() .. " applied=" .. tostring(v8.applied) .. " absolute=" .. tostring(v8.object.AbsolutePosition))
 				end
 			end,
 			clear = clear

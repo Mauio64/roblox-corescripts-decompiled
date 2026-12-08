@@ -4,6 +4,8 @@ local UserGameSettings = UserSettings():GetService("UserGameSettings")
 local Players = game:GetService("Players")
 local CoreScriptsCommon = require(CorePackages.Workspace.Packages.CoreScriptsCommon)
 local AvatarUtil = CoreScriptsCommon.AvatarUtil
+local FFlagVRAvatarUseExtractedModules = require(script.Parent.Parent.Flags.FFlagVRAvatarUseExtractedModules)
+local VRHeadScale = require(script.Parent.VRHeadScale)
 
 local class = {}
 class.__index = class
@@ -42,7 +44,9 @@ function class:setHeadScale(p)
 	local v = -VRService:GetUserCFrame(Enum.UserCFrame.Floor).Position.Y
 	local headScale
 
-	if v < 0.8 * UserGameSettings.PlayerHeight then
+	if FFlagVRAvatarUseExtractedModules then
+		headScale = VRHeadScale.computeHeadScale(subjectHeight, v, UserGameSettings.PlayerHeight)
+	elseif v < 0.8 * UserGameSettings.PlayerHeight then
 		headScale = subjectHeight / UserGameSettings.PlayerHeight
 	else
 		headScale = subjectHeight / v
@@ -58,6 +62,10 @@ function class:setHeadScale(p)
 end
 
 function class:GetSubjectHeight(instance)
+	if FFlagVRAvatarUseExtractedModules then
+		return VRHeadScale.getSubjectHeight(instance)
+	end
+
 	local humanoid = instance:FindFirstChild("Humanoid")
 
 	if humanoid and humanoid:GetState() == Enum.HumanoidStateType.Dead then

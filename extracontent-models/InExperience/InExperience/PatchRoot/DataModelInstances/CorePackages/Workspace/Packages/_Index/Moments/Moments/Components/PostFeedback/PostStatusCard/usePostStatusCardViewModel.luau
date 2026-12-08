@@ -19,6 +19,7 @@ local useSignalState = SignalsReact.useSignalState
 local useStatusBarHeight = MomentsCommon.Hooks.useStatusBarHeight
 local useTokens = Foundation.Hooks.useTokens
 local FFlagEnableArgus = SharedFlags.FFlagEnableArgus
+local FFlagMomentsPostFeedbackM2 = SharedFlags.FFlagMomentsPostFeedbackM2
 
 require(script.Parent.PostStatusCardView)
 local GetPostStatusCardStore = require(Moments.Stores.GetPostStatusCardStore)
@@ -62,8 +63,10 @@ local v = {
 	linkCopyFailed = "Feature.Moments.Label.LinkCopyFailed"
 }
 
-local function isShownCardType(p): boolean -- 2 equivalent calls inferred from this helper
-	return p.cardType == "Live" or p.cardType == "UploadFailed"
+local function isShownCardType(p) -- 2 equivalent calls inferred from this helper
+	return p.cardType == "Live"
+		or p.cardType == "UploadFailed"
+		or FFlagMomentsPostFeedbackM2 and p.cardType == "Moderated"
 end
 
 local function getOldestShownCard(list)
@@ -93,6 +96,10 @@ local function getShareFeedItemId(p)
 end
 
 local function makeMedia(data)
+	if FFlagMomentsPostFeedbackM2 and data.cardType == "Moderated" then
+		return { kind = "moderated" }
+	end
+
 	if data.cardType ~= "Live" then
 		return { kind = "unavailable" }
 	end
@@ -323,9 +330,23 @@ local function usePostStatusCardViewModel()
 	})
 
 	local v16 = current2.cardType == "Live"
+	local v17 = FFlagMomentsPostFeedbackM2 and current2.cardType == "Moderated"
+	local title
 
-	local title = if v16 then v8.liveTitle else v8.failedTitle
-	local body = if v16 then v8.liveBody else v8.failedBody
+	if v16 then
+		title = v8.liveTitle
+	else
+		title = if v17 then v8.moderatedTitle else v8.failedTitle
+	end
+
+	local body
+
+	if v16 then
+		body = v8.liveBody
+	else
+		body = if v17 then v8.moderatedBody else v8.failedBody
+	end
+
 	return {
 		title = title,
 		body = body,

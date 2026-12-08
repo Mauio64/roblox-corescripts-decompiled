@@ -19,6 +19,8 @@ local React = require(parent3.React)
 local Foundation = require(parent3.Foundation)
 local useTokens = Foundation.Hooks.useTokens
 local normalizeFontFace = Foundation.Utility.normalizeFontFace
+local SharedFlags = require(parent3.SharedFlags)
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 
 local defaultContentPadding = constants.DefaultContentPadding
 local defaultTextContentPadding = constants.DefaultTextContentPadding
@@ -75,7 +77,8 @@ return function(props)
 		TextXAlignment = Enum.TextXAlignment.Left,
 		LayoutOrder = 1,
 		FontFace = normalizeFontFace(v2.Typography.CaptionLarge.Font),
-		TextColor3 = v.Theme.TextEmphasis.Color
+		TextColor3 = v.Theme.TextEmphasis.Color,
+		testTag = FFlagLuaAppAddTestIdsForArrow and "data-testid=--toast-notification-title" or nil
 	}
 
 	local v7 = v5 and v5.label and {
@@ -86,7 +89,8 @@ return function(props)
 		AutomaticSize = Enum.AutomaticSize.Y,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		LayoutOrder = 2,
-		FontFace = normalizeFontFace(v2.Typography.BodySmall.Font)
+		FontFace = normalizeFontFace(v2.Typography.BodySmall.Font),
+		testTag = FFlagLuaAppAddTestIdsForArrow and "data-testid=--toast-notification-subtitle" or nil
 	}
 
 	local v8 = useNotificationCardData()

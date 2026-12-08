@@ -1,0 +1,1 @@
+return game:DefineFastFlag("BuildPublishSheetReturnOnBack", false) and require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildPublishNavigationSheet")

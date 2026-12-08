@@ -5,6 +5,7 @@ local FFlagAXEditorSubcategoryFilters = AvatarExperienceFlags.FFlagAXEditorSubca
 local FFlagAXCatalogMakeupSupport = AvatarExperienceFlags.FFlagAXCatalogMakeupSupport
 local FFlagAXMakeupReleaseFTUX = AvatarExperienceFlags.FFlagAXMakeupReleaseFTUX
 local FFlagAXPhotoboothMomentsPage = AvatarExperienceFlags.FFlagAXPhotoboothMomentsPage
+local FFlagAXEnableInventorySearch = AvatarExperienceFlags.FFlagAXEnableInventorySearch
 local SharedFlags = require(parent.SharedFlags)
 return {
 	None = "None",
@@ -15,6 +16,7 @@ return {
 	Profile = SharedFlags.FFlagAXEnableProfileTab and "Profile" or nil,
 	CatalogSearch = "CatalogSearch",
 	CatalogSearchLanding = "CatalogSearchLanding",
+	InventorySearchLanding = FFlagAXEnableInventorySearch and "InventorySearchLanding" or nil,
 	ItemDetails = "ItemDetails",
 	OutfitDetails = "OutfitDetails",
 	SendGiftRecipientPicker = "SendGiftRecipientPicker",

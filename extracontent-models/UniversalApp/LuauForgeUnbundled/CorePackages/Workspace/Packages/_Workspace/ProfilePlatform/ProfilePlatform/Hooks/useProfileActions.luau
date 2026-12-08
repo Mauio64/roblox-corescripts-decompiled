@@ -3,9 +3,9 @@ local RoactUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/Pro
 local Navigation = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Navigation")
 local SocialExperienceJoin = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SocialExperienceJoin")
 local SharedFlags = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/SharedFlags")
+local fFlagEnableFriendsWidgetDeepLink = SharedFlags.FFlagEnableFriendsWidgetDeepLink
 
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
-local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 local useProfileWrapperContext = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Contexts/useProfileWrapperContext")
 local useNavigation = Navigation.useNavigation
 
@@ -39,10 +39,7 @@ local fFlagProfilePlatformNewProfileHeader = SharedFlags.FFlagProfilePlatformNew
 local fFlagProfileAboutDetailsUseSheet = SharedFlags.FFlagProfileAboutDetailsUseSheet
 
 local fFlagProfilePlatformPassPresenceToJoinUserInExperience = SharedFlags.FFlagProfilePlatformPassPresenceToJoinUserInExperience
-
-local FFlagProfilePlatformPresenceStoreMigration = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformPresenceStoreMigration")
-
-local useGetPresenceByUserId = if FFlagProfilePlatformPresenceStoreMigration then require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/FriendsCommon").Hooks.useGetPresenceByUserId else nil
+local useGetPresenceByUserId = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/FriendsCommon").Hooks.useGetPresenceByUserId
 
 local FFlagProfilePlatformRefreshActionsRespectPolicies = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformRefreshActionsRespectPolicies")
 
@@ -60,7 +57,6 @@ local fFlagJoinabilityCTAContextCopy = SharedFlags.FFlagJoinabilityCTAContextCop
 local ProfileActions = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/CTARow/ProfileActions")
 require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/GenericAbuseReporting/AbuseVector")
 
-local Presence = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Rodux/Presence")
 local FFlagProfilePlatformEnableUserFollow = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Flags/FFlagProfilePlatformEnableUserFollow")
 
 local unixTimestampMillis = tostring(DateTime.now().UnixTimestampMillis)
@@ -207,20 +203,8 @@ return function(p2)
 	end, { v10.navigateTo.previousView })
 	local profileId = v10.profileId
 	local profileType = v10.profileType
-	local v33
 
-	if FFlagProfilePlatformPresenceStoreMigration then
-		v33 = useGetPresenceByUserId(profileId, v6)
-	elseif fFlagProfilePlatformPassPresenceToJoinUserInExperience then
-		v33 = useSelector(function(p3)
-			return Presence.Selectors.getUserPresenceByUserId(p3, profileId)
-				or {
-					userPresenceType = Presence.Enums.PresenceType.Offline,
-					lastLocation = ""
-				}
-		end)
-	end
-
+	local v33 = useGetPresenceByUserId(profileId, v6)
 	local aboutSections, profileName
 
 	if fFlagProfilePlatformNewProfileHeader then
@@ -243,21 +227,27 @@ return function(p2)
 		v36 = false
 	end
 
-	local v37 = if fFlagFriendsCallingClientGate_DEV then v5() else false
+	local v37 = fFlagEnableFriendsWidgetDeepLink and v10.sourceInfo.source == Enums.Sources.FriendsWidget
+	local v38 = if fFlagFriendsCallingClientGate_DEV then v5() else false
 
-	local v39 = {
+	local v40 = {
 		isHomePageCarousel = v10.sourceInfo.source == Enums.Sources.HomepageFriendsCarousel,
 		homepageCarouselAbsolutePosition = v10.sourceInfo.homepageCarouselAbsolutePosition,
-		openGameDetailsPeekViewClosed = v32,
+		analyticProps = v37 and { context = Enums.Sources.FriendsWidget } or nil,
+		joinAttemptOrigin = 0,
+		openGameDetailsPeekViewClosed = 0,
 		presence = 0
 	}
+	local v41 = if v37 then Enums.Sources.FriendsWidget else nil
+	v40.joinAttemptOrigin = v41
+	v40.openGameDetailsPeekViewClosed = v32
 
 	if not fFlagProfilePlatformPassPresenceToJoinUserInExperience then
 		v33 = nil
 	end
 
-	v39.presence = v33
-	local v40 = useJoinUserInExperience(profileId, v39)
+	v40.presence = v33
+	local v42 = useJoinUserInExperience(profileId, v40)
 
 	local qRCodePage = v10.navigateTo.qRCodePage
 	local editUsername = v10.navigateTo.editUsername
@@ -268,9 +258,9 @@ return function(p2)
 
 	local editAvatar = v10.navigateTo.editAvatar
 
-	local v41 = useProfileShareLink({ context = contexts.ProfileCard })
+	local v43 = useProfileShareLink({ context = contexts.ProfileCard })
 
-	local v42 = {
+	local v44 = {
 		localized = v31,
 		analytics = v11,
 		buttonSurface = p2,
@@ -281,8 +271,8 @@ return function(p2)
 		localUserId = v7,
 		navigation = v9,
 		profileType = profileType,
-		experienceUtilities = v40,
-		profileShareLink = v41,
+		experienceUtilities = v42,
+		profileShareLink = v43,
 		PROFILE_SHARE_LINK_URL = v14,
 		aboutSections = if fFlagProfilePlatformNewProfileHeader then aboutSections else nil,
 		aboutProfileName = if fFlagProfileAboutDetailsUseSheet then profileName else nil,
@@ -292,20 +282,20 @@ return function(p2)
 	}
 
 	if not fFlagFriendsCallingClientGate_DEV then
-		v37 = nil
+		v38 = nil
 	end
 
-	v42.isCallButtonDisabled = v37
+	v44.isCallButtonDisabled = v38
 
 	local useMemo = React.useMemo
 	local function fn()
 		local result = {}
 
-		for k, v46 in ProfileActions do
-			local v47 = v46(v42)
+		for k, v48 in ProfileActions do
+			local v49 = v48(v44)
 
-			if v47 ~= nil then
-				result[k] = v47
+			if v49 ~= nil then
+				result[k] = v49
 			end
 		end
 
@@ -316,9 +306,9 @@ return function(p2)
 		navigateToTransfer = nil
 	end
 
-	local joinExperience = v40.joinExperience
-	local playExperience2 = if fFlagJoinabilityCTARefactor then v40.playExperience else nil
-	local isLoading = v40.isLoading
+	local joinExperience = v42.joinExperience
+	local playExperience2 = if fFlagJoinabilityCTARefactor then v42.playExperience else nil
+	local isLoading = v42.isLoading
 
 	if not fFlagProfilePlatformNewProfileHeader then
 		aboutSections = nil
@@ -328,7 +318,7 @@ return function(p2)
 		profileName = nil
 	end
 
-	local v46 = {
+	local v48 = {
 		v8,
 		profileId,
 		v10,
@@ -364,12 +354,12 @@ return function(p2)
 		switchAvatar2 = nil
 	end
 
-	local isInExperience = v40.isInExperience
+	local isInExperience = v42.isInExperience
 
 	if not FFlagProfilePlatformRefreshActionsRespectPolicies then
 		v34 = nil
 	end
 
-	v46[17], v46[18], v46[19], v46[20], v46[21], v46[22], v46[23], v46[24], v46[25] = profileType, editAvatar, editEmotes2, switchAvatar2, v14, isInExperience, v42, v34, v36
-	return (useMemo(fn, v46))
+	v48[17], v48[18], v48[19], v48[20], v48[21], v48[22], v48[23], v48[24], v48[25] = profileType, editAvatar, editEmotes2, switchAvatar2, v14, isInExperience, v44, v34, v36
+	return (useMemo(fn, v48))
 end

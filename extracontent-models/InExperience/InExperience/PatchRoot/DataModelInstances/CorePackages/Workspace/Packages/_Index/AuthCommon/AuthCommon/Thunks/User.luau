@@ -16,7 +16,7 @@ local engineFeature = game:GetEngineFeature("HasRobloxSubscriptionStorageKey")
 local User = {}
 User.__index = User
 
-function User.new(userId: number, username: string, membershipType: number, isUnder: boolean, countryCode: string, p: string, hasRobloxSubscription: boolean?)
+function User.new(userId: number, username: string, membershipType: number, isUnder: boolean, countryCode: string?, p: string?, hasRobloxSubscription: boolean?)
 	local v = {
 		userId = userId,
 		username = username,

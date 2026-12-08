@@ -2,6 +2,7 @@ local fFlagSduiTextEmptyFallback = require("@game/CorePackages/Workspace/Package
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/React")
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/Foundation")
 require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiCompat")
+local fFlagSduiImageShare = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SharedFlags").FFlagSduiImageShare
 
 local function SduiText(props)
 	local createElement = React.createElement
@@ -16,6 +17,7 @@ local function SduiText(props)
 		Size = props.size,
 		SizeConstraint = props.sizeConstraint,
 		Text = 0,
+		TextScaled = 0,
 		TextTruncate = 0,
 		TextWrapped = 0,
 		TextXAlignment = 0,
@@ -39,6 +41,8 @@ local function SduiText(props)
 	}
 	local v6 = if fFlagSduiTextEmptyFallback then props.text or "" else props.text
 	v5.Text = v6
+	local v7 = if fFlagSduiImageShare then props.textScaled else nil
+	v5.TextScaled = v7
 	v5.TextTruncate = props.textTruncate
 	v5.TextWrapped = props.textWrapped
 	v5.TextXAlignment = props.textXAlignment

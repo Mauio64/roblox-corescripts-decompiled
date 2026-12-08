@@ -12,6 +12,8 @@ local ComposerTextInput = require(script.Parent.ComposerTextInput)
 local AppBlox = script:FindFirstAncestor("AppBlox")
 local SharedFlags = require(AppBlox.Parent.SharedFlags)
 local FFlagComposerFooter = SharedFlags.FFlagComposerFooter
+local SharedFlags2 = require(AppBlox.Parent.SharedFlags)
+local FFlagComposerHeader = SharedFlags2.FFlagComposerHeader
 local useTextInputVariants = require(components.TextInput.useTextInputVariants)
 local useTokens = require(foundation.Providers.Style.useTokens)
 local withCommonProps = require(foundation.Utility.withCommonProps)
@@ -28,7 +30,12 @@ local function Composer(p, ref)
 	local isDisabled
 
 	if FFlagComposerFooter then
-		if v2.leadingElement == nil and v2.trailingElement == nil and v2.footerElement == nil then
+		if
+			v2.leadingElement == nil
+			and v2.trailingElement == nil
+			and v2.footerElement == nil
+			and (not FFlagComposerHeader or v2.headerElement == nil)
+		then
 			isDisabled = v2.isDisabled
 		else
 			isDisabled = false
@@ -79,6 +86,7 @@ local function Composer(p, ref)
 				leadingElement = 0,
 				trailingElement = 0,
 				footerElement = 0,
+				headerElement = 0,
 				LayoutOrder = 2,
 				ref = 0,
 				testId = 0
@@ -110,6 +118,13 @@ local function Composer(p, ref)
 			end
 
 			v5.footerElement = footerElement
+			local headerElement
+
+			if FFlagComposerHeader then
+				headerElement = v2.headerElement
+			end
+
+			v5.headerElement = headerElement
 
 			v5.ref = ref2
 			v5.testId = `{v2.testId}--input`

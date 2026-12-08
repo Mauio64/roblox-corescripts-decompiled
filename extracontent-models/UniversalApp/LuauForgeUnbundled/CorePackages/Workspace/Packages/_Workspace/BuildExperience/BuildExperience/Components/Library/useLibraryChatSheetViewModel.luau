@@ -125,7 +125,14 @@ local function useLibraryChatSheetViewModel(data)
 		return v20
 	end, { composerResourceAttachments, sendMessage })
 
-	local v19 = if FFlagBuildExperienceModelPicker then useChatSheetFundingRecovery(v12, v14, universeId, data.placeId or v8.placeId, data.sessionId) else nil
+	local v19 = if FFlagBuildExperienceModelPicker then useChatSheetFundingRecovery(
+		v12,
+		v14,
+		universeId,
+		data.placeId or v8.placeId,
+		data.sessionId,
+		v5
+	) else nil
 
 	local v20 = {}
 	v20.isOpen = v5

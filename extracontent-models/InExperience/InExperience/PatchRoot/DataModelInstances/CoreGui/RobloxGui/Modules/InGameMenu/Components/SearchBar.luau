@@ -177,7 +177,7 @@ function extended.render(data)
 			local createElement2 = Roact.createElement
 			local onAbsoluteSizeChangedsByAbsoluteSize = {
 				Size = UDim2.new(1, -66, 0, 38),
-				BackgroundColor3 = Color3.new(136, 136, 136),
+				BackgroundColor3 = Color3.fromRGB(136, 136, 136),
 				BackgroundTransparency = 0.8,
 				[Roact.Change.AbsoluteSize] = data.onAbsoluteSizeChanged
 			}

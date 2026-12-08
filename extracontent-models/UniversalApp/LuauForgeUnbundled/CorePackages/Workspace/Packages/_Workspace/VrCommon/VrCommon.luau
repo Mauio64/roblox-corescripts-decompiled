@@ -5,5 +5,8 @@ return {
 	VRUtil = require("@game/CorePackages/Workspace/Packages/_Workspace/VrCommon/VrCommon/VRUtil"),
 	VRHub = require("@game/CorePackages/Workspace/Packages/_Workspace/VrCommon/VrCommon/VRHub"),
 	FIntSafetyBubbleRadius = require("@game/CorePackages/Workspace/Packages/_Workspace/VrCommon/VrCommon/FIntSafetyBubbleRadius"),
-	FIntSafetyBubbleTransparencyPercent = require("@game/CorePackages/Workspace/Packages/_Workspace/VrCommon/VrCommon/FIntSafetyBubbleTransparencyPercent")
+	FIntSafetyBubbleTransparencyPercent = require("@game/CorePackages/Workspace/Packages/_Workspace/VrCommon/VrCommon/FIntSafetyBubbleTransparencyPercent"),
+	getWebTask = function()
+		return require("@game/CorePackages/Workspace/Packages/_Workspace/VrCommon/VrCommon/webtask")
+	end
 }

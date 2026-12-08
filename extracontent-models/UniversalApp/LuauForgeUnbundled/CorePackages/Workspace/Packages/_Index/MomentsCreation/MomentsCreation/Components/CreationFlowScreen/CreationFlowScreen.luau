@@ -61,8 +61,10 @@ local FFlagMomentsCreationToolsIxpEnabled3 = require("@game/CorePackages/Workspa
 local FStringMomentsCreationToolsIxpLayer3 = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Flags/FStringMomentsCreationToolsIxpLayer3")
 
 local FFlagMomentsTextOverlayDragToDeleteRefinement = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Flags/FFlagMomentsTextOverlayDragToDeleteRefinement")
+local fFlagMomentsCreationGalleryExitAnalytics = MomentsCommon.Flags.FFlagMomentsCreationGalleryExitAnalytics
 local fFlagMomentsCreateAvatarPosts = require("@game/CorePackages/Workspace/Packages/_Workspace/MomentsCreation/SharedFlags").FFlagMomentsCreateAvatarPosts
 local fFlagMomentsRenderCreatePostStatus = require("@game/CorePackages/Workspace/Packages/_Workspace/MomentsCreation/SharedFlags").FFlagMomentsRenderCreatePostStatus
+local fFlagMomentsAvatarLookPublishErrors = require("@game/CorePackages/Workspace/Packages/_Workspace/MomentsCreation/SharedFlags").FFlagMomentsAvatarLookPublishErrors
 local logMomentsLayerExposure = MomentsCommon.Utils.logMomentsLayerExposure
 local StepStub = require("@game/CorePackages/Workspace/Packages/_Index/MomentsCreation/MomentsCreation/Components/CreationFlowScreen/StepStub")
 
@@ -249,10 +251,23 @@ local function CreationFlowContent(props)
 		v37.current = v15
 
 		if v15 == CreationFlowState.Gallery then
-			fireAnalyticsEvent(
-				eventNames.EditingFlowGalleryPageAppear,
-				withCreationSession(makeCreationEventFields.makeStepField(eventNames.EditingFlowGalleryPageAppear))
-			)
+			local stepField = makeCreationEventFields.makeStepField(eventNames.EditingFlowGalleryPageAppear)
+
+			if fFlagMomentsCreationGalleryExitAnalytics then
+				local count = #(if captureSource == nil then v6 else captureSource.getCaptures(false))
+				local v39
+
+				if captureSource == nil or captureSource.getTotalCaptureCount == nil then
+					v39 = count
+				else
+					v39 = captureSource.getTotalCaptureCount(false)
+				end
+
+				stepField.eligibleCaptureCount = tostring(count)
+				stepField.totalCaptureCount = tostring(v39)
+			end
+
+			fireAnalyticsEvent(eventNames.EditingFlowGalleryPageAppear, withCreationSession(stepField))
 		elseif v15 == CreationFlowState.Preview then
 			if
 				current ~= CreationFlowState.Trimming
@@ -737,11 +752,15 @@ local function CreationFlowScreen(props)
 		return {
 			exitCreationFlow = onExit,
 			canDismissCreationFlow = if fFlagMomentsRenderCreatePostStatus then canDismissCreationFlow else nil,
-			onPublishFinished = fFlagMomentsRenderCreatePostStatus and function(p2)
+			onPublishFinished = fFlagMomentsRenderCreatePostStatus and function(p2, p3)
 				local current = ref.current
 
 				if current ~= nil then
-					current(p2)
+					if fFlagMomentsAvatarLookPublishErrors and p3 ~= nil then
+						current(p2, p3)
+					else
+						current(p2)
+					end
 				end
 			end or nil,
 			captureSource = captureSource,

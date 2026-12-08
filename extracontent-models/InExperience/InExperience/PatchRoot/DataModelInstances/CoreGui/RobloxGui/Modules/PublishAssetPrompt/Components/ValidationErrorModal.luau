@@ -15,12 +15,31 @@ local React = require(CorePackages.Packages.React)
 local parent = script.Parent.Parent
 local CloseOpenPrompt = require(parent.Actions.CloseOpenPrompt)
 
+local FFlagUseSignalsForPublishAssetPrompt = require(parent.Flags.FFlagUseSignalsForPublishAssetPrompt)
+local GetIECPublishPromptStore
+
+if FFlagUseSignalsForPublishAssetPrompt then
+	GetIECPublishPromptStore = require(parent.Stores.GetIECPublishPromptStore)
+else
+	GetIECPublishPromptStore = nil
+end
+
 return function(p)
 	local v = useIsGamepad()
+	local v2
 
-	local v2 = useDispatch()
+	if FFlagUseSignalsForPublishAssetPrompt then
+		v2 = nil
+	else
+		v2 = useDispatch()
+	end
+
 	local function onActivated()
-		v2(CloseOpenPrompt())
+		if FFlagUseSignalsForPublishAssetPrompt then
+			GetIECPublishPromptStore(false).closeOpenPrompt()
+		else
+			v2(CloseOpenPrompt())
+		end
 	end
 	return React.createElement("Frame", {
 		BackgroundTransparency = 1,

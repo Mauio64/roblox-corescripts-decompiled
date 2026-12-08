@@ -38,10 +38,6 @@ local FStringCanAccessTrustedContactsAmpNameSpace = SharedFlags.FStringCanAccess
 local SharedFlags2 = require(parent.SharedFlags)
 local FStringIsVerified18PlusAmpFeature = SharedFlags2.FStringIsVerified18PlusAmpFeature
 
-local SharedFlags3 = require(parent.SharedFlags)
-local FFlagCreateConnectionsHub = SharedFlags3.FFlagCreateConnectionsHub
-local defineFastFlag = game:DefineFastFlag("ConsoleFriendsPageNavigation", false)
-
 local function TextWithIcon(props)
 	return React.createElement(
 		"Frame",
@@ -105,14 +101,7 @@ local function TrustedContactsEducationModal(_)
 
 	local onActivated2 = React.useCallback(function()
 		fireAnalyticsEvent(EventNames.TCEducationManageConnectionsClicked)
-
-		if FFlagCreateConnectionsHub then
-			v.navigate(AppPage.CoHubMyConnections)
-		elseif defineFastFlag then
-			v.navigate(AppPage.ViewFriends)
-		else
-			v.replace(AppPage.ViewFriends)
-		end
+		v.navigate(AppPage.CoHubMyConnections)
 	end, { v })
 
 	local v3 = useLocalization({

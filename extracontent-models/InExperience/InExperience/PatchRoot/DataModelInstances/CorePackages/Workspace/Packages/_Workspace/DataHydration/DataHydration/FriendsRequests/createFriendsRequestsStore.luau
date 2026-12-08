@@ -15,10 +15,19 @@ local LocalUserIdStore = require(parent.LocalUserIdStore)
 local localUserIdStore = LocalUserIdStore.LocalUserIdStore
 local SharedFlags = require(parent.SharedFlags)
 local FFlagShowRequestsInCarouselForAllUsers = SharedFlags.FFlagShowRequestsInCarouselForAllUsers
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagFriendsStoresRealtimeListener = SharedFlags2.FFlagFriendsStoresRealtimeListener
+
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagAddFriendsPageUpdateOnNewFriendshipRequest = SharedFlags3.FFlagAddFriendsPageUpdateOnNewFriendshipRequest
+local SharedFlags4 = require(parent.SharedFlags)
+local FFlagAddFriendsPageKeepAcceptedRequest = SharedFlags4.FFlagAddFriendsPageKeepAcceptedRequest
 
 local Requests = require(script.Parent.Requests)
 require(script.Parent.FriendsRequestsStoreTypes)
 local FriendsStore = require(DataHydration.Friends.FriendsStore)
+local FriendshipNotifications = require(DataHydration.Friends.FriendshipNotifications)
+local EventType = FriendshipNotifications.EventType
 
 local defineFastInt = game:DefineFastInt("FriendsRequestsPageSize", 25)
 
@@ -156,7 +165,7 @@ local function mergeFriendsRequestsPage(p, getFriendRequestsResponse, nextPageCu
 	return p
 end
 
-local function resolveLocalUserId(p) -- 12 equivalent calls inferred from this helper
+local function resolveLocalUserId(p) -- 14 equivalent calls inferred from this helper
 	local currentUserId = localUserIdStore.getCurrentUserId(p)
 
 	if currentUserId ~= "" then
@@ -215,7 +224,13 @@ local function createFriendsRequestsStore()
 
 				updateFriendshipStatusesForPage(getFriendRequestsResponse)
 
-				return mergeFriendsRequestsPage(v2, getFriendRequestsResponse, nextPageCursor)
+				local v3 = v2
+
+				if FFlagFriendsStoresRealtimeListener and v2 then
+					v3 = p.data(false) or v2
+				end
+
+				return mergeFriendsRequestsPage(v3, getFriendRequestsResponse, nextPageCursor)
 			end):catch(function(message)
 				error(message)
 			end)
@@ -244,6 +259,28 @@ local function createFriendsRequestsStore()
 		end
 	})
 
+	local function fetchMoreFriendsRequests(p: string?)
+		local localUserId = resolveLocalUserId(false) -- inferred equivalent call
+		local cachedItem = dataResolver.getCachedItem(localUserId)
+		local data = cachedItem.data(false)
+
+		if
+			data == nil
+			or not data.hasMore
+			or data.nextPageCursor == nil
+			or cachedItem.status(false) == DataStatus.NotReady
+		then
+			return
+		end
+
+		if dataResolver.isRequestInQueueOrInFlight(localUserId) then
+			return
+		end
+
+		stageSessionId(p) -- inferred equivalent call
+		dataResolver.fetchItem(localUserId)
+	end
+
 	local function refetchFriendRequests(p: string?) -- 1 equivalent call inferred from this helper
 		local localUserId = resolveLocalUserId(false) -- inferred equivalent call
 
@@ -256,6 +293,33 @@ local function createFriendsRequestsStore()
 		dataResolver.fetchItem(localUserId)
 	end
 
+	local function getFriendsRequests(data)
+		local localUserId = resolveLocalUserId(false) -- inferred equivalent call
+
+		if data and data.skipFetch then
+			return dataResolver.getCachedItem(localUserId)
+		end
+
+		if data and data.forceFetch then
+			local v2
+
+			if data then
+				v2 = data.sessionId
+			end
+
+			refetchFriendRequests(v2) -- inferred equivalent call
+		end
+
+		local v2
+
+		if data then
+			v2 = data.sessionId
+		end
+
+		stageSessionId(v2) -- inferred equivalent call
+		return dataResolver.getAndFetchItem(localUserId)
+	end
+
 	local function refetchFriendRequestCount() -- 1 equivalent call inferred from this helper
 		dataResolver2.fetchItem(resolveLocalUserId(false)) -- inferred equivalent call
 	end
@@ -264,54 +328,131 @@ local function createFriendsRequestsStore()
 		dataCache3.replaceItem(resolveLocalUserId(false), 0) -- inferred equivalent call
 	end
 
-	return {
-		getFriendsRequests = function(data)
-			local localUserId = resolveLocalUserId(false) -- inferred equivalent call
+	local function removeFriendRequestByUserId(otherUserId)
+		local localUserId = resolveLocalUserId(false) -- inferred equivalent call
+		local data = dataResolver.getCachedItem(localUserId).data(false)
 
-			if data and data.skipFetch then
-				return dataResolver.getCachedItem(localUserId)
+		if data == nil then
+			return
+		end
+
+		local requests = {}
+		local v2 = false
+
+		for _, request in data.requests do
+			if request.id == otherUserId then
+				v2 = true
+			else
+				table.insert(requests, request)
 			end
+		end
 
-			if data and data.forceFetch then
-				local v2
+		if not v2 then
+			return
+		end
 
-				if data then
-					v2 = data.sessionId
+		dataCache.replaceItem(localUserId, {
+			requests = requests,
+			nextPageCursor = data.nextPageCursor,
+			hasMore = data.hasMore
+		})
+	end
+
+	local function appendNewUserId(otherUserId)
+		local id = normalizeId(otherUserId) -- inferred equivalent call
+
+		if not id then
+			return
+		end
+
+		local localUserId = resolveLocalUserId(false) -- inferred equivalent call
+		local data = dataResolver.getCachedItem(localUserId).data(false)
+
+		local v2 = { id = id, isUnseen = true }
+
+		if data == nil then
+			if FFlagShowRequestsInCarouselForAllUsers then
+				local localUserId2 = resolveLocalUserId(false) -- inferred equivalent call
+
+				if not dataResolver.isRequestInQueueOrInFlight(localUserId2) then
+					v = nil
+
+					flag = true
+					dataResolver.fetchItem(localUserId2)
 				end
+			else
+				dataCache.replaceItem(localUserId, {
+					requests = { v2 },
+					nextPageCursor = nil,
+					hasMore = false
+				})
+			end
+		else
+			local requests = { v2 }
 
-				refetchFriendRequests(v2) -- inferred equivalent call
+			for _, request in data.requests do
+				if request.id ~= id then
+					table.insert(requests, request)
+				end
 			end
 
-			local v2
+			dataCache.replaceItem(localUserId, {
+				requests = requests,
+				nextPageCursor = data.nextPageCursor,
+				hasMore = data.hasMore
+			})
+		end
 
-			if data then
-				v2 = data.sessionId
+		FriendsStore.get().UpdateFriendshipStatus(id, Enum.FriendStatus.FriendRequestReceived)
+	end
+
+	local function handleFriendshipNotification(data)
+		local eventType = data.eventType
+		local v2
+
+		if eventType == EventType.Requested then
+			v2 = not data.isLocalUserSender
+		else
+			v2 = false
+		end
+
+		if not v2 and eventType ~= EventType.Declined and eventType ~= EventType.Created then
+			return
+		end
+
+		local localUserId = resolveLocalUserId(false) -- inferred equivalent call
+
+		if v2 then
+			local v3 = dataResolver.getCachedItem(localUserId).data(false) ~= nil
+
+			if FFlagAddFriendsPageUpdateOnNewFriendshipRequest and v3 then
+				appendNewUserId(data.otherUserId)
 			end
+		elseif eventType == EventType.Declined or not FFlagAddFriendsPageKeepAcceptedRequest then
+			removeFriendRequestByUserId(data.otherUserId)
+		end
 
-			stageSessionId(v2) -- inferred equivalent call
-			return dataResolver.getAndFetchItem(localUserId)
-		end,
-		fetchMoreFriendsRequests = function(p: string?)
-			local localUserId = resolveLocalUserId(false) -- inferred equivalent call
-			local cachedItem = dataResolver.getCachedItem(localUserId)
-			local data = cachedItem.data(false)
+		if
+			dataResolver2.isRequestInQueueOrInFlight(localUserId)
+			or dataResolver2.getCachedItem(localUserId).data(false) ~= nil
+		then
+			dataResolver2.refetchItem(localUserId)
+		end
+	end
 
-			if
-				data == nil
-				or not data.hasMore
-				or data.nextPageCursor == nil
-				or cachedItem.status(false) == DataStatus.NotReady
-			then
-				return
-			end
+	local v2
 
-			if dataResolver.isRequestInQueueOrInFlight(localUserId) then
-				return
-			end
+	if FFlagFriendsStoresRealtimeListener then
+		v2 = FriendshipNotifications.observe(function()
+			return resolveLocalUserId(false) -- inferred equivalent call
+		end, handleFriendshipNotification)
+	else
+		v2 = nil
+	end
 
-			stageSessionId(p) -- inferred equivalent call
-			dataResolver.fetchItem(localUserId)
-		end,
+	return {
+		getFriendsRequests = getFriendsRequests,
+		fetchMoreFriendsRequests = fetchMoreFriendsRequests,
 		refetchFriendRequests = refetchFriendRequests,
 		declineAllFriendRequests = function()
 			return Requests.DeclineAllFriendRequests():andThen(function(p)
@@ -327,82 +468,8 @@ local function createFriendsRequestsStore()
 				return p
 			end)
 		end,
-		removeFriendRequestByUserId = function(p)
-			local localUserId = resolveLocalUserId(false) -- inferred equivalent call
-			local data = dataResolver.getCachedItem(localUserId).data(false)
-
-			if data == nil then
-				return
-			end
-
-			local requests = {}
-			local v2 = false
-
-			for _, request in data.requests do
-				if request.id == p then
-					v2 = true
-				else
-					table.insert(requests, request)
-				end
-			end
-
-			if not v2 then
-				return
-			end
-
-			dataCache.replaceItem(localUserId, {
-				requests = requests,
-				nextPageCursor = data.nextPageCursor,
-				hasMore = data.hasMore
-			})
-		end,
-		appendNewUserId = function(p)
-			local id = normalizeId(p) -- inferred equivalent call
-
-			if not id then
-				return
-			end
-
-			local localUserId = resolveLocalUserId(false) -- inferred equivalent call
-			local data = dataResolver.getCachedItem(localUserId).data(false)
-
-			local v2 = { id = id, isUnseen = true }
-
-			if data == nil then
-				if FFlagShowRequestsInCarouselForAllUsers then
-					local localUserId2 = resolveLocalUserId(false) -- inferred equivalent call
-
-					if not dataResolver.isRequestInQueueOrInFlight(localUserId2) then
-						v = nil
-
-						flag = true
-						dataResolver.fetchItem(localUserId2)
-					end
-				else
-					dataCache.replaceItem(localUserId, {
-						requests = { v2 },
-						nextPageCursor = nil,
-						hasMore = false
-					})
-				end
-			else
-				local requests = { v2 }
-
-				for _, request in data.requests do
-					if request.id ~= id then
-						table.insert(requests, request)
-					end
-				end
-
-				dataCache.replaceItem(localUserId, {
-					requests = requests,
-					nextPageCursor = data.nextPageCursor,
-					hasMore = data.hasMore
-				})
-			end
-
-			FriendsStore.get().UpdateFriendshipStatus(id, Enum.FriendStatus.FriendRequestReceived)
-		end,
+		removeFriendRequestByUserId = removeFriendRequestByUserId,
+		appendNewUserId = appendNewUserId,
 		getFriendsRequestCount = function(p)
 			local localUserId = resolveLocalUserId(false) -- inferred equivalent call
 
@@ -444,6 +511,10 @@ local function createFriendsRequestsStore()
 			dataResolver.dispose()
 			dataResolver2.dispose()
 			dataResolver3.dispose()
+
+			if v2 then
+				v2()
+			end
 		end
 	}
 end

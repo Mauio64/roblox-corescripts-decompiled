@@ -37,7 +37,7 @@ local v5 = {
 	isDebugEnabled = false
 }
 
-function LUAUFORGE_MODULE_GLOBALS_hOC_SelectChatMembersContainer(p2)
+function LUAUWEAVE_MODULE_GLOBALS_hXM_SelectChatMembersContainer(p2)
 	local union = Cryo.Dictionary.union(v5, p2)
 	local v6 = GetSelectedUsersStore(false)
 
@@ -123,4 +123,4 @@ function LUAUFORGE_MODULE_GLOBALS_hOC_SelectChatMembersContainer(p2)
 	})
 end
 
-return React.memo(LUAUFORGE_MODULE_GLOBALS_hOC_SelectChatMembersContainer)
+return React.memo(LUAUWEAVE_MODULE_GLOBALS_hXM_SelectChatMembersContainer)

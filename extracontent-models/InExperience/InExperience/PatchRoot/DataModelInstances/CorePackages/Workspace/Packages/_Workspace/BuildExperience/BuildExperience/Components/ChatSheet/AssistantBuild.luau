@@ -3,6 +3,8 @@ local parent = BuildExperience.Parent
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagBuildExperienceInGameShell = SharedFlags.FFlagBuildExperienceInGameShell
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagBuildExperienceInGameShellComposer = SharedFlags2.FFlagBuildExperienceInGameShellComposer
 local Foundation = require(parent.Foundation)
 local React = require(parent.React)
 local SignalsReact = require(parent.SignalsReact)
@@ -61,7 +63,18 @@ local function AssistantBuild(props)
 	local createElement = React.createElement
 	local icon
 
-	if FFlagBuildExperienceInGameShell then
+	if FFlagBuildExperienceInGameShellComposer then
+		icon = { name = IconName.Nebula, variant = 0 }
+		local variant
+
+		if v2 then
+			variant = Foundation.Enums.IconVariant.Filled
+		else
+			variant = Foundation.Enums.IconVariant.Regular
+		end
+
+		icon.variant = variant
+	elseif FFlagBuildExperienceInGameShell then
 		if v2 then
 			icon = IconName.TwoArrowsFromCenter
 		else

@@ -12,6 +12,7 @@ local useGroupsWrapperContext = require("@game/CorePackages/Workspace/Packages/_
 local useGroupsAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Hooks/useGroupsAnalytics")
 local EventNames = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Analytics/EventNames")
 local SearchBarWrapper = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/Groups/Components/GroupsList/SearchBarWrapper")
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/Groups/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
 local function GroupsListToolbar(props)
 	local v5 = useGroupsWrapperContext()
@@ -50,6 +51,7 @@ local function GroupsListToolbar(props)
 				},
 				{
 					Button = React.createElement(button, {
+						testId = fFlagLuaAppAddTestIdsForArrow and "--communities-list-button-create" or nil,
 						text = v7.createGroup,
 						variant = buttonVariant.Standard,
 						size = inputSize.Medium,

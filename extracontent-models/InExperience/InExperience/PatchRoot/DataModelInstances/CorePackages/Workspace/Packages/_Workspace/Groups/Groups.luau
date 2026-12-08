@@ -1,5 +1,8 @@
 local script2 = script
 
+require(script2.Analytics.EventNames)
+require(script2.Common.Types)
+
 return {
 	GroupsInExperienceApp = require(script2.GroupsInExperienceApp),
 	GroupsList = require(script2.Components.GroupsList),
@@ -12,6 +15,9 @@ return {
 	CommunityListRouting = require(script2.CommunityListRouting),
 	getGroupSidebar = function()
 		return require(script2.Common.GroupSidebar)
+	end,
+	getGroupHeader = function()
+		return require(script2.Common.GroupHeader)
 	end,
 	["jest.config"] = script["jest.config"]
 }

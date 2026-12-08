@@ -1,4 +1,4 @@
-local module = require("@luauforge/bundled/foj")
+local module = require("@luauforge/bundled/fwt")
 local Navigation = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/Navigation")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/React")
 local RoactUtils = require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/RoactUtils")

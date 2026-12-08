@@ -1,8 +1,13 @@
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/Foundation")
 local React = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/React")
 
+local FFlagBuildExperienceUnreadService = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceUnreadService")
+
+local statusIndicator = Foundation.StatusIndicator
 local text = Foundation.Text
 local view = Foundation.View
+
+local statusIndicatorVariant = Foundation.Enums.StatusIndicatorVariant
 
 local useTokens = Foundation.Hooks.useTokens
 
@@ -22,6 +27,32 @@ local function BuildTabStrip(props)
 		end
 
 		local id = tab.id
+		local v7 = React.createElement(text, {
+			Text = tab.text,
+			tag = "position-center-center anchor-center-center auto-xy text-label-medium content-emphasis"
+		})
+
+		if FFlagBuildExperienceUnreadService and tab.indicator ~= nil then
+			v7 = React.createElement(
+				view,
+				{
+					tag = "row align-y-center gap-small position-center-center anchor-center-center auto-xy"
+				},
+				{
+					Text = React.createElement(text, {
+						LayoutOrder = 1,
+						Text = tab.text,
+						tag = "auto-xy text-label-medium content-emphasis"
+					}),
+					AttentionDot = React.createElement(statusIndicator, {
+						LayoutOrder = 2,
+						variant = statusIndicatorVariant.Emphasis,
+						testId = `{testId}.Tab.{id}.AttentionDot`
+					})
+				}
+			)
+		end
+
 		children[tostring(id)] = React.createElement(view, {
 			LayoutOrder = k,
 			tag = "fill size-0-1000 auto-y",
@@ -39,12 +70,7 @@ local function BuildTabStrip(props)
 			Text = React.createElement(
 				view,
 				{ tag = "size-full-full padding-x-medium padding-y-small" },
-				{
-					Label = React.createElement(text, {
-						Text = tab.text,
-						tag = "position-center-center anchor-center-center auto-xy text-label-medium content-emphasis"
-					})
-				}
+				{ Label = v7 }
 			)
 		})
 	end

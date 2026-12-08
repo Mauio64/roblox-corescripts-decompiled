@@ -1,1 +1,3 @@
-return (require("@game/CorePackages/Workspace/Packages/_Index/GameModels/GameModels"))
+return require("@game/CoreGui/RobloxGui/Modules/PlayerList/ActionCreator")("ReceivedAllFriends", function()
+	return {}
+end)

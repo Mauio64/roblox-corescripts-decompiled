@@ -9,12 +9,18 @@ require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/
 local fFlagAbuseReportInExpPlayerListV3 = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/SharedFlags").FFlagAbuseReportInExpPlayerListV3
 local fFlagAbuseReportSubmissionTargetV4 = require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/SharedFlags").FFlagAbuseReportSubmissionTargetV4
 
-local v5 = game:DefineFastFlag("AbuseReportSubmissionLegacyChatV5", false)
-	and fFlagAbuseReportSubmissionTargetV4
-	and "&version=5"
-	or fFlagAbuseReportSubmissionTargetV4 and "&version=4"
-	or fFlagAbuseReportInExpPlayerListV3 and "&version=3"
-	or "&version=2"
+local defineFastFlag = game:DefineFastFlag("AbuseReportSubmissionLegacyChatV5", false)
+local v5
+
+if require("@game/CorePackages/Workspace/Packages/_Workspace/GenericAbuseReporting/GenericAbuseReporting/Flags/FFlagAbuseReportListTabsV6") and defineFastFlag and fFlagAbuseReportSubmissionTargetV4 then
+	v5 = "&version=6"
+elseif defineFastFlag and fFlagAbuseReportSubmissionTargetV4 then
+	v5 = "&version=5"
+elseif fFlagAbuseReportSubmissionTargetV4 then
+	v5 = "&version=4"
+else
+	v5 = if fFlagAbuseReportInExpPlayerListV3 then "&version=3" else "&version=2"
+end
 
 return function(callback, p2, items)
 	ArgCheck.assert(p2, "abuseVector is required")

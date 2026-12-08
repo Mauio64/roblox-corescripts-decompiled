@@ -1,5 +1,7 @@
 local HttpService = game:GetService("HttpService")
 
+local FFlagPresenceRefetchTelemetryRequestId = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SharedFlags/FFlagPresenceRefetchTelemetryRequestId")
+
 local SocialLuaAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/SocialLuaAnalytics")
 local LoggingProtocol = require("@game/CorePackages/Workspace/Packages/_Workspace/DataHydration/LoggingProtocol")
 
@@ -51,7 +53,11 @@ local function safeEmit(p2, p3)
 end
 
 return {
-	generateRequestId = function()
+	generateRequestId = function(p2)
+		if FFlagPresenceRefetchTelemetryRequestId and p2 then
+			return string.format("friends-sort-refetch-%s", HttpService:GenerateGUID(false))
+		end
+
 		return string.format("friends-sort-%s", HttpService:GenerateGUID(false))
 	end,
 	getRequestOptions = function(p2)

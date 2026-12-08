@@ -9,35 +9,24 @@ local SignalsReact = require(parent.SignalsReact)
 local View = Foundation.View
 local useSignalState = SignalsReact.useSignalState
 
-local PersonRow = require(PeopleReactView.Components.List.PersonRow)
 local LazyPersonRow = require(PeopleReactView.Components.List.LazyPersonRow)
 
 require(PeopleReactView.Stores.GetScrollingFrameStore)
 
-local service = PeopleService.getService("Flags")
-local getFFlagAddPeoplePageCardLayout = service.GetFFlagAddPeoplePageCardLayout
-local fFlagEnablePeopleListLazyRender = service.FFlagEnablePeopleListLazyRender
+local getFFlagAddPeoplePageCardLayout = PeopleService.getService("Flags").GetFFlagAddPeoplePageCardLayout
 
 local function MemoizedPersonRow(data)
 	return React.useMemo(function()
-		if fFlagEnablePeopleListLazyRender then
-			return (React.createElement(LazyPersonRow, {
-				key = tostring(data.person.UserId),
-				person = data.person,
-				layoutOrder = data.index,
-				scrollingFrameStore = data.scrollingFrameStore
-			}))
-		end
-
-		return (React.createElement(PersonRow, {
+		return (React.createElement(LazyPersonRow, {
 			key = tostring(data.person.UserId),
 			person = data.person,
-			layoutOrder = data.index
+			layoutOrder = data.index,
+			scrollingFrameStore = data.scrollingFrameStore
 		}))
 	end, { data.person.UserId, data.index, data.scrollingFrameStore })
 end
 
-local function buildPersonRows(list, current, current2, p)
+local function buildPersonRows(list, current, current2, scrollingFrameStore)
 	local children = {}
 	local result = {}
 	local v = 0
@@ -74,15 +63,7 @@ local function buildPersonRows(list, current, current2, p)
 				v = math.floor((v + v3) / 2)
 			end
 
-			local userId = item.UserId
-			local createElement = React.createElement
-			local scrollingFrameStore
-
-			if fFlagEnablePeopleListLazyRender then
-				scrollingFrameStore = p
-			end
-
-			children[userId] = createElement(MemoizedPersonRow, {
+			children[item.UserId] = React.createElement(MemoizedPersonRow, {
 				person = item,
 				index = v,
 				scrollingFrameStore = scrollingFrameStore
@@ -104,19 +85,11 @@ local function PeopleList(p)
 	local ref2 = React.useRef({})
 	local ref3 = React.useRef({})
 
-	local current = ref2.current
-	local current2 = ref3.current
-	local v2
-
-	if fFlagEnablePeopleListLazyRender then
-		v2 = p.scrollingFrameStore
-	end
-
-	local personRows, current4 = buildPersonRows(v, current, current2, v2)
+	local personRows, current2 = buildPersonRows(v, ref2.current, ref3.current, p.scrollingFrameStore)
 	ref2.current = personRows
-	ref3.current = current4
+	ref3.current = current2
 
-	local current3 = ref2.current
+	local current = ref2.current
 
 	return React.createElement(View, {
 		tag = "size-full-0 auto-y col gap-small",
@@ -125,12 +98,8 @@ local function PeopleList(p)
 		PeopleList = React.createElement(View, {
 			tag = "size-full-0 col gap-small auto-y",
 			ref = ref
-		}, { current3 })
+		}, { current })
 	})
 end
 
-if service.FFlagPeoplePageRemoveUseMemoElements then
-	return React.memo(PeopleList)
-end
-
-return PeopleList
+return React.memo(PeopleList)

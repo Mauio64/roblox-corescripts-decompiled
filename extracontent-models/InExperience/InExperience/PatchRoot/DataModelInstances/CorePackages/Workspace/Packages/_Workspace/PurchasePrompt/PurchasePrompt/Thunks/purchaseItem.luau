@@ -50,7 +50,7 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow = SharedFlags.FFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow
 
 local SharedFlags2 = require(parent.SharedFlags)
-local FFlagEnablePurchasePayloadInExperienceShop = SharedFlags2.FFlagEnablePurchasePayloadInExperienceShop
+local EngineFeatureEnablePurchasePayload = SharedFlags2.EngineFeatureEnablePurchasePayload
 local SharedFlags3 = require(parent.SharedFlags)
 local FFlagEnableUnifiedPurchaseFlowForDevSubs = SharedFlags3.FFlagEnableUnifiedPurchaseFlowForDevSubs
 local FFlagMockDevSubPurchaseInStudio = require(PurchasePrompt.Flags.FFlagMockDevSubPurchaseInStudio)
@@ -260,7 +260,7 @@ local function purchaseItem()
 
 					local v8
 
-					if FFlagEnablePurchasePayloadInExperienceShop then
+					if EngineFeatureEnablePurchasePayload then
 						local purchasePayload = state2.productPayload and state2.productPayload.purchasePayload
 						v8 = mergeOfferIdsIntoPurchasePayload(purchasePayload, v6)
 					end
@@ -269,7 +269,7 @@ local function purchaseItem()
 						timedOptionDays = nil
 					end
 
-					if not FFlagEnablePurchasePayloadInExperienceShop then
+					if not EngineFeatureEnablePurchasePayload then
 						v8 = nil
 					end
 

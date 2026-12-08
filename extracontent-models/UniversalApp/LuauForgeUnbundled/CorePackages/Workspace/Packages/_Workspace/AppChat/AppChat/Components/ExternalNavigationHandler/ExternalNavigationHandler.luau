@@ -7,7 +7,7 @@ local useEffect = React.useEffect
 local useRef = React.useRef
 local usePrevious = RoactUtils.Hooks.usePrevious
 
-function LUAUFORGE_MODULE_GLOBALS_hQx_ExternalNavigationHandler(data): nil
+function LUAUWEAVE_MODULE_GLOBALS_hZT_ExternalNavigationHandler(data): nil
 	local v5 = useRef({})
 
 	local function fn()
@@ -62,4 +62,4 @@ function LUAUFORGE_MODULE_GLOBALS_hQx_ExternalNavigationHandler(data): nil
 	return nil
 end
 
-return memo(LUAUFORGE_MODULE_GLOBALS_hQx_ExternalNavigationHandler)
+return memo(LUAUWEAVE_MODULE_GLOBALS_hZT_ExternalNavigationHandler)

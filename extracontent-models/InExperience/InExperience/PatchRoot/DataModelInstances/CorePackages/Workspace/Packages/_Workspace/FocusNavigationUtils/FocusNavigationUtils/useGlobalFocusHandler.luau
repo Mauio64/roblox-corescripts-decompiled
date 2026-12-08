@@ -23,6 +23,7 @@ local FocusNavigableSurfaceIdentifierEnum = require(FocusNavigationUtils.FocusNa
 local useAutoFocus = require(FocusNavigationUtils.useAutoFocus)
 local useDescendantHasFocus = require(FocusNavigationUtils.useDescendantHasFocus)
 local useAnyDescendantHasFocus = require(FocusNavigationUtils.useAnyDescendantHasFocus)
+local isFocusInContainer = require(FocusNavigationUtils.isFocusInContainer)
 local GlobalFocusTelemetry = require(FocusNavigationUtils.GlobalFocusTelemetry)
 local RoactUtils = require(parent.RoactUtils)
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
@@ -38,6 +39,7 @@ local FFlagSearchAllRegistryEntriesForAutoFocus = SharedFlags.FFlagSearchAllRegi
 local FFlagFixGlobalFocusPriority = require(script.Parent.FFlagFixGlobalFocusPriority)
 
 local FFlagGamepadDisconnectAutoFocusSuppression = require(script.Parent.Flags.FFlagGamepadDisconnectAutoFocusSuppression)
+local FFlagFixStaleGlobalFocus = SharedFlags.FFlagFixStaleGlobalFocus
 
 local set = {
 	[Enum.UserInputType.MouseButton1] = true,
@@ -167,8 +169,15 @@ local function useGlobalFocusHandler(flag: boolean?)
 	local ref3 = React.useRef(index)
 	React.useEffect(function()
 		if v3 and ref3.current ~= nil and index ~= nil and ref3.current < index then
-			ref3.current = index
+			if not FFlagFixStaleGlobalFocus then
+				ref3.current = index
+			end
+
 			v2(nil)
+		end
+
+		if FFlagFixStaleGlobalFocus then
+			ref3.current = index
 		end
 	end, { index, v3 })
 
@@ -385,12 +394,18 @@ local function useGlobalFocusHandler(flag: boolean?)
 	end
 
 	local ref6 = React.useRef(current2)
-	local v27 = (moderationOverlay and not v17 or centralOverlay and not v16 or contextualMenu and not v18 or popUp and not v19 or peekView and not v23 or FFlagEnableDrawerFocusNav and v6 and not v25 or routerView and not v14 or subRouterView and not v21 or globalNavBar and not v13 or searchBar and not v20 or auxiliaryView and not v22)
-		and true
-		or FFlagAppIaHomeSubTab and headerView and not v24 and true
-		or false
+	local v27
 
-	if FFlagFixGlobalFocusPriority then
+	if FFlagFixStaleGlobalFocus then
+		v27 = nil
+	else
+		v27 = (moderationOverlay and not v17 or centralOverlay and not v16 or contextualMenu and not v18 or popUp and not v19 or peekView and not v23 or FFlagEnableDrawerFocusNav and v6 and not v25 or routerView and not v14 or subRouterView and not v21 or globalNavBar and not v13 or searchBar and not v20 or auxiliaryView and not v22)
+			and true
+			or FFlagAppIaHomeSubTab and headerView and not v24 and true
+			or false
+	end
+
+	if not FFlagFixStaleGlobalFocus and FFlagFixGlobalFocusPriority then
 		if moderationOverlay then
 			v27 = not v17
 		elseif centralOverlay then
@@ -421,7 +436,19 @@ local function useGlobalFocusHandler(flag: boolean?)
 	end
 
 	React.useEffect(function()
-		if v4 == Responsive.Input.Directional and ref6.current ~= current2 and not flag and v27 then
+		local v28 = v27
+
+		if FFlagFixStaleGlobalFocus then
+			local v29 = current2[1]
+
+			if v29 == nil then
+				v28 = false
+			else
+				v28 = not isFocusInContainer(v29)
+			end
+		end
+
+		if v4 == Responsive.Input.Directional and ref6.current ~= current2 and not flag and v28 then
 			v2(nil)
 		end
 

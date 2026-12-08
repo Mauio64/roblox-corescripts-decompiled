@@ -108,50 +108,6 @@ local function toAnswerQuestions(rawInput)
 	return nil
 end
 
-local function extractQuestionsFromToolCall(toolCall)
-	local v6 = toAnswerQuestions(toolCall.rawInput)
-
-	if v6 == nil then
-		return nil
-	end
-
-	local kind = toolCall.kind
-	local v7 = typeof(kind) == "string" and string.lower(kind) == "ask_user"
-
-	if v7 then
-		return v6
-	end
-
-	local title = toolCall.title
-	local v8 = typeof(title) == "string" and string.lower(title) == "ask_user"
-
-	if v8 then
-		return v6
-	end
-
-	local rawInput = toolCall.rawInput
-
-	if typeof(rawInput) ~= "table" then
-		return nil
-	end
-
-	local name = rawInput.name
-	local v9 = typeof(name) == "string" and string.lower(name) == "ask_user"
-
-	if v9 then
-		return v6
-	end
-
-	local toolName = rawInput.toolName
-	local v10 = typeof(toolName) == "string" and string.lower(toolName) == "ask_user"
-
-	if not v10 then
-		return nil
-	end
-
-	return v6
-end
-
 local function decodePersistedToolResultText(p2)
 	local success, result = pcall(HttpService.JSONDecode, HttpService, p2)
 
@@ -441,7 +397,80 @@ return {
 		}
 	},
 	CANCELLATION_TEXT = "User cancelled answering the question",
-	extractQuestionsFromToolCall = extractQuestionsFromToolCall,
+	toolCallLooksLikeAskUser = function(data)
+		local kind = data.kind
+		local v6 = typeof(kind) == "string" and string.lower(kind) == "ask_user"
+
+		if v6 then
+			return true
+		end
+
+		local title = data.title
+		local v7 = typeof(title) == "string" and string.lower(title) == "ask_user"
+
+		if v7 then
+			return true
+		end
+
+		local rawInput = data.rawInput
+
+		if typeof(rawInput) ~= "table" then
+			return false
+		end
+
+		local name = rawInput.name
+		local v8 = typeof(name) == "string" and string.lower(name) == "ask_user"
+
+		if v8 then
+			return v8
+		end
+
+		local toolName = rawInput.toolName
+		v8 = typeof(toolName) == "string" and string.lower(toolName) == "ask_user"
+		return v8
+	end,
+	extractQuestionsFromToolCall = function(data)
+		local v6 = toAnswerQuestions(data.rawInput)
+
+		if v6 == nil then
+			return nil
+		end
+
+		local kind = data.kind
+		local v7 = typeof(kind) == "string" and string.lower(kind) == "ask_user"
+		local v8
+
+		if v7 then
+			v8 = true
+		else
+			local title = data.title
+			local v9 = typeof(title) == "string" and string.lower(title) == "ask_user"
+
+			if v9 then
+				v8 = true
+			else
+				local rawInput = data.rawInput
+
+				if typeof(rawInput) == "table" then
+					local name = rawInput.name
+					v8 = typeof(name) == "string" and string.lower(name) == "ask_user"
+
+					if not v8 then
+						local toolName = rawInput.toolName
+						v8 = typeof(toolName) == "string" and string.lower(toolName) == "ask_user"
+					end
+				else
+					v8 = false
+				end
+			end
+		end
+
+		if v8 then
+			return v6
+		end
+
+		return nil
+	end,
 	findQuestionsInTurnState = function(p2, p3)
 		local v6 = {}
 
@@ -462,7 +491,44 @@ return {
 				continue
 			end
 
-			local v8 = extractQuestionsFromToolCall(toolCall)
+			local v8 = toAnswerQuestions(toolCall.rawInput)
+
+			if v8 == nil then
+				v8 = nil
+			else
+				local kind = toolCall.kind
+				local v9 = typeof(kind) == "string" and string.lower(kind) == "ask_user"
+				local v10
+
+				if v9 then
+					v10 = true
+				else
+					local title = toolCall.title
+					local v11 = typeof(title) == "string" and string.lower(title) == "ask_user"
+
+					if v11 then
+						v10 = true
+					else
+						local rawInput = toolCall.rawInput
+
+						if typeof(rawInput) == "table" then
+							local name = rawInput.name
+							v10 = typeof(name) == "string" and string.lower(name) == "ask_user"
+
+							if not v10 then
+								local toolName = rawInput.toolName
+								v10 = typeof(toolName) == "string" and string.lower(toolName) == "ask_user"
+							end
+						else
+							v10 = false
+						end
+					end
+				end
+
+				if not v10 then
+					v8 = nil
+				end
+			end
 
 			if v8 ~= nil then
 				return v8, v7, toolCall.rawInput, toolCall.turnId, toolCall.referenceId
@@ -487,7 +553,45 @@ return {
 
 		for k, v7 in v6 do
 			local toolCall = p2.toolCalls[v7]
-			local v8 = extractQuestionsFromToolCall(toolCall)
+			local v8 = toAnswerQuestions(toolCall.rawInput)
+
+			if v8 == nil then
+				v8 = nil
+			else
+				local kind = toolCall.kind
+				local v9 = typeof(kind) == "string" and string.lower(kind) == "ask_user"
+				local v10
+
+				if v9 then
+					v10 = true
+				else
+					local title = toolCall.title
+					local v11 = typeof(title) == "string" and string.lower(title) == "ask_user"
+
+					if v11 then
+						v10 = true
+					else
+						local rawInput = toolCall.rawInput
+
+						if typeof(rawInput) == "table" then
+							local name = rawInput.name
+							v10 = typeof(name) == "string" and string.lower(name) == "ask_user"
+
+							if not v10 then
+								local toolName = rawInput.toolName
+								v10 = typeof(toolName) == "string" and string.lower(toolName) == "ask_user"
+							end
+						else
+							v10 = false
+						end
+					end
+				end
+
+				if not v10 then
+					v8 = nil
+				end
+			end
+
 			local persistedToolResultText = getPersistedToolResultText(toolCall)
 
 			if not (v8 ~= nil and persistedToolResultText ~= nil) then

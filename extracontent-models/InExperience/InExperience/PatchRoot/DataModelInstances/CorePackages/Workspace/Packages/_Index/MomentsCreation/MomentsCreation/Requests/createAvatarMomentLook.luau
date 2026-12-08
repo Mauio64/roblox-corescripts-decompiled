@@ -4,6 +4,8 @@ local parent = script:FindFirstAncestor("MomentsCreation").Parent
 
 local Http = require(parent.Http)
 local HttpClient = require(parent.HttpClient)
+local SharedFlags = require(parent.SharedFlags)
+local FFlagMomentsAvatarLookPublishErrors = SharedFlags.FFlagMomentsAvatarLookPublishErrors
 
 local url = Http.Url.APIS_URL .. "look-api/v1/avatar-moments/create"
 
@@ -43,14 +45,21 @@ local function createAvatarMomentLook(body, p)
 				v = typeof(v) ~= "buffer" and "" or buffer.tostring(v)
 			end
 
+			local outfitId = nil
+			local errorCode = nil
 			local success, result = pcall(HttpService.JSONDecode, HttpService, v)
-			local outfitId
 
-			if success and type(result) == "table" and type(result.outfitId) == "number" then
-				outfitId = result.outfitId
+			if success and type(result) == "table" then
+				if type(result.outfitId) == "number" then
+					outfitId = result.outfitId
+				end
+
+				if FFlagMomentsAvatarLookPublishErrors and type(result.errorCode) == "number" then
+					errorCode = result.errorCode
+				end
 			end
 
-			return { statusCode = p2.statusCode, outfitId = outfitId }
+			return { statusCode = p2.statusCode, outfitId = outfitId, errorCode = errorCode }
 		end
 	})
 

@@ -25,6 +25,8 @@ local SquadComponentAccessWrapper = require(parent.Squads.SquadComponentAccessWr
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
+local FFlagFriendsCallingDebugTraceLua = require(parent.FriendsCalling.FFlagFriendsCallingDebugTraceLua)
+local FriendsCallingTelemetrySurface = require(parent.FriendsCalling.FriendsCallingTelemetrySurface)
 local useIsCallButtonEligible
 
 if FFlagFriendsCallingClientGate_DEV then
@@ -119,7 +121,13 @@ local function ChatConversationTopBar(p)
 				return
 			end
 
-			startConversationCall(conversationId)
+			local v5
+
+			if FFlagFriendsCallingDebugTraceLua then
+				v5 = FriendsCallingTelemetrySurface.ChatConversationTopBar
+			end
+
+			startConversationCall(conversationId, v5)
 		end, { conversationId })
 	end
 

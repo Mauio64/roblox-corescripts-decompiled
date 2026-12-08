@@ -1,16 +1,19 @@
-local formatted = `{require("@luauforge/deferred/esZ").UrlBase.APIS}/school-verification-api/v1/school-verification`
+require("@luauforge/deferred/esI")
 
-return {
-	email = `{formatted}/email`,
-	next = `{formatted}/next`,
-	emailOtp = `{formatted}/email/otp`,
-	otpResend = `{formatted}/otp/resend`,
-	school = `{formatted}/school?includeRewardInfo=true`,
-	roles = `{formatted}/roles`,
-	members = `{formatted}/members`,
-	leave = `{formatted}/leave`,
-	shareLink = `{formatted}/share-link`,
-	recordAttempt = `{formatted}/record-attempt`,
-	inviteCandidates = `{formatted}/invite-candidates`,
-	invite = `{formatted}/invite`
-}
+return function(items)
+	local experienceIdSet = {}
+	local experienceIds = {}
+
+	for k, item in pairs(items) do
+		local experienceId = tostring(item.experienceContext.experienceId)
+
+		if experienceIdSet[experienceId] then
+			continue
+		end
+
+		table.insert(experienceIds, experienceId)
+		experienceIdSet[experienceId] = true
+	end
+
+	return experienceIds
+end

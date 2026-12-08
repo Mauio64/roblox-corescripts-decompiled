@@ -29,8 +29,6 @@ local SharedFlags = require(parent.SharedFlags)
 local FFlagMoveInExperienceModeToEditProfile = SharedFlags.FFlagMoveInExperienceModeToEditProfile
 
 local Enums2 = require(parent.EditProfile.Enums)
-local SharedFlags2 = require(parent.SharedFlags)
-local FFlagAddPlatformNameToProfileHeader = SharedFlags2.FFlagAddPlatformNameToProfileHeader
 
 local UserProfiles = require(parent.UserProfiles)
 local useUserProfilesFetch = UserProfiles.Hooks.useUserProfilesFetch
@@ -53,19 +51,16 @@ local function UserProfileHeaderContainer(p)
 	local v5 = useProfileJsonComponent(Enums.Components.UserProfileHeader)
 
 	local platformName = nil
+	local v6 = useUserProfilesFetch({
+		userIds = { profileId },
+		query = UserProfiles.Queries.userProfilesDisplayUserPlatformNamesByUserIds
+	})
 
-	if FFlagAddPlatformNameToProfileHeader then
-		local v6 = useUserProfilesFetch({
-			userIds = { profileId },
-			query = UserProfiles.Queries.userProfilesDisplayUserPlatformNamesByUserIds
-		})
+	if v6.data then
+		local platformNameFromId = UserProfiles.Selectors.getPlatformNameFromId(v6.data, profileId)
 
-		if v6.data then
-			local platformNameFromId = UserProfiles.Selectors.getPlatformNameFromId(v6.data, profileId)
-
-			if platformNameFromId and platformNameFromId ~= "" then
-				platformName = platformNameFromId
-			end
+		if platformNameFromId and platformNameFromId ~= "" then
+			platformName = platformNameFromId
 		end
 	end
 
@@ -123,7 +118,7 @@ local function UserProfileHeaderContainer(p)
 	end
 
 	local createElement = React.createElement
-	local v6 = {
+	local v7 = {
 		userThumbnail = rbxthumbWithTypeSizeAndOptions,
 		layoutOrder = p.layoutOrder,
 		userId = tonumber(profileId),
@@ -144,37 +139,32 @@ local function UserProfileHeaderContainer(p)
 		openEditName = nil
 	end
 
-	v6.openEditName = openEditName
+	v7.openEditName = openEditName
 	local primaryName = v5.names.primaryName or ""
 
 	local _profileUserNickname = v.profileUserNickname
 
-	v6.primaryName = primaryName
-	v6.username = v5.names.username
-	v6.isPremium = v5.isPremium
-	v6.isVerified = v5.isVerified
-	v6.isRobloxAdmin = v5.isRobloxAdmin
-	v6.isEdited = v5.editName and v5.editName.isEdited
+	v7.primaryName = primaryName
+	v7.username = v5.names.username
+	v7.isPremium = v5.isPremium
+	v7.isVerified = v5.isVerified
+	v7.isRobloxAdmin = v5.isRobloxAdmin
+	v7.isEdited = v5.editName and v5.editName.isEdited
 
 	if FFlagMoveInExperienceModeToEditProfile then
 		shouldDisplayUserProfileSettings = nil
 	end
 
-	v6.shouldDisplayUserProfileSettings = shouldDisplayUserProfileSettings
+	v7.shouldDisplayUserProfileSettings = shouldDisplayUserProfileSettings
 
 	if FFlagMoveInExperienceModeToEditProfile then
 		isInExperienceNameEnabled = nil
 	end
 
-	v6.isInExperienceNameEnabled = isInExperienceNameEnabled
-	v6.shouldDisplayCounts = shouldDisplayCounts
-
-	if not FFlagAddPlatformNameToProfileHeader then
-		platformName = nil
-	end
-
-	v6.platformName = platformName
-	return createElement(UserProfileHeader, v6)
+	v7.isInExperienceNameEnabled = isInExperienceNameEnabled
+	v7.shouldDisplayCounts = shouldDisplayCounts
+	v7.platformName = platformName
+	return createElement(UserProfileHeader, v7)
 end
 
 return UserProfileHeaderContainer

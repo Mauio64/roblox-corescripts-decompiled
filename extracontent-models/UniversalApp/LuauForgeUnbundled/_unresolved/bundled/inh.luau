@@ -1,1 +1,3 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/ShareSheet/ShareSheet"))
+return require("@luauforge/bundled/ind").makeActionCreator("CrossPlaySetPrivileges", function(p2)
+	return { privileges = p2 }
+end)

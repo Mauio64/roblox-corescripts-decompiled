@@ -2,7 +2,6 @@ local SocialExperienceJoin = script:FindFirstAncestor("SocialExperienceJoin")
 local parent = SocialExperienceJoin.Parent
 
 local GameLaunch = require(parent.GameLaunch)
-local LuaSocialLibrariesDeps = require(parent.LuaSocialLibrariesDeps)
 local NavigationRodux = require(parent.NavigationRodux)
 local Promise = require(parent.Promise)
 local React = require(parent.React)
@@ -51,7 +50,6 @@ end
 local AppGame = RoactServiceTags.AppGame
 
 local useLocalUserId = RobloxAppHooks.useLocalUserId
-local getDeepValue = LuaSocialLibrariesDeps.SocialLibraries.config({}).Dictionary.getDeepValue
 
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagProfilePlatformImproveGameDetailsAnalytics = SharedFlags2.FFlagProfilePlatformImproveGameDetailsAnalytics
@@ -60,15 +58,8 @@ local FFlagGameJoinCardSourceAttribution = SharedFlags3.FFlagGameJoinCardSourceA
 local SharedFlags4 = require(parent.SharedFlags)
 local FFlagJoinabilityCTARefactor = SharedFlags4.FFlagJoinabilityCTARefactor
 
-local FFlagSocialExperienceJoinPresenceStoreMigration = require(SocialExperienceJoin.Flags.FFlagSocialExperienceJoinPresenceStoreMigration)
-local useGetPresenceByUserId
-
-if FFlagSocialExperienceJoinPresenceStoreMigration then
-	local FriendsCommon = require(parent.FriendsCommon)
-	useGetPresenceByUserId = FriendsCommon.Hooks.useGetPresenceByUserId
-else
-	useGetPresenceByUserId = nil
-end
+local FriendsCommon = require(parent.FriendsCommon)
+local useGetPresenceByUserId = FriendsCommon.Hooks.useGetPresenceByUserId
 
 local CentralOverlay = require(parent.CentralOverlay)
 local SetCentralOverlay = CentralOverlay.Actions.SetCentralOverlay
@@ -89,24 +80,11 @@ return function(p: string, data)
 		return initializeSocialExperienceJoinAnalytics(data.analyticProps)
 	end, {})
 	local uid = useLocalUserId()
-	local v6
 
-	if FFlagSocialExperienceJoinPresenceStoreMigration then
-		v6 = useGetPresenceByUserId(p, v)
-	else
-		v6 = nil
-	end
+	local v6 = useGetPresenceByUserId(p, v)
 
 	local v7 = useSelector(function(p2)
-		local v7
-
-		if data.presence then
-			v7 = data.presence
-		elseif FFlagSocialExperienceJoinPresenceStoreMigration then
-			v7 = v6
-		else
-			v7 = getDeepValue(p2, `{Constants.RODUX_KEY}.Presence.byUserId.{p}`)
-		end
+		local v7 = if data.presence then data.presence else v6
 
 		local universeId = not (v7 and v7.universeId) and "" or tostring(v7.universeId)
 		local isLoading

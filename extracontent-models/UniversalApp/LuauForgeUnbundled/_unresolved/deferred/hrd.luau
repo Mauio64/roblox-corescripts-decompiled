@@ -1,116 +1,119 @@
 local CorePackages = game:GetService("CorePackages")
 
-local NotificationService = game:GetService("NotificationService")
-
-local Cryo = require(CorePackages.Packages.Cryo)
-local t = require(CorePackages.Packages.t)
-local withLocalization = require("@game/CorePackages/Workspace/Packages/Localization").withLocalization
-
 local Roact = require(CorePackages.Packages.Roact)
-local UIBlox = require(CorePackages.Packages.UIBlox)
+local RoactRodux = require(CorePackages.Packages.RoactRodux)
+local t = require(CorePackages.Packages.t)
+local tutils = require(CorePackages.Packages.tutils)
+local avatarScreen = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Enums.AvatarScreen
+local fFlagAXUseSignalsForLayeredClothingCurrentSort = require("@game/CorePackages/Workspace/Packages/AvatarExperienceFlags").FFlagAXUseSignalsForLayeredClothingCurrentSort
+local getLayeredClothingCurrentSortStore
 
-local images = UIBlox.App.ImageSet.Images
-local module = require("@luauforge/deferred/hqZ")
-local module2 = require("@luauforge/deferred/hra")
+if fFlagAXUseSignalsForLayeredClothingCurrentSort then
+	getLayeredClothingCurrentSortStore = require("@game/CorePackages/Workspace/Packages/AvatarExperienceCommon").Stores.getLayeredClothingCurrentSortStore
+else
+	getLayeredClothingCurrentSortStore = nil
+end
 
-local iconsmenuprofilepicture_large = images["icons/menu/profilepicture_large"]
+local module = require("@luauforge/bundled/eoO")
+local module2 = require("@luauforge/bundled/eoQ")
 
-local vector2 = Vector2.new(40, 0)
-local vector2_2 = Vector2.new(0, 0)
-
-local vector2_3 = Vector2.new(382 - vector2.X, 340)
-local vector2_4 = Vector2.new(228 - vector2_2.X, 360)
-
-local extended = Roact.PureComponent:extend("ProfilePictureEditorPageButton")
+local extended = Roact.PureComponent:extend("LayeredClothingSortHandler")
 
 extended.validateProps = t.strictInterface({
-	transparencyModifier = t.number,
-	NextSelectionLeft = t.optional(t.table),
-	NextSelectionRight = t.optional(t.table),
-	NextSelectionUp = t.optional(t.table),
-	NextSelectionDown = t.optional(t.table),
-	onActivated = t.callback,
-	forwardRef = t.optional(t.table)
+	avatarRoute = t.table,
+	tryOnItems = t.table,
+	currentSort = t.optional(t.table),
+	clearCurrentSort = t.callback,
+	clearRemovedItems = t.callback
 })
 
-extended.defaultProps = { transparencyModifier = 0 }
-
-function extended.init(object)
-	object:setState({
-		style = string.lower(NotificationService.SelectedTheme)
-	})
+function extended.render(p2): nil
+	return nil
 end
 
-function extended:render()
-	return withLocalization({
-		ppeButtonText = "Feature.Avatar.Action.EditProfilePicture"
-	})(function(p2)
-		return self:renderWithProviders(p2)
-	end)
+local function hasSameKeys(items, p2): boolean
+	local count = 0
+
+	for k in items do
+		count += 1
+
+		if p2[k] == nil then
+			return false
+		end
+	end
+
+	return count == tutils.fieldCount(p2)
 end
 
-function extended:renderWithProviders(p3)
-	local transparencyModifier = self.props.transparencyModifier
-	local nextSelectionLeft = self.props.NextSelectionLeft
-	local nextSelectionRight = self.props.NextSelectionRight
-	local nextSelectionUp = self.props.NextSelectionUp
-	local nextSelectionDown = self.props.NextSelectionDown
-	local forwardRef = self.props.forwardRef
-	local v5 = self.state.style == "dark" and "rbxasset://textures/AvatarEditorImages/AvatarEditor.png"
-		or "rbxasset://textures/AvatarEditorImages/AvatarEditor_LightTheme.png"
+function extended:didSwitchTryOn(p3): boolean
+	local tryOnItems = p3.tryOnItems
+	local tryOnItems2 = self.props.tryOnItems
+	local count = 0
+	local flag = true
+	local v5
 
-	return Roact.createElement(module, {
-		Size = UDim2.new(1, 0, 1, 0),
-		backgroundImage = v5,
-		icon = iconsmenuprofilepicture_large,
-		text = p3.ppeButtonText,
-		transparencyModifier = transparencyModifier,
-		ignoreThumbnail = true,
-		iconBeforeText = true,
-		NextSelectionLeft = nextSelectionLeft,
-		NextSelectionRight = nextSelectionRight,
-		NextSelectionUp = nextSelectionUp,
-		NextSelectionDown = nextSelectionDown,
-		[Roact.Ref] = forwardRef,
-		extraThumbnails = {
-			{
-				side = module2.Left,
-				image = "rbxasset://textures/ui/AvatarExperience/Avatar1_PPEButton.png",
-				imageRectSize = vector2_3,
-				imageRectOffset = vector2,
-				paddingTopScale = 0.04,
-				paddingBottomScale = 0,
-				paddingSideScale = 0.02
-			},
-			{
-				side = module2.Right,
-				image = "rbxasset://textures/ui/AvatarExperience/Avatar2_PPEButton.png",
-				imageRectSize = vector2_4,
-				imageRectOffset = vector2_2,
-				paddingTopScale = 0.04,
-				paddingBottomScale = 0,
-				paddingSideScale = 0.04
-			}
-		},
-		onActivated = self.props.onActivated
-	})
+	for k in tryOnItems do
+		count += 1
+
+		if tryOnItems2[k] == nil then
+			v5 = false
+			flag = false
+			break
+		end
+	end
+
+	if flag then
+		v5 = count == tutils.fieldCount(tryOnItems2)
+	end
+
+	return not v5
 end
 
-function extended:didMount()
-	self.themeChangedConn = NotificationService:GetPropertyChangedSignal("SelectedTheme"):Connect(function()
-		self:setState({
-			style = string.lower(NotificationService.SelectedTheme)
-		})
-	end)
-end
+function extended:didUpdate(p2)
+	local name = self.props.avatarRoute.opaque.name
+	local name2 = p2.avatarRoute.opaque.name
+	local didSwitchTryOn = self:didSwitchTryOn(p2)
+	local v5
 
-function extended:willUnmount()
-	if self.themeChangedConn then
-		self.themeChangedConn:Disconnect()
-		self.themeChangedConn = nil
+	if fFlagAXUseSignalsForLayeredClothingCurrentSort then
+		v5 = getLayeredClothingCurrentSortStore(false).getOrderedList(false)
+	else
+		v5 = self.props.currentSort
+	end
+
+	if name ~= avatarScreen.LayeredClothingSort and didSwitchTryOn and #v5 > 0 then
+		self.props.clearCurrentSort()
+	end
+
+	if name ~= name2 and name2 == avatarScreen.LayeredClothingSort then
+		self.props.clearRemovedItems()
 	end
 end
 
-return Roact.forwardRef(function(p2, p3)
-	return Roact.createElement(extended, Cryo.Dictionary.join(p2, { forwardRef = p3 }))
-end)
+return (RoactRodux.connect(function(p2, p3)
+	local v5 = {
+		tryOnItems = p2.AvatarExperience.AvatarScene.OutfitTryOn.TryOnItems,
+		currentSort = 0
+	}
+
+	local v6 = if not fFlagAXUseSignalsForLayeredClothingCurrentSort then p2.AvatarExperience.LayeredClothingSort.CurrentSort.OrderedList else nil
+	v5.currentSort = v6
+	return v5
+end, function(callback)
+	return {
+		clearCurrentSort = function()
+			if fFlagAXUseSignalsForLayeredClothingCurrentSort then
+				getLayeredClothingCurrentSortStore(false).clearCurrentSort()
+			else
+				callback(module())
+			end
+		end,
+		clearRemovedItems = function()
+			if fFlagAXUseSignalsForLayeredClothingCurrentSort then
+				getLayeredClothingCurrentSortStore(false).clearRemovedItems()
+			else
+				callback(module2())
+			end
+		end
+	}
+end)(extended))

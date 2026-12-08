@@ -29,6 +29,7 @@ local FFlagExpChatDictationStopOnSafetyIntervention = SharedFlags.FFlagExpChatDi
 local FFlagEnableRetryForLinkingProtocolFetch = SharedFlags.FFlagEnableRetryForLinkingProtocolFetch
 local FIntLinkingProtocolFetchRetries = SharedFlags.FIntLinkingProtocolFetchRetries
 local FIntLinkingProtocolFetchTimeoutMS = SharedFlags.FIntLinkingProtocolFetchTimeoutMS
+local FFlagDictationTranscriptionFinished = SharedFlags.FFlagDictationTranscriptionFinished
 local GetFFlagTextChatEnableUniverseChatTabs = ExpChatShared.Flags.GetFFlagTextChatEnableUniverseChatTabs
 local FFlagExpChatDictationFTUX = require(ExpChat.Flags.FFlagExpChatDictationFTUX)
 local FFlagExpChatDictationU13PolicyToast = require(ExpChat.Flags.FFlagExpChatDictationU13PolicyToast)
@@ -264,7 +265,7 @@ local function useDictationInputBar(data)
 		GetMessagesStore(false).addSystemMessage(p, systemMessageChannelName, "Roblox.Dictation.Error", nil, true)
 	end, { data.targetTextChannel, data.isGlobalChatTabActive })
 
-	local onError = React.useCallback(function(current, p)
+	local onError = React.useCallback(function(current, p, p2: string?)
 		ref.current = false
 
 		if p == dictationErrorReason.PermissionDenied then
@@ -315,7 +316,11 @@ local function useDictationInputBar(data)
 
 			SetUIBloxToast(v12)
 		else
-			v3.logTranscriptionFailed(current)
+			if FFlagDictationTranscriptionFinished then
+				v3.logTranscriptionFailed(current, p2)
+			else
+				v3.logTranscriptionFailed(current)
+			end
 
 			if p == dictationErrorReason.LanguageUnsupported then
 				v11(v9)

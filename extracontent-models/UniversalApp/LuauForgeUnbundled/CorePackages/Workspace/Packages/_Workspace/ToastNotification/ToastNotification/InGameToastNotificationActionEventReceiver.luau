@@ -10,6 +10,10 @@ local Logger = require("@game/CorePackages/Workspace/Packages/_Workspace/ToastNo
 
 local FFlagEnablePresenceOnlineInviteReceiver = require("@game/CorePackages/Workspace/Packages/_Workspace/ToastNotification/ToastNotification/Flags/FFlagEnablePresenceOnlineInviteReceiver")
 
+local FFlagToastFriendRequestActionWithoutPlayer = require("@game/CorePackages/Workspace/Packages/_Workspace/ToastNotification/ToastNotification/Flags/FFlagToastFriendRequestActionWithoutPlayer")
+local respondToFriendRequest = require("@game/CorePackages/Workspace/Packages/_Workspace/ToastNotification/ToastNotification/Requests/respondToFriendRequest")
+local logFriendRequestToastAction = require("@game/CorePackages/Workspace/Packages/_Workspace/ToastNotification/ToastNotification/analytics/logFriendRequestToastAction")
+
 local useProperty = GuiObjectUtils.useProperty
 
 local messageId = MessageBusService:GetMessageId("ToastNotifications", "PresenceOnlineToast")
@@ -33,8 +37,22 @@ local function InGameToastNotificationActionEventReceiver()
 
 					if senderUserId and v5 then
 						local playerByUserId = Players:GetPlayerByUserId((tonumber(senderUserId)))
+						local eventName = data.visualItem.eventName
 
-						if data.visualItem.eventName == "AcceptFriend" then
+						if
+							FFlagToastFriendRequestActionWithoutPlayer
+							and not playerByUserId
+							and (eventName == "AcceptFriend" or eventName == "IgnoreFriend")
+						then
+							local v7 = eventName == "AcceptFriend" and "accept" or "decline"
+
+							respondToFriendRequest(senderUserId, v7 == "accept"):andThen(function()
+								logFriendRequestToastAction(v7, "success")
+							end):catch(function(p2)
+								Logger:warning(`Friend request toast {v7} failed: {tostring(p2)}`)
+								logFriendRequestToastAction(v7, "failure")
+							end)
+						elseif data.visualItem.eventName == "AcceptFriend" then
 							v5:RequestFriendship(playerByUserId)
 						elseif data.visualItem.eventName == "IgnoreFriend" then
 							v5:RevokeFriendship(playerByUserId)

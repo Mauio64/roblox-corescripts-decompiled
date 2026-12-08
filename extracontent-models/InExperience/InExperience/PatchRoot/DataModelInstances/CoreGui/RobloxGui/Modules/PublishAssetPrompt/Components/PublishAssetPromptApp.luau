@@ -1,4 +1,7 @@
 local CorePackages = game:GetService("CorePackages")
+local PublishAssetPrompt = script:FindFirstAncestor("PublishAssetPrompt")
+local FFlagUseSignalsForPublishAssetPrompt = require(PublishAssetPrompt.Flags.FFlagUseSignalsForPublishAssetPrompt)
+local connectIECPromptWrapper = require(PublishAssetPrompt.connectIECPromptWrapper)
 local UserInputService = game:GetService("UserInputService")
 
 local Roact = require(CorePackages.Packages.Roact)
@@ -29,14 +32,30 @@ local Provider = FocusNavigationUtils.FocusNavigableSurfaceRegistry.Provider
 local FocusRoot = FocusNavigationUtils.FocusRoot
 local FocusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum
 
-local GetFFlagUploadMakeupSupport = require(parent.Parent.Flags.GetFFlagUploadMakeupSupport)
-
 local extended = Roact.PureComponent:extend("PublishAssetPromptApp")
 
-extended.validateProps = t.strictInterface({
+local strictInterface = t.strictInterface
+local v = {
 	assetType = t.optional(t.enum(Enum.AssetType)),
-	assetInstance = t.optional(t.Instance)
-})
+	assetInstance = t.optional(t.Instance),
+	promptType = 0,
+	resultModalType = 0
+}
+local promptType
+
+if FFlagUseSignalsForPublishAssetPrompt then
+	promptType = t.optional(t.string)
+end
+
+v.promptType = promptType
+local resultModalType
+
+if FFlagUseSignalsForPublishAssetPrompt then
+	resultModalType = t.optional(t.EnumItem)
+end
+
+v.resultModalType = resultModalType
+extended.validateProps = strictInterface(v)
 
 local function isGamepadInput(p): boolean -- 1 equivalent call inferred from this helper
 	return getInputGroup(p) == InputType.InputTypeConstants.Gamepad
@@ -72,7 +91,7 @@ function extended.render(props)
 		prompt = Roact.createElement(PublishAvatarAssetPrompt, {
 			screenSize = props.state.screenSize
 		})
-	elseif GetFFlagUploadMakeupSupport() and props.props.promptType == PromptType.PublishMakeupLook then
+	elseif props.props.promptType == PromptType.PublishMakeupLook then
 		prompt = Roact.createElement(PublishMakeupLookPrompt, {
 			screenSize = props.state.screenSize
 		})
@@ -132,4 +151,17 @@ local function mapStateToProps(p)
 	}
 end
 
-return RoactRodux.connect(mapStateToProps)(extended)
+local function mapSignalsToProps(data, p)
+	return {
+		resultModalType = data.getResultModalType(p),
+		promptType = data.getPromptType(p),
+		assetInstance = data.getAssetInstance(p),
+		assetType = data.getAssetType(p)
+	}
+end
+
+if FFlagUseSignalsForPublishAssetPrompt then
+	return (connectIECPromptWrapper(mapSignalsToProps)(extended))
+end
+
+return (RoactRodux.connect(mapStateToProps)(extended))

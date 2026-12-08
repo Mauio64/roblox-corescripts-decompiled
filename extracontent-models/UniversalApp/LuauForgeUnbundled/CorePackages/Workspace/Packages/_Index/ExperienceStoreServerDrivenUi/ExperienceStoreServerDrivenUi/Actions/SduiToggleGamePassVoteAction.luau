@@ -7,7 +7,13 @@ local SduiCoreSystem = require("@game/CorePackages/Workspace/Packages/_Workspace
 local sduiActionType = SduiCoreSystem.SduiActionType
 local sduiErrorType = SduiCoreSystem.SduiErrors.SduiErrorType
 
+local FFlagGameItemDetailsHideErrorSnackbarIcon = require("@game/CorePackages/Workspace/Packages/_Index/ExperienceStoreServerDrivenUi/ExperienceStoreServerDrivenUi/Flags/FFlagGameItemDetailsHideErrorSnackbarIcon")
+
 local v5 = { FloodCheckThresholdMet = "Feature.Toast.VoteError.FloodCheckThresholdMet" }
+
+if require("@game/CorePackages/Workspace/Packages/_Index/ExperienceStoreServerDrivenUi/ExperienceStoreServerDrivenUi/Flags/FFlagGameItemDetailsBuyGamePassVoteMessage") then
+	v5.BuyGamePass = "Feature.VotingPanel.Label.BuyGamePassMessage"
+end
 
 local function showVoteErrorSnackbar(data, reasonForNotVoteable)
 	local configKey = data.configKey
@@ -19,10 +25,14 @@ local function showVoteErrorSnackbar(data, reasonForNotVoteable)
 	local v6 = reasonForNotVoteable and v5[reasonForNotVoteable] or "Feature.Toast.VoteError.NotSaved"
 
 	local success, result = pcall(function()
-		getSduiPageEntrySnackbarStore().show(configKey, {
+		local show = getSduiPageEntrySnackbarStore().show
+		local v8 = {
 			title = data.dependencies.localization:Format(v6),
-			icon = Foundation.Enums.IconName.X
-		})
+			icon = 0
+		}
+		local v9 = if not FFlagGameItemDetailsHideErrorSnackbarIcon then Foundation.Enums.IconName.X else nil
+		v8.icon = v9
+		show(configKey, v8)
 	end)
 
 	if not success then

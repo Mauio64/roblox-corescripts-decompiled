@@ -36,7 +36,6 @@ local fFlagLuaAppEnablePlayButtonThrottle = require("@game/CorePackages/Workspac
 local fIntLuaAppPlayButtonThrottleTimeSeconds = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FIntLuaAppPlayButtonThrottleTimeSeconds
 local fFlagLuaAppFixLaunchGameSourceParam = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppFixLaunchGameSourceParam
 local fFlagLuaAppEnableStratusStreamingCheck = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppEnableStratusStreamingCheck
-local fFlagLuaAppDemoModePlayButtonTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppDemoModePlayButtonTelemetry
 local fFlagLuaAppCloudClientPlayButtonOffer = require("@game/CorePackages/Workspace/Packages/_Workspace/GamePlayButton/SharedFlags").FFlagLuaAppCloudClientPlayButtonOffer
 
 local VideoService = game:GetService("VideoService")
@@ -92,12 +91,10 @@ return function(universeId, p2, p3, referralSource, ctx, launchSource, extraPara
 			v13.tileType = v16
 			local v17 = if extraParams then extraParams.nativeAdData else nil
 			v13.nativeAdData = v17
-			v13.actionType = if fFlagLuaAppDemoModePlayButtonTelemetry then actionType else nil
+			v13.actionType = actionType
 			gamePlayIntent(v6, "PlayButton", v13)
-		elseif fFlagLuaAppDemoModePlayButtonTelemetry then
-			callback(actionType)
 		else
-			callback()
+			callback(actionType)
 		end
 
 		local influxDb = v5.InfluxDb
@@ -112,11 +109,6 @@ return function(universeId, p2, p3, referralSource, ctx, launchSource, extraPara
 		local v13 = if getFFlagLuaAppEnableVirtualEventPlaceId() then p2 else p3
 		v12.placeId = v13
 		v12.ctx = ctx
-
-		if not fFlagLuaAppDemoModePlayButtonTelemetry then
-			actionType = nil
-		end
-
 		v12.actionType = actionType
 		joinGamePlayButton(influxDb, "gamePlayIntent", v12)
 
@@ -223,9 +215,6 @@ return function(universeId, p2, p3, referralSource, ctx, launchSource, extraPara
 	end
 
 	local v11 = if getFFlagLuaAppEnableVirtualEventPlaceId() then p2 else nil
-
-	local v12 = extraParams
-	local v13 = if fFlagLuaAppDemoModePlayButtonTelemetry then v9 else nil
 	return (useCallback(fn, {
 		v6,
 		v5,
@@ -236,8 +225,8 @@ return function(universeId, p2, p3, referralSource, ctx, launchSource, extraPara
 		p3,
 		referralSource,
 		ctx,
-		v12,
-		v13,
-		if fFlagLuaAppDemoModePlayButtonTelemetry then launchSource else nil
+		extraParams,
+		v9,
+		launchSource
 	}))
 end

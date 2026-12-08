@@ -10,7 +10,8 @@ return {
 			Root = "Avatar.Inventory.Body.Root",
 			FullBody = "Avatar.Inventory.Body.FullBody",
 			Head = "Avatar.Inventory.Body.Head",
-			Hair = "Avatar.Inventory.Body.Hair"
+			Hair = "Avatar.Inventory.Body.Hair",
+			Skin = "Avatar.Inventory.Body.Skin"
 		},
 		Clothing = {
 			Root = "Avatar.Inventory.Clothing.Root",
@@ -44,6 +45,24 @@ return {
 			Climb = "Avatar.Inventory.Animations.Climb",
 			Swim = "Avatar.Inventory.Animations.Swim"
 		},
-		Emotes = "Avatar.Inventory.Emotes"
+		Emotes = "Avatar.Inventory.Emotes",
+		Makeup = {
+			Root = "Avatar.Inventory.Makeup.Root",
+			Looks = "Avatar.Inventory.Makeup.Looks",
+			Eyes = "Avatar.Inventory.Makeup.Eyes",
+			Lips = "Avatar.Inventory.Makeup.Lips",
+			Face = "Avatar.Inventory.Makeup.Face",
+			Eyelashes = "Avatar.Inventory.Makeup.Eyelashes",
+			Eyebrows = "Avatar.Inventory.Makeup.Eyebrows"
+		}
+	},
+	SkinColor = {
+		All = "Avatar.SkinColor.All",
+		Head = "Avatar.SkinColor.Head",
+		Torso = "Avatar.SkinColor.Torso",
+		LeftArm = "Avatar.SkinColor.LeftArm",
+		RightArm = "Avatar.SkinColor.RightArm",
+		LeftLeg = "Avatar.SkinColor.LeftLeg",
+		RightLeg = "Avatar.SkinColor.RightLeg"
 	}
 }

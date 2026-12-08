@@ -6,6 +6,7 @@ local useLocalization = require("@game/CorePackages/Workspace/Packages/_Workspac
 local useStyle = require("@game/CorePackages/Workspace/Packages/_Workspace/StreamNotifications/UIBlox").Core.Style.useStyle
 local useTokens = Foundation.Hooks.useTokens
 local normalizeFontFace = Foundation.Utility.normalizeFontFace
+local fFlagLuaAppAddTestIdsForArrow = require("@game/CorePackages/Workspace/Packages/_Workspace/StreamNotifications/SharedFlags").FFlagLuaAppAddTestIdsForArrow
 
 return function()
 	local v5 = useStyle()
@@ -37,7 +38,8 @@ return function()
 				TextSize = fontSize,
 				BackgroundTransparency = 1,
 				TextColor3 = v5.Theme.TextDefault.Color,
-				Size = UDim2.new(1, 0, 0, constants.EmptyNotifications.LabelHeight)
+				Size = UDim2.new(1, 0, 0, constants.EmptyNotifications.LabelHeight),
+				[React.Tag] = fFlagLuaAppAddTestIdsForArrow and "data-testid=--stream-notifications-empty-text" or nil
 			})
 		}
 	)

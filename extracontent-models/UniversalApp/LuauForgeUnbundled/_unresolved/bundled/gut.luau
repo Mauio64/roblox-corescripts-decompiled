@@ -1,1 +1,14 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/LuauPolyfill/LuauPolyfill"))
+local LocalizationService = game:GetService("LocalizationService")
+
+require("@game/CorePackages/Workspace/Packages/Http")
+local module = require("@luauforge/bundled/ene")
+
+return function(callback)
+	return callback(
+		string.format("%sv1/locales/user-localization-locus-supported-locales", module.LOCALE),
+		"GET",
+		{
+			headers = { ["Accept-Language"] = LocalizationService.SystemLocaleId }
+		}
+	)
+end

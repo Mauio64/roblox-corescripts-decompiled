@@ -1,4 +1,5 @@
-local parent = script:FindFirstAncestor("TrustedContacts").Parent
+local TrustedContacts = script:FindFirstAncestor("TrustedContacts")
+local parent = TrustedContacts.Parent
 local JestConfigs = require(parent.Dev.JestConfigs)
 
 return {
@@ -8,6 +9,8 @@ return {
 		JestConfigs.setupFiles.LogHandler,
 		JestConfigs.setupFiles.UIBloxInitializer,
 		JestConfigs.setupFiles.createPromiseRejectionHandler(),
+		TrustedContacts.TestHelpers.NetworkImplHandler,
+		JestConfigs.setupFiles.RemoveLeakedScreenGuis,
 		JestConfigs.setupFiles.RetryTimes
 	}
 }

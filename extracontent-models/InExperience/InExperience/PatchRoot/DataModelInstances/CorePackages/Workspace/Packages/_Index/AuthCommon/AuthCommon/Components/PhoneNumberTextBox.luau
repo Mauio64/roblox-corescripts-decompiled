@@ -3,6 +3,7 @@ local parent = AuthCommon.Parent
 local CoreGui = game:GetService("CoreGui")
 
 local Roact = require(parent.Roact)
+require(parent.React)
 local UIBlox = require(parent.UIBlox)
 local Foundation = require(parent.Foundation)
 local Style = require(parent.Style)
@@ -14,8 +15,11 @@ local ImageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
 local RobloxAppAssets = require(parent.RobloxAppAssets)
 local GetImageData = RobloxAppAssets.GetImageData
 local CountryCodeSelector = require(AuthCommon.Components.CountryCodeSelector)
+require(AuthCommon.Common.Types)
 
 local extended = Roact.Component:extend("PhoneNumberTextBox")
+
+local Portal = Roact.Portal
 
 extended.defaultProps = { CountryCodeSize = 70, InnerPadding = 12 }
 
@@ -33,22 +37,28 @@ function extended:init()
 	function self.OpenCountryCode()
 		self:setState({ CountryCodeSearchVisible = true })
 
-		if self.props.phoneCountryCodeSelectorCallback then
-			self.props.phoneCountryCodeSelectorCallback(true)
+		local props = self.props
+
+		if props.phoneCountryCodeSelectorCallback then
+			props.phoneCountryCodeSelectorCallback(true)
 		end
 	end
 
 	function self.CloseCountryCode()
 		self:setState({ CountryCodeSearchVisible = false })
 
-		if self.props.phoneCountryCodeSelectorCallback then
-			self.props.phoneCountryCodeSelectorCallback(false)
+		local props = self.props
+
+		if props.phoneCountryCodeSelectorCallback then
+			props.phoneCountryCodeSelectorCallback(false)
 		end
 	end
 
 	function self.SelectCountryCode(p)
-		if self.props.SetCountryCode then
-			self.props.SetCountryCode(p)
+		local props = self.props
+
+		if props.SetCountryCode then
+			props.SetCountryCode(p)
 		end
 
 		self.CloseCountryCode()
@@ -56,33 +66,34 @@ function extended:init()
 end
 
 function extended.render(data)
-	return withStyle(function(props)
-		local color = data.props.Color
-		local color2 = props.Theme.BackgroundMuted.Color
-		local transparency = data.props.Transparency
-		local textSize = props.Font.BaseSize * props.Font.Body.RelativeSize
-		local color3 = props.Theme.TextDefault.Color
-		local transparency2 = props.Theme.TextDefault.Transparency
-		local color4 = props.Theme.UIDefault.Color
-		local _placeholderText = data.props.PlaceholderText or ""
-		local text = data.props.Text or ""
-		local textInputTypeOverride = data.props.TextInputTypeOverride or Enum.TextInputType.Phone
+	local props = data.props
+	return withStyle(function(props2)
+		local color = props.Color
+		local color2 = props2.Theme.BackgroundMuted.Color
+		local transparency = props.Transparency
+		local textSize = props2.Font.BaseSize * props2.Font.Body.RelativeSize
+		local color3 = props2.Theme.TextDefault.Color
+		local transparency2 = props2.Theme.TextDefault.Transparency
+		local color4 = props2.Theme.UIDefault.Color
+		local _placeholderText = props.PlaceholderText or ""
+		local text = props.Text or ""
+		local textInputTypeOverride = props.TextInputTypeOverride or Enum.TextInputType.Phone
 
-		local v = " +" .. data.props.CountryCode.prefix
+		local v = " +" .. props.CountryCode.prefix
 		local v2 = math.max(
-			GetTextSize(v, textSize, props.Tokens.Typography.BodyLarge.Font, Vector2.new(10000, 10000)).X + data.props.InnerPadding * 2,
-			data.props.CountryCodeSize
+			GetTextSize(v, textSize, props2.Tokens.Typography.BodyLarge.Font, Vector2.new(10000, 10000)).X + props.InnerPadding * 2,
+			props.CountryCodeSize
 		)
 
 		return Roact.createElement("TextButton", {
-			Size = data.props.Size,
-			Position = data.props.Position,
-			AnchorPoint = data.props.AnchorPoint,
-			LayoutOrder = data.props.LayoutOrder,
+			Size = props.Size,
+			Position = props.Position,
+			AnchorPoint = props.AnchorPoint,
+			LayoutOrder = props.LayoutOrder,
 			BackgroundTransparency = 1,
 			Text = "",
-			[Roact.Event.MouseEnter] = data.props.onMouseEnter,
-			[Roact.Event.MouseLeave] = data.props.onMouseLeave
+			[Roact.Event.MouseEnter] = props.onMouseEnter,
+			[Roact.Event.MouseLeave] = props.onMouseLeave
 		}, {
 			InputWrapper = Roact.createElement("Frame", {
 				Size = UDim2.new(1, -v2 - 2, 1, 0),
@@ -104,20 +115,20 @@ function extended.render(data)
 				InputField = Roact.createElement("TextBox", {
 					BackgroundTransparency = 1,
 					ZIndex = 2,
-					Size = UDim2.new(1, -data.props.InnerPadding * 2, 1, 0),
-					Position = UDim2.new(0, data.props.InnerPadding, 0, 0),
+					Size = UDim2.new(1, -props.InnerPadding * 2, 1, 0),
+					Position = UDim2.new(0, props.InnerPadding, 0, 0),
 					PlaceholderColor3 = color4,
-					PlaceholderText = data.props.PlaceholderText,
+					PlaceholderText = props.PlaceholderText,
 					Text = text,
 					TextXAlignment = Enum.TextXAlignment.Left,
 					TextColor3 = color3,
 					TextSize = textSize,
 					TextInputType = textInputTypeOverride,
-					FontFace = normalizeFontFace(props.Tokens.Typography.BodyLarge.Font),
+					FontFace = normalizeFontFace(props2.Tokens.Typography.BodyLarge.Font),
 					ClearTextOnFocus = false,
-					[Roact.Event.Focused] = data.props.onFocused,
-					[Roact.Event.FocusLost] = data.props.onFocusLost,
-					[Roact.Change.Text] = data.props.onChangeText
+					[Roact.Event.Focused] = props.onFocused,
+					[Roact.Event.FocusLost] = props.onFocusLost,
+					[Roact.Change.Text] = props.onChangeText
 				})
 			}),
 			CountryCodeButton = Roact.createElement("TextButton", {
@@ -141,10 +152,10 @@ function extended.render(data)
 					SliceCenter = Rect.new(8, 8, 9, 9)
 				}),
 				Prefix = Roact.createElement("TextLabel", {
-					Size = UDim2.new(1, -data.props.InnerPadding, 1, 0),
+					Size = UDim2.new(1, -props.InnerPadding, 1, 0),
 					TextXAlignment = Enum.TextXAlignment.Right,
 					ZIndex = 2,
-					FontFace = normalizeFontFace(props.Tokens.Typography.BodyLarge.Font),
+					FontFace = normalizeFontFace(props2.Tokens.Typography.BodyLarge.Font),
 					Text = "<u>" .. v .. "</u>",
 					TextSize = textSize,
 					TextColor3 = color3,
@@ -161,7 +172,7 @@ function extended.render(data)
 				BorderSizePixel = 0,
 				ZIndex = 2
 			}),
-			CountryCodePortal = Roact.createElement(Roact.Portal, { target = CoreGui }, {
+			CountryCodePortal = Roact.createElement(Portal, { target = CoreGui }, {
 				CountryCodeSelectionGui = Roact.createElement(
 					"ScreenGui",
 					{

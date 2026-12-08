@@ -15,10 +15,14 @@ local useLastInput = Responsive.useLastInput
 local usePreferredInput = Responsive.usePreferredInput
 local useIsSpatial = Responsive.useIsSpatial
 local useVariableItemWidthScrollHandlers = require(variableItemWidthCarousel.useVariableItemWidthScrollHandlers)
+
 local SharedFlags = require(parent.SharedFlags)
 local FFlagSduiOptionSelectorHeaderComponent = SharedFlags.FFlagSduiOptionSelectorHeaderComponent
 local SharedFlags2 = require(parent.SharedFlags)
 local FFlagSduiComponentsUseFoundationTokens = SharedFlags2.FFlagSduiComponentsUseFoundationTokens
+
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagLuaAppSearchPillPersonalizedRecommendationsEntryPoint = SharedFlags3.FFlagLuaAppSearchPillPersonalizedRecommendationsEntryPoint
 
 local function areScrollButtonsEnabled(p: string, p2: string, flag: boolean, flag2: boolean)
 	if not flag then
@@ -119,7 +123,8 @@ function VariableItemWidthCarousel(props, ref)
 	if FFlagSduiOptionSelectorHeaderComponent and props.headerComponent then
 		header = props.headerComponent
 	elseif v6 then
-		header = React.createElement(CollectionHeader, {
+		local createElement2 = React.createElement
+		local v13 = {
 			LayoutOrder = 1,
 			title = props.title,
 			subtitle = props.subtitle,
@@ -129,8 +134,17 @@ function VariableItemWidthCarousel(props, ref)
 			tooltipSupportsTenFootUi = props.tooltipSupportsTenFootUi,
 			hideButton = #items < 1 or (props.hideHeaderButton or not v5),
 			onActivate = props.onActivateHeader,
-			buttonText = props.headerButtonText
-		})
+			buttonText = props.headerButtonText,
+			menuItems = 0
+		}
+		local menuItems
+
+		if FFlagLuaAppSearchPillPersonalizedRecommendationsEntryPoint then
+			menuItems = props.headerMenuItems
+		end
+
+		v13.menuItems = menuItems
+		header = createElement2(CollectionHeader, v13)
 	end
 
 	v12.Header = header

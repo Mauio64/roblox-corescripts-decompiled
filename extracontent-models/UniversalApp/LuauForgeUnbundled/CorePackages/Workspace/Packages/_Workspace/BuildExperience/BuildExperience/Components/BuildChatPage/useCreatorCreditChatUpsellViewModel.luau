@@ -15,7 +15,7 @@ local LocalizationStrings = require("@game/CorePackages/Workspace/Packages/_Work
 local FFlagBuildExperienceFreeLimitCard = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceFreeLimitCard")
 local FFlagBuildExperienceModelPicker = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceModelPicker")
 local FFlagBuildExperienceAdsAndRobuxTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Flags/FFlagBuildExperienceAdsAndRobuxTelemetry")
-local sendBuildExperienceEvent = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Telemetry/sendBuildExperienceEvent")
+local creatorCreditCardTelemetry = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Components/BuildChatPage/creatorCreditCardTelemetry")
 local GetBuildCreatorCreditRefreshStore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/BuildExperience/Stores/GetBuildCreatorCreditRefreshStore")
 local localUserIdStore = require("@game/CorePackages/Workspace/Packages/_Workspace/BuildExperience/LocalUserIdStore").LocalUserIdStore
 
@@ -276,21 +276,7 @@ local function useCreatorCreditChatUpsellViewModel(data)
 	local v30
 
 	if FFlagBuildExperienceAdsAndRobuxTelemetry then
-		v30 = React.useCallback(function()
-			local v31 = {
-				context = "chat_card",
-				isInExperience = game.GameId == 0 and "false" or "true",
-				reason = v29 == nil and "unknown" or v29,
-				tier = namedTier == nil and "default" or namedTier
-			}
-
-			if v10 ~= nil then
-				v31.requiredRobux = tostring(v10)
-			end
-
-			sendBuildExperienceEvent("BUY_ROBUX_CLICK", {}, v31)
-			v26()
-		end, { v29, namedTier, v10, v26 })
+		v30 = creatorCreditCardTelemetry.useCardBuyRobux(data.telemetry, v29, namedTier, v10, v26)
 	end
 
 	local v31 = v19.buyMoreTitle
@@ -306,29 +292,63 @@ local function useCreatorCreditChatUpsellViewModel(data)
 		v30 = v26
 	end
 
+	local v35 = "buy_robux"
+	local v36 = "view_usage"
+
 	if v29 == "FreeTrialExhausted" then
 		v31 = v19.freeTrialTitle
 		v32 = v19.freeTrialDescription
 		v33 = v19.freeTrialAction
 		v34 = v19.notNow
+		v35 = FFlagBuildExperienceFreeLimitCard and "manage_usage" or "view_usage"
 		v30 = v27
+		v36 = "not_now"
 	elseif v29 == "DailyLimitReached" then
 		v31 = v19.dailyLimitTitle
 		v32 = v19.dailyLimitDescription
 		v33 = v19.adjustLimit
 		v34 = v19.notNow
 		v30 = v27
+		v35 = "adjust_limit"
+		v36 = "not_now"
 	elseif v29 == "InsufficientRobuxBalance" and v10 ~= nil then
 		v31 = v19.insufficientTitle
 		v32 = v19.insufficientDescription
 		v33 = v19.modelBuyRobux
 		v34 = v19.notNow
+		v36 = "not_now"
 	else
 		v28 = v27
 	end
 
+	local v37 = not (v29 == nil) and (not state and data.onOpenCreatorCreditPage ~= nil)
+	local v38
+
+	if FFlagBuildExperienceAdsAndRobuxTelemetry then
+		v38 = creatorCreditCardTelemetry.useCardEvents({
+			telemetry = data.telemetry,
+			isCardVisible = v37,
+			reason = v29,
+			isPromptFailure = state2 ~= nil,
+			namedTier = namedTier,
+			requiredRobux = v10,
+			primaryAction = v35,
+			onPrimaryAction = v30,
+			secondaryAction = v36,
+			onSecondaryAction = v28
+		})
+	end
+
+	if v38 ~= nil then
+		v30 = v38.onPrimaryAction
+	end
+
+	if v38 ~= nil then
+		v28 = v38.onSecondaryAction
+	end
+
 	return {
-		showBuyMoreRobuxCard = v29 ~= nil and not state and data.onOpenCreatorCreditPage ~= nil,
+		showBuyMoreRobuxCard = v37,
 		buyMoreRobuxCardTitle = v31,
 		buyMoreRobuxCardDescription = v32,
 		buyMoreRobuxCardPrimaryActionText = v33,

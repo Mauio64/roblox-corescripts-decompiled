@@ -1,12 +1,28 @@
-return {
-	AccountRecoveryActionType = require("@luauforge/bundled/gwM"),
-	AccountRecoveryPageState = require("@luauforge/bundled/gxj"),
-	AccountRecoveryErrorCodes = require("@luauforge/bundled/gwV"),
-	PhoneErrorCodes = require("@luauforge/bundled/gzI"),
-	RecoveryState = require("@luauforge/bundled/gwu"),
-	IdentifierType = require("@luauforge/bundled/gww"),
-	ContactMethodType = require("@luauforge/bundled/gwv"),
-	ConfirmPasswordIssue = require("@luauforge/bundled/gzy"),
-	RecoveryMethodInputType = require("@luauforge/bundled/gxh"),
-	RecoveryMethodType = require("@luauforge/bundled/gwx")
-}
+require("@luauforge/bundled/gzG")
+local module = require("@luauforge/bundled/gzI")
+local createSessionScopedSignal = require("@luauforge/bundled/gzJ").createSessionScopedSignal
+
+return function()
+	local sessionScopedSignal, v5 = createSessionScopedSignal(nil)
+	local sessionScopedSignal2, v6 = createSessionScopedSignal(nil)
+
+	return {
+		getUserModerated = sessionScopedSignal,
+		getModerationDetail = sessionScopedSignal2,
+		setModerationStatus = function(p2)
+			module.batch(function()
+				v5(p2)
+				v6(nil)
+			end)
+		end,
+		setModerationDetail = function(p2)
+			v6(p2)
+		end,
+		reset = function()
+			module.batch(function()
+				v5(nil)
+				v6(nil)
+			end)
+		end
+	}
+end

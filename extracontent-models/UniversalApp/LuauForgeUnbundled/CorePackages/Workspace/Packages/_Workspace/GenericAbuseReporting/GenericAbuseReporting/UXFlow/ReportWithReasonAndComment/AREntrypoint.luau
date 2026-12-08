@@ -73,7 +73,8 @@ local function AREntrypoint(props)
 			reportCategoryDefaultKey = 0,
 			isDisabled = 0,
 			isReportCategoryReadonly = 0,
-			scaleDialog = 0
+			scaleDialog = 0,
+			isCentered = 0
 		}
 		local v26 = if props.onSubmitProps.hasNextSteps then {
 			hasNextSteps = props.onSubmitProps.hasNextSteps,
@@ -85,6 +86,7 @@ local function AREntrypoint(props)
 		v25.isDisabled = props.isDisabled
 		v25.isReportCategoryReadonly = props.isReportCategoryReadonly
 		v25.scaleDialog = props.scaleDialog
+		v25.isCentered = props.isCentered
 		v23 = createElement5(ReportWithReasonAndComment, v25)
 	else
 		v23 = false
@@ -96,10 +98,12 @@ local function AREntrypoint(props)
 				localizationKeys = createElement4(LocalizationKeysProvider, v21, {
 					submitDialog = v23,
 					completeDialog = v6 == "Complete" and React.createElement(ReportCompleteDialog, {
-						onDismiss = v10
+						onDismiss = v10,
+						isCentered = props.isCentered
 					}),
 					errorDialog = v6 == "Error" and React.createElement(ReportFailedDialog, {
-						onDismiss = v9
+						onDismiss = v9,
+						isCentered = props.isCentered
 					})
 				})
 			})

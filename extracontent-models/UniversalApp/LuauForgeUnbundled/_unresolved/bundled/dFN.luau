@@ -1,1 +1,1 @@
-return { SongTile = require("@luauforge/bundled/dFO") }
+return (require("@luauforge/bundled/dFO"))

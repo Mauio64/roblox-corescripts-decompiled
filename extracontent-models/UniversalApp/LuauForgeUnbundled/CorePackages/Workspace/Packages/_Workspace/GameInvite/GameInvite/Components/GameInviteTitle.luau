@@ -47,7 +47,7 @@ local iconsmenusearch = images["icons/menu/search"]
 local v6 = {
 	cancelText = "Feature.SettingsHub.Action.CancelSearch",
 	inviteFriends = "CoreScripts.InGameMenu.PageTitle.InviteFriends",
-	joinOrInviteFriends = (FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled()) and "CoreScripts.InGameMenu.PageTitle.JoinOrInviteFriends" or nil,
+	joinOrInviteFriends = (FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled) and "CoreScripts.InGameMenu.PageTitle.JoinOrInviteFriends" or nil,
 	copyLink = "Feature.SocialShare.Action.CopyLink"
 }
 
@@ -82,7 +82,7 @@ return function(props)
 	local localizedStrings = getLocalizedStrings(v6)
 	local v12
 
-	if (FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled()) and shouldShowJoinCta(v9) then
+	if (FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled) and shouldShowJoinCta(v9) then
 		v12 = localizedStrings.joinOrInviteFriends
 	else
 		v12 = localizedStrings.inviteFriends

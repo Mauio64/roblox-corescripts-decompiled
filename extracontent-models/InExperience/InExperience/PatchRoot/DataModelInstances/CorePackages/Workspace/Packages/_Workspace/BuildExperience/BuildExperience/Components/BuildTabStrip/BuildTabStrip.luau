@@ -1,10 +1,16 @@
-local parent = script:FindFirstAncestor("BuildExperience").Parent
+local BuildExperience = script:FindFirstAncestor("BuildExperience")
+local parent = BuildExperience.Parent
 
 local Foundation = require(parent.Foundation)
 local React = require(parent.React)
 
+local FFlagBuildExperienceUnreadService = require(BuildExperience.Flags.FFlagBuildExperienceUnreadService)
+
+local StatusIndicator = Foundation.StatusIndicator
 local Text = Foundation.Text
 local View = Foundation.View
+
+local StatusIndicatorVariant = Foundation.Enums.StatusIndicatorVariant
 
 local useTokens = Foundation.Hooks.useTokens
 
@@ -24,6 +30,32 @@ local function BuildTabStrip(props)
 		end
 
 		local id = tab.id
+		local label = React.createElement(Text, {
+			Text = tab.text,
+			tag = "position-center-center anchor-center-center auto-xy text-label-medium content-emphasis"
+		})
+
+		if FFlagBuildExperienceUnreadService and tab.indicator ~= nil then
+			label = React.createElement(
+				View,
+				{
+					tag = "row align-y-center gap-small position-center-center anchor-center-center auto-xy"
+				},
+				{
+					Text = React.createElement(Text, {
+						LayoutOrder = 1,
+						Text = tab.text,
+						tag = "auto-xy text-label-medium content-emphasis"
+					}),
+					AttentionDot = React.createElement(StatusIndicator, {
+						LayoutOrder = 2,
+						variant = StatusIndicatorVariant.Emphasis,
+						testId = `{testId}.Tab.{id}.AttentionDot`
+					})
+				}
+			)
+		end
+
 		children[tostring(id)] = React.createElement(View, {
 			LayoutOrder = k,
 			tag = "fill size-0-1000 auto-y",
@@ -41,10 +73,7 @@ local function BuildTabStrip(props)
 			Text = React.createElement(View, {
 				tag = "size-full-full padding-x-medium padding-y-small"
 			}, {
-				Label = React.createElement(Text, {
-					Text = tab.text,
-					tag = "position-center-center anchor-center-center auto-xy text-label-medium content-emphasis"
-				})
+				Label = label
 			})
 		})
 	end

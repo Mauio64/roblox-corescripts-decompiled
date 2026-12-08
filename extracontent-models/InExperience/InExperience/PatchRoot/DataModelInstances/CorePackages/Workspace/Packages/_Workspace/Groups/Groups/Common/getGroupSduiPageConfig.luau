@@ -6,8 +6,12 @@ local urlBuilder = UrlBuilder.UrlBuilder
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagEnableGroupSidebarSdui = SharedFlags.FFlagEnableGroupSidebarSdui
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagEnableGroupHeader = SharedFlags2.FFlagEnableGroupHeader
+local SharedFlags3 = require(parent.SharedFlags)
+local FFlagSduiAlwaysCacheWithIdentifier = SharedFlags3.FFlagSduiAlwaysCacheWithIdentifier
 
-local function groupsApi(path: string) -- 3 equivalent calls inferred from this helper
+local function groupsApi(path: string) -- 4 equivalent calls inferred from this helper
 	return urlBuilder.new({ base = Http.Url.GROUPS_URL, path = path })
 end
 
@@ -20,7 +24,10 @@ local frozen = table.freeze({
 		protoModule = "group_overview_page",
 		protoMessage = "GroupOverviewPage",
 		requestContentType = not FFlagEnableGroupSidebarSdui and "Proto" or nil,
-		allowNoConfigsBuilt = true
+		allowNoConfigsBuilt = true,
+		keepsSavedPage = true,
+		clearsSavedPageWhenEmpty = FFlagEnableGroupHeader and not FFlagSduiAlwaysCacheWithIdentifier and true or nil,
+		pagesExperiences = true
 	}),
 	sidebar = table.freeze({
 		surfaceKey = "GroupSidebar",
@@ -41,6 +48,15 @@ local frozen = table.freeze({
 		requiresGroupId = true,
 		protoModule = "group_sidebar_section_page",
 		protoMessage = "GroupSidebarSectionPage",
+		keepsSavedPage = true
+	}),
+	header = table.freeze({
+		surfaceKey = "GroupHeader",
+		buildUrl = groupsApi("v1/groups/{groupId}/pages/header"), -- inferred equivalent call
+		configKey = "Groups-GroupHeader-{viewer}-{groupId}",
+		requiresGroupId = true,
+		protoModule = "group_header_page",
+		protoMessage = "GroupHeaderPage",
 		keepsSavedPage = true
 	})
 })

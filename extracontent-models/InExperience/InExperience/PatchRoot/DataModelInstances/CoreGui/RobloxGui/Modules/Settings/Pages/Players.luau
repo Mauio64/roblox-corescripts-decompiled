@@ -48,9 +48,6 @@ local FFlagUserProfilePlatformProfile = SharedFlags.FFlagUserProfilePlatformProf
 local GetFFlagLuaAppEnableOpenTypeSupport = SharedFlags.GetFFlagLuaAppEnableOpenTypeSupport
 local FFlagIEMTabFocusNav = SharedFlags.FFlagIEMTabFocusNav
 local isSideSheetEnabled = require(CorePackages.Workspace.Packages.InExperienceSideSheetUtils.isSideSheetEnabled)
-local FFlagRelocateMobileMenuButtons = require(RobloxGui.Modules.Settings.Flags.FFlagRelocateMobileMenuButtons)
-local FIntRelocateMobileMenuButtonsVariant = require(RobloxGui.Modules.Settings.Flags.FIntRelocateMobileMenuButtonsVariant)
-local FFlagMenuButtonsMountWithIEM = require(RobloxGui.Modules.Settings.Flags.FFlagMenuButtonsMountWithIEM)
 local engineFeature = game:GetEngineFeature("RbxAnalyticsServiceExposePlaySessionId")
 local FFlagHidePeoplePageInviteFriends = SharedFlags.FFlagHidePeoplePageInviteFriends
 local FFlagAddInviteFriendsIntegration = SharedFlags.FFlagAddInviteFriendsIntegration
@@ -77,8 +74,6 @@ end
 local GetFFlagVoiceChatUILogging = require(RobloxGui.Modules.Flags.GetFFlagVoiceChatUILogging)
 
 local GetFFlagDefaultFriendingLabelTextNonEmpty = require(RobloxGui.Modules.Settings.Flags.GetFFlagDefaultFriendingLabelTextNonEmpty)
-
-local GetFFlagEnableLeaveGameUpsellEntrypoint = require(RobloxGui.Modules.Settings.Flags.GetFFlagEnableLeaveGameUpsellEntrypoint)
 
 local GetFFlagDestroyPlayerCardOnLeave = require(RobloxGui.Modules.Settings.Flags.GetFFlagDestroyPlayerCardOnLeave)
 
@@ -724,11 +719,7 @@ local function Initialize()
 
 	newPage.ButtonsContainer = v14
 
-	if
-		isSideSheetEnabled
-		or FFlagRelocateMobileMenuButtons
-		and (FIntRelocateMobileMenuButtonsVariant == 1 or FIntRelocateMobileMenuButtonsVariant == 3)
-	then
+	if isSideSheetEnabled then
 		v14.Parent = nil
 	end
 
@@ -739,85 +730,6 @@ local function Initialize()
 		PaddingRight = UDim.new(0, 1),
 		Parent = v14
 	})
-
-	local function fn3()
-		if
-			GetFFlagEnableLeaveGameUpsellEntrypoint()
-			and newPage.HubRef.leaveGameUpsellProp ~= Constants.PHONE_UPSELL_VALUE_PROP.None
-		then
-			newPage.HubRef:SwitchToPage(newPage.HubRef.LeaveGameUpsellPage, nil, 1, true)
-		else
-			newPage.HubRef:SwitchToPage(newPage.HubRef.LeaveGamePage, false, 1)
-		end
-	end
-
-	local styledButton, parent = Utility:MakeStyledButton("LeaveButton", "Leave", UDim2.new(1 / 3, -12, 1, 0), fn3)
-	styledButton.AnchorPoint = Vector2.new(0, 0)
-	styledButton.Position = UDim2.new(0, 0, 0, 0)
-	parent.Size = UDim2.new(1, -4, 1, 0)
-	parent.Position = UDim2.new(0, 2, 0, 0)
-	Create("UIListLayout")({
-		FillDirection = Enum.FillDirection.Horizontal,
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		VerticalAlignment = Enum.VerticalAlignment.Center,
-		Parent = styledButton
-	})
-
-	Create("UIPadding")({ PaddingLeft = UDim.new(0.025, 0), Parent = styledButton })
-
-	parent.Size = UDim2.new(0, 0, 1, 0)
-
-	Create("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Grow, Parent = parent })
-
-	if not FFlagRelocateMobileMenuButtons or FIntRelocateMobileMenuButtonsVariant == 0 then
-		styledButton.Parent = v14
-	end
-
-	local styledButton2, v15 = Utility:MakeStyledButton(
-		"ResetButton",
-		v2[robloxLocaleId]:Format(Constants2.RespawnLocalizedKey),
-		UDim2.new(1 / 3, -12, 1, 0),
-		function()
-			newPage.HubRef:SwitchToPage(newPage.HubRef.ResetCharacterPage, false, 1)
-		end
-	)
-	styledButton2.AnchorPoint = Vector2.new(0.5, 0)
-	styledButton2.Position = UDim2.new(0.5, 0, 0, 0)
-	v15.Size = UDim2.new(1, -4, 1, 0)
-	v15.Position = UDim2.new(0, 2, 0, 0)
-
-	if not FFlagRelocateMobileMenuButtons or FIntRelocateMobileMenuButtonsVariant == 0 then
-		styledButton2.Parent = v14
-	end
-
-	local function fn4()
-		newPage.HubRef:SetVisibility(false)
-		RbxAnalyticsService:SetRBXEventStream(
-			Constants2.AnalyticsTargetName,
-			Constants2.AnalyticsResumeGameName,
-			Constants2.AnalyticsMenuActionName,
-			{
-				source = Constants2.AnalyticsResumeButtonSource,
-				playsessionid = newPage.playSessionId,
-				universeid = tostring(game.GameId)
-			}
-		)
-	end
-
-	local styledButton3, v16 = Utility:MakeStyledButton("ResumeButton", "Resume", UDim2.new(1 / 3, -12, 1, 0), fn4)
-	styledButton3.AnchorPoint = Vector2.new(1, 0)
-	styledButton3.Position = UDim2.new(1, 0, 0, 0)
-	v16.Size = UDim2.new(1, -4, 1, 0)
-	v16.Position = UDim2.new(0, 2, 0, 0)
-
-	if not FFlagRelocateMobileMenuButtons or FIntRelocateMobileMenuButtonsVariant == 0 then
-		styledButton3.Parent = v14
-
-		if FFlagIEMTabFocusNav then
-			newPage.FirstSelectableObjects = { styledButton3, styledButton2, styledButton }
-			newPage.FirstSelectableObjectsUpdated:fire()
-		end
-	end
 
 	local function pollImage()
 		local localMuted = default.localMuted
@@ -834,23 +746,11 @@ local function Initialize()
 			return playerMuteStatusIcons.MicOn
 		end
 
-		local v17 = math.floor(0.5 + 5 * math.random()) * 20
-		return (default:GetIcon("Unmuted" .. tostring(v17), "MicLight"))
+		local v15 = math.floor(0.5 + 5 * math.random()) * 20
+		return (default:GetIcon("Unmuted" .. tostring(v15), "MicLight"))
 	end
 
-	local function updateButtonPosition(p, position, size, anchorPoint) -- 3 equivalent calls inferred from this helper
-		local child = v14:FindFirstChild(p .. "Button", true)
-
-		if not child then
-			return
-		end
-
-		child.Position = position
-		child.Size = size
-		child.AnchorPoint = anchorPoint
-	end
-
-	local function muteButtonReset() -- 1 equivalent call inferred from this helper
+	local function muteButtonReset() -- 2 equivalent calls inferred from this helper
 		local playerMuteButtonButton = v14:FindFirstChild("PlayerMuteButtonButton", true)
 
 		if playerMuteButtonButton then
@@ -859,19 +759,6 @@ local function Initialize()
 	end
 
 	local function resetButtonRow()
-		if not FFlagRelocateMobileMenuButtons or FIntRelocateMobileMenuButtonsVariant == 0 then
-			updateButtonPosition("ResumeButton", UDim2.new(1, 0, 0, 0), UDim2.new(1 / 3, -12, 1, 0), Vector2.new(1, 0)) -- inferred equivalent call
-
-			updateButtonPosition( -- inferred equivalent call
-				"ResetButton",
-				UDim2.new(0.5, 0, 0, 0),
-				UDim2.new(1 / 3, -12, 1, 0),
-				Vector2.new(0.5, 0)
-			)
-
-			updateButtonPosition("LeaveButton", UDim2.new(0, 0, 0, 0), UDim2.new(1 / 3, -12, 1, 0), Vector2.new(0, 0)) -- inferred equivalent call
-		end
-
 		muteButtonReset() -- inferred equivalent call
 	end
 
@@ -895,15 +782,8 @@ local function Initialize()
 
 	Utility:OnResized(v14, function(_, p)
 		if (p or Utility:IsSmallTouchScreen()) and not Theme.AlwaysShowBottomBar() then
-			local textSize = p and Theme.textSize(18) or Theme.textSize(24)
 			v14.Visible = true
 			v14.Size = UDim2.new(1, 0, 0, Theme.ButtonHeight)
-
-			if not FFlagRelocateMobileMenuButtons or FIntRelocateMobileMenuButtonsVariant == 0 then
-				v15.TextSize = textSize
-				parent.TextSize = textSize
-				v16.TextSize = textSize
-			end
 		else
 			v14.Visible = false
 			v14.Size = UDim2.new(1, 0, 0, 0)
@@ -920,20 +800,20 @@ local function Initialize()
 				reportPlayer:Destroy()
 			end
 
-			local v17
+			local v15
 
 			if player then
 				if player == LocalPlayer or not (player.UserId > 0) then
-					v17 = false
+					v15 = false
 				else
-					v17 = LocalPlayer.UserId > 0
+					v15 = LocalPlayer.UserId > 0
 				end
 			else
-				v17 = player
+				v15 = player
 			end
 
-			if v17 then
-				local function fn5()
+			if v15 then
+				local function fn3()
 					ReportAbuseMenuContainerPage:ReportPlayer(player, "MenuPlayerList")
 				end
 
@@ -942,7 +822,7 @@ local function Initialize()
 					"icons/actions/feedback",
 					UDim2.new(0, Theme.ButtonHeight, 0, Theme.ButtonHeight),
 					UDim2.new(0, 28, 0, 28),
-					fn5
+					fn3
 				)
 
 				reportPlayer2.Name = "ReportPlayer"
@@ -994,13 +874,13 @@ local function Initialize()
 	end
 
 	local function shouldShowJoinVoiceButton()
-		local v17 = GetFFlagEnableConsoleJoinVoice()
+		local v15 = GetFFlagEnableConsoleJoinVoice()
 			and game:GetEngineFeature("VoiceChatSupported")
 			and not (flag or enabled)
 			and default:verifyUniverseAndPlaceCanUseVoice()
 			and default:ShouldShowJoinVoiceOnDisconnect()
 
-		if v17 then
+		if v15 then
 			if default:GetVoiceConnectCookie() == "" then
 				return (default:HasSeamlessVoiceFeature("InitialJoinVoice"))
 			end
@@ -1008,7 +888,7 @@ local function Initialize()
 			return false
 		end
 
-		return v17
+		return v15
 	end
 
 	local function createRow(className, p, flag2: boolean?)
@@ -1069,7 +949,7 @@ local function Initialize()
 		return instance
 	end
 
-	local function fn5()
+	local function fn3()
 		local row = createRow("ImageButton", nil, true)
 		row.Size = UDim2.new(1, 0, 0, 52)
 		local textLabel = row.TextLabel
@@ -1144,7 +1024,7 @@ local function Initialize()
 		return row
 	end
 
-	local function fn6()
+	local function fn4()
 		local row = createRow("ImageButton")
 		row.Size = UDim2.new(selectedCoreObject2 and 0.5 or 1, -10, 0, 52)
 		row.Position = UDim2.new(1, 0, 0, 0)
@@ -1200,7 +1080,7 @@ local function Initialize()
 		return row
 	end
 
-	local function fn7()
+	local function fn5()
 		local muteSelfButton = createRow("ImageButton")
 		muteSelfButton.Name = "MuteSelfButton"
 		muteSelfButton.Size = UDim2.new(0, Theme.ButtonHeight, 0, Theme.ButtonHeight)
@@ -1258,9 +1138,9 @@ local function Initialize()
 			textLabel.Text = v2[robloxLocaleId]:Format(p and "CoreScripts.InGameMenu.QuickActions.UnmuteSelf" or "CoreScripts.InGameMenu.QuickActions.MuteSelf")
 		end
 
-		local v17 = default.localMuted and "CoreScripts.InGameMenu.QuickActions.UnmuteSelf"
+		local v15 = default.localMuted and "CoreScripts.InGameMenu.QuickActions.UnmuteSelf"
 			or "CoreScripts.InGameMenu.QuickActions.MuteSelf"
-		textLabel.Text = v2[robloxLocaleId]:Format(v17)
+		textLabel.Text = v2[robloxLocaleId]:Format(v15)
 
 		eventConnection = default.muteChanged.Event:Connect(function(p)
 			v12 = p
@@ -1289,13 +1169,13 @@ local function Initialize()
 		end
 
 		if GetFFlagCleanupMuteSelfButton() then
-			v4 = fn7()
+			v4 = fn5()
 		else
-			fn7()
+			fn5()
 		end
 	end
 
-	local fn8 = GetFFlagEnableConsoleJoinVoice() and function()
+	local fn6 = GetFFlagEnableConsoleJoinVoice() and function()
 		local row = createRow("ImageButton", nil, true)
 		row.Size = UDim2.new(1, 0, 0, 52)
 		row.Size = udim
@@ -1381,17 +1261,17 @@ local function Initialize()
 
 	local function addJoinVoiceButton() -- 1 equivalent call inferred from this helper
 		if shouldShowJoinVoiceButton() and not v5 then
-			v5 = fn8()
+			v5 = fn6()
 		end
 	end
 
-	local function createInspectButtonImage(fn9) -- 1 equivalent call inferred from this helper
+	local function createInspectButtonImage(fn7) -- 1 equivalent call inferred from this helper
 		return (Utility:MakeStyledImageButton(
 			"InspectButton",
 			"icons/actions/zoomIn",
 			UDim2.new(0, Theme.ButtonHeight, 0, Theme.ButtonHeight),
 			UDim2.new(0, 28, 0, 28),
-			fn9
+			fn7
 		))
 	end
 
@@ -1406,7 +1286,7 @@ local function Initialize()
 			inspect:Destroy()
 		end
 
-		local function fn9()
+		local function fn7()
 			RbxAnalyticsService:SetRBXEventStream(
 				Constants2.AnalyticsTargetName,
 				Constants2.AnalyticsExamineAvatarName,
@@ -1418,7 +1298,7 @@ local function Initialize()
 			newPage.HubRef:SetVisibility(false)
 		end
 
-		local inspect2 = createInspectButtonImage(fn9) -- inferred equivalent call
+		local inspect2 = createInspectButtonImage(fn7) -- inferred equivalent call
 		inspect2.Name = "Inspect"
 		inspect2.LayoutOrder = 2
 		inspect2.Selectable = true
@@ -1448,7 +1328,7 @@ local function Initialize()
 		platformNameContainer2.LayoutOrder = -1
 		platformNameContainer2.Parent = rightSideButtons
 
-		local fn9 = game:GetEngineFeature("PlatformFriendsService")
+		local fn7 = game:GetEngineFeature("PlatformFriendsService")
 			and game:GetEngineFeature("PlatformFriendsProfile")
 			and result
 			and result:IsProfileEnabled()
@@ -1459,26 +1339,26 @@ local function Initialize()
 			end
 			or nil
 
-		local styledButton4, v17 = Utility:MakeStyledButton(
+		local styledButton, v15 = Utility:MakeStyledButton(
 			"consoleNameContainer",
 			p,
 			UDim2.new(0, 0, 0, Theme.ButtonHeight),
-			fn9
+			fn7
 		)
 
-		styledButton4.AnchorPoint = Vector2.new(0, 0.5)
-		styledButton4.Position = UDim2.fromScale(0, 0.5)
-		styledButton4.AutomaticSize = Enum.AutomaticSize.X
-		styledButton4.Parent = platformNameContainer2
+		styledButton.AnchorPoint = Vector2.new(0, 0.5)
+		styledButton.Position = UDim2.fromScale(0, 0.5)
+		styledButton.AutomaticSize = Enum.AutomaticSize.X
+		styledButton.Parent = platformNameContainer2
 
-		v17.Size = UDim2.fromScale(0, 1)
-		v17.AutoLocalize = false
-		v17.TextSize = Theme.platformNameTextSize
-		v17.TextScaled = false
-		v17.TextWrapped = false
-		v17.AutomaticSize = Enum.AutomaticSize.X
+		v15.Size = UDim2.fromScale(0, 1)
+		v15.AutoLocalize = false
+		v15.TextSize = Theme.platformNameTextSize
+		v15.TextScaled = false
+		v15.TextWrapped = false
+		v15.AutomaticSize = Enum.AutomaticSize.X
 
-		local v18 = Create("ImageLabel")({
+		local v16 = Create("ImageLabel")({
 			Name = "iconLabel",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
@@ -1489,7 +1369,7 @@ local function Initialize()
 			ImageColor3 = Color3.new(1, 1, 1)
 		})
 
-		v18.Parent = styledButton4
+		v16.Parent = styledButton
 
 		local instance = Create("UIListLayout")({
 			Name = "PLatformNameUIListLayout",
@@ -1500,21 +1380,21 @@ local function Initialize()
 			Padding = UDim.new(0, 12)
 		})
 
-		instance.Parent = styledButton4
+		instance.Parent = styledButton
 
-		v18.LayoutOrder = 1
-		v17.LayoutOrder = 2
+		v16.LayoutOrder = 1
+		v15.LayoutOrder = 2
 
 		Create("UIPadding")({
 			PaddingLeft = UDim.new(0, 12),
 			PaddingRight = UDim.new(0, 12),
-			Parent = styledButton4
+			Parent = styledButton
 		})
 
 		return platformNameContainer2
 	end
 
-	local function fn9()
+	local function fn7()
 		local row = createRow("ImageLabel", true)
 		row.TextLabel.Name = "DisplayNameLabel"
 		row.SecondRow.Name = "NameLabel"
@@ -1535,7 +1415,7 @@ local function Initialize()
 
 		local frame = nil
 
-		local function fn10(guiObject) -- 2 equivalent calls inferred from this helper
+		local function fn8(guiObject) -- 2 equivalent calls inferred from this helper
 			if row then
 				if
 					GuiService.SelectedCoreObject
@@ -1557,10 +1437,10 @@ local function Initialize()
 				end
 
 				guiObject.SelectionGained:connect(function()
-					fn10(nil) -- inferred equivalent call
+					fn8(nil) -- inferred equivalent call
 				end)
 				guiObject.SelectionLost:connect(function()
-					fn10(guiObject) -- inferred equivalent call
+					fn8(guiObject) -- inferred equivalent call
 				end)
 			end
 		end)
@@ -1591,11 +1471,11 @@ local function Initialize()
 	end
 
 	local function managePlayerNameCutoff(instance, player)
-		local v17 = nil
+		local v15 = nil
 		local childAddedConnection = nil
 		local function reportFlagChanged(p, p2, text)
-			if p2 == "AbsolutePosition" and v17 then
-				local v18 = p.AbsolutePosition.X - 20 - instance.NameLabel.AbsolutePosition.X
+			if p2 == "AbsolutePosition" and v15 then
+				local v16 = p.AbsolutePosition.X - 20 - instance.NameLabel.AbsolutePosition.X
 				instance.NameLabel.Text = "@" .. player.Name
 				instance.DisplayNameLabel.Text = player.DisplayName
 
@@ -1603,30 +1483,30 @@ local function Initialize()
 					instance.DisplayNameLabel.Text = text
 				end
 
-				local v19 = utf8.len(player.DisplayName)
+				local v17 = utf8.len(player.DisplayName)
 
 				if text then
-					v19 = utf8.len(text)
+					v17 = utf8.len(text)
 				end
 
-				while v18 < instance.NameLabel.TextBounds.X and v19 > 0 do
+				while v16 < instance.NameLabel.TextBounds.X and v17 > 0 do
 					if text then
-						local v20 = utf8.offset(text, v19)
-						instance.NameLabel.Text = string.sub(text, 1, v20) .. "..."
+						local v18 = utf8.offset(text, v17)
+						instance.NameLabel.Text = string.sub(text, 1, v18) .. "..."
 					else
-						local v20 = utf8.offset(player.DisplayName, v19)
-						instance.NameLabel.Text = string.sub(player.DisplayName, 1, v20) .. "..."
+						local v18 = utf8.offset(player.DisplayName, v17)
+						instance.NameLabel.Text = string.sub(player.DisplayName, 1, v18) .. "..."
 					end
 
-					v19 -= 1
+					v17 -= 1
 				end
 
-				local v20 = "@" .. player.Name
-				local v21 = string.len(v20)
+				local v18 = "@" .. player.Name
+				local v19 = string.len(v18)
 
-				while v18 < instance.NameLabel.TextBounds.X and v21 > 0 do
-					instance.NameLabel.Text = string.sub(v20, 1, v21) .. "..."
-					v21 -= 1
+				while v16 < instance.NameLabel.TextBounds.X and v19 > 0 do
+					instance.NameLabel.Text = string.sub(v18, 1, v19) .. "..."
+					v19 -= 1
 				end
 			end
 		end
@@ -1643,23 +1523,23 @@ local function Initialize()
 					end
 
 					local data = p2.data
-					local v18
+					local v16
 
 					if #data == 0 then
-						v18 = ""
+						v16 = ""
 					else
-						local v19 = data[1]
+						local v17 = data[1]
 
-						if v19 == nil then
-							v18 = ""
+						if v17 == nil then
+							v16 = ""
 						else
-							local names = v19.names
-							v18 = names == nil and "" or names.getInExperienceCombinedName(false)
+							local names = v17.names
+							v16 = names == nil and "" or names.getInExperienceCombinedName(false)
 						end
 					end
 
-					if string.len(v18) > 0 and v18 ~= displayNameLabel.Text then
-						reportFlagChanged(p, "AbsolutePosition", v18)
+					if string.len(v16) > 0 and v16 ~= displayNameLabel.Text then
+						reportFlagChanged(p, "AbsolutePosition", v16)
 					elseif player.DisplayName ~= displayNameLabel.Text then
 						reportFlagChanged(p, "AbsolutePosition")
 					end
@@ -1669,7 +1549,7 @@ local function Initialize()
 
 		if not isEngineTruncationEnabledForIngameSettings() then
 			Utility:OnResized(instance.NameLabel, function(_, p)
-				if v17 ~= nil and v17 == p then
+				if v15 ~= nil and v15 == p then
 					return
 				end
 
@@ -1677,7 +1557,7 @@ local function Initialize()
 					p = not useOptimizedPortraitLayout() -- inferred equivalent call
 				end
 
-				v17 = p
+				v15 = p
 
 				if p then
 					if childAddedConnection == nil then
@@ -1723,12 +1603,12 @@ local function Initialize()
 							if #data == 0 then
 								text = ""
 							else
-								local v18 = data[1]
+								local v16 = data[1]
 
-								if v18 == nil then
+								if v16 == nil then
 									text = ""
 								else
-									local names = v18.names
+									local names = v16.names
 									text = names == nil and "" or names.getInExperienceCombinedName(false)
 								end
 							end
@@ -1761,15 +1641,15 @@ local function Initialize()
 			return x
 		end
 
-		local v18 = nil
+		local v16 = nil
 		local function rightSideButtonsChanged()
 			local nearestRightSideButtonXPosition = getNearestRightSideButtonXPosition()
 
-			if nearestRightSideButtonXPosition == v18 then
+			if nearestRightSideButtonXPosition == v16 then
 				return
 			end
 
-			v18 = nearestRightSideButtonXPosition
+			v16 = nearestRightSideButtonXPosition
 			local udim2
 
 			if nearestRightSideButtonXPosition then
@@ -1807,12 +1687,12 @@ local function Initialize()
 					if #data == 0 then
 						text2 = ""
 					else
-						local v19 = data[1]
+						local v17 = data[1]
 
-						if v19 == nil then
+						if v17 == nil then
 							text2 = ""
 						else
-							local names = v19.names
+							local names = v17.names
 							text2 = names == nil and "" or names.getInExperienceCombinedName(false)
 						end
 					end
@@ -1846,8 +1726,8 @@ local function Initialize()
 	end
 
 	local players = nil
-	local v17 = {}
-	local v18 = {}
+	local v15 = {}
+	local v16 = {}
 
 	local flag2 = false
 
@@ -1860,9 +1740,9 @@ local function Initialize()
 		local flag3 = true
 
 		for _, player in ipairs(players2) do
-			local v19 = v17[player.Name]
+			local v17 = v15[player.Name]
 
-			if not (player and v19) then
+			if not (player and v17) then
 				continue
 			end
 
@@ -1872,7 +1752,7 @@ local function Initialize()
 				flag3 = false
 			end
 
-			muteButtonUpdate(v19, participant)
+			muteButtonUpdate(v17, participant)
 		end
 
 		v13 = if flag3 then true else false
@@ -1889,13 +1769,13 @@ local function Initialize()
 		local players2 = Players:GetPlayers()
 
 		for _, player in players2 do
-			local v19 = v17[player.Name]
+			local v17 = v15[player.Name]
 
-			if not v19 then
+			if not v17 then
 				continue
 			end
 
-			local rightSideButtons = v19:FindFirstChild("RightSideButtons")
+			local rightSideButtons = v17:FindFirstChild("RightSideButtons")
 
 			if not rightSideButtons then
 				continue
@@ -1919,7 +1799,7 @@ local function Initialize()
 		end
 	end
 
-	local function fn10(_)
+	local function fn8(_)
 		newPage.LastSelectableObjects = {}
 
 		if FFlagIEMTabFocusNav and not newPage.ButtonsContainer.Visible then
@@ -1941,13 +1821,13 @@ local function Initialize()
 			end)
 		end
 
-		local v19 = (Utility:IsSmallTouchScreen() or Utility:IsPortrait()) and 85 or 20
+		local v17 = (Utility:IsSmallTouchScreen() or Utility:IsPortrait()) and 85 or 20
 
 		local voiceUIVisible = flag and not v3 and default.voiceUIVisible
-		local v20 = FFlagHidePeoplePageInviteFriends and FFlagAddInviteFriendsIntegration and isSideSheetEnabled
-		local v21 = canShareCurrentGame() and not selectedCoreObject2 and not (RunService:IsStudio() or v20) -- inferred equivalent call
+		local v18 = FFlagHidePeoplePageInviteFriends and FFlagAddInviteFriendsIntegration and isSideSheetEnabled
+		local v19 = canShareCurrentGame() and not selectedCoreObject2 and not (RunService:IsStudio() or v18) -- inferred equivalent call
 
-		if (v21 or voiceUIVisible) and not parent2 then
+		if (v19 or voiceUIVisible) and not parent2 then
 			parent2 = Create("Frame")({
 				Name = "Holder",
 				BackgroundTransparency = 1,
@@ -1983,14 +1863,14 @@ local function Initialize()
 			v3.Parent = parent2
 		end
 
-		local v22 = not RunService:IsStudio()
+		local v20 = not RunService:IsStudio()
 
-		if canShareCurrentGame() and not selectedCoreObject2 and v22 and not v20 then -- inferred equivalent call
-			local v23 = GameInviteAnalyticsManager:withButtonName(GameInviteAnalyticsManager.ButtonName.SettingsHub)
+		if canShareCurrentGame() and not selectedCoreObject2 and v20 and not v18 then -- inferred equivalent call
+			local v21 = GameInviteAnalyticsManager:withButtonName(GameInviteAnalyticsManager.ButtonName.SettingsHub)
 
-			selectedCoreObject2 = fn5()
+			selectedCoreObject2 = fn3()
 			selectedCoreObject2.Activated:connect(function()
-				v23:inputShareGameEntryPoint()
+				v21:inputShareGameEntryPoint()
 
 				newPage.HubRef:InviteToGame()
 			end)
@@ -2014,11 +1894,11 @@ local function Initialize()
 				table.insert(newPage.FirstSelectableObjects, v3)
 			end
 
-			if v21 then
+			if v19 then
 				table.insert(newPage.FirstSelectableObjects, selectedCoreObject2)
 			end
 
-			if voiceUIVisible or v21 then
+			if voiceUIVisible or v19 then
 				newPage.FirstSelectableObjectsUpdated:fire()
 			end
 		end
@@ -2028,25 +1908,25 @@ local function Initialize()
 		for i = 1, #players do
 			local player = players[i]
 
-			local v23 = v17[player.Name]
+			local v21 = v15[player.Name]
 
 			if not player then
 				continue
 			end
 
-			v18[player.Name] = true
+			v16[player.Name] = true
 
-			if not (v23 and v23.Parent) then
-				v23 = fn9((i - 1) * 80 + v19)
-				v23.Parent = newPage.Page
-				v17[player.Name] = v23
+			if not (v21 and v21.Parent) then
+				v21 = fn7((i - 1) * 80 + v17)
+				v21.Parent = newPage.Page
+				v15[player.Name] = v21
 			end
 
-			v23.Name = "PlayerLabel" .. player.Name
+			v21.Name = "PlayerLabel" .. player.Name
 
 			if flag then
 				local participant = default.participants[tostring(player.UserId)]
-				muteButtonUpdate(v23, participant)
+				muteButtonUpdate(v21, participant)
 			end
 
 			local playerImage = SocialUtil.GetPlayerImage(
@@ -2055,9 +1935,9 @@ local function Initialize()
 				Enum.ThumbnailType.AvatarThumbnail
 			)
 
-			v23.Icon.Image = playerImage
+			v21.Icon.Image = playerImage
 
-			local nameLabel = v23.NameLabel
+			local nameLabel = v21.NameLabel
 			local text
 
 			if defineFastFlag4 then
@@ -2068,28 +1948,28 @@ local function Initialize()
 
 			nameLabel.Text = text
 
-			v23.ImageTransparency = 0.85
+			v21.ImageTransparency = 0.85
 
-			v23.LayoutOrder = i + 1
+			v21.LayoutOrder = i + 1
 
 			if isEngineTruncationEnabledForIngameSettings() then
-				v23.NameLabel.TextTruncate = Enum.TextTruncate.AtEnd
-				v23.DisplayNameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+				v21.NameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+				v21.DisplayNameLabel.TextTruncate = Enum.TextTruncate.AtEnd
 			end
 
-			managePlayerNameCutoff(v23, player)
+			managePlayerNameCutoff(v21, player)
 
-			friendStatusCreate(v23, player)
+			friendStatusCreate(v21, player)
 
-			local v24 = nil
-			Utility:OnResized(v23, function(_, p)
-				local rightSideButtons = v23:FindFirstChild("RightSideButtons")
-				local displayNameLabel = v23:FindFirstChild("DisplayNameLabel")
-				local nameLabel2 = v23:FindFirstChild("NameLabel")
+			local v22 = nil
+			Utility:OnResized(v21, function(_, p)
+				local rightSideButtons = v21:FindFirstChild("RightSideButtons")
+				local displayNameLabel = v21:FindFirstChild("DisplayNameLabel")
+				local nameLabel2 = v21:FindFirstChild("NameLabel")
 				local rightSideListLayout = rightSideButtons and rightSideButtons:FindFirstChild("RightSideListLayout")
 
 				if useOptimizedPortraitLayout() then -- inferred equivalent call
-					v23.Size = UDim2.new(1, 0, 0, 105)
+					v21.Size = UDim2.new(1, 0, 0, 105)
 
 					if displayNameLabel then
 						if nameLabel2 then
@@ -2110,7 +1990,7 @@ local function Initialize()
 						rightSideListLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 					end
 				else
-					v23.Size = UDim2.new(1, 0, 0, 62)
+					v21.Size = UDim2.new(1, 0, 0, 62)
 
 					if displayNameLabel then
 						if nameLabel2 then
@@ -2133,21 +2013,21 @@ local function Initialize()
 				end
 
 				if rightSideButtons then
-					resizeFriendButton(rightSideButtons, player, p, v24)
-					resizeBlockButton(rightSideButtons, player, p, v24)
+					resizeFriendButton(rightSideButtons, player, p, v22)
+					resizeBlockButton(rightSideButtons, player, p, v22)
 
 					if inspectMenuEnabled then
-						resizeInspectButton(rightSideButtons, player, p, v24)
+						resizeInspectButton(rightSideButtons, player, p, v22)
 					end
 
-					v24 = p
+					v22 = p
 				end
 			end)
 
-			reportAbuseButtonCreate(v23, player)
+			reportAbuseButtonCreate(v21, player)
 
 			if i == #players then
-				local rightSideButtons = v23:FindFirstChild("RightSideButtons")
+				local rightSideButtons = v21:FindFirstChild("RightSideButtons")
 
 				if rightSideButtons then
 					for _, button in rightSideButtons:GetChildren() do
@@ -2164,7 +2044,7 @@ local function Initialize()
 				continue
 			end
 
-			local rightSideButtons = v23:FindFirstChild("RightSideButtons")
+			local rightSideButtons = v21:FindFirstChild("RightSideButtons")
 
 			if not rightSideButtons then
 				continue
@@ -2180,7 +2060,7 @@ local function Initialize()
 		end
 
 		if voiceUIVisible then
-			v3 = fn6()
+			v3 = fn4()
 			v3.Activated:connect(function()
 				v13 = not v13
 				local text = v13 and RobloxTranslator:FormatByKey("Feature.SettingsHub.Action.UnmuteAll")
@@ -2211,10 +2091,10 @@ local function Initialize()
 			fn2()
 		end
 
-		local v23
+		local v21
 
 		if defineFastFlag7 then
-			v23 = Cryo.List.filterMap(players, function(p)
+			v21 = Cryo.List.filterMap(players, function(p)
 				if p.UserId then
 					return (tostring(p.UserId))
 				end
@@ -2222,43 +2102,43 @@ local function Initialize()
 				return nil
 			end)
 		else
-			v23 = Cryo.List.filter(players, function(p)
+			v21 = Cryo.List.filter(players, function(p)
 				return (tostring(p.UserId))
 			end)
 		end
 
 		for _, player in ipairs(players) do
-			v17[player.Name].DisplayNameLabel.Text = player.DisplayName
+			v15[player.Name].DisplayNameLabel.Text = player.DisplayName
 		end
 
-		UserProfileStore.get().fetchNamesByUserIds(v23, function(p)
-			for _, v24 in p.data do
-				local v25 = v17[v24.names.getUsername(false)]
+		UserProfileStore.get().fetchNamesByUserIds(v21, function(p)
+			for _, v22 in p.data do
+				local v23 = v15[v22.names.getUsername(false)]
 
-				if not v25 then
+				if not v23 then
 					continue
 				end
 
-				local text = v24.names.getInExperienceCombinedName(false)
+				local text = v22.names.getInExperienceCombinedName(false)
 
-				if string.len(text) > 0 and text ~= v25.DisplayNameLabel.Text then
-					v25.DisplayNameLabel.Text = text
+				if string.len(text) > 0 and text ~= v23.DisplayNameLabel.Text then
+					v23.DisplayNameLabel.Text = text
 				end
 
-				local rightSideButtons = v25:FindFirstChild("RightSideButtons")
-				local v26
+				local rightSideButtons = v23:FindFirstChild("RightSideButtons")
+				local v24
 
-				if v24.names.getPlatformName(false) ~= "" then
-					v26 = v24.names.getPlatformName(false)
+				if v22.names.getPlatformName(false) ~= "" then
+					v24 = v22.names.getPlatformName(false)
 				end
 
 				if
 					game:GetEngineFeature("PlatformFriendsService")
 					and game:GetEngineFeature("PlatformFriendsProfile")
 				then
-					resizePlatformName(rightSideButtons, v26, v24.getPlatformProfileId(false))
+					resizePlatformName(rightSideButtons, v24, v22.getPlatformProfileId(false))
 				else
-					resizePlatformName(rightSideButtons, v26)
+					resizePlatformName(rightSideButtons, v24)
 				end
 			end
 		end, FFlagUserProfilePlatformProfile)
@@ -2278,13 +2158,13 @@ local function Initialize()
 			flag2 = true
 		end
 
-		for k, v24 in pairs(v17) do
-			if v18[k] then
+		for k, v22 in pairs(v15) do
+			if v16[k] then
 				continue
 			end
 
-			v24:Destroy()
-			v17[k] = nil
+			v22:Destroy()
+			v15[k] = nil
 		end
 
 		if UserInputService.GamepadEnabled and not (FFlagIEMTabFocusNav and GuiService.SelectedCoreObject) then
@@ -2304,19 +2184,19 @@ local function Initialize()
 		end
 
 		Utility:OnResized("MenuPlayerListExtraPageSize", function(_, _)
-			local v24 = (Utility:IsSmallTouchScreen() or Utility:IsPortrait()) and 85 or 20
+			local v22 = (Utility:IsSmallTouchScreen() or Utility:IsPortrait()) and 85 or 20
 
-			local v25 = #players + 1
+			local v23 = #players + 1
 
 			if useOptimizedPortraitLayout() then -- inferred equivalent call
-				newPage.Page.Size = UDim2.new(1, 0, 0, v24 + v25 * 123 - 5)
+				newPage.Page.Size = UDim2.new(1, 0, 0, v22 + v23 * 123 - 5)
 			else
-				newPage.Page.Size = UDim2.new(1, 0, 0, v24 + v25 * 80 - 5)
+				newPage.Page.Size = UDim2.new(1, 0, 0, v22 + v23 * 80 - 5)
 			end
 		end)
 	end
 
-	local function fn11()
+	local function fn9()
 		if flag2 then
 			v:debug("Unbinding Playerlist Mic Update Renderstep Hook")
 			flag2 = false
@@ -2353,28 +2233,28 @@ local function Initialize()
 						joinVoiceButtonRemove() -- inferred equivalent call
 					end
 
-					fn10()
+					fn8()
 				end
 			end)
 
 			if not GetFFlagCleanupMuteSelfButton() then
-				fn10()
+				fn8()
 			end
 
 			default.showVoiceUI.Event:Connect(function()
 				if GetFFlagCleanupMuteSelfButton() then
 					if not (v4 or enabled) then
 						if GetFFlagCleanupMuteSelfButton() then
-							v4 = fn7()
+							v4 = fn5()
 						else
-							fn7()
+							fn5()
 						end
 					end
 				elseif not (v14:FindFirstChild("MuteSelfButton", true) or enabled) then
 					if GetFFlagCleanupMuteSelfButton() then
-						v4 = fn7()
+						v4 = fn5()
 					else
-						fn7()
+						fn5()
 					end
 				end
 
@@ -2382,7 +2262,7 @@ local function Initialize()
 					joinVoiceButtonRemove() -- inferred equivalent call
 				end
 
-				fn10()
+				fn8()
 			end)
 			default.hideVoiceUI.Event:Connect(function()
 				if v3 then
@@ -2391,8 +2271,8 @@ local function Initialize()
 
 				muteSelfButtonRemove() -- inferred equivalent call
 				destroyAllUserMuteButtons()
-				fn10()
-				resetButtonRow()
+				fn8()
+				muteButtonReset() -- inferred equivalent call
 			end)
 			default.muteAllChanged.Event:Connect(function()
 				updateAllMuteButtons()
@@ -2404,19 +2284,19 @@ local function Initialize()
 		end)
 	end
 
-	newPage.Displayed.Event:connect(fn10)
-	newPage.Hidden.Event:connect(fn11)
+	newPage.Displayed.Event:connect(fn8)
+	newPage.Hidden.Event:connect(fn9)
 
 	Players.PlayerRemoving:Connect(function(player)
-		v18[player.Name] = nil
+		v16[player.Name] = nil
 
-		local v19 = v17[player.Name]
+		local v17 = v15[player.Name]
 
-		if not v19 then
+		if not v17 then
 			return
 		end
 
-		local rightSideButtons = v19:FindFirstChild("RightSideButtons")
+		local rightSideButtons = v17:FindFirstChild("RightSideButtons")
 
 		if not rightSideButtons then
 			return
@@ -2489,14 +2369,14 @@ local function Initialize()
 		end
 
 		if GetFFlagDestroyPlayerCardOnLeave() then
-			v17[player.Name] = nil
-			v19:Destroy()
+			v15[player.Name] = nil
+			v17:Destroy()
 		end
 	end)
 
 	local function removeInspectButtons()
-		for _, v19 in pairs(v17) do
-			local rightSideButtons = v19:FindFirstChild("RightSideButtons")
+		for _, v17 in pairs(v15) do
+			local rightSideButtons = v17:FindFirstChild("RightSideButtons")
 
 			if not rightSideButtons then
 				continue
@@ -2523,33 +2403,27 @@ local function Initialize()
 	end)
 
 	function newPage.CreateMenuButtonsContainer(_)
-		if FIntRelocateMobileMenuButtonsVariant == 2 then
-			if newPage.buttonsContainerRoot then
-				return
-			end
-
-			newPage.buttonsContainerRoot = ReactRoblox.createRoot(v14)
-			local experienceControlStore = newPage.HubRef:GetExperienceControlStore()
-			newPage.buttonsContainerRoot:render(React.createElement(MenuButtonsContainer, {
-				onLeaveGame = experienceControlStore.onLeaveGame,
-				onRespawn = experienceControlStore.onRespawn,
-				onResume = experienceControlStore.onResume,
-				setAddMenuKeyBindings = function() end,
-				setRemoveMenuKeyBindings = function() end,
-				getVisibility = function(): boolean
-					return true
-				end,
-				getCanRespawn = experienceControlStore.getCanRespawn
-			}))
+		if newPage.buttonsContainerRoot then
+			return
 		end
+
+		newPage.buttonsContainerRoot = ReactRoblox.createRoot(v14)
+		local experienceControlStore = newPage.HubRef:GetExperienceControlStore()
+		newPage.buttonsContainerRoot:render(React.createElement(MenuButtonsContainer, {
+			onLeaveGame = experienceControlStore.onLeaveGame,
+			onRespawn = experienceControlStore.onRespawn,
+			onResume = experienceControlStore.onResume,
+			setAddMenuKeyBindings = function() end,
+			setRemoveMenuKeyBindings = function() end,
+			getVisibility = function(): boolean
+				return true
+			end,
+			getCanRespawn = experienceControlStore.getCanRespawn
+		}))
 	end
 
 	function newPage.UnmountMenuButtonsContainer(_)
-		if
-			FFlagMenuButtonsMountWithIEM
-			and FIntRelocateMobileMenuButtonsVariant == 2
-			and newPage.buttonsContainerRoot
-		then
+		if newPage.buttonsContainerRoot then
 			newPage.buttonsContainerRoot:unmount()
 			newPage.buttonsContainerRoot = nil
 		end

@@ -127,7 +127,6 @@ else
 end
 
 local Reducer = require(script.Reducer)
-local TopBarAppPolicy = require(script.TopBarAppPolicy)
 
 local SetSmallTouchDevice = require(script.Actions.SetSmallTouchDevice)
 local SetInspectMenuOpen = require(script.Actions.SetInspectMenuOpen)
@@ -144,7 +143,6 @@ local GlobalConfig = require(script.GlobalConfig)
 
 local RoactAppExperiment = require(CorePackages.Packages.RoactAppExperiment)
 local FFlagAddMenuNavigationToggleDialog = SharedFlags.FFlagAddMenuNavigationToggleDialog
-local FFlagShowGameAgeRating = SharedFlags.FFlagShowGameAgeRating
 local FFlagGamepadNavigationDialogABTest = require(script.Flags.FFlagGamepadNavigationDialogABTest)
 
 local GetFFlagEnableCrossExpVoice = SharedFlags.GetFFlagEnableCrossExpVoice
@@ -281,29 +279,10 @@ function class.new()
 			}
 		)
 
-	local createElement = Roact.createElement
-	local storeProvider = RoactRodux.StoreProvider
-	local v = { store = object.store }
-
-	local createElement2 = Roact.createElement
-	local provider
-
-	if FFlagTopBarRefactor or FFlagShowGameAgeRating then
-		provider = RoactAppPolicy.Provider
-	else
-		provider = TopBarAppPolicy.Provider
-	end
-
-	local policy
-
-	if FFlagTopBarRefactor or FFlagShowGameAgeRating then
-		policy = { AppFeaturePolicies }
-	else
-		policy = { TopBarAppPolicy.Mapper }
-	end
-
-	object.root = createElement(storeProvider, v, {
-		PolicyProvider = createElement2(provider, { policy = policy }, wrapWithUiModeStyleProvider({
+	object.root = Roact.createElement(RoactRodux.StoreProvider, { store = object.store }, {
+		PolicyProvider = Roact.createElement(RoactAppPolicy.Provider, {
+			policy = { AppFeaturePolicies }
+		}, wrapWithUiModeStyleProvider({
 			LocalizationProvider = Roact.createElement(
 				LocalizationProvider,
 				{

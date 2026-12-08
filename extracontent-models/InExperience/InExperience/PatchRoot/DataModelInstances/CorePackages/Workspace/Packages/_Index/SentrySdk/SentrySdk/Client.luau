@@ -5,7 +5,7 @@ local RunService = game:GetService("RunService")
 local isStudio = RunService:IsStudio()
 
 local function isBundled(): boolean -- 1 equivalent call inferred from this helper
-	return type(_G.LUAUFORGE_BUNDLED_FILE_PATH) == "string"
+	return type(_G.LUAUWEAVE_BUNDLED_FILE_PATH) == "string"
 end
 
 local function isTableEmpty(extra): boolean -- 2 equivalent calls inferred from this helper
@@ -89,15 +89,15 @@ function class:new(config, httpService)
 end
 
 function class:_buildDebugMeta()
-	local LUAUFORGE_SENTRY_DEBUG_IDS = _G.LUAUFORGE_SENTRY_DEBUG_IDS
+	local LUAUWEAVE_SENTRY_DEBUG_IDS = _G.LUAUWEAVE_SENTRY_DEBUG_IDS
 
-	if type(LUAUFORGE_SENTRY_DEBUG_IDS) ~= "table" then
+	if type(LUAUWEAVE_SENTRY_DEBUG_IDS) ~= "table" then
 		return nil
 	end
 
 	local images = {}
 
-	for k, debug_id in LUAUFORGE_SENTRY_DEBUG_IDS do
+	for k, debug_id in LUAUWEAVE_SENTRY_DEBUG_IDS do
 		table.insert(images, { type = "sourcemap", code_file = k, debug_id = debug_id })
 	end
 

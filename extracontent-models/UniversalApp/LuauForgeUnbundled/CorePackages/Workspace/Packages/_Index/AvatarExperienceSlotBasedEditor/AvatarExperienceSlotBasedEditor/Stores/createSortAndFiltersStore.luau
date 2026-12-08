@@ -6,31 +6,35 @@ local InventoryFilters = require("@game/CorePackages/Workspace/Packages/_Index/A
 local InventorySorts = require("@game/CorePackages/Workspace/Packages/_Index/AvatarExperienceSlotBasedEditor/AvatarExperienceSlotBasedEditor/Enums/InventorySorts")
 
 local fFlagAXInventoryDurablesExpiredFilter = AvatarExperienceFlags.FFlagAXInventoryDurablesExpiredFilter
+local fFlagAXEnableInventorySearch = AvatarExperienceFlags.FFlagAXEnableInventorySearch
 
-local function createSortAndFiltersStore()
-	local createSignal = Signals.createSignal
-	local v5
-
+local function getDefaultSortAndFilters()
 	if fFlagAXInventoryDurablesExpiredFilter then
-		v5 = { filter = InventoryFilters.Active, sort = InventorySorts.Newest }
-	else
-		v5 = { sort = InventorySorts.Newest }
+		return { filter = InventoryFilters.Active, sort = InventorySorts.Newest }
 	end
 
-	local signal, v6 = createSignal(v5)
+	return { sort = InventorySorts.Newest }
+end
 
-	return {
+local function createSortAndFiltersStore()
+	local signal, v5 = Signals.createSignal(getDefaultSortAndFilters())
+
+	local function resetSortAndFilters()
+		v5(getDefaultSortAndFilters())
+	end
+
+	local sortAndFiltersStore = {
 		getSortAndFilters = signal,
 		getFiltersCount = Signals.createComputed(function(p2)
 			if fFlagAXInventoryDurablesExpiredFilter then
-				local v7 = signal(p2)
+				local v6 = signal(p2)
 				local count = 0
 
-				if v7.sort ~= InventorySorts.Newest then
+				if v6.sort ~= InventorySorts.Newest then
 					count += 1
 				end
 
-				if v7.filter ~= InventoryFilters.Active then
+				if v6.filter ~= InventoryFilters.Active then
 					count += 1
 				end
 
@@ -42,9 +46,17 @@ local function createSortAndFiltersStore()
 			end
 		end),
 		applySortAndFilters = function(p2)
-			v6(p2)
-		end
+			v5(p2)
+		end,
+		resetSortAndFilters = 0
 	}
+
+	if not fFlagAXEnableInventorySearch then
+		resetSortAndFilters = nil
+	end
+
+	sortAndFiltersStore.resetSortAndFilters = resetSortAndFilters
+	return sortAndFiltersStore
 end
 
 return createSortAndFiltersStore

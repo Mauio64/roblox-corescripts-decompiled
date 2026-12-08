@@ -1,1 +1,1 @@
-return require("@game/CorePackages/Workspace/Packages/_Workspace/ProfilePlatform/ProfilePlatform/Components/AboutDetailsSheet")
+return (require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppEnums/RobloxAppEnums"))

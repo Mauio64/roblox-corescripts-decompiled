@@ -6,9 +6,26 @@ local InExperienceSideSheet = require(CorePackages.Workspace.Packages.InExperien
 local VoiceStateContext = require(RobloxGui.Modules.VoiceChat.VoiceStateContext)
 local ChatSelector = require(RobloxGui.Modules.ChatSelector)
 local TopBar = require(RobloxGui.Modules.TopBar)
+local SideSheetTraversalButtonContainer
 
-return (InExperienceSideSheet.SideSheet.createSideSheet(
-	{ VoiceStateContext.Provider },
-	{ ChatSelector = ChatSelector },
-	TopBar.store
-))
+if InExperienceSideSheet.Flags.FFlagMoveTraversalButtonToSideSheet then
+	SideSheetTraversalButtonContainer = require(script.SideSheetTraversalButtonContainer)
+else
+	SideSheetTraversalButtonContainer = nil
+end
+
+local function createSideSheet()
+	return InExperienceSideSheet.createSideSheet(
+		{ VoiceStateContext.Provider },
+		{ ChatSelector = ChatSelector, TraversalButton = SideSheetTraversalButtonContainer },
+		TopBar.store
+	)
+end
+
+if InExperienceSideSheet.Flags.FIntSideSheetLoadBehavior == InExperienceSideSheet.Constants.SideSheetLoadBehavior.Startup then
+	return (createSideSheet())
+end
+
+InExperienceSideSheet.scheduleSideSheetCreation(createSideSheet)
+
+return nil

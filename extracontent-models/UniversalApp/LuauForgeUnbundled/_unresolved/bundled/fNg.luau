@@ -1,1 +1,5 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/RobloxAppEnums/RobloxAppEnums"))
+return {
+	KeywordNormalize = function(value)
+		return (value:gsub("￼", ""):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", ""))
+	end
+}

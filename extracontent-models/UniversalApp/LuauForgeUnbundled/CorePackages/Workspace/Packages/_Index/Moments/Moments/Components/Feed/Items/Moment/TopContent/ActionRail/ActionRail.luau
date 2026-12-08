@@ -17,7 +17,7 @@ local useSignalState = SignalsReact.useSignalState
 local MomentContext = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/MomentContext")
 local RailItem = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/TopContent/ActionRail/RailItem")
 local ReactionButton = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/TopContent/ActionRail/ReactionButton")
-local ContextualMenu = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/ContextualMenu")
+local module11 = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/ContextualMenu")
 local useMomentsSession = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsStore/MomentsSessionContext").useMomentsSession
 local GetMomentsPreferencesStore = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Stores/GetMomentsPreferencesStore")
 local useCommentCapabilities = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Comments/useCommentCapabilities")
@@ -30,6 +30,8 @@ local fFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local fFlagMomentsCommentsIxpEnabled = SharedFlags.FFlagMomentsCommentsIxpEnabled
 local fFlagMomentsServeEDPVideos = SharedFlags.FFlagMomentsServeEDPVideos
 local useConfiguration = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Hooks/useConfiguration")
+local FeedMuteToggleContainer = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/FeedMuteToggle/FeedMuteToggleContainer")
+local getFeedMuteVariant = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/FeedMuteToggle/getFeedMuteVariant")
 local useShareMoment = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Share/useShareMoment")
 local useCommentActionImpression = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/TopContent/ActionRail/useCommentActionImpression")
 
@@ -67,35 +69,36 @@ local function ActionRail(props)
 
 	local v15 = v14 or feedItemId == nil or feedItemId == ""
 
-	local v16 = useConfiguration("feed_mute_enabled", false)
-	local v17 = useConfiguration("feed_mute_button_analytics_enabled", false)
+	local v16 = getFeedMuteVariant()
+	local v17 = useConfiguration("feed_mute_enabled", false) and v16 == nil
+	local v18 = useConfiguration("feed_mute_button_analytics_enabled", false)
 
-	local v18 = useMomentsSession()
-	local v19 = GetMomentsPreferencesStore(false)
+	local v19 = useMomentsSession()
+	local v20 = GetMomentsPreferencesStore(false)
 
-	local v20 = useSignalState(v18.getHideDetails)
+	local v21 = useSignalState(v19.getHideDetails)
 	local comments = if props.moment ~= nil then props.moment.comments else nil
 	local canRead = useCommentCapabilities().canRead
-	local v21 = fFlagMomentsServeEDPVideos
+	local v22 = fFlagMomentsServeEDPVideos
 
-	if v21 then
-		v21 = not (props.moment == nil) and props.moment.entityType == "edpVideo"
+	if v22 then
+		v22 = not (props.moment == nil) and props.moment.entityType == "edpVideo"
 	end
 
-	local v22 = canRead and not (v20 or v6) and not v21 and (comments == nil or comments.viewerCanRead)
+	local v23 = canRead and not (v21 or v6) and not v22 and (comments == nil or comments.viewerCanRead)
 
 	if fFlagMomentsComments or fFlagMomentsCommentsIxpEnabled then
-		useCommentActionImpression(v22 and props.moment ~= nil)
+		useCommentActionImpression(v23 and props.moment ~= nil)
 	end
 
-	local v23 = useSignalState(v19.getFeedGlobalMute)
-	local v24 = React.useMemo(function()
-		return { isMuted = v23, toggle = v19.toggleFeedGlobalMute }
-	end, { v23, v19.toggleFeedGlobalMute })
+	local v24 = useSignalState(v20.getFeedGlobalMute)
+	local v25 = React.useMemo(function()
+		return { isMuted = v24, toggle = v20.toggleFeedGlobalMute }
+	end, { v24, v20.toggleFeedGlobalMute })
 
 	local children = {}
 
-	if v8 and not (v20 or v6) then
+	if v8 and not (v21 or v6) then
 		children.React = React.createElement(ReactionButton, {
 			animationRatio = animationRatio,
 			isDisabled = v14,
@@ -103,9 +106,9 @@ local function ActionRail(props)
 		})
 	end
 
-	if fFlagMomentsComments and v22 then
+	if fFlagMomentsComments and v23 then
 		local createElement = React.createElement
-		local v26 = {
+		local v27 = {
 			LayoutOrder = nextOrder(),
 			slot = speechBubbleAlignLeft,
 			count = 0,
@@ -120,22 +123,22 @@ local function ActionRail(props)
 			v11 = nil
 		end
 
-		v26.count = v11
-		v26.countIsCapped = comments ~= nil and comments.countIsCapped == true
-		v26.animationRatio = animationRatio
-		v26.isDisabled = v14
-		function v26.onActivated()
+		v27.count = v11
+		v27.countIsCapped = comments ~= nil and comments.countIsCapped == true
+		v27.animationRatio = animationRatio
+		v27.isDisabled = v14
+		function v27.onActivated()
 			if not v14 and feedItemId ~= nil and feedItemId ~= "" and props.onOpenComments ~= nil then
 				props.onOpenComments()
 			end
 		end
 
-		children.Comment = createElement(RailItem, v26)
+		children.Comment = createElement(RailItem, v27)
 	end
 
-	if not v20 then
+	if not v21 then
 		local createElement = React.createElement
-		local v26 = {
+		local v27 = {
 			LayoutOrder = nextOrder(),
 			slot = arrowThickToRight,
 			count = 0,
@@ -148,11 +151,11 @@ local function ActionRail(props)
 			v10 = nil
 		end
 
-		v26.count = v10
-		v26.animationRatio = animationRatio
-		v26.isDisabled = v15
-		v26.onActivated = v9.onShareActivated
-		children.Share = createElement(RailItem, v26)
+		v27.count = v10
+		v27.animationRatio = animationRatio
+		v27.isDisabled = v15
+		v27.onActivated = v9.onShareActivated
+		children.Share = createElement(RailItem, v27)
 
 		local MusicButton = require("@game/CorePackages/Workspace/Packages/_Index/Moments/Moments/Components/Feed/Items/Moment/TopContent/ActionRail/MusicButton")
 		children.Music = React.createElement(MusicButton, {
@@ -165,9 +168,9 @@ local function ActionRail(props)
 
 	if props.moment ~= nil then
 		local createElement = React.createElement
-		local v26 = {
-			isFeedMuteEnabled = v16,
-			isFeedMuteButtonAnalyticsEnabled = v17,
+		local v27 = {
+			isFeedMuteEnabled = v17,
+			isFeedMuteButtonAnalyticsEnabled = v18,
 			isDisabled = v12,
 			layoutOrder = nextOrder(),
 			moment = props.moment,
@@ -175,16 +178,30 @@ local function ActionRail(props)
 			momentStore = 0,
 			playbackVolume = 0
 		}
-		local v27 = if FFlagMomentsRecommendationContentType then data.contentType else nil
-		v26.contentType = v27
+		local v28 = if FFlagMomentsRecommendationContentType then data.contentType else nil
+		v27.contentType = v28
 
 		if not FFlagMomentsCreatorAnalytics then
 			store = nil
 		end
 
-		v26.momentStore = store
-		v26.playbackVolume = v24
-		children.ContextualMenu = createElement(ContextualMenu, v26)
+		v27.momentStore = store
+		v27.playbackVolume = v25
+		children.ContextualMenu = createElement(module11, v27)
+	end
+
+	if v16 == "UnderMore" then
+		children.ContextualMenu = React.createElement(
+			view,
+			{ LayoutOrder = nextOrder(), tag = "col align-x-center gap-xsmall auto-xy" },
+			{
+				ContextualMenu = children.ContextualMenu,
+				FeedMuteToggle = React.createElement(FeedMuteToggleContainer, {
+					placement = "UnderMore",
+					LayoutOrder = nextOrder()
+				})
+			}
+		)
 	end
 
 	return React.createElement(view, {

@@ -1,7 +1,16 @@
 local ExperienceService = game:GetService("ExperienceService")
 
+require("@game/CorePackages/Workspace/Packages/_Workspace/ExperienceService/ExperienceService/GameProtocolTypes")
+local fFlagGameJoinRatingContextParams = require("@game/CorePackages/Workspace/Packages/_Workspace/ExperienceService/SharedFlags").FFlagGameJoinRatingContextParams
+
 return {
 	LaunchExperience = function(self, p3, p4, p5)
+		if fFlagGameJoinRatingContextParams and type(p3.universeId) == "string" then
+			local clone = table.clone(p3)
+			clone.universeId = tonumber(p3.universeId)
+			p3 = clone
+		end
+
 		if p4 == nil then
 			if p5 == nil then
 				ExperienceService:LaunchExperience(p3)

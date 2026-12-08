@@ -1,20 +1,23 @@
-local module = require("@luauforge/bundled/eaN")
+local module = require("@luauforge/bundled/eaT")
+local module2 = require("@luauforge/bundled/eaU")
 
-return {
-	resolveDefaultLeafId = function(p2)
-		local marketplaceCatalogCategory = module.MarketplaceCatalogCategory.getMarketplaceCatalogCategoryStore(false).getMarketplaceCatalogCategory(p2)
-		local v5
+local headShape = require("@luauforge/bundled/eaV").Enums.HeadShape
 
-		if marketplaceCatalogCategory and marketplaceCatalogCategory.data then
-			v5 = marketplaceCatalogCategory.data(false)
-		end
+local module3 = require("@luauforge/bundled/eaW")
+local module4 = require("@luauforge/bundled/eaX")
 
-		local defaultSubcategoryId = if v5 then v5.defaultSubcategoryId else nil
+local function getDefaultState()
+	return { availableHeadShapes = {}, lastSelectedHeadShape = headShape.Default }
+end
 
-		if typeof(defaultSubcategoryId) == "string" and defaultSubcategoryId ~= "" then
-			return defaultSubcategoryId
-		end
-
-		return p2
+return module.createReducer({
+	availableHeadShapes = {},
+	lastSelectedHeadShape = headShape.Default
+}, {
+	[module3.name] = function(p2, p3)
+		return module2.Dictionary.join(p2, { availableHeadShapes = p3.headShapes })
+	end,
+	[module4.name] = function(p2, p3)
+		return module2.Dictionary.join(p2, { lastSelectedHeadShape = p3.headShape })
 	end
-}
+})

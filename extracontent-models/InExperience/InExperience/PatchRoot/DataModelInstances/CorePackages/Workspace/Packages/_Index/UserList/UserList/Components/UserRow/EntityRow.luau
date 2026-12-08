@@ -10,6 +10,8 @@ local ContactRow = require(script.Parent.ContactRow)
 
 local SharedFlags = require(parent.SharedFlags)
 local FFlagUserListCtaIntegrationEnabled = SharedFlags.FFlagUserListCtaIntegrationEnabled
+local SharedFlags2 = require(parent.SharedFlags)
+local FFlagUserListClientRowProps = SharedFlags2.FFlagUserListClientRowProps
 
 local function EntityRow(props)
 	local entity = props.entity
@@ -57,11 +59,12 @@ local function EntityRow(props)
 		shouldShowNewIndicator = 0,
 		trailingContent = 0,
 		configs = 0,
-		primaryCtaEnum = 0,
-		secondaryCtaEnum = 0,
-		onCtaSuccess = 0,
+		primaryClientAction = 0,
+		secondaryClientAction = 0,
+		onClientActionSuccess = 0,
 		contextualInfoSource = 0,
-		onCtaToast = 0,
+		rowSize = 0,
+		showToast = 0,
 		friendshipOriginSourceType = 0
 	}
 	local ctaLoading
@@ -78,12 +81,55 @@ local function EntityRow(props)
 	v.shouldShowNewIndicator = props.shouldShowNewIndicator
 	v.trailingContent = props.trailingContent
 	v.configs = props.configs
-	v.primaryCtaEnum = props.primaryCtaEnum
-	v.secondaryCtaEnum = props.secondaryCtaEnum
-	v.onCtaSuccess = props.onCtaSuccess
-	v.contextualInfoSource = props.contextualInfoSource
-	v.onCtaToast = props.onCtaToast
-	v.friendshipOriginSourceType = props.friendshipOriginSourceType
+	local primaryClientAction
+
+	if FFlagUserListClientRowProps then
+		primaryClientAction = props.primaryClientAction
+	end
+
+	v.primaryClientAction = primaryClientAction
+	local secondaryClientAction
+
+	if FFlagUserListClientRowProps then
+		secondaryClientAction = props.secondaryClientAction
+	end
+
+	v.secondaryClientAction = secondaryClientAction
+	local onClientActionSuccess
+
+	if FFlagUserListClientRowProps then
+		onClientActionSuccess = props.onClientActionSuccess
+	end
+
+	v.onClientActionSuccess = onClientActionSuccess
+	local contextualInfoSource
+
+	if FFlagUserListClientRowProps then
+		contextualInfoSource = props.contextualInfoSource
+	end
+
+	v.contextualInfoSource = contextualInfoSource
+	local rowSize
+
+	if FFlagUserListClientRowProps then
+		rowSize = props.rowSize
+	end
+
+	v.rowSize = rowSize
+	local showToast
+
+	if FFlagUserListClientRowProps then
+		showToast = props.showToast
+	end
+
+	v.showToast = showToast
+	local friendshipOriginSourceType
+
+	if FFlagUserListClientRowProps then
+		friendshipOriginSourceType = props.friendshipOriginSourceType
+	end
+
+	v.friendshipOriginSourceType = friendshipOriginSourceType
 	return createElement(UserRow, v)
 end
 

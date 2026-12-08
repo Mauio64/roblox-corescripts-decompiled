@@ -37,11 +37,9 @@ local SharedFlags3 = require(parent.SharedFlags)
 local FFlagLuaAppPlayButtonWizardCloseDelay = SharedFlags3.FFlagLuaAppPlayButtonWizardCloseDelay
 local SharedFlags4 = require(parent.SharedFlags)
 local FIntLuaAppPlayButtonWizardCloseDelayMs = SharedFlags4.FIntLuaAppPlayButtonWizardCloseDelayMs
-local SharedFlags5 = require(parent.SharedFlags)
-local FFlagLuaAppDemoModePlayButtonTelemetry = SharedFlags5.FFlagLuaAppDemoModePlayButtonTelemetry
 
-local SharedFlags6 = require(parent.SharedFlags)
-local FFlagLuaAppPlaytestTrustedFriendsRefetchPlayability = SharedFlags6.FFlagLuaAppPlaytestTrustedFriendsRefetchPlayability
+local SharedFlags5 = require(parent.SharedFlags)
+local FFlagLuaAppPlaytestTrustedFriendsRefetchPlayability = SharedFlags5.FFlagLuaAppPlaytestTrustedFriendsRefetchPlayability
 
 local Type = PlaytestUnlockUpsell.Type
 
@@ -105,39 +103,37 @@ return function(p, universeId: string, callback, p2: string, pageName: string?, 
 
 	return (React.useCallback(function(p4, p5: string?)
 		local function launchPrivatePlaytest() -- 1 equivalent call inferred from this helper
-			local v12
-
-			if FFlagLuaAppDemoModePlayButtonTelemetry then
-				v12 = p5
-			end
-
-			callback(p4, v12)
+			callback(p4, p5)
 		end
 
 		local function handlePrivatePlaytestInfo(privatePlaytestInfo)
 			if privatePlaytestInfo == nil then
 				v10(nil)
-			elseif privatePlaytestInfo.isPlayable then
+				return
+			end
+
+			if privatePlaytestInfo.isPlayable then
 				launchPrivatePlaytest() -- inferred equivalent call
+				return
+			end
+
+			local playabilityStatus = privatePlaytestInfo.playabilityStatus
+			local kind = PlaytestUnlockUpsell.getType(playabilityStatus)
+
+			if kind == Type.AgeVerification then
+				v11(playabilityStatus)
+			elseif kind == Type.UpdatePlaytestSettings then
+				v5()
+				v9("UpdatePlaytestSettings", playabilityStatus)
 			else
-				local playabilityStatus = privatePlaytestInfo.playabilityStatus
-				local kind = PlaytestUnlockUpsell.getType(playabilityStatus)
+				if kind ~= Type.TrustedFriends then
+					v10(playabilityStatus)
 
-				if kind == Type.AgeVerification then
-					v11(playabilityStatus)
-				elseif kind == Type.UpdatePlaytestSettings then
-					v5()
-					v9("UpdatePlaytestSettings", playabilityStatus)
-				else
-					if kind ~= Type.TrustedFriends then
-						v10(playabilityStatus)
-
-						return
-					end
-
-					v8()
-					v9("TrustedFriendRequired", playabilityStatus)
+					return
 				end
+
+				v8()
+				v9("TrustedFriendRequired", playabilityStatus)
 			end
 		end
 

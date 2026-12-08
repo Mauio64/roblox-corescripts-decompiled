@@ -1,1 +1,7 @@
-return (require("@game/CorePackages/Workspace/Packages/_Workspace/AppCommonLib/AppCommonLib"))
+return {
+	SHIFT_OVERLAY_Z_INDEX = 0,
+	DRAG_LAYER_Z_INDEX = 1,
+	TITLE_LABEL_Z_INDEX = 2,
+	CAPTION_BUTTONS_Z_INDEX = 3,
+	BOTTOM_DIVIDER_Z_INDEX = 4
+}

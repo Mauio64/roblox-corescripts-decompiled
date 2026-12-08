@@ -4,7 +4,6 @@ local parent = MomentsCommon.Parent
 local Signals = require(parent.Signals)
 
 local SharedFlags = require(parent.SharedFlags)
-local FFlagMomentsAutoplayAmpPolicy = SharedFlags.FFlagMomentsAutoplayAmpPolicy
 local FFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local FFlagMomentsCommentsIxpEnabled = SharedFlags.FFlagMomentsCommentsIxpEnabled
 local FFlagAXAvatarMomentsCreation = SharedFlags.FFlagAXAvatarMomentsCreation
@@ -40,12 +39,7 @@ local function createMomentsCapabilities()
 		getCanCreateAvatarMoments = policyCapability("avatar_creation") -- inferred equivalent call
 	end
 
-	local getIsAutoPlayEnabled
-
-	if FFlagMomentsAutoplayAmpPolicy then
-		getIsAutoPlayEnabled = policyCapability("auto_play") -- inferred equivalent call
-	end
-
+	local getIsAutoPlayEnabled = policyCapability("auto_play") -- inferred equivalent call
 	local getIsEngagementMetricsEnabled = policyCapability("engagement_metrics") -- inferred equivalent call
 	local getCanReactToMoments = policyCapability("moments_react") -- inferred equivalent call
 	local v2 = FFlagMomentsComments or FFlagMomentsCommentsIxpEnabled

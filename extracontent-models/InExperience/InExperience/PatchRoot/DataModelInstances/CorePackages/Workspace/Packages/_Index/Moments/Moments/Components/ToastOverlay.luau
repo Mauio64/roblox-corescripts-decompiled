@@ -4,6 +4,8 @@ local parent = Moments.Parent
 local Foundation = require(parent.Foundation)
 local MomentsCommon = require(parent.MomentsCommon)
 local React = require(parent.React)
+local ReactRoblox = require(parent.ReactRoblox)
+local SharedFlags = require(parent.SharedFlags)
 local SignalsReact = require(parent.SignalsReact)
 
 local FoundationProvider = Foundation.FoundationProvider
@@ -28,8 +30,24 @@ local momentLayout = require(Moments.Components.Feed.Items.Moment.momentLayout)
 local useScreenBottomInset = require(Moments.Hooks.useScreenBottomInset)
 local FFlagMomentsEngagementToasts = require(Moments.Flags.FFlagMomentsEngagementToasts)
 local FFlagMomentsEngagementToastSwipe = require(Moments.Flags.FFlagMomentsEngagementToastSwipe)
-local SharedFlags = require(parent.SharedFlags)
+local FFlagMomentsToastOverlayAboveSheets = require(Moments.Flags.FFlagMomentsToastOverlayAboveSheets)
+local FFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local FFlagMomentsPostFeedback = SharedFlags.FFlagMomentsPostFeedback
+local getExperienceDetailsSheetStore
+
+if FFlagMomentsToastOverlayAboveSheets then
+	getExperienceDetailsSheetStore = require(Moments.ExperienceDetailsSheet.Sheet.getExperienceDetailsSheetStore)
+else
+	getExperienceDetailsSheetStore = nil
+end
+
+local getCommentsSheetStore
+
+if FFlagMomentsToastOverlayAboveSheets and FFlagMomentsComments then
+	getCommentsSheetStore = require(Moments.Components.Comments.Sheet.getCommentsSheetStore)
+else
+	getCommentsSheetStore = nil
+end
 
 local function ToastItem(props)
 	local entry = props.entry
@@ -136,6 +154,80 @@ local function BelowHeaderToastStack(p)
 	}, p.children)
 end
 
+local function TopToastStack(p)
+	local v = MomentsCommon.Hooks.useDeviceInsets()
+	local screenGui = Foundation.Hooks.useOverlay()
+	local v2 = useTokens()
+	local v3
+
+	if getExperienceDetailsSheetStore == nil then
+		v3 = false
+	else
+		v3 = SignalsReact.useSignalState(getExperienceDetailsSheetStore(false).getIsOpen)
+	end
+
+	local v4
+
+	if FFlagMomentsComments and getCommentsSheetStore ~= nil then
+		v4 = SignalsReact.useSignalState(getCommentsSheetStore(false).getIsOpen)
+	else
+		v4 = false
+	end
+
+	local ref = React.useRef(false)
+
+	if v4 or v3 then
+		ref.current = true
+	end
+
+	if p.isTopShell == false or screenGui == nil then
+		ref.current = false
+	end
+
+	local v5
+
+	if p.isTopShell == false then
+		v5 = false
+	else
+		v5 = ref.current and screenGui ~= nil
+	end
+
+	local v6
+
+	if v5 and screenGui ~= nil then
+		if screenGui:IsA("ScreenGui") then
+			v6 = screenGui
+		else
+			v6 = screenGui:FindFirstAncestorWhichIsA("ScreenGui")
+		end
+	end
+
+	local v7
+
+	if v6 == nil then
+		v7 = false
+	else
+		v7 = v6.ScreenInsets ~= Enum.ScreenInsets.None
+	end
+
+	local element = React.createElement(View, {
+		tag = "col gap-small position-top-center anchor-top-center auto-xy",
+		testId = "moments-top-toast-stack",
+		ZIndex = v5 and 999 or Constants.ZIndex.Toasts,
+		padding = {
+			top = UDim.new(0, (v7 and 0 or v.top) + v2.Padding.Large),
+			left = UDim.new(0, (v7 and 0 or v.left) + v2.Padding.Large),
+			right = UDim.new(0, (v7 and 0 or v.right) + v2.Padding.Large)
+		}
+	}, p.children)
+
+	if v5 and screenGui ~= nil then
+		return ReactRoblox.createPortal(element, screenGui)
+	end
+
+	return element
+end
+
 local function PlacedToastStacks(props)
 	local v = useDeviceInsets()
 	local v2 = useTokens()
@@ -146,6 +238,7 @@ local function PlacedToastStacks(props)
 	local elements3 = {}
 	local flag = false
 	local flag2 = false
+	local flag3 = false
 
 	for _, toast in props.toasts do
 		local element = React.createElement(ToastItem, {
@@ -156,19 +249,29 @@ local function PlacedToastStacks(props)
 
 		if toast.data.placement == "bottom" then
 			elements3["Toast_" .. tostring(toast.id)] = element
-			flag = true
+			flag2 = true
 		elseif toast.data.placement == "belowHeader" then
 			elements2["Toast_" .. tostring(toast.id)] = element
-			flag2 = true
+			flag3 = true
 		else
 			elements["Toast_" .. tostring(toast.id)] = element
+			flag = true
 		end
 	end
 
 	local createElement = React.createElement
 	local fragment = React.Fragment
-	local v3 = {
-		Top = React.createElement(View, {
+	local top
+
+	if FFlagMomentsToastOverlayAboveSheets then
+		if flag then
+			top = React.createElement(TopToastStack, {
+				children = elements,
+				isTopShell = props.isTopShell
+			})
+		end
+	else
+		top = React.createElement(View, {
 			tag = "col gap-small position-top-center anchor-top-center auto-xy",
 			ZIndex = Constants.ZIndex.Toasts,
 			padding = {
@@ -176,25 +279,22 @@ local function PlacedToastStacks(props)
 				left = UDim.new(0, v.left + v2.Padding.Large),
 				right = UDim.new(0, v.right + v2.Padding.Large)
 			}
-		}, elements),
-		Bottom = 0,
-		BelowHeader = 0
-	}
+		}, elements)
+	end
+
 	local bottom
 
-	if flag then
+	if flag2 then
 		bottom = React.createElement(BottomToastStack, { children = elements3 })
 	end
 
-	v3.Bottom = bottom
 	local belowHeader
 
-	if flag2 then
+	if flag3 then
 		belowHeader = React.createElement(BelowHeaderToastStack, { children = elements2 })
 	end
 
-	v3.BelowHeader = belowHeader
-	return createElement(fragment, nil, v3)
+	return createElement(fragment, nil, { Top = top, Bottom = bottom, BelowHeader = belowHeader })
 end
 
 local function noop() end
@@ -363,11 +463,21 @@ local function SwipeToastOverlay(props)
 	local stacks
 
 	if #toasts > 0 then
-		stacks = React.createElement(PlacedToastStacks, {
+		local createElement2 = React.createElement
+		local v = {
 			toasts = toasts,
 			onDismiss = props.onDismiss,
-			toastWidth = props.toastWidth
-		})
+			toastWidth = props.toastWidth,
+			isTopShell = 0
+		}
+		local isTopShell
+
+		if FFlagMomentsToastOverlayAboveSheets then
+			isTopShell = props.isTopShell
+		end
+
+		v.isTopShell = isTopShell
+		stacks = createElement2(PlacedToastStacks, v)
 	end
 
 	return createElement(fragment, nil, {
@@ -380,58 +490,87 @@ local function SwipeToastOverlay(props)
 	})
 end
 
-local function ToastOverlay()
+local function ToastOverlay(p)
 	local toastStore = GetToastStore(false)
 	local toasts = SignalsReact.useSignalState(toastStore.getToasts)
 	local v = useDeviceInsets()
 	local v2 = useScreenSize()
 	local v3 = useTokens()
 
-	local onDismiss = React.useCallback(function(p: number)
-		toastStore.dismissToast(p)
+	local onDismiss = React.useCallback(function(p2: number)
+		toastStore.dismissToast(p2)
 	end, { toastStore.dismissToast })
 
 	if FFlagMomentsEngagementToasts and FFlagMomentsEngagementToastSwipe then
-		return React.createElement(SwipeToastOverlay, {
+		local createElement = React.createElement
+		local v4 = {
 			toasts = toasts,
 			onDismiss = onDismiss,
-			toastWidth = UDim.new(0, (math.min(400, v2.X - 40)))
-		})
-	end
-
-	if #toasts == 0 then
-		return nil
-	end
-
-	local udim = UDim.new(0, (math.min(400, v2.X - 40)))
-
-	if FFlagMomentsPostFeedback or FFlagMomentsEngagementToasts then
-		return React.createElement(PlacedToastStacks, {
-			toasts = toasts,
-			onDismiss = onDismiss,
-			toastWidth = udim
-		})
-	end
-
-	local children = {}
-
-	for _, entry in toasts do
-		children["Toast_" .. tostring(entry.id)] = React.createElement(ToastItem, {
-			entry = entry,
-			onDismiss = onDismiss,
-			toastWidth = udim
-		})
-	end
-
-	return React.createElement(View, {
-		tag = "col gap-small position-top-center anchor-top-center auto-xy",
-		ZIndex = Constants.ZIndex.Toasts,
-		padding = {
-			top = UDim.new(0, v.top + v3.Padding.Large),
-			left = UDim.new(0, v.left + v3.Padding.Large),
-			right = UDim.new(0, v.right + v3.Padding.Large)
+			toastWidth = UDim.new(0, (math.min(400, v2.X - 40))),
+			isTopShell = 0
 		}
-	}, children)
+		local isTopShell
+
+		if FFlagMomentsToastOverlayAboveSheets and p ~= nil then
+			isTopShell = p.isTopShell
+		end
+
+		v4.isTopShell = isTopShell
+		return createElement(SwipeToastOverlay, v4)
+	else
+		if #toasts == 0 then
+			return nil
+		end
+
+		local udim = UDim.new(0, (math.min(400, v2.X - 40)))
+
+		if FFlagMomentsPostFeedback or FFlagMomentsEngagementToasts then
+			local createElement = React.createElement
+			local isTopShell
+
+			if FFlagMomentsToastOverlayAboveSheets and p ~= nil then
+				isTopShell = p.isTopShell
+			end
+
+			return createElement(PlacedToastStacks, {
+				toasts = toasts,
+				onDismiss = onDismiss,
+				toastWidth = udim,
+				isTopShell = isTopShell
+			})
+		else
+			local children = {}
+
+			for _, entry in toasts do
+				children["Toast_" .. tostring(entry.id)] = React.createElement(ToastItem, {
+					entry = entry,
+					onDismiss = onDismiss,
+					toastWidth = udim
+				})
+			end
+
+			if not FFlagMomentsToastOverlayAboveSheets then
+				return React.createElement(View, {
+					tag = "col gap-small position-top-center anchor-top-center auto-xy",
+					ZIndex = Constants.ZIndex.Toasts,
+					padding = {
+						top = UDim.new(0, v.top + v3.Padding.Large),
+						left = UDim.new(0, v.left + v3.Padding.Large),
+						right = UDim.new(0, v.right + v3.Padding.Large)
+					}
+				}, children)
+			end
+
+			local createElement = React.createElement
+			local isTopShell
+
+			if p ~= nil then
+				isTopShell = p.isTopShell
+			end
+
+			return createElement(TopToastStack, { children = children, isTopShell = isTopShell })
+		end
+	end
 end
 
 return ToastOverlay

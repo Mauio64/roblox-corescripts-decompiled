@@ -1,488 +1,518 @@
-local module = require("@luauforge/bundled/gCy")
+local module = require("@luauforge/bundled/gCJ")
+local module2 = require("@luauforge/bundled/gCK")
+local useStyle = require("@luauforge/bundled/gCD").Core.Style.useStyle
+local buttonVariant = module2.Enums.ButtonVariant
+local inputSize = module2.Enums.InputSize
 
-local react = module.React
-local roactRodux = module.RoactRodux
-local useLocalization = module.Localization.Hooks.useLocalization
-local foundation = module.Foundation
-local sheet = foundation.Sheet
-local view = foundation.View
-local text = foundation.Text
-local buttonVariant = foundation.Enums.ButtonVariant
-local inputSize = foundation.Enums.InputSize
-local externalIdentitySignInOptions = module.LandingPage.Components.ExternalIdentitySignInOptions
-local authCommon = module.AuthCommon
-local appPage = module.RobloxAppEnums.AppPage
-local navigateDown = module.NavigationRodux.Thunks.NavigateDown
-local fFlagSignalsNavP3Dispatch = module.SharedFlags.FFlagSignalsNavP3Dispatch
-local fFlagLoginV2FullFlowDevOverride = module.SharedFlags.FFlagLoginV2FullFlowDevOverride
+local fullscreenPageWithSafeArea = require("@luauforge/bundled/gCL").FullscreenPageWithSafeArea
 
-local navigationCommands = if fFlagSignalsNavP3Dispatch then require("@luauforge/bundled/gDc").NavigationCommands else nil
+local module3 = require("@luauforge/bundled/gCN")
+local getRbxthumbWithTypeSizeAndOptions = module3.Utils.getRbxthumbWithTypeSizeAndOptions
+local constants = module3.Utils.Constants
+local useLocalization = require("@luauforge/bundled/gCO").Hooks.useLocalization
+local module4 = require("@luauforge/bundled/gCC")
+local disclaimerLinks = require("@luauforge/bundled/gCU").Components.DisclaimerLinks
+local disclaimerLinksVariant = require("@luauforge/bundled/gCU").Enums.DisclaimerLinksVariant
+local module5 = require("@luauforge/bundled/gCI")
+local module6 = require("@luauforge/bundled/gDg")
 
-local roactAppExperiment = module.RoactAppExperiment
-local fStringLuaLoginRevampIxpLayer = module.SharedFlags.FStringLuaLoginRevampIxpLayer
-local getFFlagEnableMultiPageSignup = module.SharedFlags.GetFFlagEnableMultiPageSignup
-local appBtidLayers = module.ExperimentLayers.AppBtidLayers
+local fFlagEnableExternalIdentityAccountPickerButtons = require("@luauforge/bundled/gCV").FFlagEnableExternalIdentityAccountPickerButtons
+local fFlagLandingAndAccountPickerSsoTelemetry = require("@luauforge/bundled/gCV").FFlagLandingAndAccountPickerSsoTelemetry
+require("@luauforge/bundled/gCP")
+require("@luauforge/bundled/gDh")
 
-local useModalFocus = module.AccountSwitching.useModalFocus
+local module7 = require("@luauforge/bundled/gDd")
+local eventStreamConstants = module7.EventStreamConstants
+local authButtonClick = module7.Events.authButtonClick
+local authButtonShown = module7.Events.authButtonShown
+local authPageload = module7.Events.authPageload
 
-local module2 = require("@luauforge/bundled/gCZ")
-local module3 = require("@luauforge/bundled/gDa")
-local fFlagAccountSwitcherFocusNavigation = module.SharedFlags.FFlagAccountSwitcherFocusNavigation
-local fFlagEnableAccountSwitchSsoLogin = module.SharedFlags.FFlagEnableAccountSwitchSsoLogin
+local getAccountsListWithSignedOutAccounts = require("@luauforge/bundled/gCT").GetAccountsListWithSignedOutAccounts
+local useRoactService = require("@luauforge/bundled/gCQ").useRoactService
+local roactNetworking = require("@luauforge/bundled/gCR").RoactNetworking
+local defineFastFlag = game:DefineFastFlag("EnableAccountPickerListViewEvents", false)
 
-local fFlagEnableAccountSwitcherExternalIdentityButtons = module.SharedFlags.FFlagEnableAccountSwitcherExternalIdentityButtons
+local defineFastFlag2 = game:DefineFastFlag("FixAccountPickerListViewScrollAndAlignment", false)
 
-local function AccountSwitchingAddAccount(props)
-	local v5 = useLocalization({
-		titleText = "Authentication.AccountSwitch.Action.AddAnAccount",
-		loginText = "Authentication.AccountSwitch.Action.SignInToExistingAccount",
-		signInToAnotherAccountText = fFlagEnableAccountSwitcherExternalIdentityButtons and "Authentication.AccountPicker.Button.SignIntoAnotherAccount" or nil,
-		createText = "Authentication.AccountPicker.Button.CreateAccount"
+return function(props)
+	local state, setState = module.useState(false)
+	local state2, setState2 = module.useState(props.accounts)
+	local v5 = useRoactService(roactNetworking)
+
+	local v6 = useStyle()
+	local externalIdentityProviders = props.externalIdentityProviders or {}
+	local v7 = fFlagEnableExternalIdentityAccountPickerButtons and props.isRedesign == true
+	local v8 = v7 and "ssoRedesign" or "default"
+	local v9 = v7 and 48 or 56
+	local v10 = v7 and props.activeExternalIdentityProvider ~= nil
+	local v11
+
+	if v7 then
+		v11 = #externalIdentityProviders > 0 and props.onExternalIdentityActivated ~= nil
+	else
+		v11 = v7
+	end
+
+	local v12 = useLocalization({
+		allAccounts = "Authentication.AccountPicker.Label.AllAccounts",
+		manage = "Authentication.AccountPicker.Label.Manage",
+		signInAsAccount = "Authentication.AccountPicker.Button.SignIntoAnotherAccount",
+		createAccount = "Authentication.AccountPicker.Button.CreateAccount",
+		signedOut = "Authentication.AccountPicker.Label.SignedOut"
 	})
 
-	local state, setState = react.useState(true)
-
-	local v6 = authCommon.Experiments.AuthEntryVariant.Control
-	local state2, setState2, state3, setState3, v7, v8, v9, v10
-
-	if fFlagEnableAccountSwitcherExternalIdentityButtons then
-		state2, setState2 = react.useState({})
-
-		state3, setState3 = react.useState(nil)
-		v7 = react.useRef(nil)
-		v8 = react.useRef(true)
-		v9 = react.useRef(false)
-		v10 = react.useRef({})
-		v6 = authCommon.Experiments.useAuthEntryVariant()
-	else
-		state2 = {}
-
-		v7 = { current = nil }
-		v8 = { current = true }
-
-		setState2 = function(p2) end
-
-		v9 = { current = false }
-
-		setState3 = function(p2) end
-
-		v10 = { current = {} }
-	end
-
-	local origin = props.origin or module3.ctx.accountSwitcher
-
-	local v11 = fFlagEnableAccountSwitcherExternalIdentityButtons
-		and v6 == authCommon.Experiments.AuthEntryVariant.FoundationSso
-	local v12 = fFlagEnableAccountSwitcherExternalIdentityButtons and state3 ~= nil
-	local v13 = if v11 then #state2 > 0 and props.authenticateWithExternalIdentity ~= nil else v11
-
-	local function cancelActiveExternalIdentityOperation()
-		local current = v7.current
-
-		if current ~= nil then
-			v7.current = nil
-			current.cancel()
-		end
-	end
-
-	if fFlagEnableAccountSwitcherExternalIdentityButtons then
-		react.useEffect(function()
-			v8.current = true
-			return function()
-				v8.current = false
-				local current = v7.current
-
-				if current ~= nil then
-					v7.current = nil
-					current.cancel()
-				end
-			end
-		end, {})
-
-		react.useEffect(function()
-			if
-				not v11
-				or props.getExternalIdentityCapabilities == nil
-				or props.authenticateWithExternalIdentity == nil
-			then
-				setState2({})
-				return
-			end
-
-			local v14 = false
-			local getExternalIdentityCapabilities = props.getExternalIdentityCapabilities
-			task.spawn(function()
-				local externalIdentityCapabilities = getExternalIdentityCapabilities()
-
-				if v14 or not v8.current then
-					return
-				end
-
-				local v15 = {}
-
-				if externalIdentityCapabilities and externalIdentityCapabilities.google then
-					table.insert(v15, "google")
-				end
-
-				if externalIdentityCapabilities and externalIdentityCapabilities.apple then
-					table.insert(v15, "apple")
-				end
-
-				setState2(v15)
-			end)
-
-			return function()
-				v14 = true
-			end
-		end, { v11, props.getExternalIdentityCapabilities, props.authenticateWithExternalIdentity })
-
-		local v14 = table.find(state2, "google") ~= nil
-		local v15 = table.find(state2, "apple") ~= nil
-
-		react.useEffect(function()
-			if not v13 then
-				return
-			end
-
-			for k, v16 in state2 do
-				if v10.current[v16] then
-					continue
-				end
-
-				v10.current[v16] = true
-				local sendButtonShownEvent = module2.sendButtonShownEvent
-				local accountSwitcherAddAccount = module3.ctx.accountSwitcherAddAccount
-
-				local v18 = if v16 == "google" then module3.btn.googleSso else module3.btn.appleSso
-				sendButtonShownEvent(accountSwitcherAddAccount, origin, v18, module3.state.visible)
-			end
-		end, { v13, v14, v15 })
-	end
-
-	react.useEffect(function()
-		if fFlagEnableAccountSwitcherExternalIdentityButtons then
-			module2.sendModalShownEvent(module3.ctx.accountSwitcherAddAccount, origin, module3.state.shown)
-		elseif props.origin then
-			module2.sendModalShownEvent(module3.ctx.accountSwitcherAddAccount, props.origin)
+	module.useEffect(function()
+		if fFlagLandingAndAccountPickerSsoTelemetry then
+			authPageload(
+				eventStreamConstants.Context.AccountPickerLandingScreenListView,
+				v8,
+				nil,
+				eventStreamConstants.Context.AccountPickerLandingScreenListView
+			)
+		else
+			authPageload(eventStreamConstants.Context.AccountPickerLandingScreenListView)
 		end
 	end, {})
 
-	local v14 = roactAppExperiment.useBrowserTrackerExperiment(
-		{ fStringLuaLoginRevampIxpLayer },
-		function(p2)
-			local v15 = p2[fStringLuaLoginRevampIxpLayer] or {}
-
-			return {
-				showLoginRevamp = fFlagLoginV2FullFlowDevOverride or v15.showLoginRevamp
-			}
-		end
-	)
-	local v15
-
-	if fFlagEnableAccountSwitchSsoLogin then
-		v15 = authCommon.Experiments.useAuthEntryVariant(nil, false) ~= authCommon.Experiments.AuthEntryVariant.Control
-	else
-		v15 = false
-	end
-
-	local function onClose()
-		if fFlagEnableAccountSwitcherExternalIdentityButtons then
-			if v9.current then
+	if fFlagEnableExternalIdentityAccountPickerButtons then
+		local ref = module.useRef({})
+		local v13 = table.find(externalIdentityProviders, "google") ~= nil
+		local v14 = table.find(externalIdentityProviders, "apple") ~= nil
+		module.useEffect(function()
+			if not v11 then
 				return
 			end
 
-			v9.current = true
-			local current = v7.current
+			for k, externalIdentityProvider in externalIdentityProviders do
+				if ref.current[externalIdentityProvider] then
+					continue
+				end
 
-			if current ~= nil then
-				v7.current = nil
-				current.cancel()
+				ref.current[externalIdentityProvider] = true
+
+				local accountPickerLandingScreenListView = eventStreamConstants.Context.AccountPickerLandingScreenListView
+				local v16 = if externalIdentityProvider == "google" then eventStreamConstants.Button.GoogleSso else eventStreamConstants.Button.AppleSso
+				authButtonShown(
+					accountPickerLandingScreenListView,
+					v16,
+					"visible",
+					eventStreamConstants.Context.AccountPickerLandingScreenListView
+				)
 			end
-
-			module2.sendButtonClickEvent(
-				module3.ctx.accountSwitcherAddAccount,
-				origin,
-				module3.btn.dismissSheet,
-				module3.state.dismissed
-			)
-		end
-
-		setState(false)
-
-		if props.onClose then
-			props.onClose(true)
-		end
+		end, { v11, v13, v14 })
 	end
 
-	local function fn()
-		if fFlagEnableAccountSwitcherExternalIdentityButtons then
-			v9.current = true
-			local current = v7.current
+	module.useEffect(function()
+		setState2(props.accounts)
 
-			if current ~= nil then
-				v7.current = nil
-				current.cancel()
-			end
-
-			module2.sendButtonClickEvent(
-				module3.ctx.accountSwitcherAddAccount,
-				origin,
-				module3.btn.login,
-				module3.state.addAccount
-			)
-		elseif props.origin then
-			module2.sendButtonClickEvent(
-				module3.ctx.accountSwitcherAddAccount,
-				props.origin,
-				module3.btn.login
+		if defineFastFlag then
+			authPageload(
+				eventStreamConstants.Context.AccountPickerListViewAccountsDisplayed,
+				tostring(#props.accounts),
+				nil
 			)
 		end
+	end, { props.accounts })
 
-		setState(false)
-
-		if props.onClose then
-			props.onClose()
-		end
-
-		if props.openDesktopLoginDialog and props.openDesktopLoginDialog() then
-			return
-		end
-
-		if v14.showLoginRevamp or v15 then
-			if props.navigateToLoginV2 then
-				props.navigateToLoginV2()
-			end
-		elseif props.navigateToLogin then
-			props.navigateToLogin()
-		end
-	end
+	local v13 = module.useCallback(function()
+		getAccountsListWithSignedOutAccounts(v5, {
+			isAuthenticated = false,
+			filterUnauthenticatedSessionsForAccountPicker = true
+		}):andThen(function(p2)
+			props.setAccountPickerAccounts(p2)
+		end)
+	end, { v5, props.setAccountPickerAccounts })
 
 	local function onActivated()
-		if fFlagEnableAccountSwitcherExternalIdentityButtons then
-			v9.current = true
-			local current = v7.current
-
-			if current ~= nil then
-				v7.current = nil
-				current.cancel()
-			end
-
-			module2.sendButtonClickEvent(
-				module3.ctx.accountSwitcherAddAccount,
-				origin,
-				module3.btn.signup,
-				module3.state.addAccount
+		if fFlagLandingAndAccountPickerSsoTelemetry then
+			authButtonClick(
+				eventStreamConstants.Context.AccountPickerLandingScreenListView,
+				eventStreamConstants.Button.AccountPickerManageAccountsOpened,
+				v8,
+				nil,
+				nil,
+				eventStreamConstants.Context.AccountPickerLandingScreenListView
 			)
-		elseif props.origin then
-			module2.sendButtonClickEvent(
-				module3.ctx.accountSwitcherAddAccount,
-				props.origin,
-				module3.btn.signup
-			)
-		end
-
-		setState(false)
-
-		if props.onClose then
-			props.onClose()
-		end
-
-		if getFFlagEnableMultiPageSignup() and props.shouldEnableMultiPageSignup then
-			if props.navigateToMultiPageSignUp then
-				props.navigateToMultiPageSignUp()
-			end
-		elseif
-			(props.openDesktopSignupDialog == nil or not props.openDesktopSignupDialog())
-			and props.navigateToSignUp
-		then
-			props.navigateToSignUp()
-		end
-	end
-
-	local function onActivated2(p2)
-		if props.authenticateWithExternalIdentity == nil then
-			return
-		end
-
-		local current = v7.current
-
-		if current == nil then
-			local sendButtonClickEvent = module2.sendButtonClickEvent
-			local accountSwitcherAddAccount = module3.ctx.accountSwitcherAddAccount
-
-			local v17 = if p2 == "google" then module3.btn.googleSso else module3.btn.appleSso
-			sendButtonClickEvent(accountSwitcherAddAccount, origin, v17, module3.state.externalIdentity)
-
-			setState3(p2)
-			local authenticateWithExternalIdentity = props.authenticateWithExternalIdentity(p2)
-			v7.current = authenticateWithExternalIdentity
-			authenticateWithExternalIdentity.promise:andThen(function(p3)
-				if v7.current ~= authenticateWithExternalIdentity then
-					return
-				end
-
-				v7.current = nil
-
-				if not v8.current then
-					return
-				end
-
-				setState3(nil)
-
-				if p3 == nil or p3.status ~= "success" then
-					if p3 ~= nil and p3.status == "failed" and props.onExternalIdentityFailed then
-						props.onExternalIdentityFailed()
-					end
-				else
-					v9.current = true
-					setState(false)
-
-					if props.onClose then
-						props.onClose()
-					end
-				end
-			end)
 		else
-			local current2 = v7.current
-
-			if current2 ~= nil then
-				v7.current = nil
-				current2.cancel()
-			end
-
-			current.promise:andThen(function(p3)
-				if v8.current and p3 ~= nil and p3.status ~= "success" and v7.current == nil then
-					onActivated2(p2)
-				end
-			end)
+			authButtonClick(
+				eventStreamConstants.Context.AccountPickerLandingScreenListView,
+				eventStreamConstants.Button.AccountPickerManageAccountsOpened,
+				nil,
+				nil
+			)
 		end
+
+		setState(true)
 	end
 
-	local v16 = useModalFocus()
-	local createElement = react.createElement
-	local button = foundation.Button
-	local v18 = if v11 then v5.signInToAnotherAccountText else v5.loginText
-	local element = createElement(button, {
-		text = v18,
-		variant = buttonVariant.Standard,
-		onActivated = fn,
-		isDisabled = if fFlagEnableAccountSwitcherExternalIdentityButtons then v12 else nil,
-		tag = "col size-full-0",
-		width = UDim.new(1, 0),
-		LayoutOrder = v13 and 1 or nil
-	})
+	local function onActivated2()
+		if fFlagLandingAndAccountPickerSsoTelemetry then
+			authButtonClick(
+				eventStreamConstants.Context.AccountPickerLandingScreenListView,
+				eventStreamConstants.Button.AccountPickerSignInAnotherAccount,
+				v8,
+				nil,
+				nil,
+				eventStreamConstants.Context.AccountPickerLandingScreenListView
+			)
+		else
+			authButtonClick(
+				eventStreamConstants.Context.AccountPickerLandingScreenListView,
+				eventStreamConstants.Button.AccountPickerSignInAnotherAccount,
+				nil,
+				nil
+			)
+		end
 
-	local element2 = react.createElement(foundation.Button, {
-		text = v5.createText,
-		variant = buttonVariant.Standard,
-		onActivated = onActivated,
-		isDisabled = if fFlagEnableAccountSwitcherExternalIdentityButtons then v12 else nil,
-		tag = "col size-full-0",
-		width = UDim.new(1, 0),
-		LayoutOrder = v13 and 2 or nil
-	})
-
-	local createElement3 = react.createElement
-	local fragment = react.Fragment
-	local createElement4 = react.createElement
-	local root = sheet.Root
-
-	if not fFlagAccountSwitcherFocusNavigation then
-		v16 = nil
+		props.navigateToLogin()
 	end
 
-	return createElement3(fragment, nil, {
-		AddAccountSheet = createElement4(
-			root,
-			{ onClose = onClose, preferCenterSheet = true, isOpen = state, ref = v16 },
-			{
-				Header = react.createElement(sheet.Header, nil, {
-					Title = react.createElement(text, {
-						Text = v5.titleText,
-						tag = "auto-xy text-heading-small content-emphasis"
+	local function onActivated3()
+		if fFlagLandingAndAccountPickerSsoTelemetry then
+			authButtonClick(
+				eventStreamConstants.Context.AccountPickerLandingScreenListView,
+				eventStreamConstants.Button.AccountPickerCreateAccount,
+				v8,
+				nil,
+				nil,
+				eventStreamConstants.Context.AccountPickerLandingScreenListView
+			)
+		else
+			authButtonClick(
+				eventStreamConstants.Context.AccountPickerLandingScreenListView,
+				eventStreamConstants.Button.AccountPickerCreateAccount,
+				nil,
+				nil
+			)
+		end
+
+		props.navigateToSignup()
+	end
+
+	local children = {}
+
+	for i, v14 in ipairs(state2) do
+		local username = v14.username or ""
+		local v15 = "@" .. username
+
+		local v16 = "AccountCard_" .. tostring(i)
+		local createElement = module.createElement
+		local view = module2.View
+
+		local createElement2 = module.createElement
+		local view2 = module2.View
+		local v18 = {
+			tag = v7 and "row align-y-center gap-none size-full-0 auto-y padding-y-medium padding-x-large radius-medium" or "row align-y-center gap-none size-full-0 auto-y padding-medium padding-right-small radius-medium",
+			BackgroundTransparency = 1,
+			onActivated = function()
+				local v19 = v14
+				authButtonClick(
+					eventStreamConstants.Context.AccountPickerLandingScreenListView,
+					eventStreamConstants.Button.AccountPickerAccountSelected,
+					v19.user_id,
+					nil
+				)
+
+				props.onAvatarActivated(v19.user_id, v19.username, v19.has_valid_session)
+			end,
+			isDisabled = v10,
+			testId = `account-picker-account-{i}`,
+			stateLayer = { affordance = module2.Enums.StateLayerAffordance.None }
+		}
+
+		local v19 = {
+			Avatar = module.createElement(
+				module2.View,
+				{
+					tag = "radius-full col self-center",
+					Size = UDim2.new(0, v9, 0, v9),
+					LayoutOrder = 0,
+					testId = `account-picker-avatar-{i}`
+				},
+				{
+					AvatarContainer = module.createElement(
+						module2.View,
+						{
+							Size = UDim2.new(0, v9, 0, v9),
+							tag = "radius-circle bg-surface-200"
+						},
+						{
+							AvatarImage = module.createElement(module2.Image, {
+								Size = UDim2.new(1, 0, 1, 0),
+								Image = getRbxthumbWithTypeSizeAndOptions(
+									tostring(v14.user_id),
+									constants.RbxthumbTypes.AvatarHeadShot,
+									150
+								),
+								tag = "radius-circle"
+							})
+						}
+					)
+				}
+			),
+			AccountInfo = module.createElement(
+				module2.View,
+				{
+					tag = "col items-start fill auto-xy padding-left-small",
+					LayoutOrder = 1
+				},
+				{
+					DisplayName = module.createElement(module2.Text, {
+						Text = v14.display_name or username,
+						tag = "auto-xy text-title-large text-align-x-left text-truncate-end content-emphasis",
+						LayoutOrder = 0
+					}),
+					Username = module.createElement(module2.Text, {
+						Text = v15,
+						tag = "auto-xy text-body-small text-align-x-left text-truncate-end content-muted",
+						LayoutOrder = 1
 					})
-				}),
-				StandardButtons = react.createElement(sheet.Content, {
-					tag = "col auto-y gap-small"
+				}
+			),
+			SignedOutPill = 0
+		}
+
+		local v20 = if not v14.has_valid_session then module.createElement(
+			module2.View,
+			{
+				tag = "col auto-xy padding-x-small padding-y-xsmall radius-small bg-surface-300",
+				LayoutOrder = 2
+			},
+			{
+				PillText = module.createElement(module2.Text, {
+					Text = v12.signedOut,
+					tag = "auto-xy text-title-medium text-caption-large text-align-x-center"
+				})
+			}
+		) else nil
+		v19.SignedOutPill = v20
+		children[v16] = createElement(view, {
+			tag = v7 and "row items-center size-full-0 auto-y" or "row items-center size-full-0 auto-y padding-x-small",
+			LayoutOrder = i
+		}, {
+			AccountCard = createElement2(view2, v18, v19)
+		})
+	end
+
+	local element = module.createElement(module2.Button, {
+		onActivated = onActivated2,
+		text = v12.signInAsAccount,
+		variant = buttonVariant.Standard,
+		size = inputSize.Large,
+		width = UDim.new(1, 0),
+		LayoutOrder = 1,
+		testId = "account-picker-sign-in"
+	})
+
+	local element2 = module.createElement(module2.Button, {
+		onActivated = onActivated3,
+		text = v12.createAccount,
+		variant = buttonVariant.Standard,
+		size = inputSize.Large,
+		width = UDim.new(1, 0),
+		LayoutOrder = 2,
+		testId = "account-picker-create"
+	})
+
+	local createElement = module.createElement
+	local fragment = module.Fragment
+	local v16
+
+	if state then
+		v16 = module.createElement(module5, {
+			accounts = props.accounts,
+			onClose = function()
+				setState(false)
+				v13()
+			end
+		})
+	end
+
+	local createElement2 = module.createElement
+	local v18 = {
+		includeStatusBar = true,
+		BackgroundColor3 = v6.Theme.BackgroundDefault.Color
+	}
+
+	local createElement3 = module.createElement
+	local view = module2.View
+	local v20 = { tag = "col size-full-0 auto-xy", Size = UDim2.new(1, 0, 1, 0) }
+
+	local createElement4 = module.createElement
+	local view2 = module2.View
+
+	local v22 = if v7 then UDim2.new(1, 0, 0, 80) else nil
+
+	local createElement5 = module.createElement
+	local image = module2.Image
+	local v24 = {
+		Image = module4.Common.RobloxLogo.IMAGE,
+		ScaleType = Enum.ScaleType.Fit,
+		Size = 0,
+		tag = "self-center",
+		aspectRatio = 0,
+		sizeConstraint = 0,
+		ZIndex = 1,
+		testId = "account-picker-logo"
+	}
+	local v25 = if v7 then UDim2.fromOffset(138, 26) else UDim2.new(0.7, 0, 0.7, 0)
+	v24.Size = v25
+
+	v24.aspectRatio = module4.Common.RobloxLogo.ASPECT_RATIO
+	v24.sizeConstraint = not v7 and {
+		MaxSize = Vector2.new(
+			module4.Common.RobloxLogo.MAX_WIDTH_LARGE,
+			module4.Common.RobloxLogo.MAX_WIDTH_LARGE / module4.Common.RobloxLogo.ASPECT_RATIO
+		)
+	} or nil
+	local children2 = {
+		LogoContainer = createElement4(view2, {
+			tag = v7 and "justify-center col align-x-center items-center size-full-0" or "justify-center col align-x-center items-center size-full-full auto-y padding-bottom-xxlarge padding-top-xlarge",
+			Size = v22,
+			LayoutOrder = 0
+		}, { Logo = createElement5(image, v24) }),
+		HeaderContainer = module.createElement(module2.View, {
+			tag = v7 and "row items-center size-full-0 auto-y padding-x-xlarge padding-bottom-large" or "row items-center size-full-0 auto-y padding-x-small padding-bottom-large padding-top-xxlarge",
+			LayoutOrder = 1
+		}, {
+			Title = module.createElement(module2.Text, {
+				LayoutOrder = 1,
+				Text = v12.allAccounts,
+				tag = v7 and "align-x-left fill auto-xy text-heading-small text-align-x-left content-emphasis" or "align-x-left fill auto-xy padding-left-medium text-heading-small text-align-x-left content-emphasis"
+			}),
+			EditButton = module.createElement(
+				module2.View,
+				{
+					LayoutOrder = 2,
+					tag = "col size-0 auto-xy padding-x-small",
+					onActivated = onActivated,
+					isDisabled = v10
+				},
+				{
+					EditIcon = module.createElement(module2.Text, {
+						Text = v12.manage,
+						tag = "auto-xy text-title-medium text-align-x-right content-action-link"
+					})
+				}
+			)
+		}),
+		ScrollViewContainer = 0,
+		ButtonContainer = 0,
+		DisclaimerLinksView = 0
+	}
+
+	local createElement6 = module.createElement
+	local view3 = module2.View
+	local v28
+
+	if v7 or defineFastFlag2 then
+		v28 = module.createElement(
+			module2.View,
+			{
+				tag = "col fill size-full-0 radius-large bg-surface-100",
+				ClipsDescendants = true,
+				testId = "account-picker-list"
+			},
+			{
+				ScrollView = module.createElement(module2.ScrollView, {
+					scroll = {
+						AutomaticCanvasSize = Enum.AutomaticSize.XY,
+						CanvasSize = UDim2.fromOffset(0, 0),
+						ScrollingDirection = Enum.ScrollingDirection.Y,
+						scrollBarVisibility = module2.Enums.ScrollBarVisibility.None
+					},
+					Size = UDim2.new(1, 0, 1, 0)
 				}, {
-					ActionList = react.createElement(view, {
-						tag = v13 and "col gap-medium size-full-0 auto-y padding-bottom-medium" or "col auto-y gap-small size-full-0 padding-bottom-medium"
-					}, v13 and {
-						PrimaryActions = react.createElement(
-							view,
-							{
-								LayoutOrder = 1,
-								tag = "col gap-small size-full-0 auto-y"
-							},
-							{ LoginButton = element, SignUpButton = element2 }
-						),
-						ExternalIdentitySignInOptions = react.createElement(externalIdentitySignInOptions, {
-							layoutOrder = 2,
-							providers = state2,
-							size = inputSize.Medium,
-							isDisabled = v12,
-							onActivated = onActivated2
-						})
-					} or { LoginButton = element, SignUpButton = element2 })
+					AccountElements = module.createElement(
+						module2.View,
+						{ tag = "col gap-xxsmall auto-xy" },
+						children
+					)
 				})
 			}
 		)
+	else
+		v28 = module.createElement(module2.ScrollView, {
+			scroll = {
+				AutomaticCanvasSize = Enum.AutomaticSize.XY,
+				CanvasSize = UDim2.fromOffset(0, 0),
+				ScrollingDirection = Enum.ScrollingDirection.Y,
+				scrollBarVisibility = module2.Enums.ScrollBarVisibility.None
+			},
+			Size = UDim2.new(1, 0, 1, 0)
+		}, {
+			AccountElements = module.createElement(
+				module2.View,
+				{ tag = "col gap-xxsmall auto-xy radius-large bg-surface-100" },
+				children
+			)
+		})
+	end
+
+	children2.ScrollViewContainer = createElement6(view3, {
+		tag = v7 and "col fill size-full-0 padding-x-xlarge" or defineFastFlag2 and "col fill size-full-0 padding-x-xlarge" or "col fill size-full-0 padding-x-large",
+		LayoutOrder = 2
+	}, { AccountListWrapper = v28 })
+
+	local createElement7 = module.createElement
+	local view4 = module2.View
+	local v30
+
+	if v7 then
+		v30 = {
+			PrimaryActions = module.createElement(
+				module2.View,
+				{ tag = "col gap-small size-full-0 auto-y", LayoutOrder = 1 },
+				{ SignInButton = element, CreateAccountButton = element2 }
+			),
+			ExternalIdentitySignInOptions = 0
+		}
+
+		local v31 = if v11 and props.onExternalIdentityActivated ~= nil then module.createElement(module6, {
+			layoutOrder = 2,
+			providers = externalIdentityProviders,
+			size = inputSize.Large,
+			onActivated = props.onExternalIdentityActivated
+		}) else nil
+		v30.ExternalIdentitySignInOptions = v31
+	else
+		v30 = { SignInButton = element, CreateAccountButton = element2 }
+	end
+
+	children2.ButtonContainer = createElement7(view4, {
+		tag = v7 and "col align-x-center gap-medium size-full-0 auto-y padding-x-xlarge padding-top-medium" or "col align-x-center gap-small size-full-0 auto-y padding-x-xlarge padding-y-medium",
+		LayoutOrder = 3,
+		testId = "account-picker-actions"
+	}, v30)
+
+	local createElement8 = module.createElement
+	local view5 = module2.View
+
+	local createElement9 = module.createElement
+	local v34 = {
+		fillDirection = Enum.FillDirection.Horizontal,
+		variant = 0,
+		ctx = 0,
+		state = 0
+	}
+	local v35 = if v7 then disclaimerLinksVariant.Foundation else nil
+	v34.variant = v35
+
+	local v36 = if fFlagLandingAndAccountPickerSsoTelemetry then eventStreamConstants.Context.AccountPickerLandingScreenListView else nil
+	v34.ctx = v36
+
+	v34.state = if fFlagLandingAndAccountPickerSsoTelemetry then v8 else nil
+	children2.DisclaimerLinksView = createElement8(view5, {
+		tag = v7 and "row align-x-center size-full-0 auto-y padding-top-small padding-bottom-xxlarge" or "row align-x-center size-full-0 auto-y",
+		LayoutOrder = 4,
+		testId = "account-picker-disclaimer-links"
+	}, {
+		DisclaimerLinks = createElement9(disclaimerLinks, v34)
+	})
+	return createElement(fragment, nil, {
+		EditAccountPicker = v16,
+		MainContainer = createElement2(fullscreenPageWithSafeArea, v18, {
+			OuterContainer = createElement3(view, v20, children2)
+		})
 	})
 end
-
-if getFFlagEnableMultiPageSignup() then
-	AccountSwitchingAddAccount = roactAppExperiment.connectBrowserTrackerLayer(
-		{ appBtidLayers.SignupLayer },
-		function(p2, p3)
-			return {
-				shouldEnableMultiPageSignup = (p2[appBtidLayers.SignupLayer] or {}).shouldEnableMultiPageSignup
-			}
-		end
-	)(AccountSwitchingAddAccount)
-end
-
-local v5 = roactRodux.connect(nil, function(callback)
-	return {
-		navigateToLogin = function()
-			local v6 = { name = appPage.Login }
-
-			if fFlagSignalsNavP3Dispatch then
-				navigationCommands.down(navigationCommands.fromLegacyPage(v6))
-			else
-				callback(navigateDown(v6))
-			end
-		end,
-		navigateToLoginV2 = function()
-			local v6 = { name = appPage.LoginV2 }
-
-			if fFlagSignalsNavP3Dispatch then
-				navigationCommands.down(navigationCommands.fromLegacyPage(v6))
-			else
-				callback(navigateDown(v6))
-			end
-		end,
-		navigateToSignUp = function()
-			local v6 = { name = appPage.SinglePageSignUp }
-
-			if fFlagSignalsNavP3Dispatch then
-				navigationCommands.down(navigationCommands.fromLegacyPage(v6))
-			else
-				callback(navigateDown(v6))
-			end
-		end,
-		navigateToMultiPageSignUp = function()
-			local v6 = {
-				name = appPage.MultiPageSignup,
-				extraProps = { enforceResetState = true }
-			}
-
-			if fFlagSignalsNavP3Dispatch then
-				navigationCommands.down(navigationCommands.fromLegacyPage(v6))
-			else
-				callback(navigateDown(v6))
-			end
-		end
-	}
-end)(AccountSwitchingAddAccount)
-
-return react.memo(v5)

@@ -4,7 +4,6 @@ local useLocalUserId = require("@game/CorePackages/Workspace/Packages/_Workspace
 local useSelector = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/RoactUtils").Hooks.RoactRodux.useSelector
 local Foundation = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/Foundation")
 local fFlagEnableBlackbirdCheck = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagEnableBlackbirdCheck
-local fFlagUserTileUnfilteredChatIndicator = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/SharedFlags").FFlagUserTileUnfilteredChatIndicator
 local escapeRichFormatting = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/InlineRichText").escapeRichFormatting
 local useIsRobloxSubscriber = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/UserProfiles").Hooks.useIsRobloxSubscriber
 local userTile = require("@game/CorePackages/Workspace/Packages/_Workspace/AppChat/UserTile").UserTile
@@ -239,9 +238,7 @@ local function ConversationFacePileInner(props)
 	end
 
 	v21.isRobloxSubscriber = v19
-
-	local v24 = if fFlagUserTileUnfilteredChatIndicator then props.shouldShowUnfilteredChatIndicator else nil
-	v21.shouldShowUnfilteredChatIndicator = v24
+	v21.shouldShowUnfilteredChatIndicator = props.shouldShowUnfilteredChatIndicator
 	return createElement(userTile, v21)
 end
 

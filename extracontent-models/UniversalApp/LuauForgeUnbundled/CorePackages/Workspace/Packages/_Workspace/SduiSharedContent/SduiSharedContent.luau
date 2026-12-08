@@ -1,8 +1,8 @@
-local module = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Actions/getSduiContentReactionVerticalRegistry")
+local module = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiVerticalFeed")
+local module2 = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Actions/getSduiContentReactionVerticalRegistry")
 
 return {
 	SduiBadge = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiBadge"),
-	SduiButton = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiButton"),
 	SduiContentRow = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiContentRow"),
 	SduiAttributionRow = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiAttributionRow"),
 	SduiActionBar = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiActionBar"),
@@ -18,7 +18,7 @@ return {
 	SduiPlayButton = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiPlayButton"),
 	SduiPlayWithReward = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiPlayWithReward"),
 	SduiPlayButtonContextualMessage = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiPlayButtonContextualMessage"),
-	SduiVerticalFeed = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiVerticalFeed"),
+	SduiVerticalFeed = module,
 	useSduiVideoAnalytics = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/useSduiVideoAnalytics"),
 	useSduiReportExperienceLaunched = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/useSduiReportExperienceLaunched"),
 	sduiReportGamePlayIntent = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/sduiReportGamePlayIntent"),
@@ -26,17 +26,14 @@ return {
 	SduiView = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiView"),
 	SduiCard = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiCard"),
 	SduiCircleIcon = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiCircleIcon"),
-	SduiIcon = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiIcon"),
 	SduiPlaceholder = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiPlaceholder"),
 	SduiPlaceholderTile = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiPlaceholderTile"),
 	SduiPlaceholderWrapper = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiPlaceholderWrapper"),
 	SduiIconButton = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiIconButton"),
 	SduiTextAccessoryRow = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiTextAccessoryRow"),
 	SduiMediaGallery = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiMediaGallery"),
-	SduiSkeleton = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiSkeleton"),
-	SduiSharedRegister = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/SduiSharedRegister"),
 	registerSharedActions = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Actions/registerSharedActions"),
-	getSduiContentReactionVerticalRegistry = module,
+	getSduiContentReactionVerticalRegistry = module2,
 	registerSharedUiComponents = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/registerSharedUiComponents"),
 	useCollectionAnalyticsContext = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/useCollectionAnalyticsContext"),
 	SduiFeedContext = require("@game/CorePackages/Workspace/Packages/_Workspace/SduiSharedContent/SduiSharedContent/Components/SduiFeedContext"),

@@ -7,7 +7,6 @@ local v = Logger:new(script.Name)
 local processConversations = require(script.Parent.processConversations)
 local FFlagAppChatPerfTracking = require(AppChat.Flags.FFlagAppChatPerfTracking)
 local FFlagAppChatMessageTTIMilestones = require(AppChat.Flags.FFlagAppChatMessageTTIMilestones)
-local FFlagAppChatConversationStore = require(AppChat.Flags.FFlagAppChatConversationStore)
 local AppChatPerfTracker = require(AppChat.Telemetry.AppChatPerfTracker)
 local ReceivedPageConversations = require(AppChat.Conversations.Actions.ReceivedPageConversations)
 local RequestPageConversations = require(AppChat.Conversations.Actions.RequestPageConversations)
@@ -34,16 +33,11 @@ return function(value: string?)
 			)
 		end
 
-		if FFlagAppChatConversationStore then
-			object:dispatch(RequestPageConversations())
-		end
+		object:dispatch(RequestPageConversations())
 
 		return object:dispatch(AppChatNetworking.rodux.GetUserConversations.API(value)):tap(function(p)
 			object:dispatch(processConversations(p.responseBody.conversations))
-
-			if FFlagAppChatConversationStore then
-				object:dispatch(ReceivedPageConversations())
-			end
+			object:dispatch(ReceivedPageConversations())
 
 			if FFlagAppChatPerfTracking and FFlagAppChatMessageTTIMilestones and value == nil then
 				AppChatPerfTracker.trackMilestone(
@@ -68,10 +62,7 @@ return function(value: string?)
 			v:debug("No next cursor found")
 			return value, ""
 		end):catch(function(p)
-			if FFlagAppChatConversationStore then
-				object:dispatch(ReceivedPageConversations())
-			end
-
+			object:dispatch(ReceivedPageConversations())
 			v:warning("Error in GetUserConversations request. Error: {}", (tostring(p)))
 		end)
 	end

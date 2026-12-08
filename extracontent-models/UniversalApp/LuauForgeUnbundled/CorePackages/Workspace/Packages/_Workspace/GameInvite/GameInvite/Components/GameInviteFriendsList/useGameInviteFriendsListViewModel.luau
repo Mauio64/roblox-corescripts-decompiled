@@ -11,17 +11,19 @@ local GameInviteFriendRow = require("@game/CorePackages/Workspace/Packages/_Work
 require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/Components/GameInviteFriendsList/GameInviteFriendsListView")
 local canShareGameInviteLink = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/Components/GameInviteFriendsList/canShareGameInviteLink")
 local useGameInviteJoinCard = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/Components/GameInviteFriendsList/useGameInviteJoinCard")
+local module10 = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/utils/isJoinExpected")
 local isInThisServer = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/utils/isInThisServer")
-local module11 = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/utils/isJoinExpected")
+local isJoinVisible = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/utils/isJoinVisible")
 local shouldShowJoinCta = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/utils/shouldShowJoinCta")
+local FFlagGameInviteHidePresenceInOtherExperience = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/Flags/FFlagGameInviteHidePresenceInOtherExperience")
 local FFlagGameInviteInExpJoinCta = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/Flags/FFlagGameInviteInExpJoinCta")
 local FFlagGameInviteInExpLivePresence = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/Flags/FFlagGameInviteInExpLivePresence")
 local FFlagGameInviteInExpRefetchOnPresenceEvent = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/Flags/FFlagGameInviteInExpRefetchOnPresenceEvent")
 local fFlagGameInviteEnableJoinForPioneer = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/SharedFlags").FFlagGameInviteEnableJoinForPioneer
+local NotificationsCommon = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/NotificationsCommon")
 
 local v5 = if FFlagGameInviteInExpRefetchOnPresenceEvent or fFlagGameInviteEnableJoinForPioneer then require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/GameInvite/Components/GameInviteFriendsList/useRefetchOnlineFriendsOnPresenceEvent") else nil
 
-local isGameInviteJoinForPioneerEnabled = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/NotificationsCommon").isGameInviteJoinForPioneerEnabled
 local fFlagUserListHideNotJoinableJoin = require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/SharedFlags").FFlagUserListHideNotJoinableJoin
 
 local isPioneerLaunch = if fFlagUserListHideNotJoinableJoin then require("@game/CorePackages/Workspace/Packages/_Workspace/GameInvite/PioneerUtils").isPioneerLaunch else nil
@@ -30,11 +32,8 @@ local user = UserList.Enums.EntityType.User
 
 local function ignoreRowSelection() end
 
-local function isJoinVisible(p2): boolean
-	return not isInThisServer(p2, game.JobId)
-end
-
 local function createJoinCtaConfig(p2, onActivated)
+	local isGameInviteJoinForPioneerEnabled = NotificationsCommon.isGameInviteJoinForPioneerEnabled
 	return {
 		supportedActions = { "JoinExperience" },
 		primaryCtaMinWidth = GameInviteConstants.Layout.JoinCtaMinWidth,
@@ -42,9 +41,19 @@ local function createJoinCtaConfig(p2, onActivated)
 		enableJoinabilityCheck = fFlagUserListHideNotJoinableJoin and isPioneerLaunch() and true or nil,
 		join = {
 			onActivated = onActivated,
-			isVisible = isJoinVisible,
+			isVisible = function(p3)
+				if FFlagGameInviteHidePresenceInOtherExperience and isGameInviteJoinForPioneerEnabled then
+					return isJoinVisible(p3, game.JobId)
+				end
+
+				return not isInThisServer(p3, game.JobId)
+			end,
 			isJoinExpected = function(p3, p4)
-				return module11(p4, p2[p3], game.JobId)
+				if FFlagGameInviteHidePresenceInOtherExperience and isGameInviteJoinForPioneerEnabled then
+					return (isJoinVisible(p4, game.JobId))
+				end
+
+				return (module10(p4, p2[p3], game.JobId))
 			end
 		}
 	}
@@ -62,6 +71,7 @@ local function useJoinCtaConfig(friendsById, p2, open)
 end
 
 local function useGameInviteFriendsListViewModel(p2)
+	local isGameInviteJoinForPioneerEnabled = NotificationsCommon.isGameInviteJoinForPioneerEnabled
 	local v6 = React.useContext(FriendsMenu.FriendsListContext)
 	local friends = v6.friends
 	local v7 = React.useContext(GameDetailsContext)
@@ -69,7 +79,7 @@ local function useGameInviteFriendsListViewModel(p2)
 		return p3.getExperienceInviteShareLinkEnabled()
 	end)
 
-	if FFlagGameInviteInExpLivePresence or isGameInviteJoinForPioneerEnabled() then
+	if FFlagGameInviteInExpLivePresence or isGameInviteJoinForPioneerEnabled then
 		React.useEffect(function()
 			DataHydration.Friends.FriendsStore.get().RefetchOnlineFriends()
 		end, {})
@@ -93,19 +103,19 @@ local function useGameInviteFriendsListViewModel(p2)
 
 	local friendsById = v9.friendsById
 
-	if FFlagGameInviteInExpRefetchOnPresenceEvent or isGameInviteJoinForPioneerEnabled() then
+	if FFlagGameInviteInExpRefetchOnPresenceEvent or isGameInviteJoinForPioneerEnabled then
 		v5(friendsById)
 	end
 
 	local v10
 
-	if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then
+	if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled then
 		v10 = useGameInviteJoinCard(tostring(game.GameId), game.JobId)
 	end
 
 	local v11
 
-	if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then
+	if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled then
 		v11 = useJoinCtaConfig(friendsById, v7, v10.open)
 	end
 
@@ -146,10 +156,10 @@ local function useGameInviteFriendsListViewModel(p2)
 
 	v14.onEndReached = v13
 	v14.showShareGameInviteLink = canShareGameInviteLink(game.GameId, v7, v8)
-	local v15 = if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then v11 else nil
+	local v15 = if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled then v11 else nil
 	v14.ctaConfig = v15
 
-	if not (FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled()) or v11 == nil then
+	if not (FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled) or v11 == nil then
 		v10 = nil
 	end
 

@@ -1,17 +1,15 @@
-local avatarScreen = require("@game/CorePackages/Workspace/Packages/AvatarExperienceNavigation").Enums.AvatarScreen
-
 return {
-	fromRoute = function(p2)
-		local fromAvatarRoute = p2 and p2.params and p2.params.fromAvatarRoute
-		local current = fromAvatarRoute and fromAvatarRoute.current
-
-		local v6 = if current and current.name == avatarScreen.CatalogSearch then current.key else nil
-		return {
-			searchUUID = v6,
-			searchKeywordFromParams = p2 and p2.params and p2.params.searchParams and p2.params.searchParams.searchKeyword
-		}
-	end,
-	equal = function(p2, p3): boolean
-		return p2.searchUUID == p3.searchUUID and p2.searchKeywordFromParams == p3.searchKeywordFromParams
-	end
+	AvatarOutfits = "LuaApp_AX_AvatarOutfits_Scroll",
+	AvatarSwitcher = "LuaApp_AX_AvatarSwitcher_Scroll",
+	Catalog = "LuaApp_AX_Catalog_Scroll",
+	CatalogSearch = "LuaApp_AX_CatalogSearch_Scroll",
+	EditEmotes = "LuaApp_AX_EditEmotes_Scroll",
+	EditorEmotes = "LuaApp_AX_EditorEmotes_Scroll",
+	EditorItems = "LuaApp_AX_EditorItems_Scroll",
+	InventoryItems = "LuaApp_AX_InventoryItems_Scroll",
+	MakeupLooks = "LuaApp_AX_MakeupLooks_Scroll",
+	OutfitGrid = "LuaApp_AX_OutfitGrid_Scroll",
+	OutfitGridAssetMgmt = "LuaApp_AX_OutfitGridAssetMgmt_Scroll",
+	ProfileEmotes = "LuaApp_AX_ProfileEmotes_Scroll",
+	Resellers = "LuaApp_AX_Resellers_Scroll"
 }

@@ -6,6 +6,7 @@ local Dash = require(parent.Dash)
 local shallowEqual = Dash.shallowEqual
 local CommentCollectionTypes = require(Moments.Components.Comments.GetCommentCollectionStore.CommentCollectionTypes)
 require(script.Parent.CommentRowTypes)
+local FFlagMomentsEngagementToasts = require(Moments.Flags.FFlagMomentsEngagementToasts)
 
 local function reusePreviousRows(previousRows, list)
 	local v = {}
@@ -78,7 +79,8 @@ local function buildCommentRows(data)
 			text = text,
 			createdAt = comment == nil and "" or comment.createdAt,
 			isExpanded = expandedCommentIds ~= nil and expandedCommentIds[orderedCommentId] == true,
-			translationState = translationState
+			translationState = translationState,
+			isPinned = FFlagMomentsEngagementToasts and state.pinnedCommentId == orderedCommentId and true or nil
 		}
 		table.insert(result, v)
 	end

@@ -1,5 +1,5 @@
 local immutable = require("@game/CorePackages/Workspace/Packages/AppCommonLib").Immutable
-local updateUsers = require("@luauforge/bundled/coj").Thunks.UpdateUsers
+local updateUsers = require("@luauforge/bundled/cpV").Thunks.UpdateUsers
 
 return function(p2)
 	return function(object)

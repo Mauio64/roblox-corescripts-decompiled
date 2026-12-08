@@ -1,95 +1,151 @@
 local CorePackages = game:GetService("CorePackages")
-local appPage = require("@game/CorePackages/Workspace/Packages/_Workspace/PurchasePromptLite/RobloxAppEnums").AppPage
 
-local module = require("@luauforge/bundled/fSb")
-
-local playButtonReferralSource = require("@luauforge/bundled/fSo").PlayButtonReferralSource
-
-local module2 = require("@luauforge/bundled/fSq")
-
-local ExperienceInviteStatus = require("@game/CorePackages/Packages/_Index/RoduxShareLinks/RoduxShareLinks/Enums/ExperienceInviteStatus")
-local getDeepValue = module.SocialLibraries.Dictionary.getDeepValue
+local performFetch = require("@game/CorePackages/Workspace/Packages/Http").PerformFetch
+local module = require("@luauforge/bundled/dJT")
 local Cryo = require(CorePackages.Packages.Cryo)
-local module4 = require("@luauforge/bundled/fRO")
-require("@luauforge/bundled/fSj")
-local module5 = require("@luauforge/bundled/fSr")
+local module2 = require("@luauforge/bundled/ehk")
+local module3 = require("@luauforge/bundled/fQU")
+local module4 = require("@luauforge/bundled/ehr")
+local module5 = require("@luauforge/bundled/fRT")
+local Promise = require(CorePackages.Packages.Promise)
 
-local fFlagEnableShareLinksInGameDetailEvent = require("@game/CorePackages/Workspace/Packages/SharedFlags").FFlagEnableShareLinksInGameDetailEvent
+local module6 = require("@luauforge/bundled/fSq")
+local module7 = require("@luauforge/bundled/fSw")
+local module8 = require("@luauforge/bundled/fSy")
 
-function LUAUFORGE_MODULE_GLOBALS_fSp_shouldResolveToProfileFallbackType(p2): boolean
-	local v5 = module5.fromRawValue(p2)
+local function keyMapper(p2)
+	return module4.FetchOutfitInfoFromBundleKey .. tostring(p2)
+end
 
-	return v5 ~= nil and v5 == module5.EXPERIENCE_AFFILIATE_DEEP_LINK_FALLBACK_TYPE_PROFILE
+local function isBundleInfoFetching(p2, p3): boolean
+	return performFetch.GetStatus(p2, module4.FetchBundleInfoKey .. tostring(p3)) == module5.Fetching
+end
+
+local function isOutfitInfoFetching(p2, p3): boolean
+	return performFetch.GetStatus(p2, module2.OutfitInfoKey .. tostring(p3)) == module5.Fetching
+end
+
+local function shouldFetchBundleInfo(p2, p3): boolean
+	local bundleInfo = p2.AvatarExperience.Common.BundleInfos[p3]
+
+	if
+		bundleInfo and bundleInfo.receivedCatalogData
+		or performFetch.GetStatus(p2, module4.FetchBundleInfoKey .. tostring(p3)) == module5.Fetching
+	then
+		return false
+	end
+
+	return true
+end
+
+local function shouldFetchOutfitInfo(p2, p3): boolean
+	local bundleInfo = p2.AvatarExperience.Common.BundleInfos[p3]
+
+	if not (bundleInfo and bundleInfo.receivedCatalogData) then
+		return false
+	end
+
+	local userOutfitIdFromBundle = module3.getUserOutfitIdFromBundle(bundleInfo)
+
+	if
+		p2.AvatarExperience.AvatarEditor.OutfitInfos[userOutfitIdFromBundle]
+		or performFetch.GetStatus(p2, module2.OutfitInfoKey .. tostring(userOutfitIdFromBundle)) == module5.Fetching
+	then
+		return false
+	end
+
+	return true
 end
 
 return function(p2, p3)
-	local shareLinksAnalytics = p3.analyticsImpls.shareLinksAnalytics
-	local v5 = getDeepValue(p2, "responseBody.experienceAffiliateData") or {}
+	module.isType(p2, "function", "FetchOutfitInfoFromBundle thunk expects networkImpl to be a function")
+	module.isType(p3, "string", "FetchOutfitInfoFromBundle thunk expects bundleId to be a string")
 
-	if v5.universeId == nil or v5.universeId == 0 then
-		local joined = Cryo.Dictionary.join(p2, {
-			responseBody = Cryo.None,
-			type = Cryo.None,
-			linkStatus = ExperienceInviteStatus.Valid
-		})
+	return function(object)
+		local state = object:getState()
 
-		shareLinksAnalytics.resolveLink(joined)
-
-		if LUAUFORGE_MODULE_GLOBALS_fSp_shouldResolveToProfileFallbackType(v5.fallbackType) then
-			return {
-				{
-					{ name = appPage.Home },
-					{ name = appPage.ProfilePlatform, detail = tostring(v5.fallbackId) }
-				}
-			}
+		if performFetch.GetStatus(state, module4.FetchOutfitInfoFromBundleKey .. tostring(p3)) == module5.Fetching then
+			return Promise.resolve()
 		end
 
-		return {
-			{
-				{ name = appPage.Home }
-			}
-		}
-	else
-		local gameDetail = appPage.GameDetail
-		local universeId = tostring(v5.universeId)
-		local joined = Cryo.Dictionary.join(p2, {
-			responseBody = Cryo.None,
-			type = Cryo.None,
-			linkStatus = ExperienceInviteStatus.Valid,
-			universeId = universeId
-		})
+		return performFetch.Single(module4.FetchOutfitInfoFromBundleKey .. tostring(p3), function(object2)
+			local v7 = object2:getState()
 
-		shareLinksAnalytics.resolveLink(joined)
+			local v8 = v7
+			local v9 = p3
+			local bundleInfo = v8.AvatarExperience.Common.BundleInfos[v9]
+			local v10
 
-		if fFlagEnableShareLinksInGameDetailEvent then
-			module4(universeId, "ExperienceAffiliateShareLink", {
-				linkType = p2.linkType,
-				linkId = p2.linkId
-			})
-		else
-			module4(universeId, "ExperienceAffiliateShareLink")
-		end
+			if bundleInfo and bundleInfo.receivedCatalogData then
+				v10 = false
+			else
+				v10 = performFetch.GetStatus(v8, module4.FetchBundleInfoKey .. tostring(v9)) ~= module5.Fetching
+			end
 
-		local v6 = {
-			mountAsFullView = true,
-			mountAnimation = false,
-			referralSource = playButtonReferralSource.ExperienceAffiliateLink
-		}
+			if v10 then
+				object2:dispatch(module8(p3)):andThen(function(p4)
+					v7 = object2:getState()
 
-		local joinData = v5.joinData
+					local bundleInfo2 = v7.AvatarExperience.Common.BundleInfos[p3]
+					local v11 = module3.getUserOutfitIdsFromBundle(bundleInfo2) or {}
 
-		if joinData then
-			v6 = module2.mergeExperienceJoinData(v6, joinData)
-		end
+					if Cryo.isEmpty(v11) then
+						local ids = {}
 
-		return {
-			{
-				{ name = appPage.Games }
-			},
-			{
-				{ name = appPage.Games },
-				{ name = gameDetail, detail = universeId, extraProps = v6 }
-			}
-		}
+						if bundleInfo2.items then
+							for k, item in bundleInfo2.items do
+								if item.type == module2.ItemType.Asset then
+									table.insert(ids, (tonumber(item.id)))
+								end
+							end
+						end
+
+						object2:dispatch(module7(p2, p3, ids))
+					else
+						for k, v12 in v11 do
+							local v13 = v7
+
+							if performFetch.GetStatus(v13, module2.OutfitInfoKey .. tostring(v12)) == module5.Fetching then
+								continue
+							end
+
+							object2:dispatch(module6(v12, nil, p3))
+						end
+					end
+
+					return Promise.resolve()
+				end)
+			else
+				local v11 = v7
+				local bundleInfo2 = v11.AvatarExperience.Common.BundleInfos[p3]
+				local v13
+
+				if bundleInfo2 and bundleInfo2.receivedCatalogData then
+					local userOutfitIdFromBundle = module3.getUserOutfitIdFromBundle(bundleInfo2)
+
+					if v11.AvatarExperience.AvatarEditor.OutfitInfos[userOutfitIdFromBundle] then
+						v13 = false
+					else
+						v13 = performFetch.GetStatus(
+							v11,
+							module2.OutfitInfoKey .. tostring(userOutfitIdFromBundle)
+						) ~= module5.Fetching
+					end
+				else
+					v13 = false
+				end
+
+				if v13 then
+					local bundleInfo3 = v7.AvatarExperience.Common.BundleInfos[p3]
+					local userOutfitIdsFromBundle = module3.getUserOutfitIdsFromBundle(bundleInfo3)
+
+					for k, v14 in userOutfitIdsFromBundle do
+						object2:dispatch(module6(v14, nil, p3))
+					end
+				end
+			end
+
+			return Promise.resolve()
+		end)(object)
 	end
 end

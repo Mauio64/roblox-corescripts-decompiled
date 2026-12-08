@@ -6,7 +6,6 @@ local Cryo = require(parent2.Cryo)
 local Foundation = require(parent2.Foundation)
 local View = Foundation.View
 
-local FFlagAddNewPlayerListFocusNav = require(parent.Flags.FFlagAddNewPlayerListFocusNav)
 local FFlagRemoveNewPlayerListOverlay = require(parent.Flags.FFlagRemoveNewPlayerListOverlay)
 
 local function EntryFrameView(props)
@@ -58,15 +57,8 @@ local function EntryFrameView(props)
 
 	v.onActivated = props.onActivated
 	v.onStateChanged = props.onStateChanged
-	local ref
 
-	if FFlagAddNewPlayerListFocusNav then
-		ref = props.forwardRef
-	else
-		ref = props.firstPlayerRef
-	end
-
-	v.ref = ref
+	v.ref = props.forwardRef
 	local v2
 
 	if FFlagRemoveNewPlayerListOverlay then
@@ -99,10 +91,6 @@ local function EntryFrameView(props)
 	end
 
 	return createElement(View, v, v2)
-end
-
-if not FFlagAddNewPlayerListFocusNav then
-	return React.memo(EntryFrameView)
 end
 
 local forwardRef = React.forwardRef(function(p, forwardRef)
